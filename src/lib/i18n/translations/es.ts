@@ -6852,8 +6852,13 @@ export const es = {
     this_account: "esta cuenta",
     storage_limit_reached: "Límite de almacenamiento alcanzado",
     auto_forward_title: "Reenvío automático",
+    forwarding_conditions_newer:
+      "Esta regla usa filtros que esta versión de la app no admite. Para cambiar los filtros, recarga o actualiza la app.",
     forwarding_conditions_unreadable:
       "No se pueden leer estas condiciones, así que esta regla no reenvía correo. Edita o elimina la regla.",
+    forwarding_unreadable_badge: "No reenvía",
+    forwarding_addresses_changed:
+      "Esta regla también reenvía a direcciones que no se muestran aquí. Recarga la app y vuelve a editar la regla.",
     forwarding_failed_badge: "Sin entregar",
     forwarding_failed_encryption:
       "Requerir cifrado está activado, pero {{ address }} no tiene clave PGP, así que los mensajes no se reenvían. Desactiva Requerir cifrado en los ajustes de cifrado o añade la clave pública del destinatario.",
@@ -6889,7 +6894,7 @@ export const es = {
     forwarding_send_rejected:
       "El servidor de correo de {{ address }} rechazó el correo de confirmación. Revisa la dirección y vuelve a enviarlo.",
     auto_forward_description:
-      "Reenvía automáticamente correos entrantes a otras direcciones según condiciones. Las reglas de reenvío evalúan los encabezados del correo (remitente, destinatario, asunto) sin acceder al contenido del correo.",
+      "Reenvía automáticamente correos entrantes a otras direcciones según condiciones. Los servidores de Aster comprueban los correos entrantes cuando llegan, y las condiciones pueden incluir el texto del mensaje y los detalles de los archivos adjuntos. Esta comprobación no almacena ni registra el contenido de tus correos y no puede leer el contenido de los correos cifrados de extremo a extremo.",
     add_rule: "Añadir regla",
     edit_forwarding_rule: "Editar regla de reenvío",
     create_forwarding_rule: "Crear regla de reenvío",

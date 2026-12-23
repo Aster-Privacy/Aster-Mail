@@ -60,6 +60,7 @@ vi.mock("@/components/ui/popover", () => {
 
 import { AddConditionChip } from "@/components/mail_rules/add_condition_chip";
 import { AddActionChip } from "@/components/mail_rules/add_action_chip";
+import { ConditionChip } from "@/components/mail_rules/condition_chip";
 import { ChipLayoutContext } from "@/components/mail_rules/chip_pill";
 
 let container: HTMLDivElement;
@@ -128,5 +129,33 @@ describe("add condition and add action rows", () => {
     expect(condition_trigger!.closest("[data-add-row]")!.className).toBe(
       action_trigger!.closest("[data-add-row]")!.className,
     );
+  });
+});
+
+describe("condition labels in a row", () => {
+  it("shows the field, the operator, and an empty value in full", () => {
+    act(() => {
+      root.render(
+        <ChipLayoutContext.Provider value="row">
+          <ConditionChip
+            condition={{
+              type: "from",
+              operator: "does_not_match_domain",
+              value: "",
+            }}
+            on_change={() => {}}
+            on_remove={() => {}}
+          />
+        </ChipLayoutContext.Provider>,
+      );
+    });
+    const segments = Array.from(
+      container.querySelectorAll("button[data-chip-segment]"),
+    );
+
+    expect(segments).toHaveLength(3);
+    for (const segment of segments) {
+      expect(segment.querySelector(".truncate")).toBeNull();
+    }
   });
 });

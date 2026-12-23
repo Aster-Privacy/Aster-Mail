@@ -8581,8 +8581,13 @@ export const en: Translations = {
     this_account: "this account",
     storage_limit_reached: "Storage limit reached",
     auto_forward_title: "Auto-forward",
+    forwarding_conditions_newer:
+      "This rule uses filters that this version of the app doesn't support. To change the filters, refresh or update the app.",
     forwarding_conditions_unreadable:
-      "These conditions can't be read, so this rule doesn't forward mail. Edit or delete the rule.",
+      "These conditions can't be read, so this rule doesn't forward mail. Edit or remove the rule.",
+    forwarding_unreadable_badge: "Not forwarding",
+    forwarding_addresses_changed:
+      "This rule also forwards to addresses that aren't shown here. Refresh, and then edit the rule again.",
     forwarding_failed_badge: "Not delivering",
     forwarding_failed_encryption:
       "Require encryption is turned on, but {{ address }} has no PGP key, so messages are not forwarded. Turn off Require encryption in the encryption settings, or add the recipient's public key.",
@@ -8618,7 +8623,7 @@ export const en: Translations = {
     forwarding_send_rejected:
       "The mail server for {{ address }} rejected the confirmation email. Check the address, then resend it.",
     auto_forward_description:
-      "Automatically forward incoming emails to other addresses based on conditions. Forwarding rules evaluate email headers (sender, recipient, subject) without accessing email content.",
+      "Automatically forward incoming emails to other addresses based on conditions. Aster's servers check incoming emails as they arrive, and conditions can include the message text and attachment details. This check doesn't store or log the content of your emails, and it can't read the content of end-to-end encrypted emails.",
     add_rule: "Add rule",
     edit_forwarding_rule: "Edit forwarding rule",
     create_forwarding_rule: "Create forwarding rule",
@@ -9006,7 +9011,7 @@ export const en: Translations = {
     vacation_reply_delete_title: "Delete vacation reply?",
     vacation_reply_delete_message:
       "Your vacation reply and its schedule are removed.",
-    delete_forwarding_rule_title: "Delete forwarding rule?",
+    delete_forwarding_rule_title: "Remove forwarding rule?",
     delete_forwarding_rule_message:
       "Mail that matches this rule stops being forwarded.",
     vacation_reply_empty: "No vacation reply configured",

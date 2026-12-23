@@ -398,7 +398,7 @@ function rule_run_from_wire(w: WireRuleRun): RuleRun {
   };
 }
 
-function condition_to_wire(c: Condition): Record<string, unknown> {
+export function condition_to_wire(c: Condition): Record<string, unknown> {
   switch (c.type) {
     case "from":
     case "reply_to":
@@ -474,7 +474,7 @@ function condition_to_wire(c: Condition): Record<string, unknown> {
   }
 }
 
-function condition_from_wire(w: unknown): Condition | null {
+export function condition_from_wire(w: unknown): Condition | null {
   if (!w || typeof w !== "object") return null;
   const o = w as Record<string, unknown>;
   const field = (o.field ?? o.type) as string;

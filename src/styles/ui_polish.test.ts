@@ -80,7 +80,6 @@ const TRASH_FILES = [
   "settings/security/session_section",
   "settings/security/trusted_image_domain_rows",
   "settings/behavior_section/translation_packs",
-  "settings/forwarding_rule_builder",
   "subscriptions/subscriptions_content",
 ];
 

@@ -559,7 +559,6 @@ export function RuleEditorModal({
     const req = {
       name: name.trim() || t("mail_rules.untitled_rule_name"),
       color,
-      enabled: rule?.enabled ?? true,
       match_mode: req_match_mode,
       conditions: derived_conditions.map(trim_address_values),
       actions: [...actions, ...preserved_actions],
@@ -570,7 +569,7 @@ export function RuleEditorModal({
       const result =
         is_edit && rule
           ? await update_rule(rule.id, req)
-          : await create_rule(req);
+          : await create_rule({ ...req, enabled: true });
 
       if (!result && get_last_save_held()) {
         set_saving(false);

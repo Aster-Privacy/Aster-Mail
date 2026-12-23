@@ -57,6 +57,7 @@ export interface ChipSegmentProps {
   is_first?: boolean;
   is_last?: boolean;
   icon?: React.ReactNode;
+  shows_full_text?: boolean;
   className?: string;
   trigger_ref?: React.Ref<HTMLButtonElement>;
 }
@@ -81,6 +82,7 @@ export const ChipSegment = React.forwardRef<
       is_first,
       is_last,
       icon,
+      shows_full_text,
       className,
       trigger_ref,
     },
@@ -96,7 +98,8 @@ export const ChipSegment = React.forwardRef<
             assign_ref(trigger_ref, node);
           }}
           className={cn(
-            "h-9 min-w-0 flex-1 flex items-center gap-2 px-3 text-start text-[13px] font-medium only:col-span-2",
+            "min-h-9 grow basis-[calc(50%-0.25rem)] flex items-center gap-2 px-3 text-start text-[13px] font-medium sm:basis-32",
+            shows_full_text ? "min-w-max max-w-full py-1.5" : "min-w-0",
             "rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)] text-txt-primary transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,var(--color-blue-500))]",
             on_click
@@ -110,7 +113,14 @@ export const ChipSegment = React.forwardRef<
           onClick={on_click}
         >
           {icon && <span className="flex-shrink-0 text-txt-muted">{icon}</span>}
-          <span className="min-w-0 flex-1 truncate">{children}</span>
+          <span
+            className={cn(
+              "min-w-0 flex-1",
+              shows_full_text ? "break-words" : "truncate",
+            )}
+          >
+            {children}
+          </span>
           {on_click && (
             <ChevronDownIcon className="w-3.5 h-3.5 flex-shrink-0 text-txt-muted" />
           )}
@@ -166,7 +176,7 @@ export const ChipPill = React.forwardRef<HTMLDivElement, ChipPillProps>(
             className,
           )}
         >
-          <div className="grid min-w-0 flex-1 grid-cols-2 items-center gap-2 sm:flex">
+          <div className="flex min-w-0 flex-1 flex-wrap items-stretch gap-2">
             {segments}
           </div>
           {on_remove && (

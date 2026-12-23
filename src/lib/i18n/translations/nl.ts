@@ -6686,8 +6686,13 @@ export const nl = {
     this_account: "dit account",
     storage_limit_reached: "Opslaglimiet bereikt",
     auto_forward_title: "Automatisch doorsturen",
+    forwarding_conditions_newer:
+      "Deze regel gebruikt filters die deze versie van de app niet ondersteunt. Vernieuw de app of werk de app bij om de filters te wijzigen.",
     forwarding_conditions_unreadable:
       "Deze voorwaarden kunnen niet worden gelezen, dus deze regel stuurt geen e-mail door. Bewerk of verwijder de regel.",
+    forwarding_unreadable_badge: "Stuurt niet door",
+    forwarding_addresses_changed:
+      "Deze regel stuurt ook door naar adressen die hier niet worden weergegeven. Vernieuw de app en bewerk de regel daarna opnieuw.",
     forwarding_failed_badge: "Wordt niet bezorgd",
     forwarding_failed_encryption:
       "Versleuteling vereisen staat aan, maar {{ address }} heeft geen PGP-sleutel, dus berichten worden niet doorgestuurd. Zet Versleuteling vereisen uit in de versleutelingsinstellingen of voeg de openbare sleutel van de ontvanger toe.",
@@ -6723,7 +6728,7 @@ export const nl = {
     forwarding_send_rejected:
       "De mailserver van {{ address }} heeft de bevestigingsmail geweigerd. Controleer het adres en verstuur hem opnieuw.",
     auto_forward_description:
-      "Stuur inkomende e-mails automatisch door naar andere adressen op basis van voorwaarden. Doorstuurregels evalueren e-mailheaders (afzender, ontvanger, onderwerp) zonder toegang tot e-mailinhoud.",
+      "Stuur inkomende e-mails automatisch door naar andere adressen op basis van voorwaarden. De servers van Aster controleren inkomende e-mails zodra ze binnenkomen, en voorwaarden kunnen de berichttekst en bijlagegegevens omvatten. Deze controle slaat de inhoud van je e-mails niet op, legt die niet vast in logboeken en kan de inhoud van end-to-end versleutelde e-mails niet lezen.",
     add_rule: "Regel toevoegen",
     edit_forwarding_rule: "Doorstuurregel bewerken",
     create_forwarding_rule: "Doorstuurregel aanmaken",

@@ -27,6 +27,10 @@ import { use_i18n } from "@/lib/i18n/context";
 import { Input } from "@/components/ui/input";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
+  stored_scope,
+  type StoredForwardingScopeSource,
+} from "@/lib/mail_rules/forwarding_filter";
+import {
   confirm_forwarding_code,
   resend_forwarding_confirmation,
   type ForwardingDestinationStatus,
@@ -48,13 +52,17 @@ export interface DestinationUpdate {
   send_error?: string | null;
 }
 
-export type ForwardingRuleState = "active" | "paused" | "pending";
+export type ForwardingRuleState =
+  "active" | "paused" | "pending" | "unreadable";
 
-export function forwarding_rule_state(rule: {
-  is_enabled: boolean;
-  destinations?: ForwardingDestinationStatus[];
-}): ForwardingRuleState {
+export function forwarding_rule_state(
+  rule: StoredForwardingScopeSource & {
+    is_enabled: boolean;
+    destinations?: ForwardingDestinationStatus[];
+  },
+): ForwardingRuleState {
   if (!rule.is_enabled) return "paused";
+  if (stored_scope(rule).kind === "unreadable") return "unreadable";
   const destinations = rule.destinations ?? [];
 
   if (destinations.length > 0 && destinations.every((d) => !d.confirmed)) {

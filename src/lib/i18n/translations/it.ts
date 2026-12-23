@@ -8573,8 +8573,13 @@ export const it = {
     this_account: "questo account",
     storage_limit_reached: "Limite di archiviazione raggiunto",
     auto_forward_title: "Inoltro automatico",
+    forwarding_conditions_newer:
+      "Questa regola usa filtri che questa versione dell'app non supporta. Per modificare i filtri, ricarica o aggiorna l'app.",
     forwarding_conditions_unreadable:
-      "Impossibile leggere queste condizioni, quindi questa regola non inoltra le email. Modifica o elimina la regola.",
+      "Impossibile leggere queste condizioni, quindi questa regola non inoltra le email. Modifica o rimuovi la regola.",
+    forwarding_unreadable_badge: "Non inoltra",
+    forwarding_addresses_changed:
+      "Questa regola inoltra anche a indirizzi che non sono mostrati qui. Ricarica l'app, poi modifica di nuovo la regola.",
     forwarding_failed_badge: "Non recapitato",
     forwarding_failed_encryption:
       "Richiedi crittografia è attivo, ma {{ address }} non ha una chiave PGP, quindi i messaggi non vengono inoltrati. Disattiva Richiedi crittografia nelle impostazioni di crittografia o aggiungi la chiave pubblica del destinatario.",
@@ -8610,7 +8615,7 @@ export const it = {
     forwarding_send_rejected:
       "Il server di posta di {{ address }} ha rifiutato l'email di conferma. Controlla l'indirizzo e inviala di nuovo.",
     auto_forward_description:
-      "Inoltra automaticamente le email in arrivo ad altri indirizzi in base a condizioni. Le regole di inoltro valutano le intestazioni delle email (mittente, destinatario, oggetto) senza accedere al contenuto dell'email.",
+      "Inoltra automaticamente le email in arrivo ad altri indirizzi in base a condizioni. I server di Aster controllano le email in arrivo quando vengono ricevute e le condizioni possono includere il testo del messaggio e i dettagli degli allegati. Questo controllo non memorizza né registra il contenuto delle tue email e non può leggere il contenuto delle email crittografate end-to-end.",
     add_rule: "Aggiungi regola",
     edit_forwarding_rule: "Modifica regola di inoltro",
     create_forwarding_rule: "Crea regola di inoltro",
@@ -9004,7 +9009,7 @@ export const it = {
     vacation_reply_delete_title: "Eliminare la risposta di assenza?",
     vacation_reply_delete_message:
       "La risposta di assenza e la sua pianificazione vengono rimosse.",
-    delete_forwarding_rule_title: "Eliminare la regola di inoltro?",
+    delete_forwarding_rule_title: "Rimuovere la regola di inoltro?",
     delete_forwarding_rule_message:
       "I messaggi che corrispondono a questa regola non vengono più inoltrati.",
     vacation_reply_empty: "Nessuna risposta automatica configurata",

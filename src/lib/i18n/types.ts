@@ -7619,7 +7619,10 @@ export interface SettingsTranslations {
   storage_limit_reached: string;
   auto_forward_title: string;
   auto_forward_description: string;
+  forwarding_conditions_newer: string;
   forwarding_conditions_unreadable: string;
+  forwarding_unreadable_badge: string;
+  forwarding_addresses_changed: string;
   forwarding_failed_badge: string;
   forwarding_failed_encryption: string;
   forwarding_failed_generic: string;

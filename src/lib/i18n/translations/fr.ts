@@ -6897,8 +6897,13 @@ export const fr = {
     this_account: "ce compte",
     storage_limit_reached: "Limite de stockage atteinte",
     auto_forward_title: "Transfert automatique",
+    forwarding_conditions_newer:
+      "Cette règle utilise des filtres que cette version de l'application ne prend pas en charge. Pour modifier les filtres, rechargez l'application ou mettez-la à jour.",
     forwarding_conditions_unreadable:
-      "Ces conditions sont illisibles, cette règle ne transfère donc aucun e-mail. Modifiez ou supprimez la règle.",
+      "Ces conditions sont illisibles, cette règle ne transfère donc aucun e-mail. Modifiez ou retirez la règle.",
+    forwarding_unreadable_badge: "Ne transfère pas",
+    forwarding_addresses_changed:
+      "Cette règle transfère aussi vers des adresses qui ne sont pas affichées ici. Rechargez l'application, puis modifiez à nouveau la règle.",
     forwarding_failed_badge: "Non distribué",
     forwarding_failed_encryption:
       "Exiger le chiffrement est activé, mais {{ address }} n'a pas de clé PGP. Les messages ne sont donc pas transférés. Désactivez Exiger le chiffrement dans les réglages de chiffrement, ou ajoutez la clé publique du destinataire.",
@@ -6934,7 +6939,7 @@ export const fr = {
     forwarding_send_rejected:
       "Le serveur de messagerie de {{ address }} a refusé l'e-mail de confirmation. Vérifiez l'adresse, puis renvoyez-le.",
     auto_forward_description:
-      "Transférer automatiquement les e-mails entrants vers d'autres adresses selon des conditions. Les règles de transfert évaluent les en-têtes des e-mails (expéditeur, destinataire, objet) sans accéder au contenu des e-mails.",
+      "Transférer automatiquement les e-mails entrants vers d'autres adresses selon des conditions. Les serveurs d'Aster vérifient les e-mails entrants à leur arrivée, et les conditions peuvent porter sur le texte du message et les détails des pièces jointes. Cette vérification n'enregistre pas le contenu de vos e-mails, n'en garde aucune trace dans les journaux et ne peut pas lire le contenu des e-mails chiffrés de bout en bout.",
     add_rule: "Ajouter une règle",
     edit_forwarding_rule: "Modifier la règle de transfert",
     create_forwarding_rule: "Créer une règle de transfert",
@@ -7330,7 +7335,7 @@ export const fr = {
     vacation_reply_delete_title: "Supprimer la réponse d’absence ?",
     vacation_reply_delete_message:
       "Votre réponse d’absence et sa planification sont supprimées.",
-    delete_forwarding_rule_title: "Supprimer la règle de transfert ?",
+    delete_forwarding_rule_title: "Retirer la règle de transfert ?",
     delete_forwarding_rule_message:
       "Les messages correspondant à cette règle ne sont plus transférés.",
     vacation_reply_empty: "Aucune réponse automatique configurée",

@@ -6721,8 +6721,13 @@ export const ko = {
     this_account: "이 계정",
     storage_limit_reached: "저장 공간 제한에 도달했습니다",
     auto_forward_title: "자동 전달",
+    forwarding_conditions_newer:
+      "이 규칙은 이 앱 버전에서 지원하지 않는 필터를 사용합니다. 필터를 변경하려면 앱을 새로고침하거나 업데이트하세요.",
     forwarding_conditions_unreadable:
-      "이 조건을 읽을 수 없어 이 규칙은 메일을 전달하지 않습니다. 규칙을 편집하거나 삭제하세요.",
+      "이 조건을 읽을 수 없어 이 규칙은 메일을 전달하지 않습니다. 규칙을 편집하거나 제거하세요.",
+    forwarding_unreadable_badge: "전달 안 함",
+    forwarding_addresses_changed:
+      "이 규칙은 여기에 표시되지 않은 주소로도 전달합니다. 새로고침한 다음 규칙을 다시 편집하세요.",
     forwarding_failed_badge: "전달되지 않음",
     forwarding_failed_encryption:
       "암호화 필수가 켜져 있지만 {{ address }}에 PGP 키가 없어 메시지가 전달되지 않습니다. 암호화 설정에서 암호화 필수를 끄거나 수신자의 공개 키를 추가하세요.",
@@ -6758,7 +6763,7 @@ export const ko = {
     forwarding_send_rejected:
       "{{ address }}의 메일 서버가 확인 이메일을 거부했습니다. 주소를 확인한 후 다시 보내세요.",
     auto_forward_description:
-      "조건에 따라 수신 이메일을 다른 주소로 자동으로 전달합니다. 전달 규칙은 이메일 내용에 접근하지 않고 이메일 헤더(발신자, 수신자, 제목)를 평가합니다.",
+      "조건에 따라 수신 이메일을 다른 주소로 자동으로 전달합니다. Aster 서버는 이메일이 도착하면 확인하며, 조건에는 메시지 본문과 첨부 파일 정보가 포함될 수 있습니다. 이 확인 과정에서 이메일 내용은 저장되거나 로그에 기록되지 않으며, 종단간 암호화된 이메일의 내용은 읽을 수 없습니다.",
     add_rule: "규칙 추가",
     edit_forwarding_rule: "전달 규칙 편집",
     create_forwarding_rule: "전달 규칙 만들기",
@@ -7113,7 +7118,7 @@ export const ko = {
     vacation_reply_delete: "삭제",
     vacation_reply_delete_title: "부재 중 자동 회신을 삭제할까요?",
     vacation_reply_delete_message: "부재 중 자동 회신과 일정이 제거됩니다.",
-    delete_forwarding_rule_title: "전달 규칙을 삭제할까요?",
+    delete_forwarding_rule_title: "전달 규칙을 제거할까요?",
     delete_forwarding_rule_message:
       "이 규칙과 일치하는 메일은 더 이상 전달되지 않습니다.",
     vacation_reply_empty: "자동 응답이 설정되지 않았습니다",

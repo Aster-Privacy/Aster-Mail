@@ -6692,8 +6692,13 @@ export const de = {
     this_account: "dieses Konto",
     storage_limit_reached: "Speicherlimit erreicht",
     auto_forward_title: "Automatische Weiterleitung",
+    forwarding_conditions_newer:
+      "Diese Regel verwendet Filter, die diese Version der App nicht unterstützt. Um die Filter zu ändern, lade die App neu oder aktualisiere sie.",
     forwarding_conditions_unreadable:
-      "Diese Bedingungen können nicht gelesen werden, daher leitet diese Regel keine E-Mails weiter. Bearbeite oder lösche die Regel.",
+      "Diese Bedingungen können nicht gelesen werden, daher leitet diese Regel keine E-Mails weiter. Bearbeite oder entferne die Regel.",
+    forwarding_unreadable_badge: "Leitet nicht weiter",
+    forwarding_addresses_changed:
+      "Diese Regel leitet auch an Adressen weiter, die hier nicht angezeigt werden. Lade die App neu und bearbeite die Regel dann noch einmal.",
     forwarding_failed_badge: "Wird nicht zugestellt",
     forwarding_failed_encryption:
       "Verschlüsselung erforderlich ist aktiviert, aber für {{ address }} gibt es keinen PGP-Schlüssel. Nachrichten werden deshalb nicht weitergeleitet. Deaktivieren Sie Verschlüsselung erforderlich in den Verschlüsselungseinstellungen oder fügen Sie den öffentlichen Schlüssel des Empfängers hinzu.",
@@ -6729,7 +6734,7 @@ export const de = {
     forwarding_send_rejected:
       "Der Mailserver von {{ address }} hat die Bestätigungs-E-Mail abgelehnt. Prüfe die Adresse und sende sie erneut.",
     auto_forward_description:
-      "Leiten Sie eingehende E-Mails automatisch basierend auf Bedingungen an andere Adressen weiter. Weiterleitungsregeln werten E-Mail-Header (Absender, Empfänger, Betreff) aus, ohne auf den E-Mail-Inhalt zuzugreifen.",
+      "Leiten Sie eingehende E-Mails automatisch basierend auf Bedingungen an andere Adressen weiter. Die Server von Aster prüfen eingehende E-Mails beim Eintreffen. Bedingungen können auch den Nachrichtentext und Angaben zu Anhängen umfassen. Bei dieser Prüfung wird der Inhalt Ihrer E-Mails weder gespeichert noch protokolliert, und der Inhalt von Ende-zu-Ende-verschlüsselten E-Mails kann nicht gelesen werden.",
     add_rule: "Regel hinzufügen",
     edit_forwarding_rule: "Weiterleitungsregel bearbeiten",
     create_forwarding_rule: "Weiterleitungsregel erstellen",
@@ -7131,7 +7136,7 @@ export const de = {
     vacation_reply_delete_title: "Abwesenheitsnotiz löschen?",
     vacation_reply_delete_message:
       "Ihre Abwesenheitsnotiz und ihr Zeitplan werden entfernt.",
-    delete_forwarding_rule_title: "Weiterleitungsregel löschen?",
+    delete_forwarding_rule_title: "Weiterleitungsregel entfernen?",
     delete_forwarding_rule_message:
       "E-Mails, die dieser Regel entsprechen, werden nicht mehr weitergeleitet.",
     vacation_reply_empty: "Keine Abwesenheitsantwort konfiguriert",
