@@ -159,7 +159,8 @@ function remote_keys_still_pending(
   return (remote.skipped_message_keys ?? []).filter(
     (key) =>
       earlier.every((session) => session.is_pending(key)) &&
-      (current.is_pending(key) || earlier.some((session) => session.holds(key))),
+      (current.is_pending(key) ||
+        earlier.some((session) => session.holds(key))),
   );
 }
 

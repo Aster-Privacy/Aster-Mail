@@ -245,9 +245,7 @@ describe("copies this device already sealed", () => {
     const uploads = await upload_that_the_server_never_confirms(key);
 
     mock_load_local.mockResolvedValue(local_ratchet());
-    mock_get.mockResolvedValueOnce(
-      state_response(uploads[uploads.length - 1]),
-    );
+    mock_get.mockResolvedValueOnce(state_response(uploads[uploads.length - 1]));
 
     const loaded = await load_ratchet_from_server(CONV, key);
 

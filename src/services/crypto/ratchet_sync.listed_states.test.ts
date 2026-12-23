@@ -283,7 +283,10 @@ describe("sync_all_ratchet_states with listed states", () => {
 
   it("reports a state that fails to decrypt and keeps going", async () => {
     mock_get.mockResolvedValue({
-      data: [await listed("conv-bad", 1, true, 9), await listed("conv-good", 1)],
+      data: [
+        await listed("conv-bad", 1, true, 9),
+        await listed("conv-good", 1),
+      ],
     });
     mock_list_local.mockResolvedValue([]);
 

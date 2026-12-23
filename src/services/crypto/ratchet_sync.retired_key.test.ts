@@ -304,8 +304,6 @@ describe("synced ratchet state sealed under a retired key", () => {
     await load_ratchet_from_server("conv-today", key);
 
     expect(mock_deserialize).toHaveBeenCalledTimes(1);
-    expect(mock_deserialize.mock.calls[0][0].state.root_key).toBe(
-      "from-phone",
-    );
+    expect(mock_deserialize.mock.calls[0][0].state.root_key).toBe("from-phone");
   });
 });

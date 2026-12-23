@@ -108,7 +108,10 @@ vi.mock("@/services/crypto/vault_cas_write", async (import_original) => {
     ...original,
     write_vault_merged: vi.fn(
       async (request: Parameters<typeof original.write_vault_merged>[0]) => {
-        if (!h.vault || other_fields(request.next) !== other_fields(request.base)) {
+        if (
+          !h.vault ||
+          other_fields(request.next) !== other_fields(request.base)
+        ) {
           return original.write_vault_merged(request);
         }
 
@@ -242,6 +245,7 @@ import {
   reset_ratchet_sync_memory,
   sync_ratchet_to_server,
 } from "@/services/crypto/ratchet_sync";
+import { forget_held_sync_floors } from "@/services/crypto/ratchet_sync_floor";
 import { api_client } from "@/services/api/client";
 import { flush_bootstrap_replay } from "@/services/crypto/bootstrap_replay_sync";
 import { RecipientKeyUntrustedError } from "@/services/crypto/ratchet_types";
@@ -343,6 +347,15 @@ function clear_local_ratchet_states() {
   for (const key of [...h.store.keys()]) {
     if (key.startsWith("ratchet_state_")) h.store.delete(key);
   }
+}
+
+function forget_archived_sessions() {
+  const archives = stored_ratchet_states().filter(([, value]) =>
+    Array.isArray(value),
+  );
+
+  expect(archives).toHaveLength(1);
+  archives.forEach(([key]) => h.store.delete(key));
 }
 
 async function send(body: string, sender_vault: EncryptedVault) {
@@ -457,6 +470,8 @@ describe("opening message key encoding", () => {
     h.owner_check = "ok";
     h.store.clear();
     localStorage.clear();
+    reset_ratchet_sync_memory();
+    forget_held_sync_floors();
     clear_sender_identity_authentication_cache();
   });
 
@@ -496,6 +511,8 @@ describe("bootstrap message for an established session", () => {
     h.owner_check = "ok";
     h.store.clear();
     localStorage.clear();
+    reset_ratchet_sync_memory();
+    forget_held_sync_floors();
     clear_sender_identity_authentication_cache();
   });
 
@@ -571,7 +588,9 @@ describe("bootstrap message for an established session", () => {
     const first = await send("first contact", other);
     restore(new Map());
     clear_sender_identity_authentication_cache();
-    expect(await settle(receive(first, receiver_vault, "new-contact"))).toBeNull();
+    expect(
+      await settle(receive(first, receiver_vault, "new-contact")),
+    ).toBeNull();
     expect(stored_ratchet_states()).toHaveLength(0);
   });
 
@@ -897,52 +916,59 @@ describe("bootstrap message for an established session", () => {
     );
   });
 
-  it("opens delayed mail after the server copy of the earlier session returns", async () => {
-    const { receiver_vault, next_vault, late, restarted_store } =
-      await receive_out_of_order(true);
-    const conversation_id = await derive_conversation_id(RECIPIENT, SENDER);
-    const receiver_store = snapshot();
+  it.each([
+    ["this device and the server hold", true],
+    ["only the server holds", false],
+  ])(
+    "opens delayed mail when %s the earlier session",
+    async (_holders, kept_here) => {
+      const { receiver_vault, next_vault, late, restarted_store } =
+        await receive_out_of_order(true);
+      const conversation_id = await derive_conversation_id(RECIPIENT, SENDER);
+      const receiver_store = snapshot();
 
-    restore(restarted_store);
-    const following = await send("following", next_vault);
+      restore(restarted_store);
+      const following = await send("following", next_vault);
 
-    restore(receiver_store);
-    h.vault = receiver_vault;
+      restore(receiver_store);
+      h.vault = receiver_vault;
 
-    const [earlier] = await load_archived_ratchet_states(conversation_id);
-    const server_copy = await earlier.serialize();
-    const sync_key = await derive_ratchet_sync_key(
-      new Uint8Array(32).fill(5),
-      "user-1",
-    );
+      const [earlier] = await load_archived_ratchet_states(conversation_id);
+      const server_copy = await earlier.serialize();
+      const sync_key = await derive_ratchet_sync_key(
+        new Uint8Array(32).fill(5),
+        "user-1",
+      );
 
-    server_copy.state.epoch = 7;
-    await sync_ratchet_to_server(
-      DoubleRatchet.deserialize(server_copy),
-      sync_key,
-    );
+      if (!kept_here) forget_archived_sessions();
+      server_copy.state.epoch = 7;
+      await sync_ratchet_to_server(
+        DoubleRatchet.deserialize(server_copy),
+        sync_key,
+      );
 
-    const uploaded = vi.mocked(api_client.post).mock.calls.at(-1)![1] as {
-      encrypted_state: string;
-      state_nonce: string;
-    };
+      const uploaded = vi.mocked(api_client.post).mock.calls.at(-1)![1] as {
+        encrypted_state: string;
+        state_nonce: string;
+      };
 
-    reset_ratchet_sync_memory();
-    vi.mocked(api_client.get).mockResolvedValueOnce({
-      data: { ...uploaded, state_version: 1 },
-    } as never);
+      reset_ratchet_sync_memory();
+      vi.mocked(api_client.get).mockResolvedValueOnce({
+        data: { ...uploaded, state_version: 1 },
+      } as never);
 
-    const current = (await load_ratchet_state(conversation_id))!;
+      const current = (await load_ratchet_state(conversation_id))!;
 
-    await sync_ratchet_to_server(current, sync_key);
-    await save_ratchet_state(current);
-    expect((await stored_session()).state.epoch).toBe(7);
+      await sync_ratchet_to_server(current, sync_key);
+      await save_ratchet_state(current);
+      expect((await stored_session()).state.epoch).toBe(7);
 
-    expect(await receive(following, receiver_vault, "m-following")).toBe(
-      "following",
-    );
-    expect(await receive(late, receiver_vault, "m-late")).toBe("late");
-  });
+      expect(await receive(following, receiver_vault, "m-following")).toBe(
+        "following",
+      );
+      expect(await receive(late, receiver_vault, "m-late")).toBe("late");
+    },
+  );
 
   it("never verifies a message of the earlier identity under the new one", async () => {
     const { receiver_vault, next_vault, late } =
@@ -996,6 +1022,8 @@ describe("opening message for a new conversation", () => {
     h.replay_claim = null;
     h.store.clear();
     localStorage.clear();
+    reset_ratchet_sync_memory();
+    forget_held_sync_floors();
     clear_sender_identity_authentication_cache();
   });
 
