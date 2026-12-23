@@ -22,11 +22,41 @@ import type { TranslationKey } from "@/lib/i18n";
 
 import { format_fingerprint } from "@/services/api/keys";
 import type { KeyFingerprintChange } from "@/services/key_trust_consent";
+import type { RecipientKeyFingerprint } from "@/services/crypto/recipient_identity_check";
 
 type Translate = (
   key: TranslationKey,
   params?: Record<string, string | number>,
 ) => string;
+
+function fingerprint_detail(
+  email: string,
+  fingerprint: RecipientKeyFingerprint,
+  t: Translate,
+): string {
+  const is_account = fingerprint.kind === "account";
+  const current = format_fingerprint(fingerprint.new_fingerprint);
+
+  if (!fingerprint.prior_fingerprint) {
+    return t(
+      is_account
+        ? "common.key_trust_account_key_new_detail"
+        : "common.key_trust_identity_key_new_detail",
+      { email, current },
+    );
+  }
+
+  return t(
+    is_account
+      ? "common.key_trust_account_key_detail"
+      : "common.key_trust_identity_key_detail",
+    {
+      email,
+      prior: format_fingerprint(fingerprint.prior_fingerprint),
+      current,
+    },
+  );
+}
 
 function change_detail(change: KeyFingerprintChange, t: Translate): string {
   if (change.missing) {
@@ -38,6 +68,12 @@ function change_detail(change: KeyFingerprintChange, t: Translate): string {
       : t("common.key_trust_missing_unreadable_detail", {
           email: change.email,
         });
+  }
+
+  if (change.fingerprints && change.fingerprints.length > 1) {
+    return change.fingerprints
+      .map((fingerprint) => fingerprint_detail(change.email, fingerprint, t))
+      .join(" ");
   }
 
   if (change.unconfirmed) {
@@ -52,23 +88,6 @@ function change_detail(change: KeyFingerprintChange, t: Translate): string {
       email: change.email,
       current: format_fingerprint(change.new_fingerprint),
     });
-  }
-
-  if (change.fingerprints && change.fingerprints.length > 1) {
-    return change.fingerprints
-      .map((fingerprint) =>
-        t(
-          fingerprint.kind === "account"
-            ? "common.key_trust_account_key_detail"
-            : "common.key_trust_identity_key_detail",
-          {
-            email: change.email,
-            prior: format_fingerprint(fingerprint.prior_fingerprint),
-            current: format_fingerprint(fingerprint.new_fingerprint),
-          },
-        ),
-      )
-      .join(" ");
   }
 
   return t("common.key_trust_change_detail", {

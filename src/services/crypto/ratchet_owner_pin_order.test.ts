@@ -545,6 +545,22 @@ describe("confirming a contact whose owner key was saved late", () => {
     expect(await settle_mail_signed_by(later_owner)).toBe("verified");
   });
 
+  it("shows the owner key as not confirmed next to the changed identity", async () => {
+    await publish(later_owner, later_keys);
+    await expect_refused("two");
+
+    expect(
+      (await describe_recipient_identity_change(CONTACT)).fingerprints,
+    ).toMatchObject([
+      {
+        kind: "account",
+        prior_fingerprint: "",
+        new_fingerprint: await owner_key_fingerprint(later_owner.publicKey),
+      },
+      { kind: "identity" },
+    ]);
+  });
+
   it("clears the mark when the owner key is replaced by the user", async () => {
     await replace_owner_key_pin(CONTACT, later_owner.publicKey);
 

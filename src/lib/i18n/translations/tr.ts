@@ -2240,6 +2240,10 @@ export const tr = {
       "{{email}} hesap anahtarı: önceden {{prior}}, şimdi {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} kimlik anahtarı: önceden {{prior}}, şimdi {{current}}.",
+    key_trust_account_key_new_detail:
+      "{{email}} hesap anahtarı: şimdi {{current}}, daha önce doğrulanmadı.",
+    key_trust_identity_key_new_detail:
+      "{{email}} kimlik anahtarı: şimdi {{current}}, daha önce doğrulanmadı.",
     key_trust_unconfirmed_title: "Şifreleme anahtarı doğrulanmadı",
     key_trust_unconfirmed_message:
       "Bu cihaz, {{recipients}} için şifreleme anahtarını doğrulamadı. Devam etmeden önce parmak izini bu kişiyle başka bir yoldan karşılaştırın.",

@@ -2296,6 +2296,10 @@ export const fr = {
       "{{email}} clé du compte : avant {{prior}}, maintenant {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} clé d'identité : avant {{prior}}, maintenant {{current}}.",
+    key_trust_account_key_new_detail:
+      "{{email}} clé du compte : maintenant {{current}}, jamais confirmée.",
+    key_trust_identity_key_new_detail:
+      "{{email}} clé d'identité : maintenant {{current}}, jamais confirmée.",
     key_trust_unconfirmed_title: "Clé de chiffrement non confirmée",
     key_trust_unconfirmed_message:
       "Cet appareil n'a pas confirmé la clé de chiffrement de {{recipients}}. Avant de continuer, comparez l'empreinte avec cette personne par un autre moyen.",

@@ -2183,6 +2183,10 @@ export const ar = {
       "{{email}} مفتاح الحساب: كان {{prior}}، والآن {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} مفتاح الهوية: كان {{prior}}، والآن {{current}}.",
+    key_trust_account_key_new_detail:
+      "{{email}} مفتاح الحساب: الآن {{current}}، ولم يُؤكَّد من قبل.",
+    key_trust_identity_key_new_detail:
+      "{{email}} مفتاح الهوية: الآن {{current}}، ولم يُؤكَّد من قبل.",
     key_trust_unconfirmed_title: "مفتاح التشفير غير مؤكد",
     key_trust_unconfirmed_message:
       "لم يؤكد هذا الجهاز مفتاح التشفير الخاص بـ {{recipients}}. قبل المتابعة، قارن البصمة مع هذا الشخص بطريقة أخرى.",

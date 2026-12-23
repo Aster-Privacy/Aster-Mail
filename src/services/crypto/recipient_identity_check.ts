@@ -280,30 +280,31 @@ export async function describe_recipient_identity_change(
   const retired = is_offered_key_retired(pins, current_kem, current_owner);
 
   if (
-    pins.owner_fingerprint &&
     current_owner &&
-    pins.owner_fingerprint !== current_owner
+    (pins.owner_late || pins.owner_fingerprint !== current_owner)
   ) {
     fingerprints.push({
       kind: "account",
-      prior_fingerprint: pins.owner_fingerprint,
+      prior_fingerprint:
+        pins.owner_fingerprint === current_owner
+          ? ""
+          : (pins.owner_fingerprint ?? ""),
       new_fingerprint: current_owner,
     });
   }
 
-  if (
-    pins.identity_fingerprint &&
-    current_kem &&
-    pins.identity_fingerprint !== current_kem
-  ) {
+  if (current_kem && pins.identity_fingerprint !== current_kem) {
     fingerprints.push({
       kind: "identity",
-      prior_fingerprint: base64_to_hex(pins.identity_fingerprint),
+      prior_fingerprint: pins.identity_fingerprint
+        ? base64_to_hex(pins.identity_fingerprint)
+        : "",
       new_fingerprint: base64_to_hex(current_kem),
     });
   }
 
-  const first = fingerprints[0];
+  const first =
+    fingerprints.find((entry) => entry.prior_fingerprint) ?? fingerprints[0];
 
   if (first) {
     return {

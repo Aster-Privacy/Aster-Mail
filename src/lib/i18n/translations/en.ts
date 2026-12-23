@@ -1421,6 +1421,10 @@ export const en: Translations = {
       "{{email}} account key: was {{prior}}, now {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} identity key: was {{prior}}, now {{current}}.",
+    key_trust_account_key_new_detail:
+      "{{email}} account key: now {{current}}, not confirmed before.",
+    key_trust_identity_key_new_detail:
+      "{{email}} identity key: now {{current}}, not confirmed before.",
     key_trust_unconfirmed_title: "Encryption key not confirmed",
     key_trust_unconfirmed_message:
       "This device hasn't confirmed the encryption key for {{recipients}}. Before you continue, compare the fingerprint with them another way.",

@@ -2300,6 +2300,10 @@ export const pl = {
       "{{email}} klucz konta: wcześniej {{prior}}, teraz {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} klucz tożsamości: wcześniej {{prior}}, teraz {{current}}.",
+    key_trust_account_key_new_detail:
+      "{{email}} klucz konta: teraz {{current}}, wcześniej niepotwierdzony.",
+    key_trust_identity_key_new_detail:
+      "{{email}} klucz tożsamości: teraz {{current}}, wcześniej niepotwierdzony.",
     key_trust_unconfirmed_title: "Klucz szyfrowania niepotwierdzony",
     key_trust_unconfirmed_message:
       "To urządzenie nie potwierdziło klucza szyfrowania dla {{recipients}}. Zanim przejdziesz dalej, porównaj odcisk klucza z tą osobą w inny sposób.",

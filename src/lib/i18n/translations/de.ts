@@ -2198,6 +2198,10 @@ export const de = {
       "{{email}} Kontoschlüssel: vorher {{prior}}, jetzt {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} Identitätsschlüssel: vorher {{prior}}, jetzt {{current}}.",
+    key_trust_account_key_new_detail:
+      "{{email}} Kontoschlüssel: jetzt {{current}}, bisher nicht bestätigt.",
+    key_trust_identity_key_new_detail:
+      "{{email}} Identitätsschlüssel: jetzt {{current}}, bisher nicht bestätigt.",
     key_trust_unconfirmed_title: "Verschlüsselungsschlüssel nicht bestätigt",
     key_trust_unconfirmed_message:
       "Dieses Gerät hat den Verschlüsselungsschlüssel für {{recipients}} nicht bestätigt. Vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person, bevor Sie fortfahren.",

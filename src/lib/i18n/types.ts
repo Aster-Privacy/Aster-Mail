@@ -1284,6 +1284,8 @@ export interface CommonTranslations {
   key_trust_external_message: string;
   key_trust_account_key_detail: string;
   key_trust_identity_key_detail: string;
+  key_trust_account_key_new_detail: string;
+  key_trust_identity_key_new_detail: string;
   key_trust_unconfirmed_title: string;
   key_trust_unconfirmed_message: string;
   key_trust_unconfirmed_detail: string;

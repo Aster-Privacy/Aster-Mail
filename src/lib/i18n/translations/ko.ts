@@ -2273,6 +2273,10 @@ export const ko = {
       "{{email}} 계정 키: 이전 {{prior}}, 현재 {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} ID 키: 이전 {{prior}}, 현재 {{current}}.",
+    key_trust_account_key_new_detail:
+      "{{email}} 계정 키: 현재 {{current}}, 이전에 확인되지 않음.",
+    key_trust_identity_key_new_detail:
+      "{{email}} ID 키: 현재 {{current}}, 이전에 확인되지 않음.",
     key_trust_unconfirmed_title: "암호화 키가 확인되지 않음",
     key_trust_unconfirmed_message:
       "이 기기에서 {{recipients}}의 암호화 키를 아직 확인하지 않았습니다. 계속하기 전에 다른 방법으로 상대방과 지문을 비교하세요.",

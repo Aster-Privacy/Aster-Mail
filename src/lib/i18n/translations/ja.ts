@@ -2289,6 +2289,10 @@ export const ja = {
       "{{email}} のアカウントキー: 以前は {{prior}}、現在は {{current}}。",
     key_trust_identity_key_detail:
       "{{email}} の ID キー: 以前は {{prior}}、現在は {{current}}。",
+    key_trust_account_key_new_detail:
+      "{{email}} のアカウントキー: 現在は {{current}}、これまで未確認。",
+    key_trust_identity_key_new_detail:
+      "{{email}} の ID キー: 現在は {{current}}、これまで未確認。",
     key_trust_unconfirmed_title: "暗号化鍵が未確認です",
     key_trust_unconfirmed_message:
       "このデバイスでは {{recipients}} の暗号化鍵がまだ確認されていません。続ける前に、別の方法で相手とフィンガープリントを照合してください。",
