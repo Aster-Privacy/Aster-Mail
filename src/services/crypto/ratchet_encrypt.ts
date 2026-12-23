@@ -997,7 +997,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       recipient_data,
       bound_recipient_fields(
         x3dh_version_value,
-        ratchet.get_bootstrap()?.initiator_fingerprint,
+        session_bootstrap?.initiator_fingerprint,
       ),
     );
 
