@@ -23,7 +23,10 @@ import type { SentEncryptionScope } from "@/services/crypto/sent_encryption_evid
 import type { BodyInlineRefs } from "@/lib/cid_resolver";
 
 import { type CachedAttachmentMeta } from "@/services/attachment_meta_cache";
-import { get_cached_preview_url } from "@/services/attachment_preview_cache";
+import {
+  attachment_preview_slot,
+  get_cached_preview_url,
+} from "@/services/attachment_preview_cache";
 
 export interface DecryptedAttachmentInfo {
   id: string;
@@ -58,7 +61,7 @@ export function build_cards_from_cached_meta(
       data_nonce: "",
       encrypted_meta: item.encrypted_meta,
       meta_nonce: item.meta_nonce,
-      preview_url: get_cached_preview_url(item.id),
+      preview_url: get_cached_preview_url(attachment_preview_slot(item)),
       content_id: item.content_id,
     });
   }
@@ -77,6 +80,7 @@ export interface AttachmentListProps {
   e2e_verified?: boolean;
   sent_encryption_scope?: SentEncryptionScope;
   is_local?: boolean;
+  is_unopened?: boolean;
   hint_attachment_count?: number;
   inline_refs?: BodyInlineRefs;
 }

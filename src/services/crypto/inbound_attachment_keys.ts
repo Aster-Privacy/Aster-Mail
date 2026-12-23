@@ -58,7 +58,11 @@ const pending_envelopes = new Map<
 const registry_key = (mail_item_id: string, seq: number): string =>
   `${mail_item_id}:${seq}`;
 
+const MAX_ITEM_VERSIONS = 4 * MAX_REGISTERED_ITEMS;
+
 let version = 0;
+
+let version_floor = 0;
 
 const item_versions = new Map<string, number>();
 
@@ -85,9 +89,9 @@ const evict_item = (mail_item_id: string): void => {
   item_seqs.delete(mail_item_id);
   listed_items.delete(mail_item_id);
   sealed_items.delete(mail_item_id);
-  item_versions.delete(mail_item_id);
   item_fingerprints.delete(mail_item_id);
   pending_envelopes.delete(mail_item_id);
+  mark_item_changed(mail_item_id);
 };
 
 const evict_oldest_items = (): void => {
@@ -129,7 +133,7 @@ const touch_entry = (
 const listeners = new Set<() => void>();
 
 export const attachment_keys_version = (mail_item_id?: string): number =>
-  mail_item_id ? (item_versions.get(mail_item_id) ?? 0) : version;
+  mail_item_id ? (item_versions.get(mail_item_id) ?? version_floor) : version;
 
 export const subscribe_attachment_keys = (
   listener: () => void,
@@ -155,9 +159,23 @@ const notify_listeners_soon = (): void => {
   });
 };
 
+const trim_item_versions = (): void => {
+  if (item_versions.size <= MAX_ITEM_VERSIONS) return;
+
+  version += 1;
+  version_floor = version;
+
+  for (const mail_item_id of item_versions.keys()) {
+    if (has_item_state(mail_item_id)) continue;
+    if (opened_without_list.has(mail_item_id)) continue;
+    item_versions.delete(mail_item_id);
+  }
+};
+
 const mark_item_changed = (mail_item_id: string): void => {
   version += 1;
-  item_versions.set(mail_item_id, (item_versions.get(mail_item_id) ?? 0) + 1);
+  item_versions.set(mail_item_id, version);
+  trim_item_versions();
   notify_listeners_soon();
 };
 
@@ -520,7 +538,7 @@ export const note_opened_without_attachment_list = (
     if (oldest.done) return;
 
     opened_without_list.delete(oldest.value);
-    if (!has_item_state(oldest.value)) item_versions.delete(oldest.value);
+    mark_item_changed(oldest.value);
   }
 };
 
@@ -572,6 +590,7 @@ export const clear_attachment_keys = (): void => {
   entry_fingerprints.clear();
   pending_envelopes.clear();
   version += 1;
+  version_floor = version;
 
   for (const listener of listeners) {
     listener();

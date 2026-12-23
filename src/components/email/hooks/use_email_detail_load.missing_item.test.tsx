@@ -40,6 +40,8 @@ const h = vi.hoisted(() => ({
   mail_item_failures_left: Number.POSITIVE_INFINITY,
   mail_item_requests: 0,
   payload_unavailable_left: 0,
+  envelope_opens: true,
+  preview_prefetches: [] as string[],
   navigate: null as unknown as ReturnType<typeof vi.fn>,
   has_thread: true,
   group_response: null as unknown,
@@ -96,6 +98,7 @@ vi.mock("@/components/email/shared/decrypt_envelope", () => ({
   decrypt_mail_envelope: async (encrypted: string) => {
     if (h.decrypt_gate) await h.decrypt_gate;
     h.envelope_decrypts_done += 1;
+    if (!h.envelope_opens) return null;
     const index = Number(encrypted.replace("env-", ""));
 
     return {
@@ -255,7 +258,9 @@ vi.mock("@/services/attachment_meta_cache", () => ({
 }));
 
 vi.mock("@/services/attachment_preview_cache", () => ({
-  prefetch_attachment_previews: async () => {},
+  prefetch_attachment_previews: async (id: string) => {
+    h.preview_prefetches.push(id);
+  },
 }));
 
 vi.mock("@/services/read_intent", () => ({
@@ -383,6 +388,8 @@ describe("opening a message that no longer exists", () => {
     h.mail_item_failures_left = Number.POSITIVE_INFINITY;
     h.mail_item_requests = 0;
     h.payload_unavailable_left = 0;
+    h.envelope_opens = true;
+    h.preview_prefetches = [];
     sessionStorage.removeItem("astermail_email_nav");
   });
 
@@ -485,6 +492,25 @@ describe("opening a message that no longer exists", () => {
     await advance(3_000);
     expect(view().error).toBeNull();
     expect(view().messages.length).toBeGreaterThan(0);
+  });
+
+  it("prepares attachment previews once the message opens", async () => {
+    const view = render_detail();
+
+    await settle();
+
+    expect(view().messages.length).toBeGreaterThan(0);
+    expect(h.preview_prefetches).toContain(OPENED);
+  });
+
+  it("prepares no attachment previews for a message that does not open", async () => {
+    h.envelope_opens = false;
+    render_detail();
+
+    await settle();
+
+    expect(h.envelope_decrypts_done).toBeGreaterThan(0);
+    expect(h.preview_prefetches).toEqual([]);
   });
 
   it("does not count the session check at start-up against the message", async () => {

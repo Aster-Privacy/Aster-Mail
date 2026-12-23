@@ -1118,12 +1118,10 @@ export function use_email_detail_load() {
           : null;
 
       let attachment_meta_ready: Promise<void> = Promise.resolve();
-      const start_attachment_prefetch = (): void => {
-        attachment_meta_ready = prefetch_attachment_meta([email_id]);
-        void prefetch_attachment_previews(email_id);
-      };
 
-      if (!envelope) start_attachment_prefetch();
+      if (!envelope) {
+        attachment_meta_ready = prefetch_attachment_meta([email_id]);
+      }
 
       if (envelope) {
         const {
@@ -1145,7 +1143,8 @@ export function use_email_detail_load() {
           response.data,
         );
 
-        start_attachment_prefetch();
+        attachment_meta_ready = prefetch_attachment_meta([email_id]);
+        void prefetch_attachment_previews(email_id);
 
         const decrypted: import("@/components/email/hooks/email_detail_types").DecryptedEmail =
           {

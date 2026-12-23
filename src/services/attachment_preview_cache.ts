@@ -35,6 +35,7 @@ import {
   is_previewable_image,
   build_previewable_image_blob,
 } from "@/lib/attachment_utils";
+import { attachment_row_key } from "@/lib/attachment_row_owner";
 
 export interface AttachmentBytes {
   encrypted_data: string;
@@ -69,34 +70,40 @@ function touch<T>(store: Map<string, T>, key: string, value: T): void {
   store.set(key, value);
 }
 
-export function get_cached_preview_url(
-  attachment_id: string,
-): string | undefined {
-  const url = preview_urls.get(attachment_id);
+export function attachment_preview_slot(
+  row: Pick<MailAttachment, "id" | "mail_item_id" | "seq_num">,
+): string {
+  return JSON.stringify([
+    row.mail_item_id,
+    attachment_keys_version(row.mail_item_id),
+    row.seq_num,
+    row.id,
+  ]);
+}
+
+export function get_cached_preview_url(slot: string): string | undefined {
+  const url = preview_urls.get(slot);
 
   if (url) {
-    touch(preview_urls, attachment_id, url);
-    preview_touched_at.set(attachment_id, Date.now());
+    touch(preview_urls, slot, url);
+    preview_touched_at.set(slot, Date.now());
   }
 
   return url;
 }
 
-export function set_cached_preview_url(
-  attachment_id: string,
-  url: string,
-): string {
-  const existing = preview_urls.get(attachment_id);
+export function set_cached_preview_url(slot: string, url: string): string {
+  const existing = preview_urls.get(slot);
 
   if (existing) {
     if (existing !== url) URL.revokeObjectURL(url);
-    touch(preview_urls, attachment_id, existing);
+    touch(preview_urls, slot, existing);
 
     return existing;
   }
 
-  touch(preview_urls, attachment_id, url);
-  preview_touched_at.set(attachment_id, Date.now());
+  touch(preview_urls, slot, url);
+  preview_touched_at.set(slot, Date.now());
   evict_stale_previews();
 
   return url;
@@ -150,10 +157,10 @@ function cached_records(id: string): CachedRecords | undefined {
   return cached;
 }
 
-function bytes_by_id(records: MailAttachment[]): Map<string, AttachmentBytes> {
+function bytes_by_row(records: MailAttachment[]): Map<string, AttachmentBytes> {
   return new Map(
-    records.map(({ id, encrypted_data, data_nonce }) => [
-      id,
+    records.map(({ id, seq_num, encrypted_data, data_nonce }) => [
+      attachment_row_key({ id, seq_num }),
       { encrypted_data, data_nonce },
     ]),
   );
@@ -228,7 +235,7 @@ function fetch_records(mail_item_id: string): Promise<MailAttachment[]> {
         }
         record_lists.set(mail_item_id, {
           records,
-          bytes: bytes_by_id(records),
+          bytes: bytes_by_row(records),
           version: keys_version,
           chars,
         });
@@ -272,7 +279,7 @@ export async function fetch_attachment_bytes(
 
   return (
     get_cached_attachment_bytes(mail_item_id) ??
-    bytes_by_id(listed_attachment_rows(records, mail_item_id))
+    bytes_by_row(listed_attachment_rows(records, mail_item_id))
   );
 }
 
@@ -290,7 +297,9 @@ export async function prefetch_attachment_previews(
 
   await Promise.all(
     records.map(async (att) => {
-      if (get_cached_preview_url(att.id)) return;
+      const slot = attachment_preview_slot(att);
+
+      if (get_cached_preview_url(slot)) return;
       if (is_unkeyed_nonce(att.data_nonce)) return;
 
       try {
@@ -314,7 +323,7 @@ export async function prefetch_attachment_previews(
 
         if (!current()) return;
         set_cached_preview_url(
-          att.id,
+          slot,
           URL.createObjectURL(
             build_previewable_image_blob(data, meta.content_type),
           ),

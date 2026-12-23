@@ -1192,6 +1192,9 @@ export function ThreadMessageBlock(
             is_external={message.is_external}
             is_local={message.is_sending === true}
             is_received={message.item_type === "received"}
+            is_unopened={
+              !!message.payload_unavailable || !!message.decrypt_failed
+            }
             mail_item_id={message.id}
             sent_encryption_scope={message.sent_encryption_scope}
           />

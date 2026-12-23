@@ -53,10 +53,16 @@ vi.mock("@/services/crypto/attachment_crypto", () => ({
 }));
 
 const {
+  attachment_preview_slot,
   clear_attachment_preview_cache,
   get_cached_preview_url,
   prefetch_attachment_previews,
 } = await import("./attachment_preview_cache");
+
+const preview_of = (id: string): string | undefined =>
+  get_cached_preview_url(
+    attachment_preview_slot({ id: `att-${id}`, mail_item_id: id, seq_num: 0 }),
+  );
 
 const nonce = (fill: number): string =>
   btoa(String.fromCharCode(...new Uint8Array(12).fill(fill)));
@@ -75,7 +81,7 @@ describe("early previews", () => {
     rows.data_nonce = nonce(1);
     await prefetch_attachment_previews("mail-a");
 
-    expect(get_cached_preview_url("att-mail-a")).toBe("blob:preview");
+    expect(preview_of("mail-a")).toBe("blob:preview");
   });
 
   it("leaves imported images until the message is open", async () => {
@@ -83,6 +89,6 @@ describe("early previews", () => {
     await prefetch_attachment_previews("mail-b");
 
     expect(open_data).not.toHaveBeenCalled();
-    expect(get_cached_preview_url("att-mail-b")).toBeUndefined();
+    expect(preview_of("mail-b")).toBeUndefined();
   });
 });
