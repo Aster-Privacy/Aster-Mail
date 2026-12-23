@@ -525,6 +525,34 @@ describe("adopting the synced state before a send", () => {
       expect(ratchet.adopt_state).not.toHaveBeenCalled();
     });
 
+    it("sends once the storage key is replaced and the sync key appears", async () => {
+      const phone_copy = await android_copy(key, conv);
+
+      retired.opens = true;
+      mock_get.mockResolvedValue({
+        data: {
+          ...phone_copy.data,
+          encrypted_state: array_to_base64(new Uint8Array(64)),
+        },
+      });
+      mock_put.mockResolvedValue({ data: { state_version: 10 } });
+      vi.mocked(get_sync_encryption_key).mockResolvedValue(null);
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, local_ratchet()),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+      expect(mock_put).not.toHaveBeenCalled();
+
+      vi.mocked(get_sync_encryption_key).mockResolvedValue(key);
+
+      const ratchet = local_ratchet();
+
+      await send_io.adopt_server_state_before_send(conv, ratchet);
+
+      expect(mock_put).toHaveBeenCalledTimes(1);
+      expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+    });
+
     it("replaces a copy sealed under a retired key before it sends", async () => {
       const valid = await server_copy(key, conv, 5);
 

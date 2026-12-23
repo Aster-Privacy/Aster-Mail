@@ -198,7 +198,9 @@ async function rotate_locked(passphrase: string): Promise<StorageVaultOutcome> {
 
     if (!vault) return { status: "skipped", reason: STORAGE_STEP_UNREADABLE };
 
-    const weak = await is_weak_storage_vault(vault, passphrase);
+    const weak =
+      vault.data_kek_random !== true ||
+      (await is_weak_storage_vault(vault, passphrase));
 
     if (!weak && !needs_cleanup(vault)) {
       await adopt_server_vault(vault, snapshot, passphrase, gate);
