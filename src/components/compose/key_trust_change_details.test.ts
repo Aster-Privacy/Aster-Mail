@@ -86,6 +86,40 @@ describe("key_trust_change_details", () => {
     ).toBe("Current fingerprint for bob@astermail.org: BBBB 2222.");
   });
 
+  it.each([true, false])(
+    "shows a key that was never confirmed next to a changed one (unconfirmed: %s)",
+    (unconfirmed) => {
+      expect(
+        key_trust_change_details(
+          [
+            {
+              ...base,
+              prior_fingerprint: "cccc3333",
+              new_fingerprint: "dddd4444",
+              unconfirmed,
+              fingerprints: [
+                {
+                  kind: "account",
+                  prior_fingerprint: "",
+                  new_fingerprint: "bbbb2222",
+                },
+                {
+                  kind: "identity",
+                  prior_fingerprint: "cccc3333",
+                  new_fingerprint: "dddd4444",
+                },
+              ],
+            },
+          ],
+          t,
+        ),
+      ).toBe(
+        "bob@astermail.org account key: now BBBB 2222, not confirmed before. " +
+          "bob@astermail.org identity key: was CCCC 3333, now DDDD 4444.",
+      );
+    },
+  );
+
   it("shows one fingerprint when one key changed", () => {
     expect(
       key_trust_change_details(

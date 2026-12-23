@@ -24,6 +24,8 @@ const h = vi.hoisted(() => ({
   change: null as unknown,
   pinned: null as string | null,
   pinned_owner: null as string | null,
+  identity_unreviewed: false,
+  owner_unreviewed: false,
   flagged: false,
   pin_health: "settled" as "settled" | "conflict" | "unreadable",
   identity: null as {
@@ -49,7 +51,11 @@ vi.mock("@/services/crypto/key_manager_pgp", () => ({
   verify_ratchet_prekey_bundle_detailed: vi.fn(async (...args: unknown[]) => {
     h.verify_calls.push(args);
 
-    return { verdict: h.verdict, format: "v2", strict: h.verdict === "verified" };
+    return {
+      verdict: h.verdict,
+      format: "v2",
+      strict: h.verdict === "verified",
+    };
   }),
 }));
 
@@ -86,6 +92,8 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
     health: h.pin_health,
     identity_fingerprint: h.pinned,
     owner_fingerprint: h.pinned_owner,
+    identity_unreviewed: h.identity_unreviewed,
+    owner_unreviewed: h.owner_unreviewed,
     flagged: h.flagged,
     change: h.change,
     retired: h.retired,
@@ -126,6 +134,8 @@ describe("get_recipient_identity_status", () => {
     h.change = null;
     h.pinned = null;
     h.pinned_owner = null;
+    h.identity_unreviewed = false;
+    h.owner_unreviewed = false;
     h.flagged = false;
     h.pin_health = "settled";
     h.identity = null;
@@ -459,7 +469,8 @@ describe("get_recipient_identity_status", () => {
 
     await trust_recipient_identity(
       "Tej-Berlin@astermail.org",
-      (await describe_recipient_identity_change("Tej-Berlin@astermail.org")).keys,
+      (await describe_recipient_identity_change("Tej-Berlin@astermail.org"))
+        .keys,
     );
 
     expect(h.trusted).toEqual([
@@ -503,6 +514,8 @@ describe("describe_recipient_identity_change", () => {
     h.fail_bundle_fetch = false;
     h.trusted = [];
     h.retired = [];
+    h.identity_unreviewed = false;
+    h.owner_unreviewed = false;
   });
 
   it("marks a change back to a replaced key as retired", async () => {
@@ -721,7 +734,126 @@ describe("describe_recipient_identity_change", () => {
       email: "alice@astermail.org",
       prior_fingerprint: "",
       new_fingerprint: "fp:now",
-      fingerprints: [],
+      fingerprints: [
+        {
+          kind: "account",
+          prior_fingerprint: "",
+          new_fingerprint: "fp:now",
+        },
+      ],
     });
+  });
+
+  it("lists an account key that was never saved next to a changed identity key", async () => {
+    h.owner_key = "now";
+    h.pinned = "ab";
+    h.identity = published_identity("cd");
+
+    await expect(
+      describe_recipient_identity_change("alice@astermail.org"),
+    ).resolves.toMatchObject({
+      prior_fingerprint: "6162",
+      new_fingerprint: "6364",
+      fingerprints: [
+        {
+          kind: "account",
+          prior_fingerprint: "",
+          new_fingerprint: "fp:now",
+        },
+        {
+          kind: "identity",
+          prior_fingerprint: "6162",
+          new_fingerprint: "6364",
+        },
+      ],
+    });
+  });
+
+  it("lists an account key that was saved without being confirmed", async () => {
+    h.owner_key = "now";
+    h.pinned_owner = "fp:now";
+    h.owner_unreviewed = true;
+    h.pinned = "ab";
+    h.identity = published_identity("cd");
+
+    const change = await describe_recipient_identity_change(
+      "alice@astermail.org",
+    );
+
+    expect(change.fingerprints).toEqual([
+      { kind: "account", prior_fingerprint: "", new_fingerprint: "fp:now" },
+      {
+        kind: "identity",
+        prior_fingerprint: "6162",
+        new_fingerprint: "6364",
+      },
+    ]);
+  });
+
+  it("lists an identity key that was never saved next to a changed account key", async () => {
+    h.owner_key = "new";
+    h.pinned_owner = "fp:old";
+    h.identity = published_identity("cd");
+
+    const change = await describe_recipient_identity_change(
+      "alice@astermail.org",
+    );
+
+    expect(change).toMatchObject({
+      prior_fingerprint: "fp:old",
+      new_fingerprint: "fp:new",
+    });
+    expect(change.fingerprints).toEqual([
+      {
+        kind: "account",
+        prior_fingerprint: "fp:old",
+        new_fingerprint: "fp:new",
+      },
+      { kind: "identity", prior_fingerprint: "", new_fingerprint: "6364" },
+    ]);
+  });
+
+  it("lists an unchanged identity key that was not confirmed next to a changed account key", async () => {
+    h.owner_key = "new";
+    h.pinned_owner = "fp:old";
+    h.pinned = "cd";
+    h.identity_unreviewed = true;
+    h.identity = published_identity("cd");
+
+    const change = await describe_recipient_identity_change(
+      "alice@astermail.org",
+    );
+
+    expect(change).toMatchObject({
+      prior_fingerprint: "fp:old",
+      new_fingerprint: "fp:new",
+    });
+    expect(change.fingerprints).toEqual([
+      {
+        kind: "account",
+        prior_fingerprint: "fp:old",
+        new_fingerprint: "fp:new",
+      },
+      { kind: "identity", prior_fingerprint: "", new_fingerprint: "6364" },
+    ]);
+  });
+
+  it("leaves out an unchanged key that the user confirmed", async () => {
+    h.owner_key = "new";
+    h.pinned_owner = "fp:old";
+    h.pinned = "cd";
+    h.identity = published_identity("cd");
+
+    const change = await describe_recipient_identity_change(
+      "alice@astermail.org",
+    );
+
+    expect(change.fingerprints).toEqual([
+      {
+        kind: "account",
+        prior_fingerprint: "fp:old",
+        new_fingerprint: "fp:new",
+      },
+    ]);
   });
 });

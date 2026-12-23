@@ -1180,6 +1180,10 @@ const common_id_additional = {
     "{{email}} kunci akun: sebelumnya {{prior}}, sekarang {{current}}.",
   key_trust_identity_key_detail:
     "{{email}} kunci identitas: sebelumnya {{prior}}, sekarang {{current}}.",
+  key_trust_account_key_new_detail:
+    "{{email}} kunci akun: sekarang {{current}}, belum pernah dikonfirmasi.",
+  key_trust_identity_key_new_detail:
+    "{{email}} kunci identitas: sekarang {{current}}, belum pernah dikonfirmasi.",
   key_trust_unconfirmed_title: "Kunci enkripsi belum dikonfirmasi",
   key_trust_unconfirmed_message:
     "Perangkat ini belum mengonfirmasi kunci enkripsi untuk {{recipients}}. Sebelum melanjutkan, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain.",

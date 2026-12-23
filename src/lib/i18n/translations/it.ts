@@ -2284,6 +2284,10 @@ export const it = {
       "{{email}} chiave dell'account: prima {{prior}}, ora {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} chiave di identità: prima {{prior}}, ora {{current}}.",
+    key_trust_account_key_new_detail:
+      "{{email}} chiave dell'account: ora {{current}}, mai confermata prima.",
+    key_trust_identity_key_new_detail:
+      "{{email}} chiave di identità: ora {{current}}, mai confermata prima.",
     key_trust_unconfirmed_title: "Chiave di crittografia non confermata",
     key_trust_unconfirmed_message:
       "Questo dispositivo non ha confermato la chiave di crittografia di {{recipients}}. Prima di continuare, confronta l'impronta con questa persona in un altro modo.",

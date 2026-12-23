@@ -2284,6 +2284,10 @@ export const es = {
       "{{email}} clave de la cuenta: era {{prior}}, ahora {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} clave de identidad: era {{prior}}, ahora {{current}}.",
+    key_trust_account_key_new_detail:
+      "{{email}} clave de la cuenta: ahora {{current}}, sin confirmar antes.",
+    key_trust_identity_key_new_detail:
+      "{{email}} clave de identidad: ahora {{current}}, sin confirmar antes.",
     key_trust_unconfirmed_title: "Clave de cifrado sin confirmar",
     key_trust_unconfirmed_message:
       "Este dispositivo no ha confirmado la clave de cifrado de {{recipients}}. Antes de continuar, compara la huella con esa persona por otro medio.",

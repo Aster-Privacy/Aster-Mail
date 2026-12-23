@@ -2270,6 +2270,10 @@ export const nl = {
       "{{email}} accountsleutel: was {{prior}}, nu {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} identiteitssleutel: was {{prior}}, nu {{current}}.",
+    key_trust_account_key_new_detail:
+      "{{email}} accountsleutel: nu {{current}}, niet eerder bevestigd.",
+    key_trust_identity_key_new_detail:
+      "{{email}} identiteitssleutel: nu {{current}}, niet eerder bevestigd.",
     key_trust_unconfirmed_title: "Versleutelingssleutel niet bevestigd",
     key_trust_unconfirmed_message:
       "Dit apparaat heeft de versleutelingssleutel van {{recipients}} niet bevestigd. Vergelijk de vingerafdruk op een andere manier met deze persoon voordat je doorgaat.",

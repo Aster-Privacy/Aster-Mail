@@ -1388,6 +1388,10 @@ export const hi = {
       "{{email}} खाता कुंजी: पहले {{prior}}, अब {{current}}।",
     key_trust_identity_key_detail:
       "{{email}} पहचान कुंजी: पहले {{prior}}, अब {{current}}।",
+    key_trust_account_key_new_detail:
+      "{{email}} खाता कुंजी: अब {{current}}, पहले पुष्टि नहीं हुई।",
+    key_trust_identity_key_new_detail:
+      "{{email}} पहचान कुंजी: अब {{current}}, पहले पुष्टि नहीं हुई।",
     key_trust_unconfirmed_title: "एन्क्रिप्शन कुंजी की पुष्टि नहीं हुई",
     key_trust_unconfirmed_message:
       "इस डिवाइस ने {{recipients}} की एन्क्रिप्शन कुंजी की पुष्टि नहीं की है। जारी रखने से पहले, किसी दूसरे तरीके से उनके साथ फिंगरप्रिंट का मिलान करें।",

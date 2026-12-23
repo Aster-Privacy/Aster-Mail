@@ -83,6 +83,7 @@ import {
   contradicts_identity_pin,
   is_identity_pin_absent,
   known_owner_pin_status,
+  is_late_owner_pin,
   owner_pin_record,
   settle_owner_pin_order_in_lock,
   type OwnerPinOrigin,
@@ -111,6 +112,8 @@ export interface RecipientPinSnapshot {
   health: RecipientPinHealth;
   identity_fingerprint: string | null;
   owner_fingerprint: string | null;
+  identity_unreviewed?: boolean;
+  owner_unreviewed?: boolean;
   flagged: boolean;
   change: IdentityChangeRecord | null;
   retired?: string[];
@@ -1114,6 +1117,12 @@ function worst_health(reads: ContactRead<unknown>[]): RecipientPinHealth {
     : "settled";
 }
 
+function is_reviewed_pin(read: ContactRead<{ confirmed?: boolean }>): boolean {
+  return (
+    read.state === "found" && !read.conflict && read.value.confirmed === true
+  );
+}
+
 export async function read_recipient_pins(
   pin_id: string,
 ): Promise<RecipientPinSnapshot> {
@@ -1135,11 +1144,17 @@ export async function read_recipient_pins(
     const flag = await load_untrusted_flag(slot);
     const change = await load_identity_change(slot);
     const history = await read_sender_history(slot);
+    const owner_pin = settled_value(owner);
+    const owner_unreviewed =
+      !is_reviewed_pin(owner) ||
+      (owner_pin !== null && (await is_late_owner_pin(slot, owner_pin)));
 
     return {
       health: worst_health([identity, owner, history]),
       identity_fingerprint: settled_value(identity)?.fingerprint ?? null,
-      owner_fingerprint: settled_value(owner)?.fingerprint ?? null,
+      owner_fingerprint: owner_pin?.fingerprint ?? null,
+      identity_unreviewed: !is_reviewed_pin(identity),
+      owner_unreviewed,
       flagged:
         is_flag_raised(flag) ||
         (flag.state === "unreadable" && !is_shared_unreadable(flag)),
@@ -1148,7 +1163,7 @@ export async function read_recipient_pins(
         settled_value(identity),
         settled_value(change),
       ),
-      owner_retired: settled_value(owner)?.retired,
+      owner_retired: owner_pin?.retired,
     };
   } catch {
     return unreadable;

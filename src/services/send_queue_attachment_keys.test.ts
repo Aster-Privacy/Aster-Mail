@@ -285,6 +285,17 @@ async function shown_fingerprint(key = owner.publicKey): Promise<string> {
   return (await openpgp.readKey({ armoredKey: key })).getFingerprint();
 }
 
+async function identity_fingerprint(): Promise<string> {
+  const raw = Uint8Array.from(atob(keys.identity_public), (c) =>
+    c.charCodeAt(0),
+  );
+  const digest = await crypto.subtle.digest("SHA-256", raw);
+
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
 function watch_prompt(answer: boolean | (() => boolean | Promise<boolean>)) {
   const prompt = vi.fn(async (_changes: KeyFingerprintChange[]) =>
     typeof answer === "function" ? answer() : answer,
@@ -379,7 +390,18 @@ describe("attachments for a contact whose owner key was never confirmed", () => 
         prior_fingerprint: "",
         new_fingerprint: await shown_fingerprint(),
       });
-      expect(change!.fingerprints).toBeUndefined();
+      expect(change!.fingerprints).toEqual([
+        {
+          kind: "account",
+          prior_fingerprint: "",
+          new_fingerprint: await shown_fingerprint(),
+        },
+        {
+          kind: "identity",
+          prior_fingerprint: "",
+          new_fingerprint: await identity_fingerprint(),
+        },
+      ]);
       expect(h.queued).toEqual([]);
       expect(h.sealed_for).toEqual([]);
     },

@@ -2278,6 +2278,10 @@ export const ru = {
       "{{email}} ключ аккаунта: был {{prior}}, теперь {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} ключ идентификации: был {{prior}}, теперь {{current}}.",
+    key_trust_account_key_new_detail:
+      "{{email}} ключ аккаунта: теперь {{current}}, ранее не подтвержден.",
+    key_trust_identity_key_new_detail:
+      "{{email}} ключ идентификации: теперь {{current}}, ранее не подтвержден.",
     key_trust_unconfirmed_title: "Ключ шифрования не подтвержден",
     key_trust_unconfirmed_message:
       "На этом устройстве не подтвержден ключ шифрования для {{recipients}}. Прежде чем продолжить, сверьте отпечаток с этим человеком другим способом.",

@@ -2296,6 +2296,10 @@ export const pt = {
       "{{email}} chave da conta: era {{prior}}, agora {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} chave de identidade: era {{prior}}, agora {{current}}.",
+    key_trust_account_key_new_detail:
+      "{{email}} chave da conta: agora {{current}}, não confirmada antes.",
+    key_trust_identity_key_new_detail:
+      "{{email}} chave de identidade: agora {{current}}, não confirmada antes.",
     key_trust_unconfirmed_title: "Chave de encriptação não confirmada",
     key_trust_unconfirmed_message:
       "Este dispositivo não confirmou a chave de encriptação de {{recipients}}. Antes de continuar, compare a impressão digital com essa pessoa por outro meio.",

@@ -2103,6 +2103,10 @@ export const zh_CN = {
       "{{email}} 账户密钥：之前为 {{prior}}，现在为 {{current}}。",
     key_trust_identity_key_detail:
       "{{email}} 身份密钥：之前为 {{prior}}，现在为 {{current}}。",
+    key_trust_account_key_new_detail:
+      "{{email}} 账户密钥：现在为 {{current}}，之前未确认。",
+    key_trust_identity_key_new_detail:
+      "{{email}} 身份密钥：现在为 {{current}}，之前未确认。",
     key_trust_unconfirmed_title: "加密密钥未确认",
     key_trust_unconfirmed_message:
       "此设备尚未确认 {{recipients}} 的加密密钥。继续之前，请通过其他方式与对方核对指纹。",
