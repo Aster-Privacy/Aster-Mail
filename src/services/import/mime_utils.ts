@@ -301,10 +301,21 @@ export function trim_ascii_whitespace(value: string): string {
     : value.substring(start, end);
 }
 
-const FIRST_WINS_HEADERS = new Set(["x-gmail-labels", "x-keywords"]);
+const LABEL_HEADER = "x-gmail-labels";
+const FIRST_WINS_HEADERS = new Set([LABEL_HEADER, "x-keywords"]);
+
+export interface ParsedHeaders {
+  headers: Record<string, string>;
+  encoded_labels?: string;
+}
 
 export function parse_headers(headers_raw: string): Record<string, string> {
+  return parse_message_headers(headers_raw).headers;
+}
+
+export function parse_message_headers(headers_raw: string): ParsedHeaders {
   const headers: Record<string, string> = {};
+  let encoded_labels: string | undefined;
   const lines = headers_raw.split(/\r?\n/);
   let current_key = "";
   let current_value = "";
@@ -322,7 +333,7 @@ export function parse_headers(headers_raw: string): Record<string, string> {
     const reinterpreted = reinterpret_as_utf8(current_value);
 
     headers[key] = decode_header(reinterpreted);
-    if (key === "x-gmail-labels") headers[`${key}-raw`] = reinterpreted;
+    if (key === LABEL_HEADER) encoded_labels = reinterpreted;
   };
 
   for (const line of lines) {
@@ -340,7 +351,7 @@ export function parse_headers(headers_raw: string): Record<string, string> {
   }
   if (current_key) store_header();
 
-  return headers;
+  return { headers, encoded_labels };
 }
 
 function extract_charset(content_type: string): string | undefined {

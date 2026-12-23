@@ -162,7 +162,6 @@ export function is_canonical_folder(name: string): boolean {
 }
 
 const LABEL_HEADER = "x-gmail-labels";
-const RAW_LABEL_HEADER = "x-gmail-labels-raw";
 const KEYWORD_HEADERS = ["x-keywords"];
 const KEYWORD_FLAGS = new Set(["nonjunk", "notjunk"]);
 
@@ -214,10 +213,8 @@ export function normalize_label_path(name: string): string {
 }
 
 export function source_labels(email: ParsedEmail): string[] {
-  const raw_encoded = email.raw_headers[RAW_LABEL_HEADER];
-
-  if (raw_encoded) {
-    return split_label_list(raw_encoded)
+  if (email.encoded_labels) {
+    return split_label_list(email.encoded_labels)
       .map((label) => decode_header(label).trim())
       .filter((label) => label.length > 0);
   }

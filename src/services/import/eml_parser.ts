@@ -24,7 +24,7 @@ import type { MultipartOptions } from "./mime_utils";
 import { MAX_SINGLE_EMAIL_SIZE, size_limit_mb } from "./types";
 import {
   split_header_body,
-  parse_headers,
+  parse_message_headers,
   parse_address_list,
   extract_boundary,
   decode_body,
@@ -55,7 +55,7 @@ export function parse_eml(
   options: MultipartOptions = {},
 ): ParsedEmail {
   const { headers: headers_raw, body } = split_header_body(raw);
-  const headers = parse_headers(headers_raw);
+  const { headers, encoded_labels } = parse_message_headers(headers_raw);
 
   const message_id =
     headers["message-id"]?.replace(/[<>]/g, "") || generate_message_id();
@@ -129,6 +129,7 @@ export function parse_eml(
     text_body,
     attachments,
     raw_headers: headers,
+    ...(encoded_labels ? { encoded_labels } : {}),
   };
 }
 
