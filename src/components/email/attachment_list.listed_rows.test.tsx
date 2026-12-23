@@ -75,7 +75,8 @@ vi.mock("@/services/crypto/key_manager", () => ({
 
 const { AttachmentList } = await import("./attachment_list");
 vi.mock("@/services/crypto/envelope", async (importOriginal) => {
-  const envelope = await importOriginal<typeof import("@/services/crypto/envelope")>();
+  const envelope =
+    await importOriginal<typeof import("@/services/crypto/envelope")>();
 
   return {
     ...envelope,
@@ -114,6 +115,24 @@ function meta_row(seq_num: number, filename: string) {
       ),
     ),
   };
+}
+
+function other_message_row() {
+  return {
+    ...meta_row(0, "other.pdf"),
+    id: "att-meta-other",
+    mail_item_id: "8c1f0a55-0000-4000-8000-0000000099ff",
+  };
+}
+
+function answer_with_other_row(): void {
+  batch_attachment_meta_mock.mockResolvedValue({
+    data: {
+      items: {
+        [MAIL_ITEM_ID]: [other_message_row(), meta_row(0, "statement.pdf")],
+      },
+    },
+  });
 }
 
 function list_first_row_only(): void {
@@ -214,5 +233,56 @@ describe("AttachmentList for mail whose envelope lists keys", () => {
 
     expect(host.textContent).toContain("statement.pdf");
     expect(host.textContent).not.toContain("planted.pdf");
+  });
+
+  it("hides a row of another message", async () => {
+    answer_with_other_row();
+    list_first_row_only();
+
+    const host = await render_list();
+
+    expect(host.textContent).toContain("statement.pdf");
+    expect(host.textContent).not.toContain("other.pdf");
+  });
+
+  it("hides a row of another message when the envelope lists no keys", async () => {
+    answer_with_other_row();
+
+    const host = await render_list();
+
+    expect(host.textContent).toContain("statement.pdf");
+    expect(host.textContent).not.toContain("other.pdf");
+  });
+
+  it("hides a prefetched row of another message", async () => {
+    answer_with_other_row();
+    list_first_row_only();
+    await prefetch_attachment_meta([MAIL_ITEM_ID]);
+
+    const host = await render_list();
+
+    expect(host.textContent).toContain("statement.pdf");
+    expect(host.textContent).not.toContain("other.pdf");
+  });
+
+  it("hides a row of another message when only the full listing answers", async () => {
+    const payload = { encrypted_data: "", data_nonce: "" };
+
+    batch_attachment_meta_mock.mockResolvedValue({ data: null });
+    list_attachments_mock.mockResolvedValue({
+      data: {
+        attachments: [
+          { ...other_message_row(), ...payload },
+          { ...meta_row(0, "statement.pdf"), ...payload },
+        ],
+        total: 2,
+      },
+    });
+    list_first_row_only();
+
+    const host = await render_list();
+
+    expect(host.textContent).toContain("statement.pdf");
+    expect(host.textContent).not.toContain("other.pdf");
   });
 });

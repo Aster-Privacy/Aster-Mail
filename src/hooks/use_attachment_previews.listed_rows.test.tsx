@@ -28,17 +28,23 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_cleared: vi.fn(),
 }));
 
+const state = vi.hoisted(() => ({ with_other_row: false }));
+
 vi.mock("@/services/api/attachments", () => ({
   batch_attachment_meta: async (ids: string[]) => ({
     data: {
       items: Object.fromEntries(
         ids.map((id) => [
           id,
-          [0, 1].map((seq_num) => ({
-            id: `att-${id}-${seq_num}`,
-            mail_item_id: id,
+          [
+            ...(state.with_other_row ? [{ owner: "other", seq_num: 0 }] : []),
+            { owner: id, seq_num: 0 },
+            { owner: id, seq_num: 1 },
+          ].map(({ owner, seq_num }) => ({
+            id: `att-${owner}-${seq_num}`,
+            mail_item_id: owner,
             seq_num,
-            encrypted_meta: `${id}-${seq_num}`,
+            encrypted_meta: `${owner}-${seq_num}`,
             meta_nonce: "n",
             size_bytes: 10,
           })),
@@ -93,6 +99,7 @@ let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 
 beforeEach(() => {
+  state.with_other_row = false;
   clear_attachment_keys();
   clear_attachment_preview_cache();
   container = document.createElement("div");
@@ -110,7 +117,11 @@ afterEach(() => {
 });
 
 describe("use_attachment_previews with envelope-listed keys", () => {
-  it("shows chips only for the rows the envelope lists", async () => {
+  it.each([
+    ["the envelope lists", false],
+    ["the envelope lists beside a row of another message", true],
+  ])("shows chips only for the rows %s", async (_label, with_other_row) => {
+    state.with_other_row = with_other_row;
     register_envelope_attachment_keys("a", {
       attachment_keys: [
         {

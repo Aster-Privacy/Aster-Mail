@@ -57,9 +57,10 @@ export interface MobileThreadAttachment extends ThreadAttachment {
 
 export function to_thread_attachments(
   meta: CachedAttachmentMeta[],
+  mail_item_id: string,
   fallback_filename: string,
 ): MobileThreadAttachment[] {
-  return listed_attachment_rows(meta)
+  return listed_attachment_rows(meta, mail_item_id)
     .slice()
     .sort((a, b) => a.seq_num - b.seq_num)
     .map((item) => ({
@@ -94,7 +95,9 @@ export function use_thread_message_attachments(
       if (!enabled) return [];
       const listed = read_listed_meta(mail_item_id);
 
-      return listed ? to_thread_attachments(listed, fallback_filename) : [];
+      return listed
+        ? to_thread_attachments(listed, mail_item_id, fallback_filename)
+        : [];
     },
   );
 
@@ -109,7 +112,9 @@ export function use_thread_message_attachments(
     let cancelled = false;
     const show = (listed: CachedAttachmentMeta[]): void => {
       shown_for_ref.current = mail_item_id;
-      set_attachments(to_thread_attachments(listed, fallback_filename));
+      set_attachments(
+        to_thread_attachments(listed, mail_item_id, fallback_filename),
+      );
     };
     const cached = get_cached_attachment_meta(mail_item_id);
 

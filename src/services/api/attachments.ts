@@ -26,6 +26,7 @@ import {
   resolve_item_unlock_token,
   resolve_items_unlock_token,
 } from "@/services/folder_context";
+import { rows_of_message } from "@/lib/attachment_row_owner";
 
 export interface MailAttachment {
   id: string;
@@ -56,7 +57,7 @@ export interface AttachmentsListResponse {
 export async function list_attachments(
   mail_id: string,
 ): Promise<ApiResponse<AttachmentsListResponse>> {
-  return with_folder_unlock<AttachmentsListResponse>(
+  const response = await with_folder_unlock<AttachmentsListResponse>(
     resolve_item_unlock_token(mail_id),
     (unlock_token) =>
       api_client.get<AttachmentsListResponse>(
@@ -64,6 +65,16 @@ export async function list_attachments(
         unlock_token ? { folder_unlock_token: unlock_token } : undefined,
       ),
   );
+
+  if (!response.data?.attachments) return response;
+
+  return {
+    ...response,
+    data: {
+      ...response.data,
+      attachments: rows_of_message(response.data.attachments, mail_id),
+    },
+  };
 }
 
 export async function get_attachment(
@@ -148,7 +159,7 @@ export const MAX_ATTACHMENT_META_BATCH = 50;
 async function post_attachment_meta_batch(
   mail_ids: string[],
 ): Promise<ApiResponse<BatchAttachmentMetaResponse>> {
-  return with_folder_unlock<BatchAttachmentMetaResponse>(
+  const response = await with_folder_unlock<BatchAttachmentMetaResponse>(
     resolve_items_unlock_token(mail_ids),
     (unlock_token) =>
       api_client.post<BatchAttachmentMetaResponse>(
@@ -157,6 +168,21 @@ async function post_attachment_meta_batch(
         unlock_token ? { folder_unlock_token: unlock_token } : undefined,
       ),
   );
+
+  if (!response.data?.items) return response;
+
+  return {
+    ...response,
+    data: {
+      ...response.data,
+      items: Object.fromEntries(
+        Object.entries(response.data.items).map(([mail_id, rows]) => [
+          mail_id,
+          rows_of_message(rows, mail_id),
+        ]),
+      ),
+    },
+  };
 }
 
 export async function batch_attachment_meta(

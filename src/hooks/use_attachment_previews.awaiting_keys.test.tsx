@@ -36,6 +36,8 @@ vi.mock("@/services/api/attachments", () => ({
             [
               {
                 id: `att-${id}`,
+                mail_item_id: id,
+                seq_num: 0,
                 encrypted_meta: id,
                 meta_nonce: "n",
                 size_bytes: 10,

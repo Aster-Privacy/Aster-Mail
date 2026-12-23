@@ -238,6 +238,7 @@ export function use_attachment_previews(
           let is_unresolved = false;
           const items = listed_attachment_rows(
             response.data!.items[mail_id] || [],
+            mail_id,
           );
 
           if (items.length === 0) {

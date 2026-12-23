@@ -82,7 +82,6 @@ vi.mock("@/services/attachment_meta_cache", () => ({
   get_cached_attachment_meta: (id: string) => cached_meta.get(id) ?? null,
 }));
 
-
 vi.mock("@/services/crypto/attachment_crypto", () => ({
   decrypt_attachment_meta: vi.fn(async () => ({
     filename: "invite.ics",
@@ -425,7 +424,10 @@ describe("CalendarInviteCard", () => {
     });
 
     const view = await render(
-      <CalendarInviteCard {...attached(request("uid-30"))} email_id="mail-30" />,
+      <CalendarInviteCard
+        {...attached(request("uid-30"))}
+        email_id="mail-30"
+      />,
     );
 
     await tap(response_button(view, "tentative"));
@@ -496,7 +498,9 @@ describe("CalendarInviteCard", () => {
   it("links only http and https meeting addresses", async () => {
     const safe = await render(
       <CalendarInviteCard
-        {...attached(request("uid-6", ["LOCATION:https://meet.example.com/abc-def"]))}
+        {...attached(
+          request("uid-6", ["LOCATION:https://meet.example.com/abc-def"]),
+        )}
         email_id="mail-6"
       />,
     );
@@ -621,9 +625,9 @@ describe("CalendarInviteCard", () => {
     try {
       const view = await render(
         <CalendarInviteCard
-          {...attached(request("uid-20", [
-            "LOCATION:https://meet.example.com/abc-def",
-          ]))}
+          {...attached(
+            request("uid-20", ["LOCATION:https://meet.example.com/abc-def"]),
+          )}
           email_id="mail-20"
         />,
       );
@@ -692,6 +696,61 @@ describe("CalendarInviteCard", () => {
     expect(
       view.querySelector('[data-testid="calendar-invite-reply-confirm"]'),
     ).toBeNull();
+  });
+
+  it("confirms before adding when the organizer is not the sender", async () => {
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-add-1"))}
+        email_id="mail-add-1"
+        sender_email="assistant@example.net"
+      />,
+    );
+    const add = Array.from(view.querySelectorAll("button")).find(
+      (button) => button.textContent === "calendar.invite_card_add",
+    );
+
+    await tap(add!);
+    await settle();
+
+    expect(save_request_response).not.toHaveBeenCalled();
+
+    const confirm = view.querySelector(
+      '[data-testid="calendar-invite-reply-confirm"]',
+    );
+
+    expect(confirm?.textContent).toContain(
+      "assistant@example.net|olivia@example.com",
+    );
+
+    await tap(
+      view.querySelector<HTMLButtonElement>(
+        '[data-testid="calendar-invite-reply-confirm-send"]',
+      )!,
+    );
+    await settle();
+
+    expect(save_request_response).toHaveBeenCalledTimes(1);
+    expect(save_request_response.mock.calls[0][2]).toBeNull();
+    expect(send_reply).not.toHaveBeenCalled();
+  });
+
+  it("adds at once when the organizer sent the invite", async () => {
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-add-2"))}
+        email_id="mail-add-2"
+        sender_email="olivia@example.com"
+      />,
+    );
+    const add = Array.from(view.querySelectorAll("button")).find(
+      (button) => button.textContent === "calendar.invite_card_add",
+    );
+
+    await tap(add!);
+    await settle();
+
+    expect(save_request_response).toHaveBeenCalledTimes(1);
   });
 
   it("shows no organizer warning when the organizer sent the invite", async () => {

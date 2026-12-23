@@ -60,10 +60,7 @@ import {
 } from "@/services/crypto/attachment_crypto";
 import { get_cached_attachment_meta } from "@/services/attachment_meta_cache";
 import { stored_attachment_encryption } from "./encryption_state";
-import {
-  is_attachment_row_listed,
-  listed_attachment_rows,
-} from "@/services/crypto/inbound_attachment_keys";
+import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
 import { is_unverified_attachment } from "@/services/crypto/unverified_attachment";
 import { without_pgp_mime_placeholders } from "@/lib/pgp_mime_placeholders";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
@@ -221,7 +218,7 @@ function ServerAttachmentList({
 
       return cached
         ? build_cards_from_cached_meta(
-            listed_attachment_rows(cached),
+            listed_attachment_rows(cached, mail_item_id),
             t("common.encrypted_attachment"),
           )
         : [];
@@ -464,7 +461,7 @@ function ServerAttachmentList({
       encrypted_data: string,
       data_nonce: string,
     ): Promise<DecryptedAttachmentInfo | null> {
-      if (!is_attachment_row_listed(att.mail_item_id, att.seq_num)) return null;
+      if (listed_attachment_rows([att], mail_item_id).length === 0) return null;
 
       try {
         const meta = await decrypt_attachment_meta(
@@ -565,7 +562,7 @@ function ServerAttachmentList({
 
       if (cached_meta && cached_meta_is_trustworthy) {
         const cards = build_cards_from_cached_meta(
-          listed_attachment_rows(cached_meta),
+          listed_attachment_rows(cached_meta, mail_item_id),
           t("common.encrypted_attachment"),
         );
 

@@ -69,6 +69,7 @@ interface StoredAttachment {
   fails?: boolean;
   data_nonce?: string;
   row_key?: string;
+  mail_item_id?: string;
 }
 
 const zero_nonce = btoa(String.fromCharCode(...new Uint8Array(12)));
@@ -84,7 +85,7 @@ function stub_source_attachments(stored: StoredAttachment[]): void {
     data: {
       attachments: stored.map((entry, index) => ({
         id: `att-${index}`,
-        mail_item_id: "mail-1",
+        mail_item_id: entry.mail_item_id ?? "mail-1",
         seq_num: index,
         size_bytes: entry.bytes,
         encrypted_data: `data-${index}`,
@@ -157,6 +158,50 @@ describe("load_forward_attachments", () => {
     ]);
     expect(decrypt_attachment_meta).toHaveBeenCalledTimes(1);
     expect(decrypt_attachment_data).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves out an attachment of another message", async () => {
+    stub_source_attachments([
+      { filename: "report.pdf", content_type: "application/pdf", bytes: 2048 },
+      {
+        filename: "other.pdf",
+        content_type: "application/pdf",
+        bytes: 1024,
+        mail_item_id: "mail-other",
+      },
+    ]);
+    register_envelope_attachment_keys("mail-1", {
+      attachment_keys: [
+        {
+          seq: 0,
+          key: btoa(String.fromCharCode(...new Uint8Array(32).fill(1))),
+        },
+      ],
+    });
+
+    const carried = await load_forward_attachments("mail-1", {
+      body_html: "<p>original body</p>",
+    });
+
+    expect(carried.map((attachment) => attachment.name)).toEqual([
+      "report.pdf",
+    ]);
+    expect(decrypt_attachment_data).toHaveBeenCalledTimes(1);
+  });
+
+  it("carries an imported file beside a row of another message", async () => {
+    stub_source_attachments([
+      imported_file,
+      { ...imported_file, filename: "other.pdf", mail_item_id: "mail-other" },
+    ]);
+
+    const carried = await load_forward_attachments("mail-1", {
+      body_html: "<p>original body</p>",
+    });
+
+    expect(carried.map((attachment) => attachment.name)).toEqual([
+      "imported.pdf",
+    ]);
   });
 
   it.each([

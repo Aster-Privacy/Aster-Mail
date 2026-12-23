@@ -287,8 +287,22 @@ describe("attachments of mail whose envelope lists keys", () => {
     }));
 
     expect(
-      registry.listed_attachment_rows(rows).map((row) => row.seq_num),
+      registry.listed_attachment_rows(rows, "mail-1").map((row) => row.seq_num),
     ).toEqual([0, 2]);
+  });
+
+  it("keeps only the rows of the message that was asked for", () => {
+    list_keys("mail-1", [{ seq: 0, key: array_to_base64(random_bytes(32)) }]);
+    list_keys("mail-3", [{ seq: 1, key: array_to_base64(random_bytes(32)) }]);
+
+    const own_row = { mail_item_id: "mail-1", seq_num: 0 };
+    const rows = [
+      { mail_item_id: "mail-other", seq_num: 0 },
+      own_row,
+      { mail_item_id: "mail-3", seq_num: 1 },
+    ];
+
+    expect(registry.listed_attachment_rows(rows, "mail-1")).toEqual([own_row]);
   });
 });
 
@@ -304,9 +318,20 @@ describe("attachments of mail whose envelope lists no keys", () => {
 
     const rows = [0, 1].map((seq_num) => ({ mail_item_id: "mail-2", seq_num }));
 
-    expect(registry.listed_attachment_rows(rows)).toEqual(rows);
+    expect(registry.listed_attachment_rows(rows, "mail-2")).toEqual(rows);
     expect(registry.has_envelope_attachment_keys("mail-2")).toBe(false);
     expect(registry.has_envelope_attachment_keys("mail-1")).toBe(true);
+  });
+
+  it("leaves out a row of another message", () => {
+    const rows = [0, 1].map((seq_num) => ({ mail_item_id: "mail-2", seq_num }));
+
+    expect(
+      registry.listed_attachment_rows(
+        [{ mail_item_id: "mail-other", seq_num: 0 }, ...rows],
+        "mail-2",
+      ),
+    ).toEqual(rows);
   });
 
   it("opens client-authored attachments with the row key", async () => {
@@ -315,7 +340,11 @@ describe("attachments of mail whose envelope lists no keys", () => {
     const key_b64 = array_to_base64(key);
 
     const row = await encrypt_envelope_with_bytes(
-      { filename: "draft.pdf", content_type: "application/pdf", session_key: key_b64 },
+      {
+        filename: "draft.pdf",
+        content_type: "application/pdf",
+        session_key: key_b64,
+      },
       new Uint8Array(32).fill(7),
     );
     const meta = await decrypt_attachment_meta(
