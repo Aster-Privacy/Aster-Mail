@@ -216,6 +216,7 @@ jobs:
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           VITE_SPECIAL_OFFER_ENABLED: "true"
+          VITE_NEW_DOMAIN_LIVE: "true"
           ARGS: ${{ matrix.args }}
           LEG: ${{ matrix.leg }}
         shell: bash
