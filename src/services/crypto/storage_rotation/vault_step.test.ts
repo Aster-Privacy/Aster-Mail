@@ -94,6 +94,7 @@ import {
   end_account_write_block,
   reset_account_write_gate,
 } from "../account_write_gate";
+import { get_sync_encryption_key } from "../ratchet_conversation";
 import { get_stored_encrypted_vault } from "@/contexts/auth/session_passphrase";
 import {
   ensure_random_storage_key,
@@ -220,6 +221,34 @@ describe("storage key vault step", () => {
     expect(stored.storage_rekey?.state).toBe("pending");
     expect(stored.identity_key).toBe("identity");
     expect(get_vault_from_memory()?.data_kek).toBe(stored.data_kek);
+  });
+
+  it("replaces a storage key that is not marked random", LONG_TEST, async () => {
+    const unmarked = random_vault();
+
+    delete unmarked.data_kek_random;
+    await put_server_vault(unmarked);
+    clear_vault_from_memory();
+    await store_vault_in_memory(unmarked, PASSWORD, USER_ID);
+
+    expect(await get_sync_encryption_key()).toBeNull();
+
+    const outcome = await ensure_random_storage_key(PASSWORD);
+    const stored = await read_server_vault();
+
+    expect(outcome.status).toBe("rotated");
+    expect(stored.data_kek_random).toBe(true);
+    expect(stored.data_kek).not.toBe(unmarked.data_kek);
+    expect(stored.legacy_keks?.map((entry) => entry.k)).toContain(
+      unmarked.data_kek,
+    );
+    expect(stored.storage_rekey?.prior_keys).toContain(unmarked.data_kek);
+    expect(await get_sync_encryption_key()).not.toBeNull();
+
+    const again = await ensure_random_storage_key(PASSWORD);
+
+    expect(again.status).toBe("current");
+    expect(server.puts).toBe(1);
   });
 
   it("leaves a random storage key untouched", LONG_TEST, async () => {
