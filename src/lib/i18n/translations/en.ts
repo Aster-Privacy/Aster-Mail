@@ -4534,6 +4534,8 @@ export const en: Translations = {
     family_invitation_confirm_title: "Join the {{ plan }} plan?",
     family_invitation_ends_card:
       "Your {{ plan }} plan ends as soon as you join, and you aren't charged for it again. The remaining time isn't refunded.",
+    family_invitation_ends_app_store:
+      "Your {{ plan }} plan ends as soon as you join. Joining doesn't cancel your App Store subscription, so cancel it in the App Store to stop future charges.",
     family_invitation_ends_google_play:
       "Your {{ plan }} plan ends as soon as you join. Joining doesn't cancel your Google Play subscription, so cancel it in Google Play to stop future charges.",
     family_invitation_ends_prepaid:
@@ -4556,7 +4558,7 @@ export const en: Translations = {
     family_invitation_info_rules:
       "The plan owner can set security rules and choose how long spam and trash are kept.",
     family_invitation_info_paid_plan:
-      "If you already pay for a plan, it ends as soon as you join, and the remaining time isn't refunded. If you subscribed through Google Play, also cancel the subscription there, because joining doesn't cancel it.",
+      "If you already pay for a plan, it ends as soon as you join, and the remaining time isn't refunded. If you subscribed through the App Store or Google Play, also cancel the subscription there, because joining doesn't cancel it.",
     family_invitation_storage: "Includes {{ size }} of storage for you",
     family_invitation_storage_shared: "Includes shared storage",
     family_invite_self:

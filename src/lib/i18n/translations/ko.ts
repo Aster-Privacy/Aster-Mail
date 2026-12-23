@@ -2934,6 +2934,8 @@ export const ko = {
     family_invitation_confirm_title: "{{ plan }} 요금제에 참여할까요?",
     family_invitation_ends_card:
       "참여하면 현재 {{ plan }} 요금제가 바로 종료되고 더 이상 청구되지 않습니다. 남은 기간은 환불되지 않습니다.",
+    family_invitation_ends_app_store:
+      "참여하면 현재 {{ plan }} 요금제가 바로 종료됩니다. App Store 구독은 취소되지 않으므로 이후 청구를 막으려면 App Store에서 취소하세요.",
     family_invitation_ends_google_play:
       "참여하면 현재 {{ plan }} 요금제가 바로 종료됩니다. Google Play 구독은 취소되지 않으므로 이후 청구를 막으려면 Google Play에서 취소하세요.",
     family_invitation_ends_prepaid:
@@ -2955,7 +2957,7 @@ export const ko = {
     family_invitation_info_rules:
       "요금제 소유자는 보안 규칙과 스팸 및 휴지통 보관 기간을 설정할 수 있습니다.",
     family_invitation_info_paid_plan:
-      "이미 유료 요금제를 사용 중이라면 참여하는 즉시 종료되며 남은 기간은 환불되지 않습니다. Google Play에서 구독했다면 참여해도 구독이 취소되지 않으므로 Google Play에서도 취소하세요.",
+      "이미 유료 요금제를 사용 중이라면 참여하는 즉시 종료되며 남은 기간은 환불되지 않습니다. App Store 또는 Google Play에서 구독했다면 참여해도 구독이 취소되지 않으므로 해당 스토어에서도 취소하세요.",
     family_invitation_storage: "전용 저장 공간 {{ size }} 포함",
     family_invitation_storage_shared: "공유 저장 공간 포함",
     family_invite_self: "본인은 초대할 수 없습니다. 다른 사람의 주소를 입력하세요.",

@@ -14923,6 +14923,8 @@ export const id: Translations = {
     family_invitation_confirm_title: "Gabung ke paket {{ plan }}?",
     family_invitation_ends_card:
       "Paket {{ plan }} Anda berakhir begitu Anda bergabung, dan Anda tidak ditagih lagi. Sisa waktunya tidak dikembalikan.",
+    family_invitation_ends_app_store:
+      "Paket {{ plan }} Anda berakhir begitu Anda bergabung. Langganan App Store Anda tidak dibatalkan, jadi batalkan di App Store untuk menghentikan tagihan berikutnya.",
     family_invitation_ends_google_play:
       "Paket {{ plan }} Anda berakhir begitu Anda bergabung. Langganan Google Play Anda tidak dibatalkan, jadi batalkan di Google Play untuk menghentikan tagihan berikutnya.",
     family_invitation_ends_prepaid:
@@ -14945,7 +14947,7 @@ export const id: Translations = {
     family_invitation_info_rules:
       "Pemilik paket dapat menetapkan aturan keamanan dan memilih berapa lama spam dan sampah disimpan.",
     family_invitation_info_paid_plan:
-      "Jika Anda sudah membayar suatu paket, paket itu berakhir begitu Anda bergabung, dan sisa waktunya tidak dikembalikan dananya. Jika Anda berlangganan melalui Google Play, batalkan juga langganannya di sana, karena bergabung tidak membatalkannya.",
+      "Jika Anda sudah membayar suatu paket, paket itu berakhir begitu Anda bergabung, dan sisa waktunya tidak dikembalikan dananya. Jika Anda berlangganan melalui App Store atau Google Play, batalkan juga langganannya di sana, karena bergabung tidak membatalkannya.",
     family_invitation_storage: "Termasuk penyimpanan {{ size }} untuk Anda",
     family_invitation_storage_shared: "Termasuk penyimpanan bersama",
     family_invite_self:

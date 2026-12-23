@@ -212,6 +212,7 @@ export type FamilyInvitationState =
 
 export type ReplacedPlanBilling =
   | "card"
+  | "app_store"
   | "google_play"
   | "prepaid"
   | "lifetime";

@@ -3052,6 +3052,8 @@ export const it = {
     family_invitation_confirm_title: "Vuoi unirti al piano {{ plan }}?",
     family_invitation_ends_card:
       "Il tuo piano {{ plan }} termina appena ti unisci e non ti viene più addebitato. Il tempo rimanente non viene rimborsato.",
+    family_invitation_ends_app_store:
+      "Il tuo piano {{ plan }} termina appena ti unisci. L'abbonamento App Store non viene annullato, quindi annullalo nell'App Store per evitare altri addebiti.",
     family_invitation_ends_google_play:
       "Il tuo piano {{ plan }} termina appena ti unisci. L'abbonamento Google Play non viene annullato, quindi annullalo in Google Play per evitare altri addebiti.",
     family_invitation_ends_prepaid:
@@ -3074,7 +3076,7 @@ export const it = {
     family_invitation_info_rules:
       "Il proprietario del piano può impostare regole di sicurezza e scegliere per quanto tempo conservare spam e cestino.",
     family_invitation_info_paid_plan:
-      "Se paghi già un piano, questo termina appena ti unisci e il tempo rimanente non viene rimborsato. Se ti sei abbonato tramite Google Play, annulla l'abbonamento anche lì, perché unirsi non lo annulla.",
+      "Se paghi già un piano, questo termina appena ti unisci e il tempo rimanente non viene rimborsato. Se ti sei abbonato tramite l'App Store o Google Play, annulla l'abbonamento anche lì, perché unirsi non lo annulla.",
     family_invitation_storage: "Include {{ size }} di spazio per te",
     family_invitation_storage_shared: "Include spazio condiviso",
     family_invite_self:

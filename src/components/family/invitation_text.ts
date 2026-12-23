@@ -30,6 +30,7 @@ type Translate = (
 
 const REPLACED_PLAN_KEYS = {
   card: "settings.family_invitation_ends_card",
+  app_store: "settings.family_invitation_ends_app_store",
   google_play: "settings.family_invitation_ends_google_play",
   prepaid: "settings.family_invitation_ends_prepaid",
   lifetime: "settings.family_invitation_ends_lifetime",

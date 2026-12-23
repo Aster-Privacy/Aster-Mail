@@ -2971,6 +2971,8 @@ export const nl = {
     family_invitation_confirm_title: "Deelnemen aan het {{ plan }}-abonnement?",
     family_invitation_ends_card:
       "Je {{ plan }}-abonnement eindigt zodra je deelneemt en wordt niet meer in rekening gebracht. De resterende tijd wordt niet terugbetaald.",
+    family_invitation_ends_app_store:
+      "Je {{ plan }}-abonnement eindigt zodra je deelneemt. Je App Store-abonnement wordt niet opgezegd. Zeg het op in de App Store om verdere kosten te voorkomen.",
     family_invitation_ends_google_play:
       "Je {{ plan }}-abonnement eindigt zodra je deelneemt. Je Google Play-abonnement wordt niet opgezegd. Zeg het op in Google Play om verdere kosten te voorkomen.",
     family_invitation_ends_prepaid:
@@ -2993,7 +2995,7 @@ export const nl = {
     family_invitation_info_rules:
       "De eigenaar van het abonnement kan beveiligingsregels instellen en kiezen hoelang spam en prullenbak worden bewaard.",
     family_invitation_info_paid_plan:
-      "Als je al voor een abonnement betaalt, eindigt dat zodra je deelneemt, en de resterende tijd wordt niet terugbetaald. Als je je via Google Play hebt geabonneerd, zeg het abonnement dan ook daar op, want deelnemen zegt het niet op.",
+      "Als je al voor een abonnement betaalt, eindigt dat zodra je deelneemt, en de resterende tijd wordt niet terugbetaald. Als je je via de App Store of Google Play hebt geabonneerd, zeg het abonnement dan ook daar op, want deelnemen zegt het niet op.",
     family_invitation_storage: "Inclusief {{ size }} opslag voor jou",
     family_invitation_storage_shared: "Inclusief gedeelde opslag",
     family_invite_self:

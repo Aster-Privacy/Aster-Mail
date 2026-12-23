@@ -3047,6 +3047,8 @@ export const es = {
     family_invitation_confirm_title: "¿Unirte al plan {{ plan }}?",
     family_invitation_ends_card:
       "Tu plan {{ plan }} termina en cuanto te unes y no se te vuelve a cobrar. El tiempo restante no se reembolsa.",
+    family_invitation_ends_app_store:
+      "Tu plan {{ plan }} termina en cuanto te unes. Tu suscripción del App Store no se cancela al unirte, así que cancélala en el App Store para evitar más cobros.",
     family_invitation_ends_google_play:
       "Tu plan {{ plan }} termina en cuanto te unes. Tu suscripción de Google Play no se cancela al unirte, así que cancélala en Google Play para evitar más cobros.",
     family_invitation_ends_prepaid:
@@ -3069,7 +3071,7 @@ export const es = {
     family_invitation_info_rules:
       "El propietario del plan puede definir reglas de seguridad y elegir cuánto tiempo se conservan el spam y la papelera.",
     family_invitation_info_paid_plan:
-      "Si ya pagas un plan, termina en cuanto te unes y no se reembolsa el tiempo restante. Si te suscribiste a través de Google Play, cancela también la suscripción allí, porque unirte no la cancela.",
+      "Si ya pagas un plan, termina en cuanto te unes y no se reembolsa el tiempo restante. Si te suscribiste a través del App Store o de Google Play, cancela también la suscripción allí, porque unirte no la cancela.",
     family_invitation_storage: "Incluye {{ size }} de almacenamiento para ti",
     family_invitation_storage_shared: "Incluye almacenamiento compartido",
     family_invite_self:

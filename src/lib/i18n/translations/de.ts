@@ -3036,6 +3036,8 @@ export const de = {
     family_invitation_confirm_title: "Dem Tarif {{ plan }} beitreten?",
     family_invitation_ends_card:
       "Ihr Tarif {{ plan }} endet mit dem Beitritt und wird nicht mehr berechnet. Die verbleibende Zeit wird nicht erstattet.",
+    family_invitation_ends_app_store:
+      "Ihr Tarif {{ plan }} endet mit dem Beitritt. Ihr App Store-Abo wird dadurch nicht gekündigt. Kündigen Sie es im App Store, um weitere Abbuchungen zu vermeiden.",
     family_invitation_ends_google_play:
       "Ihr Tarif {{ plan }} endet mit dem Beitritt. Ihr Google Play-Abo wird dadurch nicht gekündigt. Kündigen Sie es in Google Play, um weitere Abbuchungen zu vermeiden.",
     family_invitation_ends_prepaid:
@@ -3058,7 +3060,7 @@ export const de = {
     family_invitation_info_rules:
       "Der Tarifinhaber kann Sicherheitsregeln festlegen und bestimmen, wie lange Spam und Papierkorb aufbewahrt werden.",
     family_invitation_info_paid_plan:
-      "Wenn Sie bereits für einen Tarif bezahlen, endet er mit dem Beitritt, und die verbleibende Zeit wird nicht erstattet. Wenn Sie das Abo über Google Play abgeschlossen haben, kündigen Sie es auch dort, da der Beitritt es nicht kündigt.",
+      "Wenn Sie bereits für einen Tarif bezahlen, endet er mit dem Beitritt, und die verbleibende Zeit wird nicht erstattet. Wenn Sie das Abo über den App Store oder Google Play abgeschlossen haben, kündigen Sie es auch dort, da der Beitritt es nicht kündigt.",
     family_invitation_storage: "Enthält {{ size }} Speicherplatz für Sie",
     family_invitation_storage_shared: "Enthält gemeinsamen Speicherplatz",
     family_invite_self:

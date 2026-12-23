@@ -3098,6 +3098,8 @@ export const ar = {
     family_invitation_confirm_title: "هل تريد الانضمام إلى خطة {{ plan }}؟",
     family_invitation_ends_card:
       "تنتهي خطتك {{ plan }} فور انضمامك، ولن تُحاسَب عليها مرة أخرى. لا يُسترد مقابل الوقت المتبقي.",
+    family_invitation_ends_app_store:
+      "تنتهي خطتك {{ plan }} فور انضمامك. لا يؤدي الانضمام إلى إلغاء اشتراكك في App Store، لذا ألغه في App Store لإيقاف الرسوم المقبلة.",
     family_invitation_ends_google_play:
       "تنتهي خطتك {{ plan }} فور انضمامك. لا يؤدي الانضمام إلى إلغاء اشتراكك في Google Play، لذا ألغه في Google Play لإيقاف الرسوم المقبلة.",
     family_invitation_ends_prepaid:
@@ -3120,7 +3122,7 @@ export const ar = {
     family_invitation_info_rules:
       "يمكن لمالك الخطة تحديد قواعد الأمان ومدة الاحتفاظ بالرسائل المزعجة وسلة المهملات.",
     family_invitation_info_paid_plan:
-      "إذا كنت تدفع بالفعل مقابل خطة، فستنتهي فور انضمامك، ولا يُسترد مبلغ المدة المتبقية. وإذا اشتركت عبر Google Play، فألغِ الاشتراك هناك أيضًا، لأن الانضمام لا يلغيه.",
+      "إذا كنت تدفع بالفعل مقابل خطة، فستنتهي فور انضمامك، ولا يُسترد مبلغ المدة المتبقية. وإذا اشتركت عبر App Store أو Google Play، فألغِ الاشتراك هناك أيضًا، لأن الانضمام لا يلغيه.",
     family_invitation_storage: "تشمل {{ size }} من مساحة التخزين لك",
     family_invitation_storage_shared: "تشمل مساحة تخزين مشتركة",
     family_invite_self: "لا يمكنك دعوة نفسك. أدخل عنوان شخص آخر.",

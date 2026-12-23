@@ -3199,6 +3199,8 @@ export const pl = {
     family_invitation_confirm_title: "Dołączyć do planu {{ plan }}?",
     family_invitation_ends_card:
       "Twój plan {{ plan }} kończy się z chwilą dołączenia i nie pobierzemy za niego kolejnych opłat. Pozostały czas nie podlega zwrotowi.",
+    family_invitation_ends_app_store:
+      "Twój plan {{ plan }} kończy się z chwilą dołączenia. Subskrypcja w App Store nie zostanie anulowana, więc anuluj ją w App Store, aby uniknąć kolejnych opłat.",
     family_invitation_ends_google_play:
       "Twój plan {{ plan }} kończy się z chwilą dołączenia. Subskrypcja w Google Play nie zostanie anulowana, więc anuluj ją w Google Play, aby uniknąć kolejnych opłat.",
     family_invitation_ends_prepaid:
@@ -3221,7 +3223,7 @@ export const pl = {
     family_invitation_info_rules:
       "Właściciel planu może ustalać zasady bezpieczeństwa i wybierać, jak długo przechowywane są spam i kosz.",
     family_invitation_info_paid_plan:
-      "Jeśli już płacisz za plan, kończy się on z chwilą dołączenia, a pozostały czas nie podlega zwrotowi. Jeśli subskrybujesz przez Google Play, anuluj subskrypcję również tam, ponieważ dołączenie jej nie anuluje.",
+      "Jeśli już płacisz za plan, kończy się on z chwilą dołączenia, a pozostały czas nie podlega zwrotowi. Jeśli subskrybujesz przez App Store lub Google Play, anuluj subskrypcję również tam, ponieważ dołączenie jej nie anuluje.",
     family_invitation_storage: "Obejmuje {{ size }} miejsca dla Ciebie",
     family_invitation_storage_shared: "Obejmuje wspólne miejsce",
     family_invite_self: "Nie możesz zaprosić siebie. Wpisz adres innej osoby.",

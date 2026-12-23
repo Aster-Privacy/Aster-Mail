@@ -52,6 +52,17 @@ describe("invitation text", () => {
     expect(invitation_consequences(t, make_invitation())).toEqual([]);
   });
 
+  it("warns that an app store subscription continues", () => {
+    expect(
+      invitation_consequences(
+        t,
+        make_invitation({
+          replaces_plan: { name: "Star", billing: "app_store" },
+        }),
+      ),
+    ).toEqual(["settings.family_invitation_ends_app_store"]);
+  });
+
   it("has no obstacle when the invitation is ready", () => {
     expect(invitation_obstacle(t, make_invitation())).toBeNull();
   });
