@@ -109,7 +109,8 @@ import { get_session_passphrase } from "@/contexts/auth/session_passphrase";
 import { ignore_error } from "@/lib/ignore_error";
 import { is_composing } from "@/utils/ime";
 import { user_facing_error } from "@/utils/user_facing_error";
-import { default_signup_domain, signup_domains } from "@/lib/mail_domains";
+import { use_owner_address_domains } from "@/hooks/use_owner_address_domains";
+import { default_signup_domain } from "@/lib/mail_domains";
 
 const DEFAULT_ALLOCATION_BYTES = 10 * 1024 ** 3;
 
@@ -151,6 +152,7 @@ export function SharedMailboxesTab({
   const [new_domain, set_new_domain] = useState<string>(
     default_signup_domain(),
   );
+  const address_domains = use_owner_address_domains();
   const [address_available, set_address_available] = useState<boolean | null>(
     null,
   );
@@ -772,7 +774,7 @@ export function SharedMailboxesTab({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {signup_domains().map((option) => (
+              {address_domains.map((option) => (
                 <SelectItem key={option} value={option}>
                   {option}
                 </SelectItem>
