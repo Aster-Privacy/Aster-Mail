@@ -151,7 +151,7 @@ describe("attachment rows of mail whose envelope lists keys", () => {
 
     expect(records.map((record) => record.seq_num)).toEqual([1]);
     expect([...(get_cached_attachment_bytes("m1")?.keys() ?? [])]).toEqual([
-      "att-m1-1",
+      "1:att-m1-1",
     ]);
   });
 
@@ -194,7 +194,7 @@ describe("attachment rows of mail whose envelope lists keys", () => {
     payload_sizes.set("big", size);
     const bytes = await fetch_attachment_bytes("big");
 
-    expect(bytes.get("att-big-0")?.encrypted_data.length).toBe(size);
+    expect(bytes.get("0:att-big-0")?.encrypted_data.length).toBe(size);
     expect(get_cached_attachment_bytes("big") === undefined).toBe(true);
   });
 
@@ -218,7 +218,7 @@ describe("attachment rows of mail whose envelope lists keys", () => {
     list_keys("m1", [1]);
     expect(get_cached_attachment_bytes("m1") === undefined).toBe(true);
     expect([...(await fetch_attachment_bytes("m1")).keys()]).toEqual([
-      "att-m1-1",
+      "1:att-m1-1",
     ]);
   });
 
@@ -243,6 +243,7 @@ describe("attachment rows of mail whose envelope lists keys", () => {
     "leaves out a row of another message when the envelope %s",
     async (_label, listed_seqs, expected_seqs) => {
       const expected_ids = expected_seqs.map((seq) => `att-m1-${seq}`);
+      const expected_keys = expected_seqs.map((seq) => `${seq}:att-m1-${seq}`);
 
       with_other_row.add("m1");
       if (listed_seqs) list_keys("m1", listed_seqs);
@@ -257,10 +258,10 @@ describe("attachment rows of mail whose envelope lists keys", () => {
       const bytes = await fetch_attachment_bytes("m1");
       const records = await fetch_attachment_records("m1");
 
-      expect([...bytes.keys()]).toEqual(expected_ids);
+      expect([...bytes.keys()]).toEqual(expected_keys);
       expect(records.map((record) => record.id)).toEqual(expected_ids);
       expect([...(get_cached_attachment_bytes("m1")?.keys() ?? [])]).toEqual(
-        expected_ids,
+        expected_keys,
       );
     },
   );

@@ -30,6 +30,10 @@ const events = vi.hoisted(() => ({
   emit_mail_soft_refresh: vi.fn(),
 }));
 
+const attachment_lists = vi.hoisted(() => ({
+  is_unopened: [] as (boolean | undefined)[],
+}));
+
 vi.mock("@/hooks/mail_events", async (import_original) => ({
   ...(await import_original<typeof import("@/hooks/mail_events")>()),
   ...events,
@@ -61,7 +65,11 @@ vi.mock("@/components/email/thread_message_body", () => ({
 }));
 
 vi.mock("@/components/email/attachment_list", () => ({
-  AttachmentList: () => null,
+  AttachmentList: (props: { is_unopened?: boolean }) => {
+    attachment_lists.is_unopened.push(props.is_unopened);
+
+    return null;
+  },
 }));
 
 vi.mock("@/components/email/thread_message_actions", () => ({
@@ -144,6 +152,7 @@ let container: HTMLDivElement | null = null;
 
 beforeEach(() => {
   settings.preferences = { ...DEFAULT_PREFERENCES };
+  attachment_lists.is_unopened = [];
   events.emit_refresh_requested.mockReset();
   events.emit_mail_soft_refresh.mockReset();
   container = document.createElement("div");
@@ -216,6 +225,17 @@ describe("ThreadMessageBlock for a message whose body could not be fetched", () 
 
     expect(events.emit_refresh_requested).toHaveBeenCalledTimes(1);
     expect(events.emit_mail_soft_refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("tells the attachment list whether the message is open", () => {
+    render_block({ ...base_message, decrypt_failed: true });
+    expect(attachment_lists.is_unopened.at(-1)).toBe(true);
+
+    render_block({ ...base_message, payload_unavailable: true });
+    expect(attachment_lists.is_unopened.at(-1)).toBe(true);
+
+    render_block({ ...base_message, subject: "Hello", body: "Hi" });
+    expect(attachment_lists.is_unopened.at(-1)).toBe(false);
   });
 
   it("says why a collapsed message has no preview", () => {

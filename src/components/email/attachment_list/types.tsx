@@ -80,6 +80,7 @@ export interface AttachmentListProps {
   e2e_verified?: boolean;
   sent_encryption_scope?: SentEncryptionScope;
   is_local?: boolean;
+  is_unopened?: boolean;
   hint_attachment_count?: number;
   inline_refs?: BodyInlineRefs;
 }

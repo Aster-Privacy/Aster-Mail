@@ -26,6 +26,11 @@ const is_row_of_message = (row: OwnedRow, mail_item_id: string) =>
   typeof row?.mail_item_id === "string" &&
   row.mail_item_id.toLowerCase() === mail_item_id.toLowerCase();
 
+export const attachment_row_key = (row: {
+  id: string;
+  seq_num: number;
+}): string => `${row.seq_num}:${row.id}`;
+
 export const rows_of_message = <Row extends OwnedRow>(
   rows: Row[],
   mail_item_id: string,

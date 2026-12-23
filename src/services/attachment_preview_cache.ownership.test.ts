@@ -26,7 +26,12 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 
 vi.mock("@/services/api/attachments", () => ({
   list_attachments: async (id: string) => ({
-    data: { attachments: [row_of(id)] },
+    data: {
+      attachments:
+        id === "mail-shared"
+          ? [row_of(id), { ...row_of(id), seq_num: 1, encrypted_data: "BBBB" }]
+          : [row_of(id)],
+    },
   }),
 }));
 
@@ -42,12 +47,14 @@ vi.mock("@/services/crypto/attachment_crypto", () => ({
 const {
   attachment_preview_slot,
   clear_attachment_preview_cache,
+  fetch_attachment_bytes,
   get_cached_preview_url,
   prefetch_attachment_previews,
 } = await import("./attachment_preview_cache");
 const {
   attachment_keys_version,
   clear_attachment_keys,
+  note_opened_without_attachment_list,
   register_envelope_attachment_keys,
 } = await import("@/services/crypto/inbound_attachment_keys");
 
@@ -73,6 +80,8 @@ function list_keys(mail_item_id: string, seqs: number[]): void {
     attachment_keys: seqs.map((seq) => ({ seq, key: bytes(32) })),
   });
 }
+
+const OTHER_ITEMS = 10_001;
 
 const preview_of = (mail_item_id: string): string | undefined =>
   get_cached_preview_url(attachment_preview_slot(row_of(mail_item_id)));
@@ -110,6 +119,62 @@ describe("preview ownership", () => {
 
     await prefetch_attachment_previews("mail-a");
     expect(preview_of("mail-a")).toBe("blob:preview-2");
+  });
+
+  it("does not bring back an old preview once a list is evicted", async () => {
+    await prefetch_attachment_previews("mail-a");
+    expect(preview_of("mail-a")).toBe("blob:preview-1");
+
+    list_keys("mail-a", [0]);
+    const listed_version = attachment_keys_version("mail-a");
+
+    for (let index = 0; index < OTHER_ITEMS; index += 1) {
+      list_keys(`other-${index}`, [0]);
+    }
+
+    expect(attachment_keys_version("mail-a")).not.toBe(listed_version);
+    expect(preview_of("mail-a")).toBeUndefined();
+  });
+
+  it("does not bring back an old preview once an opened message is forgotten", async () => {
+    await prefetch_attachment_previews("mail-a");
+    expect(preview_of("mail-a")).toBe("blob:preview-1");
+
+    note_opened_without_attachment_list("mail-a");
+
+    for (let index = 0; index < OTHER_ITEMS; index += 1) {
+      note_opened_without_attachment_list(`other-${index}`);
+    }
+
+    expect(preview_of("mail-a")).toBeUndefined();
+  });
+
+  it("never returns to an earlier version while old versions are dropped", () => {
+    const seen = new Set([attachment_keys_version("mail-a")]);
+
+    list_keys("mail-a", [0]);
+    expect(seen.has(attachment_keys_version("mail-a"))).toBe(false);
+    seen.add(attachment_keys_version("mail-a"));
+
+    for (let index = 0; index < 5 * OTHER_ITEMS; index += 1) {
+      list_keys(`other-${index}`, [0]);
+    }
+
+    expect(seen.has(attachment_keys_version("mail-a"))).toBe(false);
+  });
+
+  it("does not match an unlisted preview after the lists are cleared", async () => {
+    await prefetch_attachment_previews("mail-a");
+    clear_attachment_keys();
+
+    expect(preview_of("mail-a")).toBeUndefined();
+  });
+
+  it("keeps the bytes of rows that share an id apart by position", async () => {
+    const files = await fetch_attachment_bytes("mail-shared");
+
+    expect(files.get("0:att-same")?.encrypted_data).toBe("AAAA");
+    expect(files.get("1:att-same")?.encrypted_data).toBe("BBBB");
   });
 
   it("does not reuse a version after the lists are cleared", () => {

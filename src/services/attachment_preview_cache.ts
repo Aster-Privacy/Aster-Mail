@@ -35,6 +35,7 @@ import {
   is_previewable_image,
   build_previewable_image_blob,
 } from "@/lib/attachment_utils";
+import { attachment_row_key } from "@/lib/attachment_row_owner";
 
 export interface AttachmentBytes {
   encrypted_data: string;
@@ -156,10 +157,10 @@ function cached_records(id: string): CachedRecords | undefined {
   return cached;
 }
 
-function bytes_by_id(records: MailAttachment[]): Map<string, AttachmentBytes> {
+function bytes_by_row(records: MailAttachment[]): Map<string, AttachmentBytes> {
   return new Map(
-    records.map(({ id, encrypted_data, data_nonce }) => [
-      id,
+    records.map(({ id, seq_num, encrypted_data, data_nonce }) => [
+      attachment_row_key({ id, seq_num }),
       { encrypted_data, data_nonce },
     ]),
   );
@@ -234,7 +235,7 @@ function fetch_records(mail_item_id: string): Promise<MailAttachment[]> {
         }
         record_lists.set(mail_item_id, {
           records,
-          bytes: bytes_by_id(records),
+          bytes: bytes_by_row(records),
           version: keys_version,
           chars,
         });
@@ -278,7 +279,7 @@ export async function fetch_attachment_bytes(
 
   return (
     get_cached_attachment_bytes(mail_item_id) ??
-    bytes_by_id(listed_attachment_rows(records, mail_item_id))
+    bytes_by_row(listed_attachment_rows(records, mail_item_id))
   );
 }
 

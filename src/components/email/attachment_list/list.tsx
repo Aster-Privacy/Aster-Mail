@@ -62,6 +62,7 @@ import { get_cached_attachment_meta } from "@/services/attachment_meta_cache";
 import { stored_attachment_encryption } from "./encryption_state";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
 import { is_unverified_attachment } from "@/services/crypto/unverified_attachment";
+import { attachment_row_key } from "@/lib/attachment_row_owner";
 import { without_pgp_mime_placeholders } from "@/lib/pgp_mime_placeholders";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
 import {
@@ -185,13 +186,14 @@ function ServerAttachmentList({
   e2e_verified = false,
   sent_encryption_scope,
   is_local = false,
+  is_unopened = false,
   hint_attachment_count = 0,
   inline_refs,
   decrypted_content_tag,
 }: AttachmentListProps): React.ReactElement | null {
   const { t } = use_i18n();
 
-  use_attachment_keys_version(mail_item_id);
+  const keys_version = use_attachment_keys_version(mail_item_id);
   const {
     files_e2e_verified,
     files_outside_encrypted,
@@ -251,6 +253,21 @@ function ServerAttachmentList({
     Map<string, { encrypted_data: string; data_nonce: string }>
   > | null>(null);
   const pdf_attempted_ref = useRef<Set<string>>(new Set());
+  const [prepared_version, set_prepared_version] = useState(keys_version);
+
+  if (prepared_version !== keys_version) {
+    set_prepared_version(keys_version);
+    set_attachments((prev) =>
+      listed_attachment_rows(prev, mail_item_id).map((a) => ({
+        ...a,
+        preview_url: undefined,
+      })),
+    );
+    set_preview_state(null);
+    set_locked_pdf_ids(new Set());
+    set_preparing(true);
+  }
+
   const decrypt_image_previews = useCallback(
     async (
       infos: DecryptedAttachmentInfo[],
@@ -280,6 +297,9 @@ function ServerAttachmentList({
               info.seq_num,
               meta.data_version,
             );
+
+            if (attachment_preview_slot(info) !== slot) return;
+
             const blob = build_previewable_image_blob(data, info.content_type);
             const url = set_cached_preview_url(slot, URL.createObjectURL(blob));
 
@@ -287,7 +307,8 @@ function ServerAttachmentList({
 
             set_attachments((prev) =>
               prev.map((a) =>
-                a.id === info.id && !a.preview_url
+                attachment_row_key(a) === attachment_row_key(info) &&
+                !a.preview_url
                   ? { ...a, preview_url: url }
                   : a,
               ),
@@ -306,13 +327,14 @@ function ServerAttachmentList({
       infos: DecryptedAttachmentInfo[],
       is_cancelled: () => boolean,
     ): Promise<void> => {
+      const attempted = pdf_attempted_ref.current;
       const pdf_atts = infos.filter(
         (a) =>
           is_previewable_pdf(a.content_type, a.filename) &&
           !a.preview_url &&
           !get_cached_preview_url(attachment_preview_slot(a)) &&
           a.encrypted_data &&
-          !pdf_attempted_ref.current.has(a.id),
+          !attempted.has(attachment_row_key(a)),
       );
 
       if (pdf_atts.length === 0) return;
@@ -335,8 +357,11 @@ function ServerAttachmentList({
         if (is_cancelled()) return;
 
         const slot = attachment_preview_slot(att);
+        const row_key = attachment_row_key(att);
+        const is_stale = () =>
+          is_cancelled() || attachment_preview_slot(att) !== slot;
 
-        pdf_attempted_ref.current.add(att.id);
+        attempted.add(row_key);
 
         try {
           const meta = await decrypt_attachment_meta(
@@ -365,7 +390,7 @@ function ServerAttachmentList({
 
           thumbnail_promise
             .then((late_url) => {
-              if (timed_out || is_cancelled()) URL.revokeObjectURL(late_url);
+              if (timed_out || is_stale()) URL.revokeObjectURL(late_url);
             })
             .catch((caught) =>
               ignore_error(
@@ -379,8 +404,8 @@ function ServerAttachmentList({
             timeout_promise,
           ]);
 
-          if (is_cancelled()) {
-            pdf_attempted_ref.current.delete(att.id);
+          if (is_stale()) {
+            attempted.delete(row_key);
 
             return;
           }
@@ -388,14 +413,18 @@ function ServerAttachmentList({
           const url = set_cached_preview_url(slot, raw_url);
 
           set_attachments((prev) =>
-            prev.map((a) => (a.id === att.id ? { ...a, preview_url: url } : a)),
+            prev.map((a) =>
+              attachment_row_key(a) === row_key
+                ? { ...a, preview_url: url }
+                : a,
+            ),
           );
         } catch (caught) {
-          if (is_cancelled()) {
-            pdf_attempted_ref.current.delete(att.id);
+          if (is_stale()) {
+            attempted.delete(row_key);
           } else if (is_pdf_password_error(caught)) {
             set_locked_pdf_ids((prev) =>
-              prev.has(att.id) ? prev : new Set(prev).add(att.id),
+              prev.has(row_key) ? prev : new Set(prev).add(row_key),
             );
           }
         }
@@ -412,7 +441,7 @@ function ServerAttachmentList({
 
       if (pending) {
         const byte_map = await pending;
-        const bytes = byte_map.get(att.id);
+        const bytes = byte_map.get(attachment_row_key(att));
 
         if (bytes?.encrypted_data) return { ...att, ...bytes };
       }
@@ -515,6 +544,12 @@ function ServerAttachmentList({
     }
 
     async function prepare_previews(list: DecryptedAttachmentInfo[]) {
+      if (is_unopened) {
+        if (!cancelled) set_preparing(false);
+
+        return;
+      }
+
       const work = Promise.all([
         decrypt_image_previews(list, is_cancelled),
         generate_pdf_thumbnails(list, is_cancelled),
@@ -541,14 +576,14 @@ function ServerAttachmentList({
 
       set_attachments((prev) =>
         prev.map((a) => {
-          const bytes = byte_map.get(a.id);
+          const bytes = byte_map.get(attachment_row_key(a));
 
           return bytes && !a.encrypted_data ? { ...a, ...bytes } : a;
         }),
       );
 
       return cards.map((c) => {
-        const bytes = byte_map.get(c.id);
+        const bytes = byte_map.get(attachment_row_key(c));
 
         return bytes ? { ...c, ...bytes } : c;
       });
@@ -692,11 +727,14 @@ function ServerAttachmentList({
     user_expanded,
     hint_attachment_count,
     reload_token,
+    keys_version,
+    is_unopened,
     decrypt_image_previews,
     generate_pdf_thumbnails,
   ]);
 
   useEffect(() => {
+    if (is_unopened) return;
     if (loading || preparing || attachments.length === 0) return;
     if (preferences.low_network_mode && !user_expanded) return;
 
@@ -708,6 +746,7 @@ function ServerAttachmentList({
       cancelled = true;
     };
   }, [
+    is_unopened,
     loading,
     preparing,
     attachments,
@@ -749,7 +788,7 @@ function ServerAttachmentList({
         e.stopPropagation();
         e.preventDefault();
       }
-      set_downloading(att.id);
+      set_downloading(attachment_row_key(att));
 
       try {
         const hydrated = await ensure_attachment_bytes(att);
@@ -821,9 +860,10 @@ function ServerAttachmentList({
           att,
         });
       } else if (is_previewable_image(att.content_type)) {
+        const slot = attachment_preview_slot(att);
+
         ensure_attachment_bytes(att)
           .then(async (hydrated) => {
-            const slot = attachment_preview_slot(hydrated);
             const meta = await decrypt_attachment_meta(
               hydrated.encrypted_meta,
               hydrated.meta_nonce,
@@ -838,6 +878,9 @@ function ServerAttachmentList({
               hydrated.seq_num,
               meta.data_version,
             );
+
+            if (attachment_preview_slot(hydrated) !== slot) return;
+
             const blob = build_previewable_image_blob(
               data,
               hydrated.content_type,
@@ -846,7 +889,8 @@ function ServerAttachmentList({
 
             set_attachments((prev) =>
               prev.map((a) =>
-                a.id === att.id && !a.preview_url
+                attachment_row_key(a) === attachment_row_key(att) &&
+                !a.preview_url
                   ? { ...a, preview_url: url }
                   : a,
               ),
@@ -866,6 +910,8 @@ function ServerAttachmentList({
             );
           });
       } else if (is_previewable_pdf(att.content_type, att.filename)) {
+        const slot = attachment_preview_slot(att);
+
         ensure_attachment_bytes(att)
           .then(async (hydrated) => {
             if (!(await holds_pdf(hydrated))) {
@@ -873,6 +919,8 @@ function ServerAttachmentList({
 
               return;
             }
+
+            if (attachment_preview_slot(hydrated) !== slot) return;
 
             set_preview_state({
               type: "pdf",
@@ -917,7 +965,10 @@ function ServerAttachmentList({
   );
   const current_image_index =
     preview_state?.type === "image"
-      ? previewable_images.findIndex((a) => a.id === preview_state.att.id)
+      ? previewable_images.findIndex(
+          (a) =>
+            attachment_row_key(a) === attachment_row_key(preview_state.att),
+        )
       : -1;
   const show_image_nav =
     current_image_index !== -1 && previewable_images.length > 1;
@@ -1069,10 +1120,12 @@ function ServerAttachmentList({
           attachments={shown_attachments}
           render_card={(att) => (
             <AttachmentCard
-              key={att.id}
+              key={attachment_row_key(att)}
               att={att}
-              is_downloading={downloading === att.id}
-              is_password_protected={locked_pdf_ids.has(att.id)}
+              is_downloading={downloading === attachment_row_key(att)}
+              is_password_protected={locked_pdf_ids.has(
+                attachment_row_key(att),
+              )}
               is_unverified={is_unverified_attachment(att)}
               on_click={() => handle_click(att)}
               on_download={(e) => handle_download(att, e)}
