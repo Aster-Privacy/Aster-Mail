@@ -481,20 +481,68 @@ async function decrypt_content_with_envelope_keys(
   }
 }
 
-async function previous_draft_keys(
+async function draft_keys_from_identity_texts(
   vault: EncryptedVault,
+  identity_texts: readonly string[],
 ): Promise<CryptoKey[]> {
   const keys: CryptoKey[] = [];
 
-  for (const previous of vault.previous_keys ?? []) {
-    if (!is_usable_identity_key(previous)) continue;
+  for (const identity_key of identity_texts) {
+    if (identity_key === vault.identity_key) continue;
+    if (!is_usable_identity_key(identity_key)) continue;
 
-    keys.push(
-      await derive_draft_encryption_key({ ...vault, identity_key: previous }),
-    );
+    keys.push(await derive_draft_encryption_key({ ...vault, identity_key }));
   }
 
   return keys;
+}
+
+async function decrypt_content_with_history_keys(
+  encrypted: string,
+  nonce: string,
+  vault: EncryptedVault,
+): Promise<DraftContent | null> {
+  const nonce_bytes = base64_to_uint8_array(nonce);
+
+  if (nonce_bytes.length !== DRAFT_ENVELOPE_NONCE_LENGTH) return null;
+
+  try {
+    const { recover_identity_texts_from_history } =
+      await import("@/services/crypto/vault_key_recovery");
+    const texts = await recover_identity_texts_from_history();
+    const ciphertext = base64_to_uint8_array(encrypted);
+
+    for (const key of await draft_keys_from_identity_texts(vault, texts)) {
+      try {
+        const plaintext = new Uint8Array(
+          await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: nonce_bytes },
+            key,
+            ciphertext,
+          ),
+        );
+
+        try {
+          return normalize_draft_content(
+            JSON.parse(new TextDecoder().decode(plaintext)),
+          );
+        } finally {
+          secure_clear_array(plaintext);
+        }
+      } catch {
+        continue;
+      }
+    }
+
+    if (texts.length === 0) return null;
+
+    return await decrypt_content_with_envelope_keys(encrypted, nonce, {
+      ...vault,
+      legacy_identity_keys: [...(vault.legacy_identity_keys ?? []), ...texts],
+    });
+  } catch {
+    return null;
+  }
 }
 
 async function open_own_draft_ciphertext(
@@ -540,17 +588,18 @@ async function decrypt_content(
   let plaintext_buffer: ArrayBuffer;
 
   try {
-    const previous_keys = await previous_draft_keys(vault);
+    const previous_keys = await draft_keys_from_identity_texts(
+      vault,
+      vault_identity_key_materials(vault),
+    );
 
     plaintext_buffer = await retry_after_account_key_load(() =>
       open_own_draft_ciphertext(key, previous_keys, ciphertext, nonce_bytes),
     );
   } catch {
-    const fallback = await decrypt_content_with_envelope_keys(
-      encrypted,
-      nonce,
-      vault,
-    );
+    const fallback =
+      (await decrypt_content_with_envelope_keys(encrypted, nonce, vault)) ??
+      (await decrypt_content_with_history_keys(encrypted, nonce, vault));
 
     if (fallback) return fallback;
 
