@@ -254,14 +254,7 @@ function look_of(count: HTMLElement) {
   };
 }
 
-const UNREAD = {
-  strong: true,
-  medium: false,
-  color: "text-txt-secondary",
-  plain: true,
-};
-const UNREAD_SELECTED = { ...UNREAD, color: "text-txt-primary" };
-const TOTAL = {
+const COUNT_LOOK = {
   strong: false,
   medium: true,
   color: "text-txt-muted",
@@ -285,21 +278,21 @@ describe("desktop sidebar counts", () => {
   it("shows the Inbox number as unread", () => {
     render_desktop("sent");
 
-    expect(look_of(count_of("mail.inbox"))).toEqual(UNREAD);
+    expect(look_of(count_of("mail.inbox"))).toEqual(COUNT_LOOK);
     expect(count_of("mail.inbox").classList).toContain("text-[12px]");
     expect_name(count_of("mail.inbox"), `${UNREAD_KEY}:11`);
   });
 
-  it("uses the primary color for unread in the selected row", () => {
+  it("keeps unread muted in the selected row", () => {
     render_desktop("inbox");
 
-    expect(look_of(count_of("mail.inbox"))).toEqual(UNREAD_SELECTED);
+    expect(look_of(count_of("mail.inbox"))).toEqual(COUNT_LOOK);
   });
 
   it.each(totals)("shows the %s number as a total", (label, count) => {
     render_desktop("sent");
 
-    expect(look_of(count_of(label))).toEqual(TOTAL);
+    expect(look_of(count_of(label))).toEqual(COUNT_LOOK);
     expect(count_of(label).classList).toContain("text-[12px]");
     expect_name(count_of(label), `${MESSAGES_KEY}:${count}`);
   });
@@ -307,20 +300,20 @@ describe("desktop sidebar counts", () => {
   it("keeps a total muted in the selected row", () => {
     render_desktop("trash");
 
-    expect(look_of(count_of("mail.trash"))).toEqual(TOTAL);
+    expect(look_of(count_of("mail.trash"))).toEqual(COUNT_LOOK);
   });
 
   it("shows the Spam number as unread", () => {
     render_desktop("sent", 4);
 
-    expect(look_of(count_of("mail.spam"))).toEqual(UNREAD);
+    expect(look_of(count_of("mail.spam"))).toEqual(COUNT_LOOK);
     expect_name(count_of("mail.spam"), `${UNREAD_KEY}:4`);
   });
 
   it("shows folder numbers as unread", () => {
     render_desktop_folders([make_folder()]);
 
-    expect(look_of(count_of("Receipts"))).toEqual(UNREAD);
+    expect(look_of(count_of("Receipts"))).toEqual(COUNT_LOOK);
     expect(count_of("Receipts").classList).toContain("text-[12px]");
     expect_name(count_of("Receipts"), `${UNREAD_KEY}:21`);
   });
@@ -341,7 +334,7 @@ describe("desktop sidebar counts", () => {
       );
     });
 
-    expect(look_of(count_of("Work"))).toEqual(UNREAD);
+    expect(look_of(count_of("Work"))).toEqual(COUNT_LOOK);
     expect_name(count_of("Work"), `${UNREAD_KEY}:1234`);
   });
 });
@@ -354,15 +347,15 @@ describe("mobile drawer counts", () => {
   ])("shows the %s number as unread", (label, count) => {
     render_mobile();
 
-    expect(look_of(count_of(label))).toEqual(UNREAD);
+    expect(look_of(count_of(label))).toEqual(COUNT_LOOK);
     expect(count_of(label).classList).toContain("text-[13px]");
     expect_name(count_of(label), `${UNREAD_KEY}:${count}`);
   });
 
-  it("uses the primary color for unread in the active row", () => {
+  it("keeps unread muted in the active row", () => {
     render_mobile({ active_path: "/" });
 
-    expect(look_of(count_of("mail.inbox"))).toEqual(UNREAD_SELECTED);
+    expect(look_of(count_of("mail.inbox"))).toEqual(COUNT_LOOK);
   });
 
   it.each([...totals, ["mail.spam", 15] as [string, number]])(
@@ -370,7 +363,7 @@ describe("mobile drawer counts", () => {
     (label, count) => {
       render_mobile();
 
-      expect(look_of(count_of(label))).toEqual(TOTAL);
+      expect(look_of(count_of(label))).toEqual(COUNT_LOOK);
       expect(count_of(label).classList).toContain("text-[13px]");
       expect_name(count_of(label), `${MESSAGES_KEY}:${count}`);
     },
@@ -379,27 +372,27 @@ describe("mobile drawer counts", () => {
   it("shows the Contacts number as a total of contacts", () => {
     render_mobile();
 
-    expect(look_of(count_of("common.contacts"))).toEqual(TOTAL);
+    expect(look_of(count_of("common.contacts"))).toEqual(COUNT_LOOK);
     expect_name(count_of("common.contacts"), `${CONTACTS_KEY}:17`);
   });
 
   it("shows the Spam number as unread when it counts unread mail", () => {
     render_mobile({ spam_unread: 4 });
 
-    expect(look_of(count_of("mail.spam"))).toEqual(UNREAD);
+    expect(look_of(count_of("mail.spam"))).toEqual(COUNT_LOOK);
     expect_name(count_of("mail.spam"), `${UNREAD_KEY}:4`);
   });
 
   it("follows the label setting", () => {
     render_mobile();
-    expect(look_of(count_of("Work"))).toEqual(TOTAL);
+    expect(look_of(count_of("Work"))).toEqual(COUNT_LOOK);
     expect_name(count_of("Work"), `${MESSAGES_KEY}:23`);
 
     hoisted.preferences = { sidebar_label_unread_count: true };
     act(() => root.unmount());
     root = createRoot(container);
     render_mobile();
-    expect(look_of(count_of("Work"))).toEqual(UNREAD);
+    expect(look_of(count_of("Work"))).toEqual(COUNT_LOOK);
     expect_name(count_of("Work"), `${UNREAD_KEY}:23`);
   });
 

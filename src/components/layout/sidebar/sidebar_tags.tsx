@@ -445,10 +445,7 @@ export const SidebarTags = memo(function SidebarTags({
                     trailing={
                       unread_count > 0 ? (
                         <SidebarRowTrailing>
-                          <CountBadge
-                            count={unread_count}
-                            is_active={effective_selected === tag_item_id}
-                          />
+                          <CountBadge count={unread_count} />
                         </SidebarRowTrailing>
                       ) : undefined
                     }

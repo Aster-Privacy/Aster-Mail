@@ -201,7 +201,7 @@ export function SidebarFolderRow({
               {is_locked_closed ? (
                 <LockClosedIcon className="w-3 h-3 text-icon-muted" />
               ) : (
-                <CountBadge count={unread_count} is_active={selected} />
+                <CountBadge count={unread_count} />
               )}
             </SidebarRowTrailing>
           </>

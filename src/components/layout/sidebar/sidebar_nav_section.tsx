@@ -354,7 +354,6 @@ export const SidebarNavSection = memo(function SidebarNavSection({
             <SidebarRowTrailing>
               <CountBadge
                 count={item.count}
-                is_active={selected}
                 kind={item.count_kind ?? "total"}
               />
             </SidebarRowTrailing>

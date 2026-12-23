@@ -49,12 +49,7 @@ export function SidebarNavButton({
       trailing={
         <SidebarRowTrailing is_mobile muted_label={muted_label}>
           {trailing}
-          <CountBadge
-            is_mobile
-            count={count ?? 0}
-            is_active={props.active}
-            kind={count_kind}
-          />
+          <CountBadge is_mobile count={count ?? 0} kind={count_kind} />
         </SidebarRowTrailing>
       }
     />

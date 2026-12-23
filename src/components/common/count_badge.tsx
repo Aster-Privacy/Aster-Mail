@@ -21,7 +21,7 @@
 import type { SidebarCountKind } from "@/components/common/sidebar_count";
 
 import {
-  sidebar_count_class,
+  SIDEBAR_COUNT_CLASS,
   use_sidebar_count_label,
 } from "@/components/common/sidebar_count";
 import { app_locale } from "@/utils/date_format";
@@ -31,14 +31,12 @@ const MAX_MOBILE_COUNT = 999;
 interface CountBadgeProps {
   count: number;
   kind?: SidebarCountKind;
-  is_active?: boolean;
   is_mobile?: boolean;
 }
 
 export function CountBadge({
   count,
   kind = "unread",
-  is_active = false,
   is_mobile = false,
 }: CountBadgeProps) {
   const count_label = use_sidebar_count_label();
@@ -53,7 +51,7 @@ export function CountBadge({
   return (
     <span
       aria-label={label}
-      className={`${is_mobile ? "shrink-0 text-[13px]" : "text-[12px]"} ${sidebar_count_class(kind, is_active)}`}
+      className={`${is_mobile ? "shrink-0 text-[13px]" : "text-[12px]"} ${SIDEBAR_COUNT_CLASS}`}
       role="img"
       title={label}
     >
