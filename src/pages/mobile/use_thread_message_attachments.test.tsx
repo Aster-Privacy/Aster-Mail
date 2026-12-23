@@ -30,7 +30,11 @@ vi.mock("@/services/crypto/attachment_meta_v2", async (original) => ({
   ...(await original<typeof import("@/services/crypto/attachment_meta_v2")>()),
   open_attachment_meta_v2: async (fixture: string) => {
     try {
-      return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(fixture), c => c.charCodeAt(0))));
+      return JSON.parse(
+        new TextDecoder().decode(
+          Uint8Array.from(atob(fixture), (c) => c.charCodeAt(0)),
+        ),
+      );
     } catch {
       return null;
     }
@@ -55,17 +59,15 @@ vi.mock("@/services/crypto/key_manager", () => ({
   decrypt_message_with_any_key: vi.fn(),
 }));
 
-const { use_thread_message_attachments } = await import(
-  "./use_thread_message_attachments"
-);
-const { ATTACHMENT_META_V2_NONCE } = await import("@/services/crypto/attachment_meta_v2");
+const { use_thread_message_attachments } =
+  await import("./use_thread_message_attachments");
+const { ATTACHMENT_META_V2_NONCE } =
+  await import("@/services/crypto/attachment_meta_v2");
 const { array_to_base64 } = await import("@/services/crypto/envelope");
-const { clear_attachment_meta_cache } = await import(
-  "@/services/attachment_meta_cache"
-);
-const { clear_attachment_keys } = await import(
-  "@/services/crypto/inbound_attachment_keys"
-);
+const { clear_attachment_meta_cache } =
+  await import("@/services/attachment_meta_cache");
+const { clear_attachment_keys, register_envelope_attachment_keys } =
+  await import("@/services/crypto/inbound_attachment_keys");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -199,6 +201,40 @@ describe("use_thread_message_attachments", () => {
 
     expect(latest).toEqual([]);
   });
+
+  it.each([
+    ["lists keys", true],
+    ["lists no keys", false],
+  ])(
+    "leaves out a row of another message when the envelope %s",
+    async (_label, lists_keys) => {
+      if (lists_keys) {
+        register_envelope_attachment_keys(MAIL_ITEM_ID, {
+          attachment_keys: [
+            { seq: 0, key: array_to_base64(new Uint8Array(32).fill(1)) },
+          ],
+        });
+      }
+      batch_attachment_meta_mock.mockResolvedValue({
+        data: {
+          items: {
+            [MAIL_ITEM_ID]: [
+              {
+                ...meta_row(0, "other.pdf", "application/pdf"),
+                id: "att-row-other",
+                mail_item_id: "5b2e0a55-0000-4000-8000-0000000099ff",
+              },
+              meta_row(0, "report.pdf", "application/pdf"),
+            ],
+          },
+        },
+      });
+
+      await render_probe(true);
+
+      expect(latest.map((a) => a.id)).toEqual(["att-row-0"]);
+    },
+  );
 
   it("leaves out images the body already shows", async () => {
     batch_attachment_meta_mock.mockResolvedValue({

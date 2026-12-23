@@ -332,8 +332,9 @@ export function CalendarInviteCard({
   const [calendar_note, set_calendar_note] = useState(false);
   const [is_busy, set_is_busy] = useState(false);
   const [reply_note, set_reply_note] = useState<string | null>(null);
-  const [pending_response, set_pending_response] =
-    useState<CalendarAttendeeResponse | null>(null);
+  const [pending_answer, set_pending_answer] = useState<{
+    response: CalendarAttendeeResponse | null;
+  } | null>(null);
   const busy_ref = useRef(false);
   const applied_reply = useRef<string | null>(null);
   const active_email = useRef(email_id);
@@ -373,7 +374,7 @@ export function CalendarInviteCard({
     set_optimistic(null);
     set_calendar_note(false);
     set_reply_note(null);
-    set_pending_response(null);
+    set_pending_answer(null);
 
     const run = async () => {
       let parsed: ItipMessage | null = null;
@@ -661,7 +662,7 @@ export function CalendarInviteCard({
     organizer !== null &&
     organizer_differs_from_sender(message, sender_email, self_email);
   const show_organizer_mismatch = organizer_mismatch && !show_unverified;
-  const confirm_before_reply =
+  const confirm_before_answer =
     organizer_mismatch &&
     organizer !== null &&
     !is_own_address(organizer.email, self_email);
@@ -726,13 +727,13 @@ export function CalendarInviteCard({
       return;
     }
 
-    if (next !== null && confirm_before_reply && !confirmed) {
-      set_pending_response(next);
+    if (confirm_before_answer && !confirmed) {
+      set_pending_answer({ response: next });
 
       return;
     }
 
-    set_pending_response(null);
+    set_pending_answer(null);
 
     busy_ref.current = true;
     set_is_busy(true);
@@ -1227,7 +1228,7 @@ export function CalendarInviteCard({
               </button>
             )}
           </div>
-          {pending_response !== null && (
+          {pending_answer !== null && (
             <div
               className="flex flex-col gap-2 px-4 pb-3"
               data-testid="calendar-invite-reply-confirm"
@@ -1242,10 +1243,15 @@ export function CalendarInviteCard({
                   className="h-3.5 w-3.5 flex-shrink-0"
                 />
                 <span>
-                  {t("calendar.invite_card_reply_confirm", {
-                    sender: sender_email ?? "",
-                    organizer: organizer?.email ?? "",
-                  })}
+                  {t(
+                    pending_answer.response === null
+                      ? "calendar.invite_card_organizer_mismatch"
+                      : "calendar.invite_card_reply_confirm",
+                    {
+                      sender: sender_email ?? "",
+                      organizer: organizer?.email ?? "",
+                    },
+                  )}
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -1254,16 +1260,20 @@ export function CalendarInviteCard({
                   data-testid="calendar-invite-reply-confirm-send"
                   disabled={is_busy}
                   type="button"
-                  onClick={() => void respond(pending_response, true)}
+                  onClick={() => void respond(pending_answer.response, true)}
                 >
-                  {t("calendar.invite_card_reply_confirm_send")}
+                  {t(
+                    pending_answer.response === null
+                      ? "calendar.invite_card_add"
+                      : "calendar.invite_card_reply_confirm_send",
+                  )}
                 </button>
                 <button
                   className={cn(SECONDARY_BUTTON, "text-txt-secondary")}
                   data-testid="calendar-invite-reply-confirm-cancel"
                   disabled={is_busy}
                   type="button"
-                  onClick={() => set_pending_response(null)}
+                  onClick={() => set_pending_answer(null)}
                 >
                   {t("common.cancel")}
                 </button>

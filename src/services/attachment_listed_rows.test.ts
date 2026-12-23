@@ -25,11 +25,15 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 }));
 
 const payload_sizes = new Map<string, number>();
+const with_other_row = new Set<string>();
+const in_capitals = new Set<string>();
 
-function stored_rows(mail_item_id: string) {
+function own_rows(mail_item_id: string) {
   return [0, 1, 2].map((seq_num) => ({
     id: `att-${mail_item_id}-${seq_num}`,
-    mail_item_id,
+    mail_item_id: in_capitals.has(mail_item_id)
+      ? mail_item_id.toUpperCase()
+      : mail_item_id,
     seq_num,
     size_bytes: 10,
     encrypted_meta: `meta-${seq_num}`,
@@ -40,6 +44,23 @@ function stored_rows(mail_item_id: string) {
         : `data-${seq_num}`,
     data_nonce: "dn",
   }));
+}
+
+function stored_rows(mail_item_id: string) {
+  const rows = own_rows(mail_item_id);
+
+  return with_other_row.has(mail_item_id)
+    ? [
+        {
+          ...rows[0],
+          id: "att-other",
+          mail_item_id: "m-other",
+          encrypted_meta: "meta-other",
+          encrypted_data: "data-other",
+        },
+        ...rows,
+      ]
+    : rows;
 }
 
 vi.mock("@/services/api/attachments", () => ({
@@ -98,6 +119,8 @@ function list_keys(mail_item_id: string, seqs: number[]): void {
 describe("attachment rows of mail whose envelope lists keys", () => {
   beforeEach(() => {
     payload_sizes.clear();
+    with_other_row.clear();
+    in_capitals.clear();
     clear_attachment_keys();
     clear_attachment_meta_cache();
     clear_attachment_preview_cache();
@@ -198,4 +221,47 @@ describe("attachment rows of mail whose envelope lists keys", () => {
       "att-m1-1",
     ]);
   });
+
+  it("hands out records under the ID that was asked for", async () => {
+    in_capitals.add("m1");
+    list_keys("m1", [0, 2]);
+
+    const records = await fetch_attachment_records("m1");
+
+    expect(
+      records.map(({ mail_item_id, seq_num }) => [mail_item_id, seq_num]),
+    ).toEqual([
+      ["m1", 0],
+      ["m1", 2],
+    ]);
+  });
+
+  it.each([
+    ["lists keys", [0, 2], [0, 2]],
+    ["lists no keys", null, [0, 1, 2]],
+  ])(
+    "leaves out a row of another message when the envelope %s",
+    async (_label, listed_seqs, expected_seqs) => {
+      const expected_ids = expected_seqs.map((seq) => `att-m1-${seq}`);
+
+      with_other_row.add("m1");
+      if (listed_seqs) list_keys("m1", listed_seqs);
+
+      await prefetch_attachment_meta(["m1", "m2"]);
+
+      expect(get_cached_attachment_meta("m1")?.map((meta) => meta.id)).toEqual(
+        expected_ids,
+      );
+      expect(get_cached_attachment_meta("m2")).toHaveLength(3);
+
+      const bytes = await fetch_attachment_bytes("m1");
+      const records = await fetch_attachment_records("m1");
+
+      expect([...bytes.keys()]).toEqual(expected_ids);
+      expect(records.map((record) => record.id)).toEqual(expected_ids);
+      expect([...(get_cached_attachment_bytes("m1")?.keys() ?? [])]).toEqual(
+        expected_ids,
+      );
+    },
+  );
 });

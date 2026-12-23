@@ -18,6 +18,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { rows_of_message } from "@/lib/attachment_row_owner";
 import { on_vault_cleared } from "@/services/crypto/memory_key_store";
 
 export interface InboundAttachmentEntry {
@@ -534,8 +535,7 @@ export const has_sealed_attachment_manifest = (mail_item_id: string): boolean =>
 export const get_attachment_entry = (
   mail_item_id: string,
   seq: number,
-): InboundAttachmentEntry | null =>
-  touch_entry(mail_item_id, seq) ?? null;
+): InboundAttachmentEntry | null => touch_entry(mail_item_id, seq) ?? null;
 
 export const get_attachment_key = (mail_item_id: string, seq: number): string =>
   touch_entry(mail_item_id, seq)?.key ?? "";
@@ -554,8 +554,11 @@ export const listed_attachment_rows = <
   Row extends { mail_item_id: string; seq_num: number },
 >(
   rows: Row[],
+  mail_item_id: string,
 ): Row[] =>
-  rows.filter((row) => is_attachment_row_listed(row.mail_item_id, row.seq_num));
+  rows_of_message(rows, mail_item_id).filter((row) =>
+    is_attachment_row_listed(mail_item_id, row.seq_num),
+  );
 
 export const clear_attachment_keys = (): void => {
   registry.clear();

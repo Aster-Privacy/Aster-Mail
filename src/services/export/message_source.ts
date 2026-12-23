@@ -107,7 +107,7 @@ export async function build_attachments(
 
   if (!list.data?.attachments?.length) return result;
 
-  for (const att of listed_attachment_rows(list.data.attachments)) {
+  for (const att of listed_attachment_rows(list.data.attachments, mail_id)) {
     try {
       const meta = await decrypt_attachment_meta(
         att.encrypted_meta,

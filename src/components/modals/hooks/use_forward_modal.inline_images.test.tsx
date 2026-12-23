@@ -36,6 +36,7 @@ const mocks = vi.hoisted(() => ({
     options: [] as unknown[],
     resolved: null as unknown,
   },
+  extra_rows: [] as unknown[],
 }));
 
 const stable = vi.hoisted(() => ({
@@ -257,7 +258,10 @@ vi.mock("@/services/crypto/attachment_crypto", () => ({
 }));
 
 vi.mock("@/services/crypto/inbound_attachment_keys", () => ({
-  listed_attachment_rows: <T,>(rows: T) => rows,
+  listed_attachment_rows: <T extends { mail_item_id: string }>(
+    rows: T[],
+    mail_item_id: string,
+  ) => rows.filter((row) => row.mail_item_id === mail_item_id),
   has_sealed_attachment_manifest: () => false,
   is_opened_without_attachment_list: () => false,
 }));
@@ -271,6 +275,7 @@ vi.mock("@/services/api/attachments", () => ({
         attachments: [
           stored_row(0, "inline_1.png", "image/png", pasted_cid, [0, 0, 0]),
           stored_row(1, "report.pdf", "application/pdf", undefined, [1, 2]),
+          ...mocks.extra_rows,
         ],
       },
     }),
@@ -345,6 +350,7 @@ describe("forwarding a message with images pasted into the body", () => {
     vi.clearAllMocks();
     mocks.sender_state.options = [];
     mocks.sender_state.resolved = null;
+    mocks.extra_rows = [];
     mocks.send_forward.mockResolvedValue({
       success: true,
       queued_id: "queue_1",
@@ -423,6 +429,21 @@ describe("forwarding a message with images pasted into the body", () => {
     expect(inline).toHaveLength(1);
     expect(body).toContain(`cid:${inline[0].content_id}`);
     expect(attachments.map((a) => a.name)).toContain("report.pdf");
+  });
+
+  it("leaves out a file of another message", async () => {
+    mocks.extra_rows = [
+      {
+        ...stored_row(2, "other.pdf", "application/pdf", undefined, [3]),
+        mail_item_id: "mail_other",
+      },
+    ];
+    await open_forward("<p>Hi</p>");
+
+    expect(latest.attachments.map((a) => a.name)).toEqual([
+      "inline_1.png",
+      "report.pdf",
+    ]);
   });
 
   it("keeps every file when the quoted body shows none of them", async () => {

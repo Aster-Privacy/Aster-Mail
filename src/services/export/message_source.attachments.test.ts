@@ -150,6 +150,68 @@ describe("export message source attachment reporting", () => {
     expect(errors).toEqual([]);
   });
 
+  it.each([
+    ["lists keys", true],
+    ["lists no keys", false],
+  ])(
+    "leaves out an attachment of another message when the envelope %s",
+    async (_label, lists_keys) => {
+      if (lists_keys) {
+        register_envelope_attachment_keys("mail_1", {
+          attachment_keys: [
+            {
+              seq: 1,
+              key: btoa(String.fromCharCode(...new Uint8Array(32).fill(1))),
+            },
+          ],
+        });
+      }
+      list_attachments.mockResolvedValue({
+        data: {
+          attachments: [
+            { ...attachment(1), mail_item_id: "mail_other" },
+            attachment(1),
+          ],
+        },
+      });
+      decrypt_attachment_meta.mockResolvedValue({
+        filename: "ok.txt",
+        content_type: "text/plain",
+        session_key: "",
+        is_inline: false,
+      });
+      decrypt_attachment_data.mockResolvedValue(
+        new Uint8Array([1, 2, 3]).buffer,
+      );
+
+      const errors: ExportError[] = [];
+      const messages = await collect((e) => errors.push(e));
+
+      expect(messages[0].attachments).toHaveLength(1);
+      expect(decrypt_attachment_meta).toHaveBeenCalledTimes(1);
+      expect(decrypt_attachment_meta.mock.calls[0][2]).toBe("mail_1");
+      expect(errors).toEqual([]);
+    },
+  );
+
+  it("opens a row whose message ID is in capitals as the message's own", async () => {
+    list_attachments.mockResolvedValue({
+      data: { attachments: [{ ...attachment(1), mail_item_id: "MAIL_1" }] },
+    });
+    decrypt_attachment_meta.mockResolvedValue({
+      filename: "ok.txt",
+      content_type: "text/plain",
+      session_key: "",
+      is_inline: false,
+    });
+    decrypt_attachment_data.mockResolvedValue(new Uint8Array([1]).buffer);
+
+    const messages = await collect(() => undefined);
+
+    expect(messages[0].attachments).toHaveLength(1);
+    expect(decrypt_attachment_meta.mock.calls[0][2]).toBe("mail_1");
+  });
+
   it("opens the message before its attachments", async () => {
     list_attachments.mockResolvedValue({
       data: { attachments: [attachment(0)] },

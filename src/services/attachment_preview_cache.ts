@@ -174,7 +174,11 @@ export function attachment_records_fetch_failed(mail_item_id: string): boolean {
 function fetch_records(mail_item_id: string): Promise<MailAttachment[]> {
   const cached = cached_records(mail_item_id);
 
-  if (cached) return Promise.resolve(listed_attachment_rows(cached.records));
+  if (cached) {
+    return Promise.resolve(
+      listed_attachment_rows(cached.records, mail_item_id),
+    );
+  }
 
   const in_flight = record_fetches.get(mail_item_id);
 
@@ -193,7 +197,10 @@ function fetch_records(mail_item_id: string): Promise<MailAttachment[]> {
         return [];
       }
 
-      const records = listed_attachment_rows(response.data.attachments ?? []);
+      const records = listed_attachment_rows(
+        response.data.attachments ?? [],
+        mail_item_id,
+      );
 
       record_fetch_failures.delete(mail_item_id);
       const chars = records.reduce(
@@ -265,7 +272,7 @@ export async function fetch_attachment_bytes(
 
   return (
     get_cached_attachment_bytes(mail_item_id) ??
-    bytes_by_id(listed_attachment_rows(records))
+    bytes_by_id(listed_attachment_rows(records, mail_item_id))
   );
 }
 
