@@ -107,7 +107,10 @@ function trim_trailing_nodes(root: Node): boolean {
   }
 }
 
-export function trim_outgoing_trailing_blanks(html: string): string {
+function trim_body(
+  html: string,
+  trims: ReadonlyArray<(root: Node) => boolean>,
+): string {
   if (!html || typeof DOMParser === "undefined") return html;
 
   const doc = new DOMParser().parseFromString(
@@ -115,9 +118,15 @@ export function trim_outgoing_trailing_blanks(html: string): string {
     "text/html",
   );
 
-  if (!doc.body || !trim_trailing_nodes(doc.body)) return html;
+  if (!doc.body) return html;
 
-  return doc.body.innerHTML;
+  let changed = false;
+
+  for (const trim of trims) {
+    changed = trim(doc.body) || changed;
+  }
+
+  return changed ? doc.body.innerHTML : html;
 }
 
 function trim_leading_nodes(root: Node): boolean {
@@ -149,21 +158,17 @@ function trim_leading_nodes(root: Node): boolean {
   }
 }
 
+export function trim_outgoing_trailing_blanks(html: string): string {
+  return trim_body(html, [trim_trailing_nodes]);
+}
+
 export function trim_outgoing_leading_blanks(html: string): string {
-  if (!html || typeof DOMParser === "undefined") return html;
-
-  const doc = new DOMParser().parseFromString(
-    `<!DOCTYPE html><html><body>${html}</body></html>`,
-    "text/html",
-  );
-
-  if (!doc.body || !trim_leading_nodes(doc.body)) return html;
-
-  return doc.body.innerHTML;
+  return trim_body(html, [trim_leading_nodes]);
 }
 
 export function prepare_outgoing_html(html: string): string {
-  return trim_outgoing_leading_blanks(
-    trim_outgoing_trailing_blanks(strip_outgoing_markers(html)),
-  );
+  return trim_body(strip_outgoing_markers(html), [
+    trim_trailing_nodes,
+    trim_leading_nodes,
+  ]);
 }
