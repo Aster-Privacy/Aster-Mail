@@ -19,7 +19,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { TranslationKey } from "@/lib/i18n";
-
 import { format_fingerprint } from "@/services/api/keys";
 import type { KeyFingerprintChange } from "@/services/key_trust_consent";
 import type { RecipientKeyFingerprint } from "@/services/crypto/recipient_identity_check";

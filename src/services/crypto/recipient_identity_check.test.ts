@@ -51,7 +51,11 @@ vi.mock("@/services/crypto/key_manager_pgp", () => ({
   verify_ratchet_prekey_bundle_detailed: vi.fn(async (...args: unknown[]) => {
     h.verify_calls.push(args);
 
-    return { verdict: h.verdict, format: "v2", strict: h.verdict === "verified" };
+    return {
+      verdict: h.verdict,
+      format: "v2",
+      strict: h.verdict === "verified",
+    };
   }),
 }));
 
@@ -465,7 +469,8 @@ describe("get_recipient_identity_status", () => {
 
     await trust_recipient_identity(
       "Tej-Berlin@astermail.org",
-      (await describe_recipient_identity_change("Tej-Berlin@astermail.org")).keys,
+      (await describe_recipient_identity_change("Tej-Berlin@astermail.org"))
+        .keys,
     );
 
     expect(h.trusted).toEqual([
@@ -509,6 +514,8 @@ describe("describe_recipient_identity_change", () => {
     h.fail_bundle_fetch = false;
     h.trusted = [];
     h.retired = [];
+    h.identity_unreviewed = false;
+    h.owner_unreviewed = false;
   });
 
   it("marks a change back to a replaced key as retired", async () => {
