@@ -143,6 +143,7 @@ import {
   IDENTITY_PIN_PREFIX,
   OWNER_KEY_PIN_PREFIX,
   SAFETY_NUMBER_VERIFIED_PREFIX,
+  canonical_storage_name,
   reset_storage_name_state,
 } from "@/services/crypto/storage_key_names";
 
@@ -583,6 +584,66 @@ describe("confirming a contact whose owner key was saved late", () => {
     expect(await settle_mail_signed_by(later_owner)).toBe("no_keys");
     expect(await send("two")).not.toBeNull();
     expect(await lookup_owner_key_pin(CONTACT)).toMatchObject({ late: true });
+  });
+});
+
+describe("details shown before a contact is accepted", () => {
+  it("lists the account key when two different ones are saved", async () => {
+    await publish(later_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+    await trust_recipient_identity(
+      CONTACT,
+      (await describe_recipient_identity_change(CONTACT)).keys,
+    );
+
+    const slot = (await open_pin_contact(CONTACT))!;
+
+    h.store.set(
+      await canonical_storage_name(
+        OWNER_KEY_PIN_PREFIX,
+        slot.uid,
+        `${CONTACT}.`,
+      ),
+      {
+        fingerprint: await owner_key_fingerprint(first_owner.publicKey),
+        pinned_at: Date.now(),
+      },
+    );
+    reset_storage_name_state();
+    reset_contact_entry_state();
+    expect(await load_owner_pin(slot)).toMatchObject({ conflict: true });
+    await expect_refused("two");
+
+    const details = await describe_recipient_identity_change(CONTACT);
+
+    expect(details.fingerprints).toEqual([
+      {
+        kind: "account",
+        prior_fingerprint: "",
+        new_fingerprint: await owner_key_fingerprint(later_owner.publicKey),
+      },
+    ]);
+
+    await trust_recipient_identity(CONTACT, details.keys);
+    expect(await load_owner_pin(slot)).toMatchObject({ conflict: false });
+    expect(await send("two")).not.toBeNull();
+  });
+
+  it("lists saved keys nobody has confirmed until they are accepted", async () => {
+    await publish(first_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+
+    const details = await describe_recipient_identity_change(CONTACT);
+
+    expect(details.fingerprints).toMatchObject([
+      { kind: "account", prior_fingerprint: "" },
+      { kind: "identity", prior_fingerprint: "" },
+    ]);
+
+    await trust_recipient_identity(CONTACT, details.keys);
+    expect(
+      (await describe_recipient_identity_change(CONTACT)).fingerprints,
+    ).toEqual([]);
   });
 });
 

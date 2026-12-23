@@ -281,7 +281,7 @@ export async function describe_recipient_identity_change(
 
   if (
     current_owner &&
-    (pins.owner_late || pins.owner_fingerprint !== current_owner)
+    (pins.owner_unreviewed || pins.owner_fingerprint !== current_owner)
   ) {
     fingerprints.push({
       kind: "account",
@@ -293,12 +293,16 @@ export async function describe_recipient_identity_change(
     });
   }
 
-  if (current_kem && pins.identity_fingerprint !== current_kem) {
+  if (
+    current_kem &&
+    (pins.identity_unreviewed || pins.identity_fingerprint !== current_kem)
+  ) {
     fingerprints.push({
       kind: "identity",
-      prior_fingerprint: pins.identity_fingerprint
-        ? base64_to_hex(pins.identity_fingerprint)
-        : "",
+      prior_fingerprint:
+        pins.identity_fingerprint && pins.identity_fingerprint !== current_kem
+          ? base64_to_hex(pins.identity_fingerprint)
+          : "",
       new_fingerprint: base64_to_hex(current_kem),
     });
   }
