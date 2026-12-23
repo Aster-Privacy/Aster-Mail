@@ -283,6 +283,17 @@ describe("desktop sidebar counts", () => {
     expect_name(count_of("mail.inbox"), `${UNREAD_KEY}:11`);
   });
 
+  it("keeps the main folder count flush with the row edge", () => {
+    render_desktop("sent");
+
+    for (const label of ["mail.inbox", "mail.scheduled", "mail.drafts"]) {
+      const trailing = count_of(label).parentElement!;
+
+      expect(trailing.hasAttribute("data-sidebar-trailing")).toBe(true);
+      expect(trailing.lastElementChild).toBe(count_of(label));
+    }
+  });
+
   it("keeps unread muted in the selected row", () => {
     render_desktop("inbox");
 
@@ -368,6 +379,17 @@ describe("mobile drawer counts", () => {
       expect_name(count_of(label), `${MESSAGES_KEY}:${count}`);
     },
   );
+
+  it("keeps the drawer main folder count flush with the row edge", () => {
+    render_mobile();
+
+    for (const label of ["mail.inbox", "mail.scheduled", "mail.drafts"]) {
+      const trailing = count_of(label).parentElement!;
+
+      expect(trailing.hasAttribute("data-sidebar-trailing")).toBe(true);
+      expect(trailing.lastElementChild).toBe(count_of(label));
+    }
+  });
 
   it("shows the Contacts number as a total of contacts", () => {
     render_mobile();

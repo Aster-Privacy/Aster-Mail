@@ -24,12 +24,14 @@ import { BellSlashIcon } from "@heroicons/react/24/outline";
 
 interface SidebarRowTrailingProps {
   children?: ReactNode;
+  has_mute_slot?: boolean;
   is_mobile?: boolean;
   muted_label?: string;
 }
 
 export function SidebarRowTrailing({
   children,
+  has_mute_slot = true,
   is_mobile = false,
   muted_label,
 }: SidebarRowTrailingProps) {
@@ -41,21 +43,23 @@ export function SidebarRowTrailing({
       data-sidebar-trailing="true"
     >
       {children}
-      <span
-        className={`flex shrink-0 items-center justify-center ${size_class}`}
-        data-mute-slot="true"
-      >
-        {muted_label && (
-          <BellSlashIcon
-            aria-hidden={false}
-            aria-label={muted_label}
-            className={`shrink-0 text-icon-muted ${size_class}`}
-            data-folder-muted="true"
-            role="img"
-            title={muted_label}
-          />
-        )}
-      </span>
+      {has_mute_slot && (
+        <span
+          className={`flex shrink-0 items-center justify-center ${size_class}`}
+          data-mute-slot="true"
+        >
+          {muted_label && (
+            <BellSlashIcon
+              aria-hidden={false}
+              aria-label={muted_label}
+              className={`shrink-0 text-icon-muted ${size_class}`}
+              data-folder-muted="true"
+              role="img"
+              title={muted_label}
+            />
+          )}
+        </span>
+      )}
     </span>
   );
 }
