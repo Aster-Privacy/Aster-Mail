@@ -37,6 +37,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const hosted = new Set<string>();
 const lock_status = { current: "encrypted" };
+const classification = { version: 0 };
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
@@ -69,8 +70,8 @@ vi.mock("@/services/opportunistic_key_trust", () => ({
 
 vi.mock("@/services/recipient_classification", () => ({
   normalize_recipient_address: (email: string) => email.trim().toLowerCase(),
-  is_internal_recipient: () => false,
-  use_recipient_classification: () => 0,
+  is_internal_recipient: (email: string) => hosted.has(email.toLowerCase()),
+  use_recipient_classification: () => classification.version,
   classify_recipients: vi.fn(
     async (emails: string[]) =>
       new Map(
@@ -131,6 +132,7 @@ async function settle(): Promise<void> {
 
 beforeEach(() => {
   hosted.clear();
+  classification.version = 0;
   lock_status.current = "encrypted";
   forget_recipient_lock_statuses();
   container = document.createElement("div");
@@ -219,6 +221,24 @@ describe("recipient field lock scope", () => {
     expect(
       collect_pgp_recipients(scope, ["team@custom-domain.example"], true),
     ).toEqual([]);
+  });
+
+  it("looks a recipient up again when it stops being an Aster address", async () => {
+    const scope = create_recipient_lock_scope();
+    const address = "team@custom-domain.example";
+
+    hosted.add(address);
+    act(() => render_field(root, scope, [address]));
+    await settle();
+
+    expect(collect_pgp_recipients(scope, [address], null)).toEqual([]);
+
+    hosted.delete(address);
+    classification.version += 1;
+    act(() => render_field(root, scope, [address]));
+    await settle();
+
+    expect(collect_pgp_recipients(scope, [address], null)).toEqual([address]);
   });
 
   it("shows transit protection when the sender is a linked account", async () => {

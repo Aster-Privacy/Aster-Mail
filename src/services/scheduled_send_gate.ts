@@ -25,9 +25,10 @@ import {
 import { settle_recipient_routes } from "./key_trust_consent";
 import { is_internal_recipient } from "./recipient_classification";
 import {
-  collect_pgp_recipients,
+  hosted_recipients_shown_locked,
   type RecipientLockScope,
 } from "./recipient_lock_state";
+import { collect_settled_pgp_recipients } from "./settled_recipient_locks";
 import { RecipientClassificationUnavailableError } from "./send_queue_types";
 
 import { exceeds_sealed_schedule_window } from "@/lib/schedule_window";
@@ -62,6 +63,12 @@ export async function check_scheduled_send(
     return { proceed: false, blocked_by: "common.scheduled_too_far_ahead" };
   }
 
+  const shown_locked = hosted_recipients_shown_locked(
+    lock_scope,
+    recipients,
+    pgp_override,
+  );
+
   try {
     if (!(await settle_recipient_routes(recipients))) {
       return { proceed: false };
@@ -88,14 +95,14 @@ export async function check_scheduled_send(
     };
   }
 
-  if (
-    (has_external && pgp_override === true) ||
-    collect_pgp_recipients(
-      lock_scope,
-      recipients.filter((r) => !is_internal_recipient(r)),
-      pgp_override,
-    ).length > 0
-  ) {
+  const pgp_recipients = await collect_settled_pgp_recipients({
+    lock_scope,
+    recipients,
+    shown_locked,
+    pgp_override,
+  });
+
+  if ((has_external && pgp_override === true) || pgp_recipients.length > 0) {
     return { proceed: false, blocked_by: "common.scheduled_no_pgp" };
   }
 

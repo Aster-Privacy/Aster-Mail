@@ -31,6 +31,7 @@ export type RecipientLockStatus =
 export interface RecipientLockEntry {
   status: RecipientLockStatus;
   internal: boolean;
+  shown?: RecipientLockStatus;
 }
 
 export interface RecipientLockScope {
@@ -170,6 +171,31 @@ export function collect_pgp_recipients(
   }
 
   return [...listed];
+}
+
+export function hosted_recipients_shown_locked(
+  scope: RecipientLockScope | null | undefined,
+  recipients: string[],
+  pgp_override: boolean | null,
+): string[] {
+  if (!scope) return [];
+
+  const locked = new Set<string>();
+
+  for (const recipient of recipients) {
+    const key = normalize(recipient);
+
+    for (const field of scope.fields.values()) {
+      const entry = field.get(key);
+
+      if (!entry?.internal) continue;
+      if (shows_encrypted_lock(entry.shown ?? entry.status, pgp_override)) {
+        locked.add(key);
+      }
+    }
+  }
+
+  return [...locked];
 }
 
 export function has_chosen_lock(

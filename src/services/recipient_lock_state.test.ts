@@ -26,6 +26,7 @@ import {
   forget_field_lock_statuses,
   forget_recipient_lock_statuses,
   has_chosen_lock,
+  hosted_recipients_shown_locked,
   is_listed_pgp_recipient,
   record_field_lock_statuses,
   release_recipient_lock_scope,
@@ -216,6 +217,39 @@ describe("recipient lock state", () => {
       "encrypt",
     );
     expect(decide_recipient_encryption(undefined, {}, true)).toBe("server");
+  });
+
+  it("names only the Aster addresses on other domains that show a lock", () => {
+    show(scope, "to", [
+      ["Team@Hosted.example", "encrypted", true],
+      ["checking@hosted.example", "checking", true],
+      ["outside@example.com", "encrypted"],
+    ]);
+
+    const all = [
+      "team@hosted.example",
+      "checking@hosted.example",
+      "outside@example.com",
+      "removed@hosted.example",
+    ];
+
+    expect(hosted_recipients_shown_locked(scope, all, null)).toEqual([
+      "team@hosted.example",
+    ]);
+    expect(hosted_recipients_shown_locked(null, all, null)).toEqual([]);
+  });
+
+  it("follows the status on screen when it differs from the recorded one", () => {
+    record_field_lock_statuses(scope, "to", [
+      [
+        "team@hosted.example",
+        { status: "encrypted", internal: true, shown: "transit" },
+      ],
+    ]);
+
+    expect(
+      hosted_recipients_shown_locked(scope, ["team@hosted.example"], null),
+    ).toEqual([]);
   });
 
   it("reports a chosen lock only while it covers a listed recipient", () => {

@@ -34,6 +34,7 @@ const mocks = vi.hoisted(() => ({
   schedule: vi.fn(),
   toast: vi.fn(),
   classify: vi.fn(),
+  accepted: vi.fn(async (_email: string) => false),
 }));
 vi.mock("@/lib/i18n/context", () => ({ use_i18n: () => ({ t: mocks.t }) }));
 vi.mock("@/contexts/preferences_context", () => ({
@@ -97,6 +98,9 @@ vi.mock("@/services/key_trust_consent", () => ({
 vi.mock("@/components/compose/compose_failed_send_draft", () => ({
   save_failed_send_as_draft: vi.fn(),
 }));
+vi.mock("@/services/crypto/hosted_contact_route", () => ({
+  is_external_route_accepted: mocks.accepted,
+}));
 vi.mock("@/services/post_quantum_consent", () => ({
   ensure_post_quantum_consent: async () => ({ proceed: true }),
 }));
@@ -136,6 +140,8 @@ beforeEach(() => {
   mocks.schedule.mockResolvedValue({ data: { id: "scheduled-1" } });
   mocks.toast.mockClear();
   mocks.classify.mockReset();
+  mocks.accepted.mockReset();
+  mocks.accepted.mockResolvedValue(false);
   options = {
     recipients: { to: ["alice@example.com"], cc: [], bcc: [] },
     subject: "Report",
@@ -290,4 +296,34 @@ it("sends through a linked account when no protection is chosen", async () => {
     "common.connected_account_no_protection",
     "error",
   );
+});
+
+async function send_to_moved_address(): Promise<unknown> {
+  mocks.preferences.show_encryption_indicators = true;
+  await render();
+  record_field_lock_statuses(hook.lock_scope, "to", [
+    ["alice@example.com", { status: "encrypted", internal: true }],
+  ]);
+  await act(async () => hook.handle_send());
+
+  expect(mocks.send).toHaveBeenCalledTimes(1);
+
+  return (mocks.send.mock.calls[0][1] as { pgp_recipients?: string[] })
+    .pgp_recipients;
+}
+
+it("keeps the lock when an Aster address resolves as outside at send time", async () => {
+  expect(await send_to_moved_address()).toEqual(["alice@example.com"]);
+});
+
+it("keeps the lock when the accepted route cannot be read", async () => {
+  mocks.accepted.mockRejectedValue(new Error("unreadable"));
+
+  expect(await send_to_moved_address()).toEqual(["alice@example.com"]);
+});
+
+it("sends without the lock once the outside route was accepted", async () => {
+  mocks.accepted.mockResolvedValue(true);
+
+  expect(await send_to_moved_address()).toEqual([]);
 });

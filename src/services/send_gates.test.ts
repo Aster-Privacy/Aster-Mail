@@ -23,11 +23,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const internal = new Set<string>();
 const consent = vi.fn();
 const discover = vi.fn();
+const accepted_routes = new Set<string>();
 
 vi.mock("./recipient_classification", () => ({
   classify_recipients: vi.fn(async () => new Map()),
   held_recipients: () => [],
   is_internal_recipient: (email: string) => internal.has(email),
+}));
+vi.mock("@/services/crypto/hosted_contact_route", () => ({
+  is_external_route_accepted: async (email: string) =>
+    accepted_routes.has(email),
 }));
 vi.mock("./post_quantum_consent", () => ({
   ensure_post_quantum_consent: (...args: unknown[]) => consent(...args),
@@ -50,9 +55,13 @@ const {
 
 const lock_scope = create_recipient_lock_scope();
 
-function show_lock(email: string, status: "encrypted" | "available"): void {
+function show_lock(
+  email: string,
+  status: "encrypted" | "available",
+  hosted = false,
+): void {
   record_field_lock_statuses(lock_scope, "to", [
-    [email, { status, internal: false }],
+    [email, { status, internal: hosted }],
   ]);
 }
 
@@ -72,6 +81,7 @@ function key_for(email: string) {
 
 beforeEach(() => {
   internal.clear();
+  accepted_routes.clear();
   internal.add("me@astermail.org");
   internal.add("friend@astermail.org");
   consent.mockReset();
@@ -208,6 +218,28 @@ describe("check_scheduled_send", () => {
       proceed: false,
       blocked_by: "common.scheduled_no_pgp",
     });
+  });
+
+  it("blocks a locked Aster address that now resolves as outside until its route is accepted", async () => {
+    const check = () =>
+      check_scheduled_send(
+        ["team@custom-domain.example"],
+        "me@astermail.org",
+        soon(),
+        false,
+        lock_scope,
+      );
+
+    show_lock("team@custom-domain.example", "encrypted", true);
+
+    expect(await check()).toEqual({
+      proceed: false,
+      blocked_by: "common.scheduled_no_pgp",
+    });
+
+    accepted_routes.add("team@custom-domain.example");
+
+    expect(await check()).toMatchObject({ proceed: true });
   });
 
   it("schedules when the lock is hidden or not shown", async () => {

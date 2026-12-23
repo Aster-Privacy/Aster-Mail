@@ -998,6 +998,77 @@ describe("offline queue replay gates", () => {
     expect(await get_queue()).toHaveLength(0);
   });
 
+  it("lists only the locked recipients that are still outside", async () => {
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([
+        send_payload({
+          to: ["friend@astermail.org", "dave@example.com"],
+          pgp_recipients: ["friend@astermail.org", "dave@example.com"],
+        }),
+      ]),
+    );
+
+    await process_offline_queue();
+
+    expect(hoisted.queue_email_to_server).toHaveBeenCalledTimes(1);
+    expect(
+      (
+        hoisted.queue_email_to_server.mock.calls[0][0] as {
+          pgp_recipients?: string[];
+        }
+      ).pgp_recipients,
+    ).toEqual(["dave@example.com"]);
+    expect(await get_queue()).toHaveLength(0);
+  });
+
+  it("keeps a refused locked message in the failed list after the last attempt", async () => {
+    hoisted.execute_external_send.mockRejectedValue(new Error("no key"));
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([
+        send_payload({
+          to: ["dave@example.com"],
+          pgp_recipients: ["dave@example.com"],
+        }),
+      ]),
+    );
+
+    for (let attempt = 0; attempt < 6; attempt++) {
+      await process_offline_queue();
+    }
+
+    const failed = await get_failed_actions();
+
+    expect(hoisted.execute_external_send).toHaveBeenCalledTimes(3);
+    expect(await get_queue()).toHaveLength(0);
+    expect(failed).toHaveLength(1);
+    expect(failed[0].payload).toMatchObject({
+      to: ["dave@example.com"],
+      body: "<p>Hello</p>",
+      pgp_recipients: ["dave@example.com"],
+    });
+  });
+
+  it("sends a message queued before locks were recorded", async () => {
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([send_payload({ to: ["dave@example.com"] })]),
+    );
+
+    await process_offline_queue();
+
+    expect(hoisted.execute_external_send).toHaveBeenCalledTimes(1);
+    expect(
+      (
+        hoisted.execute_external_send.mock.calls[0][0] as {
+          pgp_recipients?: string[];
+        }
+      ).pgp_recipients,
+    ).toBeUndefined();
+    expect(await get_queue()).toHaveLength(0);
+  });
+
   it("refuses an expiring outside message under required encryption", async () => {
     for (const to of [
       ["friend@example.com"],

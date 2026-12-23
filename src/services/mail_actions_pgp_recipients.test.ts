@@ -20,7 +20,8 @@
 //
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { queue_email_to_server } = vi.hoisted(() => ({
+const { queue_email_to_server, accepted_routes } = vi.hoisted(() => ({
+  accepted_routes: new Set<string>(),
   queue_email_to_server: vi.fn(
     async (
       _email: Record<string, unknown>,
@@ -43,7 +44,9 @@ vi.mock("./send_queue", () => ({
 
 vi.mock("./recipient_classification", async (original) => ({
   ...(await original<typeof import("./recipient_classification")>()),
-  is_internal_recipient: (email: string) => email.endsWith("@astermail.org"),
+  is_internal_recipient: (email: string) =>
+    email.endsWith("@astermail.org") ||
+    email.endsWith("@custom-domain.example"),
 }));
 
 vi.mock("./reply_send_gate", () => ({
@@ -53,6 +56,11 @@ vi.mock("./reply_send_gate", () => ({
 vi.mock("./key_trust_consent", () => ({
   ensure_external_key_trust: vi.fn(async () => true),
   settle_recipient_routes: vi.fn(async () => true),
+}));
+
+vi.mock("@/services/crypto/hosted_contact_route", () => ({
+  is_external_route_accepted: async (email: string) =>
+    accepted_routes.has(email),
 }));
 
 vi.mock("./post_quantum_consent", () => ({
@@ -133,6 +141,7 @@ function record_recipient_lock_status(
 describe("reply and forward carry the recipients shown with a lock", () => {
   beforeEach(() => {
     queue_email_to_server.mockClear();
+    accepted_routes.clear();
     forget_recipient_lock_statuses();
     lock_scope = create_recipient_lock_scope();
   });
@@ -147,6 +156,31 @@ describe("reply and forward carry the recipients shown with a lock", () => {
     );
 
     expect(queued_pgp_recipients()).toEqual(["bob@example.com"]);
+  });
+
+  it("keeps the lock on a reply when an Aster address now resolves as outside", async () => {
+    record_recipient_lock_status("bob@example.com", "encrypted", true);
+
+    await send_reply(
+      { original, message: "my reply", lock_scope },
+      make_callbacks(),
+      5000,
+    );
+
+    expect(queued_pgp_recipients()).toEqual(["bob@example.com"]);
+  });
+
+  it("drops the lock on a reply once the user accepted the outside route", async () => {
+    accepted_routes.add("bob@example.com");
+    record_recipient_lock_status("bob@example.com", "encrypted", true);
+
+    await send_reply(
+      { original, message: "my reply", lock_scope },
+      make_callbacks(),
+      5000,
+    );
+
+    expect(queued_pgp_recipients() ?? []).toEqual([]);
   });
 
   it("keeps the subject visible on a locked reply unless the user hides it", async () => {
@@ -209,6 +243,42 @@ describe("reply and forward carry the recipients shown with a lock", () => {
     );
 
     expect(queued_pgp_recipients()).toEqual(["dave@example.com"]);
+  });
+
+  it("keeps the lock on a forward to a hosted recipient that moved outside", async () => {
+    record_recipient_lock_status("dave@example.com", "encrypted", true);
+
+    await send_forward(
+      {
+        original,
+        message: "fyi",
+        recipients: ["dave@example.com"],
+        lock_scope,
+      },
+      make_callbacks(),
+      5000,
+    );
+
+    expect(queued_pgp_recipients()).toEqual(["dave@example.com"]);
+  });
+
+  it("forwards without the lock once the outside route is accepted", async () => {
+    accepted_routes.add("dave@example.com");
+    record_recipient_lock_status("dave@example.com", "encrypted", true);
+
+    await send_forward(
+      {
+        original,
+        message: "fyi",
+        recipients: ["dave@example.com"],
+        lock_scope,
+      },
+      make_callbacks(),
+      5000,
+    );
+
+    expect(queue_email_to_server).toHaveBeenCalledTimes(1);
+    expect(queued_pgp_recipients() ?? []).toEqual([]);
   });
 
   it("refuses an expiring reply to a locked recipient", async () => {

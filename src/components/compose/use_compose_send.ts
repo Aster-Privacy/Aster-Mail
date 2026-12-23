@@ -112,9 +112,11 @@ import { linked_sender_lacks_protection } from "@/components/compose/linked_send
 import {
   collect_pgp_recipients,
   has_chosen_lock,
+  hosted_recipients_shown_locked,
   use_recipient_lock_scope,
   type RecipientLockScope,
 } from "@/services/recipient_lock_state";
+import { collect_settled_pgp_recipients } from "@/services/settled_recipient_locks";
 
 export interface UseComposeSendOptions {
   recipients: RecipientsState;
@@ -543,11 +545,18 @@ export function use_compose_send({
             ...recipients.bcc,
           ];
           const offline_pgp_recipients = preferences.show_encryption_indicators
-            ? collect_pgp_recipients(
-                lock_scope,
-                offline_recipients.filter((r) => !is_internal_recipient(r)),
-                pgp_override,
-              )
+            ? [
+                ...collect_pgp_recipients(
+                  lock_scope,
+                  offline_recipients.filter((r) => !is_internal_recipient(r)),
+                  pgp_override,
+                ),
+                ...hosted_recipients_shown_locked(
+                  lock_scope,
+                  offline_recipients,
+                  pgp_override,
+                ),
+              ]
             : [];
 
           await enqueue_action("send_email", {
@@ -803,6 +812,11 @@ export function use_compose_send({
         ...recipients.cc,
         ...recipients.bcc,
       ];
+      const shown_locked = hosted_recipients_shown_locked(
+        lock_scope,
+        all_recipients,
+        pgp_override,
+      );
 
       if (auto_save_contacts && all_recipients.length > 0) {
         const existing_emails = new Set(
@@ -906,11 +920,12 @@ export function use_compose_send({
       );
       const is_mixed = has_external && internal_recipients.length > 0;
       const pgp_recipients = preferences.show_encryption_indicators
-        ? collect_pgp_recipients(
+        ? await collect_settled_pgp_recipients({
             lock_scope,
-            all_recipients.filter((r) => !is_internal_recipient(r)),
+            recipients: all_recipients,
+            shown_locked,
             pgp_override,
-          )
+          })
         : [];
 
       if (is_mixed && email_data.secure_external) {

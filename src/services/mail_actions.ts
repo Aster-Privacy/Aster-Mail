@@ -41,9 +41,10 @@ import {
 import { check_reply_send } from "./reply_send_gate";
 import { is_internal_recipient } from "./recipient_classification";
 import {
-  collect_pgp_recipients,
+  hosted_recipients_shown_locked,
   type RecipientLockScope,
 } from "./recipient_lock_state";
+import { collect_settled_pgp_recipients } from "./settled_recipient_locks";
 import { get_cached_preferences } from "./api/preferences";
 import type { EncryptionOptions } from "./send_queue_types";
 
@@ -263,19 +264,21 @@ function reply_encryption_options(
   };
 }
 
-function locked_outside_recipients(
+async function locked_outside_recipients(
   lock_scope: RecipientLockScope | null | undefined,
   recipients: string[],
-): string[] {
+  shown_locked: string[],
+): Promise<string[]> {
   if (get_cached_preferences()?.show_encryption_indicators === false) {
     return [];
   }
 
-  return collect_pgp_recipients(
+  return collect_settled_pgp_recipients({
     lock_scope,
-    recipients.filter((r) => !is_internal_recipient(r)),
-    null,
-  );
+    recipients,
+    shown_locked,
+    pgp_override: null,
+  });
 }
 
 function expiry_leaves_readable(
@@ -459,6 +462,11 @@ async function dispatch_reply(
   }
 
   const reply_recipients = [...recipients, ...(cc ?? []), ...(bcc ?? [])];
+  const reply_shown_locked = hosted_recipients_shown_locked(
+    params.lock_scope,
+    reply_recipients,
+    null,
+  );
   const reply_unrouted = await blocked_by_consent(
     settle_recipient_routes,
     reply_recipients,
@@ -509,11 +517,11 @@ async function dispatch_reply(
     return { success: false };
   }
 
-  const pgp_recipients = locked_outside_recipients(params.lock_scope, [
-    ...recipients,
-    ...(cc ?? []),
-    ...(bcc ?? []),
-  ]);
+  const pgp_recipients = await locked_outside_recipients(
+    params.lock_scope,
+    reply_recipients,
+    reply_shown_locked,
+  );
 
   if (
     expiry_leaves_readable(
@@ -714,6 +722,11 @@ async function dispatch_forward(
     ...(params.cc_recipients ?? []),
     ...(params.bcc_recipients ?? []),
   ];
+  const forward_shown_locked = hosted_recipients_shown_locked(
+    params.lock_scope,
+    forward_recipients,
+    null,
+  );
   const forward_unrouted = await blocked_by_consent(
     settle_recipient_routes,
     forward_recipients,
@@ -765,11 +778,11 @@ async function dispatch_forward(
     return { success: false };
   }
 
-  const pgp_recipients = locked_outside_recipients(params.lock_scope, [
-    ...params.recipients,
-    ...(params.cc_recipients ?? []),
-    ...(params.bcc_recipients ?? []),
-  ]);
+  const pgp_recipients = await locked_outside_recipients(
+    params.lock_scope,
+    forward_recipients,
+    forward_shown_locked,
+  );
 
   if (
     expiry_leaves_readable(
