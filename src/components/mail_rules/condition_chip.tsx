@@ -344,7 +344,8 @@ export function ConditionChip({
   const field_trigger = (
     <ChipSegment
       is_first
-      className={is_row ? "col-span-2 sm:max-w-[34%]" : undefined}
+      shows_full_text
+      className={is_row ? "basis-full sm:grow-0 sm:basis-[34%]" : undefined}
       icon={is_row ? <FieldIcon className="w-4 h-4" /> : undefined}
       is_active={open_segment === "field"}
       on_click={read_only ? undefined : () => set_open_segment("field")}
@@ -374,6 +375,7 @@ export function ConditionChip({
           open={open_segment === "value"}
           trigger={
             <ChipSegment
+              shows_full_text
               is_active={open_segment === "value"}
               on_click={read_only ? undefined : () => set_open_segment("value")}
             >
@@ -403,6 +405,7 @@ export function ConditionChip({
           open={open_segment === "value"}
           trigger={
             <ChipSegment
+              shows_full_text
               is_active={open_segment === "value"}
               on_click={read_only ? undefined : () => set_open_segment("value")}
             >
@@ -419,6 +422,7 @@ export function ConditionChip({
     condition.type === "header" ? (
       <ChipSegment
         is_active={false}
+        shows_full_text={!condition.name}
         on_click={read_only ? undefined : () => set_open_segment("value")}
       >
         <span className={!condition.name ? "text-txt-muted" : undefined}>
@@ -436,7 +440,8 @@ export function ConditionChip({
       open={open_segment === "operator"}
       trigger={
         <ChipSegment
-          className={is_row ? "sm:max-w-[30%]" : undefined}
+          shows_full_text
+          className={is_row ? "sm:grow-0 sm:basis-[30%]" : undefined}
           is_active={open_segment === "operator"}
           on_click={read_only ? undefined : () => set_open_segment("operator")}
         >
@@ -493,6 +498,7 @@ export function ConditionChip({
       trigger={
         <ChipSegment
           is_active={open_segment === "value"}
+          shows_full_text={!(condition as { value?: unknown }).value}
           on_click={read_only ? undefined : () => set_open_segment("value")}
         >
           <span

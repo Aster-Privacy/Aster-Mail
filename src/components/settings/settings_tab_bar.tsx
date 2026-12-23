@@ -281,7 +281,7 @@ export function SettingsTabBar<T extends string>({
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1 bottom-1 start-0 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)]"
+            className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)]"
             style={{
               width: hover_rect.width,
               transform: `translateX(${hover_rect.left}px)`,
@@ -328,7 +328,7 @@ export function SettingsTabBar<T extends string>({
           })}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1 bottom-1 start-0 rounded-full bg-[var(--bg-primary)] shadow-[0_1px_3px_rgba(0,0,0,0.12)] dark:bg-[color-mix(in_srgb,var(--text-primary)_15%,var(--bg-primary))] dark:shadow-none"
+            className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[var(--bg-primary)] shadow-[0_1px_3px_rgba(0,0,0,0.12)] dark:bg-[color-mix(in_srgb,var(--text-primary)_15%,var(--bg-primary))] dark:shadow-none"
             style={{
               width: active_rect.width,
               transform: `translateX(${active_rect.left}px)`,

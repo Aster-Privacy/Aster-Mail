@@ -43,6 +43,7 @@ vi.mock("@/services/api/client", async (original) => ({
   api_client: client,
 }));
 
+const { show_toast } = await import("@/components/toast/simple_toast");
 const { AutoForwardSection } =
   await import("@/components/settings/auto_forward_section");
 const { AutoForwardTab } =
@@ -69,6 +70,11 @@ function make_rule(overrides: Record<string, unknown> = {}) {
     forward_to: ["a@example.com", "b@example.com"],
     keep_copy: true,
     conditions: [{ field: "from", operator: "contains", value: "boss" }],
+    conditions_readable: true,
+    filter: {
+      match_mode: "all",
+      conditions: [{ field: "from", op: "contains", value: "boss" }],
+    },
     forwarded_count: 0,
     last_forwarded_at: null,
     created_at: "2026-07-01T00:00:00Z",
@@ -109,6 +115,26 @@ describe.each([
   ["desktop", <AutoForwardSection key="desktop" />],
   ["mobile", <AutoForwardTab key="mobile" />],
 ])("saving a forwarding rule on %s", (_, view) => {
+  it.each([
+    [
+      "FORWARDING_DESTINATIONS_CHANGED",
+      "settings.forwarding_addresses_changed",
+    ],
+    ["FORWARDING_FILTER_NEWER", "settings.forwarding_conditions_newer"],
+    [
+      "FORWARDING_CONDITIONS_UNREADABLE",
+      "settings.forwarding_conditions_unreadable",
+    ],
+  ])("translates %s", async (server_code, message) => {
+    client.get.mockResolvedValue({ data: { rules: [make_rule()], total: 1 } });
+    client.put.mockResolvedValue({ error: "Server text", server_code });
+    await render(view);
+    await act(async () => find_button("common.edit")!.click());
+    await act(async () => find_button("settings.save_rule")!.click());
+
+    expect(show_toast).toHaveBeenCalledWith(message, "error");
+  });
+
   it("names the destinations a save removes", async () => {
     client.get.mockResolvedValue({ data: { rules: [make_rule()], total: 1 } });
     client.put.mockResolvedValue({ data: make_rule() });
@@ -135,7 +161,11 @@ describe.each([
     client.get.mockResolvedValue({
       data: {
         rules: [
-          make_rule({ conditions: placeholder, conditions_readable: false }),
+          make_rule({
+            conditions: placeholder,
+            conditions_readable: false,
+            filter: null,
+          }),
         ],
         total: 1,
       },
@@ -146,17 +176,21 @@ describe.each([
       "settings.forwarding_conditions_unreadable",
     );
     expect(container.textContent).not.toContain("settings.all_emails_filter");
+    expect(container.textContent).toContain(
+      "settings.forwarding_unreadable_badge",
+    );
+    expect(container.textContent).not.toContain("common.active");
   });
 });
 
-describe("the forwarding editor with placeholder conditions", () => {
+describe("the forwarding editor with unreadable conditions", () => {
   it("does not offer to save", async () => {
     await render(
       <ForwardingRuleBuilder
-        initial_conditions={placeholder as never}
         initial_forward_to={["a@example.com"]}
         initial_keep_copy={true}
         initial_name="Work"
+        initial_scope={{ kind: "unreadable" }}
         is_saving={false}
         on_cancel={() => {}}
         on_save={() => {}}
@@ -164,5 +198,8 @@ describe("the forwarding editor with placeholder conditions", () => {
     );
 
     expect(find_button("settings.save_rule")!.disabled).toBe(true);
+    expect(document.body.textContent).not.toContain(
+      "settings.all_emails_option",
+    );
   });
 });

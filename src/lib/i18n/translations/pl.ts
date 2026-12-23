@@ -6962,8 +6962,13 @@ export const pl = {
     this_account: "tego konta",
     storage_limit_reached: "Osiągnięto limit miejsca",
     auto_forward_title: "Automatyczne przekierowanie",
+    forwarding_conditions_newer:
+      "Ta reguła używa filtrów, których ta wersja aplikacji nie obsługuje. Aby zmienić filtry, odśwież lub zaktualizuj aplikację.",
     forwarding_conditions_unreadable:
       "Nie można odczytać tych warunków, więc ta reguła nie przekazuje poczty. Edytuj lub usuń regułę.",
+    forwarding_unreadable_badge: "Nie przekazuje",
+    forwarding_addresses_changed:
+      "Ta reguła przekazuje też wiadomości na adresy, których tu nie widać. Odśwież aplikację, a następnie ponownie edytuj regułę.",
     forwarding_failed_badge: "Nie dostarcza",
     forwarding_failed_encryption:
       "Opcja Wymagaj szyfrowania jest włączona, ale {{ address }} nie ma klucza PGP, więc wiadomości nie są przekazywane. Wyłącz Wymagaj szyfrowania w ustawieniach szyfrowania lub dodaj klucz publiczny odbiorcy.",
@@ -6999,7 +7004,7 @@ export const pl = {
     forwarding_send_rejected:
       "Serwer pocztowy {{ address }} odrzucił e-mail z potwierdzeniem. Sprawdź adres i wyślij go ponownie.",
     auto_forward_description:
-      "Automatycznie przekierowuj przychodzące e-maile na inne adresy na podstawie warunków. Reguły przekierowania analizują nagłówki e-maili (nadawca, odbiorca, temat) bez dostępu do treści e-maila.",
+      "Automatycznie przekierowuj przychodzące e-maile na inne adresy na podstawie warunków. Serwery Aster sprawdzają przychodzące e-maile w chwili ich otrzymania, a warunki mogą obejmować treść wiadomości i szczegóły załączników. To sprawdzanie nie zapisuje treści Twoich e-maili ani nie umieszcza jej w dziennikach i nie może odczytać treści e-maili zaszyfrowanych metodą end-to-end.",
     add_rule: "Dodaj regułę",
     edit_forwarding_rule: "Edytuj regułę przekierowania",
     create_forwarding_rule: "Utwórz regułę przekierowania",

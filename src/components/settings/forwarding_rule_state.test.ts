@@ -37,6 +37,7 @@ describe("forwarding_rule_state", () => {
   it("is pending when every destination is unconfirmed", () => {
     expect(
       forwarding_rule_state({
+        conditions: [],
         is_enabled: true,
         destinations: [destination(false)],
       }),
@@ -46,6 +47,7 @@ describe("forwarding_rule_state", () => {
   it("is active when at least one destination is confirmed", () => {
     expect(
       forwarding_rule_state({
+        conditions: [],
         is_enabled: true,
         destinations: [destination(true), destination(false)],
       }),
@@ -53,19 +55,42 @@ describe("forwarding_rule_state", () => {
   });
 
   it("is active when the backend omits destinations", () => {
-    expect(forwarding_rule_state({ is_enabled: true })).toBe("active");
-    expect(forwarding_rule_state({ is_enabled: true, destinations: [] })).toBe(
+    expect(forwarding_rule_state({ conditions: [], is_enabled: true })).toBe(
       "active",
     );
+    expect(
+      forwarding_rule_state({
+        conditions: [],
+        is_enabled: true,
+        destinations: [],
+      }),
+    ).toBe("active");
   });
 
   it("is paused when the rule is disabled", () => {
     expect(
       forwarding_rule_state({
+        conditions: [],
         is_enabled: false,
         destinations: [destination(false)],
       }),
     ).toBe("paused");
+  });
+
+  it("is unreadable when the server skips the stored conditions", () => {
+    const rule = {
+      conditions: [],
+      conditions_readable: false,
+      filter: null,
+      destinations: [destination(true)],
+    };
+
+    expect(forwarding_rule_state({ ...rule, is_enabled: true })).toBe(
+      "unreadable",
+    );
+    expect(forwarding_rule_state({ ...rule, is_enabled: false })).toBe(
+      "paused",
+    );
   });
 });
 

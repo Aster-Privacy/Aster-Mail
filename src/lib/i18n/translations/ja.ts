@@ -6736,8 +6736,13 @@ export const ja = {
     this_account: "このアカウント",
     storage_limit_reached: "ストレージの上限に達しました",
     auto_forward_title: "自動転送",
+    forwarding_conditions_newer:
+      "このルールは、このバージョンのアプリが対応していないフィルタを使用しています。フィルタを変更するには、アプリを再読み込みするかアップデートしてください。",
     forwarding_conditions_unreadable:
       "この条件を読み取れないため、このルールはメールを転送しません。ルールを編集または削除してください。",
+    forwarding_unreadable_badge: "転送していません",
+    forwarding_addresses_changed:
+      "このルールは、ここに表示されていないアドレスにも転送します。再読み込みしてから、もう一度ルールを編集してください。",
     forwarding_failed_badge: "配信されていません",
     forwarding_failed_encryption:
       "暗号化を必須にするがオンになっていますが、{{ address }} には PGP 鍵がないため、メッセージは転送されません。暗号化設定で暗号化を必須にするをオフにするか、受信者の公開鍵を追加してください。",
@@ -6773,7 +6778,7 @@ export const ja = {
     forwarding_send_rejected:
       "{{ address }} のメールサーバーが確認メールを拒否しました。アドレスを確認してから再送信してください。",
     auto_forward_description:
-      "条件に基づいて受信メールを他のアドレスに自動転送します。転送ルールはメールのヘッダー（送信者、受信者、件名）を評価し、メール本文にはアクセスしません。",
+      "条件に基づいて受信メールを他のアドレスに自動転送します。Asterのサーバーは受信時にメールを確認し、条件にはメッセージの本文と添付ファイルの詳細を含めることができます。この確認でメールの内容が保存されたりログに記録されたりすることはなく、エンドツーエンドで暗号化されたメールの内容は読み取れません。",
     add_rule: "ルールを追加",
     edit_forwarding_rule: "転送ルールを編集",
     create_forwarding_rule: "転送ルールを作成",

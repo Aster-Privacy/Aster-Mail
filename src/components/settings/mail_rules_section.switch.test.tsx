@@ -89,7 +89,11 @@ vi.mock("@/components/settings/folder_retention_section", () => ({
 
 import { MailRulesSection } from "./mail_rules_section";
 
-import { load_rules, reset_mail_rules_store } from "@/stores/mail_rules_store";
+import {
+  load_rules,
+  reset_mail_rules_store,
+  update_rule,
+} from "@/stores/mail_rules_store";
 
 interface ServerRule {
   id: string;
@@ -149,6 +153,28 @@ function deferred() {
   });
 
   return { promise, resolve };
+}
+
+function rules_reply(rules: ServerRule[]) {
+  return { data: { rules } };
+}
+
+function answer_lists(...replies: (() => unknown)[]) {
+  const answer = vi.fn(() =>
+    replies.length > 1 ? replies.shift()!() : replies[0](),
+  );
+
+  get.mockImplementation(async (url: string) =>
+    url.includes("run") ? { data: { runs: [] } } : answer(),
+  );
+
+  return answer;
+}
+
+async function start_list() {
+  await act(async () => {
+    void load_rules();
+  });
 }
 
 function set_online(online: boolean) {
@@ -296,5 +322,129 @@ describe("mail rule switch", () => {
 
     expect(rule_switch("a")).toBeNull();
     expect(is_on("b")).toBe(true);
+  });
+
+  it("keeps the saved position when a list reply is from before a switch", async () => {
+    const late = deferred();
+
+    answer_lists(() => late.promise);
+    await start_list();
+    await tap("a");
+    await settle();
+    expect(is_on("a")).toBe(false);
+    await act(async () => {
+      late.resolve(
+        rules_reply([
+          server_rule("a", 0),
+          { ...server_rule("b", 1), name: "renamed" },
+        ]),
+      );
+    });
+    await settle();
+
+    expect(is_on("a")).toBe(false);
+    expect(is_on("renamed")).toBe(true);
+  });
+
+  it("keeps the last saved position when a list reply is late after a failed switch", async () => {
+    const late = deferred();
+    const saved = deferred();
+    const lists = answer_lists(
+      () => late.promise,
+      () => ({ error: "failed" }),
+    );
+
+    patch
+      .mockImplementationOnce(() => saved.promise)
+      .mockResolvedValueOnce({ error: "failed", status: 500 });
+    await start_list();
+    await tap("a");
+    await tap("a");
+    await act(async () => {
+      saved.resolve({ data: { ...server_rule("a", 0), enabled: false } });
+    });
+    await settle();
+    expect(patch).toHaveBeenCalledTimes(2);
+    expect(lists).toHaveBeenCalledTimes(2);
+    expect(is_on("a")).toBe(false);
+    await act(async () => {
+      late.resolve(rules_reply([server_rule("a", 0), server_rule("b", 1)]));
+    });
+    await settle();
+
+    expect(is_on("a")).toBe(false);
+  });
+
+  it("keeps the list from after a failed switch when an older reply arrives", async () => {
+    const late = deferred();
+    const lists = answer_lists(
+      () => late.promise,
+      () =>
+        rules_reply([
+          { ...server_rule("a", 0), enabled: false },
+          server_rule("b", 1),
+        ]),
+    );
+
+    patch.mockResolvedValueOnce({ error: "failed", status: 500 });
+    await start_list();
+    await tap("a");
+    await settle();
+    expect(lists).toHaveBeenCalledTimes(2);
+    expect(is_on("a")).toBe(false);
+    await act(async () => {
+      late.resolve(rules_reply([server_rule("a", 0), server_rule("b", 1)]));
+    });
+    await settle();
+
+    expect(is_on("a")).toBe(false);
+  });
+
+  it("shows the position on the server when the list refreshes after a switch", async () => {
+    await tap("a");
+    await settle();
+    expect(is_on("a")).toBe(false);
+    server[0].enabled = true;
+    await start_list();
+    await settle();
+
+    expect(is_on("a")).toBe(true);
+  });
+
+  it("keeps a newer switch position when an edit reply is late", async () => {
+    const late = deferred();
+
+    patch.mockImplementationOnce(() => late.promise);
+    await act(async () => {
+      void update_rule("a", { name: "invoices" });
+    });
+    server[0].name = "invoices";
+    await tap("invoices");
+    await settle();
+    expect(is_on("invoices")).toBe(false);
+    await act(async () => {
+      late.resolve({ data: { ...server_rule("a", 0), name: "invoices" } });
+    });
+    await settle();
+
+    expect(is_on("invoices")).toBe(false);
+  });
+
+  it("keeps a newer switch position when an edit fails late", async () => {
+    const late = deferred();
+
+    patch.mockImplementationOnce(() => late.promise);
+    await act(async () => {
+      void update_rule("a", { name: "invoices" });
+    });
+    server[0].name = "invoices";
+    await tap("invoices");
+    await settle();
+    await act(async () => {
+      late.resolve({ error: "failed", status: 500 });
+    });
+    await settle();
+
+    expect(is_on("a")).toBe(false);
   });
 });

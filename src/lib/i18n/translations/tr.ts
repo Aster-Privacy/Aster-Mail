@@ -6715,8 +6715,13 @@ export const tr = {
     this_account: "bu hesap",
     storage_limit_reached: "Depolama sınırına ulaşıldı",
     auto_forward_title: "Otomatik Yönlendirme",
+    forwarding_conditions_newer:
+      "Bu kural, uygulamanın bu sürümünün desteklemediği filtreler kullanıyor. Filtreleri değiştirmek için uygulamayı yenileyin veya güncelleyin.",
     forwarding_conditions_unreadable:
-      "Bu koşullar okunamıyor, bu nedenle bu kural e-posta iletmiyor. Kuralı düzenleyin veya silin.",
+      "Bu koşullar okunamıyor, bu nedenle bu kural e-posta iletmiyor. Kuralı düzenleyin veya kaldırın.",
+    forwarding_unreadable_badge: "İletmiyor",
+    forwarding_addresses_changed:
+      "Bu kural, burada gösterilmeyen adreslere de iletiyor. Yenileyin, ardından kuralı yeniden düzenleyin.",
     forwarding_failed_badge: "Teslim edilmiyor",
     forwarding_failed_encryption:
       "Şifreleme zorunlu kıl açık, ancak {{ address }} için PGP anahtarı yok, bu yüzden iletiler iletilmiyor. Şifreleme ayarlarından Şifreleme zorunlu kıl seçeneğini kapatın veya alıcının açık anahtarını ekleyin.",
@@ -6751,7 +6756,7 @@ export const tr = {
     forwarding_send_rejected:
       "{{ address }} posta sunucusu onay e-postasını reddetti. Adresi kontrol edip yeniden gönderin.",
     auto_forward_description:
-      "Gelen e-postaları koşullara göre otomatik olarak diğer adreslere yönlendirin. Yönlendirme kuralları e-posta içeriğine erişmeden e-posta başlıklarını (gönderen, alıcı, konu) değerlendirir.",
+      "Gelen e-postaları koşullara göre otomatik olarak diğer adreslere yönlendirin. Aster sunucuları gelen e-postaları ulaştıkları anda denetler ve koşullar ileti metnini ve ek ayrıntılarını içerebilir. Bu denetim e-postalarınızın içeriğini saklamaz veya günlüğe kaydetmez ve uçtan uca şifrelenmiş e-postaların içeriğini okuyamaz.",
     add_rule: "Kural Ekle",
     edit_forwarding_rule: "Yönlendirme Kuralını Düzenle",
     create_forwarding_rule: "Yönlendirme Kuralı Oluştur",
@@ -7129,7 +7134,7 @@ export const tr = {
     vacation_reply_delete: "Sil",
     vacation_reply_delete_title: "Tatil yanıtı silinsin mi?",
     vacation_reply_delete_message: "Tatil yanıtınız ve zamanlaması kaldırılır.",
-    delete_forwarding_rule_title: "Yönlendirme kuralı silinsin mi?",
+    delete_forwarding_rule_title: "Yönlendirme kuralı kaldırılsın mı?",
     delete_forwarding_rule_message:
       "Bu kurala uyan e-postalar artık yönlendirilmez.",
     vacation_reply_empty: "Otomatik yanıt yapılandırılmadı",

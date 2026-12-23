@@ -6893,8 +6893,13 @@ export const pt = {
     this_account: "esta conta",
     storage_limit_reached: "Limite de armazenamento atingido",
     auto_forward_title: "Encaminhamento automático",
+    forwarding_conditions_newer:
+      "Esta regra utiliza filtros que esta versão da aplicação não suporta. Para alterar os filtros, recarregue ou atualize a aplicação.",
     forwarding_conditions_unreadable:
-      "Não é possível ler estas condições, por isso esta regra não encaminha e-mails. Edite ou elimine a regra.",
+      "Não é possível ler estas condições, por isso esta regra não encaminha e-mails. Edite ou remova a regra.",
+    forwarding_unreadable_badge: "Não encaminha",
+    forwarding_addresses_changed:
+      "Esta regra também encaminha para endereços que não são apresentados aqui. Recarregue a aplicação e edite novamente a regra.",
     forwarding_failed_badge: "Não entregue",
     forwarding_failed_encryption:
       "Exigir encriptação está ativado, mas {{ address }} não tem chave PGP, então as mensagens não são encaminhadas. Desative Exigir encriptação nas definições de encriptação ou adicione a chave pública do destinatário.",
@@ -6930,7 +6935,7 @@ export const pt = {
     forwarding_send_rejected:
       "O servidor de e-mail de {{ address }} recusou o e-mail de confirmação. Verifique o endereço e reenvie-o.",
     auto_forward_description:
-      "Encaminhe automaticamente e-mails recebidos para outros endereços com base em condições. As regras de encaminhamento avaliam cabeçalhos de e-mail (remetente, destinatário, assunto) sem aceder ao conteúdo do e-mail.",
+      "Encaminhe automaticamente e-mails recebidos para outros endereços com base em condições. Os servidores do Aster verificam os e-mails recebidos quando chegam, e as condições podem incluir o texto da mensagem e os detalhes dos anexos. Esta verificação não armazena nem regista o conteúdo dos seus e-mails e não consegue ler o conteúdo de e-mails encriptados de ponta a ponta.",
     add_rule: "Adicionar regra",
     edit_forwarding_rule: "Editar regra de encaminhamento",
     create_forwarding_rule: "Criar regra de encaminhamento",
@@ -7321,7 +7326,7 @@ export const pt = {
     vacation_reply_delete_title: "Eliminar a resposta de férias?",
     vacation_reply_delete_message:
       "A resposta de férias e a programação dela são removidas.",
-    delete_forwarding_rule_title: "Eliminar a regra de encaminhamento?",
+    delete_forwarding_rule_title: "Remover a regra de encaminhamento?",
     delete_forwarding_rule_message:
       "As mensagens que correspondem a esta regra deixam de ser encaminhadas.",
     vacation_reply_empty: "Nenhuma resposta automática configurada",

@@ -5031,8 +5031,13 @@ const settings_id_additional = {
   this_account: "akun ini",
   storage_limit_reached: "Batas penyimpanan tercapai",
   auto_forward_title: "Penerusan otomatis",
+  forwarding_conditions_newer:
+    "Aturan ini menggunakan filter yang tidak didukung oleh versi aplikasi ini. Untuk mengubah filter, muat ulang atau perbarui aplikasi.",
   forwarding_conditions_unreadable:
     "Kondisi ini tidak dapat dibaca, sehingga aturan ini tidak meneruskan email. Edit atau hapus aturan ini.",
+  forwarding_unreadable_badge: "Tidak meneruskan",
+  forwarding_addresses_changed:
+    "Aturan ini juga meneruskan ke alamat yang tidak ditampilkan di sini. Muat ulang, lalu edit aturan ini lagi.",
   forwarding_failed_badge: "Tidak terkirim",
   forwarding_failed_encryption:
     "Wajibkan enkripsi sedang aktif, tetapi {{ address }} tidak memiliki kunci PGP, sehingga pesan tidak diteruskan. Nonaktifkan Wajibkan enkripsi di pengaturan enkripsi atau tambahkan kunci publik penerima.",
@@ -5067,7 +5072,7 @@ const settings_id_additional = {
   forwarding_send_rejected:
     "Server email untuk {{ address }} menolak email konfirmasi. Periksa alamat lalu kirim ulang.",
   auto_forward_description:
-    "Teruskan email masuk secara otomatis ke alamat lain berdasarkan kondisi. Aturan penerusan mengevaluasi header email (pengirim, penerima, subjek) tanpa mengakses konten email.",
+    "Teruskan email masuk secara otomatis ke alamat lain berdasarkan kondisi. Server Aster memeriksa email masuk saat tiba, dan kondisi dapat mencakup teks pesan serta detail lampiran. Pemeriksaan ini tidak menyimpan atau mencatat isi email Anda, dan tidak dapat membaca isi email yang dienkripsi secara end-to-end.",
   add_rule: "Tambahkan aturan",
   edit_forwarding_rule: "Edit aturan penerusan",
   create_forwarding_rule: "Buat aturan penerusan",

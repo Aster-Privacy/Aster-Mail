@@ -18,19 +18,20 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { TranslationKey } from "@/lib/i18n/types";
 import type {
-  ForwardingCondition,
-  ForwardingField,
-  ForwardingOperator,
-} from "@/services/api/auto_forward";
+  ForwardingScope,
+  StoredForwardingScope,
+} from "@/lib/mail_rules/forwarding_filter";
 
-import { useState } from "react";
-import { TrashIcon } from "@heroicons/react/24/solid";
+import { useId, useState } from "react";
 import { PlusIcon } from "@heroicons/react/16/solid";
 import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button, Checkbox } from "@aster/ui";
 
+import {
+  RuleFilterEditor,
+  use_rule_filter,
+} from "@/components/mail_rules/rule_filter_editor";
 import {
   Select,
   SelectContent,
@@ -46,64 +47,49 @@ import { is_valid_email } from "@/components/compose/compose_shared_core";
 
 const MAX_RULE_NAME_LENGTH = 200;
 
+export interface ForwardingRuleDraft {
+  name: string;
+  forward_to: string[];
+  keep_copy: boolean;
+  scope?: ForwardingScope;
+}
+
 interface ForwardingRuleBuilderProps {
   initial_name?: string;
   initial_forward_to?: string[];
-  initial_conditions?: ForwardingCondition[];
+  initial_scope?: StoredForwardingScope;
   initial_keep_copy?: boolean;
-  on_save: (
-    name: string,
-    forward_to: string[],
-    conditions: ForwardingCondition[],
-    keep_copy: boolean,
-  ) => void;
+  on_save: (draft: ForwardingRuleDraft) => void;
   on_cancel: () => void;
   is_saving?: boolean;
 }
 
-export const FIELD_KEYS: { value: ForwardingField; key: TranslationKey }[] = [
-  { value: "all", key: "settings.all_emails_option" },
-  { value: "from", key: "settings.from_option" },
-  { value: "to", key: "settings.to_option" },
-  { value: "subject", key: "settings.subject_option" },
-];
-
-export const OPERATOR_KEYS: {
-  value: ForwardingOperator;
-  key: TranslationKey;
-}[] = [
-  { value: "contains", key: "settings.contains_option" },
-  { value: "equals", key: "settings.equals_option" },
-  { value: "starts_with", key: "settings.starts_with_option" },
-  { value: "ends_with", key: "settings.ends_with_option" },
-  { value: "matches_regex", key: "settings.matches_regex_option" },
-];
-
 export function ForwardingRuleBuilder({
   initial_name = "",
   initial_forward_to = [""],
-  initial_conditions = [
-    {
-      field: "all" as ForwardingField,
-      operator: "contains" as ForwardingOperator,
-      value: "",
-    },
-  ],
+  initial_scope = { kind: "all" },
   initial_keep_copy = true,
   on_save,
   on_cancel,
   is_saving = false,
 }: ForwardingRuleBuilderProps) {
-  const { t } = use_i18n();
+  const { t, is_rtl } = use_i18n();
   const [name, set_name] = useState(initial_name);
   const [forward_to, set_forward_to] = useState<string[]>(
     initial_forward_to.length > 0 ? initial_forward_to : [""],
   );
-  const [conditions, set_conditions] = useState<ForwardingCondition[]>(
-    initial_conditions.length > 0
-      ? initial_conditions
-      : [{ field: "all", operator: "contains", value: "" }],
+  const [scope_kind, set_scope_kind] = useState<ForwardingScope["kind"]>(
+    initial_scope.kind === "all" ? "all" : "filter",
   );
+  const filter_editor = use_rule_filter(
+    initial_scope.kind === "filter"
+      ? {
+          match_mode: initial_scope.match_mode,
+          conditions: initial_scope.conditions,
+        }
+      : undefined,
+  );
+  const conditions_label_id = useId();
   const [keep_copy, set_keep_copy] = useState(initial_keep_copy);
 
   const add_forward_address = () => {
@@ -123,30 +109,6 @@ export function ForwardingRuleBuilder({
     set_forward_to(updated);
   };
 
-  const add_condition = () => {
-    if (conditions.length >= 20) return;
-    set_conditions([
-      ...conditions,
-      { field: "from", operator: "contains", value: "" },
-    ]);
-  };
-
-  const remove_condition = (index: number) => {
-    if (conditions.length <= 1) return;
-    set_conditions(conditions.filter((_, i) => i !== index));
-  };
-
-  const update_condition = (
-    index: number,
-    field_name: keyof ForwardingCondition,
-    value: string,
-  ) => {
-    const updated = [...conditions];
-
-    updated[index] = { ...updated[index], [field_name]: value };
-    set_conditions(updated);
-  };
-
   const trimmed_addresses = forward_to.map((a) => a.trim());
 
   const invalid_address_indexes = trimmed_addresses
@@ -156,38 +118,40 @@ export function ForwardingRuleBuilder({
     )
     .map((entry) => entry.index);
 
-  const incomplete_condition_indexes = conditions
-    .map((condition, index) => ({ condition, index }))
-    .filter((entry) =>
-      entry.condition.field === "all"
-        ? conditions.length > 1
-        : !entry.condition.value.trim(),
-    )
-    .map((entry) => entry.index);
-
   const valid_addresses = trimmed_addresses.filter((a) => is_valid_email(a));
 
   const has_valid_address = valid_addresses.length > 0;
 
+  const keeps_stored_scope = initial_scope.kind === "newer";
+  const is_unreadable = initial_scope.kind === "unreadable";
+
+  const ready_scope = (): ForwardingScope | null => {
+    if (scope_kind === "all") return { kind: "all" };
+
+    return filter_editor.ready_filter
+      ? { kind: "filter", ...filter_editor.ready_filter }
+      : null;
+  };
+
+  const scope = keeps_stored_scope ? null : ready_scope();
+
   const can_save =
     has_valid_address &&
     invalid_address_indexes.length === 0 &&
-    incomplete_condition_indexes.length === 0;
+    (keeps_stored_scope || scope !== null);
 
   const handle_save = () => {
-    if (!can_save) return;
+    if (!can_save || is_saving) return;
 
-    const saved_conditions = conditions.filter((c) => c.field !== "all");
-
-    on_save(
-      (name.trim() || valid_addresses.join(", ")).slice(
+    on_save({
+      name: (name.trim() || valid_addresses.join(", ")).slice(
         0,
         MAX_RULE_NAME_LENGTH,
       ),
-      valid_addresses,
-      saved_conditions,
+      forward_to: valid_addresses,
       keep_copy,
-    );
+      ...(scope ? { scope } : {}),
+    });
   };
 
   return (
@@ -205,115 +169,50 @@ export function ForwardingRuleBuilder({
       </div>
 
       <div>
-        <label className="text-sm font-medium block mb-2 text-txt-primary">
+        <span
+          className="text-sm font-medium block mb-2 text-txt-primary"
+          id={conditions_label_id}
+        >
           {t("settings.conditions")}
-        </label>
-        <div className="space-y-2">
-          {conditions.map((condition, index) => (
-            <div
-              key={index}
-              className="flex items-center gap-2 p-2.5 rounded-lg bg-surf-tertiary"
-            >
+        </span>
+        {keeps_stored_scope ? (
+          <p className="text-[13px] text-txt-muted">
+            {t("settings.forwarding_conditions_newer")}
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {is_unreadable ? (
+              <p className="text-[13px] text-txt-muted">
+                {t("settings.forwarding_conditions_unreadable")}
+              </p>
+            ) : (
               <Select
-                value={condition.field}
+                dir={is_rtl ? "rtl" : "ltr"}
+                value={scope_kind}
                 onValueChange={(value) =>
-                  update_condition(index, "field", value)
+                  set_scope_kind(value === "all" ? "all" : "filter")
                 }
               >
                 <SelectTrigger
-                  aria-label={t("settings.conditions")}
-                  className={`h-9 w-auto min-w-[9rem] ${
-                    incomplete_condition_indexes.includes(index) &&
-                    condition.field === "all"
-                      ? "ring-2 ring-danger"
-                      : ""
-                  }`}
+                  aria-labelledby={conditions_label_id}
+                  className="h-9 w-full"
                 >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {FIELD_KEYS.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value}>
-                      {t(opt.key)}
-                    </SelectItem>
-                  ))}
+                  <SelectItem value="all">
+                    {t("settings.all_emails_option")}
+                  </SelectItem>
+                  <SelectItem value="filter">
+                    {t("mail_rules.when_mail_matches")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
-
-              {condition.field !== "all" && (
-                <>
-                  <Select
-                    value={condition.operator}
-                    onValueChange={(value) =>
-                      update_condition(index, "operator", value)
-                    }
-                  >
-                    <SelectTrigger
-                      aria-label={t("settings.alias_rule_operator_label")}
-                      className="h-9 w-auto min-w-[8rem]"
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {OPERATOR_KEYS.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {t(opt.key)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Input
-                    className="flex-1"
-                    placeholder={t("settings.value_placeholder")}
-                    size="md"
-                    status={
-                      incomplete_condition_indexes.includes(index)
-                        ? "error"
-                        : "default"
-                    }
-                    value={condition.value}
-                    onChange={(e) =>
-                      update_condition(index, "value", e.target.value)
-                    }
-                  />
-                </>
-              )}
-
-              {conditions.length > 1 && (
-                <button
-                  aria-label={t("common.remove")}
-                  className="trash_btn p-1 rounded-xl transition-colors hover:bg-surf-hover"
-                  type="button"
-                  onClick={() => remove_condition(index)}
-                >
-                  <TrashIcon className="w-3.5 h-3.5 text-txt-muted" />
-                </button>
-              )}
-            </div>
-          ))}
-
-          {conditions.length < 20 && (
-            <button
-              className="flex items-center gap-1.5 text-[13px] transition-colors hover:opacity-80"
-              style={{ color: "var(--accent-blue)" }}
-              type="button"
-              onClick={add_condition}
-            >
-              <PlusIcon className="w-3.5 h-3.5" />
-              {t("settings.add_condition")}
-            </button>
-          )}
-        </div>
-        {incomplete_condition_indexes.length > 0 && (
-          <p className="text-[11px] text-danger mt-1.5">
-            {t("mail_rules.hint_condition_incomplete")}
-          </p>
-        )}
-        {conditions.length > 1 && (
-          <p className="text-[11px] text-txt-muted">
-            {t("settings.and_logic_hint")}
-          </p>
+            )}
+            {scope_kind === "filter" && (
+              <RuleFilterEditor editor={filter_editor} />
+            )}
+          </div>
         )}
       </div>
 

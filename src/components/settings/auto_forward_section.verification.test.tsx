@@ -70,6 +70,8 @@ vi.mock("@/services/api/auto_forward", () => ({
 }));
 
 const { AutoForwardSection } = await import("./auto_forward_section");
+const { AutoForwardTab } =
+  await import("@/pages/mobile/settings/auto_forward_tab");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -408,5 +410,152 @@ describe("AutoForwardSection destination verification", () => {
           toast.message.includes("settings.forwarding_send_failed"),
       ),
     ).toBe(true);
+  });
+});
+
+describe("AutoForwardSection rule list", () => {
+  const confirmed = {
+    destinations: [
+      {
+        address: "someone@example.com",
+        is_internal: false,
+        confirmed: true,
+        confirmation_sent_at: null,
+      },
+    ],
+    pending_confirmation: false,
+  };
+
+  function badge_with(view: HTMLElement, text: string) {
+    return Array.from(view.querySelectorAll("span")).find(
+      (element) => element.textContent === text && !element.children.length,
+    );
+  }
+
+  it("marks each rule with a hidden forward icon and no remote image", async () => {
+    list_forwarding_rules.mockResolvedValue({
+      data: [make_rule(confirmed), make_rule({ ...confirmed, id: "rule-2" })],
+    });
+
+    const view = await render(<AutoForwardSection />);
+    const icons = view.querySelectorAll("[data-testid='forwarding_rule_icon']");
+
+    expect(icons).toHaveLength(2);
+    icons.forEach((icon) =>
+      expect(icon.getAttribute("aria-hidden")).toBe("true"),
+    );
+    expect(view.querySelector("[data-forwarding-rule-id] img")).toBeNull();
+  });
+
+  it("shows the state and copy badges for active and paused rules", async () => {
+    list_forwarding_rules.mockResolvedValue({
+      data: [
+        make_rule(confirmed),
+        make_rule({
+          ...confirmed,
+          id: "rule-2",
+          is_enabled: false,
+          keep_copy: false,
+        }),
+      ],
+    });
+
+    const view = await render(<AutoForwardSection />);
+    const row = (id: string) =>
+      view.querySelector<HTMLElement>(`[data-forwarding-rule-id='${id}']`)!;
+
+    expect(badge_with(row("rule-1"), "common.active")).toBeTruthy();
+    expect(badge_with(row("rule-1"), "settings.keeps_copy")).toBeTruthy();
+    expect(badge_with(row("rule-2"), "common.paused")).toBeTruthy();
+    expect(badge_with(row("rule-2"), "settings.keeps_copy")).toBeUndefined();
+  });
+
+  it("selects every rule and offers one removal for all of them", async () => {
+    list_forwarding_rules.mockResolvedValue({
+      data: [make_rule(confirmed), make_rule({ ...confirmed, id: "rule-2" })],
+    });
+
+    const view = await render(<AutoForwardSection />);
+
+    expect(view.textContent).not.toContain("common.remove (");
+
+    await act(async () => {
+      view
+        .querySelector<HTMLElement>("[aria-label='common.select_all']")!
+        .click();
+    });
+
+    expect(view.textContent).toContain("common.remove (2)");
+  });
+});
+
+describe("AutoForwardTab rule list", () => {
+  it("uses the forward icon and the Remove wording", async () => {
+    list_forwarding_rules.mockResolvedValue({ data: [make_rule()] });
+
+    const view = await render(<AutoForwardTab />);
+
+    expect(
+      view.querySelectorAll("[data-testid='forwarding_rule_icon']"),
+    ).toHaveLength(1);
+    expect(
+      view.querySelector("button[aria-label='common.remove']"),
+    ).toBeTruthy();
+    expect(view.querySelector("button[aria-label='common.delete']")).toBeNull();
+  });
+});
+
+describe("forwarding rule layout", () => {
+  async function render_list(kind: "desktop" | "mobile") {
+    list_forwarding_rules.mockResolvedValue({ data: [make_rule()] });
+
+    return render(
+      kind === "desktop" ? <AutoForwardSection /> : <AutoForwardTab />,
+    );
+  }
+
+  it.each(["desktop", "mobile"] as const)(
+    "puts the state badge before the copy badge on %s",
+    async (kind) => {
+      const view = await render_list(kind);
+      const text = view.textContent ?? "";
+      const state = text.indexOf("settings.forwarding_pending_verification");
+      const copy = text.indexOf("settings.keeps_copy");
+
+      expect(state).toBeGreaterThan(-1);
+      expect(copy).toBeGreaterThan(state);
+    },
+  );
+
+  it.each(["desktop", "mobile"] as const)(
+    "isolates the conditions and each address on %s",
+    async (kind) => {
+      const view = await render_list(kind);
+      const addresses = Array.from(view.querySelectorAll("bdi[dir='ltr']")).map(
+        (element) => element.textContent,
+      );
+
+      expect(addresses).toEqual(make_rule().forward_to);
+      expect(view.querySelector("p > bdi:not([dir])")).toBeTruthy();
+    },
+  );
+
+  it("uses the rule card text color for mobile details", async () => {
+    list_forwarding_rules.mockResolvedValue({
+      data: [make_rule({ forwarded_count: 3 })],
+    });
+
+    const view = await render(<AutoForwardTab />);
+    const details = Array.from(view.querySelectorAll("p")).filter(
+      (element) =>
+        element.querySelector("bdi") ||
+        /forwarded_count|awaiting_verification/.test(element.textContent ?? ""),
+    );
+
+    expect(details).toHaveLength(3);
+    for (const element of details) {
+      expect(element.className).toContain("text-txt-secondary");
+      expect(element.className).not.toContain("--mobile-text-muted");
+    }
   });
 });

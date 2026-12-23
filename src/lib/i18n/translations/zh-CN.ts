@@ -6085,8 +6085,13 @@ export const zh_CN = {
     this_account: "此账户",
     storage_limit_reached: "已达存储上限",
     auto_forward_title: "自动转发",
+    forwarding_conditions_newer:
+      "此规则使用了当前应用版本不支持的筛选条件。要更改筛选条件，请刷新或更新应用。",
     forwarding_conditions_unreadable:
-      "无法读取这些条件，因此此规则不会转发邮件。请编辑或删除此规则。",
+      "无法读取这些条件，因此此规则不会转发邮件。请编辑或移除此规则。",
+    forwarding_unreadable_badge: "未在转发",
+    forwarding_addresses_changed:
+      "此规则还会转发到此处未显示的地址。请刷新，然后重新编辑规则。",
     forwarding_failed_badge: "未送达",
     forwarding_failed_encryption:
       "已开启要求加密，但 {{ address }} 没有 PGP 密钥，因此邮件不会被转发。请在加密设置中关闭要求加密，或添加收件人的公钥。",
@@ -6116,7 +6121,7 @@ export const zh_CN = {
     forwarding_send_rejected:
       "{{ address }} 的邮件服务器拒绝了确认邮件。请检查地址后重新发送。",
     auto_forward_description:
-      "根据条件自动将收件转发到其他地址。转发规则评估邮件头（发件人、收件人、主题），不访问邮件内容。",
+      "根据条件自动将收件转发到其他地址。Aster 的服务器会在邮件到达时进行检查，条件可以包括邮件正文和附件详情。此检查不会存储或记录您的邮件内容，也无法读取端到端加密邮件的内容。",
     add_rule: "添加规则",
     edit_forwarding_rule: "编辑转发规则",
     create_forwarding_rule: "创建转发规则",
@@ -6439,7 +6444,7 @@ export const zh_CN = {
     vacation_reply_delete: "删除",
     vacation_reply_delete_title: "删除假期回复？",
     vacation_reply_delete_message: "假期回复及其时间安排将被删除。",
-    delete_forwarding_rule_title: "删除转发规则？",
+    delete_forwarding_rule_title: "移除转发规则？",
     delete_forwarding_rule_message: "符合此规则的邮件将不再转发。",
     vacation_reply_empty: "未配置自动回复",
     vacation_reply_saved: "自动回复已保存",
