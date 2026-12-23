@@ -107,6 +107,7 @@ const EXACT_DOMAINS = new Set([
   "uol.com.br",
   "bol.com.br",
   "terra.com.br",
+  "aster.me",
   "astermail.org",
   "aster.cx",
   "astermail.me",

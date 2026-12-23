@@ -2531,8 +2531,9 @@ export const en: Translations = {
     fam_welcome_step1_desc:
       "Everyone in your family gets their own private, encrypted inbox, separate from yours.",
     fam_welcome_step1_point1:
-      "Each member gets their own @astermail.org address",
-    fam_welcome_step1_point2: "Members can't see each other's email",
+      "Each member gets their own @{{domain}} address",
+    fam_welcome_step1_point2:
+      "Members can't see each other's email",
     fam_welcome_step1_point3: "Post-quantum encryption between Aster accounts",
     fam_welcome_step2_title: "One storage pool, you control it",
     fam_welcome_step2_desc:
@@ -5493,7 +5494,7 @@ export const en: Translations = {
     plan_tip_reverse_alias:
       "Reply to any email without revealing your real address.",
     plan_tip_alias_directory:
-      "Mail sent to anything.key@astermail.org creates a new alias automatically.",
+      "Mail sent to anything.key@{{domain}} creates a new alias automatically.",
     plan_tip_instant_alias_delete:
       "Delete aliases and expire ghost aliases right away. Supernova skips the 30-day wait.",
     plan_tip_zero_knowledge:
@@ -6871,6 +6872,8 @@ export const en: Translations = {
     address_change_name_placeholder: "yourname",
     primary_address_info:
       "Supernova and Family plans let you change your address once every 30 days. Your old address stays yours: it keeps receiving mail and it still signs you in.",
+    primary_address_info_new_domain:
+      "If you joined before aster.me launched, you can change your address to aster.me once for free, on any plan. Supernova and Family plans let you change your address once every 30 days. Your old address stays yours: it keeps receiving mail and it still signs you in.",
     address_change_checking: "Checking availability",
     address_change_available: "{{email}} is available",
     address_change_unavailable: "{{email}} is not available",
@@ -6916,6 +6919,11 @@ export const en: Translations = {
       "You changed your address in the past 30 days, so you cannot change it again yet.",
     address_change_once_unknown:
       "After this change, you can change again in 30 days.",
+    address_change_free_title: "Your move to aster.me is free",
+    address_change_free_body:
+      "You can do this once, on any plan. Later changes follow your plan's limit.",
+    address_change_free_info:
+      "You can change your address to aster.me once for free, on any plan. Your old address stays yours: it keeps receiving mail and it still signs you in.",
     address_change_password_wrong: "That password is not correct.",
     address_change_not_eligible: "You cannot change your address right now.",
     address_change_too_many_requests:
@@ -9891,7 +9899,7 @@ export const en: Translations = {
     alias_relay_mode_updated: "Delivery mode updated",
     alias_directories_title: "Directories",
     alias_directories_info:
-      "Choose a keyword, and mail sent to anything.keyword@astermail.org creates a new alias automatically, without opening the app. Use it to sign up for services without making up a new address each time.",
+      "Choose a keyword, and mail sent to anything.keyword@{{domain}} creates a new alias automatically, without opening the app. Use it to sign up for services without making up a new address each time.",
     alias_directories_description:
       "Create a directory, then use any address ending in its directory key. Aster automatically creates an alias when that address receives its first email.",
     alias_directories_empty: "No directories yet.",
@@ -10453,27 +10461,27 @@ export const en: Translations = {
     not_synced_tooltip: "This account hasn’t synced yet.",
     offer_modal_action: "Claim this offer",
     offer_modal_badge: "{{percent}}% off",
-    offer_modal_dismiss: "Not now",
     new_domain_title: "Welcome to aster.me",
+    new_domain_keep_title: "Your address keeps working",
+    new_domain_move_title: "Move to aster.me for free",
+    new_domain_move_action: "Change your address",
+    new_domain_cx_title: "aster.cx stays yours",
+    new_domain_terms_title: "Updated Terms of Service",
+    new_domain_terms_action: "Read the terms",
+    new_domain_support_title: "Support the move",
+    offer_modal_dismiss: "Not now",
     new_domain_intro:
       "aster.me is the new main domain for Aster Mail. You can sign in at mail.aster.me or app.astermail.org and see the same mailbox.",
-    new_domain_keep_title: "Your address keeps working",
     new_domain_keep_body:
       "Nothing changes for {{address}}. You can keep using it to send and receive mail, and you don’t need to tell your contacts or update your accounts.",
-    new_domain_move_title: "Move to aster.me for free",
     new_domain_move_body:
       "Your name is held for you. You can change your primary address to {{address}} once, on any plan, and keep your old address.",
     new_domain_move_body_any:
       "You can change your primary address to an available name on aster.me once, on any plan, and keep your old address.",
-    new_domain_move_action: "Change your address",
-    new_domain_cx_title: "aster.cx stays yours",
     new_domain_cx_body:
       "Your account keeps full use of aster.cx. For new accounts, aster.cx aliases need a paid plan.",
-    new_domain_terms_title: "Updated Terms of Service",
     new_domain_terms_body:
       "We’re updating our Terms of Service along with our new website. The updated terms cover every Aster product and domain, including aster.me.",
-    new_domain_terms_action: "Read the terms",
-    new_domain_support_title: "Support the move",
     new_domain_support_body:
       "Aster invested {{amount}} in this domain. If you want to support Aster, choose a paid plan.",
     new_domain_support_paid:
@@ -10551,6 +10559,8 @@ export const en: Translations = {
       "Set a date after which an email deletes itself from the recipient’s view.",
     plan_tip_extra_alias_domains:
       "Create aliases on extra Aster domains, not only astermail.org.",
+    plan_tip_extra_alias_domains_new_domain:
+      "Create aliases on extra Aster domains, not only aster.me and astermail.org.",
     plan_tip_folder_auto_clean:
       "Delete anything older than the age you set, folder by folder.",
     plan_tip_sub_scanner:
@@ -12697,6 +12707,8 @@ export const en: Translations = {
     try_again: "Try again.",
     sign_in_domain_unsupported:
       "Sign in with the astermail.org or aster.cx address you registered with. Addresses on your own domain reach the same account.",
+    sign_in_domain_unsupported_new_domain:
+      "Sign in with the aster.me, astermail.org, or aster.cx address you registered with. Addresses on your own domain reach the same account.",
     invalid_username: "Enter a username between 3 and 40 characters.",
     enter_password: "Enter your password to continue.",
     password_too_long: "This password is too long. Use a shorter one.",
@@ -12888,6 +12900,8 @@ export const en: Translations = {
     domain_too_long: "This domain is too long. Use a shorter one.",
     domain_reserved:
       "You can't use astermail.org or aster.cx here. Use another domain you own.",
+    domain_reserved_new_domain:
+      "You can't use aster.me, astermail.org, or aster.cx here. Use another domain you own.",
     domain_invalid_format: "Enter a valid domain.",
     domain_www_prefix: "Enter your domain without www.",
     domain_invalid_label:
@@ -13467,7 +13481,7 @@ export const en: Translations = {
     address_placeholder: "family",
     empty_title: "No shared mailboxes yet",
     empty_desc:
-      "Create an address like family@astermail.org that everyone in your family can read and send from, with no extra password needed.",
+      "Create an address like family@{{domain}} that everyone in your family can read and send from, with no extra password needed.",
     frozen: "Frozen",
     rotation_needed: "Update access",
     rotation_explainer:

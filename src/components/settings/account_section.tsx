@@ -40,6 +40,8 @@ import { Button } from "@/components/ui/button";
 import { ChangePrimaryAddressModal } from "@/components/settings/change_primary_address_modal";
 import { DisplayAddressSetting } from "@/components/settings/display_address_setting";
 import {
+  can_open_address_change,
+  has_free_address_move,
   load_primary_address_eligibility,
   primary_address_eligibility_failed,
   PRIMARY_ADDRESS_FEATURE_KEY,
@@ -122,6 +124,7 @@ import { MAX_DISPLAY_NAME_LENGTH } from "@/services/sanitize";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { is_email_shape } from "@/lib/email_shape";
 import { marketing_url } from "@/lib/site_hosts";
+import { domain_copy_key } from "@/lib/domain_copy";
 
 function mask_email(email: string): string {
   const [local, domain] = email.split("@");
@@ -410,9 +413,10 @@ export function AccountSection() {
   }, []);
 
   const can_change_address = !!address_eligibility;
+  const address_change_open = can_open_address_change(address_eligibility);
   const address_plan_locked =
     !!address_eligibility &&
-    !address_eligibility.eligible &&
+    !address_change_open &&
     address_eligibility.reason === "plan";
 
   const address_cooldown_date = (() => {
@@ -425,7 +429,7 @@ export function AccountSection() {
   })();
 
   const address_lock_message = (() => {
-    if (!address_eligibility || address_eligibility.eligible) return null;
+    if (!address_eligibility || address_change_open) return null;
 
     switch (address_eligibility.reason) {
       case "plan":
@@ -810,7 +814,11 @@ export function AccountSection() {
               {t("settings.primary_address_label")}
               {can_change_address && (
                 <InfoPopover
-                  description={t("settings.primary_address_info")}
+                  description={t(
+                    has_free_address_move(address_eligibility)
+                      ? "settings.address_change_free_info"
+                      : domain_copy_key("settings.primary_address_info"),
+                  )}
                   title={t("settings.primary_address_label")}
                 />
               )}
@@ -845,7 +853,7 @@ export function AccountSection() {
                       address_plan_locked ? "text-txt-muted" : undefined
                     }
                     disabled={
-                      !address_eligibility?.eligible && !address_plan_locked
+                      !address_change_open && !address_plan_locked
                     }
                     onClick={() => {
                       if (address_plan_locked) {
@@ -868,7 +876,7 @@ export function AccountSection() {
                     {t("settings.change_address")}
                   </DropdownMenuItem>
                 )}
-                {can_change_address && !address_eligibility?.eligible && (
+                {can_change_address && !address_change_open && (
                   <p className="px-2 py-1.5 text-xs text-txt-muted">
                     {address_lock_message}
                   </p>

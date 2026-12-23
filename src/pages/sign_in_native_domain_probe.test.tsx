@@ -168,7 +168,7 @@ describe("SignInPage domain probing on a native client", () => {
     container = null;
   });
 
-  it("spends one login attempt and points at the address instead of probing the second domain", async () => {
+  it("spends one login attempt and shows the neutral wrong credentials text", async () => {
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -192,9 +192,12 @@ describe("SignInPage domain probing on a native client", () => {
     });
 
     expect(login_user_mock).toHaveBeenCalledTimes(1);
-    expect(set_error_mock).toHaveBeenCalledWith(
+    expect(login_user_mock).toHaveBeenCalledWith(
+      expect.objectContaining({ sign_in_group: undefined }),
+    );
+    expect(set_error_mock).toHaveBeenCalledWith("errors.invalid_credentials");
+    expect(set_error_mock).not.toHaveBeenCalledWith(
       "errors.sign_in_domain_unsupported",
     );
-    expect(set_error_mock).not.toHaveBeenCalledWith("Invalid credentials");
   });
 });

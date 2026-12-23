@@ -47,6 +47,7 @@ import { sender_logo_class } from "@/lib/logo_tone";
 import { is_personal_mail_domain } from "@/lib/personal_mail_domains";
 
 const ASTER_DOMAINS = new Set([
+  "aster.me",
   "astermail.org",
   "aster.cx",
   "astermail.me",

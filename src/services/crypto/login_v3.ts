@@ -182,6 +182,7 @@ export interface LoginV3Request {
   remember_me?: boolean;
   captcha_token?: string;
   client_platform?: string;
+  sign_in_group?: string;
 }
 
 interface LoginV3StartResponse {
@@ -233,6 +234,7 @@ export async function sign_in_v3<T>(
         remember_me: request.remember_me,
         captcha_token: request.captcha_token,
         client_platform: request.client_platform,
+        sign_in_group: request.sign_in_group,
       },
     );
 

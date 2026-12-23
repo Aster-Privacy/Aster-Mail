@@ -51,6 +51,18 @@ import {
   clear_pending_login_enrollment,
   derive_sign_in_proof,
 } from "@/services/crypto/login_proof";
+import { domain_copy_key } from "@/lib/domain_copy";
+import {
+  is_new_domain_live,
+  primary_address_domains,
+  to_account_domain,
+  type SignupDomain,
+} from "@/lib/mail_domains";
+import {
+  create_sign_in_group,
+  order_sign_in_domains,
+} from "@/services/sign_in_attempts";
+import { declared_native_platform } from "@/services/api/client/helpers";
 
 type MobileSignInHandlerParams = Pick<
   ReturnType<typeof use_mobile_sign_in>,
@@ -69,6 +81,9 @@ type MobileSignInHandlerParams = Pick<
   | "password"
   | "set_password"
   | "email_domain"
+  | "set_email_domain"
+  | "is_domain_explicit"
+  | "set_is_domain_explicit"
   | "remember_me"
   | "set_is_loading"
   | "error"
@@ -104,6 +119,9 @@ export function build_mobile_sign_in_handlers(
     password,
     set_password,
     email_domain,
+    set_email_domain,
+    is_domain_explicit,
+    set_is_domain_explicit,
     remember_me,
     set_is_loading,
     set_error,
@@ -158,14 +176,11 @@ export function build_mobile_sign_in_handlers(
           .trim()
       : "";
     const clean_username = sanitize_username(raw_local);
-    const final_domain =
-      typed_domain === "astermail.org" || typed_domain === "aster.cx"
-        ? typed_domain
-        : email_domain;
+    const final_domain = to_account_domain(typed_domain) ?? email_domain;
 
     if (typed_domain && final_domain !== typed_domain) {
       await timing_safe_delay();
-      set_error(t("errors.sign_in_domain_unsupported"));
+      set_error(t(domain_copy_key("errors.sign_in_domain_unsupported")));
 
       return;
     }
@@ -188,19 +203,36 @@ export function build_mobile_sign_in_handlers(
       return;
     }
 
-    const email = `${clean_username}@${final_domain}`;
+    let candidates: SignupDomain[] = [final_domain];
+
+    if (!typed_domain && !is_domain_explicit && is_new_domain_live()) {
+      candidates = [
+        final_domain,
+        ...primary_address_domains().filter(
+          (domain) => domain !== final_domain,
+        ),
+      ];
+    }
 
     if (is_adding_account) {
-      const normalized = email.toLowerCase();
-      const existing = accounts.find((a) =>
-        same_address_ignoring_dots(a.user.email, normalized),
-      );
+      const current_account_id = await get_current_account_id();
 
-      if (
-        existing &&
-        existing.id !== reauth_account_id &&
-        existing.id !== (await get_current_account_id())
-      ) {
+      candidates = candidates.filter((candidate) => {
+        const existing = accounts.find((a) =>
+          same_address_ignoring_dots(
+            a.user.email,
+            `${clean_username}@${candidate}`.toLowerCase(),
+          ),
+        );
+
+        return (
+          !existing ||
+          existing.id === reauth_account_id ||
+          existing.id === current_account_id
+        );
+      });
+
+      if (candidates.length === 0) {
         await timing_safe_delay();
         set_error(t("errors.account_already_added"));
 
@@ -208,72 +240,126 @@ export function build_mobile_sign_in_handlers(
       }
     }
 
+    candidates = order_sign_in_domains(
+      clean_username,
+      candidates,
+      [
+        ...accounts.filter((a) => a.id === reauth_account_id),
+        ...accounts.filter((a) => a.id !== reauth_account_id),
+      ].map((a) => a.user.email),
+    );
+
+    if (declared_native_platform() !== null) {
+      candidates = candidates.slice(0, 1);
+    }
+
+    const sign_in_group = create_sign_in_group(candidates.length);
+
     set_is_loading(true);
     set_status(t("auth.authenticating"));
 
     const start_time = Date.now();
 
     try {
-      const user_hash = await hash_email(email);
+      let response: Awaited<ReturnType<typeof login_user>> | null = null;
+      let signed_in_password = password;
+      let attempt_token = captcha_token;
 
-      guard_gate.set_guard_user_hash(user_hash);
+      for (const [index, candidate] of candidates.entries()) {
+        if (index > 0 && TURNSTILE_SITE_KEY) {
+          set_status(t("auth.authenticating"));
+          attempt_token = (await turnstile_ref.current?.refresh()) || "";
 
-      set_status(t("auth.fetching_auth_data"));
-      const salt_response = await get_user_salt({ user_hash });
+          if (!attempt_token) {
+            set_error(t("auth.captcha_load_failed"));
+            set_is_loading(false);
+            set_captcha_token("");
+            turnstile_ref.current?.reset();
 
-      if (salt_response.error || !salt_response.data) {
-        const elapsed = Date.now() - start_time;
-        const min_time = 500;
-
-        if (elapsed < min_time) {
-          await new Promise((resolve) =>
-            setTimeout(resolve, min_time - elapsed),
-          );
+            return;
+          }
         }
-        set_error(salt_response.error || t("errors.account_not_found"));
+
+        const user_hash = await hash_email(`${clean_username}@${candidate}`);
+
+        guard_gate.set_guard_user_hash(user_hash);
+
+        set_status(t("auth.fetching_auth_data"));
+        const salt_response = await get_user_salt({ user_hash });
+
+        if (salt_response.error || !salt_response.data) {
+          const elapsed = Date.now() - start_time;
+          const min_time = 500;
+
+          if (elapsed < min_time) {
+            await new Promise((resolve) =>
+              setTimeout(resolve, min_time - elapsed),
+            );
+          }
+          set_error(salt_response.error || t("errors.account_not_found"));
+          set_is_loading(false);
+          set_captcha_token("");
+          turnstile_ref.current?.reset();
+
+          return;
+        }
+
+        const salt_data = salt_response.data;
+        const salt = base64_to_array(salt_data.salt);
+        const outcome = await try_password_forms(
+          password,
+          async (form) => {
+            const password_hash = await derive_sign_in_proof(
+              form,
+              salt,
+              salt_data.kdf_version,
+              user_hash,
+              salt_data,
+            );
+
+            set_status(t("auth.verifying_credentials"));
+            const result = await login_user({
+              user_hash,
+              password_hash,
+              remember_me,
+              captcha_token: attempt_token || undefined,
+              is_adding_account,
+              sign_in_group,
+            });
+
+            if (result.error) clear_pending_login_enrollment();
+
+            return result;
+          },
+          async () => {
+            if (!TURNSTILE_SITE_KEY) return true;
+            attempt_token = (await turnstile_ref.current?.refresh()) || "";
+
+            return attempt_token !== "";
+          },
+        );
+
+        response = outcome.response;
+        signed_in_password = outcome.password;
+
+        if (
+          !response.error ||
+          response.server_code !== "INVALID_CREDENTIALS" ||
+          index === candidates.length - 1
+        ) {
+          if (!response.error && candidate !== email_domain) {
+            set_email_domain(candidate);
+            set_is_domain_explicit(true);
+          }
+          break;
+        }
+      }
+
+      if (!response) {
         set_is_loading(false);
-        set_captcha_token("");
-        turnstile_ref.current?.reset();
 
         return;
       }
-
-      const salt_data = salt_response.data;
-      const salt = base64_to_array(salt_data.salt);
-      let attempt_token = captcha_token;
-      const outcome = await try_password_forms(
-        password,
-        async (form) => {
-          const password_hash = await derive_sign_in_proof(
-            form,
-            salt,
-            salt_data.kdf_version,
-            user_hash,
-            salt_data,
-          );
-
-          set_status(t("auth.verifying_credentials"));
-          const result = await login_user({
-            user_hash,
-            password_hash,
-            remember_me,
-            captcha_token: attempt_token || undefined,
-            is_adding_account,
-          });
-
-          if (result.error) clear_pending_login_enrollment();
-
-          return result;
-        },
-        async () => {
-          if (!TURNSTILE_SITE_KEY) return true;
-          attempt_token = (await turnstile_ref.current?.refresh()) || "";
-
-          return attempt_token !== "";
-        },
-      );
-      const response = outcome.response;
-      const signed_in_password = outcome.password;
 
       if (response.error) {
         const elapsed = Date.now() - start_time;

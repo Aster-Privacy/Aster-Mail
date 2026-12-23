@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 
 vi.mock("@/stores/upgrade_store", () => ({
   show_plan_limit_upgrade: vi.fn(),
@@ -31,6 +31,14 @@ import {
   is_alias_domain_plan_error,
   is_alias_limit_error,
 } from "./feature_lock";
+
+afterEach(() => vi.unstubAllEnvs());
+
+const count_limit = {
+  error: "You have reached your plan limit",
+  server_code: "PLAN_LIMIT_EXCEEDED",
+  details: { resource: "email aliases" },
+};
 
 const plan_limit = {
   error: "Upgrade your plan to create aliases on it",
@@ -65,5 +73,32 @@ describe("alias create error classification", () => {
     expect(
       is_alias_limit_error({ error: "Conflict", server_code: "CONFLICT" }),
     ).toBe(false);
+  });
+});
+
+describe("aster.cx alias errors", () => {
+  it("shows the plan message for a refused aster.cx alias after launch", () => {
+    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "true");
+
+    expect(is_alias_domain_plan_error(plan_limit, "aster.cx", false)).toBe(true);
+    expect(is_alias_limit_error(plan_limit, "aster.cx", false)).toBe(false);
+  });
+
+  it("keeps the alias count limit for aster.cx after launch", () => {
+    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "true");
+
+    expect(is_alias_domain_plan_error(count_limit, "aster.cx", false)).toBe(
+      false,
+    );
+    expect(is_alias_limit_error(count_limit, "aster.cx", false)).toBe(true);
+  });
+
+  it("treats aster.cx as a standard domain before launch", () => {
+    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "");
+
+    expect(is_alias_domain_plan_error(plan_limit, "aster.cx", false)).toBe(
+      false,
+    );
+    expect(is_alias_limit_error(plan_limit, "aster.cx", false)).toBe(true);
   });
 });

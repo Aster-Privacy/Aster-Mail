@@ -48,8 +48,14 @@ export function primary_address_domains(): readonly SignupDomain[] {
     : [LEGACY_MAIN_DOMAIN, SHORT_DOMAIN];
 }
 
+export const ACCOUNT_DOMAINS: readonly SignupDomain[] = [
+  NEW_MAIN_DOMAIN,
+  LEGACY_MAIN_DOMAIN,
+  SHORT_DOMAIN,
+];
+
 export function is_account_domain(raw: unknown): raw is SignupDomain {
-  return primary_address_domains().some((domain) => domain === raw);
+  return ACCOUNT_DOMAINS.some((domain) => domain === raw);
 }
 
 export function to_account_domain(raw: unknown): SignupDomain | null {
@@ -59,12 +65,7 @@ export function to_account_domain(raw: unknown): SignupDomain | null {
 export function changeable_primary_domains(
   offered: readonly string[] | undefined,
 ): readonly string[] {
-  const known: readonly string[] = [
-    NEW_MAIN_DOMAIN,
-    LEGACY_MAIN_DOMAIN,
-    SHORT_DOMAIN,
-  ];
-  const usable = known.filter((domain) => offered?.includes(domain));
+  const usable = ACCOUNT_DOMAINS.filter((domain) => offered?.includes(domain));
 
   return usable.length > 0 ? usable : [LEGACY_MAIN_DOMAIN, SHORT_DOMAIN];
 }

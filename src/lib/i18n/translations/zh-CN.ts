@@ -2414,7 +2414,7 @@ export const zh_CN = {
     fam_welcome_step1_title: "欢迎使用家庭套餐",
     fam_welcome_step1_desc:
       "家庭中的每个人都拥有自己私密、加密的收件箱，与您的收件箱相互独立。",
-    fam_welcome_step1_point1: "每位成员都有自己的 @astermail.org 地址",
+    fam_welcome_step1_point1: "每位成员都有自己的 @{{domain}} 地址",
     fam_welcome_step1_point2: "成员之间无法查看彼此的邮件",
     fam_welcome_step1_point3: "Aster 账户之间采用后量子加密",
     fam_welcome_step2_title: "一个存储池，由您掌控",
@@ -3240,9 +3240,9 @@ export const zh_CN = {
     alias_relay_mode_updated: "投递模式已更新",
     alias_directories_title: "目录",
     alias_directories_info:
-      "选择一个关键词后，发往 anything.关键词@astermail.org 的邮件会自动创建一个新别名，无需打开应用。用它注册各类服务，就不必每次都想一个新地址。",
+      "选择一个关键词后，发往 anything.关键词@{{domain}} 的邮件会自动创建一个新别名，无需打开应用。用它注册各类服务，就不必每次都想一个新地址。",
     alias_directories_description:
-      "发往 anything.<key>@astermail.org 的邮件会自动为您创建一个别名。",
+      "发往 anything.<key>@{{domain}} 的邮件会自动为您创建一个别名。",
     alias_directories_empty: "暂无目录。",
     alias_directory_key_label: "目录关键词",
     alias_directory_key_placeholder: "shopping",
@@ -5170,6 +5170,8 @@ export const zh_CN = {
     address_change_name_placeholder: "yourname",
     primary_address_info:
       "Supernova 和 Family 方案允许您每 30 天更改一次地址。旧地址仍然属于您：它会继续接收邮件，也仍可用于登录。",
+    primary_address_info_new_domain:
+      "如果您在 aster.me 推出之前注册，则在任何套餐中都可以免费将地址更改为 aster.me 一次。Supernova 和 Family 方案允许您每 30 天更改一次地址。旧地址仍然属于您：它会继续接收邮件，也仍可用于登录。",
     address_change_checking: "正在检查可用性",
     address_change_available: "{{email}} 可以使用",
     address_change_unavailable: "{{email}} 不可使用",
@@ -5208,6 +5210,10 @@ export const zh_CN = {
     address_change_locked_cooldown_unknown:
       "您在过去 30 天内更改过地址，因此暂时无法再次更改。",
     address_change_once_unknown: "本次更改后，您可以在 30 天后再次更改。",
+    address_change_free_title: "迁移到 aster.me 免费",
+    address_change_free_body: "在任何套餐中，您都可以进行一次。之后的更改遵循您套餐的限制。",
+    address_change_free_info:
+      "在任何套餐中，您都可以免费将地址更改为 aster.me 一次。旧地址仍然属于您：它会继续接收邮件，也仍可用于登录。",
     address_change_password_wrong: "密码不正确。",
     address_change_not_eligible: "您目前无法更改地址。",
     address_change_too_many_requests:
@@ -6892,7 +6898,7 @@ export const zh_CN = {
       "按发件人或主题，为每个别名拦截邮件或将其移至废纸篓。",
     plan_tip_reverse_alias: "回复任何邮件，而不暴露您的真实地址。",
     plan_tip_alias_directory:
-      "发往 anything.key@astermail.org 的邮件会自动创建新别名。",
+      "发往 anything.key@{{domain}} 的邮件会自动创建新别名。",
     plan_tip_instant_alias_delete:
       "立即删除别名并让隐身别名过期。Supernova 可跳过 30 天的等待期。",
     plan_tip_zero_knowledge:
@@ -7307,27 +7313,27 @@ export const zh_CN = {
       "使用加密货币一次性付款。付款在链上确认后，余额会入账。",
     offer_modal_action: "领取优惠",
     offer_modal_badge: "{{percent}}% 折扣",
-    offer_modal_dismiss: "暂不",
     new_domain_title: "欢迎使用 aster.me",
+    new_domain_keep_title: "您的地址仍可使用",
+    new_domain_move_title: "免费迁移到 aster.me",
+    new_domain_move_action: "更改地址",
+    new_domain_cx_title: "aster.cx 仍归您使用",
+    new_domain_terms_title: "服务条款更新",
+    new_domain_terms_action: "阅读条款",
+    new_domain_support_title: "支持此次迁移",
+    offer_modal_dismiss: "暂不",
     new_domain_intro:
       "aster.me 是 Aster Mail 新的主域名。您可以通过 mail.aster.me 或 app.astermail.org 登录，看到的是同一个邮箱。",
-    new_domain_keep_title: "您的地址仍可使用",
     new_domain_keep_body:
       "{{address}} 不会有任何变化。您可以继续用它收发邮件，无需通知联系人，也无需更新账户。",
-    new_domain_move_title: "免费迁移到 aster.me",
     new_domain_move_body:
       "您的名称已为您保留。在任何套餐中，您都可以将主地址更改为 {{address}} 一次，并保留旧地址。",
     new_domain_move_body_any:
       "在任何套餐中，您都可以将主地址更改为 aster.me 上的可用名称一次，并保留旧地址。",
-    new_domain_move_action: "更改地址",
-    new_domain_cx_title: "aster.cx 仍归您使用",
     new_domain_cx_body:
       "您的账户可以继续完整使用 aster.cx。新账户需要付费套餐才能使用 aster.cx 别名。",
-    new_domain_terms_title: "服务条款更新",
     new_domain_terms_body:
       "随着新网站上线，我们将更新服务条款。更新后的条款涵盖 Aster 的所有产品和域名，包括 aster.me。",
-    new_domain_terms_action: "阅读条款",
-    new_domain_support_title: "支持此次迁移",
     new_domain_support_body:
       "Aster 为此域名投入了 {{amount}}。如果您想支持 Aster，请选择付费套餐。",
     new_domain_support_paid:
@@ -7399,6 +7405,8 @@ export const zh_CN = {
     plan_tip_expiration: "设定一个日期，到期后邮件会从收件人处自动删除。",
     plan_tip_extra_alias_domains:
       "在更多 Aster 域名上创建别名，而不只是 astermail.org。",
+    plan_tip_extra_alias_domains_new_domain:
+      "在更多 Aster 域名上创建别名，而不只是 aster.me 和 astermail.org。",
     plan_tip_folder_auto_clean: "按文件夹删除超过您设定期限的邮件。",
     plan_tip_sub_scanner:
       "找出您订阅过的每一份邮件通讯和服务，在一个地方统一退订。",
@@ -11550,6 +11558,8 @@ export const zh_CN = {
     try_again: "请重试。",
     sign_in_domain_unsupported:
       "请使用注册时的 astermail.org 或 aster.cx 地址登录。您自有域名的地址指向同一个账户。",
+    sign_in_domain_unsupported_new_domain:
+      "请使用注册时的 aster.me、astermail.org 或 aster.cx 地址登录。您自有域名的地址指向同一个账户。",
     invalid_username: "请输入 3 到 40 个字符的用户名。",
     enter_password: "请输入密码以继续。",
     password_too_long: "此密码太长。请使用较短的密码。",
@@ -11752,6 +11762,8 @@ export const zh_CN = {
     domain_too_long: "此域名太长。请使用较短的域名。",
     domain_reserved:
       "此处不能使用 astermail.org 或 aster.cx。请使用您拥有的其他域名。",
+    domain_reserved_new_domain:
+      "此处不能使用 aster.me、astermail.org 或 aster.cx。请使用您拥有的其他域名。",
     domain_invalid_format: "请输入有效的域名。",
     domain_www_prefix: "请输入不带 www 的域名。",
     domain_invalid_label: "此域名的某一段太长或太短。请检查域名后重试。",
@@ -12253,7 +12265,7 @@ export const zh_CN = {
     address_placeholder: "家庭",
     empty_title: "还没有共享邮箱",
     empty_desc:
-      "创建一个像 family@astermail.org 这样的地址，全家人无需额外密码即可共同收发邮件。",
+      "创建一个像 family@{{domain}} 这样的地址，全家人无需额外密码即可共同收发邮件。",
     frozen: "已冻结",
     rotation_needed: "更新访问权限",
     rotation_explainer:

@@ -25,6 +25,7 @@
 // automatically - e.g. "e.linkedin.com" matches "linkedin.com".
 
 export const ASTER_DOMAIN_SUFFIXES: readonly string[] = [
+  "aster.me",
   "astermail.org",
   "aster.cx",
   "astermail.me",

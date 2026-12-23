@@ -26,6 +26,7 @@ import {
   score_search_fields,
   type PreparedSearchFields,
 } from "@/components/settings/settings_search_match";
+import { default_signup_domain } from "@/lib/mail_domains";
 
 export type TranslationLookup = (key: string) => string | undefined;
 
@@ -59,7 +60,9 @@ function collect(lookups: TranslationLookup[], key: string | undefined) {
   const values: string[] = [];
 
   for (const lookup of lookups) {
-    const value = lookup(key);
+    const value = lookup(key)?.replace(/\{\{domain\}\}/g, () =>
+      default_signup_domain(),
+    );
 
     if (value && !values.includes(value)) values.push(value);
   }

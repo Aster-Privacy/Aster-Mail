@@ -39,6 +39,8 @@ import { IslandRow, IslandSection, IslandSections } from "@aster/ui";
 import { AsterMarkIcon } from "@/components/common/aster_mark_icon";
 import { InfoPopover } from "@/components/ui/info_popover";
 import { use_i18n } from "@/lib/i18n/context";
+import { domain_copy_key } from "@/lib/domain_copy";
+import { default_signup_domain } from "@/lib/mail_domains";
 
 type TranslateFunction = (
   key: TranslationKey,
@@ -473,7 +475,7 @@ export function get_plan_comparison_rows(
     {
       category: aliases,
       label: t("settings.feature_extra_alias_domains"),
-      tip: t("settings.plan_tip_extra_alias_domains"),
+      tip: t(domain_copy_key("settings.plan_tip_extra_alias_domains")),
       free: no,
       star: yes,
       nova: yes,
@@ -526,7 +528,9 @@ export function get_plan_comparison_rows(
     {
       category: aliases,
       label: t("settings.feature_alias_directory"),
-      tip: t("settings.plan_tip_alias_directory"),
+      tip: t("settings.plan_tip_alias_directory", {
+        domain: default_signup_domain(),
+      }),
       free: no,
       star: no,
       nova: yes,

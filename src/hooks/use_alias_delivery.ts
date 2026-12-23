@@ -35,6 +35,7 @@ import {
 } from "@/lib/preferred_sender";
 
 const PROVIDER_DOMAINS = new Set([
+  "aster.me",
   "astermail.org",
   "aster.cx",
   "astermail.me",

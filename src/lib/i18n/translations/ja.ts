@@ -2616,8 +2616,9 @@ export const ja = {
     fam_welcome_step1_desc:
       "家族一人ひとりが、あなたのものとは別の、プライベートで暗号化された受信トレイを持てます。",
     fam_welcome_step1_point1:
-      "各メンバーが自分専用の @astermail.org アドレスを取得",
-    fam_welcome_step1_point2: "メンバー同士のメールは見えません",
+      "各メンバーが自分専用の @{{domain}} アドレスを取得",
+    fam_welcome_step1_point2:
+      "メンバー同士のメールは見えません",
     fam_welcome_step1_point3: "Aster アカウント間の耐量子暗号化",
     fam_welcome_step2_title: "1つのストレージプールを自由に管理",
     fam_welcome_step2_desc:
@@ -3556,9 +3557,9 @@ export const ja = {
     alias_relay_mode_updated: "配信モードを更新しました",
     alias_directories_title: "ディレクトリ",
     alias_directories_info:
-      "キーワードを選ぶと、anything.キーワード@astermail.org 宛のメールで、アプリを開かなくても新しいエイリアスが自動的に作成されます。毎回新しいアドレスを考えずにサービスへ登録できます。",
+      "キーワードを選ぶと、anything.キーワード@{{domain}} 宛のメールで、アプリを開かなくても新しいエイリアスが自動的に作成されます。毎回新しいアドレスを考えずにサービスへ登録できます。",
     alias_directories_description:
-      "anything.<key>@astermail.org 宛のメールが自動的にエイリアスを作成します。",
+      "anything.<key>@{{domain}} 宛のメールが自動的にエイリアスを作成します。",
     alias_directories_empty: "ディレクトリはまだありません。",
     alias_directory_key_label: "ディレクトリキー",
     alias_directory_key_placeholder: "shopping",
@@ -5676,6 +5677,8 @@ export const ja = {
     address_change_name_placeholder: "yourname",
     primary_address_info:
       "Supernova プランと Family プランでは、アドレスを 30 日に 1 回変更できます。以前のアドレスはあなたのものです。引き続きメールを受信し、サインインにも使えます。",
+    primary_address_info_new_domain:
+      "aster.me の提供開始前に登録した場合は、どのプランでも 1 回、アドレスを無料で aster.me に変更できます。Supernova プランと Family プランでは、アドレスを 30 日に 1 回変更できます。以前のアドレスはあなたのものです。引き続きメールを受信し、サインインにも使えます。",
     address_change_checking: "利用できるか確認しています",
     address_change_available: "{{email}} は利用できます",
     address_change_unavailable: "{{email}} は利用できません",
@@ -5721,6 +5724,11 @@ export const ja = {
     address_change_locked_cooldown_unknown:
       "過去 30 日以内にアドレスを変更したため、まだ変更できません。",
     address_change_once_unknown: "この変更のあと、次は 30 日後に変更できます。",
+    address_change_free_title: "aster.me への移行は無料です",
+    address_change_free_body:
+      "どのプランでも 1 回行えます。以降の変更には、ご利用のプランの制限が適用されます。",
+    address_change_free_info:
+      "どのプランでも 1 回、アドレスを無料で aster.me に変更できます。以前のアドレスはあなたのものです。引き続きメールを受信し、サインインにも使えます。",
     address_change_password_wrong: "このパスワードは正しくありません。",
     address_change_not_eligible: "今はアドレスを変更できません。",
     address_change_too_many_requests:
@@ -7659,7 +7667,7 @@ export const ja = {
     plan_tip_reverse_alias:
       "本当のアドレスを明かさずに、どのメールにも返信できます。",
     plan_tip_alias_directory:
-      "anything.key@astermail.org 宛てのメールで、新しいエイリアスが自動的に作成されます。",
+      "anything.key@{{domain}} 宛てのメールで、新しいエイリアスが自動的に作成されます。",
     plan_tip_instant_alias_delete:
       "エイリアスの削除とゴーストエイリアスの失効をすぐに実行できます。Supernova では30日間の削除待機がありません。",
     plan_tip_zero_knowledge:
@@ -8126,27 +8134,27 @@ export const ja = {
       "暗号資産で一度だけ支払います。チェーン上で支払いが確認されるとクレジットが追加されます。",
     offer_modal_action: "この特典を受け取る",
     offer_modal_badge: "{{percent}}% オフ",
-    offer_modal_dismiss: "後で",
     new_domain_title: "aster.me へようこそ",
+    new_domain_keep_title: "現在のアドレスは引き続き使えます",
+    new_domain_move_title: "無料で aster.me に移行",
+    new_domain_move_action: "アドレスを変更",
+    new_domain_cx_title: "aster.cx は引き続き使えます",
+    new_domain_terms_title: "利用規約の更新",
+    new_domain_terms_action: "規約を読む",
+    new_domain_support_title: "移行を応援する",
+    offer_modal_dismiss: "後で",
     new_domain_intro:
       "aster.me は Aster Mail の新しいメインドメインです。mail.aster.me と app.astermail.org のどちらでサインインしても、同じメールボックスが表示されます。",
-    new_domain_keep_title: "現在のアドレスは引き続き使えます",
     new_domain_keep_body:
       "{{address}} は何も変わりません。これまでどおりメールの送受信に使えます。連絡先への通知やアカウントの更新は必要ありません。",
-    new_domain_move_title: "無料で aster.me に移行",
     new_domain_move_body:
       "お使いの名前は確保されています。どのプランでも 1 回、メインアドレスを {{address}} に変更でき、以前のアドレスもそのまま使えます。",
     new_domain_move_body_any:
       "どのプランでも 1 回、メインアドレスを aster.me の利用可能な名前に変更でき、以前のアドレスもそのまま使えます。",
-    new_domain_move_action: "アドレスを変更",
-    new_domain_cx_title: "aster.cx は引き続き使えます",
     new_domain_cx_body:
       "お使いのアカウントでは aster.cx をこれまでどおり利用できます。新しいアカウントで aster.cx エイリアスを使うには有料プランが必要です。",
-    new_domain_terms_title: "利用規約の更新",
     new_domain_terms_body:
       "新しいウェブサイトに合わせて、利用規約を更新します。更新後の規約は、aster.me を含む Aster のすべての製品とドメインを対象とします。",
-    new_domain_terms_action: "規約を読む",
-    new_domain_support_title: "移行を応援する",
     new_domain_support_body:
       "Aster はこのドメインに {{amount}} を投資しました。Aster を応援していただける場合は、有料プランをお選びください。",
     new_domain_support_paid:
@@ -8225,6 +8233,8 @@ export const ja = {
       "指定した日付を過ぎると、受信者側の表示からメールが削除されます。",
     plan_tip_extra_alias_domains:
       "astermail.org 以外の Aster ドメインでもエイリアスを作成できます。",
+    plan_tip_extra_alias_domains_new_domain:
+      "aster.me と astermail.org 以外の Aster ドメインでもエイリアスを作成できます。",
     plan_tip_folder_auto_clean:
       "設定した期間より古いメールを、フォルダごとに削除します。",
     plan_tip_sub_scanner:
@@ -12815,6 +12825,8 @@ export const ja = {
     try_again: "もう一度お試しください。",
     sign_in_domain_unsupported:
       "登録時の astermail.org または aster.cx のアドレスでサインインしてください。独自ドメインのアドレスも同じアカウントに届きます。",
+    sign_in_domain_unsupported_new_domain:
+      "登録時の aster.me、astermail.org、または aster.cx のアドレスでサインインしてください。独自ドメインのアドレスも同じアカウントに届きます。",
     invalid_username: "3 〜 40 文字のユーザー名を入力してください。",
     enter_password: "続行するには、パスワードを入力してください。",
     password_too_long:
@@ -13054,6 +13066,8 @@ export const ja = {
       "このドメインは長すぎます。短いドメインを使用してください。",
     domain_reserved:
       "ここでは astermail.org と aster.cx は使用できません。お持ちの別のドメインを使用してください。",
+    domain_reserved_new_domain:
+      "ここでは aster.me、astermail.org、aster.cx は使用できません。お持ちの別のドメインを使用してください。",
     domain_invalid_format: "有効なドメインを入力してください。",
     domain_www_prefix: "wwwなしでドメインを入力してください。",
     domain_invalid_label:
@@ -13618,7 +13632,7 @@ export const ja = {
     address_placeholder: "family",
     empty_title: "共有メールボックスはまだありません",
     empty_desc:
-      "family@astermail.org のようなアドレスを作成すると、家族全員が追加のパスワードなしで送受信できます。",
+      "family@{{domain}} のようなアドレスを作成すると、家族全員が追加のパスワードなしで送受信できます。",
     frozen: "凍結中",
     rotation_needed: "アクセスを更新",
     rotation_explainer:

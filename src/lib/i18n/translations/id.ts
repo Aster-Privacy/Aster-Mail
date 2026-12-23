@@ -1092,7 +1092,7 @@ const common_id_additional = {
     "Penerima ini memiliki kunci di server kunci publik yang tidak dapat diverifikasi oleh Aster. Untuk mengenkripsi pesan ini ujung ke ujung, klik ikon gembok.",
   click_to_encrypt: "Klik untuk mengenkripsi pesan ini ujung ke ujung",
   click_to_disable_encryption:
-    "Terenkripsi — klik untuk menonaktifkan enkripsi pada pesan ini",
+    "Terenkripsi - klik untuk menonaktifkan enkripsi pada pesan ini",
   encryption_status_unknown: "Status enkripsi tidak tersedia",
   encryption_status_unknown_desc:
     "Kunci penerima ini tidak dapat diperiksa. Coba lagi untuk mengetahui apakah pesan ini dapat dienkripsi ujung ke ujung.",
@@ -3305,7 +3305,9 @@ const settings_id_additional = {
     "Gunakan 3 hingga 40 huruf, angka, atau titik. Alamat tidak boleh diawali atau diakhiri titik, dan titik tidak boleh berurutan.",
   address_change_name_placeholder: "namaanda",
   primary_address_info:
-    "Paket Supernova dan Family memungkinkan Anda mengubah alamat setiap 30 hari. Alamat lama tetap menjadi milik Anda: alamat tersebut tetap menerima email dan tetap dapat digunakan untuk masuk.",
+    "Paket Supernova dan Family memungkinkan Anda mengubah alamat satu kali setiap 30 hari. Alamat lama tetap menjadi milik Anda: alamat tersebut tetap menerima email dan tetap dapat digunakan untuk masuk.",
+  primary_address_info_new_domain:
+    "Jika Anda bergabung sebelum aster.me diluncurkan, Anda dapat mengubah alamat ke aster.me satu kali secara gratis, di paket apa pun. Paket Supernova dan Family memungkinkan Anda mengubah alamat satu kali setiap 30 hari. Alamat lama tetap menjadi milik Anda: alamat tersebut tetap menerima email dan tetap dapat digunakan untuk masuk.",
   address_change_checking: "Memeriksa ketersediaan",
   address_change_available: "{{email}} tersedia",
   address_change_unavailable: "{{email}} tidak tersedia",
@@ -3351,7 +3353,12 @@ const settings_id_additional = {
   address_change_locked_cooldown_unknown:
     "Anda telah mengubah alamat dalam 30 hari terakhir, jadi belum dapat mengubahnya lagi.",
   address_change_once_unknown:
-    "Setelah perubahan ini, Anda dapat mengubah alamat lagi dalam 30 hari.",
+    "Anda dapat mengubah alamat lagi 30 hari setelah perubahan ini.",
+  address_change_free_title: "Kepindahan Anda ke aster.me gratis",
+  address_change_free_body:
+    "Anda dapat melakukannya satu kali, di paket apa pun. Perubahan berikutnya mengikuti batas paket Anda.",
+  address_change_free_info:
+    "Anda dapat mengubah alamat ke aster.me satu kali secara gratis, di paket apa pun. Alamat lama tetap menjadi milik Anda: alamat tersebut tetap menerima email dan tetap dapat digunakan untuk masuk.",
   address_change_password_wrong: "Kata sandi tersebut salah.",
   address_change_not_eligible: "Anda tidak dapat mengubah alamat saat ini.",
   address_change_too_many_requests:
@@ -4547,7 +4554,7 @@ const settings_id_additional = {
     "Anda yakin ingin membatalkan pembayaran untuk domain khusus ini?",
   domain_purchase_cancel_payment_confirm: "Batalkan pembayaran",
   domain_purchase_cancel_payment_keep: "Pertahankan pembayaran",
-  domain_purchase_purchased_lapsed: "Kedaluwarsa — beli lagi",
+  domain_purchase_purchased_lapsed: "Kedaluwarsa - beli lagi",
   domain_purchase_terms_notice:
     "Aster mendaftarkan domain atas nama Anda melalui mitra registrar kami, dan harga perpanjangan selalu ditampilkan sebelum Anda membayar. Jika domain kedaluwarsa, registrar mungkin mengenakan biaya pemulihan untuk mendapatkannya kembali.",
   domain_purchase_terms_aster: "Ketentuan Layanan Aster",
@@ -5380,7 +5387,7 @@ const settings_id_additional = {
   import_invalid_skipped_one:
     "{{count}} pesan tanpa pengirim atau konten dilewati",
   import_folder_hint:
-    "Tidak menemukan beberapa email? Periksa folder Spam dan Terkirim—email yang diimpor mungkin diurutkan ke sana berdasarkan kontennya.",
+    "Tidak menemukan beberapa email? Periksa folder Spam dan Terkirim - email yang diimpor mungkin diurutkan ke sana berdasarkan kontennya.",
   n_failed_count: "{{count}} gagal",
   import_folders_skipped:
     "{{count}} folder tidak dapat dibuat, jadi pesannya ada di kotak masuk Anda.",
@@ -6118,9 +6125,9 @@ const settings_id_additional = {
   alias_relay_mode_updated: "Mode pengiriman diperbarui",
   alias_directories_title: "Direktori",
   alias_directories_info:
-    "Pilih kata kunci. Email yang dikirim ke anything.keyword@astermail.org akan otomatis membuat alias baru tanpa membuka aplikasi. Gunakan fitur ini untuk mendaftar ke layanan tanpa harus membuat alamat baru setiap kali.",
+    "Pilih kata kunci. Email yang dikirim ke anything.keyword@{{domain}} akan otomatis membuat alias baru tanpa membuka aplikasi. Gunakan fitur ini untuk mendaftar ke layanan tanpa harus membuat alamat baru setiap kali.",
   alias_directories_description:
-    "Email ke anything.<key>@astermail.org otomatis membuat alias untuk Anda.",
+    "Email ke anything.<key>@{{domain}} otomatis membuat alias untuk Anda.",
   alias_directories_empty: "Belum ada direktori.",
   alias_directory_key_label: "Kunci direktori",
   alias_directory_key_placeholder: "belanja",
@@ -7028,6 +7035,8 @@ const settings_id_additional = {
     "Tentukan tanggal setelah itu email dihapus dari tampilan penerima.",
   plan_tip_extra_alias_domains:
     "Buat alias pada domain Aster tambahan, bukan hanya astermail.org.",
+  plan_tip_extra_alias_domains_new_domain:
+    "Buat alias pada domain Aster tambahan, bukan hanya aster.me dan astermail.org.",
   plan_tip_folder_auto_clean:
     "Hapus semua yang lebih lama dari batas usia yang Anda tetapkan, untuk setiap folder.",
   last_checked: "Terakhir diperiksa: {{time}}",
@@ -7494,7 +7503,7 @@ export const id: Translations = {
     address_placeholder: "keluarga",
     empty_title: "Belum ada kotak surat bersama",
     empty_desc:
-      "Buat alamat seperti family@astermail.org yang dapat dibaca dan digunakan semua anggota keluarga untuk mengirim email, tanpa memerlukan kata sandi tambahan.",
+      "Buat alamat seperti family@{{domain}} yang dapat dibaca dan digunakan semua anggota keluarga untuk mengirim email, tanpa memerlukan kata sandi tambahan.",
     frozen: "Dibekukan",
     rotation_needed: "Perbarui akses",
     rotation_explainer:
@@ -8438,6 +8447,8 @@ export const id: Translations = {
     try_again: "Coba lagi.",
     sign_in_domain_unsupported:
       "Masuk menggunakan alamat astermail.org atau aster.cx yang Anda daftarkan. Alamat pada domain milik Anda sendiri tetap mengarah ke akun yang sama.",
+    sign_in_domain_unsupported_new_domain:
+      "Masuk menggunakan alamat aster.me, astermail.org, atau aster.cx yang Anda daftarkan. Alamat pada domain milik Anda sendiri tetap mengarah ke akun yang sama.",
     invalid_username:
       "Masukkan nama pengguna dengan panjang 3 hingga 40 karakter.",
     enter_password: "Masukkan kata sandi untuk melanjutkan.",
@@ -8631,6 +8642,8 @@ export const id: Translations = {
       "Domain ini terlalu panjang. Gunakan nama yang lebih pendek.",
     domain_reserved:
       "Anda tidak dapat menggunakan astermail.org atau aster.cx di sini. Gunakan domain lain milik Anda.",
+    domain_reserved_new_domain:
+      "Anda tidak dapat menggunakan aster.me, astermail.org, atau aster.cx di sini. Gunakan domain lain milik Anda.",
     domain_invalid_format: "Masukkan domain yang valid.",
     domain_invalid_label:
       "Salah satu bagian domain ini terlalu panjang atau terlalu pendek. Periksa domain, lalu coba lagi.",
@@ -10897,7 +10910,7 @@ export const id: Translations = {
     header_help_list_unsubscribe: "Cara berhenti berlangganan dari milis ini.",
     header_help_spam: "Hasil dan skor dari filter spam.",
     header_added_before_aster:
-      "Ditambahkan sebelum mencapai Aster — belum diverifikasi",
+      "Ditambahkan sebelum mencapai Aster - belum diverifikasi",
     headers_formatted: "Terformat",
     headers_raw: "Mentah",
     headers_view_label: "Tampilan header",
@@ -12885,7 +12898,7 @@ export const id: Translations = {
     fam_welcome_step1_desc:
       "Setiap anggota keluarga mendapatkan kotak masuk pribadi terenkripsi miliknya sendiri, terpisah dari milik Anda.",
     fam_welcome_step1_point1:
-      "Setiap anggota mendapatkan alamat @astermail.org sendiri",
+      "Setiap anggota mendapatkan alamat @{{domain}} sendiri",
     fam_welcome_step1_point2:
       "Anggota tidak dapat melihat email satu sama lain",
     fam_welcome_step1_point3: "Enkripsi pascakuantum antar akun Aster",
@@ -14301,7 +14314,7 @@ export const id: Translations = {
     compose_window_mode: "Mode jendela penulisan",
     compose_window_mode_description:
       "Pilih cara jendela penulisan dibuka secara default",
-    compose_mode_default: "Default — pop-up mengambang",
+    compose_mode_default: "Default - pop-up mengambang",
     compose_mode_fullscreen: "Selalu layar penuh",
     compose_mode_minimized: "Mulai dalam keadaan diminimalkan",
     default_sender_group: "Pengiriman",
@@ -15026,7 +15039,7 @@ export const id: Translations = {
     family_seats_used: "{{used}} dari {{max}} kursi digunakan",
     plan_type_individual: "Perorangan",
     plan_type_family: "Keluarga",
-    family_duo_tagline: "2 anggota — pasangan",
+    family_duo_tagline: "2 anggota - pasangan",
     family_plan_tagline: "Hingga 6 anggota",
     family_shared_aliases: "Alias keluarga bersama",
     family_feat_members_2: "2 anggota dengan akun terpisah",
@@ -15716,7 +15729,7 @@ export const id: Translations = {
     fam_org_wizard_welcome: "Selamat datang di paket keluarga",
     fam_org_wizard_setup_desc: "Panduan penyiapan paket keluarga",
     fam_org_wizard_storage_summary:
-      "{{storage}} penyimpanan bersama — hingga {{count}} anggota",
+      "{{storage}} penyimpanan bersama - hingga {{count}} anggota",
     fam_org_wizard_feat_members: "Anggota",
     fam_org_wizard_feat_members_desc:
       "Undang hingga {{count}} orang dan atur penyimpanan setiap anggota",
@@ -15923,14 +15936,14 @@ export const id: Translations = {
     plan_tip_folder_lock:
       "Kunci folder sensitif dengan kata sandi terpisah untuk lapisan keamanan tambahan.",
     plan_tip_sender_pinning:
-      "Batasi alias untuk pengirim tertentu — hanya mereka yang dapat menghubungi Anda melalui alias tersebut.",
+      "Batasi alias untuk pengirim tertentu - hanya mereka yang dapat menghubungi Anda melalui alias tersebut.",
     plan_tip_alias_rules:
       "Blokir atau pindahkan email ke Sampah berdasarkan pengirim atau subjek, untuk setiap alias.",
     plan_tip_reverse_alias:
       "Balas email apa pun tanpa mengungkapkan alamat asli Anda.",
 
     plan_tip_alias_directory:
-      "Email yang dikirim ke apa pun.key@astermail.org akan membuat alias baru secara otomatis.",
+      "Email yang dikirim ke apa pun.key@{{domain}} akan membuat alias baru secara otomatis.",
     plan_tip_instant_alias_delete:
       "Hapus alias dan kedaluwarsakan alias samaran seketika. Supernova melewati masa tunggu 30 hari.",
     plan_tip_zero_knowledge:

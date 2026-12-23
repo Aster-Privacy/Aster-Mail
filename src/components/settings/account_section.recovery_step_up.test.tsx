@@ -76,6 +76,7 @@ vi.mock("@/services/api/auth", () => ({
 vi.mock("@/services/api/primary_address", () => ({
   load_primary_address_eligibility: vi.fn(async () => ({ data: null })),
   primary_address_eligibility_failed: () => false,
+  can_open_address_change: () => false,
   PRIMARY_ADDRESS_FEATURE_KEY: "primary_address",
 }));
 

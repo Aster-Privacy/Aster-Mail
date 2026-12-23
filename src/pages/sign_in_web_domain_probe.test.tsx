@@ -24,13 +24,35 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 
 const set_error_mock = vi.fn();
-const login_user_mock = vi.fn(async () => ({
+interface SentLogin {
+  user_hash: string;
+  sign_in_group?: string;
+}
+
+interface Answer {
+  error: string | null;
+  code?: string;
+  status?: number;
+  server_code?: string;
+  resets_at?: string;
+  data?: { salt: string };
+}
+
+const wrong: Answer = {
   error: "Invalid credentials",
   server_code: "INVALID_CREDENTIALS",
-}));
-const get_user_salt_mock = vi.fn(async () => ({
+};
+const login_user_mock = vi.fn(
+  async (_request: SentLogin): Promise<Answer> => wrong,
+);
+const get_user_salt_mock = vi.fn(async (): Promise<Answer> => ({
   error: null,
   data: { salt: "c2FsdA==" },
+}));
+const page = vi.hoisted(() => ({
+  username: "bordeaux",
+  password: "correct horse battery",
+  accounts: [] as { id: string; user: { email: string } }[],
 }));
 const refresh_mock = vi.fn(async () => "fresh-token");
 const reset_mock = vi.fn();
@@ -60,7 +82,7 @@ vi.mock("@/services/api/client/helpers", async (import_original) => ({
 }));
 
 vi.mock("@/services/api/auth", () => ({
-  login_user: (...args: unknown[]) => login_user_mock(...(args as [])),
+  login_user: (request: SentLogin) => login_user_mock(request),
   get_user_salt: (...args: unknown[]) => get_user_salt_mock(...(args as [])),
   get_user_info: vi.fn(async () => ({ data: null })),
 }));
@@ -91,7 +113,7 @@ vi.mock("./use_sign_in_page", () => ({
     is_authenticated: false,
     is_loading: false,
     auth_loading: false,
-    accounts: [],
+    accounts: page.accounts,
     t: (key: string) => key,
     is_dark: false,
     reauth_account_id: null,
@@ -99,9 +121,9 @@ vi.mock("./use_sign_in_page", () => ({
     has_existing_session: false,
     is_password_visible: false,
     set_is_password_visible: vi.fn(),
-    username: "bordeaux",
+    username: page.username,
     set_username: vi.fn(),
-    password: "correct horse battery",
+    password: page.password,
     set_password: vi.fn(),
     email_domain: "astermail.org",
     set_email_domain: vi.fn(),
@@ -153,6 +175,9 @@ let container: HTMLDivElement | null = null;
 
 describe("SignInPage domain probing in the browser", () => {
   beforeEach(() => {
+    page.username = "bordeaux";
+    page.password = "correct horse battery";
+    page.accounts = [];
     set_error_mock.mockClear();
     login_user_mock.mockClear();
     get_user_salt_mock.mockClear();
@@ -168,7 +193,7 @@ describe("SignInPage domain probing in the browser", () => {
     container = null;
   });
 
-  it("still tries the second domain so the account is found", async () => {
+  async function render_page() {
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -179,8 +204,10 @@ describe("SignInPage domain probing in the browser", () => {
         </MemoryRouter>,
       );
     });
+  }
 
-    const form = container.querySelector("form");
+  async function press_sign_in() {
+    const form = container!.querySelector("form");
 
     expect(form).not.toBeNull();
 
@@ -190,11 +217,119 @@ describe("SignInPage domain probing in the browser", () => {
       );
       await new Promise((resolve) => setTimeout(resolve, 1500));
     });
+  }
 
-    expect(login_user_mock).toHaveBeenCalledTimes(2);
+  function sent_logins() {
+    return login_user_mock.mock.calls.map((call) => call[0]);
+  }
+
+  it("still tries the second domain so the account is found", async () => {
+    await render_page();
+    await press_sign_in();
+
+    expect(sent_logins().map((login) => login.user_hash)).toEqual([
+      "hash:bordeaux@astermail.org",
+      "hash:bordeaux@aster.cx",
+    ]);
     expect(set_error_mock).toHaveBeenCalledWith("Invalid credentials");
     expect(set_error_mock).not.toHaveBeenCalledWith(
       "errors.sign_in_domain_unsupported",
     );
+  });
+
+  it("sends one group for every login in a press and a new one for the next press", async () => {
+    page.password = "caf\u00e9 bordeaux";
+    await render_page();
+    await press_sign_in();
+
+    const first_press = sent_logins().map((login) => login.sign_in_group);
+
+    login_user_mock.mockClear();
+    await press_sign_in();
+
+    const second_press = sent_logins().map((login) => login.sign_in_group);
+
+    expect(first_press).toHaveLength(4);
+    expect(new Set(first_press).size).toBe(1);
+    expect(first_press[0]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(second_press).toHaveLength(4);
+    expect(new Set(second_press).size).toBe(1);
+    expect(second_press[0]).not.toBe(first_press[0]);
+  }, 15000);
+
+  it("sends no group when one address is tried", async () => {
+    page.username = "bordeaux@aster.cx";
+    await render_page();
+    await press_sign_in();
+
+    expect(sent_logins()).toHaveLength(1);
+    expect(sent_logins()[0].sign_in_group).toBeUndefined();
+  });
+
+  it("tries the address already used on this device first and keeps the others", async () => {
+    page.accounts = [{ id: "1", user: { email: "bordeaux@aster.cx" } }];
+    await render_page();
+    await press_sign_in();
+
+    expect(sent_logins().map((login) => login.user_hash)).toEqual([
+      "hash:bordeaux@aster.cx",
+      "hash:bordeaux@astermail.org",
+    ]);
+  });
+
+  it("shows the wait text when a later login answers with a reset time", async () => {
+    login_user_mock.mockResolvedValueOnce(wrong).mockResolvedValueOnce({
+      error: "raw text",
+      code: "RATE_LIMIT_EXCEEDED",
+      status: 429,
+      server_code: "RATE_LIMIT_EXCEEDED",
+      resets_at: new Date(Date.now() + 600000).toISOString(),
+    });
+    await render_page();
+    await press_sign_in();
+
+    expect(login_user_mock).toHaveBeenCalledTimes(2);
+    expect(set_error_mock).toHaveBeenLastCalledWith("errors.ip_blocked");
+  });
+
+  it("stops at a wait answer without a reset time", async () => {
+    login_user_mock.mockResolvedValueOnce({
+      error: "raw text",
+      code: "RATE_LIMIT_EXCEEDED",
+      status: 429,
+    });
+    await render_page();
+    await press_sign_in();
+
+    expect(login_user_mock).toHaveBeenCalledTimes(1);
+    expect(set_error_mock).toHaveBeenLastCalledWith("errors.rate_limited");
+  });
+
+  it("shows the wait text when the second address cannot be looked up yet", async () => {
+    get_user_salt_mock
+      .mockResolvedValueOnce({ error: null, data: { salt: "c2FsdA==" } })
+      .mockResolvedValueOnce({
+        error: "raw text",
+        code: "RATE_LIMIT_EXCEEDED",
+        status: 429,
+        resets_at: new Date(Date.now() + 600000).toISOString(),
+      });
+    await render_page();
+    await press_sign_in();
+
+    expect(login_user_mock).toHaveBeenCalledTimes(1);
+    expect(set_error_mock).toHaveBeenLastCalledWith("errors.ip_blocked");
+  });
+
+  it.each([
+    { error: "connection text", code: "NETWORK_ERROR" },
+    { error: "server text", code: "SERVER_ERROR", status: 503 },
+  ])("stops and shows the failure itself for $code", async (failure) => {
+    login_user_mock.mockResolvedValueOnce(failure);
+    await render_page();
+    await press_sign_in();
+
+    expect(login_user_mock).toHaveBeenCalledTimes(1);
+    expect(set_error_mock).toHaveBeenLastCalledWith(failure.error);
   });
 });

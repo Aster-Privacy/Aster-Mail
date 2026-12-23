@@ -33,6 +33,7 @@ import { Modal } from "@/components/ui/modal";
 import { format_bytes } from "@/lib/utils";
 import { use_should_reduce_motion } from "@/provider";
 import { use_translation } from "@/lib/i18n/context";
+import { default_signup_domain } from "@/lib/mail_domains";
 
 interface FamilyWelcomeModalProps {
   is_open: boolean;
@@ -173,7 +174,7 @@ export function FamilyWelcomeModal({
 
             <ul className="space-y-3 bg-surf-secondary rounded-xl p-4">
               {current.points.map((point) => (
-                <BenefitItem key={point} text={t(point)} />
+                <BenefitItem key={point} text={t(point, { domain: default_signup_domain() })} />
               ))}
             </ul>
           </motion.div>

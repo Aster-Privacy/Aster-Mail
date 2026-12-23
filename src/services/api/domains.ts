@@ -24,6 +24,8 @@ import { api_client, type ApiResponse } from "./client";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 import { get_active_translations } from "@/lib/i18n/translations";
+import { domain_copy_key } from "@/lib/domain_copy";
+import { is_new_domain_live } from "@/lib/mail_domains";
 import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
 import {
   get_storage_write_crypto_key,
@@ -1045,17 +1047,19 @@ export function validate_domain_name(domain: string): {
   const domain_lower = domain.toLowerCase();
 
   if (
+    domain_lower.endsWith(".aster.me") ||
     domain_lower.endsWith(".astermail.org") ||
     domain_lower.endsWith(".aster.cx") ||
+    domain_lower === "aster.me" ||
     domain_lower === "astermail.org" ||
-    domain_lower === "aster.cx" ||
-    domain_lower.endsWith(".aster.me") ||
-    domain_lower === "aster.me"
+    domain_lower === "aster.cx"
   ) {
     return {
       valid: false,
-      error: get_active_translations().errors.domain_reserved,
-      error_key: "errors.domain_reserved",
+      error: is_new_domain_live()
+        ? get_active_translations().errors.domain_reserved_new_domain
+        : get_active_translations().errors.domain_reserved,
+      error_key: domain_copy_key("errors.domain_reserved"),
     };
   }
 

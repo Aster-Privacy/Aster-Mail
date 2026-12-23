@@ -2604,8 +2604,9 @@ export const ko = {
     fam_welcome_step1_desc:
       "가족 구성원 모두가 내 받은편지함과 분리된 자신만의 비공개 암호화 받은편지함을 갖게 됩니다.",
     fam_welcome_step1_point1:
-      "각 구성원이 자신만의 @astermail.org 주소를 받습니다",
-    fam_welcome_step1_point2: "구성원끼리 서로의 이메일을 볼 수 없습니다",
+      "각 구성원이 자신만의 @{{domain}} 주소를 받습니다",
+    fam_welcome_step1_point2:
+      "구성원끼리 서로의 이메일을 볼 수 없습니다",
     fam_welcome_step1_point3: "Aster 계정 간 양자 내성 암호화",
     fam_welcome_step2_title: "하나의 저장 공간, 직접 관리",
     fam_welcome_step2_desc:
@@ -3454,9 +3455,9 @@ export const ko = {
     alias_relay_mode_updated: "전송 모드가 업데이트되었습니다",
     alias_directories_title: "디렉터리",
     alias_directories_info:
-      "키워드를 선택하면 anything.keyword@astermail.org로 오는 메일이 앱을 열지 않아도 새 별칭을 자동으로 만듭니다. 매번 새 주소를 만들지 않고 서비스에 가입할 때 사용하세요.",
+      "키워드를 선택하면 anything.keyword@{{domain}}로 오는 메일이 앱을 열지 않아도 새 별칭을 자동으로 만듭니다. 매번 새 주소를 만들지 않고 서비스에 가입할 때 사용하세요.",
     alias_directories_description:
-      "anything.<key>@astermail.org로 오는 메일이 자동으로 별칭을 생성합니다.",
+      "anything.<key>@{{domain}}로 오는 메일이 자동으로 별칭을 생성합니다.",
     alias_directories_empty: "아직 디렉터리가 없습니다.",
     alias_directory_key_label: "디렉터리 키",
     alias_directory_key_placeholder: "shopping",
@@ -5693,6 +5694,8 @@ export const ko = {
     address_change_name_placeholder: "yourname",
     primary_address_info:
       "Supernova 및 Family 요금제에서는 30일에 한 번 주소를 변경할 수 있습니다. 이전 주소는 계속 내 것입니다. 메일을 계속 받고 로그인에도 쓸 수 있습니다.",
+    primary_address_info_new_domain:
+      "aster.me 출시 전에 가입했다면 모든 요금제에서 주소를 aster.me로 한 번 무료로 변경할 수 있습니다. Supernova 및 Family 요금제에서는 30일에 한 번 주소를 변경할 수 있습니다. 이전 주소는 계속 내 것입니다. 메일을 계속 받고 로그인에도 쓸 수 있습니다.",
     address_change_checking: "사용 가능 여부 확인 중",
     address_change_available: "{{email}}을 사용할 수 있습니다",
     address_change_unavailable: "{{email}}은 사용할 수 없습니다",
@@ -5737,6 +5740,11 @@ export const ko = {
       "지난 30일 안에 주소를 변경해서 아직 다시 변경할 수 없습니다.",
     address_change_once_unknown:
       "이번 변경 후에는 30일 뒤에 다시 변경할 수 있습니다.",
+    address_change_free_title: "aster.me로의 이동은 무료입니다",
+    address_change_free_body:
+      "모든 요금제에서 한 번 할 수 있습니다. 이후 변경에는 사용 중인 요금제의 한도가 적용됩니다.",
+    address_change_free_info:
+      "모든 요금제에서 주소를 aster.me로 한 번 무료로 변경할 수 있습니다. 이전 주소는 계속 내 것입니다. 메일을 계속 받고 로그인에도 쓸 수 있습니다.",
     address_change_password_wrong: "비밀번호가 올바르지 않습니다.",
     address_change_not_eligible: "지금은 주소를 변경할 수 없습니다.",
     address_change_too_many_requests:
@@ -7617,7 +7625,7 @@ export const ko = {
     plan_tip_reverse_alias:
       "실제 주소를 드러내지 않고 어떤 이메일에든 답장하세요.",
     plan_tip_alias_directory:
-      "anything.key@astermail.org로 온 메일은 새 별칭을 자동으로 만듭니다.",
+      "anything.key@{{domain}}로 온 메일은 새 별칭을 자동으로 만듭니다.",
     plan_tip_instant_alias_delete:
       "별칭을 삭제하고 고스트 별칭을 바로 만료시키세요. Supernova는 30일 대기를 건너뜁니다.",
     plan_tip_zero_knowledge:
@@ -8066,27 +8074,27 @@ export const ko = {
       "암호화폐로 한 번만 결제합니다. 체인에서 결제가 확인되면 크레딧이 추가됩니다.",
     offer_modal_action: "혜택 받기",
     offer_modal_badge: "{{percent}}% 할인",
-    offer_modal_dismiss: "나중에",
     new_domain_title: "aster.me에 오신 것을 환영합니다",
+    new_domain_keep_title: "기존 주소는 계속 작동합니다",
+    new_domain_move_title: "무료로 aster.me로 이동",
+    new_domain_move_action: "주소 변경",
+    new_domain_cx_title: "aster.cx는 계속 사용할 수 있습니다",
+    new_domain_terms_title: "서비스 이용약관 업데이트",
+    new_domain_terms_action: "약관 읽기",
+    new_domain_support_title: "도메인 이전 후원하기",
+    offer_modal_dismiss: "나중에",
     new_domain_intro:
       "aster.me는 Aster Mail의 새로운 기본 도메인입니다. mail.aster.me 또는 app.astermail.org에서 로그인하면 같은 메일함이 표시됩니다.",
-    new_domain_keep_title: "기존 주소는 계속 작동합니다",
     new_domain_keep_body:
       "{{address}} 주소는 아무것도 바뀌지 않습니다. 계속 이 주소로 메일을 보내고 받을 수 있으며, 연락처에 알리거나 계정을 업데이트할 필요가 없습니다.",
-    new_domain_move_title: "무료로 aster.me로 이동",
     new_domain_move_body:
       "사용 중인 이름이 예약되어 있습니다. 모든 요금제에서 기본 주소를 {{address}}(으)로 한 번 변경할 수 있으며 기존 주소도 유지됩니다.",
     new_domain_move_body_any:
       "모든 요금제에서 기본 주소를 aster.me의 사용 가능한 이름으로 한 번 변경할 수 있으며 기존 주소도 유지됩니다.",
-    new_domain_move_action: "주소 변경",
-    new_domain_cx_title: "aster.cx는 계속 사용할 수 있습니다",
     new_domain_cx_body:
       "이 계정에서는 aster.cx를 제한 없이 계속 사용할 수 있습니다. 새 계정에서 aster.cx 별칭을 사용하려면 유료 요금제가 필요합니다.",
-    new_domain_terms_title: "서비스 이용약관 업데이트",
     new_domain_terms_body:
       "새 웹사이트와 함께 서비스 이용약관을 업데이트합니다. 업데이트된 약관은 aster.me를 포함한 모든 Aster 제품과 도메인에 적용됩니다.",
-    new_domain_terms_action: "약관 읽기",
-    new_domain_support_title: "도메인 이전 후원하기",
     new_domain_support_body:
       "Aster는 이 도메인에 {{amount}}를 투자했습니다. Aster를 후원하려면 유료 요금제를 선택하세요.",
     new_domain_support_paid:
@@ -8165,6 +8173,8 @@ export const ko = {
       "지정한 날짜가 지나면 받는 사람 화면에서 메일이 삭제됩니다.",
     plan_tip_extra_alias_domains:
       "astermail.org 외의 Aster 도메인에서도 별칭을 만들 수 있습니다.",
+    plan_tip_extra_alias_domains_new_domain:
+      "aster.me와 astermail.org 외의 Aster 도메인에서도 별칭을 만들 수 있습니다.",
     plan_tip_folder_auto_clean:
       "설정한 기간보다 오래된 메일을 폴더별로 삭제합니다.",
     plan_tip_sub_scanner:
@@ -12524,6 +12534,8 @@ export const ko = {
     try_again: "다시 시도하세요.",
     sign_in_domain_unsupported:
       "가입할 때 사용한 astermail.org 또는 aster.cx 주소로 로그인하세요. 직접 보유한 도메인의 주소도 같은 계정으로 연결됩니다.",
+    sign_in_domain_unsupported_new_domain:
+      "가입할 때 사용한 aster.me, astermail.org 또는 aster.cx 주소로 로그인하세요. 직접 보유한 도메인의 주소도 같은 계정으로 연결됩니다.",
     invalid_username: "3자에서 40자 사이의 사용자 이름을 입력하세요.",
     enter_password: "계속하려면 비밀번호를 입력하세요.",
     password_too_long:
@@ -12743,6 +12755,8 @@ export const ko = {
     domain_too_long: "이 도메인은 너무 깁니다. 더 짧은 도메인을 사용하세요.",
     domain_reserved:
       "astermail.org와 aster.cx는 여기에 사용할 수 없습니다. 소유한 다른 도메인을 사용하세요.",
+    domain_reserved_new_domain:
+      "aster.me, astermail.org, aster.cx는 여기에 사용할 수 없습니다. 소유한 다른 도메인을 사용하세요.",
     domain_invalid_format: "유효한 도메인을 입력하세요.",
     domain_www_prefix: "www 없이 도메인을 입력하세요.",
     domain_invalid_label:
@@ -13306,7 +13320,7 @@ export const ko = {
     address_placeholder: "family",
     empty_title: "아직 공유 메일함이 없습니다",
     empty_desc:
-      "family@astermail.org 같은 주소를 만들면 온 가족이 추가 비밀번호 없이 읽고 보낼 수 있습니다.",
+      "family@{{domain}} 같은 주소를 만들면 온 가족이 추가 비밀번호 없이 읽고 보낼 수 있습니다.",
     frozen: "동결됨",
     rotation_needed: "접근 권한 업데이트",
     rotation_explainer:

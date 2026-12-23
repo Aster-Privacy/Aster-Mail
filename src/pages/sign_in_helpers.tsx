@@ -25,6 +25,7 @@ import { open_passphrase_with_prf } from "@/services/crypto/passkey_prf_wrap";
 import { use_should_reduce_motion } from "@/provider";
 import { get_app_query_param } from "@/lib/hard_redirect";
 import { strip_account_prefix } from "@/lib/account_index_url";
+import { to_account_domain, type SignupDomain } from "@/lib/mail_domains";
 
 export const page_variants = {
   initial: { opacity: 0, y: 8 },
@@ -116,7 +117,7 @@ export async function decrypt_with_prf(
   );
 }
 
-export type SignInDomain = "astermail.org" | "aster.cx";
+export type SignInDomain = SignupDomain;
 
 export function parse_prefill_identity(): {
   local: string;
@@ -131,7 +132,7 @@ export function parse_prefill_identity(): {
 
   return {
     local: raw.slice(0, at_index),
-    domain: domain === "aster.cx" || domain === "astermail.org" ? domain : null,
+    domain: to_account_domain(domain),
   };
 }
 

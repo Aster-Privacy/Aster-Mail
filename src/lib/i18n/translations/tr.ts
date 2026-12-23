@@ -2591,10 +2591,10 @@ export const tr = {
     fam_welcome_step1_title: "Aile planınıza hoş geldiniz",
     fam_welcome_step1_desc:
       "Ailenizdeki herkes sizinkinden ayrı, kendine ait özel ve şifreli bir gelen kutusuna sahip olur.",
-    fam_welcome_step1_point1: "Her üye kendi @astermail.org adresini alır",
-    fam_welcome_step1_point2: "Üyeler birbirlerinin e-postalarını göremez",
-    fam_welcome_step1_point3:
-      "Aster hesapları arasında kuantum sonrası şifreleme",
+    fam_welcome_step1_point1: "Her üye kendi @{{domain}} adresini alır",
+    fam_welcome_step1_point2:
+      "Üyeler birbirlerinin e-postalarını göremez",
+    fam_welcome_step1_point3: "Aster hesapları arasında kuantum sonrası şifreleme",
     fam_welcome_step2_title: "Tek depolama havuzu, kontrol sizde",
     fam_welcome_step2_desc:
       "Planınız paylaşılan bir depolama havuzu içerir. Her üyenin ne kadar alacağına karar verin ve istediğiniz zaman ayarlayın.",
@@ -3528,9 +3528,9 @@ export const tr = {
     alias_relay_mode_updated: "Teslimat modu güncellendi",
     alias_directories_title: "Dizinler",
     alias_directories_info:
-      "Bir anahtar kelime seçin; herhangibirsey.anahtarkelime@astermail.org adresine gönderilen postalar, uygulamayı açmanıza gerek kalmadan otomatik olarak yeni bir takma ad oluşturur. Her seferinde yeni bir adres uydurmadan hizmetlere kaydolmak için bunu kullanın.",
+      "Bir anahtar kelime seçin; herhangibirsey.anahtarkelime@{{domain}} adresine gönderilen postalar, uygulamayı açmanıza gerek kalmadan otomatik olarak yeni bir takma ad oluşturur. Her seferinde yeni bir adres uydurmadan hizmetlere kaydolmak için bunu kullanın.",
     alias_directories_description:
-      "anything.<key>@astermail.org adresine gelen postalar sizin için otomatik olarak bir rumuz oluşturur.",
+      "anything.<key>@{{domain}} adresine gelen postalar sizin için otomatik olarak bir rumuz oluşturur.",
     alias_directories_empty: "Henüz dizin yok.",
     alias_directory_key_label: "Dizin anahtarı",
     alias_directory_key_placeholder: "alisveris",
@@ -5664,7 +5664,9 @@ export const tr = {
       "3 ile 40 arasında harf, rakam veya nokta kullanın. Nokta adresin başında veya sonunda olamaz ve noktalar tekrarlanamaz.",
     address_change_name_placeholder: "adiniz",
     primary_address_info:
-      "Supernova ve Family planları adresini 30 günde bir değiştirmene izin verir. Eski adresin senin kalır: posta almayı sürdürür ve oturum açmanı sağlar.",
+      "Supernova ve Family planları adresinizi 30 günde bir değiştirmenize izin verir. Eski adresiniz sizin kalır: posta almayı sürdürür ve oturum açmanızı sağlar.",
+    primary_address_info_new_domain:
+      "aster.me kullanıma sunulmadan önce kaydolduysanız adresinizi herhangi bir planda bir kez ücretsiz olarak aster.me'ye değiştirebilirsiniz. Supernova ve Family planları adresinizi 30 günde bir değiştirmenize izin verir. Eski adresiniz sizin kalır: posta almayı sürdürür ve oturum açmanızı sağlar.",
     address_change_checking: "Uygunluk kontrol ediliyor",
     address_change_available: "{{email}} kullanılabilir",
     address_change_unavailable: "{{email}} kullanılamaz",
@@ -5710,7 +5712,12 @@ export const tr = {
     address_change_locked_cooldown_unknown:
       "Adresinizi son 30 gün içinde değiştirdiniz, bu yüzden henüz yeniden değiştiremezsiniz.",
     address_change_once_unknown:
-      "Bu değişiklikten sonra 30 gün içinde yeniden değiştirebilirsiniz.",
+      "Bu değişiklikten 30 gün sonra adresinizi yeniden değiştirebilirsiniz.",
+    address_change_free_title: "aster.me'ye geçişiniz ücretsiz",
+    address_change_free_body:
+      "Bunu herhangi bir planda bir kez yapabilirsiniz. Sonraki değişikliklerde planınızın sınırı geçerlidir.",
+    address_change_free_info:
+      "Adresinizi herhangi bir planda bir kez ücretsiz olarak aster.me'ye değiştirebilirsiniz. Eski adresiniz sizin kalır: posta almayı sürdürür ve oturum açmanızı sağlar.",
     address_change_password_wrong: "Bu parola doğru değil.",
     address_change_not_eligible: "Şu anda adresinizi değiştiremezsiniz.",
     address_change_too_many_requests:
@@ -7554,7 +7561,7 @@ export const tr = {
     plan_tip_reverse_alias:
       "Gerçek adresini göstermeden her e-postayı yanıtla.",
     plan_tip_alias_directory:
-      "herhangibirsey.anahtar@astermail.org adresine gönderilen e-posta otomatik olarak yeni bir takma ad oluşturur.",
+      "herhangibirsey.anahtar@{{domain}} adresine gönderilen e-posta otomatik olarak yeni bir takma ad oluşturur.",
     plan_tip_instant_alias_delete:
       "Takma adları hemen silin ve hayalet takma adların süresini hemen sona erdirin. Supernova'da 30 günlük bekleme yoktur.",
     plan_tip_zero_knowledge:
@@ -8025,27 +8032,27 @@ export const tr = {
       "Kripto ile tek seferde ödeyin. Ödeme zincir üzerinde doğrulandıktan sonra krediler eklenir.",
     offer_modal_action: "Bu fırsatı kullan",
     offer_modal_badge: "%{{percent}} indirim",
-    offer_modal_dismiss: "Şimdi değil",
     new_domain_title: "aster.me’ye hoş geldiniz",
+    new_domain_keep_title: "Adresiniz çalışmaya devam ediyor",
+    new_domain_move_title: "aster.me’ye ücretsiz geçin",
+    new_domain_move_action: "Adresinizi değiştirin",
+    new_domain_cx_title: "aster.cx sizde kalıyor",
+    new_domain_terms_title: "Güncellenen Hizmet Şartları",
+    new_domain_terms_action: "Şartları oku",
+    new_domain_support_title: "Geçişi destekleyin",
+    offer_modal_dismiss: "Şimdi değil",
     new_domain_intro:
       "aster.me, Aster Mail’in yeni ana alan adıdır. mail.aster.me veya app.astermail.org üzerinden oturum açıp aynı posta kutusunu görebilirsiniz.",
-    new_domain_keep_title: "Adresiniz çalışmaya devam ediyor",
     new_domain_keep_body:
       "{{address}} için hiçbir şey değişmiyor. Bu adresle posta gönderip almaya devam edebilirsiniz. Kişilerinize haber vermeniz veya hesaplarınızı güncellemeniz gerekmez.",
-    new_domain_move_title: "aster.me’ye ücretsiz geçin",
     new_domain_move_body:
       "Adınız sizin için ayrıldı. Birincil adresinizi herhangi bir planda bir kez {{address}} olarak değiştirebilir ve eski adresinizi koruyabilirsiniz.",
     new_domain_move_body_any:
       "Birincil adresinizi herhangi bir planda bir kez aster.me üzerinde uygun bir adla değiştirebilir ve eski adresinizi koruyabilirsiniz.",
-    new_domain_move_action: "Adresinizi değiştirin",
-    new_domain_cx_title: "aster.cx sizde kalıyor",
     new_domain_cx_body:
       "Hesabınız aster.cx’i tam olarak kullanmaya devam eder. Yeni hesaplarda aster.cx takma adları için ücretli plan gerekir.",
-    new_domain_terms_title: "Güncellenen Hizmet Şartları",
     new_domain_terms_body:
       "Yeni web sitemizle birlikte Hizmet Şartlarımızı da güncelliyoruz. Güncellenen şartlar, aster.me dahil tüm Aster ürünlerini ve alan adlarını kapsar.",
-    new_domain_terms_action: "Şartları oku",
-    new_domain_support_title: "Geçişi destekleyin",
     new_domain_support_body:
       "Aster bu alan adına {{amount}} yatırım yaptı. Aster’ı desteklemek isterseniz ücretli bir plan seçin.",
     new_domain_support_paid:
@@ -8127,6 +8134,8 @@ export const tr = {
       "Bir e-postanın alıcının görünümünden silineceği tarihi belirleyin.",
     plan_tip_extra_alias_domains:
       "Yalnızca astermail.org'da değil, diğer Aster alan adlarında da takma adres oluşturun.",
+    plan_tip_extra_alias_domains_new_domain:
+      "Yalnızca aster.me ve astermail.org'da değil, diğer Aster alan adlarında da takma adres oluşturun.",
     plan_tip_folder_auto_clean:
       "Belirlediğiniz süreden eski olan her şeyi klasör klasör silin.",
     plan_tip_sub_scanner:
@@ -12891,6 +12900,8 @@ export const tr = {
     try_again: "Tekrar deneyin.",
     sign_in_domain_unsupported:
       "Kaydolurken kullandığınız astermail.org ya da aster.cx adresiyle oturum açın. Kendi alan adınızdaki adresler de aynı hesaba ulaşır.",
+    sign_in_domain_unsupported_new_domain:
+      "Kaydolurken kullandığınız aster.me, astermail.org ya da aster.cx adresiyle oturum açın. Kendi alan adınızdaki adresler de aynı hesaba ulaşır.",
     invalid_username: "3 ile 40 karakter arasında bir kullanıcı adı girin.",
     enter_password: "Devam etmek için parolanızı girin.",
     password_too_long: "Bu parola çok uzun. Daha kısa bir parola kullanın.",
@@ -13121,6 +13132,8 @@ export const tr = {
     domain_too_long: "Bu alan adı çok uzun. Daha kısa birini kullanın.",
     domain_reserved:
       "astermail.org veya aster.cx alan adlarını burada kullanamazsınız. Sahip olduğunuz başka bir alan adını kullanın.",
+    domain_reserved_new_domain:
+      "aster.me, astermail.org veya aster.cx alan adlarını burada kullanamazsınız. Sahip olduğunuz başka bir alan adını kullanın.",
     domain_invalid_format: "Geçerli bir alan adı girin.",
     domain_www_prefix: "Alan adınızı www olmadan girin.",
     domain_invalid_label:
@@ -13675,7 +13688,7 @@ export const tr = {
     address_placeholder: "aile",
     empty_title: "Henüz ortak posta kutusu yok",
     empty_desc:
-      "aile@astermail.org gibi, ailenizdeki herkesin ek bir parola gerekmeden okuyup gönderim yapabileceği bir adres oluşturun.",
+      "aile@{{domain}} gibi, ailenizdeki herkesin ek bir parola gerekmeden okuyup gönderim yapabileceği bir adres oluşturun.",
     frozen: "Donduruldu",
     rotation_needed: "Erişimi güncelle",
     rotation_explainer:

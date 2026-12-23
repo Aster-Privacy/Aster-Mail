@@ -49,6 +49,11 @@ import {
   clamp_password,
 } from "@/services/sanitize";
 import { try_password_forms } from "@/services/sign_in_password_forms";
+import {
+  create_sign_in_group,
+  is_rate_limited_answer,
+  order_sign_in_domains,
+} from "@/services/sign_in_attempts";
 import { EyeIcon, EyeSlashIcon } from "@/components/auth/auth_styles";
 import {
   TurnstileWidget,
@@ -92,8 +97,10 @@ import {
   clear_pending_login_enrollment,
   derive_sign_in_proof,
 } from "@/services/crypto/login_proof";
+import { domain_copy_key } from "@/lib/domain_copy";
+import { primary_address_domains } from "@/lib/mail_domains";
 
-const SIGN_IN_DOMAINS: SignInDomain[] = ["astermail.org", "aster.cx"];
+const SIGN_IN_DOMAINS: readonly SignInDomain[] = primary_address_domains();
 
 export default function SignInPage() {
   const username_input_ref = useRef<HTMLInputElement>(null);
@@ -345,7 +352,7 @@ export default function SignInPage() {
 
     if (typed_domain && !is_typed_domain_known) {
       await timing_safe_delay();
-      set_error(t("errors.sign_in_domain_unsupported"));
+      set_error(t(domain_copy_key("errors.sign_in_domain_unsupported")));
 
       return;
     }
@@ -406,6 +413,29 @@ export default function SignInPage() {
       candidates = remaining;
     }
 
+    const device_accounts = [
+      ...accounts.filter((a) => a.id === reauth_account_id),
+      ...accounts.filter((a) => a.id !== reauth_account_id),
+    ];
+
+    candidates = order_sign_in_domains(clean_username, candidates, [
+      ...device_accounts.map((a) => a.user.email),
+      ...hub_accounts.map((a) => a.email),
+    ]);
+
+    const show_rate_limit = (resets_at: string | undefined) => {
+      if (!resets_at) {
+        set_error(t("errors.rate_limited"));
+
+        return;
+      }
+      const reset_time = new Date(resets_at).getTime();
+      const minutes = Math.ceil((reset_time - Date.now()) / 60000);
+      const time_str = minutes > 0 ? `${minutes}m` : t("errors.try_again");
+
+      set_error(t("errors.ip_blocked", { time: time_str }));
+    };
+
     set_is_loading(true);
     set_status(t("auth.authenticating"));
 
@@ -418,8 +448,10 @@ export default function SignInPage() {
       let attempt_token = captcha_token;
       let captcha_refresh_failed = false;
       let signed_in_password = password;
-      let skipped_domain_probe = false;
       const is_native_client = declared_native_platform() !== null;
+      const sign_in_group = create_sign_in_group(
+        is_native_client ? 1 : candidates.length,
+      );
 
       for (const [index, candidate] of candidates.entries()) {
         if (index > 0 && TURNSTILE_SITE_KEY) {
@@ -447,7 +479,11 @@ export default function SignInPage() {
               setTimeout(resolve, min_time - elapsed),
             );
           }
-          set_error(salt_response.error || t("errors.account_not_found"));
+          if (is_rate_limited_answer(salt_response)) {
+            show_rate_limit(salt_response.resets_at);
+          } else {
+            set_error(salt_response.error || t("errors.account_not_found"));
+          }
           set_is_loading(false);
           set_captcha_token("");
           turnstile_ref.current?.reset();
@@ -476,6 +512,7 @@ export default function SignInPage() {
               captcha_token: attempt_token || undefined,
               client_platform: import.meta.env.DEV ? "desktop" : undefined,
               is_adding_account,
+              sign_in_group,
             });
 
             if (result.error) clear_pending_login_enrollment();
@@ -493,14 +530,9 @@ export default function SignInPage() {
         response = outcome.response;
         signed_in_password = outcome.password;
 
-        const remaining_candidates = index < candidates.length - 1;
-        const has_more = remaining_candidates && !is_native_client;
+        const has_more = index < candidates.length - 1 && !is_native_client;
         const is_wrong_credentials =
           !!response.error && response.server_code === "INVALID_CREDENTIALS";
-
-        if (is_wrong_credentials && remaining_candidates && is_native_client) {
-          skipped_domain_probe = true;
-        }
 
         if (!is_wrong_credentials || !has_more) {
           if (!response.error && candidate !== email_domain) {
@@ -543,14 +575,13 @@ export default function SignInPage() {
             setTimeout(resolve, min_time - elapsed),
           );
         }
-        if (response.code === "RATE_LIMIT_EXCEEDED" && response.resets_at) {
-          const reset_time = new Date(response.resets_at).getTime();
-          const minutes = Math.ceil((reset_time - Date.now()) / 60000);
-          const time_str = minutes > 0 ? `${minutes}m` : t("errors.try_again");
-
-          set_error(t("errors.ip_blocked", { time: time_str }));
-        } else if (skipped_domain_probe) {
-          set_error(t("errors.sign_in_domain_unsupported"));
+        if (is_rate_limited_answer(response)) {
+          show_rate_limit(response.resets_at);
+        } else if (
+          is_native_client &&
+          response.server_code === "INVALID_CREDENTIALS"
+        ) {
+          set_error(t("errors.invalid_credentials"));
         } else if (response.server_code === "PENDING_EMAIL_VERIFICATION") {
           set_error(t("errors.pending_email_verification"));
           set_pending_verification_hash(user_hash);

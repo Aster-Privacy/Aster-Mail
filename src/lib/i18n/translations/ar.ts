@@ -2712,8 +2712,9 @@ export const ar = {
     fam_welcome_step1_title: "مرحباً بك في خطة العائلة",
     fam_welcome_step1_desc:
       "يحصل كل فرد في عائلتك على صندوق وارد خاص ومشفّر، منفصل عن صندوقك.",
-    fam_welcome_step1_point1: "يحصل كل عضو على عنوان @astermail.org خاص به",
-    fam_welcome_step1_point2: "لا يمكن للأعضاء رؤية رسائل بعضهم البعض",
+    fam_welcome_step1_point1: "يحصل كل عضو على عنوان @{{domain}} خاص به",
+    fam_welcome_step1_point2:
+      "لا يمكن للأعضاء رؤية رسائل بعضهم البعض",
     fam_welcome_step1_point3: "تشفير مقاوم للحوسبة الكمومية بين حسابات Aster",
     fam_welcome_step2_title: "مساحة تخزين واحدة تحت تحكمك",
     fam_welcome_step2_desc:
@@ -3615,9 +3616,9 @@ export const ar = {
     alias_relay_mode_updated: "تم تحديث وضع التسليم",
     alias_directories_title: "الأدلة",
     alias_directories_info:
-      "اختر كلمة مفتاحية، وسيُنشئ أي بريد يُرسَل إلى anything.keyword@astermail.org اسمًا مستعارًا جديدًا تلقائيًا، دون فتح التطبيق. استخدمها للتسجيل في الخدمات دون اختلاق عنوان جديد في كل مرة.",
+      "اختر كلمة مفتاحية، وسيُنشئ أي بريد يُرسَل إلى anything.keyword@{{domain}} اسمًا مستعارًا جديدًا تلقائيًا، دون فتح التطبيق. استخدمها للتسجيل في الخدمات دون اختلاق عنوان جديد في كل مرة.",
     alias_directories_description:
-      "البريد الموجَّه إلى anything.<key>@astermail.org يُنشئ اسمًا مستعارًا لك تلقائيًا.",
+      "البريد الموجَّه إلى anything.<key>@{{domain}} يُنشئ اسمًا مستعارًا لك تلقائيًا.",
     alias_directories_empty: "لا توجد أدلة بعد.",
     alias_directory_key_label: "مفتاح الدليل",
     alias_directory_key_placeholder: "shopping",
@@ -5774,6 +5775,8 @@ export const ar = {
     address_change_name_placeholder: "yourname",
     primary_address_info:
       "تتيح لك خطتا Supernova وFamily تغيير عنوانك مرة كل 30 يومًا. عنوانك القديم يبقى لك: يواصل استقبال البريد ويظل يسجّل دخولك.",
+    primary_address_info_new_domain:
+      "إذا انضممت قبل إطلاق aster.me، يمكنك تغيير عنوانك إلى aster.me مرة واحدة مجانًا، في أي خطة. تتيح لك خطتا Supernova وFamily تغيير عنوانك مرة كل 30 يومًا. عنوانك القديم يبقى لك: يواصل استقبال البريد ويظل يسجّل دخولك.",
     address_change_checking: "جارٍ التحقق من التوفر",
     address_change_available: "{{email}} متاح",
     address_change_unavailable: "{{email}} غير متاح",
@@ -5815,6 +5818,11 @@ export const ar = {
       "غيّرت عنوانك خلال آخر 30 يومًا، لذلك لا يمكنك تغييره مرة أخرى بعد.",
     address_change_once_unknown:
       "بعد هذا التغيير، يمكنك التغيير مرة أخرى بعد 30 يومًا.",
+    address_change_free_title: "انتقالك إلى aster.me مجاني",
+    address_change_free_body:
+      "يمكنك فعل ذلك مرة واحدة، في أي خطة. تخضع التغييرات اللاحقة لحد خطتك.",
+    address_change_free_info:
+      "يمكنك تغيير عنوانك إلى aster.me مرة واحدة مجانًا، في أي خطة. عنوانك القديم يبقى لك: يواصل استقبال البريد ويظل يسجّل دخولك.",
     address_change_password_wrong: "كلمة المرور هذه غير صحيحة.",
     address_change_not_eligible: "لا يمكنك تغيير عنوانك الآن.",
     address_change_too_many_requests:
@@ -7660,7 +7668,7 @@ export const ar = {
       "احظر الرسائل أو انقلها إلى المهملات لكل اسم مستعار حسب المرسل أو الموضوع.",
     plan_tip_reverse_alias: "رُدّ على أي رسالة دون كشف عنوانك الحقيقي.",
     plan_tip_alias_directory:
-      "يؤدي إرسال رسالة إلى anything.key@astermail.org إلى إنشاء اسم مستعار جديد تلقائيًا.",
+      "يؤدي إرسال رسالة إلى anything.key@{{domain}} إلى إنشاء اسم مستعار جديد تلقائيًا.",
     plan_tip_instant_alias_delete:
       "احذف الأسماء المستعارة وأنهِ صلاحية الأسماء الشبحية فورًا. تتخطى Supernova مدة الانتظار البالغة 30 يومًا.",
     plan_tip_zero_knowledge:
@@ -8117,27 +8125,27 @@ export const ar = {
       "ادفع مرة واحدة بالعملات المشفرة. يُضاف الرصيد بعد تأكيد الدفع على السلسلة.",
     offer_modal_action: "الحصول على العرض",
     offer_modal_badge: "خصم {{percent}}٪",
-    offer_modal_dismiss: "ليس الآن",
     new_domain_title: "مرحبًا بك في aster.me",
+    new_domain_keep_title: "عنوانك ما زال يعمل",
+    new_domain_move_title: "انتقل إلى aster.me مجانًا",
+    new_domain_move_action: "تغيير عنوانك",
+    new_domain_cx_title: "يبقى aster.cx لك",
+    new_domain_terms_title: "شروط الخدمة المحدَّثة",
+    new_domain_terms_action: "قراءة الشروط",
+    new_domain_support_title: "ادعم هذا الانتقال",
+    offer_modal_dismiss: "ليس الآن",
     new_domain_intro:
       "aster.me هو النطاق الرئيسي الجديد لـ Aster Mail. يمكنك تسجيل الدخول من mail.aster.me أو app.astermail.org ورؤية صندوق البريد نفسه.",
-    new_domain_keep_title: "عنوانك ما زال يعمل",
     new_domain_keep_body:
       "لن يتغير شيء في {{address}}. يمكنك الاستمرار في استخدامه لإرسال البريد واستقباله، ولا تحتاج إلى إبلاغ جهات اتصالك أو تحديث حساباتك.",
-    new_domain_move_title: "انتقل إلى aster.me مجانًا",
     new_domain_move_body:
       "اسمك محجوز لك. يمكنك تغيير عنوانك الأساسي إلى {{address}} مرة واحدة، في أي خطة، مع الاحتفاظ بعنوانك القديم.",
     new_domain_move_body_any:
       "يمكنك تغيير عنوانك الأساسي إلى اسم متاح على aster.me مرة واحدة، في أي خطة، مع الاحتفاظ بعنوانك القديم.",
-    new_domain_move_action: "تغيير عنوانك",
-    new_domain_cx_title: "يبقى aster.cx لك",
     new_domain_cx_body:
       "يحتفظ حسابك بالاستخدام الكامل لنطاق aster.cx. في الحسابات الجديدة، تتطلب الأسماء المستعارة على aster.cx خطة مدفوعة.",
-    new_domain_terms_title: "شروط الخدمة المحدَّثة",
     new_domain_terms_body:
       "نحدّث شروط الخدمة لدينا بالتزامن مع موقعنا الإلكتروني الجديد. تشمل الشروط المحدَّثة جميع منتجات Aster ونطاقاتها، بما في ذلك aster.me.",
-    new_domain_terms_action: "قراءة الشروط",
-    new_domain_support_title: "ادعم هذا الانتقال",
     new_domain_support_body:
       "استثمرت Aster مبلغ {{amount}} في هذا النطاق. إذا أردت دعم Aster، فاختر خطة مدفوعة.",
     new_domain_support_paid:
@@ -8215,6 +8223,8 @@ export const ar = {
     plan_tip_expiration: "حدّد تاريخًا تُحذف بعده الرسالة من عرض المستلم.",
     plan_tip_extra_alias_domains:
       "أنشئ أسماء مستعارة على نطاقات Aster إضافية، لا على astermail.org وحده.",
+    plan_tip_extra_alias_domains_new_domain:
+      "أنشئ أسماء مستعارة على نطاقات Aster إضافية، لا على aster.me وastermail.org فقط.",
     plan_tip_folder_auto_clean:
       "احذف كل ما هو أقدم من المدة التي تحددها، مجلدًا تلو الآخر.",
     plan_tip_sub_scanner:
@@ -12675,6 +12685,8 @@ export const ar = {
     try_again: "حاول مجددًا.",
     sign_in_domain_unsupported:
       "سجل الدخول بعنوان astermail.org أو aster.cx الذي سجلت به. العناوين على نطاقك الخاص تصل إلى الحساب نفسه.",
+    sign_in_domain_unsupported_new_domain:
+      "سجل الدخول بعنوان aster.me أو astermail.org أو aster.cx الذي سجلت به. العناوين على نطاقك الخاص تصل إلى الحساب نفسه.",
     invalid_username: "أدخل اسم مستخدم يتكوّن من 3 إلى 40 حرفًا.",
     enter_password: "أدخل كلمة المرور للمتابعة.",
     password_too_long: "كلمة المرور هذه طويلة جدًا. استخدم كلمة أقصر.",
@@ -12885,6 +12897,8 @@ export const ar = {
     domain_too_long: "هذا النطاق طويل جدًا. استخدم نطاقًا أقصر.",
     domain_reserved:
       "لا يمكنك استخدام astermail.org أو aster.cx هنا. استخدم نطاقًا آخر تملكه.",
+    domain_reserved_new_domain:
+      "لا يمكنك استخدام aster.me أو astermail.org أو aster.cx هنا. استخدم نطاقًا آخر تملكه.",
     domain_invalid_format: "أدخل نطاقًا صالحًا.",
     domain_www_prefix: "أدخل نطاقك بدون www.",
     domain_invalid_label:
@@ -13444,7 +13458,7 @@ export const ar = {
     address_placeholder: "family",
     empty_title: "لا توجد صناديق بريد مشتركة بعد",
     empty_desc:
-      "أنشئ عنوانًا مثل family@astermail.org يمكن لجميع أفراد عائلتك قراءته والإرسال منه، دون الحاجة إلى كلمة مرور إضافية.",
+      "أنشئ عنوانًا مثل family@{{domain}} يمكن لجميع أفراد عائلتك قراءته والإرسال منه، دون الحاجة إلى كلمة مرور إضافية.",
     frozen: "مجمّد",
     rotation_needed: "تحديث الصلاحيات",
     rotation_explainer:

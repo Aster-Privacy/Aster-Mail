@@ -70,18 +70,17 @@ import { format_guard_time } from "@/components/guard/guard_waiting_screen";
 import { Spinner } from "@/components/ui/spinner";
 import { open_external } from "@/utils/open_link";
 import { help_center_url } from "@/lib/site_hosts";
+import { primary_address_domains, type SignupDomain } from "@/lib/mail_domains";
 
 export type RecoveryFlow = ReturnType<typeof use_recovery_flow>;
 
 const SUPPORT_MAIL_URL = "mailto:support@astermail.org";
 const HELP_CENTER_URL = help_center_url();
-const ASTER_DOMAINS = ["astermail.org", "aster.cx"] as const;
-
-type AsterDomain = (typeof ASTER_DOMAINS)[number];
+const ASTER_DOMAINS = primary_address_domains();
 
 export function split_recovery_address(raw: string): {
   username: string;
-  domain: AsterDomain | null;
+  domain: SignupDomain | null;
 } {
   const at_index = raw.indexOf("@");
 

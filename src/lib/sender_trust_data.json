@@ -656,7 +656,8 @@
     ],
     "domains": [
       "astermail.org",
-      "aster.cx"
+      "aster.cx",
+      "aster.me"
     ],
     "official_local_parts": [
       "hello",

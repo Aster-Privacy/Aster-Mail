@@ -74,6 +74,9 @@ import {
   resend_primary_address_code,
   check_primary_address_availability,
   confirm_primary_address_change,
+  free_move_name,
+  has_free_address_move,
+  is_covered_by_free_move,
   load_primary_address_eligibility,
   type PrimaryAddressEligibility,
 } from "@/services/api/primary_address";
@@ -84,13 +87,17 @@ import { clamp_password } from "@/services/sanitize";
 import { is_composing } from "@/utils/ime";
 import { apply_input_transform } from "@/utils/input_transform";
 import { ignore_error } from "@/lib/ignore_error";
-import { changeable_primary_domains } from "@/lib/mail_domains";
 import { format_date } from "@/utils/date_format";
 import {
   derive_current_account_proof,
   read_kdf_version,
   user_hash_pin_key,
 } from "@/services/crypto/login_proof";
+import {
+  LEGACY_MAIN_DOMAIN,
+  NEW_MAIN_DOMAIN,
+  changeable_primary_domains,
+} from "@/lib/mail_domains";
 
 const CODE_LENGTH = 6;
 const REPUBLISH_TIMEOUT_MS = 30000;
@@ -314,14 +321,29 @@ export function ChangePrimaryAddressModal({
   const { user } = use_auth();
 
   const current_address = eligibility.current_address;
-  const primary_domains = useMemo(
-    () => changeable_primary_domains(eligibility.offered_domains),
-    [eligibility.offered_domains],
+
+  const has_free_move = has_free_address_move(eligibility);
+  const is_free_move_only = has_free_move && !eligibility.eligible;
+  const is_name_fixed =
+    is_free_move_only && !!eligibility.new_domain_move?.own_name_available;
+  const suggested_name_ref = useRef("");
+
+  suggested_name_ref.current = free_move_name(eligibility);
+  const offered_domains: readonly string[] = useMemo(
+    () =>
+      is_free_move_only
+        ? [NEW_MAIN_DOMAIN]
+        : changeable_primary_domains(eligibility.offered_domains),
+    [eligibility.offered_domains, is_free_move_only],
   );
+  const first_domain = offered_domains[0] ?? LEGACY_MAIN_DOMAIN;
+  const first_domain_ref = useRef(first_domain);
+
+  first_domain_ref.current = first_domain;
 
   const [step, set_step] = useState<Step>("intro");
   const [local_part, set_local_part] = useState("");
-  const [domain, set_domain] = useState(primary_domains[0]);
+  const [domain, set_domain] = useState<string>(first_domain);
   const [checking, set_checking] = useState(false);
   const [is_available, set_is_available] = useState<boolean | null>(null);
   const [consumes_alias, set_consumes_alias] = useState(false);
@@ -359,13 +381,27 @@ export function ChangePrimaryAddressModal({
 
         return (
           at > 0 &&
-          primary_domains.includes(address.slice(at + 1).toLowerCase()) &&
+          offered_domains.includes(address.slice(at + 1).toLowerCase()) &&
+          (!is_free_move_only ||
+            is_covered_by_free_move(
+              eligibility,
+              address.slice(0, at),
+              address.slice(at + 1),
+            )) &&
           address.toLowerCase() !== current_address.toLowerCase() &&
           validate_primary_local_part(address.slice(0, at).toLowerCase()).valid
         );
       }),
-    [alias_addresses, current_address, primary_domains],
+    [
+      alias_addresses,
+      current_address,
+      eligibility,
+      is_free_move_only,
+      offered_domains,
+    ],
   );
+
+  const is_free_move = is_covered_by_free_move(eligibility, local_part, domain);
 
   const next_change_line = useMemo(() => {
     const raw = eligibility.next_change_available_at;
@@ -432,8 +468,8 @@ export function ChangePrimaryAddressModal({
     }
 
     set_step("intro");
-    set_local_part("");
-    set_domain(primary_domains[0]);
+    set_local_part(suggested_name_ref.current);
+    set_domain(first_domain_ref.current);
     set_checking(false);
     set_is_available(null);
     set_consumes_alias(false);
@@ -849,10 +885,18 @@ export function ChangePrimaryAddressModal({
               title={t("settings.address_change_no_limit_title")}
             />
             <IntroPoint
-              body={next_change_line}
+              body={
+                has_free_move
+                  ? t("settings.address_change_free_body")
+                  : next_change_line
+              }
               icon={<ArrowPathSolidIcon className="w-5 h-5" />}
               icon_class="text-sky-500"
-              title={t("settings.address_change_once_title")}
+              title={t(
+                has_free_move
+                  ? "settings.address_change_free_title"
+                  : "settings.address_change_once_title",
+              )}
             />
             <IntroWarning
               body={t("settings.address_change_permanent_body", {
@@ -910,6 +954,7 @@ export function ChangePrimaryAddressModal({
                   className="flex-1 min-w-0"
                   id="primary-address-local-part"
                   placeholder={t("settings.address_change_name_placeholder")}
+                  readOnly={is_name_fixed}
                   spellCheck={false}
                   value={local_part}
                   onChange={(e) =>
@@ -942,7 +987,7 @@ export function ChangePrimaryAddressModal({
                     <span className="truncate">{domain}</span>
                   </SelectTrigger>
                   <SelectContent>
-                    {primary_domains.map((d) => (
+                    {offered_domains.map((d) => (
                       <SelectItem key={d} value={d}>
                         {d}
                       </SelectItem>
@@ -1094,9 +1139,17 @@ export function ChangePrimaryAddressModal({
                 />
               )}
               <IntroPoint
-                body={next_change_line}
+                body={
+                  is_free_move
+                    ? t("settings.address_change_free_body")
+                    : next_change_line
+                }
                 icon={<ClockIcon className="w-5 h-5" />}
-                title={t("settings.address_change_once_title")}
+                title={t(
+                  is_free_move
+                    ? "settings.address_change_free_title"
+                    : "settings.address_change_once_title",
+                )}
               />
               <IntroPoint
                 body={t("settings.address_change_effect_final")}

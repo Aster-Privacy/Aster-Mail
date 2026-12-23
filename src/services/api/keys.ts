@@ -652,6 +652,7 @@ export function extract_username_from_email(email: string): string | null {
 }
 
 const INTERNAL_DOMAINS = [
+  "aster.me",
   "astermail.org",
   "aster.cx",
   "astermail.me",

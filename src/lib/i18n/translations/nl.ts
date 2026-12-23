@@ -2616,8 +2616,9 @@ export const nl = {
     fam_welcome_step1_title: "Welkom bij je familieabonnement",
     fam_welcome_step1_desc:
       "Iedereen in je familie krijgt een eigen, privé en versleutelde inbox, gescheiden van de jouwe.",
-    fam_welcome_step1_point1: "Elk lid krijgt een eigen @astermail.org-adres",
-    fam_welcome_step1_point2: "Leden kunnen elkaars e-mail niet zien",
+    fam_welcome_step1_point1: "Elk lid krijgt een eigen @{{domain}}-adres",
+    fam_welcome_step1_point2:
+      "Leden kunnen elkaars e-mail niet zien",
     fam_welcome_step1_point3: "Post-kwantumversleuteling tussen Aster-accounts",
     fam_welcome_step2_title: "Eén opslagpool, jij bepaalt",
     fam_welcome_step2_desc:
@@ -3521,9 +3522,9 @@ export const nl = {
     alias_relay_mode_updated: "Bezorgmodus bijgewerkt",
     alias_directories_title: "Directory's",
     alias_directories_info:
-      "Kies een trefwoord, en e-mail naar iets.trefwoord@astermail.org maakt automatisch een nieuwe alias aan, zonder dat je de app hoeft te openen. Gebruik dit om je aan te melden bij diensten zonder telkens een nieuw adres te bedenken.",
+      "Kies een trefwoord, en e-mail naar iets.trefwoord@{{domain}} maakt automatisch een nieuwe alias aan, zonder dat je de app hoeft te openen. Gebruik dit om je aan te melden bij diensten zonder telkens een nieuw adres te bedenken.",
     alias_directories_description:
-      "E-mail naar iets.<sleutel>@astermail.org maakt automatisch een alias voor je aan.",
+      "E-mail naar iets.<sleutel>@{{domain}} maakt automatisch een alias voor je aan.",
     alias_directories_empty: "Nog geen directory's.",
     alias_directory_key_label: "Directorysleutel",
     alias_directory_key_placeholder: "winkelen",
@@ -5655,6 +5656,8 @@ export const nl = {
     address_change_name_placeholder: "jouwnaam",
     primary_address_info:
       "Met een Supernova- of Family-abonnement kun je je adres eens per 30 dagen wijzigen. Je oude adres blijft van jou: het ontvangt nog steeds mail en je logt er nog steeds mee in.",
+    primary_address_info_new_domain:
+      "Als je je vóór de lancering van aster.me hebt geregistreerd, kun je je adres bij elk abonnement één keer gratis wijzigen naar aster.me. Met een Supernova- of Family-abonnement kun je je adres eens per 30 dagen wijzigen. Je oude adres blijft van jou: het ontvangt nog steeds mail en je logt er nog steeds mee in.",
     address_change_checking: "Beschikbaarheid controleren",
     address_change_available: "{{email}} is beschikbaar",
     address_change_unavailable: "{{email}} is niet beschikbaar",
@@ -5701,6 +5704,11 @@ export const nl = {
       "Je hebt je adres in de afgelopen 30 dagen gewijzigd, dus je kunt het nog niet opnieuw wijzigen.",
     address_change_once_unknown:
       "Na deze wijziging kun je het over 30 dagen opnieuw wijzigen.",
+    address_change_free_title: "Je overstap naar aster.me is gratis",
+    address_change_free_body:
+      "Je kunt dit één keer doen, bij elk abonnement. Voor latere wijzigingen geldt de limiet van je abonnement.",
+    address_change_free_info:
+      "Je kunt je adres bij elk abonnement één keer gratis wijzigen naar aster.me. Je oude adres blijft van jou: het ontvangt nog steeds mail en je logt er nog steeds mee in.",
     address_change_password_wrong: "Dat wachtwoord is niet juist.",
     address_change_not_eligible: "Je kunt je adres nu niet wijzigen.",
     address_change_too_many_requests:
@@ -7700,7 +7708,7 @@ export const nl = {
     plan_tip_reverse_alias:
       "Beantwoord elke e-mail zonder je echte adres te tonen.",
     plan_tip_alias_directory:
-      "E-mail die naar vanalles.sleutel@astermail.org wordt gestuurd, maakt automatisch een nieuwe alias aan.",
+      "E-mail die naar vanalles.sleutel@{{domain}} wordt gestuurd, maakt automatisch een nieuwe alias aan.",
     plan_tip_instant_alias_delete:
       "Verwijder aliassen en laat ghost-aliassen meteen verlopen. Met Supernova vervalt de wachttijd van 30 dagen.",
     plan_tip_zero_knowledge:
@@ -8181,27 +8189,27 @@ export const nl = {
       "Betaal eenmalig met crypto. Het tegoed wordt toegevoegd zodra de betaling op de blockchain is bevestigd.",
     offer_modal_action: "Deze aanbieding gebruiken",
     offer_modal_badge: "{{percent}}% korting",
-    offer_modal_dismiss: "Niet nu",
     new_domain_title: "Welkom bij aster.me",
+    new_domain_keep_title: "Je adres blijft werken",
+    new_domain_move_title: "Stap gratis over naar aster.me",
+    new_domain_move_action: "Je adres wijzigen",
+    new_domain_cx_title: "aster.cx blijft van jou",
+    new_domain_terms_title: "Bijgewerkte servicevoorwaarden",
+    new_domain_terms_action: "Voorwaarden lezen",
+    new_domain_support_title: "Steun de overstap",
+    offer_modal_dismiss: "Niet nu",
     new_domain_intro:
       "aster.me is het nieuwe hoofddomein van Aster Mail. Je kunt inloggen op mail.aster.me of app.astermail.org en ziet dezelfde mailbox.",
-    new_domain_keep_title: "Je adres blijft werken",
     new_domain_keep_body:
       "Er verandert niets voor {{address}}. Je kunt er e-mail mee blijven versturen en ontvangen, en je hoeft je contacten niet in te lichten of je accounts bij te werken.",
-    new_domain_move_title: "Stap gratis over naar aster.me",
     new_domain_move_body:
       "Je naam is voor je gereserveerd. Je kunt je primaire adres bij elk abonnement één keer wijzigen in {{address}} en je oude adres houden.",
     new_domain_move_body_any:
       "Je kunt je primaire adres bij elk abonnement één keer wijzigen in een beschikbare naam op aster.me en je oude adres houden.",
-    new_domain_move_action: "Je adres wijzigen",
-    new_domain_cx_title: "aster.cx blijft van jou",
     new_domain_cx_body:
       "Je account kan aster.cx volledig blijven gebruiken. Nieuwe accounts hebben voor aster.cx-aliassen een betaald abonnement nodig.",
-    new_domain_terms_title: "Bijgewerkte servicevoorwaarden",
     new_domain_terms_body:
       "We werken onze servicevoorwaarden bij, samen met onze nieuwe website. De bijgewerkte voorwaarden gelden voor alle producten en domeinen van Aster, inclusief aster.me.",
-    new_domain_terms_action: "Voorwaarden lezen",
-    new_domain_support_title: "Steun de overstap",
     new_domain_support_body:
       "Aster heeft {{amount}} in dit domein geïnvesteerd. Als je Aster wilt steunen, kies dan een betaald abonnement.",
     new_domain_support_paid:
@@ -8284,6 +8292,8 @@ export const nl = {
       "Stel een datum in waarna een e-mail zichzelf verwijdert uit het beeld van de ontvanger.",
     plan_tip_extra_alias_domains:
       "Maak aliassen op meer Aster-domeinen, niet alleen op astermail.org.",
+    plan_tip_extra_alias_domains_new_domain:
+      "Maak aliassen op meer Aster-domeinen, niet alleen op aster.me en astermail.org.",
     plan_tip_folder_auto_clean:
       "Verwijder per map alles wat ouder is dan de termijn die je instelt.",
     plan_tip_sub_scanner:
@@ -13075,6 +13085,8 @@ export const nl = {
     try_again: "Probeer het opnieuw.",
     sign_in_domain_unsupported:
       "Meld je aan met het astermail.org- of aster.cx-adres waarmee je je hebt geregistreerd. Adressen op je eigen domein komen op hetzelfde account uit.",
+    sign_in_domain_unsupported_new_domain:
+      "Meld je aan met het aster.me-, astermail.org- of aster.cx-adres waarmee je je hebt geregistreerd. Adressen op je eigen domein komen op hetzelfde account uit.",
     invalid_username: "Voer een gebruikersnaam in van 3 tot 40 tekens.",
     enter_password: "Voer je wachtwoord in om door te gaan.",
     password_too_long:
@@ -13310,6 +13322,8 @@ export const nl = {
     domain_too_long: "Dit domein is te lang. Gebruik een korter domein.",
     domain_reserved:
       "Je kunt astermail.org of aster.cx hier niet gebruiken. Gebruik een ander domein dat je bezit.",
+    domain_reserved_new_domain:
+      "Je kunt aster.me, astermail.org of aster.cx hier niet gebruiken. Gebruik een ander domein dat je bezit.",
     domain_invalid_format: "Voer een geldig domein in.",
     domain_www_prefix: "Voer je domein in zonder www.",
     domain_invalid_label:
@@ -13879,7 +13893,7 @@ export const nl = {
     address_placeholder: "familie",
     empty_title: "Nog geen gedeelde mailboxen",
     empty_desc:
-      "Maak een adres zoals familie@astermail.org dat je hele gezin kan lezen en gebruiken om te verzenden, zonder extra wachtwoord.",
+      "Maak een adres zoals familie@{{domain}} dat je hele gezin kan lezen en gebruiken om te verzenden, zonder extra wachtwoord.",
     frozen: "Bevroren",
     rotation_needed: "Toegang bijwerken",
     rotation_explainer:
