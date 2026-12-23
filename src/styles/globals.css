@@ -7889,18 +7889,18 @@ svg[data-slot="icon"][stroke-width="1.5"]:is(.h-4, .w-4, .h-3\.5, .w-3\.5) {
 }
 
 .mail_label_chip {
-  height: 24px;
-  gap: 5px;
-  padding: 0 8px;
+  height: 20px;
+  gap: 4px;
+  padding: 0 6px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
 }
 
 .mail_label_chip > svg {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
   margin: 0;
   color: color-mix(in srgb, currentColor 75%, var(--text-primary));
 }

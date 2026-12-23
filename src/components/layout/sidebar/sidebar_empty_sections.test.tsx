@@ -125,7 +125,9 @@ describe("empty sidebar sections", () => {
       );
 
       expect(row).toBeDefined();
-      expect(row!.className.split(" ")).toContain("ps-[38px]");
+      expect(row!.className.split(" ")).toEqual(
+        expect.arrayContaining(["ps-10", "min-h-8", "items-end"]),
+      );
     },
   );
 });
