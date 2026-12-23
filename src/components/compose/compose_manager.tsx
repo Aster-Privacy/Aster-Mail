@@ -40,6 +40,7 @@ import {
   WINDOW_WIDTH,
   WINDOW_WIDTH_MINIMIZED,
 } from "@/components/compose/compose_shell_mode";
+import { compose_fade } from "@/components/compose/compose_motion";
 import { use_should_reduce_motion } from "@/provider";
 import { use_quick_panel_inset } from "@/hooks/use_panel_inset";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -334,6 +335,7 @@ export function ComposeManager({
   on_draft_cleared,
 }: ComposeManagerComponentProps) {
   const reduce_motion = use_should_reduce_motion();
+  const fade = compose_fade(reduce_motion);
   const { t } = use_translation();
   const container_ref = useRef<HTMLDivElement>(null);
   const [show_scroll_hint, set_show_scroll_hint] = useState(false);
@@ -408,9 +410,9 @@ export function ComposeManager({
               key={instance.id}
               animate={{ opacity: 1 }}
               className="pointer-events-auto"
-              exit={{ opacity: 0 }}
-              initial={reduce_motion ? false : { opacity: 0 }}
-              transition={{ duration: reduce_motion ? 0 : 0.15 }}
+              exit={fade.exit}
+              initial={fade.initial}
+              transition={fade.transition}
               onFocusCapture={() => set_active_id(instance.id)}
               onPointerDownCapture={() => set_active_id(instance.id)}
             >

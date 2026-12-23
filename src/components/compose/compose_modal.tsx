@@ -30,6 +30,7 @@ import {
   compose_shell_mode,
   shows_expanded_backdrop,
 } from "@/components/compose/compose_shell_mode";
+import { compose_fade } from "@/components/compose/compose_motion";
 import { CloseIcon } from "@/components/common/icons";
 import { ComposeAttachments } from "@/components/compose/compose_attachments";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
@@ -80,6 +81,7 @@ export function ComposeModal({
   const { t } = use_i18n();
   const attach_dropped_mail = use_mail_drop_attach();
   const reduce_motion = use_should_reduce_motion();
+  const fade = compose_fade(reduce_motion);
   const [is_minimized, set_is_minimized] = useState(false);
   const [is_expanded, set_is_expanded] = useState(false);
   const { handle_drag_start, get_position_style } = use_draggable_modal(
@@ -121,9 +123,9 @@ export function ComposeModal({
             key="compose-backdrop-mobile"
             animate={{ opacity: 1 }}
             className="fixed inset-0 z-40 aster_scrim sm:hidden"
-            exit={{ opacity: 0 }}
-            initial={reduce_motion ? false : { opacity: 0 }}
-            transition={{ duration: reduce_motion ? 0 : 0.2 }}
+            exit={fade.exit}
+            initial={fade.initial}
+            transition={fade.transition}
             onClick={compose.handle_close}
           />
           <AnimatePresence>
@@ -132,9 +134,9 @@ export function ComposeModal({
                 key="compose-backdrop"
                 animate={{ opacity: 1 }}
                 className="fixed inset-0 z-40 aster_scrim hidden sm:block"
-                exit={{ opacity: 0 }}
-                initial={reduce_motion ? false : { opacity: 0 }}
-                transition={{ duration: reduce_motion ? 0 : 0.2 }}
+                exit={fade.exit}
+                initial={fade.initial}
+                transition={fade.transition}
               />
             )}
           </AnimatePresence>
@@ -148,7 +150,7 @@ export function ComposeModal({
                   ? "inset-0 sm:inset-4 sm:w-auto sm:h-auto sm:rounded-[var(--aster-radius-floating)]"
                   : "inset-0 sm:inset-auto sm:bottom-auto sm:start-auto sm:end-auto sm:h-[600px] sm:w-[700px] sm:max-w-[90vw] sm:max-h-[85vh] sm:rounded-[var(--aster-radius-floating)]"
             }`}
-            exit={{ opacity: 0, y: is_mobile ? 100 : 0 }}
+            exit={{ ...fade.exit, y: is_mobile ? 100 : 0 }}
             initial={
               reduce_motion ? false : { opacity: 0, y: is_mobile ? 100 : 0 }
             }
@@ -162,7 +164,7 @@ export function ComposeModal({
                 : {}),
             }}
             transition={{
-              duration: reduce_motion ? 0 : 0.25,
+              ...fade.transition,
               ease: [0.32, 0.72, 0, 1],
             }}
             onDragOver={(e) => {

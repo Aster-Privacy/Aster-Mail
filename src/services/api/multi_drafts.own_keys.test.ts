@@ -23,6 +23,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const h = vi.hoisted(() => ({
   get_mock: vi.fn(),
   post_mock: vi.fn(),
+  history_texts: vi.fn(async (): Promise<string[]> => []),
 }));
 
 vi.mock("./client", () => ({
@@ -44,7 +45,7 @@ vi.mock("@/services/crypto/vault_refresh", () => ({
 }));
 
 vi.mock("@/services/crypto/vault_key_recovery", () => ({
-  recover_identity_texts_from_history: async () => [],
+  recover_identity_texts_from_history: h.history_texts,
   recover_pgp_keys_from_history: async () => null,
   keys_added_by_recovery: () => [],
 }));
@@ -188,6 +189,8 @@ describe("draft open keys", () => {
   beforeEach(() => {
     h.get_mock.mockReset();
     h.post_mock.mockReset();
+    h.history_texts.mockReset();
+    h.history_texts.mockResolvedValue([]);
     clear_legacy_keks_from_memory();
     clear_account_key_derived_keks();
     set_retired_read_guard(null);
@@ -212,6 +215,42 @@ describe("draft open keys", () => {
     );
 
     expect(result.data?.content.subject).toBe("Plans");
+  });
+
+  it("opens a draft written under an earlier text of the identity key", async () => {
+    const sealed = await seal_raw(
+      await sha256(PREVIOUS + "astermail-draft-v2"),
+    );
+    const result = await open_draft(
+      sealed,
+      vault({ legacy_identity_keys: [PREVIOUS] }),
+    );
+
+    expect(result.data?.content.subject).toBe("Plans");
+    expect(h.history_texts).not.toHaveBeenCalled();
+  });
+
+  it.each(["astermail-draft-v2", "astermail-envelope-v1"])(
+    "opens a draft with an identity key text found in the vault history (%s)",
+    async (suffix) => {
+      h.history_texts.mockResolvedValue([PREVIOUS]);
+
+      const sealed = await seal_raw(await sha256(PREVIOUS + suffix));
+      const result = await open_draft(sealed);
+
+      expect(result.data?.content.subject).toBe("Plans");
+    },
+  );
+
+  it("refuses placeholder texts from the vault history", async () => {
+    h.history_texts.mockResolvedValue(["undefined", "null", ""]);
+
+    const sealed = await seal_raw(
+      await sha256("undefined" + "astermail-draft-v2"),
+      PLANTED,
+    );
+
+    expect_refused(await open_draft(sealed));
   });
 
   it("opens a draft written under the account draft key", async () => {
