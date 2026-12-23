@@ -190,6 +190,20 @@ export function has_pending_rows(rows: readonly InboxEmail[]): boolean {
   return rows.some(is_pending_row);
 }
 
+export function settle_pending_rows(
+  rows: InboxEmail[],
+  is_waiting: (id: string) => boolean,
+): InboxEmail[] {
+  const is_settled = (row: InboxEmail) =>
+    row.is_decrypt_pending === true && !is_waiting(row.id);
+
+  if (!rows.some(is_settled)) return rows;
+
+  return rows.map((row) =>
+    is_settled(row) ? { ...row, is_decrypt_pending: undefined } : row,
+  );
+}
+
 export function fill_pending_rows(
   rows: readonly InboxEmail[],
   sources: readonly ReadonlyMap<string, InboxEmail>[],

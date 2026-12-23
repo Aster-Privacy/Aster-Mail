@@ -127,7 +127,16 @@ vi.mock("@/services/category_index", () => ({
 }));
 
 import { use_category_inbox } from "@/hooks/use_category_inbox";
-import { clear_category_row_cache } from "@/hooks/email_list_helpers/row_store";
+import type { InboxEmail } from "@/types/email";
+import {
+  clear_category_row_cache,
+  row_text_state,
+} from "@/hooks/email_list_helpers/row_store";
+import {
+  keep_decrypt_pending,
+  register_keys_settled_probe,
+  settle_decrypt_success,
+} from "@/services/crypto/decrypt_readiness";
 
 const SEALED = "••••••••••••••";
 
@@ -152,6 +161,10 @@ function sealed_row(id: string) {
   };
 }
 
+function slow_row(id: string) {
+  return { ...sealed_row(id), subject: "", is_decrypt_pending: true };
+}
+
 function fetch_ok(emails: unknown[]): FetchResult {
   return { emails, missing_ids: [], unrenderable_ids: [], request_ok: true };
 }
@@ -160,6 +173,7 @@ const FULL_PAGE = ["id1", "id2", "id3", "id4"].map((id) =>
   row(id, `subject ${id}`),
 );
 const FULL_SUBJECTS = FULL_PAGE.map((email) => email.subject);
+const SLOW_ROW_PAGE = [slow_row("id1"), ...FULL_PAGE.slice(1)];
 const HALF_SEALED_PAGE = [
   row("id1", "subject id1"),
   sealed_row("id2"),
@@ -167,13 +181,17 @@ const HALF_SEALED_PAGE = [
   sealed_row("id4"),
 ];
 
-function render_hook(): { subjects: () => string[]; root: Root } {
-  let latest: string[] = [];
+function render_hook(): {
+  subjects: () => string[];
+  first_row: () => ReturnType<typeof row_text_state>;
+  root: Root;
+} {
+  let latest: InboxEmail[] = [];
 
   function Harness() {
     const r = use_category_inbox("primary", 0, true);
 
-    latest = r.state.emails.map((email) => email.subject);
+    latest = r.state.emails;
 
     return null;
   }
@@ -186,7 +204,11 @@ function render_hook(): { subjects: () => string[]; root: Root } {
     root.render(createElement(Harness));
   });
 
-  return { subjects: () => latest, root };
+  return {
+    subjects: () => latest.map((email) => email.subject),
+    first_row: () => row_text_state(latest[0]),
+    root,
+  };
 }
 
 async function advance(ms: number): Promise<void> {
@@ -299,6 +321,76 @@ describe("use_category_inbox first page after a reload", () => {
     expect(calls).toBeLessThanOrEqual(8);
     expect(subjects()).toHaveLength(4);
 
+    act(() => root.unmount());
+  });
+
+  it("shows a slow row as loading until a retry opens it", async () => {
+    mocks.fetch_mail_by_ids_reconciled
+      .mockResolvedValueOnce(fetch_ok(SLOW_ROW_PAGE))
+      .mockResolvedValue(fetch_ok(FULL_PAGE));
+
+    const { subjects, first_row, root } = render_hook();
+
+    await advance(0);
+    expect(first_row().is_subject_pending).toBe(true);
+    expect(first_row().is_unreadable).toBe(false);
+
+    await advance(5_000);
+    expect(subjects()).toEqual(FULL_SUBJECTS);
+    expect(first_row().is_subject_pending).toBe(false);
+
+    act(() => root.unmount());
+  });
+
+  it("stops showing a slow row as loading once the retries end", async () => {
+    mocks.fetch_mail_by_ids_reconciled.mockResolvedValue(
+      fetch_ok(SLOW_ROW_PAGE),
+    );
+
+    const { first_row, root } = render_hook();
+
+    await advance(0);
+    expect(first_row().is_subject_pending).toBe(true);
+
+    await advance(10 * 60_000);
+    expect(first_row().is_subject_pending).toBe(false);
+    expect(first_row().is_unreadable).toBe(true);
+
+    act(() => root.unmount());
+  });
+
+  it("stops showing a slow row as loading when the retries cannot load", async () => {
+    mocks.fetch_mail_by_ids_reconciled
+      .mockResolvedValueOnce(fetch_ok(SLOW_ROW_PAGE))
+      .mockResolvedValue({ ...fetch_ok([]), request_ok: false });
+
+    const { first_row, root } = render_hook();
+
+    await advance(0);
+    expect(first_row().is_subject_pending).toBe(true);
+
+    await advance(10 * 60_000);
+    expect(first_row().is_subject_pending).toBe(false);
+
+    act(() => root.unmount());
+  });
+
+  it("keeps a row loading while its keys are still on the way", async () => {
+    register_keys_settled_probe(() => false);
+    keep_decrypt_pending(["id1"]);
+    mocks.fetch_mail_by_ids_reconciled.mockResolvedValue(
+      fetch_ok(SLOW_ROW_PAGE),
+    );
+
+    const { first_row, root } = render_hook();
+
+    await advance(0);
+    await advance(10 * 60_000);
+    expect(first_row().is_subject_pending).toBe(true);
+    expect(first_row().is_unreadable).toBe(false);
+
+    settle_decrypt_success("id1");
+    register_keys_settled_probe(() => true);
     act(() => root.unmount());
   });
 });
