@@ -31,6 +31,7 @@ export type RecipientLockStatus =
 export interface RecipientLockEntry {
   status: RecipientLockStatus;
   internal: boolean;
+  shown?: RecipientLockStatus;
 }
 
 export interface RecipientLockScope {
@@ -47,6 +48,21 @@ function normalize(email: string): string {
 
 export function create_recipient_lock_scope(): RecipientLockScope {
   return { fields: new Map() };
+}
+
+export function copy_recipient_lock_scope(
+  scope: RecipientLockScope | null | undefined,
+): RecipientLockScope | null {
+  if (!scope) return null;
+
+  return {
+    fields: new Map(
+      [...scope.fields].map(([field_id, entries]) => [
+        field_id,
+        new Map(entries),
+      ]),
+    ),
+  };
 }
 
 export function release_recipient_lock_scope(scope: RecipientLockScope): void {
@@ -170,6 +186,31 @@ export function collect_pgp_recipients(
   }
 
   return [...listed];
+}
+
+export function hosted_recipients_shown_locked(
+  scope: RecipientLockScope | null | undefined,
+  recipients: string[],
+  pgp_override: boolean | null,
+): string[] {
+  if (!scope) return [];
+
+  const locked = new Set<string>();
+
+  for (const recipient of recipients) {
+    const key = normalize(recipient);
+
+    for (const field of scope.fields.values()) {
+      const entry = field.get(key);
+
+      if (!entry?.internal) continue;
+      if (shows_encrypted_lock(entry.shown ?? entry.status, pgp_override)) {
+        locked.add(key);
+      }
+    }
+  }
+
+  return [...locked];
 }
 
 export function has_chosen_lock(

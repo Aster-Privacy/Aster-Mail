@@ -112,9 +112,11 @@ import { linked_sender_lacks_protection } from "@/components/compose/linked_send
 import {
   collect_pgp_recipients,
   has_chosen_lock,
+  hosted_recipients_shown_locked,
   use_recipient_lock_scope,
   type RecipientLockScope,
 } from "@/services/recipient_lock_state";
+import { collect_settled_pgp_recipients } from "@/services/settled_recipient_locks";
 
 export interface UseComposeSendOptions {
   recipients: RecipientsState;
@@ -487,6 +489,17 @@ export function use_compose_send({
     last_send_time_ref.current = now;
     record_send(send_fingerprint, now);
 
+    const all_recipients = [
+      ...recipients.to,
+      ...recipients.cc,
+      ...recipients.bcc,
+    ];
+    const shown_locked = hosted_recipients_shown_locked(
+      lock_scope,
+      all_recipients,
+      pgp_override,
+    );
+
     if (save_timer_ref.current) {
       clearTimeout(save_timer_ref.current);
       save_timer_ref.current = null;
@@ -537,17 +550,15 @@ export function use_compose_send({
                 }))
               : undefined;
 
-          const offline_recipients = [
-            ...recipients.to,
-            ...recipients.cc,
-            ...recipients.bcc,
-          ];
           const offline_pgp_recipients = preferences.show_encryption_indicators
-            ? collect_pgp_recipients(
-                lock_scope,
-                offline_recipients.filter((r) => !is_internal_recipient(r)),
-                pgp_override,
-              )
+            ? [
+                ...collect_pgp_recipients(
+                  lock_scope,
+                  all_recipients.filter((r) => !is_internal_recipient(r)),
+                  pgp_override,
+                ),
+                ...shown_locked,
+              ]
             : [];
 
           await enqueue_action("send_email", {
@@ -798,12 +809,6 @@ export function use_compose_send({
         priority: outgoing_priority(priority),
       };
 
-      const all_recipients = [
-        ...recipients.to,
-        ...recipients.cc,
-        ...recipients.bcc,
-      ];
-
       if (auto_save_contacts && all_recipients.length > 0) {
         const existing_emails = new Set(
           contacts.flatMap((c) =>
@@ -906,11 +911,12 @@ export function use_compose_send({
       );
       const is_mixed = has_external && internal_recipients.length > 0;
       const pgp_recipients = preferences.show_encryption_indicators
-        ? collect_pgp_recipients(
+        ? await collect_settled_pgp_recipients({
             lock_scope,
-            all_recipients.filter((r) => !is_internal_recipient(r)),
+            recipients: all_recipients,
+            shown_locked,
             pgp_override,
-          )
+          })
         : [];
 
       if (is_mixed && email_data.secure_external) {

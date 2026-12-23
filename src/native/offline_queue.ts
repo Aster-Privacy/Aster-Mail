@@ -699,7 +699,9 @@ async function process_send_email(
     sender_display_name: payload.sender_display_name,
     expires_at: payload.expires_at,
     force_pgp: payload.force_pgp,
-    pgp_recipients: payload.pgp_recipients,
+    pgp_recipients: payload.pgp_recipients?.filter(
+      (r) => !is_internal_recipient(r),
+    ),
     attachments: attachments.length > 0 ? attachments : undefined,
     client_send_id,
     owner_account_id: owner ?? undefined,

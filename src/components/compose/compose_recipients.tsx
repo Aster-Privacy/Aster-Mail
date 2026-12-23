@@ -467,7 +467,10 @@ export function RecipientField({
 
   const show_locks = preferences.show_encryption_indicators;
 
-  use_recipient_classification(all_recipients ?? recipients);
+  const classification_version = use_recipient_classification(
+    all_recipients ?? recipients,
+  );
+  const seen_classification_ref = useRef(classification_version);
 
   const has_external_recipient = (all_recipients ?? recipients).some(
     (email) => is_valid_email(email) && !is_internal_recipient(email),
@@ -511,6 +514,25 @@ export function RecipientField({
   }, [lock_epoch]);
 
   useEffect(() => {
+    if (seen_classification_ref.current === classification_version) return;
+
+    seen_classification_ref.current = classification_version;
+
+    const moved = [...internal_ref.current].filter(
+      (email) => !is_internal_recipient(email),
+    );
+
+    if (moved.length === 0) return;
+
+    for (const email of moved) {
+      resolved_ref.current.delete(email);
+      internal_ref.current.delete(email);
+      retry_count_ref.current.delete(email);
+    }
+    set_discovery_tick((tick) => tick + 1);
+  }, [classification_version]);
+
+  useEffect(() => {
     if (!lock_scope) return;
 
     if (!show_locks || seen_epoch_ref.current !== lock_epoch) {
@@ -531,6 +553,7 @@ export function RecipientField({
           status,
           internal:
             internal_ref.current.has(email) || is_internal_recipient(email),
+          shown: resolve_encryption_status(email),
         },
       ]);
     }
@@ -543,6 +566,10 @@ export function RecipientField({
     recipients,
     show_locks,
     lock_epoch,
+    classification_version,
+    sender_is_linked,
+    pgp_override,
+    has_external_recipient,
   ]);
 
   useEffect(() => {

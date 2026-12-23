@@ -33,6 +33,7 @@ const mocks = vi.hoisted(() => ({
   undo_add: vi.fn(),
   toast: vi.fn(),
   schedule: vi.fn(),
+  embed_images: vi.fn(async (html: string) => html),
   live: "account-a" as string | null,
   sender_state: {
     options: [] as unknown[],
@@ -328,11 +329,18 @@ vi.mock("@/services/crypto/attachment_crypto", () => ({
   prepare_external_attachments: (attachments: unknown[]) => attachments,
 }));
 
+vi.mock("@/lib/quoted_inline_images", async (import_original) => ({
+  ...(await import_original<typeof import("@/lib/quoted_inline_images")>()),
+  embed_quoted_cid_images: mocks.embed_images,
+}));
+
 vi.mock("@/lib/ignore_error", () => ({ ignore_error: () => undefined }));
 
 const { use_reply_modal } = await import("./use_reply_modal");
 const { begin_account_transition, register_account_count_source } =
   await import("@/services/compose_owner");
+const { record_field_lock_statuses } =
+  await import("@/services/recipient_lock_state");
 const { get_translations_async } = await import("@/lib/i18n/translations");
 const { apply_sending_status, reset_sending_state } =
   await import("@/services/sending_state");
@@ -466,6 +474,43 @@ describe("reply modal sends stay with the account that opened them", () => {
       await notice("send_now_other_account"),
       "info",
     );
+  });
+
+  it("hands over the locks shown at the click while quoted images load", async () => {
+    let finish_images: (html: string) => void = () => undefined;
+
+    mocks.embed_images.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finish_images = resolve;
+        }),
+    );
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(base_props());
+    await type_reply("<p>See you on Friday</p>");
+    await act(async () => latest!.set_include_quoted(true));
+    record_field_lock_statuses(latest!.lock_scope, "to", [
+      ["sam@example.com", { status: "encrypted", internal: true }],
+    ]);
+
+    let sending: Promise<unknown> = Promise.resolve();
+
+    await act(async () => {
+      sending = Promise.resolve(latest!.handle_send());
+    });
+    expect(mocks.send_reply).not.toHaveBeenCalled();
+    record_field_lock_statuses(latest!.lock_scope, "to", [
+      ["sam@example.com", { status: "unknown", internal: false }],
+    ]);
+    await act(async () => {
+      finish_images("<p>older text</p>");
+      await sending;
+    });
+
+    expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+    expect(mocks.send_reply.mock.calls[0][0]).toMatchObject({
+      shown_locked: ["sam@example.com"],
+    });
   });
 
   it("refuses a reply while the account is switching", async () => {

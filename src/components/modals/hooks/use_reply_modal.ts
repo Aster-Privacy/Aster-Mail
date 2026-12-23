@@ -97,7 +97,10 @@ import {
   type ScheduledEmailContent,
 } from "@/services/api/scheduled";
 import { check_scheduled_send } from "@/services/scheduled_send_gate";
-import { use_recipient_lock_scope } from "@/services/recipient_lock_state";
+import {
+  hosted_recipients_shown_locked,
+  use_recipient_lock_scope,
+} from "@/services/recipient_lock_state";
 import { get_or_create_thread_token } from "@/services/thread_service";
 import { emit_scheduled_changed } from "@/hooks/mail_events";
 import { create_draft, delete_thread_draft } from "@/services/api/multi_drafts";
@@ -584,6 +587,11 @@ export function use_reply_modal(props: UseReplyModalProps) {
     set_error_message(null);
     set_is_sending(true);
 
+    const shown_locked = hosted_recipients_shown_locked(
+      lock_scope,
+      [...send_recipients.to, ...send_recipients.cc, ...send_recipients.bcc],
+      null,
+    );
     const auto_save_contacts = should_auto_save_contacts({
       preferences,
       has_loaded_from_server: preferences_from_server,
@@ -1050,6 +1058,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
           is_plain_text: is_plain_text_mode,
           priority: outgoing_priority(priority),
           lock_scope,
+          shown_locked,
           owner_account_id: send_owner(),
         },
         callbacks,
