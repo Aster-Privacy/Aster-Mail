@@ -658,6 +658,28 @@ async function read_row_attachment_meta(
   }
 }
 
+const text_or_empty = (value: unknown): string =>
+  typeof value === "string" ? value : "";
+
+const is_byte_count = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+
+function checked_row_meta(row_meta: AttachmentMeta | null) {
+  if (typeof row_meta !== "object" || row_meta === null) return null;
+
+  const { content_id, is_inline, size_bytes } = row_meta;
+
+  return {
+    data_version: row_meta.data_version,
+    filename: text_or_empty(row_meta.filename),
+    content_type: text_or_empty(row_meta.content_type),
+    session_key: text_or_empty(row_meta.session_key),
+    content_id: typeof content_id === "string" ? content_id : undefined,
+    is_inline: typeof is_inline === "boolean" ? is_inline : undefined,
+    size_bytes: is_byte_count(size_bytes) ? size_bytes : undefined,
+  };
+}
+
 function resolved_data_version(
   row_meta: AttachmentMeta | null,
 ): AttachmentDataVersion {
@@ -704,12 +726,14 @@ export async function resolve_attachment_meta(
     };
   }
 
-  const row_meta = await read_row_attachment_meta(
-    input.encrypted_meta,
-    input.meta_nonce,
-    entry,
-    row_key,
-    mail_item_id,
+  const row_meta = checked_row_meta(
+    await read_row_attachment_meta(
+      input.encrypted_meta,
+      input.meta_nonce,
+      entry,
+      row_key,
+      mail_item_id,
+    ),
   );
 
   const filename = entry?.filename || row_meta?.filename || null;

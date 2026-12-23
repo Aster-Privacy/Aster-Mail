@@ -195,6 +195,31 @@ describe("InboxEmailListItem attachment indicator", () => {
     expect(shown[0].nextElementSibling?.contains(subject(row))).toBe(true);
   });
 
+  it("keeps the row and its other files when one file has no usable name", () => {
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    const row = render_row(
+      {},
+      {
+        state: "loaded",
+        attachments: [
+          {
+            ...loaded.attachments[0],
+            id: "att-2",
+            filename: { name: "x" } as unknown as string,
+          },
+          ...loaded.attachments,
+        ],
+      },
+    );
+
+    quiet.mockRestore();
+    expect(subject(row)).toBeTruthy();
+    expect(
+      row.querySelector('[data-testid="attachment-chips-container"]')
+        ?.textContent,
+    ).toContain("report");
+  });
+
   it("no longer puts a paperclip next to the date", () => {
     const row = render_row({ is_starred: true });
     const trailing = row.querySelector(".ms-auto") as HTMLElement;
