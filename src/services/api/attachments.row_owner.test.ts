@@ -72,6 +72,37 @@ describe("attachment rows returned for a message", () => {
     ]);
   });
 
+  it("files each row under the ID that was asked for", async () => {
+    get.mockResolvedValue({ data: { attachments: ROWS, total: 2 } });
+    post.mockResolvedValue({ data: { items: { "mail-a": ROWS } } });
+
+    const listed = await list_attachments("mail-A");
+    const batch = await batch_attachment_meta(["mail-a"]);
+
+    expect(listed.data?.attachments).toEqual([row("own", "mail-A")]);
+    expect(batch.data?.items["mail-a"]).toEqual([row("own", "mail-a")]);
+  });
+
+  it("drops rows that name no message", async () => {
+    const own = row("own", "mail-a");
+    const rows = [null, { id: "none" }, { id: "number", mail_item_id: 7 }, own];
+
+    get.mockResolvedValue({ data: { attachments: rows, total: 4 } });
+    post.mockResolvedValue({
+      data: { items: { "mail-a": rows, "mail-b": "rows", "mail-c": null } },
+    });
+
+    const listed = await list_attachments("mail-a");
+    const batch = await batch_attachment_meta(["mail-a", "mail-b", "mail-c"]);
+
+    expect(listed.data?.attachments).toEqual([own]);
+    expect(batch.data?.items).toEqual({
+      "mail-a": [own],
+      "mail-b": [],
+      "mail-c": [],
+    });
+  });
+
   it("passes a failed request through", async () => {
     get.mockResolvedValue({ error: "failed", status: 500 });
 

@@ -18,7 +18,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { is_row_of_message } from "@/lib/attachment_row_owner";
+import { rows_of_message } from "@/lib/attachment_row_owner";
 import { on_vault_cleared } from "@/services/crypto/memory_key_store";
 
 export interface InboundAttachmentEntry {
@@ -556,10 +556,8 @@ export const listed_attachment_rows = <
   rows: Row[],
   mail_item_id: string,
 ): Row[] =>
-  rows.filter(
-    (row) =>
-      is_row_of_message(row, mail_item_id) &&
-      is_attachment_row_listed(mail_item_id, row.seq_num),
+  rows_of_message(rows, mail_item_id).filter((row) =>
+    is_attachment_row_listed(mail_item_id, row.seq_num),
   );
 
 export const clear_attachment_keys = (): void => {

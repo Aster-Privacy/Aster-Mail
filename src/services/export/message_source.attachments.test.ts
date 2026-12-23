@@ -194,6 +194,24 @@ describe("export message source attachment reporting", () => {
     },
   );
 
+  it("opens a row whose message ID is in capitals as the message's own", async () => {
+    list_attachments.mockResolvedValue({
+      data: { attachments: [{ ...attachment(1), mail_item_id: "MAIL_1" }] },
+    });
+    decrypt_attachment_meta.mockResolvedValue({
+      filename: "ok.txt",
+      content_type: "text/plain",
+      session_key: "",
+      is_inline: false,
+    });
+    decrypt_attachment_data.mockResolvedValue(new Uint8Array([1]).buffer);
+
+    const messages = await collect(() => undefined);
+
+    expect(messages[0].attachments).toHaveLength(1);
+    expect(decrypt_attachment_meta.mock.calls[0][2]).toBe("mail_1");
+  });
+
   it("opens the message before its attachments", async () => {
     list_attachments.mockResolvedValue({
       data: { attachments: [attachment(0)] },

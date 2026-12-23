@@ -461,48 +461,50 @@ function ServerAttachmentList({
       encrypted_data: string,
       data_nonce: string,
     ): Promise<DecryptedAttachmentInfo | null> {
-      if (listed_attachment_rows([att], mail_item_id).length === 0) return null;
+      const [row] = listed_attachment_rows([att], mail_item_id);
+
+      if (!row) return null;
 
       try {
         const meta = await decrypt_attachment_meta(
-          att.encrypted_meta,
-          att.meta_nonce,
-          att.mail_item_id,
-          att.seq_num,
+          row.encrypted_meta,
+          row.meta_nonce,
+          row.mail_item_id,
+          row.seq_num,
         );
 
         return {
-          id: att.id,
-          mail_item_id: att.mail_item_id,
-          seq_num: att.seq_num,
+          id: row.id,
+          mail_item_id: row.mail_item_id,
+          seq_num: row.seq_num,
           filename: meta.filename,
           content_type: meta.content_type,
-          size_bytes: att.size_bytes,
+          size_bytes: row.size_bytes,
           encrypted_data,
           data_nonce,
-          encrypted_meta: att.encrypted_meta,
-          meta_nonce: att.meta_nonce,
-          preview_url: get_cached_preview_url(att.id),
+          encrypted_meta: row.encrypted_meta,
+          meta_nonce: row.meta_nonce,
+          preview_url: get_cached_preview_url(row.id),
           content_id: meta.content_id,
         };
       } catch (error) {
         if (import.meta.env.DEV) console.error(error);
         if (is_locked_attachment_error(error)) {
-          note_locked_attachment(account_id_ref.current, att.id);
+          note_locked_attachment(account_id_ref.current, row.id);
         }
 
         return {
-          id: att.id,
-          mail_item_id: att.mail_item_id,
-          seq_num: att.seq_num,
+          id: row.id,
+          mail_item_id: row.mail_item_id,
+          seq_num: row.seq_num,
           filename: t("common.encrypted_attachment"),
           content_type: "application/octet-stream",
-          size_bytes: att.size_bytes,
+          size_bytes: row.size_bytes,
           encrypted_data,
           data_nonce,
-          encrypted_meta: att.encrypted_meta,
-          meta_nonce: att.meta_nonce,
-          preview_url: get_cached_preview_url(att.id),
+          encrypted_meta: row.encrypted_meta,
+          meta_nonce: row.meta_nonce,
+          preview_url: get_cached_preview_url(row.id),
         };
       }
     }

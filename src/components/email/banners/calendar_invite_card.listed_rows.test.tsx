@@ -22,7 +22,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-const { save_request_response, stored_rows, invite_text } = vi.hoisted(() => ({
+const {
+  save_request_response,
+  stored_rows,
+  invite_text,
+  decrypt_attachment_meta,
+} = vi.hoisted(() => ({
+  decrypt_attachment_meta: vi.fn(),
   save_request_response: vi.fn(async () => null),
   stored_rows: { current: [] as unknown[] },
   invite_text: { current: "" },
@@ -73,7 +79,7 @@ vi.mock("@/services/crypto/attachment_crypto", () => {
   return {
     DEFAULT_ATTACHMENT_CONTENT_TYPE: "application/octet-stream",
     resolve_attachment_meta: async () => ({ ...meta, is_placeholder: false }),
-    decrypt_attachment_meta: async () => meta,
+    decrypt_attachment_meta: decrypt_attachment_meta.mockResolvedValue(meta),
     decrypt_attachment_data: async () =>
       new TextEncoder().encode(invite_text.current).buffer,
   };
@@ -198,6 +204,7 @@ async function shows_card(hint: Partial<typeof ICS_HINT>): Promise<boolean> {
 beforeEach(() => {
   invite_text.current = INVITE;
   save_request_response.mockClear();
+  decrypt_attachment_meta.mockClear();
   clear_attachment_keys();
   clear_attachment_meta_cache();
   clear_attachment_preview_cache();
@@ -243,6 +250,16 @@ describe.each([
       expect(save_request_response).not.toHaveBeenCalled();
     },
   );
+
+  it("opens a row whose message ID is in capitals as the message's own", async () => {
+    list_first_row("mail-1");
+    stored_rows.current = [invite_row("MAIL-1")];
+
+    expect(await shows_card(hint)).toBe(true);
+    expect(decrypt_attachment_meta).toHaveBeenCalled();
+    for (const [, , mail_item_id] of decrypt_attachment_meta.mock.calls)
+      expect(mail_item_id).toBe("mail-1");
+  });
 
   it.each([
     ["the message's own", "mail-1", true],

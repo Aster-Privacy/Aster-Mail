@@ -28,7 +28,11 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_cleared: vi.fn(),
 }));
 
-const state = vi.hoisted(() => ({ with_other_row: false }));
+const state = vi.hoisted(() => ({
+  with_other_row: false,
+  in_capitals: false,
+  opened_ids: [] as string[],
+}));
 
 vi.mock("@/services/api/attachments", () => ({
   batch_attachment_meta: async (ids: string[]) => ({
@@ -42,7 +46,7 @@ vi.mock("@/services/api/attachments", () => ({
             { owner: id, seq_num: 1 },
           ].map(({ owner, seq_num }) => ({
             id: `att-${owner}-${seq_num}`,
-            mail_item_id: owner,
+            mail_item_id: state.in_capitals ? owner.toUpperCase() : owner,
             seq_num,
             encrypted_meta: `${owner}-${seq_num}`,
             meta_nonce: "n",
@@ -58,17 +62,23 @@ vi.mock("@/services/crypto/attachment_crypto", () => ({
   DEFAULT_ATTACHMENT_CONTENT_TYPE: "application/octet-stream",
   resolve_attachment_meta: async ({
     encrypted_meta,
+    mail_item_id,
     size_bytes,
   }: {
     encrypted_meta: string;
+    mail_item_id: string;
     size_bytes: number;
-  }) => ({
-    filename: `${encrypted_meta}.pdf`,
-    content_type: "application/pdf",
-    session_key: "",
-    size_bytes,
-    is_placeholder: false,
-  }),
+  }) => {
+    state.opened_ids.push(mail_item_id);
+
+    return {
+      filename: `${encrypted_meta}.pdf`,
+      content_type: "application/pdf",
+      session_key: "",
+      size_bytes,
+      is_placeholder: false,
+    };
+  },
 }));
 
 const { use_attachment_previews, clear_attachment_preview_cache } =
@@ -100,6 +110,8 @@ let container: HTMLDivElement | null = null;
 
 beforeEach(() => {
   state.with_other_row = false;
+  state.in_capitals = false;
+  state.opened_ids = [];
   clear_attachment_keys();
   clear_attachment_preview_cache();
   container = document.createElement("div");
@@ -142,5 +154,16 @@ describe("use_attachment_previews with envelope-listed keys", () => {
       "att-b-0",
       "att-b-1",
     ]);
+  });
+
+  it("opens rows whose message ID is in capitals under the ID that was asked for", async () => {
+    state.in_capitals = true;
+
+    await act(async () => {
+      root!.render(<Probe emails={[email("a")]} />);
+    });
+
+    expect(previews.get("a")?.attachments).toHaveLength(2);
+    expect(new Set(state.opened_ids)).toEqual(new Set(["a"]));
   });
 });

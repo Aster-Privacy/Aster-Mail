@@ -22,10 +22,18 @@ interface OwnedRow {
   mail_item_id: string;
 }
 
-export const is_row_of_message = (row: OwnedRow, mail_item_id: string) =>
+const is_row_of_message = (row: OwnedRow, mail_item_id: string) =>
+  typeof row?.mail_item_id === "string" &&
   row.mail_item_id.toLowerCase() === mail_item_id.toLowerCase();
 
 export const rows_of_message = <Row extends OwnedRow>(
   rows: Row[],
   mail_item_id: string,
-): Row[] => rows.filter((row) => is_row_of_message(row, mail_item_id));
+): Row[] =>
+  Array.isArray(rows)
+    ? rows
+        .filter((row) => is_row_of_message(row, mail_item_id))
+        .map((row) =>
+          row.mail_item_id === mail_item_id ? row : { ...row, mail_item_id },
+        )
+    : [];

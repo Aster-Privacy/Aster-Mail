@@ -189,6 +189,24 @@ describe("load_forward_attachments", () => {
     expect(decrypt_attachment_data).toHaveBeenCalledTimes(1);
   });
 
+  it("opens a row whose message ID is in capitals as the message's own", async () => {
+    stub_source_attachments([
+      {
+        filename: "report.pdf",
+        content_type: "application/pdf",
+        bytes: 2048,
+        mail_item_id: "MAIL-1",
+      },
+    ]);
+
+    const carried = await load_forward_attachments("mail-1", {
+      body_html: "<p>original body</p>",
+    });
+
+    expect(carried).toHaveLength(1);
+    expect(decrypt_attachment_meta.mock.calls[0][2]).toBe("mail-1");
+  });
+
   it("carries an imported file beside a row of another message", async () => {
     stub_source_attachments([
       imported_file,

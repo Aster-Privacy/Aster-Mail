@@ -74,6 +74,7 @@ vi.mock("@/services/crypto/key_manager", () => ({
 }));
 
 const { AttachmentList } = await import("./attachment_list");
+
 vi.mock("@/services/crypto/envelope", async (importOriginal) => {
   const envelope =
     await importOriginal<typeof import("@/services/crypto/envelope")>();
@@ -253,6 +254,42 @@ describe("AttachmentList for mail whose envelope lists keys", () => {
     expect(host.textContent).toContain("statement.pdf");
     expect(host.textContent).not.toContain("other.pdf");
   });
+
+  it.each([
+    ["on open", false],
+    ["when prefetched", true],
+  ])(
+    "shows the sealed name for a row whose message ID is in capitals %s",
+    async (_label, prefetched) => {
+      batch_attachment_meta_mock.mockResolvedValue({
+        data: {
+          items: {
+            [MAIL_ITEM_ID]: [
+              {
+                ...meta_row(0, "replaced.pdf"),
+                mail_item_id: MAIL_ITEM_ID.toUpperCase(),
+              },
+            ],
+          },
+        },
+      });
+      register_envelope_attachment_keys(MAIL_ITEM_ID, {
+        attachment_keys: [
+          {
+            seq: 0,
+            key: array_to_base64(new Uint8Array(32).fill(1)),
+            filename: "statement.pdf",
+          },
+        ],
+      });
+      if (prefetched) await prefetch_attachment_meta([MAIL_ITEM_ID]);
+
+      const host = await render_list();
+
+      expect(host.textContent).toContain("statement.pdf");
+      expect(host.textContent).not.toContain("replaced.pdf");
+    },
+  );
 
   it("hides a prefetched row of another message", async () => {
     answer_with_other_row();

@@ -26,11 +26,14 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 
 const payload_sizes = new Map<string, number>();
 const with_other_row = new Set<string>();
+const in_capitals = new Set<string>();
 
 function own_rows(mail_item_id: string) {
   return [0, 1, 2].map((seq_num) => ({
     id: `att-${mail_item_id}-${seq_num}`,
-    mail_item_id,
+    mail_item_id: in_capitals.has(mail_item_id)
+      ? mail_item_id.toUpperCase()
+      : mail_item_id,
     seq_num,
     size_bytes: 10,
     encrypted_meta: `meta-${seq_num}`,
@@ -117,6 +120,7 @@ describe("attachment rows of mail whose envelope lists keys", () => {
   beforeEach(() => {
     payload_sizes.clear();
     with_other_row.clear();
+    in_capitals.clear();
     clear_attachment_keys();
     clear_attachment_meta_cache();
     clear_attachment_preview_cache();
@@ -215,6 +219,20 @@ describe("attachment rows of mail whose envelope lists keys", () => {
     expect(get_cached_attachment_bytes("m1") === undefined).toBe(true);
     expect([...(await fetch_attachment_bytes("m1")).keys()]).toEqual([
       "att-m1-1",
+    ]);
+  });
+
+  it("hands out records under the ID that was asked for", async () => {
+    in_capitals.add("m1");
+    list_keys("m1", [0, 2]);
+
+    const records = await fetch_attachment_records("m1");
+
+    expect(
+      records.map(({ mail_item_id, seq_num }) => [mail_item_id, seq_num]),
+    ).toEqual([
+      ["m1", 0],
+      ["m1", 2],
     ]);
   });
 

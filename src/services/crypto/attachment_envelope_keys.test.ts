@@ -304,6 +304,27 @@ describe("attachments of mail whose envelope lists keys", () => {
 
     expect(registry.listed_attachment_rows(rows, "mail-1")).toEqual([own_row]);
   });
+
+  it("keeps the sealed details of a row whose message ID is in capitals", async () => {
+    const key = array_to_base64(random_bytes(32));
+
+    list_keys("mail-1", [{ seq: 0, key }]);
+
+    const rows = registry.listed_attachment_rows(
+      [{ mail_item_id: "MAIL-1", seq_num: 0 }],
+      "mail-1",
+    );
+
+    expect(rows).toEqual([{ mail_item_id: "mail-1", seq_num: 0 }]);
+
+    const meta = await resolve_attachment_meta({
+      encrypted_meta: row_meta(array_to_base64(random_bytes(32))),
+      meta_nonce: zero_nonce,
+      ...rows[0],
+    });
+
+    expect(meta.session_key).toBe(key);
+  });
 });
 
 describe("attachments of mail whose envelope lists no keys", () => {
