@@ -29,6 +29,7 @@ import {
   merge_ratchet_states,
   server_replacement_supersedes,
   server_session_predates,
+  session_dropped_by_merge,
 } from "./ratchet_state_merge";
 
 const CONVERSATION = "conversation-token-abc";
@@ -69,6 +70,32 @@ function make_state(overrides: Record<string, unknown> = {}): SerializedState {
     },
   } as SerializedState;
 }
+
+describe("session dropped by a merge", () => {
+  const kept = make_state({
+    remote_identity_key: "a",
+    root_key: "root-key-epoch-9",
+    epoch: 9,
+    received_chains: [{ dh_public: "dh-b", next: 2 }],
+  });
+  const dropped = make_state({
+    remote_identity_key: "b",
+    dh_remote_public: "dh-b",
+    recv_message_number: 1,
+    skipped_message_keys: [skipped("dh-b", 0, 20), skipped("dh-c", 0, 20)],
+  });
+
+  it("closes a chain that was received further here", () => {
+    const result = session_dropped_by_merge(kept, dropped)?.state;
+
+    expect(result?.chain_key_recv).toBeNull();
+    expect(result?.skipped_message_keys).toEqual([skipped("dh-c", 0, 20)]);
+  });
+
+  it("returns nothing for a copy without a proven version", () => {
+    expect(session_dropped_by_merge(kept, dropped, false)).toBeNull();
+  });
+});
 
 describe("ratchet state merge", () => {
   it("keeps the furthest send chain so a message key is never reused", () => {
@@ -336,6 +363,21 @@ describe("ratchet state merge", () => {
       });
     },
   );
+
+  it("leaves out a kept session's key that was already received here", () => {
+    const merged = diverged(
+      {
+        remote_identity_key: "a",
+        received_chains: [{ dh_public: "dh-b", next: 2 }],
+      },
+      {
+        remote_identity_key: "b",
+        skipped_message_keys: [skipped("dh-b", 1, 20), skipped("dh-b", 2, 20)],
+      },
+    );
+
+    expect(merged.skipped_message_keys).toEqual([skipped("dh-b", 2, 20)]);
+  });
 
   it("keeps the skipped keys of both sessions of one sender", () => {
     const merged = diverged(

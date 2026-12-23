@@ -42,6 +42,7 @@ import {
   type RatchetWriteStamp,
   type StoredRatchetState,
 } from "./ratchet_state_revision";
+import { merge_ratchet_states } from "./ratchet_state_merge";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
@@ -286,6 +287,7 @@ export async function load_archived_ratchet_states(
 
 export async function archive_ratchet_state(
   state: SerializedState,
+  { keep_progress = false }: { keep_progress?: boolean } = {},
 ): Promise<void> {
   const storage_key = await get_storage_encryption_key();
   const uid = await current_account_uid();
@@ -313,10 +315,15 @@ export async function archive_ratchet_state(
         return live;
       }
 
+      const archived =
+        previous && keep_progress
+          ? merge_ratchet_states(previous, state)
+          : state;
+
       return [
         ...live.filter((entry) => !same_archived_session(entry, state)),
         {
-          state: state.state,
+          state: archived.state,
           conversation_id: state.conversation_id,
           archived_at: previous?.archived_at ?? now,
         },

@@ -299,6 +299,34 @@ function same_session_binding(
     : undefined;
 }
 
+export function session_dropped_by_merge(
+  local: SerializedState,
+  remote: SerializedState,
+  remote_versioned = true,
+): SerializedState | null {
+  if (!remote_versioned) return null;
+  if (local.conversation_id !== remote.conversation_id) return null;
+  if (same_epoch(local.state, remote.state)) return null;
+  if (shares_session_sender(local.state, remote.state)) return null;
+  if (merge_discards_local_epoch(local, remote, remote_versioned)) return null;
+
+  const { dh_remote_public, recv_message_number, chain_key_recv } =
+    remote.state;
+  const received = receive_floors(local.state).get(dh_remote_public ?? "") ?? 0;
+
+  return {
+    conversation_id: remote.conversation_id,
+    state: {
+      ...remote.state,
+      chain_key_recv: received > recv_message_number ? null : chain_key_recv,
+      skipped_message_keys: remote_keys_still_pending(
+        local.state,
+        remote.state,
+      ),
+    },
+  };
+}
+
 export function merge_ratchet_states(
   local: SerializedState,
   remote: SerializedState,
@@ -309,10 +337,8 @@ export function merge_ratchet_states(
   }
 
   const local_skipped = local.state.skipped_message_keys ?? [];
-  const merged_skipped = merge_skipped_keys(
-    local_skipped,
-    remote_keys_still_pending(local.state, remote.state),
-  );
+  const pending_skipped = remote_keys_still_pending(local.state, remote.state);
+  const merged_skipped = merge_skipped_keys(local_skipped, pending_skipped);
 
   if (!same_epoch(local.state, remote.state)) {
     const winner = pick_winner(local.state, remote.state, remote_versioned);
@@ -337,11 +363,13 @@ export function merge_ratchet_states(
           local.state,
           remote.state,
         ),
-        skipped_message_keys: keep_local_skipped
-          ? merge_skipped_keys(local_skipped, [])
-          : same_sender
+        skipped_message_keys:
+          same_sender && !keep_local_skipped
             ? merged_skipped
-            : merge_skipped_keys(winner.skipped_message_keys ?? [], []),
+            : merge_skipped_keys(
+                winner === local.state ? local_skipped : pending_skipped,
+                [],
+              ),
         received_chains: same_sender
           ? local_received_chains(local.state)
           : seen_chains(local.state),

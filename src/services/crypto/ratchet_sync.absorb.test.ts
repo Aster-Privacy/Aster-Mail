@@ -59,6 +59,7 @@ vi.mock("./ratchet_sync_floor", () => ({
 
 vi.mock("./ratchet_state_merge", () => ({
   merge_discards_local_epoch: vi.fn(() => false),
+  session_dropped_by_merge: vi.fn(() => null),
   merge_ratchet_states: vi.fn(
     (
       local: { state: Record<string, unknown> },

@@ -19,14 +19,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { array_to_base64, base64_to_array } from "./base64";
-import {
-  save_ratchet_state,
-  load_ratchet_state,
-  archive_ratchet_state,
-} from "./ratchet_state_store";
+import { archive_session_left_by_merge } from "./ratchet_merge_archive";
+import { save_ratchet_state, load_ratchet_state } from "./ratchet_state_store";
 import { DoubleRatchet, type SerializedState } from "./double_ratchet";
 import {
-  merge_discards_local_epoch,
   merge_ratchet_states,
   merge_retired_ratchet_state,
   retired_send_target,
@@ -686,9 +682,7 @@ async function absorb_server_state(
       local.conversation_id,
     );
 
-    if (merge_discards_local_epoch(local, remote.state, remote.versioned)) {
-      await archive_ratchet_state(local);
-    }
+    await archive_session_left_by_merge(local, remote.state, remote.versioned);
 
     ratchet.adopt_state(
       merge_ratchet_states(local, remote.state, remote.versioned),
@@ -1172,9 +1166,7 @@ async function absorb_listed_into_local(
     listed.conversation_id,
   );
 
-  if (merge_discards_local_epoch(local, remote.state, remote.versioned)) {
-    await archive_ratchet_state(local);
-  }
+  await archive_session_left_by_merge(local, remote.state, remote.versioned);
 
   local_ratchet.adopt_state(
     merge_ratchet_states(local, remote.state, remote.versioned),

@@ -45,14 +45,9 @@ import {
   type RecoveryLaneTranscript,
 } from "./ratchet_recovery_lane";
 import { seal_keyed_recovery_lane } from "./ratchet_recovery_lane_keyed";
-import {
-  merge_discards_local_epoch,
-  merge_ratchet_states,
-} from "./ratchet_state_merge";
-import {
-  archive_ratchet_state,
-  load_ratchet_state,
-} from "./ratchet_state_store";
+import { archive_session_left_by_merge } from "./ratchet_merge_archive";
+import { merge_ratchet_states } from "./ratchet_state_merge";
+import { load_ratchet_state } from "./ratchet_state_store";
 import { run_serialized_for_conversation } from "./ratchet_conversation_queue";
 import {
   confirm_server_state_for_send,
@@ -210,9 +205,7 @@ export async function adopt_server_state_before_send(
 
     const local = await ratchet.serialize();
 
-    if (merge_discards_local_epoch(local, server.state, server.versioned)) {
-      await archive_ratchet_state(local);
-    }
+    await archive_session_left_by_merge(local, server.state, server.versioned);
 
     ratchet.adopt_state(
       merge_ratchet_states(local, server.state, server.versioned),
