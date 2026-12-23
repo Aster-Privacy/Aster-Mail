@@ -41,6 +41,7 @@ export interface ParsedEmail {
   attachments: ParsedAttachment[];
   attachment_hint?: boolean;
   raw_headers: Record<string, string>;
+  encoded_labels?: string;
   source_folder?: string;
   source_labels?: string[];
   source_folders?: string[];

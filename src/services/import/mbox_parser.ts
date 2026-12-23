@@ -24,7 +24,7 @@ import { MAX_FILE_SIZE, MAX_SINGLE_EMAIL_SIZE, size_limit_mb } from "./types";
 import { parse_eml } from "./eml_parser";
 import {
   split_header_body,
-  parse_headers,
+  parse_message_headers,
   generate_message_id,
   bytes_to_binary_string,
   trim_ascii_whitespace,
@@ -42,7 +42,6 @@ const SUMMARY_HEADER_KEYS = [
   "in-reply-to",
   "references",
   "x-gmail-labels",
-  "x-gmail-labels-raw",
   "x-keywords",
 ];
 
@@ -206,7 +205,7 @@ export async function* iterate_mbox_segments(
 
 export function parse_mbox_header_summary(raw_email: string): ParsedEmail {
   const { headers: header_block, body } = split_header_body(raw_email);
-  const headers = parse_headers(header_block);
+  const { headers, encoded_labels } = parse_message_headers(header_block);
   const content_type = headers["content-type"];
   const raw_headers: Record<string, string> = {};
 
@@ -233,6 +232,9 @@ export function parse_mbox_header_summary(raw_email: string): ParsedEmail {
       (/^\s*multipart\/alternative\b/i.test(content_type ?? "") &&
         has_calendar_part(body)),
     raw_headers,
+    ...(encoded_labels
+      ? { encoded_labels: detach_string(encoded_labels) }
+      : {}),
   };
 }
 
