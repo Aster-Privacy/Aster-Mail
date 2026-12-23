@@ -86,9 +86,9 @@ import {
   type SeatBreakdown,
 } from "@/services/api/family";
 import { use_sticky_value } from "@/hooks/use_sticky_value";
-import { default_signup_domain, signup_domains } from "@/lib/mail_domains";
+import { use_owner_address_domains } from "@/hooks/use_owner_address_domains";
+import { default_signup_domain } from "@/lib/mail_domains";
 
-const DOMAINS: readonly string[] = signup_domains();
 const GIB = 1073741824;
 
 type KidsSnapshot = {
@@ -133,6 +133,7 @@ export function KidsContent({ group }: { group: FamilyGroupResponse }) {
   const [show_form, set_show_form] = useState(false);
   const [username, set_username] = useState("");
   const [domain, set_domain] = useState<string>(default_signup_domain());
+  const address_domains = use_owner_address_domains();
   const [nickname, set_nickname] = useState("");
   const default_alloc = Math.max(
     0,
@@ -459,7 +460,7 @@ export function KidsContent({ group }: { group: FamilyGroupResponse }) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {DOMAINS.map((d) => (
+                    {address_domains.map((d) => (
                       <SelectItem key={d} value={d}>
                         {d}
                       </SelectItem>

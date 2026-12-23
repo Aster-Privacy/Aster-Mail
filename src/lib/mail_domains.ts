@@ -34,6 +34,14 @@ export function signup_domains(): readonly SignupDomain[] {
     : [LEGACY_MAIN_DOMAIN, SHORT_DOMAIN];
 }
 
+export function owner_address_domains(
+  predates_new_domain: boolean | undefined,
+): readonly SignupDomain[] {
+  return is_new_domain_live() && predates_new_domain === true
+    ? primary_address_domains()
+    : signup_domains();
+}
+
 export function default_signup_domain(): SignupDomain {
   return signup_domains()[0] ?? LEGACY_MAIN_DOMAIN;
 }
