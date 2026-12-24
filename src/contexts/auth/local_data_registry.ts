@@ -29,6 +29,7 @@ import {
   safe_session_set,
 } from "@/lib/safe_storage";
 import { mark_device_traces_erased } from "@/lib/device_erase_latch";
+import { is_finish_sign_out_entry } from "@/lib/finish_sign_out_marker";
 import { ignore_error } from "@/lib/ignore_error";
 
 export const DEVICE_SETTING_LOCAL_KEYS: readonly string[] = [
@@ -85,6 +86,7 @@ export function survives_device_erase(
   value: string | null,
 ): boolean {
   if (DEVICE_SETTING_LOCAL_KEYS.includes(key)) return true;
+  if (is_finish_sign_out_entry(key, value)) return true;
 
   return key === ERROR_REPORT_OPT_OUT_KEY && value === "off";
 }

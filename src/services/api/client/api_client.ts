@@ -22,6 +22,10 @@ import { Capacitor } from "@capacitor/core";
 
 import { account_index_routing_enabled } from "@/lib/account_index_url";
 import { tab_shares_session_cookies } from "@/lib/tab_account";
+import {
+  forget_unfinished_sign_out,
+  sign_out_unfinished,
+} from "@/lib/finish_sign_out_marker";
 
 import {
   get_csrf_token_from_cookie,
@@ -1476,9 +1480,13 @@ export class ApiClient {
     }
   }
 
-  set_authenticated(authenticated: boolean): void {
+  set_authenticated(
+    authenticated: boolean,
+    options: { restored?: boolean } = {},
+  ): void {
     this.is_authenticated_flag = authenticated;
     if (authenticated) {
+      if (!options.restored) forget_unfinished_sign_out();
       this.has_ever_authenticated = true;
       this.intentional_logout = false;
       this.suspend_account_persist_flag = false;
@@ -1752,6 +1760,7 @@ export class ApiClient {
         return fail("expired");
       }
 
+      if (cookies_reissued) forget_unfinished_sign_out();
       this.has_ever_authenticated = true;
       this.last_refresh_timestamp = Date.now();
       this.last_completed_refresh_at = this.last_refresh_timestamp;
@@ -1881,6 +1890,7 @@ export class ApiClient {
 
   async clear_session_cookies(): Promise<boolean> {
     if (!tab_shares_session_cookies()) return true;
+    if (sign_out_unfinished()) return false;
 
     await this.await_outgoing_session_checkpoint();
 
@@ -2065,7 +2075,7 @@ export class ApiClient {
   ): Promise<ApiResponse<T>> {
     if (
       is_app_network_locked() &&
-      !is_endpoint_allowed_while_locked(endpoint)
+      !is_endpoint_allowed_while_locked(endpoint, config.method)
     ) {
       return {
         error: get_active_translations().common.app_locked,

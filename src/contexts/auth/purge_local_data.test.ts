@@ -94,6 +94,8 @@ vi.mock("@/stores/special_offer_status", () => stub_module());
 vi.mock("@/stores/external_account_health_store", () => stub_module());
 vi.mock("@/lib/ignore_error", () => stub_module());
 vi.mock("@/lib/safe_storage", () => ({
+  safe_local_get: () => null,
+  safe_local_set: () => true,
   safe_local_keys: () => [...local_keys],
   safe_local_remove: (key: string) => {
     removed_keys.push(key);

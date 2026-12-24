@@ -115,6 +115,38 @@ describe("sign-out marker call sites", () => {
     expect(finish).toBeLessThan(init.indexOf("load_tokens_for_account("));
   });
 
+  it("finishes the server sign-out before anything is restored", () => {
+    const account_state = read("use_auth_account_state.ts");
+    const init = body_of(account_state, "const init = async", "init().finally(");
+    const finish = init.indexOf("await finish_sign_out()");
+
+    expect(finish).toBeGreaterThan(0);
+    for (const later of [
+      "await finish_pending_sign_out()",
+      "initialize_accounts()",
+      "try_sibling_handoff(",
+      "load_tokens_for_account(",
+    ]) {
+      expect(finish, later).toBeLessThan(init.indexOf(later));
+    }
+  });
+
+  it("records the server answer of every sign-out", () => {
+    for (const [start, end] of [
+      ["const logout = useCallback(", "const logout_all_handler"],
+      ["const logout_all_handler = useCallback(", "useEffect("],
+    ]) {
+      const body = body_of(provider, start, end);
+      const begin = body.indexOf("begin_sign_out()");
+
+      expect(begin).toBeGreaterThan(0);
+      expect(begin).toBeLessThan(body.indexOf("await "));
+      expect(body).toMatch(
+        /\.post\("\/core\/v1\/auth\/logout(-all)?", \{\}\)\s*\.then\(note_sign_out_response\)/,
+      );
+    }
+  });
+
   it("bounds the server sign-out inside the local wipe", () => {
     const purge = read("purge_local_data.ts");
     const local = body_of(

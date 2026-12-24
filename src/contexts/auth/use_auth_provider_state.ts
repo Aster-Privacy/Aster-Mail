@@ -150,6 +150,10 @@ import {
   announce_sign_out,
   watch_sign_out_signal,
 } from "@/services/sign_out_signal";
+import {
+  begin_sign_out,
+  note_sign_out_response,
+} from "@/lib/finish_sign_out_marker";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
 import { link_commitment_fragment } from "@/lib/device_link_commitment";
 
@@ -597,6 +601,7 @@ export function use_auth_provider_state() {
           }
         : { kind: "all" },
     );
+    begin_sign_out();
     const fallback_timer = window.setTimeout(() => {
       try {
         if (has_tauri_runtime()) return;
@@ -673,7 +678,12 @@ export function use_auth_provider_state() {
           );
         }
 
-        await with_timeout(api_client.post("/core/v1/auth/logout", {}), 3000);
+        await with_timeout(
+          api_client
+            .post("/core/v1/auth/logout", {})
+            .then(note_sign_out_response),
+          3000,
+        );
       };
 
       await with_timeout(release_remote_session(), SIGN_OUT_NETWORK_BUDGET_MS);
@@ -762,6 +772,7 @@ export function use_auth_provider_state() {
 
   const logout_all_handler = useCallback(async () => {
     mark_sign_out_pending({ kind: "all" });
+    begin_sign_out();
     const fallback_timer = window.setTimeout(() => {
       try {
         if (has_tauri_runtime()) return;
@@ -814,7 +825,12 @@ export function use_auth_provider_state() {
           );
         }
 
-        await with_timeout(api_client.post("/core/v1/auth/logout-all", {}), 3000);
+        await with_timeout(
+          api_client
+            .post("/core/v1/auth/logout-all", {})
+            .then(note_sign_out_response),
+          3000,
+        );
       };
 
       await with_timeout(

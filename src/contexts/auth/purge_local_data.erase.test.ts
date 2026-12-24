@@ -251,6 +251,7 @@ function position(name: string): number {
 
 describe("erasing this device", () => {
   beforeEach(() => {
+    localStorage.clear();
     wipe.calls.length = 0;
     wipe.behavior.clear();
     wipe.behavior.set("erase_device_traces", async () => CLEAN_TRACES);
@@ -278,6 +279,78 @@ describe("erasing this device", () => {
       position("erase_device_traces"),
     );
     expect(wipe.calls[wipe.calls.length - 1]).toBe("announce:end");
+  });
+
+  it("remembers to finish a sign-out the server did not confirm", async () => {
+    wipe.behavior.set("logout_user", async () => {
+      throw new Error("offline");
+    });
+    wipe.behavior.set("erase_device_traces", async () => {
+      localStorage.clear();
+
+      return CLEAN_TRACES;
+    });
+
+    const purge = await load();
+    const outcome = await purge.erase_device_data();
+
+    expect(outcome.complete).toBe(true);
+    expect(localStorage.getItem("aster_finish_sign_out")).toBe("1");
+  });
+
+  it("leaves the same record after a normal sign-out", async () => {
+    wipe.behavior.set("logout_user", async () => {
+      throw new Error("offline");
+    });
+
+    const purge = await load();
+
+    await purge.purge_all_local_data();
+
+    expect(localStorage.getItem("aster_finish_sign_out")).toBe("1");
+  });
+
+  it("remembers nothing once the server confirmed the sign-out", async () => {
+    const purge = await load();
+    const { note_sign_out_response } =
+      await import("@/lib/finish_sign_out_marker");
+
+    wipe.behavior.set("logout_user", async () => {
+      note_sign_out_response({});
+    });
+    await purge.erase_device_data();
+
+    expect(wipe.calls).toContain("logout_user");
+    expect(localStorage.getItem("aster_finish_sign_out")).toBeNull();
+  });
+
+  it("removes the device and push subscription while the app is locked", async () => {
+    const purge = await load();
+    const gate = await import("@/services/app_lock_network_gate");
+    const removals = (): boolean[] =>
+      ["/core/v1/devices/device-1", "/sync/v1/web-push/subscribe"].map(
+        (endpoint) => gate.is_endpoint_allowed_while_locked(endpoint, "DELETE"),
+      );
+    const allowed: Record<string, boolean[]> = {};
+
+    for (const name of [
+      "revoke_paired_device",
+      "unsubscribe_from_push",
+      "logout_user",
+    ]) {
+      wipe.behavior.set(name, async () => {
+        allowed[name] = removals();
+      });
+    }
+    gate.set_app_network_locked(true);
+    await purge.erase_device_data();
+
+    expect(allowed).toEqual({
+      revoke_paired_device: [true, true],
+      unsubscribe_from_push: [true, true],
+      logout_user: [false, false],
+    });
+    expect(removals()).toEqual([false, false]);
   });
 
   it("finishes the local wipe while the sign-out request never answers", async () => {

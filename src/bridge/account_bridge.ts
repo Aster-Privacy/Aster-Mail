@@ -62,6 +62,10 @@ import {
   support_site_origins,
 } from "@/lib/support_return";
 import {
+  begin_sign_out,
+  note_sign_out_response,
+} from "@/lib/finish_sign_out_marker";
+import {
   base64url_decode,
   base64url_encode,
   choose_envelope_version,
@@ -612,10 +616,12 @@ async function sign_out_one(
   current_id: string | null,
 ): Promise<boolean> {
   if (account.id === current_id) {
+    begin_sign_out();
     await release_app_lock(account.id).catch(() => undefined);
     await unlink_account_device().catch(() => undefined);
     await api_client
       .post("/core/v1/auth/logout", {}, { skip_session_refresh: true })
+      .then(note_sign_out_response)
       .catch(() => undefined);
     api_client.clear_auth_data();
   } else {
