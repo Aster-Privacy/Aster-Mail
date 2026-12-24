@@ -183,6 +183,21 @@ describe("use_recovery_flow", () => {
     expect(flow().error).toBe("");
   });
 
+  it("uses the domain of a full address typed on another domain", async () => {
+    await mount();
+
+    await act(async () => {
+      flow().set_username("alice@aster.me");
+    });
+    await act(async () => {
+      flow().handle_email_next();
+    });
+
+    expect(flow().error).toBe("");
+    expect(flow().step).toBe("other_ways");
+    expect(flow().email).toBe("alice@aster.me");
+  });
+
   it("sends the link once, then lets the user resend after the cooldown", async () => {
     await mount();
 

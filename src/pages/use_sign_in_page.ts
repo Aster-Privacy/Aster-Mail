@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { default_sign_in_domain } from "@/lib/sign_in_default_domain";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 
@@ -165,7 +166,7 @@ export function use_sign_in_page() {
   );
   const [password, set_password] = useState("");
   const [email_domain, set_email_domain] = useState<SignInDomain>(
-    () => parse_prefill_identity().domain ?? "astermail.org",
+    () => parse_prefill_identity().domain ?? default_sign_in_domain(),
   );
   const [is_domain_explicit, set_is_domain_explicit] = useState(
     () => parse_prefill_identity().domain !== null,

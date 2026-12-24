@@ -98,6 +98,12 @@ import {
   NEW_MAIN_DOMAIN,
   changeable_primary_domains,
 } from "@/lib/mail_domains";
+import {
+  clear_pending_address_change,
+  extend_pending_address_change,
+  read_pending_address_change,
+  save_pending_address_change,
+} from "@/lib/pending_address_change";
 
 const CODE_LENGTH = 6;
 const REPUBLISH_TIMEOUT_MS = 30000;
@@ -127,6 +133,7 @@ interface ChangePrimaryAddressModalProps {
   on_close: () => void;
   eligibility: PrimaryAddressEligibility;
   on_changed: (new_address: string) => void | Promise<void>;
+  on_go_to_inbox?: () => void;
 }
 
 function IntroPoint({
@@ -316,11 +323,15 @@ export function ChangePrimaryAddressModal({
   on_close,
   eligibility,
   on_changed,
+  on_go_to_inbox,
 }: ChangePrimaryAddressModalProps) {
   const { t } = use_i18n();
   const { user } = use_auth();
 
   const current_address = eligibility.current_address;
+  const current_address_ref = useRef(current_address);
+
+  current_address_ref.current = current_address;
 
   const has_free_move = has_free_address_move(eligibility);
   const is_free_move_only = has_free_move && !eligibility.eligible;
@@ -490,6 +501,17 @@ export function ChangePrimaryAddressModal({
     set_retained_address("");
     set_next_change_after(null);
     availability_request_ref.current += 1;
+
+    if (!is_open) return;
+
+    const pending = read_pending_address_change(current_address_ref.current);
+
+    if (!pending) return;
+
+    set_local_part(pending.local_part);
+    set_domain(pending.domain);
+    pending_code_ref.current = true;
+    set_step("code");
   }, [is_open]);
 
   const check_availability = useCallback(async (lp: string, d: string) => {
@@ -528,6 +550,8 @@ export function ChangePrimaryAddressModal({
     set_check_failed(false);
     set_checking(false);
 
+    if (!is_open) return;
+
     check_timeout_ref.current = setTimeout(() => {
       void check_availability(local_part, domain);
     }, 400);
@@ -535,7 +559,7 @@ export function ChangePrimaryAddressModal({
     return () => {
       if (check_timeout_ref.current) clearTimeout(check_timeout_ref.current);
     };
-  }, [local_part, domain, check_availability]);
+  }, [is_open, local_part, domain, check_availability]);
 
   const new_address_is_existing_alias =
     consumes_alias ||
@@ -609,6 +633,12 @@ export function ChangePrimaryAddressModal({
       set_code_locked(false);
       set_resend_seconds(RESEND_COOLDOWN_SECONDS);
       pending_code_ref.current = true;
+      save_pending_address_change({
+        current_address,
+        local_part,
+        domain,
+        expires_at: response.data.expires_at,
+      });
       set_step("code");
     } catch (caught) {
       ignore_error(
@@ -657,6 +687,13 @@ export function ChangePrimaryAddressModal({
         );
 
         return;
+      }
+
+      if (response.data?.expires_at) {
+        extend_pending_address_change(
+          current_address,
+          response.data.expires_at,
+        );
       }
 
       set_resend_seconds(RESEND_COOLDOWN_SECONDS);
@@ -777,6 +814,7 @@ export function ChangePrimaryAddressModal({
     republish_address_ref.current = confirmed_address;
     set_retained_address(current_address);
     pending_code_ref.current = false;
+    clear_pending_address_change();
     set_step("done");
     void Promise.resolve(on_changed(confirmed_address)).catch((caught) => {
       ignore_error(
@@ -820,7 +858,10 @@ export function ChangePrimaryAddressModal({
   const request_close = useCallback(() => {
     if (busy || retrying) return;
 
-    if (step !== "code") pending_code_ref.current = false;
+    if (step !== "code") {
+      pending_code_ref.current = false;
+      clear_pending_address_change();
+    }
     on_close();
   }, [busy, retrying, step, on_close]);
 
@@ -828,6 +869,7 @@ export function ChangePrimaryAddressModal({
     if (busy || retrying) return;
 
     pending_code_ref.current = false;
+    clear_pending_address_change();
     on_close();
   }, [busy, retrying, on_close]);
 
@@ -1308,6 +1350,16 @@ export function ChangePrimaryAddressModal({
                     })
                   : t("common.resend")}
               </Button>
+              {on_go_to_inbox && (
+                <Button
+                  disabled={busy}
+                  size="sm"
+                  variant="ghost"
+                  onClick={on_go_to_inbox}
+                >
+                  {t("common.go_to_inbox")}
+                </Button>
+              )}
             </div>
             {error_line}
           </ModalBody>

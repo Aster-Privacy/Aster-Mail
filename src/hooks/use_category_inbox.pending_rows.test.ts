@@ -134,6 +134,7 @@ import {
 } from "@/hooks/email_list_helpers/row_store";
 import {
   keep_decrypt_pending,
+  note_decrypt_key_change,
   register_keys_settled_probe,
   settle_decrypt_success,
 } from "@/services/crypto/decrypt_readiness";
@@ -391,6 +392,30 @@ describe("use_category_inbox first page after a reload", () => {
 
     settle_decrypt_success("id1");
     register_keys_settled_probe(() => true);
+    act(() => root.unmount());
+  });
+
+  it("opens a row that was still loading when its keys arrive after the retries end", async () => {
+    register_keys_settled_probe(() => false);
+    keep_decrypt_pending(["id1"]);
+    mocks.fetch_mail_by_ids_reconciled.mockResolvedValue(
+      fetch_ok(SLOW_ROW_PAGE),
+    );
+
+    const { subjects, first_row, root } = render_hook();
+
+    await advance(0);
+    await advance(10 * 60_000);
+    expect(first_row().is_subject_pending).toBe(true);
+
+    mocks.fetch_mail_by_ids_reconciled.mockResolvedValue(fetch_ok(FULL_PAGE));
+    register_keys_settled_probe(() => true);
+    act(() => note_decrypt_key_change());
+
+    await advance(5_000);
+    expect(subjects()).toEqual(FULL_SUBJECTS);
+    expect(first_row().is_subject_pending).toBe(false);
+
     act(() => root.unmount());
   });
 });

@@ -116,7 +116,10 @@ import { set_thread_trashed } from "@/services/trash_state";
 import { with_rate_limit_retry } from "@/services/api/rate_limit_retry";
 import { batch_archive as api_batch_archive } from "@/services/api/archive";
 import { bulk_update_metadata_by_ids } from "@/services/crypto/mail_metadata";
-import { is_decrypt_pending } from "@/services/crypto/decrypt_readiness";
+import {
+  is_decrypt_pending,
+  on_pending_decrypt_retry,
+} from "@/services/crypto/decrypt_readiness";
 import { emit_mail_soft_refresh } from "@/hooks/email_action_types";
 import { ignore_error } from "@/lib/ignore_error";
 import { within_deadline } from "@/lib/deadline";
@@ -1901,6 +1904,32 @@ export function use_category_inbox(
   }, [fetch_page, page, page_size]);
 
   fetch_page_ref.current = fetch_page;
+
+  const retry_target_ref = useRef({ page, limit: page_size });
+
+  retry_target_ref.current = { page, limit: page_size };
+  const loaded_rows_ref = useRef(state.emails);
+
+  loaded_rows_ref.current = state.emails;
+
+  useEffect(
+    () =>
+      on_pending_decrypt_retry((ids) => {
+        const has_waiting_row = loaded_rows_ref.current.some(
+          (row) =>
+            ids.has(row.id) || row.grouped_email_ids?.some((id) => ids.has(id)),
+        );
+
+        if (!has_waiting_row) return;
+        const { page: target_page, limit } = retry_target_ref.current;
+
+        void fetch_page_ref.current?.(target_page, limit, {
+          silent: true,
+          force: true,
+        });
+      }),
+    [],
+  );
 
   const load_more = useCallback(async (): Promise<boolean | null> => null, []);
 
