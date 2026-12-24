@@ -256,7 +256,7 @@ export function prepend_kek_to_list(
 
   list.unshift(new_entry);
 
-  return list.slice(0, Math.max(MAX_LEGACY_KEKS, existing?.length ?? 0));
+  return list;
 }
 
 export function prepend_keks_keeping_all(
