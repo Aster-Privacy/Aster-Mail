@@ -447,10 +447,13 @@ async function sweep_once(passphrase: string): Promise<ResealRunResult | null> {
     if (result.status === "done" && result.held_rows === 0) {
       await record_swept_ids(untrusted.ids);
     }
-    if (result.status === "done" || result.status === "not_needed") {
+    const finished =
+      result.status === "done" || result.status === "not_needed";
+
+    if (finished && !result.retry_ratchet_rows) {
       mark_legacy_sweep_done(user_id, marker);
     }
-    if (result.status === "done") {
+    if (result.status === "done" && !result.unsettled_ratchet_rows) {
       await retire_swept_storage_keks(swept_kek_ids, data_kek);
     }
 

@@ -40,6 +40,8 @@ export const ESCROW_HKDF_SALT = "Aster_Mail_Plaintext_Escrow";
 export const ESCROW_HKDF_INFO = "plaintext_escrow_key";
 export const RATCHET_HKDF_SALT = "Aster Mail_Ratchet_State_Encryption";
 export const RATCHET_HKDF_INFO = "ratchet_state_key";
+export const RATCHET_STATE_HKDF_SALT = "Aster Mail_Ratchet_State_Sync";
+export const RATCHET_STATE_HKDF_INFO = "ratchet_state_sync_key_v3";
 export const NONCE_LENGTH = 12;
 export const METADATA_HKDF_SALT = "aster-metadata-salt-v1";
 export const METADATA_HKDF_INFO_PREFIX = "aster-metadata-encryption-v1:";
@@ -59,6 +61,8 @@ export interface ResealKeys {
   untrusted_envelope: CryptoKey[];
   new_ratchet: CryptoKey;
   old_ratchet: CryptoKey[];
+  new_ratchet_state: CryptoKey;
+  old_ratchet_state: CryptoKey[];
   hmac(info: string): Promise<CryptoKey>;
   old_hmacs(info: string): Promise<CryptoKey[]>;
   metadata_key(context: string): Promise<CryptoKey>;
@@ -121,8 +125,10 @@ export async function import_open_only_aes_key(
   );
 }
 
-export async function derive_ratchet_aes_key(
+async function derive_hkdf_aes_key(
   raw: Uint8Array,
+  salt: string,
+  info: string,
 ): Promise<CryptoKey> {
   const base = await crypto.subtle.importKey("raw", raw, "HKDF", false, [
     "deriveKey",
@@ -131,14 +137,28 @@ export async function derive_ratchet_aes_key(
   return crypto.subtle.deriveKey(
     {
       name: "HKDF",
-      salt: new TextEncoder().encode(RATCHET_HKDF_SALT),
-      info: new TextEncoder().encode(RATCHET_HKDF_INFO),
+      salt: new TextEncoder().encode(salt),
+      info: new TextEncoder().encode(info),
       hash: HASH_ALG,
     },
     base,
     { name: "AES-GCM", length: 256 },
     false,
     ["encrypt", "decrypt"],
+  );
+}
+
+export function derive_ratchet_aes_key(raw: Uint8Array): Promise<CryptoKey> {
+  return derive_hkdf_aes_key(raw, RATCHET_HKDF_SALT, RATCHET_HKDF_INFO);
+}
+
+export function derive_ratchet_state_aes_key(
+  raw: Uint8Array,
+): Promise<CryptoKey> {
+  return derive_hkdf_aes_key(
+    raw,
+    RATCHET_STATE_HKDF_SALT,
+    RATCHET_STATE_HKDF_INFO,
   );
 }
 
@@ -262,6 +282,10 @@ export async function build_reseal_keys(
   const old_ratchet = await Promise.all(
     trusted_raws.map((raw) => derive_ratchet_aes_key(raw)),
   );
+  const new_ratchet_state = await derive_ratchet_state_aes_key(new_raw);
+  const old_ratchet_state = await Promise.all(
+    trusted_raws.map((raw) => derive_ratchet_state_aes_key(raw)),
+  );
   const new_hmacs = new Map<string, Promise<CryptoKey>>();
   const old_hmac_sets = new Map<string, Promise<CryptoKey[]>>();
   const new_metadata = new Map<string, Promise<CryptoKey>>();
@@ -279,6 +303,8 @@ export async function build_reseal_keys(
     untrusted_envelope,
     new_ratchet,
     old_ratchet,
+    new_ratchet_state,
+    old_ratchet_state,
     old_hmacs(info: string): Promise<CryptoKey[]> {
       if (disposed) {
         return Promise.reject(new Error("reseal keys disposed"));
