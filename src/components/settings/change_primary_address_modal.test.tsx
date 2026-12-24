@@ -467,7 +467,10 @@ describe("ChangePrimaryAddressModal", () => {
     await click(find_button("spare@astermail.org"));
 
     expect(local_part_input().value).toBe("spare");
-    await wait_until(() => !continue_button().disabled);
+    expect(continue_button().disabled).toBe(false);
+    await wait_until(
+      () => mocked_availability.mock.calls.at(-1)?.[0] === "spare",
+    );
     expect(mocked_availability).toHaveBeenLastCalledWith(
       "spare",
       "astermail.org",
