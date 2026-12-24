@@ -66,7 +66,6 @@ import {
   emit_thread_reply_optimistic,
   emit_thread_reply_sent,
 } from "@/hooks/mail_events";
-import { plain_text_to_html } from "@/lib/html_text";
 import {
   add_pending_thread_reply,
   remove_pending_thread_reply,
@@ -328,9 +327,6 @@ function echo_reply_in_thread(
   if (ctx.edit_draft?.draft_type !== "reply") return;
 
   const original_email_id = ctx.edit_draft.reply_to_id || undefined;
-  const body = ctx.is_plain_text
-    ? plain_text_to_html(email_data.body)
-    : email_data.body;
 
   reply_echoes.set(reply_id, { thread_token, original_email_id });
   emit_thread_reply_optimistic({
@@ -340,7 +336,7 @@ function echo_reply_in_thread(
     sender_name: ctx.echo_sender.name,
     sender_email: ctx.echo_sender.email,
     subject: email_data.subject,
-    body,
+    body: email_data.body,
     to_recipients: email_data.to.map((email) => ({ name: "", email })),
     cc_recipients: (email_data.cc ?? []).map((email) => ({ name: "", email })),
     attachments:

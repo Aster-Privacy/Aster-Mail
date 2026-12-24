@@ -732,6 +732,22 @@ describe("a sent reply appears in its thread right away", () => {
     );
   });
 
+  it("shows a plain text reply in the thread exactly as it is sent", async () => {
+    const body = "First line<br>Use &lt;project&gt;";
+
+    await execute_internal_send(reply_ctx({ is_plain_text: true }), {
+      ...reply_data,
+      body,
+    });
+
+    expect(queue_email_to_server.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ body }),
+    );
+    expect(emit_thread_reply_optimistic).toHaveBeenCalledWith(
+      expect.objectContaining({ body }),
+    );
+  });
+
   it("removes the reply from the thread when the send is undone", async () => {
     await execute_internal_send(reply_ctx(), reply_data);
     server_queue_callbacks().on_cancelled();
@@ -763,10 +779,10 @@ describe("a sent reply appears in its thread right away", () => {
     expect(emit_thread_reply_cancelled).not.toHaveBeenCalled();
   });
 
-  it("converts a plain text reply to markup for the thread", async () => {
+  it("keeps typed tags in a plain text reply as text in the thread", async () => {
     await execute_internal_send(reply_ctx({ is_plain_text: true }), {
       ...reply_data,
-      body: "<b>hi</b>",
+      body: "&lt;b&gt;hi&lt;/b&gt;",
     });
 
     const echoed = emit_thread_reply_optimistic.mock.calls[0][0];

@@ -34,6 +34,8 @@ const mocks = vi.hoisted(() => ({
   save_draft: vi.fn(),
   delete_draft: vi.fn(),
   queued_email_id: null as string | null,
+  send_message: "",
+  embed_images: null as null | (() => Promise<string>),
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
@@ -96,17 +98,35 @@ vi.mock("@/services/crypto/encrypted_drafts", () => ({
   },
 }));
 vi.mock("@/components/compose/use_compose_send", () => ({
-  use_compose_send: () => ({
-    handle_send: vi.fn(),
-    handle_scheduled_send: vi.fn(),
-    is_sending: false,
-    pgp_enabled: false,
-    pgp_override: null,
-    toggle_pgp: vi.fn(),
-    queued_email_id: mocks.queued_email_id,
-    set_queued_email_id: vi.fn(),
-  }),
+  use_compose_send: (params: { message: string }) => {
+    mocks.send_message = params.message;
+
+    return {
+      handle_send: vi.fn(),
+      handle_scheduled_send: vi.fn(),
+      is_sending: false,
+      pgp_enabled: false,
+      pgp_override: null,
+      toggle_pgp: vi.fn(),
+      queued_email_id: mocks.queued_email_id,
+      set_queued_email_id: vi.fn(),
+    };
+  },
 }));
+vi.mock("@/lib/quoted_inline_images", async (import_original) => {
+  const actual =
+    await import_original<typeof import("@/lib/quoted_inline_images")>();
+
+  return {
+    ...actual,
+    embed_quoted_cid_images: (
+      ...args: Parameters<typeof actual.embed_quoted_cid_images>
+    ) =>
+      mocks.embed_images
+        ? mocks.embed_images()
+        : actual.embed_quoted_cid_images(...args),
+  };
+});
 vi.mock("@/hooks/use_plan_limits", () => ({
   use_plan_limits: () => ({ limits: {}, is_feature_locked: () => false }),
 }));
@@ -138,10 +158,12 @@ function Probe({
   edit_draft,
   restore_undo_in_place,
   init_trigger,
+  is_minimized = false,
 }: {
   edit_draft: EditDraftData | null;
   restore_undo_in_place?: boolean;
   init_trigger?: unknown;
+  is_minimized?: boolean;
 }) {
   hook = use_compose({
     on_close: () => {},
@@ -150,6 +172,8 @@ function Probe({
     restore_undo_in_place,
     init_trigger,
   });
+
+  if (is_minimized) return null;
 
   return (
     <div
@@ -201,6 +225,8 @@ beforeEach(() => {
   mocks.delete_draft.mockReset();
   mocks.delete_draft.mockResolvedValue(true);
   mocks.queued_email_id = null;
+  mocks.send_message = "";
+  mocks.embed_images = null;
   mocks.preferences.compose_mode = "rich_text";
   editor_el = null;
   root = createRoot(document.createElement("div"));
@@ -387,6 +413,50 @@ describe("reopening a draft in the compose window", () => {
 
     expect(hook.is_plain_text_mode).toBe(false);
     expect(hook.message).toContain('<a href="https://example.com"');
+  });
+});
+
+describe("opening a prefilled message when plain text is the default", () => {
+  beforeEach(() => {
+    mocks.preferences.compose_mode = "plain_text";
+  });
+
+  it("holds readable text when the window opens minimized", async () => {
+    await act(async () =>
+      root.render(
+        <Probe
+          is_minimized
+          edit_draft={saved_draft({
+            id: "",
+            message: "First line<br>Use &lt;project&gt;",
+          })}
+        />,
+      ),
+    );
+    await act(async () => {
+      vi.advanceTimersByTime(10);
+    });
+
+    expect(hook.is_plain_text_mode).toBe(true);
+    expect(hook.message).toBe("First line\nUse <project>");
+    expect(mocks.send_message).toBe("First line<br>Use &lt;project&gt;");
+  });
+
+  it("holds readable text while quoted images are still loading", async () => {
+    mocks.embed_images = () => new Promise<string>(() => {});
+    await open(
+      saved_draft({
+        id: "",
+        draft_type: "reply",
+        reply_to_id: "mail-1",
+        message:
+          '<div dir="ltr">Quoted <b>words</b><img src="cid:logo@example.com"></div>',
+      }),
+    );
+
+    expect(hook.is_plain_text_mode).toBe(true);
+    expect(hook.message).toContain("Quoted words");
+    expect(mocks.send_message).not.toMatch(/&lt;\/?(?:div|b|img)/);
   });
 });
 
