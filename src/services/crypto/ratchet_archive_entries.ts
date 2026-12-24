@@ -36,6 +36,7 @@ export const MAX_ARCHIVED_RATCHET_STATES = 2;
 export type ArchivedRatchetState = SerializedState & {
   archived_at?: number;
   promoted_to?: string;
+  promotion?: string;
 };
 
 function archived_entry_id({ state }: SerializedState): string {
@@ -141,22 +142,31 @@ export function with_archived_session(
   ];
 }
 
+function without_promoted_to(
+  entry: ArchivedRatchetState,
+): ArchivedRatchetState {
+  const unmarked = { ...entry };
+
+  delete unmarked.promoted_to;
+
+  return unmarked;
+}
+
 export function with_promoted_session(
   entries: ArchivedRatchetState[],
   before: SerializedState,
   promoted: SerializedState,
+  promotion?: string,
 ): ArchivedRatchetState[] {
-  return entries.map((entry) => {
-    if (archived_entry_id(entry) === archived_entry_id(before)) {
-      return { ...entry, promoted_to: promoted.state.dh_keypair.public_key };
-    }
-
-    const unmarked = { ...entry };
-
-    delete unmarked.promoted_to;
-
-    return unmarked;
-  });
+  return entries.map((entry) =>
+    archived_entry_id(entry) === archived_entry_id(before)
+      ? {
+          ...entry,
+          promoted_to: promoted.state.dh_keypair.public_key,
+          promotion,
+        }
+      : without_promoted_to(entry),
+  );
 }
 
 function skipped_key_ids(session: SerializedState): string[] {
@@ -167,6 +177,7 @@ export function settle_archive(
   entries: ArchivedRatchetState[],
   active: SerializedState,
   replaced: SerializedState | null,
+  saved_promotions: string[] = [],
 ): { kept: ArchivedRatchetState[]; changed: boolean } {
   const steps =
     replaced && same_archived_session(replaced, active)
@@ -180,21 +191,27 @@ export function settle_archive(
     steps.flatMap(skipped_key_ids).filter((id) => !capped.has(id)),
   );
   let changed = false;
-  const kept = entries.flatMap((entry) => {
-    const held = entry.state.skipped_message_keys ?? [];
+  const kept = entries.flatMap((stored) => {
+    const held = stored.state.skipped_message_keys ?? [];
     const pending = held.filter((key) => !owned.has(skipped_key_id(key)));
-    const same_epoch = shares_ratchet_epoch(entry.state, active.state);
+    const same_epoch = shares_ratchet_epoch(stored.state, active.state);
+    const is_promoted = steps.some(
+      ({ state }) => state.dh_keypair.public_key === stored.promoted_to,
+    );
+    const is_saved =
+      stored.promotion === undefined
+        ? is_promoted
+        : saved_promotions.includes(stored.promotion);
 
-    if (
-      (same_epoch && pending.length === 0) ||
-      steps.some(
-        ({ state }) => state.dh_keypair.public_key === entry.promoted_to,
-      )
-    ) {
+    if (is_saved || ((same_epoch || is_promoted) && pending.length === 0)) {
       changed = true;
 
       return [];
     }
+
+    const entry = is_promoted ? without_promoted_to(stored) : stored;
+
+    if (is_promoted) changed = true;
 
     if (same_epoch) {
       if (pending.length === held.length && !entry.state.chain_key_recv) {

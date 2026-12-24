@@ -252,4 +252,57 @@ describe("an archived session that becomes current", () => {
 
     expect(settle_archive(entries, active, null).kept).toHaveLength(1);
   });
+
+  describe("with a named promotion", () => {
+    const waiting = make_session("shared", [1, 2], { created_at: 3_000 });
+    const opened = make_session("shared", [2], { created_at: 3_000 });
+    const entries = with_promoted_session([waiting], waiting, opened, "one");
+
+    it("keeps the pending key when another copy of its session is saved instead", () => {
+      const { kept, changed } = settle_archive(entries, opened, null, []);
+
+      expect(changed).toBe(true);
+      expect(kept.map(pending_numbers)).toEqual([[1]]);
+      expect(kept[0].state.chain_key_recv).toBeNull();
+      expect(settle_archive(kept, opened, null, [])).toEqual({
+        kept,
+        changed: false,
+      });
+    });
+
+    it("never keeps the used key once the promotion is saved", () => {
+      expect(settle_archive(entries, opened, null, ["one"])).toEqual({
+        kept: [],
+        changed: true,
+      });
+    });
+
+    it("drops the used key when the promotion is saved after another copy", () => {
+      const { kept } = settle_archive(entries, opened, null, []);
+
+      expect(settle_archive(kept, opened, null, ["one"]).kept).toEqual([]);
+    });
+
+    it("is dropped when the current session holds every pending key", () => {
+      const { kept } = settle_archive(entries, waiting, null, []);
+
+      expect(kept).toEqual([]);
+    });
+
+    it("is dropped when the replaced state still held the key", () => {
+      expect(settle_archive(entries, opened, waiting, []).kept).toEqual([]);
+    });
+
+    it("counts toward the archive limit after another copy is saved", () => {
+      const { kept } = settle_archive(entries, opened, null, []);
+      const newer = ["first", "second"].map((tag, index) =>
+        make_session(tag, [index + 5], { created_at: index + 4_000 }),
+      );
+
+      expect(trim_archive([...entries, ...newer])).toHaveLength(3);
+      expect(
+        trim_archive([...kept, ...newer]).map(({ state }) => state.root_key),
+      ).toEqual(["root-first", "root-second"]);
+    });
+  });
 });

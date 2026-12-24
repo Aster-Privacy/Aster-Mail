@@ -3578,6 +3578,73 @@ describe("bootstrap message for an established session", () => {
     );
   });
 
+  async function place_archived_session_over_older_one() {
+    const { receiver_vault, mail } = await receive_chain([
+      "one",
+      "two",
+      "three",
+    ]);
+
+    expect(await receive(mail.two, receiver_vault, "m-two")).toBe("two");
+
+    const held = await stored_session();
+
+    expect(held.state.skipped_message_keys).toHaveLength(1);
+    await save_ratchet_state(
+      DoubleRatchet.deserialize({
+        ...held,
+        state: {
+          ...held.state,
+          root_key: Buffer.from(new Uint8Array(32).fill(9)).toString("base64"),
+          created_at: held.state.created_at - 1000,
+          skipped_message_keys: [],
+        },
+      }),
+    );
+    await archive_ratchet_state(held);
+    expect(await count_archived_openings(mail.one)).toBe(1);
+
+    const server_copy = structuredClone(held);
+
+    server_copy.state.skipped_message_keys = [];
+
+    return { receiver_vault, mail, server_copy };
+  }
+
+  it("opens a delayed message when a server copy without its key becomes current after a save that failed", async () => {
+    const { receiver_vault, mail, server_copy } =
+      await place_archived_session_over_older_one();
+
+    await receive_without_session_write(mail.one, receiver_vault, "m-one");
+    await place_server_copy(server_copy, true);
+    expect((await stored_session()).state.skipped_message_keys).toEqual([]);
+    expect(await receive(mail.three, receiver_vault, "m-three")).toBe("three");
+
+    switch_to_device(snapshot());
+    await expect_opens_with_copies(
+      mail.one,
+      receiver_vault,
+      "one",
+      expect_refused_copy,
+    );
+    expect(await count_archived_openings(mail.one)).toBe(0);
+  });
+
+  it("never brings back a used key when a server copy arrives before the archive is cleared", async () => {
+    const { receiver_vault, mail, server_copy } =
+      await place_archived_session_over_older_one();
+
+    h.archive_writes_before_failure = 1;
+    expect(await receive(mail.one, receiver_vault, "m-one")).toBe("one");
+    expect(h.archive_writes_before_failure).toBe(0);
+    h.archive_writes_before_failure = null;
+    expect(await count_archived_openings(mail.one)).toBe(1);
+
+    await absorb_server_copy(server_copy);
+    expect(await count_archived_openings(mail.one)).toBe(0);
+    await expect_refused_copy(mail.one, receiver_vault, "one", "m-one-copy");
+  });
+
   it("keeps reached positions when an archived session becomes current", async () => {
     const { receiver_vault, opened, reached } =
       await place_archived_session_before_chain();
