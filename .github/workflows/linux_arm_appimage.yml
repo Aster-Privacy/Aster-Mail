@@ -99,6 +99,7 @@ jobs:
           NO_STRIP: 'true'
           APPIMAGE_EXTRACT_AND_RUN: '1'
           VITE_SPECIAL_OFFER_ENABLED: "true"
+          VITE_NEW_DOMAIN_LIVE: "true"
         shell: bash
         run: |
           set -euo pipefail

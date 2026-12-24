@@ -51,6 +51,7 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
           VITE_SPECIAL_OFFER_ENABLED: "true"
+          VITE_NEW_DOMAIN_LIVE: "true"
         shell: bash
         run: |
           set -euo pipefail
