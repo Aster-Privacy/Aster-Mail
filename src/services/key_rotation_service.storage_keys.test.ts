@@ -89,7 +89,6 @@ import {
   generate_signed_prekey,
 } from "@/services/crypto/key_manager";
 import {
-  MAX_LEGACY_KEKS,
   clear_legacy_keks_from_memory,
   get_legacy_crypto_keys,
   load_legacy_keks_into_memory,
@@ -249,7 +248,7 @@ describe("storage keys across scheduled rotations", () => {
     vi.clearAllMocks();
   });
 
-  it("keeps earlier storage keys while the list has room", async () => {
+  it("keeps earlier storage keys across many rotations", async () => {
     const earlier = [storage_key(), storage_key()];
     let vault = await base_vault();
     const rotated_identities: string[] = [];
@@ -300,12 +299,10 @@ describe("storage keys across scheduled rotations", () => {
         ),
       );
 
-      expect(held_keys(rotated)).toEqual(
-        [...added, ...earlier.map((entry) => entry.k)].slice(
-          0,
-          Math.max(MAX_LEGACY_KEKS, count),
-        ),
-      );
+      expect(held_keys(rotated)).toEqual([
+        ...added,
+        ...earlier.map((entry) => entry.k),
+      ]);
       expect(rotated.previous_keys).toEqual(
         key_history_limit === 0
           ? [vault.identity_key, older]

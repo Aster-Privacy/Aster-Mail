@@ -85,8 +85,8 @@ describe("key list limit", () => {
   it.each([
     [0, 1],
     [63, 64],
-    [64, 64],
-    [80, 80],
+    [64, 65],
+    [80, 81],
   ])(
     "puts a key first in a list of %i without shortening it",
     (count, size) => {
@@ -94,7 +94,7 @@ describe("key list limit", () => {
       const list = prepend_kek_to_list(existing, fresh);
 
       expect(list).toHaveLength(size);
-      expect(list).toEqual([fresh, ...existing].slice(0, size));
+      expect(list).toEqual([fresh, ...existing]);
     },
   );
 
