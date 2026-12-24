@@ -23,7 +23,10 @@ import { Capacitor } from "@capacitor/core";
 import { account_index_routing_enabled } from "@/lib/account_index_url";
 import { tab_shares_session_cookies } from "@/lib/tab_account";
 import {
+  changes_session,
   forget_unfinished_sign_out,
+  note_session_restored,
+  run_session_request,
   sign_out_unfinished,
 } from "@/lib/finish_sign_out_marker";
 
@@ -1486,7 +1489,8 @@ export class ApiClient {
   ): void {
     this.is_authenticated_flag = authenticated;
     if (authenticated) {
-      if (!options.restored) forget_unfinished_sign_out();
+      if (options.restored) note_session_restored();
+      else forget_unfinished_sign_out();
       this.has_ever_authenticated = true;
       this.intentional_logout = false;
       this.suspend_account_persist_flag = false;
@@ -2062,7 +2066,12 @@ export class ApiClient {
     endpoint: string,
     config: RequestConfig = {},
   ): Promise<ApiResponse<T>> {
-    const result = await this.send_request<T>(endpoint, config);
+    const send = () => this.send_request<T>(endpoint, config);
+    const result =
+      !config.finishes_sign_out &&
+      changes_session(endpoint, config.method ?? "GET")
+        ? await run_session_request(send)
+        : await send();
 
     if (is_transient_response(result)) note_transient_failure();
 
@@ -2075,6 +2084,7 @@ export class ApiClient {
   ): Promise<ApiResponse<T>> {
     if (
       is_app_network_locked() &&
+      !config.finishes_sign_out &&
       !is_endpoint_allowed_while_locked(endpoint, config.method)
     ) {
       return {

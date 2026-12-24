@@ -402,6 +402,7 @@ export interface RequestConfig extends RequestInit {
   folder_unlock_token?: string;
   request_priority?: "foreground" | "background";
   silent_statuses?: number[];
+  finishes_sign_out?: boolean;
 }
 
 export const FOLDER_UNLOCK_HEADER = "X-Folder-Unlock";

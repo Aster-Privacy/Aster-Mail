@@ -22,10 +22,13 @@ import { with_timeout } from "./auth_helpers";
 import { read_pending_sign_out } from "./pending_sign_out";
 
 import {
+  claim_sign_out_finish,
   confirm_sign_out,
   forget_unfinished_sign_out,
+  sign_out_settles_in,
   sign_out_unfinished,
 } from "@/lib/finish_sign_out_marker";
+import { ignore_error } from "@/lib/ignore_error";
 import { tab_shares_session_cookies } from "@/lib/tab_account";
 import {
   accounts_storage_failure,
@@ -41,6 +44,7 @@ const REQUEST_OPTIONS = {
   skip_session_refresh: true,
   timeout: REQUEST_TIMEOUT_MS,
   retry: 0,
+  finishes_sign_out: true,
 } as const;
 
 type Answer = "ok" | "refused" | "gone" | "unknown";
@@ -154,6 +158,48 @@ export async function finish_sign_out(): Promise<void> {
   if (navigator.onLine === false) return;
   if (!tab_shares_session_cookies()) return;
 
+  const release = claim_sign_out_finish();
+
+  if (!release) return;
+
+  try {
+    await finish_claimed_sign_out();
+  } finally {
+    release();
+  }
+}
+
+export function watch_unfinished_sign_out(): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const retry = () => {
+    clearTimeout(timer);
+    if (document.visibilityState === "hidden" || !sign_out_unfinished()) return;
+
+    const settles_in = sign_out_settles_in();
+
+    if (settles_in > 0) {
+      timer = setTimeout(retry, settles_in);
+
+      return;
+    }
+
+    void finish_sign_out().catch((caught) =>
+      ignore_error("contexts/auth/finish_sign_out:watch", caught),
+    );
+  };
+
+  window.addEventListener("online", retry);
+  document.addEventListener("visibilitychange", retry);
+
+  return () => {
+    clearTimeout(timer);
+    window.removeEventListener("online", retry);
+    document.removeEventListener("visibilitychange", retry);
+  };
+}
+
+async function finish_claimed_sign_out(): Promise<void> {
   const deadline = Date.now() + TOTAL_BUDGET_MS;
   const may_continue = (): boolean =>
     sign_out_unfinished() && Date.now() < deadline;

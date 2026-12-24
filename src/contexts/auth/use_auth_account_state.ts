@@ -56,7 +56,7 @@ import {
 import { clear_signed_out_account_caches } from "./signed_out_account_caches";
 import { build_restore_sign_in_path } from "./restore_sign_in_path";
 import { link_commitment_fragment } from "@/lib/device_link_commitment";
-import { finish_sign_out } from "./finish_sign_out";
+import { finish_sign_out, watch_unfinished_sign_out } from "./finish_sign_out";
 import { finish_pending_sign_out } from "./pending_sign_out";
 import { restore_from_server_vault } from "./stale_local_vault_restore";
 import {
@@ -517,6 +517,8 @@ export function use_auth_account_state() {
     },
     [t, navigate, set_is_adding_account],
   );
+
+  useEffect(watch_unfinished_sign_out, []);
 
   useEffect(() => {
     const init = async () => {

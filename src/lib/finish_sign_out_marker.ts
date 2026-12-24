@@ -28,9 +28,67 @@ export const FINISH_SIGN_OUT_KEY = "aster_finish_sign_out";
 export const FINISH_SIGN_OUT_VALUE = "1";
 
 const CONFIRMED_WINDOW_MS = 30_000;
+const SIGN_OUT_SETTLE_MS = 10_000;
+const FINISH_WAIT_LIMIT_MS = 15_000;
+const SESSION_REQUEST_PREFIX = "/core/v1/auth/";
+const CLEAR_SESSION_ENDPOINT = "/core/v1/auth/clear-session";
 
 let waiting_for_answer = false;
 let confirmed_at: number | null = null;
+let settles_at = 0;
+let finishing: Promise<void> | null = null;
+let session_requests = 0;
+
+export function claim_sign_out_finish(): (() => void) | null {
+  if (finishing || session_requests > 0) return null;
+
+  let settle!: () => void;
+  const claim = new Promise<void>((resolve) => (settle = resolve));
+
+  finishing = claim;
+
+  return () => {
+    if (finishing === claim) finishing = null;
+    settle();
+  };
+}
+
+export function changes_session(endpoint: string, method: string): boolean {
+  return (
+    method.toUpperCase() === "POST" &&
+    endpoint.startsWith(SESSION_REQUEST_PREFIX) &&
+    endpoint !== CLEAR_SESSION_ENDPOINT
+  );
+}
+
+async function wait_for_sign_out_finish(claim: Promise<void>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  await Promise.race([
+    claim,
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, FINISH_WAIT_LIMIT_MS);
+    }),
+  ]);
+  clearTimeout(timer);
+}
+
+export async function run_session_request<T>(
+  send: () => Promise<T>,
+): Promise<T> {
+  session_requests += 1;
+  try {
+    if (finishing) await wait_for_sign_out_finish(finishing);
+
+    return await send();
+  } finally {
+    session_requests -= 1;
+  }
+}
+
+export function note_session_restored(): void {
+  confirmed_at = null;
+}
 
 export function is_finish_sign_out_entry(
   key: string,
@@ -55,10 +113,16 @@ export function begin_sign_out(): void {
   }
 
   waiting_for_answer = true;
+  settles_at = Date.now() + SIGN_OUT_SETTLE_MS;
   safe_local_set(FINISH_SIGN_OUT_KEY, FINISH_SIGN_OUT_VALUE);
 }
 
+export function sign_out_settles_in(): number {
+  return Math.max(0, settles_at - Date.now());
+}
+
 export function keep_unfinished_sign_out(): void {
+  settles_at = 0;
   if (!waiting_for_answer) return;
   safe_local_set(FINISH_SIGN_OUT_KEY, FINISH_SIGN_OUT_VALUE);
 }
@@ -79,6 +143,7 @@ export function note_sign_out_response(
 }
 
 export function forget_unfinished_sign_out(): void {
+  settles_at = 0;
   waiting_for_answer = false;
   confirmed_at = null;
   safe_local_remove(FINISH_SIGN_OUT_KEY);

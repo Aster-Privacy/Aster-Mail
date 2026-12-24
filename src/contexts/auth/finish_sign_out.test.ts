@@ -42,7 +42,7 @@ vi.mock("@/services/routing/routing_provider", () => ({
   get_effective_retry_delay: () => 1,
 }));
 
-import { finish_sign_out } from "./finish_sign_out";
+import { finish_sign_out, watch_unfinished_sign_out } from "./finish_sign_out";
 import { erase_local_storage_traces } from "./local_data_registry";
 
 import {
@@ -55,6 +55,7 @@ import {
 } from "@/lib/finish_sign_out_marker";
 import { logout_user } from "@/services/api/auth";
 import { api_client } from "@/services/api/client";
+import { set_app_network_locked } from "@/services/app_lock_network_gate";
 import { routed_fetch } from "@/services/routing/routing_provider";
 
 type Answers = Record<string, [number, Record<string, unknown>]>;
@@ -62,6 +63,7 @@ type Answers = Record<string, [number, Record<string, unknown>]>;
 const LOGOUT = "/auth/logout";
 const REFRESH = "/auth/refresh";
 const ME = "/auth/me";
+const LOGIN = "/core/v1/auth/login";
 
 function network_down(): void {
   vi.mocked(routed_fetch).mockReset();
@@ -93,12 +95,157 @@ function sent(path: string): number {
     .mock.calls.filter(([url]) => String(url).endsWith(path)).length;
 }
 
+function hold_answer(path: string): () => void {
+  const answer = vi.mocked(routed_fetch).getMockImplementation()!;
+  let open!: () => void;
+  const gate = new Promise<void>((resolve) => (open = resolve));
+
+  vi.mocked(routed_fetch).mockImplementation(async (...args) => {
+    if (String(args[0]).endsWith(path)) await gate;
+
+    return answer(...args);
+  });
+
+  return open;
+}
+
 async function sign_out_without_network(): Promise<void> {
   network_down();
   begin_sign_out();
   await logout_user().catch(() => undefined);
   keep_unfinished_sign_out();
 }
+
+describe("finishing a sign-out while the app stays open", () => {
+  let stop: () => void = () => undefined;
+
+  beforeEach(() => {
+    localStorage.clear();
+    forget_unfinished_sign_out();
+    saved.accounts = [];
+    saved.failure = "none";
+  });
+
+  afterEach(() => {
+    stop();
+    stop = () => undefined;
+    vi.useRealTimers();
+    api_client.set_authenticated(false);
+    forget_unfinished_sign_out();
+  });
+
+  it("ends the old session when the connection returns", async () => {
+    stop = watch_unfinished_sign_out();
+    await sign_out_without_network();
+    network_up();
+    window.dispatchEvent(new Event("online"));
+
+    await vi.waitFor(() => expect(sign_out_unfinished()).toBe(false));
+    expect(sent(LOGOUT)).toBe(1);
+  });
+
+  it("sends nothing on reconnect without an unfinished sign-out", async () => {
+    stop = watch_unfinished_sign_out();
+    network_up();
+    window.dispatchEvent(new Event("online"));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(routed_fetch).not.toHaveBeenCalled();
+  });
+
+  it("stops watching after cleanup", async () => {
+    watch_unfinished_sign_out()();
+    await sign_out_without_network();
+    network_up();
+    window.dispatchEvent(new Event("online"));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(routed_fetch).not.toHaveBeenCalled();
+    expect(sign_out_unfinished()).toBe(true);
+  });
+
+  it("waits until a running sign-out has removed its account", async () => {
+    vi.useFakeTimers();
+    stop = watch_unfinished_sign_out();
+    network_down();
+    begin_sign_out();
+    saved.accounts = [{ id: "user-1", user: { id: "user-1" } }];
+    network_up({ [ME]: [200, { user_id: "user-1" }] });
+    window.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(1_000);
+
+    expect(sign_out_unfinished()).toBe(true);
+    expect(routed_fetch).not.toHaveBeenCalled();
+
+    saved.accounts = [];
+    await vi.advanceTimersByTimeAsync(15_000);
+
+    expect(sent(LOGOUT)).toBe(1);
+    expect(sign_out_unfinished()).toBe(false);
+  });
+
+  it("holds a new sign-in until the old session has ended", async () => {
+    await sign_out_without_network();
+    network_up();
+    const answer_logout = hold_answer(LOGOUT);
+    const finished = finish_sign_out();
+
+    await vi.waitFor(() => expect(sent(LOGOUT)).toBe(1));
+    const signed_in = api_client.post(LOGIN, {});
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(sent(LOGIN)).toBe(0);
+
+    answer_logout();
+    await finished;
+    await signed_in;
+    expect(sent(LOGIN)).toBe(1);
+  });
+
+  it("does not end a session while a sign-in is being answered", async () => {
+    await sign_out_without_network();
+    network_up();
+    const answer_login = hold_answer(LOGIN);
+    const signed_in = api_client.post(LOGIN, {});
+
+    await vi.waitFor(() => expect(sent(LOGIN)).toBe(1));
+    await finish_sign_out();
+    expect(sent(LOGOUT)).toBe(0);
+
+    answer_login();
+    await signed_in;
+    api_client.set_authenticated(true);
+    await finish_sign_out();
+    expect(sent(LOGOUT)).toBe(0);
+  });
+
+  it("records a sign-out that follows a restored session", async () => {
+    network_up();
+    begin_sign_out();
+    await logout_user();
+    expect(sign_out_unfinished()).toBe(false);
+
+    api_client.set_authenticated(true, { restored: true });
+    await sign_out_without_network();
+
+    expect(sign_out_unfinished()).toBe(true);
+  });
+
+  it("checks the session owner while the app is locked", async () => {
+    await sign_out_without_network();
+    saved.accounts = [{ id: "user-2", user: { id: "user-2" } }];
+    network_up({ [ME]: [200, { user_id: "user-1" }] });
+    set_app_network_locked(true);
+    try {
+      await finish_sign_out();
+    } finally {
+      set_app_network_locked(false);
+    }
+
+    expect(sent(LOGOUT)).toBe(1);
+    expect(sign_out_unfinished()).toBe(false);
+  });
+});
 
 describe("finishing a sign-out at the next start", () => {
   beforeEach(() => {
