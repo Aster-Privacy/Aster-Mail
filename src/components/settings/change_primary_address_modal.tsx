@@ -751,6 +751,7 @@ export function ChangePrimaryAddressModal({
     set_status(null);
 
     let confirmed_address: string;
+    let shown_address: string;
 
     try {
       const response = await confirm_primary_address_change({
@@ -780,8 +781,13 @@ export function ChangePrimaryAddressModal({
         }
 
         confirmed_address = settled;
+        shown_address = settled;
       } else {
         confirmed_address = response.data.new_address;
+        shown_address =
+          routing_form(confirmed_address) === routing_form(new_address)
+            ? new_address
+            : confirmed_address;
         set_next_change_after(response.data.next_change_available_at ?? null);
       }
     } catch (caught) {
@@ -800,6 +806,7 @@ export function ChangePrimaryAddressModal({
       }
 
       confirmed_address = settled;
+      shown_address = settled;
     }
 
     set_status(t("settings.address_change_updating_key"));
@@ -836,7 +843,7 @@ export function ChangePrimaryAddressModal({
     pending_code_ref.current = false;
     clear_pending_address_change();
     set_step("done");
-    void Promise.resolve(on_changed(confirmed_address)).catch((caught) => {
+    void Promise.resolve(on_changed(shown_address)).catch((caught) => {
       ignore_error(
         "components/settings/change_primary_address_modal:on_changed",
         caught,
