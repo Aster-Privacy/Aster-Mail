@@ -578,12 +578,16 @@ export function ChangePrimaryAddressModal({
     `${local_part.toLowerCase().replace(/\./g, "")}@${domain.toLowerCase()}` ===
     current_address.toLowerCase().replace(/\.(?=[^@]*@)/g, "");
 
+  const is_picked_alias = eligible_aliases.some(
+    (address) => routing_form(address) === routing_form(new_address),
+  );
+
   const can_continue_from_pick =
     local_part.length > 0 &&
     validation.valid &&
-    !checking &&
     !is_same_as_current &&
-    (is_available === true || check_failed);
+    (is_picked_alias ||
+      (!checking && (is_available === true || check_failed)));
 
   const can_continue_from_review = matches_confirm_phrase(confirm_text, [
     new_address,

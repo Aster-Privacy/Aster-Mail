@@ -429,6 +429,51 @@ describe("ChangePrimaryAddressModal", () => {
     expect(text).not.toContain("retired@astermail.org");
   });
 
+  it("enables continue for a picked alias while its check is still pending", async () => {
+    mocked_cached_aliases.mockReturnValue([
+      {
+        full_address: "spare@astermail.org",
+        is_enabled: true,
+        decryption_failed: false,
+      },
+    ] as never);
+
+    await go_to_pick();
+    await wait_until(() =>
+      (container.textContent ?? "").includes("spare@astermail.org"),
+    );
+    mocked_availability.mockImplementation(() => new Promise(() => {}));
+    await click(find_button("spare@astermail.org"));
+
+    expect(local_part_input().value).toBe("spare");
+    expect(continue_button().disabled).toBe(false);
+  });
+
+  it("allows continuing right after an alias is picked from the list", async () => {
+    mocked_cached_aliases.mockReturnValue([
+      {
+        full_address: "spare@astermail.org",
+        is_enabled: true,
+        decryption_failed: false,
+      },
+    ] as never);
+
+    await go_to_pick();
+    await wait_until(() =>
+      (container.textContent ?? "").includes("spare@astermail.org"),
+    );
+    set_input(local_part_input(), "other");
+    await wait_until(() => !continue_button().disabled);
+    await click(find_button("spare@astermail.org"));
+
+    expect(local_part_input().value).toBe("spare");
+    await wait_until(() => !continue_button().disabled);
+    expect(mocked_availability).toHaveBeenLastCalledWith(
+      "spare",
+      "astermail.org",
+    );
+  });
+
   it("offers the domains the server lists for the account", async () => {
     mocked_cached_aliases.mockReturnValue([
       {
