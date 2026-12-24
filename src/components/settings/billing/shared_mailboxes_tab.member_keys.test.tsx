@@ -49,6 +49,8 @@ const h = vi.hoisted(() => ({
   own_secret: "",
   own_public: "",
   owner_keys: {} as Record<string, string>,
+  shown_names: {} as Record<string, string>,
+  looked_up: [] as string[],
   store: new Map<string, unknown>(),
 }));
 
@@ -228,9 +230,13 @@ vi.mock("@/services/crypto/shared_mailbox", async (import_original) => ({
 
 vi.mock("@/services/api/keys", async (import_original) => ({
   ...(await import_original<typeof import("@/services/api/keys")>()),
-  get_recipient_public_key: async (username: string) => ({
-    data: { public_key: h.owner_keys[username] },
-  }),
+  get_recipient_public_key: async (username: string, email: string) => {
+    h.looked_up.push(email);
+
+    return {
+      data: { public_key: h.owner_keys[username.replace(/\./g, "")] },
+    };
+  },
 }));
 
 vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
@@ -288,9 +294,8 @@ const {
   rotate_shared_mailbox,
 } = await import("@/services/api/shared_mailboxes");
 const { show_toast } = await import("@/components/toast/simple_toast");
-const { encrypt_vault } = await import(
-  "@/services/crypto/key_manager_pgp_vault"
-);
+const { encrypt_vault } =
+  await import("@/services/crypto/key_manager_pgp_vault");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -306,7 +311,7 @@ function member(
 ): FamilyGroupResponse["members"][number] {
   return {
     user_id,
-    username,
+    username: h.shown_names[username] ?? username,
     email_domain: "astermail.org",
     role: user_id === OWNER_ID ? "owner" : "member",
     allocated_storage_bytes: 0,
@@ -516,6 +521,8 @@ beforeEach(() => {
   h.own_secret = own.secret_key;
   h.own_public = own.public_key;
   h.owner_keys = { alice: alice.public_key, bob: bob.public_key };
+  h.shown_names = {};
+  h.looked_up = [];
 });
 
 afterEach(async () => {
@@ -730,6 +737,28 @@ describe("rotating a mailbox", () => {
     await settled();
     expect(prompt).not.toHaveBeenCalled();
     expect(rotate_shared_mailbox).toHaveBeenCalledTimes(1);
+  });
+
+  it("renews for members shown with a dotted name", async () => {
+    h.shown_names = { owner: "ow.ner", alice: "al.ice" };
+    await check_owner_key_pin(ALICE, alice.public_key);
+    const prompt = watch_prompt(false);
+
+    await open_mailbox();
+    await press_rotate();
+    await vi.waitFor(() => button_with("dialog.confirm"));
+    expect(dialog_people()).toEqual(["al.ice@astermail.org", BOB]);
+    await answer_dialog("confirm");
+    await settled();
+
+    expect(prompt).not.toHaveBeenCalled();
+    expect(h.looked_up).toContain("al.ice@astermail.org");
+    expect(renewed_for()).toEqual([OWNER_ID, "a", "b"]);
+    const { grants } = vi.mocked(rotate_shared_mailbox).mock.calls[0]![1];
+
+    expect(await opens_with(grants[1]!.wrapped_grant, alice.public_key)).toBe(
+      true,
+    );
   });
 
   it("lists everyone who gets the new keys and writes nothing on cancel", async () => {
