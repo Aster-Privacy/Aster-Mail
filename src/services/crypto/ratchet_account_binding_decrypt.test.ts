@@ -1215,7 +1215,7 @@ describe("decrypting an older start after an account bound opening", () => {
 
       expect(control).toBe("first");
       expect(get_message_sender_identity("floor-12")).toBe("unverified");
-      expect([control_unconfirmed, control_identity]).not.toEqual([
+      expect([control_unconfirmed, control_identity]).toEqual([
         true,
         "unverified",
       ]);
