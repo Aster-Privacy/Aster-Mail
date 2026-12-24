@@ -72,13 +72,16 @@ export const en: Translations = {
     mail_key_upgrade_failed:
       "Aster Mail couldn't finish updating your saved messages. Your mail is unchanged. Check your connection, then try again.",
     mail_key_upgrade_retry: "Try again",
-    mail_key_upgrade_done_title: "Some saved mail is still locked",
+    mail_key_upgrade_done_title: "Some older messages can't be opened",
     mail_key_upgrade_skipped: "{count} messages couldn't be updated yet.",
     mail_key_upgrade_skipped_one: "{count} message couldn't be updated yet.",
     mail_key_upgrade_unreadable:
-      "Aster Mail updated your saved mail, but it couldn't open {count} older messages with your current keys. Those messages stay unchanged. To unlock them, recover your data with a recovery code, a previous password, or a key file.",
+      "Your current keys can't open {count} older messages. The rest of your mail works as usual, and nothing was deleted. To open these messages, recover your data with a recovery code, a previous password, or a key file.",
     mail_key_upgrade_unreadable_one:
-      "Aster Mail updated your saved mail, but it couldn't open {count} older message with your current keys. That message stays unchanged. To unlock it, recover your data with a recovery code, a previous password, or a key file.",
+      "Your current keys can't open {count} older message. The rest of your mail works as usual, and nothing was deleted. To open this message, recover your data with a recovery code, a previous password, or a key file.",
+    mail_key_upgrade_unreadable_info_title: "Why some messages are locked",
+    mail_key_upgrade_unreadable_info:
+      "Aster Mail encrypts your mail with keys that belong to your account. After a password change or an account recovery, older messages can still need an earlier key. When you recover your data, that key is added back. If you can open all your messages, you can close this window.",
     delete_folder_verification_failed:
       "Check your password and code, then try again.",
     qr_code: "QR code",

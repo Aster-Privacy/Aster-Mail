@@ -153,15 +153,20 @@ export const pt = {
     mail_key_upgrade_failed:
       "O Aster Mail não conseguiu concluir a atualização das suas mensagens guardadas. O seu correio não foi alterado. Verifique a ligação e tente novamente.",
     mail_key_upgrade_retry: "Tentar novamente",
-    mail_key_upgrade_done_title: "Parte do correio guardado continua bloqueada",
+    mail_key_upgrade_done_title:
+      "Não é possível abrir algumas mensagens antigas",
     mail_key_upgrade_skipped:
       "Ainda não foi possível atualizar {count} mensagens.",
     mail_key_upgrade_skipped_one:
       "Ainda não foi possível atualizar {count} mensagem.",
     mail_key_upgrade_unreadable:
-      "O Aster Mail atualizou o seu correio guardado, mas não conseguiu abrir {count} mensagens antigas com as suas chaves atuais. Essas mensagens ficam inalteradas. Para as desbloquear, recupere os seus dados com um código de recuperação, uma palavra-passe anterior ou um ficheiro de chave.",
+      "As suas chaves atuais não conseguem abrir {count} mensagens antigas. O resto do seu correio funciona normalmente e nada foi eliminado. Para abrir estas mensagens, recupere os seus dados com um código de recuperação, uma palavra-passe anterior ou um ficheiro de chave.",
     mail_key_upgrade_unreadable_one:
-      "O Aster Mail atualizou o seu correio guardado, mas não conseguiu abrir {count} mensagem antiga com as suas chaves atuais. Essa mensagem fica inalterada. Para a desbloquear, recupere os seus dados com um código de recuperação, uma palavra-passe anterior ou um ficheiro de chave.",
+      "As suas chaves atuais não conseguem abrir {count} mensagem antiga. O resto do seu correio funciona normalmente e nada foi eliminado. Para abrir esta mensagem, recupere os seus dados com um código de recuperação, uma palavra-passe anterior ou um ficheiro de chave.",
+    mail_key_upgrade_unreadable_info_title:
+      "Porque é que algumas mensagens estão bloqueadas",
+    mail_key_upgrade_unreadable_info:
+      "O Aster Mail encripta o seu correio com chaves que pertencem à sua conta. Após uma alteração da palavra-passe ou uma recuperação da conta, as mensagens antigas podem ainda precisar de uma chave anterior. Quando recupera os seus dados, essa chave é adicionada novamente. Se consegue abrir todas as suas mensagens, pode fechar esta janela.",
     delete_folder_verification_failed:
       "Verifique a sua palavra-passe e o código e tente novamente.",
     qr_code: "Código QR",

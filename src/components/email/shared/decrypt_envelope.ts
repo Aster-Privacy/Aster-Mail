@@ -633,6 +633,54 @@ async function resolve_inbound_owner(
   }
 }
 
+export async function can_open_inbound_envelope(
+  encrypted_envelope: string,
+  envelope_nonce: string,
+  vault: EncryptedVault,
+  mail_item_id: string,
+): Promise<boolean> {
+  try {
+    const enc_bytes = base64_to_array(encrypted_envelope);
+    const nonce_bytes = base64_to_array(envelope_nonce);
+    const marker = enc_bytes[0];
+    const minimum_length =
+      1 +
+      INBOUND_ECIES_EPH_KEY_LEN +
+      (is_inbound_pq_marker(marker) ? INBOUND_ML_KEM_CT_LEN : 0);
+
+    if (!is_inbound_marker(marker) || enc_bytes.length <= minimum_length) {
+      return false;
+    }
+
+    const owner = await resolve_inbound_owner(marker, mail_item_id);
+
+    if (is_inbound_bound_marker(marker) && !owner) return false;
+
+    const opens_with = async (candidate: EncryptedVault): Promise<boolean> => {
+      const plain = await decrypt_inbound_with_key_sets(
+        collect_inbound_ratchet_key_sets(candidate),
+        marker,
+        enc_bytes,
+        nonce_bytes,
+        owner,
+      );
+
+      if (!plain) return false;
+      zero_uint8_array(plain);
+
+      return true;
+    };
+
+    if (await opens_with(vault)) return true;
+
+    const refreshed = await fetch_refreshed_vault();
+
+    return !!refreshed && (await opens_with(refreshed.vault));
+  } catch {
+    return false;
+  }
+}
+
 function collect_envelope_identity_keys(vault: EncryptedVault): string[] {
   return vault_identity_key_materials(vault);
 }

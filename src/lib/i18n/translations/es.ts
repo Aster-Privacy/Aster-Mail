@@ -170,15 +170,19 @@ export const es = {
     mail_key_upgrade_failed:
       "Aster Mail no pudo terminar de actualizar tus mensajes guardados. Tu correo no ha cambiado. Comprueba tu conexión e inténtalo de nuevo.",
     mail_key_upgrade_retry: "Reintentar",
-    mail_key_upgrade_done_title: "Parte del correo guardado sigue bloqueado",
+    mail_key_upgrade_done_title: "Algunos mensajes antiguos no se pueden abrir",
     mail_key_upgrade_skipped:
       "No se pudieron actualizar {count} mensajes todavía.",
     mail_key_upgrade_skipped_one:
       "No se pudo actualizar {count} mensaje todavía.",
     mail_key_upgrade_unreadable:
-      "Aster Mail actualizó tu correo guardado, pero no pudo abrir {count} mensajes antiguos con tus claves actuales. Esos mensajes no cambian. Para desbloquearlos, recupera tus datos con un código de recuperación, una contraseña anterior o un archivo de clave.",
+      "Tus claves actuales no pueden abrir {count} mensajes antiguos. El resto de tu correo funciona como siempre y no se ha eliminado nada. Para abrir estos mensajes, recupera tus datos con un código de recuperación, una contraseña anterior o un archivo de clave.",
     mail_key_upgrade_unreadable_one:
-      "Aster Mail actualizó tu correo guardado, pero no pudo abrir {count} mensaje antiguo con tus claves actuales. Ese mensaje no cambia. Para desbloquearlo, recupera tus datos con un código de recuperación, una contraseña anterior o un archivo de clave.",
+      "Tus claves actuales no pueden abrir {count} mensaje antiguo. El resto de tu correo funciona como siempre y no se ha eliminado nada. Para abrir este mensaje, recupera tus datos con un código de recuperación, una contraseña anterior o un archivo de clave.",
+    mail_key_upgrade_unreadable_info_title:
+      "Por qué algunos mensajes están bloqueados",
+    mail_key_upgrade_unreadable_info:
+      "Aster Mail cifra tu correo con claves que pertenecen a tu cuenta. Después de cambiar la contraseña o recuperar la cuenta, los mensajes antiguos pueden seguir necesitando una clave anterior. Al recuperar tus datos, esa clave se vuelve a añadir. Si puedes abrir todos tus mensajes, puedes cerrar esta ventana.",
     delete_folder_verification_failed:
       "Comprueba tu contraseña y el código, y vuelve a intentarlo.",
     qr_code: "Código QR",

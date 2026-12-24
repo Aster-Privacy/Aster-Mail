@@ -72,12 +72,51 @@ import {
   sync_mail_legacy_retirement,
 } from "./mail_legacy_retirement";
 
+import inbound_vectors from "@/tests/fixtures/inbound_envelope_vectors.json";
+
 const PUBLIC_RAW = sha256(
   new TextEncoder().encode("undefined" + "astermail-envelope-v1"),
 );
 const IDENTITY = "identity-key-for-tests";
 const OWNER = "user-1";
 const METADATA_CONTEXT = "mail-item-metadata";
+
+function to_base64url(bytes: Uint8Array): string {
+  return array_to_base64(bytes)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+function received_mail_vault(): EncryptedVault {
+  const point = base64_to_array(inbound_vectors.recipient_p256_public_sec1_b64);
+
+  return {
+    identity_key: IDENTITY,
+    ratchet_identity_key: JSON.stringify({
+      kty: "EC",
+      crv: "P-256",
+      d: to_base64url(
+        base64_to_array(inbound_vectors.recipient_p256_private_scalar_b64),
+      ),
+      x: to_base64url(point.slice(1, 33)),
+      y: to_base64url(point.slice(33, 65)),
+      ext: true,
+    }),
+    ratchet_pq_identity_key:
+      inbound_vectors.recipient_ml_kem768_decapsulation_key_b64,
+  } as EncryptedVault;
+}
+
+function received_items(): MailItem[] {
+  return [inbound_vectors.ecdh_compressed, inbound_vectors.pq_hybrid].map(
+    (vector, index) =>
+      item(`received-${index}`, {
+        encrypted: vector.envelope_b64,
+        nonce: vector.nonce_b64,
+      }),
+  );
+}
 
 function memory_store(): Storage {
   const map = new Map<string, string>();
@@ -734,6 +773,25 @@ describe("run_mail_legacy_migration", () => {
     expect(
       read_mail_legacy_migration_state(h.store, OWNER).unreadable_ids,
     ).toEqual(["a"]);
+  });
+
+  it("does not count received mail that its own keys open", async () => {
+    const h = harness(received_items(), { get_vault: received_mail_vault });
+
+    expect(await run_mail_legacy_migration(OWNER, h.deps)).toBe("done");
+    expect(
+      read_mail_legacy_migration_state(h.store, OWNER).unreadable_ids ?? [],
+    ).toEqual([]);
+    expect(h.rewrap).not.toHaveBeenCalled();
+  });
+
+  it("counts received mail that no key opens", async () => {
+    const h = harness(received_items());
+
+    expect(await run_mail_legacy_migration(OWNER, h.deps)).toBe("done");
+    expect(
+      read_mail_legacy_migration_state(h.store, OWNER).unreadable_ids,
+    ).toEqual(["received-0", "received-1"]);
   });
 
   it("never forces a popup while a message stays busy", async () => {

@@ -171,15 +171,19 @@ export const fr = {
       "Aster Mail n'a pas pu terminer la mise à jour de vos messages enregistrés. Vos e-mails n'ont pas été modifiés. Vérifiez votre connexion, puis réessayez.",
     mail_key_upgrade_retry: "Réessayer",
     mail_key_upgrade_done_title:
-      "Une partie du courrier enregistré reste verrouillée",
+      "Certains anciens messages ne peuvent pas être ouverts",
     mail_key_upgrade_skipped:
       "{count} messages n'ont pas encore pu être mis à jour.",
     mail_key_upgrade_skipped_one:
       "{count} message n'a pas encore pu être mis à jour.",
     mail_key_upgrade_unreadable:
-      "Aster Mail a mis à jour votre courrier enregistré, mais n'a pas pu ouvrir {count} anciens messages avec vos clés actuelles. Ces messages restent inchangés. Pour les déverrouiller, récupérez vos données avec un code de récupération, un ancien mot de passe ou un fichier de clé.",
+      "Vos clés actuelles ne permettent pas d'ouvrir {count} anciens messages. Le reste de votre courrier fonctionne normalement et rien n'a été supprimé. Pour ouvrir ces messages, récupérez vos données avec un code de récupération, un ancien mot de passe ou un fichier de clé.",
     mail_key_upgrade_unreadable_one:
-      "Aster Mail a mis à jour votre courrier enregistré, mais n'a pas pu ouvrir {count} ancien message avec vos clés actuelles. Ce message reste inchangé. Pour le déverrouiller, récupérez vos données avec un code de récupération, un ancien mot de passe ou un fichier de clé.",
+      "Vos clés actuelles ne permettent pas d'ouvrir {count} ancien message. Le reste de votre courrier fonctionne normalement et rien n'a été supprimé. Pour ouvrir ce message, récupérez vos données avec un code de récupération, un ancien mot de passe ou un fichier de clé.",
+    mail_key_upgrade_unreadable_info_title:
+      "Pourquoi certains messages sont verrouillés",
+    mail_key_upgrade_unreadable_info:
+      "Aster Mail chiffre votre courrier avec des clés liées à votre compte. Après un changement de mot de passe ou une récupération de compte, d'anciens messages peuvent encore nécessiter une clé précédente. Lorsque vous récupérez vos données, cette clé est ajoutée à nouveau. Si vous pouvez ouvrir tous vos messages, vous pouvez fermer cette fenêtre.",
     delete_folder_verification_failed:
       "Vérifiez votre mot de passe et votre code, puis réessayez.",
     qr_code: "Code QR",

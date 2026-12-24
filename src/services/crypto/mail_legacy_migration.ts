@@ -481,6 +481,22 @@ async function is_new_server_readable(
   return floor.created_after_item_floor(item.id);
 }
 
+async function opens_as_received_mail(
+  item: Pick<MailItem, "id"> & EnvelopeFields,
+  vault: EncryptedVault,
+): Promise<boolean> {
+  if (!item.encrypted_envelope || !item.envelope_nonce) return false;
+
+  const reader = await import("@/components/email/shared/decrypt_envelope");
+
+  return reader.can_open_inbound_envelope(
+    item.encrypted_envelope,
+    item.envelope_nonce,
+    vault,
+    item.id,
+  );
+}
+
 export async function migrate_item_envelope(
   item: Pick<MailItem, "id"> &
     Partial<Pick<MailItem, "item_type">> &
@@ -491,7 +507,11 @@ export async function migrate_item_envelope(
 ): Promise<RewrapOutcome> {
   const state = await classify_stored_envelope(item, vault, passphrase);
 
-  if (state.kind === "unreadable") return "unreadable";
+  if (state.kind === "unreadable") {
+    return (await opens_as_received_mail(item, vault))
+      ? "skipped"
+      : "unreadable";
+  }
   if (state.kind !== "legacy") return "skipped";
   if (await is_new_server_readable(item, state.data)) return "skipped";
 
