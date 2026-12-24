@@ -85,7 +85,14 @@ export interface ReusedListItem {
   envelope_chars: number;
 }
 
+interface InFlightEntry {
+  key: string;
+  generation: number;
+  result: Promise<DecryptedListItem>;
+}
+
 const entries = new Map<string, CacheEntry>();
+const in_flight = new Map<string, InFlightEntry>();
 let cached_chars = 0;
 let generation = 0;
 let listeners_registered = false;
@@ -157,6 +164,26 @@ function matches(entry: CacheEntry, item: MailItem, user_email: string) {
     entry.envelope_fingerprint === envelope_fingerprint(item) &&
     entry.metadata_fingerprint === metadata_fingerprint(item)
   );
+}
+
+function in_flight_key(item: MailItem, user_email: string): string {
+  return [
+    user_email,
+    item.envelope_nonce,
+    item.metadata_nonce ?? "",
+    item.metadata_version ?? "",
+    envelope_fingerprint(item),
+    metadata_fingerprint(item),
+  ].join("\u0001");
+}
+
+function copy_result(result: DecryptedListItem): DecryptedListItem {
+  return {
+    ...result,
+    envelope: result.envelope ? { ...result.envelope } : null,
+    metadata: result.metadata ? { ...result.metadata } : null,
+    body_summary: result.body_summary ? { ...result.body_summary } : undefined,
+  };
 }
 
 function trim_envelope(envelope: DecryptedEnvelope): DecryptedEnvelope {
@@ -281,18 +308,42 @@ export async function decrypt_list_item_cached(
     };
   }
 
-  const started_generation = generation;
-  const result = await decrypt();
+  const key = in_flight_key(item, user_email);
+  const running = in_flight.get(item.id);
 
-  if (started_generation === generation) {
-    try {
-      store(item, user_email, result);
-    } catch {
-      remove(item.id);
-    }
+  if (
+    running &&
+    running.key === key &&
+    running.generation === generation
+  ) {
+    return copy_result(await running.result);
   }
 
-  return result;
+  const started_generation = generation;
+  const result = decrypt().then((opened) => {
+    if (started_generation === generation) {
+      try {
+        store(item, user_email, opened);
+      } catch {
+        remove(item.id);
+      }
+    }
+
+    return opened;
+  });
+  const flight: InFlightEntry = {
+    key,
+    generation: started_generation,
+    result,
+  };
+
+  in_flight.set(item.id, flight);
+
+  try {
+    return await result;
+  } finally {
+    if (in_flight.get(item.id) === flight) in_flight.delete(item.id);
+  }
 }
 
 export function has_reusable_list_items(): boolean {
@@ -333,6 +384,7 @@ export function reuse_list_item_without_envelope(
 
 export function clear_list_decrypt_cache(): void {
   entries.clear();
+  in_flight.clear();
   cached_chars = 0;
   generation += 1;
 }
