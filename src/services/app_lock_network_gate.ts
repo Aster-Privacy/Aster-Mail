@@ -26,7 +26,11 @@ const ALLOWED_WHILE_LOCKED = [
   "/core/v1/auth/app-lock/",
 ];
 
+const DEVICE_REMOVAL_PATTERN = /^\/core\/v1\/devices\/[A-Za-z0-9_-]{1,64}$/;
+const PUSH_REMOVAL_ENDPOINT = "/sync/v1/web-push/subscribe";
+
 let locked = false;
+let device_removals = 0;
 
 export function set_app_network_locked(value: boolean): void {
   locked = value;
@@ -36,6 +40,31 @@ export function is_app_network_locked(): boolean {
   return locked;
 }
 
-export function is_endpoint_allowed_while_locked(endpoint: string): boolean {
+export function allow_device_removal_while_locked(): () => void {
+  let released = false;
+
+  device_removals += 1;
+
+  return () => {
+    if (released) return;
+    released = true;
+    device_removals -= 1;
+  };
+}
+
+function is_device_removal(endpoint: string, method: string): boolean {
+  if (method.toUpperCase() !== "DELETE") return false;
+
+  return (
+    endpoint === PUSH_REMOVAL_ENDPOINT || DEVICE_REMOVAL_PATTERN.test(endpoint)
+  );
+}
+
+export function is_endpoint_allowed_while_locked(
+  endpoint: string,
+  method: string = "GET",
+): boolean {
+  if (device_removals > 0 && is_device_removal(endpoint, method)) return true;
+
   return ALLOWED_WHILE_LOCKED.some((allowed) => endpoint.startsWith(allowed));
 }

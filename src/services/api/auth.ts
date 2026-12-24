@@ -28,6 +28,7 @@ import { is_totp_required_response } from "./totp";
 import { forget_totp_required } from "./step_up_cache";
 
 import { apply_sign_in_scope } from "@/lib/suspension_state";
+import { note_sign_out_response } from "@/lib/finish_sign_out_marker";
 import { ignore_error } from "@/lib/ignore_error";
 import {
   is_login_v3_pinned,
@@ -513,7 +514,7 @@ export async function logout_user(): Promise<void> {
   forget_totp_required();
   forget_standard_sign_in_consent();
   try {
-    await api_client.post("/core/v1/auth/logout", {});
+    note_sign_out_response(await api_client.post("/core/v1/auth/logout", {}));
   } finally {
     api_client.set_authenticated(false);
   }

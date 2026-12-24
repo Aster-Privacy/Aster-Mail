@@ -27,7 +27,12 @@ import {
   type DeviceTraceReport,
 } from "./local_data_registry";
 
+import {
+  begin_sign_out,
+  keep_unfinished_sign_out,
+} from "@/lib/finish_sign_out_marker";
 import { clear_handoff_grants } from "@/lib/session_handoff/session_handoff_grant";
+import { allow_device_removal_while_locked } from "@/services/app_lock_network_gate";
 import { api_client } from "@/services/api/client";
 import { logout_user } from "@/services/api/auth";
 import { purge_favicon_cache } from "@/lib/favicon_cache_db";
@@ -329,6 +334,7 @@ async function sign_out_locally(
 
   drop_memory_secrets();
 
+  begin_sign_out();
   api_client.begin_intentional_logout();
   await settle_within(
     Promise.resolve().then(logout_user),
@@ -349,6 +355,7 @@ async function sign_out_locally(
   api_client.clear_auth_data();
   await run_steps(SESSION_COOKIE_STEPS, failed);
   await run_steps(FINAL_STEPS, failed);
+  keep_unfinished_sign_out();
 
   return failed.length === 0;
 }
@@ -371,6 +378,8 @@ async function capture_paired_device_id(): Promise<string | null> {
 async function release_remote_session(
   device_id: string | null,
 ): Promise<void> {
+  const end_device_removal = allow_device_removal_while_locked();
+
   await settle_within(
     Promise.all([
       import("@/native/desktop_device_auth").then((module) =>
@@ -382,6 +391,7 @@ async function release_remote_session(
     ]),
     DEVICE_RELEASE_TIMEOUT_MS,
   );
+  end_device_removal();
 
   try {
     await logout_user();
@@ -419,6 +429,7 @@ export async function erase_device_data(
   if (!clear_handoff_grants()) failed.push("session_handoff");
   if (!previous) {
     announce_device_erase("begin");
+    begin_sign_out();
     drop_memory_secrets();
     api_client.begin_intentional_logout();
     const captured = capture_paired_device_id();
@@ -469,6 +480,7 @@ export async function erase_device_data(
   );
 
   if (traces) traces = sweep_storage(traces);
+  keep_unfinished_sign_out();
   announce_device_erase("end");
 
   return {

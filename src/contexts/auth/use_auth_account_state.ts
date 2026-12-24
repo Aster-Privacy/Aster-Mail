@@ -56,6 +56,7 @@ import {
 import { clear_signed_out_account_caches } from "./signed_out_account_caches";
 import { build_restore_sign_in_path } from "./restore_sign_in_path";
 import { link_commitment_fragment } from "@/lib/device_link_commitment";
+import { finish_sign_out, watch_unfinished_sign_out } from "./finish_sign_out";
 import { finish_pending_sign_out } from "./pending_sign_out";
 import { restore_from_server_vault } from "./stale_local_vault_restore";
 import {
@@ -172,6 +173,11 @@ import {
   flush_pending_login_enrollment,
   seed_login_salt_record_from_session,
 } from "@/services/crypto/login_proof";
+import {
+  begin_sign_out,
+  note_sign_out_response,
+  sign_out_unfinished,
+} from "@/lib/finish_sign_out_marker";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
 import { VaultRolledBackError } from "@/services/crypto/vault_generation";
 
@@ -512,9 +518,14 @@ export function use_auth_account_state() {
     [t, navigate, set_is_adding_account],
   );
 
+  useEffect(watch_unfinished_sign_out, []);
+
   useEffect(() => {
     const init = async () => {
       try {
+        await finish_sign_out().catch((caught) =>
+          ignore_error("contexts/auth/use_auth_account_state:finish", caught),
+        );
         await finish_pending_sign_out().catch((caught) =>
           ignore_error("contexts/auth/use_auth_account_state:init", caught),
         );
@@ -526,6 +537,7 @@ export function use_auth_account_state() {
         const current = await get_current_account();
 
         if (
+          !sign_out_unfinished() &&
           should_attempt_boot_handoff(current !== null) &&
           !is_account_choice_required() &&
           (await try_sibling_handoff(
@@ -913,7 +925,7 @@ export function use_auth_account_state() {
 
         const verdict_pending = starts_early || verify_timed_out;
 
-        api_client.set_authenticated(true);
+        api_client.set_authenticated(true, { restored: true });
 
         let has_keys = await session_keys_restore;
 
@@ -1603,6 +1615,7 @@ export function use_auth_account_state() {
       }
 
       if (is_current) {
+        begin_sign_out();
         sync_client.disconnect();
         try {
           await unlink_account_device();
@@ -1610,7 +1623,9 @@ export function use_auth_account_state() {
           safe_log_error(e);
         }
         try {
-          await api_client.post("/core/v1/auth/logout", {});
+          note_sign_out_response(
+            await api_client.post("/core/v1/auth/logout", {}),
+          );
         } catch {
           if (import.meta.env.DEV) {
             console.error(
