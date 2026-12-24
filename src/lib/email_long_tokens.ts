@@ -20,6 +20,8 @@
 //
 export const LONG_TOKEN_MARK = "data-aster-long-token";
 
+export const WIDE_LINES_MARK = "data-aster-wide-lines";
+
 export const LONG_TOKEN_MIN_LENGTH = 30;
 
 const LONG_TOKEN_PATTERN = new RegExp(`\\S{${LONG_TOKEN_MIN_LENGTH},}`, "g");
@@ -74,4 +76,48 @@ export function mark_long_tokens(root: Element, max_width: number): boolean {
   for (const element of to_mark) element.setAttribute(LONG_TOKEN_MARK, "1");
 
   return to_mark.size > 0;
+}
+
+const LINE_BLOCK_SELECTOR = 'pre, xmp, listing, [style*="white-space" i]';
+
+const LINE_BLOCK_TAGS = new Set(["PRE", "XMP", "LISTING"]);
+
+function keeps_lines_unbroken(element: HTMLElement): boolean {
+  const inline = element.style?.getPropertyValue("white-space") || "";
+
+  if (inline) return inline === "pre";
+
+  return LINE_BLOCK_TAGS.has(element.tagName);
+}
+
+function runs_past(element: HTMLElement, max_width: number): boolean {
+  const own_width = Math.max(
+    element.clientWidth,
+    element.getBoundingClientRect().width,
+  );
+
+  if (own_width > max_width + 1) return true;
+  if (element.scrollWidth <= element.clientWidth + 1) return false;
+
+  const overflow =
+    element.ownerDocument.defaultView?.getComputedStyle(element).overflowX;
+
+  return !overflow || overflow === "visible";
+}
+
+export function mark_wide_lines(root: Element, max_width: number): boolean {
+  if (!(max_width > 0)) return false;
+
+  const to_mark = Array.from(
+    root.querySelectorAll<HTMLElement>(LINE_BLOCK_SELECTOR),
+  ).filter(
+    (element) =>
+      !element.hasAttribute(WIDE_LINES_MARK) &&
+      keeps_lines_unbroken(element) &&
+      runs_past(element, max_width),
+  );
+
+  for (const element of to_mark) element.setAttribute(WIDE_LINES_MARK, "1");
+
+  return to_mark.length > 0;
 }

@@ -32,7 +32,7 @@ import {
   should_recover_collapsed_height,
 } from "./helpers";
 
-import { mark_long_tokens } from "@/lib/email_long_tokens";
+import { mark_long_tokens, mark_wide_lines } from "@/lib/email_long_tokens";
 
 export interface measurement_context {
   iframe: HTMLIFrameElement;
@@ -118,8 +118,11 @@ export function build_measurement_controls(ctx: measurement_context) {
       const start_padding =
         parseFloat(body_style?.paddingInlineStart ?? "") || 0;
       const end_padding = parseFloat(body_style?.paddingInlineEnd ?? "") || 0;
+      const text_width = available - start_padding - end_padding;
+      const wrapped_lines = mark_wide_lines(body, text_width);
+      const wrapped_tokens = mark_long_tokens(body, text_width);
 
-      if (mark_long_tokens(body, available - start_padding - end_padding)) {
+      if (wrapped_lines || wrapped_tokens) {
         document_width = doc.documentElement.scrollWidth;
         natural = Math.max(body.scrollWidth, document_width);
       }

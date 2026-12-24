@@ -22,13 +22,24 @@ import { describe, it, expect, vi } from "vitest";
 
 import { build_measurement_controls } from "./measurement_controls";
 
-import { LONG_TOKEN_MARK } from "@/lib/email_long_tokens";
+import { LONG_TOKEN_MARK, WIDE_LINES_MARK } from "@/lib/email_long_tokens";
 
 const FRAME_WIDTH = 1076;
 const BODY_PADDING = 16;
 const CHAR_WIDTH = 7;
 const TABLE_WIDTH = 440;
 const TOKEN = `https://privacy.example.org/requests/5f1c2d3e?state=${"eyJhbGciOiJIUzI1NiJ9".repeat(30)}`;
+
+const LONG_LINE = "Yes, this issue was fully fixed this morning. ".repeat(20);
+
+const widest_line = (block: Element) =>
+  block.hasAttribute(WIDE_LINES_MARK)
+    ? FRAME_WIDTH - BODY_PADDING * 2
+    : Math.max(
+        ...(block.textContent || "")
+          .split("\n")
+          .map((line) => line.length * CHAR_WIDTH),
+      );
 
 const fit = (html: string, table_width = TABLE_WIDTH) => {
   const doc = document.implementation.createHTMLDocument("");
@@ -51,12 +62,27 @@ const fit = (html: string, table_width = TABLE_WIDTH) => {
     } as unknown as Range;
   };
 
+  for (const block of Array.from(body.querySelectorAll("pre"))) {
+    Object.defineProperty(block, "clientWidth", {
+      configurable: true,
+      get: () => FRAME_WIDTH - BODY_PADDING * 2,
+    });
+    Object.defineProperty(block, "scrollWidth", {
+      configurable: true,
+      get: () => widest_line(block),
+    });
+  }
+
   const content_width = () => {
     const unbroken = Array.from(body.querySelectorAll("a, span"))
       .filter((el) => !el.hasAttribute(LONG_TOKEN_MARK))
       .map((el) => (el.textContent || "").length * CHAR_WIDTH);
 
-    return Math.max(table_width, ...unbroken);
+    const lines = Array.from(body.querySelectorAll("pre"))
+      .filter((el) => el.closest("details:not([open])") === null)
+      .map(widest_line);
+
+    return Math.max(table_width, ...unbroken, ...lines);
   };
   const scroll_width = () =>
     Math.max(FRAME_WIDTH, BODY_PADDING * 2 + content_width());
@@ -132,5 +158,15 @@ describe("fitting an email that holds a long unbroken url", () => {
 
     expect(body.style.getPropertyValue("zoom")).toBe("1");
     expect(body.querySelector(`[${LONG_TOKEN_MARK}]`)).toBeNull();
+  });
+
+  it("keeps text at full size when an expanded quote holds a long preformatted line", () => {
+    const body = fit(
+      `<p>This is a long shot</p><details open><summary></summary><blockquote><pre>Hi,\n${LONG_LINE}\nDoug</pre></blockquote></details>`,
+    );
+
+    expect(body.style.getPropertyValue("zoom")).toBe("1");
+    expect(body.style.getPropertyValue("overflow-x")).toBe("");
+    expect(body.querySelector("pre")?.hasAttribute(WIDE_LINES_MARK)).toBe(true);
   });
 });

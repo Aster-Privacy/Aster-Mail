@@ -33,7 +33,7 @@ import {
   LIGHT_SPAN_BACKGROUND_MARK,
   NEUTRALIZED_BACKGROUND_TAGS,
 } from "@/lib/email_brand_backgrounds";
-import { LONG_TOKEN_MARK } from "@/lib/email_long_tokens";
+import { LONG_TOKEN_MARK, WIDE_LINES_MARK } from "@/lib/email_long_tokens";
 import { email_placeholder_paint } from "@/lib/blocked_image_placeholder";
 
 export const DARK_INHERITED_INK = "#d4d4d4";
@@ -362,6 +362,11 @@ a:visited {
 }
 
 [${LONG_TOKEN_MARK}] {
+  overflow-wrap: anywhere !important;
+}
+
+[${WIDE_LINES_MARK}] {
+  white-space: pre-wrap !important;
   overflow-wrap: anywhere !important;
 }
 
