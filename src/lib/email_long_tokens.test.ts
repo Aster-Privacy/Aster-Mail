@@ -21,7 +21,12 @@
 import { describe, it, expect } from "vitest";
 
 import { build_email_body_css } from "./email_body_styles";
-import { LONG_TOKEN_MARK, mark_long_tokens } from "./email_long_tokens";
+import {
+  LONG_TOKEN_MARK,
+  WIDE_LINES_MARK,
+  mark_long_tokens,
+  mark_wide_lines,
+} from "./email_long_tokens";
 
 const CHAR_WIDTH = 7;
 const LONG_URL = `https://privacy.example.org/requests/5f1c2d3e?state=${"eyJhbGciOiJIUzI1NiJ9".repeat(30)}`;
@@ -107,6 +112,64 @@ describe("wrapping unbroken tokens wider than the reading pane", () => {
   it("lets marked text wrap anywhere in the email styles", () => {
     expect(build_email_body_css()).toMatch(
       new RegExp(`\\[${LONG_TOKEN_MARK}\\] \\{\\s*overflow-wrap: anywhere`),
+    );
+  });
+});
+
+function mount_block(html: string, scroll: number, client: number) {
+  const body = mount(html);
+  const block = body.firstElementChild as HTMLElement;
+
+  Object.defineProperty(block, "scrollWidth", { value: scroll });
+  Object.defineProperty(block, "clientWidth", { value: client });
+
+  return { body, block };
+}
+
+describe("wrapping preformatted lines wider than the reading pane", () => {
+  it("marks a block whose lines run past its own box", () => {
+    const { body, block } = mount_block("<pre>long line</pre>", 900, 380);
+
+    expect(mark_wide_lines(body, 400)).toBe(true);
+    expect(block.hasAttribute(WIDE_LINES_MARK)).toBe(true);
+    expect(mark_wide_lines(body, 400)).toBe(false);
+  });
+
+  it("marks a block that stretched its container past the pane", () => {
+    const { body } = mount_block("<pre>long line</pre>", 900, 900);
+
+    expect(mark_wide_lines(body, 400)).toBe(true);
+  });
+
+  it("marks an element styled to keep its lines unbroken", () => {
+    const { body } = mount_block(
+      '<div style="white-space: pre">long line</div>',
+      900,
+      380,
+    );
+
+    expect(mark_wide_lines(body, 400)).toBe(true);
+  });
+
+  it("leaves blocks that fit alone", () => {
+    const { body } = mount_block("<pre>short</pre>", 380, 380);
+
+    expect(mark_wide_lines(body, 400)).toBe(false);
+  });
+
+  it("leaves wide text that is not preformatted alone", () => {
+    const { body } = mount_block(
+      '<div style="white-space: nowrap">menu</div>',
+      900,
+      380,
+    );
+
+    expect(mark_wide_lines(body, 400)).toBe(false);
+  });
+
+  it("lets marked blocks wrap in the email styles", () => {
+    expect(build_email_body_css()).toMatch(
+      new RegExp(`\\[${WIDE_LINES_MARK}\\][^{]*\\{\\s*white-space: pre-wrap`),
     );
   });
 });
