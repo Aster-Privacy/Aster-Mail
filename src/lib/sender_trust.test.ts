@@ -253,6 +253,22 @@ describe("sender trust helpers", () => {
     }
   });
 
+  it("refuses very long labels without encoding them", () => {
+    const label = Array.from({ length: 20000 }, (_, index) =>
+      String.fromCodePoint(0x4e00 + index),
+    ).join("");
+    const started = performance.now();
+
+    expect(domain_to_ascii(`${label.repeat(4)}.example`)).toBe("");
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+
+  it("keeps the longest label that fits", () => {
+    const label = `${"a".repeat(55)}\u00fc`;
+
+    expect(domain_to_ascii(`${label}.example`)).toMatch(/^xn--a{55}-/);
+  });
+
   it("keeps undecodable punycode labels as ascii", () => {
     expect(domain_for_display("xn--999999999.example")).toBe(
       "xn--999999999.example",
