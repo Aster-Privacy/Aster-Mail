@@ -69,3 +69,25 @@ describe("clear_account_scoped_caches and recipient key lookups", () => {
     expect(hoisted.lookup_miss_clears).toBe(1);
   });
 });
+
+describe("clear_account_scoped_caches and a domain purchase in progress", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  it("drops the unfinished purchase and keeps a payment return", async () => {
+    const dropped = [
+      "alias_domains_purchase_cart",
+      "alias_domains_purchase_checkout",
+      "alias_domains_purchase_query",
+    ];
+    const kept = ["aster_pending_domain_order", "alias_domains_purchase_open"];
+
+    for (const key of [...dropped, ...kept]) sessionStorage.setItem(key, "x");
+
+    await clear_account_scoped_caches();
+
+    for (const key of dropped) expect(sessionStorage.getItem(key)).toBeNull();
+    for (const key of kept) expect(sessionStorage.getItem(key)).toBe("x");
+  });
+});

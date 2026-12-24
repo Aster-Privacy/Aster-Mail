@@ -336,3 +336,70 @@ describe("adding a shared mailbox back after it leaves the listing", () => {
     ).toBe(SHARED);
   });
 });
+
+describe("signing in after a sign-out that could not finish", () => {
+  const PENDING_KEY = "aster_pending_sign_out";
+  const OTHER_USER = {
+    id: OTHER,
+    username: "carol",
+    email: "carol@example.org",
+  } as never;
+
+  function keep_sign_out(account_id: string): void {
+    localStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({
+        kind: "account",
+        account_id,
+        survivor_id: null,
+        attempts: 1,
+      }),
+    );
+  }
+
+  beforeEach(async () => {
+    store.clear();
+    localStorage.clear();
+    h.plan_limit = () => Promise.resolve(null);
+    h.on_save = null;
+    h.before_save = null;
+    await seed(false);
+  });
+
+  it("releases the kept sign-out for a newly added account", async () => {
+    keep_sign_out(OTHER);
+
+    expect((await add_account(OTHER_USER)).success).toBe(true);
+    expect(localStorage.getItem(PENDING_KEY)).toBeNull();
+  });
+
+  it("releases the kept sign-out for an account still listed", async () => {
+    keep_sign_out(VIEWER);
+
+    const result = await add_account({
+      id: VIEWER,
+      username: "viewer",
+      email: "viewer@example.org",
+    } as never);
+
+    expect(result.success).toBe(true);
+    expect(localStorage.getItem(PENDING_KEY)).toBeNull();
+  });
+
+  it("releases a kept sign-out of every account", async () => {
+    localStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({ kind: "all", attempts: 1 }),
+    );
+
+    expect((await add_account(OTHER_USER)).success).toBe(true);
+    expect(localStorage.getItem(PENDING_KEY)).toBeNull();
+  });
+
+  it("keeps the sign-out of a different account", async () => {
+    keep_sign_out(VIEWER);
+
+    expect((await add_account(OTHER_USER)).success).toBe(true);
+    expect(localStorage.getItem(PENDING_KEY)).not.toBeNull();
+  });
+});

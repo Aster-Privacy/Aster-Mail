@@ -129,6 +129,10 @@ import {
   read_pending_sign_out,
   run_pending_sign_out,
 } from "./pending_sign_out";
+import {
+  note_sign_out_attempt,
+  release_kept_sign_out,
+} from "./pending_sign_out_marker";
 import { purge_all_local_data } from "./purge_local_data";
 
 import { read_pending_contact_cleanup } from "@/services/crypto/pending_contact_cleanup";
@@ -348,6 +352,53 @@ describe("pending sign-out", () => {
 
     expect(read_pending_sign_out()).toBeNull();
     expect(read_pending_contact_cleanup()).toEqual({ "acct-a": true });
+  });
+
+  it("releases a kept marker when the same account signs in again", async () => {
+    owners.caches_cleared = false;
+    mark_sign_out_pending({
+      kind: "account",
+      account_id: "acct-a",
+      survivor_id: null,
+    });
+    await finish_pending_sign_out();
+
+    release_kept_sign_out("acct-b");
+    expect(read_pending_sign_out()).toMatchObject({ account_id: "acct-a" });
+
+    release_kept_sign_out("acct-a");
+    expect(read_pending_sign_out()).toBeNull();
+
+    calls.length = 0;
+    expect(await finish_pending_sign_out()).toBe(false);
+    expect(calls).toEqual([]);
+  });
+
+  it("releases a kept full sign-out when any account signs in", async () => {
+    vi.mocked(purge_all_local_data).mockResolvedValueOnce(false);
+    mark_sign_out_pending({ kind: "all" });
+    await finish_pending_sign_out();
+    expect(read_pending_sign_out()).toEqual({ kind: "all", attempts: 1 });
+
+    release_kept_sign_out("acct-b");
+    expect(read_pending_sign_out()).toBeNull();
+  });
+
+  it("keeps a sign-out that has not run yet", () => {
+    mark_sign_out_pending({ kind: "all" });
+    release_kept_sign_out("acct-a");
+
+    expect(read_pending_sign_out()).toEqual({ kind: "all" });
+  });
+
+  it("notes a started wipe only when a sign-out is pending", () => {
+    note_sign_out_attempt();
+    expect(localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBeNull();
+
+    mark_sign_out_pending({ kind: "all" });
+    note_sign_out_attempt();
+    note_sign_out_attempt();
+    expect(read_pending_sign_out()).toEqual({ kind: "all", attempts: 1 });
   });
 
   it("clears the marker on request", () => {

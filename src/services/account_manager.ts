@@ -74,6 +74,7 @@ import {
   withdraw_shared_session,
   withdrawn_since,
 } from "@/services/shared_session_withdrawal";
+import { release_kept_sign_out } from "@/contexts/auth/pending_sign_out_marker";
 import {
   safe_local_get,
   safe_local_keys,
@@ -1120,6 +1121,7 @@ export async function add_account(
 
     if (existing) {
       forget_removed_account(user.id);
+      release_kept_sign_out(user.id);
       existing.user = merge_user(existing.user, user);
       data.current_account_id = user.id;
       await save_accounts_data(data);
@@ -1166,6 +1168,7 @@ export async function add_account(
     };
 
     forget_removed_account(user.id);
+    release_kept_sign_out(user.id);
     data.accounts.push(new_account);
     data.current_account_id = user.id;
     await save_accounts_data(data);
@@ -1188,6 +1191,7 @@ export async function upsert_shared_account(
 ): Promise<void> {
   return serialize_account_write(async () => {
     forget_removed_account(user.id);
+    release_kept_sign_out(user.id);
     const data = await get_accounts_data_async();
     const existing = data.accounts.find((a) => a.id === user.id);
 

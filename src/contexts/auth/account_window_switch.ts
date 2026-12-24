@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { clear_purchase_storage } from "@/components/settings/aliases/domain_purchase_flow/purchase_storage";
 import { account_index_path, account_index_url } from "@/lib/account_index_url";
 import { hard_redirect } from "@/lib/hard_redirect";
 import { clear_tab_account } from "@/lib/tab_account";
@@ -68,5 +69,6 @@ export function open_account_by_index(
   sync_client.disconnect();
   stop_session_timeout();
   clear_tab_account();
+  clear_purchase_storage();
   hard_redirect(url);
 }

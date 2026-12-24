@@ -20,11 +20,12 @@
 //
 import type { DomainSearchResult } from "@/services/api/domains";
 
+import { CART_KEY } from "./purchase_storage";
 import { CHECKOUT_MAX_ITEMS, sanitize_checkout_items } from "./shared";
 
 import { ignore_error } from "@/lib/ignore_error";
 
-export const CART_KEY = "alias_domains_purchase_cart";
+export { CART_KEY };
 
 export function read_cart(): DomainSearchResult[] {
   try {

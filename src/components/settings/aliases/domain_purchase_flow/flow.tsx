@@ -107,6 +107,7 @@ import {
   TldPriceTable,
 } from "./domain_rows";
 import { DomainsWordmark } from "./domains_wordmark";
+import { QUERY_KEY } from "./purchase_storage";
 import { AfterPaySteps, DomainFaq, DomainSpecSheet } from "./checkout_details";
 import {
   ExactResultPanel,
@@ -281,7 +282,7 @@ export function DomainPurchaseFlow({
   const [query, set_query_state] = useState(() => {
     if (initial_query) return initial_query;
     try {
-      return sessionStorage.getItem("alias_domains_purchase_query") ?? "";
+      return sessionStorage.getItem(QUERY_KEY) ?? "";
     } catch {
       return "";
     }
@@ -289,7 +290,7 @@ export function DomainPurchaseFlow({
   const set_query = (q: string) => {
     set_query_state(q);
     try {
-      sessionStorage.setItem("alias_domains_purchase_query", q);
+      sessionStorage.setItem(QUERY_KEY, q);
     } catch (caught) {
       ignore_error(
         "components/settings/aliases/domain_purchase_flow/flow:set_query",
@@ -662,7 +663,7 @@ export function DomainPurchaseFlow({
         );
         try {
           sessionStorage.setItem("aster_pending_domain_order", first_order);
-          sessionStorage.removeItem("alias_domains_purchase_query");
+          sessionStorage.removeItem(QUERY_KEY);
         } catch (caught) {
           ignore_error(
             "components/settings/aliases/domain_purchase_flow/flow:handle_buy",

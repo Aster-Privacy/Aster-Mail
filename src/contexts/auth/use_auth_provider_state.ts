@@ -43,6 +43,7 @@ import {
   mark_sign_out_pending,
   run_pending_sign_out,
 } from "./pending_sign_out";
+import { note_sign_out_attempt } from "./pending_sign_out_marker";
 import { use_auth_account_state } from "./use_auth_account_state";
 import { ensure_level2_storage } from "./vault_decryption";
 import { pause_sibling_auto_sign_in } from "./sibling_session_handoff";
@@ -557,6 +558,7 @@ export function use_auth_provider_state() {
 
   const clear_local_auth_data = useCallback(
     async (options?: PurgeOptions) => {
+      note_sign_out_attempt();
       if (await purge_all_local_data(options)) clear_pending_sign_out();
 
       set_state({

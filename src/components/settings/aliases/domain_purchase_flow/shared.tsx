@@ -20,6 +20,8 @@
 //
 import type { ApiErrorCode } from "@/services/api/client";
 
+import { CHECKOUT_KEY } from "./purchase_storage";
+
 import { use_i18n } from "@/lib/i18n/context";
 import { type DomainSearchResult } from "@/services/api/domains";
 import { ignore_error } from "@/lib/ignore_error";
@@ -186,7 +188,7 @@ export function TermsSentence({
   );
 }
 
-export const CHECKOUT_KEY = "alias_domains_purchase_checkout";
+export { CHECKOUT_KEY };
 
 export type checkout_draft = {
   items: DomainSearchResult[];
