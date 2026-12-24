@@ -87,6 +87,7 @@ export interface CachedOpening {
   weak_session?: number;
   sender_unchecked?: boolean;
   sender_confirmed?: boolean;
+  sender_checked?: boolean;
 }
 
 export interface CachedOpeningState {
@@ -597,7 +598,9 @@ function next_written_entry(
         weak_session: heir.weak_session ?? opening.weak_session,
         sender_unchecked:
           opening.sender_unchecked ||
-          (heir.sender_unchecked === true && !opening.sender_confirmed),
+          (heir.sender_unchecked === true &&
+            !opening.sender_confirmed &&
+            !opening.sender_checked),
         ...(valid_sent_at(heir.sent_at) !== undefined
           ? { sent_at: heir.sent_at, server_sent_at: heir.server_sent_at }
           : {

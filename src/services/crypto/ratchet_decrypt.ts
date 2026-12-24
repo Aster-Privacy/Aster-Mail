@@ -102,6 +102,7 @@ import {
 import { escrow_and_strip_lanes } from "./ratchet_lane_strip";
 import { note_escrow_sender, settle_escrow_marks } from "./escrow_marks";
 import { held_escrow, opening_undecided } from "./undecided_openings";
+import { settle_sender_check } from "./settled_sender_check";
 import { escrow_settled, settles_opening } from "./unsettled_openings";
 import { note_opening_claim } from "./opening_claims";
 import { recovery_lane_verdict } from "./recovery_lane_trust";
@@ -186,7 +187,6 @@ import {
 import {
   escrow_account_bound,
   opening_key_standing,
-  recheck_new_sender,
   type OpeningStanding,
   account_bound_floor_key,
   is_unbound_handshake,
@@ -581,9 +581,12 @@ async function settle_cached_plaintext(
         : "changed";
     let continuity = await judge();
 
-    if (opening?.sender_unchecked && continuity === "new" && judged_key) {
-      await recheck_new_sender(sender_email, judged_key, sent_at);
-      continuity = await judge();
+    if (opening?.sender_unchecked) {
+      const sender = { sender_email, judged_key, sent_at };
+      const saved = { opening, plaintext, dedupe_key, message_id, binding };
+      const checked = await settle_sender_check(sender, saved, continuity);
+
+      continuity = checked ? await judge() : "unreadable";
     }
 
     if (
@@ -893,29 +896,31 @@ async function attempt_ratchet_decrypt(
           bound_identity_key ?? undefined,
           opening,
         );
-        void escrow_and_strip_lanes(
-          decrypted.unsettled ? undefined : message_id,
-          dedupe_key,
-          plaintext,
-          binding,
-          unconfirmed_sender,
-          downgraded,
-          {
-            account_unbound: decrypted.account_unbound,
-            account_bound: escrow_account_bound(
-              decrypted.session_bound,
-              unconfirmed_sender,
-              downgraded,
+        if (!decrypted.sender_unchecked) {
+          void escrow_and_strip_lanes(
+            decrypted.unsettled ? undefined : message_id,
+            dedupe_key,
+            plaintext,
+            binding,
+            unconfirmed_sender,
+            downgraded,
+            {
+              account_unbound: decrypted.account_unbound,
+              account_bound: escrow_account_bound(
+                decrypted.session_bound,
+                unconfirmed_sender,
+                downgraded,
+              ),
+              sent_at: opened_at,
+              server_sent_at,
+            },
+          ).catch((caught) =>
+            ignore_error(
+              "services/crypto/ratchet_decrypt:attempt_ratchet_decrypt",
+              caught,
             ),
-            sent_at: opened_at,
-            server_sent_at,
-          },
-        ).catch((caught) =>
-          ignore_error(
-            "services/crypto/ratchet_decrypt:attempt_ratchet_decrypt",
-            caught,
-          ),
-        );
+          );
+        }
       }
 
       return { plaintext, error: null };

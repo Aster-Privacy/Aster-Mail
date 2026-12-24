@@ -47,6 +47,12 @@ const h = vi.hoisted(() => ({
   down_for: null as string | null,
   failures_left: 0,
   down_only: null as RegExp | null,
+  copies: [] as {
+    dedupe_key: string;
+    plaintext: string;
+    binding: { sender: string; conversation_id: string };
+    unconfirmed_sender: boolean;
+  }[],
 }));
 
 vi.mock("@/services/account_manager", async (import_original) => ({
@@ -122,7 +128,16 @@ vi.mock("@/services/api/calendar", () => ({}));
 vi.mock("@/services/calendar/sync_engine", () => ({ calendar_sync_engine: {} }));
 
 vi.mock("@/services/crypto/message_escrow", () => ({
-  upload_to_escrow: vi.fn(async () => {}),
+  upload_to_escrow: vi.fn(
+    async (
+      dedupe_key: string,
+      plaintext: string,
+      binding: { sender: string; conversation_id: string },
+      unconfirmed_sender: boolean,
+    ) => {
+      h.copies.push({ dedupe_key, plaintext, binding, unconfirmed_sender });
+    },
+  ),
   fetch_from_escrow: vi.fn(async () => null),
   fetch_verified_from_escrow: vi.fn(async () => null),
 }));
@@ -185,7 +200,10 @@ import {
   check_owner_key_pin,
   first_contact_standing,
   lookup_identity_pin_record,
+  trust_recipient_keys,
 } from "@/services/crypto/ratchet_identity_pin";
+import { set_cached_ratchet_plaintext } from "@/services/crypto/ratchet_plaintext_cache";
+import { RATCHET_PLAINTEXT_PREFIX } from "@/services/crypto/storage_key_names";
 import { mail_item_provenance } from "@/services/calendar/invite_store";
 import { clear_ratchet_lookup_misses } from "@/services/crypto/ratchet_prekey_bundle";
 import {
@@ -469,6 +487,7 @@ describe("mail after a sender moves to a new primary address", () => {
     h.down_for = null;
     h.failures_left = 0;
     h.down_only = null;
+    h.copies.length = 0;
     vi.mocked(decrypt_with_peer_session).mockClear();
     sender_store.clear();
     reader_store.clear();
@@ -564,6 +583,30 @@ describe("mail after a sender moves to a new primary address", () => {
     return as_reader(() =>
       has_received_sender_identity(NEW_EMAIL, identity_key),
     );
+  }
+
+  function copies_of(plaintext: string) {
+    return h.copies.filter((copy) => copy.plaintext === plaintext);
+  }
+
+  function refill_from_copies(): Promise<void> {
+    return as_reader(async () => {
+      for (const copy of h.copies) {
+        await set_cached_ratchet_plaintext(
+          copy.dedupe_key,
+          copy.plaintext,
+          false,
+          copy.binding,
+          copy.unconfirmed_sender,
+        );
+      }
+    });
+  }
+
+  function drop_saved_messages(): void {
+    for (const key of [...reader_store.keys()]) {
+      if (key.startsWith(RATCHET_PLAINTEXT_PREFIX)) reader_store.delete(key);
+    }
   }
 
   function trusts_invite(message_id: string): boolean {
@@ -744,6 +787,92 @@ describe("mail after a sender moves to a new primary address", () => {
       expect(await read_from_new(envelope, "m-1")).toBe("moved");
       expect(get_message_sender_identity("m-1")).toBe("unverified");
       expect(trusts_invite("m-1")).toBe(false);
+    });
+
+    it("keeps an invite untrusted after a refill from the saved copies", async () => {
+      const envelope = await send_in_old_session("moved");
+
+      fail_lookups(ALWAYS);
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+
+      await refill_from_copies();
+      clear_ratchet_verification_status();
+
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+      expect(trusts_invite("m-1")).toBe(false);
+
+      drop_saved_messages();
+      await refill_from_copies();
+      clear_ratchet_verification_status();
+
+      const reopened = await read_from_new(envelope, "m-1");
+
+      expect(reopened !== null && trusts_invite("m-1")).toBe(false);
+      expect(copies_of("moved")).toHaveLength(0);
+    });
+
+    it("writes the saved copy once after the sender check succeeds", async () => {
+      const envelope = await send_in_old_session("moved");
+
+      fail_lookups(ALWAYS);
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+      expect(copies_of("moved")).toHaveLength(0);
+
+      clock_offset = REOPEN_AFTER_MS;
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+      expect(copies_of("moved")).toHaveLength(0);
+
+      fail_lookups(0);
+      clock_offset = 2 * REOPEN_AFTER_MS;
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+      expect(copies_of("moved")).toMatchObject([{ unconfirmed_sender: true }]);
+
+      clock_offset = 3 * REOPEN_AFTER_MS;
+      clear_ratchet_verification_status();
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+      expect(copies_of("moved")).toHaveLength(1);
+    });
+
+    it("writes the saved copy after the check when the contact was confirmed meanwhile", async () => {
+      const envelope = await send_in_old_session("moved");
+      const key = sender_vault.ratchet_identity_public!;
+
+      fail_lookups(ALWAYS);
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+      expect(copies_of("moved")).toHaveLength(0);
+
+      expect(
+        await as_reader(() =>
+          trust_recipient_keys(NEW_EMAIL, key, null, null, false, true),
+        ),
+      ).toBe("trusted");
+      fail_lookups(0);
+      clock_offset = REOPEN_AFTER_MS;
+
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+      expect(copies_of("moved")).toHaveLength(1);
+    });
+
+    it("writes no copy when the directory answers with another key", async () => {
+      const other_vault = make_vault((await generate_ratchet_keys())!);
+      const envelope = await send_in_old_session("moved");
+
+      fail_lookups(ALWAYS);
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+
+      fail_lookups(0);
+      serve_account(NEW_EMAIL, other_vault);
+      clock_offset = REOPEN_AFTER_MS;
+
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+      expect(copies_of("moved")).toHaveLength(0);
+    });
+
+    it("writes the copy at the first opening when every lookup answers", async () => {
+      const envelope = await send_in_old_session("moved");
+
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+      expect(copies_of("moved")).toHaveLength(1);
     });
 
     it("records nothing new when an ordinary saved message is reopened", async () => {

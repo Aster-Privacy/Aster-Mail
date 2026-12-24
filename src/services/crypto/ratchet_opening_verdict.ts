@@ -59,21 +59,26 @@ export async function recheck_new_sender(
   sender_email: string,
   identity_key: string,
   sent_at: number | undefined,
-): Promise<void> {
+): Promise<boolean> {
   const pin_id = sender_email.trim().toLowerCase();
   const check = (persist: boolean) =>
     authenticate_sender_identity(sender_email, identity_key, sent_at, persist);
 
   try {
     if (!(await note_first_contact_identity(pin_id, identity_key, false))) {
-      return;
+      return false;
     }
-    if ((await check(false)) !== "verified") return;
-    if (await note_first_contact_identity(pin_id, identity_key)) {
-      await check(true);
+    if ((await check(false)) !== "verified") return false;
+    if (!(await note_first_contact_identity(pin_id, identity_key))) {
+      return false;
     }
+    if ((await check(true)) !== "verified") return false;
+
+    return standing_confirms(
+      await opening_key_standing(sender_email, identity_key, sent_at),
+    );
   } catch {
-    return;
+    return false;
   }
 }
 
