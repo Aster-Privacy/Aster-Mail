@@ -101,7 +101,10 @@ export function use_rule_script(): UseRuleScriptReturn {
         };
       } else {
         next = {
-          status: response.code === "NOT_FOUND" ? "unavailable" : "failed",
+          status:
+            response.code === "NOT_FOUND" || response.status === 405
+              ? "unavailable"
+              : "failed",
         };
       }
     } catch {

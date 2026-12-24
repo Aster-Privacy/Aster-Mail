@@ -107,6 +107,8 @@ describe("use_rule_script", () => {
 
   it.each([
     [{ error: "x", code: "NOT_FOUND" }, "unavailable"],
+    [{ error: "x", code: "UNKNOWN_ERROR", status: 405 }, "unavailable"],
+    [{ error: "x", code: "UNKNOWN_ERROR", status: 400 }, "failed"],
     [{ error: "x", code: "NETWORK_ERROR" }, "failed"],
   ])("maps %o to %s", async (response, status) => {
     api.get_rule_script.mockResolvedValue(response);
