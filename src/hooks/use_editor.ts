@@ -60,6 +60,8 @@ import {
   place_caret,
   escape_html,
   get_selection_anchor,
+  leave_link_at_caret,
+  move_caret_out_of_link,
 } from "@/hooks/editor_utils";
 import { find_autolinks } from "@/lib/autolink";
 import { use_editor_image } from "@/hooks/use_editor_image";
@@ -303,6 +305,7 @@ export function use_editor({
               `<a href="${href}">${escape_html(trimmed)}</a>`,
             );
           }
+          move_caret_out_of_link(editor);
           handle_input();
 
           return;
@@ -465,6 +468,7 @@ export function use_editor({
         );
 
         document.execCommand("insertHTML", false, sanitized);
+        leave_link_at_caret(editor);
         handle_input();
 
         return;
@@ -760,6 +764,15 @@ export function use_editor({
 
     const handle_keydown = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
+
+      if (
+        !mod &&
+        !e.altKey &&
+        !e.isComposing &&
+        (e.key === "Enter" || e.key === " ")
+      ) {
+        leave_link_at_caret(editor);
+      }
 
       if (!mod || handled_shortcut_events.has(e)) return;
 

@@ -37,6 +37,7 @@ import {
   is_allowed_font_family,
   encode_link_url,
   get_selection_anchor,
+  move_caret_out_of_link,
   selection_font_family,
 } from "@/hooks/editor_utils";
 import {
@@ -101,42 +102,6 @@ function element_for_selection(selection: Selection): HTMLElement | null {
   return child.nodeType === Node.ELEMENT_NODE
     ? (child as HTMLElement)
     : child.parentElement;
-}
-
-function break_out_of_link(editor: HTMLElement) {
-  const selection = window.getSelection();
-
-  if (!selection || selection.rangeCount === 0) return;
-
-  const range = selection.getRangeAt(0);
-  let node: Node | null = range.endContainer;
-  let anchor: HTMLAnchorElement | null = null;
-
-  while (node && node !== editor) {
-    if (node.nodeType === Node.ELEMENT_NODE) {
-      const element = node as HTMLElement;
-
-      if (element.tagName === "A") {
-        anchor = element as HTMLAnchorElement;
-        break;
-      }
-    }
-
-    node = node.parentNode;
-  }
-
-  if (!anchor || !anchor.parentNode) return;
-
-  const spacer = document.createTextNode(ZERO_WIDTH_SPACE);
-
-  anchor.parentNode.insertBefore(spacer, anchor.nextSibling);
-
-  const after_range = document.createRange();
-
-  after_range.setStart(spacer, 1);
-  after_range.collapse(true);
-  selection.removeAllRanges();
-  selection.addRange(after_range);
 }
 
 export function use_editor_format(
@@ -620,7 +585,7 @@ export function use_editor_format(
         );
       }
 
-      break_out_of_link(editor);
+      move_caret_out_of_link(editor);
       handle_input();
       requestAnimationFrame(() => {
         save_selection();
