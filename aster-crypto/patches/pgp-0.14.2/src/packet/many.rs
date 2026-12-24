@@ -126,10 +126,10 @@ impl<R: Read> Iterator for PacketParser<R> {
                         return Some(Err(format_err!("Fixed packet too large")));
                     }
 
-                    let mut buffer = vec![0u8; len];
-                    if let Err(err) = self.reader.read_exact(&mut buffer) {
+                    let mut buffer = Vec::new();
+                    if let Err(err) = read_fixed(&mut self.reader, len, &mut buffer) {
                         self.done = true;
-                        return Some(Err(err.into()));
+                        return Some(Err(err));
                     };
                     single::body_parser(version, tag, &buffer)
                 };
@@ -183,10 +183,10 @@ impl<R: Read> Iterator for PacketParser<R> {
                     return Some(Err(format_err!("First partial of packet is too large")));
                 }
 
-                let mut body = vec![0u8; len];
-                if let Err(err) = self.reader.read_exact(&mut body) {
+                let mut body = Vec::new();
+                if let Err(err) = read_fixed(&mut self.reader, len, &mut body) {
                     self.done = true;
-                    return Some(Err(err.into()));
+                    return Some(Err(err));
                 };
 
                 // Read n partials + 1 final fixed
@@ -251,14 +251,14 @@ fn read_fixed<R: Read>(
     len: usize,
     out: &mut Vec<u8>,
 ) -> Result<()> {
-    let out_len = out.len();
-
-    if out_len + len > MAX_CAPACITY {
+    if out.len() + len > MAX_CAPACITY {
         return Err(format_err!("Packet too large"));
     }
 
-    out.resize(out_len + len, 0u8);
-    reader.read_exact(&mut out[out_len..])?;
+    let read = reader.by_ref().take(len as u64).read_to_end(out)?;
+    if read < len {
+        return Err(std::io::Error::from(std::io::ErrorKind::UnexpectedEof).into());
+    }
 
     Ok(())
 }
