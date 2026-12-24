@@ -20,7 +20,7 @@
 //
 import type { ReactNode } from "react";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { XMarkIcon } from "@heroicons/react/24/solid";
 
@@ -29,11 +29,15 @@ import {
   mark_new_domain_seen,
   should_announce_new_domain,
 } from "./new_domain_state";
-import { use_new_domain_status } from "./use_new_domain_status";
+import {
+  use_new_domain_status,
+  use_new_domain_synced_seen,
+} from "./use_new_domain_status";
 
 import { Button } from "@/components/ui/button";
 import { Modal, ModalTitle } from "@/components/ui/modal";
 import { use_auth } from "@/contexts/auth_context";
+import { use_preferences_optional } from "@/contexts/preferences_context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { use_i18n } from "@/lib/i18n/context";
 import { open_settings_target } from "@/lib/settings_links";
@@ -91,6 +95,13 @@ export function NewDomainModal() {
   const user_id = user?.id ?? null;
   const email = user?.email ?? "";
   const status = use_new_domain_status(is_authenticated ? user_id : null);
+  const synced = use_new_domain_synced_seen();
+  const preferences = use_preferences_optional();
+  const synced_ref = useRef(synced);
+  const update_preference_ref = useRef(preferences?.update_preference);
+
+  synced_ref.current = synced;
+  update_preference_ref.current = preferences?.update_preference;
   const is_blocked =
     is_on_auth_route(pathname) ||
     !is_announcement_inbox(pathname, search) ||
@@ -102,7 +113,9 @@ export function NewDomainModal() {
     set_is_open(false);
 
     if (is_blocked || !user_id) return;
-    if (!should_announce_new_domain(user_id, status)) return;
+    if (!should_announce_new_domain(user_id, status, synced_ref.current)) {
+      return;
+    }
 
     const reveal = () => {
       if (document.querySelector('[role="dialog"], [role="alertdialog"]')) {
@@ -111,8 +124,15 @@ export function NewDomainModal() {
         return;
       }
       observer.disconnect();
-      if (!should_announce_new_domain(user_id, status)) return;
+      if (!should_announce_new_domain(user_id, status, synced_ref.current)) {
+        return;
+      }
       mark_new_domain_seen(user_id);
+      update_preference_ref.current?.(
+        "new_domain_announcement_seen",
+        true,
+        true,
+      );
       set_is_open(true);
     };
     const observer = new MutationObserver(reveal);
@@ -122,7 +142,7 @@ export function NewDomainModal() {
       observer.disconnect();
       window.clearTimeout(timer);
     };
-  }, [user_id, status, is_blocked]);
+  }, [user_id, status, is_blocked, synced.is_loaded]);
 
   const handle_close = () => set_is_open(false);
 

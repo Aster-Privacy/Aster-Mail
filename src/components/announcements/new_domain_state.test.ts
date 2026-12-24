@@ -24,13 +24,25 @@ import {
   is_announcement_inbox,
   is_new_domain_check_pending,
   mark_new_domain_seen,
-  should_announce_new_domain,
+  should_announce_new_domain as announce_with_sync,
   type NewDomainStatus,
+  type NewDomainSyncedSeen,
 } from "./new_domain_state";
+
+const synced_unseen: NewDomainSyncedSeen = { is_loaded: true, seen: false };
+
+function should_announce_new_domain(
+  user_id: string | null,
+  status: NewDomainStatus,
+): boolean {
+  return announce_with_sync(user_id, status, synced_unseen);
+}
 
 function status_for(
   user_id: string,
   predates_new_domain?: boolean,
+  current_address = "lena@astermail.org",
+  has_move = true,
 ): NewDomainStatus {
   return {
     user_id,
@@ -38,11 +50,18 @@ function status_for(
     eligibility: {
       eligible: false,
       reason: null,
-      current_address: "lena@astermail.org",
+      current_address,
       next_change_available_at: null,
       renames_allowed: 0,
       retained_addresses: [],
       predates_new_domain,
+      new_domain_move: has_move
+        ? {
+            domain: "aster.me",
+            suggested_address: "lena@aster.me",
+            own_name_available: true,
+          }
+        : undefined,
     },
   };
 }
@@ -104,6 +123,48 @@ describe("should_announce_new_domain", () => {
     );
   });
 
+  it("never announces to an account already on the new domain", () => {
+    expect(
+      should_announce_new_domain(
+        "u1",
+        status_for("u1", true, "hello@aster.me", false),
+      ),
+    ).toBe(false);
+    expect(
+      should_announce_new_domain(
+        "u1",
+        status_for("u1", true, "Hello@Aster.Me", true),
+      ),
+    ).toBe(false);
+  });
+
+  it("never announces once the server closed the move", () => {
+    expect(
+      should_announce_new_domain(
+        "u1",
+        status_for("u1", true, "lena@astermail.org", false),
+      ),
+    ).toBe(false);
+  });
+
+  it("stays quiet when another device already showed it", () => {
+    expect(
+      announce_with_sync("u1", status_for("u1", true), {
+        is_loaded: true,
+        seen: true,
+      }),
+    ).toBe(false);
+  });
+
+  it("waits for synced settings before announcing", () => {
+    expect(
+      announce_with_sync("u1", status_for("u1", true), {
+        is_loaded: false,
+        seen: false,
+      }),
+    ).toBe(false);
+  });
+
   it("ignores the answer for another account", () => {
     expect(should_announce_new_domain("u2", status_for("u1", true))).toBe(
       false,
@@ -119,20 +180,29 @@ describe("is_new_domain_check_pending", () => {
   };
 
   it("waits only until the server answers for this account", () => {
-    expect(is_new_domain_check_pending("u1", empty)).toBe(true);
-    expect(is_new_domain_check_pending("u1", status_for("u2", true))).toBe(
-      true,
-    );
-    expect(is_new_domain_check_pending("u1", status_for("u1", false))).toBe(
-      false,
-    );
+    expect(is_new_domain_check_pending("u1", empty, synced_unseen)).toBe(true);
+    expect(
+      is_new_domain_check_pending("u1", status_for("u2", true), synced_unseen),
+    ).toBe(true);
+    expect(
+      is_new_domain_check_pending("u1", status_for("u1", false), synced_unseen),
+    ).toBe(false);
+  });
+
+  it("waits until synced settings load", () => {
+    expect(
+      is_new_domain_check_pending("u1", status_for("u1", true), {
+        is_loaded: false,
+        seen: false,
+      }),
+    ).toBe(true);
   });
 
   it("never waits once the announcement was seen or before launch", () => {
     mark_new_domain_seen("u1");
-    expect(is_new_domain_check_pending("u1", empty)).toBe(false);
+    expect(is_new_domain_check_pending("u1", empty, synced_unseen)).toBe(false);
 
     vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "");
-    expect(is_new_domain_check_pending("u2", empty)).toBe(false);
+    expect(is_new_domain_check_pending("u2", empty, synced_unseen)).toBe(false);
   });
 });
