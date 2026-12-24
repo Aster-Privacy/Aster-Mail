@@ -43,6 +43,8 @@ export interface HashMove {
 export interface StepProgress {
   done?: boolean;
   cursor?: string | number | null;
+  unsettled_rows?: number;
+  retry_rows?: number;
 }
 
 export interface ResealProgress {

@@ -30,7 +30,7 @@ import { run_reseal_steps } from "./run";
 
 import { ignore_error } from "@/lib/ignore_error";
 
-const MARKER_DOMAIN = "astermail_legacy_key_sweep_v1";
+const MARKER_DOMAIN = "astermail_legacy_key_sweep_v2";
 
 type SweepVault = Pick<
   EncryptedVault,

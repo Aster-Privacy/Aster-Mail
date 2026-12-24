@@ -26,7 +26,10 @@ import type { ContactPage, SenderRow } from "./steps_lists";
 import { array_to_base64 } from "../base64";
 import {
   decode_ratchet_state_container,
+  header_matches_state,
   ratchet_state_bound_aad,
+  ratchet_state_sync_aad,
+  split_ratchet_state_payload,
 } from "../ratchet_state_container";
 import { zero_uint8_array } from "../secure_memory";
 import { FIELD_KIND_TEMPLATE } from "../field_format";
@@ -382,6 +385,88 @@ function ratchet_state_accepted(
   return decoded.kind === "accepted";
 }
 
+type RatchetStateReseal =
+  | { kind: "current" }
+  | { kind: "resealed"; encrypted_state: string; state_nonce: string };
+
+async function reseal_ratchet_state(
+  ctx: ResealStepContext,
+  conversation_id: string,
+  bytes: Uint8Array,
+  nonce: Uint8Array,
+): Promise<RatchetStateReseal | null> {
+  const payload = split_ratchet_state_payload(bytes);
+
+  if (!payload || !ctx.owner_id) return null;
+
+  const { header, header_bytes, ciphertext } = payload;
+  const aad = ratchet_state_sync_aad(
+    ctx.owner_id,
+    conversation_id,
+    header_bytes,
+  );
+  const current = await try_open(
+    ctx.keys.new_ratchet_state,
+    ciphertext,
+    nonce,
+    aad,
+  );
+
+  if (current) {
+    zero_uint8_array(current);
+
+    return { kind: "current" };
+  }
+
+  const plaintext = await open_with_any(
+    ctx.keys.old_ratchet_state,
+    ciphertext,
+    nonce,
+    aad,
+  );
+
+  if (!plaintext) return null;
+
+  try {
+    const decoded = decode_ratchet_state_container(
+      decode_text(plaintext),
+      conversation_id,
+      0,
+      true,
+    );
+
+    if (
+      decoded.kind !== "accepted" ||
+      !header_matches_state(header, decoded.state, decoded.sync_version)
+    ) {
+      return null;
+    }
+
+    const sealed = await seal_under_new(
+      ctx.keys,
+      plaintext,
+      aad,
+      ctx.keys.new_ratchet_state,
+    );
+    const sealed_bytes = decode_b64(sealed.ciphertext);
+
+    if (!sealed_bytes) return null;
+
+    const joined = new Uint8Array(header_bytes.length + sealed_bytes.length);
+
+    joined.set(header_bytes, 0);
+    joined.set(sealed_bytes, header_bytes.length);
+
+    return {
+      kind: "resealed",
+      encrypted_state: array_to_base64(joined),
+      state_nonce: sealed.nonce,
+    };
+  } finally {
+    zero_uint8_array(plaintext);
+  }
+}
+
 async function build_ratchet_item(
   ctx: ResealStepContext,
   row: RatchetRow,
@@ -394,6 +479,27 @@ async function build_ratchet_item(
     ctx.counts.unreadable += 1;
 
     return null;
+  }
+
+  const state = await reseal_ratchet_state(
+    ctx,
+    conversation_id,
+    ciphertext,
+    nonce,
+  );
+
+  if (state?.kind === "current") {
+    ctx.counts.current += 1;
+
+    return null;
+  }
+  if (state) {
+    return {
+      id: row.id,
+      encrypted_state: state.encrypted_state,
+      state_nonce: state.state_nonce,
+      expected_version: row.state_version,
+    };
   }
 
   const bound_aad = ratchet_state_bound_aad(conversation_id);
@@ -552,6 +658,7 @@ export const ratchet_states_step: ResealStep = {
 
     if (progress.done) return "done";
 
+    const before = { ...ctx.counts };
     const items: Record<string, unknown>[] = [];
 
     for (const row of await list_ratchet_rows(ctx)) {
@@ -561,6 +668,12 @@ export const ratchet_states_step: ResealStep = {
     }
     await retry_ratchet_conflicts(ctx, await post_ratchet_items(ctx, items));
 
+    const added = (name: "unreadable" | "rejected" | "conflicts" | "skipped") =>
+      ctx.counts[name] - before[name];
+
+    progress.retry_rows = added("conflicts") + added("skipped");
+    progress.unsettled_rows =
+      progress.retry_rows + added("unreadable") + added("rejected");
     progress.done = true;
     ctx.persist();
 
