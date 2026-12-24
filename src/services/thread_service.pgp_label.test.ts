@@ -71,6 +71,12 @@ const { fetch_and_decrypt_thread_messages, fetch_and_decrypt_virtual_group } =
   await import("./thread_service");
 const { clear_thread_decrypt_cache } = await import("./thread_decrypt_cache");
 
+const { build_subject_bundle } = await import("@/utils/email_crypto");
+const { build_sealed_details } =
+  await import("@/utils/sealed_message_details");
+
+const SEALED_SENT_AT = "2026-11-19T08:30:00.000Z";
+
 const PGP_BODY = [
   "-----BEGIN PGP MESSAGE-----",
   "",
@@ -102,17 +108,21 @@ function pgp_envelope() {
   };
 }
 
-function opened(verified: boolean) {
+function opened(verified: boolean, body = "See you at noon.") {
   return {
-    body: "See you at noon.",
+    body,
     decrypted: true,
     verified,
     sender_verification: verified ? "verified" : "no_keys",
   };
 }
 
-async function thread_message(verified: boolean, is_external = true) {
-  pgp_mocks.resolve_inbound_pgp_body.mockResolvedValue(opened(verified));
+async function thread_message(
+  verified: boolean,
+  is_external = true,
+  body?: string,
+) {
+  pgp_mocks.resolve_inbound_pgp_body.mockResolvedValue(opened(verified, body));
   api_mocks.get_thread_messages.mockResolvedValue({
     data: { thread_token: "thread-1", messages: [received("t1", is_external)] },
   });
@@ -125,8 +135,12 @@ async function thread_message(verified: boolean, is_external = true) {
   return result.messages[0];
 }
 
-async function group_message(verified: boolean, is_external = true) {
-  pgp_mocks.resolve_inbound_pgp_body.mockResolvedValue(opened(verified));
+async function group_message(
+  verified: boolean,
+  is_external = true,
+  body?: string,
+) {
+  pgp_mocks.resolve_inbound_pgp_body.mockResolvedValue(opened(verified, body));
   api_mocks.list_mail_items.mockResolvedValue({
     data: { items: [received("g1", is_external)] },
   });
@@ -183,4 +197,42 @@ describe("received PGP mail in a thread", () => {
     expect((await group_message(false, false)).e2e_verified).toBe(false);
     expect((await group_message(true, false)).e2e_verified).toBe(true);
   });
+
+  it.each([
+    ["a thread", thread_message],
+    ["a grouped conversation", group_message],
+  ])(
+    "shows the signed subject, sender name and recipients in %s",
+    async (_place, open_message) => {
+      const body = build_subject_bundle(
+        "Signed subject",
+        "See you at noon.",
+        [],
+        build_sealed_details({
+          from_name: "Signed Name",
+          to: ["me@example.com"],
+          cc: ["signed-cc@example.com"],
+          sent_at: SEALED_SENT_AT,
+        }),
+      );
+
+      const verified = await open_message(true, false, body);
+
+      expect(verified.subject).toBe("Signed subject");
+      expect(verified.sender_name).toBe("Signed Name");
+      expect(verified.cc_recipients).toEqual([
+        { name: "", email: "signed-cc@example.com" },
+      ]);
+      expect(verified.e2e_details_sealed).toBe(true);
+      expect(verified.body).toContain("See you at noon.");
+
+      clear_thread_decrypt_cache();
+      envelope_mocks.decrypt_mail_envelope.mockResolvedValue(pgp_envelope());
+      const unverified = await open_message(false, false, body);
+
+      expect(unverified.subject).toBe("Plans");
+      expect(unverified.sender_name).toBe("Friend");
+      expect(unverified.e2e_details_sealed).toBe(false);
+    },
+  );
 });

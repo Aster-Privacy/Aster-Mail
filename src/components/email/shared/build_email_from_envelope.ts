@@ -46,6 +46,7 @@ import { build_body_preview } from "@/utils/preview_text";
 import { ignore_error } from "@/lib/ignore_error";
 import { received_reactions } from "@/services/received_reactions";
 import {
+  are_fields_sealed,
   has_sealed_details,
   sealed_html_source,
   sealed_timestamp,
@@ -265,8 +266,14 @@ async function resolve_envelope_body(
     }
   }
 
-  settle_sealed_fields(envelope, bundle, ratchet_verified, message_id);
-  const e2e_details_sealed = has_sealed_details(bundle, ratchet_verified);
+  const fields_sealed = are_fields_sealed(
+    bundle,
+    ratchet_verified,
+    pgp.verified === true,
+  );
+
+  settle_sealed_fields(envelope, bundle, fields_sealed, message_id);
+  const e2e_details_sealed = has_sealed_details(bundle, fields_sealed);
 
   const pgp_was_decrypted = body_text !== pre_pgp_text;
   const html_has_pgp =

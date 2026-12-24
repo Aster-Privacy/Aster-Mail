@@ -32,6 +32,7 @@ import {
 } from "./email_crypto";
 
 import {
+  are_fields_sealed,
   has_sealed_details,
   sealed_timestamp,
   settle_bundle_subject,
@@ -211,6 +212,20 @@ describe("sealed details on the receiving side", () => {
 
     expect(envelope).toEqual(served());
     expect(has_sealed_details(bundle, false)).toBe(false);
+  });
+
+  it("accepts signed details, and nothing from an unsigned message", () => {
+    const with_details = extract_subject_bundle(
+      build_subject_bundle("Subject", "Body", [], DETAILS),
+    );
+    const without_details = extract_subject_bundle(
+      build_subject_bundle("Subject", "Body"),
+    );
+
+    expect(are_fields_sealed(with_details, false, true)).toBe(true);
+    expect(are_fields_sealed(with_details, false, false)).toBe(false);
+    expect(are_fields_sealed(without_details, false, true)).toBe(false);
+    expect(are_fields_sealed(without_details, true, false)).toBe(true);
   });
 
   it("leaves the served details when a sealed message carries none", () => {

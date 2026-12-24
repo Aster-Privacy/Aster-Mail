@@ -103,6 +103,7 @@ import {
   is_trusted_ratchet_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
 import {
+  are_fields_sealed,
   has_sealed_details,
   sealed_html_source,
   settle_sealed_fields,
@@ -484,10 +485,15 @@ async function decode_thread_envelope(
     }
   }
 
+  const fields_sealed = are_fields_sealed(
+    subject_bundle,
+    ratchet_sealed,
+    pgp_sender_bound,
+  );
   const attachments_sealed = settle_sealed_fields(
     envelope,
     subject_bundle,
-    ratchet_sealed,
+    fields_sealed,
     msg.id,
   );
 
@@ -532,7 +538,7 @@ async function decode_thread_envelope(
     e2e_verified: e2e_verified || sent_encryption_scope !== undefined,
     e2e_sender_bound:
       ratchet_sealed || pgp_sender_bound || sent_encryption_scope !== undefined,
-    e2e_details_sealed: has_sealed_details(subject_bundle, ratchet_sealed),
+    e2e_details_sealed: has_sealed_details(subject_bundle, fields_sealed),
     ...sender_identity_field(
       carried_sender_identity(envelope, msg.id, ratchet_untrusted),
     ),
@@ -1073,7 +1079,13 @@ export async function fetch_and_decrypt_virtual_group(
       }
     }
 
-    settle_sealed_fields(envelope, subject_bundle, ratchet_sealed, item.id);
+    const fields_sealed = are_fields_sealed(
+      subject_bundle,
+      ratchet_sealed,
+      pgp_sender_bound,
+    );
+
+    settle_sealed_fields(envelope, subject_bundle, fields_sealed, item.id);
 
     const content_is_html = is_html_content(body_content);
     const html_had_pgp =
@@ -1130,7 +1142,7 @@ export async function fetch_and_decrypt_virtual_group(
         ratchet_sealed ||
         pgp_sender_bound ||
         sent_encryption_scope !== undefined,
-      e2e_details_sealed: has_sealed_details(subject_bundle, ratchet_sealed),
+      e2e_details_sealed: has_sealed_details(subject_bundle, fields_sealed),
       ...sender_identity_field(
         carried_sender_identity(envelope, item.id, ratchet_untrusted),
       ),
