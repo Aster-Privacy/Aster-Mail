@@ -297,8 +297,8 @@ async function go_to_password(local_part = "newname") {
   await click(continue_button());
 }
 
-async function go_to_code() {
-  await go_to_password();
+async function go_to_code(local_part = "newname") {
+  await go_to_password(local_part);
 
   const password_input = container.querySelector(
     "#primary-address-password",
@@ -895,6 +895,28 @@ describe("ChangePrimaryAddressModal", () => {
     expect(container.textContent).toContain(
       'settings.address_change_done_body:{"email":"old@astermail.org"}',
     );
+  });
+
+  it("reports the address with the dots the person chose", async () => {
+    await go_to_code("new.name");
+    set_input(code_input(), "123456");
+    await click(find_button("settings.address_change_title"));
+    await wait_until(() => on_changed.mock.calls.length === 1);
+
+    expect(on_changed).toHaveBeenCalledWith("new.name@astermail.org");
+    expect(mocked_republish).toHaveBeenCalledWith(
+      "newname@astermail.org",
+      expect.anything(),
+    );
+  });
+
+  it("reports the server address when it is not the one the person chose", async () => {
+    await go_to_code("other.name");
+    set_input(code_input(), "123456");
+    await click(find_button("settings.address_change_title"));
+    await wait_until(() => on_changed.mock.calls.length === 1);
+
+    expect(on_changed).toHaveBeenCalledWith("newname@astermail.org");
   });
 
   it("treats a lost confirm response as success once the server agrees", async () => {
