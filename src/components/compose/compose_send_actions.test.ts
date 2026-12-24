@@ -188,6 +188,39 @@ describe("send actions report whether the message was handed off", () => {
     expect(payload.body).toBe("body");
   });
 
+  it("reopens a failed mobile send without writing it to browser storage", async () => {
+    sessionStorage.clear();
+    execute_external_send.mockRejectedValue(new Error("smtp refused"));
+
+    await execute_external_email_send(
+      make_ctx({ session_storage_key: "astermail_mobile_compose" }),
+      {
+        ...email_data,
+        subject: "private subject",
+        body: "private body",
+        bcc: ["hidden@example.com"],
+      },
+    );
+
+    const stored = JSON.stringify([
+      Object.values({ ...sessionStorage }),
+      Object.values({ ...localStorage }),
+    ]);
+
+    expect(stored).not.toContain("private subject");
+    expect(stored).not.toContain("private body");
+    expect(stored).not.toContain("hidden@example.com");
+    expect(reopen_undone_send).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.anything(),
+      expect.objectContaining({
+        subject: "private subject",
+        body: "private body",
+        bcc: ["hidden@example.com"],
+      }),
+    );
+  });
+
   it("does not reopen the message when an immediate external send succeeds", async () => {
     execute_external_send.mockResolvedValue(undefined);
 

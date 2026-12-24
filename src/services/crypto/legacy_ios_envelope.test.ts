@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const account = {
-  user: { id: "user-1", email: "djozman@astermail.org", username: "djozman" },
+  user: { id: "user-1", email: "sample_user@astermail.org", username: "sample_user" },
 };
 
 let current_passphrase: string | null = "correct horse battery staple";

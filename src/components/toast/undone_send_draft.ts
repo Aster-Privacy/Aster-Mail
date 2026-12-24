@@ -36,26 +36,26 @@ export interface MobileComposeStash {
   message: string;
 }
 
+let mobile_compose_stash: string | null = null;
+
+function remove_stored_mobile_compose(): void {
+  try {
+    sessionStorage.removeItem(MOBILE_COMPOSE_STASH_KEY);
+  } catch (caught) {
+    ignore_error("undone_send_draft:remove_stored_mobile_compose", caught);
+  }
+}
+
 export function write_mobile_compose_stash(
   stash: Omit<MobileComposeStash, "owner_account_id">,
   owner: string | null = live_account_id(),
 ): void {
-  try {
-    sessionStorage.setItem(
-      MOBILE_COMPOSE_STASH_KEY,
-      JSON.stringify({ ...stash, owner_account_id: owner }),
-    );
-  } catch (caught) {
-    ignore_error("undone_send_draft:write_mobile_compose_stash", caught);
-  }
+  mobile_compose_stash = JSON.stringify({ ...stash, owner_account_id: owner });
+  remove_stored_mobile_compose();
 }
 
 export function read_mobile_compose_stash(): string | null {
-  try {
-    return sessionStorage.getItem(MOBILE_COMPOSE_STASH_KEY);
-  } catch {
-    return null;
-  }
+  return mobile_compose_stash;
 }
 
 function stash_owner(saved_stash: string): string | null {
@@ -71,16 +71,15 @@ function stash_owner(saved_stash: string): string | null {
 }
 
 export function clear_mobile_compose_stash(): void {
-  try {
-    sessionStorage.removeItem(MOBILE_COMPOSE_STASH_KEY);
-  } catch (caught) {
-    ignore_error("undone_send_draft:clear_mobile_compose_stash", caught);
-  }
+  mobile_compose_stash = null;
+  remove_stored_mobile_compose();
 }
 
 export function clear_foreign_mobile_compose_stash(
   keep_owner: string | null = live_account_id(),
 ): void {
+  remove_stored_mobile_compose();
+
   const saved = read_mobile_compose_stash();
 
   if (!saved) return;
@@ -91,6 +90,8 @@ export function clear_foreign_mobile_compose_stash(
 }
 
 export function clear_account_mobile_compose_stash(account_id: string): void {
+  remove_stored_mobile_compose();
+
   const saved = read_mobile_compose_stash();
 
   if (!saved) return;
