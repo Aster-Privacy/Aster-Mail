@@ -98,7 +98,10 @@ const CONVERSATION = "conv-1";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const START = Date.UTC(2026, 10, 1);
 
-type StoredArchive = SerializedState & { archived_at?: number };
+type StoredArchive = SerializedState & {
+  archived_at?: number;
+  promoted_to?: string;
+};
 
 function make_state(tag: string, created_at?: number): SerializedState {
   return {
@@ -432,5 +435,109 @@ describe("an archive that cannot be read while its session is saved", () => {
 
     expect(learned).toHaveBeenLastCalledWith(reached_chains);
     expect((await read_raw())?.length ?? 0).toBe(0);
+  });
+});
+
+describe("an archived session saved as the current one", () => {
+  const PROMOTION = "promotion-1";
+
+  function make_step(pending: number[]): SerializedState {
+    const session = make_state("a", 1);
+
+    session.state.skipped_message_keys = pending.map((message_number) => ({
+      dh_public: "chain-a",
+      message_number,
+      message_key: `key-${message_number}`,
+      timestamp: START,
+    }));
+
+    return session;
+  }
+
+  function as_ratchet(session: SerializedState): DoubleRatchet {
+    return {
+      serialize: async () => session,
+      learn_reached_chains: vi.fn(),
+    } as unknown as DoubleRatchet;
+  }
+
+  function archive_storage_key(): string {
+    return [...h.store].find(([, value]) => Array.isArray(value))![0];
+  }
+
+  async function pending_in_archive(): Promise<number[][]> {
+    return ((await read_raw()) ?? []).map(({ state }) =>
+      (state.skipped_message_keys ?? []).map((key) => key.message_number),
+    );
+  }
+
+  beforeEach(() => {
+    h.store.clear();
+    h.failing_read = null;
+  });
+
+  it("keeps its pending key when only another copy of the session is saved", async () => {
+    await archive_ratchet_state(make_step([1]), {
+      promoted: make_step([]),
+      promotion: PROMOTION,
+    });
+    await save_ratchet_state(as_ratchet(make_step([])));
+
+    expect(await pending_in_archive()).toEqual([[1]]);
+  });
+
+  it("drops the used key at a later save when the archive could not be read before", async () => {
+    await archive_ratchet_state(make_step([1]), {
+      promoted: make_step([]),
+      promotion: PROMOTION,
+    });
+
+    const archive_key = archive_storage_key();
+
+    h.failing_read = archive_key;
+    await save_ratchet_state(as_ratchet(make_step([])), PROMOTION);
+    h.failing_read = archive_key;
+    await save_ratchet_state(as_ratchet(make_step([])));
+    expect(h.failing_read).toBeNull();
+    expect(await pending_in_archive()).toEqual([[1]]);
+
+    await save_ratchet_state(as_ratchet(make_step([])));
+    expect(await pending_in_archive()).toEqual([]);
+  });
+
+  it("hands the ratchet only the serialized state, not the saved promotion", async () => {
+    await save_ratchet_state(as_ratchet(make_step([])), PROMOTION);
+
+    const loaded = (await load_ratchet_state(CONVERSATION)) as unknown as {
+      data: Record<string, unknown>;
+    };
+
+    expect(Object.keys(loaded.data).sort()).toEqual([
+      "conversation_id",
+      "state",
+    ]);
+  });
+
+  it("loads and settles sessions stored without a named promotion", async () => {
+    await scoped_set(
+      RATCHET_STATE_PREFIX,
+      "user-1",
+      CONVERSATION,
+      make_step([]),
+      await storage_key(),
+    );
+    await write_raw([
+      {
+        ...make_step([1]),
+        archived_at: Date.now(),
+        promoted_to: "pub-a",
+      },
+    ]);
+
+    expect(await load_ratchet_state(CONVERSATION)).not.toBeNull();
+    expect(await loaded_tags()).toEqual(["root-a"]);
+
+    await save_ratchet_state(as_ratchet(make_step([])));
+    expect(await pending_in_archive()).toEqual([]);
   });
 });

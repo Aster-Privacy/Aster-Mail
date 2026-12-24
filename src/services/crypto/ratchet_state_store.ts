@@ -38,6 +38,7 @@ import {
   remember_stamp,
   stamp_of_write,
   stored_stamp,
+  with_saved_promotion,
   without_revision,
   type RatchetWriteStamp,
   type StoredRatchetState,
@@ -170,6 +171,7 @@ async function stored_archive_reached_chains(
 
 export async function save_ratchet_state(
   ratchet: DoubleRatchet,
+  promotion: string | null = null,
 ): Promise<void> {
   const serialized = await ratchet.serialize();
   const storage_key = await get_storage_encryption_key();
@@ -178,6 +180,7 @@ export async function save_ratchet_state(
     stamp?: RatchetWriteStamp;
     replaced?: StoredRatchetState | null;
     reached_chains?: ReachedChain[];
+    promotions?: string[];
   } = {};
   const archived_chains = await stored_archive_reached_chains(
     storage_key,
@@ -198,6 +201,7 @@ export async function save_ratchet_state(
     (current) => {
       written.stamp = next_write_stamp(ratchet, current);
       written.replaced = current;
+      written.promotions = with_saved_promotion(current, promotion);
       written.reached_chains = join_reached_chains(
         archived_chains ?? [],
         read_reached_chains(current?.reached_chains),
@@ -208,6 +212,9 @@ export async function save_ratchet_state(
         ...serialized,
         ...reached_field(written.reached_chains),
         ...written.stamp,
+        ...(written.promotions.length > 0
+          ? { saved_promotions: written.promotions }
+          : {}),
       };
     },
     storage_key,
@@ -227,6 +234,7 @@ export async function save_ratchet_state(
     uid,
     serialized,
     written.replaced ?? null,
+    written.promotions ?? [],
   ).catch(() => undefined);
 }
 
@@ -235,6 +243,7 @@ async function settle_stored_archive(
   uid: string | null,
   active: SerializedState,
   replaced: SerializedState | null,
+  saved_promotions: string[],
 ): Promise<void> {
   const name = archive_name(active.conversation_id);
   const stored = await scoped_get<ArchivedRatchetState[]>(
@@ -245,7 +254,10 @@ async function settle_stored_archive(
     { include_unscoped: false },
   );
 
-  if (!stored?.length || !settle_archive(stored, active, replaced).changed) {
+  if (
+    !stored?.length ||
+    !settle_archive(stored, active, replaced, saved_promotions).changed
+  ) {
     return;
   }
 
@@ -256,7 +268,12 @@ async function settle_stored_archive(
     uid,
     name,
     (current) => {
-      kept = settle_archive(current ?? [], active, replaced).kept;
+      kept = settle_archive(
+        current ?? [],
+        active,
+        replaced,
+        saved_promotions,
+      ).kept;
 
       return kept;
     },
@@ -387,10 +404,12 @@ export async function archive_ratchet_state(
     keep_progress = false,
     replaces = null,
     promoted = null,
+    promotion,
   }: {
     keep_progress?: boolean;
     replaces?: SerializedState | null;
     promoted?: SerializedState | null;
+    promotion?: string;
   } = {},
 ): Promise<void> {
   const storage_key = await get_storage_encryption_key();
@@ -413,7 +432,7 @@ export async function archive_ratchet_state(
       const { kept: live } = stamp_and_prune(current ?? [], now);
       const stored = with_archived_session(live, state, now, keep_progress);
       const updated = promoted
-        ? with_promoted_session(stored, state, promoted)
+        ? with_promoted_session(stored, state, promoted, promotion)
         : stored;
 
       const kept = replaces

@@ -26,6 +26,7 @@ import { reached_field, read_reached_chains } from "./ratchet_reached_chains";
 export type StoredRatchetState = SerializedState & {
   write_revision?: number;
   write_token?: string;
+  saved_promotions?: string[];
 };
 
 export interface RatchetWriteStamp {
@@ -41,6 +42,7 @@ export class StaleRatchetStateError extends Error {
 }
 
 const ABSENT_STAMP = "absent";
+const MAX_SAVED_PROMOTIONS = 8;
 const loaded_stamps = new WeakMap<object, string>();
 
 export function stored_revision(stored: StoredRatchetState | null): number {
@@ -67,7 +69,7 @@ export function remember_stamp(ratchet: object, stamp: string): void {
   loaded_stamps.set(ratchet, stamp);
 }
 
-function fresh_write_token(): string {
+export function fresh_write_token(): string {
   return array_to_base64(crypto.getRandomValues(new Uint8Array(16)));
 }
 
@@ -89,6 +91,17 @@ export function next_write_stamp(
 
 export function stamp_of_write(stamp: RatchetWriteStamp): string {
   return `token:${stamp.write_token}`;
+}
+
+export function with_saved_promotion(
+  stored: StoredRatchetState | null,
+  promotion: string | null,
+): string[] {
+  const saved = stored?.saved_promotions ?? [];
+
+  return promotion === null
+    ? saved
+    : [...saved, promotion].slice(-MAX_SAVED_PROMOTIONS);
 }
 
 export function without_revision(stored: StoredRatchetState): SerializedState {

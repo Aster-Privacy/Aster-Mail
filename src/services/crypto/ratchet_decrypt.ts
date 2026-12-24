@@ -123,6 +123,7 @@ import {
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
+import { fresh_write_token } from "./ratchet_state_revision";
 import {
   open_held_session,
   snapshot_ratchet_state,
@@ -1903,11 +1904,14 @@ async function open_ratchet_for_recipient(
       const archived_snapshot = await snapshot_ratchet_state(ratchet!);
 
       if (archived_session_supersedes(archived_snapshot, loaded_snapshot)) {
+        const promotion = fresh_write_token();
+
         await archive_ratchet_state(archived_before!, {
           replaces: loaded_snapshot,
           promoted: archived_snapshot,
+          promotion,
         });
-        await save_ratchet_state(ratchet!);
+        await save_ratchet_state(ratchet!, promotion);
       } else {
         await archive_ratchet_state(archived_snapshot);
       }
