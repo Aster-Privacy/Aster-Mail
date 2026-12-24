@@ -145,6 +145,7 @@ vi.mock("./use_sign_in_page", () => ({
 }));
 
 const { default: SignInPage } = await import("./sign_in");
+const { MAIL_EVENTS } = await import("@/hooks/mail_events");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -173,6 +174,19 @@ async function render_page() {
         <SignInPage />
       </MemoryRouter>,
     );
+  });
+}
+
+async function finish_sign_in() {
+  const auth_ready = new Promise<void>((resolve) => {
+    window.addEventListener(MAIL_EVENTS.AUTH_READY, () => resolve(), {
+      once: true,
+    });
+  });
+
+  await act(async () => {
+    await captured_props!.on_signed_in(session);
+    await auth_ready;
   });
 }
 
@@ -236,9 +250,7 @@ describe("SignInPage on the desktop app", () => {
 
   it("signs a fresh desktop session in and remembers the device id", async () => {
     await render_page();
-    await act(async () => {
-      await captured_props!.on_signed_in(session);
-    });
+    await finish_sign_in();
 
     expect(login_mock).toHaveBeenCalledWith(
       session.user,
@@ -266,9 +278,7 @@ describe("SignInPage on the desktop app", () => {
 
     expect(captured_props!.on_cancel).toBeTypeOf("function");
 
-    await act(async () => {
-      await captured_props!.on_signed_in(session);
-    });
+    await finish_sign_in();
 
     expect(add_account_mock).toHaveBeenCalledWith(
       session.user,
@@ -310,9 +320,7 @@ describe("SignInPage on the desktop app", () => {
     page_state.accounts = [{ id: "user-0" }, { id: "user-1" }];
     await render_page();
 
-    await act(async () => {
-      await captured_props!.on_signed_in(session);
-    });
+    await finish_sign_in();
 
     expect(add_account_mock).toHaveBeenCalled();
     expect(login_mock).not.toHaveBeenCalled();
