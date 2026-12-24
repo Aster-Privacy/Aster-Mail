@@ -153,6 +153,7 @@ export function use_rule_filter(initial: RuleFilter = EMPTY_FILTER) {
     expression_text,
     set_expression_text,
     hint_key,
+    current_filter: current,
     ready_filter:
       current && !hint_key
         ? {

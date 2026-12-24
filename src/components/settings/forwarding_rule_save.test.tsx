@@ -184,7 +184,9 @@ describe.each([
 });
 
 describe("the forwarding editor with unreadable conditions", () => {
-  it("does not offer to save", async () => {
+  it("saves other changes without touching the conditions", async () => {
+    const on_save = vi.fn();
+
     await render(
       <ForwardingRuleBuilder
         initial_forward_to={["a@example.com"]}
@@ -193,13 +195,19 @@ describe("the forwarding editor with unreadable conditions", () => {
         initial_scope={{ kind: "unreadable" }}
         is_saving={false}
         on_cancel={() => {}}
-        on_save={() => {}}
+        on_save={on_save}
       />,
     );
 
-    expect(find_button("settings.save_rule")!.disabled).toBe(true);
+    expect(document.body.textContent).toContain(
+      "settings.forwarding_conditions_unreadable",
+    );
     expect(document.body.textContent).not.toContain(
       "settings.all_emails_option",
     );
+    await act(async () => find_button("settings.save_rule")!.click());
+
+    expect(on_save).toHaveBeenCalledTimes(1);
+    expect(on_save.mock.calls[0][0]).not.toHaveProperty("scope");
   });
 });

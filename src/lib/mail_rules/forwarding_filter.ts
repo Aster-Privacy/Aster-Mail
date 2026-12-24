@@ -152,6 +152,16 @@ export function scope_to_payload(
   };
 }
 
+export function is_same_scope(
+  a: ForwardingScope,
+  b: ForwardingScope,
+): boolean {
+  return (
+    JSON.stringify(normalized(scope_to_payload(a))) ===
+    JSON.stringify(normalized(scope_to_payload(b)))
+  );
+}
+
 export function scope_was_saved(rule: ForwardingRuleResponse): boolean {
   return Boolean(rule.filter) || rule.forward_all === true;
 }

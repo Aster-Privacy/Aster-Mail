@@ -28,6 +28,7 @@ import { PlusIcon } from "@heroicons/react/16/solid";
 import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button, Checkbox } from "@aster/ui";
 
+import { is_same_scope } from "@/lib/mail_rules/forwarding_filter";
 import {
   RuleFilterEditor,
   use_rule_filter,
@@ -67,13 +68,14 @@ interface ForwardingRuleBuilderProps {
 export function ForwardingRuleBuilder({
   initial_name = "",
   initial_forward_to = [""],
-  initial_scope = { kind: "all" },
+  initial_scope: stored_scope,
   initial_keep_copy = true,
   on_save,
   on_cancel,
   is_saving = false,
 }: ForwardingRuleBuilderProps) {
   const { t, is_rtl } = use_i18n();
+  const initial_scope: StoredForwardingScope = stored_scope ?? { kind: "all" };
   const [name, set_name] = useState(initial_name);
   const [forward_to, set_forward_to] = useState<string[]>(
     initial_forward_to.length > 0 ? initial_forward_to : [""],
@@ -122,7 +124,7 @@ export function ForwardingRuleBuilder({
 
   const has_valid_address = valid_addresses.length > 0;
 
-  const keeps_stored_scope = initial_scope.kind === "newer";
+  const is_newer = initial_scope.kind === "newer";
   const is_unreadable = initial_scope.kind === "unreadable";
 
   const ready_scope = (): ForwardingScope | null => {
@@ -133,6 +135,22 @@ export function ForwardingRuleBuilder({
       : null;
   };
 
+  const is_scope_unchanged = (): boolean => {
+    if (!stored_scope) return false;
+    if (stored_scope.kind === "newer") return true;
+    if (scope_kind === "all") return stored_scope.kind === "all";
+
+    const current = filter_editor.current_filter;
+
+    if (!current || stored_scope.kind === "all") return false;
+    if (stored_scope.kind === "unreadable") {
+      return current.conditions.length === 0;
+    }
+
+    return is_same_scope({ kind: "filter", ...current }, stored_scope);
+  };
+
+  const keeps_stored_scope = is_scope_unchanged();
   const scope = keeps_stored_scope ? null : ready_scope();
 
   const can_save =
@@ -175,7 +193,7 @@ export function ForwardingRuleBuilder({
         >
           {t("settings.conditions")}
         </span>
-        {keeps_stored_scope ? (
+        {is_newer ? (
           <p className="text-[13px] text-txt-muted">
             {t("settings.forwarding_conditions_newer")}
           </p>
