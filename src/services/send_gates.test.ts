@@ -20,6 +20,11 @@
 //
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  PREFERENCES_CACHE_KEY,
+  seed_known_preferences,
+} from "@/tests/known_preferences";
+
 const internal = new Set<string>();
 const consent = vi.fn();
 const discover = vi.fn();
@@ -80,6 +85,7 @@ function key_for(email: string) {
 }
 
 beforeEach(() => {
+  seed_known_preferences();
   internal.clear();
   accepted_routes.clear();
   internal.add("me@astermail.org");
@@ -175,6 +181,24 @@ describe("check_scheduled_send", () => {
       blocked_by: "common.scheduled_requires_encryption",
     });
     expect(consent).not.toHaveBeenCalled();
+  });
+
+  it("holds outside recipients until Require encryption is known", async () => {
+    localStorage.removeItem(PREFERENCES_CACHE_KEY);
+
+    const schedule = (recipients: string[]) =>
+      check_scheduled_send(recipients, "me@astermail.org", soon(), false);
+
+    expect(await schedule(["friend@astermail.org", "bob@example.com"])).toEqual({
+      proceed: false,
+      blocked_by: "common.offline_settings_unavailable",
+    });
+    expect(consent).not.toHaveBeenCalled();
+    expect((await schedule(["friend@astermail.org"])).proceed).toBe(true);
+
+    seed_known_preferences();
+
+    expect((await schedule(["bob@example.com"])).proceed).toBe(true);
   });
 
   it("does not ask for consent when every recipient is outside", async () => {
@@ -555,6 +579,29 @@ describe("check_reply_send", () => {
   });
 
   it("allows outside recipients when encryption is optional", async () => {
+    expect(await check_reply_send(["bob@example.com"], false)).toBeNull();
+  });
+
+  it("holds a reply to an outside recipient without a key until the setting is known", async () => {
+    localStorage.removeItem(PREFERENCES_CACHE_KEY);
+    discover.mockResolvedValue({ recipients_with_keys: [] });
+
+    expect(await check_reply_send(["bob@example.com"], false)).toBe(
+      strings().common.offline_settings_unavailable,
+    );
+
+    seed_known_preferences();
+
+    expect(await check_reply_send(["bob@example.com"], false)).toBeNull();
+  });
+
+  it("allows Aster recipients and outside keys while the setting is unknown", async () => {
+    localStorage.removeItem(PREFERENCES_CACHE_KEY);
+    discover.mockResolvedValue({
+      recipients_with_keys: [key_for("bob@example.com")],
+    });
+
+    expect(await check_reply_send(["friend@astermail.org"], false)).toBeNull();
     expect(await check_reply_send(["bob@example.com"], false)).toBeNull();
   });
 

@@ -41,6 +41,7 @@ import {
   sync_quiet_hours_to_server,
   cache_sidebar_state,
   cache_preferences_locally,
+  cached_require_encryption,
   get_cached_preferences,
   preferences_equal,
   DEFAULT_PREFERENCES,
@@ -161,7 +162,13 @@ export function use_preferences_provider() {
       let attempt = 0;
 
       if (background && !response.loaded_from_server) return;
-      if (response.unchanged) return;
+      if (response.unchanged) {
+        if (server_base_ref.current && cached_require_encryption() === null) {
+          cache_preferences_locally(preferences_ref.current);
+        }
+
+        return;
+      }
 
       while (!response.loaded_from_server && attempt < 6) {
         attempt += 1;
@@ -879,7 +886,7 @@ export function use_preferences_provider() {
         return;
       }
 
-      cache_preferences_locally(latest_prefs_ref.current);
+      cache_preferences_locally(latest_prefs_ref.current, false);
 
       const method = connection_store.get_method();
       const relay_unavailable =

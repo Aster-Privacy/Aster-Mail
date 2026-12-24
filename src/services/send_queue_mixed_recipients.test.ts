@@ -137,6 +137,8 @@ import { send_simple_email } from "./api/send";
 
 import type { QueuedEmailInternal } from "./send_queue_types";
 
+import { seed_known_preferences } from "@/tests/known_preferences";
+
 function queued(
   overrides: Partial<QueuedEmailInternal> = {},
 ): QueuedEmailInternal {
@@ -158,6 +160,7 @@ function last_request() {
 }
 
 beforeEach(() => {
+  seed_known_preferences();
   h.vault = {
     identity_key: "identity-secret",
     ratchet_identity_key: "",

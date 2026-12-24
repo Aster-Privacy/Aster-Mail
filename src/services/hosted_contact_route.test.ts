@@ -198,6 +198,7 @@ import {
   is_internal_recipient,
 } from "@/services/recipient_classification";
 import { check_scheduled_send } from "@/services/scheduled_send_gate";
+import { seed_known_preferences } from "@/tests/known_preferences";
 
 const contact = "dana@customer.example";
 const tagged_contact = "dana+news@customer.example";
@@ -276,6 +277,7 @@ function forward(recipients: string[]) {
 }
 
 beforeEach(() => {
+  seed_known_preferences();
   h.store.clear();
   h.unreadable.clear();
   h.fail_reads = false;

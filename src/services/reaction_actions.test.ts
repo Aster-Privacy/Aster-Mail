@@ -58,6 +58,7 @@ vi.mock("./current_identity", () => ({
 
 vi.mock("./api/preferences", () => ({
   get_cached_preferences: () => h.preferences,
+  cached_require_encryption: () => h.preferences.require_encryption ?? null,
 }));
 
 vi.mock("./api/reactions", () => ({
@@ -298,6 +299,38 @@ describe("send_reaction", () => {
     );
     expect(h.encrypt_calls).toHaveLength(0);
     expect(h.react_calls).toHaveLength(0);
+  });
+
+  it("holds a reaction to an outside sender while the setting is unknown", async () => {
+    h.preferences = { reactions_enabled: true };
+
+    const message = build_message({
+      sender_email: "person@example.com",
+      is_external: true,
+    });
+    const held = await send_reaction(message, "👍");
+
+    expect(held.success).toBe(false);
+    expect(held.error).toBe(
+      get_active_translations().common.offline_settings_unavailable,
+    );
+    expect(h.react_calls).toHaveLength(0);
+
+    h.preferences = { reactions_enabled: true, require_encryption: false };
+
+    const sent = await send_reaction(message, "👍");
+
+    expect(sent.success).toBe(true);
+    expect(h.react_calls).toHaveLength(1);
+  });
+
+  it("seals a reaction to an Aster sender while the setting is unknown", async () => {
+    h.preferences = { reactions_enabled: true };
+
+    const result = await send_reaction(build_message(), "👍");
+
+    expect(result.success).toBe(true);
+    expect(h.react_calls[0].is_e2e_encrypted).toBe(true);
   });
 
   it("still seals a reaction to an Aster sender when Require encryption is on", async () => {

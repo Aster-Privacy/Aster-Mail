@@ -24,6 +24,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+import { seed_known_preferences } from "@/tests/known_preferences";
+
 const mocks = vi.hoisted(() => ({
   send_forward: vi.fn(),
   send_via_external_account: vi.fn(),
@@ -341,6 +343,10 @@ let end_transition: (() => void) | null = null;
 async function notice(key: "send_now_other_account" | "send_kept_as_draft") {
   return (await get_translations_async("en")).common[key];
 }
+
+beforeEach(() => {
+  seed_known_preferences();
+});
 
 describe("forwards stay with the account that opened them", () => {
   beforeEach(() => {

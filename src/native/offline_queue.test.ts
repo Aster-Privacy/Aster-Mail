@@ -147,6 +147,8 @@ vi.mock("@/services/current_identity", () => ({
 
 vi.mock("@/services/api/preferences", () => ({
   get_cached_preferences: () => hoisted.preferences.value,
+  cached_require_encryption: () =>
+    hoisted.preferences.value?.require_encryption ?? null,
 }));
 
 import {
@@ -1124,6 +1126,32 @@ describe("offline queue replay gates", () => {
 
     expect(hoisted.execute_external_send).not.toHaveBeenCalled();
     expect(await get_queue()).toHaveLength(1);
+  });
+
+  it("keeps outside mail queued until Require encryption is known", async () => {
+    hoisted.preferences.value = {
+      encrypt_emails: false,
+      obscure_subject_when_encrypted: false,
+    };
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([send_payload({ to: ["friend@example.com"] })]),
+    );
+
+    await process_offline_queue();
+
+    expect(hoisted.execute_external_send).not.toHaveBeenCalled();
+    expect(await get_queue()).toHaveLength(1);
+
+    hoisted.preferences.value = {
+      encrypt_emails: false,
+      require_encryption: false,
+      obscure_subject_when_encrypted: false,
+    };
+    await process_offline_queue();
+
+    expect(hoisted.execute_external_send).toHaveBeenCalledTimes(1);
+    expect(await get_queue()).toHaveLength(0);
   });
 
   it("replays Aster mail without allowing a post-quantum downgrade", async () => {

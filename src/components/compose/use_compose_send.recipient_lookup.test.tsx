@@ -118,6 +118,7 @@ import { reset_recent_sends } from "./send_lock";
 
 import { RecipientLookupError } from "@/services/recipient_classification";
 import { record_field_lock_statuses } from "@/services/recipient_lock_state";
+import { seed_known_preferences } from "@/tests/known_preferences";
 let root: Root;
 let hook: UseComposeSendReturn;
 let options: UseComposeSendOptions;
@@ -129,6 +130,7 @@ async function render() {
   await act(async () => root.render(<Probe />));
 }
 beforeEach(() => {
+  seed_known_preferences();
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-10-01T12:00:00Z"));

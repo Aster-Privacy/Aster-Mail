@@ -25,6 +25,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { build_photo, exif_segment } from "@/lib/__fixtures__/jpeg_photo";
+import { seed_known_preferences } from "@/tests/known_preferences";
 
 const mocks = vi.hoisted(() => ({
   create_draft: vi.fn(),
@@ -401,6 +402,10 @@ function queued_send_result() {
     is_server_queued: true,
   };
 }
+
+beforeEach(() => {
+  seed_known_preferences();
+});
 
 describe("reply modal drafts around a send", () => {
   beforeEach(() => {

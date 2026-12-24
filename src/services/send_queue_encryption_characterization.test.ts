@@ -194,6 +194,10 @@ import {
 } from "./crypto/envelope";
 
 import { get_active_translations } from "@/lib/i18n/translations";
+import {
+  PREFERENCES_CACHE_KEY,
+  seed_known_preferences,
+} from "@/tests/known_preferences";
 
 function reset_state(): void {
   h.format_writes = false;
@@ -264,6 +268,7 @@ async function open_ephemeral(
 }
 
 beforeEach(() => {
+  seed_known_preferences();
   reset_state();
 });
 
@@ -867,6 +872,42 @@ describe("execute_external_send", () => {
     });
 
     expect(vi.mocked(send_external_email)).not.toHaveBeenCalled();
+  });
+
+  it("makes no request while Require encryption is unknown and sends once it loads", async () => {
+    localStorage.removeItem(PREFERENCES_CACHE_KEY);
+
+    const email = {
+      to: ["outsider@example.com"],
+      subject: "External subject",
+      body: "External body",
+    };
+
+    await expect(execute_external_send(email)).rejects.toMatchObject({
+      type: "encryption_failed",
+      message:
+        get_active_translations().common.offline_settings_unavailable,
+    });
+    expect(vi.mocked(send_external_email)).not.toHaveBeenCalled();
+
+    seed_known_preferences();
+    await execute_external_send(email);
+
+    expect(vi.mocked(send_external_email)).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends a password-protected message while Require encryption is unknown", async () => {
+    localStorage.removeItem(PREFERENCES_CACHE_KEY);
+
+    await execute_external_send({
+      to: ["outsider@example.com"],
+      subject: "External subject",
+      body: "External body",
+      secure_external: true,
+      expiry_password: "Correct-Horse-Battery-9",
+    });
+
+    expect(vi.mocked(send_external_email)).toHaveBeenCalledTimes(1);
   });
 
   it("still reports success when the sent copy attachment upload fails", async () => {

@@ -36,6 +36,7 @@ import {
   type UndoCancelResult,
 } from "./undo_send_manager";
 import { type QueueEmailRequest } from "./api/undo_send";
+import { assert_encryption_setting_known } from "./send_encryption_setting";
 import { array_to_base64 } from "./crypto/envelope";
 import { build_sent_encryption_evidence } from "./crypto/sent_encryption_evidence";
 import {
@@ -687,6 +688,12 @@ async function prepare_email_with_plans(
           attachments: all_attachments,
           is_plain_text: email.is_plain_text,
         });
+
+  assert_encryption_setting_known({
+    outside_recipients,
+    client_copies,
+    require_encryption: email.encryption_options?.require_encryption,
+  });
 
   const internal_email: QueuedEmailInternal = {
     id: crypto.randomUUID(),

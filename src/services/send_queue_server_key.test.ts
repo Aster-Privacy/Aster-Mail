@@ -64,12 +64,18 @@ vi.mock("./undo_send_manager", () => ({
 
 import { queue_email_to_server } from "./send_queue";
 
+import { seed_known_preferences } from "@/tests/known_preferences";
+
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function sent_request(): Record<string, unknown> {
   return h.queue_email.mock.calls[0]![0] as Record<string, unknown>;
 }
+
+beforeEach(() => {
+  seed_known_preferences();
+});
 
 describe("queue_email_to_server retry key", () => {
   beforeEach(() => {

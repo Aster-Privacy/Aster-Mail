@@ -42,6 +42,7 @@ import {
   SELF_COPY_REQUIRED_CODE,
   SelfCopyRequiredError,
 } from "./send_private_bcc";
+import { assert_encryption_setting_known } from "./send_encryption_setting";
 import { attachment_first_contacts } from "./unconfirmed_recipient_keys";
 import { read_self_addresses } from "./own_address_registry";
 import { create_sent_envelope } from "./send_queue_envelope";
@@ -279,6 +280,12 @@ async function execute_send_with_plans(
           attachments: all_attachments,
           is_plain_text: email.is_plain_text,
         });
+
+  assert_encryption_setting_known({
+    outside_recipients,
+    client_copies,
+    require_encryption: email.encryption_options?.require_encryption,
+  });
 
   if (
     !is_encrypted &&
@@ -802,6 +809,13 @@ export async function execute_external_send(
           attachments: smtp_attachments,
           is_plain_text: email.is_plain_text,
         });
+
+  assert_encryption_setting_known({
+    outside_recipients: all_recipients,
+    client_copies,
+    require_encryption: encryption_opts?.require_encryption,
+    is_password_protected: is_secure_external,
+  });
 
   const ephemeral_subject = is_secure_external
     ? "[secure message]"
