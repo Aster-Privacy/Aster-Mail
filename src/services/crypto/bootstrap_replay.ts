@@ -563,6 +563,7 @@ export async function claim_bootstrap(
   message_id: string,
   sender_verified = true,
   opened_prekey?: string,
+  record = true,
 ): Promise<BootstrapClaim> {
   const sender = sender_email.trim().toLowerCase();
 
@@ -614,13 +615,13 @@ export async function claim_bootstrap(
         filter_keys,
       );
 
-      if (outcome.changed) {
+      if (outcome.changed && record) {
         await write_contact_entry(BOOTSTRAP_SEEN_PREFIX, slot, outcome.record);
       }
 
       if (!same_owner()) return "unknown";
 
-      if (outcome.shared !== null) {
+      if (outcome.shared !== null && record) {
         queue_bootstrap_seen(sender, key, outcome.shared);
       }
 

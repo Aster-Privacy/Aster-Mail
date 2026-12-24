@@ -21,6 +21,7 @@
 import type { SerializedState } from "./double_ratchet";
 
 import { array_to_base64 } from "./base64";
+import { reached_field, read_reached_chains } from "./ratchet_reached_chains";
 
 export type StoredRatchetState = SerializedState & {
   write_revision?: number;
@@ -91,5 +92,9 @@ export function stamp_of_write(stamp: RatchetWriteStamp): string {
 }
 
 export function without_revision(stored: StoredRatchetState): SerializedState {
-  return { state: stored.state, conversation_id: stored.conversation_id };
+  return {
+    state: stored.state,
+    conversation_id: stored.conversation_id,
+    ...reached_field(read_reached_chains(stored.reached_chains)),
+  };
 }

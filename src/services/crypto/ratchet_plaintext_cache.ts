@@ -70,6 +70,8 @@ interface CachedPlaintext {
   first_seen?: number;
   claimed?: boolean;
   undecided?: boolean;
+  unsettled?: boolean;
+  session_bound?: boolean;
   weak_session?: number;
 }
 
@@ -79,6 +81,8 @@ export interface CachedOpening {
   sent_at?: number;
   server_sent_at?: number;
   undecided?: boolean;
+  unsettled?: boolean;
+  session_bound?: boolean;
   weak_session?: number;
   sender_confirmed?: boolean;
 }
@@ -89,6 +93,8 @@ export interface CachedOpeningState {
   sent_at: number | undefined;
   server_sent_at: number | undefined;
   undecided?: boolean;
+  unsettled?: boolean;
+  session_bound?: boolean;
   weak_session?: number;
 }
 
@@ -107,6 +113,10 @@ function opening_fields(opening: CachedOpening): CachedOpening {
     ...(opening.downgraded ? { downgraded: true } : {}),
     ...(opening.account_unbound ? { account_unbound: true } : {}),
     ...(opening.undecided ? { undecided: true } : {}),
+    ...(opening.unsettled ? { unsettled: true } : {}),
+    ...(opening.unsettled && opening.session_bound
+      ? { session_bound: true }
+      : {}),
     ...(opening.weak_session !== undefined
       ? { weak_session: opening.weak_session }
       : {}),
@@ -571,6 +581,15 @@ function next_written_entry(
         ...(opening.undecided || heir.undecided === true
           ? { undecided: true }
           : {}),
+        ...(opening.unsettled ||
+        (heir.unsettled === true && !opening.sender_confirmed)
+          ? {
+              unsettled: true,
+              session_bound: opening.unsettled
+                ? opening.session_bound
+                : heir.session_bound,
+            }
+          : {}),
         weak_session: heir.weak_session ?? opening.weak_session,
         ...(valid_sent_at(heir.sent_at) !== undefined
           ? { sent_at: heir.sent_at, server_sent_at: heir.server_sent_at }
@@ -694,6 +713,8 @@ export async function read_cached_opening(
       downgraded: found.entry.downgraded === true,
       account_unbound: found.entry.account_unbound === true,
       ...(found.entry.undecided === true ? { undecided: true } : {}),
+      ...(found.entry.unsettled === true ? { unsettled: true } : {}),
+      ...(found.entry.session_bound === true ? { session_bound: true } : {}),
       ...(found.entry.weak_session !== undefined
         ? { weak_session: found.entry.weak_session }
         : {}),
@@ -728,6 +749,42 @@ export async function mark_cached_downgraded(
         downgraded: true,
         unconfirmed_sender: true,
       };
+
+      if (
+        await swap_entry(found.scope, found.key, message_id, found.entry, next)
+      ) {
+        return;
+      }
+    }
+  } catch {
+    return;
+  }
+}
+
+export async function mark_cached_unproven(
+  message_id: string,
+  binding: PlaintextBinding,
+): Promise<void> {
+  if (!message_id) return;
+  try {
+    for (let attempt = 0; attempt < SWAP_ATTEMPTS; attempt += 1) {
+      const found = await read_entry(message_id);
+
+      if (!found || is_foreign_entry(found.entry, binding)) return;
+
+      mark_unauthenticated_plaintext(found.entry.plaintext, message_id);
+
+      const next: CachedPlaintext = {
+        ...found.entry,
+        unauthenticated: true,
+        undecided: true,
+      };
+
+      delete next.unsettled;
+      delete next.session_bound;
+      delete next.sender_identity_key;
+      delete next.delivery;
+      delete next.position;
 
       if (
         await swap_entry(found.scope, found.key, message_id, found.entry, next)

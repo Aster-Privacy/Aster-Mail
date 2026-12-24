@@ -35,6 +35,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const hoisted = vi.hoisted(() => ({
   calls: [] as string[],
+  clear_held_openings: vi.fn(),
   list_rules: vi.fn(),
   get_referral_info: vi.fn(),
 }));
@@ -68,6 +69,10 @@ vi.mock("@/services/crypto/ratchet_verification_status", () => ({
   clear_ratchet_verification_status: record(
     "clear_ratchet_verification_status",
   ),
+}));
+
+vi.mock("@/services/crypto/session_opening_record", () => ({
+  clear_held_openings: hoisted.clear_held_openings,
 }));
 
 vi.mock("@/services/crypto/handshake_version_memory", () => ({
@@ -275,6 +280,13 @@ describe("clearing account state held in memory", () => {
       "clear_recipient_classification_cache",
       "reset_account_key_capabilities_cache",
     ]);
+  });
+
+  it("forgets message openings that were not saved yet", () => {
+    hoisted.clear_held_openings.mockClear();
+    clear_account_memory_stores();
+
+    expect(hoisted.clear_held_openings).toHaveBeenCalledTimes(1);
   });
 
   it("drops stashed messages that were waiting to send", () => {

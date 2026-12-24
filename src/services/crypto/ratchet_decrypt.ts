@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { RatchetEnvelope, RatchetRecipientData } from "./ratchet_types";
+
 import { address_receiver_key_sets } from "./address_identity_entry";
 import { is_own_address_identity_key } from "./address_sender_identity";
 import { base64_to_array, canonical_base64_to_array } from "./base64";
@@ -66,6 +68,14 @@ import { is_owner_pin_satisfied } from "./owner_pin_gate";
 import { is_replaced_key } from "./retired_identity_keys";
 import { delivered, track_delivery } from "./ratchet_repeated_delivery";
 import { bind_delivery, bind_position } from "./delivery_log";
+import { open_as_one_item } from "./session_opening_record";
+import {
+  opening_marks,
+  session_opening,
+  unproven_opening,
+  type RatchetSessionPlaintext,
+  type RecoveredLanePlaintext,
+} from "./ratchet_session_plaintext";
 import {
   record_bound_opening,
   settle_answered_floor,
@@ -92,6 +102,7 @@ import {
 import { escrow_and_strip_lanes } from "./ratchet_lane_strip";
 import { note_escrow_sender, settle_escrow_marks } from "./escrow_marks";
 import { held_escrow, opening_undecided } from "./undecided_openings";
+import { escrow_settled, settles_opening } from "./unsettled_openings";
 import { note_opening_claim } from "./opening_claims";
 import { recovery_lane_verdict } from "./recovery_lane_trust";
 import { lane_commitment, settle_lane_pin } from "./ratchet_lane_commitment";
@@ -112,22 +123,29 @@ import {
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
+import {
+  open_held_session,
+  snapshot_ratchet_state,
+} from "./ratchet_held_session";
+import { reached_under_session } from "./ratchet_reached_chains";
 import { record_received_chain } from "./ratchet_received_chains";
 import { attempt_digest } from "./ratchet_skipped_keys";
 import { same_point_x } from "./p256_point_form";
 import {
+  FloorUnsettledError,
+  is_below_receive_floor,
+  open_and_settle_floor,
+  opened_below_receive_floor,
+  was_opened_below_floor,
+} from "./ratchet_receive_floor";
+import {
   archived_session_supersedes,
   merge_skipped_message_keys,
   seen_chains,
-  server_replacement_supersedes,
-  server_session_predates,
   shares_session_sender,
 } from "./ratchet_state_merge";
-import {
-  load_ratchet_from_server,
-  sync_ratchet_to_server,
-} from "./ratchet_sync";
-import type { RatchetEnvelope, RatchetRecipientData } from "./ratchet_types";
+import { load_usable_server_session } from "./ratchet_server_session";
+import { sync_ratchet_to_server } from "./ratchet_sync";
 import { adopt_refreshed_vault, fetch_refreshed_vault } from "./vault_refresh";
 import { recover_ratchet_keys_from_history } from "./vault_key_recovery";
 import { is_authenticated_ratchet_enforced } from "./crypto_enforcement_policy";
@@ -136,7 +154,6 @@ import { is_transient_decrypt_error } from "./decrypt_readiness";
 import {
   standing_confirms,
   standing_is_retired,
-  type SenderKeyStanding,
 } from "./sender_key_retirement";
 import {
   authenticate_sender_identity,
@@ -358,21 +375,6 @@ async function prefer_escrowed_plaintext(
   return escrowed;
 }
 
-interface RatchetSessionPlaintext {
-  plaintext: string;
-  unauthenticated?: boolean;
-  sender_identity_key: string | null;
-  archived: boolean;
-  weak_bootstrap: boolean;
-  account_unbound: boolean;
-  first_contact: boolean;
-  key_standing?: SenderKeyStanding;
-  session_bound?: boolean;
-  session_created_at?: number;
-  lane?: boolean;
-  lane_sender?: string;
-}
-
 async function sender_continuity(
   our_email: string,
   sender_email: string,
@@ -460,11 +462,7 @@ async function is_weak_bootstrap_session(
 }
 
 type OwnerClaimStanding =
-  | "none"
-  | "matched"
-  | "outdated"
-  | "refused"
-  | "unknown";
+  "none" | "matched" | "outdated" | "refused" | "unknown";
 
 async function owner_claim_standing(
   data: RatchetRecipientData | null,
@@ -563,7 +561,15 @@ async function settle_cached_plaintext(
 
   if (
     is_unconfirmed_sender_plaintext(plaintext, dedupe_key) &&
-    !is_unauthenticated_plaintext(plaintext, dedupe_key)
+    !is_unauthenticated_plaintext(plaintext, dedupe_key) &&
+    (await settles_opening(
+      opening,
+      data,
+      plaintext,
+      dedupe_key,
+      message_id,
+      binding,
+    ))
   ) {
     const judged_key = await get_cached_ratchet_sender_key(dedupe_key, binding);
     const continuity = judged_key
@@ -609,6 +615,7 @@ async function settle_cached_plaintext(
         judged_key,
         { sender_confirmed: true },
       );
+      escrow_settled(opening, plaintext, dedupe_key, message_id, binding);
     }
   }
 
@@ -802,6 +809,7 @@ async function attempt_ratchet_decrypt(
       const proven = !lane_plaintext && continuity === "known";
       const unconfirmed_sender =
         standing !== "clean" ||
+        decrypted.unsettled === true ||
         directory_unconfirmed ||
         (from_escrow
           ? is_unconfirmed_sender_plaintext(plaintext, dedupe_key)
@@ -813,9 +821,7 @@ async function attempt_ratchet_decrypt(
         account_unbound: decrypted.account_unbound,
         sent_at: opened_at,
         server_sent_at,
-        ...(decrypted.weak_bootstrap
-          ? { weak_session: decrypted.session_created_at }
-          : {}),
+        ...opening_marks(decrypted),
       };
 
       if (downgraded) {
@@ -877,7 +883,7 @@ async function attempt_ratchet_decrypt(
           opening,
         );
         void escrow_and_strip_lanes(
-          message_id,
+          decrypted.unsettled ? undefined : message_id,
           dedupe_key,
           plaintext,
           binding,
@@ -1197,16 +1203,6 @@ function recovery_lane_key_candidates(
   return candidates;
 }
 
-interface RecoveredLanePlaintext {
-  plaintext: string;
-  binding: RecoveryLaneBinding;
-  opened_with: string;
-  conversation_id: string;
-  snonce: string;
-  sent_at: number;
-  committed: boolean;
-}
-
 async function try_recovery_lanes(
   data: RatchetRecipientData,
   conversation_ids: string[],
@@ -1494,14 +1490,6 @@ async function init_receiver_from_bootstrap(
   return ratchet;
 }
 
-async function snapshot_ratchet_state(
-  ratchet: DoubleRatchet,
-): Promise<SerializedState> {
-  return JSON.parse(
-    JSON.stringify(await ratchet.serialize()),
-  ) as SerializedState;
-}
-
 async function carry_forward_skipped_keys(
   ratchet: DoubleRatchet,
   previous: SerializedState,
@@ -1527,6 +1515,7 @@ async function carry_forward_skipped_keys(
   );
 
   ratchet.adopt_state(current);
+  ratchet.learn_reached_chains(reached_under_session(previous, current.state));
 }
 
 async function bootstrap_may_replace_session(
@@ -1598,16 +1587,23 @@ async function decrypt_ratchet_for_recipient(
   sent_at?: number,
 ): Promise<RatchetSessionPlaintext | null> {
   const first_contact_key = { value: null as string | null };
-  const opened = await open_ratchet_for_recipient(
-    our_email,
-    account_email,
+  const opened = await open_as_one_item(
     sender_email,
     data,
-    sender_identity_key,
-    vault,
     message_key,
-    sent_at,
-    first_contact_key,
+    (repeated) =>
+      open_ratchet_for_recipient(
+        our_email,
+        account_email,
+        sender_email,
+        data,
+        sender_identity_key,
+        vault,
+        message_key,
+        sent_at,
+        first_contact_key,
+        repeated,
+      ),
   );
 
   if (
@@ -1638,6 +1634,7 @@ async function open_ratchet_for_recipient(
   message_key: string,
   sent_at: number | undefined,
   first_contact_key: { value: string | null },
+  repeated: boolean,
 ): Promise<RatchetSessionPlaintext | null> {
   const key_sets = receiver_key_sets(vault, our_email);
 
@@ -1664,7 +1661,7 @@ async function open_ratchet_for_recipient(
 
   const conversation_id = await derive_conversation_id(our_email, sender_email);
 
-  const is_first_chain_bootstrap = !!data.ephemeral_key;
+  const may_bootstrap_again = !!data.ephemeral_key && !repeated;
 
   const message: EncryptedMessage = {
     header: data.header,
@@ -1690,6 +1687,7 @@ async function open_ratchet_for_recipient(
     "loaded";
   let identity_status: SenderIdentityStatus = "unverified";
   let first_contact = false;
+  let below_floor = false;
 
   let plaintext: string | null = null;
   let bootstrap_primary = false;
@@ -1709,6 +1707,7 @@ async function open_ratchet_for_recipient(
     );
   };
   const bootstrap_seen: { claim: BootstrapClaim | null } = { claim: null };
+  const repeat_opening: [string, DoubleRatchet][] = [];
 
   const claim_opened_bootstrap = async (): Promise<boolean> => {
     if (ratchet_origin !== "bootstrap" || plaintext === null) return true;
@@ -1720,28 +1719,42 @@ async function open_ratchet_for_recipient(
       message_key,
       identity_status === "verified",
       bootstrap_prekey,
+      !repeated,
     );
-    void note_opening_claim(
-      message_key,
-      bootstrap_seen.claim,
-      `${sender_email}:${data.ephemeral_key ?? ""}`,
-    );
+    if (!repeated) {
+      void note_opening_claim(
+        message_key,
+        bootstrap_seen.claim,
+        `${sender_email}:${data.ephemeral_key ?? ""}`,
+      );
+    }
 
-    if (bootstrap_seen.claim !== "replayed") return true;
+    const replayed = bootstrap_seen.claim === "replayed";
+
+    if (!replayed && !repeated) return true;
+    if (!replayed) repeat_opening.push([plaintext, ratchet!]);
 
     plaintext = null;
     ratchet = null;
     ratchet_origin = "loaded";
 
-    return false;
+    return !replayed;
   };
 
-  if (ratchet) {
+  if (ratchet && !repeated) {
     try {
       plaintext = await ratchet.decrypt(message);
     } catch (caught) {
       note_session_decrypt_failure(message_key, caught);
       plaintext = null;
+    }
+
+    if (plaintext !== null && loaded_snapshot) {
+      below_floor = opened_below_receive_floor(
+        loaded_snapshot,
+        await snapshot_ratchet_state(ratchet),
+        message.header,
+      );
     }
   }
 
@@ -1783,15 +1796,28 @@ async function open_ratchet_for_recipient(
     const identity_unverified =
       is_authenticated_ratchet_enforced() && identity_status === "mismatch";
 
-    for (const archived of await load_archived_ratchet_states(
-      conversation_id,
-    ).catch(() => [])) {
+    let archived_before: SerializedState | null = null;
+
+    for (const archived of repeated
+      ? []
+      : await load_archived_ratchet_states(conversation_id).catch(() => [])) {
       try {
-        plaintext = await archived.decrypt(message);
+        archived_before = await snapshot_ratchet_state(archived);
+        const opened = await open_and_settle_floor(
+          archived,
+          archived_before,
+          message,
+          loaded_snapshot,
+          false,
+        );
+
+        below_floor = opened.below_floor;
+        plaintext = opened.text;
         ratchet = archived;
         ratchet_origin = "archived";
         break;
       } catch (caught) {
+        if (caught instanceof FloorUnsettledError) throw caught;
         note_session_decrypt_failure(message_key, caught);
         ignore_error(
           "services/crypto/ratchet_decrypt:archived_state_fallback",
@@ -1877,10 +1903,10 @@ async function open_ratchet_for_recipient(
       const archived_snapshot = await snapshot_ratchet_state(ratchet!);
 
       if (archived_session_supersedes(archived_snapshot, loaded_snapshot)) {
-        if (loaded_snapshot) {
-          await archive_ratchet_state(loaded_snapshot);
-        }
-
+        await archive_ratchet_state(archived_before!, {
+          replaces: loaded_snapshot,
+          promoted: archived_snapshot,
+        });
         await save_ratchet_state(ratchet!);
       } else {
         await archive_ratchet_state(archived_snapshot);
@@ -1889,14 +1915,10 @@ async function open_ratchet_for_recipient(
       await settle_answered_floor(sender_email, ratchet!);
 
       return {
-        plaintext,
-        sender_identity_key: ratchet!.get_remote_identity_key(),
+        ...session_opening(ratchet!, plaintext),
         archived: true,
-        weak_bootstrap: ratchet!.is_weak_bootstrap(),
-        account_unbound: ratchet!.is_account_unbound(),
-        session_created_at: ratchet!.get_created_at(),
         first_contact,
-        session_bound: ratchet!.is_session_bound(),
+        below_floor,
       };
     }
 
@@ -1924,42 +1946,29 @@ async function open_ratchet_for_recipient(
       throw new Error("Opening message was already used");
     }
 
-    if (plaintext === null || !ratchet) {
-      const server_sync_key = await get_sync_encryption_key();
+    if (!repeated && (plaintext === null || !ratchet)) {
+      const server_session = await load_usable_server_session(
+        conversation_id,
+        loaded_snapshot,
+      );
 
-      if (server_sync_key) {
+      if (server_session) {
         try {
-          const server_state = await load_ratchet_from_server(
-            conversation_id,
-            server_sync_key,
+          const opened = await open_and_settle_floor(
+            server_session.ratchet,
+            server_session.snapshot,
+            message,
+            loaded_snapshot,
+            true,
           );
 
-          const server_snapshot = server_state
-            ? await snapshot_ratchet_state(server_state.ratchet)
-            : null;
-          const server_older =
-            server_snapshot !== null &&
-            server_session_predates(server_snapshot, loaded_snapshot);
-
-          if (
-            server_state &&
-            server_snapshot &&
-            (server_older ||
-              server_replacement_supersedes(server_snapshot, loaded_snapshot))
-          ) {
-            try {
-              plaintext = await server_state.ratchet.decrypt(message);
-              ratchet = server_state.ratchet;
-              ratchet_origin = server_older ? "archived" : "replacement";
-            } catch (caught) {
-              note_session_decrypt_failure(message_key, caught);
-            }
-          }
+          below_floor = opened.below_floor;
+          plaintext = opened.text;
+          ratchet = server_session.ratchet;
+          ratchet_origin = server_session.origin;
         } catch (caught) {
-          ignore_error(
-            "services/crypto/ratchet_decrypt:open_ratchet_for_recipient",
-            caught,
-          );
+          if (caught instanceof FloorUnsettledError) throw caught;
+          note_session_decrypt_failure(message_key, caught);
         }
       }
     }
@@ -1969,18 +1978,14 @@ async function open_ratchet_for_recipient(
       await settle_answered_floor(sender_email, ratchet);
 
       return {
-        plaintext,
-        sender_identity_key: ratchet.get_remote_identity_key(),
+        ...session_opening(ratchet, plaintext),
         archived: true,
-        weak_bootstrap: ratchet.is_weak_bootstrap(),
-        account_unbound: ratchet.is_account_unbound(),
-        session_created_at: ratchet.get_created_at(),
         first_contact,
-        session_bound: ratchet.is_session_bound(),
+        below_floor,
       };
     }
 
-    if ((plaintext === null || !ratchet) && is_first_chain_bootstrap) {
+    if ((plaintext === null || !ratchet) && may_bootstrap_again) {
       const refreshed = await fetch_refreshed_vault();
 
       if (refreshed) {
@@ -2004,7 +2009,7 @@ async function open_ratchet_for_recipient(
       }
     }
 
-    if ((plaintext === null || !ratchet) && is_first_chain_bootstrap) {
+    if ((plaintext === null || !ratchet) && may_bootstrap_again) {
       const recovered_vault = await recover_ratchet_keys_from_history();
 
       if (recovered_vault) {
@@ -2031,7 +2036,11 @@ async function open_ratchet_for_recipient(
       throw new Error("Opening message was already used");
     }
 
-    if ((plaintext === null || !ratchet) && identity_status === "verified") {
+    if (
+      !repeated &&
+      (plaintext === null || !ratchet) &&
+      identity_status === "verified"
+    ) {
       const peer_session = await decrypt_with_peer_session(
         conversation_id,
         sender_identity_key,
@@ -2054,14 +2063,10 @@ async function open_ratchet_for_recipient(
         }
 
         return {
-          plaintext: peer_session.plaintext,
+          ...session_opening(peer_session.ratchet, peer_session.plaintext),
           sender_identity_key: peer_session.peer_identity_key,
-          archived: false,
-          weak_bootstrap: peer_session.ratchet.is_weak_bootstrap(),
-          account_unbound: peer_session.ratchet.is_account_unbound(),
-          session_created_at: peer_session.ratchet.get_created_at(),
           first_contact,
-          session_bound: peer_session.ratchet.is_session_bound(),
+          below_floor: was_opened_below_floor(peer_session.ratchet),
         };
       }
     }
@@ -2072,6 +2077,35 @@ async function open_ratchet_for_recipient(
     }
 
     if (plaintext === null || !ratchet) {
+      const reopened =
+        repeat_opening[0] ??
+        (repeated
+          ? await open_held_session(conversation_id, loaded_ratchet, message)
+          : null);
+
+      if (reopened) return unproven_opening(...reopened, message_key);
+
+      const lane_opening = (
+        opened: RecoveredLanePlaintext,
+        opened_vault: EncryptedVault,
+      ) =>
+        trusted_lane_plaintext(
+          opened,
+          prior_continuity,
+          sender_email,
+          sender_identity_key,
+          message_key,
+          lane_account_unbound(data, opened_vault, opened, loaded_ratchet),
+          sent_at,
+          is_own_session_sender(
+            our_email,
+            sender_email,
+            sender_identity_key,
+            opened_vault,
+          ),
+          loaded_ratchet,
+          repeated,
+        );
       const lane_conversation_ids =
         data.recovery && identity_status === "verified"
           ? [
@@ -2091,22 +2125,7 @@ async function open_ratchet_for_recipient(
       );
 
       if (recovered !== null) {
-        return trusted_lane_plaintext(
-          recovered,
-          prior_continuity,
-          sender_email,
-          sender_identity_key,
-          message_key,
-          lane_account_unbound(data, vault, recovered, loaded_ratchet),
-          sent_at,
-          is_own_session_sender(
-            our_email,
-            sender_email,
-            sender_identity_key,
-            vault,
-          ),
-          loaded_ratchet,
-        );
+        return lane_opening(recovered, vault);
       }
 
       if (data.recovery) {
@@ -2124,34 +2143,12 @@ async function open_ratchet_for_recipient(
           if (recovered_refreshed !== null) {
             await adopt_refreshed_vault(refreshed);
 
-            return trusted_lane_plaintext(
-              recovered_refreshed,
-              prior_continuity,
-              sender_email,
-              sender_identity_key,
-              message_key,
-              lane_account_unbound(
-                data,
-                refreshed.vault,
-                recovered_refreshed,
-                loaded_ratchet,
-              ),
-              sent_at,
-              is_own_session_sender(
-                our_email,
-                sender_email,
-                sender_identity_key,
-                refreshed.vault,
-              ),
-              loaded_ratchet,
-            );
+            return lane_opening(recovered_refreshed, refreshed.vault);
           }
         }
       }
 
-      if (last_error) {
-        throw last_error;
-      }
+      if (last_error) throw last_error;
 
       return null;
     }
@@ -2193,15 +2190,12 @@ async function open_ratchet_for_recipient(
     }
 
     return {
-      plaintext,
-      sender_identity_key: ratchet.get_remote_identity_key(),
-      archived: false,
-      weak_bootstrap: ratchet.is_weak_bootstrap(),
-      account_unbound: ratchet.is_account_unbound(),
-      session_created_at: ratchet.get_created_at(),
+      ...session_opening(ratchet, plaintext),
       first_contact,
       key_standing,
-      session_bound: ratchet.is_session_bound(),
+      below_floor:
+        bootstrap_seen.claim === "first" &&
+        is_below_receive_floor(loaded_snapshot, message.header),
     };
   }
 
@@ -2283,35 +2277,14 @@ async function open_ratchet_for_recipient(
   await settle_answered_floor(sender_email, ratchet);
 
   return {
-    plaintext,
-    sender_identity_key: ratchet.get_remote_identity_key(),
-    archived: false,
-    weak_bootstrap: ratchet.is_weak_bootstrap(),
-    account_unbound: ratchet.is_account_unbound(),
-    session_created_at: ratchet.get_created_at(),
+    ...session_opening(ratchet, plaintext),
     first_contact,
     key_standing,
-    session_bound: ratchet.is_session_bound(),
-  };
-}
-
-function unproven_opening(
-  plaintext: string,
-  ratchet: DoubleRatchet,
-  message_key: string,
-): RatchetSessionPlaintext {
-  record_message_sender_identity(message_key, "unverified");
-  mark_unauthenticated_plaintext(plaintext, message_key);
-
-  return {
-    plaintext,
-    unauthenticated: true,
-    sender_identity_key: null,
-    archived: false,
-    weak_bootstrap: ratchet.is_weak_bootstrap(),
-    account_unbound: ratchet.is_account_unbound(),
-    session_created_at: ratchet.get_created_at(),
-    first_contact: false,
+    current_session: ratchet_origin === "loaded",
+    starts_session:
+      bootstrap_seen.claim === "first" &&
+      !is_below_receive_floor(loaded_snapshot, message.header),
+    below_floor,
   };
 }
 
@@ -2338,6 +2311,7 @@ async function trusted_lane_plaintext(
   sent_at: number | undefined,
   own_sender: boolean,
   session: DoubleRatchet | null,
+  repeated: boolean,
 ): Promise<RatchetSessionPlaintext> {
   const pin_id = sender_email.trim().toLowerCase();
   const verdict = recovery_lane_verdict({
@@ -2345,13 +2319,15 @@ async function trusted_lane_plaintext(
     freshness:
       recovered.binding === "none"
         ? "unknown"
-        : await claim_lane_nonce(
-            pin_id,
-            recovered.conversation_id,
-            recovered.snonce,
-            message_key,
-            recovered.sent_at,
-          ),
+        : repeated
+          ? "replayed"
+          : await claim_lane_nonce(
+              pin_id,
+              recovered.conversation_id,
+              recovered.snonce,
+              message_key,
+              recovered.sent_at,
+            ),
     continuity,
     user_confirmed: await is_identity_confirmed_by_user(
       pin_id,

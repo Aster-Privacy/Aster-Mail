@@ -18,21 +18,32 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { SerializedState } from "@/services/crypto/double_ratchet";
+import type {
+  DoubleRatchet,
+  SerializedState,
+} from "@/services/crypto/double_ratchet";
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
+  failing_read: null as string | null,
 }));
 
 vi.mock("@/services/crypto/encrypted_storage", async () => ({
   ...(
     await import("@/tests/fixtures/storage_name_support")
   ).storage_name_support(h.store),
-  encrypted_get: vi.fn(async (key: string) =>
-    h.store.has(key) ? JSON.parse(JSON.stringify(h.store.get(key))) : undefined,
-  ),
+  encrypted_get: vi.fn(async (key: string) => {
+    if (h.failing_read === key) {
+      h.failing_read = null;
+      throw new Error("storage closed");
+    }
+
+    return h.store.has(key)
+      ? JSON.parse(JSON.stringify(h.store.get(key)))
+      : undefined;
+  }),
   encrypted_set: vi.fn(async (key: string, value: unknown) => {
     h.store.set(key, JSON.parse(JSON.stringify(value)));
   }),
@@ -75,6 +86,7 @@ import {
   load_ratchet_state,
   prune_ratchet_archives,
   read_ratchet_index,
+  save_ratchet_state,
 } from "@/services/crypto/ratchet_state_store";
 import {
   RATCHET_STATE_PREFIX,
@@ -295,6 +307,27 @@ describe("archived ratchet state expiry", () => {
     expect(await loaded_tags()).toEqual(["root-a", "root-d"]);
   });
 
+  it("keeps pending keys while the sender changes keys several times", async () => {
+    const finished = make_state("b");
+    const receiving = ["a", "c", "d"].map((tag) => {
+      const session = make_state(tag);
+
+      session.state.chain_key_recv = `chain-${tag}`;
+
+      return session;
+    });
+
+    await archive_ratchet_state(receiving[0]);
+    await archive_ratchet_state(finished);
+    await archive_ratchet_state(receiving[1]);
+
+    expect(await loaded_tags()).toEqual(["root-a", "root-c"]);
+
+    await archive_ratchet_state(receiving[2]);
+
+    expect(await loaded_tags()).toEqual(["root-c", "root-d"]);
+  });
+
   it("deletes an expired archive of an untouched conversation on the scheduled sweep", async () => {
     h.store.set("ratchet_conversation_index_user-1", [CONVERSATION]);
     await archive_ratchet_state(make_state("a"));
@@ -363,5 +396,41 @@ describe("archived ratchet state expiry", () => {
       "conversation_id",
       "state",
     ]);
+  });
+});
+
+describe("an archive that cannot be read while its session is saved", () => {
+  beforeEach(() => {
+    h.store.clear();
+    h.failing_read = null;
+  });
+
+  it("stays whole until a later save has read it", async () => {
+    const session = make_state("a", 1);
+    const reached_chains = [{ dh_public: "chain-a", from: 0, to: 4 }];
+    const learned = vi.fn();
+    const ratchet = {
+      serialize: async () => session,
+      learn_reached_chains: learned,
+    } as unknown as DoubleRatchet;
+
+    await write_raw([{ ...session, reached_chains, archived_at: Date.now() }]);
+
+    const archive_key = [...h.store].find(([, value]) =>
+      Array.isArray(value),
+    )![0];
+    const before = JSON.stringify(h.store.get(archive_key));
+
+    h.failing_read = archive_key;
+    await save_ratchet_state(ratchet);
+
+    expect(h.failing_read).toBeNull();
+    expect(JSON.stringify(h.store.get(archive_key))).toBe(before);
+    expect(learned).not.toHaveBeenCalled();
+
+    await save_ratchet_state(ratchet);
+
+    expect(learned).toHaveBeenLastCalledWith(reached_chains);
+    expect((await read_raw())?.length ?? 0).toBe(0);
   });
 });

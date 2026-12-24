@@ -64,7 +64,10 @@ import {
   resolve_username_for_key_lookup,
 } from "./send_queue_recipients";
 import { is_internal_recipient } from "./recipient_classification";
-import { RatchetLookupUnavailableError } from "./crypto/ratchet_lookup_outcome";
+import {
+  RatchetArchiveUnavailableError,
+  RatchetLookupUnavailableError,
+} from "./crypto/ratchet_lookup_outcome";
 import {
   LaneKeyRecordRefusedError,
   PublishedEntryMissingError,
@@ -161,6 +164,13 @@ function map_ratchet_error(err: unknown): unknown {
     return create_error(
       "encryption_failed",
       get_active_translations().errors.conversation_state_unconfirmed,
+    );
+  }
+
+  if (err instanceof RatchetArchiveUnavailableError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.conversation_state_storage_failed,
     );
   }
 

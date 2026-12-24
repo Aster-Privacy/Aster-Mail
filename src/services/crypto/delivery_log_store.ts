@@ -24,6 +24,7 @@ import {
   read_contact_entry,
   with_contact_lock,
   write_contact_entry,
+  type ContactSlot,
 } from "./contact_entries";
 import {
   DELIVERY_LOG_LOCAL_LIMIT,
@@ -43,6 +44,37 @@ export interface DeliveryLogChange<T> {
   changed: DeliveryEntry[];
 }
 
+async function read_merged_log(slot: ContactSlot) {
+  const read = await read_contact_entry<unknown>(
+    DELIVERY_LOG_PREFIX,
+    slot,
+    () => true,
+    (left, right) => merge_delivery_logs(left, right),
+  );
+  const entries = read_delivery_log(read.state === "found" ? read.value : null);
+  const vault = read_delivery_log(vault_delivery_log());
+
+  for (const entry of vault.values()) settle_delivery_entry(entries, entry);
+
+  return { state: read.state, entries, vault };
+}
+
+export async function logged_delivery_item(
+  key: string,
+): Promise<string | null> {
+  try {
+    const slot = await open_contact_as(DELIVERY_LOG_CONTACT, "external");
+
+    return await with_contact_lock(slot, async () => {
+      const { entries } = await read_merged_log(slot);
+
+      return entries.get(key)?.m ?? null;
+    });
+  } catch {
+    return null;
+  }
+}
+
 export async function with_delivery_log<T>(
   task: (entries: Map<string, DeliveryEntry>) => DeliveryLogChange<T>,
 ): Promise<T | null> {
@@ -50,22 +82,9 @@ export async function with_delivery_log<T>(
     const slot = await open_contact_as(DELIVERY_LOG_CONTACT, "external");
 
     return await with_contact_lock(slot, async () => {
-      const read = await read_contact_entry<unknown>(
-        DELIVERY_LOG_PREFIX,
-        slot,
-        () => true,
-        (left, right) => merge_delivery_logs(left, right),
-      );
-      const entries = read_delivery_log(
-        read.state === "found" ? read.value : null,
-      );
-
-      const vault = read_delivery_log(vault_delivery_log());
-
-      for (const entry of vault.values()) settle_delivery_entry(entries, entry);
-
+      const { state, entries, vault } = await read_merged_log(slot);
       const { result, changed } = task(entries);
-      const writable = read.state === "found" || read.state === "absent";
+      const writable = state === "found" || state === "absent";
 
       if (changed.length > 0 && writable) {
         await write_contact_entry(

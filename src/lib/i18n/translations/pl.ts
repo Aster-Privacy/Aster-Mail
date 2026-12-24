@@ -13480,6 +13480,8 @@ export const pl = {
       "Zapisanego klucza szyfrowania odbiorcy nie można odczytać na tym urządzeniu, więc wiadomość nie została wysłana. Aby ją wysłać, potwierdź klucz z tą osobą w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
     conversation_state_unconfirmed:
       "Nie udało się potwierdzić najnowszego stanu szyfrowania tej rozmowy, więc wiadomość nie została wysłana. Sprawdź połączenie i spróbuj ponownie. Wersja robocza została zapisana.",
+    conversation_state_storage_failed:
+      "Nie udało się odczytać lub zapisać stanu szyfrowania tej rozmowy na tym urządzeniu, więc wiadomość nie została wysłana. Wyślij ją ponownie. Wersja robocza została zapisana.",
     conversation_state_busy:
       "Inne okno lub urządzenie zaktualizowało tę rozmowę podczas wysyłania, więc wiadomość nie została wysłana. Wyślij ją ponownie. Wersja robocza została zapisana.",
     recipient_bundle_unreadable:

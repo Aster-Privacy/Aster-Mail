@@ -105,7 +105,10 @@ import { sync_ratchet_to_server, type RatchetSyncKey } from "./ratchet_sync";
 import { RATCHET_SYNC_SEALED_PREFIX } from "./storage_key_names";
 import { array_to_base64 } from "./base64";
 import { type DoubleRatchet } from "./double_ratchet";
-import { save_ratchet_state } from "./ratchet_state_store";
+import {
+  load_archived_ratchet_states,
+  save_ratchet_state,
+} from "./ratchet_state_store";
 import { run_serialized_for_conversation } from "./ratchet_conversation_queue";
 
 import { api_client } from "@/services/api/client";
@@ -330,6 +333,23 @@ describe("adopting the synced state before a send", () => {
       const ratchet = local_ratchet();
 
       await send_io.adopt_server_state_before_send(conv, ratchet);
+
+      expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+    });
+
+    it("merges a copy of the same sender when earlier sessions cannot be read", async () => {
+      vi.mocked(load_archived_ratchet_states).mockRejectedValue(
+        new Error("storage is unavailable"),
+      );
+      mock_get.mockResolvedValue(await server_copy(key, conv, 5));
+
+      const ratchet = local_ratchet();
+
+      try {
+        await send_io.adopt_server_state_before_send(conv, ratchet);
+      } finally {
+        vi.mocked(load_archived_ratchet_states).mockResolvedValue([]);
+      }
 
       expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
     });

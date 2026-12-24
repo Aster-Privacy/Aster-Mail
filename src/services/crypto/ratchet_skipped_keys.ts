@@ -74,6 +74,21 @@ export function skipped_key_id(key: SkippedMessageKey): string {
   return `${key.dh_public}:${key.message_number}`;
 }
 
+export function carry_replayed_marks(
+  keys: SkippedMessageKey[],
+  copies: SkippedMessageKey[],
+): SkippedMessageKey[] {
+  const marked = new Set(
+    copies.filter((key) => key.replayed).map(skipped_key_id),
+  );
+  const is_missing = (key: SkippedMessageKey): boolean =>
+    !key.replayed && marked.has(skipped_key_id(key));
+
+  return keys.some(is_missing)
+    ? keys.map((key) => (is_missing(key) ? { ...key, replayed: true } : key))
+    : keys;
+}
+
 export function clamp_skipped_timestamps(
   keys: SkippedMessageKey[],
   now: number,
@@ -122,6 +137,29 @@ export function prune_skipped_keys(
   const ordered = order_skipped_keys(fresh, state);
 
   return ordered.slice(Math.max(0, ordered.length - cap));
+}
+
+export function capped_key_ids(
+  before: SkippedMessageKey[],
+  after: ChainView & Pick<RatchetState, "skipped_message_keys">,
+  cap = MAX_TOTAL_SKIPPED_KEYS,
+): Set<string> {
+  const kept = after.skipped_message_keys ?? [];
+
+  if (kept.length < cap) return new Set();
+
+  const kept_ids = new Set(kept.map(skipped_key_id));
+  const missing = before.filter((key) => !kept_ids.has(skipped_key_id(key)));
+  const ordered = order_skipped_keys([...missing, ...kept], after).map(
+    skipped_key_id,
+  );
+
+  return new Set(
+    ordered.slice(
+      0,
+      ordered.findIndex((id) => kept_ids.has(id)),
+    ),
+  );
 }
 
 export function keep_existing_skipped_keys(

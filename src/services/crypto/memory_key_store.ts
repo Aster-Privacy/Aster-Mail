@@ -184,6 +184,7 @@ let derived_encryption_key: Uint8Array | null = null;
 let session_expire_unsubscribe: (() => void) | null = null;
 let keys_ready_listeners: Set<() => void> = new Set();
 let keys_ready_seen = false;
+let storage_keys_loaded = false;
 
 export interface VaultClearedEvent {
   same_owner: boolean;
@@ -451,6 +452,15 @@ function settle_account_key_load(): void {
 
   account_key_load_waiters = [];
   for (const resolve of waiters) resolve();
+}
+
+export function are_storage_keys_settled(): boolean {
+  return (
+    storage_keys_loaded &&
+    are_keys_ready() &&
+    !account_key_load_pending &&
+    account_key_load_generation === get_account_key_generation()
+  );
 }
 
 export function wait_for_account_key_load(timeout_ms: number): Promise<void> {
@@ -774,6 +784,7 @@ export async function store_vault_in_memory(
 
   if (derived_encryption_key) {
     await import_and_cache_derived_key(derived_encryption_key);
+    storage_keys_loaded = true;
     notify_keys_ready();
   }
 
@@ -888,6 +899,7 @@ function zero_passphrase_buffer(): void {
     derived_encryption_key = null;
   }
   keys_ready_seen = false;
+  storage_keys_loaded = false;
 }
 
 export function clear_vault_from_memory(

@@ -32,6 +32,7 @@ import { clear_cancel_password_cache } from "@/components/settings/billing/cance
 import { clear_all_pending_send_stashes } from "@/components/compose/pending_send_stash";
 import { clear_pending_toast_actions } from "@/components/toast/toast_action_router";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
+import { clear_held_openings } from "@/services/crypto/session_opening_record";
 import { clear_signed_handshake_drops } from "@/services/crypto/handshake_version_memory";
 import { clear_unsaved_handshake_markers } from "@/services/crypto/handshake_keys/downgrade_marker";
 import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
@@ -76,6 +77,7 @@ const ACCOUNT_MEMORY_CLEARERS: ReadonlyArray<() => void> = [
   () => clear_all_pending_send_stashes(),
   () => clear_pending_toast_actions(),
   () => clear_ratchet_verification_status(),
+  () => clear_held_openings(),
   () => clear_signed_handshake_drops(),
   () => clear_unsaved_handshake_markers(),
   () => clear_sender_identity_authentication_cache(),

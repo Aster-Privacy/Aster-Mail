@@ -45,7 +45,10 @@ import {
   type RecoveryLaneTranscript,
 } from "./ratchet_recovery_lane";
 import { seal_keyed_recovery_lane } from "./ratchet_recovery_lane_keyed";
-import { archive_session_left_by_merge } from "./ratchet_merge_archive";
+import {
+  archive_session_left_by_merge,
+  mark_server_copy,
+} from "./ratchet_merge_archive";
 import { merge_ratchet_states } from "./ratchet_state_merge";
 import { load_ratchet_state } from "./ratchet_state_store";
 import { run_serialized_for_conversation } from "./ratchet_conversation_queue";
@@ -205,14 +208,15 @@ export async function adopt_server_state_before_send(
 
     const local = await ratchet.serialize();
 
+    const server_copy = await mark_server_copy(local, server.state);
     const archived = await archive_session_left_by_merge(
       local,
-      server.state,
+      server_copy,
       server.versioned,
     );
 
     ratchet.adopt_state(
-      merge_ratchet_states(local, server.state, server.versioned, archived),
+      merge_ratchet_states(local, server_copy, server.versioned, archived),
     );
   } catch (error) {
     if (error instanceof RatchetLookupUnavailableError) throw error;

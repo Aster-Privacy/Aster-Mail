@@ -11707,6 +11707,8 @@ export const zh_CN = {
       "此设备无法读取某位收件人的已保存加密密钥，因此未发送邮件。要发送，请通过其他方式与对方确认密钥，然后选择“信任新密钥”。",
     conversation_state_unconfirmed:
       "无法确认此会话的最新加密状态，因此未发送邮件。请检查网络连接后重试。草稿已保存。",
+    conversation_state_storage_failed:
+      "无法在此设备上读取或保存此会话的加密状态，因此未发送邮件。请重新发送。草稿已保存。",
     conversation_state_busy:
       "发送期间，另一个窗口或设备更新了此会话，因此未发送邮件。请重新发送。草稿已保存。",
     recipient_bundle_unreadable:

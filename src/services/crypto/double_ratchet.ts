@@ -18,6 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type {
+  BootstrapData,
+  RatchetState,
+  SerializedState,
+} from "./ratchet_state_types";
+
 import {
   array_to_base64,
   base64_to_array,
@@ -27,15 +33,23 @@ import {
   encode_ratchet_header_ad,
   type RatchetHeaderFields,
 } from "./handshake_encoding";
+import { record_received_chain } from "./ratchet_received_chains";
 import {
-  record_received_chain,
-  type ReceivedChain,
-} from "./ratchet_received_chains";
+  join_reached_chains,
+  reached_by_opening,
+  reached_field,
+  read_reached_chains,
+  type ReachedChain,
+} from "./ratchet_reached_chains";
 import {
   MAX_HEADER_COUNTER,
   is_header_counter,
   is_valid_serialized_state,
 } from "./ratchet_state_shape";
+import {
+  mark_replayed_keys,
+  note_floor_opening,
+} from "./ratchet_receive_floor";
 import {
   SkipBudgetError,
   clamp_skipped_timestamps,
@@ -62,6 +76,13 @@ import {
   is_ratchet_key_commitment_sent,
 } from "@/services/crypto/crypto_enforcement_policy";
 
+export type {
+  BootstrapData,
+  RatchetState,
+  SerializedState,
+  SkippedMessageKey,
+} from "./ratchet_state_types";
+
 const ECDH_ALGORITHM = "ECDH";
 const ECDH_CURVE = "P-256";
 
@@ -78,61 +99,6 @@ const ENCODED_NONCE_MAX_LEN = 24;
 interface RatchetKeyPair {
   public_key: Uint8Array;
   secret_key: Uint8Array;
-}
-
-export interface SkippedMessageKey {
-  dh_public: string;
-  message_number: number;
-  message_key: string;
-  timestamp: number;
-}
-
-export interface BootstrapData {
-  ephemeral_key: string;
-  pq_ciphertext?: string;
-  pq_key_id?: number;
-  sender_identity_key?: string;
-  recipient_identity_key?: string;
-  recipient_pq_identity_key?: string;
-  x3dh_version?: number;
-  one_time_prekey_id?: number;
-  signed_prekey_id?: string;
-  initiator_fingerprint?: string;
-  recipient_pq_signed?: boolean;
-}
-
-export interface RatchetState {
-  dh_keypair: {
-    public_key: string;
-    secret_key: string;
-  };
-  dh_remote_public: string | null;
-  root_key: string;
-  chain_key_send: string | null;
-  chain_key_recv: string | null;
-  send_message_number: number;
-  recv_message_number: number;
-  previous_chain_length: number;
-  epoch?: number;
-  skipped_message_keys: SkippedMessageKey[];
-  received_chains?: ReceivedChain[];
-  version: number;
-  dirty_since_sync: boolean;
-  created_at: number;
-  updated_at: number;
-  bootstrap?: BootstrapData;
-  remote_identity_key?: string;
-  header_bound?: boolean;
-  key_committed?: boolean;
-  weak_bootstrap?: boolean;
-  peer_answered?: boolean;
-  account_unbound?: boolean;
-  session_binding?: string;
-}
-
-export interface SerializedState {
-  state: RatchetState;
-  conversation_id: string;
 }
 
 type MessageHeader = RatchetHeaderFields;
@@ -554,10 +520,33 @@ export class InvalidRatchetStateError extends Error {
 export class DoubleRatchet {
   private state: RatchetState;
   private conversation_id: string;
+  private reached_chains: ReachedChain[];
 
-  private constructor(state: RatchetState, conversation_id: string) {
+  private constructor(
+    state: RatchetState,
+    conversation_id: string,
+    reached_chains: ReachedChain[] = [],
+  ) {
     this.state = state;
     this.conversation_id = conversation_id;
+    this.reached_chains = reached_chains;
+  }
+
+  private settle_opening(after: RatchetState, header: MessageHeader): void {
+    const before = this.state;
+
+    note_floor_opening(
+      this,
+      { state: before, reached_chains: this.reached_chains },
+      after,
+      header,
+    );
+    this.state = after;
+    this.learn_reached_chains(reached_by_opening(before, after, header));
+  }
+
+  learn_reached_chains(chains: ReachedChain[]): void {
+    this.reached_chains = join_reached_chains(this.reached_chains, chains);
   }
 
   static async init_sender(
@@ -753,7 +742,7 @@ export class DoubleRatchet {
       skip_work.updated_at = Date.now();
       if (skipped.header_bound) skip_work.header_bound = true;
       if (skipped.key_committed) skip_work.key_committed = true;
-      this.state = skip_work;
+      this.settle_opening(skip_work, message.header);
 
       return new TextDecoder().decode(skipped.plaintext);
     }
@@ -829,6 +818,12 @@ export class DoubleRatchet {
     work.dirty_since_sync = true;
     work.updated_at = Date.now();
     if (opened.key_committed) work.key_committed = true;
+    work.skipped_message_keys = mark_replayed_keys(
+      this.reached_chains,
+      work,
+      this.state.skipped_message_keys,
+      work.skipped_message_keys,
+    );
     if (opened.header_bound) {
       work.header_bound = true;
     } else {
@@ -838,7 +833,7 @@ export class DoubleRatchet {
         work,
       );
     }
-    this.state = work;
+    this.settle_opening(work, message.header);
 
     return new TextDecoder().decode(opened.plaintext);
   }
@@ -1050,6 +1045,7 @@ export class DoubleRatchet {
     return {
       state: structuredClone(this.state),
       conversation_id: this.conversation_id,
+      ...reached_field(structuredClone(this.reached_chains)),
     };
   }
 
@@ -1059,6 +1055,7 @@ export class DoubleRatchet {
     }
 
     this.state = clone_state(data.state);
+    this.learn_reached_chains(read_reached_chains(data.reached_chains));
   }
 
   async advance_send_chain_to(target: number): Promise<void> {
@@ -1105,7 +1102,11 @@ export class DoubleRatchet {
       Date.now(),
     );
 
-    return new DoubleRatchet(copy.state, copy.conversation_id);
+    return new DoubleRatchet(
+      copy.state,
+      copy.conversation_id,
+      read_reached_chains(copy.reached_chains),
+    );
   }
 }
 
@@ -1113,4 +1114,5 @@ export async function generate_keypair(): Promise<RatchetKeyPair> {
   return generate_dh_keypair();
 }
 
-export type { RatchetKeyPair, EncryptedMessage, ReceivedChain };
+export type { RatchetKeyPair, EncryptedMessage };
+export type { ReceivedChain } from "./ratchet_received_chains";
