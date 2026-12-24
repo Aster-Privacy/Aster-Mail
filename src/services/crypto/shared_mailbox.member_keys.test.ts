@@ -32,6 +32,8 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@/services/api/keys", () => ({
   extract_username_from_email: (email: string) => email.split("@")[0],
+  is_internal_email: (email: string) =>
+    /@(astermail\.org|aster\.cx)$/.test(email.toLowerCase()),
   get_recipient_public_key: vi.fn(async (_username: string, email: string) => {
     const key = h.directory.get(email);
 
@@ -90,11 +92,12 @@ function member(
   user_id: string,
   username: string,
   status: FamilyMemberInfo["status"] = "active",
+  email_domain = "astermail.org",
 ): FamilyMemberInfo {
   return {
     user_id,
     username,
-    email_domain: "astermail.org",
+    email_domain,
     role: user_id === "owner" ? "owner" : "member",
     allocated_storage_bytes: 0,
     storage_used_bytes: 0,
@@ -235,9 +238,11 @@ describe("plan_rotation_grantees", () => {
   });
 
   it("uses the member list when a grant has no address", () => {
-    expect(plan_rotation_grantees([grant("bob-id", null, null)], members)).toEqual(
-      [{ member_user_id: "bob-id", username: "bob", email: "bob@astermail.org" }],
-    );
+    expect(
+      plan_rotation_grantees([grant("bob-id", null, null)], members),
+    ).toEqual([
+      { member_user_id: "bob-id", username: "bob", email: "bob@astermail.org" },
+    ]);
   });
 
   it("lists each grantee once", () => {
@@ -267,6 +272,57 @@ describe("plan_rotation_grantees", () => {
   it("refuses a grant whose address differs from the member's", () => {
     expect(
       plan_rotation_grantees([grant("bob-id", "mallory")], members),
+    ).toBeNull();
+  });
+
+  it("matches a dotted display name and keeps the form people see", () => {
+    expect(
+      plan_rotation_grantees(
+        [grant("john-id", "johndoe")],
+        [member("john-id", "John.Doe")],
+      ),
+    ).toEqual([
+      {
+        member_user_id: "john-id",
+        username: "John.Doe",
+        email: "John.Doe@astermail.org",
+      },
+    ]);
+  });
+
+  it("matches an owner with a dotted display name", () => {
+    expect(
+      plan_rotation_grantees(
+        [grant("owner", "alicesmith"), grant("bob-id", "bob")],
+        [member("owner", "alice.smith"), member("bob-id", "bob")],
+      )?.map((grantee) => grantee.email),
+    ).toEqual(["alice.smith@astermail.org", "bob@astermail.org"]);
+  });
+
+  it("refuses a different name behind a dotted display name", () => {
+    expect(
+      plan_rotation_grantees(
+        [grant("john-id", "johndoes")],
+        [member("john-id", "john.doe")],
+      ),
+    ).toBeNull();
+  });
+
+  it("refuses the same name at another hosted domain", () => {
+    expect(
+      plan_rotation_grantees(
+        [grant("john-id", "johndoe", "aster.cx")],
+        [member("john-id", "john.doe")],
+      ),
+    ).toBeNull();
+  });
+
+  it("keeps dots significant outside hosted domains", () => {
+    expect(
+      plan_rotation_grantees(
+        [grant("john-id", "johndoe", "example.com")],
+        [member("john-id", "john.doe", "active", "example.com")],
+      ),
     ).toBeNull();
   });
 });

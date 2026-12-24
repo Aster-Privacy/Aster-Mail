@@ -63,9 +63,13 @@ import {
   VAULT_KDF_ITERATIONS_LEGACY,
   type VaultKdfIterations,
 } from "@/services/crypto/vault_level2";
-import { get_recipient_public_key } from "@/services/api/keys";
+import {
+  get_recipient_public_key,
+  is_internal_email,
+} from "@/services/api/keys";
 import { assert_owner_key_trusted } from "@/services/send_queue_recipients";
 import { get_active_translations } from "@/lib/i18n/translations";
+import { same_address_ignoring_dots } from "@/utils/address_dots";
 
 export const SHARED_MAILBOX_GRANT_VERSION = 1;
 
@@ -228,6 +232,19 @@ export interface RotationGrantee {
   email: string;
 }
 
+function names_same_member(
+  listed_email: string,
+  member_email: string,
+): boolean {
+  if (listed_email.toLowerCase() === member_email.toLowerCase()) return true;
+
+  return (
+    is_internal_email(listed_email) &&
+    is_internal_email(member_email) &&
+    same_address_ignoring_dots(listed_email, member_email)
+  );
+}
+
 export function plan_rotation_grantees(
   grants: SharedMailboxGrantInfo[],
   members: FamilyMemberInfo[],
@@ -251,9 +268,7 @@ export function plan_rotation_grantees(
         ? `${grant.username}@${grant.email_domain}`
         : member_email;
 
-    if (listed_email.toLowerCase() !== member_email.toLowerCase()) {
-      return null;
-    }
+    if (!names_same_member(listed_email, member_email)) return null;
 
     planned.push({
       member_user_id: member.user_id,
