@@ -126,6 +126,7 @@ const MAX_NAME_LENGTH = trust_data.max_name_length;
 const MAX_RAW_NAME_LENGTH = 2048;
 const MAX_ADDRESS_LENGTH = 320;
 const MAX_DOMAIN_LENGTH = 253;
+const MAX_LABEL_LENGTH = 63;
 const MIN_CONTACT_NAME_LENGTH = 5;
 
 const INVISIBLE_RANGES: [number, number][] = [
@@ -631,7 +632,7 @@ function is_ascii(text: string): boolean {
 }
 
 function is_ascii_label(label: string): boolean {
-  if (label.length === 0 || label.length > 63) return false;
+  if (label.length === 0 || label.length > MAX_LABEL_LENGTH) return false;
   if (label.startsWith("-") || label.endsWith("-")) return false;
 
   for (let index = 0; index < label.length; index++) {
@@ -650,7 +651,11 @@ function is_ascii_label(label: string): boolean {
 function label_to_ascii(label: string): string | null {
   if (is_ascii(label)) return is_ascii_label(label) ? label : null;
 
-  for (const code of code_points(label)) {
+  const points = code_points(label);
+
+  if (points.length > MAX_LABEL_LENGTH) return null;
+
+  for (const code of points) {
     const ascii_allowed =
       (code >= 0x61 && code <= 0x7a) ||
       (code >= 0x30 && code <= 0x39) ||
@@ -661,7 +666,7 @@ function label_to_ascii(label: string): string | null {
     if (in_ranges(code, SPACE_RANGES)) return null;
   }
 
-  const encoded = puny_encode(code_points(label));
+  const encoded = puny_encode(points);
 
   if (encoded === null) return null;
 
