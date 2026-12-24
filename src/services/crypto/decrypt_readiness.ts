@@ -211,6 +211,14 @@ export function keep_decrypt_pending(ids: readonly string[]): void {
   if (are_keys_settled()) schedule_backoff_retry();
 }
 
+export function note_decrypt_ready(ids: readonly string[]): void {
+  if (ids.length === 0) return;
+
+  ids.forEach((id) => pending_ids.add(id));
+  cancel_retry_timer();
+  schedule_retry(0);
+}
+
 export function on_pending_decrypt_retry(listener: RetryListener): () => void {
   retry_listeners.add(listener);
 
