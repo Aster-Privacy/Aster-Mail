@@ -204,7 +204,7 @@ describe.each([
     });
   });
 
-  it("sends all mail explicitly", async () => {
+  it("shows a rule for all mail and leaves its scope out of an unchanged save", async () => {
     await show(view, [
       make_rule({ filter: undefined, forward_all: true, conditions: [] }),
     ]);
@@ -215,8 +215,9 @@ describe.each([
 
     const body = client.put.mock.calls[0][1];
 
-    expect(body.forward_all).toBe(true);
+    expect(body).not.toHaveProperty("forward_all");
     expect(body).not.toHaveProperty("filter");
+    expect(body).not.toHaveProperty("conditions");
   });
 
   it("leaves a newer filter as it is", async () => {
@@ -246,6 +247,7 @@ describe.each([
     await show(view, [make_rule()]);
     client.put.mockResolvedValue({ data: without_scope(make_rule()) });
     await click("common.edit");
+    await pick("mail_rules.op_contains", "mail_rules.op_does_not_contain");
     await click("settings.save_rule");
 
     expect(show_toast).toHaveBeenCalledWith(
