@@ -148,33 +148,26 @@ describe("sidebar folder muted indicator", () => {
     ).toBeNull();
   });
 
-  it("keeps the muted icon at the row edge with the count before it", () => {
+  it("keeps every count at the row edge with the muted icon before it", () => {
     muted_state.tokens = ["work"];
     render_sidebar_folders(
-      [folder("work", "Work"), folder("home", "Home"), folder("bare", "Bare")],
+      [folder("work", "Work"), folder("home", "Home")],
       false,
       { work: 5852, home: 3 },
     );
 
-    for (const name of ["Work", "Home", "Bare"]) {
-      const trailing = row_for(name).lastElementChild!;
-
-      expect(trailing.lastElementChild?.getAttribute("data-mute-slot")).toBe(
-        "true",
-      );
-    }
-
     const muted_trailing = row_for("Work").lastElementChild!;
+    const plain_trailing = row_for("Home").lastElementChild!;
 
-    expect(muted_trailing.firstElementChild?.textContent).toBe("5,852");
+    expect(muted_trailing.lastElementChild?.textContent).toBe("5,852");
     expect(
-      muted_trailing.lastElementChild?.querySelector(
-        "[data-folder-muted='true']",
-      ),
-    ).not.toBeNull();
+      muted_trailing.firstElementChild?.getAttribute("data-folder-muted"),
+    ).toBe("true");
+    expect(plain_trailing.lastElementChild?.textContent).toBe("3");
+    expect(plain_trailing.childElementCount).toBe(1);
   });
 
-  it("keeps the count before the muted icon in the mobile drawer", () => {
+  it("keeps the count after the muted icon in the mobile drawer", () => {
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -198,7 +191,7 @@ describe("sidebar folder muted indicator", () => {
     )!;
 
     expect(
-      count.compareDocumentPosition(icon) & Node.DOCUMENT_POSITION_FOLLOWING,
+      icon.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
