@@ -6452,6 +6452,8 @@ export const hi = {
     "connection.status_disconnected": "अलग हो गया",
     "connection.tor_unavailable_fallback":
       "Aster Mail में Tor उपलब्ध नहीं है, इसलिए अब आपका कनेक्शन डायरेक्ट है। Tor इस्तेमाल करने के लिए, Aster Mail को Tor Browser में खोलें।",
+    "connection.relay_unavailable_fallback":
+      "इस पते पर CDN रिले उपलब्ध नहीं है, इसलिए अब आपका कनेक्शन डायरेक्ट है।",
     "connection.tor_blocked":
       "Tor बंद है, इसलिए आपका ट्रैफ़िक लीक होने से बचाने के लिए Aster ने यह अनुरोध रोक दिया। इसे आगे जाने देने के लिए Tor चालू करें।",
     "connection.tor_blocked_connecting":

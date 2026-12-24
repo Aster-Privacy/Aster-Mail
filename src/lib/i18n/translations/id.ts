@@ -6499,6 +6499,8 @@ const settings_id_additional = {
   "connection.status_disconnected": "Terputus",
   "connection.tor_unavailable_fallback":
     "Tor tidak tersedia di Aster Mail, sehingga koneksi Anda sekarang langsung ke Aster. Untuk menggunakan Tor, buka Aster Mail melalui Tor Browser.",
+  "connection.relay_unavailable_fallback":
+    "Relay CDN tidak tersedia di alamat ini, sehingga koneksi Anda sekarang langsung ke Aster.",
   "connection.tor_blocked":
     "Tor dinonaktifkan, jadi Aster memblokir permintaan ini agar lalu lintas Anda tidak bocor. Aktifkan Tor untuk mengizinkannya.",
   "connection.tor_blocked_connecting":

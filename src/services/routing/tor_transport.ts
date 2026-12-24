@@ -21,6 +21,7 @@
 import type { TorFetchResponse } from "./types";
 import type { TranslationKey } from "@/lib/i18n/types";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
+import { is_new_site } from "@/lib/site_hosts";
 
 export type TorErrorCode =
   | "unsupported_platform"
@@ -72,7 +73,7 @@ export function is_snowflake_supported(): boolean {
 }
 
 export function is_cdn_relay_supported(): boolean {
-  return true;
+  return !is_new_site();
 }
 
 function start_tor_status_polling(): void {

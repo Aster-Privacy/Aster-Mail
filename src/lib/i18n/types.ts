@@ -6044,6 +6044,7 @@ export interface SettingsTranslations {
   "connection.status_error": string;
   "connection.status_disconnected": string;
   "connection.tor_unavailable_fallback": string;
+  "connection.relay_unavailable_fallback": string;
   "connection.tor_blocked": string;
   "connection.tor_blocked_connecting": string;
   "connection.requires_native_app": string;

@@ -39,6 +39,12 @@ export function ConnectionFallbackNotice() {
           "warning",
           FALLBACK_NOTICE_DURATION_MS,
         );
+      } else if (fallback === "cdn_relay") {
+        show_toast(
+          t("settings.connection.relay_unavailable_fallback"),
+          "warning",
+          FALLBACK_NOTICE_DURATION_MS,
+        );
       }
     };
 

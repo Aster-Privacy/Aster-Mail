@@ -5354,6 +5354,8 @@ export const nl = {
     "connection.status_disconnected": "Niet verbonden",
     "connection.tor_unavailable_fallback":
       "Tor is niet beschikbaar in Aster Mail, dus je maakt nu rechtstreeks verbinding. Open Aster Mail in Tor Browser om Tor te gebruiken.",
+    "connection.relay_unavailable_fallback":
+      "CDN-relay is niet beschikbaar op dit adres, dus je maakt nu rechtstreeks verbinding.",
     "connection.tor_blocked":
       "Tor staat uit, dus Aster heeft dit verzoek geblokkeerd om te voorkomen dat je verkeer weglekt. Schakel Tor in om het door te laten.",
     "connection.tor_blocked_connecting":

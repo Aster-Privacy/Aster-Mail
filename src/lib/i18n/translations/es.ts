@@ -5474,6 +5474,8 @@ export const es = {
     "connection.status_disconnected": "Desconectado",
     "connection.tor_unavailable_fallback":
       "Tor no está disponible en Aster Mail, así que ahora te conectas directamente. Para usar Tor, abre Aster Mail en Tor Browser.",
+    "connection.relay_unavailable_fallback":
+      "CDN Relay no está disponible en esta dirección, así que ahora te conectas directamente.",
     "connection.tor_blocked":
       "Tor está desactivado, así que Aster bloqueó esta solicitud para evitar que se filtre tu tráfico. Para permitirla, activa Tor.",
     "connection.tor_blocked_connecting":

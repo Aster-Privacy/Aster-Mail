@@ -4888,6 +4888,8 @@ export const zh_CN = {
     "connection.status_disconnected": "已断开",
     "connection.tor_unavailable_fallback":
       "Aster Mail 不支持 Tor，因此您现在使用的是直连。如需使用 Tor，请在 Tor Browser 中打开 Aster Mail。",
+    "connection.relay_unavailable_fallback":
+      "此网址不支持 CDN 中继，因此您现在使用的是直连。",
     "connection.tor_blocked":
       "Tor 已关闭，因此 Aster 拦截了此请求，以防止您的流量泄露。要放行此请求，请启用 Tor。",
     "connection.tor_blocked_connecting":
