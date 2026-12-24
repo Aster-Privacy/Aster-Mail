@@ -323,6 +323,22 @@ describe("InboxEmailListItem attachment indicator", () => {
     ).toBe(true);
   });
 
+  it("hides the attachment chips under the hover actions without moving them", () => {
+    const row = render_row({}, loaded);
+    const chips = row.querySelector<HTMLElement>(
+      '[data-testid="attachment-chips-container"]',
+    )!;
+
+    expect(row.querySelector('[data-testid="row-hover-actions"]')).not.toBeNull();
+    expect(chips.classList).toContain(
+      "group-[:hover:not([data-menu-used])]:invisible",
+    );
+    expect(chips.classList).toContain(
+      "group-[:has(:focus-visible):not([data-menu-used])]:invisible",
+    );
+    expect(chips.classList).not.toContain("group-hover:hidden");
+  });
+
   it("shows nothing when the message has no attachment", () => {
     expect(indicators(render_row({ has_attachment: false }))).toHaveLength(0);
   });

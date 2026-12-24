@@ -1035,7 +1035,11 @@ export const InboxEmailListItem = memo(
               )}
               {listed_attachments && listed_attachments.length > 0 && (
                 <div
-                  className="mail_row_attachments hidden md:flex items-center gap-1.5 mt-1.5 mb-1"
+                  className={cn(
+                    "mail_row_attachments hidden md:flex items-center gap-1.5 mt-1.5 mb-1",
+                    show_hover_actions &&
+                      "group-[:hover:not([data-menu-used])]:invisible group-[:has(:focus-visible):not([data-menu-used])]:invisible",
+                  )}
                   data-testid="attachment-chips-container"
                 >
                   {listed_attachments.slice(0, 3).map((att) => (
