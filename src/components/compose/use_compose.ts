@@ -96,6 +96,7 @@ import {
   SIGNATURE_GAP_BLOCK,
   insert_signature_node,
 } from "@/lib/signature_html";
+import { outgoing_html_to_plain_text } from "@/lib/outgoing_plain_text";
 import { extract_cid_references } from "@/lib/cid_resolver";
 import {
   cap_scoped_quote_images,
@@ -1115,7 +1116,12 @@ export function use_compose({
 
       is_plain_text_ref.current = next_plain_text_mode;
       editor_hook.set_plain_text_mode(next_plain_text_mode);
-      set_message(plain_draft_text ?? edit_draft.message);
+      set_message(
+        plain_draft_text ??
+          (next_plain_text_mode
+            ? outgoing_html_to_plain_text(edit_draft.message)
+            : edit_draft.message),
+      );
       const parsed_expiry = edit_draft.expires_at
         ? new Date(edit_draft.expires_at)
         : null;
