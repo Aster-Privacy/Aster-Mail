@@ -57,7 +57,7 @@ jobs:
     needs: ref_gate
     name: Typecheck and test before release
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
