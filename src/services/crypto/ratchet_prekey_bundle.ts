@@ -184,9 +184,7 @@ export async function fetch_published_identity_history(
 
   note_ratchet_lookup(path, response.status);
 
-  if (response.error || !response.data) {
-    return null;
-  }
+  if (response.error || !response.data) return settled_lookup_miss(response);
 
   const entries = Array.isArray(response.data.entries)
     ? response.data.entries

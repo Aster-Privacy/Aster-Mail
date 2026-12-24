@@ -158,6 +158,7 @@ import {
 } from "./sender_key_retirement";
 import {
   authenticate_sender_identity,
+  is_sender_check_unfinished,
   accept_endorsed_sender_rotation,
   check_sender_identity_continuity,
   has_received_sender_identity,
@@ -185,6 +186,7 @@ import {
 import {
   escrow_account_bound,
   opening_key_standing,
+  recheck_new_sender,
   type OpeningStanding,
   account_bound_floor_key,
   is_unbound_handshake,
@@ -573,15 +575,16 @@ async function settle_cached_plaintext(
     ))
   ) {
     const judged_key = await get_cached_ratchet_sender_key(dedupe_key, binding);
-    const continuity = judged_key
-      ? await sender_continuity(
-          our_email,
-          sender_email,
-          judged_key,
-          vault,
-          true,
-        )
-      : "changed";
+    const judge = async (): Promise<SenderIdentityContinuity> =>
+      judged_key
+        ? sender_continuity(our_email, sender_email, judged_key, vault, true)
+        : "changed";
+    let continuity = await judge();
+
+    if (continuity === "new" && judged_key) {
+      await recheck_new_sender(sender_email, judged_key, sent_at);
+      continuity = await judge();
+    }
 
     if (
       continuity === "known" &&
@@ -618,6 +621,10 @@ async function settle_cached_plaintext(
       );
       escrow_settled(opening, plaintext, dedupe_key, message_id, binding);
     }
+  }
+
+  if (is_unconfirmed_sender_plaintext(plaintext, dedupe_key)) {
+    note_message_sender_identity(message_id ?? dedupe_key);
   }
 
   return { plaintext, error: null };
@@ -1793,6 +1800,10 @@ async function open_ratchet_for_recipient(
           !first_contact,
         )
       : "unverified";
+    const sender_unchecked =
+      first_contact_noted &&
+      identity_status === "unverified" &&
+      (await is_sender_check_unfinished(sender_email, sender_identity_key));
 
     const identity_unverified =
       is_authenticated_ratchet_enforced() && identity_status === "mismatch";
@@ -2043,7 +2054,8 @@ async function open_ratchet_for_recipient(
     if (
       !repeated &&
       (plaintext === null || !ratchet) &&
-      identity_status === "verified"
+      (identity_status === "verified" ||
+        (sender_unchecked && !account_binding_refused))
     ) {
       const peer_session = await decrypt_with_peer_session(
         conversation_id,
@@ -2052,6 +2064,8 @@ async function open_ratchet_for_recipient(
       ).catch(() => null);
 
       if (peer_session) {
+        if (sender_unchecked) first_contact_key.value = null;
+
         const peer_sync_key = await get_sync_encryption_key();
 
         if (peer_sync_key) {
@@ -2070,6 +2084,7 @@ async function open_ratchet_for_recipient(
           ...session_opening(peer_session.ratchet, peer_session.plaintext),
           sender_identity_key: peer_session.peer_identity_key,
           first_contact,
+          ...(sender_unchecked ? { key_standing: "unavailable" as const } : {}),
           below_floor: was_opened_below_floor(peer_session.ratchet),
         };
       }
