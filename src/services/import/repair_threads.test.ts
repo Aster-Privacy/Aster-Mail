@@ -1089,3 +1089,24 @@ describe("thread_imported_emails", () => {
     mod.cancel_thread_repair();
   });
 });
+
+describe("subjects_compatible", () => {
+  it("compares long bracketed subjects promptly", async () => {
+    const { subjects_compatible } = await import("./repair_threads");
+    const started = performance.now();
+
+    expect(subjects_compatible("[]".repeat(200_000), "[]".repeat(200_000))).toBe(
+      true,
+    );
+    expect(performance.now() - started).toBeLessThan(1_500);
+  });
+
+  it("still ignores list tags and reply prefixes", async () => {
+    const { subjects_compatible } = await import("./repair_threads");
+
+    expect(
+      subjects_compatible("[team] Re: [team] Budget review", "Budget review"),
+    ).toBe(true);
+    expect(subjects_compatible("[team] Budget review", "Lunch")).toBe(false);
+  });
+});

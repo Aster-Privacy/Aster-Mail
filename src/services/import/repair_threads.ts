@@ -347,8 +347,10 @@ function msgid_key(message_id: string): string {
   return strip_angle_brackets(message_id).toLowerCase();
 }
 
+const SUBJECT_COMPARE_LENGTH = 998;
+
 function subject_core(normalized: string): string {
-  let current = normalized;
+  let current = normalized.slice(0, SUBJECT_COMPARE_LENGTH);
 
   for (;;) {
     const next = normalize_subject(current.replace(/^\[[^\]]*\]\s*/, ""));
