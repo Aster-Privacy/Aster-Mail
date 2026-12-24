@@ -545,6 +545,109 @@ export function place_caret(range: Range): void {
   selection.addRange(range);
 }
 
+function enclosing_link(
+  node: Node | null,
+  editor: HTMLElement,
+): HTMLAnchorElement | null {
+  let current: Node | null = node;
+
+  while (current && current !== editor) {
+    if (
+      current.nodeType === Node.ELEMENT_NODE &&
+      (current as HTMLElement).tagName === "A"
+    ) {
+      return current as HTMLAnchorElement;
+    }
+    current = current.parentNode;
+  }
+
+  return null;
+}
+
+function trailing_link(node: Node | null): HTMLAnchorElement | null {
+  let current: Node | null = node;
+
+  while (current && current.nodeType === Node.ELEMENT_NODE) {
+    if ((current as HTMLElement).tagName === "A") {
+      return current as HTMLAnchorElement;
+    }
+    current = current.lastChild;
+  }
+
+  return null;
+}
+
+function link_ending_at(
+  container: Node,
+  offset: number,
+  editor: HTMLElement,
+): HTMLAnchorElement | null {
+  const inside = enclosing_link(container, editor);
+
+  if (inside) {
+    const rest = document.createRange();
+
+    rest.setStart(container, offset);
+    rest.setEnd(inside, inside.childNodes.length);
+
+    return rest.toString().replace(/\u200B/g, "") === "" ? inside : null;
+  }
+
+  if (container.nodeType !== Node.ELEMENT_NODE || offset === 0) return null;
+
+  const before = trailing_link(container.childNodes[offset - 1] ?? null);
+
+  return before && editor.contains(before) ? before : null;
+}
+
+export function move_caret_after_link(anchor: HTMLAnchorElement): void {
+  const parent = anchor.parentNode;
+  const selection = window.getSelection();
+
+  if (!parent || !selection) return;
+
+  const spacer = document.createTextNode("\u200B");
+
+  parent.insertBefore(spacer, anchor.nextSibling);
+
+  const after = document.createRange();
+
+  after.setStart(spacer, 1);
+  after.collapse(true);
+  selection.removeAllRanges();
+  selection.addRange(after);
+}
+
+export function move_caret_out_of_link(editor: HTMLElement): void {
+  const selection = window.getSelection();
+
+  if (!selection || selection.rangeCount === 0) return;
+
+  const anchor = enclosing_link(selection.getRangeAt(0).endContainer, editor);
+
+  if (anchor) move_caret_after_link(anchor);
+}
+
+export function leave_link_at_caret(editor: HTMLElement): boolean {
+  const selection = window.getSelection();
+
+  if (!selection || selection.rangeCount === 0 || !selection.isCollapsed) {
+    return false;
+  }
+
+  const range = selection.getRangeAt(0);
+
+  if (!editor.contains(range.endContainer)) return false;
+
+  const anchor = link_ending_at(range.endContainer, range.endOffset, editor);
+
+  if (!anchor) return false;
+
+  move_caret_after_link(anchor);
+
+  return true;
+}
+
 const IMAGE_MAGIC_BYTES: Record<string, number[]> = {
   "image/png": [0x89, 0x50, 0x4e, 0x47],
   "image/jpeg": [0xff, 0xd8, 0xff],

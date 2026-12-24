@@ -23,8 +23,10 @@ import { useEffect, useSyncExternalStore } from "react";
 import {
   needs_new_domain_check,
   type NewDomainStatus,
+  type NewDomainSyncedSeen,
 } from "./new_domain_state";
 
+import { use_preferences_optional } from "@/contexts/preferences_context";
 import { load_primary_address_eligibility } from "@/services/api/primary_address";
 
 const empty_status: NewDomainStatus = {
@@ -88,4 +90,15 @@ export function use_new_domain_status(user_id: string | null): NewDomainStatus {
   }, [user_id]);
 
   return status;
+}
+
+export function use_new_domain_synced_seen(): NewDomainSyncedSeen {
+  const context = use_preferences_optional();
+
+  return {
+    is_loaded:
+      context?.has_loaded_from_server === true ||
+      context?.preferences_locked === true,
+    seen: context?.preferences.new_domain_announcement_seen === true,
+  };
 }

@@ -21,7 +21,7 @@
 import type { PrimaryAddressEligibility } from "@/services/api/primary_address";
 
 import { strip_account_prefix } from "@/lib/account_index_url";
-import { is_new_domain_live } from "@/lib/mail_domains";
+import { is_new_domain_live, NEW_MAIN_DOMAIN } from "@/lib/mail_domains";
 import { safe_local_get, safe_local_set } from "@/lib/safe_storage";
 
 const SEEN_KEY = "aster_new_domain_seen";
@@ -39,6 +39,11 @@ export interface NewDomainStatus {
   user_id: string | null;
   is_loaded: boolean;
   eligibility: PrimaryAddressEligibility | null;
+}
+
+export interface NewDomainSyncedSeen {
+  is_loaded: boolean;
+  seen: boolean;
 }
 
 function seen_key(user_id: string): string {
@@ -66,23 +71,38 @@ export function needs_new_domain_check(
   );
 }
 
+function is_on_new_domain(address: string): boolean {
+  const domain = address.slice(address.lastIndexOf("@") + 1);
+
+  return domain.trim().toLowerCase() === NEW_MAIN_DOMAIN;
+}
+
 export function should_announce_new_domain(
   user_id: string | null | undefined,
   status: NewDomainStatus,
+  synced: NewDomainSyncedSeen,
 ): boolean {
+  const eligibility = status.eligibility;
+
   return (
     needs_new_domain_check(user_id) &&
+    synced.is_loaded &&
+    !synced.seen &&
     status.user_id === user_id &&
-    status.eligibility?.predates_new_domain === true
+    eligibility?.predates_new_domain === true &&
+    !!eligibility.new_domain_move &&
+    !is_on_new_domain(eligibility.current_address ?? "")
   );
 }
 
 export function is_new_domain_check_pending(
   user_id: string | null | undefined,
   status: NewDomainStatus,
+  synced: NewDomainSyncedSeen,
 ): boolean {
   return (
     needs_new_domain_check(user_id) &&
-    (status.user_id !== user_id || !status.is_loaded)
+    !synced.seen &&
+    (status.user_id !== user_id || !status.is_loaded || !synced.is_loaded)
   );
 }

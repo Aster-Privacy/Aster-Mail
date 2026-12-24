@@ -279,6 +279,7 @@ export interface UserPreferences {
   special_offer_dismissed: boolean;
   gift_button_dismissed: boolean;
   twin_address_banner_dismissed: boolean;
+  new_domain_announcement_seen: boolean;
   locked_data_banner_dismissed: string;
   external_account_health_banner_dismissed: string;
   biometric_app_lock_enabled: boolean;
@@ -1133,6 +1134,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   special_offer_dismissed: false,
   gift_button_dismissed: false,
   twin_address_banner_dismissed: false,
+  new_domain_announcement_seen: false,
   locked_data_banner_dismissed: "",
   external_account_health_banner_dismissed: "",
   biometric_app_lock_enabled: false,

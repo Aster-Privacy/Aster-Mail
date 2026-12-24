@@ -36,6 +36,10 @@ const h = vi.hoisted(() => ({
   load_eligibility: vi.fn(),
   refresh_plan_limits: vi.fn(),
   plan_code: "free" as string | null,
+  prefs: {
+    has_loaded_from_server: true,
+    preferences: { new_domain_announcement_seen: false },
+  },
   status: {
     status: null as {
       available: boolean;
@@ -51,6 +55,10 @@ vi.mock("@/contexts/auth_context", () => ({
     is_authenticated: h.user_id !== null,
     user: h.user_id ? { id: h.user_id, email: h.email } : null,
   }),
+}));
+
+vi.mock("@/contexts/preferences_context", () => ({
+  use_preferences_optional: () => h.prefs,
 }));
 
 vi.mock("@/hooks/use_plan_limits", () => ({
@@ -206,8 +214,20 @@ describe("upgrade modal hosts", () => {
     vi.stubGlobal("cancelIdleCallback", () => undefined);
     h.status = { status: null, is_loaded: false };
     reset_new_domain_status();
+    h.prefs = {
+      has_loaded_from_server: true,
+      preferences: { new_domain_announcement_seen: false },
+    };
     h.load_eligibility.mockResolvedValue({
-      data: { predates_new_domain: true },
+      data: {
+        predates_new_domain: true,
+        current_address: "lena@astermail.org",
+        new_domain_move: {
+          domain: "aster.me",
+          suggested_address: "lena@aster.me",
+          own_name_available: true,
+        },
+      },
     });
     h.get_currency_rates.mockResolvedValue({ data: { rates: { eur: 1 } } });
     window.history.pushState({}, "", "/");
@@ -335,6 +355,29 @@ describe("upgrade modal hosts", () => {
     h.load_eligibility.mockResolvedValue({
       data: { predates_new_domain: false },
     });
+    await mount(announcement_hosts);
+    await wait_for_modal("offer_modal");
+
+    expect(rendered("new_domain_modal")).toBe(false);
+  });
+
+  it("never shows the new domain to an account that already moved", async () => {
+    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "true");
+    h.load_eligibility.mockResolvedValue({
+      data: { predates_new_domain: true, current_address: "hello@aster.me" },
+    });
+    await mount(announcement_hosts);
+    await wait_for_modal("offer_modal");
+
+    expect(rendered("new_domain_modal")).toBe(false);
+  });
+
+  it("never shows the new domain again after another device showed it", async () => {
+    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "true");
+    h.prefs = {
+      has_loaded_from_server: true,
+      preferences: { new_domain_announcement_seen: true },
+    };
     await mount(announcement_hosts);
     await wait_for_modal("offer_modal");
 

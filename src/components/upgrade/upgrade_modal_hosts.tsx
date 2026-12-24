@@ -27,7 +27,10 @@ import {
   should_announce_new_domain,
   was_new_domain_announced,
 } from "@/components/announcements/new_domain_state";
-import { use_new_domain_status } from "@/components/announcements/use_new_domain_status";
+import {
+  use_new_domain_status,
+  use_new_domain_synced_seen,
+} from "@/components/announcements/use_new_domain_status";
 import { use_auth } from "@/contexts/auth_context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { ignore_error } from "@/lib/ignore_error";
@@ -149,6 +152,7 @@ export function NewDomainModalHost() {
   const { plan_code } = use_plan_limits();
   const user_id = is_authenticated ? (user?.id ?? null) : null;
   const new_domain_status = use_new_domain_status(user_id);
+  const new_domain_synced = use_new_domain_synced_seen();
   const special_offer_showing = special_offer_can_auto_show({
     status,
     is_loaded,
@@ -161,7 +165,11 @@ export function NewDomainModalHost() {
         is_authenticated &&
         !!plan_code &&
         !special_offer_showing &&
-        should_announce_new_domain(user_id, new_domain_status)
+        should_announce_new_domain(
+          user_id,
+          new_domain_status,
+          new_domain_synced,
+        )
       }
     >
       <NewDomainModal />
@@ -175,6 +183,7 @@ export function OfferModalHost() {
   const { plan_code } = use_plan_limits();
   const user_id = is_authenticated ? (user?.id ?? null) : null;
   const new_domain_status = use_new_domain_status(user_id);
+  const new_domain_synced = use_new_domain_synced_seen();
   const special_offer_showing = special_offer_can_auto_show({
     status,
     is_loaded,
@@ -188,8 +197,16 @@ export function OfferModalHost() {
         plan_code === "free" &&
         !special_offer_showing &&
         !was_new_domain_announced() &&
-        !is_new_domain_check_pending(user_id, new_domain_status) &&
-        !should_announce_new_domain(user_id, new_domain_status)
+        !is_new_domain_check_pending(
+          user_id,
+          new_domain_status,
+          new_domain_synced,
+        ) &&
+        !should_announce_new_domain(
+          user_id,
+          new_domain_status,
+          new_domain_synced,
+        )
       }
     >
       <OfferModal />
