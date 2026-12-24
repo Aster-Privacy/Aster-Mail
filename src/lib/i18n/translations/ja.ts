@@ -5372,6 +5372,8 @@ export const ja = {
     "connection.status_disconnected": "切断済み",
     "connection.tor_unavailable_fallback":
       "Aster Mail では Tor を利用できないため、現在は直接接続しています。Tor を使うには、Tor Browser で Aster Mail を開いてください。",
+    "connection.relay_unavailable_fallback":
+      "このアドレスでは CDNリレーを利用できないため、現在は直接接続しています。",
     "connection.tor_blocked":
       "Tor が無効なので、トラフィックの漏洩を防ぐため Aster がこのリクエストをブロックしました。許可するには、Tor を有効にしてください。",
     "connection.tor_blocked_connecting":

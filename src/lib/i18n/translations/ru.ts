@@ -5572,6 +5572,8 @@ export const ru = {
     "connection.status_disconnected": "Отключено",
     "connection.tor_unavailable_fallback":
       "Tor недоступен в Aster Mail, поэтому теперь вы подключены напрямую. Чтобы использовать Tor, откройте Aster Mail в Tor Browser.",
+    "connection.relay_unavailable_fallback":
+      "CDN-релей недоступен по этому адресу, поэтому теперь вы подключены напрямую.",
     "connection.tor_blocked":
       "Tor выключен, поэтому Aster заблокировал этот запрос, чтобы предотвратить утечку трафика. Чтобы пропустить запрос, включите Tor.",
     "connection.tor_blocked_connecting":

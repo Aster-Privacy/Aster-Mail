@@ -5356,6 +5356,8 @@ export const tr = {
     "connection.status_disconnected": "Bağlantı kesildi",
     "connection.tor_unavailable_fallback":
       "Tor, Aster Mail'de kullanılamıyor, bu nedenle artık doğrudan bağlanıyorsunuz. Tor'u kullanmak için Aster Mail'i Tor Browser'da açın.",
+    "connection.relay_unavailable_fallback":
+      "CDN Relay bu adreste kullanılamıyor, bu nedenle artık doğrudan bağlanıyorsunuz.",
     "connection.tor_blocked":
       "Tor kapalı olduğundan Aster, trafiğinizin sızmaması için bu isteği engelledi. İsteğin geçmesine izin vermek için Tor'u açın.",
     "connection.tor_blocked_connecting":

@@ -32,7 +32,7 @@ function page_hostname(): string {
   return typeof window === "undefined" ? "" : window.location.hostname;
 }
 
-function is_new_site(hostname: string): boolean {
+export function is_new_site(hostname: string = page_hostname()): boolean {
   const host = hostname.toLowerCase();
 
   return host === NEW_SITE || host.endsWith(`.${NEW_SITE}`);

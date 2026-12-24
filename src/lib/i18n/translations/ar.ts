@@ -5473,6 +5473,8 @@ export const ar = {
     "connection.status_disconnected": "غير متصل",
     "connection.tor_unavailable_fallback":
       "Tor غير متاحة في Aster Mail، لذا أصبح اتصالك الآن مباشرًا. لاستخدام Tor، افتح Aster Mail في Tor Browser.",
+    "connection.relay_unavailable_fallback":
+      "مرحِّل CDN غير متاح على هذا العنوان، لذا أصبح اتصالك الآن مباشرًا.",
     "connection.tor_blocked":
       "Tor متوقف، لذا حجب Aster هذا الطلب لمنع تسرّب حركة بياناتك. للسماح بمروره، فعِّل Tor.",
     "connection.tor_blocked_connecting":

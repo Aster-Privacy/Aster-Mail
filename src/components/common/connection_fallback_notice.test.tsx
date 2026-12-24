@@ -112,12 +112,18 @@ describe("ConnectionFallbackNotice", () => {
     expect(container.innerHTML).toBe("");
   });
 
-  it("stays silent for a non-Tor fallback", () => {
+  it("tells the user once when the relay was switched to direct", () => {
     h.fallback = "cdn_relay";
 
     act(() => root.render(<ConnectionFallbackNotice />));
+    act(() => h.listeners.forEach((listener) => listener()));
 
-    expect(h.show_toast).not.toHaveBeenCalled();
+    expect(h.show_toast).toHaveBeenCalledTimes(1);
+    expect(h.show_toast).toHaveBeenCalledWith(
+      "settings.connection.relay_unavailable_fallback",
+      "warning",
+      expect.any(Number),
+    );
   });
 
   it("stops listening after unmount", () => {

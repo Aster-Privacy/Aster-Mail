@@ -5613,6 +5613,8 @@ export const pl = {
     "connection.status_disconnected": "Rozłączono",
     "connection.tor_unavailable_fallback":
       "Tor nie jest dostępny w Aster Mail, więc łączysz się teraz bezpośrednio. Aby korzystać z Tor, otwórz Aster Mail w Tor Browser.",
+    "connection.relay_unavailable_fallback":
+      "Przekaźnik CDN nie jest dostępny pod tym adresem, więc łączysz się teraz bezpośrednio.",
     "connection.tor_blocked":
       "Tor jest wyłączony, więc Aster zablokował to żądanie, aby ruch nie wyciekł. Aby je przepuścić, włącz Tora.",
     "connection.tor_blocked_connecting":

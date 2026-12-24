@@ -5392,6 +5392,8 @@ export const ko = {
     "connection.status_disconnected": "연결 끊김",
     "connection.tor_unavailable_fallback":
       "Aster Mail에서는 Tor를 사용할 수 없어 현재 직접 연결되어 있습니다. Tor를 사용하려면 Tor Browser에서 Aster Mail을 여세요.",
+    "connection.relay_unavailable_fallback":
+      "이 주소에서는 CDN 릴레이를 사용할 수 없어 현재 직접 연결되어 있습니다.",
     "connection.tor_blocked":
       "Tor가 꺼져 있어 트래픽 유출을 막기 위해 Aster가 이 요청을 차단했습니다. 요청을 허용하려면 Tor를 켜세요.",
     "connection.tor_blocked_connecting":

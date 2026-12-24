@@ -6549,6 +6549,8 @@ export const en: Translations = {
     "connection.status_disconnected": "Disconnected",
     "connection.tor_unavailable_fallback":
       "Tor isn't available in Aster Mail, so your connection is now direct. To use Tor, open Aster Mail in Tor Browser.",
+    "connection.relay_unavailable_fallback":
+      "The CDN relay isn't available on this address, so your connection is now direct.",
     "connection.tor_blocked":
       "Tor is turned off, so Aster blocked this request to keep your traffic from leaking. To let it through, turn on Tor.",
     "connection.tor_blocked_connecting":

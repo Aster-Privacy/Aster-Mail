@@ -20,12 +20,14 @@
 //
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
+const h = vi.hoisted(() => ({ relay_supported: true }));
+
 vi.mock("./tor_transport", () => ({
   tor_start: vi.fn(async () => undefined),
   is_tor_connected: () => false,
   is_tor_supported: () => false,
   is_snowflake_supported: () => false,
-  is_cdn_relay_supported: () => true,
+  is_cdn_relay_supported: () => h.relay_supported,
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -38,6 +40,7 @@ const STORAGE_KEY = "aster_connection_method";
 
 describe("unsupported connection method fallback", () => {
   beforeEach(() => {
+    h.relay_supported = true;
     localStorage.removeItem(STORAGE_KEY);
     connection_store.take_unsupported_method_fallback();
   });
@@ -85,6 +88,19 @@ describe("unsupported connection method fallback", () => {
 
     expect(connection_store.get_method()).toBe("cdn_relay");
     expect(connection_store.take_unsupported_method_fallback()).toBeNull();
+  });
+
+  it("falls back to direct when a saved relay is not available here", async () => {
+    h.relay_supported = false;
+    localStorage.setItem(STORAGE_KEY, "cdn_relay");
+
+    await connection_store.initialize();
+
+    expect(connection_store.get_method()).toBe("direct");
+    expect(localStorage.getItem(STORAGE_KEY)).toBe("direct");
+    expect(connection_store.take_unsupported_method_fallback()).toBe(
+      "cdn_relay",
+    );
   });
 
   it("reports nothing when no method was saved", async () => {
