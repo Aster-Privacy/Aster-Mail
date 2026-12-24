@@ -581,7 +581,7 @@ async function settle_cached_plaintext(
         : "changed";
     let continuity = await judge();
 
-    if (continuity === "new" && judged_key) {
+    if (opening?.sender_unchecked && continuity === "new" && judged_key) {
       await recheck_new_sender(sender_email, judged_key, sent_at);
       continuity = await judge();
     }
@@ -623,7 +623,10 @@ async function settle_cached_plaintext(
     }
   }
 
-  if (is_unconfirmed_sender_plaintext(plaintext, dedupe_key)) {
+  if (
+    opening?.sender_unchecked &&
+    is_unconfirmed_sender_plaintext(plaintext, dedupe_key)
+  ) {
     note_message_sender_identity(message_id ?? dedupe_key);
   }
 
@@ -2084,7 +2087,9 @@ async function open_ratchet_for_recipient(
           ...session_opening(peer_session.ratchet, peer_session.plaintext),
           sender_identity_key: peer_session.peer_identity_key,
           first_contact,
-          ...(sender_unchecked ? { key_standing: "unavailable" as const } : {}),
+          ...(sender_unchecked
+            ? { key_standing: "unavailable" as const, sender_unchecked }
+            : {}),
           below_floor: was_opened_below_floor(peer_session.ratchet),
         };
       }

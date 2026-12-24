@@ -208,6 +208,7 @@ import {
   clear_ratchet_verification_status,
   get_message_sender_identity,
   is_trusted_ratchet_plaintext,
+  is_unconfirmed_sender_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
 import { resolve_sender_identity } from "@/services/send_queue_body_encryption";
 
@@ -726,6 +727,48 @@ describe("mail after a sender moves to a new primary address", () => {
 
       expect(get_message_sender_identity("m-1")).not.toBe("verified");
       expect(await has_received_from_new(key)).toBe(false);
+    });
+
+    it("keeps the unverified record after a restart when the directory answers with another key", async () => {
+      const other_vault = make_vault((await generate_ratchet_keys())!);
+      const envelope = await send_in_old_session("moved");
+
+      fail_lookups(ALWAYS);
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+
+      fail_lookups(0);
+      serve_account(NEW_EMAIL, other_vault);
+      clock_offset = REOPEN_AFTER_MS;
+      clear_ratchet_verification_status();
+
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+      expect(get_message_sender_identity("m-1")).toBe("unverified");
+      expect(trusts_invite("m-1")).toBe(false);
+    });
+
+    it("records nothing new when an ordinary saved message is reopened", async () => {
+      const third_vault = make_vault((await generate_ratchet_keys())!);
+
+      serve_account(THIRD_EMAIL, third_vault);
+
+      const envelope = await send(
+        third_vault,
+        THIRD_EMAIL,
+        SUPPORT_EMAIL,
+        "ordinary",
+        true,
+      );
+      const reopen = () =>
+        read(reader_vault, SUPPORT_EMAIL, THIRD_EMAIL, envelope, "m-t");
+
+      expect(await reopen()).toBe("ordinary");
+      expect(get_message_sender_identity("m-t")).toBe("unverified");
+
+      clear_ratchet_verification_status();
+
+      expect(await reopen()).toBe("ordinary");
+      expect(is_unconfirmed_sender_plaintext("ordinary")).toBe(true);
+      expect(get_message_sender_identity("m-t")).toBeNull();
     });
 
     it("stays closed during an outage when the saved owner key does not admit the sender", async () => {

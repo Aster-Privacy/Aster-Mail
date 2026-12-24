@@ -73,6 +73,7 @@ interface CachedPlaintext {
   unsettled?: boolean;
   session_bound?: boolean;
   weak_session?: number;
+  sender_unchecked?: boolean;
 }
 
 export interface CachedOpening {
@@ -84,6 +85,7 @@ export interface CachedOpening {
   unsettled?: boolean;
   session_bound?: boolean;
   weak_session?: number;
+  sender_unchecked?: boolean;
   sender_confirmed?: boolean;
 }
 
@@ -96,6 +98,7 @@ export interface CachedOpeningState {
   unsettled?: boolean;
   session_bound?: boolean;
   weak_session?: number;
+  sender_unchecked?: boolean;
 }
 
 function valid_sent_at(value: unknown): number | undefined {
@@ -120,6 +123,7 @@ function opening_fields(opening: CachedOpening): CachedOpening {
     ...(opening.weak_session !== undefined
       ? { weak_session: opening.weak_session }
       : {}),
+    ...(opening.sender_unchecked ? { sender_unchecked: true } : {}),
     ...(sent_at !== undefined ? { sent_at } : {}),
     ...(server_sent_at !== undefined ? { server_sent_at } : {}),
   };
@@ -591,6 +595,9 @@ function next_written_entry(
             }
           : {}),
         weak_session: heir.weak_session ?? opening.weak_session,
+        sender_unchecked:
+          opening.sender_unchecked ||
+          (heir.sender_unchecked === true && !opening.sender_confirmed),
         ...(valid_sent_at(heir.sent_at) !== undefined
           ? { sent_at: heir.sent_at, server_sent_at: heir.server_sent_at }
           : {
@@ -717,6 +724,9 @@ export async function read_cached_opening(
       ...(found.entry.session_bound === true ? { session_bound: true } : {}),
       ...(found.entry.weak_session !== undefined
         ? { weak_session: found.entry.weak_session }
+        : {}),
+      ...(found.entry.sender_unchecked === true
+        ? { sender_unchecked: true }
         : {}),
       sent_at,
       server_sent_at:

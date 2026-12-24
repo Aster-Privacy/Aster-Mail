@@ -44,6 +44,7 @@ export interface RatchetSessionPlaintext {
   unsettled?: boolean;
   lane?: boolean;
   lane_sender?: string;
+  sender_unchecked?: boolean;
 }
 
 export interface RecoveredLanePlaintext {
@@ -76,6 +77,7 @@ export function opening_marks(opened: RatchetSessionPlaintext) {
     ...(opened.weak_bootstrap
       ? { weak_session: opened.session_created_at }
       : {}),
+    ...(opened.sender_unchecked ? { sender_unchecked: true } : {}),
   };
 }
 
