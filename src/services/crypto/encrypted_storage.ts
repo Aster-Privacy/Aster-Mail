@@ -55,11 +55,10 @@ async function open_database(): Promise<IDBDatabase> {
     return db_promise;
   }
 
-  db_promise = new Promise((resolve, reject) => {
+  const opening = new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
 
     request.onerror = () => {
-      db_promise = null;
       reject(new Error("Failed to open encrypted storage database"));
     };
 
@@ -84,7 +83,12 @@ async function open_database(): Promise<IDBDatabase> {
     };
   });
 
-  return db_promise;
+  db_promise = opening;
+  opening.catch(() => {
+    if (db_promise === opening) db_promise = null;
+  });
+
+  return opening;
 }
 
 function drop_stale_connection(): void {
@@ -154,9 +158,7 @@ async function decrypt_entry_with_legacy_storage_keys(
   );
 }
 
-async function derive_current_storage_key(
-  purpose: string,
-): Promise<CryptoKey> {
+async function derive_current_storage_key(purpose: string): Promise<CryptoKey> {
   const encoder = new TextEncoder();
   const salt = encoder.encode(`astermail_encrypted_storage_${purpose}`);
 
@@ -356,9 +358,7 @@ function put_entry(
   });
 }
 
-export async function encrypted_get<T>(
-  key: string,
-): Promise<T | null> {
+export async function encrypted_get<T>(key: string): Promise<T | null> {
   const db_entry = await read_raw_entry(key);
 
   if (!db_entry) {
@@ -674,6 +674,45 @@ export async function encrypted_update<T>(
   }
 
   throw new EncryptedUpdateContentionError();
+}
+
+function is_failed_decrypt(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { name?: string }).name === "OperationError"
+  );
+}
+
+export async function encrypted_replace_unopenable(
+  key: string,
+  value: unknown,
+  still_allowed: () => boolean,
+  since: number = account_write_epoch(),
+): Promise<boolean> {
+  const entry = await read_raw_entry(key);
+
+  if (!entry || entry.version > CURRENT_VERSION) return false;
+
+  const storage_key = await derive_current_storage_key(key);
+
+  try {
+    const opened = await decrypt_entry_buffer(key, entry, storage_key);
+
+    zero_uint8_array(new Uint8Array(opened));
+
+    return false;
+  } catch (error) {
+    if (!is_failed_decrypt(error)) return false;
+  }
+
+  const sealed = await seal_entry(key, value);
+
+  return with_connection((db) =>
+    storage_write_refused(key, since) || !still_allowed()
+      ? Promise.resolve(false)
+      : replace_if_unchanged(db, key, entry, sealed),
+  );
 }
 
 export async function rewrap_legacy_entries(): Promise<LegacyRewrapCounts> {

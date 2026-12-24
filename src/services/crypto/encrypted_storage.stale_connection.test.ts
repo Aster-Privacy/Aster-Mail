@@ -78,6 +78,19 @@ describe("encrypted storage stale connection recovery", () => {
     expect(await encrypted_get("second")).toEqual({ value: 2 });
   });
 
+  it("opens the database again after an attempt to open it throws", async () => {
+    const { encrypted_get, encrypted_set } = await load_storage();
+
+    vi.mocked(indexedDB.open).mockImplementationOnce(() => {
+      throw new DOMException("denied", "SecurityError");
+    });
+
+    await expect(encrypted_set("retried", { value: 1 })).rejects.toThrow();
+    await encrypted_set("retried", { value: 2 });
+
+    expect(await encrypted_get("retried")).toEqual({ value: 2 });
+  });
+
   it("still rejects other storage errors", async () => {
     const { encrypted_get, encrypted_set } = await load_storage();
 

@@ -20,13 +20,18 @@
 //
 import { describe, it, expect, vi } from "vitest";
 
-import { array_to_base64 } from "./base64";
+import { array_to_base64, canonical_base64_to_array } from "./base64";
 import {
   DoubleRatchet,
   generate_keypair,
   type EncryptedMessage,
   type RatchetState,
+  type SerializedState,
 } from "./double_ratchet";
+import {
+  is_header_counter,
+  is_valid_serialized_state,
+} from "./ratchet_state_shape";
 
 vi.mock("./encrypted_storage", () => ({
   encrypted_get: vi.fn(),
@@ -125,6 +130,89 @@ describe("ratchet state shape", () => {
     corrupt(serialized.state);
 
     expect(() => DoubleRatchet.deserialize(serialized)).toThrow();
+  });
+});
+
+describe("ratchet states with and without reached positions", () => {
+  function earlier_skipped_key(value: Record<string, unknown>): boolean {
+    const is_sized = (key: unknown, length: number): boolean =>
+      typeof key === "string" &&
+      canonical_base64_to_array(key)?.length === length;
+
+    return (
+      is_sized(value.dh_public, 65) &&
+      is_header_counter(value.message_number) &&
+      is_sized(value.message_key, 32) &&
+      typeof value.timestamp === "number" &&
+      Number.isFinite(value.timestamp)
+    );
+  }
+
+  function read_with_earlier_rules(
+    stored: SerializedState,
+  ): SerializedState | null {
+    const { state, conversation_id } = stored;
+    const keys = state.skipped_message_keys;
+    const rest = { ...stored, state: { ...state, skipped_message_keys: [] } };
+
+    return is_valid_serialized_state(rest) &&
+      keys.length <= 2000 &&
+      keys.every((key) => earlier_skipped_key({ ...key }))
+      ? { state, conversation_id }
+      : null;
+  }
+
+  async function stored_out_of_order() {
+    const { alice, bob } = await make_pair();
+    const one = await alice.encrypt("one");
+    const two = await alice.encrypt("two");
+
+    await bob.decrypt(await alice.encrypt("three"));
+
+    const stored: SerializedState = JSON.parse(
+      JSON.stringify(await bob.serialize()),
+    );
+
+    expect(stored.reached_chains).toHaveLength(1);
+    expect(stored.state.skipped_message_keys).toHaveLength(2);
+
+    return { alice, one, two, stored };
+  }
+
+  it("keeps a session usable for a reader that does not know the new fields", async () => {
+    const { alice, one, two, stored } = await stored_out_of_order();
+
+    stored.state.skipped_message_keys[0].replayed = true;
+
+    const kept = read_with_earlier_rules(stored);
+
+    expect(kept).not.toBeNull();
+    expect(kept).not.toHaveProperty("reached_chains");
+
+    const reopened = DoubleRatchet.deserialize(kept!);
+
+    expect(await reopened.decrypt(two)).toBe("two");
+    expect(await reopened.decrypt(one)).toBe("one");
+    expect(await reopened.decrypt(await alice.encrypt("four"))).toBe("four");
+
+    stored.state.skipped_message_keys[0].message_key = "AA==";
+    expect(read_with_earlier_rules(stored)).toBeNull();
+  });
+
+  it("accepts a state without the new fields", async () => {
+    const { alice, one, two, stored } = await stored_out_of_order();
+
+    delete stored.reached_chains;
+    for (const key of stored.state.skipped_message_keys) delete key.replayed;
+
+    expect(is_valid_serialized_state(stored)).toBe(true);
+
+    const reopened = DoubleRatchet.deserialize(stored);
+
+    expect((await reopened.serialize()).reached_chains).toBeUndefined();
+    expect(await reopened.decrypt(one)).toBe("one");
+    expect(await reopened.decrypt(await alice.encrypt("four"))).toBe("four");
+    expect(await reopened.decrypt(two)).toBe("two");
   });
 });
 

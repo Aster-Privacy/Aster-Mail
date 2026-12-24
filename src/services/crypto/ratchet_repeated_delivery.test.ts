@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { EncryptedVault } from "@/services/crypto/key_manager";
+import type { SerializedState } from "@/services/crypto/double_ratchet";
 import type { RatchetEnvelope } from "@/services/crypto/ratchet_types";
 
 import { describe, it, expect, beforeEach, vi, onTestFinished } from "vitest";
@@ -46,6 +47,7 @@ const h = vi.hoisted(() => ({
       sender_key: string | null;
       delivery?: string;
       position?: string;
+      unauthenticated?: boolean;
     }
   >(),
   cache_on: false,
@@ -56,6 +58,10 @@ const h = vi.hoisted(() => ({
   queued_seen: new Set<string>(),
   escrow: null as unknown,
   escrow_verified: null as string | null,
+  opening_record_fails: false,
+  opening_writes_fail: false,
+  sender_lookup_fails: false,
+  delivery_log_fails: false,
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -112,9 +118,23 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
   ...(
     await import("@/tests/fixtures/storage_name_support")
   ).storage_name_support(h.store),
-  encrypted_get: async (key: string) =>
-    h.store.has(key) ? JSON.parse(JSON.stringify(h.store.get(key))) : undefined,
+  encrypted_get: async (key: string) => {
+    if (h.opening_record_fails && key.startsWith("ratchet_session_opened_")) {
+      throw new Error("record closed");
+    }
+    if (h.delivery_log_fails && key.startsWith("ratchet_delivery_log_")) {
+      throw new Error("log closed");
+    }
+
+    return h.store.has(key)
+      ? JSON.parse(JSON.stringify(h.store.get(key)))
+      : undefined;
+  },
   encrypted_set: async (key: string, value: unknown) => {
+    if (h.opening_writes_fail && key.startsWith("ratchet_session_opened_")) {
+      throw new Error("record closed");
+    }
+
     h.store.set(key, JSON.parse(JSON.stringify(value)));
   },
   encrypted_delete: async (key: string) => {
@@ -128,13 +148,24 @@ vi.mock(
     const real =
       await import_original<Record<string, (...args: unknown[]) => unknown>>();
     const fake: Record<string, (...args: never[]) => unknown> = {
-      get_authenticated_ratchet_plaintext: async (key: string) =>
-        h.cache_on ? (h.cache.get(key)?.plaintext ?? null) : null,
+      get_authenticated_ratchet_plaintext: async (key: string) => {
+        const entry = h.cache_on ? h.cache.get(key) : undefined;
+
+        return entry && !entry.unauthenticated ? entry.plaintext : null;
+      },
       get_cached_ratchet_plaintext: vi.fn(
-        async (key: string, binding?: { delivery?: string }) => {
+        async (
+          key: string,
+          binding?: { delivery?: string },
+          read?: { skip_unverified?: boolean },
+        ) => {
           const entry = h.cache_on ? h.cache.get(key) : undefined;
 
           if (!entry) return null;
+          if (entry.unauthenticated) {
+            if (read?.skip_unverified) return null;
+            mark_unauthenticated_plaintext(entry.plaintext, key);
+          }
           if (entry.delivery && binding?.delivery) {
             if (entry.delivery !== binding.delivery) return null;
           }
@@ -162,7 +193,19 @@ vi.mock(
           _unconfirmed?: boolean,
           sender_key?: string,
         ) => {
-          if (unauthenticated) return;
+          const kept = h.cache.get(key);
+
+          if (unauthenticated) {
+            if (!kept || kept.unauthenticated) {
+              h.cache.set(key, {
+                plaintext,
+                sender_key: null,
+                unauthenticated: true,
+              });
+            }
+
+            return;
+          }
 
           const delivery = binding?.delivery ?? h.cache.get(key)?.delivery;
           const position = binding?.position ?? h.cache.get(key)?.position;
@@ -177,6 +220,7 @@ vi.mock(
       ),
       read_cached_opening: vi.fn(async () => null),
       mark_cached_downgraded: vi.fn(async () => {}),
+      mark_cached_unproven: vi.fn(async () => {}),
     };
 
     return Object.fromEntries(
@@ -188,6 +232,18 @@ vi.mock(
     );
   },
 );
+
+vi.mock("@/services/crypto/pin_identity", async (import_original) => {
+  const real =
+    await import_original<typeof import("@/services/crypto/pin_identity")>();
+
+  return {
+    ...real,
+    resolve_pin_contact: async (
+      ...args: Parameters<typeof real.resolve_pin_contact>
+    ) => (h.sender_lookup_fails ? null : real.resolve_pin_contact(...args)),
+  };
+});
 
 vi.mock("@/services/crypto/message_escrow", () => ({
   upload_to_escrow: vi.fn(async () => {}),
@@ -266,6 +322,13 @@ import {
   read_delivery_log,
 } from "@/services/crypto/delivery_log";
 import { with_delivery_log } from "@/services/crypto/delivery_log_store";
+import {
+  clear_held_openings,
+  open_as_one_item,
+} from "@/services/crypto/session_opening_record";
+import { upload_to_escrow } from "@/services/crypto/message_escrow";
+import { get_authenticated_ratchet_plaintext } from "@/services/crypto/ratchet_plaintext_cache";
+import { api_client } from "@/services/api/client";
 import { MAX_PARTNER_ENTRIES } from "@/services/crypto/ratchet_repeated_delivery";
 import {
   clear_ratchet_verification_status,
@@ -502,6 +565,10 @@ describe("repeated deliveries of one message", () => {
     h.queued_seen = new Set();
     h.escrow = null;
     h.escrow_verified = null;
+    h.opening_record_fails = false;
+    h.opening_writes_fail = false;
+    h.sender_lookup_fails = false;
+    h.delivery_log_fails = false;
     shown.clear();
     localStorage.clear();
     clear_prekey_consumed_memory();
@@ -552,6 +619,316 @@ describe("repeated deliveries of one message", () => {
     expect(confirmed).toBe(true);
   });
 
+  function kept_entries() {
+    return [...snapshot_state()]
+      .filter(
+        ([key]) =>
+          key.startsWith("ratchet_state_") ||
+          key.startsWith("ratchet_bootstrap_seen_"),
+      )
+      .sort(([left], [right]) => left.localeCompare(right));
+  }
+
+  function restart(state: Map<string, unknown>) {
+    restore_state(state);
+    clear_prekey_consumed_memory();
+    clear_ratchet_verification_status();
+    clear_sender_identity_authentication_cache();
+  }
+
+  function opening_record_keys() {
+    return [...h.store.keys()].filter((key) =>
+      key.startsWith("ratchet_session_opened_"),
+    );
+  }
+
+  function delivery_log_entries() {
+    return [...snapshot_state()].filter(([key]) =>
+      key.startsWith("ratchet_delivery_log_"),
+    );
+  }
+
+  const repeat_situations: [string, () => void][] = [
+    ["in the same run", () => {}],
+    ["after a restart", () => restart(snapshot_state())],
+    [
+      "when its opening record was dropped",
+      () => {
+        restart(snapshot_state());
+
+        const keys = opening_record_keys();
+
+        expect(keys).toHaveLength(1);
+        h.store.set(keys[0], { f: Date.now(), e: [] });
+      },
+    ],
+    [
+      "when its opening record cannot be read",
+      () => {
+        restart(snapshot_state());
+        expect(opening_record_keys()).toHaveLength(1);
+        h.opening_record_fails = true;
+      },
+    ],
+    [
+      "when the delivery log cannot be read",
+      () => {
+        restart(snapshot_state());
+        expect(delivery_log_entries()).not.toHaveLength(0);
+        h.delivery_log_fails = true;
+      },
+    ],
+  ];
+
+  const without_recovery: Reshape = (envelope) => {
+    for (const entry of Object.values(envelope.recipients)) {
+      Reflect.deleteProperty(entry, "recovery");
+    }
+  };
+
+  it.each(repeat_situations)(
+    "marks a second item and leaves the session as it was %s",
+    async (_name, prepare) => {
+      const { envelopes, receiver_vault } = await mailbox([
+        "first note",
+        "approve the payment",
+      ]);
+
+      await open(envelopes[0], receiver_vault, "item-0");
+      expect(await open(envelopes[1], receiver_vault, "item-1")).toBe(
+        "approve the payment",
+      );
+      prepare();
+      await expect_marked_second_item(envelopes[1], receiver_vault);
+    },
+  );
+
+  it("marks a second item and leaves the session as it was after another device opened the first", async () => {
+    const { envelopes, receiver_vault } = await mailbox([
+      "first note",
+      "approve the payment",
+    ]);
+
+    await open(envelopes[0], receiver_vault, "item-0");
+
+    const second_device = snapshot_state();
+
+    await open(envelopes[1], receiver_vault, "item-1");
+    restart(second_device);
+    await expect_marked_second_item(envelopes[1], {
+      ...receiver_vault,
+      delivery_log: merge_delivery_logs(undefined, h.queued),
+    } as EncryptedVault);
+  });
+
+  it.each(repeat_situations)(
+    "marks a second item without recovery data and leaves the session as it was %s",
+    async (_name, prepare) => {
+      const { envelopes, receiver_vault } = await mailbox([
+        "first note",
+        "approve the payment",
+      ]);
+
+      await open(envelopes[0], receiver_vault, "item-0", without_recovery);
+      expect(
+        await open(envelopes[1], receiver_vault, "item-1", without_recovery),
+      ).toBe("approve the payment");
+      prepare();
+      await expect_marked_second_item(
+        envelopes[1],
+        receiver_vault,
+        without_recovery,
+      );
+    },
+  );
+
+  it.each(
+    repeat_situations.flatMap(([name, prepare]) => [
+      { name, prepare, lane: "with", reshape: undefined },
+      { name, prepare, lane: "without", reshape: without_recovery },
+    ]),
+  )(
+    "never saves a second item $lane recovery data as a normal opening $name",
+    async ({ prepare, reshape }) => {
+      const { envelopes, receiver_vault } = await mailbox([
+        "first note",
+        "approve the payment",
+      ]);
+
+      h.real_cache = true;
+      await open(envelopes[0], receiver_vault, "item-0", reshape);
+      expect(await open(envelopes[1], receiver_vault, "item-1", reshape)).toBe(
+        "approve the payment",
+      );
+      prepare();
+      await expect_marked_second_item(envelopes[1], receiver_vault, reshape);
+      expect(await saved_as_normal(envelopes[1], "item-1")).toBe(
+        "approve the payment",
+      );
+      expect(await saved_as_normal(envelopes[1], "item-2")).toBeNull();
+    },
+  );
+
+  async function saved_as_normal(envelope_json: string, message_id: string) {
+    const { header } =
+      parse_ratchet_envelope(envelope_json)!.recipients[RECIPIENT];
+
+    return get_authenticated_ratchet_plaintext(
+      `${message_id}:${header.dh_public}:${header.message_number}`,
+      {
+        sender: SENDER,
+        conversation_id: await derive_conversation_id(RECIPIENT, SENDER),
+      },
+    );
+  }
+
+  it.each([
+    ["the logged item", "item-1", false],
+    ["another item", "item-2", true],
+  ])(
+    "uses the delivery log for a key below the floor when it is opened by %s",
+    async (_name, message_id, marked) => {
+      const { envelopes, receiver_vault } = await mailbox([
+        "first note",
+        "approve the payment",
+      ]);
+
+      await open(envelopes[0], receiver_vault, "item-0");
+      await open(envelopes[1], receiver_vault, "item-1");
+      expect(delivery_log_entries()).not.toHaveLength(0);
+
+      const keys = opening_record_keys();
+
+      expect(keys).toHaveLength(1);
+      h.store.set(keys[0], { f: 0, e: [] });
+      restart(snapshot_state());
+      clear_held_openings();
+
+      const opened = await open_as_one_item(
+        SENDER,
+        parse_ratchet_envelope(envelopes[1])!.recipients[RECIPIENT],
+        message_id,
+        async () => ({
+          plaintext: "approve the payment",
+          sender_identity_key: "sender-key",
+          archived: true,
+          weak_bootstrap: false,
+          account_unbound: false,
+          first_contact: false,
+          below_floor: true,
+        }),
+      );
+
+      expect(opened?.plaintext).toBe("approve the payment");
+      expect(opened?.unauthenticated === true).toBe(marked);
+      expect(opened?.sender_identity_key).toBe(marked ? null : "sender-key");
+    },
+  );
+
+  it.each(repeat_situations.slice(0, 2))(
+    "keeps the first item clean after a second one without recovery data %s",
+    async (_name, prepare) => {
+      const { envelopes, receiver_vault } = await mailbox([
+        "first note",
+        "approve the payment",
+      ]);
+
+      await open(envelopes[0], receiver_vault, "item-0", without_recovery);
+      await view(envelopes[1], receiver_vault, "item-1", without_recovery);
+      expect(clean(["item-1"])).toEqual(["item-1"]);
+
+      prepare();
+      expect(
+        await view(envelopes[1], receiver_vault, "item-2", without_recovery),
+      ).toBe("approve the payment");
+      expect(
+        await view(envelopes[1], receiver_vault, "item-1", without_recovery),
+      ).toBe("approve the payment");
+      expect(clean(["item-1", "item-2"])).toEqual(["item-1"]);
+    },
+  );
+
+  it("marks a second item without recovery data after another device opened the first", async () => {
+    const { envelopes, receiver_vault } = await mailbox([
+      "first note",
+      "approve the payment",
+    ]);
+
+    await open(envelopes[0], receiver_vault, "item-0", without_recovery);
+
+    const second_device = snapshot_state();
+
+    await open(envelopes[1], receiver_vault, "item-1", without_recovery);
+    restart(second_device);
+
+    const merged = {
+      ...receiver_vault,
+      delivery_log: merge_delivery_logs(undefined, h.queued),
+    } as EncryptedVault;
+
+    await expect_marked_second_item(envelopes[1], merged, without_recovery);
+    await view(envelopes[1], merged, "item-1", without_recovery);
+    expect(clean(["item-1"])).toEqual(["item-1"]);
+  });
+
+  it("opens one more item at most and keeps the session when both records of the first are lost", async () => {
+    const { envelopes, receiver_vault } = await mailbox([
+      "first note",
+      "approve the payment",
+    ]);
+    const kept_sessions = () =>
+      kept_entries().filter(([key]) => key.startsWith("ratchet_state_"));
+
+    await open(envelopes[0], receiver_vault, "item-0", without_recovery);
+    await open(envelopes[1], receiver_vault, "item-1", without_recovery);
+
+    const lost = [...snapshot_state()].filter(
+      ([key]) =>
+        key.startsWith("ratchet_session_opened_") ||
+        key.startsWith("ratchet_delivery_log_"),
+    );
+
+    expect(lost.length).toBeGreaterThan(1);
+
+    const state = snapshot_state();
+
+    for (const [key] of lost) state.delete(key);
+    restart(state);
+
+    const before = kept_sessions();
+
+    expect(before).not.toHaveLength(0);
+    expect(
+      await open(envelopes[1], receiver_vault, "item-2", without_recovery),
+    ).toBe("approve the payment");
+    expect(kept_sessions()).toEqual(before);
+    expect(
+      await open(envelopes[1], receiver_vault, "item-3", without_recovery),
+    ).toBeNull();
+    expect(kept_sessions()).toEqual(before);
+  });
+
+  async function expect_marked_second_item(
+    envelope: string,
+    vault: EncryptedVault,
+    reshape?: Reshape,
+  ) {
+    const before = kept_entries();
+
+    expect(before.length).toBeGreaterThan(1);
+
+    for (let round = 0; round < 2; round++) {
+      const text = await open(envelope, vault, "item-2", reshape);
+
+      expect(text).toBe("approve the payment");
+      expect(is_repeated_delivery("item-2")).toBe(true);
+      expect(is_trusted_ratchet_plaintext(text!, "item-2")).toBe(false);
+      expect(is_end_to_end_ratchet_plaintext(text!, "item-2")).toBe(false);
+      expect(get_message_sender_identity("item-2")).toBe("unverified");
+      expect(kept_entries()).toEqual(before);
+    }
+  }
+
   it("keeps a message clean when the same item is opened again", async () => {
     const { envelopes, receiver_vault } = await mailbox([
       "first note",
@@ -580,31 +957,249 @@ describe("repeated deliveries of one message", () => {
     expect(is_end_to_end_ratchet_plaintext(first!, "item-1")).toBe(confirmed);
   });
 
-  it("marks a repeat again from cached text after the marks are lost", async () => {
+  it("opens a message and keeps the delivery log when the log cannot be read", async () => {
     const { envelopes, receiver_vault } = await mailbox([
       "first note",
-      "wire it today",
+      "approve the payment",
     ]);
 
-    h.cache_on = true;
     await open(envelopes[0], receiver_vault, "item-0");
-    await open(envelopes[1], receiver_vault, "item-1");
-    await open(envelopes[1], receiver_vault, "item-2");
 
-    expect(is_repeated_delivery("item-2")).toBe(true);
+    const log = delivery_log_entries();
 
-    clear_ratchet_verification_status();
+    expect(log).not.toHaveLength(0);
+    h.delivery_log_fails = true;
 
-    const cached = await open(envelopes[1], receiver_vault, "item-2");
-
-    expect(cached).toBe("wire it today");
-    expect(is_repeated_delivery("item-2")).toBe(true);
-    expect(is_end_to_end_ratchet_plaintext(cached!, "item-2")).toBe(false);
-
-    await open(envelopes[1], receiver_vault, "item-1");
-
-    expect(is_repeated_delivery("item-1")).toBe(false);
+    for (const item of ["item-1", "item-2", "item-1"]) {
+      expect(await view(envelopes[1], receiver_vault, item)).toBe(
+        "approve the payment",
+      );
+    }
+    expect(clean(["item-1", "item-2"])).toEqual(["item-1"]);
+    expect(delivery_log_entries()).toEqual(log);
   });
+
+  function without_new_fields(state: Map<string, unknown>) {
+    const earlier = new Map<string, unknown>();
+
+    for (const [key, value] of state) {
+      if (key.startsWith("ratchet_session_opened_")) continue;
+
+      earlier.set(key, value);
+
+      if (!key.startsWith("ratchet_state_")) continue;
+
+      for (const session of [value].flat() as SerializedState[]) {
+        delete session.reached_chains;
+
+        for (const skipped of session.state.skipped_message_keys) {
+          delete skipped.replayed;
+        }
+      }
+    }
+
+    return earlier;
+  }
+
+  it.each<[string, Reshape | undefined]>([
+    ["with recovery data", undefined],
+    ["without recovery data", without_recovery],
+  ])(
+    "keeps earlier cached text clean and marks a second item %s",
+    async (_name, reshape) => {
+      const { envelopes, receiver_vault } = await mailbox([
+        "first note",
+        "approve the payment",
+      ]);
+
+      h.cache_on = true;
+      await open(envelopes[0], receiver_vault, "item-0", reshape);
+      await open(envelopes[1], receiver_vault, "item-1", reshape);
+      expect(opening_record_keys()).toHaveLength(1);
+      restart(without_new_fields(snapshot_state()));
+      expect(opening_record_keys()).toHaveLength(0);
+
+      expect(await view(envelopes[1], receiver_vault, "item-1", reshape)).toBe(
+        "approve the payment",
+      );
+      expect(clean(["item-1"])).toEqual(["item-1"]);
+      expect(opening_record_keys()).toHaveLength(0);
+      await expect_marked_second_item(envelopes[1], receiver_vault, reshape);
+    },
+  );
+
+  function stored_sessions(state: Map<string, unknown>) {
+    return [...state]
+      .filter(([key]) => key.startsWith("ratchet_state_"))
+      .flatMap(([, value]) => [value].flat() as SerializedState[])
+      .filter((entry) => entry?.state);
+  }
+
+  it.each<[string, Reshape | undefined]>([
+    ["with recovery data", undefined],
+    ["without recovery data", without_recovery],
+  ])(
+    "opens new, read, repeated and delayed messages after an earlier version rewrote the session %s",
+    async (_name, reshape) => {
+      const { envelopes, receiver_vault } = await mailbox([
+        "first note",
+        "approve the payment",
+        "delayed note",
+        "later note",
+        "new note",
+      ]);
+      const read = (index: number, item: string) =>
+        view(envelopes[index], receiver_vault, item, reshape);
+
+      await read(0, "item-first");
+      await read(1, "item-read");
+      await read(3, "item-later");
+
+      const rewritten = snapshot_state();
+      const sessions = stored_sessions(rewritten);
+
+      expect(sessions.some((entry) => entry.reached_chains?.length)).toBe(true);
+      expect(
+        sessions.flatMap((entry) => entry.state.skipped_message_keys),
+      ).toHaveLength(1);
+      for (const entry of sessions) delete entry.reached_chains;
+
+      const reopen_rewritten = () => {
+        restart(rewritten);
+        shown.clear();
+        expect(JSON.stringify([...h.store])).not.toContain("reached_chains");
+      };
+
+      reopen_rewritten();
+      expect(await read(4, "item-new")).toBe("new note");
+      expect(clean(["item-new"])).toEqual(["item-new"]);
+      expect(
+        stored_sessions(snapshot_state()).some(
+          (entry) => entry.reached_chains?.length,
+        ),
+      ).toBe(true);
+
+      reopen_rewritten();
+      expect(await read(1, "item-read")).toBe("approve the payment");
+      expect(clean(["item-read"])).toEqual(["item-read"]);
+
+      reopen_rewritten();
+      await expect_marked_second_item(envelopes[1], receiver_vault, reshape);
+
+      reopen_rewritten();
+      expect(await read(2, "item-delayed")).toBe("delayed note");
+      expect(await read(2, "item-delayed-copy")).toBe("delayed note");
+      expect(is_repeated_delivery("item-delayed-copy")).toBe(true);
+      expect(clean(["item-delayed", "item-delayed-copy"])).toEqual([
+        "item-delayed",
+      ]);
+    },
+  );
+
+  const label_ranks = { refused: 0, marked: 1, normal: 2 };
+
+  function shown_label(item: string): keyof typeof label_ranks {
+    if (typeof shown.get(item) !== "string") return "refused";
+
+    return clean([item]).length === 1 ? "normal" : "marked";
+  }
+
+  it.each<[string, Reshape | undefined]>([
+    ["with recovery data", undefined],
+    ["without recovery data", without_recovery],
+  ])(
+    "never shows a better label than an earlier version after that version rewrote the session %s",
+    async (_name, reshape) => {
+      const bodies = [
+        "first note",
+        "approve the payment",
+        "delayed note",
+        "later note",
+        "new note",
+      ];
+      const { envelopes, receiver_vault } = await mailbox(bodies);
+      const read = (index: number, item: string) =>
+        view(envelopes[index], receiver_vault, item, reshape);
+
+      await read(0, "item-0");
+      await read(1, "item-1");
+      await read(3, "item-3");
+
+      const rewritten = snapshot_state();
+      const sessions = stored_sessions(rewritten);
+
+      expect(sessions.some((entry) => entry.reached_chains?.length)).toBe(true);
+      for (const entry of sessions) delete entry.reached_chains;
+
+      const earlier_labels: [
+        number,
+        string,
+        keyof typeof label_ranks,
+        string?,
+      ][] = [
+        [0, "item-0-copy", "refused"],
+        [1, "item-1-copy", "marked"],
+        [2, "item-2-copy", "marked", "item-2"],
+        [3, "item-3-copy", "marked"],
+        [4, "item-4-copy", "marked", "item-4"],
+        [0, "item-0", "normal"],
+        [1, "item-1", "normal"],
+        [2, "item-2", "normal"],
+        [3, "item-3", "normal"],
+        [4, "item-4", "normal"],
+      ];
+
+      for (const [index, item, earlier, read_first] of earlier_labels) {
+        restart(rewritten);
+        shown.clear();
+        if (read_first) await read(index, read_first);
+
+        const text = await read(index, item);
+
+        expect([item, text]).toEqual([
+          item,
+          earlier === "refused" ? null : bodies[index],
+        ]);
+        expect(
+          label_ranks[shown_label(item)],
+          `${item} is ${shown_label(item)}`,
+        ).toBeLessThanOrEqual(label_ranks[earlier]);
+      }
+    },
+  );
+
+  it.each([
+    ["cached", false],
+    ["saved", true],
+  ])(
+    "marks a repeat again from %s text after the marks are lost",
+    async (_name, real_cache) => {
+      const { envelopes, receiver_vault } = await mailbox([
+        "first note",
+        "wire it today",
+      ]);
+
+      h.cache_on = true;
+      h.real_cache = real_cache;
+      await open(envelopes[0], receiver_vault, "item-0");
+      await open(envelopes[1], receiver_vault, "item-1");
+      await open(envelopes[1], receiver_vault, "item-2");
+
+      expect(is_repeated_delivery("item-2")).toBe(true);
+
+      clear_ratchet_verification_status();
+
+      const cached = await open(envelopes[1], receiver_vault, "item-2");
+
+      expect(cached).toBe("wire it today");
+      expect(is_repeated_delivery("item-2")).toBe(true);
+      expect(is_end_to_end_ratchet_plaintext(cached!, "item-2")).toBe(false);
+
+      await open(envelopes[1], receiver_vault, "item-1");
+
+      expect(is_repeated_delivery("item-1")).toBe(false);
+    },
+  );
 
   it("marks whichever item is opened second, whatever order they arrived in", async () => {
     const { envelopes, receiver_vault } = await mailbox([
@@ -1079,6 +1674,94 @@ describe("repeated deliveries of one message", () => {
       }
     }
   });
+
+  it.each([
+    ["to-address", "to-alias"],
+    ["to-alias", "to-address"],
+  ])(
+    "keeps %s and %s readable and clean from the saved copies",
+    async (...order) => {
+      h.real_cache = true;
+      set_trust_own_addresses([ALIAS]);
+
+      const { envelopes, receiver_vault } = await mailbox(
+        ["first note", "second note"],
+        [RECIPIENT, ALIAS],
+      );
+      const read_all = async (items: string[]) => {
+        for (const item of items) {
+          await view(envelopes[0], receiver_vault, item);
+        }
+
+        return items.map((item) => shown.get(item));
+      };
+      const texts = ["first note", "first note"];
+
+      expect(await view(envelopes[1], receiver_vault, "opener")).toBe(
+        "second note",
+      );
+
+      expect(await read_all(order)).toEqual(texts);
+      expect(clean(order)).toEqual(order);
+
+      for (const round of [[...order].reverse(), order, order]) {
+        clear_ratchet_verification_status();
+        clear_prekey_consumed_memory();
+        shown.clear();
+
+        expect(await read_all(round)).toEqual(texts);
+        expect(clean(order)).toEqual(order);
+      }
+
+      await view(envelopes[0], receiver_vault, "extra");
+
+      expect(clean([...order, "extra"])).toEqual(order);
+    },
+  );
+
+  it.each([
+    ["to-address", "to-alias"],
+    ["to-alias", "to-address"],
+  ])(
+    "opens %s and %s when each item holds only its own copy",
+    async (...order) => {
+      set_trust_own_addresses([ALIAS]);
+
+      const { envelopes, receiver_vault } = await mailbox(
+        ["first note", "second note"],
+        [RECIPIENT, ALIAS],
+      );
+      const own_copy =
+        (address: string): Reshape =>
+        (envelope) => ({
+          ...envelope,
+          recipients: { [address]: envelope.recipients[address] },
+        });
+      const bodies = ["first note", "second note"];
+      const read = (item: string, index: number) =>
+        view(
+          envelopes[index],
+          receiver_vault,
+          `${item}-${index}`,
+          own_copy(item === "to-alias" ? ALIAS : RECIPIENT),
+        );
+
+      for (const index of [0, 1]) {
+        const items = order.map((item) => `${item}-${index}`);
+
+        for (const round of [order, [...order].reverse(), order]) {
+          for (const item of round) {
+            expect(await read(item, index)).toBe(bodies[index]);
+          }
+
+          expect(clean(items)).toEqual(items);
+          clear_ratchet_verification_status();
+          clear_prekey_consumed_memory();
+          shown.clear();
+        }
+      }
+    },
+  );
 
   it("marks a second item whose other entry belongs to a different message", async () => {
     set_trust_own_addresses([ALIAS]);
@@ -1908,4 +2591,297 @@ describe("the unconfirmed mark on a cached weak opening", () => {
   it("stays when another session has replaced the one that opened it", async () => {
     expect(await reopen_after((created_at) => created_at + 1)).toBe(true);
   });
+});
+
+describe("a message opened while its opening record is unavailable", () => {
+  beforeEach(() => {
+    h.vault = null;
+    h.bundle = null;
+    h.store.clear();
+    h.cache.clear();
+    h.cache_on = false;
+    h.real_cache = true;
+    h.history = null;
+    h.sender_key_override = null;
+    h.sender_key_fails = false;
+    h.queued = [];
+    h.queued_seen = new Set();
+    h.escrow = null;
+    h.escrow_verified = null;
+    recover();
+    localStorage.clear();
+    clear_held_openings();
+    clear_prekey_consumed_memory();
+    clear_ratchet_verification_status();
+    clear_sender_identity_authentication_cache();
+    reset_contact_entry_state();
+    set_trust_own_addresses([]);
+  });
+
+  type Failure =
+    "opening_record_fails" | "opening_writes_fail" | "sender_lookup_fails";
+
+  const failures: [string, Failure][] = [
+    ["the record cannot be read", "opening_record_fails"],
+    ["the record cannot be saved", "opening_writes_fail"],
+    ["the sender lookup fails", "sender_lookup_fails"],
+  ];
+
+  function recover() {
+    h.opening_record_fails = false;
+    h.opening_writes_fail = false;
+    h.sender_lookup_fails = false;
+    h.delivery_log_fails = false;
+  }
+
+  function restart() {
+    restore_state(snapshot_state());
+    clear_held_openings();
+    clear_prekey_consumed_memory();
+    clear_ratchet_verification_status();
+    clear_sender_identity_authentication_cache();
+  }
+
+  function restore_sessions(state: Map<string, unknown>) {
+    for (const key of [...h.store.keys()]) {
+      if (key.startsWith("ratchet_state_")) h.store.delete(key);
+    }
+    for (const [key, value] of state) {
+      if (key.startsWith("ratchet_state_")) {
+        h.store.set(key, JSON.parse(JSON.stringify(value)));
+      }
+    }
+  }
+
+  const without_lane: Reshape = (envelope) => {
+    for (const entry of Object.values(envelope.recipients)) {
+      Reflect.deleteProperty(entry, "recovery");
+    }
+  };
+
+  function label_of(message_id: string) {
+    return {
+      unauthenticated: is_unauthenticated_plaintext("second note", message_id),
+      unconfirmed: is_unconfirmed_sender_plaintext("second note", message_id),
+      identity: get_message_sender_identity(message_id),
+    };
+  }
+
+  async function confirmed_sender(open_first = true) {
+    const { envelopes, receiver_vault, sender_vault } = await mailbox([
+      "first note",
+      "second note",
+    ]);
+
+    h.bundle = {
+      kem_identity_key: sender_vault.ratchet_identity_public,
+      signed_prekey: sender_vault.ratchet_signed_prekey_public,
+      signed_prekey_signature: "",
+      one_time_prekey: null,
+      pq_prekey: null,
+      pq_kem_public_key: sender_vault.ratchet_pq_identity_public,
+    };
+    h.history = {
+      user_id: "sender",
+      entries: [
+        {
+          kem_identity_key: sender_vault.ratchet_identity_public,
+          first_published_at: "2026-09-04T00:00:00Z",
+          last_published_at: "2026-09-04T00:00:00Z",
+        },
+      ],
+      history_complete: true,
+    };
+    clear_sender_identity_authentication_cache();
+    await trust_recipient_keys(
+      SENDER,
+      sender_vault.ratchet_identity_public!,
+      null,
+      null,
+      false,
+      true,
+    );
+
+    if (open_first) {
+      expect(
+        await open(envelopes[0], receiver_vault, "item-0", without_lane),
+      ).toBe("first note");
+    }
+
+    const read = (message_id: string, reshape = without_lane) =>
+      open(envelopes[1], receiver_vault, message_id, reshape);
+
+    return { read };
+  }
+
+  it.each(failures)(
+    "gets its normal label on a later open when %s at first",
+    async (_failure, failure) => {
+      const { read } = await confirmed_sender();
+      const before = snapshot_state();
+
+      expect(await read("item-1")).toBe("second note");
+
+      const settled = label_of("item-1");
+
+      expect(settled).toMatchObject({
+        unauthenticated: false,
+        unconfirmed: false,
+        identity: "verified",
+      });
+      restart();
+      expect(await read("item-1")).toBe("second note");
+
+      const normal = label_of("item-1");
+
+      expect(normal).toMatchObject({
+        unauthenticated: false,
+        unconfirmed: false,
+      });
+
+      restore_state(before);
+      restart();
+      h[failure] = true;
+
+      expect(await read("item-1")).toBe("second note");
+      expect(label_of("item-1")).toMatchObject({
+        unauthenticated: false,
+        unconfirmed: true,
+        identity: "unverified",
+      });
+
+      recover();
+      restart();
+
+      expect(await read("item-1")).toBe("second note");
+      expect(label_of("item-1")).toEqual(settled);
+
+      restart();
+
+      expect(await read("item-1")).toBe("second note");
+      expect(label_of("item-1")).toEqual(normal);
+    },
+  );
+
+  it.each(failures)(
+    "stays marked after recovery for a second item when %s",
+    async (_failure, failure) => {
+      const { read } = await confirmed_sender();
+      const before = snapshot_state();
+
+      expect(await read("item-1")).toBe("second note");
+      restart();
+      expect(await read("item-1")).toBe("second note");
+
+      const normal = label_of("item-1");
+
+      restore_sessions(before);
+      restart();
+      h[failure] = true;
+      h.delivery_log_fails = true;
+
+      expect(await read("item-2")).toBe("second note");
+      expect(is_trusted_ratchet_plaintext("second note", "item-2")).toBe(false);
+      expect(get_message_sender_identity("item-2")).toBe("unverified");
+
+      recover();
+
+      for (let opened = 0; opened < 2; opened++) {
+        restart();
+
+        expect(await read("item-2")).toBe("second note");
+        expect(is_trusted_ratchet_plaintext("second note", "item-2")).toBe(
+          false,
+        );
+        expect(label_of("item-2")).toMatchObject({
+          unauthenticated: true,
+          identity: "unverified",
+        });
+      }
+
+      expect(await read("item-1")).toBe("second note");
+      expect(label_of("item-1")).toEqual(normal);
+    },
+  );
+
+  it.each(failures)(
+    "corrects its escrow copy once it settles when %s at first",
+    async (_failure, failure) => {
+      const upload = vi.mocked(upload_to_escrow);
+      const uploads = () =>
+        upload.mock.calls.filter(([, text]) => text === "second note");
+      const item_requests = () =>
+        vi
+          .mocked(api_client.get)
+          .mock.calls.filter(([url]) => url.endsWith("/messages/item-1"));
+      const { read } = await confirmed_sender();
+
+      upload.mockClear();
+      vi.mocked(api_client.get).mockClear();
+      upload.mockResolvedValue(true);
+      onTestFinished(() => {
+        upload.mockReset();
+      });
+      h[failure] = true;
+
+      expect(await read("item-1")).toBe("second note");
+      expect(uploads()).toHaveLength(1);
+      expect(uploads()[0][3]).toBe(true);
+
+      recover();
+      restart();
+
+      expect(await read("item-1")).toBe("second note");
+      expect(uploads()).toHaveLength(2);
+      expect(uploads()[1][0]).toBe(uploads()[0][0]);
+      expect(uploads()[1][3]).toBe(false);
+      expect(uploads()[1][4]).toBe(false);
+      await vi.waitFor(() => expect(item_requests()).toHaveLength(1), 10_000);
+
+      restart();
+
+      expect(await read("item-1")).toBe("second note");
+      expect(uploads()).toHaveLength(2);
+    },
+  );
+
+  it.each([
+    ["without saved text", false],
+    ["with saved text", true],
+  ])(
+    "gives a message that opened only by the recovery data its normal label again %s",
+    async (_name, real_cache) => {
+      h.real_cache = real_cache;
+
+      const { read } = await confirmed_sender(false);
+      const only_lane: Reshape = (envelope) => {
+        for (const entry of Object.values(envelope.recipients)) {
+          Reflect.deleteProperty(entry, "ephemeral_key");
+        }
+      };
+      const expect_normal_label = async (names_sender: boolean) => {
+        const text = await read("item-1", only_lane);
+        const { unauthenticated, unconfirmed, identity } = label_of("item-1");
+
+        expect(text).toBe("second note");
+        expect(is_repeated_delivery("item-1")).toBe(false);
+        expect(is_end_to_end_ratchet_plaintext(text!, "item-1")).toBe(true);
+        expect({ unauthenticated, unconfirmed }).toEqual({
+          unauthenticated: false,
+          unconfirmed: false,
+        });
+        if (names_sender) expect(identity).toBe("verified");
+        expect(
+          [...h.store.keys()].filter((key) => key.startsWith("ratchet_state_")),
+        ).toEqual([]);
+      };
+
+      await expect_normal_label(true);
+      await expect_normal_label(true);
+      restart();
+      await expect_normal_label(!real_cache);
+      restart();
+      await expect_normal_label(!real_cache);
+    },
+  );
 });

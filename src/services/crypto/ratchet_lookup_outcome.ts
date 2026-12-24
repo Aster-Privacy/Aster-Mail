@@ -19,9 +19,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 export class RatchetLookupUnavailableError extends Error {
-  constructor() {
-    super("ratchet key lookup unavailable");
+  constructor(message = "ratchet key lookup unavailable") {
+    super(message);
     this.name = "RatchetLookupUnavailableError";
+  }
+}
+
+export class RatchetArchiveUnavailableError extends RatchetLookupUnavailableError {
+  constructor() {
+    super("Earlier ratchet sessions could not be read or saved");
+    this.name = "RatchetArchiveUnavailableError";
   }
 }
 

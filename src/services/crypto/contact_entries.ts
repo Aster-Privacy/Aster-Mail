@@ -35,6 +35,7 @@ import {
   stored_names,
   stored_read,
   stored_remove,
+  stored_replace_unopenable,
   stored_write,
 } from "./storage_key_names";
 import { get_derived_encryption_key } from "./memory_key_store";
@@ -314,6 +315,19 @@ export async function write_contact_entry(
     slot.storage_key,
   );
   await remove_legacy(prefix, slot);
+}
+
+export async function replace_unopenable_contact_entry(
+  prefix: string,
+  slot: ContactSlot,
+  value: unknown,
+  still_allowed: () => boolean,
+): Promise<boolean> {
+  return stored_replace_unopenable(
+    await canonical_storage_name(prefix, slot.uid, slot.contact.id),
+    value,
+    still_allowed,
+  );
 }
 
 export async function create_contact_entry(

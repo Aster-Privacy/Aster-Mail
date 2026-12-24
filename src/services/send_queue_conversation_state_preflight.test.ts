@@ -31,6 +31,12 @@ import { BundleUnreadableError } from "./crypto/bundle_decode";
 import { CrossTabLockTimeoutError } from "./crypto/ratchet_cross_tab_lock";
 import { StaleRatchetStateError } from "./crypto/ratchet_state_revision";
 import { RatchetSendIncompleteError } from "./crypto/ratchet_send_failure";
+import {
+  RatchetArchiveUnavailableError,
+  RatchetLookupUnavailableError,
+} from "./crypto/ratchet_lookup_outcome";
+
+import { get_active_translations } from "@/lib/i18n/translations";
 
 const h = vi.hoisted(() => ({
   pgp_calls: [] as string[][],
@@ -304,6 +310,54 @@ describe("a send whose conversation state cannot be confirmed", () => {
     );
     expect(h.ratchet_for).toEqual([]);
     expect(h.pgp_calls).toEqual([]);
+  });
+
+  it.each<["preflight_error" | "ratchet_error"]>([
+    ["preflight_error"],
+    ["ratchet_error"],
+  ])(
+    "reports a storage fault as its own reason to try again when it is the %s",
+    async (stage) => {
+      const send = () =>
+        encrypt_for_recipients(
+          "body",
+          [FIRST],
+          "me@astermail.org",
+          issue_post_quantum_grant([], {}),
+        );
+      const { errors } = get_active_translations();
+
+      h[stage] = new RatchetArchiveUnavailableError();
+
+      const error = await send().catch((err: unknown) => err);
+
+      expect(error).toBeInstanceOf(SendError);
+      expect((error as SendError).message).toBe(
+        errors.conversation_state_storage_failed,
+      );
+      expect((error as SendError).message).not.toBe(
+        errors.key_trust_check_failed,
+      );
+      expect(h.pgp_calls).toEqual([]);
+
+      h[stage] = null;
+      await expect(send()).resolves.toMatchObject({ is_encrypted: true });
+    },
+  );
+
+  it("still reports a failed key lookup as a key check", async () => {
+    h.ratchet_error = new RatchetLookupUnavailableError();
+
+    const error = await encrypt_for_recipients(
+      "body",
+      [FIRST],
+      "me@astermail.org",
+      issue_post_quantum_grant([], {}),
+    ).catch((err: unknown) => err);
+
+    expect((error as SendError).message).toBe(
+      get_active_translations().errors.key_trust_check_failed,
+    );
   });
 
   it("checks every recipient and the sender's own copy before sealing", async () => {

@@ -25,6 +25,7 @@ import {
   encrypted_has,
   encrypted_list_keys,
   encrypted_move,
+  encrypted_replace_unopenable,
   encrypted_set,
   encrypted_set_if_absent,
   encrypted_update,
@@ -72,6 +73,7 @@ export const LANE_SENDER_PIN_PREFIX = "ratchet_lane_sender_pin_";
 export const LANE_KEY_PIN_PREFIX = "ratchet_lane_key_pin_";
 export const LANE_SEEN_PREFIX = "ratchet_lane_seen_";
 export const BOOTSTRAP_SEEN_PREFIX = "ratchet_bootstrap_seen_";
+export const SESSION_OPENED_PREFIX = "ratchet_session_opened_";
 export const DELIVERY_LOG_PREFIX = "ratchet_delivery_log_";
 export const PIN_SPELLINGS_PREFIX = "ratchet_pin_spellings_";
 export const RATCHET_STATE_PREFIX = "ratchet_state_";
@@ -99,6 +101,7 @@ export const CONTACT_KEY_PREFIXES: readonly string[] = [
   LANE_KEY_PIN_PREFIX,
   LANE_SEEN_PREFIX,
   BOOTSTRAP_SEEN_PREFIX,
+  SESSION_OPENED_PREFIX,
   DELIVERY_LOG_PREFIX,
   PIN_SPELLINGS_PREFIX,
   ESCROW_COPY_PREFIX,
@@ -574,6 +577,14 @@ export async function stored_write(
   note_stored_name(name, true);
 
   return written;
+}
+
+export function stored_replace_unopenable(
+  name: string,
+  value: unknown,
+  still_allowed: () => boolean,
+): Promise<boolean> {
+  return encrypted_replace_unopenable(name, value, still_allowed);
 }
 
 export async function stored_remove(name: string): Promise<void> {

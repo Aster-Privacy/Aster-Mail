@@ -149,7 +149,8 @@ function is_skipped_key(value: unknown): boolean {
     is_sized_key(value.dh_public, PUBLIC_KEY_LEN) &&
     is_header_counter(value.message_number) &&
     is_sized_key(value.message_key, SYMMETRIC_KEY_LEN) &&
-    is_finite_number(value.timestamp)
+    is_finite_number(value.timestamp) &&
+    is_optional(value.replayed, is_boolean)
   );
 }
 

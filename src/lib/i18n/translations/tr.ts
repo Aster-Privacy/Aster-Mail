@@ -13068,6 +13068,8 @@ export const tr = {
       "Bir alıcının kayıtlı şifreleme anahtarı bu cihazda okunamıyor, bu yüzden ileti gönderilmedi. Göndermek için anahtarı bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
     conversation_state_unconfirmed:
       "Bu konuşmanın en son şifreleme durumu doğrulanamadı, bu yüzden ileti gönderilmedi. Bağlantınızı denetleyip yeniden deneyin. Taslağınız kaydedildi.",
+    conversation_state_storage_failed:
+      "Bu konuşmanın şifreleme durumu bu cihazda okunamadı veya kaydedilemedi, bu yüzden ileti gönderilmedi. Yeniden göndermeyi deneyin. Taslağınız kaydedildi.",
     conversation_state_busy:
       "Gönderim sırasında başka bir pencere veya cihaz bu konuşmayı güncelledi, bu yüzden ileti gönderilmedi. Yeniden göndermeyi deneyin. Taslağınız kaydedildi.",
     recipient_bundle_unreadable:

@@ -974,3 +974,34 @@ describe("server copies of an older session", () => {
     expect(server_session_predates(server, null)).toBe(false);
   });
 });
+
+describe("marks on held keys", () => {
+  const plain = skipped("dh-b", 3, 200);
+  const marked = { ...skipped("dh-b", 3, 100), replayed: true };
+
+  it.each([
+    ["the current copy", marked, plain, {}],
+    ["the other copy", plain, marked, {}],
+    ["the current copy of an earlier epoch", marked, plain, { epoch: 4 }],
+    ["the other copy of a later epoch", plain, marked, { epoch: 4 }],
+  ])("keeps a mark that only %s carries", (_name, held, other, change) => {
+    const local = make_state({ skipped_message_keys: [held] });
+    const remote = make_state({
+      skipped_message_keys: [other],
+      ...change,
+      ...("epoch" in change ? { root_key: "root-key-epoch-4" } : {}),
+    });
+
+    expect(
+      merge_ratchet_states(local, remote).state.skipped_message_keys,
+    ).toMatchObject([{ message_number: 3, replayed: true }]);
+  });
+
+  it("adds no mark when neither copy carries one", () => {
+    const local = make_state({ skipped_message_keys: [plain] });
+
+    const [key] = merge_ratchet_states(local, local).state.skipped_message_keys;
+
+    expect(key.replayed).toBeUndefined();
+  });
+});

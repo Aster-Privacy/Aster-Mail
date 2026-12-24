@@ -26,11 +26,13 @@ import {
   MESSAGE_SKIP_BUDGET,
   PAYLOAD_SKIP_BUDGET,
   SKIPPED_KEY_RETENTION_MS,
+  capped_key_ids,
   clamp_skipped_timestamps,
   consume_skip_budget,
   keep_existing_skipped_keys,
   order_skipped_keys,
   prune_skipped_keys,
+  skipped_key_id,
 } from "./ratchet_skipped_keys";
 
 const NOW = 1_800_000_000_000;
@@ -142,6 +144,31 @@ describe("keeping existing skipped keys", () => {
     );
 
     expect(ids(kept)).toEqual(["oldest:1", "older:1"]);
+  });
+});
+
+describe("telling a key without room from a used one", () => {
+  const full = [key("older", 2), key("current", 1)];
+  const state = { ...STATE, skipped_message_keys: full };
+
+  it("names the keys that sort before every kept key of a full state", () => {
+    const before = [key("oldest", 1), key("older", 1), ...full];
+
+    expect(capped_key_ids(before, state, 2)).toEqual(
+      new Set([key("oldest", 1), key("older", 1)].map(skipped_key_id)),
+    );
+  });
+
+  it("names no key that sorts after a kept one", () => {
+    expect(capped_key_ids([...full, key("older", 3)], state, 2)).toEqual(
+      new Set(),
+    );
+  });
+
+  it("names no key while the state has room", () => {
+    expect(capped_key_ids([key("oldest", 1), ...full], state, 3)).toEqual(
+      new Set(),
+    );
   });
 });
 

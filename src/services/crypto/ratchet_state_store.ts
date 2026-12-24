@@ -42,16 +42,25 @@ import {
   type RatchetWriteStamp,
   type StoredRatchetState,
 } from "./ratchet_state_revision";
-import { merge_ratchet_states } from "./ratchet_state_merge";
+import {
+  join_reached_chains,
+  reached_field,
+  read_reached_chains,
+  type ReachedChain,
+} from "./ratchet_reached_chains";
+import {
+  settle_archive,
+  trim_archive,
+  with_archived_session,
+  with_promoted_session,
+  type ArchivedRatchetState,
+} from "./ratchet_archive_entries";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
 const RATCHET_INDEX_KEY = "ratchet_conversation_index";
-const MAX_ARCHIVED_RATCHET_STATES = 2;
 
 export const ARCHIVED_RATCHET_STATE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
-
-type ArchivedRatchetState = SerializedState & { archived_at?: number };
 
 async function get_storage_encryption_key(): Promise<CryptoKey> {
   if (!has_vault_in_memory()) {
@@ -129,13 +138,52 @@ function deserialize_or_null(
   }
 }
 
+function archived_reached_chains(
+  entries: ArchivedRatchetState[] | null | undefined,
+): ReachedChain[] {
+  return join_reached_chains(
+    ...(entries ?? []).map(({ reached_chains }) =>
+      read_reached_chains(reached_chains),
+    ),
+  );
+}
+
+async function stored_archive_reached_chains(
+  storage_key: CryptoKey,
+  uid: string | null,
+  conversation_id: string,
+): Promise<ReachedChain[] | null> {
+  try {
+    return archived_reached_chains(
+      await scoped_get<ArchivedRatchetState[]>(
+        RATCHET_STATE_PREFIX,
+        uid,
+        archive_name(conversation_id),
+        storage_key,
+        { include_unscoped: false },
+      ),
+    );
+  } catch {
+    return null;
+  }
+}
+
 export async function save_ratchet_state(
   ratchet: DoubleRatchet,
 ): Promise<void> {
   const serialized = await ratchet.serialize();
   const storage_key = await get_storage_encryption_key();
   const uid = await current_account_uid();
-  const written: { stamp?: RatchetWriteStamp } = {};
+  const written: {
+    stamp?: RatchetWriteStamp;
+    replaced?: StoredRatchetState | null;
+    reached_chains?: ReachedChain[];
+  } = {};
+  const archived_chains = await stored_archive_reached_chains(
+    storage_key,
+    uid,
+    serialized.conversation_id,
+  );
 
   await scoped_get<StoredRatchetState>(
     RATCHET_STATE_PREFIX,
@@ -149,36 +197,73 @@ export async function save_ratchet_state(
     serialized.conversation_id,
     (current) => {
       written.stamp = next_write_stamp(ratchet, current);
+      written.replaced = current;
+      written.reached_chains = join_reached_chains(
+        archived_chains ?? [],
+        read_reached_chains(current?.reached_chains),
+        serialized.reached_chains,
+      );
 
-      return { ...serialized, ...written.stamp };
+      return {
+        ...serialized,
+        ...reached_field(written.reached_chains),
+        ...written.stamp,
+      };
     },
     storage_key,
   );
   if (written.stamp) {
     remember_stamp(ratchet, stamp_of_write(written.stamp));
   }
+  if (written.reached_chains?.length) {
+    ratchet.learn_reached_chains(written.reached_chains);
+  }
   await add_conversation_to_index(storage_key, uid, serialized.conversation_id);
+
+  if (archived_chains === null) return;
+
+  await settle_stored_archive(
+    storage_key,
+    uid,
+    serialized,
+    written.replaced ?? null,
+  ).catch(() => undefined);
 }
 
-function archived_entry_id(state: SerializedState): string {
-  return `${state.state.dh_keypair.public_key}:${state.state.root_key}`;
-}
-
-function same_archived_session(
-  a: SerializedState,
-  b: SerializedState,
-): boolean {
-  return (
-    archived_entry_id(a) === archived_entry_id(b) ||
-    (Number.isFinite(a.state.created_at) &&
-      a.state.created_at === b.state.created_at &&
-      a.state.remote_identity_key === b.state.remote_identity_key &&
-      a.state.bootstrap?.ephemeral_key === b.state.bootstrap?.ephemeral_key)
+async function settle_stored_archive(
+  storage_key: CryptoKey,
+  uid: string | null,
+  active: SerializedState,
+  replaced: SerializedState | null,
+): Promise<void> {
+  const name = archive_name(active.conversation_id);
+  const stored = await scoped_get<ArchivedRatchetState[]>(
+    RATCHET_STATE_PREFIX,
+    uid,
+    name,
+    storage_key,
+    { include_unscoped: false },
   );
-}
 
-function archived_epoch(state: SerializedState): number {
-  return state.state.epoch ?? 0;
+  if (!stored?.length || !settle_archive(stored, active, replaced).changed) {
+    return;
+  }
+
+  let kept = stored;
+
+  await scoped_update<ArchivedRatchetState[]>(
+    RATCHET_STATE_PREFIX,
+    uid,
+    name,
+    (current) => {
+      kept = settle_archive(current ?? [], active, replaced).kept;
+
+      return kept;
+    },
+    storage_key,
+  );
+
+  if (kept.length === 0) await scoped_delete(RATCHET_STATE_PREFIX, uid, name);
 }
 
 function is_archive_expired(entry: ArchivedRatchetState, now: number): boolean {
@@ -186,20 +271,6 @@ function is_archive_expired(entry: ArchivedRatchetState, now: number): boolean {
     typeof entry.archived_at === "number" &&
     now - entry.archived_at > ARCHIVED_RATCHET_STATE_MAX_AGE_MS
   );
-}
-
-function trim_archive(entries: ArchivedRatchetState[]): ArchivedRatchetState[] {
-  const kept = [...entries];
-
-  while (kept.length > MAX_ARCHIVED_RATCHET_STATES) {
-    const spent = kept
-      .slice(0, -1)
-      .findIndex((entry) => !entry.state.skipped_message_keys?.length);
-
-    kept.splice(Math.max(spent, 0), 1);
-  }
-
-  return kept;
 }
 
 function stamp_and_prune(
@@ -224,9 +295,9 @@ function stamp_and_prune(
     kept.push(entry);
   }
 
-  if (kept.length > MAX_ARCHIVED_RATCHET_STATES) {
-    return { kept: trim_archive(kept), changed: true };
-  }
+  const trimmed = trim_archive(kept);
+
+  if (trimmed.length < kept.length) return { kept: trimmed, changed: true };
 
   return { kept, changed };
 }
@@ -274,8 +345,7 @@ async function prune_archive(
 export async function prune_ratchet_archives(): Promise<void> {
   const storage_key = await get_storage_encryption_key();
   const uid = await current_account_uid();
-  const index =
-    (await encrypted_get<string[]>(index_key_for(uid))) || [];
+  const index = (await encrypted_get<string[]>(index_key_for(uid))) || [];
 
   for (const conversation_id of index) {
     await prune_archive(storage_key, uid, conversation_id);
@@ -293,15 +363,35 @@ export async function load_archived_ratchet_states(
     const ratchet = deserialize_or_null({
       state: entry.state,
       conversation_id: entry.conversation_id,
+      ...reached_field(read_reached_chains(entry.reached_chains)),
     });
 
     return ratchet ? [ratchet] : [];
   });
 }
 
+function with_reached_chains(
+  entries: ArchivedRatchetState[],
+  reached_chains: ReachedChain[],
+): ArchivedRatchetState[] {
+  return entries.map((entry, index) =>
+    index === entries.length - 1
+      ? { ...entry, ...reached_field(reached_chains) }
+      : entry,
+  );
+}
+
 export async function archive_ratchet_state(
   state: SerializedState,
-  { keep_progress = false }: { keep_progress?: boolean } = {},
+  {
+    keep_progress = false,
+    replaces = null,
+    promoted = null,
+  }: {
+    keep_progress?: boolean;
+    replaces?: SerializedState | null;
+    promoted?: SerializedState | null;
+  } = {},
 ): Promise<void> {
   const storage_key = await get_storage_encryption_key();
   const uid = await current_account_uid();
@@ -321,27 +411,23 @@ export async function archive_ratchet_state(
     name,
     (current) => {
       const { kept: live } = stamp_and_prune(current ?? [], now);
-      const previous = live.find((entry) =>
-        same_archived_session(entry, state),
+      const stored = with_archived_session(live, state, now, keep_progress);
+      const updated = promoted
+        ? with_promoted_session(stored, state, promoted)
+        : stored;
+
+      const kept = replaces
+        ? trim_archive(with_archived_session(updated, replaces, now), state)
+        : trim_archive(updated);
+
+      return with_reached_chains(
+        kept,
+        join_reached_chains(
+          archived_reached_chains(current),
+          replaces?.reached_chains,
+          state.reached_chains,
+        ),
       );
-
-      if (previous && archived_epoch(previous) > archived_epoch(state)) {
-        return live;
-      }
-
-      const archived =
-        previous && keep_progress
-          ? merge_ratchet_states(previous, state)
-          : state;
-
-      return trim_archive([
-        ...live.filter((entry) => !same_archived_session(entry, state)),
-        {
-          state: archived.state,
-          conversation_id: state.conversation_id,
-          archived_at: previous?.archived_at ?? now,
-        },
-      ]);
     },
     storage_key,
   );
@@ -367,7 +453,18 @@ export async function load_ratchet_state(
 
   const ratchet = deserialize_or_null(without_revision(state));
 
-  if (ratchet) remember_stamp(ratchet, stored_stamp(state));
+  if (ratchet) {
+    const archived_chains = await stored_archive_reached_chains(
+      storage_key,
+      uid,
+      conversation_id,
+    );
+
+    remember_stamp(ratchet, stored_stamp(state));
+    if (archived_chains?.length) {
+      ratchet.learn_reached_chains(archived_chains);
+    }
+  }
 
   return ratchet;
 }
@@ -409,8 +506,7 @@ export async function list_ratchet_conversations(): Promise<string[]> {
 
 async function clear_unscoped_ratchet_states(): Promise<void> {
   await get_storage_encryption_key();
-  const index =
-    (await encrypted_get<string[]>(RATCHET_INDEX_KEY)) || [];
+  const index = (await encrypted_get<string[]>(RATCHET_INDEX_KEY)) || [];
 
   for (const conversation_id of index) {
     await scoped_delete(RATCHET_STATE_PREFIX, null, conversation_id);

@@ -21,10 +21,12 @@
 import { array_to_base64, base64_to_array } from "./base64";
 import {
   archive_session_left_by_merge,
+  mark_server_copy,
   RatchetArchiveUnavailableError,
 } from "./ratchet_merge_archive";
 import { save_ratchet_state, load_ratchet_state } from "./ratchet_state_store";
 import { DoubleRatchet, type SerializedState } from "./double_ratchet";
+import { without_local_marks } from "./ratchet_receive_floor";
 import {
   merge_ratchet_states,
   merge_retired_ratchet_state,
@@ -321,7 +323,7 @@ async function read_retired_state_for_merge(
       return null;
     }
 
-    return parsed as SerializedState;
+    return without_local_marks(parsed as SerializedState);
   } catch {
     return null;
   } finally {
@@ -345,7 +347,9 @@ async function absorb_retired_state(
     return "refused";
   }
 
-  ratchet.adopt_state(merge_retired_ratchet_state(local, remote));
+  ratchet.adopt_state(
+    merge_retired_ratchet_state(local, await mark_server_copy(local, remote)),
+  );
   await ratchet.advance_send_chain_to(retired_send_target(local, remote));
 
   return "absorbed";
@@ -530,7 +534,7 @@ async function read_server_state_record(
     );
   }
 
-  return { state: decoded.state, versioned };
+  return { state: without_local_marks(decoded.state), versioned };
 }
 
 async function has_local_state(conversation_id: string): Promise<boolean> {
@@ -563,7 +567,10 @@ async function seal_state_for_server(
     ),
   );
   const serialized = await ratchet.serialize();
-  const container = encode_ratchet_state_container(serialized, sync_version);
+  const container = encode_ratchet_state_container(
+    without_local_marks(serialized),
+    sync_version,
+  );
   const sealed = (await ratchet_sync_writes_bound(
     bound_server_copies.has(conversation_id),
   ))
@@ -685,14 +692,15 @@ async function absorb_server_state(
       local.conversation_id,
     );
 
+    const server_copy = await mark_server_copy(local, remote.state);
     const archived = await archive_session_left_by_merge(
       local,
-      remote.state,
+      server_copy,
       remote.versioned,
     );
 
     ratchet.adopt_state(
-      merge_ratchet_states(local, remote.state, remote.versioned, archived),
+      merge_ratchet_states(local, server_copy, remote.versioned, archived),
     );
 
     return "absorbed";
@@ -1175,14 +1183,15 @@ async function absorb_listed_into_local(
     listed.conversation_id,
   );
 
+  const server_copy = await mark_server_copy(local, remote.state);
   const archived = await archive_session_left_by_merge(
     local,
-    remote.state,
+    server_copy,
     remote.versioned,
   );
 
   local_ratchet.adopt_state(
-    merge_ratchet_states(local, remote.state, remote.versioned, archived),
+    merge_ratchet_states(local, server_copy, remote.versioned, archived),
   );
 
   return local_ratchet;

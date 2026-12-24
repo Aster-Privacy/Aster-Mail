@@ -29,6 +29,7 @@ import {
   delivery_sender_tag,
   judge_delivery,
   position_key,
+  type DeliveryJudgment,
   type DeliveryVerdict,
 } from "./delivery_log";
 import { with_delivery_log } from "./delivery_log_store";
@@ -36,10 +37,13 @@ import {
   get_cached_ratchet_delivery,
   get_cached_ratchet_position,
   get_cached_ratchet_sender_key,
+  read_cached_opening,
   type PlaintextBinding,
 } from "./ratchet_plaintext_cache";
+import { is_repeated_opening } from "./session_opening_record";
 import {
   clear_repeated_delivery,
+  clear_unauthenticated_plaintext,
   get_message_sender_identity,
   is_unauthenticated_plaintext,
   mark_repeated_delivery,
@@ -95,6 +99,12 @@ interface OpeningProof {
   position: boolean;
 }
 
+interface PartnerProof {
+  key: string | null;
+  position: string | null;
+  sender_key: string | null;
+}
+
 export function delivery_mark_key(
   message_id: string,
   data: RatchetRecipientData,
@@ -125,14 +135,18 @@ async function opening_proof(
   const binding = await opened_binding(opened, address);
   const delivery =
     (await get_cached_ratchet_delivery(mark_key, binding)) === key;
-
-  return {
+  const proof = {
     delivery,
     position:
       position !== null &&
       (delivery ||
         (await get_cached_ratchet_position(mark_key, binding)) === position),
   };
+
+  return (proof.delivery || proof.position) &&
+    (await read_cached_opening(mark_key, binding))?.unsettled
+    ? { delivery: false, position: false }
+    : proof;
 }
 
 function is_own_ratchet_key(
@@ -183,10 +197,53 @@ async function sibling_entries(
   return siblings;
 }
 
+function lacks_own_proof(opened: OpenedDelivery): boolean {
+  return is_unauthenticated_plaintext(
+    opened.plaintext,
+    delivery_mark_key(opened.message_id, opened.data),
+  );
+}
+
+function accept_partner_proof(opened: OpenedDelivery): boolean {
+  if (!lacks_own_proof(opened)) return false;
+
+  clear_unauthenticated_plaintext(
+    opened.plaintext,
+    delivery_mark_key(opened.message_id, opened.data),
+  );
+
+  return true;
+}
+
+async function settle_partner_proof(
+  opened: OpenedDelivery,
+  siblings: Sibling[],
+  item: string,
+): Promise<boolean> {
+  if (!lacks_own_proof(opened)) return false;
+
+  const owned = await with_delivery_log<Sibling[]>((entries) => ({
+    result: siblings.filter(
+      ({ key, position }) =>
+        entries.get(key)?.m === item ||
+        (position !== null && entries.get(position)?.m === item),
+    ),
+    changed: [],
+  }));
+
+  for (const sibling of owned ?? []) {
+    if (await partner_proof(opened, sibling)) {
+      return accept_partner_proof(opened);
+    }
+  }
+
+  return false;
+}
+
 async function partner_proof(
   opened: OpenedDelivery,
   sibling: Sibling,
-): Promise<OpeningProof | null> {
+): Promise<PartnerProof | null> {
   try {
     const tried = await opened.attempt(
       sibling.address,
@@ -201,15 +258,49 @@ async function partner_proof(
 
     if (tried.plaintext !== opened.plaintext) return null;
 
-    const proof = await opening_proof(opened, sibling);
+    const sender_key = await get_cached_ratchet_sender_key(
+      delivery_mark_key(opened.message_id, sibling.data),
+      await opened_binding(opened, sibling.address),
+    );
 
-    return proof.delivery || proof.position ? proof : null;
+    if (is_own_ratchet_key(opened.vault, sender_key)) return null;
+
+    const position =
+      sibling.position ?? (await position_key(sender_key, sibling.data));
+    const proof = await opening_proof(opened, { ...sibling, position });
+
+    if (!proof.delivery && !proof.position) return null;
+
+    return {
+      key: proof.delivery ? sibling.key : null,
+      position: proof.position ? position : null,
+      sender_key,
+    };
   } catch {
     return null;
   }
 }
 
+function opens_again(opened: OpenedDelivery): Promise<boolean> {
+  return is_repeated_opening(
+    opened.sender_email,
+    opened.data,
+    delivery_mark_key(opened.message_id, opened.data),
+  );
+}
+
 async function judge_opened_delivery(
+  opened: OpenedDelivery,
+): Promise<DeliveryVerdict | null> {
+  try {
+    return await judge_with_log(opened);
+  } catch (caught) {
+    if (await opens_again(opened)) return "repeat";
+    throw caught;
+  }
+}
+
+async function judge_with_log(
   opened: OpenedDelivery,
 ): Promise<DeliveryVerdict | null> {
   const key = await delivery_key(opened.data);
@@ -234,8 +325,20 @@ async function judge_opened_delivery(
     key,
     position,
   });
+  const repeated = await opens_again(opened);
   const judge = (siblings: Sibling[]) =>
-    with_delivery_log((entries) => {
+    with_delivery_log<DeliveryJudgment>((entries) => {
+      if (
+        repeated &&
+        !entries.has(key) &&
+        !(position && entries.has(position))
+      ) {
+        return {
+          result: { verdict: "repeat", changed: [], candidates: [] },
+          changed: [],
+        };
+      }
+
       const judged = judge_delivery({
         entries,
         key,
@@ -257,7 +360,8 @@ async function judge_opened_delivery(
   if (!proof.delivery && !proof.position && first?.verdict === "first") {
     return null;
   }
-  if (!first || first.verdict !== "repeat") return first?.verdict ?? null;
+  if (!first) return repeated ? "repeat" : null;
+  if (first.verdict !== "repeat") return first.verdict;
 
   const siblings = await sibling_entries(opened, key, sender_key);
 
@@ -265,11 +369,21 @@ async function judge_opened_delivery(
 
   const judged = await judge(siblings);
 
-  if (!judged || judged.verdict !== "repeat") return judged?.verdict ?? null;
+  if (!judged) return null;
+  if (judged.verdict !== "repeat" && judged.verdict !== "partner") {
+    return judged.verdict;
+  }
 
   const standing = get_message_sender_identity(opened.message_id);
+  let accepted = false;
 
   try {
+    if (judged.verdict === "partner") {
+      accepted = await settle_partner_proof(opened, siblings, item);
+
+      return "partner";
+    }
+
     for (const sibling of siblings) {
       if (
         !judged.candidates.includes(sibling.key) ||
@@ -282,23 +396,30 @@ async function judge_opened_delivery(
 
       if (!shown) continue;
 
+      const partner_sender = await delivery_sender_tag(
+        shown.sender_key ?? sender_key,
+      );
       const claimed = await with_delivery_log((entries) => {
         const outcome = claim_delivery_partner({
           entries,
-          partner: shown.delivery ? sibling.key : null,
-          position: shown.position ? sibling.position : null,
+          partner: shown.key,
+          position: shown.position,
           item,
-          sender,
+          sender: partner_sender,
           now: now(),
         });
 
         return { result: outcome.claimed, changed: outcome.changed };
       });
 
-      if (claimed) return "partner";
+      if (claimed) {
+        accepted = accept_partner_proof(opened);
+
+        return "partner";
+      }
     }
   } finally {
-    if (standing) {
+    if (standing && !accepted) {
       record_message_sender_identity(opened.message_id, standing);
     }
   }

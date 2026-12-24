@@ -32,6 +32,7 @@ import {
   type ReceivedChain,
 } from "./ratchet_received_chains";
 import {
+  carry_replayed_marks,
   clamp_skipped_timestamps,
   skipped_key_id,
 } from "./ratchet_skipped_keys";
@@ -62,7 +63,10 @@ function merge_skipped_keys(
     }
   }
 
-  const merged = [...by_id.values()].sort((x, y) => x.timestamp - y.timestamp);
+  const merged = carry_replayed_marks(
+    [...by_id.values()],
+    [...a, ...b],
+  ).sort((x, y) => x.timestamp - y.timestamp);
 
   return merged.slice(Math.max(0, merged.length - MAX_MERGED_SKIPPED_KEYS));
 }
@@ -359,11 +363,16 @@ export function merge_ratchet_states(
     throw new Error("Ratchet state conversation mismatch");
   }
 
-  const local_skipped = local.state.skipped_message_keys ?? [];
-  const pending_skipped = remote_keys_still_pending(
-    local.state,
-    remote.state,
-    archived,
+  const key_copies = [local.state, remote.state, ...archived].flatMap(
+    (state) => state.skipped_message_keys ?? [],
+  );
+  const local_skipped = carry_replayed_marks(
+    local.state.skipped_message_keys ?? [],
+    key_copies,
+  );
+  const pending_skipped = carry_replayed_marks(
+    remote_keys_still_pending(local.state, remote.state, archived),
+    key_copies,
   );
   const merged_skipped = merge_skipped_keys(local_skipped, pending_skipped);
 
@@ -464,7 +473,10 @@ export function merge_retired_ratchet_state(
     state: {
       ...local.state,
       skipped_message_keys: merge_skipped_keys(
-        local.state.skipped_message_keys ?? [],
+        carry_replayed_marks(
+          local.state.skipped_message_keys ?? [],
+          remote.state.skipped_message_keys ?? [],
+        ),
         [],
       ),
       dirty_since_sync: true,

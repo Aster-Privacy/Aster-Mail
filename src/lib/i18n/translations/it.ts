@@ -13274,6 +13274,8 @@ export const it = {
       "La chiave di crittografia salvata di un destinatario non può essere letta su questo dispositivo, quindi il messaggio non è stato inviato. Per inviarlo, conferma la chiave con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
     conversation_state_unconfirmed:
       "Impossibile confermare lo stato di crittografia più recente di questa conversazione, quindi il messaggio non è stato inviato. Controlla la connessione e riprova. La bozza è stata salvata.",
+    conversation_state_storage_failed:
+      "Impossibile leggere o salvare lo stato di crittografia di questa conversazione su questo dispositivo, quindi il messaggio non è stato inviato. Prova a inviarlo di nuovo. La bozza è stata salvata.",
     conversation_state_busy:
       "Un'altra finestra o un altro dispositivo ha aggiornato questa conversazione durante l'invio, quindi il messaggio non è stato inviato. Prova a inviarlo di nuovo. La bozza è stata salvata.",
     recipient_bundle_unreadable:
