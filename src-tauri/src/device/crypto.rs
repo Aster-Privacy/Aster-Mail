@@ -146,6 +146,10 @@ fn delete_all_passphrase_files() -> bool {
     let Some(dir) = legacy.parent() else {
         return true;
     };
+    delete_passphrase_files_in(dir)
+}
+
+fn delete_passphrase_files_in(dir: &std::path::Path) -> bool {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return !dir.exists();
     };
@@ -158,6 +162,13 @@ fn delete_all_passphrase_files() -> bool {
         }
     }
     removed
+}
+
+fn require_removed(removed: bool) -> Result<(), String> {
+    if !removed {
+        return Err("device files could not be removed".to_string());
+    }
+    Ok(())
 }
 
 fn parse_device_id(device_id: Option<String>) -> Result<Option<Uuid>, String> {
@@ -1841,8 +1852,7 @@ pub fn device_auth_store_get(
 #[tauri::command]
 pub fn device_auth_store_clear(window: tauri::WebviewWindow) -> Result<(), String> {
     require_primary_webview(&window)?;
-    auth_store_clear_all();
-    Ok(())
+    require_removed(auth_store_clear_all())
 }
 
 #[tauri::command]
@@ -1953,32 +1963,35 @@ pub fn device_forget_account(
     require_primary_webview(&window)?;
     let parsed = Uuid::parse_str(&device_id).map_err(|e| e.to_string())?;
 
+    let mut removed = true;
+
     if let Ok(path) = passphrase_file_path_for(parsed) {
-        secure_delete_file(&path);
+        removed &= secure_delete_file(&path);
     }
     if let Some(mut stored) = load_stored()? {
         if stored.device_id == Some(parsed) {
             if let Ok(path) = passphrase_file_path() {
-                secure_delete_file(&path);
+                removed &= secure_delete_file(&path);
             }
             stored.device_id = None;
             save_stored(&stored)?;
         }
     }
-    Ok(())
+    require_removed(removed)
 }
 
 #[tauri::command]
 pub fn device_clear_session(window: tauri::WebviewWindow) -> Result<(), String> {
     require_primary_webview(&window)?;
-    auth_store_clear_all();
-    delete_all_passphrase_files();
+    let mut removed = auth_store_clear_all();
+
+    removed &= delete_all_passphrase_files();
 
     if let Some(mut stored) = load_stored()? {
         stored.device_id = None;
         save_stored(&stored)?;
     }
-    Ok(())
+    require_removed(removed)
 }
 
 #[tauri::command]
@@ -1995,11 +2008,7 @@ pub fn device_clear_identity(window: tauri::WebviewWindow) -> Result<(), String>
     }
     let _ = keyring_delete(KEYRING_IDENTITY_USER);
     let _ = wrap_key_delete();
-
-    if !removed {
-        return Err("device files could not be removed".to_string());
-    }
-    Ok(())
+    require_removed(removed)
 }
 
 #[derive(Serialize)]
@@ -3062,6 +3071,25 @@ mod tests {
         secure_delete_file(&path);
 
         assert!(!path.exists());
+    }
+
+    #[test]
+    fn passphrase_cleanup_reports_an_entry_it_could_not_remove() {
+        let dir = scratch_path("cleanup");
+        let stuck = dir.join("device_passphrase_stuck.bin");
+        let normal = dir.join("device_passphrase.bin");
+        std::fs::create_dir_all(stuck.join("child")).unwrap();
+        std::fs::write(&normal, b"value").unwrap();
+
+        assert!(!delete_passphrase_files_in(&dir));
+        assert!(!normal.exists());
+
+        std::fs::remove_dir_all(&stuck).unwrap();
+        assert!(delete_passphrase_files_in(&dir));
+        assert!(require_removed(false).is_err());
+        assert!(require_removed(true).is_ok());
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
