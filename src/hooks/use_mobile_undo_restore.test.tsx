@@ -55,6 +55,11 @@ const { api_client } = await import("@/services/api/client");
 const undo = await import("./use_undo_send");
 const tickets = await import("./restored_compose_tickets");
 const { use_mobile_undo_restore } = await import("./use_mobile_undo_restore");
+const {
+  clear_mobile_compose_stash,
+  read_mobile_compose_stash,
+  write_mobile_compose_stash,
+} = await import("@/components/toast/undone_send_draft");
 
 const opened: string[] = [];
 const close_ref: { current: (() => void) | null } = { current: null };
@@ -127,6 +132,7 @@ beforeEach(async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = false;
   localStorage.clear();
   sessionStorage.clear();
+  clear_mobile_compose_stash();
   toast.show.mockReset();
   opened.length = 0;
   account.live = "account-a";
@@ -203,16 +209,15 @@ describe("mobile reopens held sends one at a time", () => {
 const STASH_KEY = "astermail_mobile_compose";
 
 function write_stash(owner: string, body: string): void {
-  sessionStorage.setItem(
-    STASH_KEY,
-    JSON.stringify({
-      owner_account_id: owner,
+  write_mobile_compose_stash(
+    {
       to_recipients: ["b@example.com"],
       cc_recipients: [],
-      bcc_recipients: [],
+      bcc_recipients: ["hidden@example.com"],
       subject: "stash subject",
       message: body,
-    }),
+    },
+    owner,
   );
 }
 
@@ -261,20 +266,45 @@ describe("the mobile compose stash belongs to one account", () => {
 
     expect(await undo.cancel_undo_send("r2")).toBe("cancelled");
     await vi.waitFor(() => expect(opened).toEqual(["account a body"]));
-    expect(sessionStorage.getItem(STASH_KEY)).toBeNull();
+    expect(read_mobile_compose_stash()).toBeNull();
   });
 
   it("clears another account's stash when the mobile app mounts", async () => {
     write_stash("account-b", "account b body");
     await remount();
 
-    expect(sessionStorage.getItem(STASH_KEY)).toBeNull();
+    expect(read_mobile_compose_stash()).toBeNull();
   });
 
   it("clears the stash when its account signs out", async () => {
     write_stash("account-a", "account a body");
     await undo.drop_account_undo_state("account-a");
 
+    expect(read_mobile_compose_stash()).toBeNull();
+  });
+
+  it("keeps the message out of browser storage", () => {
+    write_stash("account-a", "account a body");
+
+    const stored = JSON.stringify([
+      Object.values({ ...sessionStorage }),
+      Object.values({ ...localStorage }),
+    ]);
+
+    expect(stored).not.toContain("account a body");
+    expect(stored).not.toContain("stash subject");
+    expect(stored).not.toContain("hidden@example.com");
+    expect(read_mobile_compose_stash()).toContain("account a body");
+  });
+
+  it("removes a copy stored by an earlier version when the mobile app mounts", async () => {
+    sessionStorage.setItem(
+      STASH_KEY,
+      JSON.stringify({ owner_account_id: "account-a", message: "old body" }),
+    );
+    await remount();
+
     expect(sessionStorage.getItem(STASH_KEY)).toBeNull();
+    expect(read_mobile_compose_stash()).toBeNull();
   });
 });
