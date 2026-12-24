@@ -73,15 +73,19 @@ export const de = {
       "Aster Mail konnte deine gespeicherten Nachrichten nicht vollständig aktualisieren. Deine E-Mails sind unverändert. Prüfe deine Verbindung und versuche es erneut.",
     mail_key_upgrade_retry: "Erneut versuchen",
     mail_key_upgrade_done_title:
-      "Einige gespeicherte E-Mails sind noch gesperrt",
+      "Einige ältere Nachrichten lassen sich nicht öffnen",
     mail_key_upgrade_skipped:
       "{count} Nachrichten konnten noch nicht aktualisiert werden.",
     mail_key_upgrade_skipped_one:
       "{count} Nachricht konnte noch nicht aktualisiert werden.",
     mail_key_upgrade_unreadable:
-      "Aster Mail hat Ihre gespeicherten E-Mails aktualisiert, konnte aber {count} ältere Nachrichten mit Ihren aktuellen Schlüsseln nicht öffnen. Diese Nachrichten bleiben unverändert. Um sie zu entsperren, stellen Sie Ihre Daten mit einem Wiederherstellungscode, einem früheren Passwort oder einer Schlüsseldatei wieder her.",
+      "Mit Ihren aktuellen Schlüsseln lassen sich {count} ältere Nachrichten nicht öffnen. Ihre übrigen E-Mails funktionieren wie gewohnt, und es wurde nichts gelöscht. Um diese Nachrichten zu öffnen, stellen Sie Ihre Daten mit einem Wiederherstellungscode, einem früheren Passwort oder einer Schlüsseldatei wieder her.",
     mail_key_upgrade_unreadable_one:
-      "Aster Mail hat Ihre gespeicherten E-Mails aktualisiert, konnte aber {count} ältere Nachricht mit Ihren aktuellen Schlüsseln nicht öffnen. Diese Nachricht bleibt unverändert. Um sie zu entsperren, stellen Sie Ihre Daten mit einem Wiederherstellungscode, einem früheren Passwort oder einer Schlüsseldatei wieder her.",
+      "Mit Ihren aktuellen Schlüsseln lässt sich {count} ältere Nachricht nicht öffnen. Ihre übrigen E-Mails funktionieren wie gewohnt, und es wurde nichts gelöscht. Um diese Nachricht zu öffnen, stellen Sie Ihre Daten mit einem Wiederherstellungscode, einem früheren Passwort oder einer Schlüsseldatei wieder her.",
+    mail_key_upgrade_unreadable_info_title:
+      "Warum einige Nachrichten gesperrt sind",
+    mail_key_upgrade_unreadable_info:
+      "Aster Mail verschlüsselt Ihre E-Mails mit Schlüsseln, die zu Ihrem Konto gehören. Nach einer Passwortänderung oder einer Kontowiederherstellung benötigen ältere Nachrichten möglicherweise noch einen früheren Schlüssel. Wenn Sie Ihre Daten wiederherstellen, wird dieser Schlüssel wieder hinzugefügt. Wenn Sie alle Nachrichten öffnen können, können Sie dieses Fenster schließen.",
     delete_folder_verification_failed:
       "Prüfen Sie Passwort und Code und versuchen Sie es erneut.",
     qr_code: "QR-Code",

@@ -64,7 +64,10 @@ vi.mock("@/services/format_retirement", async (importOriginal) => ({
   record_format_floor: vi.fn(async () => true),
 }));
 
-import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
+import {
+  can_open_inbound_envelope,
+  decrypt_mail_envelope,
+} from "@/components/email/shared/decrypt_envelope";
 import {
   clear_envelope_cache,
   decrypt_envelope,
@@ -346,6 +349,33 @@ describe("inbound envelopes bound to their mail item", () => {
       expect(await open(sealed, item_a)).toBe(`item ${marker}`);
       expect(await open(sealed, item_b)).toBeUndefined();
       expect(await open(sealed)).toBeUndefined();
+    });
+  }
+
+  for (const marker of [0x05, 0x06, 0x07, 0x08, 0x09, 0x0a]) {
+    it(`recognizes that its own keys open marker ${marker}`, async () => {
+      const sealed = await seal(
+        marker,
+        "own",
+        identity,
+        marker >= 0x08 ? item_a : null,
+      );
+      const check = (vault: EncryptedVault, id: string) =>
+        can_open_inbound_envelope(
+          sealed.encrypted_envelope,
+          sealed.envelope_nonce,
+          vault,
+          id,
+        );
+
+      expect(await check(make_vault(identity), item_a)).toBe(true);
+      expect(await check(make_vault(await generate_identity()), item_a)).toBe(
+        false,
+      );
+      if (marker >= 0x08) {
+        expect(await check(make_vault(identity), item_b)).toBe(false);
+      }
+      expect(record_format_floor).not.toHaveBeenCalled();
     });
   }
 

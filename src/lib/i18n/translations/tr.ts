@@ -154,13 +154,16 @@ export const tr = {
     mail_key_upgrade_failed:
       "Aster Mail kayıtlı iletilerinizin güncellenmesini tamamlayamadı. E-postalarınız değişmedi. Bağlantınızı kontrol edip yeniden deneyin.",
     mail_key_upgrade_retry: "Yeniden dene",
-    mail_key_upgrade_done_title: "Kayıtlı postaların bir kısmı hâlâ kilitli",
+    mail_key_upgrade_done_title: "Bazı eski iletiler açılamıyor",
     mail_key_upgrade_skipped: "{count} ileti henüz güncellenemedi.",
     mail_key_upgrade_skipped_one: "{count} ileti henüz güncellenemedi.",
     mail_key_upgrade_unreadable:
-      "Aster Mail kayıtlı postalarınızı güncelledi ancak {count} eski iletiyi mevcut anahtarlarınızla açamadı. Bu iletiler değişmeden kalır. Kilidini açmak için verilerinizi bir kurtarma kodu, önceki bir parola veya bir anahtar dosyasıyla kurtarın.",
+      "Mevcut anahtarlarınız {count} eski iletiyi açamıyor. Postalarınızın geri kalanı her zamanki gibi çalışıyor ve hiçbir şey silinmedi. Bu iletileri açmak için verilerinizi bir kurtarma kodu, önceki bir parola veya bir anahtar dosyası ile kurtarın.",
     mail_key_upgrade_unreadable_one:
-      "Aster Mail kayıtlı postalarınızı güncelledi ancak {count} eski iletiyi mevcut anahtarlarınızla açamadı. Bu ileti değişmeden kalır. Kilidini açmak için verilerinizi bir kurtarma kodu, önceki bir parola veya bir anahtar dosyasıyla kurtarın.",
+      "Mevcut anahtarlarınız {count} eski iletiyi açamıyor. Postalarınızın geri kalanı her zamanki gibi çalışıyor ve hiçbir şey silinmedi. Bu iletiyi açmak için verilerinizi bir kurtarma kodu, önceki bir parola veya bir anahtar dosyası ile kurtarın.",
+    mail_key_upgrade_unreadable_info_title: "Bazı iletiler neden kilitli",
+    mail_key_upgrade_unreadable_info:
+      "Aster Mail, postalarınızı hesabınıza ait anahtarlarla şifreler. Parola değişikliğinden veya hesap kurtarma işleminden sonra eski iletiler hâlâ önceki bir anahtara ihtiyaç duyabilir. Verilerinizi kurtardığınızda bu anahtar yeniden eklenir. Tüm iletilerinizi açabiliyorsanız bu pencereyi kapatabilirsiniz.",
     delete_folder_verification_failed:
       "Parolanızı ve kodunuzu kontrol edip yeniden deneyin.",
     qr_code: "QR kodu",

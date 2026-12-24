@@ -63,6 +63,20 @@ vi.mock("@/components/common/recover_data_modal", () => ({
     ) : null,
 }));
 
+vi.mock("@/components/ui/info_popover", () => ({
+  InfoPopover: ({
+    title,
+    description,
+  }: {
+    title: string;
+    description: string;
+  }) => (
+    <button data-description={description} data-testid="info-popover">
+      {title}
+    </button>
+  ),
+}));
+
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({
     t: (key: string, params?: { count?: number }) =>
@@ -201,6 +215,55 @@ describe("MailKeyUpgradeGate", () => {
     expect(
       container.querySelector("[style*='--color-success']"),
     ).toBeNull();
+  });
+
+  it("draws the warning icon without a tile behind it", () => {
+    act(() => root.render(<MailKeyUpgradeGate />));
+    publish({ phase: "done", processed: 50, unreadable: 38, forced: true });
+
+    const icon = container.querySelector(
+      "[data-testid=mail-key-upgrade-warning-icon]",
+    );
+
+    expect(icon?.parentElement?.style.backgroundColor).toBe("");
+    expect(icon?.parentElement?.querySelector("h2")).not.toBeNull();
+  });
+
+  it("explains locked messages and links to the help article", () => {
+    act(() => root.render(<MailKeyUpgradeGate />));
+    publish({ phase: "done", processed: 50, unreadable: 38, forced: true });
+
+    expect(
+      container
+        .querySelector("[data-testid=info-popover]")
+        ?.getAttribute("data-description"),
+    ).toBe("common.mail_key_upgrade_unreadable_info");
+
+    const link = container.querySelector("a");
+
+    expect(link?.textContent).toBe("common.learn_more");
+    expect(link?.getAttribute("href")).toContain(
+      "/support/articles/security-encryption/restore-sent-mail",
+    );
+    expect(link?.getAttribute("target")).toBe("_blank");
+  });
+
+  it("stays open when Escape only closes the explanation", () => {
+    act(() => root.render(<MailKeyUpgradeGate />));
+    publish({ phase: "done", processed: 50, unreadable: 38, forced: true });
+
+    const event = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+
+    event.preventDefault();
+    act(() => {
+      container.querySelector("[role=alertdialog]")?.dispatchEvent(event);
+    });
+
+    expect(h.dismiss).not.toHaveBeenCalled();
   });
 
   it("offers data recovery when messages stay locked", () => {

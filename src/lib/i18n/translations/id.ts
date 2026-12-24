@@ -7102,13 +7102,16 @@ export const id: Translations = {
     mail_key_upgrade_failed:
       "Aster Mail tidak dapat menyelesaikan pembaruan pesan tersimpan Anda. Email Anda tidak berubah. Periksa koneksi, lalu coba lagi.",
     mail_key_upgrade_retry: "Coba lagi",
-    mail_key_upgrade_done_title: "Sebagian email tersimpan masih terkunci",
+    mail_key_upgrade_done_title: "Beberapa pesan lama tidak dapat dibuka",
     mail_key_upgrade_skipped: "{count} pesan belum dapat diperbarui.",
     mail_key_upgrade_skipped_one: "{count} pesan belum dapat diperbarui.",
     mail_key_upgrade_unreadable:
-      "Aster Mail memperbarui email tersimpan Anda, tetapi tidak dapat membuka {count} pesan lama dengan kunci Anda saat ini. Pesan tersebut tetap tidak berubah. Untuk membukanya, pulihkan data Anda dengan kode pemulihan, kata sandi sebelumnya, atau file kunci.",
+      "Kunci Anda saat ini tidak dapat membuka {count} pesan lama. Email Anda yang lain berfungsi seperti biasa, dan tidak ada yang dihapus. Untuk membuka pesan-pesan ini, pulihkan data Anda dengan kode pemulihan, kata sandi sebelumnya, atau file kunci.",
     mail_key_upgrade_unreadable_one:
-      "Aster Mail memperbarui email tersimpan Anda, tetapi tidak dapat membuka {count} pesan lama dengan kunci Anda saat ini. Pesan tersebut tetap tidak berubah. Untuk membukanya, pulihkan data Anda dengan kode pemulihan, kata sandi sebelumnya, atau file kunci.",
+      "Kunci Anda saat ini tidak dapat membuka {count} pesan lama. Email Anda yang lain berfungsi seperti biasa, dan tidak ada yang dihapus. Untuk membuka pesan ini, pulihkan data Anda dengan kode pemulihan, kata sandi sebelumnya, atau file kunci.",
+    mail_key_upgrade_unreadable_info_title: "Mengapa beberapa pesan terkunci",
+    mail_key_upgrade_unreadable_info:
+      "Aster Mail mengenkripsi email Anda dengan kunci milik akun Anda. Setelah perubahan kata sandi atau pemulihan akun, pesan lama mungkin masih memerlukan kunci sebelumnya. Saat Anda memulihkan data, kunci itu ditambahkan kembali. Jika Anda dapat membuka semua pesan, Anda dapat menutup jendela ini.",
     delete_folder_verification_failed:
       "Periksa kata sandi dan kode Anda, lalu coba lagi.",
     qr_code: "Kode QR",

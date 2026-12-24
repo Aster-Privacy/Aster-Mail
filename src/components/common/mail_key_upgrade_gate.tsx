@@ -32,9 +32,11 @@ import {
 import { Button } from "@aster/ui";
 
 import { RecoverDataModal } from "@/components/common/recover_data_modal";
+import { InfoPopover } from "@/components/ui/info_popover";
 import { Spinner } from "@/components/ui/spinner";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
+import { marketing_url } from "@/lib/site_hosts";
 import {
   dismiss_mail_legacy_migration,
   get_mail_legacy_migration_progress,
@@ -42,6 +44,9 @@ import {
   subscribe_mail_legacy_migration,
   type MailLegacyMigrationProgress,
 } from "@/services/crypto/mail_legacy_migration";
+
+const LOCKED_MESSAGES_HELP_PATH =
+  "/support/articles/security-encryption/restore-sent-mail";
 
 interface MailKeyUpgradeDialogProps {
   progress: MailLegacyMigrationProgress;
@@ -78,7 +83,7 @@ export function MailKeyUpgradeDialog({
 
   useEffect(() => {
     const handle_key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") on_dismiss();
+      if (event.key === "Escape" && !event.defaultPrevented) on_dismiss();
     };
 
     document.addEventListener("keydown", handle_key);
@@ -105,23 +110,18 @@ export function MailKeyUpgradeDialog({
         tabIndex={-1}
       >
         <div className="flex items-center gap-3 mb-4">
-          <div
-            className="w-10 h-10 rounded-lg flex items-center justify-center"
-            style={{ backgroundColor: "var(--bg-tertiary)" }}
-          >
-            {failed || done ? (
-              <ExclamationTriangleIcon
-                className="w-5 h-5"
-                data-testid="mail-key-upgrade-warning-icon"
-                style={{ color: "var(--color-warning)" }}
-              />
-            ) : (
-              <ShieldCheckIcon
-                className="w-5 h-5"
-                style={{ color: "var(--color-info)" }}
-              />
-            )}
-          </div>
+          {failed || done ? (
+            <ExclamationTriangleIcon
+              className="w-6 h-6 shrink-0"
+              data-testid="mail-key-upgrade-warning-icon"
+              style={{ color: "var(--color-warning)" }}
+            />
+          ) : (
+            <ShieldCheckIcon
+              className="w-6 h-6 shrink-0"
+              style={{ color: "var(--color-info)" }}
+            />
+          )}
           <h2
             className="text-base font-semibold"
             id="mail-key-upgrade-title"
@@ -131,6 +131,12 @@ export function MailKeyUpgradeDialog({
               ? t("common.mail_key_upgrade_done_title")
               : t("common.mail_key_upgrade_title")}
           </h2>
+          {done && (
+            <InfoPopover
+              description={t("common.mail_key_upgrade_unreadable_info")}
+              title={t("common.mail_key_upgrade_unreadable_info_title")}
+            />
+          )}
         </div>
         <p
           className="text-[13px] leading-5 mb-4"
@@ -145,6 +151,17 @@ export function MailKeyUpgradeDialog({
               ? t("common.mail_key_upgrade_failed")
               : t("common.mail_key_upgrade_running")}
         </p>
+        {done && (
+          <a
+            className="text-[13px] font-medium hover:underline"
+            href={marketing_url(LOCKED_MESSAGES_HELP_PATH)}
+            rel="noopener noreferrer"
+            style={{ color: "var(--accent-color)" }}
+            target="_blank"
+          >
+            {t("common.learn_more")}
+          </a>
+        )}
         {!done && (
           <div
             aria-live="polite"

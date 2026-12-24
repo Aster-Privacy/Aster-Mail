@@ -150,15 +150,20 @@ export const pt_br = {
     mail_key_upgrade_failed:
       "O Aster Mail não conseguiu concluir a atualização das suas mensagens salvas. Seus e-mails não foram alterados. Verifique sua conexão e tente novamente.",
     mail_key_upgrade_retry: "Tentar novamente",
-    mail_key_upgrade_done_title: "Parte dos e-mails salvos continua bloqueada",
+    mail_key_upgrade_done_title:
+      "Algumas mensagens antigas não podem ser abertas",
     mail_key_upgrade_skipped:
       "Ainda não foi possível atualizar {count} mensagens.",
     mail_key_upgrade_skipped_one:
       "Ainda não foi possível atualizar {count} mensagem.",
     mail_key_upgrade_unreadable:
-      "O Aster Mail atualizou seus e-mails salvos, mas não conseguiu abrir {count} mensagens antigas com suas chaves atuais. Essas mensagens continuam iguais. Para desbloqueá-las, recupere seus dados com um código de recuperação, uma senha anterior ou um arquivo de chave.",
+      "Suas chaves atuais não conseguem abrir {count} mensagens antigas. O restante do seu e-mail funciona normalmente e nada foi excluído. Para abrir essas mensagens, recupere seus dados com um código de recuperação, uma senha anterior ou um arquivo de chave.",
     mail_key_upgrade_unreadable_one:
-      "O Aster Mail atualizou seus e-mails salvos, mas não conseguiu abrir {count} mensagem antiga com suas chaves atuais. Essa mensagem continua igual. Para desbloqueá-la, recupere seus dados com um código de recuperação, uma senha anterior ou um arquivo de chave.",
+      "Suas chaves atuais não conseguem abrir {count} mensagem antiga. O restante do seu e-mail funciona normalmente e nada foi excluído. Para abrir essa mensagem, recupere seus dados com um código de recuperação, uma senha anterior ou um arquivo de chave.",
+    mail_key_upgrade_unreadable_info_title:
+      "Por que algumas mensagens estão bloqueadas",
+    mail_key_upgrade_unreadable_info:
+      "O Aster Mail criptografa seu e-mail com chaves que pertencem à sua conta. Após uma alteração de senha ou uma recuperação de conta, mensagens antigas ainda podem precisar de uma chave anterior. Quando você recupera seus dados, essa chave é adicionada de volta. Se você consegue abrir todas as suas mensagens, pode fechar esta janela.",
     delete_folder_verification_failed:
       "Confira sua senha e o código e tente novamente.",
     qr_code: "Código QR",

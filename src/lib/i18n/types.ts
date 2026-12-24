@@ -1676,6 +1676,8 @@ export interface CommonTranslations {
   mail_key_upgrade_skipped_one?: string;
   mail_key_upgrade_unreadable: string;
   mail_key_upgrade_unreadable_one?: string;
+  mail_key_upgrade_unreadable_info_title: string;
+  mail_key_upgrade_unreadable_info: string;
   delete_folder_verification_failed: string;
   collapse_all: string;
   expand_all: string;

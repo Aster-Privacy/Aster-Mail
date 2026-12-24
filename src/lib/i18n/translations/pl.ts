@@ -166,15 +166,19 @@ export const pl = {
       "Aster Mail nie może dokończyć aktualizacji zapisanych wiadomości. Twoja poczta nie została zmieniona. Sprawdź połączenie i spróbuj ponownie.",
     mail_key_upgrade_retry: "Spróbuj ponownie",
     mail_key_upgrade_done_title:
-      "Część zapisanej poczty jest nadal zablokowana",
+      "Niektórych starszych wiadomości nie można otworzyć",
     mail_key_upgrade_skipped:
       "Nie udało się jeszcze zaktualizować wiadomości: {count}.",
     mail_key_upgrade_skipped_one:
       "Nie udało się jeszcze zaktualizować wiadomości: {count}.",
     mail_key_upgrade_unreadable:
-      "Aster Mail zaktualizował zapisaną pocztę, ale nie mógł otworzyć {count} starszych wiadomości przy użyciu bieżących kluczy. Te wiadomości pozostają bez zmian. Aby je odblokować, odzyskaj dane za pomocą kodu odzyskiwania, poprzedniego hasła lub pliku klucza.",
+      "Bieżące klucze nie mogą otworzyć starszych wiadomości ({count}). Reszta poczty działa jak zwykle i nic nie zostało usunięte. Aby otworzyć te wiadomości, odzyskaj dane za pomocą kodu odzyskiwania, poprzedniego hasła lub pliku klucza.",
     mail_key_upgrade_unreadable_one:
-      "Aster Mail zaktualizował zapisaną pocztę, ale nie mógł otworzyć {count} starszej wiadomości przy użyciu bieżących kluczy. Ta wiadomość pozostaje bez zmian. Aby ją odblokować, odzyskaj dane za pomocą kodu odzyskiwania, poprzedniego hasła lub pliku klucza.",
+      "Bieżące klucze nie mogą otworzyć {count} starszej wiadomości. Reszta poczty działa jak zwykle i nic nie zostało usunięte. Aby otworzyć tę wiadomość, odzyskaj dane za pomocą kodu odzyskiwania, poprzedniego hasła lub pliku klucza.",
+    mail_key_upgrade_unreadable_info_title:
+      "Dlaczego niektóre wiadomości są zablokowane",
+    mail_key_upgrade_unreadable_info:
+      "Aster Mail szyfruje pocztę kluczami należącymi do Twojego konta. Po zmianie hasła lub odzyskaniu konta starsze wiadomości mogą nadal wymagać wcześniejszego klucza. Gdy odzyskasz dane, ten klucz zostanie ponownie dodany. Jeśli możesz otworzyć wszystkie wiadomości, możesz zamknąć to okno.",
     delete_folder_verification_failed:
       "Sprawdź hasło i kod, a potem spróbuj ponownie.",
     qr_code: "Kod QR",

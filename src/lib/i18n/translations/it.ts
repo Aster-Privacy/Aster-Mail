@@ -156,15 +156,20 @@ export const it = {
     mail_key_upgrade_failed:
       "Aster Mail non è riuscito a completare l'aggiornamento dei messaggi salvati. La tua posta non è cambiata. Controlla la connessione e riprova.",
     mail_key_upgrade_retry: "Riprova",
-    mail_key_upgrade_done_title: "Parte della posta salvata è ancora bloccata",
+    mail_key_upgrade_done_title:
+      "Alcuni messaggi meno recenti non si possono aprire",
     mail_key_upgrade_skipped:
       "Non è stato ancora possibile aggiornare {count} messaggi.",
     mail_key_upgrade_skipped_one:
       "Non è stato ancora possibile aggiornare {count} messaggio.",
     mail_key_upgrade_unreadable:
-      "Aster Mail ha aggiornato la tua posta salvata, ma non è riuscita ad aprire {count} messaggi meno recenti con le tue chiavi attuali. Questi messaggi restano invariati. Per sbloccarli, recupera i tuoi dati con un codice di recupero, una password precedente o un file di chiave.",
+      "Le tue chiavi attuali non possono aprire {count} messaggi meno recenti. Il resto della posta funziona come sempre e non è stato eliminato nulla. Per aprire questi messaggi, recupera i tuoi dati con un codice di recupero, una password precedente o un file di chiave.",
     mail_key_upgrade_unreadable_one:
-      "Aster Mail ha aggiornato la tua posta salvata, ma non è riuscita ad aprire {count} messaggio meno recente con le tue chiavi attuali. Questo messaggio resta invariato. Per sbloccarlo, recupera i tuoi dati con un codice di recupero, una password precedente o un file di chiave.",
+      "Le tue chiavi attuali non possono aprire {count} messaggio meno recente. Il resto della posta funziona come sempre e non è stato eliminato nulla. Per aprire questo messaggio, recupera i tuoi dati con un codice di recupero, una password precedente o un file di chiave.",
+    mail_key_upgrade_unreadable_info_title:
+      "Perché alcuni messaggi sono bloccati",
+    mail_key_upgrade_unreadable_info:
+      "Aster Mail cifra la tua posta con chiavi che appartengono al tuo account. Dopo una modifica della password o un recupero dell'account, i messaggi meno recenti possono richiedere ancora una chiave precedente. Quando recuperi i tuoi dati, quella chiave viene aggiunta di nuovo. Se riesci ad aprire tutti i messaggi, puoi chiudere questa finestra.",
     delete_folder_verification_failed:
       "Controlli password e codice, poi riprovi.",
     qr_code: "Codice QR",

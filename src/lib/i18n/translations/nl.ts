@@ -158,15 +158,19 @@ export const nl = {
       "Aster Mail kon het bijwerken van je opgeslagen berichten niet voltooien. Je e-mail is niet gewijzigd. Controleer je verbinding en probeer het opnieuw.",
     mail_key_upgrade_retry: "Opnieuw proberen",
     mail_key_upgrade_done_title:
-      "Een deel van je opgeslagen e-mail is nog vergrendeld",
+      "Sommige oudere berichten kunnen niet worden geopend",
     mail_key_upgrade_skipped:
       "{count} berichten konden nog niet worden bijgewerkt.",
     mail_key_upgrade_skipped_one:
       "{count} bericht kon nog niet worden bijgewerkt.",
     mail_key_upgrade_unreadable:
-      "Aster Mail heeft je opgeslagen e-mail bijgewerkt, maar kon {count} oudere berichten niet openen met je huidige sleutels. Die berichten blijven ongewijzigd. Herstel je gegevens met een herstelcode, een vorig wachtwoord of een sleutelbestand om ze te ontgrendelen.",
+      "Je huidige sleutels kunnen {count} oudere berichten niet openen. De rest van je mail werkt zoals gewoonlijk en er is niets verwijderd. Om deze berichten te openen, herstel je je gegevens met een herstelcode, een vorig wachtwoord of een sleutelbestand.",
     mail_key_upgrade_unreadable_one:
-      "Aster Mail heeft je opgeslagen e-mail bijgewerkt, maar kon {count} ouder bericht niet openen met je huidige sleutels. Dat bericht blijft ongewijzigd. Herstel je gegevens met een herstelcode, een vorig wachtwoord of een sleutelbestand om het te ontgrendelen.",
+      "Je huidige sleutels kunnen {count} ouder bericht niet openen. De rest van je mail werkt zoals gewoonlijk en er is niets verwijderd. Om dit bericht te openen, herstel je je gegevens met een herstelcode, een vorig wachtwoord of een sleutelbestand.",
+    mail_key_upgrade_unreadable_info_title:
+      "Waarom sommige berichten vergrendeld zijn",
+    mail_key_upgrade_unreadable_info:
+      "Aster Mail versleutelt je mail met sleutels die bij je account horen. Na een wachtwoordwijziging of accountherstel kan voor oudere berichten nog een eerdere sleutel nodig zijn. Als je je gegevens herstelt, wordt die sleutel weer toegevoegd. Als je al je berichten kunt openen, kun je dit venster sluiten.",
     delete_folder_verification_failed:
       "Controleer je wachtwoord en code en probeer het opnieuw.",
     qr_code: "QR-code",

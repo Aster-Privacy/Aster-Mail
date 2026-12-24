@@ -185,10 +185,13 @@ export const zh_CN = {
     mail_key_upgrade_failed:
       "Aster Mail 未能完成已保存邮件的更新。你的邮件没有任何改动。请检查网络连接，然后重试。",
     mail_key_upgrade_retry: "重试",
-    mail_key_upgrade_done_title: "部分已保存的邮件仍处于锁定状态",
+    mail_key_upgrade_done_title: "部分旧邮件无法打开",
     mail_key_upgrade_skipped: "还有 {count} 封邮件未能更新。",
     mail_key_upgrade_unreadable:
-      "Aster Mail 已更新你保存的邮件，但无法用你当前的密钥打开 {count} 封较早的邮件。这些邮件保持不变。要解锁它们，请使用恢复代码、以前的密码或密钥文件恢复你的数据。",
+      "你当前的密钥无法打开 {count} 封旧邮件。其余邮件可照常使用，没有任何内容被删除。要打开这些邮件，请使用恢复代码、以前的密码或密钥文件恢复你的数据。",
+    mail_key_upgrade_unreadable_info_title: "为什么部分邮件被锁定",
+    mail_key_upgrade_unreadable_info:
+      "Aster Mail 使用属于你账户的密钥加密邮件。更改密码或恢复账户后，旧邮件可能仍需要以前的密钥。恢复数据后，该密钥会重新添加。如果你可以打开所有邮件，则可以关闭此窗口。",
     delete_folder_verification_failed: "请检查密码和验证码，然后重试。",
     qr_code: "二维码",
     profile_picture_removed: "头像已移除",
