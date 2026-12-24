@@ -32,14 +32,12 @@ export interface SidebarNavButtonProps extends Omit<
   "locale"
 > {
   count_kind?: SidebarCountKind;
-  has_mute_slot?: boolean;
   muted_label?: string;
 }
 
 export function SidebarNavButton({
   count,
   count_kind = "unread",
-  has_mute_slot = true,
   muted_label,
   trailing,
   ...props
@@ -49,11 +47,7 @@ export function SidebarNavButton({
       {...props}
       locale={app_locale()}
       trailing={
-        <SidebarRowTrailing
-          is_mobile
-          has_mute_slot={has_mute_slot}
-          muted_label={muted_label}
-        >
+        <SidebarRowTrailing is_mobile muted_label={muted_label}>
           {trailing}
           <CountBadge is_mobile count={count ?? 0} kind={count_kind} />
         </SidebarRowTrailing>
