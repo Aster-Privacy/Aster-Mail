@@ -27,6 +27,36 @@ import { evaluate_sender_trust } from "@/lib/sender_trust";
 const context = { own_addresses: ["me@astermail.org"], contacts: [] };
 
 describe("sender_trust_input", () => {
+  it.each(
+    ["astermail.org", "aster.cx", "aster.me"].flatMap((domain) => [
+      ["Mail Delivery Subsystem", `MAILER-DAEMON@${domain}`],
+      ["Someone", `someone@${domain}`],
+    ]),
+  )(
+    "marks outside mail from %s <%s> unverified until the server aligns it",
+    (sender_name, sender_email) => {
+      const state_of = (result: string, sender_aligned?: boolean) =>
+        evaluate_sender_trust(
+          sender_trust_input(
+            {
+              sender_name,
+              sender_email,
+              is_external: true,
+              spf_result: "none",
+              dkim_result: result,
+              dmarc_result: result,
+              sender_aligned,
+            },
+            context,
+          ),
+        ).auth_state;
+
+      expect(state_of("none")).toBe("unverified");
+      expect(state_of("none", false)).toBe("unverified");
+      expect(state_of("pass", true)).toBe("authenticated");
+    },
+  );
+
   it("treats a message as internal only when the server marked it so", () => {
     const base = { sender_name: "Ana", sender_email: "ana@astermail.org" };
 
