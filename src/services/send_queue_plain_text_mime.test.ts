@@ -95,6 +95,8 @@ vi.mock("./api/mail", () => ({
 import { execute_external_send } from "./send_queue_execute";
 import { queue_email_to_server } from "./send_queue";
 
+import { seed_known_preferences } from "@/tests/known_preferences";
+
 const plain_email = {
   to: ["reader@example.org"],
   subject: "Plain",
@@ -103,6 +105,7 @@ const plain_email = {
 };
 
 beforeEach(() => {
+  seed_known_preferences();
   h.build_signed_mime_payload.mockClear();
   h.queue_email.mockClear();
 });

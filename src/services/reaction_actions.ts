@@ -34,6 +34,10 @@ import {
   resolve_reaction_recipient,
 } from "./reaction_restrictions";
 import { get_cached_preferences } from "./api/preferences";
+import {
+  send_awaits_settings,
+  settings_unavailable_message,
+} from "./send_encryption_setting";
 import { live_account_id } from "./compose_owner";
 import {
   describe_consent_block,
@@ -269,6 +273,10 @@ export async function send_reaction(
       success: false,
       error: get_active_translations().errors.cannot_react_require_encryption,
     };
+  }
+
+  if (!recipient_is_internal && send_awaits_settings(require_encryption)) {
+    return { success: false, error: settings_unavailable_message() };
   }
 
   try {

@@ -20,12 +20,23 @@
 //
 import type { SenderOption } from "@/hooks/use_sender_aliases";
 
+import { send_awaits_settings } from "@/services/send_encryption_setting";
+
 export interface LinkedSenderGateInput {
   sender: Pick<SenderOption, "type"> | null | undefined;
   require_encryption: boolean | undefined;
   expires_at?: Date | string | null;
   expiry_password?: string | null;
   locked_by_choice?: boolean;
+}
+
+export function linked_sender_awaits_settings(
+  sender: LinkedSenderGateInput["sender"],
+  require_encryption: boolean | undefined,
+): boolean {
+  return (
+    sender?.type === "external" && send_awaits_settings(require_encryption)
+  );
 }
 
 export function linked_sender_lacks_protection({

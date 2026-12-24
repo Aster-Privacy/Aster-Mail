@@ -150,6 +150,7 @@ import {
 } from "@/services/recipient_classification";
 import { queue_email_to_server } from "@/services/send_queue";
 import { execute_send } from "@/services/send_queue_encryption";
+import { seed_known_preferences } from "@/tests/known_preferences";
 
 const contact = "dana@customer.example";
 const secret = "see you at noon";
@@ -221,6 +222,7 @@ function scheduled_request() {
 
 beforeEach(() => {
   h.store.clear();
+  seed_known_preferences();
   h.queue_email.mockReset();
   h.queue_email.mockResolvedValue({ queue_id: "q1" });
   h.send_simple_email.mockReset();

@@ -28,6 +28,7 @@ import {
   hosted_recipients_shown_locked,
   type RecipientLockScope,
 } from "./recipient_lock_state";
+import { send_awaits_settings } from "./send_encryption_setting";
 import { collect_settled_pgp_recipients } from "./settled_recipient_locks";
 import { RecipientClassificationUnavailableError } from "./send_queue_types";
 
@@ -41,6 +42,7 @@ export type ScheduledGateBlock =
   | "common.scheduled_too_far_ahead"
   | "mail_rules.snooze_needs_future"
   | "errors.recipient_classification_unavailable"
+  | "common.offline_settings_unavailable"
   | PostQuantumConsentBlock;
 
 export type ScheduledGateResult =
@@ -92,6 +94,13 @@ export async function check_scheduled_send(
     return {
       proceed: false,
       blocked_by: "common.scheduled_requires_encryption",
+    };
+  }
+
+  if (has_external && send_awaits_settings(require_encryption)) {
+    return {
+      proceed: false,
+      blocked_by: "common.offline_settings_unavailable",
     };
   }
 

@@ -24,6 +24,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+import { seed_known_preferences } from "@/tests/known_preferences";
+
 const mocks = vi.hoisted(() => ({
   send_forward: vi.fn(),
   send_via_external_account: vi.fn(),
@@ -309,6 +311,10 @@ async function setup(text: string, plain = true) {
 }
 const plain_comment = "Use <project> & check\nThen restart.";
 const html_comment = "Use &lt;project&gt; &amp; check<br>Then restart.";
+beforeEach(() => {
+  seed_known_preferences();
+});
+
 describe("forward comment send formatting", () => {
   beforeEach(() => {
     vi.useFakeTimers();

@@ -803,9 +803,11 @@ async function offline_encryption_options(
   >
 > {
   const { get_cached_preferences } = await import("@/services/api/preferences");
+  const { send_awaits_settings } =
+    await import("@/services/send_encryption_setting");
   const preferences = get_cached_preferences();
 
-  if (!preferences) {
+  if (!preferences || send_awaits_settings(preferences.require_encryption)) {
     throw new OfflineActionError(strings.offline_settings_unavailable);
   }
 

@@ -106,6 +106,10 @@ import { api_client } from "./api/client";
 import { register_account_count_source } from "./compose_owner";
 
 import { get_active_translations } from "@/lib/i18n/translations";
+import {
+  PREFERENCES_CACHE_KEY,
+  seed_known_preferences,
+} from "@/tests/known_preferences";
 
 const REQUIRED_ENCRYPTION = {
   auto_discover_keys: true,
@@ -117,6 +121,10 @@ const REQUIRED_ENCRYPTION = {
 function sent_request(): Record<string, unknown> {
   return h.queue_email.mock.calls[0]![0] as Record<string, unknown>;
 }
+
+beforeEach(() => {
+  seed_known_preferences();
+});
 
 describe("queue_email_to_server outside copies", () => {
   beforeEach(() => {
@@ -398,6 +406,136 @@ describe("execute_send outside copies", () => {
     }
 
     expect(h.send_simple).not.toHaveBeenCalled();
+  });
+});
+
+describe("outside sends while Require encryption is unknown", () => {
+  const unavailable = () =>
+    get_active_translations().common.offline_settings_unavailable;
+
+  function direct(to: string[], extra: Record<string, unknown> = {}) {
+    return {
+      id: "local-1",
+      to,
+      subject: "Private subject",
+      body: "Private body",
+      scheduled_time: 0,
+      timeout_id: 0,
+      callbacks: { on_complete: () => {}, on_cancel: () => {} },
+      ...extra,
+    } as never;
+  }
+
+  beforeEach(() => {
+    localStorage.removeItem(PREFERENCES_CACHE_KEY);
+    h.queue_email.mockReset();
+    h.queue_email.mockResolvedValue({ queue_id: "q1" });
+    h.send_simple.mockReset();
+    h.send_simple.mockResolvedValue({
+      data: { success: true, mail_item_id: "m1" },
+    });
+    h.build_copies.mockReset();
+    h.build_copies.mockResolvedValue(undefined);
+    h.seal_attachments.mockReset();
+    h.seal_attachments.mockResolvedValue([]);
+    h.signed_payload.mockReset();
+    h.signed_payload.mockResolvedValue(null);
+  });
+
+  it.each([
+    ["one outside recipient", ["pal@example.com"]],
+    ["mixed recipients", ["friend@astermail.org", "pal@example.com"]],
+  ])("queues nothing for %s and sends after the setting loads", async (_, to) => {
+    const on_error = vi.fn();
+    const email = { to, subject: "Hello", body: "Body" };
+
+    expect(await queue_email_to_server(email, 5, { on_error })).toBeNull();
+    expect(h.queue_email).not.toHaveBeenCalled();
+    expect(on_error).toHaveBeenCalledWith(unavailable());
+
+    seed_known_preferences();
+
+    expect(await queue_email_to_server(email, 5, { on_error })).not.toBeNull();
+    expect(h.queue_email).toHaveBeenCalledTimes(1);
+    expect(on_error).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not take an unconfirmed off as the answer", async () => {
+    const on_error = vi.fn();
+
+    await queue_email_to_server(
+      {
+        to: ["pal@example.com"],
+        subject: "Hello",
+        body: "Body",
+        encryption_options: { ...REQUIRED_ENCRYPTION, require_encryption: false },
+      },
+      5,
+      { on_error },
+    );
+
+    expect(h.queue_email).not.toHaveBeenCalled();
+    expect(on_error).toHaveBeenCalledWith(unavailable());
+  });
+
+  it("queues mail that is encrypted to every outside recipient", async () => {
+    h.build_copies.mockResolvedValue({ "pal@example.com": "armored" });
+
+    await queue_email_to_server(
+      { to: ["pal@example.com"], subject: "Hello", body: "Body" },
+      5,
+    );
+
+    expect(h.queue_email).toHaveBeenCalledTimes(1);
+  });
+
+  it("holds mail when only some outside recipients have an encrypted copy", async () => {
+    h.build_copies.mockResolvedValue({ "pal@example.com": "armored" });
+
+    await queue_email_to_server(
+      {
+        to: ["pal@example.com", "eve@example.com"],
+        subject: "Hello",
+        body: "Body",
+      },
+      5,
+    );
+
+    expect(h.queue_email).not.toHaveBeenCalled();
+  });
+
+  it("queues mail to Aster recipients", async () => {
+    await queue_email_to_server(
+      { to: ["friend@astermail.org"], subject: "Hello", body: "Body" },
+      5,
+    );
+
+    expect(h.queue_email).toHaveBeenCalledTimes(1);
+  });
+
+  it("makes no direct send request until the setting loads", async () => {
+    const email = direct(["friend@astermail.org", "pal@example.com"]);
+
+    await expect(execute_send(email)).rejects.toMatchObject({
+      message: unavailable(),
+    });
+    expect(h.send_simple).not.toHaveBeenCalled();
+
+    seed_known_preferences();
+    await execute_send(email);
+
+    expect(h.send_simple).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends directly to Aster recipients", async () => {
+    vi.mocked(encrypt_with_private_bcc).mockResolvedValueOnce({
+      encrypted_body: "sealed",
+      is_encrypted: true,
+    });
+
+    await execute_send(direct(["friend@astermail.org"]));
+
+    expect(h.send_simple).toHaveBeenCalledTimes(1);
   });
 });
 

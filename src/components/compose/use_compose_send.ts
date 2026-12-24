@@ -108,7 +108,10 @@ import {
   find_locked_expiry_feature,
   prompt_expiry_upgrade,
 } from "@/components/compose/expiry_plan_gate";
-import { linked_sender_lacks_protection } from "@/components/compose/linked_sender_gate";
+import {
+  linked_sender_awaits_settings,
+  linked_sender_lacks_protection,
+} from "@/components/compose/linked_sender_gate";
 import {
   collect_pgp_recipients,
   has_chosen_lock,
@@ -383,6 +386,17 @@ export function use_compose_send({
       })
     ) {
       show_toast(t("common.connected_account_no_protection"), "error");
+
+      return;
+    }
+
+    if (
+      linked_sender_awaits_settings(
+        selected_sender,
+        preferences.require_encryption,
+      )
+    ) {
+      show_toast(t("common.offline_settings_unavailable"), "error");
 
       return;
     }

@@ -26,6 +26,7 @@ import { confirm_unconfirmed_keys } from "@/services/key_trust_consent";
 import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";
 import { classify_recipients } from "@/services/recipient_classification";
 import { check_reply_send } from "@/services/reply_send_gate";
+import { send_awaits_settings } from "@/services/send_encryption_setting";
 import { queue_email, type EncryptionOptions } from "@/services/send_queue";
 import { resolve_sending_address } from "@/services/sending_address";
 import { find_unconfirmed_recipients } from "@/services/unconfirmed_recipient_keys";
@@ -273,9 +274,15 @@ async function send_one(
   if (!(await classified([header_safe(to)]))) return false;
 
   const encryption_options = required_encryption_options();
+  const awaits_settings = send_awaits_settings(
+    encryption_options?.require_encryption,
+  );
 
-  if (encryption_options) {
-    const refusal = await check_reply_send([header_safe(to)], true);
+  if (encryption_options || awaits_settings) {
+    const refusal = await check_reply_send(
+      [header_safe(to)],
+      encryption_options !== undefined,
+    );
 
     if (refusal) {
       on_refused?.(refusal);
@@ -308,7 +315,7 @@ async function send_one(
         on_complete: () => resolve(true),
         on_cancel: () => resolve(false),
         on_error: (error) => {
-          if (encryption_options) on_refused?.(error);
+          if (encryption_options || awaits_settings) on_refused?.(error);
           resolve(false);
         },
       },

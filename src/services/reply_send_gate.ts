@@ -22,6 +22,10 @@ import {
   classify_recipients,
   is_internal_recipient,
 } from "./recipient_classification";
+import {
+  send_awaits_settings,
+  settings_unavailable_message,
+} from "./send_encryption_setting";
 import { assert_required_encryption_keys } from "./send_queue_execute";
 import { RecipientClassificationUnavailableError } from "./send_queue_types";
 
@@ -43,10 +47,14 @@ export async function check_reply_send(
 
   const external = recipients.filter((r) => !is_internal_recipient(r));
 
-  if (external.length > 0 && require_encryption) {
+  const awaits_settings = send_awaits_settings(require_encryption);
+
+  if (external.length > 0 && (require_encryption || awaits_settings)) {
     try {
       await assert_required_encryption_keys(external);
     } catch (error) {
+      if (awaits_settings) return settings_unavailable_message();
+
       return error instanceof Error
         ? error.message
         : strings.errors.cannot_send_no_recipient_keys;

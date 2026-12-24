@@ -779,7 +779,11 @@ const UNCACHED_PREFERENCE_KEYS: readonly string[] = [
 const TEXT_SIZE_CACHE_KEY = "aster_text_size";
 const MIGRATION_FLAGS_KEY = "aster_pref_migrations_done";
 
+const uncached_require_encryption = new Map<string, boolean>();
+
 export function forget_account_preferences_cache(account_id: string): void {
+  uncached_require_encryption.delete(`${PREFS_CACHE_KEY}:${account_id}`);
+
   try {
     localStorage.removeItem(`${PREFS_CACHE_KEY}:${account_id}`);
     localStorage.removeItem(`${TEXT_SIZE_CACHE_KEY}:${account_id}`);
@@ -880,13 +884,77 @@ export function without_learned_base(prefs: UserPreferences): UserPreferences {
   return copy as UserPreferences;
 }
 
-export function cache_preferences_locally(prefs: UserPreferences): void {
+export function cached_require_encryption(): boolean | null {
+  const key = tab_scoped_key(PREFS_CACHE_KEY);
+  const uncached = uncached_require_encryption.get(key);
+
+  if (uncached !== undefined) return uncached;
+
+  try {
+    const cached = localStorage.getItem(key);
+
+    if (!cached) return null;
+
+    const parsed: unknown = JSON.parse(cached);
+    const value = is_plain_object(parsed) ? parsed.require_encryption : null;
+
+    return typeof value === "boolean" ? value : null;
+  } catch (caught) {
+    ignore_error("services/api/preferences:cached_require_encryption", caught);
+  }
+
+  return null;
+}
+
+async function resolve_require_encryption(): Promise<boolean | null> {
+  const cached = cached_require_encryption();
+
+  if (cached !== null) return cached;
+
+  const account = preference_account();
+
+  try {
+    const response = await api_client.get<{ require_encryption?: unknown }>(
+      "/settings/v1/encryption",
+      { skip_cache: true },
+    );
+    const value = response.error ? null : response.data?.require_encryption;
+
+    if (account !== preference_account()) return null;
+
+    return typeof value === "boolean" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export function cache_preferences_locally(
+  prefs: UserPreferences,
+  settings_confirmed = true,
+): void {
   if (device_traces_erased()) return;
 
   apply_loaded_error_report_preference(prefs.send_error_reports);
 
+  const uncached = uncached_require_encryption.get(
+    tab_scoped_key(PREFS_CACHE_KEY),
+  );
+  const require_encryption =
+    settings_confirmed || uncached === undefined
+      ? prefs.require_encryption === true
+      : uncached;
+  const is_known =
+    settings_confirmed ||
+    require_encryption ||
+    cached_require_encryption() !== null;
+
   try {
-    const prefs_json = JSON.stringify(strip_uncached_fields(prefs));
+    const cacheable = strip_uncached_fields(prefs);
+
+    if (is_known) cacheable.require_encryption = require_encryption;
+    else delete cacheable.require_encryption;
+
+    const prefs_json = JSON.stringify(cacheable);
     const text_size_json = JSON.stringify({
       font_size_scale: prefs.font_size_scale,
       compact_mode: prefs.compact_mode === true,
@@ -894,12 +962,19 @@ export function cache_preferences_locally(prefs: UserPreferences): void {
     const scoped_prefs_key = tab_scoped_key(PREFS_CACHE_KEY);
 
     localStorage.setItem(scoped_prefs_key, prefs_json);
+    uncached_require_encryption.delete(scoped_prefs_key);
     localStorage.setItem(tab_scoped_key(TEXT_SIZE_CACHE_KEY), text_size_json);
     if (scoped_prefs_key !== PREFS_CACHE_KEY && tab_shares_session_cookies()) {
       localStorage.setItem(PREFS_CACHE_KEY, prefs_json);
       localStorage.setItem(TEXT_SIZE_CACHE_KEY, text_size_json);
     }
   } catch (caught) {
+    if (is_known) {
+      uncached_require_encryption.set(
+        tab_scoped_key(PREFS_CACHE_KEY),
+        require_encryption,
+      );
+    }
     ignore_error("services/api/preferences:cache_preferences_locally", caught);
   }
 }
@@ -928,6 +1003,7 @@ export function get_cached_text_size(): {
 
 export function clear_preferences_cache(): void {
   forget_error_report_grant();
+  uncached_require_encryption.clear();
 
   try {
     localStorage.removeItem(PREFS_CACHE_KEY);
@@ -1606,9 +1682,16 @@ export async function get_preferences(
     }
 
     if (result === "not_found") {
+      const require_encryption = await resolve_require_encryption();
+
+      if (require_encryption === null) {
+        return { data: DEFAULT_PREFERENCES, loaded_from_server: false };
+      }
+
       const initial: UserPreferences = {
         ...DEFAULT_PREFERENCES,
         ...(get_cached_preferences() ?? {}),
+        require_encryption,
         migration_haptic_v1_done: true,
         migration_tracker_blocking_v2_done: true,
         migration_toast_position_v1_done: true,
@@ -1631,11 +1714,13 @@ export async function get_preferences(
 
     if (result === "decrypt_failed") {
       const cached = get_cached_preferences();
+      const require_encryption = await resolve_require_encryption();
 
-      if (cached) {
+      if (cached && require_encryption !== null) {
         const recovered: UserPreferences = {
           ...DEFAULT_PREFERENCES,
           ...cached,
+          require_encryption,
           migration_haptic_v1_done: true,
           migration_tracker_blocking_v2_done: true,
           migration_toast_position_v1_done: true,
@@ -1649,6 +1734,13 @@ export async function get_preferences(
           server_blob_unusable: true,
           preferences_locked: true,
         };
+      }
+
+      if (require_encryption !== null) {
+        uncached_require_encryption.set(
+          tab_scoped_key(PREFS_CACHE_KEY),
+          require_encryption,
+        );
       }
 
       return {

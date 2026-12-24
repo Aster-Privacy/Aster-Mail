@@ -61,6 +61,7 @@ import {
   register_account_count_source,
 } from "./compose_owner";
 import { get_translations_async } from "@/lib/i18n/translations";
+import { seed_known_preferences } from "@/tests/known_preferences";
 
 let end_transition: (() => void) | null = null;
 
@@ -81,6 +82,7 @@ async function notice(key: "send_now_other_account" | "send_kept_as_draft") {
 }
 
 beforeEach(() => {
+  seed_known_preferences();
   mocks.live = "account-a";
   mocks.execute_send.mockReset();
   mocks.execute_send.mockResolvedValue(undefined);

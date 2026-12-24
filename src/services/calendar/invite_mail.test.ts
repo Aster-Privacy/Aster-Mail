@@ -72,6 +72,7 @@ vi.mock("@/services/reply_send_gate", () => ({
 
 vi.mock("@/services/api/preferences", () => ({
   get_cached_preferences: () => preferences,
+  cached_require_encryption: () => preferences?.require_encryption ?? null,
 }));
 
 vi.mock("@/services/current_identity", () => ({
@@ -397,6 +398,25 @@ describe("required encryption", () => {
 
     expect(await reply()).toBe(false);
     expect(on_refused).toHaveBeenCalledWith("not encrypted");
+  });
+
+  it("asks for the recipient check while the setting is unknown", async () => {
+    check_reply_send.mockResolvedValue("settings unavailable");
+
+    expect(await reply()).toBe(false);
+    expect(check_reply_send).toHaveBeenCalledWith([HOST.email], false);
+    expect(on_refused).toHaveBeenCalledWith("settings unavailable");
+    expect(queue_email).not.toHaveBeenCalled();
+  });
+
+  it("sends the reply once the setting is known", async () => {
+    check_reply_send.mockResolvedValue("settings unavailable");
+    expect(await reply()).toBe(false);
+
+    preferences = { require_encryption: false };
+
+    expect(await reply()).toBe(true);
+    expect(queue_email).toHaveBeenCalledTimes(1);
   });
 
   it("changes nothing when encryption is not required", async () => {

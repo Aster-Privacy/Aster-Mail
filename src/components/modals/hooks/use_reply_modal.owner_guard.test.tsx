@@ -24,6 +24,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+import { seed_known_preferences } from "@/tests/known_preferences";
+
 const mocks = vi.hoisted(() => ({
   create_draft: vi.fn(),
   update_draft: vi.fn(),
@@ -420,6 +422,10 @@ function choose_linked_sender() {
 }
 
 let end_transition: (() => void) | null = null;
+
+beforeEach(() => {
+  seed_known_preferences();
+});
 
 describe("reply modal sends stay with the account that opened them", () => {
   beforeEach(() => {

@@ -40,6 +40,7 @@ import {
   sync_quiet_hours_to_server,
   get_cached_sidebar_state,
   cache_preferences_locally,
+  cached_require_encryption,
   get_cached_preferences,
   get_cached_text_size,
   prepare_preferences_payload,
@@ -279,6 +280,11 @@ export function use_preferences_core() {
         if (fresh?.loaded_from_server && fresh.data) {
           if (!fresh.server_blob_unusable) {
             to_save = reconcile_preferences(base, prefs, fresh.data);
+          } else if (
+            fresh.data.require_encryption &&
+            cached_require_encryption() === null
+          ) {
+            to_save = { ...prefs, require_encryption: true };
           }
 
           fallback_base_ref.current = null;
@@ -417,7 +423,7 @@ export function use_preferences_core() {
     } else {
       set_save_status("error");
 
-      cache_preferences_locally(prefs);
+      cache_preferences_locally(prefs, false);
 
       if (!latest_prefs_ref.current) {
         latest_prefs_ref.current = prefs;
