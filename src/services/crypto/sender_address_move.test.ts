@@ -53,7 +53,29 @@ const h = vi.hoisted(() => ({
     binding: { sender: string; conversation_id: string };
     unconfirmed_sender: boolean;
   }[],
+  serve_copies: false,
+  opening_settled: false,
 }));
+
+vi.mock("@/services/api/mail", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/api/mail")>()),
+  get_mail_item: vi.fn(async () => ({ error: "unavailable" })),
+}));
+
+vi.mock("@/services/crypto/session_opening_record", async (import_original) => {
+  const actual =
+    await import_original<
+      typeof import("@/services/crypto/session_opening_record")
+    >();
+
+  return {
+    ...actual,
+    settle_opening: vi.fn(
+      async (...args: Parameters<typeof actual.settle_opening>) =>
+        h.opening_settled ? "settled" : actual.settle_opening(...args),
+    ),
+  };
+});
 
 vi.mock("@/services/account_manager", async (import_original) => ({
   ...(await import_original<typeof import("@/services/account_manager")>()),
@@ -125,7 +147,9 @@ vi.mock(
 );
 
 vi.mock("@/services/api/calendar", () => ({}));
-vi.mock("@/services/calendar/sync_engine", () => ({ calendar_sync_engine: {} }));
+vi.mock("@/services/calendar/sync_engine", () => ({
+  calendar_sync_engine: {},
+}));
 
 vi.mock("@/services/crypto/message_escrow", () => ({
   upload_to_escrow: vi.fn(
@@ -136,9 +160,25 @@ vi.mock("@/services/crypto/message_escrow", () => ({
       unconfirmed_sender: boolean,
     ) => {
       h.copies.push({ dedupe_key, plaintext, binding, unconfirmed_sender });
+
+      return true;
     },
   ),
-  fetch_from_escrow: vi.fn(async () => null),
+  fetch_from_escrow: vi.fn(async (dedupe_key: string) => {
+    const copy = h.copies.find((entry) => entry.dedupe_key === dedupe_key);
+
+    return h.serve_copies && copy
+      ? {
+          plaintext: copy.plaintext,
+          verified: true,
+          unconfirmed_sender: copy.unconfirmed_sender,
+          downgraded: false,
+          account_unbound: false,
+          sent_at: undefined,
+          server_sent_at: undefined,
+        }
+      : null;
+  }),
   fetch_verified_from_escrow: vi.fn(async () => null),
 }));
 
@@ -229,6 +269,8 @@ import {
   is_unconfirmed_sender_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
 import { resolve_sender_identity } from "@/services/send_queue_body_encryption";
+import { get_mail_item } from "@/services/api/mail";
+import { fetch_from_escrow } from "@/services/crypto/message_escrow";
 
 const OLD_EMAIL = "pat@astermail.org";
 const NEW_EMAIL = "rivers@astermail.org";
@@ -488,6 +530,10 @@ describe("mail after a sender moves to a new primary address", () => {
     h.failures_left = 0;
     h.down_only = null;
     h.copies.length = 0;
+    h.serve_copies = false;
+    h.opening_settled = false;
+    vi.mocked(get_mail_item).mockClear();
+    vi.mocked(fetch_from_escrow).mockClear();
     vi.mocked(decrypt_with_peer_session).mockClear();
     sender_store.clear();
     reader_store.clear();
@@ -833,6 +879,75 @@ describe("mail after a sender moves to a new primary address", () => {
       expect(copies_of("moved")).toHaveLength(1);
     });
 
+    it("keeps the lanes and an untrusted invite through an outage and a reopening from the copy", async () => {
+      const envelope = await send_in_old_session("moved");
+      const lane_reads = () =>
+        vi.mocked(get_mail_item).mock.calls.filter(([id]) => id === "m-1");
+
+      fail_lookups(ALWAYS);
+
+      for (const offset of [0, REOPEN_AFTER_MS]) {
+        clock_offset = offset;
+        expect(await read_from_new(envelope, "m-1")).toBe("moved");
+        expect(copies_of("moved")).toHaveLength(0);
+        expect(lane_reads()).toHaveLength(0);
+      }
+
+      fail_lookups(0);
+      clock_offset = 2 * REOPEN_AFTER_MS;
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+      expect(copies_of("moved")).toMatchObject([{ unconfirmed_sender: true }]);
+      await vi.waitFor(() => expect(lane_reads()).toHaveLength(1));
+
+      drop_saved_messages();
+      clear_ratchet_verification_status();
+      h.serve_copies = true;
+
+      expect(await read_from_new(envelope, "m-1")).toBe("moved");
+      expect(fetch_from_escrow).toHaveBeenCalled();
+      expect(get_message_sender_identity("m-1")).toBe("unverified");
+      expect(trusts_invite("m-1")).toBe(false);
+    });
+
+    it.each([
+      { confirmed: true, unconfirmed_sender: false },
+      { confirmed: false, unconfirmed_sender: true },
+    ])(
+      "writes one final copy for an unsettled opening, confirmed: $confirmed",
+      async ({ confirmed, unconfirmed_sender }) => {
+        const envelope = await send_in_old_session("moved");
+        const key = sender_vault.ratchet_identity_public!;
+
+        fail_lookups(ALWAYS);
+        expect(await read_from_new(envelope, "m-1")).toBe("moved");
+        expect(copies_of("moved")).toHaveLength(0);
+
+        let changed = 0;
+
+        for (const value of reader_store.values()) {
+          const entry = value as Record<string, unknown> | null;
+
+          if (entry?.plaintext === "moved") {
+            entry.unsettled = true;
+            changed += 1;
+          }
+        }
+        expect(changed).toBe(1);
+
+        if (confirmed) {
+          await as_reader(() =>
+            trust_recipient_keys(NEW_EMAIL, key, null, null, false, true),
+          );
+        }
+        h.opening_settled = true;
+        fail_lookups(0);
+        clock_offset = REOPEN_AFTER_MS;
+
+        expect(await read_from_new(envelope, "m-1")).toBe("moved");
+        expect(copies_of("moved")).toMatchObject([{ unconfirmed_sender }]);
+      },
+    );
+
     it("writes the saved copy after the check when the contact was confirmed meanwhile", async () => {
       const envelope = await send_in_old_session("moved");
       const key = sender_vault.ratchet_identity_public!;
@@ -875,7 +990,7 @@ describe("mail after a sender moves to a new primary address", () => {
       expect(copies_of("moved")).toHaveLength(1);
     });
 
-    it("records nothing new when an ordinary saved message is reopened", async () => {
+    it("keeps an ordinary unconfirmed message unverified when it is reopened", async () => {
       const third_vault = make_vault((await generate_ratchet_keys())!);
 
       serve_account(THIRD_EMAIL, third_vault);
@@ -897,7 +1012,40 @@ describe("mail after a sender moves to a new primary address", () => {
 
       expect(await reopen()).toBe("ordinary");
       expect(is_unconfirmed_sender_plaintext("ordinary")).toBe(true);
-      expect(get_message_sender_identity("m-t")).toBeNull();
+      expect(get_message_sender_identity("m-t")).toBe("unverified");
+    });
+
+    it("shows no mark when a message from a confirmed sender is reopened", async () => {
+      const third_vault = make_vault((await generate_ratchet_keys())!);
+      const key = third_vault.ratchet_identity_public!;
+
+      serve_account(THIRD_EMAIL, third_vault);
+
+      const envelope = await send(
+        third_vault,
+        THIRD_EMAIL,
+        SUPPORT_EMAIL,
+        "ordinary",
+        true,
+      );
+      const reopen = () =>
+        read(reader_vault, SUPPORT_EMAIL, THIRD_EMAIL, envelope, "m-t");
+
+      expect(await reopen()).toBe("ordinary");
+      expect(get_message_sender_identity("m-t")).toBe("unverified");
+      expect(
+        await as_reader(() =>
+          trust_recipient_keys(THIRD_EMAIL, key, null, null, false, true),
+        ),
+      ).toBe("trusted");
+
+      for (let opening = 0; opening < 2; opening += 1) {
+        clear_ratchet_verification_status();
+
+        expect(await reopen()).toBe("ordinary");
+        expect(is_unconfirmed_sender_plaintext("ordinary")).toBe(false);
+        expect(get_message_sender_identity("m-t")).not.toBe("unverified");
+      }
     });
 
     it("stays closed during an outage when the saved owner key does not admit the sender", async () => {

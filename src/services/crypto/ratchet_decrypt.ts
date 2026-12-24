@@ -102,7 +102,10 @@ import {
 import { escrow_and_strip_lanes } from "./ratchet_lane_strip";
 import { note_escrow_sender, settle_escrow_marks } from "./escrow_marks";
 import { held_escrow, opening_undecided } from "./undecided_openings";
-import { settle_sender_check } from "./settled_sender_check";
+import {
+  save_checked_sender,
+  sender_check_answered,
+} from "./settled_sender_check";
 import { escrow_settled, settles_opening } from "./unsettled_openings";
 import { note_opening_claim } from "./opening_claims";
 import { recovery_lane_verdict } from "./recovery_lane_trust";
@@ -562,17 +565,12 @@ async function settle_cached_plaintext(
     return { plaintext, error: null };
   }
 
+  const saved = [plaintext, dedupe_key, message_id, binding] as const;
+
   if (
     is_unconfirmed_sender_plaintext(plaintext, dedupe_key) &&
     !is_unauthenticated_plaintext(plaintext, dedupe_key) &&
-    (await settles_opening(
-      opening,
-      data,
-      plaintext,
-      dedupe_key,
-      message_id,
-      binding,
-    ))
+    (await settles_opening(opening, data, ...saved))
   ) {
     const judged_key = await get_cached_ratchet_sender_key(dedupe_key, binding);
     const judge = async (): Promise<SenderIdentityContinuity> =>
@@ -580,12 +578,11 @@ async function settle_cached_plaintext(
         ? sender_continuity(our_email, sender_email, judged_key, vault, true)
         : "changed";
     let continuity = await judge();
+    let checked = false;
 
     if (opening?.sender_unchecked) {
-      const sender = { sender_email, judged_key, sent_at };
-      const saved = { opening, plaintext, dedupe_key, message_id, binding };
-      const checked = await settle_sender_check(sender, saved, continuity);
-
+      const sender = [sender_email, judged_key, sent_at] as const;
+      checked = await sender_check_answered(...sender, continuity);
       continuity = checked ? await judge() : "unreadable";
     }
 
@@ -622,14 +619,13 @@ async function settle_cached_plaintext(
         judged_key,
         { sender_confirmed: true },
       );
-      escrow_settled(opening, plaintext, dedupe_key, message_id, binding);
+      escrow_settled(opening, ...saved);
+    } else if (checked) {
+      await save_checked_sender(opening, judged_key, ...saved);
     }
   }
 
-  if (
-    opening?.sender_unchecked &&
-    is_unconfirmed_sender_plaintext(plaintext, dedupe_key)
-  ) {
+  if (is_unconfirmed_sender_plaintext(plaintext, dedupe_key)) {
     note_message_sender_identity(message_id ?? dedupe_key);
   }
 

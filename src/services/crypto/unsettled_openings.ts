@@ -69,7 +69,7 @@ export function escrow_settled(
   message_id: string | undefined,
   binding: PlaintextBinding,
 ): void {
-  if (opening?.unsettled !== true) return;
+  if (!opening?.unsettled && !opening?.sender_unchecked) return;
 
   void escrow_and_strip_lanes(
     message_id,
@@ -80,7 +80,8 @@ export function escrow_settled(
     false,
     {
       account_unbound: opening.account_unbound,
-      account_bound: opening.session_bound === true,
+      account_bound:
+        opening.unsettled === true && opening.session_bound === true,
       sent_at: opening.sent_at,
       server_sent_at: opening.server_sent_at,
     },

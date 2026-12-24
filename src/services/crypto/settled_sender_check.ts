@@ -29,34 +29,28 @@ import { type SenderIdentityContinuity } from "./sender_identity_authentication"
 
 import { ignore_error } from "@/lib/ignore_error";
 
-interface UncheckedSender {
-  sender_email: string;
-  judged_key: string | null;
-  sent_at: number | undefined;
-}
-
-interface SavedOpening {
-  opening: CachedOpeningState;
-  plaintext: string;
-  dedupe_key: string;
-  message_id: string | undefined;
-  binding: PlaintextBinding;
-}
-
-export async function settle_sender_check(
-  sender: UncheckedSender,
-  saved: SavedOpening,
+export async function sender_check_answered(
+  sender_email: string,
+  judged_key: string | null,
+  sent_at: number | undefined,
   continuity: SenderIdentityContinuity,
 ): Promise<boolean> {
-  const { sender_email, judged_key, sent_at } = sender;
-  const { opening, plaintext, dedupe_key, message_id, binding } = saved;
-
   if (!judged_key || (continuity !== "new" && continuity !== "known")) {
     return false;
   }
-  if (!(await recheck_new_sender(sender_email, judged_key, sent_at))) {
-    return false;
-  }
+
+  return recheck_new_sender(sender_email, judged_key, sent_at);
+}
+
+export async function save_checked_sender(
+  opening: CachedOpeningState | null,
+  judged_key: string | null,
+  plaintext: string,
+  dedupe_key: string,
+  message_id: string | undefined,
+  binding: PlaintextBinding,
+): Promise<void> {
+  if (!opening || !judged_key) return;
 
   await set_cached_ratchet_plaintext(
     dedupe_key,
@@ -68,7 +62,7 @@ export async function settle_sender_check(
     { sender_checked: true },
   );
   void escrow_and_strip_lanes(
-    message_id,
+    opening.unsettled ? undefined : message_id,
     dedupe_key,
     plaintext,
     binding,
@@ -82,10 +76,8 @@ export async function settle_sender_check(
     },
   ).catch((caught) =>
     ignore_error(
-      "services/crypto/settled_sender_check:settle_sender_check",
+      "services/crypto/settled_sender_check:save_checked_sender",
       caught,
     ),
   );
-
-  return true;
 }
