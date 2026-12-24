@@ -37,6 +37,7 @@ import { Island, IslandRow, IslandSection, IslandSections } from "@aster/ui";
 import { StepUpModal } from "./step_up_modal";
 
 import { Button } from "@/components/ui/button";
+import { read_pending_address_change } from "@/lib/pending_address_change";
 import { ChangePrimaryAddressModal } from "@/components/settings/change_primary_address_modal";
 import { DisplayAddressSetting } from "@/components/settings/display_address_setting";
 import {
@@ -246,7 +247,11 @@ function FreePlanBanner() {
   );
 }
 
-export function AccountSection() {
+interface AccountSectionProps {
+  on_go_to_inbox?: () => void;
+}
+
+export function AccountSection({ on_go_to_inbox }: AccountSectionProps = {}) {
   const { t } = use_i18n();
   const { user, update_user, vault } = use_auth();
   const account_email = user?.email ?? "";
@@ -400,6 +405,17 @@ export function AccountSection() {
       show_toast(t("badges.claim_failed"), "error");
     }
   };
+
+  const pending_change_address = address_eligibility?.current_address;
+
+  useEffect(() => {
+    if (
+      pending_change_address &&
+      read_pending_address_change(pending_change_address)
+    ) {
+      set_show_address_change(true);
+    }
+  }, [pending_change_address]);
 
   const retry_address_eligibility = useCallback(async () => {
     set_address_eligibility_failed(false);
@@ -789,6 +805,7 @@ export function AccountSection() {
           is_open={show_address_change}
           on_changed={handle_address_changed}
           on_close={() => set_show_address_change(false)}
+          on_go_to_inbox={on_go_to_inbox}
         />
       )}
 

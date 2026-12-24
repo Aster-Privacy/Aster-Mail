@@ -174,7 +174,7 @@ function SettingsContentInner(props: SettingsContentProps) {
       case "appearance":
         return <AppearanceGroupSection />;
       case "account":
-        return <AccountSection />;
+        return <AccountSection on_go_to_inbox={on_close} />;
       case "security":
         return (
           <SecurityGroupSection
@@ -236,6 +236,7 @@ function SettingsContentInner(props: SettingsContentProps) {
     is_family_plan,
     has_devices,
     dev_mode_enabled,
+    on_close,
   ]);
 
   const handle_desktop_nav_click = useCallback(

@@ -108,6 +108,7 @@ import { user_facing_error } from "@/utils/user_facing_error";
 import { print_current_page } from "@/utils/print_page";
 import { held_of } from "@/services/guard/held_outcome";
 import { domain_copy_key } from "@/lib/domain_copy";
+import { default_sign_in_domain } from "@/lib/sign_in_default_domain";
 import {
   LEGACY_MAIN_DOMAIN,
   is_account_domain,
@@ -362,7 +363,7 @@ export function use_recovery_flow() {
   );
   const [username, set_username] = useState(handoff ? handoff.username : "");
   const [email_domain, set_email_domain] = useState<SignupDomain>(
-    handoff ? handoff.email_domain : LEGACY_MAIN_DOMAIN,
+    handoff ? handoff.email_domain : default_sign_in_domain(),
   );
   const [recovery_code, set_recovery_code] = useState("");
   const [password, set_password] = useState("");
@@ -548,13 +549,15 @@ export function use_recovery_flow() {
     return () => window.clearTimeout(timer);
   }, [resend_cooldown]);
 
-  const resolve_username = (): string | null => {
+  const resolve_username = (): { name: string; domain: SignupDomain } | null => {
     const typed = username.trim();
     const at_index = typed.indexOf("@");
     const typed_domain =
       at_index === -1 ? "" : typed.substring(at_index + 1).toLowerCase();
 
-    if (typed_domain && typed_domain !== email_domain) {
+    const typed_account_domain = to_account_domain(typed_domain);
+
+    if (typed_domain && !typed_account_domain) {
       set_error(t(domain_copy_key("errors.sign_in_domain_unsupported")));
 
       return null;
@@ -572,7 +575,11 @@ export function use_recovery_flow() {
       return null;
     }
 
-    return clean_username;
+    if (typed_account_domain && typed_account_domain !== email_domain) {
+      set_email_domain(typed_account_domain);
+    }
+
+    return { name: clean_username, domain: typed_account_domain ?? email_domain };
   };
 
   const adopt_recovered_address = (value: unknown) => {
@@ -597,13 +604,13 @@ export function use_recovery_flow() {
   const handle_email_next = () => {
     set_error("");
 
-    const clean_username = resolve_username();
+    const resolved = resolve_username();
 
-    if (!clean_username) {
+    if (!resolved) {
       return;
     }
 
-    const address = `${clean_username}@${email_domain}`;
+    const address = `${resolved.name}@${resolved.domain}`;
 
     if (address !== email_ref.current) {
       session_ref.current = null;
@@ -618,7 +625,7 @@ export function use_recovery_flow() {
   ): Promise<string> => {
     const reset_response = await forgot_password_email(
       clean_username,
-      email_domain,
+      to_account_domain(email_ref.current.split("@")[1]) ?? email_domain,
     );
 
     await timing_safe_delay();
@@ -641,7 +648,7 @@ export function use_recovery_flow() {
 
     const clean_username =
       sanitize_username(email_ref.current.split("@")[0] ?? "") ||
-      resolve_username();
+      resolve_username()?.name;
 
     if (!clean_username) {
       return;

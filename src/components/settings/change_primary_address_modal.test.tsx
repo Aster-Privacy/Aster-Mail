@@ -1029,4 +1029,114 @@ describe("ChangePrimaryAddressModal", () => {
       vi.useRealTimers();
     }
   });
+
+  describe("when the modal is mounted before it is opened", () => {
+    async function render_with(
+      is_open: boolean,
+      eligibility: PrimaryAddressEligibility,
+      on_go_to_inbox?: () => void,
+    ) {
+      await act(async () => {
+        root.render(
+          <ChangePrimaryAddressModal
+            eligibility={eligibility}
+            is_open={is_open}
+            on_changed={on_changed}
+            on_close={on_close}
+            on_go_to_inbox={on_go_to_inbox}
+          />,
+        );
+      });
+    }
+
+    async function remount() {
+      act(() => root.unmount());
+      root = createRoot(container);
+      await render_with(false, eligibility_fixture);
+      await render_with(true, eligibility_fixture);
+    }
+
+    function start_with_live_code() {
+      mocked_start.mockResolvedValue({
+        data: { expires_at: new Date(Date.now() + 600_000).toISOString() },
+      } as never);
+    }
+
+    beforeEach(() => sessionStorage.clear());
+
+    afterEach(() => {
+      sessionStorage.clear();
+      vi.unstubAllEnvs();
+    });
+
+    it("lets a person continue with the suggested address without typing", async () => {
+      vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "true");
+      const eligibility = {
+        ...eligibility_fixture,
+        eligible: false,
+        new_domain_move: {
+          domain: "aster.me",
+          suggested_address: "old@aster.me",
+          own_name_available: true,
+        },
+      } as PrimaryAddressEligibility;
+
+      await render_with(false, eligibility);
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+      });
+      expect(mocked_availability).not.toHaveBeenCalled();
+
+      await render_with(true, eligibility);
+      await click(continue_button());
+      await wait_until(() => !continue_button().disabled);
+
+      expect(mocked_availability).toHaveBeenLastCalledWith("old", "aster.me");
+    });
+
+    it("returns to the code step after settings are left and opened again", async () => {
+      start_with_live_code();
+      await go_to_code();
+      await remount();
+
+      expect(code_input()).not.toBeNull();
+      set_input(code_input(), "123456");
+      await click(find_button("settings.address_change_title"));
+      await wait_until(() => mocked_confirm.mock.calls.length === 1);
+      expect(mocked_confirm.mock.calls[0][0]).toMatchObject({
+        code: "123456",
+        new_address: "newname@astermail.org",
+        retained_address: "old@astermail.org",
+      });
+    });
+
+    it("starts over after the code has expired", async () => {
+      await go_to_code();
+      await remount();
+
+      expect(code_input()).toBeNull();
+    });
+
+    it("starts over after the change is canceled", async () => {
+      start_with_live_code();
+      await go_to_code();
+      await click(find_button("common.cancel"));
+      await remount();
+
+      expect(code_input()).toBeNull();
+    });
+
+    it("opens the inbox from the code step and keeps the code step waiting", async () => {
+      const on_go_to_inbox = vi.fn();
+
+      start_with_live_code();
+      await go_to_code();
+      await render_with(true, eligibility_fixture, on_go_to_inbox);
+      await click(find_button("common.go_to_inbox"));
+
+      expect(on_go_to_inbox).toHaveBeenCalledTimes(1);
+      await remount();
+      expect(code_input()).not.toBeNull();
+    });
+  });
 });
