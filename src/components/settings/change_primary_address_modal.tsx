@@ -19,6 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { Capacitor } from "@capacitor/core";
+
 import {
   ArrowPathIcon,
   CheckCircleIcon,
@@ -84,6 +86,7 @@ import { normalize_local_part } from "@/services/api/aliases/crypto";
 import { republish_identity_with_new_address } from "@/services/pgp_uid_service";
 import { with_session_password } from "@/services/crypto/session_password_access";
 import { clamp_password } from "@/services/sanitize";
+import { is_tauri_env } from "@/services/api/client/helpers";
 import { is_composing } from "@/utils/ime";
 import { apply_input_transform } from "@/utils/input_transform";
 import { ignore_error } from "@/lib/ignore_error";
@@ -673,6 +676,19 @@ export function ChangePrimaryAddressModal({
     set_code(next);
     if (code_locked) set_code_locked(false);
     if (error) set_error(null);
+  };
+
+  const open_inbox = () => {
+    if (!is_tauri_env() && !Capacitor.isNativePlatform()) {
+      const opened = window.open("/inbox", "_blank");
+
+      if (opened) {
+        opened.opener = null;
+
+        return;
+      }
+    }
+    on_go_to_inbox?.();
   };
 
   const handle_resend = async () => {
@@ -1341,11 +1357,11 @@ export function ChangePrimaryAddressModal({
               }}
             />
             {status && <p className="mt-2 text-xs text-txt-muted">{status}</p>}
-            <div className="mt-2">
+            <div className="mt-3 flex flex-wrap gap-2">
               <Button
                 disabled={busy || resend_seconds > 0}
                 size="sm"
-                variant="ghost"
+                variant="outline"
                 onClick={handle_resend}
               >
                 {resend_seconds > 0
@@ -1358,8 +1374,8 @@ export function ChangePrimaryAddressModal({
                 <Button
                   disabled={busy}
                   size="sm"
-                  variant="ghost"
-                  onClick={on_go_to_inbox}
+                  variant="outline"
+                  onClick={open_inbox}
                 >
                   {t("common.go_to_inbox")}
                 </Button>

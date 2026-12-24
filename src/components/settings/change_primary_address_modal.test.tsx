@@ -1174,13 +1174,37 @@ describe("ChangePrimaryAddressModal", () => {
       expect(code_input()).toBeNull();
     });
 
+    it("opens the inbox in a new tab and keeps the code step open", async () => {
+      const on_go_to_inbox = vi.fn();
+      const opened_tab = { opener: {} as unknown };
+      const open_spy = vi
+        .spyOn(window, "open")
+        .mockReturnValue(opened_tab as unknown as Window);
+
+      try {
+        start_with_live_code();
+        await go_to_code();
+        await render_with(true, eligibility_fixture, on_go_to_inbox);
+        await click(find_button("common.go_to_inbox"));
+
+        expect(open_spy).toHaveBeenCalledWith("/inbox", "_blank");
+        expect(opened_tab.opener).toBeNull();
+        expect(on_go_to_inbox).not.toHaveBeenCalled();
+        expect(code_input()).not.toBeNull();
+      } finally {
+        open_spy.mockRestore();
+      }
+    });
+
     it("opens the inbox from the code step and keeps the code step waiting", async () => {
       const on_go_to_inbox = vi.fn();
+      const open_spy = vi.spyOn(window, "open").mockReturnValue(null);
 
       start_with_live_code();
       await go_to_code();
       await render_with(true, eligibility_fixture, on_go_to_inbox);
       await click(find_button("common.go_to_inbox"));
+      open_spy.mockRestore();
 
       expect(on_go_to_inbox).toHaveBeenCalledTimes(1);
       await remount();
