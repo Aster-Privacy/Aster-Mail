@@ -29,6 +29,7 @@ import { clear_plan_limits_cache } from "@/hooks/use_plan_limits";
 import { clear_resubscribe_cache } from "@/hooks/use_resubscribe";
 import { clear_attachment_limits_cache } from "@/services/attachment_limits";
 import { clear_aliases_cache } from "@/components/settings/hooks/use_aliases";
+import { clear_purchase_storage } from "@/components/settings/aliases/domain_purchase_flow/purchase_storage";
 import { clear_plan_cache } from "@/services/plan_limits";
 import type { SnapshotClearScope } from "@/services/offline_email_cache";
 
@@ -158,6 +159,7 @@ export async function clear_account_scoped_caches(
   clear_recipient_hints();
   forget_recipient_lock_statuses();
   clear_label_hints();
+  clear_purchase_storage();
   clear_account_memory_stores();
   request_cache.clear();
   await Promise.all([

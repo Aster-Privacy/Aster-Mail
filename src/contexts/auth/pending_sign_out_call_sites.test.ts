@@ -93,6 +93,18 @@ describe("sign-out marker call sites", () => {
     );
   });
 
+  it("notes the attempt before a full wipe starts", () => {
+    const clear = body_of(
+      provider,
+      "const clear_local_auth_data = useCallback(",
+      "const logout_in_flight",
+    );
+    const note = clear.indexOf("note_sign_out_attempt()");
+
+    expect(note).toBeGreaterThan(0);
+    expect(note).toBeLessThan(clear.indexOf("await purge_all_local_data("));
+  });
+
   it("finishes a pending sign-out before restoring any session", () => {
     const account_state = read("use_auth_account_state.ts");
     const init = body_of(account_state, "const init = async", "init().finally(");

@@ -25,6 +25,13 @@ import {
   clear_stored_encrypted_vault,
   clear_session_passphrase,
 } from "./session_passphrase";
+import {
+  PENDING_SIGN_OUT_ATTEMPTS,
+  PENDING_SIGN_OUT_KEY,
+  clear_pending_sign_out,
+  read_pending_sign_out,
+  type PendingSignOut,
+} from "./pending_sign_out_marker";
 
 import { clear_handoff_grants } from "@/lib/session_handoff/session_handoff_grant";
 import { api_client } from "@/services/api/client";
@@ -46,67 +53,19 @@ import {
   remove_account as storage_remove_account,
   switch_account as storage_switch_account,
 } from "@/services/account_manager";
-import {
-  safe_local_get,
-  safe_local_remove,
-  safe_local_set,
-} from "@/lib/safe_storage";
+import { safe_local_set } from "@/lib/safe_storage";
 
-export const PENDING_SIGN_OUT_KEY = "aster_pending_sign_out";
-export const PENDING_SIGN_OUT_ATTEMPTS = 3;
-
-export type PendingSignOut = { attempts?: number } & (
-  | { kind: "all" }
-  | { kind: "account"; account_id: string; survivor_id: string | null }
-);
+export {
+  PENDING_SIGN_OUT_ATTEMPTS,
+  PENDING_SIGN_OUT_KEY,
+  clear_pending_sign_out,
+  read_pending_sign_out,
+  type PendingSignOut,
+};
 
 export function mark_sign_out_pending(pending: PendingSignOut): void {
   clear_handoff_grants(pending.kind === "account" ? pending.account_id : null);
   safe_local_set(PENDING_SIGN_OUT_KEY, JSON.stringify(pending));
-}
-
-export function clear_pending_sign_out(): void {
-  safe_local_remove(PENDING_SIGN_OUT_KEY);
-}
-
-function is_id(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0;
-}
-
-export function read_pending_sign_out(): PendingSignOut | null {
-  const raw = safe_local_get(PENDING_SIGN_OUT_KEY);
-
-  if (raw === null) return null;
-
-  try {
-    const parsed: unknown = JSON.parse(raw);
-
-    if (typeof parsed !== "object" || parsed === null) {
-      return { kind: "all" };
-    }
-    const record = parsed as Record<string, unknown>;
-    const attempts =
-      typeof record.attempts === "number" && record.attempts > 0
-        ? Math.floor(record.attempts)
-        : undefined;
-
-    if (
-      record.kind === "account" &&
-      is_id(record.account_id) &&
-      (record.survivor_id === null || is_id(record.survivor_id))
-    ) {
-      return {
-        kind: "account",
-        account_id: record.account_id,
-        survivor_id: record.survivor_id,
-        ...(attempts ? { attempts } : {}),
-      };
-    }
-
-    return { kind: "all", ...(attempts ? { attempts } : {}) };
-  } catch {
-    return { kind: "all" };
-  }
 }
 
 export async function wipe_signed_out_account(

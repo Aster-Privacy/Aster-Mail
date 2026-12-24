@@ -159,6 +159,24 @@ describe("account switch in an installed app window", () => {
     expect(order).toEqual(["disconnect", "redirect:null"]);
   });
 
+  it("drops an unfinished domain purchase only when this window switches", () => {
+    const keys = [
+      "alias_domains_purchase_cart",
+      "alias_domains_purchase_checkout",
+      "alias_domains_purchase_query",
+    ];
+
+    for (const key of keys) sessionStorage.setItem(key, "x");
+
+    use_display_mode(null);
+    open_account_by_index(1);
+    for (const key of keys) expect(sessionStorage.getItem(key)).toBe("x");
+
+    use_display_mode("standalone");
+    open_account_by_index(1);
+    for (const key of keys) expect(sessionStorage.getItem(key)).toBeNull();
+  });
+
   it("keeps opening a new tab in a normal browser window", () => {
     use_display_mode(null);
     bind_tab_account("account-a", 0);
