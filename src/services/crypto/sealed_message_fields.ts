@@ -50,6 +50,16 @@ export function has_sealed_details(
   return sealed && bundle.details !== undefined;
 }
 
+export function are_fields_sealed(
+  bundle: Pick<SubjectBundle, "details">,
+  ratchet_sealed: boolean,
+  signature_verified: boolean,
+): boolean {
+  return (
+    ratchet_sealed || (signature_verified && bundle.details !== undefined)
+  );
+}
+
 function settle_sealed_details(
   envelope: SealedFieldTarget,
   bundle: Pick<SubjectBundle, "details">,

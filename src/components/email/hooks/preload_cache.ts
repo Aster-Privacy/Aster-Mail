@@ -69,6 +69,7 @@ import {
 import { detect_unsubscribe_info } from "@/utils/unsubscribe_detector";
 import {
   sealed_html_source,
+  are_fields_sealed,
   has_sealed_details,
   sealed_timestamp,
   settle_sealed_fields,
@@ -687,11 +688,17 @@ export async function preload_email_detail(
         }
       }
 
-      settle_sealed_fields(envelope, subject_bundle, ratchet_sealed, item.id);
+      const fields_sealed = are_fields_sealed(
+        subject_bundle,
+        ratchet_sealed,
+        pgp.verified === true,
+      );
+
+      settle_sealed_fields(envelope, subject_bundle, fields_sealed, item.id);
       const attachment_meta_ready = prefetch_attachment_meta([target_id]);
       const e2e_details_sealed = has_sealed_details(
         subject_bundle,
-        ratchet_sealed,
+        fields_sealed,
       );
 
       const pgp_was_decrypted = body_text !== pre_pgp_text;

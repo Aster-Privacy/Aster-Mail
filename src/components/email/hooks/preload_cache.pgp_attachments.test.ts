@@ -78,6 +78,9 @@ import {
   preload_email_detail,
 } from "./preload_cache";
 
+import { build_subject_bundle } from "@/utils/email_crypto";
+import { build_sealed_details } from "@/utils/sealed_message_details";
+
 const ARMORED =
   "-----BEGIN PGP MESSAGE-----\n\nwcBMA\n-----END PGP MESSAGE-----";
 
@@ -168,6 +171,37 @@ describe("preload_email_detail with decrypted attachments", () => {
 
       expect(entry?.email.sender_verification).toBe(expected);
       expect(entry?.thread_messages[0]?.sender_verification).toBe(expected);
+    },
+  );
+
+  it.each([true, false])(
+    "uses the details inside the message only when its signature is verified (%s)",
+    async (verified) => {
+      seed_server(true);
+      mocks.resolve_inbound_pgp_body.mockResolvedValue({
+        body: build_subject_bundle(
+          "Signed subject",
+          "Hello",
+          [],
+          build_sealed_details({
+            from_name: "Signed Name",
+            to: ["me@example.com"],
+            cc: [],
+            sent_at: "2026-01-01T09:00:00.000Z",
+          }),
+        ),
+        decrypted: true,
+        verified,
+        sender_verification: verified ? "verified" : "no_keys",
+      });
+
+      await preload_email_detail("msg_pgp", undefined, true, false);
+
+      const email = get_preload_cache().get("msg_pgp")?.email;
+
+      expect(email?.subject).toBe(verified ? "Signed subject" : "Forwarded");
+      expect(email?.sender).toBe(verified ? "Signed Name" : "Relay");
+      expect(email?.e2e_details_sealed).toBe(verified);
     },
   );
 });
