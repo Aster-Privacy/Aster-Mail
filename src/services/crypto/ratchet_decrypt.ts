@@ -102,6 +102,10 @@ import {
 import { escrow_and_strip_lanes } from "./ratchet_lane_strip";
 import { note_escrow_sender, settle_escrow_marks } from "./escrow_marks";
 import { held_escrow, opening_undecided } from "./undecided_openings";
+import {
+  save_checked_sender,
+  sender_check_answered,
+} from "./settled_sender_check";
 import { escrow_settled, settles_opening } from "./unsettled_openings";
 import { note_opening_claim } from "./opening_claims";
 import { recovery_lane_verdict } from "./recovery_lane_trust";
@@ -158,6 +162,7 @@ import {
 } from "./sender_key_retirement";
 import {
   authenticate_sender_identity,
+  is_sender_check_unfinished,
   accept_endorsed_sender_rotation,
   check_sender_identity_continuity,
   has_received_sender_identity,
@@ -560,28 +565,26 @@ async function settle_cached_plaintext(
     return { plaintext, error: null };
   }
 
+  const saved = [plaintext, dedupe_key, message_id, binding] as const;
+
   if (
     is_unconfirmed_sender_plaintext(plaintext, dedupe_key) &&
     !is_unauthenticated_plaintext(plaintext, dedupe_key) &&
-    (await settles_opening(
-      opening,
-      data,
-      plaintext,
-      dedupe_key,
-      message_id,
-      binding,
-    ))
+    (await settles_opening(opening, data, ...saved))
   ) {
     const judged_key = await get_cached_ratchet_sender_key(dedupe_key, binding);
-    const continuity = judged_key
-      ? await sender_continuity(
-          our_email,
-          sender_email,
-          judged_key,
-          vault,
-          true,
-        )
-      : "changed";
+    const judge = async (): Promise<SenderIdentityContinuity> =>
+      judged_key
+        ? sender_continuity(our_email, sender_email, judged_key, vault, true)
+        : "changed";
+    let continuity = await judge();
+    let checked = false;
+
+    if (opening?.sender_unchecked) {
+      const sender = [sender_email, judged_key, sent_at] as const;
+      checked = await sender_check_answered(...sender, continuity);
+      continuity = checked ? await judge() : "unreadable";
+    }
 
     if (
       continuity === "known" &&
@@ -616,8 +619,14 @@ async function settle_cached_plaintext(
         judged_key,
         { sender_confirmed: true },
       );
-      escrow_settled(opening, plaintext, dedupe_key, message_id, binding);
+      escrow_settled(opening, ...saved);
+    } else if (checked) {
+      await save_checked_sender(opening, judged_key, ...saved);
     }
+  }
+
+  if (is_unconfirmed_sender_plaintext(plaintext, dedupe_key)) {
+    note_message_sender_identity(message_id ?? dedupe_key);
   }
 
   return { plaintext, error: null };
@@ -883,29 +892,31 @@ async function attempt_ratchet_decrypt(
           bound_identity_key ?? undefined,
           opening,
         );
-        void escrow_and_strip_lanes(
-          decrypted.unsettled ? undefined : message_id,
-          dedupe_key,
-          plaintext,
-          binding,
-          unconfirmed_sender,
-          downgraded,
-          {
-            account_unbound: decrypted.account_unbound,
-            account_bound: escrow_account_bound(
-              decrypted.session_bound,
-              unconfirmed_sender,
-              downgraded,
+        if (!decrypted.sender_unchecked) {
+          void escrow_and_strip_lanes(
+            decrypted.unsettled ? undefined : message_id,
+            dedupe_key,
+            plaintext,
+            binding,
+            unconfirmed_sender,
+            downgraded,
+            {
+              account_unbound: decrypted.account_unbound,
+              account_bound: escrow_account_bound(
+                decrypted.session_bound,
+                unconfirmed_sender,
+                downgraded,
+              ),
+              sent_at: opened_at,
+              server_sent_at,
+            },
+          ).catch((caught) =>
+            ignore_error(
+              "services/crypto/ratchet_decrypt:attempt_ratchet_decrypt",
+              caught,
             ),
-            sent_at: opened_at,
-            server_sent_at,
-          },
-        ).catch((caught) =>
-          ignore_error(
-            "services/crypto/ratchet_decrypt:attempt_ratchet_decrypt",
-            caught,
-          ),
-        );
+          );
+        }
       }
 
       return { plaintext, error: null };
@@ -1793,6 +1804,10 @@ async function open_ratchet_for_recipient(
           !first_contact,
         )
       : "unverified";
+    const sender_unchecked =
+      first_contact_noted &&
+      identity_status === "unverified" &&
+      (await is_sender_check_unfinished(sender_email, sender_identity_key));
 
     const identity_unverified =
       is_authenticated_ratchet_enforced() && identity_status === "mismatch";
@@ -2043,7 +2058,8 @@ async function open_ratchet_for_recipient(
     if (
       !repeated &&
       (plaintext === null || !ratchet) &&
-      identity_status === "verified"
+      (identity_status === "verified" ||
+        (sender_unchecked && !account_binding_refused))
     ) {
       const peer_session = await decrypt_with_peer_session(
         conversation_id,
@@ -2052,6 +2068,8 @@ async function open_ratchet_for_recipient(
       ).catch(() => null);
 
       if (peer_session) {
+        if (sender_unchecked) first_contact_key.value = null;
+
         const peer_sync_key = await get_sync_encryption_key();
 
         if (peer_sync_key) {
@@ -2070,6 +2088,9 @@ async function open_ratchet_for_recipient(
           ...session_opening(peer_session.ratchet, peer_session.plaintext),
           sender_identity_key: peer_session.peer_identity_key,
           first_contact,
+          ...(sender_unchecked
+            ? { key_standing: "unavailable" as const, sender_unchecked }
+            : {}),
           below_floor: was_opened_below_floor(peer_session.ratchet),
         };
       }

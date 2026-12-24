@@ -25,6 +25,7 @@ import {
   fetch_ratchet_identity,
   type PublishedIdentityHistory,
 } from "./ratchet_prekey_bundle";
+import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
 import { verify_address_entry } from "./address_identity_entry";
 import {
   history_standing,
@@ -78,16 +79,19 @@ interface AddressEntryKeys {
   failed?: boolean;
 }
 
-const published_lookups = new PeerLookupCache<string | null>(
+interface DirectoryAnswer<T> {
+  answer: T | null;
+  unfinished: boolean;
+}
+
+const published_lookups = new PeerLookupCache<DirectoryAnswer<string>>(
   PUBLISHED_CACHE_TTL_MS,
   FAILED_LOOKUP_TTL_MS,
   MAX_PEER_CACHE,
 );
-const history_lookups = new PeerLookupCache<PublishedIdentityHistory | null>(
-  PUBLISHED_CACHE_TTL_MS,
-  FAILED_LOOKUP_TTL_MS,
-  MAX_PEER_CACHE,
-);
+const history_lookups = new PeerLookupCache<
+  DirectoryAnswer<PublishedIdentityHistory>
+>(PUBLISHED_CACHE_TTL_MS, FAILED_LOOKUP_TTL_MS, MAX_PEER_CACHE);
 const address_entry_lookups = new PeerLookupCache<AddressEntryKeys>(
   PUBLISHED_CACHE_TTL_MS,
   FAILED_LOOKUP_TTL_MS,
@@ -163,25 +167,56 @@ async function remember_identity(
   }
 }
 
-async function resolve_published_identity(
+async function resolve_published_answer(
   peer: string,
-): Promise<string | null> {
+): Promise<DirectoryAnswer<string>> {
   const username = extract_username_from_email(peer);
 
-  if (!username) return null;
+  if (!username) return { answer: null, unfinished: false };
 
   return published_lookups.get(peer, async () => {
     try {
       const identity = await fetch_ratchet_identity(username, peer);
       const key = identity?.kem_identity_key ?? null;
-      const value = key
+      const answer = key
         ? key
         : ((await fetch_prekey_bundle(username, peer))?.kem_identity_key ??
           null);
 
-      return { value, failed: false };
-    } catch {
-      return { value: null, failed: true };
+      return { value: { answer, unfinished: false }, failed: false };
+    } catch (error) {
+      return { value: unanswered(error), failed: true };
+    }
+  });
+}
+
+function unanswered(error: unknown): { answer: null; unfinished: boolean } {
+  return {
+    answer: null,
+    unfinished: error instanceof RatchetLookupUnavailableError,
+  };
+}
+
+async function resolve_published_identity(
+  peer: string,
+): Promise<string | null> {
+  return (await resolve_published_answer(peer)).answer;
+}
+
+async function resolve_history_answer(
+  peer: string,
+): Promise<DirectoryAnswer<PublishedIdentityHistory>> {
+  const username = extract_username_from_email(peer);
+
+  if (!username) return { answer: null, unfinished: false };
+
+  return history_lookups.get(peer, async () => {
+    try {
+      const answer = await fetch_published_identity_history(username, peer);
+
+      return { value: { answer, unfinished: false }, failed: answer === null };
+    } catch (error) {
+      return { value: unanswered(error), failed: true };
     }
   });
 }
@@ -189,17 +224,7 @@ async function resolve_published_identity(
 async function resolve_published_history(
   peer: string,
 ): Promise<PublishedIdentityHistory | null> {
-  const username = extract_username_from_email(peer);
-
-  if (!username) return null;
-
-  return history_lookups.get(peer, async () => {
-    const value = await fetch_published_identity_history(username, peer).catch(
-      () => null,
-    );
-
-    return { value, failed: value === null };
-  });
+  return (await resolve_history_answer(peer)).answer;
 }
 
 async function resolve_address_entry_keys(
@@ -227,7 +252,7 @@ async function resolve_address_entry_keys(
           username,
           peer,
           true,
-        );
+        ).catch(() => null);
         const entries = history?.address_scoped === true ? history.entries : [];
 
         return {
@@ -561,6 +586,27 @@ export async function is_sender_identity_published(
 
   return address_entry_keys(await resolve_address_entry_keys(peer)).includes(
     sender_identity_key,
+  );
+}
+
+export async function is_sender_check_unfinished(
+  sender_email: string,
+  sender_identity_key: string,
+): Promise<boolean> {
+  if (!sender_email || !sender_identity_key) return false;
+
+  const peer = await resolve_sender_peer(sender_email);
+
+  if (!(await resolve_published_answer(peer.address)).unfinished) return false;
+  if (!(await resolve_history_answer(peer.address)).unfinished) return false;
+
+  const listed = await resolve_address_entry_keys(peer.address);
+  const continuity = await resolve_continuity(peer, sender_identity_key);
+
+  return (
+    address_entry_keys(listed).length === 0 &&
+    (continuity === "new" || continuity === "known") &&
+    (await owner_pin_keeps(peer, sender_identity_key))
   );
 }
 

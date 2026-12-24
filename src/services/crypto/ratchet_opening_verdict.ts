@@ -19,13 +19,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { canonical_address_form } from "./address_identity_entry";
-import { read_peer_downgrade_floor } from "./ratchet_identity_pin";
+import {
+  note_first_contact_identity,
+  read_peer_downgrade_floor,
+} from "./ratchet_identity_pin";
 import { type SenderIdentityStatus } from "./ratchet_verification_status";
 import {
   standing_confirms,
   type SenderKeyStanding,
 } from "./sender_key_retirement";
-import { sender_key_standing } from "./sender_identity_authentication";
+import {
+  authenticate_sender_identity,
+  sender_key_standing,
+} from "./sender_identity_authentication";
 import { X3DH_READ_VERSION_MAX, X3DH_VERSION_ACCOUNT_BOUND } from "./x3dh";
 
 import { get_sender_trust_context } from "@/lib/sender_trust_store";
@@ -47,6 +53,33 @@ export async function opening_key_standing(
   return sender_key_standing(sender_email, identity_key ?? "", sent_at).catch(
     () => "unavailable" as const,
   );
+}
+
+export async function recheck_new_sender(
+  sender_email: string,
+  identity_key: string,
+  sent_at: number | undefined,
+): Promise<boolean> {
+  const pin_id = sender_email.trim().toLowerCase();
+  const check = (persist: boolean) =>
+    authenticate_sender_identity(sender_email, identity_key, sent_at, persist);
+
+  try {
+    if (!(await note_first_contact_identity(pin_id, identity_key, false))) {
+      return false;
+    }
+    if ((await check(false)) !== "verified") return false;
+    if (!(await note_first_contact_identity(pin_id, identity_key))) {
+      return false;
+    }
+    if ((await check(true)) !== "verified") return false;
+
+    return standing_confirms(
+      await opening_key_standing(sender_email, identity_key, sent_at),
+    );
+  } catch {
+    return false;
+  }
 }
 
 export type OpeningStanding = "clean" | "downgraded" | "unknown";
