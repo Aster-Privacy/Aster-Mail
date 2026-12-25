@@ -164,6 +164,7 @@ export interface IdentityPinRecord {
   rotated: boolean;
   address_rooted: boolean;
   verified?: boolean;
+  conflict?: boolean;
 }
 
 export type IdentityPinLookup = IdentityPinRecord | "unreadable" | null;
@@ -1472,6 +1473,7 @@ export async function lookup_identity_pin_record(
       rotated: read.value.rotated === true || read.conflict,
       address_rooted: read.value.address_rooted === true,
       verified: read.value.verified === true && !read.conflict,
+      conflict: read.conflict,
     };
   } catch {
     return "unreadable";

@@ -32,6 +32,8 @@ const h = vi.hoisted(() => ({
   vault: null as unknown,
   bundle: null as unknown,
   next_bundle: null as unknown,
+  identity: null as unknown,
+  identity_signed: true,
   owner_signed_key: null as string | null,
   check_throws: false,
   failed_checks: 0,
@@ -69,8 +71,8 @@ vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
           account.x3dh_max_version === 5)
           ? ("verified" as const)
           : ("tampered" as const),
-      format: "v2" as const,
-      strict: true,
+      format: h.identity_signed ? ("v2" as const) : ("v1" as const),
+      strict: h.identity_signed,
     };
   },
 }));
@@ -165,6 +167,10 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
 vi.mock("@/services/api/client", () => ({
   api_client: {
     get: vi.fn(async (url: string) => {
+      if (url.includes("/ratchet/identity/") && h.identity) {
+        return { data: structuredClone(h.identity) };
+      }
+
       if (!url.includes("prekey-bundle") || !h.bundle) {
         return { code: "NOT_FOUND" };
       }
@@ -195,6 +201,7 @@ import {
   generate_ratchet_keys,
   encrypt_for_ratchet_recipient,
 } from "@/services/crypto/ratchet_manager";
+import { is_authenticated_post_quantum_recipient_data } from "@/services/crypto/ratchet_types";
 import {
   clear_ratchet_verification_status,
   get_peer_identity_event,
@@ -307,6 +314,8 @@ let identity_pq: string;
 beforeEach(async () => {
   h.bundle = null;
   h.next_bundle = null;
+  h.identity = null;
+  h.identity_signed = true;
   h.check_throws = false;
   h.failed_checks = 0;
   h.address_entry = false;
@@ -414,6 +423,62 @@ describe("account signature on a served bundle", () => {
 
     expect(data?.pq_ciphertext).toBeDefined();
     expect(data?.pq_key_id).toBe(IDENTITY_KEY_ID);
+  });
+});
+
+describe("second send to a contact with a one-time post-quantum key", () => {
+  function published_identity() {
+    return {
+      user_id: "recipient-user",
+      kem_identity_key: recipient.ratchet_identity_public,
+      signed_prekey: recipient.ratchet_signed_prekey_public,
+      signed_prekey_signature: "signature",
+      pq_kem_public_key: identity_pq,
+    };
+  }
+
+  it.each([5, 4])(
+    "reuses the session started with a signed one-time key at version %i",
+    async (version) => {
+      h.bundle = bundle_for(recipient, version, own_keys);
+      h.identity = published_identity();
+
+      const first = await send();
+      const second = await send();
+
+      expect(first?.pq_key_id).toBe(PQ_KEY_ID);
+      expect(first?.header.message_number).toBe(0);
+      expect(second?.ephemeral_key).toBe(first?.ephemeral_key);
+      expect(second?.pq_key_id).toBe(PQ_KEY_ID);
+      expect(second?.header.message_number).toBe(1);
+      expect(is_authenticated_post_quantum_recipient_data(second!)).toBe(true);
+      expect(h.fetched).toBe(1);
+    },
+  );
+
+  it("replaces a session started with an unsigned one-time key once a signed key is available", async () => {
+    const signed = bundle_for(recipient, 4, own_keys);
+
+    h.identity_signed = false;
+    h.bundle = {
+      ...signed,
+      pq_prekey: { key_id: PQ_KEY_ID, public_key: own_keys.pq },
+    };
+    h.next_bundle = signed;
+    h.identity = published_identity();
+
+    const first = await send();
+
+    h.identity_signed = true;
+
+    const second = await send();
+
+    expect(first?.pq_key_id).toBe(PQ_KEY_ID);
+    expect(is_authenticated_post_quantum_recipient_data(first!)).toBe(false);
+    expect(second?.ephemeral_key).not.toBe(first?.ephemeral_key);
+    expect(second?.header.message_number).toBe(0);
+    expect(is_authenticated_post_quantum_recipient_data(second!)).toBe(true);
+    expect(h.fetched).toBe(2);
   });
 });
 

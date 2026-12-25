@@ -245,6 +245,18 @@ describe("accepting a contact with an account key on offer", () => {
 });
 
 describe("accepting a contact with two differing identity records", () => {
+  it("reports the conflict until the user accepts the contact", async () => {
+    await save_identity_records(true);
+    expect(await lookup_identity_pin_record(contact)).toMatchObject({
+      conflict: true,
+    });
+
+    await trust_recipient_keys(contact, identity, "key", null, false, true);
+    expect(await lookup_identity_pin_record(contact)).toMatchObject({
+      conflict: false,
+    });
+  });
+
   it("asks for a review again when no identity key is on offer", async () => {
     const fingerprint = await save_identity_records(true);
 
