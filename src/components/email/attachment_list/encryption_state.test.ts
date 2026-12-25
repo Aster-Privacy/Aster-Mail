@@ -55,11 +55,16 @@ describe.each([
   ["a received sealed message", RECEIVED, "in_transit"],
   ["signed mail from an outside contact", OUTSIDE_CONTACT, "outside"],
 ])("stored_attachment_encryption for %s", (_name, options, plain_label) => {
-  it("shows end to end while the list belongs to the opened envelope", () => {
-    settle_attachment_manifest(MAIL_ITEM_ID, MANIFEST, true, "envelope_a");
-    settle_attachment_manifest(MAIL_ITEM_ID, undefined, true, "envelope_a");
+  it("shows end to end while the list belongs to the shown envelope", () => {
+    settle_attachment_manifest(MAIL_ITEM_ID, MANIFEST, "envelope_a");
+    settle_attachment_manifest(MAIL_ITEM_ID, undefined, "envelope_a");
 
-    expect(stored_attachment_encryption(options)).toEqual({
+    expect(
+      stored_attachment_encryption({
+        ...options,
+        envelope_source: "envelope_a",
+      }),
+    ).toEqual({
       files_e2e_verified: true,
       files_outside_encrypted: false,
       label: "end_to_end",
@@ -70,20 +75,58 @@ describe.each([
     ["another envelope", "envelope_a", "envelope_b"],
     ["an envelope that is not known", "envelope_a", undefined],
     ["a list whose envelope is not known", undefined, "envelope_a"],
-  ])("does not show end to end for %s", (_case, first, later) => {
-    settle_attachment_manifest(MAIL_ITEM_ID, MANIFEST, true, first);
-    settle_attachment_manifest(MAIL_ITEM_ID, undefined, true, later);
+  ])("does not show end to end for %s", (_case, listed, shown) => {
+    settle_attachment_manifest(MAIL_ITEM_ID, MANIFEST, listed);
+    settle_attachment_manifest(MAIL_ITEM_ID, undefined, shown);
 
-    const state = stored_attachment_encryption(options);
+    const state = stored_attachment_encryption({
+      ...options,
+      envelope_source: shown,
+    });
 
     expect(state.files_e2e_verified).toBe(false);
     expect(state.label).toBe(plain_label);
   });
 
-  it("does not change for a later copy that is not opened", () => {
-    settle_attachment_manifest(MAIL_ITEM_ID, MANIFEST, true, "envelope_a");
-    settle_attachment_manifest(MAIL_ITEM_ID, undefined, false, "envelope_b");
+  it("does not show end to end when the list of another envelope arrives later", () => {
+    settle_attachment_manifest(MAIL_ITEM_ID, undefined, "envelope_b");
+    settle_attachment_manifest(MAIL_ITEM_ID, MANIFEST, "envelope_a");
 
-    expect(stored_attachment_encryption(options).label).toBe("end_to_end");
+    const state = stored_attachment_encryption({
+      ...options,
+      envelope_source: "envelope_b",
+    });
+
+    expect(state.files_e2e_verified).toBe(false);
+    expect(state.label).toBe(plain_label);
+  });
+});
+
+describe("stored_attachment_encryption for a message you sent", () => {
+  const sent = {
+    ...RECEIVED,
+    is_received: false,
+    sent_encryption_scope: "internal" as const,
+  };
+
+  it.each([["envelope_a"], [undefined]])(
+    "shows end to end without a sealed list, envelope %s",
+    (envelope_source) => {
+      expect(
+        stored_attachment_encryption({ ...sent, envelope_source }).label,
+      ).toBe("end_to_end");
+    },
+  );
+
+  it.each([
+    ["envelope_a", "end_to_end"],
+    ["envelope_b", "in_transit"],
+    [undefined, "in_transit"],
+  ])("compares envelope %s with the sealed list", (envelope_source, label) => {
+    settle_attachment_manifest(MAIL_ITEM_ID, MANIFEST, "envelope_a");
+
+    expect(
+      stored_attachment_encryption({ ...sent, envelope_source }).label,
+    ).toBe(label);
   });
 });

@@ -133,6 +133,10 @@ const { is_unverified_attachment } =
   await import("./crypto/unverified_attachment");
 const { stored_attachment_encryption } =
   await import("@/components/email/attachment_list/encryption_state");
+const { build_single_thread_message } =
+  await import("@/components/email/shared/build_email_from_envelope");
+const { merge_loaded_thread } =
+  await import("@/components/email/thread_message_merge");
 
 const FILE_LIST = [
   {
@@ -145,17 +149,20 @@ const FILE_LIST = [
   },
 ];
 
-function file_state(mail_item_id: string) {
+function file_state(
+  mail_item_id: string,
+  envelope_source: string | undefined,
+) {
   return {
     unverified: ["AAAAAAAAAAAAAAAA", "BwcHBwcHBwcHBwcH"].map((nonce) =>
-      is_unverified_attachment({
-        mail_item_id,
-        data_nonce: nonce,
-        meta_nonce: nonce,
-      }),
+      is_unverified_attachment(
+        { mail_item_id, data_nonce: nonce, meta_nonce: nonce },
+        envelope_source,
+      ),
     ),
     label: stored_attachment_encryption({
       mail_item_id,
+      envelope_source,
       is_external: false,
       is_received: true,
       e2e_verified: true,
@@ -310,17 +317,16 @@ describe("thread decrypt cache", () => {
     settle_attachment_manifest(
       "m1",
       FILE_LIST,
-      true,
       envelope_source_id({
         encrypted_envelope: "env-1",
         envelope_nonce: "nonce-1",
       }),
     );
 
-    await load();
+    const [shown] = await load();
 
     expect(decrypts()).toEqual({ envelope: 0, metadata: 0 });
-    expect(file_state("m1")).toEqual({
+    expect(file_state("m1", shown.envelope_source)).toEqual({
       unverified: [false, false],
       label: "end_to_end",
     });
@@ -333,18 +339,17 @@ describe("thread decrypt cache", () => {
     settle_attachment_manifest(
       "m1",
       FILE_LIST,
-      true,
       envelope_source_id({
         encrypted_envelope: "env-other",
         envelope_nonce: "nonce-1",
       }),
     );
 
-    await load();
+    const [shown] = await load();
 
     expect(decrypts()).toEqual({ envelope: 0, metadata: 0 });
     expect(get_attachment_entry("m1", 0)?.key).toBe("key_one");
-    expect(file_state("m1")).toEqual({
+    expect(file_state("m1", shown.envelope_source)).toEqual({
       unverified: [true, true],
       label: "in_transit",
     });
@@ -352,7 +357,7 @@ describe("thread decrypt cache", () => {
   });
 
   it("marks the files when the cached copy was saved without an envelope source", async () => {
-    const [stored] = await load();
+    const [{ envelope_source: _, ...stored }] = await load();
     const item = message(1) as unknown as Parameters<
       typeof decrypt_thread_content_cached
     >[0];
@@ -367,23 +372,85 @@ describe("thread decrypt cache", () => {
     settle_attachment_manifest(
       "m1",
       FILE_LIST,
-      true,
       envelope_source_id({
         encrypted_envelope: "env-1",
         envelope_nonce: "nonce-1",
       }),
     );
-    expect(file_state("m1")).toEqual({
-      unverified: [false, false],
-      label: "end_to_end",
-    });
 
-    await read();
+    const shown = await read();
 
-    expect(file_state("m1")).toEqual({
+    expect(shown?.body).toBe("Body of env-1");
+    expect(shown?.envelope_source).toBeUndefined();
+    expect(file_state("m1", shown?.envelope_source)).toEqual({
       unverified: [true, true],
       label: "in_transit",
     });
+    clear_attachment_keys();
+  });
+
+  it("marks the files when the list of another envelope arrives after the message is shown", async () => {
+    const [shown] = await load();
+
+    settle_attachment_manifest(
+      "m1",
+      FILE_LIST,
+      envelope_source_id({
+        encrypted_envelope: "env-other",
+        envelope_nonce: "nonce-1",
+      }),
+    );
+
+    expect(shown.envelope_source).toBe(
+      envelope_source_id({
+        encrypted_envelope: "env-1",
+        envelope_nonce: "nonce-1",
+      }),
+    );
+    expect(get_attachment_entry("m1", 0)?.key).toBe("key_one");
+    expect(file_state("m1", shown.envelope_source)).toEqual({
+      unverified: [true, true],
+      label: "in_transit",
+    });
+    clear_attachment_keys();
+  });
+
+  it("keeps the label when the message and its thread load the same envelope", async () => {
+    const item = {
+      id: "m1",
+      item_type: "received",
+      created_at: "2026-09-01T10:00:00Z",
+      encrypted_envelope: "env-1",
+      envelope_nonce: "nonce-1",
+      is_external: false,
+    };
+
+    settle_attachment_manifest("m1", FILE_LIST, envelope_source_id(item));
+
+    const opened = build_single_thread_message(
+      item,
+      {
+        subject: "Hello",
+        from: { name: "Sender", email: "sender@example.test" },
+        to: [],
+        cc: [],
+        bcc: [],
+        sent_at: "2026-09-01T10:00:00Z",
+      } as unknown as Parameters<typeof build_single_thread_message>[1],
+      "Body of env-1",
+      undefined,
+      null,
+    );
+    const shown = merge_loaded_thread([opened], await load(), opened).find(
+      (m) => m.id === "m1",
+    );
+
+    for (const source of [opened.envelope_source, shown?.envelope_source]) {
+      expect(file_state("m1", source)).toEqual({
+        unverified: [false, false],
+        label: "end_to_end",
+      });
+    }
     clear_attachment_keys();
   });
 

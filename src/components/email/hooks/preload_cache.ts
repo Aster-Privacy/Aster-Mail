@@ -695,12 +695,14 @@ export async function preload_email_detail(
         pgp.verified === true,
       );
 
+      const envelope_source = envelope_source_id(item);
+
       settle_sealed_fields(
         envelope,
         subject_bundle,
         fields_sealed,
         item.id,
-        envelope_source_id(item),
+        envelope_source,
       );
       const attachment_meta_ready = prefetch_attachment_meta([target_id]);
       const e2e_details_sealed = has_sealed_details(
@@ -836,6 +838,7 @@ export async function preload_email_detail(
         e2e_verified,
         e2e_sender_bound,
         e2e_details_sealed,
+        ...(envelope_source ? { envelope_source } : {}),
         sent_encryption_scope,
         ...sender_verification,
         ...sender_identity_field(sender_identity),

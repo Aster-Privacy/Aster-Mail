@@ -49,7 +49,6 @@ export type ThreadMessageContent = Pick<
   sent_at?: string;
   attachment_keys?: unknown;
   sealed_attachment_manifest?: unknown;
-  envelope_source?: string;
 };
 
 export type ThreadMessageFlags = Pick<
@@ -429,7 +428,6 @@ function reuse_content(
   settle_attachment_manifest(
     msg_id,
     hit.sealed_attachment_manifest,
-    true,
     hit.envelope_source,
   );
 

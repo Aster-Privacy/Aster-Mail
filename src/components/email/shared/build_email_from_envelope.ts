@@ -52,6 +52,7 @@ import {
   sealed_timestamp,
   settle_sealed_fields,
 } from "@/services/crypto/sealed_message_fields";
+import { envelope_source_id } from "@/services/crypto/envelope_source";
 import {
   sent_copy_encryption_scope,
   type SentEncryptionScope,
@@ -356,6 +357,8 @@ export function build_single_thread_message(
     item_type: string;
     message_ts?: string;
     created_at: string;
+    encrypted_envelope?: string;
+    envelope_nonce?: string;
     is_external: boolean;
     is_trashed?: boolean;
     system_origin?: boolean;
@@ -383,6 +386,7 @@ export function build_single_thread_message(
   decrypted_content_tag?: string,
   sender_identity?: SenderIdentityNoticeKind,
 ): DecryptedThreadMessage {
+  const envelope_source = envelope_source_id(item);
   const forwarding = resolve_forwarding_display(
     envelope.from,
     envelope.raw_headers,
@@ -415,6 +419,7 @@ export function build_single_thread_message(
     e2e_verified,
     e2e_sender_bound,
     e2e_details_sealed,
+    ...(envelope_source ? { envelope_source } : {}),
     ...(sent_encryption_scope ? { sent_encryption_scope } : {}),
     ...(decrypted_content_tag ? { decrypted_content_tag } : {}),
     ...sender_identity_field(sender_identity),
