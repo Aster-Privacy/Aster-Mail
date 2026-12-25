@@ -11431,6 +11431,20 @@ export const fr = {
     edit_quoted_text: "Modifier le texte cité",
     quoted_text_removed: "Texte cité supprimé",
     restore_quoted_text: "Restaurer",
+    quote_withheld:
+      "Le texte d'origine n'est pas inclus, car il provient d'un message chiffré.",
+    include_quoted_text: "Inclure le texte",
+    quote_check_recipients:
+      "Le texte d'origine provient d'un message chiffré. Vérifiez les destinataires avant de l'envoyer.",
+    confirm_quote_recipients: "Confirmer les destinataires",
+    quote_choice_title: "Inclure le texte d'origine ?",
+    quote_choice_body:
+      "Ce texte provient d'un message chiffré. Si vous l'incluez, toutes les personnes à qui vous l'envoyez pourront le lire.",
+    leave_out_quoted_text: "Ne pas inclure",
+    attach_encrypted_title: "Joindre ce message ?",
+    attach_encrypted_body:
+      "Ce message était chiffré lorsque vous l'avez reçu. La copie jointe est déchiffrée : toutes les personnes à qui vous l'envoyez pourront la lire.",
+    attach_message_action: "Joindre",
     show_forwarded: "Afficher le transfert",
     hide_forwarded: "Masquer le transfert",
     delete_this_draft: "Supprimer ce brouillon ?",

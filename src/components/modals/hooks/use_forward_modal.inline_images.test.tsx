@@ -24,6 +24,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+import { record_quote_basis } from "@/services/quote_basis_store";
 import { seed_known_preferences } from "@/tests/known_preferences";
 
 const mocks = vi.hoisted(() => ({
@@ -348,6 +349,7 @@ async function open_forward(email_body: string) {
 
 beforeEach(() => {
   seed_known_preferences();
+  record_quote_basis("mail_1", { kind: "open" });
 });
 
 describe("forwarding a message with images pasted into the body", () => {

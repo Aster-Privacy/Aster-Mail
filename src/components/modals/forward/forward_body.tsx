@@ -32,6 +32,7 @@ import { use_compose_readable_color } from "@/hooks/use_compose_readable_color";
 import { use_compose_image_hydration } from "@/hooks/use_compose_image_hydration";
 import { defer_compose_images } from "@/lib/compose_deferred_images";
 import { ComposeNotice } from "@/components/compose/compose_notice";
+import { QuoteCheckRow } from "@/components/compose/quote_check_row";
 import { EditableQuotedHtml } from "@/components/compose/editable_quoted_html";
 import { ImageResizeOverlay } from "@/components/compose/image_resize_overlay";
 import { without_quoted_inline_images } from "@/services/forward_attachments";
@@ -92,6 +93,10 @@ interface ForwardBodyProps {
   handle_template_select: (content: string) => void;
   on_discard?: () => void;
   source_email_id?: string;
+  quote_withheld?: boolean;
+  quote_needs_confirmation?: boolean;
+  include_quote?: () => void;
+  confirm_quote?: () => void;
 }
 
 export function ForwardBody({
@@ -139,6 +144,10 @@ export function ForwardBody({
   handle_template_select,
   on_discard,
   source_email_id,
+  quote_withheld,
+  quote_needs_confirmation,
+  include_quote,
+  confirm_quote,
 }: ForwardBodyProps) {
   const spellcheck = use_compose_spellcheck();
   use_compose_readable_color(message_editor_ref);
@@ -275,6 +284,22 @@ export function ForwardBody({
             `}</style>
           </div>
         </div>
+      )}
+
+      {!is_minimized && quote_withheld && include_quote && (
+        <QuoteCheckRow
+          action={t("mail.include_quoted_text")}
+          message={t("mail.quote_withheld")}
+          on_action={include_quote}
+        />
+      )}
+
+      {!is_minimized && quote_needs_confirmation && confirm_quote && (
+        <QuoteCheckRow
+          action={t("mail.confirm_quote_recipients")}
+          message={t("mail.quote_check_recipients")}
+          on_action={confirm_quote}
+        />
       )}
 
       {!is_minimized && (

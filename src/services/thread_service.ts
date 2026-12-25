@@ -67,6 +67,7 @@ import {
 import { get_active_translations } from "@/lib/i18n/translations";
 import { is_html_content } from "@/lib/html_text";
 import { HASH_ALG } from "@/services/crypto/constants";
+import { record_quote_basis } from "@/services/quote_basis_store";
 import {
   try_extract_mime_body,
   RATCHET_UNDECRYPTABLE_SENTINEL,
@@ -462,6 +463,8 @@ async function decode_thread_envelope(
       pgp_sender_verification = resolved.sender_verification;
       pgp_content_tag = resolved.decrypted_content_tag;
     }
+  } else {
+    record_quote_basis(msg.id, { kind: "open" });
   }
 
   const password_protected = is_password_protected_body(body_content);
@@ -1056,6 +1059,8 @@ export async function fetch_and_decrypt_virtual_group(
         pgp_sender_verification = resolved.sender_verification;
         pgp_content_tag = resolved.decrypted_content_tag;
       }
+    } else {
+      record_quote_basis(item.id, { kind: "open" });
     }
 
     const password_protected = is_password_protected_body(body_content);

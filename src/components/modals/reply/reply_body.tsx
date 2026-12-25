@@ -34,6 +34,7 @@ import { use_compose_readable_color } from "@/hooks/use_compose_readable_color";
 import { use_compose_image_hydration } from "@/hooks/use_compose_image_hydration";
 import { defer_compose_images } from "@/lib/compose_deferred_images";
 import { ComposeNotice } from "@/components/compose/compose_notice";
+import { QuoteCheckRow } from "@/components/compose/quote_check_row";
 import { QuotedHtmlPreview } from "@/components/compose/quoted_html_preview";
 import { CloseIcon } from "@/components/common/icons";
 import { ImageResizeOverlay } from "@/components/compose/image_resize_overlay";
@@ -73,6 +74,9 @@ interface ReplyBodyProps {
   include_quoted: boolean;
   set_include_quoted: (val: boolean) => void;
   quote_inlined?: boolean;
+  quote_withheld?: boolean;
+  quote_needs_confirmation?: boolean;
+  confirm_quote?: () => void;
   inline_quoted_text?: () => void;
   build_quoted_content: (for_display?: boolean) => string;
   attachments: Attachment[];
@@ -128,6 +132,9 @@ export function ReplyBody({
   include_quoted,
   set_include_quoted,
   quote_inlined,
+  quote_withheld,
+  quote_needs_confirmation,
+  confirm_quote,
   inline_quoted_text,
   build_quoted_content,
   attachments,
@@ -256,27 +263,47 @@ export function ReplyBody({
         </div>
       )}
 
-      {!is_minimized && original_body && !include_quoted && !quote_inlined && (
-        <div className="px-4 pb-2 flex items-center gap-2">
-          <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-            {t("mail.quoted_text_removed")}
-          </span>
-          <button
-            className="text-xs underline transition-colors"
-            style={{ color: "var(--text-tertiary)" }}
-            type="button"
-            onClick={() => set_include_quoted(true)}
-            onMouseEnter={(e) =>
-              (e.currentTarget.style.color = "var(--text-secondary)")
-            }
-            onMouseLeave={(e) =>
-              (e.currentTarget.style.color = "var(--text-tertiary)")
-            }
-          >
-            {t("mail.restore_quoted_text")}
-          </button>
-        </div>
+      {!is_minimized && original_body && quote_withheld && (
+        <QuoteCheckRow
+          action={t("mail.include_quoted_text")}
+          message={t("mail.quote_withheld")}
+          on_action={() => set_include_quoted(true)}
+        />
       )}
+
+      {!is_minimized && quote_needs_confirmation && confirm_quote && (
+        <QuoteCheckRow
+          action={t("mail.confirm_quote_recipients")}
+          message={t("mail.quote_check_recipients")}
+          on_action={confirm_quote}
+        />
+      )}
+
+      {!is_minimized &&
+        original_body &&
+        !include_quoted &&
+        !quote_inlined &&
+        !quote_withheld && (
+          <div className="px-4 pb-2 flex items-center gap-2">
+            <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+              {t("mail.quoted_text_removed")}
+            </span>
+            <button
+              className="text-xs underline transition-colors"
+              style={{ color: "var(--text-tertiary)" }}
+              type="button"
+              onClick={() => set_include_quoted(true)}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.color = "var(--text-secondary)")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.color = "var(--text-tertiary)")
+              }
+            >
+              {t("mail.restore_quoted_text")}
+            </button>
+          </div>
+        )}
 
       {!is_minimized && original_body && include_quoted && (
         <div className="px-4 pb-2">

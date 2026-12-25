@@ -221,6 +221,54 @@ describe("ReplyBody quoted text controls", () => {
     expect(set_include_quoted).toHaveBeenCalledWith(true);
   });
 
+  it("offers to include text that was left out", () => {
+    const set_include_quoted = vi.fn();
+
+    act(() => {
+      root.render(
+        <ReplyBody
+          {...build_props({
+            include_quoted: false,
+            quote_withheld: true,
+            set_include_quoted,
+          })}
+        />,
+      );
+    });
+
+    expect(container.textContent).toContain("mail.quote_withheld");
+    expect(container.textContent).not.toContain("mail.quoted_text_removed");
+
+    act(() => {
+      find_button("mail.include_quoted_text")!.click();
+    });
+
+    expect(set_include_quoted).toHaveBeenCalledWith(true);
+  });
+
+  it("asks for the recipients to be confirmed", () => {
+    const confirm_quote = vi.fn();
+
+    act(() => {
+      root.render(
+        <ReplyBody
+          {...build_props({
+            include_quoted: false,
+            quote_inlined: true,
+            quote_needs_confirmation: true,
+            confirm_quote,
+          })}
+        />,
+      );
+    });
+
+    act(() => {
+      find_button("mail.confirm_quote_recipients")!.click();
+    });
+
+    expect(confirm_quote).toHaveBeenCalledTimes(1);
+  });
+
   it("shows no quote controls at all when there is no original body", () => {
     act(() => {
       root.render(<ReplyBody {...build_props({ original_body: "" })} />);

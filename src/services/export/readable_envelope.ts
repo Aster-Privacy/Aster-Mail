@@ -61,7 +61,7 @@ function is_unreadable(body: string | undefined): boolean {
   return !!split && split.rest === "";
 }
 
-function needs_inner_decryption(envelope: DecryptedEnvelope): boolean {
+export function needs_inner_decryption(envelope: DecryptedEnvelope): boolean {
   const bodies = [
     envelope.body_text,
     envelope.text_body,

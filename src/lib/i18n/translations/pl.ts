@@ -11524,6 +11524,20 @@ export const pl = {
     edit_quoted_text: "Edytuj cytowany tekst",
     quoted_text_removed: "Cytowany tekst usunięty",
     restore_quoted_text: "Przywróć",
+    quote_withheld:
+      "Oryginalny tekst nie został dołączony, ponieważ pochodzi z zaszyfrowanej wiadomości.",
+    include_quoted_text: "Dołącz tekst",
+    quote_check_recipients:
+      "Oryginalny tekst pochodzi z zaszyfrowanej wiadomości. Sprawdź odbiorców przed jego wysłaniem.",
+    confirm_quote_recipients: "Potwierdź odbiorców",
+    quote_choice_title: "Dołączyć oryginalny tekst?",
+    quote_choice_body:
+      "Ten tekst pochodzi z zaszyfrowanej wiadomości. Jeśli go dołączysz, przeczyta go każdy, do kogo go wyślesz.",
+    leave_out_quoted_text: "Pomiń",
+    attach_encrypted_title: "Załączyć tę wiadomość?",
+    attach_encrypted_body:
+      "Ta wiadomość była zaszyfrowana w chwili odebrania. Załączona kopia jest odszyfrowana, więc przeczyta ją każdy, do kogo ją wyślesz.",
+    attach_message_action: "Załącz",
     show_forwarded: "Pokaż przekazane",
     hide_forwarded: "Ukryj przekazane",
     delete_this_draft: "Usunąć ten szkic?",

@@ -11143,6 +11143,20 @@ export const tr = {
     edit_quoted_text: "Alıntılanan metni düzenle",
     quoted_text_removed: "Alıntılanan metin kaldırıldı",
     restore_quoted_text: "Geri yükle",
+    quote_withheld:
+      "Özgün metin, şifrelenmiş bir iletiden geldiği için eklenmedi.",
+    include_quoted_text: "Metni ekle",
+    quote_check_recipients:
+      "Özgün metin şifrelenmiş bir iletiden geliyor. Göndermeden önce alıcıları kontrol edin.",
+    confirm_quote_recipients: "Alıcıları onayla",
+    quote_choice_title: "Özgün metin eklensin mi?",
+    quote_choice_body:
+      "Bu metin şifrelenmiş bir iletiden geliyor. Eklerseniz gönderdiğiniz herkes metni okuyabilir.",
+    leave_out_quoted_text: "Ekleme",
+    attach_encrypted_title: "Bu ileti eklensin mi?",
+    attach_encrypted_body:
+      "Bu ileti size ulaştığında şifreliydi. Eklenen kopyanın şifresi çözülmüştür, bu nedenle gönderdiğiniz herkes kopyayı okuyabilir.",
+    attach_message_action: "Ekle",
     show_forwarded: "Yönlendirileni göster",
     hide_forwarded: "Yönlendirileni gizle",
     delete_this_draft: "Bu taslak silinsin mi?",

@@ -81,6 +81,10 @@ import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelop
 import { decrypt_pgp_message_parallel } from "@/workers/pgp_decrypt_pool";
 import { decrypt_attachment_meta } from "@/services/crypto/attachment_crypto";
 import { array_to_base64 } from "@/services/crypto/envelope";
+import {
+  clear_quote_basis,
+  quote_basis_for,
+} from "@/services/quote_basis_store";
 
 let own_private = "";
 let external_key: PrivateKey;
@@ -143,6 +147,24 @@ describe("mail encrypted to the imported key", () => {
     const resolved = await resolve_inbound_pgp_body(ciphertext);
 
     expect(resolved.decrypted).toBe(false);
+  });
+
+  it("remembers which bodies came out of a PGP block", async () => {
+    clear_quote_basis();
+
+    const ciphertext = (await encrypt_to_external("hello outside")).trim();
+
+    await resolve_inbound_pgp_body("plain words", undefined, "mail_plain");
+    await resolve_inbound_pgp_body(ciphertext, undefined, "mail_opened");
+    h.external_keys = [];
+    await resolve_inbound_pgp_body(ciphertext, undefined, "mail_locked");
+
+    expect(quote_basis_for("mail_plain")).toEqual({ kind: "open" });
+    expect(quote_basis_for("mail_opened")).toEqual({
+      kind: "pgp",
+      signed_by: null,
+    });
+    expect(quote_basis_for("mail_locked")).toEqual({ kind: "unproven" });
   });
 
   it("opens a PGP envelope", async () => {

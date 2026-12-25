@@ -41,6 +41,7 @@ import { clear_preload_cache } from "@/components/email/hooks/preload_cache_stor
 import { clear_attachment_preview_cache } from "@/hooks/use_attachment_previews";
 import { clear_attachment_preview_cache as revoke_attachment_preview_blobs } from "@/services/attachment_preview_cache";
 import { clear_decrypted_mime_attachments } from "@/services/decrypted_mime_attachments";
+import { clear_quote_basis } from "@/services/quote_basis_store";
 import { clear_attachment_keys } from "@/services/crypto/inbound_attachment_keys";
 import { clear_unreadable_attachment_rows } from "@/services/crypto/attachment_crypto";
 import { clear_ratchet_lookup_misses } from "@/services/crypto/ratchet_prekey_bundle";
@@ -146,6 +147,7 @@ export async function clear_account_scoped_caches(
   clear_attachment_preview_cache();
   revoke_attachment_preview_blobs();
   clear_decrypted_mime_attachments();
+  clear_quote_basis();
   clear_attachment_keys();
   clear_unreadable_attachment_rows();
   clear_profiles_cache();

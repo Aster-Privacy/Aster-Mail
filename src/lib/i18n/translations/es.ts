@@ -11329,6 +11329,20 @@ export const es = {
     edit_quoted_text: "Editar texto citado",
     quoted_text_removed: "Texto citado eliminado",
     restore_quoted_text: "Restaurar",
+    quote_withheld:
+      "El texto original no se incluye porque procede de un mensaje cifrado.",
+    include_quoted_text: "Incluir texto",
+    quote_check_recipients:
+      "El texto original procede de un mensaje cifrado. Comprueba los destinatarios antes de enviarlo.",
+    confirm_quote_recipients: "Confirmar destinatarios",
+    quote_choice_title: "¿Incluir el texto original?",
+    quote_choice_body:
+      "Este texto procede de un mensaje cifrado. Si lo incluyes, todas las personas a las que se lo envíes podrán leerlo.",
+    leave_out_quoted_text: "No incluir",
+    attach_encrypted_title: "¿Adjuntar este mensaje?",
+    attach_encrypted_body:
+      "Este mensaje estaba cifrado cuando lo recibiste. La copia adjunta está descifrada, así que todas las personas a las que se la envíes podrán leerla.",
+    attach_message_action: "Adjuntar",
     show_forwarded: "Mostrar reenviado",
     hide_forwarded: "Ocultar reenviado",
     delete_this_draft: "¿Eliminar este borrador?",

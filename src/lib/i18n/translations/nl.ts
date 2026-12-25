@@ -11300,6 +11300,20 @@ export const nl = {
     edit_quoted_text: "Geciteerde tekst bewerken",
     quoted_text_removed: "Geciteerde tekst verwijderd",
     restore_quoted_text: "Herstellen",
+    quote_withheld:
+      "De oorspronkelijke tekst is niet opgenomen omdat deze uit een versleuteld bericht komt.",
+    include_quoted_text: "Tekst opnemen",
+    quote_check_recipients:
+      "De oorspronkelijke tekst komt uit een versleuteld bericht. Controleer de ontvangers voordat je de tekst verstuurt.",
+    confirm_quote_recipients: "Ontvangers bevestigen",
+    quote_choice_title: "Oorspronkelijke tekst opnemen?",
+    quote_choice_body:
+      "Deze tekst komt uit een versleuteld bericht. Als je de tekst opneemt, kan iedereen aan wie je dit stuurt de tekst lezen.",
+    leave_out_quoted_text: "Weglaten",
+    attach_encrypted_title: "Dit bericht bijvoegen?",
+    attach_encrypted_body:
+      "Dit bericht was versleuteld toen je het ontving. De bijgevoegde kopie is ontsleuteld, dus iedereen aan wie je de kopie stuurt, kan deze lezen.",
+    attach_message_action: "Bijvoegen",
     show_forwarded: "Doorgestuurd tonen",
     hide_forwarded: "Doorgestuurd verbergen",
     delete_this_draft: "Dit concept verwijderen?",

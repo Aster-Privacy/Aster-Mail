@@ -27,6 +27,8 @@ import {
   decrypted_content_tag,
   set_decrypted_mime_attachments,
 } from "@/services/decrypted_mime_attachments";
+import { normalize_quote_address } from "@/lib/reply_quote";
+import { record_quote_basis } from "@/services/quote_basis_store";
 import { ignore_error } from "@/lib/ignore_error";
 import {
   find_pgp_block,
@@ -814,6 +816,16 @@ function keep_decrypted_attachments(
   }));
 }
 
+function holds_encrypted_layer(shown: string, body: string): boolean {
+  return (
+    has_inbound_pgp_block(shown) ||
+    has_inbound_pgp_block(body) ||
+    /multipart\/encrypted|application\/(?:pgp-encrypted|(?:x-)?pkcs7-mime)/i.test(
+      shown,
+    )
+  );
+}
+
 export async function resolve_inbound_pgp_body(
   body_text: string,
   sender_email?: string,
@@ -822,10 +834,14 @@ export async function resolve_inbound_pgp_body(
   const split = split_pgp_block(body_text);
 
   if (!split) {
+    record_quote_basis(mail_item_id, { kind: "open" });
+
     return { body: body_text, decrypted: false, verified: false };
   }
 
   const { block, rest } = split;
+
+  record_quote_basis(mail_item_id, { kind: "unproven" });
 
   if (await is_password_encrypted_pgp(block)) {
     return {
@@ -875,11 +891,24 @@ export async function resolve_inbound_pgp_body(
       sender_email,
       keys_to_try,
     );
+    const body = /^content-type\s*:/im.test(shown)
+      ? extract_mime_body(shown)
+      : shown;
+    const signed_by =
+      sender_email &&
+      sender_verification === "verified" &&
+      !holds_encrypted_layer(shown, body)
+        ? normalize_quote_address(sender_email)
+        : null;
+
+    record_quote_basis(
+      mail_item_id,
+      { kind: "pgp", signed_by },
+      { content_tag, sender_checked: !!sender_email },
+    );
 
     return {
-      body: /^content-type\s*:/im.test(shown)
-        ? extract_mime_body(shown)
-        : shown,
+      body,
       decrypted: true,
       verified: sender_verification === "verified",
       sender_verification,

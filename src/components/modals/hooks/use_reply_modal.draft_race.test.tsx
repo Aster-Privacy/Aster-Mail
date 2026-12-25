@@ -25,6 +25,11 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { build_photo, exif_segment } from "@/lib/__fixtures__/jpeg_photo";
+import {
+  clear_quote_basis,
+  mark_body_shown,
+  record_quote_basis,
+} from "@/services/quote_basis_store";
 import { seed_known_preferences } from "@/tests/known_preferences";
 
 const mocks = vi.hoisted(() => ({
@@ -405,6 +410,8 @@ function queued_send_result() {
 
 beforeEach(() => {
   seed_known_preferences();
+  record_quote_basis("email_1", { kind: "open" });
+  record_quote_basis("email_2", { kind: "open" });
 });
 
 describe("reply modal drafts around a send", () => {
@@ -1081,6 +1088,46 @@ describe("reply modal drafts around a send", () => {
     expect(mocks.send_reply.mock.calls[0][0].message).not.toContain(
       "&lt;b&gt;",
     );
+  });
+
+  it("leaves the quote out when the source of the original is not known", async () => {
+    clear_quote_basis();
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(base_props());
+    await type_reply("Sounds good");
+
+    expect(latest!.quote_withheld).toBe(true);
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+    expect(mocks.send_reply.mock.calls[0][0].message).not.toContain(
+      "older text",
+    );
+  });
+
+  it("quotes an encrypted message only while its signer is the one recipient", async () => {
+    clear_quote_basis();
+    record_quote_basis("email_1", {
+      kind: "pgp",
+      signed_by: "sam@example.com",
+    });
+    const release = mark_body_shown("email_1");
+
+    await render_hook(base_props());
+    expect(latest!.include_quoted).toBe(true);
+    await act(async () => {
+      latest!.dispatch_recipients({
+        type: "SET",
+        field: "cc",
+        emails: ["later@example.com"],
+      });
+    });
+    expect(latest!.include_quoted).toBe(false);
+    expect(latest!.quote_withheld).toBe(true);
+    await act(async () => latest!.set_include_quoted(true));
+    expect(latest!.include_quoted).toBe(true);
+    release();
   });
 
   it("sends a plain text reply with the original quoted as text", async () => {

@@ -116,6 +116,7 @@ import {
   is_lockdown_enabled,
   LOCKDOWN_CHANGED_EVENT,
 } from "@/services/lockdown_store";
+import { use_body_shown } from "@/services/quote_basis_store";
 import { use_auth_safe } from "@/contexts/auth_context";
 import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
 import { resolve_received_on_address } from "@/utils/delivered_to";
@@ -535,6 +536,14 @@ function MobileThreadMessageContent({
   if (ready_content && is_body_visible) {
     shown_message_ref.current = message.id;
   }
+
+  use_body_shown(
+    message.id,
+    ready_content !== null &&
+      is_body_visible &&
+      (has_plaintext_body || password_unlocked_body !== null) &&
+      !is_ratchet_undecryptable,
+  );
 
   const sanitize_result = ready_content ?? PENDING_CONTENT;
   const pending_body_height = is_sanitize_pending

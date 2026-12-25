@@ -86,6 +86,10 @@ import { app_locale } from "@/utils/date_format";
 import { resolve_reply_references } from "@/lib/reply_references";
 import { sanitize_outgoing_html } from "@/lib/html_sanitizer_compose";
 import { inline_email_css } from "@/lib/forward_css_inliner";
+import { quote_allowed_by_default } from "@/lib/reply_quote";
+import { visible_quote_html } from "@/lib/visible_quote";
+import { is_body_shown, quote_basis_for } from "@/services/quote_basis_store";
+import { ask_quote_choice } from "@/services/quote_choice_request";
 import { message_plain_view_state } from "@/components/email/plain_view";
 import {
   set_plain_view_override,
@@ -861,8 +865,53 @@ export function use_mobile_mail_detail() {
     set_menu_message(null);
   }, [detail, menu_message]);
 
-  const dispatch_compose = useCallback(
-    (msg: DecryptedThreadMessage, mode: "reply" | "reply_all" | "forward") => {
+  const reply_targets = useCallback(
+    (msg: DecryptedThreadMessage, mode: "reply" | "reply_all") => {
+      const { recipient_email } = build_reply_recipient_for_message(
+        msg,
+        own_addresses.length > 0 ? own_addresses : undefined,
+      );
+      const to = [recipient_email];
+      const cc: string[] = [];
+
+      if (mode === "reply_all") {
+        const seen = new Set(
+          [recipient_email, msg.sender_email, ...own_addresses]
+            .filter(Boolean)
+            .map((value) => value.toLowerCase()),
+        );
+
+        const collect = (
+          entries: { email: string }[] | undefined,
+          target: string[],
+        ) => {
+          entries?.forEach((r) => {
+            const normalized = r.email?.toLowerCase();
+
+            if (!normalized || seen.has(normalized)) {
+              return;
+            }
+
+            seen.add(normalized);
+            target.push(r.email);
+          });
+        };
+
+        collect(msg.to_recipients, to);
+        collect(msg.cc_recipients, cc);
+      }
+
+      return { to, cc };
+    },
+    [own_addresses],
+  );
+
+  const open_compose = useCallback(
+    (
+      msg: DecryptedThreadMessage,
+      mode: "reply" | "reply_all" | "forward",
+      quote_form: "full" | "visible" | "none",
+    ) => {
       const subject = msg.subject || "";
       const body = quotable_source(msg);
       const escape_html = (text: string): string =>
@@ -876,10 +925,18 @@ export function use_mobile_mail_detail() {
                 msg.display_sender_name || msg.sender_name,
               )} &lt;${escape_html(msg.sender_email)}&gt;`,
             });
-      const include_quoted =
-        mode === "forward" || reply_includes_quoted_by_default();
+      const source_html = strip_aster_footers_html(
+        mode === "forward" ? body : clean_quoted_history_html(body),
+      );
+      const quote_html =
+        quote_form === "full"
+          ? sanitize_outgoing_html(inline_email_css(source_html))
+          : quote_form === "visible"
+            ? visible_quote_html(source_html)
+            : "";
+      const include_quoted = mode === "forward" || quote_form !== "none";
       const quoted = include_quoted
-        ? `<br><br><div class="aster_quote"><div class="aster_quote_attr">${quote_header}</div><blockquote class="aster_quote_body" style="margin:0 0 0 0.8ex;border-left:1px solid #ccc;padding-left:1ex">${sanitize_outgoing_html(inline_email_css(strip_aster_footers_html(mode === "forward" ? body : clean_quoted_history_html(body))))}</blockquote></div>`
+        ? `<br><br><div class="aster_quote"><div class="aster_quote_attr">${quote_header}</div><blockquote class="aster_quote_body" style="margin:0 0 0 0.8ex;border-left:1px solid #ccc;padding-left:1ex">${quote_html}</blockquote></div>`
         : "";
       const rfc_message_id = resolve_reply_references(
         msg,
@@ -938,39 +995,8 @@ export function use_mobile_mail_detail() {
           }),
         );
       } else {
-        const { recipient_email } = build_reply_recipient_for_message(
-          msg,
-          own_addresses.length > 0 ? own_addresses : undefined,
-        );
-        const to = [recipient_email];
-        const cc: string[] = [];
+        const { to, cc } = reply_targets(msg, mode);
 
-        if (mode === "reply_all") {
-          const seen = new Set(
-            [recipient_email, msg.sender_email, ...own_addresses]
-              .filter(Boolean)
-              .map((value) => value.toLowerCase()),
-          );
-
-          const collect = (
-            entries: { email: string }[] | undefined,
-            target: string[],
-          ) => {
-            entries?.forEach((r) => {
-              const normalized = r.email?.toLowerCase();
-
-              if (!normalized || seen.has(normalized)) {
-                return;
-              }
-
-              seen.add(normalized);
-              target.push(r.email);
-            });
-          };
-
-          collect(msg.to_recipients, to);
-          collect(msg.cc_recipients, cc);
-        }
         window.dispatchEvent(
           new CustomEvent("aster:mobile-compose", {
             detail: {
@@ -996,12 +1022,54 @@ export function use_mobile_mail_detail() {
     [
       t,
       own_addresses,
+      reply_targets,
       detail.mail_item?.thread_token,
       detail.mail_item?.id,
       detail.mail_item?.routing_token,
       detail.thread_messages,
       preferences.show_aster_branding,
     ],
+  );
+
+  const dispatch_compose = useCallback(
+    (msg: DecryptedThreadMessage, mode: "reply" | "reply_all" | "forward") => {
+      if (mode !== "forward" && !reply_includes_quoted_by_default()) {
+        open_compose(msg, mode, "none");
+
+        return;
+      }
+
+      const basis = quote_basis_for(msg.id);
+
+      if (basis.kind === "open") {
+        open_compose(msg, mode, "full");
+
+        return;
+      }
+
+      if (mode !== "forward") {
+        const { to, cc } = reply_targets(msg, mode);
+
+        if (
+          quote_allowed_by_default({
+            basis,
+            body_shown: is_body_shown(msg.id),
+            recipients: [...to, ...cc],
+            own_addresses,
+          })
+        ) {
+          open_compose(msg, mode, "visible");
+
+          return;
+        }
+      }
+
+      void ask_quote_choice("text").then((choice) => {
+        if (choice === "cancel") return;
+        open_compose(msg, mode, choice === "include" ? "visible" : "none");
+      });
+    },
+    [open_compose, reply_targets, own_addresses],
   );
 
   const handle_toggle_dark_mode = useCallback(() => {

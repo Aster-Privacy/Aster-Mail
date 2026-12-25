@@ -10090,6 +10090,16 @@ export interface MailTranslations {
   edit_quoted_text: string;
   quoted_text_removed: string;
   restore_quoted_text: string;
+  quote_withheld: string;
+  include_quoted_text: string;
+  quote_check_recipients: string;
+  confirm_quote_recipients: string;
+  quote_choice_title: string;
+  quote_choice_body: string;
+  leave_out_quoted_text: string;
+  attach_encrypted_title: string;
+  attach_encrypted_body: string;
+  attach_message_action: string;
   show_forwarded: string;
   hide_forwarded: string;
   delete_this_draft: string;

@@ -24,6 +24,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+import { record_quote_basis } from "@/services/quote_basis_store";
 import { seed_known_preferences } from "@/tests/known_preferences";
 
 const mocks = vi.hoisted(() => ({
@@ -425,6 +426,7 @@ let end_transition: (() => void) | null = null;
 
 beforeEach(() => {
   seed_known_preferences();
+  record_quote_basis("email_1", { kind: "open" });
 });
 
 describe("reply modal sends stay with the account that opened them", () => {

@@ -10303,6 +10303,20 @@ export const id: Translations = {
     edit_quoted_text: "Edit teks kutipan",
     quoted_text_removed: "Teks kutipan dihapus",
     restore_quoted_text: "Pulihkan",
+    quote_withheld:
+      "Teks asli tidak disertakan karena berasal dari pesan terenkripsi.",
+    include_quoted_text: "Sertakan teks",
+    quote_check_recipients:
+      "Teks asli berasal dari pesan terenkripsi. Periksa penerima sebelum Anda mengirimnya.",
+    confirm_quote_recipients: "Konfirmasi penerima",
+    quote_choice_title: "Sertakan teks asli?",
+    quote_choice_body:
+      "Teks ini berasal dari pesan terenkripsi. Jika Anda menyertakannya, semua orang yang Anda kirimi dapat membacanya.",
+    leave_out_quoted_text: "Jangan sertakan",
+    attach_encrypted_title: "Lampirkan pesan ini?",
+    attach_encrypted_body:
+      "Pesan ini terenkripsi saat Anda menerimanya. Salinan yang dilampirkan sudah didekripsi, sehingga semua orang yang Anda kirimi dapat membacanya.",
+    attach_message_action: "Lampirkan",
     show_forwarded: "Tampilkan email terusan",
     hide_forwarded: "Sembunyikan email terusan",
     delete_this_draft: "Hapus draf ini?",

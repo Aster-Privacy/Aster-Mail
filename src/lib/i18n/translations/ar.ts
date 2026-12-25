@@ -10951,6 +10951,19 @@ export const ar = {
     edit_quoted_text: "تعديل النص المقتبس",
     quoted_text_removed: "تمت إزالة النص المقتبس",
     restore_quoted_text: "استعادة",
+    quote_withheld: "لم يتم تضمين النص الأصلي لأنه مأخوذ من رسالة مشفرة.",
+    include_quoted_text: "تضمين النص",
+    quote_check_recipients:
+      "النص الأصلي مأخوذ من رسالة مشفرة. تحقق من المستلمين قبل إرساله.",
+    confirm_quote_recipients: "تأكيد المستلمين",
+    quote_choice_title: "هل تريد تضمين النص الأصلي؟",
+    quote_choice_body:
+      "هذا النص مأخوذ من رسالة مشفرة. إذا ضمّنته، فسيتمكن كل من ترسله إليه من قراءته.",
+    leave_out_quoted_text: "عدم التضمين",
+    attach_encrypted_title: "هل تريد إرفاق هذه الرسالة؟",
+    attach_encrypted_body:
+      "كانت هذه الرسالة مشفرة عندما استلمتها. النسخة المرفقة غير مشفرة، لذلك سيتمكن كل من ترسلها إليه من قراءتها.",
+    attach_message_action: "إرفاق",
     show_forwarded: "إظهار المحوّل",
     hide_forwarded: "إخفاء المحوّل",
     delete_this_draft: "حذف هذه المسودة؟",

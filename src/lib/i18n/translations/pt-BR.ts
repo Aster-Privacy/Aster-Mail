@@ -11352,6 +11352,20 @@ export const pt_br = {
     edit_quoted_text: "Editar texto citado",
     quoted_text_removed: "Texto citado removido",
     restore_quoted_text: "Restaurar",
+    quote_withheld:
+      "O texto original não foi incluído porque veio de uma mensagem criptografada.",
+    include_quoted_text: "Incluir texto",
+    quote_check_recipients:
+      "O texto original veio de uma mensagem criptografada. Verifique os destinatários antes de enviá-lo.",
+    confirm_quote_recipients: "Confirmar destinatários",
+    quote_choice_title: "Incluir o texto original?",
+    quote_choice_body:
+      "Este texto veio de uma mensagem criptografada. Se você o incluir, todas as pessoas para quem você enviar poderão lê-lo.",
+    leave_out_quoted_text: "Não incluir",
+    attach_encrypted_title: "Anexar esta mensagem?",
+    attach_encrypted_body:
+      "Esta mensagem estava criptografada quando você a recebeu. A cópia anexada está descriptografada, então todas as pessoas para quem você a enviar poderão lê-la.",
+    attach_message_action: "Anexar",
     show_forwarded: "Mostrar encaminhado",
     hide_forwarded: "Ocultar encaminhado",
     delete_this_draft: "Excluir este rascunho?",
