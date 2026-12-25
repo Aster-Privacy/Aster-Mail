@@ -1554,6 +1554,13 @@ export function use_forward_modal({
       return;
     }
 
+    const { content: scheduled_content } = apply_inline_image_substitutions(
+      get_forward_content(),
+      attachments_ref.current,
+    );
+    const scheduled_message =
+      (outgoing_forward_message ? outgoing_forward_message + "<br><br>" : "") +
+      sanitize_outgoing_html(strip_unresolved_cid_images(scheduled_content));
     const scheduled_alias =
       selected_sender && selected_sender.type !== "primary"
         ? selected_sender
@@ -1588,13 +1595,6 @@ export function use_forward_modal({
     set_is_scheduling(true);
     set_error_message(null);
 
-    const { content: scheduled_content } = apply_inline_image_substitutions(
-      get_forward_content(),
-      attachments_ref.current,
-    );
-    const scheduled_message =
-      (outgoing_forward_message ? outgoing_forward_message + "<br><br>" : "") +
-      sanitize_outgoing_html(strip_unresolved_cid_images(scheduled_content));
     const scheduled_body =
       scheduled_message + get_aster_footer(t, preferences.show_aster_branding);
     const failed_draft = failed_draft_ref.current;

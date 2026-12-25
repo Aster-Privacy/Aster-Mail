@@ -25,6 +25,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { api_client } from "@/services/api/client";
+import { check_scheduled_send } from "@/services/scheduled_send_gate";
 import {
   clear_quote_basis,
   record_plain_quote_basis,
@@ -584,6 +585,61 @@ describe("forwarding a message whose text is left out", () => {
     });
 
     expect(latest.attachments).toEqual([]);
+  });
+
+  it("schedules the text that was chosen when the check began", async () => {
+    let finish_check: () => void = () => undefined;
+
+    vi.mocked(check_scheduled_send).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish_check = () =>
+            resolve({ proceed: true, post_quantum_grant: undefined });
+        }),
+    );
+    mocks.schedule.mockResolvedValue({ data: {} });
+    await open_forward("<p>Original text</p>");
+    await act(async () => {
+      latest.dispatch_recipients({
+        type: "SET",
+        field: "to",
+        emails: ["reader@example.com", "second@example.com"],
+      });
+      latest.set_scheduled_time(new Date("2027-01-01T10:00:00Z"));
+    });
+
+    let scheduling: Promise<void> = Promise.resolve();
+
+    await act(async () => {
+      scheduling = latest.handle_scheduled_send();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(check_scheduled_send).toHaveBeenCalledTimes(1);
+    expect(mocks.schedule).not.toHaveBeenCalled();
+    await act(async () => {
+      latest.dispatch_recipients({
+        type: "SET",
+        field: "to",
+        emails: ["reader@example.com"],
+      });
+    });
+    await include();
+    expect(latest.get_forward_content()).toContain("Original text");
+    expect(latest.attachments).toHaveLength(2);
+    await act(async () => {
+      finish_check();
+      await scheduling;
+    });
+
+    expect(mocks.schedule).toHaveBeenCalledTimes(1);
+    const scheduled = mocks.schedule.mock.calls[0][1];
+
+    expect(scheduled.to_recipients).toEqual([
+      "reader@example.com",
+      "second@example.com",
+    ]);
+    expect(scheduled.body).toContain("sam@example.com");
+    expect(scheduled.body).not.toContain("Original text");
   });
 
   it("sends the files when the text did not open", async () => {
