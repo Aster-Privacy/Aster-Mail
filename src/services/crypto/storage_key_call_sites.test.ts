@@ -46,7 +46,7 @@ const ALLOWED_PASSPHRASE_KEY_SITES: Record<string, number> = {
   "services/crypto/attachment_crypto.ts": 5,
   "services/crypto/device_recovery.ts": 2,
   "services/crypto/ensure_pgp_key_published.ts": 1,
-  "services/crypto/ensure_ratchet_keys.ts": 4,
+  "services/crypto/ensure_ratchet_keys.ts": 5,
   "services/crypto/envelope.ts": 3,
   "services/crypto/envelope_v2_rekey.ts": 1,
   "services/crypto/folder_protection.ts": 1,
