@@ -37,6 +37,10 @@ interface OwnerKeyLookup {
   status?: number;
 }
 
+export function owner_lookup_failed(lookup: OwnerKeyLookup | null): boolean {
+  return !lookup || (!lookup.data && is_lookup_unsettled(lookup));
+}
+
 export function owner_key_withheld(lookup: OwnerKeyLookup | null): boolean {
   if (!lookup || lookup.data?.public_key) return false;
 

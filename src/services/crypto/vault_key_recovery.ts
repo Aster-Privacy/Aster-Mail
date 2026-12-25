@@ -146,10 +146,14 @@ export async function recover_private_keys_from_history(): Promise<string[]> {
   return recovered;
 }
 
+function is_key_history_limited(): boolean {
+  return (get_cached_preferences()?.key_history_limit ?? 0) > 0;
+}
+
 export async function merge_recovered_keys_into_vault(
   recovered_keys: string[],
 ): Promise<boolean> {
-  if (!recovered_keys.length) return false;
+  if (!recovered_keys.length || is_key_history_limited()) return false;
 
   return with_vault_write_lock(async () => {
     const vault = get_vault_from_memory();
@@ -400,7 +404,7 @@ async function run_pgp_key_recovery(
 
   if (!vault?.identity_key || !passphrase || !user_id) return null;
 
-  if ((get_cached_preferences()?.key_history_limit ?? 0) > 0) return null;
+  if (is_key_history_limited()) return null;
 
   if (pgp_recovery_attempted_for === user_id) return null;
 

@@ -30,6 +30,7 @@ import {
   PIN_SPELLINGS_PREFIX,
   StorageNamesUnavailableError,
   canonical_storage_name,
+  forget_stored_names,
   legacy_opaque_names,
   legacy_opaque_starts,
   plain_rest_of,
@@ -66,11 +67,11 @@ const OPAQUE_TAIL = /^[A-Za-z0-9_-]{43}$/;
 const LOCK_PREFIX = "aster_contact_lock_";
 const REVIEWED_PREFIX = PIN_SPELLINGS_PREFIX;
 
-const dotted_matches = new Map<string, string[]>();
+let dotted_matches = new WeakMap<Set<string>, Map<string, string[]>>();
 const contact_chains = new Map<string, Promise<void>>();
 
 export function reset_contact_entry_state(): void {
-  dotted_matches.clear();
+  dotted_matches = new WeakMap();
 }
 
 async function contact_storage_key(): Promise<CryptoKey> {
@@ -128,7 +129,10 @@ async function dotted_names(
   stored: Set<string>,
 ): Promise<string[]> {
   const cache_key = `${slot.uid ?? ""}|${prefix}|${slot.contact.id}`;
-  let known = dotted_matches.get(cache_key);
+  const matches = dotted_matches.get(stored) ?? new Map<string, string[]>();
+  let known = matches.get(cache_key);
+
+  dotted_matches.set(stored, matches);
 
   if (!known) {
     known = [];
@@ -147,7 +151,7 @@ async function dotted_names(
       }
     }
 
-    dotted_matches.set(cache_key, known);
+    matches.set(cache_key, known);
   }
 
   return known.filter((name) => stored.has(name));
@@ -239,6 +243,7 @@ export async function read_contact_entry<T>(
   same: (left: T, right: T) => boolean,
   merge: (left: T, right: T) => T = (left) => left,
   fold: (left: T, right: T) => T = (left) => left,
+  relisted = false,
 ): Promise<ContactRead<T>> {
   const name = await canonical_storage_name(prefix, slot.uid, slot.contact.id);
   const current = await stored_read<T>(name, slot.storage_key);
@@ -249,6 +254,7 @@ export async function read_contact_entry<T>(
   const values: T[] = current.state === "found" ? [current.value] : [];
   const readable: string[] = [];
   let unreadable = false;
+  let moved = false;
 
   for (const legacy of legacy_names) {
     const entry = await stored_read<T>(legacy, slot.storage_key);
@@ -265,6 +271,14 @@ export async function read_contact_entry<T>(
       values.push(entry.value);
       readable.push(legacy);
     }
+
+    if (entry.state === "absent") moved = true;
+  }
+
+  if (moved && !relisted) {
+    forget_stored_names();
+
+    return read_contact_entry(prefix, slot, same, merge, fold, true);
   }
 
   if (current.state !== "found" && unreadable) {

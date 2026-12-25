@@ -605,7 +605,7 @@ async function stored_adopt(
     note_stored_name(to_name, true);
   }
 
-  if (outcome === "missing") note_stored_name(from_name, false);
+  if (outcome === "missing") forget_stored_names();
 
   return outcome;
 }

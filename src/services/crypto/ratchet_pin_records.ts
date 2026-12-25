@@ -260,6 +260,20 @@ export function settled_value<T>(read: ContactRead<T>): T | null {
   return read.state === "found" ? read.value : null;
 }
 
+export function settled_identity_pin(
+  read: ContactRead<StoredIdentityPin>,
+): StoredIdentityPin | null {
+  const pin = settled_value(read);
+
+  if (!pin || read.state !== "found" || !read.conflict) return pin;
+
+  const unreviewed = { ...pin, verified: false };
+
+  delete unreviewed.confirmed;
+
+  return unreviewed;
+}
+
 export const SIGNED_AT_SKEW_MS = 60 * 60 * 1000;
 
 export function signed_at_field(

@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { canonical_address_form } from "./address_identity_entry";
+import { canonical_peer_address } from "./peer_address";
 
 const BUILT_IN_DOMAINS = [
   "aster.me",
@@ -60,8 +61,7 @@ export function own_custom_domain(domain: string): string {
   return form && !is_built_in_domain(form) ? form : "";
 }
 
-export function own_address_form(address: string): string {
-  const trimmed = address.trim();
+function plain_address_form(trimmed: string): string {
   const at = trimmed.lastIndexOf("@");
 
   if (at <= 0) return "";
@@ -71,6 +71,21 @@ export function own_address_form(address: string): string {
   return domain
     ? canonical_address_form(`${trimmed.slice(0, at)}@${domain}`)
     : "";
+}
+
+export function own_address_form(address: string): string {
+  return plain_address_form(canonical_peer_address(address) ?? address.trim());
+}
+
+export function is_respelled_address(address: string): boolean {
+  return !plain_address_form(address.trim()) && !!own_address_form(address);
+}
+
+export function is_unreadable_address(address: string): boolean {
+  return (
+    address.normalize("NFKC").includes("@") &&
+    canonical_peer_address(address) === null
+  );
 }
 
 export function domain_of_form(form: string): string {

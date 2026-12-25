@@ -36,7 +36,12 @@ import {
   type RecipientBundleBinding,
 } from "./ratchet_identity_pin";
 import { KeyPinUnavailableError } from "./ratchet_types";
-import { lookup_parts, owner_unconfirmed } from "./recipient_lookup_parts";
+import {
+  lookup_parts,
+  owner_lookup_failed,
+  owner_unconfirmed,
+} from "./recipient_lookup_parts";
+import { null_unless_unavailable } from "./ratchet_lookup_outcome";
 import { published_signed_at } from "./published_signed_at";
 import {
   is_offered_key_retired,
@@ -222,7 +227,7 @@ async function published_identity(
   }
 
   const identity = await resolve_recipient_identity(username, pin_id).catch(
-    () => null,
+    null_unless_unavailable,
   );
 
   return identity
@@ -245,6 +250,8 @@ async function published_owner_key(
   const owner = await get_recipient_public_key(username, pin_id).catch(
     () => null,
   );
+
+  if (owner_lookup_failed(owner)) throw new KeyPinUnavailableError(pin_id);
 
   return owner?.data?.public_key ?? null;
 }
