@@ -30,6 +30,7 @@ import {
   normalize_phone,
   similarity_score,
 } from "@/lib/contact_duplicates";
+import { sync_legacy_fields } from "@/components/common/hooks/contacts_state_helpers";
 
 const make = (
   id: string,
@@ -159,5 +160,140 @@ describe("merge_contacts", () => {
     expect(merged.phone).toBe("555-010-2345");
     expect(merged.groups).toEqual(["Work", "Friends"]);
     expect(merged.is_favorite).toBe(true);
+  });
+
+  it("unions typed entries with the primary first and drops repeats", () => {
+    const merged = merge_contacts([
+      make("a", {
+        emails: ["ada@example.com"],
+        email_entries: [{ value: "ada@example.com", type: "home" }],
+        phone: "555-010-2345",
+        phone_entries: [{ value: "555-010-2345", type: "mobile" }],
+        address_entries: [{ street: "1 Main St", city: "Paris", type: "work" }],
+        websites: [{ value: "https://ada.example", type: "private" }],
+        date_entries: [{ value: "2010-06-01", type: "wedding" }],
+        instant_messengers: [{ value: "ada", type: "signal" }],
+      }),
+      make("b", {
+        emails: ["ADA@example.com", "lovelace@example.com"],
+        email_entries: [
+          { value: "ADA@example.com", type: "work" },
+          { value: "lovelace@example.com", type: "work" },
+        ],
+        phone: "(555) 010-2345",
+        phone_entries: [
+          { value: "(555) 010-2345", type: "home" },
+          { value: "555-010-9999", type: "work" },
+        ],
+        address_entries: [
+          { street: "1 main st ", city: "Paris", type: "other" },
+          { street: "2 Side St", city: "Lyon", type: "other" },
+        ],
+        websites: [
+          { value: " https://ada.example ", type: "blog" },
+          { value: "https://lovelace.example", type: "blog" },
+        ],
+        date_entries: [
+          { value: "2010-06-01", type: "wedding" },
+          { value: "2005-07-01", type: "graduation" },
+        ],
+        instant_messengers: [
+          { value: "ada", type: "signal" },
+          { value: "ada", type: "telegram" },
+        ],
+      }),
+    ]);
+
+    expect(merged.email_entries).toEqual([
+      { value: "ada@example.com", type: "home" },
+      { value: "lovelace@example.com", type: "work" },
+    ]);
+    expect(merged.phone_entries).toEqual([
+      { value: "555-010-2345", type: "mobile" },
+      { value: "555-010-9999", type: "work" },
+    ]);
+    expect(merged.address_entries).toEqual([
+      { street: "1 Main St", city: "Paris", type: "work" },
+      { street: "2 Side St", city: "Lyon", type: "other" },
+    ]);
+    expect(merged.websites).toEqual([
+      { value: "https://ada.example", type: "private" },
+      { value: "https://lovelace.example", type: "blog" },
+    ]);
+    expect(merged.date_entries).toEqual([
+      { value: "2010-06-01", type: "wedding" },
+      { value: "2005-07-01", type: "graduation" },
+    ]);
+    expect(merged.instant_messengers).toEqual([
+      { value: "ada", type: "signal" },
+      { value: "ada", type: "telegram" },
+    ]);
+  });
+
+  it("keeps legacy fields from both contacts through a later save", () => {
+    const merged = merge_contacts([
+      make("a", {
+        emails: ["ada@example.com"],
+        email_entries: [{ value: "ada@example.com", type: "home" }],
+        phone: "555-010-2345",
+        address: { street: "1 Main St" },
+        birthday: "1815-12-10",
+        social_links: { website: "https://ada.example", github: "" },
+      }),
+      make("b", {
+        emails: ["lovelace@example.com"],
+        phone: "555-010-9999",
+        address: { street: "2 Side St" },
+        birthday: "1815-12-11",
+        social_links: {
+          website: "https://lovelace.example",
+          github: "lovelace",
+        },
+      }),
+    ]);
+
+    for (const form of [merged, sync_legacy_fields(merged, merged)]) {
+      expect(form.emails).toEqual(["ada@example.com", "lovelace@example.com"]);
+      expect(form.email_entries?.map((entry) => entry.value)).toEqual(
+        form.emails,
+      );
+      expect(form.phone).toBe("555-010-2345");
+      expect(form.phone_entries).toEqual([
+        { value: "555-010-2345", type: "mobile" },
+        { value: "555-010-9999", type: "mobile" },
+      ]);
+      expect(form.address).toEqual({ street: "1 Main St" });
+      expect(form.address_entries).toEqual([
+        { street: "1 Main St", type: "home" },
+        { street: "2 Side St", type: "home" },
+      ]);
+      expect(form.birthday).toBe("1815-12-10");
+      expect(form.date_entries).toEqual([
+        { value: "1815-12-11", type: "other" },
+      ]);
+      expect(form.social_links).toEqual({
+        website: "https://ada.example",
+        github: "lovelace",
+      });
+      expect(form.websites).toEqual([
+        { value: "https://lovelace.example", type: "other" },
+      ]);
+    }
+  });
+
+  it("keeps extra fields and the primary history", () => {
+    const revisions = [
+      {
+        changed_at: "2026-01-02T00:00:00Z",
+        data: { first_name: "Ada", last_name: "", emails: [] },
+      },
+    ];
+    const merged = merge_contacts([
+      make("a", { extra_fields: { custom: "one" }, revisions }),
+      make("b", { extra_fields: { custom: "two", other: "kept" } }),
+    ]);
+
+    expect(merged.extra_fields).toEqual({ custom: "one", other: "kept" });
+    expect(merged.revisions).toEqual(revisions);
   });
 });

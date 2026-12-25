@@ -365,6 +365,9 @@ export function use_contacts_data() {
 
       set_contacts(active);
       set_trashed_contacts(trashed);
+      set_selected_contact((prev) =>
+        prev ? (active.find((c) => c.id === prev.id) ?? null) : prev,
+      );
     } catch (err) {
       if (!is_current()) return;
       set_error(
