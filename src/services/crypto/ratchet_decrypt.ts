@@ -2206,6 +2206,10 @@ async function open_ratchet_for_recipient(
 
   await save_ratchet_state(ratchet);
 
+  if (ratchet_origin === "bootstrap") {
+    await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
+  }
+
   const opening = session_opening(ratchet, plaintext);
 
   if (ratchet_origin === "bootstrap") {
@@ -2242,10 +2246,6 @@ async function open_ratchet_for_recipient(
         caught,
       );
     }
-  }
-
-  if (ratchet_origin === "bootstrap") {
-    await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
   }
 
   return {

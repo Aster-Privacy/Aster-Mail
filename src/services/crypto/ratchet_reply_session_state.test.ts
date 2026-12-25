@@ -46,6 +46,8 @@ const h = vi.hoisted(() => ({
   next_key_id: 1000,
   before_put: null as null | (() => void),
   refused_puts: 0,
+  record_fails: false,
+  failed_records: 0,
 }));
 
 vi.mock(
@@ -134,6 +136,25 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
   read_cached_opening: vi.fn(async () => null),
   mark_cached_downgraded: vi.fn(async () => {}),
 }));
+
+vi.mock("@/services/crypto/weak_bootstrap_floor", async (import_original) => {
+  const original =
+    await import_original<
+      typeof import("@/services/crypto/weak_bootstrap_floor")
+    >();
+
+  return {
+    ...original,
+    record_bound_opening: vi.fn(
+      async (...args: Parameters<typeof original.record_bound_opening>) => {
+        if (!h.record_fails) return original.record_bound_opening(...args);
+
+        h.failed_records += 1;
+        throw new Error("record unavailable");
+      },
+    ),
+  };
+});
 
 vi.mock("@/services/crypto/message_escrow", () => ({
   upload_to_escrow: vi.fn(async () => {}),
@@ -487,6 +508,8 @@ describe("replying to a person who wrote first", () => {
     h.one_time_secrets.clear();
     h.before_put = null;
     h.refused_puts = 0;
+    h.record_fails = false;
+    h.failed_records = 0;
     localStorage.clear();
     clear_prekey_consumed_memory();
     reload_page();
@@ -516,6 +539,21 @@ describe("replying to a person who wrote first", () => {
     expect(await open(writer_device, replier, reply.envelope)).toBe(body);
     expect(reply.data.ifp).toBeTruthy();
   }
+
+  it("removes the used one-time prekey when the opening record fails", async () => {
+    const newcomer = await make_person("newcomer");
+    const opening = await send(new_device(newcomer), replier, "hello");
+    const prekey_id = opening.data.opk_id!;
+
+    expect(h.one_time_secrets.has(prekey_id)).toBe(true);
+
+    reload_page();
+    h.record_fails = true;
+    await open(replier_device, newcomer, opening.envelope).catch(() => null);
+
+    expect(h.failed_records).toBeGreaterThan(0);
+    expect(h.one_time_secrets.has(prekey_id)).toBe(false);
+  });
 
   it("opens a reply sent in the same page session", async () => {
     await expect_reply_opens(
