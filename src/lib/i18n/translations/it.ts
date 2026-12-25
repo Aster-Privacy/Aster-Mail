@@ -13100,6 +13100,8 @@ export const it = {
     unnamed_security_key: "Chiave di sicurezza",
     rename: "Rinomina",
     rename_saved: "Nome aggiornato",
+    rename_unavailable:
+      "Il nome non è stato modificato perché al momento non è possibile cambiarlo. Riprova più tardi.",
   },
   errors: {
     sending_limited: "L'invio è limitato",

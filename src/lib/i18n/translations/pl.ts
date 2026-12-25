@@ -13274,6 +13274,8 @@ export const pl = {
     unnamed_security_key: "Klucz bezpieczeństwa",
     rename: "Zmień nazwę",
     rename_saved: "Nazwa zaktualizowana",
+    rename_unavailable:
+      "Nazwa nie została zmieniona, ponieważ zmiana nazwy jest obecnie niedostępna. Spróbuj ponownie później.",
   },
   errors: {
     sending_limited: "Wysyłanie jest ograniczone",

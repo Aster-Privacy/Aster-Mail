@@ -53,6 +53,7 @@ import {
   perform_webauthn_registration,
   remove_hardware_key,
   rename_hardware_key,
+  RENAME_UNAVAILABLE_CODE,
   is_webauthn_supported,
   HardwareKeyInfo,
   type HardwareKeyRegistrationOptions,
@@ -275,6 +276,7 @@ export function HardwareKeysSection() {
     set_is_saving_rename(false);
     if (resp.error) {
       show_toast(resp.error, "error");
+      if (resp.server_code === RENAME_UNAVAILABLE_CODE) cancel_rename();
     } else {
       set_keys((prev) =>
         prev.map((k) =>
@@ -404,7 +406,14 @@ export function HardwareKeysSection() {
                     </>
                   }
                   icon={<KeyIcon />}
-                  label={key.name_encrypted || key.type}
+                  label={
+                    key.name_encrypted ||
+                    t(
+                      key.is_passkey
+                        ? "passkeys.unnamed_passkey"
+                        : "passkeys.unnamed_security_key",
+                    )
+                  }
                   trailing={
                     <span className="flex items-center gap-1">
                       <IslandIconButton

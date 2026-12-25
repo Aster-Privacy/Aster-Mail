@@ -12339,6 +12339,8 @@ export const hi = {
     removed: "पासकी हटा दी गई",
     rename: "नाम बदलें",
     rename_saved: "नाम अपडेट हो गया",
+    rename_unavailable:
+      "नाम नहीं बदला गया क्योंकि नाम बदलने की सुविधा अभी उपलब्ध नहीं है। बाद में फिर से कोशिश करें।",
     register_success: "पासकी पंजीकृत हो गई",
     registering: "पंजीकृत किया जा रहा है...",
     not_supported:

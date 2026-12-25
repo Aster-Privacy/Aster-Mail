@@ -12650,6 +12650,8 @@ export const en: Translations = {
     removed: "Passkey removed",
     rename: "Rename",
     rename_saved: "Name updated",
+    rename_unavailable:
+      "The name wasn't changed because renaming isn't available right now. Try again later.",
     register_success: "Passkey registered",
     registering: "Registering...",
     not_supported:

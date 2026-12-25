@@ -13234,6 +13234,8 @@ export const ru = {
     unnamed_security_key: "Ключ безопасности",
     rename: "Переименовать",
     rename_saved: "Имя обновлено",
+    rename_unavailable:
+      "Имя не изменено, потому что переименование сейчас недоступно. Повторите попытку позже.",
   },
   errors: {
     sending_limited: "Отправка ограничена",

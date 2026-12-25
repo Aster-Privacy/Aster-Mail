@@ -13218,6 +13218,8 @@ export const fr = {
     unnamed_security_key: "Clé de sécurité",
     rename: "Renommer",
     rename_saved: "Nom mis à jour",
+    rename_unavailable:
+      "Le nom n’a pas été modifié, car il n’est pas possible de le changer pour le moment. Réessayez plus tard.",
   },
   errors: {
     sending_limited: "L'envoi est limité",

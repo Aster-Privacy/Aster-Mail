@@ -12867,6 +12867,8 @@ export const tr = {
     unnamed_security_key: "Güvenlik anahtarı",
     rename: "Yeniden adlandır",
     rename_saved: "Ad güncellendi",
+    rename_unavailable:
+      "Yeniden adlandırma şu anda kullanılamadığı için ad değiştirilmedi. Daha sonra tekrar deneyin.",
   },
   errors: {
     sending_limited: "Gönderim sınırlandı",

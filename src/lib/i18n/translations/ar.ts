@@ -12655,6 +12655,8 @@ export const ar = {
     unnamed_security_key: "مفتاح أمان",
     rename: "إعادة تسمية",
     rename_saved: "تم تحديث الاسم",
+    rename_unavailable:
+      "لم يتغير الاسم لأن إعادة التسمية غير متاحة حاليًا. حاول مرة أخرى لاحقًا.",
   },
   errors: {
     sending_limited: "الإرسال مقيّد",

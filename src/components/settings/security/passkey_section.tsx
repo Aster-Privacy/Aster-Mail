@@ -51,6 +51,7 @@ import {
   initiate_hardware_key_registration,
   remove_hardware_key,
   rename_hardware_key,
+  RENAME_UNAVAILABLE_CODE,
   type HardwareKeyInfo,
   type HardwareKeyRegistrationOptions,
   type HardwareKeysListResponse,
@@ -132,6 +133,7 @@ function KeyRow({
     set_saving(false);
     if (resp.error) {
       show_toast(resp.error, "error");
+      if (resp.server_code === RENAME_UNAVAILABLE_CODE) cancel_edit();
     } else {
       on_rename(key_info.id, trimmed);
       set_editing(false);

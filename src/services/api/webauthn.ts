@@ -207,13 +207,24 @@ export async function remove_hardware_key(
   );
 }
 
+export const RENAME_UNAVAILABLE_CODE = "rename_unavailable";
+
 export async function rename_hardware_key(
   key_id: string,
   friendly_name: string | null,
 ): Promise<ApiResponse<{ success: boolean }>> {
+  const stored_name = await passkey_name_for_server(friendly_name);
+
+  if (friendly_name && !stored_name) {
+    return {
+      error: get_active_translations().passkeys.rename_unavailable,
+      server_code: RENAME_UNAVAILABLE_CODE,
+    };
+  }
+
   return api_client.put<{ success: boolean }>(
     `/core/v1/auth/hardware-keys/${key_id}`,
-    { friendly_name: await passkey_name_for_server(friendly_name) },
+    { friendly_name: stored_name },
   );
 }
 

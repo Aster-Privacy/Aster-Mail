@@ -13112,6 +13112,8 @@ export const pt_br = {
     unnamed_security_key: "Chave de segurança",
     rename: "Renomear",
     rename_saved: "Nome atualizado",
+    rename_unavailable:
+      "O nome não foi alterado porque a renomeação não está disponível no momento. Tente novamente mais tarde.",
   },
   errors: {
     sending_limited: "O envio está limitado",

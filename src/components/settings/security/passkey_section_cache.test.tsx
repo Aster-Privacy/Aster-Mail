@@ -26,6 +26,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PasskeySection } from "./passkey_section";
 
+import { show_toast } from "@/components/toast/simple_toast";
 import {
   SettingsCacheProvider,
   use_settings_cache,
@@ -53,6 +54,7 @@ vi.mock("@/services/api/webauthn", () => ({
   list_hardware_keys: vi.fn(),
   remove_hardware_key: vi.fn(),
   rename_hardware_key: vi.fn(),
+  RENAME_UNAVAILABLE_CODE: "rename_unavailable",
 }));
 vi.mock("@/services/api/passkeys", () => ({
   register_platform_passkey: vi.fn(),
@@ -245,5 +247,39 @@ describe("PasskeySection cached rendering", () => {
         "passkey_list",
       )?.data?.data?.keys[0].name_encrypted,
     ).toBe("Home desktop");
+  });
+
+  it("keeps the current name when a rename is unavailable", async () => {
+    vi.mocked(rename_hardware_key).mockResolvedValue({
+      error: "name not changed",
+      server_code: "rename_unavailable",
+    } as never);
+    await mount_provider();
+    act(() => seed_cache([cached_key], Date.now()));
+    first_paint();
+
+    await act(async () => find_button("passkeys.rename")!.click());
+    const input = container.querySelector("input") as HTMLInputElement;
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )!.set!;
+
+    act(() => {
+      setter.call(input, "Home desktop");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => find_button("common.save")!.click());
+
+    expect(container.textContent).not.toContain("Home desktop");
+    expect(container.querySelector("input")).toBeNull();
+    expect(container.textContent).toContain("Work laptop");
+    expect(show_toast).toHaveBeenCalledTimes(1);
+    expect(show_toast).toHaveBeenCalledWith("name not changed", "error");
+    expect(
+      cache_handle!.get_entry<ApiResponse<HardwareKeysListResponse>>(
+        "passkey_list",
+      )?.data?.data?.keys[0].name_encrypted,
+    ).toBe("Work laptop");
   });
 });

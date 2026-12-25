@@ -13049,6 +13049,8 @@ export const nl = {
     unnamed_security_key: "Beveiligingssleutel",
     rename: "Hernoemen",
     rename_saved: "Naam bijgewerkt",
+    rename_unavailable:
+      "De naam is niet gewijzigd omdat dit momenteel niet mogelijk is. Probeer het later opnieuw.",
   },
   errors: {
     sending_limited: "Verzenden is beperkt",

@@ -838,6 +838,7 @@ export interface PasskeysTranslations {
   removed: string;
   rename: string;
   rename_saved: string;
+  rename_unavailable: string;
   register_success: string;
   registering: string;
   not_supported: string;
