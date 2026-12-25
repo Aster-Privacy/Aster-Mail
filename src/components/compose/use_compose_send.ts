@@ -96,6 +96,9 @@ import { save_failed_send_as_draft } from "@/components/compose/compose_failed_s
 import {
   has_expiry_passed,
   to_draft_send_options,
+  unresolved_draft_options,
+  with_draft_controls,
+  type CarriedDraftFields,
 } from "@/services/draft_send_options";
 import {
   confirm_missing_draft_options,
@@ -149,6 +152,12 @@ export interface UseComposeSendOptions {
   expires_at: Date | null;
   expiry_password: string | null;
   scheduled_time: Date | null;
+  pgp_state?: [
+    boolean | null,
+    React.Dispatch<React.SetStateAction<boolean | null>>,
+  ];
+  current_draft_fields?: () => CarriedDraftFields;
+  clear_unresolved?: () => void;
   edit_draft?: EditDraftData | null;
   session_storage_key: string;
   enable_offline_queue?: boolean;
@@ -193,6 +202,9 @@ export function use_compose_send({
   expires_at,
   expiry_password,
   scheduled_time,
+  pgp_state,
+  current_draft_fields,
+  clear_unresolved,
   edit_draft,
   session_storage_key,
   enable_offline_queue = false,
@@ -220,12 +232,13 @@ export function use_compose_send({
   const [queued_email_id, set_queued_email_id] = useState<string | null>(null);
   const [is_sending, set_is_sending] = useState(false);
   const lane_viewer = useId();
-  const [pgp_override, set_pgp_override] = useState<boolean | null>(null);
+  const own_pgp_state = useState<boolean | null>(null);
+  const [pgp_override, set_pgp_override] = pgp_state ?? own_pgp_state;
   const pgp_enabled = pgp_override ?? preferences.encrypt_emails;
   const lock_scope = use_recipient_lock_scope();
   const toggle_pgp = useCallback(
     () => set_pgp_override((prev) => (prev === true ? null : true)),
-    [],
+    [set_pgp_override],
   );
   const last_send_time_ref = useRef<number>(0);
   const send_lock_started_at_ref = useRef(0);
@@ -346,24 +359,28 @@ export function use_compose_send({
   const find_options_check = useCallback(
     (owner: string | null | undefined): DraftOptionsSend | null => {
       const context = saved_draft_context();
+      const unresolved = unresolved_draft_options(current_draft_fields?.());
 
-      if (!context?.id) return null;
+      if (!context?.id && unresolved.length === 0) return null;
 
       const check = {
-        draft_id: context.id,
+        draft_id: context?.id ?? "",
         expires_at,
         expiry_password,
-        known: with_agreed_options(
-          context.known_options,
-          context.id,
-          agreed_options_ref.current,
-        ),
+        known: context?.id
+          ? with_agreed_options(
+              context.known_options,
+              context.id,
+              agreed_options_ref.current,
+            )
+          : undefined,
         owner,
+        unresolved,
       };
 
       return needs_draft_options_check(check) ? check : null;
     },
-    [saved_draft_context, expires_at, expiry_password],
+    [saved_draft_context, expires_at, expiry_password, current_draft_fields],
   );
 
   const draft_content_ref = useRef<readonly unknown[]>([]);
@@ -422,6 +439,7 @@ export function use_compose_send({
         return false;
       }
 
+      clear_unresolved?.();
       flush_input?.();
 
       if (flush_recipients?.()) return false;
@@ -448,7 +466,7 @@ export function use_compose_send({
 
       return false;
     },
-    [draft_context_id_ref, flush_input, flush_recipients, t],
+    [draft_context_id_ref, clear_unresolved, flush_input, flush_recipients, t],
   );
 
   const handle_send = useCallback(async () => {
@@ -634,6 +652,11 @@ export function use_compose_send({
         return;
       }
     }
+
+    const saved_fields = with_draft_controls(current_draft_fields?.(), {
+      force_pgp: pgp_override === true,
+      scheduled_at: scheduled_time,
+    });
 
     const now = Date.now();
 
@@ -833,6 +856,7 @@ export function use_compose_send({
                 ? attachments_to_draft_data(attachments)
                 : undefined,
             ...to_draft_send_options(expires_at, expiry_password),
+            ...saved_fields,
           },
           vault,
         );
@@ -905,6 +929,7 @@ export function use_compose_send({
                   ? attachments_to_draft_data(failed.attachments)
                   : undefined,
               ...to_draft_send_options(expires_at, expiry_password),
+              ...saved_fields,
             },
             vault,
           )
@@ -1014,6 +1039,7 @@ export function use_compose_send({
       const ctx: SendActionContext = {
         ...base_ctx,
         send_owner,
+        draft_fields: saved_fields,
         reset_form: () => {
           release_compose();
           base_ctx.reset_form();
@@ -1032,7 +1058,7 @@ export function use_compose_send({
           note_kept_draft();
 
           return restore_failed_send_to_drafts(
-            failed,
+            { ...failed, ...saved_fields },
             draft_deleted ? null : kept_draft,
             send_owner,
           );
@@ -1303,6 +1329,8 @@ export function use_compose_send({
     confirm_draft_options,
     flush_input,
     flush_recipients,
+    current_draft_fields,
+    scheduled_time,
   ]);
 
   handle_send_ref.current = handle_send;

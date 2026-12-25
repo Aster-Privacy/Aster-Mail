@@ -152,6 +152,8 @@ import {
   has_expiry_passed,
   signature_option_kinds,
   to_draft_send_options,
+  unresolved_draft_options,
+  with_draft_controls,
 } from "@/services/draft_send_options";
 import {
   confirm_missing_draft_options,
@@ -242,6 +244,8 @@ export function use_reply_modal(props: UseReplyModalProps) {
     set_expires_at,
     expiry_password,
     set_expiry_password,
+    current_draft_fields,
+    clear_unresolved,
     scheduled_time,
     set_scheduled_time,
     is_scheduling,
@@ -473,19 +477,23 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
   const find_options_check = useCallback((): DraftOptionsSend | null => {
     const draft_id = recorded_draft_id();
+    const unresolved = unresolved_draft_options(current_draft_fields());
 
-    if (!draft_id) return null;
+    if (!draft_id && unresolved.length === 0) return null;
 
     const check = {
-      draft_id,
+      draft_id: draft_id ?? "",
       expires_at,
       expiry_password,
-      known: with_agreed_options(
-        signature_option_kinds(last_saved_options.current),
-        draft_id,
-        agreed_options_ref.current,
-      ),
+      known: draft_id
+        ? with_agreed_options(
+            signature_option_kinds(last_saved_options.current),
+            draft_id,
+            agreed_options_ref.current,
+          )
+        : undefined,
       owner: send_owner(),
+      unresolved,
     };
 
     return needs_draft_options_check(check) ? check : null;
@@ -495,6 +503,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     send_owner,
     expires_at,
     expiry_password,
+    current_draft_fields,
   ]);
 
   const open_token_ref = useRef(0);
@@ -604,6 +613,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
         return false;
       }
 
+      clear_unresolved();
       flush_typed_text();
 
       if (commit_typed_recipients_ref.current()) return false;
@@ -635,7 +645,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
       return false;
     },
-    [flush_typed_text, from_mismatch_ack_ref, t],
+    [clear_unresolved, flush_typed_text, from_mismatch_ack_ref, t],
   );
 
   const handle_send = useCallback(async () => {
@@ -812,6 +822,12 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
       now = Date.now();
     }
+
+    const force_pgp = current_draft_fields().draft_options?.force_pgp;
+    const saved_fields = with_draft_controls(current_draft_fields(), {
+      force_pgp: force_pgp === true,
+      scheduled_at: scheduled_time,
+    });
 
     const send_fingerprint = build_send_fingerprint(
       [...send_recipients.to, ...send_recipients.cc, ...send_recipients.bcc],
@@ -1009,6 +1025,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
                 : undefined,
             is_plain_text: is_plain_text_mode || undefined,
             ...to_draft_send_options(expires_at, expiry_password),
+            ...saved_fields,
           },
           draft_vault,
           "reply",
@@ -1232,6 +1249,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
             attachments: attachments.length > 0 ? attachments : undefined,
             restore_verbatim: true,
             is_plain_text: is_plain_text_mode || undefined,
+            ...saved_fields,
           });
           undo_send_manager.add({
             id: result.queued_id,
@@ -1300,6 +1318,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
           thread_token: bubble_token || thread_token,
           original_email_id,
           expires_at: expires_at?.toISOString(),
+          ...(force_pgp ? { force_pgp } : {}),
           sender_email: sender_email_value,
           sender_alias_hash: sender_alias_hash_value,
           sender_display_name: sender_display_name_value,
@@ -1396,6 +1415,8 @@ export function use_reply_modal(props: UseReplyModalProps) {
     find_options_check,
     flush_typed_text,
     confirm_draft_options,
+    current_draft_fields,
+    scheduled_time,
   ]);
 
   const schedule_gate_pending_ref = useRef(false);
@@ -1530,6 +1551,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
         scheduled_time,
         preferences.require_encryption === true,
         preferences.show_encryption_indicators ? lock_scope : null,
+        current_draft_fields().draft_options?.force_pgp ?? null,
       );
     } finally {
       schedule_gate_pending_ref.current = false;
@@ -1690,6 +1712,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     find_options_check,
     flush_typed_text,
     confirm_draft_options,
+    current_draft_fields,
   ]);
 
   handle_send_ref.current = handle_send;

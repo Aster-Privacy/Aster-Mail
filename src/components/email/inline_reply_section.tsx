@@ -69,6 +69,8 @@ import {
   compose_options_from_draft,
   draft_option_kinds,
   read_draft_send_options,
+  to_draft_send_options,
+  unresolved_draft_options,
 } from "@/services/draft_send_options";
 import {
   forget_draft_options,
@@ -86,6 +88,7 @@ import { build_reply_subject } from "@/lib/reply_subject";
 import { resolve_reply_prefix } from "@/lib/reply_defaults";
 import { get_aster_footer } from "@/components/compose/compose_shared";
 import { build_badge_html } from "@/components/compose/compose_draft_helpers";
+import { use_carried_draft_fields } from "@/components/compose/use_carried_draft_fields";
 import { fetch_my_badges, type Badge } from "@/services/api/user";
 import { use_my_badge_prefs } from "@/stores/my_badge_prefs_store";
 import { ButtonSpinner } from "@/components/ui/spinner";
@@ -198,6 +201,12 @@ export const InlineReplySection = forwardRef<
   const open_token_ref = useRef(0);
   const missing_draft_id_ref = useRef<string | null>(null);
   const opened_options_key_ref = useRef<string | null>(null);
+  const {
+    current: current_draft_fields,
+    restore: restore_draft_fields,
+    clear_unresolved,
+  } = use_carried_draft_fields(matching_draft?.content);
+  const carried_fields_key_ref = useRef<string | null>(null);
   const last_send_time_ref = useRef<number>(0);
   const reply_text_ref = useRef(reply_text);
   const save_draft_fn_ref = useRef<(text: string) => Promise<void>>(
@@ -259,6 +268,17 @@ export const InlineReplySection = forwardRef<
     last_saved_text.current = matching_draft.content.message ?? "";
     set_reply_text(matching_draft.content.message ?? "");
   }, [matching_draft, draft_id, draft_version]);
+
+  useEffect(() => {
+    if (!matching_draft) return;
+
+    const carried_key = `${matching_draft.id}:${matching_draft.version}`;
+
+    if (carried_fields_key_ref.current === carried_key) return;
+
+    carried_fields_key_ref.current = carried_key;
+    restore_draft_fields(matching_draft.content);
+  }, [matching_draft, restore_draft_fields]);
 
   useEffect(() => {
     if (!is_visible) {
@@ -323,7 +343,11 @@ export const InlineReplySection = forwardRef<
           resolve_reply_prefix(t("mail.reply_subject_prefix")),
         ),
         message: text,
-        ...read_draft_send_options(matching_draft?.content ?? {}),
+        ...to_draft_send_options(
+          matching_draft?.content.message_expires_at,
+          matching_draft?.content.message_password,
+        ),
+        ...current_draft_fields(),
       };
 
       let is_draft_missing = false;
@@ -420,6 +444,7 @@ export const InlineReplySection = forwardRef<
       subject,
       email_id,
       matching_draft?.content,
+      current_draft_fields,
       draft_id,
       draft_version,
       on_draft_saved,
@@ -556,16 +581,21 @@ export const InlineReplySection = forwardRef<
     const recorded_draft_id =
       draft_id_ref.current ?? missing_draft_id_ref.current;
 
-    const options_check = recorded_draft_id && {
-      draft_id: recorded_draft_id,
+    const unresolved = unresolved_draft_options(current_draft_fields());
+
+    const options_check = (recorded_draft_id || unresolved.length > 0) && {
+      draft_id: recorded_draft_id ?? "",
       expires_at: undefined,
       expiry_password: undefined,
-      known: with_agreed_options(
-        undefined,
-        recorded_draft_id,
-        agreed_options_ref.current,
-      ),
+      known: recorded_draft_id
+        ? with_agreed_options(
+            undefined,
+            recorded_draft_id,
+            agreed_options_ref.current,
+          )
+        : undefined,
       owner: send_owner(),
+      unresolved,
     };
 
     if (options_check && needs_draft_options_check(options_check)) {
@@ -601,6 +631,7 @@ export const InlineReplySection = forwardRef<
         return;
       }
 
+      clear_unresolved();
       flushSync(() => set_send_state("idle"));
 
       if (reply_text_ref.current !== reply_text) {
@@ -700,12 +731,16 @@ export const InlineReplySection = forwardRef<
         message: message_with_signature,
         thread_token,
         original_email_id: email_id,
+        ...(current_draft_fields().draft_options?.force_pgp
+          ? { force_pgp: true as const }
+          : {}),
         require_encryption: preferences.require_encryption === true,
         owner_account_id: send_owner(),
       },
       {
         on_complete: (sent_id?: string) => {
           is_sending_ref.current = false;
+          restore_draft_fields(null);
           set_send_state("sent");
           on_sending_end?.();
           settle_pending_thread_reply(pending_reply_id);
@@ -819,6 +854,9 @@ export const InlineReplySection = forwardRef<
     on_sending_end,
     send_owner,
     matching_draft,
+    current_draft_fields,
+    restore_draft_fields,
+    clear_unresolved,
     t,
   ]);
 

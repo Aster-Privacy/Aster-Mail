@@ -43,8 +43,10 @@ import { create_inline_image_bytes_counter } from "@/lib/inline_image_bytes";
 import { device_traces_erased } from "@/lib/device_erase_latch";
 import { is_compose_pristine } from "@/components/compose/compose_pristine";
 import {
+  carried_draft_fields,
   read_draft_send_options,
   to_draft_send_options,
+  type CarriedDraftFields,
 } from "@/services/draft_send_options";
 
 const AUTOSAVE_DELAY_MS = 1000;
@@ -97,6 +99,7 @@ export interface UseComposeDraftsOptions {
   from_email?: string;
   expires_at?: Date | null;
   expiry_password?: string | null;
+  draft_fields?: CarriedDraftFields;
   attachments: Attachment[];
   attachments_ref: React.MutableRefObject<Attachment[]>;
   edit_draft?: EditDraftData | null;
@@ -137,6 +140,7 @@ export function use_compose_drafts({
   from_email,
   expires_at,
   expiry_password,
+  draft_fields,
   attachments,
   attachments_ref,
   edit_draft,
@@ -174,6 +178,7 @@ export function use_compose_drafts({
     from_email,
     message_expires_at,
     message_password,
+    ...carried_draft_fields(draft_fields),
   });
   const just_loaded_draft_ref = useRef(false);
   const user_modified_ref = useRef(false);
@@ -234,6 +239,7 @@ export function use_compose_drafts({
       from_email,
       message_expires_at,
       message_password,
+      ...carried_draft_fields(draft_fields),
     };
   }, [
     recipients,
@@ -243,6 +249,7 @@ export function use_compose_drafts({
     from_email,
     message_expires_at,
     message_password,
+    draft_fields,
   ]);
 
   useEffect(() => {
@@ -434,6 +441,7 @@ export function use_compose_drafts({
     from_email,
     message_expires_at,
     message_password,
+    draft_fields,
     attachments,
     auto_save_drafts,
     vault,

@@ -24,6 +24,7 @@ import type { PendingSend, PendingSendPayload } from "@/hooks/use_undo_send";
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
 import { ignore_error } from "@/lib/ignore_error";
 import { live_account_id } from "@/services/compose_owner";
+import { carried_draft_fields } from "@/services/draft_send_options";
 
 export const MOBILE_COMPOSE_STASH_KEY = "astermail_mobile_compose";
 
@@ -125,6 +126,7 @@ export function draft_from_undone_send(
     forward_from_id: payload?.forward_from_id,
     expires_at: payload?.expires_at,
     expiry_password: payload?.expiry_password,
+    ...carried_draft_fields(payload),
     thread_token: payload?.thread_token ?? pending.thread_token,
     to_recipients: payload?.to ?? pending.to ?? [],
     cc_recipients: payload?.cc ?? pending.cc ?? [],

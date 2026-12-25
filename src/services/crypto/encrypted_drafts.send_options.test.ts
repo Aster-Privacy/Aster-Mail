@@ -135,3 +135,14 @@ describe("what a window knew about a draft it saves", () => {
     );
   });
 });
+
+it("hands unknown and unresolved fields to the save as they are", async () => {
+  const carried = {
+    draft_options: { other_option: 1, unresolved: ["newer_entry"] },
+    unknown_fields: { other_field: "kept" },
+  };
+
+  await draft_manager.save_draft(open(carried), draft("one", carried), vault);
+
+  expect(mocks.update_draft.mock.calls[0][1]).toMatchObject(carried);
+});

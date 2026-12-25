@@ -80,6 +80,7 @@ import {
   find_locked_expiry_feature,
   prompt_expiry_upgrade,
 } from "@/components/compose/expiry_plan_gate";
+import type { CarriedDraftFields } from "@/services/draft_send_options";
 import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 
 export interface SendActionContext {
@@ -90,6 +91,7 @@ export interface SendActionContext {
   is_plain_text?: boolean;
   session_storage_key: string;
   edit_draft?: EditDraftData | null;
+  draft_fields?: CarriedDraftFields;
   on_close: () => void;
   on_draft_cleared?: () => void;
   reset_form: () => void;
@@ -217,6 +219,7 @@ function save_and_close(
     forward_from_id: ctx.edit_draft?.forward_from_id,
     expires_at: email_data.expires_at,
     expiry_password: email_data.expiry_password,
+    ...ctx.draft_fields,
     attachments: email_data.attachments,
     restore_verbatim: true,
     is_plain_text: ctx.is_plain_text || undefined,
@@ -233,6 +236,7 @@ function save_and_close(
     is_plain_text: ctx.is_plain_text || undefined,
     expires_at: email_data.expires_at,
     expiry_password: email_data.expiry_password,
+    ...ctx.draft_fields,
   };
 
   ctx.set_queued_email_id(email_id);
@@ -1001,6 +1005,7 @@ function reopen_failed_send(
       forward_from_id: ctx.edit_draft?.forward_from_id,
       expires_at: email_data.expires_at,
       expiry_password: email_data.expiry_password,
+      ...ctx.draft_fields,
       attachments: email_data.attachments,
       restore_verbatim: true,
       is_plain_text: ctx.is_plain_text || undefined,

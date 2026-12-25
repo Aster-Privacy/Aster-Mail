@@ -1,0 +1,83 @@
+{
+  "all_fields": {
+    "to_recipients": [
+      "alice@example.com"
+    ],
+    "cc_recipients": [
+      "bob@example.com"
+    ],
+    "bcc_recipients": [
+      "carol@example.com"
+    ],
+    "subject": "All fields",
+    "message": "<p>Hello from the example draft</p>",
+    "from_email": "sender@example.com",
+    "attachments": [
+      {
+        "id": "attachment-1",
+        "name": "notes.txt",
+        "size": "5 B",
+        "size_bytes": 5,
+        "mime_type": "text/plain",
+        "data_base64": "aGVsbG8="
+      }
+    ],
+    "message_expires_at": "2030-03-01T10:00:00.000Z",
+    "message_password": "example-password-not-real",
+    "draft_options": {
+      "force_pgp": true,
+      "scheduled_at": "2030-02-01T08:30:00.000Z",
+      "example_unknown_option": {
+        "level": 2,
+        "labels": [
+          "one",
+          "two"
+        ]
+      }
+    },
+    "example_unknown_field": {
+      "enabled": true,
+      "note": "Kept as it is"
+    }
+  },
+  "with_unresolved": {
+    "to_recipients": [
+      "alice@example.com"
+    ],
+    "cc_recipients": [],
+    "bcc_recipients": [],
+    "subject": "Unresolved options",
+    "message": "<p>Hello</p>",
+    "draft_options": {
+      "unresolved": [
+        "expiry_unusable",
+        "password_missing",
+        "options_unavailable",
+        "example_unknown_entry"
+      ]
+    }
+  },
+  "malformed_draft_options_not_an_object": {
+    "to_recipients": [
+      "alice@example.com"
+    ],
+    "cc_recipients": [],
+    "bcc_recipients": [],
+    "subject": "Malformed draft_options",
+    "message": "<p>Hello</p>",
+    "draft_options": "example text"
+  },
+  "malformed_force_pgp_not_a_boolean": {
+    "to_recipients": [
+      "alice@example.com"
+    ],
+    "cc_recipients": [],
+    "bcc_recipients": [],
+    "subject": "Malformed force_pgp",
+    "message": "<p>Hello</p>",
+    "draft_options": {
+      "force_pgp": "true",
+      "example_unknown_option": 1
+    }
+  }
+}

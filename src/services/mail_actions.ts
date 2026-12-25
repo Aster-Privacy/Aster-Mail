@@ -92,6 +92,7 @@ export interface ReplyParams {
   thread_token?: string;
   original_email_id?: string;
   expires_at?: string;
+  force_pgp?: true;
   sender_email?: string;
   sender_alias_hash?: string;
   sender_display_name?: string;
@@ -270,6 +271,7 @@ async function locked_outside_recipients(
   lock_scope: RecipientLockScope | null | undefined,
   recipients: string[],
   shown_locked: string[],
+  pgp_override: boolean | null = null,
 ): Promise<string[]> {
   if (get_cached_preferences()?.show_encryption_indicators === false) {
     return [];
@@ -279,7 +281,7 @@ async function locked_outside_recipients(
     lock_scope,
     recipients,
     shown_locked,
-    pgp_override: null,
+    pgp_override,
   });
 }
 
@@ -522,6 +524,7 @@ async function dispatch_reply(
     params.lock_scope,
     reply_recipients,
     reply_shown_locked,
+    params.force_pgp ?? null,
   );
 
   if (
@@ -567,6 +570,7 @@ async function dispatch_reply(
         body: params.message,
         thread_id: thread_token,
         in_reply_to: params.in_reply_to,
+        ...(params.force_pgp ? { force_pgp: true } : {}),
         expires_at: params.expires_at,
         sender_email: params.sender_email,
         sender_alias_hash: params.sender_alias_hash,
@@ -611,6 +615,7 @@ async function dispatch_reply(
       body: params.message,
       thread_id: thread_token,
       in_reply_to: params.in_reply_to,
+      ...(params.force_pgp ? { force_pgp: true } : {}),
       expires_at: params.expires_at,
       sender_email: params.sender_email,
       sender_alias_hash: params.sender_alias_hash,

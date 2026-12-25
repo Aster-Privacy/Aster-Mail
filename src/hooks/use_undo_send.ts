@@ -21,6 +21,7 @@
 import { remove_pending_thread_reply } from "@/hooks/pending_thread_replies";
 import type { Attachment } from "@/components/compose/compose_shared";
 import type { DraftType } from "@/services/api/multi_drafts";
+import type { CarriedDraftFields } from "@/services/draft_send_options";
 import type { TerminalSendStatus } from "@/services/undo_send_manager";
 
 import { useState, useEffect, useCallback } from "react";
@@ -95,7 +96,7 @@ export interface PendingSend {
   owner_account_id?: string | null;
 }
 
-export interface PendingSendPayload {
+export interface PendingSendPayload extends CarriedDraftFields {
   to: string[];
   cc?: string[];
   bcc?: string[];

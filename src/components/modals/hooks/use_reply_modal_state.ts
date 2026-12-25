@@ -143,13 +143,20 @@ import {
 import { with_compose_default_block } from "@/lib/compose_defaults";
 import {
   compose_options_from_draft,
+  draft_schedule_time,
   draft_send_options_signature,
   has_option_kinds,
   parse_expiry_date,
   read_draft_send_options,
   signature_option_kinds,
   to_draft_send_options,
+  unresolved_draft_options,
+  with_draft_controls,
+  EXPIRY_UNUSABLE,
+  PASSWORD_MISSING,
+  type CarriedDraftFields,
 } from "@/services/draft_send_options";
+import { use_carried_draft_fields } from "@/components/compose/use_carried_draft_fields";
 import {
   open_draft_options,
   settle_saved_draft_options,
@@ -157,6 +164,22 @@ import {
 
 function attachments_key(ids: string[]): string {
   return ids.join(",");
+}
+
+function reply_draft_fields(
+  carried: CarriedDraftFields | null | undefined,
+  scheduled_at: Date | null,
+): CarriedDraftFields {
+  return with_draft_controls(carried, {
+    force_pgp: carried?.draft_options?.force_pgp === true,
+    scheduled_at,
+  });
+}
+
+function saved_fields_signature(
+  saved: CarriedDraftFields | null | undefined,
+): string {
+  return JSON.stringify(reply_draft_fields(saved, draft_schedule_time(saved)));
 }
 
 export function use_reply_modal_state(props: UseReplyModalProps) {
@@ -288,6 +311,29 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     to_draft_send_options(expires_at, expiry_password),
   );
   const [scheduled_time, set_scheduled_time] = useState<Date | null>(null);
+  const {
+    fields: carried_fields,
+    current: current_draft_fields,
+    restore: restore_draft_fields,
+    clear_unresolved,
+  } = use_carried_draft_fields();
+  const draft_fields_signature = JSON.stringify(
+    reply_draft_fields(carried_fields, scheduled_time),
+  );
+  const choose_expires_at = useCallback(
+    (value: Date | null) => {
+      set_expires_at(value);
+      clear_unresolved(EXPIRY_UNUSABLE);
+    },
+    [clear_unresolved],
+  );
+  const choose_expiry_password = useCallback(
+    (value: string | null) => {
+      set_expiry_password(value);
+      clear_unresolved(PASSWORD_MISSING);
+    },
+    [clear_unresolved],
+  );
   const [is_scheduling, set_is_scheduling] = useState(false);
   const [draft_status, set_draft_status] = useState<DraftStatus>("idle");
   const [last_saved_time, set_last_saved_time] = useState<Date | null>(null);
@@ -347,6 +393,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   const last_saved_attachments = useRef<string>("");
   const last_saved_subject = useRef<string | null>(null);
   const last_saved_options = useRef<string>(draft_send_options_signature({}));
+  const last_saved_fields = useRef<string>(saved_fields_signature(null));
   const missing_draft_id_ref = useRef<string | null>(null);
   const is_sending_ref = useRef(false);
   const has_sent_ref = useRef(false);
@@ -897,7 +944,9 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     set_quote_inlined(false);
     set_draft_id(matching_draft?.id ?? null);
     set_draft_version(matching_draft?.version ?? 1);
-    set_scheduled_time(null);
+    set_scheduled_time(draft_schedule_time(matching_draft?.content));
+    restore_draft_fields(matching_draft?.content);
+    last_saved_fields.current = saved_fields_signature(matching_draft?.content);
     set_is_scheduling(false);
     set_draft_status(matching_draft ? "saved" : "idle");
     set_last_saved_time(null);
@@ -948,6 +997,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     set_draft_id,
     set_draft_version,
     reset_signature,
+    restore_draft_fields,
   ]);
 
   useEffect(() => {
@@ -981,6 +1031,15 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       set_expiry_password(
         (current) => current ?? draft_options.expiry_password ?? null,
       );
+      set_scheduled_time(
+        (current) => current ?? draft_schedule_time(matching_draft.content),
+      );
+      restore_draft_fields(matching_draft.content);
+      last_saved_fields.current = saved_fields_signature(
+        matching_draft.content,
+      );
+      const has_unresolved =
+        unresolved_draft_options(matching_draft.content).length > 0;
       const options_token = options_lookup_token_ref.current;
 
       void open_draft_options(
@@ -989,7 +1048,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
         draft_owner_ref.current,
       ).then((missing) => {
         if (options_lookup_token_ref.current !== options_token) return;
-        if (has_option_kinds(missing)) {
+        if (has_unresolved || has_option_kinds(missing)) {
           show_toast(
             translate_ref.current("common.draft_options_missing"),
             "warning",
@@ -1106,6 +1165,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     get_formatted_signature,
     read_editor_message,
     mark_inlined_quote_in_draft,
+    restore_draft_fields,
     t,
   ]);
 
@@ -1136,6 +1196,10 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
         return;
 
       const draft_owner = draft_owner_ref.current;
+      const draft_fields = reply_draft_fields(
+        current_draft_fields(),
+        scheduled_time,
+      );
 
       if (draft_save_refused(draft_owner)) return;
 
@@ -1178,6 +1242,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             : undefined,
         is_plain_text: is_plain_text_mode || undefined,
         ...to_draft_send_options(expires_at, expiry_password),
+        ...draft_fields,
       };
 
       const previous_save = pending_save_ref.current;
@@ -1201,6 +1266,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
           });
           missing_draft_id_ref.current = null;
           last_saved_options.current = send_options_signature;
+          last_saved_fields.current = JSON.stringify(draft_fields);
         };
 
         const push_update = (id: string) =>
@@ -1357,6 +1423,8 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       expires_at,
       expiry_password,
       send_options_signature,
+      current_draft_fields,
+      scheduled_time,
     ],
   );
 
@@ -1379,6 +1447,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             attachments_signature !== last_saved_attachments.current ||
             subject_override !== last_saved_subject.current ||
             send_options_signature !== last_saved_options.current ||
+            draft_fields_signature !== last_saved_fields.current ||
             selected_sender?.email !== last_saved_from.current) &&
           (has_user_content(current_text) ||
             attachments_signature !== "" ||
@@ -1401,6 +1470,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     recipients_signature,
     subject_override,
     send_options_signature,
+    draft_fields_signature,
   ]);
 
   useEffect(() => {
@@ -1419,6 +1489,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       attachments_signature === last_saved_attachments.current &&
       subject_override === last_saved_subject.current &&
       send_options_signature === last_saved_options.current &&
+      draft_fields_signature === last_saved_fields.current &&
       selected_sender?.email === last_saved_from.current
     )
       return;
@@ -1448,6 +1519,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     is_plain_text_mode,
     subject_override,
     send_options_signature,
+    draft_fields_signature,
   ]);
 
   useEffect(() => {
@@ -1516,9 +1588,11 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     set_draft_id,
     set_draft_version,
     expires_at,
-    set_expires_at,
+    set_expires_at: choose_expires_at,
     expiry_password,
-    set_expiry_password,
+    set_expiry_password: choose_expiry_password,
+    current_draft_fields,
+    clear_unresolved,
     scheduled_time,
     set_scheduled_time,
     is_scheduling,

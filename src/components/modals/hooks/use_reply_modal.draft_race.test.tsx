@@ -19,6 +19,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { UseReplyModalProps } from "./reply_modal_types";
+import type {
+  DraftOptionsBlock,
+  DraftSendOptions,
+} from "@/services/draft_send_options";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
@@ -506,10 +510,7 @@ describe("reply modal drafts around a send", () => {
     });
   }
 
-  const options_draft_props = (options: {
-    message_expires_at?: string;
-    message_password?: string;
-  }) => {
+  const options_draft_props = (options: DraftSendOptions) => {
     const props = bcc_draft_props();
 
     Object.assign(props.existing_draft!.content, options);
@@ -1017,6 +1018,98 @@ describe("reply modal drafts around a send", () => {
       });
     },
   );
+
+  describe("with fields that travel with the draft", () => {
+    const scheduled_at = "2099-04-01T09:00:00.000Z";
+    const BOTH = { expiry: true, password: true };
+    const carried_props = (draft_options: DraftOptionsBlock) =>
+      options_draft_props({
+        draft_options,
+        unknown_fields: { other_field: "kept" },
+      });
+
+    it("holds a send until the person confirms", async () => {
+      const prompt = vi.fn(async () => false);
+
+      set_draft_options_prompt_handler(prompt);
+      mocks.send_reply.mockResolvedValue(queued_send_result());
+      await render_hook(carried_props({ unresolved: ["newer_entry"] }));
+      await type_reply("<p>See you</p>");
+      await act(async () => {
+        await latest!.handle_send();
+      });
+
+      expect(prompt).toHaveBeenCalledWith(BOTH);
+      expect(mocks.send_reply).not.toHaveBeenCalled();
+
+      prompt.mockResolvedValue(true);
+      await act(async () => {
+        await latest!.handle_send();
+      });
+
+      expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+    });
+
+    it("holds a scheduled send", async () => {
+      const { create_scheduled_email } =
+        await import("@/services/api/scheduled");
+      const prompt = vi.fn(async () => false);
+
+      vi.mocked(create_scheduled_email).mockReset();
+      set_draft_options_prompt_handler(prompt);
+      await render_hook(
+        carried_props({ scheduled_at, unresolved: ["options_unavailable"] }),
+      );
+      await type_reply("<p>See you</p>");
+      expect(latest!.scheduled_time?.toISOString()).toBe(scheduled_at);
+      await act(async () => {
+        await latest!.handle_scheduled_send();
+      });
+
+      expect(prompt).toHaveBeenCalledWith(BOTH);
+      expect(create_scheduled_email).not.toHaveBeenCalled();
+    });
+
+    it("saves every field again and clears the entry of a changed option", async () => {
+      mocks.update_draft.mockResolvedValue({
+        data: { id: "draft_bcc", version: 2 },
+      });
+      await render_hook(
+        carried_props({
+          other_option: 1,
+          force_pgp: true,
+          scheduled_at,
+          unresolved: ["expiry_unusable", "password_missing"],
+        }),
+      );
+      await act(async () => latest!.set_expiry_password(null));
+      await type_reply("<p>See you soon</p>");
+      await advance(1_600);
+
+      expect(mocks.update_draft.mock.calls.at(-1)?.[1]).toMatchObject({
+        draft_options: {
+          other_option: 1,
+          force_pgp: true,
+          scheduled_at,
+          unresolved: ["expiry_unusable"],
+        },
+        unknown_fields: { other_field: "kept" },
+      });
+    });
+
+    it("hands the padlock to the send", async () => {
+      mocks.send_reply.mockResolvedValue(queued_send_result());
+      await render_hook(carried_props({ force_pgp: true }));
+      await type_reply("<p>See you</p>");
+      await act(async () => {
+        await latest!.handle_send();
+      });
+
+      expect(mocks.send_reply.mock.calls[0][0]).toMatchObject({
+        force_pgp: true,
+      });
+    });
+  });
 
   it("hands the old id over when a reply draft is created again", async () => {
     mocks.update_draft.mockResolvedValue({

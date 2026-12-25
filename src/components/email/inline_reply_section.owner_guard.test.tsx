@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { ComponentProps } from "react";
+import type { DraftOptionsBlock } from "@/services/draft_send_options";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
@@ -374,6 +375,75 @@ describe("inline replies stay with the account that opened them", () => {
     expect(mocked_send).toHaveBeenCalledTimes(1);
     expect(clear_options).not.toHaveBeenCalled();
     expect(mocked_delete).toHaveBeenCalledWith("draft_1");
+  });
+
+  describe("with fields that travel with the draft", () => {
+    const carried_draft = (draft_options: DraftOptionsBlock) => ({
+      id: "draft_1",
+      version: 1,
+      reply_to_id: "email_1",
+      content: {
+        to_recipients: ["them@example.com"],
+        cc_recipients: [],
+        bcc_recipients: [],
+        subject: "Subject",
+        message: "saved reply",
+        draft_options,
+        unknown_fields: { other_field: "kept" },
+      },
+    });
+
+    it("holds a quick reply until the person confirms", async () => {
+      const prompt = vi.fn(async () => false);
+
+      set_draft_options_prompt_handler(prompt);
+      await render_section(
+        vi.fn(),
+        carried_draft({ unresolved: ["options_unavailable"] }),
+      );
+      await type_text("a quick reply");
+      await click_send();
+
+      expect(prompt).toHaveBeenCalledWith({ expiry: true, password: true });
+      expect(mocked_send).not.toHaveBeenCalled();
+
+      prompt.mockResolvedValue(true);
+      await click_send();
+
+      expect(mocked_send).toHaveBeenCalledTimes(1);
+    });
+
+    it("saves every field again", async () => {
+      const draft_options: DraftOptionsBlock = {
+        other_option: 1,
+        force_pgp: true,
+        scheduled_at: "2099-04-01T09:00:00.000Z",
+        unresolved: ["newer_entry"],
+      };
+
+      mocked_update.mockResolvedValue({
+        data: { id: "draft_1", version: 2 },
+      } as never);
+      await render_section(vi.fn(), carried_draft(draft_options));
+      await type_text("a quick reply");
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000);
+      });
+
+      expect(mocked_update.mock.calls[0][1]).toMatchObject({
+        message: "a quick reply",
+        draft_options,
+        unknown_fields: { other_field: "kept" },
+      });
+    });
+
+    it("hands the padlock to the send", async () => {
+      await render_section(vi.fn(), carried_draft({ force_pgp: true }));
+      await type_text("a quick reply");
+      await click_send();
+
+      expect(mocked_send.mock.calls[0][0].force_pgp).toBe(true);
+    });
   });
 
   describe("while the recorded options are looked up", () => {

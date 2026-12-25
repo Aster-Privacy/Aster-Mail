@@ -22,11 +22,15 @@ import { describe, it, expect } from "vitest";
 
 import {
   compose_options_from_draft,
+  draft_schedule_time,
   draft_send_options_signature,
   has_expiry_passed,
   parse_expiry_date,
   read_draft_send_options,
   to_draft_send_options,
+  unresolved_option_kinds,
+  with_draft_controls,
+  without_unresolved_options,
 } from "./draft_send_options";
 
 const expires_at = "2027-03-01T10:00:00.000Z";
@@ -108,5 +112,72 @@ describe("draft send options", () => {
     ].map(draft_send_options_signature);
 
     expect(new Set(signatures).size).toBe(signatures.length);
+  });
+});
+
+describe("carried draft fields", () => {
+  const carried = {
+    draft_options: {
+      other: 1,
+      unresolved: ["expiry_unusable", "password_missing", "newer_entry"],
+    },
+    unknown_fields: { extra: "kept" },
+  };
+
+  it("clears only the entry of the option that was set or removed", () => {
+    expect(
+      without_unresolved_options(carried, "expiry_unusable").draft_options,
+    ).toEqual({ other: 1, unresolved: ["password_missing", "newer_entry"] });
+    expect(
+      without_unresolved_options(carried, "password_missing").draft_options,
+    ).toEqual({ other: 1, unresolved: ["expiry_unusable", "newer_entry"] });
+  });
+
+  it("clears every entry on confirmation and keeps the rest", () => {
+    expect(without_unresolved_options(carried)).toEqual({
+      draft_options: { other: 1 },
+      unknown_fields: { extra: "kept" },
+    });
+  });
+
+  it("asks about both options for an entry it does not know", () => {
+    const both = { expiry: true, password: true };
+
+    expect(unresolved_option_kinds([])).toEqual({
+      expiry: false,
+      password: false,
+    });
+    expect(unresolved_option_kinds(["expiry_unusable"])).toEqual({
+      expiry: true,
+      password: false,
+    });
+    expect(unresolved_option_kinds(["password_missing"])).toEqual({
+      expiry: false,
+      password: true,
+    });
+    expect(unresolved_option_kinds(["options_unavailable"])).toEqual(both);
+    expect(unresolved_option_kinds(["newer_entry"])).toEqual(both);
+    expect(unresolved_option_kinds([null])).toEqual(both);
+  });
+
+  it("writes the controls and drops them once they are off", () => {
+    const scheduled_at = new Date(expires_at);
+    const set = with_draft_controls(carried, { force_pgp: true, scheduled_at });
+
+    expect(set).toEqual({
+      draft_options: {
+        ...carried.draft_options,
+        force_pgp: true,
+        scheduled_at: expires_at,
+      },
+      unknown_fields: { extra: "kept" },
+    });
+    expect(draft_schedule_time(set)).toEqual(scheduled_at);
+    expect(
+      with_draft_controls(set, { force_pgp: false, scheduled_at: null }),
+    ).toEqual(carried);
+    expect(
+      with_draft_controls(null, { force_pgp: false, scheduled_at: null }),
+    ).toEqual({});
   });
 });

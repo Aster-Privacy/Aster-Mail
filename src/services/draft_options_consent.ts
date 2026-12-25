@@ -27,6 +27,7 @@ import {
 import {
   has_option_kinds,
   join_option_kinds,
+  unresolved_option_kinds,
   without_option_kinds,
 } from "./draft_send_options";
 
@@ -42,6 +43,7 @@ export interface DraftOptionsSend {
   expires_at: unknown;
   expiry_password: unknown;
   known?: DraftOptionKinds;
+  unresolved?: readonly unknown[];
   owner?: string | null;
   on_checking?: (is_checking: boolean) => void;
   on_agreed?: (agreed: DraftOptionKinds) => void;
@@ -81,6 +83,8 @@ export function with_agreed_options(
 }
 
 export function needs_draft_options_check(send: DraftOptionsSend): boolean {
+  if (send.unresolved?.length) return true;
+
   const { missing, is_complete } = recall_draft_options(
     send.draft_id,
     send,
@@ -126,9 +130,10 @@ async function look_up_missing(
 export async function confirm_missing_draft_options(
   send: DraftOptionsSend,
 ): Promise<boolean> {
-  const missing = without_option_kinds(
-    await look_up_missing(send),
-    send.known ?? NO_KINDS,
+  const looked_up = send.draft_id ? await look_up_missing(send) : NO_KINDS;
+  const missing = join_option_kinds(
+    without_option_kinds(looked_up, send.known ?? NO_KINDS),
+    unresolved_option_kinds(send.unresolved ?? []),
   );
 
   if (!has_option_kinds(missing)) return true;

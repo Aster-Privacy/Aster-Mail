@@ -41,6 +41,7 @@ import {
 } from "@/services/held_compose_store";
 import { settle_saved_draft_options } from "@/services/draft_options_record";
 import {
+  carried_draft_fields,
   draft_option_kinds,
   read_draft_send_options,
   type DraftOptionKinds,
@@ -293,6 +294,7 @@ class DraftManager {
         is_plain_text: data.is_plain_text,
         expires_at: data.message_expires_at,
         expiry_password: data.message_password,
+        ...carried_draft_fields(data),
         restore_verbatim: true,
         attachments: data.attachments?.map((attachment) => ({
           id: attachment.id,

@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { CarriedDraftFields } from "@/services/draft_send_options";
+
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { beforeEach, afterEach, describe, it, expect, vi } from "vitest";
@@ -35,9 +37,14 @@ const mocks = vi.hoisted(() => ({
   delete_draft: vi.fn(),
   queued_email_id: null as string | null,
   handle_send: vi.fn(),
+  handle_scheduled_send: vi.fn(),
   send_options: null as {
     recipients: { to: string[]; cc: string[]; bcc: string[] };
     flush_recipients?: () => boolean;
+    scheduled_time?: Date | null;
+    pgp_state?: [boolean | null, (value: boolean | null) => void];
+    current_draft_fields?: () => CarriedDraftFields;
+    clear_unresolved?: () => void;
   } | null,
   toast: vi.fn(),
   store: new Map<string, unknown>(),
@@ -113,7 +120,7 @@ vi.mock("@/components/compose/use_compose_send", () => ({
 
     return {
       handle_send: mocks.handle_send,
-      handle_scheduled_send: vi.fn(),
+      handle_scheduled_send: mocks.handle_scheduled_send,
       is_sending: false,
       pgp_enabled: false,
       pgp_override: null,
@@ -235,6 +242,7 @@ beforeEach(() => {
   mocks.delete_draft.mockResolvedValue(true);
   mocks.queued_email_id = null;
   mocks.handle_send.mockReset();
+  mocks.handle_scheduled_send.mockReset();
   mocks.toast.mockReset();
   mocks.store.clear();
   clear_remembered_draft_options();
@@ -333,4 +341,108 @@ describe("compose with the real record of draft options", () => {
       expect(mocks.toast).not.toHaveBeenCalled();
     },
   );
+});
+
+describe("draft fields that travel with a reopened draft", () => {
+  const scheduled_at = "2027-04-01T09:00:00.000Z";
+  const carried: CarriedDraftFields = {
+    draft_options: {
+      other_option: 1,
+      force_pgp: true,
+      scheduled_at,
+      unresolved: ["expiry_unusable", "password_missing", "newer_entry"],
+    },
+    unknown_fields: { other_field: "kept" },
+  };
+  const unresolved_now = () =>
+    mocks.send_options?.current_draft_fields?.().draft_options?.unresolved;
+
+  async function wait_for_autosave() {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+  }
+
+  it("restores the padlock and the schedule time and saves every field", async () => {
+    await open(saved_draft({ id: "flow-fields", ...carried }));
+
+    expect(mocks.send_options?.pgp_state?.[0]).toBe(true);
+    expect(mocks.send_options?.scheduled_time?.toISOString()).toBe(
+      scheduled_at,
+    );
+
+    await act(async () => compose.set_subject("Notes, edited"));
+    await wait_for_autosave();
+
+    expect(mocks.save_draft.mock.calls.at(-1)?.[1]).toMatchObject({
+      subject: "Notes, edited",
+      ...carried,
+    });
+  });
+
+  it("saves the padlock and the schedule time once they are turned off", async () => {
+    await open(saved_draft({ id: "flow-off", ...carried }));
+    await act(async () => {
+      mocks.send_options?.pgp_state?.[1](null);
+      compose.set_scheduled_time(null);
+    });
+    await wait_for_autosave();
+
+    expect(mocks.save_draft.mock.calls.at(-1)?.[1].draft_options).toEqual({
+      other_option: 1,
+      unresolved: carried.draft_options?.unresolved,
+    });
+  });
+
+  it("shows the notice for an unresolved entry", async () => {
+    await open(saved_draft({ id: "flow-notice", ...carried }));
+
+    expect(mocks.toast).toHaveBeenCalledWith(
+      "common.draft_options_missing",
+      "warning",
+      8000,
+    );
+  });
+
+  it.each([
+    ["set", new Date(expires_at), expiry_password],
+    ["removed", null, null],
+  ])(
+    "clears the entry of an option that is %s",
+    async (_label, expiry, password) => {
+      await open(saved_draft({ id: "flow-clear", ...carried }));
+      await act(async () => compose.set_expires_at(expiry));
+
+      expect(unresolved_now()).toEqual(["password_missing", "newer_entry"]);
+
+      await act(async () => compose.set_expiry_password(password));
+
+      expect(unresolved_now()).toEqual(["newer_entry"]);
+    },
+  );
+
+  it("saves a draft without entries once the person confirmed", async () => {
+    await open(saved_draft({ id: "flow-confirmed", ...carried }));
+    await act(async () => mocks.send_options?.clear_unresolved?.());
+    await wait_for_autosave();
+
+    expect(mocks.save_draft.mock.calls.at(-1)?.[1].draft_options).toEqual({
+      other_option: 1,
+      force_pgp: true,
+      scheduled_at,
+    });
+  });
+
+  it("does not send by itself when the schedule time passed", async () => {
+    const past = "2027-01-01T09:00:00.000Z";
+
+    await open(
+      saved_draft({ id: "flow-past", draft_options: { scheduled_at: past } }),
+    );
+    await wait_for_autosave();
+
+    expect(mocks.send_options?.scheduled_time?.toISOString()).toBe(past);
+    expect(mocks.handle_send).not.toHaveBeenCalled();
+    expect(mocks.handle_scheduled_send).not.toHaveBeenCalled();
+  });
 });

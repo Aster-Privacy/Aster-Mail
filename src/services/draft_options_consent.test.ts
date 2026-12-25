@@ -216,3 +216,53 @@ it("compares draft content item by item", () => {
   expect(is_same_draft_content(["a"], ["b"])).toBe(false);
   expect(is_same_draft_content(["a"], ["a", undefined])).toBe(false);
 });
+
+describe("sending a draft with unresolved options", () => {
+  const EXPIRY_ONLY = { expiry: true, password: false };
+
+  beforeEach(() => {
+    mocks.find_missing.mockResolvedValue(NONE);
+    mocks.recall.mockReturnValue({ missing: NONE, is_complete: true });
+  });
+
+  it.each([
+    ["expiry_unusable", EXPIRY_ONLY],
+    ["password_missing", PASSWORD_ONLY],
+    ["options_unavailable", BOTH],
+    ["newer_entry", BOTH],
+  ])("asks about %s although nothing is recorded", async (entry, kinds) => {
+    const held = { ...send, unresolved: [entry] };
+
+    prompt.mockResolvedValue(false);
+
+    expect(needs_draft_options_check(held)).toBe(true);
+    expect(await confirm_missing_draft_options(held)).toBe(false);
+    expect(prompt).toHaveBeenCalledWith(kinds);
+  });
+
+  it("asks although the window knew of the option", async () => {
+    await confirm_missing_draft_options({
+      ...send,
+      known: BOTH,
+      unresolved: ["password_missing"],
+    });
+
+    expect(prompt).toHaveBeenCalledWith(PASSWORD_ONLY);
+  });
+
+  it("asks without a lookup when the draft was never saved", async () => {
+    expect(
+      await confirm_missing_draft_options({
+        ...send,
+        draft_id: "",
+        unresolved: ["options_unavailable"],
+      }),
+    ).toBe(true);
+    expect(mocks.find_missing).not.toHaveBeenCalled();
+    expect(prompt).toHaveBeenCalledWith(BOTH);
+  });
+
+  it("does not hold an empty list", () => {
+    expect(needs_draft_options_check({ ...send, unresolved: [] })).toBe(false);
+  });
+});

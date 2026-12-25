@@ -26,6 +26,7 @@ import type { EditDraftData } from "@/components/compose/compose_shared";
 
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
 import {
+  carried_draft_fields,
   to_draft_send_options,
   type ComposeSendOptions,
 } from "@/services/draft_send_options";
@@ -109,6 +110,7 @@ export async function save_failed_send_as_draft(
     attachments: attachments_to_draft_data(failed.attachments ?? []),
     is_plain_text: is_plain_text || undefined,
     ...to_draft_send_options(failed.expires_at, failed.expiry_password),
+    ...carried_draft_fields(failed),
   };
 
   const save_into = async (

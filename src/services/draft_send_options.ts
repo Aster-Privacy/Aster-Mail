@@ -18,12 +18,28 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-export interface DraftSendOptions {
+export const EXPIRY_UNUSABLE = "expiry_unusable";
+export const PASSWORD_MISSING = "password_missing";
+export const OPTIONS_UNAVAILABLE = "options_unavailable";
+
+export interface DraftOptionsBlock {
+  force_pgp?: true;
+  scheduled_at?: string;
+  unresolved?: unknown[];
+  [key: string]: unknown;
+}
+
+export interface CarriedDraftFields {
+  draft_options?: DraftOptionsBlock;
+  unknown_fields?: Record<string, unknown>;
+}
+
+export interface DraftSendOptions extends CarriedDraftFields {
   message_expires_at?: string;
   message_password?: string;
 }
 
-export interface ComposeSendOptions {
+export interface ComposeSendOptions extends CarriedDraftFields {
   expires_at?: string;
   expiry_password?: string;
 }
@@ -62,20 +78,213 @@ export function to_draft_send_options(
   };
 }
 
-export function read_draft_send_options(source: {
-  message_expires_at?: unknown;
-  message_password?: unknown;
-}): DraftSendOptions {
-  return to_draft_send_options(
-    source.message_expires_at,
-    source.message_password,
+function is_plain_record(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function carried_draft_fields(
+  source: CarriedDraftFields | null | undefined,
+): CarriedDraftFields {
+  const { draft_options, unknown_fields } = source ?? {};
+
+  return {
+    ...(draft_options && Object.keys(draft_options).length > 0
+      ? { draft_options }
+      : {}),
+    ...(unknown_fields && Object.keys(unknown_fields).length > 0
+      ? { unknown_fields }
+      : {}),
+  };
+}
+
+function read_unresolved(
+  record: Record<string, unknown>,
+  usable: DraftSendOptions,
+): unknown[] {
+  const stored = record.draft_options;
+  const block = is_plain_record(stored) ? stored : {};
+  const entries: unknown[] = Array.isArray(block.unresolved)
+    ? [...block.unresolved]
+    : [];
+  const add_unusable = (raw: unknown, is_usable: boolean, entry: string) => {
+    if (raw === undefined || raw === null || is_usable) return;
+    if (!entries.includes(entry)) entries.push(entry);
+  };
+
+  add_unusable(stored, is_plain_record(stored), OPTIONS_UNAVAILABLE);
+  add_unusable(
+    block.force_pgp,
+    typeof block.force_pgp === "boolean",
+    OPTIONS_UNAVAILABLE,
+  );
+  if (block.unresolved !== undefined && !Array.isArray(block.unresolved)) {
+    add_unusable(true, false, OPTIONS_UNAVAILABLE);
+  }
+  add_unusable(
+    record.message_expires_at,
+    Boolean(usable.message_expires_at),
+    EXPIRY_UNUSABLE,
+  );
+  add_unusable(
+    record.message_password,
+    Boolean(usable.message_password),
+    PASSWORD_MISSING,
+  );
+
+  return entries;
+}
+
+function build_options_block(
+  other: Record<string, unknown>,
+  force_pgp: boolean,
+  scheduled_at: Date | null,
+  unresolved: readonly unknown[],
+): DraftOptionsBlock {
+  return {
+    ...other,
+    ...(force_pgp ? { force_pgp: true as const } : {}),
+    ...(scheduled_at ? { scheduled_at: scheduled_at.toISOString() } : {}),
+    ...(unresolved.length > 0 ? { unresolved: [...unresolved] } : {}),
+  };
+}
+
+function other_block_fields(
+  block: Record<string, unknown> | undefined,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(block ?? {}).filter(
+      ([key]) =>
+        key !== "force_pgp" && key !== "scheduled_at" && key !== "unresolved",
+    ),
   );
 }
 
-export function compose_options_from_draft(source: {
-  message_expires_at?: unknown;
-  message_password?: unknown;
-}): ComposeSendOptions {
+export function parse_draft_send_options(
+  record: Record<string, unknown>,
+  known_keys: ReadonlySet<string>,
+): DraftSendOptions {
+  const usable = to_draft_send_options(
+    record.message_expires_at,
+    record.message_password,
+  );
+  const stored = is_plain_record(record.draft_options)
+    ? record.draft_options
+    : undefined;
+
+  return {
+    ...usable,
+    ...carried_draft_fields({
+      draft_options: build_options_block(
+        other_block_fields(stored),
+        stored?.force_pgp === true,
+        typeof stored?.scheduled_at === "string"
+          ? parse_expiry_date(stored.scheduled_at)
+          : null,
+        read_unresolved(record, usable),
+      ),
+      unknown_fields: Object.fromEntries(
+        Object.entries(record).filter(
+          ([key]) =>
+            !known_keys.has(key) &&
+            key !== "message_expires_at" &&
+            key !== "message_password" &&
+            key !== "draft_options",
+        ),
+      ),
+    }),
+  };
+}
+
+export function serialize_draft_content(
+  content: CarriedDraftFields & object,
+): Record<string, unknown> {
+  const { unknown_fields, draft_options, ...known } = content;
+
+  return {
+    ...unknown_fields,
+    ...known,
+    ...carried_draft_fields({ draft_options }),
+  };
+}
+
+export function with_draft_controls(
+  carried: CarriedDraftFields | null | undefined,
+  controls: { force_pgp: boolean; scheduled_at: Date | null | undefined },
+): CarriedDraftFields {
+  const block = carried?.draft_options;
+
+  return carried_draft_fields({
+    draft_options: build_options_block(
+      other_block_fields(block),
+      controls.force_pgp,
+      parse_expiry_date(controls.scheduled_at),
+      block?.unresolved ?? [],
+    ),
+    unknown_fields: carried?.unknown_fields,
+  });
+}
+
+export function draft_schedule_time(
+  source: CarriedDraftFields | null | undefined,
+): Date | null {
+  return parse_expiry_date(source?.draft_options?.scheduled_at);
+}
+
+export function unresolved_draft_options(
+  source: CarriedDraftFields | null | undefined,
+): readonly unknown[] {
+  return source?.draft_options?.unresolved ?? [];
+}
+
+export function without_unresolved_options(
+  source: CarriedDraftFields,
+  cleared?: string,
+): CarriedDraftFields {
+  const { unresolved, ...block } = source.draft_options ?? {};
+  const remaining =
+    cleared === undefined
+      ? []
+      : (unresolved ?? []).filter((entry) => entry !== cleared);
+
+  if (remaining.length === (unresolved ?? []).length) return source;
+
+  return carried_draft_fields({
+    draft_options:
+      remaining.length > 0 ? { ...block, unresolved: remaining } : block,
+    unknown_fields: source.unknown_fields,
+  });
+}
+
+export function unresolved_option_kinds(
+  unresolved: readonly unknown[],
+): DraftOptionKinds {
+  return {
+    expiry: unresolved.some((entry) => entry !== PASSWORD_MISSING),
+    password: unresolved.some((entry) => entry !== EXPIRY_UNUSABLE),
+  };
+}
+
+export function read_draft_send_options(
+  source: CarriedDraftFields & {
+    message_expires_at?: unknown;
+    message_password?: unknown;
+  },
+): DraftSendOptions {
+  return {
+    ...to_draft_send_options(
+      source.message_expires_at,
+      source.message_password,
+    ),
+    ...carried_draft_fields(source),
+  };
+}
+
+export function compose_options_from_draft(
+  source: CarriedDraftFields & {
+    message_expires_at?: unknown;
+    message_password?: unknown;
+  },
+): ComposeSendOptions {
   const options = read_draft_send_options(source);
 
   return {
@@ -85,6 +294,7 @@ export function compose_options_from_draft(source: {
     ...(options.message_password
       ? { expiry_password: options.message_password }
       : {}),
+    ...carried_draft_fields(options),
   };
 }
 

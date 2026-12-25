@@ -24,7 +24,8 @@ import { api_client, type ApiResponse, type ApiErrorCode } from "./client";
 import { upload_timeout_ms } from "./upload_timeout";
 import { draft_save_refused } from "@/services/compose_owner";
 import {
-  read_draft_send_options,
+  parse_draft_send_options,
+  serialize_draft_content,
   type DraftSendOptions,
 } from "@/services/draft_send_options";
 import { is_session_failure, with_session_recovery } from "./session_recovery";
@@ -328,7 +329,9 @@ async function encrypt_content(
     (await account_data_write_key(DRAFT_KEY_VERSION)) ??
     (await derive_draft_encryption_key(with_identity_key(vault)));
   const nonce = crypto.getRandomValues(new Uint8Array(NONCE_LENGTH));
-  const plaintext = new TextEncoder().encode(JSON.stringify(content));
+  const plaintext = new TextEncoder().encode(
+    JSON.stringify(serialize_draft_content(content)),
+  );
 
   let ciphertext: ArrayBuffer;
 
@@ -384,6 +387,25 @@ function first_string(record: Record<string, unknown>, keys: string[]): string {
   return "";
 }
 
+const KNOWN_DRAFT_KEYS: ReadonlySet<string> = new Set([
+  "to_recipients",
+  "to",
+  "cc_recipients",
+  "cc",
+  "bcc_recipients",
+  "bcc",
+  "subject",
+  "message",
+  "body_html",
+  "html_body",
+  "body_text",
+  "text_body",
+  "from_email",
+  "from",
+  "attachments",
+  "is_plain_text",
+]);
+
 export function normalize_draft_content(parsed: unknown): DraftContent {
   const record = (parsed && typeof parsed === "object" ? parsed : {}) as Record<
     string,
@@ -414,7 +436,7 @@ export function normalize_draft_content(parsed: unknown): DraftContent {
       ? (record.attachments as DraftAttachmentData[])
       : undefined,
     is_plain_text: record.is_plain_text === true ? true : undefined,
-    ...read_draft_send_options(record),
+    ...parse_draft_send_options(record, KNOWN_DRAFT_KEYS),
   };
 }
 

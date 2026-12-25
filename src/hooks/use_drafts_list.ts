@@ -20,6 +20,7 @@
 //
 import { report_refresh } from "@/services/inbox_refresh";
 import type { InboxEmail, MailItemType } from "@/types/email";
+import type { CarriedDraftFields } from "@/services/draft_send_options";
 
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 
@@ -110,7 +111,7 @@ const DRAFT_CATEGORY_STYLE =
 
 let drafts_cache: DraftListItem[] | null = null;
 
-export interface DraftListItem extends InboxEmail {
+export interface DraftListItem extends InboxEmail, CarriedDraftFields {
   version: number;
   draft_type: string;
   reply_to_id?: string;
@@ -202,6 +203,8 @@ function transform_draft(
     is_plain_text: draft.content.is_plain_text,
     message_expires_at: draft.content.message_expires_at,
     message_password: draft.content.message_password,
+    draft_options: draft.content.draft_options,
+    unknown_fields: draft.content.unknown_fields,
     draft_subject: draft.is_undecryptable ? "" : draft.content.subject || "",
     is_undecryptable: draft.is_undecryptable,
   };
@@ -764,6 +767,8 @@ export function use_drafts_list(is_active: boolean): UseDraftsListReturn {
             is_plain_text: detail.is_plain_text,
             message_expires_at: detail.message_expires_at,
             message_password: detail.message_password,
+            draft_options: detail.draft_options,
+            unknown_fields: detail.unknown_fields,
           };
         }),
       );
