@@ -979,6 +979,11 @@ export const zh_CN = {
     draft_options_send_expiry:
       "此草稿保存时设有有效期，但此副本中没有该设置。如需保留，请取消并重新设置。",
     draft_options_send_confirm: "不带选项发送",
+    draft_files_missing:
+      "此草稿中的部分文件无法加载或保存。发送前，请检查所需文件是否已添加为附件。",
+    draft_files_send_title: "要在缺少这些文件的情况下发送吗？",
+    draft_files_options_send_title: "要在没有这些选项和文件的情况下发送吗？",
+    draft_files_send_confirm: "不带这些内容发送",
     scheduled_no_expiry:
       "定时邮件暂时不支持设置有效期。请立即发送，或删除有效期后再定时发送。",
     scheduled_too_far_ahead:

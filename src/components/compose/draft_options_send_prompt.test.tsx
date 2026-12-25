@@ -18,7 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { DraftOptionsPromptHandler } from "@/services/draft_options_consent";
+import type {
+  DraftOptionsPromptHandler,
+  DraftSendQuestion,
+} from "@/services/draft_options_consent";
 
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -50,9 +53,17 @@ let container: HTMLDivElement;
 let root: Root;
 let answer: Promise<boolean>;
 
-async function ask(expiry: boolean, password: boolean): Promise<string> {
+async function ask(
+  expiry: boolean,
+  password: boolean,
+  files: Pick<DraftSendQuestion, "attachments"> = {},
+): Promise<string> {
   await act(async () => {
-    answer = (h.handler as DraftOptionsPromptHandler)({ expiry, password });
+    answer = (h.handler as DraftOptionsPromptHandler)({
+      expiry,
+      password,
+      ...files,
+    });
   });
 
   return document.body.textContent ?? "";
@@ -87,6 +98,28 @@ describe("the prompt before a draft is sent without its options", () => {
 
     expect(text).toContain(en.common.draft_options_send_title);
     expect(text).toContain(message);
+  });
+
+  it("names missing files without the options", async () => {
+    const text = await ask(false, false, { attachments: true });
+
+    expect(text).toContain(en.common.draft_files_send_title);
+    expect(text).toContain(en.common.draft_files_missing);
+    expect(text).not.toContain(en.common.draft_options_send_expiry);
+
+    await press(en.common.draft_files_send_confirm);
+    await expect(answer).resolves.toBe(true);
+  });
+
+  it("names missing files and options together", async () => {
+    const text = await ask(false, true, { attachments: true });
+
+    expect(text).toContain(en.common.draft_files_options_send_title);
+    expect(text).toContain(en.common.draft_options_send_password);
+    expect(text).toContain(en.common.draft_files_missing);
+
+    await press("Cancel");
+    await expect(answer).resolves.toBe(false);
   });
 
   it("returns the answer", async () => {

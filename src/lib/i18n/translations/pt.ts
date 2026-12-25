@@ -1021,6 +1021,11 @@ export const pt = {
     draft_options_send_expiry:
       "Este rascunho foi guardado com uma data de expiração, mas não está nesta cópia. Para a manter, cancele e defina-a novamente.",
     draft_options_send_confirm: "Enviar sem opções",
+    draft_files_missing:
+      "Não foi possível carregar ou guardar alguns ficheiros deste rascunho. Antes de enviar, verifique se os ficheiros de que precisa estão anexados.",
+    draft_files_send_title: "Enviar sem os ficheiros em falta?",
+    draft_files_options_send_title: "Enviar sem estas opções e ficheiros?",
+    draft_files_send_confirm: "Enviar sem eles",
     scheduled_no_expiry:
       "Os e-mails agendados ainda não suportam expiração. Envie agora ou remova a expiração para agendar.",
     scheduled_too_far_ahead:

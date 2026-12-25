@@ -413,6 +413,29 @@ describe("inline replies stay with the account that opened them", () => {
       expect(mocked_send).toHaveBeenCalledTimes(1);
     });
 
+    it("holds a quick reply with missing files", async () => {
+      const prompt = vi.fn(async () => false);
+
+      set_draft_options_prompt_handler(prompt);
+      await render_section(
+        vi.fn(),
+        carried_draft({ unresolved: ["attachments_missing"] }),
+      );
+      await type_text("a quick reply");
+      await click_send();
+
+      expect(prompt.mock.calls).toEqual([
+        [{ expiry: false, password: false, attachments: true }],
+      ]);
+      expect(mocked_send).not.toHaveBeenCalled();
+
+      prompt.mockResolvedValue(true);
+      await click_send();
+
+      expect(prompt).toHaveBeenCalledTimes(2);
+      expect(mocked_send).toHaveBeenCalledTimes(1);
+    });
+
     it("saves every field again", async () => {
       const draft_options: DraftOptionsBlock = {
         other_option: 1,

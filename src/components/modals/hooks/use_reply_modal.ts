@@ -156,6 +156,7 @@ import {
   with_draft_controls,
 } from "@/services/draft_send_options";
 import {
+  clear_confirmed_entries,
   confirm_missing_draft_options,
   is_same_draft_content,
   needs_draft_options_check,
@@ -615,12 +616,15 @@ export function use_reply_modal(props: UseReplyModalProps) {
         return false;
       }
 
-      clear_unresolved();
+      clear_confirmed_entries(check, clear_unresolved);
       flush_typed_text();
 
       if (commit_typed_recipients_ref.current()) return false;
 
-      if (is_same_draft_content(content, reply_content_ref.current)) {
+      if (
+        is_same_draft_content(content, reply_content_ref.current) &&
+        unresolved_draft_options(current_draft_fields()).length === 0
+      ) {
         return true;
       }
 
@@ -647,7 +651,13 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
       return false;
     },
-    [clear_unresolved, flush_typed_text, from_mismatch_ack_ref, t],
+    [
+      current_draft_fields,
+      clear_unresolved,
+      flush_typed_text,
+      from_mismatch_ack_ref,
+      t,
+    ],
   );
 
   const handle_send = useCallback(async () => {

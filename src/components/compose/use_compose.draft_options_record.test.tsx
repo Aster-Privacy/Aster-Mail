@@ -44,7 +44,7 @@ const mocks = vi.hoisted(() => ({
     scheduled_time?: Date | null;
     pgp_state?: [boolean | null, (value: boolean | null) => void];
     current_draft_fields?: () => CarriedDraftFields;
-    clear_unresolved?: () => void;
+    clear_unresolved?: (cleared?: string) => void;
   } | null,
   toast: vi.fn(),
   store: new Map<string, unknown>(),
@@ -431,6 +431,49 @@ describe("draft fields that travel with a reopened draft", () => {
       force_pgp: true,
       scheduled_at,
     });
+  });
+
+  it("keeps the entry for missing files until it is confirmed by name", async () => {
+    const saved_entries = () =>
+      mocks.save_draft.mock.calls.at(-1)?.[1].draft_options?.unresolved;
+
+    await open(
+      saved_draft({
+        id: "flow-files",
+        draft_options: {
+          unresolved: ["options_unavailable", "attachments_missing"],
+        },
+      }),
+    );
+    await act(async () => {
+      compose.set_expires_at(null);
+      compose.set_expiry_password(null);
+      mocks.send_options?.clear_unresolved?.();
+    });
+    await wait_for_autosave();
+
+    expect(unresolved_now()).toEqual(["attachments_missing"]);
+    expect(saved_entries()).toEqual(["attachments_missing"]);
+
+    await act(async () =>
+      mocks.send_options?.clear_unresolved?.("attachments_missing"),
+    );
+    await wait_for_autosave();
+
+    expect(saved_entries()).toBeUndefined();
+  });
+
+  it("shows the notice for missing files only", async () => {
+    await open(
+      saved_draft({
+        id: "flow-files-notice",
+        draft_options: { unresolved: ["attachments_missing"] },
+      }),
+    );
+
+    expect(mocks.toast.mock.calls).toEqual([
+      ["common.draft_files_missing", "warning", 8000],
+    ]);
   });
 
   it("does not send by itself when the schedule time passed", async () => {

@@ -101,6 +101,7 @@ import {
   type CarriedDraftFields,
 } from "@/services/draft_send_options";
 import {
+  clear_confirmed_entries,
   confirm_missing_draft_options,
   is_same_draft_content,
   needs_draft_options_check,
@@ -156,7 +157,7 @@ export interface UseComposeSendOptions {
     React.Dispatch<React.SetStateAction<boolean | null>>,
   ];
   current_draft_fields?: () => CarriedDraftFields;
-  clear_unresolved?: () => void;
+  clear_unresolved?: (cleared?: string) => void;
   edit_draft?: EditDraftData | null;
   session_storage_key: string;
   enable_offline_queue?: boolean;
@@ -438,12 +439,15 @@ export function use_compose_send({
         return false;
       }
 
-      clear_unresolved?.();
+      if (clear_unresolved) clear_confirmed_entries(check, clear_unresolved);
       flush_input?.();
 
       if (flush_recipients?.()) return false;
 
-      if (is_same_draft_content(content, draft_content_ref.current)) {
+      if (
+        is_same_draft_content(content, draft_content_ref.current) &&
+        unresolved_draft_options(current_draft_fields?.()).length === 0
+      ) {
         return true;
       }
 
@@ -465,7 +469,14 @@ export function use_compose_send({
 
       return false;
     },
-    [draft_context_id_ref, clear_unresolved, flush_input, flush_recipients, t],
+    [
+      draft_context_id_ref,
+      current_draft_fields,
+      clear_unresolved,
+      flush_input,
+      flush_recipients,
+      t,
+    ],
   );
 
   const handle_send = useCallback(async () => {

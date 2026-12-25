@@ -25,6 +25,8 @@ import {
   recall_draft_options,
 } from "./draft_options_record";
 import {
+  ATTACHMENTS_MISSING,
+  has_missing_attachments,
   has_option_kinds,
   join_option_kinds,
   unresolved_option_kinds,
@@ -34,8 +36,12 @@ import {
 const LOOKUP_TIMEOUT_MS = 1500;
 const NO_KINDS: DraftOptionKinds = { expiry: false, password: false };
 
+export interface DraftSendQuestion extends DraftOptionKinds {
+  attachments?: true;
+}
+
 export type DraftOptionsPromptHandler = (
-  missing: DraftOptionKinds,
+  missing: DraftSendQuestion,
 ) => Promise<boolean>;
 
 export interface DraftOptionsSend {
@@ -80,6 +86,17 @@ export function with_agreed_options(
   if (agreed?.draft_id !== draft_id) return known;
 
   return join_option_kinds(known ?? NO_KINDS, agreed.kinds);
+}
+
+export function clear_confirmed_entries(
+  send: DraftOptionsSend,
+  clear_unresolved: (cleared?: string) => void,
+): void {
+  clear_unresolved();
+
+  if (has_missing_attachments(send.unresolved ?? [])) {
+    clear_unresolved(ATTACHMENTS_MISSING);
+  }
 }
 
 export function needs_draft_options_check(send: DraftOptionsSend): boolean {
@@ -131,13 +148,17 @@ export async function confirm_missing_draft_options(
   send: DraftOptionsSend,
 ): Promise<boolean> {
   const looked_up = send.draft_id ? await look_up_missing(send) : NO_KINDS;
+  const unresolved = send.unresolved ?? [];
   const missing = join_option_kinds(
     without_option_kinds(looked_up, send.known ?? NO_KINDS),
-    unresolved_option_kinds(send.unresolved ?? []),
+    unresolved_option_kinds(unresolved),
   );
+  const question: DraftSendQuestion = has_missing_attachments(unresolved)
+    ? { ...missing, attachments: true }
+    : missing;
 
-  if (!has_option_kinds(missing)) return true;
-  if (!prompt_handler || !(await prompt_handler(missing))) return false;
+  if (!has_option_kinds(missing) && !question.attachments) return true;
+  if (!prompt_handler || !(await prompt_handler(question))) return false;
 
   send.on_agreed?.(missing);
 

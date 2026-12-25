@@ -18,15 +18,24 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { DraftOptionKinds } from "@/services/draft_send_options";
+import type { DraftSendQuestion } from "@/services/draft_options_consent";
 
 import { useEffect, useRef, useState } from "react";
 
 import { ConfirmModal } from "@/components/email/inbox/inbox_confirmation_dialog";
 import { use_i18n } from "@/lib/i18n/context";
 import { set_draft_options_prompt_handler } from "@/services/draft_options_consent";
+import { has_option_kinds } from "@/services/draft_send_options";
 
-function message_key(missing: DraftOptionKinds) {
+function title_key(missing: DraftSendQuestion) {
+  if (!missing.attachments) return "common.draft_options_send_title" as const;
+
+  return has_option_kinds(missing)
+    ? ("common.draft_files_options_send_title" as const)
+    : ("common.draft_files_send_title" as const);
+}
+
+function message_key(missing: DraftSendQuestion) {
   if (missing.expiry && missing.password) {
     return "common.draft_options_send_both" as const;
   }
@@ -38,7 +47,7 @@ function message_key(missing: DraftOptionKinds) {
 
 export function DraftOptionsSendPrompt(): React.ReactElement {
   const { t } = use_i18n();
-  const [missing, set_missing] = useState<DraftOptionKinds>({
+  const [missing, set_missing] = useState<DraftSendQuestion>({
     expiry: true,
     password: true,
   });
@@ -74,15 +83,30 @@ export function DraftOptionsSendPrompt(): React.ReactElement {
   return (
     <ConfirmModal
       hide_dont_ask
-      confirm_text={t("common.draft_options_send_confirm")}
+      confirm_text={t(
+        missing.attachments
+          ? "common.draft_files_send_confirm"
+          : "common.draft_options_send_confirm",
+      )}
       confirm_variant="destructive"
-      description={t(message_key(missing))}
+      description={
+        <>
+          {has_option_kinds(missing) && t(message_key(missing))}
+          {missing.attachments && (
+            <span
+              className={has_option_kinds(missing) ? "mt-2 block" : undefined}
+            >
+              {t("common.draft_files_missing")}
+            </span>
+          )}
+        </>
+      }
       dont_ask={false}
       on_cancel={() => settle(false)}
       on_confirm={() => settle(true)}
       on_dont_ask_change={() => {}}
       show={is_open}
-      title={t("common.draft_options_send_title")}
+      title={t(title_key(missing))}
     />
   );
 }

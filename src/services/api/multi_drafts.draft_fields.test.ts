@@ -196,6 +196,20 @@ describe("the shared draft examples", () => {
     });
   });
 
+  it("keeps the entry for missing files through another save", async () => {
+    const stored = {
+      ...plain,
+      draft_options: { unresolved: ["attachments_missing", "newer_entry"] },
+    };
+    const saved = await save_again(stored);
+
+    expect(saved).toEqual(stored);
+    expect(unresolved_in(saved)).toEqual([
+      "attachments_missing",
+      "newer_entry",
+    ]);
+  });
+
   it("reads the options of the full example", () => {
     const content = normalize_draft_content(examples.all_fields);
 

@@ -1126,6 +1126,12 @@ export const nl = {
     draft_options_send_expiry:
       "Dit concept is opgeslagen met een vervaldatum, maar die staat niet in deze kopie. Als je die wilt behouden, annuleer je en stel je die opnieuw in.",
     draft_options_send_confirm: "Verzenden zonder opties",
+    draft_files_missing:
+      "Sommige bestanden uit dit concept konden niet worden geladen of opgeslagen. Controleer voordat je verzendt of de bestanden die je nodig hebt zijn bijgevoegd.",
+    draft_files_send_title: "Verzenden zonder de ontbrekende bestanden?",
+    draft_files_options_send_title:
+      "Verzenden zonder deze opties en bestanden?",
+    draft_files_send_confirm: "Zonder deze verzenden",
     scheduled_no_expiry:
       "Geplande e-mails kunnen nog geen vervaldatum hebben. Verstuur nu of verwijder de vervaldatum om te plannen.",
     scheduled_too_far_ahead:

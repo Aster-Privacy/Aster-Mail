@@ -46,6 +46,11 @@ const common_id_additional = {
   draft_options_send_expiry:
     "Draf ini disimpan dengan waktu kedaluwarsa, tetapi waktu itu tidak ada di salinan ini. Untuk mempertahankannya, batalkan dan atur kembali.",
   draft_options_send_confirm: "Kirim tanpa opsi",
+  draft_files_missing:
+    "Beberapa file dari draf ini tidak dapat dimuat atau disimpan. Sebelum mengirim, pastikan file yang Anda perlukan sudah dilampirkan.",
+  draft_files_send_title: "Kirim tanpa file yang hilang?",
+  draft_files_options_send_title: "Kirim tanpa opsi dan file ini?",
+  draft_files_send_confirm: "Kirim tanpa semua itu",
   aster_domains: "Aster Domains",
   image_processing_failed:
     "Gambar ini tidak dapat diproses. Coba gunakan file lain.",

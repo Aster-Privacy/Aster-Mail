@@ -1034,6 +1034,11 @@ export const de = {
     draft_options_send_expiry:
       "Dieser Entwurf wurde mit einem Ablaufdatum gespeichert, aber es fehlt in dieser Kopie. Um es beizubehalten, brechen Sie ab und legen Sie es erneut fest.",
     draft_options_send_confirm: "Ohne Optionen senden",
+    draft_files_missing:
+      "Einige Dateien aus diesem Entwurf konnten nicht geladen oder gespeichert werden. Prüfen Sie vor dem Senden, ob die benötigten Dateien angehängt sind.",
+    draft_files_send_title: "Ohne die fehlenden Dateien senden?",
+    draft_files_options_send_title: "Ohne diese Optionen und Dateien senden?",
+    draft_files_send_confirm: "Ohne sie senden",
     scheduled_no_expiry:
       "Geplante E-Mails können noch kein Ablaufdatum haben. Senden Sie jetzt oder entfernen Sie das Ablaufdatum, um sie zu planen.",
     scheduled_too_far_ahead:

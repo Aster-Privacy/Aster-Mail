@@ -2410,6 +2410,10 @@ export interface CommonTranslations {
   draft_options_send_password: string;
   draft_options_send_expiry: string;
   draft_options_send_confirm: string;
+  draft_files_missing: string;
+  draft_files_send_title: string;
+  draft_files_options_send_title: string;
+  draft_files_send_confirm: string;
   scheduled_no_expiry: string;
   scheduled_too_far_ahead: string;
   scheduled_requires_encryption: string;

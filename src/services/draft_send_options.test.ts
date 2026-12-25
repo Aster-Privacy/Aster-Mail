@@ -25,6 +25,7 @@ import {
   draft_schedule_time,
   draft_send_options_signature,
   has_expiry_passed,
+  has_missing_attachments,
   parse_expiry_date,
   read_draft_send_options,
   to_draft_send_options,
@@ -138,6 +139,38 @@ describe("carried draft fields", () => {
       draft_options: { other: 1 },
       unknown_fields: { extra: "kept" },
     });
+  });
+
+  it("clears missing files only when they are named", () => {
+    const held = {
+      draft_options: {
+        other: 1,
+        unresolved: ["options_unavailable", "attachments_missing", "newer"],
+      },
+    };
+
+    expect(without_unresolved_options(held).draft_options).toEqual({
+      other: 1,
+      unresolved: ["attachments_missing"],
+    });
+    expect(
+      without_unresolved_options(held, "expiry_unusable").draft_options,
+    ).toEqual(held.draft_options);
+    expect(
+      without_unresolved_options(held, "attachments_missing").draft_options,
+    ).toEqual({ other: 1, unresolved: ["options_unavailable", "newer"] });
+  });
+
+  it("does not count missing files as an expiry or a password", () => {
+    expect(unresolved_option_kinds(["attachments_missing"])).toEqual({
+      expiry: false,
+      password: false,
+    });
+    expect(
+      unresolved_option_kinds(["attachments_missing", "password_missing"]),
+    ).toEqual({ expiry: false, password: true });
+    expect(has_missing_attachments(["attachments_missing"])).toBe(true);
+    expect(has_missing_attachments(["newer_entry"])).toBe(false);
   });
 
   it("asks about both options for an entry it does not know", () => {

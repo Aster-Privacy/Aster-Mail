@@ -33,6 +33,7 @@ vi.mock("./draft_options_record", () => ({
 }));
 
 import {
+  clear_confirmed_entries,
   confirm_missing_draft_options,
   is_same_draft_content,
   needs_draft_options_check,
@@ -260,6 +261,41 @@ describe("sending a draft with unresolved options", () => {
     ).toBe(true);
     expect(mocks.find_missing).not.toHaveBeenCalled();
     expect(prompt).toHaveBeenCalledWith(BOTH);
+  });
+
+  it.each([
+    ["alone", ["attachments_missing"], { ...NONE, attachments: true }],
+    [
+      "with a missing password",
+      ["attachments_missing", "password_missing"],
+      { ...PASSWORD_ONLY, attachments: true },
+    ],
+  ])("asks once about missing files %s", async (_label, unresolved, asked) => {
+    const held = { ...send, known: BOTH, unresolved };
+
+    prompt.mockResolvedValue(false);
+
+    expect(needs_draft_options_check(held)).toBe(true);
+    expect(await confirm_missing_draft_options(held)).toBe(false);
+    expect(prompt.mock.calls).toEqual([[asked]]);
+
+    prompt.mockResolvedValue(true);
+
+    expect(await confirm_missing_draft_options(held)).toBe(true);
+  });
+
+  it("clears missing files only when the question named them", () => {
+    const clear = vi.fn();
+
+    clear_confirmed_entries({ ...send, unresolved: ["newer_entry"] }, clear);
+    expect(clear.mock.calls).toEqual([[]]);
+
+    clear.mockClear();
+    clear_confirmed_entries(
+      { ...send, unresolved: ["attachments_missing"] },
+      clear,
+    );
+    expect(clear.mock.calls).toEqual([[], ["attachments_missing"]]);
   });
 
   it("does not hold an empty list", () => {

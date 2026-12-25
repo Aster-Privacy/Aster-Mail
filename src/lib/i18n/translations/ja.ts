@@ -1175,6 +1175,12 @@ export const ja = {
     draft_options_send_expiry:
       "この下書きは有効期限付きで保存されましたが、このコピーには含まれていません。維持するには、キャンセルしてもう一度設定してください。",
     draft_options_send_confirm: "オプションなしで送信",
+    draft_files_missing:
+      "この下書きの一部のファイルを読み込めなかったか、保存できませんでした。送信する前に、必要なファイルが添付されていることを確認してください。",
+    draft_files_send_title: "見つからないファイルなしで送信しますか？",
+    draft_files_options_send_title:
+      "これらのオプションとファイルなしで送信しますか？",
+    draft_files_send_confirm: "含めずに送信",
     scheduled_no_expiry:
       "予約送信のメールはまだ有効期限を設定できません。すぐに送信するか、有効期限を削除して予約してください。",
     scheduled_too_far_ahead:

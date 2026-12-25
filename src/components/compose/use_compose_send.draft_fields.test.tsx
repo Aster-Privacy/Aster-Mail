@@ -148,8 +148,8 @@ let root: Root;
 let hook: UseComposeSendReturn;
 let options: UseComposeSendOptions;
 let fields: CarriedDraftFields;
-const clear_unresolved = vi.fn(() => {
-  fields = without_unresolved_options(fields);
+const clear_unresolved = vi.fn((cleared?: string) => {
+  fields = without_unresolved_options(fields, cleared);
 });
 
 function Probe() {
@@ -293,6 +293,121 @@ describe("a draft with an unresolved entry", () => {
 
     expect(prompt).toHaveBeenLastCalledWith({ expiry: false, password: true });
     expect(mocks.send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a draft with missing files", () => {
+  const FILES = { ...NO_KINDS, attachments: true };
+
+  beforeEach(() => {
+    fields = {
+      draft_options: { other_option: 1, unresolved: ["attachments_missing"] },
+    };
+  });
+
+  it.each([[false], [true]])(
+    "is held until the person confirms, scheduled: %s",
+    async (is_scheduled) => {
+      const sent = is_scheduled ? mocks.schedule : mocks.send;
+      const press = () =>
+        act(async () =>
+          is_scheduled ? hook.handle_scheduled_send() : hook.handle_send(),
+        );
+
+      if (is_scheduled) options.scheduled_time = scheduled_time;
+      await render();
+      await press();
+
+      expect(prompt.mock.calls).toEqual([[FILES]]);
+      expect(sent).not.toHaveBeenCalled();
+      expect(fields.draft_options?.unresolved).toEqual(["attachments_missing"]);
+
+      prompt.mockResolvedValue(true);
+      await press();
+
+      expect(sent).toHaveBeenCalledTimes(1);
+      expect(fields.draft_options).toEqual({ other_option: 1 });
+    },
+  );
+
+  it("is still held after a file is added", async () => {
+    await render();
+    options = {
+      ...options,
+      attachments: [
+        {
+          id: "file-1",
+          name: "notes.txt",
+          size: "5 B",
+          size_bytes: 5,
+          mime_type: "text/plain",
+          data: new ArrayBuffer(5),
+        },
+      ],
+    };
+    await render();
+    await act(async () => hook.handle_send());
+
+    expect(prompt.mock.calls).toEqual([[FILES]]);
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+
+  it("asks about files and options together", async () => {
+    const unresolved = ["password_missing", "attachments_missing"];
+
+    fields = { draft_options: { unresolved } };
+    await render();
+    await act(async () => hook.handle_send());
+
+    expect(prompt.mock.calls).toEqual([
+      [{ expiry: false, password: true, attachments: true }],
+    ]);
+    expect(mocks.send).not.toHaveBeenCalled();
+    expect(fields.draft_options?.unresolved).toEqual(unresolved);
+
+    prompt.mockResolvedValue(true);
+    await act(async () => hook.handle_send());
+
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+    expect(fields.draft_options?.unresolved).toBeUndefined();
+  });
+
+  it("asks once when the text changes before the person agrees", async () => {
+    prompt.mockImplementation(async () => {
+      options = { ...options, message: "Hello again" };
+      flushSync(() => root.render(<Probe />));
+
+      return true;
+    });
+    await render();
+    await act(async () => hook.handle_send());
+
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(mocks.send.mock.calls[0][1])).toContain(
+      "Hello again",
+    );
+    expect(fields.draft_options?.unresolved).toBeUndefined();
+  });
+
+  it("stays held when only the options were confirmed", async () => {
+    fields = { draft_options: { unresolved: ["password_missing"] } };
+    prompt.mockImplementationOnce(async () => {
+      fields = {
+        draft_options: {
+          unresolved: ["password_missing", "attachments_missing"],
+        },
+      };
+
+      return true;
+    });
+    await render();
+    await act(async () => hook.handle_send());
+
+    expect(prompt).toHaveBeenCalledTimes(2);
+    expect(prompt).toHaveBeenLastCalledWith(FILES);
+    expect(mocks.send).not.toHaveBeenCalled();
+    expect(fields.draft_options?.unresolved).toEqual(["attachments_missing"]);
   });
 });
 

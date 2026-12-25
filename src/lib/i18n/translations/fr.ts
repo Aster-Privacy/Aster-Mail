@@ -1158,6 +1158,12 @@ export const fr = {
     draft_options_send_expiry:
       "Ce brouillon a été enregistré avec une date d’expiration, mais elle ne figure pas dans cette copie. Pour la conserver, annulez et définissez-la à nouveau.",
     draft_options_send_confirm: "Envoyer sans options",
+    draft_files_missing:
+      "Certains fichiers de ce brouillon n’ont pas pu être chargés ou enregistrés. Avant l’envoi, vérifiez que les fichiers dont vous avez besoin sont joints.",
+    draft_files_send_title: "Envoyer sans les fichiers manquants ?",
+    draft_files_options_send_title:
+      "Envoyer sans ces options et ces fichiers ?",
+    draft_files_send_confirm: "Envoyer sans ces éléments",
     scheduled_no_expiry:
       "Les messages programmés ne prennent pas encore en charge l’expiration. Envoyez-le maintenant ou retirez l’expiration pour le programmer.",
     scheduled_too_far_ahead:

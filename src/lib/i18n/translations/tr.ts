@@ -1125,6 +1125,12 @@ export const tr = {
     draft_options_send_expiry:
       "Bu taslak bir süre sonuyla kaydedildi, ancak süre sonu bu kopyada yok. Korumak için iptal et ve yeniden ayarla.",
     draft_options_send_confirm: "Seçenekler olmadan gönder",
+    draft_files_missing:
+      "Bu taslaktaki bazı dosyalar yüklenemedi veya kaydedilemedi. Göndermeden önce ihtiyacın olan dosyaların ekli olduğunu kontrol et.",
+    draft_files_send_title: "Eksik dosyalar olmadan gönderilsin mi?",
+    draft_files_options_send_title:
+      "Bu seçenekler ve dosyalar olmadan gönderilsin mi?",
+    draft_files_send_confirm: "Bunlar olmadan gönder",
     scheduled_no_expiry:
       "Zamanlanmış e-postalar henüz süre sonu kullanamaz. Şimdi gönder ya da zamanlamak için süre sonunu kaldır.",
     scheduled_too_far_ahead:

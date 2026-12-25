@@ -1149,6 +1149,11 @@ export const pl = {
     draft_options_send_expiry:
       "Ta wersja robocza została zapisana z datą wygaśnięcia, ale nie ma jej w tej kopii. Aby ją zachować, anuluj i ustaw ją ponownie.",
     draft_options_send_confirm: "Wyślij bez opcji",
+    draft_files_missing:
+      "Nie udało się wczytać lub zapisać niektórych plików z tej wersji roboczej. Przed wysłaniem sprawdź, czy potrzebne pliki są załączone.",
+    draft_files_send_title: "Wysłać bez brakujących plików?",
+    draft_files_options_send_title: "Wysłać bez tych opcji i plików?",
+    draft_files_send_confirm: "Wyślij bez nich",
     scheduled_no_expiry:
       "Zaplanowane wiadomości nie obsługują jeszcze wygasania. Wyślij teraz albo usuń wygasanie, aby zaplanować wiadomość.",
     scheduled_too_far_ahead:

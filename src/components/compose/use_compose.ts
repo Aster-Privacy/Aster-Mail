@@ -140,11 +140,13 @@ import {
   draft_schedule_time,
   EXPIRY_UNUSABLE,
   has_expiry_passed,
+  has_missing_attachments,
   has_option_kinds,
   parse_expiry_date,
   PASSWORD_MISSING,
   to_draft_send_options,
   unresolved_draft_options,
+  unresolved_option_kinds,
   with_draft_controls,
 } from "@/services/draft_send_options";
 import { open_draft_options } from "@/services/draft_options_record";
@@ -1210,8 +1212,14 @@ export function use_compose({
       set_scheduled_time(draft_schedule_time(edit_draft));
       set_pgp_override(edit_draft.draft_options?.force_pgp === true || null);
       carried_fields.restore(edit_draft);
-      const has_unresolved = unresolved_draft_options(edit_draft).length > 0;
+      const unresolved = unresolved_draft_options(edit_draft);
+      const has_unresolved = has_option_kinds(
+        unresolved_option_kinds(unresolved),
+      );
 
+      if (has_missing_attachments(unresolved)) {
+        show_toast(t("common.draft_files_missing"), "warning", 8000);
+      }
       if (has_unresolved) {
         show_toast(t("common.draft_options_missing"), "warning", 8000);
       }

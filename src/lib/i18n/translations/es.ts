@@ -1154,6 +1154,11 @@ export const es = {
     draft_options_send_expiry:
       "Este borrador se guardó con una fecha de caducidad, pero no está en esta copia. Para conservarla, cancela y vuelve a configurarla.",
     draft_options_send_confirm: "Enviar sin opciones",
+    draft_files_missing:
+      "Algunos archivos de este borrador no se pudieron cargar o guardar. Antes de enviar, comprueba que los archivos que necesitas estén adjuntos.",
+    draft_files_send_title: "¿Enviar sin los archivos que faltan?",
+    draft_files_options_send_title: "¿Enviar sin estas opciones y archivos?",
+    draft_files_send_confirm: "Enviar sin ellos",
     scheduled_no_expiry:
       "Los correos programados aún no admiten caducidad. Envíalo ahora o quita la caducidad para programarlo.",
     scheduled_too_far_ahead:

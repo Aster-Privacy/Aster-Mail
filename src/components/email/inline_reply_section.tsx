@@ -80,6 +80,7 @@ import {
   settle_saved_draft_options,
 } from "@/services/draft_options_record";
 import {
+  clear_confirmed_entries,
   confirm_missing_draft_options,
   needs_draft_options_check,
   with_agreed_options,
@@ -641,10 +642,13 @@ export const InlineReplySection = forwardRef<
         return;
       }
 
-      clear_unresolved();
+      clear_confirmed_entries(options_check, clear_unresolved);
       flushSync(() => set_send_state("idle"));
 
-      if (reply_text_ref.current !== reply_text) {
+      if (
+        reply_text_ref.current !== reply_text ||
+        unresolved_draft_options(current_draft_fields()).length > 0
+      ) {
         if (is_changed_rerun_ref.current) {
           show_toast(t("common.message_changed_before_send"), "info");
 

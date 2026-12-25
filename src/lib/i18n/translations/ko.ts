@@ -1169,6 +1169,11 @@ export const ko = {
     draft_options_send_expiry:
       "이 임시 저장 메일은 만료 날짜가 설정된 상태로 저장되었지만 이 사본에는 없습니다. 유지하려면 취소한 후 다시 설정하세요.",
     draft_options_send_confirm: "옵션 없이 보내기",
+    draft_files_missing:
+      "이 임시 저장 메일의 일부 파일을 불러오거나 저장하지 못했습니다. 보내기 전에 필요한 파일이 첨부되어 있는지 확인하세요.",
+    draft_files_send_title: "누락된 파일 없이 보내시겠습니까?",
+    draft_files_options_send_title: "이 옵션과 파일 없이 보내시겠습니까?",
+    draft_files_send_confirm: "제외하고 보내기",
     scheduled_no_expiry:
       "예약 메일은 아직 만료를 사용할 수 없습니다. 지금 보내거나 만료를 지우고 예약하세요.",
     scheduled_too_far_ahead:

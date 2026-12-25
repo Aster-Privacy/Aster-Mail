@@ -1152,6 +1152,12 @@ export const it = {
     draft_options_send_expiry:
       "Questa bozza è stata salvata con una data di scadenza, ma non è presente in questa copia. Per mantenerla, annulla e impostala di nuovo.",
     draft_options_send_confirm: "Invia senza opzioni",
+    draft_files_missing:
+      "Non è stato possibile caricare o salvare alcuni file di questa bozza. Prima di inviare, controlla che i file necessari siano allegati.",
+    draft_files_send_title: "Inviare senza i file mancanti?",
+    draft_files_options_send_title:
+      "Inviare senza queste opzioni e questi file?",
+    draft_files_send_confirm: "Invia senza questi elementi",
     scheduled_no_expiry:
       "Le email programmate non supportano ancora la scadenza. Invia ora oppure rimuovi la scadenza per programmarla.",
     scheduled_too_far_ahead:

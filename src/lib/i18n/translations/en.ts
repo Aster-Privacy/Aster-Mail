@@ -1162,6 +1162,11 @@ export const en: Translations = {
     draft_options_send_expiry:
       "This draft was saved with an expiration date, but it isn't in this copy. To keep it, cancel and set it again.",
     draft_options_send_confirm: "Send without them",
+    draft_files_missing:
+      "Some files from this draft couldn't be loaded or saved. Before you send, check that the files you need are attached.",
+    draft_files_send_title: "Send without the missing files?",
+    draft_files_options_send_title: "Send without these options and files?",
+    draft_files_send_confirm: "Send without them",
     scheduled_no_expiry:
       "Scheduled emails can't use an expiry yet. Send now, or remove the expiry to schedule it.",
     scheduled_too_far_ahead:

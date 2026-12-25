@@ -1050,6 +1050,80 @@ describe("reply modal drafts around a send", () => {
       expect(mocks.send_reply).toHaveBeenCalledTimes(1);
     });
 
+    it.each([
+      ["alone", ["attachments_missing"], NO_KINDS],
+      ["with options", ["options_unavailable", "attachments_missing"], BOTH],
+    ])(
+      "holds a send with missing files %s",
+      async (_label, unresolved, kinds) => {
+        const prompt = vi.fn(async () => false);
+
+        set_draft_options_prompt_handler(prompt);
+        mocks.send_reply.mockResolvedValue(queued_send_result());
+        mocks.update_draft.mockResolvedValue({
+          data: { id: "draft_bcc", version: 2 },
+        });
+        await render_hook(carried_props({ unresolved }));
+        await type_reply("<p>See you</p>");
+        await act(async () => {
+          await latest!.handle_send();
+        });
+
+        expect(prompt.mock.calls).toEqual([[{ ...kinds, attachments: true }]]);
+        expect(mocks.send_reply).not.toHaveBeenCalled();
+
+        await advance(1_600);
+        expect(mocks.update_draft.mock.calls.at(-1)?.[1]).toMatchObject({
+          draft_options: { unresolved },
+        });
+
+        prompt.mockResolvedValue(true);
+        await act(async () => {
+          await latest!.handle_send();
+        });
+
+        expect(prompt).toHaveBeenCalledTimes(2);
+        expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it("holds a scheduled send with missing files", async () => {
+      const { create_scheduled_email } =
+        await import("@/services/api/scheduled");
+      const prompt = vi.fn(async () => false);
+
+      vi.mocked(create_scheduled_email).mockReset();
+      set_draft_options_prompt_handler(prompt);
+      await render_hook(
+        carried_props({ scheduled_at, unresolved: ["attachments_missing"] }),
+      );
+      await type_reply("<p>See you</p>");
+      await act(async () => {
+        await latest!.handle_scheduled_send();
+      });
+
+      expect(prompt).toHaveBeenCalledWith({ ...NO_KINDS, attachments: true });
+      expect(create_scheduled_email).not.toHaveBeenCalled();
+    });
+
+    it("saves the entry for missing files when an option changes", async () => {
+      mocks.update_draft.mockResolvedValue({
+        data: { id: "draft_bcc", version: 2 },
+      });
+      await render_hook(
+        carried_props({
+          unresolved: ["password_missing", "attachments_missing"],
+        }),
+      );
+      await act(async () => latest!.set_expiry_password(null));
+      await type_reply("<p>See you soon</p>");
+      await advance(1_600);
+
+      expect(
+        mocks.update_draft.mock.calls.at(-1)?.[1].draft_options,
+      ).toEqual({ unresolved: ["attachments_missing"] });
+    });
+
     it("holds a scheduled send", async () => {
       const { create_scheduled_email } =
         await import("@/services/api/scheduled");

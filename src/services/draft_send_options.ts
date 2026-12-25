@@ -21,6 +21,7 @@
 export const EXPIRY_UNUSABLE = "expiry_unusable";
 export const PASSWORD_MISSING = "password_missing";
 export const OPTIONS_UNAVAILABLE = "options_unavailable";
+export const ATTACHMENTS_MISSING = "attachments_missing";
 
 export interface DraftOptionsBlock {
   force_pgp?: true;
@@ -247,10 +248,9 @@ export function without_unresolved_options(
   cleared?: string,
 ): CarriedDraftFields {
   const { unresolved, ...block } = source.draft_options ?? {};
-  const remaining =
-    cleared === undefined
-      ? []
-      : (unresolved ?? []).filter((entry) => entry !== cleared);
+  const remaining = (unresolved ?? []).filter((entry) =>
+    cleared === undefined ? entry === ATTACHMENTS_MISSING : entry !== cleared,
+  );
 
   if (remaining.length === (unresolved ?? []).length) return source;
 
@@ -261,12 +261,20 @@ export function without_unresolved_options(
   });
 }
 
+export function has_missing_attachments(
+  unresolved: readonly unknown[],
+): boolean {
+  return unresolved.includes(ATTACHMENTS_MISSING);
+}
+
 export function unresolved_option_kinds(
   unresolved: readonly unknown[],
 ): DraftOptionKinds {
+  const options = unresolved.filter((entry) => entry !== ATTACHMENTS_MISSING);
+
   return {
-    expiry: unresolved.some((entry) => entry !== PASSWORD_MISSING),
-    password: unresolved.some((entry) => entry !== EXPIRY_UNUSABLE),
+    expiry: options.some((entry) => entry !== PASSWORD_MISSING),
+    password: options.some((entry) => entry !== EXPIRY_UNUSABLE),
   };
 }
 

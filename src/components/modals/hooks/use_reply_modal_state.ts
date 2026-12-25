@@ -145,12 +145,14 @@ import {
   compose_options_from_draft,
   draft_schedule_time,
   draft_send_options_signature,
+  has_missing_attachments,
   has_option_kinds,
   parse_expiry_date,
   read_draft_send_options,
   signature_option_kinds,
   to_draft_send_options,
   unresolved_draft_options,
+  unresolved_option_kinds,
   with_draft_controls,
   EXPIRY_UNUSABLE,
   PASSWORD_MISSING,
@@ -1049,8 +1051,10 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       last_saved_fields.current = saved_fields_signature(
         matching_draft.content,
       );
-      const has_unresolved =
-        unresolved_draft_options(matching_draft.content).length > 0;
+      const unresolved = unresolved_draft_options(matching_draft.content);
+      const has_unresolved = has_option_kinds(
+        unresolved_option_kinds(unresolved),
+      );
       const options_token = options_lookup_token_ref.current;
 
       void open_draft_options(
@@ -1059,6 +1063,13 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
         draft_owner_ref.current,
       ).then((missing) => {
         if (options_lookup_token_ref.current !== options_token) return;
+        if (has_missing_attachments(unresolved)) {
+          show_toast(
+            translate_ref.current("common.draft_files_missing"),
+            "warning",
+            8000,
+          );
+        }
         if (has_unresolved || has_option_kinds(missing)) {
           show_toast(
             translate_ref.current("common.draft_options_missing"),
