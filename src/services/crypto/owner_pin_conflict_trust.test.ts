@@ -348,4 +348,22 @@ describe("looking up a kept account key that was not reviewed", () => {
       owner: true,
     });
   });
+
+  it("asks again before the kept key is used", async () => {
+    await save_differing_records();
+    h.store.set(await current_name(), {
+      fingerprint: "fp_key",
+      pinned_at: 2,
+      confirmed: true,
+      saved_late: false,
+      retired: ["fp_old"],
+    });
+
+    expect(await trust_recipient_keys(contact, identity, null)).toBe("trusted");
+    expect(await lookup_owner_key_pin(contact)).toMatchObject({
+      fingerprint: "fp_key",
+      conflict: false,
+      late: true,
+    });
+  });
 });

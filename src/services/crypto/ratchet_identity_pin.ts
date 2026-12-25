@@ -1267,6 +1267,7 @@ export async function trust_recipient_keys(
       await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
         ...owner_pin,
         confirmed: false,
+        saved_late: true,
       } satisfies StoredOwnerKeyPin);
     } else if (owner && !is_settled(owner)) {
       await delete_contact_entry(OWNER_KEY_PIN_PREFIX, slot);
