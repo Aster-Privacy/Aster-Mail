@@ -22,6 +22,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   kinds: new Map<string, "internal" | "external">(),
+  unreadable: new Set<string>(),
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -54,7 +55,9 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
     await import("@/tests/fixtures/storage_name_support")
   ).storage_name_support(h.store),
   encrypted_get: vi.fn(async (key: string) =>
-    h.store.has(key) ? JSON.parse(JSON.stringify(h.store.get(key))) : null,
+    h.store.has(key) && !h.unreadable.has(key)
+      ? JSON.parse(JSON.stringify(h.store.get(key)))
+      : null,
   ),
   encrypted_set: vi.fn(async (key: string, value: unknown) => {
     h.store.set(key, JSON.parse(JSON.stringify(value)));
@@ -100,6 +103,7 @@ const tagged = "dana+news@customer.example";
 beforeEach(() => {
   h.store.clear();
   h.kinds.clear();
+  h.unreadable.clear();
   h.kinds.set(contact, "internal");
   h.kinds.set(tagged, "external");
   reset_storage_name_state();
@@ -192,6 +196,67 @@ describe("a tagged address the server reports as outside", () => {
     expect(
       await check_owner_key_pin(tagged, "forged", undefined, true, "mail"),
     ).toBe("ok");
+  });
+});
+
+describe("a tagged address the server starts to report as hosted", () => {
+  beforeEach(async () => {
+    expect(await check_owner_key_pin(tagged, "key")).toBe("first");
+    h.kinds.set(tagged, "internal");
+  });
+
+  it("reports a different key as changed and does not save it", async () => {
+    expect(await check_owner_key_pin(tagged, "other")).toBe("changed");
+    expect(await lookup_saved_key(tagged)).toEqual({
+      fingerprint: "fp_key",
+      conflict: false,
+      owner: true,
+    });
+  });
+
+  it("goes on with the key that was saved for the exact address", async () => {
+    expect(await check_owner_key_pin(tagged, "key")).toBe("first");
+    expect(await check_owner_key_pin(tagged, "key")).toBe("ok");
+  });
+
+  it("reports a conflict when the plain address already has another key", async () => {
+    await check_owner_key_pin(contact, "other");
+
+    expect(await lookup_saved_key(tagged)).toEqual({
+      fingerprint: "fp_other",
+      conflict: true,
+      owner: true,
+    });
+    expect(await check_owner_key_pin(tagged, "other")).toBe("changed");
+    expect(await check_owner_key_pin(contact, "other")).toBe("ok");
+  });
+
+  it("goes on with a different key after the user accepts it", async () => {
+    await replace_owner_key_pin(tagged, "other");
+
+    expect(await check_owner_key_pin(tagged, "other")).toBe("ok");
+    expect(await lookup_saved_key(tagged)).toEqual({
+      fingerprint: "fp_other",
+      conflict: false,
+      owner: true,
+    });
+  });
+
+  it("does not save a key while the earlier entry cannot be read", async () => {
+    const name = await canonical_storage_name(
+      OWNER_KEY_PIN_PREFIX,
+      "acct-1",
+      tagged,
+    );
+
+    h.unreadable.add(name);
+
+    expect(await lookup_saved_key(tagged)).toBe("unreadable");
+    expect(await check_owner_key_pin(tagged, "other")).toBe("unknown");
+
+    await replace_owner_key_pin(tagged, "other");
+
+    expect(await check_owner_key_pin(tagged, "other")).toBe("ok");
   });
 });
 
