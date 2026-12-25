@@ -21,8 +21,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import {
-  has_locked_outside_recipient,
   linked_sender_awaits_settings,
+  linked_sender_lacks_protection,
 } from "./linked_sender_gate";
 
 import {
@@ -55,18 +55,21 @@ describe("linked_sender_awaits_settings", () => {
   });
 });
 
-describe("has_locked_outside_recipient", () => {
-  const inside = "friend@astermail.org";
-  const outside = "bob@example.com";
-
-  it("is true for a chosen padlock with any recipient outside Aster", () => {
-    expect(has_locked_outside_recipient(true, [inside, outside])).toBe(true);
-    expect(has_locked_outside_recipient(true, [inside])).toBe(false);
-    expect(has_locked_outside_recipient(true, [])).toBe(false);
-  });
-
-  it("is false when the padlock was never chosen", () => {
-    expect(has_locked_outside_recipient(null, [outside])).toBe(false);
-    expect(has_locked_outside_recipient(undefined, [outside])).toBe(false);
-  });
+describe("linked_sender_lacks_protection", () => {
+  it.each([
+    ["external", true, true],
+    ["external", false, false],
+    ["primary", true, false],
+  ] as const)(
+    "for the %s sender with a chosen padlock %s is %s",
+    (type, locked_by_choice, expected) => {
+      expect(
+        linked_sender_lacks_protection({
+          sender: { type },
+          require_encryption: false,
+          locked_by_choice,
+        }),
+      ).toBe(expected);
+    },
+  );
 });

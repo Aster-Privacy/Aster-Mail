@@ -41,6 +41,7 @@ const mocks = vi.hoisted(() => ({
   find_missing: vi.fn(),
   recall: vi.fn(),
   clear_options: vi.fn(),
+  is_internal: false,
   RecipientLookupError: class extends Error {},
 }));
 
@@ -67,7 +68,7 @@ vi.mock("@/services/thread_service", () => ({
 vi.mock("@/services/recipient_classification", () => ({
   RecipientLookupError: mocks.RecipientLookupError,
   classify_recipients: async () => {},
-  is_internal_recipient: () => false,
+  is_internal_recipient: () => mocks.is_internal,
 }));
 vi.mock("@/services/crypto/encrypted_drafts", () => ({
   draft_manager: {
@@ -180,6 +181,7 @@ beforeEach(() => {
   mocks.schedule_gate.mockReset();
   mocks.schedule_gate.mockResolvedValue({ proceed: true });
   mocks.toast.mockClear();
+  mocks.is_internal = false;
   mocks.preferences.show_encryption_indicators = false;
   clear_unresolved.mockClear();
   fields = {
@@ -357,6 +359,27 @@ describe("a connected account sender", () => {
         "common.connected_account_no_protection",
         "error",
       );
+    },
+  );
+
+  it.each([true, null])(
+    "sends to Aster recipients only without a chosen padlock (%s)",
+    async (pgp_override) => {
+      mocks.is_internal = true;
+      options.recipients = { to: ["sam@astermail.org"], cc: [], bcc: [] };
+      options.has_external_recipients = false;
+      options.pgp_state = [pgp_override, vi.fn()];
+      await render();
+      await act(async () => hook.handle_send());
+
+      const refusal = ["common.connected_account_no_protection", "error"];
+
+      expect(mocks.send).toHaveBeenCalledTimes(pgp_override ? 0 : 1);
+      if (pgp_override) {
+        expect(mocks.toast).toHaveBeenLastCalledWith(...refusal);
+      } else {
+        expect(mocks.toast).not.toHaveBeenCalledWith(...refusal);
+      }
     },
   );
 

@@ -100,6 +100,7 @@ interface RecipientBadgeProps {
   encryption_status?: EncryptionStatus;
   pgp_override?: boolean | null;
   on_toggle_encryption?: () => void;
+  sender_is_linked?: boolean;
   class_name?: string;
   with_menu?: boolean;
   on_edit?: () => void;
@@ -114,6 +115,7 @@ export function RecipientBadge({
   encryption_status,
   pgp_override = null,
   on_toggle_encryption,
+  sender_is_linked = false,
   class_name,
   with_menu = false,
   on_edit,
@@ -130,7 +132,7 @@ export function RecipientBadge({
     !!on_toggle_encryption &&
     encryption_status !== "available" &&
     encryption_status !== "encrypted" &&
-    !is_internal_recipient(email);
+    (sender_is_linked || !is_internal_recipient(email));
   const is_toggleable =
     is_releasable ||
     (encryption_status === "available" && !!on_toggle_encryption);
@@ -144,7 +146,7 @@ export function RecipientBadge({
       : encryption_status;
 
   const lock_color =
-    effective_status === "encrypted"
+    effective_status === "encrypted" || is_releasable
       ? "var(--accent-color)"
       : effective_status === "key_invalid" || effective_status === "unknown"
         ? "rgb(245, 158, 11)"
@@ -190,7 +192,7 @@ export function RecipientBadge({
       style={{
         color: lock_color,
         opacity:
-          encryption_status === "checking"
+          encryption_status === "checking" && !is_releasable
             ? 0.4
             : is_toggleable && !pgp_active
               ? 0.7
@@ -1196,6 +1198,7 @@ export function RecipientField({
                 on_remove={() => remove_and_focus(email)}
                 on_toggle_encryption={on_toggle_pgp}
                 pgp_override={pgp_override}
+                sender_is_linked={sender_is_linked}
                 with_menu={field !== undefined}
               />
             ),

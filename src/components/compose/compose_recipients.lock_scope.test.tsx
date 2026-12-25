@@ -300,6 +300,7 @@ describe("recipient field lock scope", () => {
       await settle();
 
       expect(release()).not.toBeNull();
+      expect(release()!.getAttribute("style")).toContain("--accent-color");
       expect(toggle_pgp).not.toHaveBeenCalled();
 
       act(() => release()!.click());
@@ -313,23 +314,44 @@ describe("recipient field lock scope", () => {
     },
   );
 
-  it("shows no way to turn off a lock on an Aster recipient", async () => {
-    hosted.add("team@custom-domain.example");
-    act(() =>
-      render_field(
-        root,
-        create_recipient_lock_scope(),
-        ["team@custom-domain.example"],
-        false,
-        true,
-      ),
-    );
-    await settle();
+  it.each([
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ])(
+    "offers to turn off a lock on an Aster recipient only for a linked sender (%s, indicators %s)",
+    async (sender_is_linked, shown) => {
+      const address = "team@custom-domain.example";
+      const release = () =>
+        container.querySelector<HTMLButtonElement>(
+          'button[aria-label="common.encryption_on_click_to_turn_off"]',
+        );
 
-    expect(
-      container.querySelector(
-        'button[aria-label="common.encryption_on_click_to_turn_off"]',
-      ),
-    ).toBeNull();
-  });
+      hosted.add(address);
+      indicators.shown = shown;
+      act(() =>
+        render_field(
+          root,
+          create_recipient_lock_scope(),
+          [address],
+          sender_is_linked,
+          true,
+        ),
+      );
+      await settle();
+
+      if (!sender_is_linked) {
+        expect(release()).toBeNull();
+
+        return;
+      }
+
+      expect(release()!.getAttribute("style")).toContain("--accent-color");
+
+      act(() => release()!.click());
+
+      expect(toggle_pgp).toHaveBeenCalledTimes(1);
+    },
+  );
 });

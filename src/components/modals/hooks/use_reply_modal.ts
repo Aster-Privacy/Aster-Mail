@@ -164,7 +164,6 @@ import {
   type DraftOptionsSend,
 } from "@/services/draft_options_consent";
 import {
-  has_locked_outside_recipient,
   linked_sender_awaits_settings,
   linked_sender_lacks_protection,
 } from "@/components/compose/linked_sender_gate";
@@ -832,11 +831,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
       linked_sender_lacks_protection({
         sender: selected_sender,
         require_encryption: preferences.require_encryption,
-        locked_by_choice: has_locked_outside_recipient(force_pgp, [
-          ...send_recipients.to,
-          ...send_recipients.cc,
-          ...send_recipients.bcc,
-        ]),
+        locked_by_choice: force_pgp === true,
       })
     ) {
       show_toast(t("common.connected_account_no_protection"), "error");

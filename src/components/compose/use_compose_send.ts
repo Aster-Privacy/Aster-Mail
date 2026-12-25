@@ -124,7 +124,6 @@ import {
   prompt_expiry_upgrade,
 } from "@/components/compose/expiry_plan_gate";
 import {
-  has_locked_outside_recipient,
   linked_sender_awaits_settings,
   linked_sender_lacks_protection,
 } from "@/components/compose/linked_sender_gate";
@@ -535,11 +534,7 @@ export function use_compose_send({
         require_encryption: preferences.require_encryption,
         expires_at,
         expiry_password,
-        locked_by_choice: has_locked_outside_recipient(pgp_override, [
-          ...recipients.to,
-          ...recipients.cc,
-          ...recipients.bcc,
-        ]),
+        locked_by_choice: pgp_override === true,
       })
     ) {
       show_toast(t("common.connected_account_no_protection"), "error");

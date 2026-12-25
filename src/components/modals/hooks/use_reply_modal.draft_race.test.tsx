@@ -1110,9 +1110,14 @@ describe("reply modal drafts around a send", () => {
       });
     });
 
-    it.each([true, false])(
-      "sends from a connected account only without a chosen padlock (%s)",
-      async (is_locked) => {
+    it.each([
+      [true, "outside"],
+      [false, "outside"],
+      [true, "Aster"],
+      [false, "Aster"],
+    ])(
+      "sends from a connected account only without a chosen padlock (%s, %s recipients)",
+      async (is_locked, recipients) => {
         const { show_toast } = await import("@/components/toast/simple_toast");
         const external = {
           id: "external_1",
@@ -1128,7 +1133,15 @@ describe("reply modal drafts around a send", () => {
         mocks.sender_state.resolved = { option: external };
         mocks.send_via_external_account.mockReset();
         mocks.send_via_external_account.mockResolvedValue({ data: {} });
-        await render_hook(carried_props(is_locked ? { force_pgp: true } : {}));
+        const props = carried_props(is_locked ? { force_pgp: true } : {});
+
+        if (recipients === "Aster") {
+          Object.assign(props.existing_draft!.content, {
+            to_recipients: ["sam@astermail.org"],
+            bcc_recipients: [],
+          });
+        }
+        await render_hook(props);
         await type_reply("<p>See you</p>");
         await act(async () => {
           await latest!.handle_send();

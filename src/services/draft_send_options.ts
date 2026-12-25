@@ -117,6 +117,12 @@ function read_unresolved(
     typeof block.force_pgp === "boolean",
     OPTIONS_UNAVAILABLE,
   );
+  add_unusable(
+    block.scheduled_at,
+    typeof block.scheduled_at === "string" &&
+      parse_expiry_date(block.scheduled_at) !== null,
+    OPTIONS_UNAVAILABLE,
+  );
   if (block.unresolved !== undefined && !Array.isArray(block.unresolved)) {
     add_unusable(true, false, OPTIONS_UNAVAILABLE);
   }

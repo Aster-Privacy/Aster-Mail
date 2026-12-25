@@ -278,6 +278,34 @@ describe("values that cannot be used", () => {
     },
   );
 
+  it.each([[12], [true], [{}], [[]], [""], ["not a date"]])(
+    "holds the scheduled time %j",
+    (scheduled_at) => {
+      const content = normalize_draft_content({
+        ...plain,
+        draft_options: { scheduled_at },
+      });
+
+      expect(content.draft_options).toEqual({
+        unresolved: ["options_unavailable"],
+      });
+    },
+  );
+
+  it("treats an empty scheduled time as unset and keeps a past one", () => {
+    const past = "2020-01-01T09:00:00.000Z";
+
+    expect(
+      unresolved_in({ ...plain, draft_options: { scheduled_at: null } }),
+    ).toEqual([]);
+    expect(
+      normalize_draft_content({
+        ...plain,
+        draft_options: { scheduled_at: past },
+      }).draft_options,
+    ).toEqual({ scheduled_at: past });
+  });
+
   it.each([["expiry_unusable"], [{}], [3], [true]])(
     "holds the unresolved value %j that is not an array",
     (unresolved) => {
