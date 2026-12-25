@@ -48,12 +48,12 @@ import {
   contacts_step,
 } from "./steps_lists";
 import {
-  ESCROW_DELETE_PATH,
   ESCROW_LIST_PATH,
   ESCROW_UPSERT_PATH,
   escrow_step,
 } from "./steps_escrow";
 
+const ESCROW_DELETE_PATH = "/crypto/v1/ratchet/plaintexts/delete";
 const PASSWORD = "Rotation-Passw0rd-77";
 const STEPS = [contacts_step, blocked_senders_step, escrow_step];
 const LONG_TEST = { timeout: 120000 };
@@ -315,9 +315,7 @@ class FakeServer {
   }
 }
 
-async function seeded_server(options: {
-  unreadable_escrow?: boolean;
-} = {}): Promise<FakeServer> {
+async function seeded_server(): Promise<FakeServer> {
   const server = new FakeServer();
   const old_keys = [v1_raw, v2_raw, key_material_raw];
   const senders = ["spam@example.com", "junk@example.org", "promo@example.net"];
@@ -367,17 +365,6 @@ async function seeded_server(options: {
 
     server.escrow.set(escrow_ids[i], {
       message_id: escrow_ids[i],
-      encrypted_plaintext: sealed.ciphertext,
-      plaintext_nonce: sealed.nonce,
-      created_at: server.tick(),
-    });
-  }
-
-  if (options.unreadable_escrow) {
-    const sealed = await seal(random_raw(), "lost", escrow_aad("gone"), true);
-
-    server.escrow.set("gone", {
-      message_id: "gone",
       encrypted_plaintext: sealed.ciphertext,
       plaintext_nonce: sealed.nonce,
       created_at: server.tick(),
@@ -751,39 +738,60 @@ describe("storage reseal engine", () => {
     ).not.toBeNull();
   });
 
-  it("deletes unreadable escrow rows only while the key is still current", LONG_TEST, async () => {
-    const kept_server = await seeded_server({ unreadable_escrow: true });
+  it("keeps a row under a missing key and reseals it once the key returns", LONG_TEST, async () => {
+    const server = await seeded_server();
     const new_raw = random_raw();
+    const missing_raw = random_raw();
+    const aad = escrow_aad("held");
+    const sealed = await seal(missing_raw, "held body", aad, true);
+
+    server.escrow.set("held", {
+      message_id: "held",
+      encrypted_plaintext: sealed.ciphertext,
+      plaintext_nonce: sealed.nonce,
+      created_at: server.tick(),
+    });
+
     const vault = rotated_vault(new_raw);
+    const sweep = (current: EncryptedVault) =>
+      run_storage_reseal({
+        vault: current,
+        api: server.api,
+        store: memory_progress_store(),
+        finish: async () => "done",
+        still_current: async () => true,
+        sleep: no_sleep,
+        steps: [escrow_step],
+      });
+    const first = await sweep(vault);
 
-    const kept = await run_storage_reseal({
-      vault,
-      api: kept_server.api,
-      store: memory_progress_store(),
-      finish: async () => "done",
-      still_current: async () => false,
-      sleep: no_sleep,
-      steps: [escrow_step],
+    expect(first.status).toBe("done");
+    expect(first.counts.unreadable).toBe(1);
+    expect(server.escrow.get("held")?.encrypted_plaintext).toBe(
+      sealed.ciphertext,
+    );
+
+    const missing = array_to_base64(missing_raw);
+    const second = await sweep({
+      ...vault,
+      legacy_keks: [
+        ...(vault.legacy_keks ?? []),
+        { k: missing, added_at: new Date().toISOString() },
+      ],
     });
+    const restored = server.escrow.get("held");
 
-    expect(kept.counts.unreadable).toBe(1);
-    expect(kept.counts.deleted).toBe(0);
-    expect(kept_server.escrow.has("gone")).toBe(true);
-
-    const server = await seeded_server({ unreadable_escrow: true });
-    const deleted = await run_storage_reseal({
-      vault,
-      api: server.api,
-      store: memory_progress_store(),
-      finish: async () => "done",
-      still_current: async () => true,
-      sleep: no_sleep,
-      steps: [escrow_step],
-    });
-
-    expect(deleted.counts.deleted).toBe(1);
-    expect(server.escrow.has("gone")).toBe(false);
-    expect(server.escrow.size).toBe(5);
+    expect(second.counts.unreadable).toBe(0);
+    expect(second.counts.resealed).toBe(1);
+    expect(
+      await opens(
+        new_raw,
+        restored?.encrypted_plaintext ?? "",
+        restored?.plaintext_nonce ?? "",
+        aad,
+        true,
+      ),
+    ).toBe("held body");
   });
 
   it("leaves a vault that already finished untouched", LONG_TEST, async () => {

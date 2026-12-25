@@ -36,13 +36,13 @@ import {
   open_with_any,
 } from "./reseal_keys";
 import {
-  ESCROW_DELETE_PATH,
   ESCROW_UPSERT_PATH,
   escrow_step,
   open_escrow_row,
   type EscrowRow,
 } from "./steps_escrow";
 
+const ESCROW_DELETE_PATH = "/crypto/v1/ratchet/plaintexts/delete";
 const NEW_RAW = new Uint8Array(32).fill(1);
 const TRUSTED_RAW = new Uint8Array(32).fill(2);
 const UNTRUSTED_RAW = new Uint8Array(32).fill(3);
