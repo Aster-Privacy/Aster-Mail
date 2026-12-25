@@ -286,4 +286,34 @@ describe("account setting after signing out one account", () => {
     lockdown_values.clear();
     localStorage.clear();
   });
+
+  it("keeps waiting while the page of that account is still shown", async () => {
+    const pending = await import("@/services/lockdown_pending");
+    const held_changes: boolean[] = [];
+
+    localStorage.setItem("aster:lockdown:acct-2", "1");
+    localStorage.setItem("aster:lockdown:acct-3", "0");
+    pending.lockdown_values.set("acct-2", true);
+    pending.note_signed_in_account("acct-2");
+
+    const stop = pending.subscribe_lockdown_hold(() =>
+      held_changes.push(pending.is_lockdown_held()),
+    );
+
+    try {
+      await clear_signed_out_account_caches("acct-3");
+      expect(pending.is_lockdown_held()).toBe(false);
+
+      await clear_signed_out_account_caches("acct-2");
+      expect(pending.is_lockdown_held()).toBe(true);
+      expect(held_changes).toEqual([true]);
+      expect(pending.lockdown_values.has("acct-2")).toBe(false);
+      expect(localStorage.getItem("aster:lockdown:acct-2")).toBeNull();
+    } finally {
+      stop();
+      pending.note_signed_in_account(null);
+      pending.forget_lockdown_values();
+      localStorage.clear();
+    }
+  });
 });

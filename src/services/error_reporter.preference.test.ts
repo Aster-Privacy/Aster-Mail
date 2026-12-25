@@ -59,6 +59,10 @@ import {
 } from "./error_report_consent";
 
 import {
+  release_lockdown_hold,
+  start_lockdown_hold,
+} from "@/services/lockdown_pending";
+import {
   cache_preferences_locally,
   clear_preferences_cache,
   DEFAULT_PREFERENCES,
@@ -101,6 +105,23 @@ describe("error reports respect the user's choice", () => {
 
     expect(state.fetch).not.toHaveBeenCalled();
     expect(direct_fetch).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing until the account setting is known", () => {
+    set_error_report_choice(true);
+    start_lockdown_hold("account-a");
+
+    try {
+      expect(is_error_reporting_allowed()).toBe(false);
+      report_client_error({ feature: next_feature(), error_code: "boom" });
+      expect(state.fetch).not.toHaveBeenCalled();
+    } finally {
+      release_lockdown_hold();
+    }
+
+    expect(is_error_reporting_allowed()).toBe(true);
+    report_client_error({ feature: next_feature(), error_code: "boom" });
+    expect(state.fetch).toHaveBeenCalledTimes(1);
   });
 
   it("sends nothing from a cached preference blob alone", () => {

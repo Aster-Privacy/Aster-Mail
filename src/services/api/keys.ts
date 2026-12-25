@@ -28,6 +28,7 @@ import { strip_plus_tag } from "@/utils/address_dots";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 import { canonical_peer_address } from "@/services/crypto/peer_address";
+import { wait_for_lockdown_release } from "@/services/lockdown_pending";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
 
 interface PublicKeyResponse {
@@ -509,6 +510,8 @@ function withheld_contact_key(email: string): ExternalKeyInfo {
 export async function discover_contact_key(
   email: string,
 ): Promise<ApiResponse<ExternalKeyInfo>> {
+  await wait_for_lockdown_release();
+
   if (is_any_lockdown_active()) {
     return { data: withheld_contact_key(email) };
   }
@@ -527,6 +530,8 @@ export async function discover_contact_key(
 export async function discover_contact_keys_batch(
   emails: string[],
 ): Promise<ApiResponse<ExternalKeyInfo[]>> {
+  await wait_for_lockdown_release();
+
   if (is_any_lockdown_active()) {
     return { data: emails.map(withheld_contact_key) };
   }

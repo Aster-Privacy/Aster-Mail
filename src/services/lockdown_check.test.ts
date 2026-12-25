@@ -311,6 +311,34 @@ describe("account setting check after sign-in", () => {
     expect(mod.is_lockdown_held()).toBe(false);
   });
 
+  it("keeps the sign-out hold when an earlier check ends, until the next account is known", async () => {
+    const mod = await load();
+    let answer_a: (value: unknown) => void = () => {};
+
+    mod.note_signed_in_account(ACCOUNT_A);
+    h.get.mockReturnValueOnce(
+      new Promise((resolve_answer) => {
+        answer_a = resolve_answer;
+      }),
+    );
+    mod.begin_lockdown_check(ACCOUNT_A);
+    mod.forget_lockdown_values(ACCOUNT_A);
+    answer_a(info(ACCOUNT_A, false));
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    expect(mod.is_lockdown_held()).toBe(true);
+    expect(window.localStorage.getItem(KEY_A)).toBeNull();
+
+    h.expected = ACCOUNT_B;
+    h.get.mockResolvedValue(info(ACCOUNT_B, false));
+    mod.begin_lockdown_check(ACCOUNT_B);
+    expect(mod.is_lockdown_held()).toBe(true);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(mod.is_lockdown_held()).toBe(false);
+    expect(mod.is_any_lockdown_active()).toBe(false);
+  });
+
   it("finishes without a restriction when the server omits the field", async () => {
     const mod = await load();
 

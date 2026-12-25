@@ -57,7 +57,6 @@ import {
 import { find_own_signature } from "@/lib/signature_html";
 import { read_unrepaired_quote_html } from "@/lib/compose_quote_contrast";
 import { convert_plain_quote_markup } from "@/lib/quoted_history_clean";
-import { is_lockdown_held } from "@/services/lockdown_pending";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
 import { resolve_content_blocking } from "@/components/email/resolve_content_blocking";
 import {
@@ -100,7 +99,7 @@ export function resolve_quoted_image_blocking({
   load_remote_images,
   source_email_id,
 }: QuotedImageBlockingInput): QuotedImageBlocking {
-  if (is_lockdown_held() || is_any_lockdown_active()) {
+  if (is_any_lockdown_active()) {
     return { block_remote_images: true, block_tracking_pixels: true };
   }
 

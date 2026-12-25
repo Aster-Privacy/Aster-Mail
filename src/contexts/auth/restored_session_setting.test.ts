@@ -380,10 +380,10 @@ async function settled() {
   });
 }
 
-async function expect_waiting() {
+async function expect_waiting(requests = 2) {
   await vi.waitFor(() => {
     expect(sync_client.connect).toHaveBeenCalled();
-    expect(h.account_info_requests).toBeGreaterThanOrEqual(2);
+    expect(h.account_info_requests).toBeGreaterThanOrEqual(requests);
   }, 5_000);
   await settled();
   expect(is_lockdown_held()).toBe(true);
@@ -503,5 +503,57 @@ describe("a password sign-in without a stored setting", () => {
     await expect_waiting();
     await answer(enabled);
     await expect_known(enabled);
+  });
+});
+
+describe("a second account without a stored setting", () => {
+  it.each([
+    ["off", false],
+    ["on", true],
+  ] as const)("waits for the answer %s", async (_answer, enabled) => {
+    const first = {
+      id: "user-first",
+      username: "first",
+      email: "first@example.test",
+    };
+    const first_key = `aster:lockdown:${first.id}`;
+
+    localStorage.setItem(first_key, "0");
+    h.accounts = [{ id: first.id, user: first, added_at: 1 }];
+    h.current = first.id;
+    h.answer_account_info = async () => ({
+      data: {
+        user_id: first.id,
+        username: first.username,
+        email: first.email,
+        lockdown_mode_enabled: false,
+      },
+    });
+
+    const page = await open_page();
+
+    await settled();
+    expect(page.current.state.current_account_id).toBe(first.id);
+    expect(is_lockdown_held()).toBe(false);
+    sync_client.disconnect();
+    vi.mocked(sync_client.connect).mockClear();
+    FakeSocket.opened = [];
+    settings_at_release = [];
+    h.account_info_requests = 0;
+
+    const answer = hold_answer();
+
+    await act(async () => {
+      await page.current.add_account(
+        USER as unknown as SignInUser,
+        VAULT,
+        PASSWORD,
+      );
+    });
+    expect(page.current.state.current_account_id).toBe(USER.id);
+    await expect_waiting(1);
+    await answer(enabled);
+    await expect_known(enabled);
+    expect(localStorage.getItem(first_key)).toBe("0");
   });
 });

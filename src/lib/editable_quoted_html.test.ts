@@ -510,7 +510,7 @@ describe("quoted reply content", () => {
     }
   });
 
-  it("blocks images until the account setting is known", () => {
+  it("parks quoted images until the account setting is known, without losing them", () => {
     const blocking = () =>
       resolve_quoted_image_blocking({
         ...BLOCKING_PREFERENCES,
@@ -523,15 +523,33 @@ describe("quoted reply content", () => {
     start_lockdown_hold("account-a");
 
     try {
+      const { block_remote_images } = blocking();
+      const container = mount(
+        '<img src="https://cdn.example/logo.png">',
+        block_remote_images,
+      );
+
+      expect(block_remote_images).toBe(false);
+      expect(container.querySelector("img")?.getAttribute("src")).toBe(
+        COMPOSE_IMAGE_PLACEHOLDER,
+      );
+      expect(read_editable_quoted_html(container)).toContain(
+        'src="https://cdn.example/logo.png"',
+      );
+    } finally {
+      release_lockdown_hold();
+    }
+
+    h.lockdown = true;
+
+    try {
       expect(blocking()).toEqual({
         block_remote_images: true,
         block_tracking_pixels: true,
       });
     } finally {
-      release_lockdown_hold();
+      h.lockdown = false;
     }
-
-    expect(blocking().block_remote_images).toBe(false);
   });
 
   it("keeps no remote image source when images are blocked", () => {

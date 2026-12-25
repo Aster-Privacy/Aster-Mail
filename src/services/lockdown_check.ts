@@ -119,6 +119,7 @@ export function begin_lockdown_check(account_id: string): void {
   latest_run += 1;
 
   const run = latest_run;
+  const changes_at_start = lockdown_change_count(account_id);
   const noted = read_noted_lockdown(account_id);
 
   active_run = null;
@@ -142,6 +143,7 @@ export function begin_lockdown_check(account_id: string): void {
     .finally(() => {
       if (run !== latest_run) return;
       active_run = null;
+      if (lockdown_change_count(account_id) !== changes_at_start) return;
       release_lockdown_hold(account_id);
     });
 }

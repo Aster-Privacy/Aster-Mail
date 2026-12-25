@@ -29,6 +29,7 @@ interface LockdownNote {
 
 let note: LockdownNote | null = null;
 let held_account_id: string | null = null;
+let signed_in_account_id: string | null = null;
 let change_epoch = 0;
 
 export const lockdown_values = new Map<string, boolean>();
@@ -97,7 +98,7 @@ export function start_lockdown_hold(account_id: string): void {
   if (!was_held) notify_listeners();
 }
 
-export function wait_for_lockdown_release(max_wait_ms: number): Promise<void> {
+export function wait_for_lockdown_release(max_wait_ms?: number): Promise<void> {
   if (!is_lockdown_held()) return Promise.resolve();
 
   return new Promise((resolve) => {
@@ -109,8 +110,13 @@ export function wait_for_lockdown_release(max_wait_ms: number): Promise<void> {
     const unsubscribe = subscribe_lockdown_hold(() => {
       if (!is_lockdown_held()) finish();
     });
-    const timer = setTimeout(finish, max_wait_ms);
+    const timer =
+      max_wait_ms === undefined ? undefined : setTimeout(finish, max_wait_ms);
   });
+}
+
+export function note_signed_in_account(account_id: string | null): void {
+  signed_in_account_id = account_id;
 }
 
 export function cancel_lockdown_check(): void {
@@ -125,12 +131,21 @@ export function forget_lockdown_values(account_id?: string): void {
     cancel_lockdown_check();
   } else {
     lockdown_values.delete(account_id);
-    note_lockdown_applied(account_id);
+    count_lockdown_change(account_id);
+    if (account_id === signed_in_account_id) {
+      if (held_account_id === null) start_lockdown_hold(account_id);
+    } else {
+      release_lockdown_hold(account_id);
+    }
   }
 }
 
-export function note_lockdown_applied(account_id: string): void {
+function count_lockdown_change(account_id: string): void {
   change_counts.set(account_id, (change_counts.get(account_id) ?? 0) + 1);
   if (note?.user_id === account_id) note = null;
+}
+
+export function note_lockdown_applied(account_id: string): void {
+  count_lockdown_change(account_id);
   release_lockdown_hold(account_id);
 }

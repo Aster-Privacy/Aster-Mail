@@ -24,6 +24,8 @@ import {
   LOCKDOWN_CHANGED_EVENT,
   cancel_lockdown_check,
   is_lockdown_held,
+  note_signed_in_account,
+  release_lockdown_hold,
   subscribe_lockdown_hold,
 } from "@/services/lockdown_pending";
 
@@ -38,7 +40,19 @@ export function use_lockdown_held(): boolean {
 export function use_signed_out_lockdown_release(
   is_loading: boolean,
   is_authenticated: boolean,
+  account_id: string | null,
 ): void {
+  useEffect(() => {
+    const shown_account_id = is_authenticated ? account_id : null;
+
+    note_signed_in_account(shown_account_id);
+
+    return () => {
+      note_signed_in_account(null);
+      if (shown_account_id !== null) release_lockdown_hold(shown_account_id);
+    };
+  }, [is_authenticated, account_id]);
+
   useEffect(() => {
     if (is_loading || is_authenticated) return;
 

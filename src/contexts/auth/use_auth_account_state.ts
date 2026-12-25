@@ -530,7 +530,11 @@ export function use_auth_account_state() {
   );
 
   useEffect(watch_unfinished_sign_out, []);
-  use_signed_out_lockdown_release(state.is_loading, state.is_authenticated);
+  use_signed_out_lockdown_release(
+    state.is_loading,
+    state.is_authenticated,
+    state.current_account_id,
+  );
 
   useEffect(() => {
     const init = async () => {

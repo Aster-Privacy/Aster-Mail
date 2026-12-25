@@ -27,6 +27,7 @@ import {
   use_signed_out_lockdown_release,
 } from "@/hooks/use_lockdown_held";
 import {
+  forget_lockdown_values,
   is_lockdown_held,
   release_lockdown_hold,
   start_lockdown_hold,
@@ -38,20 +39,30 @@ let seen_held = false;
 function Probe({
   is_loading,
   is_authenticated,
+  account_id,
 }: {
   is_loading: boolean;
   is_authenticated: boolean;
+  account_id: string | null;
 }) {
   seen_held = use_lockdown_held();
-  use_signed_out_lockdown_release(is_loading, is_authenticated);
+  use_signed_out_lockdown_release(is_loading, is_authenticated, account_id);
 
   return null;
 }
 
-function render(is_loading: boolean, is_authenticated: boolean) {
+function render(
+  is_loading: boolean,
+  is_authenticated: boolean,
+  account_id: string | null = null,
+) {
   act(() =>
     root.render(
-      <Probe is_authenticated={is_authenticated} is_loading={is_loading} />,
+      <Probe
+        account_id={account_id}
+        is_authenticated={is_authenticated}
+        is_loading={is_loading}
+      />,
     ),
   );
 }
@@ -82,5 +93,55 @@ describe("account setting hold and the session", () => {
     render(false, false);
     expect(is_lockdown_held()).toBe(false);
     expect(seen_held).toBe(false);
+  });
+
+  it("holds a signed-out account until the signed-in page is gone", () => {
+    render(false, true, "account-a");
+    act(() => forget_lockdown_values("account-a"));
+    expect(is_lockdown_held()).toBe(true);
+    expect(seen_held).toBe(true);
+
+    render(false, false, null);
+    expect(is_lockdown_held()).toBe(false);
+
+    act(() => forget_lockdown_values("account-a"));
+    expect(is_lockdown_held()).toBe(false);
+  });
+
+  it("ends the old account's hold when the next account is shown", () => {
+    render(false, true, "account-a");
+    act(() => forget_lockdown_values("account-a"));
+    expect(is_lockdown_held()).toBe(true);
+
+    render(false, true, "account-b");
+    expect(is_lockdown_held()).toBe(false);
+  });
+
+  it("leaves the next account's hold in place when the old one is cleared", () => {
+    render(false, true, "account-a");
+    act(() => start_lockdown_hold("account-b"));
+    act(() => forget_lockdown_values("account-a"));
+    render(false, true, "account-b");
+    expect(is_lockdown_held()).toBe(true);
+
+    act(() => release_lockdown_hold("account-b"));
+    expect(is_lockdown_held()).toBe(false);
+  });
+
+  it("does not hold when another account is removed", () => {
+    render(false, true, "account-a");
+    act(() => forget_lockdown_values("account-b"));
+
+    expect(is_lockdown_held()).toBe(false);
+  });
+
+  it("keeps a sign-in hold when the account changes on the sign-in page", () => {
+    render(false, false, null);
+    act(() => start_lockdown_hold("account-b"));
+    render(false, false, "account-b");
+    expect(is_lockdown_held()).toBe(true);
+
+    render(false, true, "account-b");
+    expect(is_lockdown_held()).toBe(true);
   });
 });
