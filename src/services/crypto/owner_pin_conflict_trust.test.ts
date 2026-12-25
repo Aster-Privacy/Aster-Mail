@@ -90,9 +90,11 @@ vi.mock("@/services/recipient_classification", async (import_original) => ({
 
 import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
 import {
+  check_and_pin_identity,
   check_owner_key_pin,
   lookup_identity_pin_record,
   lookup_owner_key_pin,
+  lookup_saved_key,
   read_recipient_pins,
   trust_recipient_keys,
 } from "@/services/crypto/ratchet_identity_pin";
@@ -106,21 +108,22 @@ import {
 } from "@/services/crypto/storage_key_names";
 
 const contact = "dana@customer.example";
+const tagged = "dana+news@customer.example";
 const identity = btoa("identity-key-aaaaaaaaaaaaaaaaaaaaaaaa");
 const earlier_name = `${OWNER_KEY_PIN_PREFIX}acct-1_${contact}`;
 
-function current_name(): Promise<string> {
-  return canonical_storage_name(OWNER_KEY_PIN_PREFIX, "acct-1", contact);
+function current_name(address = contact): Promise<string> {
+  return canonical_storage_name(OWNER_KEY_PIN_PREFIX, "acct-1", address);
 }
 
-async function save_differing_records(): Promise<void> {
-  h.store.set(await current_name(), {
+async function save_differing_records(address = contact): Promise<void> {
+  h.store.set(await current_name(address), {
     fingerprint: "fp_key",
     pinned_at: 2,
     confirmed: true,
     retired: ["fp_old"],
   });
-  h.store.set(earlier_name, {
+  h.store.set(`${OWNER_KEY_PIN_PREFIX}acct-1_${address}`, {
     fingerprint: "fp_other",
     pinned_at: 1,
     retired: ["fp_older"],
@@ -159,6 +162,7 @@ beforeEach(() => {
   h.store.clear();
   h.kinds.clear();
   h.kinds.set(contact, "internal");
+  h.kinds.set(tagged, "external");
   h.fail_read_once = null;
   reset_storage_name_state();
   reset_contact_entry_state();
@@ -295,5 +299,53 @@ describe("accepting a contact with two differing identity records", () => {
     expect((await read_recipient_pins(contact)).identity_unreviewed).toBe(
       false,
     );
+  });
+});
+
+describe("looking up a kept account key that was not reviewed", () => {
+  async function keep_unreviewed_key(): Promise<void> {
+    await save_differing_records(tagged);
+    expect(await trust_recipient_keys(tagged, identity, null)).toBe("trusted");
+    expect(h.store.get(await current_name(tagged))).toMatchObject({
+      fingerprint: "fp_key",
+      confirmed: false,
+    });
+  }
+
+  it("reports a conflict when the contact has a different saved key", async () => {
+    await check_owner_key_pin(contact, "account");
+    await keep_unreviewed_key();
+
+    expect(await lookup_saved_key(tagged)).toEqual({
+      fingerprint: "fp_key",
+      conflict: true,
+      owner: true,
+    });
+  });
+
+  it("returns the contact's identity key when no account key is saved", async () => {
+    await check_and_pin_identity(contact, identity);
+    await keep_unreviewed_key();
+
+    expect(await lookup_saved_key(tagged)).toMatchObject({ owner: false });
+  });
+
+  it("cannot be read when the contact's saved key cannot be read", async () => {
+    await keep_unreviewed_key();
+    h.store.set(await current_name(), null);
+    forget_stored_names();
+
+    expect(await lookup_saved_key(tagged)).toBe("unreadable");
+  });
+
+  it("goes on with the key when the contact has the same saved key", async () => {
+    await check_owner_key_pin(contact, "key");
+    await keep_unreviewed_key();
+
+    expect(await lookup_saved_key(tagged)).toEqual({
+      fingerprint: "fp_key",
+      conflict: false,
+      owner: true,
+    });
   });
 });
