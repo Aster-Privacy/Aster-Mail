@@ -32,6 +32,7 @@ const env = vi.hoisted(() => ({
   app_state: null as ((is_active: boolean) => void) | null,
   finish_unlock: null as ((success: boolean) => void) | null,
   handler: null as unknown,
+  replay_queue: vi.fn(async (): Promise<void> => undefined),
 }));
 
 vi.mock("@/contexts/preferences_context", () => ({
@@ -66,6 +67,10 @@ vi.mock("@/native/biometric_auth", () => ({
     biometry_type: "fingerprint",
   }),
   get_biometry_type_name: () => "Biometrics",
+}));
+
+vi.mock("@/native/offline_queue", () => ({
+  process_offline_queue: env.replay_queue,
 }));
 
 vi.mock("@/native/screen_privacy", () => ({
@@ -106,6 +111,8 @@ const { KeyTrustChangePrompt } =
   await import("@/components/compose/key_trust_change_prompt");
 const { save_native_lock_hint, clear_native_lock_hint } =
   await import("@/services/app_lock_store");
+const { is_app_network_locked } =
+  await import("@/services/app_lock_network_gate");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -203,6 +210,7 @@ beforeEach(() => {
   env.app_state = null;
   env.finish_unlock = null;
   env.handler = null;
+  env.replay_queue.mockClear();
   clear_native_lock_hint("acct-1");
 });
 
@@ -277,8 +285,32 @@ describe("key prompts while the app is locked", () => {
     await expect_prompt_works();
   });
 
+  it("replays the offline queue on every unlock and not while locked", async () => {
+    const locked_at_replay: boolean[] = [];
+
+    env.replay_queue.mockImplementation(async () => {
+      locked_at_replay.push(is_app_network_locked());
+    });
+    env.prefs = { biometric_app_lock_enabled: true };
+    await mount();
+    expect(is_lock_shown()).toBe(true);
+    expect(env.replay_queue).not.toHaveBeenCalled();
+
+    await unlock();
+    expect(env.replay_queue).toHaveBeenCalledTimes(1);
+
+    await return_after_timeout();
+    expect(is_lock_shown()).toBe(true);
+    expect(env.replay_queue).toHaveBeenCalledTimes(1);
+
+    await unlock();
+    expect(env.replay_queue).toHaveBeenCalledTimes(2);
+    expect(locked_at_replay).toEqual([false, false]);
+  });
+
   it("works as usual when app lock is off", async () => {
     await mount();
+    expect(env.replay_queue).not.toHaveBeenCalled();
 
     await expect_prompt_works();
   });

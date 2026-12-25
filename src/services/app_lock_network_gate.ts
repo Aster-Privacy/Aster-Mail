@@ -30,14 +30,23 @@ const DEVICE_REMOVAL_PATTERN = /^\/core\/v1\/devices\/[A-Za-z0-9_-]{1,64}$/;
 const PUSH_REMOVAL_ENDPOINT = "/sync/v1/web-push/subscribe";
 
 let locked = false;
+let lock_count = 0;
 let device_removals = 0;
 
 export function set_app_network_locked(value: boolean): void {
+  if (value && !locked) lock_count += 1;
   locked = value;
 }
 
 export function is_app_network_locked(): boolean {
   return locked;
+}
+
+export function app_lock_watch(): () => boolean {
+  const started_locked = locked;
+  const started_at = lock_count;
+
+  return () => started_locked || locked || lock_count !== started_at;
 }
 
 export function allow_device_removal_while_locked(): () => void {

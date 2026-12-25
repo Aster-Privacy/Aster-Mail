@@ -162,6 +162,7 @@ import {
 } from "./offline_queue";
 
 import { MAIL_EVENTS } from "@/hooks/mail_events";
+import { set_app_network_locked } from "@/services/app_lock_network_gate";
 import {
   SENDING_LIMITED_EVENT,
   apply_sending_status,
@@ -1391,6 +1392,195 @@ describe("offline queue replay gates", () => {
     );
 
     expect(ids).toEqual(["g1", "g1"]);
+  });
+
+  describe("around an app lock", () => {
+    const aster_only = { to: ["friend@astermail.org"] };
+    const mixed = { to: ["friend@astermail.org", "friend@example.com"] };
+
+    function store(...actions: unknown[]) {
+      localStorage.setItem(SCOPED_KEY_A, JSON.stringify(actions));
+    }
+
+    async function expect_still_queued(ids: string[]) {
+      const queue = await get_queue();
+
+      expect(queue.map((action) => action.id)).toEqual(ids);
+      expect(queue.every((action) => action.retry_count === 0)).toBe(true);
+      expect(await get_failed_actions()).toHaveLength(0);
+    }
+
+    beforeEach(() => {
+      hoisted.queue_email_to_server.mockReset();
+      hoisted.queue_email_to_server.mockResolvedValue({
+        queue_id: "q1",
+        pending_send: {},
+      });
+      set_app_network_locked(false);
+    });
+
+    afterEach(() => {
+      set_app_network_locked(false);
+    });
+
+    it.each([
+      ["an Aster-only", aster_only, hoisted.execute_send],
+      ["a mixed", mixed, hoisted.queue_email_to_server],
+    ])(
+      "keeps %s send whose prompt the lock closed and sends it after unlock",
+      async (_kind, fields, send) => {
+        hoisted.ensure_post_quantum_consent.mockImplementationOnce(async () => {
+          set_app_network_locked(true);
+
+          return { proceed: false };
+        });
+        store(send_payload(fields), {
+          ...send_payload(aster_only),
+          id: "g2",
+        });
+
+        await process_offline_queue();
+
+        expect(hoisted.ensure_post_quantum_consent).toHaveBeenCalledTimes(1);
+        expect(send).not.toHaveBeenCalled();
+        await expect_still_queued(["g1", "g2"]);
+
+        set_app_network_locked(false);
+        await process_offline_queue();
+
+        expect(send).toHaveBeenCalledWith(
+          expect.objectContaining({ client_send_id: "g1" }),
+          ...(send === hoisted.execute_send
+            ? []
+            : [expect.anything(), expect.anything()]),
+        );
+        expect(await get_queue()).toHaveLength(0);
+        expect(await get_failed_actions()).toHaveLength(0);
+      },
+    );
+
+    it("asks again when the app locked and unlocked before the answer", async () => {
+      hoisted.ensure_post_quantum_consent.mockImplementationOnce(async () => {
+        set_app_network_locked(true);
+        set_app_network_locked(false);
+
+        return { proceed: false };
+      });
+      store(send_payload(aster_only));
+
+      await process_offline_queue();
+
+      expect(hoisted.ensure_post_quantum_consent).toHaveBeenCalledTimes(2);
+      expect(hoisted.execute_send).toHaveBeenCalledTimes(1);
+      expect(await get_queue()).toHaveLength(0);
+      expect(await get_failed_actions()).toHaveLength(0);
+    });
+
+    it("replays nothing while locked", async () => {
+      set_app_network_locked(true);
+      store(send_payload(aster_only), star_action("a1"));
+
+      await process_offline_queue();
+
+      expect(hoisted.ensure_post_quantum_consent).not.toHaveBeenCalled();
+      expect(hoisted.execute_send).not.toHaveBeenCalled();
+      await expect_still_queued(["g1", "a1"]);
+    });
+
+    it("keeps a decline given while unlocked final after an earlier lock", async () => {
+      set_app_network_locked(true);
+      set_app_network_locked(false);
+      hoisted.ensure_post_quantum_consent.mockResolvedValue({ proceed: false });
+      store(send_payload(aster_only));
+
+      await process_offline_queue();
+
+      expect(hoisted.ensure_post_quantum_consent).toHaveBeenCalledTimes(1);
+      expect(await get_queue()).toHaveLength(0);
+      expect(await get_failed_actions()).toHaveLength(1);
+    });
+
+    it("replays once more when the unlock comes before the replay ends", async () => {
+      let answer = (_consent: { proceed: boolean }) => {};
+
+      hoisted.ensure_post_quantum_consent.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            answer = resolve;
+          }),
+      );
+      store(send_payload(aster_only), {
+        ...send_payload(aster_only),
+        id: "g2",
+      });
+
+      const interrupted = process_offline_queue();
+
+      await vi.waitFor(() => {
+        expect(hoisted.ensure_post_quantum_consent).toHaveBeenCalledTimes(1);
+      });
+      set_app_network_locked(true);
+      set_app_network_locked(false);
+      await process_offline_queue();
+      expect(hoisted.execute_send).not.toHaveBeenCalled();
+
+      answer({ proceed: false });
+      await interrupted;
+
+      expect(
+        hoisted.execute_send.mock.calls.map(
+          (call) => (call[0] as Record<string, unknown>).client_send_id,
+        ),
+      ).toEqual(["g1", "g2"]);
+      expect(await get_queue()).toHaveLength(0);
+      expect(await get_failed_actions()).toHaveLength(0);
+    });
+
+    it("does not repeat a replay that keeps failing after one lock", async () => {
+      hoisted.execute_send.mockRejectedValue(new Error("offline"));
+      hoisted.execute_send.mockImplementationOnce(async () => {
+        set_app_network_locked(true);
+        set_app_network_locked(false);
+        throw new Error("offline");
+      });
+      store(send_payload(aster_only));
+
+      await process_offline_queue();
+
+      expect(hoisted.execute_send).toHaveBeenCalledTimes(2);
+      expect((await get_queue())[0].retry_count).toBe(1);
+    });
+
+    it("keeps a mixed send the server queue could not take during a lock", async () => {
+      hoisted.queue_email_to_server.mockImplementationOnce(
+        async (_email, _delay, callbacks) => {
+          set_app_network_locked(true);
+          callbacks?.on_error?.("locked");
+
+          return null;
+        },
+      );
+      store(send_payload(mixed));
+
+      await process_offline_queue();
+      await expect_still_queued(["g1"]);
+
+      set_app_network_locked(false);
+      await process_offline_queue();
+
+      expect(hoisted.queue_email_to_server).toHaveBeenCalledTimes(2);
+      expect(await get_queue()).toHaveLength(0);
+      expect(await get_failed_actions()).toHaveLength(0);
+    });
+
+    it("sends once when two replays start together", async () => {
+      store(send_payload(aster_only));
+
+      await Promise.all([process_offline_queue(), process_offline_queue()]);
+
+      expect(hoisted.execute_send).toHaveBeenCalledTimes(1);
+      expect(await get_queue()).toHaveLength(0);
+    });
   });
 
   it("passes the queued action id to an outside send", async () => {

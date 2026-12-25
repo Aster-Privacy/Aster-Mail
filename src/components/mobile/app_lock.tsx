@@ -36,6 +36,7 @@ import {
   is_native_platform,
   add_app_state_listener,
 } from "@/native/capacitor_bridge";
+import { process_offline_queue } from "@/native/offline_queue";
 import { set_screen_capture_blocked } from "@/native/screen_privacy";
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
@@ -420,6 +421,9 @@ export function AppLock({ children }: { children: React.ReactNode }) {
     } else if (was_locked_ref.current) {
       was_locked_ref.current = false;
       set_app_network_locked(false);
+      process_offline_queue().catch((caught) =>
+        ignore_error("components/mobile/app_lock:offline_queue", caught),
+      );
       sync_client
         .connect()
         .catch((caught) =>

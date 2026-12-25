@@ -22,6 +22,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   allow_device_removal_while_locked,
+  app_lock_watch,
   is_endpoint_allowed_while_locked,
   set_app_network_locked,
 } from "./app_lock_network_gate";
@@ -117,5 +118,50 @@ describe("requests while the app is locked", () => {
     expect(is_endpoint_allowed_while_locked(DEVICE, "DELETE")).toBe(true);
     close_second();
     expect(is_endpoint_allowed_while_locked(DEVICE, "DELETE")).toBe(false);
+  });
+});
+
+describe("watching for an app lock", () => {
+  beforeEach(() => {
+    set_app_network_locked(false);
+  });
+
+  afterEach(() => {
+    set_app_network_locked(false);
+  });
+
+  it("stays false while the app is not locked", () => {
+    const was_app_locked = app_lock_watch();
+
+    set_app_network_locked(false);
+
+    expect(was_app_locked()).toBe(false);
+  });
+
+  it("reports a lock during the watch, also after unlock", () => {
+    const was_app_locked = app_lock_watch();
+
+    set_app_network_locked(true);
+    expect(was_app_locked()).toBe(true);
+
+    set_app_network_locked(false);
+    expect(was_app_locked()).toBe(true);
+  });
+
+  it("reports a watch that started while locked, also after unlock", () => {
+    set_app_network_locked(true);
+
+    const was_app_locked = app_lock_watch();
+
+    set_app_network_locked(false);
+
+    expect(was_app_locked()).toBe(true);
+  });
+
+  it("ignores a lock that ended before the watch", () => {
+    set_app_network_locked(true);
+    set_app_network_locked(false);
+
+    expect(app_lock_watch()()).toBe(false);
   });
 });
