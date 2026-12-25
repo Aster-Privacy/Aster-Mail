@@ -21,6 +21,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
+  account: "user-a",
+  account_after_get: "user-a",
   capabilities: {} as Record<string, unknown> | null,
   key: null as CryptoKey | null,
   listed: [] as Record<string, unknown>[],
@@ -43,7 +45,10 @@ vi.mock("@/services/api/client", () => {
 
   return {
     api_client: {
+      get_expected_user_id: () => h.account,
       get: vi.fn(async (url: string) => {
+        h.account = h.account_after_get;
+
         if (url.endsWith("/capabilities")) {
           return h.capabilities
             ? { data: h.capabilities }
@@ -62,7 +67,7 @@ vi.mock("@/services/api/csrf", () => ({ clear_csrf_cache: vi.fn() }));
 
 vi.mock("@/lib/i18n/translations", () => ({
   get_active_translations: () => ({
-    errors: {},
+    errors: { load_failed: "did not load" },
     passkeys: { rename_unavailable: "name not changed" },
   }),
 }));
@@ -125,6 +130,8 @@ async function listed_names() {
 describe("passkey names and server support", () => {
   beforeEach(async () => {
     reset_account_key_capabilities_cache();
+    h.account = "user-a";
+    h.account_after_get = "user-a";
     h.capabilities = old_server_response;
     h.key = await new_key(["encrypt", "decrypt"]);
     h.listed = [{ id: "key-1", name_encrypted: "Office key" }];
@@ -183,6 +190,25 @@ describe("passkey names and server support", () => {
       true,
     );
     expect(renamed.data).toEqual({ success: true });
+  });
+
+  it("returns no names when the account changes while they load", async () => {
+    h.account_after_get = "user-b";
+
+    const response = await list_hardware_keys();
+
+    expect(response.data).toBeUndefined();
+    expect(response.error).toBe("did not load");
+  });
+
+  it("sends no name when the account changes before it is saved", async () => {
+    h.capabilities = { ...old_server_response, sealed_passkey_names: true };
+    h.account_after_get = "user-b";
+
+    const renamed = await rename_hardware_key("key-1", "Desk key");
+
+    expect(h.sent).toHaveLength(0);
+    expect(renamed.error).toBe("name not changed");
   });
 
   it("keeps showing stored names on a server without the capability", async () => {

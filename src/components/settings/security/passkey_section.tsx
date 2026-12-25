@@ -140,6 +140,12 @@ function KeyRow({
   const save_name = async () => {
     const trimmed = draft.trim() || null;
 
+    if (trimmed === (key_info.name_encrypted?.trim() || null)) {
+      cancel_edit();
+
+      return;
+    }
+
     set_saving(true);
     const resp = await rename_hardware_key(key_info.id, trimmed);
 
@@ -259,7 +265,14 @@ export function PasskeySection() {
   } = use_settings_panel_data<ApiResponse<HardwareKeysListResponse>>(
     "passkey_list",
   );
-  const loaded_keys = passkey_response?.data?.keys ?? null;
+  const keys_owner_id = passkey_response?.data?.owner_id;
+  const other_account_keys =
+    !!keys_owner_id &&
+    !!current_account_id &&
+    keys_owner_id !== current_account_id;
+  const loaded_keys = other_account_keys
+    ? null
+    : (passkey_response?.data?.keys ?? null);
   const keys = loaded_keys ?? EMPTY_KEYS;
   const [rename_available, set_rename_available] = useState(
     known_passkey_rename_available,
@@ -270,7 +283,10 @@ export function PasskeySection() {
 
   const load_error =
     loaded_keys === null && (!!passkey_error || !!passkey_response?.error);
-  const loading = loaded_keys === null && !load_error && passkey_loading;
+  const loading =
+    loaded_keys === null &&
+    !load_error &&
+    (passkey_loading || other_account_keys);
   const [removing_id, set_removing_id] = useState<string | null>(null);
   const [pending_delete, set_pending_delete] = useState<HardwareKeyInfo | null>(
     null,
@@ -307,7 +323,10 @@ export function PasskeySection() {
       cache.set_entry<ApiResponse<HardwareKeysListResponse>>("passkey_list", {
         data: {
           ...cached?.data,
-          data: { keys: update(cached?.data?.data?.keys ?? []) },
+          data: {
+            ...cached?.data?.data,
+            keys: update(cached?.data?.data?.keys ?? []),
+          },
         },
         error: null,
         fetched_at: cached?.fetched_at || Date.now(),

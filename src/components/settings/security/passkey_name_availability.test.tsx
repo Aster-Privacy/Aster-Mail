@@ -23,8 +23,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
+  account: "user-a",
   capabilities: vi.fn(),
   key: null as CryptoKey | null,
+  names: [] as string[],
   sent: [] as { url: string; body: Record<string, unknown> }[],
   toast: vi.fn(),
 }));
@@ -57,21 +59,20 @@ vi.mock("@/services/api/client", () => {
 
   return {
     api_client: {
+      get_expected_user_id: () => h.account,
       get: async (url: string) =>
         url.endsWith("/capabilities")
           ? h.capabilities()
           : {
               data: {
-                keys: [
-                  {
-                    id: "key-1",
-                    name_encrypted: "Office key",
-                    type: "public-key",
-                    is_passkey: true,
-                    registered_at: "2026-10-07T00:00:00Z",
-                    last_used: null,
-                  },
-                ],
+                keys: h.names.map((name, index) => ({
+                  id: `key-${index + 1}`,
+                  name_encrypted: name,
+                  type: "public-key",
+                  is_passkey: true,
+                  registered_at: "2026-10-07T00:00:00Z",
+                  last_used: null,
+                })),
               },
             },
       post: record,
@@ -104,9 +105,11 @@ vi.mock("@/native/invoke_bridge", async (import_original) => ({
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/contexts/auth_context", () => ({ use_auth: () => ({}) }));
+vi.mock("@/contexts/auth_context", () => ({
+  use_auth: () => ({ current_account_id: "user-a" }),
+}));
 vi.mock("@/contexts/auth/session_passphrase", () => ({
-  get_session_passphrase: vi.fn(),
+  get_session_passphrase: vi.fn(async () => null),
 }));
 vi.mock("@/components/toast/simple_toast", () => ({ show_toast: h.toast }));
 vi.mock("@/components/settings/step_up_modal", () => ({
@@ -121,7 +124,10 @@ import { PasskeySection } from "./passkey_section";
 
 import { SettingsCacheProvider } from "@/contexts/settings_cache_context";
 import { reset_account_key_capabilities_cache } from "@/services/api/account_key";
-import { open_passkey_name } from "@/services/crypto/passkey_name";
+import {
+  open_passkey_name,
+  SEALED_PASSKEY_NAME_PREFIX,
+} from "@/services/crypto/passkey_name";
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -187,6 +193,8 @@ beforeEach(async () => {
   h.capabilities.mockResolvedValue({ data: { sealed_passkey_names: false } });
   h.toast.mockReset();
   h.sent = [];
+  h.account = "user-a";
+  h.names = ["Office key"];
   h.key = await crypto.subtle.generateKey(
     { name: "AES-GCM", length: 256 },
     false,
@@ -278,6 +286,56 @@ describe.each(sections)("$name rename control", ({ element }) => {
     expect(container.querySelector("input")).toBeNull();
     expect(find_button("passkeys.rename")).toBeUndefined();
     expect(container.textContent).toContain("Office key");
+  });
+});
+
+describe.each(sections)(
+  "$name saving a name that was not edited",
+  ({ element }) => {
+    it.each([
+      ["a name that can't be opened", 1],
+      ["a readable name", 0],
+    ])("sends nothing for %s", async (_case, row) => {
+      h.capabilities.mockResolvedValue({
+        data: { sealed_passkey_names: true },
+      });
+      h.names = ["Office key", SEALED_PASSKEY_NAME_PREFIX + "AAAA"];
+      await mount(element);
+
+      const rename_buttons = Array.from(
+        container.querySelectorAll("button"),
+      ).filter(
+        (button) =>
+          button.textContent?.trim() === "passkeys.rename" ||
+          button.getAttribute("aria-label") === "passkeys.rename",
+      );
+
+      expect(rename_buttons).toHaveLength(2);
+      await act(async () => rename_buttons[row].click());
+      await click("common.save");
+
+      expect(h.sent).toHaveLength(0);
+      expect(h.toast).not.toHaveBeenCalled();
+      expect(container.querySelector("input")).toBeNull();
+      expect(container.textContent).toContain("Office key");
+    });
+  },
+);
+
+describe("names that belong to another account", () => {
+  it("are not shown", async () => {
+    h.account = "user-b";
+    await act(async () => {
+      root.render(
+        <SettingsCacheProvider>
+          <PasskeySection />
+        </SettingsCacheProvider>,
+      );
+    });
+    await settle();
+
+    expect(container.textContent).not.toContain("Office key");
+    expect(container.textContent).not.toContain("passkeys.no_passkeys");
   });
 });
 

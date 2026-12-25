@@ -43,6 +43,7 @@ vi.mock("@/services/crypto/storage_write_key", async (import_original) => ({
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
+    get_expected_user_id: () => "user-a",
     get: vi.fn(async () => ({
       data: {
         keys: h.listed.map((entry) => ({

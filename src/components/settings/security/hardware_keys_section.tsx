@@ -290,8 +290,15 @@ export function HardwareKeysSection() {
     set_rename_draft("");
   };
 
-  const save_rename = async (key_id: string) => {
+  const save_rename = async (key: HardwareKeyInfo) => {
+    const key_id = key.id;
     const trimmed = rename_draft.trim() || null;
+
+    if (trimmed === (key.name_encrypted?.trim() || null)) {
+      cancel_rename();
+
+      return;
+    }
 
     set_is_saving_rename(true);
     const resp = await rename_hardware_key(key_id, trimmed);
@@ -400,7 +407,7 @@ export function HardwareKeysSection() {
                         onChange={(e) => set_rename_draft(e.target.value)}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" && !is_composing(e))
-                            save_rename(key.id);
+                            save_rename(key);
                           if (e.key === "Escape") cancel_rename();
                         }}
                       />
@@ -409,7 +416,7 @@ export function HardwareKeysSection() {
                         is_loading={is_saving_rename}
                         size="sm"
                         variant="depth"
-                        onClick={() => save_rename(key.id)}
+                        onClick={() => save_rename(key)}
                       >
                         {t("common.save")}
                       </Button>
