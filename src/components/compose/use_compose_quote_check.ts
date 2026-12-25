@@ -69,6 +69,10 @@ export function use_compose_quote_check({
       ].join("|")
     : "";
   const opened_message = edit_draft?.message ?? "";
+  const names_original =
+    !!source_id ||
+    edit_draft?.draft_type === "reply" ||
+    edit_draft?.draft_type === "forward";
   const header_labels = useMemo(
     () => [
       t("common.from_label"),
@@ -83,9 +87,9 @@ export function use_compose_quote_check({
   const opened_pieces = useMemo(
     () =>
       [opened_message, added_html].flatMap((html) =>
-        html ? draft_quote_pieces(html, header_labels, !!source_id) : [],
+        html ? draft_quote_pieces(html, header_labels, names_original) : [],
       ),
-    [opened_message, added_html, header_labels, source_id],
+    [opened_message, added_html, header_labels, names_original],
   );
   const opened_with_quote = opened_pieces.length > 0;
   const opened_with_files =

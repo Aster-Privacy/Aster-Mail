@@ -254,6 +254,38 @@ describe("a reopened message that quotes another one", () => {
     expect(send_block()).toBe("confirm");
   });
 
+  it.each(["reply", "forward"] as const)(
+    "asks about plain quoted lines in a %s that names no message",
+    async (draft_type) => {
+      await open(
+        reopened({
+          draft_type,
+          reply_to_id: undefined,
+          message: "My reply<br>&gt; Earlier words",
+        }),
+      );
+      expect(send_block()).toBe("confirm");
+
+      await press("mail.confirm_quote_recipients");
+      expect(send_block()).toBeNull();
+
+      await set_recipients("cc", ["lee@example.com"]);
+      expect(send_block()).toBe("confirm");
+    },
+  );
+
+  it("does not ask about typed lines in a new message", async () => {
+    await open(
+      reopened({
+        draft_type: "new",
+        reply_to_id: undefined,
+        message: "Notes<br>&gt; A line I typed",
+      }),
+    );
+
+    expect(send_block()).toBeNull();
+  });
+
   it("asks again when the next message opens", async () => {
     record_quote_basis("mail_1", { kind: "unproven" });
     await open(reopened());
