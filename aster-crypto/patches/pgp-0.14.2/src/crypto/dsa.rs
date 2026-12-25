@@ -11,6 +11,17 @@ use crate::types::{PlainSecretParams, PublicParams};
 
 pub use dsa::KeySize;
 
+const MAX_DSA_P_BITS: usize = 4096;
+const MAX_DSA_Q_BITS: usize = 256;
+
+fn ensure_supported_size(p: &BigUint, q: &BigUint) -> Result<()> {
+    if p.bits() > MAX_DSA_P_BITS || q.bits() > MAX_DSA_Q_BITS {
+        bail!("unsupported DSA parameter size");
+    }
+
+    Ok(())
+}
+
 /// Secret key for DSA.
 #[derive(Clone, PartialEq, Eq, Zeroize, ZeroizeOnDrop, derive_more::Debug)]
 pub struct SecretKey {
@@ -28,7 +39,10 @@ impl Signer for SecretKey {
         let PublicParams::DSA { p, q, g, y } = pub_params else {
             bail!("invalid public params");
         };
-        let components = Components::from_components(p.into(), q.into(), g.into())?;
+        let (p, q): (BigUint, BigUint) = (p.into(), q.into());
+        ensure_supported_size(&p, &q)?;
+
+        let components = Components::from_components(p, q, g.into())?;
         let verifying_key = VerifyingKey::from_components(components, y.into())?;
         let signing_key = SigningKey::from_components(verifying_key, self.x.clone())?;
 
@@ -68,6 +82,8 @@ pub fn verify(
     r: BigUint,
     s: BigUint,
 ) -> Result<()> {
+    ensure_supported_size(&p, &q)?;
+
     let components = Components::from_components(p, q, g)?;
     let verifying_key = VerifyingKey::from_components(components, y)?;
     let signature = Signature::from_components(r, s)?;

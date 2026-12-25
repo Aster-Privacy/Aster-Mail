@@ -500,6 +500,44 @@ pub(crate) fn parsed_public_key(armored: &str) -> Option<SignedPublicKey> {
     public_within_limits(with_revocations(key, &revocations)).ok()
 }
 
+const MAX_CHEAP_SIGNATURES: usize = 32;
+const MAX_CHEAP_SUBKEYS: usize = 8;
+const MAX_CHEAP_NUMBER_BYTES: usize = 4096 / 8;
+
+fn numbers_cheap_to_verify(key: &impl PublicKeyTrait) -> bool {
+    use pgp::types::PublicParams;
+
+    let numbers = match key.public_params() {
+        PublicParams::RSA { n, e } => vec![n, e],
+        PublicParams::DSA { p, q, g, y } => vec![p, q, g, y],
+        PublicParams::Elgamal { p, g, y } => vec![p, g, y],
+        _ => Vec::new(),
+    };
+    numbers
+        .iter()
+        .all(|number| number.as_bytes().len() <= MAX_CHEAP_NUMBER_BYTES)
+}
+
+pub fn ensure_cheap_to_verify(armored: &[u8]) -> Result<()> {
+    check_import_input(armored)?;
+    let text = std::str::from_utf8(armored).map_err(|_| invalid_key_format())?;
+    let (key, _) = SignedPublicKey::from_string(text).map_err(|_| invalid_key_format())?;
+    let signatures = crate::key_selection::all_signatures(&key)
+        .count()
+        .max(crate::message::signature_packet_count(armored));
+    let cheap = signatures <= MAX_CHEAP_SIGNATURES
+        && key.public_subkeys.len() <= MAX_CHEAP_SUBKEYS
+        && numbers_cheap_to_verify(&key.primary_key)
+        && key
+            .public_subkeys
+            .iter()
+            .all(|subkey| numbers_cheap_to_verify(&subkey.key));
+    if !cheap {
+        return Err(invalid_key_format());
+    }
+    Ok(())
+}
+
 pub fn import_public_key(armored: &str) -> Result<PublicKey> {
     check_import_size(armored.len())?;
     let public_key = parsed_public_key(armored).ok_or_else(invalid_key_format)?;
@@ -688,6 +726,170 @@ mod tests {
         let bytes = Serialize::to_bytes(&signed).unwrap();
         assert!(import_public_key_bytes(&bytes).is_err());
         assert!(import_public_keys_bytes(&bytes).is_err());
+    }
+
+    fn signed_ed25519() -> SignedPublicKey {
+        let keypair = generate_keypair("Alice", "alice@example.com").unwrap();
+        keypair.secret_key().clone().into()
+    }
+
+    fn cheap_to_verify(key: &SignedPublicKey) -> bool {
+        let armored = key.to_armored_string(Default::default()).unwrap();
+        assert!(SignedPublicKey::from_string(&armored).is_ok());
+        ensure_cheap_to_verify(armored.as_bytes()).is_ok()
+    }
+
+    fn number(bits: usize) -> pgp::types::Mpi {
+        let mut bytes = vec![0xA5u8; bits.div_ceil(8)];
+        bytes[0] = 1 << ((bits - 1) % 8);
+        pgp::types::Mpi::from_slice(&bytes)
+    }
+
+    fn sized_params(bits: usize) -> Vec<(PublicKeyAlgorithm, pgp::types::PublicParams)> {
+        use pgp::types::PublicParams;
+
+        vec![
+            (
+                PublicKeyAlgorithm::RSA,
+                PublicParams::RSA {
+                    n: number(bits),
+                    e: number(17),
+                },
+            ),
+            (
+                PublicKeyAlgorithm::DSA,
+                PublicParams::DSA {
+                    p: number(bits),
+                    q: number(256),
+                    g: number(2048),
+                    y: number(2048),
+                },
+            ),
+            (
+                PublicKeyAlgorithm::Elgamal,
+                PublicParams::Elgamal {
+                    p: number(bits),
+                    g: number(2048),
+                    y: number(2048),
+                },
+            ),
+        ]
+    }
+
+    #[test]
+    fn a_primary_key_above_4096_bits_is_not_cheap_to_verify() {
+        use pgp::types::{KeyVersion, Version};
+
+        for (bits, expected) in [(4096, true), (4097, false), (16384, false)] {
+            for (algorithm, params) in sized_params(bits) {
+                let mut key = signed_ed25519();
+                key.primary_key = pgp::packet::PublicKey::new(
+                    Version::New,
+                    KeyVersion::V4,
+                    algorithm,
+                    chrono::Utc::now(),
+                    None,
+                    params,
+                )
+                .unwrap();
+                assert_eq!(cheap_to_verify(&key), expected, "{algorithm:?} {bits}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_subkey_above_4096_bits_is_not_cheap_to_verify() {
+        use pgp::types::{KeyVersion, Version};
+
+        for (bits, expected) in [(4096, true), (4097, false), (16384, false)] {
+            for (algorithm, params) in sized_params(bits) {
+                let mut key = signed_ed25519();
+                let mut large = key.public_subkeys[0].clone();
+                large.key = pgp::packet::PublicSubkey::new(
+                    Version::New,
+                    KeyVersion::V4,
+                    algorithm,
+                    chrono::Utc::now(),
+                    None,
+                    params,
+                )
+                .unwrap();
+                key.public_subkeys.push(large);
+                assert_eq!(cheap_to_verify(&key), expected, "{algorithm:?} {bits}");
+            }
+        }
+    }
+
+    #[test]
+    fn more_than_eight_subkeys_are_not_cheap_to_verify() {
+        for (count, expected) in [(8, true), (9, false)] {
+            let mut key = signed_ed25519();
+            key.public_subkeys = vec![key.public_subkeys[0].clone(); count];
+            assert_eq!(cheap_to_verify(&key), expected, "{count}");
+        }
+    }
+
+    #[test]
+    fn more_than_32_signatures_anywhere_are_not_cheap_to_verify() {
+        for (total, expected) in [(32, true), (33, false)] {
+            let mut on_user = signed_ed25519();
+            let extra = total - crate::key_selection::all_signatures(&on_user).count();
+            let user_signature = on_user.details.users[0].signatures[0].clone();
+            let mut on_subkey = on_user.clone();
+            let binding = on_subkey.public_subkeys[0].signatures[0].clone();
+            let mut on_primary = on_user.clone();
+
+            on_user.details.users[0]
+                .signatures
+                .extend(vec![user_signature.clone(); extra]);
+            on_subkey.public_subkeys[0]
+                .signatures
+                .extend(vec![binding; extra]);
+            on_primary
+                .details
+                .direct_signatures
+                .extend(vec![user_signature; extra]);
+
+            for key in [on_user, on_subkey, on_primary] {
+                assert_eq!(crate::key_selection::all_signatures(&key).count(), total);
+                assert_eq!(cheap_to_verify(&key), expected, "{total}");
+            }
+        }
+    }
+
+    #[test]
+    fn signatures_after_the_first_key_count_as_work() {
+        let first = signed_ed25519();
+        let own = crate::key_selection::all_signatures(&first).count();
+        let signature = first.details.users[0].signatures[0].clone();
+        for (total, expected) in [(32, true), (33, false)] {
+            let mut second = signed_ed25519();
+            let second_own = crate::key_selection::all_signatures(&second).count();
+            second.details.users[0]
+                .signatures
+                .extend(vec![signature.clone(); total - own - second_own]);
+            let mut armored = Vec::new();
+            pgp::armor::write(
+                &vec![first.clone(), second],
+                pgp::armor::BlockType::PublicKey,
+                &mut armored,
+                None,
+                true,
+            )
+            .unwrap();
+            assert_eq!(
+                ensure_cheap_to_verify(&armored).is_ok(),
+                expected,
+                "{total}"
+            );
+        }
+    }
+
+    #[test]
+    fn input_that_is_not_an_armored_public_key_is_not_cheap_to_verify() {
+        assert!(ensure_cheap_to_verify(b"").is_err());
+        assert!(ensure_cheap_to_verify(&[1u8; 32]).is_err());
+        assert!(ensure_cheap_to_verify(&[0xFFu8; 32]).is_err());
     }
 
     #[test]

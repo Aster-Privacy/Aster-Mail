@@ -66,7 +66,7 @@ pub(crate) fn binding_expires_at(
         .map(|duration| *PublicKeyTrait::created_at(&sub.key) + *duration)
 }
 
-fn all_signatures(spk: &SignedPublicKey) -> impl Iterator<Item = &Signature> {
+pub(crate) fn all_signatures(spk: &SignedPublicKey) -> impl Iterator<Item = &Signature> {
     let details = &spk.details;
     details
         .revocation_signatures
