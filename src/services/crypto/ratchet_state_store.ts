@@ -162,10 +162,14 @@ async function stored_archive_reached_chains(
 export async function save_ratchet_state(
   ratchet: DoubleRatchet,
   promotion: string | null = null,
+  expected_account_id: string | null = null,
 ): Promise<void> {
   const serialized = await ratchet.serialize();
   const storage_key = await get_storage_encryption_key();
   const uid = await current_account_uid();
+
+  if (expected_account_id && uid && uid !== expected_account_id) return;
+
   const written: {
     stamp?: RatchetWriteStamp;
     replaced?: StoredRatchetState | null;

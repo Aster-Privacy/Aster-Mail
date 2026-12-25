@@ -76,6 +76,7 @@ import { api_client } from "@/services/api/client";
 import {
   decrypt_aes_gcm_with_fallback,
   decrypt_with_legacy_derived_keys,
+  get_fallback_key_set_epoch,
 } from "@/services/crypto/legacy_keks";
 import { HASH_ALG } from "@/services/crypto/constants";
 import { trim_map_to_size } from "@/lib/bounded_map";
@@ -123,6 +124,8 @@ export class RatchetStateUnreadableError extends Error {
 }
 const MAX_CONVERSATION_CACHE = 5000;
 const not_found_cache = new Map<string, number>();
+const UNREADABLE_ROW_TTL_MS = 60 * 60 * 1000;
+const unreadable_rows = new Map<string, number>();
 
 interface RatchetStateResponse {
   id: string;
@@ -145,9 +148,12 @@ export interface RatchetSyncKey {
 }
 
 export class RatchetStateRetiredKeyError extends Error {
-  constructor() {
+  readonly outdated: boolean;
+
+  constructor(outdated: boolean) {
     super("Synced ratchet state refused: retired key");
     this.name = "RatchetStateRetiredKeyError";
+    this.outdated = outdated;
   }
 }
 
@@ -271,24 +277,20 @@ async function open_under_retired_key(
   return opened ?? null;
 }
 
-async function opens_under_retired_key(
-  bytes: Uint8Array,
-  nonce: Uint8Array,
-  sync_key: RatchetSyncKey,
+async function is_outdated_retired_copy(
+  opened: Uint8Array,
   conversation_id: string,
 ): Promise<boolean> {
-  const opened = await open_under_retired_key(
-    bytes,
-    nonce,
-    sync_key,
+  const { kind } = decode_ratchet_state_container(
+    new TextDecoder().decode(opened),
     conversation_id,
+    await read_sync_floor(conversation_id),
+    false,
+    true,
+    true,
   );
 
-  if (!opened) return false;
-
-  new Uint8Array(opened).fill(0);
-
-  return true;
+  return kind === "rolled_back" || kind === "wrong_conversation";
 }
 
 async function read_retired_state_for_merge(
@@ -412,8 +414,23 @@ async function open_state_from_server(
     };
   }
 
-  if (await opens_under_retired_key(bytes, nonce, sync_key, conversation_id)) {
-    throw new RatchetStateRetiredKeyError();
+  const retired = await open_under_retired_key(
+    bytes,
+    nonce,
+    sync_key,
+    conversation_id,
+  );
+
+  if (retired) {
+    const opened = new Uint8Array(retired);
+
+    try {
+      throw new RatchetStateRetiredKeyError(
+        await is_outdated_retired_copy(opened, conversation_id),
+      );
+    } finally {
+      opened.fill(0);
+    }
   }
 
   throw new RatchetStateUnreadableError();
@@ -606,6 +623,7 @@ const known_server_versions = new Map<string, number>();
 export function reset_ratchet_sync_memory(): void {
   known_server_versions.clear();
   not_found_cache.clear();
+  unreadable_rows.clear();
   bound_server_copies.clear();
 }
 
@@ -732,7 +750,9 @@ async function absorb_or_refuse_overwrite(
   if (outcome === "unreadable") throw new RatchetStateUnreadableError();
 
   if (outcome === "absorbed") {
-    await save_ratchet_state(ratchet).catch(() => undefined);
+    await save_ratchet_state(ratchet, null, encryption_key.user_id).catch(
+      () => undefined,
+    );
   }
 }
 
@@ -1074,7 +1094,7 @@ async function settle_confirm_error(
   if (error instanceof RatchetLookupUnavailableError) throw error;
   if (error instanceof RatchetStateLegacyCopyError) return null;
   if (
-    error instanceof RatchetStateRetiredKeyError ||
+    (error instanceof RatchetStateRetiredKeyError && !error.outdated) ||
     (error instanceof RatchetStateRefusedError && error.own_pending_write)
   ) {
     return reupload_before_send(ratchet, encryption_key);
@@ -1225,34 +1245,86 @@ interface SyncResult {
   errors: Array<{ conversation_id: string; error: string }>;
 }
 
+function sync_epoch(): number | null {
+  try {
+    return get_vault_account_epoch();
+  } catch {
+    return null;
+  }
+}
+
+function same_account_open(epoch: number | null, user_id: string): boolean {
+  const owner = sealing_owner();
+
+  return sync_epoch() === epoch && (owner === null || owner === user_id);
+}
+
+async function lists_outdated_retired_copy(
+  listed: ListedRatchetState,
+  encryption_key: RatchetSyncKey,
+): Promise<boolean> {
+  if (!listed.encrypted_state || !listed.state_nonce) return false;
+
+  const row_key = `${encryption_key.user_id}:${get_fallback_key_set_epoch()}:${listed.version}:${listed.conversation_id}`;
+
+  if (Date.now() < (unreadable_rows.get(row_key) ?? 0)) return false;
+
+  try {
+    await open_state_from_server(
+      listed.encrypted_state,
+      listed.state_nonce,
+      encryption_key,
+      listed.conversation_id,
+    );
+
+    return false;
+  } catch (error) {
+    if (error instanceof RatchetStateUnreadableError) {
+      unreadable_rows.set(row_key, Date.now() + UNREADABLE_ROW_TTL_MS);
+      trim_map_to_size(unreadable_rows, MAX_CONVERSATION_CACHE);
+    }
+
+    return error instanceof RatchetStateRetiredKeyError && error.outdated;
+  }
+}
+
 async function sync_one_conversation(
   conversation_id: string,
   server_info: ListedRatchetState | undefined,
   encryption_key: RatchetSyncKey,
   result: SyncResult,
+  still_current: () => boolean,
 ): Promise<void> {
+  if (!still_current()) return;
+
+  const save = async (ratchet: DoubleRatchet) => {
+    if (!still_current()) return;
+
+    ratchet.mark_synced();
+    await save_ratchet_state(ratchet, null, encryption_key.user_id);
+    result.synced.push(conversation_id);
+  };
   const local_ratchet = await load_ratchet_state(conversation_id);
+
+  if (!still_current()) return;
 
   if (!local_ratchet) {
     if (!server_info) return;
 
     const loaded = await load_listed_ratchet_state(server_info, encryption_key);
 
-    if (loaded) {
-      loaded.ratchet.mark_synced();
-      await save_ratchet_state(loaded.ratchet);
-      result.synced.push(conversation_id);
-    }
+    if (loaded) await save(loaded.ratchet);
 
     return;
   }
 
   if (!server_info) {
     await sync_ratchet_to_server(local_ratchet, encryption_key);
-    local_ratchet.mark_synced();
-    await save_ratchet_state(local_ratchet);
-    result.synced.push(conversation_id);
-  } else if (local_ratchet.is_dirty_since_sync()) {
+    await save(local_ratchet);
+  } else if (
+    local_ratchet.is_dirty_since_sync() ||
+    (await lists_outdated_retired_copy(server_info, encryption_key))
+  ) {
     try {
       if (server_info.encrypted_state && server_info.state_nonce) {
         await absorb_or_refuse_overwrite(local_ratchet, encryption_key, {
@@ -1260,14 +1332,15 @@ async function sync_one_conversation(
           state_nonce: server_info.state_nonce,
         });
       }
+
+      if (!still_current()) return;
+
       await sync_ratchet_to_server(
         local_ratchet,
         encryption_key,
         server_info.version,
       );
-      local_ratchet.mark_synced();
-      await save_ratchet_state(local_ratchet);
-      result.synced.push(conversation_id);
+      await save(local_ratchet);
     } catch {
       result.conflicts.push(conversation_id);
     }
@@ -1278,11 +1351,7 @@ async function sync_one_conversation(
       encryption_key,
     );
 
-    if (absorbed) {
-      absorbed.mark_synced();
-      await save_ratchet_state(absorbed);
-      result.synced.push(conversation_id);
-    }
+    if (absorbed) await save(absorbed);
   }
 }
 
@@ -1290,6 +1359,8 @@ export async function sync_all_ratchet_states(
   encryption_key: RatchetSyncKey,
 ): Promise<SyncResult> {
   const result: SyncResult = { synced: [], conflicts: [], errors: [] };
+  const epoch = sync_epoch();
+  const still_current = () => same_account_open(epoch, encryption_key.user_id);
 
   try {
     const server_states = await list_server_ratchet_states(encryption_key);
@@ -1305,6 +1376,8 @@ export async function sync_all_ratchet_states(
     ];
 
     for (const conversation_id of conversation_ids) {
+      if (!still_current()) break;
+
       try {
         await run_serialized_for_conversation(conversation_id, () =>
           sync_one_conversation(
@@ -1312,6 +1385,7 @@ export async function sync_all_ratchet_states(
             server_map.get(conversation_id),
             encryption_key,
             result,
+            still_current,
           ),
         );
       } catch (e) {

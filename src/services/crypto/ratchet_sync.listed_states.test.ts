@@ -37,6 +37,7 @@ vi.mock("@/services/api/client", () => ({
 vi.mock("@/services/crypto/legacy_keks", () => ({
   decrypt_aes_gcm_with_fallback: vi.fn(async () => null),
   decrypt_with_legacy_derived_keys: vi.fn(async () => null),
+  get_fallback_key_set_epoch: () => 0,
 }));
 
 vi.mock("./double_ratchet", () => ({
@@ -60,6 +61,11 @@ import {
 } from "./ratchet_state_store";
 
 import { array_to_base64 } from "./base64";
+import { clear_vault_from_memory } from "./memory_key_store";
+import {
+  decrypt_aes_gcm_with_fallback,
+  decrypt_with_legacy_derived_keys,
+} from "./legacy_keks";
 
 import { api_client } from "@/services/api/client";
 
@@ -221,7 +227,7 @@ describe("sync_all_ratchet_states with listed states", () => {
       "send-ahead",
     );
     expect(local.mark_synced).toHaveBeenCalledTimes(1);
-    expect(mock_save).toHaveBeenCalledWith(local);
+    expect(mock_save).toHaveBeenCalledWith(local, null, "user-1");
     expect(result.synced).toEqual(["conv-a"]);
   });
 
@@ -252,12 +258,15 @@ describe("sync_all_ratchet_states with listed states", () => {
     mock_list_local.mockResolvedValue(["conv-a"]);
     mock_load_local.mockResolvedValue(fake_ratchet("conv-a", 2));
 
-    const key = await make_key();
-    const decrypt_spy = vi.spyOn(crypto.subtle, "decrypt");
-    const result = await sync_all_ratchet_states(key);
+    vi.mocked(decrypt_aes_gcm_with_fallback).mockClear();
+    vi.mocked(decrypt_with_legacy_derived_keys).mockClear();
+
+    const result = await sync_all_ratchet_states(await make_key());
 
     expect(mock_get).toHaveBeenCalledTimes(1);
-    expect(decrypt_spy).not.toHaveBeenCalled();
+    expect(decrypt_with_legacy_derived_keys).not.toHaveBeenCalled();
+    expect(decrypt_aes_gcm_with_fallback).not.toHaveBeenCalled();
+    expect(mock_put).not.toHaveBeenCalled();
     expect(mock_save).not.toHaveBeenCalled();
     expect(result.synced).toEqual([]);
   });
@@ -295,5 +304,40 @@ describe("sync_all_ratchet_states with listed states", () => {
     expect(result.errors.map((e) => e.conversation_id)).toEqual(["conv-bad"]);
     expect(result.synced).toEqual(["conv-good"]);
     expect(mock_save).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops when another account opens during the sync", async () => {
+    mock_get.mockResolvedValue({
+      data: [
+        await listed("conv-1", 1),
+        await listed("conv-2", 1),
+        await listed("conv-3", 1),
+      ],
+    });
+    mock_list_local.mockResolvedValue([]);
+    mock_save.mockImplementationOnce(async () => {
+      clear_vault_from_memory();
+    });
+
+    const result = await sync_all_ratchet_states(await make_key());
+
+    expect(mock_save).toHaveBeenCalledTimes(1);
+    expect(result.synced).toEqual(["conv-1"]);
+  });
+
+  it("saves nothing for the previous account after a switch", async () => {
+    const data = [await listed("conv-1", 1), await listed("conv-2", 1)];
+
+    mock_get.mockImplementation(async () => {
+      clear_vault_from_memory();
+
+      return { data };
+    });
+    mock_list_local.mockResolvedValue([]);
+
+    const result = await sync_all_ratchet_states(await make_key());
+
+    expect(mock_save).not.toHaveBeenCalled();
+    expect(result.synced).toEqual([]);
   });
 });

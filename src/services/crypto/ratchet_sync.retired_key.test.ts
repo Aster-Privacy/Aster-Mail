@@ -54,11 +54,14 @@ vi.mock("./ratchet_state_store", () => ({
 
 vi.mock("./ratchet_sync_floor", () => ({
   note_sync_floor_origin: <T>(key: T) => key,
+  read_known_sync_floor: vi.fn(async () => 0),
   read_sync_floor: vi.fn(async () => 0),
   raise_sync_floor: vi.fn(async () => undefined),
 }));
 
 import {
+  RatchetStateUnconfirmedError,
+  confirm_server_state_for_send,
   derive_ratchet_encryption_key,
   derive_ratchet_sync_key,
   load_ratchet_from_server,
@@ -72,6 +75,7 @@ import {
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
+import { read_known_sync_floor, read_sync_floor } from "./ratchet_sync_floor";
 import { array_to_base64 } from "./base64";
 
 import {
@@ -186,6 +190,22 @@ async function retired_seals(conversation_id: string) {
   };
 }
 
+function set_confirmed_version(version: number): void {
+  vi.mocked(read_sync_floor).mockImplementation(async () => version);
+  vi.mocked(read_known_sync_floor).mockImplementation(async () => version);
+}
+
+function confirm(
+  ratchet: ReturnType<typeof local_ratchet>,
+  key: RatchetSyncKey,
+) {
+  return confirm_server_state_for_send(
+    ratchet.get_conversation_id(),
+    key,
+    ratchet as unknown as Parameters<typeof confirm_server_state_for_send>[2],
+  );
+}
+
 function local_ratchet(conversation_id: string) {
   let current = {
     state: {
@@ -208,6 +228,51 @@ function local_ratchet(conversation_id: string) {
   };
 }
 
+type SealedBody = { encrypted_state: string; state_nonce: string };
+
+function serve_row(
+  conversation_id: string,
+  body: SealedBody,
+  first_conflict?: ReturnType<typeof state_record>,
+) {
+  const server = {
+    row: state_record(conversation_id, body),
+    expected: [] as number[],
+  };
+  let conflict = first_conflict;
+
+  mock_get.mockImplementation(async (endpoint: string) => ({
+    data: endpoint.endsWith("/states") ? [server.row] : server.row,
+  }));
+  mock_put.mockImplementation(
+    async (
+      _endpoint: string,
+      sent: SealedBody & { expected_version: number },
+    ) => {
+      server.expected.push(sent.expected_version);
+
+      if (conflict) {
+        server.row = conflict;
+        conflict = undefined;
+      }
+
+      if (sent.expected_version !== server.row.state_version) {
+        return { error: "conflict" };
+      }
+
+      server.row = state_record(
+        conversation_id,
+        sent,
+        server.row.state_version + 1,
+      );
+
+      return { data: server.row };
+    },
+  );
+
+  return server;
+}
+
 describe("synced ratchet state sealed under a retired key", () => {
   beforeEach(() => {
     mock_get.mockReset();
@@ -217,6 +282,7 @@ describe("synced ratchet state sealed under a retired key", () => {
     mock_save.mockReset();
     mock_list_local.mockReset();
     mock_load_local.mockReset();
+    set_confirmed_version(0);
     mock_save.mockResolvedValue(undefined);
     mock_load_local.mockResolvedValue(null);
     mock_deserialize.mockImplementation(() => ({ mark_synced: vi.fn() }));
@@ -284,6 +350,204 @@ describe("synced ratchet state sealed under a retired key", () => {
         body.encrypted_state,
       );
     }
+  });
+
+  it("holds a send when the retired copy is older than the confirmed one", async () => {
+    const key = await device_key();
+    const seals = await retired_seals("conv-older");
+
+    set_confirmed_version(PLANTED_VERSION + 1);
+
+    for (const body of [seals.raw, seals.derived]) {
+      mock_get.mockResolvedValue({ data: state_record("conv-older", body) });
+
+      await expect(
+        confirm(local_ratchet("conv-older"), key),
+      ).rejects.toBeInstanceOf(RatchetStateUnconfirmedError);
+    }
+
+    expect(mock_put).not.toHaveBeenCalled();
+    expect(mock_post).not.toHaveBeenCalled();
+  });
+
+  it("sends again once a background sync replaced the older copy", async () => {
+    const key = await device_key();
+    const ratchet = local_ratchet("conv-replaced");
+    let row = state_record(
+      "conv-replaced",
+      (await retired_seals("conv-replaced")).derived,
+    );
+
+    set_confirmed_version(PLANTED_VERSION + 1);
+    mock_get.mockImplementation(async () => ({ data: row }));
+    mock_put.mockImplementation(
+      async (
+        _endpoint: string,
+        body: { encrypted_state: string; state_nonce: string },
+      ) => {
+        row = state_record("conv-replaced", body, row.state_version + 1);
+
+        return { data: row };
+      },
+    );
+
+    await expect(confirm(ratchet, key)).rejects.toBeInstanceOf(
+      RatchetStateUnconfirmedError,
+    );
+
+    await sync_ratchet_to_server(
+      ratchet as unknown as Parameters<typeof sync_ratchet_to_server>[0],
+      key,
+    );
+
+    expect(mock_put).toHaveBeenCalledTimes(1);
+    expect((await confirm(ratchet, key))?.state.state.root_key).toBe("local");
+  });
+
+  it.each([1, 99])(
+    "replaces the older copy from an unchanged local state at version %i",
+    async (local_version) => {
+      const id = `conv-clean-${local_version}`;
+      const key = await device_key();
+      const ratchet = {
+        ...local_ratchet(id),
+        get_state_version: () => local_version,
+      };
+      const server = serve_row(id, (await retired_seals(id)).derived);
+
+      set_confirmed_version(PLANTED_VERSION + 1);
+      mock_list_local.mockResolvedValue([id]);
+      mock_load_local.mockResolvedValue(ratchet);
+
+      await expect(confirm(ratchet, key)).rejects.toBeInstanceOf(
+        RatchetStateUnconfirmedError,
+      );
+
+      const result = await sync_all_ratchet_states(key);
+
+      expect(ratchet.is_dirty_since_sync()).toBe(false);
+      expect(result.synced).toEqual([id]);
+      expect(server.expected).toEqual([3]);
+      expect((await confirm(ratchet, key))?.state.state.root_key).toBe("local");
+
+      await sync_all_ratchet_states(key);
+
+      expect(server.expected).toEqual([3]);
+    },
+  );
+
+  it("takes in a newer copy from another device before replacing the older one", async () => {
+    const id = "conv-raced";
+    const key = await device_key();
+    const ratchet = local_ratchet(id);
+    const planted = planted_state(id);
+    const newer = await seal_with(
+      await derive_ratchet_encryption_key(raw_key(1)),
+      {
+        ...planted,
+        state: { ...planted.state, root_key: "other-device" },
+        sync_version: PLANTED_VERSION + 2,
+      },
+    );
+    const server = serve_row(
+      id,
+      (await retired_seals(id)).derived,
+      state_record(id, newer, 9),
+    );
+
+    set_confirmed_version(PLANTED_VERSION + 1);
+    mock_list_local.mockResolvedValue([id]);
+    mock_load_local.mockResolvedValue(ratchet);
+
+    const result = await sync_all_ratchet_states(key);
+
+    expect(result.synced).toEqual([id]);
+    expect(server.expected).toEqual([3, 9]);
+    expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+    expect((await ratchet.serialize()).state.root_key).toBe("other-device");
+  });
+
+  it("leaves a retired copy that is not older alone when nothing changed locally", async () => {
+    const id = "conv-current";
+    const key = await device_key();
+    const server = serve_row(id, (await retired_seals(id)).derived);
+
+    set_confirmed_version(PLANTED_VERSION);
+    mock_list_local.mockResolvedValue([id]);
+    mock_load_local.mockResolvedValue({
+      ...local_ratchet(id),
+      get_state_version: () => 99,
+    });
+
+    await sync_all_ratchet_states(key);
+
+    expect(server.expected).toEqual([]);
+    expect(mock_save).not.toHaveBeenCalled();
+  });
+
+  it("tries a copy that no key opens again only when the keys change", async () => {
+    const id = "conv-unreadable";
+    const key = await device_key();
+    const sealed = await seal_with(
+      await derive_ratchet_encryption_key(raw_key(77)),
+      planted_state(id),
+    );
+    const server = serve_row(id, sealed);
+
+    mock_list_local.mockResolvedValue([id]);
+    mock_load_local.mockResolvedValue({
+      ...local_ratchet(id),
+      get_state_version: () => 99,
+    });
+
+    const decrypt = vi.spyOn(crypto.subtle, "decrypt");
+
+    try {
+      await sync_all_ratchet_states(key);
+      expect(decrypt).toHaveBeenCalled();
+      decrypt.mockClear();
+      await sync_all_ratchet_states(key);
+      expect(decrypt).not.toHaveBeenCalled();
+    } finally {
+      decrypt.mockRestore();
+    }
+
+    expect(server.expected).toEqual([]);
+    expect(mock_save).not.toHaveBeenCalled();
+
+    set_confirmed_version(PLANTED_VERSION + 1);
+    await append_legacy_key_raw_bytes(raw_key(77));
+
+    const result = await sync_all_ratchet_states(key);
+
+    expect(result.synced).toEqual([id]);
+    expect(server.expected).toEqual([3]);
+  });
+
+  it("still replaces a retired copy without a version before a send", async () => {
+    const key = await device_key();
+    const retired = raw_key(42);
+    const { state, conversation_id } = planted_state("conv-unversioned");
+
+    await append_legacy_key_raw_bytes(retired);
+
+    const body = await seal_with(
+      await derive_ratchet_encryption_key(retired),
+      { state, conversation_id },
+    );
+
+    set_confirmed_version(1);
+    mock_get.mockResolvedValue({
+      data: state_record("conv-unversioned", body),
+    });
+    mock_put.mockResolvedValue({
+      data: state_record("conv-unversioned", body, 4),
+    });
+
+    const read = await confirm(local_ratchet("conv-unversioned"), key);
+
+    expect(read?.state.state.root_key).toBe("local");
+    expect(mock_put).toHaveBeenCalledTimes(1);
   });
 
   it("still reads a state that current clients seal under the current key", async () => {

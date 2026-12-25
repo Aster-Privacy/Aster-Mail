@@ -204,8 +204,51 @@ export function lane_replay_for_sender(
   return floor > record.f ? { f: floor, e: record.e } : record;
 }
 
+export function lane_replay_held_elsewhere(
+  maps: unknown[],
+  key: string,
+  message: string,
+  sender_email: string,
+): boolean {
+  let other_message = false;
+
+  for (const map of maps) {
+    for (const [sender, stored] of Object.entries(as_lane_replay_map(map))) {
+      if (sender === sender_email || sender === LANE_REPLAY_GLOBAL_FLOOR_KEY) {
+        continue;
+      }
+
+      for (const entry of normalize_lane_replay(stored).e) {
+        if (entry.k !== key) continue;
+        if (entry.m === message) return false;
+
+        other_message = true;
+      }
+    }
+  }
+
+  return other_message;
+}
+
+export function lane_replay_missing_from(
+  account: unknown,
+  record: LaneReplayRecord,
+): LaneReplayEntry[] {
+  const { f, e } = normalize_lane_replay(account);
+  const keys = new Set(e.map((entry) => entry.k));
+  const now = Date.now();
+
+  return record.e.filter(
+    (entry) => entry.t > f && entry.t <= now && !keys.has(entry.k),
+  );
+}
+
 export function lane_replay_recency(record: LaneReplayRecord): number {
   return record.e.reduce((max, entry) => Math.max(max, entry.t), record.f);
+}
+
+export function lane_replay_shared_floor(record: LaneReplayRecord): number {
+  return Math.max(Math.min(lane_replay_recency(record), Date.now()), 1);
 }
 
 function holds_anything(record: LaneReplayRecord): boolean {
@@ -229,7 +272,7 @@ export function bound_lane_replay(
   ranked.forEach(([sender, record], index) => {
     if (index < excess) {
       if (holds_anything(record)) {
-        global = Math.max(global, lane_replay_recency(record), 1);
+        global = Math.max(global, lane_replay_shared_floor(record));
       }
     } else {
       kept.set(sender, record);

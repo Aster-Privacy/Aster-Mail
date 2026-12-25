@@ -20,9 +20,10 @@
 //
 import type { EncryptedVault } from "./key_manager_core";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  fit_lane_replay,
   fit_vault_sections,
   json_bytes,
   LANE_REPLAY_VAULT_BYTES,
@@ -38,7 +39,11 @@ import {
   pack_bootstrap_seen_entry,
 } from "./bootstrap_seen_map";
 import { ROTATION_VAULT_MAX_BYTES } from "./rotation_history";
-import { lane_replay_for_sender } from "./lane_replay";
+import {
+  LANE_REPLAY_GLOBAL_FLOOR_KEY,
+  lane_replay_for_sender,
+  lane_replay_global_floor,
+} from "./lane_replay";
 
 const NOW = 1_800_000_000_000;
 const EVICTED = "evicted@example.org";
@@ -207,5 +212,74 @@ describe("vault upload size", () => {
     );
     expect(view(PREKEY_NEW).complete).toBe(true);
     expect(view(PREKEY_OLD).complete).toBe(false);
+  });
+});
+
+describe("shared floor of a lane record cut to fit", () => {
+  const SENDERS = 8;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  function dated_map(first_sent_at: number): Record<string, unknown> {
+    return Object.fromEntries(
+      Array.from({ length: SENDERS }, (_, index) => [
+        long_sender(index),
+        {
+          f: 0,
+          e: [
+            {
+              k: digest(`k${index}`),
+              m: digest(`m${index}`),
+              t: first_sent_at + index,
+            },
+          ],
+        },
+      ]),
+    );
+  }
+
+  function kept_senders(map: unknown): string[] {
+    return Object.keys(map as Record<string, unknown>).filter(
+      (key) => key !== LANE_REPLAY_GLOBAL_FLOOR_KEY,
+    );
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("stays at the present when dropped senders are dated ahead", () => {
+    const fitted = fit_lane_replay(dated_map(NOW + DAY_MS - 1000), 1200);
+    const kept = kept_senders(fitted);
+
+    expect(json_bytes(fitted)).toBeLessThanOrEqual(1200);
+    expect(kept.length).toBeGreaterThan(0);
+    expect(kept.length).toBeLessThan(SENDERS);
+    expect(lane_replay_global_floor(fitted)).toBe(NOW);
+  });
+
+  it("stays at the present when no sender fits", () => {
+    const fitted = fit_lane_replay(dated_map(NOW + DAY_MS - 1000), 100);
+
+    expect(kept_senders(fitted)).toEqual([]);
+    expect(lane_replay_global_floor(fitted)).toBe(NOW);
+  });
+
+  it("covers the latest dropped sender when every entry is in the past", () => {
+    const first_sent_at = NOW - 100_000;
+    const fitted = fit_lane_replay(dated_map(first_sent_at), 1200);
+    const kept = kept_senders(fitted);
+    const latest_dropped = SENDERS - kept.length - 1;
+
+    expect(kept.length).toBeGreaterThan(0);
+    expect(kept.length).toBeLessThan(SENDERS);
+    expect(kept).not.toContain(long_sender(latest_dropped));
+    expect(lane_replay_global_floor(fitted)).toBe(
+      first_sent_at + latest_dropped,
+    );
   });
 });
