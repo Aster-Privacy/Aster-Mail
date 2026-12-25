@@ -12809,6 +12809,15 @@ export const tr = {
       "Ücretsiz hesabınızı oluşturun, ardından basın kimliğinizi doğrulayarak 12 ay boyunca tüm ücretli planlarda %30 indirim edinin.",
   },
   passkeys: {
+    window_prompt_title: "Yeni pencerede devam et",
+    window_prompt_message:
+      "Bu tarayıcı bu sayfada geçiş anahtarınızı kullanamıyor. Tamamlamak için app.astermail.org adresindeki Aster Mail penceresinde devam edin.",
+    relay_title: "Geçiş anahtarınızla onaylayın",
+    relay_body:
+      "{{app}}, geçiş anahtarınız veya güvenlik anahtarınızla onaylamanızı istiyor. Yalnızca bu işlemi {{app}} içinde siz başlattıysanız devam edin.",
+    relay_unavailable:
+      "Geçiş anahtarınızı kullanmak için bu pencereyi bir Aster uygulamasından açın. Bu pencereyi kapatabilirsiniz.",
+    relay_done: "Bu pencereyi kapatabilirsiniz.",
     passkey_setup_cancelled: "Passkey kurulumu iptal edildi.",
     security_key_not_found:
       "Kimlik doğrulama iptal edildi veya bu cihazda kullanılabilir bir doğrulayıcı yok.",

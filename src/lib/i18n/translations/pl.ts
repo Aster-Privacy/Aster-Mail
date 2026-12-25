@@ -13216,6 +13216,15 @@ export const pl = {
       "Załóż darmowe konto, a następnie zweryfikuj akredytację prasową, aby przez 12 miesięcy otrzymać 30% zniżki na dowolny płatny plan.",
   },
   passkeys: {
+    window_prompt_title: "Kontynuuj w nowym oknie",
+    window_prompt_message:
+      "Ta przeglądarka nie może użyć Twojego klucza dostępu na tej stronie. Aby zakończyć, kontynuuj w oknie Aster Mail pod adresem app.astermail.org.",
+    relay_title: "Potwierdź kluczem dostępu",
+    relay_body:
+      "{{app}} prosi o potwierdzenie kluczem dostępu lub kluczem bezpieczeństwa. Kontynuuj tylko wtedy, gdy ta czynność została rozpoczęta przez Ciebie w {{app}}.",
+    relay_unavailable:
+      "Aby użyć klucza dostępu, otwórz to okno z aplikacji Aster. Możesz zamknąć to okno.",
+    relay_done: "Możesz zamknąć to okno.",
     passkey_setup_cancelled: "Konfiguracja klucza dostępu anulowana.",
     security_key_not_found:
       "Uwierzytelnianie zostało anulowane albo na tym urządzeniu nie ma dostępnego uwierzytelniacza.",

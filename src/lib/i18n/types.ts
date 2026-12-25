@@ -811,6 +811,12 @@ export interface SharedMailboxesTranslations {
 }
 
 export interface PasskeysTranslations {
+  window_prompt_title: string;
+  window_prompt_message: string;
+  relay_title: string;
+  relay_body: string;
+  relay_unavailable: string;
+  relay_done: string;
   section_title: string;
   section_description: string;
   add_passkey: string;

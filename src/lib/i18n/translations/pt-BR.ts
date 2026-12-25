@@ -13054,6 +13054,15 @@ export const pt_br = {
     review_codes_left_other: "Restam {{count}} códigos de recuperação.",
   },
   passkeys: {
+    window_prompt_title: "Continuar em uma nova janela",
+    window_prompt_message:
+      "Este navegador não pode usar sua chave de acesso nesta página. Para concluir, continue em uma janela do Aster Mail em app.astermail.org.",
+    relay_title: "Confirme com sua chave de acesso",
+    relay_body:
+      "O {{app}} está pedindo que você confirme com sua chave de acesso ou chave de segurança. Continue somente se você iniciou isso no {{app}}.",
+    relay_unavailable:
+      "Para usar sua chave de acesso, abra esta janela em um app Aster. Você pode fechar esta janela.",
+    relay_done: "Você pode fechar esta janela.",
     passkey_setup_cancelled: "Configuração da passkey cancelada.",
     security_key_not_found:
       "A autenticação foi cancelada ou não há um autenticador disponível neste dispositivo.",

@@ -11477,6 +11477,13 @@ export const zh_CN = {
       "创建免费账户，然后验证记者证件，即可在 12 个月内享受任意付费套餐 30% 的折扣。",
   },
   passkeys: {
+    window_prompt_title: "在新窗口中继续",
+    window_prompt_message:
+      "此浏览器无法在此页面上使用您的通行密钥。要完成操作，请在 app.astermail.org 的 Aster Mail 窗口中继续。",
+    relay_title: "使用通行密钥确认",
+    relay_body: "{{app}} 请求你使用通行密钥或安全密钥进行确认。仅当这是你在 {{app}} 中发起的操作时才继续。",
+    relay_unavailable: "要使用通行密钥，请从 Aster 应用打开此窗口。你可以关闭此窗口。",
+    relay_done: "你可以关闭此窗口。",
     passkey_setup_cancelled: "Passkey 设置已取消。",
     security_key_not_found: "认证已取消，或此设备上没有可用的验证器。",
     no_platform_authenticator:

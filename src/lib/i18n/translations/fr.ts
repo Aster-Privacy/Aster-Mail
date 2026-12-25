@@ -13160,6 +13160,15 @@ export const fr = {
       "Créez votre compte gratuit, puis vérifiez votre carte de presse pour obtenir 30 % de remise sur tout abonnement payant pendant 12 mois.",
   },
   passkeys: {
+    window_prompt_title: "Continuer dans une nouvelle fenêtre",
+    window_prompt_message:
+      "Ce navigateur ne peut pas utiliser votre clé d'accès sur cette page. Pour terminer, continuez dans une fenêtre Aster Mail sur app.astermail.org.",
+    relay_title: "Confirmez avec votre clé d'accès",
+    relay_body:
+      "{{app}} vous demande de confirmer avec votre clé d'accès ou votre clé de sécurité. Continuez uniquement si vous avez lancé cette action dans {{app}}.",
+    relay_unavailable:
+      "Pour utiliser votre clé d'accès, ouvrez cette fenêtre depuis une app Aster. Vous pouvez fermer cette fenêtre.",
+    relay_done: "Vous pouvez fermer cette fenêtre.",
     passkey_setup_cancelled: "Configuration de la clé d'accès annulée.",
     security_key_not_found:
       "L'authentification a été annulée, ou aucun authentificateur n'est disponible sur cet appareil.",

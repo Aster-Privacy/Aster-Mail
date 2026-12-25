@@ -12445,6 +12445,14 @@ export const ko = {
       "무료 계정을 만든 뒤 언론인 자격을 인증하면 12개월 동안 모든 유료 요금제를 30% 할인받습니다.",
   },
   passkeys: {
+    window_prompt_title: "새 창에서 계속",
+    window_prompt_message:
+      "이 브라우저는 이 페이지에서 패스키를 사용할 수 없습니다. 완료하려면 app.astermail.org의 Aster Mail 창에서 계속하세요.",
+    relay_title: "패스키로 확인",
+    relay_body:
+      "{{app}}에서 패스키 또는 보안 키로 확인하도록 요청하고 있습니다. {{app}}에서 직접 시작한 경우에만 계속하세요.",
+    relay_unavailable: "패스키를 사용하려면 Aster 앱에서 이 창을 여세요. 이 창을 닫아도 됩니다.",
+    relay_done: "이 창을 닫아도 됩니다.",
     passkey_setup_cancelled: "패스키 설정이 취소되었습니다.",
     security_key_not_found:
       "인증이 취소되었거나 이 기기에서 사용할 수 있는 인증 수단이 없습니다.",

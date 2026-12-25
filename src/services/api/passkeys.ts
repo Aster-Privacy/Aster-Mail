@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { RelayPrfFollowup } from "@/webauthn_relay/webauthn_relay_protocol";
 import type { TotpVerifyResponse } from "./totp";
 import type {
   HardwareKeyRegistrationCompleteResponse,
@@ -31,6 +32,13 @@ import {
   initiate_hardware_key_registration,
   complete_hardware_key_registration,
 } from "./webauthn";
+import {
+  create_passkey_credential,
+  get_passkey_credential,
+  is_prompt_canceled,
+  read_prf_followup,
+} from "./passkey_window";
+import { describe_security_key_error } from "./webauthn_errors";
 
 import { ignore_error } from "@/lib/ignore_error";
 import { get_active_translations } from "@/lib/i18n/translations";
@@ -155,12 +163,12 @@ export async function perform_passkey_login(
   let credential: PublicKeyCredential | null;
 
   try {
-    credential = (await navigator.credentials.get({
+    credential = await get_passkey_credential({
       publicKey: public_key,
       mediation: "required" as CredentialMediationRequirement,
-    })) as PublicKeyCredential | null;
+    });
   } catch (err) {
-    if (err instanceof DOMException && err.name === "NotAllowedError") {
+    if (is_prompt_canceled(err)) {
       return { data: undefined, error: "passkey_cancelled" };
     }
 
@@ -285,18 +293,28 @@ export async function register_platform_passkey(
     ...(prefer_this_device ? ({ hints: ["client-device"] } as object) : {}),
   };
 
+  const started_at = Date.now();
   let credential: PublicKeyCredential | null;
 
   try {
-    credential = (await navigator.credentials.create({
-      publicKey: public_key,
-    })) as PublicKeyCredential | null;
+    credential = await create_passkey_credential(
+      { publicKey: public_key },
+      vault_passphrase ? get_prf_eval : undefined,
+    );
   } catch (err) {
-    if (err instanceof DOMException && err.name === "NotAllowedError") {
+    if (is_prompt_canceled(err)) {
       return { data: undefined, error: "passkey_cancelled" };
     }
 
-    return { data: undefined, error: "passkey_cancelled" };
+    return {
+      data: undefined,
+      error: describe_security_key_error(
+        err,
+        "register",
+        Date.now() - started_at,
+        options.timeout,
+      ),
+    };
   }
 
   if (!credential) {
@@ -355,6 +373,7 @@ export async function register_platform_passkey(
       raw_credential_id,
       options.rp.id,
       vault_passphrase,
+      read_prf_followup(credential),
     ).catch((caught) =>
       ignore_error("services/api/passkeys:register_platform_passkey", caught),
     );
@@ -411,11 +430,9 @@ export async function register_security_key(
   let credential: PublicKeyCredential | null;
 
   try {
-    credential = (await navigator.credentials.create({
-      publicKey: public_key,
-    })) as PublicKeyCredential | null;
+    credential = await create_passkey_credential({ publicKey: public_key });
   } catch (err) {
-    if (err instanceof DOMException && err.name === "NotAllowedError") {
+    if (is_prompt_canceled(err)) {
       return { data: undefined, error: "passkey_cancelled" };
     }
     const detail =
@@ -459,13 +476,28 @@ async function setup_prf_passphrase(
   credential_id: string,
   rp_id: string,
   passphrase: string,
+  window_followup?: RelayPrfFollowup | null,
 ): Promise<void> {
+  if (window_followup !== undefined) {
+    if (!window_followup) return;
+
+    await store_prf_passphrase(
+      key_id,
+      base64url_to_array_buffer(credential_id),
+      base64url_to_array_buffer(window_followup.authenticator_data),
+      base64url_to_array_buffer(window_followup.prf_first),
+      passphrase,
+    );
+
+    return;
+  }
+
   const prf_eval = await get_prf_eval();
 
   let credential: PublicKeyCredential | null;
 
   try {
-    credential = (await navigator.credentials.get({
+    credential = await get_passkey_credential({
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)).buffer,
         rpId: rp_id,
@@ -476,7 +508,7 @@ async function setup_prf_passphrase(
         timeout: 60000,
         ...({ extensions: { prf: { eval: { first: prf_eval } } } } as object),
       },
-    })) as PublicKeyCredential | null;
+    });
   } catch {
     return;
   }
@@ -485,18 +517,34 @@ async function setup_prf_passphrase(
 
   const assertion = credential.response as AuthenticatorAssertionResponse;
 
-  if (!assertion_verified_user(assertion.authenticatorData)) return;
-
   const prf_output: ArrayBuffer | null =
     (credential.getClientExtensionResults() as any)?.prf?.results?.first ??
     null;
 
   if (!prf_output) return;
 
+  await store_prf_passphrase(
+    key_id,
+    credential.rawId,
+    assertion.authenticatorData,
+    prf_output,
+    passphrase,
+  );
+}
+
+async function store_prf_passphrase(
+  key_id: string,
+  credential_id: ArrayBuffer,
+  authenticator_data: ArrayBuffer,
+  prf_output: ArrayBuffer,
+  passphrase: string,
+): Promise<void> {
+  if (!assertion_verified_user(authenticator_data)) return;
+
   const enc = await seal_passphrase_with_prf(
     prf_output,
     passphrase,
-    new Uint8Array(credential.rawId),
+    new Uint8Array(credential_id),
   );
 
   if (!enc) return;

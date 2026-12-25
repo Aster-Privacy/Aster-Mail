@@ -55,6 +55,7 @@ import { KeptContactKeysPrompt } from "@/components/common/kept_contact_keys_pro
 import { MailKeyUpgradeGate } from "@/components/common/mail_key_upgrade_gate";
 import { Family2faDialog } from "@/components/common/family_2fa_dialog";
 import { PendingDeletionDialog } from "@/components/common/pending_deletion_dialog";
+import { PasskeyWindowHost } from "@/components/common/passkey_window_host";
 import { SendingLimitedHost } from "@/components/common/sending_limited_host";
 import { DesktopPairGate } from "@/components/common/desktop_pair_gate";
 import { UpdateBanner } from "@/components/updates/update_banner";
@@ -503,6 +504,7 @@ function App() {
       <SuspensionStatusWatcher />
       <PendingDeletionDialog />
       <SendingLimitedHost />
+      <PasskeyWindowHost />
       <Family2faDialog />
       <OverlayBoundary reset_key={pathname}>
         <UpdateBanner />

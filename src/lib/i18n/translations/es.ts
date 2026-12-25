@@ -13025,6 +13025,15 @@ export const es = {
       "Crea tu cuenta gratuita y verifica tus credenciales de prensa para obtener un 30 % de descuento en cualquier plan de pago durante 12 meses.",
   },
   passkeys: {
+    window_prompt_title: "Continuar en una ventana nueva",
+    window_prompt_message:
+      "Este navegador no puede usar tu clave de acceso en esta página. Para terminar, continúa en una ventana de Aster Mail en app.astermail.org.",
+    relay_title: "Confirma con tu llave de acceso",
+    relay_body:
+      "{{app}} te pide que confirmes con tu llave de acceso o llave de seguridad. Continúa solo si iniciaste esto en {{app}}.",
+    relay_unavailable:
+      "Para usar tu llave de acceso, abre esta ventana desde una app de Aster. Puedes cerrar esta ventana.",
+    relay_done: "Puedes cerrar esta ventana.",
     passkey_setup_cancelled: "Configuración de la clave de acceso cancelada.",
     security_key_not_found:
       "Se canceló la autenticación o no hay ningún autenticador disponible en este dispositivo.",
