@@ -518,6 +518,21 @@ export const register_sealed_attachment_manifest = (
   return true;
 };
 
+export const settle_attachment_manifest = (
+  mail_item_id: string | undefined,
+  manifest: unknown,
+): boolean => {
+  if (
+    mail_item_id &&
+    sealed_items.has(mail_item_id) &&
+    read_sealed_manifest(manifest) === null
+  ) {
+    return false;
+  }
+
+  return register_sealed_attachment_manifest(mail_item_id, manifest);
+};
+
 export const note_opened_without_attachment_list = (
   mail_item_id: string | undefined,
 ): void => {

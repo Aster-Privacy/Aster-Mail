@@ -26,7 +26,7 @@ import type { ThreadContentField } from "./thread_content_fields";
 import { on_vault_cleared } from "./crypto/memory_key_store";
 import {
   register_envelope_attachment_keys,
-  register_sealed_attachment_manifest,
+  settle_attachment_manifest,
 } from "./crypto/inbound_attachment_keys";
 import { LOCKDOWN_CHANGED_EVENT } from "./lockdown_store";
 import { were_decrypted_mime_attachments_evicted } from "./decrypted_mime_attachments";
@@ -424,7 +424,7 @@ function reuse_content(
   }
 
   register_envelope_attachment_keys(msg_id, hit);
-  register_sealed_attachment_manifest(msg_id, hit.sealed_attachment_manifest);
+  settle_attachment_manifest(msg_id, hit.sealed_attachment_manifest);
 
   return hit;
 }
