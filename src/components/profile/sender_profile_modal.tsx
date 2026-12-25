@@ -22,7 +22,7 @@ import type { SenderProfileAvatarRenderer } from "@aster/ui";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { SenderProfileModalView, is_aster_email_address } from "@aster/ui";
+import { SenderProfileModalView } from "@aster/ui";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
@@ -33,6 +33,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { use_should_reduce_motion } from "@/provider";
 import { get_email_domain, get_email_username } from "@/lib/utils";
 import { delete_contact } from "@/services/api/contacts";
+import { is_aster_email } from "@/services/api/profiles";
 import { add_sender_contact } from "@/components/profile/add_sender_contact";
 import {
   ensure_contact_email_index,
@@ -77,7 +78,7 @@ export function SenderProfileModal({
 
   const checked_ref = useRef<string | null>(null);
   const domain = get_email_domain(email);
-  const is_aster_user = is_aster_email_address(email);
+  const is_aster_user = is_aster_email(email);
   const display_name = name || get_email_username(email);
 
   useEffect(() => {

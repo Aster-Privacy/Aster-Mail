@@ -32,8 +32,8 @@ const system_card_props = vi.hoisted(() => ({
   last: null as null | { email: string; display_name: string },
 }));
 
-vi.mock("@aster/ui", () => ({
-  is_aster_email_address: () => true,
+vi.mock("@/services/api/profiles", () => ({
+  is_aster_email: () => true,
 }));
 vi.mock("@/components/profile/sender_profile_card", () => ({
   SenderProfileCard: ({

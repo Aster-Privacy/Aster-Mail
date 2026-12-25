@@ -23,7 +23,6 @@ import type { SenderProfileAvatarRenderer } from "@aster/ui";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { is_aster_email_address } from "@aster/ui";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
@@ -40,6 +39,7 @@ import {
   is_system_address,
 } from "@/lib/utils";
 import { delete_contact } from "@/services/api/contacts";
+import { is_aster_email } from "@/services/api/profiles";
 import { add_sender_contact } from "@/components/profile/add_sender_contact";
 import {
   ensure_contact_email_index,
@@ -97,7 +97,7 @@ export function SenderProfileTrigger({
   const content_ref = useRef<HTMLSpanElement>(null);
   const anchor_ref = useRef<HTMLSpanElement>(null);
   const was_open_ref = useRef(false);
-  const is_aster_user = is_aster_email_address(email);
+  const is_aster_user = is_aster_email(email);
   const display_name = name || get_email_username(email);
   const is_trusted = sender_authenticated && !plain;
   const is_system_sender = is_trusted && is_system_address(email);
