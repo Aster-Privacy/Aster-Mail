@@ -1042,6 +1042,24 @@ describe("delete_account_storage", () => {
     expect(after).toHaveLength(6);
   });
 
+  it("deletes the mailing list links of only the removed account", async () => {
+    const tab = await open_tab();
+    const facts = { version: 1, entries: [] };
+
+    await tab.storage.encrypted_set(`unsubscribe_index_${ACCOUNT}`, facts);
+    await tab.storage.encrypted_set(
+      `unsubscribe_index_${OTHER_ACCOUNT}`,
+      facts,
+    );
+
+    await tab.names.delete_account_storage(ACCOUNT);
+
+    const after = await stored_names();
+
+    expect(after).not.toContain(`unsubscribe_index_${ACCOUNT}`);
+    expect(after).toContain(`unsubscribe_index_${OTHER_ACCOUNT}`);
+  });
+
   it("puts every account entry in one group", async () => {
     const { names } = await open_tab();
     const groups = [
