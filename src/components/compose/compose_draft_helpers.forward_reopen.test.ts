@@ -65,4 +65,15 @@ describe("forward attachments on draft open", () => {
       }),
     ).toBeUndefined();
   });
+
+  it("does not load attachments the sender left out", () => {
+    expect(
+      forward_source_to_load({
+        id: "",
+        draft_type: "forward",
+        forward_from_id: "mail-1",
+        withhold_forward_attachments: true,
+      }),
+    ).toBeUndefined();
+  });
 });

@@ -11145,13 +11145,19 @@ export const tr = {
     restore_quoted_text: "Geri yükle",
     quote_withheld:
       "Özgün metin, şifrelenmiş bir iletiden geldiği için eklenmedi.",
+    reply_without_quote: "Özgün metin bu yanıta eklenmedi.",
     include_quoted_text: "Metni ekle",
+    quote_withheld_with_attachments:
+      "Özgün metin ve ekler, şifrelenmiş bir iletiden geldiği için eklenmedi. Ekler: {{names}}",
+    include_text_and_attachments: "Metni ve ekleri ekle",
     quote_check_recipients:
       "Özgün metin şifrelenmiş bir iletiden geliyor. Göndermeden önce alıcıları kontrol edin.",
     confirm_quote_recipients: "Alıcıları onayla",
     quote_choice_title: "Özgün metin eklensin mi?",
     quote_choice_body:
       "Bu metin şifrelenmiş bir iletiden geliyor. Eklerseniz gönderdiğiniz herkes metni okuyabilir.",
+    quote_choice_body_with_attachments:
+      "Bu metin ve ekler şifrelenmiş bir iletiden geliyor. Eklerseniz gönderdiğiniz herkes bunları okuyabilir. Ekler: {{names}}",
     leave_out_quoted_text: "Ekleme",
     attach_encrypted_title: "Bu ileti eklensin mi?",
     attach_encrypted_body:

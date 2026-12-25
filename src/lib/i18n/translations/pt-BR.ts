@@ -11354,13 +11354,19 @@ export const pt_br = {
     restore_quoted_text: "Restaurar",
     quote_withheld:
       "O texto original não foi incluído porque veio de uma mensagem criptografada.",
+    reply_without_quote: "O texto original não foi incluído nesta resposta.",
     include_quoted_text: "Incluir texto",
+    quote_withheld_with_attachments:
+      "O texto original e os anexos não foram incluídos porque vieram de uma mensagem criptografada. Anexos: {{names}}",
+    include_text_and_attachments: "Incluir texto e anexos",
     quote_check_recipients:
       "O texto original veio de uma mensagem criptografada. Verifique os destinatários antes de enviá-lo.",
     confirm_quote_recipients: "Confirmar destinatários",
     quote_choice_title: "Incluir o texto original?",
     quote_choice_body:
       "Este texto veio de uma mensagem criptografada. Se você o incluir, todas as pessoas para quem você enviar poderão lê-lo.",
+    quote_choice_body_with_attachments:
+      "Este texto e estes anexos vieram de uma mensagem criptografada. Se você os incluir, todas as pessoas para quem você enviar poderão lê-los. Anexos: {{names}}",
     leave_out_quoted_text: "Não incluir",
     attach_encrypted_title: "Anexar esta mensagem?",
     attach_encrypted_body:

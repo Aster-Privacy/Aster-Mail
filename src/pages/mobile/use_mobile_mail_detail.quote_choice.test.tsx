@@ -155,6 +155,7 @@ vi.mock("@/lib/forward_css_inliner", () => ({
 
 import { use_mobile_mail_detail } from "./use_mobile_mail_detail";
 
+import { forward_source_to_load } from "@/components/compose/compose_draft_helpers";
 import {
   clear_quote_basis,
   mark_body_shown,
@@ -252,5 +253,21 @@ describe("mobile reply and forward text", () => {
 
     expect(asked).not.toHaveBeenCalled();
     expect(composed[0]).toContain("Earlier words");
+  });
+
+  it("leaves the original files out with the text", async () => {
+    record_quote_basis("a", {
+      kind: "pgp",
+      signed_by: "sender@example.com",
+    });
+    answer = "leave_out";
+    await compose("forward");
+    answer = "include";
+    await compose("forward");
+
+    const [left_out, included] = composed.map((entry) => JSON.parse(entry));
+
+    expect(forward_source_to_load({ ...left_out, id: "" })).toBeUndefined();
+    expect(forward_source_to_load({ ...included, id: "" })).toBe("a");
   });
 });

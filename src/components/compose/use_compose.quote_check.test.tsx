@@ -1,0 +1,356 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { beforeEach, afterEach, describe, it, expect, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  preferences: {
+    auto_save_drafts: true,
+    compose_mode: "rich_text",
+    signature_mode: "off",
+    show_badges_in_signature: false,
+    show_aster_branding: false,
+    low_network_mode: false,
+  } as Record<string, unknown>,
+  save_draft: vi.fn(),
+  clear_context: vi.fn(),
+  load_context: vi.fn((..._args: unknown[]) => "context-1"),
+  queued_email_id: null as string | null,
+  live: "account-a" as string | null,
+  open_stored_message: vi.fn(),
+  toast: vi.fn(),
+  send_options: null as null | {
+    message: string;
+    quote_send_block?: () => string | null;
+  },
+}));
+
+vi.mock("@/lib/i18n/context", () => ({
+  use_i18n: () => ({ t: (key: string) => key }),
+}));
+vi.mock("@/contexts/preferences_context", () => ({
+  use_preferences: () => ({ preferences: mocks.preferences }),
+}));
+vi.mock("@/contexts/auth_context", () => ({
+  use_auth: () => ({ user: { email: "me@astermail.org" }, vault: {} }),
+}));
+vi.mock("@/contexts/signatures_context", () => ({
+  use_signatures: () => ({
+    default_signature: null,
+    get_formatted_signature: () => "",
+    resolve_signature: () => null,
+  }),
+}));
+vi.mock("@/stores/my_badge_prefs_store", () => ({
+  use_my_badge_prefs: () => null,
+}));
+vi.mock("@/services/api/user", () => ({
+  fetch_my_badges: async () => ({ data: [] }),
+}));
+vi.mock("@/hooks/use_suggestion_contacts", () => ({
+  use_suggestion_contacts: () => [],
+}));
+vi.mock("@/services/api/recent_recipients", () => ({
+  list_recent_recipients: async () => ({ data: null }),
+  decrypt_recent_recipients: async () => [],
+}));
+vi.mock("@/hooks/use_sender_aliases", () => ({
+  use_sender_aliases: () => ({ sender_options: [], loading: false }),
+  is_signature_bindable_sender_type: () => false,
+}));
+vi.mock("@/hooks/use_preferred_sender_ready", () => ({
+  use_preferred_sender_ready: () => true,
+}));
+vi.mock("@/hooks/use_ghost_mode", () => ({
+  use_ghost_mode: () => ({ is_ghost_enabled: false }),
+}));
+vi.mock("@/hooks/use_ghost_sender_binding", () => ({
+  use_ghost_sender_binding: () => vi.fn(),
+}));
+vi.mock("@/services/recipient_classification", () => ({
+  begin_recipient_classification_session: vi.fn(),
+  is_internal_recipient: () => true,
+  use_recipient_classification: vi.fn(),
+}));
+vi.mock("@/services/crypto/encrypted_drafts", () => ({
+  draft_manager: {
+    load_context: mocks.load_context,
+    create_context: () => "context-1",
+    set_context_owner: () => undefined,
+    clear_context: mocks.clear_context,
+    get_context: () => null,
+    await_pending_save: async () => {},
+    delete_draft: async () => {},
+    save_draft: mocks.save_draft,
+  },
+}));
+vi.mock("@/components/compose/use_compose_send", () => ({
+  use_compose_send: (options: typeof mocks.send_options) => {
+    mocks.send_options = options;
+
+    return {
+      handle_send: vi.fn(),
+      handle_scheduled_send: vi.fn(),
+      is_sending: false,
+      pgp_enabled: false,
+      pgp_override: null,
+      toggle_pgp: vi.fn(),
+      queued_email_id: mocks.queued_email_id,
+      set_queued_email_id: vi.fn(),
+    };
+  },
+}));
+vi.mock("@/hooks/use_plan_limits", () => ({
+  use_plan_limits: () => ({ limits: {}, is_feature_locked: () => false }),
+}));
+vi.mock("@/services/forward_attachments", () => ({
+  load_forward_attachments: async () => [],
+}));
+vi.mock("@/services/api/csrf", () => ({ has_csrf_token: () => true }));
+vi.mock("@/components/toast/simple_toast", () => ({ show_toast: mocks.toast }));
+vi.mock("@/services/forward_as_attachment", () => ({
+  open_stored_message: mocks.open_stored_message,
+}));
+
+import { ComposeQuoteCheck } from "./compose_quote_check";
+import { use_compose } from "./use_compose";
+
+import { api_client } from "@/services/api/client";
+import { set_reply_include_quoted } from "@/lib/reply_defaults";
+import {
+  clear_quote_basis,
+  record_quote_basis,
+} from "@/services/quote_basis_store";
+import type { EditDraftData } from "@/components/compose/compose_shared";
+
+let root: Root;
+let container: HTMLDivElement;
+let latest: ReturnType<typeof use_compose>;
+
+const quote =
+  '<div class="aster_quote"><div class="aster_quote_attr">Sam wrote</div><blockquote class="aster_quote_body"><p>Earlier words of the message</p></blockquote></div>';
+
+function Probe({ edit_draft }: { edit_draft: EditDraftData }) {
+  latest = use_compose({ on_close: vi.fn(), edit_draft });
+
+  return (
+    <>
+      <div ref={latest.message_textarea_ref} contentEditable />
+      <ComposeQuoteCheck compose={latest} />
+    </>
+  );
+}
+
+function reopened(overrides: Partial<EditDraftData> = {}): EditDraftData {
+  return {
+    id: "",
+    version: 0,
+    draft_type: "reply",
+    reply_to_id: "mail_1",
+    to_recipients: ["sam@example.com"],
+    cc_recipients: [],
+    bcc_recipients: [],
+    subject: "Re: Plans",
+    message: `<p>My reply</p>${quote}`,
+    updated_at: "2026-12-16T10:00:00.000Z",
+    is_restored_send: true,
+    ...overrides,
+  };
+}
+
+async function settle() {
+  await act(async () => {
+    await vi.dynamicImportSettled();
+  });
+}
+
+async function open(edit_draft: EditDraftData) {
+  await act(async () => root.render(<Probe edit_draft={edit_draft} />));
+  await settle();
+}
+
+function send_block() {
+  return mocks.send_options?.quote_send_block?.() ?? null;
+}
+
+async function press(label: string) {
+  const button = Array.from(container.querySelectorAll("button")).find(
+    (node) => node.textContent === label,
+  );
+
+  expect(button).toBeDefined();
+  await act(async () => button?.click());
+  await settle();
+}
+
+async function set_recipients(field: "to" | "cc", emails: string[]) {
+  await act(async () =>
+    latest.dispatch_recipients({ type: "SET", field, emails }),
+  );
+}
+
+beforeEach(() => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  clear_quote_basis();
+  set_reply_include_quoted(true);
+  mocks.save_draft.mockResolvedValue({ success: true, id: "draft-1" });
+  mocks.toast.mockReset();
+  mocks.send_options = null;
+  mocks.open_stored_message.mockReset();
+  mocks.open_stored_message.mockResolvedValue(null);
+  vi.spyOn(api_client, "get_expected_user_id").mockImplementation(
+    () => mocks.live,
+  );
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+
+afterEach(async () => {
+  await act(async () => root.unmount());
+  container.remove();
+  vi.restoreAllMocks();
+});
+
+describe("a reopened message that quotes another one", () => {
+  it("asks before it sends and asks again for a new recipient", async () => {
+    record_quote_basis("mail_1", { kind: "unproven" });
+    await open(reopened());
+    expect(send_block()).toBe("confirm");
+
+    await press("mail.confirm_quote_recipients");
+    expect(send_block()).toBeNull();
+
+    await set_recipients("cc", ["lee@example.com"]);
+    expect(send_block()).toBe("confirm");
+  });
+
+  it("asks again when the next message opens", async () => {
+    record_quote_basis("mail_1", { kind: "unproven" });
+    await open(reopened());
+    await press("mail.confirm_quote_recipients");
+    await open(reopened({ updated_at: "2026-12-16T11:00:00.000Z" }));
+
+    expect(send_block()).toBe("confirm");
+  });
+
+  it("asks when the original cannot be opened", async () => {
+    await open(reopened());
+
+    expect(mocks.open_stored_message).toHaveBeenCalledWith("mail_1");
+    expect(send_block()).toBe("confirm");
+  });
+
+  it("asks for a forward", async () => {
+    record_quote_basis("mail_1", { kind: "unproven" });
+    await open(
+      reopened({
+        draft_type: "forward",
+        reply_to_id: undefined,
+        forward_from_id: "mail_1",
+        message:
+          "---------- Forwarded message ---------<br>common.from_label Sam<br><br><p>Earlier words of the message</p>",
+      }),
+    );
+
+    expect(send_block()).toBe("confirm");
+  });
+
+  it("does not ask for ordinary mail", async () => {
+    mocks.open_stored_message.mockImplementation(async () => {
+      record_quote_basis("mail_1", { kind: "open" });
+
+      return null;
+    });
+    await open(reopened());
+
+    expect(mocks.open_stored_message).toHaveBeenCalledTimes(1);
+    expect(send_block()).toBeNull();
+    expect(container.textContent).not.toContain("mail.");
+  });
+
+  it("does not ask twice right after the choice", async () => {
+    record_quote_basis("mail_1", { kind: "unproven" });
+    await open(
+      reopened({ is_restored_send: undefined, is_quote_choice_made: true }),
+    );
+    expect(send_block()).toBeNull();
+
+    await set_recipients("to", ["sam@example.com", "lee@example.com"]);
+    expect(send_block()).toBe("confirm");
+  });
+});
+
+describe("a reopened reply without its quote", () => {
+  const envelope = {
+    subject: "Plans",
+    body_text: "Earlier words of the message",
+    html_body: "<p>Earlier words of the message</p>",
+    from: { name: "Sam", email: "sam@example.com" },
+    sent_at: "2026-12-15T10:00:00.000Z",
+  };
+
+  beforeEach(() => {
+    record_quote_basis("mail_1", { kind: "unproven" });
+    mocks.open_stored_message.mockResolvedValue({ item: {}, envelope });
+  });
+
+  it("says so and adds the text for the current recipients", async () => {
+    await open(reopened({ message: "<p>My reply</p>" }));
+    expect(container.textContent).toContain("mail.reply_without_quote");
+    expect(send_block()).toBeNull();
+
+    await press("mail.include_quoted_text");
+    await vi.waitFor(() =>
+      expect(mocks.send_options?.message).toContain(
+        "Earlier words of the message",
+      ),
+    );
+    expect(mocks.send_options?.message).toContain("My reply");
+    expect(container.textContent).not.toContain("mail.reply_without_quote");
+    expect(send_block()).toBeNull();
+
+    await set_recipients("cc", ["lee@example.com"]);
+    expect(send_block()).toBe("confirm");
+  });
+
+  it("keeps the notice when the original cannot be opened", async () => {
+    mocks.open_stored_message.mockResolvedValue(null);
+    await open(reopened({ message: "<p>My reply</p>" }));
+    await press("mail.include_quoted_text");
+    await vi.waitFor(() =>
+      expect(mocks.toast).toHaveBeenCalledWith(
+        "common.something_went_wrong",
+        "error",
+      ),
+    );
+
+    expect(container.textContent).toContain("mail.reply_without_quote");
+  });
+
+  it("stays quiet when replies leave the text out", async () => {
+    set_reply_include_quoted(false);
+    await open(reopened({ message: "<p>My reply</p>" }));
+
+    expect(container.textContent).not.toContain("mail.reply_without_quote");
+  });
+});

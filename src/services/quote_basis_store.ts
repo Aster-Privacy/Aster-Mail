@@ -22,6 +22,8 @@ import { useEffect, useSyncExternalStore } from "react";
 
 import type { quote_basis } from "@/lib/reply_quote";
 
+import { live_account_id } from "@/services/compose_owner";
+
 interface stored_basis {
   basis: quote_basis;
   content_tag?: string;
@@ -37,6 +39,7 @@ const MAX_STORED_BASES = 5000;
 const UNPROVEN: quote_basis = { kind: "unproven" };
 
 const bases = new Map<string, stored_basis>();
+const basis_owners = new Map<string, string | null>();
 const shown_bodies = new Map<string, number>();
 const listeners = new Set<() => void>();
 
@@ -87,12 +90,17 @@ export function record_quote_basis(
 
   bases.delete(mail_item_id);
   bases.set(mail_item_id, merged);
+  basis_owners.set(
+    mail_item_id,
+    live_account_id() ?? basis_owners.get(mail_item_id) ?? null,
+  );
 
   while (bases.size > MAX_STORED_BASES) {
     const oldest = bases.keys().next().value;
 
     if (oldest === undefined) break;
     bases.delete(oldest);
+    basis_owners.delete(oldest);
   }
 
   if (!existing || !same_basis(existing.basis, merged.basis)) notify();
@@ -102,8 +110,19 @@ export function quote_basis_for(mail_item_id: string | undefined): quote_basis {
   return (mail_item_id && bases.get(mail_item_id)?.basis) || UNPROVEN;
 }
 
-export function clear_quote_basis(): void {
-  bases.clear();
+export function has_quote_basis(mail_item_id: string): boolean {
+  return bases.has(mail_item_id);
+}
+
+export function clear_quote_basis(account_id?: string): void {
+  for (const mail_item_id of Array.from(bases.keys())) {
+    const owner = basis_owners.get(mail_item_id);
+
+    if (account_id && owner && owner !== account_id) continue;
+    bases.delete(mail_item_id);
+    basis_owners.delete(mail_item_id);
+  }
+
   notify();
 }
 

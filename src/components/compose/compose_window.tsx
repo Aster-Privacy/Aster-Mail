@@ -61,6 +61,7 @@ import {
 } from "@/components/ui/error_boundary";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
+import { ComposeQuoteCheck } from "@/components/compose/compose_quote_check";
 import { use_compose } from "@/components/compose/use_compose";
 import { compose_instance_storage_key } from "@/components/compose/compose_instance_key";
 import {
@@ -565,6 +566,8 @@ export function ComposeWindow({
           )}
 
           {!is_minimized && <ComposeAttachments compose={compose} />}
+
+          {!is_minimized && <ComposeQuoteCheck compose={compose} />}
 
           {!is_minimized && <ComposeErrors compose={compose} />}
 

@@ -33,6 +33,7 @@ import {
 import { compose_fade } from "@/components/compose/compose_motion";
 import { CloseIcon } from "@/components/common/icons";
 import { ComposeAttachments } from "@/components/compose/compose_attachments";
+import { ComposeQuoteCheck } from "@/components/compose/compose_quote_check";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { ReplyFromMismatchModal } from "@/components/modals/reply_from_mismatch_modal";
 import { SchedulePicker } from "@/components/compose/schedule_picker";
@@ -291,6 +292,8 @@ export function ComposeModal({
               )}
 
               <ComposeAttachments show_add_button compose={compose} />
+
+              <ComposeQuoteCheck compose={compose} />
 
               <ComposeErrors compose={compose} />
 

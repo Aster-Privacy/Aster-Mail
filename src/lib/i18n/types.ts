@@ -10091,11 +10091,15 @@ export interface MailTranslations {
   quoted_text_removed: string;
   restore_quoted_text: string;
   quote_withheld: string;
+  reply_without_quote: string;
   include_quoted_text: string;
+  quote_withheld_with_attachments: string;
+  include_text_and_attachments: string;
   quote_check_recipients: string;
   confirm_quote_recipients: string;
   quote_choice_title: string;
   quote_choice_body: string;
+  quote_choice_body_with_attachments: string;
   leave_out_quoted_text: string;
   attach_encrypted_title: string;
   attach_encrypted_body: string;

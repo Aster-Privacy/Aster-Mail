@@ -41,6 +41,7 @@ export function QuoteChoiceModal() {
   const { t } = use_i18n();
   const [request, set_request] = useState<QuoteChoiceRequest | null>(null);
   const [is_open, set_is_open] = useState(false);
+  const [attachment_names, set_attachment_names] = useState<string[]>([]);
   const settled_ref = useRef<QuoteChoiceRequest | null>(null);
 
   useEffect(
@@ -52,6 +53,22 @@ export function QuoteChoiceModal() {
     [],
   );
 
+  useEffect(() => {
+    let is_current = true;
+
+    set_attachment_names([]);
+    request?.attachment_names?.then(
+      (names) => {
+        if (is_current) set_attachment_names(names);
+      },
+      () => undefined,
+    );
+
+    return () => {
+      is_current = false;
+    };
+  }, [request]);
+
   const settle = (choice: QuoteChoice) => {
     if (!request || settled_ref.current === request) return;
     settled_ref.current = request;
@@ -60,6 +77,7 @@ export function QuoteChoiceModal() {
   };
 
   const is_attachment = request?.kind === "attachment";
+  const has_attachment_names = attachment_names.length > 0;
 
   return (
     <AlertDialog
@@ -86,7 +104,11 @@ export function QuoteChoiceModal() {
               >
                 {is_attachment
                   ? t("mail.attach_encrypted_body")
-                  : t("mail.quote_choice_body")}
+                  : has_attachment_names
+                    ? t("mail.quote_choice_body_with_attachments", {
+                        names: attachment_names.join(", "),
+                      })
+                    : t("mail.quote_choice_body")}
               </AlertDialogDescription>
             </AlertDialogHeader>
           </div>
@@ -115,7 +137,9 @@ export function QuoteChoiceModal() {
             >
               {is_attachment
                 ? t("mail.attach_message_action")
-                : t("mail.include_quoted_text")}
+                : has_attachment_names
+                  ? t("mail.include_text_and_attachments")
+                  : t("mail.include_quoted_text")}
             </Button>
           </AlertDialogFooter>
         </div>

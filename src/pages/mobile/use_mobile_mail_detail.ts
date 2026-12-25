@@ -89,6 +89,7 @@ import { inline_email_css } from "@/lib/forward_css_inliner";
 import { quote_allowed_by_default } from "@/lib/reply_quote";
 import { visible_quote_html } from "@/lib/visible_quote";
 import { is_body_shown, quote_basis_for } from "@/services/quote_basis_store";
+import { list_forwarded_attachment_names } from "@/services/original_attachment_names";
 import { ask_quote_choice } from "@/services/quote_choice_request";
 import { message_plain_view_state } from "@/components/email/plain_view";
 import {
@@ -988,6 +989,8 @@ export function use_mobile_mail_detail() {
               message: message_with_footer,
               draft_type: "forward",
               forward_from_id: msg.id,
+              withhold_forward_attachments: quote_form === "none",
+              is_quote_choice_made: true,
               thread_token,
               from_email,
               thread_addresses,
@@ -1010,6 +1013,7 @@ export function use_mobile_mail_detail() {
               message: message_with_footer,
               draft_type: "reply",
               reply_to_id: msg.id,
+              is_quote_choice_made: true,
               rfc_message_id,
               thread_token,
               from_email,
@@ -1064,7 +1068,12 @@ export function use_mobile_mail_detail() {
         }
       }
 
-      void ask_quote_choice("text").then((choice) => {
+      void ask_quote_choice(
+        "text",
+        mode === "forward"
+          ? list_forwarded_attachment_names(msg.id)
+          : undefined,
+      ).then((choice) => {
         if (choice === "cancel") return;
         open_compose(msg, mode, choice === "include" ? "visible" : "none");
       });

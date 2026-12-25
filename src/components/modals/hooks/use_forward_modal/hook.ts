@@ -146,6 +146,7 @@ import {
 } from "@/services/crypto/attachment_crypto";
 import { prepare_external_account_send } from "@/components/compose/external_account_send_content";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
+import { list_original_attachment_names } from "@/services/original_attachment_names";
 import {
   get_forward_mail_id,
   get_forward_from_candidates,
@@ -405,6 +406,9 @@ export function use_forward_modal({
   );
   const [is_quote_requested, set_is_quote_requested] = useState(false);
   const quote_withheld = is_quote_restricted && !is_quote_requested;
+  const [withheld_attachment_names, set_withheld_attachment_names] = useState<
+    string[]
+  >([]);
   const quote_needs_confirmation =
     is_quote_restricted &&
     is_quote_requested &&
@@ -597,6 +601,7 @@ export function use_forward_modal({
       set_selected_sender_state(null);
       set_is_forward_visible(false);
       set_is_quote_requested(false);
+      set_withheld_attachment_names([]);
       is_plain_text_ref.current = default_plain_text_ref.current;
       set_is_plain_text_mode(default_plain_text_ref.current);
       set_priority("normal");
@@ -698,6 +703,26 @@ export function use_forward_modal({
     if (!is_open || !mail_id) return;
 
     let cancelled = false;
+
+    set_withheld_attachment_names([]);
+
+    if (quote_withheld) {
+      const original_ids = original_attachment_ids_ref.current;
+
+      original_attachment_ids_ref.current = new Set();
+      original_has_attachments_ref.current = false;
+      set_is_loading_attachments(false);
+      set_attachments((prev) =>
+        prev.filter((attachment) => !original_ids.has(attachment.id)),
+      );
+      list_original_attachment_names(mail_id).then((names) => {
+        if (!cancelled) set_withheld_attachment_names(names);
+      });
+
+      return () => {
+        cancelled = true;
+      };
+    }
 
     set_is_loading_attachments(true);
 
@@ -831,7 +856,7 @@ export function use_forward_modal({
     return () => {
       cancelled = true;
     };
-  }, [is_open, original_mail_id, effective_mail_id]);
+  }, [is_open, original_mail_id, effective_mail_id, quote_withheld]);
 
   const sender_resolution_ready =
     !sender_loading && (preferred_sender_ready || !!preferred_sender_id);
@@ -1199,9 +1224,10 @@ export function use_forward_modal({
     );
     const fwd_attachments =
       remaining_attachments.length > 0 ? remaining_attachments : undefined;
-    const fwd_server_source_id = original_has_attachments_ref.current
-      ? undefined
-      : fwd_mail_id;
+    const fwd_server_source_id =
+      original_has_attachments_ref.current || quote_withheld
+        ? undefined
+        : fwd_mail_id;
 
     const forward_subject = forward_subject_for(
       email_subject,
@@ -1388,6 +1414,7 @@ export function use_forward_modal({
     email_subject,
     forwarded_body,
     is_quote_send_blocked,
+    quote_withheld,
     email_timestamp,
     forward_message,
     outgoing_forward_message,
@@ -1981,6 +2008,7 @@ export function use_forward_modal({
     update_forward_content,
     get_forward_content,
     quote_withheld,
+    withheld_attachment_names,
     quote_needs_confirmation,
     include_quote,
     confirm_quote,

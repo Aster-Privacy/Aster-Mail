@@ -23,6 +23,7 @@ export type QuoteChoiceKind = "text" | "attachment";
 
 export interface QuoteChoiceRequest {
   kind: QuoteChoiceKind;
+  attachment_names?: Promise<string[]>;
   resolve: (choice: QuoteChoice) => void;
 }
 
@@ -32,7 +33,10 @@ const listeners = new Set<QuoteChoiceListener>();
 
 let current_request: QuoteChoiceRequest | null = null;
 
-export function ask_quote_choice(kind: QuoteChoiceKind): Promise<QuoteChoice> {
+export function ask_quote_choice(
+  kind: QuoteChoiceKind,
+  attachment_names?: Promise<string[]>,
+): Promise<QuoteChoice> {
   return new Promise((resolve) => {
     current_request?.resolve("cancel");
     current_request = null;
@@ -43,7 +47,11 @@ export function ask_quote_choice(kind: QuoteChoiceKind): Promise<QuoteChoice> {
       return;
     }
 
-    const request: QuoteChoiceRequest = { kind, resolve };
+    const request: QuoteChoiceRequest = {
+      kind,
+      attachment_names,
+      resolve,
+    };
 
     current_request = request;
     for (const listener of Array.from(listeners)) listener(request);

@@ -11331,13 +11331,19 @@ export const es = {
     restore_quoted_text: "Restaurar",
     quote_withheld:
       "El texto original no se incluye porque procede de un mensaje cifrado.",
+    reply_without_quote: "El texto original no se incluye en esta respuesta.",
     include_quoted_text: "Incluir texto",
+    quote_withheld_with_attachments:
+      "El texto original y los archivos adjuntos no se incluyen porque proceden de un mensaje cifrado. Adjuntos: {{names}}",
+    include_text_and_attachments: "Incluir texto y adjuntos",
     quote_check_recipients:
       "El texto original procede de un mensaje cifrado. Comprueba los destinatarios antes de enviarlo.",
     confirm_quote_recipients: "Confirmar destinatarios",
     quote_choice_title: "¿Incluir el texto original?",
     quote_choice_body:
       "Este texto procede de un mensaje cifrado. Si lo incluyes, todas las personas a las que se lo envíes podrán leerlo.",
+    quote_choice_body_with_attachments:
+      "Este texto y estos archivos adjuntos proceden de un mensaje cifrado. Si los incluyes, todas las personas a las que se los envíes podrán leerlos. Adjuntos: {{names}}",
     leave_out_quoted_text: "No incluir",
     attach_encrypted_title: "¿Adjuntar este mensaje?",
     attach_encrypted_body:

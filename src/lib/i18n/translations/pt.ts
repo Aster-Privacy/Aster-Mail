@@ -11413,13 +11413,19 @@ export const pt = {
     restore_quoted_text: "Restaurar",
     quote_withheld:
       "O texto original não está incluído porque veio de uma mensagem encriptada.",
+    reply_without_quote: "O texto original não está incluído nesta resposta.",
     include_quoted_text: "Incluir texto",
+    quote_withheld_with_attachments:
+      "O texto original e os anexos não estão incluídos porque vieram de uma mensagem encriptada. Anexos: {{names}}",
+    include_text_and_attachments: "Incluir texto e anexos",
     quote_check_recipients:
       "O texto original veio de uma mensagem encriptada. Verifique os destinatários antes de o enviar.",
     confirm_quote_recipients: "Confirmar destinatários",
     quote_choice_title: "Incluir o texto original?",
     quote_choice_body:
       "Este texto veio de uma mensagem encriptada. Se o incluir, todas as pessoas a quem o enviar poderão lê-lo.",
+    quote_choice_body_with_attachments:
+      "Este texto e estes anexos vieram de uma mensagem encriptada. Se os incluir, todas as pessoas a quem os enviar poderão lê-los. Anexos: {{names}}",
     leave_out_quoted_text: "Não incluir",
     attach_encrypted_title: "Anexar esta mensagem?",
     attach_encrypted_body:

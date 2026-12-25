@@ -850,6 +850,7 @@ export const InlineReplyComposer = forwardRef<
       t={forward_modal.t}
       toggle_plain_text_mode={forward_modal.toggle_plain_text_mode}
       trigger_file_select={forward_modal.trigger_file_select}
+      withheld_attachment_names={forward_modal.withheld_attachment_names}
     />
   );
 

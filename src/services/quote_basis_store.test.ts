@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   clear_quote_basis,
@@ -27,6 +27,7 @@ import {
   quote_basis_for,
   record_quote_basis,
 } from "@/services/quote_basis_store";
+import { api_client } from "@/services/api/client";
 
 const signed = { kind: "pgp", signed_by: "sam@example.com" } as const;
 
@@ -89,5 +90,50 @@ describe("quote basis store", () => {
     expect(is_body_shown("mail_1")).toBe(true);
     second();
     expect(is_body_shown("mail_1")).toBe(false);
+  });
+});
+
+describe("quote basis per account", () => {
+  let live: string | null = null;
+
+  beforeEach(() => {
+    vi.spyOn(api_client, "get_expected_user_id").mockImplementation(() => live);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("keeps the messages of the other accounts", () => {
+    live = "account_a";
+    record_quote_basis("mail_a", { kind: "open" });
+    live = "account_b";
+    record_quote_basis("mail_b", { kind: "open" });
+
+    clear_quote_basis("account_a");
+
+    expect(quote_basis_for("mail_a")).toEqual({ kind: "unproven" });
+    expect(quote_basis_for("mail_b")).toEqual({ kind: "open" });
+  });
+
+  it("drops a message whose account is unknown", () => {
+    live = null;
+    record_quote_basis("mail_c", { kind: "open" });
+
+    clear_quote_basis("account_a");
+
+    expect(quote_basis_for("mail_c")).toEqual({ kind: "unproven" });
+  });
+
+  it("drops every message without an account", () => {
+    live = "account_a";
+    record_quote_basis("mail_a", { kind: "open" });
+    live = "account_b";
+    record_quote_basis("mail_b", { kind: "open" });
+
+    clear_quote_basis();
+
+    expect(quote_basis_for("mail_a")).toEqual({ kind: "unproven" });
+    expect(quote_basis_for("mail_b")).toEqual({ kind: "unproven" });
   });
 });

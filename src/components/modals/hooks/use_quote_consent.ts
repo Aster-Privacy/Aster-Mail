@@ -31,6 +31,7 @@ interface UseQuoteConsentOptions {
   is_open: boolean;
   source_id: string | undefined;
   own_addresses: string[];
+  session_id?: string;
 }
 
 interface quote_session {
@@ -43,9 +44,10 @@ export function use_quote_consent({
   is_open,
   source_id,
   own_addresses,
+  session_id = "",
 }: UseQuoteConsentOptions) {
   const basis = use_quote_basis(source_id);
-  const session_key = is_open ? (source_id ?? "") : null;
+  const session_key = is_open ? `${session_id}|${source_id ?? ""}` : null;
   const [session, set_session] = useState<quote_session>({
     key: null,
     body_shown: false,

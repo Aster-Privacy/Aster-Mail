@@ -231,6 +231,7 @@ export function ForwardModal({
               t={modal.t}
               toggle_plain_text_mode={modal.toggle_plain_text_mode}
               trigger_file_select={modal.trigger_file_select}
+              withheld_attachment_names={modal.withheld_attachment_names}
             />
           </motion.div>
           <ConfirmModal

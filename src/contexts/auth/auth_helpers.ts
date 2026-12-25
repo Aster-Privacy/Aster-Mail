@@ -147,7 +147,9 @@ export async function clear_account_scoped_caches(
   clear_attachment_preview_cache();
   revoke_attachment_preview_blobs();
   clear_decrypted_mime_attachments();
-  clear_quote_basis();
+  if (signed_out_account_id || snapshots !== "none") {
+    clear_quote_basis(signed_out_account_id);
+  }
   clear_attachment_keys();
   clear_unreadable_attachment_rows();
   clear_profiles_cache();

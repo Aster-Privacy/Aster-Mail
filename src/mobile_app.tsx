@@ -410,6 +410,8 @@ function MobileApp() {
           reply_to_id?: string;
           rfc_message_id?: string;
           forward_from_id?: string;
+          withhold_forward_attachments?: boolean;
+          is_quote_choice_made?: boolean;
           thread_token?: string;
           from_email?: string;
           thread_addresses?: string[];
@@ -423,6 +425,8 @@ function MobileApp() {
         reply_to_id: data.reply_to_id,
         rfc_message_id: data.rfc_message_id,
         forward_from_id: data.forward_from_id,
+        withhold_forward_attachments: data.withhold_forward_attachments,
+        is_quote_choice_made: data.is_quote_choice_made,
         thread_token: data.thread_token,
         to_recipients: data.to_recipients,
         cc_recipients: data.cc_recipients,

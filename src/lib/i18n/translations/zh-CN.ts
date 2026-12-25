@@ -9954,11 +9954,17 @@ export const zh_CN = {
     quoted_text_removed: "已删除引用文本",
     restore_quoted_text: "恢复",
     quote_withheld: "未包含原文，因为它来自加密邮件。",
+    reply_without_quote: "此回复未包含原文。",
     include_quoted_text: "包含原文",
+    quote_withheld_with_attachments:
+      "未包含原文和附件，因为它们来自加密邮件。附件：{{names}}",
+    include_text_and_attachments: "包含原文和附件",
     quote_check_recipients: "原文来自加密邮件。发送前请检查收件人。",
     confirm_quote_recipients: "确认收件人",
     quote_choice_title: "要包含原文吗？",
     quote_choice_body: "这段文字来自加密邮件。如果包含，所有收到此邮件的人都能阅读。",
+    quote_choice_body_with_attachments:
+      "这段文字和这些附件来自加密邮件。如果包含，所有收到此邮件的人都能阅读。附件：{{names}}",
     leave_out_quoted_text: "不包含",
     attach_encrypted_title: "要附加此邮件吗？",
     attach_encrypted_body: "您收到此邮件时它是加密的。附加的副本已解密，因此所有收到它的人都能阅读。",

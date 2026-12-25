@@ -94,6 +94,7 @@ interface ForwardBodyProps {
   on_discard?: () => void;
   source_email_id?: string;
   quote_withheld?: boolean;
+  withheld_attachment_names?: string[];
   quote_needs_confirmation?: boolean;
   include_quote?: () => void;
   confirm_quote?: () => void;
@@ -145,6 +146,7 @@ export function ForwardBody({
   on_discard,
   source_email_id,
   quote_withheld,
+  withheld_attachment_names = [],
   quote_needs_confirmation,
   include_quote,
   confirm_quote,
@@ -288,8 +290,18 @@ export function ForwardBody({
 
       {!is_minimized && quote_withheld && include_quote && (
         <QuoteCheckRow
-          action={t("mail.include_quoted_text")}
-          message={t("mail.quote_withheld")}
+          action={
+            withheld_attachment_names.length > 0
+              ? t("mail.include_text_and_attachments")
+              : t("mail.include_quoted_text")
+          }
+          message={
+            withheld_attachment_names.length > 0
+              ? t("mail.quote_withheld_with_attachments", {
+                  names: withheld_attachment_names.join(", "),
+                })
+              : t("mail.quote_withheld")
+          }
           on_action={include_quote}
         />
       )}

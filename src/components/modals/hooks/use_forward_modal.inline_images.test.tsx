@@ -24,7 +24,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-import { record_quote_basis } from "@/services/quote_basis_store";
+import { api_client } from "@/services/api/client";
+import {
+  clear_quote_basis,
+  record_quote_basis,
+} from "@/services/quote_basis_store";
 import { seed_known_preferences } from "@/tests/known_preferences";
 
 const mocks = vi.hoisted(() => ({
@@ -349,6 +353,7 @@ async function open_forward(email_body: string) {
 
 beforeEach(() => {
   seed_known_preferences();
+  clear_quote_basis();
   record_quote_basis("mail_1", { kind: "open" });
 });
 
@@ -461,5 +466,112 @@ describe("forwarding a message with images pasted into the body", () => {
       "inline_1.png",
       "report.pdf",
     ]);
+  });
+});
+
+describe("forwarding a message whose text is left out", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.clearAllMocks();
+    mocks.sender_state.options = [];
+    mocks.sender_state.resolved = null;
+    mocks.extra_rows = [];
+    mocks.send_forward.mockResolvedValue({
+      success: true,
+      queued_id: "queue_1",
+      is_server_queued: true,
+    });
+    record_quote_basis("mail_1", { kind: "unproven" });
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  async function include() {
+    await act(async () => {
+      latest.include_quote();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+  }
+
+  async function address_and_send() {
+    await act(async () => {
+      latest.dispatch_recipients({
+        type: "SET",
+        field: "to",
+        emails: ["reader@example.com"],
+      });
+    });
+    await act(async () => {
+      await latest.handle_forward();
+    });
+  }
+
+  it("names the original files without attaching them", async () => {
+    await open_forward("<p>Hi</p>");
+
+    expect(latest.quote_withheld).toBe(true);
+    expect(latest.attachments).toEqual([]);
+    expect(latest.withheld_attachment_names).toEqual([
+      "inline_1.png",
+      "report.pdf",
+    ]);
+  });
+
+  it("does not ask the server to add the original files", async () => {
+    await open_forward("<p>Hi</p>");
+    await address_and_send();
+
+    expect(mocks.send_forward).toHaveBeenCalledTimes(1);
+    expect(
+      mocks.send_forward.mock.calls[0][0].forward_original_mail_id,
+    ).toBeUndefined();
+    expect(mocks.send_forward.mock.calls[0][0].attachments ?? []).toEqual([]);
+  });
+
+  it("attaches the original files with the text", async () => {
+    await open_forward("<p>Hi</p>");
+    await include();
+
+    expect(latest.quote_withheld).toBe(false);
+    expect(latest.withheld_attachment_names).toEqual([]);
+    expect(latest.attachments.map((a) => a.name)).toEqual([
+      "inline_1.png",
+      "report.pdf",
+    ]);
+  });
+
+  it("takes the files out again and keeps edits per account", async () => {
+    clear_quote_basis();
+    const live = vi.spyOn(api_client, "get_expected_user_id");
+
+    live.mockReturnValue("account_b");
+    record_quote_basis("mail_1", { kind: "open" });
+    await open_forward("<p>Hi</p>");
+    await act(async () => latest.update_forward_content("<p>Edited</p>"));
+    await act(async () => {
+      clear_quote_basis("account_a");
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(latest.get_forward_content()).toBe("<p>Edited</p>");
+    expect(latest.attachments).toHaveLength(2);
+
+    await act(async () => {
+      record_quote_basis("mail_1", { kind: "unproven" });
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(latest.attachments).toEqual([]);
   });
 });
