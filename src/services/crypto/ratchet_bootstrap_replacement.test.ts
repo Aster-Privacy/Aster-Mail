@@ -4004,6 +4004,60 @@ describe("bootstrap message for an established session", () => {
       "to restarted",
     );
   });
+
+  it("describes the session that opened the message when the sync adopts an older one", async () => {
+    const { receiver_vault, sender_vault, sender_store, receiver_store } =
+      await establish();
+    const rotated = make_vault((await generate_ratchet_keys())!);
+
+    rotated.ratchet_previous_keys = [
+      key_set_of(sender_vault),
+    ] as EncryptedVault["ratchet_previous_keys"];
+    publish("davidw", rotated);
+
+    restore(sender_store);
+    clear_local_ratchet_states();
+    const restarted = await send("restarted", rotated);
+
+    restore(receiver_store);
+    receiver_vault.data_kek_random = true;
+    h.vault = receiver_vault;
+
+    const sync_key = await get_sync_encryption_key();
+
+    expect(sync_key).not.toBeNull();
+
+    const older = await stored_session();
+
+    older.state.epoch = 7;
+
+    const response = await upload_server_copy(older, sync_key!);
+    const answer = vi.mocked(api_client.get).getMockImplementation()!;
+    const adopt = vi.spyOn(DoubleRatchet.prototype, "adopt_state");
+
+    vi.mocked(set_cached_ratchet_plaintext).mockClear();
+    vi.mocked(api_client.get).mockImplementation((async (
+      ...args: Parameters<typeof answer>
+    ) =>
+      args[0].includes("/ratchet/state/")
+        ? response
+        : answer(...args)) as never);
+
+    try {
+      expect(await receive(restarted, receiver_vault, "m2")).toBe("restarted");
+      expect(
+        adopt.mock.calls.some(
+          ([adopted]) => adopted.state.root_key === older.state.root_key,
+        ),
+      ).toBe(true);
+      expect(
+        vi.mocked(set_cached_ratchet_plaintext).mock.calls.at(-1)?.[5],
+      ).toBe(rotated.ratchet_identity_public);
+    } finally {
+      adopt.mockRestore();
+      vi.mocked(api_client.get).mockImplementation(answer);
+    }
+  });
 });
 
 describe("opening message for a new conversation", () => {

@@ -2262,6 +2262,31 @@ async function open_ratchet_for_recipient(
 
   await save_ratchet_state(ratchet);
 
+  const opening = session_opening(ratchet, plaintext);
+
+  if (ratchet_origin === "bootstrap") {
+    const remote_identity_key = opening.sender_identity_key;
+
+    if (
+      opening_sets_floor(identity_status, key_standing) &&
+      remote_identity_key &&
+      bootstrap_primary &&
+      !is_unbound_handshake(data.x3dh_v) &&
+      !is_own_identity_key(vault, remote_identity_key) &&
+      !is_own_address_identity_key(vault, [sender_email], remote_identity_key)
+    ) {
+      await record_bound_opening(
+        opening.weak_bootstrap,
+        sender_email.trim().toLowerCase(),
+        account_bound_floor_key(account_email),
+        remote_identity_key,
+        Date.now(),
+      );
+    }
+  }
+
+  await settle_answered_floor(sender_email, ratchet);
+
   const sync_key_recv = await get_sync_encryption_key();
 
   if (sync_key_recv) {
@@ -2277,31 +2302,10 @@ async function open_ratchet_for_recipient(
 
   if (ratchet_origin === "bootstrap") {
     await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
-
-    const remote_identity_key = ratchet.get_remote_identity_key();
-
-    if (
-      opening_sets_floor(identity_status, key_standing) &&
-      remote_identity_key &&
-      bootstrap_primary &&
-      !is_unbound_handshake(data.x3dh_v) &&
-      !is_own_identity_key(vault, remote_identity_key) &&
-      !is_own_address_identity_key(vault, [sender_email], remote_identity_key)
-    ) {
-      await record_bound_opening(
-        ratchet.is_weak_bootstrap(),
-        sender_email.trim().toLowerCase(),
-        account_bound_floor_key(account_email),
-        remote_identity_key,
-        Date.now(),
-      );
-    }
   }
 
-  await settle_answered_floor(sender_email, ratchet);
-
   return {
-    ...session_opening(ratchet, plaintext),
+    ...opening,
     first_contact,
     key_standing,
     current_session: ratchet_origin === "loaded",
