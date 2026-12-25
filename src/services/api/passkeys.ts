@@ -218,8 +218,8 @@ export async function perform_passkey_login(
   });
 
   if (result.data && prf_output) {
-    (result as any).prf_output = prf_output;
-    (result as any).prf_credential_id = prf_credential_id;
+    result.data.prf_output = prf_output;
+    result.data.prf_credential_id = prf_credential_id;
   }
 
   return result;
@@ -291,6 +291,7 @@ export async function register_platform_passkey(
       userVerification: "required",
     },
     ...(prefer_this_device ? ({ hints: ["client-device"] } as object) : {}),
+    ...((vault_passphrase ? { extensions: { prf: {} } } : {}) as object),
   };
 
   const started_at = Date.now();

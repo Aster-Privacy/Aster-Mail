@@ -744,6 +744,7 @@ export function use_sign_in_page() {
       passphrase_override?: string | null,
     ) => {
       const effective_password = passphrase_override || password;
+      let opened_passphrase = effective_password;
 
       set_is_loading(true);
       set_status(t("auth.decrypting_vault"));
@@ -785,6 +786,7 @@ export function use_sign_in_page() {
                   totp_response.vault_recovered_write_count,
                 ),
               );
+              opened_passphrase = stored;
             } catch {
               // stored passphrase is stale - fall through to PRF
             }
@@ -795,17 +797,14 @@ export function use_sign_in_page() {
             totp_response.prf_encrypted_passphrase &&
             totp_response.prf_nonce
           ) {
-            const prf_out = (totp_response as any).prf_output as
-              ArrayBuffer | undefined;
+            const prf_out = totp_response.prf_output;
 
             if (prf_out) {
               const prf_passphrase = await decrypt_with_prf(
                 prf_out,
                 totp_response.prf_encrypted_passphrase,
                 totp_response.prf_nonce,
-                ((totp_response as any).prf_credential_id as
-                  | Uint8Array
-                  | undefined) ?? null,
+                totp_response.prf_credential_id ?? null,
               ).catch(() => null);
 
               if (prf_passphrase) {
@@ -821,6 +820,7 @@ export function use_sign_in_page() {
                       totp_response.vault_recovered_write_count,
                     ),
                   );
+                  opened_passphrase = prf_passphrase;
                 } catch {
                   // PRF passphrase also wrong
                 }
@@ -889,7 +889,7 @@ export function use_sign_in_page() {
             add_account(
               user_data,
               vault,
-              effective_password,
+              opened_passphrase,
               totp_response.encrypted_vault,
               totp_response.vault_nonce,
               remember_me,
@@ -914,7 +914,7 @@ export function use_sign_in_page() {
             login(
               user_data,
               vault,
-              effective_password,
+              opened_passphrase,
               totp_response.encrypted_vault,
               totp_response.vault_nonce,
               remember_me,
