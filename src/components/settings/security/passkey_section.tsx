@@ -71,7 +71,10 @@ import {
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { is_composing } from "@/utils/ime";
 import { ButtonSpinner } from "@/components/ui/spinner";
-import { use_passkey_rename_available } from "@/components/settings/hooks/use_passkey_rename_available";
+import {
+  fetch_passkey_rename_available,
+  known_passkey_rename_available,
+} from "@/components/settings/security/passkey_rename_availability";
 import { use_settings_panel_data } from "@/components/settings/hooks/use_settings_prefetch";
 import { ignore_error } from "@/lib/ignore_error";
 
@@ -258,8 +261,13 @@ export function PasskeySection() {
   );
   const loaded_keys = passkey_response?.data?.keys ?? null;
   const keys = loaded_keys ?? EMPTY_KEYS;
-  const { rename_available, recheck_rename } =
-    use_passkey_rename_available(loaded_keys);
+  const [rename_available, set_rename_available] = useState(
+    known_passkey_rename_available,
+  );
+  const recheck_rename = useCallback(async () => {
+    set_rename_available(await fetch_passkey_rename_available());
+  }, []);
+
   const load_error =
     loaded_keys === null && (!!passkey_error || !!passkey_response?.error);
   const loading = loaded_keys === null && !load_error && passkey_loading;
@@ -274,6 +282,11 @@ export function PasskeySection() {
   const [registering, set_registering] = useState<
     "passkey" | "security_key" | null
   >(null);
+
+  useEffect(() => {
+    void recheck_rename();
+  }, [loaded_keys, recheck_rename]);
+
   const desktop_app = is_desktop();
   const webauthn_supported = is_passkey_supported();
 

@@ -32,7 +32,10 @@ import {
 } from "@aster/ui";
 
 import { Button } from "@/components/ui/button";
-import { use_passkey_rename_available } from "@/components/settings/hooks/use_passkey_rename_available";
+import {
+  fetch_passkey_rename_available,
+  known_passkey_rename_available,
+} from "@/components/settings/security/passkey_rename_availability";
 import { StepUpModal } from "@/components/settings/step_up_modal";
 import { ConfirmModal } from "@/components/email/inbox/inbox_confirmation_dialog";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -83,8 +86,9 @@ interface ConfirmedRegistrationOptions {
 export function HardwareKeysSection() {
   const { t } = use_i18n();
   const [keys, set_keys] = useState<HardwareKeyInfo[]>([]);
-  const { rename_available, recheck_rename } =
-    use_passkey_rename_available(keys);
+  const [rename_available, set_rename_available] = useState(
+    known_passkey_rename_available,
+  );
   const [is_loading, set_is_loading] = useState(true);
   const [is_registering, set_is_registering] = useState(false);
   const [load_failed, set_load_failed] = useState(false);
@@ -102,6 +106,10 @@ export function HardwareKeysSection() {
   const [confirmed_options, set_confirmed_options] =
     useState<ConfirmedRegistrationOptions | null>(null);
 
+  const recheck_rename = useCallback(async () => {
+    set_rename_available(await fetch_passkey_rename_available());
+  }, []);
+
   const fetch_keys = useCallback(async (silent = false) => {
     if (!silent) set_is_loading(true);
     const response = await list_hardware_keys();
@@ -118,6 +126,10 @@ export function HardwareKeysSection() {
   useEffect(() => {
     fetch_keys();
   }, [fetch_keys]);
+
+  useEffect(() => {
+    void recheck_rename();
+  }, [keys, recheck_rename]);
 
   useEffect(() => {
     if (!rename_available) set_editing_key_id(null);
