@@ -456,6 +456,40 @@ describe("run_relay_ceremony", () => {
     });
   });
 
+  it("requests prf at creation only when a follow-up is asked for", () => {
+    const with_followup = must_parse(
+      create_request({ prf_followup_first: "cHJm" }),
+    );
+    const without_followup = must_parse(create_request());
+
+    if (with_followup.kind !== "create" || without_followup.kind !== "create") {
+      throw new Error("expected create requests");
+    }
+
+    expect(
+      to_creation_options(with_followup.options).publicKey?.extensions,
+    ).toEqual({ prf: {} });
+    expect(
+      to_creation_options(without_followup.options).publicKey?.extensions,
+    ).toBeUndefined();
+  });
+
+  it("returns no prf follow-up when the authenticator has no prf result", async () => {
+    const { deps } = deps_with(
+      async () => fake_assertion(),
+      async () => fake_attestation(["internal"]),
+    );
+    const outcome = await run_relay_ceremony(
+      deps,
+      must_parse(create_request({ prf_followup_first: "cHJm" })),
+    );
+
+    expect(outcome).toMatchObject({
+      kind: "create",
+      credential: { prf_followup: null },
+    });
+  });
+
   it("skips the prf follow-up for a security key", async () => {
     const { deps, get_mock } = deps_with(
       async () => fake_assertion(buffer_of([42])),

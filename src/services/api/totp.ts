@@ -63,6 +63,8 @@ export interface TotpVerifyResponse {
   session_scope?: string;
   prf_encrypted_passphrase?: string;
   prf_nonce?: string;
+  prf_output?: ArrayBuffer;
+  prf_credential_id?: Uint8Array;
 }
 
 export interface TotpBackupCodeRequest {

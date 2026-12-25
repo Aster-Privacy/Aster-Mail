@@ -486,6 +486,9 @@ export function to_creation_options(
       ? { excludeCredentials: to_descriptors(options.exclude_credentials) }
       : {}),
     ...((options.hints ? { hints: options.hints } : {}) as object),
+    ...((options.prf_followup_first
+      ? { extensions: { prf: {} } }
+      : {}) as object),
   };
 
   return { publicKey: public_key };
