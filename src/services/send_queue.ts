@@ -37,11 +37,14 @@ import {
 } from "./undo_send_manager";
 import { type QueueEmailRequest } from "./api/undo_send";
 import { assert_encryption_setting_known } from "./send_encryption_setting";
+import { has_expiry_passed } from "./draft_send_options";
+import { assert_expiry_keeps_encryption } from "./expiring_outside_send";
 import { array_to_base64 } from "./crypto/envelope";
 import { build_sent_encryption_evidence } from "./crypto/sent_encryption_evidence";
 import {
   SendError,
   PostQuantumUnavailableError,
+  assert_expiry_not_passed,
   create_error,
 } from "./send_queue_types";
 import {
@@ -565,6 +568,8 @@ async function prepare_email_with_plans(
     throw readiness.error;
   }
 
+  assert_expiry_not_passed(email);
+
   const all_recipients = [
     ...email.to,
     ...(email.cc || []),
@@ -589,6 +594,11 @@ async function prepare_email_with_plans(
       email.recipient_keys,
     );
   }
+
+  await assert_expiry_keeps_encryption(
+    email,
+    all_recipients.filter((recipient) => !is_internal_recipient(recipient)),
+  );
 
   const { processed_html: recipient_body, images: inline_images } =
     extract_inline_images(email.body);
@@ -898,6 +908,8 @@ export async function queue_email_to_server(
       on_error: callbacks.on_error,
     };
 
+    assert_expiry_not_passed(email, delay);
+
     const pending_send = await undo_send_manager.queue_email(
       prepared.request,
       options,
@@ -918,6 +930,9 @@ export async function queue_email_to_server(
 
     const error = err as SendError;
 
+    if (error instanceof SendError && error.code) {
+      callbacks.on_error_code?.(error.code);
+    }
     callbacks.on_error?.(
       error.message || get_active_translations().errors.failed_queue_email,
     );
@@ -1089,7 +1104,9 @@ export async function send_email_with_undo(
       };
     }
 
-    if (is_sending_limited()) return null;
+    if (is_sending_limited() || has_expiry_passed(email.expires_at)) {
+      return null;
+    }
   }
 
   const delay_ms = delay_seconds * 1000;

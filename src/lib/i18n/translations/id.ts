@@ -24,6 +24,24 @@ const with_id_keywords = (english: string, indonesian: string): string =>
   `${english}, ${indonesian}`;
 
 const common_id_additional = {
+  message_expiry_passed:
+    "Waktu kedaluwarsa pesan ini sudah lewat. Pilih waktu baru atau hapus, lalu kirim lagi.",
+  draft_options_need_upgrade:
+    "Paket Anda tidak mencakup waktu kedaluwarsa atau kata sandi pada draf ini. Sebelum mengirim, tingkatkan paket Anda atau hapus keduanya.",
+  reply_password_unsupported:
+    "Balasan cepat tidak mendukung kata sandi pesan. Untuk mempertahankan kata sandi, buka balasan ini dari Draf. Untuk mengirimnya di sini, hapus kata sandi.",
+  quick_reply_options_unsupported:
+    "Balasan cepat tidak mendukung kata sandi atau waktu kedaluwarsa pesan. Untuk mempertahankannya, buka balasan ini dari Draf dan kirim dari sana.",
+  draft_options_missing:
+    "Kata sandi atau waktu kedaluwarsa pada draf ini tidak lagi disetel. Draf ini diubah di perangkat lain atau di versi aplikasi yang lebih lama. Periksa opsi ini sebelum mengirim.",
+  draft_options_send_title: "Kirim tanpa opsi ini?",
+  draft_options_send_both:
+    "Draf ini disimpan dengan kata sandi dan waktu kedaluwarsa, tetapi keduanya tidak ada di salinan ini. Untuk mempertahankannya, batalkan dan atur kembali.",
+  draft_options_send_password:
+    "Draf ini disimpan dengan kata sandi, tetapi kata sandi itu tidak ada di salinan ini. Untuk mempertahankannya, batalkan dan atur kembali.",
+  draft_options_send_expiry:
+    "Draf ini disimpan dengan waktu kedaluwarsa, tetapi waktu itu tidak ada di salinan ini. Untuk mempertahankannya, batalkan dan atur kembali.",
+  draft_options_send_confirm: "Kirim tanpa opsi",
   aster_domains: "Aster Domains",
   image_processing_failed:
     "Gambar ini tidak dapat diproses. Coba gunakan file lain.",
@@ -1145,6 +1163,10 @@ const common_id_additional = {
     "Aster Mail tidak dapat menyelesaikan pembaruan kunci yang melindungi data tersimpan Anda. Perubahan Anda tetap tersimpan, dan Aster Mail akan terus mencoba di latar belakang.",
   offline_send_failed:
     "Email yang Anda tulis saat offline tidak dapat dikirim.",
+  offline_send_in_drafts:
+    "Email ke alamat di luar Aster tidak dapat memiliki masa kedaluwarsa sekaligus menggunakan enkripsi PGP. Email ini kembali ke Draf, tetapi masa kedaluwarsa dan pilihan enkripsinya tidak disimpan. Sebelum mengirimnya, periksa keduanya.",
+  offline_send_expired_in_drafts:
+    "Waktu kedaluwarsa email ini telah lewat. Email ini kembali ke Draf, tetapi waktu kedaluwarsa dan kata sandinya, jika ada, tidak disimpan. Sebelum mengirimnya, atur kembali keduanya.",
   offline_email_queued:
     "Anda sedang offline. Email ini akan dikirim setelah koneksi tersambung kembali.",
   failed_to_queue_offline:

@@ -35,6 +35,7 @@ import {
   announce_sending_limited,
   is_sending_limited,
 } from "@/services/sending_state";
+import type { SendErrorCode } from "@/services/send_queue_types";
 
 export type OfflineActionType =
   "send_email" | "archive" | "delete" | "star" | "mark_read" | "move";
@@ -46,6 +47,9 @@ export interface QueuedAction {
   created_at: number;
   retry_count: number;
   last_error?: string;
+  last_error_code?: SendErrorCode;
+  draft_save_count?: number;
+  returned_to_drafts?: boolean;
 }
 
 const QUEUE_KEY = "aster_offline_queue";
@@ -56,11 +60,18 @@ const RETRYABLE_CLIENT_STATUSES = new Set([401, 408, 409, 429]);
 class OfflineActionError extends Error {
   status?: number;
   awaits_prompt: boolean;
+  code?: SendErrorCode;
 
-  constructor(message: string, status?: number, awaits_prompt = false) {
+  constructor(
+    message: string,
+    status?: number,
+    awaits_prompt = false,
+    code?: SendErrorCode,
+  ) {
     super(message);
     this.status = status;
     this.awaits_prompt = awaits_prompt;
+    this.code = code;
     this.name = "OfflineActionError";
   }
 }
@@ -462,6 +473,135 @@ export async function get_failed_actions(): Promise<QueuedAction[]> {
   return run_exclusive(read_failed_unlocked);
 }
 
+const returned_to_drafts = new Map<string, SendErrorCode | undefined>();
+
+function expiry_refusal_code(
+  action: QueuedAction,
+  error: unknown,
+): SendErrorCode | undefined {
+  if (action.type !== "send_email") return undefined;
+  if (!(action.payload as SendEmailPayload).expires_at) return undefined;
+  if (!(error instanceof Error)) return undefined;
+
+  const { code } = error as { code?: SendErrorCode };
+
+  return code === "expiry_without_encryption" || code === "expiry_passed"
+    ? code
+    : undefined;
+}
+
+async function update_queued_action(
+  action: QueuedAction,
+  owner: string | null,
+): Promise<void> {
+  await run_exclusive(async () => {
+    const queue = await read_queue_unlocked(owner);
+    const index = queue.findIndex((a) => a.id === action.id);
+
+    if (index !== -1) {
+      queue[index] = action;
+      await write_queue_unlocked(queue, owner);
+    }
+  });
+}
+
+type DraftReturnResult = "saved" | "held" | "failed";
+
+async function mark_returned_to_drafts(
+  action: QueuedAction,
+  owner: string,
+): Promise<void> {
+  returned_to_drafts.set(action.id, action.last_error_code);
+  action.returned_to_drafts = true;
+
+  try {
+    await update_queued_action(action, owner);
+  } catch (caught) {
+    ignore_error("native/offline_queue:mark_returned_to_drafts", caught);
+  }
+}
+
+async function return_send_to_drafts(
+  action: QueuedAction,
+  owner: string | null,
+): Promise<DraftReturnResult> {
+  if (!owner) return "failed";
+  if (returned_to_drafts.has(action.id)) return "saved";
+
+  try {
+    const { get_vault_from_memory } =
+      await import("@/services/crypto/memory_key_store");
+    const vault = get_vault_from_memory();
+
+    if (!vault) return "failed";
+
+    const { save_failed_send_as_draft } =
+      await import("@/components/compose/compose_failed_send_draft");
+    const { draft_manager } = await import("@/services/crypto/encrypted_drafts");
+    const { base64_to_array } = await import("@/services/crypto/envelope");
+    const { format_bytes } = await import("@/lib/utils");
+    const payload = action.payload as SendEmailPayload;
+    const attachments = (payload.attachments || []).map((a) => {
+      const bytes = base64_to_array(a.data);
+
+      return {
+        id: crypto.randomUUID(),
+        name: a.name,
+        size: format_bytes(bytes.byteLength),
+        size_bytes: bytes.byteLength,
+        mime_type: a.type,
+        data: bytes.slice().buffer,
+      };
+    });
+
+    if (!(await replay_owner_is_current(owner))) return "failed";
+
+    const { saved, held } = await save_failed_send_as_draft(
+      {
+        create_context: (...args) => draft_manager.create_context(...args),
+        load_context: (...args) => draft_manager.load_context(...args),
+        clear_context: (context_id) => draft_manager.clear_context(context_id),
+        save_draft: async (context_id, data, draft_vault) => {
+          const result = await draft_manager.save_draft(
+            context_id,
+            data,
+            draft_vault,
+          );
+
+          if (result.held) draft_manager.drop_queued_saves(context_id);
+
+          return result;
+        },
+      },
+      vault,
+      {
+        to: payload.to,
+        cc: payload.cc,
+        bcc: payload.bcc,
+        subject: payload.subject,
+        body: payload.body,
+        sender_email: payload.sender_email,
+        attachments,
+      },
+      null,
+      null,
+      false,
+      owner,
+    );
+
+    if (held) return "held";
+    if (!saved) return "failed";
+
+    await mark_returned_to_drafts(action, owner);
+
+    return "saved";
+  } catch (caught) {
+    ignore_error("native/offline_queue:return_send_to_drafts", caught);
+
+    return "failed";
+  }
+}
+
 let held_sends_announced = false;
 
 function announce_held_sends(): void {
@@ -508,6 +648,14 @@ export async function process_offline_queue(): Promise<void> {
         break;
       }
 
+      if (action.returned_to_drafts || returned_to_drafts.has(action.id)) {
+        action.last_error_code ??= returned_to_drafts.get(action.id);
+        await remove_from_queue(action.id, owner);
+        dropped_count++;
+        notify_queue_failure(action, action.last_error, true);
+        continue;
+      }
+
       if (action.type === "send_email" && is_sending_limited()) {
         announce_held_sends();
         continue;
@@ -532,25 +680,67 @@ export async function process_offline_queue(): Promise<void> {
           continue;
         }
 
-        if (!(error instanceof OfflineActionError && error.awaits_prompt)) {
+        const expiry_code = expiry_refusal_code(action, error);
+        const expiry_refused = expiry_code !== undefined;
+
+        if (
+          !expiry_refused &&
+          !(error instanceof OfflineActionError && error.awaits_prompt)
+        ) {
           action.retry_count++;
         }
         action.last_error = user_facing_error(error, "Unknown error");
+        action.last_error_code = expiry_code;
 
-        if (action.retry_count >= MAX_RETRIES || is_permanent_failure(error)) {
-          await move_action_to_failed(action, owner);
-          dropped_count++;
-          notify_queue_failure(action);
-        } else {
-          await run_exclusive(async () => {
-            const queue = await read_queue_unlocked(owner);
-            const index = queue.findIndex((a) => a.id === action.id);
+        if (
+          expiry_refused ||
+          action.retry_count >= MAX_RETRIES ||
+          is_permanent_failure(error)
+        ) {
+          let in_drafts = false;
 
-            if (index !== -1) {
-              queue[index] = action;
-              await write_queue_unlocked(queue, owner);
+          if (expiry_refused) {
+            const result = await return_send_to_drafts(action, owner);
+
+            in_drafts = result === "saved";
+
+            if (!in_drafts && !(await replay_owner_is_current(owner))) {
+              owner_changed = true;
+              break;
             }
-          });
+
+            if (result === "held") continue;
+
+            if (!in_drafts) {
+              action.draft_save_count = (action.draft_save_count ?? 0) + 1;
+
+              if (action.draft_save_count < MAX_RETRIES) {
+                await update_queued_action(action, owner);
+                continue;
+              }
+
+              if (expiry_code === "expiry_passed") {
+                action.draft_save_count = 0;
+                await update_queued_action(action, owner);
+                notify_queue_failure(action, action.last_error, false);
+                continue;
+              }
+            }
+          }
+
+          if (in_drafts) {
+            await remove_from_queue(action.id, owner);
+          } else {
+            await move_action_to_failed(action, owner);
+          }
+          dropped_count++;
+          notify_queue_failure(
+            action,
+            user_facing_error(error, "") || undefined,
+            in_drafts,
+          );
+        } else {
+          await update_queued_action(action, owner);
         }
       }
     }
@@ -648,7 +838,11 @@ async function process_send_email(
   owner: string | null,
 ): Promise<void> {
   const { get_active_translations } = await import("@/lib/i18n/translations");
+  const { assert_expiry_not_passed } =
+    await import("@/services/send_queue_types");
   const strings = get_active_translations().common;
+
+  assert_expiry_not_passed(payload);
 
   if (payload.expiry_password || payload.secure_external) {
     throw new OfflineActionError(
@@ -814,7 +1008,12 @@ async function offline_encryption_options(
   const require_encryption = preferences.require_encryption === true;
 
   if (require_encryption && expires_at) {
-    throw new OfflineActionError(strings.expiry_no_pgp, GATE_REJECTED_STATUS);
+    throw new OfflineActionError(
+      strings.expiry_no_pgp,
+      GATE_REJECTED_STATUS,
+      false,
+      "expiry_without_encryption",
+    );
   }
 
   const { find_key_fingerprint_changes } =
@@ -872,6 +1071,7 @@ async function send_mixed_after_gates(
   const post_quantum_grant = await offline_post_quantum_grant(internal, email);
   const { queue_email_to_server } = await import("@/services/send_queue");
   let queue_error: string | null = null;
+  let queue_error_code: SendErrorCode | undefined;
   let refused_for_owner = false;
 
   await assert_replay_owner(owner);
@@ -880,6 +1080,9 @@ async function send_mixed_after_gates(
     { ...email, encryption_options, post_quantum_grant },
     OFFLINE_MIXED_SEND_DELAY_SECONDS,
     {
+      on_error_code: (code) => {
+        queue_error_code = code;
+      },
       on_error: (message) => {
         queue_error = message;
         refused_for_owner = send_owner_refusal(owner) !== null;
@@ -896,6 +1099,8 @@ async function send_mixed_after_gates(
     throw new OfflineActionError(
       queue_error || get_active_translations().errors.failed_queue_email,
       GATE_REJECTED_STATUS,
+      false,
+      queue_error_code,
     );
   }
 }
@@ -1064,11 +1269,22 @@ export function add_queue_status_listener(
   };
 }
 
-function notify_queue_failure(action: QueuedAction): void {
+export interface QueueFailureDetail {
+  action: QueuedAction;
+  reason?: string;
+  in_drafts: boolean;
+  code?: SendErrorCode;
+}
+
+function notify_queue_failure(
+  action: QueuedAction,
+  reason: string | undefined,
+  in_drafts: boolean,
+): void {
   if (typeof window === "undefined") return;
 
-  const event = new CustomEvent("offline-queue-failure", {
-    detail: { action },
+  const event = new CustomEvent<QueueFailureDetail>("offline-queue-failure", {
+    detail: { action, reason, in_drafts, code: action.last_error_code },
   });
 
   window.dispatchEvent(event);
@@ -1093,7 +1309,9 @@ export async function retry_failed_actions(): Promise<void> {
     const updated = [...queue, ...revived].map((action) => ({
       ...action,
       retry_count: 0,
+      draft_save_count: undefined,
       last_error: undefined,
+      last_error_code: undefined,
     }));
 
     await write_queue_unlocked(updated);

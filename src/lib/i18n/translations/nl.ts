@@ -1104,6 +1104,24 @@ export const nl = {
       "Gepland verzenden is niet beschikbaar voor gekoppelde accounts. Verstuur dit bericht nu of kies een Aster-adres.",
     connected_account_no_protection:
       "Gekoppelde accounts kunnen geen versleutelde, met een wachtwoord beveiligde of verlopende e-mails verzenden. Als je dit bericht wilt verzenden, kies je een Aster-adres of schakel je deze opties uit.",
+    message_expiry_passed:
+      "De vervaltijd van dit bericht is verstreken. Kies een nieuwe tijd of verwijder deze en verstuur het bericht opnieuw.",
+    draft_options_need_upgrade:
+      "Je abonnement bevat de vervaldatum of het wachtwoord van dit concept niet. Upgrade je abonnement of verwijder deze opties voordat je het verstuurt.",
+    reply_password_unsupported:
+      "Snelle antwoorden ondersteunen geen berichtwachtwoord. Open dit antwoord vanuit Concepten om het wachtwoord te behouden. Verwijder het wachtwoord om het hier te versturen.",
+    quick_reply_options_unsupported:
+      "Snelle antwoorden ondersteunen geen berichtwachtwoord of vervaldatum. Open dit antwoord vanuit Concepten en verstuur het daar om ze te behouden.",
+    draft_options_missing:
+      "Het wachtwoord of de vervaldatum van dit concept is niet meer ingesteld. Het concept is gewijzigd op een ander apparaat of in een oudere versie van de app. Controleer deze opties voordat je het verstuurt.",
+    draft_options_send_title: "Verzenden zonder deze opties?",
+    draft_options_send_both:
+      "Dit concept is opgeslagen met een wachtwoord en een vervaldatum, maar die staan niet in deze kopie. Als je ze wilt behouden, annuleer je en stel je ze opnieuw in.",
+    draft_options_send_password:
+      "Dit concept is opgeslagen met een wachtwoord, maar dat staat niet in deze kopie. Als je het wilt behouden, annuleer je en stel je het opnieuw in.",
+    draft_options_send_expiry:
+      "Dit concept is opgeslagen met een vervaldatum, maar die staat niet in deze kopie. Als je die wilt behouden, annuleer je en stel je die opnieuw in.",
+    draft_options_send_confirm: "Verzenden zonder opties",
     scheduled_no_expiry:
       "Geplande e-mails kunnen nog geen vervaldatum hebben. Verstuur nu of verwijder de vervaldatum om te plannen.",
     scheduled_too_far_ahead:
@@ -1312,6 +1330,10 @@ export const nl = {
       "Aster Mail kon het bijwerken van de sleutel die je opgeslagen gegevens beschermt niet voltooien. Je wijzigingen worden nog steeds opgeslagen en Aster Mail blijft het op de achtergrond proberen.",
     offline_send_failed:
       "Een e-mail die je offline hebt geschreven, kon niet worden verzonden.",
+    offline_send_in_drafts:
+      "E-mails naar externe adressen kunnen niet tegelijk verlopen en PGP-versleuteling gebruiken. Deze e-mail staat weer in Concepten, maar de vervaldatum en je versleutelingskeuze zijn niet bewaard. Controleer beide voordat je de e-mail verzendt.",
+    offline_send_expired_in_drafts:
+      "De vervaltijd van deze e-mail is verstreken. De e-mail staat weer in Concepten, maar de vervaltijd en een eventueel wachtwoord zijn niet bewaard. Stel ze opnieuw in voordat je de e-mail verzendt.",
     offline_email_queued:
       "Je bent offline. Deze e-mail wordt verzonden zodra je weer verbinding hebt.",
     password_needs_outside_recipients_only:

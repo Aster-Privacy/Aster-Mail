@@ -181,6 +181,25 @@ describe.each([
     );
     expect(container.textContent).not.toContain("common.active");
   });
+
+  it("still shows where a rule with unreadable conditions forwards", async () => {
+    client.get.mockResolvedValue({
+      data: {
+        rules: [
+          make_rule({
+            conditions: placeholder,
+            conditions_readable: false,
+            filter: null,
+          }),
+        ],
+        total: 1,
+      },
+    });
+    await render(view);
+
+    expect(container.textContent).toContain("a@example.com");
+    expect(container.textContent).toContain("b@example.com");
+  });
 });
 
 describe("the forwarding editor with unreadable conditions", () => {

@@ -2367,6 +2367,7 @@ export class ApiClient {
                 get_active_translations().auth
                   .recovery_email_required_gate_title,
               code: "FORBIDDEN",
+              server_code: "VERIFICATION_REQUIRED",
               status: response.status,
             };
           }
@@ -2444,6 +2445,7 @@ export class ApiClient {
             return {
               error: get_active_translations().common.account_suspended,
               code: "FORBIDDEN",
+              server_code: "ACCOUNT_SUSPENDED",
               status: response.status,
             };
           }

@@ -34,7 +34,10 @@ const hoisted = vi.hoisted(() => ({
     async (
       _email: unknown,
       _delay: number,
-      _callbacks?: { on_error?: (message: string) => void },
+      _callbacks?: {
+        on_error?: (message: string) => void;
+        on_error_code?: (code: string) => void;
+      },
     ): Promise<unknown> => ({ queue_id: "q1", pending_send: {} }),
   ),
   key_changes: { value: [] as unknown[] },
@@ -61,6 +64,24 @@ const hoisted = vi.hoisted(() => ({
       obscure_subject_when_encrypted: false,
     } as Record<string, boolean> | null,
   },
+  vault: { value: null as unknown },
+  saved_key_address: { value: null as string | null },
+  create_context: vi.fn((..._args: unknown[]) => "ctx_1"),
+  save_draft: vi.fn(
+    async (
+      ..._args: unknown[]
+    ): Promise<{
+      success: boolean;
+      id?: string;
+      version?: number;
+      held?: boolean;
+    }> => ({
+      success: true,
+      id: "draft_1",
+      version: 1,
+    }),
+  ),
+  drop_queued_saves: vi.fn((_context_id: string): void => {}),
   get_mail_item: vi.fn(async (_id: string): Promise<unknown> => ({
     data: {
       encrypted_metadata: "meta",
@@ -151,6 +172,30 @@ vi.mock("@/services/api/preferences", () => ({
     hoisted.preferences.value?.require_encryption ?? null,
 }));
 
+vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/memory_key_store")
+  >()),
+  get_vault_from_memory: () => hoisted.vault.value,
+}));
+
+vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
+  find_saved_recipient_key: async (email: string) =>
+    email === hoisted.saved_key_address.value
+      ? { fingerprint: "AA", accepted_missing: false, unreadable: false }
+      : null,
+}));
+
+vi.mock("@/services/crypto/encrypted_drafts", () => ({
+  draft_manager: {
+    create_context: hoisted.create_context,
+    load_context: vi.fn(),
+    save_draft: hoisted.save_draft,
+    clear_context: vi.fn(),
+    drop_queued_saves: hoisted.drop_queued_saves,
+  },
+}));
+
 import {
   get_failed_actions,
   get_queue,
@@ -167,7 +212,13 @@ import {
   apply_sending_status,
   reset_sending_state,
 } from "@/services/sending_state";
-import { RecipientClassificationUnavailableError } from "@/services/send_queue_types";
+import {
+  create_error,
+  RecipientClassificationUnavailableError,
+  type SendError,
+} from "@/services/send_queue_types";
+import { assert_expiry_keeps_encryption } from "@/services/expiring_outside_send";
+import { get_active_translations } from "@/lib/i18n/translations";
 
 const LEGACY_KEY = "aster_offline_queue";
 const SCOPED_KEY_A = "aster_offline_queue:acct_a";
@@ -1090,6 +1141,8 @@ describe("offline queue replay gates", () => {
       );
 
       await process_offline_queue();
+      await process_offline_queue();
+      await process_offline_queue();
 
       expect(hoisted.execute_external_send).not.toHaveBeenCalled();
       expect(hoisted.queue_email_to_server).not.toHaveBeenCalled();
@@ -1473,5 +1526,591 @@ describe("offline queue while sending is limited", () => {
       expect(hoisted.execute_send).toHaveBeenCalledTimes(2);
       expect(await get_queue()).toHaveLength(0);
     });
+  });
+});
+
+describe("offline queue expiring outside messages", () => {
+  const failures: Array<{ reason?: string; in_drafts?: boolean }> = [];
+  const on_failure = (event: Event) => {
+    failures.push((event as CustomEvent).detail);
+  };
+
+  function queue_expiring(
+    id: string,
+    payload: Record<string, unknown> = {},
+    retry_count = 0,
+  ) {
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([
+        {
+          id,
+          type: "send_email",
+          payload: {
+            to: ["friend@example.com"],
+            subject: "Plans",
+            body: "<p>Hello</p>",
+            expires_at: "2030-01-01T00:00:00.000Z",
+            ...payload,
+          },
+          created_at: Date.now(),
+          retry_count,
+        },
+      ]),
+    );
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    reset_sending_state();
+    failures.length = 0;
+    hoisted.drop_queued_saves.mockReset();
+    hoisted.can_ask.value = true;
+    hoisted.ensure_post_quantum_consent.mockReset();
+    hoisted.ensure_post_quantum_consent.mockResolvedValue({ proceed: true });
+    hoisted.account_id.value = "acct_a";
+    hoisted.live_account_id.value = null;
+    hoisted.vault.value = { identity_key: "test" };
+    hoisted.saved_key_address.value = null;
+    hoisted.key_changes.value = [];
+    hoisted.preferences.value = {
+      encrypt_emails: false,
+      require_encryption: false,
+      obscure_subject_when_encrypted: false,
+    };
+    hoisted.create_context.mockClear();
+    hoisted.save_draft.mockReset();
+    hoisted.save_draft.mockResolvedValue({
+      success: true,
+      id: "draft_1",
+      version: 1,
+    });
+    hoisted.classify_recipients.mockReset();
+    hoisted.classify_recipients.mockResolvedValue(undefined);
+    hoisted.execute_external_send.mockReset();
+    hoisted.execute_external_send.mockImplementation(async (email) => {
+      const params = email as Parameters<
+        typeof assert_expiry_keeps_encryption
+      >[0] & { to: string[] };
+
+      await assert_expiry_keeps_encryption(params, params.to);
+    });
+    hoisted.queue_email_to_server.mockReset();
+    hoisted.queue_email_to_server.mockImplementation(
+      async (email, _delay, callbacks) => {
+        const params = email as Parameters<
+          typeof assert_expiry_keeps_encryption
+        >[0] & { to: string[] };
+
+        try {
+          await assert_expiry_keeps_encryption(
+            params,
+            params.to.filter((to) => !to.endsWith("@astermail.org")),
+          );
+        } catch (error) {
+          const { code, message } = error as SendError;
+
+          if (code) callbacks?.on_error_code?.(code);
+          callbacks?.on_error?.(message);
+
+          return null;
+        }
+
+        return { queue_id: "q1", pending_send: {} };
+      },
+    );
+    window.addEventListener("offline-queue-failure", on_failure);
+  });
+
+  afterEach(() => {
+    window.removeEventListener("offline-queue-failure", on_failure);
+    hoisted.vault.value = null;
+    hoisted.saved_key_address.value = null;
+  });
+
+  it("returns a refused message to the owner's drafts once", async () => {
+    queue_expiring("exp_1", {
+      force_pgp: true,
+      cc: ["other@example.com"],
+      sender_email: "alias@astermail.org",
+      attachments: [{ name: "a.txt", data: btoa("hello"), type: "text/plain" }],
+    });
+
+    await process_offline_queue();
+    await process_offline_queue();
+
+    expect(hoisted.save_draft).toHaveBeenCalledTimes(1);
+    expect(hoisted.create_context.mock.calls[0][3]).toBe("acct_a");
+    expect(hoisted.save_draft.mock.calls[0][1]).toMatchObject({
+      to_recipients: ["friend@example.com"],
+      cc_recipients: ["other@example.com"],
+      subject: "Plans",
+      message: "<p>Hello</p>",
+      from_email: "alias@astermail.org",
+      attachments: [
+        { name: "a.txt", mime_type: "text/plain", data_base64: btoa("hello") },
+      ],
+    });
+    expect(await get_queue()).toHaveLength(0);
+    expect(await get_failed_actions()).toHaveLength(0);
+    expect(failures).toEqual([
+      expect.objectContaining({
+        in_drafts: true,
+        reason: get_active_translations().common.expiry_no_pgp,
+      }),
+    ]);
+  });
+
+  it("returns a mixed message with a saved key to drafts", async () => {
+    hoisted.saved_key_address.value = "friend@example.com";
+    hoisted.preferences.value = {
+      encrypt_emails: true,
+      require_encryption: false,
+      obscure_subject_when_encrypted: false,
+    };
+    queue_expiring("exp_2", {
+      to: ["friend@astermail.org", "friend@example.com"],
+    });
+
+    await process_offline_queue();
+
+    expect(hoisted.queue_email_to_server).toHaveBeenCalledTimes(1);
+    expect(hoisted.save_draft).toHaveBeenCalledTimes(1);
+    expect(await get_queue()).toHaveLength(0);
+    expect(await get_failed_actions()).toHaveLength(0);
+  });
+
+  it("recognizes a refusal whose text is in another language", async () => {
+    hoisted.execute_external_send.mockRejectedValue(
+      create_error(
+        "encryption_failed",
+        "Texte dans une autre langue",
+        422,
+        "expiry_without_encryption",
+      ),
+    );
+    queue_expiring("exp_7");
+
+    await process_offline_queue();
+
+    expect(hoisted.save_draft).toHaveBeenCalledTimes(1);
+    expect(await get_queue()).toHaveLength(0);
+    expect(await get_failed_actions()).toHaveLength(0);
+  });
+
+  it("returns a mixed refusal to drafts whatever its text says", async () => {
+    hoisted.queue_email_to_server.mockImplementation(
+      async (_email, _delay, callbacks) => {
+        callbacks?.on_error_code?.("expiry_without_encryption");
+        callbacks?.on_error?.("Texte dans une autre langue");
+
+        return null;
+      },
+    );
+    queue_expiring("exp_8", {
+      to: ["friend@astermail.org", "friend@example.com"],
+    });
+
+    await process_offline_queue();
+
+    expect(hoisted.save_draft).toHaveBeenCalledTimes(1);
+    expect(await get_queue()).toHaveLength(0);
+    expect(await get_failed_actions()).toHaveLength(0);
+  });
+
+  it("returns a message to drafts when encryption is required", async () => {
+    hoisted.preferences.value = {
+      encrypt_emails: true,
+      require_encryption: true,
+      obscure_subject_when_encrypted: false,
+    };
+    queue_expiring("exp_9");
+
+    await process_offline_queue();
+
+    expect(hoisted.execute_external_send).not.toHaveBeenCalled();
+    expect(hoisted.save_draft).toHaveBeenCalledTimes(1);
+    expect(await get_queue()).toHaveLength(0);
+    expect(await get_failed_actions()).toHaveLength(0);
+  });
+
+  it("saves the draft on the next pass when the first save fails", async () => {
+    hoisted.save_draft.mockResolvedValueOnce({ success: false });
+    queue_expiring("exp_10", { force_pgp: true });
+
+    await process_offline_queue();
+
+    expect((await get_queue()).map((action) => action.id)).toEqual(["exp_10"]);
+    expect(await get_failed_actions()).toHaveLength(0);
+    expect(failures).toHaveLength(0);
+
+    await process_offline_queue();
+
+    expect(hoisted.save_draft).toHaveBeenCalledTimes(2);
+    expect(await get_queue()).toHaveLength(0);
+    expect(await get_failed_actions()).toHaveLength(0);
+    expect(failures).toEqual([expect.objectContaining({ in_drafts: true })]);
+  });
+
+  it("keeps the message with its reason when the draft is never saved", async () => {
+    const reason = get_active_translations().common.expiry_no_pgp;
+
+    hoisted.save_draft.mockResolvedValue({ success: false });
+    queue_expiring("exp_3", { force_pgp: true });
+
+    await process_offline_queue();
+    await process_offline_queue();
+    await process_offline_queue();
+
+    const failed = await get_failed_actions();
+
+    expect(await get_queue()).toHaveLength(0);
+    expect(failed.map((action) => action.id)).toEqual(["exp_3"]);
+    expect(failed[0].last_error).toBe(reason);
+    expect(failures).toEqual([
+      expect.objectContaining({ in_drafts: false, reason }),
+    ]);
+
+    hoisted.save_draft.mockResolvedValue({ success: true, id: "draft_3" });
+    await retry_failed_actions();
+
+    await vi.waitFor(async () => {
+      expect(hoisted.save_draft).toHaveBeenCalledTimes(4);
+      expect(await get_queue()).toHaveLength(0);
+      expect(await get_failed_actions()).toHaveLength(0);
+    });
+  });
+
+  it("leaves the message queued when the account changes during the save", async () => {
+    hoisted.save_draft.mockImplementationOnce(async () => {
+      hoisted.account_id.value = "acct_b";
+
+      return { success: false };
+    });
+    queue_expiring("exp_4", { force_pgp: true });
+
+    await process_offline_queue();
+
+    hoisted.account_id.value = "acct_a";
+    expect((await get_queue()).map((action) => action.id)).toEqual(["exp_4"]);
+    expect(await get_failed_actions()).toHaveLength(0);
+    expect(failures).toHaveLength(0);
+  });
+
+  it("leaves one copy when the draft is held for another account", async () => {
+    const held_drafts = new Set<string>();
+
+    hoisted.drop_queued_saves.mockImplementation((context_id) => {
+      held_drafts.delete(context_id);
+    });
+    hoisted.save_draft.mockImplementationOnce(async (context_id) => {
+      held_drafts.add(context_id as string);
+      hoisted.account_id.value = "acct_b";
+
+      return { success: false, held: true };
+    });
+    queue_expiring("exp_11", { force_pgp: true });
+
+    await process_offline_queue();
+
+    hoisted.account_id.value = "acct_a";
+    expect(held_drafts.size).toBe(0);
+    expect((await get_queue()).map((action) => action.id)).toEqual(["exp_11"]);
+    expect(failures).toHaveLength(0);
+
+    await process_offline_queue();
+
+    expect(hoisted.save_draft).toHaveBeenCalledTimes(2);
+    expect(held_drafts.size).toBe(0);
+    expect(await get_queue()).toHaveLength(0);
+    expect(failures).toEqual([expect.objectContaining({ in_drafts: true })]);
+  });
+
+  it("does not save the draft again after a restart before removal", async () => {
+    const set_item = vi.spyOn(Storage.prototype, "setItem");
+
+    queue_expiring("exp_12", { force_pgp: true });
+    await process_offline_queue();
+
+    const before_removal = set_item.mock.calls
+      .filter(([key]) => key === SCOPED_KEY_A)
+      .map(([, value]) => value)
+      .filter((value) => value.startsWith("{"))
+      .filter((value) => (unseal(value) as unknown[]).length > 0)
+      .at(-1);
+
+    set_item.mockRestore();
+    expect(before_removal).toBeDefined();
+    expect(hoisted.save_draft).toHaveBeenCalledTimes(1);
+
+    localStorage.setItem(SCOPED_KEY_A, before_removal!);
+    failures.length = 0;
+    vi.resetModules();
+    const restarted = await import("./offline_queue");
+
+    await restarted.process_offline_queue();
+
+    expect(hoisted.save_draft).toHaveBeenCalledTimes(1);
+    expect(hoisted.execute_external_send).toHaveBeenCalledTimes(1);
+    expect(await restarted.get_queue()).toHaveLength(0);
+    expect(await restarted.get_failed_actions()).toHaveLength(0);
+    expect(failures).toEqual([expect.objectContaining({ in_drafts: true })]);
+  });
+
+  it("counts draft saves apart from earlier send attempts", async () => {
+    hoisted.save_draft.mockResolvedValue({ success: false });
+    queue_expiring("exp_13", { force_pgp: true }, 2);
+
+    await process_offline_queue();
+    await process_offline_queue();
+
+    expect(await get_queue()).toEqual([
+      expect.objectContaining({
+        id: "exp_13",
+        retry_count: 2,
+        draft_save_count: 2,
+      }),
+    ]);
+    expect(await get_failed_actions()).toHaveLength(0);
+
+    await process_offline_queue();
+
+    expect(hoisted.save_draft).toHaveBeenCalledTimes(3);
+    expect(await get_queue()).toHaveLength(0);
+    expect(await get_failed_actions()).toHaveLength(1);
+  });
+
+  it("sends an allowed expiring message once", async () => {
+    queue_expiring("exp_5");
+
+    await process_offline_queue();
+    await process_offline_queue();
+
+    expect(hoisted.execute_external_send).toHaveBeenCalledTimes(1);
+    expect(hoisted.save_draft).not.toHaveBeenCalled();
+    expect(await get_queue()).toHaveLength(0);
+    expect(await get_failed_actions()).toHaveLength(0);
+  });
+
+  it("lists other refusals as failed without making a draft", async () => {
+    hoisted.execute_external_send.mockRejectedValue(
+      Object.assign(new Error("Recipient refused"), { status: 422 }),
+    );
+    queue_expiring("exp_6");
+
+    await process_offline_queue();
+
+    expect(hoisted.save_draft).not.toHaveBeenCalled();
+    expect(await get_failed_actions()).toHaveLength(1);
+    expect(failures).toEqual([
+      expect.objectContaining({ in_drafts: false, reason: "Recipient refused" }),
+    ]);
+  });
+
+  describe("with a passed expiration time", () => {
+    const PASSED = "2020-01-01T00:00:00.000Z";
+
+    function expect_nothing_sent() {
+      expect(hoisted.classify_recipients).not.toHaveBeenCalled();
+      expect(hoisted.execute_external_send).not.toHaveBeenCalled();
+      expect(hoisted.queue_email_to_server).not.toHaveBeenCalled();
+      expect(hoisted.execute_send).not.toHaveBeenCalled();
+    }
+
+    beforeEach(() => {
+      hoisted.execute_send.mockClear();
+    });
+
+    it.each([
+      ["outside", { to: ["friend@example.com"] }],
+      ["mixed", { to: ["friend@astermail.org", "friend@example.com"] }],
+      ["Aster", { to: ["friend@astermail.org"] }],
+      ["password", { expiry_password: "secret", secure_external: true }],
+    ])("returns the %s message to drafts once", async (_name, payload) => {
+      queue_expiring("past_1", { ...payload, expires_at: PASSED });
+
+      await process_offline_queue();
+      await process_offline_queue();
+
+      expect_nothing_sent();
+      expect(hoisted.save_draft).toHaveBeenCalledTimes(1);
+      expect(await get_queue()).toHaveLength(0);
+      expect(await get_failed_actions()).toHaveLength(0);
+      expect(failures).toEqual([
+        expect.objectContaining({
+          in_drafts: true,
+          code: "expiry_passed",
+          reason: get_active_translations().common.message_expiry_passed,
+        }),
+      ]);
+    });
+
+    it("keeps the message queued while the draft can't be saved", async () => {
+      hoisted.save_draft.mockResolvedValue({ success: false });
+      queue_expiring("past_2", { expires_at: PASSED }, 2);
+
+      for (let pass = 0; pass < 4; pass++) await process_offline_queue();
+
+      expect_nothing_sent();
+      expect(hoisted.save_draft).toHaveBeenCalledTimes(4);
+      expect(await get_queue()).toEqual([
+        expect.objectContaining({ id: "past_2", retry_count: 2 }),
+      ]);
+      expect(await get_failed_actions()).toHaveLength(0);
+      expect(failures).toEqual([
+        expect.objectContaining({
+          in_drafts: false,
+          reason: get_active_translations().common.message_expiry_passed,
+        }),
+      ]);
+
+      hoisted.save_draft.mockResolvedValue({
+        success: true,
+        id: "draft_1",
+        version: 1,
+      });
+      await process_offline_queue();
+
+      expect(await get_queue()).toHaveLength(0);
+      expect(failures).toHaveLength(2);
+      expect(failures[1]).toMatchObject({ in_drafts: true });
+    });
+
+    it("keeps the message queued without an unlocked vault", async () => {
+      hoisted.vault.value = null;
+      queue_expiring("past_3", { expires_at: PASSED });
+
+      for (let pass = 0; pass < 4; pass++) await process_offline_queue();
+
+      expect_nothing_sent();
+      expect(await get_queue()).toHaveLength(1);
+      expect(await get_failed_actions()).toHaveLength(0);
+    });
+
+    it("returns a message that expires while it's prepared", async () => {
+      hoisted.execute_external_send.mockRejectedValue(
+        create_error("send_failed", "Expired", 422, "expiry_passed"),
+      );
+      queue_expiring("past_4");
+
+      await process_offline_queue();
+
+      expect(hoisted.save_draft).toHaveBeenCalledTimes(1);
+      expect(await get_queue()).toHaveLength(0);
+      expect(failures).toEqual([
+        expect.objectContaining({ in_drafts: true, code: "expiry_passed" }),
+      ]);
+    });
+
+    it("sends a message without an expiration time", async () => {
+      queue_expiring("past_5", { expires_at: undefined });
+
+      await process_offline_queue();
+
+      expect(hoisted.execute_external_send).toHaveBeenCalledTimes(1);
+      expect(hoisted.save_draft).not.toHaveBeenCalled();
+      expect(await get_queue()).toHaveLength(0);
+    });
+
+    it("clears a returned message on the next pass when storage fails", async () => {
+      queue_expiring("past_6", { expires_at: PASSED });
+
+      const real_set_item = Storage.prototype.setItem;
+      const set_item = vi
+        .spyOn(Storage.prototype, "setItem")
+        .mockImplementation(function (this: Storage, key, value) {
+          if (
+            key === SCOPED_KEY_A &&
+            hoisted.save_draft.mock.calls.length > 0
+          ) {
+            throw new Error("storage full");
+          }
+          real_set_item.call(this, key, value);
+        });
+
+      await process_offline_queue().catch(() => undefined);
+      set_item.mockRestore();
+
+      expect(await get_queue()).toHaveLength(1);
+      expect(failures).toHaveLength(0);
+
+      const stored = (await get_queue())[0];
+
+      localStorage.setItem(
+        SCOPED_KEY_A,
+        JSON.stringify([
+          {
+            ...stored,
+            payload: {
+              ...(stored.payload as Record<string, unknown>),
+              expires_at: "2030-01-01T00:00:00.000Z",
+            },
+          },
+        ]),
+      );
+      await process_offline_queue();
+
+      expect_nothing_sent();
+      expect(hoisted.save_draft).toHaveBeenCalledTimes(1);
+      expect(await get_queue()).toHaveLength(0);
+      expect(failures).toEqual([
+        expect.objectContaining({ in_drafts: true, code: "expiry_passed" }),
+      ]);
+    });
+  });
+
+  it("clears the earlier result when failed messages are retried", async () => {
+    hoisted.save_draft.mockResolvedValue({ success: false });
+    queue_expiring("retry_1", { force_pgp: true });
+
+    for (let pass = 0; pass < 3; pass++) await process_offline_queue();
+
+    expect(await get_failed_actions()).toEqual([
+      expect.objectContaining({
+        draft_save_count: 3,
+        last_error_code: "expiry_without_encryption",
+      }),
+    ]);
+
+    hoisted.connected.value = false;
+
+    try {
+      await retry_failed_actions();
+    } finally {
+      hoisted.connected.value = true;
+    }
+
+    const [revived] = await get_queue();
+
+    expect(revived.id).toBe("retry_1");
+    expect(revived.draft_save_count).toBeUndefined();
+    expect(revived.last_error).toBeUndefined();
+    expect(revived.last_error_code).toBeUndefined();
+    expect(await get_failed_actions()).toHaveLength(0);
+  });
+
+  it("continues with later messages while a draft save is held", async () => {
+    hoisted.save_draft.mockResolvedValueOnce({ success: false, held: true });
+    queue_expiring("held_1", { force_pgp: true });
+
+    const [first] = JSON.parse(localStorage.getItem(SCOPED_KEY_A)!);
+
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([
+        first,
+        {
+          ...first,
+          id: "held_2",
+          payload: { ...first.payload, force_pgp: undefined },
+        },
+      ]),
+    );
+
+    await process_offline_queue();
+
+    expect(hoisted.execute_external_send).toHaveBeenCalledTimes(2);
+    expect((await get_queue()).map((action) => action.id)).toEqual(["held_1"]);
+    expect(failures).toHaveLength(0);
   });
 });

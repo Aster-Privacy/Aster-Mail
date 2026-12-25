@@ -1147,6 +1147,24 @@ export const ko = {
       "연결된 계정에서는 예약 보내기를 사용할 수 없습니다. 지금 보내거나 Aster 주소를 선택하세요.",
     connected_account_no_protection:
       "연결된 계정에서는 암호화되거나 비밀번호로 보호되거나 만료 기한이 있는 이메일을 보낼 수 없습니다. 이 메시지를 보내려면 Aster 주소를 선택하거나 이 옵션을 끄세요.",
+    message_expiry_passed:
+      "이 메시지의 만료 시간이 지났습니다. 새 시간을 선택하거나 만료를 지운 다음 다시 보내세요.",
+    draft_options_need_upgrade:
+      "현재 요금제에는 이 임시 보관 메일에 설정된 만료 또는 비밀번호가 포함되어 있지 않습니다. 보내기 전에 요금제를 업그레이드하거나 해당 설정을 지우세요.",
+    reply_password_unsupported:
+      "빠른 답장은 메시지 비밀번호를 지원하지 않습니다. 비밀번호를 유지하려면 임시 보관함에서 이 답장을 여세요. 여기에서 보내려면 비밀번호를 지우세요.",
+    quick_reply_options_unsupported:
+      "빠른 답장은 메시지 비밀번호나 만료를 지원하지 않습니다. 이 설정을 유지하려면 임시 보관함에서 이 답장을 열어 보내세요.",
+    draft_options_missing:
+      "이 임시 보관 메일의 비밀번호 또는 만료가 더 이상 설정되어 있지 않습니다. 다른 기기나 이전 버전의 앱에서 임시 보관 메일이 변경되었습니다. 보내기 전에 이 옵션을 확인하세요.",
+    draft_options_send_title: "이 옵션 없이 보내시겠습니까?",
+    draft_options_send_both:
+      "이 임시 저장 메일은 비밀번호와 만료 날짜가 설정된 상태로 저장되었지만 이 사본에는 없습니다. 유지하려면 취소한 후 다시 설정하세요.",
+    draft_options_send_password:
+      "이 임시 저장 메일은 비밀번호가 설정된 상태로 저장되었지만 이 사본에는 없습니다. 유지하려면 취소한 후 다시 설정하세요.",
+    draft_options_send_expiry:
+      "이 임시 저장 메일은 만료 날짜가 설정된 상태로 저장되었지만 이 사본에는 없습니다. 유지하려면 취소한 후 다시 설정하세요.",
+    draft_options_send_confirm: "옵션 없이 보내기",
     scheduled_no_expiry:
       "예약 메일은 아직 만료를 사용할 수 없습니다. 지금 보내거나 만료를 지우고 예약하세요.",
     scheduled_too_far_ahead:
@@ -1364,6 +1382,10 @@ export const ko = {
     storage_key_update_pending:
       "Aster Mail에서 저장된 데이터를 보호하는 키의 업데이트를 완료하지 못했습니다. 변경 사항은 계속 저장되며, Aster Mail은 백그라운드에서 계속 재시도합니다.",
     offline_send_failed: "오프라인 상태에서 작성한 이메일을 보내지 못했습니다.",
+    offline_send_in_drafts:
+      "외부 주소로 보내는 이메일에는 만료와 PGP 암호화를 함께 사용할 수 없습니다. 이 이메일은 임시 보관함으로 돌아갔지만 만료 설정과 암호화 선택은 유지되지 않았습니다. 보내기 전에 두 가지를 모두 확인하세요.",
+    offline_send_expired_in_drafts:
+      "이 이메일의 만료 시간이 지났습니다. 이메일은 임시 보관함으로 돌아갔지만 만료 시간과 비밀번호(설정한 경우)는 유지되지 않았습니다. 보내기 전에 다시 설정하세요.",
     offline_email_queued:
       "오프라인 상태입니다. 이 이메일은 다시 연결되면 발송됩니다.",
     failed_to_queue_offline:

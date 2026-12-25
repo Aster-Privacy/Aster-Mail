@@ -1132,6 +1132,24 @@ export const es = {
       "El envío programado no está disponible para las cuentas conectadas. Envía este mensaje ahora o elige una dirección de Aster.",
     connected_account_no_protection:
       "Las cuentas conectadas no pueden enviar correos cifrados, protegidos con contraseña o con caducidad. Para enviar este mensaje, elige una dirección de Aster o desactiva estas opciones.",
+    message_expiry_passed:
+      "La hora de caducidad de este mensaje ya ha pasado. Elige una nueva o quítala y vuelve a enviarlo.",
+    draft_options_need_upgrade:
+      "Tu plan no incluye la caducidad o la contraseña de este borrador. Antes de enviarlo, mejora tu plan o quítalas.",
+    reply_password_unsupported:
+      "Las respuestas rápidas no admiten contraseña. Para conservarla, abre esta respuesta desde Borradores. Para enviarla aquí, quita la contraseña.",
+    quick_reply_options_unsupported:
+      "Las respuestas rápidas no admiten contraseña ni caducidad. Para conservarlas, abre esta respuesta desde Borradores y envíala desde ahí.",
+    draft_options_missing:
+      "La contraseña o la caducidad de este borrador ya no está configurada. El borrador se modificó en otro dispositivo o en una versión anterior de la aplicación. Revisa estas opciones antes de enviar.",
+    draft_options_send_title: "¿Enviar sin estas opciones?",
+    draft_options_send_both:
+      "Este borrador se guardó con una contraseña y una fecha de caducidad, pero no están en esta copia. Para conservarlas, cancela y vuelve a configurarlas.",
+    draft_options_send_password:
+      "Este borrador se guardó con una contraseña, pero no está en esta copia. Para conservarla, cancela y vuelve a configurarla.",
+    draft_options_send_expiry:
+      "Este borrador se guardó con una fecha de caducidad, pero no está en esta copia. Para conservarla, cancela y vuelve a configurarla.",
+    draft_options_send_confirm: "Enviar sin opciones",
     scheduled_no_expiry:
       "Los correos programados aún no admiten caducidad. Envíalo ahora o quita la caducidad para programarlo.",
     scheduled_too_far_ahead:
@@ -1352,6 +1370,10 @@ export const es = {
       "Aster Mail no pudo terminar de actualizar la clave que protege tus datos guardados. Tus cambios se siguen guardando y Aster Mail sigue intentándolo en segundo plano.",
     offline_send_failed:
       "No se pudo enviar un correo que escribiste sin conexión.",
+    offline_send_in_drafts:
+      "Los correos a direcciones externas no pueden tener caducidad y usar el cifrado PGP a la vez. Este correo está de nuevo en Borradores, pero no se conservaron ni su caducidad ni la opción de cifrado que elegiste. Antes de enviarlo, revisa ambas.",
+    offline_send_expired_in_drafts:
+      "La hora de caducidad de este correo ya pasó. El correo está de nuevo en Borradores, pero no se conservaron ni su hora de caducidad ni la contraseña, si tenía una. Antes de enviarlo, vuelve a configurarlas.",
     offline_email_queued:
       "Estás sin conexión. Este correo se enviará cuando vuelvas a conectarte.",
     failed_to_queue_offline:
