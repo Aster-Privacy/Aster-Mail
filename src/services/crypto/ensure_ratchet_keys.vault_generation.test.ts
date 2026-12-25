@@ -40,11 +40,27 @@ const h = vi.hoisted(() => ({
     vault_sha256?: string;
   } | null,
   stores: 0,
+  owner: null as string | null,
+  epoch: 0,
+  while_serving: null as (() => void) | null,
+  while_opening: null as (() => void) | null,
 }));
 
 vi.mock("./memory_key_store", () => ({
+  get_vault_account_epoch: () => h.epoch,
+  get_vault_owner_id: () => h.owner,
+  is_vault_owned_by: (user_id: string) =>
+    h.owner === null || h.owner === user_id,
   get_vault_from_memory: () => h.state.vault,
-  get_passphrase_from_memory: () => h.state.passphrase,
+  get_passphrase_from_memory: () => {
+    const { passphrase } = h.state;
+    const change = h.while_opening;
+
+    h.while_opening = null;
+    if (change) queueMicrotask(change);
+
+    return passphrase;
+  },
   store_vault_in_memory: async (vault: EncryptedVault) => {
     h.stores++;
     h.state.vault = vault;
@@ -80,12 +96,15 @@ vi.mock("../api/client", () => ({
         return { error: "Resource not found", code: "NOT_FOUND" };
       }
 
+      h.while_serving?.();
+
       return { data: h.server };
     },
   },
 }));
 
 import { sync_vault_with_server } from "./ensure_ratchet_keys";
+import { raise_vault_open_floor, read_vault_open_floor } from "./vault_binding";
 import {
   begin_account_write_block,
   end_account_write_block,
@@ -94,6 +113,7 @@ import {
 
 const PASSWORD = "account-password";
 const USER_ID = "user-A";
+const FLOOR_ABOVE_SERVED = { strong_kdf: true, bound: false };
 
 function vault_at(generation: number, tag: string): EncryptedVault {
   return {
@@ -139,6 +159,10 @@ async function serve(
 beforeEach(() => {
   h.server = null;
   h.stores = 0;
+  h.owner = null;
+  h.epoch = 0;
+  h.while_serving = null;
+  h.while_opening = null;
   h.state.vault = null;
   h.state.passphrase = null;
   localStorage.clear();
@@ -220,6 +244,104 @@ describe("sync_vault_with_server generation check", () => {
     expect(localStorage.getItem(`astermail_encrypted_vault_${USER_ID}`)).toBe(
       cached,
     );
+  });
+
+  it.each([
+    [
+      "another account is loaded",
+      () => {
+        h.owner = "user-B";
+        h.epoch += 1;
+        h.state.vault = vault_at(1, "other");
+      },
+    ],
+    [
+      "the account was closed and opened again",
+      () => {
+        h.epoch += 1;
+      },
+    ],
+    [
+      "the password changed",
+      () => {
+        h.state.passphrase = "replaced-password";
+      },
+    ],
+  ])("leaves everything alone when %s meanwhile", async (_case, change) => {
+    h.owner = USER_ID;
+    const cached = await signed_in_at(vault_at(7, "current"));
+
+    await serve(vault_at(8, "newer"));
+    h.while_opening = change;
+
+    const result = await sync_vault_with_server();
+
+    expect(result.status).toBe("unverified");
+    expect(h.stores).toBe(0);
+    expect(localStorage.getItem(`astermail_encrypted_vault_${USER_ID}`)).toBe(
+      cached,
+    );
+    expect(read_vault_generation_pin(USER_ID)).toBe(7);
+  });
+
+  it("leaves the next account alone when it is loaded during the request", async () => {
+    h.owner = USER_ID;
+    const cached = await signed_in_at(vault_at(7, "current"));
+    const other = vault_at(1, "other");
+
+    await serve(vault_at(8, "newer"));
+    h.while_serving = () => {
+      h.owner = "user-B";
+      h.state.vault = other;
+    };
+
+    expect((await sync_vault_with_server()).status).toBe("unverified");
+    expect(h.stores).toBe(0);
+    expect(h.state.vault).toBe(other);
+    expect(localStorage.getItem(`astermail_encrypted_vault_${USER_ID}`)).toBe(
+      cached,
+    );
+  });
+
+  it("leaves an account alone when it was closed and opened again during the request", async () => {
+    h.owner = USER_ID;
+    const cached = await signed_in_at(vault_at(7, "current"));
+
+    await serve(vault_at(8, "newer"));
+    h.while_serving = () => {
+      h.epoch += 1;
+    };
+
+    expect((await sync_vault_with_server()).status).toBe("unverified");
+    expect(h.stores).toBe(0);
+    expect(localStorage.getItem(`astermail_encrypted_vault_${USER_ID}`)).toBe(
+      cached,
+    );
+  });
+
+  it("adopts the newer vault of the account that stays loaded", async () => {
+    h.owner = USER_ID;
+    await signed_in_at(vault_at(7, "current"));
+    await serve(vault_at(8, "newer"));
+
+    expect((await sync_vault_with_server()).status).toBe("adopted");
+    expect(h.state.vault?.vault_generation).toBe(8);
+  });
+
+  it("keeps the current vault when the served format differs", async () => {
+    const memory = vault_at(7, "current");
+    const cached = await signed_in_at(memory);
+
+    raise_vault_open_floor(USER_ID, FLOOR_ABOVE_SERVED);
+    await serve(vault_at(8, "newer"));
+
+    expect((await sync_vault_with_server()).status).toBe("unverified");
+    expect(h.stores).toBe(0);
+    expect(h.state.vault).toBe(memory);
+    expect(localStorage.getItem(`astermail_encrypted_vault_${USER_ID}`)).toBe(
+      cached,
+    );
+    expect(read_vault_open_floor(USER_ID)).toMatchObject(FLOOR_ABOVE_SERVED);
   });
 
   it("reports the hash of the server vault it settled on", async () => {

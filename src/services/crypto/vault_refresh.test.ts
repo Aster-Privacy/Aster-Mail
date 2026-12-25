@@ -29,6 +29,8 @@ const state = vi.hoisted(() => ({
   marker: undefined as number | undefined,
   owner: null as string | null,
   account: "user-refresh",
+  while_reading_account: null as (() => void) | null,
+  cleared: [] as Array<(event: { same_owner: boolean }) => void>,
 }));
 
 vi.mock("../api/client", () => ({
@@ -44,7 +46,14 @@ vi.mock("../api/client", () => ({
 }));
 
 vi.mock("../account_manager", () => ({
-  get_current_account: async () => ({ user: { id: state.account } }),
+  get_current_account: async () => {
+    const during = state.while_reading_account;
+
+    state.while_reading_account = null;
+    during?.();
+
+    return { user: { id: state.account } };
+  },
 }));
 
 vi.mock("./key_manager", () => ({
@@ -55,6 +64,11 @@ vi.mock("./memory_key_store", () => ({
   get_passphrase_from_memory: () => "pass",
   get_vault_account_epoch: () => 0,
   get_vault_from_memory: () => state.memory,
+  on_vault_cleared: (listener: (event: { same_owner: boolean }) => void) => {
+    state.cleared.push(listener);
+
+    return () => {};
+  },
   is_vault_owned_by: (user_id: string) =>
     state.owner === null || state.owner === user_id,
   store_vault_in_memory: vi.fn(async (vault: EncryptedVault) => {
@@ -78,6 +92,12 @@ import {
   reset_account_write_gate,
 } from "./account_write_gate";
 import { store_vault_in_memory } from "./memory_key_store";
+import { decrypt_vault } from "./key_manager";
+import { api_client } from "../api/client";
+
+function clear_loaded_vault(same_owner: boolean): void {
+  state.cleared.forEach((listener) => listener({ same_owner }));
+}
 
 function vault_at(generation: number, identity: string): EncryptedVault {
   return {
@@ -94,6 +114,7 @@ beforeEach(() => {
   state.marker = undefined;
   state.owner = "user-refresh";
   state.account = "user-refresh";
+  state.while_reading_account = null;
   state.memory = vault_at(5, "current-identity");
   pin_vault_generation("user-refresh", state.memory);
 });
@@ -126,6 +147,70 @@ describe("vault refresh", () => {
     expect(refreshed?.vault).toBe(state.server_vault);
     await expect(adopt_refreshed_vault(refreshed as NonNullable<typeof refreshed>)).resolves.toBe(true);
     expect(state.stored).toHaveLength(1);
+  });
+
+  it("forgets the opened vault when the account is closed", async () => {
+    state.server_vault = vault_at(6, "new-identity");
+    await fetch_refreshed_vault();
+    vi.mocked(api_client.get).mockClear();
+
+    clear_loaded_vault(false);
+    await fetch_refreshed_vault();
+
+    expect(api_client.get).toHaveBeenCalledTimes(1);
+  });
+
+  it("reuses the opened vault while the same account stays loaded", async () => {
+    state.server_vault = vault_at(6, "new-identity");
+    const first = await fetch_refreshed_vault();
+
+    vi.mocked(api_client.get).mockClear();
+    clear_loaded_vault(true);
+
+    expect(first).not.toBeNull();
+    expect(await fetch_refreshed_vault()).toBe(first);
+    expect(api_client.get).not.toHaveBeenCalled();
+  });
+
+  it("drops a vault that opens after the account was closed", async () => {
+    state.server_vault = vault_at(6, "new-identity");
+    vi.mocked(decrypt_vault).mockImplementationOnce(async () => {
+      clear_loaded_vault(false);
+
+      return state.server_vault as EncryptedVault;
+    });
+
+    expect(await fetch_refreshed_vault()).toBeNull();
+
+    vi.mocked(api_client.get).mockClear();
+    expect((await fetch_refreshed_vault())?.vault).toBe(state.server_vault);
+    expect(api_client.get).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns nothing when the account closes while it is read", async () => {
+    state.server_vault = vault_at(6, "new-identity");
+    await fetch_refreshed_vault();
+    vi.mocked(api_client.get).mockClear();
+    state.while_reading_account = () => clear_loaded_vault(false);
+
+    await expect(fetch_refreshed_vault()).resolves.toBeNull();
+    expect(api_client.get).not.toHaveBeenCalled();
+  });
+
+  it("shares one request when two callers follow an account change", async () => {
+    state.server_vault = vault_at(6, "new-identity");
+    await fetch_refreshed_vault();
+    vi.mocked(api_client.get).mockClear();
+    state.account = "user-next";
+
+    const [first, second] = await Promise.all([
+      fetch_refreshed_vault(),
+      fetch_refreshed_vault(),
+    ]);
+
+    expect(first?.user_id).toBe("user-next");
+    expect(second).toBe(first);
+    expect(api_client.get).toHaveBeenCalledTimes(1);
   });
 
   it("refuses an older copy after a recovery report", async () => {

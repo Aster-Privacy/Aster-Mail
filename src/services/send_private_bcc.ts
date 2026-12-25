@@ -187,7 +187,7 @@ export async function learn_own_addresses(
 
   if (candidates.length === 0) return 0;
 
-  const known = await own_address_forms(sender_email);
+  const known = await session_own_forms(sender_email);
   const unknown = candidates.filter(
     (address) => !known.has(canonical_address_form(address)),
   );
@@ -214,9 +214,45 @@ export async function learn_own_addresses(
   return store_learned_own_forms(account_id, accepted);
 }
 
+async function held_own_forms(): Promise<Set<string>> {
+  try {
+    const account_id = await current_account_id();
+
+    if (!account_id) return new Set();
+
+    const { held_own_address_forms } = await import(
+      "./crypto/own_address_lookup"
+    );
+    const { is_buried_own_address, is_doubted_own_address } = await import(
+      "./crypto/own_address_tombstones"
+    );
+    const held = await held_own_address_forms();
+
+    if ((await current_account_id()) !== account_id) return new Set();
+
+    return new Set(
+      [...held].filter(
+        (form) =>
+          !is_buried_own_address(account_id, form) &&
+          !is_doubted_own_address(account_id, form),
+      ),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
 export async function own_address_forms(
   sender_email: string,
 ): Promise<Set<string>> {
+  const forms = await session_own_forms(sender_email);
+
+  for (const form of await held_own_forms()) forms.add(form);
+
+  return forms;
+}
+
+async function session_own_forms(sender_email: string): Promise<Set<string>> {
   const account_id = await current_account_id();
   const forms = learned_own_forms_for(account_id);
   const sender_form = canonical_address_form(sender_email);

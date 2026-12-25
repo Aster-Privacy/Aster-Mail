@@ -27,6 +27,7 @@ import {
   get_vault_from_memory,
   get_passphrase_from_memory,
   is_vault_owned_by,
+  on_vault_cleared,
   store_vault_in_memory,
 } from "./memory_key_store";
 import { read_own_identity_keys } from "./own_identity_keys";
@@ -70,6 +71,8 @@ let in_flight: Promise<RefreshedVault | null> | null = null;
 let own_key_failure_at = 0;
 let own_key_in_flight: Promise<ServedVault> | null = null;
 let own_key_epoch: number | null = null;
+let refresh_round = 0;
+let forgets_on_clear = false;
 
 export type OwnKeyAdoption = "adopted" | "settled" | "interrupted";
 
@@ -85,7 +88,21 @@ export function reset_vault_refresh_state(): void {
   last_result = null;
   adopted_encrypted_vault = null;
   in_flight = null;
+  refresh_round += 1;
   reset_own_key_fetch_state();
+}
+
+function forget_with_the_account(): void {
+  if (forgets_on_clear) return;
+  forgets_on_clear = true;
+
+  try {
+    on_vault_cleared(({ same_owner }) => {
+      if (!same_owner) reset_vault_refresh_state();
+    });
+  } catch (caught) {
+    ignore_error("services/crypto/vault_refresh:forget_with_the_account", caught);
+  }
 }
 
 export async function fetch_refreshed_vault(): Promise<RefreshedVault | null> {
@@ -93,21 +110,29 @@ export async function fetch_refreshed_vault(): Promise<RefreshedVault | null> {
 
   const now = Date.now();
 
-  if (last_result && now - last_success_at < REFRESH_COOLDOWN_MS) {
+  const cached = last_result;
+
+  if (cached && now - last_success_at < REFRESH_COOLDOWN_MS) {
+    const round = refresh_round;
     const account = await get_current_account();
 
-    if (account?.user?.id === last_result.user_id) return last_result;
+    if (round !== refresh_round) return in_flight;
+    if (account?.user?.id === cached.user_id) return cached;
 
     reset_vault_refresh_state();
   }
 
   if (now - last_failure_at < FAILURE_RETRY_MS) return null;
 
-  in_flight = run().finally(() => {
-    in_flight = null;
+  forget_with_the_account();
+
+  const request = run().finally(() => {
+    if (in_flight === request) in_flight = null;
   });
 
-  return in_flight;
+  in_flight = request;
+
+  return request;
 }
 
 async function open_served_vault(
@@ -170,6 +195,8 @@ async function open_served_vault(
 }
 
 async function run(): Promise<RefreshedVault | null> {
+  const round = refresh_round;
+
   try {
     const passphrase = get_passphrase_from_memory();
 
@@ -187,6 +214,8 @@ async function run(): Promise<RefreshedVault | null> {
 
     const { refreshed } = await open_served_vault(user_id, passphrase, true);
 
+    if (round !== refresh_round) return null;
+
     if (!refreshed) {
       last_failure_at = Date.now();
 
@@ -198,6 +227,8 @@ async function run(): Promise<RefreshedVault | null> {
 
     return last_result;
   } catch {
+    if (round !== refresh_round) return null;
+
     last_failure_at = Date.now();
 
     return last_result;

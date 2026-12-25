@@ -26,6 +26,8 @@ const h = vi.hoisted(() => ({
   aliases: [] as string[],
   domains: [] as { id: string; domain_name: string; status: string; catch_all_enabled: boolean }[],
   domain_locals: [] as string[],
+  held: [] as string[],
+  held_fails: false,
 }));
 
 vi.mock("@/services/api/aliases", () => ({
@@ -50,6 +52,14 @@ vi.mock("@/services/account_manager", () => ({
   get_current_account: vi.fn(async () => ({
     user: { id: "user-1", email: "windy@astermail.org", username: "windy" },
   })),
+}));
+
+vi.mock("./crypto/own_address_lookup", () => ({
+  held_own_address_forms: vi.fn(async () => {
+    if (h.held_fails) throw new Error("unavailable");
+
+    return new Set(h.held);
+  }),
 }));
 
 vi.mock("./send_queue_body_encryption", () => ({
@@ -78,6 +88,11 @@ import {
   forget_own_addresses,
   read_self_addresses,
 } from "./own_address_registry";
+import { canonical_address_form } from "./crypto/address_identity_entry";
+import {
+  bury_own_addresses,
+  reset_own_address_tombstones,
+} from "./crypto/own_address_tombstones";
 
 const ME = "windy@astermail.org";
 const PGP_PREFIX = "-----BEGIN PGP MESSAGE-----";
@@ -90,7 +105,10 @@ describe("self-send sealing", () => {
     h.aliases = [];
     h.domains = [];
     h.domain_locals = [];
+    h.held = [];
+    h.held_fails = false;
     forget_own_addresses();
+    reset_own_address_tombstones();
   });
 
   it("prepares separate copies for a draft with only Bcc recipients", async () => {
@@ -219,6 +237,63 @@ describe("self-send sealing", () => {
 
     expect(h.ratchet_calls.flat()).not.toContain(alias);
     expect(result.recipient_bodies?.[alias]?.startsWith(PGP_PREFIX)).toBe(true);
+  });
+
+  it("seals an alias the account already holds when the lists omit it", async () => {
+    const alias = "windy.other@realiased.me";
+    const other = "friend@astermail.org";
+
+    h.held = [canonical_address_form(alias)];
+
+    const result = await encrypt_with_private_bcc(
+      "hi",
+      { to: [other, alias] },
+      ME,
+    );
+
+    expect(h.ratchet_calls.flat()).toEqual([other]);
+    expect(result.recipient_bodies?.[alias]?.startsWith(PGP_PREFIX)).toBe(true);
+  });
+
+  it("sends to a released alias like any other address", async () => {
+    const alias = "windy.other@realiased.me";
+    const form = canonical_address_form(alias);
+
+    h.held = [form];
+    bury_own_addresses("acct-1", [{ form, row_key: "row", proof: "proof" }]);
+    await encrypt_with_private_bcc("hi", { to: [alias] }, ME);
+
+    expect(h.self_calls).toEqual([]);
+    expect(h.ratchet_calls).toEqual([[alias]]);
+  });
+
+  it("still sends when the held addresses cannot be read", async () => {
+    const other = "friend@astermail.org";
+
+    h.held_fails = true;
+
+    const result = await encrypt_with_private_bcc(
+      "hi",
+      { to: [other, ME] },
+      ME,
+    );
+
+    expect(h.ratchet_calls).toEqual([[other]]);
+    expect(result.recipient_bodies?.[ME]?.startsWith(PGP_PREFIX)).toBe(true);
+  });
+
+  it("does not copy held addresses into the learned list", async () => {
+    const alias = "windy.other@realiased.me";
+
+    h.held = [canonical_address_form(alias)];
+
+    expect(await learn_own_addresses([alias], ME)).toBe(0);
+
+    h.held = [];
+
+    expect(await own_address_forms(ME)).not.toContain(
+      canonical_address_form(alias),
+    );
   });
 
   it("refuses to learn a contact a hostile server names as own", async () => {

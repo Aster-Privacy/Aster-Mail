@@ -32,7 +32,9 @@ import {
   type RatchetKeySet,
 } from "./key_manager_core";
 import {
+  get_vault_account_epoch,
   get_vault_from_memory,
+  is_vault_owned_by,
   store_vault_in_memory,
   get_passphrase_from_memory,
 } from "./memory_key_store";
@@ -620,6 +622,7 @@ export async function server_vault_matches_stored(
 
 export async function sync_vault_with_server(): Promise<VaultFreshness> {
   const since = account_write_epoch();
+  const epoch = get_vault_account_epoch();
   const account = await get_current_account();
   const user_id = account?.user?.id;
 
@@ -644,7 +647,18 @@ export async function sync_vault_with_server(): Promise<VaultFreshness> {
 
   const passphrase = get_passphrase_from_memory();
 
-  if (!passphrase) return { status: "unverified" };
+  if (
+    !passphrase ||
+    !is_vault_owned_by(user_id) ||
+    get_vault_account_epoch() !== epoch
+  ) {
+    return { status: "unverified" };
+  }
+
+  const session_changed = (): boolean =>
+    get_vault_account_epoch() !== epoch ||
+    !is_vault_owned_by(user_id) ||
+    get_passphrase_from_memory() !== passphrase;
 
   let server_copy: EncryptedVault;
   const new_recovery = server_reports_new_recovery(
@@ -665,6 +679,8 @@ export async function sync_vault_with_server(): Promise<VaultFreshness> {
     return { status: "unverified" };
   }
 
+  if (session_changed()) return { status: "unverified" };
+
   const recovered = accept_recovered_vault(
     user_id,
     server_copy,
@@ -675,8 +691,10 @@ export async function sync_vault_with_server(): Promise<VaultFreshness> {
     return { status: "unverified" };
   }
 
-  if (recovered || new_recovery) {
-    hold_vault_open_floor(user_id, { recovered: true });
+  try {
+    hold_vault_open_floor(user_id, { recovered: recovered || new_recovery });
+  } catch {
+    return { status: "unverified" };
   }
 
   const adopted = carry_displaced_ratchet_keys(
@@ -688,7 +706,9 @@ export async function sync_vault_with_server(): Promise<VaultFreshness> {
 
   await store_vault_in_memory(adopted, passphrase, user_id);
 
-  if (account_write_refused(user_id, since)) return { status: "unverified" };
+  if (account_write_refused(user_id, since) || !is_vault_owned_by(user_id)) {
+    return { status: "unverified" };
+  }
 
   try {
     localStorage.setItem(

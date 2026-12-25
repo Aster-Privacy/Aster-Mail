@@ -42,6 +42,8 @@ vi.mock("./handshake_keys/account_bound_publication", () => ({
 }));
 
 vi.mock("./memory_key_store", () => ({
+  get_vault_account_epoch: () => 0,
+  is_vault_owned_by: () => true,
   get_vault_from_memory: () => h.vault,
   get_passphrase_from_memory: () => "passphrase",
   store_vault_in_memory: async () => {},

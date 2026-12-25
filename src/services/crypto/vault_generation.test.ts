@@ -25,12 +25,15 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   accept_recovered_vault,
   apply_generation_markers,
+  apply_pending_recovery,
   rebaseline_recovery_seen,
   server_reports_new_recovery,
   confirm_vault_owner,
+  forget_vault_ownership,
   is_rolled_back_vault,
   pin_vault_generation,
   read_vault_generation_pin,
+  vault_ownership,
 } from "./vault_generation";
 
 const USER_ID = "user-generation";
@@ -156,6 +159,39 @@ describe("vault generation pin", () => {
       true,
     );
     expect(is_rolled_back_vault(USER_ID, at(2, "identity-new"))).toBe(true);
+  });
+
+  it("confirms the right vault after the caller cleared its copy", () => {
+    forget_vault_ownership();
+    pin_vault_generation(USER_ID, at(4));
+
+    const unproven = at(5, "identity-b");
+
+    pin_vault_generation(USER_ID, unproven);
+    expect(read_vault_generation_pin(USER_ID)).toBe(4);
+
+    unproven.identity_key = "";
+    unproven.vault_generation = 0;
+    confirm_vault_owner(USER_ID);
+
+    expect(read_vault_generation_pin(USER_ID)).toBe(5);
+    expect(vault_ownership(USER_ID, at(5, "identity-b"))).toBe("lineage");
+  });
+
+  it("applies a waiting recovery after the caller cleared its copy", () => {
+    forget_vault_ownership();
+    pin_vault_generation(USER_ID, at(4));
+
+    const recovered = at(9, "identity-b");
+
+    expect(accept_recovered_vault(USER_ID, recovered, 8)).toBe(false);
+
+    recovered.identity_key = "";
+    recovered.vault_generation = 0;
+
+    expect(apply_pending_recovery(USER_ID)).toBe(true);
+    expect(read_vault_generation_pin(USER_ID)).toBe(9);
+    expect(is_rolled_back_vault(USER_ID, at(9, "identity-b"))).toBe(false);
   });
 
   it("accepts a vault without a generation before one is pinned", () => {

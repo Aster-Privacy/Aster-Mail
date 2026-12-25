@@ -66,16 +66,24 @@ export const VAULT_HISTORY_KEY_PREFIXES: readonly string[] = [
 
 export type VaultOwnership = "lineage" | "fresh" | "unproven";
 
+interface VaultFacts {
+  identity: string;
+  fingerprints: string[];
+  retired: string[];
+  generation: number;
+  ready: boolean;
+}
+
 interface PendingRecovery {
-  vault: GenerationVault;
+  vault: VaultFacts;
   count: number;
 }
 
 const proven_owners = new Map<string, string>();
-const unproven_vaults = new Map<string, GenerationVault>();
+const unproven_vaults = new Map<string, VaultFacts>();
 const pending_recoveries = new Map<string, PendingRecovery>();
 const history_blocked = new Set<string>();
-const last_vaults = new Map<string, GenerationVault>();
+const last_vaults = new Map<string, VaultFacts>();
 
 function pin_key(user_id: string): string {
   return `${HISTORY_KEY_PREFIXES.pin}${user_id}`;
@@ -182,16 +190,32 @@ function read_lineage_strictly(user_id: string): string[] | null {
   }
 }
 
+function facts_of(vault: GenerationVault): VaultFacts {
+  return {
+    identity: vault.identity_key
+      ? identity_fingerprint(vault.identity_key)
+      : "",
+    fingerprints: vault_fingerprints(vault),
+    retired: string_list(vault.retired_identity_fingerprints),
+    generation: vault_generation(vault),
+    ready: vault.vault_generation_ready === true,
+  };
+}
+
 export function vault_ownership(
   user_id: string,
   vault: GenerationVault,
 ): VaultOwnership {
+  return facts_ownership(user_id, facts_of(vault));
+}
+
+function facts_ownership(user_id: string, facts: VaultFacts): VaultOwnership {
   const lineage = read_lineage_strictly(user_id);
 
   if (lineage === null) return "unproven";
   const retired = read_retired(user_id);
 
-  if (vault_fingerprints(vault).some((id) => lineage.includes(id) && !retired.includes(id))) {
+  if (facts.fingerprints.some((id) => lineage.includes(id) && !retired.includes(id))) {
     return "lineage";
   }
   if (lineage.length === 0 && !has_kept_contact_keys(user_id)) return "fresh";
@@ -199,27 +223,23 @@ export function vault_ownership(
   return "unproven";
 }
 
-function identity_of(vault: GenerationVault): string {
-  return vault.identity_key ? identity_fingerprint(vault.identity_key) : "";
-}
-
-function is_proven_owner(user_id: string, vault: GenerationVault): boolean {
+function is_proven_owner(user_id: string, facts: VaultFacts): boolean {
   const proven = proven_owners.get(user_id);
 
-  if (proven !== undefined && proven === identity_of(vault)) return true;
+  if (proven !== undefined && proven === facts.identity) return true;
 
-  return vault_ownership(user_id, vault) !== "unproven";
+  return facts_ownership(user_id, facts) !== "unproven";
 }
 
-function note_ownership(user_id: string, vault: GenerationVault): boolean {
-  const proven = is_proven_owner(user_id, vault);
+function note_ownership(user_id: string, facts: VaultFacts): boolean {
+  const proven = is_proven_owner(user_id, facts);
 
   if (proven) {
     history_blocked.delete(user_id);
     unproven_vaults.delete(user_id);
   } else {
     history_blocked.add(user_id);
-    unproven_vaults.set(user_id, vault);
+    unproven_vaults.set(user_id, facts);
   }
 
   return proven;
@@ -238,9 +258,9 @@ export function has_pending_recovery(user_id: string): boolean {
 export function can_start_over_contact_keys(user_id: string): boolean {
   if (pending_recoveries.has(user_id)) return true;
 
-  const vault = unproven_vaults.get(user_id) ?? last_vaults.get(user_id);
+  const facts = unproven_vaults.get(user_id) ?? last_vaults.get(user_id);
 
-  return !!vault && vault_ownership(user_id, vault) === "lineage";
+  return !!facts && facts_ownership(user_id, facts) === "lineage";
 }
 
 function read_retired(user_id: string): string[] {
@@ -251,39 +271,31 @@ function union(...lists: string[][]): string[] {
   return [...new Set(lists.flat())].slice(-MAX_LINEAGE_ENTRIES);
 }
 
-function is_retired_identity(user_id: string, vault: GenerationVault): boolean {
-  if (!vault.identity_key) return false;
-
-  const fingerprint = identity_fingerprint(vault.identity_key);
-
-  return read_retired(user_id).includes(fingerprint);
+function is_retired_identity(user_id: string, facts: VaultFacts): boolean {
+  return !!facts.identity && read_retired(user_id).includes(facts.identity);
 }
 
-function is_new_lineage(user_id: string, vault: GenerationVault): boolean {
-  if (vault_generation(vault) > 0 || !vault.identity_key) return false;
+function is_new_lineage(user_id: string, facts: VaultFacts): boolean {
+  if (facts.generation > 0 || !facts.identity) return false;
 
   const seen = read_lineage(user_id);
 
-  return (
-    seen.length > 0 && !seen.includes(identity_fingerprint(vault.identity_key))
-  );
+  return seen.length > 0 && !seen.includes(facts.identity);
 }
 
 function is_untracked_same_lineage(
   user_id: string,
-  vault: GenerationVault,
+  facts: VaultFacts,
 ): boolean {
-  if (vault_generation(vault) > 0) return false;
-  if (vault.vault_generation_ready === true) return false;
+  if (facts.generation > 0) return false;
+  if (facts.ready) return false;
   if (read_generation_ready(user_id)) return false;
 
   try {
     const current = localStorage.getItem(current_key(user_id));
 
     return (
-      current === null ||
-      (!!vault.identity_key &&
-        current === identity_fingerprint(vault.identity_key))
+      current === null || (!!facts.identity && current === facts.identity)
     );
   } catch {
     return false;
@@ -308,25 +320,25 @@ export function pin_vault_generation(
   user_id: string,
   vault: GenerationVault,
 ): void {
-  const fingerprints = vault_fingerprints(vault);
-  const carried = string_list(vault.retired_identity_fingerprints);
+  pin_facts(user_id, facts_of(vault));
+}
 
-  last_vaults.set(user_id, vault);
-  if (!note_ownership(user_id, vault)) return;
-  if (is_retired_identity(user_id, vault)) return;
+function pin_facts(user_id: string, facts: VaultFacts): void {
+  const { fingerprints, retired: carried } = facts;
+
+  last_vaults.set(user_id, facts);
+  if (!note_ownership(user_id, facts)) return;
+  if (is_retired_identity(user_id, facts)) return;
 
   const retired = [...new Set([...read_retired(user_id), ...carried])];
-  const ready =
-    vault.vault_generation_ready === true || read_generation_ready(user_id);
+  const ready = facts.ready || read_generation_ready(user_id);
   const store: Record<string, string | null> = {
     [retired_key(user_id)]: JSON.stringify(retired),
     [ready_key(user_id)]: ready ? "1" : null,
-    [current_key(user_id)]: vault.identity_key
-      ? identity_fingerprint(vault.identity_key)
-      : null,
+    [current_key(user_id)]: facts.identity || null,
   };
 
-  if (is_new_lineage(user_id, vault)) {
+  if (is_new_lineage(user_id, facts)) {
     const replaced = read_lineage(user_id).filter(
       (id) => !fingerprints.includes(id),
     );
@@ -341,7 +353,7 @@ export function pin_vault_generation(
   }
 
   const generation = Math.max(
-    vault_generation(vault),
+    facts.generation,
     read_vault_generation_pin(user_id),
   );
 
@@ -358,15 +370,17 @@ export function is_rolled_back_vault(
   user_id: string,
   vault: GenerationVault,
 ): boolean {
-  if (is_retired_identity(user_id, vault)) return true;
+  const facts = facts_of(vault);
 
-  if (vault_generation(vault) >= read_vault_generation_pin(user_id)) {
+  if (is_retired_identity(user_id, facts)) return true;
+
+  if (facts.generation >= read_vault_generation_pin(user_id)) {
     return false;
   }
 
-  if (is_new_lineage(user_id, vault)) return false;
+  if (is_new_lineage(user_id, facts)) return false;
 
-  return !is_untracked_same_lineage(user_id, vault);
+  return !is_untracked_same_lineage(user_id, facts);
 }
 
 export const VAULT_ROLLED_BACK = "vault_rolled_back";
@@ -482,18 +496,21 @@ export function accept_recovered_vault(
 ): boolean {
   if (!user_id) return false;
   if (!is_reported_write_count(server_recovered_write_count)) return false;
+
+  const facts = facts_of(vault);
+
   if (
-    vault_generation(vault) < read_vault_generation_pin(user_id) ||
-    is_retired_identity(user_id, vault)
+    facts.generation < read_vault_generation_pin(user_id) ||
+    is_retired_identity(user_id, facts)
   ) return false;
 
-  if (!note_ownership(user_id, vault)) {
+  if (!note_ownership(user_id, facts)) {
     if (!server_reports_new_recovery(user_id, server_recovered_write_count)) {
       return false;
     }
 
     pending_recoveries.set(user_id, {
-      vault,
+      vault: facts,
       count: trusted_generation_floor(server_recovered_write_count),
     });
 
@@ -518,8 +535,8 @@ export function accept_recovered_vault(
 
   return (
     marker > seen &&
-    vault_ownership(user_id, vault) === "lineage" &&
-    vault_generation(vault) > read_vault_generation_pin(user_id)
+    facts_ownership(user_id, facts) === "lineage" &&
+    facts.generation > read_vault_generation_pin(user_id)
   );
 }
 
@@ -530,7 +547,9 @@ export function rebaseline_recovery_seen(
 ): void {
   if (!user_id) return;
   if (
-    vault ? !is_proven_owner(user_id, vault) : !vault_history_writable(user_id)
+    vault
+      ? !is_proven_owner(user_id, facts_of(vault))
+      : !vault_history_writable(user_id)
   ) {
     return;
   }
@@ -563,7 +582,7 @@ export function apply_pending_recovery(user_id: string): boolean {
 
   pending_recoveries.delete(user_id);
   if (
-    vault_generation(pending.vault) < read_vault_generation_pin(user_id) ||
+    pending.vault.generation < read_vault_generation_pin(user_id) ||
     is_retired_identity(user_id, pending.vault)
   ) return false;
 
@@ -573,7 +592,7 @@ export function apply_pending_recovery(user_id: string): boolean {
     [recovery_reported_key(user_id)]: "1",
     [recovery_seen_key(user_id)]: String(marker),
   });
-  confirm_vault_owner(user_id, pending.vault);
+  confirm_facts(user_id, pending.vault);
 
   return true;
 }
@@ -582,13 +601,16 @@ export function confirm_vault_owner(
   user_id: string,
   vault?: GenerationVault,
 ): void {
-  const owned =
-    vault ?? unproven_vaults.get(user_id) ?? last_vaults.get(user_id);
+  const owned = vault
+    ? facts_of(vault)
+    : (unproven_vaults.get(user_id) ?? last_vaults.get(user_id));
 
-  if (!owned) return;
+  if (owned) confirm_facts(user_id, owned);
+}
 
-  proven_owners.set(user_id, identity_of(owned));
-  pin_vault_generation(user_id, owned);
+function confirm_facts(user_id: string, facts: VaultFacts): void {
+  proven_owners.set(user_id, facts.identity);
+  pin_facts(user_id, facts);
 }
 
 export function forget_vault_ownership(): void {
