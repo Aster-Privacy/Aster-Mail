@@ -25,6 +25,7 @@ import { strip_aster_footers_html } from "@/lib/aster_footer_strip";
 import { inline_email_css } from "@/lib/forward_css_inliner";
 import { sanitize_outgoing_html } from "@/lib/html_sanitizer_compose";
 import { clean_quoted_history_html } from "@/lib/quoted_history_clean";
+import { reply_quote_date } from "@/lib/reply_quote_date";
 import { visible_quote_html } from "@/lib/visible_quote";
 import { open_stored_message } from "@/services/forward_as_attachment";
 import { quote_basis_for } from "@/services/quote_basis_store";
@@ -58,6 +59,39 @@ export async function load_stored_original(
   const opened = await open_stored_message(mail_id);
 
   return opened ? readable_source(opened.envelope) : null;
+}
+
+export interface StoredQuoteSource {
+  html: string;
+  sender_email: string;
+  sent_at: string;
+}
+
+export async function load_stored_quote_source(
+  mail_id: string,
+): Promise<StoredQuoteSource | null> {
+  const opened = await open_stored_message(mail_id);
+  const html = opened ? readable_source(opened.envelope) : null;
+
+  if (!opened || html === null) return null;
+
+  return {
+    html,
+    sender_email: opened.envelope.from.email,
+    sent_at: opened.envelope.sent_at,
+  };
+}
+
+export function is_header_of_source(
+  header: string,
+  { sender_email, sent_at }: StoredQuoteSource,
+): boolean {
+  if (!sender_email || !header.includes(sender_email)) return false;
+
+  return [
+    reply_quote_date(sent_at),
+    new Date(sent_at).toLocaleString(app_locale()),
+  ].some((date) => header.includes(date.replace(/\s+/g, " ")));
 }
 
 export async function load_stored_reply_quote(

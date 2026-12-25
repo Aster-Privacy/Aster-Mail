@@ -76,9 +76,9 @@ export function use_quote_consent({
   );
 
   const may_send = useCallback(
-    (recipients: string[]) =>
+    (recipients: string[], is_source_unclear = false) =>
       quote_may_be_sent({
-        basis,
+        basis: is_source_unclear ? { kind: "unproven" } : basis,
         body_shown,
         recipients,
         own_addresses,

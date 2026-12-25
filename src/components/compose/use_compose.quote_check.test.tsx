@@ -151,6 +151,14 @@ let latest: ReturnType<typeof use_compose>;
 const quote =
   '<div class="aster_quote"><div class="aster_quote_attr">Sam wrote</div><blockquote class="aster_quote_body"><p>Earlier words of the message</p></blockquote></div>';
 
+const envelope = {
+  subject: "Plans",
+  body_text: "Earlier words of the message",
+  html_body: "<p>Earlier words of the message</p>",
+  from: { name: "Sam", email: "sam@example.com" },
+  sent_at: "2026-12-15T10:00:00.000Z",
+};
+
 function Probe({ edit_draft }: { edit_draft: EditDraftData }) {
   latest = use_compose({ on_close: vi.fn(), edit_draft });
 
@@ -267,7 +275,7 @@ describe("a reopened message that quotes another one", () => {
     mocks.open_stored_message.mockImplementation(async () => {
       record_plain_quote_basis("mail_1", "open");
 
-      return null;
+      return { item: {}, envelope };
     });
     await open(reopened());
 
@@ -277,6 +285,7 @@ describe("a reopened message that quotes another one", () => {
 
   it("stops asking once the message is confirmed", async () => {
     record_plain_quote_basis("mail_1", "unauthenticated");
+    mocks.open_stored_message.mockResolvedValue({ item: {}, envelope });
     await open(reopened());
     expect(send_block()).toBe("confirm");
 
@@ -335,13 +344,56 @@ describe("a reopened message that quotes another one", () => {
     mocks.open_stored_message.mockImplementation(async () => {
       record_quote_basis("mail_1", { kind: "open" });
 
-      return null;
+      return { item: {}, envelope };
     });
     await open(reopened());
 
     expect(mocks.open_stored_message).toHaveBeenCalledTimes(1);
     expect(send_block()).toBeNull();
     expect(container.textContent).not.toContain("mail.");
+  });
+
+  it("asks when the quote is not from the message it is saved under", async () => {
+    record_quote_basis("mail_1", { kind: "open" });
+    mocks.open_stored_message.mockResolvedValue({
+      item: {},
+      envelope: {
+        ...envelope,
+        body_text: "Something else entirely",
+        html_body: "<p>Something else entirely</p>",
+      },
+    });
+    await open(reopened());
+    expect(send_block()).toBe("confirm");
+
+    await press("mail.confirm_quote_recipients");
+    expect(send_block()).toBeNull();
+    await set_recipients("cc", ["lee@example.com"]);
+    expect(send_block()).toBe("confirm");
+  });
+
+  it("asks when the message it is saved under cannot be read", async () => {
+    record_quote_basis("mail_1", { kind: "open" });
+    await open(reopened());
+
+    expect(send_block()).toBe("confirm");
+  });
+
+  it("holds the message until its original is compared", async () => {
+    let finish: (value: unknown) => void = () => undefined;
+
+    record_quote_basis("mail_1", { kind: "open" });
+    mocks.open_stored_message.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    await open(reopened());
+    expect(send_block()).toBe("loading");
+
+    await act(async () => finish({ item: {}, envelope }));
+    await settle();
+    expect(send_block()).toBeNull();
   });
 
   it("does not ask twice right after the choice", async () => {
@@ -357,14 +409,6 @@ describe("a reopened message that quotes another one", () => {
 });
 
 describe("a reopened reply without its quote", () => {
-  const envelope = {
-    subject: "Plans",
-    body_text: "Earlier words of the message",
-    html_body: "<p>Earlier words of the message</p>",
-    from: { name: "Sam", email: "sam@example.com" },
-    sent_at: "2026-12-15T10:00:00.000Z",
-  };
-
   beforeEach(() => {
     record_quote_basis("mail_1", { kind: "unproven" });
     mocks.open_stored_message.mockResolvedValue({ item: {}, envelope });

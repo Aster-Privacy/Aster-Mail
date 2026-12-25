@@ -31,7 +31,7 @@ function normalized(text: string): string {
   return text.normalize("NFC").replace(/\s+/g, " ").trim();
 }
 
-function visible_pieces(root: Node): string[] {
+function visible_pieces(root: Node, with_images = true): string[] {
   const pieces: string[] = [];
   const visit = (node: Node) => {
     if (node.nodeType === Node.TEXT_NODE) {
@@ -46,7 +46,7 @@ function visible_pieces(root: Node): string[] {
 
       if (tag === "style" || tag === "script") return;
       if (tag === "img") {
-        const src = node.getAttribute("src");
+        const src = with_images ? node.getAttribute("src") : null;
 
         if (src) pieces.push(src);
       }
@@ -67,14 +67,17 @@ export function draft_quote_pieces(
   html: string,
   header_labels: string[],
   has_source: boolean,
+  with_images = true,
 ): string[] {
   const body = parsed_body(html);
   const quotes = Array.from(body.querySelectorAll(QUOTE_BODY_SELECTOR));
-  const wrapped = quotes.flatMap(visible_pieces);
+  const wrapped = quotes.flatMap((quote) =>
+    visible_pieces(quote, with_images),
+  );
 
   if (quotes.length > 0) return wrapped;
 
-  const pieces = visible_pieces(body);
+  const pieces = visible_pieces(body, with_images);
   const header_index = pieces.findIndex((piece) => FORWARD_HEADER.test(piece));
 
   if (header_index >= 0) {
@@ -90,6 +93,73 @@ export function draft_quote_pieces(
   if (!has_source) return [];
 
   return pieces.filter((piece) => /^>\s*\S/.test(piece));
+}
+
+function compared_text(text: string): string {
+  return text.replace(/^(?:>\s*)+/, "").replace(/\s+/g, "");
+}
+
+function outer_quote_bodies(body: HTMLElement): Element[] {
+  return Array.from(body.querySelectorAll(QUOTE_BODY_SELECTOR)).filter(
+    (quote) => !quote.parentElement?.closest(QUOTE_BODY_SELECTOR),
+  );
+}
+
+function holds_quoted_image(body: HTMLElement): boolean {
+  const outer_bodies = outer_quote_bodies(body);
+  const quoted_parts = outer_bodies.length > 0 ? outer_bodies : [body];
+
+  return quoted_parts.some((part) => part.querySelector("img") !== null);
+}
+
+function outer_quote_header(body: HTMLElement): string {
+  const outer_bodies = outer_quote_bodies(body);
+
+  if (outer_bodies.length > 1) return "";
+  if (outer_bodies.length === 1) {
+    const headers = Array.from(body.querySelectorAll(".aster_quote_attr"));
+    const outer_header = headers.find(
+      (header) => !header.closest(QUOTE_BODY_SELECTOR),
+    );
+
+    return normalized(outer_header?.textContent ?? "");
+  }
+
+  const pieces = visible_pieces(body, false);
+  const first_quoted = pieces.findIndex((piece) => piece.startsWith(">"));
+
+  return first_quoted > 0 ? pieces[first_quoted - 1] : "";
+}
+
+export function quote_matches_source(
+  draft_html: string,
+  header_labels: string[],
+  source_html: string,
+  is_source_header: (header: string) => boolean,
+): boolean {
+  const body = parsed_body(draft_html);
+  const quoted = draft_quote_pieces(draft_html, header_labels, true, false)
+    .map(compared_text)
+    .filter(Boolean);
+  const source = visible_pieces(parsed_body(source_html), false)
+    .map(compared_text)
+    .filter(Boolean);
+  const source_text = source.join("");
+  const is_in_source = (text: string) =>
+    text.length >= MIN_DISTINCT_LENGTH
+      ? source_text.includes(text)
+      : source.includes(text);
+  const header = outer_quote_header(body);
+
+  if (header && is_source_header(header)) {
+    return quoted.length === 0 || quoted.some(is_in_source);
+  }
+
+  return (
+    quoted.length > 0 &&
+    !holds_quoted_image(body) &&
+    quoted.every(is_in_source)
+  );
 }
 
 export function draft_has_wrapped_quote(html: string): boolean {

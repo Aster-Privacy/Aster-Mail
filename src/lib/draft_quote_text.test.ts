@@ -24,6 +24,7 @@ import {
   draft_has_quote,
   draft_quote_pieces,
   draft_still_quotes,
+  quote_matches_source,
 } from "./draft_quote_text";
 
 const labels = ["From:", "Date:", "Subject:"];
@@ -81,5 +82,51 @@ describe("quoted text in a draft", () => {
     expect(
       draft_has_quote('<div class="aster_quote">Earlier</div>', labels),
     ).toBe(true);
+  });
+});
+
+describe("quoted text and the message it is saved under", () => {
+  const quoted = (body: string, line = "Sam wrote") =>
+    `<p>My reply</p><div class="aster_quote"><div class="aster_quote_attr">${line}</div><blockquote class="aster_quote_body">${body}</blockquote></div>`;
+  const matches = (draft: string, source: string) =>
+    quote_matches_source(draft, labels, source, (line) => line === "Sam wrote");
+
+  it.each([
+    ["the same text", quoted("<p>Earlier words</p>", "Lee wrote"), true],
+    ["other text", quoted("<p>Something else</p>", "Lee wrote"), false],
+    ["other text under the same line", quoted("<p>Something else</p>"), false],
+    [
+      "an answer between its lines",
+      quoted("<p>Earlier words</p><p>Friday works</p>"),
+      true,
+    ],
+    [
+      "added text under another line",
+      quoted("<p>Earlier words</p><p>Friday works</p>", "Lee wrote"),
+      false,
+    ],
+    [
+      "a matching line inside the quote",
+      quoted(
+        '<p>Earlier words</p><p>Something else</p><div class="aster_quote_attr">Sam wrote</div>',
+        "Lee wrote",
+      ),
+      false,
+    ],
+    ["plain lines", "My reply<br>&gt; Earlier words", true],
+    ["other plain lines", "My reply<br>&gt; Something else", false],
+    ["part of a short word", quoted("<p>Earl</p>", "Lee wrote"), false],
+    [
+      "a picture it cannot compare",
+      quoted('<p>Earlier words</p><img src="cid:a">', "Lee wrote"),
+      false,
+    ],
+    [
+      "a picture in the reply only",
+      `<img src="cid:a">${quoted("<p>Earlier words</p>", "Lee wrote")}`,
+      true,
+    ],
+  ])("compares %s", (_kind, draft, is_match) => {
+    expect(matches(draft, "<p>Earlier words</p><p>More</p>")).toBe(is_match);
   });
 });

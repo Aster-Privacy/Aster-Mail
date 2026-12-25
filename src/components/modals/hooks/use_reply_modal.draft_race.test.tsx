@@ -1275,6 +1275,128 @@ describe("reply modal drafts around a send", () => {
     },
   );
 
+  const wrapped_quote = (text: string) =>
+    `<p>My reply</p><div class="aster_quote"><blockquote class="aster_quote_body"><p>${text}</p></blockquote></div>`;
+
+  async function attach_editor() {
+    const element = document.createElement("div");
+
+    element.innerText = "";
+    Object.assign(latest!.message_editor_ref, { current: element });
+    await advance(0);
+  }
+
+  async function add_later_recipient() {
+    await act(async () => {
+      latest!.dispatch_recipients({
+        type: "SET",
+        field: "cc",
+        emails: ["later@example.com"],
+      });
+    });
+  }
+
+  function reopened_props(message: string, reply_to_id?: string) {
+    return base_props({
+      existing_draft: {
+        id: "draft_1",
+        version: 1,
+        reply_to_id,
+        content: {
+          to_recipients: ["sam@example.com"],
+          cc_recipients: [],
+          bcc_recipients: [],
+          subject: "Re: Plans",
+          message,
+        },
+      },
+    });
+  }
+
+  it("keeps a saved reply with the message it answers when it is reopened", async () => {
+    clear_quote_basis();
+    record_quote_basis("email_1", { kind: "open" });
+    record_quote_basis("email_2", { kind: "unproven" });
+    mocks.create_draft.mockResolvedValue({
+      data: { id: "draft_1", version: 1 },
+    });
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+
+    const props = base_props({
+      original_email_id: "email_2",
+      original_body: "<p>words of the second message</p>",
+    });
+
+    await render_hook(props);
+    await attach_editor();
+    await act(async () => latest!.set_include_quoted(true));
+    await act(async () => latest!.inline_quoted_text());
+    await advance(1_600);
+
+    expect(props.on_draft_saved).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "draft_1", reply_to_id: "email_2" }),
+    );
+    const saved = vi.mocked(props.on_draft_saved!).mock.calls.at(-1)![0];
+
+    expect(saved.content.message).toContain("words of the second message");
+    await act(async () => root!.unmount());
+    root = createRoot(container!);
+    await render_hook({ ...props, existing_draft: saved });
+    await attach_editor();
+    await add_later_recipient();
+
+    expect(latest!.quote_inlined).toBe(true);
+    expect(latest!.quote_needs_confirmation).toBe(true);
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    expect(mocks.send_reply).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["is saved under another message", "email_1"],
+    ["names no message", undefined],
+  ])("asks when a reopened quote %s", async (_kind, reply_to_id) => {
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(
+      reopened_props(wrapped_quote("words of the second message"), reply_to_id),
+    );
+    await attach_editor();
+
+    expect(latest!.quote_needs_confirmation).toBe(true);
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    expect(mocks.send_reply).not.toHaveBeenCalled();
+
+    await act(async () => latest!.confirm_quote());
+    expect(latest!.quote_needs_confirmation).toBe(false);
+    await add_later_recipient();
+    expect(latest!.quote_needs_confirmation).toBe(true);
+  });
+
+  it("does not ask when a reopened quote belongs to its message", async () => {
+    await render_hook(reopened_props(wrapped_quote("older text"), "email_1"));
+    await attach_editor();
+    await add_later_recipient();
+
+    expect(latest!.quote_inlined).toBe(true);
+    expect(latest!.quote_needs_confirmation).toBe(false);
+  });
+
+  it("does not ask when the reply is written between the quoted lines", async () => {
+    await render_hook(
+      reopened_props(
+        '<div class="aster_quote"><div class="aster_quote_attr">mail.reply_quote_header</div><blockquote class="aster_quote_body"><p>older text</p><p>Friday works for me</p></blockquote></div>',
+        "email_1",
+      ),
+    );
+    await attach_editor();
+
+    expect(latest!.quote_inlined).toBe(true);
+    expect(latest!.quote_needs_confirmation).toBe(false);
+  });
+
   it("sends a plain text reply with the original quoted as text", async () => {
     mocks.send_reply.mockResolvedValue(queued_send_result());
     await render_hook(

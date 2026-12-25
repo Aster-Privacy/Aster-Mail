@@ -254,6 +254,8 @@ type View = {
   verdict: string | undefined;
   messages: DecryptedThreadMessage[];
   pending: number;
+  draft_source?: string;
+  save_draft?: ReturnType<typeof use_popup_viewer>["handle_draft_saved"];
 };
 
 let root: Root | null = null;
@@ -279,6 +281,8 @@ function render_popup(): () => View {
       verdict: view.email?.sender_verification,
       messages: view.thread_messages,
       pending: view.pending_thread_count,
+      draft_source: view.thread_draft?.reply_to_id,
+      save_draft: view.handle_draft_saved,
     };
 
     return null;
@@ -461,6 +465,29 @@ describe("opening a threaded message in the popup", () => {
     await settle();
 
     expect(view().messages).toHaveLength(THREAD_SIZE);
+  });
+
+  it("keeps a saved reply with the message it answers", async () => {
+    const view = render_popup();
+
+    await settle();
+    act(() =>
+      view().save_draft?.({
+        id: "draft_1",
+        version: 1,
+        reply_to_id: "m2",
+        content: {
+          to_recipients: ["sam@example.com"],
+          cc_recipients: [],
+          bcc_recipients: [],
+          subject: "Re: Plans",
+          message: "<p>My reply</p>",
+        },
+      }),
+    );
+
+    expect(OPENED).not.toBe("m2");
+    expect(view().draft_source).toBe("m2");
   });
 
   it("marks the opened message read once, when it is shown", async () => {

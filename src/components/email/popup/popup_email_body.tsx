@@ -113,6 +113,7 @@ interface PopupEmailBodyProps {
   on_draft_saved?: (draft: {
     id: string;
     version: number;
+    reply_to_id?: string;
     content: DraftContent;
   }) => void;
   existing_draft?: {

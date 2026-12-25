@@ -43,6 +43,7 @@ import { as_quotable_html } from "@/lib/html_text";
 import {
   draft_has_quote,
   draft_has_wrapped_quote,
+  quote_matches_source,
 } from "@/lib/draft_quote_text";
 import { clean_quoted_history_html } from "@/lib/quoted_history_clean";
 import { visible_quote_html } from "@/lib/visible_quote";
@@ -51,6 +52,7 @@ import {
   resolve_subject_override,
   restore_subject_override,
 } from "@/lib/reply_subject";
+import { reply_quote_date } from "@/lib/reply_quote_date";
 import { safe_sender_name } from "@/lib/sender_trust_store";
 import {
   reply_includes_quoted_by_default,
@@ -136,11 +138,6 @@ import {
 import { restore_draft_attachments } from "@/components/compose/restore_draft_attachments";
 import { drop_blanks_before_newline } from "@/lib/address_scans";
 import { ignore_error } from "@/lib/ignore_error";
-import {
-  app_hour12,
-  app_locale,
-  get_display_time_zone,
-} from "@/utils/date_format";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
 import {
   append_template_after_typed_text,
@@ -266,6 +263,10 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   );
   const [quote_choice, set_quote_choice] = useState<boolean | null>(null);
   const [quote_inlined, set_quote_inlined] = useState(false);
+  const [reopened_quote, set_reopened_quote] = useState<{
+    html: string;
+    source_header: string;
+  } | null>(null);
   const quote_header_text_ref = useRef("");
   const [draft_id, set_draft_id_state] = useState<string | null>(null);
   const draft_id_ref = useRef<string | null>(null);
@@ -597,8 +598,23 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     !include_quoted &&
     !quote_inlined &&
     (quote_choice ?? quote_default);
+  const is_quote_source_unclear = useMemo(
+    () =>
+      !!reopened_quote &&
+      !quote_matches_source(
+        reopened_quote.html,
+        [
+          t("common.from_label"),
+          t("common.date_label"),
+          t("common.subject_label"),
+        ],
+        as_quotable_html(original_body),
+        (header) => header === reopened_quote.source_header,
+      ),
+    [reopened_quote, original_body, t],
+  );
   const quote_needs_confirmation =
-    quote_inlined && !may_send_quote(all_recipients);
+    quote_inlined && !may_send_quote(all_recipients, is_quote_source_unclear);
 
   const confirm_quote = useCallback(
     () => confirm_quote_for(all_recipients),
@@ -619,12 +635,11 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   const is_quote_send_blocked = useCallback(
     (send_recipients: { to: string[]; cc: string[]; bcc: string[] }) =>
       (include_quoted || quote_inlined) &&
-      !may_send_quote([
-        ...send_recipients.to,
-        ...send_recipients.cc,
-        ...send_recipients.bcc,
-      ]),
-    [include_quoted, quote_inlined, may_send_quote],
+      !may_send_quote(
+        [...send_recipients.to, ...send_recipients.cc, ...send_recipients.bcc],
+        quote_inlined && is_quote_source_unclear,
+      ),
+    [include_quoted, quote_inlined, may_send_quote, is_quote_source_unclear],
   );
 
   const select_sender = use_ghost_sender_binding(
@@ -639,21 +654,6 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     }
 
     return false;
-  }, []);
-
-  const format_date = useCallback((timestamp: string): string => {
-    const date = new Date(timestamp);
-
-    return date.toLocaleDateString(app_locale(), {
-      timeZone: get_display_time_zone(),
-      weekday: "short",
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      hour12: app_hour12(),
-      minute: "2-digit",
-    });
   }, []);
 
   const quote_images_task_ref = useRef<{
@@ -703,7 +703,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
   const build_quoted_content = useCallback(
     (for_display: boolean | "plain" = false): string => {
-      const formatted_date = format_date(original_timestamp);
+      const formatted_date = reply_quote_date(original_timestamp);
       const resolved_quote = resolved_quote_ref.current;
       const quote_source =
         resolved_quote &&
@@ -814,7 +814,6 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       recipient_name,
       quote_sender_email,
       quote_sender_name,
-      format_date,
       original_email_id,
       quote_images_version,
       is_quote_restricted,
@@ -843,6 +842,10 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
           translate("common.subject_label"),
         ])
       ) {
+        set_reopened_quote({
+          html: draft_html,
+          source_header: header.normalize("NFC").replace(/\s+/g, " "),
+        });
         set_quote_inlined(true);
       }
     },
@@ -957,6 +960,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     set_quote_default(reply_includes_quoted_by_default());
     set_quote_choice(null);
     set_quote_inlined(false);
+    set_reopened_quote(null);
     set_draft_id(matching_draft?.id ?? null);
     set_draft_version(matching_draft?.version ?? 1);
     set_scheduled_time(null);
@@ -1277,6 +1281,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             on_draft_saved?.({
               id: existing_id,
               version: result.data.version,
+              reply_to_id: original_email_id,
               content,
             });
           } else {
@@ -1336,6 +1341,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
         on_draft_saved?.({
           id: result.data.id,
           version: result.data.version,
+          reply_to_id: original_email_id,
           content,
         });
       };

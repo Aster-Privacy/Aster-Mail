@@ -171,6 +171,7 @@ interface ThreadMessagesListProps {
   on_draft_saved?: (draft: {
     id: string;
     version: number;
+    reply_to_id?: string;
     content: import("@/services/api/multi_drafts").DraftContent;
   }) => void;
   existing_draft?: {

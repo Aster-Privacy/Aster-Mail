@@ -30,6 +30,7 @@ import {
   draft_has_quote,
   draft_quote_pieces,
   draft_still_quotes,
+  quote_matches_source,
 } from "@/lib/draft_quote_text";
 import { ignore_error } from "@/lib/ignore_error";
 import { reply_includes_quoted_by_default } from "@/lib/reply_defaults";
@@ -99,37 +100,51 @@ export function use_compose_quote_check({
     own_addresses,
     session_id,
   });
-  const [resolved_source, set_resolved_source] = useState<string | null>(null);
+  const needs_source_check =
+    !!edit_draft?.reply_to_id && draft_has_quote(opened_message, header_labels);
+  const source_key = `${session_id}|${source_id ?? ""}`;
+  const [resolved, set_resolved] = useState({ key: "", is_match: false });
+  const is_resolved = resolved.key === source_key;
   const is_resolving =
     opened_with_original &&
     !!source_id &&
-    resolved_source !== source_id &&
-    !is_quote_basis_settled(source_id);
+    !is_resolved &&
+    (needs_source_check || !is_quote_basis_settled(source_id));
+  const is_source_unclear =
+    needs_source_check && is_resolved && !resolved.is_match;
 
   useEffect(() => {
-    if (
-      !opened_with_original ||
-      !source_id ||
-      is_quote_basis_settled(source_id)
-    ) {
-      return;
-    }
+    if (!is_resolving || !source_id) return;
 
     let cancelled = false;
 
-    void import("@/services/forward_as_attachment")
-      .then(({ open_stored_message }) => open_stored_message(source_id))
-      .catch((caught) =>
-        ignore_error("components/compose/use_compose_quote_check:open", caught),
-      )
-      .then(() => {
-        if (!cancelled) set_resolved_source(source_id);
+    void import("@/services/stored_reply_quote")
+      .then(async ({ load_stored_quote_source, is_header_of_source }) => {
+        const source = await load_stored_quote_source(source_id);
+
+        return (
+          !!source &&
+          quote_matches_source(
+            opened_message,
+            header_labels,
+            source.html,
+            (header) => is_header_of_source(header, source),
+          )
+        );
+      })
+      .catch((caught) => {
+        ignore_error("components/compose/use_compose_quote_check:open", caught);
+
+        return false;
+      })
+      .then((is_match) => {
+        if (!cancelled) set_resolved({ key: source_key, is_match });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [opened_with_original, source_id]);
+  }, [is_resolving, source_id, source_key]);
 
   useEffect(() => {
     if (!edit_draft?.is_quote_choice_made) return;
@@ -143,11 +158,13 @@ export function use_compose_quote_check({
 
   const holds_quote = useMemo(
     () =>
-      is_restricted &&
+      (is_restricted || is_resolving || is_source_unclear) &&
       ((opened_with_files && has_attachments) ||
         (opened_with_quote && draft_still_quotes(message, opened_pieces))),
     [
       is_restricted,
+      is_resolving,
+      is_source_unclear,
       opened_with_files,
       has_attachments,
       opened_with_quote,
@@ -160,8 +177,8 @@ export function use_compose_quote_check({
     if (!holds_quote) return null;
     if (is_resolving) return "loading";
 
-    return may_send(recipients) ? null : "confirm";
-  }, [holds_quote, is_resolving, may_send, recipients]);
+    return may_send(recipients, is_source_unclear) ? null : "confirm";
+  }, [holds_quote, is_resolving, is_source_unclear, may_send, recipients]);
 
   const confirm_quote = useCallback(
     () => confirm_for(recipients),
