@@ -56,6 +56,12 @@ import {
   with_promoted_session,
   type ArchivedRatchetState,
 } from "./ratchet_archive_entries";
+import {
+  archived_reached_chains,
+  delete_archive_slots,
+  open_archive_slot,
+  with_reached_chains,
+} from "./ratchet_archive_slot";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
@@ -100,10 +106,6 @@ async function current_account_uid(): Promise<string | null> {
   return uid;
 }
 
-function archive_name(conversation_id: string): string {
-  return `${conversation_id}_archive`;
-}
-
 function index_key_for(uid: string | null): string {
   if (!uid) return RATCHET_INDEX_KEY;
 
@@ -139,31 +141,19 @@ function deserialize_or_null(
   }
 }
 
-function archived_reached_chains(
-  entries: ArchivedRatchetState[] | null | undefined,
-): ReachedChain[] {
-  return join_reached_chains(
-    ...(entries ?? []).map(({ reached_chains }) =>
-      read_reached_chains(reached_chains),
-    ),
-  );
-}
-
 async function stored_archive_reached_chains(
   storage_key: CryptoKey,
   uid: string | null,
   conversation_id: string,
 ): Promise<ReachedChain[] | null> {
   try {
-    return archived_reached_chains(
-      await scoped_get<ArchivedRatchetState[]>(
-        RATCHET_STATE_PREFIX,
-        uid,
-        archive_name(conversation_id),
-        storage_key,
-        { include_unscoped: false },
-      ),
+    const { entries } = await open_archive_slot(
+      storage_key,
+      uid,
+      conversation_id,
     );
+
+    return archived_reached_chains(entries);
   } catch {
     return null;
   }
@@ -245,14 +235,11 @@ async function settle_stored_archive(
   replaced: SerializedState | null,
   saved_promotions: string[],
 ): Promise<void> {
-  const name = archive_name(active.conversation_id);
-  const stored = await scoped_get<ArchivedRatchetState[]>(
-    RATCHET_STATE_PREFIX,
-    uid,
+  const {
     name,
-    storage_key,
-    { include_unscoped: false },
-  );
+    entries: stored,
+    followed,
+  } = await open_archive_slot(storage_key, uid, active.conversation_id);
 
   if (
     !stored?.length ||
@@ -280,7 +267,9 @@ async function settle_stored_archive(
     storage_key,
   );
 
-  if (kept.length === 0) await scoped_delete(RATCHET_STATE_PREFIX, uid, name);
+  if (kept.length === 0 && !followed) {
+    await scoped_delete(RATCHET_STATE_PREFIX, uid, name);
+  }
 }
 
 function is_archive_expired(entry: ArchivedRatchetState, now: number): boolean {
@@ -324,14 +313,11 @@ async function prune_archive(
   uid: string | null,
   conversation_id: string,
 ): Promise<ArchivedRatchetState[]> {
-  const name = archive_name(conversation_id);
-  const archived = await scoped_get<ArchivedRatchetState[]>(
-    RATCHET_STATE_PREFIX,
-    uid,
+  const {
     name,
-    storage_key,
-    { include_unscoped: false },
-  );
+    entries: archived,
+    followed,
+  } = await open_archive_slot(storage_key, uid, conversation_id);
 
   if (!archived || archived.length === 0) return [];
 
@@ -354,7 +340,9 @@ async function prune_archive(
     storage_key,
   );
 
-  if (kept.length === 0) await scoped_delete(RATCHET_STATE_PREFIX, uid, name);
+  if (kept.length === 0 && !followed) {
+    await scoped_delete(RATCHET_STATE_PREFIX, uid, name);
+  }
 
   return kept;
 }
@@ -387,17 +375,6 @@ export async function load_archived_ratchet_states(
   });
 }
 
-function with_reached_chains(
-  entries: ArchivedRatchetState[],
-  reached_chains: ReachedChain[],
-): ArchivedRatchetState[] {
-  return entries.map((entry, index) =>
-    index === entries.length - 1
-      ? { ...entry, ...reached_field(reached_chains) }
-      : entry,
-  );
-}
-
 export async function archive_ratchet_state(
   state: SerializedState,
   {
@@ -414,16 +391,13 @@ export async function archive_ratchet_state(
 ): Promise<void> {
   const storage_key = await get_storage_encryption_key();
   const uid = await current_account_uid();
-  const name = archive_name(state.conversation_id);
+  const { name } = await open_archive_slot(
+    storage_key,
+    uid,
+    state.conversation_id,
+  );
   const now = Date.now();
 
-  await scoped_get<ArchivedRatchetState[]>(
-    RATCHET_STATE_PREFIX,
-    uid,
-    name,
-    storage_key,
-    { include_unscoped: false },
-  );
   await scoped_update<ArchivedRatchetState[]>(
     RATCHET_STATE_PREFIX,
     uid,
@@ -497,7 +471,7 @@ export async function delete_ratchet_state(
   await scoped_delete(RATCHET_STATE_PREFIX, uid, conversation_id, {
     include_unscoped: true,
   });
-  await scoped_delete(RATCHET_STATE_PREFIX, uid, archive_name(conversation_id));
+  await delete_archive_slots(uid, conversation_id);
 
   const index_key = index_key_for(uid);
   const index = (await encrypted_get<string[]>(index_key)) || [];
@@ -529,11 +503,7 @@ async function clear_unscoped_ratchet_states(): Promise<void> {
 
   for (const conversation_id of index) {
     await scoped_delete(RATCHET_STATE_PREFIX, null, conversation_id);
-    await scoped_delete(
-      RATCHET_STATE_PREFIX,
-      null,
-      archive_name(conversation_id),
-    );
+    await delete_archive_slots(null, conversation_id);
   }
 
   await encrypted_delete(RATCHET_INDEX_KEY);

@@ -274,6 +274,23 @@ export function prepend_keks_keeping_all(
   return [...unique_new, ...kept];
 }
 
+export function append_keks_keeping_all(
+  existing: LegacyDerivedKek[],
+  new_entries: LegacyDerivedKek[],
+): LegacyDerivedKek[] {
+  const list = [...existing];
+  const held = new Set(list.map((entry) => entry.k));
+
+  for (const entry of new_entries) {
+    if (held.has(entry.k)) continue;
+
+    held.add(entry.k);
+    list.push(entry);
+  }
+
+  return list;
+}
+
 export function keep_password_change_keks(
   existing: LegacyDerivedKek[] | undefined,
   raws: Uint8Array[],

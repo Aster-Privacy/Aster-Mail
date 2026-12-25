@@ -221,6 +221,57 @@ describe("carry_vault_through_reset", () => {
   );
 
   it(
+    "keeps every storage key when the old vault already holds a long list",
+    LONG_TEST,
+    async () => {
+      const held = Array.from({ length: 64 }, () =>
+        array_to_base64(crypto.getRandomValues(new Uint8Array(32))),
+      );
+      const old_vault: EncryptedVault = {
+        identity_key: await identity_for(OLD_PASSWORD),
+        previous_keys: [],
+        signed_prekey: "old-spk",
+        signed_prekey_private: "old-spk-private",
+        recovery_codes: ["OLDCODE-1"],
+        data_kek: array_to_base64(crypto.getRandomValues(new Uint8Array(32))),
+        data_kek_random: true,
+        legacy_keks: held.map((k) => ({
+          k,
+          added_at: "2026-01-01T00:00:00.000Z",
+        })),
+        vault_format: MASTER_KEY_VAULT_FORMAT,
+        kdf_version: STORAGE_KDF_VERSION_STRETCHED,
+      };
+
+      const carried = await carry_vault_through_reset(
+        old_vault,
+        OLD_PASSWORD,
+        await fresh_vault_for(NEW_PASSWORD),
+        NEW_PASSWORD,
+      );
+      const keks = keks_of(carried);
+
+      for (const k of held) expect(keks).toContain(k);
+
+      for (const version of [
+        STORAGE_KDF_VERSION_STRETCHED,
+        STORAGE_KDF_VERSION_LEGACY,
+      ]) {
+        expect(keks).toContain(
+          array_to_base64(
+            await derive_encryption_key_from_passphrase(
+              new TextEncoder().encode(OLD_PASSWORD),
+              version,
+            ),
+          ),
+        );
+      }
+
+      expect(new Set(keks).size).toBe(keks.length);
+    },
+  );
+
+  it(
     "replaces a password-derived master key with a random one",
     LONG_TEST,
     async () => {

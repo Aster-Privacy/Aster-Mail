@@ -26,7 +26,7 @@ import {
   merge_previous_ratchet_keys,
   retain_previous_ratchet_keys,
 } from "./key_manager_core";
-import { append_keks_to_list, serialize_kek_for_vault } from "./legacy_keks";
+import { append_keks_keeping_all, serialize_kek_for_vault } from "./legacy_keks";
 import {
   carries_master_key,
   harvest_storage_keys,
@@ -66,10 +66,10 @@ export async function carry_vault_through_reset(
   const keeps_master_key =
     carries_master_key(old_vault) && old_vault.data_kek_random === true;
   const harvested = await harvest_storage_keys(old_vault, old_password);
-  const legacy_keks = append_keks_to_list(
+  const legacy_keks = append_keks_keeping_all(
     [...(old_vault.legacy_keks ?? []), ...(fresh_vault.legacy_keks ?? [])],
     harvested.map((raw) => serialize_kek_for_vault(raw)),
-  ).list;
+  );
 
   const carried: EncryptedVault = {
     ...fresh_vault,

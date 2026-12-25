@@ -693,6 +693,15 @@ async function sealed_matches(
   );
 }
 
+function loaded_account_changed(
+  user_id: string,
+  loaded_owner_id: string | null,
+): boolean {
+  const owner_id = get_vault_owner_id();
+
+  return owner_id !== user_id && owner_id !== loaded_owner_id;
+}
+
 async function write_once(
   request: VaultWriteRequest,
   base: EncryptedVault | null,
@@ -700,9 +709,11 @@ async function write_once(
   user_id: string,
   fetched: FetchResult,
   since: number,
+  loaded_owner_id: string | null,
 ): Promise<VaultWriteResult> {
   const account_changed = (): VaultWriteResult | null =>
-    account_write_refused(user_id, since)
+    account_write_refused(user_id, since) ||
+    loaded_account_changed(user_id, loaded_owner_id)
       ? { status: "failed", error: "account_changed" }
       : null;
 
@@ -895,7 +906,8 @@ export async function write_vault_merged(
 ): Promise<VaultWriteResult> {
   const since = account_write_epoch();
   const passphrase = request.passphrase ?? vault_passphrase();
-  const owner_id = request.user_id ?? get_vault_owner_id();
+  const loaded_owner_id = get_vault_owner_id();
+  const owner_id = request.user_id ?? loaded_owner_id;
   const account = await get_current_account();
   const account_id = account?.user?.id ?? null;
   const user_id = owner_id ?? account_id;
@@ -904,7 +916,13 @@ export async function write_vault_merged(
   if (account_id && account_id !== user_id) {
     return { status: "failed", error: "account_changed" };
   }
-  if (account_write_refused(user_id, since)) {
+  if (
+    account_write_refused(user_id, since) ||
+    loaded_account_changed(user_id, loaded_owner_id) ||
+    (request.passphrase === undefined &&
+      loaded_owner_id !== null &&
+      loaded_owner_id !== user_id)
+  ) {
     return { status: "failed", error: "account_changed" };
   }
 
@@ -924,6 +942,7 @@ export async function write_vault_merged(
       user_id,
       fetched,
       since,
+      loaded_owner_id,
     );
 
     if (result.status !== "conflict") return result;

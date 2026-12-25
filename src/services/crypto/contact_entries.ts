@@ -28,6 +28,7 @@ import {
 } from "./pin_identity";
 import {
   PIN_SPELLINGS_PREFIX,
+  StorageNamesUnavailableError,
   canonical_storage_name,
   legacy_opaque_names,
   legacy_opaque_starts,
@@ -93,9 +94,14 @@ async function contact_storage_key(): Promise<CryptoKey> {
 }
 
 async function current_account_uid(): Promise<string | null> {
-  const { get_current_account_id } = await import("@/services/account_manager");
+  const accounts = await import("@/services/account_manager");
+  const uid = await accounts.get_current_account_id();
 
-  return get_current_account_id();
+  if (uid === null && accounts.accounts_storage_unreadable()) {
+    throw new StorageNamesUnavailableError();
+  }
+
+  return uid;
 }
 
 export async function open_contact(raw: string): Promise<ContactSlot | null> {
