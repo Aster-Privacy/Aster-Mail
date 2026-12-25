@@ -40,6 +40,8 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("./ratchet_identity_pin", () => ({
+  capped_keys: (keys: string[]) => keys,
+  load_first_contact: async () => ({ state: "absent" }),
   lookup_owner_key_pin: async () => h.pin,
   read_sender_history: async () => ({ state: "found", value: h.remembered }),
   lookup_identity_pin_record: async () => h.identity_pin,
@@ -280,7 +282,7 @@ describe("owner_pin_admits", () => {
 
   it("keeps a key verified by safety number after the pin moves on", async () => {
     h.identity_pin = { fingerprint: "fp:old-ik", rotated: false };
-    await note_hand_verified_pin_in_lock(peer.address, peer.slot);
+    await note_hand_verified_pin_in_lock(peer.address, peer.slot, "fp:old-ik");
     h.identity_pin = { fingerprint: "fp:new-ik", rotated: false };
 
     expect(h.store.get("ratchet_sender_identity_source_")).toEqual({
@@ -291,7 +293,7 @@ describe("owner_pin_admits", () => {
 
   it("never downgrades a hand verified key to an owner pin tag", async () => {
     h.identity_pin = { fingerprint: "fp:old-ik", rotated: false };
-    await note_hand_verified_pin_in_lock(peer.address, peer.slot);
+    await note_hand_verified_pin_in_lock(peer.address, peer.slot, "fp:old-ik");
     await record_while_bound("old-ik");
 
     expect(h.store.get("ratchet_sender_identity_source_")).toEqual({

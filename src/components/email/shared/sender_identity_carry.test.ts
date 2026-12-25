@@ -18,9 +18,19 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
-import { invite_sender_proof } from "./sender_identity_carry";
+import {
+  carried_sender_identity,
+  invite_sender_proof,
+  settle_envelope_binding,
+  stronger_sender_identity,
+} from "./sender_identity_carry";
+
+import {
+  clear_ratchet_verification_status,
+  record_message_sender_identity,
+} from "@/services/crypto/ratchet_verification_status";
 
 describe("invite sender proof", () => {
   it("takes the binding of the opened message", () => {
@@ -37,5 +47,48 @@ describe("invite sender proof", () => {
       invite_sender_proof([], { id: "mail-1", e2e_sender_bound: true })
         .e2e_sender_bound,
     ).toBe(true);
+  });
+});
+
+describe("new sender notice", () => {
+  beforeEach(() => clear_ratchet_verification_status());
+
+  it("ranks a new sender below every warning", () => {
+    expect(stronger_sender_identity("first_contact", null)).toBe(
+      "first_contact",
+    );
+    expect(stronger_sender_identity("first_contact", "verified")).toBe(
+      "first_contact",
+    );
+    expect(stronger_sender_identity("first_contact", "unverified")).toBe(
+      "unverified",
+    );
+    expect(
+      stronger_sender_identity("unverified", "first_contact", "mismatch"),
+    ).toBe("mismatch");
+  });
+
+  it("carries a new sender for a body that is not trusted yet", () => {
+    record_message_sender_identity("mail-1", "first_contact");
+
+    expect(carried_sender_identity({}, "mail-1", true)).toBe("first_contact");
+  });
+
+  it("warns when the envelope is not bound to the message", () => {
+    record_message_sender_identity("mail-1", "first_contact");
+
+    expect(
+      carried_sender_identity(
+        settle_envelope_binding({}, true),
+        "mail-1",
+        false,
+      ),
+    ).toBe("unverified");
+  });
+
+  it("warns about an untrusted body with any other status", () => {
+    expect(carried_sender_identity({}, "mail-2", true)).toBe("unverified");
+    record_message_sender_identity("mail-2", "verified");
+    expect(carried_sender_identity({}, "mail-2", true)).toBe("unverified");
   });
 });

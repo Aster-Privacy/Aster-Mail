@@ -11192,6 +11192,8 @@ export const fr = {
       "La clé de chiffrement enregistrée de cet expéditeur est illisible sur cet appareil, ce message ne peut donc pas être vérifié. Pour vérifier de nouveau ses messages, confirmez la clé avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
     repeated_delivery:
       "Ce message est arrivé plus d'une fois. Si vous n'attendiez pas de seconde copie, confirmez-le avec l'expéditeur par un autre moyen.",
+    sender_identity_first_contact:
+      "Vous n'avez pas encore comparé les numéros de sécurité avec cet expéditeur. Pour confirmer qui a envoyé ce message, comparez les numéros de sécurité avec cette personne.",
     sender_identity_unverified:
       "Impossible de vérifier que ce message provient de cet expéditeur. Si vous ne l'attendiez pas, confirmez-le auprès de cette personne par un autre moyen.",
     sender_identity_mismatch:

@@ -210,12 +210,12 @@ export async function read_sender_history(
     : read;
 }
 
-interface StoredFirstContact {
+export interface StoredFirstContact {
   pending: string[];
   confirmed: string[];
 }
 
-function capped_keys(keys: string[]): string[] {
+export function capped_keys(keys: string[]): string[] {
   return [...new Set(keys)].slice(-MAX_REMEMBERED_IDENTITIES);
 }
 
@@ -244,7 +244,7 @@ function merge_first_contact(
   };
 }
 
-async function load_first_contact(
+export async function load_first_contact(
   slot: ContactSlot,
 ): Promise<ContactRead<StoredFirstContact>> {
   const read = await read_contact_entry<unknown>(
@@ -355,6 +355,44 @@ export async function is_identity_confirmed_by_user(
   identity_key: string,
 ): Promise<boolean> {
   return (await first_contact_standing(pin_id, identity_key)) === "confirmed";
+}
+
+function holds_only(keys: string[] | null | undefined, key: string): boolean {
+  return !!keys && keys.length === 1 && keys[0] === key;
+}
+
+export async function is_only_first_contact(
+  pin_id: string,
+  identity_key: string,
+): Promise<boolean> {
+  if (!pin_id || !identity_key) return false;
+
+  try {
+    const slot = await open_pins(pin_id);
+
+    if (!slot) return false;
+
+    const [contact, history, change] = await Promise.all([
+      load_first_contact(slot),
+      read_sender_history(slot),
+      load_identity_change(slot),
+    ]);
+
+    if (!is_settled(contact) || !is_settled(history) || !is_settled(change)) {
+      return false;
+    }
+
+    const record = settled_value(contact);
+
+    return (
+      record?.confirmed.length === 0 &&
+      holds_only(record.pending, identity_key) &&
+      holds_only(settled_value(history), identity_key) &&
+      !settled_value(change)
+    );
+  } catch {
+    return false;
+  }
 }
 
 export async function is_first_contact_unconfirmed(

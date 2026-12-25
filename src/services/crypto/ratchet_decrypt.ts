@@ -182,6 +182,13 @@ import {
 import { fingerprint_from_hex } from "./handshake_keys/bundle_signing";
 import { opened_below_handshake_floor } from "./handshake_version_memory";
 import { note_persistent_downgrade } from "./handshake_keys/downgrade_marker";
+import {
+  is_weak_bootstrap_session,
+  note_reopened_sender,
+  opened_sender_status,
+  reopen_cleared_sender,
+  type ReopenedSender,
+} from "./first_contact_notice";
 import { discard_opening_one_time_prekey } from "./opening_prekey";
 import {
   published_owner_fingerprint,
@@ -192,6 +199,7 @@ import {
   opening_key_standing,
   type OpeningStanding,
   account_bound_floor_key,
+  is_own_identity_key,
   is_unbound_handshake,
   opening_sets_floor,
   judge_first_opening,
@@ -451,22 +459,6 @@ async function is_first_contact(
   ).catch(() => false));
 }
 
-async function is_weak_bootstrap_session(
-  conversation_id: string,
-  opened_in?: number,
-): Promise<boolean> {
-  try {
-    const ratchet = await load_ratchet_state(conversation_id);
-
-    if (opened_in !== undefined && ratchet?.get_created_at() !== opened_in)
-      return true;
-
-    return ratchet?.is_weak_bootstrap() ?? false;
-  } catch {
-    return true;
-  }
-}
-
 type OwnerClaimStanding =
   "none" | "matched" | "outdated" | "refused" | "unknown";
 
@@ -566,7 +558,9 @@ async function settle_cached_plaintext(
   }
 
   const saved = [plaintext, dedupe_key, message_id, binding] as const;
+  let reopened: ReopenedSender | null = null;
 
+  await reopen_cleared_sender(...saved, sender_email);
   if (
     is_unconfirmed_sender_plaintext(plaintext, dedupe_key) &&
     !is_unauthenticated_plaintext(plaintext, dedupe_key) &&
@@ -577,6 +571,10 @@ async function settle_cached_plaintext(
       judged_key
         ? sender_continuity(our_email, sender_email, judged_key, vault, true)
         : "changed";
+    const weak = await is_weak_bootstrap_session(
+      binding.conversation_id,
+      opening?.weak_session,
+    );
     let continuity = await judge();
     let checked = false;
 
@@ -586,13 +584,16 @@ async function settle_cached_plaintext(
       continuity = checked ? await judge() : "unreadable";
     }
 
+    if (judged_key) {
+      const identity_key = judged_key;
+
+      reopened = { sender_email, sent_at, continuity, identity_key, weak };
+    }
+
     if (
       continuity === "known" &&
       judged_key &&
-      !(await is_weak_bootstrap_session(
-        binding.conversation_id,
-        opening?.weak_session,
-      )) &&
+      !weak &&
       !(await is_first_contact_unconfirmed(
         sender_email.trim().toLowerCase(),
         judged_key,
@@ -626,7 +627,7 @@ async function settle_cached_plaintext(
   }
 
   if (is_unconfirmed_sender_plaintext(plaintext, dedupe_key)) {
-    note_message_sender_identity(message_id ?? dedupe_key);
+    await note_reopened_sender(message_id ?? dedupe_key, reopened, data);
   }
 
   return { plaintext, error: null };
@@ -738,6 +739,7 @@ async function attempt_ratchet_decrypt(
         vault,
         attributed,
       );
+      const opened_continuity = continuity;
 
       if (
         continuity === "changed" &&
@@ -848,17 +850,26 @@ async function attempt_ratchet_decrypt(
         );
       }
 
-      if (unauthenticated || unconfirmed_sender) {
-        record_message_sender_identity(
-          message_id ?? dedupe_key ?? "",
-          "unverified",
-        );
-      } else {
-        record_message_sender_identity(
-          message_id ?? dedupe_key ?? "",
-          sender_status,
-        );
-      }
+      const shown_status = await opened_sender_status({
+        message_key: message_id ?? dedupe_key,
+        sender_email,
+        identity_key,
+        sender_status,
+        unauthenticated,
+        unconfirmed_sender,
+        attributed,
+        first_contact,
+        continuity: opened_continuity,
+        standing,
+        sent_at,
+        data,
+        decrypted,
+      });
+
+      record_message_sender_identity(
+        message_id ?? dedupe_key ?? "",
+        shown_status,
+      );
 
       if (dedupe_key && unauthenticated) {
         await set_cached_ratchet_plaintext(
@@ -1077,18 +1088,6 @@ export async function decrypt_ratchet_message(
 
 function key_set_fingerprint(keys: RatchetKeySet): string {
   return `${keys.ratchet_identity_public}:${keys.ratchet_signed_prekey_public}:${keys.ratchet_pq_identity_public ?? ""}`;
-}
-
-function is_own_identity_key(
-  vault: EncryptedVault,
-  identity_key: string | undefined,
-): boolean {
-  if (!identity_key) return false;
-  if (vault.ratchet_identity_public === identity_key) return true;
-
-  return (vault.ratchet_previous_keys ?? []).some(
-    (previous) => previous.ratchet_identity_public === identity_key,
-  );
 }
 
 function receiver_key_sets(

@@ -23,6 +23,8 @@ import type { DirectoryEntry } from "./address_identity_directory";
 import { is_entry_signed_by_owner } from "./address_entry_owner_binding";
 import { verify_address_entry } from "./address_identity_entry";
 import { base64_to_array } from "./base64";
+import { open_contact } from "./contact_entries";
+import { received_key_fingerprints } from "./first_contact_comparison";
 import { compute_hash } from "./key_manager_core";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
 import {
@@ -109,22 +111,32 @@ async function is_account_identity_bound(
   return verification.verdict === "verified";
 }
 
-export async function is_pinned_identity_bound_to_owner(
-  raw_email: string,
+export type PinnedIdentityCheck =
+  | { bound: false }
+  | {
+      bound: true;
+      pin_fingerprint: string | null;
+      received_fingerprint?: string;
+    };
+
+const NOT_BOUND: PinnedIdentityCheck = { bound: false };
+
+async function received_fingerprints(email: string): Promise<string[]> {
+  const slot = await open_contact(email);
+
+  if (!slot) throw new Error("contact records are not available");
+
+  return received_key_fingerprints(slot);
+}
+
+async function is_identity_bound(
+  email: string,
+  username: string,
   contact_fingerprint: string,
   unpinned_key: string | null,
+  identity: string,
 ): Promise<boolean> {
-  const email = raw_email.trim().toLowerCase();
-  const username = extract_username_from_email(email);
-
-  if (!username) return false;
-
   try {
-    const pin = await lookup_identity_pin_record(email);
-
-    if (pin === null) return true;
-    if (pin === "unreadable") return false;
-
     const owner_public_key = await confirmed_owner_key(
       email,
       username,
@@ -134,21 +146,56 @@ export async function is_pinned_identity_bound_to_owner(
 
     if (!owner_public_key) return false;
 
+    const subject = [email, username, owner_public_key, identity] as const;
+
     return (
-      (await is_entry_bound(
-        email,
-        username,
-        owner_public_key,
-        pin.fingerprint,
-      )) ||
-      (await is_account_identity_bound(
-        email,
-        username,
-        owner_public_key,
-        pin.fingerprint,
-      ))
+      (await is_entry_bound(...subject)) ||
+      (await is_account_identity_bound(...subject))
     );
   } catch {
     return false;
   }
+}
+
+export async function check_pinned_identity(
+  raw_email: string,
+  contact_fingerprint: string,
+  unpinned_key: string | null,
+): Promise<PinnedIdentityCheck> {
+  const email = raw_email.trim().toLowerCase();
+  const username = extract_username_from_email(email);
+
+  if (!username) return NOT_BOUND;
+
+  const pin = await lookup_identity_pin_record(email).catch(
+    () => "unreadable" as const,
+  );
+
+  if (pin === "unreadable") return NOT_BOUND;
+
+  const is_bound = (identity: string) =>
+    is_identity_bound(
+      email,
+      username,
+      contact_fingerprint,
+      unpinned_key,
+      identity,
+    );
+
+  if (pin) {
+    return (await is_bound(pin.fingerprint))
+      ? { bound: true, pin_fingerprint: pin.fingerprint }
+      : NOT_BOUND;
+  }
+
+  const received = await received_fingerprints(email);
+
+  if (received.length === 0) return { bound: true, pin_fingerprint: null };
+  if (received.length > 1 || !(await is_bound(received[0]))) return NOT_BOUND;
+
+  return {
+    bound: true,
+    pin_fingerprint: null,
+    received_fingerprint: received[0],
+  };
 }

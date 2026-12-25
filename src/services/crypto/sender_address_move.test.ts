@@ -990,7 +990,7 @@ describe("mail after a sender moves to a new primary address", () => {
       expect(copies_of("moved")).toHaveLength(1);
     });
 
-    it("keeps an ordinary unconfirmed message unverified when it is reopened", async () => {
+    it("keeps an ordinary message from a new contact marked as new when it is reopened", async () => {
       const third_vault = make_vault((await generate_ratchet_keys())!);
 
       serve_account(THIRD_EMAIL, third_vault);
@@ -1006,13 +1006,13 @@ describe("mail after a sender moves to a new primary address", () => {
         read(reader_vault, SUPPORT_EMAIL, THIRD_EMAIL, envelope, "m-t");
 
       expect(await reopen()).toBe("ordinary");
-      expect(get_message_sender_identity("m-t")).toBe("unverified");
+      expect(get_message_sender_identity("m-t")).toBe("first_contact");
 
       clear_ratchet_verification_status();
 
       expect(await reopen()).toBe("ordinary");
       expect(is_unconfirmed_sender_plaintext("ordinary")).toBe(true);
-      expect(get_message_sender_identity("m-t")).toBe("unverified");
+      expect(get_message_sender_identity("m-t")).toBe("first_contact");
     });
 
     it("shows no mark when a message from a confirmed sender is reopened", async () => {
@@ -1032,7 +1032,7 @@ describe("mail after a sender moves to a new primary address", () => {
         read(reader_vault, SUPPORT_EMAIL, THIRD_EMAIL, envelope, "m-t");
 
       expect(await reopen()).toBe("ordinary");
-      expect(get_message_sender_identity("m-t")).toBe("unverified");
+      expect(get_message_sender_identity("m-t")).toBe("first_contact");
       expect(
         await as_reader(() =>
           trust_recipient_keys(THIRD_EMAIL, key, null, null, false, true),
@@ -1045,6 +1045,7 @@ describe("mail after a sender moves to a new primary address", () => {
         expect(await reopen()).toBe("ordinary");
         expect(is_unconfirmed_sender_plaintext("ordinary")).toBe(false);
         expect(get_message_sender_identity("m-t")).not.toBe("unverified");
+        expect(get_message_sender_identity("m-t")).not.toBe("first_contact");
       }
     });
 

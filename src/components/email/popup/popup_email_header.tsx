@@ -138,9 +138,10 @@ export function PopupEmailHeader({
     source_email.sender_identity,
     live_identity,
   );
-  const email = identity_kind
-    ? { ...source_email, sender_identity: identity_kind }
-    : source_email;
+  const email =
+    identity_kind === source_email.sender_identity
+      ? source_email
+      : { ...source_email, sender_identity: identity_kind };
   const [show_headers, set_show_headers] = useState(false);
   const auth = use_auth_safe();
   const recipient_labels = build_recipient_summary_labels(

@@ -11166,6 +11166,8 @@ export const id: Translations = {
       "Pesan ke {{email}} tidak lagi memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
     repeated_delivery:
       "Pesan ini tiba lebih dari satu kali. Jika Anda tidak mengharapkan salinan kedua, konfirmasikan dengan pengirim melalui cara lain.",
+    sender_identity_first_contact:
+      "Anda belum membandingkan nomor keamanan dengan pengirim ini. Untuk memastikan siapa yang mengirim pesan ini, bandingkan nomor keamanan dengan mereka.",
     sender_identity_unverified:
       "Pesan ini tidak dapat diverifikasi berasal dari pengirim ini. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
     sender_identity_mismatch:

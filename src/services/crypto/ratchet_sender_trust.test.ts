@@ -32,7 +32,10 @@ const h = vi.hoisted(() => ({
   directory: new Map<string, unknown>(),
   history_complete: true,
   store: new Map<string, unknown>(),
-  cache: new Map<string, { plaintext: string; sender_key: string | null }>(),
+  cache: new Map<
+    string,
+    { plaintext: string; sender_key: string | null; unconfirmed: boolean }
+  >(),
   binding: "verified" as "verified" | "tampered" | "legacy",
   owner_key: null as string | null,
   owner_pin: null as { fingerprint: string; conflict: boolean } | null,
@@ -52,16 +55,13 @@ vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
   }),
 }));
 
-vi.mock(
-  "@/services/crypto/ratchet_identity_pin",
-  async (import_original) => ({
-    ...(await import_original<
-      typeof import("@/services/crypto/ratchet_identity_pin")
-    >()),
-    lookup_owner_key_pin: vi.fn(async () => h.owner_pin),
-    check_owner_key_pin: vi.fn(async () => h.owner_check),
-  }),
-);
+vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/ratchet_identity_pin")
+  >()),
+  lookup_owner_key_pin: vi.fn(async () => h.owner_pin),
+  check_owner_key_pin: vi.fn(async () => h.owner_check),
+}));
 
 vi.mock("@/services/crypto/vault_cas_write", async (import_original) => {
   const original =
@@ -73,7 +73,10 @@ vi.mock("@/services/crypto/vault_cas_write", async (import_original) => {
     ...original,
     write_vault_merged: vi.fn(
       async (request: Parameters<typeof original.write_vault_merged>[0]) => {
-        if (!h.vault || other_fields(request.next) !== other_fields(request.base)) {
+        if (
+          !h.vault ||
+          other_fields(request.next) !== other_fields(request.base)
+        ) {
           return original.write_vault_merged(request);
         }
 
@@ -127,7 +130,10 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
       : undefined;
   }),
   encrypted_set: vi.fn(async (key: string, value: unknown) => {
-    if (h.fail_first_contact_write && key.startsWith("ratchet_first_contact_")) {
+    if (
+      h.fail_first_contact_write &&
+      key.startsWith("ratchet_first_contact_")
+    ) {
       throw new Error("write failed");
     }
 
@@ -140,9 +146,15 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 
 vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
   get_authenticated_ratchet_plaintext: vi.fn(async () => null),
-  get_cached_ratchet_plaintext: vi.fn(
-    async (key: string) => h.cache.get(key)?.plaintext ?? null,
-  ),
+  get_cached_ratchet_plaintext: vi.fn(async (key: string) => {
+    const entry = h.cache.get(key);
+
+    if (entry?.unconfirmed) {
+      mark_unconfirmed_sender_plaintext(entry.plaintext, key);
+    }
+
+    return entry?.plaintext ?? null;
+  }),
   get_cached_ratchet_delivery: vi.fn(async () => null),
   get_cached_ratchet_position: vi.fn(async () => null),
   get_cached_ratchet_sender_key: vi.fn(
@@ -154,10 +166,14 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
       plaintext: string,
       _unauthenticated?: boolean,
       _binding?: unknown,
-      _unconfirmed?: boolean,
+      unconfirmed?: boolean,
       sender_key?: string,
     ) => {
-      h.cache.set(key, { plaintext, sender_key: sender_key ?? null });
+      h.cache.set(key, {
+        plaintext,
+        sender_key: sender_key ?? null,
+        unconfirmed: unconfirmed === true,
+      });
     },
   ),
   read_cached_opening: vi.fn(async () => null),
@@ -240,22 +256,32 @@ import {
   parse_ratchet_envelope,
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
+import { mail_item_provenance } from "@/services/calendar/invite_store";
 import { flush_bootstrap_replay } from "@/services/crypto/bootstrap_replay_sync";
 import {
   authenticate_sender_identity,
   clear_sender_identity_authentication_cache,
+  has_received_sender_identity,
 } from "@/services/crypto/sender_identity_authentication";
 import {
   MAX_REMEMBERED_IDENTITIES,
   first_contact_standing,
+  lookup_identity_pin_record,
   note_first_contact_identity,
   trust_recipient_keys,
 } from "@/services/crypto/ratchet_identity_pin";
+import {
+  open_contact,
+  with_contact_lock,
+} from "@/services/crypto/contact_entries";
+import { reopen_first_contact_in_lock } from "@/services/crypto/first_contact_comparison";
+import { note_hand_verified_pin_in_lock } from "@/services/crypto/sender_history_source";
 import {
   clear_ratchet_verification_status,
   get_message_sender_identity,
   is_trusted_ratchet_plaintext,
   is_unconfirmed_sender_plaintext,
+  mark_unconfirmed_sender_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
 
 const SENDER = "davidw@astermail.org";
@@ -521,26 +547,51 @@ describe("sender trust for ratchet mail", () => {
     return {
       status: get_message_sender_identity("m2"),
       trusted: is_trusted_ratchet_plaintext(body),
+      received_version:
+        parse_ratchet_envelope(envelope)!.recipients[RECIPIENT].x3dh_v,
     };
   }
 
-  it("shows a first contact as unverified", async () => {
+  it("shows a first contact as a new sender without trusting it", async () => {
     const { first_status, first_trusted } = await establish();
 
-    expect(first_status).toBe("unverified");
+    expect(first_status).toBe("first_contact");
     expect(first_trusted).toBe(false);
   });
 
-  it("keeps a first contact unverified when it is shown again", async () => {
+  it("keeps a first contact as a new sender when it is shown again", async () => {
     const { first, receiver_vault, receiver_store } = await establish();
 
     restore(receiver_store);
     expect(await receive(first, receiver_vault, "m1")).toBe("first");
-    expect(get_message_sender_identity("m1")).toBe("unverified");
+    expect(get_message_sender_identity("m1")).toBe("first_contact");
     expect(is_trusted_ratchet_plaintext("first")).toBe(false);
 
     expect(await receive(first, receiver_vault, "m1")).toBe("first");
-    expect(get_message_sender_identity("m1")).toBe("unverified");
+    expect(get_message_sender_identity("m1")).toBe("first_contact");
+  });
+
+  it("does not trust an invite in a saved message from a new sender after a restart", async () => {
+    const { first, receiver_vault, receiver_store } = await establish();
+
+    restore(receiver_store);
+    clear_ratchet_verification_status();
+    clear_sender_identity_authentication_cache();
+    expect(await receive(first, receiver_vault, "m1")).toBe("first");
+
+    const sender_identity = get_message_sender_identity("m1");
+
+    expect(sender_identity).toBe("first_contact");
+    expect(
+      mail_item_provenance(
+        {
+          item_type: "received",
+          is_external: false,
+          created_at: "2026-09-05T00:00:00Z",
+        },
+        sender_identity,
+      ).trusted,
+    ).toBe(false);
   });
 
   it("verifies a first contact once the user confirms the sender", async () => {
@@ -563,14 +614,78 @@ describe("sender trust for ratchet mail", () => {
     expect(is_trusted_ratchet_plaintext("first")).toBe(true);
   });
 
-  it("shows the first reply to mail you sent first as unverified", async () => {
+  async function compare_sender(receiver_vault: EncryptedVault) {
+    h.vault = receiver_vault;
+
+    const pin = await lookup_identity_pin_record(SENDER);
+    const slot = await open_contact(SENDER);
+
+    if (!pin || pin === "unreadable" || !slot) throw new Error("no pin");
+
+    await with_contact_lock(slot, () =>
+      note_hand_verified_pin_in_lock(SENDER, slot, pin.fingerprint),
+    );
+
+    return slot;
+  }
+
+  it("verifies a reopened first message after the safety number was compared", async () => {
+    const { first, receiver_vault, receiver_store, first_status } =
+      await establish();
+
+    expect(first_status).toBe("first_contact");
+
+    restore(receiver_store);
+    await compare_sender(receiver_vault);
+
+    expect(await receive(first, receiver_vault, "m1")).toBe("first");
+    expect(get_message_sender_identity("m1")).toBe("verified");
+    expect(is_trusted_ratchet_plaintext("first")).toBe(true);
+  });
+
+  it("shows the sender as new again after the comparison is cleared", async () => {
+    const { first, receiver_vault, receiver_store } = await establish();
+
+    restore(receiver_store);
+
+    const slot = await compare_sender(receiver_vault);
+
+    await with_contact_lock(slot, () =>
+      reopen_first_contact_in_lock(SENDER, slot),
+    );
+
+    expect(await receive(first, receiver_vault, "m1")).toBe("first");
+    expect(get_message_sender_identity("m1")).toBe("first_contact");
+    expect(is_trusted_ratchet_plaintext("first")).toBe(false);
+  });
+
+  it("shows a message opened after the comparison as new again once it is cleared", async () => {
+    const { first, receiver_vault, receiver_store } = await establish();
+
+    restore(receiver_store);
+
+    const slot = await compare_sender(receiver_vault);
+
+    expect(await receive(first, receiver_vault, "m1")).toBe("first");
+    expect(get_message_sender_identity("m1")).toBe("verified");
+
+    await with_contact_lock(slot, () =>
+      reopen_first_contact_in_lock(SENDER, slot),
+    );
+
+    expect(await receive(first, receiver_vault, "m1")).toBe("first");
+    expect(get_message_sender_identity("m1")).toBe("first_contact");
+    expect(is_trusted_ratchet_plaintext("first")).toBe(false);
+  });
+
+  it("shows the first reply to mail you sent first as a new sender", async () => {
     const { reply_status, reply_trusted } = await establish();
 
-    expect(reply_status).toBe("unverified");
+    expect(reply_status).toBe("first_contact");
     expect(reply_trusted).toBe(false);
   });
 
-  it("keeps a later reply unverified until the sender is confirmed", async () => {
+  it("keeps a later reply as a new sender until the sender is confirmed", async () => {
     const { receiver_vault, sender_vault, sender_store, receiver_store } =
       await establish();
 
@@ -579,7 +694,7 @@ describe("sender trust for ratchet mail", () => {
 
     restore(sender_store);
     expect(await read_reply(again, sender_vault, "r2")).toBe("again");
-    expect(get_message_sender_identity("r2")).toBe("unverified");
+    expect(get_message_sender_identity("r2")).toBe("first_contact");
     expect(is_trusted_ratchet_plaintext("again")).toBe(false);
   });
 
@@ -597,7 +712,7 @@ describe("sender trust for ratchet mail", () => {
     expect(is_trusted_ratchet_plaintext("again")).toBe(true);
   });
 
-  it("keeps a later message unverified until the sender is confirmed", async () => {
+  it("keeps a later message as a new sender until the sender is confirmed", async () => {
     const { receiver_vault, sender_vault, sender_store, receiver_store } =
       await establish();
 
@@ -606,7 +721,7 @@ describe("sender trust for ratchet mail", () => {
 
     restore(receiver_store);
     expect(await receive(next, receiver_vault, "m2")).toBe("second");
-    expect(get_message_sender_identity("m2")).toBe("unverified");
+    expect(get_message_sender_identity("m2")).toBe("first_contact");
     expect(is_trusted_ratchet_plaintext("second")).toBe(false);
   });
 
@@ -706,10 +821,10 @@ describe("sender trust for ratchet mail", () => {
     expect(session_entries()).not.toBe(before);
   });
 
-  it("keeps a new bootstrap from an unconfirmed identity unverified", async () => {
+  it("keeps a new bootstrap from an unconfirmed identity as a new sender", async () => {
     const result = await fresh_bootstrap("hybrid restart");
 
-    expect(result.status).toBe("unverified");
+    expect(result.status).toBe("first_contact");
     expect(result.trusted).toBe(false);
   });
 
@@ -759,9 +874,12 @@ describe("sender trust for ratchet mail", () => {
   });
 
   it("shows a classical bootstrap from a post-quantum peer as unverified", async () => {
-    const result = await fresh_bootstrap("classical restart", ({ receiver_vault }) => {
-      publish("hello", receiver_vault, { pq_kem_public_key: null });
-    });
+    const result = await fresh_bootstrap(
+      "classical restart",
+      ({ receiver_vault }) => {
+        publish("hello", receiver_vault, { pq_kem_public_key: null });
+      },
+    );
 
     expect(result.status).toBe("unverified");
     expect(result.trusted).toBe(false);
@@ -802,13 +920,106 @@ describe("sender trust for ratchet mail", () => {
   it("shows a bootstrap below the remembered handshake version as unverified", async () => {
     const result = await fresh_bootstrap(
       "older handshake",
-      ({ receiver_store }) => store_handshake_version(receiver_store, 3),
+      ({ receiver_store }) => store_handshake_version(receiver_store, 5),
       {},
     );
 
     expect(result.status).toBe("unverified");
     expect(result.trusted).toBe(false);
   });
+
+  it.each([
+    [2, 2, "first_contact"],
+    [2, 3, "unverified"],
+    [2, 4, "unverified"],
+    [3, 2, "first_contact"],
+    [3, 3, "first_contact"],
+    [3, 4, "first_contact"],
+    [3, 5, "unverified"],
+  ])(
+    "judges a new bootstrap received with version %i while version %i is remembered as %s",
+    async (received, remembered, status) => {
+      const result = await fresh_bootstrap(
+        "new bootstrap",
+        ({ receiver_store, receiver_vault }) => {
+          store_handshake_version(receiver_store, remembered);
+          publish("hello", receiver_vault, { x3dh_max_version: received });
+        },
+        {},
+      );
+
+      expect(result.received_version).toBe(received);
+      expect(result.status).toBe(status);
+      expect(result.trusted).toBe(false);
+    },
+  );
+
+  it("shows a first contact received with version 3 as a new sender", async () => {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault, { x3dh_max_version: 3 });
+    publish("davidw", sender_vault);
+    restore(new Map());
+
+    const first = await send("first", sender_vault);
+
+    expect(parse_ratchet_envelope(first)!.recipients[RECIPIENT].x3dh_v).toBe(3);
+    restore(new Map());
+    expect(await receive(first, receiver_vault, "m1")).toBe("first");
+    expect(get_message_sender_identity("m1")).toBe("first_contact");
+    expect(is_trusted_ratchet_plaintext("first")).toBe(false);
+  });
+
+  it.each([
+    ["repeats the opening header", false],
+    ["continues the session", true],
+  ])(
+    "shows a later message that %s as unverified after the sender's key is retired",
+    async (_, continues) => {
+      const receiver_vault = make_vault((await generate_ratchet_keys())!);
+      const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+      publish("hello", receiver_vault);
+      publish("davidw", sender_vault);
+
+      const first = await send("first", sender_vault);
+      const middle = await send("middle", sender_vault);
+      const next = JSON.parse(await send("second", sender_vault));
+
+      restore(new Map());
+      expect(await receive(first, receiver_vault, "m1")).toBe("first");
+      expect(get_message_sender_identity("m1")).toBe("first_contact");
+      expect(await receive(middle, receiver_vault, "m2")).toBe("middle");
+      expect(get_message_sender_identity("m2")).toBe("first_contact");
+      expect(
+        await has_received_sender_identity(
+          SENDER,
+          sender_vault.ratchet_identity_public!,
+        ),
+      ).toBe(true);
+
+      if (continues) {
+        for (const data of Object.values(next.recipients) as Array<
+          Record<string, unknown>
+        >) {
+          delete data.ephemeral_key;
+          delete data.pq_ciphertext;
+          delete data.pq_key_id;
+          delete data.recovery;
+        }
+      }
+
+      publish("davidw", make_vault((await generate_ratchet_keys())!));
+      clear_sender_identity_authentication_cache();
+
+      expect(await receive(JSON.stringify(next), receiver_vault, "m3")).toBe(
+        "second",
+      );
+      expect(get_message_sender_identity("m3")).toBe("unverified");
+      expect(is_trusted_ratchet_plaintext("second")).toBe(false);
+    },
+  );
 
   it("keeps a first contact unverified when its record is missing", async () => {
     const { first, receiver_vault, receiver_store } = await establish();
@@ -928,7 +1139,7 @@ describe("sender trust for ratchet mail", () => {
     expect(is_trusted_ratchet_plaintext("first")).toBe(false);
   });
 
-  it("keeps an opening unverified after an unreadable message claimed the same key", async () => {
+  it("keeps an opening from a new sender untrusted after an unreadable message claimed the same key", async () => {
     const receiver_vault = make_vault((await generate_ratchet_keys())!);
     const decoy_vault = make_vault((await generate_ratchet_keys())!);
     const sender_vault = make_vault((await generate_ratchet_keys())!);
@@ -947,7 +1158,7 @@ describe("sender trust for ratchet mail", () => {
       await receive(unreadable, receiver_vault, "m0").catch(() => null),
     ).not.toBe("unreadable");
     expect(await receive(opening, receiver_vault, "m1")).toBe("opening");
-    expect(get_message_sender_identity("m1")).toBe("unverified");
+    expect(get_message_sender_identity("m1")).toBe("first_contact");
     expect(is_trusted_ratchet_plaintext("opening")).toBe(false);
   });
 
@@ -990,7 +1201,7 @@ describe("sender trust for ratchet mail", () => {
     expect(JSON.stringify(first_contact_entries())).toBe(before);
     expect(await receive(genuine, receiver_vault, "m1")).toBe("genuine");
     expect(is_unconfirmed_sender_plaintext("genuine")).toBe(true);
-    expect(get_message_sender_identity("m1")).toBe("unverified");
+    expect(get_message_sender_identity("m1")).toBe("first_contact");
     expect(is_trusted_ratchet_plaintext("genuine")).toBe(false);
     expect(
       await first_contact_standing(
@@ -1033,7 +1244,7 @@ describe("sender trust for ratchet mail", () => {
     expect(await first_contact_standing(SENDER, sender_key)).toBe("absent");
     expect(await receive(genuine, receiver_vault, "m1")).toBe("genuine");
     expect(is_unconfirmed_sender_plaintext("genuine")).toBe(true);
-    expect(get_message_sender_identity("m1")).toBe("unverified");
+    expect(get_message_sender_identity("m1")).toBe("first_contact");
     expect(await first_contact_standing(SENDER, sender_key)).toBe("pending");
   });
 });

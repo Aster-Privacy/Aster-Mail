@@ -822,6 +822,41 @@ describe("CalendarInviteCard", () => {
     ).not.toBeNull();
   });
 
+  it("does not trust an invite from a first-time sender", async () => {
+    record_message_sender_identity("mail-first-contact", "first_contact");
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-first-contact"))}
+        email_id="mail-first-contact"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).not.toBeNull();
+  });
+
+  it.each(["first_contact", "unverified"] as const)(
+    "stops trusting an open invite once its sender is recorded as %s",
+    async (status) => {
+      const view = await render(
+        <CalendarInviteCard
+          {...attached(request(`uid-late-${status}`))}
+          email_id={`mail-late-${status}`}
+        />,
+      );
+      const warning = () =>
+        view.querySelector('[data-testid="calendar-invite-unverified"]');
+
+      expect(warning()).toBeNull();
+      await act(async () => {
+        record_message_sender_identity(`mail-late-${status}`, status);
+      });
+      expect(warning()).not.toBeNull();
+    },
+  );
+
   it("keeps a trusted sender without a sender identity record", async () => {
     const view = await render(
       <CalendarInviteCard

@@ -97,8 +97,7 @@ describe("sender_trust_input", () => {
       ).warning?.kind,
     ).toBe("home_brand_name");
     expect(
-      sender_trust_input(sent, { own_addresses: [], contacts: [] })
-        .is_internal,
+      sender_trust_input(sent, { own_addresses: [], contacts: [] }).is_internal,
     ).toBe(false);
   });
 
@@ -178,7 +177,12 @@ describe("sender_trust_input", () => {
     expect(evaluate_sender_trust(legacy).auth_state).toBe("unknown");
 
     const signed = sender_trust_input(
-      { ...relayed, spf_result: "pass", dkim_result: "pass", dmarc_result: "none" },
+      {
+        ...relayed,
+        spf_result: "pass",
+        dkim_result: "pass",
+        dmarc_result: "none",
+      },
       context,
     );
 
@@ -186,7 +190,12 @@ describe("sender_trust_input", () => {
     expect(evaluate_sender_trust(signed).auth_state).not.toBe("unknown");
 
     const unsigned = sender_trust_input(
-      { ...relayed, spf_result: "pass", dkim_result: "fail", dmarc_result: "none" },
+      {
+        ...relayed,
+        spf_result: "pass",
+        dkim_result: "fail",
+        dmarc_result: "none",
+      },
       context,
     );
 
@@ -363,7 +372,7 @@ describe("sender_trust_input", () => {
       item_type: "received",
     };
 
-    for (const sender_identity of ["unverified", "mismatch"]) {
+    for (const sender_identity of ["first_contact", "unverified", "mismatch"]) {
       const result = sender_trust_input(
         { ...served, sender_identity },
         context,
@@ -375,6 +384,26 @@ describe("sender_trust_input", () => {
     }
 
     expect(sender_trust_input(served, context).sender_verified).toBe(true);
+  });
+
+  it("keeps a first message from another account free of the unverified label", () => {
+    const trust = evaluate_sender_trust(
+      sender_trust_input(
+        {
+          sender_name: "Robin",
+          sender_email: "robin@aster.me",
+          is_external: false,
+          e2e_sender_bound: true,
+          item_type: "received",
+          sender_identity: "first_contact",
+        },
+        context,
+      ),
+    );
+
+    expect(trust.auth_state).toBe("internal");
+    expect(trust.warning).toBeNull();
+    expect(trust.show_verified_badge).toBe(false);
   });
 
   it("does not treat an unconfirmed message as your own outgoing mail", () => {

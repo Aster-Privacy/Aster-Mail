@@ -1441,6 +1441,7 @@ describe("organizer and sender checks", () => {
       trusted: false,
       received_at: REPLY_AT,
     });
+    expect(mail_item_provenance(item, "first_contact").trusted).toBe(false);
     expect(mail_item_provenance(item, "verified").trusted).toBe(true);
     expect(mail_item_provenance(item, null).trusted).toBe(true);
   });
