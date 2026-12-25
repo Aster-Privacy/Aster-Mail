@@ -20,6 +20,8 @@
 //
 import {
   domain_of_form,
+  is_respelled_address,
+  is_unreadable_address,
   own_address_form,
   own_custom_domain,
 } from "./own_address_form";
@@ -619,6 +621,7 @@ async function own_address_snapshot(
 function standing_in(
   form: string,
   loaded: OwnAddressSnapshot,
+  respelled: boolean,
 ): OwnAddressStanding {
   if (
     loaded.proven.has(form) &&
@@ -629,7 +632,9 @@ function standing_in(
   if (loaded.unproven.has(form)) return "unknown";
   if (is_doubted_own_address(loaded.account_id, form)) return "unknown";
 
-  return loaded.guarded_domains.has(domain_of_form(form)) ? "unknown" : "other";
+  return !respelled && loaded.guarded_domains.has(domain_of_form(form))
+    ? "unknown"
+    : "other";
 }
 
 export async function own_address_standing(
@@ -637,7 +642,7 @@ export async function own_address_standing(
 ): Promise<OwnAddressStanding> {
   const form = own_address_form(address);
 
-  if (!form) return "other";
+  if (!form) return is_unreadable_address(address) ? "unknown" : "other";
 
   if (form === (await primary_address_form())) return "own";
 
@@ -651,9 +656,11 @@ export async function own_address_standing(
     if ((await remembered_own_addresses(account_id))?.has(form)) return "own";
   }
 
+  const respelled = is_respelled_address(address);
   const kept = standing_in(
     form,
     await own_address_snapshot(account_id, KEEP_MS),
+    respelled,
   );
 
   if (kept !== "other") return kept;
@@ -661,6 +668,7 @@ export async function own_address_standing(
   return standing_in(
     form,
     await own_address_snapshot(account_id, FRESH_FOR_MISS_MS),
+    respelled,
   );
 }
 
@@ -672,6 +680,9 @@ export async function own_address_repairable(
   if (standing !== "unknown") return standing === "own";
 
   const form = own_address_form(address);
+
+  if (!form) return false;
+
   const account_id = await current_account_id();
 
   if (!account_id || is_buried_own_address(account_id, form)) return false;

@@ -108,7 +108,9 @@ vi.mock("@/services/account_manager", () => ({
 
 vi.mock("@/services/api/keys", () => ({
   get_recipient_public_key: async () =>
-    h.served?.owner ? { data: { public_key: h.served.owner } } : { error: "x" },
+    h.served?.owner
+      ? { data: { public_key: h.served.owner } }
+      : { error: "x", code: "NOT_FOUND" },
   is_internal_email: (email: string) =>
     (email.split("@")[1] ?? "") === "astermail.org",
 }));

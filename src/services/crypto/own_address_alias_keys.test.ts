@@ -238,6 +238,7 @@ import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_ver
 import { reset_storage_name_state } from "@/services/crypto/storage_key_names";
 import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
 import {
+  own_address_standing,
   record_proven_own_addresses,
   reset_own_address_lookup,
 } from "@/services/crypto/own_address_lookup";
@@ -1615,5 +1616,103 @@ describe("own addresses the vault holds", () => {
     fresh_device();
 
     expect(await served_key_outcome("bob@astermail.org")).toEqual(OTHER);
+  });
+});
+
+describe("spellings of one address", () => {
+  const spelled = (address: string, dot: string) => {
+    const at = address.lastIndexOf("@");
+
+    return `${address.slice(0, at + 1)}${address.slice(at + 1).replace(/\./g, dot)}`;
+  };
+
+  for (const [name, address] of [
+    ["angle brackets", `<${CUSTOM}>`],
+    ["a display name", `Me <${CUSTOM}>`],
+    ["an ideographic full stop", spelled(CUSTOM, "\u3002")],
+    ["a fullwidth full stop", spelled(CUSTOM, "\uff0e")],
+  ] as const) {
+    it(`reads an own address written with ${name} as own`, async () => {
+      expect(await own_address_standing(address)).toBe("own");
+      expect(
+        await settle_sender_verification(
+          address,
+          [foreign.publicKey],
+          "verified",
+          async () => false,
+        ),
+      ).toBe("no_keys");
+    });
+  }
+
+  it("reads the account address written with a display name as own", async () => {
+    expect(await own_address_standing("Me <me@astermail.org>")).toBe("own");
+  });
+
+  it("does not call an address it cannot read someone else's", async () => {
+    expect(await own_address_standing("me@mydomain example")).toBe("unknown");
+    expect(await own_address_standing("me\uff20mydomain.example")).toBe(
+      "unknown",
+    );
+  });
+
+  it("still reads contacts and values that are not addresses as other", async () => {
+    for (const address of [
+      CONTACT,
+      `<${CONTACT}>`,
+      `Contact <${CONTACT}>`,
+      "someone+tag@elsewhere.example",
+      "someone@mail_host.elsewhere.example",
+      "",
+      "someone",
+    ]) {
+      expect(await own_address_standing(address), address).toBe("other");
+    }
+  });
+
+  it("still verifies mail from a contact written with a display name", async () => {
+    expect(
+      await settle_sender_verification(
+        `Contact <${CONTACT}>`,
+        [foreign.publicKey],
+        "verified",
+        async () => false,
+      ),
+    ).toBe("verified");
+  });
+
+  for (const [name, address] of [
+    ["a display name", "Bob <bob@mydomain.example>"],
+    ["an ideographic full stop", spelled("bob@mydomain.example", "\u3002")],
+  ] as const) {
+    it(`still verifies a contact on an own domain written with ${name} while its addresses cannot be listed`, async () => {
+      h.failing_domains = ["domain-mydomain.example"];
+
+      expect(await own_address_standing(address)).toBe("other");
+      expect(
+        await settle_sender_verification(
+          address,
+          [foreign.publicKey],
+          "verified",
+          async () => false,
+        ),
+      ).toBe("verified");
+    });
+  }
+
+  it("still reads an own address written with a display name as own while its domain cannot be listed", async () => {
+    h.failing_domains = ["domain-mydomain.example"];
+
+    expect(await own_address_standing(`Me <${CUSTOM}>`)).toBe("own");
+    expect(await own_address_standing("bob@mydomain.example")).toBe("unknown");
+  });
+
+  it("keeps a stored form unchanged when it is read again", () => {
+    for (const address of [ALIAS, CUSTOM, "me+tag@m\u00fcnchen.example"]) {
+      const form = own_address_form(address);
+
+      expect(form).not.toBe("");
+      expect(own_address_form(form)).toBe(form);
+    }
   });
 });
