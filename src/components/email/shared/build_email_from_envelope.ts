@@ -44,6 +44,7 @@ import { detect_unsubscribe_info } from "@/utils/unsubscribe_detector";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import { build_body_preview } from "@/utils/preview_text";
 import { ignore_error } from "@/lib/ignore_error";
+import { record_plain_quote_basis } from "@/services/quote_basis_store";
 import { received_reactions } from "@/services/received_reactions";
 import {
   are_fields_sealed,
@@ -63,6 +64,7 @@ import {
 import {
   carried_sender_identity,
   is_untrusted_ratchet_body,
+  plain_proof_for,
   sender_identity_field,
   type SenderIdentityNoticeKind,
 } from "@/components/email/shared/sender_identity_carry";
@@ -187,7 +189,16 @@ async function resolve_envelope_body(
       )
     : resolved_text;
 
+  const plain_proof = plain_proof_for(
+    envelope,
+    message_id,
+    resolved_text,
+    body_text,
+  );
+
   if (is_pending_decrypt_body(body_text)) {
+    record_plain_quote_basis(message_id, plain_proof);
+
     return {
       body_text,
       safe_html: undefined,
@@ -227,6 +238,7 @@ async function resolve_envelope_body(
     body_text,
     envelope.from?.email,
     message_id,
+    plain_proof,
   );
 
   body_text = pgp.body;

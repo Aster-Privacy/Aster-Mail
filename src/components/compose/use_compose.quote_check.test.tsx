@@ -138,8 +138,10 @@ import { api_client } from "@/services/api/client";
 import { set_reply_include_quoted } from "@/lib/reply_defaults";
 import {
   clear_quote_basis,
+  record_plain_quote_basis,
   record_quote_basis,
 } from "@/services/quote_basis_store";
+import { RATCHET_PENDING_SENTINEL } from "@/utils/email_crypto";
 import type { EditDraftData } from "@/components/compose/compose_shared";
 
 let root: Root;
@@ -258,6 +260,28 @@ describe("a reopened message that quotes another one", () => {
 
     expect(mocks.open_stored_message).toHaveBeenCalledWith("mail_1");
     expect(send_block()).toBe("confirm");
+  });
+
+  it("checks a message again that was not confirmed before", async () => {
+    record_plain_quote_basis("mail_1", "unread");
+    mocks.open_stored_message.mockImplementation(async () => {
+      record_plain_quote_basis("mail_1", "open");
+
+      return null;
+    });
+    await open(reopened());
+
+    expect(mocks.open_stored_message).toHaveBeenCalledWith("mail_1");
+    expect(send_block()).toBeNull();
+  });
+
+  it("stops asking once the message is confirmed", async () => {
+    record_plain_quote_basis("mail_1", "unauthenticated");
+    await open(reopened());
+    expect(send_block()).toBe("confirm");
+
+    await act(async () => record_plain_quote_basis("mail_1", "open"));
+    expect(send_block()).toBeNull();
   });
 
   it("asks for a forward", async () => {
@@ -401,6 +425,25 @@ describe("a reopened reply without its quote", () => {
       ),
     );
 
+    expect(container.textContent).toContain("mail.reply_without_quote");
+  });
+
+  it("does not add a placeholder", async () => {
+    mocks.open_stored_message.mockResolvedValue({
+      item: {},
+      envelope: { ...envelope, body_text: RATCHET_PENDING_SENTINEL },
+    });
+    await open(reopened({ message: "<p>My reply</p>" }));
+    await press("mail.include_quoted_text");
+
+    await vi.waitFor(() =>
+      expect(mocks.toast).toHaveBeenCalledWith(
+        "common.something_went_wrong",
+        "error",
+      ),
+    );
+
+    expect(container.innerHTML).not.toContain("ASTER_RATCHET_PENDING");
     expect(container.textContent).toContain("mail.reply_without_quote");
   });
 

@@ -74,6 +74,7 @@ interface ReplyBodyProps {
   include_quoted: boolean;
   set_include_quoted: (val: boolean) => void;
   quote_inlined?: boolean;
+  quote_unavailable?: boolean;
   quote_withheld?: boolean;
   quote_needs_confirmation?: boolean;
   confirm_quote?: () => void;
@@ -132,6 +133,7 @@ export function ReplyBody({
   include_quoted,
   set_include_quoted,
   quote_inlined,
+  quote_unavailable,
   quote_withheld,
   quote_needs_confirmation,
   confirm_quote,
@@ -261,6 +263,10 @@ export function ReplyBody({
             `}</style>
           </div>
         </div>
+      )}
+
+      {!is_minimized && quote_unavailable && (
+        <QuoteCheckRow message={t("common.unable_to_decrypt")} />
       )}
 
       {!is_minimized && original_body && quote_withheld && (

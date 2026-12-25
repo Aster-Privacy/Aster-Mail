@@ -61,13 +61,14 @@ import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelop
 import {
   carried_sender_identity,
   is_unbound_envelope,
+  plain_proof_for,
   sender_identity_field,
   stronger_sender_identity,
 } from "@/components/email/shared/sender_identity_carry";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { is_html_content } from "@/lib/html_text";
 import { HASH_ALG } from "@/services/crypto/constants";
-import { record_quote_basis } from "@/services/quote_basis_store";
+import { record_plain_quote_basis } from "@/services/quote_basis_store";
 import {
   try_extract_mime_body,
   RATCHET_UNDECRYPTABLE_SENTINEL,
@@ -386,6 +387,7 @@ async function decode_thread_envelope(
   const quoted_html_pgp =
     body_content !== resolved_text &&
     is_quoted_inbound_pgp(resolved_text, body_content);
+  const stored_body = body_content;
   let body_decrypted = false;
   let e2e_verified = false;
   let ratchet_sealed = false;
@@ -447,11 +449,19 @@ async function decode_thread_envelope(
 
   let pgp_unresolved = false;
 
+  const plain_proof = plain_proof_for(
+    envelope,
+    msg.id,
+    stored_body,
+    body_content,
+  );
+
   if (!quoted_html_pgp && has_inbound_pgp_block(body_content)) {
     const resolved = await resolve_inbound_pgp_body(
       body_content,
       envelope.from?.email,
       msg.id,
+      plain_proof,
     );
 
     body_content = resolved.body;
@@ -464,7 +474,7 @@ async function decode_thread_envelope(
       pgp_content_tag = resolved.decrypted_content_tag;
     }
   } else {
-    record_quote_basis(msg.id, { kind: "open" });
+    record_plain_quote_basis(msg.id, plain_proof);
   }
 
   const password_protected = is_password_protected_body(body_content);
@@ -985,6 +995,7 @@ export async function fetch_and_decrypt_virtual_group(
     const quoted_html_pgp =
       body_content !== resolved_text &&
       is_quoted_inbound_pgp(resolved_text, body_content);
+    const stored_body = body_content;
     let body_decrypted = false;
     let e2e_verified = false;
     let ratchet_sealed = false;
@@ -1044,11 +1055,19 @@ export async function fetch_and_decrypt_virtual_group(
       }
     }
 
+    const plain_proof = plain_proof_for(
+      envelope,
+      item.id,
+      stored_body,
+      body_content,
+    );
+
     if (!quoted_html_pgp && has_inbound_pgp_block(body_content)) {
       const resolved = await resolve_inbound_pgp_body(
         body_content,
         envelope.from?.email,
         item.id,
+        plain_proof,
       );
 
       body_content = resolved.body;
@@ -1060,7 +1079,7 @@ export async function fetch_and_decrypt_virtual_group(
         pgp_content_tag = resolved.decrypted_content_tag;
       }
     } else {
-      record_quote_basis(item.id, { kind: "open" });
+      record_plain_quote_basis(item.id, plain_proof);
     }
 
     const password_protected = is_password_protected_body(body_content);

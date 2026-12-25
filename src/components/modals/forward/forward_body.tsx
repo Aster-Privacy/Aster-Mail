@@ -93,6 +93,7 @@ interface ForwardBodyProps {
   handle_template_select: (content: string) => void;
   on_discard?: () => void;
   source_email_id?: string;
+  quote_unavailable?: boolean;
   quote_withheld?: boolean;
   withheld_attachment_names?: string[];
   quote_needs_confirmation?: boolean;
@@ -145,6 +146,7 @@ export function ForwardBody({
   handle_template_select,
   on_discard,
   source_email_id,
+  quote_unavailable,
   quote_withheld,
   withheld_attachment_names = [],
   quote_needs_confirmation,
@@ -286,6 +288,10 @@ export function ForwardBody({
             `}</style>
           </div>
         </div>
+      )}
+
+      {!is_minimized && quote_unavailable && (
+        <QuoteCheckRow message={t("common.unable_to_decrypt")} />
       )}
 
       {!is_minimized && quote_withheld && include_quote && (

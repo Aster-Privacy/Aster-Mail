@@ -161,6 +161,7 @@ import {
   mark_body_shown,
   record_quote_basis,
 } from "@/services/quote_basis_store";
+import { RATCHET_PENDING_SENTINEL } from "@/utils/email_crypto";
 import {
   settle_quote_choice,
   subscribe_quote_choice,
@@ -269,5 +270,26 @@ describe("mobile reply and forward text", () => {
 
     expect(forward_source_to_load({ ...left_out, id: "" })).toBeUndefined();
     expect(forward_source_to_load({ ...included, id: "" })).toBe("a");
+  });
+
+  it("never quotes a message that did not open", async () => {
+    const unopened = {
+      ...message("a"),
+      body: RATCHET_PENDING_SENTINEL,
+    } as DecryptedThreadMessage;
+
+    answer = "include";
+    await act(async () => current.dispatch_compose(unopened, "reply"));
+    expect(asked).not.toHaveBeenCalled();
+    await act(async () => current.dispatch_compose(unopened, "forward"));
+
+    expect(composed).toHaveLength(2);
+    for (const entry of composed) {
+      expect(entry).not.toContain("ASTER_RATCHET_PENDING");
+    }
+    expect(composed[0]).not.toContain("aster_quote");
+    expect(
+      forward_source_to_load({ ...JSON.parse(composed[1]), id: "" }),
+    ).toBe("a");
   });
 });

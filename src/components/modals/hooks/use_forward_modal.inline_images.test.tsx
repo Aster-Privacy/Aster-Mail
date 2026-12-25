@@ -27,8 +27,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { api_client } from "@/services/api/client";
 import {
   clear_quote_basis,
+  record_plain_quote_basis,
   record_quote_basis,
 } from "@/services/quote_basis_store";
+import { RATCHET_PENDING_SENTINEL } from "@/utils/email_crypto";
 import { seed_known_preferences } from "@/tests/known_preferences";
 
 const mocks = vi.hoisted(() => ({
@@ -274,6 +276,15 @@ vi.mock("@/services/crypto/inbound_attachment_keys", () => ({
 }));
 
 vi.mock("@/lib/ignore_error", () => ({ ignore_error: () => undefined }));
+
+const open_stored_message = vi.hoisted(() => vi.fn());
+
+vi.mock("@/services/forward_as_attachment", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/forward_as_attachment")
+  >()),
+  open_stored_message,
+}));
 
 vi.mock("@/services/api/attachments", () => ({
   list_attachments: () =>
@@ -573,5 +584,76 @@ describe("forwarding a message whose text is left out", () => {
     });
 
     expect(latest.attachments).toEqual([]);
+  });
+
+  it("sends the files when the text did not open", async () => {
+    clear_quote_basis();
+    record_plain_quote_basis("mail_1", "unread");
+    open_stored_message.mockReset();
+    open_stored_message.mockResolvedValue(null);
+    await open_forward(RATCHET_PENDING_SENTINEL);
+    expect(latest.quote_withheld).toBe(true);
+    await include();
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+
+    expect(latest.quote_unavailable).toBe(true);
+    expect(latest.attachments).toHaveLength(2);
+    expect(latest.get_forward_content()).not.toContain(
+      "ASTER_RATCHET_PENDING",
+    );
+    await address_and_send();
+    expect(mocks.send_forward).not.toHaveBeenCalled();
+    await act(async () => latest.confirm_quote());
+    await act(async () => {
+      await latest.handle_forward();
+    });
+
+    expect(mocks.send_forward).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(mocks.send_forward.mock.calls[0][0])).not.toContain(
+      "ASTER_RATCHET_PENDING",
+    );
+  });
+
+  it("adds the text to an edited forward once the message opens", async () => {
+    clear_quote_basis();
+    record_plain_quote_basis("mail_1", "unread");
+    open_stored_message.mockReset();
+    open_stored_message.mockResolvedValue(null);
+    await open_forward(RATCHET_PENDING_SENTINEL);
+    await include();
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+    await act(async () => latest.update_forward_content("<p>Edited</p>"));
+    open_stored_message.mockResolvedValue({
+      item: {},
+      envelope: { body_text: "opened later" },
+    });
+    await act(async () => record_plain_quote_basis("mail_1", "open"));
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+
+    expect(latest.quote_unavailable).toBe(false);
+    expect(latest.get_forward_content()).toContain("<p>Edited</p>");
+    expect(latest.get_forward_content()).toContain("opened later");
+  });
+
+  it("keeps edits to included text when the message is confirmed", async () => {
+    clear_quote_basis();
+    record_plain_quote_basis("mail_1", "unauthenticated");
+    await open_forward("<p>Hi</p>");
+    await include();
+    await act(async () => latest.update_forward_content("<p>Edited</p>"));
+    await act(async () => {
+      record_plain_quote_basis("mail_1", "open");
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(latest.get_forward_content()).toBe("<p>Edited</p>");
+    expect(latest.quote_withheld).toBe(false);
+    expect(latest.attachments).toHaveLength(2);
   });
 });

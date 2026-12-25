@@ -207,4 +207,10 @@ describe("forward composer attachment list", () => {
     await act(async () => button?.click());
     expect(include_quote).toHaveBeenCalledTimes(1);
   });
+
+  it("says when the original could not be opened", async () => {
+    await render_body(false, { quote_unavailable: true });
+
+    expect(container.textContent).toContain("common.unable_to_decrypt");
+  });
 });

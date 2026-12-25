@@ -68,7 +68,12 @@ const {
   clear_ratchet_verification_status,
   mark_unauthenticated_plaintext,
   mark_unconfirmed_sender_plaintext,
+  record_message_sender_identity,
 } = await import("./crypto/ratchet_verification_status");
+const { clear_quote_basis, quote_basis_for } =
+  await import("./quote_basis_store");
+const { RATCHET_PENDING_SENTINEL, RATCHET_UNDECRYPTABLE_SENTINEL } =
+  await import("@/utils/email_crypto");
 
 const RATCHET_BODY = JSON.stringify({
   type: "double_ratchet_v2",
@@ -210,5 +215,86 @@ describe("received ratchet mail encryption status in a thread", () => {
     expect(message.body).toContain("Recovered copy");
     expect(message.e2e_verified).toBe(false);
     expect(message.e2e_sender_bound).toBe(false);
+  });
+});
+
+describe.each([
+  ["a thread", thread_message],
+  ["a grouped conversation", group_message],
+])("whether a reply can quote a message in %s", (_place, open_message) => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clear_thread_decrypt_cache();
+    clear_ratchet_verification_status();
+    clear_quote_basis();
+    envelope_mocks.decrypt_mail_envelope.mockResolvedValue(ratchet_envelope());
+    ratchet_mocks.parse_ratchet_envelope.mockImplementation((body) =>
+      body === RATCHET_BODY ? { version: "double_ratchet_v2" } : null,
+    );
+  });
+
+  it("quotes a known sender", async () => {
+    ratchet_mocks.decrypt_ratchet_message.mockResolvedValue("Known text");
+    await open_message("known");
+
+    expect(quote_basis_for("known")).toEqual({ kind: "open" });
+  });
+
+  it("quotes the first message of a new sender", async () => {
+    ratchet_mocks.decrypt_ratchet_message.mockImplementation(async () => {
+      mark_unconfirmed_sender_plaintext("New text", "new");
+      record_message_sender_identity("new", "first_contact");
+
+      return "New text";
+    });
+    await open_message("new");
+
+    expect(quote_basis_for("new")).toEqual({ kind: "open" });
+  });
+
+  it("does not quote text that only a recovery copy provides", async () => {
+    ratchet_mocks.decrypt_ratchet_message.mockImplementation(async () => {
+      mark_unauthenticated_plaintext("Recovered text", "recovered");
+
+      return "Recovered text";
+    });
+    await open_message("recovered");
+
+    expect(quote_basis_for("recovered")).toEqual({ kind: "unproven" });
+  });
+
+  it("does not quote a sender that is not confirmed", async () => {
+    ratchet_mocks.decrypt_ratchet_message.mockImplementation(async () => {
+      record_message_sender_identity("unsure", "unverified");
+
+      return "Unsure text";
+    });
+    await open_message("unsure");
+
+    expect(quote_basis_for("unsure")).toEqual({ kind: "unproven" });
+  });
+
+  it.each([
+    ["pending", RATCHET_PENDING_SENTINEL],
+    ["unreadable", RATCHET_UNDECRYPTABLE_SENTINEL],
+  ])("quotes a %s message once it opens", async (id, placeholder) => {
+    ratchet_mocks.decrypt_ratchet_message.mockResolvedValue(placeholder);
+    await open_message(id);
+    expect(quote_basis_for(id)).toEqual({ kind: "unproven" });
+
+    ratchet_mocks.decrypt_ratchet_message.mockResolvedValue("Opened text");
+    clear_thread_decrypt_cache();
+    await open_message(id);
+    expect(quote_basis_for(id)).toEqual({ kind: "open" });
+  });
+
+  it("quotes a stored copy that is not encrypted twice", async () => {
+    envelope_mocks.decrypt_mail_envelope.mockResolvedValue({
+      ...ratchet_envelope(),
+      body_text: "My own copy",
+    });
+    await open_message("own-copy");
+
+    expect(quote_basis_for("own-copy")).toEqual({ kind: "open" });
   });
 });

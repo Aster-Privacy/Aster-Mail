@@ -226,6 +226,7 @@ export function ForwardModal({
               confirm_quote={modal.confirm_quote}
               include_quote={modal.include_quote}
               quote_needs_confirmation={modal.quote_needs_confirmation}
+              quote_unavailable={modal.quote_unavailable}
               quote_withheld={modal.quote_withheld}
               source_email_id={original_mail_id}
               t={modal.t}

@@ -31,6 +31,7 @@ import {
 } from "react";
 
 import { UseReplyModalProps } from "./reply_modal_types";
+import { use_quotable_original } from "./use_quotable_original";
 import { use_quote_consent } from "./use_quote_consent";
 
 import { use_draggable_modal } from "@/hooks/use_draggable_modal";
@@ -161,7 +162,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     quote_sender_name,
     quote_sender_email,
     original_subject,
-    original_body,
+    original_body: received_body,
     original_timestamp,
     original_cc,
     original_to,
@@ -565,6 +566,8 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     };
   }, [inputs, recipients]);
 
+  const { body: original_body, is_unavailable: is_original_unavailable } =
+    use_quotable_original(received_body, original_email_id, is_open);
   const {
     is_restricted: is_quote_restricted,
     allowed_by_default: is_quote_allowed_by_default,
@@ -580,11 +583,17 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     [recipients],
   );
   const include_quoted =
-    quote_choice === null
+    !is_original_unavailable &&
+    (quote_choice === null
       ? quote_default && is_quote_allowed_by_default(all_recipients)
-      : quote_choice && may_send_quote(all_recipients);
+      : quote_choice && may_send_quote(all_recipients));
+  const quote_unavailable =
+    is_original_unavailable &&
+    !quote_inlined &&
+    (quote_choice ?? quote_default);
   const quote_withheld =
     is_quote_restricted &&
+    !is_original_unavailable &&
     !include_quoted &&
     !quote_inlined &&
     (quote_choice ?? quote_default);
@@ -1512,6 +1521,8 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     include_quoted,
     set_include_quoted,
     quote_inlined,
+    original_body,
+    quote_unavailable,
     quote_withheld,
     quote_needs_confirmation,
     confirm_quote,

@@ -28,8 +28,10 @@ import { build_photo, exif_segment } from "@/lib/__fixtures__/jpeg_photo";
 import {
   clear_quote_basis,
   mark_body_shown,
+  record_plain_quote_basis,
   record_quote_basis,
 } from "@/services/quote_basis_store";
+import { RATCHET_PENDING_SENTINEL } from "@/utils/email_crypto";
 import { seed_known_preferences } from "@/tests/known_preferences";
 
 const mocks = vi.hoisted(() => ({
@@ -325,6 +327,15 @@ vi.mock("@/services/crypto/attachment_crypto", () => ({
 }));
 
 vi.mock("@/lib/ignore_error", () => ({ ignore_error: () => undefined }));
+
+const open_stored_message = vi.hoisted(() => vi.fn());
+
+vi.mock("@/services/forward_as_attachment", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/forward_as_attachment")
+  >()),
+  open_stored_message,
+}));
 
 const { use_reply_modal } = await import("./use_reply_modal");
 const { store_pending_send_payload } = await import("@/hooks/use_undo_send");
@@ -1104,6 +1115,83 @@ describe("reply modal drafts around a send", () => {
     expect(mocks.send_reply.mock.calls[0][0].message).not.toContain(
       "older text",
     );
+  });
+
+  async function settle_original() {
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+  }
+
+  it("quotes a message once it is confirmed", async () => {
+    clear_quote_basis();
+    record_plain_quote_basis("email_1", "unauthenticated");
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(base_props());
+    await type_reply("Sounds good");
+    expect(latest!.quote_withheld).toBe(true);
+
+    await act(async () => record_plain_quote_basis("email_1", "open"));
+    expect(latest!.quote_withheld).toBe(false);
+    expect(latest!.include_quoted).toBe(true);
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    expect(mocks.send_reply.mock.calls[0][0].message).toContain("older text");
+  });
+
+  it("keeps text the person added when the message is confirmed", async () => {
+    clear_quote_basis();
+    record_plain_quote_basis("email_1", "unauthenticated");
+    await render_hook(base_props());
+    await act(async () => latest!.set_include_quoted(true));
+    expect(latest!.include_quoted).toBe(true);
+
+    await act(async () => record_plain_quote_basis("email_1", "open"));
+    expect(latest!.include_quoted).toBe(true);
+    expect(latest!.quote_withheld).toBe(false);
+  });
+
+  it("never quotes the placeholder of a message that did not open", async () => {
+    clear_quote_basis();
+    record_plain_quote_basis("email_1", "unread");
+    open_stored_message.mockReset();
+    open_stored_message.mockResolvedValue(null);
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(base_props({ original_body: RATCHET_PENDING_SENTINEL }));
+    await settle_original();
+    await type_reply("Sounds good");
+    expect(latest!.quote_unavailable).toBe(true);
+    await act(async () => latest!.set_include_quoted(true));
+    expect(latest!.include_quoted).toBe(false);
+
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+    expect(mocks.send_reply.mock.calls[0][0].message).not.toContain(
+      "ASTER_RATCHET_PENDING",
+    );
+  });
+
+  it("loads the original once the message opens", async () => {
+    clear_quote_basis();
+    record_plain_quote_basis("email_1", "unread");
+    open_stored_message.mockReset();
+    open_stored_message.mockResolvedValue(null);
+    await render_hook(base_props({ original_body: RATCHET_PENDING_SENTINEL }));
+    await settle_original();
+    expect(latest!.quote_unavailable).toBe(true);
+
+    open_stored_message.mockResolvedValue({
+      item: {},
+      envelope: { body_text: "opened later" },
+    });
+    await act(async () => record_plain_quote_basis("email_1", "open"));
+    await settle_original();
+    expect(latest!.quote_unavailable).toBe(false);
+    expect(latest!.include_quoted).toBe(true);
+    expect(latest!.original_body).toBe("opened later");
   });
 
   it("quotes an encrypted message only while its signer is the one recipient", async () => {

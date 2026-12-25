@@ -24,13 +24,19 @@ import type { quote_basis } from "@/lib/reply_quote";
 
 import { live_account_id } from "@/services/compose_owner";
 
+export type quote_basis_stage = "unread" | "unauthenticated";
+
+export type plain_quote_proof = "open" | quote_basis_stage;
+
 interface stored_basis {
   basis: quote_basis;
   content_tag?: string;
+  stage?: quote_basis_stage;
 }
 
 export interface quote_basis_details {
   content_tag?: string;
+  stage?: quote_basis_stage;
   sender_checked?: boolean;
 }
 
@@ -58,7 +64,13 @@ function merged_basis(
   next: stored_basis,
   sender_checked: boolean,
 ): stored_basis {
-  if (!existing || existing.basis.kind === "open") return next;
+  if (!existing) return next;
+  if (existing.basis.kind === "open") {
+    return next.stage === "unread" ? existing : next;
+  }
+  if (existing.stage) {
+    return next.stage === "unread" ? existing : next;
+  }
   if (existing.basis.kind === "unproven") {
     return next.basis.kind === "pgp" ? next : existing;
   }
@@ -77,14 +89,14 @@ function merged_basis(
 export function record_quote_basis(
   mail_item_id: string | undefined,
   basis: quote_basis,
-  { content_tag, sender_checked = false }: quote_basis_details = {},
+  { content_tag, stage, sender_checked = false }: quote_basis_details = {},
 ): void {
   if (!mail_item_id) return;
 
   const existing = bases.get(mail_item_id);
   const merged = merged_basis(
     existing,
-    { basis, content_tag },
+    { basis, content_tag, stage },
     sender_checked,
   );
 
@@ -103,15 +115,36 @@ export function record_quote_basis(
     basis_owners.delete(oldest);
   }
 
-  if (!existing || !same_basis(existing.basis, merged.basis)) notify();
+  if (
+    !existing ||
+    existing.stage !== merged.stage ||
+    !same_basis(existing.basis, merged.basis)
+  ) {
+    notify();
+  }
+}
+
+export function record_plain_quote_basis(
+  mail_item_id: string | undefined,
+  proof: plain_quote_proof,
+): void {
+  if (proof === "open") {
+    record_quote_basis(mail_item_id, { kind: "open" });
+
+    return;
+  }
+
+  record_quote_basis(mail_item_id, UNPROVEN, { stage: proof });
 }
 
 export function quote_basis_for(mail_item_id: string | undefined): quote_basis {
   return (mail_item_id && bases.get(mail_item_id)?.basis) || UNPROVEN;
 }
 
-export function has_quote_basis(mail_item_id: string): boolean {
-  return bases.has(mail_item_id);
+export function is_quote_basis_settled(mail_item_id: string): boolean {
+  const stored = bases.get(mail_item_id);
+
+  return !!stored && !stored.stage;
 }
 
 export function clear_quote_basis(account_id?: string): void {
@@ -136,6 +169,18 @@ function subscribe(listener: () => void): () => void {
 
 export function use_quote_basis(mail_item_id: string | undefined): quote_basis {
   const read = () => quote_basis_for(mail_item_id);
+
+  return useSyncExternalStore(subscribe, read, read);
+}
+
+export function use_quote_text_ready(
+  mail_item_id: string | undefined,
+): boolean {
+  const read = () => {
+    const stored = mail_item_id ? bases.get(mail_item_id) : undefined;
+
+    return !!stored && stored.stage !== "unread";
+  };
 
   return useSyncExternalStore(subscribe, read, read);
 }

@@ -23,8 +23,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clear_quote_basis,
   is_body_shown,
+  is_quote_basis_settled,
   mark_body_shown,
   quote_basis_for,
+  record_plain_quote_basis,
   record_quote_basis,
 } from "@/services/quote_basis_store";
 import { api_client } from "@/services/api/client";
@@ -135,5 +137,44 @@ describe("quote basis per account", () => {
 
     expect(quote_basis_for("mail_a")).toEqual({ kind: "unproven" });
     expect(quote_basis_for("mail_b")).toEqual({ kind: "unproven" });
+  });
+});
+
+describe("a message that is not confirmed yet", () => {
+  it("becomes open once it is confirmed", () => {
+    record_plain_quote_basis("mail_1", "unread");
+    expect(quote_basis_for("mail_1")).toEqual({ kind: "unproven" });
+    expect(is_quote_basis_settled("mail_1")).toBe(false);
+
+    record_plain_quote_basis("mail_1", "unauthenticated");
+    expect(quote_basis_for("mail_1")).toEqual({ kind: "unproven" });
+    expect(is_quote_basis_settled("mail_1")).toBe(false);
+
+    record_plain_quote_basis("mail_1", "open");
+    expect(quote_basis_for("mail_1")).toEqual({ kind: "open" });
+    expect(is_quote_basis_settled("mail_1")).toBe(true);
+  });
+
+  it("stays open when a later attempt cannot read it", () => {
+    record_plain_quote_basis("mail_1", "open");
+    record_plain_quote_basis("mail_1", "unread");
+
+    expect(quote_basis_for("mail_1")).toEqual({ kind: "open" });
+  });
+
+  it("follows a later verdict about the sender", () => {
+    record_plain_quote_basis("mail_1", "open");
+    record_plain_quote_basis("mail_1", "unauthenticated");
+
+    expect(quote_basis_for("mail_1")).toEqual({ kind: "unproven" });
+  });
+
+  it("does not open a message that was encrypted another way", () => {
+    record_quote_basis("mail_1", { kind: "unproven" });
+    record_plain_quote_basis("mail_1", "unread");
+    record_plain_quote_basis("mail_1", "open");
+
+    expect(quote_basis_for("mail_1")).toEqual({ kind: "unproven" });
+    expect(is_quote_basis_settled("mail_1")).toBe(true);
   });
 });

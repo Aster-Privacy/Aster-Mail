@@ -163,6 +163,7 @@ import { defer_compose_images } from "@/lib/compose_deferred_images";
 import { read_compose_editor_html } from "@/lib/editable_quoted_html";
 import { inline_email_css } from "@/lib/forward_css_inliner";
 import { visible_quote_html } from "@/lib/visible_quote";
+import { use_quotable_original } from "@/components/modals/hooks/use_quotable_original";
 import { use_quote_consent } from "@/components/modals/hooks/use_quote_consent";
 import {
   app_hour12,
@@ -414,15 +415,19 @@ export function use_forward_modal({
     is_quote_requested &&
     !quote_may_send(all_recipients);
 
+  const { body: original_body, is_unavailable: is_original_unavailable } =
+    use_quotable_original(email_body, effective_mail_id ?? undefined, is_open);
+  const quote_unavailable = is_original_unavailable && !quote_withheld;
+
   const forwarded_body = useMemo(() => {
     if (!is_open || quote_withheld) return "";
 
-    const quotable = as_quotable_html(email_body);
+    const quotable = as_quotable_html(original_body);
 
     return is_quote_restricted
       ? visible_quote_html(quotable)
       : inline_email_css(quotable);
-  }, [is_open, email_body, is_quote_restricted, quote_withheld]);
+  }, [is_open, original_body, is_quote_restricted, quote_withheld]);
 
   const confirm_quote = useCallback(
     () => confirm_quote_for(all_recipients),
@@ -470,11 +475,15 @@ export function use_forward_modal({
 
   build_forward_content_ref.current = build_forward_content;
 
-  const quote_state = !is_quote_restricted
-    ? "open"
-    : is_quote_requested
-      ? "included"
-      : "withheld";
+  const forwarded_body_ref = useRef(forwarded_body);
+
+  forwarded_body_ref.current = forwarded_body;
+
+  const quote_state = quote_withheld
+    ? "withheld"
+    : forwarded_body
+      ? "shown"
+      : "empty";
   const built_quote_state_ref = useRef(quote_state);
   const [, set_rebuild_count] = useState(0);
 
@@ -484,7 +493,10 @@ export function use_forward_modal({
     if (!is_open || !forward_content_ref.current) return;
 
     forward_content_ref.current = build_forward_content_ref.current();
-    edited_forward_content_ref.current = null;
+    edited_forward_content_ref.current =
+      quote_state !== "withheld" && edited_forward_content_ref.current !== null
+        ? edited_forward_content_ref.current + forwarded_body_ref.current
+        : null;
     set_rebuild_count((count) => count + 1);
   }, [is_open, quote_state]);
 
@@ -2007,6 +2019,7 @@ export function use_forward_modal({
     forward_content_ref,
     update_forward_content,
     get_forward_content,
+    quote_unavailable,
     quote_withheld,
     withheld_attachment_names,
     quote_needs_confirmation,

@@ -246,6 +246,23 @@ describe("ReplyBody quoted text controls", () => {
     expect(set_include_quoted).toHaveBeenCalledWith(true);
   });
 
+  it("says when the original could not be opened", () => {
+    act(() => {
+      root.render(
+        <ReplyBody
+          {...build_props({
+            original_body: "",
+            include_quoted: false,
+            quote_unavailable: true,
+          })}
+        />,
+      );
+    });
+
+    expect(container.textContent).toContain("common.unable_to_decrypt");
+    expect(find_button("mail.include_quoted_text")).toBeFalsy();
+  });
+
   it("asks for the recipients to be confirmed", () => {
     const confirm_quote = vi.fn();
 

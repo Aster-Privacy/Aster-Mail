@@ -20,8 +20,8 @@
 //
 interface QuoteCheckRowProps {
   message: string;
-  action: string;
-  on_action: () => void;
+  action?: string;
+  on_action?: () => void;
 }
 
 export function QuoteCheckRow({
@@ -38,13 +38,15 @@ export function QuoteCheckRow({
       >
         {message}
       </span>
-      <button
-        className="text-xs underline text-txt-secondary transition-colors hover:text-txt-primary"
-        type="button"
-        onClick={on_action}
-      >
-        {action}
-      </button>
+      {action && on_action && (
+        <button
+          className="text-xs underline text-txt-secondary transition-colors hover:text-txt-primary"
+          type="button"
+          onClick={on_action}
+        >
+          {action}
+        </button>
+      )}
     </div>
   );
 }

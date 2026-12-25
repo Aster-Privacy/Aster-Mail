@@ -33,7 +33,7 @@ import {
 } from "@/lib/draft_quote_text";
 import { ignore_error } from "@/lib/ignore_error";
 import { reply_includes_quoted_by_default } from "@/lib/reply_defaults";
-import { has_quote_basis } from "@/services/quote_basis_store";
+import { is_quote_basis_settled } from "@/services/quote_basis_store";
 
 export type QuoteSendBlock = "loading" | "confirm";
 
@@ -104,10 +104,14 @@ export function use_compose_quote_check({
     opened_with_original &&
     !!source_id &&
     resolved_source !== source_id &&
-    !has_quote_basis(source_id);
+    !is_quote_basis_settled(source_id);
 
   useEffect(() => {
-    if (!opened_with_original || !source_id || has_quote_basis(source_id)) {
+    if (
+      !opened_with_original ||
+      !source_id ||
+      is_quote_basis_settled(source_id)
+    ) {
       return;
     }
 

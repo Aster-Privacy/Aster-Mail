@@ -28,7 +28,11 @@ import {
   set_decrypted_mime_attachments,
 } from "@/services/decrypted_mime_attachments";
 import { normalize_quote_address } from "@/lib/reply_quote";
-import { record_quote_basis } from "@/services/quote_basis_store";
+import {
+  record_plain_quote_basis,
+  record_quote_basis,
+  type plain_quote_proof,
+} from "@/services/quote_basis_store";
 import { ignore_error } from "@/lib/ignore_error";
 import {
   find_pgp_block,
@@ -830,11 +834,14 @@ export async function resolve_inbound_pgp_body(
   body_text: string,
   sender_email?: string,
   mail_item_id?: string,
+  plain_proof: plain_quote_proof | "undecided" = "open",
 ): Promise<ResolvedPgpBody> {
   const split = split_pgp_block(body_text);
 
   if (!split) {
-    record_quote_basis(mail_item_id, { kind: "open" });
+    if (plain_proof !== "undecided") {
+      record_plain_quote_basis(mail_item_id, plain_proof);
+    }
 
     return { body: body_text, decrypted: false, verified: false };
   }
@@ -1231,7 +1238,12 @@ async function resolve_body_text(
 
   const sealed = is_ratchet_verified_body(body_text, result, message_id);
   const had_pgp_block = has_inbound_pgp_block(result);
-  const pgp = await resolve_inbound_pgp_body(result, undefined, message_id);
+  const pgp = await resolve_inbound_pgp_body(
+    result,
+    undefined,
+    message_id,
+    is_ratchet_envelope(body_text) ? "undecided" : "open",
+  );
 
   result = pgp.body;
 

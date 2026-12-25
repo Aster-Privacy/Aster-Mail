@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { TranslationKey } from "@/lib/i18n";
+import type { DecryptedEnvelope } from "@/types/email";
 
 import { strip_aster_footers_html } from "@/lib/aster_footer_strip";
 import { inline_email_css } from "@/lib/forward_css_inliner";
@@ -28,6 +29,7 @@ import { visible_quote_html } from "@/lib/visible_quote";
 import { open_stored_message } from "@/services/forward_as_attachment";
 import { quote_basis_for } from "@/services/quote_basis_store";
 import { app_locale } from "@/utils/date_format";
+import { is_unreadable_body } from "@/utils/undecryptable_body";
 
 type Translate = (
   key: TranslationKey,
@@ -41,6 +43,23 @@ function escape_html(text: string): string {
     .replace(/>/g, "&gt;");
 }
 
+function readable_source(envelope: DecryptedEnvelope): string | null {
+  const text = envelope.text_body || envelope.body_text || "";
+  const html = envelope.html_body || envelope.body_html || "";
+
+  if (is_unreadable_body(text) || is_unreadable_body(html)) return null;
+
+  return html || escape_html(text).replace(/\r?\n/g, "<br>");
+}
+
+export async function load_stored_original(
+  mail_id: string,
+): Promise<string | null> {
+  const opened = await open_stored_message(mail_id);
+
+  return opened ? readable_source(opened.envelope) : null;
+}
+
 export async function load_stored_reply_quote(
   mail_id: string,
   t: Translate,
@@ -50,13 +69,10 @@ export async function load_stored_reply_quote(
   if (!opened) return null;
 
   const { envelope } = opened;
-  const source =
-    envelope.html_body ||
-    envelope.body_html ||
-    escape_html(envelope.text_body || envelope.body_text || "").replace(
-      /\r?\n/g,
-      "<br>",
-    );
+  const source = readable_source(envelope);
+
+  if (source === null) return null;
+
   const cleaned = strip_aster_footers_html(clean_quoted_history_html(source));
   const quoted =
     quote_basis_for(mail_id).kind === "open"
