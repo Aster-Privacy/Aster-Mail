@@ -1100,6 +1100,10 @@ async function settle_confirm_error(
     return reupload_before_send(ratchet, encryption_key);
   }
 
+  if (error instanceof RatchetStateRetiredKeyError) {
+    start_outdated_copy_repair(ratchet.get_conversation_id(), encryption_key);
+  }
+
   throw new RatchetStateUnconfirmedError();
 }
 
@@ -1353,6 +1357,71 @@ async function sync_one_conversation(
 
     if (absorbed) await save(absorbed);
   }
+}
+
+const OUTDATED_COPY_REPAIR_PAUSE_MS = 60 * 1000;
+const outdated_copy_repairs = new Map<string, number>();
+
+async function repair_outdated_copy(
+  conversation_id: string,
+  encryption_key: RatchetSyncKey,
+  still_current: () => boolean,
+): Promise<boolean> {
+  if (!still_current()) return false;
+
+  const lookup = await lookup_server_state(
+    array_to_base64(new TextEncoder().encode(conversation_id)),
+  );
+
+  if (lookup.kind !== "found") return false;
+
+  const result: SyncResult = { synced: [], conflicts: [], errors: [] };
+
+  await sync_one_conversation(
+    conversation_id,
+    {
+      conversation_id,
+      version: lookup.version,
+      updated_at: "",
+      encrypted_state: lookup.encrypted_state,
+      state_nonce: lookup.state_nonce,
+    },
+    encryption_key,
+    result,
+    still_current,
+  );
+
+  return result.conflicts.length === 0;
+}
+
+function start_outdated_copy_repair(
+  conversation_id: string,
+  encryption_key: RatchetSyncKey,
+): void {
+  const epoch = sync_epoch();
+  const repair_key = `${encryption_key.user_id}:${epoch}:${conversation_id}`;
+
+  if (Date.now() < (outdated_copy_repairs.get(repair_key) ?? 0)) return;
+
+  outdated_copy_repairs.set(repair_key, Infinity);
+  trim_map_to_size(outdated_copy_repairs, MAX_CONVERSATION_CACHE);
+
+  void run_serialized_for_conversation(conversation_id, () =>
+    repair_outdated_copy(conversation_id, encryption_key, () =>
+      same_account_open(epoch, encryption_key.user_id),
+    ),
+  )
+    .catch(() => false)
+    .then((repaired) => {
+      if (repaired) {
+        outdated_copy_repairs.delete(repair_key);
+      } else {
+        outdated_copy_repairs.set(
+          repair_key,
+          Date.now() + OUTDATED_COPY_REPAIR_PAUSE_MS,
+        );
+      }
+    });
 }
 
 export async function sync_all_ratchet_states(
