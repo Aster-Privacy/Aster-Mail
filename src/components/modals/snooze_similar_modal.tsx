@@ -49,6 +49,7 @@ import { bulk_snooze_emails } from "@/services/api/snooze";
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import { normalize_envelope_from } from "@/services/crypto/envelope";
 import { get_favicon_url } from "@/lib/favicon_url";
+import { use_lockdown_held } from "@/hooks/use_lockdown_held";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { show_toast } from "@/components/toast/simple_toast";
 import { get_email_username, get_email_domain } from "@/lib/utils";
@@ -129,6 +130,8 @@ export function SnoozeSimilarModal({
   on_close,
 }: SnoozeSimilarModalProps) {
   const { t } = use_i18n();
+
+  use_lockdown_held();
   const reduce_motion = use_should_reduce_motion();
   const snooze_options = get_snooze_options(t);
   const [senders, set_senders] = useState<SenderGroup[]>([]);

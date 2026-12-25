@@ -37,6 +37,10 @@ import {
   is_any_lockdown_active,
   LOCKDOWN_CHANGED_EVENT,
 } from "@/services/lockdown_store";
+import {
+  is_lockdown_held,
+  wait_for_lockdown_release,
+} from "@/services/lockdown_pending";
 import { is_trusted_link } from "@/lib/trusted_link_domains";
 import { describe_link } from "@/lib/link_destination";
 import { in_app_route_for } from "@/lib/in_app_link";
@@ -57,6 +61,8 @@ interface ExternalLinkContextType {
   ) => void;
 }
 
+const MAX_CONFIRM_WAIT_MS = 600;
+
 const ExternalLinkContext = createContext<ExternalLinkContextType | undefined>(
   undefined,
 );
@@ -75,6 +81,8 @@ export function ExternalLinkProvider({ children }: { children: ReactNode }) {
   const [pending_trigger, set_pending_trigger] = useState<HTMLElement | null>(
     null,
   );
+  const [modal_key, set_modal_key] = useState(0);
+  const request_ref = useRef(0);
   const pending_result_ref = useRef<((opened: boolean) => void) | null>(null);
   const [lockdown_active, set_lockdown_active] = useState(() =>
     is_any_lockdown_active(),
@@ -126,7 +134,13 @@ export function ExternalLinkProvider({ children }: { children: ReactNode }) {
     on_result?.(opened);
   }, []);
 
-  useEffect(() => () => settle_pending_result(false), [settle_pending_result]);
+  useEffect(
+    () => () => {
+      request_ref.current += 1;
+      settle_pending_result(false);
+    },
+    [settle_pending_result],
+  );
 
   const handle_external_link = useCallback(
     (
@@ -157,7 +171,12 @@ export function ExternalLinkProvider({ children }: { children: ReactNode }) {
             destination.signals.length === 0
           : preferences.external_link_warning_dismissed || is_trusted_link(url);
 
-      if (!currently_locked && !is_blocked && skip_prompt) {
+      if (
+        !currently_locked &&
+        !is_lockdown_held() &&
+        !is_blocked &&
+        skip_prompt
+      ) {
         open_url(url);
         on_result?.(true);
 
@@ -165,6 +184,7 @@ export function ExternalLinkProvider({ children }: { children: ReactNode }) {
       }
 
       settle_pending_result(false);
+      request_ref.current += 1;
       pending_result_ref.current = on_result ?? null;
       set_pending_url(url);
       set_pending_text(link_text ?? "");
@@ -182,7 +202,7 @@ export function ExternalLinkProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  const handle_confirm = useCallback(() => {
+  const finish_confirm = useCallback(() => {
     const can_open =
       Boolean(pending_url) &&
       describe_link(pending_url).kind !== "blocked" &&
@@ -198,7 +218,32 @@ export function ExternalLinkProvider({ children }: { children: ReactNode }) {
     set_pending_text("");
   }, [pending_url, lockdown_active, open_url, settle_pending_result]);
 
+  const handle_confirm = useCallback(() => {
+    if (!is_lockdown_held()) {
+      finish_confirm();
+
+      return;
+    }
+
+    const request_id = request_ref.current;
+
+    set_is_modal_open(false);
+    void wait_for_lockdown_release(MAX_CONFIRM_WAIT_MS).then(() => {
+      if (request_ref.current !== request_id) return;
+
+      if (is_any_lockdown_active()) {
+        set_modal_key((previous) => previous + 1);
+        set_is_modal_open(true);
+
+        return;
+      }
+
+      finish_confirm();
+    });
+  }, [finish_confirm]);
+
   const handle_cancel = useCallback(() => {
+    request_ref.current += 1;
     settle_pending_result(false);
     set_is_modal_open(false);
     set_pending_url("");
@@ -248,6 +293,7 @@ export function ExternalLinkProvider({ children }: { children: ReactNode }) {
     <ExternalLinkContext.Provider value={external_link_value}>
       {children}
       <ExternalLinkWarningModal
+        key={modal_key}
         is_open={is_modal_open}
         kind={pending_kind}
         link_text={pending_text}

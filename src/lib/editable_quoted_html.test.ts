@@ -40,6 +40,10 @@ vi.mock("@/lib/image_proxy", async (import_original) => ({
 }));
 
 import {
+  release_lockdown_hold,
+  start_lockdown_hold,
+} from "@/services/lockdown_pending";
+import {
   COMPOSE_DEFERRED_BACKGROUND_ATTRIBUTE,
   COMPOSE_DEFERRED_SRC_ATTRIBUTE,
   COMPOSE_IMAGE_PLACEHOLDER,
@@ -504,6 +508,30 @@ describe("quoted reply content", () => {
       set_external_content_mode(previous ?? "");
       clear_displayed_image_blocking("loaded-message");
     }
+  });
+
+  it("blocks images until the account setting is known", () => {
+    const blocking = () =>
+      resolve_quoted_image_blocking({
+        ...BLOCKING_PREFERENCES,
+        block_external_content: false,
+        block_remote_images: false,
+        block_tracking_pixels: false,
+        load_remote_images: "always",
+      });
+
+    start_lockdown_hold("account-a");
+
+    try {
+      expect(blocking()).toEqual({
+        block_remote_images: true,
+        block_tracking_pixels: true,
+      });
+    } finally {
+      release_lockdown_hold();
+    }
+
+    expect(blocking().block_remote_images).toBe(false);
   });
 
   it("keeps no remote image source when images are blocked", () => {

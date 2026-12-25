@@ -267,3 +267,23 @@ describe("signing out one account clears its decrypted caches", () => {
     localStorage.clear();
   });
 });
+
+describe("account setting after signing out one account", () => {
+  it("forgets the value of that account and keeps the others", async () => {
+    const { lockdown_values } = await import("@/services/lockdown_pending");
+
+    localStorage.setItem("aster:lockdown:acct-2", "1");
+    localStorage.setItem("aster:lockdown:acct-3", "0");
+    lockdown_values.set("acct-2", true);
+    lockdown_values.set("acct-3", false);
+
+    await clear_signed_out_account_caches("acct-2");
+
+    expect(localStorage.getItem("aster:lockdown:acct-2")).toBeNull();
+    expect(localStorage.getItem("aster:lockdown:acct-3")).toBe("0");
+    expect([...lockdown_values.keys()]).toEqual(["acct-3"]);
+
+    lockdown_values.clear();
+    localStorage.clear();
+  });
+});
