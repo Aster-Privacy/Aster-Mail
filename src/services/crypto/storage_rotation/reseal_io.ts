@@ -67,7 +67,6 @@ export interface StepCounts {
   quarantined: number;
   conflicts: number;
   rejected: number;
-  deleted: number;
   skipped: number;
 }
 
@@ -106,7 +105,6 @@ export function empty_counts(): StepCounts {
     quarantined: 0,
     conflicts: 0,
     rejected: 0,
-    deleted: 0,
     skipped: 0,
   };
 }

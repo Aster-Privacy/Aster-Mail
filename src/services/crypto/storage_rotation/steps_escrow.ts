@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { ResealKeys } from "./reseal_keys";
-import type { ResealStep, ResealStepContext } from "./reseal_io";
+import type { ResealStep } from "./reseal_io";
 
 import {
   decode_b64,
@@ -27,23 +27,16 @@ import {
   seal_under_new,
   try_open,
 } from "./reseal_keys";
-import {
-  chunk,
-  request_with_backoff,
-  require_ok,
-  step_progress,
-} from "./reseal_io";
+import { request_with_backoff, require_ok, step_progress } from "./reseal_io";
 import { pause_between_batches, send_batch } from "./step_helpers";
 import { zero_uint8_array } from "../secure_memory";
 import { escrow_aad_v2, escrow_aad_v3 } from "../message_escrow";
 
 export const ESCROW_LIST_PATH = "/crypto/v1/ratchet/plaintexts";
 export const ESCROW_UPSERT_PATH = "/crypto/v1/ratchet/plaintext";
-export const ESCROW_DELETE_PATH = "/crypto/v1/ratchet/plaintexts/delete";
 
 const ESCROW_PAGE_SIZE = 500;
 const ESCROW_WRITES_PER_PAUSE = 25;
-const ESCROW_DELETE_BATCH = 500;
 const MAX_ESCROW_PAGES = 10_000;
 const BOUND_PREFIX = "v3:";
 
@@ -119,24 +112,6 @@ export async function open_escrow_row(
   return { state: "unreadable" };
 }
 
-async function delete_unreadable(
-  ctx: ResealStepContext,
-  message_ids: string[],
-): Promise<void> {
-  if (message_ids.length === 0) return;
-  if (!ctx.still_current || !(await ctx.still_current())) return;
-
-  for (const batch of chunk(message_ids, ESCROW_DELETE_BATCH)) {
-    const outcome = await send_batch(
-      ctx,
-      () => ctx.api.post(ESCROW_DELETE_PATH, { message_ids: batch }),
-      "escrow_delete",
-    );
-
-    if (outcome === "ok") ctx.counts.deleted += batch.length;
-  }
-}
-
 export const escrow_step: ResealStep = {
   name: "escrow",
   async run(ctx) {
@@ -160,7 +135,6 @@ export const escrow_step: ResealStep = {
         ),
         "escrow_list",
       );
-      const unreadable: string[] = [];
       let writes = 0;
 
       for (const row of data.entries ?? []) {
@@ -176,7 +150,6 @@ export const escrow_step: ResealStep = {
         }
         if (opened.state === "unreadable") {
           ctx.counts.unreadable += 1;
-          unreadable.push(row.message_id);
           continue;
         }
 
@@ -209,8 +182,6 @@ export const escrow_step: ResealStep = {
           await pause_between_batches(ctx);
         }
       }
-
-      await delete_unreadable(ctx, unreadable);
 
       cursor = data.next_cursor ?? null;
       if (!cursor) {
