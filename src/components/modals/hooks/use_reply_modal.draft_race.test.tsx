@@ -1109,6 +1109,65 @@ describe("reply modal drafts around a send", () => {
         force_pgp: true,
       });
     });
+
+    it.each([true, false])(
+      "sends from a connected account only without a chosen padlock (%s)",
+      async (is_locked) => {
+        const { show_toast } = await import("@/components/toast/simple_toast");
+        const external = {
+          id: "external_1",
+          email: "me@elsewhere.example",
+          type: "external",
+          is_enabled: true,
+          address_hash: "hash_1",
+        };
+        const refusal = ["common.connected_account_no_protection", "error"];
+
+        vi.mocked(show_toast).mockClear();
+        mocks.sender_state.options = [external];
+        mocks.sender_state.resolved = { option: external };
+        mocks.send_via_external_account.mockReset();
+        mocks.send_via_external_account.mockResolvedValue({ data: {} });
+        await render_hook(carried_props(is_locked ? { force_pgp: true } : {}));
+        await type_reply("<p>See you</p>");
+        await act(async () => {
+          await latest!.handle_send();
+        });
+
+        expect(mocks.send_via_external_account).toHaveBeenCalledTimes(
+          is_locked ? 0 : 1,
+        );
+        expect(mocks.send_reply).not.toHaveBeenCalled();
+        if (is_locked) expect(show_toast).toHaveBeenCalledWith(...refusal);
+        else expect(show_toast).not.toHaveBeenCalledWith(...refusal);
+      },
+    );
+
+    it("keeps the padlock until the person turns it off", async () => {
+      mocks.send_reply.mockResolvedValue(queued_send_result());
+      mocks.update_draft.mockResolvedValue({
+        data: { id: "draft_bcc", version: 2 },
+      });
+      await render_hook(carried_props({ other_option: 1, force_pgp: true }));
+      await type_reply("<p>See you</p>");
+
+      expect(latest!.pgp_override).toBe(true);
+
+      await act(async () => latest!.toggle_pgp());
+      await advance(1_600);
+
+      expect(latest!.pgp_override).toBeNull();
+      expect(mocks.update_draft.mock.calls.at(-1)?.[1].draft_options).toEqual({
+        other_option: 1,
+      });
+
+      await act(async () => {
+        await latest!.handle_send();
+      });
+
+      expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+      expect(mocks.send_reply.mock.calls[0][0].force_pgp).toBeUndefined();
+    });
   });
 
   it("hands the old id over when a reply draft is created again", async () => {
@@ -2201,6 +2260,38 @@ describe("reply modal drafts around a send", () => {
     expect(events.emit_thread_reply_sent).toHaveBeenCalledWith(
       expect.objectContaining({ optimistic_id: reply_id }),
     );
+  });
+
+  it("keeps the padlock when a failed reply is sent again", async () => {
+    const { events, store } = await track_pending_replies();
+
+    mocks.create_draft.mockResolvedValue({ data: { id: "kept", version: 1 } });
+    mocks.send_reply.mockImplementationOnce(
+      async (_params: unknown, given: SendCallbacks) => {
+        given.on_dispatch?.("thread_1");
+        given.on_error?.("Server unavailable");
+
+        return { success: false, error: "Server unavailable" };
+      },
+    );
+    await render_hook(base_props());
+    await type_reply("<p>Signed copy attached</p>");
+    await act(async () => latest!.toggle_pgp());
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    await advance(0);
+
+    mocks.send_reply.mockResolvedValueOnce(queued_send_result());
+    await act(async () => {
+      expect(store.retry_pending_reply(last_reply_id(events)!)).toBe(true);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(mocks.send_reply).toHaveBeenCalledTimes(2);
+    expect(
+      mocks.send_reply.mock.calls.map(([params]) => params.force_pgp),
+    ).toEqual([true, true]);
   });
 
   it("holds a reply sent while offline and sends it when the connection returns", async () => {

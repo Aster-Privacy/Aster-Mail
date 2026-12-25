@@ -1113,6 +1113,8 @@ export const tr = {
       "İletin gönderilmeden önce değişti, bu yüzden gönderilmedi. İletiyi gözden geçir ve tekrar dene.",
     quick_reply_options_unsupported:
       "Hızlı yanıtlar ileti parolasını veya süre sonunu desteklemiyor. Bunları korumak için bu yanıtı Taslaklar'dan aç ve oradan gönder.",
+    quick_reply_schedule_unsupported:
+      "Hızlı yanıtlar zamanlanamaz. Zamanlanan saati korumak için bu yanıtı Taslaklar'dan aç ve oradan gönder.",
     draft_options_missing:
       "Bu taslağın parolası veya süre sonu artık ayarlı değil. Taslak başka bir cihazda veya uygulamanın eski bir sürümünde değiştirildi. Göndermeden önce bu seçenekleri kontrol et.",
     draft_options_send_title: "Bu seçenekler olmadan gönderilsin mi?",
@@ -1315,6 +1317,8 @@ export const tr = {
     click_to_encrypt: "Bu iletiyi uçtan uca şifrelemek için tıklayın",
     click_to_disable_encryption:
       "Şifrelendi - bu ileti için kapatmak üzere tıklayın",
+    encryption_on_click_to_turn_off:
+      "Bu ileti için şifreleme açık. Kapatmak için tıklayın.",
     encryption_status_unknown: "Şifreleme durumu kullanılamıyor",
     encryption_status_unknown_desc:
       "Bu alıcının anahtarları denetlenemedi. Bu iletinin uçtan uca şifrelenip şifrelenemeyeceğini görmek için tekrar deneyin.",

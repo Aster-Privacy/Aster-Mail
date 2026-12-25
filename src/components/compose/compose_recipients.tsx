@@ -124,9 +124,16 @@ export function RecipientBadge({
   const { t } = use_i18n();
   const [info_open, set_info_open] = useState(false);
 
-  const is_toggleable =
-    encryption_status === "available" && !!on_toggle_encryption;
   const pgp_active = pgp_override === true;
+  const is_releasable =
+    pgp_active &&
+    !!on_toggle_encryption &&
+    encryption_status !== "available" &&
+    encryption_status !== "encrypted" &&
+    !is_internal_recipient(email);
+  const is_toggleable =
+    is_releasable ||
+    (encryption_status === "available" && !!on_toggle_encryption);
   const effective_status: EncryptionStatus | undefined =
     encryption_status === "available" || encryption_status === "encrypted"
       ? shows_encrypted_lock(encryption_status, pgp_override)
@@ -165,11 +172,13 @@ export function RecipientBadge({
             ? t("common.encryption_available_desc")
             : t("common.encrypted_in_transit_stored");
 
-  const lock_title = is_toggleable
-    ? pgp_active
-      ? t("common.click_to_disable_encryption")
-      : t("common.click_to_encrypt")
-    : lock_label;
+  const lock_title = is_releasable
+    ? t("common.encryption_on_click_to_turn_off")
+    : is_toggleable
+      ? pgp_active
+        ? t("common.click_to_disable_encryption")
+        : t("common.click_to_encrypt")
+      : lock_label;
 
   const has_info = encryption_status !== "checking" && !is_toggleable;
 
@@ -187,7 +196,11 @@ export function RecipientBadge({
               ? 0.7
               : 1,
       }}
-      title={encryption_status === "checking" ? undefined : lock_title}
+      title={
+        encryption_status === "checking" && !is_releasable
+          ? undefined
+          : lock_title
+      }
       type="button"
       onClick={(e) => {
         e.stopPropagation();
@@ -205,7 +218,7 @@ export function RecipientBadge({
         class_name,
       )}
     >
-      {encryption_status && (
+      {(encryption_status || is_releasable) && (
         <span className="relative flex-shrink-0 flex items-center">
           <Popover open={info_open && has_info} onOpenChange={set_info_open}>
             {has_info ? (
@@ -1076,7 +1089,7 @@ export function RecipientField({
                 className="flex max-w-full items-center gap-1.5 rounded-full px-2 py-1 flex-shrink-0"
                 style={{ border: "1px solid transparent" }}
               >
-                {show_locks && (
+                {(show_locks || (pgp_override === true && !!on_toggle_pgp)) && (
                   <span className="flex-shrink-0" style={{ width: 12 }} />
                 )}
                 <span className="w-5 h-5 flex-shrink-0 rounded-full" />

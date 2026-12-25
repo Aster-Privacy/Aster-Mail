@@ -1022,6 +1022,8 @@ export const de = {
       "Ihre Nachricht wurde vor dem Senden geändert und nicht gesendet. Prüfen Sie sie und versuchen Sie es dann noch einmal.",
     quick_reply_options_unsupported:
       "Schnellantworten unterstützen weder ein Nachrichtenpasswort noch ein Ablaufdatum. Um beides beizubehalten, öffnen Sie diese Antwort über die Entwürfe und senden Sie sie dort.",
+    quick_reply_schedule_unsupported:
+      "Schnellantworten können nicht geplant werden. Um die geplante Zeit beizubehalten, öffnen Sie diese Antwort über die Entwürfe und senden Sie sie dort.",
     draft_options_missing:
       "Das Passwort oder das Ablaufdatum dieses Entwurfs ist nicht mehr festgelegt. Der Entwurf wurde auf einem anderen Gerät oder in einer älteren Version der App geändert. Prüfen Sie diese Optionen vor dem Senden.",
     draft_options_send_title: "Ohne diese Optionen senden?",
@@ -1199,6 +1201,8 @@ export const de = {
       "Klicken Sie, um diese Nachricht Ende-zu-Ende zu verschlüsseln",
     click_to_disable_encryption:
       "Verschlüsselt - klicke, um es für diese Nachricht zu deaktivieren",
+    encryption_on_click_to_turn_off:
+      "Die Verschlüsselung ist für diese Nachricht aktiviert. Klicken Sie, um sie zu deaktivieren.",
     encryption_status_unknown: "Verschlüsselungsstatus nicht verfügbar",
     encryption_status_unknown_desc:
       "Die Schlüssel dieses Empfängers konnten nicht geprüft werden. Versuchen Sie es erneut, um zu sehen, ob diese Nachricht Ende-zu-Ende verschlüsselt werden kann.",

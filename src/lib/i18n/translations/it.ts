@@ -1140,6 +1140,8 @@ export const it = {
       "Il tuo messaggio è cambiato prima dell'invio e non è stato inviato. Controllalo, poi riprova.",
     quick_reply_options_unsupported:
       "Le risposte rapide non supportano la password o la scadenza del messaggio. Per mantenerle, apri questa risposta dalle Bozze e inviala da lì.",
+    quick_reply_schedule_unsupported:
+      "Le risposte rapide non possono essere programmate. Per mantenere l'orario programmato, apri questa risposta dalle Bozze e inviala da lì.",
     draft_options_missing:
       "La password o la scadenza di questa bozza non è più impostata. La bozza è stata modificata su un altro dispositivo o in una versione precedente dell'app. Controlla queste opzioni prima di inviare.",
     draft_options_send_title: "Inviare senza queste opzioni?",
@@ -1341,6 +1343,8 @@ export const it = {
     click_to_encrypt: "Fai clic per crittografare questo messaggio end-to-end",
     click_to_disable_encryption:
       "Crittografato - fai clic per disattivarlo per questo messaggio",
+    encryption_on_click_to_turn_off:
+      "La crittografia è attiva per questo messaggio. Fai clic per disattivarla.",
     encryption_status_unknown: "Stato della crittografia non disponibile",
     encryption_status_unknown_desc:
       "Impossibile controllare le chiavi di questo destinatario. Riprova per sapere se questo messaggio può essere crittografato end-to-end.",

@@ -68,6 +68,8 @@ import {
 import {
   compose_options_from_draft,
   draft_option_kinds,
+  draft_schedule_time,
+  has_expiry_passed,
   read_draft_send_options,
   to_draft_send_options,
   unresolved_draft_options,
@@ -574,6 +576,14 @@ export const InlineReplySection = forwardRef<
 
     if (draft_options.message_expires_at || draft_options.message_password) {
       set_error_message(t("common.quick_reply_options_unsupported"));
+
+      return;
+    }
+
+    const stored_schedule_time = draft_schedule_time(current_draft_fields());
+
+    if (stored_schedule_time && !has_expiry_passed(stored_schedule_time)) {
+      set_error_message(t("common.quick_reply_schedule_unsupported"));
 
       return;
     }

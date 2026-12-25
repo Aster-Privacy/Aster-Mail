@@ -444,6 +444,31 @@ describe("inline replies stay with the account that opened them", () => {
 
       expect(mocked_send.mock.calls[0][0].force_pgp).toBe(true);
     });
+
+    it("does not send a quick reply that has a schedule time", async () => {
+      await render_section(
+        vi.fn(),
+        carried_draft({ scheduled_at: "2099-04-01T09:00:00.000Z" }),
+      );
+      await type_text("a quick reply");
+      await click_send();
+
+      expect(mocked_send).not.toHaveBeenCalled();
+      expect(container.textContent).toContain(
+        "common.quick_reply_schedule_unsupported",
+      );
+    });
+
+    it("sends a quick reply whose schedule time passed", async () => {
+      await render_section(
+        vi.fn(),
+        carried_draft({ scheduled_at: "2020-04-01T09:00:00.000Z" }),
+      );
+      await type_text("a quick reply");
+      await click_send();
+
+      expect(mocked_send).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe("while the recorded options are looked up", () => {

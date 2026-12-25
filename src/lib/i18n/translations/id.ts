@@ -34,6 +34,8 @@ const common_id_additional = {
     "Pesan Anda berubah sebelum dikirim, jadi pesan tidak terkirim. Tinjau pesan, lalu coba lagi.",
   quick_reply_options_unsupported:
     "Balasan cepat tidak mendukung kata sandi atau waktu kedaluwarsa pesan. Untuk mempertahankannya, buka balasan ini dari Draf dan kirim dari sana.",
+  quick_reply_schedule_unsupported:
+    "Balasan cepat tidak dapat dijadwalkan. Untuk mempertahankan waktu terjadwal, buka balasan ini dari Draf dan kirim dari sana.",
   draft_options_missing:
     "Kata sandi atau waktu kedaluwarsa pada draf ini tidak lagi disetel. Draf ini diubah di perangkat lain atau di versi aplikasi yang lebih lama. Periksa opsi ini sebelum mengirim.",
   draft_options_send_title: "Kirim tanpa opsi ini?",
@@ -1113,6 +1115,8 @@ const common_id_additional = {
   click_to_encrypt: "Klik untuk mengenkripsi pesan ini ujung ke ujung",
   click_to_disable_encryption:
     "Terenkripsi - klik untuk menonaktifkan enkripsi pada pesan ini",
+  encryption_on_click_to_turn_off:
+    "Enkripsi aktif untuk pesan ini. Klik untuk menonaktifkannya.",
   encryption_status_unknown: "Status enkripsi tidak tersedia",
   encryption_status_unknown_desc:
     "Kunci penerima ini tidak dapat diperiksa. Coba lagi untuk mengetahui apakah pesan ini dapat dienkripsi ujung ke ujung.",

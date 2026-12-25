@@ -999,6 +999,8 @@ export const pt_br = {
       "Sua mensagem mudou antes do envio e não foi enviada. Revise-a e tente novamente.",
     quick_reply_options_unsupported:
       "As respostas rápidas não aceitam senha nem expiração na mensagem. Para mantê-las, abra esta resposta em Rascunhos e envie por lá.",
+    quick_reply_schedule_unsupported:
+      "As respostas rápidas não podem ser agendadas. Para manter o horário agendado, abra esta resposta em Rascunhos e envie por lá.",
     draft_options_missing:
       "A senha ou a expiração deste rascunho não está mais definida. O rascunho foi alterado em outro dispositivo ou em uma versão mais antiga do app. Confira essas opções antes de enviar.",
     draft_options_send_title: "Enviar sem essas opções?",
@@ -1201,6 +1203,8 @@ export const pt_br = {
     click_to_encrypt: "Clique para criptografar esta mensagem de ponta a ponta",
     click_to_disable_encryption:
       "Criptografado - clique para desativar nesta mensagem",
+    encryption_on_click_to_turn_off:
+      "A criptografia está ativada para esta mensagem. Clique para desativar.",
     encryption_status_unknown: "Status da criptografia indisponível",
     encryption_status_unknown_desc:
       "Não foi possível verificar as chaves deste destinatário. Tente novamente para saber se esta mensagem pode ser criptografada de ponta a ponta.",

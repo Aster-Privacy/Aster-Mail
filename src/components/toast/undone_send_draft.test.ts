@@ -127,6 +127,30 @@ describe("draft_from_mobile_undo", () => {
     expect(draft?.message).toBe("");
   });
 
+  it("keeps the password, expiry and draft fields of a compose stash", () => {
+    const carried = {
+      expires_at: "2099-01-02T03:04:05.000Z",
+      expiry_password: "swordfish",
+      draft_options: {
+        force_pgp: true as const,
+        scheduled_at: "2099-01-01T09:00:00.000Z",
+        unresolved: ["newer_entry"],
+      },
+      unknown_fields: { other_field: "kept" },
+    };
+    const draft = draft_from_mobile_undo(
+      restored_a,
+      undefined,
+      JSON.stringify({
+        owner_account_id: "account-a",
+        to_recipients: ["a@example.com"],
+        ...carried,
+      }),
+    );
+
+    expect(draft).toMatchObject(carried);
+  });
+
   it("ignores a stash from another account or with no account", () => {
     const stash = (owner?: string) =>
       JSON.stringify({

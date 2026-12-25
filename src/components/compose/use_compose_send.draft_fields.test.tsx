@@ -25,7 +25,11 @@ import { beforeEach, afterEach, describe, it, expect, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   t: (key: string) => key,
-  preferences: { encrypt_emails: false, auto_save_drafts: true },
+  preferences: {
+    encrypt_emails: false,
+    auto_save_drafts: true,
+    show_encryption_indicators: false,
+  },
   user: { email: "me@astermail.org" },
   vault: {},
   send: vi.fn(),
@@ -126,6 +130,14 @@ import {
   without_unresolved_options,
   type CarriedDraftFields,
 } from "@/services/draft_send_options";
+import {
+  create_recipient_lock_scope,
+  record_field_lock_statuses,
+} from "@/services/recipient_lock_state";
+import {
+  PREFERENCES_CACHE_KEY,
+  seed_known_preferences,
+} from "@/tests/known_preferences";
 
 const NO_KINDS = { expiry: false, password: false };
 const BOTH = { expiry: true, password: true };
@@ -168,6 +180,7 @@ beforeEach(() => {
   mocks.schedule_gate.mockReset();
   mocks.schedule_gate.mockResolvedValue({ proceed: true });
   mocks.toast.mockClear();
+  mocks.preferences.show_encryption_indicators = false;
   clear_unresolved.mockClear();
   fields = {
     draft_options: { other_option: 1, unresolved: ["options_unavailable"] },
@@ -301,6 +314,67 @@ it("keeps the padlock, the schedule time and unknown fields when a send fails", 
     },
     unknown_fields: { other_field: "kept" },
   });
+});
+
+describe("a connected account sender", () => {
+  beforeEach(() => {
+    seed_known_preferences();
+    fields = {};
+    options.selected_sender = {
+      id: "external_1",
+      type: "external",
+      email: "me@elsewhere.example",
+      is_enabled: true,
+    };
+  });
+
+  afterEach(() => localStorage.removeItem(PREFERENCES_CACHE_KEY));
+
+  it.each([
+    ["the lock indicators are off", false, null],
+    ["the lock status has not loaded", true, null],
+    ["the lock status is still being checked", true, "checking"],
+    ["the recipient has no key", true, "transit"],
+    ["the recipient has a key", true, "available"],
+  ] as const)(
+    "does not send with a chosen padlock when %s",
+    async (_case, show_indicators, status) => {
+      const lock_scope = create_recipient_lock_scope();
+
+      if (status) {
+        record_field_lock_statuses(lock_scope, "to", [
+          ["alice@example.com", { status, internal: false }],
+        ]);
+      }
+      mocks.preferences.show_encryption_indicators = show_indicators;
+      options.lock_scope = lock_scope;
+      options.pgp_state = [true, vi.fn()];
+      await render();
+      await act(async () => hook.handle_send());
+
+      expect(mocks.send).not.toHaveBeenCalled();
+      expect(mocks.toast).toHaveBeenLastCalledWith(
+        "common.connected_account_no_protection",
+        "error",
+      );
+    },
+  );
+
+  it.each([false, true])(
+    "still sends without a chosen padlock when indicators are %s",
+    async (show_indicators) => {
+      mocks.preferences.show_encryption_indicators = show_indicators;
+      options.pgp_state = [null, vi.fn()];
+      await render();
+      await act(async () => hook.handle_send());
+
+      expect(mocks.send).toHaveBeenCalledTimes(1);
+      expect(mocks.toast).not.toHaveBeenCalledWith(
+        "common.connected_account_no_protection",
+        "error",
+      );
+    },
+  );
 });
 
 it("does not schedule a draft whose stored time passed", async () => {

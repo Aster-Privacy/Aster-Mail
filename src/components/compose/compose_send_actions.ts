@@ -970,6 +970,9 @@ function reopen_failed_send(
         bcc_recipients: email_data.bcc || [],
         subject: email_data.subject,
         message: body,
+        expires_at: email_data.expires_at,
+        expiry_password: email_data.expiry_password,
+        ...ctx.draft_fields,
       },
       ctx.send_owner ?? undefined,
     );

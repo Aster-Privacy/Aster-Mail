@@ -191,6 +191,8 @@ export function ReplyModal({
               is_sending={modal.is_sending || modal.is_scheduling}
               lane_viewer={modal.lane_viewer}
               lock_scope={modal.lock_scope}
+              on_toggle_pgp={modal.toggle_pgp}
+              pgp_override={modal.pgp_override}
               ghost_error={modal.ghost_mode.error}
               ghost_expiry_days={modal.ghost_mode.ghost_expiry_days}
               ghost_locked={

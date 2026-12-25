@@ -1150,6 +1150,8 @@ export const en: Translations = {
       "Your message changed while you were sending it, so it wasn't sent. Review it, then try again.",
     quick_reply_options_unsupported:
       "Quick replies don't support a message password or expiration. To keep them, open this reply from Drafts and send it there.",
+    quick_reply_schedule_unsupported:
+      "Quick replies can't be scheduled. To keep the scheduled time, open this reply from Drafts and send it there.",
     draft_options_missing:
       "The password or expiration on this draft is no longer set. The draft was changed on another device or in an older version of the app. Check these options before you send.",
     draft_options_send_title: "Send without these options?",
@@ -1361,6 +1363,8 @@ export const en: Translations = {
     click_to_encrypt: "Click to encrypt this message end-to-end",
     click_to_disable_encryption:
       "Encrypted - click to turn off for this message",
+    encryption_on_click_to_turn_off:
+      "Encryption is turned on for this message. Click to turn it off.",
     encryption_status_unknown: "Encryption status unavailable",
     encryption_status_unknown_desc:
       "Couldn't check this recipient's keys. Try again to see whether this message can be end-to-end encrypted.",

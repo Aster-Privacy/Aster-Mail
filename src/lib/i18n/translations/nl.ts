@@ -1114,6 +1114,8 @@ export const nl = {
       "Je bericht is gewijzigd voordat het werd verstuurd en is niet verstuurd. Controleer het en probeer het opnieuw.",
     quick_reply_options_unsupported:
       "Snelle antwoorden ondersteunen geen berichtwachtwoord of vervaldatum. Open dit antwoord vanuit Concepten en verstuur het daar om ze te behouden.",
+    quick_reply_schedule_unsupported:
+      "Snelle antwoorden kunnen niet worden gepland. Open dit antwoord vanuit Concepten en verstuur het daar om de geplande tijd te behouden.",
     draft_options_missing:
       "Het wachtwoord of de vervaldatum van dit concept is niet meer ingesteld. Het concept is gewijzigd op een ander apparaat of in een oudere versie van de app. Controleer deze opties voordat je het verstuurt.",
     draft_options_send_title: "Verzenden zonder deze opties?",
@@ -1307,6 +1309,8 @@ export const nl = {
     click_to_encrypt: "Klik om dit bericht end-to-end te versleutelen",
     click_to_disable_encryption:
       "Versleuteld - klik om dit uit te zetten voor dit bericht",
+    encryption_on_click_to_turn_off:
+      "Versleuteling staat aan voor dit bericht. Klik om dit uit te zetten.",
     encryption_status_unknown: "Versleutelingsstatus niet beschikbaar",
     encryption_status_unknown_desc:
       "De sleutels van deze ontvanger konden niet worden gecontroleerd. Probeer het opnieuw om te zien of dit bericht end-to-end kan worden versleuteld.",

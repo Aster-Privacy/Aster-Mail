@@ -1146,6 +1146,8 @@ export const fr = {
       "Votre message a changé avant l’envoi et n’a pas été envoyé. Vérifiez-le, puis réessayez.",
     quick_reply_options_unsupported:
       "Les réponses rapides ne prennent en charge ni les mots de passe ni l’expiration. Pour les conserver, ouvrez cette réponse depuis les brouillons et envoyez-la à partir de là.",
+    quick_reply_schedule_unsupported:
+      "Les réponses rapides ne peuvent pas être programmées. Pour conserver l’heure programmée, ouvrez cette réponse depuis les brouillons et envoyez-la à partir de là.",
     draft_options_missing:
       "Le mot de passe ou l’expiration de ce brouillon n’est plus défini. Le brouillon a été modifié sur un autre appareil ou dans une ancienne version de l’application. Vérifiez ces options avant l’envoi.",
     draft_options_send_title: "Envoyer sans ces options ?",
@@ -1349,6 +1351,8 @@ export const fr = {
     click_to_encrypt: "Cliquez pour chiffrer ce message de bout en bout",
     click_to_disable_encryption:
       "Chiffré - cliquez pour désactiver pour ce message",
+    encryption_on_click_to_turn_off:
+      "Le chiffrement est activé pour ce message. Cliquez pour le désactiver.",
     encryption_status_unknown: "Statut de chiffrement indisponible",
     encryption_status_unknown_desc:
       "Impossible de vérifier les clés de ce destinataire. Réessayez pour savoir si ce message peut être chiffré de bout en bout.",

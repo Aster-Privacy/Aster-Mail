@@ -1009,6 +1009,8 @@ export const pt = {
       "A sua mensagem mudou antes do envio e não foi enviada. Reveja-a e tente novamente.",
     quick_reply_options_unsupported:
       "As respostas rápidas não suportam palavra-passe nem expiração na mensagem. Para as manter, abra esta resposta em Rascunhos e envie-a a partir daí.",
+    quick_reply_schedule_unsupported:
+      "As respostas rápidas não podem ser agendadas. Para manter a hora agendada, abra esta resposta em Rascunhos e envie-a a partir daí.",
     draft_options_missing:
       "A palavra-passe ou a expiração deste rascunho já não está definida. O rascunho foi alterado noutro dispositivo ou numa versão mais antiga da aplicação. Verifique estas opções antes de enviar.",
     draft_options_send_title: "Enviar sem estas opções?",
@@ -1213,6 +1215,8 @@ export const pt = {
     click_to_encrypt: "Clique para encriptar esta mensagem de ponta a ponta",
     click_to_disable_encryption:
       "Encriptado - clique para desativar nesta mensagem",
+    encryption_on_click_to_turn_off:
+      "A encriptação está ativada para esta mensagem. Clique para a desativar.",
     encryption_status_unknown: "Estado da encriptação indisponível",
     encryption_status_unknown_desc:
       "Não foi possível verificar as chaves deste destinatário. Tente novamente para saber se esta mensagem pode ser encriptada de ponta a ponta.",

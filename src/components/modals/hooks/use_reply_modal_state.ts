@@ -317,6 +317,17 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     restore: restore_draft_fields,
     clear_unresolved,
   } = use_carried_draft_fields();
+  const pgp_override = carried_fields.draft_options?.force_pgp === true || null;
+  const toggle_pgp = useCallback(() => {
+    const fields = current_draft_fields();
+
+    restore_draft_fields(
+      with_draft_controls(fields, {
+        force_pgp: fields.draft_options?.force_pgp !== true,
+        scheduled_at: draft_schedule_time(fields),
+      }),
+    );
+  }, [current_draft_fields, restore_draft_fields]);
   const draft_fields_signature = JSON.stringify(
     reply_draft_fields(carried_fields, scheduled_time),
   );
@@ -1592,6 +1603,8 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     expiry_password,
     set_expiry_password: choose_expiry_password,
     current_draft_fields,
+    pgp_override,
+    toggle_pgp,
     clear_unresolved,
     scheduled_time,
     set_scheduled_time,

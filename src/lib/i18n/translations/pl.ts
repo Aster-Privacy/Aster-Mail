@@ -1137,6 +1137,8 @@ export const pl = {
       "Twoja wiadomość zmieniła się przed wysłaniem i nie została wysłana. Sprawdź ją i spróbuj ponownie.",
     quick_reply_options_unsupported:
       "Szybkie odpowiedzi nie obsługują hasła ani wygasania wiadomości. Aby je zachować, otwórz tę odpowiedź z wersji roboczych i wyślij ją stamtąd.",
+    quick_reply_schedule_unsupported:
+      "Szybkich odpowiedzi nie można zaplanować. Aby zachować zaplanowaną godzinę, otwórz tę odpowiedź z wersji roboczych i wyślij ją stamtąd.",
     draft_options_missing:
       "Hasło lub wygasanie tej wersji roboczej nie jest już ustawione. Wersja robocza została zmieniona na innym urządzeniu lub w starszej wersji aplikacji. Sprawdź te opcje przed wysłaniem.",
     draft_options_send_title: "Wysłać bez tych opcji?",
@@ -1341,6 +1343,8 @@ export const pl = {
     click_to_encrypt: "Kliknij, aby zaszyfrować tę wiadomość end-to-end",
     click_to_disable_encryption:
       "Zaszyfrowane - kliknij, aby wyłączyć dla tej wiadomości",
+    encryption_on_click_to_turn_off:
+      "Szyfrowanie jest włączone dla tej wiadomości. Kliknij, aby je wyłączyć.",
     encryption_status_unknown: "Status szyfrowania niedostępny",
     encryption_status_unknown_desc:
       "Nie udało się sprawdzić kluczy tego odbiorcy. Spróbuj ponownie, aby sprawdzić, czy tę wiadomość można zaszyfrować end-to-end.",

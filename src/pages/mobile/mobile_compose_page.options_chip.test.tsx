@@ -120,6 +120,7 @@ let root: Root;
 async function open(options: {
   expires_at?: Date;
   expiry_password?: string;
+  pgp_override?: boolean;
 }) {
   mocks.compose = {
     recipients: { to: [], cc: [], bcc: [] },
@@ -132,6 +133,8 @@ async function open(options: {
     scheduled_time: null,
     expires_at: options.expires_at ?? null,
     expiry_password: options.expiry_password ?? null,
+    pgp_override: options.pgp_override ?? null,
+    toggle_pgp: vi.fn(),
     set_expires_at: vi.fn(),
     set_expiry_password: vi.fn(),
     set_subject: vi.fn(),
@@ -185,6 +188,17 @@ describe("the message options chip on the mobile compose page", () => {
 
     expect(container.textContent).toContain("expiry-label");
     expect(container.textContent).not.toContain("common.password_protected");
+  });
+
+  it("shows a chosen padlock, and turns it off", async () => {
+    await open({ pgp_override: true });
+
+    expect(container.textContent).toContain("settings.encryption");
+    expect(mocks.compose.toggle_pgp).not.toHaveBeenCalled();
+
+    await act(async () => clear_button()?.click());
+
+    expect(mocks.compose.toggle_pgp).toHaveBeenCalledTimes(1);
   });
 
   it("is absent without either", async () => {

@@ -1157,6 +1157,8 @@ export const ko = {
       "보내기 전에 메시지가 변경되어 전송되지 않았습니다. 메시지를 확인한 후 다시 시도하세요.",
     quick_reply_options_unsupported:
       "빠른 답장은 메시지 비밀번호나 만료를 지원하지 않습니다. 이 설정을 유지하려면 임시 보관함에서 이 답장을 열어 보내세요.",
+    quick_reply_schedule_unsupported:
+      "빠른 답장은 예약할 수 없습니다. 예약 시간을 유지하려면 임시 보관함에서 이 답장을 열어 보내세요.",
     draft_options_missing:
       "이 임시 보관 메일의 비밀번호 또는 만료가 더 이상 설정되어 있지 않습니다. 다른 기기나 이전 버전의 앱에서 임시 보관 메일이 변경되었습니다. 보내기 전에 이 옵션을 확인하세요.",
     draft_options_send_title: "이 옵션 없이 보내시겠습니까?",
@@ -1357,6 +1359,8 @@ export const ko = {
       "이 수신자는 Aster가 검증할 수 없는 공개 키 서버의 키를 가지고 있습니다. 이 메시지를 종단 간 암호화하려면 자물쇠를 클릭하세요.",
     click_to_encrypt: "클릭하면 이 메시지를 종단간 암호화합니다",
     click_to_disable_encryption: "암호화됨 - 클릭하면 이 메시지에서 해제됩니다",
+    encryption_on_click_to_turn_off:
+      "이 메시지에 암호화가 켜져 있습니다. 클릭하면 꺼집니다.",
     encryption_status_unknown: "암호화 상태를 확인할 수 없음",
     encryption_status_unknown_desc:
       "이 수신자의 키를 확인하지 못했습니다. 이 메시지를 종단 간 암호화할 수 있는지 확인하려면 다시 시도하세요.",

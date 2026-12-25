@@ -62,6 +62,7 @@ const {
 } = await import("@/components/toast/undone_send_draft");
 
 const opened: string[] = [];
+const opened_drafts: EditDraftData[] = [];
 const close_ref: { current: (() => void) | null } = { current: null };
 
 function MobileCompose({ draft }: { draft: EditDraftData | null }) {
@@ -81,6 +82,7 @@ function MobileHost() {
 
   const open_restored = useCallback((draft: EditDraftData) => {
     opened.push(draft.message);
+    opened_drafts.push(draft);
     draft_ref.current = draft;
     set_is_compose_open(true);
   }, []);
@@ -135,6 +137,7 @@ beforeEach(async () => {
   clear_mobile_compose_stash();
   toast.show.mockReset();
   opened.length = 0;
+  opened_drafts.length = 0;
   account.live = "account-a";
   vi.spyOn(api_client, "get_expected_user_id").mockImplementation(
     () => account.live,
@@ -208,7 +211,11 @@ describe("mobile reopens held sends one at a time", () => {
 
 const STASH_KEY = "astermail_mobile_compose";
 
-function write_stash(owner: string, body: string): void {
+function write_stash(
+  owner: string,
+  body: string,
+  carried: Partial<Parameters<typeof write_mobile_compose_stash>[0]> = {},
+): void {
   write_mobile_compose_stash(
     {
       to_recipients: ["b@example.com"],
@@ -216,6 +223,7 @@ function write_stash(owner: string, body: string): void {
       bcc_recipients: ["hidden@example.com"],
       subject: "stash subject",
       message: body,
+      ...carried,
     },
     owner,
   );
@@ -247,6 +255,24 @@ async function remount(): Promise<void> {
 }
 
 describe("the mobile compose stash belongs to one account", () => {
+  it("reopens with the password, expiry and padlock it was sent with", async () => {
+    const carried = {
+      expires_at: "2099-01-02T03:04:05.000Z",
+      expiry_password: "swordfish",
+      draft_options: { force_pgp: true as const },
+      unknown_fields: { other_field: "kept" },
+    };
+
+    cancel_server.mockResolvedValue("cancelled");
+    write_stash("account-a", "kept body", carried);
+    add_restored_send("r0");
+
+    expect(await undo.cancel_undo_send("r0")).toBe("cancelled");
+    await vi.waitFor(() => expect(opened).toEqual(["kept body"]));
+
+    expect(opened_drafts[0]).toMatchObject(carried);
+  });
+
   it("never opens another account's stash", async () => {
     cancel_server.mockResolvedValue("cancelled");
     write_stash("account-b", "account b body");

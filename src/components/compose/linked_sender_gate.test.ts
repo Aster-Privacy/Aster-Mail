@@ -20,7 +20,10 @@
 //
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { linked_sender_awaits_settings } from "./linked_sender_gate";
+import {
+  has_locked_outside_recipient,
+  linked_sender_awaits_settings,
+} from "./linked_sender_gate";
 
 import {
   PREFERENCES_CACHE_KEY,
@@ -49,5 +52,21 @@ describe("linked_sender_awaits_settings", () => {
       false,
     );
     expect(linked_sender_awaits_settings(null, false)).toBe(false);
+  });
+});
+
+describe("has_locked_outside_recipient", () => {
+  const inside = "friend@astermail.org";
+  const outside = "bob@example.com";
+
+  it("is true for a chosen padlock with any recipient outside Aster", () => {
+    expect(has_locked_outside_recipient(true, [inside, outside])).toBe(true);
+    expect(has_locked_outside_recipient(true, [inside])).toBe(false);
+    expect(has_locked_outside_recipient(true, [])).toBe(false);
+  });
+
+  it("is false when the padlock was never chosen", () => {
+    expect(has_locked_outside_recipient(null, [outside])).toBe(false);
+    expect(has_locked_outside_recipient(undefined, [outside])).toBe(false);
   });
 });

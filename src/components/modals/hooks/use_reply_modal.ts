@@ -164,6 +164,7 @@ import {
   type DraftOptionsSend,
 } from "@/services/draft_options_consent";
 import {
+  has_locked_outside_recipient,
   linked_sender_awaits_settings,
   linked_sender_lacks_protection,
 } from "@/components/compose/linked_sender_gate";
@@ -245,6 +246,8 @@ export function use_reply_modal(props: UseReplyModalProps) {
     expiry_password,
     set_expiry_password,
     current_draft_fields,
+    pgp_override,
+    toggle_pgp,
     clear_unresolved,
     scheduled_time,
     set_scheduled_time,
@@ -824,6 +827,23 @@ export function use_reply_modal(props: UseReplyModalProps) {
     }
 
     const force_pgp = current_draft_fields().draft_options?.force_pgp;
+
+    if (
+      linked_sender_lacks_protection({
+        sender: selected_sender,
+        require_encryption: preferences.require_encryption,
+        locked_by_choice: has_locked_outside_recipient(force_pgp, [
+          ...send_recipients.to,
+          ...send_recipients.cc,
+          ...send_recipients.bcc,
+        ]),
+      })
+    ) {
+      show_toast(t("common.connected_account_no_protection"), "error");
+
+      return;
+    }
+
     const saved_fields = with_draft_controls(current_draft_fields(), {
       force_pgp: force_pgp === true,
       scheduled_at: scheduled_time,
@@ -856,7 +876,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     const shown_locked = hosted_recipients_shown_locked(
       lock_scope,
       [...send_recipients.to, ...send_recipients.cc, ...send_recipients.bcc],
-      null,
+      force_pgp ?? null,
     );
     const auto_save_contacts = should_auto_save_contacts({
       preferences,
@@ -2141,6 +2161,8 @@ export function use_reply_modal(props: UseReplyModalProps) {
   return {
     lane_viewer,
     lock_scope,
+    pgp_override,
+    toggle_pgp,
     t,
     reduce_motion,
     sender_options,

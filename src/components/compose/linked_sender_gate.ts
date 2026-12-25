@@ -20,6 +20,7 @@
 //
 import type { SenderOption } from "@/hooks/use_sender_aliases";
 
+import { is_internal_recipient } from "@/services/recipient_classification";
 import { send_awaits_settings } from "@/services/send_encryption_setting";
 
 export interface LinkedSenderGateInput {
@@ -36,6 +37,16 @@ export function linked_sender_awaits_settings(
 ): boolean {
   return (
     sender?.type === "external" && send_awaits_settings(require_encryption)
+  );
+}
+
+export function has_locked_outside_recipient(
+  pgp_override: boolean | null | undefined,
+  recipients: string[],
+): boolean {
+  return (
+    pgp_override === true &&
+    recipients.some((recipient) => !is_internal_recipient(recipient))
   );
 }
 

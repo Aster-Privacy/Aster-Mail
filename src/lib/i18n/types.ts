@@ -2403,6 +2403,7 @@ export interface CommonTranslations {
   reply_password_unsupported: string;
   message_changed_before_send: string;
   quick_reply_options_unsupported: string;
+  quick_reply_schedule_unsupported: string;
   draft_options_missing: string;
   draft_options_send_title: string;
   draft_options_send_both: string;
@@ -2573,6 +2574,7 @@ export interface CommonTranslations {
   encryption_available_desc?: string;
   click_to_encrypt?: string;
   click_to_disable_encryption?: string;
+  encryption_on_click_to_turn_off: string;
   encryption_status_unknown: string;
   encryption_status_unknown_desc: string;
   end_to_end_encrypted_label: string;

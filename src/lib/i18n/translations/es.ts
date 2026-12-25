@@ -1142,6 +1142,8 @@ export const es = {
       "Tu mensaje cambió antes de enviarse, así que no se envió. Revísalo e inténtalo de nuevo.",
     quick_reply_options_unsupported:
       "Las respuestas rápidas no admiten contraseña ni caducidad. Para conservarlas, abre esta respuesta desde Borradores y envíala desde ahí.",
+    quick_reply_schedule_unsupported:
+      "Las respuestas rápidas no se pueden programar. Para conservar la hora programada, abre esta respuesta desde Borradores y envíala desde ahí.",
     draft_options_missing:
       "La contraseña o la caducidad de este borrador ya no está configurada. El borrador se modificó en otro dispositivo o en una versión anterior de la aplicación. Revisa estas opciones antes de enviar.",
     draft_options_send_title: "¿Enviar sin estas opciones?",
@@ -1344,6 +1346,8 @@ export const es = {
     click_to_encrypt: "Haz clic para cifrar este mensaje de extremo a extremo",
     click_to_disable_encryption:
       "Cifrado - haz clic para desactivarlo en este mensaje",
+    encryption_on_click_to_turn_off:
+      "El cifrado está activado para este mensaje. Haz clic para desactivarlo.",
     encryption_status_unknown: "Estado de cifrado no disponible",
     encryption_status_unknown_desc:
       "No se pudieron comprobar las claves de este destinatario. Inténtalo de nuevo para ver si este mensaje se puede cifrar de extremo a extremo.",
