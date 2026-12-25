@@ -4030,10 +4030,23 @@ describe("bootstrap message for an established session", () => {
     const older = await stored_session();
 
     older.state.epoch = 7;
+    older.state.weak_bootstrap = false;
 
     const response = await upload_server_copy(older, sync_key!);
     const answer = vi.mocked(api_client.get).getMockImplementation()!;
     const adopt = vi.spyOn(DoubleRatchet.prototype, "adopt_state");
+    const start_receiver = DoubleRatchet.init_receiver.bind(DoubleRatchet);
+    const started_at: number[] = [];
+    const start = vi
+      .spyOn(DoubleRatchet, "init_receiver")
+      .mockImplementation(async (...args) => {
+        const started = await start_receiver(...args);
+
+        started.mark_weak_bootstrap();
+        started_at.push(started.get_created_at());
+
+        return started;
+      });
 
     vi.mocked(set_cached_ratchet_plaintext).mockClear();
     vi.mocked(api_client.get).mockImplementation((async (
@@ -4053,7 +4066,13 @@ describe("bootstrap message for an established session", () => {
       expect(
         vi.mocked(set_cached_ratchet_plaintext).mock.calls.at(-1)?.[5],
       ).toBe(rotated.ratchet_identity_public);
+      expect(started_at).toHaveLength(1);
+      expect(started_at[0]).not.toBe(older.state.created_at);
+      expect(
+        vi.mocked(set_cached_ratchet_plaintext).mock.calls.at(-1)?.[6],
+      ).toMatchObject({ weak_session: started_at[0] });
     } finally {
+      start.mockRestore();
       adopt.mockRestore();
       vi.mocked(api_client.get).mockImplementation(answer);
     }
