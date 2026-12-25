@@ -239,6 +239,7 @@ vi.mock("@/services/thread_service", () => ({
 }));
 
 vi.mock("@/services/lockdown_store", () => ({
+  LOCKDOWN_CHANGED_EVENT: "astermail:lockdown-changed",
   is_any_lockdown_active: () => false,
 }));
 

@@ -212,10 +212,9 @@ async function press(label: string) {
   await settle();
 }
 
-async function set_recipients(field: "to" | "cc", emails: string[]) {
-  await act(async () =>
-    latest.dispatch_recipients({ type: "SET", field, emails }),
-  );
+async function add_recipient(field: "to" | "cc", email: string) {
+  await act(async () => latest.add_recipient(field, email));
+  expect(latest.recipients[field]).toContain(email);
 }
 
 beforeEach(() => {
@@ -250,7 +249,7 @@ describe("a reopened message that quotes another one", () => {
     await press("mail.confirm_quote_recipients");
     expect(send_block()).toBeNull();
 
-    await set_recipients("cc", ["lee@example.com"]);
+    await add_recipient("cc", "lee@example.com");
     expect(send_block()).toBe("confirm");
   });
 
@@ -269,7 +268,7 @@ describe("a reopened message that quotes another one", () => {
       await press("mail.confirm_quote_recipients");
       expect(send_block()).toBeNull();
 
-      await set_recipients("cc", ["lee@example.com"]);
+      await add_recipient("cc", "lee@example.com");
       expect(send_block()).toBe("confirm");
     },
   );
@@ -365,7 +364,7 @@ describe("a reopened message that quotes another one", () => {
 
     await press("mail.confirm_quote_recipients");
     expect(send_block()).toBeNull();
-    await set_recipients("cc", ["lee@example.com"]);
+    await add_recipient("cc", "lee@example.com");
     expect(send_block()).toBe("confirm");
 
     await act(async () => latest.remove_attachment(latest.attachments[0].id));
@@ -400,7 +399,7 @@ describe("a reopened message that quotes another one", () => {
 
     await press("mail.confirm_quote_recipients");
     expect(send_block()).toBeNull();
-    await set_recipients("cc", ["lee@example.com"]);
+    await add_recipient("cc", "lee@example.com");
     expect(send_block()).toBe("confirm");
   });
 
@@ -435,7 +434,7 @@ describe("a reopened message that quotes another one", () => {
     );
     expect(send_block()).toBeNull();
 
-    await set_recipients("to", ["sam@example.com", "lee@example.com"]);
+    await add_recipient("to", "lee@example.com");
     expect(send_block()).toBe("confirm");
   });
 });
@@ -461,7 +460,7 @@ describe("a reopened reply without its quote", () => {
     expect(container.textContent).not.toContain("mail.reply_without_quote");
     expect(send_block()).toBeNull();
 
-    await set_recipients("cc", ["lee@example.com"]);
+    await add_recipient("cc", "lee@example.com");
     expect(send_block()).toBe("confirm");
   });
 
@@ -478,7 +477,7 @@ describe("a reopened reply without its quote", () => {
     await vi.waitFor(() =>
       expect(mocks.open_stored_message).toHaveBeenCalled(),
     );
-    await set_recipients("cc", ["lee@example.com"]);
+    await add_recipient("cc", "lee@example.com");
     await act(async () => finish({ item: {}, envelope }));
     await settle();
     await vi.waitFor(() =>
