@@ -270,14 +270,14 @@ function inject_html_with_inline_images(
   source_mail_id: string | undefined,
   is_active: () => boolean,
   apply: (resolved_html: string) => void,
-): void {
+): Promise<void> {
   if (!source_mail_id || extract_cid_references(html).length === 0) {
     apply(cap_scoped_quote_images(html));
 
-    return;
+    return Promise.resolve();
   }
 
-  void embed_quoted_cid_images(html, source_mail_id, false, true).then(
+  return embed_quoted_cid_images(html, source_mail_id, false, true).then(
     (resolved_html) => {
       if (is_active()) apply(resolved_html);
     },
@@ -674,10 +674,11 @@ export function use_compose({
       ),
     [user?.email, sender_options],
   );
-  const insert_quote = (html: string, source_id: string) => {
+  const insert_quote = async (html: string, source_id: string) => {
     const token = inject_token_ref.current;
+    let is_inserted = false;
 
-    inject_html_with_inline_images(
+    await inject_html_with_inline_images(
       sanitize_html(html, get_compose_sanitize_options()).html,
       source_id,
       () => inject_token_ref.current === token,
@@ -685,6 +686,7 @@ export function use_compose({
         const editor = message_textarea_ref.current;
 
         if (!editor) return;
+        is_inserted = true;
 
         if (is_plain_text_ref.current) {
           const text = outgoing_html_to_plain_text(resolved_html).trim();
@@ -704,6 +706,8 @@ export function use_compose({
         set_message(read_compose_editor_html(editor.innerHTML));
       },
     );
+
+    return is_inserted;
   };
   const {
     quote_send_block,
@@ -717,6 +721,7 @@ export function use_compose({
     message: send_message,
     recipients: classified_recipients,
     own_addresses,
+    has_attachments: attachment_count > 0,
     insert_quote,
   });
 
@@ -1292,7 +1297,7 @@ export function use_compose({
         );
         const token = inject_token_ref.current;
 
-        inject_html_with_inline_images(
+        void inject_html_with_inline_images(
           sanitized_result.html,
           edit_draft.reply_to_id ?? edit_draft.forward_from_id,
           () => inject_token_ref.current === token,
@@ -1434,7 +1439,7 @@ export function use_compose({
 
     const token = inject_token_ref.current;
 
-    inject_html_with_inline_images(
+    void inject_html_with_inline_images(
       sanitized_result.html,
       is_fresh_reply_forward
         ? (edit_draft?.reply_to_id ?? edit_draft?.forward_from_id)

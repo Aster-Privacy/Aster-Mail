@@ -67,6 +67,14 @@ describe("quoted text in a draft", () => {
     expect(draft_still_quotes("<p>My reply</p>", [])).toBe(false);
   });
 
+  it("follows short lines after the long ones are removed", () => {
+    const pieces = ["Earlier words of the message", "482913", "Room B"];
+
+    expect(draft_still_quotes("<p>It says 482913</p>", pieces)).toBe(true);
+    expect(draft_still_quotes("<p>Hi</p><p>Room B</p>", pieces)).toBe(true);
+    expect(draft_still_quotes("<p>Hi</p>", pieces)).toBe(false);
+  });
+
   it("tells a reply with a quote from one without", () => {
     expect(draft_has_quote("<p>My reply</p>", labels)).toBe(false);
     expect(draft_has_quote("My reply<br>&gt; Earlier", labels)).toBe(true);

@@ -1130,6 +1130,63 @@ describe("reply modal drafts around a send", () => {
     release();
   });
 
+  it.each([
+    [
+      "formatted",
+      '<p>My reply</p><div class="aster_quote"><blockquote class="aster_quote_body"><p>older text</p></blockquote></div>',
+      false,
+    ],
+    ["plain", "My reply<br><br>&gt; older text", true],
+  ])(
+    "asks again for a reopened %s reply whose quote has no header",
+    async (_kind, message, is_plain_text) => {
+      clear_quote_basis();
+      record_quote_basis("email_1", { kind: "unproven" });
+      mocks.send_reply.mockResolvedValue(queued_send_result());
+      await render_hook(
+        base_props({
+          existing_draft: {
+            id: "draft_1",
+            version: 1,
+            reply_to_id: "email_1",
+            content: {
+              to_recipients: ["sam@example.com"],
+              cc_recipients: [],
+              bcc_recipients: [],
+              subject: "Re: Plans",
+              message,
+              is_plain_text,
+            },
+          },
+        }),
+      );
+      const element = document.createElement("div");
+
+      element.innerText = "";
+      Object.assign(latest!.message_editor_ref, { current: element });
+      await advance(0);
+
+      expect(latest!.quote_inlined).toBe(true);
+      expect(latest!.quote_withheld).toBe(false);
+      expect(latest!.quote_needs_confirmation).toBe(true);
+
+      await act(async () => latest!.confirm_quote());
+      expect(latest!.quote_needs_confirmation).toBe(false);
+      await act(async () => {
+        latest!.dispatch_recipients({
+          type: "SET",
+          field: "cc",
+          emails: ["later@example.com"],
+        });
+      });
+      expect(latest!.quote_needs_confirmation).toBe(true);
+      await act(async () => {
+        await latest!.handle_send();
+      });
+      expect(mocks.send_reply).not.toHaveBeenCalled();
+    },
+  );
+
   it("sends a plain text reply with the original quoted as text", async () => {
     mocks.send_reply.mockResolvedValue(queued_send_result());
     await render_hook(

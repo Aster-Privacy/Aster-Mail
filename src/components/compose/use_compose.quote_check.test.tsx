@@ -275,6 +275,38 @@ describe("a reopened message that quotes another one", () => {
     expect(send_block()).toBe("confirm");
   });
 
+  it("asks for a forward that holds only files, until they are removed", async () => {
+    record_quote_basis("mail_1", { kind: "unproven" });
+    await open(
+      reopened({
+        draft_type: "forward",
+        reply_to_id: undefined,
+        forward_from_id: "mail_1",
+        message: "<p>See the file</p>",
+        attachments: [
+          {
+            id: "file_1",
+            name: "plan.txt",
+            size: "3 B",
+            size_bytes: 3,
+            mime_type: "text/plain",
+            data_base64: "YWJj",
+          },
+        ],
+      }),
+    );
+    expect(latest.attachments).toHaveLength(1);
+    expect(send_block()).toBe("confirm");
+
+    await press("mail.confirm_quote_recipients");
+    expect(send_block()).toBeNull();
+    await set_recipients("cc", ["lee@example.com"]);
+    expect(send_block()).toBe("confirm");
+
+    await act(async () => latest.remove_attachment(latest.attachments[0].id));
+    expect(send_block()).toBeNull();
+  });
+
   it("does not ask for ordinary mail", async () => {
     mocks.open_stored_message.mockImplementation(async () => {
       record_quote_basis("mail_1", { kind: "open" });
@@ -331,6 +363,45 @@ describe("a reopened reply without its quote", () => {
 
     await set_recipients("cc", ["lee@example.com"]);
     expect(send_block()).toBe("confirm");
+  });
+
+  it("asks for a recipient added while the text loads", async () => {
+    let finish: (value: unknown) => void = () => undefined;
+
+    mocks.open_stored_message.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    await open(reopened({ message: "<p>My reply</p>" }));
+    await press("mail.include_quoted_text");
+    await vi.waitFor(() =>
+      expect(mocks.open_stored_message).toHaveBeenCalled(),
+    );
+    await set_recipients("cc", ["lee@example.com"]);
+    await act(async () => finish({ item: {}, envelope }));
+    await settle();
+    await vi.waitFor(() =>
+      expect(mocks.send_options?.message).toContain(
+        "Earlier words of the message",
+      ),
+    );
+
+    expect(send_block()).toBe("confirm");
+  });
+
+  it("keeps the notice when the text cannot be added", async () => {
+    await open(reopened({ message: "<p>My reply</p>" }));
+    Object.assign(latest.message_textarea_ref, { current: null });
+    await press("mail.include_quoted_text");
+    await vi.waitFor(() =>
+      expect(mocks.toast).toHaveBeenCalledWith(
+        "common.something_went_wrong",
+        "error",
+      ),
+    );
+
+    expect(container.textContent).toContain("mail.reply_without_quote");
   });
 
   it("keeps the notice when the original cannot be opened", async () => {

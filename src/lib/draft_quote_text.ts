@@ -25,6 +25,8 @@ const FORWARD_HEADER = /^-{5,}\s*\S.*\S\s*-{5,}$/;
 
 const MIN_DISTINCT_LENGTH = 8;
 
+const SHORT_NUMBERED_TEXT = /^(?=.*\p{N}).{4,}$/u;
+
 function normalized(text: string): string {
   return text.normalize("NFC").replace(/\s+/g, " ").trim();
 }
@@ -90,8 +92,12 @@ export function draft_quote_pieces(
   return pieces.filter((piece) => /^>\s*\S/.test(piece));
 }
 
+export function draft_has_wrapped_quote(html: string): boolean {
+  return parsed_body(html).querySelector(QUOTE_SELECTOR) !== null;
+}
+
 export function draft_has_quote(html: string, header_labels: string[]): boolean {
-  if (parsed_body(html).querySelector(QUOTE_SELECTOR)) return true;
+  if (draft_has_wrapped_quote(html)) return true;
 
   return draft_quote_pieces(html, header_labels, true).length > 0;
 }
@@ -102,12 +108,17 @@ export function draft_still_quotes(
 ): boolean {
   if (opened_pieces.length === 0) return false;
 
-  const distinct = opened_pieces.filter(
+  const has_distinct = opened_pieces.some(
     (piece) => piece.length >= MIN_DISTINCT_LENGTH,
   );
-  const current = visible_pieces(parsed_body(html)).join(" ");
+  const current_pieces = visible_pieces(parsed_body(html));
+  const current = current_pieces.join(" ");
 
-  return (distinct.length > 0 ? distinct : opened_pieces).some((piece) =>
-    current.includes(piece),
+  return opened_pieces.some((piece) =>
+    !has_distinct ||
+    piece.length >= MIN_DISTINCT_LENGTH ||
+    SHORT_NUMBERED_TEXT.test(piece)
+      ? current.includes(piece)
+      : current_pieces.includes(piece),
   );
 }

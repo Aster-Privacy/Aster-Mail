@@ -22,6 +22,7 @@ import type { EditDraftData } from "@/components/compose/compose_shared";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { forward_source_to_load } from "@/components/compose/compose_draft_helpers";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_quote_consent } from "@/components/modals/hooks/use_quote_consent";
 import { use_i18n } from "@/lib/i18n/context";
@@ -42,7 +43,8 @@ interface UseComposeQuoteCheckOptions {
   message: string;
   recipients: string[];
   own_addresses: string[];
-  insert_quote: (html: string, source_id: string) => void;
+  has_attachments: boolean;
+  insert_quote: (html: string, source_id: string) => Promise<boolean>;
 }
 
 export function use_compose_quote_check({
@@ -51,6 +53,7 @@ export function use_compose_quote_check({
   message,
   recipients,
   own_addresses,
+  has_attachments,
   insert_quote,
 }: UseComposeQuoteCheckOptions) {
   const { t } = use_i18n();
@@ -84,6 +87,12 @@ export function use_compose_quote_check({
     [opened_message, added_html, header_labels, source_id],
   );
   const opened_with_quote = opened_pieces.length > 0;
+  const opened_with_files =
+    edit_draft?.draft_type === "forward" &&
+    !!edit_draft.forward_from_id &&
+    ((edit_draft.attachments?.length ?? 0) > 0 ||
+      !!forward_source_to_load(edit_draft));
+  const opened_with_original = opened_with_quote || opened_with_files;
   const { is_restricted, may_send, confirm_for } = use_quote_consent({
     is_open: !!edit_draft,
     source_id,
@@ -92,13 +101,15 @@ export function use_compose_quote_check({
   });
   const [resolved_source, set_resolved_source] = useState<string | null>(null);
   const is_resolving =
-    opened_with_quote &&
+    opened_with_original &&
     !!source_id &&
     resolved_source !== source_id &&
     !has_quote_basis(source_id);
 
   useEffect(() => {
-    if (!opened_with_quote || !source_id || has_quote_basis(source_id)) return;
+    if (!opened_with_original || !source_id || has_quote_basis(source_id)) {
+      return;
+    }
 
     let cancelled = false;
 
@@ -114,7 +125,7 @@ export function use_compose_quote_check({
     return () => {
       cancelled = true;
     };
-  }, [opened_with_quote, source_id]);
+  }, [opened_with_original, source_id]);
 
   useEffect(() => {
     if (!edit_draft?.is_quote_choice_made) return;
@@ -129,9 +140,16 @@ export function use_compose_quote_check({
   const holds_quote = useMemo(
     () =>
       is_restricted &&
-      opened_with_quote &&
-      draft_still_quotes(message, opened_pieces),
-    [is_restricted, opened_with_quote, message, opened_pieces],
+      ((opened_with_files && has_attachments) ||
+        (opened_with_quote && draft_still_quotes(message, opened_pieces))),
+    [
+      is_restricted,
+      opened_with_files,
+      has_attachments,
+      opened_with_quote,
+      message,
+      opened_pieces,
+    ],
   );
 
   const quote_send_block = useCallback((): QuoteSendBlock | null => {
@@ -158,10 +176,10 @@ export function use_compose_quote_check({
   );
   const live_session_ref = useRef(session_id);
   const is_adding_ref = useRef(false);
-  const latest_ref = useRef({ confirm_quote, insert_quote });
+  const latest_ref = useRef({ confirm_for, insert_quote, recipients });
 
   live_session_ref.current = session_id;
-  latest_ref.current = { confirm_quote, insert_quote };
+  latest_ref.current = { confirm_for, insert_quote, recipients };
 
   useEffect(
     () => () => {
@@ -174,6 +192,8 @@ export function use_compose_quote_check({
     if (!source_id || is_adding_ref.current) return;
     is_adding_ref.current = true;
 
+    const chosen_recipients = latest_ref.current.recipients;
+
     try {
       const { load_stored_reply_quote } = await import(
         "@/services/stored_reply_quote"
@@ -181,15 +201,19 @@ export function use_compose_quote_check({
       const html = await load_stored_reply_quote(source_id, t);
 
       if (live_session_ref.current !== session_id) return;
-      if (!html) {
+
+      const is_inserted =
+        !!html && (await latest_ref.current.insert_quote(html, source_id));
+
+      if (live_session_ref.current !== session_id) return;
+      if (!html || !is_inserted) {
         show_toast(t("common.something_went_wrong"), "error");
 
         return;
       }
 
       set_added_quote({ session_id, html });
-      latest_ref.current.confirm_quote();
-      latest_ref.current.insert_quote(html, source_id);
+      latest_ref.current.confirm_for(chosen_recipients);
     } catch (caught) {
       ignore_error("components/compose/use_compose_quote_check:add", caught);
       if (live_session_ref.current === session_id) {

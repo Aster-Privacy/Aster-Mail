@@ -39,6 +39,10 @@ import { MODAL_SIZES } from "@/constants/modal";
 import { build_reply_recipients } from "@/services/mail_actions";
 import { strip_aster_footers_html } from "@/lib/aster_footer_strip";
 import { as_quotable_html } from "@/lib/html_text";
+import {
+  draft_has_quote,
+  draft_has_wrapped_quote,
+} from "@/lib/draft_quote_text";
 import { clean_quoted_history_html } from "@/lib/quoted_history_clean";
 import { visible_quote_html } from "@/lib/visible_quote";
 import {
@@ -812,15 +816,29 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
   build_quoted_content_ref.current = build_quoted_content;
 
-  const mark_inlined_quote_in_draft = useCallback((editor_el: HTMLElement) => {
-    build_quoted_content_ref.current("plain");
-    const header = quote_header_text_ref.current.trim();
+  const mark_inlined_quote_in_draft = useCallback(
+    (editor_el: HTMLElement, draft_html: string) => {
+      build_quoted_content_ref.current("plain");
+      const header = quote_header_text_ref.current.trim();
+      const translate = translate_ref.current;
+      const holds_whole_quote =
+        draft_has_wrapped_quote(draft_html) ||
+        (!!header && editor_el.innerText.includes(header));
 
-    if (header && editor_el.innerText.includes(header)) {
-      set_quote_choice(false);
-      set_quote_inlined(true);
-    }
-  }, []);
+      if (holds_whole_quote) set_quote_choice(false);
+      if (
+        holds_whole_quote ||
+        draft_has_quote(draft_html, [
+          translate("common.from_label"),
+          translate("common.date_label"),
+          translate("common.subject_label"),
+        ])
+      ) {
+        set_quote_inlined(true);
+      }
+    },
+    [],
+  );
 
   const quote_options_ref = useRef<() => EditableQuotedHtmlOptions>(() => ({
     block_remote_images: false,
@@ -1004,7 +1022,10 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
         if (plain_text !== null) {
           message_editor_ref.current.innerText = plain_text;
           set_reply_message(plain_text);
-          mark_inlined_quote_in_draft(message_editor_ref.current);
+          mark_inlined_quote_in_draft(
+            message_editor_ref.current,
+            matching_draft.content.message,
+          );
           message_editor_ref.current.focus();
 
           return;
@@ -1022,7 +1043,10 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
           ),
         );
         set_reply_message(read_editor_message(message_editor_ref.current));
-        mark_inlined_quote_in_draft(message_editor_ref.current);
+        mark_inlined_quote_in_draft(
+          message_editor_ref.current,
+          matching_draft.content.message,
+        );
         message_editor_ref.current.focus();
       }, 0);
 
