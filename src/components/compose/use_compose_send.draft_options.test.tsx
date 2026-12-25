@@ -280,6 +280,48 @@ it("does not send from Retry once the expiry passed", async () => {
   );
 });
 
+it("sends from Retry to an address typed after the lookup failed", async () => {
+  mocks.send.mockRejectedValueOnce(new mocks.RecipientLookupError("lookup"));
+  options.flush_recipients = () => {
+    options = {
+      ...options,
+      recipients: { ...options.recipients, cc: ["bob@example.com"] },
+    };
+    flushSync(() => root.render(<Probe />));
+
+    return false;
+  };
+  await render();
+  await act(async () => hook.handle_send());
+  expect(JSON.stringify(mocks.send.mock.calls[0][1])).not.toContain(
+    "bob@example.com",
+  );
+
+  const flush_input = vi.fn();
+
+  options.flush_input = flush_input;
+  await render();
+  flush_input.mockClear();
+  await act(async () => retry_action().on_click());
+
+  expect(flush_input).toHaveBeenCalled();
+  expect(mocks.send).toHaveBeenCalledTimes(2);
+  expect(JSON.stringify(mocks.send.mock.calls[1][1])).toContain(
+    "bob@example.com",
+  );
+});
+
+it("does not send from Retry while a typed address is not valid", async () => {
+  mocks.send.mockRejectedValueOnce(new mocks.RecipientLookupError("lookup"));
+  options.flush_recipients = vi.fn(() => true);
+  await render();
+  await act(async () => hook.handle_send());
+  await act(async () => retry_action().on_click());
+
+  expect(options.flush_recipients).toHaveBeenCalledTimes(1);
+  expect(mocks.send).toHaveBeenCalledTimes(1);
+});
+
 describe("a draft whose recorded expiry or password is missing", () => {
   beforeEach(() => {
     options.expires_at = null;

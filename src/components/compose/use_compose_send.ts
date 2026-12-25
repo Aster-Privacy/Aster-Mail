@@ -1241,7 +1241,10 @@ export function use_compose_send({
         show_toast(error.message, "error", TOAST_DURATION_DEFAULT_MS, {
           label: t("common.retry"),
           on_click: () => {
-            if (is_mounted_ref.current) void handle_send_ref.current();
+            if (!is_mounted_ref.current) return;
+            flush_input?.();
+            if (flush_recipients?.()) return;
+            void handle_send_ref.current();
           },
         });
       } else {
@@ -1298,6 +1301,8 @@ export function use_compose_send({
     t,
     find_options_check,
     confirm_draft_options,
+    flush_input,
+    flush_recipients,
   ]);
 
   handle_send_ref.current = handle_send;
