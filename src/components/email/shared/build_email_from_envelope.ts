@@ -136,6 +136,7 @@ export async function process_envelope_body(
   dkim_result?: string,
   created_at?: string,
   origin?: MailOrigin,
+  source?: string,
 ): Promise<ProcessedEnvelope> {
   try {
     return with_bounded_markup(
@@ -146,6 +147,7 @@ export async function process_envelope_body(
         dkim_result,
         created_at,
         origin,
+        source,
       ),
     );
   } catch (caught) {
@@ -165,6 +167,7 @@ async function resolve_envelope_body(
   dkim_result?: string,
   created_at?: string,
   origin?: MailOrigin,
+  source?: string,
 ): Promise<ProcessedEnvelope> {
   let resolved_html = envelope.body_html || envelope.html_body || undefined;
 
@@ -272,7 +275,7 @@ async function resolve_envelope_body(
     pgp.verified === true,
   );
 
-  settle_sealed_fields(envelope, bundle, fields_sealed, message_id);
+  settle_sealed_fields(envelope, bundle, fields_sealed, message_id, source);
   const e2e_details_sealed = has_sealed_details(bundle, fields_sealed);
 
   const pgp_was_decrypted = body_text !== pre_pgp_text;

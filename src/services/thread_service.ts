@@ -81,6 +81,7 @@ import {
   is_quoted_inbound_pgp,
   server_sent_at,
 } from "@/utils/email_crypto";
+import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { pgp_body_end_to_end } from "@/services/crypto/internal_sender_authentication";
 import { filter_locked_mail_items } from "@/services/locked_folders";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
@@ -490,11 +491,13 @@ async function decode_thread_envelope(
     ratchet_sealed,
     pgp_sender_bound,
   );
+  const envelope_source = envelope_source_id(msg);
   const attachments_sealed = settle_sealed_fields(
     envelope,
     subject_bundle,
     fields_sealed,
     msg.id,
+    envelope_source,
   );
 
   const content_is_html = is_html_content(body_content);
@@ -552,6 +555,7 @@ async function decode_thread_envelope(
     bcc_recipients: envelope.bcc || [],
     raw_headers: envelope.raw_headers,
     attachment_keys: envelope.attachment_keys,
+    ...(envelope_source ? { envelope_source } : {}),
     ...(attachments_sealed
       ? { sealed_attachment_manifest: subject_bundle.attachment_manifest }
       : {}),
@@ -1085,7 +1089,13 @@ export async function fetch_and_decrypt_virtual_group(
       pgp_sender_bound,
     );
 
-    settle_sealed_fields(envelope, subject_bundle, fields_sealed, item.id);
+    settle_sealed_fields(
+      envelope,
+      subject_bundle,
+      fields_sealed,
+      item.id,
+      envelope_source_id(item),
+    );
 
     const content_is_html = is_html_content(body_content);
     const html_had_pgp =

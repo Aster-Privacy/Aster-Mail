@@ -20,7 +20,10 @@
 //
 import type { SentEncryptionScope } from "@/services/crypto/sent_encryption_evidence";
 
-import { has_sealed_attachment_manifest } from "@/services/crypto/inbound_attachment_keys";
+import {
+  has_sealed_attachment_manifest,
+  is_attachment_list_kept,
+} from "@/services/crypto/inbound_attachment_keys";
 import { shows_end_to_end } from "@/services/crypto/sent_encryption_evidence";
 
 export type StoredAttachmentLabel = "outside" | "end_to_end" | "in_transit";
@@ -42,7 +45,8 @@ export function stored_attachment_encryption(options: {
   const files_e2e_verified =
     options.e2e_verified &&
     (options.sent_encryption_scope !== undefined ||
-      has_sealed_attachment_manifest(options.mail_item_id));
+      (has_sealed_attachment_manifest(options.mail_item_id) &&
+        !is_attachment_list_kept(options.mail_item_id)));
   const files_outside_encrypted =
     options.e2e_verified && options.is_external && !files_e2e_verified;
   const end_to_end = shows_end_to_end({
