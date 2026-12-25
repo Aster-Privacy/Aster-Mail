@@ -35,7 +35,7 @@ pub fn mpi(input: &[u8]) -> IResult<&[u8], MpiRef<'_>> {
     let bits = u32::from(len);
     let len_actual = (bits + 7) >> 3;
 
-    if len_actual > MAX_EXTERN_MPI_BITS {
+    if bits > MAX_EXTERN_MPI_BITS {
         Err(Err::Error(Error::InvalidInput))
     } else {
         // same as take!

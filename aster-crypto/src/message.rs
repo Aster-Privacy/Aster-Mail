@@ -150,6 +150,13 @@ pub(crate) fn key_revocation_packets(input: &[u8]) -> Vec<pgp::packet::Signature
         .collect()
 }
 
+pub(crate) fn signature_packet_count(input: &[u8]) -> usize {
+    let body = armor_body(input);
+    PacketParser::new(body.as_deref().unwrap_or(input))
+        .filter(|packet| matches!(packet, Ok(pgp::packet::Packet::Signature(_))))
+        .count()
+}
+
 pub(crate) fn input_well_framed(input: &[u8]) -> bool {
     match armor_body(input) {
         Some(body) => packets_well_framed(&body),

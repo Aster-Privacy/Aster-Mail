@@ -206,10 +206,35 @@ pub fn sign_cleartext_message(text: &str, signer: &KeyPair) -> Result<String> {
         .map_err(|e: pgp::errors::Error| CryptoError::Signing(e.to_string()))
 }
 
+pub struct VerifiedCleartext {
+    pub text: String,
+    pub signed_at: Option<DateTime<Utc>>,
+}
+
+fn verified_cleartext(
+    message: &CleartextSignedMessage,
+    signature: &StandaloneSignature,
+) -> VerifiedCleartext {
+    VerifiedCleartext {
+        text: message.signed_text(),
+        signed_at: signature.signature.created().copied(),
+    }
+}
+
 pub fn verify_cleartext_signature(
     identity_key_armored: &str,
     armored_message: &str,
 ) -> Result<Option<String>> {
+    Ok(
+        verify_dated_cleartext_signature(identity_key_armored, armored_message)?
+            .map(|verified| verified.text),
+    )
+}
+
+pub fn verify_dated_cleartext_signature(
+    identity_key_armored: &str,
+    armored_message: &str,
+) -> Result<Option<VerifiedCleartext>> {
     const MAX_CLEARTEXT_INPUT_BYTES: usize = 1024 * 1024;
 
     if identity_key_armored.len() > MAX_CLEARTEXT_INPUT_BYTES
@@ -238,16 +263,18 @@ pub fn verify_cleartext_signature(
         return Ok(None);
     }
 
-    if primary_may_sign(&signed_pub_key) && message.verify(&signed_pub_key).is_ok() {
-        return Ok(Some(message.signed_text()));
+    if primary_may_sign(&signed_pub_key) {
+        if let Ok(signature) = message.verify(&signed_pub_key) {
+            return Ok(Some(verified_cleartext(&message, signature)));
+        }
     }
 
     for sub in &signed_pub_key.public_subkeys {
         if !subkey_signing_bound(&signed_pub_key, sub, now) {
             continue;
         }
-        if message.verify(&sub.key).is_ok() {
-            return Ok(Some(message.signed_text()));
+        if let Ok(signature) = message.verify(&sub.key) {
+            return Ok(Some(verified_cleartext(&message, signature)));
         }
     }
 
@@ -585,6 +612,36 @@ mod tests {
         let verified = verify_cleartext_signature(&armored_key, &signed).unwrap();
 
         assert_eq!(verified.as_deref().map(str::trim), Some(PREKEY_CANONICAL));
+    }
+
+    #[test]
+    fn a_verified_cleartext_signature_reports_when_it_was_signed() {
+        let signer = generate_keypair("Signer", "signer@astermail.com").unwrap();
+        let armored_key = signer.public_key_armored().unwrap();
+        let before = Utc::now() - chrono::Duration::seconds(2);
+        let signed = cleartext_sign(&signer, PREKEY_CANONICAL);
+
+        let verified = verify_dated_cleartext_signature(&armored_key, &signed)
+            .unwrap()
+            .unwrap();
+
+        assert_eq!(verified.text.trim(), PREKEY_CANONICAL);
+        assert!(verified
+            .signed_at
+            .is_some_and(|signed_at| signed_at >= before && signed_at <= Utc::now()));
+    }
+
+    #[test]
+    fn an_unverified_cleartext_signature_reports_no_date() {
+        let signer = generate_keypair("Signer", "signer@astermail.com").unwrap();
+        let other = generate_keypair("Other", "other@astermail.com").unwrap();
+        let signed = cleartext_sign(&signer, PREKEY_CANONICAL);
+
+        let verified =
+            verify_dated_cleartext_signature(&other.public_key_armored().unwrap(), &signed)
+                .unwrap();
+
+        assert!(verified.is_none());
     }
 
     #[test]
