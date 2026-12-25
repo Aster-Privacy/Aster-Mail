@@ -385,17 +385,6 @@ function to_timeout(value: number | undefined): { timeout?: number } {
   };
 }
 
-function read_prf_input(
-  options: PublicKeyCredentialRequestOptions,
-): { prf_first?: string } {
-  const extensions = options.extensions as
-    | { prf?: { eval?: { first?: ArrayBuffer | ArrayBufferView } } }
-    | undefined;
-  const first = extensions?.prf?.eval?.first;
-
-  return first ? { prf_first: bytes_to_base64url(first) } : {};
-}
-
 function to_window_get_options(
   options: CredentialRequestOptions,
   public_key: PublicKeyCredentialRequestOptions,
@@ -411,7 +400,6 @@ function to_window_get_options(
       ? { user_verification: public_key.userVerification }
       : {}),
     ...(options.mediation ? { mediation: options.mediation } : {}),
-    ...read_prf_input(public_key),
   };
 }
 

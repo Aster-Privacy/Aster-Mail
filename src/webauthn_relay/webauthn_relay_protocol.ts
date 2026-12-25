@@ -20,6 +20,7 @@
 //
 import {
   CALENDAR_WEB_ORIGIN,
+  MAIL_WEB_ORIGIN,
   NEW_CALENDAR_WEB_ORIGIN,
   NEW_MAIL_WEB_ORIGIN,
 } from "@/lib/session_handoff/session_handoff_protocol";
@@ -31,6 +32,10 @@ export const WEBAUTHN_RELAY_OPENER_ORIGINS: readonly string[] = [
   NEW_CALENDAR_WEB_ORIGIN,
   CALENDAR_WEB_ORIGIN,
 ];
+
+export function is_relay_page_origin(origin: string): boolean {
+  return origin === MAIL_WEB_ORIGIN;
+}
 
 export type RelayErrorCode = "cancelled" | "failed";
 
@@ -46,7 +51,6 @@ export interface RelayGetOptions {
   timeout?: number;
   user_verification?: string;
   mediation?: string;
-  prf_first?: string;
 }
 
 export interface RelayCreateOptions {
@@ -219,15 +223,13 @@ export function is_relay_get_options(
       "timeout",
       "user_verification",
       "mediation",
-      "prf_first",
     ]) &&
     is_base64url(value.challenge, MIN_CHALLENGE_LENGTH, MAX_CHALLENGE_LENGTH) &&
     value.rp_id === expected_rp_id &&
     is_descriptor_list(value.allow_credentials) &&
     is_optional_timeout(value.timeout) &&
     is_optional_one_of(value.user_verification, USER_VERIFICATION) &&
-    is_optional_one_of(value.mediation, MEDIATION) &&
-    is_optional_prf_input(value.prf_first)
+    is_optional_one_of(value.mediation, MEDIATION)
   );
 }
 
@@ -427,13 +429,6 @@ export function to_request_options(
       ? {
           userVerification:
             options.user_verification as UserVerificationRequirement,
-        }
-      : {}),
-    ...(options.prf_first
-      ? {
-          extensions: {
-            prf: { eval: { first: base64url_to_bytes(options.prf_first) } },
-          } as AuthenticationExtensionsClientInputs,
         }
       : {}),
   };

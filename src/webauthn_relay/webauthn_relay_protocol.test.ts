@@ -29,6 +29,7 @@ import {
   create_relay_listener,
   error_code_for,
   is_allowed_opener_origin,
+  is_relay_page_origin,
   outcome_message,
   parse_relay_request,
   ready_message,
@@ -329,11 +330,27 @@ describe("encoding", () => {
   });
 });
 
+describe("is_relay_page_origin", () => {
+  it("accepts only the main mail site", () => {
+    expect(is_relay_page_origin("https://app.astermail.org")).toBe(true);
+
+    for (const origin of [
+      "https://mail.aster.me",
+      "https://mail.example.org",
+      "https://app.astermail.org.example.org",
+      "http://app.astermail.org",
+      "https://app.astermail.org:8443",
+      "null",
+      "",
+    ]) {
+      expect(is_relay_page_origin(origin)).toBe(false);
+    }
+  });
+});
+
 describe("option conversion", () => {
-  it("builds request options with mediation and prf", () => {
-    const request = must_parse(
-      get_request({}, { allow_credentials: [], prf_first: "cHJm" }),
-    );
+  it("builds request options with mediation", () => {
+    const request = must_parse(get_request({}, { allow_credentials: [] }));
 
     if (request.kind !== "get") throw new Error("expected get");
 
@@ -341,7 +358,13 @@ describe("option conversion", () => {
 
     expect(options.mediation).toBe("required");
     expect(options.publicKey?.rpId).toBe(RP_ID);
-    expect(options.publicKey?.extensions).toHaveProperty("prf");
+    expect(options.publicKey?.extensions).toBeUndefined();
+  });
+
+  it("refuses a sign-in request that carries extension input", () => {
+    expect(
+      parse_relay_request(get_request({}, { prf_first: "cHJm" }), RP_ID),
+    ).toBeNull();
   });
 
   it("builds creation options", () => {

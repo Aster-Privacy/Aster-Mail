@@ -152,6 +152,25 @@ afterEach(() => {
 });
 
 describe("passkey window", () => {
+  it("leaves the page's extension input out of a sign-in request", async () => {
+    const options = get_options();
+    const result = get_passkey_credential({
+      ...options,
+      publicKey: {
+        ...options.publicKey,
+        extensions: {
+          prf: { eval: { first: bytes(1, 2) } },
+        } as AuthenticationExtensionsClientInputs,
+      },
+    });
+    const id = await open_and_get_id();
+
+    expect(JSON.stringify(sent_request())).not.toContain("prf");
+
+    say({ type: "result", id, kind: "get", credential: assertion() });
+    await result;
+  });
+
   it("completes a sign-in the page itself refused", async () => {
     const result = get_passkey_credential(get_options());
     const id = await open_and_get_id();

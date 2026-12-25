@@ -20,6 +20,7 @@
 import {
   WEBAUTHN_RELAY_OPENER_ORIGINS,
   create_relay_listener,
+  is_relay_page_origin,
   outcome_message,
   ready_message,
   run_relay_ceremony,
@@ -127,7 +128,11 @@ async function start_relay(): Promise<void> {
   const opener = window.opener as Window | null;
   const strings_for = await load_relay_strings();
 
-  if (!opener || opener === window) {
+  if (
+    !opener ||
+    opener === window ||
+    !is_relay_page_origin(window.location.origin)
+  ) {
     show_approval_message(
       document,
       window,
