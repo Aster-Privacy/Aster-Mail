@@ -631,6 +631,7 @@ class DraftManager {
               bcc_recipients: content.bcc_recipients,
               subject: content.subject,
               message: content.message,
+              attachments: content.attachments ?? [],
               is_plain_text: content.is_plain_text,
               ...read_draft_send_options(content),
             });
@@ -689,6 +690,7 @@ class DraftManager {
             bcc_recipients: content.bcc_recipients,
             subject: content.subject,
             message: content.message,
+            attachments: content.attachments ?? [],
             is_plain_text: content.is_plain_text,
             ...read_draft_send_options(content),
           });

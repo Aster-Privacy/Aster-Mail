@@ -370,6 +370,7 @@ function MobileApp() {
       bcc_recipients: string[];
       from_email?: string;
       updated_at: string;
+      draft_attachments?: EditDraftData["attachments"];
       is_plain_text?: boolean;
       message_expires_at?: string;
       message_password?: string;
@@ -388,6 +389,7 @@ function MobileApp() {
         bcc_recipients: draft.bcc_recipients,
         from_email: draft.from_email,
         updated_at: draft.updated_at,
+        attachments: draft.draft_attachments,
         is_plain_text: draft.is_plain_text,
         ...compose_options_from_draft(draft),
       };

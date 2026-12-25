@@ -318,6 +318,7 @@ export function use_email_detail() {
         version: draft.version,
         draft_type: draft.draft_type,
         reply_to_id: draft.reply_to_id,
+        forward_from_id: draft.forward_from_id,
         thread_token: draft.thread_token,
         to_recipients: draft.content.to_recipients,
         cc_recipients: draft.content.cc_recipients,
@@ -326,6 +327,7 @@ export function use_email_detail() {
         message: draft.content.message,
         from_email: draft.content.from_email,
         updated_at: draft.updated_at,
+        attachments: draft.content.attachments,
         is_plain_text: draft.content.is_plain_text,
         ...compose_options_from_draft(draft.content),
       });

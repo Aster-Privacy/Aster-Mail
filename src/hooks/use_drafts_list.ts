@@ -764,6 +764,10 @@ export function use_drafts_list(is_active: boolean): UseDraftsListReturn {
             cc_recipients: detail.cc_recipients,
             bcc_recipients: detail.bcc_recipients,
             full_message: detail.message,
+            ...(detail.attachments && {
+              has_attachment: detail.attachments.length > 0,
+              draft_attachments: detail.attachments,
+            }),
             is_plain_text: detail.is_plain_text,
             message_expires_at: detail.message_expires_at,
             message_password: detail.message_password,

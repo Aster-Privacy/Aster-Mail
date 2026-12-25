@@ -20,6 +20,8 @@
 //
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+import { note_draft_replaced } from "@/services/draft_replacements";
+
 const del = vi.fn();
 const get = vi.fn();
 const note_purged_mail = vi.fn();
@@ -69,16 +71,28 @@ describe("draft deletion and the search index", () => {
   });
 
   it("leaves the search index alone when a thread draft is deleted", async () => {
-    del
-      .mockResolvedValueOnce({ error: "missing", code: "NOT_FOUND" })
-      .mockResolvedValueOnce({ data: { success: true, deleted_count: 1 } });
-    get.mockResolvedValue({ data: { id: "draft_5" } });
+    del.mockResolvedValue({ data: { success: true, deleted_count: 1 } });
 
     const { delete_thread_draft } = await import("./multi_drafts");
 
     await delete_thread_draft("draft_4", "thread_1");
 
+    expect(del).toHaveBeenCalledTimes(1);
+    expect(note_purged_mail).not.toHaveBeenCalled();
+  });
+
+  it("leaves the search index alone when a replacement draft is deleted", async () => {
+    del
+      .mockResolvedValueOnce({ error: "missing", code: "NOT_FOUND" })
+      .mockResolvedValueOnce({ data: { success: true, deleted_count: 1 } });
+    note_draft_replaced("draft_5", "draft_6");
+
+    const { delete_thread_draft } = await import("./multi_drafts");
+    const result = await delete_thread_draft("draft_5", "thread_1");
+
+    expect(result.data?.success).toBe(true);
     expect(del).toHaveBeenCalledTimes(2);
+    expect(del.mock.calls[1][0]).toBe("/mail/v1/drafts/draft_6");
     expect(note_purged_mail).not.toHaveBeenCalled();
   });
 });

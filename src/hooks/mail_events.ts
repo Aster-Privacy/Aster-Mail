@@ -92,6 +92,7 @@ export interface DraftUpdatedEventDetail extends CarriedDraftFields {
   bcc_recipients: string[];
   subject: string;
   message: string;
+  attachments?: DraftWithContent["content"]["attachments"];
   is_plain_text?: boolean;
   message_expires_at?: string;
   message_password?: string;

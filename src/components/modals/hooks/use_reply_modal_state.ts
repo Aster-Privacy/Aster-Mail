@@ -52,6 +52,7 @@ import {
 import { SEND_LOCK_STALL_MS } from "@/components/compose/send_lock";
 import { use_auth } from "@/contexts/auth_context";
 import { draft_save_refused } from "@/services/compose_owner";
+import { note_draft_replaced } from "@/services/draft_replacements";
 import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_signatures } from "@/contexts/signatures_context";
@@ -300,6 +301,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   const [draft_id, set_draft_id_state] = useState<string | null>(null);
   const draft_id_ref = useRef<string | null>(null);
   const draft_version_ref = useRef(1);
+  const missing_draft_ref = useRef<{ id: string | null }>({ id: null });
   const set_draft_id = useCallback((id: string | null) => {
     draft_id_ref.current = id;
     set_draft_id_state(id);
@@ -955,6 +957,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     set_show_quoted(false);
     set_include_quoted(reply_includes_quoted_by_default());
     set_quote_inlined(false);
+    missing_draft_ref.current = { id: null };
     set_draft_id(matching_draft?.id ?? null);
     set_draft_version(matching_draft?.version ?? 1);
     set_scheduled_time(draft_schedule_time(matching_draft?.content));
@@ -1222,6 +1225,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
         current_draft_fields(),
         scheduled_time,
       );
+      const missing_draft = missing_draft_ref.current;
 
       if (draft_save_refused(draft_owner)) return;
 
@@ -1328,6 +1332,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
           if (is_draft_missing) {
             missing_draft_id_ref.current = existing_id;
+            missing_draft.id = existing_id;
             set_draft_id(null);
             set_draft_version(1);
           } else if (result.data && !result.error) {
@@ -1376,6 +1381,11 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
           if (!has_sent_ref.current) set_draft_status("error");
 
           return;
+        }
+
+        if (missing_draft.id) {
+          note_draft_replaced(missing_draft.id, result.data.id);
+          missing_draft.id = null;
         }
 
         if (has_sent_ref.current) {

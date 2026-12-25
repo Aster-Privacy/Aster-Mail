@@ -20,7 +20,7 @@
 //
 import { describe, it, expect } from "vitest";
 
-import { normalize_draft_content } from "./multi_drafts";
+import { DraftDecryptionError, normalize_draft_content } from "./multi_drafts";
 
 describe("normalize_draft_content", () => {
   it("reads a draft written by the web client", () => {
@@ -67,11 +67,59 @@ describe("normalize_draft_content", () => {
     expect(content.from_email).toBeUndefined();
   });
 
-  it("returns empty fields for content it cannot read", () => {
-    const content = normalize_draft_content(null);
+  it("reads a draft with some fields missing", () => {
+    const content = normalize_draft_content({ subject: "Hello" });
 
+    expect(content.subject).toBe("Hello");
     expect(content.to_recipients).toEqual([]);
-    expect(content.subject).toBe("");
     expect(content.message).toBe("");
+    expect(content.attachments).toBeUndefined();
+  });
+
+  it("reads a draft whose attachments are null", () => {
+    const content = normalize_draft_content({
+      message: "body",
+      attachments: null,
+    });
+
+    expect(content.message).toBe("body");
+    expect(content.attachments).toBeUndefined();
+  });
+
+  it("reads a draft that holds an empty file", () => {
+    const empty_file = {
+      id: "a1",
+      name: "empty.txt",
+      size: "0 B",
+      size_bytes: 0,
+      mime_type: "text/plain",
+      data_base64: "",
+    };
+
+    expect(
+      normalize_draft_content({ message: "body", attachments: [empty_file] })
+        .attachments,
+    ).toEqual([empty_file]);
+  });
+
+  it.each([
+    ["null", null],
+    ["a string", "text"],
+    ["an array", [{ subject: "Hello" }]],
+    ["an empty object", {}],
+    ["an object with no known field", { unknown_field: "value" }],
+  ])("does not turn %s into an empty draft", (_label, parsed) => {
+    expect(() => normalize_draft_content(parsed)).toThrow(DraftDecryptionError);
+  });
+
+  it.each([
+    ["not a list", { 0: { data_base64: "AAAA" } }],
+    ["a list with an empty entry", [null]],
+    ["a list with an entry that has no data", [{ id: "a1", name: "a.txt" }]],
+    ["a list with an entry whose data is not text", [{ data_base64: 5 }]],
+  ])("does not drop attachments that are %s", (_label, attachments) => {
+    expect(() =>
+      normalize_draft_content({ message: "body", attachments }),
+    ).toThrow(DraftDecryptionError);
   });
 });

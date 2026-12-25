@@ -56,6 +56,7 @@ import {
   end_draft_write,
   note_draft_activity,
 } from "@/services/draft_activity";
+import { find_draft_replacement } from "@/services/draft_replacements";
 import {
   forget_draft_options,
   note_draft_options_saved,
@@ -387,7 +388,7 @@ function first_string(record: Record<string, unknown>, keys: string[]): string {
   return "";
 }
 
-const KNOWN_DRAFT_KEYS: ReadonlySet<string> = new Set([
+const DRAFT_CONTENT_KEYS = [
   "to_recipients",
   "to",
   "cc_recipients",
@@ -404,13 +405,38 @@ const KNOWN_DRAFT_KEYS: ReadonlySet<string> = new Set([
   "from",
   "attachments",
   "is_plain_text",
-]);
+];
+
+const KNOWN_DRAFT_KEYS: ReadonlySet<string> = new Set(DRAFT_CONTENT_KEYS);
+
+function is_draft_record(parsed: unknown): parsed is Record<string, unknown> {
+  return (
+    !!parsed &&
+    typeof parsed === "object" &&
+    DRAFT_CONTENT_KEYS.some((key) => key in parsed)
+  );
+}
+
+function are_draft_attachments_readable(attachments: unknown): boolean {
+  if (attachments === undefined || attachments === null) return true;
+
+  return (
+    Array.isArray(attachments) &&
+    attachments.every((entry) => typeof entry?.data_base64 === "string")
+  );
+}
 
 export function normalize_draft_content(parsed: unknown): DraftContent {
-  const record = (parsed && typeof parsed === "object" ? parsed : {}) as Record<
-    string,
-    unknown
-  >;
+  if (
+    !is_draft_record(parsed) ||
+    !are_draft_attachments_readable(parsed.attachments)
+  ) {
+    throw new DraftDecryptionError(
+      get_active_translations().errors.failed_decrypt_draft,
+    );
+  }
+
+  const record = parsed;
   const from_record = record.from as { email?: unknown } | undefined;
   const from_object_email =
     from_record && typeof from_record === "object"
@@ -1141,24 +1167,22 @@ export async function delete_thread_draft(
     return by_id;
   }
   if (by_id.code !== "NOT_FOUND") return by_id;
-  if (!thread_token) return { data: { success: true } };
 
-  const current = await api_client.get<DraftApiResponse | null>(
-    `/mail/v1/drafts/thread/${encodeURIComponent(thread_token)}`,
-    { skip_cache: true },
-  );
+  const replacement_id = find_draft_replacement(draft_id);
 
-  if (current.error || !current.data?.id || current.data.id === draft_id) {
-    announce_removed();
+  if (replacement_id) {
+    const by_replacement = await delete_draft(replacement_id);
 
+    if (!by_replacement.data?.success && by_replacement.code !== "NOT_FOUND") {
+      return by_replacement;
+    }
+  } else if (!thread_token) {
     return { data: { success: true } };
   }
 
-  const by_thread = await delete_draft(current.data.id);
+  announce_removed();
 
-  if (by_thread.data?.success) announce_removed();
-
-  return by_thread;
+  return { data: { success: true } };
 }
 
 export async function get_draft_by_thread(

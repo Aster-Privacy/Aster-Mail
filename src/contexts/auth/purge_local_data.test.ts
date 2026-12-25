@@ -115,6 +115,11 @@ vi.mock("@/services/calendar/sync_store", () => stub_module());
 
 import { purge_all_local_data } from "./purge_local_data";
 
+import {
+  find_draft_replacement,
+  note_draft_replaced,
+} from "@/services/draft_replacements";
+
 describe("purge_all_local_data device recovery", () => {
   beforeEach(() => {
     delete_device_recovery_database.mockReset();
@@ -128,6 +133,14 @@ describe("purge_all_local_data device recovery", () => {
     await purge_all_local_data();
 
     expect(forget_held_sync_floors).toHaveBeenCalledTimes(1);
+  });
+
+  it("forgets replaced drafts on sign-out", async () => {
+    note_draft_replaced("draft_1", "draft_2");
+
+    await purge_all_local_data();
+
+    expect(find_draft_replacement("draft_1")).toBeUndefined();
   });
 
   it("forgets a pending Aster Guard rescue on sign-out", async () => {

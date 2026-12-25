@@ -351,6 +351,8 @@ vi.mock("@/lib/ignore_error", () => ({ ignore_error: () => undefined }));
 const { use_reply_modal } = await import("./use_reply_modal");
 const { set_draft_options_prompt_handler } =
   await import("@/services/draft_options_consent");
+const { find_draft_replacement } =
+  await import("@/services/draft_replacements");
 const { store_pending_send_payload } = await import("@/hooks/use_undo_send");
 const { editor_plain_text, escaped_html_to_plain_text } =
   await import("@/hooks/editor_utils");
@@ -1771,10 +1773,68 @@ describe("reply modal drafts around a send", () => {
     expect(mocks.update_draft).toHaveBeenCalledTimes(1);
     expect(mocks.create_draft).toHaveBeenCalledTimes(1);
     expect(latest!.draft_id).toBe("draft_2");
+    expect(find_draft_replacement("draft_1")).toBe("draft_2");
     expect(latest!.draft_status).toBe("saved");
     expect(props.on_draft_saved).toHaveBeenCalledWith(
       expect.objectContaining({ id: "draft_2", version: 1 }),
     );
+  });
+
+  const missing_draft_props = (id: string) => {
+    const props = bcc_draft_props();
+
+    props.existing_draft!.id = id;
+
+    return props;
+  };
+
+  it("records the replacement when recreating a missing draft fails once", async () => {
+    mocks.update_draft.mockResolvedValue({
+      error: "missing",
+      code: "NOT_FOUND",
+    });
+    mocks.create_draft
+      .mockResolvedValueOnce({ error: "offline" })
+      .mockResolvedValue({ data: { id: "draft_retry_new", version: 1 } });
+
+    await render_hook(missing_draft_props("draft_retry_old"));
+    await type_reply("<p>See you on Friday</p>");
+    await advance(1_600);
+
+    expect(mocks.create_draft).toHaveBeenCalledTimes(1);
+    expect(find_draft_replacement("draft_retry_old")).toBeUndefined();
+
+    await type_reply("<p>See you on Friday at 10</p>");
+    await advance(1_600);
+
+    expect(mocks.create_draft).toHaveBeenCalledTimes(2);
+    expect(latest!.draft_id).toBe("draft_retry_new");
+    expect(find_draft_replacement("draft_retry_old")).toBe("draft_retry_new");
+  });
+
+  it("does not link a missing draft to a reply in another thread", async () => {
+    mocks.update_draft.mockResolvedValue({
+      error: "missing",
+      code: "NOT_FOUND",
+    });
+    mocks.create_draft
+      .mockResolvedValueOnce({ error: "offline" })
+      .mockResolvedValue({ data: { id: "draft_other", version: 1 } });
+
+    await render_hook(missing_draft_props("draft_left"));
+    await type_reply("<p>See you on Friday</p>");
+    await advance(1_600);
+
+    expect(mocks.create_draft).toHaveBeenCalledTimes(1);
+
+    await render_hook(
+      base_props({ original_email_id: "email_2", thread_token: "thread_2" }),
+    );
+    await type_reply("<p>Rent is paid</p>");
+    await advance(1_600);
+
+    expect(latest!.draft_id).toBe("draft_other");
+    expect(find_draft_replacement("draft_left")).toBeUndefined();
   });
 
   it("retries a draft update once with the server version", async () => {
