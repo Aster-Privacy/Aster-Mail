@@ -113,13 +113,15 @@ export function settle_sealed_fields(
   sealed: boolean,
   mail_item_id?: string,
 ): boolean {
-  const opened_without_list =
-    bundle.attachment_manifest === undefined && is_body_opened(bundle.body);
+  const has_list = bundle.attachment_manifest !== undefined;
+  const is_opened = has_list || is_body_opened(bundle.body);
+  const opened_without_list = !has_list && is_opened;
 
   if (!sealed) {
     settle_attachment_manifest(
       mail_item_id,
-      bundle.attachment_manifest === undefined ? undefined : null,
+      has_list ? null : undefined,
+      is_opened,
     );
     if (opened_without_list) note_opened_without_attachment_list(mail_item_id);
 
@@ -133,6 +135,7 @@ export function settle_sealed_fields(
   const listed = settle_attachment_manifest(
     mail_item_id,
     bundle.attachment_manifest,
+    is_opened,
   );
 
   if (opened_without_list) note_opened_without_attachment_list(mail_item_id);

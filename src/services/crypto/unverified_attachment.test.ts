@@ -23,7 +23,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { array_to_base64 } from "./envelope";
 import {
   clear_attachment_keys,
+  get_attachment_key,
   register_sealed_attachment_manifest,
+  settle_attachment_manifest,
 } from "./inbound_attachment_keys";
 import { is_unverified_attachment } from "./unverified_attachment";
 
@@ -110,5 +112,43 @@ describe("is_unverified_attachment", () => {
         meta_nonce: ZERO_NONCE,
       }),
     ).toBe(false);
+  });
+
+  it("follows the latest copy while an earlier sealed file list is kept", () => {
+    const manifest = [
+      {
+        seq: 0,
+        key: "key_one",
+        filename: "report.pdf",
+        content_type: "application/pdf",
+        size: 10,
+        sha256: "a".repeat(64),
+      },
+    ];
+    const row = {
+      mail_item_id: MAIL_ITEM_ID,
+      data_nonce: ZERO_NONCE,
+      meta_nonce: ZERO_NONCE,
+    };
+
+    settle_attachment_manifest(MAIL_ITEM_ID, manifest);
+    expect(is_unverified_attachment(row)).toBe(false);
+
+    settle_attachment_manifest(MAIL_ITEM_ID, undefined, false);
+    expect(is_unverified_attachment(row)).toBe(false);
+
+    settle_attachment_manifest(MAIL_ITEM_ID, undefined);
+    expect(get_attachment_key(MAIL_ITEM_ID, 0)).toBe("key_one");
+    expect(is_unverified_attachment(row)).toBe(true);
+    expect(
+      is_unverified_attachment({
+        ...row,
+        data_nonce: KEYED_NONCE,
+        meta_nonce: KEYED_NONCE,
+      }),
+    ).toBe(false);
+
+    settle_attachment_manifest(MAIL_ITEM_ID, manifest);
+    expect(is_unverified_attachment(row)).toBe(false);
   });
 });
