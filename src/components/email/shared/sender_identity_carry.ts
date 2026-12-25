@@ -62,7 +62,11 @@ export function is_unbound_envelope(envelope: unknown): boolean {
 export function as_notice_kind(
   status: SenderIdentityStatus | string | null | undefined,
 ): SenderIdentityNoticeKind | undefined {
-  return status === "mismatch" || status === "unverified" ? status : undefined;
+  return status === "mismatch" ||
+    status === "unverified" ||
+    status === "first_contact"
+    ? status
+    : undefined;
 }
 
 export function stronger_sender_identity(
@@ -71,8 +75,9 @@ export function stronger_sender_identity(
   const notices = kinds.map(as_notice_kind);
 
   if (notices.includes("mismatch")) return "mismatch";
+  if (notices.includes("unverified")) return "unverified";
 
-  return notices.includes("unverified") ? "unverified" : undefined;
+  return notices.includes("first_contact") ? "first_contact" : undefined;
 }
 
 export function is_untrusted_ratchet_body(
@@ -95,11 +100,12 @@ export function carried_sender_identity(
   message_id: string | undefined,
   untrusted_ratchet_body: boolean,
 ): SenderIdentityNoticeKind | undefined {
+  const recorded = message_id ? get_message_sender_identity(message_id) : null;
+  const doubted_body = untrusted_ratchet_body && recorded !== "first_contact";
+
   return stronger_sender_identity(
-    message_id ? get_message_sender_identity(message_id) : null,
-    is_unbound_envelope(envelope) || untrusted_ratchet_body
-      ? "unverified"
-      : null,
+    recorded,
+    is_unbound_envelope(envelope) || doubted_body ? "unverified" : null,
   );
 }
 

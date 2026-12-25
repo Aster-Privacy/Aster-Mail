@@ -46,6 +46,32 @@ const h = vi.hoisted(() => ({
   deleted_one_time_ids: [] as number[],
 }));
 
+vi.mock("@/services/crypto/vault_cas_write", async (import_original) => {
+  const original =
+    await import_original<typeof import("@/services/crypto/vault_cas_write")>();
+  const other_fields = (vault: unknown) =>
+    JSON.stringify({ ...(vault as object), bootstrap_seen: null });
+
+  return {
+    ...original,
+    write_vault_merged: vi.fn(
+      async (request: Parameters<typeof original.write_vault_merged>[0]) => {
+        if (
+          !h.vault ||
+          other_fields(request.next) !== other_fields(request.base)
+        ) {
+          return original.write_vault_merged(request);
+        }
+
+        (h.vault as Record<string, unknown>).bootstrap_seen =
+          request.next.bootstrap_seen;
+
+        return { status: "written" as const, vault: request.next };
+      },
+    ),
+  };
+});
+
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_owner_id: () => "user-1",
   on_vault_cleared: () => () => {},
@@ -55,6 +81,11 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
     h.vault
       ? {
           data_kek: Buffer.from(new Uint8Array(32).fill(7)).toString("base64"),
+          bootstrap_seen: {
+            v: 2,
+            s: Buffer.from(new Uint8Array(32).fill(3)).toString("base64"),
+            e: "",
+          },
           ...(h.vault as object),
         }
       : null,
@@ -98,7 +129,10 @@ vi.mock("@/services/crypto/ec_prekey_store", () => ({
 vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
   get_authenticated_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_plaintext: vi.fn(async () => null),
+  get_cached_ratchet_delivery: vi.fn(async () => null),
+  get_cached_ratchet_position: vi.fn(async () => null),
   get_cached_ratchet_sender_key: vi.fn(async () => null),
+  read_cached_opening: vi.fn(async () => null),
   set_cached_ratchet_plaintext: vi.fn(async () => {}),
 }));
 
@@ -161,7 +195,10 @@ import { clear_sender_identity_authentication_cache } from "@/services/crypto/se
 import { array_to_base64, base64_to_array } from "@/services/crypto/base64";
 import { compute_signed_prekey_id } from "@/services/crypto/x3dh";
 import { clear_prekey_consumed_memory } from "@/services/crypto/prekey_consumed_log";
-import { get_peer_identity_event } from "@/services/crypto/ratchet_verification_status";
+import {
+  get_message_sender_identity,
+  get_peer_identity_event,
+} from "@/services/crypto/ratchet_verification_status";
 
 const SENDER = "davidw@astermail.org";
 const RECIPIENT = "hello@astermail.org";
@@ -398,6 +435,20 @@ describe("first message bound to a one-time prekey", () => {
 
     restore(sender_store);
     expect(await read_reply(answer, sender_vault, "r1")).toBe("answer");
+  });
+
+  it("shows a first contact received with version 4 as a new sender", async () => {
+    const { receiver_vault, sender_vault } = await make_pair({
+      key_id: ONE_TIME_KEY_ID,
+      advertised_version: 4,
+    });
+
+    const first = await send("first", sender_vault);
+
+    expect(recipient_data(first).x3dh_v).toBe(4);
+    restore(new Map());
+    expect(await receive(first, receiver_vault, "m1")).toBe("first");
+    expect(get_message_sender_identity("m1")).toBe("first_contact");
   });
 
   it("keeps naming the one-time prekey until the recipient answers", async () => {

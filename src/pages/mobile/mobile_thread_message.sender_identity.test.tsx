@@ -204,6 +204,15 @@ describe("MobileThreadMessage sender identity notice", () => {
     expect(on_toggle).not.toHaveBeenCalled();
   });
 
+  it("shows neutral text for a first message from a sender", async () => {
+    await render_message({ ...base_message, sender_identity: "first_contact" });
+
+    expect(mark()?.getAttribute("aria-label")).toBe(
+      "mail.sender_identity_first_contact",
+    );
+    expect(notice()).toBe(null);
+  });
+
   it("shows the notice for a message the client recorded as unverified", async () => {
     await render_message(base_message);
     expect(notice()).toBe(null);

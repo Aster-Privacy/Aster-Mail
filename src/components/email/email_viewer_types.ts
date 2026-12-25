@@ -32,7 +32,7 @@ export interface EmailRecipient {
 
 export interface DecryptedEmail {
   id: string;
-  sender_identity?: "unverified" | "mismatch";
+  sender_identity?: "first_contact" | "unverified" | "mismatch";
   sender: string;
   sender_email: string;
   display_sender_name?: string;

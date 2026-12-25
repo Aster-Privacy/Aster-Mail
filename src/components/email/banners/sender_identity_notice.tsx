@@ -59,6 +59,8 @@ export function sender_identity_notice_kind(
   carried: string | null | undefined,
   live: string | null | undefined,
 ): SenderIdentityNoticeKind | undefined {
+  if (carried === "first_contact" && live === "verified") return undefined;
+
   return stronger_sender_identity(carried, live);
 }
 
@@ -79,6 +81,12 @@ function use_sender_identity_kind(
   return sender_identity_notice_kind(message.sender_identity, live);
 }
 
+const MARK_TEXT = {
+  first_contact: "mail.sender_identity_first_contact",
+  unverified: "mail.sender_identity_unverified",
+  mismatch: "mail.sender_identity_mismatch",
+} as const;
+
 interface SenderIdentityMarkProps {
   message: NoticeMessage;
   className?: string;
@@ -93,14 +101,9 @@ export function SenderIdentityMark({
   const { t } = use_i18n();
   const kind = use_sender_identity_kind(message);
 
-  if (kind !== "unverified" && !(show_mismatch && kind === "mismatch")) {
-    return null;
-  }
+  if (!kind || (kind === "mismatch" && !show_mismatch)) return null;
 
-  const explanation =
-    kind === "mismatch"
-      ? t("mail.sender_identity_mismatch")
-      : t("mail.sender_identity_unverified");
+  const explanation = t(MARK_TEXT[kind]);
 
   return (
     <Popover>

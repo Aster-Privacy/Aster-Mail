@@ -125,9 +125,10 @@ export function ViewerEmailHeader({
     source_email.sender_identity,
     live_identity,
   );
-  const email = identity_kind
-    ? { ...source_email, sender_identity: identity_kind }
-    : source_email;
+  const email =
+    identity_kind === source_email.sender_identity
+      ? source_email
+      : { ...source_email, sender_identity: identity_kind };
   const { t } = use_i18n();
   const auth = use_auth_safe();
   const recipient_labels = build_recipient_summary_labels(

@@ -11174,6 +11174,8 @@ export const pt = {
       "A chave de encriptação guardada deste remetente não pode ser lida neste dispositivo, por isso esta mensagem não pode ser verificada. Para voltar a verificar as mensagens dessa pessoa, confirme a chave com ela por outro meio e escolha Confiar na nova chave.",
     repeated_delivery:
       "Esta mensagem chegou mais de uma vez. Se não esperava uma segunda cópia, confirme com o remetente de outra forma.",
+    sender_identity_first_contact:
+      "Ainda não comparou os números de segurança com este remetente. Para confirmar quem enviou esta mensagem, compare os números de segurança com essa pessoa.",
     sender_identity_unverified:
       "Não é possível verificar que esta mensagem veio deste remetente. Se não estava à espera dela, confirme-a com essa pessoa por outro meio.",
     sender_identity_mismatch:

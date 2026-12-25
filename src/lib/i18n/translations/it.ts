@@ -11098,6 +11098,8 @@ export const it = {
       "La chiave di crittografia salvata di questo mittente non può essere letta su questo dispositivo, quindi questo messaggio non può essere verificato. Per verificare di nuovo i suoi messaggi, conferma la chiave con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
     repeated_delivery:
       "Questo messaggio è arrivato più di una volta. Se non ti aspettavi una seconda copia, chiedi conferma al mittente in un altro modo.",
+    sender_identity_first_contact:
+      "Non hai ancora confrontato i numeri di sicurezza con questo mittente. Per confermare chi ha inviato questo messaggio, confronta i numeri di sicurezza con questa persona.",
     sender_identity_unverified:
       "Non è possibile verificare che questo messaggio provenga da questo mittente. Se non te lo aspettavi, confermalo con questa persona in un altro modo.",
     sender_identity_mismatch:

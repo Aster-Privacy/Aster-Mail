@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { EncryptedVault } from "./key_manager_core";
+
 import { canonical_address_form } from "./address_identity_entry";
 import {
   note_first_contact_identity,
@@ -87,6 +89,18 @@ export type OpeningStanding = "clean" | "downgraded" | "unknown";
 export function account_bound_floor_key(account_email: string): string {
   return (
     canonical_address_form(account_email) || account_email.trim().toLowerCase()
+  );
+}
+
+export function is_own_identity_key(
+  vault: EncryptedVault,
+  identity_key: string | undefined,
+): boolean {
+  if (!identity_key) return false;
+  if (vault.ratchet_identity_public === identity_key) return true;
+
+  return (vault.ratchet_previous_keys ?? []).some(
+    (previous) => previous.ratchet_identity_public === identity_key,
   );
 }
 

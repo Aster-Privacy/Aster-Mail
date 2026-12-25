@@ -4100,7 +4100,7 @@ describe("opening message for a new conversation", () => {
 
       expect(result.shown).toBe("first");
       expect(result.unauthenticated).toBe(false);
-      expect(get_message_sender_identity("m1")).toBe("unverified");
+      expect(get_message_sender_identity("m1")).toBe("first_contact");
       expect(result.saved).toBe(true);
     },
   );
@@ -4221,7 +4221,7 @@ describe("opening message for a new conversation", () => {
 
     expect(followed).toBe("second");
     expect(is_unauthenticated_plaintext(followed!, "m2")).toBe(false);
-    expect(get_message_sender_identity("m2")).toBe("unverified");
+    expect(get_message_sender_identity("m2")).toBe("first_contact");
     expect(stored_ratchet_states().length).toBeGreaterThan(0);
   });
 });

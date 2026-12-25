@@ -29,14 +29,26 @@ import {
 } from "./contact_entries";
 import {
   check_owner_key_pin,
+  lookup_identity_pin_record,
   lookup_owner_key_pin,
   owner_key_fingerprint,
 } from "./ratchet_identity_pin";
 import { compute_safety_number, hex_fingerprint_bytes } from "./safety_number";
 import { get_vault_from_memory } from "./memory_key_store";
 import { held_public_key_armored } from "./ensure_pgp_key_published";
-import { is_pinned_identity_bound_to_owner } from "./safety_number_binding";
+import {
+  check_pinned_identity,
+  type PinnedIdentityCheck,
+} from "./safety_number_binding";
+import {
+  received_key_fingerprints,
+  reopen_first_contact_in_lock,
+} from "./first_contact_comparison";
 import { vouch_owner_pin_in_lock } from "./owner_pin_order";
+import {
+  notify_safety_number,
+  subscribe_safety_number,
+} from "./safety_number_events";
 import { note_hand_verified_pin_in_lock } from "./sender_history_source";
 
 import { api_client } from "@/services/api/client";
@@ -60,23 +72,10 @@ interface StoredVerification {
   own_fingerprint: string;
   contact_fingerprint: string;
   verified_at: number;
+  pin_fingerprint?: string;
 }
 
-const listeners = new Set<(email: string) => void>();
-
-export function subscribe_safety_number(
-  listener: (email: string) => void,
-): () => void {
-  listeners.add(listener);
-
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-function notify(email: string): void {
-  for (const listener of listeners) listener(email);
-}
+export { subscribe_safety_number };
 
 function normalize(email: string): string {
   return email.trim().toLowerCase();
@@ -241,21 +240,79 @@ export async function load_safety_number(
   }
 }
 
+type BoundIdentity = Extract<PinnedIdentityCheck, { bound: true }>;
+
+async function is_still_checked_identity(
+  email: string,
+  slot: ContactSlot,
+  checked: BoundIdentity,
+): Promise<boolean> {
+  const pin = await lookup_identity_pin_record(email);
+
+  if (pin === "unreadable") return false;
+  if ((pin?.fingerprint ?? null) !== checked.pin_fingerprint) return false;
+  if (pin) return true;
+
+  const received = await received_key_fingerprints(slot);
+  const expected = checked.received_fingerprint;
+
+  return expected
+    ? received.length === 1 && received[0] === expected
+    : received.length === 0;
+}
+
+async function save_verification_in_lock(
+  view: SafetyNumberView,
+  slot: ContactSlot,
+  compared_fingerprint: string | null,
+): Promise<void> {
+  const previous = await read_verification(slot);
+
+  await write_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot, {
+    own_fingerprint: view.own_fingerprint,
+    contact_fingerprint: view.contact_fingerprint,
+    verified_at: Date.now(),
+    ...(compared_fingerprint ? { pin_fingerprint: compared_fingerprint } : {}),
+  } satisfies StoredVerification);
+
+  try {
+    await vouch_owner_pin_in_lock(slot, view.contact_fingerprint);
+    await note_hand_verified_pin_in_lock(
+      view.email,
+      slot,
+      compared_fingerprint,
+    );
+  } catch (error) {
+    if (previous && previous !== "unreadable") {
+      await write_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot, previous);
+    } else {
+      await delete_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot);
+    }
+    throw error;
+  }
+}
+
+function compared_pin_fingerprint(
+  record: StoredVerification | null,
+): string | null {
+  const stored: unknown = record?.pin_fingerprint;
+
+  return typeof stored === "string" && stored ? stored : null;
+}
+
 export type SafetyNumberConfirmation = "verified" | "unbound" | "failed";
 
 export async function mark_safety_number_verified(
   view: SafetyNumberView,
 ): Promise<SafetyNumberConfirmation> {
   try {
-    if (
-      !(await is_pinned_identity_bound_to_owner(
-        view.email,
-        view.contact_fingerprint,
-        view.unpinned_key,
-      ))
-    ) {
-      return "unbound";
-    }
+    const checked = await check_pinned_identity(
+      view.email,
+      view.contact_fingerprint,
+      view.unpinned_key,
+    );
+
+    if (!checked.bound) return "unbound";
 
     if (view.unpinned_key) {
       const status = await check_owner_key_pin(view.email, view.unpinned_key);
@@ -277,22 +334,26 @@ export async function mark_safety_number_verified(
 
     if (!slot) return "failed";
 
-    await with_contact_lock(slot, async () => {
-      await write_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot, {
-        own_fingerprint: view.own_fingerprint,
-        contact_fingerprint: view.contact_fingerprint,
-        verified_at: Date.now(),
-      } satisfies StoredVerification);
-      await vouch_owner_pin_in_lock(slot, view.contact_fingerprint);
-      await note_hand_verified_pin_in_lock(view.email, slot).catch(
-        () => undefined,
+    const saved = await with_contact_lock(slot, async () => {
+      if (!(await is_still_checked_identity(view.email, slot, checked))) {
+        return false;
+      }
+
+      await save_verification_in_lock(
+        view,
+        slot,
+        checked.pin_fingerprint ?? checked.received_fingerprint ?? null,
       );
+
+      return true;
     });
+
+    if (!saved) return "failed";
   } catch {
     return "failed";
   }
 
-  notify(view.email);
+  notify_safety_number(view.email);
 
   return "verified";
 }
@@ -301,20 +362,37 @@ export async function clear_safety_number_verification(
   raw_email: string,
 ): Promise<boolean> {
   const email = normalize(raw_email);
+  let reopened = false;
 
   try {
     const slot = await open_contact(email);
 
     if (!slot) return false;
 
-    await with_contact_lock(slot, () =>
-      delete_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot),
-    );
+    reopened = await with_contact_lock(slot, async () => {
+      const record = await read_verification(slot).catch(
+        () => "unreadable" as const,
+      );
+
+      await delete_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot);
+
+      try {
+        await reopen_first_contact_in_lock(
+          email,
+          slot,
+          record === "unreadable" ? null : compared_pin_fingerprint(record),
+        );
+      } catch {
+        return false;
+      }
+
+      return record !== "unreadable";
+    });
   } catch {
     return false;
   }
 
-  notify(email);
+  notify_safety_number(email);
 
-  return true;
+  return reopened;
 }

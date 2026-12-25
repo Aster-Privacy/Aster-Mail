@@ -24,12 +24,17 @@ import {
   write_contact_entry,
   type ContactSlot,
 } from "./contact_entries";
+import {
+  confirm_compared_key_in_lock,
+  key_with_fingerprint,
+} from "./first_contact_comparison";
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import {
   first_contact_standing,
   lookup_identity_pin_record,
   read_sender_history,
 } from "./ratchet_identity_pin";
+import { is_settled, settled_value } from "./ratchet_pin_records";
 import { SENDER_HISTORY_SOURCE_PREFIX } from "./storage_key_names";
 
 export type SenderHistorySource = "owner_pin" | "verified";
@@ -129,19 +134,40 @@ export async function note_owner_pinned_key(
 export async function note_hand_verified_pin_in_lock(
   address: string,
   slot: ContactSlot,
+  checked_fingerprint: string | null,
 ): Promise<void> {
   const pinned = await lookup_identity_pin_record(address);
   const history = await read_sender_history(slot);
 
-  if (!pinned || pinned === "unreadable" || pinned.rotated) return;
-  if (history.state !== "found") return;
+  if (pinned === "unreadable" || !is_settled(history)) {
+    throw new Error("sender records are not settled");
+  }
+  if (!checked_fingerprint) return;
 
-  for (const identity_key of history.value) {
-    if ((await key_fingerprint(identity_key)) === pinned.fingerprint) {
-      await tag_in_lock(slot, [pinned.fingerprint], "verified");
+  const keys = settled_value(history) ?? [];
+  const covered = pinned
+    ? !pinned.rotated && pinned.fingerprint === checked_fingerprint
+    : new Set(keys).size === 1;
 
-      return;
-    }
+  if (!covered) return;
+
+  const identity_key = await key_with_fingerprint(keys, checked_fingerprint);
+
+  if (!identity_key) return;
+  if ((await read_sources(slot)) === null) {
+    throw new Error("sender history source is not settled");
+  }
+
+  const undo_confirmation = await confirm_compared_key_in_lock(
+    slot,
+    identity_key,
+  );
+
+  try {
+    await tag_in_lock(slot, [checked_fingerprint], "verified");
+  } catch (error) {
+    await undo_confirmation();
+    throw error;
   }
 }
 

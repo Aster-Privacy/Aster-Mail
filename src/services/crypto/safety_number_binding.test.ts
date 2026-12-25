@@ -29,9 +29,16 @@ const h = vi.hoisted(() => ({
   entry_valid: true,
   account_signer: "OWNER-K",
   owner_lookups: 0,
+  history: { state: "absent" } as { state: string; value?: string[] },
+  has_slot: true,
 }));
 
-vi.mock("./key_manager_core", () => ({
+vi.mock("./contact_entries", () => ({
+  open_contact: vi.fn(async () => (h.has_slot ? { contact: {} } : null)),
+}));
+
+vi.mock("./key_manager_core", async () => ({
+  base64_to_array: (await import("./base64")).base64_to_array,
   compute_hash: vi.fn(
     async (bytes: Uint8Array) => `fp-${new TextDecoder().decode(bytes)}`,
   ),
@@ -39,6 +46,7 @@ vi.mock("./key_manager_core", () => ({
 
 vi.mock("./ratchet_identity_pin", () => ({
   lookup_identity_pin_record: vi.fn(async () => h.pin),
+  read_sender_history: vi.fn(async () => h.history),
   owner_key_fingerprint: vi.fn(
     async (armored: string) => `owner-${armored.toLowerCase()}`,
   ),
@@ -86,8 +94,7 @@ vi.mock("@/services/api/keys", () => ({
   }),
 }));
 
-const { is_pinned_identity_bound_to_owner } =
-  await import("./safety_number_binding");
+const { check_pinned_identity } = await import("./safety_number_binding");
 
 const SASHA = "sasha@astermail.org";
 const ENTRY_KEY = btoa("entry-key");
@@ -116,84 +123,145 @@ beforeEach(() => {
   h.entry_valid = true;
   h.account_signer = "OWNER-K";
   h.owner_lookups = 0;
+  h.history = { state: "absent" };
+  h.has_slot = true;
 });
 
 describe("safety number owner binding", () => {
   it("accepts a pinned entry signed by the confirmed owner key", async () => {
-    expect(
-      await is_pinned_identity_bound_to_owner(SASHA, CONFIRMED, null),
-    ).toBe(true);
+    expect(await check_pinned_identity(SASHA, CONFIRMED, null)).toEqual({
+      bound: true,
+      pin_fingerprint: pin_on(ENTRY_KEY).fingerprint,
+    });
   });
 
   it("accepts a pinned account identity signed by the confirmed owner key", async () => {
     h.pin = pin_on(ACCOUNT_KEY);
 
-    expect(
-      await is_pinned_identity_bound_to_owner(SASHA, CONFIRMED, null),
-    ).toBe(true);
+    expect(await check_pinned_identity(SASHA, CONFIRMED, null)).toEqual({
+      bound: true,
+      pin_fingerprint: pin_on(ACCOUNT_KEY).fingerprint,
+    });
   });
 
   it("refuses a pinned entry signed by a different owner key", async () => {
     h.entry_signer = "OWNER-SUBSTITUTE";
 
-    expect(
-      await is_pinned_identity_bound_to_owner(SASHA, CONFIRMED, null),
-    ).toBe(false);
+    expect(await check_pinned_identity(SASHA, CONFIRMED, null)).toEqual({
+      bound: false,
+    });
   });
 
   it("refuses an entry whose own signature does not verify", async () => {
     h.entry_valid = false;
 
-    expect(
-      await is_pinned_identity_bound_to_owner(SASHA, CONFIRMED, null),
-    ).toBe(false);
+    expect(await check_pinned_identity(SASHA, CONFIRMED, null)).toEqual({
+      bound: false,
+    });
   });
 
   it("refuses when the pinned identity is no longer published", async () => {
     h.pin = pin_on(btoa("earlier-key"));
 
-    expect(
-      await is_pinned_identity_bound_to_owner(SASHA, CONFIRMED, null),
-    ).toBe(false);
+    expect(await check_pinned_identity(SASHA, CONFIRMED, null)).toEqual({
+      bound: false,
+    });
   });
 
   it("refuses an account identity that the confirmed key did not sign", async () => {
     h.pin = pin_on(ACCOUNT_KEY);
     h.account_signer = "OWNER-SUBSTITUTE";
 
-    expect(
-      await is_pinned_identity_bound_to_owner(SASHA, CONFIRMED, null),
-    ).toBe(false);
+    expect(await check_pinned_identity(SASHA, CONFIRMED, null)).toEqual({
+      bound: false,
+    });
   });
 
   it("refuses when the server key is not the one on screen", async () => {
-    expect(
-      await is_pinned_identity_bound_to_owner(SASHA, "owner-other", null),
-    ).toBe(false);
+    expect(await check_pinned_identity(SASHA, "owner-other", null)).toEqual({
+      bound: false,
+    });
   });
 
   it("checks the key shown in the dialog instead of fetching a new one", async () => {
     h.server_owner = "OWNER-SUBSTITUTE";
 
-    expect(
-      await is_pinned_identity_bound_to_owner(SASHA, CONFIRMED, "OWNER-K"),
-    ).toBe(true);
+    expect(await check_pinned_identity(SASHA, CONFIRMED, "OWNER-K")).toEqual({
+      bound: true,
+      pin_fingerprint: pin_on(ENTRY_KEY).fingerprint,
+    });
     expect(h.owner_lookups).toBe(0);
   });
 
   it("allows verification before any identity is pinned", async () => {
     h.pin = null;
 
-    expect(
-      await is_pinned_identity_bound_to_owner(SASHA, CONFIRMED, null),
-    ).toBe(true);
+    expect(await check_pinned_identity(SASHA, CONFIRMED, null)).toEqual({
+      bound: true,
+      pin_fingerprint: null,
+    });
+  });
+
+  it.each([
+    ["address entry", ENTRY_KEY],
+    ["account identity", ACCOUNT_KEY],
+  ])("covers the only received key when it is the %s", async (_name, key) => {
+    h.pin = null;
+    h.history = { state: "found", value: [key] };
+
+    expect(await check_pinned_identity(SASHA, CONFIRMED, null)).toEqual({
+      bound: true,
+      pin_fingerprint: null,
+      received_fingerprint: pin_on(key).fingerprint,
+    });
+  });
+
+  it("refuses when two keys were received and none is pinned", async () => {
+    h.pin = null;
+    h.history = { state: "found", value: [ENTRY_KEY, ACCOUNT_KEY] };
+
+    expect(await check_pinned_identity(SASHA, CONFIRMED, null)).toEqual({
+      bound: false,
+    });
+  });
+
+  it("refuses a received key signed by a different owner key", async () => {
+    h.pin = null;
+    h.history = { state: "found", value: [ENTRY_KEY] };
+    h.entry_signer = "OWNER-SUBSTITUTE";
+
+    expect(await check_pinned_identity(SASHA, CONFIRMED, null)).toEqual({
+      bound: false,
+    });
+  });
+
+  it("refuses a received key that is not published", async () => {
+    h.pin = null;
+    h.history = { state: "found", value: [btoa("earlier-key")] };
+
+    expect(await check_pinned_identity(SASHA, CONFIRMED, null)).toEqual({
+      bound: false,
+    });
+  });
+
+  it("reports a failure when the received keys cannot be read", async () => {
+    h.pin = null;
+    h.history = { state: "unreadable" };
+    await expect(
+      check_pinned_identity(SASHA, CONFIRMED, null),
+    ).rejects.toThrow();
+
+    h.has_slot = false;
+    await expect(
+      check_pinned_identity(SASHA, CONFIRMED, null),
+    ).rejects.toThrow();
   });
 
   it("refuses when the pin cannot be read", async () => {
     h.pin = "unreadable";
 
-    expect(
-      await is_pinned_identity_bound_to_owner(SASHA, CONFIRMED, null),
-    ).toBe(false);
+    expect(await check_pinned_identity(SASHA, CONFIRMED, null)).toEqual({
+      bound: false,
+    });
   });
 });

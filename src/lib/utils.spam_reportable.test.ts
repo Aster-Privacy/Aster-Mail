@@ -82,7 +82,7 @@ describe("spam reporting eligibility", () => {
 
 describe("system and official status for unconfirmed senders", () => {
   it("drops system and official status when the client could not confirm the sender", () => {
-    for (const sender_identity of ["unverified", "mismatch"]) {
+    for (const sender_identity of ["first_contact", "unverified", "mismatch"]) {
       const unconfirmed = { ...system_mail, sender_identity };
 
       expect(is_system_email(unconfirmed)).toBe(false);
