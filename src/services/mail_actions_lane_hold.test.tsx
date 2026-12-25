@@ -28,6 +28,13 @@ const server = vi.hoisted(() => ({
   missing_for: new Set<string>(),
 }));
 
+vi.mock("@/services/unconfirmed_recipient_keys", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/unconfirmed_recipient_keys")
+  >()),
+  find_late_recipients: vi.fn(async () => []),
+}));
+
 vi.mock("@/services/crypto/publish_owner", () => ({
   capture_publish_owner: () => "owner-user",
   publish_owner_is_current: async () => true,

@@ -11184,6 +11184,8 @@ export const pt = {
       "A chave de encriptação de {{email}} mudou. Se não esperava isto, confirme a alteração com essa pessoa por outro meio antes de enviar informações confidenciais.",
     message_password_requirements:
       "Utilize pelo menos 12 caracteres e inclua um número, um símbolo ou letras maiúsculas e minúsculas.",
+    recipient_identity_unconfirmed:
+      "Este dispositivo ainda não confirmou a chave de encriptação de {{email}}. Pode confirmá-la em qualquer altura.",
     recipient_identity_untrusted:
       "A chave de encriptação de {{email}} mudou e não é possível confirmar a nova chave. Para enviar para este endereço, confirme a alteração com essa pessoa por outro meio e escolha Confiar na nova chave.",
     recipient_identity_retired:

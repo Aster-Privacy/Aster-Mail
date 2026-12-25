@@ -11104,6 +11104,8 @@ export const es = {
       "La clave de cifrado de {{email}} cambió. Si no lo esperabas, confirma el cambio con esa persona por otro medio antes de enviar información confidencial.",
     message_password_requirements:
       "Usa al menos 12 caracteres e incluye un número, un símbolo o letras mayúsculas y minúsculas.",
+    recipient_identity_unconfirmed:
+      "Este dispositivo aún no ha confirmado la clave de cifrado de {{email}}. Puedes confirmarla en cualquier momento.",
     recipient_identity_untrusted:
       "La clave de cifrado de {{email}} cambió y no se puede confirmar la nueva clave. Para enviar a esta dirección, confirma el cambio con esa persona por otro medio y elige Confiar en la nueva clave.",
     recipient_identity_retired:

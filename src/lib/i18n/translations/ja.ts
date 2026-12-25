@@ -10854,6 +10854,8 @@ export const ja = {
       "{{email}} の暗号鍵が変更されました。心当たりがない場合は、機密情報を送信する前に別の方法で本人に確認してください。",
     message_password_requirements:
       "12 文字以上で、数字、記号、または大文字と小文字の両方を含めてください。",
+    recipient_identity_unconfirmed:
+      "このデバイスでは {{email}} の暗号化鍵がまだ確認されていません。いつでも確認できます。",
     recipient_identity_untrusted:
       "{{email}} の暗号鍵が変更され、新しい鍵を確認できません。このアドレスに送信するには、別の方法で相手に変更を確認してから、「新しい鍵を信頼」を選択してください。",
     recipient_identity_retired:

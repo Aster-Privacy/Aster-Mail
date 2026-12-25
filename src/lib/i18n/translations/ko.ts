@@ -10610,6 +10610,8 @@ export const ko = {
       "{{email}}의 암호화 키가 변경되었습니다. 예상하지 못한 변경이라면 민감한 정보를 보내기 전에 다른 방법으로 상대방에게 확인하세요.",
     message_password_requirements:
       "12자 이상을 사용하고 숫자, 기호 또는 대문자와 소문자를 모두 포함하세요.",
+    recipient_identity_unconfirmed:
+      "이 기기에서 {{email}}의 암호화 키를 아직 확인하지 않았습니다. 언제든지 확인할 수 있습니다.",
     recipient_identity_untrusted:
       "{{email}}의 암호화 키가 변경되었으며 새 키를 확인할 수 없습니다. 이 주소로 보내려면 다른 방법으로 상대방에게 변경 사항을 확인한 다음 새 키 신뢰를 선택하세요.",
     recipient_identity_retired:

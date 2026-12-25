@@ -130,6 +130,7 @@ import {
 } from "@/services/crypto/ratchet_identity_pin";
 import {
   describe_recipient_identity_change,
+  get_recipient_identity_status,
   trust_recipient_identity,
 } from "@/services/crypto/recipient_identity_check";
 import {
@@ -584,6 +585,45 @@ describe("confirming a contact whose owner key was saved late", () => {
     expect(await settle_mail_signed_by(later_owner)).toBe("no_keys");
     expect(await send("two")).not.toBeNull();
     expect(await lookup_owner_key_pin(CONTACT)).toMatchObject({ late: true });
+  });
+});
+
+describe("compose status of a saved owner key", () => {
+  it.each([
+    [0, false],
+    [60_000, false],
+    [3_600_000, true],
+  ])(
+    "sends to a contact whose earlier keys were saved %i ms apart",
+    async (gap_ms, late) => {
+      await place_earlier_pins(gap_ms);
+      await publish(later_owner, first_keys);
+
+      expect((await stored_owner_pin())?.saved_late).toBeUndefined();
+      expect(await get_recipient_identity_status(CONTACT)).toBe("unchanged");
+
+      const saved = await lookup_owner_key_pin(CONTACT);
+
+      if (late) expect(saved).toMatchObject({ late: true });
+      else expect(saved).not.toHaveProperty("late");
+      expect(await send("one")).not.toBeNull();
+    },
+  );
+
+  it("does not ask again after the shown key is accepted", async () => {
+    await place_earlier_pins(3_600_000);
+    await publish(later_owner, first_keys);
+    await trust_recipient_identity(
+      CONTACT,
+      (await describe_recipient_identity_change(CONTACT)).keys,
+    );
+
+    expect((await stored_owner_pin())?.saved_late).toBe(false);
+    expect(await send("one")).not.toBeNull();
+    reset_storage_name_state();
+    reset_contact_entry_state();
+    expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("late");
+    expect(await get_recipient_identity_status(CONTACT)).toBe("unchanged");
   });
 });
 

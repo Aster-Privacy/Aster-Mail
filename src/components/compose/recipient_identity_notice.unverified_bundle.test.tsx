@@ -39,6 +39,10 @@ const h = vi.hoisted(() => ({
   },
 }));
 
+vi.mock("@/services/unconfirmed_recipient_keys", () => ({
+  find_late_recipients: vi.fn(async () => []),
+}));
+
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({
     t: (key: string, params?: Record<string, string>) =>

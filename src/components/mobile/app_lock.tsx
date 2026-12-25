@@ -40,6 +40,7 @@ import { set_screen_capture_blocked } from "@/native/screen_privacy";
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_auth_safe } from "@/contexts/auth_context";
+import { AppLockedContext } from "@/contexts/app_locked_context";
 import {
   get_app_lock_config,
   has_pending_lock_hint,
@@ -649,7 +650,9 @@ export function AppLock({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {children}
+      <AppLockedContext.Provider value={is_locked}>
+        {children}
+      </AppLockedContext.Provider>
 
       <AnimatePresence>
         {is_locked && (
