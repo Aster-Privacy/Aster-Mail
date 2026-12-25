@@ -37,7 +37,13 @@ interface BatchProfilesResponse {
   profiles: Record<string, PublicProfile>;
 }
 
-const ASTER_DOMAINS = new Set(["astermail.org", "aster.cx", "aster.me"]);
+const ASTER_DOMAINS = new Set([
+  "astermail.org",
+  "aster.cx",
+  "aster.me",
+  "astermail.me",
+  "astermail.net",
+]);
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const BATCH_WINDOW_MS = 40;
 const FAILED_LOOKUP_TTL_MS = 10 * 1000;
