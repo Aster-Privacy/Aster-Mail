@@ -21,7 +21,7 @@
 import type { ReactNode } from "react";
 import type { DecryptedContact } from "@/types/contacts";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Badge, Button, Checkbox, Island, PillButton } from "@aster/ui";
 
 import {
@@ -33,13 +33,15 @@ import {
   ModalTitle,
 } from "@/components/ui/modal";
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
+import {
+  BATCH_SIZE,
+  contact_to_form_data,
+} from "@/components/common/hooks/contacts_state_helpers";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
 import { contact_display_name, merge_contacts } from "@/lib/contact_duplicates";
-import {
-  bulk_delete_contacts,
-  update_contact_encrypted,
-} from "@/services/api/contacts";
+import { emit_contacts_changed } from "@/hooks/mail_events";
+import { update_contact_encrypted } from "@/services/api/contacts";
 import { user_facing_error } from "@/utils/user_facing_error";
 
 interface ContactMergeModalProps {
@@ -111,6 +113,7 @@ export function ContactMergeModal({
   const [excluded, set_excluded] = useState<Set<string>>(new Set());
   const [is_merging, set_is_merging] = useState(false);
   const [error, set_error] = useState<string | null>(null);
+  const has_saved_ref = useRef(false);
 
   useEffect(() => {
     set_order(contacts);
@@ -156,8 +159,10 @@ export function ContactMergeModal({
   }, []);
 
   const handle_close = useCallback(() => {
-    if (!is_merging) on_close();
-  }, [is_merging, on_close]);
+    if (is_merging) return;
+    if (has_saved_ref.current) on_merged();
+    else on_close();
+  }, [is_merging, on_close, on_merged]);
 
   const run_merge = useCallback(async () => {
     if (selected.length < 2 || !preview) return;
@@ -174,12 +179,29 @@ export function ContactMergeModal({
         return;
       }
 
-      const removed = await bulk_delete_contacts({
-        contact_ids: absorbed.map((contact) => contact.id),
-      });
+      has_saved_ref.current = true;
 
-      if (removed.error) {
-        set_error(removed.error);
+      const deleted_at = new Date().toISOString();
+      let has_failed = false;
+
+      for (let i = 0; i < absorbed.length; i += BATCH_SIZE) {
+        const results = await Promise.allSettled(
+          absorbed.slice(i, i + BATCH_SIZE).map((contact) =>
+            update_contact_encrypted(contact.id, {
+              ...contact_to_form_data(contact),
+              deleted_at,
+            }),
+          ),
+        );
+
+        has_failed ||= results.some(
+          (result) => result.status === "rejected" || result.value.error,
+        );
+      }
+      emit_contacts_changed();
+
+      if (has_failed) {
+        set_error(t("common.failed_to_move_to_trash"));
 
         return;
       }

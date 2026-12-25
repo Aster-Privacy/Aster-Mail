@@ -252,3 +252,34 @@ describe("use_contacts_state handle_undo_contact_change", () => {
     unmount();
   });
 });
+
+describe("use_contacts_state fetch_contacts", () => {
+  it("refreshes the open contact and closes it once it is in trash", async () => {
+    const contact = make_contact();
+
+    list_contacts.mockResolvedValue({
+      data: { items: [{ id: contact.id }], has_more: false, next_cursor: null },
+    });
+    decrypt_contacts.mockResolvedValue([contact]);
+
+    const { result, unmount } = render_contacts_hook();
+
+    await flush();
+    act(() => result.current.set_selected_contact(contact));
+
+    const emails = [...contact.emails, "lovelace@astermail.org"];
+
+    decrypt_contacts.mockResolvedValue([{ ...contact, emails }]);
+    await act(() => result.current.fetch_contacts());
+    expect(result.current.selected_contact?.emails).toEqual(emails);
+
+    decrypt_contacts.mockResolvedValue([
+      { ...contact, deleted_at: new Date().toISOString() },
+    ]);
+    await act(() => result.current.fetch_contacts());
+    expect(result.current.selected_contact).toBeNull();
+    expect(result.current.trashed_contacts).toHaveLength(1);
+
+    unmount();
+  });
+});

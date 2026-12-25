@@ -18,8 +18,20 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { ContactFormData, DecryptedContact } from "@/types/contacts";
+import type {
+  Address,
+  AddressEntry,
+  ContactFormData,
+  DateEntry,
+  DecryptedContact,
+  EmailEntry,
+  PhoneEntry,
+  SocialLinks,
+  SocialNetworkEntry,
+  WebsiteEntry,
+} from "@/types/contacts";
 
+import { sync_legacy_fields } from "@/components/common/hooks/contacts_state_helpers";
 import { merge_related_people } from "@/utils/contact_relations";
 import { merge_social_networks } from "@/utils/contact_socials";
 
@@ -271,6 +283,106 @@ const union_strings = (values: (string[] | undefined)[]): string[] => {
   return result;
 };
 
+const union_entries = <T>(
+  lists: (T[] | undefined)[],
+  key_of: (entry: T) => string,
+): T[] => {
+  const seen = new Set<string>();
+
+  return lists
+    .flatMap((list) => list ?? [])
+    .filter((entry) => {
+      const key = key_of(entry);
+
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+
+      return true;
+    });
+};
+
+const phone_key = (entry: PhoneEntry): string =>
+  entry.value.replace(/[\s().-]/g, "").toLowerCase();
+
+const address_key = (entry: Address): string => {
+  const parts = [
+    entry.street,
+    entry.city,
+    entry.state,
+    entry.postal_code,
+    entry.country,
+  ].map(normalize_text);
+
+  return parts.some(Boolean) ? parts.join("\u0000") : "";
+};
+
+const typed_value_key = (entry: { value: string; type: string }): string => {
+  const value = entry.value.trim();
+
+  return value ? `${entry.type}\u0000${value}` : "";
+};
+
+const email_entries_of = (contact: DecryptedContact): EmailEntry[] => [
+  ...(contact.email_entries ?? []),
+  ...contact.emails.map((value): EmailEntry => ({ value, type: "other" })),
+];
+
+const phone_entries_of = (contact: DecryptedContact): PhoneEntry[] => [
+  ...(contact.phone_entries ?? []),
+  ...(contact.phone
+    ? [{ value: contact.phone, type: "mobile" } as PhoneEntry]
+    : []),
+];
+
+const address_entries_of = (contact: DecryptedContact): AddressEntry[] => [
+  ...(contact.address_entries ?? []),
+  ...(contact.address
+    ? [{ ...contact.address, type: "home" } as AddressEntry]
+    : []),
+];
+
+const SOCIAL_LINK_KEYS = ["website", "linkedin", "twitter", "github"] as const;
+
+const merge_social_links = (
+  ordered: DecryptedContact[],
+): {
+  links: SocialLinks | undefined;
+  websites: WebsiteEntry[];
+  networks: SocialNetworkEntry[];
+} => {
+  const links: SocialLinks = {};
+  const websites: WebsiteEntry[] = [];
+  const networks: SocialNetworkEntry[] = [];
+
+  for (const contact of ordered) {
+    for (const key of SOCIAL_LINK_KEYS) {
+      const value = contact.social_links?.[key]?.trim();
+
+      if (!value || value === links[key]) continue;
+      if (!links[key]) links[key] = value;
+      else if (key === "website") websites.push({ value, type: "other" });
+      else networks.push({ value, type: key });
+    }
+  }
+
+  return {
+    links: Object.keys(links).length > 0 ? links : undefined,
+    websites,
+    networks,
+  };
+};
+
+const merge_extra_fields = (
+  ordered: DecryptedContact[],
+): Record<string, unknown> | undefined => {
+  const extra = Object.assign(
+    {},
+    ...ordered.map((contact) => contact.extra_fields).reverse(),
+  );
+
+  return Object.keys(extra).length > 0 ? extra : undefined;
+};
+
 export const merge_contacts = (
   ordered: DecryptedContact[],
 ): ContactFormData => {
@@ -280,16 +392,22 @@ export const merge_contacts = (
     ordered.map((contact) => contact.notes ?? "").filter(Boolean),
   ]).join("\n\n");
 
+  const birthday = first_defined(ordered, (c) => c.birthday);
+  const other_birthdays = ordered.flatMap((contact): DateEntry[] =>
+    contact.birthday && contact.birthday.trim() !== birthday?.trim()
+      ? [{ value: contact.birthday, type: "other" }]
+      : [],
+  );
+  const social = merge_social_links(ordered);
+
   const merged: ContactFormData = {
     first_name: first_defined(ordered, (c) => c.first_name) ?? "",
     last_name: first_defined(ordered, (c) => c.last_name) ?? "",
     emails: union_strings(ordered.map((contact) => contact.emails)),
-    phone: first_defined(ordered, (c) => c.phone),
     company: first_defined(ordered, (c) => c.company),
     job_title: first_defined(ordered, (c) => c.job_title),
-    address: first_defined(ordered, (c) => c.address),
-    birthday: first_defined(ordered, (c) => c.birthday),
-    social_links: first_defined(ordered, (c) => c.social_links),
+    birthday,
+    social_links: social.links,
     relationship: first_defined(ordered, (c) => c.relationship),
     notes: notes || undefined,
     avatar_url: first_defined(ordered, (c) => c.avatar_url),
@@ -307,18 +425,35 @@ export const merge_contacts = (
     department: first_defined(ordered, (c) => c.department),
     comment: first_defined(ordered, (c) => c.comment),
     role: first_defined(ordered, (c) => c.role),
-    phone_entries: first_defined(ordered, (c) => c.phone_entries),
-    email_entries: first_defined(ordered, (c) => c.email_entries),
-    address_entries: first_defined(ordered, (c) => c.address_entries),
-    websites: first_defined(ordered, (c) => c.websites),
-    date_entries: first_defined(ordered, (c) => c.date_entries),
+    phone_entries: union_entries(ordered.map(phone_entries_of), phone_key),
+    email_entries: union_entries(ordered.map(email_entries_of), (entry) =>
+      normalize_email(entry.value),
+    ),
+    address_entries: union_entries(
+      ordered.map(address_entries_of),
+      address_key,
+    ),
+    websites: union_entries(
+      [...ordered.map((contact) => contact.websites), social.websites],
+      (entry) => entry.value.trim(),
+    ),
+    date_entries: union_entries(
+      [...ordered.map((contact) => contact.date_entries), other_birthdays],
+      typed_value_key,
+    ),
     related_people: merge_related_people(
       ordered.map((contact) => contact.related_people),
     ),
-    instant_messengers: first_defined(ordered, (c) => c.instant_messengers),
-    social_networks: merge_social_networks(
-      ordered.map((contact) => contact.social_networks),
+    instant_messengers: union_entries(
+      ordered.map((contact) => contact.instant_messengers),
+      typed_value_key,
     ),
+    social_networks: merge_social_networks([
+      ...ordered.map((contact) => contact.social_networks),
+      social.networks.length > 0 ? social.networks : undefined,
+    ]),
+    revisions: primary?.revisions,
+    extra_fields: merge_extra_fields(ordered),
   };
 
   if (!merged.first_name && !merged.last_name && primary) {
@@ -326,5 +461,5 @@ export const merge_contacts = (
     merged.last_name = primary.last_name;
   }
 
-  return merged;
+  return sync_legacy_fields(merged, merged);
 };
