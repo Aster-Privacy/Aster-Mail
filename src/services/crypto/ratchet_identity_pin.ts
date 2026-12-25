@@ -891,10 +891,34 @@ export type SavedKeyLookup =
   | "unreadable"
   | null;
 
-async function hosted_counterpart(
+async function exact_address_counterpart(
   email: string,
   slot: ContactSlot,
 ): Promise<SavedKeyLookup> {
+  const exact = await open_contact_as(email, "external");
+
+  if (exact.contact.id === slot.contact.id) return null;
+
+  const exact_owner = await load_owner_pin(exact);
+
+  if (!is_settled(exact_owner)) return "unreadable";
+  if (exact_owner.state !== "found") return null;
+
+  return {
+    fingerprint: exact_owner.value.fingerprint,
+    conflict: exact_owner.conflict,
+    owner: true,
+  };
+}
+
+async function saved_counterpart(
+  email: string,
+  slot: ContactSlot,
+): Promise<SavedKeyLookup> {
+  if (slot.contact.kind === "hosted") {
+    return exact_address_counterpart(email, slot);
+  }
+
   const hosted = await open_contact_as(email, "hosted");
 
   if (hosted.contact.id === slot.contact.id) return null;
@@ -928,7 +952,7 @@ async function hosted_counterpart(
   return null;
 }
 
-function hosted_key_shadow(
+function saved_key_shadow(
   counterpart: SavedKeyLookup,
   fingerprint: string,
 ): "unknown" | "changed" | null {
@@ -945,11 +969,11 @@ async function unconfirmed_pin_shadow(
   slot: ContactSlot,
   fingerprint: string,
 ): Promise<"unknown" | "changed" | null> {
-  const counterpart = await hosted_counterpart(pin_id, slot).catch(
+  const counterpart = await saved_counterpart(pin_id, slot).catch(
     () => "unreadable" as const,
   );
 
-  return hosted_key_shadow(counterpart, fingerprint);
+  return saved_key_shadow(counterpart, fingerprint);
 }
 
 export async function lookup_saved_key(email: string): Promise<SavedKeyLookup> {
@@ -962,7 +986,7 @@ export async function lookup_saved_key(email: string): Promise<SavedKeyLookup> {
 
     if (!is_settled(direct_owner)) return "unreadable";
 
-    const counterpart = await hosted_counterpart(email, direct);
+    const counterpart = await saved_counterpart(email, direct);
 
     if (direct_owner.state !== "found") return counterpart;
 
@@ -974,7 +998,7 @@ export async function lookup_saved_key(email: string): Promise<SavedKeyLookup> {
 
     if (direct_owner.value.confirmed === true) return saved;
 
-    const shadow = hosted_key_shadow(counterpart, saved.fingerprint);
+    const shadow = saved_key_shadow(counterpart, saved.fingerprint);
 
     if (!shadow) return saved;
     if (counterpart === "unreadable") return "unreadable";
