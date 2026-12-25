@@ -55,7 +55,9 @@ vi.mock("./ratchet_state_store", () => ({
 import { sync_all_ratchet_states, type RatchetSyncKey } from "./ratchet_sync";
 import { DoubleRatchet } from "./double_ratchet";
 import {
+  archive_ratchet_state,
   list_ratchet_conversations,
+  load_archived_ratchet_states,
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
@@ -339,5 +341,87 @@ describe("sync_all_ratchet_states with listed states", () => {
 
     expect(mock_save).not.toHaveBeenCalled();
     expect(result.synced).toEqual([]);
+  });
+
+  it.each([
+    ["archives and merges a newer session for the same account", false],
+    ["archives nothing when the account changes after the copy is read", true],
+  ])("%s", async (_name, switches) => {
+    const session = (name: string, epoch: number) => ({
+      dh_keypair: { public_key: `${name}-pub`, secret_key: `${name}-sec` },
+      dh_remote_public: `${name}-remote`,
+      root_key: `${name}-root`,
+      chain_key_send: `${name}-send`,
+      chain_key_recv: `${name}-recv`,
+      send_message_number: 1,
+      recv_message_number: 1,
+      previous_chain_length: 0,
+      epoch,
+      skipped_message_keys: [],
+      version: 1,
+      dirty_since_sync: false,
+      created_at: epoch,
+      updated_at: epoch,
+      conversation_id: "conv-archive",
+    });
+    const serialized = {
+      state: session("local", 1),
+      conversation_id: "conv-archive",
+    };
+    let merging = false;
+    let copy_read = false;
+    const local = {
+      ...fake_ratchet("conv-archive", 2),
+      serialize: vi.fn(async () => {
+        merging = true;
+
+        return serialized;
+      }),
+      adopt_state: vi.fn(),
+    };
+
+    container = {
+      state: session("server", 2),
+      conversation_id: "conv-archive",
+      sync_version: 5,
+    };
+    mock_get.mockResolvedValue({ data: [await listed("conv-archive", 5)] });
+    mock_list_local.mockResolvedValue(["conv-archive"]);
+    mock_load_local.mockResolvedValue(local);
+    vi.mocked(load_archived_ratchet_states).mockResolvedValue([]);
+    vi.mocked(archive_ratchet_state).mockReset();
+
+    const key = await make_key();
+    const decrypt = crypto.subtle.decrypt.bind(crypto.subtle);
+    const reads = vi
+      .spyOn(crypto.subtle, "decrypt")
+      .mockImplementation(async (...args) => {
+        const opened = await decrypt(...args);
+
+        if (merging && !copy_read) {
+          copy_read = true;
+          if (switches) clear_vault_from_memory();
+        }
+
+        return opened;
+      });
+
+    try {
+      const result = await sync_all_ratchet_states(key);
+
+      expect(copy_read).toBe(true);
+      expect(result.errors).toEqual([]);
+      expect(result.synced).toEqual(switches ? [] : ["conv-archive"]);
+    } finally {
+      reads.mockRestore();
+    }
+
+    expect(vi.mocked(archive_ratchet_state).mock.calls).toEqual(
+      switches ? [] : [[serialized]],
+    );
+    expect(
+      local.adopt_state.mock.calls.map(([next]) => next.state.root_key),
+    ).toEqual(switches ? [] : ["server-root"]);
+    expect(mock_save).toHaveBeenCalledTimes(switches ? 0 : 1);
   });
 });

@@ -1231,6 +1231,7 @@ async function absorb_listed_into_local(
   local_ratchet: DoubleRatchet,
   listed: ListedRatchetState,
   encryption_key: RatchetSyncKey,
+  still_current: () => boolean,
 ): Promise<DoubleRatchet | null> {
   const record =
     listed.encrypted_state && listed.state_nonce
@@ -1251,6 +1252,9 @@ async function absorb_listed_into_local(
   );
 
   const server_copy = await mark_server_copy(local, remote.state);
+
+  if (!still_current()) return null;
+
   const archived = await archive_session_left_by_merge(
     local,
     server_copy,
@@ -1405,6 +1409,7 @@ async function sync_one_conversation(
       local_ratchet,
       server_info,
       encryption_key,
+      still_current,
     );
 
     if (absorbed) await save(absorbed);
