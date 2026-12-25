@@ -42,6 +42,7 @@ import {
 } from "@/services/folder_unlock_store";
 import { purge_locked_folder_local_caches } from "@/services/locked_folders";
 import { request_folder_unlock_grant } from "@/services/folder_unlock_grant";
+import { format_time_remaining } from "@/services/send_queue_types";
 import { api_client } from "@/services/api/client";
 import {
   prepare_set_password,
@@ -199,6 +200,16 @@ export function use_protected_folder(
 
   const describe_password_error = useCallback(
     (response: ApiResponse<unknown>, fallback: string): string => {
+      if (response.status === 429) {
+        const resets_at = response.resets_at;
+
+        return resets_at && new Date(resets_at).getTime() > Date.now()
+          ? t("errors.folder_password_wait", {
+              time: format_time_remaining(resets_at),
+            })
+          : t("errors.rate_limited");
+      }
+
       switch (response.server_code) {
         case "INVALID_TWO_FACTOR_CODE":
           return t("settings.invalid_2fa_code");
@@ -295,7 +306,10 @@ export function use_protected_folder(
         if (!verify_response.data) {
           zero_uint8_array(encryption_key);
           set_error(
-            verify_response.error || t("common.failed_to_unlock_folder"),
+            describe_password_error(
+              verify_response,
+              verify_response.error || t("common.failed_to_unlock_folder"),
+            ),
           );
 
           return false;
@@ -428,7 +442,7 @@ export function use_protected_folder(
         set_is_loading(false);
       }
     },
-    [folder_id, folder, reset_timeout, t],
+    [folder_id, folder, reset_timeout, t, describe_password_error],
   );
 
   const set_password = useCallback(
