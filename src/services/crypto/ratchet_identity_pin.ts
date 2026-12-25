@@ -90,6 +90,11 @@ import {
   type OwnerPinRecord,
 } from "./owner_pin_order";
 import {
+  saved_counterpart,
+  saved_key_shadow,
+  type SavedKeyLookup,
+} from "./saved_key_lookup";
+import {
   entry_endorser_fingerprints,
   is_identity_break,
   is_retired_key,
@@ -886,83 +891,7 @@ export async function lookup_owner_key_pin(
   }
 }
 
-export type SavedKeyLookup =
-  | { fingerprint: string; conflict: boolean; owner: boolean }
-  | "unreadable"
-  | null;
-
-async function exact_address_counterpart(
-  email: string,
-  slot: ContactSlot,
-): Promise<SavedKeyLookup> {
-  const exact = await open_contact_as(email, "external");
-
-  if (exact.contact.id === slot.contact.id) return null;
-
-  const exact_owner = await load_owner_pin(exact);
-
-  if (!is_settled(exact_owner)) return "unreadable";
-  if (exact_owner.state !== "found") return null;
-
-  return {
-    fingerprint: exact_owner.value.fingerprint,
-    conflict: exact_owner.conflict,
-    owner: true,
-  };
-}
-
-async function saved_counterpart(
-  email: string,
-  slot: ContactSlot,
-): Promise<SavedKeyLookup> {
-  if (slot.contact.kind === "hosted") {
-    return exact_address_counterpart(email, slot);
-  }
-
-  const hosted = await open_contact_as(email, "hosted");
-
-  if (hosted.contact.id === slot.contact.id) return null;
-
-  const hosted_owner = await load_owner_pin(hosted);
-  const hosted_identity = await load_identity_pin(hosted);
-
-  if (!is_settled(hosted_owner) || !is_settled(hosted_identity)) {
-    return "unreadable";
-  }
-
-  if (
-    hosted_owner.state === "found" &&
-    is_hosted_owner_pin(hosted_owner, hosted_identity)
-  ) {
-    return {
-      fingerprint: hosted_owner.value.fingerprint,
-      conflict: hosted_owner.conflict,
-      owner: true,
-    };
-  }
-
-  if (hosted_identity.state === "found") {
-    return {
-      fingerprint: hosted_identity.value.fingerprint,
-      conflict: hosted_identity.conflict,
-      owner: false,
-    };
-  }
-
-  return null;
-}
-
-function saved_key_shadow(
-  counterpart: SavedKeyLookup,
-  fingerprint: string,
-): "unknown" | "changed" | null {
-  if (counterpart === null) return null;
-  if (counterpart === "unreadable" || !counterpart.owner) return "unknown";
-
-  return counterpart.conflict || counterpart.fingerprint !== fingerprint
-    ? "changed"
-    : null;
-}
+export type { SavedKeyLookup };
 
 async function unconfirmed_pin_shadow(
   pin_id: string,
