@@ -13042,6 +13042,15 @@ export const it = {
       "Crea il tuo account gratuito, poi verifica le tue credenziali da giornalista per ottenere il 30% di sconto su qualsiasi piano a pagamento per 12 mesi.",
   },
   passkeys: {
+    window_prompt_title: "Continua in una nuova finestra",
+    window_prompt_message:
+      "Questo browser non può usare la tua passkey in questa pagina. Per terminare, continua in una finestra di Aster Mail su app.astermail.org.",
+    relay_title: "Conferma con la passkey",
+    relay_body:
+      "{{app}} ti chiede di confermare con la tua passkey o chiave di sicurezza. Continua solo se hai avviato questa operazione in {{app}}.",
+    relay_unavailable:
+      "Per usare la passkey, apri questa finestra da un'app Aster. Puoi chiudere questa finestra.",
+    relay_done: "Puoi chiudere questa finestra.",
     passkey_setup_cancelled: "Configurazione della passkey annullata.",
     security_key_not_found:
       "L'autenticazione è stata annullata oppure su questo dispositivo non è disponibile alcun autenticatore.",

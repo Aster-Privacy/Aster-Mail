@@ -13130,6 +13130,15 @@ export const pt = {
       "Crie a sua conta gratuita e verifique as suas credenciais de imprensa para obter 30% de desconto em qualquer plano pago durante 12 meses.",
   },
   passkeys: {
+    window_prompt_title: "Continuar numa nova janela",
+    window_prompt_message:
+      "Este navegador não consegue utilizar a sua chave de acesso nesta página. Para concluir, continue numa janela do Aster Mail em app.astermail.org.",
+    relay_title: "Confirme com a sua chave de acesso",
+    relay_body:
+      "A {{app}} está a pedir que confirme com a sua chave de acesso ou chave de segurança. Continue apenas se iniciou isto na {{app}}.",
+    relay_unavailable:
+      "Para usar a sua chave de acesso, abra esta janela a partir de uma app Aster. Pode fechar esta janela.",
+    relay_done: "Pode fechar esta janela.",
     passkey_setup_cancelled: "Configuração da chave de acesso cancelada.",
     security_key_not_found:
       "A autenticação foi cancelada ou não existe nenhum autenticador disponível neste dispositivo.",

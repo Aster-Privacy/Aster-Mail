@@ -13176,6 +13176,15 @@ export const de = {
       "Erstellen Sie Ihr kostenloses Konto und weisen Sie Ihren Presseausweis nach, um 12 Monate lang 30 % Rabatt auf jeden kostenpflichtigen Tarif zu erhalten.",
   },
   passkeys: {
+    window_prompt_title: "In einem neuen Fenster fortfahren",
+    window_prompt_message:
+      "Dieser Browser kann Ihren Passkey auf dieser Seite nicht verwenden. Fahren Sie zum Abschließen in einem Aster Mail-Fenster unter app.astermail.org fort.",
+    relay_title: "Mit Passkey bestätigen",
+    relay_body:
+      "{{app}} bittet Sie, mit Ihrem Passkey oder Sicherheitsschlüssel zu bestätigen. Fahren Sie nur fort, wenn Sie dies in {{app}} gestartet haben.",
+    relay_unavailable:
+      "Um Ihren Passkey zu verwenden, öffnen Sie dieses Fenster aus einer Aster-App. Sie können dieses Fenster schließen.",
+    relay_done: "Sie können dieses Fenster schließen.",
     passkey_setup_cancelled: "Passkey-Einrichtung abgebrochen.",
     security_key_not_found:
       "Die Authentifizierung wurde abgebrochen, oder auf diesem Gerät ist kein Authentifikator verfügbar.",

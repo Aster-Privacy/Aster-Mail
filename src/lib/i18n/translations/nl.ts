@@ -12990,6 +12990,15 @@ export const nl = {
       "Maak je gratis account aan en verifieer daarna je persaccreditatie om 12 maanden lang 30% korting te krijgen op elk betaald abonnement.",
   },
   passkeys: {
+    window_prompt_title: "Doorgaan in een nieuw venster",
+    window_prompt_message:
+      "Deze browser kan je passkey niet gebruiken op deze pagina. Ga verder in een Aster Mail-venster op app.astermail.org om het af te ronden.",
+    relay_title: "Bevestig met je passkey",
+    relay_body:
+      "{{app}} vraagt je om te bevestigen met je passkey of beveiligingssleutel. Ga alleen verder als je dit in {{app}} hebt gestart.",
+    relay_unavailable:
+      "Open dit venster vanuit een Aster-app om je passkey te gebruiken. Je kunt dit venster sluiten.",
+    relay_done: "Je kunt dit venster sluiten.",
     passkey_setup_cancelled: "Instellen van passkey geannuleerd.",
     security_key_not_found:
       "Authenticatie is geannuleerd of er is geen authenticator beschikbaar op dit apparaat.",

@@ -12613,6 +12613,15 @@ export const en: Translations = {
     backup_email_placeholder: "backup@email.com",
   },
   passkeys: {
+    window_prompt_title: "Continue in a new window",
+    window_prompt_message:
+      "This browser can't use your passkey on this page. To finish, continue in an Aster Mail window at app.astermail.org.",
+    relay_title: "Confirm with your passkey",
+    relay_body:
+      "{{app}} is asking you to confirm with your passkey or security key. Continue only if you started this in {{app}}.",
+    relay_unavailable:
+      "To use your passkey, open this window from an Aster app. You can close this window.",
+    relay_done: "You can close this window.",
     section_title: "Passkeys and security keys",
     section_description:
       "Use passkeys for fast, secure sign-in with your device biometrics or PIN. Security keys use your device authenticator as a second factor.",

@@ -25,6 +25,10 @@ import { default_guard_device_name } from "@/services/guard/guard_device_label";
 import { clear_csrf_cache } from "./csrf";
 import { TotpVerifyResponse } from "./totp";
 import {
+  create_passkey_credential,
+  get_passkey_credential,
+} from "./passkey_window";
+import {
   SECURITY_KEY_PROMPT_ERROR,
   type SecurityKeyErrorKind,
   classify_security_key_error,
@@ -299,9 +303,9 @@ export async function perform_webauthn_registration(
   let credential: PublicKeyCredential | null;
 
   try {
-    credential = (await navigator.credentials.create({
+    credential = await create_passkey_credential({
       publicKey: public_key,
-    })) as PublicKeyCredential | null;
+    });
   } catch (err) {
     return {
       data: undefined,
@@ -423,9 +427,7 @@ export async function perform_webauthn_assertion(
   let credential: PublicKeyCredential | null;
 
   try {
-    credential = (await navigator.credentials.get({
-      publicKey: public_key,
-    })) as PublicKeyCredential | null;
+    credential = await get_passkey_credential({ publicKey: public_key });
   } catch (err) {
     return sign_in_prompt_failure(
       classify_security_key_error(
@@ -546,10 +548,10 @@ async function request_assertion(
   let credential: PublicKeyCredential | null;
 
   try {
-    credential = (await navigator.credentials.get({
+    credential = await get_passkey_credential({
       publicKey: public_key,
       mediation: "required" as CredentialMediationRequirement,
-    })) as PublicKeyCredential | null;
+    });
   } catch (err) {
     throw new Error(
       describe_security_key_error(

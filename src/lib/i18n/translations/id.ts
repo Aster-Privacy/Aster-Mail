@@ -7346,6 +7346,15 @@ export const id: Translations = {
     unsubscribe_dialog_open: "Buka halaman",
   },
   passkeys: {
+    window_prompt_title: "Lanjutkan di jendela baru",
+    window_prompt_message:
+      "Browser ini tidak dapat menggunakan kunci sandi Anda di halaman ini. Untuk menyelesaikan, lanjutkan di jendela Aster Mail di app.astermail.org.",
+    relay_title: "Konfirmasi dengan kunci sandi Anda",
+    relay_body:
+      "{{app}} meminta Anda mengonfirmasi dengan kunci sandi atau kunci keamanan. Lanjutkan hanya jika Anda memulai ini di {{app}}.",
+    relay_unavailable:
+      "Untuk menggunakan kunci sandi, buka jendela ini dari aplikasi Aster. Anda dapat menutup jendela ini.",
+    relay_done: "Anda dapat menutup jendela ini.",
     section_title: "Passkey dan kunci keamanan",
     section_description:
       "Gunakan passkey untuk masuk dengan cepat dan aman menggunakan biometrik perangkat atau PIN. Kunci keamanan menggunakan autentikator perangkat Anda sebagai faktor kedua.",

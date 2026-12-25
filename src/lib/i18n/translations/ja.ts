@@ -12729,6 +12729,15 @@ export const ja = {
       "無料アカウントを作成し、報道関係者であることを確認すると、12 か月間どの有料プランも 30% 割引になります。",
   },
   passkeys: {
+    window_prompt_title: "新しいウィンドウで続行",
+    window_prompt_message:
+      "このブラウザでは、このページでパスキーを使用できません。完了するには、app.astermail.org の Aster Mail ウィンドウで続行してください。",
+    relay_title: "パスキーで確認",
+    relay_body:
+      "{{app}} がパスキーまたはセキュリティキーでの確認を求めています。{{app}} でこの操作を始めた場合にのみ続行してください。",
+    relay_unavailable:
+      "パスキーを使うには、Aster アプリからこのウィンドウを開いてください。このウィンドウは閉じてかまいません。",
+    relay_done: "このウィンドウは閉じてかまいません。",
     passkey_setup_cancelled: "パスキーの設定をキャンセルしました。",
     security_key_not_found:
       "認証がキャンセルされたか、このデバイスで利用できる認証機能がありません。",
