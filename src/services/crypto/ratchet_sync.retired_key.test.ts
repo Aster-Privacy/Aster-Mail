@@ -79,6 +79,7 @@ import { read_known_sync_floor, read_sync_floor } from "./ratchet_sync_floor";
 import { array_to_base64 } from "./base64";
 import { clear_vault_from_memory } from "./memory_key_store";
 import { run_serialized_for_conversation } from "./ratchet_conversation_queue";
+import { with_cross_tab_lock } from "./ratchet_cross_tab_lock";
 
 import {
   append_legacy_key_raw_bytes,
@@ -251,6 +252,53 @@ function local_ratchet(conversation_id: string) {
   };
 }
 
+async function change_account(): Promise<void> {
+  clear_vault_from_memory();
+  await append_legacy_key_raw_bytes(raw_key(42));
+}
+
+function serial_locks(): { requests: string[] } {
+  const held = new Map<string, Promise<unknown>>();
+  const requests: string[] = [];
+
+  Object.defineProperty(navigator, "locks", {
+    configurable: true,
+    value: {
+      request: (
+        name: string,
+        _options: unknown,
+        callback: () => Promise<unknown>,
+      ) => {
+        requests.push(name);
+
+        const run = (held.get(name) ?? Promise.resolve()).then(callback);
+
+        held.set(
+          name,
+          run.catch(() => undefined),
+        );
+
+        return run;
+      },
+    },
+  });
+
+  return { requests };
+}
+
+async function newer_copy(
+  conversation_id: string,
+  root_key: string,
+): Promise<SealedBody> {
+  const planted = planted_state(conversation_id);
+
+  return seal_with(await derive_ratchet_encryption_key(raw_key(1)), {
+    ...planted,
+    state: { ...planted.state, root_key },
+    sync_version: PLANTED_VERSION + 2,
+  });
+}
+
 type SealedBody = { encrypted_state: string; state_nonce: string };
 
 function serve_row(
@@ -312,6 +360,7 @@ describe("synced ratchet state sealed under a retired key", () => {
   });
 
   afterEach(() => {
+    Reflect.deleteProperty(navigator, "locks");
     clear_legacy_keks_from_memory();
   });
 
@@ -498,10 +547,6 @@ describe("synced ratchet state sealed under a retired key", () => {
       const key = await device_key();
       const ratchet = local_ratchet(id);
       const server = serve_row(id, (await retired_seals(id)).derived);
-      const change_account = async () => {
-        clear_vault_from_memory();
-        await append_legacy_key_raw_bytes(raw_key(42));
-      };
 
       set_confirmed_version(PLANTED_VERSION + 1);
       mock_load_local.mockImplementation(async () => {
@@ -523,6 +568,140 @@ describe("synced ratchet state sealed under a retired key", () => {
       expect(mock_save).not.toHaveBeenCalled();
     },
   );
+
+  describe.each([
+    ["the row did not change", "same", [1, 0], [2, 0]],
+    ["another device moved the row", "moved", [1, 0], [2, 0]],
+    ["the row is gone", "gone", [1, 0], [1, 1]],
+    ["the first upload was a new row", "new", [0, 1], [0, 2]],
+  ] as const)(
+    "after a failed first upload when %s",
+    (_name, row_after, writes_when_switched, writes_when_same) => {
+      it.each([
+        ["stops when the account changed", true],
+        ["tries again for the same account", false],
+      ])("%s", async (_outcome, switches) => {
+        const id = `conv-retry-${row_after}-${switches}`;
+        const key = await device_key();
+        const ratchet = local_ratchet(id);
+        const stored = state_record(id, (await retired_seals(id)).derived);
+        const moved = state_record(id, await newer_copy(id, "other-device"), 9);
+        const missing = { code: "NOT_FOUND", error: "not found" };
+        let answer: unknown = row_after === "new" ? missing : { data: stored };
+        const upload = async () => {
+          if (mock_put.mock.calls.length + mock_post.mock.calls.length > 1) {
+            return { data: { ...stored, state_version: 10 } };
+          }
+
+          if (row_after === "moved") answer = { data: moved };
+          if (row_after === "gone") answer = missing;
+          if (switches) await change_account();
+
+          return { error: "conflict" };
+        };
+
+        mock_get.mockImplementation(async () => answer);
+        mock_put.mockImplementation(upload);
+        mock_post.mockImplementation(upload);
+
+        const sync = sync_ratchet_to_server(
+          ratchet as unknown as Parameters<typeof sync_ratchet_to_server>[0],
+          key,
+        );
+
+        if (switches) {
+          await expect(sync).rejects.toThrow();
+        } else {
+          await expect(sync).resolves.toBe(10);
+        }
+
+        const [puts, posts] = switches
+          ? writes_when_switched
+          : writes_when_same;
+
+        expect(mock_put).toHaveBeenCalledTimes(puts);
+        expect(mock_post).toHaveBeenCalledTimes(posts);
+        expect(mock_save).toHaveBeenCalledTimes(
+          row_after === "moved" && !switches ? 1 : 0,
+        );
+      });
+    },
+  );
+
+  it.each(["listed", "unlisted"])(
+    "ends a background sync quietly when the account changes during the upload of a %s conversation",
+    async (kind) => {
+      const id = `conv-background-${kind}`;
+      const key = await device_key();
+      const listed = kind === "listed";
+      const row = state_record(id, (await retired_seals(id)).derived);
+      const fail_upload = async () => {
+        await change_account();
+
+        return { error: "conflict" };
+      };
+
+      mock_list_local.mockResolvedValue([id]);
+      mock_load_local.mockResolvedValue({
+        ...local_ratchet(id),
+        is_dirty_since_sync: () => true,
+      });
+      mock_get.mockImplementation(async (endpoint: string) => {
+        if (endpoint.endsWith("/states")) return { data: listed ? [row] : [] };
+
+        return listed
+          ? { data: row }
+          : { code: "NOT_FOUND", error: "not found" };
+      });
+      mock_put.mockImplementation(fail_upload);
+      mock_post.mockImplementation(fail_upload);
+
+      const result = await sync_all_ratchet_states(key);
+
+      expect(result).toEqual({ synced: [], conflicts: [], errors: [] });
+      expect(mock_put).toHaveBeenCalledTimes(listed ? 1 : 0);
+      expect(mock_post).toHaveBeenCalledTimes(listed ? 0 : 1);
+      expect(mock_save).not.toHaveBeenCalled();
+    },
+  );
+
+  it("uses the copy that another tab wrote while the repair waited", async () => {
+    const id = "conv-second-tab";
+    const key = await device_key();
+    const ratchet = local_ratchet(id);
+    const server = serve_row(id, (await retired_seals(id)).derived);
+    const written = state_record(id, await newer_copy(id, "other-tab"), 4);
+    const { requests } = serial_locks();
+    let finish_other_tab: () => void = () => undefined;
+    const other_tab_done = new Promise<void>((resolve) => {
+      finish_other_tab = resolve;
+    });
+    let other_tab: Promise<void> = Promise.resolve();
+
+    set_confirmed_version(PLANTED_VERSION + 1);
+    mock_load_local.mockResolvedValue(ratchet);
+
+    await hold_send(ratchet, key, () => {
+      other_tab = with_cross_tab_lock(id, async () => {
+        await other_tab_done;
+        server.row = written;
+      });
+    });
+    await vi.waitFor(() => expect(requests).toHaveLength(3));
+
+    expect(mock_load_local).not.toHaveBeenCalled();
+
+    finish_other_tab();
+    await other_tab;
+    await repair_settled(id);
+
+    expect(mock_load_local).toHaveBeenCalledTimes(1);
+    expect(server.expected).toEqual([]);
+    expect((await ratchet.serialize()).state.root_key).toBe("other-tab");
+    expect((await confirm(ratchet, key))?.state.state.root_key).toBe(
+      "other-tab",
+    );
+  });
 
   it("waits before it tries a failed repair again", async () => {
     const id = "conv-repair-fails";

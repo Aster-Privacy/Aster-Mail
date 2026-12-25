@@ -700,6 +700,7 @@ async function absorb_server_state(
     Extract<LookupResult, { kind: "found" }>,
     "encrypted_state" | "state_nonce"
   >,
+  still_current: () => boolean,
 ): Promise<AbsorbOutcome> {
   try {
     const local = await ratchet.serialize();
@@ -711,6 +712,9 @@ async function absorb_server_state(
     );
 
     const server_copy = await mark_server_copy(local, remote.state);
+
+    if (!still_current()) return "refused";
+
     const archived = await archive_session_left_by_merge(
       local,
       server_copy,
@@ -744,12 +748,18 @@ async function absorb_or_refuse_overwrite(
     Extract<LookupResult, { kind: "found" }>,
     "encrypted_state" | "state_nonce"
   >,
+  still_current: () => boolean,
 ): Promise<void> {
-  const outcome = await absorb_server_state(ratchet, encryption_key, lookup);
+  const outcome = await absorb_server_state(
+    ratchet,
+    encryption_key,
+    lookup,
+    still_current,
+  );
 
   if (outcome === "unreadable") throw new RatchetStateUnreadableError();
 
-  if (outcome === "absorbed") {
+  if (outcome === "absorbed" && still_current()) {
     await save_ratchet_state(ratchet, null, encryption_key.user_id).catch(
       () => undefined,
     );
@@ -759,6 +769,7 @@ async function absorb_or_refuse_overwrite(
 async function do_sync(
   ratchet: DoubleRatchet,
   encryption_key: RatchetSyncKey,
+  still_current: () => boolean,
   initial_version_hint?: number,
 ): Promise<number> {
   const conversation_id = ratchet.get_conversation_id();
@@ -768,6 +779,13 @@ async function do_sync(
 
   let known_version =
     initial_version_hint ?? known_server_versions.get(conversation_id);
+
+  const stop_after_account_change = () => {
+    if (!still_current()) throw new RatchetStateLookupUnavailableError();
+  };
+  const note_server_version = (version: number) => {
+    if (still_current()) known_server_versions.set(conversation_id, version);
+  };
 
   let last_error = "Failed to sync ratchet state";
 
@@ -781,7 +799,12 @@ async function do_sync(
       }
 
       if (lookup.kind === "not_found") {
+        stop_after_account_change();
+
         const sealed = await seal_state_for_server(ratchet, encryption_key);
+
+        stop_after_account_change();
+
         const response = await post_state(
           conversation_id_b64,
           sealed.encrypted_state,
@@ -789,10 +812,7 @@ async function do_sync(
         );
 
         if (!response.error && response.data) {
-          known_server_versions.set(
-            conversation_id,
-            response.data.state_version,
-          );
+          note_server_version(response.data.state_version);
           not_found_cache.delete(conversation_id);
           await raise_sync_floor(
             conversation_id,
@@ -808,18 +828,33 @@ async function do_sync(
         const recheck = await lookup_server_state(conversation_id_b64);
 
         if (recheck.kind === "found") {
-          await absorb_or_refuse_overwrite(ratchet, encryption_key, recheck);
+          await absorb_or_refuse_overwrite(
+            ratchet,
+            encryption_key,
+            recheck,
+            still_current,
+          );
           known_version = recheck.version;
         }
 
         continue;
       } else {
-        await absorb_or_refuse_overwrite(ratchet, encryption_key, lookup);
+        await absorb_or_refuse_overwrite(
+          ratchet,
+          encryption_key,
+          lookup,
+          still_current,
+        );
         known_version = lookup.version;
       }
     }
 
+    stop_after_account_change();
+
     const sealed = await seal_state_for_server(ratchet, encryption_key);
+
+    stop_after_account_change();
+
     const put_response = await put_state(
       conversation_id_b64,
       sealed.encrypted_state,
@@ -828,10 +863,7 @@ async function do_sync(
     );
 
     if (!put_response.error && put_response.data) {
-      known_server_versions.set(
-        conversation_id,
-        put_response.data.state_version,
-      );
+      note_server_version(put_response.data.state_version);
       await raise_sync_floor(
         conversation_id,
         sealed.sync_version,
@@ -857,7 +889,12 @@ async function do_sync(
     if (recheck.version === known_version) {
       await new Promise((r) => setTimeout(r, 50 * (attempt + 1)));
     } else {
-      await absorb_or_refuse_overwrite(ratchet, encryption_key, recheck);
+      await absorb_or_refuse_overwrite(
+        ratchet,
+        encryption_key,
+        recheck,
+        still_current,
+      );
     }
 
     known_version = recheck.version;
@@ -877,6 +914,7 @@ export async function sync_ratchet_to_server(
     return known_server_versions.get(conversation_id) ?? 0;
   }
 
+  const epoch = sync_epoch();
   const pending = sync_locks.get(conversation_id);
 
   const run = (async () => {
@@ -888,7 +926,12 @@ export async function sync_ratchet_to_server(
       }
     }
 
-    return do_sync(ratchet, encryption_key, server_version);
+    return do_sync(
+      ratchet,
+      encryption_key,
+      () => same_account_open(epoch, encryption_key.user_id),
+      server_version,
+    );
   })();
 
   const lock_owner = Symbol();
@@ -1323,7 +1366,11 @@ async function sync_one_conversation(
   }
 
   if (!server_info) {
-    await sync_ratchet_to_server(local_ratchet, encryption_key);
+    await sync_ratchet_to_server(local_ratchet, encryption_key).catch(
+      (error) => {
+        if (still_current()) throw error;
+      },
+    );
     await save(local_ratchet);
   } else if (
     local_ratchet.is_dirty_since_sync() ||
@@ -1331,10 +1378,15 @@ async function sync_one_conversation(
   ) {
     try {
       if (server_info.encrypted_state && server_info.state_nonce) {
-        await absorb_or_refuse_overwrite(local_ratchet, encryption_key, {
-          encrypted_state: server_info.encrypted_state,
-          state_nonce: server_info.state_nonce,
-        });
+        await absorb_or_refuse_overwrite(
+          local_ratchet,
+          encryption_key,
+          {
+            encrypted_state: server_info.encrypted_state,
+            state_nonce: server_info.state_nonce,
+          },
+          still_current,
+        );
       }
 
       if (!still_current()) return;
@@ -1346,7 +1398,7 @@ async function sync_one_conversation(
       );
       await save(local_ratchet);
     } catch {
-      result.conflicts.push(conversation_id);
+      if (still_current()) result.conflicts.push(conversation_id);
     }
   } else if (server_info.version > local_ratchet.get_state_version()) {
     const absorbed = await absorb_listed_into_local(
