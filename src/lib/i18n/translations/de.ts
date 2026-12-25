@@ -1012,6 +1012,26 @@ export const de = {
       "Geplanter Versand ist für verbundene Konten nicht verfügbar. Senden Sie diese Nachricht jetzt oder wählen Sie eine Aster-Adresse.",
     connected_account_no_protection:
       "Verbundene Konten können keine verschlüsselten, passwortgeschützten oder ablaufenden E-Mails senden. Um diese Nachricht zu senden, wählen Sie eine Aster-Adresse oder deaktivieren Sie diese Optionen.",
+    message_expiry_passed:
+      "Der Ablaufzeitpunkt dieser Nachricht ist überschritten. Wählen Sie einen neuen Zeitpunkt oder entfernen Sie ihn und senden Sie dann erneut.",
+    draft_options_need_upgrade:
+      "Ihr Tarif enthält das Ablaufdatum oder das Passwort dieses Entwurfs nicht. Führen Sie vor dem Senden ein Upgrade durch oder entfernen Sie diese Optionen.",
+    reply_password_unsupported:
+      "Schnellantworten unterstützen kein Nachrichtenpasswort. Um das Passwort beizubehalten, öffnen Sie diese Antwort über die Entwürfe. Um sie hier zu senden, entfernen Sie das Passwort.",
+    message_changed_before_send:
+      "Ihre Nachricht wurde vor dem Senden geändert und nicht gesendet. Prüfen Sie sie und versuchen Sie es dann noch einmal.",
+    quick_reply_options_unsupported:
+      "Schnellantworten unterstützen weder ein Nachrichtenpasswort noch ein Ablaufdatum. Um beides beizubehalten, öffnen Sie diese Antwort über die Entwürfe und senden Sie sie dort.",
+    draft_options_missing:
+      "Das Passwort oder das Ablaufdatum dieses Entwurfs ist nicht mehr festgelegt. Der Entwurf wurde auf einem anderen Gerät oder in einer älteren Version der App geändert. Prüfen Sie diese Optionen vor dem Senden.",
+    draft_options_send_title: "Ohne diese Optionen senden?",
+    draft_options_send_both:
+      "Dieser Entwurf wurde mit einem Passwort und einem Ablaufdatum gespeichert, aber beide fehlen in dieser Kopie. Um sie beizubehalten, brechen Sie ab und legen Sie sie erneut fest.",
+    draft_options_send_password:
+      "Dieser Entwurf wurde mit einem Passwort gespeichert, aber es fehlt in dieser Kopie. Um es beizubehalten, brechen Sie ab und legen Sie es erneut fest.",
+    draft_options_send_expiry:
+      "Dieser Entwurf wurde mit einem Ablaufdatum gespeichert, aber es fehlt in dieser Kopie. Um es beizubehalten, brechen Sie ab und legen Sie es erneut fest.",
+    draft_options_send_confirm: "Ohne Optionen senden",
     scheduled_no_expiry:
       "Geplante E-Mails können noch kein Ablaufdatum haben. Senden Sie jetzt oder entfernen Sie das Ablaufdatum, um sie zu planen.",
     scheduled_too_far_ahead:

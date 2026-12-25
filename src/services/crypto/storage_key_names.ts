@@ -127,6 +127,7 @@ const SCOPED_PREFIXES: readonly string[] = [
 const ACCOUNT_EXACT_KEY_PREFIXES: readonly string[] = [
   "ratchet_conversation_index_",
   "unsubscribe_index_",
+  "draft_options_index_",
 ];
 
 const NAME_KEY_ENTRY = "storage_name_key";

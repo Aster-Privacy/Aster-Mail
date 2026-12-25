@@ -42,6 +42,10 @@ import { attachments_to_draft_data } from "@/components/compose/compose_draft_he
 import { create_inline_image_bytes_counter } from "@/lib/inline_image_bytes";
 import { device_traces_erased } from "@/lib/device_erase_latch";
 import { is_compose_pristine } from "@/components/compose/compose_pristine";
+import {
+  read_draft_send_options,
+  to_draft_send_options,
+} from "@/services/draft_send_options";
 
 const AUTOSAVE_DELAY_MS = 1000;
 const LOW_NETWORK_AUTOSAVE_DELAY_MS = 5000;
@@ -68,12 +72,31 @@ export function pick_autosave_delay(
   return low_network_mode ? LOW_NETWORK_AUTOSAVE_DELAY_MS : AUTOSAVE_DELAY_MS;
 }
 
+function build_draft_data(
+  data: DraftRefData,
+  attachments: DraftData["attachments"],
+): DraftData {
+  return {
+    to_recipients: data.recipients.to,
+    cc_recipients: data.recipients.cc,
+    bcc_recipients: data.recipients.bcc,
+    subject: data.subject,
+    message: data.message,
+    is_plain_text: data.is_plain_text || undefined,
+    from_email: data.from_email,
+    attachments,
+    ...read_draft_send_options(data),
+  };
+}
+
 export interface UseComposeDraftsOptions {
   recipients: RecipientsState;
   subject: string;
   message: string;
   is_plain_text?: boolean;
   from_email?: string;
+  expires_at?: Date | null;
+  expiry_password?: string | null;
   attachments: Attachment[];
   attachments_ref: React.MutableRefObject<Attachment[]>;
   edit_draft?: EditDraftData | null;
@@ -112,6 +135,8 @@ export function use_compose_drafts({
   message,
   is_plain_text = false,
   from_email,
+  expires_at,
+  expiry_password,
   attachments,
   attachments_ref,
   edit_draft,
@@ -137,12 +162,18 @@ export function use_compose_drafts({
   const { t } = use_i18n();
   const [draft_status, set_draft_status] = useState<DraftStatus>("idle");
   const [last_saved_time, set_last_saved_time] = useState<Date | null>(null);
+  const { message_expires_at, message_password } = to_draft_send_options(
+    expires_at,
+    expiry_password,
+  );
   const draft_data_ref = useRef<DraftRefData>({
     recipients,
     subject,
     message,
     is_plain_text,
     from_email,
+    message_expires_at,
+    message_password,
   });
   const just_loaded_draft_ref = useRef(false);
   const user_modified_ref = useRef(false);
@@ -201,8 +232,18 @@ export function use_compose_drafts({
       message,
       is_plain_text,
       from_email,
+      message_expires_at,
+      message_password,
     };
-  }, [recipients, subject, message, is_plain_text, from_email]);
+  }, [
+    recipients,
+    subject,
+    message,
+    is_plain_text,
+    from_email,
+    message_expires_at,
+    message_password,
+  ]);
 
   useEffect(() => {
     if (!auto_save_drafts || !vault || !draft_context_id_ref.current) return;
@@ -303,16 +344,7 @@ export function use_compose_drafts({
         attachments.length > 0
           ? attachments_to_draft_data(attachments)
           : undefined;
-      const draft_data: DraftData = {
-        to_recipients: data.recipients.to,
-        cc_recipients: data.recipients.cc,
-        bcc_recipients: data.recipients.bcc,
-        subject: data.subject,
-        message: data.message,
-        is_plain_text: data.is_plain_text || undefined,
-        from_email: data.from_email,
-        attachments: att_data,
-      };
+      const draft_data = build_draft_data(data, att_data);
 
       let saved = false;
       let held = false;
@@ -400,6 +432,8 @@ export function use_compose_drafts({
     message,
     is_plain_text,
     from_email,
+    message_expires_at,
+    message_password,
     attachments,
     auto_save_drafts,
     vault,
@@ -476,16 +510,7 @@ export function use_compose_drafts({
             draft_manager
               .save_draft(
                 captured_context_id,
-                {
-                  to_recipients: data.recipients.to,
-                  cc_recipients: data.recipients.cc,
-                  bcc_recipients: data.recipients.bcc,
-                  subject: data.subject,
-                  message: data.message,
-                  is_plain_text: data.is_plain_text || undefined,
-                  from_email: data.from_email,
-                  attachments: close_att_data,
-                },
+                build_draft_data(data, close_att_data),
                 captured_vault,
               )
               .then((result) => {
@@ -616,16 +641,7 @@ export function use_compose_drafts({
 
     draft_manager.save_draft(
       context_id,
-      {
-        to_recipients: data.recipients.to,
-        cc_recipients: data.recipients.cc,
-        bcc_recipients: data.recipients.bcc,
-        subject: data.subject,
-        message: data.message,
-        is_plain_text: data.is_plain_text || undefined,
-        from_email: data.from_email,
-        attachments: flush_att_data,
-      },
+      build_draft_data(data, flush_att_data),
       vault,
     );
   };

@@ -159,6 +159,8 @@ export interface DraftRefData {
   message: string;
   is_plain_text?: boolean;
   from_email?: string;
+  message_expires_at?: string;
+  message_password?: string;
 }
 
 export {

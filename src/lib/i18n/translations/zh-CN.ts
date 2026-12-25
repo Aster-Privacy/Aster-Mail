@@ -957,6 +957,26 @@ export const zh_CN = {
       "已连接的账户不支持定时发送。请立即发送此邮件，或选择一个 Aster 地址。",
     connected_account_no_protection:
       "已连接的账户无法发送加密、受密码保护或会过期的邮件。要发送此邮件，请选择 Aster 地址或关闭这些选项。",
+    message_expiry_passed:
+      "此邮件的有效期已过。请选择新的时间或将其删除，然后重新发送。",
+    draft_options_need_upgrade:
+      "您的套餐不包含此草稿设置的有效期或密码功能。发送前，请升级套餐或移除这些设置。",
+    reply_password_unsupported:
+      "快速回复不支持邮件密码。要保留密码，请从“草稿”中打开此回复。要在此处发送，请移除密码。",
+    message_changed_before_send:
+      "您的邮件在发送前发生了更改，因此未发送。请检查邮件，然后重试。",
+    quick_reply_options_unsupported:
+      "快速回复不支持邮件密码或有效期。要保留这些设置，请从“草稿”中打开此回复并在那里发送。",
+    draft_options_missing:
+      "此草稿的密码或有效期已不再设置。该草稿在另一台设备上或旧版应用中被更改过。发送前请检查这些选项。",
+    draft_options_send_title: "要在没有这些选项的情况下发送吗？",
+    draft_options_send_both:
+      "此草稿保存时设有密码和有效期，但此副本中没有这些设置。如需保留，请取消并重新设置。",
+    draft_options_send_password:
+      "此草稿保存时设有密码，但此副本中没有该设置。如需保留，请取消并重新设置。",
+    draft_options_send_expiry:
+      "此草稿保存时设有有效期，但此副本中没有该设置。如需保留，请取消并重新设置。",
+    draft_options_send_confirm: "不带选项发送",
     scheduled_no_expiry:
       "定时邮件暂时不支持设置有效期。请立即发送，或删除有效期后再定时发送。",
     scheduled_too_far_ahead:

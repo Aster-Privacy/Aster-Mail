@@ -23,6 +23,10 @@ import type { EncryptedVault } from "@/services/crypto/key_manager";
 import { api_client, type ApiResponse, type ApiErrorCode } from "./client";
 import { upload_timeout_ms } from "./upload_timeout";
 import { draft_save_refused } from "@/services/compose_owner";
+import {
+  read_draft_send_options,
+  type DraftSendOptions,
+} from "@/services/draft_send_options";
 import { is_session_failure, with_session_recovery } from "./session_recovery";
 
 import { HASH_ALG } from "@/services/crypto/constants";
@@ -52,6 +56,10 @@ import {
   note_draft_activity,
 } from "@/services/draft_activity";
 import {
+  forget_draft_options,
+  note_draft_options_saved,
+} from "@/services/draft_options_record";
+import {
   emit_drafts_changed,
   emit_thread_draft_changed,
 } from "@/hooks/mail_events";
@@ -68,7 +76,7 @@ export interface DraftAttachmentData {
   content_id?: string;
 }
 
-export interface DraftContent {
+export interface DraftContent extends DraftSendOptions {
   to_recipients: string[];
   cc_recipients: string[];
   bcc_recipients: string[];
@@ -406,6 +414,7 @@ export function normalize_draft_content(parsed: unknown): DraftContent {
       ? (record.attachments as DraftAttachmentData[])
       : undefined,
     is_plain_text: record.is_plain_text === true ? true : undefined,
+    ...read_draft_send_options(record),
   };
 }
 
@@ -858,6 +867,9 @@ export async function create_draft(
   const response = await create_draft_unguarded(...args);
 
   if (response.data?.id) note_draft_activity(response.data.id);
+  if (response.data?.id && !response.error) {
+    void note_draft_options_saved(response.data.id, args[0], args[6]);
+  }
 
   return response;
 }
@@ -870,7 +882,13 @@ export async function update_draft(
   begin_draft_write(draft_id);
 
   try {
-    return await update_draft_unguarded(...args);
+    const response = await update_draft_unguarded(...args);
+
+    if (response.data && !response.error) {
+      void note_draft_options_saved(draft_id, args[1], args[8]);
+    }
+
+    return response;
   } finally {
     end_draft_write(draft_id);
   }
@@ -1068,6 +1086,10 @@ export async function delete_draft(
   const response = await api_client.delete<DeleteDraftApiResponse>(
     `/mail/v1/drafts/${draft_id}`,
   );
+
+  if (response.code === "NOT_FOUND" || response.data?.success) {
+    void forget_draft_options(draft_id);
+  }
 
   if (response.error || !response.data) {
     return create_error_response(response.error, response.code);

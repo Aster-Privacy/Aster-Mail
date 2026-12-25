@@ -141,6 +141,19 @@ import {
   with_caret_block,
 } from "@/lib/signature_html";
 import { with_compose_default_block } from "@/lib/compose_defaults";
+import {
+  compose_options_from_draft,
+  draft_send_options_signature,
+  has_option_kinds,
+  parse_expiry_date,
+  read_draft_send_options,
+  signature_option_kinds,
+  to_draft_send_options,
+} from "@/services/draft_send_options";
+import {
+  open_draft_options,
+  settle_saved_draft_options,
+} from "@/services/draft_options_record";
 
 function attachments_key(ids: string[]): string {
   return ids.join(",");
@@ -271,6 +284,9 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   }, []);
   const [expires_at, set_expires_at] = useState<Date | null>(null);
   const [expiry_password, set_expiry_password] = useState<string | null>(null);
+  const send_options_signature = draft_send_options_signature(
+    to_draft_send_options(expires_at, expiry_password),
+  );
   const [scheduled_time, set_scheduled_time] = useState<Date | null>(null);
   const [is_scheduling, set_is_scheduling] = useState(false);
   const [draft_status, set_draft_status] = useState<DraftStatus>("idle");
@@ -330,6 +346,8 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   const last_saved_recipients = useRef<string>("");
   const last_saved_attachments = useRef<string>("");
   const last_saved_subject = useRef<string | null>(null);
+  const last_saved_options = useRef<string>(draft_send_options_signature({}));
+  const missing_draft_id_ref = useRef<string | null>(null);
   const is_sending_ref = useRef(false);
   const has_sent_ref = useRef(false);
   const pending_save_ref = useRef<Promise<void> | null>(null);
@@ -542,20 +560,19 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       set_inputs((prev) => ({ ...prev, bcc: "" }));
     }
 
-    const merge = (existing: string[], pending: string) => {
-      if (!pending) return existing;
-      if (existing.some((e) => e.toLowerCase() === pending.toLowerCase())) {
-        return existing;
-      }
+    const pending = [
+      { field: "to", email: pending_to },
+      { field: "cc", email: pending_cc },
+      { field: "bcc", email: pending_bcc },
+    ] as const;
 
-      return [...existing, pending];
-    };
-
-    return {
-      to: merge(recipients.to, pending_to),
-      cc: merge(recipients.cc, pending_cc),
-      bcc: merge(recipients.bcc, pending_bcc),
-    };
+    return pending.reduce(
+      (merged, { field, email }) =>
+        email
+          ? recipients_reducer(merged, { type: "ADD", field, email })
+          : merged,
+      recipients,
+    );
   }, [inputs, recipients]);
 
   const select_sender = use_ghost_sender_binding(
@@ -830,6 +847,15 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
   translate_ref.current = t;
 
+  const options_lookup_token_ref = useRef(0);
+
+  useEffect(
+    () => () => {
+      options_lookup_token_ref.current += 1;
+    },
+    [is_open, original_email_id],
+  );
+
   useEffect(() => {
     content_initialized_ref.current = false;
     body_edited_ref.current = false;
@@ -906,6 +932,16 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     last_saved_attachments.current = attachments_key(
       matching_draft?.content.attachments?.map((a) => a.id) ?? [],
     );
+    const saved_options = compose_options_from_draft(
+      matching_draft?.content ?? {},
+    );
+
+    set_expires_at(parse_expiry_date(saved_options.expires_at));
+    set_expiry_password(saved_options.expiry_password ?? null);
+    missing_draft_id_ref.current = null;
+    last_saved_options.current = draft_send_options_signature(
+      read_draft_send_options(matching_draft?.content ?? {}),
+    );
   }, [
     is_open,
     original_email_id,
@@ -936,6 +972,31 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
       is_plain_text_ref.current = plain_text !== null;
       set_is_plain_text_mode(plain_text !== null);
+
+      const draft_options = compose_options_from_draft(matching_draft.content);
+
+      set_expires_at(
+        (current) => current ?? parse_expiry_date(draft_options.expires_at),
+      );
+      set_expiry_password(
+        (current) => current ?? draft_options.expiry_password ?? null,
+      );
+      const options_token = options_lookup_token_ref.current;
+
+      void open_draft_options(
+        matching_draft.id,
+        draft_options,
+        draft_owner_ref.current,
+      ).then((missing) => {
+        if (options_lookup_token_ref.current !== options_token) return;
+        if (has_option_kinds(missing)) {
+          show_toast(
+            translate_ref.current("common.draft_options_missing"),
+            "warning",
+            8000,
+          );
+        }
+      });
 
       setTimeout(() => {
         if (!message_editor_ref.current) return;
@@ -1116,6 +1177,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             ? attachments_to_draft_data(attachments)
             : undefined,
         is_plain_text: is_plain_text_mode || undefined,
+        ...to_draft_send_options(expires_at, expiry_password),
       };
 
       const previous_save = pending_save_ref.current;
@@ -1128,6 +1190,18 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
         if (has_sent_ref.current) return;
 
         const existing_id = draft_id_ref.current;
+
+        const settle_options = (saved_id: string) => {
+          void settle_saved_draft_options({
+            draft_id: saved_id,
+            previous_id: missing_draft_id_ref.current,
+            known: signature_option_kinds(last_saved_options.current),
+            saved: signature_option_kinds(send_options_signature),
+            owner: draft_owner,
+          });
+          missing_draft_id_ref.current = null;
+          last_saved_options.current = send_options_signature;
+        };
 
         const push_update = (id: string) =>
           update_draft(
@@ -1165,6 +1239,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
           is_draft_missing = result.code === "NOT_FOUND";
 
           if (is_draft_missing) {
+            missing_draft_id_ref.current = existing_id;
             set_draft_id(null);
             set_draft_version(1);
           } else if (result.data && !result.error) {
@@ -1175,6 +1250,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             last_saved_recipients.current = recipients_signature;
             last_saved_attachments.current = attachments_signature;
             last_saved_subject.current = subject_override;
+            settle_options(existing_id);
             set_draft_status("saved");
             set_last_saved_time(new Date());
 
@@ -1234,6 +1310,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
         last_saved_recipients.current = recipients_signature;
         last_saved_attachments.current = attachments_signature;
         last_saved_subject.current = subject_override;
+        settle_options(result.data.id);
         set_draft_status("saved");
         set_last_saved_time(new Date());
 
@@ -1277,6 +1354,9 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       attachments_signature,
       has_user_content,
       is_plain_text_mode,
+      expires_at,
+      expiry_password,
+      send_options_signature,
     ],
   );
 
@@ -1298,6 +1378,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             recipients_signature !== last_saved_recipients.current ||
             attachments_signature !== last_saved_attachments.current ||
             subject_override !== last_saved_subject.current ||
+            send_options_signature !== last_saved_options.current ||
             selected_sender?.email !== last_saved_from.current) &&
           (has_user_content(current_text) ||
             attachments_signature !== "" ||
@@ -1319,6 +1400,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     is_plain_text_mode,
     recipients_signature,
     subject_override,
+    send_options_signature,
   ]);
 
   useEffect(() => {
@@ -1336,6 +1418,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       recipients_signature === last_saved_recipients.current &&
       attachments_signature === last_saved_attachments.current &&
       subject_override === last_saved_subject.current &&
+      send_options_signature === last_saved_options.current &&
       selected_sender?.email === last_saved_from.current
     )
       return;
@@ -1364,6 +1447,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     attachments_signature,
     is_plain_text_mode,
     subject_override,
+    send_options_signature,
   ]);
 
   useEffect(() => {
@@ -1468,6 +1552,8 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     is_sending_ref,
     has_sent_ref,
     draft_id_ref,
+    missing_draft_id_ref,
+    last_saved_options,
     pending_save_ref,
     send_lock_started_at_ref,
     last_send_time_ref,

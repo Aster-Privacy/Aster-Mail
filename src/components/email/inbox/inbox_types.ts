@@ -69,6 +69,8 @@ export interface DraftClickData {
   updated_at: string;
   attachments?: import("@/services/api/multi_drafts").DraftAttachmentData[];
   is_plain_text?: boolean;
+  expires_at?: string;
+  expiry_password?: string;
 }
 
 export interface ScheduledClickData {

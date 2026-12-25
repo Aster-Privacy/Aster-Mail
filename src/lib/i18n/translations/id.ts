@@ -24,6 +24,26 @@ const with_id_keywords = (english: string, indonesian: string): string =>
   `${english}, ${indonesian}`;
 
 const common_id_additional = {
+  message_expiry_passed:
+    "Waktu kedaluwarsa pesan ini sudah lewat. Pilih waktu baru atau hapus, lalu kirim lagi.",
+  draft_options_need_upgrade:
+    "Paket Anda tidak mencakup waktu kedaluwarsa atau kata sandi pada draf ini. Sebelum mengirim, tingkatkan paket Anda atau hapus keduanya.",
+  reply_password_unsupported:
+    "Balasan cepat tidak mendukung kata sandi pesan. Untuk mempertahankan kata sandi, buka balasan ini dari Draf. Untuk mengirimnya di sini, hapus kata sandi.",
+  message_changed_before_send:
+    "Pesan Anda berubah sebelum dikirim, jadi pesan tidak terkirim. Tinjau pesan, lalu coba lagi.",
+  quick_reply_options_unsupported:
+    "Balasan cepat tidak mendukung kata sandi atau waktu kedaluwarsa pesan. Untuk mempertahankannya, buka balasan ini dari Draf dan kirim dari sana.",
+  draft_options_missing:
+    "Kata sandi atau waktu kedaluwarsa pada draf ini tidak lagi disetel. Draf ini diubah di perangkat lain atau di versi aplikasi yang lebih lama. Periksa opsi ini sebelum mengirim.",
+  draft_options_send_title: "Kirim tanpa opsi ini?",
+  draft_options_send_both:
+    "Draf ini disimpan dengan kata sandi dan waktu kedaluwarsa, tetapi keduanya tidak ada di salinan ini. Untuk mempertahankannya, batalkan dan atur kembali.",
+  draft_options_send_password:
+    "Draf ini disimpan dengan kata sandi, tetapi kata sandi itu tidak ada di salinan ini. Untuk mempertahankannya, batalkan dan atur kembali.",
+  draft_options_send_expiry:
+    "Draf ini disimpan dengan waktu kedaluwarsa, tetapi waktu itu tidak ada di salinan ini. Untuk mempertahankannya, batalkan dan atur kembali.",
+  draft_options_send_confirm: "Kirim tanpa opsi",
   aster_domains: "Aster Domains",
   image_processing_failed:
     "Gambar ini tidak dapat diproses. Coba gunakan file lain.",

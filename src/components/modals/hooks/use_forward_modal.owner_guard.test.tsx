@@ -454,6 +454,30 @@ describe("forwards stay with the account that opened them", () => {
     expect(mocks.save_failed.mock.calls[0][6]).toBe("account-a");
   });
 
+  it("keeps the expiry and password of a failed forward", async () => {
+    const expires_at = new Date(Date.now() + 86_400_000);
+
+    mocks.save_failed.mockResolvedValue({ saved: true, draft: null });
+    await setup("FYI", false);
+    await act(async () => {
+      latest.set_expires_at(expires_at);
+      latest.set_expiry_password("swordfish-4821");
+    });
+    await act(async () => {
+      await latest.handle_forward();
+    });
+    await act(async () => {
+      mocks.send_forward.mock.calls[0][1].on_error("failed");
+      await vi.advanceTimersByTimeAsync(10);
+    });
+
+    expect(mocks.save_failed).toHaveBeenCalledTimes(1);
+    expect(mocks.save_failed.mock.calls[0][2]).toMatchObject({
+      expires_at: expires_at.toISOString(),
+      expiry_password: "swordfish-4821",
+    });
+  });
+
   it.each([
     ["encryption is required", true, null, null],
     ["a password is set", false, null, "secret"],

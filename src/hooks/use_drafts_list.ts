@@ -123,6 +123,8 @@ export interface DraftListItem extends InboxEmail {
   updated_at: string;
   draft_attachments?: DraftAttachmentData[];
   is_plain_text?: boolean;
+  message_expires_at?: string;
+  message_password?: string;
   draft_subject: string;
   is_undecryptable?: boolean;
 }
@@ -198,6 +200,8 @@ function transform_draft(
     updated_at: draft.updated_at,
     draft_attachments: draft.content.attachments,
     is_plain_text: draft.content.is_plain_text,
+    message_expires_at: draft.content.message_expires_at,
+    message_password: draft.content.message_password,
     draft_subject: draft.is_undecryptable ? "" : draft.content.subject || "",
     is_undecryptable: draft.is_undecryptable,
   };
@@ -758,6 +762,8 @@ export function use_drafts_list(is_active: boolean): UseDraftsListReturn {
             bcc_recipients: detail.bcc_recipients,
             full_message: detail.message,
             is_plain_text: detail.is_plain_text,
+            message_expires_at: detail.message_expires_at,
+            message_password: detail.message_password,
           };
         }),
       );

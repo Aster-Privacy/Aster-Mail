@@ -18,13 +18,20 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { ComponentProps } from "react";
+
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { InlineReplySection } from "./inline_reply_section";
 
-import { create_draft, delete_draft } from "@/services/api/multi_drafts";
+import {
+  create_draft,
+  delete_draft,
+  update_draft,
+} from "@/services/api/multi_drafts";
+import { set_draft_options_prompt_handler } from "@/services/draft_options_consent";
 import { send_reply } from "@/services/mail_actions";
 import { show_toast } from "@/components/toast/simple_toast";
 import { api_client } from "@/services/api/client";
@@ -37,6 +44,25 @@ import {
   reset_sending_state,
 } from "@/services/sending_state";
 import { get_translations_async } from "@/lib/i18n/translations";
+
+const { find_missing, recall, open_options, clear_options } = vi.hoisted(
+  () => ({
+    find_missing: vi.fn(),
+    recall: vi.fn(),
+    open_options: vi.fn(),
+    clear_options: vi.fn(),
+  }),
+);
+
+vi.mock("@/services/draft_options_record", () => ({
+  find_missing_draft_options: find_missing,
+  open_draft_options: open_options,
+  recall_draft_options: recall,
+  clear_draft_options: clear_options,
+  settle_saved_draft_options: vi.fn(),
+  note_draft_options_saved: vi.fn(),
+  forget_draft_options: vi.fn(),
+}));
 
 vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
 
@@ -108,9 +134,11 @@ vi.mock("@/contexts/signatures_context", () => ({
   }),
 }));
 
-vi.mock("@/lib/i18n/context", () => ({
-  use_i18n: () => ({ t: (key: string) => key }),
-}));
+vi.mock("@/lib/i18n/context", () => {
+  const t = (key: string) => key;
+
+  return { use_i18n: () => ({ t }) };
+});
 
 vi.mock("@/provider", () => ({ use_should_reduce_motion: () => true }));
 
@@ -156,6 +184,7 @@ vi.mock("@/utils/ime", () => ({ is_composing: () => false }));
 
 const mocked_delete = vi.mocked(delete_draft);
 const mocked_create = vi.mocked(create_draft);
+const mocked_update = vi.mocked(update_draft);
 const mocked_send = vi.mocked(send_reply);
 
 declare global {
@@ -198,13 +227,20 @@ describe("inline replies stay with the account that opened them", () => {
     });
   };
 
-  const render_section = async (on_close: () => void = vi.fn()) => {
+  const render_section = async (
+    on_close: () => void = vi.fn(),
+    existing_draft?: ComponentProps<
+      typeof InlineReplySection
+    >["existing_draft"],
+    is_visible = true,
+  ) => {
     await act(async () => {
       root.render(
         <InlineReplySection
           body="original body"
           email_id="email_1"
-          is_visible={true}
+          existing_draft={existing_draft}
+          is_visible={is_visible}
           on_close={on_close}
           on_reply_sent={vi.fn()}
           sender_email="them@example.com"
@@ -221,6 +257,13 @@ describe("inline replies stay with the account that opened them", () => {
     vi.clearAllMocks();
     vi.useFakeTimers({ shouldAdvanceTime: true });
     live = "account-a";
+    find_missing.mockResolvedValue({ expiry: false, password: false });
+    recall.mockReturnValue({
+      missing: { expiry: false, password: false },
+      is_complete: false,
+    });
+    open_options.mockResolvedValue({ expiry: false, password: false });
+    set_draft_options_prompt_handler(null);
     vi.spyOn(api_client, "get_expected_user_id").mockImplementation(
       () => live as string,
     );
@@ -243,6 +286,268 @@ describe("inline replies stay with the account that opened them", () => {
     register_account_count_source(() => 0);
     vi.restoreAllMocks();
     vi.useRealTimers();
+  });
+
+  it.each([
+    ["an expiry", { message_expires_at: "2099-03-01T10:00:00.000Z" }],
+    ["a password", { message_password: "swordfish-4821" }],
+  ])("does not send a draft that has %s", async (_label, draft_options) => {
+    await render_section(vi.fn(), {
+      id: "draft_1",
+      version: 1,
+      reply_to_id: "email_1",
+      content: {
+        to_recipients: ["them@example.com"],
+        cc_recipients: [],
+        bcc_recipients: [],
+        subject: "Subject",
+        message: "saved reply",
+        ...draft_options,
+      },
+    });
+    await type_text("a quick reply");
+    await click_send();
+
+    expect(mocked_send).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(
+      "common.quick_reply_options_unsupported",
+    );
+  });
+
+  it.each([
+    ["without options", {}, {}],
+    [
+      "with a password",
+      { message_password: "swordfish-4821" },
+      { expiry_password: "swordfish-4821" },
+    ],
+  ])("checks a draft %s once when it opens", async (_label, saved, present) => {
+    const draft = {
+      id: "draft_1",
+      version: 1,
+      reply_to_id: "email_1",
+      content: {
+        to_recipients: ["them@example.com"],
+        cc_recipients: [],
+        bcc_recipients: [],
+        subject: "Subject",
+        message: "saved reply",
+        ...saved,
+      },
+    };
+
+    await render_section(vi.fn(), draft);
+    await render_section(vi.fn(), { ...draft });
+
+    expect(open_options).toHaveBeenCalledTimes(1);
+    expect(open_options).toHaveBeenCalledWith("draft_1", present, "account-a");
+  });
+
+  it("asks before a quick reply is sent without its recorded options", async () => {
+    const missing = { expiry: true, password: true };
+    const prompt = vi.fn(async () => false);
+
+    set_draft_options_prompt_handler(prompt);
+    find_missing.mockResolvedValue(missing);
+    await render_section(vi.fn(), {
+      id: "draft_1",
+      version: 1,
+      reply_to_id: "email_1",
+      content: {
+        to_recipients: ["them@example.com"],
+        cc_recipients: [],
+        bcc_recipients: [],
+        subject: "Subject",
+        message: "saved reply",
+      },
+    });
+    await type_text("a quick reply");
+    await click_send();
+
+    expect(prompt).toHaveBeenCalledWith(missing);
+    expect(mocked_send).not.toHaveBeenCalled();
+    expect(clear_options).not.toHaveBeenCalled();
+
+    prompt.mockResolvedValue(true);
+    await click_send();
+
+    expect(mocked_send).toHaveBeenCalledTimes(1);
+    expect(clear_options).not.toHaveBeenCalled();
+    expect(mocked_delete).toHaveBeenCalledWith("draft_1");
+  });
+
+  describe("while the recorded options are looked up", () => {
+    const nothing = { expiry: false, password: false };
+    const draft = {
+      id: "draft_1",
+      version: 1,
+      reply_to_id: "email_1",
+      content: {
+        to_recipients: ["them@example.com"],
+        cc_recipients: [],
+        bcc_recipients: [],
+        subject: "Subject",
+        message: "saved reply",
+      },
+    };
+    let finish_lookup: (missing: typeof nothing) => void = () => undefined;
+
+    beforeEach(() => {
+      find_missing.mockImplementation(
+        () =>
+          new Promise<typeof nothing>((resolve) => {
+            finish_lookup = resolve;
+          }),
+      );
+    });
+
+    const finish = () =>
+      act(async () => {
+        finish_lookup(nothing);
+        await vi.advanceTimersByTimeAsync(0);
+      });
+
+    const autosave_during_lookup = async () => {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000);
+      });
+      await click_send();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(700);
+      });
+    };
+
+    it("locks the reply, then sends it once", async () => {
+      await render_section(vi.fn(), draft);
+      await type_text("a quick reply");
+      await click_send();
+
+      expect(container.querySelector("textarea")?.disabled).toBe(true);
+      expect(mocked_send).not.toHaveBeenCalled();
+
+      await finish();
+
+      expect(find_missing).toHaveBeenCalledTimes(1);
+      expect(mocked_send).toHaveBeenCalledTimes(1);
+    });
+
+    it("sends once when Send is pressed twice at once", async () => {
+      await render_section(vi.fn(), draft);
+      await type_text("a quick reply");
+
+      const send = Array.from(container.querySelectorAll("button")).find(
+        (button) => button.textContent?.trim() === "mail.send",
+      )!;
+
+      await act(async () => {
+        send.click();
+        send.click();
+      });
+      await finish();
+
+      expect(find_missing).toHaveBeenCalledTimes(1);
+      expect(mocked_send).toHaveBeenCalledTimes(1);
+    });
+
+    it("checks and sends the newest text when it changes meanwhile", async () => {
+      await render_section(vi.fn(), draft);
+      await type_text("a quick reply");
+      await click_send();
+      await type_text("a newer reply");
+      await finish();
+
+      expect(find_missing).toHaveBeenCalledTimes(2);
+      expect(mocked_send).not.toHaveBeenCalled();
+
+      await finish();
+
+      expect(mocked_send).toHaveBeenCalledTimes(1);
+      expect(mocked_send.mock.calls[0][0].message).toContain("a newer reply");
+    });
+
+    it("stops and says so when the text changes twice", async () => {
+      await render_section(vi.fn(), draft);
+      await type_text("a quick reply");
+      await click_send();
+      await type_text("a newer reply");
+      await finish();
+      await type_text("the newest reply");
+      await finish();
+
+      expect(mocked_send).not.toHaveBeenCalled();
+      expect(show_toast).toHaveBeenLastCalledWith(
+        "common.message_changed_before_send",
+        "info",
+      );
+    });
+
+    it("deletes the draft that an autosave created meanwhile", async () => {
+      mocked_update.mockResolvedValue({ code: "NOT_FOUND" } as never);
+      mocked_create.mockResolvedValue({
+        data: { id: "draft_2", version: 1 },
+      } as never);
+      await render_section(vi.fn(), draft);
+      await type_text("a quick reply");
+      await autosave_during_lookup();
+
+      expect(mocked_create).toHaveBeenCalledTimes(1);
+      expect(mocked_send).not.toHaveBeenCalled();
+
+      await finish();
+
+      expect(mocked_send).toHaveBeenCalledTimes(1);
+      expect(mocked_delete).toHaveBeenCalledTimes(1);
+      expect(mocked_delete).toHaveBeenCalledWith("draft_2");
+    });
+
+    it("keeps the autosaved draft when the send stops", async () => {
+      mocked_update.mockResolvedValue({
+        data: { id: "draft_1", version: 2 },
+      } as never);
+      await render_section(vi.fn(), draft);
+      await type_text("a quick reply");
+      await autosave_during_lookup();
+      live = "account-b";
+      await finish();
+
+      expect(mocked_update).toHaveBeenCalledTimes(1);
+      expect(mocked_send).not.toHaveBeenCalled();
+      expect(mocked_delete).not.toHaveBeenCalled();
+    });
+
+    it("does not send once the reply closed", async () => {
+      await render_section(vi.fn(), draft);
+      await type_text("a quick reply");
+      await click_send();
+      await render_section(vi.fn(), draft, false);
+      await finish();
+
+      expect(mocked_send).not.toHaveBeenCalled();
+    });
+
+    it("does not send once another account is live", async () => {
+      await render_section(vi.fn(), draft);
+      await type_text("a quick reply");
+      await click_send();
+      live = "account-b";
+      await finish();
+
+      expect(mocked_send).not.toHaveBeenCalled();
+      expect(show_toast).toHaveBeenCalledWith(
+        await notice("send_now_other_account"),
+        "info",
+      );
+    });
+
+    it("skips the lookup when this session knows the options", async () => {
+      recall.mockReturnValue({ missing: nothing, is_complete: true });
+      await render_section(vi.fn(), draft);
+      await type_text("a quick reply");
+      await click_send();
+
+      expect(find_missing).not.toHaveBeenCalled();
+      expect(mocked_send).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("refuses an inline reply once another account is live", async () => {

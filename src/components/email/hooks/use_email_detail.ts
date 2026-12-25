@@ -43,6 +43,7 @@ import { set_forward_mail_id } from "@/services/forward_store";
 import { remember_forward_from_message } from "@/components/email/delivery_reply_address";
 import { build_thread_print_data as build_thread_print_data_for } from "@/utils/thread_print_data";
 import { keep_readable_bodies } from "@/components/email/thread_message_merge";
+import { compose_options_from_draft } from "@/services/draft_send_options";
 
 export type {
   DecryptedEmail,
@@ -326,6 +327,7 @@ export function use_email_detail() {
         from_email: draft.content.from_email,
         updated_at: draft.updated_at,
         is_plain_text: draft.content.is_plain_text,
+        ...compose_options_from_draft(draft.content),
       });
     },
     [open_compose],

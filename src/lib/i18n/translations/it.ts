@@ -1130,6 +1130,26 @@ export const it = {
       "L'invio programmato non è disponibile per gli account collegati. Invia subito questo messaggio oppure scegli un indirizzo Aster.",
     connected_account_no_protection:
       "Gli account collegati non possono inviare email crittografate, protette da password o con scadenza. Per inviare questo messaggio, scegli un indirizzo Aster o disattiva queste opzioni.",
+    message_expiry_passed:
+      "L'ora di scadenza di questo messaggio è passata. Scegline una nuova o rimuovila, quindi invia di nuovo.",
+    draft_options_need_upgrade:
+      "Il tuo piano non include la scadenza o la password impostate per questa bozza. Prima di inviarla, passa a un piano superiore o rimuovile.",
+    reply_password_unsupported:
+      "Le risposte rapide non supportano la password del messaggio. Per mantenerla, apri questa risposta dalle Bozze. Per inviarla da qui, rimuovi la password.",
+    message_changed_before_send:
+      "Il tuo messaggio è cambiato prima dell'invio e non è stato inviato. Controllalo, poi riprova.",
+    quick_reply_options_unsupported:
+      "Le risposte rapide non supportano la password o la scadenza del messaggio. Per mantenerle, apri questa risposta dalle Bozze e inviala da lì.",
+    draft_options_missing:
+      "La password o la scadenza di questa bozza non è più impostata. La bozza è stata modificata su un altro dispositivo o in una versione precedente dell'app. Controlla queste opzioni prima di inviare.",
+    draft_options_send_title: "Inviare senza queste opzioni?",
+    draft_options_send_both:
+      "Questa bozza è stata salvata con una password e una data di scadenza, ma non sono presenti in questa copia. Per mantenerle, annulla e impostale di nuovo.",
+    draft_options_send_password:
+      "Questa bozza è stata salvata con una password, ma non è presente in questa copia. Per mantenerla, annulla e impostala di nuovo.",
+    draft_options_send_expiry:
+      "Questa bozza è stata salvata con una data di scadenza, ma non è presente in questa copia. Per mantenerla, annulla e impostala di nuovo.",
+    draft_options_send_confirm: "Invia senza opzioni",
     scheduled_no_expiry:
       "Le email programmate non supportano ancora la scadenza. Invia ora oppure rimuovi la scadenza per programmarla.",
     scheduled_too_far_ahead:

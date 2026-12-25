@@ -27,6 +27,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 
 import {
   UseReplyModalProps,
@@ -148,6 +149,19 @@ import {
   prompt_expiry_upgrade,
 } from "@/components/compose/expiry_plan_gate";
 import {
+  has_expiry_passed,
+  signature_option_kinds,
+  to_draft_send_options,
+} from "@/services/draft_send_options";
+import {
+  confirm_missing_draft_options,
+  is_same_draft_content,
+  needs_draft_options_check,
+  with_agreed_options,
+  type AgreedDraftOptions,
+  type DraftOptionsSend,
+} from "@/services/draft_options_consent";
+import {
   linked_sender_awaits_settings,
   linked_sender_lacks_protection,
 } from "@/components/compose/linked_sender_gate";
@@ -261,6 +275,8 @@ export function use_reply_modal(props: UseReplyModalProps) {
     is_sending_ref,
     has_sent_ref,
     draft_id_ref,
+    missing_draft_id_ref,
+    last_saved_options,
     pending_save_ref,
     send_lock_started_at_ref,
     last_send_time_ref,
@@ -445,8 +461,192 @@ export function use_reply_modal(props: UseReplyModalProps) {
   );
   const send_owner = use_send_owner_snapshot(user?.id, is_open);
 
+  const options_check_pending_ref = useRef(false);
+  const is_changed_rerun_ref = useRef(false);
+  const agreed_options_ref = useRef<AgreedDraftOptions | null>(null);
+  const was_from_mismatch_acknowledged_ref = useRef(false);
+
+  const recorded_draft_id = useCallback(
+    () => draft_id_ref.current ?? missing_draft_id_ref.current,
+    [draft_id_ref, missing_draft_id_ref],
+  );
+
+  const find_options_check = useCallback((): DraftOptionsSend | null => {
+    const draft_id = recorded_draft_id();
+
+    if (!draft_id) return null;
+
+    const check = {
+      draft_id,
+      expires_at,
+      expiry_password,
+      known: with_agreed_options(
+        signature_option_kinds(last_saved_options.current),
+        draft_id,
+        agreed_options_ref.current,
+      ),
+      owner: send_owner(),
+    };
+
+    return needs_draft_options_check(check) ? check : null;
+  }, [
+    recorded_draft_id,
+    last_saved_options,
+    send_owner,
+    expires_at,
+    expiry_password,
+  ]);
+
+  const open_token_ref = useRef(0);
+
+  useEffect(
+    () => () => {
+      open_token_ref.current += 1;
+    },
+    [is_open, original_email_id],
+  );
+
+  const flush_typed_text = useCallback(() => {
+    let has_flushed = false;
+
+    flushSync(() => {
+      has_flushed = editor.flush_input();
+    });
+
+    return has_flushed;
+  }, [editor.flush_input]);
+
+  const list_content = (to: string[], cc: string[], bcc: string[]) => [
+    to.join("\n"),
+    cc.join("\n"),
+    bcc.join("\n"),
+    reply_message,
+    reply_subject,
+    attachments,
+    selected_sender?.id,
+    selected_sender?.email,
+    expires_at?.getTime(),
+    expiry_password,
+    scheduled_time?.getTime(),
+    is_plain_text_mode,
+    include_quoted,
+  ];
+  const list_content_ref = useRef(list_content);
+  const sender_key = `${selected_sender?.id}:${selected_sender?.email}`;
+  const sender_key_ref = useRef(sender_key);
+  const reply_content_ref = useRef<readonly unknown[]>([]);
+
+  const commit_typed_recipients_ref = useRef<() => boolean>(() => false);
+
+  commit_typed_recipients_ref.current = () => {
+    if (has_invalid_pending_recipient(inputs)) {
+      set_error_message(t("common.please_enter_valid_email"));
+
+      return true;
+    }
+
+    if (inputs.to.trim() || inputs.cc.trim() || inputs.bcc.trim()) {
+      flushSync(() => {
+        commit_pending_recipient_inputs();
+      });
+    }
+
+    return false;
+  };
+  sender_key_ref.current = sender_key;
+  list_content_ref.current = list_content;
+  reply_content_ref.current = list_content(
+    recipients.to,
+    recipients.cc,
+    recipients.bcc,
+  );
+
+  const confirm_draft_options = useCallback(
+    async (
+      check: DraftOptionsSend,
+      to_send: { to: string[]; cc: string[]; bcc: string[] },
+      on_checking: (is_checking: boolean) => void,
+      rerun: () => Promise<void>,
+    ): Promise<boolean> => {
+      const open_token = open_token_ref.current;
+      const checked_sender_key = sender_key_ref.current;
+      const was_acknowledged = was_from_mismatch_acknowledged_ref.current;
+      let agreed: AgreedDraftOptions | null = null;
+      const content = list_content_ref.current(
+        to_send.to,
+        to_send.cc,
+        to_send.bcc,
+      );
+
+      options_check_pending_ref.current = true;
+
+      try {
+        const is_confirmed = await confirm_missing_draft_options({
+          ...check,
+          on_checking,
+          on_agreed: (kinds) => {
+            agreed = { draft_id: check.draft_id, kinds };
+          },
+        });
+
+        if (!is_confirmed) return false;
+      } finally {
+        options_check_pending_ref.current = false;
+      }
+
+      if (open_token_ref.current !== open_token) return false;
+
+      const owner_refusal = refuse_send_for_owner(check.owner);
+
+      if (owner_refusal) {
+        show_toast(owner_refusal, "info");
+
+        return false;
+      }
+
+      flush_typed_text();
+
+      if (commit_typed_recipients_ref.current()) return false;
+
+      if (is_same_draft_content(content, reply_content_ref.current)) {
+        return true;
+      }
+
+      if (is_changed_rerun_ref.current) {
+        show_toast(t("common.message_changed_before_send"), "info");
+
+        return false;
+      }
+
+      is_changed_rerun_ref.current = true;
+      agreed_options_ref.current = agreed;
+
+      if (was_acknowledged && sender_key_ref.current === checked_sender_key) {
+        from_mismatch_ack_ref.current = true;
+      }
+
+      try {
+        await rerun();
+      } finally {
+        from_mismatch_ack_ref.current = false;
+        is_changed_rerun_ref.current = false;
+        agreed_options_ref.current = null;
+      }
+
+      return false;
+    },
+    [flush_typed_text, from_mismatch_ack_ref, t],
+  );
+
   const handle_send = useCallback(async () => {
-    const now = Date.now();
+    if (options_check_pending_ref.current) return;
+    if (find_options_check() && flush_typed_text()) {
+      await handle_send_ref.current();
+
+      return;
+    }
+
+    let now = Date.now();
 
     if (
       !can_acquire_send_lock(
@@ -524,14 +724,10 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
       return;
     }
+    was_from_mismatch_acknowledged_ref.current = from_mismatch_ack_ref.current;
     from_mismatch_ack_ref.current = false;
 
     if (is_repeat_send(last_send_time_ref.current, now)) return;
-
-    if (save_draft_timeout.current) {
-      clearTimeout(save_draft_timeout.current);
-      save_draft_timeout.current = null;
-    }
 
     if (has_invalid_pending_recipient(inputs)) {
       set_error_message(t("common.please_enter_valid_email"));
@@ -567,6 +763,12 @@ export function use_reply_modal(props: UseReplyModalProps) {
       return;
     }
 
+    if (expiry_password) {
+      set_error_message(t("common.reply_password_unsupported"));
+
+      return;
+    }
+
     const locked_expiry_feature = find_locked_expiry_feature({
       expires_at,
       limits_loaded: plan_limits !== null,
@@ -582,6 +784,35 @@ export function use_reply_modal(props: UseReplyModalProps) {
       return;
     }
 
+    if (has_expiry_passed(expires_at)) {
+      set_error_message(t("common.message_expiry_passed"));
+
+      return;
+    }
+
+    const options_check = find_options_check();
+
+    if (options_check) {
+      if (
+        !(await confirm_draft_options(
+          options_check,
+          send_recipients,
+          set_is_sending,
+          () => handle_send_ref.current(),
+        ))
+      ) {
+        return;
+      }
+
+      if (has_expiry_passed(expires_at)) {
+        set_error_message(t("common.message_expiry_passed"));
+
+        return;
+      }
+
+      now = Date.now();
+    }
+
     const send_fingerprint = build_send_fingerprint(
       [...send_recipients.to, ...send_recipients.cc, ...send_recipients.bcc],
       reply_subject,
@@ -592,6 +823,11 @@ export function use_reply_modal(props: UseReplyModalProps) {
       set_error_message(t("common.duplicate_send_blocked"));
 
       return;
+    }
+
+    if (save_draft_timeout.current) {
+      clearTimeout(save_draft_timeout.current);
+      save_draft_timeout.current = null;
     }
 
     is_sending_ref.current = true;
@@ -772,6 +1008,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
                 ? attachments_to_draft_data(attachments)
                 : undefined,
             is_plain_text: is_plain_text_mode || undefined,
+            ...to_draft_send_options(expires_at, expiry_password),
           },
           draft_vault,
           "reply",
@@ -1156,12 +1393,21 @@ export function use_reply_modal(props: UseReplyModalProps) {
     is_sender_pending,
     wait_for_sender,
     send_owner,
+    find_options_check,
+    flush_typed_text,
+    confirm_draft_options,
   ]);
 
   const schedule_gate_pending_ref = useRef(false);
 
   const handle_scheduled_send = useCallback(async () => {
     if (schedule_gate_pending_ref.current || is_sending_ref.current) return;
+    if (options_check_pending_ref.current) return;
+    if (find_options_check() && flush_typed_text()) {
+      await handle_scheduled_send_ref.current();
+
+      return;
+    }
 
     if (!reply_message.trim() || !user || !vault || !scheduled_time) return;
 
@@ -1206,7 +1452,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
       return;
     }
 
-    if (expires_at) {
+    if (expires_at || expiry_password) {
       set_error_message(t("common.scheduled_no_expiry"));
 
       return;
@@ -1218,6 +1464,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
       return;
     }
+    was_from_mismatch_acknowledged_ref.current = from_mismatch_ack_ref.current;
     from_mismatch_ack_ref.current = false;
 
     if (has_invalid_pending_recipient(inputs)) {
@@ -1251,6 +1498,20 @@ export function use_reply_modal(props: UseReplyModalProps) {
             }),
       );
 
+      return;
+    }
+
+    const options_check = find_options_check();
+
+    if (
+      options_check &&
+      !(await confirm_draft_options(
+        options_check,
+        send_recipients,
+        set_is_scheduling,
+        () => handle_scheduled_send_ref.current(),
+      ))
+    ) {
       return;
     }
 
@@ -1417,6 +1678,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     attachments,
     reply_from_mismatch,
     expires_at,
+    expiry_password,
     preferences.require_encryption,
     preferences.show_encryption_indicators,
     thread_token,
@@ -1425,6 +1687,9 @@ export function use_reply_modal(props: UseReplyModalProps) {
     attachment_session,
     is_sender_pending,
     wait_for_sender,
+    find_options_check,
+    flush_typed_text,
+    confirm_draft_options,
   ]);
 
   handle_send_ref.current = handle_send;

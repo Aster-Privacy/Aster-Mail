@@ -38,6 +38,12 @@ vi.mock("@/lib/remote_image_cache", () => ({
   },
 }));
 
+vi.mock("@/services/draft_options_record", () => ({
+  clear_remembered_draft_options: () => {
+    hoisted.calls.push("clear_remembered_draft_options");
+  },
+}));
+
 vi.mock("@/lib/icon_cache", () => ({
   clear_icon_cache: () => {
     hoisted.calls.push("clear_icon_cache");
@@ -151,6 +157,7 @@ describe("signing out one account clears its decrypted caches", () => {
       "clear_escrow_miss_cache",
       "clear_family_cache",
       "clear_icon_cache",
+      "clear_remembered_draft_options",
       "clear_remote_image_cache",
       "clear_translation_cache",
       "lock_all_folders",

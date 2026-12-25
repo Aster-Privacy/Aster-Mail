@@ -1140,6 +1140,26 @@ export const en: Translations = {
       "Scheduled sending isn't available for connected accounts. Send this message now, or choose an Aster address.",
     connected_account_no_protection:
       "Connected accounts can't send encrypted, password-protected, or expiring emails. To send this message, choose an Aster address or turn off these options.",
+    message_expiry_passed:
+      "The expiration time for this message has passed. Choose a new time or remove it, then send again.",
+    draft_options_need_upgrade:
+      "Your plan doesn't include the expiration or password set on this draft. Before you send, upgrade your plan or remove them.",
+    reply_password_unsupported:
+      "Quick replies don't support a message password. To keep the password, open this reply from Drafts. To send it here, remove the password.",
+    message_changed_before_send:
+      "Your message changed while you were sending it, so it wasn't sent. Review it, then try again.",
+    quick_reply_options_unsupported:
+      "Quick replies don't support a message password or expiration. To keep them, open this reply from Drafts and send it there.",
+    draft_options_missing:
+      "The password or expiration on this draft is no longer set. The draft was changed on another device or in an older version of the app. Check these options before you send.",
+    draft_options_send_title: "Send without these options?",
+    draft_options_send_both:
+      "This draft was saved with a password and an expiration date, but they aren't in this copy. To keep them, cancel and set them again.",
+    draft_options_send_password:
+      "This draft was saved with a password, but it isn't in this copy. To keep it, cancel and set it again.",
+    draft_options_send_expiry:
+      "This draft was saved with an expiration date, but it isn't in this copy. To keep it, cancel and set it again.",
+    draft_options_send_confirm: "Send without them",
     scheduled_no_expiry:
       "Scheduled emails can't use an expiry yet. Send now, or remove the expiry to schedule it.",
     scheduled_too_far_ahead:

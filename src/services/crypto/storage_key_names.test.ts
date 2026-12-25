@@ -1060,6 +1060,24 @@ describe("delete_account_storage", () => {
     expect(after).toContain(`unsubscribe_index_${OTHER_ACCOUNT}`);
   });
 
+  it("deletes the draft options record of only the removed account", async () => {
+    const tab = await open_tab();
+    const record = { version: 1, entries: [] };
+
+    await tab.storage.encrypted_set(`draft_options_index_${ACCOUNT}`, record);
+    await tab.storage.encrypted_set(
+      `draft_options_index_${OTHER_ACCOUNT}`,
+      record,
+    );
+
+    await tab.names.delete_account_storage(ACCOUNT);
+
+    const after = await stored_names();
+
+    expect(after).not.toContain(`draft_options_index_${ACCOUNT}`);
+    expect(after).toContain(`draft_options_index_${OTHER_ACCOUNT}`);
+  });
+
   it("puts every account entry in one group", async () => {
     const { names } = await open_tab();
     const groups = [

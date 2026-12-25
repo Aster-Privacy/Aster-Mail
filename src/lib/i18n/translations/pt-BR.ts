@@ -989,6 +989,26 @@ export const pt_br = {
       "O envio agendado não está disponível para contas conectadas. Envie esta mensagem agora ou escolha um endereço Aster.",
     connected_account_no_protection:
       "As contas conectadas não podem enviar e-mails criptografados, protegidos por senha ou com expiração. Para enviar esta mensagem, escolha um endereço Aster ou desative essas opções.",
+    message_expiry_passed:
+      "O horário de expiração desta mensagem já passou. Escolha um novo horário ou remova-o e envie novamente.",
+    draft_options_need_upgrade:
+      "Seu plano não inclui a expiração ou a senha definidas neste rascunho. Antes de enviar, faça upgrade do plano ou remova essas opções.",
+    reply_password_unsupported:
+      "As respostas rápidas não aceitam senha na mensagem. Para manter a senha, abra esta resposta em Rascunhos. Para enviar por aqui, remova a senha.",
+    message_changed_before_send:
+      "Sua mensagem mudou antes do envio e não foi enviada. Revise-a e tente novamente.",
+    quick_reply_options_unsupported:
+      "As respostas rápidas não aceitam senha nem expiração na mensagem. Para mantê-las, abra esta resposta em Rascunhos e envie por lá.",
+    draft_options_missing:
+      "A senha ou a expiração deste rascunho não está mais definida. O rascunho foi alterado em outro dispositivo ou em uma versão mais antiga do app. Confira essas opções antes de enviar.",
+    draft_options_send_title: "Enviar sem essas opções?",
+    draft_options_send_both:
+      "Este rascunho foi salvo com uma senha e uma data de expiração, mas elas não estão nesta cópia. Para mantê-las, cancele e defina-as novamente.",
+    draft_options_send_password:
+      "Este rascunho foi salvo com uma senha, mas ela não está nesta cópia. Para mantê-la, cancele e defina-a novamente.",
+    draft_options_send_expiry:
+      "Este rascunho foi salvo com uma data de expiração, mas ela não está nesta cópia. Para mantê-la, cancele e defina-a novamente.",
+    draft_options_send_confirm: "Enviar sem opções",
     scheduled_no_expiry:
       "E-mails agendados ainda não podem ter prazo de expiração. Envie agora ou remova a expiração para agendar.",
     scheduled_too_far_ahead:

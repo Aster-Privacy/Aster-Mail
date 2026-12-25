@@ -25,6 +25,8 @@ export interface PendingSendStash {
   subject: string;
   message: string;
   is_plain_text?: boolean;
+  expires_at?: string;
+  expiry_password?: string;
 }
 
 const stashes = new Map<string, PendingSendStash>();

@@ -1103,6 +1103,26 @@ export const tr = {
       "Zamanlanmış gönderim bağlı hesaplar için kullanılamaz. Bu iletiyi şimdi gönderin ya da bir Aster adresi seçin.",
     connected_account_no_protection:
       "Bağlı hesaplar şifrelenmiş, parola korumalı veya süresi dolan e-postalar gönderemez. Bu iletiyi göndermek için bir Aster adresi seçin veya bu seçenekleri kapatın.",
+    message_expiry_passed:
+      "Bu iletinin süresi doldu. Yeni bir zaman seç ya da süre sonunu kaldır, ardından tekrar gönder.",
+    draft_options_need_upgrade:
+      "Planın bu taslakta ayarlanan süre sonunu veya parolayı içermiyor. Göndermeden önce planını yükselt ya da bunları kaldır.",
+    reply_password_unsupported:
+      "Hızlı yanıtlar ileti parolasını desteklemiyor. Parolayı korumak için bu yanıtı Taslaklar'dan aç. Buradan göndermek için parolayı kaldır.",
+    message_changed_before_send:
+      "İletin gönderilmeden önce değişti, bu yüzden gönderilmedi. İletiyi gözden geçir ve tekrar dene.",
+    quick_reply_options_unsupported:
+      "Hızlı yanıtlar ileti parolasını veya süre sonunu desteklemiyor. Bunları korumak için bu yanıtı Taslaklar'dan aç ve oradan gönder.",
+    draft_options_missing:
+      "Bu taslağın parolası veya süre sonu artık ayarlı değil. Taslak başka bir cihazda veya uygulamanın eski bir sürümünde değiştirildi. Göndermeden önce bu seçenekleri kontrol et.",
+    draft_options_send_title: "Bu seçenekler olmadan gönderilsin mi?",
+    draft_options_send_both:
+      "Bu taslak bir parola ve süre sonuyla kaydedildi, ancak bunlar bu kopyada yok. Korumak için iptal et ve yeniden ayarla.",
+    draft_options_send_password:
+      "Bu taslak bir parolayla kaydedildi, ancak parola bu kopyada yok. Korumak için iptal et ve yeniden ayarla.",
+    draft_options_send_expiry:
+      "Bu taslak bir süre sonuyla kaydedildi, ancak süre sonu bu kopyada yok. Korumak için iptal et ve yeniden ayarla.",
+    draft_options_send_confirm: "Seçenekler olmadan gönder",
     scheduled_no_expiry:
       "Zamanlanmış e-postalar henüz süre sonu kullanamaz. Şimdi gönder ya da zamanlamak için süre sonunu kaldır.",
     scheduled_too_far_ahead:

@@ -53,6 +53,12 @@ function loaded_vault_is_current(uid: string, vault: LoadedVault): boolean {
   );
 }
 
+export function loaded_vault_guard(uid: string): () => boolean {
+  const vault = get_vault_from_memory();
+
+  return () => loaded_vault_is_current(uid, vault);
+}
+
 export async function replace_unopenable_opening_record(
   slot: ContactSlot,
   owner: string | null,
@@ -61,8 +67,7 @@ export async function replace_unopenable_opening_record(
 
   if (uid === null || uid !== owner) return null;
 
-  const vault = get_vault_from_memory();
-  const still_allowed = (): boolean => loaded_vault_is_current(uid, vault);
+  const still_allowed = loaded_vault_guard(uid);
 
   if (!still_allowed()) return null;
 

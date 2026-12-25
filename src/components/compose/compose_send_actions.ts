@@ -164,6 +164,8 @@ export interface FailedSendData {
   body: string;
   sender_email?: string;
   attachments?: Attachment[];
+  expires_at?: string;
+  expiry_password?: string;
 }
 
 function restore_failed_send(
@@ -229,6 +231,8 @@ function save_and_close(
     subject: email_data.subject,
     message: ctx.message,
     is_plain_text: ctx.is_plain_text || undefined,
+    expires_at: email_data.expires_at,
+    expiry_password: email_data.expiry_password,
   };
 
   ctx.set_queued_email_id(email_id);

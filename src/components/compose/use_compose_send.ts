@@ -93,6 +93,18 @@ import {
 } from "@/services/key_trust_consent";
 import { carries_files } from "@/services/outgoing_files";
 import { save_failed_send_as_draft } from "@/components/compose/compose_failed_send_draft";
+import {
+  has_expiry_passed,
+  to_draft_send_options,
+} from "@/services/draft_send_options";
+import {
+  confirm_missing_draft_options,
+  is_same_draft_content,
+  needs_draft_options_check,
+  with_agreed_options,
+  type AgreedDraftOptions,
+  type DraftOptionsSend,
+} from "@/services/draft_options_consent";
 import { block_if_sending_limited } from "@/services/sending_state";
 import {
   capture_send_owner,
@@ -148,6 +160,8 @@ export interface UseComposeSendOptions {
   is_sending_ref: React.MutableRefObject<boolean>;
   save_timer_ref: React.MutableRefObject<ReturnType<typeof setTimeout> | null>;
   draft_context_id_ref: React.MutableRefObject<string | null>;
+  flush_input?: () => void;
+  flush_recipients?: () => boolean;
 }
 
 export interface UseComposeSendReturn {
@@ -190,6 +204,8 @@ export function use_compose_send({
   is_sending_ref,
   save_timer_ref,
   draft_context_id_ref,
+  flush_input,
+  flush_recipients,
 }: UseComposeSendOptions): UseComposeSendReturn {
   const { t } = use_i18n();
   const { vault, user } = use_auth();
@@ -214,6 +230,7 @@ export function use_compose_send({
   const last_send_time_ref = useRef<number>(0);
   const send_lock_started_at_ref = useRef(0);
   const handle_send_ref = useRef<() => Promise<void>>(async () => {});
+  const handle_scheduled_send_ref = useRef<() => Promise<void>>(async () => {});
   const is_mounted_ref = useRef(true);
 
   useEffect(() => {
@@ -316,7 +333,127 @@ export function use_compose_send({
     ],
   );
 
+  const options_check_pending_ref = useRef(false);
+  const is_changed_rerun_ref = useRef(false);
+  const agreed_options_ref = useRef<AgreedDraftOptions | null>(null);
+
+  const saved_draft_context = useCallback(() => {
+    const context_id = draft_context_id_ref.current;
+
+    return context_id ? draft_manager.get_context(context_id) : undefined;
+  }, [draft_context_id_ref]);
+
+  const find_options_check = useCallback(
+    (owner: string | null | undefined): DraftOptionsSend | null => {
+      const context = saved_draft_context();
+
+      if (!context?.id) return null;
+
+      const check = {
+        draft_id: context.id,
+        expires_at,
+        expiry_password,
+        known: with_agreed_options(
+          context.known_options,
+          context.id,
+          agreed_options_ref.current,
+        ),
+        owner,
+      };
+
+      return needs_draft_options_check(check) ? check : null;
+    },
+    [saved_draft_context, expires_at, expiry_password],
+  );
+
+  const draft_content_ref = useRef<readonly unknown[]>([]);
+
+  draft_content_ref.current = [
+    message,
+    subject,
+    recipients.to.join("\n"),
+    recipients.cc.join("\n"),
+    recipients.bcc.join("\n"),
+    attachments,
+    selected_sender?.id,
+    selected_sender?.email,
+    expires_at?.getTime(),
+    expiry_password,
+    scheduled_time?.getTime(),
+    pgp_override,
+    is_plain_text,
+    priority,
+  ];
+
+  const confirm_draft_options = useCallback(
+    async (
+      check: DraftOptionsSend,
+      on_checking: (is_checking: boolean) => void,
+      rerun: () => Promise<void>,
+    ): Promise<boolean> => {
+      const context_id = draft_context_id_ref.current;
+      const content = draft_content_ref.current;
+      let agreed: AgreedDraftOptions | null = null;
+
+      options_check_pending_ref.current = true;
+
+      try {
+        const is_confirmed = await confirm_missing_draft_options({
+          ...check,
+          on_checking,
+          on_agreed: (kinds) => {
+            agreed = { draft_id: check.draft_id, kinds };
+          },
+        });
+
+        if (!is_confirmed) return false;
+      } finally {
+        options_check_pending_ref.current = false;
+      }
+
+      if (!is_mounted_ref.current) return false;
+      if (draft_context_id_ref.current !== context_id) return false;
+
+      const owner_refusal = refuse_send_for_owner(check.owner);
+
+      if (owner_refusal) {
+        show_toast(owner_refusal, "info");
+
+        return false;
+      }
+
+      flush_input?.();
+
+      if (flush_recipients?.()) return false;
+
+      if (is_same_draft_content(content, draft_content_ref.current)) {
+        return true;
+      }
+
+      if (is_changed_rerun_ref.current) {
+        show_toast(t("common.message_changed_before_send"), "info");
+
+        return false;
+      }
+
+      is_changed_rerun_ref.current = true;
+      agreed_options_ref.current = agreed;
+
+      try {
+        await rerun();
+      } finally {
+        is_changed_rerun_ref.current = false;
+        agreed_options_ref.current = null;
+      }
+
+      return false;
+    },
+    [draft_context_id_ref, flush_input, flush_recipients, t],
+  );
+
   const handle_send = useCallback(async () => {
+    if (options_check_pending_ref.current) return;
+
     const send_owner = capture_send_owner(
       draft_manager,
       draft_context_id_ref.current,
@@ -352,6 +489,12 @@ export function use_compose_send({
 
     if (owner_refusal) {
       show_toast(owner_refusal, "info");
+
+      return;
+    }
+
+    if (has_expiry_passed(expires_at)) {
+      show_toast(t("common.message_expiry_passed"), "error");
 
       return;
     }
@@ -472,6 +615,24 @@ export function use_compose_send({
       );
 
       return;
+    }
+
+    const options_check = find_options_check(send_owner);
+
+    if (options_check) {
+      if (
+        !(await confirm_draft_options(options_check, set_is_sending, () =>
+          handle_send_ref.current(),
+        ))
+      ) {
+        return;
+      }
+
+      if (has_expiry_passed(expires_at)) {
+        show_toast(t("common.message_expiry_passed"), "error");
+
+        return;
+      }
     }
 
     const now = Date.now();
@@ -671,6 +832,7 @@ export function use_compose_send({
               attachments.length > 0
                 ? attachments_to_draft_data(attachments)
                 : undefined,
+            ...to_draft_send_options(expires_at, expiry_password),
           },
           vault,
         );
@@ -742,6 +904,7 @@ export function use_compose_send({
                 failed.attachments && failed.attachments.length > 0
                   ? attachments_to_draft_data(failed.attachments)
                   : undefined,
+              ...to_draft_send_options(expires_at, expiry_password),
             },
             vault,
           )
@@ -1133,6 +1296,8 @@ export function use_compose_send({
     is_feature_locked,
     opened_owner,
     t,
+    find_options_check,
+    confirm_draft_options,
   ]);
 
   handle_send_ref.current = handle_send;
@@ -1140,7 +1305,12 @@ export function use_compose_send({
   const schedule_gate_pending_ref = useRef(false);
 
   const handle_scheduled_send = useCallback(async () => {
-    if (schedule_gate_pending_ref.current) return;
+    if (
+      schedule_gate_pending_ref.current ||
+      options_check_pending_ref.current
+    ) {
+      return;
+    }
 
     if (
       !can_acquire_send_lock(
@@ -1258,6 +1428,17 @@ export function use_compose_send({
         "error",
       );
 
+      return;
+    }
+
+    const options_check = find_options_check(scheduled_owner);
+
+    if (
+      options_check &&
+      !(await confirm_draft_options(options_check, set_is_scheduling, () =>
+        handle_scheduled_send_ref.current(),
+      ))
+    ) {
       return;
     }
 
@@ -1462,7 +1643,11 @@ export function use_compose_send({
     is_plain_text,
     opened_owner,
     t,
+    find_options_check,
+    confirm_draft_options,
   ]);
+
+  handle_scheduled_send_ref.current = handle_scheduled_send;
 
   return {
     queued_email_id,

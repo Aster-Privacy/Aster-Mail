@@ -52,6 +52,8 @@ import { KeyPublishPrompt } from "@/components/crypto/key_publish_prompt";
 import { SessionPasswordPrompt } from "@/components/crypto/session_password_prompt";
 import { GuardApprovalHost } from "@/components/guard/guard_approval_sheet";
 import { TotpRequirementWarmup } from "@/hooks/use_totp_required";
+import { compose_options_from_draft } from "@/services/draft_send_options";
+import { DraftOptionsSendPrompt } from "@/components/compose/draft_options_send_prompt";
 import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_prompt";
 import { CreationTokenPrompt } from "@/components/auth/creation_token_prompt";
 import { ActionToast } from "@/components/toast/action_toast";
@@ -366,6 +368,8 @@ function MobileApp() {
       from_email?: string;
       updated_at: string;
       is_plain_text?: boolean;
+      message_expires_at?: string;
+      message_password?: string;
     }) => {
       compose_alias_ref.current = null;
       edit_draft_ref.current = {
@@ -382,6 +386,7 @@ function MobileApp() {
         from_email: draft.from_email,
         updated_at: draft.updated_at,
         is_plain_text: draft.is_plain_text,
+        ...compose_options_from_draft(draft),
       };
       set_is_compose_open(true);
     },
@@ -984,6 +989,7 @@ function MobileApp() {
           <TotpRequirementWarmup />
         </ErrorBoundary>
         <PostQuantumSendPrompt />
+        <DraftOptionsSendPrompt />
         <CreationTokenPrompt />
         <ErrorBoundary fallback={null}>
           <UpgradeModalHost />

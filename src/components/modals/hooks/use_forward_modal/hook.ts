@@ -182,6 +182,7 @@ import {
   find_locked_expiry_feature,
   prompt_expiry_upgrade,
 } from "@/components/compose/expiry_plan_gate";
+import { has_expiry_passed } from "@/services/draft_send_options";
 import {
   linked_sender_awaits_settings,
   linked_sender_lacks_protection,
@@ -995,6 +996,12 @@ export function use_forward_modal({
       return;
     }
 
+    if (has_expiry_passed(expires_at)) {
+      show_toast(t("common.message_expiry_passed"), "error");
+
+      return;
+    }
+
     is_sending_ref.current = true;
     send_lock_started_at_ref.current = Date.now();
     set_error_message(null);
@@ -1144,6 +1151,8 @@ export function use_forward_modal({
               : "") + sanitize_outgoing_html(send_content),
           sender_email: selected_sender?.email,
           attachments: fwd_attachments,
+          expires_at: expires_at?.toISOString(),
+          expiry_password: expiry_password || undefined,
         },
         failed_draft.draft,
         { draft_type: "forward", forward_from_id: fwd_mail_id || undefined },

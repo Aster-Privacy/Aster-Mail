@@ -533,7 +533,9 @@ function MobileComposePage({
           />
         </div>
 
-        {(compose.scheduled_time || compose.expires_at) && (
+        {(compose.scheduled_time ||
+          compose.expires_at ||
+          compose.expiry_password) && (
           <div className="flex flex-wrap gap-2 border-b border-[var(--border-primary)] px-4 py-2">
             {compose.scheduled_time && (
               <span className="flex items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-1 text-[12px] font-medium text-brand">
@@ -549,11 +551,17 @@ function MobileComposePage({
                 </button>
               </span>
             )}
-            {compose.expires_at && (
+            {(compose.expires_at || compose.expiry_password) && (
               <span className="flex items-center gap-1.5 rounded-full bg-red-500/10 px-2.5 py-1 text-[12px] font-medium text-red-500">
-                <FireIcon className="h-3.5 w-3.5" />
-                {format_expiry_relative(compose.expires_at, t)}
-                {compose.expiry_password && (
+                {compose.expires_at ? (
+                  <FireIcon className="h-3.5 w-3.5" />
+                ) : (
+                  <LockClosedIcon className="h-3.5 w-3.5" />
+                )}
+                {compose.expires_at
+                  ? format_expiry_relative(compose.expires_at, t)
+                  : t("common.password_protected")}
+                {compose.expires_at && compose.expiry_password && (
                   <LockClosedIcon className="h-3 w-3" />
                 )}
                 <button
@@ -683,7 +691,9 @@ function MobileComposePage({
               : t("mail.self_destruct")
           }
           className={`flex h-9 w-9 items-center justify-center rounded-full active:bg-[var(--bg-tertiary)] disabled:opacity-40 ${
-            compose.expires_at ? "text-red-500" : "text-[var(--text-secondary)]"
+            compose.expires_at || compose.expiry_password
+              ? "text-red-500"
+              : "text-[var(--text-secondary)]"
           }`}
           disabled={!has_recipients || (expiration_locked && !plan_limits)}
           type="button"

@@ -1,0 +1,336 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { beforeEach, afterEach, describe, it, expect, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  preferences: {
+    auto_save_drafts: true,
+    compose_mode: "rich_text",
+    signature_mode: "off",
+    show_badges_in_signature: false,
+    show_aster_branding: false,
+    low_network_mode: false,
+  } as Record<string, unknown>,
+  save_draft: vi.fn(),
+  delete_draft: vi.fn(),
+  queued_email_id: null as string | null,
+  handle_send: vi.fn(),
+  send_options: null as {
+    recipients: { to: string[]; cc: string[]; bcc: string[] };
+    flush_recipients?: () => boolean;
+  } | null,
+  toast: vi.fn(),
+  store: new Map<string, unknown>(),
+  is_storage_failing: false,
+  plan: {
+    limits: {} as object | null,
+    is_feature_locked: (_feature: string) => false as boolean,
+  },
+}));
+
+vi.mock("@/lib/i18n/context", () => ({
+  use_i18n: () => ({ t: (key: string) => key }),
+}));
+vi.mock("@/contexts/preferences_context", () => ({
+  use_preferences: () => ({ preferences: mocks.preferences }),
+}));
+vi.mock("@/contexts/auth_context", () => ({
+  use_auth: () => ({ user: { email: "me@astermail.org" }, vault: {} }),
+}));
+vi.mock("@/contexts/signatures_context", () => ({
+  use_signatures: () => ({
+    default_signature: null,
+    get_formatted_signature: () => "",
+    resolve_signature: () => null,
+  }),
+}));
+vi.mock("@/stores/my_badge_prefs_store", () => ({
+  use_my_badge_prefs: () => null,
+}));
+vi.mock("@/services/api/user", () => ({
+  fetch_my_badges: async () => ({ data: [] }),
+}));
+vi.mock("@/hooks/use_suggestion_contacts", () => ({
+  use_suggestion_contacts: () => [],
+}));
+vi.mock("@/services/api/recent_recipients", () => ({
+  list_recent_recipients: async () => ({ data: null }),
+  decrypt_recent_recipients: async () => [],
+}));
+vi.mock("@/hooks/use_sender_aliases", () => ({
+  use_sender_aliases: () => ({ sender_options: [], loading: false }),
+  is_signature_bindable_sender_type: () => false,
+}));
+vi.mock("@/hooks/use_preferred_sender_ready", () => ({
+  use_preferred_sender_ready: () => true,
+}));
+vi.mock("@/hooks/use_ghost_mode", () => ({
+  use_ghost_mode: () => ({ is_ghost_enabled: false }),
+}));
+vi.mock("@/hooks/use_ghost_sender_binding", () => ({
+  use_ghost_sender_binding: () => vi.fn(),
+}));
+vi.mock("@/services/recipient_classification", () => ({
+  begin_recipient_classification_session: vi.fn(),
+  is_internal_recipient: () => true,
+  use_recipient_classification: vi.fn(),
+}));
+vi.mock("@/services/crypto/encrypted_drafts", () => ({
+  draft_manager: {
+    load_context: () => "context-1",
+    create_context: () => "context-1",
+    set_context_owner: () => undefined,
+    clear_context: vi.fn(),
+    get_context: () => null,
+    await_pending_save: async () => {},
+    delete_draft: mocks.delete_draft,
+    save_draft: mocks.save_draft,
+  },
+}));
+vi.mock("@/components/compose/use_compose_send", () => ({
+  use_compose_send: (options: NonNullable<typeof mocks.send_options>) => {
+    mocks.send_options = options;
+
+    return {
+      handle_send: mocks.handle_send,
+      handle_scheduled_send: vi.fn(),
+      is_sending: false,
+      pgp_enabled: false,
+      pgp_override: null,
+      toggle_pgp: vi.fn(),
+      queued_email_id: mocks.queued_email_id,
+      set_queued_email_id: vi.fn(),
+    };
+  },
+}));
+vi.mock("@/hooks/use_plan_limits", () => ({
+  use_plan_limits: () => mocks.plan,
+}));
+vi.mock("@/services/forward_attachments", () => ({
+  load_forward_attachments: async () => [],
+}));
+vi.mock("@/services/api/csrf", () => ({ has_csrf_token: () => true }));
+vi.mock("@/services/crypto/encrypted_storage", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/encrypted_storage")
+  >()),
+  encrypted_get: async (key: string) => {
+    if (mocks.is_storage_failing) throw new Error("storage");
+
+    return mocks.store.get(key) ?? null;
+  },
+  encrypted_has: async (key: string) => {
+    if (mocks.is_storage_failing) throw new Error("storage");
+
+    return mocks.store.has(key);
+  },
+  encrypted_update: async (
+    key: string,
+    build: (current: unknown) => unknown,
+  ) => {
+    if (mocks.is_storage_failing) throw new Error("storage");
+
+    mocks.store.set(key, build(mocks.store.get(key) ?? null));
+  },
+}));
+vi.mock("@/services/compose_owner", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/compose_owner")>()),
+  live_account_id: () => "account-a",
+}));
+vi.mock("@/components/toast/simple_toast", () => ({
+  show_toast: mocks.toast,
+}));
+
+import { use_compose } from "./use_compose";
+
+import type { EditDraftData } from "@/components/compose/compose_shared";
+import {
+  confirm_missing_draft_options,
+  set_draft_options_prompt_handler,
+} from "@/services/draft_options_consent";
+import {
+  clear_remembered_draft_options,
+  note_draft_options_saved,
+} from "@/services/draft_options_record";
+
+const expires_at = "2027-03-01T10:00:00.000Z";
+const expiry_password = "swordfish-4821";
+
+const BOTH = { expiry: true, password: true };
+const prompt = vi.fn();
+
+let root: Root;
+let compose: ReturnType<typeof use_compose>;
+
+function Probe({ edit_draft }: { edit_draft: EditDraftData | null }) {
+  const hook = use_compose({
+    on_close: () => {},
+    edit_draft,
+    session_storage_key: "compose-options-record",
+  });
+
+  compose = hook;
+
+  return (
+    <div
+      ref={(el) => {
+        (
+          hook.message_textarea_ref as { current: HTMLDivElement | null }
+        ).current = el;
+      }}
+      contentEditable
+    />
+  );
+}
+
+function saved_draft(overrides: Partial<EditDraftData> = {}): EditDraftData {
+  return {
+    id: "draft-1",
+    version: 3,
+    draft_type: "new",
+    to_recipients: ["alice@example.com"],
+    cc_recipients: [],
+    bcc_recipients: [],
+    subject: "Notes",
+    message: "Hello<br>there",
+    updated_at: "2026-10-06T10:00:00.000Z",
+    ...overrides,
+  };
+}
+
+async function open(edit_draft: EditDraftData | null) {
+  await act(async () => root.render(<Probe edit_draft={edit_draft} />));
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(10);
+  });
+}
+
+beforeEach(() => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2027-02-01T10:00:00.000Z"));
+  mocks.save_draft.mockReset();
+  mocks.save_draft.mockResolvedValue({ success: true, id: "draft-1" });
+  mocks.delete_draft.mockReset();
+  mocks.delete_draft.mockResolvedValue(true);
+  mocks.queued_email_id = null;
+  mocks.handle_send.mockReset();
+  mocks.toast.mockReset();
+  mocks.store.clear();
+  clear_remembered_draft_options();
+  mocks.is_storage_failing = false;
+  prompt.mockReset();
+  prompt.mockResolvedValue(false);
+  set_draft_options_prompt_handler(prompt);
+  mocks.plan = { limits: {}, is_feature_locked: () => false };
+  mocks.preferences.compose_mode = "rich_text";
+  root = createRoot(document.createElement("div"));
+});
+
+afterEach(async () => {
+  await act(async () => root.unmount());
+  set_draft_options_prompt_handler(null);
+  vi.useRealTimers();
+});
+
+function confirm_send(draft_id: string) {
+  return confirm_missing_draft_options({
+    draft_id,
+    expires_at: null,
+    expiry_password: null,
+    owner: "account-a",
+  });
+}
+
+describe("an address typed while the recorded options are looked up", () => {
+  async function flush_typed(address: string) {
+    let is_stopped: boolean | undefined;
+
+    await open(saved_draft({ id: "flow-typed" }));
+    await act(async () => compose.update_input("cc", address));
+    await act(async () => {
+      is_stopped = mocks.send_options?.flush_recipients?.();
+    });
+
+    return is_stopped;
+  }
+
+  it("becomes a recipient", async () => {
+    expect(await flush_typed("bob@example.com")).toBe(false);
+    expect(mocks.send_options?.recipients.cc).toEqual(["bob@example.com"]);
+    expect(compose.inputs.cc).toBe("");
+  });
+
+  it("stops the send when it is not valid", async () => {
+    expect(await flush_typed("bob@exam")).toBe(true);
+    expect(mocks.send_options?.recipients.cc).toEqual([]);
+    expect(compose.inputs.cc).toBe("bob@exam");
+    expect(mocks.toast).toHaveBeenCalledWith(
+      "common.please_enter_valid_email",
+      "error",
+    );
+  });
+});
+
+describe("compose with the real record of draft options", () => {
+  it("asks later when a draft it opened with options comes back without them", async () => {
+    await open(saved_draft({ id: "flow-1", expires_at, expiry_password }));
+    expect(mocks.toast).not.toHaveBeenCalled();
+    await act(async () => root.unmount());
+
+    root = createRoot(document.createElement("div"));
+    await open(saved_draft({ id: "flow-1" }));
+
+    expect(mocks.toast).toHaveBeenCalledWith(
+      "common.draft_options_missing",
+      "warning",
+      8000,
+    );
+    expect(await confirm_send("flow-1")).toBe(false);
+    expect(prompt).toHaveBeenCalledWith(BOTH);
+  });
+
+  it("asks when storage fails after the draft was opened", async () => {
+    await note_draft_options_saved("flow-2", {
+      message_expires_at: expires_at,
+      message_password: expiry_password,
+    });
+    await open(saved_draft({ id: "flow-2" }));
+    mocks.is_storage_failing = true;
+
+    expect(await confirm_send("flow-2")).toBe(false);
+    expect(prompt).toHaveBeenCalledWith(BOTH);
+  });
+
+  it.each([[false], [true]])(
+    "sends an ordinary draft without asking, storage failing: %s",
+    async (is_storage_failing) => {
+      mocks.is_storage_failing = is_storage_failing;
+      await open(saved_draft({ id: "flow-3" }));
+
+      expect(await confirm_send("flow-3")).toBe(true);
+      expect(prompt).not.toHaveBeenCalled();
+      expect(mocks.toast).not.toHaveBeenCalled();
+    },
+  );
+});

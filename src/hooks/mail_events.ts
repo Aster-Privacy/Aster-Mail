@@ -92,6 +92,8 @@ export interface DraftUpdatedEventDetail {
   subject: string;
   message: string;
   is_plain_text?: boolean;
+  message_expires_at?: string;
+  message_password?: string;
 }
 
 export interface ThreadDraftChangedEventDetail {

@@ -25,6 +25,10 @@ import type { FailedSendData } from "@/components/compose/compose_send_actions";
 import type { EditDraftData } from "@/components/compose/compose_shared";
 
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
+import {
+  to_draft_send_options,
+  type ComposeSendOptions,
+} from "@/services/draft_send_options";
 
 export interface FailedSendDraftStore {
   create_context(
@@ -85,7 +89,7 @@ export async function discard_failed_send_draft(
 export async function save_failed_send_as_draft(
   store: FailedSendDraftStore,
   vault: EncryptedVault,
-  failed: FailedSendData,
+  failed: FailedSendData & ComposeSendOptions,
   kept_draft: KeptFailedDraft | null,
   edit_draft?: Pick<
     EditDraftData,
@@ -104,6 +108,7 @@ export async function save_failed_send_as_draft(
     from_email: failed.sender_email,
     attachments: attachments_to_draft_data(failed.attachments ?? []),
     is_plain_text: is_plain_text || undefined,
+    ...to_draft_send_options(failed.expires_at, failed.expiry_password),
   };
 
   const save_into = async (

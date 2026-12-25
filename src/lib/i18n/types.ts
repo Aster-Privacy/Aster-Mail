@@ -2398,6 +2398,17 @@ export interface CommonTranslations {
   scheduled_no_attachments: string;
   scheduled_connected_account: string;
   connected_account_no_protection: string;
+  message_expiry_passed: string;
+  draft_options_need_upgrade: string;
+  reply_password_unsupported: string;
+  message_changed_before_send: string;
+  quick_reply_options_unsupported: string;
+  draft_options_missing: string;
+  draft_options_send_title: string;
+  draft_options_send_both: string;
+  draft_options_send_password: string;
+  draft_options_send_expiry: string;
+  draft_options_send_confirm: string;
   scheduled_no_expiry: string;
   scheduled_too_far_ahead: string;
   scheduled_requires_encryption: string;

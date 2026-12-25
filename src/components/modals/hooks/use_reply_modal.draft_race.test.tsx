@@ -35,6 +35,8 @@ const mocks = vi.hoisted(() => ({
   send_via_external_account: vi.fn(),
   undo_add: vi.fn(),
   draft_files: [] as unknown[],
+  is_from_mismatch: false,
+  live_account: null as string | null,
   sender_state: {
     options: [] as unknown[],
     resolved: null as unknown,
@@ -72,7 +74,27 @@ const stable = vi.hoisted(() => ({
     is_mac: false,
     exec_format: () => undefined,
     insert_text: () => undefined,
+    flush_input: vi.fn(() => false),
   },
+}));
+
+const { find_missing, recall, open_options, clear_options, settle_options } =
+  vi.hoisted(() => ({
+    find_missing: vi.fn(),
+    recall: vi.fn(),
+    open_options: vi.fn(),
+    clear_options: vi.fn(),
+    settle_options: vi.fn(),
+  }));
+
+vi.mock("@/services/draft_options_record", () => ({
+  find_missing_draft_options: find_missing,
+  open_draft_options: open_options,
+  recall_draft_options: recall,
+  clear_draft_options: clear_options,
+  settle_saved_draft_options: settle_options,
+  note_draft_options_saved: vi.fn(),
+  forget_draft_options: vi.fn(),
 }));
 
 vi.mock("@/services/api/multi_drafts", () => ({
@@ -120,7 +142,10 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 vi.mock("@/services/api/csrf", () => ({ has_csrf_token: () => true }));
 
 vi.mock("@/services/api/client", () => ({
-  api_client: { refresh_session: () => Promise.resolve() },
+  api_client: {
+    refresh_session: () => Promise.resolve(),
+    get_expected_user_id: () => mocks.live_account,
+  },
 }));
 
 vi.mock("@/hooks/use_draggable_modal", () => ({
@@ -264,17 +289,15 @@ vi.mock("@/hooks/use_suggestion_contacts", () => ({
   use_suggestion_contacts: () => [],
 }));
 
-vi.mock("@/components/compose/compose_shared", () => ({
+vi.mock("@/components/compose/compose_shared", async () => ({
   EVENT_DISPATCH_DELAY_MS: 100,
   generate_attachment_id: () => "attachment",
   get_aster_footer: () => "",
   recipients_reducer: (
-    state: { to: string[]; cc: string[]; bcc: string[] },
-    action: { type: string; field: "to" | "cc" | "bcc"; emails?: string[] },
-  ) =>
-    action.type === "SET"
-      ? { ...state, [action.field]: action.emails ?? [] }
-      : state,
+    await vi.importActual<
+      typeof import("@/components/compose/compose_shared_core")
+    >("@/components/compose/compose_shared_core")
+  ).recipients_reducer,
 }));
 
 vi.mock("@/components/compose/send_lock", () => ({
@@ -288,7 +311,7 @@ vi.mock("@/components/compose/send_lock", () => ({
 }));
 
 vi.mock("@/components/email/build_reply_from_address", () => ({
-  is_reply_from_mismatch: () => false,
+  is_reply_from_mismatch: () => mocks.is_from_mismatch,
   is_reply_from_undetermined: () => false,
   resolve_own_recipient_address: () => undefined,
 }));
@@ -322,6 +345,8 @@ vi.mock("@/services/crypto/attachment_crypto", () => ({
 vi.mock("@/lib/ignore_error", () => ({ ignore_error: () => undefined }));
 
 const { use_reply_modal } = await import("./use_reply_modal");
+const { set_draft_options_prompt_handler } =
+  await import("@/services/draft_options_consent");
 const { store_pending_send_payload } = await import("@/hooks/use_undo_send");
 const { editor_plain_text, escaped_html_to_plain_text } =
   await import("@/hooks/editor_utils");
@@ -403,8 +428,22 @@ function queued_send_result() {
   };
 }
 
+const NO_KINDS = { expiry: false, password: false };
+const PASSWORD_ONLY = { expiry: false, password: true };
+
 beforeEach(() => {
   seed_known_preferences();
+  find_missing.mockReset();
+  find_missing.mockResolvedValue(NO_KINDS);
+  recall.mockReset();
+  recall.mockReturnValue({ missing: NO_KINDS, is_complete: false });
+  stable.editor.flush_input.mockReset();
+  stable.editor.flush_input.mockReturnValue(false);
+  open_options.mockReset();
+  open_options.mockResolvedValue(NO_KINDS);
+  clear_options.mockReset();
+  settle_options.mockReset();
+  set_draft_options_prompt_handler(null);
 });
 
 describe("reply modal drafts around a send", () => {
@@ -419,6 +458,8 @@ describe("reply modal drafts around a send", () => {
     mocks.undo_add.mockReset();
     mocks.sender_state.options = [];
     mocks.draft_files = [];
+    mocks.is_from_mismatch = false;
+    mocks.live_account = null;
     mocks.sender_state.resolved = null;
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -464,6 +505,567 @@ describe("reply modal drafts around a send", () => {
       latest!.set_edited_subject(subject);
     });
   }
+
+  const options_draft_props = (options: {
+    message_expires_at?: string;
+    message_password?: string;
+  }) => {
+    const props = bcc_draft_props();
+
+    Object.assign(props.existing_draft!.content, options);
+
+    return props;
+  };
+
+  it("restores the password of a reply draft and asks before sending", async () => {
+    await render_hook(options_draft_props({ message_password: "swordfish" }));
+    await type_reply("<p>See you</p>");
+
+    expect(latest!.expiry_password).toBe("swordfish");
+
+    await act(async () => {
+      await latest!.handle_send();
+    });
+
+    expect(mocks.send_reply).not.toHaveBeenCalled();
+    expect(latest!.error_message).toBe("common.reply_password_unsupported");
+  });
+
+  it("does not send a reply draft once its expiry passed", async () => {
+    const message_expires_at = new Date(Date.now() - 60_000).toISOString();
+
+    await render_hook(options_draft_props({ message_expires_at }));
+    await type_reply("<p>See you</p>");
+
+    expect(latest!.expires_at?.toISOString()).toBe(message_expires_at);
+
+    await act(async () => {
+      await latest!.handle_send();
+    });
+
+    expect(mocks.send_reply).not.toHaveBeenCalled();
+    expect(latest!.error_message).toBe("common.message_expiry_passed");
+  });
+
+  it("autosaves a reply draft when only its expiry changes", async () => {
+    const expires_at = new Date(Date.now() + 86_400_000);
+
+    mocks.update_draft.mockResolvedValue({
+      data: { id: "draft_bcc", version: 2 },
+    });
+    await render_hook(options_draft_props({ message_password: "swordfish" }));
+    await type_reply("<p>See you</p>");
+    await advance(1_600);
+    mocks.update_draft.mockClear();
+    await act(async () => latest!.set_expires_at(expires_at));
+    await advance(1_600);
+
+    expect(mocks.update_draft).toHaveBeenCalledTimes(1);
+    expect(mocks.update_draft.mock.calls[0][1]).toMatchObject({
+      message_expires_at: expires_at.toISOString(),
+      message_password: "swordfish",
+    });
+  });
+
+  it.each([[true], [false]])(
+    "says when a reply draft lost its expiry or password elsewhere: %s",
+    async (missing) => {
+      const { show_toast } = await import("@/components/toast/simple_toast");
+      const notice = ["common.draft_options_missing", "warning", 8000];
+
+      vi.mocked(show_toast).mockClear();
+      open_options.mockResolvedValue(missing ? PASSWORD_ONLY : NO_KINDS);
+      await render_hook(options_draft_props({}));
+      await advance(0);
+
+      expect(open_options).toHaveBeenCalledTimes(1);
+      expect(open_options.mock.calls[0].slice(0, 2)).toEqual(["draft_bcc", {}]);
+      if (missing) expect(show_toast).toHaveBeenCalledWith(...notice);
+      else expect(show_toast).not.toHaveBeenCalledWith(...notice);
+    },
+  );
+
+  it("hands the password of an opened reply draft to the record", async () => {
+    await render_hook(options_draft_props({ message_password: "swordfish" }));
+
+    expect(open_options.mock.calls[0].slice(0, 2)).toEqual([
+      "draft_bcc",
+      { expiry_password: "swordfish" },
+    ]);
+  });
+
+  it("shows no notice once the reply closed", async () => {
+    const { show_toast } = await import("@/components/toast/simple_toast");
+    const lookup = deferred<typeof PASSWORD_ONLY>();
+    const props = options_draft_props({});
+
+    vi.mocked(show_toast).mockClear();
+    open_options.mockReturnValue(lookup.promise);
+    await render_hook(props);
+    await render_hook({ ...props, is_open: false });
+    await act(async () => lookup.resolve(PASSWORD_ONLY));
+
+    expect(open_options).toHaveBeenCalledTimes(1);
+    expect(show_toast).not.toHaveBeenCalledWith(
+      "common.draft_options_missing",
+      "warning",
+      8000,
+    );
+  });
+
+  it("does not send when the expiry passes while the person decides", async () => {
+    const message_expires_at = new Date(Date.now() + 30_000).toISOString();
+    const prompt = vi.fn(async () => {
+      vi.setSystemTime(Date.now() + 60_000);
+
+      return true;
+    });
+
+    set_draft_options_prompt_handler(prompt);
+    find_missing.mockResolvedValue(PASSWORD_ONLY);
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(options_draft_props({ message_expires_at }));
+    await type_reply("<p>See you</p>");
+    await act(async () => {
+      await latest!.handle_send();
+    });
+
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(mocks.send_reply).not.toHaveBeenCalled();
+    expect(latest!.error_message).toBe("common.message_expiry_passed");
+  });
+
+  it("asks before a reply is sent without its recorded password", async () => {
+    const prompt = vi.fn(async () => false);
+
+    set_draft_options_prompt_handler(prompt);
+    find_missing.mockResolvedValue(PASSWORD_ONLY);
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(options_draft_props({}));
+    await type_reply("<p>See you</p>");
+    await act(async () => {
+      await latest!.handle_send();
+    });
+
+    expect(prompt).toHaveBeenCalledWith(PASSWORD_ONLY);
+    expect(mocks.send_reply).not.toHaveBeenCalled();
+    expect(clear_options).not.toHaveBeenCalled();
+
+    prompt.mockResolvedValue(true);
+    await act(async () => {
+      await latest!.handle_send();
+    });
+
+    expect(prompt).toHaveBeenCalledTimes(2);
+    expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+    expect(clear_options).not.toHaveBeenCalled();
+  });
+
+  it.each(["cc", "bcc"] as const)(
+    "does not repeat an address typed in %s that is already in To",
+    async (field) => {
+      mocks.send_reply.mockResolvedValue(queued_send_result());
+      await render_hook(options_draft_props({}));
+      await type_reply("<p>See you</p>");
+      await act(async () =>
+        latest!.set_inputs((prev) => ({ ...prev, [field]: "Sam@example.com" })),
+      );
+      await act(async () => {
+        await latest!.handle_send();
+      });
+
+      expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+      expect(mocks.send_reply.mock.calls[0][0]).toMatchObject({
+        cc_recipients: [],
+        bcc_recipients: ["archive@example.com"],
+      });
+    },
+  );
+
+  it("sends a reply draft with nothing recorded without asking", async () => {
+    const prompt = vi.fn(async () => false);
+
+    set_draft_options_prompt_handler(prompt);
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(options_draft_props({}));
+    await type_reply("<p>See you</p>");
+    await act(async () => {
+      await latest!.handle_send();
+    });
+
+    expect(prompt).not.toHaveBeenCalled();
+    expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+  });
+
+  describe("while the recorded options are looked up", () => {
+    let lookup = deferred<typeof NO_KINDS>();
+
+    beforeEach(() => {
+      lookup = deferred<typeof NO_KINDS>();
+      find_missing.mockImplementation(() => lookup.promise);
+      mocks.send_reply.mockResolvedValue(queued_send_result());
+    });
+
+    const press_send = () =>
+      act(async () => {
+        void latest!.handle_send();
+        await vi.advanceTimersByTimeAsync(0);
+      });
+
+    const finish = (missing = NO_KINDS) =>
+      act(async () => {
+        lookup.resolve(missing);
+        await vi.advanceTimersByTimeAsync(0);
+      });
+
+    it("sends once when Send is pressed twice", async () => {
+      await render_hook(options_draft_props({}));
+      await type_reply("<p>See you</p>");
+      await press_send();
+      await press_send();
+
+      expect(latest!.is_sending).toBe(true);
+
+      await finish();
+
+      expect(find_missing).toHaveBeenCalledTimes(1);
+      expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not send once the reply closed", async () => {
+      const props = options_draft_props({});
+
+      mocks.update_draft.mockResolvedValue({
+        data: { id: "draft_bcc", version: 2 },
+      });
+      await render_hook(props);
+      await type_reply("<p>See you</p>");
+      await press_send();
+      await render_hook({ ...props, is_open: false });
+      await finish();
+
+      expect(mocks.send_reply).not.toHaveBeenCalled();
+    });
+
+    const expect_sent_once = (text: string) => {
+      expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(mocks.send_reply.mock.calls[0][0])).toContain(text);
+    };
+
+    it("checks and sends the newest text when it changes meanwhile", async () => {
+      await render_hook(options_draft_props({}));
+      await type_reply("<p>See you</p>");
+      await press_send();
+      await type_reply("<p>See you on Friday</p>");
+      await finish();
+
+      expect(find_missing).toHaveBeenCalledTimes(2);
+      expect_sent_once("See you on Friday");
+    });
+
+    it("sends text that the editor received during the wait", async () => {
+      await render_hook(options_draft_props({}));
+      await type_reply("<p>See you</p>");
+      await press_send();
+      stable.editor.flush_input.mockImplementationOnce(() => {
+        stable.editor_change.current("<p>See you on Friday</p>");
+
+        return true;
+      });
+      await finish();
+
+      expect(find_missing).toHaveBeenCalledTimes(2);
+      expect_sent_once("See you on Friday");
+    });
+
+    const type_cc = (address: string) =>
+      act(async () => latest!.set_inputs((prev) => ({ ...prev, cc: address })));
+
+    it("sends to an address typed meanwhile", async () => {
+      await render_hook(options_draft_props({}));
+      await type_reply("<p>See you</p>");
+      await press_send();
+      await type_cc("bob@example.com");
+      await finish();
+
+      expect(find_missing).toHaveBeenCalledTimes(2);
+      expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+      expect(mocks.send_reply.mock.calls[0][0].cc_recipients).toContain(
+        "bob@example.com",
+      );
+    });
+
+    it("stops when an address typed meanwhile is not valid", async () => {
+      await render_hook(options_draft_props({}));
+      await type_reply("<p>See you</p>");
+      await press_send();
+      await type_cc("bob@exam");
+      await finish();
+
+      expect(find_missing).toHaveBeenCalledTimes(1);
+      expect(mocks.send_reply).not.toHaveBeenCalled();
+      expect(latest!.is_sending).toBe(false);
+      expect(latest!.inputs.cc).toBe("bob@exam");
+      expect(latest!.error_message).toBe("common.please_enter_valid_email");
+    });
+
+    it("stops and says so when the text changes twice", async () => {
+      const { show_toast } = await import("@/components/toast/simple_toast");
+
+      await render_hook(options_draft_props({}));
+      await type_reply("<p>See you</p>");
+      await press_send();
+      await type_reply("<p>See you on Friday</p>");
+
+      const first_lookup = lookup;
+
+      lookup = deferred<typeof NO_KINDS>();
+      await act(async () => {
+        first_lookup.resolve(NO_KINDS);
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      await type_reply("<p>See you on Monday</p>");
+      await finish();
+
+      expect(find_missing).toHaveBeenCalledTimes(2);
+      expect(mocks.send_reply).not.toHaveBeenCalled();
+      expect(latest!.is_sending).toBe(false);
+      expect(show_toast).toHaveBeenLastCalledWith(
+        "common.message_changed_before_send",
+        "info",
+      );
+    });
+
+    it("asks once when the text changes before the person agrees", async () => {
+      const prompt = vi.fn(async () => true);
+
+      set_draft_options_prompt_handler(prompt);
+      await render_hook(options_draft_props({}));
+      await type_reply("<p>See you</p>");
+      await press_send();
+      await type_reply("<p>See you on Friday</p>");
+      await finish(PASSWORD_ONLY);
+
+      expect(prompt).toHaveBeenCalledTimes(1);
+      expect_sent_once("See you on Friday");
+    });
+
+    it("keeps the accepted From address when it sends changed text", async () => {
+      mocks.is_from_mismatch = true;
+      await render_hook(options_draft_props({}));
+      await type_reply("<p>See you</p>");
+      await press_send();
+
+      expect(latest!.from_mismatch.open).toBe(true);
+      expect(find_missing).not.toHaveBeenCalled();
+
+      await act(async () => {
+        latest!.from_mismatch.on_send_anyway();
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      await type_reply("<p>See you on Friday</p>");
+      await finish();
+
+      expect(latest!.from_mismatch.open).toBe(false);
+      expect_sent_once("See you on Friday");
+    });
+
+    it("does not send changed text once another account is live", async () => {
+      mocks.live_account = "account-a";
+      await render_hook(options_draft_props({}));
+      await type_reply("<p>See you</p>");
+      await press_send();
+      await type_reply("<p>See you on Friday</p>");
+      mocks.live_account = "account-b";
+      await finish();
+
+      expect(find_missing).toHaveBeenCalledTimes(1);
+      expect(mocks.send_reply).not.toHaveBeenCalled();
+    });
+
+    it("does not schedule a reply that is being sent", async () => {
+      const { create_scheduled_email } =
+        await import("@/services/api/scheduled");
+
+      vi.mocked(create_scheduled_email).mockClear();
+      await render_hook(options_draft_props({}));
+      await type_reply("<p>See you</p>");
+      await act(async () =>
+        latest!.set_scheduled_time(new Date(Date.now() + 86_400_000)),
+      );
+      await press_send();
+      await act(async () => {
+        await latest!.handle_scheduled_send();
+      });
+      await finish();
+
+      expect(create_scheduled_email).not.toHaveBeenCalled();
+      expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+    });
+
+    it("sends text that the editor still held when Send was pressed", async () => {
+      await render_hook(options_draft_props({}));
+      await type_reply("<p>See you</p>");
+      stable.editor.flush_input.mockImplementationOnce(() => {
+        stable.editor_change.current("<p>See you on Friday</p>");
+
+        return true;
+      });
+      await press_send();
+      await finish();
+
+      expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(mocks.send_reply.mock.calls[0][0])).toContain(
+        "See you on Friday",
+      );
+    });
+
+    it("still saves the draft after Cancel, and can be sent again", async () => {
+      const prompt = vi.fn(async () => false);
+
+      set_draft_options_prompt_handler(prompt);
+      mocks.update_draft.mockResolvedValue({
+        data: { id: "draft_bcc", version: 2 },
+      });
+      await render_hook(options_draft_props({}));
+      await type_reply("<p>See you soon</p>");
+      await press_send();
+      await finish(PASSWORD_ONLY);
+
+      expect(prompt).toHaveBeenCalledTimes(1);
+      expect(mocks.send_reply).not.toHaveBeenCalled();
+      expect(latest!.is_sending).toBe(false);
+
+      await advance(1_600);
+      expect(mocks.update_draft).toHaveBeenCalledTimes(1);
+
+      prompt.mockResolvedValue(true);
+      await press_send();
+
+      expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("sends a reply without a lookup when this session knows its options", async () => {
+    recall.mockReturnValue({ missing: NO_KINDS, is_complete: true });
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(options_draft_props({}));
+    await type_reply("<p>See you</p>");
+    await act(async () => {
+      await latest!.handle_send();
+    });
+
+    expect(find_missing).not.toHaveBeenCalled();
+    expect(stable.editor.flush_input).not.toHaveBeenCalled();
+    expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks before a reply is scheduled without its recorded password", async () => {
+    const { create_scheduled_email } = await import("@/services/api/scheduled");
+    const prompt = vi.fn(async () => false);
+
+    vi.mocked(create_scheduled_email).mockReset();
+    vi.mocked(create_scheduled_email).mockResolvedValue({
+      data: { id: "scheduled_options" },
+    } as never);
+
+    set_draft_options_prompt_handler(prompt);
+    find_missing.mockResolvedValue(PASSWORD_ONLY);
+    await render_hook(options_draft_props({}));
+    await type_reply("<p>See you</p>");
+    await act(async () =>
+      latest!.set_scheduled_time(new Date(Date.now() + 86_400_000)),
+    );
+    await act(async () => {
+      await latest!.handle_scheduled_send();
+    });
+
+    expect(prompt).toHaveBeenCalledWith(PASSWORD_ONLY);
+    expect(create_scheduled_email).not.toHaveBeenCalled();
+
+    prompt.mockResolvedValue(true);
+    await act(async () => {
+      await latest!.handle_scheduled_send();
+    });
+
+    expect(create_scheduled_email).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["never had a password", {}, NO_KINDS],
+    [
+      "had its password removed",
+      { message_password: "swordfish" },
+      PASSWORD_ONLY,
+    ],
+  ])(
+    "reports what this window knew when a reply %s",
+    async (_label, options, known) => {
+      mocks.update_draft.mockResolvedValue({
+        data: { id: "draft_bcc", version: 2 },
+      });
+      await render_hook(options_draft_props(options));
+      await act(async () => latest!.set_expiry_password(null));
+      await type_reply("<p>See you soon</p>");
+      await advance(1_600);
+
+      expect(settle_options).toHaveBeenCalledTimes(1);
+      expect(settle_options.mock.calls[0][0]).toMatchObject({
+        draft_id: "draft_bcc",
+        known,
+        saved: NO_KINDS,
+      });
+    },
+  );
+
+  it("hands the old id over when a reply draft is created again", async () => {
+    mocks.update_draft.mockResolvedValue({
+      error: "not found",
+      code: "NOT_FOUND",
+    });
+    mocks.create_draft.mockResolvedValue({
+      data: { id: "draft_2", version: 1 },
+    });
+    await render_hook(options_draft_props({}));
+    await type_reply("<p>See you soon</p>");
+    await advance(1_600);
+    await advance(1_600);
+
+    expect(settle_options.mock.calls[0][0]).toMatchObject({
+      draft_id: "draft_2",
+      previous_id: "draft_bcc",
+    });
+  });
+
+  it("keeps the expiry in the draft of a reply that fails to send", async () => {
+    const expires_at = new Date(Date.now() + 86_400_000);
+    let fail: (error: string) => void = () => undefined;
+
+    mocks.create_draft.mockResolvedValue({
+      data: { id: "draft_2", version: 1 },
+    });
+    mocks.send_reply.mockImplementation(
+      async (_params, callbacks: { on_error: (error: string) => void }) => {
+        fail = callbacks.on_error;
+
+        return queued_send_result();
+      },
+    );
+    await render_hook(base_props());
+    await type_reply("<p>Thanks!</p>");
+    await act(async () => latest!.set_expires_at(expires_at));
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+    await act(async () => fail("failed"));
+    await advance(0);
+
+    expect(mocks.create_draft).toHaveBeenCalledTimes(1);
+    expect(mocks.create_draft.mock.calls[0][0]).toMatchObject({
+      message_expires_at: expires_at.toISOString(),
+    });
+  });
 
   it("cleans photos in a reply draft when it opens", async () => {
     const source = build_photo({ before_scan: exif_segment(1) });

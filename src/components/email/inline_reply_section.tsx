@@ -22,6 +22,7 @@ import type { DecryptedThreadMessage } from "@/types/thread";
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useCallback, useEffect, useRef, forwardRef } from "react";
+import { flushSync } from "react-dom";
 import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
@@ -64,6 +65,22 @@ import {
   delete_draft,
   type DraftContent,
 } from "@/services/api/multi_drafts";
+import {
+  compose_options_from_draft,
+  draft_option_kinds,
+  read_draft_send_options,
+} from "@/services/draft_send_options";
+import {
+  forget_draft_options,
+  open_draft_options,
+  settle_saved_draft_options,
+} from "@/services/draft_options_record";
+import {
+  confirm_missing_draft_options,
+  needs_draft_options_check,
+  with_agreed_options,
+  type AgreedDraftOptions,
+} from "@/services/draft_options_consent";
 import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { build_reply_subject } from "@/lib/reply_subject";
 import { resolve_reply_prefix } from "@/lib/reply_defaults";
@@ -169,10 +186,18 @@ export const InlineReplySection = forwardRef<
   const [draft_version, set_draft_version] = useState<number>(
     matching_draft?.version ?? 1,
   );
+  const draft_id_ref = useRef(draft_id);
   const textarea_ref = useRef<HTMLTextAreaElement>(null);
   const save_draft_timeout = useRef<number | null>(null);
   const last_saved_text = useRef<string>(matching_draft?.content.message ?? "");
   const is_sending_ref = useRef(false);
+  const options_check_pending_ref = useRef(false);
+  const is_changed_rerun_ref = useRef(false);
+  const agreed_options_ref = useRef<AgreedDraftOptions | null>(null);
+  const handle_send_ref = useRef<() => Promise<void>>(async () => {});
+  const open_token_ref = useRef(0);
+  const missing_draft_id_ref = useRef<string | null>(null);
+  const opened_options_key_ref = useRef<string | null>(null);
   const last_send_time_ref = useRef<number>(0);
   const reply_text_ref = useRef(reply_text);
   const save_draft_fn_ref = useRef<(text: string) => Promise<void>>(
@@ -228,11 +253,32 @@ export const InlineReplySection = forwardRef<
 
     if (typed.trim() && typed !== last_saved_text.current) return;
 
+    draft_id_ref.current = matching_draft.id;
     set_draft_id(matching_draft.id);
     set_draft_version(matching_draft.version);
     last_saved_text.current = matching_draft.content.message ?? "";
     set_reply_text(matching_draft.content.message ?? "");
   }, [matching_draft, draft_id, draft_version]);
+
+  useEffect(() => {
+    if (!is_visible) {
+      opened_options_key_ref.current = null;
+
+      return;
+    }
+    if (!matching_draft || draft_id !== matching_draft.id) return;
+
+    const opened_key = `${matching_draft.id}:${matching_draft.version}`;
+
+    if (opened_options_key_ref.current === opened_key) return;
+
+    opened_options_key_ref.current = opened_key;
+    void open_draft_options(
+      matching_draft.id,
+      compose_options_from_draft(matching_draft.content),
+      draft_owner_ref.current,
+    );
+  }, [is_visible, matching_draft, draft_id]);
 
   useEffect(() => {
     if (!is_visible) {
@@ -247,6 +293,13 @@ export const InlineReplySection = forwardRef<
       }, 100);
     }
   }, [is_visible]);
+
+  useEffect(
+    () => () => {
+      open_token_ref.current += 1;
+    },
+    [is_visible, email_id],
+  );
 
   const save_thread_draft = useCallback(
     async (text: string) => {
@@ -270,6 +323,7 @@ export const InlineReplySection = forwardRef<
           resolve_reply_prefix(t("mail.reply_subject_prefix")),
         ),
         message: text,
+        ...read_draft_send_options(matching_draft?.content ?? {}),
       };
 
       let is_draft_missing = false;
@@ -300,6 +354,8 @@ export const InlineReplySection = forwardRef<
         is_draft_missing = result.code === "NOT_FOUND";
 
         if (is_draft_missing) {
+          missing_draft_id_ref.current = draft_id;
+          draft_id_ref.current = null;
           set_draft_id(null);
           set_draft_version(1);
         } else if (result.data) {
@@ -336,6 +392,17 @@ export const InlineReplySection = forwardRef<
             return;
           }
 
+          const saved_options = draft_option_kinds(content);
+
+          void settle_saved_draft_options({
+            draft_id: result.data.id,
+            previous_id: missing_draft_id_ref.current,
+            known: saved_options,
+            saved: saved_options,
+            owner: draft_owner,
+          });
+          missing_draft_id_ref.current = null;
+          draft_id_ref.current = result.data.id;
           set_draft_id(result.data.id);
           set_draft_version(result.data.version);
           last_saved_text.current = text;
@@ -352,6 +419,7 @@ export const InlineReplySection = forwardRef<
       sender_email,
       subject,
       email_id,
+      matching_draft?.content,
       draft_id,
       draft_version,
       on_draft_saved,
@@ -458,10 +526,10 @@ export const InlineReplySection = forwardRef<
   ]);
 
   const handle_send_reply = useCallback(async () => {
-    if (is_sending_ref.current) return;
+    if (is_sending_ref.current || options_check_pending_ref.current) return;
     if (!reply_text.trim() || send_state !== "idle") return;
 
-    const now = Date.now();
+    let now = Date.now();
 
     if (now - last_send_time_ref.current < 2000) return;
 
@@ -473,6 +541,89 @@ export const InlineReplySection = forwardRef<
       show_toast(owner_refusal, "info");
 
       return;
+    }
+
+    const draft_options = read_draft_send_options(
+      matching_draft?.content ?? {},
+    );
+
+    if (draft_options.message_expires_at || draft_options.message_password) {
+      set_error_message(t("common.quick_reply_options_unsupported"));
+
+      return;
+    }
+
+    const recorded_draft_id =
+      draft_id_ref.current ?? missing_draft_id_ref.current;
+
+    const options_check = recorded_draft_id && {
+      draft_id: recorded_draft_id,
+      expires_at: undefined,
+      expiry_password: undefined,
+      known: with_agreed_options(
+        undefined,
+        recorded_draft_id,
+        agreed_options_ref.current,
+      ),
+      owner: send_owner(),
+    };
+
+    if (options_check && needs_draft_options_check(options_check)) {
+      const open_token = open_token_ref.current;
+      let agreed: AgreedDraftOptions | null = null;
+
+      options_check_pending_ref.current = true;
+
+      try {
+        if (
+          !(await confirm_missing_draft_options({
+            ...options_check,
+            on_checking: (is_checking) =>
+              set_send_state(is_checking ? "sending" : "idle"),
+            on_agreed: (kinds) => {
+              agreed = { draft_id: options_check.draft_id, kinds };
+            },
+          }))
+        ) {
+          return;
+        }
+      } finally {
+        options_check_pending_ref.current = false;
+      }
+
+      if (open_token_ref.current !== open_token) return;
+
+      const late_owner_refusal = refuse_send_for_owner(options_check.owner);
+
+      if (late_owner_refusal) {
+        show_toast(late_owner_refusal, "info");
+
+        return;
+      }
+
+      flushSync(() => set_send_state("idle"));
+
+      if (reply_text_ref.current !== reply_text) {
+        if (is_changed_rerun_ref.current) {
+          show_toast(t("common.message_changed_before_send"), "info");
+
+          return;
+        }
+
+        is_changed_rerun_ref.current = true;
+        agreed_options_ref.current = agreed;
+
+        try {
+          await handle_send_ref.current();
+        } finally {
+          is_changed_rerun_ref.current = false;
+          agreed_options_ref.current = null;
+        }
+
+        return;
+      }
+
+      now = Date.now();
     }
 
     const send_fingerprint = build_send_fingerprint(
@@ -489,6 +640,9 @@ export const InlineReplySection = forwardRef<
 
     is_sending_ref.current = true;
     has_sent_ref.current = true;
+
+    const sent_draft_id = draft_id_ref.current;
+    const sent_missing_id = missing_draft_id_ref.current;
 
     if (save_draft_timeout.current) {
       clearTimeout(save_draft_timeout.current);
@@ -619,14 +773,19 @@ export const InlineReplySection = forwardRef<
     if (result.success && result.queued_id) {
       set_queued_id(result.queued_id);
       if (undo_seconds > 0) play_iconic_sound("send");
+      missing_draft_id_ref.current = null;
 
-      if (draft_id) {
-        const captured_draft_id = draft_id;
+      if (sent_missing_id) void forget_draft_options(sent_missing_id);
 
-        set_draft_id(null);
-        set_draft_version(1);
-        last_saved_text.current = "";
-        delete_draft(captured_draft_id).catch((caught) =>
+      if (sent_draft_id) {
+        if (draft_id_ref.current === sent_draft_id) {
+          draft_id_ref.current = null;
+          set_draft_id(null);
+          set_draft_version(1);
+          last_saved_text.current = "";
+        }
+
+        delete_draft(sent_draft_id).catch((caught) =>
           ignore_error("components/email/inline_reply_section", caught),
         );
       }
@@ -653,15 +812,17 @@ export const InlineReplySection = forwardRef<
     get_signature,
     preferences.show_aster_branding,
     active_badge,
-    draft_id,
     user,
     on_reply_sent,
     on_close,
     on_sending_start,
     on_sending_end,
     send_owner,
+    matching_draft,
     t,
   ]);
+
+  handle_send_ref.current = handle_send_reply;
 
   const handle_undo = useCallback(async () => {
     if (!queued_id) return;

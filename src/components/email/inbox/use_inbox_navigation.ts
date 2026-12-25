@@ -33,6 +33,7 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
 import { resolve_message_position } from "@/components/inbox/header/page_range";
 import { use_pending_next } from "@/components/email/inbox/use_pending_next";
+import { compose_options_from_draft } from "@/services/draft_send_options";
 
 import { retry_open_draft } from "./draft_retry";
 
@@ -308,6 +309,7 @@ export function use_inbox_navigation({
           updated_at: draft.updated_at || new Date().toISOString(),
           attachments: draft.draft_attachments,
           is_plain_text: draft.is_plain_text,
+          ...compose_options_from_draft(draft),
         });
 
         return;
