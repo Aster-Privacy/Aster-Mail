@@ -13190,6 +13190,8 @@ export const pt = {
     rename_saved: "Nome atualizado",
     rename_unavailable:
       "O nome não foi alterado porque não é possível mudá-lo de momento. Tente novamente mais tarde.",
+    name_not_saved:
+      "A chave foi adicionada, mas o seu nome não foi guardado. Pode dar-lhe um nome mais tarde, quando for possível mudá-lo.",
   },
   errors: {
     sending_limited: "O envio está limitado",

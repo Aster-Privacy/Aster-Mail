@@ -20,7 +20,7 @@
 //
 import type { ApiResponse } from "@/services/api/client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { FingerPrintIcon, KeyIcon } from "@heroicons/react/24/solid";
 import { PlusIcon } from "@heroicons/react/16/solid";
 import {
@@ -71,6 +71,7 @@ import {
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { is_composing } from "@/utils/ime";
 import { ButtonSpinner } from "@/components/ui/spinner";
+import { use_passkey_rename_available } from "@/components/settings/hooks/use_passkey_rename_available";
 import { use_settings_panel_data } from "@/components/settings/hooks/use_settings_prefetch";
 import { ignore_error } from "@/lib/ignore_error";
 
@@ -99,28 +100,37 @@ interface KeyRowProps {
   key_info: HardwareKeyInfo;
   on_delete_click: (key: HardwareKeyInfo) => void;
   on_rename: (id: string, name: string | null) => void;
+  on_rename_refused: () => Promise<void>;
   removing: boolean;
+  rename_available: boolean;
 }
 
 function KeyRow({
   key_info,
   on_delete_click,
   on_rename,
+  on_rename_refused,
   removing,
+  rename_available,
 }: KeyRowProps) {
   const { t } = use_i18n();
-  const [editing, set_editing] = useState(false);
+  const [edit_open, set_edit_open] = useState(false);
   const [draft, set_draft] = useState("");
   const [saving, set_saving] = useState(false);
   const display_type = key_display_type(key_info);
+  const editing = edit_open && rename_available;
+
+  useEffect(() => {
+    if (!rename_available) set_edit_open(false);
+  }, [rename_available]);
 
   const start_edit = () => {
     set_draft(key_info.name_encrypted ?? "");
-    set_editing(true);
+    set_edit_open(true);
   };
 
   const cancel_edit = () => {
-    set_editing(false);
+    set_edit_open(false);
     set_draft("");
   };
 
@@ -133,10 +143,13 @@ function KeyRow({
     set_saving(false);
     if (resp.error) {
       show_toast(resp.error, "error");
-      if (resp.server_code === RENAME_UNAVAILABLE_CODE) cancel_edit();
+      if (resp.server_code === RENAME_UNAVAILABLE_CODE) {
+        cancel_edit();
+        void on_rename_refused();
+      }
     } else {
       on_rename(key_info.id, trimmed);
-      set_editing(false);
+      set_edit_open(false);
       show_toast(t("passkeys.rename_saved"), "success");
     }
   };
@@ -210,9 +223,11 @@ function KeyRow({
       trailing={
         editing ? undefined : (
           <>
-            <Button size="sm" variant="outline" onClick={start_edit}>
-              {t("passkeys.rename")}
-            </Button>
+            {rename_available && (
+              <Button size="sm" variant="outline" onClick={start_edit}>
+                {t("passkeys.rename")}
+              </Button>
+            )}
             <Button
               disabled={removing}
               size="sm"
@@ -243,6 +258,8 @@ export function PasskeySection() {
   );
   const loaded_keys = passkey_response?.data?.keys ?? null;
   const keys = loaded_keys ?? EMPTY_KEYS;
+  const { rename_available, recheck_rename } =
+    use_passkey_rename_available(loaded_keys);
   const load_error =
     loaded_keys === null && (!!passkey_error || !!passkey_response?.error);
   const loading = loaded_keys === null && !load_error && passkey_loading;
@@ -356,6 +373,9 @@ export function PasskeySection() {
           } else {
             show_toast(t("passkeys.register_success"), "success");
           }
+          if (resp.data.name_not_saved) {
+            show_toast(t("passkeys.name_not_saved"), "info");
+          }
           if (resp.data.other_sessions_revoked) {
             show_toast(t("passkeys.other_devices_signed_out"), "info");
           }
@@ -387,6 +407,9 @@ export function PasskeySection() {
           set_step_up_add("security_key");
         } else if (resp.data?.success) {
           show_toast(t("passkeys.register_success"), "success");
+          if (resp.data.name_not_saved) {
+            show_toast(t("passkeys.name_not_saved"), "info");
+          }
           if (resp.data.other_sessions_revoked) {
             show_toast(t("passkeys.other_devices_signed_out"), "info");
           }
@@ -514,7 +537,9 @@ export function PasskeySection() {
                 key_info={key}
                 on_delete_click={set_pending_delete}
                 on_rename={handle_rename}
+                on_rename_refused={recheck_rename}
                 removing={removing_id === key.id}
+                rename_available={rename_available}
               />
             ))}
           </Island>

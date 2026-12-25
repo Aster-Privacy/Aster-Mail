@@ -12652,6 +12652,8 @@ export const en: Translations = {
     rename_saved: "Name updated",
     rename_unavailable:
       "The name wasn't changed because renaming isn't available right now. Try again later.",
+    name_not_saved:
+      "The key was added, but its name wasn't saved. You can name it later, when renaming is available.",
     register_success: "Passkey registered",
     registering: "Registering...",
     not_supported:

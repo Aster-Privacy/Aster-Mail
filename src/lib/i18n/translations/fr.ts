@@ -13220,6 +13220,8 @@ export const fr = {
     rename_saved: "Nom mis à jour",
     rename_unavailable:
       "Le nom n’a pas été modifié, car il n’est pas possible de le changer pour le moment. Réessayez plus tard.",
+    name_not_saved:
+      "La clé a été ajoutée, mais son nom n’a pas été enregistré. Vous pourrez la nommer plus tard, lorsque le changement de nom sera disponible.",
   },
   errors: {
     sending_limited: "L'envoi est limité",

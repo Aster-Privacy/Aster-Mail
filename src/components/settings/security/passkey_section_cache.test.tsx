@@ -56,6 +56,10 @@ vi.mock("@/services/api/webauthn", () => ({
   rename_hardware_key: vi.fn(),
   RENAME_UNAVAILABLE_CODE: "rename_unavailable",
 }));
+vi.mock("@/services/api/account_key", () => ({
+  get_account_key_capabilities: async () => ({ sealed_passkey_names: true }),
+  peek_account_key_capabilities: () => ({ sealed_passkey_names: true }),
+}));
 vi.mock("@/services/api/passkeys", () => ({
   register_platform_passkey: vi.fn(),
   register_security_key: vi.fn(),

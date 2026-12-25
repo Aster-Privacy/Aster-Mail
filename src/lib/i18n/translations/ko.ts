@@ -12502,7 +12502,10 @@ export const ko = {
     unnamed_security_key: "보안 키",
     rename: "이름 바꾸기",
     rename_saved: "이름이 업데이트되었습니다",
-    rename_unavailable: "지금은 이름을 변경할 수 없어 이름이 변경되지 않았습니다. 나중에 다시 시도하세요.",
+    rename_unavailable:
+      "지금은 이름을 변경할 수 없어 이름이 변경되지 않았습니다. 나중에 다시 시도하세요.",
+    name_not_saved:
+      "키가 추가되었지만 이름은 저장되지 않았습니다. 나중에 이름 변경을 사용할 수 있게 되면 이름을 지정할 수 있습니다.",
   },
   errors: {
     sending_limited: "보내기가 제한되었습니다",

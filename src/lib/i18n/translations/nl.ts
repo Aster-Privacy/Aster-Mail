@@ -13051,6 +13051,8 @@ export const nl = {
     rename_saved: "Naam bijgewerkt",
     rename_unavailable:
       "De naam is niet gewijzigd omdat dit momenteel niet mogelijk is. Probeer het later opnieuw.",
+    name_not_saved:
+      "De sleutel is toegevoegd, maar de naam is niet opgeslagen. Je kunt de sleutel later een naam geven, zodra dat mogelijk is.",
   },
   errors: {
     sending_limited: "Verzenden is beperkt",

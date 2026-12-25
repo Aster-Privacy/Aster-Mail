@@ -135,6 +135,7 @@ describe("passkey names and server support", () => {
     const { registered, renamed } = await register_and_rename();
 
     expect(registered.data?.success).toBe(true);
+    expect(registered.data?.name_not_saved).toBe(true);
     expect(renamed.data).toBeUndefined();
     expect(renamed.error).toBe("name not changed");
     expect_create_without_name_and_no_rename();
@@ -147,6 +148,7 @@ describe("passkey names and server support", () => {
     const { registered, renamed } = await register_and_rename();
 
     expect(registered.data?.success).toBe(true);
+    expect(registered.data?.name_not_saved).toBe(true);
     expect(renamed.data).toBeUndefined();
     expect(renamed.error).toBe("name not changed");
     expect_create_without_name_and_no_rename();
@@ -161,6 +163,7 @@ describe("passkey names and server support", () => {
     const { registered, renamed } = await register_and_rename();
 
     expect(registered.data?.success).toBe(true);
+    expect(registered.data?.name_not_saved).toBe(true);
     expect(renamed.data).toBeUndefined();
     expect(renamed.error).toBe("name not changed");
     expect_create_without_name_and_no_rename();
@@ -170,11 +173,12 @@ describe("passkey names and server support", () => {
   it("sends sealed names when the server response has the capability", async () => {
     h.capabilities = { ...old_server_response, sealed_passkey_names: true };
 
-    const { renamed } = await register_and_rename();
+    const { registered, renamed } = await register_and_rename();
 
-    expect(is_sealed_passkey_name(h.sent[0].body.name_encrypted as string)).toBe(
-      true,
-    );
+    expect(registered.data).toEqual({ success: true });
+    expect(
+      is_sealed_passkey_name(h.sent[0].body.name_encrypted as string),
+    ).toBe(true);
     expect(is_sealed_passkey_name(h.sent[1].body.friendly_name as string)).toBe(
       true,
     );

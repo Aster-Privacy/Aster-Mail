@@ -75,6 +75,7 @@ export interface HardwareKeyRegistrationCompleteResponse {
   key_id: string;
   success: boolean;
   other_sessions_revoked?: boolean;
+  name_not_saved?: boolean;
 }
 
 export interface AllowedCredential {
@@ -174,13 +175,11 @@ export async function complete_hardware_key_registration(request: {
   challenge_token: string;
   is_passkey: boolean;
 }): Promise<ApiResponse<HardwareKeyRegistrationCompleteResponse>> {
+  const stored_name = await passkey_name_for_server(request.name_encrypted);
   const response =
     await api_client.post<HardwareKeyRegistrationCompleteResponse>(
       "/core/v1/auth/hardware-keys/register/complete",
-      {
-        ...request,
-        name_encrypted: await passkey_name_for_server(request.name_encrypted),
-      },
+      { ...request, name_encrypted: stored_name },
     );
 
   if (response.error && response.status === 409) {
@@ -192,6 +191,10 @@ export async function complete_hardware_key_registration(request: {
 
   if (response.error && (response.status === 400 || response.status === 422)) {
     return { ...response, error: security_key_error_message("failed") };
+  }
+
+  if (response.data?.success && request.name_encrypted && !stored_name) {
+    return { ...response, data: { ...response.data, name_not_saved: true } };
   }
 
   return response;

@@ -13102,6 +13102,8 @@ export const it = {
     rename_saved: "Nome aggiornato",
     rename_unavailable:
       "Il nome non è stato modificato perché al momento non è possibile cambiarlo. Riprova più tardi.",
+    name_not_saved:
+      "La chiave è stata aggiunta, ma il suo nome non è stato salvato. Puoi assegnarle un nome più tardi, quando sarà possibile modificarlo.",
   },
   errors: {
     sending_limited: "L'invio è limitato",
