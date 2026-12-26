@@ -214,6 +214,70 @@ describe.each([1, 2])(
   },
 );
 
+describe("which saved entries a reseal covers", () => {
+  const MESSAGE = "99999999-aaaa-4bbb-8ccc-dddddddddddd";
+  const UNSCOPED = [
+    `ratchet_plaintext__${MESSAGE}`,
+    `ratchet_sync_sealed_${MESSAGE}`,
+  ];
+
+  async function save_then_move(entries: string[]): Promise<EncryptedVault> {
+    const before = password_only_vault(2);
+
+    await sign_in(before, PASSWORD);
+    for (const name of entries) await storage.encrypted_set(name, "kept");
+    reload_page();
+
+    return rotated_and_retired(before);
+  }
+
+  it.each(UNSCOPED)("reseals %s, whose id is a message", async (name) => {
+    const rotated = await save_then_move([name]);
+
+    await sign_in(rotated, PASSWORD);
+    await storage.rewrap_legacy_entries();
+    reload_page();
+    await sign_in(rotated, "password-b");
+
+    expect(await storage.encrypted_get(name)).toBe("kept");
+  });
+
+  it("matches the account id in any letter case", async () => {
+    const mixed = "AAAAAAAA-2222-4333-8444-BBBBBBBBBBBB";
+    const name = `multi_drafts_${mixed.toLowerCase()}`;
+    const rotated = await save_then_move([name]);
+
+    await sign_in(rotated, PASSWORD, mixed);
+    await storage.rewrap_legacy_entries();
+    reload_page();
+    await sign_in(rotated, "password-b", mixed);
+
+    expect(await storage.encrypted_get(name)).toBe("kept");
+  });
+
+  it("reports named entries as unsettled without a known account", async () => {
+    const rotated = await save_then_move([ENTRY]);
+
+    await store_vault_in_memory(rotated, PASSWORD);
+
+    expect((await storage.rewrap_legacy_entries()).changed).toBe(1);
+  });
+
+  it("leaves an entry scoped to another account alone", async () => {
+    const name = `ratchet_plaintext_${SECOND}_${MESSAGE}`;
+    const rotated = await save_then_move([name]);
+
+    await sign_in(rotated, PASSWORD);
+
+    expect(await storage.rewrap_legacy_entries()).toEqual({
+      rewrapped: 0,
+      current: 0,
+      unreadable: 0,
+      changed: 0,
+    });
+  });
+});
+
 describe.each([1, 2])(
   "two accounts sharing a version %i password on one device",
   (kdf_version) => {

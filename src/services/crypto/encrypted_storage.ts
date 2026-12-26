@@ -9,6 +9,7 @@ import {
   get_vault_owner_id,
 } from "@/services/crypto/memory_key_store";
 import { get_local_password_bases } from "@/services/crypto/password_storage_keys";
+import { storage_entry_owner } from "@/services/crypto/storage_entry_owner";
 import {
   account_write_epoch,
   storage_write_refused,
@@ -46,8 +47,6 @@ interface EncryptedEntry {
 
 const CURRENT_VERSION = 1;
 const PARSE_YIELD_BYTES = 256 * 1024;
-const ID_IN_NAME =
-  /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 
 let db_instance: IDBDatabase | null = null;
 let db_promise: Promise<IDBDatabase> | null = null;
@@ -643,15 +642,6 @@ function replace_if_unchanged(
   });
 }
 
-function names_another_account(
-  key: string,
-  owner_id: string | null,
-): boolean {
-  const ids = key.match(ID_IN_NAME);
-
-  return !!ids && (!owner_id || !ids.includes(owner_id));
-}
-
 async function rewrap_entry(
   db: IDBDatabase,
   key: string,
@@ -659,7 +649,11 @@ async function rewrap_entry(
   owner_id: string | null,
 ): Promise<RewrapStep> {
   if (entry.version > CURRENT_VERSION) return "skipped";
-  if (names_another_account(key, owner_id)) return "skipped";
+
+  const entry_owner = storage_entry_owner(key);
+
+  if (entry_owner && !owner_id) return "changed";
+  if (entry_owner && entry_owner !== owner_id?.toLowerCase()) return "skipped";
 
   const storage_key = await derive_current_storage_key(key);
 

@@ -78,6 +78,7 @@ vi.mock("./legacy_sweep", async (import_original) => ({
 }));
 
 import { array_to_base64 } from "../base64";
+import { retired_storage_kek_id } from "../retired_storage_keks";
 import { start_legacy_key_sweep } from "./background";
 
 const OLD_KEK = array_to_base64(new Uint8Array(32).fill(2));
@@ -98,6 +99,9 @@ describe("retiring old storage keys after a sweep", () => {
       data_kek: array_to_base64(new Uint8Array(32).fill(1)),
       data_kek_random: true,
       legacy_keks: [{ k: OLD_KEK, added_at: "2026-01-01T00:00:00.000Z" }],
+      pending_retire_kek_ids: [
+        retired_storage_kek_id(new Uint8Array(32).fill(2)),
+      ],
     } as unknown as EncryptedVault as unknown as Record<string, unknown>;
   });
 
