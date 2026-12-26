@@ -33,7 +33,7 @@ import {
 import { send_owner_refusal } from "@/services/compose_owner";
 import {
   app_lock_watch,
-  is_app_network_locked,
+  is_offline_queue_held,
 } from "@/services/app_lock_network_gate";
 import {
   announce_sending_limited,
@@ -490,7 +490,7 @@ export async function process_offline_queue(): Promise<void> {
 
   const { is_authenticated } = await import("@/services/api/auth");
 
-  if (!is_authenticated() || is_app_network_locked()) return;
+  if (!is_authenticated() || is_offline_queue_held()) return;
   if (is_processing) return;
 
   is_processing = true;
@@ -514,7 +514,7 @@ export async function process_offline_queue(): Promise<void> {
         break;
       }
 
-      if (is_app_network_locked()) {
+      if (is_offline_queue_held()) {
         held_by_lock = true;
         break;
       }
@@ -584,7 +584,7 @@ export async function process_offline_queue(): Promise<void> {
     }
   }
 
-  if (held_by_lock && !is_app_network_locked()) await process_offline_queue();
+  if (held_by_lock && !is_offline_queue_held()) await process_offline_queue();
 
   if (!owner_changed) return;
 

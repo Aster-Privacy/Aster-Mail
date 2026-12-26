@@ -308,6 +308,30 @@ describe("key prompts while the app is locked", () => {
     expect(locked_at_replay).toEqual([false, false]);
   });
 
+  it("locks the network before the resume listener returns", async () => {
+    env.prefs = { biometric_app_lock_enabled: true };
+    await mount();
+    await unlock();
+    await act(async () => env.app_state?.(false));
+
+    const clock = vi
+      .spyOn(Date, "now")
+      .mockReturnValue(Date.now() + LOCK_AFTER_MS + 1000);
+    let locked_on_return = false;
+
+    await act(async () => {
+      env.app_state?.(true);
+      locked_on_return = is_app_network_locked();
+    });
+    clock.mockRestore();
+
+    expect(locked_on_return).toBe(true);
+    expect(is_lock_shown()).toBe(true);
+
+    await unlock();
+    expect(is_app_network_locked()).toBe(false);
+  });
+
   it("works as usual when app lock is off", async () => {
     await mount();
     expect(env.replay_queue).not.toHaveBeenCalled();

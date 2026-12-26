@@ -23,7 +23,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   allow_device_removal_while_locked,
   app_lock_watch,
+  hold_offline_queue,
+  is_app_network_locked,
   is_endpoint_allowed_while_locked,
+  is_offline_queue_held,
   set_app_network_locked,
 } from "./app_lock_network_gate";
 
@@ -162,6 +165,50 @@ describe("watching for an app lock", () => {
     set_app_network_locked(true);
     set_app_network_locked(false);
 
+    expect(app_lock_watch()()).toBe(false);
+  });
+});
+
+describe("holding the offline queue", () => {
+  it("holds the queue and leaves the network open", () => {
+    const release = hold_offline_queue();
+
+    expect(is_offline_queue_held()).toBe(true);
+    expect(is_app_network_locked()).toBe(false);
+
+    release();
+    expect(is_offline_queue_held()).toBe(false);
+  });
+
+  it("stays held until every holder has released it once", () => {
+    const release_first = hold_offline_queue();
+    const release_second = hold_offline_queue();
+
+    release_first();
+    release_first();
+    expect(is_offline_queue_held()).toBe(true);
+
+    release_second();
+    expect(is_offline_queue_held()).toBe(false);
+  });
+
+  it("is held while the app is locked", () => {
+    set_app_network_locked(true);
+    expect(is_offline_queue_held()).toBe(true);
+
+    set_app_network_locked(false);
+    expect(is_offline_queue_held()).toBe(false);
+  });
+
+  it("is reported by a watch, also after the release", () => {
+    const before = app_lock_watch();
+    const release = hold_offline_queue();
+    const during = app_lock_watch();
+
+    release();
+
+    expect(before()).toBe(true);
+    expect(during()).toBe(true);
     expect(app_lock_watch()()).toBe(false);
   });
 });

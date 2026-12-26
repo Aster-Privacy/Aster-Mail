@@ -31,6 +31,7 @@ const PUSH_REMOVAL_ENDPOINT = "/sync/v1/web-push/subscribe";
 
 let locked = false;
 let lock_count = 0;
+let queue_holds = 0;
 let device_removals = 0;
 
 export function set_app_network_locked(value: boolean): void {
@@ -42,11 +43,29 @@ export function is_app_network_locked(): boolean {
   return locked;
 }
 
+export function hold_offline_queue(): () => void {
+  let released = false;
+
+  queue_holds += 1;
+  lock_count += 1;
+
+  return () => {
+    if (released) return;
+    released = true;
+    queue_holds -= 1;
+  };
+}
+
+export function is_offline_queue_held(): boolean {
+  return locked || queue_holds > 0;
+}
+
 export function app_lock_watch(): () => boolean {
-  const started_locked = locked;
+  const started_held = is_offline_queue_held();
   const started_at = lock_count;
 
-  return () => started_locked || locked || lock_count !== started_at;
+  return () =>
+    started_held || is_offline_queue_held() || lock_count !== started_at;
 }
 
 export function allow_device_removal_while_locked(): () => void {

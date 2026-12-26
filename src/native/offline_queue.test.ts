@@ -162,7 +162,10 @@ import {
 } from "./offline_queue";
 
 import { MAIL_EVENTS } from "@/hooks/mail_events";
-import { set_app_network_locked } from "@/services/app_lock_network_gate";
+import {
+  hold_offline_queue,
+  set_app_network_locked,
+} from "@/services/app_lock_network_gate";
 import {
   SENDING_LIMITED_EVENT,
   apply_sending_status,
@@ -1485,6 +1488,44 @@ describe("offline queue replay gates", () => {
       expect(hoisted.ensure_post_quantum_consent).not.toHaveBeenCalled();
       expect(hoisted.execute_send).not.toHaveBeenCalled();
       await expect_still_queued(["g1", "a1"]);
+    });
+
+    it("sends nothing while held and each message once after release", async () => {
+      const release = hold_offline_queue();
+
+      store(send_payload(aster_only));
+
+      await process_offline_queue();
+      expect(hoisted.execute_send).not.toHaveBeenCalled();
+      await expect_still_queued(["g1"]);
+
+      release();
+      await process_offline_queue();
+      await process_offline_queue();
+      expect(hoisted.execute_send).toHaveBeenCalledTimes(1);
+      expect(await get_queue()).toHaveLength(0);
+    });
+
+    it("stops before the next message when a hold starts", async () => {
+      let release = () => {};
+
+      hoisted.execute_send.mockImplementationOnce(async () => {
+        release = hold_offline_queue();
+        throw new Error("offline");
+      });
+      store(send_payload(aster_only), {
+        ...send_payload(aster_only),
+        id: "g2",
+      });
+
+      await process_offline_queue();
+      expect(hoisted.execute_send).toHaveBeenCalledTimes(1);
+      await expect_still_queued(["g1", "g2"]);
+
+      release();
+      await process_offline_queue();
+      expect(hoisted.execute_send).toHaveBeenCalledTimes(3);
+      expect(await get_queue()).toHaveLength(0);
     });
 
     it("keeps a decline given while unlocked final after an earlier lock", async () => {

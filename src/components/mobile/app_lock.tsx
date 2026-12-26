@@ -69,7 +69,11 @@ import { delete_app_lock } from "@/services/app_lock_server";
 import { sync_client } from "@/services/sync_client";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
 import { MAIL_EVENTS } from "@/hooks/mail_events";
-import { set_app_network_locked } from "@/services/app_lock_network_gate";
+import {
+  hold_offline_queue,
+  set_app_network_locked,
+} from "@/services/app_lock_network_gate";
+import { on_vault_stored } from "@/services/crypto/memory_key_store";
 import { lock_all_folders } from "@/hooks/use_protected_folder";
 import { ignore_error } from "@/lib/ignore_error";
 import { get_active_translations } from "@/lib/i18n/translations";
@@ -77,6 +81,13 @@ import { ButtonSpinner } from "@/components/ui/spinner";
 import { show_toast } from "@/components/toast/simple_toast";
 
 const LOCK_TIMEOUT_MS = 5 * 60 * 1000;
+const QUEUE_HOLD_LIMIT_MS = 30 * 1000;
+
+function replay_offline_queue(): void {
+  process_offline_queue().catch((caught) =>
+    ignore_error("components/mobile/app_lock:offline_queue", caught),
+  );
+}
 
 export function WebPinOverlay({
   account_id,
@@ -410,6 +421,12 @@ export function AppLock({ children }: { children: React.ReactNode }) {
   const is_authenticated_ref = useRef(false);
   const account_id_ref = useRef("");
   const was_locked_ref = useRef(false);
+  const queue_hold_ref = useRef<(() => void) | null>(null);
+
+  const drop_queue_hold = useCallback(() => {
+    queue_hold_ref.current?.();
+    queue_hold_ref.current = null;
+  }, []);
 
   useEffect(() => {
     const locked_now = is_locked || (is_web_locked && !!account_id);
@@ -421,9 +438,8 @@ export function AppLock({ children }: { children: React.ReactNode }) {
     } else if (was_locked_ref.current) {
       was_locked_ref.current = false;
       set_app_network_locked(false);
-      process_offline_queue().catch((caught) =>
-        ignore_error("components/mobile/app_lock:offline_queue", caught),
-      );
+      drop_queue_hold();
+      replay_offline_queue();
       sync_client
         .connect()
         .catch((caught) =>
@@ -432,12 +448,17 @@ export function AppLock({ children }: { children: React.ReactNode }) {
       invalidate_mail_stats();
       window.dispatchEvent(new CustomEvent(MAIL_EVENTS.MAIL_SOFT_REFRESH));
     }
-  }, [is_locked, is_web_locked, account_id]);
+  }, [is_locked, is_web_locked, account_id, drop_queue_hold]);
 
   useEffect(() => {
     is_authenticated_ref.current = auth?.is_authenticated ?? false;
     account_id_ref.current = auth?.current_account_id ?? "";
   }, [auth?.is_authenticated, auth?.current_account_id]);
+
+  useEffect(
+    () => drop_queue_hold,
+    [auth?.is_authenticated, auth?.current_account_id, drop_queue_hold],
+  );
 
   useEffect(() => {
     if (!auth?.is_authenticated || !account_id) return;
@@ -492,7 +513,11 @@ export function AppLock({ children }: { children: React.ReactNode }) {
       return;
     const unsubscribe = add_app_state_listener((is_active) => {
       if (is_active) {
-        if (Date.now() - last_active >= LOCK_TIMEOUT_MS) set_is_locked(true);
+        if (Date.now() - last_active >= LOCK_TIMEOUT_MS) {
+          was_locked_ref.current = true;
+          set_app_network_locked(true);
+          set_is_locked(true);
+        }
       } else {
         set_last_active(Date.now());
       }
@@ -584,6 +609,42 @@ export function AppLock({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (is_native_platform()) return;
+    const lock_with_queue_held = (id: string) => {
+      drop_queue_hold();
+
+      const release = hold_offline_queue();
+      let stop_watching: (() => void) | null = null;
+      const end_hold = () => {
+        clearTimeout(limit);
+        stop_watching?.();
+        release();
+      };
+      const resume = () => {
+        if (queue_hold_ref.current !== end_hold) return;
+        drop_queue_hold();
+        replay_offline_queue();
+      };
+      const limit = setTimeout(resume, QUEUE_HOLD_LIMIT_MS);
+
+      queue_hold_ref.current = end_hold;
+      lock_server_wrapped_session(id)
+        .then((wiped) => {
+          if (!wiped) {
+            resume();
+
+            return;
+          }
+          clearTimeout(limit);
+          if (queue_hold_ref.current === end_hold) {
+            stop_watching = on_vault_stored(resume);
+          }
+          window.location.reload();
+        })
+        .catch((caught) => {
+          resume();
+          ignore_error("components/mobile/app_lock:lock_session", caught);
+        });
+    };
     const handle_visibility = () => {
       if (document.visibilityState === "hidden") {
         hidden_at_ref.current = Date.now();
@@ -603,9 +664,7 @@ export function AppLock({ children }: { children: React.ReactNode }) {
       if (hidden_for >= LOCK_TIMEOUT_MS) {
         if (is_app_lock_server_wrapped(id)) {
           lock_all_folders();
-          void lock_server_wrapped_session(id).then((wiped) => {
-            if (wiped) window.location.reload();
-          });
+          lock_with_queue_held(id);
 
           return;
         }
@@ -628,7 +687,7 @@ export function AppLock({ children }: { children: React.ReactNode }) {
 
     return () =>
       document.removeEventListener("visibilitychange", handle_visibility);
-  }, []);
+  }, [drop_queue_hold]);
 
   if (is_web_locked && account_id) {
     return (
