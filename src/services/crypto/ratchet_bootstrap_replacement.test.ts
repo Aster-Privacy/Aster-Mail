@@ -4022,6 +4022,7 @@ describe("bootstrap message for an established session", () => {
     restore(receiver_store);
     receiver_vault.data_kek_random = true;
     h.vault = receiver_vault;
+    pin_owner_key();
 
     const sync_key = await get_sync_encryption_key();
 
@@ -4029,6 +4030,9 @@ describe("bootstrap message for an established session", () => {
 
     const older = await stored_session();
 
+    expect(older.state.remote_identity_key).toBe(
+      sender_vault.ratchet_identity_public,
+    );
     older.state.epoch = 7;
     older.state.weak_bootstrap = false;
 
@@ -4058,6 +4062,7 @@ describe("bootstrap message for an established session", () => {
 
     try {
       expect(await receive(restarted, receiver_vault, "m2")).toBe("restarted");
+      expect(is_unauthenticated_plaintext("restarted", "m2")).toBe(false);
       expect(
         adopt.mock.calls.some(
           ([adopted]) => adopted.state.root_key === older.state.root_key,
