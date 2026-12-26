@@ -65,6 +65,7 @@ import { FULLSCREEN_MARGIN } from "@/components/email/hooks/popup_viewer_types";
 import { has_rich_html } from "@/lib/html_sanitizer";
 import { use_preferences } from "@/contexts/preferences_context";
 import { scheduled_body_html } from "@/components/scheduled/scheduled_body_html";
+import { use_lockdown_held } from "@/hooks/use_lockdown_held";
 import { get_email_username } from "@/lib/utils";
 import { SandboxedEmailRenderer } from "@/components/email/sandboxed_email_renderer";
 import { DdgFavicon } from "@/components/compose/ddg_favicon";
@@ -165,6 +166,8 @@ export function ScheduledPopupViewer({
 }: ScheduledPopupViewerProps) {
   const { t } = use_i18n();
   const { preferences } = use_preferences();
+
+  use_lockdown_held();
   const { vault } = use_auth();
   const reduce_motion = use_should_reduce_motion();
   const {

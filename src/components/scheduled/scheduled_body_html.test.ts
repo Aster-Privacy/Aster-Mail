@@ -124,3 +124,25 @@ describe("scheduled message body", () => {
     ).toContain("one &lt; two");
   });
 });
+
+describe("scheduled message body while the account setting is unknown", () => {
+  it("adds remote images only after the setting is known", async () => {
+    const { release_lockdown_hold, start_lockdown_hold } =
+      await import("@/services/lockdown_pending");
+    const render = () =>
+      scheduled_body_html(BODY, {
+        load_remote_images: "always",
+        block_remote_images: true,
+      });
+
+    lockdown.active = false;
+    start_lockdown_hold("account-a");
+    const while_held = render();
+
+    release_lockdown_hold();
+
+    expect(while_held).not.toContain("proxy.example");
+    expect(while_held).toContain("Hello");
+    expect(render()).toContain("proxy.example");
+  });
+});

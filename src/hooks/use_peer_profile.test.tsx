@@ -186,4 +186,23 @@ describe("use_peer_profile", () => {
 
     expect(probe.seen.at(-1)).toMatchObject({ display_name: "Second Peer" });
   });
+
+  it("waits while the account setting is unknown, then loads by itself", async () => {
+    const { release_lockdown_hold, start_lockdown_hold } =
+      await import("@/services/lockdown_pending");
+
+    act(() => start_lockdown_hold("account-a"));
+    const probe = render_probe("waiting@astermail.org");
+
+    expect(profiles.pending).toHaveLength(0);
+
+    act(() => release_lockdown_hold());
+    await act(async () => {
+      for (const answer of profiles.pending.splice(0)) {
+        answer({ display_name: "Waiting Peer" });
+      }
+    });
+
+    expect(probe.seen.at(-1)).toMatchObject({ display_name: "Waiting Peer" });
+  });
 });

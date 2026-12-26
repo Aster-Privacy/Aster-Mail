@@ -97,6 +97,10 @@ import {
   type DeviceEraseSignal,
 } from "@/lib/device_erase_latch";
 import { safe_local_keys, safe_local_remove } from "@/lib/safe_storage";
+import {
+  cancel_lockdown_check,
+  forget_lockdown_values,
+} from "@/services/lockdown_pending";
 import { INVITE_ANSWER_PREFIX } from "@/services/calendar/invite_answers";
 import { clear_preload_cache } from "@/components/email/hooks/preload_cache_store";
 import { clear_billing_cache } from "@/components/settings/billing/billing_cache";
@@ -211,6 +215,7 @@ export function drop_memory_secrets(): void {
   clear_escrow_miss_cache();
   reset_special_offer_status();
   api_client.set_expected_user_id(null);
+  cancel_lockdown_check();
 }
 
 async function clear_local_caches(
@@ -232,6 +237,7 @@ async function clear_local_caches(
       safe_local_remove(key);
     }
   }
+  forget_lockdown_values();
   clear_cache();
   clear_mail_stats();
   await clear_mail_cache();

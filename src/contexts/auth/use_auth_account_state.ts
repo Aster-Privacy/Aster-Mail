@@ -87,6 +87,16 @@ import { republish_identity_with_new_address } from "@/services/pgp_uid_service"
 import { normalize_address_ignoring_dots } from "@/utils/address_dots";
 import { set_lockdown_enabled } from "@/services/lockdown_store";
 import {
+  begin_lockdown_check,
+  hold_unknown_lockdown,
+  settle_interrupted_lockdown_hold,
+} from "@/services/lockdown_check";
+import { use_signed_out_lockdown_release } from "@/hooks/use_lockdown_held";
+import {
+  cancel_lockdown_check,
+  lockdown_change_count,
+} from "@/services/lockdown_pending";
+import {
   store_vault_in_memory,
   get_vault_from_memory,
   clear_vault_from_memory,
@@ -326,6 +336,7 @@ export function use_auth_account_state() {
     async (actual_user_id?: string) => {
       api_client.begin_intentional_logout();
       sync_client.disconnect();
+      cancel_lockdown_check();
       stop_session_timeout();
       clear_vault_from_memory();
 
@@ -519,6 +530,11 @@ export function use_auth_account_state() {
   );
 
   useEffect(watch_unfinished_sign_out, []);
+  use_signed_out_lockdown_release(
+    state.is_loading,
+    state.is_authenticated,
+    state.current_account_id,
+  );
 
   useEffect(() => {
     const init = async () => {
@@ -743,6 +759,7 @@ export function use_auth_account_state() {
             return false;
           }
         };
+        const lockdown_changes_at_start = lockdown_change_count(current.id);
         const verdict = verify_auth_status().catch(() => false);
 
         begin_session_confirmation(current.user.id, verdict);
@@ -774,6 +791,7 @@ export function use_auth_account_state() {
           api_client.clear_auth_data();
           api_client.set_authenticated(false);
           sync_client.disconnect();
+          cancel_lockdown_check();
           await session_keys_restore;
           clear_vault_from_memory();
 
@@ -829,7 +847,11 @@ export function use_auth_account_state() {
         const adopt_server_profile = async (): Promise<User | null> => {
           const cached_info = api_client.get_cached_user_info();
 
-          if (!cached_info) return current.user;
+          if (!cached_info) {
+            begin_lockdown_check(current.id);
+
+            return current.user;
+          }
 
           if (cached_info.user_id !== current.user.id) {
             sync_client.disconnect();
@@ -859,8 +881,13 @@ export function use_auth_account_state() {
 
           await update_account_user(current.id, synced_user);
 
-          if (cached_info.lockdown_mode_enabled !== undefined) {
+          if (
+            typeof cached_info.lockdown_mode_enabled === "boolean" &&
+            lockdown_change_count(current.id) === lockdown_changes_at_start
+          ) {
             set_lockdown_enabled(current.id, cached_info.lockdown_mode_enabled);
+          } else {
+            begin_lockdown_check(current.id);
           }
 
           return synced_user;
@@ -1065,12 +1092,17 @@ export function use_auth_account_state() {
         if (verdict_pending) {
           const held_verdict = api_client.hold_requests_until(verdict);
 
+          hold_unknown_lockdown(current.id);
           set_state(auth_state(current.user));
           emit_auth_ready();
 
           const confirmed = await held_verdict;
 
-          if (confirmed === null) return;
+          if (confirmed === null) {
+            settle_interrupted_lockdown_hold();
+
+            return;
+          }
 
           if (!confirmed) {
             await reject_session();
@@ -1098,6 +1130,7 @@ export function use_auth_account_state() {
       } catch (e) {
         safe_log_error(e);
         sync_client.disconnect();
+        settle_interrupted_lockdown_hold();
         set_state((prev) => ({
           ...prev,
           is_loading: false,
@@ -1112,10 +1145,16 @@ export function use_auth_account_state() {
 
   const backfill_user_profile = useCallback(async (logged_in_user: User) => {
     try {
+      const lockdown_changes_at_start = lockdown_change_count(
+        logged_in_user.id,
+      );
       const response = await get_user_info();
       const info = response?.data;
 
       if (!info) return;
+
+      const lockdown_unchanged =
+        lockdown_change_count(logged_in_user.id) === lockdown_changes_at_start;
 
       api_client.adopt_user_info({
         user_id: info.user_id,
@@ -1124,10 +1163,16 @@ export function use_auth_account_state() {
         display_name: info.display_name,
         profile_color: info.profile_color,
         profile_picture: info.profile_picture,
-        lockdown_mode_enabled: info.lockdown_mode_enabled,
+        ...(lockdown_unchanged && {
+          lockdown_mode_enabled: info.lockdown_mode_enabled,
+        }),
       });
 
-      if (info.lockdown_mode_enabled !== undefined) {
+      if (
+        lockdown_unchanged &&
+        info.user_id === logged_in_user.id &&
+        info.lockdown_mode_enabled !== undefined
+      ) {
         set_lockdown_enabled(logged_in_user.id, info.lockdown_mode_enabled);
       }
 
@@ -1310,6 +1355,7 @@ export function use_auth_account_state() {
           }
 
           api_client.set_authenticated(true);
+          begin_lockdown_check(user.id);
           remember_current_user(user);
           flush_pending_login_enrollment(user.id).catch((caught) =>
             ignore_error("contexts/auth/use_auth_account_state:init", caught),
@@ -1527,6 +1573,7 @@ export function use_auth_account_state() {
           );
         }
         api_client.set_authenticated(true);
+        begin_lockdown_check(user.id);
         flush_pending_login_enrollment(user.id).catch((caught) =>
           ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
         );

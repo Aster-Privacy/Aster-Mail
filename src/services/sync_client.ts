@@ -46,6 +46,10 @@ import {
   LOCKDOWN_CHANGED_EVENT,
 } from "@/services/lockdown_store";
 import {
+  is_lockdown_held,
+  subscribe_lockdown_hold,
+} from "@/services/lockdown_pending";
+import {
   MAIL_EVENTS,
   emit_reactions_changed,
   emit_reaction_received,
@@ -195,6 +199,7 @@ class SyncClient {
   private auth_error_count = 0;
   private last_auth_error = false;
   private reconnect_attempt = 0;
+  private waited_for_setting = false;
   private has_authenticated_before = false;
   private last_catch_up_at = 0;
   private last_definitions_refresh_at = 0;
@@ -209,6 +214,7 @@ class SyncClient {
   private socket_url: string | null = null;
   private observed_route: string | null | undefined = undefined;
   private held_for_suspension = false;
+  private stop_setting_wait: (() => void) | null = null;
 
   private close_socket(): void {
     if (this.socket && this.socket.readyState !== WebSocket.CLOSED) {
@@ -290,6 +296,12 @@ class SyncClient {
       this.pending_connect_reject = null;
     }
 
+    if (is_lockdown_held()) {
+      this.connect_after_setting_known();
+
+      return;
+    }
+
     let ws_url = resolve_sync_socket_url();
 
     if (!ws_url) {
@@ -309,6 +321,12 @@ class SyncClient {
     }
 
     if (!this.should_reconnect || this.socket) {
+      return;
+    }
+
+    if (is_lockdown_held()) {
+      this.connect_after_setting_known();
+
       return;
     }
 
@@ -368,9 +386,12 @@ class SyncClient {
 
         if (data.type === "auth_success") {
           const is_reconnect =
-            this.reconnect_attempt > 0 || this.has_authenticated_before;
+            this.reconnect_attempt > 0 ||
+            this.has_authenticated_before ||
+            this.waited_for_setting;
 
           this.authenticated = true;
+          this.waited_for_setting = false;
           this.has_authenticated_before = true;
           this.auth_error_count = 0;
           this.last_auth_error = false;
@@ -414,6 +435,34 @@ class SyncClient {
         this.schedule_reconnect();
       };
     });
+  }
+
+  private connect_after_setting_known(): void {
+    const account_id = api_client.get_expected_user_id();
+
+    this.waited_for_setting = true;
+    this.cancel_setting_wait();
+    this.stop_setting_wait = subscribe_lockdown_hold(() => {
+      if (is_lockdown_held()) return;
+
+      this.cancel_setting_wait();
+      if (
+        !this.should_reconnect ||
+        !api_client.is_authenticated() ||
+        api_client.get_expected_user_id() !== account_id
+      ) {
+        return;
+      }
+
+      this.connect().catch((caught) =>
+        ignore_error("services/sync_client:setting_known", caught),
+      );
+    });
+  }
+
+  private cancel_setting_wait(): void {
+    this.stop_setting_wait?.();
+    this.stop_setting_wait = null;
   }
 
   private start_heartbeat(): void {
@@ -941,11 +990,13 @@ class SyncClient {
   }
 
   disconnect(): void {
+    this.cancel_setting_wait();
     this.held_for_suspension = false;
     this.should_reconnect = false;
     this.last_auth_error = false;
     this.auth_error_count = 0;
     this.reconnect_attempt = 0;
+    this.waited_for_setting = false;
     this.has_authenticated_before = false;
     this.last_definitions_refresh_at = 0;
     if (this.reconnect_timeout) {
