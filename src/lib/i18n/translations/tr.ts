@@ -2253,7 +2253,7 @@ export const tr = {
     key_trust_unconfirmed_detail:
       "{{email}} için geçerli parmak izi: {{current}}.",
     key_trust_undated_detail:
-      "{{email}} için yeni anahtarın imza tarihi doğrulanamıyor, ancak kaydettiğiniz anahtarın bir imza tarihi var.",
+      "{{email}} için yeni anahtarın imza tarihi doğrulanamıyor, ancak daha önce kaydettiğiniz bir anahtarın imza tarihi vardı.",
     key_trust_unconfirmed_confirm: "Anahtara güven",
     post_quantum_downgrade_title:
       "Beklenen post-kuantum anahtarları olmadan gönderilsin mi?",

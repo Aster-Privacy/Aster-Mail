@@ -2284,7 +2284,7 @@ export const nl = {
     key_trust_unconfirmed_detail:
       "Huidige vingerafdruk van {{email}}: {{current}}.",
     key_trust_undated_detail:
-      "De ondertekeningsdatum van de nieuwe sleutel van {{email}} kan niet worden bevestigd, maar de sleutel die je hebt opgeslagen heeft er wel een.",
+      "De ondertekeningsdatum van de nieuwe sleutel van {{email}} kan niet worden bevestigd, maar een sleutel die je eerder hebt opgeslagen had er wel een.",
     key_trust_unconfirmed_confirm: "Sleutel vertrouwen",
     post_quantum_downgrade_title:
       "Verzenden zonder de verwachte post-quantumsleutels?",

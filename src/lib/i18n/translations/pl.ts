@@ -2314,7 +2314,7 @@ export const pl = {
     key_trust_unconfirmed_detail:
       "Bieżący odcisk klucza dla {{email}}: {{current}}.",
     key_trust_undated_detail:
-      "Nie można potwierdzić daty podpisania nowego klucza dla {{email}}, ale zapisany przez Ciebie klucz ma taką datę.",
+      "Nie można potwierdzić daty podpisania nowego klucza dla {{email}}, ale klucz zapisany przez Ciebie wcześniej miał taką datę.",
     key_trust_unconfirmed_confirm: "Zaufaj kluczowi",
     post_quantum_downgrade_title:
       "Wysłać bez oczekiwanych kluczy postkwantowych?",

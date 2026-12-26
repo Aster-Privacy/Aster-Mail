@@ -2303,7 +2303,7 @@ export const ja = {
     key_trust_unconfirmed_detail:
       "{{email}} の現在のフィンガープリント: {{current}}。",
     key_trust_undated_detail:
-      "{{email}} の新しい鍵の署名日は確認できませんが、保存済みの鍵には署名日があります。",
+      "{{email}} の新しい鍵の署名日は確認できませんが、以前に保存した鍵には署名日がありました。",
     key_trust_unconfirmed_confirm: "鍵を信頼する",
     post_quantum_downgrade_title:
       "想定される耐量子鍵がない状態で送信しますか。",

@@ -1190,7 +1190,7 @@ const common_id_additional = {
   key_trust_unconfirmed_detail:
     "Sidik jari kunci saat ini untuk {{email}}: {{current}}.",
   key_trust_undated_detail:
-    "Tanggal penandatanganan kunci baru untuk {{email}} tidak dapat dikonfirmasi, tetapi kunci yang Anda simpan memilikinya.",
+    "Tanggal penandatanganan kunci baru untuk {{email}} tidak dapat dikonfirmasi, tetapi kunci yang Anda simpan sebelumnya memilikinya.",
   key_trust_unconfirmed_confirm: "Percayai kunci",
   post_quantum_downgrade_title:
     "Kirim tanpa kunci pascakuantum yang diharapkan?",

@@ -2291,7 +2291,7 @@ export const ru = {
     key_trust_unconfirmed_detail:
       "Текущий отпечаток для {{email}}: {{current}}.",
     key_trust_undated_detail:
-      "Дату подписи нового ключа для {{email}} не удается подтвердить, а у сохраненного вами ключа она есть.",
+      "Дату подписи нового ключа для {{email}} не удается подтвердить, а у ключа, сохраненного вами ранее, она была.",
     key_trust_unconfirmed_confirm: "Доверять ключу",
     post_quantum_downgrade_title:
       "Отправить без ожидаемых постквантовых ключей?",

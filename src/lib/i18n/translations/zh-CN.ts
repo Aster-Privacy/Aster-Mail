@@ -2115,7 +2115,7 @@ export const zh_CN = {
       "此设备尚未确认 {{recipients}} 的加密密钥。继续之前，请通过其他方式与对方核对指纹。",
     key_trust_unconfirmed_detail: "{{email}} 的当前指纹：{{current}}。",
     key_trust_undated_detail:
-      "无法确认 {{email}} 的新密钥的签名日期，但你保存的密钥有签名日期。",
+      "无法确认 {{email}} 的新密钥的签名日期，但你之前保存的密钥有签名日期。",
     key_trust_unconfirmed_confirm: "信任密钥",
     post_quantum_downgrade_title: "要在缺少预期的后量子密钥的情况下发送吗？",
     post_quantum_downgrade_message:

@@ -2285,7 +2285,7 @@ export const ko = {
       "이 기기에서 {{recipients}}의 암호화 키를 아직 확인하지 않았습니다. 계속하기 전에 다른 방법으로 상대방과 지문을 비교하세요.",
     key_trust_unconfirmed_detail: "{{email}}의 현재 지문: {{current}}.",
     key_trust_undated_detail:
-      "{{email}}의 새 키는 서명 날짜를 확인할 수 없지만, 저장한 키에는 서명 날짜가 있습니다.",
+      "{{email}}의 새 키는 서명 날짜를 확인할 수 없지만, 이전에 저장한 키에는 서명 날짜가 있었습니다.",
     key_trust_unconfirmed_confirm: "키 신뢰",
     post_quantum_downgrade_title: "예상된 양자 내성 키 없이 보낼까요?",
     post_quantum_downgrade_message:
