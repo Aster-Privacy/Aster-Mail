@@ -31,6 +31,7 @@ const RETIRED_STORAGE_KEYS = RETIRED_ICON_CACHE_STORAGE_KEYS;
 const OK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const FAIL_TTL_MS = 6 * 60 * 60 * 1000;
 const MIN_FAIL_TTL_MS = 60 * 1000;
+const DEFAULT_FAIL_TTL_MS = 5 * 60 * 1000;
 
 interface StoredEntry {
   status: "ok" | "fail";
@@ -148,7 +149,10 @@ export function mark_icon_ok(domain: string): void {
 
 export function mark_icon_failed(domain: string, ttl_ms?: number): void {
   if (is_icon_failed(domain)) return;
-  const ttl = Math.min(Math.max(ttl_ms ?? FAIL_TTL_MS, MIN_FAIL_TTL_MS), FAIL_TTL_MS);
+  const ttl = Math.min(
+    Math.max(ttl_ms ?? DEFAULT_FAIL_TTL_MS, MIN_FAIL_TTL_MS),
+    FAIL_TTL_MS,
+  );
 
   memory_cache.set(domain, { status: "fail", ts: Date.now(), ttl });
   schedule_flush();

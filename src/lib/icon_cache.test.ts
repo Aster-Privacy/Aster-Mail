@@ -61,6 +61,16 @@ describe("icon cache", () => {
     expect(cache.is_icon_failed("shop.example")).toBe(false);
   });
 
+  it("retries a logo that failed without a server time after a few minutes", async () => {
+    const cache = await load_icon_cache();
+
+    cache.mark_icon_failed("shop.example");
+    expect(cache.is_icon_failed("shop.example")).toBe(true);
+    vi.advanceTimersByTime(6 * 60 * 1000);
+
+    expect(cache.is_icon_failed("shop.example")).toBe(false);
+  });
+
   it("forgets every sender domain when it is cleared", async () => {
     localStorage.setItem(
       RETIRED,
