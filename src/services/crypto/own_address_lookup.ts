@@ -26,6 +26,7 @@ import {
   own_custom_domain,
 } from "./own_address_form";
 import {
+  released_own_addresses,
   remember_own_addresses,
   remembered_own_addresses,
   reset_remembered_own_addresses,
@@ -96,6 +97,7 @@ interface LoadTarget {
   started: number;
   keys: OwnAddressProofKeys | null;
   held: Set<string>;
+  released: Set<string>;
   proven: Set<string>;
   unproven: Set<string>;
   guarded_domains: Set<string>;
@@ -287,7 +289,8 @@ async function sort_listed(
   const keys = target.keys;
   const proof = keys ? await proves(keys) : false;
   const held = target.held.has(form);
-  const opened = proof && !held && keys && seal ? await seal(keys) : false;
+  const listed_as_new = proof && !held && !target.released.has(form);
+  const opened = listed_as_new && keys && seal ? await seal(keys) : false;
   const proven = proof && (held || opened);
 
   if (proven) {
@@ -512,6 +515,7 @@ async function load_snapshot(
       ...vault_own_addresses(account_id),
       ...((await remembered_own_addresses(account_id)) ?? []),
     ]),
+    released: await released_own_addresses(account_id),
     proven: new Set(),
     unproven: new Set(),
     guarded_domains: new Set(),

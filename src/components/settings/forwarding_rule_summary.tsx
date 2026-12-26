@@ -81,17 +81,11 @@ export function ForwardingRuleSummary({
   const { t } = use_i18n();
   const scope = stored_scope(rule);
 
-  if (scope.kind === "unreadable") {
-    return (
-      <p className={className}>
-        {t("settings.forwarding_conditions_unreadable")}
-      </p>
-    );
-  }
-
   let text = <>{t("settings.all_emails_filter")}</>;
 
-  if (scope.kind === "newer") {
+  if (scope.kind === "unreadable") {
+    text = <>{t("settings.forwarding_conditions_unreadable")}</>;
+  } else if (scope.kind === "newer") {
     text = <>{t("settings.forwarding_conditions_newer")}</>;
   } else if (scope.kind === "filter") {
     text = scope.conditions.some(uses_source) ? (
@@ -105,7 +99,7 @@ export function ForwardingRuleSummary({
     <p className={`${className} break-words`}>
       <bdi
         className={
-          scope.kind === "newer"
+          scope.kind === "newer" || scope.kind === "unreadable"
             ? undefined
             : "line-clamp-2 [display:-webkit-inline-box]! max-w-full align-bottom"
         }

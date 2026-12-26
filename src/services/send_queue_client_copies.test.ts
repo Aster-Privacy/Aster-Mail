@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   queue_email: vi.fn(),
@@ -97,7 +97,7 @@ vi.mock("./undo_send_manager", () => ({
   undo_send_manager: { queue_email: h.queue_email },
 }));
 
-import { queue_email_to_server } from "./send_queue";
+import { queue_email_to_server, send_email_with_undo } from "./send_queue";
 import { execute_send } from "./send_queue_execute";
 import { create_sent_envelope } from "./send_queue_envelope";
 import { encrypt_with_private_bcc } from "./send_private_bcc";
@@ -369,6 +369,21 @@ describe("execute_send outside copies", () => {
     expect(h.send_simple).not.toHaveBeenCalled();
   });
 
+  it("refuses an expiring message to a recipient shown as encrypted", async () => {
+    await expect(
+      execute_send(
+        queued({
+          expires_at: "2030-01-01T00:00:00Z",
+          pgp_recipients: ["pal@example.com"],
+        }),
+      ),
+    ).rejects.toMatchObject({
+      message: get_active_translations().common.expiry_no_pgp,
+    });
+
+    expect(h.send_simple).not.toHaveBeenCalled();
+  });
+
   it("still sends an expiring message to Aster recipients under required encryption", async () => {
     vi.mocked(encrypt_with_private_bcc).mockResolvedValueOnce({
       encrypted_body: "sealed",
@@ -589,6 +604,165 @@ describe("queue_email_to_server expiring messages", () => {
       get_active_translations().common.expiry_no_pgp,
     );
     expect(h.queue_email).not.toHaveBeenCalled();
+  });
+
+  it("refuses an expiring message to a recipient shown as encrypted", async () => {
+    const on_error = vi.fn();
+    const on_error_code = vi.fn();
+
+    const result = await queue_email_to_server(
+      {
+        to: ["pal@example.com"],
+        subject: "s",
+        body: "b",
+        expires_at: "2030-01-01T00:00:00Z",
+        pgp_recipients: ["pal@example.com"],
+      },
+      5,
+      { on_error, on_error_code },
+    );
+
+    expect(result).toBeNull();
+    expect(on_error).toHaveBeenCalledWith(
+      get_active_translations().common.expiry_no_pgp,
+    );
+    expect(on_error_code).toHaveBeenCalledWith("expiry_without_encryption");
+    expect(h.queue_email).not.toHaveBeenCalled();
+  });
+});
+
+describe("messages with a passed expiration time", () => {
+  const now = Date.now();
+  const passed = new Date(now - 60_000).toISOString();
+  const soon = new Date(now + 60_000).toISOString();
+  const envelope = {
+    encrypted_envelope: "env",
+    envelope_nonce: "nonce",
+    folder_token: "folder",
+  };
+
+  function message(expires_at?: string) {
+    return { to: ["pal@example.com"], subject: "s", body: "b", expires_at };
+  }
+
+  function queued(expires_at?: string) {
+    return {
+      ...message(expires_at),
+      id: "local-1",
+      scheduled_time: 0,
+      timeout_id: 0,
+      callbacks: { on_complete: () => {}, on_cancel: () => {} },
+    } as never;
+  }
+
+  function pass_expiry() {
+    vi.spyOn(Date, "now").mockReturnValue(now + 120_000);
+
+    return envelope;
+  }
+
+  beforeEach(() => {
+    h.queue_email.mockReset();
+    h.queue_email.mockResolvedValue({ queue_id: "q1" });
+    h.send_simple.mockReset();
+    h.send_simple.mockResolvedValue({
+      data: { success: true, mail_item_id: "m1" },
+    });
+    h.build_copies.mockReset();
+    h.seal_attachments.mockReset();
+    h.seal_attachments.mockResolvedValue([]);
+    h.signed_payload.mockReset();
+    h.signed_payload.mockResolvedValue({
+      signed_mime: "bWltZQ==",
+      signed_mime_signature: "sig",
+      signed_mime_micalg: "pgp-sha512",
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.mocked(create_sent_envelope).mockResolvedValue(envelope as never);
+    vi.mocked(create_queued_sent_envelope).mockResolvedValue(envelope as never);
+  });
+
+  it("aren't queued on the server", async () => {
+    const on_error = vi.fn();
+    const on_error_code = vi.fn();
+
+    expect(
+      await queue_email_to_server(message(passed), 5, {
+        on_error,
+        on_error_code,
+      }),
+    ).toBeNull();
+    expect(h.queue_email).not.toHaveBeenCalled();
+    expect(on_error).toHaveBeenCalledExactlyOnceWith(
+      get_active_translations().common.message_expiry_passed,
+    );
+    expect(on_error_code).toHaveBeenCalledExactlyOnceWith("expiry_passed");
+  });
+
+  it("aren't queued when the time passes during preparation", async () => {
+    const on_error_code = vi.fn();
+
+    vi.mocked(create_queued_sent_envelope).mockImplementationOnce(
+      async () => pass_expiry() as never,
+    );
+
+    expect(
+      await queue_email_to_server(message(soon), 5, { on_error_code }),
+    ).toBeNull();
+    expect(h.queue_email).not.toHaveBeenCalled();
+    expect(on_error_code).toHaveBeenCalledExactlyOnceWith("expiry_passed");
+  });
+
+  it("aren't queued when the time passes before the delay ends", async () => {
+    const on_error_code = vi.fn();
+    const during_delay = new Date(Date.now() + 10_000).toISOString();
+
+    expect(
+      await queue_email_to_server(message(during_delay), 30, { on_error_code }),
+    ).toBeNull();
+    expect(h.queue_email).not.toHaveBeenCalled();
+    expect(on_error_code).toHaveBeenCalledExactlyOnceWith("expiry_passed");
+  });
+
+  it("don't fall back to the local queue", async () => {
+    const on_error = vi.fn();
+
+    expect(
+      await send_email_with_undo({ ...message(passed), on_error }, 5),
+    ).toBeNull();
+    expect(on_error).toHaveBeenCalledTimes(1);
+  });
+
+  it("aren't sent directly", async () => {
+    await expect(execute_send(queued(passed))).rejects.toMatchObject({
+      code: "expiry_passed",
+    });
+    expect(h.send_simple).not.toHaveBeenCalled();
+  });
+
+  it("aren't sent directly when the time passes during preparation", async () => {
+    vi.mocked(create_sent_envelope).mockImplementationOnce(
+      async () => pass_expiry() as never,
+    );
+
+    await expect(execute_send(queued(soon))).rejects.toMatchObject({
+      code: "expiry_passed",
+    });
+    expect(h.send_simple).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a later expiration time", soon],
+    ["no expiration time", undefined],
+  ])("doesn't stop a message with %s", async (_name, expires_at) => {
+    await queue_email_to_server(message(expires_at), 5);
+    await execute_send(queued(expires_at));
+
+    expect(h.queue_email).toHaveBeenCalledTimes(1);
+    expect(h.send_simple).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -60,11 +60,10 @@ function answer_of(response: ServerResponse | null | undefined): Answer {
   if (!response) return "unknown";
   if (!response.error) return "ok";
   if (response.status === 401) return "refused";
-  if (response.status === 403) {
-    return response.server_code === "CSRF_INVALID" ? "refused" : "gone";
-  }
+  if (response.status !== 403 && response.status !== 404) return "unknown";
+  if (response.server_code === "CSRF_INVALID") return "refused";
 
-  return response.status === 404 ? "gone" : "unknown";
+  return response.server_code ? "gone" : "unknown";
 }
 
 async function load_kept_ids(): Promise<Set<string> | null> {

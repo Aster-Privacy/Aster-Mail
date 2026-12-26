@@ -36,6 +36,7 @@ import {
   is_sending_limited_text,
 } from "@/services/sending_state";
 import { use_translation } from "@/lib/i18n";
+import type { SendErrorCode } from "@/services/send_queue_types";
 import {
   use_toast_position,
   type ToastPosition,
@@ -55,6 +56,7 @@ export {
 } from "@aster/ui";
 
 const OFFLINE_FAILURE_TOAST_MS = 8000;
+const OFFLINE_DRAFT_TOAST_MS = 15 * 60_000;
 const STORAGE_KEY_PENDING_TOAST_MS = 10000;
 
 export function show_toast(
@@ -81,12 +83,43 @@ export function SimpleToast({ position }: SimpleToastProps) {
 
   useEffect(() => {
     const on_queue_failure = (event: Event) => {
-      const detail = (event as CustomEvent<{ action?: { type?: string } }>)
-        .detail;
-      const message =
-        detail?.action?.type === "send_email"
+      const detail = (
+        event as CustomEvent<{
+          action?: { type?: string };
+          reason?: string;
+          in_drafts?: boolean;
+          code?: SendErrorCode;
+        }>
+      ).detail;
+      const is_send = detail?.action?.type === "send_email";
+
+      if (is_send && detail.in_drafts) {
+        const explanation =
+          detail.code === "expiry_passed"
+            ? t("common.offline_send_expired_in_drafts")
+            : t("common.offline_send_in_drafts");
+
+        show_toast(
+          `${t("common.offline_send_failed")} ${explanation}`,
+          "error",
+          OFFLINE_DRAFT_TOAST_MS,
+        );
+
+        return;
+      }
+
+      const reason =
+        is_send && detail.reason && !is_sending_limited_text(detail.reason)
+          ? detail.reason
+          : null;
+      const message = [
+        is_send
           ? t("common.offline_send_failed")
-          : t("common.offline_change_failed");
+          : t("common.offline_change_failed"),
+        reason,
+      ]
+        .filter(Boolean)
+        .join(" ");
 
       show_toast(message, "error", OFFLINE_FAILURE_TOAST_MS, {
         label: t("common.retry"),

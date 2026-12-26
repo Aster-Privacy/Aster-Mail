@@ -1136,6 +1136,24 @@ export const fr = {
       "L'envoi programmé n'est pas disponible pour les comptes connectés. Envoie ce message maintenant ou choisis une adresse Aster.",
     connected_account_no_protection:
       "Les comptes connectés ne peuvent pas envoyer d'e-mails chiffrés, protégés par mot de passe ou avec expiration. Pour envoyer ce message, choisis une adresse Aster ou désactive ces options.",
+    message_expiry_passed:
+      "L’heure d’expiration de ce message est dépassée. Choisissez une nouvelle heure ou retirez-la, puis renvoyez le message.",
+    draft_options_need_upgrade:
+      "Votre forfait n’inclut pas l’expiration ou le mot de passe définis pour ce brouillon. Avant l’envoi, passez à un forfait supérieur ou retirez-les.",
+    reply_password_unsupported:
+      "Les réponses rapides ne prennent pas en charge les mots de passe. Pour conserver le mot de passe, ouvrez cette réponse depuis les brouillons. Pour l’envoyer ici, retirez le mot de passe.",
+    quick_reply_options_unsupported:
+      "Les réponses rapides ne prennent en charge ni les mots de passe ni l’expiration. Pour les conserver, ouvrez cette réponse depuis les brouillons et envoyez-la à partir de là.",
+    draft_options_missing:
+      "Le mot de passe ou l’expiration de ce brouillon n’est plus défini. Le brouillon a été modifié sur un autre appareil ou dans une ancienne version de l’application. Vérifiez ces options avant l’envoi.",
+    draft_options_send_title: "Envoyer sans ces options ?",
+    draft_options_send_both:
+      "Ce brouillon a été enregistré avec un mot de passe et une date d’expiration, mais ils ne figurent pas dans cette copie. Pour les conserver, annulez et définissez-les à nouveau.",
+    draft_options_send_password:
+      "Ce brouillon a été enregistré avec un mot de passe, mais il ne figure pas dans cette copie. Pour le conserver, annulez et définissez-le à nouveau.",
+    draft_options_send_expiry:
+      "Ce brouillon a été enregistré avec une date d’expiration, mais elle ne figure pas dans cette copie. Pour la conserver, annulez et définissez-la à nouveau.",
+    draft_options_send_confirm: "Envoyer sans options",
     scheduled_no_expiry:
       "Les messages programmés ne prennent pas encore en charge l’expiration. Envoyez-le maintenant ou retirez l’expiration pour le programmer.",
     scheduled_too_far_ahead:
@@ -1358,6 +1376,10 @@ export const fr = {
       "Aster Mail n'a pas pu terminer la mise à jour de la clé qui protège vos données enregistrées. Vos modifications sont toujours enregistrées, et Aster Mail continue d'essayer en arrière-plan.",
     offline_send_failed:
       "Un message que vous avez écrit hors ligne n’a pas pu être envoyé.",
+    offline_send_in_drafts:
+      "Les e-mails vers des adresses externes ne peuvent pas à la fois expirer et utiliser le chiffrement PGP. Cet e-mail est de retour dans les Brouillons, mais son expiration et votre choix de chiffrement n'ont pas été conservés. Avant de l'envoyer, vérifiez ces deux réglages.",
+    offline_send_expired_in_drafts:
+      "L'heure d'expiration de cet e-mail est passée. L'e-mail est de retour dans les Brouillons, mais son heure d'expiration et son éventuel mot de passe n'ont pas été conservés. Avant de l'envoyer, définissez-les à nouveau.",
     offline_email_queued:
       "Vous êtes hors ligne. Ce message sera envoyé dès que vous serez reconnecté.",
     failed_to_queue_offline:
