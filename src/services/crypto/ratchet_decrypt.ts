@@ -127,6 +127,7 @@ import {
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
+import { capture_session_owner } from "./ratchet_session_owner";
 import { fresh_write_token } from "./ratchet_state_revision";
 import {
   open_held_session,
@@ -1615,6 +1616,7 @@ async function open_ratchet_for_recipient(
   }
 
   const conversation_id = await derive_conversation_id(our_email, sender_email);
+  const owner = await capture_session_owner();
 
   const may_bootstrap_again = !!data.ephemeral_key && !repeated;
 
@@ -1869,7 +1871,7 @@ async function open_ratchet_for_recipient(
           promoted: archived_snapshot,
           promotion,
         });
-        await save_ratchet_state(ratchet!, promotion);
+        await save_ratchet_state(ratchet!, promotion, owner);
       } else {
         await archive_ratchet_state(archived_snapshot);
       }
@@ -2204,7 +2206,7 @@ async function open_ratchet_for_recipient(
     await archive_ratchet_state(loaded_snapshot);
   }
 
-  await save_ratchet_state(ratchet);
+  await save_ratchet_state(ratchet, null, owner);
 
   if (ratchet_origin === "bootstrap") {
     await discard_opening_one_time_prekey(data, bootstrap_seen.claim);

@@ -221,7 +221,7 @@ describe("sync_all_ratchet_states with listed states", () => {
       "send-ahead",
     );
     expect(local.mark_synced).toHaveBeenCalledTimes(1);
-    expect(mock_save).toHaveBeenCalledWith(local);
+    expect(mock_save).toHaveBeenCalledWith(local, null, "user-1");
     expect(result.synced).toEqual(["conv-a"]);
   });
 

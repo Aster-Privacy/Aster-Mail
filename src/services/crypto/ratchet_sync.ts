@@ -25,6 +25,10 @@ import {
   RatchetArchiveUnavailableError,
 } from "./ratchet_merge_archive";
 import { save_ratchet_state, load_ratchet_state } from "./ratchet_state_store";
+import {
+  assert_session_owner,
+  capture_session_owner,
+} from "./ratchet_session_owner";
 import { DoubleRatchet, type SerializedState } from "./double_ratchet";
 import { without_local_marks } from "./ratchet_receive_floor";
 import {
@@ -732,8 +736,21 @@ async function absorb_or_refuse_overwrite(
   if (outcome === "unreadable") throw new RatchetStateUnreadableError();
 
   if (outcome === "absorbed") {
-    await save_ratchet_state(ratchet).catch(() => undefined);
+    await save_ratchet_state(ratchet, null, encryption_key.user_id).catch(
+      () => undefined,
+    );
   }
+}
+
+async function assert_upload_owner(
+  ratchet: DoubleRatchet,
+  sync_key: RatchetSyncKey,
+): Promise<void> {
+  assert_session_owner(
+    await capture_session_owner(),
+    ratchet,
+    sync_key.user_id,
+  );
 }
 
 async function do_sync(
@@ -762,6 +779,8 @@ async function do_sync(
 
       if (lookup.kind === "not_found") {
         const sealed = await seal_state_for_server(ratchet, encryption_key);
+        await assert_upload_owner(ratchet, encryption_key);
+
         const response = await post_state(
           conversation_id_b64,
           sealed.encrypted_state,
@@ -800,6 +819,8 @@ async function do_sync(
     }
 
     const sealed = await seal_state_for_server(ratchet, encryption_key);
+    await assert_upload_owner(ratchet, encryption_key);
+
     const put_response = await put_state(
       conversation_id_b64,
       sealed.encrypted_state,
@@ -1240,7 +1261,7 @@ async function sync_one_conversation(
 
     if (loaded) {
       loaded.ratchet.mark_synced();
-      await save_ratchet_state(loaded.ratchet);
+      await save_ratchet_state(loaded.ratchet, null, encryption_key.user_id);
       result.synced.push(conversation_id);
     }
 
@@ -1250,7 +1271,7 @@ async function sync_one_conversation(
   if (!server_info) {
     await sync_ratchet_to_server(local_ratchet, encryption_key);
     local_ratchet.mark_synced();
-    await save_ratchet_state(local_ratchet);
+    await save_ratchet_state(local_ratchet, null, encryption_key.user_id);
     result.synced.push(conversation_id);
   } else if (local_ratchet.is_dirty_since_sync()) {
     try {
@@ -1266,7 +1287,7 @@ async function sync_one_conversation(
         server_info.version,
       );
       local_ratchet.mark_synced();
-      await save_ratchet_state(local_ratchet);
+      await save_ratchet_state(local_ratchet, null, encryption_key.user_id);
       result.synced.push(conversation_id);
     } catch {
       result.conflicts.push(conversation_id);
@@ -1280,7 +1301,7 @@ async function sync_one_conversation(
 
     if (absorbed) {
       absorbed.mark_synced();
-      await save_ratchet_state(absorbed);
+      await save_ratchet_state(absorbed, null, encryption_key.user_id);
       result.synced.push(conversation_id);
     }
   }

@@ -84,6 +84,7 @@ import {
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
+import { capture_session_owner } from "./ratchet_session_owner";
 import { sync_ratchet_to_server } from "./ratchet_sync";
 import { throw_if_send_must_fail_closed } from "./ratchet_send_failure";
 import {
@@ -573,6 +574,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       return null;
     }
 
+    const owner = await capture_session_owner();
     const stored_ratchet = await load_ratchet_state(conversation_id);
     let ratchet = stored_ratchet;
 
@@ -941,7 +943,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
     }
 
     state_committed = true;
-    await save_ratchet_state(ratchet);
+    await save_ratchet_state(ratchet, null, owner);
 
     let recovery: RecoveryLaneData | undefined;
     const lane_message_key = array_to_base64_bytes(message_key);

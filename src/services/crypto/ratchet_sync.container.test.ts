@@ -636,7 +636,7 @@ describe("synced ratchet state container", () => {
       expect(merged.state.recv_message_number).toBe(2);
       expect(merged.state.updated_at).toBe(200);
       expect(local.mark_synced).toHaveBeenCalledTimes(1);
-      expect(mock_save).toHaveBeenCalledWith(local);
+      expect(mock_save).toHaveBeenCalledWith(local, null, "user-1");
       expect(floors.get(CONV)).toBe(FAR_FUTURE + 5);
     });
 

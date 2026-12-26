@@ -27,6 +27,10 @@ import { has_vault_in_memory } from "./memory_key_store";
 import { load_storage_write_key_bytes } from "./storage_write_key";
 import { DoubleRatchet, type SerializedState } from "./double_ratchet";
 import {
+  assert_session_owner,
+  bind_session_owner,
+} from "./ratchet_session_owner";
+import {
   RATCHET_STATE_PREFIX,
   delete_scoped_entries,
   scoped_delete,
@@ -162,10 +166,15 @@ async function stored_archive_reached_chains(
 export async function save_ratchet_state(
   ratchet: DoubleRatchet,
   promotion: string | null = null,
+  owner: string | null = null,
 ): Promise<void> {
   const serialized = await ratchet.serialize();
   const storage_key = await get_storage_encryption_key();
   const uid = await current_account_uid();
+
+  assert_session_owner(uid, ratchet, owner);
+  bind_session_owner(ratchet, owner ?? uid);
+
   const written: {
     stamp?: RatchetWriteStamp;
     replaced?: StoredRatchetState | null;
@@ -454,6 +463,7 @@ export async function load_ratchet_state(
     );
 
     remember_stamp(ratchet, stored_stamp(state));
+    bind_session_owner(ratchet, uid);
     if (archived_chains?.length) {
       ratchet.learn_reached_chains(archived_chains);
     }
