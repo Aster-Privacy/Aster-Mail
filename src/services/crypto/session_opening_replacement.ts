@@ -53,25 +53,35 @@ function loaded_vault_is_current(uid: string, vault: LoadedVault): boolean {
   );
 }
 
-export async function replace_unopenable_opening_record(
+export async function replace_unopenable_entry(
+  prefix: string,
   slot: ContactSlot,
-  owner: string | null,
-): Promise<SessionOpeningRecord | null> {
+  value: unknown,
+): Promise<boolean> {
   const { uid } = slot;
 
-  if (uid === null || uid !== owner) return null;
+  if (uid === null) return false;
 
   const vault = get_vault_from_memory();
   const still_allowed = (): boolean => loaded_vault_is_current(uid, vault);
 
-  if (!still_allowed()) return null;
+  return (
+    still_allowed() &&
+    replace_unopenable_contact_entry(prefix, slot, value, still_allowed)
+  );
+}
+
+export async function replace_unopenable_opening_record(
+  slot: ContactSlot,
+  owner: string | null,
+): Promise<SessionOpeningRecord | null> {
+  if (slot.uid !== owner) return null;
 
   const incomplete: SessionOpeningRecord = { f: 1, e: [] };
-  const replaced = await replace_unopenable_contact_entry(
+  const replaced = await replace_unopenable_entry(
     SESSION_OPENED_PREFIX,
     slot,
     incomplete,
-    still_allowed,
   );
 
   return replaced ? incomplete : null;

@@ -30,6 +30,7 @@ vi.mock(
 
 const h = vi.hoisted(() => ({
   vault: null as unknown,
+  account: null as string | null,
   bundle: null as unknown,
   next_bundle: null as unknown,
   identity: null as unknown,
@@ -76,6 +77,17 @@ vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
     };
   },
 }));
+
+vi.mock("@/services/account_manager", async (import_original) => {
+  const actual =
+    await import_original<typeof import("@/services/account_manager")>();
+
+  return {
+    ...actual,
+    get_current_account_id: async () =>
+      h.account ?? actual.get_current_account_id(),
+  };
+});
 
 vi.mock("@/services/api/keys", async (import_original) => ({
   ...(await import_original<typeof import("@/services/api/keys")>()),
@@ -131,11 +143,8 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_stored: () => () => {},
   get_vault_account_epoch: () => 0,
   get_vault_owner_id: () => "user-1",
-  get_vault_from_memory: () =>
-    h.vault && {
-      data_kek: btoa(String.fromCharCode(...new Uint8Array(32).fill(7))),
-      ...(h.vault as object),
-    },
+  get_vault_from_memory: () => h.vault,
+  are_storage_keys_settled: () => true,
   get_passphrase_from_memory: () => null,
   get_passphrase_bytes: () => null,
   get_derived_encryption_key: () => new Uint8Array(32).fill(7),
@@ -190,22 +199,32 @@ vi.mock("@/services/api/client", () => ({
 }));
 
 import { base64_to_array } from "@/services/crypto/base64";
+import { compute_hash } from "@/services/crypto/key_manager_core";
 import {
   derive_bundle_signing_key,
   sign_one_time_prekey,
   type BundleSigningKey,
 } from "@/services/crypto/handshake_keys/bundle_signing";
 import { judge_one_time_prekey_offer } from "@/services/crypto/one_time_prekey_watch";
-import { check_and_pin_identity } from "@/services/crypto/ratchet_identity_pin";
+import {
+  check_and_pin_identity,
+  lookup_identity_pin_record,
+  trust_recipient_keys,
+} from "@/services/crypto/ratchet_identity_pin";
 import {
   generate_ratchet_keys,
   encrypt_for_ratchet_recipient,
 } from "@/services/crypto/ratchet_manager";
-import { is_authenticated_post_quantum_recipient_data } from "@/services/crypto/ratchet_types";
+import {
+  RecipientPinUnreadableError,
+  is_authenticated_post_quantum_recipient_data,
+} from "@/services/crypto/ratchet_types";
 import {
   clear_ratchet_verification_status,
   get_peer_identity_event,
 } from "@/services/crypto/ratchet_verification_status";
+import { IDENTITY_PIN_PREFIX } from "@/services/crypto/storage_key_names";
+import { pin_vault_generation } from "@/services/crypto/vault_generation";
 
 const SENDER = "sender@astermail.org";
 const RECIPIENT = "recipient@astermail.org";
@@ -312,6 +331,7 @@ let other_keys: KeyMaterial;
 let identity_pq: string;
 
 beforeEach(async () => {
+  h.account = null;
   h.bundle = null;
   h.next_bundle = null;
   h.identity = null;
@@ -329,7 +349,7 @@ beforeEach(async () => {
   other_keys = await key_material(await make_vault());
   identity_pq = to_base64(ml_kem768.keygen().publicKey);
   h.owner_signed_key = own_keys.signing_key.public_key;
-  h.vault = sender;
+  h.vault = { data_kek: to_base64(new Uint8Array(32).fill(7)), ...sender };
 });
 
 describe("account signature on a served bundle", () => {
@@ -455,6 +475,40 @@ describe("second send to a contact with a one-time post-quantum key", () => {
       expect(h.fetched).toBe(1);
     },
   );
+
+  it("sends again once the user trusts the key of a contact whose saved entry cannot be opened", async () => {
+    const key = recipient.ratchet_identity_public!;
+    const vault = {
+      ...(h.vault as EncryptedVault),
+      previous_keys: ["earlier"],
+    };
+
+    h.account = "user-1";
+    h.vault = vault;
+    pin_vault_generation("user-1", vault);
+    h.bundle = bundle_for(recipient, 5, own_keys);
+    h.identity = published_identity();
+    expect(await send()).not.toBeNull();
+
+    const pins = [...h.store.keys()].filter((name) =>
+      name.startsWith(IDENTITY_PIN_PREFIX),
+    );
+
+    expect(pins).toHaveLength(1);
+    h.store.set(pins[0], null);
+    await expect(send()).rejects.toBeInstanceOf(RecipientPinUnreadableError);
+    expect(h.store.get(pins[0])).toBeNull();
+
+    await expect(
+      trust_recipient_keys(RECIPIENT, key, null, null, false, true),
+    ).resolves.toBe("trusted");
+    expect(await send()).not.toBeNull();
+    expect(await lookup_identity_pin_record(RECIPIENT)).toMatchObject({
+      fingerprint: await compute_hash(base64_to_array(key)),
+      verified: false,
+      conflict: false,
+    });
+  });
 
   it("replaces a session started with an unsigned one-time key once a signed key is available", async () => {
     const signed = bundle_for(recipient, 4, own_keys);

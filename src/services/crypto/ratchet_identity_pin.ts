@@ -105,6 +105,7 @@ import {
   with_change_history,
   type TrustRecipientKeysResult,
 } from "./retired_identity_keys";
+import { replace_unopenable_entry } from "./session_opening_replacement";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 
@@ -1163,6 +1164,18 @@ export async function read_recipient_pins(
   }
 }
 
+function pin_named_by_change(
+  change: IdentityChangeRecord | null,
+): StoredIdentityPin | null {
+  return (
+    change && {
+      fingerprint: change.fingerprint,
+      verified: false,
+      pinned_at: change.changed_at,
+    }
+  );
+}
+
 export async function trust_recipient_keys(
   pin_id: string,
   kem_identity_key: string | null,
@@ -1187,22 +1200,25 @@ export async function trust_recipient_keys(
       ? await owner_key_fingerprint(armored_public_key)
       : null;
     const owner_pin = owner && settled_value(owner);
+    const known_change = change && settled_value(change);
     const known_pin = with_change_history(
-      known ? settled_identity_pin(known) : null,
-      change && settled_value(change),
+      known?.state === "unreadable"
+        ? pin_named_by_change(known_change)
+        : known && settled_identity_pin(known),
+      known_change,
     );
     const pq_seen = Boolean(known && settled_value(known)?.pq_seen);
     const pq_signed_seen = Boolean(
       known && settled_value(known)?.pq_signed_seen,
     );
     const x3dh_seen = known ? settled_value(known)?.x3dh_seen : undefined;
-    const replaces_shared = confirmed_by_user && fingerprint !== null;
+    const replaces_unreadable = confirmed_by_user && fingerprint !== null;
     const refusal = trust_refusal(
       [
         ...[known, change].filter(
-          (read) => !replaces_shared || !is_shared_unreadable(read),
+          (read) => !replaces_unreadable || read?.state !== "unreadable",
         ),
-        ...(owner || armored_public_key ? [] : [null]),
+        ...(owner || (armored_public_key && !confirmed_by_user) ? [] : [null]),
       ],
       [
         [known_pin, fingerprint],
@@ -1213,6 +1229,59 @@ export async function trust_recipient_keys(
     if (refusal) return refusal;
     if (is_stale_trust_offer(known_pin, signed_at, fingerprint)) {
       return "retired";
+    }
+
+    const same_key = known_pin?.fingerprint === fingerprint;
+    const identity_pin: StoredIdentityPin | null = fingerprint
+      ? {
+          fingerprint,
+          verified: false,
+          pinned_at: Date.now(),
+          pq_seen,
+          ...signed_pq_field(pq_signed_seen),
+          ...x3dh_field(x3dh_seen),
+          ...bound_at_field(known_pin?.x3dh_bound_at),
+          ...rooted_field(
+            address_rooted || (same_key && known_pin?.address_rooted === true),
+          ),
+          ...signed_at_field(known_pin?.signed_at, signed_at),
+          ...(same_key && !is_signed_before_pin(known_pin?.signed_at, signed_at)
+            ? keys_digest_field(known_pin, null, null)
+            : {}),
+          ...replaced_pin_field(known_pin, fingerprint),
+          ...confirmed_field(
+            confirmed_by_user || (same_key && known_pin?.confirmed === true),
+          ),
+        }
+      : null;
+    const accepted_owner_pin: StoredOwnerKeyPin | null = owner_fingerprint
+      ? {
+          fingerprint: owner_fingerprint,
+          pinned_at: Date.now(),
+          ...hosted_field(slot),
+          saved_late: false,
+          ...confirmed_field(confirmed_by_user),
+          ...replaced_pin_field(owner_pin, owner_fingerprint),
+        }
+      : null;
+
+    if (confirmed_by_user) {
+      const accepted_change = fingerprint && {
+        previous_fingerprint: fingerprint,
+        fingerprint,
+        changed_at: Date.now(),
+      };
+
+      for (const [prefix, read, value] of [
+        [IDENTITY_CHANGE_PREFIX, change, accepted_change],
+        [IDENTITY_PIN_PREFIX, known, identity_pin],
+        [OWNER_KEY_PIN_PREFIX, owner, accepted_owner_pin],
+      ] as const) {
+        if (!value || read?.state !== "unreadable" || read.shared) continue;
+        if (!(await replace_unopenable_entry(prefix, slot, value))) {
+          return "unreadable";
+        }
+      }
     }
 
     if (!armored_public_key) {
@@ -1228,42 +1297,14 @@ export async function trust_recipient_keys(
       await delete_contact_entry(ACCEPTED_BUNDLE_PREFIX, slot);
     }
 
-    if (kem_identity_key && fingerprint) {
-      const same_key = known_pin?.fingerprint === fingerprint;
-
-      await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
-        fingerprint,
-        verified: false,
-        pinned_at: Date.now(),
-        pq_seen,
-        ...signed_pq_field(pq_signed_seen),
-        ...x3dh_field(x3dh_seen),
-        ...bound_at_field(known_pin?.x3dh_bound_at),
-        ...rooted_field(
-          address_rooted || (same_key && known_pin?.address_rooted === true),
-        ),
-        ...signed_at_field(known_pin?.signed_at, signed_at),
-        ...(same_key && !is_signed_before_pin(known_pin?.signed_at, signed_at)
-          ? keys_digest_field(known_pin, null, null)
-          : {}),
-        ...replaced_pin_field(known_pin, fingerprint),
-        ...confirmed_field(
-          confirmed_by_user || (same_key && known_pin?.confirmed === true),
-        ),
-      } satisfies StoredIdentityPin);
+    if (identity_pin) {
+      await write_contact_entry(IDENTITY_PIN_PREFIX, slot, identity_pin);
     } else if (known?.state === "found" && known.conflict && known_pin) {
       await write_contact_entry(IDENTITY_PIN_PREFIX, slot, known_pin);
     }
 
-    if (owner_fingerprint) {
-      await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
-        fingerprint: owner_fingerprint,
-        pinned_at: Date.now(),
-        ...hosted_field(slot),
-        saved_late: false,
-        ...confirmed_field(confirmed_by_user),
-        ...replaced_pin_field(owner_pin, owner_fingerprint),
-      } satisfies StoredOwnerKeyPin);
+    if (accepted_owner_pin) {
+      await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, accepted_owner_pin);
     } else if (owner?.state === "found" && owner.conflict && owner_pin) {
       await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
         ...owner_pin,
