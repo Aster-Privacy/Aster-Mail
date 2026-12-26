@@ -760,6 +760,15 @@ export const InboxEmailListItem = memo(
             </div>
 
             <div className={MAIL_ROW_LAYOUT.subject}>
+              {verification_code && (
+                <span className="relative z-20 hidden sm:inline-flex flex-shrink-0">
+                  <RowCodeCopyButton
+                    code={verification_code}
+                    muted={email.is_read}
+                  />
+                </span>
+              )}
+
               {is_system_email(email) && (
                 <EmailTag
                   className="mail_row_chip flex-shrink-0 hidden sm:inline-flex text-xs"
@@ -1019,20 +1028,6 @@ export const InboxEmailListItem = memo(
                   <SkeletonLine className="text-sm w-4/5" />
                 </div>
               )}
-              {verification_code && (
-                <span
-                  className={cn(
-                    "hidden sm:inline-flex flex-shrink-0",
-                    show_hover_actions &&
-                      "group-[:hover:not([data-menu-used])]:invisible group-[:has(:focus-visible):not([data-menu-used])]:invisible",
-                  )}
-                >
-                  <RowCodeCopyButton
-                    code={verification_code}
-                    muted={email.is_read}
-                  />
-                </span>
-              )}
               {listed_attachments && listed_attachments.length > 0 && (
                 <div
                   className={cn(
@@ -1115,15 +1110,6 @@ export const InboxEmailListItem = memo(
               <RowActions
                 trailing={email.sending_limited && <SendingLimitedMark />}
               >
-                {verification_code && (
-                  <span className="me-1 inline-flex">
-                    <RowCodeCopyButton
-                      code={verification_code}
-                      muted={email.is_read}
-                    />
-                  </span>
-                )}
-
                 {show_unsubscribe_chip && <RowUnsubscribeChip email={email} />}
 
                 {on_toggle_read && (
