@@ -31,6 +31,8 @@ import {
 } from "react";
 
 import { UseReplyModalProps } from "./reply_modal_types";
+import { use_quotable_original } from "./use_quotable_original";
+import { use_quote_consent } from "./use_quote_consent";
 
 import { use_draggable_modal } from "@/hooks/use_draggable_modal";
 import { use_editor } from "@/hooks/use_editor";
@@ -38,12 +40,19 @@ import { MODAL_SIZES } from "@/constants/modal";
 import { build_reply_recipients } from "@/services/mail_actions";
 import { strip_aster_footers_html } from "@/lib/aster_footer_strip";
 import { as_quotable_html } from "@/lib/html_text";
+import {
+  draft_has_quote,
+  draft_has_wrapped_quote,
+  quote_matches_source,
+} from "@/lib/draft_quote_text";
 import { clean_quoted_history_html } from "@/lib/quoted_history_clean";
+import { visible_quote_html } from "@/lib/visible_quote";
 import {
   build_reply_subject,
   resolve_subject_override,
   restore_subject_override,
 } from "@/lib/reply_subject";
+import { reply_quote_date } from "@/lib/reply_quote_date";
 import { safe_sender_name } from "@/lib/sender_trust_store";
 import {
   reply_includes_quoted_by_default,
@@ -129,11 +138,6 @@ import {
 import { restore_draft_attachments } from "@/components/compose/restore_draft_attachments";
 import { drop_blanks_before_newline } from "@/lib/address_scans";
 import { ignore_error } from "@/lib/ignore_error";
-import {
-  app_hour12,
-  app_locale,
-  get_display_time_zone,
-} from "@/utils/date_format";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
 import {
   append_template_after_typed_text,
@@ -155,7 +159,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     quote_sender_name,
     quote_sender_email,
     original_subject,
-    original_body,
+    original_body: received_body,
     original_timestamp,
     original_cc,
     original_to,
@@ -254,10 +258,15 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     null,
   );
   const [show_quoted, set_show_quoted] = useState(false);
-  const [include_quoted, set_include_quoted] = useState(
+  const [quote_default, set_quote_default] = useState(
     reply_includes_quoted_by_default,
   );
+  const [quote_choice, set_quote_choice] = useState<boolean | null>(null);
   const [quote_inlined, set_quote_inlined] = useState(false);
+  const [reopened_quote, set_reopened_quote] = useState<{
+    html: string;
+    source_header: string;
+  } | null>(null);
   const quote_header_text_ref = useRef("");
   const [draft_id, set_draft_id_state] = useState<string | null>(null);
   const draft_id_ref = useRef<string | null>(null);
@@ -558,6 +567,81 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     };
   }, [inputs, recipients]);
 
+  const { body: original_body, is_unavailable: is_original_unavailable } =
+    use_quotable_original(received_body, original_email_id, is_open);
+  const {
+    is_restricted: is_quote_restricted,
+    allowed_by_default: is_quote_allowed_by_default,
+    may_send: may_send_quote,
+    confirm_for: confirm_quote_for,
+  } = use_quote_consent({
+    is_open,
+    source_id: original_email_id,
+    own_addresses,
+  });
+  const all_recipients = useMemo(
+    () => [...recipients.to, ...recipients.cc, ...recipients.bcc],
+    [recipients],
+  );
+  const include_quoted =
+    !is_original_unavailable &&
+    (quote_choice === null
+      ? quote_default && is_quote_allowed_by_default(all_recipients)
+      : quote_choice && may_send_quote(all_recipients));
+  const quote_unavailable =
+    is_original_unavailable &&
+    !quote_inlined &&
+    (quote_choice ?? quote_default);
+  const quote_withheld =
+    is_quote_restricted &&
+    !is_original_unavailable &&
+    !include_quoted &&
+    !quote_inlined &&
+    (quote_choice ?? quote_default);
+  const is_quote_source_unclear = useMemo(
+    () =>
+      !!reopened_quote &&
+      !quote_matches_source(
+        reopened_quote.html,
+        [
+          t("common.from_label"),
+          t("common.date_label"),
+          t("common.subject_label"),
+        ],
+        as_quotable_html(original_body),
+        (header) => header === reopened_quote.source_header,
+      ),
+    [reopened_quote, original_body, t],
+  );
+  const quote_needs_confirmation =
+    quote_inlined && !may_send_quote(all_recipients, is_quote_source_unclear);
+
+  const confirm_quote = useCallback(
+    () => confirm_quote_for(all_recipients),
+    [confirm_quote_for, all_recipients],
+  );
+
+  const set_include_quoted = useCallback(
+    (value: boolean) => {
+      if (value && is_quote_restricted) {
+        confirm_quote_for(all_recipients);
+        set_show_quoted(true);
+      }
+      set_quote_choice(value);
+    },
+    [is_quote_restricted, confirm_quote_for, all_recipients],
+  );
+
+  const is_quote_send_blocked = useCallback(
+    (send_recipients: { to: string[]; cc: string[]; bcc: string[] }) =>
+      (include_quoted || quote_inlined) &&
+      !may_send_quote(
+        [...send_recipients.to, ...send_recipients.cc, ...send_recipients.bcc],
+        quote_inlined && is_quote_source_unclear,
+      ),
+    [include_quoted, quote_inlined, may_send_quote, is_quote_source_unclear],
+  );
+
   const select_sender = use_ghost_sender_binding(
     ghost_mode,
     selected_sender,
@@ -570,21 +654,6 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     }
 
     return false;
-  }, []);
-
-  const format_date = useCallback((timestamp: string): string => {
-    const date = new Date(timestamp);
-
-    return date.toLocaleDateString(app_locale(), {
-      timeZone: get_display_time_zone(),
-      weekday: "short",
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      hour12: app_hour12(),
-      minute: "2-digit",
-    });
   }, []);
 
   const quote_images_task_ref = useRef<{
@@ -634,7 +703,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
   const build_quoted_content = useCallback(
     (for_display: boolean | "plain" = false): string => {
-      const formatted_date = format_date(original_timestamp);
+      const formatted_date = reply_quote_date(original_timestamp);
       const resolved_quote = resolved_quote_ref.current;
       const quote_source =
         resolved_quote &&
@@ -642,9 +711,12 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
         resolved_quote.source_id === original_email_id
           ? resolved_quote.html
           : cap_quoted_images(original_body);
-      const quotable_body = clean_quoted_history_html(
+      const cleaned_body = clean_quoted_history_html(
         as_quotable_html(quote_source),
       );
+      const quotable_body = is_quote_restricted
+        ? visible_quote_html(strip_aster_footers_html(cleaned_body))
+        : cleaned_body;
       const attribution_name = quote_sender_name || recipient_name;
       const attribution_email = quote_sender_email || recipient_email;
       const safe_name = safe_sender_name(attribution_name, attribution_email)
@@ -742,9 +814,9 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       recipient_name,
       quote_sender_email,
       quote_sender_name,
-      format_date,
       original_email_id,
       quote_images_version,
+      is_quote_restricted,
     ],
   );
 
@@ -752,15 +824,33 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
   build_quoted_content_ref.current = build_quoted_content;
 
-  const mark_inlined_quote_in_draft = useCallback((editor_el: HTMLElement) => {
-    build_quoted_content_ref.current("plain");
-    const header = quote_header_text_ref.current.trim();
+  const mark_inlined_quote_in_draft = useCallback(
+    (editor_el: HTMLElement, draft_html: string) => {
+      build_quoted_content_ref.current("plain");
+      const header = quote_header_text_ref.current.trim();
+      const translate = translate_ref.current;
+      const holds_whole_quote =
+        draft_has_wrapped_quote(draft_html) ||
+        (!!header && editor_el.innerText.includes(header));
 
-    if (header && editor_el.innerText.includes(header)) {
-      set_include_quoted(false);
-      set_quote_inlined(true);
-    }
-  }, []);
+      if (holds_whole_quote) set_quote_choice(false);
+      if (
+        holds_whole_quote ||
+        draft_has_quote(draft_html, [
+          translate("common.from_label"),
+          translate("common.date_label"),
+          translate("common.subject_label"),
+        ])
+      ) {
+        set_reopened_quote({
+          html: draft_html,
+          source_header: header.normalize("NFC").replace(/\s+/g, " "),
+        });
+        set_quote_inlined(true);
+      }
+    },
+    [],
+  );
 
   const quote_options_ref = useRef<() => EditableQuotedHtmlOptions>(() => ({
     block_remote_images: false,
@@ -800,7 +890,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     );
     body_edited_ref.current = true;
     set_reply_message(read_editor_message(editor_el));
-    set_include_quoted(false);
+    set_quote_choice(false);
     set_show_quoted(false);
     set_quote_inlined(true);
     editor_el.focus();
@@ -867,8 +957,10 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     }
     set_attachment_error(null);
     set_show_quoted(false);
-    set_include_quoted(reply_includes_quoted_by_default());
+    set_quote_default(reply_includes_quoted_by_default());
+    set_quote_choice(null);
     set_quote_inlined(false);
+    set_reopened_quote(null);
     set_draft_id(matching_draft?.id ?? null);
     set_draft_version(matching_draft?.version ?? 1);
     set_scheduled_time(null);
@@ -943,7 +1035,10 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
         if (plain_text !== null) {
           message_editor_ref.current.innerText = plain_text;
           set_reply_message(plain_text);
-          mark_inlined_quote_in_draft(message_editor_ref.current);
+          mark_inlined_quote_in_draft(
+            message_editor_ref.current,
+            matching_draft.content.message,
+          );
           message_editor_ref.current.focus();
 
           return;
@@ -961,7 +1056,10 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
           ),
         );
         set_reply_message(read_editor_message(message_editor_ref.current));
-        mark_inlined_quote_in_draft(message_editor_ref.current);
+        mark_inlined_quote_in_draft(
+          message_editor_ref.current,
+          matching_draft.content.message,
+        );
         message_editor_ref.current.focus();
       }, 0);
 
@@ -1183,6 +1281,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             on_draft_saved?.({
               id: existing_id,
               version: result.data.version,
+              reply_to_id: original_email_id,
               content,
             });
           } else {
@@ -1242,6 +1341,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
         on_draft_saved?.({
           id: result.data.id,
           version: result.data.version,
+          reply_to_id: original_email_id,
           content,
         });
       };
@@ -1427,6 +1527,12 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     include_quoted,
     set_include_quoted,
     quote_inlined,
+    original_body,
+    quote_unavailable,
+    quote_withheld,
+    quote_needs_confirmation,
+    confirm_quote,
+    is_quote_send_blocked,
     inline_quoted_text,
     draft_id,
     set_draft_id,

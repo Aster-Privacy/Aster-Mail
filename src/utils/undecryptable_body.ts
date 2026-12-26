@@ -36,3 +36,12 @@ export const RATCHET_PENDING_SENTINEL = "\x00ASTER_RATCHET_PENDING\x00";
 export function is_pending_decrypt_body(body: string | null | undefined) {
   return body === RATCHET_PENDING_SENTINEL;
 }
+
+export function is_unreadable_body(body: string | null | undefined) {
+  return (
+    typeof body === "string" &&
+    (is_undecryptable_body(body) ||
+      body.includes(RATCHET_UNDECRYPTABLE_SENTINEL) ||
+      body.includes(RATCHET_PENDING_SENTINEL))
+  );
+}

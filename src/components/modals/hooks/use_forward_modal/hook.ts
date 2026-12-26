@@ -146,6 +146,7 @@ import {
 } from "@/services/crypto/attachment_crypto";
 import { prepare_external_account_send } from "@/components/compose/external_account_send_content";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
+import { list_original_attachment_names } from "@/services/original_attachment_names";
 import {
   get_forward_mail_id,
   get_forward_from_candidates,
@@ -161,6 +162,9 @@ import { get_compose_sanitize_options } from "@/lib/compose_image_sources";
 import { defer_compose_images } from "@/lib/compose_deferred_images";
 import { read_compose_editor_html } from "@/lib/editable_quoted_html";
 import { inline_email_css } from "@/lib/forward_css_inliner";
+import { visible_quote_html } from "@/lib/visible_quote";
+import { use_quotable_original } from "@/components/modals/hooks/use_quotable_original";
+import { use_quote_consent } from "@/components/modals/hooks/use_quote_consent";
 import {
   app_hour12,
   app_locale,
@@ -381,6 +385,69 @@ export function use_forward_modal({
     });
   }, []);
 
+  const own_addresses = useMemo(
+    () =>
+      [user?.email, ...sender_options.map((option) => option.email)].filter(
+        (value): value is string => !!value,
+      ),
+    [user?.email, sender_options],
+  );
+  const {
+    is_restricted: is_quote_restricted,
+    may_send: quote_may_send,
+    confirm_for: confirm_quote_for,
+  } = use_quote_consent({
+    is_open,
+    source_id: effective_mail_id ?? undefined,
+    own_addresses,
+  });
+  const all_recipients = useMemo(
+    () => [...recipients.to, ...recipients.cc, ...recipients.bcc],
+    [recipients],
+  );
+  const [is_quote_requested, set_is_quote_requested] = useState(false);
+  const quote_withheld = is_quote_restricted && !is_quote_requested;
+  const [withheld_attachment_names, set_withheld_attachment_names] = useState<
+    string[]
+  >([]);
+  const quote_needs_confirmation =
+    is_quote_restricted &&
+    is_quote_requested &&
+    !quote_may_send(all_recipients);
+
+  const { body: original_body, is_unavailable: is_original_unavailable } =
+    use_quotable_original(email_body, effective_mail_id ?? undefined, is_open);
+  const quote_unavailable = is_original_unavailable && !quote_withheld;
+
+  const forwarded_body = useMemo(() => {
+    if (!is_open || quote_withheld) return "";
+
+    const quotable = as_quotable_html(original_body);
+
+    return is_quote_restricted
+      ? visible_quote_html(quotable)
+      : inline_email_css(quotable);
+  }, [is_open, original_body, is_quote_restricted, quote_withheld]);
+
+  const confirm_quote = useCallback(
+    () => confirm_quote_for(all_recipients),
+    [confirm_quote_for, all_recipients],
+  );
+
+  const include_quote = useCallback(() => {
+    confirm_quote_for(all_recipients);
+    set_is_quote_requested(true);
+    set_is_forward_visible(true);
+  }, [confirm_quote_for, all_recipients]);
+
+  const is_quote_send_blocked = useCallback(
+    (to_check: RecipientsState) =>
+      is_quote_restricted &&
+      is_quote_requested &&
+      !quote_may_send([...to_check.to, ...to_check.cc, ...to_check.bcc]),
+    [is_quote_restricted, is_quote_requested, quote_may_send],
+  );
+
   const build_forward_content = useCallback((): string => {
     const formatted_date = format_date(email_timestamp);
     const safe_name = safe_sender_name(sender_name, sender_email)
@@ -394,10 +461,10 @@ export function use_forward_modal({
 
     const header = `---------- ${t("common.forwarded_message")} ---------<br>${t("common.from_label")} ${safe_name ? `${safe_name} &lt;${safe_email}&gt;` : safe_email}<br>${t("common.date_label")} ${formatted_date}<br>${t("common.subject_label")} ${email_subject.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}<br><br>`;
 
-    return header + inline_email_css(as_quotable_html(email_body));
+    return header + forwarded_body;
   }, [
     t,
-    email_body,
+    forwarded_body,
     email_subject,
     email_timestamp,
     sender_email,
@@ -407,6 +474,31 @@ export function use_forward_modal({
   const build_forward_content_ref = useRef(build_forward_content);
 
   build_forward_content_ref.current = build_forward_content;
+
+  const forwarded_body_ref = useRef(forwarded_body);
+
+  forwarded_body_ref.current = forwarded_body;
+
+  const quote_state = quote_withheld
+    ? "withheld"
+    : forwarded_body
+      ? "shown"
+      : "empty";
+  const built_quote_state_ref = useRef(quote_state);
+  const [, set_rebuild_count] = useState(0);
+
+  useEffect(() => {
+    if (built_quote_state_ref.current === quote_state) return;
+    built_quote_state_ref.current = quote_state;
+    if (!is_open || !forward_content_ref.current) return;
+
+    forward_content_ref.current = build_forward_content_ref.current();
+    edited_forward_content_ref.current =
+      quote_state !== "withheld" && edited_forward_content_ref.current !== null
+        ? edited_forward_content_ref.current + forwarded_body_ref.current
+        : null;
+    set_rebuild_count((count) => count + 1);
+  }, [is_open, quote_state]);
 
   const [is_discard_open, set_is_discard_open] = useState(false);
 
@@ -520,6 +612,8 @@ export function use_forward_modal({
       sender_manually_selected_ref.current = false;
       set_selected_sender_state(null);
       set_is_forward_visible(false);
+      set_is_quote_requested(false);
+      set_withheld_attachment_names([]);
       is_plain_text_ref.current = default_plain_text_ref.current;
       set_is_plain_text_mode(default_plain_text_ref.current);
       set_priority("normal");
@@ -545,7 +639,7 @@ export function use_forward_modal({
     content_initialized_ref.current = true;
 
     setTimeout(() => {
-      forward_content_ref.current = build_forward_content();
+      forward_content_ref.current = build_forward_content_ref.current();
       if (!message_editor_ref.current) return;
 
       const badge_html = active_badge ? build_badge_html([active_badge]) : "";
@@ -621,6 +715,26 @@ export function use_forward_modal({
     if (!is_open || !mail_id) return;
 
     let cancelled = false;
+
+    set_withheld_attachment_names([]);
+
+    if (quote_withheld) {
+      const original_ids = original_attachment_ids_ref.current;
+
+      original_attachment_ids_ref.current = new Set();
+      original_has_attachments_ref.current = false;
+      set_is_loading_attachments(false);
+      set_attachments((prev) =>
+        prev.filter((attachment) => !original_ids.has(attachment.id)),
+      );
+      list_original_attachment_names(mail_id).then((names) => {
+        if (!cancelled) set_withheld_attachment_names(names);
+      });
+
+      return () => {
+        cancelled = true;
+      };
+    }
 
     set_is_loading_attachments(true);
 
@@ -754,7 +868,7 @@ export function use_forward_modal({
     return () => {
       cancelled = true;
     };
-  }, [is_open, original_mail_id, effective_mail_id]);
+  }, [is_open, original_mail_id, effective_mail_id, quote_withheld]);
 
   const sender_resolution_ready =
     !sender_loading && (preferred_sender_ready || !!preferred_sender_id);
@@ -995,6 +1109,12 @@ export function use_forward_modal({
       return;
     }
 
+    if (is_quote_send_blocked(send_recipients)) {
+      set_error_message(t("mail.quote_check_recipients"));
+
+      return;
+    }
+
     is_sending_ref.current = true;
     send_lock_started_at_ref.current = Date.now();
     set_error_message(null);
@@ -1080,7 +1200,7 @@ export function use_forward_modal({
       sender_email,
       sender_name,
       subject: email_subject,
-      body: email_body,
+      body: forwarded_body,
       timestamp: email_timestamp,
     };
 
@@ -1116,9 +1236,10 @@ export function use_forward_modal({
     );
     const fwd_attachments =
       remaining_attachments.length > 0 ? remaining_attachments : undefined;
-    const fwd_server_source_id = original_has_attachments_ref.current
-      ? undefined
-      : fwd_mail_id;
+    const fwd_server_source_id =
+      original_has_attachments_ref.current || quote_withheld
+        ? undefined
+        : fwd_mail_id;
 
     const forward_subject = forward_subject_for(
       email_subject,
@@ -1303,7 +1424,9 @@ export function use_forward_modal({
     sender_email,
     sender_name,
     email_subject,
-    email_body,
+    forwarded_body,
+    is_quote_send_blocked,
+    quote_withheld,
     email_timestamp,
     forward_message,
     outgoing_forward_message,
@@ -1425,6 +1548,19 @@ export function use_forward_modal({
       return;
     }
 
+    if (is_quote_send_blocked(send_recipients)) {
+      set_error_message(t("mail.quote_check_recipients"));
+
+      return;
+    }
+
+    const { content: scheduled_content } = apply_inline_image_substitutions(
+      get_forward_content(),
+      attachments_ref.current,
+    );
+    const scheduled_message =
+      (outgoing_forward_message ? outgoing_forward_message + "<br><br>" : "") +
+      sanitize_outgoing_html(strip_unresolved_cid_images(scheduled_content));
     const scheduled_alias =
       selected_sender && selected_sender.type !== "primary"
         ? selected_sender
@@ -1459,13 +1595,6 @@ export function use_forward_modal({
     set_is_scheduling(true);
     set_error_message(null);
 
-    const { content: scheduled_content } = apply_inline_image_substitutions(
-      get_forward_content(),
-      attachments_ref.current,
-    );
-    const scheduled_message =
-      (outgoing_forward_message ? outgoing_forward_message + "<br><br>" : "") +
-      sanitize_outgoing_html(strip_unresolved_cid_images(scheduled_content));
     const scheduled_body =
       scheduled_message + get_aster_footer(t, preferences.show_aster_branding);
     const failed_draft = failed_draft_ref.current;
@@ -1575,6 +1704,7 @@ export function use_forward_modal({
     vault,
     scheduled_time,
     email_subject,
+    is_quote_send_blocked,
     outgoing_forward_message,
     on_close,
     attachments,
@@ -1889,6 +2019,12 @@ export function use_forward_modal({
     forward_content_ref,
     update_forward_content,
     get_forward_content,
+    quote_unavailable,
+    quote_withheld,
+    withheld_attachment_names,
+    quote_needs_confirmation,
+    include_quote,
+    confirm_quote,
     editor,
     active_formats,
     handle_drag_start,

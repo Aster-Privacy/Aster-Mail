@@ -27,6 +27,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { format_signature_html } from "@/lib/signature_html";
+import { record_quote_basis } from "@/services/quote_basis_store";
 
 const mocks = vi.hoisted(() => ({
   create_draft: vi.fn(),
@@ -386,6 +387,7 @@ function forward_props(): UseForwardModalProps {
     email_body: "<p>older text</p>",
     email_timestamp: "2026-09-01T10:00:00.000Z",
     is_external: false,
+    original_mail_id: "mail_1",
   };
 }
 
@@ -413,6 +415,8 @@ function finish_signature_load(default_signature: DecryptedSignature | null) {
 }
 
 beforeEach(() => {
+  record_quote_basis("email_1", { kind: "open" });
+  record_quote_basis("mail_1", { kind: "open" });
   vi.useFakeTimers();
   mocks.create_draft.mockReset();
   mocks.update_draft.mockReset();

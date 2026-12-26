@@ -11550,6 +11550,27 @@ export const pl = {
     edit_quoted_text: "Edytuj cytowany tekst",
     quoted_text_removed: "Cytowany tekst usunięty",
     restore_quoted_text: "Przywróć",
+    quote_withheld:
+      "Oryginalny tekst nie został dołączony, ponieważ pochodzi z zaszyfrowanej wiadomości.",
+    reply_without_quote:
+      "Oryginalny tekst nie został dołączony do tej odpowiedzi.",
+    include_quoted_text: "Dołącz tekst",
+    quote_withheld_with_attachments:
+      "Oryginalny tekst i załączniki nie zostały dołączone, ponieważ pochodzą z zaszyfrowanej wiadomości. Załączniki: {{names}}",
+    include_text_and_attachments: "Dołącz tekst i załączniki",
+    quote_check_recipients:
+      "Oryginalny tekst pochodzi z zaszyfrowanej wiadomości. Sprawdź odbiorców przed jego wysłaniem.",
+    confirm_quote_recipients: "Potwierdź odbiorców",
+    quote_choice_title: "Dołączyć oryginalny tekst?",
+    quote_choice_body:
+      "Ten tekst pochodzi z zaszyfrowanej wiadomości. Jeśli go dołączysz, przeczyta go każdy, do kogo go wyślesz.",
+    quote_choice_body_with_attachments:
+      "Ten tekst i te załączniki pochodzą z zaszyfrowanej wiadomości. Jeśli je dołączysz, przeczyta je każdy, do kogo je wyślesz. Załączniki: {{names}}",
+    leave_out_quoted_text: "Pomiń",
+    attach_encrypted_title: "Załączyć tę wiadomość?",
+    attach_encrypted_body:
+      "Ta wiadomość była zaszyfrowana w chwili odebrania. Załączona kopia jest odszyfrowana, więc przeczyta ją każdy, do kogo ją wyślesz.",
+    attach_message_action: "Załącz",
     show_forwarded: "Pokaż przekazane",
     hide_forwarded: "Ukryj przekazane",
     delete_this_draft: "Usunąć ten szkic?",

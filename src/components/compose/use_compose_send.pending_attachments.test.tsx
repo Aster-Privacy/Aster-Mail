@@ -307,3 +307,35 @@ it("does not schedule a message while an attachment read is pending", async () =
     "error",
   );
 });
+it.each(["confirm", "loading"] as const)(
+  "holds the message while the quoted text is at %s",
+  async (state) => {
+    let block: "confirm" | "loading" | null = state;
+
+    options.quote_send_block = () => block;
+    await render();
+    await act(async () => hook.handle_send());
+    expect(mocks.send).not.toHaveBeenCalled();
+    expect(mocks.toast).toHaveBeenCalledWith(
+      state === "confirm" ? "mail.quote_check_recipients" : "common.loading",
+      "info",
+    );
+
+    block = null;
+    await act(async () => hook.handle_send());
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+  },
+);
+it("holds a scheduled message until the quoted text is confirmed", async () => {
+  let block: "confirm" | null = "confirm";
+
+  options.quote_send_block = () => block;
+  options.scheduled_time = new Date("2026-10-02T12:00:00Z");
+  await render();
+  await act(async () => hook.handle_scheduled_send());
+  expect(mocks.schedule).not.toHaveBeenCalled();
+
+  block = null;
+  await act(async () => hook.handle_scheduled_send());
+  expect(mocks.schedule).toHaveBeenCalledTimes(1);
+});

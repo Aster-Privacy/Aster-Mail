@@ -99,12 +99,17 @@ export function build_badge_html(badges: Badge[]): string {
 export function forward_source_to_load(
   edit_draft: Pick<
     EditDraftData,
-    "id" | "draft_type" | "forward_from_id" | "is_restored_send"
+    | "id"
+    | "draft_type"
+    | "forward_from_id"
+    | "is_restored_send"
+    | "withhold_forward_attachments"
   >,
 ): string | undefined {
   if (edit_draft.draft_type !== "forward") return undefined;
   if (edit_draft.is_restored_send) return undefined;
   if (edit_draft.id !== "") return undefined;
+  if (edit_draft.withhold_forward_attachments) return undefined;
 
   return edit_draft.forward_from_id || undefined;
 }

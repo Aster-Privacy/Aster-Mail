@@ -34,7 +34,6 @@ import { is_missing_mail_item } from "@/lib/stale_open_email";
 import { ignore_error } from "@/lib/ignore_error";
 import {
   get_draft_by_thread,
-  type DraftContent,
   type DraftWithContent,
 } from "@/services/api/multi_drafts";
 import {
@@ -128,6 +127,10 @@ import { use_popup_viewer_actions } from "@/components/email/hooks/popup_viewer_
 import { register_popup_email } from "@/components/email/hooks/popup_email_registry";
 import { viewer_still_showing } from "@/components/email/thread_reply_target";
 import { use_thread_draft_removal } from "@/components/email/hooks/use_thread_draft_removal";
+import {
+  saved_reply_draft,
+  type SavedReplyDraft,
+} from "@/components/email/viewer_shared/saved_reply_draft";
 import { use_pending_reply_messages } from "@/hooks/pending_reply_messages";
 import {
   is_offline_load_failure,
@@ -1568,24 +1571,10 @@ export function use_popup_viewer({
   ]);
 
   const handle_draft_saved = useCallback(
-    (draft: { id: string; version: number; content: DraftContent }) => {
+    (draft: SavedReplyDraft) => {
       if (!mail_item?.id) return;
-      const now = new Date().toISOString();
-      const expires = new Date(
-        Date.now() + 30 * 24 * 60 * 60 * 1000,
-      ).toISOString();
 
-      set_thread_draft({
-        id: draft.id,
-        version: draft.version,
-        draft_type: "reply",
-        reply_to_id: mail_item.id,
-        thread_token: mail_item.thread_token,
-        content: draft.content,
-        created_at: now,
-        updated_at: now,
-        expires_at: expires,
-      });
+      set_thread_draft(saved_reply_draft(draft, mail_item.thread_token));
     },
     [mail_item?.id, mail_item?.thread_token],
   );

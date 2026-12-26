@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { plain_quote_proof } from "@/services/quote_basis_store";
 import type { DecryptedThreadMessage } from "@/types/thread";
 
 import {
@@ -28,8 +29,10 @@ import {
 } from "@/utils/email_crypto";
 import {
   get_message_sender_identity,
+  is_end_to_end_ratchet_plaintext,
   type SenderIdentityStatus,
 } from "@/services/crypto/ratchet_verification_status";
+import { is_unreadable_body } from "@/utils/undecryptable_body";
 
 export type SenderIdentityNoticeKind = NonNullable<
   DecryptedThreadMessage["sender_identity"]
@@ -107,6 +110,31 @@ export function carried_sender_identity(
     recorded,
     is_unbound_envelope(envelope) || doubted_body ? "unverified" : null,
   );
+}
+
+export function plain_proof_for(
+  envelope: unknown,
+  message_id: string | undefined,
+  raw_body: string | null | undefined,
+  opened_body: string | null | undefined,
+): plain_quote_proof {
+  if (!is_ratchet_envelope(raw_body)) return "open";
+  if (is_unreadable_body(opened_body) || opened_body === raw_body) {
+    return "unread";
+  }
+  if (!is_end_to_end_ratchet_plaintext(opened_body, message_id)) {
+    return "unauthenticated";
+  }
+
+  const identity = carried_sender_identity(
+    envelope,
+    message_id,
+    is_untrusted_ratchet_body(raw_body, opened_body, message_id),
+  );
+
+  return identity === "unverified" || identity === "mismatch"
+    ? "unauthenticated"
+    : "open";
 }
 
 export function sender_identity_field(

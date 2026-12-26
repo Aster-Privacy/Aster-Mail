@@ -55,6 +55,7 @@ interface ReplyModalProps {
   on_draft_saved?: (draft: {
     id: string;
     version: number;
+    reply_to_id?: string;
     content: DraftContent;
   }) => void;
   existing_draft?: {
@@ -270,7 +271,11 @@ export function ReplyModal({
               message_editor_ref={modal.message_editor_ref}
               original_body={modal.original_body}
               priority={modal.priority}
+              confirm_quote={modal.confirm_quote}
               quote_inlined={modal.quote_inlined}
+              quote_needs_confirmation={modal.quote_needs_confirmation}
+              quote_unavailable={modal.quote_unavailable}
+              quote_withheld={modal.quote_withheld}
               reduce_motion={modal.reduce_motion}
               remove_attachment={modal.remove_attachment}
               scheduled_time={modal.scheduled_time}

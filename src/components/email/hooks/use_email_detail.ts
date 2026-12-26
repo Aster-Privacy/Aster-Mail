@@ -30,10 +30,7 @@ import { use_reactions_seen } from "@/hooks/use_reactions_seen";
 import { is_system_email } from "@/lib/utils";
 import { fetch_and_decrypt_thread_messages } from "@/services/thread_service";
 import { show_toast } from "@/components/toast/simple_toast";
-import {
-  type DraftWithContent,
-  type DraftContent,
-} from "@/services/api/multi_drafts";
+import { type DraftWithContent } from "@/services/api/multi_drafts";
 import { MAIL_EVENTS } from "@/hooks/mail_events";
 import {
   print_thread,
@@ -43,6 +40,10 @@ import { set_forward_mail_id } from "@/services/forward_store";
 import { remember_forward_from_message } from "@/components/email/delivery_reply_address";
 import { build_thread_print_data as build_thread_print_data_for } from "@/utils/thread_print_data";
 import { keep_readable_bodies } from "@/components/email/thread_message_merge";
+import {
+  saved_reply_draft,
+  type SavedReplyDraft,
+} from "@/components/email/viewer_shared/saved_reply_draft";
 
 export type {
   DecryptedEmail,
@@ -287,25 +288,10 @@ export function use_email_detail() {
   }, [build_thread_print_data, t]);
 
   const handle_draft_saved = useCallback(
-    (draft: { id: string; version: number; content: DraftContent }) => {
+    (draft: SavedReplyDraft) => {
       if (!mail_item?.id) return;
 
-      const now = new Date().toISOString();
-      const expires_at = new Date(
-        Date.now() + 30 * 24 * 60 * 60 * 1000,
-      ).toISOString();
-
-      set_thread_draft({
-        id: draft.id,
-        version: draft.version,
-        draft_type: "reply",
-        reply_to_id: mail_item.id,
-        thread_token: mail_item.thread_token,
-        content: draft.content,
-        created_at: now,
-        updated_at: now,
-        expires_at,
-      });
+      set_thread_draft(saved_reply_draft(draft, mail_item.thread_token));
     },
     [mail_item?.id, mail_item?.thread_token],
   );

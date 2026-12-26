@@ -41,6 +41,7 @@ import {
   fetch_and_decrypt_thread_messages,
   resolve_reaction_emojis,
 } from "@/services/thread_service";
+import { record_plain_quote_basis } from "@/services/quote_basis_store";
 import { received_reactions } from "@/services/received_reactions";
 import {
   try_decrypt_ratchet_body,
@@ -84,6 +85,7 @@ import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelop
 import {
   carried_sender_identity,
   is_untrusted_ratchet_body,
+  plain_proof_for,
   sender_identity_field,
 } from "@/components/email/shared/sender_identity_carry";
 import { bounded_markup } from "@/lib/bounded_markup";
@@ -639,7 +641,18 @@ export async function preload_email_detail(
           )
         : resolved_text;
 
-      if (is_pending_decrypt_body(body_text)) return;
+      const plain_proof = plain_proof_for(
+        envelope,
+        item.id,
+        resolved_text,
+        body_text,
+      );
+
+      if (is_pending_decrypt_body(body_text)) {
+        record_plain_quote_basis(item.id, plain_proof);
+
+        return;
+      }
 
       const sent_encryption_scope = sent_copy_encryption_scope(envelope);
       const ratchet_sealed = is_ratchet_verified_body(
@@ -663,6 +676,7 @@ export async function preload_email_detail(
         body_text,
         envelope.from?.email,
         item.id,
+        plain_proof,
       );
 
       body_text = pgp.body;

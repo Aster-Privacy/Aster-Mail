@@ -51,6 +51,13 @@ vi.mock("@/services/crypto/ratchet_state_store", () => ({
 
 import { clear_account_scoped_caches } from "./auth_helpers";
 
+import { api_client } from "@/services/api/client";
+import {
+  clear_quote_basis,
+  quote_basis_for,
+  record_quote_basis,
+} from "@/services/quote_basis_store";
+
 describe("clear_account_scoped_caches and recipient key lookups", () => {
   beforeEach(() => {
     hoisted.key_cache_clears = 0;
@@ -89,5 +96,42 @@ describe("clear_account_scoped_caches and a domain purchase in progress", () => 
 
     for (const key of dropped) expect(sessionStorage.getItem(key)).toBeNull();
     for (const key of kept) expect(sessionStorage.getItem(key)).toBe("x");
+  });
+});
+
+describe("clear_account_scoped_caches and open messages", () => {
+  beforeEach(() => {
+    clear_quote_basis();
+    const live = vi.spyOn(api_client, "get_expected_user_id");
+
+    live.mockReturnValue("account_a");
+    record_quote_basis("mail_a", { kind: "open" });
+    live.mockReturnValue("account_b");
+    record_quote_basis("mail_b", { kind: "open" });
+    live.mockRestore();
+  });
+
+  it.each([["none"], [{ account_id: "account_a" }]] as const)(
+    "forgets only the messages of the account that signs out",
+    async (snapshots) => {
+      await clear_account_scoped_caches(snapshots, "account_a");
+
+      expect(quote_basis_for("mail_a")).toEqual({ kind: "unproven" });
+      expect(quote_basis_for("mail_b")).toEqual({ kind: "open" });
+    },
+  );
+
+  it("keeps messages when the live account changes", async () => {
+    await clear_account_scoped_caches();
+
+    expect(quote_basis_for("mail_a")).toEqual({ kind: "open" });
+    expect(quote_basis_for("mail_b")).toEqual({ kind: "open" });
+  });
+
+  it("forgets every message when no account is named", async () => {
+    await clear_account_scoped_caches("current_account");
+
+    expect(quote_basis_for("mail_a")).toEqual({ kind: "unproven" });
+    expect(quote_basis_for("mail_b")).toEqual({ kind: "unproven" });
   });
 });

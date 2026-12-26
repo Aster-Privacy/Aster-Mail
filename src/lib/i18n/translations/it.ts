@@ -11371,6 +11371,26 @@ export const it = {
     edit_quoted_text: "Modifica testo citato",
     quoted_text_removed: "Testo citato rimosso",
     restore_quoted_text: "Ripristina",
+    quote_withheld:
+      "Il testo originale non è incluso perché proviene da un messaggio crittografato.",
+    reply_without_quote: "Il testo originale non è incluso in questa risposta.",
+    include_quoted_text: "Includi testo",
+    quote_withheld_with_attachments:
+      "Il testo originale e gli allegati non sono inclusi perché provengono da un messaggio crittografato. Allegati: {{names}}",
+    include_text_and_attachments: "Includi testo e allegati",
+    quote_check_recipients:
+      "Il testo originale proviene da un messaggio crittografato. Controlla i destinatari prima di inviarlo.",
+    confirm_quote_recipients: "Conferma destinatari",
+    quote_choice_title: "Includere il testo originale?",
+    quote_choice_body:
+      "Questo testo proviene da un messaggio crittografato. Se lo includi, tutte le persone a cui lo invii potranno leggerlo.",
+    quote_choice_body_with_attachments:
+      "Questo testo e questi allegati provengono da un messaggio crittografato. Se li includi, tutte le persone a cui li invii potranno leggerli. Allegati: {{names}}",
+    leave_out_quoted_text: "Non includere",
+    attach_encrypted_title: "Allegare questo messaggio?",
+    attach_encrypted_body:
+      "Questo messaggio era crittografato quando l'hai ricevuto. La copia allegata è decrittografata, quindi tutte le persone a cui la invii potranno leggerla.",
+    attach_message_action: "Allega",
     show_forwarded: "Mostra inoltrato",
     hide_forwarded: "Nascondi inoltrato",
     delete_this_draft: "Eliminare questa bozza?",

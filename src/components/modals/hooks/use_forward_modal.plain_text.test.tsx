@@ -24,6 +24,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+import {
+  clear_quote_basis,
+  record_quote_basis,
+} from "@/services/quote_basis_store";
 import { seed_known_preferences } from "@/tests/known_preferences";
 
 const mocks = vi.hoisted(() => ({
@@ -290,6 +294,7 @@ async function setup(text: string, plain = true) {
         email_body="<p>Original message</p>"
         email_timestamp="2026-09-01T10:00:00Z"
         is_external={false}
+        original_mail_id="mail_1"
       />,
     );
     await vi.advanceTimersByTimeAsync(0);
@@ -313,6 +318,7 @@ const plain_comment = "Use <project> & check\nThen restart.";
 const html_comment = "Use &lt;project&gt; &amp; check<br>Then restart.";
 beforeEach(() => {
   seed_known_preferences();
+  record_quote_basis("mail_1", { kind: "open" });
 });
 
 describe("forward comment send formatting", () => {
@@ -746,5 +752,86 @@ describe("forward refused before it is handed off", () => {
       id: "draft_1",
       version: 2,
     });
+  });
+});
+
+describe("forward of an encrypted message", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.clearAllMocks();
+    clear_quote_basis();
+    record_quote_basis("mail_1", {
+      kind: "pgp",
+      signed_by: "sam@example.com",
+    });
+    mocks.sender_state.options = [];
+    mocks.sender_state.resolved = null;
+    mocks.send_forward.mockResolvedValue({
+      success: true,
+      queued_id: "queue_1",
+      is_server_queued: true,
+    });
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+    vi.useRealTimers();
+  });
+
+  it("leaves the original text out until it is asked for", async () => {
+    await setup(html_comment, false);
+    expect(latest.quote_withheld).toBe(true);
+    await act(async () => {
+      await latest.handle_forward();
+    });
+
+    expect(mocks.send_forward).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(mocks.send_forward.mock.calls[0])).not.toContain(
+      "Original message",
+    );
+    expect(mocks.store_payload.mock.calls[0][1].body).not.toContain(
+      "Original message",
+    );
+  });
+
+  it("adds the original text when the person includes it", async () => {
+    await setup(html_comment, false);
+    await act(async () => latest.include_quote());
+    expect(latest.quote_withheld).toBe(false);
+    expect(latest.quote_needs_confirmation).toBe(false);
+    await act(async () => {
+      await latest.handle_forward();
+    });
+
+    expect(mocks.store_payload.mock.calls[0][1].body).toContain(
+      "Original message",
+    );
+  });
+
+  it("asks again when a recipient is added after that", async () => {
+    await setup(html_comment, false);
+    await act(async () => latest.include_quote());
+    await act(async () => {
+      latest.dispatch_recipients({
+        type: "SET",
+        field: "cc",
+        emails: ["later@example.com"],
+      });
+    });
+    expect(latest.quote_needs_confirmation).toBe(true);
+    await act(async () => {
+      await latest.handle_forward();
+    });
+    expect(mocks.send_forward).not.toHaveBeenCalled();
+    expect(latest.error_message).toBe("mail.quote_check_recipients");
+
+    await act(async () => latest.confirm_quote());
+    await act(async () => {
+      await latest.handle_forward();
+    });
+    expect(mocks.send_forward).toHaveBeenCalledTimes(1);
   });
 });
