@@ -25,7 +25,8 @@ import { ignore_error } from "@/lib/ignore_error";
 export type KeyPublishPurpose =
   | "identity_renewal"
   | "external_publish"
-  | "identity_repair";
+  | "identity_repair"
+  | "protection_change";
 
 export type KeyPublishSubmit = (
   credentials: StepUpCredentials,
@@ -123,4 +124,25 @@ export async function with_key_publish_proof<T>(
   });
 
   return outcome;
+}
+
+export async function send_with_protection_proof<
+  R extends { code?: string; server_code?: string },
+>(send: (proof?: ReauthProof) => Promise<R>): Promise<R> {
+  let refusal: R | undefined;
+  const outcome = await with_key_publish_proof<R>(
+    "protection_change",
+    async (proof) => {
+      const response = await send(proof);
+
+      if (!is_step_up_refusal(response)) {
+        return { status: "finished", value: response };
+      }
+      refusal = response;
+
+      return { status: "step_up_refused" };
+    },
+  );
+
+  return outcome.status === "finished" ? outcome.value : (refusal as R);
 }

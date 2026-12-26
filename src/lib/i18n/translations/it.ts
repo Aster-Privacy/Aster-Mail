@@ -4634,6 +4634,8 @@ export const it = {
       "Per pubblicare la tua chiave e renderla reperibile, inserisci la password.",
     key_publish_step_up_repair_description:
       "Per aggiornare la chiave di identità del tuo account e completare l'aggiornamento delle chiavi, inserisci la password.",
+    protection_change_step_up_description:
+      "Per apportare questa modifica, conferma la password.",
     key_publish_step_up_confirm: "Pubblica chiave",
     external_key_error_step_up:
       "Per pubblicare la tua chiave, conferma la password e riprova.",

@@ -57,6 +57,7 @@ import {
   KEY_PUBLISH_DECLINED,
   KEY_PUBLISH_NO_PROMPT,
   is_step_up_refusal,
+  send_with_protection_proof,
   with_key_publish_proof,
 } from "@/services/crypto/key_publish_step_up";
 
@@ -806,7 +807,11 @@ export async function replace_external_key(
 export async function set_external_key_published(
   publish: boolean,
 ): Promise<external_key_action_result> {
-  if (!publish) return send_external_publish(false);
+  if (!publish) {
+    return send_with_protection_proof((proof) =>
+      send_external_publish(false, proof),
+    );
+  }
 
   const outcome = await with_key_publish_proof<external_key_action_result>(
     "external_publish",
@@ -861,8 +866,11 @@ export async function delete_external_key(
   const user_id = current_owner();
   const data_kek_b64 = current_data_kek();
   const current = state.record;
-  const response = await api_client.delete<unknown>(
-    `${EXTERNAL_PGP_ENDPOINT}?purge=${purge ? "true" : "false"}`,
+  const response = await send_with_protection_proof((proof) =>
+    api_client.delete<unknown>(
+      `${EXTERNAL_PGP_ENDPOINT}?purge=${purge ? "true" : "false"}`,
+      { data: proof },
+    ),
   );
 
   if (response.error) return failure(response);

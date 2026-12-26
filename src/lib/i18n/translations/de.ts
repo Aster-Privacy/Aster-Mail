@@ -4633,6 +4633,8 @@ export const de = {
       "Geben Sie Ihr Passwort ein, um Ihren Schlüssel zu veröffentlichen, damit andere ihn finden können.",
     key_publish_step_up_repair_description:
       "Gib dein Passwort ein, um den Identitätsschlüssel deines Kontos zu aktualisieren und die Schlüsselaktualisierung abzuschließen.",
+    protection_change_step_up_description:
+      "Bestätige dein Passwort, um diese Änderung vorzunehmen.",
     key_publish_step_up_confirm: "Schlüssel veröffentlichen",
     external_key_error_step_up:
       "Bestätigen Sie Ihr Passwort und versuchen Sie es erneut, um Ihren Schlüssel zu veröffentlichen.",

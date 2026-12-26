@@ -74,6 +74,7 @@ vi.mock("@/services/pgp_uid_service", () => ({
 }));
 
 import { use_encryption } from "./use_encryption";
+import { register_key_publish_prompt } from "@/services/crypto/key_publish_step_up";
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -183,5 +184,37 @@ describe("use_encryption alias PGP setting", () => {
       "settings.failed_save_setting",
       "error",
     );
+  });
+
+  it("asks for the password when the server requires it, then saves", async () => {
+    serve({ alias_pgp_enabled: true });
+    h.put
+      .mockResolvedValueOnce({
+        error: "confirm",
+        server_code: "STEP_UP_REQUIRED",
+      })
+      .mockResolvedValue({ data: { success: true } });
+    const prompted: string[] = [];
+    const unregister = register_key_publish_prompt(
+      async (purpose, submit) => {
+        prompted.push(purpose);
+        await submit({ password_hash: "hash", totp_code: "123456" });
+      },
+    );
+
+    await mount();
+    await act(async () => {
+      await hook!.handle_alias_pgp_toggle();
+    });
+    unregister();
+
+    expect(prompted).toEqual(["protection_change"]);
+    expect(h.put).toHaveBeenLastCalledWith("/settings/v1/encryption", {
+      alias_pgp_enabled: false,
+      password_hash: "hash",
+      totp_code: "123456",
+    });
+    expect(hook!.alias_pgp_enabled).toBe(false);
+    expect(h.show_toast).not.toHaveBeenCalled();
   });
 });

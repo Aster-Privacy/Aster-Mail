@@ -4632,6 +4632,8 @@ export const pt_br = {
       "Para publicar sua chave e permitir que outras pessoas a encontrem, digite sua senha.",
     key_publish_step_up_repair_description:
       "Para atualizar a chave de identidade da sua conta e concluir a atualização de chaves, digite sua senha.",
+    protection_change_step_up_description:
+      "Para fazer essa alteração, confirme sua senha.",
     key_publish_step_up_confirm: "Publicar chave",
     external_key_error_step_up:
       "Para publicar sua chave, confirme sua senha e tente novamente.",

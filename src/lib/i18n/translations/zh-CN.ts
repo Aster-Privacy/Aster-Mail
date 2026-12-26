@@ -4159,6 +4159,8 @@ export const zh_CN = {
       "要发布你的密钥以便他人找到它，请输入你的密码。",
     key_publish_step_up_repair_description:
       "要更新你的帐户身份密钥并完成密钥刷新，请输入你的密码。",
+    protection_change_step_up_description:
+      "要进行此更改，请确认你的密码。",
     key_publish_step_up_confirm: "发布密钥",
     external_key_error_step_up: "要发布你的密钥，请确认密码后重试。",
     external_key_error_file_too_large:

@@ -4629,6 +4629,8 @@ export const es = {
       "Para publicar tu clave y que otras personas puedan encontrarla, introduce tu contraseña.",
     key_publish_step_up_repair_description:
       "Para actualizar la clave de identidad de tu cuenta y terminar la actualización de claves, introduce tu contraseña.",
+    protection_change_step_up_description:
+      "Para hacer este cambio, confirma tu contraseña.",
     key_publish_step_up_confirm: "Publicar clave",
     external_key_error_step_up:
       "Para publicar tu clave, confirma tu contraseña e inténtalo de nuevo.",
