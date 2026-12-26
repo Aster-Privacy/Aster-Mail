@@ -30,6 +30,7 @@ import { forget_totp_required } from "./step_up_cache";
 import { apply_sign_in_scope } from "@/lib/suspension_state";
 import { note_sign_out_response } from "@/lib/finish_sign_out_marker";
 import { ignore_error } from "@/lib/ignore_error";
+import { note_account_info } from "@/services/lockdown_pending";
 import {
   is_login_v3_pinned,
   sign_in_v3,
@@ -505,9 +506,13 @@ export async function login_user(
 }
 
 export async function get_user_info(): Promise<ApiResponse<UserInfoResponse>> {
-  return api_client.get<UserInfoResponse>("/core/v1/auth/me", {
+  const response = await api_client.get<UserInfoResponse>("/core/v1/auth/me", {
     skip_cache: true,
   });
+
+  note_account_info(response?.data);
+
+  return response;
 }
 
 export async function logout_user(): Promise<void> {

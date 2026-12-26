@@ -50,6 +50,7 @@ import {
 import { publish_push_mute_state } from "@/lib/push_strings";
 import { use_i18n } from "@/lib/i18n/context";
 import { is_lockdown_enabled } from "@/services/lockdown_store";
+import { is_lockdown_held } from "@/services/lockdown_pending";
 import { get_mail_item_folders, list_mail_items } from "@/services/api/mail";
 import {
   get_locked_folder_tokens,
@@ -357,7 +358,7 @@ export function EmailNotificationManager() {
           generic: { title: t("common.aster_mail"), body },
         },
         preferences_ref.current,
-        is_lockdown_enabled(current_account_id ?? ""),
+        is_lockdown_held() || is_lockdown_enabled(current_account_id ?? ""),
         silent,
       );
     };
@@ -464,7 +465,7 @@ export function EmailNotificationManager() {
             data: { email_id: target_id },
           },
           preferences_ref.current,
-          is_lockdown_enabled(current_account_id ?? ""),
+          is_lockdown_held() || is_lockdown_enabled(current_account_id ?? ""),
         );
       })();
     };

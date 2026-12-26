@@ -53,6 +53,18 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("@/services/crypto/address_entry_owner_binding", () => ({
+  owned_entry_keys: vi.fn(
+    async (
+      _pin_id: string,
+      _username: string,
+      entry: { owner_signature?: string | null; kem_identity_key: string },
+      _endorsers: string[],
+      listed: unknown[],
+    ) =>
+      entry.owner_signature
+        ? { current: entry.kem_identity_key, entries: listed }
+        : { current: null, entries: [], unproven: [entry.kem_identity_key] },
+  ),
   sign_entry_owner: vi.fn(async () => null),
   verify_entry_owner: vi.fn(
     async (
@@ -514,7 +526,7 @@ describe("per-address key directory entries", () => {
       sender_vault.ratchet_identity_key,
       SHOP_EMAIL,
     )!;
-    const entry = serve_entry(SHOP_EMAIL, sender_vault);
+    const entry = serve_entry(SHOP_EMAIL, sender_vault, true);
 
     const forged = {
       ...entry,
@@ -525,7 +537,7 @@ describe("per-address key directory entries", () => {
     for (const kind of ["prekey-bundle", "identity"]) {
       h.routes.set(
         lookup(kind, SHOP_EMAIL, true),
-        scoped_bundle(forged, false),
+        scoped_bundle(forged, true),
       );
     }
     h.routes.set(lookup("identity", SHOP_EMAIL), account_bundle(sender_vault));
@@ -559,7 +571,7 @@ describe("per-address key directory entries", () => {
       ),
     ).not.toBe("verified");
 
-    const entry = serve_entry(SHOP_EMAIL, sender_vault);
+    const entry = serve_entry(SHOP_EMAIL, sender_vault, true);
 
     expect(entry.kem_identity_key).toBe(alias_identity.identity_public);
     expect(entry.kem_identity_key).not.toBe(

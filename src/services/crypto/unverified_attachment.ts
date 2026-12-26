@@ -18,7 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { has_sealed_attachment_manifest } from "./inbound_attachment_keys";
+import {
+  has_sealed_attachment_manifest,
+  is_list_of_envelope,
+} from "./inbound_attachment_keys";
 import {
   is_unkeyed_nonce,
   read_imported_meta,
@@ -32,8 +35,13 @@ export interface AttachmentStorageInfo {
   meta_nonce?: string;
 }
 
-export function is_unverified_attachment(att: AttachmentStorageInfo): boolean {
-  if (has_sealed_attachment_manifest(att.mail_item_id)) return false;
+export function is_unverified_attachment(
+  att: AttachmentStorageInfo,
+  envelope_source: string | undefined,
+): boolean {
+  if (has_sealed_attachment_manifest(att.mail_item_id)) {
+    return !is_list_of_envelope(att.mail_item_id, envelope_source);
+  }
 
   const encrypted_meta = att.encrypted_meta ?? "";
 

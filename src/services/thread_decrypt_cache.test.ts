@@ -108,6 +108,7 @@ vi.mock("@/services/offline_email_cache", async (import_original) => ({
 const { fetch_and_decrypt_thread_messages } = await import("./thread_service");
 const {
   clear_thread_decrypt_cache,
+  decrypt_thread_content_cached,
   decrypt_thread_metadata_cached,
   get_cached_reaction,
   hold_thread_decrypt_cache,
@@ -120,6 +121,54 @@ const {
 const { clear_mail_cache } = await import("@/hooks/email_list_cache");
 const { clear_ratchet_verification_status } =
   await import("./crypto/ratchet_verification_status");
+const {
+  clear_attachment_keys,
+  get_attachment_entry,
+  has_sealed_attachment_manifest,
+  register_sealed_attachment_manifest,
+  settle_attachment_manifest,
+} = await import("./crypto/inbound_attachment_keys");
+const { envelope_source_id } = await import("./crypto/envelope_source");
+const { is_unverified_attachment } =
+  await import("./crypto/unverified_attachment");
+const { stored_attachment_encryption } =
+  await import("@/components/email/attachment_list/encryption_state");
+const { build_single_thread_message } =
+  await import("@/components/email/shared/build_email_from_envelope");
+const { merge_loaded_thread } =
+  await import("@/components/email/thread_message_merge");
+
+const FILE_LIST = [
+  {
+    seq: 0,
+    key: "key_one",
+    filename: "invoice.pdf",
+    content_type: "application/pdf",
+    size: 10,
+    sha256: "a".repeat(64),
+  },
+];
+
+function file_state(
+  mail_item_id: string,
+  envelope_source: string | undefined,
+) {
+  return {
+    unverified: ["AAAAAAAAAAAAAAAA", "BwcHBwcHBwcHBwcH"].map((nonce) =>
+      is_unverified_attachment(
+        { mail_item_id, data_nonce: nonce, meta_nonce: nonce },
+        envelope_source,
+      ),
+    ),
+    label: stored_attachment_encryption({
+      mail_item_id,
+      envelope_source,
+      is_external: false,
+      is_received: true,
+      e2e_verified: true,
+    }).label,
+  };
+}
 
 function message(index: number, overrides: Record<string, unknown> = {}) {
   return {
@@ -238,6 +287,171 @@ describe("thread decrypt cache", () => {
       "unverified",
     );
     expect(cached.find((m) => m.id === "m1")?.sender_identity).toBeUndefined();
+  });
+
+  it("keeps a registered attachment list when a message reopens from the cache", async () => {
+    await load();
+    decrypts();
+    register_sealed_attachment_manifest("m1", [
+      {
+        seq: 0,
+        key: "key_one",
+        filename: "invoice.pdf",
+        content_type: "application/pdf",
+        size: 10,
+        sha256: "a".repeat(64),
+      },
+    ]);
+
+    await load();
+
+    expect(decrypts()).toEqual({ envelope: 0, metadata: 0 });
+    expect(has_sealed_attachment_manifest("m1")).toBe(true);
+    expect(get_attachment_entry("m1", 0)?.key).toBe("key_one");
+    clear_attachment_keys();
+  });
+
+  it("keeps the label when the envelope of the list reopens from the cache", async () => {
+    await load();
+    decrypts();
+    settle_attachment_manifest(
+      "m1",
+      FILE_LIST,
+      envelope_source_id({
+        encrypted_envelope: "env-1",
+        envelope_nonce: "nonce-1",
+      }),
+    );
+
+    const [shown] = await load();
+
+    expect(decrypts()).toEqual({ envelope: 0, metadata: 0 });
+    expect(file_state("m1", shown.envelope_source)).toEqual({
+      unverified: [false, false],
+      label: "end_to_end",
+    });
+    clear_attachment_keys();
+  });
+
+  it("marks the files when the cached copy is another envelope than the list", async () => {
+    await load();
+    decrypts();
+    settle_attachment_manifest(
+      "m1",
+      FILE_LIST,
+      envelope_source_id({
+        encrypted_envelope: "env-other",
+        envelope_nonce: "nonce-1",
+      }),
+    );
+
+    const [shown] = await load();
+
+    expect(decrypts()).toEqual({ envelope: 0, metadata: 0 });
+    expect(get_attachment_entry("m1", 0)?.key).toBe("key_one");
+    expect(file_state("m1", shown.envelope_source)).toEqual({
+      unverified: [true, true],
+      label: "in_transit",
+    });
+    clear_attachment_keys();
+  });
+
+  it("marks the files when the cached copy was saved without an envelope source", async () => {
+    const [{ envelope_source: _, ...stored }] = await load();
+    const item = message(1) as unknown as Parameters<
+      typeof decrypt_thread_content_cached
+    >[0];
+    const read = () =>
+      decrypt_thread_content_cached(item, "t", "me@example.test", async () => ({
+        value: { ...stored },
+        cacheable: true,
+      }));
+
+    clear_thread_decrypt_cache();
+    await read();
+    settle_attachment_manifest(
+      "m1",
+      FILE_LIST,
+      envelope_source_id({
+        encrypted_envelope: "env-1",
+        envelope_nonce: "nonce-1",
+      }),
+    );
+
+    const shown = await read();
+
+    expect(shown?.body).toBe("Body of env-1");
+    expect(shown?.envelope_source).toBeUndefined();
+    expect(file_state("m1", shown?.envelope_source)).toEqual({
+      unverified: [true, true],
+      label: "in_transit",
+    });
+    clear_attachment_keys();
+  });
+
+  it("marks the files when the list of another envelope arrives after the message is shown", async () => {
+    const [shown] = await load();
+
+    settle_attachment_manifest(
+      "m1",
+      FILE_LIST,
+      envelope_source_id({
+        encrypted_envelope: "env-other",
+        envelope_nonce: "nonce-1",
+      }),
+    );
+
+    expect(shown.envelope_source).toBe(
+      envelope_source_id({
+        encrypted_envelope: "env-1",
+        envelope_nonce: "nonce-1",
+      }),
+    );
+    expect(get_attachment_entry("m1", 0)?.key).toBe("key_one");
+    expect(file_state("m1", shown.envelope_source)).toEqual({
+      unverified: [true, true],
+      label: "in_transit",
+    });
+    clear_attachment_keys();
+  });
+
+  it("keeps the label when the message and its thread load the same envelope", async () => {
+    const item = {
+      id: "m1",
+      item_type: "received",
+      created_at: "2026-09-01T10:00:00Z",
+      encrypted_envelope: "env-1",
+      envelope_nonce: "nonce-1",
+      is_external: false,
+    };
+
+    settle_attachment_manifest("m1", FILE_LIST, envelope_source_id(item));
+
+    const opened = build_single_thread_message(
+      item,
+      {
+        subject: "Hello",
+        from: { name: "Sender", email: "sender@example.test" },
+        to: [],
+        cc: [],
+        bcc: [],
+        sent_at: "2026-09-01T10:00:00Z",
+      } as unknown as Parameters<typeof build_single_thread_message>[1],
+      "Body of env-1",
+      undefined,
+      null,
+    );
+    const shown = merge_loaded_thread([opened], await load(), opened).find(
+      (m) => m.id === "m1",
+    );
+
+    for (const source of [opened.envelope_source, shown?.envelope_source]) {
+      expect(file_state("m1", source)).toEqual({
+        unverified: [false, false],
+        label: "end_to_end",
+      });
+    }
+    clear_attachment_keys();
   });
 
   it("decrypts again when the envelope or its nonce changes on the server", async () => {

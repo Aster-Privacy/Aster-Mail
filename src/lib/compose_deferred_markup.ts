@@ -508,7 +508,9 @@ export function show_compose_css_image(
 ): string {
   if (!css.includes(marker)) return css;
 
-  const shown = url + marker.slice(COMPOSE_IMAGE_PLACEHOLDER.length);
+  const shown = /^(?:data|blob):/.test(url)
+    ? url + marker.slice(COMPOSE_IMAGE_PLACEHOLDER.length)
+    : url;
 
   return css.split(marker).join(shown);
 }

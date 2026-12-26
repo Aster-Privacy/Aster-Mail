@@ -126,3 +126,19 @@ describe("logo requests by sender domain", () => {
     expect(is_api_favicon_url(null)).toBe(false);
   });
 });
+
+describe("company logos while the account setting is unknown", () => {
+  it("returns the server address only after the setting is known", async () => {
+    const { release_lockdown_hold, start_lockdown_hold } =
+      await import("@/services/lockdown_pending");
+
+    (await logo_switch()).set_sender_logos_enabled(true);
+    start_lockdown_hold("account-a");
+    const while_held = get_favicon_url("shop.example");
+
+    release_lockdown_hold();
+
+    expect(while_held).toBe(PENDING_FAVICON_SRC);
+    expect(is_api_favicon_url(get_favicon_url("shop.example"))).toBe(true);
+  });
+});

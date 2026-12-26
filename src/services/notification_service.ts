@@ -26,6 +26,7 @@ import {
   is_any_lockdown_active,
   LOCKDOWN_CHANGED_EVENT,
 } from "@/services/lockdown_store";
+import { is_lockdown_held } from "@/services/lockdown_pending";
 import { ignore_error } from "@/lib/ignore_error";
 import { play_iconic_sound } from "@/services/iconic_sounds";
 import { open_message_in_view_mode } from "@/components/toast/toast_action_router";
@@ -346,7 +347,7 @@ export function notify_new_email(
       data: { email_id },
     },
     preferences,
-    is_any_lockdown_active(),
+    is_lockdown_held() || is_any_lockdown_active(),
   );
 }
 
@@ -368,6 +369,6 @@ export function notify_reply(
       data: { email_id },
     },
     preferences,
-    is_any_lockdown_active(),
+    is_lockdown_held() || is_any_lockdown_active(),
   );
 }

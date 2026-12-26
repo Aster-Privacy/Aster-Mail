@@ -21,6 +21,7 @@
 import { get_current_account, type User } from "@/services/account_manager";
 import { api_client } from "@/services/api/client";
 import { get_user_info } from "@/services/api/auth";
+import { total_lockdown_changes } from "@/services/lockdown_pending";
 
 let session_user: User | null = null;
 
@@ -57,6 +58,7 @@ async function from_server(): Promise<User | null> {
   if (!api_client.is_authenticated()) return null;
 
   try {
+    const changes_at_start = total_lockdown_changes();
     const response = await get_user_info();
     const info = response?.data;
 
@@ -69,7 +71,9 @@ async function from_server(): Promise<User | null> {
       display_name: info.display_name,
       profile_color: info.profile_color,
       profile_picture: info.profile_picture,
-      lockdown_mode_enabled: info.lockdown_mode_enabled,
+      ...(total_lockdown_changes() === changes_at_start && {
+        lockdown_mode_enabled: info.lockdown_mode_enabled,
+      }),
     });
 
     return {
