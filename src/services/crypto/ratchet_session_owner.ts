@@ -39,6 +39,12 @@ export async function capture_session_owner(): Promise<string | null> {
   }
 }
 
+export async function resolve_session_owner(
+  captured: string | null | undefined,
+): Promise<string | null> {
+  return captured !== undefined ? captured : await capture_session_owner();
+}
+
 export function assert_session_owner(
   current: string | null,
   ratchet: object,
