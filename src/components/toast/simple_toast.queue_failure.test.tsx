@@ -53,6 +53,7 @@ vi.mock("@/components/toast/toast_position", () => ({
 vi.mock("@/components/toast/toast_offset", () => ({
   stack_clear_of_action_toast: (layout: unknown) => layout,
   use_action_toast_box: () => null,
+  use_loading_toast_box: () => null,
 }));
 
 vi.mock("@/services/iconic_sounds", () => ({ play_iconic_sound: vi.fn() }));

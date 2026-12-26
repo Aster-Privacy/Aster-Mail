@@ -75,8 +75,8 @@ export function list_row_intrinsic_height(
   has_attachment: boolean,
 ): number {
   if (is_compact_density(density, compact_mode)) {
-    return has_attachment ? 69 : 41;
+    return has_attachment ? 68 : 40;
   }
 
-  return has_attachment ? 77 : 49;
+  return has_attachment ? 76 : 48;
 }

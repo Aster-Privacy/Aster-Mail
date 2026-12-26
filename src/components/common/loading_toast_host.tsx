@@ -20,7 +20,13 @@
 //
 import type { LoadingToastContent } from "@/lib/loading_toast_store";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 import { Button, Spinner } from "@aster/ui";
 
@@ -29,6 +35,12 @@ import {
   get_loading_toast_requests,
   subscribe_loading_toast,
 } from "@/lib/loading_toast_store";
+import {
+  publish_loading_toast_box,
+  stack_clear_of_action_toast,
+  use_action_toast_box,
+} from "@/components/toast/toast_offset";
+import { use_popup_placement } from "@/components/toast/toast_position";
 
 export const LOADING_TOAST_LINGER_MS = 500;
 
@@ -86,14 +98,44 @@ export function LoadingToastHost() {
 
   const visible = due !== undefined || open;
   const mounted = use_exit_presence(visible);
+  const placement = use_popup_placement();
+  const action_toast_box = use_action_toast_box();
+  const { style } = stack_clear_of_action_toast(
+    placement.layout,
+    action_toast_box,
+  );
+  const edge = "top" in style ? style.top : style.bottom;
+  const box_ref = useRef<HTMLDivElement | null>(null);
+
+  useLayoutEffect(() => {
+    const node = box_ref.current;
+
+    publish_loading_toast_box(
+      visible && node
+        ? {
+            height: node.offsetHeight,
+            edge: String(edge),
+            is_top: placement.is_top,
+          }
+        : null,
+    );
+  });
+
+  useEffect(() => () => publish_loading_toast_box(null), []);
 
   if (!mounted || !next) return null;
 
   const actions = visible && due ? (next.actions ?? []) : [];
 
   return createPortal(
-    <div className="pointer-events-none fixed inset-x-0 top-3 z-[100] flex justify-center px-3">
+    <div
+      className="pointer-events-none fixed inset-x-0 z-[100] flex justify-center px-3"
+      data-popup-host=""
+      style={style}
+    >
       <div
+        ref={box_ref}
+        data-position={placement.position}
         className={`app_loading_toast ${actions.length ? "pointer-events-auto" : ""}`}
         data-list-loading-indicator={
           next.kind === "list" ? (visible ? next.stage : "hidden") : undefined

@@ -33,6 +33,7 @@ import {
   check_for_update,
   type DesktopUpdateInfo,
 } from "@/services/updates/updater";
+import { use_popup_placement } from "@/components/toast/toast_position";
 
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
@@ -40,6 +41,7 @@ export const FIRST_CHECK_DELAY_MS = 8000;
 
 export function UpdateBanner() {
   const reduce_motion = use_should_reduce_motion();
+  const placement = use_popup_placement();
   const [info, set_info] = useState<DesktopUpdateInfo | null>(null);
   const [dismissed_version, set_dismissed_version] = useState<string | null>(
     null,
@@ -82,7 +84,11 @@ export function UpdateBanner() {
   };
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[9999] flex justify-center px-4">
+    <div
+      className="pointer-events-none fixed inset-x-0 z-[9999] flex justify-center px-4"
+      data-popup-host=""
+      style={placement.layout.style}
+    >
       <AnimatePresence>
         {visible && info && (
           <motion.div

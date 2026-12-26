@@ -73,6 +73,8 @@ import { ThreadMessageBlock } from "@/components/email/thread_message_block";
 import { preload_email_fonts } from "@/lib/email_font_sources";
 import {
   VISIBLE_TAIL_COUNT,
+  MAX_UNFOLDED_COUNT,
+  MAX_AUTO_EXPANDED_UNREAD,
   opened_message_is_collapsed,
 } from "@/components/email/hooks/use_opened_message_anchor";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
@@ -463,13 +465,12 @@ export const ThreadMessagesList = forwardRef<
       initial.add(default_expanded_id);
     }
 
-    if (init_msgs.length <= 4) {
-      const unread = init_msgs.filter((m) => !m.is_read);
-
-      unread.slice(-5).forEach((msg) => {
+    init_msgs
+      .filter((m) => !m.is_read)
+      .slice(-MAX_AUTO_EXPANDED_UNREAD)
+      .forEach((msg) => {
         initial.add(msg.id);
       });
-    }
 
     return initial;
   });
@@ -640,6 +641,11 @@ export const ThreadMessagesList = forwardRef<
       if (last && !prev_ids.has(last.id)) {
         next.add(last.id);
       }
+
+      regular_messages
+        .filter((m) => !prev_ids.has(m.id) && !m.is_read)
+        .slice(-MAX_AUTO_EXPANDED_UNREAD)
+        .forEach((m) => next.add(m.id));
 
       if (next.size === 0 && last) {
         next.add(last.id);
@@ -1076,17 +1082,15 @@ export const ThreadMessagesList = forwardRef<
       .length;
   }, [regular_messages, read_ids]);
 
-  const visible_tail_count = VISIBLE_TAIL_COUNT;
-
   const hidden_count = useMemo(() => {
     if (
       hidden_group_revealed ||
-      display_messages.length <= visible_tail_count + 2
+      display_messages.length <= MAX_UNFOLDED_COUNT
     ) {
       return 0;
     }
 
-    return display_messages.length - 1 - visible_tail_count;
+    return display_messages.length - 1 - VISIBLE_TAIL_COUNT;
   }, [display_messages.length, hidden_group_revealed]);
 
   const all_expanded = useMemo(() => {
@@ -1173,6 +1177,13 @@ export const ThreadMessagesList = forwardRef<
 
     return ids;
   }, [display_messages, hidden_count]);
+
+  useEffect(() => {
+    if (!hidden_ids) return;
+    if ([...hidden_ids].some((id) => expanded_ids.has(id))) {
+      set_hidden_group_revealed(true);
+    }
+  }, [hidden_ids, expanded_ids]);
 
   const render_message = (msg: DecryptedThreadMessage, display_idx: number) => {
     const is_last =
@@ -1293,7 +1304,7 @@ export const ThreadMessagesList = forwardRef<
     const kinds: ("message" | "group")[] =
       regular_messages.length > 1
         ? ["message"]
-        : pending_earlier_count + 1 > visible_tail_count + 2
+        : pending_earlier_count + 1 > MAX_UNFOLDED_COUNT
           ? is_desc
             ? ["group", "message", "message"]
             : ["message", "group", "message"]

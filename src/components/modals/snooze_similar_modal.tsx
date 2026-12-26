@@ -449,7 +449,6 @@ export function SnoozeSimilarModal({
 
                     <div
                       className="max-h-48 overflow-y-auto"
-                      style={{ scrollbarWidth: "thin" }}
                     >
                       {is_loading ? (
                         <div className="flex items-center justify-center py-12">

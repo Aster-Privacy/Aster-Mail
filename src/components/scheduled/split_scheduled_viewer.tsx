@@ -293,7 +293,7 @@ export function SplitScheduledViewer({
     <div className="flex flex-col h-full bg-surf-primary">
       <div
         className="flex-1 overflow-y-auto"
-        style={{ scrollbarGutter: "stable" }}
+        style={{ scrollbarGutter: "stable both-edges" }}
       >
         <div className="p-3 @md:p-4 @2xl:p-6">
           <div className="flex items-start justify-between gap-2 @lg:gap-4 mb-4">
