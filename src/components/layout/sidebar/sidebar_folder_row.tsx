@@ -136,8 +136,8 @@ export function SidebarFolderRow({
         data-rail-tip={is_collapsed ? label : undefined}
         style={{
           zIndex: 1,
-          marginInlineStart: is_collapsed ? undefined : `${row_inset}px`,
-          width: is_collapsed ? undefined : `calc(100% - ${row_inset}px)`,
+          marginInlineStart: row_inset ? `${row_inset}px` : undefined,
+          width: row_inset ? `calc(100% - ${row_inset}px)` : undefined,
           color: selected ? "var(--text-primary)" : "var(--text-secondary)",
           backgroundColor:
             !drag_over && is_collapsed && selected
