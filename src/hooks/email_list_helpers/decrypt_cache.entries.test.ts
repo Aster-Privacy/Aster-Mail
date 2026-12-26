@@ -20,7 +20,7 @@
 //
 import type { DecryptedEnvelope, MailItemMetadata } from "@/types/email";
 
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 
 import {
   clear_list_decrypt_cache,
@@ -199,5 +199,37 @@ describe("list decrypt cache entries", () => {
 
     expect(third.envelope!.from.name).toBe("Alias Sender");
     expect(third.envelope!.to[0].name).toBe("Me");
+  });
+});
+
+describe("list decrypt that never finishes", () => {
+  beforeEach(() => {
+    clear_list_decrypt_cache();
+  });
+
+  it("starts over instead of waiting on it again", async () => {
+    vi.useFakeTimers();
+    try {
+      void decrypt_list_item_cached(
+        item,
+        "me@example.test",
+        () => new Promise<never>(() => {}),
+      );
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      let opened: string | undefined;
+
+      void decrypt_list_item_cached(item, "me@example.test", async () => ({
+        envelope: full_envelope(),
+        metadata,
+      })).then((result) => {
+        opened = result.envelope?.subject;
+      });
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(opened).toBe("Weekly update");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

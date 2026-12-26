@@ -114,7 +114,6 @@ import {
   outgoing_profile_email,
   outgoing_recipient_names,
   resolve_list_display_name,
-  row_text_state,
   sent_conversation_participants,
 } from "@/hooks/email_list_helpers";
 import { empty_selection_snapshot } from "@/components/email/inbox/selection_snapshot";
@@ -128,6 +127,7 @@ import {
 } from "@/components/email/inbox/category_drag";
 import mail_logo_url from "@/assets/mail_logo.webp";
 import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
+import { use_row_text_state } from "@/hooks/use_row_text_state";
 import { use_has_unseen_reaction } from "@/services/unseen_reactions";
 import { use_unavailable_retry } from "@/components/email/use_unavailable_retry";
 import { is_list_email_in_trash } from "@/components/email/viewer_shared/trash_placement";
@@ -176,7 +176,7 @@ export const InboxEmailListItem = memo(
         email.thread_message_count,
       );
       const has_new_reaction = use_has_unseen_reaction(email);
-      const text_state = row_text_state(email);
+      const text_state = use_row_text_state(email);
 
       use_unavailable_retry(email.id, email.payload_unavailable === true);
       const listed_attachments =
@@ -1008,7 +1008,7 @@ export const InboxEmailListItem = memo(
                   >
                     {text_state.is_unreadable
                       ? t(
-                          email.payload_unavailable
+                          email.payload_unavailable || text_state.is_stalled
                             ? "common.message_temporarily_unavailable"
                             : "mail.encrypted_message_unavailable",
                         )

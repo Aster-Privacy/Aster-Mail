@@ -81,12 +81,12 @@ import { custom_forward_via_domain } from "@/utils/forwarding_alias";
 import { strip_preview_filler } from "@/utils/preview_text";
 import { MobileLabelChips } from "@/components/mobile/mobile_label_chips";
 import { use_date_format } from "@/hooks/use_date_format";
+import { use_row_text_state } from "@/hooks/use_row_text_state";
 import {
   outgoing_profile_email,
   outgoing_recipient_names,
   resolve_list_display_name,
   sent_conversation_participants,
-  row_text_state,
 } from "@/hooks/email_list_helpers";
 import { haptic_long_press, haptic_impact } from "@/native/haptic_feedback";
 import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
@@ -476,7 +476,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
     email.item_type === "received" ? alias_candidates_key : "",
   );
 
-  const text_state = row_text_state(email);
+  const text_state = use_row_text_state(email);
 
   const row_content = (
     <div
@@ -682,7 +682,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
               <Skeleton className="inline-block h-[0.75em] w-3/5 rounded-full" />
             ) : text_state.is_unreadable ? (
               t(
-                email.payload_unavailable
+                email.payload_unavailable || text_state.is_stalled
                   ? "common.message_temporarily_unavailable"
                   : "mail.encrypted_message_unavailable",
               )

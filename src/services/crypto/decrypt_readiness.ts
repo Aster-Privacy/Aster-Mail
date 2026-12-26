@@ -49,6 +49,8 @@ const MESSAGE_SCOPED_RETRY_LIMIT = 5;
 
 const TRANSIENT_RETRY_LIMIT = 12;
 
+const EXHAUSTED_RETRY_MS = 300_000;
+
 const NETWORK_ERROR_PATTERN =
   /failed to fetch|networkerror|network error|load failed|network request failed|timed out|timeout/i;
 
@@ -59,6 +61,7 @@ let key_epoch = 0;
 let transient_epoch = 0;
 let backoff_step = 0;
 let retry_timer: ReturnType<typeof setTimeout> | null = null;
+let exhausted_timer: ReturnType<typeof setTimeout> | null = null;
 let retry_round = 0;
 const pending_ids = new Set<string>();
 type AttemptCounts = Map<string, { round: number; count: number }>;
@@ -98,6 +101,7 @@ export function note_decrypt_key_change(): void {
   backoff_step = 0;
   transient_attempts.clear();
   cancel_retry_timer();
+  cancel_exhausted_timer();
   if (pending_ids.size > 0 && are_keys_settled()) schedule_retry(0);
 }
 
@@ -204,7 +208,7 @@ export function settle_decrypt_failure(
   pending_ids.add(pending_id);
   if (after.keys_settled) {
     count_attempt(transient_attempts, pending_id);
-    if (has_retryable_pending()) schedule_backoff_retry();
+    schedule_pending_retries();
   }
 
   return "pending";
@@ -232,7 +236,7 @@ export function keep_decrypt_pending(ids: readonly string[]): void {
   ids.forEach((id) => pending_ids.add(id));
   if (!are_keys_settled()) return;
   ids.forEach((id) => count_attempt(transient_attempts, id));
-  if (has_retryable_pending()) schedule_backoff_retry();
+  schedule_pending_retries();
 }
 
 export function note_decrypt_ready(ids: readonly string[]): void {
@@ -266,6 +270,19 @@ function cancel_retry_timer(): void {
   retry_timer = null;
 }
 
+function cancel_exhausted_timer(): void {
+  if (exhausted_timer === null) return;
+  clearTimeout(exhausted_timer);
+  exhausted_timer = null;
+}
+
+function schedule_pending_retries(): void {
+  if (has_retryable_pending()) schedule_backoff_retry();
+  if (exhausted_timer !== null) return;
+  if (![...pending_ids].some(is_retry_exhausted)) return;
+  exhausted_timer = setTimeout(emit_exhausted_retry, EXHAUSTED_RETRY_MS);
+}
+
 function schedule_backoff_retry(): void {
   if (retry_timer !== null) return;
 
@@ -289,11 +306,24 @@ function emit_retry(): void {
 
   if (ids.size === 0) return;
 
-  retry_round += 1;
-  ids.forEach((id) => pending_ids.delete(id));
   for (const id of message_scoped_attempts.keys()) {
     if (!ids.has(id)) message_scoped_attempts.delete(id);
   }
+  retry_ids(ids);
+}
+
+function emit_exhausted_retry(): void {
+  exhausted_timer = null;
+  const ids: ReadonlySet<string> = new Set(
+    [...pending_ids].filter(is_retry_exhausted),
+  );
+
+  if (ids.size > 0) retry_ids(ids);
+}
+
+function retry_ids(ids: ReadonlySet<string>): void {
+  retry_round += 1;
+  ids.forEach((id) => pending_ids.delete(id));
   retry_listeners.forEach((listener) => {
     try {
       listener(ids);

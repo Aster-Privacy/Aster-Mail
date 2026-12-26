@@ -175,6 +175,34 @@ describe("list rows that are still being decrypted", () => {
     expect(skeletons()).toBeGreaterThan(0);
   });
 
+  it("never leaves a row loading forever and fills it in on arrival", () => {
+    const pending = sealed_row({ decrypt_pending: true });
+
+    render(pending);
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+
+    expect(skeletons()).toBe(0);
+    expect(container!.textContent).toContain(
+      "common.message_temporarily_unavailable",
+    );
+
+    render({
+      ...pending,
+      is_decrypt_pending: undefined,
+      is_encrypted: false,
+      sender_name: "Sender",
+      sender_email: "sender@example.com",
+      subject: "Quarterly report",
+    });
+
+    expect(container!.textContent).toContain("Quarterly report");
+    expect(container!.textContent).not.toContain(
+      "common.message_temporarily_unavailable",
+    );
+  });
+
   it("says so when a message can't be decrypted", () => {
     render(sealed_row({ decrypt_pending: false }));
 

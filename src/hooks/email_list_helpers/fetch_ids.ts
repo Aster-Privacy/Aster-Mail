@@ -27,6 +27,7 @@ import type {
 import { decrypt_envelope } from "./decrypt";
 import { decrypt_list_item_cached } from "./decrypt_cache";
 import { mail_to_email_safe } from "./mapping";
+import { settle_page_rows } from "./settle_page_rows";
 
 import { list_mail_items } from "@/services/api/mail";
 import { map_sync_in_chunks } from "@/lib/scheduling";
@@ -54,56 +55,6 @@ interface OpenedRow {
 }
 
 const opened_rows = new Map<string, OpenedRow>();
-
-function settle_page_rows<T>(
-  tasks: Promise<T>[],
-  on_slow: (index: number) => T,
-  on_late: (index: number) => void,
-): Promise<PromiseSettledResult<T>[]> {
-  const quorum = Math.ceil(tasks.length / 2);
-
-  return new Promise((resolve) => {
-    const settled = new Map<number, PromiseSettledResult<T>>();
-    let grace: ReturnType<typeof setTimeout> | null = null;
-    let finished = false;
-
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      if (grace) clearTimeout(grace);
-      resolve(
-        tasks.map(
-          (_, index) =>
-            settled.get(index) ?? {
-              status: "fulfilled",
-              value: on_slow(index),
-            },
-        ),
-      );
-    };
-    const record = (index: number, result: PromiseSettledResult<T>) => {
-      if (finished) {
-        if (result.status === "fulfilled") on_late(index);
-
-        return;
-      }
-      settled.set(index, result);
-      if (settled.size === tasks.length) {
-        finish();
-      } else if (settled.size >= quorum && !grace) {
-        grace = setTimeout(finish, SLOW_ROW_GRACE_MS);
-      }
-    };
-
-    if (tasks.length === 0) finish();
-    tasks.forEach((task, index) => {
-      task.then(
-        (value) => record(index, { status: "fulfilled", value }),
-        (reason: unknown) => record(index, { status: "rejected", reason }),
-      );
-    });
-  });
-}
 
 export interface FetchByIdsResult {
   emails: InboxEmail[];
@@ -235,6 +186,7 @@ export async function fetch_mail_by_ids_reconciled(
       };
     },
     (index) => note_decrypt_ready([items[index].id]),
+    SLOW_ROW_GRACE_MS,
   );
 
   const decrypted = results.flatMap((result) =>
