@@ -26,6 +26,7 @@ import { StatusBanner } from "@aster/ui";
 
 import { pending_plan_changes } from "@/components/settings/billing/family_section/consent_change_text";
 import { use_auth } from "@/contexts/auth_context";
+import { use_accent_contrast_text } from "@/hooks/use_accent_contrast_text";
 import { use_i18n } from "@/lib/i18n/context";
 import { ignore_error } from "@/lib/ignore_error";
 import { safe_local_get, safe_local_set } from "@/lib/safe_storage";
@@ -50,9 +51,13 @@ async function load_member_requests(): Promise<MemberConsentRequest[]> {
 
   const response = await list_member_consent_requests();
 
-  if (!response.data) throw new Error(response.error);
+  if (!Array.isArray(response.data)) {
+    throw new Error(response.error ?? "unreadable consent request list");
+  }
 
-  return response.data;
+  return response.data.filter(
+    (request) => typeof request === "object" && request !== null,
+  );
 }
 
 function read_dismissed(): string[] {
@@ -75,6 +80,7 @@ export function PlanChangeBanner({
   const { t } = use_i18n();
   const { user } = use_auth();
   const reduce_motion = use_should_reduce_motion();
+  const contrast_text = use_accent_contrast_text();
   const account_id = user?.id ?? null;
   const [loaded, set_loaded] = useState<{
     account_id: string;
@@ -161,6 +167,7 @@ export function PlanChangeBanner({
       message={t("settings.fam_consent_banner", { count: pending.length })}
       reduce_motion={reduce_motion}
       role="status"
+      text_color={contrast_text}
       tone="accent"
       variant="prompt"
     />

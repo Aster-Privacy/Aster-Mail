@@ -28,6 +28,7 @@ const h = vi.hoisted(() => ({
   group: vi.fn(),
   list: vi.fn(),
   open_settings: vi.fn(),
+  auth: { user: null as { id: string } | null },
 }));
 
 vi.mock("@/services/api/family", () => ({ get_family_group: h.group }));
@@ -40,11 +41,11 @@ vi.mock("@/lib/settings_links", () => ({
   open_settings_target: h.open_settings,
 }));
 
-vi.mock("@/contexts/auth_context", () => {
-  const auth = { user: { id: "account-1" } };
+vi.mock("@/contexts/auth_context", () => ({ use_auth: () => h.auth }));
 
-  return { use_auth: () => auth };
-});
+vi.mock("@/hooks/use_accent_contrast_text", () => ({
+  use_accent_contrast_text: () => "#ffffff",
+}));
 
 vi.mock("@/provider", () => ({ use_should_reduce_motion: () => true }));
 
@@ -77,12 +78,10 @@ vi.mock("@aster/ui", () => ({
     ) : null,
 }));
 
-const { PlanChangeBanner, PLAN_CHANGE_DISMISSED_KEY } = await import(
-  "./plan_change_banner"
-);
-const { consent_payload_hash } = await import(
-  "@/components/settings/billing/family_section/consent_payload_hash"
-);
+const { PlanChangeBanner, PLAN_CHANGE_DISMISSED_KEY } =
+  await import("./plan_change_banner");
+const { consent_payload_hash } =
+  await import("@/components/settings/billing/family_section/consent_payload_hash");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -157,6 +156,7 @@ beforeEach(() => {
   h.group.mockReset().mockResolvedValue({ data: { viewer_role: "member" } });
   h.list.mockReset().mockResolvedValue({ data: [] });
   h.open_settings.mockReset();
+  h.auth.user = { id: "account-1" };
   mount();
 });
 
@@ -213,6 +213,10 @@ describe("the notice about requested plan changes", () => {
       "a plan that can't be read",
       () => h.group.mockResolvedValueOnce({ error: "offline" }),
     ],
+    [
+      "a list that can't be parsed",
+      () => h.list.mockResolvedValueOnce({ data: {} }),
+    ],
   ])("stays silent after %s and retries later", async (_name, fail) => {
     h.list.mockResolvedValue({ data: [make_request(30)] });
     fail();
@@ -232,6 +236,66 @@ describe("the notice about requested plan changes", () => {
     await show();
 
     expect(h.list).not.toHaveBeenCalled();
+    expect(text()).toBe("");
+  });
+
+  it("stays silent and asks for nothing before sign-in", async () => {
+    h.auth.user = null;
+    h.list.mockResolvedValue({ data: [make_request(30)] });
+    await show();
+
+    expect(h.group).not.toHaveBeenCalled();
+    expect(text()).toBe("");
+  });
+
+  it("stays silent while suppressed on sign-in and settings screens", async () => {
+    h.list.mockResolvedValue({ data: [make_request(30)] });
+    act(() => root.render(<PlanChangeBanner is_suppressed />));
+    await advance();
+
+    expect(h.group).not.toHaveBeenCalled();
+    expect(text()).toBe("");
+  });
+
+  it("shows nothing on first load until a change is known", async () => {
+    h.list.mockReturnValue(new Promise(() => {}));
+    await show();
+
+    expect(container.childElementCount).toBe(0);
+  });
+
+  it("shows nothing at sign-in when no change was requested", async () => {
+    await show();
+
+    expect(container.childElementCount).toBe(0);
+  });
+
+  it("asks again when a withdrawn change had been accepted", async () => {
+    h.list.mockResolvedValue({
+      data: [
+        make_request(30, {
+          responded: true,
+          accepted: true,
+          status: "cancelled",
+        }),
+        make_request(30, { id: "request-again" }),
+      ],
+    });
+    await show();
+
+    expect(text()).toContain("settings.fam_consent_banner(1)");
+  });
+
+  it("stays silent about a value it can't show truthfully", async () => {
+    h.list.mockResolvedValue({
+      data: [
+        make_request(30, {
+          change: { old: null, new: { trash_retention_days: "30" } },
+        }),
+      ],
+    });
+    await show();
+
     expect(text()).toBe("");
   });
 

@@ -76,7 +76,13 @@ describe("the text of a requested change", () => {
           kind: "filter_create",
           change: {
             old: null,
-            new: { name: "Ads", description: "Sale mail" },
+            new: {
+              name: "Ads",
+              description: "Sale mail",
+              field: "from",
+              value: "sale",
+              action: "archive",
+            },
           },
         }),
       ),

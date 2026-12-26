@@ -300,10 +300,29 @@ function known_keys(t: TFn, kind: MemberConsentRequest["kind"]): string[] {
   }
 }
 
-function is_change_fully_shown(
-  t: TFn,
-  request: MemberConsentRequest,
+const BOOLEAN_KEYS = [
+  "enforce_on_members",
+  "require_2fa",
+  "allow_imap_smtp",
+  "block_external_forwarding",
+  "is_enabled",
+];
+
+function has_shown_type(
+  kind: MemberConsentRequest["kind"],
+  key: string,
+  value: unknown,
 ): boolean {
+  if (value === null) return true;
+  if (BOOLEAN_KEYS.includes(key)) return typeof value === "boolean";
+  if (kind === "retention_policy" || kind === "security_policy") {
+    return typeof value === "number";
+  }
+
+  return typeof value === (key === "priority" ? "number" : "string");
+}
+
+function is_change_fully_shown(t: TFn, request: MemberConsentRequest): boolean {
   const change = as_values(request.change);
 
   if (!change || !as_values(change.new)) return false;
@@ -314,7 +333,10 @@ function is_change_fully_shown(
   const known = known_keys(t, request.kind);
 
   return [change.old, change.new].every((values) =>
-    Object.keys(as_values(values) ?? {}).every((key) => known.includes(key)),
+    Object.entries(as_values(values) ?? {}).every(
+      ([key, value]) =>
+        known.includes(key) && has_shown_type(request.kind, key, value),
+    ),
   );
 }
 
@@ -350,7 +372,10 @@ export function pending_plan_changes(
 ): string[] {
   const accepted = new Set(
     requests
-      .filter((request) => request.accepted === true)
+      .filter(
+        (request) =>
+          request.accepted === true && request.status !== "cancelled",
+      )
       .map((request) => request.payload_hash),
   );
   const pending = requests.flatMap((request) => {

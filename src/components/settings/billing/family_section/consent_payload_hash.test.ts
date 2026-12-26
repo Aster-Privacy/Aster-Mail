@@ -58,9 +58,9 @@ describe("the hash of a consent request", () => {
   });
 
   it("differs when anything in the request differs", () => {
-    expect(
-      consent_payload_hash({ ...request, description: "Other" }),
-    ).not.toBe(DATABASE_HASH);
+    expect(consent_payload_hash({ ...request, description: "Other" })).not.toBe(
+      DATABASE_HASH,
+    );
     expect(consent_payload_hash({ ...request, change: null })).not.toBe(
       DATABASE_HASH,
     );
