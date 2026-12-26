@@ -63,6 +63,7 @@ import {
   set_storage_key_runner,
   wake_storage_key_waiters,
 } from "../storage_key_gate";
+import { rewrap_legacy_entries } from "../encrypted_storage";
 
 import { get_current_account } from "@/services/account_manager";
 import { api_client } from "@/services/api/client";
@@ -402,6 +403,18 @@ export async function run_storage_key_maintenance(
   return "reseal_started";
 }
 
+async function local_entries_resealed(data_kek: string): Promise<boolean> {
+  try {
+    const { changed } = await rewrap_legacy_entries();
+
+    return changed === 0 && get_vault_from_memory()?.data_kek === data_kek;
+  } catch (caught) {
+    ignore_error("services/crypto/storage_rotation:local_reseal", caught);
+
+    return false;
+  }
+}
+
 let sweep_in_flight: Promise<ResealRunResult | null> | null = null;
 
 async function sweep_once(passphrase: string): Promise<ResealRunResult | null> {
@@ -450,10 +463,14 @@ async function sweep_once(passphrase: string): Promise<ResealRunResult | null> {
     const finished =
       result.status === "done" || result.status === "not_needed";
 
-    if (finished && !result.retry_ratchet_rows) {
+    const may_retire =
+      result.status === "done" && !result.unsettled_ratchet_rows;
+    const local_ready = !may_retire || (await local_entries_resealed(data_kek));
+
+    if (finished && !result.retry_ratchet_rows && local_ready) {
       mark_legacy_sweep_done(user_id, marker);
     }
-    if (result.status === "done" && !result.unsettled_ratchet_rows) {
+    if (may_retire && local_ready) {
       await retire_swept_storage_keks(swept_kek_ids, data_kek);
     }
 

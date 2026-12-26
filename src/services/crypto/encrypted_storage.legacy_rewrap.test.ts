@@ -26,6 +26,7 @@ const keys = vi.hoisted(() => ({ current: new Uint8Array(32).fill(1) }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_derived_encryption_key: () => keys.current.slice(),
+  get_vault_owner_id: () => "u1",
 }));
 
 import {

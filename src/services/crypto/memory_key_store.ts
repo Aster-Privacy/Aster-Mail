@@ -73,6 +73,7 @@ import {
 } from "./session_secret";
 import {
   clear_password_storage_keys,
+  hold_local_password_bases,
   note_password_storage_keys,
 } from "./password_storage_keys";
 import {
@@ -727,6 +728,7 @@ export async function store_vault_in_memory(
 
   if (passphrase_bytes) zero_uint8_array(passphrase_bytes);
   note_password_storage_keys(password_keys);
+  await hold_local_password_bases(password_keys);
 
   if (uses_master_key && vault.data_kek) {
     derived_encryption_key = base64_to_array(vault.data_kek);
@@ -890,6 +892,7 @@ export function clear_passphrase(): void {
 }
 
 function zero_passphrase_buffer(): void {
+  clear_password_storage_keys();
   if (secure_passphrase) {
     secure_passphrase.zero();
     secure_passphrase = null;
