@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { decrypt_private_key_for_session } from "@/services/crypto/session_secret";
-import type { AnyPacket, Key, PrivateKey } from "openpgp";
+import type { AnyPacket, Key, PartialConfig, PrivateKey } from "openpgp";
 
 import { type EncryptedKeyHandle } from "./key_manager_core";
 import { unlock_private_key } from "./key_manager_pgp_unlocked_cache";
@@ -27,6 +27,7 @@ import {
   order_key_candidates_for_message,
   type pgp_key_candidate,
 } from "./pgp_key_selection";
+import { assert_session_key_limit } from "./pgp_session_key_limit";
 import { with_decrypted_key } from "./key_manager_pgp_usage";
 import { with_aes_kw_fallback } from "./webcrypto_aes_kw";
 import {
@@ -345,6 +346,7 @@ export async function decrypt_message_verified(
   passphrase: string,
   verification_keys?: string[],
   accept_recertified_keys: boolean = false,
+  config?: PartialConfig,
 ): Promise<decrypted_message_result> {
   const secret_key_obj = await unlock_private_key(secret_key, passphrase);
 
@@ -353,6 +355,7 @@ export async function decrypt_message_verified(
     secret_key_obj,
     verification_keys,
     accept_recertified_keys,
+    config,
   );
 }
 
@@ -361,20 +364,26 @@ async function decrypt_message_verified_with_private_key(
   secret_key_obj: PrivateKey,
   verification_keys?: string[],
   _accept_recertified_keys: boolean = false,
+  config?: PartialConfig,
 ): Promise<decrypted_message_result> {
   const parsed_verification_keys =
     await parse_verification_keys(verification_keys);
   const openpgp = await load_openpgp();
-  const result = await with_aes_kw_fallback(async () =>
-    openpgp.decrypt({
-      message: await openpgp.readMessage({ armoredMessage: ciphertext }),
+  const result = await with_aes_kw_fallback(async () => {
+    const message = await openpgp.readMessage({ armoredMessage: ciphertext });
+
+    assert_session_key_limit(openpgp, message, secret_key_obj);
+
+    return openpgp.decrypt({
+      message,
       decryptionKeys: secret_key_obj,
       verificationKeys:
         parsed_verification_keys.length > 0
           ? parsed_verification_keys
           : undefined,
-    }),
-  );
+      config,
+    });
+  });
 
   const evaluated = await evaluate_signatures(
     result.signatures as checked_signature[] | undefined,
@@ -426,6 +435,7 @@ export async function decrypt_message_verified_with_any_key(
   verification_keys?: string[],
   unlocked_keys?: PrivateKey[],
   accept_recertified_keys: boolean = false,
+  config?: PartialConfig,
 ): Promise<decrypted_message_result> {
   const candidates = await resolve_candidates(
     ciphertext,
@@ -443,6 +453,7 @@ export async function decrypt_message_verified_with_any_key(
           candidate.key,
           verification_keys,
           accept_recertified_keys,
+          config,
         );
       }
 
@@ -452,6 +463,7 @@ export async function decrypt_message_verified_with_any_key(
         passphrase,
         verification_keys,
         accept_recertified_keys,
+        config,
       );
     } catch (error) {
       last_error = error;
@@ -492,6 +504,9 @@ async function decrypt_message_verifiable_with_private_key(
       const message = await openpgp.readMessage({
         armoredMessage: ciphertext,
       });
+
+      assert_session_key_limit(openpgp, message, secret_key_obj);
+
       const decrypted = await message.decrypt([secret_key_obj]);
       const result = await openpgp.verify({
         message: decrypted,
@@ -595,6 +610,7 @@ export async function decrypt_message_with_any_key(
   secret_keys: (string | null | undefined)[],
   passphrase: string,
   unlocked_keys?: PrivateKey[],
+  config?: PartialConfig,
 ): Promise<string> {
   const result = await decrypt_message_verified_with_any_key(
     ciphertext,
@@ -602,6 +618,8 @@ export async function decrypt_message_with_any_key(
     passphrase,
     undefined,
     unlocked_keys,
+    false,
+    config,
   );
 
   return result.plaintext;

@@ -22,6 +22,7 @@ import type { verifiable_decrypted_message } from "@/services/crypto/key_manager
 import type { SenderVerificationStatus } from "@/types/email";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
+import { assert_session_key_limit } from "@/services/crypto/pgp_session_key_limit";
 import { extract_mime_attachments } from "@/utils/mime_attachment_parts";
 import {
   decrypted_content_tag,
@@ -675,6 +676,9 @@ export async function decrypt_pgp_with_password(
   const openpgp = await load_openpgp();
 
   const message = await openpgp.readMessage({ armoredMessage: armored });
+
+  assert_session_key_limit(openpgp, message);
+
   const result = await openpgp.decrypt({ message, passwords: [password] });
   const plaintext = result.data.toString();
 
