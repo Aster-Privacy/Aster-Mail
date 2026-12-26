@@ -981,6 +981,10 @@ export const zh_CN = {
     draft_options_send_confirm: "不带选项发送",
     draft_files_missing:
       "此草稿中的部分文件无法加载或保存。发送前，请检查所需文件是否已添加为附件。",
+    draft_files_missing_named:
+      "以下文件无法加载或保存：{{names}}。发送前，请检查所需文件是否已添加为附件。",
+    draft_files_missing_count:
+      "无法加载或保存的文件数量：{{count}}。发送前，请检查所需文件是否已添加为附件。",
     draft_files_send_title: "要在缺少这些文件的情况下发送吗？",
     draft_files_options_send_title: "要在没有这些选项和文件的情况下发送吗？",
     draft_files_send_confirm: "不带这些内容发送",

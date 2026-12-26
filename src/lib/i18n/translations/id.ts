@@ -48,6 +48,10 @@ const common_id_additional = {
   draft_options_send_confirm: "Kirim tanpa opsi",
   draft_files_missing:
     "Beberapa file dari draf ini tidak dapat dimuat atau disimpan. Sebelum mengirim, pastikan file yang Anda perlukan sudah dilampirkan.",
+  draft_files_missing_named:
+    "File ini tidak dapat dimuat atau disimpan: {{names}}. Sebelum mengirim, pastikan file yang Anda perlukan sudah dilampirkan.",
+  draft_files_missing_count:
+    "Jumlah file yang tidak dapat dimuat atau disimpan: {{count}}. Sebelum mengirim, pastikan file yang Anda perlukan sudah dilampirkan.",
   draft_files_send_title: "Kirim tanpa file yang hilang?",
   draft_files_options_send_title: "Kirim tanpa opsi dan file ini?",
   draft_files_send_confirm: "Kirim tanpa semua itu",

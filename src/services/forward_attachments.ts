@@ -20,6 +20,7 @@
 //
 import type { Attachment } from "@/components/compose/compose_shared";
 import type { AttachmentMeta } from "@/services/crypto/attachment_crypto";
+import type { MissingFiles } from "@/services/draft_send_options";
 
 import { ignore_error } from "@/lib/ignore_error";
 import { strip_angle_edges } from "@/lib/address_scans";
@@ -61,6 +62,7 @@ export interface LoadForwardAttachmentsOptions {
   existing_bytes?: number;
   is_cancelled?: () => boolean;
   on_dropped?: (count: number, reason: ForwardDropReason) => void;
+  on_missing?: (files?: MissingFiles) => void;
 }
 
 function normalize_reference(value: string): string {
@@ -137,7 +139,10 @@ function carry_decrypted_parts(
   parts: ReturnType<typeof get_decrypted_mime_attachments>,
   body_html: string,
   existing_bytes: number,
-  on_dropped: LoadForwardAttachmentsOptions["on_dropped"],
+  {
+    on_dropped,
+    on_missing,
+  }: Pick<LoadForwardAttachmentsOptions, "on_dropped" | "on_missing">,
 ): Attachment[] {
   const inline_cids = new Set(
     extract_cid_references(body_html).map(normalize_reference),
@@ -148,6 +153,7 @@ function carry_decrypted_parts(
     ),
   );
   const carried: Attachment[] = [];
+  const missing_names: string[] = [];
   let running_total = existing_bytes;
   let unavailable = 0;
 
@@ -172,6 +178,7 @@ function carry_decrypted_parts(
       running_total + size > get_max_total_attachments_size()
     ) {
       unavailable += 1;
+      if (part.filename) missing_names.push(part.filename);
       continue;
     }
 
@@ -187,7 +194,10 @@ function carry_decrypted_parts(
     });
   }
 
-  if (unavailable > 0) on_dropped?.(unavailable, "unavailable");
+  if (unavailable > 0) {
+    on_dropped?.(unavailable, "unavailable");
+    on_missing?.({ names: missing_names, count: unavailable });
+  }
 
   return carried;
 }
@@ -227,6 +237,7 @@ export async function load_forward_attachments(
     existing_bytes = 0,
     is_cancelled,
     on_dropped,
+    on_missing,
   } = options;
 
   if (!mail_item_id) return [];
@@ -238,7 +249,7 @@ export async function load_forward_attachments(
       decrypted_parts,
       body_html,
       existing_bytes,
-      on_dropped,
+      { on_dropped, on_missing },
     );
   }
 
@@ -248,6 +259,7 @@ export async function load_forward_attachments(
     response = await list_attachments(mail_item_id);
   } catch {
     on_dropped?.(1, "unavailable");
+    on_missing?.();
 
     return [];
   }
@@ -262,6 +274,9 @@ export async function load_forward_attachments(
 
   if (response.error) {
     on_dropped?.(items?.length ?? 1, "unavailable");
+    on_missing?.(
+      items?.length ? { names: [], count: items.length } : undefined,
+    );
 
     return [];
   }
@@ -291,6 +306,7 @@ export async function load_forward_attachments(
   );
 
   const carried: Attachment[] = [];
+  const missing_names: string[] = [];
   let running_total = existing_bytes;
   let dropped = 0;
   let unavailable = 0;
@@ -323,11 +339,13 @@ export async function load_forward_attachments(
 
       if (data.byteLength > get_max_attachment_size()) {
         unavailable += 1;
+        if (meta.filename) missing_names.push(meta.filename);
         continue;
       }
 
       if (running_total + data.byteLength > get_max_total_attachments_size()) {
         unavailable += 1;
+        if (meta.filename) missing_names.push(meta.filename);
         continue;
       }
 
@@ -344,12 +362,16 @@ export async function load_forward_attachments(
       });
     } catch {
       dropped += 1;
+      if (meta.filename) missing_names.push(meta.filename);
       continue;
     }
   }
 
   if (dropped > 0) on_dropped?.(dropped, "undecryptable");
   if (unavailable > 0) on_dropped?.(unavailable, "unavailable");
+  if (dropped + unavailable > 0) {
+    on_missing?.({ names: missing_names, count: dropped + unavailable });
+  }
 
   return carried;
 }

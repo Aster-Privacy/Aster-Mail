@@ -56,6 +56,7 @@ import {
   end_draft_write,
   note_draft_activity,
 } from "@/services/draft_activity";
+import { with_opened_kind } from "@/services/draft_kind";
 import { find_draft_replacement } from "@/services/draft_replacements";
 import {
   forget_draft_options,
@@ -748,7 +749,10 @@ async function decrypt_list_item(
       vault,
     );
 
-    return { ...transform_api_response_to_draft(item), content };
+    return {
+      ...with_opened_kind(transform_api_response_to_draft(item), content),
+      content,
+    };
   } catch {
     return {
       ...transform_api_response_to_draft(item),
@@ -873,7 +877,10 @@ export async function get_draft(
 
     return {
       data: {
-        ...transform_api_response_to_draft(response.data),
+        ...with_opened_kind(
+          transform_api_response_to_draft(response.data),
+          content,
+        ),
         content,
       },
     };
@@ -1214,7 +1221,10 @@ export async function get_draft_by_thread(
 
     return {
       data: {
-        ...transform_api_response_to_draft(response.data),
+        ...with_opened_kind(
+          transform_api_response_to_draft(response.data),
+          content,
+        ),
         content,
       },
     };

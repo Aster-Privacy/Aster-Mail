@@ -1164,6 +1164,10 @@ export const en: Translations = {
     draft_options_send_confirm: "Send without them",
     draft_files_missing:
       "Some files from this draft couldn't be loaded or saved. Before you send, check that the files you need are attached.",
+    draft_files_missing_named:
+      "These files couldn't be loaded or saved: {{names}}. Before you send, check that the files you need are attached.",
+    draft_files_missing_count:
+      "Number of files that couldn't be loaded or saved: {{count}}. Before you send, check that the files you need are attached.",
     draft_files_send_title: "Send without the missing files?",
     draft_files_options_send_title: "Send without these options and files?",
     draft_files_send_confirm: "Send without them",

@@ -25,6 +25,7 @@ import { describe, it, expect } from "vitest";
 import {
   draft_from_mobile_undo,
   draft_from_undone_send,
+  undone_send_fields,
   undone_send_has_content,
 } from "./undone_send_draft";
 
@@ -77,6 +78,29 @@ describe("draft_from_undone_send", () => {
     expect(draft_from_undone_send(pending, payload).thread_token).toBe(
       "pending-thread",
     );
+  });
+
+  it("holds a restored send whose files were not stored", () => {
+    const payload: PendingSendPayload = {
+      to: ["friend@example.com"],
+      subject: "Plans",
+      body: "<p>Hi</p>",
+      draft_options: { force_pgp: true, unresolved: ["newer_entry"] },
+      attachments_missing: true,
+    };
+    const held = {
+      force_pgp: true,
+      unresolved: ["newer_entry", "attachments_missing"],
+    };
+
+    expect(undone_send_fields(payload).draft_options).toEqual(held);
+    expect(draft_from_undone_send(pending, payload).draft_options).toEqual(
+      held,
+    );
+    expect(
+      undone_send_fields({ ...payload, attachments_missing: undefined })
+        .draft_options?.unresolved,
+    ).toEqual(["newer_entry"]);
   });
 
   it("treats a restored send without a payload as empty", () => {

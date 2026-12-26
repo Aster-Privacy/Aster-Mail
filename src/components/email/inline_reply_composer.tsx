@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { DraftContent } from "@/services/api/multi_drafts";
+import type { DraftContent, DraftType } from "@/services/api/multi_drafts";
 
 import { forwardRef, useState, useRef, useCallback, useEffect } from "react";
 import {
@@ -84,6 +84,7 @@ interface InlineReplyComposerProps {
     id: string;
     version: number;
     reply_to_id?: string;
+    draft_type?: DraftType;
     content: DraftContent;
   } | null;
   inline_mode?: "reply" | "reply_all" | "forward";

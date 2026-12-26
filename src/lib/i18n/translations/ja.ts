@@ -1177,6 +1177,10 @@ export const ja = {
     draft_options_send_confirm: "オプションなしで送信",
     draft_files_missing:
       "この下書きの一部のファイルを読み込めなかったか、保存できませんでした。送信する前に、必要なファイルが添付されていることを確認してください。",
+    draft_files_missing_named:
+      "次のファイルを読み込めなかったか、保存できませんでした: {{names}}。送信する前に、必要なファイルが添付されていることを確認してください。",
+    draft_files_missing_count:
+      "読み込めなかったか保存できなかったファイルの数: {{count}}。送信する前に、必要なファイルが添付されていることを確認してください。",
     draft_files_send_title: "見つからないファイルなしで送信しますか？",
     draft_files_options_send_title:
       "これらのオプションとファイルなしで送信しますか？",

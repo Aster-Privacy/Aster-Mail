@@ -159,6 +159,7 @@ import {
   PASSWORD_MISSING,
   type CarriedDraftFields,
 } from "@/services/draft_send_options";
+import { with_draft_kind } from "@/services/draft_kind";
 import { use_carried_draft_fields } from "@/components/compose/use_carried_draft_fields";
 import {
   open_draft_options,
@@ -1252,6 +1253,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
       set_draft_status("saving");
 
+      const opened_draft = existing_draft_ref.current;
       const content: DraftContent = {
         to_recipients:
           recipients.to.length > 0 ? recipients.to : [recipient_email],
@@ -1268,7 +1270,13 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             : undefined,
         is_plain_text: is_plain_text_mode || undefined,
         ...to_draft_send_options(expires_at, expiry_password),
-        ...draft_fields,
+        ...with_draft_kind(
+          draft_fields,
+          "reply",
+          opened_draft?.id === draft_id_ref.current
+            ? opened_draft?.draft_type
+            : undefined,
+        ),
       };
 
       const previous_save = pending_save_ref.current;

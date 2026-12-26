@@ -1151,6 +1151,10 @@ export const pl = {
     draft_options_send_confirm: "Wyślij bez opcji",
     draft_files_missing:
       "Nie udało się wczytać lub zapisać niektórych plików z tej wersji roboczej. Przed wysłaniem sprawdź, czy potrzebne pliki są załączone.",
+    draft_files_missing_named:
+      "Nie udało się wczytać lub zapisać tych plików: {{names}}. Przed wysłaniem sprawdź, czy potrzebne pliki są załączone.",
+    draft_files_missing_count:
+      "Liczba plików, których nie udało się wczytać lub zapisać: {{count}}. Przed wysłaniem sprawdź, czy potrzebne pliki są załączone.",
     draft_files_send_title: "Wysłać bez brakujących plików?",
     draft_files_options_send_title: "Wysłać bez tych opcji i plików?",
     draft_files_send_confirm: "Wyślij bez nich",

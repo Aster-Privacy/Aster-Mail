@@ -29,7 +29,7 @@ import type { RemoteContentGrants } from "@/lib/remote_content_grants";
 import type { MailItem } from "@/services/api/mail";
 import type { LabelHint } from "@/stores/label_hints_store";
 import type { TranslationKey } from "@/lib/i18n";
-import type { DraftContent } from "@/services/api/multi_drafts";
+import type { DraftContent, DraftType } from "@/services/api/multi_drafts";
 import type { DecryptedEmail } from "@/components/email/hooks/use_popup_viewer";
 
 import { useState, useCallback, useMemo } from "react";
@@ -119,6 +119,7 @@ interface PopupEmailBodyProps {
     id: string;
     version: number;
     reply_to_id?: string;
+    draft_type?: DraftType;
     content: DraftContent;
   } | null;
   thread_token?: string;

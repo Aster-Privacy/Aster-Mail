@@ -1156,6 +1156,10 @@ export const es = {
     draft_options_send_confirm: "Enviar sin opciones",
     draft_files_missing:
       "Algunos archivos de este borrador no se pudieron cargar o guardar. Antes de enviar, comprueba que los archivos que necesitas estén adjuntos.",
+    draft_files_missing_named:
+      "Estos archivos no se pudieron cargar o guardar: {{names}}. Antes de enviar, comprueba que los archivos que necesitas estén adjuntos.",
+    draft_files_missing_count:
+      "Número de archivos que no se pudieron cargar o guardar: {{count}}. Antes de enviar, comprueba que los archivos que necesitas estén adjuntos.",
     draft_files_send_title: "¿Enviar sin los archivos que faltan?",
     draft_files_options_send_title: "¿Enviar sin estas opciones y archivos?",
     draft_files_send_confirm: "Enviar sin ellos",

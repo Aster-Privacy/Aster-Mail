@@ -25,7 +25,11 @@ import type { CarriedDraftFields } from "@/services/draft_send_options";
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
 import { ignore_error } from "@/lib/ignore_error";
 import { live_account_id } from "@/services/compose_owner";
-import { carried_draft_fields } from "@/services/draft_send_options";
+import {
+  ATTACHMENTS_MISSING,
+  carried_draft_fields,
+  with_unresolved_entry,
+} from "@/services/draft_send_options";
 
 export const MOBILE_COMPOSE_STASH_KEY = "astermail_mobile_compose";
 
@@ -112,6 +116,16 @@ export function undone_send_has_content(
   return Boolean(payload) || !pending.is_restored;
 }
 
+export function undone_send_fields(
+  payload?: PendingSendPayload,
+): CarriedDraftFields {
+  const carried = carried_draft_fields(payload);
+
+  return payload?.attachments_missing
+    ? with_unresolved_entry(carried, ATTACHMENTS_MISSING)
+    : carried;
+}
+
 export function draft_from_undone_send(
   pending: PendingSend,
   payload?: PendingSendPayload,
@@ -129,7 +143,7 @@ export function draft_from_undone_send(
     forward_from_id: payload?.forward_from_id,
     expires_at: payload?.expires_at,
     expiry_password: payload?.expiry_password,
-    ...carried_draft_fields(payload),
+    ...undone_send_fields(payload),
     thread_token: payload?.thread_token ?? pending.thread_token,
     to_recipients: payload?.to ?? pending.to ?? [],
     cc_recipients: payload?.cc ?? pending.cc ?? [],

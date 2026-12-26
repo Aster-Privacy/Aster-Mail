@@ -163,9 +163,15 @@ vi.mock("@/components/compose/compose_shared", () => ({
   get_aster_footer: () => "",
 }));
 
-vi.mock("@/components/compose/compose_draft_helpers", () => ({
-  build_badge_html: () => "",
-}));
+vi.mock(
+  "@/components/compose/compose_draft_helpers",
+  async (import_original) => ({
+    ...(await import_original<
+      typeof import("@/components/compose/compose_draft_helpers")
+    >()),
+    build_badge_html: () => "",
+  }),
+);
 
 vi.mock("@/services/api/user", () => ({
   fetch_my_badges: vi.fn(() => Promise.resolve({ data: [] })),
@@ -458,6 +464,40 @@ describe("inline replies stay with the account that opened them", () => {
         draft_options,
         unknown_fields: { other_field: "kept" },
       });
+    });
+
+    it("keeps the files of the draft in the saved reply and in the send", async () => {
+      const file = {
+        id: "file_1",
+        name: "report.pdf",
+        size: "5 B",
+        size_bytes: 5,
+        mime_type: "application/pdf",
+        data_base64: "aGVsbG8=",
+      };
+      const draft = carried_draft({ force_pgp: true });
+
+      mocked_update.mockResolvedValue({
+        data: { id: "draft_1", version: 2 },
+      } as never);
+      await render_section(vi.fn(), {
+        ...draft,
+        content: { ...draft.content, attachments: [file] },
+      });
+      await type_text("a quick reply");
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000);
+      });
+
+      expect(mocked_update.mock.calls[0][1].attachments).toEqual([file]);
+
+      await click_send();
+
+      const sent = mocked_send.mock.calls[0][0].attachments;
+
+      expect(sent).toHaveLength(1);
+      expect(sent?.[0]).toMatchObject({ name: "report.pdf", size_bytes: 5 });
+      expect(new TextDecoder().decode(sent?.[0].data)).toBe("hello");
     });
 
     it("hands the padlock to the send", async () => {

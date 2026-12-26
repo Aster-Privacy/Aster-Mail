@@ -1127,6 +1127,10 @@ export const tr = {
     draft_options_send_confirm: "Seçenekler olmadan gönder",
     draft_files_missing:
       "Bu taslaktaki bazı dosyalar yüklenemedi veya kaydedilemedi. Göndermeden önce ihtiyacın olan dosyaların ekli olduğunu kontrol et.",
+    draft_files_missing_named:
+      "Bu dosyalar yüklenemedi veya kaydedilemedi: {{names}}. Göndermeden önce ihtiyacın olan dosyaların ekli olduğunu kontrol et.",
+    draft_files_missing_count:
+      "Yüklenemeyen veya kaydedilemeyen dosya sayısı: {{count}}. Göndermeden önce ihtiyacın olan dosyaların ekli olduğunu kontrol et.",
     draft_files_send_title: "Eksik dosyalar olmadan gönderilsin mi?",
     draft_files_options_send_title:
       "Bu seçenekler ve dosyalar olmadan gönderilsin mi?",

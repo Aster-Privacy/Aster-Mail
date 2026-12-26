@@ -1154,6 +1154,10 @@ export const it = {
     draft_options_send_confirm: "Invia senza opzioni",
     draft_files_missing:
       "Non è stato possibile caricare o salvare alcuni file di questa bozza. Prima di inviare, controlla che i file necessari siano allegati.",
+    draft_files_missing_named:
+      "Non è stato possibile caricare o salvare questi file: {{names}}. Prima di inviare, controlla che i file necessari siano allegati.",
+    draft_files_missing_count:
+      "Numero di file che non è stato possibile caricare o salvare: {{count}}. Prima di inviare, controlla che i file necessari siano allegati.",
     draft_files_send_title: "Inviare senza i file mancanti?",
     draft_files_options_send_title:
       "Inviare senza queste opzioni e questi file?",

@@ -1171,6 +1171,10 @@ export const ko = {
     draft_options_send_confirm: "옵션 없이 보내기",
     draft_files_missing:
       "이 임시 저장 메일의 일부 파일을 불러오거나 저장하지 못했습니다. 보내기 전에 필요한 파일이 첨부되어 있는지 확인하세요.",
+    draft_files_missing_named:
+      "다음 파일을 불러오거나 저장하지 못했습니다: {{names}}. 보내기 전에 필요한 파일이 첨부되어 있는지 확인하세요.",
+    draft_files_missing_count:
+      "불러오거나 저장하지 못한 파일 수: {{count}}. 보내기 전에 필요한 파일이 첨부되어 있는지 확인하세요.",
     draft_files_send_title: "누락된 파일 없이 보내시겠습니까?",
     draft_files_options_send_title: "이 옵션과 파일 없이 보내시겠습니까?",
     draft_files_send_confirm: "제외하고 보내기",

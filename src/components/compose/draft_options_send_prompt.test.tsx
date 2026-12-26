@@ -35,7 +35,11 @@ vi.mock("@/lib/i18n/context", async () => {
 
   return {
     use_i18n: () => ({
-      t: (key: string) => common[key.replace("common.", "")] ?? key,
+      t: (key: string, params: Record<string, unknown> = {}) =>
+        Object.entries(params).reduce(
+          (text, [name, value]) => text.replace(`{{${name}}}`, String(value)),
+          common[key.replace("common.", "")] ?? key,
+        ),
     }),
   };
 });
@@ -56,7 +60,7 @@ let answer: Promise<boolean>;
 async function ask(
   expiry: boolean,
   password: boolean,
-  files: Pick<DraftSendQuestion, "attachments"> = {},
+  files: Pick<DraftSendQuestion, "attachments" | "missing_files"> = {},
 ): Promise<string> {
   await act(async () => {
     answer = (h.handler as DraftOptionsPromptHandler)({
@@ -109,6 +113,27 @@ describe("the prompt before a draft is sent without its options", () => {
 
     await press(en.common.draft_files_send_confirm);
     await expect(answer).resolves.toBe(true);
+  });
+
+  it.each([
+    [
+      "the names when all are known",
+      { names: ["report.pdf", "notes.txt"], count: 2 },
+      en.common.draft_files_missing_named.replace(
+        "{{names}}",
+        "report.pdf, notes.txt",
+      ),
+    ],
+    [
+      "how many when a name is unknown",
+      { names: ["report.pdf"], count: 3 },
+      en.common.draft_files_missing_count.replace("{{count}}", "3"),
+    ],
+  ])("shows %s", async (_label, missing_files, message) => {
+    const text = await ask(false, false, { attachments: true, missing_files });
+
+    expect(text).toContain(message);
+    expect(text).not.toContain(en.common.draft_files_missing);
   });
 
   it("names missing files and options together", async () => {

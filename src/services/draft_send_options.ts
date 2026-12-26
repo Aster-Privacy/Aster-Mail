@@ -23,6 +23,11 @@ export const PASSWORD_MISSING = "password_missing";
 export const OPTIONS_UNAVAILABLE = "options_unavailable";
 export const ATTACHMENTS_MISSING = "attachments_missing";
 
+export interface MissingFiles {
+  names: string[];
+  count: number;
+}
+
 export interface DraftOptionsBlock {
   force_pgp?: true;
   scheduled_at?: string;
@@ -241,6 +246,23 @@ export function unresolved_draft_options(
   source: CarriedDraftFields | null | undefined,
 ): readonly unknown[] {
   return source?.draft_options?.unresolved ?? [];
+}
+
+export function with_unresolved_entry(
+  source: CarriedDraftFields,
+  entry: string,
+): CarriedDraftFields {
+  const unresolved = unresolved_draft_options(source);
+
+  if (unresolved.includes(entry)) return source;
+
+  return {
+    ...source,
+    draft_options: {
+      ...source.draft_options,
+      unresolved: [...unresolved, entry],
+    },
+  };
 }
 
 export function without_unresolved_options(

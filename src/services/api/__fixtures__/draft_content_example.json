@@ -22,6 +22,7 @@
         "data_base64": "aGVsbG8="
       }
     ],
+    "draft_kind": "reply",
     "message_expires_at": "2030-03-01T10:00:00.000Z",
     "message_password": "example-password-not-real",
     "draft_options": {

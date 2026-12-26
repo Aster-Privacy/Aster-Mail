@@ -1036,6 +1036,10 @@ export const de = {
     draft_options_send_confirm: "Ohne Optionen senden",
     draft_files_missing:
       "Einige Dateien aus diesem Entwurf konnten nicht geladen oder gespeichert werden. Prüfen Sie vor dem Senden, ob die benötigten Dateien angehängt sind.",
+    draft_files_missing_named:
+      "Diese Dateien konnten nicht geladen oder gespeichert werden: {{names}}. Prüfen Sie vor dem Senden, ob die benötigten Dateien angehängt sind.",
+    draft_files_missing_count:
+      "Anzahl der Dateien, die nicht geladen oder gespeichert werden konnten: {{count}}. Prüfen Sie vor dem Senden, ob die benötigten Dateien angehängt sind.",
     draft_files_send_title: "Ohne die fehlenden Dateien senden?",
     draft_files_options_send_title: "Ohne diese Optionen und Dateien senden?",
     draft_files_send_confirm: "Ohne sie senden",

@@ -99,6 +99,7 @@ import {
   unresolved_draft_options,
   with_draft_controls,
   type CarriedDraftFields,
+  type MissingFiles,
 } from "@/services/draft_send_options";
 import {
   clear_confirmed_entries,
@@ -158,6 +159,7 @@ export interface UseComposeSendOptions {
   ];
   current_draft_fields?: () => CarriedDraftFields;
   clear_unresolved?: (cleared?: string) => void;
+  missing_files?: () => MissingFiles | undefined;
   edit_draft?: EditDraftData | null;
   session_storage_key: string;
   enable_offline_queue?: boolean;
@@ -205,6 +207,7 @@ export function use_compose_send({
   pgp_state,
   current_draft_fields,
   clear_unresolved,
+  missing_files,
   edit_draft,
   session_storage_key,
   enable_offline_queue = false,
@@ -363,6 +366,7 @@ export function use_compose_send({
 
       if (!context?.id && unresolved.length === 0) return null;
 
+      const files = missing_files?.();
       const check = {
         draft_id: context?.id ?? "",
         expires_at,
@@ -376,11 +380,18 @@ export function use_compose_send({
           : undefined,
         owner,
         unresolved,
+        ...(files ? { missing_files: files } : {}),
       };
 
       return needs_draft_options_check(check) ? check : null;
     },
-    [saved_draft_context, expires_at, expiry_password, current_draft_fields],
+    [
+      saved_draft_context,
+      expires_at,
+      expiry_password,
+      current_draft_fields,
+      missing_files,
+    ],
   );
 
   const draft_content_ref = useRef<readonly unknown[]>([]);

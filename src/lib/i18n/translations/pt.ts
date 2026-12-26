@@ -1023,6 +1023,10 @@ export const pt = {
     draft_options_send_confirm: "Enviar sem opções",
     draft_files_missing:
       "Não foi possível carregar ou guardar alguns ficheiros deste rascunho. Antes de enviar, verifique se os ficheiros de que precisa estão anexados.",
+    draft_files_missing_named:
+      "Não foi possível carregar ou guardar estes ficheiros: {{names}}. Antes de enviar, verifique se os ficheiros de que precisa estão anexados.",
+    draft_files_missing_count:
+      "Número de ficheiros que não foi possível carregar ou guardar: {{count}}. Antes de enviar, verifique se os ficheiros de que precisa estão anexados.",
     draft_files_send_title: "Enviar sem os ficheiros em falta?",
     draft_files_options_send_title: "Enviar sem estas opções e ficheiros?",
     draft_files_send_confirm: "Enviar sem eles",

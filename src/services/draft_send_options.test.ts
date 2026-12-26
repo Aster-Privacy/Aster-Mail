@@ -31,6 +31,7 @@ import {
   to_draft_send_options,
   unresolved_option_kinds,
   with_draft_controls,
+  with_unresolved_entry,
   without_unresolved_options,
 } from "./draft_send_options";
 
@@ -191,6 +192,20 @@ describe("carried draft fields", () => {
     expect(unresolved_option_kinds(["options_unavailable"])).toEqual(both);
     expect(unresolved_option_kinds(["newer_entry"])).toEqual(both);
     expect(unresolved_option_kinds([null])).toEqual(both);
+  });
+
+  it("adds an entry once and keeps the others", () => {
+    const added = with_unresolved_entry(carried, "attachments_missing");
+
+    expect(unresolved_draft_options(added)).toEqual([
+      ...unresolved_draft_options(carried),
+      "attachments_missing",
+    ]);
+    expect(added.unknown_fields).toEqual(carried.unknown_fields);
+    expect(with_unresolved_entry(added, "attachments_missing")).toBe(added);
+    expect(with_unresolved_entry({}, "attachments_missing")).toEqual({
+      draft_options: { unresolved: ["attachments_missing"] },
+    });
   });
 
   it("writes the controls and drops them once they are off", () => {

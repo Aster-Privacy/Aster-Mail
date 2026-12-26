@@ -1160,6 +1160,10 @@ export const fr = {
     draft_options_send_confirm: "Envoyer sans options",
     draft_files_missing:
       "Certains fichiers de ce brouillon n’ont pas pu être chargés ou enregistrés. Avant l’envoi, vérifiez que les fichiers dont vous avez besoin sont joints.",
+    draft_files_missing_named:
+      "Ces fichiers n’ont pas pu être chargés ou enregistrés : {{names}}. Avant l’envoi, vérifiez que les fichiers dont vous avez besoin sont joints.",
+    draft_files_missing_count:
+      "Nombre de fichiers qui n’ont pas pu être chargés ou enregistrés : {{count}}. Avant l’envoi, vérifiez que les fichiers dont vous avez besoin sont joints.",
     draft_files_send_title: "Envoyer sans les fichiers manquants ?",
     draft_files_options_send_title:
       "Envoyer sans ces options et ces fichiers ?",

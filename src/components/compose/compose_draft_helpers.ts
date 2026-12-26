@@ -27,6 +27,7 @@ import {
   array_buffer_to_base64,
   base64_to_array_buffer,
 } from "@/components/compose/compose_base64";
+import { forward_files_source } from "@/services/draft_kind";
 
 const base64_by_buffer = new WeakMap<ArrayBuffer, string>();
 
@@ -99,12 +100,12 @@ export function build_badge_html(badges: Badge[]): string {
 export function forward_source_to_load(
   edit_draft: Pick<
     EditDraftData,
-    "id" | "draft_type" | "forward_from_id" | "is_restored_send"
+    "id" | "draft_type" | "reply_to_id" | "forward_from_id" | "is_restored_send"
   >,
 ): string | undefined {
   if (edit_draft.draft_type !== "forward") return undefined;
   if (edit_draft.is_restored_send) return undefined;
   if (edit_draft.id !== "") return undefined;
 
-  return edit_draft.forward_from_id || undefined;
+  return forward_files_source(edit_draft);
 }

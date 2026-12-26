@@ -2411,6 +2411,8 @@ export interface CommonTranslations {
   draft_options_send_expiry: string;
   draft_options_send_confirm: string;
   draft_files_missing: string;
+  draft_files_missing_named: string;
+  draft_files_missing_count: string;
   draft_files_send_title: string;
   draft_files_options_send_title: string;
   draft_files_send_confirm: string;

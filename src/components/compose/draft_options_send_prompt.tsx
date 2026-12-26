@@ -45,6 +45,17 @@ function message_key(missing: DraftSendQuestion) {
     : ("common.draft_options_send_expiry" as const);
 }
 
+function missing_files_text(
+  t: ReturnType<typeof use_i18n>["t"],
+  files: DraftSendQuestion["missing_files"],
+): string {
+  if (!files || files.count === 0) return t("common.draft_files_missing");
+
+  return files.names.length === files.count
+    ? t("common.draft_files_missing_named", { names: files.names.join(", ") })
+    : t("common.draft_files_missing_count", { count: files.count });
+}
+
 export function DraftOptionsSendPrompt(): React.ReactElement {
   const { t } = use_i18n();
   const [missing, set_missing] = useState<DraftSendQuestion>({
@@ -96,7 +107,7 @@ export function DraftOptionsSendPrompt(): React.ReactElement {
             <span
               className={has_option_kinds(missing) ? "mt-2 block" : undefined}
             >
-              {t("common.draft_files_missing")}
+              {missing_files_text(t, missing.missing_files)}
             </span>
           )}
         </>

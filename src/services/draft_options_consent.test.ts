@@ -284,6 +284,22 @@ describe("sending a draft with unresolved options", () => {
     expect(await confirm_missing_draft_options(held)).toBe(true);
   });
 
+  it("passes the missing files on to the question", async () => {
+    const missing_files = { names: ["report.pdf"], count: 1 };
+
+    prompt.mockResolvedValue(true);
+    await confirm_missing_draft_options({
+      ...send,
+      known: BOTH,
+      unresolved: ["attachments_missing"],
+      missing_files,
+    });
+
+    expect(prompt.mock.calls).toEqual([
+      [{ ...NONE, attachments: true, missing_files }],
+    ]);
+  });
+
   it("clears missing files only when the question named them", () => {
     const clear = vi.fn();
 

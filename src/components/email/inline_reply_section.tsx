@@ -64,6 +64,7 @@ import {
   update_draft,
   delete_draft,
   type DraftContent,
+  type DraftType,
 } from "@/services/api/multi_drafts";
 import {
   compose_options_from_draft,
@@ -74,6 +75,8 @@ import {
   to_draft_send_options,
   unresolved_draft_options,
 } from "@/services/draft_send_options";
+import { with_draft_kind } from "@/services/draft_kind";
+import { restore_draft_attachments } from "@/components/compose/restore_draft_attachments";
 import {
   forget_draft_options,
   open_draft_options,
@@ -129,6 +132,7 @@ interface InlineReplySectionProps {
     id: string;
     version: number;
     reply_to_id?: string;
+    draft_type?: DraftType;
     content: DraftContent;
   } | null;
 }
@@ -209,6 +213,7 @@ export const InlineReplySection = forwardRef<
     restore: restore_draft_fields,
     clear_unresolved,
   } = use_carried_draft_fields(matching_draft?.content);
+  const carried_attachments_ref = useRef(matching_draft?.content.attachments);
   const carried_fields_key_ref = useRef<string | null>(null);
   const last_send_time_ref = useRef<number>(0);
   const reply_text_ref = useRef(reply_text);
@@ -281,6 +286,7 @@ export const InlineReplySection = forwardRef<
 
     carried_fields_key_ref.current = carried_key;
     restore_draft_fields(matching_draft.content);
+    carried_attachments_ref.current = matching_draft.content.attachments;
   }, [matching_draft, restore_draft_fields]);
 
   useEffect(() => {
@@ -350,7 +356,14 @@ export const InlineReplySection = forwardRef<
           matching_draft?.content.message_expires_at,
           matching_draft?.content.message_password,
         ),
-        ...current_draft_fields(),
+        ...(carried_attachments_ref.current?.length
+          ? { attachments: carried_attachments_ref.current }
+          : {}),
+        ...with_draft_kind(
+          current_draft_fields(),
+          "reply",
+          matching_draft?.draft_type,
+        ),
       };
 
       let is_draft_missing = false;
@@ -447,6 +460,7 @@ export const InlineReplySection = forwardRef<
       subject,
       email_id,
       matching_draft?.content,
+      matching_draft?.draft_type,
       current_draft_fields,
       draft_id,
       draft_version,
@@ -739,12 +753,26 @@ export const InlineReplySection = forwardRef<
       badge_html +
       get_aster_footer(t, preferences.show_aster_branding);
 
+    const { attachments, unstripped } = restore_draft_attachments(
+      carried_attachments_ref.current ?? [],
+      preferences.strip_exif_on_compose,
+    );
+
+    if (unstripped.length > 0) {
+      show_toast(
+        t("common.metadata_not_removed", { names: unstripped.join(", ") }),
+        "warning",
+        5000,
+      );
+    }
+
     const result = await send_reply(
       {
         original,
         message: message_with_signature,
         thread_token,
         original_email_id: email_id,
+        ...(attachments.length > 0 ? { attachments } : {}),
         ...(current_draft_fields().draft_options?.force_pgp
           ? { force_pgp: true as const }
           : {}),
@@ -755,6 +783,7 @@ export const InlineReplySection = forwardRef<
         on_complete: (sent_id?: string) => {
           is_sending_ref.current = false;
           restore_draft_fields(null);
+          carried_attachments_ref.current = undefined;
           set_send_state("sent");
           on_sending_end?.();
           settle_pending_thread_reply(pending_reply_id);

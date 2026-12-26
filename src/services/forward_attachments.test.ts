@@ -396,6 +396,52 @@ describe("load_forward_attachments", () => {
   });
 });
 
+describe("files that a forward could not carry", () => {
+  const missing = vi.fn();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clear_attachment_keys();
+  });
+
+  it("names every file that did not load", async () => {
+    stub_source_attachments([
+      {
+        filename: "broken.pdf",
+        content_type: "application/pdf",
+        bytes: 100,
+        fails: true,
+      },
+      { filename: "huge.zip", content_type: "application/zip", bytes: 5000 },
+      { filename: "small.txt", content_type: "text/plain", bytes: 10 },
+    ]);
+
+    await load_forward_attachments("mail-1", { on_missing: missing });
+
+    expect(missing.mock.calls).toEqual([
+      [{ names: ["broken.pdf", "huge.zip"], count: 2 }],
+    ]);
+  });
+
+  it("reports unknown files when the source listing cannot be read", async () => {
+    list_attachments.mockRejectedValue(new Error("network down"));
+
+    await load_forward_attachments("mail-1", { on_missing: missing });
+
+    expect(missing.mock.calls).toEqual([[]]);
+  });
+
+  it("reports nothing when every file loads", async () => {
+    stub_source_attachments([
+      { filename: "small.txt", content_type: "text/plain", bytes: 10 },
+    ]);
+
+    await load_forward_attachments("mail-1", { on_missing: missing });
+
+    expect(missing).not.toHaveBeenCalled();
+  });
+});
+
 describe("load_forward_attachments with images pasted into the body", () => {
   const pasted_cid = "img_11111111-2222-3333-4444-555555555555@astermail.org";
   const pasted_body = '<p>Hi</p><img src="data:image/png;base64,AAAA">';

@@ -89,6 +89,8 @@ import {
   type DraftContent,
 } from "./multi_drafts";
 
+import { forward_source_to_load } from "@/components/compose/compose_draft_helpers";
+import { forward_files_source, with_draft_kind } from "@/services/draft_kind";
 import { unresolved_draft_options } from "@/services/draft_send_options";
 
 const vault = { identity_key: "draft-fields-identity" } as never;
@@ -150,6 +152,134 @@ beforeEach(() => {
     data: { id: "d1", version: 2, success: true },
   });
   get_mock.mockReset();
+});
+
+async function reopen(
+  row: { draft_type: string; reply_to_id?: string; forward_from_id?: string },
+  fields: Record<string, unknown> = {},
+) {
+  await create_draft(normalize_draft_content({ ...plain, ...fields }), vault);
+  const request = post_mock.mock.calls.at(-1)![1];
+
+  get_mock.mockResolvedValueOnce({
+    data: {
+      items: [
+        {
+          id: "d1",
+          encrypted_content: request.encrypted_content,
+          content_nonce: request.content_nonce,
+          version: 1,
+          content_hash: "",
+          size_bytes: 0,
+          has_attachments: false,
+          attachment_count: 0,
+          created_at: "",
+          updated_at: "",
+          expires_at: "",
+          ...row,
+        },
+      ],
+      has_more: false,
+    },
+  });
+
+  return (await list_drafts_with_content(20, vault)).data!.drafts[0];
+}
+
+describe("the kind saved with a draft", () => {
+  it("opens a reply row saved as a forward as a forward with its files", async () => {
+    const draft = await reopen(
+      { draft_type: "reply", reply_to_id: "mail-1" },
+      { draft_kind: "forward" },
+    );
+
+    expect(draft.draft_type).toBe("forward");
+    expect(draft.forward_from_id).toBe("mail-1");
+    expect(forward_files_source(draft)).toBe("mail-1");
+    expect(forward_source_to_load({ ...draft, id: "" })).toBe("mail-1");
+  });
+
+  it("checks a forward that only has the message it answers", async () => {
+    const draft = await reopen({
+      draft_type: "forward",
+      reply_to_id: "mail-1",
+    });
+
+    expect(draft.draft_type).toBe("forward");
+    expect(forward_files_source(draft)).toBe("mail-1");
+  });
+
+  it("prefers the forwarded message over the answered one", async () => {
+    const draft = await reopen({
+      draft_type: "forward",
+      reply_to_id: "mail-1",
+      forward_from_id: "mail-2",
+    });
+
+    expect(forward_files_source(draft)).toBe("mail-2");
+  });
+
+  it("checks the files of a forward row saved as a reply", async () => {
+    const draft = await reopen(
+      { draft_type: "forward", reply_to_id: "mail-1" },
+      { draft_kind: "reply" },
+    );
+
+    expect(draft.draft_type).toBe("reply");
+    expect(forward_files_source(draft)).toBe("mail-1");
+  });
+
+  it.each([[{}], [{ draft_kind: "reply" }]])(
+    "does not check a plain reply with %j",
+    async (fields) => {
+      const draft = await reopen(
+        { draft_type: "reply", reply_to_id: "mail-1" },
+        fields,
+      );
+
+      expect(draft.draft_type).toBe("reply");
+      expect(forward_files_source(draft)).toBeUndefined();
+    },
+  );
+
+  it.each([[null], [7], [{}], [""], ["newer_kind"]])(
+    "uses the row for the kind %j",
+    async (draft_kind) => {
+      const draft = await reopen(
+        { draft_type: "reply", reply_to_id: "mail-1" },
+        { draft_kind },
+      );
+
+      expect(draft.draft_type).toBe("reply");
+      expect(forward_files_source(draft)).toBeUndefined();
+    },
+  );
+
+  it("keeps an unknown kind on save", async () => {
+    const { content, draft_type } = await reopen(
+      { draft_type: "reply" },
+      { draft_kind: "newer_kind" },
+    );
+    const saved = await save({
+      ...content,
+      ...with_draft_kind(content, "reply", draft_type),
+    });
+
+    expect(saved.draft_kind).toBe("newer_kind");
+  });
+
+  it("writes the kind only when it changes", async () => {
+    const { content, draft_type } = await reopen({ draft_type: "forward" });
+
+    expect(with_draft_kind(content, "forward", draft_type)).toBe(content);
+
+    const saved = await save({
+      ...content,
+      ...with_draft_kind(content, "reply", draft_type),
+    });
+
+    expect(saved.draft_kind).toBe("reply");
+  });
 });
 
 describe("the shared draft examples", () => {

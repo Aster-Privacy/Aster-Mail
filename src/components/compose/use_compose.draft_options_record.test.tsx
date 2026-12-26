@@ -18,7 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { CarriedDraftFields } from "@/services/draft_send_options";
+import type { LoadForwardAttachmentsOptions } from "@/services/forward_attachments";
+import type {
+  CarriedDraftFields,
+  MissingFiles,
+} from "@/services/draft_send_options";
 
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -45,8 +49,10 @@ const mocks = vi.hoisted(() => ({
     pgp_state?: [boolean | null, (value: boolean | null) => void];
     current_draft_fields?: () => CarriedDraftFields;
     clear_unresolved?: (cleared?: string) => void;
+    missing_files?: () => MissingFiles | undefined;
   } | null,
   toast: vi.fn(),
+  load_forward: vi.fn(),
   store: new Map<string, unknown>(),
   is_storage_failing: false,
   plan: {
@@ -134,7 +140,7 @@ vi.mock("@/hooks/use_plan_limits", () => ({
   use_plan_limits: () => mocks.plan,
 }));
 vi.mock("@/services/forward_attachments", () => ({
-  load_forward_attachments: async () => [],
+  load_forward_attachments: mocks.load_forward,
 }));
 vi.mock("@/services/api/csrf", () => ({ has_csrf_token: () => true }));
 vi.mock("@/services/crypto/encrypted_storage", async (import_original) => ({
@@ -244,6 +250,8 @@ beforeEach(() => {
   mocks.handle_send.mockReset();
   mocks.handle_scheduled_send.mockReset();
   mocks.toast.mockReset();
+  mocks.load_forward.mockReset();
+  mocks.load_forward.mockResolvedValue([]);
   mocks.store.clear();
   clear_remembered_draft_options();
   mocks.is_storage_failing = false;
@@ -462,6 +470,49 @@ describe("draft fields that travel with a reopened draft", () => {
 
     expect(saved_entries()).toBeUndefined();
   });
+
+  it.each([
+    [
+      "by name",
+      async (_id: string, options: LoadForwardAttachmentsOptions) => {
+        options.on_missing?.({ names: ["report.pdf"], count: 1 });
+
+        return [];
+      },
+      { names: ["report.pdf"], count: 1 },
+    ],
+    [
+      "without a name",
+      async () => {
+        throw new Error("network down");
+      },
+      undefined,
+    ],
+  ])(
+    "holds a forward whose files did not load, known %s",
+    async (_label, load, files) => {
+      mocks.load_forward.mockImplementation(load);
+      await open(
+        saved_draft({
+          id: "",
+          version: 0,
+          draft_type: "forward",
+          forward_from_id: "mail-1",
+        }),
+      );
+
+      expect(mocks.load_forward.mock.calls[0][0]).toBe("mail-1");
+      expect(unresolved_now()).toEqual(["attachments_missing"]);
+      expect(mocks.send_options?.missing_files?.()).toEqual(files);
+
+      await act(async () => compose.set_subject("Notes, edited"));
+      await wait_for_autosave();
+
+      expect(
+        mocks.save_draft.mock.calls.at(-1)?.[1].draft_options?.unresolved,
+      ).toEqual(["attachments_missing"]);
+    },
+  );
 
   it("shows the notice for missing files only", async () => {
     await open(

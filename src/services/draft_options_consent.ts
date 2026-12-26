@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { DraftOptionKinds } from "./draft_send_options";
+import type { DraftOptionKinds, MissingFiles } from "./draft_send_options";
 
 import {
   find_missing_draft_options,
@@ -38,6 +38,7 @@ const NO_KINDS: DraftOptionKinds = { expiry: false, password: false };
 
 export interface DraftSendQuestion extends DraftOptionKinds {
   attachments?: true;
+  missing_files?: MissingFiles;
 }
 
 export type DraftOptionsPromptHandler = (
@@ -50,6 +51,7 @@ export interface DraftOptionsSend {
   expiry_password: unknown;
   known?: DraftOptionKinds;
   unresolved?: readonly unknown[];
+  missing_files?: MissingFiles;
   owner?: string | null;
   on_checking?: (is_checking: boolean) => void;
   on_agreed?: (agreed: DraftOptionKinds) => void;
@@ -154,7 +156,11 @@ export async function confirm_missing_draft_options(
     unresolved_option_kinds(unresolved),
   );
   const question: DraftSendQuestion = has_missing_attachments(unresolved)
-    ? { ...missing, attachments: true }
+    ? {
+        ...missing,
+        attachments: true,
+        ...(send.missing_files ? { missing_files: send.missing_files } : {}),
+      }
     : missing;
 
   if (!has_option_kinds(missing) && !question.attachments) return true;

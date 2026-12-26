@@ -716,6 +716,7 @@ export function use_compose({
     pgp_state: [pgp_override, set_pgp_override],
     current_draft_fields: carried_fields.current,
     clear_unresolved: carried_fields.clear_unresolved,
+    missing_files: carried_fields.missing_files,
     edit_draft,
     session_storage_key,
     enable_offline_queue,
@@ -1298,6 +1299,11 @@ export function use_compose({
                 : t("common.forward_attachments_locked"),
             );
           },
+          on_missing: (files) => {
+            if (inject_token_ref.current !== attachments_token) return;
+
+            carried_fields.add_missing_files(files);
+          },
         })
           .then((carried) => {
             if (inject_token_ref.current !== attachments_token) return;
@@ -1316,12 +1322,18 @@ export function use_compose({
               ];
             });
           })
-          .catch((caught) =>
+          .catch((caught) => {
+            if (inject_token_ref.current === attachments_token) {
+              carried_fields.add_missing_files();
+              attachment_hook.set_attachment_error(
+                t("common.forward_attachments_unavailable"),
+              );
+            }
             ignore_error(
               "components/compose/use_compose:load_recent_recipients_fn",
               caught,
-            ),
-          )
+            );
+          })
           .finally(() => {
             if (inject_token_ref.current === attachments_token) {
               set_is_loading_forward_attachments(false);

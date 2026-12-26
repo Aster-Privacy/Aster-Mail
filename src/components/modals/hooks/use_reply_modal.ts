@@ -155,6 +155,7 @@ import {
   unresolved_draft_options,
   with_draft_controls,
 } from "@/services/draft_send_options";
+import { with_draft_kind } from "@/services/draft_kind";
 import {
   clear_confirmed_entries,
   confirm_missing_draft_options,
@@ -1050,7 +1051,11 @@ export function use_reply_modal(props: UseReplyModalProps) {
                 : undefined,
             is_plain_text: is_plain_text_mode || undefined,
             ...to_draft_send_options(expires_at, expiry_password),
-            ...saved_fields,
+            ...with_draft_kind(
+              saved_fields,
+              "reply",
+              existing_draft?.draft_type,
+            ),
           },
           draft_vault,
           "reply",
@@ -1274,7 +1279,11 @@ export function use_reply_modal(props: UseReplyModalProps) {
             attachments: attachments.length > 0 ? attachments : undefined,
             restore_verbatim: true,
             is_plain_text: is_plain_text_mode || undefined,
-            ...saved_fields,
+            ...with_draft_kind(
+              saved_fields,
+              "reply",
+              existing_draft?.draft_type,
+            ),
           });
           undo_send_manager.add({
             id: result.queued_id,
@@ -1441,6 +1450,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     flush_typed_text,
     confirm_draft_options,
     current_draft_fields,
+    existing_draft?.draft_type,
     scheduled_time,
   ]);
 

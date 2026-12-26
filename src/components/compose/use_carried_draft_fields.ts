@@ -21,9 +21,14 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import {
+  ATTACHMENTS_MISSING,
   carried_draft_fields,
+  has_missing_attachments,
+  unresolved_draft_options,
+  with_unresolved_entry,
   without_unresolved_options,
   type CarriedDraftFields,
+  type MissingFiles,
 } from "@/services/draft_send_options";
 
 const NO_FIELDS: CarriedDraftFields = {};
@@ -33,6 +38,20 @@ export interface CarriedDraftFieldsState {
   current: () => CarriedDraftFields;
   restore: (source: CarriedDraftFields | null | undefined) => void;
   clear_unresolved: (cleared?: string) => void;
+  add_missing_files: (files?: MissingFiles) => void;
+  missing_files: () => MissingFiles | undefined;
+}
+
+function join_missing_files(
+  before: MissingFiles | undefined,
+  added: MissingFiles | undefined,
+): MissingFiles | undefined {
+  if (!before || !added) return undefined;
+
+  return {
+    names: [...before.names, ...added.names],
+    count: before.count + added.count,
+  };
 }
 
 export function use_carried_draft_fields(
@@ -40,12 +59,14 @@ export function use_carried_draft_fields(
 ): CarriedDraftFieldsState {
   const [fields, set_fields] = useState(() => carried_draft_fields(source));
   const fields_ref = useRef(fields);
+  const missing_files_ref = useRef<MissingFiles | undefined>(undefined);
 
   const current = useCallback(() => fields_ref.current, []);
   const restore = useCallback(
     (next_source: CarriedDraftFields | null | undefined) => {
       const next = carried_draft_fields(next_source);
 
+      missing_files_ref.current = undefined;
       fields_ref.current = Object.keys(next).length > 0 ? next : NO_FIELDS;
       set_fields(fields_ref.current);
     },
@@ -56,11 +77,44 @@ export function use_carried_draft_fields(
       fields_ref.current,
       cleared,
     );
+    if (!has_missing_attachments(unresolved_draft_options(fields_ref.current)))
+      missing_files_ref.current = undefined;
     set_fields(fields_ref.current);
   }, []);
+  const add_missing_files = useCallback((files?: MissingFiles) => {
+    const next = with_unresolved_entry(fields_ref.current, ATTACHMENTS_MISSING);
+
+    if (next === fields_ref.current) {
+      missing_files_ref.current = join_missing_files(
+        missing_files_ref.current,
+        files,
+      );
+
+      return;
+    }
+
+    missing_files_ref.current = files;
+    fields_ref.current = next;
+    set_fields(next);
+  }, []);
+  const missing_files = useCallback(() => missing_files_ref.current, []);
 
   return useMemo(
-    () => ({ fields, current, restore, clear_unresolved }),
-    [fields, current, restore, clear_unresolved],
+    () => ({
+      fields,
+      current,
+      restore,
+      clear_unresolved,
+      add_missing_files,
+      missing_files,
+    }),
+    [
+      fields,
+      current,
+      restore,
+      clear_unresolved,
+      add_missing_files,
+      missing_files,
+    ],
   );
 }
