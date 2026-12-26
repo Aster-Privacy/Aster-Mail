@@ -86,13 +86,14 @@ export async function archive_session_left_by_merge(
   local: SerializedState,
   remote: SerializedState,
   remote_versioned: boolean,
+  owner: string | null = null,
 ): Promise<RatchetState[]> {
   const archived = shares_session_sender(local.state, remote.state)
     ? []
     : await with_archive(() => load_archived_states(local.conversation_id));
 
   if (merge_discards_local_epoch(local, remote, remote_versioned)) {
-    await with_archive(() => archive_ratchet_state(local));
+    await with_archive(() => archive_ratchet_state(local, { owner }));
 
     return archived;
   }
@@ -106,7 +107,7 @@ export async function archive_session_left_by_merge(
 
   if (dropped) {
     await with_archive(() =>
-      archive_ratchet_state(dropped, { keep_progress: true }),
+      archive_ratchet_state(dropped, { keep_progress: true, owner }),
     );
   }
 

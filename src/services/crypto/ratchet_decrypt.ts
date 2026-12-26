@@ -130,6 +130,10 @@ import {
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
+import {
+  bind_session_owner,
+  capture_session_owner,
+} from "./ratchet_session_owner";
 import { fresh_write_token } from "./ratchet_state_revision";
 import {
   open_held_session,
@@ -590,6 +594,7 @@ async function attempt_ratchet_decrypt(
   data: RatchetRecipientData | null,
   message_id?: string,
   sent_at?: number,
+  owner?: string | null,
 ): Promise<RatchetDecryptAttempt> {
   const dedupe_key = message_id
     ? build_dedupe_key(message_id, data)
@@ -647,6 +652,7 @@ async function attempt_ratchet_decrypt(
           vault,
           dedupe_key ?? "",
           sent_at,
+          owner,
         );
       } catch (err) {
         decrypt_error = err;
@@ -946,7 +952,13 @@ export async function decrypt_ratchet_message(
   vault: EncryptedVault,
   message_id?: string,
   sent_at?: number,
+  captured_owner?: string | null,
 ): Promise<string | null> {
+  const owner =
+    captured_owner !== undefined
+      ? captured_owner
+      : await capture_session_owner();
+
   if (has_case_duplicates(Object.keys(envelope.recipients))) {
     return null;
   }
@@ -964,6 +976,7 @@ export async function decrypt_ratchet_message(
     our_data,
     message_id,
     sent_at,
+    owner,
   );
 
   if (primary.plaintext !== null) return delivered(primary);
@@ -982,6 +995,7 @@ export async function decrypt_ratchet_message(
         alias_self_match.data,
         message_id,
         sent_at,
+        owner,
       );
 
       if (fallback.plaintext !== null) return delivered(fallback);
@@ -1011,6 +1025,7 @@ export async function decrypt_ratchet_message(
           alias_data,
           message_id,
           sent_at,
+          owner,
         );
 
         if (alias_attempt.plaintext !== null) return delivered(alias_attempt);
@@ -1531,7 +1546,12 @@ async function decrypt_ratchet_for_recipient(
   vault: EncryptedVault,
   message_key = "",
   sent_at?: number,
+  captured_owner?: string | null,
 ): Promise<RatchetSessionPlaintext | null> {
+  const owner =
+    captured_owner !== undefined
+      ? captured_owner
+      : await capture_session_owner();
   const first_contact_key = { value: null as string | null };
   const opened = await open_as_one_item(
     sender_email,
@@ -1549,6 +1569,7 @@ async function decrypt_ratchet_for_recipient(
         sent_at,
         first_contact_key,
         repeated,
+        owner,
       ),
   );
 
@@ -1581,6 +1602,7 @@ async function open_ratchet_for_recipient(
   sent_at: number | undefined,
   first_contact_key: { value: string | null },
   repeated: boolean,
+  owner: string | null,
 ): Promise<RatchetSessionPlaintext | null> {
   const key_sets = receiver_key_sets(vault, our_email);
 
@@ -1602,6 +1624,7 @@ async function open_ratchet_for_recipient(
       refreshed.vault,
       message_key,
       sent_at,
+      owner,
     );
   }
 
@@ -1860,10 +1883,11 @@ async function open_ratchet_for_recipient(
           replaces: loaded_snapshot,
           promoted: archived_snapshot,
           promotion,
+          owner,
         });
-        await save_ratchet_state(ratchet!, promotion);
+        await save_ratchet_state(ratchet!, promotion, owner);
       } else {
-        await archive_ratchet_state(archived_snapshot);
+        await archive_ratchet_state(archived_snapshot, { owner });
       }
 
       await settle_answered_floor(sender_email, ratchet!);
@@ -1928,7 +1952,9 @@ async function open_ratchet_for_recipient(
     }
 
     if (plaintext !== null && ratchet && ratchet_origin === "archived") {
-      await archive_ratchet_state(await snapshot_ratchet_state(ratchet));
+      await archive_ratchet_state(await snapshot_ratchet_state(ratchet), {
+        owner,
+      });
       await settle_answered_floor(sender_email, ratchet);
 
       return {
@@ -2193,10 +2219,11 @@ async function open_ratchet_for_recipient(
     loaded_snapshot
   ) {
     await carry_forward_skipped_keys(ratchet, loaded_snapshot);
-    await archive_ratchet_state(loaded_snapshot);
+    await archive_ratchet_state(loaded_snapshot, { owner });
   }
 
-  await save_ratchet_state(ratchet);
+  bind_session_owner(ratchet, owner);
+  await save_ratchet_state(ratchet, null, owner);
 
   if (ratchet_origin === "bootstrap") {
     await discard_opening_one_time_prekey(data, bootstrap_seen.claim);

@@ -30,6 +30,7 @@ import { mail_to_email_safe } from "./mapping";
 
 import { list_mail_items } from "@/services/api/mail";
 import { map_sync_in_chunks } from "@/lib/scheduling";
+import { capture_session_owner } from "@/services/crypto/ratchet_session_owner";
 import { decrypt_mail_metadata } from "@/services/crypto/mail_metadata";
 import { type FormatOptions } from "@/utils/date_format";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
@@ -125,6 +126,7 @@ export async function fetch_mail_by_ids_reconciled(
     };
   }
 
+  const owner = await capture_session_owner();
   const fetched_at = Date.now();
   const response = await list_mail_items({ ids });
 
@@ -190,6 +192,7 @@ export async function fetch_mail_by_ids_reconciled(
                 envelope.from?.email || "",
                 item.id,
                 item.created_at,
+                owner,
               );
 
               envelope.body_text = bundle.body;

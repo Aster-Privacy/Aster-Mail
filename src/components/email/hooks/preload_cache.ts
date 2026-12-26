@@ -75,6 +75,7 @@ import {
   settle_sealed_fields,
 } from "@/services/crypto/sealed_message_fields";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
+import { capture_session_owner } from "@/services/crypto/ratchet_session_owner";
 import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { decrypt_mail_metadata } from "@/services/crypto/mail_metadata";
 import { sent_copy_encryption_scope } from "@/services/crypto/sent_encryption_evidence";
@@ -574,6 +575,7 @@ export async function preload_email_detail(
 
   task = (async () => {
     try {
+      const owner = await capture_session_owner();
       const response = await get_mail_item(target_id);
 
       if (response.error || !response.data) return;
@@ -633,6 +635,7 @@ export async function preload_email_detail(
             envelope.from.email,
             item.id,
             item.created_at,
+            owner,
           )
         : resolved_text;
 
@@ -887,6 +890,7 @@ export async function preload_email_detail(
       const reactions_ready = resolve_reaction_emojis(
         [single_message],
         user_email,
+        owner,
       );
 
       let thread_messages: DecryptedThreadMessage[] = [single_message];

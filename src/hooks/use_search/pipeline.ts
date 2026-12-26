@@ -67,6 +67,7 @@ import {
   is_ratchet_envelope,
 } from "@/utils/email_crypto";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
+import { capture_session_owner } from "@/services/crypto/ratchet_session_owner";
 import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
 import { is_expired_mail } from "@/services/search/index_removals";
 import {
@@ -124,6 +125,7 @@ export async function run_index_pipeline(
   options: PipelineOptions,
 ): Promise<PipelineResult> {
   const { user_email, include_body, prior, my_gen, hot, writer } = options;
+  const owner = await capture_session_owner();
   const incremental = !!prior && prior.size > 0;
   const batch_size = include_body ? 8 : INDEX_DECRYPT_CONCURRENCY;
   const page_limit = incremental ? INDEX_PAGE_LIMIT : ENVELOPE_PAGE_LIMIT;
@@ -295,6 +297,7 @@ export async function run_index_pipeline(
           sender_email,
           item.id,
           item.created_at,
+          owner,
         );
 
         if (is_pending_decrypt_body(bundle.body)) {

@@ -217,6 +217,7 @@ describe("export of end-to-end encrypted bodies", () => {
       key_store.vault,
       "mail_1",
       Date.parse("2026-11-01T00:00:00.000Z"),
+      undefined,
     );
 
     const raw = await serialized(out[0]);
@@ -259,6 +260,7 @@ describe("export of end-to-end encrypted bodies", () => {
       key_store.vault,
       "mail_3",
       Date.parse("2026-11-01T00:00:00.000Z"),
+      undefined,
     );
     expect(out[0].is_sent_or_draft).toBe(true);
 

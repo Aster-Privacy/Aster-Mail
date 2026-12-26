@@ -25,6 +25,10 @@ import {
   RatchetArchiveUnavailableError,
 } from "./ratchet_merge_archive";
 import { save_ratchet_state, load_ratchet_state } from "./ratchet_state_store";
+import {
+  assert_session_owner,
+  capture_session_owner,
+} from "./ratchet_session_owner";
 import { DoubleRatchet, type SerializedState } from "./double_ratchet";
 import { without_local_marks } from "./ratchet_receive_floor";
 import {
@@ -719,6 +723,7 @@ async function absorb_server_state(
       local,
       server_copy,
       remote.versioned,
+      encryption_key.user_id,
     );
 
     ratchet.adopt_state(
@@ -766,6 +771,17 @@ async function absorb_or_refuse_overwrite(
   }
 }
 
+async function assert_upload_owner(
+  ratchet: DoubleRatchet,
+  sync_key: RatchetSyncKey,
+): Promise<void> {
+  assert_session_owner(
+    await capture_session_owner(),
+    ratchet,
+    sync_key.user_id,
+  );
+}
+
 async function do_sync(
   ratchet: DoubleRatchet,
   encryption_key: RatchetSyncKey,
@@ -802,6 +818,7 @@ async function do_sync(
         stop_after_account_change();
 
         const sealed = await seal_state_for_server(ratchet, encryption_key);
+        await assert_upload_owner(ratchet, encryption_key);
 
         stop_after_account_change();
 
@@ -852,6 +869,7 @@ async function do_sync(
     stop_after_account_change();
 
     const sealed = await seal_state_for_server(ratchet, encryption_key);
+    await assert_upload_owner(ratchet, encryption_key);
 
     stop_after_account_change();
 
@@ -1259,6 +1277,7 @@ async function absorb_listed_into_local(
     local,
     server_copy,
     remote.versioned,
+    encryption_key.user_id,
   );
 
   local_ratchet.adopt_state(
