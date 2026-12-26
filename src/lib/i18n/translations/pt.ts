@@ -2757,6 +2757,8 @@ export const pt = {
       "Criados em {{date}}. Restam {{remaining}} de {{total}}.",
     recovery_codes_short_notice:
       "Os seus códigos de recuperação usam um formato antigo e mais curto. Continuam a funcionar. Para uma proteção mais forte, obtenha novos códigos quando lhe for conveniente.",
+    recovery_codes_mismatch_notice:
+      "Os códigos de recuperação guardados não correspondem a esta conta, pelo que a cópia de segurança de recuperação não pode ser atualizada. Para resolver, obtenha novos códigos. Nada muda até o fazer.",
     recovery_codes_low:
       "Os seus códigos de recuperação estão a acabar. Obtenha novos códigos para não perder o acesso.",
     recovery_codes_used: "Usado",

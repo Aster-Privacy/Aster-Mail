@@ -270,9 +270,7 @@ describe("refresh_recovery_backup", () => {
       },
     });
 
-    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(
-      false,
-    );
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(false);
 
     expect(save_recovery_backup).toHaveBeenCalledTimes(1);
     expect(read_recovery_backup_floor("user-refresh")).toBe(3000);
@@ -293,9 +291,7 @@ describe("refresh_recovery_backup", () => {
       },
     });
 
-    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(
-      false,
-    );
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(false);
 
     expect(save_recovery_backup).toHaveBeenCalledTimes(1);
     expect(read_recovery_backup_floor("user-refresh")).toBe(3000);
@@ -559,5 +555,51 @@ describe("refresh_recovery_backup", () => {
     await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(false);
     expect(save_recovery_backup).not.toHaveBeenCalled();
     expect(clear_recovery_key).toHaveBeenCalledWith(recovery_key);
+  });
+
+  const REFUSAL_KEY = "aster_recovery_backup_refusal:user-refresh";
+  const CODE_SET = "2026-10-07T00:00:00Z";
+  const REFUSAL = {
+    error: "confirm",
+    status: 403,
+    server_code: "STEP_UP_REQUIRED",
+  };
+
+  it("remembers a refused save until a later save succeeds", async () => {
+    get_codes_status.mockResolvedValue({ data: { created_at: CODE_SET } });
+    save_recovery_backup.mockResolvedValue(REFUSAL);
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(false);
+
+    expect(JSON.parse(localStorage.getItem(REFUSAL_KEY)!)).toEqual({
+      code_set: CODE_SET,
+      dismissed: false,
+    });
+
+    save_recovery_backup.mockResolvedValue({ data: { success: true } });
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(true);
+
+    expect(localStorage.getItem(REFUSAL_KEY)).toBeNull();
+  });
+
+  it("does not remember network or server errors", async () => {
+    get_codes_status.mockResolvedValue({ data: { created_at: CODE_SET } });
+
+    for (const response of [
+      { error: "offline" },
+      { error: "unavailable", status: 503 },
+    ]) {
+      save_recovery_backup.mockResolvedValue(response);
+      await refresh_recovery_backup(vault(), "pass");
+    }
+
+    expect(localStorage.getItem(REFUSAL_KEY)).toBeNull();
+  });
+
+  it("does not remember a refusal when the code status is unknown", async () => {
+    get_codes_status.mockResolvedValue({ error: "offline" });
+    save_recovery_backup.mockResolvedValue(REFUSAL);
+    await refresh_recovery_backup(vault(), "pass");
+
+    expect(localStorage.getItem(REFUSAL_KEY)).toBeNull();
   });
 });

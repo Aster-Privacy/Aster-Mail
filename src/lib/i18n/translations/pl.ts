@@ -2881,6 +2881,8 @@ export const pl = {
       "Utworzono {{date}}. Pozostało {{remaining}} z {{total}}.",
     recovery_codes_short_notice:
       "Twoje kody odzyskiwania mają starszy, krótszy format. Nadal działają. Aby zwiększyć ochronę, pobierz nowe kody w dogodnym dla Ciebie momencie.",
+    recovery_codes_mismatch_notice:
+      "Zapisane kody odzyskiwania nie pasują do tego konta, więc nie można zaktualizować kopii zapasowej do odzyskiwania. Aby to naprawić, uzyskaj nowe kody. Do tego czasu nic się nie zmieni.",
     recovery_codes_low:
       "Zostało Ci mało kodów odzyskiwania. Pobierz nowe kody, aby nie stracić dostępu.",
     recovery_codes_used: "Użyty",

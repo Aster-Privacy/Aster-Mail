@@ -102,6 +102,7 @@ import {
   is_recovery_backup_too_far,
   refused_backup_generation,
 } from "@/services/crypto/recovery_backup_refresh";
+import { clear_backup_refusal } from "@/services/crypto/recovery_backup_refusal";
 import {
   is_backup_ahead,
   raise_recovery_backup_floor,
@@ -703,6 +704,7 @@ function ProfileRecoveryCodes({
         );
 
         if (!current()) return;
+        if (user?.id) clear_backup_refusal(user.id);
         if (adopted && saved.encrypted_vault && saved.vault_nonce) {
           vault_gate.persist(
             {
@@ -751,6 +753,7 @@ function ProfileRecoveryCodes({
       }
 
       if (!current()) return;
+      if (user?.id) clear_backup_refusal(user.id);
       if (archived_kept) {
         show_toast(t("settings.recovery_codes_archived_kept"), "warning");
       }

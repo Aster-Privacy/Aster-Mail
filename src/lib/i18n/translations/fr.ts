@@ -2738,6 +2738,8 @@ export const fr = {
       "Créés le {{date}}. Il en reste {{remaining}} sur {{total}}.",
     recovery_codes_short_notice:
       "Vos codes de récupération utilisent un ancien format, plus court. Ils fonctionnent toujours. Pour une meilleure protection, obtenez de nouveaux codes quand cela vous convient.",
+    recovery_codes_mismatch_notice:
+      "Vos codes de récupération enregistrés ne correspondent pas à ce compte, la sauvegarde de récupération ne peut donc pas être mise à jour. Pour y remédier, obtenez de nouveaux codes. Rien ne change d'ici là.",
     recovery_codes_low:
       "Il vous reste peu de codes de récupération. Obtenez de nouveaux codes pour ne pas perdre l'accès.",
     recovery_codes_used: "Utilisé",

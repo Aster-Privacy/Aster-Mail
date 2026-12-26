@@ -2498,6 +2498,8 @@ export const zh_CN = {
     recovery_codes_status: "创建于 {{date}}。剩余 {{remaining}}/{{total}}。",
     recovery_codes_short_notice:
       "你的恢复代码使用的是较旧的短格式。它们仍然有效。为了获得更强的保护，请在方便时获取新代码。",
+    recovery_codes_mismatch_notice:
+      "已保存的恢复代码与此账户不匹配，因此无法更新恢复备份。要解决此问题，请获取新代码。在此之前，任何内容都不会更改。",
     recovery_codes_low:
       "恢复代码所剩不多。请获取新代码，以免被锁定在账户之外。",
     recovery_codes_used: "已使用",
