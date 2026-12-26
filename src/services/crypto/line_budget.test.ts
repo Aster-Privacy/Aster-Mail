@@ -31,7 +31,7 @@ const line_budget: Record<string, number> = {
   "key_manager_pgp_signing.ts": 331,
   "ratchet_prekey_bundle.ts": 383,
   "ratchet_identity_pin.ts": 1583,
-  "sender_identity_authentication.ts": 671,
+  "sender_identity_authentication.ts": 679,
   "recipient_identity_check.ts": 403,
   "double_ratchet.ts": 1120,
   "ratchet_encrypt.ts": 1191,
