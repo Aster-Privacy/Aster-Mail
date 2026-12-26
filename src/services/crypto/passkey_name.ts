@@ -21,6 +21,11 @@
 import { get_account_key_capabilities } from "../api/account_key";
 import { array_to_base64, base64_to_array } from "./base64";
 import { decrypt_aes_gcm_with_fallback } from "./legacy_keks";
+import {
+  get_or_create_derived_encryption_crypto_key,
+  get_vault_from_memory,
+} from "./memory_key_store";
+import { is_storage_key_held } from "./storage_key_gate";
 import { get_storage_write_crypto_key } from "./storage_write_key";
 
 export const SEALED_PASSKEY_NAME_PREFIX = "an1:";
@@ -70,6 +75,12 @@ export async function passkey_name_for_server(
   }
 }
 
+async function passkey_name_read_key(): Promise<CryptoKey | null> {
+  return is_storage_key_held(get_vault_from_memory())
+    ? get_or_create_derived_encryption_crypto_key()
+    : get_storage_write_crypto_key();
+}
+
 export async function open_passkey_name(
   stored: string | null,
 ): Promise<string | null> {
@@ -83,7 +94,7 @@ export async function open_passkey_name(
 
     if (packed.length < MIN_SEALED_LENGTH) return null;
 
-    const key = await get_storage_write_crypto_key();
+    const key = await passkey_name_read_key();
 
     if (!key) return null;
 
