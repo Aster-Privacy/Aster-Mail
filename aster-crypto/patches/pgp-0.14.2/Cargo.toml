@@ -263,6 +263,9 @@ features = ["zeroize"]
 version = "^0.10.6"
 features = ["oid"]
 
+[dependencies.subtle]
+version = "2.6"
+
 [dependencies.sha3]
 version = "^0.10.5"
 features = ["oid"]
