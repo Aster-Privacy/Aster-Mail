@@ -28,10 +28,13 @@ import {
 import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
 import { verify_address_entry } from "./address_identity_entry";
 import {
+  owned_entry_keys,
+  type OwnedEntryKeys,
+} from "./address_entry_owner_binding";
+import {
   history_standing,
   received_at_us,
   standing_confirms,
-  type PublishedIdentityEntry,
   type SenderKeyStanding,
 } from "./sender_key_retirement";
 import {
@@ -73,9 +76,7 @@ interface SenderPeer {
 const MAX_PEER_CACHE = 2000;
 const refresh_cache = new Map<string, number>();
 
-interface AddressEntryKeys {
-  current: string | null;
-  entries: PublishedIdentityEntry[];
+interface AddressEntryKeys extends OwnedEntryKeys {
   failed?: boolean;
 }
 
@@ -244,19 +245,25 @@ async function resolve_address_entry_keys(
         if (entry?.address_scoped !== true)
           return { value: none, failed: false };
 
-        if (!verify_address_entry(peer, entry).valid) {
-          return { value: none, failed: false };
-        }
+        const { valid, endorsers } = verify_address_entry(peer, entry);
+
+        if (!valid) return { value: none, failed: false };
 
         const history = await fetch_published_identity_history(
           username,
           peer,
           true,
         ).catch(() => null);
-        const entries = history?.address_scoped === true ? history.entries : [];
+        const listed = history?.address_scoped === true ? history.entries : [];
 
         return {
-          value: { current: entry.kem_identity_key || null, entries },
+          value: await owned_entry_keys(
+            peer,
+            username,
+            entry,
+            endorsers,
+            listed,
+          ),
           failed: false,
         };
       } catch {
@@ -300,6 +307,8 @@ async function key_standing(
   const scoped = history_standing(identity_key, address.entries, received_at);
 
   if (scoped !== "unlisted") return scoped;
+
+  if (address.unproven?.includes(identity_key)) return "unavailable";
 
   return history && !address.failed ? "unlisted" : "unavailable";
 }

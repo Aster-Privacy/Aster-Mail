@@ -25,6 +25,9 @@ const h = vi.hoisted(() => ({
   valid: false,
   scoped_key: "",
   account_key: "",
+  signed: true,
+  pin_status: "first" as "ok" | "first" | "changed",
+  key_lookup_fails: false,
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -54,6 +57,30 @@ vi.mock("@/services/api/keys", () => ({
   extract_username_from_email: (email: string) => email.split("@")[0],
   is_internal_email: (email: string) =>
     email.toLowerCase().endsWith("@astermail.org"),
+  get_recipient_public_key: vi.fn(async () =>
+    h.key_lookup_fails
+      ? { error: "unavailable", code: "SERVER_ERROR", status: 503 }
+      : { data: { public_key: "owner-key" } },
+  ),
+}));
+
+vi.mock("@/services/crypto/key_manager_pgp_signing", async (original) => ({
+  ...(await original<
+    typeof import("@/services/crypto/key_manager_pgp_signing")
+  >()),
+  verify_prekey_signature_time: vi.fn(async () => (h.signed ? 1 : null)),
+  verify_ratchet_prekey_bundle_detailed: vi.fn(async () => ({
+    verdict: "verified" as const,
+    format: "v2" as const,
+    strict: true,
+  })),
+}));
+
+vi.mock("@/services/crypto/ratchet_identity_pin", async (original) => ({
+  ...(await original<
+    typeof import("@/services/crypto/ratchet_identity_pin")
+  >()),
+  check_owner_key_pin: vi.fn(async () => h.pin_status),
 }));
 
 vi.mock("@/services/crypto/address_identity_entry", async (original) => ({
@@ -69,10 +96,10 @@ vi.mock("@/services/crypto/ratchet_prekey_bundle", () => ({
       address_scoped
         ? {
             kem_identity_key: h.scoped_key,
-            signed_prekey: "scoped-spk",
+            signed_prekey: btoa("scoped-spk"),
             signed_prekey_signature: "sig",
             address_scoped: true,
-            owner_signature: "owner-sig",
+            owner_signature: btoa("owner-sig"),
           }
         : { kem_identity_key: h.account_key },
   ),
@@ -115,6 +142,7 @@ import {
 const SENDER = "someone@astermail.org";
 const ACCOUNT_KEY = btoa("account-identity-key-aaaaaaaaaaa");
 const SCOPED_KEY = btoa("scoped-identity-key-bbbbbbbbbbbb");
+const OTHER_KEY = btoa("other-identity-key-cccccccccccccc");
 const SENT_AT = Date.parse("2026-12-10T00:00:00Z");
 
 describe.each([true, false])(
@@ -125,6 +153,9 @@ describe.each([true, false])(
       h.valid = false;
       h.scoped_key = SCOPED_KEY;
       h.account_key = ACCOUNT_KEY;
+      h.signed = true;
+      h.pin_status = "first";
+      h.key_lookup_fails = false;
       clear_sender_identity_authentication_cache();
     });
 
@@ -147,6 +178,51 @@ describe.each([true, false])(
         "current",
       );
       expect(await is_sender_identity_published(SENDER, SCOPED_KEY)).toBe(true);
+    });
+
+    it("leaves an entry without a matching account signature unverified and unpublished", async () => {
+      h.valid = true;
+      h.signed = false;
+
+      expect(await sender_key_standing(SENDER, SCOPED_KEY, SENT_AT)).toBe(
+        "unavailable",
+      );
+      expect(await is_sender_identity_published(SENDER, SCOPED_KEY)).toBe(
+        false,
+      );
+    });
+
+    it("keeps an unknown key unlisted next to an entry without a matching account signature", async () => {
+      h.valid = true;
+      h.signed = false;
+
+      expect(await sender_key_standing(SENDER, OTHER_KEY, SENT_AT)).toBe(
+        "unlisted",
+      );
+    });
+
+    it("lists no entry key when the entry belongs to a key other than the saved one", async () => {
+      h.valid = true;
+      h.pin_status = "changed";
+
+      expect(await sender_key_standing(SENDER, SCOPED_KEY, SENT_AT)).toBe(
+        "unlisted",
+      );
+      expect(await is_sender_identity_published(SENDER, SCOPED_KEY)).toBe(
+        false,
+      );
+    });
+
+    it("treats a failed account key lookup as unfinished for every key", async () => {
+      h.valid = true;
+      h.key_lookup_fails = true;
+
+      expect(await sender_key_standing(SENDER, SCOPED_KEY, SENT_AT)).toBe(
+        "unavailable",
+      );
+      expect(await sender_key_standing(SENDER, OTHER_KEY, SENT_AT)).toBe(
+        "unavailable",
+      );
     });
   },
 );

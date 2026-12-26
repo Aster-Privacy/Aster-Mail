@@ -219,6 +219,8 @@ import {
   own_owner_fingerprint,
   sign_prekey_bundle_upload,
 } from "@/services/crypto/handshake_keys/bundle_signing";
+import { address_owner_binding_text } from "@/services/crypto/address_entry_owner_binding";
+import { sign_cleartext } from "@/services/crypto/key_manager_pgp_signing";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 import { derive_conversation_id } from "@/services/crypto/ratchet_conversation";
 import { load_ratchet_state } from "@/services/crypto/ratchet_state_store";
@@ -255,7 +257,10 @@ import {
   sign_address_entry,
   type SignedAddressEntry,
 } from "@/services/crypto/address_identity_entry";
-import type { SenderIdentity } from "@/services/crypto/address_sender_identity";
+import {
+  derive_address_sender_identity,
+  type SenderIdentity,
+} from "@/services/crypto/address_sender_identity";
 import {
   authenticate_sender_identity,
   clear_sender_identity_authentication_cache,
@@ -319,9 +324,12 @@ function account_bundle(vault: EncryptedVault) {
   };
 }
 
-function scoped_bundle(entry: SignedAddressEntry) {
+function scoped_bundle(
+  entry: SignedAddressEntry,
+  owner_signature: string | null = null,
+) {
   return {
-    owner_signature: null,
+    owner_signature,
     kem_identity_key: entry.kem_identity_key,
     signed_prekey: entry.signed_prekey,
     signed_prekey_signature: entry.signed_prekey_signature,
@@ -373,6 +381,27 @@ function serve_entry(email: string, vault: EncryptedVault): void {
     address_scoped: true,
   });
   clear_ratchet_lookup_misses();
+}
+
+async function serve_bound_entry(
+  email: string,
+  vault: EncryptedVault,
+): Promise<void> {
+  serve_entry(email, vault);
+
+  const entry = sign_address_entry(vault, email)!;
+  const owner_signature = await sign_cleartext(
+    vault.identity_key,
+    PASSPHRASE,
+    address_owner_binding_text(entry.address, entry),
+  );
+
+  for (const kind of ["prekey-bundle", "identity"]) {
+    h.routes.set(
+      lookup(kind, email, true),
+      scoped_bundle(entry, owner_signature),
+    );
+  }
 }
 
 interface AccountOwner {
@@ -1206,8 +1235,11 @@ describe("mail after a sender moves to a new primary address", () => {
     });
 
     it("opens when the directory still lists the entry of the new address", async () => {
-      serve_account(NEW_EMAIL, sender_vault);
-      serve_entry(NEW_EMAIL, sender_vault);
+      const mover = await make_account_owner(NEW_EMAIL);
+
+      sender_vault = mover.vault;
+      serve_account_owner(NEW_EMAIL, mover);
+      await serve_bound_entry(NEW_EMAIL, sender_vault);
 
       const identity = await choose_identity();
 
@@ -1504,5 +1536,248 @@ describe("mail after a sender moves to a new primary address", () => {
 
       expect(await read_from_new(seal(incomplete), "m-1")).toBeNull();
     });
+  });
+
+  describe("sent with the key of an address entry", () => {
+    let mover: AccountOwner;
+    let other: AccountOwner;
+    let entry_identity: SenderIdentity;
+    let other_identity: SenderIdentity;
+
+    beforeEach(async () => {
+      mover = await make_account_owner(NEW_EMAIL);
+      other = await make_account_owner(NEW_EMAIL);
+      sender_vault = mover.vault;
+      entry_identity = entry_identity_of(mover);
+      other_identity = entry_identity_of(other);
+      sender_store.clear();
+      reader_store.clear();
+      serve_account_owner(NEW_EMAIL, mover);
+    });
+
+    function entry_identity_of(owner: AccountOwner): SenderIdentity {
+      return derive_address_sender_identity(
+        owner.vault.ratchet_identity_key,
+        NEW_EMAIL,
+      )!;
+    }
+
+    function forget_lookups(): void {
+      clear_ratchet_lookup_misses();
+      clear_sender_identity_authentication_cache();
+    }
+
+    function send_from_other(body: string, bootstrap = true) {
+      return send(
+        other.vault,
+        NEW_EMAIL,
+        SUPPORT_EMAIL,
+        body,
+        bootstrap,
+        other_identity,
+      );
+    }
+
+    function send_follow_up(body: string): Promise<Envelope> {
+      return send(
+        sender_vault,
+        NEW_EMAIL,
+        SUPPORT_EMAIL,
+        body,
+        false,
+        entry_identity,
+      );
+    }
+
+    async function session_key(): Promise<string | null> {
+      return as_reader(async () => {
+        const state = await load_ratchet_state(
+          await derive_conversation_id(SUPPORT_EMAIL, NEW_EMAIL),
+        );
+
+        return state?.get_remote_identity_key() ?? null;
+      });
+    }
+
+    async function expect_not_saved(identity_key: string): Promise<void> {
+      expect(await has_received_from_new(identity_key)).toBe(false);
+      expect(
+        await as_reader(() => lookup_identity_pin_record(NEW_EMAIL)),
+      ).toBeNull();
+    }
+
+    it("shows an entry that only signs itself as unverified and does not save its key", async () => {
+      serve_entry(NEW_EMAIL, other.vault);
+
+      const envelope = await send_from_other("first");
+
+      expect(await read_from_new(envelope, "m-1")).toBe("first");
+      expect(get_message_sender_identity("m-1")).toBe("unverified");
+      expect(await check_new_sender(other_identity.identity_public)).toBe(
+        "unverified",
+      );
+      await expect_not_saved(other_identity.identity_public);
+    });
+
+    it("keeps the open session when an entry that only signs itself starts another", async () => {
+      h.primary = NEW_EMAIL;
+
+      const account_key = mover.vault.ratchet_identity_public!;
+      const opener = await send_from_new("opener", await choose_identity());
+
+      expect(await read_from_new(opener, "m-1")).toBe("opener");
+      expect(await session_key()).toBe(account_key);
+
+      const kept_sender = new Map(sender_store);
+
+      sender_store.clear();
+      serve_entry(NEW_EMAIL, other.vault);
+      forget_lookups();
+      await read_from_new(await send_from_other("second"), "m-2");
+
+      expect(get_message_sender_identity("m-2")).toBe("unverified");
+      expect(await session_key()).toBe(account_key);
+      expect(await has_received_from_new(other_identity.identity_public)).toBe(
+        false,
+      );
+
+      sender_store.clear();
+      for (const [key, value] of kept_sender) sender_store.set(key, value);
+
+      const next = await send(
+        sender_vault,
+        NEW_EMAIL,
+        SUPPORT_EMAIL,
+        "third",
+        false,
+      );
+
+      expect(await read_from_new(next, "m-3")).toBe("third");
+    });
+
+    it("shows first contact for an entry signed by its account key", async () => {
+      await serve_bound_entry(NEW_EMAIL, sender_vault);
+
+      const envelope = await send_from_new("first", entry_identity);
+
+      expect(await read_from_new(envelope, "m-1")).toBe("first");
+      expect(get_message_sender_identity("m-1")).toBe("first_contact");
+      expect(await check_new_sender(entry_identity.identity_public)).toBe(
+        "verified",
+      );
+    });
+
+    it("shows a mismatch when another account key signs the entry of a saved account", async () => {
+      await as_reader(() => check_owner_key_pin(NEW_EMAIL, mover.public_key));
+      serve_account_owner(NEW_EMAIL, other);
+      await serve_bound_entry(NEW_EMAIL, other.vault);
+      forget_lookups();
+
+      expect(await check_new_sender(other_identity.identity_public)).toBe(
+        "mismatch",
+      );
+      expect(await has_received_from_new(other_identity.identity_public)).toBe(
+        false,
+      );
+    });
+
+    it("keeps opening mail from an unsigned entry in one session and in a new one", async () => {
+      serve_entry(NEW_EMAIL, sender_vault);
+
+      const opener = await send_from_new("first", entry_identity);
+
+      expect(await read_from_new(opener, "m-1")).toBe("first");
+      expect(await read_from_new(await send_follow_up("second"), "m-2")).toBe(
+        "second",
+      );
+
+      sender_store.clear();
+
+      const restarted = await send_from_new("third", entry_identity);
+
+      expect(await read_from_new(restarted, "m-3")).toBe("third");
+      expect(await read_from_new(await send_follow_up("fourth"), "m-4")).toBe(
+        "fourth",
+      );
+
+      clear_ratchet_verification_status();
+      expect(await read_from_new(opener, "m-1")).toBe("first");
+
+      for (const message_id of ["m-1", "m-3", "m-4"]) {
+        expect(get_message_sender_identity(message_id)).not.toBe("verified");
+        expect(get_message_sender_identity(message_id)).not.toBe(
+          "first_contact",
+        );
+      }
+
+      await expect_not_saved(entry_identity.identity_public);
+    });
+
+    it("opens mail from an unsigned entry next to a session with the account key", async () => {
+      h.primary = NEW_EMAIL;
+
+      const opener = await send_from_new("opener", await choose_identity());
+
+      expect(await read_from_new(opener, "m-1")).toBe("opener");
+
+      sender_store.clear();
+      serve_entry(NEW_EMAIL, sender_vault);
+      forget_lookups();
+
+      const envelope = await send_from_new("second", entry_identity);
+
+      expect(await read_from_new(envelope, "m-2")).toBe("second");
+      expect(get_message_sender_identity("m-2")).toBe("unverified");
+      expect(await session_key()).toBe(mover.vault.ratchet_identity_public);
+    });
+
+    it("gives a session from an unsigned entry no trust until its key passes the normal check", async () => {
+      serve_entry(NEW_EMAIL, sender_vault);
+
+      const opener = await send_from_new("first", entry_identity);
+
+      expect(await read_from_new(opener, "m-1")).toBe("first");
+      forget_lookups();
+      expect(await read_from_new(await send_follow_up("second"), "m-2")).toBe(
+        "second",
+      );
+      expect(get_message_sender_identity("m-2")).toBe("unverified");
+      await expect_not_saved(entry_identity.identity_public);
+
+      await serve_bound_entry(NEW_EMAIL, sender_vault);
+      forget_lookups();
+
+      expect(await check_new_sender(entry_identity.identity_public)).toBe(
+        "verified",
+      );
+    });
+
+    it.each(["bound entry", "account key"])(
+      "shows a mismatch for the key of an unsigned entry once a different %s appears",
+      async (kind) => {
+        serve_entry(NEW_EMAIL, other.vault);
+
+        const opener = await send_from_other("first");
+
+        expect(await read_from_new(opener, "m-1")).toBe("first");
+        expect(get_message_sender_identity("m-1")).toBe("unverified");
+
+        serve_account_owner(NEW_EMAIL, mover);
+
+        if (kind === "bound entry") {
+          await serve_bound_entry(NEW_EMAIL, sender_vault);
+        }
+
+        forget_lookups();
+
+        expect(await check_new_sender(other_identity.identity_public)).toBe(
+          "mismatch",
+        );
+        await read_from_new(await send_from_other("second", false), "m-2");
+        expect(get_message_sender_identity("m-2")).not.toBe("verified");
+        expect(get_message_sender_identity("m-2")).not.toBe("first_contact");
+        await expect_not_saved(other_identity.identity_public);
+      },
+    );
   });
 });
