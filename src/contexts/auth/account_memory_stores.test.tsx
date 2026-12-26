@@ -188,6 +188,10 @@ import {
   take_rule_seed,
   use_mail_rules_store,
 } from "@/stores/mail_rules_store";
+import {
+  keep_unconfirmed_dismissed,
+  unconfirmed_dismissals,
+} from "@/services/unconfirmed_notice_dismissals";
 import { use_referral_summary } from "@/hooks/use_referral_summary";
 import {
   peek_current_user,
@@ -287,6 +291,15 @@ describe("clearing account state held in memory", () => {
     clear_account_memory_stores();
 
     expect(hoisted.clear_held_openings).toHaveBeenCalledTimes(1);
+  });
+
+  it("forgets dismissed key notices", () => {
+    keep_unconfirmed_dismissed("contact-key");
+    expect(unconfirmed_dismissals().keys.has("contact-key")).toBe(true);
+
+    clear_account_memory_stores();
+
+    expect(unconfirmed_dismissals().keys.size).toBe(0);
   });
 
   it("drops stashed messages that were waiting to send", () => {

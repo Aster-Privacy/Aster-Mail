@@ -18,10 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 
 import { ConfirmModal } from "@/components/email/inbox/inbox_confirmation_dialog";
+import { AppLockedContext } from "@/contexts/app_locked_context";
 import { use_i18n } from "@/lib/i18n/context";
+import { on_vault_cleared } from "@/services/crypto/memory_key_store";
 import {
   set_key_trust_prompt_handler,
   type KeyFingerprintChange,
@@ -29,35 +31,159 @@ import {
 
 import { key_trust_change_details } from "./key_trust_change_details";
 
+const FOLLOW_UP_HOLD_MS = 500;
+const ANSWER_KEYS = new Set(["Enter", " ", "Escape"]);
+
+interface QueuedPrompt {
+  changes: KeyFingerprintChange[];
+  resolve: (trusted: boolean) => void;
+}
+
+function accepted_key(change: KeyFingerprintChange): string | null {
+  if (change.now_external || change.missing) return null;
+
+  const shown_key = change.keys
+    ? [
+        change.keys.pin_id,
+        change.keys.binding,
+        change.keys.scoped,
+        change.keys.owner_public_key,
+      ]
+    : [change.prior_fingerprint, change.new_fingerprint, change.fingerprints];
+
+  return JSON.stringify([
+    change.email.trim().toLowerCase(),
+    Boolean(change.own),
+    Boolean(change.unreadable),
+    Boolean(change.retired),
+    shown_key,
+  ]);
+}
+
+function without_accepted(
+  queued: QueuedPrompt[],
+  accepted: KeyFingerprintChange[],
+): { answered: QueuedPrompt[]; waiting: QueuedPrompt[] } {
+  const accepted_keys = new Set(accepted.map(accepted_key));
+  const answered: QueuedPrompt[] = [];
+  const waiting: QueuedPrompt[] = [];
+
+  for (const prompt of queued) {
+    const changes = prompt.changes.filter((change) => {
+      const key = accepted_key(change);
+
+      return key === null || !accepted_keys.has(key);
+    });
+
+    if (changes.length === 0) answered.push(prompt);
+    else waiting.push({ ...prompt, changes });
+  }
+
+  return { answered, waiting };
+}
+
 export function KeyTrustChangePrompt(): React.ReactElement {
   const { t } = use_i18n();
-  const [changes, set_changes] = useState<KeyFingerprintChange[] | null>(null);
-  const pending_resolve = useRef<((trusted: boolean) => void) | null>(null);
+  const is_app_locked = useContext(AppLockedContext);
+  const is_app_locked_ref = useRef(is_app_locked);
+  const [shown, set_shown] = useState<QueuedPrompt | null>(null);
+  const [round, set_round] = useState(0);
+  const [is_held, set_is_held] = useState(false);
+  const queue = useRef<QueuedPrompt[]>([]);
+  const hold_timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const is_open = shown !== null;
+
+  const release_hold = () => {
+    if (hold_timer.current !== null) clearTimeout(hold_timer.current);
+    hold_timer.current = null;
+    set_is_held(false);
+  };
+
+  const start_hold = () => {
+    if (hold_timer.current !== null) clearTimeout(hold_timer.current);
+    hold_timer.current = setTimeout(release_hold, FOLLOW_UP_HOLD_MS);
+    set_is_held(true);
+  };
+
+  const show_next = () => {
+    set_shown(queue.current[0] ?? null);
+    if (queue.current.length > 0) set_round((count) => count + 1);
+  };
+
+  const decline_all = () => {
+    const held = queue.current;
+
+    queue.current = [];
+    release_hold();
+    set_shown(null);
+    held.forEach((prompt) => prompt.resolve(false));
+  };
 
   useEffect(() => {
-    set_key_trust_prompt_handler((pending) => {
-      pending_resolve.current?.(false);
+    is_app_locked_ref.current = is_app_locked;
+    if (is_app_locked) decline_all();
+  }, [is_app_locked]);
 
-      return new Promise<boolean>((resolve) => {
-        pending_resolve.current = resolve;
-        set_changes(pending);
-      });
+  useEffect(() => {
+    set_key_trust_prompt_handler(
+      (changes) =>
+        new Promise<boolean>((resolve) => {
+          if (is_app_locked_ref.current) {
+            resolve(false);
+
+            return;
+          }
+
+          queue.current.push({ changes, resolve });
+          if (queue.current.length > 1) return;
+          if (hold_timer.current !== null) start_hold();
+          show_next();
+        }),
+    );
+
+    const stop_listening = on_vault_cleared((event) => {
+      if (!event.same_owner) decline_all();
     });
 
     return () => {
       set_key_trust_prompt_handler(null);
+      stop_listening();
+      decline_all();
     };
   }, []);
 
-  const settle = (trusted: boolean) => {
-    const resolve = pending_resolve.current;
+  useEffect(() => {
+    if (!is_open) return;
 
-    pending_resolve.current = null;
-    set_changes(null);
-    resolve?.(trusted);
+    const ignore_repeat = (event: KeyboardEvent) => {
+      if (!event.repeat || !ANSWER_KEYS.has(event.key)) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    window.addEventListener("keydown", ignore_repeat, true);
+
+    return () => window.removeEventListener("keydown", ignore_repeat, true);
+  }, [is_open]);
+
+  const settle = (prompt: QueuedPrompt | null, trusted: boolean) => {
+    if (!prompt || queue.current[0] !== prompt) return;
+    if (hold_timer.current !== null) return;
+
+    const rest = queue.current.slice(1);
+    const { answered, waiting } = trusted
+      ? without_accepted(rest, prompt.changes)
+      : { answered: [], waiting: rest };
+
+    queue.current = waiting;
+    start_hold();
+    show_next();
+    prompt.resolve(trusted);
+    answered.forEach((covered) => covered.resolve(true));
   };
 
-  const pending = changes ?? [];
+  const pending = shown?.changes ?? [];
 
   const details = key_trust_change_details(pending, t);
 
@@ -123,7 +249,9 @@ export function KeyTrustChangePrompt(): React.ReactElement {
 
   return (
     <ConfirmModal
+      key={round}
       hide_dont_ask
+      confirm_disabled={is_held}
       confirm_text={t(
         unencrypted
           ? "common.key_trust_missing_confirm"
@@ -134,10 +262,10 @@ export function KeyTrustChangePrompt(): React.ReactElement {
       confirm_variant="destructive"
       description={details ? `${summary} ${details}` : summary}
       dont_ask={false}
-      on_cancel={() => settle(false)}
-      on_confirm={() => settle(true)}
+      on_cancel={() => settle(shown, false)}
+      on_confirm={() => settle(shown, true)}
       on_dont_ask_change={() => {}}
-      show={changes !== null}
+      show={shown !== null}
       title={title}
     />
   );

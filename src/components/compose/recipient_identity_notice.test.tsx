@@ -33,6 +33,15 @@ const h = vi.hoisted(() => ({
   changed: new Set<string>(),
   untrusted: new Set<string>(),
   retired: new Set<string>(),
+  late: new Set<string>(),
+  late_fingerprint: "late-one",
+  account_id: "account-one",
+  confirmed: [] as string[][],
+  confirm_result: "trusted" as
+    | "trusted"
+    | "declined"
+    | "unavailable"
+    | "failed",
   trusted: [] as string[],
   acknowledged: [] as string[],
   acknowledged_fingerprints: [] as (string | null | undefined)[],
@@ -92,6 +101,29 @@ vi.mock("@/services/key_trust_consent", () => ({
 
     return "trusted";
   }),
+  confirm_unconfirmed_keys: vi.fn(async (addresses: string[]) => {
+    h.confirmed.push(addresses);
+
+    if (h.confirm_result === "failed") throw new Error("unavailable");
+    if (h.confirm_result === "trusted") {
+      addresses.forEach((email) => h.late.delete(email));
+    }
+
+    return h.confirm_result;
+  }),
+}));
+
+vi.mock("@/services/unconfirmed_recipient_keys", () => ({
+  find_late_recipients: vi.fn(async (addresses: string[]) =>
+    addresses
+      .filter((email) => h.late.has(email))
+      .map((email) => ({ email, fingerprint: h.late_fingerprint })),
+  ),
+}));
+
+vi.mock("@/services/account_manager", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/account_manager")>()),
+  get_current_account_id: vi.fn(async () => h.account_id),
 }));
 
 vi.mock("@/components/toast/simple_toast", () => ({
@@ -163,6 +195,9 @@ vi.mock("@/services/crypto/ratchet_verification_status", () => ({
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
 import { ComposeForegroundContext } from "@/components/compose/compose_foreground";
 import { get_recipient_identity_status } from "@/services/crypto/recipient_identity_check";
+import { confirm_unconfirmed_keys } from "@/services/key_trust_consent";
+import { clear_unconfirmed_dismissals } from "@/services/unconfirmed_notice_dismissals";
+import { find_late_recipients } from "@/services/unconfirmed_recipient_keys";
 import {
   stage_lane_row_viewport,
   type LaneRowViewport,
@@ -200,6 +235,12 @@ beforeEach(() => {
   h.changed = new Set();
   h.untrusted = new Set();
   h.retired = new Set();
+  h.late = new Set();
+  h.late_fingerprint = "late-one";
+  h.account_id = "account-one";
+  clear_unconfirmed_dismissals();
+  h.confirmed = [];
+  h.confirm_result = "trusted";
   h.trusted = [];
   h.acknowledged = [];
   h.acknowledged_fingerprints = [];
@@ -359,6 +400,288 @@ describe("RecipientIdentityNotice", () => {
     expect(h.trusted).toEqual([]);
     expect(h.toasts).toEqual(["mail.trust_new_key_failed"]);
     expect(container.querySelector('[role="alert"]')).not.toBeNull();
+  });
+});
+
+describe("RecipientIdentityNotice for a key that is not confirmed yet", () => {
+  const email = "alice@astermail.org";
+  const message = `mail.recipient_identity_unconfirmed:${email}`;
+
+  async function choose(container: HTMLElement, label: string) {
+    const button = [...container.querySelectorAll("button")].find(
+      (entry) => entry.textContent === label,
+    );
+
+    await act(async () => {
+      button?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+  }
+
+  async function render_for_viewer(lane_viewer: string) {
+    const container = document.createElement("div");
+    const root = createRoot(container);
+
+    document.body.appendChild(container);
+    await act(async () => {
+      root.render(
+        <RecipientIdentityNotice
+          is_sending={false}
+          lane_viewer={lane_viewer}
+          recipients={[email]}
+        />,
+      );
+    });
+    mounted.push({ root, container });
+
+    return container;
+  }
+
+  it("shows a notice and no alert", async () => {
+    h.late.add(email);
+
+    const { container } = await render([email, "bob@astermail.org"]);
+
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(
+      `${message}common.confirmcommon.dismiss`,
+    );
+  });
+
+  it.each([
+    ["changed", "status", "mail.recipient_identity_changed"],
+    ["untrusted", "alert", "mail.recipient_identity_untrusted"],
+    ["retired", "alert", "mail.recipient_identity_retired"],
+  ] as const)(
+    "keeps the notice for a %s key as it is",
+    async (state, role, key) => {
+      h.late.add(email);
+      h[state].add(email);
+
+      const { container } = await render([email]);
+      const notice = container.querySelector(`[role="${role}"]`);
+
+      expect(notice?.textContent).toContain(`${key}:${email}`);
+      expect(container.textContent).not.toContain(message);
+    },
+  );
+
+  it("goes away once the key is confirmed", async () => {
+    h.late.add(email);
+
+    const { container } = await render([email]);
+
+    await choose(container, "common.confirm");
+
+    expect(h.confirmed).toEqual([[email]]);
+    expect(h.reviewed).toEqual([]);
+    expect(container.innerHTML).toBe("");
+  });
+
+  it("stays when the user declines", async () => {
+    h.late.add(email);
+    h.confirm_result = "declined";
+
+    const { container } = await render([email]);
+
+    await choose(container, "common.confirm");
+
+    expect(container.textContent).toContain(message);
+    expect(h.toasts).toEqual([]);
+  });
+
+  it("reports a key that could not be checked", async () => {
+    h.late.add(email);
+    h.confirm_result = "failed";
+
+    const { container } = await render([email]);
+
+    await choose(container, "common.confirm");
+
+    expect(container.textContent).toContain(message);
+    expect(h.toasts).toEqual(["mail.trust_new_key_failed"]);
+  });
+
+  it("asks to try again when the key can't be confirmed right now", async () => {
+    h.late.add(email);
+    h.confirm_result = "unavailable";
+
+    const { container } = await render([email]);
+
+    await choose(container, "common.confirm");
+
+    expect(container.textContent).toContain(message);
+    expect(h.toasts).toEqual(["common.something_went_wrong_try_again"]);
+  });
+
+  it("confirms once when the button is clicked twice", async () => {
+    h.late.add(email);
+
+    let decline = () => {};
+
+    vi.mocked(confirm_unconfirmed_keys)
+      .mockClear()
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            decline = () => resolve("declined");
+          }),
+      );
+
+    const { container } = await render([email]);
+    const button = () =>
+      container.querySelector(`[aria-label="common.confirm: ${email}"]`);
+
+    expect(button()?.getAttribute("aria-disabled")).toBe("false");
+
+    await act(async () => {
+      button()?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      button()?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+
+    expect(button()?.getAttribute("aria-disabled")).toBe("true");
+    await choose(container, "common.confirm");
+    expect(confirm_unconfirmed_keys).toHaveBeenCalledTimes(1);
+
+    await act(async () => decline());
+
+    expect(button()?.getAttribute("aria-disabled")).toBe("false");
+    await choose(container, "common.confirm");
+    expect(confirm_unconfirmed_keys).toHaveBeenCalledTimes(2);
+  });
+
+  it("names the contact on each button", async () => {
+    h.late.add(email);
+
+    const { container } = await render([email]);
+    const labels = [...container.querySelectorAll("button")].map((button) =>
+      button.getAttribute("aria-label"),
+    );
+
+    expect(labels).toEqual([
+      `common.confirm: ${email}`,
+      `common.dismiss: ${email}`,
+    ]);
+  });
+
+  async function recheck() {
+    await act(async () => {
+      h.listeners.forEach((listener) => listener());
+    });
+  }
+
+  it("stays dismissed in every compose window of the session", async () => {
+    h.late.add(email);
+
+    const container = await render_for_viewer("compose-one");
+    const other = await render_for_viewer("compose-two");
+
+    await choose(container, "common.dismiss");
+    expect(container.innerHTML).toBe("");
+    expect(other.innerHTML).toBe("");
+    expect(h.acknowledged).toEqual([]);
+
+    await recheck();
+    expect(container.innerHTML).toBe("");
+    expect((await render_for_viewer("compose-three")).innerHTML).toBe("");
+  });
+
+  it("shows again for a different key", async () => {
+    h.late.add(email);
+
+    const container = await render_for_viewer("compose-one");
+
+    await choose(container, "common.dismiss");
+    h.late_fingerprint = "late-two";
+    await recheck();
+
+    expect(container.textContent).toContain(message);
+  });
+
+  it("shows again for another account", async () => {
+    h.late.add(email);
+    await choose(await render_for_viewer("compose-one"), "common.dismiss");
+    h.account_id = "account-two";
+
+    expect((await render_for_viewer("compose-two")).textContent).toContain(
+      message,
+    );
+  });
+
+  it("forgets dismissals and open notices when the session ends", async () => {
+    h.late.add(email);
+    h.late.add("bob@astermail.org");
+
+    const { container } = await render([email, "bob@astermail.org"]);
+
+    await choose(container, "common.dismiss");
+    expect(container.textContent).not.toContain(message);
+    await act(async () => clear_unconfirmed_dismissals());
+
+    expect(container.innerHTML).toBe("");
+    expect((await render([email])).container.textContent).toContain(message);
+  });
+
+  it("shows nothing when the check fails", async () => {
+    h.late.add(email);
+    vi.mocked(find_late_recipients).mockRejectedValueOnce(new Error("offline"));
+
+    const { container } = await render([email]);
+
+    expect(container.innerHTML).toBe("");
+  });
+
+  it("shows each recipient the notices for its own state", async () => {
+    const address = (name: string) => `${name}@astermail.org`;
+
+    h.changed.add(address("changed"));
+    h.untrusted.add(address("untrusted"));
+    h.retired.add(address("retired"));
+    h.downgraded.add(address("late-downgraded"));
+    h.lane_drops.add(address("late-lane"));
+    ["changed", "untrusted", "retired", "late", "late-downgraded", "late-lane"]
+      .map(address)
+      .forEach((entry) => h.late.add(entry));
+
+    const { container } = await render(
+      [
+        "ordinary",
+        "changed",
+        "untrusted",
+        "retired",
+        "late",
+        "late-downgraded",
+        "late-lane",
+      ].map(address),
+    );
+    const shown = [
+      ...container.querySelectorAll('[role="alert"] > div > span'),
+    ].map((row) => row.textContent);
+
+    expect(shown.sort()).toEqual(
+      [
+        `mail.recipient_identity_changed:${address("changed")}`,
+        `mail.recipient_identity_untrusted:${address("untrusted")}`,
+        `mail.recipient_identity_retired:${address("retired")}`,
+        `mail.recipient_identity_unconfirmed:${address("late")}`,
+        `mail.recipient_identity_unconfirmed:${address("late-downgraded")}`,
+        `mail.recipient_identity_downgraded:${address("late-downgraded")}`,
+        `mail.recipient_identity_unconfirmed:${address("late-lane")}`,
+        `mail.recipient_lane_key_missing:${address("late-lane")}`,
+      ].sort(),
+    );
+
+    const late_row = [
+      ...container.querySelectorAll<HTMLElement>(
+        '[data-testid="recipient-identity-unconfirmed"]',
+      ),
+    ].find((row) => row.textContent?.includes(`:${address("late")}c`));
+
+    await choose(late_row as HTMLElement, "common.dismiss");
+
+    expect(container.textContent).not.toContain(`:${address("late")}c`);
+    expect(
+      container.querySelectorAll('[role="alert"] > div > span'),
+    ).toHaveLength(shown.length - 1);
   });
 });
 

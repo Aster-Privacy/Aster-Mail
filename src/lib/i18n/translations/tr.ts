@@ -2266,12 +2266,12 @@ export const tr = {
     key_trust_identity_key_detail:
       "{{email}} kimlik anahtarı: önceden {{prior}}, şimdi {{current}}.",
     key_trust_account_key_new_detail:
-      "{{email}} hesap anahtarı: şimdi {{current}}, daha önce doğrulanmadı.",
+      "{{email}} hesap anahtarı: şimdi {{current}}, daha önce onaylanmadı.",
     key_trust_identity_key_new_detail:
-      "{{email}} kimlik anahtarı: şimdi {{current}}, daha önce doğrulanmadı.",
-    key_trust_unconfirmed_title: "Şifreleme anahtarı doğrulanmadı",
+      "{{email}} kimlik anahtarı: şimdi {{current}}, daha önce onaylanmadı.",
+    key_trust_unconfirmed_title: "Şifreleme anahtarı onaylanmadı",
     key_trust_unconfirmed_message:
-      "Bu cihaz, {{recipients}} için şifreleme anahtarını doğrulamadı. Devam etmeden önce parmak izini bu kişiyle başka bir yoldan karşılaştırın.",
+      "Bu cihaz, {{recipients}} için şifreleme anahtarını onaylamadı. Devam etmeden önce parmak izini bu kişiyle başka bir yoldan karşılaştırın.",
     key_trust_unconfirmed_detail:
       "{{email}} için geçerli parmak izi: {{current}}.",
     key_trust_undated_detail:
@@ -10946,6 +10946,8 @@ export const tr = {
       "{{email}} için şifreleme anahtarı değişti. Bunu beklemiyorsan, hassas bilgi göndermeden önce bu değişikliği kişiyle başka bir yoldan doğrula.",
     message_password_requirements:
       "En az 12 karakter kullanın ve bir rakam, bir sembol ya da büyük ve küçük harfler ekleyin.",
+    recipient_identity_unconfirmed:
+      "Bu cihaz, {{email}} için şifreleme anahtarını henüz onaylamadı. Bunu istediğiniz zaman onaylayabilirsiniz.",
     recipient_identity_untrusted:
       "{{email}} için şifreleme anahtarı değişti ve yeni anahtar doğrulanamıyor. Bu adrese göndermek için değişikliği bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
     recipient_identity_retired:
