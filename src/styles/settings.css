@@ -1,5 +1,11 @@
 [data-settings-page],
 .quick_settings_panel,
+.settings_mobile_list {
+  --aster-island-stack-gap: 3px;
+}
+
+[data-settings-page],
+.quick_settings_panel,
 .settings_mobile_list,
 .quick_contacts_panel,
 .contact_list_pane {

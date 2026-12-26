@@ -20,7 +20,7 @@
 //
 export const VISIBLE_TAIL_COUNT = 2;
 export const MAX_UNFOLDED_COUNT = 8;
-export const MAX_AUTO_EXPANDED_UNREAD = 10;
+export const MAX_AUTO_EXPANDED_UNREAD = VISIBLE_TAIL_COUNT;
 
 export function opened_message_is_collapsed(
   display_ids: string[],

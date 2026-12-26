@@ -158,6 +158,9 @@ export function group_emails_by_thread(emails: InboxEmail[]): InboxEmail[] {
         existing.subject = email.subject;
         existing.preview = email.preview;
         existing.body_html = email.body_html;
+        existing.is_decrypt_pending = email.is_decrypt_pending;
+        existing.is_encrypted = email.is_encrypted;
+        existing.payload_unavailable = email.payload_unavailable;
         existing.sender_name = email.sender_name;
         existing.sender_email = email.sender_email;
         existing.sender_sort_text = email.sender_sort_text;

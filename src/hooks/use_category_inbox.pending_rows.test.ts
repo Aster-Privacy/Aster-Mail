@@ -135,6 +135,7 @@ import {
 import {
   keep_decrypt_pending,
   note_decrypt_key_change,
+  note_decrypt_ready,
   register_keys_settled_probe,
   settle_decrypt_success,
 } from "@/services/crypto/decrypt_readiness";
@@ -343,7 +344,28 @@ describe("use_category_inbox first page after a reload", () => {
     act(() => root.unmount());
   });
 
-  it("stops showing a slow row as loading once the retries end", async () => {
+  it("picks up a ready message before the first pending row reaches the screen", async () => {
+    let release!: (result: FetchResult) => void;
+    mocks.fetch_mail_by_ids_reconciled
+      .mockReturnValueOnce(
+        new Promise<FetchResult>((resolve) => {
+          release = resolve;
+        }),
+      )
+      .mockResolvedValue(fetch_ok(FULL_PAGE));
+
+    const { subjects, root } = render_hook();
+    await advance(0);
+    note_decrypt_ready(["id1"]);
+    await advance(0);
+    release(fetch_ok(SLOW_ROW_PAGE));
+    await advance(1);
+
+    expect(subjects()).toEqual(FULL_SUBJECTS);
+    act(() => root.unmount());
+  });
+
+  it("stops showing a stalled row as loading before the final background retry", async () => {
     mocks.fetch_mail_by_ids_reconciled.mockResolvedValue(
       fetch_ok(SLOW_ROW_PAGE),
     );
@@ -353,9 +375,13 @@ describe("use_category_inbox first page after a reload", () => {
     await advance(0);
     expect(first_row().is_subject_pending).toBe(true);
 
-    await advance(10 * 60_000);
+    await advance(15_000);
     expect(first_row().is_subject_pending).toBe(false);
     expect(first_row().is_unreadable).toBe(true);
+
+    mocks.fetch_mail_by_ids_reconciled.mockResolvedValue(fetch_ok(FULL_PAGE));
+    await advance(20_000);
+    expect(first_row().is_unreadable).toBe(false);
 
     act(() => root.unmount());
   });

@@ -309,10 +309,22 @@ export function use_email_viewer({
   use_close_when_folder_locked(mail_item, () => on_dismiss_ref.current());
   const [is_loading, set_is_loading] = useState(true);
   const is_loading_ref = useRef(true);
+  const load_deadline = useRef<{
+    cancel: () => void;
+    expired: boolean;
+  } | null>(null);
+
+  const clear_load_deadline = useCallback(() => {
+    load_deadline.current?.cancel();
+    load_deadline.current = null;
+  }, []);
+
+  useEffect(() => clear_load_deadline, [email_id, user?.id, clear_load_deadline]);
 
   useEffect(() => {
     is_loading_ref.current = is_loading;
-  }, [is_loading]);
+    if (!is_loading && !load_deadline.current?.expired) clear_load_deadline();
+  }, [is_loading, clear_load_deadline]);
   const [error, set_error] = useState<string | null>(null);
   const [decrypt_failure, set_decrypt_failure] = useState<{
     id: string;
@@ -559,7 +571,6 @@ export function use_email_viewer({
       return;
     }
     let cancelled = false;
-    let disarm_load_deadline = () => {};
 
     const commit_preloaded_rest = (preloaded: PreloadedEmail) => {
       set_thread_messages((prev) =>
@@ -581,6 +592,7 @@ export function use_email_viewer({
       preloaded: PreloadedEmail,
       is_opened_only = false,
     ) => {
+      clear_load_deadline();
       set_email(build_preloaded_email(preloaded));
       set_is_external(preloaded.mail_item.is_external);
       set_has_recipient_key(!!preloaded.mail_item.has_recipient_key);
@@ -670,7 +682,7 @@ export function use_email_viewer({
 
       if (cached) {
         commit_preloaded(cached);
-      } else if (!reloading_same_email) {
+      } else if (!reloading_same_email && !load_deadline.current) {
         set_is_loading(true);
         set_error(null);
         set_unavailable_id(null);
@@ -684,11 +696,13 @@ export function use_email_viewer({
         was_preloaded_ref.current = false;
         thread_sanitized_ref.current = new Map();
         is_loading_ref.current = true;
-        disarm_load_deadline = arm_load_deadline(() => {
-          if (cancelled || !is_loading_ref.current) return;
+        const cancel = arm_load_deadline(() => {
+          if (!is_loading_ref.current || !load_deadline.current) return;
+          load_deadline.current.expired = true;
           set_error(t("common.failed_to_load_email"));
           set_is_loading(false);
         });
+        load_deadline.current = { cancel, expired: false };
       }
 
       const groups_conversations = preferences.conversation_grouping !== false;
@@ -1239,7 +1253,7 @@ export function use_email_viewer({
           set_pending_thread_count(
             Math.max(0, (item.thread_message_count ?? 1) - 1),
           );
-          disarm_load_deadline();
+          clear_load_deadline();
           set_error(null);
           set_is_loading(false);
           set_committed_email_id(email_id);
@@ -1308,7 +1322,7 @@ export function use_email_viewer({
       }
 
       if (!cancelled) {
-        disarm_load_deadline();
+        clear_load_deadline();
         if (!keeps_shown) set_error(null);
         set_is_loading(false);
         set_committed_email_id(email_id);
@@ -1359,7 +1373,6 @@ export function use_email_viewer({
 
     return () => {
       cancelled = true;
-      disarm_load_deadline();
       if (mark_as_read_timeout.current !== null) {
         window.clearTimeout(mark_as_read_timeout.current);
         mark_as_read_timeout.current = null;
@@ -1367,6 +1380,8 @@ export function use_email_viewer({
     };
   }, [
     email_id,
+    user?.id,
+    clear_load_deadline,
     preferences.mark_as_read_delay,
     refresh_key,
     note_newest_page,
@@ -1932,13 +1947,14 @@ export function use_email_viewer({
   );
 
   const retry_load = useCallback(() => {
+    clear_load_deadline();
     if (email_id) {
       request_cache.invalidate(`/mail/v1/messages/${email_id}`);
       delete_preloaded_email(email_id);
     }
     set_error(null);
     set_refresh_key((k) => k + 1);
-  }, [email_id]);
+  }, [email_id, clear_load_deadline]);
 
   useEffect(() => {
     if (!email_id || offline_id !== email_id) return;

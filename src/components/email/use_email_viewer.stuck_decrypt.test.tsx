@@ -22,8 +22,30 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createElement, act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+const retry = vi.hoisted(() => ({
+  notify: (_ids: ReadonlySet<string>) => {},
+  decrypt: vi.fn(),
+}));
+
+vi.mock("@/services/crypto/decrypt_readiness", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/crypto/decrypt_readiness")>()),
+  on_pending_decrypt_retry: (listener: (ids: ReadonlySet<string>) => void) => {
+    retry.notify = listener;
+    return () => {};
+  },
+}));
+
 vi.mock("@/components/email/shared/decrypt_envelope", () => ({
-  decrypt_mail_envelope: () => new Promise<never>(() => {}),
+  decrypt_mail_envelope: retry.decrypt,
+}));
+
+vi.mock("@/components/email/shared/build_email_from_envelope", () => ({
+  process_envelope_body: async (envelope: { body_text: string }) => ({
+    body_text: envelope.body_text,
+    safe_html: "",
+  }),
+  build_preview_text: (text: string) => text,
+  build_single_thread_message: (item: { id: string }) => item,
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -136,11 +158,53 @@ describe("the reading pane when a message never finishes decrypting", () => {
       globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }
     ).IS_REACT_ACT_ENVIRONMENT = true;
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    retry.decrypt
+      .mockReset()
+      .mockImplementation(() => new Promise<never>(() => {}));
   });
 
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it("keeps the original deadline and error across automatic retries", async () => {
+    const { RATCHET_PENDING_SENTINEL } =
+      await import("@/utils/undecryptable_body");
+    const envelope = { from: { name: "Sender", email: "sender@example.org" } };
+    retry.decrypt.mockResolvedValue({
+      ...envelope,
+      body_text: RATCHET_PENDING_SENTINEL,
+    });
+    const { errors, loading, root } = render_hook(vi.fn());
+
+    try {
+      for (
+        let elapsed = 400;
+        elapsed < VIEWER_LOAD_DEADLINE_MS;
+        elapsed += 400
+      ) {
+        await advance(400);
+        act(() => retry.notify(new Set(["stuck"])));
+      }
+      expect(loading.at(-1)).toBe(true);
+      await advance(400);
+      expect(loading.at(-1)).toBe(false);
+      expect(errors.at(-1)).toBe("common.failed_to_load_email");
+
+      act(() => retry.notify(new Set(["stuck"])));
+      await advance(400);
+      expect(loading.at(-1)).toBe(false);
+      expect(errors.at(-1)).toBe("common.failed_to_load_email");
+      retry.decrypt.mockResolvedValue({ ...envelope, body_text: "Ready" });
+      act(() => retry.notify(new Set(["stuck"])));
+      await advance(400);
+      expect(errors.at(-1)).toBeNull();
+      expect(loading.at(-1)).toBe(false);
+      expect(retry.decrypt.mock.calls.length).toBeGreaterThan(2);
+    } finally {
+      act(() => root.unmount());
+    }
   });
 
   it("leaves the skeleton for a retryable error once the deadline passes", async () => {
