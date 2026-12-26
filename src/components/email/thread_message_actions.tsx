@@ -41,7 +41,9 @@ import {
   max_own_reactions,
   reaction_restriction,
   reaction_restriction_keys,
+  resolve_reaction_recipient,
 } from "@/services/reaction_restrictions";
+import { use_recipient_classification } from "@/services/recipient_classification";
 import { show_toast } from "@/components/toast/simple_toast";
 import { block_if_sending_limited } from "@/services/sending_state";
 import { show_action_toast } from "@/components/toast/action_toast";
@@ -106,6 +108,15 @@ export function ThreadMessageActions({
   const own_group_count = reaction_groups.filter(
     (group) => group.includes_self,
   ).length;
+  const encryption_recipient =
+    preferences.require_encryption === true
+      ? resolve_reaction_recipient(message, auth?.user?.email ?? "")
+      : null;
+
+  use_recipient_classification(
+    encryption_recipient ? [encryption_recipient] : [],
+  );
+
   const restriction =
     reaction_restriction(
       message,

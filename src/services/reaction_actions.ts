@@ -33,6 +33,8 @@ import {
   reaction_restriction_keys,
   resolve_reaction_recipient,
 } from "./reaction_restrictions";
+import { classify_recipients } from "./recipient_classification";
+import { is_internal_email } from "./api/keys";
 import { get_cached_preferences } from "./api/preferences";
 import {
   send_awaits_settings,
@@ -177,6 +179,15 @@ function resolve_reaction_in_reply_to(
     ?.value;
 }
 
+function arrived_encrypted(message: DecryptedThreadMessage): boolean {
+  return (
+    message.body_was_encrypted === true ||
+    message.e2e_verified === true ||
+    message.e2e_sender_bound === true ||
+    message.e2e_details_sealed === true
+  );
+}
+
 export async function remove_reaction(
   reaction_mail_item_id: string,
 ): Promise<ReactionResult> {
@@ -231,7 +242,6 @@ export async function send_reaction(
     primary_email,
     true,
     is_own_reaction_address,
-    require_encryption,
   );
 
   if (restriction) {
@@ -266,20 +276,24 @@ export async function send_reaction(
     reaction_sender.kind === "identity" ? reaction_sender.identity : undefined;
   const sender_email = alias_identity?.email ?? primary_email;
 
-  const recipient_is_internal = is_encrypted_reaction_recipient(recipient);
-
-  if (!recipient_is_internal && require_encryption) {
-    return {
-      success: false,
-      error: get_active_translations().errors.cannot_react_require_encryption,
-    };
-  }
-
-  if (!recipient_is_internal && send_awaits_settings(require_encryption)) {
-    return { success: false, error: settings_unavailable_message() };
-  }
-
   try {
+    await classify_recipients([recipient], { require_resolved: true });
+
+    const recipient_is_internal = is_encrypted_reaction_recipient(recipient);
+    const sent_to_hosted =
+      recipient_is_internal && !is_internal_email(recipient);
+
+    if (!recipient_is_internal && require_encryption) {
+      return {
+        success: false,
+        error: get_active_translations().errors.cannot_react_require_encryption,
+      };
+    }
+
+    if (!recipient_is_internal && send_awaits_settings(require_encryption)) {
+      return { success: false, error: settings_unavailable_message() };
+    }
+
     const body = JSON.stringify({ aster_reaction: true, emoji });
 
     let encryption_result: EncryptionResult = {
@@ -334,12 +348,14 @@ export async function send_reaction(
       to: [recipient],
       body: encryption_result.encrypted_body,
       is_e2e_encrypted: encryption_result.is_encrypted,
+      ...(sent_to_hosted ? { hosted_recipients: [recipient] } : {}),
       encrypted_envelope: envelope_data.encrypted_envelope,
       envelope_nonce: envelope_data.envelope_nonce,
       folder_token: envelope_data.folder_token,
-      reply_subject: recipient_is_internal
-        ? undefined
-        : clamp_subject(message.subject),
+      reply_subject:
+        recipient_is_internal || arrived_encrypted(message)
+          ? undefined
+          : clamp_subject(message.subject),
       sender_email,
       sender_alias_hash: alias_identity?.address_hash,
       sender_display_name: alias_identity?.display_name,
@@ -352,6 +368,13 @@ export async function send_reaction(
       return {
         success: false,
         error: get_active_translations().errors.cannot_react_limit,
+      };
+    }
+
+    if (sent_to_hosted && (response.error || !response.data?.success)) {
+      return {
+        success: false,
+        error: get_active_translations().errors.failed_send_reaction,
       };
     }
 
