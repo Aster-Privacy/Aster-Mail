@@ -19,10 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { DecryptedContact, ContactFormData } from "@/types/contacts";
-import type {
-  ContactEntryPatch,
-  CreateTab,
-} from "./mobile_contact_form_view";
+import type { ContactEntryPatch, CreateTab } from "./mobile_contact_form_view";
 
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
@@ -36,6 +33,11 @@ import {
   update_contact_encrypted,
 } from "@/services/api/contacts";
 import { request_cache } from "@/services/api/request_cache";
+import {
+  peek_view_cache,
+  use_cached_view,
+  use_remember_view,
+} from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { contact_matches_query } from "@/utils/contact_search";
 import { relation_kind_key } from "@/utils/contact_relations";
@@ -119,8 +121,12 @@ function contact_to_form(contact: DecryptedContact): ContactFormData {
 export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
-  const [contacts, set_contacts] = useState<DecryptedContact[]>([]);
-  const [is_loading, set_is_loading] = useState(true);
+  const cached_contacts =
+    use_cached_view<DecryptedContact[]>("mobile_contacts");
+  const [contacts, set_contacts] = useState<DecryptedContact[]>(
+    () => cached_contacts ?? [],
+  );
+  const [is_loading, set_is_loading] = useState(!cached_contacts);
   const [search_query, set_search_query] = useState("");
   const [filter, set_filter] = useState<"all" | "favorites">("all");
   const [group_filter, set_group_filter] = useState<string | null>(null);
@@ -130,9 +136,8 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
   const [editing_contact, set_editing_contact] =
     useState<DecryptedContact | null>(null);
   const [create_tab, set_create_tab] = useState<CreateTab>("basic");
-  const [form_data, set_form_data] = useState<ContactFormData>(
-    new_contact_form,
-  );
+  const [form_data, set_form_data] =
+    useState<ContactFormData>(new_contact_form);
   const [show_discard_confirm, set_show_discard_confirm] = useState(false);
   const opened_form_ref = useRef("");
   const [is_saving, set_is_saving] = useState(false);
@@ -186,13 +191,15 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
       }
     }
 
-    set_is_loading(true);
+    set_is_loading(peek_view_cache("mobile_contacts") === undefined);
     load();
 
     return () => {
       cancelled = true;
     };
   }, [load_tick]);
+
+  use_remember_view("mobile_contacts", contacts, !is_loading && !load_failed);
 
   const retry_load_contacts = useCallback(() => {
     set_load_tick((value) => value + 1);
@@ -833,7 +840,6 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
     if (saved_form.emails.length === 0) return;
     set_is_saving(true);
     try {
-
       if (editing_contact) {
         const result = await update_contact_encrypted(
           editing_contact.id,

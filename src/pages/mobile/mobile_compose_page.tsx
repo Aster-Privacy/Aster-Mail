@@ -58,6 +58,7 @@ import { format_datetime_hint } from "@/utils/date_format";
 import { use_compose } from "@/components/compose/use_compose";
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
+import { handle_composer_key } from "@/lib/composer_keys";
 import { use_compose_spellcheck } from "@/hooks/use_compose_spellcheck";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -373,6 +374,8 @@ function MobileComposePage({
       transition={
         reduce_motion ? { duration: 0 } : { duration: 0.15, ease: "easeOut" }
       }
+      data-compose-root=""
+      onKeyDown={(e) => handle_composer_key(e, compose.handle_close)}
     >
       <MobileHeader
         on_back={compose.handle_close}
@@ -387,6 +390,7 @@ function MobileComposePage({
               }
               size="md"
               variant="depth"
+              data-compose-tab="send"
               onClick={handle_send}
             >
               {compose.scheduled_time ? (
@@ -416,26 +420,29 @@ function MobileComposePage({
       />
 
       <div className="flex-1 overflow-y-auto relative z-0">
-        <button
-          className="flex w-full items-center gap-2 border-b border-[var(--border-primary)] px-4 py-2.5 text-start"
-          type="button"
-          onClick={() => set_show_sender_sheet(true)}
-        >
-          <span className="text-[13px] text-[var(--text-muted)]">
-            {t("mail.from")}:
-          </span>
-          {current_sender && (
-            <>
-              <MobileSenderIcon option={current_sender} size="xs" />
-              <span className="flex-1 truncate text-[14px] text-[var(--text-primary)]">
-                {current_sender.email}
-              </span>
-            </>
-          )}
-          {compose.sender_options.length > 1 && (
-            <ChevronDownIcon className="h-4 w-4 text-[var(--text-muted)]" />
-          )}
-        </button>
+        <div className="contents" data-compose-from="">
+          <button
+            aria-haspopup="dialog"
+            className="flex w-full items-center gap-2 border-b border-[var(--border-primary)] px-4 py-2.5 text-start"
+            type="button"
+            onClick={() => set_show_sender_sheet(true)}
+          >
+            <span className="text-[13px] text-[var(--text-muted)]">
+              {t("mail.from")}:
+            </span>
+            {current_sender && (
+              <>
+                <MobileSenderIcon option={current_sender} size="xs" />
+                <span className="flex-1 truncate text-[14px] text-[var(--text-primary)]">
+                  {current_sender.email}
+                </span>
+              </>
+            )}
+            {compose.sender_options.length > 1 && (
+              <ChevronDownIcon className="h-4 w-4 text-[var(--text-muted)]" />
+            )}
+          </button>
+        </div>
 
         <div className="border-b border-[var(--border-primary)] px-4 py-2">
           <div className="flex items-center gap-2">
@@ -455,9 +462,11 @@ function MobileComposePage({
               on_remove={(email) => compose.remove_recipient("to", email)}
               placeholder={t("common.add_recipient")}
               recipients={compose.recipients.to}
+              tab_stop="to"
             />
             <button
               className="shrink-0 text-[13px] text-[var(--text-muted)]"
+              data-compose-action="show_cc show_bcc"
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
@@ -486,6 +495,7 @@ function MobileComposePage({
               on_paste={cc_handlers.on_paste}
               on_remove={(email) => compose.remove_recipient("cc", email)}
               recipients={compose.recipients.cc}
+              tab_stop="cc"
             />
           </div>
         )}
@@ -507,6 +517,7 @@ function MobileComposePage({
               on_paste={bcc_handlers.on_paste}
               on_remove={(email) => compose.remove_recipient("bcc", email)}
               recipients={compose.recipients.bcc}
+              tab_stop="bcc"
             />
           </div>
         )}
@@ -525,6 +536,7 @@ function MobileComposePage({
         <div className="border-b border-[var(--border-primary)] px-4 py-2">
           <Input
             className="w-full bg-transparent"
+            data-compose-tab="subject"
             maxLength={998}
             placeholder={t("mail.subject")}
             spellCheck={spellcheck}

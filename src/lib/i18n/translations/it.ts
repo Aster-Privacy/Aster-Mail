@@ -11805,6 +11805,18 @@ export const it = {
     shortcut_search: "Cerca",
     shortcut_command_palette: "Palette comandi",
     shortcut_show_shortcuts: "Mostra scorciatoie",
+    shortcut_section_writing: "Durante la scrittura",
+    shortcut_focus_to: "Vai al campo A",
+    shortcut_focus_from: "Vai al campo Da",
+    shortcut_focus_subject: "Vai all’oggetto",
+    shortcut_add_cc: "Aggiungi destinatari in Cc",
+    shortcut_add_bcc: "Aggiungi destinatari in Ccn",
+    shortcut_next_field: "Campo successivo",
+    shortcut_previous_field: "Campo precedente",
+    shortcut_indent: "Aumenta rientro",
+    shortcut_outdent: "Riduci rientro",
+    shortcut_paste_plain: "Incolla come testo semplice",
+    shortcut_redo: "Ripeti",
     important: "Importante",
     sent_by_me: "Inviata da me",
     most_recent: "Più recenti",
@@ -13291,6 +13303,8 @@ export const it = {
       "Stai ripetendo questa azione troppo spesso. Attendi un momento e riprova.",
     invalid_credentials:
       "Email o password errati. Riprova o reimposta la password su astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "Email o password errati. Se non sei ancora passato a @aster.me, accedi con il tuo indirizzo @astermail.org o @aster.cx.",
     session_expired:
       "La tua sessione è terminata. Accedi di nuovo per continuare. I tuoi dati e le tue bozze sono salvati sul server.",
     try_again: "Riprova.",

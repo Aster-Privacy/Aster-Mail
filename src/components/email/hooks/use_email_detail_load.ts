@@ -41,8 +41,8 @@ import {
 import {
   fetch_and_decrypt_thread_messages,
   fetch_and_decrypt_virtual_group,
-  resolve_reaction_emojis,
 } from "@/services/thread_service";
+import { attach_reactions, start_reactions } from "@/services/reaction_preload";
 import { update_item_metadata } from "@/services/crypto/mail_metadata";
 import {
   get_draft,
@@ -976,6 +976,10 @@ export function use_email_detail_load() {
       }
 
       set_mail_item(response.data);
+      const early_reactions = start_reactions(
+        response.data.reactions,
+        user?.email,
+      );
 
       const thread_token = response.data.thread_token;
       const should_load_thread =
@@ -1199,10 +1203,6 @@ export function use_email_detail_load() {
             })(),
           };
 
-        if (is_stale()) return;
-        note_loaded();
-        set_email(decrypted);
-
         const single_message = build_single_thread_message(
           response.data,
           envelope,
@@ -1217,6 +1217,16 @@ export function use_email_detail_load() {
           sender_identity,
           body_was_encrypted,
         );
+
+        const reactions_ready =
+          early_reactions ??
+          start_reactions(single_message.reactions, user?.email);
+
+        await attach_reactions(single_message, reactions_ready);
+
+        if (is_stale()) return;
+        note_loaded();
+        set_email(decrypted);
 
         if (should_load_thread) {
           const shows_opened_first = is_new_open || is_first_load;
@@ -1319,23 +1329,19 @@ export function use_email_detail_load() {
           );
         }
 
-        if (single_message.reactions?.length) {
-          const reacted_message = { ...single_message };
+        const painted_reactions = single_message.reactions;
 
-          void resolve_reaction_emojis([reacted_message], user?.email).then(
-            () => {
-              if (is_stale()) return;
-              set_thread_messages((prev) =>
-                prev.map((message) =>
-                  message.id === reacted_message.id &&
-                  message.reactions === single_message.reactions
-                    ? { ...message, reactions: reacted_message.reactions }
-                    : message,
-                ),
-              );
-            },
+        void reactions_ready?.then((reactions) => {
+          if (is_stale() || reactions === painted_reactions) return;
+          set_thread_messages((prev) =>
+            prev.map((message) =>
+              message.id === single_message.id &&
+              message.reactions === painted_reactions
+                ? { ...message, reactions }
+                : message,
+            ),
           );
-        }
+        });
 
         if (user?.email) {
           set_current_user_email(user.email);

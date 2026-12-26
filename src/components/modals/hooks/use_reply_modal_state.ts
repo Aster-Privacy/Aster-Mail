@@ -80,6 +80,7 @@ import {
 import { api_client } from "@/services/api/client";
 import { has_csrf_token } from "@/services/api/csrf";
 import { use_should_reduce_motion } from "@/provider";
+import { MAIL_EVENTS } from "@/hooks/mail_events";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   type Attachment,
@@ -212,6 +213,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     on_draft_saved,
     existing_draft,
   } = props;
+  const target_email_id = props.reply_target_id ?? original_email_id;
 
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
@@ -587,7 +589,8 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     if (
       !adopted_draft ||
       (adopted_draft.reply_to_id &&
-        adopted_draft.reply_to_id !== original_email_id)
+        adopted_draft.reply_to_id !== original_email_id &&
+        adopted_draft.reply_to_id !== target_email_id)
     ) {
       return null;
     }
@@ -602,7 +605,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       cc: adopted_draft.content.cc_recipients ?? [],
       bcc: adopted_draft.content.bcc_recipients ?? [],
     };
-  }, [adopted_draft, original_email_id]);
+  }, [adopted_draft, original_email_id, target_email_id]);
 
   useEffect(() => {
     if (!is_open) {
@@ -1375,7 +1378,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
   const save_thread_draft = useCallback(
     async (text: string) => {
-      if (!original_email_id) return;
+      if (!target_email_id) return;
       if (is_sending_ref.current || has_sent_ref.current) return;
       if (
         !has_user_content(text) &&
@@ -1476,7 +1479,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             draft_version_ref.current,
             draft_vault,
             "reply",
-            original_email_id,
+            target_email_id,
             undefined,
             thread_token,
             draft_owner,
@@ -1526,7 +1529,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             on_draft_saved?.({
               id: existing_id,
               version: result.data.version,
-              reply_to_id: original_email_id,
+              reply_to_id: target_email_id,
               content,
             });
           } else {
@@ -1540,7 +1543,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
           content,
           draft_vault,
           "reply",
-          original_email_id,
+          target_email_id,
           undefined,
           thread_token,
           draft_owner,
@@ -1591,7 +1594,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
         on_draft_saved?.({
           id: result.data.id,
           version: result.data.version,
-          reply_to_id: original_email_id,
+          reply_to_id: target_email_id,
           content,
         });
       };
@@ -1611,7 +1614,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     [
       t,
       thread_token,
-      original_email_id,
+      target_email_id,
       reply_subject,
       subject_override,
       recipient_email,
@@ -1637,6 +1640,23 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
   save_draft_fn_ref.current = save_thread_draft;
   reply_message_ref.current = reply_message;
+
+  useEffect(() => {
+    const handle_flush_request = () => {
+      if (!save_draft_timeout.current) return;
+      clearTimeout(save_draft_timeout.current);
+      save_draft_timeout.current = null;
+      void save_draft_fn_ref.current(reply_message_ref.current);
+    };
+
+    window.addEventListener(MAIL_EVENTS.FLUSH_DRAFTS, handle_flush_request);
+
+    return () =>
+      window.removeEventListener(
+        MAIL_EVENTS.FLUSH_DRAFTS,
+        handle_flush_request,
+      );
+  }, []);
 
   useEffect(() => {
     if (prev_is_open_ref.current && !is_open) {

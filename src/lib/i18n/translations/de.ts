@@ -11895,6 +11895,18 @@ export const de = {
     shortcut_search: "Suchen",
     shortcut_command_palette: "Befehlspalette",
     shortcut_show_shortcuts: "Tastenkürzel anzeigen",
+    shortcut_section_writing: "Beim Schreiben",
+    shortcut_focus_to: "Zum Feld „An“ wechseln",
+    shortcut_focus_from: "Zum Feld „Von“ wechseln",
+    shortcut_focus_subject: "Zum Betreff wechseln",
+    shortcut_add_cc: "Cc-Empfänger hinzufügen",
+    shortcut_add_bcc: "Bcc-Empfänger hinzufügen",
+    shortcut_next_field: "Nächstes Feld",
+    shortcut_previous_field: "Vorheriges Feld",
+    shortcut_indent: "Einzug vergrößern",
+    shortcut_outdent: "Einzug verkleinern",
+    shortcut_paste_plain: "Als reinen Text einfügen",
+    shortcut_redo: "Wiederholen",
     important: "Wichtig",
     sent_by_me: "Von mir gesendet",
     most_recent: "Neueste",
@@ -13432,6 +13444,8 @@ export const de = {
       "Sie tun das zu häufig. Warten Sie einen Moment und versuchen Sie es erneut.",
     invalid_credentials:
       "E-Mail-Adresse oder Passwort falsch. Versuchen Sie es erneut oder setzen Sie Ihr Passwort unter astermail.org/reset zurück.",
+    invalid_credentials_new_domain:
+      "E-Mail-Adresse oder Passwort falsch. Wenn Sie noch nicht zu @aster.me gewechselt haben, melden Sie sich mit Ihrer Adresse bei @astermail.org oder @aster.cx an.",
     try_again: "Versuchen Sie es erneut.",
     enter_password: "Geben Sie Ihr Passwort ein, um fortzufahren.",
     password_too_long:

@@ -34,7 +34,7 @@ export interface MessageKeyResult extends MessageKeyState {
   adopted: Array<{ from_id: string; to_id: string }>;
 }
 
-function is_local_reply(message: DecryptedThreadMessage): boolean {
+export function is_local_reply(message: DecryptedThreadMessage): boolean {
   return (
     message.item_type === "sent" &&
     (message.is_sending === true || message.send_status === "pending_server")

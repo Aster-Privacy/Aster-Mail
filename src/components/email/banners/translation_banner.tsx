@@ -46,7 +46,6 @@ interface TranslationBannerProps {
 }
 
 const EASE_STANDARD = [0.2, 0, 0, 1] as const;
-const TRANSLATING_REVEAL_DELAY_MS = 180;
 const TRANSLATING_MIN_VISIBLE_MS = 480;
 
 const INSTANT: Transition = { duration: 0 };
@@ -62,9 +61,7 @@ function use_steady_status(status: TranslationStatus): TranslationStatus {
 
     let delay = 0;
 
-    if (status === "translating" && shown === "idle") {
-      delay = TRANSLATING_REVEAL_DELAY_MS;
-    } else if (shown === "translating" && status !== "idle") {
+    if (shown === "translating" && status !== "idle") {
       delay = Math.max(
         0,
         TRANSLATING_MIN_VISIBLE_MS - (Date.now() - shown_at_ref.current),
@@ -79,7 +76,7 @@ function use_steady_status(status: TranslationStatus): TranslationStatus {
     return () => window.clearTimeout(timer);
   }, [status, shown]);
 
-  return shown;
+  return shown === "idle" ? status : shown;
 }
 
 export function TranslationBanner({
@@ -134,6 +131,13 @@ export function TranslationBanner({
 
   const remembered_language = language_ref.current;
   const visible = shown !== "idle" && remembered_language !== null;
+  const was_visible_ref = useRef(false);
+  const has_been_visible = was_visible_ref.current;
+
+  useEffect(() => {
+    was_visible_ref.current = visible;
+  }, [visible]);
+
   const language_name = remembered_language
     ? language_display_name(remembered_language, ui_locale)
     : "";
@@ -225,7 +229,10 @@ export function TranslationBanner({
   })();
 
   const enter = reduce_motion ? INSTANT : TEXT_ENTER;
-  const swap_from = reduce_motion ? 1 : SWAP_FROM_OPACITY;
+  const swap_from =
+    reduce_motion || !has_been_visible
+      ? false
+      : { opacity: SWAP_FROM_OPACITY };
   const is_translating = shown === "translating" && !reduce_motion;
 
   return (
@@ -249,7 +256,7 @@ export function TranslationBanner({
                 key={message}
                 animate={{ opacity: 1 }}
                 className="block min-w-0 truncate"
-                initial={{ opacity: swap_from }}
+                initial={swap_from}
                 transition={enter}
               >
                 {message}
@@ -259,7 +266,7 @@ export function TranslationBanner({
                   key={shown}
                   animate={{ opacity: 1 }}
                   className="flex flex-shrink-0 items-center self-center leading-none text-txt-muted"
-                  initial={{ opacity: swap_from }}
+                  initial={swap_from}
                   transition={enter}
                 >
                   <InfoPopover
@@ -272,7 +279,7 @@ export function TranslationBanner({
               {action && (
                 <button
                   key={action.kind}
-                  className="flex flex-shrink-0 rounded px-1.5 py-0.5 text-xs font-medium text-[var(--accent-color)] outline-none transition-colors hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--accent-color)_60%,transparent)]"
+                  className="flex flex-shrink-0 rounded-md px-2 py-1 text-xs font-medium text-[var(--accent-color)] outline-none transition-colors hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--accent-color)_60%,transparent)]"
                   type="button"
                   onClick={action.on_click}
                 >
@@ -280,7 +287,7 @@ export function TranslationBanner({
                     key={action.label}
                     animate={{ opacity: 1 }}
                     className="block whitespace-nowrap"
-                    initial={{ opacity: swap_from }}
+                    initial={swap_from}
                     transition={enter}
                   >
                     {action.label}

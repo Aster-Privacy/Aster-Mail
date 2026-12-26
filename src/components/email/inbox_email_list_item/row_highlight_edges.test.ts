@@ -70,25 +70,6 @@ describe("selected mail row edges", () => {
     expect(helpers_source).toMatch(/row:\s*"[^"]*\bborder-t\b[^"]*"/);
   });
 
-  it("paints the band top and the row below it with the same edge token", () => {
-    const rule = rule_body(
-      ".mail_row_selected,\n.mail_row_selected + .mail_row,",
-    );
-
-    expect(rule).toContain(
-      "[data-row-email-id]:has(> .mail_row_selected) + [data-row-email-id] > .mail_row",
-    );
-    expect(rule).toContain("border-top-color: var(--mail_row_selected_edge)");
-  });
-
-  it("paints the last row bottom edge with the same token", () => {
-    const rule = rule_body(".mail_row_selected {\n  border-bottom-color");
-
-    expect(rule).toContain(
-      "border-bottom-color: var(--mail_row_selected_edge)",
-    );
-  });
-
   it("drops the bottom border rules that only reached the last row", () => {
     expect(globals_css).not.toContain(".mail_row:has(+ .mail_row_selected)");
     expect(globals_css).not.toContain(
@@ -111,14 +92,12 @@ describe("selected mail row edges", () => {
     expect(rule).toContain("outline-offset: -2px");
   });
 
-  it("keeps the black theme band subdued with an edge above the hover fill", () => {
+  it("keeps the black theme band subdued with a stronger hover fill", () => {
     const block = theme_block(".theme-black");
     const fill = mix_percent(block, "--mail_row_selected_mix");
     const hover = mix_percent(block, "--mail_row_selected_hover_mix");
-    const edge = mix_percent(block, "--mail_row_selected_edge_mix");
 
     expect(fill).toBeLessThanOrEqual(24);
     expect(hover).toBeGreaterThan(fill);
-    expect(edge).toBeGreaterThan(hover);
   });
 });

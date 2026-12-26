@@ -552,12 +552,19 @@ async function fetch_mail_item(
   }
 }
 
-export function prefetch_mail_item(item_id: string): void {
+export function prefetch_mail_item(
+  item_id: string,
+  on_item?: (item: MailItem) => void,
+): void {
   if (is_background_paused()) return;
 
-  fetch_mail_item(item_id).catch((caught) =>
-    ignore_error("services/api/mail:prefetch_mail_item", caught),
-  );
+  fetch_mail_item(item_id)
+    .then((response) => {
+      if (response.data) on_item?.(response.data);
+    })
+    .catch((caught) =>
+      ignore_error("services/api/mail:prefetch_mail_item", caught),
+    );
 }
 
 export async function get_mail_item(

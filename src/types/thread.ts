@@ -73,6 +73,7 @@ export interface DecryptedThreadMessage {
   encrypted_metadata?: string;
   metadata_nonce?: string;
   attachments?: ThreadAttachment[];
+  attachment_count?: number;
   to_recipients?: { name: string; email: string }[];
   cc_recipients?: { name: string; email: string }[];
   bcc_recipients?: { name: string; email: string }[];

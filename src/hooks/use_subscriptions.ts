@@ -60,6 +60,7 @@ import {
 import { use_auth } from "@/contexts/auth_context";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_cached_view, use_remember_view } from "@/lib/view_cache";
 import { ignore_error } from "@/lib/ignore_error";
 
 const REVALIDATE_INTERVAL_MS = 5 * 60 * 1000;
@@ -90,18 +91,41 @@ function with_subscriptions(
 export function use_subscriptions() {
   const { vault } = use_auth();
   const { t } = use_i18n();
-  const [subscriptions, set_subscriptions] = useState<CachedSubscription[]>([]);
-  const [is_loading, set_is_loading] = useState(true);
-  const [blocked_index, set_blocked_index] = useState<BlockedSenderIndex>(
-    EMPTY_BLOCKED_SENDER_INDEX,
+  const cached_view = use_cached_view<{
+    data: SubscriptionCacheData;
+    blocked: BlockedSenderIndex;
+  }>("subscriptions");
+  const [subscriptions, set_subscriptions] = useState<CachedSubscription[]>(
+    () => cached_view?.data.subscriptions ?? [],
   );
-  const [is_blocked_list_ready, set_is_blocked_list_ready] = useState(false);
-  const cache_ref = useRef<SubscriptionCacheData | null>(null);
+  const [is_loading, set_is_loading] = useState(!cached_view);
+  const [blocked_index, set_blocked_index] = useState<BlockedSenderIndex>(
+    () => cached_view?.blocked ?? EMPTY_BLOCKED_SENDER_INDEX,
+  );
+  const [is_blocked_list_ready, set_is_blocked_list_ready] =
+    useState(!!cached_view);
+  const cache_ref = useRef<SubscriptionCacheData | null>(
+    cached_view?.data ?? null,
+  );
   const mounted_ref = useRef(false);
   const poll_ref = useRef<ReturnType<typeof setInterval> | null>(null);
   const mutating_ref = useRef(0);
   const last_load_at_ref = useRef(0);
   const reload_pending_ref = useRef(false);
+
+  const view_snapshot = useMemo(
+    () => ({
+      data: with_subscriptions(cache_ref.current, subscriptions),
+      blocked: blocked_index,
+    }),
+    [subscriptions, blocked_index],
+  );
+
+  use_remember_view(
+    "subscriptions",
+    view_snapshot,
+    !is_loading && is_blocked_list_ready,
+  );
 
   useEffect(() => {
     mounted_ref.current = true;

@@ -550,7 +550,7 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
       </p>
       <div className="flex items-center justify-center gap-3 mt-1.5">
         <button
-          className="flex-shrink-0 text-xs font-medium text-brand rounded px-1.5 py-0.5 hover:bg-brand/10 transition-colors"
+          className="flex-shrink-0 text-xs font-medium text-brand rounded-md px-2 py-1 hover:bg-brand/10 transition-colors"
           type="button"
           onClick={handle_refine_query}
         >
@@ -558,7 +558,7 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
         </button>
         {content_search_enabled && (
           <button
-            className="flex-shrink-0 text-xs font-medium text-brand rounded px-1.5 py-0.5 hover:bg-brand/10 transition-colors"
+            className="flex-shrink-0 text-xs font-medium text-brand rounded-md px-2 py-1 hover:bg-brand/10 transition-colors"
             type="button"
             onClick={handle_disable_content_search}
           >

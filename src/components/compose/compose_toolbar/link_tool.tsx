@@ -65,6 +65,7 @@ export function LinkTool({ editor }: { editor: UseEditorReturn }) {
       <button
         ref={link_btn_ref}
         className={toolbar_button_class(show_link_dialog)}
+        data-compose-action="link"
         title={t("mail.insert_link")}
         type="button"
         onClick={handle_open_link_dialog}

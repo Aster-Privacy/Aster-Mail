@@ -11528,6 +11528,18 @@ export const ja = {
     shortcut_search: "検索",
     shortcut_command_palette: "コマンドパレット",
     shortcut_show_shortcuts: "ショートカットを表示",
+    shortcut_section_writing: "作成中",
+    shortcut_focus_to: "「宛先」欄に移動",
+    shortcut_focus_from: "「差出人」欄に移動",
+    shortcut_focus_subject: "件名に移動",
+    shortcut_add_cc: "Cc の受信者を追加",
+    shortcut_add_bcc: "Bcc の受信者を追加",
+    shortcut_next_field: "次の項目",
+    shortcut_previous_field: "前の項目",
+    shortcut_indent: "インデントを増やす",
+    shortcut_outdent: "インデントを減らす",
+    shortcut_paste_plain: "書式なしで貼り付け",
+    shortcut_redo: "やり直し",
     important: "重要",
     sent_by_me: "自分が送信",
     most_recent: "最新順",
@@ -12978,6 +12990,8 @@ export const ja = {
       "操作の回数が多すぎます。少し待ってからもう一度お試しください。",
     invalid_credentials:
       "メールアドレスまたはパスワードが正しくありません。もう一度試すか、astermail.org/reset でパスワードをリセットしてください。",
+    invalid_credentials_new_domain:
+      "メールアドレスまたはパスワードが正しくありません。まだ @aster.me に切り替えていない場合は、@astermail.org または @aster.cx のアドレスでサインインしてください。",
     session_expired:
       "セッションが終了しました。続行するには、もう一度サインインしてください。データと下書きはサーバーに保存されています。",
     try_again: "もう一度お試しください。",

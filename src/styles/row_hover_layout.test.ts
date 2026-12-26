@@ -45,9 +45,17 @@ describe("message row hover layout", () => {
     );
   });
 
-  it("paints no bar behind the row actions", () => {
-    expect(source("styles/globals.css")).not.toMatch(
-      /\.mail_row_actions \{[^}]*background/,
+  it("covers the row text under the actions with the row's own color", () => {
+    const css = source("styles/globals.css");
+
+    expect(css).toMatch(
+      /\.mail_row div\.mail_row_actions,\s*\.mail_row button\.mail_row_actions \{\s*background-color: var\(--mail_row_cover\);\s*\}/,
+    );
+    expect(css).toMatch(
+      /\.mail_row \{\s*--mail_row_cover: var\(\s*--bg-hover,\s*var\(--bg-secondary, var\(--bg-primary\)\)\s*\);\s*\}/,
+    );
+    expect(css).toMatch(
+      /\.mail_row\.mail_row_selected \{\s*--mail_row_cover: var\(--mail_row_selected_bg\);\s*\}/,
     );
   });
 

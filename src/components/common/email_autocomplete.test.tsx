@@ -209,7 +209,7 @@ describe("email autocomplete with a complete address typed", () => {
     const tab = press_key("Tab");
 
     expect(added).toEqual(["ann@x.io"]);
-    expect(tab.defaultPrevented).toBe(true);
+    expect(tab.defaultPrevented).toBe(false);
   });
 
   it("highlights no suggestion for an address no contact has, and Enter adds it", () => {
@@ -326,7 +326,7 @@ describe("email autocomplete ranking", () => {
     const tab = press_key("Tab");
 
     expect(added).toEqual(["brian@acme.com", "joann@x.io"]);
-    expect(tab.defaultPrevented).toBe(true);
+    expect(tab.defaultPrevented).toBe(false);
   });
 });
 

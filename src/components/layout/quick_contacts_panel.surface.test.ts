@@ -57,7 +57,7 @@ describe("contacts side panel floating rows", () => {
 
   it("shares the settings gap between tiles", () => {
     expect(settings_css).toMatch(
-      /:is\([^)]*\.quick_contacts_panel[^)]*\) \.aster_island:has\(> \.aster_island_row\)[^{}]*\{ display: flex; flex-direction: column; gap: 2px;/,
+      /:is\([^)]*\.quick_contacts_panel[^)]*\) \.aster_island:has\(> \.aster_island_row\)[^{}]*\{ display: flex; flex-direction: column; gap: var\(--aster-island-stack-gap\);/,
     );
   });
 

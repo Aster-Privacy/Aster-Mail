@@ -182,8 +182,7 @@ body:has(
   > .aster_floating[role="listbox"],
 .settings_zone_menu {
   background: color-mix(in srgb, var(--text-primary) 4%, var(--bg-primary));
-  border-radius: 22px;
-  corner-shape: superellipse(1.3);
+  border-radius: var(--aster-radius-floating);
   box-shadow:
     0 6px 26px rgb(0 0 0 / 16%),
     0 1px 4px rgb(0 0 0 / 8%);
@@ -191,8 +190,7 @@ body:has(
   max-height: min(24rem, var(--radix-select-content-available-height, 80dvh));
   [role="option"],
   button[aria-pressed] {
-    border-radius: 16px;
-    corner-shape: superellipse(1.3);
+    border-radius: var(--aster-radius-item);
     font-size: calc(14px * var(--font-scale, 1));
     overflow-wrap: anywhere;
   }
@@ -242,7 +240,7 @@ body:has(
 .settings_quick_group [role="radiogroup"] {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--aster-island-stack-gap);
 
   > :where(button, div, label) {
     background-color: var(--settings-surface);
@@ -399,7 +397,7 @@ body:has(
   margin: 8px 8px 2px;
   flex: none;
   border: none;
-  border-radius: 16px;
+  border-radius: var(--aster-radius-item);
   background: color-mix(in srgb, var(--text-primary) 6%, transparent);
 }
 
@@ -410,7 +408,6 @@ body:has(
 
 .settings_zone_menu > div:nth-child(2) {
   min-height: 0;
-  scrollbar-width: thin;
 }
 
 .settings_zone_menu > button {
@@ -461,7 +458,7 @@ body:has(
 }
 [data-settings-page] .billing_settings_rows {
   display: grid;
-  gap: 2px;
+  gap: var(--aster-island-stack-gap);
   background: transparent;
 }
 [data-settings-page] .billing_settings_rows > * {
@@ -501,7 +498,7 @@ body:has(
   ) {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--aster-island-stack-gap);
 }
 :is([data-settings-page], .quick_contacts_panel, .contact_list_pane)
   .aster_island:has(> .aster_island_row):not(
@@ -547,7 +544,7 @@ body:has(
 .protection_score_rows.aster_island {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--aster-island-stack-gap);
   background: transparent;
 }
 .protection_score_rows > .aster_island_row {
@@ -634,7 +631,7 @@ html[data-input-modality="keyboard"]
 [data-settings-page] .domain_faq_rows {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--aster-island-stack-gap);
   background: transparent;
 }
 [data-settings-page] .domain_faq_row {

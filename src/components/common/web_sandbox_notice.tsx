@@ -29,9 +29,11 @@ import {
   is_web_sandbox_notice_dismissed,
   should_show_web_sandbox_notice,
 } from "@/services/desktop/web_sandbox_status";
+import { use_popup_placement } from "@/components/toast/toast_position";
 
 export function WebSandboxNotice() {
   const { t } = use_i18n();
+  const placement = use_popup_placement();
   const [visible, set_visible] = useState(false);
 
   useEffect(() => {
@@ -62,9 +64,10 @@ export function WebSandboxNotice() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-4 z-[9999] mx-auto w-[calc(100%-2rem)] max-w-sm rounded-[var(--aster-radius-floating)] p-3"
+      className="fixed inset-x-0 z-[9999] mx-auto w-[calc(100%-2rem)] max-w-sm rounded-[var(--aster-radius-floating)] p-3"
       role="status"
       style={{
+        ...placement.layout.style,
         backgroundColor: "var(--aster-floating-bg, var(--bg-primary, #111))",
         boxShadow: "var(--aster-floating-shadow)",
         color: "var(--text-primary, #fff)",

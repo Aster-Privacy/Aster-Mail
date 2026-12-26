@@ -30,6 +30,8 @@ import type { Ref } from "react";
 import { useState, useMemo, useEffect, useRef } from "react";
 
 import { resolve_content_blocking } from "./resolve_content_blocking";
+import { use_delivered_to_address } from "./delivered_to_address";
+import { is_ratchet_undecryptable_message } from "./ratchet_undecryptable";
 import {
   extract_preview_html,
   move_leading_footer_to_end,
@@ -90,12 +92,6 @@ import {
   LOCKDOWN_CHANGED_EVENT,
 } from "@/services/lockdown_store";
 import { use_body_shown } from "@/services/quote_basis_store";
-import { resolve_received_on_address } from "@/utils/delivered_to";
-import { resolve_delivery_reply_address } from "@/components/email/delivery_reply_address";
-import {
-  normalize_alias_candidates,
-  use_alias_delivery,
-} from "@/hooks/use_alias_delivery";
 import { use_auth_safe } from "@/contexts/auth_context";
 import {
   trusted_sender_name,
@@ -172,25 +168,6 @@ export interface ThreadMessageBlockProps {
   disable_auto_dark_mode?: boolean;
   on_toggle_dark_mode?: (value?: boolean) => void;
   show_inline_reply?: boolean;
-  inline_reply_thread_token?: string;
-  inline_reply_references?: string;
-  inline_reply_is_external?: boolean;
-  on_close_inline_reply?: () => void;
-  inline_mode?: "reply" | "reply_all" | "forward";
-  on_set_inline_mode?: (mode: "reply" | "reply_all" | "forward") => void;
-  on_draft_saved?: (draft: {
-    id: string;
-    version: number;
-    reply_to_id?: string;
-    content: import("@/services/api/multi_drafts").DraftContent;
-  }) => void;
-  existing_draft?: {
-    id: string;
-    version: number;
-    reply_to_id?: string;
-    draft_type?: import("@/services/api/multi_drafts").DraftType;
-    content: import("@/services/api/multi_drafts").DraftContent;
-  } | null;
   preloaded_sanitized?: PreloadedSanitizedContent;
   size_bytes?: number;
   on_unsubscribe?: () => Promise<"success" | "manual">;
@@ -351,39 +328,8 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     raw_sender_name,
     t("common.unknown_sender"),
   );
-  const received_on_address = useMemo(
-    () =>
-      message.item_type === "received"
-        ? resolve_received_on_address(message)
-        : undefined,
-    [message],
-  );
-  const alias_candidates_key = useMemo(
-    () =>
-      message.item_type === "received"
-        ? normalize_alias_candidates([
-            received_on_address,
-            ...(message.to_recipients?.map((r) => r.email) ?? []),
-            ...(message.cc_recipients?.map((r) => r.email) ?? []),
-          ])
-        : "",
-    [
-      message.item_type,
-      message.to_recipients,
-      message.cc_recipients,
-      received_on_address,
-    ],
-  );
-  const alias_delivery = use_alias_delivery(
-    message.item_type === "received" ? message.routing_token : undefined,
-    alias_candidates_key,
-  );
-  const delivered_to_address =
-    (message.item_type === "received"
-      ? resolve_delivery_reply_address(message.routing_token)
-      : undefined) ??
-    received_on_address ??
-    alias_delivery?.address;
+  const { received_on_address, alias_delivery, delivered_to_address } =
+    use_delivered_to_address(message);
   const has_plaintext_body =
     !password_protected &&
     !!message.body &&
@@ -391,13 +337,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     message.body !== RATCHET_UNDECRYPTABLE_SENTINEL &&
     message.body !== PGP_UNDECRYPTABLE_SENTINEL &&
     !is_ratchet_envelope(message.body);
-  const is_ratchet_undecryptable =
-    !has_plaintext_body &&
-    !is_decrypt_pending &&
-    (message.body === RATCHET_UNDECRYPTABLE_SENTINEL ||
-      message.body === PGP_UNDECRYPTABLE_SENTINEL ||
-      is_ratchet_envelope(message.body) ||
-      is_ratchet_envelope(message.html_content));
+  const is_ratchet_undecryptable = is_ratchet_undecryptable_message(message);
   const html_blocked =
     is_html_content(clean_body) &&
     (preferences.html_rendering_mode === "plain_text" ||
@@ -504,6 +444,13 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
       message.item_type !== "draft" &&
       phishing_checked &&
       phishing_level === "safe",
+    awaiting_safety_check:
+      translation_enabled &&
+      is_body_visible &&
+      !is_ratchet_undecryptable &&
+      message.is_spam !== true &&
+      message.item_type !== "draft" &&
+      !phishing_checked,
   });
 
   useEffect(() => {

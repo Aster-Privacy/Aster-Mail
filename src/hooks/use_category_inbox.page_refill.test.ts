@@ -365,7 +365,8 @@ type Api = ReturnType<typeof use_category_inbox>;
 const view: {
   api: Api | null;
   go: (page: number) => void;
-} = { api: null, go: () => {} };
+  painted: number[];
+} = { api: null, go: () => {}, painted: [] };
 
 function Harness() {
   const [page, set_page] = useState(0);
@@ -374,6 +375,9 @@ function Harness() {
 
   view.api = inbox;
   view.go = set_page;
+  if (inbox.state.emails.length > 0) {
+    view.painted.push(inbox.state.emails.length);
+  }
 
   useLayoutEffect(() => {
     if (previous.current === page) return;
@@ -629,6 +633,14 @@ describe.each([
       check(0);
       await delete_rows(9);
       check(0);
+    }, 60000);
+
+    it("paints only full pages when many rows left the server", async () => {
+      await mount(total);
+      drop_on_server(1, 30);
+      view.painted = [];
+      await go_to(1);
+      expect(Math.min(...view.painted)).toBe(50);
     }, 60000);
 
     it("keeps pages full after the background resync", async () => {

@@ -83,7 +83,7 @@ export const SETTINGS_SCROLL_CLASS =
   "flex-1 overflow-y-auto overflow-x-hidden relative flex-col";
 
 export const SETTINGS_SCROLL_STYLE = {
-  scrollbarGutter: "stable",
+  scrollbarGutter: "stable both-edges",
   overflowAnchor: "none",
 } as const;
 

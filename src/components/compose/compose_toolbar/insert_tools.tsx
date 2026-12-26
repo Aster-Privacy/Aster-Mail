@@ -112,6 +112,7 @@ export function InsertTools({ compose }: { compose: ComposeToolbarState }) {
   return (
     <>
       <ToolbarButton
+        compose_action="attach"
         title={t("mail.attach_file")}
         onClick={compose.trigger_file_select}
       >

@@ -11593,6 +11593,18 @@ export const tr = {
     shortcut_search: "Ara",
     shortcut_command_palette: "Komut paleti",
     shortcut_show_shortcuts: "Kısayolları göster",
+    shortcut_section_writing: "Yazarken",
+    shortcut_focus_to: "Kime alanına git",
+    shortcut_focus_from: "Kimden alanına git",
+    shortcut_focus_subject: "Konuya git",
+    shortcut_add_cc: "Cc alıcıları ekle",
+    shortcut_add_bcc: "Bcc alıcıları ekle",
+    shortcut_next_field: "Sonraki alan",
+    shortcut_previous_field: "Önceki alan",
+    shortcut_indent: "Girintiyi artır",
+    shortcut_outdent: "Girintiyi azalt",
+    shortcut_paste_plain: "Düz metin olarak yapıştır",
+    shortcut_redo: "Yinele",
     important: "Önemli",
     sent_by_me: "Benim gönderdiğim",
     most_recent: "En yeni",
@@ -13051,6 +13063,8 @@ export const tr = {
       "Bu işlemi çok sık yapıyorsunuz. Biraz bekleyip tekrar deneyin.",
     invalid_credentials:
       "E-posta veya parola hatalı. Tekrar deneyin veya astermail.org/reset adresinden parolanızı sıfırlayın.",
+    invalid_credentials_new_domain:
+      "E-posta veya parola yanlış. Henüz @aster.me adresine geçmediyseniz @astermail.org veya @aster.cx adresinizle oturum açın.",
     session_expired:
       "Oturumunuz sona erdi. Devam etmek için tekrar giriş yapın. Verileriniz ve taslaklarınız sunucuda kayıtlı.",
     try_again: "Tekrar deneyin.",

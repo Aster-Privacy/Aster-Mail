@@ -73,8 +73,8 @@ import {
 import {
   fetch_and_decrypt_thread_messages,
   fetch_and_decrypt_virtual_group,
-  resolve_reaction_emojis,
 } from "@/services/thread_service";
+import { attach_reactions, start_reactions } from "@/services/reaction_preload";
 import {
   get_draft_by_thread,
   type DraftWithContent,
@@ -905,6 +905,8 @@ export function use_email_viewer({
         return;
       }
 
+      const early_reactions = start_reactions(item.reactions, user?.email);
+
       const should_load_thread =
         preferences.conversation_grouping !== false && !!item.thread_token;
       const thread_partial = create_thread_partial_relay();
@@ -1203,16 +1205,17 @@ export function use_email_viewer({
         body_was_encrypted,
       );
 
-      const reacted_message = { ...single_message };
+      await attach_reactions(single_message, early_reactions);
 
-      void resolve_reaction_emojis([reacted_message], user_email).then(() => {
-        if (cancelled || reacted_message.reactions === single_message.reactions)
-          return;
+      const painted_reactions = single_message.reactions;
+
+      void early_reactions?.then((reactions) => {
+        if (cancelled || reactions === painted_reactions) return;
         set_thread_messages((prev) =>
           prev.map((message) =>
-            message.id === reacted_message.id &&
-            message.reactions === single_message.reactions
-              ? { ...message, reactions: reacted_message.reactions }
+            message.id === single_message.id &&
+            message.reactions === painted_reactions
+              ? { ...message, reactions }
               : message,
           ),
         );

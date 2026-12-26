@@ -18,6 +18,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { useEffect, useRef } from "react";
 import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -37,6 +38,7 @@ export function MobileRecipientRow({
   on_blur,
   on_expand,
   placeholder,
+  tab_stop,
 }: {
   label: string;
   recipients: string[];
@@ -50,8 +52,22 @@ export function MobileRecipientRow({
   on_blur: () => void;
   on_expand: () => void;
   placeholder?: string;
+  tab_stop?: string;
 }) {
   const { t } = use_i18n();
+  const input_ref = useRef<HTMLInputElement>(null);
+  const focus_pending_ref = useRef(false);
+
+  const expand_and_focus = () => {
+    focus_pending_ref.current = true;
+    on_expand();
+  };
+
+  useEffect(() => {
+    if (!is_expanded || !focus_pending_ref.current) return;
+    focus_pending_ref.current = false;
+    input_ref.current?.focus();
+  }, [is_expanded]);
 
   return (
     <div className="flex items-center gap-2">
@@ -86,7 +102,9 @@ export function MobileRecipientRow({
             </span>
           ))}
           <Input
+            ref={input_ref}
             className="min-w-[40px] flex-1 bg-transparent"
+            data-compose-tab={tab_stop}
             placeholder={recipients.length === 0 ? placeholder || "" : ""}
             type="email"
             value={input_value}
@@ -97,9 +115,12 @@ export function MobileRecipientRow({
           />
         </div>
       ) : (
-        <div
-          className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden cursor-pointer"
-          onClick={on_expand}
+        <button
+          className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden cursor-pointer text-start"
+          data-compose-tab={tab_stop}
+          type="button"
+          onClick={expand_and_focus}
+          onFocus={expand_and_focus}
         >
           <span className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--bg-tertiary)] ps-0.5 pe-2 py-0.5 text-[13px] text-[var(--text-primary)]">
             <ProfileAvatar
@@ -114,7 +135,7 @@ export function MobileRecipientRow({
           <span className="shrink-0 text-[13px] font-medium text-[var(--accent-color,#3b82f6)]">
             {t("common.n_more", { count: recipients.length - 1 })}
           </span>
-        </div>
+        </button>
       )}
     </div>
   );

@@ -54,7 +54,7 @@ describe("contact list rows", () => {
       /\.dark :is\([^)]*\.contact_list_pane[^)]*\) \{ --settings-surface/,
     );
     expect(settings_css).toMatch(
-      /:is\([^)]*\.contact_list_pane[^)]*\) \.aster_island:has\(> \.aster_island_row\)[^{}]*\{ display: flex; flex-direction: column; gap: 2px;/,
+      /:is\([^)]*\.contact_list_pane[^)]*\) \.aster_island:has\(> \.aster_island_row\)[^{}]*\{ display: flex; flex-direction: column; gap: var\(--aster-island-stack-gap\);/,
     );
   });
 

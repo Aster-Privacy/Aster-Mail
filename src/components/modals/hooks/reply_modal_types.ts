@@ -57,6 +57,7 @@ export interface UseReplyModalProps {
   reply_all: boolean;
   thread_token?: string;
   original_email_id?: string;
+  reply_target_id?: string;
   is_external: boolean;
   thread_ghost_email?: string;
   reply_from_address?: string;

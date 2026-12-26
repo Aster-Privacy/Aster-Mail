@@ -11924,6 +11924,18 @@ export const ru = {
     shortcut_search: "Поиск",
     shortcut_command_palette: "Палитра команд",
     shortcut_show_shortcuts: "Показать сочетания клавиш",
+    shortcut_section_writing: "При написании",
+    shortcut_focus_to: "Перейти к полю «Кому»",
+    shortcut_focus_from: "Перейти к полю «От»",
+    shortcut_focus_subject: "Перейти к теме",
+    shortcut_add_cc: "Добавить получателей копии",
+    shortcut_add_bcc: "Добавить получателей скрытой копии",
+    shortcut_next_field: "Следующее поле",
+    shortcut_previous_field: "Предыдущее поле",
+    shortcut_indent: "Увеличить отступ",
+    shortcut_outdent: "Уменьшить отступ",
+    shortcut_paste_plain: "Вставить как обычный текст",
+    shortcut_redo: "Повторить",
     important: "Важное",
     sent_by_me: "Отправлено мной",
     most_recent: "Самые последние",
@@ -13423,6 +13435,8 @@ export const ru = {
       "Вы делаете это слишком часто. Подождите немного и попробуйте снова.",
     invalid_credentials:
       "Неверный адрес электронной почты или пароль. Попробуйте снова или сбросьте пароль на astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "Неверный адрес эл. почты или пароль. Если вы ещё не перешли на @aster.me, войдите с адресом @astermail.org или @aster.cx.",
     session_expired:
       "Сессия завершилась. Войдите снова, чтобы продолжить. Данные и черновики сохранены на сервере.",
     try_again: "Попробуйте снова.",

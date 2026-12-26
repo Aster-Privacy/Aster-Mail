@@ -36,6 +36,7 @@ import { ReplyBody } from "@/components/modals/reply/reply_body";
 import { ForwardBody } from "@/components/modals/forward/forward_body";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { use_should_reduce_motion } from "@/provider";
+import { handle_composer_key } from "@/lib/composer_keys";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   DropdownMenu,
@@ -55,7 +56,7 @@ import { SenderSelector } from "@/components/compose/sender_selector";
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
 import { use_mail_drop_attach } from "@/components/compose/use_forward_as_attachment";
 
-interface InlineReplyComposerProps {
+export interface InlineReplyComposerProps {
   recipient_name: string;
   recipient_email: string;
   sender_name: string;
@@ -70,6 +71,7 @@ interface InlineReplyComposerProps {
   reply_all?: boolean;
   thread_token?: string;
   original_email_id?: string;
+  reply_target_id?: string;
   original_rfc_message_id?: string;
   is_external?: boolean;
   thread_ghost_email?: string;
@@ -111,6 +113,7 @@ export const InlineReplyComposer = forwardRef<
     reply_all: _reply_all = false,
     thread_token,
     original_email_id,
+    reply_target_id,
     original_rfc_message_id,
     is_external = false,
     thread_ghost_email,
@@ -209,6 +212,7 @@ export const InlineReplyComposer = forwardRef<
     reply_all: inline_mode === "reply_all",
     thread_token,
     original_email_id,
+    reply_target_id,
     original_rfc_message_id,
     is_external,
     thread_ghost_email,
@@ -239,6 +243,7 @@ export const InlineReplyComposer = forwardRef<
     email_timestamp: original_timestamp,
     is_external,
     original_mail_id: original_email_id,
+    reply_target_id,
   });
 
   const reveal_reply_field = (target: "to" | "cc" | "bcc") => {
@@ -449,21 +454,24 @@ export const InlineReplyComposer = forwardRef<
             <ArrowsPointingOutIcon className="w-4 h-4" />
           )}
         </IslandIconButton>
-        <IslandIconButton
-          label={t("common.close")}
-          title={t("common.close")}
-          onClick={on_close}
-        >
-          <XMarkIcon className="w-5 h-5" />
-        </IslandIconButton>
+        <span className="contents" data-compose-action="close">
+          <IslandIconButton
+            label={t("common.close")}
+            title={t("common.close")}
+            onClick={on_close}
+          >
+            <XMarkIcon className="w-5 h-5" />
+          </IslandIconButton>
+        </span>
       </div>
     </div>
   );
 
   const reply_sender_field = is_reply_mode ? (
     <div className="px-4 py-1 flex-shrink-0 relative z-20 border-b border-[var(--aster-floating-divider)]">
-      <div className={field_row_class}>
+      <div className={field_row_class} data-compose-from="">
         <button
+          tabIndex={-1}
           className={field_label_class}
           type="button"
           onClick={(e) =>
@@ -663,8 +671,9 @@ export const InlineReplyComposer = forwardRef<
   const forward_fields =
     inline_mode === "forward" ? (
       <div className="px-4 py-1 min-h-0 overflow-y-auto relative z-20 border-b border-[var(--aster-floating-divider)]">
-        <div className={field_row_class}>
+        <div className={field_row_class} data-compose-from="">
           <button
+            tabIndex={-1}
             className={field_label_class}
             type="button"
             onClick={(e) =>
@@ -885,7 +894,9 @@ export const InlineReplyComposer = forwardRef<
         />
         <div
           className="aster_floating aster_dialog_surface fixed inset-4 sm:inset-8 md:inset-12 z-50 flex flex-col overflow-hidden"
+          data-compose-root=""
           data-inline-reply-composer=""
+          onKeyDown={handle_composer_key}
           onDragOver={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -918,7 +929,9 @@ export const InlineReplyComposer = forwardRef<
     <div
       ref={set_refs}
       className="overflow-hidden [&_[contenteditable]]:!min-h-[120px]"
+      data-compose-root=""
       data-inline-reply-composer=""
+      onKeyDown={handle_composer_key}
       onDragOver={(e) => {
         e.preventDefault();
         e.stopPropagation();

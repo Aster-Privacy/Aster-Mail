@@ -79,6 +79,8 @@ import {
 } from "@/lib/attachment_utils";
 import { PdfPreviewModal } from "@/components/email/pdf_preview_modal";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
+import { use_delayed_flag } from "@/hooks/use_delayed_flag";
+import { VIEWER_AUTO_RETRY_DELAYS_MS } from "@/services/load_deadline";
 import { ignore_error } from "@/lib/ignore_error";
 import { format_bytes } from "@/lib/utils";
 import { without_body_inline_images } from "@/lib/cid_resolver";
@@ -105,6 +107,8 @@ import {
   note_attachment_opened,
   note_locked_attachment,
 } from "@/services/locked_attachment_store";
+
+const UNKNOWN_COUNT_LOADING_DELAY_MS = 400;
 
 const UNAVAILABLE_TOAST_MS = 8000;
 
@@ -248,6 +252,14 @@ function ServerAttachmentList({
   );
   const [load_failed, set_load_failed] = useState(false);
   const [reload_token, set_reload_token] = useState(0);
+  const auto_retry_ref = useRef(0);
+  const is_awaiting_list =
+    attachments.length === 0 && (loading || preparing);
+  const show_unknown_loading = use_delayed_flag(
+    loading && attachments.length === 0 && hint_attachment_count === 0,
+    UNKNOWN_COUNT_LOADING_DELAY_MS,
+    0,
+  );
   const [locked_pdf_ids, set_locked_pdf_ids] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -465,6 +477,7 @@ function ServerAttachmentList({
 
   useEffect(() => {
     return () => {
+      auto_retry_ref.current = 0;
       set_attachments([]);
       set_preparing(true);
     };
@@ -475,8 +488,24 @@ function ServerAttachmentList({
 
     let cancelled = false;
     const is_cancelled = () => cancelled;
-    const mark_load_failed = () => {
-      if (hint_attachment_count > 0) set_load_failed(true);
+    let retry_timer: ReturnType<typeof setTimeout> | undefined;
+    const handle_load_failure = () => {
+      const delay = VIEWER_AUTO_RETRY_DELAYS_MS[auto_retry_ref.current];
+
+      if (delay === undefined) {
+        set_load_failed(true);
+        set_loading(false);
+        set_preparing(false);
+
+        return;
+      }
+
+      auto_retry_ref.current += 1;
+      set_loading(true);
+      retry_timer = setTimeout(
+        () => set_reload_token((token) => token + 1),
+        delay,
+      );
     };
 
     bytes_fetch_ref.current = null;
@@ -676,9 +705,7 @@ function ServerAttachmentList({
       } catch {
         if (cancelled) return;
 
-        mark_load_failed();
-        set_loading(false);
-        set_preparing(false);
+        handle_load_failure();
 
         return;
       }
@@ -686,9 +713,7 @@ function ServerAttachmentList({
       if (cancelled) return;
 
       if (!response.data) {
-        mark_load_failed();
-        set_loading(false);
-        set_preparing(false);
+        handle_load_failure();
 
         return;
       }
@@ -721,6 +746,7 @@ function ServerAttachmentList({
 
     return () => {
       cancelled = true;
+      clearTimeout(retry_timer);
     };
   }, [
     mail_item_id,
@@ -1014,20 +1040,34 @@ function ServerAttachmentList({
     );
   }
 
-  if (loading || preparing) {
-    const skeleton_count =
-      attachments.length > 0 ? shown_attachments.length : hint_attachment_count;
+  if (is_awaiting_list) {
+    if (!hint_attachment_count) {
+      if (!show_unknown_loading) return null;
 
-    if (!skeleton_count) return null;
+      return (
+        <div
+          aria-busy="true"
+          className="px-3 @md:px-4 py-3 text-xs text-txt-muted animate-pulse"
+          role="status"
+        >
+          {t("common.loading")}
+        </div>
+      );
+    }
 
     return (
-      <div className="px-3 @md:px-4 py-3">
+      <div
+        aria-busy="true"
+        aria-label={t("common.loading")}
+        className="px-3 @md:px-4 py-3"
+        role="status"
+      >
         <div
           className="h-3 w-20 rounded mb-2.5 animate-pulse"
           style={{ backgroundColor: "var(--aster-skeleton-fill)" }}
         />
         <div className="message_attachment_grid">
-          {Array.from({ length: skeleton_count }, (_, i) => (
+          {Array.from({ length: hint_attachment_count }, (_, i) => (
             <AttachmentCardSkeleton key={i} />
           ))}
         </div>
@@ -1049,7 +1089,9 @@ function ServerAttachmentList({
     return (
       <div className="px-3 @md:px-4 py-3">
         <LoadFailedNotice
+          compact={!hint_attachment_count}
           on_retry={() => {
+            auto_retry_ref.current = 0;
             set_load_failed(false);
             set_loading(true);
             set_preparing(true);

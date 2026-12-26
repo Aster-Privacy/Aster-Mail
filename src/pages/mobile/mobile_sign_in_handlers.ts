@@ -58,6 +58,7 @@ import {
   to_account_domain,
   type SignupDomain,
 } from "@/lib/mail_domains";
+import { is_new_domain_only_rejection } from "@/pages/sign_in/new_domain_rejection";
 import {
   create_sign_in_group,
   order_sign_in_domains,
@@ -376,6 +377,10 @@ export function build_mobile_sign_in_handlers(
           const time_str = minutes > 0 ? `${minutes}m` : t("errors.try_again");
 
           set_error(t("errors.ip_blocked", { time: time_str }));
+        } else if (
+          is_new_domain_only_rejection(response.server_code, candidates)
+        ) {
+          set_error(t("errors.invalid_credentials_new_domain"));
         } else if (response.server_code === "GUARD_REQUIRED") {
           if (signed_in_password !== password) set_password(signed_in_password);
         } else {

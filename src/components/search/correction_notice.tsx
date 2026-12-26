@@ -49,7 +49,7 @@ export function CorrectionNotice({
         })}
       </span>
       <button
-        className="rounded px-1 py-0.5 font-medium text-[var(--accent-blue)] transition-colors hover:bg-[var(--accent-blue)]/10"
+        className="rounded-md px-1.5 py-0.5 font-medium text-[var(--accent-blue)] transition-colors hover:bg-[var(--accent-blue)]/10"
         type="button"
         onClick={on_dismiss}
       >

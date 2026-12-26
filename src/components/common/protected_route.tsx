@@ -25,6 +25,7 @@ import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { FullPageLoader } from "@/components/common/full_page_loader";
 import { take_support_return } from "@/lib/support_return";
+import { set_view_cache_owner } from "@/lib/view_cache";
 import { SUSPENDED_PATH, use_suspension_state } from "@/lib/suspension_state";
 
 function dispatch_app_ready() {
@@ -44,6 +45,10 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const suspension_state = use_suspension_state();
 
   const is_ready = !is_loading && (!is_authenticated || !preferences_loading);
+
+  if (!is_loading) {
+    set_view_cache_owner(is_authenticated ? current_account_id : null);
+  }
 
   useEffect(() => {
     if (!is_ready || !is_authenticated) return;

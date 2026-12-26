@@ -11265,6 +11265,18 @@ export const ko = {
     shortcut_search: "검색",
     shortcut_command_palette: "명령 팔레트",
     shortcut_show_shortcuts: "단축키 표시",
+    shortcut_section_writing: "작성 중",
+    shortcut_focus_to: "받는 사람 필드로 이동",
+    shortcut_focus_from: "보낸 사람 필드로 이동",
+    shortcut_focus_subject: "제목으로 이동",
+    shortcut_add_cc: "참조 받는 사람 추가",
+    shortcut_add_bcc: "숨은 참조 받는 사람 추가",
+    shortcut_next_field: "다음 필드",
+    shortcut_previous_field: "이전 필드",
+    shortcut_indent: "들여쓰기",
+    shortcut_outdent: "내어쓰기",
+    shortcut_paste_plain: "일반 텍스트로 붙여넣기",
+    shortcut_redo: "다시 실행",
     important: "중요",
     sent_by_me: "내가 보낸",
     most_recent: "가장 최근",
@@ -12677,6 +12689,8 @@ export const ko = {
     rate_limit: "너무 자주 시도했습니다. 잠시 후 다시 시도하세요.",
     invalid_credentials:
       "이메일 또는 비밀번호가 올바르지 않습니다. 다시 시도하거나 astermail.org/reset에서 비밀번호를 재설정하세요.",
+    invalid_credentials_new_domain:
+      "이메일 또는 비밀번호가 올바르지 않습니다. 아직 @aster.me로 전환하지 않았다면 @astermail.org 또는 @aster.cx 주소로 로그인하세요.",
     session_expired:
       "세션이 종료되었습니다. 계속하려면 다시 로그인하세요. 데이터와 임시 저장 메일은 서버에 저장되어 있습니다.",
     try_again: "다시 시도하세요.",

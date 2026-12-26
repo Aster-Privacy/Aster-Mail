@@ -30,6 +30,7 @@ import { use_reply_modal } from "@/components/modals/hooks/use_reply_modal";
 import { build_reply_subject_controls } from "@/components/compose/reply_subject_field";
 import { ReplyHeader } from "@/components/modals/reply/reply_header";
 import { ReplyBody } from "@/components/modals/reply/reply_body";
+import { handle_composer_key } from "@/lib/composer_keys";
 import { use_mail_drop_attach } from "@/components/compose/use_forward_as_attachment";
 
 interface ReplyModalProps {
@@ -171,6 +172,8 @@ export function ReplyModal({
               duration: modal.reduce_motion ? 0 : 0.25,
               ease: [0.32, 0.72, 0, 1],
             }}
+            data-compose-root=""
+            onKeyDown={handle_composer_key}
             onDragOver={(e) => {
               e.preventDefault();
               e.stopPropagation();

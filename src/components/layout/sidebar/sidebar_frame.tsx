@@ -29,7 +29,7 @@ interface SidebarFrameProps {
 export function SidebarFrame({ header, list, footer }: SidebarFrameProps) {
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:thin]"
+      className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain"
       data-sidebar-frame=""
     >
       {header}

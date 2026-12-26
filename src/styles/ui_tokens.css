@@ -1,0 +1,71 @@
+:root {
+  --aster-floating-pad: 6px;
+  --aster-radius-item: calc(
+    var(--aster-radius-floating) - var(--aster-floating-pad)
+  );
+}
+
+.aster_floating[role="menu"] {
+  padding: var(--aster-floating-pad);
+}
+
+.account_menu_surface {
+  --aster-radius-item: calc(var(--aster-island-radius) - 8px);
+}
+
+.aster_search_open_panel.search_panel_top.search_panel_detached {
+  clip-path: none;
+  border-radius: var(--aster-radius-floating);
+}
+
+:root {
+  --aster-island-stack-gap: 4px;
+}
+
+.aster_switch_sm .aster_switch_track {
+  width: 32px;
+  height: 20px;
+}
+
+.aster_switch_md .aster_switch_track {
+  width: 40px;
+  height: 24px;
+}
+
+.aster_switch_lg .aster_switch_track {
+  width: 48px;
+  height: 28px;
+}
+
+.aster_switch_sm .aster_switch_thumb {
+  width: 12px;
+  height: 12px;
+  top: 4px;
+  left: 4px;
+}
+
+.aster_switch_md .aster_switch_thumb {
+  width: 16px;
+  height: 16px;
+  top: 4px;
+  left: 4px;
+}
+
+.aster_switch_lg .aster_switch_thumb {
+  width: 20px;
+  height: 20px;
+  top: 4px;
+  left: 4px;
+}
+
+.aster_switch_sm .aster_switch_input:checked + .aster_switch_track .aster_switch_thumb {
+  transform: translateX(12px);
+}
+
+.aster_switch_md .aster_switch_input:checked + .aster_switch_track .aster_switch_thumb {
+  transform: translateX(16px);
+}
+
+.aster_switch_lg .aster_switch_input:checked + .aster_switch_track .aster_switch_thumb {
+  transform: translateX(20px);
+}

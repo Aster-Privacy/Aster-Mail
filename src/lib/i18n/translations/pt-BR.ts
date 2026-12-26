@@ -12331,6 +12331,18 @@ export const pt_br = {
     shortcut_search: "Pesquisar",
     shortcut_command_palette: "Paleta de comandos",
     shortcut_show_shortcuts: "Mostrar atalhos",
+    shortcut_section_writing: "Ao escrever",
+    shortcut_focus_to: "Ir para o campo Para",
+    shortcut_focus_from: "Ir para o campo De",
+    shortcut_focus_subject: "Ir para o assunto",
+    shortcut_add_cc: "Adicionar destinatários em Cc",
+    shortcut_add_bcc: "Adicionar destinatários em Cco",
+    shortcut_next_field: "Próximo campo",
+    shortcut_previous_field: "Campo anterior",
+    shortcut_indent: "Aumentar recuo",
+    shortcut_outdent: "Diminuir recuo",
+    shortcut_paste_plain: "Colar como texto sem formatação",
+    shortcut_redo: "Refazer",
     sort_by: "Ordenar por",
     sort_date: "Data",
     sort_field_sender: "Remetente",
@@ -13304,6 +13316,8 @@ export const pt_br = {
       "Você está fazendo isso com muita frequência. Aguarde um momento e tente novamente.",
     invalid_credentials:
       "E-mail ou senha incorretos. Tente novamente ou redefina sua senha em astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "E-mail ou senha incorretos. Se você ainda não mudou para @aster.me, entre com seu endereço @astermail.org ou @aster.cx.",
     session_expired:
       "Sua sessão terminou. Entre novamente para continuar. Seus dados e rascunhos estão salvos no servidor.",
     try_again: "Tente novamente.",

@@ -71,6 +71,7 @@ import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { is_totp_required_response } from "@/services/api/totp";
 import { webauthn_flow } from "@/pages/sign_in/webauthn_flow";
 import { totp_flow } from "@/pages/sign_in/totp_flow";
+import { is_new_domain_only_rejection } from "@/pages/sign_in/new_domain_rejection";
 import { password_recovery_flow } from "@/pages/sign_in/password_recovery_flow";
 import { is_webauthn_supported } from "@/services/api/webauthn";
 import { emit_auth_ready } from "@/hooks/mail_events";
@@ -577,6 +578,10 @@ export default function SignInPage() {
         }
         if (is_rate_limited_answer(response)) {
           show_rate_limit(response.resets_at);
+        } else if (
+          is_new_domain_only_rejection(response.server_code, candidates)
+        ) {
+          set_error(t("errors.invalid_credentials_new_domain"));
         } else if (
           is_native_client &&
           response.server_code === "INVALID_CREDENTIALS"

@@ -53,7 +53,7 @@ export type ThreadMessageContent = Pick<
 
 export type ThreadMessageFlags = Pick<
   MailItemMetadata,
-  "is_read" | "is_starred" | "send_status"
+  "is_read" | "is_starred" | "send_status" | "attachment_count"
 >;
 
 interface Entry<T> {
@@ -177,6 +177,7 @@ function to_flags(metadata: MailItemMetadata): ThreadMessageFlags {
     is_read: metadata.is_read,
     is_starred: metadata.is_starred,
     send_status: metadata.send_status,
+    attachment_count: metadata.attachment_count,
   };
 }
 
@@ -568,6 +569,23 @@ export function remember_reaction(key: string, value: CachedReaction): void {
     if (oldest.done) return;
     reaction_cache.delete(oldest.value);
   }
+}
+
+export function recall_reaction(
+  mail_item_id: string,
+  user_email: string,
+): CachedReaction | null {
+  const prefix = `${mail_item_id}|${user_email.toLowerCase()}|`;
+
+  for (const key of reaction_cache.keys()) {
+    if (key.startsWith(prefix)) return get_cached_reaction(key);
+  }
+
+  return null;
+}
+
+export function reaction_cache_generation(): number {
+  return generation;
 }
 
 export function thread_decrypt_cache_size(): number {

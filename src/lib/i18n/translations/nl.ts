@@ -11754,6 +11754,18 @@ export const nl = {
     shortcut_search: "Zoeken",
     shortcut_command_palette: "Opdrachtenpalet",
     shortcut_show_shortcuts: "Sneltoetsen tonen",
+    shortcut_section_writing: "Tijdens het schrijven",
+    shortcut_focus_to: "Naar het veld Aan",
+    shortcut_focus_from: "Naar het veld Van",
+    shortcut_focus_subject: "Naar het onderwerp",
+    shortcut_add_cc: "Cc-ontvangers toevoegen",
+    shortcut_add_bcc: "Bcc-ontvangers toevoegen",
+    shortcut_next_field: "Volgend veld",
+    shortcut_previous_field: "Vorig veld",
+    shortcut_indent: "Inspringing vergroten",
+    shortcut_outdent: "Inspringing verkleinen",
+    shortcut_paste_plain: "Plakken als platte tekst",
+    shortcut_redo: "Opnieuw",
     important: "Belangrijk",
     sent_by_me: "Door mij verzonden",
     most_recent: "Meest recent",
@@ -13241,6 +13253,8 @@ export const nl = {
     rate_limit: "Je doet dat te vaak. Wacht even en probeer het opnieuw.",
     invalid_credentials:
       "Onjuist e-mailadres of wachtwoord. Probeer het opnieuw of stel je wachtwoord opnieuw in op astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "Onjuist e-mailadres of wachtwoord. Als je nog niet bent overgestapt op @aster.me, log dan in met je @astermail.org- of @aster.cx-adres.",
     session_expired:
       "Je sessie is beëindigd. Meld je opnieuw aan om verder te gaan. Je gegevens en concepten zijn op de server opgeslagen.",
     try_again: "Probeer het opnieuw.",

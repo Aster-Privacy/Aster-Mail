@@ -22,7 +22,8 @@ export const KEYBOARD_LABELS_EVENT = "astermail:keyboard-labels";
 
 export type ShortcutModifier =
   "cmd" | "ctrl" | "shift" | "alt" | "cmd+shift" | "ctrl+shift";
-export type ShortcutCategory = "navigation" | "actions" | "compose" | "global";
+export type ShortcutCategory =
+  "navigation" | "actions" | "compose" | "writing" | "global";
 
 export type ShortcutActionId =
   | "next_email"
@@ -50,7 +51,35 @@ export type ShortcutActionId =
   | "search"
   | "command_palette"
   | "lock_folders"
-  | "show_shortcuts";
+  | "show_shortcuts"
+  | "next_field"
+  | "prev_field"
+  | "send"
+  | "schedule_send"
+  | "save_draft"
+  | "discard_draft"
+  | "close_composer"
+  | "minimize_composer"
+  | "attach_file"
+  | "focus_to"
+  | "focus_from"
+  | "focus_subject"
+  | "add_cc"
+  | "add_bcc"
+  | "bold"
+  | "italic"
+  | "underline"
+  | "strikethrough"
+  | "insert_link"
+  | "numbered_list"
+  | "bullet_list"
+  | "blockquote"
+  | "indent"
+  | "outdent"
+  | "remove_formatting"
+  | "paste_plain"
+  | "undo"
+  | "redo";
 
 export interface ShortcutDefinition {
   key: string;
@@ -231,6 +260,200 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     description: "Show shortcuts",
     category: "global",
     action_id: "show_shortcuts",
+  },
+  {
+    key: "Tab",
+    description: "Next field",
+    category: "writing",
+    action_id: "next_field",
+  },
+  {
+    key: "Tab",
+    modifier: "shift",
+    description: "Previous field",
+    category: "writing",
+    action_id: "prev_field",
+  },
+  {
+    key: "Enter",
+    modifier: "cmd",
+    description: "Send",
+    category: "writing",
+    action_id: "send",
+  },
+  {
+    key: "Enter",
+    modifier: "cmd+shift",
+    description: "Schedule send",
+    category: "writing",
+    action_id: "schedule_send",
+  },
+  {
+    key: "s",
+    modifier: "cmd",
+    description: "Save draft",
+    category: "writing",
+    action_id: "save_draft",
+  },
+  {
+    key: "d",
+    modifier: "cmd+shift",
+    description: "Discard",
+    category: "writing",
+    action_id: "discard_draft",
+  },
+  {
+    key: "Escape",
+    description: "Close compose window",
+    category: "writing",
+    action_id: "close_composer",
+  },
+  {
+    key: "m",
+    modifier: "cmd+shift",
+    description: "Minimize compose window",
+    category: "writing",
+    action_id: "minimize_composer",
+  },
+  {
+    key: "a",
+    modifier: "cmd+shift",
+    description: "Attach file",
+    category: "writing",
+    action_id: "attach_file",
+  },
+  {
+    key: "o",
+    modifier: "cmd+shift",
+    description: "Go to the To field",
+    category: "writing",
+    action_id: "focus_to",
+  },
+  {
+    key: "f",
+    modifier: "cmd+shift",
+    description: "Go to the From field",
+    category: "writing",
+    action_id: "focus_from",
+  },
+  {
+    key: "s",
+    modifier: "cmd+shift",
+    description: "Go to the subject",
+    category: "writing",
+    action_id: "focus_subject",
+  },
+  {
+    key: "c",
+    modifier: "cmd+shift",
+    description: "Add Cc recipients",
+    category: "writing",
+    action_id: "add_cc",
+  },
+  {
+    key: "b",
+    modifier: "cmd+shift",
+    description: "Add Bcc recipients",
+    category: "writing",
+    action_id: "add_bcc",
+  },
+  {
+    key: "b",
+    modifier: "cmd",
+    description: "Bold",
+    category: "writing",
+    action_id: "bold",
+  },
+  {
+    key: "i",
+    modifier: "cmd",
+    description: "Italic",
+    category: "writing",
+    action_id: "italic",
+  },
+  {
+    key: "u",
+    modifier: "cmd",
+    description: "Underline",
+    category: "writing",
+    action_id: "underline",
+  },
+  {
+    key: "x",
+    modifier: "cmd+shift",
+    description: "Strikethrough",
+    category: "writing",
+    action_id: "strikethrough",
+  },
+  {
+    key: "k",
+    modifier: "cmd",
+    description: "Insert link",
+    category: "writing",
+    action_id: "insert_link",
+  },
+  {
+    key: "7",
+    modifier: "cmd+shift",
+    description: "Numbered list",
+    category: "writing",
+    action_id: "numbered_list",
+  },
+  {
+    key: "8",
+    modifier: "cmd+shift",
+    description: "Bullet list",
+    category: "writing",
+    action_id: "bullet_list",
+  },
+  {
+    key: "9",
+    modifier: "cmd+shift",
+    description: "Blockquote",
+    category: "writing",
+    action_id: "blockquote",
+  },
+  {
+    key: "]",
+    modifier: "cmd",
+    description: "Increase indent",
+    category: "writing",
+    action_id: "indent",
+  },
+  {
+    key: "[",
+    modifier: "cmd",
+    description: "Decrease indent",
+    category: "writing",
+    action_id: "outdent",
+  },
+  {
+    key: "\\",
+    modifier: "cmd",
+    description: "Remove formatting",
+    category: "writing",
+    action_id: "remove_formatting",
+  },
+  {
+    key: "v",
+    modifier: "cmd+shift",
+    description: "Paste as plain text",
+    category: "writing",
+    action_id: "paste_plain",
+  },
+  {
+    key: "z",
+    modifier: "cmd",
+    description: "Undo",
+    category: "writing",
+    action_id: "undo",
+  },
+  {
+    key: "z",
+    modifier: "cmd+shift",
+    description: "Redo",
+    category: "writing",
+    action_id: "redo",
   },
 ];
 

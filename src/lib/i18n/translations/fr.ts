@@ -11895,6 +11895,18 @@ export const fr = {
     shortcut_search: "Rechercher",
     shortcut_command_palette: "Palette de commandes",
     shortcut_show_shortcuts: "Afficher les raccourcis",
+    shortcut_section_writing: "Pendant la rédaction",
+    shortcut_focus_to: "Aller au champ À",
+    shortcut_focus_from: "Aller au champ De",
+    shortcut_focus_subject: "Aller à l’objet",
+    shortcut_add_cc: "Ajouter des destinataires en Cc",
+    shortcut_add_bcc: "Ajouter des destinataires en Cci",
+    shortcut_next_field: "Champ suivant",
+    shortcut_previous_field: "Champ précédent",
+    shortcut_indent: "Augmenter le retrait",
+    shortcut_outdent: "Diminuer le retrait",
+    shortcut_paste_plain: "Coller sans mise en forme",
+    shortcut_redo: "Rétablir",
     important: "Important",
     sent_by_me: "Envoyé par moi",
     most_recent: "Plus récent",
@@ -13410,6 +13422,8 @@ export const fr = {
       "Vous effectuez cette action trop souvent. Patientez un instant, puis réessayez.",
     invalid_credentials:
       "E-mail ou mot de passe incorrect. Réessayez, ou réinitialisez votre mot de passe sur astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "E-mail ou mot de passe incorrect. Si vous n’êtes pas encore passé à @aster.me, connectez-vous avec votre adresse @astermail.org ou @aster.cx.",
     session_expired:
       "Votre session est terminée. Reconnectez-vous pour continuer. Vos données et vos brouillons sont enregistrés sur le serveur.",
     try_again: "Réessayez.",

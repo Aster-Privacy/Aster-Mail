@@ -25,6 +25,7 @@ import { Checkbox, Island, IslandRow, IslandSection } from "@aster/ui";
 import { Button } from "@/components/ui/button";
 import { CalendarIcon, PaperAirplaneIcon } from "@heroicons/react/24/solid";
 
+import { use_cached_view, use_remember_view } from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { Input } from "@/components/ui/input";
 import { ButtonSpinner } from "@/components/ui/spinner";
@@ -171,8 +172,13 @@ function VacationDatePicker({
 export function VacationReplySection() {
   const { t } = use_i18n();
   const { is_feature_locked } = use_plan_limits();
-  const [vacation, set_vacation] = useState<VacationReplyResponse | null>(null);
-  const [is_loading, set_is_loading] = useState(true);
+  const cached_reply = use_cached_view<{
+    reply: VacationReplyResponse | null;
+  }>("vacation_reply");
+  const [vacation, set_vacation] = useState<VacationReplyResponse | null>(
+    () => cached_reply?.reply ?? null,
+  );
+  const [is_loading, set_is_loading] = useState(!cached_reply);
   const [is_saving, set_is_saving] = useState(false);
   const [is_deleting, set_is_deleting] = useState(false);
   const [is_editor_open, set_is_editor_open] = useState(false);
@@ -185,6 +191,14 @@ export function VacationReplySection() {
   const [start_date, set_start_date] = useState<Date | null>(null);
   const [end_date, set_end_date] = useState<Date | null>(null);
   const [external_only, set_external_only] = useState(false);
+
+  const reply_snapshot = useMemo(() => ({ reply: vacation }), [vacation]);
+
+  use_remember_view(
+    "vacation_reply",
+    reply_snapshot,
+    !is_loading && !load_failed,
+  );
 
   const load_vacation = useCallback(async () => {
     try {

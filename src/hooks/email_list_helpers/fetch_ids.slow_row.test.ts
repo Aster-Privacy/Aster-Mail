@@ -25,6 +25,7 @@ const SLOW_MS = 20_000;
 const h = vi.hoisted(() => ({
   slow: new Set<string>(),
   unread: new Set<string>(),
+  hung: new Set<string>(),
 }));
 
 vi.mock("@/services/api/mail", () => ({
@@ -50,6 +51,7 @@ vi.mock("@/services/account_manager", () => ({
 vi.mock("./decrypt", () => ({
   decrypt_envelope: (id: string) =>
     new Promise((resolve) => {
+      if (h.hung.has(id)) return;
       setTimeout(
         () =>
           resolve({
@@ -126,6 +128,7 @@ describe("fetch_mail_by_ids_reconciled with a slow row", () => {
     vi.useFakeTimers();
     h.slow.clear();
     h.unread.clear();
+    h.hung.clear();
   });
 
   afterEach(() => {
@@ -171,5 +174,20 @@ describe("fetch_mail_by_ids_reconciled with a slow row", () => {
 
     expect(took).toBeGreaterThanOrEqual(SLOW_MS);
     expect(result.emails.every((email) => !email.is_encrypted)).toBe(true);
+  });
+
+  it("returns the page even when no row ever opens", async () => {
+    for (const id of IDS) h.hung.add(id);
+
+    let rows: unknown[] = [];
+
+    void fetch_mail_by_ids_reconciled(IDS, {} as FormatOptions).then(
+      (result) => {
+        rows = result.emails;
+      },
+    );
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(rows).toHaveLength(IDS.length);
   });
 });

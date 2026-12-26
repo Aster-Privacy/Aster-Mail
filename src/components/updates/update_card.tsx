@@ -381,7 +381,7 @@ function ReleaseNotes({
     <div className="mt-3 overflow-hidden rounded-[12px] bg-surf-secondary">
       <div
         ref={scroll_ref}
-        className="max-h-[236px] overflow-y-auto overscroll-contain px-3.5 py-3 [scrollbar-width:thin]"
+        className="max-h-[236px] overflow-y-auto overscroll-contain px-3.5 py-3"
         style={{ maskImage: mask, WebkitMaskImage: mask }}
         onScroll={measure}
       >

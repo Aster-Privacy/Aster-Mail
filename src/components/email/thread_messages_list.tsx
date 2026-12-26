@@ -69,10 +69,14 @@ import {
 } from "@/hooks/use_mail_stats";
 import { read_clears_conversation } from "@/hooks/unread_read_delta";
 import { mark_conversation_read } from "@/hooks/mark_conversation_read";
+import { resolve_open_reply_target } from "@/components/email/open_reply_target";
+import { ThreadInlineReply } from "@/components/email/thread_inline_reply";
 import { ThreadMessageBlock } from "@/components/email/thread_message_block";
 import { preload_email_fonts } from "@/lib/email_font_sources";
 import {
   VISIBLE_TAIL_COUNT,
+  MAX_UNFOLDED_COUNT,
+  MAX_AUTO_EXPANDED_UNREAD,
   opened_message_is_collapsed,
 } from "@/components/email/hooks/use_opened_message_anchor";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
@@ -463,13 +467,12 @@ export const ThreadMessagesList = forwardRef<
       initial.add(default_expanded_id);
     }
 
-    if (init_msgs.length <= 4) {
-      const unread = init_msgs.filter((m) => !m.is_read);
-
-      unread.slice(-5).forEach((msg) => {
+    init_msgs
+      .filter((m) => !m.is_read)
+      .slice(-MAX_AUTO_EXPANDED_UNREAD)
+      .forEach((msg) => {
         initial.add(msg.id);
       });
-    }
 
     return initial;
   });
@@ -640,6 +643,11 @@ export const ThreadMessagesList = forwardRef<
       if (last && !prev_ids.has(last.id)) {
         next.add(last.id);
       }
+
+      regular_messages
+        .filter((m) => !prev_ids.has(m.id) && !m.is_read)
+        .slice(-MAX_AUTO_EXPANDED_UNREAD)
+        .forEach((m) => next.add(m.id));
 
       if (next.size === 0 && last) {
         next.add(last.id);
@@ -1076,17 +1084,15 @@ export const ThreadMessagesList = forwardRef<
       .length;
   }, [regular_messages, read_ids]);
 
-  const visible_tail_count = VISIBLE_TAIL_COUNT;
-
   const hidden_count = useMemo(() => {
     if (
       hidden_group_revealed ||
-      display_messages.length <= visible_tail_count + 2
+      display_messages.length <= MAX_UNFOLDED_COUNT
     ) {
       return 0;
     }
 
-    return display_messages.length - 1 - visible_tail_count;
+    return display_messages.length - 1 - VISIBLE_TAIL_COUNT;
   }, [display_messages.length, hidden_group_revealed]);
 
   const all_expanded = useMemo(() => {
@@ -1154,13 +1160,43 @@ export const ThreadMessagesList = forwardRef<
     ],
   );
 
-  const inline_reply_references = useMemo(
-    () =>
-      inline_reply_msg
-        ? resolve_reply_references(inline_reply_msg, regular_messages)
-        : undefined,
-    [inline_reply_msg, regular_messages],
-  );
+  const open_reply_ref = useRef<DecryptedThreadMessage | null>(null);
+  const shown_reply_id_ref = useRef<string | null>(null);
+
+  if (
+    !inline_reply_msg ||
+    !open_reply_ref.current ||
+    message_keys.get(inline_reply_msg.id) !== open_reply_ref.current.id
+  ) {
+    open_reply_ref.current = inline_reply_msg ?? null;
+  }
+
+  const opened_reply = open_reply_ref.current;
+  const open_reply =
+    opened_reply && on_close_inline_reply
+      ? resolve_open_reply_target(
+          opened_reply,
+          regular_messages,
+          message_keys,
+          shown_reply_id_ref.current === opened_reply.id,
+        )
+      : null;
+
+  if (open_reply && !open_reply.is_removed) {
+    shown_reply_id_ref.current = opened_reply!.id;
+  }
+
+  const open_reply_anchor_id = open_reply?.anchor.id;
+
+  useEffect(() => {
+    if (!open_reply_anchor_id) return;
+
+    set_expanded_ids((prev) =>
+      prev.has(open_reply_anchor_id)
+        ? prev
+        : new Set(prev).add(open_reply_anchor_id),
+    );
+  }, [open_reply_anchor_id]);
 
   const hidden_ids = useMemo(() => {
     if (hidden_count === 0) return null;
@@ -1171,8 +1207,20 @@ export const ThreadMessagesList = forwardRef<
       ids.add(display_messages[i].id);
     }
 
+    if (open_reply_anchor_id) ids.delete(open_reply_anchor_id);
+
     return ids;
-  }, [display_messages, hidden_count]);
+  }, [display_messages, hidden_count, open_reply_anchor_id]);
+  const first_hidden_id = display_messages.find((msg) =>
+    hidden_ids?.has(msg.id),
+  )?.id;
+
+  useEffect(() => {
+    if (!hidden_ids) return;
+    if ([...hidden_ids].some((id) => expanded_ids.has(id))) {
+      set_hidden_group_revealed(true);
+    }
+  }, [hidden_ids, expanded_ids]);
 
   const render_message = (msg: DecryptedThreadMessage, display_idx: number) => {
     const is_last =
@@ -1182,16 +1230,9 @@ export const ThreadMessagesList = forwardRef<
       <ThreadMessageBlock
         key={message_keys.get(msg.id) ?? msg.id}
         disable_auto_dark_mode={is_dark_mode_opted_out(msg.id)}
-        existing_draft={existing_draft}
         external_content_mode={external_content_mode}
         folders={folder_options}
         force_dark_mode={is_dark_mode_message(msg.id)}
-        inline_mode={inline_mode}
-        inline_reply_is_external={inline_reply_is_external}
-        inline_reply_references={
-          inline_reply_msg?.id === msg.id ? inline_reply_references : undefined
-        }
-        inline_reply_thread_token={inline_reply_thread_token}
         is_expanded={expanded_ids.has(msg.id)}
         is_last_in_thread={
           regular_messages.length > 1 &&
@@ -1227,8 +1268,6 @@ export const ThreadMessagesList = forwardRef<
         message_folder_tokens={applied_folders.get(msg.id)}
         on_archive={on_archive}
         on_block_sender={on_block_sender}
-        on_close_inline_reply={on_close_inline_reply}
-        on_draft_saved={on_draft_saved}
         on_external_content_detected={on_external_content_detected}
         on_forward={on_forward}
         on_load_external_content={on_load_external_content}
@@ -1240,7 +1279,6 @@ export const ThreadMessagesList = forwardRef<
         on_reply={on_reply}
         on_reply_all={on_reply_all}
         on_report_phishing={on_report_phishing}
-        on_set_inline_mode={on_set_inline_mode}
         on_star_toggle={() => toggle_star(msg)}
         on_toggle={() => toggle(msg)}
         on_toggle_dark_mode={(value) => toggle_dark_mode(msg.id, value)}
@@ -1250,7 +1288,7 @@ export const ThreadMessagesList = forwardRef<
         on_view_source={on_view_source}
         preloaded_sanitized={preloaded_sanitized?.get(msg.id)}
         related_message_ids={related_ids_by_message.get(msg.id)}
-        show_inline_reply={inline_reply_msg?.id === msg.id}
+        show_inline_reply={open_reply?.anchor.id === msg.id}
         size_bytes={size_bytes}
         unsubscribe_sender={is_last ? unsubscribe_sender : undefined}
         unsubscribe_url={is_last ? unsubscribe_url : undefined}
@@ -1262,20 +1300,20 @@ export const ThreadMessagesList = forwardRef<
 
   display_messages.forEach((msg, idx) => {
     if (hidden_ids?.has(msg.id)) {
-      if (idx === 1) {
+      if (msg.id === first_hidden_id) {
         rows.push({
           key: "hidden_group",
           node: (
             <button
               aria-expanded={false}
               aria-label={t("mail.more_messages_count", {
-                count: hidden_count,
+                count: hidden_ids.size,
               })}
               className="flex w-full cursor-pointer select-none items-center gap-1.5 px-4 py-3 text-[13px] font-medium text-txt-secondary transition-colors hover:bg-[var(--aster-island-hover)] hover:text-txt-primary focus:outline-none focus-visible:bg-[var(--aster-island-hover)]"
               type="button"
               onClick={() => set_hidden_group_revealed(true)}
             >
-              {t("mail.more_messages_count", { count: hidden_count })}
+              {t("mail.more_messages_count", { count: hidden_ids.size })}
               <ChevronDownIcon className="h-4 w-4" />
             </button>
           ),
@@ -1285,7 +1323,35 @@ export const ThreadMessagesList = forwardRef<
       return;
     }
 
-    rows.push({ key: msg.id, node: render_message(msg, idx) });
+    rows.push({
+      key: message_keys.get(msg.id) ?? msg.id,
+      node: render_message(msg, idx),
+    });
+
+    if (open_reply?.anchor.id === msg.id) {
+      rows.push({
+        key: "inline_reply",
+        node: (
+          <ThreadInlineReply
+            key={opened_reply!.id}
+            existing_draft={existing_draft}
+            inline_mode={inline_mode ?? "reply"}
+            is_external={inline_reply_is_external}
+            message={open_reply.source}
+            omit_quote={open_reply.is_removed}
+            on_close={on_close_inline_reply!}
+            on_draft_saved={on_draft_saved}
+            on_set_inline_mode={on_set_inline_mode}
+            original_rfc_message_id={resolve_reply_references(
+              open_reply.reply_target,
+              regular_messages,
+            )}
+            reply_target_id={open_reply.reply_target.id}
+            thread_token={inline_reply_thread_token}
+          />
+        ),
+      });
+    }
   });
 
   if (pending_earlier_count > 0) {
@@ -1293,7 +1359,7 @@ export const ThreadMessagesList = forwardRef<
     const kinds: ("message" | "group")[] =
       regular_messages.length > 1
         ? ["message"]
-        : pending_earlier_count + 1 > visible_tail_count + 2
+        : pending_earlier_count + 1 > MAX_UNFOLDED_COUNT
           ? is_desc
             ? ["group", "message", "message"]
             : ["message", "group", "message"]

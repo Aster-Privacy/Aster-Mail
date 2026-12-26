@@ -162,8 +162,8 @@ afterEach(() => {
 
 describe("InboxEmailListItem attachment indicator", () => {
   it.each([
-    ["compact", "h-[calc(2.5rem+1px)]"],
-    ["comfortable", "h-[calc(3rem+1px)]"],
+    ["compact", "h-10"],
+    ["comfortable", "h-12"],
   ] as const)("holds the %s row height while previews load", (density, height) => {
     expect(render_row({}, undefined, density).classList.contains(height)).toBe(true);
     const row = render_row({}, {

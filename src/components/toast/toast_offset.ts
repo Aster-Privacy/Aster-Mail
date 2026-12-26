@@ -85,3 +85,38 @@ export function stack_clear_of_action_toast<T extends ToastPositionLayout>(
     style: is_top ? { top: edge } : { bottom: edge },
   };
 }
+
+let current_loading_box: ActionToastBox | null = null;
+const loading_box_listeners = new Set<() => void>();
+
+export function publish_loading_toast_box(box: ActionToastBox | null): void {
+  if (
+    box?.height === current_loading_box?.height &&
+    box?.edge === current_loading_box?.edge &&
+    box?.is_top === current_loading_box?.is_top
+  ) {
+    return;
+  }
+  current_loading_box = box;
+  loading_box_listeners.forEach((listener) => listener());
+}
+
+function get_loading_toast_box(): ActionToastBox | null {
+  return current_loading_box;
+}
+
+function subscribe_loading_toast_box(listener: () => void): () => void {
+  loading_box_listeners.add(listener);
+
+  return () => {
+    loading_box_listeners.delete(listener);
+  };
+}
+
+export function use_loading_toast_box(): ActionToastBox | null {
+  return useSyncExternalStore(
+    subscribe_loading_toast_box,
+    get_loading_toast_box,
+    get_loading_toast_box,
+  );
+}

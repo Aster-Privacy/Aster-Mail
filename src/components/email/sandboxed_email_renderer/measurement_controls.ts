@@ -415,7 +415,9 @@ export function build_measurement_controls(ctx: measurement_context) {
     });
   };
 
-  const notify_document_ready = () => {
+  const notify_document_ready = (
+    hold_reveal?: (until: Promise<void>) => void,
+  ) => {
     const body = iframe.contentDocument?.body;
     const handler = on_document_ready_ref.current;
 
@@ -424,7 +426,7 @@ export function build_measurement_controls(ctx: measurement_context) {
 
     if (!body || !handler) return;
 
-    const cleanup = handler(body, force_remeasure);
+    const cleanup = handler(body, force_remeasure, hold_reveal);
 
     if (typeof cleanup === "function") {
       document_ready_cleanup_ref.current = cleanup;

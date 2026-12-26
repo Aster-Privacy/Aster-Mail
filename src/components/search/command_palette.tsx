@@ -983,7 +983,6 @@ export function CommandPalette({
                 <div
                   ref={list_ref}
                   className="max-h-[420px] overflow-y-auto border-t border-[var(--aster-floating-divider,var(--border-secondary))] p-1.5"
-                  style={{ scrollbarWidth: "thin" }}
                 >
                   {flat_commands.length === 0 ? (
                     <div className="px-6 py-8 flex flex-col items-center justify-center text-center">

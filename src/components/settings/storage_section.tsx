@@ -60,6 +60,7 @@ import { CryptoAddonTermModal } from "@/components/settings/billing/crypto_addon
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { show_toast } from "@/components/toast/simple_toast";
+import { use_cached_view, use_remember_view } from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_storage_palette } from "@/lib/storage_palette";
 import { payment_url_or_throw } from "@/lib/payment_url";
@@ -273,30 +274,45 @@ export function build_bar_segments(shares: number[]): number[] {
   return visible.map((share) => share * scale);
 }
 
+interface StorageViewSnapshot {
+  overview: StorageOverviewResponse | null;
+  available_addons: StorageAddonItem[];
+  active_addons: UserActiveAddon[];
+  promo: {
+    eligible: boolean;
+    percent_off: number;
+    duration_months: number;
+  } | null;
+  credit_balance: CreditBalanceResponse | null;
+}
+
 export function StorageSection() {
   const { t } = use_i18n();
   const storage_palette = use_storage_palette();
   const { storage_format, handle_storage_format_change } = use_storage_format();
   const on_onion = is_onion_host();
 
+  const cached_storage = use_cached_view<StorageViewSnapshot>("storage");
   const [overview, set_overview] = useState<StorageOverviewResponse | null>(
-    null,
+    () => cached_storage?.overview ?? null,
   );
   const [available_addons, set_available_addons] = useState<StorageAddonItem[]>(
-    [],
+    () => cached_storage?.available_addons ?? [],
   );
-  const [active_addons, set_active_addons] = useState<UserActiveAddon[]>([]);
-  const [promo, set_promo] = useState<{
-    eligible: boolean;
-    percent_off: number;
-    duration_months: number;
-  } | null>(null);
+  const [active_addons, set_active_addons] = useState<UserActiveAddon[]>(
+    () => cached_storage?.active_addons ?? [],
+  );
+  const [promo, set_promo] = useState<StorageViewSnapshot["promo"]>(
+    () => cached_storage?.promo ?? null,
+  );
   const [credit_balance, set_credit_balance] =
-    useState<CreditBalanceResponse | null>(null);
+    useState<CreditBalanceResponse | null>(
+      () => cached_storage?.credit_balance ?? null,
+    );
   const [selected_storage, set_selected_storage] = useState<string | null>(
     null,
   );
-  const [is_initial_load, set_is_initial_load] = useState(true);
+  const [is_initial_load, set_is_initial_load] = useState(!cached_storage);
   const [overview_load_failed, set_overview_load_failed] = useState(false);
   const [is_action_loading, set_is_action_loading] = useState(false);
   const [addon_to_cancel, set_addon_to_cancel] =
@@ -315,6 +331,23 @@ export function StorageSection() {
   const [cleanup_target, set_cleanup_target] = useState<
     "trash" | "spam" | null
   >(null);
+
+  const storage_snapshot = useMemo<StorageViewSnapshot>(
+    () => ({
+      overview,
+      available_addons,
+      active_addons,
+      promo,
+      credit_balance,
+    }),
+    [overview, available_addons, active_addons, promo, credit_balance],
+  );
+
+  use_remember_view(
+    "storage",
+    storage_snapshot,
+    !is_initial_load && !overview_load_failed,
+  );
 
   const cleanup_view = use_sticky_value(cleanup_target);
   const capacity_sources = useMemo(() => {
@@ -678,7 +711,10 @@ export function StorageSection() {
               <span className="text-[32px] font-semibold leading-9 text-txt-primary">
                 {format_bytes(total_used)}
               </span>
-              {(used_parts[1] ?? "").replace("{{total}}", format_bytes(total_limit))}
+              {(used_parts[1] ?? "").replace(
+                "{{total}}",
+                format_bytes(total_limit),
+              )}
             </p>
             <p className="mt-1.5 text-[13px] leading-5 text-txt-secondary">
               {percentage >= 75 && (

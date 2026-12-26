@@ -10366,6 +10366,18 @@ export const zh_CN = {
     shortcut_search: "搜索",
     shortcut_command_palette: "命令面板",
     shortcut_show_shortcuts: "显示快捷键",
+    shortcut_section_writing: "撰写时",
+    shortcut_focus_to: "转到“收件人”栏",
+    shortcut_focus_from: "转到“发件人”栏",
+    shortcut_focus_subject: "转到主题",
+    shortcut_add_cc: "添加抄送收件人",
+    shortcut_add_bcc: "添加密送收件人",
+    shortcut_next_field: "下一个字段",
+    shortcut_previous_field: "上一个字段",
+    shortcut_indent: "增加缩进",
+    shortcut_outdent: "减少缩进",
+    shortcut_paste_plain: "粘贴为纯文本",
+    shortcut_redo: "重做",
     important: "重要",
     sent_by_me: "我发送的",
     most_recent: "最近的",
@@ -11699,6 +11711,8 @@ export const zh_CN = {
     rate_limit: "操作过于频繁。请稍候再试。",
     invalid_credentials:
       "邮箱或密码错误。请重试，或前往 astermail.org/reset 重置密码。",
+    invalid_credentials_new_domain:
+      "邮箱或密码错误。如果你尚未切换到 @aster.me，请使用你的 @astermail.org 或 @aster.cx 地址登录。",
     session_expired:
       "您的会话已结束。请重新登录以继续。您的数据和草稿已保存在服务器上。",
     try_again: "请重试。",

@@ -26,7 +26,10 @@ import {
   type ToastPosition,
 } from "@aster/ui";
 
-import { use_preferences } from "@/contexts/preferences_context";
+import {
+  use_preferences,
+  use_preferences_optional,
+} from "@/contexts/preferences_context";
 
 export {
   TOAST_POSITION_LAYOUT,
@@ -57,4 +60,13 @@ export function use_toast_position(
     ...resolved,
     layout: { ...resolved.layout, anchor: TOAST_FRAME_ANCHOR },
   };
+}
+
+export function use_popup_placement(): ResolvedToastPosition {
+  const context = use_preferences_optional();
+  const position = center_toast_position(
+    resolve_toast_position(context?.preferences.toast_position),
+  );
+
+  return resolve_toast_layout(position);
 }

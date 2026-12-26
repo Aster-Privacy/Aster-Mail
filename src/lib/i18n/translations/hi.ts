@@ -11417,6 +11417,18 @@ export const hi = {
     shortcut_search: "खोजें",
     shortcut_command_palette: "कमांड पैलेट",
     shortcut_show_shortcuts: "शॉर्टकट दिखाएं",
+    shortcut_section_writing: "लिखते समय",
+    shortcut_focus_to: "प्रति फ़ील्ड पर जाएँ",
+    shortcut_focus_from: "प्रेषक फ़ील्ड पर जाएँ",
+    shortcut_focus_subject: "विषय पर जाएँ",
+    shortcut_add_cc: "Cc प्राप्तकर्ता जोड़ें",
+    shortcut_add_bcc: "Bcc प्राप्तकर्ता जोड़ें",
+    shortcut_next_field: "अगला फ़ील्ड",
+    shortcut_previous_field: "पिछला फ़ील्ड",
+    shortcut_indent: "इंडेंट बढ़ाएँ",
+    shortcut_outdent: "इंडेंट घटाएँ",
+    shortcut_paste_plain: "सादे टेक्स्ट के रूप में चिपकाएँ",
+    shortcut_redo: "फिर से करें",
     important: "ज़रूरी",
     sent_by_me: "मेरे भेजे हुए",
     most_recent: "सबसे नए",
@@ -12549,6 +12561,8 @@ export const hi = {
       "साइन इन की बहुत ज़्यादा कोशिशें विफल हुई हैं। {{time}} इंतज़ार करें और फिर से कोशिश करें। आपका खाता लॉक नहीं हुआ है।",
     invalid_credentials:
       "ईमेल या पासवर्ड गलत है। फिर से कोशिश करें, या astermail.org/reset पर अपना पासवर्ड रीसेट करें।",
+    invalid_credentials_new_domain:
+      "ईमेल या पासवर्ड गलत है। अगर आपने अभी तक @aster.me पर स्विच नहीं किया है, तो अपने @astermail.org या @aster.cx पते से साइन इन करें।",
     session_expired:
       "आपका सेशन खत्म हो गया है। जारी रखने के लिए दोबारा साइन इन करें। आपका डेटा और ड्राफ़्ट सर्वर पर सहेजे गए हैं।",
     try_again: "फिर से कोशिश करें।",

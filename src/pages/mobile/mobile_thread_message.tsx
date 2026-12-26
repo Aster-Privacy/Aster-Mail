@@ -67,8 +67,10 @@ import {
   resolve_remote_content_preferences,
 } from "@/lib/remote_content_policy";
 import { get_image_proxy_url } from "@/lib/image_proxy";
+import { MessageBodySkeleton } from "@/components/email/message_body_skeleton";
 import { MobileAttachmentRow } from "@/components/mobile/mobile_attachment_row";
-import { use_thread_message_attachments } from "@/pages/mobile/use_thread_message_attachments";
+import { MobileAttachmentLoadState } from "@/pages/mobile/mobile_attachment_load_state";
+import { use_thread_message_attachment_state } from "@/pages/mobile/use_thread_message_attachments";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { stored_attachment_encryption } from "@/components/email/attachment_list/encryption_state";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
@@ -561,7 +563,11 @@ function MobileThreadMessageContent({
   const [downloading_attachment_id, set_downloading_attachment_id] = useState<
     string | null
   >(null);
-  const attachments = use_thread_message_attachments(
+  const {
+    attachments,
+    load: attachment_load,
+    retry: retry_attachments,
+  } = use_thread_message_attachment_state(
     message.id,
     message.is_sending !== true,
     t("common.encrypted_attachment"),
@@ -644,6 +650,12 @@ function MobileThreadMessageContent({
       message.item_type !== "draft" &&
       phishing_checked &&
       phishing_level === "safe",
+    awaiting_safety_check:
+      translation_enabled &&
+      !is_ratchet_undecryptable &&
+      message.is_spam !== true &&
+      message.item_type !== "draft" &&
+      !phishing_checked,
   });
 
   useEffect(() => {
@@ -873,13 +885,12 @@ function MobileThreadMessageContent({
               />
             </div>
             {is_sanitize_pending ? (
-              <div
-                aria-hidden="true"
-                style={{
-                  height: pending_body_height
+              <MessageBodySkeleton
+                height={
+                  pending_body_height
                     ? `${pending_body_height}px`
-                    : UNMEASURED_PLACEHOLDER_HEIGHT,
-                }}
+                    : UNMEASURED_PLACEHOLDER_HEIGHT
+                }
               />
             ) : (
               <SandboxedEmailRenderer
@@ -899,6 +910,12 @@ function MobileThreadMessageContent({
           </>
         )}
       </div>
+
+      <MobileAttachmentLoadState
+        count={message.attachment_count ?? 0}
+        load={attachment_load}
+        on_retry={retry_attachments}
+      />
 
       {attachments.length > 0 && (
         <div className="space-y-2 px-4 pb-3">

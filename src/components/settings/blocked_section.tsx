@@ -38,6 +38,7 @@ import {
 } from "@aster/ui";
 
 import { safe_sender_name } from "@/lib/sender_trust_store";
+import { use_cached_view, use_remember_view } from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_shift_range_select } from "@/lib/use_shift_range_select";
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
@@ -60,12 +61,21 @@ import { SearchField } from "@/components/ui/search_field";
 
 export function BlockedSection() {
   const { t } = use_i18n();
+  const cached_list =
+    use_cached_view<DecryptedBlockedSender[]>("blocked_senders");
   const [blocked_senders, set_blocked_senders] = useState<
     DecryptedBlockedSender[]
-  >([]);
+  >(() => cached_list ?? []);
   const [selected_ids, set_selected_ids] = useState<Set<string>>(new Set());
-  const [is_loading, set_is_loading] = useState(true);
+  const [is_loading, set_is_loading] = useState(!cached_list);
   const [load_error, set_load_error] = useState(false);
+
+  use_remember_view(
+    "blocked_senders",
+    blocked_senders,
+    !is_loading && !load_error,
+  );
+
   const [is_unblocking, set_is_unblocking] = useState(false);
   const [search_query, set_search_query] = useState("");
   const [is_adding, set_is_adding] = useState(false);

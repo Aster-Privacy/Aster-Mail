@@ -29,6 +29,7 @@ import { ForwardHeader } from "@/components/modals/forward/forward_header";
 import { ForwardBody } from "@/components/modals/forward/forward_body";
 import { ConfirmModal } from "@/components/email/inbox/inbox_confirmation_dialog";
 import { is_valid_email } from "@/components/compose/compose_shared";
+import { handle_composer_key } from "@/lib/composer_keys";
 import { use_mail_drop_attach } from "@/components/compose/use_forward_as_attachment";
 
 interface ForwardModalProps {
@@ -132,6 +133,8 @@ export function ForwardModal({
               duration: modal.reduce_motion ? 0 : 0.25,
               ease: [0.32, 0.72, 0, 1],
             }}
+            data-compose-root=""
+            onKeyDown={handle_composer_key}
             onDragOver={(e) => {
               e.preventDefault();
               e.stopPropagation();

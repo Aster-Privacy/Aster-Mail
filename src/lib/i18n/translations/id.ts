@@ -8505,6 +8505,8 @@ export const id: Translations = {
       "Terlalu banyak percobaan masuk yang gagal. Tunggu {{time}}, lalu coba lagi. Akun Anda tidak dikunci.",
     invalid_credentials:
       "Email atau kata sandi salah. Coba lagi atau atur ulang kata sandi di astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "Email atau kata sandi salah. Jika Anda belum beralih ke @aster.me, masuk dengan alamat @astermail.org atau @aster.cx Anda.",
     session_expired:
       "Sesi Anda telah berakhir. Masuk lagi untuk melanjutkan. Data dan draf Anda tersimpan di server.",
     try_again: "Coba lagi.",
@@ -10911,6 +10913,18 @@ export const id: Translations = {
     shortcut_search: "Cari",
     shortcut_command_palette: "Palet perintah",
     shortcut_show_shortcuts: "Tampilkan pintasan",
+    shortcut_section_writing: "Saat menulis",
+    shortcut_focus_to: "Buka kolom Kepada",
+    shortcut_focus_from: "Buka kolom Dari",
+    shortcut_focus_subject: "Buka subjek",
+    shortcut_add_cc: "Tambahkan penerima Cc",
+    shortcut_add_bcc: "Tambahkan penerima Bcc",
+    shortcut_next_field: "Kolom berikutnya",
+    shortcut_previous_field: "Kolom sebelumnya",
+    shortcut_indent: "Tambah indentasi",
+    shortcut_outdent: "Kurangi indentasi",
+    shortcut_paste_plain: "Tempel sebagai teks biasa",
+    shortcut_redo: "Ulangi",
     important: "Penting",
     sent_by_me: "Dikirim oleh saya",
     most_recent: "Paling baru",

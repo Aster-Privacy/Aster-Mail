@@ -27,6 +27,7 @@ import {
   peek_preloaded_email,
 } from "@/components/email/hooks/preload_cache_store";
 import { prefetch_mail_item } from "@/services/api/mail";
+import { prime_item_reactions } from "@/services/reaction_preload";
 
 export const PRESS_TAP_SLOP_PX = 10;
 export const PRESS_TAP_MAX_MS = 500;
@@ -56,7 +57,7 @@ export function prefetch_item_on_press(
     return false;
   }
 
-  prefetch_mail_item(email_id);
+  prefetch_mail_item(email_id, prime_item_reactions);
 
   return true;
 }

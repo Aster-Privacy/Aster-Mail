@@ -50,6 +50,7 @@ import { EmailInbox } from "@/components/email/email_inbox";
 import { SenderDetailHeader } from "@/components/subscriptions/sender_detail_header";
 import { UpgradeGate } from "@/components/common/upgrade_gate";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import { set_pending_settings_anchor } from "@/lib/settings_anchor";
 import { read_settings_navigation } from "@/lib/settings_links";
 import { QuickSettingsPanel } from "@/components/settings/quick_settings_panel";
@@ -69,6 +70,12 @@ const SettingsContent = lazy_preloadable(() =>
 );
 
 function SettingsFallback() {
+  const spinner_visible = use_delayed_flag(true);
+
+  if (!spinner_visible) {
+    return <div aria-busy="true" className="min-h-0 w-full flex-1" />;
+  }
+
   return (
     <div className="flex h-full min-h-0 w-full flex-1 items-center justify-center">
       <Spinner className="h-6 w-6 text-txt-tertiary" size="lg" />
@@ -349,6 +356,7 @@ export default function IndexPage() {
       void SearchResultsPage.preload();
       void ContactsContent.preload();
       void SubscriptionsContent.preload();
+      void NewSendersContent.preload();
     };
 
     if (typeof requestIdleCallback === "function") {

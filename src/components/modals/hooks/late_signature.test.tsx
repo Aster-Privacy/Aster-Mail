@@ -107,6 +107,7 @@ vi.mock("@/contexts/auth_context", () => ({ use_auth: () => stable.auth }));
 
 vi.mock("@/contexts/preferences_context", () => ({
   use_preferences: () => ({ preferences: stable.preferences }),
+  use_preferences_optional: () => ({ preferences: stable.preferences }),
 }));
 
 vi.mock("@/contexts/signatures_context", () => ({
@@ -247,7 +248,8 @@ vi.mock("@/services/send_queue", () => ({
   get_undo_send_delay_ms: () => 10_000,
 }));
 
-vi.mock("@/hooks/mail_events", () => ({
+vi.mock("@/hooks/mail_events", async (import_original) => ({
+  ...(await import_original<typeof import("@/hooks/mail_events")>()),
   emit_email_sent: vi.fn(),
   emit_scheduled_changed: vi.fn(),
 }));

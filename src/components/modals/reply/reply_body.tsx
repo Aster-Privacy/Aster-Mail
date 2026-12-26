@@ -230,6 +230,7 @@ export function ReplyBody({
                   if (
                     e["key"] === "Enter" &&
                     (e.metaKey || e.ctrlKey) &&
+                    !e.shiftKey &&
                     can_send
                   ) {
                     e.preventDefault();

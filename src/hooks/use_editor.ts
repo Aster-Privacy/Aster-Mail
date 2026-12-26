@@ -82,6 +82,25 @@ export type {
 
 const INPUT_SERIALIZE_DELAY_MS = 150;
 const handled_shortcut_events = new WeakSet<KeyboardEvent>();
+const PLAIN_PASTE_WINDOW_MS = 1000;
+
+function indent_list_item(editor: HTMLElement, outdent: boolean): boolean {
+  const anchor = window.getSelection()?.anchorNode;
+  const element = anchor instanceof Element ? anchor : anchor?.parentElement;
+  const item = element?.closest("li");
+
+  if (!item || !editor.contains(item)) return false;
+
+  const can_move = outdent
+    ? !!item.parentElement?.parentElement?.closest("ul, ol")
+    : !!item.previousElementSibling;
+
+  if (!can_move) return false;
+
+  document.execCommand(outdent ? "outdent" : "indent", false);
+
+  return true;
+}
 
 export function use_editor({
   editor_ref,
@@ -133,6 +152,7 @@ export function use_editor({
     [on_change, is_plain_text_mode],
   );
 
+  const plain_paste_requested_ref = useRef(0);
   const serialize_editor_ref = useRef(serialize_editor);
   const is_plain_text_mode_ref = useRef(is_plain_text_mode);
 
@@ -321,7 +341,12 @@ export function use_editor({
         handle_input();
       };
 
-      if (is_plain_text_mode || !enable_rich_paste) {
+      const wants_plain_paste =
+        Date.now() - plain_paste_requested_ref.current < PLAIN_PASTE_WINDOW_MS;
+
+      plain_paste_requested_ref.current = 0;
+
+      if (is_plain_text_mode || !enable_rich_paste || wants_plain_paste) {
         insert_plain_text(e.clipboardData.getData("text/plain"));
 
         return;
@@ -778,6 +803,17 @@ export function use_editor({
         leave_link_at_caret(editor);
       }
 
+      if (e.key === "Tab" && !mod && !e.altKey && !e.defaultPrevented) {
+        if (is_plain_text_mode) return;
+        if (!indent_list_item(editor, e.shiftKey)) return;
+
+        e.preventDefault();
+        handle_input();
+        requestAnimationFrame(fmt.check_active_formats);
+
+        return;
+      }
+
       if (!mod || handled_shortcut_events.has(e)) return;
 
       handled_shortcut_events.add(e);
@@ -792,6 +828,34 @@ export function use_editor({
         ) {
           e.preventDefault();
         }
+
+        return;
+      }
+
+      if (e.shiftKey && key === "v") {
+        plain_paste_requested_ref.current = Date.now();
+
+        return;
+      }
+
+      if (
+        !e.shiftKey &&
+        (e.code === "BracketRight" || e.code === "BracketLeft")
+      ) {
+        e.preventDefault();
+        document.execCommand(
+          e.code === "BracketRight" ? "indent" : "outdent",
+          false,
+        );
+        handle_input();
+        requestAnimationFrame(fmt.check_active_formats);
+
+        return;
+      }
+
+      if (!e.shiftKey && e.code === "Backslash") {
+        e.preventDefault();
+        fmt.remove_formatting();
 
         return;
       }
@@ -864,6 +928,7 @@ export function use_editor({
     fmt.toggle_italic,
     fmt.toggle_underline,
     fmt.toggle_strikethrough,
+    fmt.remove_formatting,
   ]);
 
   return {

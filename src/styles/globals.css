@@ -6,6 +6,8 @@
 @import "./account_chrome.css";
 @import "./spinner.css";
 @import "./settings.css";
+@import "./scrollbars.css";
+@import "./ui_tokens.css";
 @source "../../node_modules/@aster/ui/dist/index.js";
 
 @custom-variant dark (&:is(.dark *));
@@ -1455,7 +1457,6 @@
   --thread-content-bg: #0a0a0a;
   --mail_row_selected_mix: 22%;
   --mail_row_selected_hover_mix: 28%;
-  --mail_row_selected_edge_mix: 38%;
 }
 
 .dark.theme-black .aster_btn_secondary {
@@ -2403,34 +2404,6 @@ button.press_scale:active {
   display: none;
 }
 
-.aster_scrollbar_thin {
-  scrollbar-width: thin;
-}
-
-.aster_scrollbar_thin::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-.aster_scrollbar_thin::-webkit-scrollbar-button {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-.aster_scrollbar_thin::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.aster_scrollbar_thin::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.15);
-  border-radius: 999px;
-}
-
-.dark .aster_scrollbar_thin::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.15);
-}
-
 [contenteditable="true"] ul,
 [contenteditable="true"] ol {
   margin: 0.5rem 0;
@@ -2810,32 +2783,6 @@ button.press_scale:active {
   background-color: color-mix(in srgb, var(--cal_color) 72%, transparent);
   border-radius: var(--calendar_event_radius, 6px);
   box-shadow: 0 0 0 1px var(--bg-primary);
-}
-
-.calendar_panel_scroll {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--text-primary) 18%, transparent)
-    transparent;
-}
-
-.calendar_panel_scroll::-webkit-scrollbar {
-  width: 8px;
-}
-
-.calendar_panel_scroll::-webkit-scrollbar-button {
-  display: none;
-  height: 0;
-}
-
-.calendar_panel_scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.calendar_panel_scroll::-webkit-scrollbar-thumb {
-  background-color: color-mix(in srgb, var(--text-primary) 18%, transparent);
-  border: 2px solid transparent;
-  border-radius: 999px;
-  background-clip: content-box;
 }
 
 .calendar_panel_gridline {
@@ -3278,7 +3225,6 @@ button.press_scale:active {
   max-height: 104px;
   overflow-y: auto;
   padding: 2px 16px 10px;
-  scrollbar-width: thin;
 }
 
 .contact_chip {
@@ -3741,7 +3687,7 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
 }
 
 .mail_date_group_header[aria-expanded="false"] {
-  box-shadow: inset 0 -1px var(--border-secondary);
+  border-bottom: 1px solid var(--mail_row_divider);
 }
 
 .mail_date_group_header:hover,
@@ -3768,6 +3714,22 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
     #000 calc(100% - var(--row_fade, -24px) - 24px),
     transparent calc(100% - var(--row_fade, -24px))
   );
+}
+
+.mail_row {
+  --mail_row_cover: var(
+    --bg-hover,
+    var(--bg-secondary, var(--bg-primary))
+  );
+}
+
+.mail_row.mail_row_selected {
+  --mail_row_cover: var(--mail_row_selected_bg);
+}
+
+.mail_row div.mail_row_actions,
+.mail_row button.mail_row_actions {
+  background-color: var(--mail_row_cover);
 }
 
 button.mail_row_actions:hover {
@@ -3840,49 +3802,21 @@ button.mail_row_actions:hover {
   --icon-muted: var(--text-muted);
 }
 
+:root {
+  --mail_row_divider: var(--border-secondary);
+}
+
+.mail_row,
+.mail_date_group_header {
+  background-clip: padding-box;
+}
+
+.mail_row:not(.border-t-transparent) {
+  border-top-color: var(--mail_row_divider);
+}
+
 .mail_row {
-  --mail_row_selected_edge: color-mix(
-    in srgb,
-    var(--accent-color, #3b82f6) var(--mail_row_selected_edge_mix, 48%),
-    var(--bg-primary, #ffffff)
-  );
-}
-
-.dark .mail_row {
-  --mail_row_selected_edge: color-mix(
-    in srgb,
-    var(--accent-color, #3b82f6) var(--mail_row_selected_edge_mix, 68%),
-    var(--bg-primary, #121212)
-  );
-}
-
-.mail_row_selected,
-.mail_row_selected + .mail_row,
-[data-row-email-id]:has(> .mail_row_selected)
-  + [data-row-email-id]
-  > .mail_row {
-  border-top-color: var(--mail_row_selected_edge);
-}
-
-.mail_row_selected {
-  border-bottom-color: var(--mail_row_selected_edge);
-}
-
-.mail_row:not(.mail_row_selected):hover:has(
-    + .mail_row:not(.mail_row_selected)
-  ),
-[data-row-email-id]:has(
-    + [data-row-email-id] > .mail_row:not(.mail_row_selected)
-  )
-  > .mail_row:not(.mail_row_selected):hover {
-  box-shadow: inset 0 -1px 0 var(--border-secondary);
-}
-
-.mail_row:not(.mail_row_selected):hover + .mail_row:not(.mail_row_selected),
-[data-row-email-id]:has(> .mail_row:not(.mail_row_selected):hover)
-  + [data-row-email-id]
-  > .mail_row:not(.mail_row_selected) {
-  border-top-color: transparent;
+  border-bottom-color: var(--mail_row_divider);
 }
 
 html[data-input-modality="keyboard"] .mail_row:focus-visible {
@@ -4776,17 +4710,6 @@ html:not(.dark) .sender_logo_light {
   max-height: min(34dvh, 272px);
   overflow-y: auto;
   padding-inline-end: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-secondary) transparent;
-}
-
-.tag_icon_picker::-webkit-scrollbar {
-  width: 6px;
-}
-
-.tag_icon_picker::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background-color: var(--border-secondary);
 }
 
 .tag_icon_picker_cell {
@@ -5149,6 +5072,10 @@ html:not(.dark) .sender_logo_light {
   border: 1px solid var(--border-secondary);
   background-color: var(--bg-primary);
   padding: 0.5rem 0.75rem;
+}
+
+.dark .aster_search_field:not(.aster_search_open) {
+  background-color: var(--input-bg);
 }
 
 :root:not(.dark) .aster_search_field:not(.aster_search_open) {
@@ -5778,7 +5705,6 @@ html[data-input-modality="keyboard"]
 }
 
 .profile_picture_grid {
-  scrollbar-width: thin;
   border-radius: 16px;
 }
 
@@ -6431,9 +6357,6 @@ html[data-input-modality="keyboard"] .search_result_row:has(:focus-visible) {
   font-size: 12.5px;
   line-height: 1.85;
   tab-size: 2;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--text-primary) 18%, transparent)
-    transparent;
 }
 
 .bridge_cli_code,
@@ -8072,7 +7995,7 @@ svg[data-slot="icon"][stroke-width="1.5"]:is(.h-4, .w-4, .h-3\.5, .w-3\.5) {
 @keyframes app_loading_toast_in {
   from {
     opacity: 0;
-    transform: translateY(-10px) scale(0.96);
+    transform: translateY(var(--app_loading_toast_rise, -10px)) scale(0.96);
   }
   to {
     opacity: 1;
@@ -8087,8 +8010,12 @@ svg[data-slot="icon"][stroke-width="1.5"]:is(.h-4, .w-4, .h-3\.5, .w-3\.5) {
   }
   to {
     opacity: 0;
-    transform: translateY(-6px) scale(0.98);
+    transform: translateY(calc(var(--app_loading_toast_rise, -10px) * 0.6)) scale(0.98);
   }
+}
+
+.app_loading_toast[data-position="bottom"] {
+  --app_loading_toast_rise: 10px;
 }
 
 @media (prefers-reduced-motion: reduce) {

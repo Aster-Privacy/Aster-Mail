@@ -11981,6 +11981,18 @@ export const pl = {
     shortcut_search: "Szukaj",
     shortcut_command_palette: "Paleta poleceń",
     shortcut_show_shortcuts: "Pokaż skróty",
+    shortcut_section_writing: "Podczas pisania",
+    shortcut_focus_to: "Przejdź do pola Do",
+    shortcut_focus_from: "Przejdź do pola Od",
+    shortcut_focus_subject: "Przejdź do tematu",
+    shortcut_add_cc: "Dodaj odbiorców DW",
+    shortcut_add_bcc: "Dodaj odbiorców UDW",
+    shortcut_next_field: "Następne pole",
+    shortcut_previous_field: "Poprzednie pole",
+    shortcut_indent: "Zwiększ wcięcie",
+    shortcut_outdent: "Zmniejsz wcięcie",
+    shortcut_paste_plain: "Wklej jako zwykły tekst",
+    shortcut_redo: "Ponów",
     important: "Ważne",
     sent_by_me: "Wysłane przeze mnie",
     most_recent: "Najnowsze",
@@ -13463,6 +13475,8 @@ export const pl = {
     rate_limit: "Robisz to zbyt często. Odczekaj chwilę i spróbuj ponownie.",
     invalid_credentials:
       "Nieprawidłowy adres e-mail lub hasło. Spróbuj ponownie lub zresetuj hasło na astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "Nieprawidłowy adres e-mail lub hasło. Jeśli nie masz jeszcze adresu @aster.me jako głównego, zaloguj się adresem @astermail.org lub @aster.cx.",
     session_expired:
       "Sesja wygasła. Zaloguj się ponownie, aby kontynuować. Dane i wersje robocze są zapisane na serwerze.",
     try_again: "Spróbuj ponownie.",
