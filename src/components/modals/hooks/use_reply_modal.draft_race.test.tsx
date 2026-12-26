@@ -109,8 +109,17 @@ vi.mock("@/services/api/multi_drafts", () => ({
 
 vi.mock("@/services/mail_actions", () => ({
   send_reply: mocks.send_reply,
-  build_reply_recipients: (params: { original: { sender_email: string } }) => ({
-    to: [params.original.sender_email],
+  build_reply_recipients: (params: {
+    original: { sender_email: string; to?: string[] };
+    reply_all?: boolean;
+    own_addresses?: string[];
+  }) => ({
+    to: [
+      params.original.sender_email,
+      ...(params.reply_all ? (params.original.to ?? []) : []).filter(
+        (address) => !params.own_addresses?.includes(address),
+      ),
+    ],
     cc: [],
   }),
 }));
@@ -1501,12 +1510,15 @@ describe("reply modal drafts around a send", () => {
 
         const recipients = latest!.recipients;
         const inputs = latest!.inputs;
+        const element = document.createElement("div");
 
+        Object.assign(latest!.message_editor_ref, { current: element });
         await finish_loading(props);
 
         expect(latest!.recipients).toEqual(recipients);
         expect(latest!.inputs).toEqual(inputs);
-        expect(latest!.selected_sender?.email).toBe("me@astermail.org");
+        expect(latest!.selected_sender?.email).toBe("other@astermail.org");
+        expect(element.textContent).toBe("See you");
         expect(latest!.draft_id).toBe("draft_late");
         expect(latest!.attachments.map((file) => file.id)).toEqual(["file_1"]);
         expect(latest!.expiry_password).toBe("swordfish");
@@ -1515,6 +1527,24 @@ describe("reply modal drafts around a send", () => {
         );
       },
     );
+
+    it("keeps a sender chosen before it arrives", async () => {
+      const opened = base_props({ reply_from_address: "me@astermail.org" });
+      const props = addressed_props(opened);
+
+      await render_hook(opened);
+      await act(async () =>
+        latest!.set_selected_sender(
+          sender("alias_me", "me@astermail.org") as Parameters<
+            HookResult["set_selected_sender"]
+          >[0],
+        ),
+      );
+      await finish_loading(props);
+
+      expect(latest!.draft_id).toBe("draft_late");
+      expect(latest!.selected_sender?.email).toBe("me@astermail.org");
+    });
 
     it("takes no recipients or sender from a draft it does not open", async () => {
       const opened = base_props({ reply_from_address: "me@astermail.org" });
@@ -1564,14 +1594,15 @@ describe("reply modal drafts around a send", () => {
         });
       });
 
-      const recipients = latest!.recipients;
+      expect(latest!.recipients.to).toContain("team@astermail.org");
 
       mocks.sender_state.options = [
         sender("alias_team", "team@astermail.org"),
       ];
       await render_hook({ ...opened });
 
-      expect(latest!.recipients).toEqual(recipients);
+      expect(latest!.recipients.to).toContain("dana@example.com");
+      expect(latest!.recipients.to).toContain("bob@example.com");
     });
   });
 

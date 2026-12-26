@@ -960,9 +960,12 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   const restore_draft_record = useCallback(
     (
       matching_draft: UseReplyModalProps["existing_draft"],
-      keeps_addresses = false,
+      keeps_recipients = false,
     ) => {
-      set_adopted_draft(keeps_addresses ? null : (matching_draft ?? null));
+      set_adopted_draft(matching_draft ?? null);
+      if (keeps_recipients && matching_draft) {
+        draft_seeded_ref.current = matching_draft.id;
+      }
       const restored_files = restore_draft_attachments(
         matching_draft?.content.attachments ?? [],
         strip_photos_ref.current,
