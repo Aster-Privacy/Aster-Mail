@@ -20,7 +20,7 @@
 //
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 interface DirectoryEntry {
   bundle: Record<string, unknown>;
@@ -258,6 +258,7 @@ import {
 } from "@/services/crypto/ratchet_manager";
 import { mail_item_provenance } from "@/services/calendar/invite_store";
 import { flush_bootstrap_replay } from "@/services/crypto/bootstrap_replay_sync";
+import { fetch_from_escrow } from "@/services/crypto/message_escrow";
 import {
   authenticate_sender_identity,
   clear_sender_identity_authentication_cache,
@@ -551,6 +552,112 @@ describe("sender trust for ratchet mail", () => {
         parse_ratchet_envelope(envelope)!.recipients[RECIPIENT].x3dh_v,
     };
   }
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  const BEFORE_CUTOFF = "2027-01-14T23:59:59.999Z";
+  const AT_CUTOFF = "2027-01-15T00:00:00Z";
+  const AFTER_CUTOFF = "2027-05-01T00:00:00Z";
+
+  function set_now(now: string) {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(now));
+  }
+
+  async function receive_first({
+    now = BEFORE_CUTOFF,
+    required = true,
+    committed = false,
+  } = {}) {
+    set_now(now);
+
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault);
+    publish("davidw", sender_vault);
+    restore(new Map());
+
+    const envelope = JSON.parse(await send("first", sender_vault));
+    const data = envelope.recipients[RECIPIENT];
+
+    expect(typeof data.kc).toBe("string");
+    if (!committed) delete data.kc;
+
+    restore(new Map());
+    if (required) vi.stubEnv("VITE_REQUIRE_RATCHET_KEY_COMMITMENT", "1");
+    await confirm_sender(receiver_vault, sender_vault);
+
+    const open = () => receive(JSON.stringify(envelope), receiver_vault, "m1");
+
+    return { open, plaintext: await open() };
+  }
+
+  it("shows a message without a commitment as unverified before the cutoff", async () => {
+    const { open, plaintext } = await receive_first();
+
+    expect(plaintext).toBe("first");
+    expect(get_message_sender_identity("m1")).toBe("unverified");
+    expect(is_trusted_ratchet_plaintext("first")).toBe(false);
+
+    expect(await open()).toBe("first");
+    expect(get_message_sender_identity("m1")).toBe("unverified");
+  });
+
+  it.each([AT_CUTOFF, AFTER_CUTOFF])(
+    "refuses a message without a commitment at %s",
+    async (now) => {
+      await expect(receive_first({ now })).rejects.toThrow(
+        "Ratchet key commitment mismatch",
+      );
+    },
+  );
+
+  it("verifies a committed message after the cutoff", async () => {
+    const { plaintext } = await receive_first({
+      now: AFTER_CUTOFF,
+      committed: true,
+    });
+
+    expect(plaintext).toBe("first");
+    expect(get_message_sender_identity("m1")).toBe("verified");
+  });
+
+  it("opens the cached copy of earlier mail as unverified after the cutoff", async () => {
+    const { open } = await receive_first();
+
+    set_now(AFTER_CUTOFF);
+
+    expect(await open()).toBe("first");
+    expect(get_message_sender_identity("m1")).toBe("unverified");
+    expect(is_trusted_ratchet_plaintext("first")).toBe(false);
+  });
+
+  it("opens the escrow copy of earlier mail as unverified after the cutoff", async () => {
+    vi.mocked(fetch_from_escrow).mockResolvedValueOnce({
+      plaintext: "first",
+    } as Awaited<ReturnType<typeof fetch_from_escrow>>);
+
+    const { plaintext } = await receive_first({ now: AFTER_CUTOFF });
+
+    expect(plaintext).toBe("first");
+    expect(get_message_sender_identity("m1")).toBe("unverified");
+    expect(is_trusted_ratchet_plaintext("first")).toBe(false);
+  });
+
+  it("ignores the date while commitments are optional", async () => {
+    const { plaintext } = await receive_first({
+      now: AFTER_CUTOFF,
+      required: false,
+    });
+
+    expect(plaintext).toBe("first");
+    expect(get_message_sender_identity("m1")).toBe("verified");
+    expect(is_trusted_ratchet_plaintext("first")).toBe(true);
+  });
 
   it("shows a first contact as a new sender without trusting it", async () => {
     const { first_status, first_trusted } = await establish();

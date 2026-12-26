@@ -108,6 +108,7 @@ interface EncryptedMessage {
   ciphertext: string;
   nonce: string;
   kc?: string;
+  uncommitted_allowed?: boolean;
 }
 
 function header_ad(
@@ -671,7 +672,8 @@ export class DoubleRatchet {
       message_key,
       ad,
       (message.header.v ?? 1) >= HEADER_VERSION_BOUND,
-      (message.header.v ?? 1) >= HEADER_VERSION_COMMITTED,
+      (message.header.v ?? 1) >= HEADER_VERSION_COMMITTED &&
+        !message.uncommitted_allowed,
       message.kc,
     );
 
@@ -768,7 +770,8 @@ export class DoubleRatchet {
         this.state.header_bound === true ||
           (message.header.v ?? 1) >= HEADER_VERSION_BOUND,
         this.state.key_committed === true ||
-          (message.header.v ?? 1) >= HEADER_VERSION_COMMITTED,
+          ((message.header.v ?? 1) >= HEADER_VERSION_COMMITTED &&
+            !message.uncommitted_allowed),
         message.kc,
       );
       work.chain_key_recv = array_to_base64(new_chain_key);
@@ -838,7 +841,8 @@ export class DoubleRatchet {
         state.header_bound === true ||
           (message.header.v ?? 1) >= HEADER_VERSION_BOUND,
         state.key_committed === true ||
-          (message.header.v ?? 1) >= HEADER_VERSION_COMMITTED,
+          ((message.header.v ?? 1) >= HEADER_VERSION_COMMITTED &&
+            !message.uncommitted_allowed),
         message.kc,
       );
     } catch {

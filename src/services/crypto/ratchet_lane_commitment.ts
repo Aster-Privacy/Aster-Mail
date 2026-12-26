@@ -31,12 +31,20 @@ export type LaneCommitment =
 
 export async function lane_commitment(
   sender_email: string,
-  lane: { binding: RecoveryLaneBinding; committed: boolean },
+  lane: {
+    binding: RecoveryLaneBinding;
+    committed: boolean;
+    uncommitted_allowed?: boolean;
+  },
   session_committed: boolean,
 ): Promise<LaneCommitment> {
   if (lane.committed) return "committed";
 
-  if (lane.binding === "transcript" && is_ratchet_key_commitment_required()) {
+  if (
+    lane.binding === "transcript" &&
+    !lane.uncommitted_allowed &&
+    is_ratchet_key_commitment_required()
+  ) {
     return "refused";
   }
 
