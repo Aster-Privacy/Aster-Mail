@@ -241,7 +241,7 @@ export async function owned_entry_keys(
     kem_identity_key ? [kem_identity_key] : [],
   );
 
-  if (standing !== "bound") {
+  if (standing === "unbound") {
     return { current: null, entries: [], unproven: [current, ...listed_keys] };
   }
 

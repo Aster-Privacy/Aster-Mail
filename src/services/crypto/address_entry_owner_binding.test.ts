@@ -335,9 +335,12 @@ describe("address entry owner binding", () => {
       expect(
         await owned_entry_keys(ADDRESS, "shop", entry, [], LISTED),
       ).toEqual({
-        current: null,
-        entries: [],
-        unproven: [ENTRY.kem_identity_key, ENTRY.kem_identity_key, OLD_KEY],
+        current: ENTRY.kem_identity_key,
+        entries: LISTED.map((item) => ({
+          ...item,
+          kem_identity_key: ENTRY.kem_identity_key,
+        })),
+        unproven: [OLD_KEY],
       });
     });
 

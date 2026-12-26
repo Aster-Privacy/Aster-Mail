@@ -208,16 +208,14 @@ describe.each([true, false])(
       );
     });
 
-    it("leaves an entry signed by a key other than the saved one unverified and unpublished", async () => {
+    it("lists an entry signed by a key other than the saved one and leaves saving to the saved key check", async () => {
       h.valid = true;
       h.pin_status = "changed";
 
       expect(await sender_key_standing(SENDER, SCOPED_KEY, SENT_AT)).toBe(
-        "unavailable",
+        "current",
       );
-      expect(await is_sender_identity_published(SENDER, SCOPED_KEY)).toBe(
-        false,
-      );
+      expect(await is_sender_identity_published(SENDER, SCOPED_KEY)).toBe(true);
     });
 
     it("keeps the entry key current and other keys unfinished when the entry history lookup fails", async () => {

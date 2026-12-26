@@ -253,6 +253,7 @@ import {
   ensure_address_entry,
 } from "@/services/crypto/address_identity_directory";
 import {
+  account_key_set,
   clear_address_key_set_cache,
   sign_address_entry,
   type SignedAddressEntry,
@@ -527,6 +528,7 @@ async function read(
   sender_email: string,
   envelope: Envelope,
   message_id: string,
+  sent_at?: number,
 ): Promise<string | null> {
   return as_party(reader_store, async () => {
     h.vault = reader_vault;
@@ -538,6 +540,7 @@ async function read(
         envelope,
         reader_vault,
         message_id,
+        sent_at,
       );
     } catch {
       return null;
@@ -1733,6 +1736,70 @@ describe("mail after a sender moves to a new primary address", () => {
       expect(await read_from_new(restarted, "m-2")).toBe("second");
       expect(get_message_sender_identity("m-2")).toBe("verified");
       expect(await session_key()).toBe(key);
+    });
+
+    it("keeps late mail under the remembered old key verified after the account key changes", async () => {
+      const old_key = entry_identity.identity_public;
+
+      await serve_bound_entry(NEW_EMAIL, mover.vault);
+      forget_lookups();
+      expect(
+        await as_reader(() =>
+          trust_recipient_keys(
+            NEW_EMAIL,
+            old_key,
+            mover.public_key,
+            null,
+            true,
+            true,
+          ),
+        ),
+      ).toBe("trusted");
+      expect(
+        await read_from_new(await send_from_new("first", entry_identity), "m-1"),
+      ).toBe("first");
+      expect(await session_key()).toBe(old_key);
+
+      sender_store.clear();
+
+      const late = await send_from_new("late", entry_identity);
+
+      serve_account_owner(NEW_EMAIL, other);
+      await serve_bound_entry(NEW_EMAIL, {
+        ...other.vault,
+        ratchet_previous_keys: [account_key_set(mover.vault)!],
+      });
+      h.routes.set(history_lookup(NEW_EMAIL, true), {
+        user_id: "owner",
+        entries: [
+          {
+            kem_identity_key: other_identity.identity_public,
+            first_published_at: "2026-12-01T00:00:00Z",
+            last_published_at: "2026-12-01T00:00:00Z",
+          },
+          {
+            kem_identity_key: old_key,
+            first_published_at: "2026-11-12T00:00:00Z",
+            last_published_at: "2026-11-12T00:00:00Z",
+          },
+        ],
+        history_complete: true,
+        address_scoped: true,
+      });
+      forget_lookups();
+
+      expect(
+        await read(
+          reader_vault,
+          SUPPORT_EMAIL,
+          NEW_EMAIL,
+          late,
+          "m-2",
+          Date.parse("2026-11-20T00:00:00Z"),
+        ),
+      ).toBe("late");
+      expect(get_message_sender_identity("m-2")).toBe("verified");
+      expect(await session_key()).toBe(old_key);
     });
 
     it("never saves the key of an unsigned entry served with a new account key", async () => {
