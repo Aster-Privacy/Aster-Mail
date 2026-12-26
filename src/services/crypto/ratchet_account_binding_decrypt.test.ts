@@ -1737,8 +1737,7 @@ describe("decrypting an older start after an account bound opening", () => {
     expect(await restore_handshake_downgrade(SENDER)).toBe(false);
   });
 
-  it("stores the notice once a start without its post-quantum part opens", async () => {
-    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+  async function start_without_post_quantum(receiver_vault: EncryptedVault) {
     const sender_vault = make_vault((await generate_ratchet_keys())!);
 
     await publish("hello", receiver_vault, true);
@@ -1764,6 +1763,15 @@ describe("decrypting an older start after an account bound opening", () => {
 
     restore(new Map());
     clear_prekey_consumed_memory();
+
+    return { sender_vault, envelope };
+  }
+
+  it("stores the notice once a start without its post-quantum part opens", async () => {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const { sender_vault, envelope } =
+      await start_without_post_quantum(receiver_vault);
+
     h.vault = receiver_vault;
     await remember_post_quantum(sender_vault);
 
@@ -1772,6 +1780,80 @@ describe("decrypting an older start after an account bound opening", () => {
     );
     clear_ratchet_verification_status();
     expect(await restore_handshake_downgrade(SENDER)).toBe(true);
+  });
+
+  function without_post_quantum(vault: EncryptedVault): EncryptedVault {
+    return {
+      ...vault,
+      ratchet_pq_identity_key: undefined,
+      ratchet_pq_identity_public: undefined,
+      ratchet_pq_identity_seed: undefined,
+    };
+  }
+
+  async function open_with_previous_classical_keys(
+    current: EncryptedVault,
+    message_id: string,
+    post_quantum_known: boolean,
+  ) {
+    const previous = without_post_quantum(
+      make_vault((await generate_ratchet_keys())!),
+    );
+    const { sender_vault, envelope } =
+      await start_without_post_quantum(previous);
+    const receiver_vault = {
+      ...current,
+      ratchet_previous_keys: [previous],
+    } as unknown as EncryptedVault;
+
+    h.vault = receiver_vault;
+    await check_and_pin_identity(
+      SENDER,
+      sender_vault.ratchet_identity_public!,
+      true,
+      false,
+      false,
+      4,
+    );
+    if (post_quantum_known) await remember_post_quantum(sender_vault);
+
+    expect(await receive(envelope, receiver_vault, message_id, 2000)).toBe(
+      "first",
+    );
+    clear_ratchet_verification_status();
+  }
+
+  it("marks a start without its post-quantum part as weak when only the current keys have one", async () => {
+    await open_with_previous_classical_keys(
+      make_vault((await generate_ratchet_keys())!),
+      "previous-pq-1",
+      true,
+    );
+
+    expect(saved_weak_bootstrap()).toEqual([true]);
+    expect(await restore_handshake_downgrade(SENDER)).toBe(true);
+  });
+
+  it("stores no notice for a weak start when the sender was never seen with post-quantum keys", async () => {
+    await open_with_previous_classical_keys(
+      make_vault((await generate_ratchet_keys())!),
+      "previous-pq-2",
+      false,
+    );
+
+    expect(saved_weak_bootstrap()).toEqual([true]);
+    expect(await restore_handshake_downgrade(SENDER)).toBe(false);
+  });
+
+  it("leaves a classical start unmarked when neither key set has a post-quantum key", async () => {
+    await open_with_previous_classical_keys(
+      without_post_quantum(make_vault((await generate_ratchet_keys())!)),
+      "previous-pq-3",
+      false,
+    );
+
+    expect(saved_weak_bootstrap()).toEqual([false]);
+    expect(await restore_handshake_downgrade(SENDER)).toBe(false);
   });
 });
 
