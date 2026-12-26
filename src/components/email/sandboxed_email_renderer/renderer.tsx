@@ -43,6 +43,7 @@ import {
   BODY_PADDING,
   CONTENT_READY_FALLBACK_MS,
   MAX_FRAME_RESTORES,
+  REVEAL_HOLD_CAP_MS,
   SETTLE_REMEASURE_DELAYS_MS,
   LOADING_NOTICE_DELAY_MS,
   UNMEASURED_PLACEHOLDER_HEIGHT,
@@ -140,6 +141,7 @@ export interface SandboxedEmailRendererProps {
   on_document_ready?: (
     body: HTMLElement,
     request_remeasure: () => void,
+    hold_reveal?: (until: Promise<void>) => void,
   ) => (() => void) | void;
 }
 
@@ -183,6 +185,8 @@ export function SandboxedEmailRenderer({
   );
   const [height_ready, set_height_ready] = useState(!!cached_height);
   const [content_revealed, set_content_revealed] = useState(false);
+  const [reveal_held, set_reveal_held] = useState(false);
+  const hold_cap_ref = useRef<ReturnType<typeof setTimeout> | null>(null);
   const contrast_repair_ref = useRef({
     enabled: false,
     surface: "#121212",
@@ -478,6 +482,7 @@ export function SandboxedEmailRenderer({
     set_height_ready(!!new_cached);
     set_contrast_ready(!contrast_repair_active);
     set_content_revealed(false);
+    set_reveal_held(false);
     has_fired_ready_ref.current = false;
   }
 
@@ -807,7 +812,22 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
         reveal_content();
         set_content_revealed(true);
         attach_observer();
-        notify_document_ready();
+
+        const held_doc = iframe.contentDocument;
+
+        notify_document_ready((until) => {
+          const release = () => {
+            if (hold_cap_ref.current) clearTimeout(hold_cap_ref.current);
+            if (iframe.contentDocument !== held_doc) return;
+            reveal_content();
+            set_reveal_held(false);
+          };
+
+          set_reveal_held(true);
+          if (hold_cap_ref.current) clearTimeout(hold_cap_ref.current);
+          hold_cap_ref.current = setTimeout(release, REVEAL_HOLD_CAP_MS);
+          void until.then(release);
+        });
       },
       update_height,
     );
@@ -897,6 +917,7 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
       settle_timers_ref.current.forEach(clearTimeout);
       settle_timers_ref.current = [];
       reveal_cleanup_ref.current?.();
+      if (hold_cap_ref.current) clearTimeout(hold_cap_ref.current);
       document_ready_cleanup_ref.current?.();
       document_ready_cleanup_ref.current = null;
     };
@@ -1002,7 +1023,8 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
     return () => clearTimeout(timer);
   }, [contrast_ready, srcdoc_html]);
 
-  const is_settling = !height_ready || !contrast_ready || !content_revealed;
+  const is_settling =
+    !height_ready || !contrast_ready || !content_revealed || reveal_held;
 
   is_settling_ref.current = is_settling;
 

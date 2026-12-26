@@ -584,6 +584,7 @@ export function EmailViewerContent({
       !is_ratchet_undecryptable &&
       phishing_checked &&
       phishing_level === "safe",
+    awaiting_safety_check: !is_ratchet_undecryptable && !phishing_checked,
   });
 
   const display_subject =

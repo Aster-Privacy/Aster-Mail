@@ -504,6 +504,13 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
       message.item_type !== "draft" &&
       phishing_checked &&
       phishing_level === "safe",
+    awaiting_safety_check:
+      translation_enabled &&
+      is_body_visible &&
+      !is_ratchet_undecryptable &&
+      message.is_spam !== true &&
+      message.item_type !== "draft" &&
+      !phishing_checked,
   });
 
   useEffect(() => {
