@@ -1164,6 +1164,9 @@ const common_id_additional = {
   sender_unsigned: "Pengirim tidak menandatangani email ini",
   sender_unsigned_desc:
     "Pesan ini tidak ditandatangani, sehingga Aster tidak dapat memastikan bahwa pesan berasal dari pengirim ini. Berhati-hatilah terhadap informasi sensitif di dalamnya.",
+  sender_signed: "Ditandatangani",
+  sender_signed_desc:
+    "Pesan ini ditandatangani dengan kunci pengirim yang dipublikasikan. Aster tidak dapat memastikan bahwa tanda tangan mencakup subjek, nama pengirim, penerima, atau tanggal.",
   failed_to_send_email:
     "Email ini tidak terkirim. Coba lagi. Draf Anda sudah disimpan.",
   failed_to_send_external_email:
@@ -1179,9 +1182,9 @@ const common_id_additional = {
   offline_send_failed:
     "Email yang Anda tulis saat offline tidak dapat dikirim.",
   offline_send_in_drafts:
-    "Email ke alamat di luar Aster tidak dapat memiliki masa kedaluwarsa sekaligus menggunakan enkripsi PGP. Email ini kembali ke Draf, tetapi masa kedaluwarsa dan pilihan enkripsinya tidak disimpan. Sebelum mengirimnya, periksa keduanya.",
+    "Email ke alamat di luar Aster tidak dapat memiliki masa kedaluwarsa sekaligus menggunakan enkripsi PGP. Email ini kembali ke Draf. Sebelum mengirimnya, periksa waktu kedaluwarsa dan pilihan enkripsinya.",
   offline_send_expired_in_drafts:
-    "Waktu kedaluwarsa email ini telah lewat. Email ini kembali ke Draf, tetapi waktu kedaluwarsa dan kata sandinya, jika ada, tidak disimpan. Sebelum mengirimnya, atur kembali keduanya.",
+    "Waktu kedaluwarsa email ini telah lewat. Email ini kembali ke Draf. Sebelum mengirimnya, pilih waktu kedaluwarsa baru atau hapus.",
   offline_email_queued:
     "Anda sedang offline. Email ini akan dikirim setelah koneksi tersambung kembali.",
   failed_to_queue_offline:

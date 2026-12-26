@@ -74,6 +74,15 @@ describe("should_show_web_sandbox_notice", () => {
     }
   });
 
+  it("does not suggest a fix when the app does not turn the sandbox on", () => {
+    expect(
+      should_show_web_sandbox_notice(
+        { enabled: false, reason: "not_enabled" },
+        false,
+      ),
+    ).toBe(false);
+  });
+
   it("stays hidden after it was dismissed", () => {
     expect(
       should_show_web_sandbox_notice(

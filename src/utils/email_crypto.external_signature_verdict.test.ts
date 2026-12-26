@@ -35,6 +35,7 @@ const OWNER = "owner@astermail.org";
 const h = vi.hoisted(() => ({
   vault: null as unknown,
   discovered: new Map<string, ExternalKeyInfo>(),
+  internal: new Map<string, string>(),
 }));
 
 vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
@@ -73,16 +74,27 @@ vi.mock("@/services/api/keys", async (import_original) => ({
 
     return found ? { data: found } : { error: "not found" };
   }),
-  get_recipient_public_key: vi.fn(async () => ({ error: "not found" })),
+  get_recipient_public_key: vi.fn(async (_username: string, email: string) => {
+    const public_key = h.internal.get(email.toLowerCase());
+
+    return public_key
+      ? { data: { public_key } }
+      : { error: "not found", status: 404 };
+  }),
 }));
 
-import { resolve_inbound_pgp_body } from "@/utils/email_crypto";
+import {
+  build_subject_bundle,
+  resolve_inbound_pgp_body,
+} from "@/utils/email_crypto";
+import { build_sealed_details } from "@/utils/sealed_message_details";
 import { get_shown_decrypted_mime_attachments } from "@/services/decrypted_mime_attachments";
 import { process_envelope_body } from "@/components/email/shared/build_email_from_envelope";
 import {
   displayed_sender_verification,
   shows_end_to_end,
 } from "@/services/crypto/sent_encryption_evidence";
+import { clear_sender_verification_cache } from "@/services/crypto/sender_verification";
 
 interface ArmoredPair {
   privateKey: string;
@@ -251,6 +263,8 @@ beforeAll(async () => {
 beforeEach(() => {
   h.vault = { identity_key: own.privateKey, previous_keys: [] };
   h.discovered.clear();
+  h.internal.clear();
+  clear_sender_verification_cache();
 });
 
 describe.each(Object.entries(fixtures))(
@@ -278,7 +292,7 @@ describe.each(Object.entries(fixtures))(
       expect(resolved.verified).toBe(false);
     });
 
-    it("reports verified when the sender key is published", async () => {
+    it("reports signed when the signature has no signed details", async () => {
       publish_sender_key();
       const resolved = await resolve_inbound_pgp_body(
         await build("hello from outside"),
@@ -287,7 +301,7 @@ describe.each(Object.entries(fixtures))(
 
       expect(resolved.body).toContain("hello from outside");
       expect(resolved.verified).toBe(true);
-      expect(resolved.sender_verification).toBe("verified");
+      expect(resolved.sender_verification).toBe("signed");
     });
 
     it("never reports verified or unsigned when someone else signed it", async () => {
@@ -325,11 +339,30 @@ describe.each(Object.entries(fixtures))(
       expect(shown_with.e2e_sender_bound).toBe(true);
       expect(displayed(with_key, shown_with.e2e_verified)).toEqual({
         end_to_end: true,
-        sender: "verified",
+        sender: "signed",
       });
     });
   },
 );
+
+describe("external sender who signs the message details", () => {
+  it("reports verified", async () => {
+    publish_sender_key();
+    const bundle = build_subject_bundle(
+      "Signed subject",
+      "signed with details",
+      undefined,
+      build_sealed_details({ from_name: "External Sender", to: [OWNER] }),
+    );
+    const resolved = await resolve_inbound_pgp_body(
+      await encrypt_to_owner(bundle, sender.privateKey),
+      OUTSIDE_SENDER,
+    );
+
+    expect(resolved.verified).toBe(true);
+    expect(resolved.sender_verification).toBe("verified");
+  });
+});
 
 describe("external sender encrypted without a signature", () => {
   it("reports unsigned only when no signature exists anywhere", async () => {
@@ -379,4 +412,173 @@ describe("external sender signed-only cleartext message", () => {
       });
     },
   );
+});
+
+const ALIAS_SENDER = "reply.alias@simplelogin.co";
+const INSIDE_SENDER = "friend@astermail.org";
+
+function signed_details(from_name: string) {
+  return build_sealed_details({ from_name, to: [OWNER] });
+}
+
+async function shown_verdict(
+  from: { email: string; name: string },
+  body_text: string,
+  extra: Record<string, unknown> = {},
+) {
+  const envelope = {
+    ...(backend_envelope(body_text) as unknown as Record<string, unknown>),
+    from,
+    ...extra,
+  } as unknown as Parameters<typeof process_envelope_body>[0];
+  const shown = await process_envelope_body(envelope, OWNER);
+
+  return {
+    sender: (envelope as { sender_verification?: unknown }).sender_verification,
+    subject: (envelope as { subject?: string }).subject,
+    body: shown.body_text,
+  };
+}
+
+describe("verified covers the sender details shown", () => {
+  it("reports signed when a forwarding header changes the shown sender", async () => {
+    const alias = await make_key(ALIAS_SENDER);
+    publish_sender_key();
+    h.discovered.set(ALIAS_SENDER, {
+      ...h.discovered.get(OUTSIDE_SENDER)!,
+      email: ALIAS_SENDER,
+      public_key: alias.publicKey,
+    });
+    const armored = await encrypt_to_owner(
+      build_subject_bundle(
+        "Signed subject",
+        "from an alias",
+        undefined,
+        signed_details("Alias"),
+      ),
+      alias.privateKey,
+    );
+    const from = { email: ALIAS_SENDER, name: "Alias" };
+
+    expect((await shown_verdict(from, armored)).sender).toBe("verified");
+    expect(
+      (
+        await shown_verdict(from, armored, {
+          raw_headers: [
+            {
+              name: "X-SimpleLogin-Original-From",
+              value: "Bank <support@bank.example>",
+            },
+          ],
+        })
+      ).sender,
+    ).toBe("signed");
+  });
+
+  it("reports signed when the shown name differs from the signed From name", async () => {
+    h.internal.set(INSIDE_SENDER, sender.publicKey);
+    const armored = await encrypt_to_owner(
+      lines(
+        'Content-Type: text/plain; charset="utf-8"',
+        `From: Real Friend <${INSIDE_SENDER}>`,
+        "",
+        "named in the signature",
+      ),
+      sender.privateKey,
+    );
+
+    expect(
+      (
+        await shown_verdict(
+          { email: INSIDE_SENDER, name: "Real Friend" },
+          armored,
+        )
+      ).sender,
+    ).toBe("verified");
+    expect(
+      (
+        await shown_verdict(
+          { email: INSIDE_SENDER, name: "Account Security" },
+          armored,
+        )
+      ).sender,
+    ).toBe("signed");
+  });
+
+  it("keeps ordinary Aster mail verified, with or without signed details", async () => {
+    h.internal.set(INSIDE_SENDER, sender.publicKey);
+    const from = { email: INSIDE_SENDER, name: "Friend" };
+
+    for (const body of [
+      "plain internal body",
+      build_subject_bundle(
+        "Subject",
+        "body",
+        undefined,
+        signed_details("Friend"),
+      ),
+      build_subject_bundle("Subject", "body"),
+    ]) {
+      const armored = await encrypt_to_owner(body, sender.privateKey);
+
+      expect((await shown_verdict(from, armored)).sender).toBe("verified");
+    }
+  });
+
+  it("reports signed when only the HTML part carries the signed body", async () => {
+    publish_sender_key();
+    const armored = await encrypt_to_owner(
+      "signed html body",
+      sender.privateKey,
+    );
+    const shown = await shown_verdict(
+      { email: OUTSIDE_SENDER, name: "External Sender" },
+      "unsigned words",
+      { body_html: `<pre>${armored}</pre>` },
+    );
+
+    expect(shown.body).toContain("signed html body");
+    expect(shown.body).not.toContain("unsigned words");
+    expect(shown.sender).toBe("signed");
+  });
+
+  it("reports signed when the signed details carry no subject", async () => {
+    publish_sender_key();
+    const armored = await encrypt_to_owner(
+      build_subject_bundle(
+        "dropped",
+        "no subject here",
+        undefined,
+        signed_details("External Sender"),
+      ).replace('"s":"dropped",', ""),
+      sender.privateKey,
+    );
+    const shown = await shown_verdict(
+      { email: OUTSIDE_SENDER, name: "External Sender" },
+      armored,
+    );
+
+    expect(shown.body).toContain("no subject here");
+    expect(shown.sender).toBe("signed");
+  });
+
+  it("replaces the server subject when the signed subject is empty", async () => {
+    publish_sender_key();
+    const armored = await encrypt_to_owner(
+      build_subject_bundle(
+        "",
+        "empty subject",
+        undefined,
+        signed_details("External Sender"),
+      ),
+      sender.privateKey,
+    );
+    const shown = await shown_verdict(
+      { email: OUTSIDE_SENDER, name: "External Sender" },
+      armored,
+    );
+
+    expect(shown.sender).toBe("verified");
+    expect(shown.subject).toBe("");
+  });
 });

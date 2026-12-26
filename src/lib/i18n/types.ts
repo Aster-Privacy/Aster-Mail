@@ -2606,6 +2606,8 @@ export interface CommonTranslations {
   sender_no_keys_desc: string;
   sender_unsigned: string;
   sender_unsigned_desc: string;
+  sender_signed: string;
+  sender_signed_desc: string;
   failed_to_send_email: string;
   failed_to_send_external_email: string;
   external_account_token_missing: string;

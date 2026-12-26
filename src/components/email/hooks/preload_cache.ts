@@ -76,6 +76,7 @@ import {
   settle_sealed_fields,
 } from "@/services/crypto/sealed_message_fields";
 import { prevailing_sender_verification } from "@/services/crypto/envelope_verification";
+import { shown_sender_verification } from "@/services/crypto/signed_from";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import { capture_session_owner } from "@/services/crypto/ratchet_session_owner";
 import { envelope_source_id } from "@/services/crypto/envelope_source";
@@ -775,7 +776,7 @@ export async function preload_email_detail(
       const preload_reply_to = extract_reply_to(envelope.raw_headers);
       const shown_verification = prevailing_sender_verification(
         envelope.sender_verification,
-        pgp.decrypted ? pgp.sender_verification : undefined,
+        shown_sender_verification(pgp.decrypted ? pgp : {}, envelope),
       );
       const sender_verification = shown_verification
         ? { sender_verification: shown_verification }

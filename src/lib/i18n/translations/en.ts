@@ -1411,6 +1411,9 @@ export const en: Translations = {
     sender_unsigned: "Sender did not sign this email",
     sender_unsigned_desc:
       "This message isn't signed, so Aster can't confirm it came from this sender. Be careful with anything sensitive in it.",
+    sender_signed: "Signed",
+    sender_signed_desc:
+      "This message is signed with the sender's published key. Aster can't confirm that the signature covers the subject, sender name, recipients, or date.",
     failed_to_send_email:
       "This email did not send. Try again. Your draft is saved.",
     failed_to_send_external_email:
@@ -1424,9 +1427,9 @@ export const en: Translations = {
       "Aster Mail couldn't finish updating the key that protects your saved data. Your changes still save, and Aster Mail keeps trying in the background.",
     offline_send_failed: "An email you wrote while offline couldn't be sent.",
     offline_send_in_drafts:
-      "Emails to outside addresses can't both expire and use PGP encryption. This email is back in Drafts, but its expiry and encryption choice weren't kept. Before you send it, check both.",
+      "Emails to outside addresses can't both expire and use PGP encryption. This email is back in Drafts. Before you send it, check its expiration time and encryption choice.",
     offline_send_expired_in_drafts:
-      "The expiration time for this email has passed. The email is back in Drafts, but its expiration time and any password weren't kept. Before you send it, set them again.",
+      "The expiration time for this email has passed. The email is back in Drafts. Before you send it, choose a new expiration time or remove it.",
     offline_email_queued:
       "You're offline. This email sends when you reconnect.",
     failed_to_queue_offline:

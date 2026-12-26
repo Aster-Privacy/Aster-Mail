@@ -1177,9 +1177,9 @@ export const zh_CN = {
       "Aster Mail 无法完成更新用于保护你已存数据的密钥。你的更改仍会保存，Aster Mail 会在后台继续重试。",
     offline_send_failed: "无法发送您在离线时撰写的邮件。",
     offline_send_in_drafts:
-      "发往外部地址的邮件不能同时设置过期时间和使用 PGP 加密。此邮件已退回“草稿”，但其过期时间和加密选择未保留。发送前，请检查这两项设置。",
+      "发往外部地址的邮件不能同时设置过期时间和使用 PGP 加密。此邮件已退回“草稿”。发送前，请检查过期时间和加密选择。",
     offline_send_expired_in_drafts:
-      "此邮件的过期时间已过。邮件已退回“草稿”，但其过期时间和密码（如有）未保留。发送前，请重新设置。",
+      "此邮件的过期时间已过。邮件已退回“草稿”。发送前，请选择新的过期时间或将其移除。",
     offline_email_queued: "您已离线。这封邮件会在您重新联网后发出。",
     failed_to_queue_offline:
       "无法将此邮件加入稍后发送的队列。请重试。您的草稿已保存。",
@@ -2085,6 +2085,9 @@ export const zh_CN = {
     sender_unsigned: "发件人未签署此邮件",
     sender_unsigned_desc:
       "此邮件未签名，因此 Aster 无法确认它来自此发件人。请谨慎对待其中的敏感内容。",
+    sender_signed: "已签名",
+    sender_signed_desc:
+      "此邮件使用发件人公开的密钥签名。Aster 无法确认签名是否涵盖主题、发件人姓名、收件人或日期。",
     pin_preferred_sender: "设为首选发件人",
     unpin_preferred_sender: "取消首选发件人",
     device_revoked:

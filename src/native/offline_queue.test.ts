@@ -222,6 +222,10 @@ import {
   type SendError,
 } from "@/services/send_queue_types";
 import { assert_expiry_keeps_encryption } from "@/services/expiring_outside_send";
+import {
+  compose_options_from_draft,
+  has_expiry_passed,
+} from "@/services/draft_send_options";
 import { get_active_translations } from "@/lib/i18n/translations";
 
 const LEGACY_KEY = "aster_offline_queue";
@@ -1894,6 +1898,42 @@ describe("offline queue expiring outside messages", () => {
         reason: get_active_translations().common.expiry_no_pgp,
       }),
     ]);
+  });
+
+  it("keeps the expiry and encryption choice on the returned draft", async () => {
+    queue_expiring("exp_options", { force_pgp: true });
+
+    await process_offline_queue();
+
+    expect(hoisted.save_draft).toHaveBeenCalledTimes(1);
+    expect(hoisted.save_draft.mock.calls[0][1]).toMatchObject({
+      message_expires_at: "2030-01-01T00:00:00.000Z",
+      draft_options: { force_pgp: true },
+    });
+  });
+
+  it("keeps a passed expiry and password so the draft stays held", async () => {
+    queue_expiring("exp_passed", {
+      expires_at: "2020-01-01T00:00:00.000Z",
+      expiry_password: "correct horse battery staple",
+    });
+
+    await process_offline_queue();
+
+    expect(hoisted.save_draft).toHaveBeenCalledTimes(1);
+
+    const restored = compose_options_from_draft(
+      hoisted.save_draft.mock.calls[0][1] as Parameters<
+        typeof compose_options_from_draft
+      >[0],
+    );
+
+    expect(restored).toMatchObject({
+      expires_at: "2020-01-01T00:00:00.000Z",
+      expiry_password: "correct horse battery staple",
+    });
+    expect(has_expiry_passed(restored.expires_at)).toBe(true);
+    expect(hoisted.execute_external_send).not.toHaveBeenCalled();
   });
 
   it("returns a mixed message with a saved key to drafts", async () => {

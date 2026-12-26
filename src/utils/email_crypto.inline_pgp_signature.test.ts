@@ -193,7 +193,7 @@ describe("inline PGP end-to-end badge", () => {
       body: "signed by sender",
       decrypted: true,
       verified: true,
-      sender_verification: "verified",
+      sender_verification: "signed",
       decrypted_content_tag: expect.any(String),
     });
   });

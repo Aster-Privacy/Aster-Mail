@@ -1255,9 +1255,9 @@ export const pt = {
       "O Aster Mail não conseguiu concluir a atualização da chave que protege os seus dados guardados. As suas alterações continuam a ser guardadas e o Aster Mail continua a tentar em segundo plano.",
     offline_send_failed: "Não foi possível enviar um e-mail escrito offline.",
     offline_send_in_drafts:
-      "Os e-mails para endereços externos não podem ter expiração e usar encriptação PGP ao mesmo tempo. Este e-mail voltou aos Rascunhos, mas a expiração e a opção de encriptação escolhida não foram mantidas. Antes de o enviar, verifique ambas.",
+      "Os e-mails para endereços externos não podem ter expiração e usar encriptação PGP ao mesmo tempo. Este e-mail voltou aos Rascunhos. Antes de o enviar, verifique a hora de expiração e a opção de encriptação.",
     offline_send_expired_in_drafts:
-      "A hora de expiração deste e-mail já passou. O e-mail voltou aos Rascunhos, mas a hora de expiração e a palavra-passe, se existir, não foram mantidas. Antes de o enviar, defina-as novamente.",
+      "A hora de expiração deste e-mail já passou. O e-mail voltou aos Rascunhos. Antes de o enviar, escolha uma nova hora de expiração ou remova-a.",
     offline_email_queued:
       "Está offline. Este e-mail é enviado quando voltar a ligar-se.",
     failed_to_queue_offline:
@@ -2232,6 +2232,9 @@ export const pt = {
     sender_unsigned: "O remetente não assinou este e-mail",
     sender_unsigned_desc:
       "Esta mensagem não está assinada, por isso o Aster não consegue confirmar que veio deste remetente. Tenha cuidado com qualquer conteúdo sensível.",
+    sender_signed: "Assinada",
+    sender_signed_desc:
+      "Esta mensagem está assinada com a chave publicada do remetente. O Aster não consegue confirmar que a assinatura abrange o assunto, o nome do remetente, os destinatários ou a data.",
     sender_verified: "Remetente verificado",
     sender_verified_desc:
       "A assinatura desta mensagem corresponde à chave pública publicada pelo remetente.",

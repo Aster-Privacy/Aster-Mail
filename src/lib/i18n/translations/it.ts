@@ -1385,9 +1385,9 @@ export const it = {
     offline_send_failed:
       "Non è stato possibile inviare un’email che ha scritto offline.",
     offline_send_in_drafts:
-      "Le email verso indirizzi esterni non possono avere una scadenza e usare la crittografia PGP allo stesso tempo. Questa email è di nuovo nelle Bozze, ma la scadenza e la scelta di crittografia non sono state mantenute. Prima di inviarla, controlli entrambe.",
+      "Le email verso indirizzi esterni non possono avere una scadenza e usare la crittografia PGP allo stesso tempo. Questa email è di nuovo nelle Bozze. Prima di inviarla, controlli l'ora di scadenza e la scelta di crittografia.",
     offline_send_expired_in_drafts:
-      "L'ora di scadenza di questa email è passata. L'email è di nuovo nelle Bozze, ma l'ora di scadenza e l'eventuale password non sono state mantenute. Prima di inviarla, le imposti di nuovo.",
+      "L'ora di scadenza di questa email è passata. L'email è di nuovo nelle Bozze. Prima di inviarla, scelga una nuova ora di scadenza o la rimuova.",
     offline_email_queued:
       "È offline. Questa email verrà inviata quando si riconnetterà.",
     failed_to_queue_offline:
@@ -2113,6 +2113,9 @@ export const it = {
     sender_unsigned: "Il mittente non ha firmato questa email",
     sender_unsigned_desc:
       "Questo messaggio non è firmato, quindi Aster non può confermare che provenga da questo mittente. Presta attenzione a qualsiasi contenuto sensibile.",
+    sender_signed: "Firmato",
+    sender_signed_desc:
+      "Questo messaggio è firmato con la chiave pubblicata del mittente. Aster non può confermare che la firma includa l'oggetto, il nome del mittente, i destinatari o la data.",
     device_revoked:
       "Questo dispositivo è stato rimosso dal suo account ed è stato disconnesso. Se non è stato lei, cambi subito la password su astermail.org/security.",
     pin_preferred_sender: "Fissa come mittente preferito",

@@ -1236,9 +1236,9 @@ export const de = {
     offline_send_failed:
       "Eine E-Mail, die Sie offline geschrieben haben, konnte nicht gesendet werden.",
     offline_send_in_drafts:
-      "E-Mails an externe Adressen können nicht gleichzeitig ein Ablaufdatum haben und PGP-Verschlüsselung verwenden. Diese E-Mail liegt wieder in den Entwürfen, aber ihr Ablaufdatum und die gewählte Verschlüsselung wurden nicht übernommen. Prüfen Sie beides, bevor Sie sie senden.",
+      "E-Mails an externe Adressen können nicht gleichzeitig ein Ablaufdatum haben und PGP-Verschlüsselung verwenden. Diese E-Mail liegt wieder in den Entwürfen. Prüfen Sie die Ablaufzeit und die gewählte Verschlüsselung, bevor Sie sie senden.",
     offline_send_expired_in_drafts:
-      "Die Ablaufzeit dieser E-Mail ist verstrichen. Die E-Mail liegt wieder in den Entwürfen, aber ihre Ablaufzeit und ein eventuelles Passwort wurden nicht übernommen. Legen Sie beides neu fest, bevor Sie sie senden.",
+      "Die Ablaufzeit dieser E-Mail ist verstrichen. Die E-Mail liegt wieder in den Entwürfen. Wählen Sie eine neue Ablaufzeit oder entfernen Sie sie, bevor Sie die E-Mail senden.",
     offline_email_queued:
       "Sie sind offline. Diese E-Mail wird gesendet, sobald Sie wieder verbunden sind.",
     failed_to_schedule_email:
@@ -2166,6 +2166,9 @@ export const de = {
     sender_unsigned: "Absender hat diese E-Mail nicht signiert",
     sender_unsigned_desc:
       "Diese Nachricht ist nicht signiert, daher kann Aster nicht bestätigen, dass sie von diesem Absender stammt. Gehen Sie mit vertraulichen Inhalten darin vorsichtig um.",
+    sender_signed: "Signiert",
+    sender_signed_desc:
+      "Diese Nachricht ist mit dem veröffentlichten Schlüssel des Absenders signiert. Aster kann nicht bestätigen, dass die Signatur Betreff, Absendername, Empfänger oder Datum umfasst.",
     sender_verified: "Absender verifiziert",
     sender_verified_desc:
       "Die Signatur in dieser Nachricht stimmt mit dem veröffentlichten Schlüssel des Absenders überein.",

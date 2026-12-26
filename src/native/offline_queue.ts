@@ -25,6 +25,7 @@ import { haptic_notification } from "./haptic_feedback";
 
 import { user_facing_error } from "@/utils/user_facing_error";
 import { ignore_error } from "@/lib/ignore_error";
+import { with_draft_controls } from "@/services/draft_send_options";
 import { MAIL_EVENTS } from "@/hooks/mail_events";
 import {
   accounts_storage_unreadable,
@@ -586,6 +587,12 @@ async function return_send_to_drafts(
         body: payload.body,
         sender_email: payload.sender_email,
         attachments,
+        expires_at: payload.expires_at,
+        expiry_password: payload.expiry_password,
+        ...with_draft_controls(null, {
+          force_pgp: payload.force_pgp === true,
+          scheduled_at: null,
+        }),
       },
       null,
       null,

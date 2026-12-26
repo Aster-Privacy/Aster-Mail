@@ -54,6 +54,7 @@ import {
   settle_sealed_fields,
 } from "@/services/crypto/sealed_message_fields";
 import { prevailing_sender_verification } from "@/services/crypto/envelope_verification";
+import { shown_sender_verification } from "@/services/crypto/signed_from";
 import { envelope_source_id } from "@/services/crypto/envelope_source";
 import {
   sent_copy_encryption_scope,
@@ -248,14 +249,17 @@ async function resolve_envelope_body(
 
   body_text = pgp.body;
 
-  if (pgp.decrypted && pgp.sender_verification) {
+  const settle_pgp_verification = () => {
+    if (!pgp.decrypted || !pgp.sender_verification) return;
     envelope.sender_verification = prevailing_sender_verification(
       envelope.sender_verification,
-      pgp.sender_verification,
+      shown_sender_verification(pgp, envelope),
     );
-  }
+  };
 
   if (is_password_protected_body(body_text)) {
+    settle_pgp_verification();
+
     return {
       body_text,
       safe_html: undefined,
@@ -293,6 +297,7 @@ async function resolve_envelope_body(
   );
 
   settle_sealed_fields(envelope, bundle, fields_sealed, message_id, source);
+  settle_pgp_verification();
   const e2e_details_sealed = has_sealed_details(bundle, fields_sealed);
 
   const pgp_was_decrypted = body_text !== pre_pgp_text;

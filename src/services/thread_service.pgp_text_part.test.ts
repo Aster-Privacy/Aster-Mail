@@ -287,7 +287,7 @@ describe.each(Object.keys(loaders))(
         set_envelope(OUTER_TEXT, `<pre>${armor}</pre>`);
         const [message] = await load();
 
-        expect(message.sender_verification).toBe("verified");
+        expect(message.sender_verification).toBe("signed");
         expect(message.html_content ?? "").toContain(SIGNED_HTML);
         const state = message_plain_view_state(
           message as never,
@@ -308,7 +308,7 @@ describe.each(Object.keys(loaders))(
         set_envelope(`${OUTER_TEXT}\r\n\r\n${armor}`, OUTER_HTML);
         const [message] = await load();
 
-        expect(message.sender_verification).toBe("verified");
+        expect(message.sender_verification).toBe("signed");
         expect(message.body).not.toContain(OUTER_TEXT);
         expect(message.html_content ?? "").not.toContain("outer html");
         expect(message.text_part ?? "").not.toContain(OUTER_TEXT);

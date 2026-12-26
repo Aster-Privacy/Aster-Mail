@@ -217,6 +217,7 @@ export interface MailItemMetadata {
 
 export type SenderVerificationStatus =
   | "verified"
+  | "signed"
   | "invalid"
   | "unsigned"
   | "no_keys"

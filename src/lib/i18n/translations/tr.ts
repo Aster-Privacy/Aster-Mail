@@ -1358,9 +1358,9 @@ export const tr = {
       "Aster Mail, kayıtlı verilerinizi koruyan anahtarı güncellemeyi tamamlayamadı. Değişiklikleriniz kaydedilmeye devam ediyor ve Aster Mail arka planda denemeyi sürdürüyor.",
     offline_send_failed: "Çevrimdışıyken yazdığınız bir e-posta gönderilemedi.",
     offline_send_in_drafts:
-      "Dış adreslere giden e-postalarda süre sınırı ve PGP şifrelemesi birlikte kullanılamaz. Bu e-posta Taslaklar klasörüne geri döndü ancak süre sınırı ve şifreleme tercihiniz korunmadı. Göndermeden önce ikisini de kontrol edin.",
+      "Dış adreslere giden e-postalarda süre sınırı ve PGP şifrelemesi birlikte kullanılamaz. Bu e-posta Taslaklar klasörüne geri döndü. Göndermeden önce süre sınırını ve şifreleme tercihinizi kontrol edin.",
     offline_send_expired_in_drafts:
-      "Bu e-postanın süre sınırı geçti. E-posta Taslaklar klasörüne geri döndü ancak süre sınırı ve varsa parolası korunmadı. Göndermeden önce bunları yeniden ayarlayın.",
+      "Bu e-postanın süre sınırı geçti. E-posta Taslaklar klasörüne geri döndü. Göndermeden önce yeni bir süre sınırı seçin veya süre sınırını kaldırın.",
     offline_email_queued:
       "Çevrimdışısınız. Bu e-posta yeniden bağlandığınızda gönderilir.",
     failed_to_queue_offline:
@@ -2069,6 +2069,9 @@ export const tr = {
     sender_unsigned: "Gönderen bu e-postayı imzalamadı",
     sender_unsigned_desc:
       "Bu mesaj imzalı değil, bu nedenle Aster mesajın bu göndericiden geldiğini doğrulayamıyor. İçindeki hassas bilgilere dikkatli yaklaşın.",
+    sender_signed: "İmzalı",
+    sender_signed_desc:
+      "Bu mesaj, göndericinin yayımlanmış anahtarıyla imzalanmış. Aster imzanın konuyu, gönderen adını, alıcıları veya tarihi kapsadığını doğrulayamıyor.",
     action_undone: "İşlem geri alındı",
     device_revoked:
       "Bu cihaz hesabınızdan kaldırıldı ve oturumunuz kapatıldı. Bu işlem size ait değilse, astermail.org/security adresinden hemen şifrenizi değiştirin.",

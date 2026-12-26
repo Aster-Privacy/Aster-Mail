@@ -1384,9 +1384,9 @@ export const pl = {
     offline_send_failed:
       "Nie udało się wysłać wiadomości napisanej w trybie offline.",
     offline_send_in_drafts:
-      "E-maile do adresów zewnętrznych nie mogą jednocześnie wygasać i używać szyfrowania PGP. Ta wiadomość wróciła do Szkiców, ale jej data wygaśnięcia i wybór szyfrowania nie zostały zachowane. Przed wysłaniem sprawdź oba ustawienia.",
+      "E-maile do adresów zewnętrznych nie mogą jednocześnie wygasać i używać szyfrowania PGP. Ta wiadomość wróciła do Szkiców. Przed wysłaniem sprawdź czas wygaśnięcia i wybór szyfrowania.",
     offline_send_expired_in_drafts:
-      "Czas wygaśnięcia tej wiadomości minął. Wiadomość wróciła do Szkiców, ale jej czas wygaśnięcia i ewentualne hasło nie zostały zachowane. Przed wysłaniem ustaw je ponownie.",
+      "Czas wygaśnięcia tej wiadomości minął. Wiadomość wróciła do Szkiców. Przed wysłaniem wybierz nowy czas wygaśnięcia lub go usuń.",
     offline_email_queued:
       "Jesteś offline. Ta wiadomość zostanie wysłana po ponownym połączeniu.",
     failed_to_queue_offline:
@@ -2122,6 +2122,9 @@ export const pl = {
     sender_unsigned: "Nadawca nie podpisał tej wiadomości",
     sender_unsigned_desc:
       "Ta wiadomość nie jest podpisana, więc Aster nie może potwierdzić, że pochodzi od tego nadawcy. Zachowaj ostrożność wobec poufnych treści w tej wiadomości.",
+    sender_signed: "Podpisana",
+    sender_signed_desc:
+      "Ta wiadomość jest podpisana opublikowanym kluczem nadawcy. Aster nie może potwierdzić, że podpis obejmuje temat, nazwę nadawcy, odbiorców ani datę.",
     action_undone: "Cofnięto działanie",
     device_revoked:
       "To urządzenie zostało usunięte z Twojego konta i nastąpiło wylogowanie. Jeśli to nie Ty, zmień hasło natychmiast na astermail.org/security.",

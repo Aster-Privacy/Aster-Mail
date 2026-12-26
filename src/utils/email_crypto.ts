@@ -61,7 +61,10 @@ import {
   inspect_nested_signed_mime,
   verify_nested_signed_part,
 } from "@/services/crypto/nested_signed_mime";
-import { signed_from_differs } from "@/services/crypto/signed_from";
+import {
+  signed_from_differs,
+  signed_from_name,
+} from "@/services/crypto/signed_from";
 import {
   get_external_decryption_keys,
   settle_external_pgp_key_load,
@@ -77,6 +80,7 @@ import {
 } from "@/utils/sealed_message_details";
 import {
   discover_external_keys_batch,
+  is_internal_email,
   type ExternalKeyInfo,
 } from "@/services/api/keys";
 import {
@@ -701,6 +705,7 @@ export interface ResolvedPgpBody {
   decrypted: boolean;
   verified: boolean;
   sender_verification?: SenderVerificationStatus;
+  signed_from_name?: string;
   decrypted_attachments?: DecryptedAttachmentSummary[];
   decrypted_content_tag?: string;
 }
@@ -930,6 +935,14 @@ export async function resolve_inbound_pgp_body(
         ? normalize_quote_address(sender_email)
         : null;
 
+    const signature_omits_details =
+      sender_verification === "verified" &&
+      !!sender_email &&
+      !is_internal_email(sender_email) &&
+      !extract_subject_bundle(try_extract_mime_body(body)).details;
+
+    const from_name = signed_from_name(shown);
+
     record_quote_basis(
       mail_item_id,
       { kind: "pgp", signed_by },
@@ -940,8 +953,11 @@ export async function resolve_inbound_pgp_body(
       body,
       decrypted: true,
       verified: sender_verification === "verified",
-      sender_verification,
+      sender_verification: signature_omits_details
+        ? "signed"
+        : sender_verification,
       decrypted_content_tag: content_tag,
+      ...(from_name ? { signed_from_name: from_name } : {}),
       ...(decrypted_attachments.length > 0 ? { decrypted_attachments } : {}),
     };
   };

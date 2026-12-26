@@ -264,6 +264,8 @@ export function names_sender_as_reader(flags: SenderBindingFlags): boolean {
   if (as_sent_encryption_scope(flags.sent_encryption_scope)) return true;
 
   return (
-    flags.e2e_sender_bound === true || flags.sender_verification === "verified"
+    flags.e2e_sender_bound === true ||
+    flags.sender_verification === "verified" ||
+    flags.sender_verification === "signed"
   );
 }

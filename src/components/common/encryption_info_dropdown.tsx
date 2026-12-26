@@ -21,7 +21,8 @@
 import type { SenderVerificationStatus } from "@/types/email";
 import type { SentEncryptionScope } from "@/services/crypto/sent_encryption_evidence";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, type ComponentProps } from "react";
+import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import { EncryptionInfoDropdownView } from "@aster/ui";
 
 import { use_preferences } from "@/contexts/preferences_context";
@@ -128,26 +129,33 @@ export function EncryptionInfoDropdown({
           : t("common.encrypted_in_transit_stored");
 
   const sender_title =
-    sender_verification === "verified"
-      ? t("common.sender_verified")
-      : sender_verification === "invalid"
-        ? t("common.sender_invalid")
-        : sender_verification === "no_keys"
-          ? t("common.sender_no_keys")
-          : sender_verification === "unsigned"
-            ? t("common.sender_unsigned")
-            : undefined;
+    sender_verification === "verified" ? (
+      t("common.sender_verified")
+    ) : sender_verification === "signed" ? (
+      <span className="-ms-2 flex items-center gap-2">
+        <PencilSquareIcon aria-hidden="true" className="h-4 w-4" />
+        {t("common.sender_signed")}
+      </span>
+    ) : sender_verification === "invalid" ? (
+      t("common.sender_invalid")
+    ) : sender_verification === "no_keys" ? (
+      t("common.sender_no_keys")
+    ) : sender_verification === "unsigned" ? (
+      t("common.sender_unsigned")
+    ) : undefined;
 
   const sender_description =
     sender_verification === "verified"
       ? t("common.sender_verified_desc")
-      : sender_verification === "invalid"
-        ? t("common.sender_invalid_desc")
-        : sender_verification === "no_keys"
-          ? t("common.sender_no_keys_desc")
-          : sender_verification === "unsigned"
-            ? t("common.sender_unsigned_desc")
-            : undefined;
+      : sender_verification === "signed"
+        ? t("common.sender_signed_desc")
+        : sender_verification === "invalid"
+          ? t("common.sender_invalid_desc")
+          : sender_verification === "no_keys"
+            ? t("common.sender_no_keys_desc")
+            : sender_verification === "unsigned"
+              ? t("common.sender_unsigned_desc")
+              : undefined;
 
   const article_section = !is_encrypted
     ? is_received
@@ -189,7 +197,11 @@ export function EncryptionInfoDropdown({
       sender_description={sender_description}
       sender_invalid_short_label={t("common.sender_invalid_short")}
       sender_title={sender_title}
-      sender_verification={sender_verification}
+      sender_verification={
+        sender_verification as ComponentProps<
+          typeof EncryptionInfoDropdownView
+        >["sender_verification"]
+      }
       show_cipher={show_cipher && is_encrypted}
       size={size}
       on_open_change={set_is_open}

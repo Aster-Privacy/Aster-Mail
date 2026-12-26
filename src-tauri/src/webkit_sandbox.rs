@@ -56,6 +56,7 @@ pub enum SandboxReason {
     BwrapMissing,
     BwrapFailed,
     BwrapTimedOut,
+    NotEnabled,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -193,6 +194,16 @@ pub fn failure_detail(stderr: &str, hint: Option<&str>) -> String {
     }
 }
 
+pub fn reported_status(policy: SandboxStatus, engine_enabled: bool) -> SandboxStatus {
+    if policy.enabled && engine_enabled {
+        return policy;
+    }
+    match policy.reason {
+        SandboxReason::ForcedOff | SandboxReason::DisabledByEnvironment => policy,
+        _ => SandboxStatus::new(false, SandboxReason::NotEnabled, policy.detail),
+    }
+}
+
 pub fn describe(status: &SandboxStatus) -> String {
     let state = if status.enabled { "on" } else { "OFF" };
     let mut line = format!("webkit sandbox: {state} ({:?}", status.reason);
@@ -201,9 +212,6 @@ pub fn describe(status: &SandboxStatus) -> String {
         line.push_str(detail);
     }
     line.push(')');
-    if !status.enabled && status.reason != SandboxReason::ForcedOff {
-        line.push_str(&format!("; set {OVERRIDE_VAR}=on to force it on"));
-    }
 
     line
 }
@@ -224,6 +232,7 @@ mod linux {
     const BWRAP_PATHS: &[&str] = &["/usr/bin/bwrap", "/usr/local/bin/bwrap", "/bin/bwrap"];
 
     static STATUS: OnceLock<SandboxStatus> = OnceLock::new();
+    static ENGINE_ENABLED: OnceLock<bool> = OnceLock::new();
 
     fn inside_flatpak() -> bool {
         Path::new("/.flatpak-info").exists()
@@ -376,7 +385,10 @@ mod linux {
             }
         }
 
-        report(&describe(&status));
+        report(&format!(
+            "webkit sandbox policy: allowed={} ({:?})",
+            status.enabled, status.reason
+        ));
         let _ = STATUS.set(status);
     }
 
@@ -388,24 +400,42 @@ mod linux {
             return false;
         }
         write_fallback_marker(&current_fingerprint());
-        report("webkit sandbox: the window did not start with the sandbox on, the next launch runs without it");
+        report("webkit sandbox: the window did not start, the next launch runs with the sandbox off");
 
         true
     }
 
+    pub fn record_engine_state(window: &tauri::WebviewWindow) {
+        let queried = window.with_webview(|webview| {
+            use webkit2gtk::{WebContextExt, WebViewExt};
+            let enabled = webview
+                .inner()
+                .context()
+                .is_some_and(|context| context.is_sandbox_enabled());
+            let _ = ENGINE_ENABLED.set(enabled);
+            report(&describe(&current_status()));
+        });
+        if let Err(error) = queried {
+            report(&format!(
+                "webkit sandbox: could not read the engine state: {error}"
+            ));
+        }
+    }
+
     pub fn current_status() -> SandboxStatus {
-        STATUS.get().cloned().unwrap_or_else(|| {
+        let policy = STATUS.get().cloned().unwrap_or_else(|| {
             SandboxStatus::new(
                 std::env::var_os(WEBKIT_DISABLE_VAR).is_none(),
                 SandboxReason::PlatformDefault,
                 None,
             )
-        })
+        });
+        reported_status(policy, ENGINE_ENABLED.get().copied().unwrap_or(false))
     }
 }
 
 #[cfg(all(unix, not(target_os = "macos")))]
-pub use linux::{apply_policy, fall_back_after_failed_boot};
+pub use linux::{apply_policy, fall_back_after_failed_boot, record_engine_state};
 
 #[cfg(all(unix, not(target_os = "macos")))]
 fn current_status() -> SandboxStatus {
@@ -648,9 +678,32 @@ mod tests {
         );
         let line = describe(&off);
         assert!(line.starts_with("webkit sandbox: OFF (BwrapMissing: bubblewrap"));
-        assert!(line.ends_with(&format!("set {OVERRIDE_VAR}=on to force it on")));
-        let forced = SandboxStatus::new(false, SandboxReason::ForcedOff, None);
-        assert!(!describe(&forced).contains("force it on"));
+    }
+
+    #[test]
+    fn never_reports_on_when_the_engine_is_off() {
+        let allowed = [
+            decide(&auto_inputs(), || BwrapProbe::Works),
+            SandboxStatus::new(true, SandboxReason::FlatpakPortal, None),
+            SandboxStatus::new(true, SandboxReason::ForcedOn, None),
+        ];
+        for policy in allowed {
+            assert_eq!(reported_status(policy.clone(), true), policy);
+            let reported = reported_status(policy, false);
+            assert!(!reported.enabled);
+            assert_eq!(reported.reason, SandboxReason::NotEnabled);
+        }
+    }
+
+    #[test]
+    fn keeps_the_reason_when_the_person_turned_it_off() {
+        for reason in [
+            SandboxReason::ForcedOff,
+            SandboxReason::DisabledByEnvironment,
+        ] {
+            let policy = SandboxStatus::new(false, reason, None);
+            assert_eq!(reported_status(policy.clone(), false), policy);
+        }
     }
 
     #[test]

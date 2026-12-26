@@ -303,14 +303,14 @@ beforeEach(() => {
 });
 
 describe("nested signed mail display", () => {
-  it("shows a genuine nested signed message as verified with its own parts", async () => {
+  it("shows a genuine nested signed message as signed with its own parts", async () => {
     const resolved = await resolve_inbound_pgp_body(
       await encrypt_to_owner(await genuine_message()),
       OUTSIDE_SENDER,
       "nested-genuine",
     );
 
-    expect(resolved.sender_verification).toBe("verified");
+    expect(resolved.sender_verification).toBe("signed");
     expect(resolved.verified).toBe(true);
     expect(resolved.body).toContain(SIGNED_HTML);
     expect(resolved.body).not.toContain("OpenPGP/MIME signed message");
@@ -326,7 +326,7 @@ describe("nested signed mail display", () => {
 
     expect(resolved.body).not.toContain(ADDED_HTML);
     expect(resolved.body).toContain(SIGNED_HTML);
-    expect(resolved.sender_verification).toBe("verified");
+    expect(resolved.sender_verification).toBe("signed");
   });
 
   it("shows only the signed part through the envelope path", async () => {
@@ -391,7 +391,7 @@ describe("nested signed mail display", () => {
       "nested-raw-bytes",
     );
 
-    expect(resolved.sender_verification).toBe("verified");
+    expect(resolved.sender_verification).toBe("signed");
     expect(filenames(resolved)).toEqual(["raw.bin"]);
   });
 
@@ -450,13 +450,13 @@ async function resolve_signed(part: string, id: string) {
 }
 
 describe("sender named inside a signed message", () => {
-  it("stays verified when the signed From matches the sender", async () => {
+  it("stays signed when the signed From matches the sender", async () => {
     const resolved = await resolve_signed(
       headed_part('"Sender <x>" <Sender@Example.test>'),
       "signed-from-same",
     );
 
-    expect(resolved.sender_verification).toBe("verified");
+    expect(resolved.sender_verification).toBe("signed");
   });
 
   it("is not marked verified when the signed From differs", async () => {
