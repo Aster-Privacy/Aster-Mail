@@ -155,6 +155,12 @@ export async function remembered_own_addresses(
   return (await held_record(account_id))?.held ?? null;
 }
 
+export async function released_own_addresses(
+  account_id: string,
+): Promise<Set<string>> {
+  return new Set((await held_record(account_id))?.released);
+}
+
 async function with_record_lock(
   account_id: string,
   run: () => Promise<void>,

@@ -43,6 +43,7 @@ vi.mock("@/services/draft_options_record", () => ({
 
 vi.mock("./session_recovery", () => ({
   with_session_recovery: (call: () => unknown) => call(),
+  is_session_failure: () => false,
 }));
 
 vi.mock("@/services/crypto/account_data_writer", () => ({

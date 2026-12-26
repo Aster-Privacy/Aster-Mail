@@ -1406,6 +1406,10 @@ export const ja = {
     storage_key_update_pending:
       "Aster Mail は保存済みデータを保護するキーの更新を完了できませんでした。変更は引き続き保存され、Aster Mail はバックグラウンドで再試行を続けます。",
     offline_send_failed: "オフライン中に作成したメールを送信できませんでした。",
+    offline_send_in_drafts:
+      "外部アドレス宛てのメールでは、有効期限と PGP 暗号化を同時に使用できません。このメールは下書きに戻りましたが、有効期限と暗号化の選択は保持されていません。送信する前に、両方を確認してください。",
+    offline_send_expired_in_drafts:
+      "このメールの有効期限が過ぎています。メールは下書きに戻りましたが、有効期限とパスワード（設定していた場合）は保持されていません。送信する前に、もう一度設定してください。",
     offline_email_queued:
       "オフラインです。このメールは再接続すると送信されます。",
     failed_to_queue_offline:
@@ -2336,6 +2340,8 @@ export const ja = {
       "このデバイスでは {{recipients}} の暗号化鍵がまだ確認されていません。続ける前に、別の方法で相手とフィンガープリントを照合してください。",
     key_trust_unconfirmed_detail:
       "{{email}} の現在のフィンガープリント: {{current}}。",
+    key_trust_undated_detail:
+      "{{email}} の新しい鍵の署名日は確認できませんが、以前に保存した鍵には署名日がありました。",
     key_trust_unconfirmed_confirm: "鍵を信頼する",
     post_quantum_downgrade_title:
       "想定される耐量子鍵がない状態で送信しますか。",

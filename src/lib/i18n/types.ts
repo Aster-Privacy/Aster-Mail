@@ -1375,6 +1375,7 @@ export interface CommonTranslations {
   key_trust_unconfirmed_title: string;
   key_trust_unconfirmed_message: string;
   key_trust_unconfirmed_detail: string;
+  key_trust_undated_detail: string;
   key_trust_unconfirmed_confirm: string;
   post_quantum_downgrade_title: string;
   post_quantum_downgrade_message: string;
@@ -2612,6 +2613,8 @@ export interface CommonTranslations {
   offline_change_failed: string;
   storage_key_update_pending: string;
   offline_send_failed: string;
+  offline_send_in_drafts: string;
+  offline_send_expired_in_drafts: string;
   offline_email_queued: string;
   failed_to_queue_offline: string;
   password_needs_outside_recipients_only: string;

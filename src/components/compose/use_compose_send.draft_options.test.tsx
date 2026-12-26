@@ -49,7 +49,14 @@ vi.mock("@/contexts/auth_context", () => ({
 vi.mock("@/hooks/use_plan_limits", () => ({
   use_plan_limits: () => ({ limits: {}, is_feature_locked: () => false }),
 }));
-vi.mock("@/components/toast/simple_toast", () => ({ show_toast: mocks.toast }));
+vi.mock("@/components/toast/simple_toast", () => ({
+  show_toast: mocks.toast,
+  TOAST_DURATION_DEFAULT_MS: 5000,
+}));
+vi.mock("@/hooks/mail_events", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/mail_events")>()),
+  emit_scheduled_changed: vi.fn(),
+}));
 vi.mock("@/services/contacts_auto_save", () => ({
   auto_save_recipients_to_contacts: vi.fn(),
 }));
@@ -282,6 +289,12 @@ it("does not send from Retry once the expiry passed", async () => {
 
 it("sends from Retry to an address typed after the lookup failed", async () => {
   mocks.send.mockRejectedValueOnce(new mocks.RecipientLookupError("lookup"));
+  await render();
+  await act(async () => hook.handle_send());
+  expect(JSON.stringify(mocks.send.mock.calls[0][1])).not.toContain(
+    "bob@example.com",
+  );
+
   options.flush_recipients = () => {
     options = {
       ...options,
@@ -291,11 +304,6 @@ it("sends from Retry to an address typed after the lookup failed", async () => {
 
     return false;
   };
-  await render();
-  await act(async () => hook.handle_send());
-  expect(JSON.stringify(mocks.send.mock.calls[0][1])).not.toContain(
-    "bob@example.com",
-  );
 
   const flush_input = vi.fn();
 
@@ -313,9 +321,10 @@ it("sends from Retry to an address typed after the lookup failed", async () => {
 
 it("does not send from Retry while a typed address is not valid", async () => {
   mocks.send.mockRejectedValueOnce(new mocks.RecipientLookupError("lookup"));
-  options.flush_recipients = vi.fn(() => true);
   await render();
   await act(async () => hook.handle_send());
+  options.flush_recipients = vi.fn(() => true);
+  await render();
   await act(async () => retry_action().on_click());
 
   expect(options.flush_recipients).toHaveBeenCalledTimes(1);

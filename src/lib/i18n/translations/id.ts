@@ -1178,6 +1178,10 @@ const common_id_additional = {
     "Aster Mail tidak dapat menyelesaikan pembaruan kunci yang melindungi data tersimpan Anda. Perubahan Anda tetap tersimpan, dan Aster Mail akan terus mencoba di latar belakang.",
   offline_send_failed:
     "Email yang Anda tulis saat offline tidak dapat dikirim.",
+  offline_send_in_drafts:
+    "Email ke alamat di luar Aster tidak dapat memiliki masa kedaluwarsa sekaligus menggunakan enkripsi PGP. Email ini kembali ke Draf, tetapi masa kedaluwarsa dan pilihan enkripsinya tidak disimpan. Sebelum mengirimnya, periksa keduanya.",
+  offline_send_expired_in_drafts:
+    "Waktu kedaluwarsa email ini telah lewat. Email ini kembali ke Draf, tetapi waktu kedaluwarsa dan kata sandinya, jika ada, tidak disimpan. Sebelum mengirimnya, atur kembali keduanya.",
   offline_email_queued:
     "Anda sedang offline. Email ini akan dikirim setelah koneksi tersambung kembali.",
   failed_to_queue_offline:
@@ -1222,6 +1226,8 @@ const common_id_additional = {
     "Perangkat ini belum mengonfirmasi kunci enkripsi untuk {{recipients}}. Sebelum melanjutkan, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain.",
   key_trust_unconfirmed_detail:
     "Sidik jari kunci saat ini untuk {{email}}: {{current}}.",
+  key_trust_undated_detail:
+    "Tanggal penandatanganan kunci baru untuk {{email}} tidak dapat dikonfirmasi, tetapi kunci yang Anda simpan sebelumnya memilikinya.",
   key_trust_unconfirmed_confirm: "Percayai kunci",
   post_quantum_downgrade_title:
     "Kirim tanpa kunci pascakuantum yang diharapkan?",

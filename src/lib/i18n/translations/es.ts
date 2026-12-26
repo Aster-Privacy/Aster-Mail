@@ -1385,6 +1385,10 @@ export const es = {
       "Aster Mail no pudo terminar de actualizar la clave que protege tus datos guardados. Tus cambios se siguen guardando y Aster Mail sigue intentándolo en segundo plano.",
     offline_send_failed:
       "No se pudo enviar un correo que escribiste sin conexión.",
+    offline_send_in_drafts:
+      "Los correos a direcciones externas no pueden tener caducidad y usar el cifrado PGP a la vez. Este correo está de nuevo en Borradores, pero no se conservaron ni su caducidad ni la opción de cifrado que elegiste. Antes de enviarlo, revisa ambas.",
+    offline_send_expired_in_drafts:
+      "La hora de caducidad de este correo ya pasó. El correo está de nuevo en Borradores, pero no se conservaron ni su hora de caducidad ni la contraseña, si tenía una. Antes de enviarlo, vuelve a configurarlas.",
     offline_email_queued:
       "Estás sin conexión. Este correo se enviará cuando vuelvas a conectarte.",
     failed_to_queue_offline:
@@ -2329,6 +2333,8 @@ export const es = {
     key_trust_unconfirmed_message:
       "Este dispositivo no ha confirmado la clave de cifrado de {{recipients}}. Antes de continuar, compara la huella con esa persona por otro medio.",
     key_trust_unconfirmed_detail: "Huella actual de {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "No se puede confirmar la fecha de firma de la nueva clave de {{email}}, pero una clave que guardaste antes sí tenía una.",
     key_trust_unconfirmed_confirm: "Confiar en la clave",
     post_quantum_downgrade_title:
       "¿Enviar sin las claves poscuánticas esperadas?",

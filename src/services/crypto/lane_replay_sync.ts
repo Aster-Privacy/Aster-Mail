@@ -20,6 +20,7 @@
 //
 import {
   lane_replay_for_sender,
+  lane_replay_held_elsewhere,
   merge_lane_replay_maps,
   type LaneReplayMap,
   type LaneReplayRecord,
@@ -29,17 +30,43 @@ import { REPLAY_FLUSH_DELAY_MS, create_replay_sync } from "./replay_sync";
 
 export const LANE_REPLAY_FLUSH_DELAY_MS = REPLAY_FLUSH_DELAY_MS;
 
+function covers_lane_batch(held: LaneReplayMap, batch: LaneReplayMap): boolean {
+  return Object.entries(batch).every(([sender, record]) => {
+    const known = held[sender];
+
+    if (!known || known.f < record.f) return false;
+
+    const keys = new Set(known.e.map((entry) => entry.k));
+
+    return record.e.every((entry) => keys.has(entry.k));
+  });
+}
+
 const sync = create_replay_sync<LaneReplayMap>(
   merge_lane_replay_maps,
   (vault, batch) => ({
     ...vault,
     lane_replay: merge_lane_replay_maps(vault.lane_replay, batch),
   }),
+  covers_lane_batch,
 );
 
 export function vault_lane_replay(sender_email: string): LaneReplayRecord {
   return lane_replay_for_sender(
     get_vault_from_memory()?.lane_replay,
+    sender_email,
+  );
+}
+
+export function lane_replay_other_owner(
+  key: string,
+  message: string,
+  sender_email: string,
+): boolean {
+  return lane_replay_held_elsewhere(
+    [get_vault_from_memory()?.lane_replay, sync.pending()],
+    key,
+    message,
     sender_email,
   );
 }

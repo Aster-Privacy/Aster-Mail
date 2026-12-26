@@ -1397,6 +1397,10 @@ export const ko = {
     storage_key_update_pending:
       "Aster Mail에서 저장된 데이터를 보호하는 키의 업데이트를 완료하지 못했습니다. 변경 사항은 계속 저장되며, Aster Mail은 백그라운드에서 계속 재시도합니다.",
     offline_send_failed: "오프라인 상태에서 작성한 이메일을 보내지 못했습니다.",
+    offline_send_in_drafts:
+      "외부 주소로 보내는 이메일에는 만료와 PGP 암호화를 함께 사용할 수 없습니다. 이 이메일은 임시 보관함으로 돌아갔지만 만료 설정과 암호화 선택은 유지되지 않았습니다. 보내기 전에 두 가지를 모두 확인하세요.",
+    offline_send_expired_in_drafts:
+      "이 이메일의 만료 시간이 지났습니다. 이메일은 임시 보관함으로 돌아갔지만 만료 시간과 비밀번호(설정한 경우)는 유지되지 않았습니다. 보내기 전에 다시 설정하세요.",
     offline_email_queued:
       "오프라인 상태입니다. 이 이메일은 다시 연결되면 발송됩니다.",
     failed_to_queue_offline:
@@ -2317,6 +2321,8 @@ export const ko = {
     key_trust_unconfirmed_message:
       "이 기기에서 {{recipients}}의 암호화 키를 아직 확인하지 않았습니다. 계속하기 전에 다른 방법으로 상대방과 지문을 비교하세요.",
     key_trust_unconfirmed_detail: "{{email}}의 현재 지문: {{current}}.",
+    key_trust_undated_detail:
+      "{{email}}의 새 키는 서명 날짜를 확인할 수 없지만, 이전에 저장한 키에는 서명 날짜가 있었습니다.",
     key_trust_unconfirmed_confirm: "키 신뢰",
     post_quantum_downgrade_title: "예상된 양자 내성 키 없이 보낼까요?",
     post_quantum_downgrade_message:

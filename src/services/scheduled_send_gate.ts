@@ -22,6 +22,7 @@ import {
   ensure_post_quantum_consent,
   type PostQuantumConsentBlock,
 } from "./post_quantum_consent";
+import { has_saved_key_under_default } from "./expiring_outside_send";
 import { settle_recipient_routes } from "./key_trust_consent";
 import { is_internal_recipient } from "./recipient_classification";
 import {
@@ -89,6 +90,7 @@ export async function check_scheduled_send(
 
   const has_external = recipients.some((r) => !is_internal_recipient(r));
   const internal = recipients.filter((r) => is_internal_recipient(r));
+  const outside = recipients.filter((r) => !is_internal_recipient(r));
 
   if (has_external && require_encryption) {
     return {
@@ -112,6 +114,10 @@ export async function check_scheduled_send(
   });
 
   if ((has_external && pgp_override === true) || pgp_recipients.length > 0) {
+    return { proceed: false, blocked_by: "common.scheduled_no_pgp" };
+  }
+
+  if (pgp_override !== false && (await has_saved_key_under_default(outside))) {
     return { proceed: false, blocked_by: "common.scheduled_no_pgp" };
   }
 

@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { SignedAction } from "./guard";
+import type { StepUpCredentials } from "./step_up";
 
 import { api_client, ApiResponse } from "./client";
 
@@ -97,9 +98,22 @@ export async function confirm_device_code(
   code: string,
   sealed_envelope: string,
   action?: SignedAction,
+  proof?: StepUpCredentials,
 ): Promise<ApiResponse<DeviceCodeConfirmResponse>> {
+  const body = action
+    ? { code, sealed_envelope, action }
+    : { code, sealed_envelope };
+
+  if (proof) {
+    return api_client.post<DeviceCodeConfirmResponse>(
+      "/core/v1/auth/device/code/confirm",
+      { ...body, ...proof },
+      { skip_session_refresh: true },
+    );
+  }
+
   return api_client.post<DeviceCodeConfirmResponse>(
     "/core/v1/auth/device/code/confirm",
-    action ? { code, sealed_envelope, action } : { code, sealed_envelope },
+    body,
   );
 }

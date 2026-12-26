@@ -26,7 +26,7 @@ const h = vi.hoisted(() => ({
   served: null as {
     kem: string | null;
     owner: string | null;
-    signed_at?: number;
+    signed_at?: number | null;
   } | null,
 }));
 
@@ -37,7 +37,7 @@ function served_binding() {
     ? {
         kem_identity_key: h.served.kem,
         signed_prekey: "prekey",
-        signed_prekey_signature: `signed:${h.served.owner}:${h.served.signed_at ?? FRESH}`,
+        signed_prekey_signature: `signed:${h.served.owner}:${h.served.signed_at === undefined ? FRESH : h.served.signed_at}`,
         pq_kem_public_key: null,
       }
     : null;
@@ -63,7 +63,7 @@ vi.mock("@/services/crypto/key_manager_pgp", () => ({
     const [, signer, at] = signature.split(":");
 
     return signer === owner
-      ? { verdict: "verified", signed_at: Number(at) }
+      ? { verdict: "verified", signed_at: at === "null" ? null : Number(at) }
       : { verdict: "invalid" };
   },
 }));
@@ -282,5 +282,46 @@ describe("replaced contact keys stay refused", () => {
       "trusted",
     );
     expect((await record())?.fingerprint).toBe(await fingerprint_of(KEY_D));
+  });
+});
+
+describe("an offered key without a signing time", () => {
+  async function pin_a(signed_at: number | null) {
+    await check_and_pin_identity(
+      PLAIN,
+      KEY_A,
+      true,
+      false,
+      false,
+      null,
+      false,
+      signed_at,
+    );
+  }
+
+  it("is marked when the saved key has a signing time and can still be trusted", async () => {
+    await pin_a(Date.now() - DAY);
+    h.served = { kem: KEY_B, owner: OWNER, signed_at: null };
+
+    const change = await describe_recipient_identity_change(PLAIN);
+
+    expect(change.undated).toBe(true);
+    await expect(trust_recipient_identity(PLAIN, change.keys)).resolves.toBe(
+      "trusted",
+    );
+    expect((await record())?.fingerprint).toBe(await fingerprint_of(KEY_B));
+  });
+
+  it.each([
+    ["the saved key has no signing time", null, KEY_B, null],
+    ["the offered key has a signing time", Date.now() - DAY, KEY_B, FRESH],
+    ["the offered key is the saved key", Date.now() - DAY, KEY_A, null],
+  ])("is not marked when %s", async (_, pinned_at, kem, signed_at) => {
+    await pin_a(pinned_at);
+    h.served = { kem, owner: OWNER, signed_at };
+
+    const change = await describe_recipient_identity_change(PLAIN);
+
+    expect(change.undated).toBeUndefined();
   });
 });

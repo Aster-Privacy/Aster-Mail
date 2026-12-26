@@ -1235,6 +1235,10 @@ export const de = {
       "Aster Mail konnte den Schlüssel, der Ihre gespeicherten Daten schützt, nicht vollständig aktualisieren. Ihre Änderungen werden weiterhin gespeichert, und Aster Mail versucht es im Hintergrund weiter.",
     offline_send_failed:
       "Eine E-Mail, die Sie offline geschrieben haben, konnte nicht gesendet werden.",
+    offline_send_in_drafts:
+      "E-Mails an externe Adressen können nicht gleichzeitig ein Ablaufdatum haben und PGP-Verschlüsselung verwenden. Diese E-Mail liegt wieder in den Entwürfen, aber ihr Ablaufdatum und die gewählte Verschlüsselung wurden nicht übernommen. Prüfen Sie beides, bevor Sie sie senden.",
+    offline_send_expired_in_drafts:
+      "Die Ablaufzeit dieser E-Mail ist verstrichen. Die E-Mail liegt wieder in den Entwürfen, aber ihre Ablaufzeit und ein eventuelles Passwort wurden nicht übernommen. Legen Sie beides neu fest, bevor Sie sie senden.",
     offline_email_queued:
       "Sie sind offline. Diese E-Mail wird gesendet, sobald Sie wieder verbunden sind.",
     failed_to_schedule_email:
@@ -2244,6 +2248,8 @@ export const de = {
       "Dieses Gerät hat den Verschlüsselungsschlüssel für {{recipients}} nicht bestätigt. Vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person, bevor Sie fortfahren.",
     key_trust_unconfirmed_detail:
       "Aktueller Fingerabdruck für {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "Das Signaturdatum des neuen Schlüssels für {{email}} lässt sich nicht bestätigen, ein zuvor von Ihnen gespeicherter Schlüssel hatte jedoch eines.",
     key_trust_unconfirmed_confirm: "Schlüssel vertrauen",
     post_quantum_downgrade_title:
       "Ohne die erwarteten post-quantensicheren Schlüssel senden?",

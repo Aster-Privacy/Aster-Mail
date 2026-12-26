@@ -1383,6 +1383,10 @@ export const pl = {
       "Aster Mail nie mógł dokończyć aktualizacji klucza, który chroni zapisane dane. Zmiany nadal są zapisywane, a Aster Mail ponawia próby w tle.",
     offline_send_failed:
       "Nie udało się wysłać wiadomości napisanej w trybie offline.",
+    offline_send_in_drafts:
+      "E-maile do adresów zewnętrznych nie mogą jednocześnie wygasać i używać szyfrowania PGP. Ta wiadomość wróciła do Szkiców, ale jej data wygaśnięcia i wybór szyfrowania nie zostały zachowane. Przed wysłaniem sprawdź oba ustawienia.",
+    offline_send_expired_in_drafts:
+      "Czas wygaśnięcia tej wiadomości minął. Wiadomość wróciła do Szkiców, ale jej czas wygaśnięcia i ewentualne hasło nie zostały zachowane. Przed wysłaniem ustaw je ponownie.",
     offline_email_queued:
       "Jesteś offline. Ta wiadomość zostanie wysłana po ponownym połączeniu.",
     failed_to_queue_offline:
@@ -2346,6 +2350,8 @@ export const pl = {
       "To urządzenie nie potwierdziło klucza szyfrowania dla {{recipients}}. Zanim przejdziesz dalej, porównaj odcisk klucza z tą osobą w inny sposób.",
     key_trust_unconfirmed_detail:
       "Bieżący odcisk klucza dla {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "Nie można potwierdzić daty podpisania nowego klucza dla {{email}}, ale klucz zapisany przez Ciebie wcześniej miał taką datę.",
     key_trust_unconfirmed_confirm: "Zaufaj kluczowi",
     post_quantum_downgrade_title:
       "Wysłać bez oczekiwanych kluczy postkwantowych?",

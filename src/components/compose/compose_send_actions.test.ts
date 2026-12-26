@@ -335,6 +335,37 @@ describe("send actions report whether the message was handed off", () => {
     });
   });
 
+  it("keeps the encryption choice on an expiring send without a password", async () => {
+    execute_external_send.mockResolvedValue(undefined);
+
+    await execute_external_email_send(
+      make_ctx(),
+      { ...email_data, expires_at: "2030-01-01T00:00:00.000Z" },
+      true,
+      true,
+    );
+
+    expect(execute_external_send.mock.calls[0][0].force_pgp).toBe(true);
+  });
+
+  it("leaves the encryption choice off a password link", async () => {
+    execute_external_send.mockResolvedValue(undefined);
+
+    await execute_external_email_send(
+      make_ctx(),
+      {
+        ...email_data,
+        expires_at: "2030-01-01T00:00:00.000Z",
+        expiry_password: "Correct-Horse-Battery-9",
+        secure_external: true,
+      },
+      true,
+      true,
+    );
+
+    expect(execute_external_send.mock.calls[0][0].force_pgp).toBeUndefined();
+  });
+
   it("leaves a password link out of the encryption requirement", async () => {
     execute_external_send.mockResolvedValue(undefined);
 

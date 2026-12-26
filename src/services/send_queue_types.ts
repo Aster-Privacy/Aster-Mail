@@ -27,6 +27,7 @@ import type { RecipientKeyResult } from "@/utils/email_crypto";
 import type { PendingSend } from "./undo_send_manager";
 
 import { get_active_translations } from "@/lib/i18n/translations";
+import { has_expiry_passed } from "@/services/draft_send_options";
 import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 
 export type SendErrorType =
@@ -38,18 +39,23 @@ export type SendErrorType =
   | "post_quantum_unavailable"
   | "recipient_classification_unavailable";
 
+export type SendErrorCode = "expiry_without_encryption" | "expiry_passed";
+
 export class SendError extends Error {
   type: SendErrorType;
   status?: number;
+  code?: SendErrorCode;
 
   constructor(
     message: string,
     type: SendErrorType = "send_failed",
     status?: number,
+    code?: SendErrorCode,
   ) {
     super(message);
     this.type = type;
     this.status = status;
+    this.code = code;
     this.name = "SendError";
   }
 }
@@ -93,8 +99,27 @@ export function create_error(
   type: SendErrorType,
   message: string,
   status?: number,
+  code?: SendErrorCode,
 ): SendError {
-  return new SendError(message, type, status);
+  return new SendError(message, type, status, code);
+}
+
+const EXPIRY_PASSED_STATUS = 422;
+
+export function assert_expiry_not_passed(
+  email: { expires_at?: string },
+  delay_seconds = 0,
+): void {
+  const send_time = Date.now() + delay_seconds * 1000;
+
+  if (!has_expiry_passed(email.expires_at, send_time)) return;
+
+  throw create_error(
+    "send_failed",
+    get_active_translations().common.message_expiry_passed,
+    EXPIRY_PASSED_STATUS,
+    "expiry_passed",
+  );
 }
 
 export function recipient_keys_unavailable_error(
@@ -267,6 +292,7 @@ export interface ServerQueueEmailParams extends EmailParams {
 export interface ServerQueueCallbacks {
   on_sent?: (sent_id?: string) => void;
   on_cancelled?: () => void;
+  on_error_code?: (code: SendErrorCode) => void;
   on_error?: (error: string) => void;
 }
 

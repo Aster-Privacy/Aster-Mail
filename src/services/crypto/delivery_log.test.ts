@@ -23,6 +23,7 @@ import { describe, expect, it } from "vitest";
 import {
   DELIVERY_LOG_LOCAL_LIMIT,
   DELIVERY_LOG_SENDER_FLOOR,
+  DELIVERY_LOG_UNATTRIBUTED,
   DELIVERY_LOG_VAULT_LIMIT,
   cap_delivery_log,
   claim_delivery_partner,
@@ -521,6 +522,29 @@ describe("delivery verdict", () => {
         now: 1002,
       }),
     ).toEqual({ claimed: false, changed: [] });
+  });
+
+  it("does not pair entries of different senders", () => {
+    const entries = new Map<string, DeliveryEntry>();
+
+    open(entries, X, ITEMS[0]);
+    entries.set(Y, { k: Y, m: ITEMS[1], s: tag(2), t: 1000 });
+
+    expect(open(entries, X, ITEMS[1], [Y]).verdict).toBe("repeat");
+  });
+
+  it("pairs an entry recorded without a sender", () => {
+    const entries = new Map<string, DeliveryEntry>();
+
+    open(entries, X, ITEMS[0]);
+    entries.set(Y, {
+      k: Y,
+      m: ITEMS[1],
+      s: DELIVERY_LOG_UNATTRIBUTED,
+      t: 1000,
+    });
+
+    expect(open(entries, X, ITEMS[1], [Y]).verdict).toBe("partner");
   });
 
   it("never leaves more unmarked items than sealed entries", () => {

@@ -71,6 +71,7 @@ async function flush() {
 async function render_modal(props: {
   on_proof?: (proof: unknown) => Promise<void>;
   on_confirm?: (credentials: unknown) => Promise<void>;
+  allow_password_without_key?: boolean;
 }) {
   act(() => {
     root.render(
@@ -217,6 +218,23 @@ describe("StepUpModal for a Guard approval in the desktop app with a passkey", (
       password_hash: "hash",
       hardware_key_assertion: { id: "assertion" },
     });
+  });
+
+  it("sends the password alone when the caller accepts it without a key", async () => {
+    const on_confirm = vi.fn(async () => {});
+
+    await render_modal({ on_confirm, allow_password_without_key: true });
+    type_password("correct horse");
+    expect(submit_button().disabled).toBe(false);
+    expect(document.body.textContent).not.toContain(
+      "common.step_up_key_needs_browser",
+    );
+    await act(async () => {
+      submit_button().click();
+    });
+    await flush();
+    expect(key_assertion).not.toHaveBeenCalled();
+    expect(on_confirm).toHaveBeenCalledWith({ password_hash: "hash" });
   });
 
   it("keeps sending other desktop step-ups to the browser", async () => {

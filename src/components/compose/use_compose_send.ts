@@ -57,6 +57,7 @@ import {
 } from "@/hooks/mail_events";
 import { delete_draft } from "@/services/api/multi_drafts";
 import { check_scheduled_send } from "@/services/scheduled_send_gate";
+import { assert_expiry_keeps_encryption } from "@/services/expiring_outside_send";
 import {
   show_toast,
   TOAST_DURATION_DEFAULT_MS,
@@ -118,6 +119,7 @@ import {
 import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
 import { sanitize_header_value } from "@/services/pgp_protected_mime";
+import { user_facing_error } from "@/utils/user_facing_error";
 import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { hold_lane_arms } from "@/services/crypto/ratchet_verification_status";
@@ -727,7 +729,7 @@ export function use_compose_send({
         network_status = { connected: true };
       }
 
-      const offline_refusal = network_status.connected
+      let offline_refusal = network_status.connected
         ? null
         : expiry_password
           ? t("common.offline_password_protected_unavailable")
@@ -738,6 +740,41 @@ export function use_compose_send({
               )
             ? t("common.expiry_no_pgp")
             : null;
+      let offline_pgp_recipients: string[] = [];
+
+      if (!network_status.connected && !offline_refusal) {
+        try {
+          const outside_recipients = all_recipients.filter(
+            (r) => !is_internal_recipient(r),
+          );
+
+          offline_pgp_recipients = preferences.show_encryption_indicators
+            ? [
+                ...collect_pgp_recipients(
+                  lock_scope,
+                  outside_recipients,
+                  pgp_override,
+                ),
+                ...shown_locked,
+              ]
+            : [];
+
+          await assert_expiry_keeps_encryption(
+            {
+              expires_at: expires_at?.toISOString(),
+              force_pgp: pgp_override ?? undefined,
+              pgp_recipients: offline_pgp_recipients,
+            },
+            outside_recipients,
+          );
+        } catch (error) {
+          if (import.meta.env.DEV) console.error(error);
+          offline_refusal = user_facing_error(
+            error,
+            t("common.failed_to_queue_offline"),
+          );
+        }
+      }
 
       if (offline_refusal) {
         show_toast(offline_refusal, "error");
@@ -760,17 +797,6 @@ export function use_compose_send({
                   type: a.mime_type,
                 }))
               : undefined;
-
-          const offline_pgp_recipients = preferences.show_encryption_indicators
-            ? [
-                ...collect_pgp_recipients(
-                  lock_scope,
-                  all_recipients.filter((r) => !is_internal_recipient(r)),
-                  pgp_override,
-                ),
-                ...shown_locked,
-              ]
-            : [];
 
           await enqueue_action("send_email", {
             ...(pgp_override !== null ? { force_pgp: pgp_override } : {}),

@@ -1392,6 +1392,10 @@ export const fr = {
       "Aster Mail n'a pas pu terminer la mise à jour de la clé qui protège vos données enregistrées. Vos modifications sont toujours enregistrées, et Aster Mail continue d'essayer en arrière-plan.",
     offline_send_failed:
       "Un message que vous avez écrit hors ligne n’a pas pu être envoyé.",
+    offline_send_in_drafts:
+      "Les e-mails vers des adresses externes ne peuvent pas à la fois expirer et utiliser le chiffrement PGP. Cet e-mail est de retour dans les Brouillons, mais son expiration et votre choix de chiffrement n'ont pas été conservés. Avant de l'envoyer, vérifiez ces deux réglages.",
+    offline_send_expired_in_drafts:
+      "L'heure d'expiration de cet e-mail est passée. L'e-mail est de retour dans les Brouillons, mais son heure d'expiration et son éventuel mot de passe n'ont pas été conservés. Avant de l'envoyer, définissez-les à nouveau.",
     offline_email_queued:
       "Vous êtes hors ligne. Ce message sera envoyé dès que vous serez reconnecté.",
     failed_to_queue_offline:
@@ -2343,6 +2347,8 @@ export const fr = {
       "Cet appareil n'a pas confirmé la clé de chiffrement de {{recipients}}. Avant de continuer, comparez l'empreinte avec cette personne par un autre moyen.",
     key_trust_unconfirmed_detail:
       "Empreinte actuelle de {{email}} : {{current}}.",
+    key_trust_undated_detail:
+      "La date de signature de la nouvelle clé de {{email}} ne peut pas être confirmée, mais une clé que vous avez enregistrée auparavant en avait une.",
     key_trust_unconfirmed_confirm: "Faire confiance à la clé",
     post_quantum_downgrade_title:
       "Envoyer sans les clés post-quantiques attendues ?",

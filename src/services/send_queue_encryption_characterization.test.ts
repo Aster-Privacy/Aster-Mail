@@ -46,6 +46,11 @@ const h = vi.hoisted(() => ({
   } as Record<string, unknown>,
   listed_items: [] as Record<string, unknown>[],
   listed_attachments: [] as Record<string, unknown>[],
+  saved_key: null as {
+    fingerprint: string;
+    accepted_missing: boolean;
+    unreadable: boolean;
+  } | null,
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -88,7 +93,7 @@ vi.mock("@/services/crypto/hosted_contact_route", () => ({
 
 vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   check_owner_key_pin: vi.fn(async () => "ok"),
-  find_saved_recipient_key: vi.fn(async () => null),
+  find_saved_recipient_key: vi.fn(async () => h.saved_key),
   lookup_owner_key_pin: vi.fn(async () => ({ fingerprint: "pinned", conflict: false })),
   is_recipient_flagged_untrusted: vi.fn(async () => false),
   flag_recipient_untrusted: vi.fn(async () => undefined),
@@ -201,6 +206,7 @@ import {
 
 function reset_state(): void {
   h.format_writes = false;
+  h.saved_key = null;
   h.listed_attachments = [];
   h.vault = {
     identity_key: "identity-secret",
@@ -872,6 +878,133 @@ describe("execute_external_send", () => {
     });
 
     expect(vi.mocked(send_external_email)).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["without a password", {}],
+    ["with a password", { expiry_password: "secret", secure_external: true }],
+  ])("refuses a passed expiration time %s", async (_name, extra) => {
+    await expect(
+      execute_external_send({
+        to: ["outsider@example.com"],
+        subject: "External subject",
+        body: "External body",
+        expires_at: "2020-01-01T00:00:00Z",
+        ...extra,
+      }),
+    ).rejects.toMatchObject({
+      message: get_active_translations().common.message_expiry_passed,
+      code: "expiry_passed",
+    });
+
+    expect(vi.mocked(send_external_email)).not.toHaveBeenCalled();
+  });
+
+  describe("an expiring message without a password", () => {
+    const SAVED_KEY = {
+      fingerprint: "saved",
+      accepted_missing: false,
+      unreadable: false,
+    };
+
+    function expiring(extra: Record<string, unknown> = {}) {
+      return {
+        to: ["outsider@example.com"],
+        subject: "External subject",
+        body: "External body",
+        expires_at: "2030-01-01T00:00:00Z",
+        encryption_options: {
+          auto_discover_keys: false,
+          encrypt_emails: false,
+          require_encryption: false,
+          obscure_subject: false,
+        },
+        ...extra,
+      };
+    }
+
+    async function expect_refused(email: ReturnType<typeof expiring>) {
+      await expect(execute_external_send(email)).rejects.toMatchObject({
+        message: get_active_translations().common.expiry_no_pgp,
+        code: "expiry_without_encryption",
+      });
+      expect(vi.mocked(send_external_email)).not.toHaveBeenCalled();
+    }
+
+    async function expect_sent(email: ReturnType<typeof expiring>) {
+      await execute_external_send(email);
+      expect(vi.mocked(send_external_email)).toHaveBeenCalledTimes(1);
+    }
+
+    it("is refused for a recipient whose key is saved while encryption is the default", async () => {
+      seed_known_preferences({
+        require_encryption: false,
+        encrypt_emails: true,
+      });
+      h.saved_key = SAVED_KEY;
+
+      await expect_refused(expiring());
+    });
+
+    it("is refused for a recipient shown as encrypted", async () => {
+      await expect_refused(
+        expiring({ pgp_recipients: ["outsider@example.com"] }),
+      );
+    });
+
+    it("is refused when encryption was chosen for this message", async () => {
+      await expect_refused(expiring({ force_pgp: true }));
+    });
+
+    it("is sent to a recipient without a saved key", async () => {
+      seed_known_preferences({
+        require_encryption: false,
+        encrypt_emails: true,
+      });
+
+      await expect_sent(expiring());
+    });
+
+    it("is sent when encryption is not the default", async () => {
+      h.saved_key = SAVED_KEY;
+
+      await expect_sent(expiring());
+    });
+
+    it("is sent when the missing key was already accepted", async () => {
+      seed_known_preferences({
+        require_encryption: false,
+        encrypt_emails: true,
+      });
+      h.saved_key = { ...SAVED_KEY, accepted_missing: true };
+
+      await expect_sent(expiring());
+    });
+
+    it("is sent when encryption was turned off for this message", async () => {
+      seed_known_preferences({
+        require_encryption: false,
+        encrypt_emails: true,
+      });
+      h.saved_key = SAVED_KEY;
+
+      await expect_sent(expiring({ force_pgp: false }));
+    });
+
+    it("is sent as a password link even when a key is saved", async () => {
+      seed_known_preferences({
+        require_encryption: false,
+        encrypt_emails: true,
+      });
+      h.saved_key = SAVED_KEY;
+
+      await expect_sent(
+        expiring({
+          secure_external: true,
+          expiry_password: "Correct-Horse-Battery-9",
+        }),
+      );
+    });
   });
 
   it("makes no request while Require encryption is unknown and sends once it loads", async () => {

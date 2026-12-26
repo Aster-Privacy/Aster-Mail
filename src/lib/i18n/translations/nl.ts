@@ -1346,6 +1346,10 @@ export const nl = {
       "Aster Mail kon het bijwerken van de sleutel die je opgeslagen gegevens beschermt niet voltooien. Je wijzigingen worden nog steeds opgeslagen en Aster Mail blijft het op de achtergrond proberen.",
     offline_send_failed:
       "Een e-mail die je offline hebt geschreven, kon niet worden verzonden.",
+    offline_send_in_drafts:
+      "E-mails naar externe adressen kunnen niet tegelijk verlopen en PGP-versleuteling gebruiken. Deze e-mail staat weer in Concepten, maar de vervaldatum en je versleutelingskeuze zijn niet bewaard. Controleer beide voordat je de e-mail verzendt.",
+    offline_send_expired_in_drafts:
+      "De vervaltijd van deze e-mail is verstreken. De e-mail staat weer in Concepten, maar de vervaltijd en een eventueel wachtwoord zijn niet bewaard. Stel ze opnieuw in voordat je de e-mail verzendt.",
     offline_email_queued:
       "Je bent offline. Deze e-mail wordt verzonden zodra je weer verbinding hebt.",
     password_needs_outside_recipients_only:
@@ -2317,6 +2321,8 @@ export const nl = {
       "Dit apparaat heeft de versleutelingssleutel van {{recipients}} niet bevestigd. Vergelijk de vingerafdruk op een andere manier met deze persoon voordat je doorgaat.",
     key_trust_unconfirmed_detail:
       "Huidige vingerafdruk van {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "De ondertekeningsdatum van de nieuwe sleutel van {{email}} kan niet worden bevestigd, maar een sleutel die je eerder hebt opgeslagen had er wel een.",
     key_trust_unconfirmed_confirm: "Sleutel vertrouwen",
     post_quantum_downgrade_title:
       "Verzenden zonder de verwachte post-quantumsleutels?",

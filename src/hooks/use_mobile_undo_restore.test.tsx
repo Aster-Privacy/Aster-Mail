@@ -271,6 +271,9 @@ describe("the mobile compose stash belongs to one account", () => {
     await vi.waitFor(() => expect(opened).toEqual(["kept body"]));
 
     expect(opened_drafts[0]).toMatchObject(carried);
+    await act(async () => {
+      close_ref.current!();
+    });
   });
 
   it("never opens another account's stash", async () => {

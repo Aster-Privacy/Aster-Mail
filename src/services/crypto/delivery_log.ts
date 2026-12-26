@@ -395,6 +395,19 @@ function add_entries(
   return changed;
 }
 
+export function is_partner_entry(
+  entry: DeliveryEntry | undefined,
+  item: string,
+  sender: string,
+): boolean {
+  return (
+    entry?.m === item &&
+    (entry.s === sender ||
+      entry.s === DELIVERY_LOG_UNATTRIBUTED ||
+      sender === DELIVERY_LOG_UNATTRIBUTED)
+  );
+}
+
 export function judge_delivery(claim: {
   entries: Map<string, DeliveryEntry>;
   key: string;
@@ -423,7 +436,11 @@ export function judge_delivery(claim: {
     return { verdict: "same_item", changed, candidates: [] };
   }
 
-  if (claim.siblings.some((sibling) => entries.get(sibling)?.m === item)) {
+  if (
+    claim.siblings.some((sibling) =>
+      is_partner_entry(entries.get(sibling), item, sender),
+    )
+  ) {
     return { verdict: "partner", changed, candidates: [] };
   }
 

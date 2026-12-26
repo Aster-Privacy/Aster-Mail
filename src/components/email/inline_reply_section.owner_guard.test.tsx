@@ -116,7 +116,10 @@ vi.mock("@/components/compose/emoji_picker", () => ({
   default: () => <span />,
 }));
 
-vi.mock("@/components/ui/spinner", () => ({ Spinner: () => <span /> }));
+vi.mock("@/components/ui/spinner", () => ({
+  Spinner: () => <span />,
+  ButtonSpinner: () => <span />,
+}));
 
 vi.mock("@/contexts/auth_context", () => ({
   use_auth: () => ({
@@ -262,6 +265,9 @@ describe("inline replies stay with the account that opened them", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mocked_update.mockResolvedValue({
+      data: { id: "draft_1", version: 2 },
+    } as never);
     vi.useFakeTimers({ shouldAdvanceTime: true });
     live = "account-a";
     find_missing.mockResolvedValue({ expiry: false, password: false });

@@ -1508,6 +1508,8 @@ export async function remove_account(
       if (accounts_storage_unreadable()) {
         note_removed_accounts([account_id]);
         await desktop_refresh_remove(account_id);
+
+        return { switched_to: null, none_left: false };
       }
 
       return null;
