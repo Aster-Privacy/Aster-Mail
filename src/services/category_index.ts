@@ -190,6 +190,7 @@ interface PersistedMeta {
   entry_schema?: number;
   seen_ts?: Record<string, number>;
   build_checkpoint?: BuildCheckpoint;
+  head_cursors?: string[];
   built_stamp?: string;
   full_build_ms?: number;
 }
@@ -197,6 +198,14 @@ interface PersistedMeta {
 interface BuildCheckpoint {
   cursor: string;
   processed: number;
+}
+
+function parse_head_cursors(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .filter((cursor): cursor is string => typeof cursor === "string")
+    .slice(-MAX_HEAD_CURSORS);
 }
 
 function parse_build_checkpoint(value: unknown): BuildCheckpoint | null {
@@ -288,12 +297,16 @@ let listeners_started = false;
 
 const MAX_RESYNC_FAILURES = 5;
 const GAP_REBUILD_MIN_INTERVAL_MS = 5 * 60 * 1000;
+const MAX_HEAD_CURSORS = 8;
+const MAX_HEAD_CATCH_UP_PAGES = 40;
 const DRIFT_REBUILD_MIN_INTERVAL_MS = 30 * 60 * 1000;
 const DRIFT_REBUILD_SESSION_LIMIT = 2;
 const DRIFT_MIN_MISSING_THREADS = 25;
 const DRIFT_MIN_MISSING_FRACTION = 0.1;
 
 let last_gap_rebuild_ms = 0;
+let head_cursors: string[] = [];
+let head_catch_up: Promise<void> | null = null;
 let drift_rebuilds = 0;
 
 const BUILTIN_CATEGORY_ID_SET = new Set(BUILTIN_CATEGORY_IDS);
@@ -731,6 +744,7 @@ async function persist_now(): Promise<void> {
       entry_schema: ENTRY_SCHEMA_VERSION,
       seen_ts,
       ...(build_checkpoint && !fully_built ? { build_checkpoint } : {}),
+      ...(head_cursors.length > 0 ? { head_cursors } : {}),
       ...(built_stamp ? { built_stamp, full_build_ms } : {}),
     };
     const encrypted_meta = await secure_encrypt(JSON.stringify(meta));
@@ -977,6 +991,7 @@ async function load_from_disk(
     build_checkpoint = fully_built
       ? null
       : parse_build_checkpoint(payload.build_checkpoint);
+    head_cursors = parse_head_cursors(payload.head_cursors);
     seen_ts = clean_seen_map(payload.seen_ts);
   } catch {
     return;
@@ -1025,6 +1040,7 @@ async function ensure_loaded(): Promise<boolean> {
       session_reconciled = false;
       last_build_ms = 0;
       build_checkpoint = null;
+      head_cursors = [];
       built_stamp = null;
       full_build_ms = 0;
 
@@ -3236,6 +3252,7 @@ export async function build_index(options?: {
     build_capped = !reached_end && processed >= BUILD_CAP;
     if (fully_built) {
       build_checkpoint = null;
+      if (!resumed) head_cursors = [];
       reset_build_resume();
     } else if (fetch_failed && !options?.signal?.aborted) {
       schedule_build_resume({
@@ -3555,6 +3572,21 @@ async function run_sync_recent(notify_new: boolean): Promise<SyncOutcome> {
       return { ok: true, arrivals };
     }
 
+    const oldest_item = items[items.length - 1];
+    const next_cursor = response.data.next_cursor;
+
+    if (
+      index_had_entries &&
+      oldest_item &&
+      !indexed_before_fetch.has(oldest_item.id) &&
+      next_cursor &&
+      !head_cursors.includes(next_cursor)
+    ) {
+      head_cursors = [...head_cursors, next_cursor].slice(-MAX_HEAD_CURSORS);
+      schedule_persist();
+    }
+    start_head_catch_up(token);
+
     void rebuild_if_index_lags_server().catch(() => undefined);
 
     return { ok: true, arrivals };
@@ -3565,8 +3597,80 @@ async function run_sync_recent(notify_new: boolean): Promise<SyncOutcome> {
   }
 }
 
+function start_head_catch_up(token: number): void {
+  if (head_catch_up || head_cursors.length === 0) return;
+  if (build_in_progress && !build_resumed) return;
+
+  head_catch_up = run_head_catch_up(token)
+    .catch(() => undefined)
+    .finally(() => {
+      head_catch_up = null;
+    });
+}
+
+async function run_head_catch_up(token: number): Promise<void> {
+  for (let page = 0; head_cursors.length > 0; page += 1) {
+    if (page >= MAX_HEAD_CATCH_UP_PAGES) {
+      rebuild_from_newest();
+
+      return;
+    }
+
+    const cursor = head_cursors[head_cursors.length - 1];
+    const fetched_at = now_ms();
+    const response = await with_deadline(
+      list_mail_items({
+        item_type: "received",
+        is_trashed: false,
+        is_spam: false,
+        is_archived: false,
+        is_snoozed: false,
+        limit: BUILD_FETCH_SIZE,
+        cursor,
+        skip_total: true,
+        include_envelope: false,
+      }),
+      BUILD_FETCH_DEADLINE_MS,
+    );
+
+    if (token !== build_token || !response?.data) return;
+
+    const { items, has_more, next_cursor } = response.data;
+    const oldest_item = items[items.length - 1];
+    const reached_index = !oldest_item || entries_map.has(oldest_item.id);
+    const { upserts, removals, fetch_ids } = await split_light_items(items);
+
+    if (token !== build_token) return;
+
+    let changed = apply_upsert(upserts, fetched_at);
+
+    for (const id of removals) {
+      if (entries_map.delete(id)) {
+        mark_dirty(id);
+        changed = true;
+      }
+    }
+    if (changed) notify_soon();
+
+    const fetched = await queue_envelope_fetch(fetch_ids, token, false);
+
+    if (token !== build_token || !fetched) return;
+
+    const position = head_cursors.indexOf(cursor);
+
+    if (position < 0) return;
+    if (reached_index || !has_more || !next_cursor) {
+      head_cursors.splice(position, 1);
+    } else {
+      head_cursors[position] = next_cursor;
+    }
+    schedule_persist();
+  }
+}
+
 function rebuild_from_newest(): void {
   last_gap_rebuild_ms = now_ms();
+  head_cursors = [];
   serving_previous_build = true;
   fully_built = false;
   if (build_in_progress && build_resumed) {
@@ -4544,6 +4648,7 @@ export function clear_category_index_memory(): void {
   full_build_ms = 0;
   last_build_ms = 0;
   build_checkpoint = null;
+  head_cursors = [];
   last_gap_rebuild_ms = 0;
   reset_unread_verify();
   drift_rebuilds = 0;
@@ -5093,6 +5198,7 @@ export async function clear_category_index(): Promise<void> {
   resync_failures = 0;
   last_build_ms = 0;
   build_checkpoint = null;
+  head_cursors = [];
   last_gap_rebuild_ms = 0;
   reset_unread_verify();
   drift_rebuilds = 0;
