@@ -31,7 +31,6 @@ import {
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import {
   dismiss_peer_identity_event,
-  note_peer_alias,
   record_peer_identity_event,
 } from "./ratchet_verification_status";
 import {
@@ -43,7 +42,6 @@ import {
   delete_contact_entry,
   is_shared_unreadable,
   mark_contact_reviewed,
-  open_contact,
   open_contact_as,
   read_contact_entry,
   with_contact_lock,
@@ -86,16 +84,19 @@ import {
   is_identity_pin_absent,
   known_owner_pin_status,
   is_late_owner_pin,
-  owner_pin_record,
   settle_owner_pin_order_in_lock,
   type OwnerPinOrigin,
   type OwnerPinRecord,
 } from "./owner_pin_order";
+import { type SavedKeyLookup } from "./saved_key_lookup";
 import {
-  saved_counterpart,
-  saved_key_shadow,
-  type SavedKeyLookup,
-} from "./saved_key_lookup";
+  lookup_identity_pin_record,
+  lookup_owner_key_pin,
+  lookup_saved_key,
+  open_pin_contact,
+  unconfirmed_pin_shadow,
+  unpinned_history_refusal,
+} from "./saved_pin_lookup";
 import {
   entry_endorser_fingerprints,
   is_identity_break,
@@ -182,16 +183,6 @@ export interface IdentityChangeRecord {
 }
 
 export const MAX_REMEMBERED_IDENTITIES = 12;
-
-export async function open_pin_contact(
-  pin_id: string,
-): Promise<ContactSlot | null> {
-  const slot = await open_contact(pin_id);
-
-  if (slot) note_peer_alias(pin_id, slot.contact.id);
-
-  return slot;
-}
 
 const open_pins = open_pin_contact;
 
@@ -464,6 +455,15 @@ async function pin_identity_in_lock(
   let read = await load_identity_pin(slot);
 
   if (read.state === "absent") {
+    const refusal = await unpinned_history_refusal(
+      await read_sender_history(slot),
+      fingerprint,
+      verified || endorsed,
+      endorsers,
+    );
+
+    if (refusal) return refusal;
+
     const created = await create_contact_entry(IDENTITY_PIN_PREFIX, slot, {
       fingerprint,
       verified,
@@ -824,6 +824,7 @@ async function pin_owner_key_in_lock(
       fingerprint,
       pinned_at: Date.now(),
       ...hosted_field(slot),
+      ...(origin === "mail" ? { from_mail: true } : {}),
       saved_late:
         follows_identity && !(identity_key && origin === "first_contact"),
     } satisfies StoredOwnerKeyPin);
@@ -877,72 +878,13 @@ export async function check_owner_key_pin(
   );
 }
 
-export async function lookup_owner_key_pin(
-  pin_id: string,
-): Promise<OwnerPinRecord | "unreadable" | null> {
-  try {
-    const slot = await open_pins(pin_id);
-
-    if (!slot) return "unreadable";
-
-    const read = await load_owner_pin(slot);
-
-    if (!is_settled(read)) return "unreadable";
-    if (read.state === "absent") return null;
-
-    return await owner_pin_record(slot, read.value, read.conflict);
-  } catch {
-    return "unreadable";
-  }
-}
-
 export type { SavedKeyLookup };
-
-async function unconfirmed_pin_shadow(
-  pin_id: string,
-  slot: ContactSlot,
-  fingerprint: string,
-): Promise<"unknown" | "changed" | null> {
-  const counterpart = await saved_counterpart(pin_id, slot).catch(
-    () => "unreadable" as const,
-  );
-
-  return saved_key_shadow(counterpart, fingerprint);
-}
-
-export async function lookup_saved_key(email: string): Promise<SavedKeyLookup> {
-  try {
-    const direct = await open_pins(email);
-
-    if (!direct) return "unreadable";
-
-    const direct_owner = await load_owner_pin(direct);
-
-    if (!is_settled(direct_owner)) return "unreadable";
-
-    const counterpart = await saved_counterpart(email, direct);
-
-    if (direct_owner.state !== "found") return counterpart;
-
-    const saved = {
-      fingerprint: direct_owner.value.fingerprint,
-      conflict: direct_owner.conflict,
-      owner: true,
-    };
-
-    if (direct_owner.value.confirmed === true) return saved;
-
-    const shadow = saved_key_shadow(counterpart, saved.fingerprint);
-
-    if (!shadow) return saved;
-    if (counterpart === "unreadable") return "unreadable";
-    if (shadow === "unknown") return counterpart;
-
-    return { ...saved, conflict: true };
-  } catch {
-    return "unreadable";
-  }
-}
+export {
+  lookup_identity_pin_record,
+  lookup_owner_key_pin,
+  lookup_saved_key,
+  open_pin_contact,
+};
 
 export interface SavedRecipientKey {
   fingerprint: string;
@@ -1506,31 +1448,6 @@ export async function settle_account_bound_opening(
     });
   } catch {
     return "retry";
-  }
-}
-
-export async function lookup_identity_pin_record(
-  pin_id: string,
-): Promise<IdentityPinLookup> {
-  try {
-    const slot = await open_pins(pin_id);
-
-    if (!slot) return "unreadable";
-
-    const read = await load_identity_pin(slot);
-
-    if (!is_settled(read)) return "unreadable";
-    if (read.state === "absent") return null;
-
-    return {
-      fingerprint: read.value.fingerprint,
-      rotated: read.value.rotated === true || read.conflict,
-      address_rooted: read.value.address_rooted === true,
-      verified: read.value.verified === true && !read.conflict,
-      conflict: read.conflict,
-    };
-  } catch {
-    return "unreadable";
   }
 }
 

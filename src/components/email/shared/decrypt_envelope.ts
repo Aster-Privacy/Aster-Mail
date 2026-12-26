@@ -817,6 +817,7 @@ async function open_mail_envelope<T>(
                 sender_keys,
                 verification,
                 is_own_signature,
+                mail_item_id,
               );
             } else {
               parsed.sender_verification = "no_keys";

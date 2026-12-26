@@ -753,6 +753,7 @@ async function judge_sender_signature(
   evidence: sender_signature_evidence,
   sender_email: string | undefined,
   own_private_keys: string[],
+  mail_item_id: string | undefined,
 ): Promise<SenderVerificationStatus> {
   if (!evidence.has_signature) return "unsigned";
   if (!sender_email) return "no_keys";
@@ -777,6 +778,7 @@ async function judge_sender_signature(
         is_own_signature,
       ),
       is_own_signature,
+      mail_item_id,
     );
   } catch {
     return "unknown";
@@ -876,6 +878,7 @@ export async function resolve_inbound_pgp_body(
       evidence,
       sender_email,
       keys_to_try,
+      mail_item_id,
     );
 
     return {

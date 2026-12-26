@@ -531,6 +531,55 @@ describe("identity pin across address variants", () => {
   });
 });
 
+describe("an address with earlier sender keys and no saved key", () => {
+  async function seed_history() {
+    return place(await current_name(SENDER_HISTORY_PREFIX, PLAIN), [KEY_A]);
+  }
+
+  it("reports a key outside the history as changed and saves nothing", async () => {
+    await seed_history();
+
+    expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("drift");
+    expect(await lookup_identity_pin_record(PLAIN)).toBeNull();
+  });
+
+  it("saves a key the history holds", async () => {
+    await seed_history();
+
+    expect(await check_and_pin_identity(PLAIN, KEY_A)).toBe("first");
+  });
+
+  it("saves nothing while the history cannot be read", async () => {
+    h.unreadable.add(await seed_history());
+
+    expect(await check_and_pin_identity(PLAIN, KEY_A)).toBe("unreadable");
+  });
+});
+
+describe("a contact the server stops reporting as hosted", () => {
+  const peer = `member@${CUSTOM_DOMAIN}`;
+
+  it("still reads the saved identity key", async () => {
+    expect(await check_and_pin_identity(peer, KEY_A)).toBe("first");
+    h.hosted_domains = new Set();
+
+    expect(await pinned_fingerprint(peer)).toBe(
+      (await identity_pin(KEY_A)).fingerprint,
+    );
+  });
+
+  it("still reads the saved owner key", async () => {
+    const owner = await make_public_key();
+
+    await check_owner_key_pin(peer, owner);
+    h.hosted_domains = new Set();
+
+    expect(await lookup_owner_key_pin(peer)).toMatchObject({
+      fingerprint: await owner_key_fingerprint(owner),
+    });
+  });
+});
+
 describe("contacts on other domains", () => {
   it("folds only the tag on a hosted custom domain", async () => {
     const dotted = `j.doe@${CUSTOM_DOMAIN}`;

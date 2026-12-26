@@ -36,9 +36,16 @@ import { refresh_own_keys_once } from "@/services/crypto/own_key_refresh";
 import {
   check_owner_key_pin,
   lookup_owner_key_pin,
+  open_pin_contact,
   owner_key_fingerprint,
 } from "@/services/crypto/ratchet_identity_pin";
-import { record_peer_identity_event } from "@/services/crypto/ratchet_verification_status";
+import {
+  get_message_sender_identity,
+  record_message_sender_identity,
+  record_peer_identity_event,
+} from "@/services/crypto/ratchet_verification_status";
+import { is_owner_verified_by_hand } from "@/services/crypto/owner_pin_order";
+import { load_owner_pin } from "@/services/crypto/ratchet_pin_records";
 import { claim_rotation_notice } from "@/services/crypto/rotation_notice";
 
 const RESOLVER_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -281,12 +288,39 @@ export async function check_sender_key_trust(
   return "trusted";
 }
 
+async function is_unconfirmed_mail_key(sender_email: string) {
+  try {
+    const slot = await open_pin_contact(sender_email.trim().toLowerCase());
+
+    if (!slot) return false;
+
+    const read = await load_owner_pin(slot);
+
+    if (read.state !== "found") return read.state !== "absent";
+
+    const { from_mail, confirmed, fingerprint } = read.value;
+
+    if (from_mail !== true || confirmed === true) return false;
+
+    return !(await is_owner_verified_by_hand(slot, fingerprint));
+  } catch {
+    return false;
+  }
+}
+
+function note_first_contact_sender(message_key: string | undefined): void {
+  if (!message_key || get_message_sender_identity(message_key)) return;
+
+  record_message_sender_identity(message_key, "first_contact");
+}
+
 export async function settle_sender_verification<Status extends string>(
   sender_email: string,
   keys: string[],
   verification: Status,
   is_own_signature: () => Promise<boolean>,
-): Promise<Status | "no_keys"> {
+  message_key?: string,
+): Promise<Status | "no_keys" | "unknown"> {
   if (verification !== "verified") return verification;
 
   const is_own_mail = async () =>
@@ -298,7 +332,13 @@ export async function settle_sender_verification<Status extends string>(
 
   const trust = await check_sender_key_trust(sender_email, keys);
 
-  if (trust === "trusted") return verification;
+  if (trust === "trusted") {
+    if (!(await is_unconfirmed_mail_key(sender_email))) return verification;
+    if (await is_own_mail()) return verification;
+    note_first_contact_sender(message_key);
+
+    return "unknown";
+  }
   if (await is_own_mail()) return verification;
   if (
     trust === "changed" &&
