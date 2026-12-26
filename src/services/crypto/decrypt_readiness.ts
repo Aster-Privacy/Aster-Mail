@@ -38,6 +38,7 @@ const TRANSIENT_ERROR_NAMES = new Set([
   "CrossTabLockTimeoutError",
   "PrekeyConsumedLogUnreadableError",
   "vault_cleared_error",
+  "RatchetSessionOwnerError",
 ]);
 
 const MESSAGE_SCOPED_ERROR_NAMES = new Set([
