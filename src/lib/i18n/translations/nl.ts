@@ -11090,6 +11090,8 @@ export const nl = {
       "De versleutelingssleutel van {{email}} is gewijzigd. Als je dat niet verwachtte, bevestig de wijziging dan op een andere manier met deze persoon voordat je gevoelige informatie verstuurt.",
     message_password_requirements:
       "Gebruik minstens 12 tekens met een cijfer, een symbool of hoofdletters en kleine letters.",
+    recipient_identity_unconfirmed:
+      "Dit apparaat heeft de versleutelingssleutel van {{email}} nog niet bevestigd. Je kunt deze op elk moment bevestigen.",
     recipient_identity_untrusted:
       "De versleutelingssleutel voor {{email}} is gewijzigd en de nieuwe sleutel kan niet worden bevestigd. Bevestig de wijziging op een andere manier en kies daarna Nieuwe sleutel vertrouwen om naar dit adres te versturen.",
     recipient_identity_retired:

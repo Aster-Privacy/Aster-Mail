@@ -54,6 +54,10 @@ vi.mock("@/native/biometric_auth", () => ({
   get_biometry_type_name: () => "Biometrics",
 }));
 
+vi.mock("@/native/offline_queue", () => ({
+  process_offline_queue: async () => undefined,
+}));
+
 vi.mock("@/native/screen_privacy", () => ({
   set_screen_capture_blocked: async (enabled: boolean) => {
     env.blocked.push(enabled);

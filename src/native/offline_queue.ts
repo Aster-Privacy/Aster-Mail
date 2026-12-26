@@ -32,6 +32,10 @@ import {
 } from "@/services/account_manager";
 import { send_owner_refusal } from "@/services/compose_owner";
 import {
+  app_lock_watch,
+  is_offline_queue_held,
+} from "@/services/app_lock_network_gate";
+import {
   announce_sending_limited,
   is_sending_limited,
 } from "@/services/sending_state";
@@ -626,7 +630,8 @@ export async function process_offline_queue(): Promise<void> {
 
   const { is_authenticated } = await import("@/services/api/auth");
 
-  if (!is_authenticated()) return;
+  if (!is_authenticated() || is_offline_queue_held()) return;
+  if (is_processing) return;
 
   is_processing = true;
 
@@ -634,6 +639,7 @@ export async function process_offline_queue(): Promise<void> {
   let dropped_count = 0;
   let replay_owner: string | null = null;
   let owner_changed = false;
+  let held_by_lock = false;
 
   try {
     const owner = await resolve_account_scope();
@@ -645,6 +651,11 @@ export async function process_offline_queue(): Promise<void> {
     for (const action of queue) {
       if (!(await replay_owner_is_current(owner))) {
         owner_changed = true;
+        break;
+      }
+
+      if (is_offline_queue_held()) {
+        held_by_lock = true;
         break;
       }
 
@@ -661,6 +672,8 @@ export async function process_offline_queue(): Promise<void> {
         continue;
       }
 
+      const was_app_locked = app_lock_watch();
+
       try {
         await process_action(action, owner);
         await remove_from_queue(action.id, owner);
@@ -672,6 +685,11 @@ export async function process_offline_queue(): Promise<void> {
           !(await replay_owner_is_current(owner))
         ) {
           owner_changed = true;
+          break;
+        }
+
+        if (was_app_locked() && !is_permanent_failure(error)) {
+          held_by_lock = true;
           break;
         }
 
@@ -755,6 +773,8 @@ export async function process_offline_queue(): Promise<void> {
       emit_window_event(MAIL_EVENTS.MAIL_STATS_STALE);
     }
   }
+
+  if (held_by_lock && !is_offline_queue_held()) await process_offline_queue();
 
   if (!owner_changed) return;
 
@@ -949,6 +969,7 @@ async function offline_post_quantum_grant(
   const { carries_files } = await import("@/services/outgoing_files");
   const { resolve_sending_address } =
     await import("@/services/sending_address");
+  const was_app_locked = app_lock_watch();
   const consent = await ensure_post_quantum_consent(
     internal,
     await resolve_sending_address(email.sender_email),
@@ -960,7 +981,7 @@ async function offline_post_quantum_grant(
   const { post_quantum_shortfall_message } =
     await import("@/services/send_queue_types");
   const block = consent.blocked_by ?? consent.declined_block;
-  const can_ask = can_ask_post_quantum_consent();
+  const can_ask = can_ask_post_quantum_consent() && !was_app_locked();
   const is_final = consent.blocked_by
     ? consent.blocked_by === "errors.recipient_not_on_aster"
     : can_ask;
@@ -1073,6 +1094,7 @@ async function send_mixed_after_gates(
   let queue_error: string | null = null;
   let queue_error_code: SendErrorCode | undefined;
   let refused_for_owner = false;
+  const was_app_locked = app_lock_watch();
 
   await assert_replay_owner(owner);
 
@@ -1098,7 +1120,7 @@ async function send_mixed_after_gates(
 
     throw new OfflineActionError(
       queue_error || get_active_translations().errors.failed_queue_email,
-      GATE_REJECTED_STATUS,
+      was_app_locked() ? undefined : GATE_REJECTED_STATUS,
       false,
       queue_error_code,
     );

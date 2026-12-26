@@ -9775,6 +9775,8 @@ export const zh_CN = {
       "{{email}} 的加密密钥已更改。如果这不在您的预期之内，请在发送敏感信息前通过其他方式向对方确认。",
     message_password_requirements:
       "请使用至少 12 个字符，并包含数字、符号或大小写字母。",
+    recipient_identity_unconfirmed:
+      "此设备尚未确认 {{email}} 的加密密钥。您可以随时确认。",
     recipient_identity_untrusted:
       "{{email}} 的加密密钥已更改，且无法确认新密钥。要发送到此地址，请通过其他方式与对方确认此更改，然后选择“信任新密钥”。",
     recipient_identity_retired:

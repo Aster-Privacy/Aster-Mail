@@ -267,18 +267,24 @@ export async function seal_device_passphrase_for_lock(
   );
 }
 
-async function drop_device_readable_lists(account_id: string): Promise<void> {
-  await Promise.all([
-    import("@/services/offline_email_cache")
-      .then((module) => module.clear_account_list_cache(account_id))
-      .catch(() => undefined),
-    import("@/lib/remote_image_cache")
-      .then((module) => module.clear_remote_image_cache(account_id))
-      .catch(() => undefined),
+const DRAFT_FLUSH_LIMIT_MS = 4000;
+const LIST_DROP_LIMIT_MS = 4000;
+
+export async function drop_device_readable_lists(
+  account_id: string,
+): Promise<void> {
+  await Promise.race([
+    Promise.all([
+      import("@/services/offline_email_cache")
+        .then((module) => module.clear_account_list_cache(account_id))
+        .catch(() => undefined),
+      import("@/lib/remote_image_cache")
+        .then((module) => module.clear_remote_image_cache(account_id))
+        .catch(() => undefined),
+    ]),
+    new Promise((resolve) => setTimeout(resolve, LIST_DROP_LIMIT_MS)),
   ]);
 }
-
-const DRAFT_FLUSH_LIMIT_MS = 4000;
 
 export async function lock_server_wrapped_session(
   account_id: string,

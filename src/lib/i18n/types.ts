@@ -9843,6 +9843,7 @@ export interface MailTranslations {
   sender_identity_mismatch: string;
   recipient_identity_changed: string;
   message_password_requirements: string;
+  recipient_identity_unconfirmed: string;
   recipient_identity_untrusted: string;
   recipient_identity_retired: string;
   sender_identity_retired: string;

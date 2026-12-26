@@ -248,6 +248,7 @@ export async function clear_account_list_cache(
       };
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
     });
 
     db.close();
