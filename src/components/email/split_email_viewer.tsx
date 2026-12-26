@@ -630,7 +630,7 @@ export function SplitEmailViewer({
         )}
         <div
           className="isolate h-full overflow-y-auto"
-          style={{ scrollbarGutter: "stable" }}
+          style={{ scrollbarGutter: "stable both-edges" }}
         >
           {email && (
             <div className="w-full py-2 @md:py-3">

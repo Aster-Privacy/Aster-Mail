@@ -19,12 +19,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 export const VISIBLE_TAIL_COUNT = 2;
+export const MAX_UNFOLDED_COUNT = 8;
+export const MAX_AUTO_EXPANDED_UNREAD = 10;
 
 export function opened_message_is_collapsed(
   display_ids: string[],
   opened_id: string,
 ): boolean {
-  if (display_ids.length <= VISIBLE_TAIL_COUNT + 2) return false;
+  if (display_ids.length <= MAX_UNFOLDED_COUNT) return false;
 
   const index = display_ids.indexOf(opened_id);
 

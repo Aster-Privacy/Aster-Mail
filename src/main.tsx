@@ -59,6 +59,7 @@ import {
   report_client_error,
 } from "@/services/error_reporter";
 import { install_dom_mutation_tolerance } from "@/lib/dom_mutation_tolerance";
+import { install_scroll_activity } from "@/lib/scroll_activity";
 import { connection_store } from "@/services/routing/connection_store";
 import { apply_desktop_content_protection } from "@/native/desktop_content_protection";
 import { start_desktop_interface_zoom } from "@/native/desktop_interface_zoom";
@@ -154,6 +155,7 @@ start_input_modality_tracking();
 start_press_feedback();
 start_multi_click_selection_guard();
 install_handoff_renewal_responder();
+install_scroll_activity();
 install_global_error_reporting();
 install_dom_mutation_tolerance((kind) =>
   report_client_error({

@@ -492,7 +492,7 @@ export function ThreadMessageBlock(
             <Popover>
               <PopoverTrigger asChild>
                 <button
-                  className="group -ms-1.5 flex min-w-0 max-w-full items-center gap-1 rounded-[var(--aster-radius-control)] px-1.5 py-0.5 text-start text-xs text-txt-muted transition-colors hover:bg-[var(--aster-island-hover)] hover:text-txt-primary data-[state=open]:bg-[var(--aster-island-hover)] data-[state=open]:text-txt-primary"
+                  className="group -ms-2 flex min-w-0 max-w-full items-center gap-1 rounded-[var(--aster-radius-control)] px-2 py-1 text-start text-xs text-txt-muted transition-colors hover:bg-[var(--aster-island-hover)] hover:text-txt-primary data-[state=open]:bg-[var(--aster-island-hover)] data-[state=open]:text-txt-primary"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {recipient_labels.length > 0

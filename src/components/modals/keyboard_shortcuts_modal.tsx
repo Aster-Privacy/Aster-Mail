@@ -337,7 +337,6 @@ export function KeyboardShortcutsModal({
 
             <div
               className="relative min-h-0 flex-1 overflow-y-auto px-6 pb-2"
-              style={{ scrollbarWidth: "thin" }}
             >
               {!preferences.keyboard_shortcuts_enabled && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--aster-dialog-bg,var(--modal-bg))]/90">

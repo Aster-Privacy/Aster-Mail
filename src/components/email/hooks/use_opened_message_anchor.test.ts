@@ -23,25 +23,25 @@ import { describe, it, expect } from "vitest";
 import { opened_message_is_collapsed } from "./use_opened_message_anchor";
 
 describe("opened_message_is_collapsed", () => {
-  it("is false for a short conversation", () => {
-    expect(opened_message_is_collapsed(["a", "b", "c", "d"], "b")).toBe(false);
+  const long_ids = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
+
+  it("is false for every message of a short conversation", () => {
+    const ids = long_ids.slice(0, 8);
+
+    ids.forEach((id) => {
+      expect(opened_message_is_collapsed(ids, id)).toBe(false);
+    });
   });
 
-  it("is true for a message in the collapsed middle group", () => {
-    expect(opened_message_is_collapsed(["a", "b", "c", "d", "e"], "b")).toBe(
-      true,
-    );
-    expect(opened_message_is_collapsed(["a", "b", "c", "d", "e"], "c")).toBe(
-      true,
-    );
+  it("is true for a message in the middle of a very long conversation", () => {
+    expect(opened_message_is_collapsed(long_ids, "b")).toBe(true);
+    expect(opened_message_is_collapsed(long_ids, "g")).toBe(true);
   });
 
   it("is false for the first message and the visible tail", () => {
-    const ids = ["a", "b", "c", "d", "e"];
-
-    expect(opened_message_is_collapsed(ids, "a")).toBe(false);
-    expect(opened_message_is_collapsed(ids, "d")).toBe(false);
-    expect(opened_message_is_collapsed(ids, "e")).toBe(false);
-    expect(opened_message_is_collapsed(ids, "missing")).toBe(false);
+    expect(opened_message_is_collapsed(long_ids, "a")).toBe(false);
+    expect(opened_message_is_collapsed(long_ids, "h")).toBe(false);
+    expect(opened_message_is_collapsed(long_ids, "i")).toBe(false);
+    expect(opened_message_is_collapsed(long_ids, "missing")).toBe(false);
   });
 });

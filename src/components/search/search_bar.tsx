@@ -520,7 +520,7 @@ export function SearchBar({
   const dropdown_style: React.CSSProperties | undefined = rect
     ? {
         position: "fixed",
-        top: rect.bottom - 1,
+        top: rect.bottom + (is_pill ? 6 : -1),
         left: rect.left,
         width: rect.width,
         zIndex: 60,
@@ -539,9 +539,9 @@ export function SearchBar({
             is_pill
               ? `gap-2 h-10 ps-4 pe-1.5 aster_search_field ${
                   is_open && !is_page_filter && rect
-                    ? "aster_search_open shadow-lg rounded-t-[22px]"
-                    : "rounded-full"
-                }`
+                    ? "aster_search_open shadow-lg"
+                    : ""
+                } rounded-full`
               : "gap-2 h-9 px-3 rounded-lg border bg-[var(--bg-primary)] border-[var(--border-secondary)]"
           }`}
           style={
@@ -636,7 +636,7 @@ export function SearchBar({
             ref={dropdown_ref}
             className={`overflow-hidden ${
               is_pill
-                ? "aster_search_open aster_search_open_panel search_panel_top rounded-b-[22px]"
+                ? "aster_search_open aster_search_open_panel search_panel_top search_panel_detached"
                 : "rounded-b-lg border border-t-0 border-[var(--border-secondary)] shadow-md"
             }`}
             id={panel_id}

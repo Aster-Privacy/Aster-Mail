@@ -33,10 +33,17 @@ vi.mock("@/components/email/thread_message_block", () => ({
   ThreadMessageBlock: ({
     message,
     island_ref,
+    is_expanded,
   }: {
     message: DecryptedThreadMessage;
     island_ref?: Ref<HTMLDivElement>;
-  }) => createElement("div", { ref: island_ref, "data-row": message.id }),
+    is_expanded?: boolean;
+  }) =>
+    createElement("div", {
+      ref: island_ref,
+      "data-row": message.id,
+      "data-expanded": String(!!is_expanded),
+    }),
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
@@ -353,5 +360,85 @@ describe("thread list when the rest of the thread arrives", () => {
 
     expect(scroller.scrollTop).toBe(0);
     expect(top_of(opened.id)).toBe(before);
+  });
+});
+
+describe("thread list folding", () => {
+  let host: HTMLDivElement;
+
+  beforeEach(() => {
+    (
+      globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }
+    ).IS_REACT_ACT_ENVIRONMENT = true;
+    h.order = "asc";
+    host = document.createElement("div");
+    scroller = host;
+    document.body.appendChild(host);
+    root = createRoot(host);
+  });
+
+  afterEach(() => {
+    const mounted = root;
+
+    root = null;
+    if (mounted) act(() => mounted.unmount());
+    host.remove();
+  });
+
+  const expanded_rows = () =>
+    Array.from(host.querySelectorAll('[data-expanded="true"]')).map((el) =>
+      el.getAttribute("data-row"),
+    );
+
+  it("gives every message its own row in a short thread", () => {
+    const thread = Array.from({ length: 8 }, (_, i) => message(i));
+
+    render_list(thread, thread[7].id);
+
+    expect(host.querySelectorAll("[data-row]")).toHaveLength(8);
+    expect(host.querySelector("button[aria-expanded]")).toBeNull();
+  });
+
+  it("folds the middle of a very long thread", () => {
+    const thread = Array.from({ length: 12 }, (_, i) => message(i));
+
+    render_list(thread, thread[11].id);
+
+    expect(host.querySelectorAll("[data-row]")).toHaveLength(3);
+    expect(host.querySelector("button[aria-expanded]")).not.toBeNull();
+  });
+
+  it("opens the newest and every unread message", () => {
+    const thread = Array.from({ length: 5 }, (_, i) => ({
+      ...message(i),
+      is_read: i < 3,
+    }));
+
+    render_list(thread, thread[4].id);
+
+    expect(expanded_rows()).toEqual(["m3", "m4"]);
+  });
+
+  it("opens unread messages that load after the opened one", () => {
+    const thread = Array.from({ length: 5 }, (_, i) => ({
+      ...message(i),
+      is_read: i < 3,
+    }));
+
+    render_list([thread[4]], thread[4].id);
+    render_list(thread, thread[4].id);
+
+    expect(expanded_rows()).toEqual(["m3", "m4"]);
+  });
+
+  it("does not fold an unread message out of sight", () => {
+    const thread = Array.from({ length: 12 }, (_, i) => ({
+      ...message(i),
+      is_read: i !== 4,
+    }));
+
+    render_list(thread, thread[11].id);
+
+    expect(expanded_rows()).toContain("m4");
   });
 });

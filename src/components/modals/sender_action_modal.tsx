@@ -626,7 +626,6 @@ export function SenderActionModal({
                 <div className="overflow-hidden rounded-xl">
                   <div
                     className="max-h-64 overflow-y-auto divide-y divide-edge-secondary"
-                    style={{ scrollbarWidth: "thin" }}
                   >
                     {is_loading ? (
                       <div className="flex items-center justify-center py-12">
@@ -709,7 +708,6 @@ export function SenderActionModal({
                     <div className="rounded-lg overflow-hidden border border-edge-secondary">
                       <div
                         className="max-h-32 overflow-y-auto"
-                        style={{ scrollbarWidth: "thin" }}
                       >
                         {folders.length === 0 ? (
                           <div className="py-4 text-center">

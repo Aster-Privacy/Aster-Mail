@@ -18,7 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { SelectionMark } from "@aster/ui";
 
 import { cn } from "@/lib/utils";
 
@@ -68,7 +67,14 @@ export function PreviewOption({
       type="button"
       onClick={on_select}
     >
-      <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl bg-surf-secondary group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-[var(--accent-color)]">
+      <span
+        className={cn(
+          "relative block aspect-[16/10] w-full overflow-hidden rounded-xl bg-surf-secondary group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-[var(--accent-color)]",
+          is_selected &&
+            "outline outline-2 outline-offset-2 outline-[var(--accent-color)]",
+        )}
+        data-selected={is_selected}
+      >
         {dark_image ? (
           <>
             <PreviewImage className="dark:hidden" src={image} />
@@ -81,7 +87,6 @@ export function PreviewOption({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_var(--border-secondary)] transition-shadow group-hover:shadow-[inset_0_0_0_1px_var(--border-primary)]"
         />
-        <SelectionMark check={false} selected={is_selected} />
       </span>
       <span className="px-1 text-center text-sm font-medium leading-snug text-txt-primary">
         {label}

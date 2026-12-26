@@ -402,7 +402,6 @@ export function ComposeManager({
         ref={container_ref}
         className="flex flex-row-reverse items-end gap-2 px-4 pb-0 overflow-x-auto scrollbar-compose"
         style={{
-          scrollbarWidth: "thin",
         }}
       >
         <AnimatePresence>

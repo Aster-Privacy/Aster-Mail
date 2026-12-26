@@ -248,7 +248,7 @@ export function SearchHistorySection({
         <div
           key={entry.id}
           data-ripple-row
-          className="aster_menu_row [--aster-radius-item:12px]"
+          className="aster_menu_row"
         >
           <button
             data-row-primary
@@ -318,7 +318,7 @@ export function SavedSearchesSection({
         <div
           key={saved.id}
           data-ripple-row
-          className="aster_menu_row [--aster-radius-item:12px]"
+          className="aster_menu_row"
         >
           <button
             data-row-primary
