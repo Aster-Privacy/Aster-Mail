@@ -378,6 +378,9 @@ export function use_email_viewer({
   const [committed_email_id, set_committed_email_id] = useState<string | null>(
     null,
   );
+  const committed_email_id_ref = useRef(committed_email_id);
+
+  committed_email_id_ref.current = committed_email_id;
   const mark_as_read_timeout = useRef<number | null>(null);
 
   useEffect(() => {
@@ -1336,7 +1339,9 @@ export function use_email_viewer({
     }
 
     if (loaded_email_id_ref.current !== email_id || refresh_key > 0) {
-      const reloading_same_email = loaded_email_id_ref.current === email_id;
+      const reloading_same_email =
+        loaded_email_id_ref.current === email_id ||
+        committed_email_id_ref.current === email_id;
 
       if (!reloading_same_email) loaded_email_id_ref.current = null;
       load_email(reloading_same_email).catch((caught) => {
