@@ -180,6 +180,55 @@ function restore_failed_send(
 
 const BACKGROUND_SEND_TOAST_MS = 15 * 60_000;
 
+export const OPTIONS_SAVE_WAIT_MS = 8_000;
+
+type KeptDraft = { id: string; version: number } | null;
+
+async function save_options_before_handoff(
+  ctx: SendActionContext,
+  email_data: FailedSendData,
+): Promise<{ saved: Promise<KeptDraft> }> {
+  const has_options = Boolean(
+    email_data.expires_at || email_data.expiry_password,
+  );
+  const persist = ctx.persist_unsent_draft;
+
+  if (!persist || !has_options) return { saved: Promise.resolve(null) };
+
+  const saved = Promise.resolve()
+    .then(() => persist(email_data))
+    .catch(() => null);
+  let wait_id: number | undefined;
+
+  await Promise.race([
+    saved,
+    new Promise<void>((resolve) => {
+      wait_id = window.setTimeout(resolve, OPTIONS_SAVE_WAIT_MS);
+    }),
+  ]);
+  window.clearTimeout(wait_id);
+
+  return { saved };
+}
+
+function attach_saved_draft(email_id: string, draft: KeptDraft) {
+  const payload = draft ? peek_pending_send_payload(email_id) : undefined;
+
+  if (payload && draft) {
+    payload.draft_id = draft.id;
+    payload.draft_version = draft.version;
+  }
+}
+
+function track_saved_draft(queue_id: string, saved: Promise<KeptDraft>) {
+  void saved.then((draft) => {
+    attach_saved_draft(queue_id, draft);
+    if (draft && tracked_queue_ids.has(queue_id)) {
+      remember_queued_send_draft(queue_id, draft.id);
+    }
+  });
+}
+
 function compute_delay(ctx: SendActionContext) {
   const delay_ms = get_undo_send_delay_ms(
     ctx.undo_send_enabled,
@@ -257,14 +306,7 @@ function keep_draft_for_tab_send(
   if (!ctx.persist_unsent_draft) return;
   void ctx
     .persist_unsent_draft(email_data)
-    .then((draft) => {
-      const payload = draft ? peek_pending_send_payload(email_id) : undefined;
-
-      if (payload && draft) {
-        payload.draft_id = draft.id;
-        payload.draft_version = draft.version;
-      }
-    })
+    .then((draft) => attach_saved_draft(email_id, draft))
     .catch(() => undefined);
 }
 
@@ -452,6 +494,7 @@ export async function execute_internal_send(
   };
 
   if (delay_seconds > 0) {
+    const { saved } = await save_options_before_handoff(ctx, email_data);
     const result = await queue_email_to_server(
       {
         ...email_data,
@@ -496,6 +539,7 @@ export async function execute_internal_send(
 
     server_queue_id = result.queue_id;
     track_queued_draft(ctx, result.queue_id);
+    track_saved_draft(result.queue_id, saved);
 
     undo_send_manager.add({
       owner_account_id: ctx.send_owner ?? undefined,
@@ -610,6 +654,7 @@ export async function execute_mixed_send(
     if (reply_id) drop_queued_reply(reply_id);
   };
 
+  const { saved } = await save_options_before_handoff(ctx, email_data);
   const result = await queue_email_to_server(
     {
       ...email_data,
@@ -662,6 +707,7 @@ export async function execute_mixed_send(
 
   server_queue_id = result.queue_id;
   track_queued_draft(ctx, result.queue_id);
+  track_saved_draft(result.queue_id, saved);
 
   if (delay_seconds > 0) {
     undo_send_manager.add({
@@ -819,6 +865,8 @@ export async function execute_external_email_send(
     const email_id = crypto.randomUUID();
 
     reply_id = email_id;
+
+    await save_options_before_handoff(ctx, email_data);
 
     const timeout_id = window.setTimeout(async () => {
       if (!undo_send_manager.begin_tab_timer_send(email_id)) return;
