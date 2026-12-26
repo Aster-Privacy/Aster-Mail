@@ -236,3 +236,31 @@ describe("reactions on internal mail", () => {
     expect(reaction.reactor_email).toBeUndefined();
   });
 });
+
+describe("reaction requests", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clear_thread_decrypt_cache();
+    envelope_mocks.decrypt_mail_envelope.mockResolvedValue({
+      ...reaction_envelope(PAYLOAD),
+      from: { name: "Hello", email: OUR_EMAIL },
+    });
+  });
+
+  it("does not fetch a reaction again when the message is reopened", async () => {
+    await resolved_reaction("reopened", "sent");
+    const second = await resolved_reaction("reopened", "sent");
+
+    expect(second.emoji).toBe(THUMBS_UP);
+    expect(api_mocks.get_mail_item).toHaveBeenCalledTimes(1);
+  });
+
+  it("shares one request between overlapping loads", async () => {
+    await Promise.all([
+      resolved_reaction("shared", "sent"),
+      resolved_reaction("shared", "sent"),
+    ]);
+
+    expect(api_mocks.get_mail_item).toHaveBeenCalledTimes(1);
+  });
+});

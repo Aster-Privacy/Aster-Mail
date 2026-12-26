@@ -43,6 +43,7 @@ import {
 } from "@/services/thread_service";
 import { record_plain_quote_basis } from "@/services/quote_basis_store";
 import { received_reactions } from "@/services/received_reactions";
+import { attach_reactions, start_reactions } from "@/services/reaction_preload";
 import {
   try_decrypt_ratchet_body,
   resolve_inbound_pgp_body,
@@ -585,6 +586,11 @@ export async function preload_email_detail(
       if (response.error || !response.data) return;
 
       const item = response.data;
+      const early_reactions = start_reactions(
+        item.reactions,
+        user_email,
+        owner,
+      );
       const metadata_request =
         !item.metadata && item.encrypted_metadata && item.metadata_nonce
           ? decrypt_mail_metadata(
@@ -893,6 +899,8 @@ export async function preload_email_detail(
       const is_current = () =>
         get_preload_generation() === started_generation &&
         get_preload_account_epoch() === started_account_epoch;
+
+      await attach_reactions(single_message, early_reactions);
 
       if (is_current() && has_readable_body(single_message)) {
         settle_opened({

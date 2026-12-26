@@ -51,7 +51,9 @@ import {
   decrypt_thread_metadata_cached,
   ciphertext_fingerprint,
   get_cached_reaction,
+  reaction_cache_generation,
   reaction_cache_key,
+  recall_reaction,
   remember_reaction,
   type CachedReaction,
   type ThreadMessageContent,
@@ -93,6 +95,7 @@ import { received_reactions } from "@/services/received_reactions";
 import { compare_timestamps_asc } from "@/utils/email_timestamp";
 import {
   settle_within,
+  REACTION_PAINT_WAIT_MS,
   THREAD_MESSAGE_DECRYPT_DEADLINE_MS,
 } from "@/services/load_deadline";
 import { has_readable_body } from "@/components/email/thread_message_merge";
@@ -139,10 +142,41 @@ interface DecryptedEnvelope {
   raw_headers?: { name: string; value: string }[];
 }
 
+const pending_reactions = new Map<string, Promise<CachedReaction | null>>();
+
+function load_reaction(
+  mail_item_id: string,
+  our_email: string,
+  owner: string | null,
+): Promise<CachedReaction | null> {
+  const known = recall_reaction(mail_item_id, our_email);
+
+  if (known) return Promise.resolve(known);
+
+  const generation = reaction_cache_generation();
+  const key = [generation, owner, our_email.toLowerCase(), mail_item_id].join(
+    "|",
+  );
+  let task = pending_reactions.get(key);
+
+  if (!task) {
+    task = decrypt_reaction_body(
+      mail_item_id,
+      our_email,
+      owner,
+      generation,
+    ).finally(() => pending_reactions.delete(key));
+    pending_reactions.set(key, task);
+  }
+
+  return task;
+}
+
 async function decrypt_reaction_body(
   mail_item_id: string,
   our_email: string,
   owner: string | null,
+  generation: number,
 ): Promise<CachedReaction | null> {
   try {
     const response = await get_mail_item(mail_item_id);
@@ -215,7 +249,9 @@ async function decrypt_reaction_body(
 
     const reaction = { emoji: parsed.emoji, reactor_email };
 
-    if (reactor_email) remember_reaction(cache_key, reaction);
+    if (reactor_email && generation === reaction_cache_generation()) {
+      remember_reaction(cache_key, reaction);
+    }
 
     return reaction;
   } catch {
@@ -251,11 +287,7 @@ export async function resolve_reaction_emojis(
 
   await Promise.all(
     Array.from(unresolved.keys()).map(async (mail_item_id) => {
-      const decrypted = await decrypt_reaction_body(
-        mail_item_id,
-        our_email,
-        owner,
-      );
+      const decrypted = await load_reaction(mail_item_id, our_email, owner);
 
       if (decrypted) resolved.set(mail_item_id, decrypted);
     }),
@@ -782,6 +814,13 @@ export async function fetch_and_decrypt_thread_messages(
 
     if (payload_unavailable) complete = false;
 
+    const reacted = {
+      reactions: received_reactions(msg.reactions),
+    } as DecryptedThreadMessage;
+    const reactions_ready = reacted.reactions?.length
+      ? resolve_reaction_emojis([reacted], our_email, owner)
+      : null;
+
     const [content, decrypted_metadata] = await Promise.all([
       payload_unavailable
         ? Promise.resolve(
@@ -814,6 +853,14 @@ export async function fetch_and_decrypt_thread_messages(
           )
         : Promise.resolve(msg.metadata ?? null),
     ]);
+
+    if (reactions_ready) {
+      await settle_within(
+        reactions_ready,
+        REACTION_PAINT_WAIT_MS,
+        () => undefined,
+      );
+    }
 
     if (!content) {
       complete = false;
@@ -848,7 +895,7 @@ export async function fetch_and_decrypt_thread_messages(
         spam_signals: msg.spam_signals,
         is_spam: msg.is_spam,
         routing_token: msg.routing_token,
-        reactions: received_reactions(msg.reactions),
+        reactions: reacted.reactions,
       };
     }
 
@@ -918,7 +965,7 @@ export async function fetch_and_decrypt_thread_messages(
       is_spam: msg.is_spam,
       message_group_id: msg.message_group_id,
       routing_token: msg.routing_token,
-      reactions: received_reactions(msg.reactions),
+      reactions: reacted.reactions,
     };
   };
   const decrypt_promises = messages_to_decrypt.map((msg) =>
