@@ -21,6 +21,7 @@
 import { LockClosedIcon } from "@heroicons/react/24/solid";
 import { useState } from "react";
 
+import { ExternalLinkButton } from "@/components/common/external_link_button";
 import { use_i18n } from "@/lib/i18n";
 import { find_paired_elements, replace_matched_ranges } from "@/lib/html_text";
 import {
@@ -202,14 +203,12 @@ export function PgpPasswordProtectedMessage({
         <ul className="mt-2 space-y-1">
           {links.map((link) => (
             <li key={link}>
-              <a
+              <ExternalLinkButton
                 className="text-sm text-brand break-all hover:underline"
-                href={link}
-                rel="noopener noreferrer nofollow"
-                target="_blank"
+                url={link}
               >
                 {link}
-              </a>
+              </ExternalLinkButton>
             </li>
           ))}
         </ul>

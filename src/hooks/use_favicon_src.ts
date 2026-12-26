@@ -42,6 +42,8 @@ import {
 } from "@/lib/favicon_cache_db";
 import { is_icon_failed, mark_icon_failed } from "@/lib/icon_cache";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
+import { is_lockdown_held } from "@/services/lockdown_pending";
+import { use_lockdown_held } from "@/hooks/use_lockdown_held";
 import {
   are_sender_logos_enabled,
   subscribe_sender_logos,
@@ -181,10 +183,15 @@ export function use_favicon_src(domain: string, enabled = true): string {
     are_sender_logos_enabled,
   );
   const [src, set_src] = useState(() => resolve_initial_src(domain));
-  const [prev_key, set_prev_key] = useState({ domain, logos_enabled });
+  const held = use_lockdown_held();
+  const [prev_key, set_prev_key] = useState({ domain, logos_enabled, held });
 
-  if (domain !== prev_key.domain || logos_enabled !== prev_key.logos_enabled) {
-    set_prev_key({ domain, logos_enabled });
+  if (
+    domain !== prev_key.domain ||
+    logos_enabled !== prev_key.logos_enabled ||
+    held !== prev_key.held
+  ) {
+    set_prev_key({ domain, logos_enabled, held });
     set_src(resolve_initial_src(domain));
   }
 
@@ -192,7 +199,7 @@ export function use_favicon_src(domain: string, enabled = true): string {
     if (!logos_enabled) return;
     if (!domain || !is_valid_favicon_domain(domain)) return;
 
-    if (is_any_lockdown_active()) return;
+    if (held || is_any_lockdown_active()) return;
 
     const method = connection_store.get_method();
 
@@ -222,7 +229,7 @@ export function use_favicon_src(domain: string, enabled = true): string {
     return () => {
       cancelled = true;
     };
-  }, [domain, enabled, logos_enabled]);
+  }, [domain, enabled, logos_enabled, held]);
 
   return logos_enabled ? src : PENDING_FAVICON_SRC;
 }
@@ -302,7 +309,7 @@ export function store_favicon_if_api_url(
 
   if (!are_sender_logos_enabled()) return;
 
-  if (is_any_lockdown_active()) return;
+  if (is_lockdown_held() || is_any_lockdown_active()) return;
 
   const method = connection_store.get_method();
 

@@ -44,6 +44,7 @@ import { safe_sender_name } from "@/lib/sender_trust_store";
 import { is_native_platform } from "@/native/capacitor_bridge";
 import { get_cached_preferences } from "@/services/api/preferences";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
+import { is_lockdown_held } from "@/services/lockdown_pending";
 import { strip_style_blocks } from "@/utils/strip_style_blocks";
 import { print_page_css, run_web_print } from "@/utils/print_page";
 
@@ -331,7 +332,7 @@ export function format_body(
   granted_types: ReadonlySet<string> = NO_PRINT_GRANTS,
 ): string {
   if (is_html_content(body)) {
-    const lockdown = is_any_lockdown_active();
+    const lockdown = is_lockdown_held() || is_any_lockdown_active();
     const mode: ImageLoadMode = lockdown ? "never" : external_content_mode;
     const granted = mode === "ask" ? granted_types : NO_PRINT_GRANTS;
     const sanitized = sanitize_html(body, {

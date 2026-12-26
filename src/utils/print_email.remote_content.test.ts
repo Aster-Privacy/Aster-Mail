@@ -133,3 +133,21 @@ describe("print remote content", () => {
     expect(print_granted_types(undefined).size).toBe(0);
   });
 });
+
+describe("print while the account setting is unknown", () => {
+  it("prints remote images only after the setting is known", async () => {
+    const { release_lockdown_hold, start_lockdown_hold } =
+      await import("@/services/lockdown_pending");
+
+    start_lockdown_hold("account-a");
+    const while_held = format_body(REMOTE_HTML, "always");
+
+    release_lockdown_hold();
+
+    expect(remote_loads(while_held)).toEqual([]);
+    expect(while_held).toContain("hello");
+    expect(format_body(REMOTE_HTML, "always")).toContain(
+      "https://remote.example/a.png",
+    );
+  });
+});

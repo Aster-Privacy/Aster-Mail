@@ -23,6 +23,7 @@ import type { Badge } from "./user";
 import { api_client } from "./client";
 
 import { is_any_lockdown_active } from "@/services/lockdown_store";
+import { is_lockdown_held } from "@/services/lockdown_pending";
 
 export interface PublicProfile {
   display_name?: string | null;
@@ -213,7 +214,7 @@ async function flush_pending() {
   flush_timer = null;
   if (pending.size === 0) return;
 
-  if (is_any_lockdown_active()) {
+  if (is_lockdown_held() || is_any_lockdown_active()) {
     drop_pending_lookups();
 
     return;
@@ -278,7 +279,7 @@ export function fetch_peer_profile(
     return Promise.resolve(null);
   }
 
-  if (is_any_lockdown_active()) {
+  if (is_lockdown_held() || is_any_lockdown_active()) {
     return Promise.resolve(null);
   }
 

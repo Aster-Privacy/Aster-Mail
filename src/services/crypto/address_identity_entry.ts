@@ -47,6 +47,8 @@ const ENDORSEMENT_LEN = POINT_LEN + SIGNATURE_LEN;
 const KEY_SET_CACHE_LIMIT = 512;
 
 export const MAX_ENTRY_ENDORSEMENTS = 32;
+const MAX_ENTRY_SIGNATURE_LEN =
+  SIGNATURE_LEN + MAX_ENTRY_ENDORSEMENTS * ENDORSEMENT_LEN;
 
 export interface AddressEntryKeys {
   kem_identity_key: string;
@@ -483,6 +485,7 @@ function verify_entry_for_form(
   if (
     identity.length !== POINT_LEN ||
     signature.length < SIGNATURE_LEN ||
+    signature.length > MAX_ENTRY_SIGNATURE_LEN ||
     (signature.length - SIGNATURE_LEN) % ENDORSEMENT_LEN !== 0
   ) {
     return null;
@@ -503,7 +506,7 @@ function verify_entry_for_form(
 
   for (
     let offset = SIGNATURE_LEN;
-    offset < signature.length && endorsers.length < MAX_ENTRY_ENDORSEMENTS;
+    offset < signature.length;
     offset += ENDORSEMENT_LEN
   ) {
     const endorser = signature.subarray(offset, offset + POINT_LEN);

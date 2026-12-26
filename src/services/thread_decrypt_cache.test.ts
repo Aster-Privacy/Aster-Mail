@@ -120,6 +120,12 @@ const {
 const { clear_mail_cache } = await import("@/hooks/email_list_cache");
 const { clear_ratchet_verification_status } =
   await import("./crypto/ratchet_verification_status");
+const {
+  clear_attachment_keys,
+  get_attachment_entry,
+  has_sealed_attachment_manifest,
+  register_sealed_attachment_manifest,
+} = await import("./crypto/inbound_attachment_keys");
 
 function message(index: number, overrides: Record<string, unknown> = {}) {
   return {
@@ -238,6 +244,28 @@ describe("thread decrypt cache", () => {
       "unverified",
     );
     expect(cached.find((m) => m.id === "m1")?.sender_identity).toBeUndefined();
+  });
+
+  it("keeps a registered attachment list when a message reopens from the cache", async () => {
+    await load();
+    decrypts();
+    register_sealed_attachment_manifest("m1", [
+      {
+        seq: 0,
+        key: "key_one",
+        filename: "invoice.pdf",
+        content_type: "application/pdf",
+        size: 10,
+        sha256: "a".repeat(64),
+      },
+    ]);
+
+    await load();
+
+    expect(decrypts()).toEqual({ envelope: 0, metadata: 0 });
+    expect(has_sealed_attachment_manifest("m1")).toBe(true);
+    expect(get_attachment_entry("m1", 0)?.key).toBe("key_one");
+    clear_attachment_keys();
   });
 
   it("decrypts again when the envelope or its nonce changes on the server", async () => {

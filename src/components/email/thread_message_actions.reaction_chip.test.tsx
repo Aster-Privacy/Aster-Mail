@@ -107,7 +107,39 @@ function emoji_scale() {
   return Math.max(1, ...scales);
 }
 
+const EMOJI_ART_TOP_EM = 448 / 512;
+const EMOJI_ART_BOTTOM_EM = -64 / 512;
+
+function innermost_span(text: string) {
+  return Array.from(container.querySelectorAll("button span"))
+    .filter((item) => item.textContent === text)
+    .pop();
+}
+
+function strut_em(item: Element | undefined) {
+  return Number(item?.className.match(/before:h-\[([\d.]+)em\]/)?.[1]);
+}
+
 describe("reaction chip", () => {
+  it("centers the emoji artwork whatever the text font metrics are", () => {
+    const glyph = innermost_span("\u{1F44D}");
+    const centered_strut_em =
+      (EMOJI_ART_TOP_EM + EMOJI_ART_BOTTOM_EM) * emoji_scale();
+
+    expect(glyph?.className).toContain("leading-[0]");
+    expect(glyph?.className).toContain("before:inline-block");
+    expect(Math.abs(strut_em(glyph) - centered_strut_em)).toBeLessThan(0.03);
+  });
+
+  it("centers the count whatever the text font metrics are", () => {
+    const count = innermost_span("1");
+
+    expect(count?.className).toContain("leading-[0]");
+    expect(count?.className).toContain("before:inline-block");
+    expect(count?.className).toContain("lining-nums");
+    expect(strut_em(count)).toBeCloseTo(0.75, 2);
+  });
+
   it("draws the emoji inside its box so it lines up with the count", () => {
     const emoji = Array.from(container.querySelectorAll("button span")).find(
       (item) => item.textContent === "\u{1F44D}",

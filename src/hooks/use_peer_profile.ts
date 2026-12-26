@@ -30,6 +30,7 @@ import {
 } from "@/services/api/profiles";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_lockdown_active } from "@/hooks/use_lockdown_active";
+import { use_lockdown_held } from "@/hooks/use_lockdown_held";
 import {
   get_local_address_avatar,
   subscribe_local_address_avatars,
@@ -54,9 +55,11 @@ export function use_peer_profile(
   const low_network = preferences.low_network_mode;
   const normalized = email ? email.trim().toLowerCase() : "";
   const lockdown_active = use_lockdown_active();
+  const lockdown_held = use_lockdown_held();
   const enabled =
     !low_network &&
     !lockdown_active &&
+    !lockdown_held &&
     preferences.show_profile_pictures !== false &&
     !!normalized &&
     is_aster_email(normalized);

@@ -71,6 +71,7 @@ import {
   merge_bound_floors,
   rooted_field,
   same_fingerprint,
+  settled_identity_pin,
   settled_value,
   signed_at_field,
   signed_pq_field,
@@ -1186,7 +1187,7 @@ export async function trust_recipient_keys(
       : null;
     const owner_pin = owner && settled_value(owner);
     const known_pin = with_change_history(
-      known ? settled_value(known) : null,
+      known ? settled_identity_pin(known) : null,
       change && settled_value(change),
     );
     const pq_seen = Boolean(known && settled_value(known)?.pq_seen);
@@ -1196,9 +1197,12 @@ export async function trust_recipient_keys(
     const x3dh_seen = known ? settled_value(known)?.x3dh_seen : undefined;
     const replaces_shared = confirmed_by_user && fingerprint !== null;
     const refusal = trust_refusal(
-      [known, change].filter(
-        (read) => !replaces_shared || !is_shared_unreadable(read),
-      ),
+      [
+        ...[known, change].filter(
+          (read) => !replaces_shared || !is_shared_unreadable(read),
+        ),
+        ...(owner || armored_public_key ? [] : [null]),
+      ],
       [
         [known_pin, fingerprint],
         [owner_pin, owner_fingerprint],
@@ -1259,7 +1263,13 @@ export async function trust_recipient_keys(
         ...confirmed_field(confirmed_by_user),
         ...replaced_pin_field(owner_pin, owner_fingerprint),
       } satisfies StoredOwnerKeyPin);
-    } else if (!owner || worst_health([owner]) !== "settled") {
+    } else if (owner?.state === "found" && owner.conflict && owner_pin) {
+      await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
+        ...owner_pin,
+        confirmed: false,
+        saved_late: true,
+      } satisfies StoredOwnerKeyPin);
+    } else if (owner && !is_settled(owner)) {
       await delete_contact_entry(OWNER_KEY_PIN_PREFIX, slot);
     }
 

@@ -508,8 +508,8 @@ describe("CalendarInviteCard", () => {
       '[data-testid="calendar-invite-join"]',
     );
 
-    expect(link?.getAttribute("href")).toBe("https://meet.example.com/abc-def");
-    expect(link?.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(link?.getAttribute("role")).toBe("link");
+    expect(link?.hasAttribute("href")).toBe(false);
 
     unmount();
 

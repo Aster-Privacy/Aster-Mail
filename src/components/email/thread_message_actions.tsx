@@ -272,13 +272,15 @@ export function ThreadMessageActions({
                   onClick={() => handle_chip_click(group)}
                 >
                   <span className="flex items-center justify-center shrink-0 w-5 h-5 text-[15px] leading-none">
-                    {group.emoji}
+                    <span className="whitespace-nowrap leading-[0] before:inline-block before:h-[0.9em]">
+                      {group.emoji}
+                    </span>
                   </span>
                   <AnimatePresence initial={false} mode="popLayout">
                     <motion.span
                       key={group.count}
                       animate={{ opacity: 1, y: 0 }}
-                      className={`text-[13px] font-medium tabular-nums leading-4 ${
+                      className={`text-[13px] font-medium tabular-nums lining-nums whitespace-nowrap leading-[0] before:inline-block before:h-[0.75em] ${
                         group.includes_self
                           ? "text-[color-mix(in_srgb,var(--accent-color)_70%,var(--text-primary))]"
                           : "text-[var(--text-secondary)]"

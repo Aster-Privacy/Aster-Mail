@@ -48,6 +48,7 @@ import { stale_all_view_caches } from "@/hooks/email_list_cache";
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import { normalize_envelope_from } from "@/services/crypto/envelope";
 import { get_favicon_url } from "@/lib/favicon_url";
+import { use_lockdown_held } from "@/hooks/use_lockdown_held";
 import {
   encrypt_mail_metadata,
   metadata_flag_patch,
@@ -122,6 +123,8 @@ export function ArchiveNewslettersModal({
   on_close,
 }: ArchiveNewslettersModalProps) {
   const { t } = use_i18n();
+
+  use_lockdown_held();
   const reduce_motion = use_should_reduce_motion();
   const [newsletters, set_newsletters] = useState<NewsletterSender[]>([]);
   const [selected_ids, set_selected_ids] = useState<Set<string>>(new Set());

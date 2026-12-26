@@ -67,6 +67,7 @@ interface StepUpModalProps {
   on_proof?: (proof: StepUpProof) => Promise<void>;
   allow_passkey?: boolean;
   allow_password_without_key?: boolean;
+  allow_security_key?: boolean;
   title: string;
   description: string;
   confirm_label: string;
@@ -81,6 +82,7 @@ export function StepUpModal({
   on_proof,
   allow_passkey = false,
   allow_password_without_key = false,
+  allow_security_key = false,
   title,
   description,
   confirm_label,
@@ -94,6 +96,7 @@ export function StepUpModal({
     use_totp_required(is_open);
   const totp_optional = totp_failed;
   const [has_hardware_keys, set_has_hardware_keys] = useState(false);
+  const [prefers_key, set_prefers_key] = useState(false);
   const [show_password, set_show_password] = useState(false);
   const [is_loading, set_is_loading] = useState(false);
   const [error, set_error] = useState("");
@@ -128,6 +131,7 @@ export function StepUpModal({
     set_error_field("all");
     set_show_password(false);
     set_has_hardware_keys(false);
+    set_prefers_key(false);
     set_keys_error(false);
     setTimeout(() => input_ref.current?.focus(), 100);
 
@@ -138,7 +142,15 @@ export function StepUpModal({
     !!error && (error_field === "all" || error_field === field);
 
   const passkeys_work = !is_desktop() && is_passkey_supported();
-  const asks_for_key = !totp_required && has_hardware_keys && passkeys_work;
+  const can_choose_key =
+    allow_security_key &&
+    !on_proof &&
+    totp_required &&
+    has_hardware_keys &&
+    passkeys_work;
+  const uses_key_choice = can_choose_key && prefers_key;
+  const needs_code = totp_required && !uses_key_choice;
+  const asks_for_key = !needs_code && has_hardware_keys && passkeys_work;
   const key_needs_browser =
     !on_proof &&
     !allow_password_without_key &&
@@ -148,14 +160,14 @@ export function StepUpModal({
   const can_submit =
     !!password &&
     !totp_unknown &&
-    (!totp_required || code.length === 6) &&
+    (!needs_code || code.length === 6) &&
     !key_needs_browser &&
     !is_loading;
 
   const handle_confirm = async () => {
     if (!password || submitting_ref.current) return;
     if (totp_unknown || key_needs_browser) return;
-    if (totp_required && code.length !== 6) return;
+    if (needs_code && code.length !== 6) return;
 
     submitting_ref.current = true;
     set_is_loading(true);
@@ -164,7 +176,7 @@ export function StepUpModal({
     try {
       const credentials = await derive_step_up_credentials(
         password,
-        code.length === 6 ? code : undefined,
+        !uses_key_choice && code.length === 6 ? code : undefined,
       );
 
       if (asks_for_key) {
@@ -192,6 +204,13 @@ export function StepUpModal({
       submitting_ref.current = false;
       set_is_loading(false);
     }
+  };
+
+  const switch_second_factor = () => {
+    set_prefers_key(!prefers_key);
+    set_code("");
+    set_error("");
+    set_error_field("all");
   };
 
   const handle_passkey = async () => {
@@ -249,7 +268,7 @@ export function StepUpModal({
                 value={password}
                 onChange={(e) => set_password(clamp_password(e.target.value))}
                 onKeyDown={(e) =>
-                  e["key"] === "Enter" && !totp_required && handle_confirm()
+                  e["key"] === "Enter" && !needs_code && handle_confirm()
                 }
               />
               <button
@@ -271,9 +290,9 @@ export function StepUpModal({
             </div>
           </div>
 
-          {(totp_required ||
+          {(needs_code ||
             totp_optional ||
-            (!!error && error_field === "code")) && (
+            (!uses_key_choice && !!error && error_field === "code")) && (
             <div>
               <label
                 className="text-sm font-medium block mb-2 text-txt-primary"
@@ -319,6 +338,19 @@ export function StepUpModal({
                 {security_key_hint ?? t("common.step_up_security_key_hint")}
               </p>
             )
+          )}
+
+          {can_choose_key && (
+            <button
+              className="text-start text-sm rounded-sm text-txt-muted underline underline-offset-2 transition-colors hover:text-txt-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] disabled:opacity-50"
+              disabled={is_loading}
+              type="button"
+              onClick={switch_second_factor}
+            >
+              {uses_key_choice
+                ? t("auth.use_authenticator_instead")
+                : t("auth.reset_second_factor_use_key")}
+            </button>
           )}
 
           {keys_error && (

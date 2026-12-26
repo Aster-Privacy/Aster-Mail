@@ -477,3 +477,28 @@ describe("store_favicon_if_api_url", () => {
     expect(fetch_mock.mock.calls[0][1]).toMatchObject({ credentials: "omit" });
   });
 });
+
+describe("use_favicon_src while the account setting is unknown", () => {
+  it("asks for nothing, then loads by itself once the setting is known", async () => {
+    const { release_lockdown_hold, start_lockdown_hold } =
+      await import("@/services/lockdown_pending");
+    const fetch_mock = vi.mocked(routed_fetch);
+
+    fetch_mock.mockReset();
+    fetch_mock.mockImplementation(async () => png_response());
+    start_lockdown_hold("account-a");
+    try {
+      mount("waiting.example");
+      await settle();
+      expect(fetch_mock).not.toHaveBeenCalled();
+    } finally {
+      act(() => release_lockdown_hold());
+    }
+    await vi.waitFor(async () => {
+      await settle();
+      expect(observed.at(-1)).toBe("blob:waiting.example");
+    });
+
+    expect(fetch_mock).toHaveBeenCalledTimes(1);
+  });
+});

@@ -101,6 +101,8 @@ vi.mock("@/components/modals/external_link_warning_modal", () => ({
 
 const { ExternalLinkProvider, use_external_link } =
   await import("./external_link_context");
+const { release_lockdown_hold, start_lockdown_hold } =
+  await import("@/services/lockdown_pending");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -491,5 +493,75 @@ describe("ExternalLinkProvider unsubscribe pages", () => {
 
     expect(h.open_external).not.toHaveBeenCalled();
     expect(on_result).toHaveBeenCalledWith(false);
+  });
+});
+
+describe("ExternalLinkProvider while the account setting is unknown", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    h.preferences.external_link_warning_dismissed = true;
+    h.preferences.unsubscribe_confirm_dismissed = false;
+    h.lockdown_active = false;
+    h.trusted = false;
+    h.open_external.mockClear();
+    render_provider();
+    act(() => start_lockdown_hold("account-a"));
+  });
+
+  afterEach(() => {
+    act(() => {
+      release_lockdown_hold();
+      root?.unmount();
+    });
+    container?.remove();
+    root = null;
+    container = null;
+    handle_external_link = null;
+    vi.useRealTimers();
+  });
+
+  async function advance(ms: number) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+  }
+
+  it("opens a confirmed link within a second and asks only once", async () => {
+    const on_result = request(FIRST_URL);
+
+    expect(warning()).not.toBeNull();
+    click_warning("confirm");
+    expect(warning()).toBeNull();
+    expect(h.open_external).not.toHaveBeenCalled();
+
+    await advance(1_000);
+
+    expect(h.open_external).toHaveBeenCalledTimes(1);
+    expect(h.open_external).toHaveBeenCalledWith(FIRST_URL);
+    expect(on_result).toHaveBeenCalledWith(true);
+    expect(warning()).toBeNull();
+  });
+
+  it("opens nothing when the setting turns out to be on", async () => {
+    request(FIRST_URL);
+    click_warning("confirm");
+    h.lockdown_active = true;
+    await act(async () => release_lockdown_hold());
+    await advance(1_000);
+
+    expect(h.open_external).not.toHaveBeenCalled();
+    expect(warning()).not.toBeNull();
+  });
+
+  it("drops a waiting link when another link is requested", async () => {
+    const on_first = request(FIRST_URL);
+
+    click_warning("confirm");
+    request(SECOND_URL);
+    await advance(1_000);
+
+    expect(h.open_external).not.toHaveBeenCalled();
+    expect(on_first).toHaveBeenCalledWith(false);
+    expect(warning()?.dataset.url).toBe(SECOND_URL);
   });
 });
