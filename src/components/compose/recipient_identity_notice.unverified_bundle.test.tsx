@@ -63,6 +63,7 @@ vi.mock("@/services/api/keys", () => ({
 }));
 
 vi.mock("@/services/crypto/key_manager_core", () => ({
+  RATCHET_PREVIOUS_KEYS_LIMIT: 32,
   base64_to_array: (value: string) => new TextEncoder().encode(value),
   compute_hash: async (bytes: Uint8Array) => new TextDecoder().decode(bytes),
 }));
