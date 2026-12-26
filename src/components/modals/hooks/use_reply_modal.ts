@@ -178,7 +178,6 @@ export function use_reply_modal(props: UseReplyModalProps) {
     recipient_name,
     recipient_email,
     original_subject,
-    original_body,
     original_timestamp,
     original_cc,
     original_to,
@@ -238,6 +237,12 @@ export function use_reply_modal(props: UseReplyModalProps) {
     include_quoted,
     set_include_quoted,
     quote_inlined,
+    original_body,
+    quote_unavailable,
+    quote_withheld,
+    quote_needs_confirmation,
+    confirm_quote,
+    is_quote_send_blocked,
     inline_quoted_text,
     draft_id,
     set_draft_id,
@@ -803,6 +808,12 @@ export function use_reply_modal(props: UseReplyModalProps) {
         locked_expiry_feature,
         t("settings.feature_requires_upgrade"),
       );
+
+      return;
+    }
+
+    if (is_quote_send_blocked(send_recipients)) {
+      set_error_message(t("mail.quote_check_recipients"));
 
       return;
     }
@@ -1437,6 +1448,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     build_quoted_content,
     await_quote_images,
     include_quoted,
+    is_quote_send_blocked,
     user,
     is_plain_text_mode,
     priority,
@@ -1553,6 +1565,12 @@ export function use_reply_modal(props: UseReplyModalProps) {
               max: MAX_RECIPIENTS_PER_SEND,
             }),
       );
+
+      return;
+    }
+
+    if (is_quote_send_blocked(send_recipients)) {
+      set_error_message(t("mail.quote_check_recipients"));
 
       return;
     }
@@ -1729,6 +1747,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     build_quoted_content,
     await_quote_images,
     include_quoted,
+    is_quote_send_blocked,
     on_close,
     discard_sent_draft,
     is_plain_text_mode,
@@ -2216,6 +2235,11 @@ export function use_reply_modal(props: UseReplyModalProps) {
     include_quoted,
     set_include_quoted,
     quote_inlined,
+    quote_unavailable,
+    quote_withheld,
+    quote_needs_confirmation,
+    confirm_quote,
+    is_quote_send_blocked,
     inline_quoted_text,
     draft_id,
     expires_at,

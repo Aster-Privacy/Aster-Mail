@@ -29,6 +29,13 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { build_photo, exif_segment } from "@/lib/__fixtures__/jpeg_photo";
+import {
+  clear_quote_basis,
+  mark_body_shown,
+  record_plain_quote_basis,
+  record_quote_basis,
+} from "@/services/quote_basis_store";
+import { RATCHET_PENDING_SENTINEL } from "@/utils/email_crypto";
 import { seed_known_preferences } from "@/tests/known_preferences";
 
 const mocks = vi.hoisted(() => ({
@@ -270,6 +277,7 @@ vi.mock("@/services/thread_service", () => ({
 }));
 
 vi.mock("@/services/lockdown_store", () => ({
+  LOCKDOWN_CHANGED_EVENT: "astermail:lockdown-changed",
   is_any_lockdown_active: () => false,
 }));
 
@@ -359,6 +367,15 @@ vi.mock("@/services/crypto/attachment_crypto", () => ({
 }));
 
 vi.mock("@/lib/ignore_error", () => ({ ignore_error: () => undefined }));
+
+const open_stored_message = vi.hoisted(() => vi.fn());
+
+vi.mock("@/services/forward_as_attachment", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/forward_as_attachment")
+  >()),
+  open_stored_message,
+}));
 
 const { use_reply_modal } = await import("./use_reply_modal");
 const { set_draft_options_prompt_handler } =
@@ -451,6 +468,8 @@ const PASSWORD_ONLY = { expiry: false, password: true };
 
 beforeEach(() => {
   seed_known_preferences();
+  record_quote_basis("email_1", { kind: "open" });
+  record_quote_basis("email_2", { kind: "open" });
   find_missing.mockReset();
   find_missing.mockResolvedValue(NO_KINDS);
   recall.mockReset();
@@ -2258,6 +2277,302 @@ describe("reply modal drafts around a send", () => {
     expect(mocks.send_reply.mock.calls[0][0].message).not.toContain(
       "&lt;b&gt;",
     );
+  });
+
+  it("leaves the quote out when the source of the original is not known", async () => {
+    clear_quote_basis();
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(base_props());
+    await type_reply("Sounds good");
+
+    expect(latest!.quote_withheld).toBe(true);
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+    expect(mocks.send_reply.mock.calls[0][0].message).not.toContain(
+      "older text",
+    );
+  });
+
+  async function settle_original() {
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+  }
+
+  it("quotes a message once it is confirmed", async () => {
+    clear_quote_basis();
+    record_plain_quote_basis("email_1", "unauthenticated");
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(base_props());
+    await type_reply("Sounds good");
+    expect(latest!.quote_withheld).toBe(true);
+
+    await act(async () => record_plain_quote_basis("email_1", "open"));
+    expect(latest!.quote_withheld).toBe(false);
+    expect(latest!.include_quoted).toBe(true);
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    expect(mocks.send_reply.mock.calls[0][0].message).toContain("older text");
+  });
+
+  it("keeps text the person added when the message is confirmed", async () => {
+    clear_quote_basis();
+    record_plain_quote_basis("email_1", "unauthenticated");
+    await render_hook(base_props());
+    await act(async () => latest!.set_include_quoted(true));
+    expect(latest!.include_quoted).toBe(true);
+
+    await act(async () => record_plain_quote_basis("email_1", "open"));
+    expect(latest!.include_quoted).toBe(true);
+    expect(latest!.quote_withheld).toBe(false);
+  });
+
+  it("never quotes the placeholder of a message that did not open", async () => {
+    clear_quote_basis();
+    record_plain_quote_basis("email_1", "unread");
+    open_stored_message.mockReset();
+    open_stored_message.mockResolvedValue(null);
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(base_props({ original_body: RATCHET_PENDING_SENTINEL }));
+    await settle_original();
+    await type_reply("Sounds good");
+    expect(latest!.quote_unavailable).toBe(true);
+    await act(async () => latest!.set_include_quoted(true));
+    expect(latest!.include_quoted).toBe(false);
+
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+    expect(mocks.send_reply.mock.calls[0][0].message).not.toContain(
+      "ASTER_RATCHET_PENDING",
+    );
+  });
+
+  it("loads the original once the message opens", async () => {
+    clear_quote_basis();
+    record_plain_quote_basis("email_1", "unread");
+    open_stored_message.mockReset();
+    open_stored_message.mockResolvedValue(null);
+    await render_hook(base_props({ original_body: RATCHET_PENDING_SENTINEL }));
+    await settle_original();
+    expect(latest!.quote_unavailable).toBe(true);
+
+    open_stored_message.mockResolvedValue({
+      item: {},
+      envelope: { body_text: "opened later" },
+    });
+    await act(async () => record_plain_quote_basis("email_1", "open"));
+    await settle_original();
+    expect(latest!.quote_unavailable).toBe(false);
+    expect(latest!.include_quoted).toBe(true);
+    expect(latest!.original_body).toBe("opened later");
+  });
+
+  it("quotes an encrypted message only while its signer is the one recipient", async () => {
+    clear_quote_basis();
+    record_quote_basis("email_1", {
+      kind: "pgp",
+      signed_by: "sam@example.com",
+    });
+    const release = mark_body_shown("email_1");
+
+    await render_hook(base_props());
+    expect(latest!.include_quoted).toBe(true);
+    await act(async () => {
+      latest!.dispatch_recipients({
+        type: "SET",
+        field: "cc",
+        emails: ["later@example.com"],
+      });
+    });
+    expect(latest!.include_quoted).toBe(false);
+    expect(latest!.quote_withheld).toBe(true);
+    await act(async () => latest!.set_include_quoted(true));
+    expect(latest!.include_quoted).toBe(true);
+    release();
+  });
+
+  it.each([
+    [
+      "formatted",
+      '<p>My reply</p><div class="aster_quote"><blockquote class="aster_quote_body"><p>older text</p></blockquote></div>',
+      false,
+    ],
+    ["plain", "My reply<br><br>&gt; older text", true],
+  ])(
+    "asks again for a reopened %s reply whose quote has no header",
+    async (_kind, message, is_plain_text) => {
+      clear_quote_basis();
+      record_quote_basis("email_1", { kind: "unproven" });
+      mocks.send_reply.mockResolvedValue(queued_send_result());
+      await render_hook(
+        base_props({
+          existing_draft: {
+            id: "draft_1",
+            version: 1,
+            reply_to_id: "email_1",
+            content: {
+              to_recipients: ["sam@example.com"],
+              cc_recipients: [],
+              bcc_recipients: [],
+              subject: "Re: Plans",
+              message,
+              is_plain_text,
+            },
+          },
+        }),
+      );
+      const element = document.createElement("div");
+
+      element.innerText = "";
+      Object.assign(latest!.message_editor_ref, { current: element });
+      await advance(0);
+
+      expect(latest!.quote_inlined).toBe(true);
+      expect(latest!.quote_withheld).toBe(false);
+      expect(latest!.quote_needs_confirmation).toBe(true);
+
+      await act(async () => latest!.confirm_quote());
+      expect(latest!.quote_needs_confirmation).toBe(false);
+      await act(async () => {
+        latest!.dispatch_recipients({
+          type: "SET",
+          field: "cc",
+          emails: ["later@example.com"],
+        });
+      });
+      expect(latest!.quote_needs_confirmation).toBe(true);
+      await act(async () => {
+        await latest!.handle_send();
+      });
+      expect(mocks.send_reply).not.toHaveBeenCalled();
+    },
+  );
+
+  const wrapped_quote = (text: string) =>
+    `<p>My reply</p><div class="aster_quote"><blockquote class="aster_quote_body"><p>${text}</p></blockquote></div>`;
+
+  async function attach_editor() {
+    const element = document.createElement("div");
+
+    element.innerText = "";
+    Object.assign(latest!.message_editor_ref, { current: element });
+    await advance(0);
+  }
+
+  async function add_later_recipient() {
+    await act(async () => {
+      latest!.dispatch_recipients({
+        type: "SET",
+        field: "cc",
+        emails: ["later@example.com"],
+      });
+    });
+  }
+
+  function reopened_props(message: string, reply_to_id?: string) {
+    return base_props({
+      existing_draft: {
+        id: "draft_1",
+        version: 1,
+        reply_to_id,
+        content: {
+          to_recipients: ["sam@example.com"],
+          cc_recipients: [],
+          bcc_recipients: [],
+          subject: "Re: Plans",
+          message,
+        },
+      },
+    });
+  }
+
+  it("keeps a saved reply with the message it answers when it is reopened", async () => {
+    clear_quote_basis();
+    record_quote_basis("email_1", { kind: "open" });
+    record_quote_basis("email_2", { kind: "unproven" });
+    mocks.create_draft.mockResolvedValue({
+      data: { id: "draft_1", version: 1 },
+    });
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+
+    const props = base_props({
+      original_email_id: "email_2",
+      original_body: "<p>words of the second message</p>",
+    });
+
+    await render_hook(props);
+    await attach_editor();
+    await act(async () => latest!.set_include_quoted(true));
+    await act(async () => latest!.inline_quoted_text());
+    await advance(1_600);
+
+    expect(props.on_draft_saved).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "draft_1", reply_to_id: "email_2" }),
+    );
+    const saved = vi.mocked(props.on_draft_saved!).mock.calls.at(-1)![0];
+
+    expect(saved.content.message).toContain("words of the second message");
+    await act(async () => root!.unmount());
+    root = createRoot(container!);
+    await render_hook({ ...props, existing_draft: saved });
+    await attach_editor();
+    await add_later_recipient();
+
+    expect(latest!.quote_inlined).toBe(true);
+    expect(latest!.quote_needs_confirmation).toBe(true);
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    expect(mocks.send_reply).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["is saved under another message", "email_1"],
+    ["names no message", undefined],
+  ])("asks when a reopened quote %s", async (_kind, reply_to_id) => {
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(
+      reopened_props(wrapped_quote("words of the second message"), reply_to_id),
+    );
+    await attach_editor();
+
+    expect(latest!.quote_needs_confirmation).toBe(true);
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    expect(mocks.send_reply).not.toHaveBeenCalled();
+
+    await act(async () => latest!.confirm_quote());
+    expect(latest!.quote_needs_confirmation).toBe(false);
+    await add_later_recipient();
+    expect(latest!.quote_needs_confirmation).toBe(true);
+  });
+
+  it("does not ask when a reopened quote belongs to its message", async () => {
+    await render_hook(reopened_props(wrapped_quote("older text"), "email_1"));
+    await attach_editor();
+    await add_later_recipient();
+
+    expect(latest!.quote_inlined).toBe(true);
+    expect(latest!.quote_needs_confirmation).toBe(false);
+  });
+
+  it("does not ask when the reply is written between the quoted lines", async () => {
+    await render_hook(
+      reopened_props(
+        '<div class="aster_quote"><div class="aster_quote_attr">mail.reply_quote_header</div><blockquote class="aster_quote_body"><p>older text</p><p>Friday works for me</p></blockquote></div>',
+        "email_1",
+      ),
+    );
+    await attach_editor();
+
+    expect(latest!.quote_inlined).toBe(true);
+    expect(latest!.quote_needs_confirmation).toBe(false);
   });
 
   it("sends a plain text reply with the original quoted as text", async () => {

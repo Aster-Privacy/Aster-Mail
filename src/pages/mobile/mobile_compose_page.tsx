@@ -51,6 +51,7 @@ import { use_mobile_compose_images } from "./use_mobile_compose_images";
 
 import { is_valid_email } from "@/components/compose/compose_shared";
 import { ComposeTotalSizeRow } from "@/components/compose/compose_attachments";
+import { ComposeQuoteCheck } from "@/components/compose/compose_quote_check";
 import { ImageResizeOverlay } from "@/components/compose/image_resize_overlay";
 import { split_recipient_list } from "@/utils/recipient_list";
 import { format_datetime_hint } from "@/utils/date_format";
@@ -612,6 +613,8 @@ function MobileComposePage({
             editor={compose.editor}
           />
         </div>
+
+        <ComposeQuoteCheck compose={compose} />
 
         {(compose.attachments.length > 0 ||
           compose.is_loading_forward_attachments) && (

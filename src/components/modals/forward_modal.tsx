@@ -223,10 +223,16 @@ export function ForwardModal({
               set_is_forward_visible={modal.set_is_forward_visible}
               set_priority={modal.set_priority}
               set_scheduled_time={modal.set_scheduled_time}
+              confirm_quote={modal.confirm_quote}
+              include_quote={modal.include_quote}
+              quote_needs_confirmation={modal.quote_needs_confirmation}
+              quote_unavailable={modal.quote_unavailable}
+              quote_withheld={modal.quote_withheld}
               source_email_id={original_mail_id}
               t={modal.t}
               toggle_plain_text_mode={modal.toggle_plain_text_mode}
               trigger_file_select={modal.trigger_file_select}
+              withheld_attachment_names={modal.withheld_attachment_names}
             />
           </motion.div>
           <ConfirmModal

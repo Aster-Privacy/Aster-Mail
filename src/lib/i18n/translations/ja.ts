@@ -11121,6 +11121,23 @@ export const ja = {
     edit_quoted_text: "引用テキストを編集",
     quoted_text_removed: "引用テキストを削除しました",
     restore_quoted_text: "元に戻す",
+    quote_withheld: "元のテキストは暗号化されたメッセージのものであるため、含まれていません。",
+    reply_without_quote: "この返信には元のテキストが含まれていません。",
+    include_quoted_text: "テキストを含める",
+    quote_withheld_with_attachments:
+      "元のテキストと添付ファイルは暗号化されたメッセージのものであるため、含まれていません。添付ファイル: {{names}}",
+    include_text_and_attachments: "テキストと添付ファイルを含める",
+    quote_check_recipients: "元のテキストは暗号化されたメッセージのものです。送信する前に宛先を確認してください。",
+    confirm_quote_recipients: "宛先を確定",
+    quote_choice_title: "元のテキストを含めますか?",
+    quote_choice_body: "このテキストは暗号化されたメッセージのものです。含めると、送信先の全員が読めるようになります。",
+    quote_choice_body_with_attachments:
+      "このテキストと添付ファイルは暗号化されたメッセージのものです。含めると、送信先の全員が読めるようになります。添付ファイル: {{names}}",
+    leave_out_quoted_text: "含めない",
+    attach_encrypted_title: "このメッセージを添付しますか?",
+    attach_encrypted_body:
+      "このメッセージは暗号化された状態で届きました。添付されるコピーは復号されているため、送信先の全員が読むことができます。",
+    attach_message_action: "添付",
     show_forwarded: "転送メッセージを表示",
     hide_forwarded: "転送メッセージを非表示",
     delete_this_draft: "この下書きを削除しますか？",

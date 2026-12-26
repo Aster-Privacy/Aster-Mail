@@ -24,6 +24,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+import { api_client } from "@/services/api/client";
+import { check_scheduled_send } from "@/services/scheduled_send_gate";
+import {
+  clear_quote_basis,
+  record_plain_quote_basis,
+  record_quote_basis,
+} from "@/services/quote_basis_store";
+import { RATCHET_PENDING_SENTINEL } from "@/utils/email_crypto";
 import { seed_known_preferences } from "@/tests/known_preferences";
 
 const mocks = vi.hoisted(() => ({
@@ -271,6 +279,15 @@ vi.mock("@/services/crypto/inbound_attachment_keys", () => ({
 
 vi.mock("@/lib/ignore_error", () => ({ ignore_error: () => undefined }));
 
+const open_stored_message = vi.hoisted(() => vi.fn());
+
+vi.mock("@/services/forward_as_attachment", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/forward_as_attachment")
+  >()),
+  open_stored_message,
+}));
+
 vi.mock("@/services/api/attachments", () => ({
   list_attachments: () =>
     Promise.resolve(
@@ -353,6 +370,8 @@ async function open_forward(email_body: string) {
 
 beforeEach(() => {
   seed_known_preferences();
+  clear_quote_basis();
+  record_quote_basis("mail_1", { kind: "open" });
 });
 
 describe("forwarding a message with images pasted into the body", () => {
@@ -568,5 +587,239 @@ describe("forwarding a message with images pasted into the body", () => {
       expect(mocks.schedule).toHaveBeenCalledTimes(1);
       expect(mocks.save_failed.mock.calls[0][2]).toMatchObject(held);
     });
+  });
+});
+
+describe("forwarding a message whose text is left out", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.clearAllMocks();
+    mocks.sender_state.options = [];
+    mocks.sender_state.resolved = null;
+    mocks.extra_rows = [];
+    mocks.list_response = null;
+    mocks.send_forward.mockResolvedValue({
+      success: true,
+      queued_id: "queue_1",
+      is_server_queued: true,
+    });
+    record_quote_basis("mail_1", { kind: "unproven" });
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  async function include() {
+    await act(async () => {
+      latest.include_quote();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+  }
+
+  async function address_and_send() {
+    await act(async () => {
+      latest.dispatch_recipients({
+        type: "SET",
+        field: "to",
+        emails: ["reader@example.com"],
+      });
+    });
+    await act(async () => {
+      await latest.handle_forward();
+    });
+  }
+
+  it("names the original files without attaching them", async () => {
+    await open_forward("<p>Hi</p>");
+
+    expect(latest.quote_withheld).toBe(true);
+    expect(latest.attachments).toEqual([]);
+    expect(latest.withheld_attachment_names).toEqual([
+      "inline_1.png",
+      "report.pdf",
+    ]);
+  });
+
+  it("does not ask the server to add the original files", async () => {
+    await open_forward("<p>Hi</p>");
+    await address_and_send();
+
+    expect(mocks.send_forward).toHaveBeenCalledTimes(1);
+    expect(
+      mocks.send_forward.mock.calls[0][0].forward_original_mail_id,
+    ).toBeUndefined();
+    expect(mocks.send_forward.mock.calls[0][0].attachments ?? []).toEqual([]);
+  });
+
+  it("attaches the original files with the text", async () => {
+    await open_forward("<p>Hi</p>");
+    await include();
+
+    expect(latest.quote_withheld).toBe(false);
+    expect(latest.withheld_attachment_names).toEqual([]);
+    expect(latest.attachments.map((a) => a.name)).toEqual([
+      "inline_1.png",
+      "report.pdf",
+    ]);
+  });
+
+  it("takes the files out again and keeps edits per account", async () => {
+    clear_quote_basis();
+    const live = vi.spyOn(api_client, "get_expected_user_id");
+
+    live.mockReturnValue("account_b");
+    record_quote_basis("mail_1", { kind: "open" });
+    await open_forward("<p>Hi</p>");
+    await act(async () => latest.update_forward_content("<p>Edited</p>"));
+    await act(async () => {
+      clear_quote_basis("account_a");
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(latest.get_forward_content()).toBe("<p>Edited</p>");
+    expect(latest.attachments).toHaveLength(2);
+
+    await act(async () => {
+      record_quote_basis("mail_1", { kind: "unproven" });
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(latest.attachments).toEqual([]);
+  });
+
+  it("schedules the text that was chosen when the check began", async () => {
+    let finish_check: () => void = () => undefined;
+
+    vi.mocked(check_scheduled_send).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish_check = () =>
+            resolve({ proceed: true, post_quantum_grant: undefined });
+        }),
+    );
+    mocks.schedule.mockResolvedValue({ data: {} });
+    await open_forward("<p>Original text</p>");
+    await act(async () => {
+      latest.dispatch_recipients({
+        type: "SET",
+        field: "to",
+        emails: ["reader@example.com", "second@example.com"],
+      });
+      latest.set_scheduled_time(new Date("2027-01-01T10:00:00Z"));
+    });
+
+    let scheduling: Promise<void> = Promise.resolve();
+
+    await act(async () => {
+      scheduling = latest.handle_scheduled_send();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(check_scheduled_send).toHaveBeenCalledTimes(1);
+    expect(mocks.schedule).not.toHaveBeenCalled();
+    await act(async () => {
+      latest.dispatch_recipients({
+        type: "SET",
+        field: "to",
+        emails: ["reader@example.com"],
+      });
+    });
+    await include();
+    expect(latest.get_forward_content()).toContain("Original text");
+    expect(latest.attachments).toHaveLength(2);
+    await act(async () => {
+      finish_check();
+      await scheduling;
+    });
+
+    expect(mocks.schedule).toHaveBeenCalledTimes(1);
+    const scheduled = mocks.schedule.mock.calls[0][1];
+
+    expect(scheduled.to_recipients).toEqual([
+      "reader@example.com",
+      "second@example.com",
+    ]);
+    expect(scheduled.body).toContain("sam@example.com");
+    expect(scheduled.body).not.toContain("Original text");
+  });
+
+  it("sends the files when the text did not open", async () => {
+    clear_quote_basis();
+    record_plain_quote_basis("mail_1", "unread");
+    open_stored_message.mockReset();
+    open_stored_message.mockResolvedValue(null);
+    await open_forward(RATCHET_PENDING_SENTINEL);
+    expect(latest.quote_withheld).toBe(true);
+    await include();
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+
+    expect(latest.quote_unavailable).toBe(true);
+    expect(latest.attachments).toHaveLength(2);
+    expect(latest.get_forward_content()).not.toContain(
+      "ASTER_RATCHET_PENDING",
+    );
+    await address_and_send();
+    expect(mocks.send_forward).not.toHaveBeenCalled();
+    await act(async () => latest.confirm_quote());
+    await act(async () => {
+      await latest.handle_forward();
+    });
+
+    expect(mocks.send_forward).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(mocks.send_forward.mock.calls[0][0])).not.toContain(
+      "ASTER_RATCHET_PENDING",
+    );
+  });
+
+  it("adds the text to an edited forward once the message opens", async () => {
+    clear_quote_basis();
+    record_plain_quote_basis("mail_1", "unread");
+    open_stored_message.mockReset();
+    open_stored_message.mockResolvedValue(null);
+    await open_forward(RATCHET_PENDING_SENTINEL);
+    await include();
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+    await act(async () => latest.update_forward_content("<p>Edited</p>"));
+    open_stored_message.mockResolvedValue({
+      item: {},
+      envelope: { body_text: "opened later" },
+    });
+    await act(async () => record_plain_quote_basis("mail_1", "open"));
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+
+    expect(latest.quote_unavailable).toBe(false);
+    expect(latest.get_forward_content()).toContain("<p>Edited</p>");
+    expect(latest.get_forward_content()).toContain("opened later");
+  });
+
+  it("keeps edits to included text when the message is confirmed", async () => {
+    clear_quote_basis();
+    record_plain_quote_basis("mail_1", "unauthenticated");
+    await open_forward("<p>Hi</p>");
+    await include();
+    await act(async () => latest.update_forward_content("<p>Edited</p>"));
+    await act(async () => {
+      record_plain_quote_basis("mail_1", "open");
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(latest.get_forward_content()).toBe("<p>Edited</p>");
+    expect(latest.quote_withheld).toBe(false);
+    expect(latest.attachments).toHaveLength(2);
   });
 });

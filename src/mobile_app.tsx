@@ -80,6 +80,7 @@ import { CheckoutReturnHandler } from "@/components/common/checkout_return_handl
 import { MobileBillingReturnHandler } from "@/pages/mobile/mobile_billing_return_handler";
 import { MobileDomainOrderReturn } from "@/pages/mobile/mobile_domain_order_return";
 import { UnsubscribeConfirmationModal } from "@/components/modals/unsubscribe_confirmation_modal";
+import { QuoteChoiceModal } from "@/components/modals/quote_choice_modal";
 import { BlockSenderDialogHost } from "@/components/modals/block_sender_dialog_host";
 import { CreateTagModalHost } from "@/components/tags/create_tag_modal_host";
 import { PendingDeletionDialog } from "@/components/common/pending_deletion_dialog";
@@ -419,6 +420,8 @@ function MobileApp() {
           reply_to_id?: string;
           rfc_message_id?: string;
           forward_from_id?: string;
+          withhold_forward_attachments?: boolean;
+          is_quote_choice_made?: boolean;
           thread_token?: string;
           from_email?: string;
           thread_addresses?: string[];
@@ -432,6 +435,8 @@ function MobileApp() {
         reply_to_id: data.reply_to_id,
         rfc_message_id: data.rfc_message_id,
         forward_from_id: data.forward_from_id,
+        withhold_forward_attachments: data.withhold_forward_attachments,
+        is_quote_choice_made: data.is_quote_choice_made,
         thread_token: data.thread_token,
         to_recipients: data.to_recipients,
         cc_recipients: data.cc_recipients,
@@ -982,6 +987,7 @@ function MobileApp() {
         <UndoSendContainer is_mobile max_visible={1} position="bottom-center" />
         <UndoSendPreviewModal />
         <UnsubscribeConfirmationModal />
+        <QuoteChoiceModal />
         <BlockSenderDialogHost />
         <CreateTagModalHost />
         <KeyTrustChangePrompt />

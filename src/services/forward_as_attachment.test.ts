@@ -355,6 +355,66 @@ describe("forwarded_subject", () => {
   });
 });
 
+describe("attaching a decrypted copy", () => {
+  it("attaches nothing when the person declines", async () => {
+    const build = vi
+      .fn()
+      .mockResolvedValue(build_result({ needs_confirmation: true }));
+    const confirm = vi.fn().mockResolvedValue(false);
+    const add_files = vi.fn();
+    const on_failed = vi.fn();
+    const listener = vi.fn();
+
+    await handle_mail_drop(
+      mail_drag(["a"]),
+      add_files,
+      on_failed,
+      build,
+      confirm,
+    );
+    window.addEventListener(FORWARD_AS_ATTACHMENT_EVENT, listener);
+    try {
+      await forward_as_attachment(["a"], "Fwd:", build, confirm);
+    } finally {
+      window.removeEventListener(FORWARD_AS_ATTACHMENT_EVENT, listener);
+    }
+
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(add_files).not.toHaveBeenCalled();
+    expect(on_failed).not.toHaveBeenCalled();
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it("attaches the files after the person agrees", async () => {
+    const result = build_result({ needs_confirmation: true });
+    const add_files = vi.fn();
+
+    await handle_mail_drop(
+      mail_drag(["a"]),
+      add_files,
+      undefined,
+      vi.fn().mockResolvedValue(result),
+      vi.fn().mockResolvedValue(true),
+    );
+
+    expect(add_files).toHaveBeenCalledWith(result.files);
+  });
+
+  it("does not ask about ordinary messages", async () => {
+    const confirm = vi.fn();
+
+    await handle_mail_drop(
+      mail_drag(["a"]),
+      vi.fn(),
+      undefined,
+      vi.fn().mockResolvedValue(build_result({ needs_confirmation: false })),
+      confirm,
+    );
+
+    expect(confirm).not.toHaveBeenCalled();
+  });
+});
+
 describe("forward_as_attachment", () => {
   it("opens the composer with the built files", async () => {
     const result = build_result({ subjects: ["Report"] });

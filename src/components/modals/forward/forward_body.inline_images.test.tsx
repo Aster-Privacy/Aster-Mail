@@ -110,9 +110,13 @@ const attachments = [
 let root: Root;
 let container: HTMLDivElement;
 
-async function render_body(is_plain_text_mode: boolean) {
+async function render_body(
+  is_plain_text_mode: boolean,
+  extra: Record<string, unknown> = {},
+) {
   const props = {
-    t: (key: string) => key,
+    t: (key: string, params?: Record<string, string>) =>
+      params?.names ? `${key} ${params.names}` : key,
     reduce_motion: true,
     is_minimized: false,
     message_editor_ref: { current: null },
@@ -127,6 +131,7 @@ async function render_body(is_plain_text_mode: boolean) {
     recipients_count: 0,
     active_formats: new Set<string>(),
     is_plain_text_mode,
+    ...extra,
   } as unknown as Parameters<typeof ForwardBody>[0];
 
   await act(async () => {
@@ -181,5 +186,31 @@ describe("forward composer attachment list", () => {
       "loose_inline.png",
       "report.pdf",
     ]);
+  });
+
+  it("offers the text and the named files together", async () => {
+    const include_quote = vi.fn();
+
+    await render_body(false, {
+      quote_withheld: true,
+      withheld_attachment_names: ["report.pdf", "plan.txt"],
+      include_quote,
+    });
+
+    expect(container.textContent).toContain(
+      "mail.quote_withheld_with_attachments report.pdf, plan.txt",
+    );
+    const button = Array.from(container.querySelectorAll("button")).find(
+      (node) => node.textContent === "mail.include_text_and_attachments",
+    );
+
+    await act(async () => button?.click());
+    expect(include_quote).toHaveBeenCalledTimes(1);
+  });
+
+  it("says when the original could not be opened", async () => {
+    await render_body(false, { quote_unavailable: true });
+
+    expect(container.textContent).toContain("common.unable_to_decrypt");
   });
 });

@@ -11070,6 +11070,26 @@ export const en: Translations = {
     edit_quoted_text: "Edit quoted text",
     quoted_text_removed: "Quoted text removed",
     restore_quoted_text: "Restore",
+    quote_withheld:
+      "The original text isn't included because it came from an encrypted message.",
+    reply_without_quote: "The original text isn't included in this reply.",
+    include_quoted_text: "Include text",
+    quote_withheld_with_attachments:
+      "The original text and attachments aren't included because they came from an encrypted message. Attachments: {{names}}",
+    include_text_and_attachments: "Include text and attachments",
+    quote_check_recipients:
+      "The original text came from an encrypted message. Check the recipients before you send it.",
+    confirm_quote_recipients: "Confirm recipients",
+    quote_choice_title: "Include the original text?",
+    quote_choice_body:
+      "This text came from an encrypted message. If you include it, everyone you send this to can read it.",
+    quote_choice_body_with_attachments:
+      "This text and these attachments came from an encrypted message. If you include them, everyone you send this to can read them. Attachments: {{names}}",
+    leave_out_quoted_text: "Leave out",
+    attach_encrypted_title: "Attach this message?",
+    attach_encrypted_body:
+      "This message was encrypted when you received it. The attached copy is decrypted, so everyone you send it to can read it.",
+    attach_message_action: "Attach",
     show_forwarded: "Show forwarded",
     hide_forwarded: "Hide forwarded",
     delete_this_draft: "Delete this draft?",

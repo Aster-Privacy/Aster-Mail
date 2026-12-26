@@ -25,6 +25,11 @@ import type { MimeAttachmentPart } from "@/utils/mime_attachment_parts";
 import { is_email_drag, read_email_drag } from "@/components/email/inbox/category_drag";
 import { is_js_whitespace, trim_end_while } from "@/lib/linear_trim";
 import { envelope_source_id } from "@/services/crypto/envelope_source";
+import {
+  quote_basis_for,
+  record_quote_basis,
+} from "@/services/quote_basis_store";
+import { ask_quote_choice } from "@/services/quote_choice_request";
 
 export const EML_MIME_TYPE = "message/rfc822";
 export const MAX_FORWARD_AS_ATTACHMENT = 20;
@@ -153,7 +158,7 @@ export async function open_stored_message(mail_id: string) {
   const [
     { get_mail_item },
     { decrypt_mail_envelope },
-    { readable_export_envelope },
+    { needs_inner_decryption, readable_export_envelope },
   ] = await Promise.all([
     import("@/services/api/mail"),
     import("@/components/email/shared/decrypt_envelope"),
@@ -172,6 +177,10 @@ export async function open_stored_message(mail_id: string) {
   );
 
   if (!decrypted) return null;
+
+  if (!needs_inner_decryption(decrypted)) {
+    record_quote_basis(item.id, { kind: "open" });
+  }
 
   const readable = await readable_export_envelope(
     decrypted,
@@ -211,6 +220,7 @@ export interface EmlBuildResult {
   files: File[];
   subjects: string[];
   failed: number;
+  needs_confirmation?: boolean;
 }
 
 export async function build_message_eml_files(
@@ -218,13 +228,18 @@ export async function build_message_eml_files(
 ): Promise<EmlBuildResult> {
   const sources: EmlSource[] = [];
   let failed = 0;
+  let needs_confirmation = false;
 
   for (const mail_id of mail_ids.slice(0, MAX_FORWARD_AS_ATTACHMENT)) {
     try {
       const source = await load_eml_source(mail_id);
 
-      if (source) sources.push(source);
-      else failed += 1;
+      if (source) {
+        sources.push(source);
+        if (quote_basis_for(mail_id).kind !== "open") needs_confirmation = true;
+      } else {
+        failed += 1;
+      }
     } catch {
       failed += 1;
     }
@@ -242,22 +257,42 @@ export async function build_message_eml_files(
     }
   }
 
-  return { files, subjects, failed };
+  return { files, subjects, failed, needs_confirmation };
 }
 
 export type EmlBuilder = (mail_ids: string[]) => Promise<EmlBuildResult>;
+
+export type AttachConfirmation = () => Promise<boolean>;
+
+async function confirm_attachment(): Promise<boolean> {
+  return (await ask_quote_choice("attachment")) === "include";
+}
+
+async function build_confirmed(
+  mail_ids: string[],
+  build: EmlBuilder,
+  confirm: AttachConfirmation,
+): Promise<EmlBuildResult> {
+  const result = await build(mail_ids);
+
+  if (!result.needs_confirmation || result.files.length === 0) return result;
+  if (await confirm()) return result;
+
+  return { ...result, files: [], subjects: [], failed: 0 };
+}
 
 export function handle_mail_drop(
   data_transfer: DataTransfer | null,
   add_files: (files: File[]) => void,
   on_failed?: (failed: number) => void,
   build: EmlBuilder = build_message_eml_files,
+  confirm: AttachConfirmation = confirm_attachment,
 ): Promise<void> | null {
   const mail_ids = dropped_mail_ids(data_transfer);
 
   if (mail_ids.length === 0) return null;
 
-  return build(mail_ids)
+  return build_confirmed(mail_ids, build, confirm)
     .then((result) => {
       if (result.files.length > 0) add_files(result.files);
       if (result.failed > 0) on_failed?.(result.failed);
@@ -288,8 +323,13 @@ export async function forward_as_attachment(
   mail_ids: string[],
   subject_prefix: string,
   build: EmlBuilder = build_message_eml_files,
+  confirm: AttachConfirmation = confirm_attachment,
 ): Promise<EmlBuildResult> {
-  const result = await build(mail_ids.slice(0, MAX_FORWARD_AS_ATTACHMENT));
+  const result = await build_confirmed(
+    mail_ids.slice(0, MAX_FORWARD_AS_ATTACHMENT),
+    build,
+    confirm,
+  );
 
   if (result.files.length > 0 && typeof window !== "undefined") {
     const detail: ForwardAsAttachmentDetail = {

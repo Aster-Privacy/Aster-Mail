@@ -11494,6 +11494,27 @@ export const de = {
     edit_quoted_text: "Zitierten Text bearbeiten",
     quoted_text_removed: "Zitierter Text entfernt",
     restore_quoted_text: "Wiederherstellen",
+    quote_withheld:
+      "Der ursprüngliche Text ist nicht enthalten, weil er aus einer verschlüsselten Nachricht stammt.",
+    reply_without_quote:
+      "Der ursprüngliche Text ist in dieser Antwort nicht enthalten.",
+    include_quoted_text: "Text einfügen",
+    quote_withheld_with_attachments:
+      "Der ursprüngliche Text und die Anhänge sind nicht enthalten, weil sie aus einer verschlüsselten Nachricht stammen. Anhänge: {{names}}",
+    include_text_and_attachments: "Text und Anhänge einfügen",
+    quote_check_recipients:
+      "Der ursprüngliche Text stammt aus einer verschlüsselten Nachricht. Überprüfe die Empfänger, bevor du ihn sendest.",
+    confirm_quote_recipients: "Empfänger bestätigen",
+    quote_choice_title: "Ursprünglichen Text einfügen?",
+    quote_choice_body:
+      "Dieser Text stammt aus einer verschlüsselten Nachricht. Wenn du ihn einfügst, können ihn alle lesen, an die du ihn sendest.",
+    quote_choice_body_with_attachments:
+      "Dieser Text und diese Anhänge stammen aus einer verschlüsselten Nachricht. Wenn du sie einfügst, können sie alle lesen, an die du sie sendest. Anhänge: {{names}}",
+    leave_out_quoted_text: "Weglassen",
+    attach_encrypted_title: "Diese Nachricht anhängen?",
+    attach_encrypted_body:
+      "Diese Nachricht war beim Empfang verschlüsselt. Die angehängte Kopie ist entschlüsselt, sodass alle, an die du sie sendest, sie lesen können.",
+    attach_message_action: "Anhängen",
     show_forwarded: "Weitergeleitetes anzeigen",
     hide_forwarded: "Weitergeleitetes ausblenden",
     delete_this_draft: "Diesen Entwurf löschen?",

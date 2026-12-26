@@ -136,6 +136,8 @@ export interface EditDraftData extends CarriedDraftFields {
   reply_to_id?: string;
   rfc_message_id?: string;
   forward_from_id?: string;
+  withhold_forward_attachments?: boolean;
+  is_quote_choice_made?: boolean;
   thread_token?: string;
   to_recipients: string[];
   cc_recipients: string[];

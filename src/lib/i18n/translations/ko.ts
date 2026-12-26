@@ -10867,6 +10867,23 @@ export const ko = {
     edit_quoted_text: "인용문 편집",
     quoted_text_removed: "인용문이 제거됨",
     restore_quoted_text: "복원",
+    quote_withheld: "원본 텍스트는 암호화된 메시지에서 가져온 것이므로 포함되지 않았습니다.",
+    reply_without_quote: "이 답장에는 원본 텍스트가 포함되지 않았습니다.",
+    include_quoted_text: "텍스트 포함",
+    quote_withheld_with_attachments:
+      "원본 텍스트와 첨부 파일은 암호화된 메시지에서 가져온 것이므로 포함되지 않았습니다. 첨부 파일: {{names}}",
+    include_text_and_attachments: "텍스트 및 첨부 파일 포함",
+    quote_check_recipients: "원본 텍스트는 암호화된 메시지에서 가져온 것입니다. 보내기 전에 수신자를 확인하세요.",
+    confirm_quote_recipients: "수신자 확인",
+    quote_choice_title: "원본 텍스트를 포함할까요?",
+    quote_choice_body: "이 텍스트는 암호화된 메시지에서 가져온 것입니다. 포함하면 받는 사람 모두가 읽을 수 있습니다.",
+    quote_choice_body_with_attachments:
+      "이 텍스트와 첨부 파일은 암호화된 메시지에서 가져온 것입니다. 포함하면 받는 사람 모두가 읽을 수 있습니다. 첨부 파일: {{names}}",
+    leave_out_quoted_text: "포함하지 않음",
+    attach_encrypted_title: "이 메시지를 첨부할까요?",
+    attach_encrypted_body:
+      "이 메시지는 암호화된 상태로 수신되었습니다. 첨부되는 사본은 복호화되어 있으므로 받는 사람 모두가 읽을 수 있습니다.",
+    attach_message_action: "첨부",
     show_forwarded: "전달 내용 표시",
     hide_forwarded: "전달 내용 숨기기",
     delete_this_draft: "이 임시 저장을 삭제하시겠습니까?",

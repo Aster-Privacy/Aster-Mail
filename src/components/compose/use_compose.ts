@@ -65,6 +65,7 @@ import { type UndoSendEvent } from "@/hooks/use_undo_send";
 import { confirm_restored_compose } from "@/hooks/restored_compose_tickets";
 import { use_i18n } from "@/lib/i18n/context";
 import { fetch_my_badges } from "@/services/api/user";
+import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_signatures } from "@/contexts/signatures_context";
 import { use_my_badge_prefs } from "@/stores/my_badge_prefs_store";
@@ -124,6 +125,7 @@ import {
 } from "@/components/compose/compose_draft_helpers";
 import { restore_draft_attachments } from "@/components/compose/restore_draft_attachments";
 import { use_compose_attachments } from "@/components/compose/use_compose_attachments";
+import { use_compose_quote_check } from "@/components/compose/use_compose_quote_check";
 import { use_compose_send } from "@/components/compose/use_compose_send";
 import { use_compose_drafts } from "@/components/compose/use_compose_drafts";
 import { use_compose_editor } from "@/components/compose/use_compose_editor";
@@ -184,6 +186,10 @@ export interface UseComposeReturn {
   attachment_error: string | null;
   set_attachment_error: (val: string | null) => void;
   is_loading_forward_attachments: boolean;
+  quote_needs_confirmation: boolean;
+  confirm_quote: () => void;
+  lacks_quote: boolean;
+  add_missing_quote: () => Promise<void>;
   scheduled_time: Date | null;
   set_scheduled_time: (val: Date | null) => void;
   is_scheduling: boolean;
@@ -275,14 +281,14 @@ function inject_html_with_inline_images(
   source_mail_id: string | undefined,
   is_active: () => boolean,
   apply: (resolved_html: string) => void,
-): void {
+): Promise<void> {
   if (!source_mail_id || extract_cid_references(html).length === 0) {
     apply(cap_scoped_quote_images(html));
 
-    return;
+    return Promise.resolve();
   }
 
-  void embed_quoted_cid_images(html, source_mail_id, false, true).then(
+  return embed_quoted_cid_images(html, source_mail_id, false, true).then(
     (resolved_html) => {
       if (is_active()) apply(resolved_html);
     },
@@ -306,6 +312,7 @@ export function use_compose({
   restore_undo_in_place = true,
 }: UseComposeOptions): UseComposeReturn {
   const { t } = use_i18n();
+  const { user } = use_auth();
   const { preferences } = use_preferences();
   const { default_signature, get_formatted_signature, resolve_signature } =
     use_signatures();
@@ -689,6 +696,64 @@ export function use_compose({
     ],
   );
 
+  const own_addresses = useMemo(
+    () =>
+      [user?.email, ...sender_options.map((option) => option.email)].filter(
+        (value): value is string => !!value,
+      ),
+    [user?.email, sender_options],
+  );
+  const insert_quote = async (html: string, source_id: string) => {
+    const token = inject_token_ref.current;
+    let is_inserted = false;
+
+    await inject_html_with_inline_images(
+      sanitize_html(html, get_compose_sanitize_options()).html,
+      source_id,
+      () => inject_token_ref.current === token,
+      (resolved_html) => {
+        const editor = message_textarea_ref.current;
+
+        if (!editor) return;
+        is_inserted = true;
+
+        if (is_plain_text_ref.current) {
+          const text = outgoing_html_to_plain_text(resolved_html).trim();
+
+          editor.innerText = `${editor_plain_text(editor)}\n\n${text}`;
+          set_message(editor_plain_text(editor));
+
+          return;
+        }
+
+        editor.insertAdjacentHTML(
+          "beforeend",
+          defer_compose_images(
+            contain_draft_quotes(resolved_html, quote_options_ref.current()),
+          ),
+        );
+        set_message(read_compose_editor_html(editor.innerHTML));
+      },
+    );
+
+    return is_inserted;
+  };
+  const {
+    quote_send_block,
+    quote_needs_confirmation,
+    confirm_quote,
+    lacks_quote,
+    add_missing_quote,
+  } = use_compose_quote_check({
+    edit_draft,
+    open_key: String(init_trigger),
+    message: send_message,
+    recipients: classified_recipients,
+    own_addresses,
+    has_attachments: attachment_count > 0,
+    insert_quote,
+  });
+
   const commit_typed_recipients_ref = useRef<() => boolean>(() => false);
   const flush_typed_recipients = useCallback(
     () => commit_typed_recipients_ref.current(),
@@ -706,6 +771,7 @@ export function use_compose({
     attachments: attachment_hook.attachments,
     has_pending_attachment_reads: attachment_hook.has_pending_attachment_reads,
     is_loading_forward_attachments,
+    quote_send_block,
     contacts,
     selected_sender,
     is_sender_pending,
@@ -1355,7 +1421,7 @@ export function use_compose({
         );
         const token = inject_token_ref.current;
 
-        inject_html_with_inline_images(
+        void inject_html_with_inline_images(
           sanitized_result.html,
           edit_draft.reply_to_id ?? edit_draft.forward_from_id,
           () => inject_token_ref.current === token,
@@ -1504,7 +1570,7 @@ export function use_compose({
 
     const token = inject_token_ref.current;
 
-    inject_html_with_inline_images(
+    void inject_html_with_inline_images(
       sanitized_result.html,
       is_fresh_reply_forward
         ? (edit_draft?.reply_to_id ?? edit_draft?.forward_from_id)
@@ -1796,6 +1862,10 @@ export function use_compose({
     attachment_error: attachment_hook.attachment_error,
     set_attachment_error: attachment_hook.set_attachment_error,
     is_loading_forward_attachments,
+    quote_needs_confirmation,
+    confirm_quote,
+    lacks_quote,
+    add_missing_quote,
     scheduled_time,
     set_scheduled_time,
     is_scheduling,

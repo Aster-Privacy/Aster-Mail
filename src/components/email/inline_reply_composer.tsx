@@ -78,6 +78,7 @@ interface InlineReplyComposerProps {
   on_draft_saved?: (draft: {
     id: string;
     version: number;
+    reply_to_id?: string;
     content: DraftContent;
   }) => void;
   existing_draft?: {
@@ -784,7 +785,11 @@ export const InlineReplyComposer = forwardRef<
       message_editor_ref={reply_modal.message_editor_ref}
       original_body={reply_modal.original_body}
       priority={reply_modal.priority}
+      confirm_quote={reply_modal.confirm_quote}
       quote_inlined={reply_modal.quote_inlined}
+      quote_needs_confirmation={reply_modal.quote_needs_confirmation}
+      quote_unavailable={reply_modal.quote_unavailable}
+      quote_withheld={reply_modal.quote_withheld}
       reduce_motion={reduce_motion}
       remove_attachment={reply_modal.remove_attachment}
       scheduled_time={reply_modal.scheduled_time}
@@ -846,10 +851,16 @@ export const InlineReplyComposer = forwardRef<
       set_is_forward_visible={forward_modal.set_is_forward_visible}
       set_priority={forward_modal.set_priority}
       set_scheduled_time={forward_modal.set_scheduled_time}
+      confirm_quote={forward_modal.confirm_quote}
+      include_quote={forward_modal.include_quote}
+      quote_needs_confirmation={forward_modal.quote_needs_confirmation}
+      quote_unavailable={forward_modal.quote_unavailable}
+      quote_withheld={forward_modal.quote_withheld}
       source_email_id={original_email_id}
       t={forward_modal.t}
       toggle_plain_text_mode={forward_modal.toggle_plain_text_mode}
       trigger_file_select={forward_modal.trigger_file_select}
+      withheld_attachment_names={forward_modal.withheld_attachment_names}
     />
   );
 

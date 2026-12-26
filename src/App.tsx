@@ -74,6 +74,7 @@ import { DraftOptionsSendPrompt } from "@/components/compose/draft_options_send_
 import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_prompt";
 import { CreationTokenPrompt } from "@/components/auth/creation_token_prompt";
 import { UnsubscribeConfirmationModal } from "@/components/modals/unsubscribe_confirmation_modal";
+import { QuoteChoiceModal } from "@/components/modals/quote_choice_modal";
 import { BlockSenderDialogHost } from "@/components/modals/block_sender_dialog_host";
 import { CreateTagModalHost } from "@/components/tags/create_tag_modal_host";
 import {
@@ -809,6 +810,9 @@ function App() {
       </OverlayBoundary>
       <OverlayBoundary reset_key={pathname}>
         <UnsubscribeConfirmationModal />
+      </OverlayBoundary>
+      <OverlayBoundary reset_key={pathname}>
+        <QuoteChoiceModal />
       </OverlayBoundary>
       <OverlayBoundary reset_key={pathname}>
         <BlockSenderDialogHost />

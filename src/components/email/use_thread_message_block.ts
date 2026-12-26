@@ -89,6 +89,7 @@ import {
   is_lockdown_enabled,
   LOCKDOWN_CHANGED_EVENT,
 } from "@/services/lockdown_store";
+import { use_body_shown } from "@/services/quote_basis_store";
 import { resolve_received_on_address } from "@/utils/delivered_to";
 import { resolve_delivery_reply_address } from "@/components/email/delivery_reply_address";
 import {
@@ -180,6 +181,7 @@ export interface ThreadMessageBlockProps {
   on_draft_saved?: (draft: {
     id: string;
     version: number;
+    reply_to_id?: string;
     content: import("@/services/api/multi_drafts").DraftContent;
   }) => void;
   existing_draft?: {
@@ -743,6 +745,14 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
       is_sending: message.is_sending === true,
     };
   }
+
+  use_body_shown(
+    message.id,
+    ready_content !== null &&
+      is_body_visible &&
+      (has_plaintext_body || password_unlocked_body !== null) &&
+      !is_ratchet_undecryptable,
+  );
 
   const sanitized_content = ready_content ?? PENDING_CONTENT;
 

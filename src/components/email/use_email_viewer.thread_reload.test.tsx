@@ -229,6 +229,30 @@ describe("the reading pane reloading an open conversation", () => {
     act(() => root.unmount());
   });
 
+  it("keeps a saved reply with the message it answers", async () => {
+    const { view, root } = render_hook();
+
+    await flush();
+    act(() =>
+      view().handle_draft_saved({
+        id: "draft_1",
+        version: 1,
+        reply_to_id: "m1",
+        content: {
+          to_recipients: ["sam@example.com"],
+          cc_recipients: [],
+          bcc_recipients: [],
+          subject: "Re: Plans",
+          message: "<p>My reply</p>",
+        },
+      }),
+    );
+
+    expect(view().thread_draft?.reply_to_id).toBe("m1");
+
+    act(() => root.unmount());
+  });
+
   it("keeps the loaded rows when a reload returns no rows", async () => {
     const { view, root } = render_hook();
 

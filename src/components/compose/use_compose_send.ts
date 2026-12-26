@@ -147,6 +147,7 @@ export interface UseComposeSendOptions {
   priority?: MailPriority;
   attachments: Attachment[];
   is_loading_forward_attachments?: boolean;
+  quote_send_block?: () => "loading" | "confirm" | null;
   has_pending_attachment_reads?: () => boolean;
   contacts: DecryptedContact[];
   selected_sender: SenderOption | null;
@@ -198,6 +199,7 @@ export function use_compose_send({
   priority = "normal",
   attachments,
   is_loading_forward_attachments,
+  quote_send_block,
   has_pending_attachment_reads,
   contacts,
   selected_sender,
@@ -584,6 +586,19 @@ export function use_compose_send({
 
     if (is_attachment_set_incomplete(is_loading_forward_attachments)) {
       show_toast(t("mail.attaching_original_files"), "info");
+
+      return;
+    }
+
+    const quote_block = quote_send_block?.() ?? null;
+
+    if (quote_block) {
+      show_toast(
+        quote_block === "loading"
+          ? t("common.loading")
+          : t("mail.quote_check_recipients"),
+        "info",
+      );
 
       return;
     }
@@ -1352,6 +1367,7 @@ export function use_compose_send({
     is_sender_pending,
     attachments,
     is_loading_forward_attachments,
+    quote_send_block,
     has_pending_attachment_reads,
     auto_save_contacts,
     preferences.require_encryption,
@@ -1438,6 +1454,19 @@ export function use_compose_send({
 
     if (is_attachment_set_incomplete(is_loading_forward_attachments)) {
       show_toast(t("mail.attaching_original_files"), "info");
+
+      return;
+    }
+
+    const quote_block = quote_send_block?.() ?? null;
+
+    if (quote_block) {
+      show_toast(
+        quote_block === "loading"
+          ? t("common.loading")
+          : t("mail.quote_check_recipients"),
+        "info",
+      );
 
       return;
     }
@@ -1699,6 +1728,7 @@ export function use_compose_send({
     is_sender_pending,
     has_pending_attachment_reads,
     is_loading_forward_attachments,
+    quote_send_block,
     clear_all_errors,
     reset_form,
     on_close,

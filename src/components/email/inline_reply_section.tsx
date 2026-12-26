@@ -126,6 +126,7 @@ interface InlineReplySectionProps {
   on_draft_saved?: (draft: {
     id: string;
     version: number;
+    reply_to_id?: string;
     content: DraftContent;
   }) => void;
   existing_draft?: {
@@ -408,6 +409,7 @@ export const InlineReplySection = forwardRef<
             on_draft_saved?.({
               id: draft_id,
               version: result.data.version,
+              reply_to_id: email_id,
               content,
             });
           }
@@ -451,6 +453,7 @@ export const InlineReplySection = forwardRef<
           on_draft_saved?.({
             id: result.data.id,
             version: result.data.version,
+            reply_to_id: email_id,
             content,
           });
         }
