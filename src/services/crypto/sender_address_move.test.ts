@@ -50,7 +50,7 @@ const h = vi.hoisted(() => ({
   copies: [] as {
     dedupe_key: string;
     plaintext: string;
-    binding: { sender: string; conversation_id: string };
+    binding: PlaintextBinding;
     unconfirmed_sender: boolean;
   }[],
   serve_copies: false,
@@ -156,7 +156,7 @@ vi.mock("@/services/crypto/message_escrow", () => ({
     async (
       dedupe_key: string,
       plaintext: string,
-      binding: { sender: string; conversation_id: string },
+      binding: PlaintextBinding,
       unconfirmed_sender: boolean,
     ) => {
       h.copies.push({ dedupe_key, plaintext, binding, unconfirmed_sender });
@@ -242,7 +242,10 @@ import {
   lookup_identity_pin_record,
   trust_recipient_keys,
 } from "@/services/crypto/ratchet_identity_pin";
-import { set_cached_ratchet_plaintext } from "@/services/crypto/ratchet_plaintext_cache";
+import {
+  set_cached_ratchet_plaintext,
+  type PlaintextBinding,
+} from "@/services/crypto/ratchet_plaintext_cache";
 import { RATCHET_PLAINTEXT_PREFIX } from "@/services/crypto/storage_key_names";
 import { mail_item_provenance } from "@/services/calendar/invite_store";
 import { clear_ratchet_lookup_misses } from "@/services/crypto/ratchet_prekey_bundle";
