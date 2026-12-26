@@ -58,7 +58,7 @@ interface OwnerPinUse {
 
 const SAME_CONTACT_MS = 60_000;
 
-export async function is_owner_verified_by_hand(
+async function is_owner_verified_by_hand(
   slot: ContactSlot,
   owner_fingerprint: string,
 ): Promise<boolean> {

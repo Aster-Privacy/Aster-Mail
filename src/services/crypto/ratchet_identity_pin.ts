@@ -824,7 +824,6 @@ async function pin_owner_key_in_lock(
       fingerprint,
       pinned_at: Date.now(),
       ...hosted_field(slot),
-      ...(origin === "mail" ? { from_mail: true } : {}),
       saved_late:
         follows_identity && !(identity_key && origin === "first_contact"),
     } satisfies StoredOwnerKeyPin);

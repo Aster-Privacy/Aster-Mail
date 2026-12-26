@@ -36,7 +36,6 @@ export interface StoredOwnerKeyPin {
   hosted?: boolean;
   missing_accepted_at?: number;
   saved_late?: boolean;
-  from_mail?: boolean;
   confirmed?: boolean;
   retired?: string[];
 }

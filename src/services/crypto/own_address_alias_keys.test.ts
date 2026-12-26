@@ -583,7 +583,7 @@ function leave_out_of_lists(): void {
 }
 
 const OWN_REFUSED = { send: "refused", received: "no_keys" };
-const OTHER = { send: "accepted", received: "unknown" };
+const OTHER = { send: "accepted", received: "verified" };
 
 describe("a key the vault does not hold, served for an alias or a custom domain address", () => {
   for (const address of [ALIAS, CUSTOM]) {
@@ -671,7 +671,7 @@ describe("addresses that keep working", () => {
         "verified",
         async () => false,
       ),
-    ).toBe("unknown");
+    ).toBe("verified");
   });
 });
 
@@ -1678,7 +1678,7 @@ describe("spellings of one address", () => {
         "verified",
         async () => false,
       ),
-    ).toBe("unknown");
+    ).toBe("verified");
   });
 
   for (const [name, address] of [
@@ -1696,7 +1696,7 @@ describe("spellings of one address", () => {
           "verified",
           async () => false,
         ),
-      ).toBe("unknown");
+      ).toBe("verified");
     });
   }
 

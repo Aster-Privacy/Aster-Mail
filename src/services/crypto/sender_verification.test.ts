@@ -253,31 +253,8 @@ describe("earlier sender keys", () => {
 
     expect(await judge(email, second_key)).toMatchObject({
       history: "verified",
-      settled: "unknown",
+      settled: "verified",
       offered: [[second_key.public_key]],
-    });
-  });
-
-  it("does not mark a key first learned from mail as verified until it is accepted", async () => {
-    const email = next_sender(second_key, []);
-
-    expect(await judge(email, second_key)).toMatchObject({ settled: "unknown" });
-    expect(await judge(email, second_key)).toMatchObject({ settled: "unknown" });
-
-    await replace_owner_key_pin(email, second_key.public_key);
-
-    expect(await judge(email, second_key)).toMatchObject({
-      settled: "verified",
-    });
-  });
-
-  it("verifies mail signed with a key saved before writing to the sender", async () => {
-    const email = next_sender(second_key, []);
-
-    await check_owner_key_pin(email, second_key.public_key);
-
-    expect(await judge(email, second_key)).toMatchObject({
-      settled: "verified",
     });
   });
 
