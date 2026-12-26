@@ -33,6 +33,7 @@ import {
   on_keys_ready,
 } from "./memory_key_store";
 import { request_bundle_step_up } from "./prekey_bundle_step_up";
+import { get_lookup } from "./ratchet_lookup_cooldown";
 import {
   capture_publish_owner,
   publish_owner_is_current,
@@ -43,6 +44,8 @@ import { type PublishedIdentityEntry } from "./sender_key_retirement";
 
 import { strip_plus_tag } from "@/utils/address_dots";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
+
+export { clear_ratchet_lookup_cooldowns } from "./ratchet_lookup_cooldown";
 
 const RATCHET_MISS_TTL_MS = 5 * 60 * 1000;
 const ratchet_lookup_misses = new Map<string, number>();
@@ -64,36 +67,6 @@ function note_ratchet_lookup(path: string, status: number | undefined): void {
 
 export function clear_ratchet_lookup_misses(): void {
   ratchet_lookup_misses.clear();
-}
-
-type RatchetLookupKind = "identity" | "bundle" | "history";
-
-const DEFAULT_COOLDOWN_SECS = 60;
-const lookup_cooldowns = new Map<RatchetLookupKind, number>();
-
-export function clear_ratchet_lookup_cooldowns(): void {
-  lookup_cooldowns.clear();
-}
-
-async function get_lookup<T>(kind: RatchetLookupKind, path: string) {
-  if (Date.now() < (lookup_cooldowns.get(kind) ?? 0)) {
-    return {
-      data: undefined as T | undefined,
-      error: "rate limited",
-      code: "RATE_LIMIT_EXCEEDED",
-      status: 429,
-    };
-  }
-
-  const response = await api_client.get<T>(path);
-
-  if (response.status === 429) {
-    const secs = response.retry_after_secs ?? DEFAULT_COOLDOWN_SECS;
-
-    lookup_cooldowns.set(kind, Date.now() + secs * 1000);
-  }
-
-  return response;
 }
 
 interface RatchetIdentity {
