@@ -10008,8 +10008,12 @@ export interface MailTranslations {
   minimize_compose: string;
   resize_compose: string;
   resize_image: string;
-  image_width_pixels: string;
-  delete_image: string;
+  image_options: string;
+  image_size_small: string;
+  image_size_best_fit: string;
+  image_size_original: string;
+  image_edit_alt_text: string;
+  image_alt_text_label: string;
   close_compose: string;
   enter_fullscreen: string;
   exit_fullscreen: string;

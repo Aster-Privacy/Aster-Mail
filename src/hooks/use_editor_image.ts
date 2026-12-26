@@ -22,15 +22,19 @@ import type { ImageResizeState } from "@/hooks/editor_utils";
 
 import type { ImageResizeHandle } from "@/lib/compose_image_size";
 
-import { useCallback, useState, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import {
   apply_image_width,
   clamp_image_width,
   compute_drag_width,
   get_editor_content_width,
+  preset_image_width,
+  type ImageSizePreset,
   read_image_width,
 } from "@/lib/compose_image_size";
+
+const NO_SELECTION: ImageResizeState = { image: null, rect: null };
 
 export function use_editor_image(
   editor_ref: React.RefObject<HTMLDivElement | null>,
@@ -40,28 +44,45 @@ export function use_editor_image(
   const dragged_image_ref = useRef<HTMLImageElement | null>(null);
   const resize_cleanup_ref = useRef<(() => void) | null>(null);
 
-  const [selected_image, set_selected_image] = useState<ImageResizeState>({
-    image: null,
-    rect: null,
-  });
+  const selection_ref = useRef<ImageResizeState>(NO_SELECTION);
+  const listeners_ref = useRef(new Set<() => void>());
+
+  const image_selection = useMemo(
+    () => ({
+      subscribe: (listener: () => void) => {
+        listeners_ref.current.add(listener);
+
+        return () => {
+          listeners_ref.current.delete(listener);
+        };
+      },
+      get_snapshot: () => selection_ref.current,
+    }),
+    [],
+  );
+
+  const set_selected_image = useCallback((next: ImageResizeState) => {
+    selection_ref.current = next;
+    listeners_ref.current.forEach((listener) => listener());
+  }, []);
 
   const update_image_rect = useCallback(() => {
     const img = selected_image_ref.current;
 
     if (!img || !img.isConnected) {
-      set_selected_image({ image: null, rect: null });
+      set_selected_image(NO_SELECTION);
       selected_image_ref.current = null;
 
       return;
     }
 
     set_selected_image({ image: img, rect: img.getBoundingClientRect() });
-  }, []);
+  }, [set_selected_image]);
 
   const deselect_image = useCallback(() => {
     selected_image_ref.current = null;
-    set_selected_image({ image: null, rect: null });
-  }, []);
+    set_selected_image(NO_SELECTION);
+  }, [set_selected_image]);
 
   const delete_selected_image = useCallback(() => {
     const img = selected_image_ref.current;
@@ -91,25 +112,56 @@ export function use_editor_image(
       const start_height = img.offsetHeight || start_width;
       const max_width = get_editor_content_width(editor_ref.current);
 
-      const on_pointer_move = (move_e: PointerEvent) => {
-        if (move_e.pointerId !== pointer_id) return;
+      let pointer: { x: number; y: number } | null = null;
+      let frame: number | null = null;
+      let pending_width: number | null = null;
 
-        move_e.preventDefault();
+      const apply_pointer = () => {
+        frame = null;
+
+        if (!pointer) return;
 
         const next_width = compute_drag_width({
           handle,
           start_width,
           start_height,
-          dx: move_e.clientX - start_x,
-          dy: move_e.clientY - start_y,
+          dx: pointer.x - start_x,
+          dy: pointer.y - start_y,
           max_width,
         });
 
-        apply_image_width(img, next_width);
-        update_image_rect();
+        pointer = null;
+        pending_width = next_width;
+
+        if (!img.isConnected) return;
+
+        set_selected_image({
+          image: img,
+          rect: img.getBoundingClientRect(),
+          preview: {
+            handle,
+            width: next_width,
+            height: Math.round((next_width * start_height) / start_width),
+          },
+        });
+      };
+
+      const on_pointer_move = (move_e: PointerEvent) => {
+        if (move_e.pointerId !== pointer_id) return;
+
+        move_e.preventDefault();
+        pointer = { x: move_e.clientX, y: move_e.clientY };
+
+        if (frame === null) frame = requestAnimationFrame(apply_pointer);
+      };
+
+      const cancel_frame = () => {
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
       };
 
       const detach = () => {
+        cancel_frame();
         document.removeEventListener("pointermove", on_pointer_move);
         document.removeEventListener("pointerup", on_pointer_end);
         document.removeEventListener("pointercancel", on_pointer_end);
@@ -119,8 +171,13 @@ export function use_editor_image(
       const on_pointer_end = (end_e: PointerEvent) => {
         if (end_e.pointerId !== pointer_id) return;
 
+        if (end_e.type === "pointerup") apply_pointer();
         detach();
-        handle_input();
+
+        if (end_e.type === "pointerup" && pending_width !== null) {
+          apply_image_width(img, pending_width);
+          handle_input();
+        }
         update_image_rect();
       };
 
@@ -132,7 +189,7 @@ export function use_editor_image(
       document.addEventListener("pointercancel", on_pointer_end);
       resize_cleanup_ref.current = detach;
     },
-    [editor_ref, update_image_rect, handle_input],
+    [editor_ref, set_selected_image, update_image_rect, handle_input],
   );
 
   useEffect(
@@ -156,6 +213,40 @@ export function use_editor_image(
       update_image_rect();
     },
     [editor_ref, handle_input, update_image_rect],
+  );
+
+  const set_image_preset = useCallback(
+    (preset: ImageSizePreset) => {
+      const img = selected_image_ref.current;
+
+      if (!img) return;
+
+      const width = preset_image_width(
+        preset,
+        img.naturalWidth,
+        get_editor_content_width(editor_ref.current),
+      );
+
+      if (width <= 0) return;
+
+      apply_image_width(img, width);
+      handle_input();
+      update_image_rect();
+    },
+    [editor_ref, handle_input, update_image_rect],
+  );
+
+  const set_image_alt = useCallback(
+    (alt: string) => {
+      const img = selected_image_ref.current;
+
+      if (!img) return;
+
+      img.setAttribute("alt", alt);
+      handle_input();
+      update_image_rect();
+    },
+    [handle_input, update_image_rect],
   );
 
   useEffect(() => {
@@ -242,11 +333,13 @@ export function use_editor_image(
   return {
     selected_image_ref,
     dragged_image_ref,
-    selected_image,
+    image_selection,
     update_image_rect,
     deselect_image,
     delete_selected_image,
     start_image_resize,
     set_image_width,
+    set_image_preset,
+    set_image_alt,
   };
 }

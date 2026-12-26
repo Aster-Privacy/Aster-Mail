@@ -106,15 +106,12 @@ export function use_editor({
             editor.querySelectorAll(
               `img[src^="data:"]:not([${COMPOSE_DEFERRED_SRC_ATTRIBUTE}])`,
             ),
-          ).reduce(
-            (total, img) => {
-              const source = img.getAttribute("src") ?? "";
-              const base64 = source.slice(source.indexOf(",") + 1);
+          ).reduce((total, img) => {
+            const source = img.getAttribute("src") ?? "";
+            const base64 = source.slice(source.indexOf(",") + 1);
 
-              return total + Math.floor(base64.length * 0.75);
-            },
-            0,
-          )
+            return total + Math.floor(base64.length * 0.75);
+          }, 0)
         : 0;
 
       return existing + file.size <= get_inline_image_budget();
@@ -127,9 +124,7 @@ export function use_editor({
       on_change?.(
         is_plain_text_mode
           ? editor_plain_text(editor)
-          : strip_editor_fillers(
-              read_compose_editor_html(editor.innerHTML),
-            ),
+          : strip_editor_fillers(read_compose_editor_html(editor.innerHTML)),
       );
     },
     [on_change, is_plain_text_mode],
@@ -268,12 +263,14 @@ export function use_editor({
   const {
     selected_image_ref,
     dragged_image_ref,
-    selected_image,
+    image_selection,
     update_image_rect,
     deselect_image,
     delete_selected_image,
     start_image_resize,
     set_image_width,
+    set_image_preset,
+    set_image_alt,
   } = use_editor_image(editor_ref, handle_input);
 
   const handle_paste = useCallback(
@@ -647,10 +644,7 @@ export function use_editor({
               .replace(/</g, "&lt;")
               .replace(/>/g, "&gt;");
 
-            if (
-              !drop_editor.isConnected ||
-              editor_ref.current !== drop_editor
-            )
+            if (!drop_editor.isConnected || editor_ref.current !== drop_editor)
               return;
 
             drop_editor.focus();
@@ -900,10 +894,12 @@ export function use_editor({
     set_html,
     focus,
     is_mac: fmt.is_mac,
-    selected_image,
+    image_selection,
     deselect_image,
     start_image_resize,
     delete_selected_image,
     set_image_width,
+    set_image_preset,
+    set_image_alt,
   };
 }
