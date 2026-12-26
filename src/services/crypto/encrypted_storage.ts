@@ -4,7 +4,11 @@ import {
   decrypt_aes_gcm_with_fallback,
   decrypt_with_legacy_derived_keys,
 } from "@/services/crypto/legacy_keks";
-import { get_derived_encryption_key } from "@/services/crypto/memory_key_store";
+import {
+  get_derived_encryption_key,
+  get_vault_owner_id,
+} from "@/services/crypto/memory_key_store";
+import { get_local_password_bases } from "@/services/crypto/password_storage_keys";
 import {
   account_write_epoch,
   storage_write_refused,
@@ -42,6 +46,8 @@ interface EncryptedEntry {
 
 const CURRENT_VERSION = 1;
 const PARSE_YIELD_BYTES = 256 * 1024;
+const ID_IN_NAME =
+  /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 
 let db_instance: IDBDatabase | null = null;
 let db_promise: Promise<IDBDatabase> | null = null;
@@ -243,6 +249,27 @@ function read_raw_entry(key: string): Promise<EncryptedEntry | null> {
   );
 }
 
+async function decrypt_entry_with_local_password_keys(
+  purpose: string,
+  entry: EncryptedEntry,
+): Promise<ArrayBuffer | null> {
+  for (const base of get_local_password_bases()) {
+    const password_key = await derive_storage_key_from_hkdf_key(base, purpose);
+
+    try {
+      return await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: entry.iv },
+        password_key,
+        entry.ciphertext,
+      );
+    } catch {
+      continue;
+    }
+  }
+
+  return null;
+}
+
 async function decrypt_entry_buffer(
   key: string,
   entry: EncryptedEntry,
@@ -256,11 +283,12 @@ async function decrypt_entry_buffer(
       (base) => derive_storage_key_from_hkdf_key(base, key),
     );
   } catch (primary_error) {
-    const recovered = await decrypt_entry_with_legacy_storage_keys(
-      key,
-      entry.ciphertext,
-      entry.iv,
-    );
+    const recovered =
+      (await decrypt_entry_with_legacy_storage_keys(
+        key,
+        entry.ciphertext,
+        entry.iv,
+      )) ?? (await decrypt_entry_with_local_password_keys(key, entry));
 
     if (!recovered) {
       throw primary_error;
@@ -615,12 +643,23 @@ function replace_if_unchanged(
   });
 }
 
+function names_another_account(
+  key: string,
+  owner_id: string | null,
+): boolean {
+  const ids = key.match(ID_IN_NAME);
+
+  return !!ids && (!owner_id || !ids.includes(owner_id));
+}
+
 async function rewrap_entry(
   db: IDBDatabase,
   key: string,
   entry: EncryptedEntry,
+  owner_id: string | null,
 ): Promise<RewrapStep> {
   if (entry.version > CURRENT_VERSION) return "skipped";
+  if (names_another_account(key, owner_id)) return "skipped";
 
   const storage_key = await derive_current_storage_key(key);
 
@@ -634,6 +673,12 @@ async function rewrap_entry(
     );
   } catch {
     return "unreadable";
+  }
+
+  if (get_vault_owner_id() !== owner_id) {
+    zero_uint8_array(plaintext);
+
+    return "changed";
   }
 
   const sealed = await seal_with_storage_key(
@@ -716,7 +761,17 @@ export async function encrypted_replace_unopenable(
   );
 }
 
-export async function rewrap_legacy_entries(): Promise<LegacyRewrapCounts> {
+let rewrap_tail: Promise<unknown> = Promise.resolve();
+
+export function rewrap_legacy_entries(): Promise<LegacyRewrapCounts> {
+  const run = rewrap_tail.then(rewrap_every_entry, rewrap_every_entry);
+
+  rewrap_tail = run.catch(() => undefined);
+
+  return run;
+}
+
+async function rewrap_every_entry(): Promise<LegacyRewrapCounts> {
   const counts: LegacyRewrapCounts = {
     rewrapped: 0,
     current: 0,
@@ -724,13 +779,14 @@ export async function rewrap_legacy_entries(): Promise<LegacyRewrapCounts> {
     changed: 0,
   };
   const db = await open_database();
+  const owner_id = get_vault_owner_id();
 
   for (const key of await encrypted_list_keys()) {
     const entry = await read_raw_entry(key);
 
     if (!entry) continue;
 
-    const step = await rewrap_entry(db, key, entry);
+    const step = await rewrap_entry(db, key, entry, owner_id);
 
     if (step !== "skipped") counts[step] += 1;
   }
