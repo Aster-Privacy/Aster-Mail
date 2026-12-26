@@ -22,6 +22,7 @@ import type {
   DraftType,
   DraftAttachmentData,
 } from "@/services/api/multi_drafts";
+import type { CarriedDraftFields } from "@/services/draft_send_options";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { MailPriority } from "@/services/mail_priority";
 
@@ -128,7 +129,7 @@ export type RecipientsAction =
     }
   | { type: "RESET" };
 
-export interface EditDraftData {
+export interface EditDraftData extends CarriedDraftFields {
   id: string;
   version: number;
   draft_type: DraftType;
@@ -153,12 +154,14 @@ export interface EditDraftData {
   restore_owner?: string;
 }
 
-export interface DraftRefData {
+export interface DraftRefData extends CarriedDraftFields {
   recipients: RecipientsState;
   subject: string;
   message: string;
   is_plain_text?: boolean;
   from_email?: string;
+  message_expires_at?: string;
+  message_password?: string;
 }
 
 export {

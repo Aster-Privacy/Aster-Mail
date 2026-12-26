@@ -70,6 +70,7 @@ import { KeyPublishPrompt } from "@/components/crypto/key_publish_prompt";
 import { SessionPasswordPrompt } from "@/components/crypto/session_password_prompt";
 import { GuardApprovalHost } from "@/components/guard/guard_approval_sheet";
 import { TotpRequirementWarmup } from "@/hooks/use_totp_required";
+import { DraftOptionsSendPrompt } from "@/components/compose/draft_options_send_prompt";
 import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_prompt";
 import { CreationTokenPrompt } from "@/components/auth/creation_token_prompt";
 import { UnsubscribeConfirmationModal } from "@/components/modals/unsubscribe_confirmation_modal";
@@ -818,6 +819,7 @@ function App() {
       <SessionPasswordPrompt />
       <KeyPublishPrompt />
       <PostQuantumSendPrompt />
+      <DraftOptionsSendPrompt />
       <CreationTokenPrompt />
       <ErrorBoundary fallback={null}>
         <GuardApprovalHost />

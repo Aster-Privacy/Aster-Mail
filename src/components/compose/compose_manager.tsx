@@ -22,6 +22,7 @@ import type {
   DraftType,
   DraftAttachmentData,
 } from "@/services/api/multi_drafts";
+import type { CarriedDraftFields } from "@/services/draft_send_options";
 
 import {
   useState,
@@ -121,7 +122,7 @@ function ComposeWindowFallback({
 
 const MAX_COMPOSE_INSTANCES = 3;
 
-export interface EditDraftData {
+export interface EditDraftData extends CarriedDraftFields {
   id: string;
   version: number;
   draft_type: DraftType;

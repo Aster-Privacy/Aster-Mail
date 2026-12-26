@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { DraftWithContent } from "@/services/api/multi_drafts";
+import type { CarriedDraftFields } from "@/services/draft_send_options";
 import type { Attachment } from "@/components/compose/compose_shared_core";
 
 import { forget_removed_ids, note_removed_ids } from "@/services/removed_items";
@@ -83,7 +84,7 @@ export interface MailActionEventDetail {
   success: boolean;
 }
 
-export interface DraftUpdatedEventDetail {
+export interface DraftUpdatedEventDetail extends CarriedDraftFields {
   id: string;
   version: number;
   to_recipients: string[];
@@ -91,7 +92,10 @@ export interface DraftUpdatedEventDetail {
   bcc_recipients: string[];
   subject: string;
   message: string;
+  attachments?: DraftWithContent["content"]["attachments"];
   is_plain_text?: boolean;
+  message_expires_at?: string;
+  message_password?: string;
 }
 
 export interface ThreadDraftChangedEventDetail {

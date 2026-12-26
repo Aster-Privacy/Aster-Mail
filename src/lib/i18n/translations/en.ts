@@ -1146,8 +1146,12 @@ export const en: Translations = {
       "Your plan doesn't include the expiration or password set on this draft. Before you send, upgrade your plan or remove them.",
     reply_password_unsupported:
       "Quick replies don't support a message password. To keep the password, open this reply from Drafts. To send it here, remove the password.",
+    message_changed_before_send:
+      "Your message changed while you were sending it, so it wasn't sent. Review it, then try again.",
     quick_reply_options_unsupported:
       "Quick replies don't support a message password or expiration. To keep them, open this reply from Drafts and send it there.",
+    quick_reply_schedule_unsupported:
+      "Quick replies can't be scheduled. To keep the scheduled time, open this reply from Drafts and send it there.",
     draft_options_missing:
       "The password or expiration on this draft is no longer set. The draft was changed on another device or in an older version of the app. Check these options before you send.",
     draft_options_send_title: "Send without these options?",
@@ -1158,6 +1162,15 @@ export const en: Translations = {
     draft_options_send_expiry:
       "This draft was saved with an expiration date, but it isn't in this copy. To keep it, cancel and set it again.",
     draft_options_send_confirm: "Send without them",
+    draft_files_missing:
+      "Some files from this draft couldn't be loaded or saved. Before you send, check that the files you need are attached.",
+    draft_files_missing_named:
+      "These files couldn't be loaded or saved: {{names}}. Before you send, check that the files you need are attached.",
+    draft_files_missing_count:
+      "Number of files that couldn't be loaded or saved: {{count}}. Before you send, check that the files you need are attached.",
+    draft_files_send_title: "Send without the missing files?",
+    draft_files_options_send_title: "Send without these options and files?",
+    draft_files_send_confirm: "Send without them",
     scheduled_no_expiry:
       "Scheduled emails can't use an expiry yet. Send now, or remove the expiry to schedule it.",
     scheduled_too_far_ahead:
@@ -1359,6 +1372,8 @@ export const en: Translations = {
     click_to_encrypt: "Click to encrypt this message end-to-end",
     click_to_disable_encryption:
       "Encrypted - click to turn off for this message",
+    encryption_on_click_to_turn_off:
+      "Encryption is turned on for this message. Click to turn it off.",
     encryption_status_unknown: "Encryption status unavailable",
     encryption_status_unknown_desc:
       "Couldn't check this recipient's keys. Try again to see whether this message can be end-to-end encrypted.",

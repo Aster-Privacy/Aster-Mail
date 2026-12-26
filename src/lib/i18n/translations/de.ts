@@ -1018,8 +1018,12 @@ export const de = {
       "Ihr Tarif enthält das Ablaufdatum oder das Passwort dieses Entwurfs nicht. Führen Sie vor dem Senden ein Upgrade durch oder entfernen Sie diese Optionen.",
     reply_password_unsupported:
       "Schnellantworten unterstützen kein Nachrichtenpasswort. Um das Passwort beizubehalten, öffnen Sie diese Antwort über die Entwürfe. Um sie hier zu senden, entfernen Sie das Passwort.",
+    message_changed_before_send:
+      "Ihre Nachricht wurde vor dem Senden geändert und nicht gesendet. Prüfen Sie sie und versuchen Sie es dann noch einmal.",
     quick_reply_options_unsupported:
       "Schnellantworten unterstützen weder ein Nachrichtenpasswort noch ein Ablaufdatum. Um beides beizubehalten, öffnen Sie diese Antwort über die Entwürfe und senden Sie sie dort.",
+    quick_reply_schedule_unsupported:
+      "Schnellantworten können nicht geplant werden. Um die geplante Zeit beizubehalten, öffnen Sie diese Antwort über die Entwürfe und senden Sie sie dort.",
     draft_options_missing:
       "Das Passwort oder das Ablaufdatum dieses Entwurfs ist nicht mehr festgelegt. Der Entwurf wurde auf einem anderen Gerät oder in einer älteren Version der App geändert. Prüfen Sie diese Optionen vor dem Senden.",
     draft_options_send_title: "Ohne diese Optionen senden?",
@@ -1030,6 +1034,15 @@ export const de = {
     draft_options_send_expiry:
       "Dieser Entwurf wurde mit einem Ablaufdatum gespeichert, aber es fehlt in dieser Kopie. Um es beizubehalten, brechen Sie ab und legen Sie es erneut fest.",
     draft_options_send_confirm: "Ohne Optionen senden",
+    draft_files_missing:
+      "Einige Dateien aus diesem Entwurf konnten nicht geladen oder gespeichert werden. Prüfen Sie vor dem Senden, ob die benötigten Dateien angehängt sind.",
+    draft_files_missing_named:
+      "Diese Dateien konnten nicht geladen oder gespeichert werden: {{names}}. Prüfen Sie vor dem Senden, ob die benötigten Dateien angehängt sind.",
+    draft_files_missing_count:
+      "Anzahl der Dateien, die nicht geladen oder gespeichert werden konnten: {{count}}. Prüfen Sie vor dem Senden, ob die benötigten Dateien angehängt sind.",
+    draft_files_send_title: "Ohne die fehlenden Dateien senden?",
+    draft_files_options_send_title: "Ohne diese Optionen und Dateien senden?",
+    draft_files_send_confirm: "Ohne sie senden",
     scheduled_no_expiry:
       "Geplante E-Mails können noch kein Ablaufdatum haben. Senden Sie jetzt oder entfernen Sie das Ablaufdatum, um sie zu planen.",
     scheduled_too_far_ahead:
@@ -1197,6 +1210,8 @@ export const de = {
       "Klicken Sie, um diese Nachricht Ende-zu-Ende zu verschlüsseln",
     click_to_disable_encryption:
       "Verschlüsselt - klicke, um es für diese Nachricht zu deaktivieren",
+    encryption_on_click_to_turn_off:
+      "Die Verschlüsselung ist für diese Nachricht aktiviert. Klicken Sie, um sie zu deaktivieren.",
     encryption_status_unknown: "Verschlüsselungsstatus nicht verfügbar",
     encryption_status_unknown_desc:
       "Die Schlüssel dieses Empfängers konnten nicht geprüft werden. Versuchen Sie es erneut, um zu sehen, ob diese Nachricht Ende-zu-Ende verschlüsselt werden kann.",

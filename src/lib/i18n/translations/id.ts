@@ -30,8 +30,12 @@ const common_id_additional = {
     "Paket Anda tidak mencakup waktu kedaluwarsa atau kata sandi pada draf ini. Sebelum mengirim, tingkatkan paket Anda atau hapus keduanya.",
   reply_password_unsupported:
     "Balasan cepat tidak mendukung kata sandi pesan. Untuk mempertahankan kata sandi, buka balasan ini dari Draf. Untuk mengirimnya di sini, hapus kata sandi.",
+  message_changed_before_send:
+    "Pesan Anda berubah sebelum dikirim, jadi pesan tidak terkirim. Tinjau pesan, lalu coba lagi.",
   quick_reply_options_unsupported:
     "Balasan cepat tidak mendukung kata sandi atau waktu kedaluwarsa pesan. Untuk mempertahankannya, buka balasan ini dari Draf dan kirim dari sana.",
+  quick_reply_schedule_unsupported:
+    "Balasan cepat tidak dapat dijadwalkan. Untuk mempertahankan waktu terjadwal, buka balasan ini dari Draf dan kirim dari sana.",
   draft_options_missing:
     "Kata sandi atau waktu kedaluwarsa pada draf ini tidak lagi disetel. Draf ini diubah di perangkat lain atau di versi aplikasi yang lebih lama. Periksa opsi ini sebelum mengirim.",
   draft_options_send_title: "Kirim tanpa opsi ini?",
@@ -42,6 +46,15 @@ const common_id_additional = {
   draft_options_send_expiry:
     "Draf ini disimpan dengan waktu kedaluwarsa, tetapi waktu itu tidak ada di salinan ini. Untuk mempertahankannya, batalkan dan atur kembali.",
   draft_options_send_confirm: "Kirim tanpa opsi",
+  draft_files_missing:
+    "Beberapa file dari draf ini tidak dapat dimuat atau disimpan. Sebelum mengirim, pastikan file yang Anda perlukan sudah dilampirkan.",
+  draft_files_missing_named:
+    "File ini tidak dapat dimuat atau disimpan: {{names}}. Sebelum mengirim, pastikan file yang Anda perlukan sudah dilampirkan.",
+  draft_files_missing_count:
+    "Jumlah file yang tidak dapat dimuat atau disimpan: {{count}}. Sebelum mengirim, pastikan file yang Anda perlukan sudah dilampirkan.",
+  draft_files_send_title: "Kirim tanpa file yang hilang?",
+  draft_files_options_send_title: "Kirim tanpa opsi dan file ini?",
+  draft_files_send_confirm: "Kirim tanpa semua itu",
   aster_domains: "Aster Domains",
   image_processing_failed:
     "Gambar ini tidak dapat diproses. Coba gunakan file lain.",
@@ -1111,6 +1124,8 @@ const common_id_additional = {
   click_to_encrypt: "Klik untuk mengenkripsi pesan ini ujung ke ujung",
   click_to_disable_encryption:
     "Terenkripsi - klik untuk menonaktifkan enkripsi pada pesan ini",
+  encryption_on_click_to_turn_off:
+    "Enkripsi aktif untuk pesan ini. Klik untuk menonaktifkannya.",
   encryption_status_unknown: "Status enkripsi tidak tersedia",
   encryption_status_unknown_desc:
     "Kunci penerima ini tidak dapat diperiksa. Coba lagi untuk mengetahui apakah pesan ini dapat dienkripsi ujung ke ujung.",

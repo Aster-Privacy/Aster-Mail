@@ -489,4 +489,22 @@ describe("reply and forward carry the recipients shown with a lock", () => {
     expect(result.success).toBe(true);
     expect(queued_pgp_recipients()).toEqual([]);
   });
+
+  it("queues a reply with the padlock only when it is on", async () => {
+    await send_reply(
+      { original, message: "my reply", lock_scope, force_pgp: true },
+      make_callbacks(),
+      5000,
+    );
+    await send_reply(
+      { original, message: "my reply", lock_scope },
+      make_callbacks(),
+      5000,
+    );
+
+    expect(queue_email_to_server.mock.calls[0][0].force_pgp).toBe(true);
+    expect(queue_email_to_server.mock.calls[1][0]).not.toHaveProperty(
+      "force_pgp",
+    );
+  });
 });

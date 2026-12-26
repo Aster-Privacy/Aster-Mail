@@ -55,6 +55,7 @@ import {
   clear_persisted_draft_deletes,
   clear_drafts_cache,
 } from "@/hooks/use_drafts_list";
+import { reset_draft_replacements } from "@/services/draft_replacements";
 import { clear_scheduled_cache } from "@/hooks/use_scheduled_emails";
 import { clear_recovery_email_cache } from "@/services/api/recovery_email";
 import { clear_preferences_cache } from "@/services/api/preferences";
@@ -142,6 +143,7 @@ export async function clear_account_scoped_caches(
   clear_sender_aliases_cache();
   clear_persisted_draft_deletes();
   clear_drafts_cache();
+  reset_draft_replacements();
   clear_scheduled_cache();
   clear_attachment_preview_cache();
   revoke_attachment_preview_blobs();

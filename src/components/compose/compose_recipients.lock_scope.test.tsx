@@ -38,6 +38,8 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const hosted = new Set<string>();
 const lock_status = { current: "encrypted" };
 const classification = { version: 0 };
+const indicators = { shown: true };
+const toggle_pgp = vi.fn();
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
@@ -46,7 +48,10 @@ vi.mock("@/lib/i18n/context", () => ({
 
 vi.mock("@/contexts/preferences_context", () => ({
   use_preferences: () => ({
-    preferences: { show_encryption_indicators: true, encrypt_emails: true },
+    preferences: {
+      show_encryption_indicators: indicators.shown,
+      encrypt_emails: true,
+    },
   }),
 }));
 
@@ -114,7 +119,7 @@ function render_field(
       on_input_change={() => undefined}
       on_remove_last={() => undefined}
       on_remove_recipient={() => undefined}
-      on_toggle_pgp={() => undefined}
+      on_toggle_pgp={toggle_pgp}
       pgp_override={pgp_override}
       recipients={recipients}
       sender_is_linked={sender_is_linked}
@@ -133,6 +138,8 @@ async function settle(): Promise<void> {
 beforeEach(() => {
   hosted.clear();
   classification.version = 0;
+  indicators.shown = true;
+  toggle_pgp.mockReset();
   lock_status.current = "encrypted";
   forget_recipient_lock_statuses();
   container = document.createElement("div");
@@ -273,4 +280,78 @@ describe("recipient field lock scope", () => {
 
     expect(switches()).toHaveLength(0);
   });
+
+  it.each([
+    ["has no key", "transit", true],
+    ["has an unknown status", "unknown", true],
+    ["is shown without indicators", "transit", false],
+  ])(
+    "lets a chosen lock be turned off when the recipient %s",
+    async (_case, status, shown) => {
+      const scope = create_recipient_lock_scope();
+      const release = () =>
+        container.querySelector<HTMLButtonElement>(
+          'button[aria-label="common.encryption_on_click_to_turn_off"]',
+        );
+
+      lock_status.current = status;
+      indicators.shown = shown;
+      act(() => render_field(root, scope, ["bob@example.com"], false, true));
+      await settle();
+
+      expect(release()).not.toBeNull();
+      expect(release()!.getAttribute("style")).toContain("--accent-color");
+      expect(toggle_pgp).not.toHaveBeenCalled();
+
+      act(() => release()!.click());
+
+      expect(toggle_pgp).toHaveBeenCalledTimes(1);
+
+      act(() => render_field(root, scope, ["bob@example.com"], false, null));
+      await settle();
+
+      expect(release()).toBeNull();
+    },
+  );
+
+  it.each([
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ])(
+    "offers to turn off a lock on an Aster recipient only for a linked sender (%s, indicators %s)",
+    async (sender_is_linked, shown) => {
+      const address = "team@custom-domain.example";
+      const release = () =>
+        container.querySelector<HTMLButtonElement>(
+          'button[aria-label="common.encryption_on_click_to_turn_off"]',
+        );
+
+      hosted.add(address);
+      indicators.shown = shown;
+      act(() =>
+        render_field(
+          root,
+          create_recipient_lock_scope(),
+          [address],
+          sender_is_linked,
+          true,
+        ),
+      );
+      await settle();
+
+      if (!sender_is_linked) {
+        expect(release()).toBeNull();
+
+        return;
+      }
+
+      expect(release()!.getAttribute("style")).toContain("--accent-color");
+
+      act(() => release()!.click());
+
+      expect(toggle_pgp).toHaveBeenCalledTimes(1);
+    },
+  );
 });

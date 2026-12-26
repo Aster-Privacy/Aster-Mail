@@ -20,6 +20,7 @@
 //
 import { report_refresh } from "@/services/inbox_refresh";
 import type { InboxEmail, MailItemType } from "@/types/email";
+import type { CarriedDraftFields } from "@/services/draft_send_options";
 
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 
@@ -110,7 +111,7 @@ const DRAFT_CATEGORY_STYLE =
 
 let drafts_cache: DraftListItem[] | null = null;
 
-export interface DraftListItem extends InboxEmail {
+export interface DraftListItem extends InboxEmail, CarriedDraftFields {
   version: number;
   draft_type: string;
   reply_to_id?: string;
@@ -123,6 +124,8 @@ export interface DraftListItem extends InboxEmail {
   updated_at: string;
   draft_attachments?: DraftAttachmentData[];
   is_plain_text?: boolean;
+  message_expires_at?: string;
+  message_password?: string;
   draft_subject: string;
   is_undecryptable?: boolean;
 }
@@ -198,6 +201,10 @@ function transform_draft(
     updated_at: draft.updated_at,
     draft_attachments: draft.content.attachments,
     is_plain_text: draft.content.is_plain_text,
+    message_expires_at: draft.content.message_expires_at,
+    message_password: draft.content.message_password,
+    draft_options: draft.content.draft_options,
+    unknown_fields: draft.content.unknown_fields,
     draft_subject: draft.is_undecryptable ? "" : draft.content.subject || "",
     is_undecryptable: draft.is_undecryptable,
   };
@@ -757,7 +764,15 @@ export function use_drafts_list(is_active: boolean): UseDraftsListReturn {
             cc_recipients: detail.cc_recipients,
             bcc_recipients: detail.bcc_recipients,
             full_message: detail.message,
+            ...(detail.attachments && {
+              has_attachment: detail.attachments.length > 0,
+              draft_attachments: detail.attachments,
+            }),
             is_plain_text: detail.is_plain_text,
+            message_expires_at: detail.message_expires_at,
+            message_password: detail.message_password,
+            draft_options: detail.draft_options,
+            unknown_fields: detail.unknown_fields,
           };
         }),
       );

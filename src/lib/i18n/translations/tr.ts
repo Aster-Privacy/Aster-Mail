@@ -1109,8 +1109,12 @@ export const tr = {
       "Planın bu taslakta ayarlanan süre sonunu veya parolayı içermiyor. Göndermeden önce planını yükselt ya da bunları kaldır.",
     reply_password_unsupported:
       "Hızlı yanıtlar ileti parolasını desteklemiyor. Parolayı korumak için bu yanıtı Taslaklar'dan aç. Buradan göndermek için parolayı kaldır.",
+    message_changed_before_send:
+      "İletin gönderilmeden önce değişti, bu yüzden gönderilmedi. İletiyi gözden geçir ve tekrar dene.",
     quick_reply_options_unsupported:
       "Hızlı yanıtlar ileti parolasını veya süre sonunu desteklemiyor. Bunları korumak için bu yanıtı Taslaklar'dan aç ve oradan gönder.",
+    quick_reply_schedule_unsupported:
+      "Hızlı yanıtlar zamanlanamaz. Zamanlanan saati korumak için bu yanıtı Taslaklar'dan aç ve oradan gönder.",
     draft_options_missing:
       "Bu taslağın parolası veya süre sonu artık ayarlı değil. Taslak başka bir cihazda veya uygulamanın eski bir sürümünde değiştirildi. Göndermeden önce bu seçenekleri kontrol et.",
     draft_options_send_title: "Bu seçenekler olmadan gönderilsin mi?",
@@ -1121,6 +1125,16 @@ export const tr = {
     draft_options_send_expiry:
       "Bu taslak bir süre sonuyla kaydedildi, ancak süre sonu bu kopyada yok. Korumak için iptal et ve yeniden ayarla.",
     draft_options_send_confirm: "Seçenekler olmadan gönder",
+    draft_files_missing:
+      "Bu taslaktaki bazı dosyalar yüklenemedi veya kaydedilemedi. Göndermeden önce ihtiyacın olan dosyaların ekli olduğunu kontrol et.",
+    draft_files_missing_named:
+      "Bu dosyalar yüklenemedi veya kaydedilemedi: {{names}}. Göndermeden önce ihtiyacın olan dosyaların ekli olduğunu kontrol et.",
+    draft_files_missing_count:
+      "Yüklenemeyen veya kaydedilemeyen dosya sayısı: {{count}}. Göndermeden önce ihtiyacın olan dosyaların ekli olduğunu kontrol et.",
+    draft_files_send_title: "Eksik dosyalar olmadan gönderilsin mi?",
+    draft_files_options_send_title:
+      "Bu seçenekler ve dosyalar olmadan gönderilsin mi?",
+    draft_files_send_confirm: "Bunlar olmadan gönder",
     scheduled_no_expiry:
       "Zamanlanmış e-postalar henüz süre sonu kullanamaz. Şimdi gönder ya da zamanlamak için süre sonunu kaldır.",
     scheduled_too_far_ahead:
@@ -1313,6 +1327,8 @@ export const tr = {
     click_to_encrypt: "Bu iletiyi uçtan uca şifrelemek için tıklayın",
     click_to_disable_encryption:
       "Şifrelendi - bu ileti için kapatmak üzere tıklayın",
+    encryption_on_click_to_turn_off:
+      "Bu ileti için şifreleme açık. Kapatmak için tıklayın.",
     encryption_status_unknown: "Şifreleme durumu kullanılamıyor",
     encryption_status_unknown_desc:
       "Bu alıcının anahtarları denetlenemedi. Bu iletinin uçtan uca şifrelenip şifrelenemeyeceğini görmek için tekrar deneyin.",

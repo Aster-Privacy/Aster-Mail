@@ -23,6 +23,11 @@ import type { EncryptedVault } from "@/services/crypto/key_manager";
 import { api_client, type ApiResponse, type ApiErrorCode } from "./client";
 import { upload_timeout_ms } from "./upload_timeout";
 import { draft_save_refused } from "@/services/compose_owner";
+import {
+  parse_draft_send_options,
+  serialize_draft_content,
+  type DraftSendOptions,
+} from "@/services/draft_send_options";
 import { is_session_failure, with_session_recovery } from "./session_recovery";
 
 import { HASH_ALG } from "@/services/crypto/constants";
@@ -51,6 +56,12 @@ import {
   end_draft_write,
   note_draft_activity,
 } from "@/services/draft_activity";
+import { with_opened_kind } from "@/services/draft_kind";
+import { find_draft_replacement } from "@/services/draft_replacements";
+import {
+  forget_draft_options,
+  note_draft_options_saved,
+} from "@/services/draft_options_record";
 import {
   emit_drafts_changed,
   emit_thread_draft_changed,
@@ -68,7 +79,7 @@ export interface DraftAttachmentData {
   content_id?: string;
 }
 
-export interface DraftContent {
+export interface DraftContent extends DraftSendOptions {
   to_recipients: string[];
   cc_recipients: string[];
   bcc_recipients: string[];
@@ -320,7 +331,9 @@ async function encrypt_content(
     (await account_data_write_key(DRAFT_KEY_VERSION)) ??
     (await derive_draft_encryption_key(with_identity_key(vault)));
   const nonce = crypto.getRandomValues(new Uint8Array(NONCE_LENGTH));
-  const plaintext = new TextEncoder().encode(JSON.stringify(content));
+  const plaintext = new TextEncoder().encode(
+    JSON.stringify(serialize_draft_content(content)),
+  );
 
   let ciphertext: ArrayBuffer;
 
@@ -376,11 +389,55 @@ function first_string(record: Record<string, unknown>, keys: string[]): string {
   return "";
 }
 
+const DRAFT_CONTENT_KEYS = [
+  "to_recipients",
+  "to",
+  "cc_recipients",
+  "cc",
+  "bcc_recipients",
+  "bcc",
+  "subject",
+  "message",
+  "body_html",
+  "html_body",
+  "body_text",
+  "text_body",
+  "from_email",
+  "from",
+  "attachments",
+  "is_plain_text",
+];
+
+const KNOWN_DRAFT_KEYS: ReadonlySet<string> = new Set(DRAFT_CONTENT_KEYS);
+
+function is_draft_record(parsed: unknown): parsed is Record<string, unknown> {
+  return (
+    !!parsed &&
+    typeof parsed === "object" &&
+    DRAFT_CONTENT_KEYS.some((key) => key in parsed)
+  );
+}
+
+function are_draft_attachments_readable(attachments: unknown): boolean {
+  if (attachments === undefined || attachments === null) return true;
+
+  return (
+    Array.isArray(attachments) &&
+    attachments.every((entry) => typeof entry?.data_base64 === "string")
+  );
+}
+
 export function normalize_draft_content(parsed: unknown): DraftContent {
-  const record = (parsed && typeof parsed === "object" ? parsed : {}) as Record<
-    string,
-    unknown
-  >;
+  if (
+    !is_draft_record(parsed) ||
+    !are_draft_attachments_readable(parsed.attachments)
+  ) {
+    throw new DraftDecryptionError(
+      get_active_translations().errors.failed_decrypt_draft,
+    );
+  }
+
+  const record = parsed;
   const from_record = record.from as { email?: unknown } | undefined;
   const from_object_email =
     from_record && typeof from_record === "object"
@@ -406,6 +463,7 @@ export function normalize_draft_content(parsed: unknown): DraftContent {
       ? (record.attachments as DraftAttachmentData[])
       : undefined,
     is_plain_text: record.is_plain_text === true ? true : undefined,
+    ...parse_draft_send_options(record, KNOWN_DRAFT_KEYS),
   };
 }
 
@@ -691,7 +749,10 @@ async function decrypt_list_item(
       vault,
     );
 
-    return { ...transform_api_response_to_draft(item), content };
+    return {
+      ...with_opened_kind(transform_api_response_to_draft(item), content),
+      content,
+    };
   } catch {
     return {
       ...transform_api_response_to_draft(item),
@@ -816,7 +877,10 @@ export async function get_draft(
 
     return {
       data: {
-        ...transform_api_response_to_draft(response.data),
+        ...with_opened_kind(
+          transform_api_response_to_draft(response.data),
+          content,
+        ),
         content,
       },
     };
@@ -858,6 +922,9 @@ export async function create_draft(
   const response = await create_draft_unguarded(...args);
 
   if (response.data?.id) note_draft_activity(response.data.id);
+  if (response.data?.id && !response.error) {
+    void note_draft_options_saved(response.data.id, args[0], args[6]);
+  }
 
   return response;
 }
@@ -870,7 +937,13 @@ export async function update_draft(
   begin_draft_write(draft_id);
 
   try {
-    return await update_draft_unguarded(...args);
+    const response = await update_draft_unguarded(...args);
+
+    if (response.data && !response.error) {
+      void note_draft_options_saved(draft_id, args[1], args[8]);
+    }
+
+    return response;
   } finally {
     end_draft_write(draft_id);
   }
@@ -1069,6 +1142,10 @@ export async function delete_draft(
     `/mail/v1/drafts/${draft_id}`,
   );
 
+  if (response.code === "NOT_FOUND" || response.data?.success) {
+    void forget_draft_options(draft_id);
+  }
+
   if (response.error || !response.data) {
     return create_error_response(response.error, response.code);
   }
@@ -1097,24 +1174,22 @@ export async function delete_thread_draft(
     return by_id;
   }
   if (by_id.code !== "NOT_FOUND") return by_id;
-  if (!thread_token) return { data: { success: true } };
 
-  const current = await api_client.get<DraftApiResponse | null>(
-    `/mail/v1/drafts/thread/${encodeURIComponent(thread_token)}`,
-    { skip_cache: true },
-  );
+  const replacement_id = find_draft_replacement(draft_id);
 
-  if (current.error || !current.data?.id || current.data.id === draft_id) {
-    announce_removed();
+  if (replacement_id) {
+    const by_replacement = await delete_draft(replacement_id);
 
+    if (!by_replacement.data?.success && by_replacement.code !== "NOT_FOUND") {
+      return by_replacement;
+    }
+  } else if (!thread_token) {
     return { data: { success: true } };
   }
 
-  const by_thread = await delete_draft(current.data.id);
+  announce_removed();
 
-  if (by_thread.data?.success) announce_removed();
-
-  return by_thread;
+  return { data: { success: true } };
 }
 
 export async function get_draft_by_thread(
@@ -1146,7 +1221,10 @@ export async function get_draft_by_thread(
 
     return {
       data: {
-        ...transform_api_response_to_draft(response.data),
+        ...with_opened_kind(
+          transform_api_response_to_draft(response.data),
+          content,
+        ),
         content,
       },
     };

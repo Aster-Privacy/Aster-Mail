@@ -186,6 +186,7 @@ export interface ThreadMessageBlockProps {
     id: string;
     version: number;
     reply_to_id?: string;
+    draft_type?: import("@/services/api/multi_drafts").DraftType;
     content: import("@/services/api/multi_drafts").DraftContent;
   } | null;
   preloaded_sanitized?: PreloadedSanitizedContent;

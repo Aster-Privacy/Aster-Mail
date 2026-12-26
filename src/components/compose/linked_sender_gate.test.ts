@@ -20,7 +20,10 @@
 //
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { linked_sender_awaits_settings } from "./linked_sender_gate";
+import {
+  linked_sender_awaits_settings,
+  linked_sender_lacks_protection,
+} from "./linked_sender_gate";
 
 import {
   PREFERENCES_CACHE_KEY,
@@ -50,4 +53,23 @@ describe("linked_sender_awaits_settings", () => {
     );
     expect(linked_sender_awaits_settings(null, false)).toBe(false);
   });
+});
+
+describe("linked_sender_lacks_protection", () => {
+  it.each([
+    ["external", true, true],
+    ["external", false, false],
+    ["primary", true, false],
+  ] as const)(
+    "for the %s sender with a chosen padlock %s is %s",
+    (type, locked_by_choice, expected) => {
+      expect(
+        linked_sender_lacks_protection({
+          sender: { type },
+          require_encryption: false,
+          locked_by_choice,
+        }),
+      ).toBe(expected);
+    },
+  );
 });

@@ -1133,8 +1133,12 @@ export const pl = {
       "Twój plan nie obejmuje wygasania ani hasła ustawionych w tej wersji roboczej. Przed wysłaniem zmień plan na wyższy albo usuń te opcje.",
     reply_password_unsupported:
       "Szybkie odpowiedzi nie obsługują hasła wiadomości. Aby zachować hasło, otwórz tę odpowiedź z wersji roboczych. Aby wysłać ją tutaj, usuń hasło.",
+    message_changed_before_send:
+      "Twoja wiadomość zmieniła się przed wysłaniem i nie została wysłana. Sprawdź ją i spróbuj ponownie.",
     quick_reply_options_unsupported:
       "Szybkie odpowiedzi nie obsługują hasła ani wygasania wiadomości. Aby je zachować, otwórz tę odpowiedź z wersji roboczych i wyślij ją stamtąd.",
+    quick_reply_schedule_unsupported:
+      "Szybkich odpowiedzi nie można zaplanować. Aby zachować zaplanowaną godzinę, otwórz tę odpowiedź z wersji roboczych i wyślij ją stamtąd.",
     draft_options_missing:
       "Hasło lub wygasanie tej wersji roboczej nie jest już ustawione. Wersja robocza została zmieniona na innym urządzeniu lub w starszej wersji aplikacji. Sprawdź te opcje przed wysłaniem.",
     draft_options_send_title: "Wysłać bez tych opcji?",
@@ -1145,6 +1149,15 @@ export const pl = {
     draft_options_send_expiry:
       "Ta wersja robocza została zapisana z datą wygaśnięcia, ale nie ma jej w tej kopii. Aby ją zachować, anuluj i ustaw ją ponownie.",
     draft_options_send_confirm: "Wyślij bez opcji",
+    draft_files_missing:
+      "Nie udało się wczytać lub zapisać niektórych plików z tej wersji roboczej. Przed wysłaniem sprawdź, czy potrzebne pliki są załączone.",
+    draft_files_missing_named:
+      "Nie udało się wczytać lub zapisać tych plików: {{names}}. Przed wysłaniem sprawdź, czy potrzebne pliki są załączone.",
+    draft_files_missing_count:
+      "Liczba plików, których nie udało się wczytać lub zapisać: {{count}}. Przed wysłaniem sprawdź, czy potrzebne pliki są załączone.",
+    draft_files_send_title: "Wysłać bez brakujących plików?",
+    draft_files_options_send_title: "Wysłać bez tych opcji i plików?",
+    draft_files_send_confirm: "Wyślij bez nich",
     scheduled_no_expiry:
       "Zaplanowane wiadomości nie obsługują jeszcze wygasania. Wyślij teraz albo usuń wygasanie, aby zaplanować wiadomość.",
     scheduled_too_far_ahead:
@@ -1339,6 +1352,8 @@ export const pl = {
     click_to_encrypt: "Kliknij, aby zaszyfrować tę wiadomość end-to-end",
     click_to_disable_encryption:
       "Zaszyfrowane - kliknij, aby wyłączyć dla tej wiadomości",
+    encryption_on_click_to_turn_off:
+      "Szyfrowanie jest włączone dla tej wiadomości. Kliknij, aby je wyłączyć.",
     encryption_status_unknown: "Status szyfrowania niedostępny",
     encryption_status_unknown_desc:
       "Nie udało się sprawdzić kluczy tego odbiorcy. Spróbuj ponownie, aby sprawdzić, czy tę wiadomość można zaszyfrować end-to-end.",

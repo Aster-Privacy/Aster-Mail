@@ -1136,8 +1136,12 @@ export const it = {
       "Il tuo piano non include la scadenza o la password impostate per questa bozza. Prima di inviarla, passa a un piano superiore o rimuovile.",
     reply_password_unsupported:
       "Le risposte rapide non supportano la password del messaggio. Per mantenerla, apri questa risposta dalle Bozze. Per inviarla da qui, rimuovi la password.",
+    message_changed_before_send:
+      "Il tuo messaggio è cambiato prima dell'invio e non è stato inviato. Controllalo, poi riprova.",
     quick_reply_options_unsupported:
       "Le risposte rapide non supportano la password o la scadenza del messaggio. Per mantenerle, apri questa risposta dalle Bozze e inviala da lì.",
+    quick_reply_schedule_unsupported:
+      "Le risposte rapide non possono essere programmate. Per mantenere l'orario programmato, apri questa risposta dalle Bozze e inviala da lì.",
     draft_options_missing:
       "La password o la scadenza di questa bozza non è più impostata. La bozza è stata modificata su un altro dispositivo o in una versione precedente dell'app. Controlla queste opzioni prima di inviare.",
     draft_options_send_title: "Inviare senza queste opzioni?",
@@ -1148,6 +1152,16 @@ export const it = {
     draft_options_send_expiry:
       "Questa bozza è stata salvata con una data di scadenza, ma non è presente in questa copia. Per mantenerla, annulla e impostala di nuovo.",
     draft_options_send_confirm: "Invia senza opzioni",
+    draft_files_missing:
+      "Non è stato possibile caricare o salvare alcuni file di questa bozza. Prima di inviare, controlla che i file necessari siano allegati.",
+    draft_files_missing_named:
+      "Non è stato possibile caricare o salvare questi file: {{names}}. Prima di inviare, controlla che i file necessari siano allegati.",
+    draft_files_missing_count:
+      "Numero di file che non è stato possibile caricare o salvare: {{count}}. Prima di inviare, controlla che i file necessari siano allegati.",
+    draft_files_send_title: "Inviare senza i file mancanti?",
+    draft_files_options_send_title:
+      "Inviare senza queste opzioni e questi file?",
+    draft_files_send_confirm: "Invia senza questi elementi",
     scheduled_no_expiry:
       "Le email programmate non supportano ancora la scadenza. Invia ora oppure rimuovi la scadenza per programmarla.",
     scheduled_too_far_ahead:
@@ -1339,6 +1353,8 @@ export const it = {
     click_to_encrypt: "Fai clic per crittografare questo messaggio end-to-end",
     click_to_disable_encryption:
       "Crittografato - fai clic per disattivarlo per questo messaggio",
+    encryption_on_click_to_turn_off:
+      "La crittografia è attiva per questo messaggio. Fai clic per disattivarla.",
     encryption_status_unknown: "Stato della crittografia non disponibile",
     encryption_status_unknown_desc:
       "Impossibile controllare le chiavi di questo destinatario. Riprova per sapere se questo messaggio può essere crittografato end-to-end.",

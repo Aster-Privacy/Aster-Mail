@@ -130,6 +130,7 @@ vi.mock("@/components/compose/compose_shared", () => ({
 
 vi.mock("@/components/compose/compose_draft_helpers", () => ({
   build_badge_html: () => "",
+  draft_data_to_attachments: () => [],
 }));
 
 vi.mock("@/services/api/user", () => ({

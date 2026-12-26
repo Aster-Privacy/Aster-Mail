@@ -21,6 +21,7 @@
 import type { MessageChipKind } from "@/components/email/message_chip_tip";
 import type { ScheduledEmailWithContent } from "@/services/api/scheduled";
 import type { DraftType } from "@/services/api/multi_drafts";
+import type { CarriedDraftFields } from "@/services/draft_send_options";
 
 export interface ReplyData {
   recipient_name: string;
@@ -52,7 +53,7 @@ export interface ForwardData {
   original_mail_id?: string;
 }
 
-export interface DraftClickData {
+export interface DraftClickData extends CarriedDraftFields {
   id: string;
   version: number;
   draft_type: DraftType;
@@ -69,6 +70,8 @@ export interface DraftClickData {
   updated_at: string;
   attachments?: import("@/services/api/multi_drafts").DraftAttachmentData[];
   is_plain_text?: boolean;
+  expires_at?: string;
+  expiry_password?: string;
 }
 
 export interface ScheduledClickData {

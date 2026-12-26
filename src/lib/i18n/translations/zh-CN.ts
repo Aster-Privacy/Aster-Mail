@@ -963,8 +963,12 @@ export const zh_CN = {
       "您的套餐不包含此草稿设置的有效期或密码功能。发送前，请升级套餐或移除这些设置。",
     reply_password_unsupported:
       "快速回复不支持邮件密码。要保留密码，请从“草稿”中打开此回复。要在此处发送，请移除密码。",
+    message_changed_before_send:
+      "您的邮件在发送前发生了更改，因此未发送。请检查邮件，然后重试。",
     quick_reply_options_unsupported:
       "快速回复不支持邮件密码或有效期。要保留这些设置，请从“草稿”中打开此回复并在那里发送。",
+    quick_reply_schedule_unsupported:
+      "快速回复无法定时发送。要保留定时时间，请从“草稿”中打开此回复并在那里发送。",
     draft_options_missing:
       "此草稿的密码或有效期已不再设置。该草稿在另一台设备上或旧版应用中被更改过。发送前请检查这些选项。",
     draft_options_send_title: "要在没有这些选项的情况下发送吗？",
@@ -975,6 +979,15 @@ export const zh_CN = {
     draft_options_send_expiry:
       "此草稿保存时设有有效期，但此副本中没有该设置。如需保留，请取消并重新设置。",
     draft_options_send_confirm: "不带选项发送",
+    draft_files_missing:
+      "此草稿中的部分文件无法加载或保存。发送前，请检查所需文件是否已添加为附件。",
+    draft_files_missing_named:
+      "以下文件无法加载或保存：{{names}}。发送前，请检查所需文件是否已添加为附件。",
+    draft_files_missing_count:
+      "无法加载或保存的文件数量：{{count}}。发送前，请检查所需文件是否已添加为附件。",
+    draft_files_send_title: "要在缺少这些文件的情况下发送吗？",
+    draft_files_options_send_title: "要在没有这些选项和文件的情况下发送吗？",
+    draft_files_send_confirm: "不带这些内容发送",
     scheduled_no_expiry:
       "定时邮件暂时不支持设置有效期。请立即发送，或删除有效期后再定时发送。",
     scheduled_too_far_ahead:
@@ -1137,6 +1150,7 @@ export const zh_CN = {
       "此收件人在公共密钥服务器上有一个 Aster 无法验证的密钥。要对此邮件进行端到端加密，请点击锁形图标。",
     click_to_encrypt: "点击对此邮件进行端到端加密",
     click_to_disable_encryption: "已加密 - 点击可对此邮件关闭",
+    encryption_on_click_to_turn_off: "此邮件已开启加密。点击可关闭。",
     encryption_status_unknown: "无法获取加密状态",
     encryption_status_unknown_desc:
       "无法检查该收件人的密钥。请重试，以确认此邮件能否端到端加密。",

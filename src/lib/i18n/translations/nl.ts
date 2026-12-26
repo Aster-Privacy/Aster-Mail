@@ -1110,8 +1110,12 @@ export const nl = {
       "Je abonnement bevat de vervaldatum of het wachtwoord van dit concept niet. Upgrade je abonnement of verwijder deze opties voordat je het verstuurt.",
     reply_password_unsupported:
       "Snelle antwoorden ondersteunen geen berichtwachtwoord. Open dit antwoord vanuit Concepten om het wachtwoord te behouden. Verwijder het wachtwoord om het hier te versturen.",
+    message_changed_before_send:
+      "Je bericht is gewijzigd voordat het werd verstuurd en is niet verstuurd. Controleer het en probeer het opnieuw.",
     quick_reply_options_unsupported:
       "Snelle antwoorden ondersteunen geen berichtwachtwoord of vervaldatum. Open dit antwoord vanuit Concepten en verstuur het daar om ze te behouden.",
+    quick_reply_schedule_unsupported:
+      "Snelle antwoorden kunnen niet worden gepland. Open dit antwoord vanuit Concepten en verstuur het daar om de geplande tijd te behouden.",
     draft_options_missing:
       "Het wachtwoord of de vervaldatum van dit concept is niet meer ingesteld. Het concept is gewijzigd op een ander apparaat of in een oudere versie van de app. Controleer deze opties voordat je het verstuurt.",
     draft_options_send_title: "Verzenden zonder deze opties?",
@@ -1122,6 +1126,16 @@ export const nl = {
     draft_options_send_expiry:
       "Dit concept is opgeslagen met een vervaldatum, maar die staat niet in deze kopie. Als je die wilt behouden, annuleer je en stel je die opnieuw in.",
     draft_options_send_confirm: "Verzenden zonder opties",
+    draft_files_missing:
+      "Sommige bestanden uit dit concept konden niet worden geladen of opgeslagen. Controleer voordat je verzendt of de bestanden die je nodig hebt zijn bijgevoegd.",
+    draft_files_missing_named:
+      "Deze bestanden konden niet worden geladen of opgeslagen: {{names}}. Controleer voordat je verzendt of de bestanden die je nodig hebt zijn bijgevoegd.",
+    draft_files_missing_count:
+      "Aantal bestanden dat niet kon worden geladen of opgeslagen: {{count}}. Controleer voordat je verzendt of de bestanden die je nodig hebt zijn bijgevoegd.",
+    draft_files_send_title: "Verzenden zonder de ontbrekende bestanden?",
+    draft_files_options_send_title:
+      "Verzenden zonder deze opties en bestanden?",
+    draft_files_send_confirm: "Zonder deze verzenden",
     scheduled_no_expiry:
       "Geplande e-mails kunnen nog geen vervaldatum hebben. Verstuur nu of verwijder de vervaldatum om te plannen.",
     scheduled_too_far_ahead:
@@ -1305,6 +1319,8 @@ export const nl = {
     click_to_encrypt: "Klik om dit bericht end-to-end te versleutelen",
     click_to_disable_encryption:
       "Versleuteld - klik om dit uit te zetten voor dit bericht",
+    encryption_on_click_to_turn_off:
+      "Versleuteling staat aan voor dit bericht. Klik om dit uit te zetten.",
     encryption_status_unknown: "Versleutelingsstatus niet beschikbaar",
     encryption_status_unknown_desc:
       "De sleutels van deze ontvanger konden niet worden gecontroleerd. Probeer het opnieuw om te zien of dit bericht end-to-end kan worden versleuteld.",

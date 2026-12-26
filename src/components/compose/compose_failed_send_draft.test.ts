@@ -86,6 +86,39 @@ describe("a failed send is saved back to Drafts with its attachments", () => {
     expect(store.clear_context).toHaveBeenCalledWith("created");
   });
 
+  it("keeps the message expiry and password", async () => {
+    const store = make_store([true]);
+
+    await save_failed_send_as_draft(
+      store,
+      vault,
+      {
+        to: ["alice@example.com"],
+        subject: "Notes",
+        body: "Hello",
+        expires_at: "2027-03-01T10:00:00.000Z",
+        expiry_password: "swordfish-4821",
+      },
+      null,
+    );
+
+    expect(store.save_draft.mock.calls[0][1]).toMatchObject({
+      message_expires_at: "2027-03-01T10:00:00.000Z",
+      message_password: "swordfish-4821",
+    });
+  });
+
+  it("adds no expiry or password when the message had none", async () => {
+    const store = make_store([true]);
+
+    await save_failed_send_as_draft(store, vault, failed, null);
+
+    const data = store.save_draft.mock.calls[0][1];
+
+    expect(data).not.toHaveProperty("message_expires_at");
+    expect(data).not.toHaveProperty("message_password");
+  });
+
   it("updates the draft that still exists instead of adding a second one", async () => {
     const store = make_store([true]);
 

@@ -116,6 +116,8 @@ const {
   execute_external_email_send,
   execute_external_account_email_send,
 } = await import("@/components/compose/compose_send_actions");
+const { clear_mobile_compose_stash, read_mobile_compose_stash } =
+  await import("@/components/toast/undone_send_draft");
 
 function make_ctx(overrides: Record<string, unknown> = {}) {
   return {
@@ -189,18 +191,36 @@ describe("send actions report whether the message was handed off", () => {
   });
 
   it("reopens a failed mobile send without writing it to browser storage", async () => {
+    const draft_fields = {
+      draft_options: { force_pgp: true, other_option: 1 },
+      unknown_fields: { other_field: "kept" },
+    };
+
     sessionStorage.clear();
     execute_external_send.mockRejectedValue(new Error("smtp refused"));
 
     await execute_external_email_send(
-      make_ctx({ session_storage_key: "astermail_mobile_compose" }),
+      make_ctx({
+        session_storage_key: "astermail_mobile_compose",
+        draft_fields,
+      }),
       {
         ...email_data,
         subject: "private subject",
         body: "private body",
         bcc: ["hidden@example.com"],
+        expires_at: "2099-01-02T03:04:05.000Z",
+        expiry_password: "swordfish",
       },
     );
+
+    expect(JSON.parse(read_mobile_compose_stash()!)).toMatchObject({
+      subject: "private subject",
+      expires_at: "2099-01-02T03:04:05.000Z",
+      expiry_password: "swordfish",
+      ...draft_fields,
+    });
+    clear_mobile_compose_stash();
 
     const stored = JSON.stringify([
       Object.values({ ...sessionStorage }),
@@ -210,6 +230,7 @@ describe("send actions report whether the message was handed off", () => {
     expect(stored).not.toContain("private subject");
     expect(stored).not.toContain("private body");
     expect(stored).not.toContain("hidden@example.com");
+    expect(stored).not.toContain("swordfish");
     expect(reopen_undone_send).toHaveBeenCalledWith(
       expect.any(String),
       expect.anything(),
