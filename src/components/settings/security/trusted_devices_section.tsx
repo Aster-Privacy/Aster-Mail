@@ -68,14 +68,14 @@ function format_expiry(iso: string): string {
 export function TrustedDevicesSection() {
   const { t } = use_i18n();
   const cached_devices =
-    use_cached_view<TrustedDeviceItem[]>("trusted_devices");
+    use_cached_view<TrustedDeviceItem[]>("signed_in_devices");
   const [devices, set_devices] = useState<TrustedDeviceItem[]>(
     () => cached_devices ?? [],
   );
   const [is_loading, set_is_loading] = useState(!cached_devices);
   const [error, set_error] = useState<string | null>(null);
 
-  use_remember_view("trusted_devices", devices, !is_loading && !error);
+  use_remember_view("signed_in_devices", devices, !is_loading && !error);
   const [busy_id, set_busy_id] = useState<string | null>(null);
   const [revoke_all_busy, set_revoke_all_busy] = useState(false);
   const [confirm_revoke_id, set_confirm_revoke_id] = useState<string | null>(
