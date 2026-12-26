@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { RetentionRule } from "./family";
+
 import { api_client } from "./client";
 
 export interface OrgGroup {
@@ -77,6 +79,16 @@ export interface DataRetentionPolicy {
   enforce_on_members: boolean;
 }
 
+export interface RetentionAnswers {
+  accepted: number;
+  waiting: number;
+  declined: number;
+}
+
+export interface DataRetentionState extends DataRetentionPolicy {
+  member_answers?: RetentionAnswers | null;
+}
+
 export interface SecurityPolicy {
   require_2fa: boolean;
   require_2fa_grace_days: number;
@@ -105,6 +117,9 @@ export interface MemberComplianceInfo {
 }
 
 const BASE = "/payments/v1/family/org";
+
+export const MEMBER_RETENTION_PATH =
+  "/payments/v1/family/member/retention-policy";
 
 export const list_org_groups = () =>
   api_client.get<OrgGroup[]>(`${BASE}/groups`);
@@ -157,9 +172,9 @@ export const delete_org_filter = (id: string) =>
   api_client.delete<unknown>(`${BASE}/filters/${id}`);
 
 export const get_data_retention = () =>
-  api_client.get<DataRetentionPolicy>(`${BASE}/retention`);
+  api_client.get<DataRetentionState>(`${BASE}/retention`);
 export const update_data_retention = (policy: DataRetentionPolicy) =>
-  api_client.put<DataRetentionPolicy>(`${BASE}/retention`, policy);
+  api_client.put<DataRetentionState>(`${BASE}/retention`, policy);
 
 export const get_security_policy = () =>
   api_client.get<SecurityPolicy>(`${BASE}/security`);
@@ -201,11 +216,13 @@ export interface PendingConsentRequest {
   id: string;
   kind: ConsentKind;
   description: string;
-  status: "pending" | "all_accepted" | "any_declined" | "expired";
-  total_members: number;
-  accepted_count: number;
-  declined_count: number;
+  status: "pending" | "all_accepted" | "any_declined" | "expired" | "cancelled";
   created_at: string;
+}
+
+export interface ConsentChange {
+  old: Record<string, unknown> | null;
+  new: Record<string, unknown> | null;
 }
 
 export interface MemberConsentRequest {
@@ -216,6 +233,11 @@ export interface MemberConsentRequest {
   responded: boolean;
   accepted: boolean | null;
   created_at: string;
+  expires_at?: string;
+  status?: "pending" | "cancelled";
+  change?: ConsentChange | null;
+  payload?: unknown;
+  payload_hash?: string | null;
 }
 
 export const create_consent_request = (
@@ -231,13 +253,18 @@ export const create_consent_request = (
 
 export const list_member_consent_requests = () =>
   api_client.get<MemberConsentRequest[]>(
-    "/payments/v1/family/member/consent-requests",
+    "/payments/v1/family/member/consent-requests?include_cancelled=true",
+    { skip_cache: true },
   );
 
-export const respond_consent_request = (id: string, accepted: boolean) =>
+export const respond_consent_request = (
+  id: string,
+  accepted: boolean,
+  payload_hash?: string,
+) =>
   api_client.post<void>(
     `/payments/v1/family/member/consent-requests/${id}/respond`,
-    { accepted },
+    payload_hash ? { accepted, payload_hash } : { accepted },
   );
 
 export interface MemberGroup {
@@ -250,15 +277,24 @@ export interface MemberGroup {
 export const list_my_groups = () =>
   api_client.get<MemberGroup[]>("/payments/v1/family/member/groups");
 
-export interface MemberRetentionPolicy {
-  trash_retention_days: number | null;
-  spam_retention_days: number | null;
-  sent_retention_days: number | null;
-  all_mail_retention_days: number | null;
-  enforce_on_members: boolean;
+export interface MemberRetentionPolicy extends DataRetentionPolicy {
+  plan_rule?: RetentionRule | null;
+  state?: "legacy" | "accepted" | "declined" | null;
+  needs_answer?: boolean;
+  limit_starts_at?: string | null;
 }
 
-export const get_member_retention_policy = () =>
+export const get_member_retention_policy = (skip_cache = false) =>
   api_client.get<MemberRetentionPolicy>(
-    "/payments/v1/family/member/retention-policy",
+    MEMBER_RETENTION_PATH,
+    skip_cache ? { skip_cache: true } : {},
   );
+
+export const answer_member_retention_rule = (
+  version: number,
+  accepted: boolean,
+) =>
+  api_client.post<MemberRetentionPolicy>(`${MEMBER_RETENTION_PATH}/answer`, {
+    version,
+    accepted,
+  });

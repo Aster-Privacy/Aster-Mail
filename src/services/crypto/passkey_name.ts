@@ -61,12 +61,12 @@ export async function passkey_name_for_server(
 
   const capabilities = await get_account_key_capabilities();
 
-  if (!capabilities.sealed_passkey_names) return name;
+  if (!capabilities.sealed_passkey_names) return null;
 
   try {
     return await seal_passkey_name(name);
   } catch {
-    return name;
+    return null;
   }
 }
 

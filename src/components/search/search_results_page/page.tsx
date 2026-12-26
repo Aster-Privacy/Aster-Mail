@@ -102,6 +102,7 @@ import { use_open_reply_compose } from "@/components/email/inbox/use_open_reply_
 import { use_auth } from "@/contexts/auth_context";
 import { use_folders } from "@/hooks/use_folders";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
+import { with_not_spam_notice } from "@/lib/not_spam_notice";
 import { cn, is_spam_reportable, spam_reportable_only } from "@/lib/utils";
 import { order_folders_as_tree } from "@/hooks/use_folders/tree";
 import { order_tags_as_tree } from "@/hooks/tag_tree";
@@ -391,8 +392,13 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
           conversation_grouping: preferences.conversation_grouping,
         });
 
+        const with_notice = (message: string): string =>
+          source === "spam" && result.moved.length > 0
+            ? with_not_spam_notice(t, message)
+            : message;
+
         if (result.moved.length === 0 || result.filing_failed) {
-          show_toast(t("common.failed_to_update"), "error");
+          show_toast(with_notice(t("common.failed_to_update")), "error");
           perform_search(props.query);
 
           return;
@@ -401,10 +407,13 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
         emit_mail_changed();
         invalidate_mail_stats();
         show_toast(
-          move_destination_message(
-            t,
-            result.destination_folder_token,
-            (token) => menu_folders.find((folder) => folder.id === token)?.name,
+          with_notice(
+            move_destination_message(
+              t,
+              result.destination_folder_token,
+              (token) =>
+                menu_folders.find((folder) => folder.id === token)?.name,
+            ),
           ),
           "success",
         );

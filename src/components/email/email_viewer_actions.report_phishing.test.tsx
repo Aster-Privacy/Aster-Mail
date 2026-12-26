@@ -71,7 +71,9 @@ vi.mock("@/hooks/mark_conversation_read", () => ({
   mark_conversation_read: vi.fn(),
 }));
 
-vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
+const show_toast = vi.hoisted(() => vi.fn());
+
+vi.mock("@/components/toast/simple_toast", () => ({ show_toast }));
 const show_action_toast = vi.hoisted(() => vi.fn());
 
 vi.mock("@/components/toast/action_toast", () => ({ show_action_toast }));
@@ -211,6 +213,18 @@ describe("report phishing", () => {
     });
 
     expect(report_phishing_message).not.toHaveBeenCalled();
+  });
+
+  it("says what is reported to Aster when mail is marked not spam", async () => {
+    render();
+    await act(async () => {
+      await latest.handle_not_spam();
+    });
+
+    expect(show_toast).toHaveBeenCalledWith(
+      "common.marked_as_not_spam - mail.not_spam_reports_domains",
+      "success",
+    );
   });
 
   it("tells the blocklist a message marked not spam is not phishing", async () => {

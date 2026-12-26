@@ -243,6 +243,7 @@ function build_preloaded_email(preloaded: PreloadedEmail): DecryptedEmail {
     e2e_verified: !!pe.e2e_verified,
     e2e_sender_bound: !!pe.e2e_sender_bound,
     e2e_details_sealed: !!pe.e2e_details_sealed,
+    body_was_encrypted: pe.body_was_encrypted,
     sent_encryption_scope: pe.sent_encryption_scope,
     sender_verification: pe.sender_verification,
   };
@@ -1005,6 +1006,7 @@ export function use_email_viewer({
         sent_encryption_scope,
         decrypted_content_tag,
         sender_identity,
+        body_was_encrypted,
       } = await process_envelope_body(
         envelope,
         user_email,
@@ -1069,6 +1071,7 @@ export function use_email_viewer({
           e2e_verified,
           e2e_sender_bound,
           e2e_details_sealed,
+          body_was_encrypted,
           sent_encryption_scope,
           sender_verified_domain: item.sender_verified
             ? item.sender_verified_domain
@@ -1197,6 +1200,7 @@ export function use_email_viewer({
         e2e_details_sealed,
         decrypted_content_tag,
         sender_identity,
+        body_was_encrypted,
       );
 
       const reacted_message = { ...single_message };

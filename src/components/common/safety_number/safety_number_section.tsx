@@ -28,6 +28,11 @@ import { use_safety_number_state } from "./use_safety_number_state";
 import { InfoPopover } from "@/components/ui/info_popover";
 import { use_i18n } from "@/lib/i18n/context";
 import { is_internal_email } from "@/services/api/keys";
+import {
+  get_cached_recipient_classification,
+  is_internal_recipient,
+  use_recipient_classification,
+} from "@/services/recipient_classification";
 
 function from_info(target: EventTarget): boolean {
   return (
@@ -47,13 +52,24 @@ export function SafetyNumberSection({
 }: SafetyNumberSectionProps) {
   const { t } = use_i18n();
   const [is_open, set_is_open] = useState(false);
+  const addresses = emails.map((value) => value.trim()).filter(Boolean);
+  const built_in = addresses.find((value) => is_internal_email(value));
+
+  use_recipient_classification(built_in ? [] : addresses);
+
   const email =
-    emails
-      .map((value) => value.trim())
-      .find((value) => is_internal_email(value)) ?? null;
+    built_in ??
+    addresses.find((value) => is_internal_recipient(value)) ??
+    addresses.find(
+      (value) => get_cached_recipient_classification(value) === undefined,
+    ) ??
+    null;
   const state = use_safety_number_state(email);
 
   if (!email || !state) return null;
+  if (state === "unverified" && !built_in && !is_internal_recipient(email)) {
+    return null;
+  }
 
   const label = name.trim() || email;
   const status =

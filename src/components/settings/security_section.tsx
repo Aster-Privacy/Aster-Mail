@@ -279,8 +279,6 @@ export function SecuritySection({
             new_password: security.new_password,
             on_cancel: security.handle_password_cancel,
             on_change_password: security.handle_change_password,
-            on_new_password_blur: security.handle_new_password_blur,
-            password_breach_warning: security.password_breach_warning,
             password_error: security.password_error,
             password_loading: security.password_loading,
             password_success: security.password_success,

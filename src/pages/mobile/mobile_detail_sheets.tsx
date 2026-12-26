@@ -374,16 +374,21 @@ export function MobileActionMenuSheet({
             </span>
           </button>
           {is_spam ? (
-            <button
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
-              type="button"
-              onClick={on_not_spam}
-            >
-              <NotSpamIcon className="h-5 w-5 text-emerald-500" />
-              <span className="text-[14px] text-[var(--text-primary)]">
-                {t("mail.not_spam")}
-              </span>
-            </button>
+            <>
+              <button
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+                type="button"
+                onClick={on_not_spam}
+              >
+                <NotSpamIcon className="h-5 w-5 text-emerald-500" />
+                <span className="text-[14px] text-[var(--text-primary)]">
+                  {t("mail.not_spam")}
+                </span>
+              </button>
+              <p className="ps-11 pe-3 pb-2 text-[12px] text-[var(--text-muted)]">
+                {t("mail.not_spam_reports_domains")}
+              </p>
+            </>
           ) : on_spam ? (
             <button
               className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"

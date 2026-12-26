@@ -58,7 +58,8 @@ import { KidsContent } from "../family_kids_addresses";
 
 import { ActivityContent } from "./activity";
 import { DomainsContent } from "./domains";
-import { FiltersContent, MemberConsentPanel } from "./filters";
+import { FiltersContent } from "./filters";
+import { MemberConsentPanel } from "./member_consent_panel";
 import { GroupsContent } from "./groups";
 import { fetch_family_group, read_family_cache } from "./family_cache";
 import {
@@ -100,7 +101,7 @@ import {
   get_security_policy,
   get_member_compliance,
   type OrgFilter,
-  type DataRetentionPolicy,
+  type DataRetentionState,
   type SecurityPolicy,
   type MemberComplianceInfo,
 } from "@/services/api/family_org";
@@ -169,7 +170,7 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
   const [preloaded_security, set_preloaded_security] =
     useState<SecurityPolicy | null>(null);
   const [preloaded_retention, set_preloaded_retention] =
-    useState<DataRetentionPolicy | null>(null);
+    useState<DataRetentionState | null>(null);
   const [preloaded_compliance, set_preloaded_compliance] = useState<
     MemberComplianceInfo[] | null
   >(null);

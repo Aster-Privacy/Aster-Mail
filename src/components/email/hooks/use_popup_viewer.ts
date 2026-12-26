@@ -830,6 +830,7 @@ export function use_popup_viewer({
           sent_encryption_scope,
           decrypted_content_tag,
           sender_identity,
+          body_was_encrypted,
         } = await process_envelope_body(
           envelope,
           user?.email,
@@ -903,6 +904,7 @@ export function use_popup_viewer({
           e2e_details_sealed,
           decrypted_content_tag,
           sender_identity,
+          body_was_encrypted,
         );
 
         if (should_load_thread) {

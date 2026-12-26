@@ -915,6 +915,7 @@ export function ThreadMessageBlock(
               )}
               {show_not_spam && on_not_spam && (
                 <DropdownMenuItem
+                  title={t("mail.not_spam_reports_domains")}
                   onClick={(e) => {
                     e.stopPropagation();
                     on_not_spam(message);
