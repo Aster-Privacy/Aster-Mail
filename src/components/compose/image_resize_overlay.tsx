@@ -19,27 +19,33 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { UseEditorReturn } from "@/hooks/use_editor";
-import type { ImageResizeHandle } from "@/lib/compose_image_size";
+import type {
+  ImageResizeHandle,
+  ImageSizePreset,
+} from "@/lib/compose_image_size";
 
-import { useCallback, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { TrashIcon } from "@/components/common/icons";
 import { use_i18n } from "@/lib/i18n/context";
 import { is_composing } from "@/utils/ime";
 import { apply_input_transform } from "@/utils/input_transform";
 import {
   IMAGE_RESIZE_HANDLES,
+  IMAGE_SIZE_PRESETS,
   MIN_IMAGE_WIDTH,
+  current_image_preset,
   get_editor_content_width,
   step_image_width,
 } from "@/lib/compose_image_size";
 
 type ImageResizeEditor = Pick<
   UseEditorReturn,
-  | "selected_image"
+  | "image_selection"
   | "start_image_resize"
   | "delete_selected_image"
   | "set_image_width"
+  | "set_image_preset"
+  | "set_image_alt"
   | "deselect_image"
 >;
 
@@ -49,7 +55,7 @@ interface ImageResizeOverlayProps {
 }
 
 const HANDLE_HIT_SIZE = 24;
-const TOOLBAR_HEIGHT = 24;
+const TOOLBAR_HEIGHT = 32;
 const TOOLBAR_GAP = 6;
 
 const HANDLE_PLACEMENT: Record<
@@ -113,93 +119,152 @@ function focus_editor_after(
   selection?.addRange(range);
 }
 
-function ImageWidthField({
-  width,
-  height,
-  on_change,
+const MENU_EDGE_GAP = 8;
+
+const PRESET_LABEL_KEYS = {
+  small: "mail.image_size_small",
+  best_fit: "mail.image_size_best_fit",
+  original: "mail.image_size_original",
+} as const;
+
+const MENU_BUTTON_CLASS =
+  "inline-flex h-7 cursor-pointer items-center whitespace-nowrap rounded-[var(--aster-radius-item)] border-none bg-transparent px-2 text-xs text-txt-primary hover:bg-[var(--aster-floating-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-color,#3b82f6)] aria-pressed:bg-[var(--aster-floating-hover)] aria-pressed:font-semibold [@media(pointer:coarse)]:h-9";
+
+export function compute_menu_left(
+  image_left: number,
+  menu_width: number,
+  container_width: number,
+): number {
+  const overflow = image_left + menu_width + MENU_EDGE_GAP - container_width;
+
+  return overflow > 0 ? -Math.min(overflow, image_left) : 0;
+}
+
+function ImageMenu({
+  img,
+  top,
+  image_left,
+  container_width,
+  current,
+  on_preset,
+  on_alt,
+  on_remove,
+  on_key_down,
 }: {
-  width: number;
-  height: number;
-  on_change: (w: number) => void;
+  img: HTMLImageElement;
+  top: number;
+  image_left: number;
+  container_width: number;
+  current: ImageSizePreset | null;
+  on_preset: (preset: ImageSizePreset) => void;
+  on_alt: (alt: string) => void;
+  on_remove: () => void;
+  on_key_down: (e: React.KeyboardEvent) => void;
 }) {
   const { t } = use_i18n();
-  const [editing, set_editing] = useState(false);
-  const [value, set_value] = useState("");
-  const input_ref = useRef<HTMLInputElement>(null);
-  const aspect = width > 0 ? height / width : 1;
+  const menu_ref = useRef<HTMLDivElement>(null);
+  const [alt, set_alt] = useState<string | null>(null);
+  const [left, set_left] = useState(0);
+  const is_editing_alt = alt !== null;
 
-  const start_edit = useCallback(() => {
-    set_value(String(Math.round(width)));
-    set_editing(true);
-    requestAnimationFrame(() => input_ref.current?.select());
-  }, [width]);
+  useLayoutEffect(() => {
+    const width = menu_ref.current?.offsetWidth ?? 0;
 
-  const commit = useCallback(() => {
-    const parsed = parseInt(value, 10);
+    set_left(compute_menu_left(image_left, width, container_width));
+  }, [image_left, container_width, is_editing_alt]);
 
-    if (parsed > 0 && parsed !== Math.round(width)) {
-      on_change(parsed);
+  const save_alt = () => {
+    if (alt === null) return;
+
+    on_alt(alt.trim());
+    set_alt(null);
+  };
+
+  const handle_alt_key = (e: React.KeyboardEvent) => {
+    e.stopPropagation();
+
+    if (is_composing(e)) return;
+
+    if (e.key === "Enter") {
+      e.preventDefault();
+      save_alt();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      set_alt(null);
     }
-    set_editing(false);
-  }, [value, width, on_change]);
-
-  const handle_key = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (is_composing(e)) return;
-
-      if (e.key === "Enter") {
-        e.preventDefault();
-        commit();
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        set_editing(false);
-      }
-    },
-    [commit],
-  );
-
-  const chip_class =
-    "inline-flex h-6 items-center gap-0.5 whitespace-nowrap rounded-[var(--aster-radius-item)] bg-black/75 px-2 text-[11px] tabular-nums text-white shadow-sm";
-
-  if (editing) {
-    const parsed = parseInt(value, 10);
-    const preview_height =
-      parsed > 0 ? Math.round(parsed * aspect) : Math.round(height);
-
-    return (
-      <span className={chip_class} onMouseDown={(e) => e.stopPropagation()}>
-        <input
-          ref={input_ref}
-          aria-label={t("mail.image_width_pixels")}
-          className="w-9 border-none bg-transparent p-0 text-end text-[11px] text-white outline-none"
-          inputMode="numeric"
-          type="text"
-          value={value}
-          onBlur={commit}
-          onChange={(e) =>
-            set_value(
-              apply_input_transform(e.target, (v) => v.replace(/\D/g, "")),
-            )
-          }
-          onKeyDown={handle_key}
-        />
-        <span className="opacity-50">×</span>
-        <span className="w-8">{preview_height}</span>
-      </span>
-    );
-  }
+  };
 
   return (
-    <button
-      aria-label={t("mail.image_width_pixels")}
-      className={`${chip_class} cursor-pointer border-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-color,#3b82f6)]`}
-      type="button"
-      onClick={start_edit}
-      onMouseDown={(e) => e.preventDefault()}
+    <div
+      ref={menu_ref}
+      aria-label={t("mail.image_options")}
+      className="pointer-events-auto absolute flex w-max flex-wrap items-center gap-0.5 rounded-[var(--aster-radius-item)] bg-[var(--aster-floating-bg)] p-0.5 shadow-[var(--aster-floating-shadow)]"
+      data-image-menu=""
+      role="toolbar"
+      style={{
+        top: `${top}px`,
+        left: `${left}px`,
+        maxWidth: container_width
+          ? `${container_width - MENU_EDGE_GAP * 2}px`
+          : undefined,
+      }}
     >
-      {Math.round(width)} × {Math.round(height)}
-    </button>
+      {alt === null ? (
+        <>
+          {IMAGE_SIZE_PRESETS.map((preset) => (
+            <button
+              key={preset}
+              aria-pressed={current === preset}
+              className={MENU_BUTTON_CLASS}
+              type="button"
+              onClick={() => on_preset(preset)}
+              onKeyDown={on_key_down}
+              onMouseDown={(e) => e.preventDefault()}
+            >
+              {t(PRESET_LABEL_KEYS[preset])}
+            </button>
+          ))}
+          <button
+            className={MENU_BUTTON_CLASS}
+            type="button"
+            onClick={() => set_alt(img.getAttribute("alt") ?? "")}
+            onKeyDown={on_key_down}
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            {t("mail.image_edit_alt_text")}
+          </button>
+          <button
+            className={MENU_BUTTON_CLASS}
+            type="button"
+            onClick={on_remove}
+            onKeyDown={on_key_down}
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            {t("common.remove")}
+          </button>
+        </>
+      ) : (
+        <>
+          <input
+            autoFocus
+            aria-label={t("mail.image_alt_text_label")}
+            className="h-7 w-44 min-w-0 rounded-[var(--aster-radius-item)] border-none bg-[var(--aster-field-bg)] px-2 text-xs text-txt-primary outline-none [@media(pointer:coarse)]:h-9"
+            placeholder={t("mail.image_alt_text_label")}
+            type="text"
+            value={alt}
+            onChange={(e) => set_alt(apply_input_transform(e.target, (v) => v))}
+            onKeyDown={handle_alt_key}
+          />
+          <button
+            className={MENU_BUTTON_CLASS}
+            type="button"
+            onClick={save_alt}
+          >
+            {t("common.save")}
+          </button>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -209,12 +274,18 @@ export function ImageResizeOverlay({
 }: ImageResizeOverlayProps) {
   const { t } = use_i18n();
   const {
-    selected_image,
+    image_selection,
     start_image_resize,
     delete_selected_image,
     set_image_width,
+    set_image_preset,
+    set_image_alt,
     deselect_image,
   } = editor;
+  const selected_image = useSyncExternalStore(
+    image_selection.subscribe,
+    image_selection.get_snapshot,
+  );
   const container = container_ref.current;
   const img = selected_image?.image;
 
@@ -240,6 +311,26 @@ export function ImageResizeOverlay({
   const remove_image = () => {
     delete_selected_image();
     focus_editor_after(editor_el, null);
+  };
+
+  const preview = selected_image.preview;
+  const box_width = preview?.width ?? img_rect.width;
+  const box_height = preview?.height ?? img_rect.height;
+  const box_top = preview?.handle.startsWith("n")
+    ? top + img_rect.height - box_height
+    : top;
+  const box_left = preview?.handle.endsWith("w")
+    ? left + img_rect.width - box_width
+    : left;
+  const chosen_width = parseFloat(img.getAttribute("width") ?? "") || width;
+
+  const handle_menu_key_down = (e: React.KeyboardEvent) => {
+    if (e.key !== "Escape") return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    deselect_image();
+    focus_editor_after(editor_el, img);
   };
 
   const handle_key_down = (e: React.KeyboardEvent) => {
@@ -272,10 +363,10 @@ export function ImageResizeOverlay({
       className="pointer-events-none absolute z-10"
       data-image-resize-overlay=""
       style={{
-        top: `${top}px`,
-        left: `${left}px`,
-        width: `${img_rect.width}px`,
-        height: `${img_rect.height}px`,
+        top: `${box_top}px`,
+        left: `${box_left}px`,
+        width: `${box_width}px`,
+        height: `${box_height}px`,
       }}
     >
       <div className="pointer-events-none absolute inset-0 rounded-[2px] border-2 border-[var(--accent-color,#3b82f6)]" />
@@ -317,25 +408,31 @@ export function ImageResizeOverlay({
           </div>
         );
       })}
-      <div
-        className="pointer-events-auto absolute left-1/2 flex -translate-x-1/2 items-center gap-1"
-        style={{ top: `${toolbar_top}px` }}
-      >
-        <ImageWidthField
-          height={img_rect.height}
-          width={img_rect.width}
-          on_change={set_image_width}
-        />
-        <button
-          aria-label={t("mail.delete_image")}
-          className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--aster-radius-item)] border-none bg-red-600/90 text-white shadow-sm hover:bg-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-          type="button"
-          onClick={remove_image}
-          onMouseDown={(e) => e.preventDefault()}
+      {preview ? (
+        <span
+          className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[var(--aster-radius-item)] bg-black/75 px-2 py-0.5 text-[11px] tabular-nums text-white"
+          style={{ top: `${toolbar_top}px` }}
         >
-          <TrashIcon className="h-3.5 w-3.5" />
-        </button>
-      </div>
+          {preview.width} × {preview.height}
+        </span>
+      ) : (
+        <ImageMenu
+          key={img.src}
+          container_width={container.clientWidth}
+          current={current_image_preset(
+            chosen_width,
+            img.naturalWidth,
+            max_width,
+          )}
+          image_left={left}
+          img={img}
+          top={toolbar_top}
+          on_alt={set_image_alt}
+          on_key_down={handle_menu_key_down}
+          on_preset={set_image_preset}
+          on_remove={remove_image}
+        />
+      )}
     </div>
   );
 }

@@ -266,12 +266,14 @@ export function use_editor({
   const {
     selected_image_ref,
     dragged_image_ref,
-    selected_image,
+    image_selection,
     update_image_rect,
     deselect_image,
     delete_selected_image,
     start_image_resize,
     set_image_width,
+    set_image_preset,
+    set_image_alt,
   } = use_editor_image(editor_ref, handle_input);
 
   const handle_paste = useCallback(
@@ -904,10 +906,12 @@ export function use_editor({
     set_html,
     focus,
     is_mac: fmt.is_mac,
-    selected_image,
+    image_selection,
     deselect_image,
     start_image_resize,
     delete_selected_image,
     set_image_width,
+    set_image_preset,
+    set_image_alt,
   };
 }

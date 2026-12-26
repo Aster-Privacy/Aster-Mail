@@ -157,13 +157,17 @@
         to { transform: rotate(1turn) scale(0.3333333333); }
       }
       .reduce-motion .boot_spinner svg {
-        animation: none;
+        animation-duration: 940ms !important;
+        animation-iteration-count: infinite !important;
       }
       [data-boot-hidden] .boot_spinner svg {
         animation-play-state: paused;
       }
       @media (prefers-reduced-motion: reduce) {
-        .boot_spinner svg { animation: none; }
+        .boot_spinner svg {
+          animation-duration: 940ms !important;
+          animation-iteration-count: infinite !important;
+        }
       }
       @keyframes boot_in {
         from {
@@ -376,14 +380,6 @@
           height: 28px;
           width: calc(28px * 4.8452);
         }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .boot_spinner {
-          animation: none !important;
-        }
-      }
-      .reduce-motion .boot_spinner {
-        animation: none !important;
       }
       [data-boot-hidden] .boot_spinner {
         animation-play-state: paused !important;

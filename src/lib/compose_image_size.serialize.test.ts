@@ -65,9 +65,7 @@ describe("resized inline image serialization", () => {
   });
 
   it("keeps the size when inline images become attachments", () => {
-    const { processed_html, images } = extract_inline_images(
-      resized_html(320),
-    );
+    const { processed_html, images } = extract_inline_images(resized_html(320));
     const img = first_image(processed_html);
 
     expect(images.length).toBe(1);
@@ -77,7 +75,8 @@ describe("resized inline image serialization", () => {
 
   it("keeps the size when a draft is restored", () => {
     const restored = first_image(
-      sanitize_html(resized_html(200), { external_content_mode: "always" }).html,
+      sanitize_html(resized_html(200), { external_content_mode: "always" })
+        .html,
     );
 
     expect(restored.getAttribute("width")).toBe("200");
@@ -89,5 +88,48 @@ describe("resized inline image serialization", () => {
 
     expect(quoted.getAttribute("width")).toBe("150");
     expect(quoted.style.width).toBe("150px");
+  });
+});
+
+describe("chosen size and alt text in the sent message", () => {
+  function sized_html(): string {
+    const wrapper = document.createElement("div");
+    const img = document.createElement("img");
+
+    img.setAttribute("src", PIXEL);
+    img.setAttribute("alt", "A chart");
+    img.setAttribute("style", "max-width: 100%; height: auto; display: block;");
+    Object.defineProperty(img, "naturalWidth", { value: 800 });
+    Object.defineProperty(img, "naturalHeight", { value: 400 });
+    apply_image_width(img, 300);
+    wrapper.appendChild(img);
+
+    return wrapper.innerHTML;
+  }
+
+  const expect_chosen = (img: HTMLImageElement) => {
+    expect_size(img, 300);
+    expect(img.getAttribute("height")).toBe("150");
+    expect(img.getAttribute("alt")).toBe("A chart");
+  };
+
+  it("sends an inline part with the chosen size and alt text", () => {
+    const { processed_html, images } = extract_inline_images(sized_html());
+    const img = first_image(processed_html);
+
+    expect(images.length).toBe(1);
+    expect(img.getAttribute("src")).toBe(`cid:${images[0].cid}`);
+    expect_chosen(img);
+  });
+
+  it("keeps them when a draft is restored, replied to or forwarded", () => {
+    const restored = sanitize_html(sized_html(), {
+      external_content_mode: "always",
+    }).html;
+    const quoted = sanitize_compose_paste(restored);
+
+    expect_chosen(first_image(restored));
+    expect_chosen(first_image(quoted));
+    expect_chosen(first_image(extract_inline_images(quoted).processed_html));
   });
 });
