@@ -84,6 +84,7 @@ import { clear_all_ratchet_states } from "@/services/crypto/ratchet_state_store"
 import { forget_held_sync_floors } from "@/services/crypto/ratchet_sync_floor";
 import { delete_device_recovery_database } from "@/services/crypto/device_recovery_store";
 import { clear_attachment_keys } from "@/services/crypto/inbound_attachment_keys";
+import { forget_imported_attachment_probe } from "@/services/imported_probe_memory";
 import { clear_unreadable_attachment_rows } from "@/services/crypto/attachment_crypto";
 import { clear_plaintext_cache } from "@/services/crypto/ratchet_plaintext_cache";
 import { clear_escrow_miss_cache } from "@/services/crypto/message_escrow";
@@ -214,6 +215,7 @@ export function drop_memory_secrets(): void {
   clear_account_memory_stores();
   forget_external_account_problems();
   clear_escrow_miss_cache();
+  forget_imported_attachment_probe();
   reset_special_offer_status();
   api_client.set_expected_user_id(null);
   cancel_lockdown_check();
@@ -262,6 +264,7 @@ async function clear_local_caches(
   clear_session();
   clear_all_switch_tokens();
   clear_attachment_keys();
+  forget_imported_attachment_probe();
   clear_unreadable_attachment_rows();
   clear_attachment_preview_cache();
   revoke_attachment_preview_blobs();

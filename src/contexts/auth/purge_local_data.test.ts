@@ -113,12 +113,37 @@ vi.mock(
 vi.mock("@/services/calendar/sync_engine", () => stub_module());
 vi.mock("@/services/calendar/sync_store", () => stub_module());
 
+const imported = vi.hoisted(() => ({
+  answer: true as boolean | "partial" | null,
+}));
+
+vi.mock("@/services/imported_attachment_meta", () => ({
+  imported_attachments_locked: async () => imported.answer,
+}));
+vi.mock("@/services/account_data_conversion", () => ({
+  recover_sent_mail_with_password: async () => null,
+}));
+vi.mock("@/services/sent_mail_reseal", () => ({
+  locked_after_reseal: () => 0,
+  reencrypt_all_sent_mail: async () => null,
+}));
+vi.mock("@/services/crypto/restore_inactive_keys", () => ({
+  vault_keys_need_previous_password: async () => false,
+}));
+vi.mock("@/services/crypto/vault_key_recovery", () => ({
+  recover_storage_keys_from_history: async () => null,
+}));
+vi.mock("@/services/crypto/secure_memory", () => ({
+  zero_uint8_array: () => undefined,
+}));
+
 import { purge_all_local_data } from "./purge_local_data";
 
 import {
   find_draft_replacement,
   note_draft_replaced,
 } from "@/services/draft_replacements";
+import { imported_attachments_need_recovery } from "@/services/locked_data";
 
 describe("purge_all_local_data device recovery", () => {
   beforeEach(() => {
@@ -141,6 +166,18 @@ describe("purge_all_local_data device recovery", () => {
     await purge_all_local_data();
 
     expect(find_draft_replacement("draft_1")).toBeUndefined();
+  });
+
+  it("forgets every imported attachment check on sign-out", async () => {
+    imported.answer = true;
+    await imported_attachments_need_recovery("account-1");
+    await imported_attachments_need_recovery("account-2");
+    imported.answer = "partial";
+
+    await purge_all_local_data();
+
+    expect(await imported_attachments_need_recovery("account-1")).toBe(false);
+    expect(await imported_attachments_need_recovery("account-2")).toBe(false);
   });
 
   it("forgets a pending Aster Guard rescue on sign-out", async () => {

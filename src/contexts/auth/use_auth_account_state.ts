@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { start_startup_list_prefetch } from "@/services/startup_list_prefetch";
+import { forget_imported_attachment_probe } from "@/services/imported_probe_memory";
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 import type { AuthState } from "./auth_types";
 
@@ -1703,6 +1704,7 @@ export function use_auth_account_state() {
         clear_stored_encrypted_vault(account_id);
         await clear_session_passphrase(account_id);
         clear_session_timeout_data(account_id);
+        forget_imported_attachment_probe(account_id);
         void release_app_lock(account_id);
         clear_app_lock_config(account_id);
         clear_session_unlock(account_id);
