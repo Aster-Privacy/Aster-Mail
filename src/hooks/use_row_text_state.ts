@@ -20,15 +20,29 @@
 //
 import type { InboxEmail } from "@/types/email";
 
+import { useEffect, useState } from "react";
+
 import { row_text_state } from "@/hooks/email_list_helpers/row_store";
-import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 
 export const ROW_STALL_MS = 30_000;
 
 export function use_row_text_state(email: InboxEmail) {
   const state = row_text_state(email);
   const is_pending = state.is_preview_pending;
-  const is_stalled = use_delayed_flag(is_pending, ROW_STALL_MS, 0) && is_pending;
+  const [has_waited, set_has_waited] = useState(false);
+
+  useEffect(() => {
+    if (!is_pending) return;
+
+    const timer = setTimeout(() => set_has_waited(true), ROW_STALL_MS);
+
+    return () => {
+      clearTimeout(timer);
+      set_has_waited(false);
+    };
+  }, [is_pending]);
+
+  const is_stalled = has_waited && is_pending;
 
   if (!is_stalled) return { ...state, is_stalled };
 
