@@ -92,6 +92,8 @@ import {
 } from "./preload_cache";
 import { await_opened_preload } from "./preload_opened";
 
+import { resolve_reaction_emojis } from "@/services/thread_service";
+
 const TARGET_HTML =
   '<div style="background:#fff"><p>Weekly <b>digest</b> for you.</p></div>';
 const EARLIER_HTML = "<p>Earlier <i>message</i> in the thread.</p>";
@@ -234,6 +236,47 @@ describe("opening a conversation that is still preloading", () => {
         ?.thread_messages.map((m) => m.id),
     ).toEqual(["msg_earlier", "msg_target"]);
     expect(await await_opened_preload("msg_target", true)).toBeNull();
+  });
+
+  it("hands over the opened message with its reaction already on it", async () => {
+    const thread = deferred<unknown>();
+    const { data } = await mocks.get_mail_item();
+
+    mocks.get_mail_item.mockResolvedValue({
+      data: {
+        ...data,
+        reactions: [
+          {
+            reaction_mail_item_id: "reaction_1",
+            source: "internal",
+            created_at: "2026-01-02T10:05:00Z",
+          },
+        ],
+      },
+    });
+    mocks.fetch_and_decrypt_thread_messages.mockReturnValue(thread.promise);
+    vi.mocked(resolve_reaction_emojis).mockImplementationOnce(
+      async (messages) => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        messages[0].reactions = messages[0].reactions!.map((reaction) => ({
+          ...reaction,
+          emoji: "+1",
+        }));
+      },
+    );
+
+    const task = preload_email_detail(
+      "msg_target",
+      "me@example.com",
+      false,
+      true,
+    );
+    const opened = await await_opened_preload("msg_target", true);
+
+    expect(opened?.thread_messages[0].reactions?.[0].emoji).toBe("+1");
+
+    thread.resolve({ messages: [] });
+    await task;
   });
 
   it("never hands over a message for another grouping setting", async () => {
