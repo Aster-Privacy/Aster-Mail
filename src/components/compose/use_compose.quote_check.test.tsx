@@ -161,7 +161,11 @@ const envelope = {
 };
 
 function Probe({ edit_draft }: { edit_draft: EditDraftData }) {
-  latest = use_compose({ on_close: vi.fn(), edit_draft });
+  latest = use_compose({
+    on_close: vi.fn(),
+    edit_draft,
+    session_storage_key: "compose-quote-check",
+  });
 
   return (
     <>
