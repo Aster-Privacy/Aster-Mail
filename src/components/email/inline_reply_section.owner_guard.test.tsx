@@ -398,6 +398,18 @@ describe("inline replies stay with the account that opened them", () => {
         unknown_fields: { other_field: "kept" },
       },
     });
+    const file = {
+      id: "file_1",
+      name: "report.pdf",
+      size: "5 B",
+      size_bytes: 5,
+      mime_type: "application/pdf",
+      data_base64: "aGVsbG8=",
+    };
+    const with_file = (draft: ReturnType<typeof carried_draft>) => ({
+      ...draft,
+      content: { ...draft.content, attachments: [file] },
+    });
 
     it("holds a quick reply until the person confirms", async () => {
       const prompt = vi.fn(async () => false);
@@ -467,23 +479,13 @@ describe("inline replies stay with the account that opened them", () => {
     });
 
     it("keeps the files of the draft in the saved reply and in the send", async () => {
-      const file = {
-        id: "file_1",
-        name: "report.pdf",
-        size: "5 B",
-        size_bytes: 5,
-        mime_type: "application/pdf",
-        data_base64: "aGVsbG8=",
-      };
-      const draft = carried_draft({ force_pgp: true });
-
       mocked_update.mockResolvedValue({
         data: { id: "draft_1", version: 2 },
       } as never);
-      await render_section(vi.fn(), {
-        ...draft,
-        content: { ...draft.content, attachments: [file] },
-      });
+      await render_section(
+        vi.fn(),
+        with_file(carried_draft({ force_pgp: true })),
+      );
       await type_text("a quick reply");
       await act(async () => {
         await vi.advanceTimersByTimeAsync(2000);
@@ -498,6 +500,90 @@ describe("inline replies stay with the account that opened them", () => {
       expect(sent).toHaveLength(1);
       expect(sent?.[0]).toMatchObject({ name: "report.pdf", size_bytes: 5 });
       expect(new TextDecoder().decode(sent?.[0].data)).toBe("hello");
+    });
+
+    it("takes nothing from a draft that arrives after typing", async () => {
+      const late = with_file(
+        carried_draft({ force_pgp: true, unresolved: ["newer_entry"] }),
+      );
+
+      await render_section();
+      await type_text("a quick reply");
+      await render_section(vi.fn(), {
+        ...late,
+        content: { ...late.content, message_password: "swordfish-4821" },
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000);
+      });
+
+      expect(mocked_update).not.toHaveBeenCalled();
+      expect(mocked_create).toHaveBeenCalledTimes(1);
+
+      const saved = mocked_create.mock.calls[0][0];
+
+      expect(saved.message).toBe("a quick reply");
+      expect(saved.attachments).toBeUndefined();
+      expect(saved.draft_options).toBeUndefined();
+      expect(saved.message_password).toBeUndefined();
+
+      await click_send();
+
+      expect(mocked_send).toHaveBeenCalledTimes(1);
+      expect(mocked_send.mock.calls[0][0].attachments).toBeUndefined();
+      expect(mocked_send.mock.calls[0][0].force_pgp).toBeUndefined();
+    });
+
+    it("keeps its own fields when another draft arrives", async () => {
+      mocked_update.mockResolvedValue({
+        data: { id: "draft_1", version: 2 },
+      } as never);
+      await render_section(
+        vi.fn(),
+        with_file(carried_draft({ force_pgp: true })),
+      );
+      await type_text("a quick reply");
+      await render_section(vi.fn(), {
+        ...carried_draft({ unresolved: ["newer_entry"] }),
+        id: "draft_2",
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000);
+      });
+
+      expect(mocked_update.mock.calls[0][0]).toBe("draft_1");
+      expect(mocked_update.mock.calls[0][1]).toMatchObject({
+        attachments: [file],
+        draft_options: { force_pgp: true },
+      });
+
+      await click_send();
+
+      expect(mocked_send).toHaveBeenCalledTimes(1);
+      expect(mocked_send.mock.calls[0][0].attachments).toHaveLength(1);
+      expect(mocked_send.mock.calls[0][0].force_pgp).toBe(true);
+    });
+
+    it("keeps its fields when the saved draft is gone", async () => {
+      mocked_update.mockResolvedValue({ code: "NOT_FOUND" } as never);
+      await render_section(
+        vi.fn(),
+        with_file(carried_draft({ force_pgp: true })),
+      );
+      await type_text("a quick reply");
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000);
+      });
+
+      expect(mocked_create.mock.calls[0][0]).toMatchObject({
+        attachments: [file],
+        draft_options: { force_pgp: true },
+      });
+
+      await click_send();
+
+      expect(mocked_send.mock.calls[0][0].attachments).toHaveLength(1);
+      expect(mocked_send.mock.calls[0][0].force_pgp).toBe(true);
     });
 
     it("hands the padlock to the send", async () => {

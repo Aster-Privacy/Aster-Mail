@@ -213,6 +213,7 @@ export const InlineReplySection = forwardRef<
     restore: restore_draft_fields,
     clear_unresolved,
   } = use_carried_draft_fields(matching_draft?.content);
+  const adopted_draft_ref = useRef(matching_draft);
   const carried_attachments_ref = useRef(matching_draft?.content.attachments);
   const carried_fields_key_ref = useRef<string | null>(null);
   const last_send_time_ref = useRef<number>(0);
@@ -278,16 +279,17 @@ export const InlineReplySection = forwardRef<
   }, [matching_draft, draft_id, draft_version]);
 
   useEffect(() => {
-    if (!matching_draft) return;
+    if (!matching_draft || draft_id !== matching_draft.id) return;
 
     const carried_key = `${matching_draft.id}:${matching_draft.version}`;
 
     if (carried_fields_key_ref.current === carried_key) return;
 
     carried_fields_key_ref.current = carried_key;
+    adopted_draft_ref.current = matching_draft;
     restore_draft_fields(matching_draft.content);
     carried_attachments_ref.current = matching_draft.content.attachments;
-  }, [matching_draft, restore_draft_fields]);
+  }, [matching_draft, draft_id, restore_draft_fields]);
 
   useEffect(() => {
     if (!is_visible) {
@@ -353,8 +355,8 @@ export const InlineReplySection = forwardRef<
         ),
         message: text,
         ...to_draft_send_options(
-          matching_draft?.content.message_expires_at,
-          matching_draft?.content.message_password,
+          adopted_draft_ref.current?.content.message_expires_at,
+          adopted_draft_ref.current?.content.message_password,
         ),
         ...(carried_attachments_ref.current?.length
           ? { attachments: carried_attachments_ref.current }
@@ -362,7 +364,7 @@ export const InlineReplySection = forwardRef<
         ...with_draft_kind(
           current_draft_fields(),
           "reply",
-          matching_draft?.draft_type,
+          adopted_draft_ref.current?.draft_type,
         ),
       };
 
@@ -459,8 +461,6 @@ export const InlineReplySection = forwardRef<
       sender_email,
       subject,
       email_id,
-      matching_draft?.content,
-      matching_draft?.draft_type,
       current_draft_fields,
       draft_id,
       draft_version,
@@ -586,7 +586,7 @@ export const InlineReplySection = forwardRef<
     }
 
     const draft_options = read_draft_send_options(
-      matching_draft?.content ?? {},
+      adopted_draft_ref.current?.content ?? {},
     );
 
     if (draft_options.message_expires_at || draft_options.message_password) {
@@ -783,6 +783,7 @@ export const InlineReplySection = forwardRef<
         on_complete: (sent_id?: string) => {
           is_sending_ref.current = false;
           restore_draft_fields(null);
+          adopted_draft_ref.current = null;
           carried_attachments_ref.current = undefined;
           set_send_state("sent");
           on_sending_end?.();
@@ -896,7 +897,6 @@ export const InlineReplySection = forwardRef<
     on_sending_start,
     on_sending_end,
     send_owner,
-    matching_draft,
     current_draft_fields,
     restore_draft_fields,
     clear_unresolved,
