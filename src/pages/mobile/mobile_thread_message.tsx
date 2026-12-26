@@ -133,6 +133,7 @@ import {
 import { use_plain_view_override } from "@/components/email/plain_view_store";
 import { ForwardedViaLine } from "@/components/email/shared/forwarded_via_line";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
+import { ThreadMessageActions } from "@/components/email/thread_message_actions";
 
 interface SanitizeJob {
   ready?: SanitizeResult;
@@ -672,69 +673,76 @@ function MobileThreadMessageContent({
     );
   }
 
+  const reaction_chips = !!message.reactions?.length && (
+    <ThreadMessageActions reactions_only message={message} />
+  );
+
   if (!is_expanded) {
     return (
-      <div
-        className="cursor-pointer transition-colors active:bg-[color:var(--aster-island-press)]"
-        role="button"
-        tabIndex={0}
-        onClick={on_toggle}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            on_toggle();
-          }
-        }}
-      >
-        <div className="flex items-center gap-3 px-4 py-3">
-          <div className="shrink-0">
-            <ProfileAvatar
-              use_domain_logo
-              email={show_sender_email}
-              name={show_sender_name}
-              plain={marks_hidden}
-              sender_authenticated={!marks_hidden && is_trusted_sender}
-              size="sm"
-            />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="flex min-w-0 flex-1 items-center gap-1.5">
-                <span
-                  className={`truncate text-[14px] ${
-                    message.is_read
-                      ? "text-[var(--text-secondary)]"
-                      : "font-semibold text-[var(--text-primary)]"
-                  }`}
-                >
-                  {show_sender_name}
-                </span>
-                <SenderIdentityMark show_mismatch message={message} />
-              </span>
-              <span className="shrink-0 text-[11px] tabular-nums text-[var(--text-muted)]">
-                {format_safe_date(message.timestamp, format_detail)}
-              </span>
+      <>
+        <div
+          className="cursor-pointer transition-colors active:bg-[color:var(--aster-island-press)]"
+          role="button"
+          tabIndex={0}
+          onClick={on_toggle}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              on_toggle();
+            }
+          }}
+        >
+          <div className="flex items-center gap-3 px-4 py-3">
+            <div className="shrink-0">
+              <ProfileAvatar
+                use_domain_logo
+                email={show_sender_email}
+                name={show_sender_name}
+                plain={marks_hidden}
+                sender_authenticated={!marks_hidden && is_trusted_sender}
+                size="sm"
+              />
             </div>
-            <p className="truncate text-[13px] text-[var(--text-muted)]">
-              {collapsed_preview}
-            </p>
-          </div>
-          <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-            <button
-              aria-label={t("common.more")}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] active:opacity-70"
-              style={{
-                background:
-                  "color-mix(in srgb, var(--text-primary) 7%, transparent)",
-              }}
-              type="button"
-              onClick={() => on_open_menu(message)}
-            >
-              <EllipsisHorizontalIcon className="h-4.5 w-4.5" />
-            </button>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                  <span
+                    className={`truncate text-[14px] ${
+                      message.is_read
+                        ? "text-[var(--text-secondary)]"
+                        : "font-semibold text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {show_sender_name}
+                  </span>
+                  <SenderIdentityMark show_mismatch message={message} />
+                </span>
+                <span className="shrink-0 text-[11px] tabular-nums text-[var(--text-muted)]">
+                  {format_safe_date(message.timestamp, format_detail)}
+                </span>
+              </div>
+              <p className="truncate text-[13px] text-[var(--text-muted)]">
+                {collapsed_preview}
+              </p>
+            </div>
+            <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+              <button
+                aria-label={t("common.more")}
+                className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] active:opacity-70"
+                style={{
+                  background:
+                    "color-mix(in srgb, var(--text-primary) 7%, transparent)",
+                }}
+                type="button"
+                onClick={() => on_open_menu(message)}
+              >
+                <EllipsisHorizontalIcon className="h-4.5 w-4.5" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+        {reaction_chips}
+      </>
     );
   }
 
@@ -975,6 +983,8 @@ function MobileThreadMessageContent({
           ))}
         </div>
       )}
+
+      {reaction_chips}
 
       <div className="flex items-center gap-2 px-4 pb-4">
         <button

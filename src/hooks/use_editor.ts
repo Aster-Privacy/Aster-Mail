@@ -68,6 +68,7 @@ import { use_editor_image } from "@/hooks/use_editor_image";
 import { describe_would_exceed_total } from "@/services/attachment_rejection";
 import { use_editor_format } from "@/hooks/use_editor_format";
 import { strip_image_metadata_data_url } from "@/lib/strip_image_metadata";
+import { fit_image_for_inline } from "@/services/image_size_reduction";
 
 export type {
   HeadingLevel,
@@ -96,30 +97,29 @@ export function use_editor({
 
   use_compose_image_hydration(editor_ref);
 
+  const inline_image_room = useCallback((): number => {
+    if (!get_inline_image_budget) return Number.POSITIVE_INFINITY;
+
+    const editor = editor_ref.current;
+    const existing = editor
+      ? Array.from(
+          editor.querySelectorAll(
+            `img[src^="data:"]:not([${COMPOSE_DEFERRED_SRC_ATTRIBUTE}])`,
+          ),
+        ).reduce((total, img) => {
+          const source = img.getAttribute("src") ?? "";
+          const base64 = source.slice(source.indexOf(",") + 1);
+
+          return total + Math.floor(base64.length * 0.75);
+        }, 0)
+      : 0;
+
+    return get_inline_image_budget() - existing;
+  }, [get_inline_image_budget, editor_ref]);
+
   const fits_inline_budget = useCallback(
-    (file: File): boolean => {
-      if (!get_inline_image_budget) return true;
-
-      const editor = editor_ref.current;
-      const existing = editor
-        ? Array.from(
-            editor.querySelectorAll(
-              `img[src^="data:"]:not([${COMPOSE_DEFERRED_SRC_ATTRIBUTE}])`,
-            ),
-          ).reduce(
-            (total, img) => {
-              const source = img.getAttribute("src") ?? "";
-              const base64 = source.slice(source.indexOf(",") + 1);
-
-              return total + Math.floor(base64.length * 0.75);
-            },
-            0,
-          )
-        : 0;
-
-      return existing + file.size <= get_inline_image_budget();
-    },
-    [get_inline_image_budget, editor_ref],
+    (file: File): boolean => file.size <= inline_image_room(),
+    [inline_image_room],
   );
 
   const serialize_editor = useCallback(
@@ -127,9 +127,7 @@ export function use_editor({
       on_change?.(
         is_plain_text_mode
           ? editor_plain_text(editor)
-          : strip_editor_fillers(
-              read_compose_editor_html(editor.innerHTML),
-            ),
+          : strip_editor_fillers(read_compose_editor_html(editor.innerHTML)),
       );
     },
     [on_change, is_plain_text_mode],
@@ -343,28 +341,6 @@ export function use_editor({
 
           if (!file) continue;
 
-          if (file.size > MAX_PASTE_IMAGE_SIZE) {
-            if (on_files_drop) {
-              on_files_drop([file]);
-
-              return;
-            }
-            show_toast(t("common.image_size_error"), "error");
-
-            return;
-          }
-
-          if (!fits_inline_budget(file)) {
-            if (on_files_drop) {
-              on_files_drop([file]);
-
-              return;
-            }
-            show_toast(describe_would_exceed_total(t, file.name), "error");
-
-            return;
-          }
-
           const paste_selection = window.getSelection();
           const paste_range =
             paste_selection &&
@@ -372,6 +348,7 @@ export function use_editor({
             editor.contains(paste_selection.anchorNode)
               ? paste_selection.getRangeAt(0).cloneRange()
               : null;
+          let inserted = file;
           const reader = new FileReader();
 
           reader.onerror = () => {
@@ -385,7 +362,7 @@ export function use_editor({
                 (c) => c.charCodeAt(0),
               ).buffer;
 
-              if (!validate_image_magic_bytes(arr_buf, file.type)) {
+              if (!validate_image_magic_bytes(arr_buf, inserted.type)) {
                 show_toast(t("common.valid_image_error"), "error");
 
                 return;
@@ -397,14 +374,14 @@ export function use_editor({
                 data_url = cleaned.data_url;
                 if (!cleaned.stripped) {
                   show_toast(
-                    t("common.metadata_not_removed", { names: file.name }),
+                    t("common.metadata_not_removed", { names: inserted.name }),
                     "warning",
                     5000,
                   );
                 }
               }
 
-              const escaped_name = file.name
+              const escaped_name = inserted.name
                 .replace(/&/g, "&amp;")
                 .replace(/"/g, "&quot;")
                 .replace(/</g, "&lt;")
@@ -451,7 +428,37 @@ export function use_editor({
               show_toast(t("common.valid_image_error"), "error");
             }
           };
-          reader.readAsDataURL(file);
+          const room = Math.min(MAX_PASTE_IMAGE_SIZE, inline_image_room());
+          const keep_out_of_body = () => {
+            if (on_files_drop) {
+              on_files_drop([file]);
+
+              return;
+            }
+            show_toast(
+              file.size > MAX_PASTE_IMAGE_SIZE
+                ? t("common.image_size_error")
+                : describe_would_exceed_total(t, file.name),
+              "error",
+            );
+          };
+
+          if (file.size <= room) {
+            reader.readAsDataURL(file);
+
+            return;
+          }
+
+          void fit_image_for_inline(file, room).then((fitted) => {
+            if (!editor.isConnected || editor_ref.current !== editor) return;
+            if (!fitted) {
+              keep_out_of_body();
+
+              return;
+            }
+            inserted = fitted;
+            reader.readAsDataURL(fitted);
+          });
 
           return;
         }
@@ -484,7 +491,7 @@ export function use_editor({
       strip_exif_on_compose,
       on_files_drop,
       t,
-      fits_inline_budget,
+      inline_image_room,
     ],
   );
 
@@ -647,10 +654,7 @@ export function use_editor({
               .replace(/</g, "&lt;")
               .replace(/>/g, "&gt;");
 
-            if (
-              !drop_editor.isConnected ||
-              editor_ref.current !== drop_editor
-            )
+            if (!drop_editor.isConnected || editor_ref.current !== drop_editor)
               return;
 
             drop_editor.focus();

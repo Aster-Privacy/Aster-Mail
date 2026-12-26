@@ -30,6 +30,7 @@ export type DeviceAuthErrorCode =
 
 export const GUARD_DEVICE_REQUIRED = "GUARD_DEVICE_REQUIRED";
 export const GUARD_DEVICE_PENDING = "GUARD_DEVICE_PENDING";
+export const DEVICE_REMOVED = "DEVICE_REMOVED";
 
 export class DeviceAuthError extends Error {
   code: DeviceAuthErrorCode;
@@ -142,7 +143,11 @@ export async function device_challenge(
   }>("/core/v1/auth/device/challenge", { device_id });
 
   if (result.error || !result.data) {
-    throw new DeviceAuthError("challenge_failed", result.status);
+    throw new DeviceAuthError(
+      "challenge_failed",
+      result.status,
+      result.server_code,
+    );
   }
 
   return result.data;
@@ -249,6 +254,8 @@ function guard_login_code(error: unknown): string | undefined {
 
 export function is_device_pairing_rejected(error: unknown): boolean {
   if (error instanceof DeviceAuthError) {
+    if (error.server_code === DEVICE_REMOVED) return true;
+
     return (
       error.code === "login_failed" &&
       (error.status === 401 || error.server_code === GUARD_DEVICE_REQUIRED)

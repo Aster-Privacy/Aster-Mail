@@ -663,7 +663,6 @@ const INTERNAL_DOMAINS = [
   "aster.cx",
   "astermail.me",
   "astermail.net",
-  "aster.me",
   GHOST_DOMAIN,
 ];
 

@@ -276,6 +276,9 @@ describe("secure view page actions", () => {
       1,
     );
     expect(container.textContent).toContain("Quarterly numbers");
+    expect(
+      container.querySelector("textarea")?.parentElement?.textContent,
+    ).toContain("secure_view.reply_not_encrypted_notice");
 
     await reply_and_delete();
 

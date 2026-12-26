@@ -108,6 +108,11 @@ export function SpamReasonsBanner({
               )}
             </button>
           )}
+          {on_not_spam && (
+            <p className="text-xs text-txt-muted mt-1">
+              {t("mail.not_spam_reports_domains")}
+            </p>
+          )}
           <AnimatePresence>
             {show_details && unique_reasons.length > 0 && (
               <motion.div

@@ -221,10 +221,12 @@ export function RowActions({
 
 export function RowActionButton({
   label,
+  tip = label,
   on_click,
   children,
 }: {
   label: string;
+  tip?: string;
   on_click: () => void;
   children: ReactNode;
 }) {
@@ -232,7 +234,7 @@ export function RowActionButton({
     <button
       aria-label={label}
       className="inline-flex size-8 items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset"
-      title={label}
+      title={tip}
       type="button"
       onClick={on_click}
     >

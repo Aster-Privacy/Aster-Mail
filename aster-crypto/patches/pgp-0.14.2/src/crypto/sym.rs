@@ -181,14 +181,14 @@ impl SymmetricKeyAlgorithm {
 
         // MDC is 1 byte packet tag, 1 byte length prefix and 20 bytes SHA1 hash.
         const MDC_LEN: usize = 22;
-        let (data, mdc) = res.split_at(res.len() - MDC_LEN);
+        let end = res.len().checked_sub(MDC_LEN).ok_or(Error::MdcError)?;
+        let (data, mdc) = res.split_at(end);
 
         // We use regular sha1 for MDC, not sha1_checked. Collisions are not currently a concern with MDC.
         let sha1 = calculate_sha1_unchecked([prefix, data, &mdc[0..2]]);
-        if mdc[0] != 0xD3 || // Invalid MDC tag
-           mdc[1] != 0x14 || // Invalid MDC length
-           mdc[2..] != sha1[..]
-        {
+        use subtle::ConstantTimeEq;
+        let valid = mdc[..2].ct_eq(&[0xD3, 0x14]) & mdc[2..].ct_eq(&sha1);
+        if !bool::from(valid) {
             Err(Error::MdcError)
         } else {
             Ok(data)
@@ -631,6 +631,14 @@ mod tests {
     roundtrip!(roundtrip_camellia128, SymmetricKeyAlgorithm::Camellia128);
     roundtrip!(roundtrip_camellia192, SymmetricKeyAlgorithm::Camellia192);
     roundtrip!(roundtrip_camellia256, SymmetricKeyAlgorithm::Camellia256);
+
+    #[test]
+    fn protected_messages_need_a_prefix_and_integrity_record() {
+        let algorithm = SymmetricKeyAlgorithm::AES128;
+        for size in 0..algorithm.block_size() + 2 + 22 {
+            assert!(algorithm.decrypt_protected(&[0; 16], &mut vec![0; size]).is_err());
+        }
+    }
 
     #[test]
     pub fn decrypt_without_enough_ciphertext() {
