@@ -302,16 +302,19 @@ vi.mock("@/hooks/use_suggestion_contacts", () => ({
   use_suggestion_contacts: () => [],
 }));
 
-vi.mock("@/components/compose/compose_shared", async () => ({
-  EVENT_DISPATCH_DELAY_MS: 100,
-  generate_attachment_id: () => "attachment",
-  get_aster_footer: () => "",
-  recipients_reducer: (
-    await vi.importActual<
-      typeof import("@/components/compose/compose_shared_core")
-    >("@/components/compose/compose_shared_core")
-  ).recipients_reducer,
-}));
+vi.mock("@/components/compose/compose_shared", async () => {
+  const core = await vi.importActual<
+    typeof import("@/components/compose/compose_shared_core")
+  >("@/components/compose/compose_shared_core");
+
+  return {
+    EVENT_DISPATCH_DELAY_MS: 100,
+    generate_attachment_id: () => "attachment",
+    get_aster_footer: () => "",
+    is_valid_email: core.is_valid_email,
+    recipients_reducer: core.recipients_reducer,
+  };
+});
 
 vi.mock("@/components/compose/send_lock", () => ({
   SEND_LOCK_STALL_MS: 60_000,

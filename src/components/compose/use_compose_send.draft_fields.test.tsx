@@ -55,7 +55,10 @@ vi.mock("@/contexts/auth_context", () => ({
 vi.mock("@/hooks/use_plan_limits", () => ({
   use_plan_limits: () => ({ limits: {}, is_feature_locked: () => false }),
 }));
-vi.mock("@/components/toast/simple_toast", () => ({ show_toast: mocks.toast }));
+vi.mock("@/components/toast/simple_toast", () => ({
+  TOAST_DURATION_DEFAULT_MS: 5_000,
+  show_toast: mocks.toast,
+}));
 vi.mock("@/services/contacts_auto_save", () => ({
   auto_save_recipients_to_contacts: vi.fn(),
 }));
