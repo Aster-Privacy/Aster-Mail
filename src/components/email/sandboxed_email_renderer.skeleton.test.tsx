@@ -27,6 +27,7 @@ vi.mock("@/contexts/theme_context", () => ({
 }));
 
 vi.mock("@/contexts/preferences_context", () => ({
+  use_preferences_optional: () => null,
   use_preferences: () => ({
     preferences: {
       font_size_scale: 14,
