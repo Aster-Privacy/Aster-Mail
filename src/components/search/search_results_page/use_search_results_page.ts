@@ -47,6 +47,7 @@ import { use_preferences } from "@/contexts/preferences_context";
 import { use_date_format } from "@/hooks/use_date_format";
 import { use_i18n } from "@/lib/i18n/context";
 import { resolve_effective_page_size } from "@/lib/inbox_page_size";
+import { with_not_spam_notice } from "@/lib/not_spam_notice";
 import { use_shift_key_ref } from "@/lib/use_shift_range_select";
 import { type ListToggleOptions } from "@/lib/list_click_selection";
 import { use_split_pane } from "@/components/email/inbox/use_split_pane";
@@ -578,6 +579,7 @@ export function use_search_results_page(props: SearchResultsPageProps) {
 
         if (bin_groups.size > 0) {
           let failed = false;
+          let moved_from_spam = false;
 
           for (const [source, emails] of bin_groups) {
             const result = await move_out_of_bin({
@@ -590,9 +592,19 @@ export function use_search_results_page(props: SearchResultsPageProps) {
             if (result.failed.length > 0 || result.filing_failed) {
               failed = true;
             }
+            if (source === "spam" && result.moved.length > 0) {
+              moved_from_spam = true;
+            }
           }
           if (failed) {
-            show_toast(t("common.failed_to_update"), "error");
+            const message = t("common.failed_to_update");
+
+            show_toast(
+              moved_from_spam ? with_not_spam_notice(t, message) : message,
+              "error",
+            );
+          } else if (moved_from_spam) {
+            show_toast(t("mail.not_spam_reports_domains"), "info");
           }
           emit_mail_changed();
           invalidate_mail_stats();

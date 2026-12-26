@@ -197,6 +197,30 @@ describe("received PGP mail in a thread", () => {
     expect((await group_message(true, false)).e2e_verified).toBe(true);
   });
 
+  it("notes an encrypted body whether or not its signature is verified", async () => {
+    for (const open_message of [thread_message, group_message]) {
+      for (const verified of [false, true]) {
+        clear_thread_decrypt_cache();
+        const message = await open_message(verified, false);
+
+        expect(message.e2e_verified).toBe(verified);
+        expect(message.body_was_encrypted).toBe(true);
+      }
+    }
+  });
+
+  it("notes nothing for a body that arrived as regular text", async () => {
+    envelope_mocks.decrypt_mail_envelope.mockImplementation(async () => ({
+      ...pgp_envelope(),
+      body_text: "See you at noon.",
+    }));
+
+    for (const open_message of [thread_message, group_message]) {
+      clear_thread_decrypt_cache();
+      expect((await open_message(false)).body_was_encrypted).toBeFalsy();
+    }
+  });
+
   it.each([
     ["a thread", thread_message],
     ["a grouped conversation", group_message],

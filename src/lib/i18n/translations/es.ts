@@ -4039,19 +4039,19 @@ export const es = {
     fam_org_filters_heading: "Filtros de toda la organización",
     fam_org_filters_info_title: "Filtros de toda la organización",
     fam_org_filters_info_desc:
-      "Reglas que se ejecutan automáticamente sobre el correo entrante de cada miembro de la familia. Úsalas para bloquear remitentes, archivar, etiquetar o redirigir mensajes en todas las cuentas a la vez.",
+      "Reglas para el correo entrante de tu familia. Aster Mail guarda estas reglas, pero no las aplica a los mensajes.",
     fam_org_filters_new: "Nuevo filtro",
     fam_org_filters_subtitle:
-      "Los filtros se aplican a las bandejas de todos los miembros de la familia en toda la organización.",
+      "Aster Mail guarda estos filtros, pero no los aplica a los mensajes.",
     fam_org_filters_modal_title: "Nuevo filtro de toda la organización",
     fam_org_filters_modal_desc:
-      "Se aplica automáticamente a las bandejas de todos los miembros de la familia.",
+      "Aster Mail guarda este filtro, pero no lo aplica a los mensajes.",
     fam_org_filters_name_label: "Nombre del filtro",
     fam_org_filters_name_placeholder: "p. ej. Bloquear dominio de spam",
     fam_org_filters_condition_label: "Condición",
     fam_org_filters_condition_info_title: "Condición",
     fam_org_filters_condition_info_desc:
-      "Elige qué parte de un correo entrante coincidir (remitente, destinatario, asunto, dominio o IP del remitente) y el valor a buscar. El correo que coincida activa la acción de abajo.",
+      "Elige qué parte de un correo entrante coincidir (remitente, destinatario, asunto, dominio o IP del remitente) y el valor a buscar. Aster Mail guarda este filtro, pero no lo aplica a los mensajes.",
     fam_org_filters_field_from_option: "Remitente (de)",
     fam_org_filters_field_to_option: "Destinatario (para)",
     fam_org_filters_field_domain_option: "Dominio",
@@ -4061,7 +4061,7 @@ export const es = {
     fam_org_filters_action_label: "Acción",
     fam_org_filters_action_info_title: "Acción",
     fam_org_filters_action_info_desc:
-      "Qué hacer con el correo que coincide con la condición: moverlo a la papelera, bloquear al remitente, archivarlo, etiquetarlo o redirigirlo a otra dirección.",
+      "Qué hacer con el correo que coincide con la condición: moverlo a la papelera, bloquear al remitente, archivarlo, etiquetarlo o redirigirlo a otra dirección. Aster Mail guarda este filtro, pero no lo aplica a los mensajes.",
     fam_org_filters_action_trash_option: "Mover a la papelera",
     fam_org_filters_action_block_option: "Bloquear remitente",
     fam_org_filters_action_archive_option: "Archivar",
@@ -4071,7 +4071,7 @@ export const es = {
     fam_org_filters_create: "Crear filtro",
     fam_org_filters_empty_title: "No hay filtros de toda la organización",
     fam_org_filters_empty_desc:
-      "Crea filtros para aplicar reglas en las bandejas de todos los miembros.",
+      "Aquí aparecen los filtros que guardas para tu plan familiar.",
     fam_org_filters_created: "Filtro creado",
     fam_org_filters_deleted: "Filtro eliminado",
     fam_org_filters_load_failed: "No se pudieron cargar los filtros",
@@ -4164,7 +4164,7 @@ export const es = {
     fam_org_sec_load_failed: "No se pudo cargar la configuración de seguridad",
     fam_org_sec_save_failed: "No se pudieron guardar los cambios",
     fam_org_ret_intro:
-      'Establece límites para eliminar automáticamente mensajes antiguos. Los cambios se guardan automáticamente. Déjalo en blanco para conservarlos para siempre. Se aplica a todos los miembros cuando "Aplicar a todos los miembros" está activado.',
+      "Define cuántos días permanece el correo en la papelera y en el correo no deseado antes de eliminarse de forma permanente. Si dejas un campo en blanco, el plan familiar no fija ningún límite. Los límites solo se aplican cuando «Aplicar a todos los miembros» está activado.",
     fam_org_ret_loading: "Cargando...",
     fam_org_ret_trash: "Papelera",
     fam_org_ret_trash_hint: "Eliminar automáticamente el correo de la papelera",
@@ -4176,27 +4176,27 @@ export const es = {
     fam_org_ret_spam_info:
       "Los mensajes en Spam se purgan tras esta cantidad de días. La mayoría de los proveedores usan 30 por defecto.",
     fam_org_ret_sent: "Enviados",
-    fam_org_ret_sent_hint: "Eliminar automáticamente el correo enviado",
+    fam_org_ret_sent_hint: "Se guarda, pero no se hace cumplir",
     fam_org_ret_sent_info:
-      "Los mensajes en Enviados con más de esta cantidad de días se eliminan. Déjalo en blanco para conservar todo el correo enviado.",
+      "Aster Mail guarda este límite, pero no elimina correo enviado por ello.",
     fam_org_ret_all_mail: "Todo el correo",
-    fam_org_ret_all_mail_hint: "Límite estricto para todos los mensajes",
+    fam_org_ret_all_mail_hint: "Se guarda, pero no se hace cumplir",
     fam_org_ret_all_mail_info:
-      "Un tope estricto en todas las carpetas. Cualquier mensaje con más de esta cantidad de días se elimina, incluida la bandeja de entrada. Úsalo con precaución.",
+      "Aster Mail guarda este límite, pero no elimina ningún correo por ello.",
     fam_org_ret_off: "Desactivado",
     fam_org_ret_days: "días",
     fam_org_ret_enforce: "Aplicar a todos los miembros",
     fam_org_ret_enforce_info_title: "Aplicar a todos los miembros",
     fam_org_ret_enforce_info_desc:
-      "Cuando está activado, estos límites de retención se aplican a todas las cuentas de los miembros y estos no pueden cambiarlos. Cuando está desactivado, los límites solo se aplican a tu propia cuenta.",
+      "Cuando este ajuste está activado, los límites de la papelera y del correo no deseado se aplican a tu cuenta, y Aster Mail pide a los miembros que los acepten. Los límites empiezan 7 días después de que un miembro los acepte. Cuando está desactivado, Aster Mail guarda los límites, pero no los aplica a ninguna cuenta.",
     fam_org_ret_enforce_on_desc:
-      "Se aplica a todos los miembros. Los miembros no pueden anularlo.",
+      "Activado. Los límites de la papelera y del correo no deseado se aplican a tu cuenta y a los miembros que los acepten.",
     fam_org_ret_enforce_off_desc:
-      "Cuando está activado, estos límites se aplican a todas las cuentas de los miembros. Los miembros no pueden anularlos.",
+      "Desactivado. Aster Mail guarda estos límites, pero no los aplica a ninguna cuenta.",
     fam_org_ret_saving: "Guardando...",
     fam_org_ret_confirm_title: "¿Aplicar la retención a todos los miembros?",
     fam_org_ret_confirm_body:
-      "Estos límites de retención se aplicarán a todas las cuentas de esta familia. Los miembros no podrán anularlos, y el correo con más antigüedad que tus límites se eliminará permanentemente de sus cuentas. Esto no se puede deshacer para los mensajes ya eliminados.",
+      "El correo de la papelera y del correo no deseado que supere estos límites se elimina de tu cuenta de forma permanente. Cuando alguien se une a tu plan familiar, Aster Mail le pide que acepte los límites, que empiezan en su cuenta 7 días después. No puedes recuperar el correo eliminado.",
     fam_org_ret_confirm_cancel: "Cancelar",
     fam_org_ret_confirm_action: "Aplicar a todos los miembros",
     fam_org_ret_load_failed: "No se pudo cargar la configuración de retención",
@@ -4204,7 +4204,7 @@ export const es = {
     controlled_by_family_admin: "Controlado por un administrador familiar",
     fam_consent_title: "Se requiere consentimiento de los miembros",
     fam_consent_body:
-      "Este cambio afecta a los datos de todos los miembros de la familia. Se enviará una solicitud de consentimiento a {{count}} miembro(s). El cambio solo surtirá efecto cuando todos los miembros hayan aceptado.",
+      "Este cambio es para todo tu plan familiar. Se enviará una solicitud de consentimiento a {{count}} miembro(s). El cambio solo surtirá efecto cuando todos los miembros hayan aceptado.",
     fam_consent_cancel: "Cancelar",
     fam_consent_send: "Enviar solicitud de consentimiento",
     fam_consent_sent_toast:
@@ -4216,15 +4216,85 @@ export const es = {
     fam_consent_member_decline: "Rechazar",
     fam_consent_member_accepted_toast: "Cambio aceptado",
     fam_consent_member_declined_toast: "Cambio rechazado",
+    family_rule_join:
+      "Este plan familiar elimina de forma permanente los correos antiguos de la papelera y del correo no deseado. Si te unes, aceptas estos límites para tu cuenta.",
+    family_rule_line: "{{name}}: {{value}}",
+    family_rule_not_set: "El plan familiar no establece ningún límite",
+    family_rule_changed:
+      "La regla de eliminación de la familia ha cambiado. Revisa los nuevos límites antes de continuar.",
+    family_rule_claim_title: "Revisa la regla de eliminación de la familia",
+    family_rule_claim_body:
+      "Este plan familiar elimina de forma permanente los correos antiguos de la papelera y del correo no deseado. Si continúas, aceptas estos límites para tu cuenta nueva.",
+    family_rule_claim_accept: "Aceptar y continuar",
+    fam_rule_question_title: "Regla de eliminación de tu plan familiar",
+    fam_rule_question_body:
+      "El administrador de tu familia estableció límites para el correo de la papelera y del correo no deseado. Si aceptas, el correo que supere estos límites se elimina de tu cuenta de forma permanente a partir de 7 días después de que aceptes. Esto incluye el correo que ya tienes.",
+    fam_rule_question_earlier:
+      "Los límites que aceptaste antes se aplican hasta 7 días después de que aceptes los nuevos.",
+    fam_rule_question_decline:
+      "Si rechazas la regla, solo se aplican tus propios límites. Pueden ser más cortos que los de la familia y, en ese caso, los correos se eliminan antes.",
+    fam_rule_accepted_toast: "Regla de eliminación aceptada",
+    fam_rule_declined_toast:
+      "Regla de eliminación rechazada. Se aplican tus propios límites.",
+    fam_rule_wait_title: "La regla de eliminación empieza el {{date}}",
+    fam_rule_wait_body:
+      "Aceptaste estos límites. A partir del {{date}}, el correo antiguo de la papelera y del correo no deseado se elimina de tu cuenta de forma permanente según esta regla.",
+    fam_rule_wait_note:
+      "Si cancelas, esta regla no empieza y se mantienen los límites que se aplican hoy a tu cuenta. Pueden ser más cortos que los límites de la familia y, en ese caso, el correo se elimina antes.",
+    fam_rule_decline_waiting:
+      "Si rechazas, la regla que aceptaste antes no empieza y se mantienen los límites que se aplican hoy a tu cuenta. Pueden ser más cortos que los límites de la familia y, en ese caso, el correo se elimina antes.",
+    fam_rule_wait_cancel: "Cancelar regla",
+    fam_rule_canceled_toast: "Regla de eliminación cancelada",
+    fam_rule_decline_keeps:
+      "Si rechazas, se mantienen los límites que aceptaste antes.",
+    fam_rule_decline_legacy:
+      "Tu cuenta ya sigue los límites del plan familiar. Si rechazas, se aplican tus propios límites. Pueden ser más cortos que los de la familia y, en ese caso, el correo se elimina antes.",
+    fam_rule_declined_earlier_toast:
+      "Regla de eliminación rechazada. Se mantienen los límites que aceptaste antes.",
+    fam_consent_retention_warning:
+      "Si se aplica este cambio, el correo de la papelera y del correo no deseado que supere los nuevos límites se elimina de tu cuenta de forma permanente, incluido el correo que ya tienes. La eliminación empieza 7 días después de que se aplique el cambio.",
+    fam_consent_retention_binds:
+      "Si se aplica este cambio, los límites de la familia para la papelera y el correo no deseado se aplican a tu cuenta, aunque los hayas rechazado antes. El correo que supere esos límites se elimina entonces de tu cuenta de forma permanente.",
+    fam_consent_not_enforced:
+      "{{name}}: este ajuste se guarda, pero Aster Mail no lo hace cumplir.",
+    fam_consent_filter_not_enforced:
+      "Este filtro se guarda, pero Aster Mail no lo aplica al correo entrante.",
+    fam_consent_unknown_title: "Cambio solicitado en tu plan familiar",
+    fam_consent_unreadable:
+      "Aster Mail no puede mostrar los detalles de este cambio, así que no puedes aceptarlo. Puedes rechazarlo.",
+    fam_consent_filter_type: "Tipo",
+    fam_consent_filter_allow: "Permitir",
+    fam_consent_filter_scope: "Se aplica a",
+    fam_consent_filter_scope_all: "Toda la familia",
+    fam_consent_filter_scope_members: "Solo miembros",
+    fam_consent_answer_failed:
+      "No se ha podido guardar tu respuesta. Inténtalo de nuevo.",
+    fam_consent_change: "{{name}}: de {{old}} a {{new}}",
+    fam_consent_note: "Nota del administrador: {{note}}",
+    fam_consent_withdrawn:
+      "Esta solicitud se ha retirado. No tienes que responder.",
+    fam_consent_changed:
+      "Esta solicitud ha cambiado. Revísala y responde de nuevo.",
+    fam_consent_gone: "Esta solicitud ya se ha resuelto o ha caducado.",
+    fam_consent_imap: "Acceso por IMAP y SMTP",
+    fam_consent_forwarding: "Bloquear el reenvío a direcciones externas",
+    fam_ret_member_answers:
+      "Respuestas de los miembros: {{accepted}} aceptadas, {{waiting}} pendientes, {{declined}} rechazadas",
+    fam_ret_save_withdraws:
+      "Al guardar un cambio aquí, se retira cualquier solicitud de consentimiento abierta sobre estos límites.",
+    fam_org_event_consent_request_cancelled:
+      "Solicitud de consentimiento retirada",
+    fam_org_activity_consent_request_cancelled:
+      "Se ha retirado una solicitud de consentimiento tras una acción de {{actor}}",
     fam_ret_unsaved_consent:
       "Los cambios requieren el consentimiento de los miembros antes de guardar",
     fam_ret_request_consent: "Solicitar consentimiento",
     fam_consent_retention_desc:
       "Actualizar la política de retención de datos que afecta a todas las cuentas de miembros",
     fam_consent_filter_create_desc:
-      "Añadir una regla de filtro de toda la organización a todas las bandejas de entrada de los miembros",
+      "Añadir una regla de filtro para todos los miembros de la organización",
     fam_consent_filter_enable_desc:
-      "Activar una regla de filtro de toda la organización en todas las bandejas de entrada de los miembros",
+      "Activar una regla de filtro para todos los miembros de la organización",
     fam_consent_security_desc:
       "Actualizar la política de seguridad que afecta a todas las cuentas de miembros",
     fam_org_member_storage_updated: "Almacenamiento actualizado",
@@ -10218,8 +10288,6 @@ export const es = {
     oauth_setting_up_folders: "Configurando carpetas...",
     oldest_first: "Más antiguos primero",
     or_pay_with_card: "O pagar con tarjeta",
-    password_breach_warning:
-      "Esta contraseña ha aparecido en una filtración de datos conocida. Para mantener tu cuenta segura, elige otra contraseña.",
     finish_plan_setup_title: "Termina de configurar tu plan {{plan}}",
     finish_plan_setup_message:
       "Cerraste el pago antes de completarlo. Tu cuenta sigue en el plan gratuito hasta que termines.",
@@ -10924,9 +10992,9 @@ export const es = {
     export_complete_skipped_attachments_other:
       "No se pudieron descifrar {{count}} archivos adjuntos y quedaron fuera de este archivo.",
     fam_consent_body_one:
-      "Este cambio afecta a los datos de todos los miembros de la familia. Aster envía una solicitud de consentimiento a {{count}} miembro. El cambio solo se aplica cuando todos los miembros lo aceptan.",
+      "Este cambio es para todo tu plan familiar. Aster envía una solicitud de consentimiento a {{count}} miembro. El cambio solo se aplica cuando todos los miembros lo aceptan.",
     fam_consent_body_other:
-      "Este cambio afecta a los datos de todos los miembros de la familia. Aster envía una solicitud de consentimiento a {{count}} miembros. El cambio solo se aplica cuando todos los miembros lo aceptan.",
+      "Este cambio es para todo tu plan familiar. Aster envía una solicitud de consentimiento a {{count}} miembros. El cambio solo se aplica cuando todos los miembros lo aceptan.",
     purge_confirm_message_one:
       "Esto elimina permanentemente {{count}} correo importado de {{email}}. No se puede deshacer.",
     purge_confirm_message_other:
@@ -11324,6 +11392,8 @@ export const es = {
     empty_spam: "Vaciar spam",
     report_phishing: "Reportar phishing",
     not_spam: "No es spam",
+    not_spam_reports_domains:
+      "Esto informa a Aster del dominio del remitente, de los dominios de los enlaces del mensaje y de un hash de la dirección del remitente.",
     pending_send_failed: "No se pudo enviar este mensaje.",
     pending_send_offline:
       "Esperando conexión. Este mensaje se enviará cuando vuelvas a conectarte.",
@@ -13041,8 +13111,6 @@ export const es = {
     username_check_rate_limited:
       "Has comprobado demasiadas direcciones. Inténtalo de nuevo más tarde.",
     username_in_use: "Este nombre de usuario ya está en uso. Prueba con otro.",
-    password_breach_warning:
-      "Esta contraseña ha aparecido en una filtración de datos. Considera usar otra.",
     verification_success_desc:
       "Tu dirección de correo fue verificada exitosamente.",
     verification_success_title: "Correo verificado",
@@ -14075,6 +14143,8 @@ export const es = {
     reply_sending: "Enviando...",
     reply_sent: "Tu respuesta ha sido enviada.",
     reply_failed: "No se pudo enviar tu respuesta. Inténtalo de nuevo.",
+    reply_not_encrypted_notice:
+      "Esta respuesta no está cifrada de extremo a extremo. No incluyas contraseñas ni otra información privada.",
     reply_limit_reached: "Este mensaje ha alcanzado su límite de respuestas.",
     delete_button: "Eliminar mensaje",
     delete_confirm_prompt:

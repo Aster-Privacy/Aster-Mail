@@ -39,6 +39,8 @@ import {
   get_data_retention,
   update_data_retention,
   type DataRetentionPolicy,
+  type DataRetentionState,
+  type RetentionAnswers,
 } from "@/services/api/family_org";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
@@ -55,6 +57,16 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert_dialog";
 
+function policy_only(state: DataRetentionState): DataRetentionPolicy {
+  return {
+    trash_retention_days: state.trash_retention_days,
+    spam_retention_days: state.spam_retention_days,
+    sent_retention_days: state.sent_retention_days,
+    all_mail_retention_days: state.all_mail_retention_days,
+    enforce_on_members: state.enforce_on_members,
+  };
+}
+
 const MIN_RETENTION_DAYS = 1;
 const MAX_RETENTION_DAYS = 3650;
 
@@ -63,14 +75,17 @@ export function RetentionContent({
   initial_retention,
 }: {
   other_member_count: number;
-  initial_retention?: DataRetentionPolicy | null;
+  initial_retention?: DataRetentionState | null;
 }) {
   const { t } = use_i18n();
   const [policy, set_policy] = useState<DataRetentionPolicy | null>(
-    initial_retention ?? null,
+    initial_retention ? policy_only(initial_retention) : null,
+  );
+  const [answers, set_answers] = useState<RetentionAnswers | null>(
+    initial_retention?.member_answers ?? null,
   );
   const [server_policy, set_server_policy] =
-    useState<DataRetentionPolicy | null>(initial_retention ?? null);
+    useState<DataRetentionPolicy | null>(policy);
   const [saving, set_saving] = useState(false);
   const [load_failed, set_load_failed] = useState(false);
   const [confirm_enforce, set_confirm_enforce] = useState(false);
@@ -92,8 +107,11 @@ export function RetentionContent({
     return get_data_retention()
       .then((r) => {
         if (r.data) {
-          set_policy(r.data);
-          set_server_policy(r.data);
+          const loaded = policy_only(r.data);
+
+          set_policy(loaded);
+          set_server_policy(loaded);
+          set_answers(r.data.member_answers ?? null);
         } else {
           fall_back();
         }
@@ -114,8 +132,12 @@ export function RetentionContent({
         const r = await update_data_retention(next);
 
         if (r.data) {
-          set_policy(r.data);
-          set_server_policy(r.data);
+          const saved = policy_only(r.data);
+
+          set_policy(saved);
+          set_server_policy(saved);
+          if (r.data.member_answers !== undefined || !saved.enforce_on_members)
+            set_answers(r.data.member_answers ?? null);
           set_consent_sent_payload(null);
         } else {
           if (server_policy) set_policy(server_policy);
@@ -306,6 +328,20 @@ export function RetentionContent({
           }}
         />
       </Island>
+      {other_member_count > 0 && (
+        <p className="ms-1 text-[12.5px] text-txt-muted">
+          {t("settings.fam_ret_save_withdraws")}
+        </p>
+      )}
+      {answers && server_policy?.enforce_on_members && (
+        <p className="ms-1 text-[12.5px] text-txt-muted">
+          {t("settings.fam_ret_member_answers", {
+            accepted: answers.accepted,
+            waiting: answers.waiting,
+            declined: answers.declined,
+          })}
+        </p>
+      )}
       {consent_sent_payload ? (
         <BillingNotice title={t("settings.fam_consent_sent_toast")} />
       ) : has_enforce_draft ? (

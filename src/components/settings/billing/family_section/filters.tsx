@@ -42,6 +42,7 @@ import {
   family_row_icon,
 } from "./family_ui";
 
+import { BillingSectionLabel } from "@/components/settings/billing/billing_layout";
 import { submit_on_enter } from "@/lib/commit_on_enter";
 import { Input } from "@/components/ui/input";
 import { InfoPopover } from "@/components/ui/info_popover";
@@ -59,11 +60,8 @@ import {
   update_org_filter,
   delete_org_filter,
   create_consent_request,
-  list_member_consent_requests,
-  respond_consent_request,
   type OrgFilter,
   type ConsentKind,
-  type MemberConsentRequest,
 } from "@/services/api/family_org";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
@@ -84,11 +82,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert_dialog";
-import {
-  BillingNotice,
-  BillingSectionLabel,
-} from "@/components/settings/billing/billing_layout";
-import { ignore_error } from "@/lib/ignore_error";
 
 export const FILTER_FIELD_COLORS: Record<string, string> = {
   from: "var(--accent-color)",
@@ -285,100 +278,6 @@ export function ConsentGateDialog({
   );
 }
 
-export function MemberConsentPanel() {
-  const { t } = use_i18n();
-  const [requests, set_requests] = useState<MemberConsentRequest[]>([]);
-  const [responding, set_responding] = useState<string | null>(null);
-  const [load_failed, set_load_failed] = useState(false);
-
-  const load_requests = useCallback(() => {
-    set_load_failed(false);
-    list_member_consent_requests()
-      .then((r) => {
-        if (r.data) set_requests(r.data.filter((req) => !req.responded));
-        else set_load_failed(true);
-      })
-      .catch((caught) => {
-        set_load_failed(true);
-        ignore_error(
-          "components/settings/billing/family_section/filters:MemberConsentPanel",
-          caught,
-        );
-      });
-  }, []);
-
-  useEffect(() => {
-    load_requests();
-  }, [load_requests]);
-
-  const respond = async (id: string, accepted: boolean) => {
-    set_responding(id);
-    try {
-      const r = await respond_consent_request(id, accepted);
-
-      if (!r.error) {
-        set_requests((prev) => prev.filter((req) => req.id !== id));
-        show_toast(
-          accepted
-            ? t("settings.fam_consent_member_accepted_toast")
-            : t("settings.fam_consent_member_declined_toast"),
-          "success",
-        );
-      } else {
-        show_toast(t("settings.fam_consent_send_failed"), "error");
-      }
-    } catch {
-      show_toast(t("settings.fam_consent_send_failed"), "error");
-    } finally {
-      set_responding(null);
-    }
-  };
-
-  if (requests.length === 0) {
-    if (load_failed) return <FamilyLoadFailed on_retry={load_requests} />;
-
-    return null;
-  }
-
-  return (
-    <div className="flex flex-col gap-2">
-      <BillingSectionLabel>
-        {t("settings.fam_consent_member_title")}
-      </BillingSectionLabel>
-      {requests.map((req) => (
-        <BillingNotice
-          key={req.id}
-          body={t("settings.fam_consent_member_from", {
-            name: req.admin_username,
-          })}
-          icon={ExclamationTriangleIcon}
-          title={req.description}
-          tone="warning"
-        >
-          <PillButton
-            disabled={responding === req.id}
-            leading={responding === req.id ? <ButtonSpinner /> : undefined}
-            size="sm"
-            type="button"
-            onClick={() => respond(req.id, true)}
-          >
-            {t("settings.fam_consent_member_accept")}
-          </PillButton>
-          <PillButton
-            disabled={responding === req.id}
-            size="sm"
-            type="button"
-            variant="tonal"
-            onClick={() => respond(req.id, false)}
-          >
-            {t("settings.fam_consent_member_decline")}
-          </PillButton>
-        </BillingNotice>
-      ))}
-    </div>
-  );
-}
-
 export function FiltersContent({
   other_member_count,
   initial_filters,
@@ -472,7 +371,7 @@ export function FiltersContent({
   const toggle_f = async (f: OrgFilter) => {
     if (!f.is_enabled && other_member_count > 0) {
       set_consent_kind("filter_enable");
-      set_consent_payload({ id: f.id, is_enabled: true });
+      set_consent_payload({ filter_id: f.id, is_enabled: true });
       set_consent_open(true);
 
       return;

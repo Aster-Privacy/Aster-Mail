@@ -21,6 +21,10 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import {
+  asks_the_same,
+  has_known_ending,
+} from "@/components/family/invitation_text";
+import {
   accept_family_invitation,
   decline_family_invitation,
   list_family_invitations,
@@ -43,6 +47,7 @@ export type FamilyInvitationOutcome =
   | "joined"
   | "declined"
   | "needs_confirmation"
+  | "rule_changed"
   | "changed"
   | "failed"
   | "ignored";
@@ -188,6 +193,31 @@ function get_snapshot(): FamilyInvitationsSnapshot {
   return snapshot;
 }
 
+async function accept_without_plan(
+  id: string,
+  accepted_rule_version: number | undefined,
+  shown_key: [string?],
+): Promise<{ data?: unknown; server_code?: string }> {
+  const account_id = snapshot.account_id;
+  const latest = await list_family_invitations();
+  const invitations = latest.data?.invitations;
+
+  if (!Array.isArray(invitations) || snapshot.account_id !== account_id) {
+    return {};
+  }
+
+  if (invitations.find((item) => item.id === id)?.replaces_plan) {
+    return { server_code: "FAMILY_CONFIRMATION_REQUIRED" };
+  }
+
+  return accept_family_invitation(
+    id,
+    true,
+    accepted_rule_version,
+    ...shown_key,
+  );
+}
+
 async function respond(
   id: string,
   send: () => Promise<{ data?: unknown; server_code?: string }>,
@@ -197,6 +227,8 @@ async function respond(
   const account_id = snapshot.account_id;
 
   if (!account_id || snapshot.busy_id !== null) return "ignored";
+
+  const shown = snapshot.invitations.find((item) => item.id === id);
 
   publish({ busy_id: id });
 
@@ -222,9 +254,19 @@ async function respond(
 
   await load_family_invitations();
 
-  return response?.server_code === "FAMILY_CONFIRMATION_REQUIRED"
-    ? "needs_confirmation"
-    : "changed";
+  if (response?.server_code === "FAMILY_RULE_CHANGED") return "rule_changed";
+
+  if (response?.server_code !== "FAMILY_CONFIRMATION_REQUIRED") {
+    return "changed";
+  }
+
+  const latest = snapshot.invitations.find((item) => item.id === id);
+
+  if (latest?.state !== "ready") return "changed";
+
+  return (shown && asks_the_same(shown, latest)) || !has_known_ending(latest)
+    ? "failed"
+    : "needs_confirmation";
 }
 
 export function use_family_invitations(account_id: string | null) {
@@ -233,13 +275,31 @@ export function use_family_invitations(account_id: string | null) {
   useEffect(() => select_account(account_id), [account_id]);
 
   const accept = useCallback(
-    (id: string, confirmed: boolean) =>
-      respond(
+    (
+      id: string,
+      confirmed: boolean,
+      accepted_rule_version?: number,
+      must_have_no_plan = false,
+      ending_plans_key?: string | null,
+    ) => {
+      const shown_key: [string?] =
+        typeof ending_plans_key === "string" ? [ending_plans_key] : [];
+
+      return respond(
         id,
-        () => accept_family_invitation(id, confirmed),
+        () =>
+          must_have_no_plan
+            ? accept_without_plan(id, accepted_rule_version, shown_key)
+            : accept_family_invitation(
+                id,
+                confirmed,
+                accepted_rule_version,
+                ...shown_key,
+              ),
         "joined",
         "FAMILY_ALREADY_MEMBER",
-      ),
+      );
+    },
     [],
   );
 

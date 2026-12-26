@@ -65,7 +65,6 @@ import { TotpDisableModal } from "@/components/settings/totp_disable_modal";
 import { RegenerateBackupCodesModal } from "@/components/settings/regenerate_backup_codes_modal";
 import { DeleteAccountModal } from "@/components/modals/delete_account_modal";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
-import { check_password_breach } from "@/services/breach_check";
 import { UpgradeGate } from "@/components/common/upgrade_gate";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { use_guard_status } from "@/hooks/use_guard_status";
@@ -113,7 +112,6 @@ export function SecuritySection({
   const [pw_error, set_pw_error] = useState("");
   const [pw_success, set_pw_success] = useState(false);
   const [pw_unreadable_notice, set_pw_unreadable_notice] = useState("");
-  const [pw_breach_warning, set_pw_breach_warning] = useState(false);
   const [logout_others_loading, set_logout_others_loading] = useState(false);
   const [logout_others_result, set_logout_others_result] = useState<{
     success: boolean;
@@ -716,17 +714,9 @@ export function SecuritySection({
                   status={pw_error ? "error" : "default"}
                   type={show_new_pw ? "text" : "password"}
                   value={new_password}
-                  onBlur={async () => {
-                    if (new_password.length >= 8) {
-                      const result = await check_password_breach(new_password);
-
-                      set_pw_breach_warning(result.is_breached);
-                    }
-                  }}
-                  onChange={(e) => {
-                    set_new_password(clamp_password(e.target.value));
-                    set_pw_breach_warning(false);
-                  }}
+                  onChange={(e) =>
+                    set_new_password(clamp_password(e.target.value))
+                  }
                 />
                 <button
                   aria-label={
@@ -745,14 +735,6 @@ export function SecuritySection({
                   )}
                 </button>
               </div>
-              {pw_breach_warning && (
-                <p
-                  className="text-sm"
-                  style={{ color: "var(--color-warning, #f59e0b)" }}
-                >
-                  {t("settings.password_breach_warning")}
-                </p>
-              )}
               <Input
                 autoComplete="new-password"
                 className="w-full"
@@ -810,7 +792,6 @@ export function SecuritySection({
                     set_confirm_password("");
                     set_pw_totp_code("");
                     set_pw_error("");
-                    set_pw_breach_warning(false);
                   }}
                 >
                   {t("common.cancel")}

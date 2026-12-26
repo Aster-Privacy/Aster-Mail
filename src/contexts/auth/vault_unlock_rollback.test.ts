@@ -80,11 +80,6 @@ vi.mock("@/services/crypto/encrypted_storage", async (import_original) => ({
   rewrap_legacy_entries: vi.fn(async () => undefined),
 }));
 
-vi.mock("@/services/api/account", async (import_original) => ({
-  ...(await import_original<typeof import("@/services/api/account")>()),
-  backfill_password_strength_tier: vi.fn(async () => undefined),
-}));
-
 import { decrypt_vault_with_lock } from "./vault_decryption";
 
 import { pin_vault_generation } from "@/services/crypto/vault_generation";

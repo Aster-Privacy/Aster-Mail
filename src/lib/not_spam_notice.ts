@@ -18,9 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { TranslationKey } from "@/lib/i18n/types";
 
-export async function check_password_breach(
-  _password: string,
-): Promise<{ is_breached: boolean; breach_count: number }> {
-  return { is_breached: false, breach_count: 0 };
+export function with_not_spam_notice(
+  t: (key: TranslationKey) => string,
+  message: string,
+): string {
+  return `${message} - ${t("mail.not_spam_reports_domains")}`;
 }

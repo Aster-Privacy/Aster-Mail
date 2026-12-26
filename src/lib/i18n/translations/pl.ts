@@ -4199,19 +4199,19 @@ export const pl = {
     fam_org_filters_heading: "Filtry obejmujące całą organizację",
     fam_org_filters_info_title: "Filtry obejmujące całą organizację",
     fam_org_filters_info_desc:
-      "Reguły uruchamiane automatycznie na przychodzącej poczcie każdego członka rodziny. Używaj ich, aby blokować nadawców, archiwizować, oznaczać lub przekierowywać wiadomości we wszystkich kontach naraz.",
+      "Reguły dla poczty przychodzącej Twojej rodziny. Aster Mail zapisuje te reguły, ale nie stosuje ich do wiadomości.",
     fam_org_filters_new: "Nowy filtr",
     fam_org_filters_subtitle:
-      "Filtry mają zastosowanie do skrzynek wszystkich członków rodziny w całej organizacji.",
+      "Aster Mail zapisuje te filtry, ale nie stosuje ich do wiadomości.",
     fam_org_filters_modal_title: "Nowy filtr obejmujący całą organizację",
     fam_org_filters_modal_desc:
-      "Stosuje się automatycznie do skrzynek wszystkich członków rodziny.",
+      "Aster Mail zapisuje ten filtr, ale nie stosuje go do wiadomości.",
     fam_org_filters_name_label: "Nazwa filtra",
     fam_org_filters_name_placeholder: "np. Blokuj domenę spamu",
     fam_org_filters_condition_label: "Warunek",
     fam_org_filters_condition_info_title: "Warunek",
     fam_org_filters_condition_info_desc:
-      "Wybierz, którą część przychodzącej wiadomości dopasować (nadawca, odbiorca, temat, domena lub adres IP nadawcy) oraz wartość, której szukać. Poczta, która pasuje, wyzwala poniższe działanie.",
+      "Wybierz, którą część przychodzącej wiadomości dopasować (nadawca, odbiorca, temat, domena lub adres IP nadawcy) oraz wartość, której szukać. Aster Mail zapisuje ten filtr, ale nie stosuje go do wiadomości.",
     fam_org_filters_field_from_option: "Nadawca (od)",
     fam_org_filters_field_to_option: "Odbiorca (do)",
     fam_org_filters_field_domain_option: "Domena",
@@ -4221,7 +4221,7 @@ export const pl = {
     fam_org_filters_action_label: "Działanie",
     fam_org_filters_action_info_title: "Działanie",
     fam_org_filters_action_info_desc:
-      "Co zrobić z pocztą pasującą do warunku: przenieść ją do Kosza, zablokować nadawcę, zarchiwizować, oznaczyć lub przekierować na inny adres.",
+      "Co zrobić z pocztą pasującą do warunku: przenieść ją do Kosza, zablokować nadawcę, zarchiwizować, oznaczyć lub przekierować na inny adres. Aster Mail zapisuje ten filtr, ale nie stosuje go do wiadomości.",
     fam_org_filters_action_trash_option: "Przenieś do Kosza",
     fam_org_filters_action_block_option: "Zablokuj nadawcę",
     fam_org_filters_action_archive_option: "Archiwizuj",
@@ -4231,7 +4231,7 @@ export const pl = {
     fam_org_filters_create: "Utwórz filtr",
     fam_org_filters_empty_title: "Brak filtrów obejmujących całą organizację",
     fam_org_filters_empty_desc:
-      "Utwórz filtry, aby stosować reguły we wszystkich skrzynkach członków.",
+      "Tutaj pojawiają się filtry zapisane dla Twojego planu rodzinnego.",
     fam_org_filters_created: "Utworzono filtr",
     fam_org_filters_deleted: "Usunięto filtr",
     fam_org_filters_load_failed: "Nie udało się załadować filtrów",
@@ -4321,7 +4321,7 @@ export const pl = {
     fam_org_sec_load_failed: "Nie udało się załadować ustawień bezpieczeństwa",
     fam_org_sec_save_failed: "Nie udało się zapisać zmian",
     fam_org_ret_intro:
-      'Ustaw limity, aby automatycznie usuwać stare wiadomości. Zmiany zapisują się automatycznie. Pozostaw puste, aby zachować na zawsze. Dotyczy wszystkich członków, gdy opcja "Wymuszaj na wszystkich członkach" jest włączona.',
+      "Ustaw, ile dni wiadomości pozostają w Koszu i Spamie, zanim zostaną trwale usunięte. Jeśli zostawisz puste pole, plan rodzinny nie ustawia limitu. Limity obowiązują tylko wtedy, gdy opcja „Wymuszaj na wszystkich członkach” jest włączona.",
     fam_org_ret_loading: "Ładowanie...",
     fam_org_ret_trash: "Kosz",
     fam_org_ret_trash_hint: "Automatycznie usuwaj pocztę z kosza",
@@ -4332,28 +4332,28 @@ export const pl = {
     fam_org_ret_spam_info:
       "Wiadomości w folderze Spam są usuwane po podanej liczbie dni. Większość dostawców domyślnie ustawia 30.",
     fam_org_ret_sent: "Wysłane",
-    fam_org_ret_sent_hint: "Automatycznie usuwaj wysłaną pocztę",
+    fam_org_ret_sent_hint: "Zapisywane, ale nieegzekwowane",
     fam_org_ret_sent_info:
-      "Wiadomości w folderze Wysłane starsze niż podana liczba dni są usuwane. Pozostaw puste, aby zachować całą wysłaną pocztę.",
+      "Aster Mail zapisuje ten limit, ale nie usuwa z jego powodu wysłanych wiadomości.",
     fam_org_ret_all_mail: "Cała poczta",
-    fam_org_ret_all_mail_hint: "Twardy limit dla wszystkich wiadomości",
+    fam_org_ret_all_mail_hint: "Zapisywane, ale nieegzekwowane",
     fam_org_ret_all_mail_info:
-      "Twardy limit obejmujący każdy folder. Każda wiadomość starsza niż podana liczba dni jest usuwana, łącznie ze skrzynką odbiorczą. Używaj ostrożnie.",
+      "Aster Mail zapisuje ten limit, ale nie usuwa z jego powodu żadnych wiadomości.",
     fam_org_ret_off: "Wyłączone",
     fam_org_ret_days: "dni",
     fam_org_ret_enforce: "Wymuszaj na wszystkich członkach",
     fam_org_ret_enforce_info_title: "Wymuszaj na wszystkich członkach",
     fam_org_ret_enforce_info_desc:
-      "Po włączeniu te limity przechowywania są stosowane do każdego konta członka i członkowie nie mogą ich zmieniać. Po wyłączeniu limity dotyczą tylko Twojego konta.",
+      "Gdy to ustawienie jest włączone, limity Kosza i Spamu obowiązują na Twoim koncie, a Aster Mail prosi członków o ich zaakceptowanie. Limity zaczynają obowiązywać 7 dni po zaakceptowaniu ich przez członka. Gdy jest wyłączone, Aster Mail zapisuje limity, ale nie stosuje ich na żadnym koncie.",
     fam_org_ret_enforce_on_desc:
-      "Wymuszane na wszystkich członkach. Członkowie nie mogą tego zmienić.",
+      "Włączone. Limity Kosza i Spamu obowiązują na Twoim koncie i u członków, którzy je zaakceptują.",
     fam_org_ret_enforce_off_desc:
-      "Po włączeniu te limity dotyczą wszystkich kont członków. Członkowie nie mogą ich zmienić.",
+      "Wyłączone. Aster Mail zapisuje te limity, ale nie stosuje ich na żadnym koncie.",
     fam_org_ret_saving: "Zapisywanie...",
     fam_org_ret_confirm_title:
       "Wymusić przechowywanie na wszystkich członkach?",
     fam_org_ret_confirm_body:
-      "Te limity przechowywania zostaną zastosowane do każdego konta w tej rodzinie. Członkowie nie będą mogli ich zmienić, a poczta starsza niż Twoje limity zostanie trwale usunięta z ich kont. Tej operacji nie można cofnąć dla już usuniętych wiadomości.",
+      "Wiadomości w Koszu i Spamie starsze niż te limity są trwale usuwane z Twojego konta. Gdy ktoś dołącza do Twojego planu rodzinnego, Aster Mail prosi tę osobę o zaakceptowanie limitów, które zaczynają obowiązywać na jej koncie 7 dni później. Usuniętych wiadomości nie można odzyskać.",
     fam_org_ret_confirm_cancel: "Anuluj",
     fam_org_ret_confirm_action: "Wymuszaj na wszystkich członkach",
     fam_org_ret_load_failed: "Nie udało się załadować ustawień przechowywania",
@@ -4361,7 +4361,7 @@ export const pl = {
     controlled_by_family_admin: "Kontrolowane przez administratora rodziny",
     fam_consent_title: "Wymagana zgoda członków",
     fam_consent_body:
-      "Ta zmiana dotyczy danych wszystkich członków rodziny. Prośba o zgodę zostanie wysłana do {{count}} członka(-ów). Zmiana wejdzie w życie dopiero po zaakceptowaniu przez wszystkich członków.",
+      "Ta zmiana dotyczy całego planu rodzinnego. Prośba o zgodę zostanie wysłana do {{count}} członka(-ów). Zmiana wejdzie w życie dopiero po zaakceptowaniu przez wszystkich członków.",
     fam_consent_cancel: "Anuluj",
     fam_consent_send: "Wyślij prośbę o zgodę",
     fam_consent_sent_toast: "Prośba o zgodę wysłana do wszystkich członków",
@@ -4372,14 +4372,82 @@ export const pl = {
     fam_consent_member_decline: "Odrzuć",
     fam_consent_member_accepted_toast: "Zmiana zaakceptowana",
     fam_consent_member_declined_toast: "Zmiana odrzucona",
+    family_rule_join:
+      "Ten plan rodzinny trwale usuwa stare wiadomości z Kosza i Spamu. Jeśli dołączysz, akceptujesz te limity dla swojego konta.",
+    family_rule_line: "{{name}}: {{value}}",
+    family_rule_not_set: "Plan rodzinny nie ustala limitu",
+    family_rule_changed:
+      "Reguła usuwania w rodzinie zmieniła się. Sprawdź nowe limity, zanim przejdziesz dalej.",
+    family_rule_claim_title: "Sprawdź regułę usuwania w rodzinie",
+    family_rule_claim_body:
+      "Ten plan rodzinny trwale usuwa stare wiadomości z Kosza i Spamu. Jeśli przejdziesz dalej, akceptujesz te limity dla swojego nowego konta.",
+    family_rule_claim_accept: "Zaakceptuj i kontynuuj",
+    fam_rule_question_title: "Reguła usuwania z Twojego planu rodzinnego",
+    fam_rule_question_body:
+      "Administrator Twojej rodziny ustawił limity dla wiadomości w Koszu i Spamie. Jeśli zaakceptujesz, wiadomości starsze niż te limity są trwale usuwane z Twojego konta, począwszy od 7 dni po akceptacji. Dotyczy to też wiadomości, które już masz.",
+    fam_rule_question_earlier:
+      "Limity zaakceptowane wcześniej obowiązują jeszcze przez 7 dni od zaakceptowania nowych.",
+    fam_rule_question_decline:
+      "Jeśli odmówisz, obowiązują tylko Twoje własne limity. Mogą być krótsze niż limity rodziny, a wtedy wiadomości są usuwane wcześniej.",
+    fam_rule_accepted_toast: "Reguła usuwania zaakceptowana",
+    fam_rule_declined_toast:
+      "Odrzucono regułę usuwania. Obowiązują Twoje własne limity.",
+    fam_rule_wait_title: "Reguła usuwania zacznie obowiązywać {{date}}",
+    fam_rule_wait_body:
+      "Te limity zostały przez Ciebie zaakceptowane. Od {{date}} starsze wiadomości w Koszu i Spamie są trwale usuwane z Twojego konta zgodnie z tą regułą.",
+    fam_rule_wait_note:
+      "Jeśli anulujesz, ta reguła nie zacznie obowiązywać, a limity stosowane dziś na Twoim koncie pozostaną bez zmian. Mogą być krótsze niż limity rodziny, a wtedy wiadomości są usuwane wcześniej.",
+    fam_rule_decline_waiting:
+      "Jeśli odrzucisz, zaakceptowana wcześniej reguła nie zacznie obowiązywać, a limity stosowane dziś na Twoim koncie pozostaną bez zmian. Mogą być krótsze niż limity rodziny, a wtedy wiadomości są usuwane wcześniej.",
+    fam_rule_wait_cancel: "Anuluj regułę",
+    fam_rule_canceled_toast: "Anulowano regułę usuwania",
+    fam_rule_decline_keeps:
+      "Jeśli odrzucisz, nadal obowiązują limity zaakceptowane przez Ciebie wcześniej.",
+    fam_rule_decline_legacy:
+      "Twoje konto już podlega limitom planu rodzinnego. Jeśli odrzucisz, obowiązują Twoje własne limity. Mogą być krótsze niż limity rodziny, a wtedy wiadomości są usuwane wcześniej.",
+    fam_rule_declined_earlier_toast:
+      "Odrzucono regułę usuwania. Nadal obowiązują limity zaakceptowane przez Ciebie wcześniej.",
+    fam_consent_retention_warning:
+      "Jeśli ta zmiana zostanie zastosowana, wiadomości w Koszu i Spamie starsze niż nowe limity są trwale usuwane z Twojego konta, także te, które już masz. Usuwanie zaczyna się 7 dni po zastosowaniu zmiany.",
+    fam_consent_retention_binds:
+      "Jeśli ta zmiana zostanie zastosowana, limity rodziny dla Kosza i Spamu będą obowiązywać na Twoim koncie, nawet jeśli wcześniej zostały przez Ciebie odrzucone. Wiadomości starsze niż te limity są wtedy trwale usuwane z Twojego konta.",
+    fam_consent_not_enforced:
+      "{{name}}: to ustawienie jest zapisywane, ale Aster Mail go nie egzekwuje.",
+    fam_consent_filter_not_enforced:
+      "Ten filtr jest zapisywany, ale Aster Mail nie stosuje go do wiadomości przychodzących.",
+    fam_consent_unknown_title: "Prośba o zmianę w Twoim planie rodzinnym",
+    fam_consent_unreadable:
+      "Aster Mail nie może pokazać szczegółów tej zmiany, więc nie możesz jej zaakceptować. Możesz ją odrzucić.",
+    fam_consent_filter_type: "Typ",
+    fam_consent_filter_allow: "Zezwalaj",
+    fam_consent_filter_scope: "Dotyczy",
+    fam_consent_filter_scope_all: "Wszyscy w rodzinie",
+    fam_consent_filter_scope_members: "Tylko członkowie",
+    fam_consent_answer_failed:
+      "Nie udało się zapisać odpowiedzi. Spróbuj ponownie.",
+    fam_consent_change: "{{name}}: z {{old}} na {{new}}",
+    fam_consent_note: "Uwaga od administratora: {{note}}",
+    fam_consent_withdrawn: "Ta prośba została wycofana. Nie musisz odpowiadać.",
+    fam_consent_changed:
+      "Ta prośba się zmieniła. Sprawdź ją i odpowiedz ponownie.",
+    fam_consent_gone: "Ta prośba została już rozpatrzona lub wygasła.",
+    fam_consent_imap: "Dostęp przez IMAP i SMTP",
+    fam_consent_forwarding: "Blokuj przekazywanie na adresy zewnętrzne",
+    fam_ret_member_answers:
+      "Odpowiedzi członków: zaakceptowano: {{accepted}}, oczekuje: {{waiting}}, odrzucono: {{declined}}",
+    fam_ret_save_withdraws:
+      "Zapisanie zmiany w tym miejscu wycofuje każdą otwartą prośbę o zgodę dotyczącą tych limitów.",
+    fam_org_event_consent_request_cancelled: "Prośba o zgodę wycofana",
+    fam_org_activity_consent_request_cancelled:
+      "Prośba o zgodę została wycofana po działaniu użytkownika {{actor}}",
     fam_ret_unsaved_consent: "Zmiany wymagają zgody członków przed zapisaniem",
     fam_ret_request_consent: "Poproś o zgodę",
     fam_consent_retention_desc:
       "Zaktualizuj zasady przechowywania danych dotyczące wszystkich kont członków",
     fam_consent_filter_create_desc:
-      "Dodaj regułę filtrowania obejmującą całą organizację do wszystkich skrzynek członków",
+      "Dodaj regułę filtra dla wszystkich członków organizacji",
     fam_consent_filter_enable_desc:
-      "Włącz regułę filtrowania obejmującą całą organizację we wszystkich skrzynkach członków",
+      "Włącz regułę filtra dla wszystkich członków organizacji",
     fam_consent_security_desc:
       "Zaktualizuj zasady bezpieczeństwa dotyczące wszystkich kont członków",
     fam_org_member_storage_updated: "Zaktualizowano pamięć",
@@ -10511,8 +10579,6 @@ export const pl = {
     auto_forward_tab_label: "Automatyczne przekazywanie",
     vacation_reply_tab_label: "Odpowiedź urlopowa",
     per_two_years: "/2 lata",
-    password_breach_warning:
-      "To hasło pojawiło się w znanym wycieku danych. Aby chronić konto, wybierz inne hasło.",
     browser_on_os: "{{ browser }} na {{ os }}",
     n_skipped: "{{ count }} pominięto",
     sync_5_min: "5 min",
@@ -11073,13 +11139,13 @@ export const pl = {
     export_complete_skipped_attachments_other:
       "Nie udało się odszyfrować {{count}} załączników i pominięto je w tym archiwum.",
     fam_consent_body_one:
-      "Ta zmiana dotyczy danych wszystkich członków rodziny. Aster wyśle prośbę o zgodę do {{count}} członka. Zmiana zacznie obowiązywać dopiero po akceptacji przez wszystkich członków.",
+      "Ta zmiana dotyczy całego planu rodzinnego. Aster wyśle prośbę o zgodę do {{count}} członka. Zmiana zacznie obowiązywać dopiero po akceptacji przez wszystkich członków.",
     fam_consent_body_few:
-      "Ta zmiana dotyczy danych wszystkich członków rodziny. Aster wyśle prośbę o zgodę do {{count}} członków. Zmiana zacznie obowiązywać dopiero po akceptacji przez wszystkich członków.",
+      "Ta zmiana dotyczy całego planu rodzinnego. Aster wyśle prośbę o zgodę do {{count}} członków. Zmiana zacznie obowiązywać dopiero po akceptacji przez wszystkich członków.",
     fam_consent_body_many:
-      "Ta zmiana dotyczy danych wszystkich członków rodziny. Aster wyśle prośbę o zgodę do {{count}} członków. Zmiana zacznie obowiązywać dopiero po akceptacji przez wszystkich członków.",
+      "Ta zmiana dotyczy całego planu rodzinnego. Aster wyśle prośbę o zgodę do {{count}} członków. Zmiana zacznie obowiązywać dopiero po akceptacji przez wszystkich członków.",
     fam_consent_body_other:
-      "Ta zmiana dotyczy danych wszystkich członków rodziny. Aster wyśle prośbę o zgodę do {{count}} członka. Zmiana zacznie obowiązywać dopiero po akceptacji przez wszystkich członków.",
+      "Ta zmiana dotyczy całego planu rodzinnego. Aster wyśle prośbę o zgodę do {{count}} członka. Zmiana zacznie obowiązywać dopiero po akceptacji przez wszystkich członków.",
     purge_confirm_message_one:
       "Spowoduje to trwałe usunięcie {{count}} zaimportowanej wiadomości z {{email}}. Tej operacji nie można cofnąć.",
     purge_confirm_message_few:
@@ -11513,6 +11579,8 @@ export const pl = {
     empty_spam: "Opróżnij spam",
     report_phishing: "Zgłoś phishing",
     not_spam: "Nie spam",
+    not_spam_reports_domains:
+      "Spowoduje to zgłoszenie do Aster domeny nadawcy, domen linków z wiadomości i skrótu (hash) adresu nadawcy.",
     pending_send_failed: "Nie udało się wysłać tej wiadomości.",
     pending_send_offline:
       "Oczekiwanie na połączenie. Ta wiadomość zostanie wysłana, gdy wrócisz do trybu online.",
@@ -13192,8 +13260,6 @@ export const pl = {
     username_check_rate_limited:
       "Sprawdzono zbyt wiele adresów. Spróbuj ponownie później.",
     username_in_use: "Ta nazwa użytkownika jest już zajęta. Spróbuj innej.",
-    password_breach_warning:
-      "To hasło pojawiło się w wycieku danych. Rozważ użycie innego.",
     plan_selection_title: "Wybierz plan",
     plan_selection_subtitle:
       "Wybierz plan, który Ci odpowiada. Możesz zmienić lub anulować w dowolnym momencie.",
@@ -14274,6 +14340,8 @@ export const pl = {
     reply_sending: "Wysyłanie...",
     reply_sent: "Twoja odpowiedź została wysłana.",
     reply_failed: "Nie udało się wysłać odpowiedzi. Spróbuj ponownie.",
+    reply_not_encrypted_notice:
+      "Ta odpowiedź nie jest szyfrowana end-to-end. Nie podawaj haseł ani innych prywatnych informacji.",
     reply_limit_reached: "Ta wiadomość osiągnęła limit odpowiedzi.",
     delete_button: "Usuń wiadomość",
     delete_confirm_prompt:

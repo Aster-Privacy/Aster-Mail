@@ -30,7 +30,10 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { use_i18n } from "@/lib/i18n/context";
-import { is_internal_email } from "@/services/api/keys";
+import {
+  get_cached_recipient_classification,
+  use_recipient_classification,
+} from "@/services/recipient_classification";
 
 interface SafetyNumberNoticeProps {
   email: string | null | undefined;
@@ -41,10 +44,13 @@ export function SafetyNumberNotice({ email, name }: SafetyNumberNoticeProps) {
   const { t } = use_i18n();
   const [is_dialog_open, set_is_dialog_open] = useState(false);
   const [is_popover_open, set_is_popover_open] = useState(false);
-  const target = email && is_internal_email(email) ? email : null;
+  const target = email || null;
   const state = use_safety_number_state(target);
 
+  use_recipient_classification(target && state === "changed" ? [target] : []);
+
   if (!target || state !== "changed") return null;
+  if (get_cached_recipient_classification(target) === "external") return null;
 
   const display_name = name?.trim() || target;
 

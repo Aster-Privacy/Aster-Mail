@@ -25,6 +25,7 @@ import {
   invitation_obstacle,
   invitation_storage,
   invite_error_message,
+  retention_rule_lines,
 } from "./invitation_text";
 
 import { make_invitation } from "@/tests/family_invitation_fixture";
@@ -88,5 +89,48 @@ describe("invitation text", () => {
       "settings.fam_org_invite_exists",
     );
     expect(invite_error_message(t, {})).toBe("settings.fam_org_action_failed");
+  });
+});
+
+describe("the family deletion rule in the invitation text", () => {
+  const translate = (key: string, params?: Record<string, unknown>) =>
+    params ? `${key}(${Object.values(params).join("|")})` : key;
+
+  it("adds nothing when the server sends no rule", () => {
+    expect(invitation_consequences(translate, make_invitation())).toEqual([]);
+    expect(
+      invitation_consequences(
+        translate,
+        make_invitation({ retention_rule: null }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("states both limits before joining", () => {
+    expect(
+      invitation_consequences(
+        translate,
+        make_invitation({
+          retention_rule: { version: 4, trash_days: 30, spam_days: 7 },
+        }),
+      ),
+    ).toEqual([
+      "settings.family_rule_join",
+      "settings.family_rule_line(settings.fam_org_ret_trash|settings.days(30))",
+      "settings.family_rule_line(settings.fam_org_ret_spam|settings.days(7))",
+    ]);
+  });
+
+  it("tells a missing limit from a limit that never deletes", () => {
+    expect(
+      retention_rule_lines(translate, {
+        version: 4,
+        trash_days: null,
+        spam_days: 0,
+      }),
+    ).toEqual([
+      "settings.family_rule_line(settings.fam_org_ret_trash|settings.family_rule_not_set)",
+      "settings.family_rule_line(settings.fam_org_ret_spam|settings.retention_never)",
+    ]);
   });
 });

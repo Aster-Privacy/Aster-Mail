@@ -3961,19 +3961,19 @@ export const nl = {
     fam_org_filters_heading: "Organisatiebrede filters",
     fam_org_filters_info_title: "Organisatiebrede filters",
     fam_org_filters_info_desc:
-      "Regels die automatisch worden uitgevoerd op de inkomende e-mail van elk gezinslid. Gebruik ze om afzenders te blokkeren of berichten te archiveren, labelen of omleiden voor alle accounts tegelijk.",
+      "Regels voor de inkomende e-mail van je gezin. Aster Mail slaat deze regels op, maar past ze niet toe op berichten.",
     fam_org_filters_new: "Nieuw filter",
     fam_org_filters_subtitle:
-      "Filters gelden organisatiebreed voor de postvakken van alle gezinsleden.",
+      "Aster Mail slaat deze filters op, maar past ze niet toe op berichten.",
     fam_org_filters_modal_title: "Nieuw organisatiebreed filter",
     fam_org_filters_modal_desc:
-      "Geldt automatisch voor de postvakken van alle gezinsleden.",
+      "Aster Mail slaat dit filter op, maar past het niet toe op berichten.",
     fam_org_filters_name_label: "Filternaam",
     fam_org_filters_name_placeholder: "bijv. Spamdomein blokkeren",
     fam_org_filters_condition_label: "Voorwaarde",
     fam_org_filters_condition_info_title: "Voorwaarde",
     fam_org_filters_condition_info_desc:
-      "Kies welk deel van een inkomende e-mail moet overeenkomen (afzender, ontvanger, onderwerp, domein of afzender-IP) en de waarde om naar te zoeken. E-mail die overeenkomt activeert de actie hieronder.",
+      "Kies welk deel van een inkomende e-mail moet overeenkomen (afzender, ontvanger, onderwerp, domein of afzender-IP) en de waarde om naar te zoeken. Aster Mail slaat dit filter op, maar past het niet toe op berichten.",
     fam_org_filters_field_from_option: "Afzender (van)",
     fam_org_filters_field_to_option: "Ontvanger (aan)",
     fam_org_filters_field_domain_option: "Domein",
@@ -3983,7 +3983,7 @@ export const nl = {
     fam_org_filters_action_label: "Actie",
     fam_org_filters_action_info_title: "Actie",
     fam_org_filters_action_info_desc:
-      "Wat te doen met e-mail die aan de voorwaarde voldoet: naar de prullenbak verplaatsen, de afzender blokkeren, archiveren, labelen of omleiden naar een ander adres.",
+      "Wat te doen met e-mail die aan de voorwaarde voldoet: naar de prullenbak verplaatsen, de afzender blokkeren, archiveren, labelen of omleiden naar een ander adres. Aster Mail slaat dit filter op, maar past het niet toe op berichten.",
     fam_org_filters_action_trash_option: "Naar prullenbak verplaatsen",
     fam_org_filters_action_block_option: "Afzender blokkeren",
     fam_org_filters_action_archive_option: "Archiveren",
@@ -3993,7 +3993,7 @@ export const nl = {
     fam_org_filters_create: "Filter aanmaken",
     fam_org_filters_empty_title: "Geen organisatiebrede filters",
     fam_org_filters_empty_desc:
-      "Maak filters aan om regels toe te passen op alle postvakken van leden.",
+      "Filters die je voor je gezinsabonnement opslaat, verschijnen hier.",
     fam_org_filters_created: "Filter aangemaakt",
     fam_org_filters_deleted: "Filter verwijderd",
     fam_org_filters_load_failed: "Filters konden niet worden geladen",
@@ -4086,7 +4086,7 @@ export const nl = {
       "Beveiligingsinstellingen konden niet worden geladen",
     fam_org_sec_save_failed: "Wijzigingen konden niet worden opgeslagen",
     fam_org_ret_intro:
-      'Stel limieten in om oude berichten automatisch te verwijderen. Wijzigingen worden automatisch opgeslagen. Laat leeg om voor altijd te bewaren. Geldt voor alle leden wanneer "Afdwingen voor alle leden" aanstaat.',
+      "Stel in hoeveel dagen e-mail in Prullenbak en Spam blijft voordat die definitief wordt verwijderd. Als je een veld leeg laat, stelt het gezinsabonnement geen limiet in. De limieten gelden alleen als 'Afdwingen voor alle leden' aanstaat.",
     fam_org_ret_loading: "Laden...",
     fam_org_ret_trash: "Prullenbak",
     fam_org_ret_trash_hint: "Verwijderde mail automatisch wissen",
@@ -4097,27 +4097,27 @@ export const nl = {
     fam_org_ret_spam_info:
       "Berichten in Spam worden na dit aantal dagen gewist. De meeste providers hanteren standaard 30.",
     fam_org_ret_sent: "Verzonden",
-    fam_org_ret_sent_hint: "Verzonden mail automatisch verwijderen",
+    fam_org_ret_sent_hint: "Opgeslagen, maar niet afgedwongen",
     fam_org_ret_sent_info:
-      "Berichten in Verzonden die ouder zijn dan dit aantal dagen worden verwijderd. Laat leeg om alle verzonden mail te bewaren.",
+      "Aster Mail slaat deze limiet op, maar verwijdert daardoor geen verzonden e-mail.",
     fam_org_ret_all_mail: "Alle mail",
-    fam_org_ret_all_mail_hint: "Harde limiet voor alle berichten",
+    fam_org_ret_all_mail_hint: "Opgeslagen, maar niet afgedwongen",
     fam_org_ret_all_mail_info:
-      "Een harde limiet voor elke map. Elk bericht dat ouder is dan dit aantal dagen wordt verwijderd, inclusief het postvak IN. Gebruik met voorzichtigheid.",
+      "Aster Mail slaat deze limiet op, maar verwijdert daardoor geen e-mail.",
     fam_org_ret_off: "Uit",
     fam_org_ret_days: "dagen",
     fam_org_ret_enforce: "Afdwingen voor alle leden",
     fam_org_ret_enforce_info_title: "Afdwingen voor alle leden",
     fam_org_ret_enforce_info_desc:
-      "Wanneer dit aanstaat, worden deze bewaarlimieten toegepast op elk lidaccount en kunnen leden ze niet wijzigen. Wanneer dit uitstaat, gelden de limieten alleen voor je eigen account.",
+      "Als deze instelling aanstaat, gelden de limieten voor Prullenbak en Spam voor je account en vraagt Aster Mail leden om ze te accepteren. De limieten gaan 7 dagen nadat een lid ze accepteert in. Als de instelling uitstaat, slaat Aster Mail de limieten op, maar past ze op geen enkel account toe.",
     fam_org_ret_enforce_on_desc:
-      "Afgedwongen voor alle leden. Leden kunnen dit niet overschrijven.",
+      "Aan. De limieten voor Prullenbak en Spam gelden voor je account en voor leden die ze accepteren.",
     fam_org_ret_enforce_off_desc:
-      "Wanneer ingeschakeld, gelden deze limieten voor alle lidaccounts. Leden kunnen dit niet overschrijven.",
+      "Uit. Aster Mail slaat deze limieten op, maar past ze op geen enkel account toe.",
     fam_org_ret_saving: "Opslaan...",
     fam_org_ret_confirm_title: "Bewaarbeleid voor alle leden afdwingen?",
     fam_org_ret_confirm_body:
-      "Deze bewaarlimieten worden toegepast op elk account in dit gezin. Leden kunnen ze niet overschrijven en mail die ouder is dan je limieten wordt permanent uit hun account verwijderd. Dit kan niet ongedaan worden gemaakt voor reeds verwijderde berichten.",
+      "E-mail in Prullenbak en Spam die ouder is dan deze limieten wordt definitief uit je account verwijderd. Als iemand lid wordt van je gezinsabonnement, vraagt Aster Mail die persoon om de limieten te accepteren, die 7 dagen later voor diens account ingaan. Je kunt verwijderde e-mail niet herstellen.",
     fam_org_ret_confirm_cancel: "Annuleren",
     fam_org_ret_confirm_action: "Afdwingen voor alle leden",
     fam_org_ret_load_failed: "Bewaarinstellingen konden niet worden geladen",
@@ -4125,7 +4125,7 @@ export const nl = {
     controlled_by_family_admin: "Beheerd door een familiebeheerder",
     fam_consent_title: "Toestemming van leden vereist",
     fam_consent_body:
-      "Deze wijziging betreft de gegevens van alle gezinsleden. Er wordt een toestemmingsverzoek gestuurd aan {{count}} lid/leden. De wijziging treedt pas in werking als alle leden hebben ingestemd.",
+      "Deze wijziging geldt voor je hele gezinsabonnement. Er wordt een toestemmingsverzoek gestuurd aan {{count}} lid/leden. De wijziging treedt pas in werking als alle leden hebben ingestemd.",
     fam_consent_cancel: "Annuleren",
     fam_consent_send: "Toestemmingsverzoek versturen",
     fam_consent_sent_toast: "Toestemmingsverzoek verstuurd aan alle leden",
@@ -4136,15 +4136,84 @@ export const nl = {
     fam_consent_member_decline: "Weigeren",
     fam_consent_member_accepted_toast: "Wijziging geaccepteerd",
     fam_consent_member_declined_toast: "Wijziging geweigerd",
+    family_rule_join:
+      "Dit gezinsabonnement verwijdert oude mail definitief uit Prullenbak en Spam. Als je deelneemt, accepteer je deze limieten voor je account.",
+    family_rule_line: "{{name}}: {{value}}",
+    family_rule_not_set: "Geen limiet ingesteld door het gezinsabonnement",
+    family_rule_changed:
+      "De verwijderregel van het gezin is gewijzigd. Bekijk de nieuwe limieten voordat je doorgaat.",
+    family_rule_claim_title: "Bekijk de verwijderregel van het gezin",
+    family_rule_claim_body:
+      "Dit gezinsabonnement verwijdert oude mail definitief uit Prullenbak en Spam. Als je doorgaat, accepteer je deze limieten voor je nieuwe account.",
+    family_rule_claim_accept: "Accepteren en doorgaan",
+    fam_rule_question_title: "Verwijderregel van je gezinsabonnement",
+    fam_rule_question_body:
+      "Je gezinsbeheerder heeft limieten ingesteld voor e-mail in Prullenbak en Spam. Als je accepteert, wordt e-mail die ouder is dan deze limieten definitief uit je account verwijderd, vanaf 7 dagen nadat je hebt geaccepteerd. Dit geldt ook voor e-mail die je al hebt.",
+    fam_rule_question_earlier:
+      "De limieten die je eerder hebt geaccepteerd, gelden tot 7 dagen nadat je de nieuwe accepteert.",
+    fam_rule_question_decline:
+      "Als je weigert, gelden alleen je eigen limieten. Die kunnen korter zijn dan die van het gezin, en dan wordt mail eerder verwijderd.",
+    fam_rule_accepted_toast: "Verwijderregel geaccepteerd",
+    fam_rule_declined_toast:
+      "Verwijderregel geweigerd. Je eigen limieten gelden.",
+    fam_rule_wait_title: "Verwijderregel gaat in op {{date}}",
+    fam_rule_wait_body:
+      "Je hebt deze limieten geaccepteerd. Vanaf {{date}} wordt oudere e-mail in Prullenbak en Spam volgens deze regel definitief uit je account verwijderd.",
+    fam_rule_wait_note:
+      "Als je annuleert, gaat deze regel niet in en blijven de limieten gelden die vandaag voor je account gelden. Die kunnen korter zijn dan de limieten van het gezin, en dan wordt e-mail eerder verwijderd.",
+    fam_rule_decline_waiting:
+      "Als je weigert, gaat de regel die je eerder hebt geaccepteerd niet in en blijven de limieten gelden die vandaag voor je account gelden. Die kunnen korter zijn dan de limieten van het gezin, en dan wordt e-mail eerder verwijderd.",
+    fam_rule_wait_cancel: "Regel annuleren",
+    fam_rule_canceled_toast: "Verwijderregel geannuleerd",
+    fam_rule_decline_keeps:
+      "Als je weigert, blijven de limieten gelden die je eerder hebt geaccepteerd.",
+    fam_rule_decline_legacy:
+      "Voor je account gelden al limieten van het gezinsabonnement. Als je weigert, gelden in plaats daarvan je eigen limieten. Die kunnen korter zijn dan die van het gezin, en dan wordt e-mail eerder verwijderd.",
+    fam_rule_declined_earlier_toast:
+      "Verwijderregel geweigerd. De limieten die je eerder hebt geaccepteerd, blijven gelden.",
+    fam_consent_retention_warning:
+      "Als deze wijziging wordt toegepast, wordt e-mail in Prullenbak en Spam die ouder is dan de nieuwe limieten definitief uit je account verwijderd, ook e-mail die je al hebt. Het verwijderen begint 7 dagen nadat de wijziging is toegepast.",
+    fam_consent_retention_binds:
+      "Als deze wijziging wordt toegepast, gelden de limieten van het gezin voor Prullenbak en Spam voor jou, ook als je ze eerder hebt geweigerd. E-mail die ouder is dan die limieten wordt dan definitief uit je account verwijderd.",
+    fam_consent_not_enforced:
+      "{{name}}: deze instelling wordt opgeslagen, maar Aster Mail dwingt die niet af.",
+    fam_consent_filter_not_enforced:
+      "Dit filter wordt opgeslagen, maar Aster Mail past het niet toe op inkomende e-mail.",
+    fam_consent_unknown_title: "Gevraagde wijziging van je gezinsabonnement",
+    fam_consent_unreadable:
+      "Aster Mail kan de details van deze wijziging niet tonen, dus je kunt die niet accepteren. Je kunt de wijziging wel weigeren.",
+    fam_consent_filter_type: "Type",
+    fam_consent_filter_allow: "Toestaan",
+    fam_consent_filter_scope: "Geldt voor",
+    fam_consent_filter_scope_all: "Iedereen in het gezin",
+    fam_consent_filter_scope_members: "Alleen leden",
+    fam_consent_answer_failed:
+      "Je antwoord kan niet worden opgeslagen. Probeer het opnieuw.",
+    fam_consent_change: "{{name}}: van {{old}} naar {{new}}",
+    fam_consent_note: "Opmerking van de beheerder: {{note}}",
+    fam_consent_withdrawn:
+      "Dit verzoek is ingetrokken. Je hoeft niet te antwoorden.",
+    fam_consent_changed:
+      "Dit verzoek is gewijzigd. Bekijk het en antwoord opnieuw.",
+    fam_consent_gone: "Dit verzoek is al afgehandeld of verlopen.",
+    fam_consent_imap: "IMAP- en SMTP-toegang",
+    fam_consent_forwarding: "Doorsturen naar externe adressen blokkeren",
+    fam_ret_member_answers:
+      "Antwoorden van leden: {{accepted}} geaccepteerd, {{waiting}} in afwachting, {{declined}} geweigerd",
+    fam_ret_save_withdraws:
+      "Als je hier een wijziging opslaat, wordt elk open toestemmingsverzoek voor deze limieten ingetrokken.",
+    fam_org_event_consent_request_cancelled: "Toestemmingsverzoek ingetrokken",
+    fam_org_activity_consent_request_cancelled:
+      "Een toestemmingsverzoek is ingetrokken na een actie van {{actor}}",
     fam_ret_unsaved_consent:
       "Wijzigingen vereisen toestemming van leden vóór opslaan",
     fam_ret_request_consent: "Toestemming aanvragen",
     fam_consent_retention_desc:
       "Gegevensretentiebeleid bijwerken dat alle ledenaccounts betreft",
     fam_consent_filter_create_desc:
-      "Een organisatiebrede filterregel toevoegen aan alle ledeninboxen",
+      "Een filterregel voor alle leden van de organisatie toevoegen",
     fam_consent_filter_enable_desc:
-      "Een organisatiebrede filterregel inschakelen voor alle ledeninboxen",
+      "Een filterregel voor alle leden van de organisatie inschakelen",
     fam_consent_security_desc:
       "Beveiligingsbeleid bijwerken dat alle ledenaccounts betreft",
     fam_org_member_storage_updated: "Opslag bijgewerkt",
@@ -10173,8 +10242,6 @@ export const nl = {
     oauth_setting_up_folders: "Mappen instellen...",
     oldest_first: "Oudste eerst",
     or_pay_with_card: "Of betalen met kaart",
-    password_breach_warning:
-      "Dit wachtwoord komt voor in een bekend datalek. Kies een ander wachtwoord om je account veilig te houden.",
     finish_plan_setup_title: "Rond het instellen van je {{plan}}-abonnement af",
     finish_plan_setup_message:
       "Je hebt het afrekenen gesloten voordat je betaalde. Je account blijft op het gratis abonnement tot je klaar bent.",
@@ -10877,9 +10944,9 @@ export const nl = {
     export_complete_skipped_attachments_other:
       "{{count}} bijlagen konden niet worden ontsleuteld en zijn niet in dit archief opgenomen.",
     fam_consent_body_one:
-      "Deze wijziging heeft gevolgen voor de gegevens van alle gezinsleden. Aster stuurt een toestemmingsverzoek naar {{count}} lid. De wijziging gaat pas in nadat alle leden hebben ingestemd.",
+      "Deze wijziging geldt voor je hele gezinsabonnement. Aster stuurt een toestemmingsverzoek naar {{count}} lid. De wijziging gaat pas in nadat alle leden hebben ingestemd.",
     fam_consent_body_other:
-      "Deze wijziging heeft gevolgen voor de gegevens van alle gezinsleden. Aster stuurt een toestemmingsverzoek naar {{count}} leden. De wijziging gaat pas in nadat alle leden hebben ingestemd.",
+      "Deze wijziging geldt voor je hele gezinsabonnement. Aster stuurt een toestemmingsverzoek naar {{count}} leden. De wijziging gaat pas in nadat alle leden hebben ingestemd.",
     purge_confirm_message_one:
       "Hiermee wordt {{count}} geïmporteerde e-mail van {{email}} definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
     purge_confirm_message_other:
@@ -11287,6 +11354,8 @@ export const nl = {
     empty_spam: "Spam legen",
     report_phishing: "Phishing melden",
     not_spam: "Geen spam",
+    not_spam_reports_domains:
+      "Hiermee worden het afzenderdomein, de linkdomeinen van het bericht en een hash van het afzenderadres aan Aster gemeld.",
     pending_send_failed: "Dit bericht kan niet worden verstuurd.",
     pending_send_offline:
       "Wachten op verbinding. Dit bericht wordt verstuurd zodra je weer online bent.",
@@ -12967,8 +13036,6 @@ export const nl = {
       "Je hebt te veel adressen gecontroleerd. Probeer het later opnieuw.",
     username_in_use:
       "Deze gebruikersnaam is al in gebruik. Probeer een andere.",
-    password_breach_warning:
-      "Dit wachtwoord is verschenen in een datalek. Overweeg een ander wachtwoord te gebruiken.",
     plan_selection_title: "Kies je abonnement",
     plan_selection_subtitle:
       "Kies het abonnement dat bij je past. Je kunt op elk moment wijzigen of annuleren.",
@@ -14041,6 +14108,8 @@ export const nl = {
     reply_sending: "Versturen...",
     reply_sent: "Je antwoord is verzonden.",
     reply_failed: "Kan je antwoord niet verzenden. Probeer het opnieuw.",
+    reply_not_encrypted_notice:
+      "Dit antwoord is niet end-to-end versleuteld. Vermeld geen wachtwoorden of andere privégegevens.",
     reply_limit_reached: "Dit bericht heeft de antwoordlimiet bereikt.",
     delete_button: "Bericht verwijderen",
     delete_confirm_prompt:

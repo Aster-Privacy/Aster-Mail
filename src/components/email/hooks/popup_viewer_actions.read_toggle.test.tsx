@@ -28,6 +28,8 @@ const api_mock = vi.hoisted(() => ({
   mark_thread_read: vi.fn(),
 }));
 
+const show_toast = vi.hoisted(() => vi.fn());
+
 const writer_mock = vi.hoisted(() => ({
   update_item_metadata: vi.fn(),
   bulk_update_metadata_by_ids: vi.fn(),
@@ -36,6 +38,13 @@ const writer_mock = vi.hoisted(() => ({
 vi.mock("@/services/api/mail", async (import_original) => ({
   ...(await import_original<object>()),
   mark_thread_read: api_mock.mark_thread_read,
+}));
+
+vi.mock("@/components/toast/simple_toast", () => ({ show_toast }));
+
+vi.mock("@/services/trash_state", async (import_original) => ({
+  ...(await import_original<object>()),
+  sync_thread_spam: vi.fn(async () => {}),
 }));
 
 vi.mock("@/services/crypto/mail_metadata", () => writer_mock);
@@ -66,9 +75,13 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 let toggle: () => Promise<void> = async () => {};
+let not_spam: () => Promise<void> = async () => {};
 
 function Probe({ deps }: { deps: PopupActionsDeps }) {
-  toggle = use_popup_viewer_actions(deps).handle_read_toggle;
+  const actions = use_popup_viewer_actions(deps);
+
+  toggle = actions.handle_read_toggle;
+  not_spam = actions.handle_not_spam;
 
   return null;
 }
@@ -85,6 +98,7 @@ function render(conversation_grouping: boolean) {
     },
     thread_messages: [],
     set_is_read: vi.fn(),
+    set_is_spam_loading: vi.fn(),
     set_mail_item: vi.fn(),
     on_close: vi.fn(),
     t: (key: string) => key,
@@ -94,7 +108,7 @@ function render(conversation_grouping: boolean) {
   act(() => root!.render(<Probe deps={deps} />));
 }
 
-describe("popup viewer mark as read", () => {
+describe("popup viewer actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     writer_mock.update_item_metadata.mockResolvedValue({ success: true });
@@ -118,6 +132,18 @@ describe("popup viewer mark as read", () => {
     });
 
     expect(api_mock.mark_thread_read).toHaveBeenCalledWith("thread-9");
+  });
+
+  it("says what is reported to Aster when mail is marked not spam", async () => {
+    render(true);
+    await act(async () => {
+      await not_spam();
+    });
+
+    expect(show_toast).toHaveBeenCalledWith(
+      "common.marked_as_not_spam - mail.not_spam_reports_domains",
+      "success",
+    );
   });
 
   it("changes only the open message when grouping is off", async () => {

@@ -829,6 +829,9 @@ export default function SecureViewPage() {
                         if (reply_error) set_reply_error("");
                       }}
                     />
+                    <p className="text-sm text-txt-tertiary">
+                      {sv("secure_view.reply_not_encrypted_notice")}
+                    </p>
                     {reply_error && (
                       <p className="text-sm text-danger">{reply_error}</p>
                     )}

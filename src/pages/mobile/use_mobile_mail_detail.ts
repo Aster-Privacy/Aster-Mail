@@ -100,6 +100,7 @@ import {
 } from "@/components/email/plain_view_store";
 import { request_translation } from "@/components/email/translation_request_store";
 import { is_spam_reportable } from "@/lib/utils";
+import { with_not_spam_notice } from "@/lib/not_spam_notice";
 
 const RELEASE_EVENTS = ["touchstart", "wheel", "pointerdown", "keydown"];
 const ANCHOR_HOLD_MS = 1000;
@@ -258,6 +259,10 @@ export function use_mobile_mail_detail() {
         subject: detail.email.subject,
         body: detail.email.body || "",
         html_content: detail.email.html_content,
+        body_was_encrypted: detail.email.body_was_encrypted,
+        e2e_verified: detail.email.e2e_verified,
+        e2e_sender_bound: detail.email.e2e_sender_bound,
+        e2e_details_sealed: detail.email.e2e_details_sealed,
         timestamp: detail.email.timestamp,
         is_read: detail.email.is_read,
         is_starred: detail.email.is_starred,
@@ -850,7 +855,7 @@ export function use_mobile_mail_detail() {
     action_in_flight.current = false;
     if (open_email_id_ref.current === target.id) navigate(-1);
     show_action_toast({
-      message: t("common.marked_as_not_spam"),
+      message: with_not_spam_notice(t, t("common.marked_as_not_spam")),
       action_type: "not_spam",
       email_ids: [target.id],
       on_undo: !is_spam_reportable(target)

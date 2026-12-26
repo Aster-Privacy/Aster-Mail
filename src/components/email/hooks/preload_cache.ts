@@ -673,6 +673,9 @@ export async function preload_email_detail(
       );
       body_text = pgp_body_source(body_text, resolved_html, resolved_text);
       const pre_pgp_text = body_text;
+      const body_was_encrypted =
+        is_ratchet_envelope(resolved_text) ||
+        has_inbound_pgp_block(pre_pgp_text);
       const pgp = await resolve_inbound_pgp_body(
         body_text,
         envelope.from?.email,
@@ -791,6 +794,7 @@ export async function preload_email_detail(
         e2e_verified,
         e2e_sender_bound,
         e2e_details_sealed,
+        body_was_encrypted,
         sent_encryption_scope,
         ...sender_verification,
         sender_verified_domain: item.sender_verified
@@ -859,6 +863,7 @@ export async function preload_email_detail(
         e2e_verified,
         e2e_sender_bound,
         e2e_details_sealed,
+        body_was_encrypted,
         ...(envelope_source ? { envelope_source } : {}),
         sent_encryption_scope,
         ...sender_verification,

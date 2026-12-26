@@ -103,6 +103,13 @@ vi.mock("@/components/family/family_invitation_cards", () => ({
   FamilyInvitationCards: () => null,
 }));
 
+vi.mock(
+  "@/components/settings/billing/family_section/member_consent_panel",
+  () => ({
+    MemberConsentPanel: () => <div data-testid="member-consent-panel" />,
+  }),
+);
+
 vi.mock("./shared", () => ({
   SettingsHeader: () => null,
   SettingsGroup: ({ children }: { children?: React.ReactNode }) => (
@@ -306,5 +313,32 @@ describe("mobile FamilySection invite link copy", () => {
     await act(async () => {});
 
     expect(written).toBe("https://example.test/join/x");
+  });
+});
+
+describe("mobile FamilySection shows requested changes to members", () => {
+  function panel() {
+    return host.querySelector('[data-testid="member-consent-panel"]');
+  }
+
+  it("shows the requests to a member", async () => {
+    get_family_group.mockResolvedValue({
+      data: { ...group, viewer_role: "member" },
+      error: null,
+    });
+
+    render(<FamilySection on_back={() => {}} on_close={() => {}} />);
+    await act(async () => {});
+
+    expect(panel()).not.toBeNull();
+  });
+
+  it("does not show them to the owner", async () => {
+    get_family_group.mockResolvedValue({ data: group, error: null });
+
+    render(<FamilySection on_back={() => {}} on_close={() => {}} />);
+    await act(async () => {});
+
+    expect(panel()).toBeNull();
   });
 });

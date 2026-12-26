@@ -23,6 +23,7 @@ import {
   OWNER_KEY_PIN_PREFIX,
 } from "./storage_key_names";
 import { canonical_address_form } from "./address_identity_entry";
+import { is_dated_key_entry_required } from "./crypto_enforcement_policy";
 import {
   read_contact_entry,
   type ContactRead,
@@ -310,12 +311,19 @@ export function is_rolled_back_bundle(
   keys_digest: string | null,
   signed_at: number | null,
 ): boolean {
-  return (
-    keys_digest !== null &&
-    existing.keys_digest !== undefined &&
-    existing.keys_digest !== keys_digest &&
-    is_signed_before_pin(existing.signed_at, signed_at)
-  );
+  if (
+    keys_digest === null ||
+    existing.keys_digest === undefined ||
+    existing.keys_digest === keys_digest
+  ) {
+    return false;
+  }
+
+  if (signed_at === null && is_dated_key_entry_required()) {
+    return existing.signed_at !== undefined;
+  }
+
+  return is_signed_before_pin(existing.signed_at, signed_at);
 }
 
 export function is_signed_after_pin(

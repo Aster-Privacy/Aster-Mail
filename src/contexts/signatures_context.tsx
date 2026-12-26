@@ -29,7 +29,9 @@ import {
   useMemo,
 } from "react";
 
+import { show_toast } from "@/components/toast/simple_toast";
 import { use_auth } from "@/contexts/auth_context";
+import { use_i18n } from "@/lib/i18n/context";
 import { format_signature_html } from "@/lib/signature_html";
 import { use_preferences } from "@/contexts/preferences_context";
 import {
@@ -66,6 +68,11 @@ export function SignaturesProvider({ children }: SignaturesProviderProps) {
     useState<DecryptedSignature | null>(null);
   const [is_loading, set_is_loading] = useState(true);
   const load_generation_ref = useRef(0);
+  const warned_signatures_ref = useRef(new Set<string>());
+  const { t } = use_i18n();
+  const t_ref = useRef(t);
+
+  t_ref.current = t;
 
   const load_signatures = useCallback(async () => {
     const this_generation = ++load_generation_ref.current;
@@ -145,6 +152,21 @@ export function SignaturesProvider({ children }: SignaturesProviderProps) {
 
   const get_formatted_signature = useCallback(
     (signature: DecryptedSignature | null): string => {
+      if (
+        signature?.has_unchanged_images &&
+        !warned_signatures_ref.current.has(signature.id)
+      ) {
+        warned_signatures_ref.current.add(signature.id);
+        queueMicrotask(() =>
+          show_toast(
+            t_ref.current("common.metadata_not_removed", {
+              names: signature.name,
+            }),
+            "warning",
+          ),
+        );
+      }
+
       return format_signature_html(
         signature,
         preferences.show_signature_separator !== false,

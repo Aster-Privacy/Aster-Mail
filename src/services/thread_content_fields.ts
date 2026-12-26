@@ -33,6 +33,7 @@ export const THREAD_CONTENT_FIELDS = [
   "e2e_verified",
   "e2e_sender_bound",
   "e2e_details_sealed",
+  "body_was_encrypted",
   "envelope_source",
   "sent_encryption_scope",
   "sender_verification",

@@ -40,7 +40,6 @@ const spies = vi.hoisted(() => ({
   ratchet: vi.fn(async () => false),
   rewrap: vi.fn(async () => undefined),
   admission: vi.fn(async () => "refused"),
-  password_strength: vi.fn(async () => ({})),
 }));
 
 vi.mock("@/services/crypto/key_manager", async (import_original) => ({
@@ -95,15 +94,11 @@ vi.mock("@/services/crypto/vault_level2", async (import_original) => ({
   request_level2_admission: spies.admission,
 }));
 
-vi.mock("@/services/api/account", async (import_original) => ({
-  ...(await import_original<typeof import("@/services/api/account")>()),
-  backfill_password_strength_tier: spies.password_strength,
-}));
-
 import {
   decrypt_vault_with_lock,
   record_password_strength_from_input,
 } from "./vault_decryption";
+import { read_password_strength } from "@/services/password_strength_record";
 import {
   begin_session_confirmation,
   end_session_confirmation,
@@ -210,7 +205,7 @@ describe("key requests after a secondary account refresh", () => {
     for (const spy of key_jobs()) expect(spy).not.toHaveBeenCalled();
   });
 
-  it("never posts the password strength when a stored passphrase opens the vault", async () => {
+  it("never records the password strength when a stored passphrase opens the vault", async () => {
     const { verdict, settle } = deferred_verdict();
 
     begin_session_confirmation(SECONDARY, verdict);
@@ -219,14 +214,13 @@ describe("key requests after a secondary account refresh", () => {
     await flush();
 
     expect(spies.ratchet).toHaveBeenCalledTimes(1);
-    expect(spies.password_strength).not.toHaveBeenCalled();
+    expect(read_password_strength(SECONDARY)).toBeNull();
   });
 
-  it("posts the password strength for a typed password", async () => {
-    record_password_strength_from_input("typed password");
-    await flush();
+  it("keeps the strength of a typed password on the device", () => {
+    record_password_strength_from_input("typed password", PRIMARY);
 
-    expect(spies.password_strength).toHaveBeenCalledTimes(1);
+    expect(read_password_strength(PRIMARY)).not.toBeNull();
   });
 
   it("runs at once when no session check is pending", async () => {
@@ -260,10 +254,10 @@ describe("startup order in the account restore", () => {
       vault_source.indexOf("export async function decrypt_vault_with_lock"),
     );
 
-    expect(unlock).not.toContain("backfill_password_strength_tier");
+    expect(unlock).not.toContain("record_password_strength");
     expect(
       read("use_auth_account_state.ts").match(
-        /record_password_strength_from_input\(passphrase\)/g,
+        /record_password_strength_from_input\(passphrase, user\.id\)/g,
       )?.length,
     ).toBe(2);
   });

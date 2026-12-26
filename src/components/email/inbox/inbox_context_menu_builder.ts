@@ -81,6 +81,7 @@ import {
 } from "@/services/crypto/mail_metadata";
 import { batch_archive, batch_unarchive } from "@/services/api/archive";
 import { ignore_error } from "@/lib/ignore_error";
+import { with_not_spam_notice } from "@/lib/not_spam_notice";
 import { build_sender_mail_query } from "@/utils/contact_mail_search";
 import { is_spam_reportable } from "@/lib/utils";
 
@@ -211,20 +212,26 @@ export function build_context_menu_actions(
     emit_mail_changed();
     invalidate_mail_stats();
 
+    const with_notice = (message: string): string =>
+      source === "spam" ? with_not_spam_notice(t, message) : message;
+
     if (result.filing_failed) {
       window.dispatchEvent(new CustomEvent(MAIL_EVENTS.MAIL_SOFT_REFRESH));
-      show_toast(t("common.failed_to_update"), "error");
+      show_toast(with_notice(t("common.failed_to_update")), "error");
 
       return;
     }
 
     show_action_toast({
-      message: move_destination_message(
-        t,
-        result.destination_folder_token,
-        (token) => folders_lookup.get(token)?.name,
+      message: with_notice(
+        move_destination_message(
+          t,
+          result.destination_folder_token,
+          (token) => folders_lookup.get(token)?.name,
+        ),
       ),
       action_type: "restore",
+      has_not_spam_notice: source === "spam",
       email_ids: all_ids,
       conversation_ids: [email.id],
       on_undo: async () => {
@@ -603,7 +610,7 @@ export function build_context_menu_actions(
           ),
       );
       show_action_toast({
-        message: t("common.marked_as_not_spam"),
+        message: with_not_spam_notice(t, t("common.marked_as_not_spam")),
         action_type: "not_spam",
         email_ids: [email.id],
         on_undo: !is_spam_reportable(email)

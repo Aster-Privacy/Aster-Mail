@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
@@ -75,6 +75,10 @@ describe("ratchet identity pin signing time", () => {
     reset_contact_entry_state();
     h.key = new Uint8Array(32).fill(7);
     clear_ratchet_verification_status();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   async function stored_signed_at(peer: string): Promise<number | undefined> {
@@ -145,6 +149,41 @@ describe("ratchet identity pin signing time", () => {
         true,
       ),
     ).toBe("rotated");
+  });
+
+  function pin_keys(peer: string, prekey: string, signed_at: number | null) {
+    return check_and_pin_identity(
+      peer,
+      KEY_A,
+      true,
+      true,
+      true,
+      null,
+      true,
+      signed_at,
+      false,
+      { signed_prekey: btoa(prekey), pq_kem_public_key: null },
+    );
+  }
+
+  it("accepts changed keys without a signing time by default", async () => {
+    await pin_keys("jude", "prekey-new", T0);
+    expect(await pin_keys("jude", "prekey-old", null)).toBe("ok");
+    expect(await stored_signed_at("jude")).toBe(T0);
+  });
+
+  it("refuses changed keys without a signing time once dated entries are required", async () => {
+    vi.stubEnv("VITE_REQUIRE_DATED_KEY_ENTRIES", "1");
+    await pin_keys("kai", "prekey-new", T0);
+    expect(await pin_keys("kai", "prekey-new", null)).toBe("ok");
+    expect(await pin_keys("kai", "prekey-old", null)).toBe("drift");
+    expect(await pin_keys("kai", "prekey-next", T0 + HOUR_MS)).toBe("ok");
+  });
+
+  it("accepts changed keys for a pin that never had a signing time", async () => {
+    vi.stubEnv("VITE_REQUIRE_DATED_KEY_ENTRIES", "1");
+    await pin_keys("lee", "prekey-one", null);
+    expect(await pin_keys("lee", "prekey-two", null)).toBe("ok");
   });
 
   it("caps a stored signing time from the future when comparing", async () => {

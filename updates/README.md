@@ -25,7 +25,7 @@ Keep signing with both keys until nearly every install runs a version that reads
 `release.yml` keeps the updater keys away from build-time code:
 
 1. The `build` legs run with a read-only token. Each leg generates a throwaway updater key, builds with it, and uploads the unsigned bundles as artifacts.
-2. The `sign` job has no token permissions and runs no project code. It installs `@tauri-apps/cli` at a pinned version, checks it against a pinned sha512 hash, and signs every bundle with `TAURI_SIGNING_PRIVATE_KEY` (the previous key) and `TAURI_SIGNING_PRIVATE_KEY_V2` (the new key).
+2. The `sign` job has no token permissions and runs no project code. It installs `@tauri-apps/cli` at a pinned version, checks it against a pinned sha512 hash, and signs every bundle with `TAURI_SIGNING_PRIVATE_KEY` (the previous key) and `TAURI_SIGNING_PRIVATE_KEY_V2` (the new key). Each signature names the release version, and the job stops if one doesn't.
 3. The `publish` job uploads the bundles, their fixed-name copies, and both signature sets, then builds `latest.json` and `latest_v2.json`.
 4. `promote_to_latest` marks the release as **Latest** only when both manifests report the release version and list Windows, macOS, and Linux x64.
 
@@ -46,11 +46,11 @@ Both workflows run only from `main` or a `v*` tag, and every job that reads a si
    - macOS (universal): `npm run tauri:build:universal`
    - Windows: `npm run tauri:build`
    - Linux: `npm run tauri:build`
-3. Sign each updater bundle with both updater keys. The keys are **not** in this repo. Sign once with each key and keep both signatures:
+3. Sign each updater bundle with both updater keys. The keys are **not** in this repo. Sign once with each key and keep both signatures. Pass the version from step 1 as `--app-version`, which needs `@tauri-apps/cli` 2.12.0 or later. An app doesn't install an update when its signature names a different version than the manifest:
    ```
-   TAURI_SIGNING_PRIVATE_KEY="$(cat <path to the previous updater key>)"    TAURI_SIGNING_PRIVATE_KEY_PASSWORD="<its password>"    npm run tauri -- signer sign "<bundle>"
+   TAURI_SIGNING_PRIVATE_KEY="$(cat <path to the previous updater key>)"    TAURI_SIGNING_PRIVATE_KEY_PASSWORD="<its password>"    npm run tauri -- signer sign --app-version <version> "<bundle>"
    mv "<bundle>.sig" "<bundle>.sig.v1"
-   TAURI_SIGNING_PRIVATE_KEY="$(cat <path to the new updater key>)"    TAURI_SIGNING_PRIVATE_KEY_PASSWORD="<its password>"    npm run tauri -- signer sign "<bundle>"
+   TAURI_SIGNING_PRIVATE_KEY="$(cat <path to the new updater key>)"    TAURI_SIGNING_PRIVATE_KEY_PASSWORD="<its password>"    npm run tauri -- signer sign --app-version <version> "<bundle>"
    mv "<bundle>.sig" "<bundle>.v2.sig"
    mv "<bundle>.sig.v1" "<bundle>.sig"
    ```

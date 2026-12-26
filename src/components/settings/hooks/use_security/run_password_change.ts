@@ -46,6 +46,7 @@ import {
 import { is_desktop } from "@/native/invoke_bridge";
 import { api_client } from "@/services/api/client";
 import { compute_password_strength_tier } from "@/services/password_strength_score";
+import { remember_password_strength } from "@/services/password_strength_record";
 import {
   hash_email,
   derive_password_hash,
@@ -377,7 +378,6 @@ export async function run_password_change(
           new_encrypted_vault: sealed.encrypted_vault,
           new_vault_nonce: sealed.vault_nonce,
           vault_format: MASTER_KEY_VAULT_FORMAT,
-          new_password_strength_tier: password_strength_tier,
           ...kdf_field,
           ...kept_app_lock_field(user_id),
           ...fingerprint_field,
@@ -522,6 +522,8 @@ export async function run_password_change(
     old_identity_key,
     vault.identity_key,
   ).catch(note_reencrypt_failure);
+
+  remember_password_strength(user_id, new_password);
 
   return { ok: true, password_strength_tier };
 }

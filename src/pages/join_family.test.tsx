@@ -219,11 +219,16 @@ afterEach(() => {
 });
 
 describe("family invitation page, signed in as the invited account", () => {
-  it("joins at once and shows the plan, without another click", async () => {
+  it("never joins until the person accepts, then shows the plan", async () => {
     await open_page();
 
+    expect(h.join_family).not.toHaveBeenCalled();
+    expect(h.announce).not.toHaveBeenCalled();
+    expect(text()).not.toContain(JOINED);
+
+    await press(ACCEPT);
     expect(h.join_family).toHaveBeenCalledTimes(1);
-    expect(h.join_family).toHaveBeenCalledWith(TOKEN, false, false);
+    expect(h.join_family).toHaveBeenCalledWith(TOKEN, false, false, undefined);
     expect(text()).toContain(JOINED);
     expect(h.announce).toHaveBeenCalledWith("kim", true);
 
@@ -233,6 +238,7 @@ describe("family invitation page, signed in as the invited account", () => {
 
   it("joins once when the page draws again", async () => {
     await open_page();
+    await press(ACCEPT);
     draw();
     await flush();
 
@@ -250,6 +256,7 @@ describe("family invitation page, signed in as the invited account", () => {
   it("shows success when another tab joined first", async () => {
     refuse("FAMILY_ALREADY_MEMBER");
     await open_page();
+    await press(ACCEPT);
 
     expect(text()).toContain(JOINED);
   });
@@ -279,9 +286,228 @@ describe("family invitation page, signed in as the invited account", () => {
     await flush();
 
     expect(h.join_family).toHaveBeenCalledTimes(1);
-    expect(h.join_family).toHaveBeenCalledWith(TOKEN, true, false);
+    expect(h.join_family).toHaveBeenCalledWith(TOKEN, true, false, undefined);
     expect(text()).toContain(JOINED);
   });
+
+  it.each([
+    [
+      "an invitation sent to another address",
+      { shares_main_address: true },
+      "settings.family_invitation_shares_address(",
+    ],
+    [
+      "a link anyone can open",
+      { open_link: true },
+      "settings.family_invitation_open_link(",
+    ],
+  ] as const)(
+    "asks before joining through %s and names no ending plan",
+    async (_case, extra, message) => {
+      answer({ needs_confirmation: true, ...extra });
+      await open_page();
+
+      expect(h.join_family).not.toHaveBeenCalled();
+      expect(text()).toContain(message);
+      expect(text()).not.toContain("settings.family_invitation_ends_");
+
+      await press(ACCEPT);
+      expect(h.join_family).toHaveBeenCalledTimes(1);
+      expect(h.join_family).toHaveBeenCalledWith(
+        TOKEN,
+        undefined,
+        false,
+        undefined,
+      );
+      expect(text()).toContain(JOINED);
+    },
+  );
+
+  it.each([
+    ["an address", { shares_main_address: true }],
+    ["an open link", { open_link: true }],
+  ] as const)(
+    "asks again when a plan appears after %s was confirmed",
+    async (_case, extra) => {
+      const shown = make_invitation({ needs_confirmation: true, ...extra });
+
+      h.get_family_invitation
+        .mockResolvedValueOnce({ data: shown })
+        .mockResolvedValue({
+          data: { ...shown, replaces_plan: { name: "Star", billing: "card" } },
+        });
+      refuse("FAMILY_CONFIRMATION_REQUIRED");
+      await open_page();
+      await press(ACCEPT);
+
+      expect(h.join_family).toHaveBeenCalledTimes(1);
+      expect(h.join_family.mock.calls[0][1]).toBeUndefined();
+      expect(text()).not.toContain(JOINED);
+      expect(text()).toContain("settings.family_invitation_ends_card(Star)");
+
+      h.join_family.mockResolvedValue({
+        data: { group_id: "g", allocated_storage_bytes: 1024 },
+      });
+      await press(ACCEPT);
+      expect(h.join_family).toHaveBeenCalledTimes(2);
+      expect(h.join_family.mock.calls[1][1]).toBe(true);
+      expect(text()).toContain(JOINED);
+    },
+  );
+
+  it("sends the ending plans key that the page showed", async () => {
+    answer({
+      needs_confirmation: true,
+      replaces_plan: { name: "Star", billing: "card" },
+      ending_plans_key: "key-1",
+    });
+    await open_page();
+    await press(ACCEPT);
+
+    expect(h.join_family.mock.calls).toEqual([
+      [TOKEN, true, false, undefined, "key-1"],
+    ]);
+    expect(text()).toContain(JOINED);
+  });
+
+  it("asks again with the new key when another plan would end", async () => {
+    h.get_family_invitation
+      .mockResolvedValueOnce({
+        data: make_invitation({ ending_plans_key: "key-1" }),
+      })
+      .mockResolvedValue({
+        data: make_invitation({
+          needs_confirmation: true,
+          replaces_plan: { name: "Star", billing: "card" },
+          ending_plans_key: "key-2",
+        }),
+      });
+    refuse("FAMILY_CONFIRMATION_REQUIRED");
+    await open_page();
+    await press(ACCEPT);
+
+    expect(h.join_family.mock.calls).toEqual([
+      [TOKEN, true, false, undefined, "key-1"],
+    ]);
+    expect(text()).not.toContain(JOINED);
+    expect(text()).toContain("settings.family_invitation_ends_card(Star)");
+
+    h.join_family.mockResolvedValue({
+      data: { group_id: "g", allocated_storage_bytes: 1024 },
+    });
+    await press(ACCEPT);
+    expect(h.join_family).toHaveBeenCalledTimes(2);
+    expect(h.join_family.mock.calls[1]).toEqual([
+      TOKEN,
+      true,
+      false,
+      undefined,
+      "key-2",
+    ]);
+    expect(text()).toContain(JOINED);
+  });
+
+  it("sends a confirmed join only after the click when no plan ends", async () => {
+    answer({ needs_confirmation: true, ending_plans_key: "key-none" });
+    await open_page();
+
+    expect(h.join_family).not.toHaveBeenCalled();
+    expect(text()).not.toContain("settings.family_invitation_ends_");
+
+    await press(ACCEPT);
+    expect(h.join_family.mock.calls).toEqual([
+      [TOKEN, true, false, undefined, "key-none"],
+    ]);
+    expect(text()).toContain(JOINED);
+  });
+
+  it("asks again when a plan would end after the page showed none", async () => {
+    h.get_family_invitation
+      .mockResolvedValueOnce({
+        data: make_invitation({
+          needs_confirmation: true,
+          ending_plans_key: "key-none",
+        }),
+      })
+      .mockResolvedValue({
+        data: make_invitation({
+          needs_confirmation: true,
+          replaces_plan: { name: "Star", billing: "card" },
+          ending_plans_key: "key-star",
+        }),
+      });
+    refuse("FAMILY_CONFIRMATION_REQUIRED");
+    await open_page();
+    await press(ACCEPT);
+
+    expect(h.join_family.mock.calls).toEqual([
+      [TOKEN, true, false, undefined, "key-none"],
+    ]);
+    expect(text()).not.toContain(JOINED);
+    expect(text()).toContain("settings.family_invitation_ends_card(Star)");
+
+    h.join_family.mockResolvedValue({
+      data: { group_id: "g", allocated_storage_bytes: 1024 },
+    });
+    await press(ACCEPT);
+    expect(h.join_family.mock.calls[1]).toEqual([
+      TOKEN,
+      true,
+      false,
+      undefined,
+      "key-star",
+    ]);
+    expect(text()).toContain(JOINED);
+  });
+
+  it("offers no join when a refusal comes without a visible change", async () => {
+    answer({ needs_confirmation: true, ending_plans_key: "key-none" });
+    refuse("FAMILY_CONFIRMATION_REQUIRED");
+    await open_page();
+    await press(ACCEPT);
+
+    expect(h.join_family).toHaveBeenCalledTimes(1);
+    expect(text()).toContain("settings.family_invitation_retry");
+    expect(find_action(ACCEPT)).toBeUndefined();
+
+    await press("common.retry");
+    expect(h.join_family).toHaveBeenCalledTimes(1);
+    expect(find_action(ACCEPT)).toBeDefined();
+  });
+
+  it("offers no join when it cannot say how a plan ends", async () => {
+    answer({
+      needs_confirmation: true,
+      replaces_plan: { name: "Star", billing: "other" as never },
+      ending_plans_key: "key-star",
+    });
+    await open_page();
+
+    expect(text()).toContain("settings.family_invitation_retry");
+    expect(find_action(ACCEPT)).toBeUndefined();
+    expect(h.join_family).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["no key", {}],
+    ["an empty key", { ending_plans_key: null }],
+  ] as const)(
+    "joins as before when the server gives %s",
+    async (_case, key) => {
+      answer({
+        needs_confirmation: true,
+        replaces_plan: { name: "Star", billing: "card" },
+        ...key,
+      });
+      await open_page();
+      await press(ACCEPT);
+
+      expect(h.join_family.mock.calls).toEqual([
+        [TOKEN, true, false, undefined],
+      ]);
+      expect(text()).toContain(JOINED);
+    },
+  );
 
   it("asks when the server finds a plan that appeared in the meantime", async () => {
     h.get_family_invitation
@@ -294,9 +520,26 @@ describe("family invitation page, signed in as the invited account", () => {
       });
     refuse("FAMILY_CONFIRMATION_REQUIRED");
     await open_page();
+    await press(ACCEPT);
 
+    expect(h.join_family).toHaveBeenCalledWith(TOKEN, false, false, undefined);
+    expect(text()).not.toContain(JOINED);
     expect(text()).toContain("settings.family_invitation_ends_prepaid(Star)");
     expect(find_action(ACCEPT)).toBeDefined();
+    expect(h.join_family).toHaveBeenCalledTimes(1);
+
+    h.join_family.mockResolvedValue({
+      data: { group_id: "g", allocated_storage_bytes: 1024 },
+    });
+    await press(ACCEPT);
+    expect(h.join_family).toHaveBeenCalledTimes(2);
+    expect(h.join_family).toHaveBeenLastCalledWith(
+      TOKEN,
+      true,
+      false,
+      undefined,
+    );
+    expect(text()).toContain(JOINED);
   });
 
   it.each([
@@ -317,6 +560,8 @@ describe("family invitation page, signed in as the invited account", () => {
 
     answer();
     await press("common.retry");
+    expect(h.join_family).not.toHaveBeenCalled();
+    await press(ACCEPT);
     expect(text()).toContain(JOINED);
   });
 
@@ -326,6 +571,7 @@ describe("family invitation page, signed in as the invited account", () => {
       .mockResolvedValue({ data: make_invitation({ state: "full" }) });
     refuse("FAMILY_FULL");
     await open_page();
+    await press(ACCEPT);
 
     expect(text()).toContain("settings.family_invitation_full(Sam)");
     expect(text()).not.toContain(JOINED);
@@ -353,10 +599,12 @@ describe("family invitation page, signed in as the invited account", () => {
   it("offers a retry after a failed join, then finishes", async () => {
     h.join_family.mockResolvedValueOnce({ error: "down", status: 503 });
     await open_page();
+    await press(ACCEPT);
 
     expect(text()).toContain("settings.family_invitation_retry");
 
     await press("common.retry");
+    await press(ACCEPT);
     expect(text()).toContain(JOINED);
   });
 
@@ -367,6 +615,7 @@ describe("family invitation page, signed in as the invited account", () => {
     expect(text()).toContain("settings.family_invitation_retry");
 
     await press("common.retry");
+    await press(ACCEPT);
     expect(text()).toContain(JOINED);
   });
 
@@ -476,7 +725,7 @@ describe("family invitation page, signed out", () => {
     ).toBe(`/register?next=${next}`);
   });
 
-  it("finishes the join by itself once the person is signed in", async () => {
+  it("asks once the person is signed in, then joins", async () => {
     await open_page();
     expect(h.join_family).not.toHaveBeenCalled();
 
@@ -484,7 +733,9 @@ describe("family invitation page, signed out", () => {
     answer();
     draw();
     await flush();
+    expect(h.join_family).not.toHaveBeenCalled();
 
+    await press(ACCEPT);
     expect(h.join_family).toHaveBeenCalledTimes(1);
     expect(text()).toContain(JOINED);
   });
@@ -495,7 +746,8 @@ describe("family invitation page, signed out", () => {
     await open_page();
 
     expect(h.get_family_invitation).toHaveBeenCalledWith(TOKEN, true);
-    expect(h.join_family).toHaveBeenCalledWith(TOKEN, false, true);
+    await press(ACCEPT);
+    expect(h.join_family).toHaveBeenCalledWith(TOKEN, false, true, undefined);
     expect(text()).toContain(JOINED);
   });
 
@@ -526,5 +778,74 @@ describe("family invitation page, signed out", () => {
     expect(spinning()).toBe(false);
     expect(text()).toContain("common.loading_stuck");
     expect(find_action("common.retry")).toBeDefined();
+  });
+});
+
+describe("family invitation page with a deletion rule", () => {
+  const TRASH = "settings.family_rule_line(settings.fam_org_ret_trash|";
+
+  it("shows the rule and waits for a click before joining", async () => {
+    answer({ retention_rule: { version: 4, trash_days: 30, spam_days: 7 } });
+    await open_page();
+
+    expect(h.join_family).not.toHaveBeenCalled();
+    expect(text()).toContain("settings.family_rule_join");
+    expect(text()).toContain(`${TRASH}settings.days(30))`);
+
+    await press(ACCEPT);
+    expect(h.join_family).toHaveBeenCalledTimes(1);
+    expect(h.join_family).toHaveBeenCalledWith(TOKEN, false, false, 4);
+    expect(text()).toContain(JOINED);
+  });
+
+  it("shows the new rule and doesn't accept it by itself", async () => {
+    answer({ retention_rule: { version: 4, trash_days: 30, spam_days: 7 } });
+    await open_page();
+    answer({ retention_rule: { version: 5, trash_days: 14, spam_days: 7 } });
+    refuse("FAMILY_RULE_CHANGED");
+    await press(ACCEPT);
+
+    expect(h.join_family).toHaveBeenCalledTimes(1);
+    expect(text()).toContain("settings.family_rule_changed");
+    expect(text()).toContain(`${TRASH}settings.days(14))`);
+    expect(text()).not.toContain(JOINED);
+
+    h.join_family.mockResolvedValue({
+      data: { group_id: "g", allocated_storage_bytes: 1024 },
+    });
+    await press(ACCEPT);
+    expect(h.join_family).toHaveBeenLastCalledWith(TOKEN, false, false, 5);
+  });
+
+  it("asks when a rule appears while the page joins", async () => {
+    h.get_family_invitation
+      .mockResolvedValueOnce({ data: make_invitation() })
+      .mockResolvedValue({
+        data: make_invitation({
+          retention_rule: { version: 1, trash_days: 30, spam_days: null },
+        }),
+      });
+    refuse("FAMILY_RULE_CHANGED");
+    await open_page();
+    await press(ACCEPT);
+
+    expect(h.join_family).toHaveBeenCalledTimes(1);
+    expect(h.join_family).toHaveBeenCalledWith(TOKEN, false, false, undefined);
+    expect(text()).toContain("settings.family_rule_join");
+    expect(find_action(ACCEPT)).toBeDefined();
+  });
+
+  it("doesn't report a join when the network fails", async () => {
+    answer({ retention_rule: { version: 4, trash_days: 30, spam_days: 7 } });
+    await open_page();
+    h.join_family.mockResolvedValue({
+      error: "offline",
+      code: "NETWORK_ERROR",
+    });
+    await press(ACCEPT);
+
+    expect(h.join_family).toHaveBeenCalledTimes(1);
+    expect(text()).not.toContain(JOINED);
+    expect(h.announce).not.toHaveBeenCalled();
   });
 });

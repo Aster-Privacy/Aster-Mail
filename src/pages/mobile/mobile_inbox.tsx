@@ -1786,12 +1786,17 @@ function MobileInbox({
 
       {selection_mode && (
         <div
-          className="sticky bottom-0 z-40 flex items-center justify-around bg-[var(--bg-primary)]"
+          className="sticky bottom-0 z-40 flex flex-wrap items-center justify-around bg-[var(--bg-primary)]"
           style={{
             paddingBottom: Math.max(safe_area_insets.bottom, 8),
             borderTop: "1px solid var(--border-primary)",
           }}
         >
+          {!is_drafts_view && !is_scheduled_view && is_spam_view && (
+            <p className="w-full px-4 pt-2 text-center text-[12px] text-[var(--text-muted)]">
+              {t("mail.not_spam_reports_domains")}
+            </p>
+          )}
           {!is_drafts_view && !is_scheduled_view && is_spam_view && (
             <button
               className="flex flex-1 flex-col items-center gap-1 py-3 text-[var(--text-secondary)] active:text-[var(--text-primary)] disabled:opacity-50"

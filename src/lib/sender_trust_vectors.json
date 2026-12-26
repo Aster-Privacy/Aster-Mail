@@ -262,6 +262,11 @@
       "expect": { "name": "Aster Support", "warning": null, "show_identity_marks": true }
     },
     {
+      "id": "home_brand_official_internal_aster_me",
+      "input": { "name": "Aster Support", "email": "support@aster.me", "is_internal": true },
+      "expect": { "name": "Aster Support", "warning": null, "show_identity_marks": true }
+    },
+    {
       "id": "home_brand_official_spoofed",
       "input": { "name": "Aster Support", "email": "support@astermail.org", "sender_aligned": false, "spf_result": "fail", "dmarc_result": "fail" },
       "expect": { "auth_state": "failed", "warning": { "kind": "home_brand_name", "claimed": "Aster" }, "show_identity_marks": false }
@@ -634,6 +639,11 @@
     {
       "id": "home_domain_in_name",
       "input": { "name": "astermail.org support", "email": "help@evil.example", "spf_result": "pass", "dkim_result": "pass", "dmarc_result": "pass", "sender_aligned": true },
+      "expect": { "name": "", "warning": { "kind": "home_brand_name", "claimed": "Aster" } }
+    },
+    {
+      "id": "home_domain_aster_me_in_name",
+      "input": { "name": "aster.me team", "email": "help@evil.example", "spf_result": "pass", "dkim_result": "pass", "dmarc_result": "pass", "sender_aligned": true },
       "expect": { "name": "", "warning": { "kind": "home_brand_name", "claimed": "Aster" } }
     },
     {

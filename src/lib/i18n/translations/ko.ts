@@ -2571,7 +2571,7 @@ export const ko = {
       "메시지 {{count}}개를 복호화하지 못해 이 보관 파일에서 제외했습니다.",
     external_account_count_one: "외부 계정 {{count}}개",
     fam_consent_body_one:
-      "이 변경은 모든 가족 구성원의 데이터에 영향을 줍니다. 구성원 {{count}}명에게 동의 요청이 전송됩니다. 모든 구성원이 수락해야 변경이 적용됩니다.",
+      "이 변경은 가족 요금제 전체에 해당합니다. 구성원 {{count}}명에게 동의 요청이 전송됩니다. 모든 구성원이 수락해야 변경이 적용됩니다.",
     fam_org_2fa_banner_one:
       "구성원 {{count}}명이 2단계 인증을 사용하지 않습니다",
     fam_org_activity_events_one: "이벤트 {{count}}개",
@@ -3876,19 +3876,19 @@ export const ko = {
     fam_org_filters_heading: "조직 전체 필터",
     fam_org_filters_info_title: "조직 전체 필터",
     fam_org_filters_info_desc:
-      "모든 가족 구성원의 수신 메일에 자동으로 실행되는 규칙입니다. 모든 계정에서 한 번에 발신자를 차단하거나 메시지를 보관, 태그 지정, 전달하는 데 사용하세요.",
+      "가족의 수신 메일을 위한 규칙입니다. Aster Mail은 이 규칙을 저장하지만 메시지에 적용하지 않습니다.",
     fam_org_filters_new: "새 필터",
     fam_org_filters_subtitle:
-      "필터는 조직 전체의 모든 가족 구성원 받은편지함에 적용됩니다.",
+      "Aster Mail은 이 필터들을 저장하지만 메시지에 적용하지 않습니다.",
     fam_org_filters_modal_title: "새 조직 전체 필터",
     fam_org_filters_modal_desc:
-      "모든 가족 구성원의 받은편지함에 자동으로 적용됩니다.",
+      "Aster Mail은 이 필터를 저장하지만 메시지에 적용하지 않습니다.",
     fam_org_filters_name_label: "필터 이름",
     fam_org_filters_name_placeholder: "예: 스팸 도메인 차단",
     fam_org_filters_condition_label: "조건",
     fam_org_filters_condition_info_title: "조건",
     fam_org_filters_condition_info_desc:
-      "수신 이메일에서 일치시킬 부분(보낸 사람, 받는 사람, 제목, 도메인 또는 보낸 사람 IP)과 찾을 값을 선택하세요. 일치하는 메일은 아래 작업을 트리거합니다.",
+      "수신 이메일에서 일치시킬 부분(보낸 사람, 받는 사람, 제목, 도메인 또는 보낸 사람 IP)과 찾을 값을 선택하세요. Aster Mail은 이 필터를 저장하지만 메시지에 적용하지 않습니다.",
     fam_org_filters_field_from_option: "보낸 사람 (from)",
     fam_org_filters_field_to_option: "받는 사람 (to)",
     fam_org_filters_field_domain_option: "도메인",
@@ -3898,7 +3898,7 @@ export const ko = {
     fam_org_filters_action_label: "작업",
     fam_org_filters_action_info_title: "작업",
     fam_org_filters_action_info_desc:
-      "조건과 일치하는 메일에 대해 수행할 작업입니다. 휴지통으로 이동, 발신자 차단, 보관, 태그 지정 또는 다른 주소로 전달할 수 있습니다.",
+      "조건과 일치하는 메일에 대해 수행할 작업입니다. 휴지통으로 이동, 발신자 차단, 보관, 태그 지정 또는 다른 주소로 전달할 수 있습니다. Aster Mail은 이 필터를 저장하지만 메시지에 적용하지 않습니다.",
     fam_org_filters_action_trash_option: "휴지통으로 이동",
     fam_org_filters_action_block_option: "발신자 차단",
     fam_org_filters_action_archive_option: "보관",
@@ -3908,7 +3908,7 @@ export const ko = {
     fam_org_filters_create: "필터 만들기",
     fam_org_filters_empty_title: "조직 전체 필터가 없습니다",
     fam_org_filters_empty_desc:
-      "모든 구성원 받은편지함에 규칙을 적용하려면 필터를 만드세요.",
+      "가족 요금제용으로 저장한 필터가 여기에 표시됩니다.",
     fam_org_filters_created: "필터가 생성되었습니다",
     fam_org_filters_deleted: "필터가 삭제되었습니다",
     fam_org_filters_load_failed: "필터를 불러오지 못했습니다",
@@ -3996,7 +3996,7 @@ export const ko = {
     fam_org_sec_load_failed: "보안 설정을 불러오지 못했습니다",
     fam_org_sec_save_failed: "변경 사항을 저장하지 못했습니다",
     fam_org_ret_intro:
-      '오래된 메시지를 자동 삭제하도록 한도를 설정하세요. 변경 사항은 자동으로 저장됩니다. 영구 보관하려면 비워 두세요. "모든 구성원에게 적용"이 켜져 있으면 모든 구성원에게 적용됩니다.',
+      "메일이 영구적으로 삭제되기 전에 휴지통과 스팸에 보관되는 일수를 설정하세요. 입력란을 비워 두면 가족 요금제에서 기한을 설정하지 않습니다. 기한은 '모든 구성원에게 적용'이(가) 켜져 있을 때만 적용됩니다.",
     fam_org_ret_loading: "불러오는 중...",
     fam_org_ret_trash: "휴지통",
     fam_org_ret_trash_hint: "휴지통 메일 자동 삭제",
@@ -4007,27 +4007,27 @@ export const ko = {
     fam_org_ret_spam_info:
       "스팸의 메시지는 이 일수가 지나면 삭제됩니다. 대부분의 제공업체는 기본값이 30일입니다.",
     fam_org_ret_sent: "보낸편지함",
-    fam_org_ret_sent_hint: "보낸 메일 자동 삭제",
+    fam_org_ret_sent_hint: "저장되지만 강제로 적용되지 않음",
     fam_org_ret_sent_info:
-      "보낸편지함에서 이 일수보다 오래된 메시지는 삭제됩니다. 모든 보낸 메일을 보관하려면 비워 두세요.",
+      "Aster Mail은 이 기한을 저장하지만 이 때문에 보낸 메일을 삭제하지 않습니다.",
     fam_org_ret_all_mail: "전체 메일",
-    fam_org_ret_all_mail_hint: "모든 메시지에 대한 강제 한도",
+    fam_org_ret_all_mail_hint: "저장되지만 강제로 적용되지 않음",
     fam_org_ret_all_mail_info:
-      "모든 폴더에 걸친 강제 한도입니다. 받은편지함을 포함하여 이 일수보다 오래된 모든 메시지가 삭제됩니다. 주의해서 사용하세요.",
+      "Aster Mail은 이 기한을 저장하지만 이 때문에 메일을 삭제하지 않습니다.",
     fam_org_ret_off: "꺼짐",
     fam_org_ret_days: "일",
     fam_org_ret_enforce: "모든 구성원에게 적용",
     fam_org_ret_enforce_info_title: "모든 구성원에게 적용",
     fam_org_ret_enforce_info_desc:
-      "켜면 이 보존 한도가 모든 구성원 계정에 적용되며 구성원은 이를 변경할 수 없습니다. 꺼면 한도는 본인 계정에만 적용됩니다.",
+      "이 설정이 켜져 있으면 휴지통과 스팸 기한이 내 계정에 적용되고, Aster Mail이 구성원에게 기한을 수락하도록 요청합니다. 기한은 구성원이 수락하고 7일 후에 시작됩니다. 꺼져 있으면 Aster Mail은 기한을 저장하지만 어떤 계정에도 적용하지 않습니다.",
     fam_org_ret_enforce_on_desc:
-      "모든 구성원에게 적용됩니다. 구성원은 이를 재정의할 수 없습니다.",
+      "켜짐. 휴지통과 스팸 기한이 내 계정과 기한을 수락한 구성원에게 적용됩니다.",
     fam_org_ret_enforce_off_desc:
-      "활성화하면 이 한도가 모든 구성원 계정에 적용됩니다. 구성원은 재정의할 수 없습니다.",
+      "꺼짐. Aster Mail은 이 기한을 저장하지만 어떤 계정에도 적용하지 않습니다.",
     fam_org_ret_saving: "저장 중...",
     fam_org_ret_confirm_title: "모든 구성원에게 보존을 적용하시겠습니까?",
     fam_org_ret_confirm_body:
-      "이 보존 한도가 이 가족의 모든 계정에 적용됩니다. 구성원은 이를 재정의할 수 없으며, 한도보다 오래된 메일은 해당 계정에서 영구적으로 삭제됩니다. 이미 삭제된 메시지에 대해서는 이 작업을 취소할 수 없습니다.",
+      "휴지통과 스팸에서 이 기한보다 오래된 메일은 내 계정에서 영구적으로 삭제됩니다. 누군가 가족 요금제에 참여하면 Aster Mail이 기한을 수락하도록 요청하며, 기한은 7일 후 그 사람의 계정에서 시작됩니다. 삭제된 메일은 복구할 수 없습니다.",
     fam_org_ret_confirm_cancel: "취소",
     fam_org_ret_confirm_action: "모든 구성원에게 적용",
     fam_org_ret_load_failed: "보존 설정을 불러오지 못했습니다",
@@ -4035,7 +4035,7 @@ export const ko = {
     controlled_by_family_admin: "가족 관리자가 관리",
     fam_consent_title: "구성원 동의 필요",
     fam_consent_body:
-      "이 변경 사항은 모든 가족 구성원의 데이터에 영향을 미칩니다. {{count}}명의 구성원에게 동의 요청이 전송됩니다. 모든 구성원이 수락한 후에만 변경 사항이 적용됩니다.",
+      "이 변경은 가족 요금제 전체에 해당합니다. {{count}}명의 구성원에게 동의 요청이 전송됩니다. 모든 구성원이 수락한 후에만 변경 사항이 적용됩니다.",
     fam_consent_cancel: "취소",
     fam_consent_send: "동의 요청 전송",
     fam_consent_sent_toast: "모든 구성원에게 동의 요청이 전송되었습니다",
@@ -4046,14 +4046,77 @@ export const ko = {
     fam_consent_member_decline: "거절",
     fam_consent_member_accepted_toast: "변경 사항이 수락되었습니다",
     fam_consent_member_declined_toast: "변경 사항이 거절되었습니다",
+    family_rule_join:
+      "이 가족 요금제는 휴지통과 스팸의 오래된 메일을 영구적으로 삭제합니다. 참여하면 내 계정에 이 기한을 적용하는 데 동의하게 됩니다.",
+    family_rule_line: "{{name}}: {{value}}",
+    family_rule_not_set: "가족 요금제에서 설정한 기한 없음",
+    family_rule_changed:
+      "가족의 삭제 규칙이 변경되었습니다. 계속하기 전에 새 기한을 확인하세요.",
+    family_rule_claim_title: "가족의 삭제 규칙 확인",
+    family_rule_claim_body:
+      "이 가족 요금제는 휴지통과 스팸의 오래된 메일을 영구적으로 삭제합니다. 계속하면 새 계정에 이 기한을 적용하는 데 동의하게 됩니다.",
+    family_rule_claim_accept: "동의하고 계속",
+    fam_rule_question_title: "가족 요금제의 삭제 규칙",
+    fam_rule_question_body:
+      "가족 관리자가 휴지통과 스팸의 메일에 기한을 설정했습니다. 수락하면 이 기한보다 오래된 메일이 수락 7일 후부터 계정에서 영구적으로 삭제됩니다. 이미 있는 메일도 포함됩니다.",
+    fam_rule_question_earlier:
+      "이전에 수락한 기한은 새 기한을 수락하고 7일이 지날 때까지 적용됩니다.",
+    fam_rule_question_decline:
+      "거절하면 직접 설정한 기한만 적용됩니다. 가족의 기한보다 짧을 수 있으며, 그런 경우 메일이 더 빨리 삭제됩니다.",
+    fam_rule_accepted_toast: "삭제 규칙을 수락했습니다",
+    fam_rule_declined_toast:
+      "삭제 규칙을 거절했습니다. 본인의 기한이 적용됩니다.",
+    fam_rule_wait_title: "삭제 규칙이 {{date}}에 시작됩니다",
+    fam_rule_wait_body:
+      "이 기한을 수락했습니다. {{date}}부터 휴지통과 스팸의 오래된 메일이 이 규칙에 따라 계정에서 영구적으로 삭제됩니다.",
+    fam_rule_wait_note:
+      "취소하면 이 규칙이 시작되지 않으며 현재 계정에 적용되는 기한이 그대로 유지됩니다. 이 기한은 가족의 기한보다 짧을 수 있으며, 그러면 메일이 더 일찍 삭제됩니다.",
+    fam_rule_decline_waiting:
+      "거절하면 이전에 수락한 규칙이 시작되지 않으며 현재 계정에 적용되는 기한이 그대로 유지됩니다. 이 기한은 가족의 기한보다 짧을 수 있으며, 그러면 메일이 더 일찍 삭제됩니다.",
+    fam_rule_wait_cancel: "규칙 취소",
+    fam_rule_canceled_toast: "삭제 규칙을 취소했습니다",
+    fam_rule_decline_keeps: "거절하면 이전에 수락한 기한이 그대로 유지됩니다.",
+    fam_rule_decline_legacy:
+      "이 계정에는 이미 가족 요금제의 기한이 적용되고 있습니다. 거절하면 대신 본인의 기한이 적용됩니다. 본인의 기한이 가족의 기한보다 짧을 수 있으며, 그러면 메일이 더 일찍 삭제됩니다.",
+    fam_rule_declined_earlier_toast:
+      "삭제 규칙을 거절했습니다. 이전에 수락한 기한이 그대로 유지됩니다.",
+    fam_consent_retention_warning:
+      "이 변경 사항이 적용되면 휴지통과 스팸에서 새 기한보다 오래된 메일이 이미 있는 메일을 포함하여 계정에서 영구적으로 삭제됩니다. 삭제는 변경 사항이 적용되고 7일 후에 시작됩니다.",
+    fam_consent_retention_binds:
+      "이 변경 사항이 적용되면 이전에 거절했더라도 휴지통과 스팸에 대한 가족의 기한이 적용됩니다. 그러면 그 기한보다 오래된 메일이 계정에서 영구적으로 삭제됩니다.",
+    fam_consent_not_enforced:
+      "{{name}}: 이 설정은 저장되지만 Aster Mail에서 강제로 적용하지 않습니다.",
+    fam_consent_filter_not_enforced:
+      "이 필터는 저장되지만 Aster Mail에서 수신 메일에 적용하지 않습니다.",
+    fam_consent_unknown_title: "가족 요금제 변경 요청",
+    fam_consent_unreadable:
+      "Aster Mail에서 이 변경 사항의 세부 정보를 표시할 수 없어 수락할 수 없습니다. 거절할 수는 있습니다.",
+    fam_consent_filter_type: "유형",
+    fam_consent_filter_allow: "허용",
+    fam_consent_filter_scope: "적용 대상",
+    fam_consent_filter_scope_all: "가족 모두",
+    fam_consent_filter_scope_members: "구성원만",
+    fam_consent_answer_failed: "응답을 저장할 수 없습니다. 다시 시도하세요.",
+    fam_consent_change: "{{name}}: {{old}}에서 {{new}}(으)로 변경",
+    fam_consent_note: "관리자의 메모: {{note}}",
+    fam_consent_withdrawn: "이 요청은 철회되었습니다. 응답하지 않아도 됩니다.",
+    fam_consent_changed: "이 요청이 변경되었습니다. 확인한 후 다시 응답하세요.",
+    fam_consent_gone: "이 요청은 이미 처리되었거나 만료되었습니다.",
+    fam_consent_imap: "IMAP 및 SMTP 액세스",
+    fam_consent_forwarding: "외부 주소로 전달 차단",
+    fam_ret_member_answers:
+      "구성원 응답: 수락 {{accepted}}, 대기 {{waiting}}, 거절 {{declined}}",
+    fam_ret_save_withdraws:
+      "여기에서 변경 사항을 저장하면 이 기한에 대해 진행 중인 동의 요청이 철회됩니다.",
+    fam_org_event_consent_request_cancelled: "동의 요청 철회됨",
+    fam_org_activity_consent_request_cancelled:
+      "{{actor}}님의 작업 후 동의 요청이 철회되었습니다",
     fam_ret_unsaved_consent: "저장하기 전에 구성원의 동의가 필요합니다",
     fam_ret_request_consent: "동의 요청",
     fam_consent_retention_desc:
       "모든 구성원 계정에 영향을 미치는 데이터 보존 정책 업데이트",
-    fam_consent_filter_create_desc:
-      "모든 구성원 받은 편지함에 조직 전체 필터 규칙 추가",
-    fam_consent_filter_enable_desc:
-      "모든 구성원 받은 편지함에서 조직 전체 필터 규칙 활성화",
+    fam_consent_filter_create_desc: "조직의 모든 구성원을 위한 필터 규칙 추가",
+    fam_consent_filter_enable_desc: "조직의 모든 구성원을 위한 필터 규칙 사용",
     fam_consent_security_desc:
       "모든 구성원 계정에 영향을 미치는 보안 정책 업데이트",
     fam_org_member_storage_updated: "저장 용량이 업데이트되었습니다",
@@ -9948,8 +10011,6 @@ export const ko = {
     auto_forward_tab_label: "자동 전달",
     vacation_reply_tab_label: "부재중 자동 응답",
     per_two_years: "/2년",
-    password_breach_warning:
-      "이 비밀번호는 알려진 데이터 유출에서 발견되었습니다. 계정을 안전하게 보호하려면 다른 비밀번호를 선택하세요.",
     browser_on_os: "{{os}}의 {{browser}}",
     n_skipped: "{{count}}개 건너뜀",
     sync_5_min: "5분마다",
@@ -10452,7 +10513,7 @@ export const ko = {
     export_complete_skipped_attachments_other:
       "첨부 파일 {{count}}개를 복호화하지 못해 이 보관 파일에서 제외했습니다.",
     fam_consent_body_other:
-      "이 변경은 모든 가족 구성원의 데이터에 영향을 줍니다. 구성원 {{count}}명에게 동의 요청이 전송됩니다. 모든 구성원이 수락해야 변경이 적용됩니다.",
+      "이 변경은 가족 요금제 전체에 해당합니다. 구성원 {{count}}명에게 동의 요청이 전송됩니다. 모든 구성원이 수락해야 변경이 적용됩니다.",
     purge_confirm_message_other:
       "{{email}}에서 가져온 메일 {{count}}개를 모두 영구 삭제합니다. 이 작업은 되돌릴 수 없습니다.",
     alias_export_summary_other: "{{files}}에 걸쳐 항목 {{count}}개.",
@@ -10825,6 +10886,8 @@ export const ko = {
     empty_spam: "스팸 비우기",
     report_phishing: "피싱 신고",
     not_spam: "스팸 아님",
+    not_spam_reports_domains:
+      "이 메시지의 발신자 도메인과 링크 도메인, 발신자 주소의 해시가 Aster에 보고됩니다.",
     pending_send_failed: "이 메시지를 보낼 수 없습니다.",
     pending_send_offline:
       "연결을 기다리는 중입니다. 다시 온라인 상태가 되면 이 메시지가 전송됩니다.",
@@ -12423,8 +12486,6 @@ export const ko = {
       "너무 많은 주소를 확인했습니다. 나중에 다시 시도하세요.",
     username_in_use:
       "이 사용자 이름은 이미 사용 중입니다. 다른 이름을 선택하세요.",
-    password_breach_warning:
-      "이 비밀번호는 데이터 유출에서 발견되었습니다. 다른 비밀번호를 사용하는 것이 좋습니다.",
     plan_selection_title: "플랜 선택",
     plan_selection_subtitle:
       "필요에 맞는 플랜을 선택하세요. 언제든지 변경할 수 있습니다.",
@@ -13462,6 +13523,8 @@ export const ko = {
     reply_sending: "보내는 중...",
     reply_sent: "답장이 전송되었습니다.",
     reply_failed: "답장을 보내지 못했습니다. 다시 시도하세요.",
+    reply_not_encrypted_notice:
+      "이 답장은 종단간 암호화되지 않습니다. 비밀번호나 기타 개인 정보를 포함하지 마세요.",
     reply_limit_reached: "이 메시지는 답장 한도에 도달했습니다.",
     delete_button: "메시지 삭제",
     delete_confirm_prompt:

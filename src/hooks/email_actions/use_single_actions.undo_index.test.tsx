@@ -35,7 +35,7 @@ const mocks = vi.hoisted(() => ({
   reindex_ids: vi.fn(),
   note_flag_intents: vi.fn(),
   clear_flag_intents: vi.fn(),
-  toasts: [] as { on_undo?: () => Promise<unknown> }[],
+  toasts: [] as { message?: string; on_undo?: () => Promise<unknown> }[],
   archive_ok: true,
   metadata_error: undefined as string | undefined,
 }));
@@ -284,5 +284,24 @@ describe("single message undo keeps the list in step", () => {
     expect(mocks.clear_flag_intents).toHaveBeenCalledWith(["m1"], {
       is_trashed: false,
     });
+  });
+});
+
+describe("marking a single message as not spam", () => {
+  beforeEach(() => {
+    mocks.toasts.length = 0;
+    mocks.metadata_error = undefined;
+  });
+
+  it("says what is reported when a message is marked as not spam", async () => {
+    const actions = render_actions();
+
+    await act(async () => {
+      await actions().unmark_spam({ ...email, is_spam: true });
+    });
+
+    expect(mocks.toasts[0].message).toBe(
+      "common.marked_as_not_spam - mail.not_spam_reports_domains",
+    );
   });
 });
