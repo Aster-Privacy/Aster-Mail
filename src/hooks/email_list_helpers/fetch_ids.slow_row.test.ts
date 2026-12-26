@@ -43,6 +43,10 @@ vi.mock("@/services/api/mail", () => ({
   }),
 }));
 
+vi.mock("@/services/account_manager", () => ({
+  get_current_account_id: async () => "account_1",
+}));
+
 vi.mock("./decrypt", () => ({
   decrypt_envelope: (id: string) =>
     new Promise((resolve) => {
