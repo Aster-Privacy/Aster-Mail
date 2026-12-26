@@ -19,17 +19,20 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { api_client } from "../api/client";
+import type { ReauthProof } from "../api/step_up";
 
 import {
   note_account_bound_upload,
   sign_prekey_bundle_upload,
 } from "./handshake_keys/bundle_signing";
 import { type EncryptedVault } from "./key_manager";
+import { is_step_up_refusal } from "./key_publish_step_up";
 import {
   get_passphrase_from_memory,
   get_vault_from_memory,
   on_keys_ready,
 } from "./memory_key_store";
+import { request_bundle_step_up } from "./prekey_bundle_step_up";
 import {
   capture_publish_owner,
   publish_owner_is_current,
@@ -256,10 +259,37 @@ function schedule_deferred_publish(): void {
   armed = true;
 }
 
+async function republish_with_proof(
+  identity_public: string,
+  owner_user_id: string | null,
+  proof: ReauthProof,
+): Promise<UploadPrekeyBundleResult> {
+  const vault = get_vault_from_memory();
+
+  if (!vault || vault.ratchet_identity_public !== identity_public) {
+    return { ok: false, code: "owner_changed" };
+  }
+
+  const { server_vault_holds_publish_keys } =
+    await import("./ensure_ratchet_keys");
+
+  if (!(await server_vault_holds_publish_keys(vault))) {
+    return { ok: false, code: "vault_not_saved" };
+  }
+
+  return upload_prekey_bundle_result(
+    vault,
+    owner_user_id,
+    undefined,
+    proof,
+  );
+}
+
 export async function upload_prekey_bundle_result(
   vault: EncryptedVault,
   owner_user_id: string | null = capture_publish_owner(),
   current?: () => boolean,
+  proof?: ReauthProof,
 ): Promise<UploadPrekeyBundleResult> {
   const identity_public = vault.ratchet_identity_public;
   const signed_prekey_public = vault.ratchet_signed_prekey_public;
@@ -306,15 +336,22 @@ export async function upload_prekey_bundle_result(
     one_time_prekeys: [],
     pq_kem_public_key: vault.ratchet_pq_identity_public ?? null,
     ...account_fields,
+    ...proof,
   });
 
   if (current && !current()) return { ok: false, code: "owner_changed" };
 
   note_account_bound_upload(account_fields, !response.error, identity_public);
 
+  if (!proof && is_step_up_refusal(response)) {
+    request_bundle_step_up(`${owner_user_id}:${identity_public}`, (next) =>
+      republish_with_proof(identity_public, owner_user_id, next),
+    );
+  }
+
   return {
     ok: !response.error,
-    code: response.code,
+    code: is_step_up_refusal(response) ? "STEP_UP_REQUIRED" : response.code,
     error_message: response.error,
   };
 }
