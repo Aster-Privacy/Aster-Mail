@@ -1375,6 +1375,7 @@ export interface CommonTranslations {
   key_trust_unconfirmed_title: string;
   key_trust_unconfirmed_message: string;
   key_trust_unconfirmed_detail: string;
+  key_trust_undated_detail: string;
   key_trust_unconfirmed_confirm: string;
   post_quantum_downgrade_title: string;
   post_quantum_downgrade_message: string;

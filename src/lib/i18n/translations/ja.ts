@@ -2302,6 +2302,8 @@ export const ja = {
       "このデバイスでは {{recipients}} の暗号化鍵がまだ確認されていません。続ける前に、別の方法で相手とフィンガープリントを照合してください。",
     key_trust_unconfirmed_detail:
       "{{email}} の現在のフィンガープリント: {{current}}。",
+    key_trust_undated_detail:
+      "{{email}} の新しい鍵の署名日は確認できませんが、保存済みの鍵には署名日があります。",
     key_trust_unconfirmed_confirm: "鍵を信頼する",
     post_quantum_downgrade_title:
       "想定される耐量子鍵がない状態で送信しますか。",

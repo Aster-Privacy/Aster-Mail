@@ -2297,6 +2297,8 @@ export const it = {
     key_trust_unconfirmed_message:
       "Questo dispositivo non ha confermato la chiave di crittografia di {{recipients}}. Prima di continuare, confronta l'impronta con questa persona in un altro modo.",
     key_trust_unconfirmed_detail: "Impronta attuale di {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "Non è possibile confermare la data di firma della nuova chiave di {{email}}, ma la chiave che hai salvato ne ha una.",
     key_trust_unconfirmed_confirm: "Considera attendibile la chiave",
     post_quantum_downgrade_title:
       "Inviare senza le chiavi post-quantistiche previste?",

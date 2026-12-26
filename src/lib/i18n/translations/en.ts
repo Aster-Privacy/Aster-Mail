@@ -1433,6 +1433,8 @@ export const en: Translations = {
       "This device hasn't confirmed the encryption key for {{recipients}}. Before you continue, compare the fingerprint with them another way.",
     key_trust_unconfirmed_detail:
       "Current fingerprint for {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "The signing date of the new key for {{email}} can't be confirmed, but the key you saved has one.",
     key_trust_unconfirmed_confirm: "Trust key",
     post_quantum_downgrade_title:
       "Send without the expected post-quantum keys?",

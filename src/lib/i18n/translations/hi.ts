@@ -1399,6 +1399,8 @@ export const hi = {
     key_trust_unconfirmed_message:
       "इस डिवाइस ने {{recipients}} की एन्क्रिप्शन कुंजी की पुष्टि नहीं की है। जारी रखने से पहले, किसी दूसरे तरीके से उनके साथ फिंगरप्रिंट का मिलान करें।",
     key_trust_unconfirmed_detail: "{{email}} का मौजूदा फिंगरप्रिंट: {{current}}।",
+    key_trust_undated_detail:
+      "{{email}} की नई कुंजी पर हस्ताक्षर की तारीख की पुष्टि नहीं हो सकती, लेकिन आपकी सहेजी गई कुंजी में यह तारीख है।",
     key_trust_unconfirmed_confirm: "कुंजी पर भरोसा करें",
     post_quantum_downgrade_title: "अपेक्षित पोस्ट-क्वांटम कुंजियों के बिना भेजें?",
     post_quantum_downgrade_message:

@@ -2283,6 +2283,8 @@ export const nl = {
       "Dit apparaat heeft de versleutelingssleutel van {{recipients}} niet bevestigd. Vergelijk de vingerafdruk op een andere manier met deze persoon voordat je doorgaat.",
     key_trust_unconfirmed_detail:
       "Huidige vingerafdruk van {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "De ondertekeningsdatum van de nieuwe sleutel van {{email}} kan niet worden bevestigd, maar de sleutel die je hebt opgeslagen heeft er wel een.",
     key_trust_unconfirmed_confirm: "Sleutel vertrouwen",
     post_quantum_downgrade_title:
       "Verzenden zonder de verwachte post-quantumsleutels?",
