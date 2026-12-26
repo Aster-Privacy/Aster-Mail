@@ -26,6 +26,7 @@ const h = vi.hoisted(() => ({
   last_put: null as Record<string, unknown> | null,
   listed: [] as { id: string; name_encrypted: string | null }[],
   sealed_names: false,
+  held: false,
 }));
 
 vi.mock("@/services/api/account_key", () => ({
@@ -38,7 +39,19 @@ vi.mock("@/services/crypto/storage_write_key", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/storage_write_key")
   >()),
-  get_storage_write_crypto_key: async () => h.key,
+  get_storage_write_crypto_key: async () => {
+    await wait_for_storage_key();
+
+    return h.key;
+  },
+}));
+
+vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/memory_key_store")
+  >()),
+  get_vault_from_memory: () => (h.held ? { data_kek: "unconfirmed" } : null),
+  get_or_create_derived_encryption_crypto_key: async () => h.key,
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -88,6 +101,11 @@ import {
 } from "@/services/crypto/passkey_name";
 import { array_to_base64 } from "@/services/crypto/base64";
 import {
+  set_storage_key_runner,
+  storage_key_waiter_count,
+  wait_for_storage_key,
+} from "@/services/crypto/storage_key_gate";
+import {
   complete_hardware_key_registration,
   list_hardware_keys,
   rename_hardware_key,
@@ -136,6 +154,19 @@ describe("passkey names", () => {
     h.last_put = null;
     h.listed = [];
     h.sealed_names = false;
+    h.held = false;
+    set_storage_key_runner(null);
+  });
+
+  it("lists passkeys while the storage key is still being confirmed", async () => {
+    h.listed = [{ id: "a", name_encrypted: await seal_passkey_name("Phone") }];
+    h.held = true;
+    set_storage_key_runner(() => {});
+
+    const response = await list_hardware_keys();
+
+    expect(response.data?.keys[0].name_encrypted).toBe("Phone");
+    expect(storage_key_waiter_count()).toBe(0);
   });
 
   it("seals a name so the stored value does not reveal it", async () => {

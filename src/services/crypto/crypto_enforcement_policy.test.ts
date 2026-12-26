@@ -33,6 +33,7 @@ import {
   is_signed_ratchet_keys_required,
   is_strict_recipient_bundle_enforced,
   REQUIRE_RATCHET_KEY_COMMITMENT,
+  RATCHET_KEY_COMMITMENT_CUTOFF_MS,
   REQUIRE_SIGNED_RATCHET_KEYS,
 } from "./crypto_enforcement_policy";
 
@@ -107,6 +108,9 @@ afterEach(() => {
 describe("ratchet key commitment switches", () => {
   it("requires commitments only when switched on", () => {
     expect(REQUIRE_RATCHET_KEY_COMMITMENT).toBe(false);
+    expect(RATCHET_KEY_COMMITMENT_CUTOFF_MS).toBe(
+      Date.parse("2027-01-15T00:00:00Z"),
+    );
     expect(is_ratchet_key_commitment_required()).toBe(false);
   });
 

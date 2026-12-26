@@ -21,7 +21,7 @@
 import type { ErrorTranslations } from "@/lib/i18n/types";
 import type { DecryptedThreadMessage } from "@/types/thread";
 
-import { is_internal_email } from "./api/keys";
+import { is_internal_recipient } from "./recipient_classification";
 
 import { first_angle_capture } from "@/lib/address_scans";
 
@@ -167,7 +167,7 @@ export function resolve_reaction_recipient(
 }
 
 export function is_encrypted_reaction_recipient(email: string): boolean {
-  return is_internal_email(email.trim());
+  return is_internal_recipient(email.trim());
 }
 
 export function reaction_restriction(

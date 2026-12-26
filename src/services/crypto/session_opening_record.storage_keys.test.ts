@@ -189,6 +189,12 @@ async function move_to_data_kek(): Promise<KeyMove> {
   };
 }
 
+async function move_to_data_kek_then_change_password(): Promise<KeyMove> {
+  const move = await move_to_data_kek();
+
+  return { ...move, after: { ...move.after, password: random_text(12) } };
+}
+
 async function replace_storage_key(
   before: Login,
   next: EncryptedVault,
@@ -237,7 +243,10 @@ const KEY_MOVES: Array<[string, () => Promise<KeyMove>]> = [
     "a password change without a master key",
     change_password_without_master_key,
   ],
-  ["a move from the password key to a stored key", move_to_data_kek],
+  [
+    "a move from the password key to a stored key and a password change",
+    move_to_data_kek_then_change_password,
+  ],
   ["an account recovery", recover_account],
   ["a rotation of the stored key", rotate_data_kek],
 ];
@@ -446,6 +455,34 @@ describe.each(KEY_MOVES)(
     );
   },
 );
+
+describe("a move from the password key to a stored key", () => {
+  it(
+    "keeps the opening record in use while the password stays the same",
+    LONG_TEST,
+    async () => {
+      const { before, after } = await move_to_data_kek();
+      const seen = make_message();
+
+      await sign_in(FIRST, before);
+      await wait_for_account_key_load(KEY_LOAD_WAIT_MS);
+      expect_normal(await open_message(seen, "before", CURRENT));
+
+      const name = await record_name();
+
+      await restart(after);
+      expect(kept.are_kept_contact_keys_waiting()).toBe(false);
+      expect_normal(await open_message(seen, "before", CURRENT));
+      expect(await settle_opening(PEER, seen, "replayed")).toBe("repeated");
+      expect_normal(await open_message(make_message(), "late", ARCHIVED));
+
+      const record = await storage.encrypted_get<SessionOpeningRecord>(name);
+
+      expect(record?.f).toBe(0);
+      expect(record?.e).toHaveLength(2);
+    },
+  );
+});
 
 describe("an opening record that must stay as it is", () => {
   it("opens again after a password change with a stored key", async () => {

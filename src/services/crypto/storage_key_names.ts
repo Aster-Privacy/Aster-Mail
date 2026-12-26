@@ -44,6 +44,12 @@ import {
 } from "./account_write_gate";
 import { array_to_base64, base64_to_array } from "./base64";
 import {
+  RATCHET_PLAINTEXT_PREFIX,
+  CONTACT_KEY_PREFIXES,
+  SESSION_DATA_PREFIXES,
+  SCOPED_PREFIXES,
+} from "./storage_entry_owner";
+import {
   vault_belongs_to_another,
   vault_owner_changes,
 } from "./vault_owner_note";
@@ -60,34 +66,7 @@ import {
   settle_pending_contact_cleanup,
 } from "@/services/crypto/pending_contact_cleanup";
 
-export const SENDER_HISTORY_PREFIX = "ratchet_sender_identity_history_";
-export const SENDER_HISTORY_SOURCE_PREFIX = "ratchet_sender_identity_source_";
-export const WEAK_BOOTSTRAP_FLOOR_PREFIX = "ratchet_weak_bootstrap_floor_";
-export const IDENTITY_PIN_PREFIX = "ratchet_identity_pin_";
-export const IDENTITY_CHANGE_PREFIX = "ratchet_identity_change_";
-export const OWNER_KEY_PIN_PREFIX = "ratchet_owner_key_pin_";
-export const IDENTITY_UNTRUSTED_PREFIX = "ratchet_identity_untrusted_";
-export const ACCEPTED_BUNDLE_PREFIX = "ratchet_accepted_bundle_";
-export const FIRST_CONTACT_PREFIX = "ratchet_first_contact_";
-export const LANE_SENDER_PIN_PREFIX = "ratchet_lane_sender_pin_";
-export const LANE_KEY_PIN_PREFIX = "ratchet_lane_key_pin_";
-export const LANE_SEEN_PREFIX = "ratchet_lane_seen_";
-export const BOOTSTRAP_SEEN_PREFIX = "ratchet_bootstrap_seen_";
-export const SESSION_OPENED_PREFIX = "ratchet_session_opened_";
-export const DELIVERY_LOG_PREFIX = "ratchet_delivery_log_";
-export const PIN_SPELLINGS_PREFIX = "ratchet_pin_spellings_";
-export const RATCHET_STATE_PREFIX = "ratchet_state_";
-export const RATCHET_PLAINTEXT_PREFIX = "ratchet_plaintext_";
-export const ESCROW_COPY_PREFIX = "ratchet_escrow_copy_";
-export const RATCHET_SYNC_FLOOR_PREFIX = "ratchet_sync_floor_";
-export const RATCHET_SYNC_SEALED_PREFIX = "ratchet_sync_sealed_";
-export const PQ_RECONCILER_LIMITS_PREFIX = "pq_reconciler_limits_";
-export const SAFETY_NUMBER_VERIFIED_PREFIX = "safety_number_verified_";
-export const EXTERNAL_ROUTE_PREFIX = "ratchet_external_route_";
-export const HANDSHAKE_DOWNGRADE_PREFIX = "ratchet_handshake_downgrade_";
-export const OWN_ADDRESSES_PREFIX = "own_addresses_";
-
-export const CONTACT_KEY_PREFIXES: readonly string[] = [
+export {
   SENDER_HISTORY_PREFIX,
   SENDER_HISTORY_SOURCE_PREFIX,
   WEAK_BOOTSTRAP_FLOOR_PREFIX,
@@ -104,25 +83,19 @@ export const CONTACT_KEY_PREFIXES: readonly string[] = [
   SESSION_OPENED_PREFIX,
   DELIVERY_LOG_PREFIX,
   PIN_SPELLINGS_PREFIX,
+  RATCHET_STATE_PREFIX,
+  RATCHET_PLAINTEXT_PREFIX,
   ESCROW_COPY_PREFIX,
   RATCHET_SYNC_FLOOR_PREFIX,
+  RATCHET_SYNC_SEALED_PREFIX,
+  PQ_RECONCILER_LIMITS_PREFIX,
   SAFETY_NUMBER_VERIFIED_PREFIX,
   EXTERNAL_ROUTE_PREFIX,
   HANDSHAKE_DOWNGRADE_PREFIX,
   OWN_ADDRESSES_PREFIX,
-];
-
-export const SESSION_DATA_PREFIXES: readonly string[] = [
-  RATCHET_STATE_PREFIX,
-  RATCHET_PLAINTEXT_PREFIX,
-  RATCHET_SYNC_SEALED_PREFIX,
-  PQ_RECONCILER_LIMITS_PREFIX,
-];
-
-const SCOPED_PREFIXES: readonly string[] = [
-  ...CONTACT_KEY_PREFIXES,
-  ...SESSION_DATA_PREFIXES,
-];
+  CONTACT_KEY_PREFIXES,
+  SESSION_DATA_PREFIXES,
+} from "./storage_entry_owner";
 
 const ACCOUNT_EXACT_KEY_PREFIXES: readonly string[] = [
   "ratchet_conversation_index_",

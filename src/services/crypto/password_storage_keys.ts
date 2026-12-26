@@ -23,13 +23,36 @@ import { zero_uint8_array } from "./secure_memory";
 import { retired_storage_kek_id } from "./retired_storage_keks";
 
 let password_key_ids: Set<string> = new Set();
+let local_password_bases: CryptoKey[] = [];
+let local_base_generation = 0;
 
 export function note_password_storage_keys(raws: readonly Uint8Array[]): void {
   password_key_ids = new Set(raws.map((raw) => retired_storage_kek_id(raw)));
 }
 
+export async function hold_local_password_bases(
+  raws: readonly Uint8Array[],
+): Promise<void> {
+  const generation = local_base_generation;
+  const bases = await Promise.all(
+    raws.map((raw) =>
+      crypto.subtle.importKey("raw", new Uint8Array(raw), "HKDF", false, [
+        "deriveKey",
+      ]),
+    ),
+  );
+
+  if (generation === local_base_generation) local_password_bases = bases;
+}
+
+export function get_local_password_bases(): readonly CryptoKey[] {
+  return local_password_bases;
+}
+
 export function clear_password_storage_keys(): void {
   password_key_ids = new Set();
+  local_password_bases = [];
+  local_base_generation += 1;
 }
 
 export function is_password_derived_storage_key(
