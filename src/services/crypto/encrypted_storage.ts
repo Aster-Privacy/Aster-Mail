@@ -585,7 +585,7 @@ function replace_if_unchanged(
   db: IDBDatabase,
   key: string,
   expected: EncryptedEntry | null,
-  sealed: EncryptedEntry,
+  sealed: EncryptedEntry | null,
 ): Promise<boolean> {
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE_NAME, "readwrite");
@@ -608,7 +608,8 @@ function replace_if_unchanged(
 
       if (!unchanged) return;
 
-      store.put(sealed, key);
+      if (sealed) store.put(sealed, key);
+      else store.delete(key);
       replaced = true;
     };
   });
@@ -706,7 +707,7 @@ export async function encrypted_replace_unopenable(
     if (!is_failed_decrypt(error)) return false;
   }
 
-  const sealed = await seal_entry(key, value);
+  const sealed = value === null ? null : await seal_entry(key, value);
 
   return with_connection((db) =>
     storage_write_refused(key, since) || !still_allowed()

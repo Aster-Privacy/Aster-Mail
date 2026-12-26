@@ -22,6 +22,7 @@ import type { SessionOpeningRecord } from "./session_opening_history";
 
 import { decrypt_write_ticket } from "./bootstrap_seen_local";
 import {
+  replace_unopenable_contact_entries,
   replace_unopenable_contact_entry,
   type ContactSlot,
 } from "./contact_entries";
@@ -51,6 +52,21 @@ function loaded_vault_is_current(uid: string, vault: LoadedVault): boolean {
     vault_ownership(uid, vault) === "lineage" &&
     vault_generation(vault) >= read_vault_generation_pin(uid)
   );
+}
+
+export function unopenable_entry_replacer(
+  slot: ContactSlot,
+): (prefix: string, value: unknown) => Promise<boolean> {
+  const { uid } = slot;
+  const vault = get_vault_from_memory();
+  const still_allowed = (): boolean =>
+    uid !== null && loaded_vault_is_current(uid, vault);
+  const allowed_before_read = still_allowed();
+
+  return async (prefix, value) =>
+    allowed_before_read &&
+    still_allowed() &&
+    replace_unopenable_contact_entries(prefix, slot, value, still_allowed);
 }
 
 export async function replace_unopenable_opening_record(

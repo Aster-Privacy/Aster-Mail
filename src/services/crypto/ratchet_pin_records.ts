@@ -260,6 +260,12 @@ export function settled_value<T>(read: ContactRead<T>): T | null {
   return read.state === "found" ? read.value : null;
 }
 
+export function readable_value<T>(read: ContactRead<T> | null): T | null {
+  if (read?.state === "unreadable") return read.kept ?? null;
+
+  return read && settled_value(read);
+}
+
 export function settled_identity_pin(
   read: ContactRead<StoredIdentityPin>,
 ): StoredIdentityPin | null {

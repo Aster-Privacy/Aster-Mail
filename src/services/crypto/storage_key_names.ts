@@ -580,12 +580,20 @@ export async function stored_write(
   return written;
 }
 
-export function stored_replace_unopenable(
+export async function stored_replace_unopenable(
   name: string,
   value: unknown,
   still_allowed: () => boolean,
 ): Promise<boolean> {
-  return encrypted_replace_unopenable(name, value, still_allowed);
+  const replaced = await encrypted_replace_unopenable(
+    name,
+    value,
+    still_allowed,
+  );
+
+  if (replaced) note_stored_name(name, value !== null);
+
+  return replaced;
 }
 
 export async function stored_remove(name: string): Promise<void> {

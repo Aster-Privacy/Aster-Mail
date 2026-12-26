@@ -49,6 +49,18 @@ export function storage_name_support(store: Map<string, unknown>) {
 
       return kept ? "kept_existing" : "moved";
     },
+    encrypted_replace_unopenable: async (
+      key: string,
+      value: unknown,
+      still_allowed: () => boolean,
+    ) => {
+      if (store.get(key) !== null || !still_allowed()) return false;
+
+      if (value === null) store.delete(key);
+      else store.set(key, JSON.parse(JSON.stringify(value)));
+
+      return true;
+    },
     encrypted_delete_where: async (matches: (key: string) => boolean) => {
       let removed = 0;
 

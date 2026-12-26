@@ -25,7 +25,8 @@ const h = vi.hoisted(() => ({
   flagged: [] as string[],
   status: "first" as "first" | "ok" | "changed",
   server_owner: "SERVER-KEY",
-  pin: null as { fingerprint: string } | "unreadable" | null,
+  pin: null as
+    { fingerprint: string; conflict?: boolean } | "unreadable" | null,
 }));
 
 vi.mock("../api/keys", () => ({
@@ -51,7 +52,8 @@ vi.mock("./ratchet_identity_pin", () => ({
 const { commit_owner_pin_on_reuse, session_contradicts_pin } =
   await import("./ratchet_owner_pin_reuse");
 const { base64_to_array, compute_hash } = await import("./key_manager_core");
-const { RecipientKeyUntrustedError } = await import("./ratchet_types");
+const { RecipientKeyUntrustedError, RecipientPinUnreadableError } =
+  await import("./ratchet_types");
 
 const HELP = "Help@astermail.org";
 
@@ -119,9 +121,7 @@ describe("a reused session and the pinned identity", () => {
   const KEY = btoa("identity-key-one");
   const OTHER_KEY = btoa("identity-key-two");
 
-  it("allows a contact with no pin, an unreadable pin or no session key", async () => {
-    expect(await session_contradicts_pin(HELP, KEY)).toBe(false);
-    h.pin = "unreadable";
+  it("allows a contact with no pin or no session key", async () => {
     expect(await session_contradicts_pin(HELP, KEY)).toBe(false);
     h.pin = { fingerprint: "other" };
     expect(await session_contradicts_pin(HELP, null)).toBe(false);
@@ -132,5 +132,22 @@ describe("a reused session and the pinned identity", () => {
 
     expect(await session_contradicts_pin(HELP, KEY)).toBe(false);
     expect(await session_contradicts_pin(HELP, OTHER_KEY)).toBe(true);
+  });
+
+  it("refuses a pin that cannot be read", async () => {
+    h.pin = "unreadable";
+
+    await expect(session_contradicts_pin(HELP, KEY)).rejects.toBeInstanceOf(
+      RecipientPinUnreadableError,
+    );
+  });
+
+  it("does not reuse a session while the saved pins disagree", async () => {
+    h.pin = {
+      fingerprint: await compute_hash(base64_to_array(KEY)),
+      conflict: true,
+    };
+
+    expect(await session_contradicts_pin(HELP, KEY)).toBe(true);
   });
 });
