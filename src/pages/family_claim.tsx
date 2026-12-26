@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { RetentionRule } from "@/services/api/family";
+
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -37,6 +39,7 @@ import {
   RegisterStepRecoveryEmailVerification,
   RegisterStepRecoveryEmailGate,
 } from "@/components/register/register_step_recovery";
+import { retention_rule_lines } from "@/components/family/invitation_text";
 import { preview_claim } from "@/services/api/family";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_auth_safe } from "@/contexts/auth_context";
@@ -60,22 +63,94 @@ type Preview =
   | { state: "loading" }
   | { state: "error" }
   | { state: "load_failed" }
-  | { state: "ready"; username: string; domain: SignupDomain };
+  | {
+      state: "ready";
+      username: string;
+      domain: SignupDomain;
+      retention_rule: RetentionRule | null;
+    };
+
+function ClaimRulePanel({
+  rule,
+  on_accept,
+}: {
+  rule: RetentionRule;
+  on_accept: () => void;
+}) {
+  const { t } = use_i18n();
+
+  return (
+    <div className="max-w-sm w-full space-y-5 text-center">
+      <div>
+        <h2 className="text-base font-semibold text-txt-primary">
+          {t("settings.family_rule_claim_title")}
+        </h2>
+        <p className="text-sm text-txt-secondary mt-2 leading-relaxed">
+          {t("settings.family_rule_claim_body")}
+        </p>
+        {retention_rule_lines(t, rule).map((line) => (
+          <p
+            key={line}
+            className="text-sm text-txt-secondary mt-2 leading-relaxed"
+          >
+            {line}
+          </p>
+        ))}
+      </div>
+      <button
+        className="aster_btn aster_btn_primary aster_btn_sm inline-flex items-center gap-2"
+        type="button"
+        onClick={on_accept}
+      >
+        {t("settings.family_rule_claim_accept")}
+      </button>
+    </div>
+  );
+}
 
 function ClaimFlow({
   token,
   username,
   domain,
+  retention_rule,
+  on_rule_changed,
 }: {
   token: string;
   username: string;
   domain: SignupDomain;
+  retention_rule: RetentionRule | null;
+  on_rule_changed: () => void;
 }) {
+  const [accepted_version, set_accepted_version] = useState<number | null>(
+    null,
+  );
   const reg = use_registration({
     claim_token: token,
     claim_username: username,
     claim_domain: domain,
+    accepted_rule_version: retention_rule
+      ? (accepted_version ?? undefined)
+      : undefined,
+    on_rule_changed: () => {
+      set_accepted_version(null);
+      on_rule_changed();
+    },
   });
+
+  const is_before_sign_up = reg.step === "email" || reg.step === "password";
+
+  if (
+    retention_rule &&
+    retention_rule.version !== accepted_version &&
+    is_before_sign_up
+  ) {
+    return (
+      <ClaimRulePanel
+        rule={retention_rule}
+        on_accept={() => set_accepted_version(retention_rule.version)}
+      />
+    );
+  }
 
   const render_step_content = () => {
     switch (reg.step) {
@@ -182,6 +257,7 @@ function BrowserFamilyClaimPage() {
           username: r.data.username,
           domain:
             to_account_domain(r.data.email_domain) ?? LEGACY_MAIN_DOMAIN,
+          retention_rule: r.data.retention_rule ?? null,
         });
       } else if (TRANSIENT_ERROR_CODES.includes(r.code ?? "")) {
         set_preview({ state: "load_failed" });
@@ -273,6 +349,11 @@ function BrowserFamilyClaimPage() {
         {token && (
           <ClaimFlow
             domain={preview.domain}
+            on_rule_changed={() => {
+              show_toast(t("settings.family_rule_changed"), "info");
+              set_reload_count((v) => v + 1);
+            }}
+            retention_rule={preview.retention_rule}
             token={token}
             username={preview.username}
           />

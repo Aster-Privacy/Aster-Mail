@@ -2382,7 +2382,7 @@ export const zh_CN = {
       "有 {{count}} 封邮件无法解密，未包含在此存档中。",
     external_account_count_one: "{{count}} 个外部账户",
     fam_consent_body_one:
-      "此更改会影响所有家庭成员的数据。Aster 会向 {{count}} 位成员发送同意请求。所有成员接受后，更改才会生效。",
+      "此更改针对您的整个家庭套餐。Aster 会向 {{count}} 位成员发送同意请求。所有成员接受后，更改才会生效。",
     fam_org_2fa_banner_one: "{{count}} 位成员尚未启用双重验证",
     fam_org_activity_events_one: "{{count}} 个事件",
     fam_org_members_count_one:
@@ -3632,18 +3632,19 @@ export const zh_CN = {
     fam_org_filters_heading: "组织范围过滤器",
     fam_org_filters_info_title: "组织范围过滤器",
     fam_org_filters_info_desc:
-      "自动作用于每位家庭成员收到邮件的规则。可用它一次性对所有账户拦截发件人、归档、标记或转发邮件。",
+      "适用于您家庭收到的邮件的规则。Aster Mail 会保存这些规则，但不会将其应用于邮件。",
     fam_org_filters_new: "新建过滤器",
     fam_org_filters_subtitle:
-      "过滤器将在组织范围内应用于所有家庭成员的收件箱。",
+      "Aster Mail 会保存这些过滤器，但不会将其应用于邮件。",
     fam_org_filters_modal_title: "新建组织范围过滤器",
-    fam_org_filters_modal_desc: "自动应用于所有家庭成员的收件箱。",
+    fam_org_filters_modal_desc:
+      "Aster Mail 会保存此过滤器，但不会将其应用于邮件。",
     fam_org_filters_name_label: "过滤器名称",
     fam_org_filters_name_placeholder: "例如：拦截垃圾邮件域名",
     fam_org_filters_condition_label: "条件",
     fam_org_filters_condition_info_title: "条件",
     fam_org_filters_condition_info_desc:
-      "选择要匹配收到邮件的哪一部分（发件人、收件人、主题、域名或发件人 IP）以及要查找的值。匹配的邮件会触发下方的操作。",
+      "选择要匹配收到邮件的哪一部分（发件人、收件人、主题、域名或发件人 IP）以及要查找的值。Aster Mail 会保存此过滤器，但不会将其应用于邮件。",
     fam_org_filters_field_from_option: "发件人（from）",
     fam_org_filters_field_to_option: "收件人（to）",
     fam_org_filters_field_domain_option: "域名",
@@ -3653,7 +3654,7 @@ export const zh_CN = {
     fam_org_filters_action_label: "操作",
     fam_org_filters_action_info_title: "操作",
     fam_org_filters_action_info_desc:
-      "对匹配条件的邮件执行的操作：移至垃圾箱、拦截发件人、归档、标记或转发到其他地址。",
+      "对匹配条件的邮件执行的操作：移至垃圾箱、拦截发件人、归档、标记或转发到其他地址。Aster Mail 会保存此过滤器，但不会将其应用于邮件。",
     fam_org_filters_action_trash_option: "移至垃圾箱",
     fam_org_filters_action_block_option: "拦截发件人",
     fam_org_filters_action_archive_option: "归档",
@@ -3662,7 +3663,7 @@ export const zh_CN = {
     fam_org_filters_cancel: "取消",
     fam_org_filters_create: "创建过滤器",
     fam_org_filters_empty_title: "暂无组织范围过滤器",
-    fam_org_filters_empty_desc: "创建过滤器以将规则应用于所有成员的收件箱。",
+    fam_org_filters_empty_desc: "您为家庭套餐保存的过滤器会显示在此处。",
     fam_org_filters_created: "过滤器已创建",
     fam_org_filters_deleted: "过滤器已删除",
     fam_org_filters_load_failed: "无法加载过滤器",
@@ -3743,7 +3744,7 @@ export const zh_CN = {
     fam_org_sec_load_failed: "无法加载安全设置",
     fam_org_sec_save_failed: "无法保存更改",
     fam_org_ret_intro:
-      '设置上限以自动删除旧邮件。更改会自动保存。留空表示永久保留。开启"对所有成员强制执行"时将应用于所有成员。',
+      "设置邮件在垃圾箱和垃圾邮件中保留多少天后被永久删除。如果您将某个字段留空，家庭套餐不会设置期限。仅当“对所有成员强制执行”开启时，这些期限才适用。",
     fam_org_ret_loading: "加载中…",
     fam_org_ret_trash: "垃圾箱",
     fam_org_ret_trash_hint: "自动删除垃圾箱中的邮件",
@@ -3753,26 +3754,27 @@ export const zh_CN = {
     fam_org_ret_spam_info:
       "垃圾邮件夹中的邮件在指定天数后被清除。大多数提供商默认为 30 天。",
     fam_org_ret_sent: "已发送",
-    fam_org_ret_sent_hint: "自动删除已发送邮件",
+    fam_org_ret_sent_hint: "会保存，但不会强制执行",
     fam_org_ret_sent_info:
-      "已发送文件夹中超过指定天数的邮件将被删除。留空表示保留所有已发送邮件。",
+      "Aster Mail 会保存此期限，但不会因此删除已发送邮件。",
     fam_org_ret_all_mail: "全部邮件",
-    fam_org_ret_all_mail_hint: "对所有邮件的硬性上限",
+    fam_org_ret_all_mail_hint: "会保存，但不会强制执行",
     fam_org_ret_all_mail_info:
-      "适用于每个文件夹的硬性上限。任何超过指定天数的邮件都会被删除，包括收件箱。请谨慎使用。",
+      "Aster Mail 会保存此期限，但不会因此删除任何邮件。",
     fam_org_ret_off: "关闭",
     fam_org_ret_days: "天",
     fam_org_ret_enforce: "对所有成员强制执行",
     fam_org_ret_enforce_info_title: "对所有成员强制执行",
     fam_org_ret_enforce_info_desc:
-      "开启时，这些保留上限将应用于每个成员账户，且成员无法更改。关闭时，上限仅应用于您自己的账户。",
-    fam_org_ret_enforce_on_desc: "已对所有成员强制执行。成员无法覆盖此设置。",
+      "此设置开启时，垃圾箱和垃圾邮件的期限适用于您的账户，并且 Aster Mail 会请成员接受这些期限。期限在成员接受 7 天后开始生效。此设置关闭时，Aster Mail 会保存这些期限，但不会将其应用于任何账户。",
+    fam_org_ret_enforce_on_desc:
+      "已开启。垃圾箱和垃圾邮件的期限适用于您的账户以及接受这些期限的成员。",
     fam_org_ret_enforce_off_desc:
-      "启用后，这些上限将应用于所有成员账户。成员无法覆盖。",
+      "已关闭。Aster Mail 会保存这些期限，但不会将其应用于任何账户。",
     fam_org_ret_saving: "保存中…",
     fam_org_ret_confirm_title: "对所有成员强制执行保留策略？",
     fam_org_ret_confirm_body:
-      "这些保留上限将应用于此家庭中的每个账户。成员将无法覆盖，超过您设定上限的邮件将从其账户中被永久删除。对于已删除的邮件，此操作无法撤销。",
+      "垃圾箱和垃圾邮件中超过这些期限的邮件将从您的账户中永久删除。有人加入您的家庭套餐时，Aster Mail 会请其接受这些期限，期限将在 7 天后对其账户生效。已删除的邮件无法恢复。",
     fam_org_ret_confirm_cancel: "取消",
     fam_org_ret_confirm_action: "对所有成员强制执行",
     fam_org_ret_load_failed: "无法加载保留设置",
@@ -3780,7 +3782,7 @@ export const zh_CN = {
     controlled_by_family_admin: "由家庭管理员控制",
     fam_consent_title: "需要成员同意",
     fam_consent_body:
-      "此更改影响所有家庭成员的数据。将向 {{count}} 位成员发送同意请求。只有所有成员接受后，更改才会生效。",
+      "此更改针对您的整个家庭套餐。将向 {{count}} 位成员发送同意请求。只有所有成员接受后，更改才会生效。",
     fam_consent_cancel: "取消",
     fam_consent_send: "发送同意请求",
     fam_consent_sent_toast: "已向所有成员发送同意请求",
@@ -3791,12 +3793,74 @@ export const zh_CN = {
     fam_consent_member_decline: "拒绝",
     fam_consent_member_accepted_toast: "更改已接受",
     fam_consent_member_declined_toast: "更改已拒绝",
+    family_rule_join:
+      "此家庭套餐会永久删除垃圾箱和垃圾邮件中的旧邮件。如果您加入，即表示您接受将这些期限应用于您的账户。",
+    family_rule_line: "{{name}}：{{value}}",
+    family_rule_not_set: "家庭套餐未设置期限",
+    family_rule_changed: "家庭的删除规则已更改。请先查看新的期限，然后再继续。",
+    family_rule_claim_title: "查看家庭的删除规则",
+    family_rule_claim_body:
+      "此家庭套餐会永久删除垃圾箱和垃圾邮件中的旧邮件。如果您继续，即表示您接受将这些期限应用于您的新账户。",
+    family_rule_claim_accept: "接受并继续",
+    fam_rule_question_title: "您的家庭套餐的删除规则",
+    fam_rule_question_body:
+      "您的家庭管理员为垃圾箱和垃圾邮件中的邮件设置了期限。如果您接受，超过这些期限的邮件将从您接受 7 天后开始从您的账户中永久删除。这包括您已有的邮件。",
+    fam_rule_question_earlier:
+      "您之前接受的期限会继续适用，直到您接受新期限 7 天后。",
+    fam_rule_question_decline:
+      "如果您拒绝，则仅应用您自己的期限。您的期限可能比家庭的期限短，这时邮件会更早被删除。",
+    fam_rule_accepted_toast: "已接受删除规则",
+    fam_rule_declined_toast: "已拒绝删除规则。将适用您自己的期限。",
+    fam_rule_wait_title: "删除规则将于 {{date}} 开始生效",
+    fam_rule_wait_body:
+      "您已接受这些期限。自 {{date}} 起，垃圾箱和垃圾邮件中的旧邮件将根据此规则从您的账户中永久删除。",
+    fam_rule_wait_note:
+      "如果您取消，此规则不会开始生效，目前适用于您账户的期限保持不变。这些期限可能比家庭的期限更短，届时邮件会更早被删除。",
+    fam_rule_decline_waiting:
+      "如果您拒绝，您之前接受的规则不会开始生效，目前适用于您账户的期限保持不变。这些期限可能比家庭的期限更短，届时邮件会更早被删除。",
+    fam_rule_wait_cancel: "取消规则",
+    fam_rule_canceled_toast: "已取消删除规则",
+    fam_rule_decline_keeps: "如果您拒绝，您之前接受的期限将继续有效。",
+    fam_rule_decline_legacy:
+      "您的账户已在遵循家庭套餐的期限。如果您拒绝，将改用您自己的期限。它们可能比家庭的期限更短，这样邮件会更早被删除。",
+    fam_rule_declined_earlier_toast:
+      "已拒绝删除规则。您之前接受的期限将继续有效。",
+    fam_consent_retention_warning:
+      "如果应用此更改，垃圾箱和垃圾邮件中超过新期限的邮件将从您的账户中永久删除，包括您已有的邮件。删除将在更改应用 7 天后开始。",
+    fam_consent_retention_binds:
+      "如果应用此更改，家庭针对垃圾箱和垃圾邮件的期限会适用于您，即使您之前拒绝过。届时，超过这些期限的邮件将从您的账户中永久删除。",
+    fam_consent_not_enforced:
+      "{{name}}：此设置会被保存，但 Aster Mail 不会强制执行。",
+    fam_consent_filter_not_enforced:
+      "此过滤器会被保存，但 Aster Mail 不会将其应用于收到的邮件。",
+    fam_consent_unknown_title: "对您家庭套餐的更改请求",
+    fam_consent_unreadable:
+      "Aster Mail 无法显示此更改的详细信息，因此您无法接受。您可以拒绝。",
+    fam_consent_filter_type: "类型",
+    fam_consent_filter_allow: "允许",
+    fam_consent_filter_scope: "适用于",
+    fam_consent_filter_scope_all: "家庭中的所有人",
+    fam_consent_filter_scope_members: "仅限成员",
+    fam_consent_answer_failed: "无法保存您的答复。请重试。",
+    fam_consent_change: "{{name}}：从 {{old}} 改为 {{new}}",
+    fam_consent_note: "管理员备注：{{note}}",
+    fam_consent_withdrawn: "此请求已撤回。您无需答复。",
+    fam_consent_changed: "此请求已更改。请查看后重新答复。",
+    fam_consent_gone: "此请求已处理或已过期。",
+    fam_consent_imap: "IMAP 和 SMTP 访问",
+    fam_consent_forwarding: "阻止转发到外部地址",
+    fam_ret_member_answers:
+      "成员答复：{{accepted}} 人接受，{{waiting}} 人待答复，{{declined}} 人拒绝",
+    fam_ret_save_withdraws:
+      "在此保存更改会撤回与这些期限相关的所有未完成的同意请求。",
+    fam_org_event_consent_request_cancelled: "同意请求已撤回",
+    fam_org_activity_consent_request_cancelled:
+      "在 {{actor}} 执行操作后，一项同意请求已撤回",
     fam_ret_unsaved_consent: "保存前需要成员同意",
     fam_ret_request_consent: "请求同意",
     fam_consent_retention_desc: "更新影响所有成员账户的数据保留策略",
-    fam_consent_filter_create_desc: "为所有成员收件箱添加组织范围内的过滤规则",
-    fam_consent_filter_enable_desc:
-      "在所有成员收件箱中启用组织范围内的过滤规则",
+    fam_consent_filter_create_desc: "为组织的所有成员添加过滤规则",
+    fam_consent_filter_enable_desc: "为组织的所有成员启用过滤规则",
     fam_consent_security_desc: "更新影响所有成员账户的安全策略",
     fam_org_member_storage_updated: "存储已更新",
     fam_org_member_save: "保存",
@@ -9259,8 +9323,6 @@ export const zh_CN = {
     vacation_reply_count_other: "已发送 {{count}} 封自动回复",
     vacation_reply_last: "最后一次：{{date}}",
     provider_nc_save: "保存更改",
-    password_breach_warning:
-      "此密码出现在已知的数据泄露中。为了保护您的账户安全，请选择其他密码。",
     n_minutes: "{{count}} 分钟",
     n_skipped: "已跳过 {{count}}",
     key_source_wkd: "WKD",
@@ -9614,7 +9676,7 @@ export const zh_CN = {
     export_complete_skipped_attachments_other:
       "有 {{count}} 个附件无法解密，未包含在此存档中。",
     fam_consent_body_other:
-      "此更改会影响所有家庭成员的数据。Aster 会向 {{count}} 位成员发送同意请求。所有成员接受后，更改才会生效。",
+      "此更改针对您的整个家庭套餐。Aster 会向 {{count}} 位成员发送同意请求。所有成员接受后，更改才会生效。",
     purge_confirm_message_other:
       "这会永久删除从 {{email}} 导入的全部 {{count}} 封邮件。此操作无法撤销。",
     alias_export_summary_other: "{{files}} 中共 {{count}} 条记录。",
@@ -9958,6 +10020,8 @@ export const zh_CN = {
     empty_spam: "清空垃圾邮件",
     report_phishing: "举报钓鱼邮件",
     not_spam: "非垃圾邮件",
+    not_spam_reports_domains:
+      "此操作会将邮件的发件人域名和链接域名，以及发件人地址的哈希值报告给 Aster。",
     pending_send_failed: "无法发送此邮件。",
     pending_send_offline: "正在等待网络连接。恢复联网后将发送此邮件。",
     offline_saved_copy: "您处于离线状态。这是保存在此设备上的副本。",
@@ -11465,7 +11529,6 @@ export const zh_CN = {
       "您注册期间此地址已被占用。请选择其他用户名以继续。",
     username_check_rate_limited: "您检查的地址过多。请稍后再试。",
     username_in_use: "此用户名已被占用。请换一个试试。",
-    password_breach_warning: "此密码已在数据泄露中出现过，建议使用其他密码。",
     plan_selection_title: "选择您的套餐",
     plan_selection_subtitle: "选择适合您的套餐。您可以随时更改或取消。",
     plan_continue_as_free: "以免费用户身份继续",
@@ -11592,6 +11655,9 @@ export const zh_CN = {
     unnamed_security_key: "安全密钥",
     rename: "重命名",
     rename_saved: "名称已更新",
+    rename_unavailable: "目前无法重命名，因此名称未更改。请稍后重试。",
+    name_not_saved:
+      "密钥已添加，但名称未保存。待重命名功能可用后，您可以再为其命名。",
   },
   errors: {
     sending_limited: "发送受限",
@@ -12408,6 +12474,8 @@ export const zh_CN = {
     reply_sending: "发送中……",
     reply_sent: "您的回复已发送。",
     reply_failed: "无法发送回复，请重试。",
+    reply_not_encrypted_notice:
+      "此回复未经端到端加密。请勿包含密码或其他私人信息。",
     reply_limit_reached: "此邮件已达到回复上限。",
     delete_button: "删除邮件",
     delete_confirm_prompt: "删除此邮件？此操作无法撤销。",

@@ -75,6 +75,7 @@ import {
   trashes_whole_thread,
 } from "@/hooks/email_list_helpers";
 import { ignore_error } from "@/lib/ignore_error";
+import { with_not_spam_notice } from "@/lib/not_spam_notice";
 import {
   collect_conversation_thread_tokens,
   mark_conversation_threads_read,
@@ -1060,11 +1061,16 @@ export function use_inbox_toolbar_actions({
         emit_mail_item_updated({ id, [restore_flag]: false });
       }
       emit_mail_changed();
+      const restored_message = t("common.conversations_restored_bulk", {
+        count: restored.length,
+      });
+
       show_action_toast({
-        message: t("common.conversations_restored_bulk", {
-          count: restored.length,
-        }),
+        message: is_spam_restore
+          ? with_not_spam_notice(t, restored_message)
+          : restored_message,
         action_type: "restore",
+        has_not_spam_notice: is_spam_restore,
         email_ids: restored.map((e) => e.id),
         on_undo: async () => {
           if (is_spam_restore) {

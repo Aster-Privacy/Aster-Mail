@@ -2590,7 +2590,7 @@ export const ja = {
       "{{count}} 件のメッセージを復号できなかったため、このアーカイブには含まれていません。",
     external_account_count_one: "{{count}} 件の外部アカウント",
     fam_consent_body_one:
-      "この変更はすべての家族メンバーのデータに影響します。Aster が {{count}} 人のメンバーに同意リクエストを送信します。全員が同意した後に変更が適用されます。",
+      "この変更はファミリープラン全体が対象です。Aster が {{count}} 人のメンバーに同意リクエストを送信します。全員が同意した後に変更が適用されます。",
     fam_org_2fa_banner_one:
       "{{count}} 人のメンバーが二要素認証を有効にしていません",
     fam_org_activity_events_one: "{{count}} 件のイベント",
@@ -3985,19 +3985,19 @@ export const ja = {
     fam_org_filters_heading: "組織全体のフィルター",
     fam_org_filters_info_title: "組織全体のフィルター",
     fam_org_filters_info_desc:
-      "すべての家族メンバーの受信メールに対して自動的に実行されるルールです。送信者のブロック、アーカイブ、タグ付け、メッセージのリダイレクトを全アカウントに一度に適用できます。",
+      "ファミリーの受信メール用のルールです。Aster Mailはこれらのルールを保存しますが、メッセージには適用しません。",
     fam_org_filters_new: "新しいフィルター",
     fam_org_filters_subtitle:
-      "フィルターは組織全体のすべての家族メンバーの受信トレイに適用されます。",
+      "Aster Mailはこれらのフィルターを保存しますが、メッセージには適用しません。",
     fam_org_filters_modal_title: "新しい組織全体のフィルター",
     fam_org_filters_modal_desc:
-      "すべての家族メンバーの受信トレイに自動的に適用されます。",
+      "Aster Mailはこのフィルターを保存しますが、メッセージには適用しません。",
     fam_org_filters_name_label: "フィルター名",
     fam_org_filters_name_placeholder: "例：スパムドメインをブロック",
     fam_org_filters_condition_label: "条件",
     fam_org_filters_condition_info_title: "条件",
     fam_org_filters_condition_info_desc:
-      "受信メールのどの部分（送信者、受信者、件名、ドメイン、送信者 IP）を照合するかと、検索する値を選択します。一致したメールは下記のアクションをトリガーします。",
+      "受信メールのどの部分（送信者、受信者、件名、ドメイン、送信者 IP）を照合するかと、検索する値を選択します。Aster Mailはこのフィルターを保存しますが、メッセージには適用しません。",
     fam_org_filters_field_from_option: "送信者（from）",
     fam_org_filters_field_to_option: "受信者（to）",
     fam_org_filters_field_domain_option: "ドメイン",
@@ -4007,7 +4007,7 @@ export const ja = {
     fam_org_filters_action_label: "アクション",
     fam_org_filters_action_info_title: "アクション",
     fam_org_filters_action_info_desc:
-      "条件に一致したメールの処理方法：ゴミ箱へ移動、送信者をブロック、アーカイブ、タグ付け、または別のアドレスへリダイレクトします。",
+      "条件に一致したメールの処理方法：ゴミ箱へ移動、送信者をブロック、アーカイブ、タグ付け、または別のアドレスへリダイレクトします。Aster Mailはこのフィルターを保存しますが、メッセージには適用しません。",
     fam_org_filters_action_trash_option: "ゴミ箱へ移動",
     fam_org_filters_action_block_option: "送信者をブロック",
     fam_org_filters_action_archive_option: "アーカイブ",
@@ -4017,7 +4017,7 @@ export const ja = {
     fam_org_filters_create: "フィルターを作成",
     fam_org_filters_empty_title: "組織全体のフィルターはありません",
     fam_org_filters_empty_desc:
-      "フィルターを作成して、すべてのメンバーの受信トレイにルールを適用しましょう。",
+      "ファミリープラン用に保存したフィルターがここに表示されます。",
     fam_org_filters_created: "フィルターを作成しました",
     fam_org_filters_deleted: "フィルターを削除しました",
     fam_org_filters_load_failed: "フィルターを読み込めませんでした",
@@ -4107,7 +4107,7 @@ export const ja = {
     fam_org_sec_load_failed: "セキュリティ設定を読み込めませんでした",
     fam_org_sec_save_failed: "変更を保存できませんでした",
     fam_org_ret_intro:
-      "古いメッセージを自動削除する制限を設定します。変更は自動的に保存されます。無期限に保持するには空欄にします。「すべてのメンバーに強制」がオンの場合、すべてのメンバーに適用されます。",
+      "メールが完全に削除されるまでゴミ箱とスパムに残る日数を設定します。空欄にすると、ファミリープランは期限を設定しません。期限は「すべてのメンバーに強制」がオンの場合にのみ適用されます。",
     fam_org_ret_loading: "読み込み中...",
     fam_org_ret_trash: "ゴミ箱",
     fam_org_ret_trash_hint: "ゴミ箱のメールを自動削除",
@@ -4118,27 +4118,27 @@ export const ja = {
     fam_org_ret_spam_info:
       "スパム内のメッセージは指定した日数の経過後に削除されます。ほとんどのプロバイダーはデフォルトで30日です。",
     fam_org_ret_sent: "送信済み",
-    fam_org_ret_sent_hint: "送信済みメールを自動削除",
+    fam_org_ret_sent_hint: "保存されますが、強制されません",
     fam_org_ret_sent_info:
-      "送信済み内の指定した日数より古いメッセージは削除されます。すべての送信済みメールを保持するには空欄にします。",
+      "Aster Mailはこの期限を保存しますが、これによって送信済みメールを削除することはありません。",
     fam_org_ret_all_mail: "すべてのメール",
-    fam_org_ret_all_mail_hint: "すべてのメッセージに対する上限",
+    fam_org_ret_all_mail_hint: "保存されますが、強制されません",
     fam_org_ret_all_mail_info:
-      "すべてのフォルダーに適用される上限です。受信トレイを含め、指定した日数より古いメッセージはすべて削除されます。注意して使用してください。",
+      "Aster Mailはこの期限を保存しますが、これによってメールを削除することはありません。",
     fam_org_ret_off: "オフ",
     fam_org_ret_days: "日",
     fam_org_ret_enforce: "すべてのメンバーに強制",
     fam_org_ret_enforce_info_title: "すべてのメンバーに強制",
     fam_org_ret_enforce_info_desc:
-      "オンにすると、これらの保持制限がすべてのメンバーアカウントに適用され、メンバーは変更できません。オフの場合、制限は自分のアカウントにのみ適用されます。",
+      "この設定がオンの場合、ゴミ箱とスパムの期限はご自身のアカウントに適用され、Aster Mailはメンバーに承認を求めます。期限は、メンバーが承認してから7日後に始まります。オフの場合、Aster Mailは期限を保存しますが、どのアカウントにも適用しません。",
     fam_org_ret_enforce_on_desc:
-      "すべてのメンバーに強制されています。メンバーは上書きできません。",
+      "オンです。ゴミ箱とスパムの期限は、ご自身のアカウントと、承認したメンバーに適用されます。",
     fam_org_ret_enforce_off_desc:
-      "有効にすると、これらの制限はすべてのメンバーアカウントに適用されます。メンバーは上書きできません。",
+      "オフです。Aster Mailはこれらの期限を保存しますが、どのアカウントにも適用しません。",
     fam_org_ret_saving: "保存中...",
     fam_org_ret_confirm_title: "すべてのメンバーに保持を強制しますか？",
     fam_org_ret_confirm_body:
-      "これらの保持制限は、この家族のすべてのアカウントに適用されます。メンバーは上書きできず、設定した制限より古いメールは各アカウントから完全に削除されます。すでに削除されたメッセージについては元に戻せません。",
+      "ゴミ箱とスパムにあるこれらの期限より古いメールは、ご自身のアカウントから完全に削除されます。誰かがファミリープランに参加すると、Aster Mailはその人に期限の承認を求め、期限は7日後にその人のアカウントで始まります。削除されたメールは復元できません。",
     fam_org_ret_confirm_cancel: "キャンセル",
     fam_org_ret_confirm_action: "すべてのメンバーに強制",
     fam_org_ret_load_failed: "保持設定を読み込めませんでした",
@@ -4146,7 +4146,7 @@ export const ja = {
     controlled_by_family_admin: "ファミリー管理者が管理しています",
     fam_consent_title: "メンバーの同意が必要",
     fam_consent_body:
-      "この変更はすべてのファミリーメンバーのデータに影響します。{{count}}人のメンバーに同意リクエストが送信されます。すべてのメンバーが承認するまで変更は反映されません。",
+      "この変更はファミリープラン全体が対象です。{{count}}人のメンバーに同意リクエストが送信されます。すべてのメンバーが承認するまで変更は反映されません。",
     fam_consent_cancel: "キャンセル",
     fam_consent_send: "同意リクエストを送信",
     fam_consent_sent_toast: "すべてのメンバーに同意リクエストを送信しました",
@@ -4157,14 +4157,84 @@ export const ja = {
     fam_consent_member_decline: "拒否",
     fam_consent_member_accepted_toast: "変更が承認されました",
     fam_consent_member_declined_toast: "変更が拒否されました",
+    family_rule_join:
+      "このファミリープランでは、ゴミ箱とスパムの古いメールが完全に削除されます。参加すると、お使いのアカウントにこの期限を適用することに同意したことになります。",
+    family_rule_line: "{{name}}: {{value}}",
+    family_rule_not_set: "ファミリープランによる期限の設定なし",
+    family_rule_changed:
+      "ファミリーの削除ルールが変更されました。続ける前に新しい期限を確認してください。",
+    family_rule_claim_title: "ファミリーの削除ルールを確認",
+    family_rule_claim_body:
+      "このファミリープランでは、ゴミ箱とスパムの古いメールが完全に削除されます。続けると、新しいアカウントにこの期限を適用することに同意したことになります。",
+    family_rule_claim_accept: "同意して続ける",
+    fam_rule_question_title: "ファミリープランの削除ルール",
+    fam_rule_question_body:
+      "ファミリーの管理者がゴミ箱とスパムのメールに期限を設定しました。承認すると、この期限より古いメールは、承認から7日後以降、アカウントから完全に削除されます。すでにあるメールも対象です。",
+    fam_rule_question_earlier:
+      "以前に承認した期限は、新しい期限を承認してから7日後まで適用されます。",
+    fam_rule_question_decline:
+      "拒否すると、ご自身で設定した期限のみが適用されます。ファミリーの期限より短い場合は、メールがより早く削除されます。",
+    fam_rule_accepted_toast: "削除ルールを承認しました",
+    fam_rule_declined_toast:
+      "削除ルールを拒否しました。ご自身の期限が適用されます。",
+    fam_rule_wait_title: "削除ルールは{{date}}に開始します",
+    fam_rule_wait_body:
+      "この期限を承認しました。{{date}}以降、ゴミ箱とスパムの古いメールは、このルールに従ってアカウントから完全に削除されます。",
+    fam_rule_wait_note:
+      "キャンセルすると、このルールは開始されず、現在アカウントに適用されている期限がそのまま続きます。その期限はファミリーの期限より短い場合があり、その場合メールはより早く削除されます。",
+    fam_rule_decline_waiting:
+      "拒否すると、以前に承認したルールは開始されず、現在アカウントに適用されている期限がそのまま続きます。その期限はファミリーの期限より短い場合があり、その場合メールはより早く削除されます。",
+    fam_rule_wait_cancel: "ルールをキャンセル",
+    fam_rule_canceled_toast: "削除ルールをキャンセルしました",
+    fam_rule_decline_keeps:
+      "拒否した場合、以前に承認した期限がそのまま適用されます。",
+    fam_rule_decline_legacy:
+      "このアカウントには、すでにファミリープランの期限が適用されています。拒否すると、代わりにご自身の期限が適用されます。ファミリーの期限より短い場合があり、その場合はメールがより早く削除されます。",
+    fam_rule_declined_earlier_toast:
+      "削除ルールを拒否しました。以前に承認した期限がそのまま適用されます。",
+    fam_consent_retention_warning:
+      "この変更が適用されると、ゴミ箱とスパムにある新しい期限より古いメールは、すでにあるメールも含めてアカウントから完全に削除されます。削除は、変更が適用されてから7日後に始まります。",
+    fam_consent_retention_binds:
+      "この変更が適用されると、以前に拒否した場合でも、ゴミ箱とスパムに関するファミリーの期限が適用されます。その場合、その期限より古いメールはアカウントから完全に削除されます。",
+    fam_consent_not_enforced:
+      "{{name}}: この設定は保存されますが、Aster Mailによる強制は行われません。",
+    fam_consent_filter_not_enforced:
+      "このフィルターは保存されますが、Aster Mailは受信メールに適用しません。",
+    fam_consent_unknown_title: "ファミリープランの変更リクエスト",
+    fam_consent_unreadable:
+      "Aster Mailはこの変更の詳細を表示できないため、承認できません。拒否することはできます。",
+    fam_consent_filter_type: "種類",
+    fam_consent_filter_allow: "許可",
+    fam_consent_filter_scope: "適用対象",
+    fam_consent_filter_scope_all: "ファミリー全員",
+    fam_consent_filter_scope_members: "メンバーのみ",
+    fam_consent_answer_failed:
+      "回答を保存できませんでした。もう一度お試しください。",
+    fam_consent_change: "{{name}}: {{old}}から{{new}}に変更",
+    fam_consent_note: "管理者からのメモ: {{note}}",
+    fam_consent_withdrawn:
+      "このリクエストは取り下げられました。回答は不要です。",
+    fam_consent_changed:
+      "このリクエストは変更されました。内容を確認して、もう一度回答してください。",
+    fam_consent_gone:
+      "このリクエストはすでに処理されたか、期限が切れています。",
+    fam_consent_imap: "IMAPとSMTPのアクセス",
+    fam_consent_forwarding: "外部アドレスへの転送をブロック",
+    fam_ret_member_answers:
+      "メンバーの回答: 承認 {{accepted}}、回答待ち {{waiting}}、拒否 {{declined}}",
+    fam_ret_save_withdraws:
+      "ここで変更を保存すると、この期限に関する未回答の同意リクエストが取り下げられます。",
+    fam_org_event_consent_request_cancelled: "同意リクエストの取り下げ",
+    fam_org_activity_consent_request_cancelled:
+      "{{actor}} の操作の後、同意の依頼が取り下げられました",
     fam_ret_unsaved_consent: "変更を保存するにはメンバーの同意が必要です",
     fam_ret_request_consent: "同意をリクエスト",
     fam_consent_retention_desc:
       "すべてのメンバーアカウントに影響するデータ保持ポリシーを更新",
     fam_consent_filter_create_desc:
-      "すべてのメンバーの受信トレイに組織全体のフィルタールールを追加",
+      "組織の全メンバー向けのフィルタールールを追加",
     fam_consent_filter_enable_desc:
-      "すべてのメンバーの受信トレイで組織全体のフィルタールールを有効化",
+      "組織の全メンバー向けのフィルタールールを有効化",
     fam_consent_security_desc:
       "すべてのメンバーアカウントに影響するセキュリティポリシーを更新",
     fam_org_member_storage_updated: "ストレージを更新しました",
@@ -9904,8 +9974,6 @@ export const ja = {
     oauth_setting_up_folders: "フォルダを設定中...",
     oldest_first: "古い順",
     or_pay_with_card: "またはカードで支払う",
-    password_breach_warning:
-      "このパスワードは既知のデータ侵害で見つかっています。アカウントを安全に保つため、別のパスワードを選択してください。",
     finish_plan_setup_title: "{{plan}} プランの設定を完了",
     finish_plan_setup_message:
       "お支払いの前にチェックアウトを閉じました。完了するまで、アカウントは無料プランのままです。",
@@ -10695,7 +10763,7 @@ export const ja = {
     export_complete_skipped_attachments_other:
       "{{count}} 件の添付ファイルを復号できなかったため、このアーカイブには含まれていません。",
     fam_consent_body_other:
-      "この変更はすべての家族メンバーのデータに影響します。Aster が {{count}} 人のメンバーに同意リクエストを送信します。全員が同意した後に変更が適用されます。",
+      "この変更はファミリープラン全体が対象です。Aster が {{count}} 人のメンバーに同意リクエストを送信します。全員が同意した後に変更が適用されます。",
     purge_confirm_message_other:
       "{{email}} からインポートした {{count}} 件のメールを完全に削除します。この操作は取り消せません。",
     alias_export_summary_other: "{{files}} に {{count}} 件のエントリ。",
@@ -11073,6 +11141,8 @@ export const ja = {
     empty_spam: "スパムを空にする",
     report_phishing: "フィッシングを報告",
     not_spam: "スパムではない",
+    not_spam_reports_domains:
+      "このメッセージの送信者とリンクのドメイン、および送信者のアドレスのハッシュが Aster に報告されます。",
     pending_send_failed: "このメッセージを送信できませんでした。",
     pending_send_offline:
       "接続を待っています。オンラインに戻るとこのメッセージが送信されます。",
@@ -12708,8 +12778,6 @@ export const ja = {
       "確認したアドレスが多すぎます。しばらくしてからもう一度お試しください。",
     username_in_use:
       "このユーザー名はすでに使用されています。別のものをお試しください。",
-    password_breach_warning:
-      "このパスワードはデータ漏洩で確認されています。別のパスワードの使用をおすすめします。",
     plan_selection_title: "プランを選択",
     plan_selection_subtitle:
       "ご希望のプランをお選びください。いつでも変更またはキャンセルできます。",
@@ -12851,6 +12919,10 @@ export const ja = {
     unnamed_security_key: "セキュリティキー",
     rename: "名前を変更",
     rename_saved: "名前を更新しました",
+    rename_unavailable:
+      "現在、名前の変更を利用できないため、名前は変更されませんでした。後でもう一度お試しください。",
+    name_not_saved:
+      "キーは追加されましたが、名前は保存されませんでした。名前の変更が利用できるようになったら、後で名前を付けられます。",
   },
   errors: {
     sending_limited: "送信が制限されています",
@@ -13778,6 +13850,8 @@ export const ja = {
     reply_sending: "送信中...",
     reply_sent: "返信を送信しました。",
     reply_failed: "返信を送信できませんでした。もう一度お試しください。",
+    reply_not_encrypted_notice:
+      "この返信はエンドツーエンドで暗号化されません。パスワードなどの個人情報は含めないでください。",
     reply_limit_reached: "このメッセージは返信の上限に達しました。",
     delete_button: "メッセージを削除",
     delete_confirm_prompt:

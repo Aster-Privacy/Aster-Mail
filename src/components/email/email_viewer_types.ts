@@ -61,6 +61,7 @@ export interface DecryptedEmail {
   e2e_verified?: boolean;
   e2e_sender_bound?: boolean;
   e2e_details_sealed?: boolean;
+  body_was_encrypted?: boolean;
   sent_encryption_scope?: SentEncryptionScope;
   sender_verified_domain?: string;
   sender_aligned?: boolean;

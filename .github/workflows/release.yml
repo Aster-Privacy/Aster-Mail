@@ -10,9 +10,9 @@ permissions:
   contents: read
 
 env:
-  SIGNER_VERSION: 2.11.2
-  SIGNER_CLI_INTEGRITY: sha512-bk3HemqvGRoy+5D/dVMUQHKMYLglD0jVnMm/0iGMH6ufZ+p8r14m6BpIixwij3PBvZdvORUp1YifTD8QxVZ1Nw==
-  SIGNER_NATIVE_INTEGRITY: sha512-Ru4gwJKPG0ctVGchRGpRup4Y4lW2SSfFnrbQcyHhCliKy4g8Qz97TrUgCur4CbWyAgKxvGh3SjrkA0LDYzDGiw==
+  SIGNER_VERSION: 2.13.1
+  SIGNER_CLI_INTEGRITY: sha512-vWZwWKQonYVj82KWxLXXfY4v6wao53t+yFaDvwe+widsox7UJ2yJlzM/RKPFRyjNABkg9RTG6m7QprmZuyHk7g==
+  SIGNER_NATIVE_INTEGRITY: sha512-zwjFjOipdz2X6W9H77yCQGPVPrHy7qQheYKzVXXXoQR39IWsSqylgjgIZ+atq/HOoaEMyn5OxnhggHgjB7NgUg==
 
 jobs:
   ref_gate:
@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Check the ref
         shell: bash
@@ -52,6 +54,19 @@ jobs:
               fi
               ;;
           esac
+
+      - name: Read the release version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          package_version="$(node -p "require('./package.json').version")"
+          tauri_version="$(node -p "require('./src-tauri/tauri.conf.json').version")"
+          if [ "$package_version" != "$tauri_version" ] || ! [[ "$package_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::package.json has version $package_version and tauri.conf.json has $tauri_version; both need the same x.y.z version"
+            exit 1
+          fi
+          echo "version=$package_version" >> "$GITHUB_OUTPUT"
 
   test:
     needs: ref_gate
@@ -413,7 +428,7 @@ jobs:
           retention-days: 1
 
   sign:
-    needs: [test, build]
+    needs: [ref_gate, test, build]
     environment: release
     if: ${{ always() && needs.test.result == 'success' }}
     runs-on: ubuntu-22.04
@@ -455,6 +470,7 @@ jobs:
 
       - name: Sign every updater bundle with the current and the next updater key
         env:
+          RELEASE_VERSION: ${{ needs.ref_gate.outputs.version }}
           UPDATER_KEY_V1: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           UPDATER_KEY_V1_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD_V1 }}
           UPDATER_KEY_V2: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_V2 }}
@@ -466,6 +482,10 @@ jobs:
             echo "::error::both updater keys must be set; installs on either key would stop updating"
             exit 1
           fi
+          if [ -z "$RELEASE_VERSION" ]; then
+            echo "::error::the release version is not set; updater signatures must name it"
+            exit 1
+          fi
           BUNDLES="$PWD/bundles"
           SIGS="$RUNNER_TEMP/signatures"
           TAURI="$RUNNER_TEMP/signer/node_modules/@tauri-apps/cli/tauri.js"
@@ -474,7 +494,11 @@ jobs:
           sign_with() {
             local key="$1" password="$2" file="$3" dest="$4"
             rm -f "$file.sig"
-            TAURI_SIGNING_PRIVATE_KEY="$key" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$password" node "$TAURI" signer sign "$file" </dev/null
+            TAURI_SIGNING_PRIVATE_KEY="$key" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$password" node "$TAURI" signer sign --app-version "$RELEASE_VERSION" "$file" </dev/null
+            if ! base64 -d < "$file.sig" | tr '\t' '\n' | grep -xF "version:$RELEASE_VERSION" >/dev/null; then
+              echo "::error::the signature of $(basename "$file") does not name version $RELEASE_VERSION"
+              exit 1
+            fi
             mv "$file.sig" "$dest"
           }
           COUNT=0
@@ -624,7 +648,7 @@ jobs:
             };
 
             const manifest = {
-              version: prior.version || v,
+              version: v,
               notes: fs.readFileSync(process.env.NOTES_FILE, "utf8").trim() || prior.notes || "",
               pub_date: new Date().toISOString(),
               platforms: {},

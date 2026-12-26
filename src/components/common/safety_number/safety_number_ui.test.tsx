@@ -23,6 +23,7 @@ const h = vi.hoisted(() => ({
   states: new Map<string, "unverified" | "verified" | "changed" | null>(),
   reads: [] as string[],
   listeners: [] as Array<(email: string) => void>,
+  unresolved: false,
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
@@ -32,6 +33,21 @@ vi.mock("@/lib/i18n/context", () => ({
 vi.mock("@/services/api/keys", () => ({
   is_internal_email: (email: string) => email.endsWith("@astermail.org"),
 }));
+
+vi.mock("@/services/recipient_classification", () => {
+  const classify = (email: string) => {
+    if (email.toLowerCase().endsWith("@astermail.org")) return "internal";
+    if (h.unresolved) return undefined;
+
+    return email.endsWith("@hosted.example") ? "internal" : "external";
+  };
+
+  return {
+    get_cached_recipient_classification: classify,
+    is_internal_recipient: (email: string) => classify(email) === "internal",
+    use_recipient_classification: () => 0,
+  };
+});
 
 vi.mock("@/services/crypto/safety_number_status", () => ({
   read_safety_number_state: vi.fn(async (email: string) => {
@@ -87,6 +103,7 @@ beforeEach(() => {
   h.states.clear();
   h.reads = [];
   h.listeners = [];
+  h.unresolved = false;
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -137,6 +154,32 @@ describe("safety number contact row", () => {
     );
 
     expect(h.reads).toEqual(["bob@astermail.org"]);
+  });
+
+  it("shows a row for an Aster contact on a custom domain", async () => {
+    await render(
+      <SafetyNumberSection
+        emails={["bob@example.com", "bob@hosted.example"]}
+        name="Bob"
+      />,
+    );
+
+    expect(h.reads).toEqual(["bob@hosted.example"]);
+    expect(query("contact_view_row_safety_number")).not.toBeNull();
+  });
+
+  it("keeps a verified custom domain contact visible without a lookup answer", async () => {
+    h.unresolved = true;
+    h.states.set("bob@hosted.example", "verified");
+    await render(
+      <SafetyNumberSection emails={["bob@hosted.example"]} name="Bob" />,
+    );
+    expect(container.textContent).toContain("common.safety_number_verified");
+
+    await render(
+      <SafetyNumberSection emails={["ann@example.com"]} name="Ann" />,
+    );
+    expect(container.textContent).toBe("");
   });
 
   it("shows the info icon only when changed", async () => {
@@ -201,6 +244,26 @@ describe("safety number header notice", () => {
   it("stays hidden when the state cannot be read", async () => {
     h.states.set("bob@astermail.org", null);
     await render(<SafetyNumberNotice email="bob@astermail.org" name="Bob" />);
+
+    expect(query("safety_number_notice")).toBeNull();
+  });
+
+  it("shows the info icon for a changed sender on a custom domain", async () => {
+    h.states.set("bob@hosted.example", "changed");
+    await render(<SafetyNumberNotice email="bob@hosted.example" name="Bob" />);
+    expect(query("safety_number_notice")).not.toBeNull();
+
+    h.unresolved = true;
+    await render(<SafetyNumberNotice email="bob@hosted.example" name="Bob" />);
+    expect(query("safety_number_notice")).not.toBeNull();
+  });
+
+  it("clears the icon as soon as another sender is shown", async () => {
+    h.states.set("bob@astermail.org", "changed");
+    await render(<SafetyNumberNotice email="bob@astermail.org" name="Bob" />);
+    act(() => {
+      root.render(<SafetyNumberNotice email="ann@example.com" name="Ann" />);
+    });
 
     expect(query("safety_number_notice")).toBeNull();
   });

@@ -93,6 +93,7 @@ import {
 } from "@/components/email/delivery_reply_address";
 import mail_logo_url from "@/assets/mail_logo.webp";
 import { ignore_error } from "@/lib/ignore_error";
+import { with_not_spam_notice } from "@/lib/not_spam_notice";
 import {
   app_locale,
   format_print_timestamp,
@@ -380,7 +381,10 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
       emit_mail_items_removed({ ids: [deps.email_id] });
       reindex_ids([deps.email_id]);
       emit_mail_item_updated({ id: deps.email_id, is_spam: false });
-      show_toast(deps.t("common.marked_as_not_spam"), "success");
+      show_toast(
+        with_not_spam_notice(deps.t, deps.t("common.marked_as_not_spam")),
+        "success",
+      );
       close_or_advance(deps.email_id);
     } else {
       show_toast(deps.t("common.failed_to_update_emails"), "error");

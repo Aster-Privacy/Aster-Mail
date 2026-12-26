@@ -80,6 +80,9 @@ export function event_labels(t: TFn): Record<string, string> {
     ),
     consent_declined: t("settings.fam_org_event_consent_declined"),
     consent_all_accepted: t("settings.fam_org_event_consent_all_accepted"),
+    consent_request_cancelled: t(
+      "settings.fam_org_event_consent_request_cancelled",
+    ),
   };
 }
 
@@ -255,6 +258,10 @@ export function activity_event_text(
       return t("settings.fam_org_activity_consent_declined", { actor });
     case "consent_all_accepted":
       return t("settings.fam_org_activity_consent_all_accepted");
+    case "consent_request_cancelled":
+      return t("settings.fam_org_activity_consent_request_cancelled", {
+        actor,
+      });
     default:
       return (
         event_labels(t)[entry.event_type] ??

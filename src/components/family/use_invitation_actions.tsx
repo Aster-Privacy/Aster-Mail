@@ -22,7 +22,11 @@ import type { FamilyInvitation } from "@/services/api/family";
 
 import { useCallback, useState } from "react";
 
-import { invitation_consequences } from "./invitation_text";
+import {
+  has_known_ending,
+  invitation_consequences,
+  invitation_message,
+} from "./invitation_text";
 
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -38,7 +42,8 @@ export function use_invitation_actions(account_id: string | null) {
     use_family_invitations(account_id);
   const [asking_id, set_asking_id] = useState<string | null>(null);
   const asking = invitations.find(
-    (item) => item.id === asking_id && item.state === "ready",
+    (item) =>
+      item.id === asking_id && item.state === "ready" && has_known_ending(item),
   );
 
   const report = useCallback(
@@ -58,6 +63,10 @@ export function use_invitation_actions(account_id: string | null) {
         case "needs_confirmation":
           set_asking_id(invitation.id);
           break;
+        case "rule_changed":
+          show_toast(t("settings.family_rule_changed"), "info");
+          set_asking_id(invitation.id);
+          break;
         case "changed":
           show_toast(t("settings.family_invitation_changed"), "info");
           break;
@@ -72,19 +81,38 @@ export function use_invitation_actions(account_id: string | null) {
   );
 
   const handle_accept = useCallback(
-    async (invitation: FamilyInvitation, confirmed = false) => {
+    async (invitation: FamilyInvitation, was_asked = false) => {
       if (!invitation.id) return;
 
-      const must_ask =
-        invitation.needs_confirmation || invitation.require_two_factor;
+      if (!has_known_ending(invitation)) {
+        report("failed", invitation);
 
-      if (must_ask && !confirmed) {
+        return;
+      }
+
+      const must_ask =
+        invitation.needs_confirmation ||
+        invitation.require_two_factor ||
+        !!invitation.retention_rule;
+
+      if (must_ask && !was_asked) {
         set_asking_id(invitation.id);
 
         return;
       }
 
-      report(await accept(invitation.id, confirmed), invitation);
+      const confirmed = was_asked && invitation.needs_confirmation;
+
+      report(
+        await accept(
+          invitation.id,
+          confirmed,
+          invitation.retention_rule?.version,
+          confirmed && !invitation.replaces_plan,
+          invitation.ending_plans_key,
+        ),
+        invitation,
+      );
     },
     [accept, report],
   );
@@ -105,14 +133,16 @@ export function use_invitation_actions(account_id: string | null) {
       extra_content={
         consequences.length > 1 ? (
           <div className="mt-3 space-y-3 text-[14px] leading-normal text-txt-muted">
-            {consequences.slice(1).map((line) => (
-              <p key={line}>{line}</p>
+            {consequences.slice(1).map((line, index) => (
+              <p key={index}>{line}</p>
             ))}
           </div>
         ) : undefined
       }
       is_open={asking !== undefined}
-      message={consequences[0] ?? ""}
+      message={
+        consequences[0] ?? (asking ? invitation_message(t, asking) : "")
+      }
       on_cancel={() => set_asking_id(null)}
       on_confirm={() => {
         set_asking_id(null);

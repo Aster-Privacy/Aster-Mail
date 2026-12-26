@@ -121,6 +121,7 @@ import { prompt_upgrade } from "@/components/settings/aliases/feature_lock";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
 import mail_logo_url from "@/assets/mail_logo.webp";
 import { ignore_error } from "@/lib/ignore_error";
+import { with_not_spam_notice } from "@/lib/not_spam_notice";
 import { copy_text, copy_text_or_throw } from "@/utils/copy_text";
 import {
   app_locale,
@@ -805,7 +806,10 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
       }
       reindex_ids([deps.email_id]);
       emit_mail_changed();
-      show_toast(deps.t("common.marked_as_not_spam"), "success");
+      show_toast(
+        with_not_spam_notice(deps.t, deps.t("common.marked_as_not_spam")),
+        "success",
+      );
       dismiss_or_advance(deps.email_id);
     } else {
       show_toast(deps.t("common.failed_to_update_emails"), "error");

@@ -174,6 +174,56 @@ describe("stacked toast counts", () => {
     expect(restored).toHaveLength(16);
   });
 
+  it("keeps the reporting notice on stacked not spam toasts", () => {
+    for (const id of ["a", "b"]) {
+      show_action_toast({
+        message: id,
+        action_type: "not_spam",
+        email_ids: [id],
+        on_undo: async () => {},
+      });
+    }
+
+    expect(
+      action_toast_message(latest()!, (key, params) =>
+        params ? `${key}:${params.count}` : key,
+      ),
+    ).toMatch(/^common\.\S+:2 - mail\.not_spam_reports_domains$/);
+  });
+
+  it.each([
+    [true, true, true],
+    [true, false, true],
+    [false, true, true],
+    [false, false, false],
+  ])(
+    "keeps the reporting notice on stacked restores (%s, %s)",
+    (first, second, has_notice) => {
+      for (const [id, from_spam] of [
+        ["a", first],
+        ["b", second],
+      ] as const) {
+        show_action_toast({
+          message: id,
+          action_type: "restore",
+          has_not_spam_notice: from_spam,
+          email_ids: [id],
+          on_undo: async () => {},
+        });
+      }
+
+      expect(
+        action_toast_message(latest()!, (key, params) =>
+          params ? `${key}:${params.count}` : key,
+        ),
+      ).toBe(
+        has_notice
+          ? "common.conversations_restored_bulk:2 - mail.not_spam_reports_domains"
+          : "common.conversations_restored_bulk:2",
+      );
+    },
+  );
+
   it("counts a grouped conversation once", () => {
     for (const row of ["a", "b"]) {
       show_action_toast({

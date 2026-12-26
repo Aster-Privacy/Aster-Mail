@@ -62,6 +62,7 @@ export interface DecryptedThreadMessage {
   e2e_verified?: boolean;
   e2e_sender_bound?: boolean;
   e2e_details_sealed?: boolean;
+  body_was_encrypted?: boolean;
   envelope_source?: string;
   sent_encryption_scope?: SentEncryptionScope;
   has_recipient_key?: boolean;

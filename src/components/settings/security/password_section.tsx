@@ -70,8 +70,6 @@ interface PasswordSectionProps {
   password_error: string;
   password_success: boolean;
   password_unreadable_notice?: string;
-  password_breach_warning?: boolean;
-  on_new_password_blur?: () => void;
   on_change_password: () => void;
   on_cancel: () => void;
   totp_enabled?: boolean;
@@ -99,8 +97,6 @@ export function PasswordSection({
   password_error,
   password_success,
   password_unreadable_notice,
-  password_breach_warning,
-  on_new_password_blur,
   on_change_password,
   on_cancel,
   totp_enabled = false,
@@ -336,7 +332,6 @@ export function PasswordSection({
                   placeholder={t("settings.enter_new_password")}
                   type={show_new_password ? "text" : "password"}
                   value={new_password}
-                  onBlur={on_new_password_blur}
                   onChange={(e) =>
                     set_new_password(clamp_password(e.target.value))
                   }
@@ -358,14 +353,6 @@ export function PasswordSection({
                   )}
                 </button>
               </div>
-              {password_breach_warning && (
-                <p
-                  className="text-sm mt-1"
-                  style={{ color: "var(--color-warning, #f59e0b)" }}
-                >
-                  {t("settings.password_breach_warning")}
-                </p>
-              )}
             </div>
 
             <div>

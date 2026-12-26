@@ -21,6 +21,7 @@
 import { api_client, type ApiResponse } from "./client";
 
 import { user_facing_error } from "@/utils/user_facing_error";
+import { clean_signature_images } from "@/lib/signature_image";
 import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
 import { get_storage_write_crypto_key } from "@/services/crypto/storage_write_key";
 import { get_active_translations } from "@/lib/i18n/translations";
@@ -59,6 +60,7 @@ export interface DecryptedSignature {
   placement: SignaturePlacement | null;
   created_at: string;
   updated_at: string;
+  has_unchanged_images?: boolean;
 }
 
 function placement_to_int(
@@ -209,17 +211,21 @@ export async function decrypt_signature(
     decrypt_string(signature.encrypted_name, signature.name_nonce),
     decrypt_string(signature.encrypted_content, signature.content_nonce),
   ]);
+  const images = signature.is_html
+    ? await clean_signature_images(content)
+    : { html: content, all_cleaned: true };
 
   return {
     id: signature.id,
     name,
-    content,
+    content: images.html,
     is_default: signature.is_default,
     is_html: signature.is_html,
     alias_id: signature.alias_id ?? null,
     placement: placement_from_int(signature.placement),
     created_at: signature.created_at,
     updated_at: signature.updated_at,
+    ...(images.all_cleaned ? {} : { has_unchanged_images: true }),
   };
 }
 

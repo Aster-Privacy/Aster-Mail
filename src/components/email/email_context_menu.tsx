@@ -726,6 +726,7 @@ function EmailContextMenuContentInner({
       {is_spam && on_mark_not_spam && (
         <ContextMenuItem
           disabled={loading_action === "not_spam"}
+          title={t("mail.not_spam_reports_domains")}
           onClick={() => handle_action("not_spam", on_mark_not_spam)}
         >
           <NotSpamIcon className="me-2 h-4 w-4" />

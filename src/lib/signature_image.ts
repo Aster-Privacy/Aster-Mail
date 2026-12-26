@@ -19,6 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { canvas_readback_trusted } from "@/lib/canvas_readback";
+import { is_gif, strip_gif_metadata } from "@/lib/gif_metadata";
+import { strip_image_metadata_data_url } from "@/lib/strip_image_metadata";
 
 export const SIGNATURE_CONTENT_LIMIT_BYTES = 65536;
 export const SIGNATURE_IMAGE_MAX_DIMENSION = 600;
@@ -122,6 +124,63 @@ function read_as_data_url(file: File): Promise<string> {
   });
 }
 
+function clean_gif_data_url(data_url: string): string | null {
+  const [prefix, base64] = data_url.split(",");
+
+  try {
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+
+    if (!is_gif(bytes)) return null;
+
+    const cleaned = strip_gif_metadata(bytes);
+
+    if (!cleaned) return null;
+
+    let binary = "";
+
+    for (const byte of cleaned) binary += String.fromCharCode(byte);
+
+    return `${prefix},${btoa(binary)}`;
+  } catch {
+    return null;
+  }
+}
+
+async function clean_image_data_url(data_url: string): Promise<string | null> {
+  const gif = clean_gif_data_url(data_url);
+
+  if (gif) return gif;
+
+  const cleaned = await strip_image_metadata_data_url(data_url);
+
+  return cleaned.stripped ? cleaned.data_url : null;
+}
+
+const EMBEDDED_IMAGE = /data:image\//gi;
+const EMBEDDED_BASE64_IMAGE =
+  /data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/]+={0,2}(?=["')]|&quot;|&#39;)/gi;
+
+export async function clean_signature_images(
+  html: string,
+): Promise<{ html: string; all_cleaned: boolean }> {
+  const found = html.match(EMBEDDED_IMAGE)?.length ?? 0;
+
+  if (found === 0) return { html, all_cleaned: true };
+
+  const images = html.match(EMBEDDED_BASE64_IMAGE) ?? [];
+  const cleaned = await Promise.all(images.map(clean_image_data_url));
+  let index = 0;
+
+  return {
+    html: html.replace(
+      EMBEDDED_BASE64_IMAGE,
+      (original) => cleaned[index++] ?? original,
+    ),
+    all_cleaned:
+      images.length === found && cleaned.every((image) => image !== null),
+  };
+}
+
 function load_image(data_url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -179,8 +238,12 @@ export async function prepare_signature_image(
   const within_dimensions =
     Math.max(source_width, source_height) <= SIGNATURE_IMAGE_MAX_DIMENSION;
 
-  if (within_dimensions && original.length <= budget) {
-    return { ok: true, data_url: original };
+  if (within_dimensions) {
+    const cleaned = await clean_image_data_url(original);
+
+    if (cleaned && cleaned.length <= budget) {
+      return { ok: true, data_url: cleaned };
+    }
   }
 
   if (!canvas_readback_trusted()) return { ok: false, reason: "failed" };

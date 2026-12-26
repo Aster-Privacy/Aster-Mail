@@ -1294,6 +1294,7 @@ dependencies = [
  "signature 2.2.0",
  "signature 3.0.0",
  "smallvec",
+ "subtle",
  "thiserror 1.0.69",
  "twofish",
  "x25519-dalek",

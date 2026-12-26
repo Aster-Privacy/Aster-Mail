@@ -18,6 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -39,7 +42,9 @@ vi.mock("@/contexts/preferences_context", () => ({
 
 vi.mock("@/hooks/use_sidebar_aliases", () => ({
   get_alias_hash_by_address: (address: string) =>
-    address.endsWith("@example.org") || address.endsWith("@example.net")
+    ["@example.org", "@example.net", "@aster.me"].some((domain) =>
+      address.endsWith(domain),
+    )
       ? "hash"
       : null,
   get_cached_aliases: () => store.aliases,
@@ -153,5 +158,25 @@ describe("custom domain tag and the primary address", () => {
     store.preferred = "alias-3";
 
     expect(render_label(["news@example.org"])).toBe("example.org");
+  });
+
+  it("leaves an address on a provider domain untagged", () => {
+    expect(render_label(["shop@aster.me"])).toBe("none");
+  });
+
+  it("lists each provider domain once", () => {
+    const source = readFileSync(
+      resolve(process.cwd(), "src/hooks/use_alias_delivery.ts"),
+      "utf8",
+    );
+    const list = source.match(
+      /PROVIDER_DOMAINS = new Set\(\[([^\]]*)\]\)/,
+    )?.[1];
+    const domains = [...(list ?? "").matchAll(/"([^"]+)"/g)].map(
+      ([, domain]) => domain,
+    );
+
+    expect(domains).toContain("aster.me");
+    expect(domains).toEqual([...new Set(domains)]);
   });
 });

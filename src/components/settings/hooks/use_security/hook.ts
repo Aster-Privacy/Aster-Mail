@@ -43,7 +43,6 @@ import {
   sync_vault_with_server,
 } from "@/services/crypto/ensure_ratchet_keys";
 import { use_key_rotation } from "@/hooks/use_key_rotation";
-import { check_password_breach } from "@/services/breach_check";
 import { get_new_password_error } from "@/services/sanitize";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -99,8 +98,6 @@ export function use_security() {
   const [password_success, set_password_success] = useState(false);
   const [password_unreadable_notice, set_password_unreadable_notice] =
     useState("");
-  const [password_breach_warning, set_password_breach_warning] =
-    useState(false);
   const [logout_others_loading, set_logout_others_loading] = useState(false);
   const [logout_others_result, set_logout_others_result] = useState<{
     success: boolean;
@@ -130,6 +127,7 @@ export function use_security() {
     hydrate_recovery_email_status,
     fetch_sessions,
   } = use_security_fetchers({
+    user_id: user?.id,
     t,
     cache,
     set_totp_status,
@@ -524,19 +522,6 @@ export function use_security() {
     }
   };
 
-  const handle_new_password_blur = async () => {
-    if (new_password.length >= 8) {
-      const result = await check_password_breach(new_password);
-
-      set_password_breach_warning(result.is_breached);
-    }
-  };
-
-  const handle_set_new_password = (val: string) => {
-    set_new_password(val);
-    set_password_breach_warning(false);
-  };
-
   const toggle_password_section = (show: boolean) => {
     if (show) {
       set_password_success(false);
@@ -553,7 +538,6 @@ export function use_security() {
     set_confirm_password("");
     set_password_totp_code("");
     set_password_error("");
-    set_password_breach_warning(false);
   };
 
   return {
@@ -597,9 +581,7 @@ export function use_security() {
     current_password,
     set_current_password,
     new_password,
-    set_new_password: handle_set_new_password,
-    password_breach_warning,
-    handle_new_password_blur,
+    set_new_password,
     confirm_password,
     set_confirm_password,
     password_totp_code,

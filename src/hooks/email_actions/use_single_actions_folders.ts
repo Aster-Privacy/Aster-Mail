@@ -48,6 +48,7 @@ import {
 import { remove_email_from_view_cache } from "@/hooks/email_list_cache";
 import { reindex_ids } from "@/services/category_index";
 import { ignore_error } from "@/lib/ignore_error";
+import { with_not_spam_notice } from "@/lib/not_spam_notice";
 import {
   restore_item_from_trash,
   sync_thread_spam,
@@ -186,7 +187,7 @@ export function use_single_actions_folders(params: SingleActionsFolderParams) {
         () => update_conversation_spam(email, { is_spam: false }),
         true,
         {
-          message: t("common.marked_as_not_spam"),
+          message: with_not_spam_notice(t, t("common.marked_as_not_spam")),
           action_type: "not_spam",
           email_ids: [email.id],
           on_undo: !is_spam_reportable(email)

@@ -36,10 +36,12 @@ import { list_sessions, type Session } from "@/services/api/sessions";
 import { get_recovery_email } from "@/services/api/recovery_email";
 import {
   get_security_status,
-  backfill_password_strength_tier,
   type SecurityStatusResponse,
 } from "@/services/api/account";
-import { compute_password_strength_tier } from "@/services/password_strength_score";
+import {
+  read_password_strength,
+  remember_password_strength,
+} from "@/services/password_strength_record";
 import { ignore_error } from "@/lib/ignore_error";
 import {
   get_raw_passphrase_from_memory,
@@ -51,6 +53,7 @@ import {
 } from "@/services/crypto/session_password_access";
 
 export interface security_fetchers_context {
+  user_id: string | undefined;
   t: ReturnType<typeof use_i18n>["t"];
   cache: ReturnType<typeof use_settings_cache>;
   set_totp_status: Dispatch<SetStateAction<TotpStatusResponse | null>>;
@@ -219,39 +222,40 @@ export function use_security_fetchers(ctx: security_fetchers_context) {
 
       if (!response.data) return;
 
+      const user_id = ctx.user_id;
       let status = response.data;
 
-      if (status.password_strength_tier === null) {
+      if (user_id) {
         const passphrase = get_raw_passphrase_from_memory();
 
         if (passphrase) {
-          const tier = compute_password_strength_tier(passphrase);
-
-          status = { ...status, password_strength_tier: tier };
-          backfill_password_strength_tier(tier).catch((caught) =>
-            ignore_error(
-              "components/settings/hooks/use_security/fetchers:use_security_fetchers",
-              caught,
+          status = {
+            ...status,
+            password_strength_tier: remember_password_strength(
+              user_id,
+              passphrase,
             ),
-          );
-        } else if (session_password_needed()) {
-          void with_session_password(
-            async () => {
-              const granted = get_raw_passphrase_from_memory();
+          };
+        } else {
+          const stored = await read_password_strength(user_id);
 
-              if (granted) {
-                await backfill_password_strength_tier(
-                  compute_password_strength_tier(granted),
-                );
-              }
-            },
-            { interactive: false, defer_key: "password_strength_backfill" },
-          ).catch((caught) =>
-            ignore_error(
-              "components/settings/hooks/use_security/fetchers:use_security_fetchers",
-              caught,
-            ),
-          );
+          if (stored !== null) {
+            status = { ...status, password_strength_tier: stored };
+          } else if (session_password_needed()) {
+            void with_session_password(
+              async () => {
+                const granted = get_raw_passphrase_from_memory();
+
+                if (granted) remember_password_strength(user_id, granted);
+              },
+              { interactive: false, defer_key: "password_strength_record" },
+            ).catch((caught) =>
+              ignore_error(
+                "components/settings/hooks/use_security/fetchers:use_security_fetchers",
+                caught,
+              ),
+            );
+          }
         }
       }
 
@@ -267,7 +271,7 @@ export function use_security_fetchers(ctx: security_fetchers_context) {
 
       return;
     }
-  }, [cache]);
+  }, [cache, ctx.user_id]);
 
   const hydrate_security_status = useCallback(async () => {
     const cached =

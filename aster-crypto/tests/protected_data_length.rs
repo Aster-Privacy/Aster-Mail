@@ -19,8 +19,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
-export async function check_password_breach(
-  _password: string,
-): Promise<{ is_breached: boolean; breach_count: number }> {
-  return { is_breached: false, breach_count: 0 };
+use pgp::crypto::sym::SymmetricKeyAlgorithm;
+
+#[test]
+fn protected_messages_need_a_prefix_and_integrity_record() {
+    let algorithm = SymmetricKeyAlgorithm::AES128;
+    for size in 0..algorithm.block_size() + 2 + 22 {
+        assert!(algorithm
+            .decrypt_protected(&[0; 16], &mut vec![0; size])
+            .is_err());
+    }
 }

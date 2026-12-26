@@ -358,6 +358,7 @@ export default function JoinFamilyPage() {
       <JoinFamilyLayout
         has_benefits
         lines={[
+          view.rule_changed ? t("settings.family_rule_changed") : "",
           invitation_storage(t, invitation.allocated_storage_bytes),
           ...invitation_consequences(t, invitation),
           t("settings.family_join_signed_in_as", {

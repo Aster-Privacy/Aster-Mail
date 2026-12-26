@@ -56,6 +56,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert_dialog";
+import { MemberConsentPanel } from "@/components/settings/billing/family_section/member_consent_panel";
 import {
   TurnstileWidget,
   type TurnstileWidgetRef,
@@ -427,6 +428,7 @@ export function FamilySection({
           class_name="px-4 pt-4"
           row_class_name="bg-[var(--mobile-bg-card)] px-4 py-3.5"
         />
+        {!is_owner && <MemberConsentPanel class_name="px-4 pt-4" />}
         <div className="px-4 pt-4 pb-1">
           <div className="rounded-2xl bg-[var(--mobile-bg-card)] px-4 py-3.5">
             <div className="mb-1.5 flex items-center justify-between text-[13px]">

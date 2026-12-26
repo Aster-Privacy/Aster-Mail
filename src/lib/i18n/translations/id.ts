@@ -6750,8 +6750,6 @@ const settings_id_additional = {
   auto_forward_tab_label: "Penerusan otomatis",
   vacation_reply_tab_label: "Balasan saat liburan",
   per_two_years: "/2 thn",
-  password_breach_warning:
-    "Kata sandi ini pernah muncul dalam kebocoran data yang diketahui. Untuk menjaga keamanan akun Anda, pilih kata sandi lain.",
   browser_on_os: "{{ browser }} di {{ os }}",
   n_skipped: "{{ count }} dilewati",
   sync_5_min: "5 menit",
@@ -7423,6 +7421,10 @@ export const id: Translations = {
     removed: "Passkey dihapus",
     rename: "Ubah nama",
     rename_saved: "Nama diperbarui",
+    rename_unavailable:
+      "Nama tidak diubah karena penggantian nama tidak tersedia saat ini. Coba lagi nanti.",
+    name_not_saved:
+      "Kunci telah ditambahkan, tetapi namanya tidak disimpan. Anda dapat memberinya nama nanti, saat penggantian nama tersedia.",
     register_success: "Passkey terdaftar",
     registering: "Mendaftarkan...",
     not_supported:
@@ -7544,6 +7546,8 @@ export const id: Translations = {
     reply_sending: "Mengirim...",
     reply_sent: "Balasan Anda telah dikirim.",
     reply_failed: "Balasan Anda tidak dapat dikirim. Coba lagi.",
+    reply_not_encrypted_notice:
+      "Balasan ini tidak dienkripsi ujung ke ujung. Jangan sertakan kata sandi atau informasi pribadi lainnya.",
     reply_limit_reached: "Pesan ini telah mencapai batas jumlah balasannya.",
     delete_button: "Hapus pesan",
     delete_confirm_prompt:
@@ -8343,8 +8347,6 @@ export const id: Translations = {
     username_check_rate_limited:
       "Anda memeriksa terlalu banyak alamat. Coba lagi nanti.",
     username_in_use: "Nama pengguna ini sudah digunakan. Coba yang lain.",
-    password_breach_warning:
-      "Kata sandi ini pernah muncul dalam kebocoran data. Sebaiknya gunakan kata sandi lain.",
     by_continuing: "Dengan melanjutkan, Anda menyetujui",
     copyright: "Hak cipta {{year}} Aster Communications Inc.",
     display_name_optional: "Nama tampilan (opsional)",
@@ -10264,6 +10266,8 @@ export const id: Translations = {
     empty_spam: "Kosongkan Spam",
     report_phishing: "Laporkan phishing",
     not_spam: "Bukan spam",
+    not_spam_reports_domains:
+      "Tindakan ini melaporkan domain pengirim dan domain tautan dalam pesan, serta hash alamat pengirim, ke Aster.",
     pending_send_failed: "Pesan ini tidak dapat dikirim.",
     pending_send_offline:
       "Menunggu koneksi. Pesan ini akan dikirim saat Anda kembali online.",
@@ -15573,19 +15577,19 @@ export const id: Translations = {
     fam_org_filters_heading: "Filter seluruh organisasi",
     fam_org_filters_info_title: "Filter seluruh organisasi",
     fam_org_filters_info_desc:
-      "Aturan yang berjalan secara otomatis pada email masuk semua anggota keluarga. Gunakan untuk memblokir pengirim, mengarsipkan, memberi label, atau mengalihkan pesan di semua akun sekaligus.",
+      "Aturan untuk email masuk keluarga Anda. Aster Mail menyimpan aturan ini, tetapi tidak menerapkannya pada pesan.",
     fam_org_filters_new: "Filter baru",
     fam_org_filters_subtitle:
-      "Filter berlaku untuk kotak masuk semua anggota keluarga.",
+      "Aster Mail menyimpan filter ini, tetapi tidak menerapkannya pada pesan.",
     fam_org_filters_modal_title: "Filter organisasi baru",
     fam_org_filters_modal_desc:
-      "Berlaku secara otomatis untuk kotak masuk semua anggota keluarga.",
+      "Aster Mail menyimpan filter ini, tetapi tidak menerapkannya pada pesan.",
     fam_org_filters_name_label: "Nama filter",
     fam_org_filters_name_placeholder: "misalnya, Blokir domain spam",
     fam_org_filters_condition_label: "Kondisi",
     fam_org_filters_condition_info_title: "Kondisi",
     fam_org_filters_condition_info_desc:
-      "Pilih bagian email masuk yang akan dicocokkan (pengirim, penerima, subjek, domain, atau IP pengirim), lalu tentukan nilai yang dicari. Email yang cocok akan menjalankan tindakan di bawah.",
+      "Pilih bagian email masuk yang akan dicocokkan (pengirim, penerima, subjek, domain, atau IP pengirim), lalu tentukan nilai yang dicari. Aster Mail menyimpan filter ini, tetapi tidak menerapkannya pada pesan.",
     fam_org_filters_field_from_option: "Pengirim (dari)",
     fam_org_filters_field_to_option: "Penerima (kepada)",
     fam_org_filters_field_domain_option: "Domain",
@@ -15595,7 +15599,7 @@ export const id: Translations = {
     fam_org_filters_action_label: "Tindakan",
     fam_org_filters_action_info_title: "Tindakan",
     fam_org_filters_action_info_desc:
-      "Tentukan tindakan untuk email yang cocok dengan kondisi: pindahkan ke Sampah, blokir pengirim, arsipkan, beri label, atau alihkan ke alamat lain.",
+      "Tentukan tindakan untuk email yang cocok dengan kondisi: pindahkan ke Sampah, blokir pengirim, arsipkan, beri label, atau alihkan ke alamat lain. Aster Mail menyimpan filter ini, tetapi tidak menerapkannya pada pesan.",
     fam_org_filters_action_trash_option: "Pindahkan ke Sampah",
     fam_org_filters_action_block_option: "Blokir pengirim",
     fam_org_filters_action_archive_option: "Arsipkan",
@@ -15605,7 +15609,7 @@ export const id: Translations = {
     fam_org_filters_create: "Buat filter",
     fam_org_filters_empty_title: "Belum ada filter seluruh organisasi",
     fam_org_filters_empty_desc:
-      "Buat filter untuk menerapkan aturan ke kotak masuk semua anggota.",
+      "Filter yang Anda simpan untuk paket keluarga muncul di sini.",
     fam_org_filters_created: "Filter dibuat",
     fam_org_filters_deleted: "Filter dihapus",
     fam_org_filters_load_failed: "Filter tidak dapat dimuat",
@@ -15710,7 +15714,7 @@ export const id: Translations = {
     fam_org_sec_load_failed: "Pengaturan keamanan tidak dapat dimuat",
     fam_org_sec_save_failed: "Perubahan tidak dapat disimpan",
     fam_org_ret_intro:
-      "Atur batas untuk menghapus pesan lama secara otomatis. Perubahan disimpan otomatis. Kosongkan untuk menyimpan selamanya. Berlaku untuk semua anggota jika Terapkan untuk semua anggota aktif.",
+      'Atur berapa hari email tetap berada di Sampah dan Spam sebelum dihapus permanen. Jika Anda mengosongkan kolom, paket keluarga tidak menetapkan batas. Batas hanya berlaku saat "Terapkan untuk semua anggota" aktif.',
     fam_org_ret_loading: "Memuat...",
     fam_org_ret_trash: "Sampah",
     fam_org_ret_trash_hint: "Hapus email di Sampah secara otomatis",
@@ -15721,27 +15725,27 @@ export const id: Translations = {
     fam_org_ret_spam_info:
       "Pesan di Spam dimusnahkan setelah jumlah hari ini. Kebanyakan penyedia menggunakan 30 hari sebagai default.",
     fam_org_ret_sent: "Terkirim",
-    fam_org_ret_sent_hint: "Hapus email terkirim secara otomatis",
+    fam_org_ret_sent_hint: "Disimpan, tetapi tidak diberlakukan",
     fam_org_ret_sent_info:
-      "Pesan di Terkirim yang lebih lama dari jumlah hari ini akan dihapus. Kosongkan untuk menyimpan semua email terkirim.",
+      "Aster Mail menyimpan batas ini, tetapi tidak menghapus email terkirim karenanya.",
     fam_org_ret_all_mail: "Semua email",
-    fam_org_ret_all_mail_hint: "Batas keras untuk semua pesan",
+    fam_org_ret_all_mail_hint: "Disimpan, tetapi tidak diberlakukan",
     fam_org_ret_all_mail_info:
-      "Batas tegas untuk semua folder. Pesan yang lebih lama dari jumlah hari ini akan dihapus, termasuk pesan di kotak masuk. Gunakan dengan hati-hati.",
+      "Aster Mail menyimpan batas ini, tetapi tidak menghapus email apa pun karenanya.",
     fam_org_ret_off: "Nonaktif",
     fam_org_ret_days: "hari",
     fam_org_ret_enforce: "Terapkan untuk semua anggota",
     fam_org_ret_enforce_info_title: "Terapkan untuk semua anggota",
     fam_org_ret_enforce_info_desc:
-      "Jika aktif, batas retensi ini diterapkan ke akun setiap anggota dan tidak dapat diubah oleh anggota. Jika nonaktif, batas hanya berlaku untuk akun Anda sendiri.",
+      "Saat pengaturan ini aktif, batas Sampah dan Spam berlaku untuk akun Anda, dan Aster Mail meminta anggota menerimanya. Batas mulai berlaku 7 hari setelah anggota menerimanya. Saat nonaktif, Aster Mail menyimpan batas ini, tetapi tidak menerapkannya pada akun mana pun.",
     fam_org_ret_enforce_on_desc:
-      "Diterapkan untuk semua anggota. Anggota tidak dapat mengubahnya.",
+      "Aktif. Batas Sampah dan Spam berlaku untuk akun Anda dan untuk anggota yang menerimanya.",
     fam_org_ret_enforce_off_desc:
-      "Jika diaktifkan, batas ini berlaku untuk semua akun anggota dan tidak dapat diubah oleh mereka.",
+      "Nonaktif. Aster Mail menyimpan batas ini, tetapi tidak menerapkannya pada akun mana pun.",
     fam_org_ret_saving: "Menyimpan...",
     fam_org_ret_confirm_title: "Terapkan retensi untuk semua anggota?",
     fam_org_ret_confirm_body:
-      "Batas retensi ini akan diterapkan ke setiap akun dalam keluarga. Anggota tidak dapat mengubahnya, dan email yang lebih lama dari batas tersebut akan dihapus secara permanen dari akun mereka. Pesan yang sudah dihapus tidak dapat dipulihkan.",
+      "Email di Sampah dan Spam yang melewati batas ini dihapus permanen dari akun Anda. Saat seseorang bergabung dengan paket keluarga Anda, Aster Mail memintanya menerima batas ini, yang mulai berlaku di akunnya 7 hari kemudian. Anda tidak dapat memulihkan email yang dihapus.",
     fam_org_ret_confirm_cancel: "Batal",
     fam_org_ret_confirm_action: "Terapkan untuk semua anggota",
     fam_org_ret_load_failed: "Pengaturan retensi tidak dapat dimuat",
@@ -15749,7 +15753,7 @@ export const id: Translations = {
     controlled_by_family_admin: "Dikendalikan oleh administrator keluarga",
     fam_consent_title: "Persetujuan anggota diperlukan",
     fam_consent_body:
-      "Perubahan ini memengaruhi data semua anggota keluarga. Permintaan persetujuan akan dikirim kepada {{count}} anggota. Perubahan hanya berlaku setelah semua anggota menyetujuinya.",
+      "Perubahan ini berlaku untuk seluruh paket keluarga Anda. Permintaan persetujuan akan dikirim kepada {{count}} anggota. Perubahan hanya berlaku setelah semua anggota menyetujuinya.",
     fam_consent_cancel: "Batal",
     fam_consent_send: "Kirim permintaan persetujuan",
     fam_consent_sent_toast:
@@ -15761,15 +15765,81 @@ export const id: Translations = {
     fam_consent_member_decline: "Tolak",
     fam_consent_member_accepted_toast: "Perubahan disetujui",
     fam_consent_member_declined_toast: "Perubahan ditolak",
+    family_rule_join:
+      "Paket keluarga ini menghapus email lama di Sampah dan Spam secara permanen. Jika bergabung, Anda menerima batas ini untuk akun Anda.",
+    family_rule_line: "{{name}}: {{value}}",
+    family_rule_not_set: "Paket keluarga tidak menetapkan batas",
+    family_rule_changed:
+      "Aturan penghapusan keluarga berubah. Tinjau batas baru sebelum melanjutkan.",
+    family_rule_claim_title: "Tinjau aturan penghapusan keluarga",
+    family_rule_claim_body:
+      "Paket keluarga ini menghapus email lama di Sampah dan Spam secara permanen. Jika melanjutkan, Anda menerima batas ini untuk akun baru Anda.",
+    family_rule_claim_accept: "Terima dan lanjutkan",
+    fam_rule_question_title: "Aturan penghapusan dari paket keluarga Anda",
+    fam_rule_question_body:
+      "Admin keluarga Anda menetapkan batas untuk email di Sampah dan Spam. Jika Anda menerima, email yang melewati batas ini dihapus permanen dari akun Anda, mulai 7 hari setelah Anda menerima. Ini termasuk email yang sudah Anda miliki.",
+    fam_rule_question_earlier:
+      "Batas yang Anda terima sebelumnya berlaku hingga 7 hari setelah Anda menerima batas baru.",
+    fam_rule_question_decline:
+      "Jika Anda menolak, hanya batas Anda sendiri yang berlaku. Batas itu bisa lebih pendek daripada batas keluarga, sehingga email dihapus lebih cepat.",
+    fam_rule_accepted_toast: "Aturan penghapusan diterima",
+    fam_rule_declined_toast:
+      "Aturan penghapusan ditolak. Batas Anda sendiri berlaku.",
+    fam_rule_wait_title: "Aturan penghapusan mulai berlaku pada {{date}}",
+    fam_rule_wait_body:
+      "Anda menerima batas ini. Mulai {{date}}, email lama di Sampah dan Spam dihapus permanen dari akun Anda berdasarkan aturan ini.",
+    fam_rule_wait_note:
+      "Jika Anda membatalkan, aturan ini tidak mulai berlaku, dan batas yang berlaku untuk akun Anda hari ini tetap berlaku. Batas tersebut bisa lebih singkat daripada batas keluarga, sehingga email dihapus lebih cepat.",
+    fam_rule_decline_waiting:
+      "Jika Anda menolak, aturan yang Anda terima sebelumnya tidak mulai berlaku, dan batas yang berlaku untuk akun Anda hari ini tetap berlaku. Batas tersebut bisa lebih singkat daripada batas keluarga, sehingga email dihapus lebih cepat.",
+    fam_rule_wait_cancel: "Batalkan aturan",
+    fam_rule_canceled_toast: "Aturan penghapusan dibatalkan",
+    fam_rule_decline_keeps:
+      "Jika Anda menolak, batas yang Anda terima sebelumnya tetap berlaku.",
+    fam_rule_decline_legacy:
+      "Akun Anda sudah mengikuti batas dari paket keluarga. Jika Anda menolak, batas Anda sendiri yang berlaku. Batas itu bisa lebih singkat daripada batas keluarga, sehingga email dihapus lebih cepat.",
+    fam_rule_declined_earlier_toast:
+      "Aturan penghapusan ditolak. Batas yang Anda terima sebelumnya tetap berlaku.",
+    fam_consent_retention_warning:
+      "Jika perubahan ini diterapkan, email di Sampah dan Spam yang melewati batas baru dihapus permanen dari akun Anda, termasuk email yang sudah Anda miliki. Penghapusan dimulai 7 hari setelah perubahan diterapkan.",
+    fam_consent_retention_binds:
+      "Jika perubahan ini diterapkan, batas keluarga untuk Sampah dan Spam berlaku untuk Anda, meskipun Anda pernah menolaknya. Email yang melewati batas tersebut kemudian dihapus permanen dari akun Anda.",
+    fam_consent_not_enforced:
+      "{{name}}: pengaturan ini disimpan, tetapi Aster Mail tidak memberlakukannya.",
+    fam_consent_filter_not_enforced:
+      "Filter ini disimpan, tetapi Aster Mail tidak menerapkannya pada email masuk.",
+    fam_consent_unknown_title: "Permintaan perubahan pada paket keluarga Anda",
+    fam_consent_unreadable:
+      "Aster Mail tidak dapat menampilkan detail perubahan ini, jadi Anda tidak dapat menerimanya. Anda dapat menolaknya.",
+    fam_consent_filter_type: "Jenis",
+    fam_consent_filter_allow: "Izinkan",
+    fam_consent_filter_scope: "Berlaku untuk",
+    fam_consent_filter_scope_all: "Semua orang dalam keluarga",
+    fam_consent_filter_scope_members: "Hanya anggota",
+    fam_consent_answer_failed: "Tidak dapat menyimpan jawaban Anda. Coba lagi.",
+    fam_consent_change: "{{name}}: dari {{old}} menjadi {{new}}",
+    fam_consent_note: "Catatan dari administrator: {{note}}",
+    fam_consent_withdrawn: "Permintaan ini ditarik. Anda tidak perlu menjawab.",
+    fam_consent_changed: "Permintaan ini berubah. Tinjau dan jawab lagi.",
+    fam_consent_gone: "Permintaan ini sudah diselesaikan atau kedaluwarsa.",
+    fam_consent_imap: "Akses IMAP dan SMTP",
+    fam_consent_forwarding: "Blokir penerusan ke alamat eksternal",
+    fam_ret_member_answers:
+      "Jawaban anggota: {{accepted}} menerima, {{waiting}} menunggu, {{declined}} menolak",
+    fam_ret_save_withdraws:
+      "Menyimpan perubahan di sini akan menarik semua permintaan persetujuan yang masih terbuka untuk batas ini.",
+    fam_org_event_consent_request_cancelled: "Permintaan persetujuan ditarik",
+    fam_org_activity_consent_request_cancelled:
+      "Permintaan persetujuan ditarik setelah tindakan oleh {{actor}}",
     fam_ret_unsaved_consent:
       "Perubahan memerlukan persetujuan anggota sebelum disimpan",
     fam_ret_request_consent: "Minta persetujuan",
     fam_consent_retention_desc:
       "Perbarui kebijakan retensi data yang memengaruhi semua akun anggota",
     fam_consent_filter_create_desc:
-      "Tambahkan aturan filter seluruh organisasi ke kotak masuk semua anggota",
+      "Tambahkan aturan filter untuk semua anggota organisasi",
     fam_consent_filter_enable_desc:
-      "Aktifkan aturan filter seluruh organisasi di kotak masuk semua anggota",
+      "Aktifkan aturan filter untuk semua anggota organisasi",
     fam_consent_security_desc:
       "Perbarui kebijakan keamanan yang memengaruhi semua akun anggota",
     fam_org_member_storage_updated: "Penyimpanan diperbarui",

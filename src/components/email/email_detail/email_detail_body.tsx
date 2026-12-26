@@ -389,6 +389,7 @@ export function EmailDetailBody({
                         raw_headers: email.raw_headers,
                         subject: email.subject,
                         body: email.body,
+                        body_was_encrypted: email.body_was_encrypted,
                         timestamp: email.timestamp,
                         is_read: email.is_read,
                         is_starred: email.is_starred,

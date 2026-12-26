@@ -4045,19 +4045,19 @@ export const de = {
     fam_org_filters_heading: "Organisationsweite Filter",
     fam_org_filters_info_title: "Organisationsweite Filter",
     fam_org_filters_info_desc:
-      "Regeln, die automatisch auf die eingehenden E-Mails jedes Familienmitglieds angewendet werden. Verwenden Sie sie, um Absender zu blockieren, Nachrichten zu archivieren, zu markieren oder über alle Konten hinweg auf einmal weiterzuleiten.",
+      "Regeln für die eingehenden E-Mails Ihrer Familie. Aster Mail speichert diese Regeln, wendet sie aber nicht auf Nachrichten an.",
     fam_org_filters_new: "Neuer Filter",
     fam_org_filters_subtitle:
-      "Filter gelten organisationsweit für die Postfächer aller Familienmitglieder.",
+      "Aster Mail speichert diese Filter, wendet sie aber nicht auf Nachrichten an.",
     fam_org_filters_modal_title: "Neuer organisationsweiter Filter",
     fam_org_filters_modal_desc:
-      "Wird automatisch auf die Postfächer aller Familienmitglieder angewendet.",
+      "Aster Mail speichert diesen Filter, wendet ihn aber nicht auf Nachrichten an.",
     fam_org_filters_name_label: "Filtername",
     fam_org_filters_name_placeholder: "z. B. Spam-Domain blockieren",
     fam_org_filters_condition_label: "Bedingung",
     fam_org_filters_condition_info_title: "Bedingung",
     fam_org_filters_condition_info_desc:
-      "Wählen Sie aus, welcher Teil einer eingehenden E-Mail abgeglichen werden soll (Absender, Empfänger, Betreff, Domain oder Absender-IP) und nach welchem Wert gesucht werden soll. Übereinstimmende E-Mails lösen die untenstehende Aktion aus.",
+      "Wählen Sie aus, welcher Teil einer eingehenden E-Mail abgeglichen werden soll (Absender, Empfänger, Betreff, Domain oder Absender-IP) und nach welchem Wert gesucht werden soll. Aster Mail speichert diesen Filter, wendet ihn aber nicht auf Nachrichten an.",
     fam_org_filters_field_from_option: "Absender (Von)",
     fam_org_filters_field_to_option: "Empfänger (An)",
     fam_org_filters_field_domain_option: "Domain",
@@ -4067,7 +4067,7 @@ export const de = {
     fam_org_filters_action_label: "Aktion",
     fam_org_filters_action_info_title: "Aktion",
     fam_org_filters_action_info_desc:
-      "Was mit E-Mails geschehen soll, die der Bedingung entsprechen: in den Papierkorb verschieben, den Absender blockieren, archivieren, markieren oder an eine andere Adresse weiterleiten.",
+      "Was mit E-Mails geschehen soll, die der Bedingung entsprechen: in den Papierkorb verschieben, den Absender blockieren, archivieren, markieren oder an eine andere Adresse weiterleiten. Aster Mail speichert diesen Filter, wendet ihn aber nicht auf Nachrichten an.",
     fam_org_filters_action_trash_option: "In den Papierkorb verschieben",
     fam_org_filters_action_block_option: "Absender blockieren",
     fam_org_filters_action_archive_option: "Archivieren",
@@ -4077,7 +4077,7 @@ export const de = {
     fam_org_filters_create: "Filter erstellen",
     fam_org_filters_empty_title: "Keine organisationsweiten Filter",
     fam_org_filters_empty_desc:
-      "Erstellen Sie Filter, um Regeln auf alle Postfächer der Mitglieder anzuwenden.",
+      "Filter, die Sie für Ihren Familientarif speichern, werden hier angezeigt.",
     fam_org_filters_created: "Filter erstellt",
     fam_org_filters_deleted: "Filter gelöscht",
     fam_org_filters_load_failed: "Filter konnten nicht geladen werden",
@@ -4173,7 +4173,7 @@ export const de = {
       "Sicherheitseinstellungen konnten nicht geladen werden",
     fam_org_sec_save_failed: "Änderungen konnten nicht gespeichert werden",
     fam_org_ret_intro:
-      'Lege Grenzwerte fest, um alte Nachrichten automatisch zu löschen. Änderungen werden automatisch gespeichert. Leer lassen, um sie dauerhaft zu behalten. Gilt für alle Mitglieder, wenn "Für alle Mitglieder durchsetzen" aktiviert ist.',
+      "Legen Sie fest, wie viele Tage E-Mails im Papierkorb und im Spam-Ordner bleiben, bevor sie endgültig gelöscht werden. Wenn Sie ein Feld leer lassen, legt der Familientarif keine Frist fest. Die Fristen gelten nur, wenn „Für alle Mitglieder durchsetzen“ aktiviert ist.",
     fam_org_ret_loading: "Wird geladen...",
     fam_org_ret_trash: "Papierkorb",
     fam_org_ret_trash_hint: "Gelöschte E-Mails automatisch entfernen",
@@ -4184,27 +4184,27 @@ export const de = {
     fam_org_ret_spam_info:
       "Nachrichten im Spam-Ordner werden nach dieser Anzahl an Tagen entfernt. Die meisten Anbieter verwenden standardmäßig 30.",
     fam_org_ret_sent: "Gesendet",
-    fam_org_ret_sent_hint: "Gesendete E-Mails automatisch löschen",
+    fam_org_ret_sent_hint: "Gespeichert, aber nicht durchgesetzt",
     fam_org_ret_sent_info:
-      'Nachrichten im Ordner "Gesendet", die älter als diese Anzahl an Tagen sind, werden gelöscht. Leer lassen, um alle gesendeten E-Mails zu behalten.',
+      "Aster Mail speichert diese Frist, löscht deswegen aber keine gesendeten E-Mails.",
     fam_org_ret_all_mail: "Alle E-Mails",
-    fam_org_ret_all_mail_hint: "Hartes Limit für alle Nachrichten",
+    fam_org_ret_all_mail_hint: "Gespeichert, aber nicht durchgesetzt",
     fam_org_ret_all_mail_info:
-      "Eine harte Obergrenze über alle Ordner hinweg. Jede Nachricht, die älter als diese Anzahl an Tagen ist, wird gelöscht, einschließlich des Posteingangs. Mit Vorsicht verwenden.",
+      "Aster Mail speichert diese Frist, löscht deswegen aber keine E-Mails.",
     fam_org_ret_off: "Aus",
     fam_org_ret_days: "Tage",
     fam_org_ret_enforce: "Für alle Mitglieder durchsetzen",
     fam_org_ret_enforce_info_title: "Für alle Mitglieder durchsetzen",
     fam_org_ret_enforce_info_desc:
-      "Wenn aktiviert, werden diese Aufbewahrungsgrenzen auf jedes Mitgliedskonto angewendet, und Mitglieder können sie nicht ändern. Wenn deaktiviert, gelten die Grenzen nur für Ihr eigenes Konto.",
+      "Wenn diese Einstellung aktiviert ist, gelten die Fristen für Papierkorb und Spam für Ihr Konto, und Aster Mail bittet die Mitglieder, sie anzunehmen. Die Fristen beginnen 7 Tage, nachdem ein Mitglied sie angenommen hat. Wenn sie deaktiviert ist, speichert Aster Mail die Fristen, wendet sie aber auf kein Konto an.",
     fam_org_ret_enforce_on_desc:
-      "Für alle Mitglieder durchgesetzt. Mitglieder können dies nicht überschreiben.",
+      "Aktiviert. Die Fristen für Papierkorb und Spam gelten für Ihr Konto und für Mitglieder, die sie annehmen.",
     fam_org_ret_enforce_off_desc:
-      "Wenn aktiviert, gelten diese Grenzen für alle Mitgliedskonten. Mitglieder können sie nicht überschreiben.",
+      "Deaktiviert. Aster Mail speichert diese Fristen, wendet sie aber auf kein Konto an.",
     fam_org_ret_saving: "Wird gespeichert...",
     fam_org_ret_confirm_title: "Aufbewahrung für alle Mitglieder durchsetzen?",
     fam_org_ret_confirm_body:
-      "Diese Aufbewahrungsgrenzen werden auf jedes Konto in dieser Familie angewendet. Mitglieder können sie nicht überschreiben, und E-Mails, die älter als Ihre Grenzwerte sind, werden dauerhaft aus ihren Konten gelöscht. Für bereits gelöschte Nachrichten kann dies nicht rückgängig gemacht werden.",
+      "E-Mails im Papierkorb und im Spam-Ordner, die älter als diese Fristen sind, werden endgültig aus Ihrem Konto gelöscht. Wenn jemand Ihrem Familientarif beitritt, bittet Aster Mail diese Person, die Fristen anzunehmen, die dann 7 Tage später für ihr Konto beginnen. Gelöschte E-Mails können Sie nicht wiederherstellen.",
     fam_org_ret_confirm_cancel: "Abbrechen",
     fam_org_ret_confirm_action: "Für alle Mitglieder durchsetzen",
     fam_org_ret_load_failed:
@@ -4214,7 +4214,7 @@ export const de = {
       "Wird von einem Familienadministrator verwaltet",
     fam_consent_title: "Mitgliederzustimmung erforderlich",
     fam_consent_body:
-      "Diese Änderung betrifft die Daten aller Familienmitglieder. Eine Zustimmungsanfrage wird an {{count}} Mitglied(er) gesendet. Die Änderung tritt erst in Kraft, wenn alle Mitglieder zugestimmt haben.",
+      "Diese Änderung gilt für Ihren gesamten Familientarif. Eine Zustimmungsanfrage wird an {{count}} Mitglied(er) gesendet. Die Änderung tritt erst in Kraft, wenn alle Mitglieder zugestimmt haben.",
     fam_consent_cancel: "Abbrechen",
     fam_consent_send: "Zustimmungsanfrage senden",
     fam_consent_sent_toast: "Zustimmungsanfrage an alle Mitglieder gesendet",
@@ -4225,15 +4225,85 @@ export const de = {
     fam_consent_member_decline: "Ablehnen",
     fam_consent_member_accepted_toast: "Änderung angenommen",
     fam_consent_member_declined_toast: "Änderung abgelehnt",
+    family_rule_join:
+      "Dieser Familientarif löscht alte E-Mails im Papierkorb und im Spam-Ordner endgültig. Wenn Sie beitreten, akzeptieren Sie diese Fristen für Ihr Konto.",
+    family_rule_line: "{{name}}: {{value}}",
+    family_rule_not_set: "Keine Frist durch den Familientarif festgelegt",
+    family_rule_changed:
+      "Die Löschregel der Familie hat sich geändert. Prüfen Sie die neuen Fristen, bevor Sie fortfahren.",
+    family_rule_claim_title: "Löschregel der Familie prüfen",
+    family_rule_claim_body:
+      "Dieser Familientarif löscht alte E-Mails im Papierkorb und im Spam-Ordner endgültig. Wenn Sie fortfahren, akzeptieren Sie diese Fristen für Ihr neues Konto.",
+    family_rule_claim_accept: "Akzeptieren und fortfahren",
+    fam_rule_question_title: "Löschregel Ihres Familientarifs",
+    fam_rule_question_body:
+      "Ihr Familienadministrator hat Fristen für E-Mails im Papierkorb und im Spam-Ordner festgelegt. Wenn Sie annehmen, werden E-Mails, die älter als diese Fristen sind, ab 7 Tage nach Ihrer Annahme endgültig aus Ihrem Konto gelöscht. Das gilt auch für bereits vorhandene E-Mails.",
+    fam_rule_question_earlier:
+      "Die Fristen, die Sie früher angenommen haben, gelten noch 7 Tage, nachdem Sie die neuen angenommen haben.",
+    fam_rule_question_decline:
+      "Wenn Sie ablehnen, gelten nur Ihre eigenen Fristen. Diese können kürzer sein als die der Familie, und dann werden E-Mails früher gelöscht.",
+    fam_rule_accepted_toast: "Löschregel angenommen",
+    fam_rule_declined_toast:
+      "Löschregel abgelehnt. Es gelten Ihre eigenen Fristen.",
+    fam_rule_wait_title: "Löschregel gilt ab {{date}}",
+    fam_rule_wait_body:
+      "Sie haben diese Fristen angenommen. Ab dem {{date}} werden ältere E-Mails im Papierkorb und im Spam-Ordner nach dieser Regel endgültig aus Ihrem Konto gelöscht.",
+    fam_rule_wait_note:
+      "Wenn Sie abbrechen, beginnt diese Regel nicht, und die Fristen, die heute für Ihr Konto gelten, bleiben bestehen. Sie können kürzer sein als die Fristen der Familie, und dann werden E-Mails früher gelöscht.",
+    fam_rule_decline_waiting:
+      "Wenn Sie ablehnen, beginnt die früher angenommene Regel nicht, und die Fristen, die heute für Ihr Konto gelten, bleiben bestehen. Sie können kürzer sein als die Fristen der Familie, und dann werden E-Mails früher gelöscht.",
+    fam_rule_wait_cancel: "Regel abbrechen",
+    fam_rule_canceled_toast: "Löschregel abgebrochen",
+    fam_rule_decline_keeps:
+      "Wenn Sie ablehnen, bleiben die Fristen bestehen, die Sie früher angenommen haben.",
+    fam_rule_decline_legacy:
+      "Für Ihr Konto gelten bereits Fristen aus dem Familientarif. Wenn Sie ablehnen, gelten stattdessen Ihre eigenen Fristen. Diese können kürzer sein als die der Familie, und dann werden E-Mails früher gelöscht.",
+    fam_rule_declined_earlier_toast:
+      "Löschregel abgelehnt. Die Fristen, die Sie früher angenommen haben, bleiben bestehen.",
+    fam_consent_retention_warning:
+      "Wenn diese Änderung angewendet wird, werden E-Mails im Papierkorb und im Spam-Ordner, die älter als die neuen Fristen sind, endgültig aus Ihrem Konto gelöscht. Das gilt auch für bereits vorhandene E-Mails. Die Löschung beginnt 7 Tage nach Anwendung der Änderung.",
+    fam_consent_retention_binds:
+      "Wenn diese Änderung angewendet wird, gelten die Fristen der Familie für Papierkorb und Spam für Sie, auch wenn Sie sie früher abgelehnt haben. E-Mails, die älter als diese Fristen sind, werden dann endgültig aus Ihrem Konto gelöscht.",
+    fam_consent_not_enforced:
+      "{{name}}: Diese Einstellung wird gespeichert, aber von Aster Mail nicht durchgesetzt.",
+    fam_consent_filter_not_enforced:
+      "Dieser Filter wird gespeichert, aber von Aster Mail nicht auf eingehende E-Mails angewendet.",
+    fam_consent_unknown_title: "Angeforderte Änderung an Ihrem Familientarif",
+    fam_consent_unreadable:
+      "Aster Mail kann die Details dieser Änderung nicht anzeigen, daher können Sie sie nicht annehmen. Sie können sie ablehnen.",
+    fam_consent_filter_type: "Typ",
+    fam_consent_filter_allow: "Zulassen",
+    fam_consent_filter_scope: "Gilt für",
+    fam_consent_filter_scope_all: "Alle in der Familie",
+    fam_consent_filter_scope_members: "Nur Mitglieder",
+    fam_consent_answer_failed:
+      "Ihre Antwort konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    fam_consent_change: "{{name}}: von {{old}} zu {{new}}",
+    fam_consent_note: "Hinweis des Administrators: {{note}}",
+    fam_consent_withdrawn:
+      "Diese Anfrage wurde zurückgezogen. Sie müssen nicht antworten.",
+    fam_consent_changed:
+      "Diese Anfrage hat sich geändert. Prüfen Sie sie und antworten Sie erneut.",
+    fam_consent_gone:
+      "Diese Anfrage ist bereits abgeschlossen oder abgelaufen.",
+    fam_consent_imap: "IMAP- und SMTP-Zugriff",
+    fam_consent_forwarding: "Weiterleitung an externe Adressen blockieren",
+    fam_ret_member_answers:
+      "Antworten der Mitglieder: {{accepted}} angenommen, {{waiting}} ausstehend, {{declined}} abgelehnt",
+    fam_ret_save_withdraws:
+      "Wenn Sie hier eine Änderung speichern, wird jede offene Zustimmungsanfrage zu diesen Fristen zurückgezogen.",
+    fam_org_event_consent_request_cancelled: "Zustimmungsanfrage zurückgezogen",
+    fam_org_activity_consent_request_cancelled:
+      "Eine Zustimmungsanfrage wurde nach einer Aktion von {{actor}} zurückgezogen",
     fam_ret_unsaved_consent:
       "Änderungen erfordern die Zustimmung der Mitglieder vor dem Speichern",
     fam_ret_request_consent: "Zustimmung anfordern",
     fam_consent_retention_desc:
       "Datenspeicherrichtlinie aktualisieren, die alle Mitgliedskonten betrifft",
     fam_consent_filter_create_desc:
-      "Eine organisationsweite Filterregel zu allen Mitglieds-Postfächern hinzufügen",
+      "Eine organisationsweite Filterregel für alle Mitglieder hinzufügen",
     fam_consent_filter_enable_desc:
-      "Eine organisationsweite Filterregel für alle Mitglieds-Postfächer aktivieren",
+      "Eine organisationsweite Filterregel für alle Mitglieder aktivieren",
     fam_consent_security_desc:
       "Sicherheitsrichtlinie aktualisieren, die alle Mitgliedskonten betrifft",
     fam_org_member_storage_updated: "Speicher aktualisiert",
@@ -10138,8 +10208,6 @@ export const de = {
     oauth_setting_up_folders: "Ordner werden eingerichtet...",
     oldest_first: "Älteste zuerst",
     or_pay_with_card: "Oder mit Karte bezahlen",
-    password_breach_warning:
-      "Dieses Passwort ist in einem bekannten Datenleck aufgetaucht. Wählen Sie ein anderes Passwort, um Ihr Konto zu schützen.",
     finish_plan_setup_title:
       "Schließen Sie die Einrichtung Ihres {{plan}}-Tarifs ab",
     finish_plan_setup_message:
@@ -10862,9 +10930,9 @@ export const de = {
     export_complete_skipped_attachments_other:
       "{{count}} Anhänge konnten nicht entschlüsselt werden und fehlen in diesem Archiv.",
     fam_consent_body_one:
-      "Diese Änderung betrifft die Daten aller Familienmitglieder. Aster sendet eine Zustimmungsanfrage an {{count}} Mitglied. Die Änderung wird erst wirksam, wenn alle Mitglieder zugestimmt haben.",
+      "Diese Änderung gilt für Ihren gesamten Familientarif. Aster sendet eine Zustimmungsanfrage an {{count}} Mitglied. Die Änderung wird erst wirksam, wenn alle Mitglieder zugestimmt haben.",
     fam_consent_body_other:
-      "Diese Änderung betrifft die Daten aller Familienmitglieder. Aster sendet eine Zustimmungsanfrage an {{count}} Mitglieder. Die Änderung wird erst wirksam, wenn alle Mitglieder zugestimmt haben.",
+      "Diese Änderung gilt für Ihren gesamten Familientarif. Aster sendet eine Zustimmungsanfrage an {{count}} Mitglieder. Die Änderung wird erst wirksam, wenn alle Mitglieder zugestimmt haben.",
     purge_confirm_message_one:
       "Dadurch wird {{count}} aus {{email}} importierte E-Mail endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
     purge_confirm_message_other:
@@ -11439,6 +11507,8 @@ export const de = {
     empty_spam: "Spam leeren",
     report_phishing: "Phishing melden",
     not_spam: "Kein Spam",
+    not_spam_reports_domains:
+      "Dadurch werden die Absenderdomain und die Linkdomains der Nachricht sowie ein Hash der Absenderadresse an Aster gemeldet.",
     pending_send_failed: "Diese Nachricht konnte nicht gesendet werden.",
     pending_send_offline:
       "Warten auf eine Verbindung. Diese Nachricht wird gesendet, sobald Sie wieder online sind.",
@@ -13196,8 +13266,6 @@ export const de = {
       "Du hast zu viele Adressen geprüft. Versuche es später noch einmal.",
     username_in_use:
       "Dieser Nutzername ist bereits vergeben. Versuchen Sie einen anderen.",
-    password_breach_warning:
-      "Dieses Passwort ist in einem Datenleck aufgetaucht. Verwenden Sie besser ein anderes.",
     verification_success_desc:
       "Ihre Wiederherstellungs-E-Mail wurde verifiziert. Sie können diesen Tab schließen und zum anderen Fenster zurückkehren.",
     verification_success_title: "E-Mail verifiziert",
@@ -13301,6 +13369,10 @@ export const de = {
     unnamed_security_key: "Sicherheitsschlüssel",
     rename: "Umbenennen",
     rename_saved: "Name aktualisiert",
+    rename_unavailable:
+      "Der Name wurde nicht geändert, weil das Umbenennen derzeit nicht verfügbar ist. Versuchen Sie es später erneut.",
+    name_not_saved:
+      "Der Schlüssel wurde hinzugefügt, aber sein Name wurde nicht gespeichert. Sie können ihn später benennen, sobald das Umbenennen verfügbar ist.",
   },
   errors: {
     sending_limited: "Das Senden ist eingeschränkt",
@@ -14254,6 +14326,8 @@ export const de = {
     reply_sent: "Ihre Antwort wurde gesendet.",
     reply_failed:
       "Ihre Antwort konnte nicht gesendet werden. Versuchen Sie es erneut.",
+    reply_not_encrypted_notice:
+      "Diese Antwort ist nicht Ende-zu-Ende-verschlüsselt. Geben Sie keine Passwörter oder anderen privaten Informationen an.",
     reply_limit_reached: "Diese Nachricht hat das Antwortlimit erreicht.",
     delete_button: "Nachricht löschen",
     delete_confirm_prompt:

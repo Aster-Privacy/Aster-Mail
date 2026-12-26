@@ -554,7 +554,13 @@ export function InboxHeader({
 
             <div className="flex items-center gap-0.5 flex-shrink min-w-0 overflow-hidden">
               {(is_trash_view || is_spam_view) && on_restore && (
-                <Tooltip tip={t("mail.restore")}>
+                <Tooltip
+                  tip={
+                    is_spam_view
+                      ? `${t("mail.restore")} - ${t("mail.not_spam_reports_domains")}`
+                      : t("mail.restore")
+                  }
+                >
                   <button
                     className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                     onClick={on_restore}

@@ -38,7 +38,11 @@ const metadata_mock = vi.hoisted(() => ({
 }));
 
 const toast_mock = vi.hoisted(() => ({
-  action: null as { message?: string; email_ids?: string[] } | null,
+  action: null as {
+    message?: string;
+    email_ids?: string[];
+    has_not_spam_notice?: boolean;
+  } | null,
   errors: [] as string[],
 }));
 
@@ -189,6 +193,19 @@ describe("use_inbox_toolbar_actions bulk restore out of spam", () => {
     expect(removed.ids).toEqual(["a1"]);
     expect(toast_mock.errors).toEqual([]);
     expect(toast_mock.action?.email_ids).toEqual(["a1"]);
+  });
+
+  it("says what is reported to Aster", async () => {
+    render(emails);
+
+    await act(async () => {
+      await hook.handle_toolbar_restore();
+    });
+
+    expect(toast_mock.action?.message).toBe(
+      "common.conversations_restored_bulk - mail.not_spam_reports_domains",
+    );
+    expect(toast_mock.action?.has_not_spam_notice).toBe(true);
   });
 
   it("puts restored messages back in the inbox right away", async () => {

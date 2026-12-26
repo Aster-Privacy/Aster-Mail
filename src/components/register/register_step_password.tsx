@@ -203,7 +203,6 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
               status={is_password_error ? "error" : "default"}
               type={reg.is_password_visible ? "text" : "password"}
               value={password}
-              onBlur={reg.handle_password_blur}
               onChange={(e) => {
                 clear_error();
                 reg.set_password(clamp_password(e.target.value));
@@ -252,22 +251,18 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
         </ul>
 
         <AnimatePresence initial={false}>
-          {(reg.error || reg.password_breach_warning) && (
+          {reg.error && (
             <motion.p
               animate={{ opacity: 1, height: "auto" }}
               className="overflow-hidden px-1 text-start text-[13px]"
               exit={{ opacity: 0, height: 0 }}
               initial={{ opacity: 0, height: 0 }}
               role="alert"
-              style={{
-                color: reg.error
-                  ? "var(--color-danger)"
-                  : "var(--color-warning)",
-              }}
+              style={{ color: "var(--color-danger)" }}
               transition={{ duration: 0.15 }}
             >
               <span className="block pt-2">
-                {reg.error || reg.t("auth.password_breach_warning")}
+                {reg.error}
               </span>
             </motion.p>
           )}

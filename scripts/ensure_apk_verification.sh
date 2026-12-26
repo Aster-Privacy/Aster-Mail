@@ -46,6 +46,10 @@ if [ "$digests" != "$cert_sha" ]; then
 fi
 echo "Aster-Mail.apk on $tag is signed with the release certificate."
 
+(cd "$tmp" && sha256sum Aster-Mail.apk > Aster-Mail.apk.sha256)
+gh release upload "$tag" "$tmp/Aster-Mail.apk.sha256" --repo "$repo" --clobber \
+  || die "could not upload Aster-Mail.apk.sha256 to $tag"
+
 gh release view "$tag" --repo "$repo" --json body --jq .body > "$tmp/body.md"
 if ! has_fp "$cert_colon" "$tmp/body.md"; then
   { cat "$tmp/body.md"; printf '\n\n'; cat "$section"; } > "$tmp/new_body.md"

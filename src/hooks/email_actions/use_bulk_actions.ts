@@ -73,6 +73,7 @@ import { sync_thread_spam } from "@/services/trash_state";
 import { trashes_whole_thread } from "@/hooks/email_list_helpers";
 import { use_i18n } from "@/lib/i18n/context";
 import { ignore_error } from "@/lib/ignore_error";
+import { with_not_spam_notice } from "@/lib/not_spam_notice";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { spam_reportable_only, is_spam_reportable } from "@/lib/utils";
 
@@ -171,6 +172,7 @@ export function use_bulk_actions(
         error_message: string;
         success_toast?: {
           message_key: string;
+          has_not_spam_notice?: boolean;
           toast_action_type:
             | "archive"
             | "trash"
@@ -391,6 +393,11 @@ export function use_bulk_actions(
           }
 
           const extra_failed = action_config.extra_failed_ids ?? [];
+          const { has_not_spam_notice } = action_config.success_toast;
+          const done_message = t(
+            action_config.success_toast.message_key as TranslationKey,
+            { count: successful_ids.length },
+          );
 
           show_bulk_result_toast({
             result: bulk_action_result(
@@ -398,10 +405,9 @@ export function use_bulk_actions(
               [...failed_ids, ...extra_failed],
             ),
             t,
-            success_message: t(
-              action_config.success_toast.message_key as TranslationKey,
-              { count: successful_ids.length },
-            ),
+            success_message: has_not_spam_notice
+              ? with_not_spam_notice(t, done_message)
+              : done_message,
             error_message: action_config.error_message,
             action_type: action_config.success_toast.toast_action_type,
             email_ids: successful_ids,
@@ -904,6 +910,7 @@ export function use_bulk_actions(
         error_message: t("common.failed_to_move_email"),
         success_toast: {
           message_key: "common.conversations_marked_as_not_spam_bulk",
+          has_not_spam_notice: true,
           toast_action_type: "not_spam",
           compute_undo_metadata: (email) => ({
             is_spam: is_spam_reportable(email) && email.is_spam,

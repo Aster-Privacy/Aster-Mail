@@ -67,6 +67,7 @@ import {
   remove_ids as remove_index_ids,
   reindex_ids,
 } from "@/services/category_index";
+import { with_not_spam_notice } from "@/lib/not_spam_notice";
 import { is_spam_reportable } from "@/lib/utils";
 
 interface UseFolderTagActionsOptions {
@@ -173,19 +174,24 @@ export function use_folder_tag_actions({
       emit_mail_changed();
       invalidate_mail_stats();
 
+      const with_notice = (message: string): string =>
+        source === "spam" ? with_not_spam_notice(t, message) : message;
+
       if (result.filing_failed) {
         window.dispatchEvent(new CustomEvent(MAIL_EVENTS.MAIL_SOFT_REFRESH));
-        show_toast(t("common.failed_to_update_emails"), "error");
+        show_toast(with_notice(t("common.failed_to_update_emails")), "error");
 
         return;
       }
 
       if (result.failed.length > 0) {
         show_toast(
-          t("common.bulk_action_partially_applied", {
-            count: result.moved.length,
-            total: selected.length,
-          }),
+          with_notice(
+            t("common.bulk_action_partially_applied", {
+              count: result.moved.length,
+              total: selected.length,
+            }),
+          ),
           "error",
         );
 
@@ -193,17 +199,20 @@ export function use_folder_tag_actions({
       }
 
       show_action_toast({
-        message: result.destination_folder_token
-          ? t("common.conversations_moved_to_folder", {
-              count: result.moved.length,
-              folder:
-                folders_lookup.get(result.destination_folder_token)?.name ||
-                (result.destination_folder_token === target_folder_token
-                  ? folder_name
-                  : t("common.folder_fallback")),
-            })
-          : t("common.moved_to_inbox_toast"),
+        message: with_notice(
+          result.destination_folder_token
+            ? t("common.conversations_moved_to_folder", {
+                count: result.moved.length,
+                folder:
+                  folders_lookup.get(result.destination_folder_token)?.name ||
+                  (result.destination_folder_token === target_folder_token
+                    ? folder_name
+                    : t("common.folder_fallback")),
+              })
+            : t("common.moved_to_inbox_toast"),
+        ),
         action_type: "restore",
+        has_not_spam_notice: source === "spam",
         email_ids: result.moved.map((e) => e.id),
         on_undo: async () => {
           applied.forEach(revert_stat_deltas);

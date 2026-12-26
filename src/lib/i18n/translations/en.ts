@@ -5019,19 +5019,19 @@ export const en: Translations = {
     fam_org_filters_heading: "Org-wide filters",
     fam_org_filters_info_title: "Org-wide filters",
     fam_org_filters_info_desc:
-      "Rules that run automatically on every family member's incoming mail. Use them to block senders, archive, tag, or redirect messages across all accounts at once.",
+      "Rules for your family's incoming mail. Aster Mail saves these rules, but doesn't apply them to messages.",
     fam_org_filters_new: "New filter",
     fam_org_filters_subtitle:
-      "Filters apply to all family members' inboxes org-wide.",
+      "Aster Mail saves these filters, but doesn't apply them to messages.",
     fam_org_filters_modal_title: "New org-wide filter",
     fam_org_filters_modal_desc:
-      "Applies to all family members' inboxes automatically.",
+      "Aster Mail saves this filter, but doesn't apply it to messages.",
     fam_org_filters_name_label: "Filter name",
     fam_org_filters_name_placeholder: "e.g. Block spam domain",
     fam_org_filters_condition_label: "Condition",
     fam_org_filters_condition_info_title: "Condition",
     fam_org_filters_condition_info_desc:
-      "Pick which part of an incoming email to match (sender, recipient, subject, domain, or sender IP) and the value to look for. Mail that matches triggers the action below.",
+      "Pick which part of an incoming email to match (sender, recipient, subject, domain, or sender IP) and the value to look for. Aster Mail saves this filter, but doesn't apply it to messages.",
     fam_org_filters_field_from_option: "Sender (from)",
     fam_org_filters_field_to_option: "Recipient (to)",
     fam_org_filters_field_domain_option: "Domain",
@@ -5041,7 +5041,7 @@ export const en: Translations = {
     fam_org_filters_action_label: "Action",
     fam_org_filters_action_info_title: "Action",
     fam_org_filters_action_info_desc:
-      "What to do with mail that matches the condition: move it to Trash, block the sender, archive it, tag it, or redirect it to another address.",
+      "What to do with mail that matches the condition: move it to Trash, block the sender, archive it, tag it, or redirect it to another address. Aster Mail saves this filter, but doesn't apply it to messages.",
     fam_org_filters_action_trash_option: "Move to trash",
     fam_org_filters_action_block_option: "Block sender",
     fam_org_filters_action_archive_option: "Archive",
@@ -5051,7 +5051,7 @@ export const en: Translations = {
     fam_org_filters_create: "Create filter",
     fam_org_filters_empty_title: "No org-wide filters",
     fam_org_filters_empty_desc:
-      "Create filters to apply rules across all member inboxes.",
+      "Filters that you save for your family plan appear here.",
     fam_org_filters_created: "Filter created",
     fam_org_filters_deleted: "Filter deleted",
     fam_org_filters_load_failed: "Couldn't load filters",
@@ -5150,7 +5150,7 @@ export const en: Translations = {
     fam_org_sec_load_failed: "Couldn't load security settings",
     fam_org_sec_save_failed: "Couldn't save changes",
     fam_org_ret_intro:
-      'Set limits to auto-delete old messages. Changes save automatically. Leave blank to keep forever. Applies to all members when "Enforce on all members" is on.',
+      'Set how many days mail stays in Trash and Spam before it\'s permanently deleted. If you leave a field blank, the family plan sets no limit. The limits apply only when "Enforce on all members" is on.',
     fam_org_ret_loading: "Loading...",
     fam_org_ret_trash: "Trash",
     fam_org_ret_trash_hint: "Auto-delete trashed mail",
@@ -5161,27 +5161,27 @@ export const en: Translations = {
     fam_org_ret_spam_info:
       "Messages in Spam are purged after this many days. Most providers default to 30.",
     fam_org_ret_sent: "Sent",
-    fam_org_ret_sent_hint: "Auto-delete sent mail",
+    fam_org_ret_sent_hint: "Saved, but not enforced",
     fam_org_ret_sent_info:
-      "Messages in Sent older than this many days are deleted. Leave blank to keep all sent mail.",
+      "Aster Mail saves this limit, but doesn't delete sent mail because of it.",
     fam_org_ret_all_mail: "All mail",
-    fam_org_ret_all_mail_hint: "Hard limit on all messages",
+    fam_org_ret_all_mail_hint: "Saved, but not enforced",
     fam_org_ret_all_mail_info:
-      "A hard cap across every folder. Any message older than this many days is deleted, including the inbox. Use with caution.",
+      "Aster Mail saves this limit, but doesn't delete any mail because of it.",
     fam_org_ret_off: "Off",
     fam_org_ret_days: "days",
     fam_org_ret_enforce: "Enforce on all members",
     fam_org_ret_enforce_info_title: "Enforce on all members",
     fam_org_ret_enforce_info_desc:
-      "When on, these retention limits are applied to every member account and members cannot change them. When off, limits only apply to your own account.",
+      "When this setting is on, the Trash and Spam limits apply to your account, and Aster Mail asks members to accept them. The limits start 7 days after a member accepts. When it's off, Aster Mail saves the limits, but doesn't apply them to any account.",
     fam_org_ret_enforce_on_desc:
-      "Enforced on all members. Members can't override it.",
+      "On. The Trash and Spam limits apply to your account and to members who accept them.",
     fam_org_ret_enforce_off_desc:
-      "When enabled, these limits apply to all member accounts. Members cannot override.",
+      "Off. Aster Mail saves these limits, but doesn't apply them to any account.",
     fam_org_ret_saving: "Saving...",
     fam_org_ret_confirm_title: "Enforce retention on all members?",
     fam_org_ret_confirm_body:
-      "These retention limits will be applied to every account in this family. Members will not be able to override them, and mail older than your limits will be permanently deleted from their accounts. This cannot be undone for already-deleted messages.",
+      "Mail in Trash and Spam older than these limits is permanently deleted from your account. When someone joins your family plan, Aster Mail asks them to accept the limits, which start on their account 7 days later. You can't recover deleted mail.",
     fam_org_ret_confirm_cancel: "Cancel",
     fam_org_ret_confirm_action: "Enforce on all members",
     fam_org_ret_load_failed: "Couldn't load retention settings",
@@ -5189,7 +5189,7 @@ export const en: Translations = {
     controlled_by_family_admin: "Controlled by a family admin",
     fam_consent_title: "Member consent required",
     fam_consent_body:
-      "This change affects all family members' data. A consent request will be sent to {{count}} member(s). The change will only take effect once all members have accepted.",
+      "This change is for your whole family plan. A consent request will be sent to {{count}} member(s). The change will only take effect once all members have accepted.",
     fam_consent_cancel: "Cancel",
     fam_consent_send: "Send consent request",
     fam_consent_sent_toast: "Consent request sent to all members",
@@ -5200,14 +5200,80 @@ export const en: Translations = {
     fam_consent_member_decline: "Decline",
     fam_consent_member_accepted_toast: "Change accepted",
     fam_consent_member_declined_toast: "Change declined",
+    family_rule_join:
+      "This family plan permanently deletes old mail from Trash and Spam. If you join, you accept these limits for your account.",
+    family_rule_line: "{{name}}: {{value}}",
+    family_rule_not_set: "No limit set by the family plan",
+    family_rule_changed:
+      "The family's deletion rule changed. Review the new limits before you continue.",
+    family_rule_claim_title: "Review the family's deletion rule",
+    family_rule_claim_body:
+      "This family plan permanently deletes old mail from Trash and Spam. If you continue, you accept these limits for your new account.",
+    family_rule_claim_accept: "Accept and continue",
+    fam_rule_question_title: "Deletion rule from your family plan",
+    fam_rule_question_body:
+      "Your family admin set limits for mail in Trash and Spam. If you accept, mail older than these limits is permanently deleted from your account, starting 7 days after you accept. This includes mail you already have.",
+    fam_rule_question_earlier:
+      "The limits you accepted earlier apply until 7 days after you accept the new ones.",
+    fam_rule_question_decline:
+      "If you decline, only your own limits apply. They can be shorter than the family's limits, and then mail is deleted sooner.",
+    fam_rule_accepted_toast: "Deletion rule accepted",
+    fam_rule_declined_toast: "Deletion rule declined. Your own limits apply.",
+    fam_rule_wait_title: "Deletion rule starts on {{date}}",
+    fam_rule_wait_body:
+      "You accepted these limits. Starting on {{date}}, older mail in Trash and Spam is permanently deleted from your account under this rule.",
+    fam_rule_wait_note:
+      "If you cancel, this rule doesn't start, and the limits that apply to your account today stay in place. They can be shorter than the family's limits, and then mail is deleted sooner.",
+    fam_rule_decline_waiting:
+      "If you decline, the rule you accepted earlier doesn't start, and the limits that apply to your account today stay in place. They can be shorter than the family's limits, and then mail is deleted sooner.",
+    fam_rule_wait_cancel: "Cancel rule",
+    fam_rule_canceled_toast: "Deletion rule canceled",
+    fam_rule_decline_keeps:
+      "If you decline, the limits you accepted earlier stay in place.",
+    fam_rule_decline_legacy:
+      "Your account already follows limits from the family plan. If you decline, your own limits apply instead. They can be shorter than the family's limits, and then mail is deleted sooner.",
+    fam_rule_declined_earlier_toast:
+      "Deletion rule declined. The limits you accepted earlier stay in place.",
+    fam_consent_retention_warning:
+      "If this change is applied, mail in Trash and Spam older than the new limits is permanently deleted from your account, including mail you already have. Deletion starts 7 days after the change is applied.",
+    fam_consent_retention_binds:
+      "If this change is applied, the family's limits for Trash and Spam apply to you, even if you declined them earlier. Mail older than those limits is then permanently deleted from your account.",
+    fam_consent_not_enforced:
+      "{{name}}: this setting is saved, but Aster Mail doesn't enforce it.",
+    fam_consent_filter_not_enforced:
+      "This filter is saved, but Aster Mail doesn't apply it to incoming mail.",
+    fam_consent_unknown_title: "Requested change to your family plan",
+    fam_consent_unreadable:
+      "Aster Mail can't show the details of this change, so you can't accept it. You can decline it.",
+    fam_consent_filter_type: "Type",
+    fam_consent_filter_allow: "Allow",
+    fam_consent_filter_scope: "Applies to",
+    fam_consent_filter_scope_all: "Everyone in the family",
+    fam_consent_filter_scope_members: "Members only",
+    fam_consent_answer_failed: "Couldn't save your answer. Try again.",
+    fam_consent_change: "{{name}}: from {{old}} to {{new}}",
+    fam_consent_note: "Note from the admin: {{note}}",
+    fam_consent_withdrawn:
+      "This request was withdrawn. You don't need to answer.",
+    fam_consent_changed: "This request changed. Review it and answer again.",
+    fam_consent_gone: "This request was already settled or expired.",
+    fam_consent_imap: "IMAP and SMTP access",
+    fam_consent_forwarding: "Block forwarding to external addresses",
+    fam_ret_member_answers:
+      "Member answers: {{accepted}} accepted, {{waiting}} waiting, {{declined}} declined",
+    fam_ret_save_withdraws:
+      "Saving a change here withdraws any open consent request for these limits.",
+    fam_org_event_consent_request_cancelled: "Consent request withdrawn",
+    fam_org_activity_consent_request_cancelled:
+      "A consent request was withdrawn after an action by {{actor}}",
     fam_ret_unsaved_consent: "Changes require member consent before saving",
     fam_ret_request_consent: "Request consent",
     fam_consent_retention_desc:
       "Update data retention policy affecting all member accounts",
     fam_consent_filter_create_desc:
-      "Add an org-wide filter rule to all member inboxes",
+      "Add an org-wide filter rule for all members",
     fam_consent_filter_enable_desc:
-      "Enable an org-wide filter rule across all member inboxes",
+      "Enable an org-wide filter rule for all members",
     fam_consent_security_desc:
       "Update security policy affecting all member accounts",
     fam_org_member_storage_updated: "Storage updated",
@@ -10017,8 +10083,6 @@ export const en: Translations = {
     auto_forward_tab_label: "Auto-forward",
     vacation_reply_tab_label: "Vacation reply",
     per_two_years: "/2yr",
-    password_breach_warning:
-      "This password has appeared in a known data breach. To keep your account safe, choose a different password.",
     browser_on_os: "{{ browser }} on {{ os }}",
     n_skipped: "{{ count }} skipped",
     sync_5_min: "5 min",
@@ -10394,9 +10458,9 @@ export const en: Translations = {
     export_complete_skipped_attachments_other:
       "{{count}} attachments couldn't be decrypted and were left out of this archive.",
     fam_consent_body_one:
-      "This change affects all family members' data. Aster sends a consent request to {{count}} member. The change takes effect only after all members accept.",
+      "This change is for your whole family plan. Aster sends a consent request to {{count}} member. The change takes effect only after all members accept.",
     fam_consent_body_other:
-      "This change affects all family members' data. Aster sends a consent request to {{count}} members. The change takes effect only after all members accept.",
+      "This change is for your whole family plan. Aster sends a consent request to {{count}} members. The change takes effect only after all members accept.",
     purge_confirm_message_one:
       "This permanently deletes the {{count}} imported email from {{email}}. This can't be undone.",
     purge_confirm_message_other:
@@ -10990,6 +11054,8 @@ export const en: Translations = {
     empty_spam: "Empty spam",
     report_phishing: "Report phishing",
     not_spam: "Not spam",
+    not_spam_reports_domains:
+      "This reports the message's sender and link domains, and a hash of the sender's address, to Aster.",
     pending_send_failed: "Couldn’t send this message.",
     pending_send_offline:
       "Waiting for a connection. This message sends when you’re back online.",
@@ -12589,8 +12655,6 @@ export const en: Translations = {
     username_check_rate_limited:
       "You checked too many addresses. Try again later.",
     username_in_use: "This username is already taken. Try another one.",
-    password_breach_warning:
-      "This password has appeared in a data breach. Consider using a different one.",
     by_continuing: "By continuing, you agree to our",
     copyright: "Copyright {{year}} Aster Communications Inc.",
     display_name_optional: "Display name (optional)",
@@ -12716,6 +12780,10 @@ export const en: Translations = {
     removed: "Passkey removed",
     rename: "Rename",
     rename_saved: "Name updated",
+    rename_unavailable:
+      "The name wasn't changed because renaming isn't available right now. Try again later.",
+    name_not_saved:
+      "The key was added, but its name wasn't saved. You can name it later, when renaming is available.",
     register_success: "Passkey registered",
     registering: "Registering...",
     not_supported:
@@ -13632,6 +13700,8 @@ export const en: Translations = {
     reply_sending: "Sending...",
     reply_sent: "Your reply has been sent.",
     reply_failed: "Couldn't send your reply. Try again.",
+    reply_not_encrypted_notice:
+      "This reply isn't end-to-end encrypted. Don't include passwords or other private information.",
     reply_limit_reached: "This message has reached its reply limit.",
     delete_button: "Delete message",
     delete_confirm_prompt: "Delete this message? This cannot be undone.",
