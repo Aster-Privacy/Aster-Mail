@@ -44,6 +44,7 @@ import {
 import {
   MAX_HEADER_COUNTER,
   is_header_counter,
+  clone_state,
   is_valid_serialized_state,
 } from "./ratchet_state_shape";
 import {
@@ -195,34 +196,6 @@ function bound_session_field(session_binding: Uint8Array | null | undefined): {
   return session_binding
     ? { session_binding: array_to_base64(session_binding), header_bound: true }
     : {};
-}
-
-function clone_state(state: RatchetState): RatchetState {
-  return {
-    dh_keypair: { ...state.dh_keypair },
-    dh_remote_public: state.dh_remote_public,
-    root_key: state.root_key,
-    chain_key_send: state.chain_key_send,
-    chain_key_recv: state.chain_key_recv,
-    send_message_number: state.send_message_number,
-    recv_message_number: state.recv_message_number,
-    previous_chain_length: state.previous_chain_length,
-    epoch: state.epoch ?? 0,
-    skipped_message_keys: state.skipped_message_keys.map((k) => ({ ...k })),
-    received_chains: state.received_chains?.map((c) => ({ ...c })),
-    version: state.version,
-    dirty_since_sync: state.dirty_since_sync,
-    created_at: state.created_at,
-    updated_at: state.updated_at,
-    bootstrap: state.bootstrap ? { ...state.bootstrap } : undefined,
-    remote_identity_key: state.remote_identity_key,
-    header_bound: state.header_bound,
-    key_committed: state.key_committed,
-    weak_bootstrap: state.weak_bootstrap,
-    peer_answered: state.peer_answered,
-    account_unbound: state.account_unbound,
-    session_binding: state.session_binding,
-  };
 }
 
 async function generate_dh_keypair(): Promise<RatchetKeyPair> {
@@ -1032,6 +1005,15 @@ export class DoubleRatchet {
 
   is_session_bound(): boolean {
     return Boolean(this.state.session_binding);
+  }
+
+  is_unconfirmed_start(): boolean {
+    return this.state.unconfirmed_start === true;
+  }
+
+  mark_unconfirmed_start(): void {
+    this.state.unconfirmed_start = true;
+    this.state.dirty_since_sync = true;
   }
 
   set_account_unbound(account_unbound: boolean): void {

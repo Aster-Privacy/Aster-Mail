@@ -1464,7 +1464,10 @@ async function carry_forward_skipped_keys(
 
   const current = await snapshot_ratchet_state(ratchet);
 
-  if (shares_session_sender(previous.state, current.state)) {
+  if (
+    !previous.state.unconfirmed_start &&
+    shares_session_sender(previous.state, current.state)
+  ) {
     current.state.skipped_message_keys = merge_skipped_message_keys(
       previous_skipped,
       current.state.skipped_message_keys ?? [],
@@ -1575,6 +1578,8 @@ async function decrypt_ratchet_for_recipient(
       ),
   );
 
+  if (opened?.unconfirmed_start) return without_proof(opened, message_key);
+
   if (
     first_contact_key.value &&
     opened?.sender_identity_key === first_contact_key.value &&
@@ -1671,6 +1676,7 @@ async function open_ratchet_for_recipient(
   ): void => {
     bootstrap_prekey = keys.ratchet_signed_prekey_public;
     bootstrap_retired = !is_current_key_set(source, our_email, keys);
+    if (bootstrap_retired) candidate.mark_unconfirmed_start();
     bootstrap_primary = is_own_identity_key(
       source,
       keys.ratchet_identity_public,
@@ -2151,7 +2157,11 @@ async function open_ratchet_for_recipient(
 
   const retired_opening = ratchet_origin === "bootstrap" && bootstrap_retired;
 
-  if (retired_opening && loaded_snapshot) {
+  if (
+    retired_opening &&
+    (loaded_snapshot ||
+      (await load_usable_server_session(conversation_id, null)))
+  ) {
     return unproven_opening(plaintext, ratchet, message_key);
   }
 
@@ -2180,7 +2190,9 @@ async function open_ratchet_for_recipient(
         (bootstrap_seen.claim !== "first" ||
           session_already_on_chain(loaded_snapshot, data.header.dh_public))))
   ) {
-    await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
+    if (!retired_opening) {
+      await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
+    }
 
     if (bootstrap_seen.claim === "unknown" || disputed) {
       return unproven_opening(plaintext, ratchet, message_key);
@@ -2219,7 +2231,7 @@ async function open_ratchet_for_recipient(
           ratchet.get_remote_identity_key(),
         )))
   ) {
-    if (!retired_key || !loaded_snapshot) {
+    if (!retired_opening && (!retired_key || !loaded_snapshot)) {
       await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
     }
 
@@ -2234,14 +2246,18 @@ async function open_ratchet_for_recipient(
     await archive_ratchet_state(loaded_snapshot, { owner });
   }
 
+  const opening = session_opening(ratchet, plaintext);
+
+  if (ratchet_origin === "bootstrap" && retired_key) {
+    ratchet.mark_unconfirmed_start();
+  }
+
   bind_session_owner(ratchet, owner);
   await save_ratchet_state(ratchet, null, owner);
 
-  if (ratchet_origin === "bootstrap") {
+  if (ratchet_origin === "bootstrap" && !retired_opening) {
     await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
   }
-
-  const opening = session_opening(ratchet, plaintext);
 
   if (ratchet_origin === "bootstrap" && !retired_opening) {
     const remote_identity_key = opening.sender_identity_key;
@@ -2279,11 +2295,8 @@ async function open_ratchet_for_recipient(
     }
   }
 
-  if (retired_opening) {
-    if (stripped_ratchets.has(ratchet))
-      await note_persistent_downgrade(sender_email);
-
-    return without_proof({ ...opening, first_contact: false }, message_key);
+  if (retired_opening && stripped_ratchets.has(ratchet)) {
+    await note_persistent_downgrade(sender_email);
   }
 
   return {

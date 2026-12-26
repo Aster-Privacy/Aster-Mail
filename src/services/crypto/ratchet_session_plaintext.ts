@@ -45,6 +45,7 @@ export interface RatchetSessionPlaintext {
   lane?: boolean;
   lane_sender?: string;
   sender_unchecked?: boolean;
+  unconfirmed_start?: boolean;
 }
 
 export interface RecoveredLanePlaintext {
@@ -66,6 +67,7 @@ export function session_opening(ratchet: DoubleRatchet, plaintext: string) {
     account_unbound: ratchet.is_account_unbound(),
     session_created_at: ratchet.get_created_at(),
     session_bound: ratchet.is_session_bound(),
+    ...(ratchet.is_unconfirmed_start() ? { unconfirmed_start: true } : {}),
   };
 }
 
