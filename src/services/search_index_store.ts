@@ -70,7 +70,7 @@ export type SearchSnapshotClearScope = SnapshotClearScope | "all" | "keep";
 
 const KEY_PREFIX = "search_index_";
 const SNAPSHOT_VERSION = 1;
-const MANIFEST_VERSION = 9;
+const MANIFEST_VERSION = 10;
 
 export const SNAPSHOT_CHUNK_SIZE = 2000;
 export const MAX_INDEX_BODY_CHARS = 32768;

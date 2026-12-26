@@ -1378,7 +1378,7 @@ export function start_background_rebuild(
   }
 
   const promise = (
-    stale && can_refresh_front(stale, wanted_body)
+    stale && !stale.has_deferred_bodies && can_refresh_front(stale, wanted_body)
       ? build_index_front_refresh(user_email, wanted_body, stale)
       : build_index_full(user_email, wanted_body, stale)
   )
@@ -1513,6 +1513,9 @@ export async function hydrate_snapshot_index(
   index.total_indexed = meta.total;
   index.complete = meta.complete;
   index.disk_chunk_ids = meta.chunk_ids.slice(consumed);
+  index.has_deferred_bodies = [...index.decrypted.values()].some(
+    (entry) => entry.body_deferred,
+  );
 
   return index;
 }
