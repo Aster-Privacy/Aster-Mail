@@ -79,13 +79,21 @@ function image_of(type: string, size: number, name = "shot.png"): File {
   return new File([bytes], name, { type });
 }
 
-async function paste(file: File): Promise<void> {
+async function paste(
+  file: File | null,
+  html = "",
+  files_only = false,
+): Promise<void> {
   await act(async () => {
     paste_handler!({
       preventDefault: () => undefined,
       clipboardData: {
-        items: [{ type: file.type, getAsFile: () => file }],
-        getData: () => "",
+        items:
+          file && !files_only
+            ? [{ type: file.type, getAsFile: () => file }]
+            : [],
+        files: file ? [file] : [],
+        getData: (type: string) => (type === "text/html" ? html : ""),
       },
     } as unknown as React.ClipboardEvent);
   });
@@ -143,6 +151,37 @@ describe("pasting a large image into the body", () => {
 
     await vi.waitFor(() => expect(editor_image()).not.toBeNull());
     expect(editor_image()!.src.startsWith("data:image/png;base64,")).toBe(true);
+    expect(attach).not.toHaveBeenCalled();
+  });
+
+  it("uses a screenshot exposed only through the clipboard file list", async () => {
+    await paste(image_of("image/png", 3 * MB), "", true);
+
+    await vi.waitFor(() => expect(editor_image()).not.toBeNull());
+    expect(attach).not.toHaveBeenCalled();
+  });
+
+  it("fits a large screenshot embedded in image-only clipboard HTML", async () => {
+    const src = "data:image/png;base64,iVBORw0KGgoA" + "A".repeat(3 * MB);
+
+    await paste(null, `<div><img src="${src}"></div>`);
+
+    await vi.waitFor(() => expect(editor_image()).not.toBeNull());
+    expect(editor_image()!.src.length).toBeLessThan(src.length);
+    expect(attach).not.toHaveBeenCalled();
+  });
+
+  it("preserves the text of a rich paste alongside a clipboard image", async () => {
+    await paste(
+      image_of("image/png", 3 * MB),
+      "<p>Caption</p><img src='cid:shot'>",
+    );
+
+    expect(document.execCommand).toHaveBeenCalledWith(
+      "insertHTML",
+      false,
+      expect.stringContaining("Caption"),
+    );
     expect(attach).not.toHaveBeenCalled();
   });
 

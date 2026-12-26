@@ -615,6 +615,7 @@ interface TextPlan {
 export interface ContrastRepairOptions {
   surface: string;
   ink?: string | null;
+  plain_body?: boolean;
   view?: Window | null;
   max_elements?: number;
   repair_borders?: boolean;
@@ -954,7 +955,18 @@ export function repair_email_contrast(
 
           final_color = composited;
 
-          if (contrast_ratio(composited, state.hex) < threshold) {
+          if (
+            options.plain_body &&
+            !is_link &&
+            !state.authored &&
+            parsed.a === 1 &&
+            effective_opacity === 1 &&
+            is_muted_ink(composited) &&
+            contrast_ratio(WHITE, state.hex) >= threshold
+          ) {
+            if (composited !== WHITE) repaired_color = WHITE;
+            final_color = WHITE;
+          } else if (contrast_ratio(composited, state.hex) < threshold) {
             const next = repair_text_ink(
               parsed,
               state.hex,

@@ -116,6 +116,13 @@ describe("use_split_pane", () => {
     container_width = 1600;
   });
 
+  it("uses the actual pane width on open even without a resize observer", () => {
+    vi.stubGlobal("ResizeObserver", undefined);
+    container_width = 1200;
+    mount(0);
+    expect(latest_width).toBe(600);
+  });
+
   it("shrinks the list when the container gets narrower", async () => {
     vi.stubGlobal("ResizeObserver", FakeResizeObserver);
     mount(1200);

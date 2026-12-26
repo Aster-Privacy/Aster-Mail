@@ -191,6 +191,7 @@ export function SandboxedEmailRenderer({
     enabled: false,
     surface: "#121212",
     ink: "#e5e5e5",
+    plain_body: false,
   });
   const prev_html_ref = useRef(sanitized_html);
   const iframe_ref = useRef<HTMLIFrameElement | null>(null);
@@ -348,7 +349,6 @@ export function SandboxedEmailRenderer({
   const resolved_accent = use_resolved_accent();
   const app_is_dark = resolved_accent.is_dark;
   const theme_text = normalize_hex(resolved_accent.text);
-  const dark_ink = app_is_dark && theme_text ? theme_text : "#e5e5e5";
   const light_ink = !app_is_dark && theme_text ? theme_text : "#111827";
   const is_dark_theme = app_is_dark && !disable_auto_dark_mode;
   const is_html_email = !is_plain_text;
@@ -399,6 +399,13 @@ export function SandboxedEmailRenderer({
   const forced_dark_canvas =
     force_dark_mode && !app_is_dark ? FORCED_DARK_CANVAS : "transparent";
   const plain_bg = force_dark_mode ? forced_dark_canvas : light_override_bg;
+  const plain_body =
+    !is_html_email || (!has_newsletter_layout && !declares_light_scheme);
+  const dark_ink = plain_body
+    ? "#ffffff"
+    : app_is_dark && theme_text
+      ? theme_text
+      : "#e5e5e5";
   const plain_text_color =
     force_dark_mode || is_dark_theme ? dark_ink : light_ink;
   const simple_dark_html =
@@ -460,6 +467,7 @@ export function SandboxedEmailRenderer({
     enabled: contrast_repair_active,
     surface: body_ink_surface,
     ink: dark_ink,
+    plain_body,
   };
 
   const [contrast_ready, set_contrast_ready] = useState(
@@ -772,6 +780,7 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
             contrast_repair_ref.current.surface,
           ),
           ink: contrast_repair_ref.current.ink,
+          plain_body: contrast_repair_ref.current.plain_body,
           view: iframe.contentWindow,
         });
       } catch (caught) {

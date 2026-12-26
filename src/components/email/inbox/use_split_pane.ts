@@ -158,10 +158,10 @@ export function use_split_pane({
     if (next !== container_element) set_container_element(next);
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const container = container_element;
 
-    if (!container || typeof ResizeObserver === "undefined") return;
+    if (!container) return;
 
     const measure = () => {
       const rect = container.getBoundingClientRect();
@@ -175,6 +175,7 @@ export function use_split_pane({
     };
 
     measure();
+    if (typeof ResizeObserver === "undefined") return;
     let frame = 0;
     const observer = new ResizeObserver(() => {
       if (frame) return;

@@ -22,6 +22,7 @@ import { is_compose_image_drag } from "@/lib/compose_image_drag";
 import type { DraftContent, DraftType } from "@/services/api/multi_drafts";
 
 import { forwardRef, useState, useRef, useCallback, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowsPointingOutIcon,
   ArrowsPointingInIcon,
@@ -889,7 +890,7 @@ export const InlineReplyComposer = forwardRef<
   );
 
   if (is_fullscreen) {
-    return (
+    return createPortal(
       <>
         <div
           className="fixed inset-0 z-40 aster_scrim"
@@ -899,6 +900,7 @@ export const InlineReplyComposer = forwardRef<
           className="aster_floating aster_dialog_surface fixed inset-4 sm:inset-8 md:inset-12 z-50 flex flex-col overflow-hidden"
           data-compose-root=""
           data-inline-reply-composer=""
+          data-popup-outside-ignore=""
           onKeyDown={handle_composer_key}
           onDragOver={(e) => {
             e.preventDefault();
@@ -925,7 +927,8 @@ export const InlineReplyComposer = forwardRef<
           {forward_fields}
           {body}
         </div>
-      </>
+      </>,
+      document.body,
     );
   }
 
