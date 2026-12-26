@@ -37,6 +37,8 @@ vi.mock("@/services/api/client", () => ({
 vi.mock("@/services/crypto/legacy_keks", () => ({
   decrypt_aes_gcm_with_fallback: vi.fn(async () => null),
   decrypt_with_legacy_derived_keys: vi.fn(async () => null),
+  clear_legacy_keks_from_memory: vi.fn(),
+  clear_account_key_derived_keks: vi.fn(),
   get_fallback_key_set_epoch: () => 0,
 }));
 

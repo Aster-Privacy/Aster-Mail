@@ -233,6 +233,8 @@ async function repair_settled(conversation_id: string): Promise<void> {
 function local_ratchet(conversation_id: string) {
   let current = {
     state: {
+      dh_keypair: { public_key: "local-pub", secret_key: "local-sec" },
+      dh_remote_public: "local-remote",
       root_key: "local",
       epoch: 2,
       updated_at: 10,
