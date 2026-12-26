@@ -52,6 +52,7 @@ import { type PrekeyBundle } from "./x3dh";
 const ADDRESS_BUNDLE_PATH = "/crypto/v1/ratchet/address-bundle";
 const IDENTITY_LOOKUP_PATH = "/crypto/v1/ratchet/identity";
 const INACTIVE_RETRY_MS = 10 * 60 * 1000;
+const DEFAULT_PAUSE_SECS = 60;
 const ACTIVE_REFRESH_MS = 6 * 60 * 60 * 1000;
 const REFUSAL_HOLD_MS = 6 * 60 * 60 * 1000;
 const REFUSAL_HOLD_STORAGE_KEY = "aster_address_entry_holds";
@@ -114,11 +115,13 @@ interface AddressBundleUploadResult {
 const published_states = new Map<string, PublishedState>();
 const publishing = new Map<string, Promise<AddressEntryState>>();
 let unsupported_until = 0;
+let paused_until = 0;
 
 export function clear_address_identity_directory_state(): void {
   published_states.clear();
   publishing.clear();
   unsupported_until = 0;
+  paused_until = 0;
 }
 
 function vault_fingerprint(vault: EncryptedVault): string {
@@ -156,6 +159,13 @@ async function upload_address_entry(
     return { state: "inactive", retry_ms: INACTIVE_RETRY_MS };
   }
 
+  if (response.status === 429) {
+    paused_until =
+      Date.now() + (response.retry_after_secs ?? DEFAULT_PAUSE_SECS) * 1000;
+
+    return { state: "failed", retry_ms: 0 };
+  }
+
   if (response.error || !response.data) {
     const rejected =
       typeof response.status === "number" &&
@@ -190,6 +200,7 @@ async function publish_address_forms(
 
     for (const form of others) {
       if (result.rejected || Date.now() < unsupported_until) break;
+      if (Date.now() < paused_until) break;
 
       await upload_address_entry(vault, form).catch(() => null);
     }
@@ -395,6 +406,7 @@ export async function publish_address_entries(
 
   for (const address of unique) {
     if (Date.now() < unsupported_until) return;
+    if (Date.now() < paused_until) return;
 
     await publish_unless_held(vault, address).catch(() => undefined);
   }
