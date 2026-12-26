@@ -69,6 +69,12 @@ import { describe_would_exceed_total } from "@/services/attachment_rejection";
 import { use_editor_format } from "@/hooks/use_editor_format";
 import { strip_image_metadata_data_url } from "@/lib/strip_image_metadata";
 import { fit_image_for_inline } from "@/services/image_size_reduction";
+import {
+  end_image_drag,
+  is_compose_image_drag,
+  peek_image_drag,
+  type ComposeImageDrag,
+} from "@/lib/compose_image_drag";
 
 export type {
   HeadingLevel,
@@ -497,6 +503,70 @@ export function use_editor({
     ],
   );
 
+  useEffect(() => {
+    editor_ref.current?.toggleAttribute(
+      "data-rich-drop",
+      !is_plain_text_mode && enable_rich_paste,
+    );
+  });
+
+  const move_attachment_inline = useCallback(
+    async (
+      drag: Extract<ComposeImageDrag, { kind: "attachment" }>,
+      editor: HTMLDivElement,
+      range: Range | null,
+    ) => {
+      const room = Math.min(
+        MAX_PASTE_IMAGE_SIZE,
+        inline_image_room() + drag.file.size,
+      );
+      const file = await fit_image_for_inline(drag.file, room);
+
+      if (!file) {
+        show_toast(describe_would_exceed_total(t, drag.file.name), "error");
+
+        return;
+      }
+
+      const data_url = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onerror = () => reject(reader.error);
+        reader.onload = () => resolve(reader.result as string);
+        reader.readAsDataURL(file);
+      });
+      const bytes = Uint8Array.from(
+        atob(data_url.split(",")[1] || ""),
+        (c) => c.charCodeAt(0),
+      ).buffer;
+
+      if (!validate_image_magic_bytes(bytes, file.type)) {
+        show_toast(t("common.valid_image_error"), "error");
+
+        return;
+      }
+
+      if (!editor.isConnected || editor_ref.current !== editor) return;
+
+      const image = document.createElement("img");
+
+      image.setAttribute("src", data_url);
+      image.setAttribute("data-filename", drag.file.name);
+      image.setAttribute("draggable", "true");
+      image.style.cssText =
+        "max-width: 100%; height: auto; display: block; margin: 8px 0;";
+
+      if (range && editor.contains(range.startContainer)) {
+        range.insertNode(image);
+      } else {
+        editor.appendChild(image);
+      }
+      drag.remove();
+      handle_input();
+    },
+    [editor_ref, inline_image_room, handle_input, t],
+  );
+
   const handle_drag_over = useCallback((e: React.DragEvent) => {
     e.preventDefault();
   }, []);
@@ -504,8 +574,37 @@ export function use_editor({
   const handle_drop = useCallback(
     (e: React.DragEvent) => {
       const editor = editor_ref.current;
+      const drag = peek_image_drag();
+
+      if (
+        is_compose_image_drag(e.dataTransfer) &&
+        !(dragged_image_ref.current && editor)
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        end_image_drag();
+
+        if (
+          drag?.kind === "attachment" &&
+          editor &&
+          drag.root.contains(editor) &&
+          !is_plain_text_mode &&
+          enable_rich_paste
+        ) {
+          void move_attachment_inline(
+            drag,
+            editor,
+            caret_range_from_point(e.clientX, e.clientY),
+          ).catch(() =>
+            show_toast(t("common.valid_image_error"), "error"),
+          );
+        }
+
+        return;
+      }
 
       if (dragged_image_ref.current && editor) {
+        end_image_drag();
         e.preventDefault();
         e.stopPropagation();
         const img = dragged_image_ref.current;
@@ -698,6 +797,7 @@ export function use_editor({
       strip_exif_on_compose,
       t,
       fits_inline_budget,
+      move_attachment_inline,
     ],
   );
 

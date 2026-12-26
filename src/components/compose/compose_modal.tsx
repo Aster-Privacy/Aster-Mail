@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { is_compose_image_drag } from "@/lib/compose_image_drag";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -168,6 +169,7 @@ export function ComposeModal({
               ...fade.transition,
               ease: [0.32, 0.72, 0, 1],
             }}
+            data-compose-root=""
             onDragOver={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -175,6 +177,7 @@ export function ComposeModal({
             onDrop={(e) => {
               e.preventDefault();
               e.stopPropagation();
+              if (is_compose_image_drag(e.dataTransfer)) return;
               const files = Array.from(e.dataTransfer?.files || []);
 
               if (files.length > 0) {

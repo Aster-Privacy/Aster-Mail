@@ -215,7 +215,7 @@ describe("the menu under a selected image", () => {
     for (const [label, width] of [
       ["mail.image_size_small", "200"],
       ["mail.image_size_best_fit", "500"],
-      ["mail.image_size_original", "1200"],
+      ["mail.image_size_actual", "1200"],
     ]) {
       press(label);
 

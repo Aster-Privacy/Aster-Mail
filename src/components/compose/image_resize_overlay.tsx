@@ -124,7 +124,7 @@ const MENU_EDGE_GAP = 8;
 const PRESET_LABEL_KEYS = {
   small: "mail.image_size_small",
   best_fit: "mail.image_size_best_fit",
-  original: "mail.image_size_original",
+  original: "mail.image_size_actual",
 } as const;
 
 const MENU_BUTTON_CLASS =

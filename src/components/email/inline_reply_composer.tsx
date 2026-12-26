@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { is_compose_image_drag } from "@/lib/compose_image_drag";
 import type { DraftContent, DraftType } from "@/services/api/multi_drafts";
 
 import { forwardRef, useState, useRef, useCallback, useEffect } from "react";
@@ -791,6 +792,7 @@ export const InlineReplyComposer = forwardRef<
       quote_unavailable={reply_modal.quote_unavailable}
       quote_withheld={reply_modal.quote_withheld}
       reduce_motion={reduce_motion}
+      handle_files_drop={reply_modal.handle_files_drop}
       remove_attachment={reply_modal.remove_attachment}
       scheduled_time={reply_modal.scheduled_time}
       selected_sender={reply_modal.selected_sender}
@@ -841,6 +843,7 @@ export const InlineReplyComposer = forwardRef<
       priority={forward_modal.priority}
       recipients_count={forward_modal.recipients.to.length}
       reduce_motion={reduce_motion}
+      handle_files_drop={forward_modal.handle_files_drop}
       remove_attachment={forward_modal.remove_attachment}
       scheduled_time={forward_modal.scheduled_time}
       selected_sender={forward_modal.selected_sender}
@@ -886,6 +889,7 @@ export const InlineReplyComposer = forwardRef<
         <div
           className="aster_floating aster_dialog_surface fixed inset-4 sm:inset-8 md:inset-12 z-50 flex flex-col overflow-hidden"
           data-inline-reply-composer=""
+          data-compose-root=""
           onDragOver={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -893,6 +897,7 @@ export const InlineReplyComposer = forwardRef<
           onDrop={(e) => {
             e.preventDefault();
             e.stopPropagation();
+            if (is_compose_image_drag(e.dataTransfer)) return;
             const files = Array.from(e.dataTransfer?.files || []);
             const drop_handler = is_reply_mode
               ? reply_modal.handle_files_drop
@@ -919,6 +924,7 @@ export const InlineReplyComposer = forwardRef<
       ref={set_refs}
       className="overflow-hidden [&_[contenteditable]]:!min-h-[120px]"
       data-inline-reply-composer=""
+      data-compose-root=""
       onDragOver={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -926,6 +932,7 @@ export const InlineReplyComposer = forwardRef<
       onDrop={(e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (is_compose_image_drag(e.dataTransfer)) return;
         const files = Array.from(e.dataTransfer?.files || []);
         const drop_handler = is_reply_mode
           ? reply_modal.handle_files_drop

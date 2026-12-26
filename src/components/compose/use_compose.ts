@@ -247,7 +247,7 @@ export interface UseComposeReturn {
   clear_all_errors: () => void;
   remove_attachment: (id: string) => void;
   handle_file_select: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  handle_files_drop: (files: File[]) => Promise<void>;
+  handle_files_drop: (files: File[]) => Promise<number>;
   trigger_file_select: () => void;
   handle_editor_input: () => void;
   handle_editor_paste: (e: React.ClipboardEvent) => void;

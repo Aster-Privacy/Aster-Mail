@@ -1992,11 +1992,11 @@ export function use_forward_modal({
       try {
         const files = await prepare_image_attachments(dropped);
 
-        if (!files) return;
-        if (!attachment_session.is_current(token)) return;
+        if (!files) return 0;
+        if (!attachment_session.is_current(token)) return 0;
         set_attachment_error(null);
         await ensure_attachment_limits();
-        if (!attachment_session.is_current(token)) return;
+        if (!attachment_session.is_current(token)) return 0;
         const new_attachments: Attachment[] = [];
         const current_total = get_total_attachments_size();
         let running_total = current_total;
@@ -2044,7 +2044,7 @@ export function use_forward_modal({
               unstripped,
             );
 
-            if (!attachment_session.is_current(token)) return;
+            if (!attachment_session.is_current(token)) return 0;
 
             new_attachments.push({
               id: generate_attachment_id(),
@@ -2057,7 +2057,7 @@ export function use_forward_modal({
             taken_names.add(name);
             running_total += data.byteLength;
           } catch (error) {
-            if (!attachment_session.is_current(token)) return;
+            if (!attachment_session.is_current(token)) return 0;
             if (import.meta.env.DEV) console.error(error);
             set_attachment_error(
               t("common.failed_to_read_named_file", { name: file.name }),
@@ -2078,6 +2078,8 @@ export function use_forward_modal({
             5000,
           );
         }
+
+        return new_attachments.length;
       } finally {
         attachment_session.end_read(token);
       }

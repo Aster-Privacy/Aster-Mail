@@ -33,6 +33,10 @@ import {
   type ImageSizePreset,
   read_image_width,
 } from "@/lib/compose_image_size";
+import {
+  begin_image_drag,
+  inline_image_file,
+} from "@/lib/compose_image_drag";
 
 const NO_SELECTION: ImageResizeState = { image: null, rect: null };
 
@@ -273,8 +277,20 @@ export function use_editor_image(
       const target = e.target as HTMLElement;
 
       if (target.tagName === "IMG" && editor.contains(target)) {
-        dragged_image_ref.current = target as HTMLImageElement;
+        const image = target as HTMLImageElement;
+        const root = editor.closest("[data-compose-root]");
+
+        dragged_image_ref.current = image;
         deselect_image();
+
+        if (root && inline_image_file(image)) {
+          begin_image_drag(e.dataTransfer, {
+            kind: "inline",
+            root,
+            image,
+            done: handle_input,
+          });
+        }
       }
     };
 
@@ -328,7 +344,13 @@ export function use_editor_image(
       editor.parentElement?.removeEventListener("scroll", handle_scroll);
       window.removeEventListener("resize", handle_scroll);
     };
-  }, [editor_ref, update_image_rect, deselect_image, delete_selected_image]);
+  }, [
+    editor_ref,
+    handle_input,
+    update_image_rect,
+    deselect_image,
+    delete_selected_image,
+  ]);
 
   return {
     selected_image_ref,
