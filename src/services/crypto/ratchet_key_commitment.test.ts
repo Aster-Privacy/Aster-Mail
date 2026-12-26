@@ -74,10 +74,6 @@ function state_of(ratchet: DoubleRatchet): RatchetState {
   return (ratchet as unknown as { state: RatchetState }).state;
 }
 
-function send_commitments(): void {
-  vi.stubEnv("VITE_SEND_RATCHET_KEY_COMMITMENT", "1");
-}
-
 function flipped_commitment(kc: string): string {
   const bytes = decode_key_commitment(kc);
 
@@ -143,17 +139,7 @@ describe("ratchet key commitment primitives", () => {
 });
 
 describe("committed ratchet messages", () => {
-  it("sends a commitment by default", async () => {
-    const { alice, bob } = await make_pair();
-    const message = await alice.encrypt("plain");
-
-    expect(typeof message.kc).toBe("string");
-    expect(await bob.decrypt(message)).toBe("plain");
-    expect(state_of(bob).key_committed).toBe(true);
-  });
-
-  it("keeps sending commitments despite a disabled legacy switch", async () => {
-    vi.stubEnv("VITE_SEND_RATCHET_KEY_COMMITMENT", "false");
+  it("sends a commitment with every message", async () => {
     const { alice, bob } = await make_pair();
     const message = await alice.encrypt("plain");
 
@@ -163,7 +149,6 @@ describe("committed ratchet messages", () => {
   });
 
   it("round-trips a committed message and pins the session", async () => {
-    send_commitments();
     const { alice, bob } = await make_pair();
     const message = await alice.encrypt("committed");
 
@@ -173,7 +158,6 @@ describe("committed ratchet messages", () => {
   });
 
   it("refuses a wrong commitment and keeps the receiver state", async () => {
-    send_commitments();
     const { alice, bob } = await make_pair();
     const message = await alice.encrypt("committed");
     const before = JSON.stringify(state_of(bob));
@@ -215,7 +199,6 @@ describe("committed ratchet messages", () => {
   });
 
   it("checks the commitment on skipped message keys", async () => {
-    send_commitments();
     const { alice, bob } = await make_pair();
     const first = await alice.encrypt("first");
     const second = await alice.encrypt("second");
@@ -228,7 +211,6 @@ describe("committed ratchet messages", () => {
   });
 
   it("opens uncommitted messages on a committed session by default", async () => {
-    send_commitments();
     const { alice, bob } = await make_pair();
 
     await bob.decrypt(await alice.encrypt("one"));
@@ -249,7 +231,6 @@ describe("committed ratchet messages", () => {
   });
 
   it("still refuses a wrong commitment when commitments are optional", async () => {
-    send_commitments();
     const { alice, bob } = await make_pair(new Uint8Array(32).fill(1));
     const message = await alice.encrypt("first");
     const altered = { ...message, kc: flipped_commitment(message.kc!) };
@@ -261,7 +242,6 @@ describe("committed ratchet messages", () => {
   });
 
   it("refuses uncommitted messages on a committed session when required", async () => {
-    send_commitments();
     vi.stubEnv("VITE_REQUIRE_RATCHET_KEY_COMMITMENT", "1");
     const { alice, bob } = await make_pair();
 
@@ -275,7 +255,6 @@ describe("committed ratchet messages", () => {
 
   it("requires commitments on the first modern message and direct key opens", async () => {
     vi.stubEnv("VITE_REQUIRE_RATCHET_KEY_COMMITMENT", "1");
-    send_commitments();
     const { alice, bob } = await make_pair(new Uint8Array(32).fill(1));
 
     const message = await alice.encrypt("first");
@@ -289,7 +268,6 @@ describe("committed ratchet messages", () => {
   });
 
   it("keeps the pin through serialization, validation, and merge", async () => {
-    send_commitments();
     const { alice, bob } = await make_pair();
 
     await bob.decrypt(await alice.encrypt("one"));
