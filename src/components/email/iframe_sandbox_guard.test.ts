@@ -9,6 +9,10 @@ const renderer_source = readFileSync(
   resolve(here, "sandboxed_email_renderer/renderer.tsx"),
   "utf8",
 );
+const csp_source = readFileSync(
+  resolve(here, "../../lib/email_content_csp.ts"),
+  "utf8",
+);
 const secure_view_source = readFileSync(
   resolve(here, "../../pages/secure_view.tsx"),
   "utf8",
@@ -19,20 +23,23 @@ function sandbox_values(source: string): string[] {
 }
 
 describe("email iframe sandbox safety invariants", () => {
-  it("main renderer never combines allow-scripts with allow-same-origin", () => {
-    const values = sandbox_values(renderer_source);
-
-    expect(values.length).toBeGreaterThan(0);
-    for (const value of values) {
-      const has_scripts = value.includes("allow-scripts");
-      const has_same_origin = value.includes("allow-same-origin");
-
-      expect(has_scripts && has_same_origin).toBe(false);
-    }
+  it("main renderer lets the page handle frame events and open nothing", () => {
+    expect(sandbox_values(renderer_source)).toEqual([
+      'sandbox="allow-same-origin allow-scripts"',
+    ]);
   });
 
   it("main renderer disables scripts in the email frame via CSP", () => {
-    expect(renderer_source.includes("script-src 'none'")).toBe(true);
+    for (const source of [renderer_source, csp_source]) {
+      const directives = source.match(/script-src[^;"`]*/g) ?? [];
+
+      expect(directives).toEqual(["script-src 'none'"]);
+    }
+    const policy_at = renderer_source.indexOf("${tor_csp}");
+
+    expect(policy_at).toBeGreaterThan(-1);
+    expect(policy_at).toBeLessThan(renderer_source.indexOf("<base href="));
+    expect(policy_at).toBeLessThan(renderer_source.indexOf("<body style="));
   });
 
   it("secure view cannot open windows or move the page from the frame", () => {

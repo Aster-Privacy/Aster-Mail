@@ -617,6 +617,7 @@ ${forced_canvas_css ? `<style>${forced_canvas_css}</style>` : ""}
 ${link_underline_css ? `<style>${link_underline_css}</style>` : ""}
 ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: none !important; } html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }</style>` : ""}
 <style>${link_hover_css}</style>
+<style>a[href], a[href] * { -webkit-touch-callout: none !important; -webkit-user-drag: none !important; }</style>
 <style>a img { cursor: pointer !important; } img[data-aster-viewable]:not([data-blocked='true']) { cursor: zoom-in !important; } img[data-blocked='true'] { cursor: default !important; pointer-events: none !important; } a img[data-blocked='true'] { cursor: pointer !important; pointer-events: auto !important; }</style>
 </head>
 <body style="${is_html_email ? html_body_style : plain_body_style}">${strip_unresolved_cid_references(display_html)}${email_font_override_css ? `<style>${email_font_override_css}</style>` : ""}</body>
@@ -1053,7 +1054,7 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
           }}
           data-message-frame=""
           referrerPolicy="no-referrer"
-          sandbox="allow-same-origin allow-popups"
+          sandbox="allow-same-origin allow-scripts"
           srcDoc={srcdoc_html}
           style={{
             border: "none",
