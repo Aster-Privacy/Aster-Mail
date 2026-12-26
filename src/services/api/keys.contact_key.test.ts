@@ -19,7 +19,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import * as openpgp from "openpgp";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 const h = vi.hoisted(() => ({
   get: vi.fn(),
@@ -40,8 +48,14 @@ import {
   clear_external_key_cache,
   discover_contact_key,
   discover_contact_keys_batch,
+  discover_external_keys_batch,
   get_key_source_label_key,
 } from "./keys";
+
+import {
+  release_lockdown_hold,
+  start_lockdown_hold,
+} from "@/services/lockdown_pending";
 
 let armored_public_key = "";
 let expected_fingerprint = "";
@@ -184,5 +198,55 @@ describe("contact key discovery", () => {
     await discover_contact_keys_batch(["person@example.com"]);
 
     expect(h.post).toHaveBeenCalledTimes(1);
+  });
+
+  describe("while the account setting is unknown", () => {
+    beforeEach(() => {
+      start_lockdown_hold("account-a");
+      h.get.mockResolvedValue({ error: "not found", status: 404 });
+      h.post.mockImplementation(async (url: string) => ({
+        data: url.endsWith("/batch")
+          ? { keys: [external_result("person@example.com")] }
+          : external_result("person@example.com"),
+      }));
+    });
+
+    afterEach(() => release_lockdown_hold());
+
+    const lookups = [
+      ["one contact", () => discover_contact_key("person@example.com")],
+      [
+        "several contacts",
+        () => discover_contact_keys_batch(["person@example.com"]),
+      ],
+    ] as const;
+
+    it.each(lookups)("looks up %s once it is off", async (_n, look_up) => {
+      const response = look_up();
+
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(h.post).not.toHaveBeenCalled();
+
+      release_lockdown_hold("account-a");
+      await response;
+      expect(h.post).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(lookups)("never looks up %s when it is on", async (_n, look_up) => {
+      const response = look_up();
+
+      h.lockdown = true;
+      release_lockdown_hold("account-a");
+      await response;
+
+      expect(h.get).not.toHaveBeenCalled();
+      expect(h.post).not.toHaveBeenCalled();
+    });
+
+    it("does not delay the lookup used for sending", async () => {
+      await discover_external_keys_batch(["person@example.com"]);
+
+      expect(h.post).toHaveBeenCalledTimes(1);
+    });
   });
 });

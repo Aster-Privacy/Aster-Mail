@@ -31,6 +31,7 @@ import { should_defer_proxied_images } from "@/lib/image_proxy_grant";
 import { contain_untrusted_html } from "@/lib/untrusted_sources";
 import { resolve_remote_content_preferences } from "@/lib/remote_content_policy";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
+import { use_lockdown_held } from "@/hooks/use_lockdown_held";
 import { use_external_link } from "@/contexts/external_link_context";
 import { use_preferences_optional } from "@/contexts/preferences_context";
 import { resolve_content_blocking } from "@/components/email/resolve_content_blocking";
@@ -67,8 +68,10 @@ export function QuotedHtmlPreview({ html }: { html: string }) {
   const block_remote_css = blocking.block_remote_css;
   const block_tracking_pixels = blocking.block_tracking_pixels;
 
+  const lockdown_held = use_lockdown_held();
+
   const sanitized_html = useMemo(() => {
-    const lockdown_mode = is_any_lockdown_active();
+    const lockdown_mode = lockdown_held || is_any_lockdown_active();
     const content_blocking = resolve_content_blocking({
       lockdown_active: lockdown_mode,
       load_remote_content: false,
@@ -101,6 +104,7 @@ export function QuotedHtmlPreview({ html }: { html: string }) {
     block_remote_fonts,
     block_remote_css,
     block_tracking_pixels,
+    lockdown_held,
   ]);
 
   const repair_contrast = use_quote_contrast(container_ref, sanitized_html);

@@ -112,4 +112,39 @@ describe("resolve_current_user", () => {
 
     expect(await module.resolve_current_user()).toBeNull();
   });
+
+  it("keeps a setting changed while a slow profile answer was on its way", async () => {
+    const module = await load_module();
+    const { get_user_info } = await import("@/services/api/auth");
+    const { api_client } = await import("@/services/api/client");
+    const { note_lockdown_applied } =
+      await import("@/services/lockdown_pending");
+    let answer: (value: unknown) => void = () => {};
+
+    vi.mocked(get_user_info).mockReturnValueOnce(
+      new Promise((resolve_answer) => {
+        answer = resolve_answer;
+      }) as never,
+    );
+    const calls = vi.mocked(get_user_info).mock.calls.length;
+    const result = module.resolve_current_user();
+
+    await vi.waitFor(() =>
+      expect(vi.mocked(get_user_info).mock.calls.length).toBe(calls + 1),
+    );
+    note_lockdown_applied("c");
+    answer({
+      data: {
+        user_id: "c",
+        username: "served",
+        email: "served@x.test",
+        lockdown_mode_enabled: false,
+      },
+    });
+
+    expect((await result)?.email).toBe("served@x.test");
+    expect(
+      vi.mocked(api_client.adopt_user_info).mock.lastCall?.[0],
+    ).not.toHaveProperty("lockdown_mode_enabled");
+  });
 });

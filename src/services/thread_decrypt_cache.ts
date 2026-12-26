@@ -386,7 +386,8 @@ function content_size(content: ThreadMessageContent): number {
     (content.display_sender_name ?? "").length +
     (content.display_sender_email ?? "").length +
     (content.forwarding_service ?? "").length +
-    (content.sent_at ?? "").length;
+    (content.sent_at ?? "").length +
+    (content.envelope_source ?? "").length;
 
   if (content.attachment_keys !== undefined) {
     size += JSON.stringify(content.attachment_keys)?.length ?? 0;
@@ -424,7 +425,11 @@ function reuse_content(
   }
 
   register_envelope_attachment_keys(msg_id, hit);
-  settle_attachment_manifest(msg_id, hit.sealed_attachment_manifest);
+  settle_attachment_manifest(
+    msg_id,
+    hit.sealed_attachment_manifest,
+    hit.envelope_source,
+  );
 
   return hit;
 }

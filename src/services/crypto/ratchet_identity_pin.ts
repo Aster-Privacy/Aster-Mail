@@ -105,6 +105,7 @@ import {
   with_change_history,
   type TrustRecipientKeysResult,
 } from "./retired_identity_keys";
+import { invalidate_sender_lookups } from "./sender_lookup_cache";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 
@@ -1296,7 +1297,10 @@ export async function trust_recipient_keys(
     return "trusted" as const;
   });
 
-  if (result === "trusted") dismiss_peer_identity_event(pin_id);
+  if (result === "trusted") {
+    invalidate_sender_lookups();
+    dismiss_peer_identity_event(pin_id);
+  }
 
   return result;
 }

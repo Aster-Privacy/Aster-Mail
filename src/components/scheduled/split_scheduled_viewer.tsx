@@ -51,6 +51,7 @@ import { DdgFavicon } from "@/components/compose/ddg_favicon";
 import { has_rich_html } from "@/lib/html_sanitizer";
 import { use_preferences } from "@/contexts/preferences_context";
 import { scheduled_body_html } from "@/components/scheduled/scheduled_body_html";
+import { use_lockdown_held } from "@/hooks/use_lockdown_held";
 import { get_email_username } from "@/lib/utils";
 import { SandboxedEmailRenderer } from "@/components/email/sandboxed_email_renderer";
 import {
@@ -150,6 +151,8 @@ export function SplitScheduledViewer({
 }: SplitScheduledViewerProps): React.ReactElement {
   const { t } = use_i18n();
   const { preferences } = use_preferences();
+
+  use_lockdown_held();
   const { vault } = use_auth();
   const [show_cancel_confirm, set_show_cancel_confirm] = useState(false);
   const [is_cancelling, set_is_cancelling] = useState(false);

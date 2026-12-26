@@ -25,6 +25,7 @@ import { describe, expect, it } from "vitest";
 import {
   include_opened_message,
   keep_readable_bodies,
+  merge_loaded_thread,
 } from "./thread_message_merge";
 
 import { PGP_UNDECRYPTABLE_SENTINEL } from "@/utils/email_crypto";
@@ -273,5 +274,59 @@ describe("include_opened_message verdict pairing", () => {
 
     expect(sender_fields(merged)).toEqual(sender_fields(sealed_copy("m1")));
     expect(merged.e2e_sender_bound).toBe(true);
+  });
+});
+
+describe("envelope source of a merged message", () => {
+  const kept = { ...verified_copy("m1"), envelope_source: "envelope_b" };
+  const other = {
+    ...outer_copy("m1"),
+    is_external: false,
+    envelope_source: "envelope_a",
+  };
+  const merges = [
+    [
+      "a refresh",
+      (earlier, incoming) => keep_readable_bodies([earlier], [incoming]),
+    ],
+    [
+      "an opened message",
+      (earlier, incoming) => include_opened_message([incoming], earlier),
+    ],
+    [
+      "a loaded thread",
+      (earlier, incoming) =>
+        merge_loaded_thread([earlier], [incoming], earlier),
+    ],
+  ] as [
+    string,
+    (
+      earlier: DecryptedThreadMessage,
+      incoming: DecryptedThreadMessage,
+    ) => DecryptedThreadMessage[],
+  ][];
+
+  it.each(merges)("stays with the body that %s keeps", (_name, merge) => {
+    const [shown] = merge(kept, other);
+
+    expect(shown.body).toBe(SIGNED_TEXT);
+    expect(shown.envelope_source).toBe("envelope_b");
+  });
+
+  it.each(merges)("moves with the body that %s takes", (_name, merge) => {
+    const [shown] = merge(
+      { ...failed_copy("m1"), envelope_source: "envelope_b" },
+      other,
+    );
+
+    expect(shown.body).toBe("outer text");
+    expect(shown.envelope_source).toBe("envelope_a");
+  });
+
+  it.each(merges)("stays unknown when %s keeps such a body", (_name, merge) => {
+    const [shown] = merge(verified_copy("m1"), other);
+
+    expect(shown.body).toBe(SIGNED_TEXT);
+    expect(shown.envelope_source).toBeUndefined();
   });
 });

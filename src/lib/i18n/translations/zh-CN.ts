@@ -11645,6 +11645,7 @@ export const zh_CN = {
     vault_missing_key:
       "找不到读取此存储所需的设备密钥。要重新关联此设备，请退出并重新登录。您在服务器上的数据未发生变化。",
     wrong_folder_password: "文件夹密码不正确。请重试。文件夹仍处于锁定状态。",
+    folder_password_wait: "文件夹密码尝试次数过多。请等待 {{time}} 后重试。",
     wrong_external_account_password:
       "您的外部账户密码不匹配。请在“设置”中核对，然后重试。您已保存的连接未受影响。",
     decrypt_wrong_key:

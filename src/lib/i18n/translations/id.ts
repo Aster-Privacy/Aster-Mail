@@ -8768,6 +8768,8 @@ export const id: Translations = {
       "Kunci perangkat yang diperlukan untuk membaca penyimpanan ini tidak ditemukan. Untuk menghubungkan perangkat lagi, keluar lalu masuk kembali. Data di server tidak berubah.",
     wrong_folder_password:
       "Kata sandi folder salah. Coba lagi. Folder tetap terkunci.",
+    folder_password_wait:
+      "Terlalu banyak percobaan kata sandi folder. Tunggu {{time}}, lalu coba lagi.",
     wrong_external_account_password:
       "Kata sandi untuk akun eksternal Anda tidak cocok. Periksa di Pengaturan, lalu coba lagi. Koneksi tersimpan tidak berubah.",
     decrypt_wrong_key:

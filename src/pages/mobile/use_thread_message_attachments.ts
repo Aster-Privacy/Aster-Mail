@@ -59,6 +59,7 @@ export function to_thread_attachments(
   meta: CachedAttachmentMeta[],
   mail_item_id: string,
   fallback_filename: string,
+  envelope_source: string | undefined,
 ): MobileThreadAttachment[] {
   return listed_attachment_rows(meta, mail_item_id)
     .slice()
@@ -69,7 +70,9 @@ export function to_thread_attachments(
       content_type: item.content_type || "application/octet-stream",
       size: item.size_bytes,
       content_id: item.content_id,
-      ...(is_unverified_attachment(item) ? { is_unverified: true } : {}),
+      ...(is_unverified_attachment(item, envelope_source)
+        ? { is_unverified: true }
+        : {}),
     }));
 }
 
@@ -87,6 +90,7 @@ export function use_thread_message_attachments(
   body_html?: string,
   decrypted_content_tag?: string,
   is_own_message = false,
+  envelope_source?: string,
 ): MobileThreadAttachment[] {
   const keys_version = use_attachment_keys_version(mail_item_id);
   const shown_for_ref = useRef<string | null>(null);
@@ -96,7 +100,12 @@ export function use_thread_message_attachments(
       const listed = read_listed_meta(mail_item_id);
 
       return listed
-        ? to_thread_attachments(listed, mail_item_id, fallback_filename)
+        ? to_thread_attachments(
+            listed,
+            mail_item_id,
+            fallback_filename,
+            envelope_source,
+          )
         : [];
     },
   );
@@ -113,7 +122,12 @@ export function use_thread_message_attachments(
     const show = (listed: CachedAttachmentMeta[]): void => {
       shown_for_ref.current = mail_item_id;
       set_attachments(
-        to_thread_attachments(listed, mail_item_id, fallback_filename),
+        to_thread_attachments(
+          listed,
+          mail_item_id,
+          fallback_filename,
+          envelope_source,
+        ),
       );
     };
     const cached = get_cached_attachment_meta(mail_item_id);
@@ -146,7 +160,13 @@ export function use_thread_message_attachments(
     return () => {
       cancelled = true;
     };
-  }, [mail_item_id, enabled, fallback_filename, keys_version]);
+  }, [
+    mail_item_id,
+    enabled,
+    fallback_filename,
+    keys_version,
+    envelope_source,
+  ]);
 
   useEffect(
     () =>

@@ -20,7 +20,10 @@
 //
 import type { SentEncryptionScope } from "@/services/crypto/sent_encryption_evidence";
 
-import { has_sealed_attachment_manifest } from "@/services/crypto/inbound_attachment_keys";
+import {
+  has_sealed_attachment_manifest,
+  is_list_of_envelope,
+} from "@/services/crypto/inbound_attachment_keys";
 import { shows_end_to_end } from "@/services/crypto/sent_encryption_evidence";
 
 export type StoredAttachmentLabel = "outside" | "end_to_end" | "in_transit";
@@ -33,16 +36,19 @@ export interface StoredAttachmentEncryption {
 
 export function stored_attachment_encryption(options: {
   mail_item_id: string;
+  envelope_source: string | undefined;
   is_external: boolean;
   has_recipient_key?: boolean;
   is_received?: boolean;
   e2e_verified: boolean;
   sent_encryption_scope?: SentEncryptionScope;
 }): StoredAttachmentEncryption {
-  const files_e2e_verified =
-    options.e2e_verified &&
-    (options.sent_encryption_scope !== undefined ||
-      has_sealed_attachment_manifest(options.mail_item_id));
+  const files_belong_to_message = has_sealed_attachment_manifest(
+    options.mail_item_id,
+  )
+    ? is_list_of_envelope(options.mail_item_id, options.envelope_source)
+    : options.sent_encryption_scope !== undefined;
+  const files_e2e_verified = options.e2e_verified && files_belong_to_message;
   const files_outside_encrypted =
     options.e2e_verified && options.is_external && !files_e2e_verified;
   const end_to_end = shows_end_to_end({
@@ -50,7 +56,9 @@ export function stored_attachment_encryption(options: {
     has_recipient_key: options.has_recipient_key,
     is_received: options.is_received,
     e2e_verified: files_e2e_verified,
-    sent_encryption_scope: options.sent_encryption_scope,
+    sent_encryption_scope: files_belong_to_message
+      ? options.sent_encryption_scope
+      : undefined,
   });
 
   return {

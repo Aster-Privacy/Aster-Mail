@@ -118,6 +118,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { EmailImageViewer } from "@/components/email/email_image_viewer_modal";
 import { connection_store } from "@/services/routing/connection_store";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
+import { use_lockdown_held } from "@/hooks/use_lockdown_held";
 import { PageLoadingNotice } from "@/components/common/page_loading_notice";
 import { reveal_on_fonts_ready } from "@/components/email/reveal_on_fonts_ready";
 import { ignore_error } from "@/lib/ignore_error";
@@ -147,7 +148,7 @@ export function SandboxedEmailRenderer({
   class_name,
   is_plain_text = false,
   is_literal_plain_text,
-  load_remote_content = false,
+  load_remote_content: load_remote_requested = false,
   variant: _variant = "desktop",
   force_dark_mode = false,
   disable_auto_dark_mode = false,
@@ -197,6 +198,8 @@ export function SandboxedEmailRenderer({
   const raf_ref = useRef<number>(0);
   const reveal_cleanup_ref = useRef<(() => void) | null>(null);
   const has_fired_ready_ref = useRef(false);
+  const lockdown_held = use_lockdown_held();
+  const load_remote_content = load_remote_requested && !lockdown_held;
   const load_remote_ref = useRef(load_remote_content);
   const document_ready_cleanup_ref = useRef<(() => void) | null>(null);
   const remeasure_ref = useRef<(() => void) | null>(null);
@@ -559,7 +562,7 @@ export function SandboxedEmailRenderer({
 
     return m === "tor" || m === "tor_snowflake";
   })();
-  const is_lockdown_mode = is_any_lockdown_active();
+  const is_lockdown_mode = lockdown_held || is_any_lockdown_active();
   const document_base = (() => {
     if (is_tor_mode) {
       const onion = connection_store.get_api_onion_url();

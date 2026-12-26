@@ -1186,6 +1186,7 @@ export function ThreadMessageBlock(
           <AttachmentList
             decrypted_content_tag={message.decrypted_content_tag}
             e2e_verified={!!message.e2e_verified}
+            envelope_source={message.envelope_source}
             has_recipient_key={message.has_recipient_key}
             hint_attachment_count={message.attachments?.length ?? 0}
             inline_refs={inline_refs}

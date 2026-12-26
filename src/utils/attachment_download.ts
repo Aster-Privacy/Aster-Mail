@@ -87,6 +87,7 @@ export async function fetch_attachment_for_download(
 export async function download_attachment_by_id(
   attachment_id: string,
   mail_item_id: string,
+  envelope_source?: string,
 ): Promise<{ is_unverified: boolean }> {
   const attachment = await fetch_attachment_for_download(
     attachment_id,
@@ -110,5 +111,7 @@ export async function download_attachment_by_id(
 
   download_decrypted_attachment(data, meta.filename, meta.content_type);
 
-  return { is_unverified: is_unverified_attachment(attachment) };
+  return {
+    is_unverified: is_unverified_attachment(attachment, envelope_source),
+  };
 }

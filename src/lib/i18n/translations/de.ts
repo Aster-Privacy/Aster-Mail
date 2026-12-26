@@ -13378,6 +13378,8 @@ export const de = {
       "Der Geräteschlüssel zum Lesen dieses Speichers wurde nicht gefunden. Um dieses Gerät erneut zu verknüpfen, melden Sie sich ab und wieder an. Ihre Daten auf dem Server sind unverändert.",
     wrong_folder_password:
       "Falsches Ordnerpasswort. Versuchen Sie es erneut. Der Ordner bleibt gesperrt.",
+    folder_password_wait:
+      "Zu viele Versuche mit dem Ordnerpasswort. Warten Sie {{time}} und versuchen Sie es erneut.",
     wrong_external_account_password:
       "Das Passwort für Ihr externes Konto stimmte nicht. Prüfen Sie es in den Einstellungen und versuchen Sie es dann erneut. Ihre gespeicherte Verbindung bleibt unverändert.",
     decrypt_wrong_key:

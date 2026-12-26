@@ -186,3 +186,17 @@ describe("purge_all_local_data device recovery", () => {
     await expect(purge_all_local_data()).resolves.toBe(false);
   });
 });
+
+describe("account setting after a full sign-out", () => {
+  it("forgets every value and ends a running hold", async () => {
+    const { is_lockdown_held, lockdown_values, start_lockdown_hold } =
+      await import("@/services/lockdown_pending");
+
+    lockdown_values.set("user-1", false);
+    start_lockdown_hold("user-2");
+    await purge_all_local_data();
+
+    expect(lockdown_values.size).toBe(0);
+    expect(is_lockdown_held()).toBe(false);
+  });
+});

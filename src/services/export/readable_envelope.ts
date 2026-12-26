@@ -78,6 +78,7 @@ export async function readable_export_envelope(
   message_id: string,
   created_at?: string,
   origin?: MailOrigin,
+  source?: string,
 ): Promise<DecryptedEnvelope | null> {
   if (!needs_inner_decryption(envelope)) {
     settle_sealed_fields(
@@ -85,6 +86,7 @@ export async function readable_export_envelope(
       { subject: null, body: envelope.body_text ?? envelope.text_body ?? "" },
       false,
       message_id,
+      source,
     );
 
     return envelope;
@@ -111,6 +113,7 @@ export async function readable_export_envelope(
     undefined,
     created_at,
     origin,
+    source,
   );
 
   let text = processed.body_text ?? "";

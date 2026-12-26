@@ -12997,6 +12997,8 @@ export const tr = {
       "Bu depolama alanını okumak için gereken cihaz anahtarı bulunamadı. Bu cihazı yeniden bağlamak için oturumu kapatıp yeniden açın. Sunucudaki verileriniz değişmedi.",
     wrong_folder_password:
       "Klasör parolası yanlış. Tekrar deneyin. Klasör kilitli kalıyor.",
+    folder_password_wait:
+      "Çok fazla klasör parolası denemesi yapıldı. {{time}} bekleyin ve tekrar deneyin.",
     wrong_external_account_password:
       "Harici hesabınızın parolası eşleşmedi. Parolayı Ayarlar'da kontrol edip tekrar deneyin. Kayıtlı bağlantınız değişmedi.",
     decrypt_wrong_key:

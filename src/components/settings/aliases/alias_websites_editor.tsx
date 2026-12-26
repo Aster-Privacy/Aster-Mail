@@ -26,6 +26,7 @@ import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
+import { ExternalLinkButton } from "@/components/common/external_link_button";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
@@ -37,12 +38,6 @@ import { is_composing } from "@/utils/ime";
 
 function display_website(url: string): string {
   return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
-}
-
-function open_website(url: string) {
-  window.dispatchEvent(
-    new CustomEvent("aster-external-link", { detail: { url } }),
-  );
 }
 
 interface AliasWebsitesEditorProps {
@@ -205,19 +200,13 @@ export function AliasWebsitesEditor({
       {current.map((url) => (
         <span key={url} className={chip_class}>
           <GlobeAltIcon className="h-3 w-3 flex-shrink-0" />
-          <a
+          <ExternalLinkButton
             className="max-w-[180px] truncate hover:underline"
-            href={url}
-            rel="noopener noreferrer"
-            target="_blank"
             title={url}
-            onClick={(event) => {
-              event.preventDefault();
-              open_website(url);
-            }}
+            url={url}
           >
             {display_website(url)}
-          </a>
+          </ExternalLinkButton>
           <button
             aria-label={`${t("common.remove_alias_website")} ${display_website(url)}`}
             className="flex-shrink-0 opacity-60 hover:opacity-100"

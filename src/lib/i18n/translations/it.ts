@@ -13235,6 +13235,8 @@ export const it = {
       "Impossibile trovare la chiave del dispositivo necessaria per leggere questa memoria. Per collegare di nuovo questo dispositivo, esci e accedi di nuovo. I tuoi dati sul server non sono cambiati.",
     wrong_folder_password:
       "Password della cartella errata. Riprova. La cartella resta bloccata.",
+    folder_password_wait:
+      "Troppi tentativi con la password della cartella. Attendi {{time}} e riprova.",
     wrong_external_account_password:
       "La password del tuo account esterno non corrisponde. Controllala in Impostazioni, poi riprova. La connessione salvata non è cambiata.",
     decrypt_wrong_key:
