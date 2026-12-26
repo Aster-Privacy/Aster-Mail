@@ -1454,6 +1454,125 @@ describe("reply modal drafts around a send", () => {
         mocks.update_draft.mock.calls.every(([id]) => id === "draft_own"),
       ).toBe(true);
     });
+
+    const sender = (id: string, email: string) => ({
+      id,
+      email,
+      type: "alias",
+      is_enabled: true,
+    });
+
+    const addressed_props = (opened: UseReplyModalProps) => {
+      const props = late_props(opened);
+
+      Object.assign(props.existing_draft.content, {
+        to_recipients: ["carol@example.com"],
+        cc_recipients: ["dana@example.com"],
+        from_email: "other@astermail.org",
+        message_password: "swordfish",
+        message_expires_at: "2099-01-01T10:00:00.000Z",
+      });
+      mocks.sender_state.options = [
+        sender("alias_me", "me@astermail.org"),
+        sender("alias_other", "other@astermail.org"),
+      ];
+
+      return props;
+    };
+
+    it.each(["added", "typed"])(
+      "keeps recipients %s before it arrives and restores the rest",
+      async (change) => {
+        const opened = base_props({ reply_from_address: "me@astermail.org" });
+        const props = addressed_props(opened);
+
+        await render_hook(opened);
+        await act(async () => {
+          if (change === "added") {
+            latest!.dispatch_recipients({
+              type: "ADD",
+              field: "to",
+              email: "bob@example.com",
+            });
+          } else {
+            latest!.set_inputs((prev) => ({ ...prev, to: "bob@example.com" }));
+          }
+        });
+
+        const recipients = latest!.recipients;
+        const inputs = latest!.inputs;
+
+        await finish_loading(props);
+
+        expect(latest!.recipients).toEqual(recipients);
+        expect(latest!.inputs).toEqual(inputs);
+        expect(latest!.selected_sender?.email).toBe("me@astermail.org");
+        expect(latest!.draft_id).toBe("draft_late");
+        expect(latest!.attachments.map((file) => file.id)).toEqual(["file_1"]);
+        expect(latest!.expiry_password).toBe("swordfish");
+        expect(latest!.expires_at?.toISOString()).toBe(
+          "2099-01-01T10:00:00.000Z",
+        );
+      },
+    );
+
+    it("takes no recipients or sender from a draft it does not open", async () => {
+      const opened = base_props({ reply_from_address: "me@astermail.org" });
+      const props = addressed_props(opened);
+
+      await render_hook(opened);
+      await edit_subject("Dinner");
+      await advance(1_600);
+      await finish_loading(props);
+
+      expect(latest!.draft_id).toBe("draft_own");
+      expect(latest!.recipients).toEqual({
+        to: ["sam@example.com"],
+        cc: [],
+        bcc: [],
+      });
+      expect(latest!.selected_sender?.email).toBe("me@astermail.org");
+    });
+
+    it("gives an untouched reply the recipients and sender it saved", async () => {
+      const opened = base_props({ reply_from_address: "me@astermail.org" });
+      const props = addressed_props(opened);
+
+      await render_hook(opened);
+      await finish_loading(props);
+
+      expect(latest!.recipients).toEqual({
+        to: ["carol@example.com"],
+        cc: ["dana@example.com"],
+        bcc: ["archive@example.com"],
+      });
+      expect(latest!.selected_sender?.email).toBe("other@astermail.org");
+    });
+
+    it("keeps edited recipients when sender aliases finish loading", async () => {
+      const opened = base_props({
+        reply_all: true,
+        original_to: ["team@astermail.org", "dana@example.com"],
+      });
+
+      await render_hook(opened);
+      await act(async () => {
+        latest!.dispatch_recipients({
+          type: "ADD",
+          field: "to",
+          email: "bob@example.com",
+        });
+      });
+
+      const recipients = latest!.recipients;
+
+      mocks.sender_state.options = [
+        sender("alias_team", "team@astermail.org"),
+      ];
+      await render_hook({ ...opened });
+
+      expect(latest!.recipients).toEqual(recipients);
+    });
   });
 
   it("leaves the subject to the default when the user does not edit it", async () => {

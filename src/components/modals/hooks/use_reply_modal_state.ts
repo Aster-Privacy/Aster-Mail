@@ -271,16 +271,36 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   const [preferred_sender_id, set_preferred_sender_state] = useState<
     string | null
   >(() => get_preferred_sender_id());
-  const [recipients, dispatch_recipients] = useReducer(recipients_reducer, {
+  const [adopted_draft, set_adopted_draft] =
+    useState<UseReplyModalProps["existing_draft"]>(null);
+  const [recipients, apply_recipients] = useReducer(recipients_reducer, {
     to: [],
     cc: [],
     bcc: [],
   } as RecipientsState);
+  const recipients_edited_ref = useRef(false);
+  const dispatch_recipients = useCallback(
+    (action: Parameters<typeof recipients_reducer>[1]) => {
+      recipients_edited_ref.current = true;
+      apply_recipients(action);
+    },
+    [],
+  );
   const [inputs, set_inputs] = useState<InputsState>({
     to: "",
     cc: "",
     bcc: "",
   });
+  const inputs_ref = useRef(inputs);
+
+  inputs_ref.current = inputs;
+
+  const has_edited_recipients = useCallback(
+    () =>
+      recipients_edited_ref.current ||
+      Object.values(inputs_ref.current).some((value) => value.trim() !== ""),
+    [],
+  );
   const [show_cc, set_show_cc] = useState(false);
   const [show_bcc, set_show_bcc] = useState(false);
   const contacts = use_suggestion_contacts(is_open);
@@ -468,7 +488,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
   const resolved_sender = resolve_from_sender({
     options: sender_options,
-    draft_from: existing_draft?.content.from_email,
+    draft_from: adopted_draft?.content.from_email,
     thread_addresses: [
       reply_from_address,
       ...(original_to ?? []),
@@ -549,42 +569,46 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   );
 
   const seed_signature = `${seeded_recipients.to.join(",")}|${seeded_recipients.cc.join(",")}`;
+  const seed_source = `${original_email_id}|${reply_all}`;
   const seeded_signature_ref = useRef<string | null>(null);
+  const seeded_source_ref = useRef<string | null>(null);
   const draft_seeded_ref = useRef<string | null>(null);
 
   const draft_recipients = useMemo(() => {
     if (
-      !existing_draft ||
-      (existing_draft.reply_to_id &&
-        existing_draft.reply_to_id !== original_email_id)
+      !adopted_draft ||
+      (adopted_draft.reply_to_id &&
+        adopted_draft.reply_to_id !== original_email_id)
     ) {
       return null;
     }
 
-    const to = existing_draft.content.to_recipients ?? [];
+    const to = adopted_draft.content.to_recipients ?? [];
 
     if (to.length === 0) return null;
 
     return {
-      id: existing_draft.id,
+      id: adopted_draft.id,
       to,
-      cc: existing_draft.content.cc_recipients ?? [],
-      bcc: existing_draft.content.bcc_recipients ?? [],
+      cc: adopted_draft.content.cc_recipients ?? [],
+      bcc: adopted_draft.content.bcc_recipients ?? [],
     };
-  }, [existing_draft, original_email_id]);
+  }, [adopted_draft, original_email_id]);
 
   useEffect(() => {
     if (!is_open) {
       seeded_signature_ref.current = null;
+      seeded_source_ref.current = null;
       draft_seeded_ref.current = null;
+      set_adopted_draft(null);
 
       return;
     }
 
     const apply = (to: string[], cc: string[], bcc: string[]) => {
-      dispatch_recipients({ type: "SET", field: "to", emails: to });
-      dispatch_recipients({ type: "SET", field: "cc", emails: cc });
-      dispatch_recipients({ type: "SET", field: "bcc", emails: bcc });
+      apply_recipients({ type: "SET", field: "to", emails: to });
+      apply_recipients({ type: "SET", field: "cc", emails: cc });
+      apply_recipients({ type: "SET", field: "bcc", emails: bcc });
       set_inputs({ to: "", cc: "", bcc: "" });
       set_show_cc(cc.length > 0);
       set_show_bcc(bcc.length > 0);
@@ -594,6 +618,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       if (draft_seeded_ref.current === draft_recipients.id) return;
       draft_seeded_ref.current = draft_recipients.id;
       seeded_signature_ref.current = seed_signature;
+      seeded_source_ref.current = seed_source;
       apply(draft_recipients.to, draft_recipients.cc, draft_recipients.bcc);
 
       return;
@@ -602,8 +627,20 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     if (seeded_signature_ref.current === seed_signature) return;
 
     seeded_signature_ref.current = seed_signature;
+    if (seeded_source_ref.current === seed_source && has_edited_recipients()) {
+      return;
+    }
+
+    seeded_source_ref.current = seed_source;
     apply(seeded_recipients.to, seeded_recipients.cc, []);
-  }, [is_open, seed_signature, seeded_recipients, draft_recipients]);
+  }, [
+    is_open,
+    seed_signature,
+    seed_source,
+    seeded_recipients,
+    draft_recipients,
+    has_edited_recipients,
+  ]);
 
   const commit_pending_recipient_inputs = useCallback(() => {
     const pending_to = inputs.to.trim();
@@ -637,7 +674,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
           : merged,
       recipients,
     );
-  }, [inputs, recipients]);
+  }, [inputs, recipients, dispatch_recipients]);
 
   const select_sender = use_ghost_sender_binding(
     ghost_mode,
@@ -921,7 +958,11 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   );
 
   const restore_draft_record = useCallback(
-    (matching_draft: UseReplyModalProps["existing_draft"]) => {
+    (
+      matching_draft: UseReplyModalProps["existing_draft"],
+      keeps_addresses = false,
+    ) => {
+      set_adopted_draft(keeps_addresses ? null : (matching_draft ?? null));
       const restored_files = restore_draft_attachments(
         matching_draft?.content.attachments ?? [],
         strip_photos_ref.current,
@@ -999,6 +1040,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   useEffect(() => {
     content_initialized_ref.current = false;
     body_edited_ref.current = false;
+    recipients_edited_ref.current = false;
     reset_signature();
 
     if (!is_open) return;
@@ -1061,7 +1103,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
           current_draft_fields().draft_options?.force_pgp === true;
         const keeps_padlock = has_padlock();
 
-        restore_draft_record(matching_draft);
+        restore_draft_record(matching_draft, has_edited_recipients());
         if (keeps_padlock && !has_padlock()) toggle_pgp();
       }
 
@@ -1430,7 +1472,6 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
           return;
         }
 
-        draft_seeded_ref.current = result.data.id;
         set_draft_id(result.data.id);
         set_draft_version(result.data.version);
         last_saved_text.current = text;
