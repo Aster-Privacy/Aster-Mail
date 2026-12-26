@@ -49,6 +49,11 @@ import {
   ModalBody,
   ModalFooter,
 } from "@/components/ui/modal";
+import {
+  peek_view_cache,
+  use_cached_view,
+  use_remember_view,
+} from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { is_desktop } from "@/native/invoke_bridge";
 import {
@@ -85,13 +90,16 @@ interface ConfirmedRegistrationOptions {
 
 export function HardwareKeysSection() {
   const { t } = use_i18n();
-  const [keys, set_keys] = useState<HardwareKeyInfo[]>([]);
+  const cached_keys = use_cached_view<HardwareKeyInfo[]>("hardware_keys");
+  const [keys, set_keys] = useState<HardwareKeyInfo[]>(() => cached_keys ?? []);
   const [rename_available, set_rename_available] = useState(
     known_passkey_rename_available,
   );
-  const [is_loading, set_is_loading] = useState(true);
+  const [is_loading, set_is_loading] = useState(!cached_keys);
   const [is_registering, set_is_registering] = useState(false);
   const [load_failed, set_load_failed] = useState(false);
+
+  use_remember_view("hardware_keys", keys, !is_loading && !load_failed);
   const [show_add_modal, set_show_add_modal] = useState(false);
   const [key_name, set_key_name] = useState("");
   const [removing_key_id, set_removing_key_id] = useState<string | null>(null);
@@ -111,7 +119,9 @@ export function HardwareKeysSection() {
   }, []);
 
   const fetch_keys = useCallback(async (silent = false) => {
-    if (!silent) set_is_loading(true);
+    if (!silent) {
+      set_is_loading(peek_view_cache("hardware_keys") === undefined);
+    }
     const response = await list_hardware_keys();
 
     if (response.data) {

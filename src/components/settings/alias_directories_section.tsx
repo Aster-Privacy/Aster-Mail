@@ -57,6 +57,7 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { ignore_error } from "@/lib/ignore_error";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
+import { use_cached_view, use_remember_view } from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import {
@@ -90,10 +91,12 @@ export function AliasDirectoriesSection() {
     limits?.plan_code,
   );
   const locked = is_feature_locked("max_alias_directories");
+  const cached_directories =
+    use_cached_view<DecryptedAliasDirectory[]>("alias_directories");
   const [directories, set_directories] = useState<DecryptedAliasDirectory[]>(
-    [],
+    () => cached_directories ?? [],
   );
-  const [loading, set_loading] = useState(true);
+  const [loading, set_loading] = useState(!cached_directories);
   const [load_error, set_load_error] = useState(false);
   const [directory_key, set_directory_key] = useState("");
   const [domain, set_domain] = useState<string>(DIRECTORY_DOMAINS[0]);
@@ -118,7 +121,13 @@ export function AliasDirectoriesSection() {
   const turnstile_ref = useRef<TurnstileWidgetRef>(null);
   const turnstile_required = !!TURNSTILE_SITE_KEY;
 
-  const loaded_once_ref = useRef(false);
+  const loaded_once_ref = useRef(!!cached_directories);
+
+  use_remember_view(
+    "alias_directories",
+    directories,
+    loaded_once_ref.current && !loading && !load_error,
+  );
 
   const load = useCallback(async () => {
     if (!loaded_once_ref.current) set_loading(true);

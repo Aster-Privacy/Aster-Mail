@@ -39,6 +39,7 @@ import {
 } from "@aster/ui";
 
 import { safe_sender_name } from "@/lib/sender_trust_store";
+import { use_cached_view, use_remember_view } from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_shift_range_select } from "@/lib/use_shift_range_select";
 import { Input } from "@/components/ui/input";
@@ -66,12 +67,21 @@ import { SearchField } from "@/components/ui/search_field";
 
 export function AllowlistSection() {
   const { t } = use_i18n();
+  const cached_list =
+    use_cached_view<DecryptedAllowedSender[]>("allowed_senders");
   const [allowed_senders, set_allowed_senders] = useState<
     DecryptedAllowedSender[]
-  >([]);
+  >(() => cached_list ?? []);
   const [selected_ids, set_selected_ids] = useState<Set<string>>(new Set());
-  const [is_loading, set_is_loading] = useState(true);
+  const [is_loading, set_is_loading] = useState(!cached_list);
   const [load_error, set_load_error] = useState(false);
+
+  use_remember_view(
+    "allowed_senders",
+    allowed_senders,
+    !is_loading && !load_error,
+  );
+
   const [is_removing, set_is_removing] = useState(false);
   const [search_query, set_search_query] = useState("");
   const [show_add_form, set_show_add_form] = useState(false);

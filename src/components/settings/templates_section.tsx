@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { PlusIcon } from "@heroicons/react/16/solid";
 import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
@@ -48,6 +48,7 @@ import {
   ModalBody,
   ModalFooter,
 } from "@/components/ui/modal";
+import { use_cached_view, use_remember_view } from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_templates } from "@/contexts/templates_context";
 import {
@@ -86,10 +87,18 @@ const initial_editor_state: EditorState = {
 export function TemplatesSection() {
   const { t } = use_i18n();
   const { reload_templates: reload_context_templates } = use_templates();
-  const [templates, set_templates] = useState<DecryptedTemplate[]>([]);
-  const [is_initial_load, set_is_initial_load] = useState(true);
+  const cached_templates = use_cached_view<{
+    templates: DecryptedTemplate[];
+    has_unreadable: boolean;
+  }>("templates");
+  const [templates, set_templates] = useState<DecryptedTemplate[]>(
+    () => cached_templates?.templates ?? [],
+  );
+  const [is_initial_load, set_is_initial_load] = useState(!cached_templates);
   const [error, set_error] = useState<string | null>(null);
-  const [has_unreadable, set_has_unreadable] = useState(false);
+  const [has_unreadable, set_has_unreadable] = useState(
+    () => cached_templates?.has_unreadable ?? false,
+  );
   const [editor, set_editor] = useState<EditorState>(initial_editor_state);
   const [deleting_id, set_deleting_id] = useState<string | null>(null);
   const [confirm_discard_open, set_confirm_discard_open] = useState(false);
@@ -99,6 +108,17 @@ export function TemplatesSection() {
   );
   const [load_failed, set_load_failed] = useState(false);
   const [editor_error, set_editor_error] = useState<string | null>(null);
+
+  const templates_snapshot = useMemo(
+    () => ({ templates, has_unreadable }),
+    [templates, has_unreadable],
+  );
+
+  use_remember_view(
+    "templates",
+    templates_snapshot,
+    !is_initial_load && !load_failed,
+  );
 
   const load_templates = useCallback(async () => {
     set_error(null);

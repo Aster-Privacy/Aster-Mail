@@ -160,6 +160,8 @@ vi.mock("@/services/api/retention_policies", () => h.api);
 
 import { FolderRetentionSection } from "./folder_retention_section";
 
+import { set_view_cache_owner } from "@/lib/view_cache";
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -388,5 +390,22 @@ describe("FolderRetentionSection", () => {
     expect(h.api.update_retention_policy).toHaveBeenCalledWith("p1", {
       enabled: false,
     });
+  });
+});
+
+describe("FolderRetentionSection reopening", () => {
+  afterEach(() => set_view_cache_owner(null));
+
+  it("shows the last loaded policies while it refreshes", async () => {
+    set_view_cache_owner("account");
+    await render();
+    const loaded = container.textContent;
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    h.api.list_retention_policies.mockReturnValue(new Promise(() => {}));
+    act(() => root.render(<FolderRetentionSection />));
+
+    expect(container.textContent).toBe(loaded);
   });
 });

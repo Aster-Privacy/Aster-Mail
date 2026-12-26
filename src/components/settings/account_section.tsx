@@ -22,7 +22,7 @@ import type { Badge, BadgePreferences } from "@/services/api/user";
 import type { StepUpCredentials } from "@/services/api/step_up";
 import type { RecoveryEmailData } from "@/services/api/recovery_email";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   CameraIcon,
   CheckCircleIcon,
@@ -78,6 +78,7 @@ import {
   format_month_amount,
 } from "@/lib/inactivity_policy";
 import { show_toast } from "@/components/toast/simple_toast";
+import { use_cached_view, use_remember_view } from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -276,8 +277,16 @@ export function AccountSection({ on_go_to_inbox }: AccountSectionProps = {}) {
   const color_saving_ref = useRef(false);
   const [name, set_name] = useState(user?.display_name || user?.username || "");
   const [saving_name, set_saving_name] = useState(false);
-  const [recovery, set_recovery] =
-    useState<RecoveryEmailData>(EMPTY_RECOVERY_EMAIL);
+  const cached_account = use_cached_view<{
+    badges: Badge[];
+    badge_prefs: BadgePreferences | null;
+    inactivity_window: number;
+    recovery: RecoveryEmailData;
+    address_eligibility: PrimaryAddressEligibility | null;
+  }>("account_section");
+  const [recovery, set_recovery] = useState<RecoveryEmailData>(
+    () => cached_account?.recovery ?? EMPTY_RECOVERY_EMAIL,
+  );
   const [show_modal, set_show_modal] = useState(false);
   const [pending, set_pending] = useState(false);
   const [resending, set_resending] = useState(false);
@@ -291,19 +300,42 @@ export function AccountSection({ on_go_to_inbox }: AccountSectionProps = {}) {
   const [pending_inactivity_months, set_pending_inactivity_months] = useState<
     number | null
   >(null);
-  const [inactivity_window, set_inactivity_window] = useState(24);
-  const [saving_inactivity, set_saving_inactivity] = useState(false);
-  const [badges, set_badges] = useState<Badge[]>([]);
-  const [badge_prefs, set_badge_prefs] = useState<BadgePreferences | null>(
-    null,
+  const [inactivity_window, set_inactivity_window] = useState(
+    () => cached_account?.inactivity_window ?? 24,
   );
-  const [is_initial_load, set_is_initial_load] = useState(true);
+  const [saving_inactivity, set_saving_inactivity] = useState(false);
+  const [badges, set_badges] = useState<Badge[]>(
+    () => cached_account?.badges ?? [],
+  );
+  const [badge_prefs, set_badge_prefs] = useState<BadgePreferences | null>(
+    () => cached_account?.badge_prefs ?? null,
+  );
+  const [is_initial_load, set_is_initial_load] = useState(!cached_account);
   const [load_failed, set_load_failed] = useState(false);
   const [address_eligibility, set_address_eligibility] =
-    useState<PrimaryAddressEligibility | null>(null);
+    useState<PrimaryAddressEligibility | null>(
+      () => cached_account?.address_eligibility ?? null,
+    );
   const [show_address_change, set_show_address_change] = useState(false);
   const [address_eligibility_failed, set_address_eligibility_failed] =
     useState(false);
+
+  const account_snapshot = useMemo(
+    () => ({
+      badges,
+      badge_prefs,
+      inactivity_window,
+      recovery,
+      address_eligibility,
+    }),
+    [badges, badge_prefs, inactivity_window, recovery, address_eligibility],
+  );
+
+  use_remember_view(
+    "account_section",
+    account_snapshot,
+    !is_initial_load && !load_failed,
+  );
 
   const inactivity_window_info_description = (() => {
     const [first, second, final] =
@@ -869,9 +901,7 @@ export function AccountSection({ on_go_to_inbox }: AccountSectionProps = {}) {
                     className={
                       address_plan_locked ? "text-txt-muted" : undefined
                     }
-                    disabled={
-                      !address_change_open && !address_plan_locked
-                    }
+                    disabled={!address_change_open && !address_plan_locked}
                     onClick={() => {
                       if (address_plan_locked) {
                         show_plan_limit_upgrade({

@@ -33,6 +33,7 @@ import {
 import { CalendarBillingReturn } from "@/components/calendar_billing_return";
 import { AnimatePresence } from "framer-motion";
 
+import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import { use_auth } from "@/contexts/auth_context";
 import { use_background_subscription_scan } from "@/hooks/use_background_subscription_scan";
 import { use_account_data_conversion } from "@/hooks/use_account_data_conversion";
@@ -74,6 +75,7 @@ import { UndoSendPreviewModal } from "@/components/toast/undo_send_preview_modal
 import { Family2faDialog } from "@/components/common/family_2fa_dialog";
 import { BillingAlertBanner } from "@/components/common/billing_alert_banner";
 import { ExternalAccountHealthBanner } from "@/components/common/external_account_health_banner";
+import { set_view_cache_owner } from "@/lib/view_cache";
 import { ConnectionFallbackNotice } from "@/components/common/connection_fallback_notice";
 import { LockedDataBanner } from "@/components/common/locked_data_banner";
 import { CheckoutReturnHandler } from "@/components/common/checkout_return_handler";
@@ -187,6 +189,17 @@ const ExternalRedirect = ({ url }: { url: string }) => {
 const NotFoundPage = lazy_with_retry(() => import("@/pages/not_found"));
 
 function MobileLoader() {
+  const skeleton_visible = use_delayed_flag(true);
+
+  if (!skeleton_visible) {
+    return (
+      <div
+        aria-busy="true"
+        className="h-screen w-full bg-[var(--bg-primary)]"
+      />
+    );
+  }
+
   return (
     <div className="flex h-screen w-full flex-col bg-[var(--bg-primary)]">
       <div className="flex items-center gap-3 px-4 pt-[env(safe-area-inset-top)] pb-2">
@@ -215,14 +228,20 @@ function MobileProtectedRoute({
   children: React.ReactNode;
   returns_after_sign_in?: boolean;
 }) {
-  const { is_authenticated, is_loading, is_completing_registration } =
-    use_auth();
+  const {
+    current_account_id,
+    is_authenticated,
+    is_loading,
+    is_completing_registration,
+  } = use_auth();
   const location = useLocation();
   const suspension_state = use_suspension_state();
 
   if (is_loading) {
     return null;
   }
+
+  set_view_cache_owner(is_authenticated ? current_account_id : null);
 
   if (!is_authenticated && !is_completing_registration) {
     if (returns_after_sign_in) {

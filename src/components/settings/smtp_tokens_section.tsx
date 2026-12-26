@@ -35,6 +35,11 @@ import {
   IslandSection,
 } from "@aster/ui";
 
+import {
+  peek_view_cache,
+  use_cached_view,
+  use_remember_view,
+} from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import {
@@ -78,9 +83,16 @@ export function SmtpTokensSection() {
     load_failed: addresses_load_failed,
     reload: reload_addresses,
   } = use_verified_domain_addresses();
-  const [tokens, set_tokens] = useState<SmtpToken[]>([]);
-  const [tokens_loading, set_tokens_loading] = useState(true);
+  const cached_tokens = use_cached_view<SmtpToken[]>("smtp_tokens");
+  const [tokens, set_tokens] = useState<SmtpToken[]>(() => cached_tokens ?? []);
+  const [tokens_loading, set_tokens_loading] = useState(!cached_tokens);
   const [tokens_load_failed, set_tokens_load_failed] = useState(false);
+
+  use_remember_view(
+    "smtp_tokens",
+    tokens,
+    !tokens_loading && !tokens_load_failed,
+  );
   const [revoking_id, set_revoking_id] = useState<string | null>(null);
   const [confirm_revoke_id, set_confirm_revoke_id] = useState<string | null>(
     null,
@@ -90,7 +102,7 @@ export function SmtpTokensSection() {
   const [rename_id, set_rename_id] = useState<string | null>(null);
 
   const load_tokens = useCallback(async () => {
-    set_tokens_loading(true);
+    set_tokens_loading(peek_view_cache("smtp_tokens") === undefined);
     try {
       const res = await list_smtp_tokens();
 

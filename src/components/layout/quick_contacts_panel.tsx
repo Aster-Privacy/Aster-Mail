@@ -70,6 +70,7 @@ import { EncryptionInfoDropdown } from "@/components/common/encryption_info_drop
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { OpenFullIcon } from "@/components/common/open_full_icon";
 import { show_toast } from "@/components/toast/simple_toast";
+import { use_cached_view, use_remember_view } from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_contact_groups } from "@/hooks/use_contact_groups";
 import { app_locale } from "@/utils/date_format";
@@ -285,8 +286,11 @@ export function QuickContactsPanel({
   const { t } = use_i18n();
   const { has_keys } = use_auth();
   const navigate = useNavigate();
-  const [contacts, set_contacts] = useState<DecryptedContact[]>([]);
-  const [is_loading, set_is_loading] = useState(true);
+  const cached_contacts = use_cached_view<DecryptedContact[]>("quick_contacts");
+  const [contacts, set_contacts] = useState<DecryptedContact[]>(
+    () => cached_contacts ?? [],
+  );
+  const [is_loading, set_is_loading] = useState(!cached_contacts);
   const [error, set_error] = useState<string | null>(null);
   const [query, set_query] = useState("");
   const [is_editor_open, set_is_editor_open] = useState(false);
@@ -325,7 +329,7 @@ export function QuickContactsPanel({
   const panel_ref = useRef<HTMLElement>(null);
   const scroll_ref = useRef<HTMLDivElement>(null);
   const [sentinel, set_sentinel] = useState<HTMLDivElement | null>(null);
-  const has_loaded_once = useRef(false);
+  const has_loaded_once = useRef(!!cached_contacts);
   const is_loading_ref = useRef(false);
   const loaded_at_ref = useRef(0);
   const load_seq_ref = useRef(0);
@@ -401,6 +405,12 @@ export function QuickContactsPanel({
       }
     },
     [has_keys, t],
+  );
+
+  use_remember_view(
+    "quick_contacts",
+    contacts,
+    has_loaded_once.current && !is_loading && !error,
   );
 
   useEffect(() => {
