@@ -28,6 +28,7 @@ const h = vi.hoisted(() => ({
   signed: true,
   pin_status: "first" as "ok" | "first" | "changed",
   key_lookup_fails: false,
+  entry_history_fails: false,
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -105,8 +106,12 @@ vi.mock("@/services/crypto/ratchet_prekey_bundle", () => ({
   ),
   fetch_prekey_bundle: vi.fn(async () => null),
   fetch_published_identity_history: vi.fn(
-    async (_username: string, _address: string, address_scoped?: boolean) =>
-      address_scoped
+    async (_username: string, _address: string, address_scoped?: boolean) => {
+      if (address_scoped && h.entry_history_fails) {
+        throw new Error("unavailable");
+      }
+
+      return address_scoped
         ? {
             address_scoped: true,
             identity_keys: [h.scoped_key],
@@ -129,7 +134,8 @@ vi.mock("@/services/crypto/ratchet_prekey_bundle", () => ({
               },
             ],
             history_complete: true,
-          },
+          };
+    },
   ),
 }));
 
@@ -156,6 +162,7 @@ describe.each([true, false])(
       h.signed = true;
       h.pin_status = "first";
       h.key_lookup_fails = false;
+      h.entry_history_fails = false;
       clear_sender_identity_authentication_cache();
     });
 
@@ -201,15 +208,27 @@ describe.each([true, false])(
       );
     });
 
-    it("lists no entry key when the entry belongs to a key other than the saved one", async () => {
+    it("leaves an entry signed by a key other than the saved one unverified and unpublished", async () => {
       h.valid = true;
       h.pin_status = "changed";
 
       expect(await sender_key_standing(SENDER, SCOPED_KEY, SENT_AT)).toBe(
-        "unlisted",
+        "unavailable",
       );
       expect(await is_sender_identity_published(SENDER, SCOPED_KEY)).toBe(
         false,
+      );
+    });
+
+    it("keeps the entry key current and other keys unfinished when the entry history lookup fails", async () => {
+      h.valid = true;
+      h.entry_history_fails = true;
+
+      expect(await sender_key_standing(SENDER, SCOPED_KEY, SENT_AT)).toBe(
+        "current",
+      );
+      expect(await sender_key_standing(SENDER, OTHER_KEY, SENT_AT)).toBe(
+        "unavailable",
       );
     });
 

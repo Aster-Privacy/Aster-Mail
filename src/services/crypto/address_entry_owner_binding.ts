@@ -236,14 +236,12 @@ export async function owned_entry_keys(
 ): Promise<OwnedEntryKeys> {
   const standing = await entry_owner_standing(pin_id, username, entry);
 
-  if (standing === "replaced") return { current: null, entries: [] };
-
   const current = entry.kem_identity_key;
   const listed_keys = listed.flatMap(({ kem_identity_key }) =>
     kem_identity_key ? [kem_identity_key] : [],
   );
 
-  if (standing === "unbound") {
+  if (standing !== "bound") {
     return { current: null, entries: [], unproven: [current, ...listed_keys] };
   }
 

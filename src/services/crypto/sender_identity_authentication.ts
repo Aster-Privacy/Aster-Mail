@@ -253,19 +253,18 @@ async function resolve_address_entry_keys(
           username,
           peer,
           true,
-        ).catch(() => null);
+        ).catch(() => undefined);
         const listed = history?.address_scoped === true ? history.entries : [];
+        const keys = await owned_entry_keys(
+          peer,
+          username,
+          entry,
+          endorsers,
+          listed,
+        );
+        const failed = history === undefined;
 
-        return {
-          value: await owned_entry_keys(
-            peer,
-            username,
-            entry,
-            endorsers,
-            listed,
-          ),
-          failed: false,
-        };
+        return { value: { ...keys, failed }, failed };
       } catch {
         return { value: { ...none, failed: true }, failed: true };
       }

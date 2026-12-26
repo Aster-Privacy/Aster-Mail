@@ -270,6 +270,7 @@ import {
 import {
   clear_ratchet_verification_status,
   get_message_sender_identity,
+  get_peer_identity_event,
   is_trusted_ratchet_plaintext,
   is_unconfirmed_sender_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
@@ -1667,18 +1668,105 @@ describe("mail after a sender moves to a new primary address", () => {
       );
     });
 
-    it("shows a mismatch when another account key signs the entry of a saved account", async () => {
-      await as_reader(() => check_owner_key_pin(NEW_EMAIL, mover.public_key));
+    async function save_mover_then_serve_other(): Promise<void> {
+      await as_reader(async () => {
+        expect(await check_owner_key_pin(NEW_EMAIL, mover.public_key)).toBe(
+          "first",
+        );
+        expect(
+          await check_and_pin_identity(
+            NEW_EMAIL,
+            entry_identity.identity_public,
+          ),
+        ).toBe("first");
+      });
       serve_account_owner(NEW_EMAIL, other);
+    }
+
+    it("opens mail as unverified with a key change notice when a new account key signs the entry of a saved account", async () => {
+      await save_mover_then_serve_other();
       await serve_bound_entry(NEW_EMAIL, other.vault);
       forget_lookups();
 
+      const envelope = await send_from_other("first");
+
+      expect(await read_from_new(envelope, "m-1")).toBe("first");
+      expect(get_message_sender_identity("m-1")).toBe("unverified");
+      expect(get_peer_identity_event(NEW_EMAIL)?.event).toBe("rotated");
       expect(await check_new_sender(other_identity.identity_public)).toBe(
-        "mismatch",
+        "unverified",
       );
       expect(await has_received_from_new(other_identity.identity_public)).toBe(
         false,
       );
+      expect(await session_key()).toBeNull();
+    });
+
+    it("verifies the new key of a saved account right after the reader trusts it", async () => {
+      await save_mover_then_serve_other();
+      await serve_bound_entry(NEW_EMAIL, other.vault);
+      forget_lookups();
+
+      const key = other_identity.identity_public;
+
+      await read_from_new(await send_from_other("first"), "m-1");
+      expect(
+        await as_reader(() =>
+          trust_recipient_keys(
+            NEW_EMAIL,
+            key,
+            other.public_key,
+            null,
+            true,
+            true,
+          ),
+        ),
+      ).toBe("trusted");
+
+      expect(get_peer_identity_event(NEW_EMAIL)).toBeNull();
+      expect(await check_new_sender(key)).toBe("verified");
+
+      sender_store.clear();
+
+      const restarted = await send_from_other("second");
+
+      expect(await read_from_new(restarted, "m-2")).toBe("second");
+      expect(get_message_sender_identity("m-2")).toBe("verified");
+      expect(await session_key()).toBe(key);
+    });
+
+    it("never saves the key of an unsigned entry served with a new account key", async () => {
+      await save_mover_then_serve_other();
+      serve_entry(NEW_EMAIL, other.vault);
+      forget_lookups();
+
+      const saved = await as_reader(() =>
+        lookup_identity_pin_record(NEW_EMAIL),
+      );
+      const messages = [
+        await send_from_other("first"),
+        await send_from_other("second", false),
+      ];
+
+      for (const [index, envelope] of messages.entries()) {
+        await read_from_new(envelope, `m-${index}`);
+        forget_lookups();
+        expect(await check_new_sender(other_identity.identity_public)).toBe(
+          "unverified",
+        );
+        expect(get_message_sender_identity(`m-${index}`)).not.toBe("verified");
+        expect(get_message_sender_identity(`m-${index}`)).not.toBe(
+          "first_contact",
+        );
+      }
+
+      expect(await has_received_from_new(other_identity.identity_public)).toBe(
+        false,
+      );
+      expect(await session_key()).toBeNull();
+      expect(
+        await as_reader(() => lookup_identity_pin_record(NEW_EMAIL)),
+      ).toEqual(saved);
     });
 
     it("keeps opening mail from an unsigned entry in one session and in a new one", async () => {

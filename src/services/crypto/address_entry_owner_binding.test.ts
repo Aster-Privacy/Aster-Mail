@@ -334,7 +334,11 @@ describe("address entry owner binding", () => {
       );
       expect(
         await owned_entry_keys(ADDRESS, "shop", entry, [], LISTED),
-      ).toEqual({ current: null, entries: [] });
+      ).toEqual({
+        current: null,
+        entries: [],
+        unproven: [ENTRY.kem_identity_key, ENTRY.kem_identity_key, OLD_KEY],
+      });
     });
 
     it("reports a failed key lookup instead of calling the entry unbound", async () => {
