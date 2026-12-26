@@ -24,6 +24,7 @@ import { clear_account_scoped_caches } from "./auth_helpers";
 import { lock_all_folders } from "@/hooks/use_protected_folder";
 import { clear_handoff_grants } from "@/lib/session_handoff/session_handoff_grant";
 import { clear_escrow_miss_cache } from "@/services/crypto/message_escrow";
+import { forget_imported_attachment_probe } from "@/services/imported_probe_memory";
 import { clear_translation_cache } from "@/services/translation/translation_cache";
 import { clear_detection_cache } from "@/services/translation/language_detect";
 import { release_engines } from "@/services/translation/engine_registry";
@@ -36,6 +37,8 @@ import { clear_remote_image_cache } from "@/lib/remote_image_cache";
 import { delete_account_storage } from "@/services/crypto/storage_key_names";
 import { forget_external_account_problems } from "@/stores/external_account_health_store";
 import { reset_screener_store } from "@/stores/screener_store";
+import { safe_local_remove } from "@/lib/safe_storage";
+import { forget_lockdown_values } from "@/services/lockdown_pending";
 import { clear_desktop_notifications } from "@/services/notification_service";
 
 function run_clearer(clear: () => void): void {
@@ -59,6 +62,7 @@ export async function clear_signed_out_account_caches(
 
   run_clearer(() => lock_all_folders());
   run_clearer(() => clear_escrow_miss_cache());
+  run_clearer(() => forget_imported_attachment_probe(account_id));
   run_clearer(() => clear_billing_cache());
   run_clearer(() => clear_family_cache());
   run_clearer(() => clear_translation_cache());
@@ -70,6 +74,8 @@ export async function clear_signed_out_account_caches(
   run_clearer(() => void clear_desktop_notifications());
 
   if (account_id) {
+    safe_local_remove(`aster:lockdown:${account_id}`);
+    forget_lockdown_values(account_id);
     await delete_account_storage(account_id, {
       erase_contact_keys: options.erase_contact_keys,
     }).catch((caught) => {

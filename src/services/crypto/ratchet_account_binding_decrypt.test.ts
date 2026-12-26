@@ -308,9 +308,9 @@ import {
 } from "@/services/crypto/ratchet_manager";
 import {
   AmbiguousRatchetMessageError,
-  has_case_duplicates,
   sender_account_binding,
 } from "@/services/crypto/ratchet_decrypt";
+import { has_case_duplicates } from "@/services/crypto/ratchet_recipient_data";
 import { opening_sets_floor } from "@/services/crypto/ratchet_opening_verdict";
 import { DoubleRatchet } from "@/services/crypto/double_ratchet";
 import {

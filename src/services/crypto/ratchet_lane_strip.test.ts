@@ -53,7 +53,11 @@ import {
   without_recovery_lanes,
 } from "./ratchet_lane_strip";
 
-const BINDING = { sender: "a@astermail.org", conversation_id: "c" };
+const BINDING = {
+  sender: "a@astermail.org",
+  conversation_id: "c",
+  owner_id: null,
+};
 
 function envelope(recovery: boolean): string {
   return JSON.stringify({

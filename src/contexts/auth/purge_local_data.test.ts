@@ -113,7 +113,33 @@ vi.mock(
 vi.mock("@/services/calendar/sync_engine", () => stub_module());
 vi.mock("@/services/calendar/sync_store", () => stub_module());
 
+const imported = vi.hoisted(() => ({
+  answer: true as boolean | "partial" | null,
+}));
+
+vi.mock("@/services/imported_attachment_meta", () => ({
+  imported_attachments_locked: async () => imported.answer,
+}));
+vi.mock("@/services/account_data_conversion", () => ({
+  recover_sent_mail_with_password: async () => null,
+}));
+vi.mock("@/services/sent_mail_reseal", () => ({
+  locked_after_reseal: () => 0,
+  reencrypt_all_sent_mail: async () => null,
+}));
+vi.mock("@/services/crypto/restore_inactive_keys", () => ({
+  vault_keys_need_previous_password: async () => false,
+}));
+vi.mock("@/services/crypto/vault_key_recovery", () => ({
+  recover_storage_keys_from_history: async () => null,
+}));
+vi.mock("@/services/crypto/secure_memory", () => ({
+  zero_uint8_array: () => undefined,
+}));
+
 import { purge_all_local_data } from "./purge_local_data";
+
+import { imported_attachments_need_recovery } from "@/services/locked_data";
 
 describe("purge_all_local_data device recovery", () => {
   beforeEach(() => {
@@ -128,6 +154,18 @@ describe("purge_all_local_data device recovery", () => {
     await purge_all_local_data();
 
     expect(forget_held_sync_floors).toHaveBeenCalledTimes(1);
+  });
+
+  it("forgets every imported attachment check on sign-out", async () => {
+    imported.answer = true;
+    await imported_attachments_need_recovery("account-1");
+    await imported_attachments_need_recovery("account-2");
+    imported.answer = "partial";
+
+    await purge_all_local_data();
+
+    expect(await imported_attachments_need_recovery("account-1")).toBe(false);
+    expect(await imported_attachments_need_recovery("account-2")).toBe(false);
   });
 
   it("forgets a pending Aster Guard rescue on sign-out", async () => {
@@ -171,5 +209,19 @@ describe("purge_all_local_data device recovery", () => {
     delete_device_recovery_database.mockRejectedValueOnce(new Error("locked"));
 
     await expect(purge_all_local_data()).resolves.toBe(false);
+  });
+});
+
+describe("account setting after a full sign-out", () => {
+  it("forgets every value and ends a running hold", async () => {
+    const { is_lockdown_held, lockdown_values, start_lockdown_hold } =
+      await import("@/services/lockdown_pending");
+
+    lockdown_values.set("user-1", false);
+    start_lockdown_hold("user-2");
+    await purge_all_local_data();
+
+    expect(lockdown_values.size).toBe(0);
+    expect(is_lockdown_held()).toBe(false);
   });
 });

@@ -97,6 +97,14 @@ vi.mock("@/components/guard/use_guard_step_up", () => ({
   }),
 }));
 
+vi.mock("@/components/settings/step_up_modal", () => ({
+  StepUpModal: () => null,
+}));
+
+vi.mock("@/services/api/step_up", () => ({
+  STEP_UP_REQUIRED_CODE: "STEP_UP_REQUIRED",
+}));
+
 vi.mock("@/services/guard/device_code_approval", () => ({
   guard_device_code_action: h.guard,
 }));

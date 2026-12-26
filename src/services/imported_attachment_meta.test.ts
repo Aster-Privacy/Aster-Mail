@@ -373,10 +373,38 @@ describe("imported attachment details", () => {
       },
     });
 
-    expect(await imported_attachments_locked(encode("pw"), envelope_checks)).toBe(
-      false,
-    );
+    expect(
+      await imported_attachments_locked(encode("pw"), envelope_checks),
+    ).toBe("partial");
     expect(envelope_checks).toHaveBeenCalledTimes(20);
+  });
+
+  it("does not report a clear state when rows remain after the row limit", async () => {
+    const page = (next_cursor: string | null) => ({
+      data: {
+        attachments: Array.from({ length: 100 }, (_, index) =>
+          row(`a${index}`, sealed_with("pw")),
+        ),
+        next_cursor,
+      },
+    });
+
+    list_imported_password_meta
+      .mockResolvedValueOnce(page("p1"))
+      .mockResolvedValueOnce(page("p2"));
+
+    expect(
+      await imported_attachments_locked(encode("pw"), no_envelope_key),
+    ).toBe("partial");
+    expect(list_imported_password_meta).toHaveBeenCalledTimes(2);
+
+    list_imported_password_meta
+      .mockResolvedValueOnce(page("p1"))
+      .mockResolvedValueOnce(page(null));
+
+    expect(
+      await imported_attachments_locked(encode("pw"), no_envelope_key),
+    ).toBe(false);
   });
 
   it("ignores details the server sealed during an import", async () => {

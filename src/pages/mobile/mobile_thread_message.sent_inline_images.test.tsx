@@ -44,6 +44,7 @@ vi.mock(
   async (import_original) => ({
     ...(await import_original<Record<string, unknown>>()),
     has_sealed_attachment_manifest: () => sealed.manifest,
+    is_list_of_envelope: () => sealed.manifest,
   }),
 );
 

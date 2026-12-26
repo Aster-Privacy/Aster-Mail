@@ -107,9 +107,14 @@ vi.mock("@/services/hub_linked_login", () => ({
 vi.mock("@/native/desktop_device_auth", () => ({ is_tauri: () => false }));
 
 const { use_sign_in_page } = await import("./use_sign_in_page");
+const { MAIL_EVENTS } = await import("@/hooks/mail_events");
 const { perform_passkey_login } = await import("@/services/api/passkeys");
 const { seal_passphrase_with_prf } =
   await import("@/services/crypto/passkey_prf_wrap");
+
+const auth_ready = vi.fn();
+
+window.addEventListener(MAIL_EVENTS.AUTH_READY, auth_ready);
 
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
@@ -182,6 +187,7 @@ describe("opening the mailbox with a passkey", () => {
   beforeEach(async () => {
     h.login.mockClear();
     h.add_account.mockClear();
+    auth_ready.mockClear();
     h.is_adding_account = false;
     h.stored_passphrase = null;
     h.vault_passphrase = PASSPHRASE;
@@ -202,7 +208,10 @@ describe("opening the mailbox with a passkey", () => {
     });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    const signed_in =
+      h.login.mock.calls.length + h.add_account.mock.calls.length > 0;
+
     act(() => root?.unmount());
     container?.remove();
     root = null;
@@ -212,6 +221,11 @@ describe("opening the mailbox with a passkey", () => {
       Object.defineProperty(navigator, "credentials", original_credentials);
     } else {
       Reflect.deleteProperty(navigator, "credentials");
+    }
+    if (signed_in) {
+      await vi.waitFor(() => expect(auth_ready).toHaveBeenCalledTimes(1), {
+        timeout: 5000,
+      });
     }
   });
 

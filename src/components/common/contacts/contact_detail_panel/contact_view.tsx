@@ -52,6 +52,7 @@ import {
 } from "./helpers";
 
 import { ExpandableName } from "@/components/common/contacts/contact_detail_panel/expandable_name";
+import { ExternalLinkButton } from "@/components/common/external_link_button";
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
 import { SafetyNumberSection } from "@/components/common/safety_number/safety_number_section";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -325,19 +326,18 @@ export function ContactView({
                   {row.lines.map((line) => (
                     <div key={line.key} className="contact_view_line">
                       <div className="flex min-w-0 flex-1 flex-col">
-                        {line.href ? (
+                        {line.href && /^https?:/i.test(line.href) ? (
+                          <ExternalLinkButton
+                            className="contact_view_link contact_view_value self-start select-text"
+                            url={line.href}
+                          >
+                            {line.text}
+                          </ExternalLinkButton>
+                        ) : line.href ? (
                           <a
                             className="contact_view_link contact_view_value select-text"
                             draggable={false}
                             href={line.href}
-                            rel={
-                              /^https?:/i.test(line.href)
-                                ? "noopener noreferrer"
-                                : undefined
-                            }
-                            target={
-                              /^https?:/i.test(line.href) ? "_blank" : undefined
-                            }
                           >
                             {line.text}
                           </a>

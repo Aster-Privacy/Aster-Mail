@@ -79,6 +79,12 @@ import { has_stored_session_passphrase } from "@/contexts/auth/session_passphras
 import { UNLIMITED_ACCOUNTS } from "@/services/plan_limits";
 import { guard_device_code_action } from "@/services/guard/device_code_approval";
 import { use_guard_step_up } from "@/components/guard/use_guard_step_up";
+import {
+  use_link_device_step_up,
+  type LinkDeviceStepUp,
+} from "@/pages/use_link_device_step_up";
+import { get_user_info } from "@/services/api/auth";
+import { STEP_UP_REQUIRED_CODE } from "@/services/api/step_up";
 import { guard_error_text_or_null } from "@/components/guard/guard_error_text";
 import { held_of } from "@/services/guard/held_outcome";
 import {
@@ -493,18 +499,25 @@ function AccountChooser({
 
 export default function LinkDevice() {
   const step_up = use_guard_step_up();
+  const link_step_up = use_link_device_step_up();
 
   return (
     <>
-      <LinkDeviceFlow request_proof={step_up.request_proof} />
+      <LinkDeviceFlow
+        confirm_with_proof={link_step_up.run}
+        request_proof={step_up.request_proof}
+      />
       {step_up.step_up_modal}
+      {link_step_up.step_up_modal}
     </>
   );
 }
 
 function LinkDeviceFlow({
+  confirm_with_proof,
   request_proof,
 }: {
+  confirm_with_proof: LinkDeviceStepUp["run"];
   request_proof: () => Promise<StepUpProof | null>;
 }) {
   const { t } = use_i18n();
@@ -744,10 +757,43 @@ function LinkDeviceFlow({
       const envelope_b64 = base64url_encode(envelope);
       const normalized = code_input.replace(/-/g, "");
 
-      const response =
+      let response =
         guard.kind === "signed"
           ? await confirm_device_code(normalized, envelope_b64, guard.action)
           : await confirm_device_code(normalized, envelope_b64);
+
+      if (
+        guard.kind !== "signed" &&
+        response.server_code === STEP_UP_REQUIRED_CODE
+      ) {
+        const proven = await confirm_with_proof(async (proof) => {
+          const session = await get_user_info();
+          const session_user_id = session.data?.user_id;
+
+          if (!session_user_id) {
+            return {
+              error: session.error || "session_unavailable",
+              code: session.code,
+            };
+          }
+          if (session_user_id !== user?.id) return null;
+
+          return confirm_device_code(
+            normalized,
+            envelope_b64,
+            undefined,
+            proof,
+          );
+        });
+
+        if (!proven) {
+          set_error(t("auth.link_device_step_up_canceled"));
+          set_page_state("confirming_device");
+
+          return;
+        }
+        response = proven;
+      }
 
       if (response.error === "plan_upgrade_required") {
         set_error(null);

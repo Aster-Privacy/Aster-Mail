@@ -24,6 +24,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 import { to_reauth_proof } from "./step_up";
 import { api_client } from "./client";
+import { confirm_device_code } from "./devices";
 import { verify_codes_step_up } from "./recovery";
 import { remove_recovery_email } from "./recovery_email";
 
@@ -94,5 +95,38 @@ describe("re-auth proof carries every enrolled factor", () => {
       "/core/v1/recovery/codes/verify-step-up",
       expect.objectContaining({ hardware_key_assertion: assertion }),
     );
+  });
+
+  it("sends the whole proof with a device link and never resends it", async () => {
+    await confirm_device_code("ABCD2345", "sealed", undefined, {
+      password_hash: "PWHASH",
+      totp_code: "123456",
+      hardware_key_assertion: assertion,
+    });
+
+    expect(vi.mocked(api_client.post).mock.calls).toEqual([
+      [
+        "/core/v1/auth/device/code/confirm",
+        {
+          code: "ABCD2345",
+          sealed_envelope: "sealed",
+          password_hash: "PWHASH",
+          totp_code: "123456",
+          hardware_key_assertion: assertion,
+        },
+        { skip_session_refresh: true },
+      ],
+    ]);
+  });
+
+  it("leaves a device link without a proof as it was", async () => {
+    await confirm_device_code("ABCD2345", "sealed");
+
+    expect(vi.mocked(api_client.post).mock.calls).toEqual([
+      [
+        "/core/v1/auth/device/code/confirm",
+        { code: "ABCD2345", sealed_envelope: "sealed" },
+      ],
+    ]);
   });
 });

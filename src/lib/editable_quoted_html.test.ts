@@ -40,6 +40,10 @@ vi.mock("@/lib/image_proxy", async (import_original) => ({
 }));
 
 import {
+  release_lockdown_hold,
+  start_lockdown_hold,
+} from "@/services/lockdown_pending";
+import {
   COMPOSE_DEFERRED_BACKGROUND_ATTRIBUTE,
   COMPOSE_DEFERRED_SRC_ATTRIBUTE,
   COMPOSE_IMAGE_PLACEHOLDER,
@@ -503,6 +507,48 @@ describe("quoted reply content", () => {
     } finally {
       set_external_content_mode(previous ?? "");
       clear_displayed_image_blocking("loaded-message");
+    }
+  });
+
+  it("parks quoted images until the account setting is known, without losing them", () => {
+    const blocking = () =>
+      resolve_quoted_image_blocking({
+        ...BLOCKING_PREFERENCES,
+        block_external_content: false,
+        block_remote_images: false,
+        block_tracking_pixels: false,
+        load_remote_images: "always",
+      });
+
+    start_lockdown_hold("account-a");
+
+    try {
+      const { block_remote_images } = blocking();
+      const container = mount(
+        '<img src="https://cdn.example/logo.png">',
+        block_remote_images,
+      );
+
+      expect(block_remote_images).toBe(false);
+      expect(container.querySelector("img")?.getAttribute("src")).toBe(
+        COMPOSE_IMAGE_PLACEHOLDER,
+      );
+      expect(read_editable_quoted_html(container)).toContain(
+        'src="https://cdn.example/logo.png"',
+      );
+    } finally {
+      release_lockdown_hold();
+    }
+
+    h.lockdown = true;
+
+    try {
+      expect(blocking()).toEqual({
+        block_remote_images: true,
+        block_tracking_pixels: true,
+      });
+    } finally {
+      h.lockdown = false;
     }
   });
 

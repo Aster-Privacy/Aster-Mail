@@ -98,6 +98,7 @@ import {
 } from "@/services/crypto/decrypt_readiness";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import { arm_load_deadline } from "@/services/load_deadline";
+import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 import {
   keep_readable_bodies,
@@ -833,6 +834,7 @@ export function use_popup_viewer({
           response.data.dkim_result,
           response.data.created_at,
           response.data,
+          envelope_source_id(response.data),
         );
 
         if (fetch_seq !== fetch_seq_ref.current) return;

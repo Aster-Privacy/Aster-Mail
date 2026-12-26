@@ -81,6 +81,7 @@ import {
   is_quoted_inbound_pgp,
   server_sent_at,
 } from "@/utils/email_crypto";
+import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { pgp_body_end_to_end } from "@/services/crypto/internal_sender_authentication";
 import { filter_locked_mail_items } from "@/services/locked_folders";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
@@ -490,11 +491,13 @@ async function decode_thread_envelope(
     ratchet_sealed,
     pgp_sender_bound,
   );
+  const envelope_source = envelope_source_id(msg);
   const attachments_sealed = settle_sealed_fields(
     envelope,
     subject_bundle,
     fields_sealed,
     msg.id,
+    envelope_source,
   );
 
   const content_is_html = is_html_content(body_content);
@@ -552,6 +555,7 @@ async function decode_thread_envelope(
     bcc_recipients: envelope.bcc || [],
     raw_headers: envelope.raw_headers,
     attachment_keys: envelope.attachment_keys,
+    ...(envelope_source ? { envelope_source } : {}),
     ...(attachments_sealed
       ? { sealed_attachment_manifest: subject_bundle.attachment_manifest }
       : {}),
@@ -832,6 +836,9 @@ export async function fetch_and_decrypt_thread_messages(
       e2e_verified: content.e2e_verified,
       e2e_sender_bound: content.e2e_sender_bound,
       e2e_details_sealed: content.e2e_details_sealed,
+      ...(content.envelope_source
+        ? { envelope_source: content.envelope_source }
+        : {}),
       ...sender_identity_field(
         stronger_sender_identity(
           content.sender_identity,
@@ -1085,7 +1092,15 @@ export async function fetch_and_decrypt_virtual_group(
       pgp_sender_bound,
     );
 
-    settle_sealed_fields(envelope, subject_bundle, fields_sealed, item.id);
+    const envelope_source = envelope_source_id(item);
+
+    settle_sealed_fields(
+      envelope,
+      subject_bundle,
+      fields_sealed,
+      item.id,
+      envelope_source,
+    );
 
     const content_is_html = is_html_content(body_content);
     const html_had_pgp =
@@ -1143,6 +1158,7 @@ export async function fetch_and_decrypt_virtual_group(
         pgp_sender_bound ||
         sent_encryption_scope !== undefined,
       e2e_details_sealed: has_sealed_details(subject_bundle, fields_sealed),
+      ...(envelope_source ? { envelope_source } : {}),
       ...sender_identity_field(
         carried_sender_identity(envelope, item.id, ratchet_untrusted),
       ),

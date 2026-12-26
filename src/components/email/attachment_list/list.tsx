@@ -180,6 +180,7 @@ export function AttachmentList(
 
 function ServerAttachmentList({
   mail_item_id,
+  envelope_source,
   is_external = false,
   has_recipient_key = false,
   is_received = false,
@@ -200,6 +201,7 @@ function ServerAttachmentList({
     label: files_label,
   } = stored_attachment_encryption({
     mail_item_id,
+    envelope_source,
     is_external,
     has_recipient_key,
     is_received,
@@ -1033,7 +1035,9 @@ function ServerAttachmentList({
     );
   }
 
-  const has_unverified = shown_attachments.some(is_unverified_attachment);
+  const has_unverified = shown_attachments.some((att) =>
+    is_unverified_attachment(att, envelope_source),
+  );
   const total_size_bytes = shown_attachments.reduce(
     (total, att) => total + Math.max(0, att.size_bytes || 0),
     0,
@@ -1126,7 +1130,7 @@ function ServerAttachmentList({
               is_password_protected={locked_pdf_ids.has(
                 attachment_row_key(att),
               )}
-              is_unverified={is_unverified_attachment(att)}
+              is_unverified={is_unverified_attachment(att, envelope_source)}
               on_click={() => handle_click(att)}
               on_download={(e) => handle_download(att, e)}
             />
@@ -1138,7 +1142,7 @@ function ServerAttachmentList({
         {preview_state?.type === "image" && (
           <ImagePreviewModal
             note={
-              is_unverified_attachment(preview_state.att)
+              is_unverified_attachment(preview_state.att, envelope_source)
                 ? t("common.file_unverified_desc")
                 : undefined
             }
@@ -1162,7 +1166,7 @@ function ServerAttachmentList({
             att={preview_state.att}
             filename={preview_state.filename}
             note={
-              is_unverified_attachment(preview_state.att)
+              is_unverified_attachment(preview_state.att, envelope_source)
                 ? t("common.file_unverified_desc")
                 : undefined
             }

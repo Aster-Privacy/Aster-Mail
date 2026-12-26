@@ -133,6 +133,12 @@ import {
   snapshot_ratchet_state,
 } from "./ratchet_held_session";
 import { reached_under_session } from "./ratchet_reached_chains";
+import {
+  alias_recipient_candidates,
+  build_dedupe_key,
+  has_case_duplicates,
+  resolve_recipient_data,
+} from "./ratchet_recipient_data";
 import { record_received_chain } from "./ratchet_received_chains";
 import { attempt_digest } from "./ratchet_skipped_keys";
 import { same_point_x } from "./p256_point_form";
@@ -209,7 +215,6 @@ import {
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { ignore_error } from "@/lib/ignore_error";
-import { same_address_ignoring_dots } from "@/utils/address_dots";
 
 export class AmbiguousRatchetMessageError extends Error {
   constructor() {
@@ -223,67 +228,6 @@ function is_terminal_refusal(err: unknown): boolean {
     err instanceof AccountBindingRefusedError ||
     err instanceof AmbiguousRatchetMessageError
   );
-}
-
-interface ResolvedRecipientData {
-  address: string;
-  data: RatchetRecipientData;
-}
-
-export function has_case_duplicates(keys: string[]): boolean {
-  return new Set(keys.map((key) => key.toLowerCase())).size < keys.length;
-}
-
-function resolve_recipient_data(
-  our_email: string,
-  envelope: RatchetEnvelope,
-): ResolvedRecipientData | null {
-  const our_lower = our_email.toLowerCase();
-  const direct = envelope.recipients[our_lower];
-
-  if (direct) return { address: our_lower, data: direct };
-
-  for (const key of Object.keys(envelope.recipients)) {
-    if (key.toLowerCase() === our_lower) {
-      return { address: key, data: envelope.recipients[key] };
-    }
-  }
-
-  for (const key of Object.keys(envelope.recipients)) {
-    if (same_address_ignoring_dots(key, our_email)) {
-      return { address: key, data: envelope.recipients[key] };
-    }
-  }
-
-  return null;
-}
-
-const MAX_ALIAS_RECIPIENT_ATTEMPTS = 8;
-
-function alias_recipient_candidates(
-  our_email: string,
-  sender_email: string,
-  envelope: RatchetEnvelope,
-): string[] {
-  const our_lower = our_email.toLowerCase();
-  const sender_lower = sender_email.toLowerCase();
-
-  return Object.keys(envelope.recipients)
-    .filter((key) => {
-      const lower = key.toLowerCase();
-
-      return lower !== our_lower && lower !== sender_lower;
-    })
-    .slice(0, MAX_ALIAS_RECIPIENT_ATTEMPTS);
-}
-
-function build_dedupe_key(
-  message_id: string,
-  data: RatchetRecipientData | null,
-): string {
-  if (!data) return message_id;
-
-  return `${message_id}:${data.header.dh_public}:${data.header.message_number}`;
 }
 
 interface RatchetDecryptAttempt {
@@ -634,6 +578,7 @@ async function settle_cached_plaintext(
 }
 
 async function attempt_ratchet_decrypt(
+  owner_id: string | null,
   our_email: string,
   account_email: string,
   sender_email: string,
@@ -647,7 +592,7 @@ async function attempt_ratchet_decrypt(
     ? build_dedupe_key(message_id, data)
     : undefined;
   const conversation_id = await derive_conversation_id(our_email, sender_email);
-  const binding: PlaintextBinding = { sender: sender_email, conversation_id };
+  const binding = { sender: sender_email, conversation_id, owner_id };
   const bound = await bind_delivery(binding, data);
   const unproven = (text: string) =>
     is_unauthenticated_plaintext(text, dedupe_key);
@@ -2262,6 +2207,35 @@ async function open_ratchet_for_recipient(
 
   await save_ratchet_state(ratchet);
 
+  if (ratchet_origin === "bootstrap") {
+    await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
+  }
+
+  const opening = session_opening(ratchet, plaintext);
+
+  if (ratchet_origin === "bootstrap") {
+    const remote_identity_key = opening.sender_identity_key;
+
+    if (
+      opening_sets_floor(identity_status, key_standing) &&
+      remote_identity_key &&
+      bootstrap_primary &&
+      !is_unbound_handshake(data.x3dh_v) &&
+      !is_own_identity_key(vault, remote_identity_key) &&
+      !is_own_address_identity_key(vault, [sender_email], remote_identity_key)
+    ) {
+      await record_bound_opening(
+        opening.weak_bootstrap,
+        sender_email.trim().toLowerCase(),
+        account_bound_floor_key(account_email),
+        remote_identity_key,
+        Date.now(),
+      );
+    }
+  }
+
+  await settle_answered_floor(sender_email, ratchet);
+
   const sync_key_recv = await get_sync_encryption_key();
 
   if (sync_key_recv) {
@@ -2275,33 +2249,8 @@ async function open_ratchet_for_recipient(
     }
   }
 
-  if (ratchet_origin === "bootstrap") {
-    await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
-
-    const remote_identity_key = ratchet.get_remote_identity_key();
-
-    if (
-      opening_sets_floor(identity_status, key_standing) &&
-      remote_identity_key &&
-      bootstrap_primary &&
-      !is_unbound_handshake(data.x3dh_v) &&
-      !is_own_identity_key(vault, remote_identity_key) &&
-      !is_own_address_identity_key(vault, [sender_email], remote_identity_key)
-    ) {
-      await record_bound_opening(
-        ratchet.is_weak_bootstrap(),
-        sender_email.trim().toLowerCase(),
-        account_bound_floor_key(account_email),
-        remote_identity_key,
-        Date.now(),
-      );
-    }
-  }
-
-  await settle_answered_floor(sender_email, ratchet);
-
   return {
-    ...session_opening(ratchet, plaintext),
+    ...opening,
     first_contact,
     key_standing,
     current_session: ratchet_origin === "loaded",

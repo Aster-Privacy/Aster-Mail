@@ -80,6 +80,7 @@ import {
   mark_unconfirmed_sender_plaintext,
   record_message_sender_identity,
 } from "@/services/crypto/ratchet_verification_status";
+import { envelope_source_id } from "@/services/crypto/envelope_source";
 
 function envelope() {
   return {
@@ -185,6 +186,19 @@ describe("preload_email_detail sender identity", () => {
 
     expect(cached_message()?.body).toBe(opened);
     expect(cached_message()?.html_content).toBeUndefined();
+  });
+
+  it("keeps the envelope the message was opened from", async () => {
+    seed_server(envelope());
+
+    await preload_email_detail("msg_target", undefined, true, false);
+
+    expect(cached_message()?.envelope_source).toBe(
+      envelope_source_id({
+        encrypted_envelope: "env",
+        envelope_nonce: "nonce",
+      }),
+    );
   });
 
   it("leaves internal reactions to be opened on this device", async () => {

@@ -52,6 +52,7 @@ import {
   sealed_timestamp,
   settle_sealed_fields,
 } from "@/services/crypto/sealed_message_fields";
+import { envelope_source_id } from "@/services/crypto/envelope_source";
 import {
   sent_copy_encryption_scope,
   type SentEncryptionScope,
@@ -136,6 +137,7 @@ export async function process_envelope_body(
   dkim_result?: string,
   created_at?: string,
   origin?: MailOrigin,
+  source?: string,
 ): Promise<ProcessedEnvelope> {
   try {
     return with_bounded_markup(
@@ -146,6 +148,7 @@ export async function process_envelope_body(
         dkim_result,
         created_at,
         origin,
+        source,
       ),
     );
   } catch (caught) {
@@ -165,6 +168,7 @@ async function resolve_envelope_body(
   dkim_result?: string,
   created_at?: string,
   origin?: MailOrigin,
+  source?: string,
 ): Promise<ProcessedEnvelope> {
   let resolved_html = envelope.body_html || envelope.html_body || undefined;
 
@@ -272,7 +276,7 @@ async function resolve_envelope_body(
     pgp.verified === true,
   );
 
-  settle_sealed_fields(envelope, bundle, fields_sealed, message_id);
+  settle_sealed_fields(envelope, bundle, fields_sealed, message_id, source);
   const e2e_details_sealed = has_sealed_details(bundle, fields_sealed);
 
   const pgp_was_decrypted = body_text !== pre_pgp_text;
@@ -353,6 +357,8 @@ export function build_single_thread_message(
     item_type: string;
     message_ts?: string;
     created_at: string;
+    encrypted_envelope?: string;
+    envelope_nonce?: string;
     is_external: boolean;
     is_trashed?: boolean;
     system_origin?: boolean;
@@ -380,6 +386,7 @@ export function build_single_thread_message(
   decrypted_content_tag?: string,
   sender_identity?: SenderIdentityNoticeKind,
 ): DecryptedThreadMessage {
+  const envelope_source = envelope_source_id(item);
   const forwarding = resolve_forwarding_display(
     envelope.from,
     envelope.raw_headers,
@@ -412,6 +419,7 @@ export function build_single_thread_message(
     e2e_verified,
     e2e_sender_bound,
     e2e_details_sealed,
+    ...(envelope_source ? { envelope_source } : {}),
     ...(sent_encryption_scope ? { sent_encryption_scope } : {}),
     ...(decrypted_content_tag ? { decrypted_content_tag } : {}),
     ...sender_identity_field(sender_identity),

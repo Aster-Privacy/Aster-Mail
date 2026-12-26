@@ -114,4 +114,23 @@ describe("peer profile lookups in lockdown", () => {
     expect(await after).toEqual({ display_name: "Real Name" });
     expect(post).toHaveBeenCalledTimes(1);
   });
+
+  it("sends nothing while the setting is unknown, then looks up again", async () => {
+    const mod = await import("./profiles");
+    const { release_lockdown_hold, start_lockdown_hold } =
+      await import("@/services/lockdown_pending");
+
+    start_lockdown_hold("account-a");
+    const held = mod.fetch_peer_profile("peer@astermail.org");
+
+    await vi.advanceTimersByTimeAsync(100);
+    expect(await held).toBeNull();
+    expect(post).not.toHaveBeenCalled();
+
+    release_lockdown_hold();
+    const after = mod.fetch_peer_profile("peer@astermail.org");
+
+    await vi.advanceTimersByTimeAsync(100);
+    expect(await after).toEqual({ display_name: "Real Name" });
+  });
 });

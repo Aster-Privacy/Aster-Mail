@@ -12995,6 +12995,8 @@ export const en: Translations = {
       "Couldn't find the device key needed to read this storage. To link this device again, sign out and back in. Your data on the server is unchanged.",
     wrong_folder_password:
       "Incorrect folder password. Try again. The folder stays locked.",
+    folder_password_wait:
+      "Too many folder password attempts. Wait {{time}} and try again.",
     wrong_external_account_password:
       "The password for your external account didn't match. Check it in Settings, then try again. Your saved connection is unchanged.",
     decrypt_wrong_key:
