@@ -32,6 +32,8 @@ export const ADVERTISE_HANDSHAKE_V5: boolean = true;
 
 export const REQUIRE_RATCHET_KEY_COMMITMENT: boolean = false;
 
+export const RATCHET_KEY_COMMITMENT_CUTOFF_MS = Date.UTC(2027, 0, 15);
+
 export const ENFORCE_REMEMBERED_HANDSHAKE_FLOOR: boolean = false;
 
 export const REQUIRE_DATED_KEY_ENTRIES: boolean = false;

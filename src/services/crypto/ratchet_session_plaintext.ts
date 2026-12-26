@@ -49,6 +49,7 @@ export interface RatchetSessionPlaintext {
 }
 
 export interface RecoveredLanePlaintext {
+  uncommitted_allowed?: boolean;
   plaintext: string;
   binding: RecoveryLaneBinding;
   opened_with: string;
