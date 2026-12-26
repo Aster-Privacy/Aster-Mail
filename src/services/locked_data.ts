@@ -31,6 +31,7 @@ import {
 import {
   get_passphrase_bytes,
   get_passphrase_from_memory,
+  get_vault_from_memory,
   matches_passphrase_in_memory,
   re_trigger_keys_ready,
 } from "./crypto/memory_key_store";
@@ -239,16 +240,19 @@ async function recover_sent_mail(
     };
   }
 
+  const identity_key = get_vault_from_memory()?.identity_key;
   const summary = await reencrypt_all_sent_mail(password, current);
 
   const still_locked = locked_after_reseal(summary);
 
-  write_locked_sent_mail(account_id, still_locked);
+  const keys_unchanged = get_vault_from_memory()?.identity_key === identity_key;
+
+  if (keys_unchanged) write_locked_sent_mail(account_id, still_locked);
 
   return {
     recovered: summary.rewritten,
     failed: summary.failed > 0,
-    all_opened: summary.failed === 0 && still_locked === 0,
+    all_opened: keys_unchanged && summary.failed === 0 && still_locked === 0,
   };
 }
 
