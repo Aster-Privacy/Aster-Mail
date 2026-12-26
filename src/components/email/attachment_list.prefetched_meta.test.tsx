@@ -254,9 +254,7 @@ describe("AttachmentList with prefetched attachment metadata", () => {
       root!.render(<AttachmentList mail_item_id={MAIL_ITEM_ID} />);
     });
 
-    expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThan(
-      0,
-    );
+    expect(container.textContent).toContain("statement.pdf");
 
     await act(async () => {
       await Promise.resolve();

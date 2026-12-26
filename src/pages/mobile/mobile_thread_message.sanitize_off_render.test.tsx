@@ -189,7 +189,7 @@ function body_is_mounted(): boolean {
 }
 
 function placeholder(): Element | null {
-  return container!.querySelector('div[aria-hidden="true"][style]');
+  return container!.querySelector('[data-testid="message_body_placeholder"]');
 }
 
 function expect_inert_fallback(html: string): void {

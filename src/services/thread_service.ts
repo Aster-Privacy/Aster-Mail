@@ -879,6 +879,7 @@ export async function fetch_and_decrypt_thread_messages(
       timestamp: content.sent_at || msg.created_at,
       is_read: decrypted_metadata?.is_read ?? false,
       is_starred: decrypted_metadata?.is_starred ?? false,
+      attachment_count: decrypted_metadata?.attachment_count,
       is_deleted: false,
       is_trashed: resolve_thread_trash_flag(msg.is_trashed, options),
       is_external: msg.is_external ?? false,

@@ -186,10 +186,11 @@ async function to_cached_meta(
 
 export function prefetch_attachment_meta(
   mail_item_ids: string[],
+  { ignore_pause = false }: { ignore_pause?: boolean } = {},
 ): Promise<void> {
   const pending: Promise<void>[] = [];
   const to_fetch: string[] = [];
-  const is_paused = Date.now() < prefetch_paused_until;
+  const is_paused = !ignore_pause && Date.now() < prefetch_paused_until;
 
   for (const mail_item_id of mail_item_ids) {
     if (!mail_item_id) continue;
