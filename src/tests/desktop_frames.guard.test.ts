@@ -238,12 +238,14 @@ describe("desktop frames", () => {
     expect(frames[0]).not.toContain("allow-top-navigation");
   });
 
-  it("gives the secure view frame an opaque origin", () => {
+  it("runs no script in the secure view frame and lets it open nothing", () => {
     const frames = sandbox_tokens("src/pages/secure_view.tsx");
+    const source = read("src/pages/secure_view.tsx");
 
     expect(frames.length).toBe(1);
-    expect(frames[0]).toContain("allow-scripts");
-    expect(frames[0]).not.toContain("allow-same-origin");
+    expect(source).toContain("\"script-src 'none'\",");
+    expect(frames[0]).not.toContain("allow-popups");
+    expect(frames[0]).not.toContain("allow-forms");
     expect(frames[0]).not.toContain("allow-top-navigation");
   });
 });

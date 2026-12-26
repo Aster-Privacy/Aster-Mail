@@ -32,6 +32,7 @@ import { Button } from "@aster/ui";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { attach_iframe_interactions } from "@/components/email/sandboxed_email_renderer/iframe_interactions";
 import { SecureViewAttachments } from "@/components/email/secure_view_attachments";
 import { ExpirationCountdown } from "@/components/email/expiration_countdown";
 import { use_i18n } from "@/lib/i18n/context";
@@ -129,20 +130,13 @@ function use_document_scheme(): BodyScheme {
   return scheme;
 }
 
-const HEIGHT_REPORT_SCRIPT = `(function(){function m(){var h=document.body?Math.min(document.body.scrollHeight+8,20000):0;parent.postMessage({type:"aster_sv_height",value:h},"*");}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",m);}else{m();}if(document.fonts&&document.fonts.ready){document.fonts.ready.then(m);}try{new ResizeObserver(m).observe(document.body);}catch(_){}document.querySelectorAll("img").forEach(function(img){if(!img.complete){img.addEventListener("load",m,{once:true});}});})();`;
-
 function SecureMessageBody({ html, title }: { html: string; title: string }) {
   const frame_ref = useRef<HTMLIFrameElement | null>(null);
   const [height, set_height] = useState(0);
   const scheme = use_document_scheme();
-
-  const nonce = useMemo(() => {
-    const bytes = new Uint8Array(16);
-
-    crypto.getRandomValues(bytes);
-
-    return btoa(String.fromCharCode(...Array.from(bytes)));
-  }, [html, scheme]);
+  const observer_ref = useRef<ResizeObserver | null>(null);
+  const attached_ref = useRef(new WeakSet<Document>());
+  const viewer_ref = useRef(null);
 
   const srcdoc = useMemo(() => {
     const csp = [
@@ -151,7 +145,7 @@ function SecureMessageBody({ html, title }: { html: string; title: string }) {
       "style-src 'unsafe-inline'",
       "font-src data:",
       "media-src data: blob:",
-      `script-src 'nonce-${nonce}'`,
+      "script-src 'none'",
       "object-src 'none'",
       "frame-src 'none'",
       "child-src 'none'",
@@ -168,33 +162,38 @@ function SecureMessageBody({ html, title }: { html: string; title: string }) {
       `<meta http-equiv="Content-Security-Policy" content="${csp}">` +
       `<base target="_blank">` +
       `<style>${build_secure_body_css(scheme)}</style>` +
-      `<script nonce="${nonce}">${HEIGHT_REPORT_SCRIPT}</script>` +
       `</head><body>${html}</body></html>`
     );
-  }, [html, nonce, scheme]);
+  }, [html, scheme]);
 
-  useEffect(() => {
-    const handler = (e: MessageEvent) => {
-      if (e.origin !== "null") return;
-      if (e.source !== frame_ref.current?.contentWindow) return;
-      if (
-        e.data?.type === "aster_sv_height" &&
-        typeof e.data.value === "number"
-      ) {
-        set_height(Math.max(0, Math.min(e.data.value, 20000)));
-      }
+  useEffect(() => () => observer_ref.current?.disconnect(), []);
+
+  const handle_load = useCallback(() => {
+    const frame = frame_ref.current;
+    const doc = frame?.contentDocument;
+    const body = doc?.body;
+
+    if (!frame || !doc || !body || attached_ref.current.has(doc)) return;
+    attached_ref.current.add(doc);
+
+    const measure = () => {
+      if (!body.scrollHeight) return;
+      set_height(Math.min(body.scrollHeight + 8, 20000));
     };
 
-    window.addEventListener("message", handler);
-
-    return () => window.removeEventListener("message", handler);
+    attach_iframe_interactions(frame, doc, body, measure, viewer_ref);
+    observer_ref.current?.disconnect();
+    observer_ref.current = new ResizeObserver(measure);
+    observer_ref.current.observe(body);
+    void doc.fonts?.ready.then(measure);
+    measure();
   }, []);
 
   return (
     <iframe
       ref={frame_ref}
       referrerPolicy="no-referrer"
-      sandbox="allow-scripts allow-popups"
+      sandbox="allow-same-origin allow-scripts"
       srcDoc={srcdoc}
       style={{
         width: "100%",
@@ -207,6 +206,7 @@ function SecureMessageBody({ html, title }: { html: string; title: string }) {
         WebkitUserSelect: "none",
       }}
       title={title}
+      onLoad={handle_load}
     />
   );
 }
