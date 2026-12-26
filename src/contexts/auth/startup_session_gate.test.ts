@@ -214,13 +214,13 @@ describe("key requests after a secondary account refresh", () => {
     await flush();
 
     expect(spies.ratchet).toHaveBeenCalledTimes(1);
-    expect(read_password_strength(SECONDARY)).toBeNull();
+    expect(await read_password_strength(SECONDARY)).toBeNull();
   });
 
-  it("keeps the strength of a typed password on the device", () => {
+  it("keeps the strength of a typed password on the device", async () => {
     record_password_strength_from_input("typed password", PRIMARY);
 
-    expect(read_password_strength(PRIMARY)).not.toBeNull();
+    expect(await read_password_strength(PRIMARY)).not.toBeNull();
   });
 
   it("runs at once when no session check is pending", async () => {

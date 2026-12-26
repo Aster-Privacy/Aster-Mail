@@ -237,7 +237,7 @@ export function use_security_fetchers(ctx: security_fetchers_context) {
             ),
           };
         } else {
-          const stored = read_password_strength(user_id);
+          const stored = await read_password_strength(user_id);
 
           if (stored !== null) {
             status = { ...status, password_strength_tier: stored };

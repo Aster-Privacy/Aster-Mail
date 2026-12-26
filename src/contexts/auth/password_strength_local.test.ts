@@ -40,7 +40,10 @@ describe("password strength", () => {
     await Promise.resolve();
 
     expect(post).not.toHaveBeenCalled();
-    expect(read_password_strength("user-1")).not.toBeNull();
-    expect(read_password_strength("user-2")).toBeNull();
+    expect(await read_password_strength("user-1")).not.toBeNull();
+    expect(await read_password_strength("user-2")).toBeNull();
+    expect(Object.values({ ...localStorage })).not.toContain(
+      String(await read_password_strength("user-1")),
+    );
   });
 });
