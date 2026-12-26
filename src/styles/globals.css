@@ -1717,6 +1717,13 @@
   --storage-track: rgba(203, 213, 225, 0.22);
 }
 
+@media (hover: hover) {
+  [data-inbox-categories] > button:hover:not([data-drop-target]) {
+    background-color: var(--bg-hover);
+    transition-duration: 0s;
+  }
+}
+
 .aster_cat_badge {
   font-size: calc(12px * var(--font-scale, 1));
   font-weight: 500;
@@ -7122,19 +7129,18 @@ aside[data-sidebar-root][data-collapsed]
   white-space: nowrap;
 }
 
-@media (min-width: 768px) {
-  [data-sidebar-root] [data-sidebar-compose] > button {
-    justify-content: flex-start;
-  }
-}
-
 [data-sidebar-root] [data-sidebar-compose] > button {
+  justify-content: center;
   gap: 8px;
   width: 100%;
   height: 40px;
   padding-inline: 11px;
   overflow: hidden;
   white-space: nowrap;
+}
+
+[data-sidebar-root][data-collapsed="true"] [data-sidebar-compose] > button {
+  justify-content: flex-start;
 }
 
 [data-sidebar-root] :is(.sidebar_footer_row, [data-sidebar-compose] > button) > svg {

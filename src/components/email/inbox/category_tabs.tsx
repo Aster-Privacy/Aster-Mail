@@ -170,6 +170,7 @@ export function CategoryTabs({
   return (
     <div
       aria-label={t("mail.inbox")}
+      data-inbox-categories=""
       className={`@container/cats [scrollbar-width:none] group/tabs relative flex shrink-0 select-none items-stretch gap-0 overflow-x-auto overflow-y-hidden border-b border-edge-primary bg-surf-primary ${compact ? "px-1" : "px-2 sm:px-3"}`}
       role="navigation"
       onWheel={handle_wheel}
@@ -228,6 +229,7 @@ export function CategoryTabs({
                 : ""
             }`}
             style={color_style}
+            data-drop-target={is_drop_target || undefined}
             type="button"
             onClick={() => on_change(key)}
             onDragEnter={drop_enabled ? () => set_drop_target(key) : undefined}
