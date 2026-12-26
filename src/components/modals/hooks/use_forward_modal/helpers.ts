@@ -202,6 +202,7 @@ export interface UseForwardModalProps {
   email_timestamp: string;
   is_external: boolean;
   original_mail_id?: string;
+  reply_target_id?: string;
   thread_token?: string;
   thread_ghost_email?: string;
 }

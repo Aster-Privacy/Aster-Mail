@@ -55,7 +55,7 @@ import { SenderSelector } from "@/components/compose/sender_selector";
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
 import { use_mail_drop_attach } from "@/components/compose/use_forward_as_attachment";
 
-interface InlineReplyComposerProps {
+export interface InlineReplyComposerProps {
   recipient_name: string;
   recipient_email: string;
   sender_name: string;
@@ -70,6 +70,7 @@ interface InlineReplyComposerProps {
   reply_all?: boolean;
   thread_token?: string;
   original_email_id?: string;
+  reply_target_id?: string;
   original_rfc_message_id?: string;
   is_external?: boolean;
   thread_ghost_email?: string;
@@ -111,6 +112,7 @@ export const InlineReplyComposer = forwardRef<
     reply_all: _reply_all = false,
     thread_token,
     original_email_id,
+    reply_target_id,
     original_rfc_message_id,
     is_external = false,
     thread_ghost_email,
@@ -209,6 +211,7 @@ export const InlineReplyComposer = forwardRef<
     reply_all: inline_mode === "reply_all",
     thread_token,
     original_email_id,
+    reply_target_id,
     original_rfc_message_id,
     is_external,
     thread_ghost_email,
@@ -239,6 +242,7 @@ export const InlineReplyComposer = forwardRef<
     email_timestamp: original_timestamp,
     is_external,
     original_mail_id: original_email_id,
+    reply_target_id,
   });
 
   const reveal_reply_field = (target: "to" | "cc" | "bcc") => {

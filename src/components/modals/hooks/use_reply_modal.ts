@@ -189,6 +189,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     original_rfc_message_id,
     existing_draft,
   } = props;
+  const target_email_id = props.reply_target_id ?? original_email_id;
   const { limits: plan_limits, is_feature_locked } = use_plan_limits();
   const { has_loaded_from_server: preferences_from_server } = use_preferences();
   const {
@@ -1070,7 +1071,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
           },
           draft_vault,
           "reply",
-          original_email_id,
+          target_email_id,
           undefined,
           handed_off_thread_token,
           failed_reply_owner,
@@ -1090,7 +1091,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
       emit_thread_reply_optimistic({
         thread_token: reply_thread_token,
-        original_email_id,
+        target_email_id,
         optimistic_id: reply_id,
         sender_name: reply_sender_name,
         sender_email: reply_sender_email,
@@ -1171,7 +1172,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
         if (bubble_token) {
           emit_thread_reply_sent({
             thread_token: bubble_token,
-            original_email_id,
+            target_email_id,
             optimistic_id: reply_id,
             sent_id,
           });
@@ -1284,7 +1285,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
             sender_email: sender_email_value,
             thread_token: reply_thread_token || undefined,
             draft_type: "reply",
-            reply_to_id: original_email_id,
+            reply_to_id: target_email_id,
             rfc_message_id: original_rfc_message_id,
             expires_at: expires_at?.toISOString(),
             attachments: attachments.length > 0 ? attachments : undefined,
@@ -1361,7 +1362,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
           bcc_recipients: send_recipients.bcc,
           own_addresses,
           thread_token: bubble_token || thread_token,
-          original_email_id,
+          target_email_id,
           expires_at: expires_at?.toISOString(),
           ...(force_pgp ? { force_pgp } : {}),
           sender_email: sender_email_value,
@@ -1430,7 +1431,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     commit_pending_recipient_inputs,
     inputs,
     thread_token,
-    original_email_id,
+    target_email_id,
     selected_sender,
     preferences.undo_send_period,
     preferences.undo_send_enabled,
@@ -1648,9 +1649,9 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
     let scheduled_thread_id = thread_token;
 
-    if (original_email_id) {
+    if (target_email_id) {
       const resolved_token = await get_or_create_thread_token(
-        original_email_id,
+        target_email_id,
         thread_token,
       ).catch(() => null);
 
@@ -1758,7 +1759,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     preferences.require_encryption,
     preferences.show_encryption_indicators,
     thread_token,
-    original_email_id,
+    target_email_id,
     original_rfc_message_id,
     attachment_session,
     is_sender_pending,

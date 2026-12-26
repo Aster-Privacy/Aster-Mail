@@ -210,6 +210,7 @@ export function use_forward_modal({
   email_timestamp,
   is_external,
   original_mail_id,
+  reply_target_id,
   thread_token,
   thread_ghost_email,
 }: UseForwardModalProps) {
@@ -1343,7 +1344,10 @@ export function use_forward_modal({
 
     const store_mail_id = get_forward_mail_id();
     const fwd_mail_id =
-      original_mail_id_ref.current || original_mail_id || store_mail_id;
+      reply_target_id ||
+      original_mail_id_ref.current ||
+      original_mail_id ||
+      store_mail_id;
     const loaded_attachments =
       attachments_ref.current.length > 0
         ? attachments_ref.current
@@ -1570,6 +1574,7 @@ export function use_forward_modal({
     attachments,
     is_loading_attachments,
     original_mail_id,
+    reply_target_id,
     get_forward_content,
     preferences.show_aster_branding,
     vault,
