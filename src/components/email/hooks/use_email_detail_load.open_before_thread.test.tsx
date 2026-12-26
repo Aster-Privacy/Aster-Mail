@@ -52,6 +52,7 @@ const h = vi.hoisted(() => ({
   thread_response: null as Promise<unknown> | null,
   mail_item_error: null as string | null,
   has_thread: true,
+  reactions: undefined as { emoji?: string }[] | undefined,
   group_response: null as unknown,
   mark_as_read_delay: "never" as string,
   opened_is_read: true,
@@ -159,7 +160,20 @@ vi.mock("@/components/email/shared/build_email_from_envelope", () => ({
     is_starred: false,
     is_deleted: false,
     is_external: false,
+    reactions: h.reactions,
   }),
+}));
+
+vi.mock("@/services/thread_service", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/thread_service")>()),
+  resolve_reaction_emojis: async (messages: DecryptedThreadMessage[]) => {
+    for (const message of messages) {
+      message.reactions = message.reactions?.map((reaction) => ({
+        ...reaction,
+        emoji: "\u{1F44D}",
+      }));
+    }
+  },
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -367,6 +381,7 @@ describe("opening a threaded message on the detail page", () => {
     h.thread_response = null;
     h.mail_item_error = null;
     h.has_thread = true;
+    h.reactions = undefined;
     h.group_response = null;
     sessionStorage.removeItem("astermail_email_nav");
     h.mark_as_read_delay = "never";
@@ -528,6 +543,16 @@ describe("opening a threaded message on the detail page", () => {
     await settle();
 
     expect(view().pending).toBe(0);
+  });
+
+  it("shows the reaction on a message that has no conversation", async () => {
+    h.has_thread = false;
+    h.reactions = [{}];
+    const view = render_detail();
+
+    await settle();
+
+    expect(view().messages[0].reactions?.[0].emoji).toBe("\u{1F44D}");
   });
 
   it("marks the opened message read once", async () => {

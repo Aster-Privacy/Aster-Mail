@@ -29,21 +29,19 @@ import {
 export function use_safety_number_state(
   email: string | null | undefined,
 ): SafetyNumberState | null {
-  const [state, set_state] = useState<SafetyNumberState | null>(null);
+  const target = email?.trim().toLowerCase() ?? "";
+  const [read, set_read] = useState<{
+    target: string;
+    state: SafetyNumberState | null;
+  } | null>(null);
 
   useEffect(() => {
-    const target = email?.trim().toLowerCase();
-
-    if (!target) {
-      set_state(null);
-
-      return;
-    }
+    if (!target) return;
 
     let live = true;
     const refresh = () => {
       void read_safety_number_state(target).then((next) => {
-        if (live) set_state(next);
+        if (live) set_read({ target, state: next });
       });
     };
 
@@ -57,7 +55,7 @@ export function use_safety_number_state(
       live = false;
       unsubscribe();
     };
-  }, [email]);
+  }, [target]);
 
-  return state;
+  return target && read?.target === target ? read.state : null;
 }

@@ -503,6 +503,58 @@ describe("device relogin decisions", () => {
     );
   });
 
+  it.each(["challenge", "login"])(
+    "treats a removed device answer from the %s step as a rejected pairing",
+    async (step) => {
+      post_mock.mockImplementation((path: string) => {
+        if (path === `/core/v1/auth/device/${step}`) {
+          return Promise.resolve({
+            data: null,
+            error: "failed",
+            status: 404,
+            server_code: "DEVICE_REMOVED",
+          });
+        }
+
+        return Promise.resolve({
+          data: { challenge_id: "challenge-1", nonce: "nonce" },
+          error: null,
+        });
+      });
+      const module = await import("./desktop_device_auth");
+
+      await expect(module.attempt_device_relogin("device-1")).resolves.toBe(
+        "rejected",
+      );
+    },
+  );
+
+  it.each([401, 403, 404, 410])(
+    "keeps the pairing when the challenge request returns a bare %i",
+    async (status) => {
+      post_mock.mockImplementation(() =>
+        Promise.resolve({ data: null, error: "failed", status }),
+      );
+      const module = await import("./desktop_device_auth");
+
+      await expect(module.attempt_device_relogin("device-1")).resolves.toBe(
+        "unavailable",
+      );
+    },
+  );
+
+  it.each([404, 410])(
+    "keeps the pairing when the device login returns a bare %i",
+    async (status) => {
+      fail_login_with(status);
+      const module = await import("./desktop_device_auth");
+
+      await expect(module.attempt_device_relogin("device-1")).resolves.toBe(
+        "unavailable",
+      );
+    },
+  );
+
   it("forgets only after repeated rejections", async () => {
     fail_login_with(401);
     const module = await import("./desktop_device_auth");

@@ -127,8 +127,10 @@ function format_hit_crumb(hit: SettingsSearchHit): string {
 }
 
 export function SettingsContent(props: SettingsContentProps) {
+  const { current_account_id } = use_auth();
+
   return (
-    <SettingsCacheProvider>
+    <SettingsCacheProvider key={current_account_id ?? ""}>
       <SettingsContentInner {...props} />
     </SettingsCacheProvider>
   );

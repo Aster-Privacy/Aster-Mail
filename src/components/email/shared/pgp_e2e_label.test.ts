@@ -114,11 +114,31 @@ describe("end-to-end flag for inbound PGP mail", () => {
     expect(result.e2e_verified).toBe(false);
   });
 
+  it("notes an encrypted body on an unsigned message from another Aster account", async () => {
+    const key = await make_key("recipient@aster.cx");
+
+    vault_state.vault = { identity_key: key.privateKey, previous_keys: [] };
+    const ciphertext = await encrypt_to(key.publicKey, "hello from inside");
+    const result = await process_envelope_body(
+      make_envelope(ciphertext),
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { is_external: false, item_type: "received" },
+    );
+
+    expect(result.body_text).toContain("hello from inside");
+    expect(result.e2e_verified).toBe(false);
+    expect(result.body_was_encrypted).toBe(true);
+  });
+
   it("does not mark plain mail", async () => {
     const result = await process_envelope_body(
       make_envelope("just a normal message"),
     );
 
     expect(result.e2e_verified).toBe(false);
+    expect(result.body_was_encrypted).toBeUndefined();
   });
 });

@@ -432,7 +432,16 @@ export function ThreadMessageBlock(
   }
 
   if (!shows_full_message) {
-    return wrap_in_island(render_collapsed_thread_message(props, state));
+    return wrap_in_island(
+      <>
+        {render_collapsed_thread_message(props, state)}
+        {!message.is_deleted && !!message.reactions?.length && (
+          <div onClick={(e) => e.stopPropagation()}>
+            <ThreadMessageActions reactions_only message={message} />
+          </div>
+        )}
+      </>,
+    );
   }
 
   return wrap_in_island(
@@ -915,6 +924,7 @@ export function ThreadMessageBlock(
               )}
               {show_not_spam && on_not_spam && (
                 <DropdownMenuItem
+                  title={t("mail.not_spam_reports_domains")}
                   onClick={(e) => {
                     e.stopPropagation();
                     on_not_spam(message);
@@ -1202,7 +1212,7 @@ export function ThreadMessageBlock(
         </div>
       </div>
 
-      {!show_inline_reply && (is_single_message || is_last_in_thread) && (
+      {!show_inline_reply && (is_single_message || is_last_in_thread) ? (
         <div
           className={`${is_single_message || (is_last_in_thread && is_last_displayed) ? "sticky bottom-0 z-10" : ""} bg-[var(--aster-island-fill)] pt-2 empty:hidden`}
           onClick={(e) => e.stopPropagation()}
@@ -1214,6 +1224,12 @@ export function ThreadMessageBlock(
             on_reply_all={on_reply_all}
           />
         </div>
+      ) : (
+        !!message.reactions?.length && (
+          <div onClick={(e) => e.stopPropagation()}>
+            <ThreadMessageActions reactions_only message={message} />
+          </div>
+        )
       )}
     </div>,
     show_inline_reply && on_close_inline_reply

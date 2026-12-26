@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { TranslationKey } from "@/lib/i18n/types";
-import type { FamilyInvitation } from "@/services/api/family";
+import type { FamilyInvitation, RetentionRule } from "@/services/api/family";
 
 import { format_bytes } from "@/lib/utils";
 
@@ -35,6 +35,36 @@ const REPLACED_PLAN_KEYS = {
   prepaid: "settings.family_invitation_ends_prepaid",
   lifetime: "settings.family_invitation_ends_lifetime",
 } as const satisfies Record<string, TranslationKey>;
+
+export function has_known_ending(invitation: FamilyInvitation): boolean {
+  const plan = invitation.replaces_plan;
+
+  return !plan || (!!plan.name && plan.billing in REPLACED_PLAN_KEYS);
+}
+
+function shown_question(invitation: FamilyInvitation): string {
+  return JSON.stringify([
+    invitation.owner_name,
+    invitation.plan_name,
+    invitation.ending_plans_key ?? null,
+    invitation.replaces_plan?.name ?? null,
+    invitation.replaces_plan?.billing ?? null,
+    invitation.needs_confirmation,
+    invitation.shares_main_address,
+    invitation.open_link,
+    invitation.require_two_factor,
+    invitation.retention_rule?.version ?? null,
+  ]);
+}
+
+export function asks_the_same(
+  shown: FamilyInvitation,
+  latest: FamilyInvitation,
+): boolean {
+  return (
+    latest.state === "ready" && shown_question(shown) === shown_question(latest)
+  );
+}
 
 export function invitation_message(
   t: Translate,
@@ -55,6 +85,30 @@ export function invitation_storage(
   return bytes > 0
     ? t("settings.family_invitation_storage", { size: format_bytes(bytes) })
     : t("settings.family_invitation_storage_shared");
+}
+
+function retention_limit_text(t: Translate, days: number | null): string {
+  if (days === null) return t("settings.family_rule_not_set");
+
+  return days > 0
+    ? t("settings.days", { count: days })
+    : t("settings.retention_never");
+}
+
+export function retention_rule_lines(
+  t: Translate,
+  rule: RetentionRule,
+): string[] {
+  return [
+    t("settings.family_rule_line", {
+      name: t("settings.fam_org_ret_trash"),
+      value: retention_limit_text(t, rule.trash_days),
+    }),
+    t("settings.family_rule_line", {
+      name: t("settings.fam_org_ret_spam"),
+      value: retention_limit_text(t, rule.spam_days),
+    }),
+  ];
 }
 
 export function invitation_consequences(
@@ -90,6 +144,13 @@ export function invitation_consequences(
 
   if (invitation.require_two_factor) {
     lines.push(t("settings.family_invitation_two_factor"));
+  }
+
+  if (invitation.retention_rule) {
+    lines.push(
+      t("settings.family_rule_join"),
+      ...retention_rule_lines(t, invitation.retention_rule),
+    );
   }
 
   return lines;

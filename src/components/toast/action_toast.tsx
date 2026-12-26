@@ -39,6 +39,7 @@ import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
+import { with_not_spam_notice } from "@/lib/not_spam_notice";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { play_iconic_sound, type IconicSound } from "@/services/iconic_sounds";
 import {
@@ -87,6 +88,7 @@ export interface ActionToastState {
   actions?: ActionToastButton[];
   resume_key?: string;
   merged_count?: number;
+  has_not_spam_notice?: boolean;
   conversation_ids?: string[];
   result_tone?: UndoResultTone;
   is_undoing?: boolean;
@@ -448,6 +450,8 @@ function merge_toasts(
     ],
     email_ids: [...new Set([...previous.email_ids, ...next.email_ids])],
     merged_count: (previous.merged_count ?? 1) + 1,
+    has_not_spam_notice:
+      previous.has_not_spam_notice || next.has_not_spam_notice,
     on_undo: async () => {
       let result: Awaited<ReturnType<typeof next_undo>> | undefined =
         undefined;
@@ -479,7 +483,11 @@ export function action_toast_message(
     return toast.message;
   }
 
-  return t(key, { count });
+  const message = t(key, { count });
+
+  return toast.action_type === "not_spam" || toast.has_not_spam_notice
+    ? with_not_spam_notice(t, message)
+    : message;
 }
 
 export function show_action_toast(requested: ActionToastConfig) {
