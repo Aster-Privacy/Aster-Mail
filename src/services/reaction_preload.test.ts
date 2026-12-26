@@ -46,7 +46,7 @@ vi.mock("./crypto/memory_key_store", () => ({
 }));
 
 vi.mock("./crypto/ratchet_manager", () => ({
-  parse_ratchet_envelope: vi.fn(),
+  parse_ratchet_envelope: vi.fn(() => null),
   decrypt_ratchet_message: vi.fn(),
 }));
 
