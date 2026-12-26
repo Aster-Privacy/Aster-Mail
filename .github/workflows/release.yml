@@ -790,7 +790,7 @@ jobs:
 
   promote_to_latest:
     needs: [test, build, publish, ensure_canonical_assets, attest_provenance]
-    if: ${{ always() && needs.test.result == 'success' && needs.attest_provenance.result == 'success' }}
+    if: ${{ always() && needs.test.result == 'success' && needs.attest_provenance.result == 'success' && vars.RELEASE_HOLD != 'true' }}
     runs-on: ubuntu-22.04
     permissions:
       contents: write
