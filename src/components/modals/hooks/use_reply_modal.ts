@@ -1091,7 +1091,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
       emit_thread_reply_optimistic({
         thread_token: reply_thread_token,
-        target_email_id,
+        original_email_id: target_email_id,
         optimistic_id: reply_id,
         sender_name: reply_sender_name,
         sender_email: reply_sender_email,
@@ -1172,7 +1172,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
         if (bubble_token) {
           emit_thread_reply_sent({
             thread_token: bubble_token,
-            target_email_id,
+            original_email_id: target_email_id,
             optimistic_id: reply_id,
             sent_id,
           });
@@ -1362,7 +1362,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
           bcc_recipients: send_recipients.bcc,
           own_addresses,
           thread_token: bubble_token || thread_token,
-          target_email_id,
+          original_email_id: target_email_id,
           expires_at: expires_at?.toISOString(),
           ...(force_pgp ? { force_pgp } : {}),
           sender_email: sender_email_value,

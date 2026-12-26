@@ -2902,6 +2902,38 @@ describe("reply modal drafts around a send", () => {
     on_dispatch?: (thread_token: string | undefined) => void;
   };
 
+  it("sends against the current reply target when the original message changed", async () => {
+    const { events } = await track_pending_replies();
+    const in_flight = deferred<ReturnType<typeof queued_send_result>>();
+
+    mocks.send_reply.mockImplementation(
+      async (_params: unknown, given: SendCallbacks) => {
+        given.on_dispatch?.("thread_1");
+
+        return in_flight.promise;
+      },
+    );
+
+    await render_hook({ ...base_props(), reply_target_id: "email_2" });
+    await type_reply("<p>Signed copy attached</p>");
+    await act(async () => {
+      void latest!.handle_send();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(
+      vi.mocked(events.emit_thread_reply_optimistic).mock.calls[0][0],
+    ).toMatchObject({ original_email_id: "email_2" });
+    expect(mocks.send_reply.mock.calls[0][0]).toMatchObject({
+      original_email_id: "email_2",
+    });
+
+    await act(async () => {
+      in_flight.resolve(queued_send_result());
+      await vi.advanceTimersByTimeAsync(0);
+    });
+  });
+
   it("shows a reply in its thread while its attachments are still encrypting", async () => {
     const { events, store } = await track_pending_replies();
     const in_flight = deferred<ReturnType<typeof queued_send_result>>();
