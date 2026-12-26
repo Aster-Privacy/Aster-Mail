@@ -4650,6 +4650,8 @@ export const fr = {
       "Pour publier votre clé afin que l'on puisse la trouver, saisissez votre mot de passe.",
     key_publish_step_up_repair_description:
       "Pour mettre à jour la clé d'identité de votre compte et terminer l'actualisation des clés, saisissez votre mot de passe.",
+    protection_change_step_up_description:
+      "Pour effectuer ce changement, confirmez votre mot de passe.",
     key_publish_step_up_confirm: "Publier la clé",
     external_key_error_step_up:
       "Pour publier votre clé, confirmez votre mot de passe et réessayez.",

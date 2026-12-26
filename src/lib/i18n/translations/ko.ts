@@ -4607,6 +4607,8 @@ export const ko = {
       "다른 사람이 키를 찾을 수 있도록 게시하려면 비밀번호를 입력하세요.",
     key_publish_step_up_repair_description:
       "계정 ID 키를 업데이트하고 키 새로 고침을 완료하려면 암호를 입력하세요.",
+    protection_change_step_up_description:
+      "이 변경을 적용하려면 비밀번호를 확인하세요.",
     key_publish_step_up_confirm: "키 게시",
     external_key_error_step_up:
       "키를 게시하려면 비밀번호를 확인한 후 다시 시도하세요.",

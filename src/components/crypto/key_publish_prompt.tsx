@@ -80,9 +80,15 @@ export function KeyPublishPrompt(): React.ReactElement {
     <StepUpModal
       key={request_count}
       allow_security_key
-      confirm_label={t("settings.key_publish_step_up_confirm")}
+      confirm_label={
+        purpose === "protection_change"
+          ? t("common.confirm")
+          : t("settings.key_publish_step_up_confirm")
+      }
       description={
-        purpose === "external_publish"
+        purpose === "protection_change"
+          ? t("settings.protection_change_step_up_description")
+          : purpose === "external_publish"
           ? t("settings.key_publish_step_up_external_description")
           : purpose === "identity_repair"
             ? t("settings.key_publish_step_up_repair_description")

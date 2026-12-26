@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { ReauthProof } from "@/services/api/step_up";
 import { drop_expired_entries, trim_map_to_size } from "@/lib/bounded_map";
 import type { TranslationKey } from "@/lib/i18n/types";
 
@@ -683,10 +684,12 @@ export async function publish_key_to_wkd(): Promise<
   return api_client.post<PublishKeyResponse>("/crypto/v1/keys/publish/wkd", {});
 }
 
-export async function unpublish_key_from_wkd(): Promise<
-  ApiResponse<PublishKeyResponse>
-> {
-  return api_client.delete<PublishKeyResponse>("/crypto/v1/keys/publish/wkd");
+export async function unpublish_key_from_wkd(
+  proof?: ReauthProof,
+): Promise<ApiResponse<PublishKeyResponse>> {
+  return api_client.delete<PublishKeyResponse>("/crypto/v1/keys/publish/wkd", {
+    data: proof,
+  });
 }
 
 export async function publish_key_to_keyserver(

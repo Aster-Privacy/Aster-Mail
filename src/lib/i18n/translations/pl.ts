@@ -4778,6 +4778,8 @@ export const pl = {
       "Aby opublikować klucz i umożliwić innym jego znalezienie, wpisz hasło.",
     key_publish_step_up_repair_description:
       "Aby zaktualizować klucz tożsamości konta i dokończyć odświeżanie kluczy, wpisz hasło.",
+    protection_change_step_up_description:
+      "Aby wprowadzić tę zmianę, potwierdź hasło.",
     key_publish_step_up_confirm: "Opublikuj klucz",
     external_key_error_step_up:
       "Aby opublikować klucz, potwierdź hasło i spróbuj ponownie.",

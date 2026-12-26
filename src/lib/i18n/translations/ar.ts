@@ -4703,6 +4703,8 @@ export const ar = {
       "لنشر مفتاحك حتى يتمكن الآخرون من العثور عليه، أدخل كلمة المرور.",
     key_publish_step_up_repair_description:
       "لتحديث مفتاح هوية حسابك وإكمال تحديث المفاتيح، أدخل كلمة المرور.",
+    protection_change_step_up_description:
+      "لإجراء هذا التغيير، أكّد كلمة المرور.",
     key_publish_step_up_confirm: "نشر المفتاح",
     external_key_error_step_up: "لنشر مفتاحك، أكّد كلمة المرور وحاول مرة أخرى.",
     external_key_error_file_too_large:

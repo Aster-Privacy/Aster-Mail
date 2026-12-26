@@ -4534,6 +4534,8 @@ export const tr = {
       "Anahtarınızı başkalarının bulabileceği şekilde yayımlamak için parolanızı girin.",
     key_publish_step_up_repair_description:
       "Hesabınızın kimlik anahtarını güncellemek ve anahtar yenilemeyi tamamlamak için parolanızı girin.",
+    protection_change_step_up_description:
+      "Bu değişikliği yapmak için parolanızı onaylayın.",
     key_publish_step_up_confirm: "Anahtarı yayımla",
     external_key_error_step_up:
       "Anahtarınızı yayımlamak için parolanızı onaylayıp tekrar deneyin.",

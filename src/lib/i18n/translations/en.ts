@@ -3182,6 +3182,8 @@ export const en: Translations = {
       "To publish your key so people can find it, enter your password.",
     key_publish_step_up_repair_description:
       "To update your account identity key and finish the key refresh, enter your password.",
+    protection_change_step_up_description:
+      "To make this change, confirm your password.",
     key_publish_step_up_confirm: "Publish key",
     external_key_error_step_up:
       "To publish your key, confirm your password and try again.",

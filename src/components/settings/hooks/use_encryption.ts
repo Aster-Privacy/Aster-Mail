@@ -27,6 +27,7 @@ import type {
 
 import { useState, useEffect, useMemo } from "react";
 
+import { send_with_protection_proof } from "@/services/crypto/key_publish_step_up";
 import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { use_i18n } from "@/lib/i18n/context";
@@ -665,9 +666,11 @@ export function use_encryption() {
     value: boolean,
   ): Promise<boolean> => {
     try {
-      const response = await api_client.put<{ success: boolean }>(
-        "/settings/v1/encryption",
-        { [field]: value },
+      const response = await send_with_protection_proof((proof) =>
+        api_client.put<{ success: boolean }>("/settings/v1/encryption", {
+          [field]: value,
+          ...proof,
+        }),
       );
 
       return !response.error && response.data?.success === true;
@@ -700,9 +703,11 @@ export function use_encryption() {
 
     set_alias_pgp_enabled(new_value);
     try {
-      const response = await api_client.put<{ success: boolean }>(
-        "/settings/v1/encryption",
-        { alias_pgp_enabled: new_value },
+      const response = await send_with_protection_proof((proof) =>
+        api_client.put<{ success: boolean }>("/settings/v1/encryption", {
+          alias_pgp_enabled: new_value,
+          ...proof,
+        }),
       );
 
       if (response.error || response.data?.success !== true) {
@@ -785,7 +790,9 @@ export function use_encryption() {
         show_toast(t("settings.key_published_wkd"), "success");
       }
     } else {
-      const result = await unpublish_key_from_wkd();
+      const result = await send_with_protection_proof(
+        unpublish_key_from_wkd,
+      );
 
       if (result.error || result.data?.success === false) {
         update_preference("publish_to_wkd", true, true);

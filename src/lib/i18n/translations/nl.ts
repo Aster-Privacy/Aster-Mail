@@ -4605,6 +4605,8 @@ export const nl = {
       "Voer je wachtwoord in om je sleutel te publiceren, zodat anderen hem kunnen vinden.",
     key_publish_step_up_repair_description:
       "Voer je wachtwoord in om de identiteitssleutel van je account bij te werken en het vernieuwen van sleutels te voltooien.",
+    protection_change_step_up_description:
+      "Bevestig je wachtwoord om deze wijziging door te voeren.",
     key_publish_step_up_confirm: "Sleutel publiceren",
     external_key_error_step_up:
       "Bevestig je wachtwoord en probeer het opnieuw om je sleutel te publiceren.",

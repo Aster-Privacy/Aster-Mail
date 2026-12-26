@@ -4553,6 +4553,8 @@ export const ja = {
       "キーを公開して他のユーザーが見つけられるようにするには、パスワードを入力してください。",
     key_publish_step_up_repair_description:
       "アカウントの ID キーを更新してキーの更新を完了するには、パスワードを入力してください。",
+    protection_change_step_up_description:
+      "この変更を行うには、パスワードを確認してください。",
     key_publish_step_up_confirm: "キーを公開",
     external_key_error_step_up:
       "キーを公開するには、パスワードを確認してもう一度お試しください。",

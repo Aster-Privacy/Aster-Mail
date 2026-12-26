@@ -13699,6 +13699,8 @@ export const id: Translations = {
       "Untuk memublikasikan kunci Anda agar orang lain dapat menemukannya, masukkan kata sandi Anda.",
     key_publish_step_up_repair_description:
       "Untuk memperbarui kunci identitas akun Anda dan menyelesaikan penyegaran kunci, masukkan kata sandi Anda.",
+    protection_change_step_up_description:
+      "Untuk melakukan perubahan ini, konfirmasikan kata sandi Anda.",
     key_publish_step_up_confirm: "Publikasikan kunci",
     external_key_error_step_up:
       "Untuk memublikasikan kunci Anda, konfirmasi kata sandi Anda lalu coba lagi.",
