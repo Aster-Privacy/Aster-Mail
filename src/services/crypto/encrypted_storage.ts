@@ -685,15 +685,11 @@ function is_failed_decrypt(error: unknown): boolean {
   );
 }
 
-export async function encrypted_replace_unopenable(
+async function is_unopenable_entry(
   key: string,
-  value: unknown,
-  still_allowed: () => boolean,
-  since: number = account_write_epoch(),
+  entry: EncryptedEntry,
 ): Promise<boolean> {
-  const entry = await read_raw_entry(key);
-
-  if (!entry || entry.version > CURRENT_VERSION) return false;
+  if (entry.version > CURRENT_VERSION) return false;
 
   const storage_key = await derive_current_storage_key(key);
 
@@ -704,8 +700,25 @@ export async function encrypted_replace_unopenable(
 
     return false;
   } catch (error) {
-    if (!is_failed_decrypt(error)) return false;
+    return is_failed_decrypt(error);
   }
+}
+
+export async function encrypted_is_unopenable(key: string): Promise<boolean> {
+  const entry = await read_raw_entry(key);
+
+  return entry !== null && is_unopenable_entry(key, entry);
+}
+
+export async function encrypted_replace_unopenable(
+  key: string,
+  value: unknown,
+  still_allowed: () => boolean,
+  since: number = account_write_epoch(),
+): Promise<boolean> {
+  const entry = await read_raw_entry(key);
+
+  if (!entry || !(await is_unopenable_entry(key, entry))) return false;
 
   const sealed = value === null ? null : await seal_entry(key, value);
 

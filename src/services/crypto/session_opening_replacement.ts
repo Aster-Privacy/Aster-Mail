@@ -23,15 +23,15 @@ import {
   replace_unopenable_contact_entry,
   type ContactSlot,
 } from "./contact_entries";
+import { encrypted_is_unopenable } from "./encrypted_storage";
 import {
   are_storage_keys_settled,
   get_vault_from_memory,
 } from "./memory_key_store";
 import {
-  merge_opening_records,
-  type SessionOpeningRecord,
-} from "./session_opening_history";
-import { SESSION_OPENED_PREFIX } from "./storage_key_names";
+  SESSION_OPENED_PREFIX,
+  canonical_storage_name,
+} from "./storage_key_names";
 import {
   read_vault_generation_pin,
   vault_generation,
@@ -70,21 +70,25 @@ export function unopenable_entry_replacer(
     replace_unopenable_contact_entry(prefix, slot, value, still_allowed);
 }
 
-export function unopenable_opening_replacer(
+export async function is_opening_record_unopenable(
   slot: ContactSlot,
   owner: string | null,
-): (kept: unknown) => Promise<SessionOpeningRecord | null> {
-  const replace_unopenable = unopenable_entry_replacer(slot);
+): Promise<boolean> {
+  const { uid } = slot;
 
-  return async (kept) => {
-    if (slot.uid !== owner) return null;
+  if (uid === null || uid !== owner) return false;
 
-    const incomplete = merge_opening_records({ f: 1, e: [] }, kept);
-    const replaced = await replace_unopenable(
-      SESSION_OPENED_PREFIX,
-      incomplete,
-    );
+  const vault = get_vault_from_memory();
 
-    return replaced ? incomplete : null;
-  };
+  if (!loaded_vault_is_current(uid, vault)) return false;
+
+  const name = await canonical_storage_name(
+    SESSION_OPENED_PREFIX,
+    uid,
+    slot.contact.id,
+  );
+
+  return (
+    (await encrypted_is_unopenable(name)) && loaded_vault_is_current(uid, vault)
+  );
 }
