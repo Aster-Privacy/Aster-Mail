@@ -36,22 +36,26 @@ export function build_previewable_image_blob(
   return new Blob([data], { type: content_type });
 }
 
-const TYPE_LABEL_MAP: Record<string, string> = {
-  "application/pdf": "PDF",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-    "DOCX",
-  "application/msword": "DOC",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "XLSX",
-  "application/vnd.ms-excel": "XLS",
-  "application/vnd.openxmlformats-officedocument.presentationml.presentation":
-    "PPTX",
-  "application/vnd.ms-powerpoint": "PPT",
-  "application/json": "JSON",
-  "application/xml": "XML",
-};
+const TYPE_LABEL_MAP = new Map<string, string>(
+  Object.entries({
+    "application/pdf": "PDF",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+      "DOCX",
+    "application/msword": "DOC",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "XLSX",
+    "application/vnd.ms-excel": "XLS",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+      "PPTX",
+    "application/vnd.ms-powerpoint": "PPT",
+    "application/json": "JSON",
+    "application/xml": "XML",
+  }),
+);
 
 export function get_type_label(content_type: string, filename: string): string {
-  if (TYPE_LABEL_MAP[content_type]) return TYPE_LABEL_MAP[content_type];
+  const known_label = TYPE_LABEL_MAP.get(content_type);
+
+  if (known_label) return known_label;
   if (content_type.startsWith("text/")) return "TXT";
   if (content_type.includes("zip") || content_type.includes("compressed"))
     return "ZIP";

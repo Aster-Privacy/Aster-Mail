@@ -36,36 +36,40 @@ const ALLOWED_IMAGE_TYPES = new Set([
   "image/vnd.microsoft.icon",
 ]);
 
-const CONTENT_TYPE_ALIASES: Record<string, string> = {
-  "image/pjpeg": "image/jpeg",
-  "image/x-png": "image/png",
-  "image/x-citrix-jpeg": "image/jpeg",
-  "image/x-citrix-png": "image/png",
-  "image/x-ms-bmp": "image/bmp",
-  "image/x-bmp": "image/bmp",
-  "image/tif": "image/tiff",
-  "image/x-tiff": "image/tiff",
-  "image/vnd.microsoft.icon": "image/x-icon",
-  "image/jpg": "image/jpeg",
-};
+const CONTENT_TYPE_ALIASES = new Map<string, string>(
+  Object.entries({
+    "image/pjpeg": "image/jpeg",
+    "image/x-png": "image/png",
+    "image/x-citrix-jpeg": "image/jpeg",
+    "image/x-citrix-png": "image/png",
+    "image/x-ms-bmp": "image/bmp",
+    "image/x-bmp": "image/bmp",
+    "image/tif": "image/tiff",
+    "image/x-tiff": "image/tiff",
+    "image/vnd.microsoft.icon": "image/x-icon",
+    "image/jpg": "image/jpeg",
+  }),
+);
 
-const IMAGE_EXTENSION_TYPES: Record<string, string> = {
-  png: "image/png",
-  jpg: "image/jpeg",
-  jpeg: "image/jpeg",
-  jpe: "image/jpeg",
-  gif: "image/gif",
-  webp: "image/webp",
-  bmp: "image/bmp",
-  tif: "image/tiff",
-  tiff: "image/tiff",
-  heic: "image/heic",
-  heif: "image/heif",
-  avif: "image/avif",
-  apng: "image/apng",
-  jfif: "image/jpeg",
-  ico: "image/x-icon",
-};
+const IMAGE_EXTENSION_TYPES = new Map<string, string>(
+  Object.entries({
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    jpe: "image/jpeg",
+    gif: "image/gif",
+    webp: "image/webp",
+    bmp: "image/bmp",
+    tif: "image/tiff",
+    tiff: "image/tiff",
+    heic: "image/heic",
+    heif: "image/heif",
+    avif: "image/avif",
+    apng: "image/apng",
+    jfif: "image/jpeg",
+    ico: "image/x-icon",
+  }),
+);
 
 const GENERIC_CONTENT_TYPES = new Set([
   "",
@@ -78,7 +82,7 @@ const GENERIC_CONTENT_TYPES = new Set([
 function normalize_content_type(raw: string | undefined | null): string {
   const base = (raw || "").split(";")[0].trim().toLowerCase();
 
-  return CONTENT_TYPE_ALIASES[base] ?? base;
+  return CONTENT_TYPE_ALIASES.get(base) ?? base;
 }
 
 function extension_content_type(filename: string | undefined | null): string {
@@ -86,7 +90,7 @@ function extension_content_type(filename: string | undefined | null): string {
 
   if (!match) return "";
 
-  return IMAGE_EXTENSION_TYPES[match[1].toLowerCase()] ?? "";
+  return IMAGE_EXTENSION_TYPES.get(match[1].toLowerCase()) ?? "";
 }
 
 export function resolved_image_content_type(meta: {

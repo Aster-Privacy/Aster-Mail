@@ -27,6 +27,7 @@ import {
 } from "@/lib/address_scans";
 import { unflow_format_flowed } from "@/lib/format_flowed";
 import { trim_end_index } from "@/lib/linear_trim";
+import { bounded_mime_boundary } from "@/lib/mime_boundary";
 
 export function is_format_flowed(content_type: string): boolean {
   return /;\s*format\s*=\s*["']?flowed\b/i.test(content_type);
@@ -254,11 +255,11 @@ export function extract_email_address(value: string): string {
 export function extract_boundary(content_type: string): string | null {
   const quoted = content_type.match(/boundary=["']([^"']+)["']/i);
 
-  if (quoted) return quoted[1];
+  if (quoted) return bounded_mime_boundary(quoted[1]);
 
   const unquoted = content_type.match(/boundary=([^;\s]+)/i);
 
-  return unquoted ? unquoted[1] : null;
+  return bounded_mime_boundary(unquoted?.[1]);
 }
 
 export function split_header_body(raw: string): {
