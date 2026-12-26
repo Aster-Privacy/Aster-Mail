@@ -23,6 +23,7 @@ import type { RefObject } from "react";
 import { useEffect } from "react";
 
 import { use_preferences_optional } from "@/contexts/preferences_context/provider";
+import { use_quote_readable_text } from "@/hooks/use_quote_readable_text";
 import { normalize_compose_font_color } from "@/lib/compose_defaults";
 import {
   build_compose_readable_css,
@@ -36,6 +37,8 @@ export function use_compose_readable_color(
 ): void {
   const preferences = use_preferences_optional()?.preferences;
   const stored = normalize_compose_font_color(preferences?.compose_font_color);
+
+  use_quote_readable_text(editor_ref);
 
   useEffect(() => {
     if (!stored || typeof document === "undefined") return;

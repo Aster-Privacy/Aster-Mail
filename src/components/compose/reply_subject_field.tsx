@@ -69,6 +69,7 @@ export function EditSubjectButton({
   return (
     <button
       className={EDIT_BUTTON_CLASS}
+      data-compose-action="edit_subject"
       disabled={is_sending}
       type="button"
       onClick={on_click}
@@ -100,6 +101,7 @@ export function ReplySubjectInput({
       </label>
       <input
         ref={input_ref}
+        data-compose-tab="subject"
         className="min-w-0 flex-1 bg-transparent border-none outline-none py-1.5 text-sm text-txt-primary"
         dir="auto"
         disabled={subject.is_sending}

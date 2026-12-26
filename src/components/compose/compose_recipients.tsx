@@ -1071,6 +1071,7 @@ export function RecipientField({
           "text-sm flex-shrink-0 py-1.5 text-txt-tertiary cursor-text",
           label_class_name,
         )}
+        tabIndex={-1}
         type="button"
         onClick={focus_input}
       >
@@ -1241,6 +1242,7 @@ export function RecipientField({
           >
             <EmailAutocomplete
               auto_focus={auto_focus}
+              tab_stop={field}
               contacts={contacts}
               existing_emails={all_recipients ?? recipients}
               on_change={on_input_change}
@@ -1259,6 +1261,7 @@ export function RecipientField({
           {!show_cc && (
             <button
               className={COMPOSE_TEXT_BUTTON_CLASS}
+              data-compose-action="show_cc"
               title={t("common.carbon_copy")}
               type="button"
               onClick={on_show_cc}
@@ -1269,6 +1272,7 @@ export function RecipientField({
           {!show_bcc && (
             <button
               className={COMPOSE_TEXT_BUTTON_CLASS}
+              data-compose-action="show_bcc"
               title={t("common.blind_carbon_copy")}
               type="button"
               onClick={on_show_bcc}
@@ -1420,6 +1424,7 @@ export function ComposeFormFields({
       <div className="flex items-start gap-2 px-4 py-2 aster_field_row border-b border-[var(--aster-floating-divider)]">
         <button
           className="compose_field_label text-sm flex-shrink-0 py-1.5 text-txt-tertiary cursor-text"
+          tabIndex={-1}
           type="button"
           onClick={() => subject_ref.current?.focus()}
         >
@@ -1427,6 +1432,7 @@ export function ComposeFormFields({
         </button>
         <input
           ref={subject_ref}
+          data-compose-tab="subject"
           className="flex-1 w-full bg-transparent border-none outline-none py-1.5 text-sm text-txt-primary placeholder:text-txt-muted"
           maxLength={998}
           placeholder=""

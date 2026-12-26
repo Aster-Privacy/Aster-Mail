@@ -80,6 +80,7 @@ import {
 import { api_client } from "@/services/api/client";
 import { has_csrf_token } from "@/services/api/csrf";
 import { use_should_reduce_motion } from "@/provider";
+import { MAIL_EVENTS } from "@/hooks/mail_events";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   type Attachment,
@@ -1637,6 +1638,23 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
   save_draft_fn_ref.current = save_thread_draft;
   reply_message_ref.current = reply_message;
+
+  useEffect(() => {
+    const handle_flush_request = () => {
+      if (!save_draft_timeout.current) return;
+      clearTimeout(save_draft_timeout.current);
+      save_draft_timeout.current = null;
+      void save_draft_fn_ref.current(reply_message_ref.current);
+    };
+
+    window.addEventListener(MAIL_EVENTS.FLUSH_DRAFTS, handle_flush_request);
+
+    return () =>
+      window.removeEventListener(
+        MAIL_EVENTS.FLUSH_DRAFTS,
+        handle_flush_request,
+      );
+  }, []);
 
   useEffect(() => {
     if (prev_is_open_ref.current && !is_open) {

@@ -59,6 +59,7 @@ import {
   ErrorBoundary,
   ComposeErrorFallback,
 } from "@/components/ui/error_boundary";
+import { handle_composer_key } from "@/lib/composer_keys";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { ComposeQuoteCheck } from "@/components/compose/compose_quote_check";
@@ -399,6 +400,8 @@ export function ComposeWindow({
             : {}),
           ...(is_resizing ? { transition: "none", userSelect: "none" } : {}),
         }}
+        data-compose-root=""
+        onKeyDown={handle_composer_key}
         onDragOver={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -451,6 +454,7 @@ export function ComposeWindow({
                     : t("mail.minimize_compose")
                 }
                 className={COMPOSE_ICON_BUTTON_CLASS}
+                data-compose-action="minimize"
                 type="button"
                 onClick={on_toggle_minimize}
               >
@@ -480,6 +484,7 @@ export function ComposeWindow({
               </button>
               <button
                 aria-label={t("mail.close_compose")}
+                data-compose-action="close"
                 className={COMPOSE_ICON_BUTTON_CLASS}
                 type="button"
                 onClick={compose.handle_close}
@@ -492,8 +497,12 @@ export function ComposeWindow({
           {!is_minimized && (
             <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
               <div className="relative z-20">
-                <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--aster-floating-divider)]">
+                <div
+                  className="flex items-center gap-2 px-4 py-2 border-b border-[var(--aster-floating-divider)]"
+                  data-compose-from=""
+                >
                   <button
+                    tabIndex={-1}
                     className="compose_field_label text-sm flex-shrink-0 text-txt-tertiary select-none"
                     draggable={false}
                     type="button"

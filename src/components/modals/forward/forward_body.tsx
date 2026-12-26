@@ -219,6 +219,7 @@ export function ForwardBody({
                   if (
                     e["key"] === "Enter" &&
                     (e.metaKey || e.ctrlKey) &&
+                    !e.shiftKey &&
                     can_send
                   ) {
                     e.preventDefault();

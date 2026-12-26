@@ -190,6 +190,7 @@ export interface ToolbarButtonProps {
   disabled?: boolean;
   active?: boolean;
   title?: string;
+  compose_action?: string;
 }
 
 export function ToolbarButton({
@@ -198,10 +199,12 @@ export function ToolbarButton({
   disabled,
   active,
   title,
+  compose_action,
 }: ToolbarButtonProps) {
   return (
     <button
       className={toolbar_button_class(!!active)}
+      data-compose-action={compose_action}
       disabled={disabled}
       title={title}
       type="button"

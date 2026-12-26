@@ -99,6 +99,34 @@ export function KeyboardShortcutsModal({
     command_palette: "mail.shortcut_command_palette",
     lock_folders: "common.lock_all_folders",
     show_shortcuts: "mail.shortcut_show_shortcuts",
+    next_field: "mail.shortcut_next_field",
+    prev_field: "mail.shortcut_previous_field",
+    send: "mail.send",
+    schedule_send: "mail.schedule_send",
+    save_draft: "mail.save_draft",
+    discard_draft: "mail.discard",
+    close_composer: "mail.close_compose",
+    minimize_composer: "mail.minimize_compose",
+    attach_file: "mail.attach_file",
+    focus_to: "mail.shortcut_focus_to",
+    focus_from: "mail.shortcut_focus_from",
+    focus_subject: "mail.shortcut_focus_subject",
+    add_cc: "mail.shortcut_add_cc",
+    add_bcc: "mail.shortcut_add_bcc",
+    bold: "mail.bold",
+    italic: "mail.italic",
+    underline: "mail.underline",
+    strikethrough: "mail.strikethrough",
+    insert_link: "mail.insert_link",
+    numbered_list: "mail.numbered_list",
+    bullet_list: "mail.bullet_list",
+    blockquote: "mail.blockquote",
+    indent: "mail.shortcut_indent",
+    outdent: "mail.shortcut_outdent",
+    remove_formatting: "mail.remove_formatting",
+    paste_plain: "mail.shortcut_paste_plain",
+    undo: "common.undo",
+    redo: "mail.shortcut_redo",
   };
 
   const reduce_motion = use_should_reduce_motion();
@@ -182,6 +210,10 @@ export function KeyboardShortcutsModal({
         shortcuts: get_unique_shortcuts_by_category("compose"),
       },
       {
+        title: t("mail.shortcut_section_writing"),
+        shortcuts: get_unique_shortcuts_by_category("writing"),
+      },
+      {
         title: t("common.global"),
         shortcuts: get_unique_shortcuts_by_category("global"),
       },
@@ -205,6 +237,8 @@ export function KeyboardShortcutsModal({
 
     if (key === "Enter") {
       keys.push("↵");
+    } else if (key === "Tab") {
+      keys.push("Tab");
     } else if (key === "Escape") {
       keys.push("Esc");
     } else if (key.includes(" ")) {

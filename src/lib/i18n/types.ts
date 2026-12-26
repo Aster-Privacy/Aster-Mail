@@ -10692,6 +10692,18 @@ export interface MailTranslations {
   shortcut_search: string;
   shortcut_command_palette: string;
   shortcut_show_shortcuts: string;
+  shortcut_section_writing: string;
+  shortcut_focus_to: string;
+  shortcut_focus_from: string;
+  shortcut_focus_subject: string;
+  shortcut_add_cc: string;
+  shortcut_add_bcc: string;
+  shortcut_next_field: string;
+  shortcut_previous_field: string;
+  shortcut_indent: string;
+  shortcut_outdent: string;
+  shortcut_paste_plain: string;
+  shortcut_redo: string;
   important: string;
   sent_by_me: string;
   most_recent: string;
