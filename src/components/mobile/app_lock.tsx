@@ -52,6 +52,7 @@ import {
 } from "@/services/app_lock_store";
 import {
   attempt_app_unlock,
+  drop_device_readable_lists,
   flush_pending_app_lock_deletes,
   is_app_lock_server_wrapped,
   lock_server_wrapped_session,
@@ -81,7 +82,6 @@ import { ButtonSpinner } from "@/components/ui/spinner";
 import { show_toast } from "@/components/toast/simple_toast";
 
 const LOCK_TIMEOUT_MS = 5 * 60 * 1000;
-const QUEUE_HOLD_LIMIT_MS = 30 * 1000;
 
 function replay_offline_queue(): void {
   process_offline_queue().catch((caught) =>
@@ -118,6 +118,7 @@ export function WebPinOverlay({
   const [offer_password, set_offer_password] = useState(false);
   const wiping_ref = useRef(false);
   const verifying_ref = useRef(false);
+  const lists_dropped_ref = useRef<Promise<void> | null>(null);
   const message_timer = useRef<number | null>(null);
 
   const show_message = useCallback((text: string, sticky = false) => {
@@ -141,6 +142,12 @@ export function WebPinOverlay({
       }
     };
   }, []);
+
+  useEffect(() => {
+    lists_dropped_ref.current = is_app_lock_server_wrapped(account_id)
+      ? drop_device_readable_lists(account_id)
+      : null;
+  }, [account_id]);
 
   useEffect(() => {
     if (is_app_lock_server_wrapped(account_id)) return;
@@ -197,6 +204,7 @@ export function WebPinOverlay({
       verifying_ref.current = true;
       set_verifying(true);
       try {
+        if (lists_dropped_ref.current) await lists_dropped_ref.current;
         if (password_mode) {
           const opened = await unlock_with_password(account_id, value);
 
@@ -615,7 +623,6 @@ export function AppLock({ children }: { children: React.ReactNode }) {
       const release = hold_offline_queue();
       let stop_watching: (() => void) | null = null;
       const end_hold = () => {
-        clearTimeout(limit);
         stop_watching?.();
         release();
       };
@@ -624,7 +631,6 @@ export function AppLock({ children }: { children: React.ReactNode }) {
         drop_queue_hold();
         replay_offline_queue();
       };
-      const limit = setTimeout(resume, QUEUE_HOLD_LIMIT_MS);
 
       queue_hold_ref.current = end_hold;
       lock_server_wrapped_session(id)
@@ -634,7 +640,6 @@ export function AppLock({ children }: { children: React.ReactNode }) {
 
             return;
           }
-          clearTimeout(limit);
           if (queue_hold_ref.current === end_hold) {
             stop_watching = on_vault_stored(resume);
           }
@@ -679,6 +684,8 @@ export function AppLock({ children }: { children: React.ReactNode }) {
 
         set_web_pin_type(vt);
         set_web_pin_digits(vt === "numeric" ? config.digits || 4 : 0);
+        was_locked_ref.current = true;
+        set_app_network_locked(true);
         set_is_web_locked(true);
       }
     };
