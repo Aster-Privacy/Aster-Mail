@@ -47,6 +47,11 @@ import {
   run_serialized_for_conversation,
 } from "./ratchet_conversation";
 import {
+  is_current_identity,
+  is_current_key_set,
+  key_set_fingerprint,
+} from "./ratchet_current_keys";
+import {
   jwk_to_ratchet_keypair,
   resolve_pq_identity_secret,
 } from "./ratchet_keys";
@@ -76,6 +81,7 @@ import {
   opening_marks,
   session_opening,
   unproven_opening,
+  without_proof,
   type RatchetSessionPlaintext,
   type RecoveredLanePlaintext,
 } from "./ratchet_session_plaintext";
@@ -1049,10 +1055,6 @@ export async function decrypt_ratchet_message(
   return null;
 }
 
-function key_set_fingerprint(keys: RatchetKeySet): string {
-  return `${keys.ratchet_identity_public}:${keys.ratchet_signed_prekey_public}:${keys.ratchet_pq_identity_public ?? ""}`;
-}
-
 function receiver_key_sets(
   vault: EncryptedVault,
   address = "",
@@ -1660,6 +1662,7 @@ async function open_ratchet_for_recipient(
 
   let plaintext: string | null = null;
   let bootstrap_primary = false;
+  let bootstrap_retired = false;
   let bootstrap_prekey: string | undefined;
   const open_bootstrap = (
     candidate: DoubleRatchet,
@@ -1667,6 +1670,7 @@ async function open_ratchet_for_recipient(
     keys: RatchetKeySet,
   ): void => {
     bootstrap_prekey = keys.ratchet_signed_prekey_public;
+    bootstrap_retired = !is_current_key_set(source, our_email, keys);
     bootstrap_primary = is_own_identity_key(
       source,
       keys.ratchet_identity_public,
@@ -2091,6 +2095,7 @@ async function open_ratchet_for_recipient(
           ),
           loaded_ratchet,
           repeated,
+          !is_current_identity(opened_vault, our_email, opened.opened_with),
         );
       const lane_conversation_ids =
         data.recovery && identity_status === "verified"
@@ -2144,6 +2149,12 @@ async function open_ratchet_for_recipient(
     return null;
   }
 
+  const retired_opening = ratchet_origin === "bootstrap" && bootstrap_retired;
+
+  if (retired_opening && loaded_snapshot) {
+    return unproven_opening(plaintext, ratchet, message_key);
+  }
+
   const key_standing =
     ratchet_origin === "bootstrap" &&
     !is_own_session_sender(
@@ -2188,8 +2199,7 @@ async function open_ratchet_for_recipient(
   if (
     ratchet_origin === "bootstrap" &&
     (loaded_snapshot
-      ? (retired_key &&
-          established_identity_key !== ratchet.get_remote_identity_key()) ||
+      ? retired_key ||
         !(await bootstrap_may_replace_session(
           our_email,
           sender_email,
@@ -2209,7 +2219,9 @@ async function open_ratchet_for_recipient(
           ratchet.get_remote_identity_key(),
         )))
   ) {
-    await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
+    if (!retired_key || !loaded_snapshot) {
+      await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
+    }
 
     return unproven_opening(plaintext, ratchet, message_key);
   }
@@ -2231,7 +2243,7 @@ async function open_ratchet_for_recipient(
 
   const opening = session_opening(ratchet, plaintext);
 
-  if (ratchet_origin === "bootstrap") {
+  if (ratchet_origin === "bootstrap" && !retired_opening) {
     const remote_identity_key = opening.sender_identity_key;
 
     if (
@@ -2252,7 +2264,7 @@ async function open_ratchet_for_recipient(
     }
   }
 
-  await settle_answered_floor(sender_email, ratchet);
+  if (!retired_opening) await settle_answered_floor(sender_email, ratchet);
 
   const sync_key_recv = await get_sync_encryption_key();
 
@@ -2265,6 +2277,13 @@ async function open_ratchet_for_recipient(
         caught,
       );
     }
+  }
+
+  if (retired_opening) {
+    if (stripped_ratchets.has(ratchet))
+      await note_persistent_downgrade(sender_email);
+
+    return without_proof({ ...opening, first_contact: false }, message_key);
   }
 
   return {
@@ -2303,6 +2322,7 @@ async function trusted_lane_plaintext(
   own_sender: boolean,
   session: DoubleRatchet | null,
   repeated: boolean,
+  retired: boolean,
 ): Promise<RatchetSessionPlaintext> {
   const pin_id = sender_email.trim().toLowerCase();
   const verdict = recovery_lane_verdict({
@@ -2337,14 +2357,15 @@ async function trusted_lane_plaintext(
     throw new SenderIdentityUnverifiedError(sender_email, "mismatch");
   }
 
+  const confirmed = verdict === "confirmed" && !retired;
   const key_standing =
-    verdict === "confirmed" && !own_sender
+    confirmed && !own_sender
       ? await opening_key_standing(sender_email, sender_identity_key, sent_at)
       : undefined;
   const unconfirmed_key =
     key_standing !== undefined && !standing_confirms(key_standing);
 
-  if (verdict === "confirmed") {
+  if (confirmed) {
     await settle_lane_pin(pin_id, recovered);
   } else {
     mark_unauthenticated_plaintext(recovered.plaintext, message_key);
@@ -2352,14 +2373,14 @@ async function trusted_lane_plaintext(
 
   return {
     plaintext: recovered.plaintext,
-    unauthenticated: verdict !== "confirmed",
-    sender_identity_key: verdict === "confirmed" ? sender_identity_key : null,
+    unauthenticated: !confirmed,
+    sender_identity_key: confirmed ? sender_identity_key : null,
     archived: false,
     weak_bootstrap: session?.is_weak_bootstrap() === true,
     account_unbound,
     first_contact: false,
     lane: true,
-    ...(verdict === "confirmed" && recovered.binding === "transcript"
+    ...(confirmed && recovered.binding === "transcript"
       ? { lane_sender: sender_identity_key }
       : {}),
     ...(unconfirmed_key ? { key_standing } : {}),
