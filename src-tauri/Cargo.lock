@@ -121,7 +121,7 @@ dependencies = [
 
 [[package]]
 name = "aster-mail-desktop"
-version = "1.5.6"
+version = "1.5.7"
 dependencies = [
  "aes-gcm",
  "ashpd",
