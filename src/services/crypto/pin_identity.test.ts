@@ -567,17 +567,6 @@ describe("a contact the server stops reporting as hosted", () => {
       (await identity_pin(KEY_A)).fingerprint,
     );
   });
-
-  it("still reads the saved owner key", async () => {
-    const owner = await make_public_key();
-
-    await check_owner_key_pin(peer, owner);
-    h.hosted_domains = new Set();
-
-    expect(await lookup_owner_key_pin(peer)).toMatchObject({
-      fingerprint: await owner_key_fingerprint(owner),
-    });
-  });
 });
 
 describe("contacts on other domains", () => {

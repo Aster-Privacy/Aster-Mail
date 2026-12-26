@@ -99,17 +99,7 @@ export async function lookup_owner_key_pin(
 
     if (!is_settled(read)) return "unreadable";
 
-    if (read.state === "absent") {
-      const counterpart = await saved_counterpart(pin_id, slot);
-
-      if (counterpart === "unreadable") return "unreadable";
-      if (!counterpart?.owner) return null;
-
-      return {
-        fingerprint: counterpart.fingerprint,
-        conflict: counterpart.conflict,
-      };
-    }
+    if (read.state === "absent") return null;
 
     const record = await owner_pin_record(slot, read.value, read.conflict);
 
