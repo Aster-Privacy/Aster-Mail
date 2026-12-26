@@ -21,7 +21,9 @@
 use tauri::{AppHandle, Manager, WebviewWindow};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
-use windows::Win32::UI::WindowsAndMessaging::{RegisterWindowMessageW, WINDOWPOS, WM_NCDESTROY};
+use windows::Win32::UI::WindowsAndMessaging::{
+    RegisterWindowMessageW, ShowWindow, SW_HIDE, WINDOWPOS, WM_NCDESTROY,
+};
 
 use crate::boot_guard;
 use crate::window_visibility::{became_visible, shown_action, ShownAction};
@@ -91,8 +93,8 @@ unsafe extern "system" fn on_message(
 }
 
 pub fn hide_again(hwnd: HWND, toolkit_hide: impl FnOnce()) {
-    let _ = hwnd;
     toolkit_hide();
+    let _ = unsafe { ShowWindow(hwnd, SW_HIDE) };
 }
 
 pub fn keep_hidden(window: &WebviewWindow) {
@@ -170,7 +172,7 @@ mod tests {
     #[test]
     fn hides_a_window_that_was_shown_behind_the_toolkit() {
         use tao::platform::windows::{EventLoopBuilderExtWindows, WindowExtWindows};
-        use windows::Win32::UI::WindowsAndMessaging::{IsWindowVisible, ShowWindow, SW_SHOW};
+        use windows::Win32::UI::WindowsAndMessaging::{IsWindowVisible, SW_SHOW};
 
         let event_loop = tao::event_loop::EventLoopBuilder::<()>::new()
             .with_any_thread(true)
