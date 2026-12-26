@@ -4311,6 +4311,8 @@ export const ko = {
       "{{date}}에 생성됨. {{total}}개 중 {{remaining}}개 남음.",
     recovery_codes_short_notice:
       "복구 코드가 이전의 더 짧은 형식입니다. 계속 사용할 수 있습니다. 보호를 강화하려면 편할 때 새 코드를 받으세요.",
+    recovery_codes_mismatch_notice:
+      "저장된 복구 코드가 이 계정과 일치하지 않아 복구 백업을 업데이트할 수 없습니다. 해결하려면 새 코드를 받으세요. 그전에는 아무것도 바뀌지 않습니다.",
     recovery_codes_low:
       "복구 코드가 얼마 남지 않았습니다. 계정이 잠기지 않도록 새 코드를 받으세요.",
     recovery_codes_used: "사용됨",

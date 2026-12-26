@@ -18,8 +18,16 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { TranslationKey } from "@/lib/i18n/types";
+
 import { useCallback, useEffect, useState } from "react";
 
+import { get_codes_status } from "@/services/api/recovery";
+import {
+  clear_backup_refusal,
+  dismiss_backup_refusal,
+  read_backup_refusal,
+} from "@/services/crypto/recovery_backup_refusal";
 import {
   get_vault_from_memory,
   get_vault_owner_id,
@@ -40,8 +48,9 @@ function is_dismissed(owner_id: string): boolean {
   }
 }
 
-export function use_short_code_notice(has_codes: boolean) {
+export function use_recovery_codes_notice(has_codes: boolean) {
   const [confirmed_owner, set_confirmed_owner] = useState<string | null>(null);
+  const [refused_owner, set_refused_owner] = useState<string | null>(null);
   const [, set_dismissals] = useState(0);
   const owner_id = get_vault_owner_id();
 
@@ -54,31 +63,74 @@ export function use_short_code_notice(has_codes: boolean) {
       .then((confirmed) => {
         if (!cancelled && confirmed) set_confirmed_owner(owner_id);
       })
-      .catch((caught) => ignore_error("hooks/use_short_code_notice", caught));
+      .catch((caught) =>
+        ignore_error("hooks/use_recovery_codes_notice", caught),
+      );
 
     return () => {
       cancelled = true;
     };
   }, [has_codes, owner_id]);
 
+  useEffect(() => {
+    if (!has_codes || !owner_id) return;
+
+    const refusal = read_backup_refusal(owner_id);
+
+    if (!refusal || refusal.dismissed) return;
+
+    let cancelled = false;
+
+    get_codes_status({ skip_cache: true })
+      .then((response) => {
+        const code_set = response.data?.created_at;
+
+        if (cancelled || typeof code_set !== "string") return;
+
+        if (code_set === refusal.code_set) set_refused_owner(owner_id);
+        else clear_backup_refusal(owner_id);
+      })
+      .catch((caught) =>
+        ignore_error("hooks/use_recovery_codes_notice:refusal", caught),
+      );
+
+    return () => {
+      cancelled = true;
+    };
+  }, [has_codes, owner_id]);
+
+  const refusal =
+    has_codes && owner_id && refused_owner === owner_id
+      ? read_backup_refusal(owner_id)
+      : null;
+  const is_refused = !!refusal && !refusal.dismissed;
+
   const dismiss = useCallback(() => {
     if (!owner_id) return;
+
+    if (is_refused && !dismiss_backup_refusal(owner_id)) {
+      set_refused_owner(null);
+    }
 
     try {
       localStorage.setItem(`${DISMISSED_KEY_PREFIX}${owner_id}`, "1");
     } catch (caught) {
-      ignore_error("hooks/use_short_code_notice:dismiss", caught);
+      ignore_error("hooks/use_recovery_codes_notice:dismiss", caught);
       set_confirmed_owner(null);
     }
     set_dismissals((count) => count + 1);
-  }, [owner_id]);
+  }, [owner_id, is_refused]);
 
-  const is_visible =
+  const is_short =
     has_codes &&
     !!owner_id &&
     confirmed_owner === owner_id &&
     !is_dismissed(owner_id) &&
     has_outdated_recovery_codes(get_vault_from_memory()?.recovery_codes);
 
-  return { is_visible, dismiss };
+  const message_key: TranslationKey = is_refused
+    ? "settings.recovery_codes_mismatch_notice"
+    : "settings.recovery_codes_short_notice";
+
+  return { is_visible: is_refused || is_short, message_key, dismiss };
 }

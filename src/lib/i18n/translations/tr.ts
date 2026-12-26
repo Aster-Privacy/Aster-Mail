@@ -2687,6 +2687,8 @@ export const tr = {
       "{{date}} tarihinde oluşturuldu. {{total}} kodun {{remaining}} tanesi kaldı.",
     recovery_codes_short_notice:
       "Kurtarma kodlarınız eski ve daha kısa bir biçimde. Hâlâ çalışıyorlar. Daha güçlü koruma için size uygun bir zamanda yeni kod alın.",
+    recovery_codes_mismatch_notice:
+      "Kayıtlı kurtarma kodlarınız bu hesapla eşleşmediği için kurtarma yedeğiniz güncellenemiyor. Sorunu gidermek için yeni kodlar alın. Siz bunu yapana kadar hiçbir şey değişmez.",
     recovery_codes_low:
       "Kurtarma kodlarınız azalıyor. Hesabınızdan kilitlenmemek için yeni kod alın.",
     recovery_codes_used: "Kullanıldı",

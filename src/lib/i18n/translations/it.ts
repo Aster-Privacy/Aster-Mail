@@ -2735,6 +2735,8 @@ export const it = {
       "Creati il {{date}}. Ne restano {{remaining}} su {{total}}.",
     recovery_codes_short_notice:
       "I tuoi codici di recupero usano un formato precedente, più corto. Funzionano ancora. Per una protezione maggiore, ottieni nuovi codici quando ti è comodo.",
+    recovery_codes_mismatch_notice:
+      "I codici di recupero salvati non corrispondono a questo account, quindi il backup di recupero non può essere aggiornato. Per risolvere, ottieni nuovi codici. Nulla cambia finché non lo fai.",
     recovery_codes_low:
       "Ti restano pochi codici di recupero. Ottieni nuovi codici per non perdere l'accesso.",
     recovery_codes_used: "Usato",

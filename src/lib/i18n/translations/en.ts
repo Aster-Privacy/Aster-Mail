@@ -2625,6 +2625,8 @@ export const en: Translations = {
     recovery_codes_status: "Created {{date}}. {{remaining}} of {{total}} left.",
     recovery_codes_short_notice:
       "Your recovery codes use an older, shorter format. They still work. For stronger protection, get new codes when it suits you.",
+    recovery_codes_mismatch_notice:
+      "Your saved recovery codes don't match this account, so your recovery backup can't update. To fix this, get new codes. Nothing changes until you do.",
     recovery_codes_low:
       "You are running low on recovery codes. Get new codes so you do not get locked out.",
     recovery_codes_used: "Used",

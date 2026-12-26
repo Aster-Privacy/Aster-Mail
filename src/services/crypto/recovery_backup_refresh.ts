@@ -41,6 +41,11 @@ import {
   write_recovery_backup_coverage,
 } from "./recovery_backup_coverage";
 import {
+  clear_backup_refusal,
+  is_backup_refusal,
+  remember_backup_refusal,
+} from "./recovery_backup_refusal";
+import {
   backup_floor_within_reach,
   fit_recovery_backup_binding,
   next_recovery_backup_binding,
@@ -106,6 +111,7 @@ interface SaveResult {
 export interface RecoveryShareSetContext {
   share_options: RecoveryShareOptions;
   server_generation: number;
+  code_set?: string;
 }
 
 let save_chain: Promise<unknown> = Promise.resolve();
@@ -284,15 +290,22 @@ export async function current_share_set_context(): Promise<RecoveryShareSetConte
     );
 
     const include_code_hash = status?.code_hash_optional !== true;
+    const code_set =
+      typeof status?.created_at === "string" ? status.created_at : undefined;
 
     if (typeof first === "string" && salts.every((salt) => salt === first)) {
       return {
         share_options: { verifier_salt: first, include_code_hash },
         server_generation,
+        code_set,
       };
     }
 
-    return { share_options: { include_code_hash }, server_generation };
+    return {
+      share_options: { include_code_hash },
+      server_generation,
+      code_set,
+    };
   } catch (caught) {
     ignore_error("services/crypto/recovery_backup_refresh:status", caught);
   }
@@ -441,6 +454,7 @@ async function record_recovery_backup_coverage(
     if (!current()) return;
 
     write_recovery_backup_coverage(user_id, marks);
+    clear_backup_refusal(user_id);
     last_backed_up = { user_id, digest };
   } catch (caught) {
     ignore_error("services/crypto/recovery_backup_refresh:coverage", caught);
@@ -524,6 +538,14 @@ async function save_backup_once(
     }
 
     if (response.error || response.data?.success !== true) {
+      if (context.code_set && is_backup_refusal(response)) {
+        const refused_user = await backup_owner_id(binding);
+
+        if (refused_user && current()) {
+          remember_backup_refusal(refused_user, context.code_set);
+        }
+      }
+
       return result("failed");
     }
 

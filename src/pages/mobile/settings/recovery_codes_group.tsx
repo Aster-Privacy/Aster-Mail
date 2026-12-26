@@ -36,7 +36,7 @@ import {
 } from "@/components/settings/security/recovery_codes_modal";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
-import { use_short_code_notice } from "@/hooks/use_short_code_notice";
+import { use_recovery_codes_notice } from "@/hooks/use_recovery_codes_notice";
 
 const LOW_CODES_THRESHOLD = 3;
 
@@ -86,7 +86,7 @@ export function RecoveryCodesGroup() {
   const is_low =
     has_codes && status !== null && status.remaining <= LOW_CODES_THRESHOLD;
 
-  const short_code_notice = use_short_code_notice(has_codes);
+  const codes_notice = use_recovery_codes_notice(has_codes);
 
   const open_modal = (mode: RecoveryCodesModalMode) => {
     set_modal_mode(mode);
@@ -108,15 +108,15 @@ export function RecoveryCodesGroup() {
                 <span>{t("settings.recovery_codes_low")}</span>
               </div>
             )}
-            {short_code_notice.is_visible && (
+            {codes_notice.is_visible && (
               <div className="flex items-start gap-3 px-4 pt-3 text-[13px] text-[var(--text-muted)]">
                 <span className="min-w-0 flex-1">
-                  {t("settings.recovery_codes_short_notice")}
+                  {t(codes_notice.message_key)}
                 </span>
                 <button
                   className="flex-shrink-0 font-medium"
                   type="button"
-                  onClick={short_code_notice.dismiss}
+                  onClick={codes_notice.dismiss}
                 >
                   {t("common.dismiss")}
                 </button>

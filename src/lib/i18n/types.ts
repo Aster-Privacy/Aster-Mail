@@ -3496,6 +3496,7 @@ export interface SettingsTranslations {
   recovery_codes_title: string;
   recovery_codes_status: string;
   recovery_codes_short_notice: string;
+    recovery_codes_mismatch_notice: string;
   recovery_codes_low: string;
   recovery_codes_used: string;
   recovery_codes_unavailable: string;

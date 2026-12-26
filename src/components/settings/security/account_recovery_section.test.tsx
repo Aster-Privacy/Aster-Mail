@@ -204,6 +204,52 @@ describe("AccountRecoverySection", () => {
     expect(notice_shown()).toBe(false);
   });
 
+  const REFUSAL_KEY = "aster_recovery_backup_refusal:account-1";
+
+  function mismatch_shown() {
+    return container.textContent?.includes(
+      "settings.recovery_codes_mismatch_notice",
+    );
+  }
+
+  it("offers new codes after a refused backup until dismissed", async () => {
+    vault_state.codes = SHORT_CODES;
+    localStorage.setItem(
+      REFUSAL_KEY,
+      JSON.stringify({ code_set: "2026-10-07T00:00:00Z", dismissed: false }),
+    );
+    vi.mocked(get_recovery_methods).mockResolvedValue(methods(0) as never);
+    await render();
+
+    expect(mismatch_shown()).toBe(true);
+    expect(notice_shown()).toBe(false);
+
+    await act(async () => {
+      Array.from(container.querySelectorAll("button"))
+        .find((button) => button.textContent === "common.dismiss")!
+        .click();
+    });
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render();
+
+    expect(mismatch_shown()).toBe(false);
+    expect(notice_shown()).toBe(false);
+  });
+
+  it("forgets a refusal once the code set has been replaced", async () => {
+    localStorage.setItem(
+      REFUSAL_KEY,
+      JSON.stringify({ code_set: "2026-01-01T00:00:00Z", dismissed: false }),
+    );
+    vi.mocked(get_recovery_methods).mockResolvedValue(methods(0) as never);
+    await render();
+
+    expect(mismatch_shown()).toBe(false);
+    expect(localStorage.getItem(REFUSAL_KEY)).toBeNull();
+  });
+
   it("renders the loading state until recovery data arrives", async () => {
     let resolve_methods: (value: unknown) => void = () => undefined;
 

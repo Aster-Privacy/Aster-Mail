@@ -4419,6 +4419,8 @@ export const nl = {
       "Aangemaakt op {{date}}. Nog {{remaining}} van {{total}} over.",
     recovery_codes_short_notice:
       "Je herstelcodes hebben een ouder, korter formaat. Ze werken nog steeds. Haal voor betere bescherming nieuwe codes op wanneer het jou uitkomt.",
+    recovery_codes_mismatch_notice:
+      "Je opgeslagen herstelcodes komen niet overeen met dit account, waardoor je herstelback-up niet kan worden bijgewerkt. Haal nieuwe codes op om dit te verhelpen. Tot die tijd verandert er niets.",
     recovery_codes_low:
       "Je hebt nog maar weinig herstelcodes. Haal nieuwe codes op zodat je niet buitengesloten raakt.",
     recovery_codes_used: "Gebruikt",

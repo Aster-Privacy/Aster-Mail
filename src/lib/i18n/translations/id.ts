@@ -13146,6 +13146,8 @@ export const id: Translations = {
       "Dibuat {{date}}. Tersisa {{remaining}} dari {{total}}.",
     recovery_codes_short_notice:
       "Kode pemulihan Anda memakai format lama yang lebih pendek. Kode tersebut masih berfungsi. Untuk perlindungan yang lebih kuat, dapatkan kode baru kapan pun Anda sempat.",
+    recovery_codes_mismatch_notice:
+      "Kode pemulihan yang tersimpan tidak cocok dengan akun ini, sehingga cadangan pemulihan tidak dapat diperbarui. Untuk memperbaikinya, dapatkan kode baru. Tidak ada yang berubah sebelum Anda melakukannya.",
     recovery_codes_low:
       "Kode pemulihan Anda hampir habis. Dapatkan kode baru agar Anda tidak kehilangan akses.",
     recovery_codes_used: "Digunakan",
