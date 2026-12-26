@@ -134,6 +134,7 @@ vi.mock("@/services/forward_as_attachment", () => ({
 import { ComposeQuoteCheck } from "./compose_quote_check";
 import { use_compose } from "./use_compose";
 
+import { draft_from_undone_send } from "@/components/toast/undone_send_draft";
 import { api_client } from "@/services/api/client";
 import { set_reply_include_quoted } from "@/lib/reply_defaults";
 import {
@@ -370,6 +371,56 @@ describe("a reopened message that quotes another one", () => {
     await act(async () => latest.remove_attachment(latest.attachments[0].id));
     expect(send_block()).toBeNull();
   });
+
+  it.each([
+    [
+      "text",
+      "---------- Forwarded message ---------<br>common.from_label Sam<br><br><p>Earlier words of the message</p>",
+      undefined,
+    ],
+    [
+      "files",
+      "<p>See the file</p>",
+      [
+        {
+          id: "file_1",
+          name: "plan.txt",
+          size: "3 B",
+          size_bytes: 3,
+          mime_type: "text/plain",
+          data: new ArrayBuffer(3),
+        },
+      ],
+    ],
+  ])(
+    "asks again when a sent forward with original %s is undone",
+    async (_label, body, attachments) => {
+      record_quote_basis("mail_1", { kind: "unproven" });
+      await open(
+        draft_from_undone_send(
+          {
+            id: "queued_1",
+            to: ["sam@example.com"],
+            subject: "Fwd: Plans",
+            body: "",
+            scheduled_time: 0,
+            total_seconds: 10,
+          },
+          {
+            to: ["sam@example.com"],
+            subject: "Fwd: Plans",
+            body,
+            draft_type: "forward",
+            forward_from_id: "mail_1",
+            attachments,
+            restore_verbatim: true,
+          },
+        ),
+      );
+
+      expect(send_block()).toBe("confirm");
+    },
+  );
 
   it("does not ask for ordinary mail", async () => {
     mocks.open_stored_message.mockImplementation(async () => {
