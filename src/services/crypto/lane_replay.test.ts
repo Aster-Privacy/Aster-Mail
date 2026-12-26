@@ -358,4 +358,40 @@ describe("lane replay times", () => {
       ).freshness,
     ).toBe("fresh");
   });
+
+  it("does not raise the shared floor past the present when a sender is dropped", () => {
+    const crowded: LaneReplayMap = {};
+
+    for (let sender = 0; sender < MAX_LANE_REPLAY_SENDERS + 1; sender++) {
+      crowded[`s${sender}@example.org`] = {
+        f: 0,
+        e: [{ k: `k${sender}`, m: `m${sender}`, t: NOW + DAY - 1000 }],
+      };
+    }
+
+    const merged = merge_lane_replay_maps(crowded, {});
+
+    expect(merged["*"].f).toBe(NOW);
+    expect(
+      claim_lane_replay(
+        lane_replay_for_sender(merged, "honest@example.org"),
+        "k",
+        "m",
+        NOW + 1,
+      ).freshness,
+    ).toBe("fresh");
+  });
+
+  it("keeps the send time of a dropped sender as the shared floor", () => {
+    const crowded: LaneReplayMap = {};
+
+    for (let sender = 0; sender < MAX_LANE_REPLAY_SENDERS + 1; sender++) {
+      crowded[`s${sender}@example.org`] = {
+        f: 0,
+        e: [{ k: `k${sender}`, m: `m${sender}`, t: NOW - DAY + sender }],
+      };
+    }
+
+    expect(merge_lane_replay_maps(crowded, {})["*"].f).toBe(NOW - DAY);
+  });
 });

@@ -42,6 +42,7 @@ const h = vi.hoisted(() => ({
   answer: true,
   pq_prompts: [] as string[][],
   retired: new Set<string>(),
+  undated: new Set<string>(),
   refused: new Set<string>(),
   unsaved: new Set<string>(),
 }));
@@ -76,6 +77,7 @@ vi.mock("@/services/crypto/recipient_identity_check", () => ({
       fingerprints: h.fingerprints,
       keys: shown_keys(email),
       ...(h.retired.has(email) ? { retired: true } : {}),
+      ...(h.undated.has(email) ? { undated: true } : {}),
     };
   }),
   trust_recipient_identity: vi.fn(async (email: string, shown?: unknown) => {
@@ -142,6 +144,7 @@ beforeEach(() => {
   h.answer = true;
   h.pq_prompts = [];
   h.retired = new Set();
+  h.undated = new Set();
   h.refused = new Set();
   h.unsaved = new Set();
   set_key_trust_prompt_handler(async (changes) => {
@@ -328,6 +331,18 @@ describe("confirm_internal_key_trust", () => {
       confirm_internal_key_trust(["bob@astermail.org"]),
     ).resolves.toBe("declined");
     expect(h.trusted).toEqual([]);
+  });
+
+  it("tells the prompt when a key has no signing time and still trusts it", async () => {
+    h.undated.add("bob@astermail.org");
+
+    await expect(
+      confirm_internal_key_trust(["bob@astermail.org"]),
+    ).resolves.toBe("trusted");
+    expect(h.prompts[0]).toEqual([
+      expect.objectContaining({ email: "bob@astermail.org", undated: true }),
+    ]);
+    expect(h.trusted).toEqual(["bob@astermail.org"]);
   });
 
   it("asks once for every address and trusts each", async () => {

@@ -107,6 +107,11 @@ export function key_trust_change_details(
         Boolean(change.new_fingerprint) ||
         Boolean(change.prior_fingerprint),
     )
-    .map((change) => change_detail(change, t))
+    .flatMap((change) => [
+      change_detail(change, t),
+      ...(change.undated
+        ? [t("common.key_trust_undated_detail", { email: change.email })]
+        : []),
+    ])
     .join(" ");
 }

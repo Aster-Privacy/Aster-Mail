@@ -1375,6 +1375,7 @@ export interface CommonTranslations {
   key_trust_unconfirmed_title: string;
   key_trust_unconfirmed_message: string;
   key_trust_unconfirmed_detail: string;
+  key_trust_undated_detail: string;
   key_trust_unconfirmed_confirm: string;
   post_quantum_downgrade_title: string;
   post_quantum_downgrade_message: string;
@@ -2398,6 +2399,16 @@ export interface CommonTranslations {
   scheduled_no_attachments: string;
   scheduled_connected_account: string;
   connected_account_no_protection: string;
+  message_expiry_passed: string;
+  draft_options_need_upgrade: string;
+  reply_password_unsupported: string;
+  quick_reply_options_unsupported: string;
+  draft_options_missing: string;
+  draft_options_send_title: string;
+  draft_options_send_both: string;
+  draft_options_send_password: string;
+  draft_options_send_expiry: string;
+  draft_options_send_confirm: string;
   scheduled_no_expiry: string;
   scheduled_too_far_ahead: string;
   scheduled_requires_encryption: string;
@@ -2593,6 +2604,8 @@ export interface CommonTranslations {
   offline_change_failed: string;
   storage_key_update_pending: string;
   offline_send_failed: string;
+  offline_send_in_drafts: string;
+  offline_send_expired_in_drafts: string;
   offline_email_queued: string;
   failed_to_queue_offline: string;
   password_needs_outside_recipients_only: string;

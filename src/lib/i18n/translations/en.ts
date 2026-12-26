@@ -1140,6 +1140,24 @@ export const en: Translations = {
       "Scheduled sending isn't available for connected accounts. Send this message now, or choose an Aster address.",
     connected_account_no_protection:
       "Connected accounts can't send encrypted, password-protected, or expiring emails. To send this message, choose an Aster address or turn off these options.",
+    message_expiry_passed:
+      "The expiration time for this message has passed. Choose a new time or remove it, then send again.",
+    draft_options_need_upgrade:
+      "Your plan doesn't include the expiration or password set on this draft. Before you send, upgrade your plan or remove them.",
+    reply_password_unsupported:
+      "Quick replies don't support a message password. To keep the password, open this reply from Drafts. To send it here, remove the password.",
+    quick_reply_options_unsupported:
+      "Quick replies don't support a message password or expiration. To keep them, open this reply from Drafts and send it there.",
+    draft_options_missing:
+      "The password or expiration on this draft is no longer set. The draft was changed on another device or in an older version of the app. Check these options before you send.",
+    draft_options_send_title: "Send without these options?",
+    draft_options_send_both:
+      "This draft was saved with a password and an expiration date, but they aren't in this copy. To keep them, cancel and set them again.",
+    draft_options_send_password:
+      "This draft was saved with a password, but it isn't in this copy. To keep it, cancel and set it again.",
+    draft_options_send_expiry:
+      "This draft was saved with an expiration date, but it isn't in this copy. To keep it, cancel and set it again.",
+    draft_options_send_confirm: "Send without them",
     scheduled_no_expiry:
       "Scheduled emails can't use an expiry yet. Send now, or remove the expiry to schedule it.",
     scheduled_too_far_ahead:
@@ -1390,6 +1408,10 @@ export const en: Translations = {
     storage_key_update_pending:
       "Aster Mail couldn't finish updating the key that protects your saved data. Your changes still save, and Aster Mail keeps trying in the background.",
     offline_send_failed: "An email you wrote while offline couldn't be sent.",
+    offline_send_in_drafts:
+      "Emails to outside addresses can't both expire and use PGP encryption. This email is back in Drafts, but its expiry and encryption choice weren't kept. Before you send it, check both.",
+    offline_send_expired_in_drafts:
+      "The expiration time for this email has passed. The email is back in Drafts, but its expiration time and any password weren't kept. Before you send it, set them again.",
     offline_email_queued:
       "You're offline. This email sends when you reconnect.",
     failed_to_queue_offline:
@@ -1433,6 +1455,8 @@ export const en: Translations = {
       "This device hasn't confirmed the encryption key for {{recipients}}. Before you continue, compare the fingerprint with them another way.",
     key_trust_unconfirmed_detail:
       "Current fingerprint for {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "The signing date of the new key for {{email}} can't be confirmed, but a key you saved earlier had one.",
     key_trust_unconfirmed_confirm: "Trust key",
     post_quantum_downgrade_title:
       "Send without the expected post-quantum keys?",

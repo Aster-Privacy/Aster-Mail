@@ -267,9 +267,9 @@ describe("copies this device already sealed", () => {
   });
 
   it("ties the sealed counter to the moment sealing started", async () => {
-    const key = await sync_key();
-    const ratchet = local_ratchet();
     const owner = "sealing-owner";
+    const key = { ...(await sync_key()), user_id: owner };
+    const ratchet = local_ratchet();
 
     vault_owner.id = owner;
     ratchet.serialize.mockImplementation(async () => {

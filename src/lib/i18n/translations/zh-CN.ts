@@ -957,6 +957,24 @@ export const zh_CN = {
       "已连接的账户不支持定时发送。请立即发送此邮件，或选择一个 Aster 地址。",
     connected_account_no_protection:
       "已连接的账户无法发送加密、受密码保护或会过期的邮件。要发送此邮件，请选择 Aster 地址或关闭这些选项。",
+    message_expiry_passed:
+      "此邮件的有效期已过。请选择新的时间或将其删除，然后重新发送。",
+    draft_options_need_upgrade:
+      "您的套餐不包含此草稿设置的有效期或密码功能。发送前，请升级套餐或移除这些设置。",
+    reply_password_unsupported:
+      "快速回复不支持邮件密码。要保留密码，请从“草稿”中打开此回复。要在此处发送，请移除密码。",
+    quick_reply_options_unsupported:
+      "快速回复不支持邮件密码或有效期。要保留这些设置，请从“草稿”中打开此回复并在那里发送。",
+    draft_options_missing:
+      "此草稿的密码或有效期已不再设置。该草稿在另一台设备上或旧版应用中被更改过。发送前请检查这些选项。",
+    draft_options_send_title: "要在没有这些选项的情况下发送吗？",
+    draft_options_send_both:
+      "此草稿保存时设有密码和有效期，但此副本中没有这些设置。如需保留，请取消并重新设置。",
+    draft_options_send_password:
+      "此草稿保存时设有密码，但此副本中没有该设置。如需保留，请取消并重新设置。",
+    draft_options_send_expiry:
+      "此草稿保存时设有有效期，但此副本中没有该设置。如需保留，请取消并重新设置。",
+    draft_options_send_confirm: "不带选项发送",
     scheduled_no_expiry:
       "定时邮件暂时不支持设置有效期。请立即发送，或删除有效期后再定时发送。",
     scheduled_too_far_ahead:
@@ -1144,6 +1162,10 @@ export const zh_CN = {
     storage_key_update_pending:
       "Aster Mail 无法完成更新用于保护你已存数据的密钥。你的更改仍会保存，Aster Mail 会在后台继续重试。",
     offline_send_failed: "无法发送您在离线时撰写的邮件。",
+    offline_send_in_drafts:
+      "发往外部地址的邮件不能同时设置过期时间和使用 PGP 加密。此邮件已退回“草稿”，但其过期时间和加密选择未保留。发送前，请检查这两项设置。",
+    offline_send_expired_in_drafts:
+      "此邮件的过期时间已过。邮件已退回“草稿”，但其过期时间和密码（如有）未保留。发送前，请重新设置。",
     offline_email_queued: "您已离线。这封邮件会在您重新联网后发出。",
     failed_to_queue_offline:
       "无法将此邮件加入稍后发送的队列。请重试。您的草稿已保存。",
@@ -2114,6 +2136,8 @@ export const zh_CN = {
     key_trust_unconfirmed_message:
       "此设备尚未确认 {{recipients}} 的加密密钥。继续之前，请通过其他方式与对方核对指纹。",
     key_trust_unconfirmed_detail: "{{email}} 的当前指纹：{{current}}。",
+    key_trust_undated_detail:
+      "无法确认 {{email}} 的新密钥的签名日期，但你之前保存的密钥有签名日期。",
     key_trust_unconfirmed_confirm: "信任密钥",
     post_quantum_downgrade_title: "要在缺少预期的后量子密钥的情况下发送吗？",
     post_quantum_downgrade_message:

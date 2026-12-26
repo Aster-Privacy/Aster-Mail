@@ -989,6 +989,24 @@ export const pt_br = {
       "O envio agendado não está disponível para contas conectadas. Envie esta mensagem agora ou escolha um endereço Aster.",
     connected_account_no_protection:
       "As contas conectadas não podem enviar e-mails criptografados, protegidos por senha ou com expiração. Para enviar esta mensagem, escolha um endereço Aster ou desative essas opções.",
+    message_expiry_passed:
+      "O horário de expiração desta mensagem já passou. Escolha um novo horário ou remova-o e envie novamente.",
+    draft_options_need_upgrade:
+      "Seu plano não inclui a expiração ou a senha definidas neste rascunho. Antes de enviar, faça upgrade do plano ou remova essas opções.",
+    reply_password_unsupported:
+      "As respostas rápidas não aceitam senha na mensagem. Para manter a senha, abra esta resposta em Rascunhos. Para enviar por aqui, remova a senha.",
+    quick_reply_options_unsupported:
+      "As respostas rápidas não aceitam senha nem expiração na mensagem. Para mantê-las, abra esta resposta em Rascunhos e envie por lá.",
+    draft_options_missing:
+      "A senha ou a expiração deste rascunho não está mais definida. O rascunho foi alterado em outro dispositivo ou em uma versão mais antiga do app. Confira essas opções antes de enviar.",
+    draft_options_send_title: "Enviar sem essas opções?",
+    draft_options_send_both:
+      "Este rascunho foi salvo com uma senha e uma data de expiração, mas elas não estão nesta cópia. Para mantê-las, cancele e defina-as novamente.",
+    draft_options_send_password:
+      "Este rascunho foi salvo com uma senha, mas ela não está nesta cópia. Para mantê-la, cancele e defina-a novamente.",
+    draft_options_send_expiry:
+      "Este rascunho foi salvo com uma data de expiração, mas ela não está nesta cópia. Para mantê-la, cancele e defina-a novamente.",
+    draft_options_send_confirm: "Enviar sem opções",
     scheduled_no_expiry:
       "E-mails agendados ainda não podem ter prazo de expiração. Envie agora ou remova a expiração para agendar.",
     scheduled_too_far_ahead:
@@ -1210,6 +1228,10 @@ export const pt_br = {
       "O Aster Mail não conseguiu concluir a atualização da chave que protege seus dados salvos. Suas alterações continuam sendo salvas, e o Aster Mail continua tentando em segundo plano.",
     offline_send_failed:
       "Não foi possível enviar um e-mail que você escreveu offline.",
+    offline_send_in_drafts:
+      "E-mails para endereços externos não podem ter expiração e usar criptografia PGP ao mesmo tempo. Este e-mail voltou para Rascunhos, mas a expiração e a opção de criptografia escolhida não foram mantidas. Antes de enviá-lo, verifique as duas.",
+    offline_send_expired_in_drafts:
+      "O horário de expiração deste e-mail já passou. O e-mail voltou para Rascunhos, mas o horário de expiração e a senha, se houver, não foram mantidos. Antes de enviá-lo, defina-os novamente.",
     offline_email_queued:
       "Você está offline. Este e-mail será enviado quando você se reconectar.",
     failed_to_queue_offline:
@@ -2273,6 +2295,8 @@ export const pt_br = {
       "Este dispositivo não confirmou a chave de criptografia de {{recipients}}. Antes de continuar, compare a impressão digital com essa pessoa por outro meio.",
     key_trust_unconfirmed_detail:
       "Impressão digital atual de {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "Não é possível confirmar a data de assinatura da nova chave de {{email}}, mas uma chave que você salvou antes tinha uma.",
     key_trust_unconfirmed_confirm: "Confiar na chave",
     post_quantum_downgrade_title:
       "Enviar sem as chaves pós-quânticas esperadas?",

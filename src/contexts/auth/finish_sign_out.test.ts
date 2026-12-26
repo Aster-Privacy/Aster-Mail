@@ -338,6 +338,29 @@ describe("finishing a sign-out at the next start", () => {
     expect(sign_out_unfinished()).toBe(true);
   });
 
+  it.each([403, 404])(
+    "keeps the marker when a %s does not come from the mail service",
+    async (status) => {
+      await sign_out_without_network();
+      network_up({ [LOGOUT]: [status, {}] });
+      await finish_sign_out();
+
+      expect(sign_out_unfinished()).toBe(true);
+    },
+  );
+
+  it.each([
+    [403, "ACCOUNT_SUSPENDED"],
+    [403, "VERIFICATION_REQUIRED"],
+    [404, "NOT_FOUND"],
+  ])("clears the marker on a %s answer with %s", async (status, code) => {
+    await sign_out_without_network();
+    network_up({ [LOGOUT]: [status, { code, error: "x" }] });
+    await finish_sign_out();
+
+    expect(sign_out_unfinished()).toBe(false);
+  });
+
   it("leaves a new sign-in alone", async () => {
     await sign_out_without_network();
     network_up();

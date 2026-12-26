@@ -1127,6 +1127,24 @@ export const pl = {
       "Wysyłanie zaplanowane nie jest dostępne dla połączonych kont. Wyślij tę wiadomość teraz albo wybierz adres Aster.",
     connected_account_no_protection:
       "Z połączonych kont nie można wysyłać wiadomości zaszyfrowanych, chronionych hasłem ani wygasających. Aby wysłać tę wiadomość, wybierz adres Aster lub wyłącz te opcje.",
+    message_expiry_passed:
+      "Czas wygaśnięcia tej wiadomości już minął. Wybierz nowy lub go usuń, a następnie wyślij ponownie.",
+    draft_options_need_upgrade:
+      "Twój plan nie obejmuje wygasania ani hasła ustawionych w tej wersji roboczej. Przed wysłaniem zmień plan na wyższy albo usuń te opcje.",
+    reply_password_unsupported:
+      "Szybkie odpowiedzi nie obsługują hasła wiadomości. Aby zachować hasło, otwórz tę odpowiedź z wersji roboczych. Aby wysłać ją tutaj, usuń hasło.",
+    quick_reply_options_unsupported:
+      "Szybkie odpowiedzi nie obsługują hasła ani wygasania wiadomości. Aby je zachować, otwórz tę odpowiedź z wersji roboczych i wyślij ją stamtąd.",
+    draft_options_missing:
+      "Hasło lub wygasanie tej wersji roboczej nie jest już ustawione. Wersja robocza została zmieniona na innym urządzeniu lub w starszej wersji aplikacji. Sprawdź te opcje przed wysłaniem.",
+    draft_options_send_title: "Wysłać bez tych opcji?",
+    draft_options_send_both:
+      "Ta wersja robocza została zapisana z hasłem i datą wygaśnięcia, ale nie ma ich w tej kopii. Aby je zachować, anuluj i ustaw je ponownie.",
+    draft_options_send_password:
+      "Ta wersja robocza została zapisana z hasłem, ale nie ma go w tej kopii. Aby je zachować, anuluj i ustaw je ponownie.",
+    draft_options_send_expiry:
+      "Ta wersja robocza została zapisana z datą wygaśnięcia, ale nie ma jej w tej kopii. Aby ją zachować, anuluj i ustaw ją ponownie.",
+    draft_options_send_confirm: "Wyślij bez opcji",
     scheduled_no_expiry:
       "Zaplanowane wiadomości nie obsługują jeszcze wygasania. Wyślij teraz albo usuń wygasanie, aby zaplanować wiadomość.",
     scheduled_too_far_ahead:
@@ -1350,6 +1368,10 @@ export const pl = {
       "Aster Mail nie mógł dokończyć aktualizacji klucza, który chroni zapisane dane. Zmiany nadal są zapisywane, a Aster Mail ponawia próby w tle.",
     offline_send_failed:
       "Nie udało się wysłać wiadomości napisanej w trybie offline.",
+    offline_send_in_drafts:
+      "E-maile do adresów zewnętrznych nie mogą jednocześnie wygasać i używać szyfrowania PGP. Ta wiadomość wróciła do Szkiców, ale jej data wygaśnięcia i wybór szyfrowania nie zostały zachowane. Przed wysłaniem sprawdź oba ustawienia.",
+    offline_send_expired_in_drafts:
+      "Czas wygaśnięcia tej wiadomości minął. Wiadomość wróciła do Szkiców, ale jej czas wygaśnięcia i ewentualne hasło nie zostały zachowane. Przed wysłaniem ustaw je ponownie.",
     offline_email_queued:
       "Jesteś offline. Ta wiadomość zostanie wysłana po ponownym połączeniu.",
     failed_to_queue_offline:
@@ -2313,6 +2335,8 @@ export const pl = {
       "To urządzenie nie potwierdziło klucza szyfrowania dla {{recipients}}. Zanim przejdziesz dalej, porównaj odcisk klucza z tą osobą w inny sposób.",
     key_trust_unconfirmed_detail:
       "Bieżący odcisk klucza dla {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "Nie można potwierdzić daty podpisania nowego klucza dla {{email}}, ale klucz zapisany przez Ciebie wcześniej miał taką datę.",
     key_trust_unconfirmed_confirm: "Zaufaj kluczowi",
     post_quantum_downgrade_title:
       "Wysłać bez oczekiwanych kluczy postkwantowych?",

@@ -114,6 +114,20 @@ describe("ratchet storage account isolation", () => {
     expect(h.store.has("ratchet_conversation_index")).toBe(false);
   });
 
+  it("does not save a conversation of another account", async () => {
+    h.state.uid = "acct-b";
+
+    await save_ratchet_state(fake_ratchet("cid1", 1), null, "acct-a");
+
+    expect(h.store.has(await state_name("acct-a", "cid1"))).toBe(false);
+    expect(h.store.has(await state_name("acct-b", "cid1"))).toBe(false);
+    expect(h.store.has("ratchet_conversation_index_acct-b")).toBe(false);
+
+    await save_ratchet_state(fake_ratchet("cid1", 1), null, "acct-b");
+
+    expect(h.store.has(await state_name("acct-b", "cid1"))).toBe(true);
+  });
+
   it("keeps the same conversation id isolated across two accounts", async () => {
     await save_ratchet_state(fake_ratchet("shared", 1));
 
