@@ -86,7 +86,6 @@ import {
   is_late_owner_pin,
   settle_owner_pin_order_in_lock,
   type OwnerPinOrigin,
-  type OwnerPinRecord,
 } from "./owner_pin_order";
 import { type SavedKeyLookup } from "./saved_key_lookup";
 import {
