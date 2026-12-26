@@ -20,7 +20,7 @@
 //
 import {
   has_sealed_attachment_manifest,
-  is_attachment_list_kept,
+  is_list_of_envelope,
 } from "./inbound_attachment_keys";
 import {
   is_unkeyed_nonce,
@@ -35,12 +35,12 @@ export interface AttachmentStorageInfo {
   meta_nonce?: string;
 }
 
-export function is_unverified_attachment(att: AttachmentStorageInfo): boolean {
-  if (
-    has_sealed_attachment_manifest(att.mail_item_id) &&
-    !is_attachment_list_kept(att.mail_item_id)
-  ) {
-    return false;
+export function is_unverified_attachment(
+  att: AttachmentStorageInfo,
+  envelope_source: string | undefined,
+): boolean {
+  if (has_sealed_attachment_manifest(att.mail_item_id)) {
+    return !is_list_of_envelope(att.mail_item_id, envelope_source);
   }
 
   const encrypted_meta = att.encrypted_meta ?? "";

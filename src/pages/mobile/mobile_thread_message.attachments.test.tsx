@@ -221,7 +221,7 @@ async function settle(): Promise<void> {
   }
 }
 
-async function render_message(): Promise<void> {
+async function render_message(message = make_message()): Promise<void> {
   act(() => {
     root!.render(
       <MobileThreadMessage
@@ -229,7 +229,7 @@ async function render_message(): Promise<void> {
         format_detail={() => "Dec 7, 2026"}
         is_own_message={false}
         load_remote_content={false}
-        message={make_message()}
+        message={message}
         on_external_content_detected={() => {}}
         on_forward={() => {}}
         on_open_menu={() => {}}
@@ -279,8 +279,56 @@ describe("MobileThreadMessage attachments", () => {
     expect(download_attachment_by_id_mock).toHaveBeenCalledWith(
       "att-0",
       MAIL_ITEM_ID,
+      undefined,
     );
   });
+
+  it.each([
+    ["the shown envelope", "envelope_a", false],
+    ["another envelope", "envelope_b", true],
+  ])(
+    "compares the sealed list with %s",
+    async (_name, envelope_source, is_marked) => {
+      batch_attachment_meta_mock.mockResolvedValue(
+        meta_payload([{ seq_num: 0, encrypted_meta: unreadable_meta() }]),
+      );
+      await render_message({ ...make_message(), envelope_source });
+
+      await act(async () => {
+        register_sealed_attachment_manifest(
+          MAIL_ITEM_ID,
+          [
+            {
+              seq: 0,
+              key: "c2VhbGVkLWtleQ==",
+              filename: "contract_v2.pdf",
+              content_type: "application/pdf",
+              size: 2048,
+              sha256: "a".repeat(64),
+            },
+          ],
+          "envelope_a",
+        );
+      });
+      await settle();
+
+      expect(container?.textContent).toContain("contract_v2.pdf");
+      expect(
+        container?.textContent?.includes("mail.email_auth_unverified"),
+      ).toBe(is_marked);
+
+      await act(async () => {
+        download_buttons()[0].click();
+      });
+      await settle();
+
+      expect(download_attachment_by_id_mock).toHaveBeenCalledWith(
+        "att-0",
+        MAIL_ITEM_ID,
+        envelope_source,
+      );
+    },
+  );
 
   it("shows files whose details are not readable yet, then names them once their keys arrive", async () => {
     batch_attachment_meta_mock.mockResolvedValue(

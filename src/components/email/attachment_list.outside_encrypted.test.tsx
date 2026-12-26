@@ -99,7 +99,7 @@ vi.mock("@/services/crypto/inbound_attachment_keys", () => ({
   get_attachment_entry: () => null,
   has_sealed_attachment_manifest: () => sealed.manifest,
   is_opened_without_attachment_list: () => false,
-  is_attachment_list_kept: () => false,
+  is_list_of_envelope: () => sealed.manifest,
   subscribe_attachment_keys: () => () => {},
 }));
 

@@ -105,6 +105,7 @@ import {
 } from "@/services/crypto/decrypt_readiness";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import { arm_load_deadline } from "@/services/load_deadline";
+import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 import { use_email_viewer_actions } from "@/components/email/email_viewer_actions";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -1008,6 +1009,7 @@ export function use_email_viewer({
         item.dkim_result,
         item.created_at,
         item,
+        envelope_source_id(item),
       );
 
       if (is_pending_decrypt_body(body_text)) return;
