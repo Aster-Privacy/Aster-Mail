@@ -63,6 +63,7 @@ export type DeliveryArgs = [
   data: RatchetRecipientData | null,
   message_id?: string,
   sent_at?: number,
+  owner?: string | null,
 ];
 
 export type DeliveryAttempt = (
@@ -84,6 +85,7 @@ interface OpenedDelivery {
   data: RatchetRecipientData;
   message_id: string;
   sent_at: number | undefined;
+  owner?: string | null;
   plaintext: string;
 }
 
@@ -254,6 +256,7 @@ async function partner_proof(
       sibling.data,
       opened.message_id,
       opened.sent_at,
+      opened.owner,
     );
 
     if (tried.plaintext !== opened.plaintext) return null;
@@ -444,7 +447,7 @@ async function settle_delivery(
 ): Promise<void> {
   const [address, account_email, sender_email, envelope, vault, data] =
     opening.args;
-  const [, , , , , , message_id, sent_at] = opening.args;
+  const [, , , , , , message_id, sent_at, owner] = opening.args;
 
   if (!message_id) return;
 
@@ -462,6 +465,7 @@ async function settle_delivery(
         data,
         message_id,
         sent_at,
+        owner,
         plaintext,
       });
 

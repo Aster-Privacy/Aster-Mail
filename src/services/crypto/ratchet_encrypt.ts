@@ -149,8 +149,12 @@ export async function encrypt_for_ratchet_recipient(
   sender_identity?: SenderIdentity,
   required_recipient_identity?: string,
   local_bundle?: PrekeyBundle,
+  captured_owner?: string | null,
 ): Promise<RatchetRecipientData | null> {
-  const owner = await capture_session_owner();
+  const owner =
+    captured_owner !== undefined
+      ? captured_owner
+      : await capture_session_owner();
   const conversation_id = await derive_conversation_id(
     sender_email,
     recipient_email,

@@ -587,6 +587,7 @@ async function attempt_ratchet_decrypt(
   data: RatchetRecipientData | null,
   message_id?: string,
   sent_at?: number,
+  owner?: string | null,
 ): Promise<RatchetDecryptAttempt> {
   const dedupe_key = message_id
     ? build_dedupe_key(message_id, data)
@@ -644,6 +645,7 @@ async function attempt_ratchet_decrypt(
           vault,
           dedupe_key ?? "",
           sent_at,
+          owner,
         );
       } catch (err) {
         decrypt_error = err;
@@ -944,6 +946,8 @@ export async function decrypt_ratchet_message(
   message_id?: string,
   sent_at?: number,
 ): Promise<string | null> {
+  const owner = await capture_session_owner();
+
   if (has_case_duplicates(Object.keys(envelope.recipients))) {
     return null;
   }
@@ -961,6 +965,7 @@ export async function decrypt_ratchet_message(
     our_data,
     message_id,
     sent_at,
+    owner,
   );
 
   if (primary.plaintext !== null) return delivered(primary);
@@ -979,6 +984,7 @@ export async function decrypt_ratchet_message(
         alias_self_match.data,
         message_id,
         sent_at,
+        owner,
       );
 
       if (fallback.plaintext !== null) return delivered(fallback);
@@ -1008,6 +1014,7 @@ export async function decrypt_ratchet_message(
           alias_data,
           message_id,
           sent_at,
+          owner,
         );
 
         if (alias_attempt.plaintext !== null) return delivered(alias_attempt);
