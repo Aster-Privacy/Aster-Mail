@@ -2332,6 +2332,8 @@ export const pt = {
       "Este dispositivo não confirmou a chave de encriptação de {{recipients}}. Antes de continuar, compare a impressão digital com essa pessoa por outro meio.",
     key_trust_unconfirmed_detail:
       "Impressão digital atual de {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "Não é possível confirmar a data de assinatura da nova chave de {{email}}, mas uma chave que guardou antes tinha uma.",
     key_trust_unconfirmed_confirm: "Confiar na chave",
     post_quantum_downgrade_title:
       "Enviar sem as chaves pós-quânticas esperadas?",

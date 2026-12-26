@@ -42,7 +42,7 @@ import {
   owner_unconfirmed,
 } from "./recipient_lookup_parts";
 import { null_unless_unavailable } from "./ratchet_lookup_outcome";
-import { published_signed_at } from "./published_signed_at";
+import { is_offer_undated, published_signed_at } from "./published_signed_at";
 import {
   is_offered_key_retired,
   type TrustRecipientKeysResult,
@@ -201,6 +201,7 @@ export interface RecipientIdentityChange {
   fingerprints: RecipientKeyFingerprint[];
   keys: RecipientKeySnapshot;
   retired?: boolean;
+  undated?: boolean;
 }
 
 function base64_to_hex(value: string): string {
@@ -285,6 +286,7 @@ export async function describe_recipient_identity_change(
     : null;
   const fingerprints: RecipientKeyFingerprint[] = [];
   const retired = is_offered_key_retired(pins, current_kem, current_owner);
+  const undated = await is_offer_undated(username, keys);
 
   if (
     current_owner &&
@@ -325,6 +327,7 @@ export async function describe_recipient_identity_change(
       fingerprints,
       keys,
       ...(retired ? { retired: true } : {}),
+      ...(undated ? { undated: true } : {}),
     };
   }
 

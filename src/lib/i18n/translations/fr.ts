@@ -2331,6 +2331,8 @@ export const fr = {
       "Cet appareil n'a pas confirmé la clé de chiffrement de {{recipients}}. Avant de continuer, comparez l'empreinte avec cette personne par un autre moyen.",
     key_trust_unconfirmed_detail:
       "Empreinte actuelle de {{email}} : {{current}}.",
+    key_trust_undated_detail:
+      "La date de signature de la nouvelle clé de {{email}} ne peut pas être confirmée, mais une clé que vous avez enregistrée auparavant en avait une.",
     key_trust_unconfirmed_confirm: "Faire confiance à la clé",
     post_quantum_downgrade_title:
       "Envoyer sans les clés post-quantiques attendues ?",

@@ -2335,6 +2335,8 @@ export const pl = {
       "To urządzenie nie potwierdziło klucza szyfrowania dla {{recipients}}. Zanim przejdziesz dalej, porównaj odcisk klucza z tą osobą w inny sposób.",
     key_trust_unconfirmed_detail:
       "Bieżący odcisk klucza dla {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "Nie można potwierdzić daty podpisania nowego klucza dla {{email}}, ale klucz zapisany przez Ciebie wcześniej miał taką datę.",
     key_trust_unconfirmed_confirm: "Zaufaj kluczowi",
     post_quantum_downgrade_title:
       "Wysłać bez oczekiwanych kluczy postkwantowych?",

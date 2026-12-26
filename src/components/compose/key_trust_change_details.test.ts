@@ -134,4 +134,23 @@ describe("key_trust_change_details", () => {
       ),
     ).toBe("bob@astermail.org: was AAAA 1111, now BBBB 2222.");
   });
+
+  it("adds a line when the new key has no signing date to compare", () => {
+    expect(
+      key_trust_change_details(
+        [
+          {
+            ...base,
+            prior_fingerprint: "aaaa1111",
+            new_fingerprint: "bbbb2222",
+            undated: true,
+          },
+        ],
+        t,
+      ),
+    ).toBe(
+      "bob@astermail.org: was AAAA 1111, now BBBB 2222. " +
+        "The signing date of the new key for bob@astermail.org can't be confirmed, but a key you saved earlier had one.",
+    );
+  });
 });

@@ -2216,6 +2216,8 @@ export const ar = {
     key_trust_unconfirmed_message:
       "لم يؤكد هذا الجهاز مفتاح التشفير الخاص بـ {{recipients}}. قبل المتابعة، قارن البصمة مع هذا الشخص بطريقة أخرى.",
     key_trust_unconfirmed_detail: "البصمة الحالية لـ {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "لا يمكن تأكيد تاريخ توقيع المفتاح الجديد لـ {{email}}، لكن مفتاحًا حفظته سابقًا له كان له تاريخ توقيع.",
     key_trust_unconfirmed_confirm: "الثقة بالمفتاح",
     post_quantum_downgrade_title:
       "هل تريد الإرسال بدون مفاتيح ما بعد الكم المتوقعة؟",

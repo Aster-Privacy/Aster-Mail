@@ -2318,6 +2318,8 @@ export const es = {
     key_trust_unconfirmed_message:
       "Este dispositivo no ha confirmado la clave de cifrado de {{recipients}}. Antes de continuar, compara la huella con esa persona por otro medio.",
     key_trust_unconfirmed_detail: "Huella actual de {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "No se puede confirmar la fecha de firma de la nueva clave de {{email}}, pero una clave que guardaste antes sí tenía una.",
     key_trust_unconfirmed_confirm: "Confiar en la clave",
     post_quantum_downgrade_title:
       "¿Enviar sin las claves poscuánticas esperadas?",

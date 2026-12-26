@@ -17,10 +17,14 @@
 //
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-import type { RecipientBundleBinding } from "./ratchet_identity_pin";
-
+import { base64_to_array, compute_hash } from "./key_manager_core";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
 import { resolve_recipient_bundle } from "./address_identity_directory";
+import {
+  open_pin_contact,
+  type RecipientBundleBinding,
+} from "./ratchet_identity_pin";
+import { load_identity_pin, settled_value } from "./ratchet_pin_records";
 
 interface PublishedKeys {
   pin_id: string;
@@ -61,4 +65,29 @@ export async function published_signed_at(
   return verification?.verdict === "verified"
     ? (verification.signed_at ?? null)
     : null;
+}
+
+export async function is_offer_undated(
+  username: string,
+  keys: PublishedKeys,
+): Promise<boolean> {
+  if (!keys.binding) return false;
+
+  try {
+    const slot = await open_pin_contact(keys.pin_id);
+    const pin = slot && settled_value(await load_identity_pin(slot));
+
+    if (!pin?.signed_at) return false;
+
+    const offered = await compute_hash(
+      base64_to_array(keys.binding.kem_identity_key),
+    );
+
+    return (
+      pin.fingerprint !== offered &&
+      (await published_signed_at(username, keys)) === null
+    );
+  } catch {
+    return false;
+  }
 }

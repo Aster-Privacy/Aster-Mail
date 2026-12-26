@@ -2233,6 +2233,8 @@ export const de = {
       "Dieses Gerät hat den Verschlüsselungsschlüssel für {{recipients}} nicht bestätigt. Vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person, bevor Sie fortfahren.",
     key_trust_unconfirmed_detail:
       "Aktueller Fingerabdruck für {{email}}: {{current}}.",
+    key_trust_undated_detail:
+      "Das Signaturdatum des neuen Schlüssels für {{email}} lässt sich nicht bestätigen, ein zuvor von Ihnen gespeicherter Schlüssel hatte jedoch eines.",
     key_trust_unconfirmed_confirm: "Schlüssel vertrauen",
     post_quantum_downgrade_title:
       "Ohne die erwarteten post-quantensicheren Schlüssel senden?",

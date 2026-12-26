@@ -20,7 +20,10 @@
 //
 import type { RatchetEnvelope, RatchetRecipientData } from "./ratchet_types";
 
-import { address_receiver_key_sets } from "./address_identity_entry";
+import {
+  account_key_set,
+  address_receiver_key_sets,
+} from "./address_identity_entry";
 import { is_own_address_identity_key } from "./address_sender_identity";
 import { base64_to_array, canonical_base64_to_array } from "./base64";
 import {
@@ -1039,24 +1042,8 @@ function receiver_key_sets(
   vault: EncryptedVault,
   address = "",
 ): RatchetKeySet[] {
-  const sets: RatchetKeySet[] = [];
-
-  if (
-    vault.ratchet_identity_key &&
-    vault.ratchet_identity_public &&
-    vault.ratchet_signed_prekey &&
-    vault.ratchet_signed_prekey_public
-  ) {
-    sets.push({
-      ratchet_identity_key: vault.ratchet_identity_key,
-      ratchet_identity_public: vault.ratchet_identity_public,
-      ratchet_signed_prekey: vault.ratchet_signed_prekey,
-      ratchet_signed_prekey_public: vault.ratchet_signed_prekey_public,
-      ratchet_pq_identity_key: vault.ratchet_pq_identity_key,
-      ratchet_pq_identity_public: vault.ratchet_pq_identity_public,
-      ratchet_pq_identity_seed: vault.ratchet_pq_identity_seed,
-    });
-  }
+  const current = account_key_set(vault);
+  const sets: RatchetKeySet[] = current ? [current] : [];
 
   for (const previous of vault.ratchet_previous_keys ?? []) {
     if (
@@ -1347,6 +1334,7 @@ async function init_receiver_from_bootstrap(
   data: RatchetRecipientData,
   sender_identity_key: string,
   keys: RatchetKeySet,
+  vault: EncryptedVault,
   conversation_id: string,
   sender_email: string,
 ): Promise<DoubleRatchet | null> {
@@ -1397,7 +1385,9 @@ async function init_receiver_from_bootstrap(
   const peer = sender_email.toLowerCase();
   const floor = await read_peer_downgrade_floor(peer);
   const floor_unreadable = floor === "unreadable";
-  const pq_absent = !pq_input && !!keys.ratchet_pq_identity_public;
+  const pq_absent =
+    !pq_input &&
+    !!(keys.ratchet_pq_identity_public || vault.ratchet_pq_identity_public);
   const pq_missing = pq_absent && !floor_unreadable && floor.pq_seen;
 
   const weak_bootstrap =
@@ -1817,6 +1807,7 @@ async function open_ratchet_for_recipient(
             data,
             sender_identity_key,
             keys,
+            source,
             conversation_id,
             sender_email,
           );
