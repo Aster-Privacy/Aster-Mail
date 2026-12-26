@@ -4311,3 +4311,292 @@ describe("opening message for a new conversation", () => {
     expect(stored_ratchet_states().length).toBeGreaterThan(0);
   });
 });
+
+describe("opening message made with an earlier key of this account", () => {
+  beforeEach(() => {
+    h.vault = null;
+    h.directory.clear();
+    h.history_complete = true;
+    h.binding = "verified";
+    h.owner_key = null;
+    h.owner_pin = null;
+    h.owner_check = "ok";
+    h.replay_claim = null;
+    h.archive_writes_before_failure = null;
+    h.opening_writes_fail = false;
+    h.session_write_failure = "off";
+    h.store.clear();
+    localStorage.clear();
+    reset_ratchet_sync_memory();
+    forget_held_sync_floors();
+    clear_sender_identity_authentication_cache();
+    clear_ratchet_verification_status();
+  });
+
+  async function establish() {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault);
+    publish("davidw", sender_vault);
+
+    restore(new Map());
+    const first = await send("first", sender_vault);
+    const sender_store = snapshot();
+
+    restore(new Map());
+    expect(await receive(first, receiver_vault, "m1")).toBe("first");
+    const answer = await reply("answer", receiver_vault);
+    const receiver_store = snapshot();
+
+    restore(sender_store);
+    expect(await read_reply(answer, sender_vault, "r1")).toBe("answer");
+
+    return {
+      receiver_vault,
+      sender_vault,
+      sender_store: snapshot(),
+      receiver_store,
+    };
+  }
+
+  async function replaced_keys(
+    receiver_vault: EncryptedVault,
+    replaced: "signed_prekey" | "all",
+  ): Promise<EncryptedVault> {
+    const fresh = make_vault((await generate_ratchet_keys())!);
+    const next =
+      replaced === "all"
+        ? fresh
+        : ({
+            ...receiver_vault,
+            ratchet_signed_prekey: fresh.ratchet_signed_prekey,
+            ratchet_signed_prekey_public: fresh.ratchet_signed_prekey_public,
+          } as EncryptedVault);
+
+    next.ratchet_previous_keys = [
+      key_set_of(receiver_vault),
+    ] as EncryptedVault["ratchet_previous_keys"];
+
+    return next;
+  }
+
+  async function send_openings(bodies: string[], sender_vault: EncryptedVault) {
+    restore(new Map());
+    const sent: string[] = [];
+
+    for (const body of bodies) sent.push(await send(body, sender_vault));
+
+    return sent;
+  }
+
+  it.each(["signed_prekey", "all"] as const)(
+    "opens it without confirming it and keeps the session when %s was replaced",
+    async (replaced) => {
+      const { receiver_vault, sender_vault, receiver_store } =
+        await establish();
+      const [opening] = await send_openings(["restarted"], sender_vault);
+      const next = await replaced_keys(receiver_vault, replaced);
+
+      publish("hello", next);
+      restore(receiver_store);
+      const before = JSON.stringify(stored_ratchet_states());
+
+      expect(await receive(opening, next, "m2")).toBe("restarted");
+      expect(is_unauthenticated_plaintext("restarted", "m2")).toBe(true);
+      expect(get_message_sender_identity("m2")).toBe("unverified");
+      expect(JSON.stringify(stored_ratchet_states())).toBe(before);
+    },
+  );
+
+  it("opens a late opening message of a new conversation without confirming it", async () => {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault);
+    publish("davidw", sender_vault);
+
+    const [one, two] = await send_openings(["one", "two"], sender_vault);
+    const next = await replaced_keys(receiver_vault, "signed_prekey");
+
+    publish("hello", next);
+    restore(new Map());
+
+    expect(await receive(one, next, "m1")).toBe("one");
+    expect(is_unauthenticated_plaintext("one", "m1")).toBe(true);
+    expect(stored_ratchet_states().length).toBeGreaterThan(0);
+    expect(await receive(two, next, "m2")).toBe("two");
+    expect(is_unauthenticated_plaintext("two", "m2")).toBe(true);
+    expect(get_message_sender_identity("m2")).toBe("unverified");
+
+    const receiver_store = snapshot();
+    const [fresh] = await send_openings(["fresh"], sender_vault);
+
+    restore(receiver_store);
+    expect(await receive(fresh, next, "m3")).toBe("fresh");
+    expect(is_unauthenticated_plaintext("fresh", "m3")).toBe(false);
+  });
+
+  it("keeps a new conversation from a replaced sender identity unconfirmed", async () => {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault);
+    publish("davidw", sender_vault);
+
+    const [one, two] = await send_openings(["one", "two"], sender_vault);
+
+    publish("davidw", make_vault((await generate_ratchet_keys())!));
+    clear_sender_identity_authentication_cache();
+    restore(new Map());
+    h.discarded = 0;
+
+    expect(await receive(one, receiver_vault, "m1")).toBe("one");
+    expect(await receive(two, receiver_vault, "m2")).toBe("two");
+    expect(is_unauthenticated_plaintext("two", "m2")).toBe(true);
+    expect(h.discarded).toBe(0);
+  });
+
+  it("does not take over the stored session on a device without one", async () => {
+    const { receiver_vault, sender_vault, receiver_store } = await establish();
+    const [opening] = await send_openings(["restarted"], sender_vault);
+    const next = await replaced_keys(receiver_vault, "signed_prekey");
+
+    publish("hello", next);
+    restore(receiver_store);
+    const conversation_id = await derive_conversation_id(
+      "hello@astermail.org",
+      "davidw@astermail.org",
+    );
+    const current = (await load_ratchet_state(conversation_id))!;
+
+    next.data_kek_random = true;
+    h.vault = next;
+
+    const sync_key = await get_sync_encryption_key();
+
+    expect(sync_key).not.toBeNull();
+    await sync_ratchet_to_server(current, sync_key!);
+    const uploaded = vi.mocked(api_client.post).mock.calls.at(-1)![1] as object;
+
+    vi.mocked(api_client.get).mockResolvedValue({
+      data: { ...uploaded, state_version: 2 },
+    } as never);
+    restore(new Map());
+    reset_ratchet_sync_memory();
+
+    try {
+      expect(await receive(opening, next, "m2")).toBe("restarted");
+      expect(is_unauthenticated_plaintext("restarted", "m2")).toBe(true);
+      expect(stored_ratchet_states()).toHaveLength(0);
+    } finally {
+      vi.mocked(api_client.get).mockReset();
+    }
+  });
+
+  it("prefers the stored session on a device without one", async () => {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault);
+    publish("davidw", sender_vault);
+
+    const [one, two] = await send_openings(["one", "two"], sender_vault);
+
+    restore(new Map());
+    expect(await receive(one, receiver_vault, "m1")).toBe("one");
+
+    const conversation_id = await derive_conversation_id(
+      "hello@astermail.org",
+      "davidw@astermail.org",
+    );
+    const current = (await load_ratchet_state(conversation_id))!;
+    const next = await replaced_keys(receiver_vault, "signed_prekey");
+
+    publish("hello", next);
+    next.data_kek_random = true;
+    h.vault = next;
+
+    const sync_key = await get_sync_encryption_key();
+
+    expect(sync_key).not.toBeNull();
+    await sync_ratchet_to_server(current, sync_key!);
+    const uploaded = vi.mocked(api_client.post).mock.calls.at(-1)![1] as object;
+
+    vi.mocked(api_client.get).mockResolvedValue({
+      data: { ...uploaded, state_version: 2 },
+    } as never);
+    restore(new Map());
+    reset_ratchet_sync_memory();
+
+    try {
+      expect(await receive(two, next, "m2")).toBe("two");
+      expect(is_unauthenticated_plaintext("two", "m2")).toBe(false);
+    } finally {
+      vi.mocked(api_client.get).mockReset();
+    }
+  });
+
+  it("opens a late message of the live session with its normal label", async () => {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault);
+    publish("davidw", sender_vault);
+
+    const [one, two] = await send_openings(["one", "two"], sender_vault);
+
+    restore(new Map());
+    expect(await receive(one, receiver_vault, "m1")).toBe("one");
+
+    const next = await replaced_keys(receiver_vault, "signed_prekey");
+
+    publish("hello", next);
+
+    expect(await receive(two, next, "m2")).toBe("two");
+    expect(is_unauthenticated_plaintext("two", "m2")).toBe(false);
+  });
+
+  it("still replaces the session for an opening made with the current keys", async () => {
+    const { receiver_vault, sender_vault, receiver_store } = await establish();
+    const next = await replaced_keys(receiver_vault, "signed_prekey");
+
+    publish("hello", next);
+    const [opening] = await send_openings(["restarted"], sender_vault);
+
+    restore(receiver_store);
+    const before = JSON.stringify(stored_ratchet_states());
+
+    expect(await receive(opening, next, "m2")).toBe("restarted");
+    expect(is_unauthenticated_plaintext("restarted", "m2")).toBe(false);
+    expect(JSON.stringify(stored_ratchet_states())).not.toBe(before);
+  });
+
+  it("keeps the session when the sender's identity has since been replaced", async () => {
+    const { receiver_vault, sender_vault, receiver_store } = await establish();
+    const [opening] = await send_openings(["restarted"], sender_vault);
+
+    publish("davidw", make_vault((await generate_ratchet_keys())!));
+    clear_sender_identity_authentication_cache();
+    restore(receiver_store);
+    const before = JSON.stringify(stored_ratchet_states());
+
+    expect(await receive(opening, receiver_vault, "m2")).toBe("restarted");
+    expect(is_unauthenticated_plaintext("restarted", "m2")).toBe(true);
+    expect(JSON.stringify(stored_ratchet_states())).toBe(before);
+  });
+
+  it("does not confirm a recovery copy sealed to an earlier identity", async () => {
+    const { receiver_vault, sender_vault, sender_store } = await establish();
+
+    restore(sender_store);
+    const later = await send("later", sender_vault);
+    const next = await replaced_keys(receiver_vault, "all");
+
+    publish("hello", next);
+    restore(new Map());
+
+    expect(await receive(later, next, "m2")).toBe("later");
+    expect(is_unauthenticated_plaintext("later", "m2")).toBe(true);
+  });
+});

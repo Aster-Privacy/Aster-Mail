@@ -107,6 +107,13 @@ function is_same_session(a: RatchetState, b: RatchetState): boolean {
   return created !== 0 && created === created_at_or_zero(b);
 }
 
+function sole_confirmed(a: RatchetState, b: RatchetState): RatchetState | null {
+  if (!a.unconfirmed_start === !b.unconfirmed_start) return null;
+  if (is_same_session(a, b)) return null;
+
+  return a.unconfirmed_start ? b : a;
+}
+
 export function shares_session_sender(
   a: RatchetState,
   b: RatchetState,
@@ -218,6 +225,10 @@ function pick_winner(
   remote: RatchetState,
   remote_versioned: boolean,
 ): RatchetState {
+  const confirmed = sole_confirmed(local, remote);
+
+  if (confirmed) return confirmed;
+
   if (remote_versioned) return pick_newer_epoch(local, remote);
 
   if (created_at_or_zero(remote) < created_at_or_zero(local)) {
@@ -240,6 +251,10 @@ export function archived_session_supersedes(
 ): boolean {
   if (!loaded) return true;
 
+  const confirmed = sole_confirmed(archived.state, loaded.state);
+
+  if (confirmed) return confirmed === archived.state;
+
   return created_at_or_zero(archived.state) > created_at_or_zero(loaded.state);
 }
 
@@ -252,6 +267,10 @@ export function server_replacement_supersedes(
   if (server.conversation_id !== loaded.conversation_id) return false;
 
   if (same_epoch(server.state, loaded.state)) return false;
+
+  const confirmed = sole_confirmed(server.state, loaded.state);
+
+  if (confirmed) return confirmed === server.state;
 
   if (server_session_predates(server, loaded)) return false;
 
@@ -329,9 +348,10 @@ export function session_dropped_by_merge(
   remote_versioned = true,
   archived: RatchetState[] = [],
 ): SerializedState | null {
-  if (!remote_versioned) return null;
   if (local.conversation_id !== remote.conversation_id) return null;
   if (same_epoch(local.state, remote.state)) return null;
+  if (sole_confirmed(local.state, remote.state) === local.state) return remote;
+  if (!remote_versioned) return null;
   if (shares_session_sender(local.state, remote.state)) return null;
   if (merge_discards_local_epoch(local, remote, remote_versioned)) return null;
 
@@ -379,7 +399,9 @@ export function merge_ratchet_states(
   if (!same_epoch(local.state, remote.state)) {
     const winner = pick_winner(local.state, remote.state, remote_versioned);
     const loser = winner === local.state ? remote.state : local.state;
-    const same_sender = shares_session_sender(local.state, remote.state);
+    const same_sender =
+      !sole_confirmed(local.state, remote.state) &&
+      shares_session_sender(local.state, remote.state);
     const keep_local_skipped = !remote_versioned && winner === local.state;
     const inherited = same_sender ? loser : undefined;
 
@@ -387,6 +409,10 @@ export function merge_ratchet_states(
       conversation_id: local.conversation_id,
       state: {
         ...winner,
+        unconfirmed_start:
+          winner.unconfirmed_start ||
+          (is_same_session(winner, loser) && loser.unconfirmed_start) ||
+          undefined,
         remote_identity_key:
           winner.remote_identity_key || inherited?.remote_identity_key,
         header_bound:
@@ -452,6 +478,10 @@ export function merge_ratchet_states(
         local.state.peer_answered || remote.state.peer_answered || undefined,
       account_unbound:
         local.state.account_unbound || remote.state.account_unbound,
+      unconfirmed_start:
+        local.state.unconfirmed_start ||
+        remote.state.unconfirmed_start ||
+        undefined,
       skipped_message_keys,
       received_chains: local_received_chains(local.state),
       dirty_since_sync: true,

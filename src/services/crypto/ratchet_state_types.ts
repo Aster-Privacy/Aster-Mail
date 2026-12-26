@@ -69,6 +69,7 @@ export interface RatchetState {
   weak_bootstrap?: boolean;
   peer_answered?: boolean;
   account_unbound?: boolean;
+  unconfirmed_start?: boolean;
   session_binding?: string;
 }
 

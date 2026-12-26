@@ -209,6 +209,7 @@ export async function settle_answered_floor(
 ): Promise<void> {
   const marker = session_marker(ratchet);
 
+  if (ratchet.is_unconfirmed_start()) return;
   if (settled_sessions.has(marker) || ratchet.is_weak_bootstrap()) return;
 
   try {

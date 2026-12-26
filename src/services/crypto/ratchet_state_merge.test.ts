@@ -1005,3 +1005,68 @@ describe("marks on held keys", () => {
     expect(key.replayed).toBeUndefined();
   });
 });
+
+describe("session started with an earlier key", () => {
+  const confirmed = make_state({
+    remote_identity_key: "a",
+    updated_at: 1_000,
+  });
+  const unconfirmed = make_state({
+    remote_identity_key: "a",
+    root_key: "root-key-epoch-2",
+    created_at: 5_000,
+    updated_at: 5_000,
+    unconfirmed_start: true,
+    skipped_message_keys: [skipped("dh-x", 0, 20)],
+  });
+
+  it.each([true, false])(
+    "never displaces a confirmed session (versioned %s)",
+    (versioned) => {
+      for (const [local, remote] of [
+        [confirmed, unconfirmed],
+        [unconfirmed, confirmed],
+      ]) {
+        const { state } = merge_ratchet_states(local, remote, versioned);
+
+        expect(state.root_key).toBe("root-key-epoch-1");
+        expect(state.unconfirmed_start).toBeUndefined();
+        expect(state.skipped_message_keys).toEqual([]);
+      }
+
+      expect(server_replacement_supersedes(unconfirmed, confirmed)).toBe(false);
+      expect(archived_session_supersedes(unconfirmed, confirmed)).toBe(false);
+    },
+  );
+
+  it.each([true, false])(
+    "keeps a losing marked session for its late messages (versioned %s)",
+    (versioned) => {
+      expect(
+        session_dropped_by_merge(confirmed, unconfirmed, versioned),
+      ).toEqual(unconfirmed);
+      expect(
+        session_dropped_by_merge(unconfirmed, confirmed, versioned),
+      ).toBeNull();
+    },
+  );
+
+  it("stays marked when a copy of the same session lacks the mark", () => {
+    const stripped = make_state({
+      remote_identity_key: "a",
+      root_key: "root-key-epoch-3",
+      created_at: 5_000,
+      epoch: 1,
+      updated_at: 9_000,
+    });
+
+    for (const [local, remote] of [
+      [unconfirmed, stripped],
+      [stripped, unconfirmed],
+    ]) {
+      expect(merge_ratchet_states(local, remote).state.unconfirmed_start).toBe(
+        true,
+      );
+    }
+  });
+});

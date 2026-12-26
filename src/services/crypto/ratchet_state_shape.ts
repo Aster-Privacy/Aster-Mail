@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { SerializedState } from "./double_ratchet";
+import type { RatchetState, SerializedState } from "./double_ratchet";
 
 import { canonical_base64_to_array } from "./base64";
 import { MAX_RECEIVED_CHAINS } from "./ratchet_received_chains";
@@ -32,6 +32,35 @@ const SESSION_BINDING_LEN = 32;
 const P256_ORDER = BigInt(
   "0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551",
 );
+
+export function clone_state(state: RatchetState): RatchetState {
+  return {
+    dh_keypair: { ...state.dh_keypair },
+    dh_remote_public: state.dh_remote_public,
+    root_key: state.root_key,
+    chain_key_send: state.chain_key_send,
+    chain_key_recv: state.chain_key_recv,
+    send_message_number: state.send_message_number,
+    recv_message_number: state.recv_message_number,
+    previous_chain_length: state.previous_chain_length,
+    epoch: state.epoch ?? 0,
+    skipped_message_keys: state.skipped_message_keys.map((k) => ({ ...k })),
+    received_chains: state.received_chains?.map((c) => ({ ...c })),
+    version: state.version,
+    dirty_since_sync: state.dirty_since_sync,
+    created_at: state.created_at,
+    updated_at: state.updated_at,
+    bootstrap: state.bootstrap ? { ...state.bootstrap } : undefined,
+    remote_identity_key: state.remote_identity_key,
+    header_bound: state.header_bound,
+    key_committed: state.key_committed,
+    weak_bootstrap: state.weak_bootstrap,
+    peer_answered: state.peer_answered,
+    account_unbound: state.account_unbound,
+    unconfirmed_start: state.unconfirmed_start,
+    session_binding: state.session_binding,
+  };
+}
 
 export function is_header_counter(value: unknown): value is number {
   return (
@@ -209,6 +238,7 @@ export function is_valid_serialized_state(
     is_optional(state.weak_bootstrap, is_boolean) &&
     is_optional(state.peer_answered, is_boolean) &&
     is_optional(state.account_unbound, is_boolean) &&
+    is_optional(state.unconfirmed_start, is_boolean) &&
     is_optional(state.session_binding, is_session_binding)
   );
 }
