@@ -38,7 +38,7 @@ import {
   was_opened_before,
   type SessionOpeningRecord,
 } from "./session_opening_history";
-import { is_opening_record_unopenable } from "./session_opening_replacement";
+import { replace_unopenable_opening_record } from "./session_opening_replacement";
 import { SESSION_OPENED_PREFIX } from "./storage_key_names";
 
 const MAX_HELD_OPENINGS = 1024;
@@ -143,7 +143,7 @@ async function with_opening_record<T>(
   opening: Opening,
   task: (
     record: SessionOpeningRecord,
-    write: (record: SessionOpeningRecord) => Promise<boolean>,
+    write: (record: SessionOpeningRecord) => Promise<void>,
   ) => Promise<T>,
 ): Promise<T | null> {
   try {
@@ -157,29 +157,23 @@ async function with_opening_record<T>(
         slot,
         () => true,
         merge_opening_records,
-        merge_opening_records,
       );
 
       if (read.state === "unknown") return null;
 
-      if (read.state === "unreadable") {
-        return (await is_opening_record_unopenable(slot, opening.owner)) &&
-          decrypt_write_ticket().owner === opening.owner
-          ? task(
-              merge_opening_records({ f: 1, e: [] }, read.kept),
-              async () => false,
-            )
+      const replaced =
+        read.state === "unreadable" && !read.shared
+          ? await replace_unopenable_opening_record(slot, opening.owner)
           : null;
-      }
+
+      if (read.state === "unreadable" && !replaced) return null;
       if (decrypt_write_ticket().owner !== opening.owner) return null;
 
       return task(
-        normalize_opening_record(read.state === "found" ? read.value : null),
-        async (record) => {
-          await write_contact_entry(SESSION_OPENED_PREFIX, slot, record);
-
-          return true;
-        },
+        normalize_opening_record(
+          read.state === "found" ? read.value : replaced,
+        ),
+        (record) => write_contact_entry(SESSION_OPENED_PREFIX, slot, record),
       );
     });
   } catch {
@@ -238,7 +232,6 @@ async function record_opening(
 
   if (opening.message === null || message === null) return proven;
 
-  let saved = true;
   const recorded = await with_opening_record<KnownOpening>(
     opening,
     async (record, write) => {
@@ -246,7 +239,7 @@ async function record_opening(
 
       if (known) return known;
 
-      saved = await write(
+      await write(
         cap_opening_record({
           ...record,
           e: [...record.e, { k: opening.key, m: message, t: Date.now() }],
@@ -258,11 +251,6 @@ async function record_opening(
   );
 
   if (!recorded) return hold_opening(opening, message);
-  if (!saved) {
-    const held = hold_opening(opening, message);
-
-    return held === "unsaved" ? proven : held;
-  }
 
   held_openings.delete(opening.held_key);
 

@@ -343,6 +343,19 @@ export async function replace_unopenable_contact_entry(
   value: unknown,
   still_allowed: () => boolean,
 ): Promise<boolean> {
+  return stored_replace_unopenable(
+    await canonical_storage_name(prefix, slot.uid, slot.contact.id),
+    value,
+    still_allowed,
+  );
+}
+
+export async function replace_unopenable_contact_entries(
+  prefix: string,
+  slot: ContactSlot,
+  value: unknown,
+  still_allowed: () => boolean,
+): Promise<boolean> {
   const older_names = await survey_legacy(prefix, slot);
   const own_names = new Set([
     await canonical_storage_name(prefix, slot.uid, slot.contact.id),

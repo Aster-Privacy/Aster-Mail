@@ -82,13 +82,8 @@ const { mark_keks_for_retirement, retire_swept_keks } =
   await import("./retired_storage_keks");
 const { cap_opening_record, merge_opening_records, was_opened_before } =
   await import("./session_opening_history");
-const {
-  clear_held_openings,
-  is_repeated_opening,
-  open_as_one_item,
-  settle_opening,
-} = await import("./session_opening_record");
-const { trust_recipient_keys } = await import("./ratchet_identity_pin");
+const { clear_held_openings, open_as_one_item, settle_opening } =
+  await import("./session_opening_record");
 const storage = await import("./encrypted_storage");
 const names = await import("./storage_key_names");
 const {
@@ -106,7 +101,6 @@ const STORE = "encrypted_data";
 const NAME_KEY_PREFIX = "storage_name_key_";
 const KEY_LOAD_WAIT_MS = 10_000;
 const LONG_TEST = { timeout: 120_000 };
-const SHOWN_KEY = btoa("identity-key-bbbbbbbbbbbbbbbbbbbbbbbb");
 
 const CURRENT = { current_session: true };
 const NEW_SESSION = { starts_session: true };
@@ -300,10 +294,6 @@ function open_message(
   }));
 }
 
-function trust_shown_key(): Promise<string> {
-  return trust_recipient_keys(PEER, SHOWN_KEY, null, null, false, true);
-}
-
 function expect_normal(opened: RatchetSessionPlaintext | null): void {
   expect(opened?.sender_identity_key).toBe("sender");
   expect(opened?.unauthenticated).toBeUndefined();
@@ -428,45 +418,30 @@ describe.each(KEY_MOVES)(
     );
 
     it(
-      "never replaces an opening record on its own and shows new openings",
-      LONG_TEST,
-      async () => {
-        const key_move = await move();
-        const { name, bytes } = await leave_record_under_old_key(key_move);
-        const message = make_message();
-        const delayed = make_message();
-
-        await restart(key_move.after);
-        expect_normal(await open_message(message, "current", CURRENT));
-        expect_normal(await open_message(make_message(), "new", NEW_SESSION));
-        expect_unverified(await open_message(delayed, "delayed", ARCHIVED));
-        expect(await is_repeated_opening(PEER, message, "current")).toBe(false);
-        expect(await is_repeated_opening(PEER, message, "copy")).toBe(true);
-        expect(await stored_bytes(name)).toEqual(bytes);
-
-        await restart(key_move.after);
-        expect_unverified(await open_message(delayed, "delayed", ARCHIVED));
-        expect_normal(await open_message(make_message(), "next", CURRENT));
-        expect(await stored_bytes(name)).toEqual(bytes);
-      },
-    );
-
-    it(
-      "records new openings again once the user trusts the new key",
+      "starts an incomplete opening record when only that record is left behind",
       LONG_TEST,
       async () => {
         const key_move = await move();
         const { name } = await leave_record_under_old_key(key_move);
-        const message = make_message();
 
         await restart(key_move.after);
-        expect(await trust_shown_key()).toBe("trusted");
-        expect(await storage.encrypted_get(name)).toEqual({ f: 1, e: [] });
+        expect_normal(await open_message(make_message(), "current", CURRENT));
+        expect_normal(await open_message(make_message(), "new", NEW_SESSION));
 
-        expect_normal(await open_message(message, "new", CURRENT));
+        const delayed = make_message();
+
+        expect_unverified(await open_message(delayed, "delayed", ARCHIVED));
+
+        const record = await storage.encrypted_get<SessionOpeningRecord>(name);
+
+        expect(record?.f).toBeGreaterThan(0);
+        expect(record).not.toHaveProperty("b");
+        expect(record?.e).toHaveLength(3);
+
         await restart(key_move.after);
-        expect(await settle_opening(PEER, message, "new")).toBe("settled");
-        expect(await settle_opening(PEER, message, "copy")).toBe("repeated");
+        expect_unverified(await open_message(delayed, "delayed", ARCHIVED));
+        expect_unverified(await open_message(make_message(), "late", ARCHIVED));
+        expect_normal(await open_message(make_message(), "next", CURRENT));
       },
     );
   },
@@ -522,7 +497,7 @@ describe("an opening record that must stay as it is", () => {
     expect(await stored_bytes(name)).toEqual(bytes);
   });
 
-  it("holds back openings until every key is loaded", LONG_TEST, async () => {
+  it("is not replaced until every key is loaded", LONG_TEST, async () => {
     const move = await rotate_data_kek();
     const { name, bytes } = await leave_record_under_old_key(move);
     let finish_load: () => void = () => undefined;
@@ -536,26 +511,15 @@ describe("an opening record that must stay as it is", () => {
 
     finish_load();
     await wait_for_account_key_load(KEY_LOAD_WAIT_MS);
-    expect_normal(await open_message(make_message(), "loaded", CURRENT));
-    expect(await stored_bytes(name)).toEqual(bytes);
-  });
 
-  it("waits for every key when a key is trusted", LONG_TEST, async () => {
-    const move = await rotate_data_kek();
-    const { name, bytes } = await leave_record_under_old_key(move);
-    let finish_load: () => void = () => undefined;
+    const message = make_message();
 
-    session.key_load = new Promise((resolve) => {
-      finish_load = resolve;
-    });
-    await sign_in(FIRST, move.after);
-    await trust_shown_key().catch(() => null);
-    expect(await stored_bytes(name)).toEqual(bytes);
-
-    finish_load();
-    await wait_for_account_key_load(KEY_LOAD_WAIT_MS);
-    expect(await trust_shown_key()).toBe("trusted");
+    expect_normal(await open_message(message, "loaded", CURRENT));
     expect(await stored_bytes(name)).not.toEqual(bytes);
+
+    await restart(move.after);
+    expect(await settle_opening(PEER, message, "loaded")).toBe("settled");
+    expect(await settle_opening(PEER, message, "copy")).toBe("repeated");
   });
 
   it("is not replaced once another account is open", LONG_TEST, async () => {
@@ -579,7 +543,7 @@ describe("an opening record that must stay as it is", () => {
 
       return sealed;
     });
-    await trust_shown_key().catch(() => null);
+    await open_message(make_message(), "after", CURRENT);
     expect(switched).toBe(true);
     expect(await stored_bytes(name)).toEqual(bytes);
   });

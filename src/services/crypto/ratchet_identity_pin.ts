@@ -27,7 +27,6 @@ import {
   IDENTITY_UNTRUSTED_PREFIX,
   OWNER_KEY_PIN_PREFIX,
   SENDER_HISTORY_PREFIX,
-  SESSION_OPENED_PREFIX,
 } from "./storage_key_names";
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import {
@@ -1284,11 +1283,12 @@ export async function trust_recipient_keys(
         [OWNER_KEY_PIN_PREFIX, owner, accepted_owner_pin],
       ] as const) {
         if (read?.state !== "unreadable" || read.shared) continue;
-        if (!(await replace_unopenable(prefix, read.kept ? null : value))) {
+        const replacement = read.kept ? null : value;
+
+        if (!(await replace_unopenable(prefix, replacement))) {
           return "unreadable";
         }
       }
-      await replace_unopenable(SESSION_OPENED_PREFIX, { f: 1, e: [] });
     }
 
     if (!armored_public_key) {
