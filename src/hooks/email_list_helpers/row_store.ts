@@ -200,7 +200,13 @@ export function settle_pending_rows(
   if (!rows.some(is_settled)) return rows;
 
   return rows.map((row) =>
-    is_settled(row) ? { ...row, is_decrypt_pending: undefined } : row,
+    is_settled(row)
+      ? {
+          ...row,
+          is_decrypt_pending: undefined,
+          is_encrypted: row.is_encrypted || !row.subject,
+        }
+      : row,
   );
 }
 

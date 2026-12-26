@@ -83,6 +83,7 @@ interface ReplyBodyProps {
   attachments: Attachment[];
   attachments_scroll_ref: React.RefObject<HTMLDivElement>;
   remove_attachment: (id: string) => void;
+  handle_files_drop: (files: File[]) => Promise<number>;
   trigger_file_select: () => void;
   error_message: string | null;
   set_error_message: (val: string | null) => void;
@@ -142,6 +143,7 @@ export function ReplyBody({
   attachments,
   attachments_scroll_ref,
   remove_attachment,
+  handle_files_drop,
   trigger_file_select,
   error_message,
   set_error_message,
@@ -377,6 +379,7 @@ export function ReplyBody({
 
       {!is_minimized && (
         <AttachmentListSimple
+          add_files={handle_files_drop}
           add_label={t("mail.add_file")}
           attachments={attachments}
           attachments_scroll_ref={attachments_scroll_ref}

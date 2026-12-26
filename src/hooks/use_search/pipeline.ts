@@ -70,7 +70,10 @@ import {
   decrypt_body_text_with_bundle,
   is_ratchet_envelope,
 } from "@/utils/email_crypto";
-import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
+import {
+  is_pending_decrypt_body,
+  is_unreadable_body,
+} from "@/utils/undecryptable_body";
 import { capture_session_owner } from "@/services/crypto/ratchet_session_owner";
 import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
 import { is_expired_mail } from "@/services/search/index_removals";
@@ -383,7 +386,11 @@ export async function run_index_pipeline(
         }
 
         settle_bundle_subject(envelope, bundle);
-        envelope.body_text = include_body ? bundle.body : "";
+
+        const unreadable = is_unreadable_body(bundle.body);
+
+        body_deferred = unreadable || !!bundle.pgp_undecrypted;
+        envelope.body_text = include_body && !unreadable ? bundle.body : "";
       } else {
         envelope.body_text = "";
       }
@@ -407,11 +414,12 @@ export async function run_index_pipeline(
         stripped_body.length > MAX_INDEX_BODY_CHARS
           ? stripped_body.slice(0, MAX_INDEX_BODY_CHARS)
           : stripped_body;
-      const index_terms = !include_body || body_deferred
-        ? undefined
-        : envelope
-          ? build_body_terms(term_source, attachment_names(envelope))
-          : [];
+      const index_terms =
+        !include_body || body_deferred
+          ? undefined
+          : envelope
+            ? build_body_terms(term_source, attachment_names(envelope))
+            : [];
 
       if (envelope) {
         envelope.body_text = bounded_body.preview_text;

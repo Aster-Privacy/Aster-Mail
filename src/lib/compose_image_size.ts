@@ -24,6 +24,48 @@ export const MIN_IMAGE_WIDTH = 32;
 export const IMAGE_WIDTH_STEP = 10;
 export const IMAGE_WIDTH_LARGE_STEP = 50;
 
+export const SMALL_IMAGE_WIDTH = 200;
+
+export type ImageSizePreset = "small" | "best_fit" | "original";
+
+export const IMAGE_SIZE_PRESETS: readonly ImageSizePreset[] = [
+  "small",
+  "best_fit",
+  "original",
+];
+
+export function preset_image_width(
+  preset: ImageSizePreset,
+  natural_width: number,
+  content_width: number,
+): number {
+  const natural = natural_width > 0 ? natural_width : Infinity;
+  const limit =
+    preset === "small"
+      ? Math.min(SMALL_IMAGE_WIDTH, natural)
+      : preset === "best_fit"
+        ? Math.min(content_width, natural)
+        : natural;
+
+  return Number.isFinite(limit) ? Math.round(limit) : 0;
+}
+
+export function current_image_preset(
+  width: number,
+  natural_width: number,
+  content_width: number,
+): ImageSizePreset | null {
+  const order: ImageSizePreset[] = ["best_fit", "small", "original"];
+
+  return (
+    order.find(
+      (preset) =>
+        preset_image_width(preset, natural_width, content_width) ===
+        Math.round(width),
+    ) ?? null
+  );
+}
+
 export const IMAGE_RESIZE_HANDLES: readonly ImageResizeHandle[] = [
   "nw",
   "ne",
@@ -118,7 +160,16 @@ export function apply_image_width(img: HTMLImageElement, width: number): void {
   const rounded = Math.round(width);
 
   img.setAttribute("width", String(rounded));
-  img.removeAttribute("height");
+
+  if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+    img.setAttribute(
+      "height",
+      String(Math.round((rounded * img.naturalHeight) / img.naturalWidth)),
+    );
+  } else {
+    img.removeAttribute("height");
+  }
+
   img.style.width = `${rounded}px`;
   img.style.height = "auto";
   img.style.maxWidth = "100%";

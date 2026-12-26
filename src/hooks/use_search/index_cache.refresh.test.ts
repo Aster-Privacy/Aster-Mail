@@ -35,7 +35,11 @@ const { store, writes, server, roster } = vi.hoisted(() => ({
     total: 0,
     on_chunk: null as (() => void) | null,
   },
-  server: { mailbox: [] as MailItem[], envelope_decrypts: 0 },
+  server: {
+    mailbox: [] as MailItem[],
+    envelope_decrypts: 0,
+    bodies: new Map<string, string>(),
+  },
 }));
 
 vi.mock("@/services/crypto/encrypted_storage", () => ({
@@ -115,7 +119,7 @@ vi.mock("@/hooks/use_search/envelope", () => ({
 
     return {
       subject: `Subject ${id}`,
-      body_text: "",
+      body_text: server.bodies.get(id) ?? "",
       body_html: "",
       from: { name: "Alice", email: "alice@example.com" },
       to: [],
@@ -136,6 +140,7 @@ vi.mock("@/services/search/index_total", () => ({
 }));
 
 import {
+  acquire_search_index,
   build_search_index,
   clear_search_index,
   hydrate_snapshot_index,
@@ -154,9 +159,14 @@ import {
 } from "./progress";
 
 import {
+  invalidate_snapshot_caches,
   open_snapshot_reader,
   SNAPSHOT_CHUNK_SIZE,
 } from "@/services/search_index_store";
+import {
+  PGP_UNDECRYPTABLE_SENTINEL,
+  RATCHET_UNDECRYPTABLE_SENTINEL,
+} from "@/utils/undecryptable_body";
 import { pending_vocabulary_entries } from "@/services/search/vocabulary";
 
 const user_email = "user@example.com";
@@ -201,6 +211,7 @@ async function search(
   index: CachedIndex,
   terms: string[],
   operators: { type: "is"; value: string }[] = [],
+  search_body = false,
 ): Promise<string[]> {
   const found: string[] = [];
   const parsed = operators.map((op) => ({
@@ -222,7 +233,7 @@ async function search(
         item,
         undefined,
         undefined,
-        false,
+        search_body,
         entry.search_body_text,
         entry.haystack,
       )
@@ -987,5 +998,68 @@ describe("clearing the search index keeps what privacy allows", () => {
     expect(
       [...store.keys()].filter((key) => key.startsWith("search_index_")),
     ).toEqual([]);
+  });
+});
+
+async function settle_bodies(): Promise<CachedIndex> {
+  let index = await acquire_search_index(user_email, true);
+
+  while (index_cache.index_build_promise) {
+    index = (await index_cache.index_build_promise.catch(() => null)) ?? index;
+  }
+
+  return index_cache.cached_index ?? index;
+}
+
+describe("search index bodies that could not be opened", () => {
+  const recent = "msg-3";
+  const older = `msg-${SNAPSHOT_CHUNK_SIZE * 2 + 100}`;
+
+  beforeEach(() => {
+    clear_search_index();
+    store.clear();
+    server.bodies.clear();
+    server.mailbox = Array.from({ length: MAILBOX_SIZE }, (_, n) =>
+      make_item(n),
+    );
+  });
+
+  it.each([
+    ["session", RATCHET_UNDECRYPTABLE_SENTINEL],
+    ["message key", PGP_UNDECRYPTABLE_SENTINEL],
+  ])(
+    "reads the body again once the %s is available",
+    async (_label, placeholder) => {
+      server.bodies.set(recent, placeholder);
+      server.bodies.set(older, placeholder);
+      await settle_bodies();
+
+      expect(JSON.stringify([...store.values()]).toLowerCase()).not.toContain(
+        "undecryptable",
+      );
+
+      server.bodies.set(recent, "quetzal recent");
+      server.bodies.set(older, "quetzal older");
+      reset_index_cache();
+
+      const index = await settle_bodies();
+
+      expect(await search(index, ["quetzal"], [], true)).toEqual([
+        recent,
+        older,
+      ]);
+    },
+  );
+
+  it("rebuilds a snapshot saved in the previous format", async () => {
+    await settle_bodies();
+
+    const manifest = store.get("search_index_account-1") as object;
+
+    store.set("search_index_account-1", { ...manifest, version: 9 });
+    invalidate_snapshot_caches();
+    reset_index_cache();
+
+    expect(await hydrate_snapshot_index(user_email)).toBeNull();
   });
 });

@@ -740,9 +740,10 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
         />
         {!chrome_in_list_column && list_chrome}
 
-        {show_full_email_viewer && split_email_id ? (
-          <div className="flex-1 overflow-hidden">
-            <FullEmailViewer
+        <div className="relative flex-1 flex flex-col min-h-0">
+          {show_full_email_viewer && split_email_id && (
+            <div className="absolute inset-0 z-[2] flex flex-col overflow-hidden">
+              <FullEmailViewer
               can_go_next={nav.local_can_go_next}
               can_go_prev={nav.local_can_go_prev}
               current_index={
@@ -780,11 +781,11 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
               on_snooze={handle_viewer_snooze}
               snoozed_until={split_email_snoozed_until}
               total_count={nav.message_position.total}
-            />
-          </div>
-        ) : (
+              />
+            </div>
+          )}
           <div
-            className={`flex-1 flex min-h-0 ${is_bottom_pane ? "flex-col" : ""}`}
+            className={`flex-1 flex min-h-0 ${is_bottom_pane ? "flex-col" : ""} ${show_full_email_viewer && split_email_id ? "invisible" : ""}`}
           >
             <div
               ref={split_pane.list_column_ref}
@@ -877,7 +878,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
               </>
             )}
           </div>
-        )}
+        </div>
 
         <InboxDialogs
           bulk_delete_is_permanent={toolbar.selection_has_trashed}

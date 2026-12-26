@@ -307,7 +307,7 @@ function top_bar_base({
         className={
           is_rail_header
             ? "flex items-center justify-center flex-shrink-0"
-            : "flex items-center justify-between gap-2 flex-shrink-0 px-2 sm:ps-[22px] sm:pe-2.5"
+            : "flex items-center justify-between gap-2 flex-shrink-0 px-2 sm:ps-5 sm:pe-2.5"
         }
         style={is_mobile ? undefined : { width: left_cluster_width }}
       >

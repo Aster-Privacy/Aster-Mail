@@ -162,7 +162,7 @@ export interface UseComposeAttachmentsReturn {
   attachments_ref: React.MutableRefObject<Attachment[]>;
   remove_attachment: (id: string) => void;
   handle_file_select: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  handle_files_drop: (files: File[]) => Promise<void>;
+  handle_files_drop: (files: File[]) => Promise<number>;
   trigger_file_select: () => void;
   get_total_attachments_size: () => number;
 }
@@ -175,11 +175,11 @@ export function use_compose_attachments(): UseComposeAttachmentsReturn {
   const session = use_attachment_session(set_is_loading_attachments);
   const has_pending_attachment_reads = session.has_pending_reads;
   const with_pending_reads = useCallback(
-    async (read: (token: number) => Promise<void>) => {
+    async <T>(read: (token: number) => Promise<T>) => {
       const token = session.begin_read();
 
       try {
-        await read(token);
+        return await read(token);
       } finally {
         session.end_read(token);
       }
@@ -270,7 +270,7 @@ export function use_compose_attachments(): UseComposeAttachmentsReturn {
       if (!files || !session.is_current(token)) return;
       set_attachment_error(null);
       await ensure_attachment_limits();
-      if (!session.is_current(token)) return;
+      if (!session.is_current(token)) return 0;
       const new_attachments: Attachment[] = [];
       const unstripped: string[] = [];
       let running_total = attachments_ref.current.reduce(
@@ -325,7 +325,7 @@ export function use_compose_attachments(): UseComposeAttachmentsReturn {
             unstripped,
           );
 
-          if (!session.is_current(token)) return;
+          if (!session.is_current(token)) return 0;
 
           new_attachments.push({
             id: generate_attachment_id(),
@@ -337,7 +337,7 @@ export function use_compose_attachments(): UseComposeAttachmentsReturn {
           });
           running_total += data.byteLength;
         } catch (error) {
-          if (!session.is_current(token)) return;
+          if (!session.is_current(token)) return 0;
           if (import.meta.env.DEV) console.error(error);
           const message = t("common.failed_to_read_named_file", {
             name: file.name,
@@ -348,7 +348,9 @@ export function use_compose_attachments(): UseComposeAttachmentsReturn {
         }
       }
 
-      if (append_attachments(new_attachments) > 0) {
+      const accepted = append_attachments(new_attachments);
+
+      if (accepted > 0) {
         play_iconic_sound("upload");
       }
 
@@ -359,6 +361,8 @@ export function use_compose_attachments(): UseComposeAttachmentsReturn {
           5000,
         );
       }
+
+      return accepted;
     },
     [append_attachments, preferences.strip_exif_on_compose, session, t],
   );
@@ -378,8 +382,8 @@ export function use_compose_attachments(): UseComposeAttachmentsReturn {
     [with_pending_reads, read_files],
   );
   const handle_files_drop = useCallback(
-    (files: File[]) =>
-      with_pending_reads((token) => read_files(files, token)),
+    async (files: File[]) =>
+      (await with_pending_reads((token) => read_files(files, token))) ?? 0,
     [with_pending_reads, read_files],
   );
 

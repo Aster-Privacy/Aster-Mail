@@ -33,24 +33,17 @@ export function SidebarComposeButton({
   on_click,
 }: SidebarComposeButtonProps) {
   return (
-    <div
-      className={`${is_collapsed ? "px-2 flex justify-center" : "px-2.5"} pb-3`}
-    >
+    <div className="px-3 pb-3" data-sidebar-compose="">
       <Button
-        className={
-          is_collapsed
-            ? "w-14 h-14 min-w-14 !h-14 !p-0 flex items-center justify-center"
-            : "w-full gap-2"
-        }
+        aria-label={is_collapsed ? label : undefined}
+        className="w-full gap-2"
         data-onboarding="compose-button"
         data-rail-tip={is_collapsed ? label : undefined}
         variant="depth"
         onClick={on_click}
       >
-        <PencilSquareIcon
-          className={is_collapsed ? "w-6 h-6" : "w-[18px] h-[18px]"}
-        />
-        {!is_collapsed && <span>{label}</span>}
+        <PencilSquareIcon className="w-[18px] h-[18px]" />
+        <span>{label}</span>
       </Button>
     </div>
   );

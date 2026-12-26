@@ -584,7 +584,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
           >
             {text_state.is_sender_pending ? (
               <Skeleton className="inline-block h-[0.75em] w-28 rounded-full" />
-            ) : text_state.is_unreadable ? (
+            ) : text_state.is_unreadable && !email.sender_email ? (
               t("common.unknown_sender")
             ) : (
               display_name_label

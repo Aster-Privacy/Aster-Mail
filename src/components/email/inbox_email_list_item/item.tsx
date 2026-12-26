@@ -704,7 +704,7 @@ export const InboxEmailListItem = memo(
                   )}
                   dir="auto"
                 >
-                  {text_state.is_unreadable
+                  {text_state.is_unreadable && !email.sender_email
                     ? t("common.unknown_sender")
                     : resolve_list_display_name({
                         outgoing_names: sent_participants

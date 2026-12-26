@@ -430,15 +430,21 @@ describe("EmailInbox list scroll across the reading pane", () => {
     hoisted.layout.view_mode = "fullpage";
     render_inbox(null);
 
-    scroll_list(list_holding("e0"), 1800);
+    const list = list_holding("e0");
+
+    scroll_list(list, 1800);
     render_inbox("e50");
 
     expect(host.querySelector('[data-testid="full-viewer"]')).not.toBeNull();
-    expect(row("e50")).toBeNull();
+    expect(list_holding("e50")).toBe(list);
+    expect(list.closest(".invisible")).not.toBeNull();
 
     render_inbox(null);
 
-    expect(list_holding("e50").scrollTop).toBe(1800);
+    expect(list_holding("e50")).toBe(list);
+    expect(list.closest(".invisible")).toBeNull();
+    expect(list.scrollTop).toBe(1800);
+    expect(hoisted.list_mounts).toBe(1);
   });
 
   it("hands the list its live scroller after the full-page viewer closes", () => {

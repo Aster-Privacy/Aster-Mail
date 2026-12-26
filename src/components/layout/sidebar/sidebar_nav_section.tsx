@@ -398,27 +398,24 @@ export const SidebarNavSection = memo(function SidebarNavSection({
 
   return (
     <>
-      {!is_first && !is_collapsed && (
+      {!is_first && (
         <div aria-hidden="true" className="mt-5" />
       )}
       {visible_primary_items.map(render_item)}
 
       {visible_more_items.length > 0 && (
         <>
-          {is_collapsed && <div className="mt-3" />}
+          <div className="contents" {...toggle_drop_handlers}>
+            <SidebarExpandRow
+              expanded={!section_collapsed}
+              is_collapsed={is_collapsed}
+              less_label={t("common.less")}
+              more_label={t("common.more")}
+              on_toggle={on_toggle_section}
+            />
+          </div>
 
-          {!is_collapsed && (
-            <div className="contents" {...toggle_drop_handlers}>
-              <SidebarExpandRow
-                expanded={!section_collapsed}
-                less_label={t("common.less")}
-                more_label={t("common.more")}
-                on_toggle={on_toggle_section}
-              />
-            </div>
-          )}
-
-          {(!section_collapsed || is_collapsed) && (
+          {!section_collapsed && (
             <>{visible_more_items.map(render_item)}</>
           )}
         </>

@@ -240,6 +240,7 @@ function PersonChip({
                 onClick={() => apply(person.email)}
               >
                 <ProfileAvatar
+                  use_domain_logo
                   email={person.email}
                   name={person.name || person.email}
                   size="sm"

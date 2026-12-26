@@ -507,6 +507,7 @@ export function ScheduledPopupViewer({
 
           <div className="flex items-start gap-3">
             <ProfileAvatar
+              use_domain_logo
               clickable
               email={primary_recipient}
               name={recipient_name}

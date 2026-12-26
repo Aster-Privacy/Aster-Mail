@@ -180,7 +180,7 @@ it.each(["picker", "drop"] as const)(
           release = resolve;
         }),
     } as File;
-    let pending!: Promise<void>;
+    let pending!: Promise<unknown>;
     await act(async () => {
       pending =
         source === "drop"
@@ -224,8 +224,8 @@ it("does not clear the loading guard when only one of two reads finishes", async
         release_second = r;
       }),
   } as File;
-  let first_read!: Promise<void>;
-  let second_read!: Promise<void>;
+  let first_read!: Promise<unknown>;
+  let second_read!: Promise<unknown>;
   await act(async () => {
     first_read = attachment_hook.handle_files_drop([first]);
     second_read = attachment_hook.handle_files_drop([second]);
@@ -264,7 +264,7 @@ it("blocks an immediate keyboard send before the loading state renders", async (
         release = resolve;
       }),
   } as File;
-  let pending!: Promise<void>;
+  let pending!: Promise<unknown>;
   await act(async () => {
     pending = attachment_hook.handle_files_drop([file]);
     await hook.handle_send();
@@ -290,7 +290,7 @@ it("does not schedule a message while an attachment read is pending", async () =
         release = resolve;
       }),
   } as File;
-  let pending!: Promise<void>;
+  let pending!: Promise<unknown>;
   await act(async () => {
     pending = attachment_hook.handle_files_drop([file]);
   });
