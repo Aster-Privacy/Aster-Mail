@@ -20,7 +20,7 @@
 //
 import {
   is_ratchet_key_commitment_required,
-  RATCHET_KEY_COMMITMENT_CUTOFF_US,
+  RATCHET_KEY_COMMITMENT_CUTOFF_MS,
 } from "./crypto_enforcement_policy";
 import {
   COMMITTED_HANDSHAKE_VERSION,
@@ -28,7 +28,6 @@ import {
   decode_key_commitment,
   KeyCommitmentMismatchError,
 } from "./ratchet_key_commitment";
-import { sender_key_first_published_us } from "./sender_identity_authentication";
 
 interface CommitmentFields {
   x3dh_v?: number;
@@ -48,37 +47,21 @@ export function is_shown_unverified_without_commitment(
   );
 }
 
-export async function check_commitment_by_key_age(
-  data: CommitmentFields,
-  sender_email: string,
-  identity_keys: (string | null)[],
-): Promise<void> {
+export function check_commitment_by_date(data: CommitmentFields): void {
   if (!is_ratchet_key_commitment_required()) return;
 
-  if (!lacks_commitment(data)) {
-    if (
-      (data.x3dh_v ?? 0) >= COMMITTED_HANDSHAKE_VERSION ||
-      (data.header?.v ?? 1) >= COMMITTED_HEADER_VERSION
-    ) {
-      decode_key_commitment(data.kc);
+  if (lacks_commitment(data)) {
+    if (Date.now() >= RATCHET_KEY_COMMITMENT_CUTOFF_MS) {
+      throw new KeyCommitmentMismatchError();
     }
 
     return;
   }
 
-  for (const identity_key of new Set(identity_keys)) {
-    if (!identity_key) continue;
-
-    const first_published = await sender_key_first_published_us(
-      sender_email,
-      identity_key,
-    );
-
-    if (
-      first_published !== null &&
-      first_published >= RATCHET_KEY_COMMITMENT_CUTOFF_US
-    ) {
-      throw new KeyCommitmentMismatchError();
-    }
+  if (
+    (data.x3dh_v ?? 0) >= COMMITTED_HANDSHAKE_VERSION ||
+    (data.header?.v ?? 1) >= COMMITTED_HEADER_VERSION
+  ) {
+    decode_key_commitment(data.kc);
   }
 }

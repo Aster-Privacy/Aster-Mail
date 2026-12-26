@@ -174,10 +174,10 @@ import { adopt_refreshed_vault, fetch_refreshed_vault } from "./vault_refresh";
 import { recover_ratchet_keys_from_history } from "./vault_key_recovery";
 import { is_authenticated_ratchet_enforced } from "./crypto_enforcement_policy";
 import {
-  check_commitment_by_key_age,
+  check_commitment_by_date,
   is_shown_unverified_without_commitment,
   lacks_commitment,
-} from "./ratchet_commitment_age";
+} from "./ratchet_commitment_date";
 import { is_transient_decrypt_error } from "./decrypt_readiness";
 import {
   standing_confirms,
@@ -653,14 +653,7 @@ async function attempt_ratchet_decrypt(
       decrypt_error = new SkipLimitError();
     } else if (data) {
       try {
-        await check_commitment_by_key_age(data, sender_email, [
-          envelope.sender_identity_key,
-          is_shown_unverified_without_commitment(data)
-            ? ((
-                await load_ratchet_state(conversation_id).catch(() => null)
-              )?.get_remote_identity_key() ?? null)
-            : null,
-        ]);
+        check_commitment_by_date(data);
         decrypted = await decrypt_ratchet_for_recipient(
           our_email,
           account_email,

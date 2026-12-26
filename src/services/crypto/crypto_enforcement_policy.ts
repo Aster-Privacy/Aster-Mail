@@ -34,7 +34,7 @@ export const SEND_RATCHET_KEY_COMMITMENT: boolean = true;
 
 export const REQUIRE_RATCHET_KEY_COMMITMENT: boolean = false;
 
-export const RATCHET_KEY_COMMITMENT_CUTOFF_US = Date.UTC(2027, 0, 15) * 1000;
+export const RATCHET_KEY_COMMITMENT_CUTOFF_MS = Date.UTC(2027, 0, 15);
 
 export const ENFORCE_REMEMBERED_HANDSHAKE_FLOOR: boolean = false;
 

@@ -33,7 +33,6 @@ import {
 } from "./address_entry_owner_binding";
 import {
   history_standing,
-  published_at_us,
   received_at_us,
   standing_confirms,
   type SenderKeyStanding,
@@ -327,29 +326,6 @@ export async function sender_key_standing(
     sender_identity_key,
     received_at_us(sent_at),
   );
-}
-
-export async function sender_key_first_published_us(
-  sender_email: string,
-  sender_identity_key: string,
-): Promise<number | null> {
-  if (!sender_email.includes("@") || !sender_identity_key) return null;
-
-  const peer = sender_email.trim().toLowerCase();
-  const is_own = (entry: { kem_identity_key: string | null }) =>
-    entry.kem_identity_key === sender_identity_key;
-  const history = await resolve_published_history(peer);
-  let own = (history?.entries ?? []).filter(is_own);
-
-  if (own.length === 0) {
-    own = (await resolve_address_entry_keys(peer)).entries.filter(is_own);
-  }
-
-  const times = own.map((entry) => published_at_us(entry.first_published_at));
-
-  if (times.length === 0 || times.some((time) => time === null)) return null;
-
-  return Math.min(...(times as number[]));
 }
 
 function claim_directory_refresh(peer: string): boolean {
