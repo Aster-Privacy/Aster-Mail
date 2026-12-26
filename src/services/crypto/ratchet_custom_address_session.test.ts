@@ -38,7 +38,34 @@ const h = vi.hoisted(() => ({
   bundle: null as unknown,
   store: new Map<string, unknown>(),
   directory: new Map<string, unknown>(),
+  adopted_on_sync: null as null | Record<string, unknown>,
 }));
+
+vi.mock("@/services/crypto/ratchet_sync", async (import_original) => {
+  const original =
+    await import_original<typeof import("@/services/crypto/ratchet_sync")>();
+
+  return {
+    ...original,
+    sync_ratchet_to_server: vi.fn(
+      async (...args: Parameters<typeof original.sync_ratchet_to_server>) => {
+        if (!h.adopted_on_sync) {
+          return original.sync_ratchet_to_server(...args);
+        }
+
+        const [ratchet] = args;
+        const current = await ratchet.serialize();
+
+        ratchet.adopt_state({
+          ...current,
+          state: { ...current.state, ...h.adopted_on_sync },
+        });
+
+        return 1;
+      },
+    ),
+  };
+});
 
 vi.mock("@/services/account_manager", () => ({
   accounts_storage_unreadable: vi.fn(() => false),
@@ -74,6 +101,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_from_memory: () =>
     h.vault && {
       data_kek: btoa(String.fromCharCode(...new Uint8Array(32).fill(7))),
+      ...(h.adopted_on_sync ? { data_kek_random: true } : {}),
       bootstrap_seen: {
         v: 2,
         s: btoa(String.fromCharCode(...new Uint8Array(32).fill(3))),
@@ -130,6 +158,14 @@ import {
 } from "@/services/crypto/ratchet_manager";
 import { reset_vault_refresh_state } from "@/services/crypto/vault_refresh";
 import { reset_peer_session_index } from "@/services/crypto/ratchet_peer_session_fallback";
+import { sync_ratchet_to_server } from "@/services/crypto/ratchet_sync";
+import { set_cached_ratchet_plaintext } from "@/services/crypto/ratchet_plaintext_cache";
+import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
+import {
+  list_ratchet_conversations,
+  load_ratchet_state,
+  save_ratchet_state,
+} from "@/services/crypto/ratchet_state_store";
 
 const SUPPORT_EMAIL = "support@astermail.org";
 const PRIMARY_EMAIL = "pat@astermail.org";
@@ -243,12 +279,14 @@ describe("mail sent from a custom address under the primary session", () => {
 
   beforeEach(async () => {
     h.vault = null;
+    h.adopted_on_sync = null;
     h.store.clear();
     h.directory.clear();
     sender_store.clear();
     reader_store.clear();
     reset_vault_refresh_state();
     reset_peer_session_index();
+    clear_sender_identity_authentication_cache();
     localStorage.clear();
 
     sender_vault = make_vault((await generate_ratchet_keys())!);
@@ -310,6 +348,37 @@ describe("mail sent from a custom address under the primary session", () => {
     expect(await read_as(reader_vault, CUSTOM_EMAIL, sealed, "r-1")).toBe(
       "sealed",
     );
+  });
+
+  it("reports the session that opened the message when the sync adopts another", async () => {
+    h.directory.set(
+      identity_url(CUSTOM_EMAIL),
+      sender_vault.ratchet_identity_public,
+    );
+    await as_party(reader_store, async () => {
+      h.vault = reader_vault;
+
+      for (const conversation_id of await list_ratchet_conversations()) {
+        const ratchet = (await load_ratchet_state(conversation_id))!;
+
+        ratchet.mark_unconfirmed_start();
+        await save_ratchet_state(ratchet);
+      }
+    });
+
+    const later = await send_under_primary(sender_vault, "later");
+
+    h.adopted_on_sync = { unconfirmed_start: undefined };
+    vi.mocked(set_cached_ratchet_plaintext).mockClear();
+    vi.mocked(sync_ratchet_to_server).mockClear();
+
+    expect(await read_as(reader_vault, CUSTOM_EMAIL, later, "s-1")).toBe(
+      "later",
+    );
+    expect(sync_ratchet_to_server).toHaveBeenCalled();
+    expect(
+      vi.mocked(set_cached_ratchet_plaintext).mock.calls.map((call) => call[2]),
+    ).toEqual([true]);
   });
 
   it("still reads the primary session normally", async () => {
