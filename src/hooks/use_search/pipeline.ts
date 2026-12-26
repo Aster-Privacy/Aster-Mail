@@ -24,11 +24,15 @@ import type { DecryptedEnvelope, MailItemMetadata } from "@/types/email";
 import {
   ENVELOPE_FETCH_CHUNK,
   ENVELOPE_PAGE_LIMIT,
+  INDEX_CHECKPOINT_MS,
+  INDEX_FETCH_RETRY_DELAYS_MS,
+  INDEX_ITEM_DEADLINE_MS,
   INDEX_PAGE_LIMIT,
   INDEX_DECRYPT_CONCURRENCY,
   INDEX_YIELD_MS,
   MAX_RAM_INDEX_ITEMS,
 } from "./constants";
+import { admit_sender_lookup } from "./sender_lookup_budget";
 import {
   decrypt_envelope_for_search,
   reset_legacy_migration_state,
@@ -97,6 +101,17 @@ function attachment_names(envelope: DecryptedEnvelope): string[] {
   return names;
 }
 
+function within_deadline<T>(work: Promise<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error("search_index_item_timeout")),
+      INDEX_ITEM_DEADLINE_MS,
+    );
+
+    work.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
 export interface PipelineOptions {
   user_email: string;
   include_body: boolean;
@@ -110,6 +125,7 @@ export interface PipelineOptions {
   progress_run?: number;
   pausable?: boolean;
   progress_base?: number;
+  checkpoint?: boolean;
   on_page?: () => void;
 }
 
@@ -133,6 +149,7 @@ export async function run_index_pipeline(
   let processed = 0;
   let fresh_count = 0;
   let reached_boundary = false;
+  let last_checkpoint_at = Date.now();
   const slicer = create_work_slicer(INDEX_YIELD_MS, pause_for_index_work);
   const pacer = create_index_pacer(INDEX_YIELD_MS);
   const background = create_background_slicer(
@@ -155,10 +172,33 @@ export async function run_index_pipeline(
   const pause_requested = (): boolean =>
     !!options.pausable && is_index_download_paused();
 
-  const report = (): void => {
+  const report = (in_batch = 0): void => {
     if (options.progress_run === undefined) return;
 
-    report_indexing_counts(options.progress_run, base + processed, 0);
+    report_indexing_counts(
+      options.progress_run,
+      base + processed + in_batch,
+      0,
+    );
+  };
+
+  const fetch_with_retry = async <R extends { error?: string }>(
+    request: () => Promise<R>,
+  ): Promise<R> => {
+    let response = await request();
+
+    for (const delay_ms of INDEX_FETCH_RETRY_DELAYS_MS) {
+      if (my_gen !== build_generation) cancel();
+      if (!response.error) break;
+
+      await new Promise<void>((resolve) => setTimeout(resolve, delay_ms));
+
+      if (my_gen !== build_generation) cancel();
+
+      response = await request();
+    }
+
+    return response;
   };
 
   const is_reusable = (item: MailItem): boolean => {
@@ -169,6 +209,7 @@ export async function run_index_pipeline(
     return (
       !!prior_entry &&
       !!prior_entry.envelope &&
+      !prior_entry.body_deferred &&
       immutable &&
       (prior_entry.has_body || !include_body)
     );
@@ -180,9 +221,9 @@ export async function run_index_pipeline(
     const by_id = new Map<string, MailItem>();
 
     for (let i = 0; i < ids.length; i += ENVELOPE_FETCH_CHUNK) {
-      const response = await list_mail_items({
-        ids: ids.slice(i, i + ENVELOPE_FETCH_CHUNK),
-      });
+      const response = await fetch_with_retry(() =>
+        list_mail_items({ ids: ids.slice(i, i + ENVELOPE_FETCH_CHUNK) }),
+      );
 
       if (my_gen !== build_generation) cancel();
       if (response.error) fail(response.error);
@@ -200,10 +241,12 @@ export async function run_index_pipeline(
 
     if (item.encrypted_metadata && item.metadata_nonce) {
       await pacer.checkpoint();
-      decrypted = await decrypt_mail_metadata(
-        item.encrypted_metadata,
-        item.metadata_nonce,
-        item.metadata_version,
+      decrypted = await within_deadline(
+        decrypt_mail_metadata(
+          item.encrypted_metadata,
+          item.metadata_nonce,
+          item.metadata_version,
+        ),
       );
     }
 
@@ -225,6 +268,31 @@ export async function run_index_pipeline(
     });
   };
 
+  const unread_entry = (meta_fp: string): DecryptedIndexEntry => ({
+    envelope: null,
+    metadata: null,
+    search_body_text: "",
+    meta_fp,
+    has_body: include_body,
+    ...(include_body ? { index_terms: [] } : {}),
+  });
+
+  const save_checkpoint = async (
+    done_items: MailItem[],
+    entries: Map<string, DecryptedIndexEntry>,
+  ): Promise<void> => {
+    if (!options.checkpoint || !writer) return;
+    if (Date.now() - last_checkpoint_at < INDEX_CHECKPOINT_MS) return;
+
+    await writer.checkpoint({
+      items: done_items.filter((item) => !is_purged_id(item.id)),
+      entries,
+      include_body,
+      is_current: () => my_gen === build_generation,
+    });
+    last_checkpoint_at = Date.now();
+  };
+
   const decrypt_item = async (
     item: MailItem,
     envelope_by_id: Map<string, MailItem> | null,
@@ -239,6 +307,7 @@ export async function run_index_pipeline(
     if (
       prior_entry &&
       prior_entry.envelope &&
+      !prior_entry.body_deferred &&
       immutable &&
       (prior_entry.has_body || !include_body)
     ) {
@@ -262,27 +331,30 @@ export async function run_index_pipeline(
     if (!source?.encrypted_envelope) {
       return {
         id: item.id,
-        entry: prior_entry ?? {
-          envelope: null,
-          metadata: null,
-          search_body_text: "",
-          meta_fp,
-          has_body: include_body,
-          ...(include_body ? { index_terms: [] } : {}),
-        },
+        entry: prior_entry ?? unread_entry(meta_fp),
         fresh: false,
       };
     }
 
-    const envelope = await decrypt_envelope_for_search(
-      source.encrypted_envelope,
-      source.envelope_nonce,
-      item.id,
-      item.item_type,
+    const envelope = await within_deadline(
+      decrypt_envelope_for_search(
+        source.encrypted_envelope,
+        source.envelope_nonce,
+        item.id,
+        item.item_type,
+      ),
     );
+
+    let body_deferred = false;
 
     if (envelope?.body_text) {
       if (
+        is_ratchet_envelope(envelope.body_text) &&
+        !admit_sender_lookup(envelope.from?.email || "")
+      ) {
+        body_deferred = true;
+        envelope.body_text = "";
+      } else if (
         include_body ||
         !envelope.subject ||
         is_ratchet_envelope(envelope.body_text)
@@ -291,26 +363,21 @@ export async function run_index_pipeline(
 
         await pacer.checkpoint();
 
-        const bundle = await decrypt_body_text_with_bundle(
-          envelope.body_text,
-          user_email,
-          sender_email,
-          item.id,
-          item.created_at,
-          owner,
+        const bundle = await within_deadline(
+          decrypt_body_text_with_bundle(
+            envelope.body_text,
+            user_email,
+            sender_email,
+            item.id,
+            item.created_at,
+            owner,
+          ),
         );
 
         if (is_pending_decrypt_body(bundle.body)) {
           return {
             id: item.id,
-            entry: prior_entry ?? {
-              envelope: null,
-              metadata: null,
-              search_body_text: "",
-              meta_fp,
-              has_body: include_body,
-              ...(include_body ? { index_terms: [] } : {}),
-            },
+            entry: prior_entry ?? unread_entry(meta_fp),
             fresh: false,
           };
         }
@@ -340,7 +407,7 @@ export async function run_index_pipeline(
         stripped_body.length > MAX_INDEX_BODY_CHARS
           ? stripped_body.slice(0, MAX_INDEX_BODY_CHARS)
           : stripped_body;
-      const index_terms = !include_body
+      const index_terms = !include_body || body_deferred
         ? undefined
         : envelope
           ? build_body_terms(term_source, attachment_names(envelope))
@@ -357,7 +424,8 @@ export async function run_index_pipeline(
           metadata,
           search_body_text: bounded_body.search_text,
           meta_fp,
-          has_body: include_body,
+          has_body: include_body && !body_deferred,
+          ...(body_deferred ? { body_deferred } : {}),
           haystack: envelope ? build_search_haystack(envelope) : undefined,
           ...(index_terms ? { index_terms } : {}),
         },
@@ -381,11 +449,17 @@ export async function run_index_pipeline(
     for (let i = 0; i < page_items.length; i += batch_size) {
       const batch = page_items.slice(i, i + batch_size);
 
+      let settled = 0;
       const results = await Promise.allSettled(
-        batch.map((item) => decrypt_item(item, envelope_by_id)),
+        batch.map((item) =>
+          decrypt_item(item, envelope_by_id).finally(() => {
+            settled++;
+            if (my_gen === build_generation) report(settled);
+          }),
+        ),
       );
 
-      for (const result of results) {
+      results.forEach((result, index) => {
         if (result.status === "fulfilled") {
           if (result.value.fresh) fresh_count++;
           page_entries.set(result.value.id, result.value.entry);
@@ -393,13 +467,23 @@ export async function run_index_pipeline(
             result.value.entry.envelope,
             result.value.entry.search_body_text,
           );
+
+          return;
         }
-      }
+
+        const item = batch[index];
+
+        page_entries.set(
+          item.id,
+          prior?.get(item.id) ?? unread_entry(metadata_fingerprint(item)),
+        );
+      });
 
       if (my_gen !== build_generation) cancel();
 
       processed += batch.length;
       report();
+      await save_checkpoint(page_items.slice(0, i + batch.length), page_entries);
 
       await pause_between_batches();
 
@@ -423,11 +507,13 @@ export async function run_index_pipeline(
     }
 
     const purge_mark = scope_purge_mark();
-    const response = await list_encrypted_mail_items({
-      cursor,
-      limit: Math.min(page_limit, options.max_items - processed),
-      include_envelope: incremental ? false : undefined,
-    });
+    const response = await fetch_with_retry(() =>
+      list_encrypted_mail_items({
+        cursor,
+        limit: Math.min(page_limit, options.max_items - processed),
+        include_envelope: incremental ? false : undefined,
+      }),
+    );
 
     if (my_gen !== build_generation) cancel();
     if (response.error) fail(response.error);

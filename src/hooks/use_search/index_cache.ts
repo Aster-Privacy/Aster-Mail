@@ -307,6 +307,7 @@ export async function build_index_full(
       writer,
       progress_run: run_id,
       pausable: true,
+      checkpoint: true,
       on_page: publish_partial,
     });
 
@@ -439,6 +440,7 @@ function entry_from_persisted(
     search_body_text: entry.search_body_text,
     meta_fp: entry.meta_fp,
     has_body: entry.has_body,
+    ...(entry.body_deferred ? { body_deferred: true } : {}),
     haystack: entry.envelope ? build_search_haystack(entry.envelope) : undefined,
   };
 }
