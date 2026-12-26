@@ -47,6 +47,9 @@ const stubs = vi.hoisted(() => {
 vi.mock("@/components/family/family_invitation_banner", () => ({
   FamilyInvitationBanner: stubs.empty,
 }));
+vi.mock("@/components/family/plan_change_banner", () => ({
+  PlanChangeBanner: stubs.empty,
+}));
 vi.mock("@/components/calendar_billing_return", () => ({
   CalendarBillingReturn: stubs.empty,
 }));

@@ -1304,6 +1304,7 @@ const ACCOUNT_SCOPED_LOCAL_KEYS: readonly string[] = [
   "aster_rail_security_open",
   "aster_crypto_banner_dismissed",
   "aster_family_2fa_banner_dismissed",
+  "aster_plan_change_banner_dismissed",
   "aster_is_family_plan",
   "aster_has_devices",
   "aster_last_unread_badge",

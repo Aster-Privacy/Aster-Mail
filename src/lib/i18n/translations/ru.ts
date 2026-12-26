@@ -4331,6 +4331,8 @@ export const ru = {
     fam_consent_send: "Отправить запрос на согласие",
     fam_consent_sent_toast: "Запрос на согласие отправлен всем участникам",
     fam_consent_send_failed: "Не удалось отправить запрос на согласие",
+    fam_consent_banner:
+      "Изменения от администратора семьи ждут вашего одобрения: {{count}}",
     fam_consent_member_title: "Запросы на согласие от администратора",
     fam_consent_member_from: "Запрошено {{name}}",
     fam_consent_member_accept: "Принять",

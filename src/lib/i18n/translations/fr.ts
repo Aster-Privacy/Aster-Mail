@@ -4237,6 +4237,8 @@ export const fr = {
     fam_consent_sent_toast:
       "Demande de consentement envoyée à tous les membres",
     fam_consent_send_failed: "Impossible d'envoyer la demande de consentement",
+    fam_consent_banner:
+      "Modifications de votre administrateur familial en attente de votre accord : {{count}}",
     fam_consent_member_title: "Demandes de consentement de l'administrateur",
     fam_consent_member_from: "Demandé par {{name}}",
     fam_consent_member_accept: "Accepter",

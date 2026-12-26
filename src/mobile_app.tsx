@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { FamilyInvitationBanner } from "@/components/family/family_invitation_banner";
+import { PlanChangeBanner } from "@/components/family/plan_change_banner";
 import type { EditDraftData } from "@/components/compose/compose_shared";
 
 import { Suspense, useState, useCallback, useRef, useEffect } from "react";
@@ -665,6 +666,13 @@ function MobileApp() {
           !location.pathname.startsWith("/settings") && (
             <ExternalAccountHealthBanner />
           )}
+        {is_authenticated && (
+          <PlanChangeBanner
+            is_suppressed={
+              is_auth_route || location.pathname.startsWith("/settings")
+            }
+          />
+        )}
         <ErrorBoundary>
           <Suspense fallback={<MobileLoader />}>
             <Routes>

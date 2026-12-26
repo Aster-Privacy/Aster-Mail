@@ -21,6 +21,7 @@
 import type { MemberConsentRequest } from "@/services/api/family_org";
 import type { TFn } from "./helpers";
 
+import { consent_payload_hash } from "./consent_payload_hash";
 import { filter_action_labels, filter_field_labels } from "./filters";
 
 type Values = Record<string, unknown>;
@@ -113,15 +114,16 @@ function setting_lines(
   before: Values | null,
   after: Values,
   is_open: boolean,
+  shows_unchanged = false,
 ): string[] {
   const shown = fields.filter(([key]) => key in after);
-  const changed = before
-    ? shown.filter(([key]) => (before[key] ?? null) !== (after[key] ?? null))
-    : shown;
+  const is_changed = (key: string) =>
+    !!before && (before[key] ?? null) !== (after[key] ?? null);
+  const changed = shown.filter(([key]) => is_changed(key));
 
-  const listed = changed.length > 0 ? changed : shown;
+  const listed = shows_unchanged || changed.length === 0 ? shown : changed;
   const lines = listed.map(([key, name, text]) =>
-    before && changed.length > 0
+    before && is_changed(key)
       ? t("settings.fam_consent_change", {
           name,
           old: text(before[key]),
@@ -188,8 +190,10 @@ function filter_lines(t: TFn, filter: Values, is_open: boolean): string[] {
   const type = plain_text(filter.filter_type);
   const scope = plain_text(filter.applies_to);
   const priority = plain_text(filter.priority);
+  const description = plain_text(filter.description);
   const lines = [
     line(t("settings.fam_org_filters_name_label"), plain_text(filter.name)),
+    ...(description ? [line(t("common.description"), description)] : []),
     line(
       operator && operator !== "contains"
         ? `${field_name} (${operator})`
@@ -251,6 +255,7 @@ export function consent_change_lines(
         before,
         after,
         is_open,
+        true,
       );
 
       return is_open && lines.length > 0
@@ -265,6 +270,124 @@ export function consent_change_lines(
     default:
       return [];
   }
+}
+
+const FILTER_KEYS = [
+  "filter_id",
+  "name",
+  "description",
+  "filter_type",
+  "field",
+  "operator",
+  "value",
+  "action",
+  "applies_to",
+  "priority",
+  "is_enabled",
+];
+
+function known_keys(t: TFn, kind: MemberConsentRequest["kind"]): string[] {
+  switch (kind) {
+    case "retention_policy":
+      return retention_fields(t).map(([key]) => key);
+    case "security_policy":
+      return security_fields(t).map(([key]) => key);
+    case "filter_create":
+    case "filter_enable":
+      return FILTER_KEYS;
+    default:
+      return [];
+  }
+}
+
+const BOOLEAN_KEYS = [
+  "enforce_on_members",
+  "require_2fa",
+  "allow_imap_smtp",
+  "block_external_forwarding",
+  "is_enabled",
+];
+
+function has_shown_type(
+  kind: MemberConsentRequest["kind"],
+  key: string,
+  value: unknown,
+): boolean {
+  if (value === null) return true;
+  if (BOOLEAN_KEYS.includes(key)) return typeof value === "boolean";
+  if (kind === "retention_policy" || kind === "security_policy") {
+    return typeof value === "number";
+  }
+
+  return typeof value === (key === "priority" ? "number" : "string");
+}
+
+function is_change_fully_shown(t: TFn, request: MemberConsentRequest): boolean {
+  const change = as_values(request.change);
+
+  if (!change || !as_values(change.new)) return false;
+  if (Object.keys(change).some((key) => key !== "old" && key !== "new")) {
+    return false;
+  }
+
+  const known = known_keys(t, request.kind);
+
+  return [change.old, change.new].every((values) =>
+    Object.entries(as_values(values) ?? {}).every(
+      ([key, value]) =>
+        known.includes(key) && has_shown_type(request.kind, key, value),
+    ),
+  );
+}
+
+export function review_consent_request(
+  t: TFn,
+  request: MemberConsentRequest,
+): { change_lines: string[]; can_accept: boolean } {
+  const { payload, change, payload_hash } = request;
+
+  if (
+    payload === undefined &&
+    change === undefined &&
+    payload_hash === undefined
+  ) {
+    return { change_lines: [], can_accept: true };
+  }
+
+  if (!payload_hash || consent_payload_hash(request) !== payload_hash) {
+    return { change_lines: [], can_accept: false };
+  }
+
+  const change_lines = consent_change_lines(t, request);
+
+  return {
+    change_lines,
+    can_accept: change_lines.length > 0 && is_change_fully_shown(t, request),
+  };
+}
+
+export function pending_plan_changes(
+  t: TFn,
+  requests: MemberConsentRequest[],
+): string[] {
+  const accepted = new Set(
+    requests
+      .filter(
+        (request) =>
+          request.accepted === true && request.status !== "cancelled",
+      )
+      .map((request) => request.payload_hash),
+  );
+  const pending = requests.flatMap((request) => {
+    const { responded, status, payload_hash } = request;
+
+    if (responded || status === "cancelled" || !payload_hash) return [];
+    if (accepted.has(payload_hash)) return [];
+
+    return review_consent_request(t, request).can_accept ? [payload_hash] : [];
+  });
+
+  return [...new Set(pending)];
 }
 
 export function consent_kind_title(

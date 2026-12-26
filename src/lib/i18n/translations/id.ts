@@ -15782,6 +15782,8 @@ export const id: Translations = {
     fam_consent_sent_toast:
       "Permintaan persetujuan dikirim kepada semua anggota",
     fam_consent_send_failed: "Permintaan persetujuan tidak dapat dikirim",
+    fam_consent_banner:
+      "Perubahan dari admin keluarga menunggu persetujuan Anda: {{count}}",
     fam_consent_member_title: "Permintaan persetujuan administrator",
     fam_consent_member_from: "Diminta oleh {{name}}",
     fam_consent_member_accept: "Terima",

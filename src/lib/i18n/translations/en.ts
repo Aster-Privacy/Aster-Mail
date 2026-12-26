@@ -5198,6 +5198,8 @@ export const en: Translations = {
     fam_consent_send: "Send consent request",
     fam_consent_sent_toast: "Consent request sent to all members",
     fam_consent_send_failed: "Couldn't send the consent request",
+    fam_consent_banner:
+      "Changes from your family admin are waiting for your approval: {{count}}",
     fam_consent_member_title: "Admin consent requests",
     fam_consent_member_from: "Requested by {{name}}",
     fam_consent_member_accept: "Accept",

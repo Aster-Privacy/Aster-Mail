@@ -4218,6 +4218,8 @@ export const it = {
     fam_consent_send: "Invia richiesta di consenso",
     fam_consent_sent_toast: "Richiesta di consenso inviata a tutti i membri",
     fam_consent_send_failed: "Impossibile inviare la richiesta di consenso",
+    fam_consent_banner:
+      "Modifiche dell'amministratore della famiglia in attesa della tua approvazione: {{count}}",
     fam_consent_member_title: "Richieste di consenso dell'amministratore",
     fam_consent_member_from: "Richiesto da {{name}}",
     fam_consent_member_accept: "Accetta",

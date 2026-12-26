@@ -27,7 +27,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ExclamationTriangleIcon } from "@heroicons/react/24/solid";
 import { PillButton } from "@aster/ui";
 
-import { consent_change_lines, consent_kind_title } from "./consent_change_text";
+import {
+  consent_kind_title,
+  review_consent_request,
+} from "./consent_change_text";
 import { FamilyLoadFailed } from "./filters";
 
 import { retention_rule_lines } from "@/components/family/invitation_text";
@@ -254,8 +257,7 @@ function request_text(
   t: ReturnType<typeof use_i18n>["t"],
   request: MemberConsentRequest,
 ): { title: string; lines: string[]; can_accept: boolean } {
-  const change_lines = consent_change_lines(t, request);
-  const can_accept = request.change === undefined || change_lines.length > 0;
+  const { change_lines, can_accept } = review_consent_request(t, request);
   const lines = [
     ...change_lines,
     t("settings.fam_consent_member_from", { name: request.admin_username }),

@@ -4155,6 +4155,7 @@ export const ja = {
     fam_consent_send: "同意リクエストを送信",
     fam_consent_sent_toast: "すべてのメンバーに同意リクエストを送信しました",
     fam_consent_send_failed: "同意リクエストを送信できませんでした",
+    fam_consent_banner: "ファミリー管理者の変更が承認を待っています: {{count}}",
     fam_consent_member_title: "管理者の同意リクエスト",
     fam_consent_member_from: "{{name}}からのリクエスト",
     fam_consent_member_accept: "承認",

@@ -56,6 +56,7 @@ vi.mock("@/components/toast/simple_toast", () => ({
 
 const { MemberConsentPanel } = await import("./member_consent_panel");
 const { format_date } = await import("@/services/api/billing");
+const { consent_payload_hash } = await import("./consent_payload_hash");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -116,15 +117,17 @@ function make_request(
 }
 
 function current_request(overrides: Partial<MemberConsentRequest> = {}) {
-  return make_request({
+  const request = make_request({
     status: "pending",
+    payload: {},
     change: {
       old: { trash_retention_days: 60 },
       new: { trash_retention_days: 30 },
     },
-    payload_hash: "hash-1",
     ...overrides,
   });
+
+  return { payload_hash: consent_payload_hash(request), ...request };
 }
 
 async function flush() {
@@ -422,8 +425,42 @@ describe("requested changes", () => {
     expect(text()).toContain("settings.fam_consent_retention_warning");
 
     await press(DECLINE);
-    expect(h.respond).toHaveBeenCalledWith("request-1", false, "hash-1");
+    expect(h.respond).toHaveBeenCalledWith(
+      "request-1",
+      false,
+      current_request().payload_hash,
+    );
     expect(text()).toBe("");
+  });
+
+  it.each([
+    [
+      "shows something other than its hash covers",
+      {
+        ...current_request(),
+        change: {
+          old: { trash_retention_days: 60 },
+          new: { trash_retention_days: 90 },
+        },
+      },
+    ],
+    ["has no hash", current_request({ payload_hash: null })],
+    [
+      "has a setting this app can't show",
+      current_request({
+        change: {
+          old: { trash_retention_days: 60 },
+          new: { trash_retention_days: 30, something_new: true },
+        },
+      }),
+    ],
+  ])("offers only a decline when a request %s", async (_name, request) => {
+    h.list.mockResolvedValue({ data: [request] });
+    await show();
+
+    expect(text()).toContain("settings.fam_consent_unreadable");
+    expect(find_button(ACCEPT)).toBeUndefined();
+    expect(find_button(DECLINE)).toBeDefined();
   });
 
   it("hides a request that already has an answer", async () => {
@@ -470,19 +507,16 @@ describe("requested changes", () => {
   });
 
   it("shows a changed request again and doesn't answer it", async () => {
+    const changed = current_request({
+      change: {
+        old: { trash_retention_days: 60 },
+        new: { trash_retention_days: 14 },
+      },
+    });
+
     h.list
       .mockResolvedValueOnce({ data: [current_request()] })
-      .mockResolvedValue({
-        data: [
-          current_request({
-            change: {
-              old: { trash_retention_days: 60 },
-              new: { trash_retention_days: 14 },
-            },
-            payload_hash: "hash-2",
-          }),
-        ],
-      });
+      .mockResolvedValue({ data: [changed] });
     h.respond.mockResolvedValueOnce({
       error: "changed",
       server_code: "FAMILY_CONSENT_CHANGED",
@@ -499,7 +533,11 @@ describe("requested changes", () => {
     expect(text()).toContain("settings.days(14)");
 
     await press(ACCEPT);
-    expect(h.respond).toHaveBeenLastCalledWith("request-1", true, "hash-2");
+    expect(h.respond).toHaveBeenLastCalledWith(
+      "request-1",
+      true,
+      changed.payload_hash,
+    );
   });
 
   it("removes a request that is already settled or expired", async () => {

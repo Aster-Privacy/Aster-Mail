@@ -5507,6 +5507,7 @@ export interface SettingsTranslations {
   fam_consent_send: string;
   fam_consent_sent_toast: string;
   fam_consent_send_failed: string;
+  fam_consent_banner: string;
   fam_consent_member_title: string;
   fam_consent_member_from: string;
   fam_consent_member_accept: string;
