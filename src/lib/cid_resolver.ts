@@ -30,7 +30,10 @@ import {
   attachment_records_fetch_failed,
 } from "@/services/attachment_preview_cache";
 import { get_cached_attachment_meta } from "@/services/attachment_meta_cache";
-import { get_decrypted_mime_attachments } from "@/services/decrypted_mime_attachments";
+import {
+  get_decrypted_mime_attachments,
+  uses_decrypted_mime_parts_only,
+} from "@/services/decrypted_mime_attachments";
 import {
   char_set_predicate,
   trim_end_index,
@@ -764,7 +767,7 @@ async function plan_related_cid_replacements(
 
     const local_parts = get_decrypted_mime_attachments(related_id);
 
-    if (local_parts.length > 0) {
+    if (local_parts.length > 0 || uses_decrypted_mime_parts_only(related_id)) {
       for (const part of local_parts) {
         if (!part.content_id) continue;
 
@@ -885,7 +888,13 @@ async function with_related_replacements(
     (id) => id.length > 0 && id !== mail_item_id,
   );
 
-  if (related.length === 0 || plan.records_unavailable) return plan;
+  if (
+    related.length === 0 ||
+    plan.records_unavailable ||
+    uses_decrypted_mime_parts_only(mail_item_id)
+  ) {
+    return plan;
+  }
 
   const own_replacements = plan.is_final ? [] : plan.replacements;
   const matched = new Set(
@@ -970,7 +979,7 @@ async function plan_cid_resolution(
 ): Promise<CidResolutionPlan> {
   const local_parts = get_decrypted_mime_attachments(mail_item_id);
 
-  if (local_parts.length > 0) {
+  if (local_parts.length > 0 || uses_decrypted_mime_parts_only(mail_item_id)) {
     return plan_local_cid_resolution(html, url_mode, cid_refs, local_parts);
   }
 

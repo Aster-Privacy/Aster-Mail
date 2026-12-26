@@ -112,6 +112,7 @@ import {
   sealed_html_source,
   settle_sealed_fields,
 } from "@/services/crypto/sealed_message_fields";
+import { prevailing_sender_verification } from "@/services/crypto/envelope_verification";
 import {
   as_sent_encryption_scope,
   sent_copy_encryption_scope,
@@ -123,6 +124,7 @@ import {
 } from "@/services/thread_older_pages";
 
 interface DecryptedEnvelope {
+  sender_verification?: SenderVerificationStatus;
   subject: string;
   body_text: string;
   body_html?: string;
@@ -552,6 +554,11 @@ async function decode_thread_envelope(
     envelope.subject = html_bundle.subject;
   }
 
+  const shown_verification = prevailing_sender_verification(
+    envelope.sender_verification,
+    pgp_sender_verification,
+  );
+
   const value: ThreadMessageContent = {
     sender_name:
       envelope.from?.name || envelope.from?.email?.split("@")[0] || "",
@@ -574,9 +581,7 @@ async function decode_thread_envelope(
       carried_sender_identity(envelope, msg.id, ratchet_untrusted),
     ),
     ...(sent_encryption_scope ? { sent_encryption_scope } : {}),
-    ...(pgp_sender_verification
-      ? { sender_verification: pgp_sender_verification }
-      : {}),
+    ...(shown_verification ? { sender_verification: shown_verification } : {}),
     ...(pgp_content_tag ? { decrypted_content_tag: pgp_content_tag } : {}),
     to_recipients: envelope.to || [],
     cc_recipients: envelope.cc || [],
@@ -1173,6 +1178,11 @@ export async function fetch_and_decrypt_virtual_group(
       envelope.subject = html_bundle.subject;
     }
 
+    const shown_verification = prevailing_sender_verification(
+      envelope.sender_verification,
+      pgp_sender_verification,
+    );
+
     return {
       id: item.id,
       item_type: item.item_type as "received" | "sent" | "draft",
@@ -1209,8 +1219,8 @@ export async function fetch_and_decrypt_virtual_group(
         carried_sender_identity(envelope, item.id, ratchet_untrusted),
       ),
       ...(sent_encryption_scope ? { sent_encryption_scope } : {}),
-      ...(pgp_sender_verification
-        ? { sender_verification: pgp_sender_verification }
+      ...(shown_verification
+        ? { sender_verification: shown_verification }
         : {}),
       ...(pgp_content_tag ? { decrypted_content_tag: pgp_content_tag } : {}),
       sender_verified_domain: item.sender_verified

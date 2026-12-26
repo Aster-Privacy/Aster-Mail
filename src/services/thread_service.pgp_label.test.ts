@@ -72,8 +72,7 @@ const { fetch_and_decrypt_thread_messages, fetch_and_decrypt_virtual_group } =
 const { clear_thread_decrypt_cache } = await import("./thread_decrypt_cache");
 
 const { build_subject_bundle } = await import("@/utils/email_crypto");
-const { build_sealed_details } =
-  await import("@/utils/sealed_message_details");
+const { build_sealed_details } = await import("@/utils/sealed_message_details");
 
 const SEALED_SENT_AT = "2026-11-19T08:30:00.000Z";
 
@@ -235,4 +234,23 @@ describe("received PGP mail in a thread", () => {
       expect(unverified.e2e_details_sealed).toBe(false);
     },
   );
+});
+
+describe("an envelope with a failed sender check", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clear_thread_decrypt_cache();
+    envelope_mocks.decrypt_mail_envelope.mockImplementation(async () => ({
+      ...pgp_envelope(),
+      sender_verification: "invalid",
+    }));
+  });
+
+  it("keeps that status over the body status in a thread", async () => {
+    expect((await thread_message(true)).sender_verification).toBe("invalid");
+  });
+
+  it("keeps that status over the body status in a grouped conversation", async () => {
+    expect((await group_message(true)).sender_verification).toBe("invalid");
+  });
 });

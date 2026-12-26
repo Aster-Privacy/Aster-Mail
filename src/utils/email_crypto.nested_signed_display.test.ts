@@ -38,6 +38,11 @@ const ADDED_HTML = "<p>added html that nobody signed</p>";
 const h = vi.hoisted(() => ({
   vault: null as unknown,
   discovered: new Map<string, ExternalKeyInfo>(),
+  list_attachments: vi.fn(),
+}));
+
+vi.mock("@/services/api/attachments", () => ({
+  list_attachments: (...args: unknown[]) => h.list_attachments(...args),
 }));
 
 vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
@@ -79,6 +84,7 @@ vi.mock("@/services/api/keys", async (import_original) => ({
   get_recipient_public_key: vi.fn(async () => ({ error: "not found" })),
 }));
 
+import { resolve_cid_references } from "@/lib/cid_resolver";
 import { resolve_inbound_pgp_body } from "@/utils/email_crypto";
 import { process_envelope_body } from "@/components/email/shared/build_email_from_envelope";
 
@@ -409,5 +415,112 @@ describe("nested signed mail display", () => {
 
     expect(resolved.verified).toBe(false);
     expect(resolved.sender_verification).toBe("unknown");
+  });
+});
+
+async function signed_message(part: string): Promise<string> {
+  return lines(
+    SIGNED_HEADER,
+    "",
+    "--signed-b",
+    part,
+    "--signed-b",
+    await signature_part(new TextEncoder().encode(part)),
+    "--signed-b--",
+    "",
+  );
+}
+
+function headed_part(from: string): string {
+  return lines(
+    'Content-Type: text/plain; charset="utf-8"',
+    `From: ${from}`,
+    "Subject: Signed subject",
+    "",
+    SIGNED_TEXT,
+  );
+}
+
+async function resolve_signed(part: string, id: string) {
+  return resolve_inbound_pgp_body(
+    await encrypt_to_owner(await signed_message(part)),
+    OUTSIDE_SENDER,
+    id,
+  );
+}
+
+describe("sender named inside a signed message", () => {
+  it("stays verified when the signed From matches the sender", async () => {
+    const resolved = await resolve_signed(
+      headed_part('"Sender <x>" <Sender@Example.test>'),
+      "signed-from-same",
+    );
+
+    expect(resolved.sender_verification).toBe("verified");
+  });
+
+  it("is not marked verified when the signed From differs", async () => {
+    const resolved = await resolve_signed(
+      headed_part("Other <other@example.test>"),
+      "signed-from-other",
+    );
+
+    expect(resolved.sender_verification).toBe("unknown");
+    expect(resolved.verified).toBe(false);
+  });
+});
+
+describe("inline images of a signed message", () => {
+  const image = '<img src="cid:logo@a" alt="logo">';
+
+  beforeEach(() => {
+    h.list_attachments.mockReset();
+    h.list_attachments.mockResolvedValue({ data: { attachments: [] } });
+  });
+
+  it("come only from the decrypted parts once the signature verifies", async () => {
+    await resolve_signed(headed_part(OUTSIDE_SENDER), "signed-images");
+
+    const result = await resolve_cid_references(
+      image,
+      "signed-images",
+      "blob",
+      ["earlier-message"],
+    );
+
+    expect(h.list_attachments).not.toHaveBeenCalled();
+    expect(result.unresolved).toBe(1);
+  });
+
+  it("still use stored attachments for an inline PGP body", async () => {
+    await resolve_inbound_pgp_body(
+      await encrypt_to_owner("plain inline words"),
+      OUTSIDE_SENDER,
+      "inline-images",
+    );
+    await resolve_cid_references(image, "inline-images");
+
+    expect(h.list_attachments).toHaveBeenCalled();
+  });
+});
+
+describe("an envelope with a failed sender check", () => {
+  it("keeps that status over a verified body", async () => {
+    const envelope = {
+      version: 1,
+      from: { email: OUTSIDE_SENDER, name: "External Sender" },
+      to: [{ email: OWNER, name: "" }],
+      cc: [],
+      bcc: [],
+      subject: "Signed and encrypted",
+      sent_at: "2026-11-17T12:00:00.000Z",
+      body_text: await encrypt_to_owner(await genuine_message()),
+      body_html: "",
+      sender_verification: "invalid",
+    } as unknown as Parameters<typeof process_envelope_body>[0];
+
+    await process_envelope_body(envelope, OWNER);
+
+    expect(envelope.sender_verification).toBe("invalid");
   });
 });

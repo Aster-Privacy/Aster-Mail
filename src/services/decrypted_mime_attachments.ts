@@ -35,6 +35,7 @@ interface StoredParts {
 
 const store = new Map<string, StoredParts>();
 const evicted = new Map<string, string>();
+const own_parts_only = new Set<string>();
 const listeners = new Set<Listener>();
 const retained = new Map<string, number>();
 
@@ -116,6 +117,18 @@ function oldest_evictable(newest: string): string | undefined {
   return undefined;
 }
 
+export function set_decrypted_mime_parts_only(
+  mail_item_id: string,
+  parts_only: boolean,
+): void {
+  if (parts_only) own_parts_only.add(mail_item_id);
+  else own_parts_only.delete(mail_item_id);
+}
+
+export function uses_decrypted_mime_parts_only(mail_item_id: string): boolean {
+  return own_parts_only.has(mail_item_id);
+}
+
 export function set_decrypted_mime_attachments(
   mail_item_id: string,
   parts: MimeAttachmentPart[],
@@ -182,6 +195,7 @@ export function clear_decrypted_mime_attachments(): void {
 
   store.clear();
   evicted.clear();
+  own_parts_only.clear();
   for (const mail_item_id of cleared) notify(mail_item_id);
 }
 

@@ -205,3 +205,30 @@ describe("preload_email_detail with decrypted attachments", () => {
     },
   );
 });
+
+describe("preload_email_detail with a failed envelope sender check", () => {
+  beforeEach(() => {
+    clear_preload_cache();
+    vi.clearAllMocks();
+  });
+
+  it("keeps that status over the body status", async () => {
+    seed_server(true);
+    mocks.decrypt_mail_envelope.mockResolvedValue({
+      ...(await mocks.decrypt_mail_envelope()),
+      sender_verification: "invalid",
+    });
+    mocks.resolve_inbound_pgp_body.mockResolvedValue({
+      body: "Signed words.",
+      decrypted: true,
+      verified: true,
+      sender_verification: "verified",
+    });
+
+    await preload_email_detail("msg_pgp", undefined, true, false);
+
+    const entry = get_preload_cache().get("msg_pgp");
+
+    expect(entry?.email.sender_verification).toBe("invalid");
+  });
+});
