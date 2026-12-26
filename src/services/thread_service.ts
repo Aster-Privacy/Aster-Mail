@@ -113,6 +113,7 @@ import {
   settle_sealed_fields,
 } from "@/services/crypto/sealed_message_fields";
 import { prevailing_sender_verification } from "@/services/crypto/envelope_verification";
+import { shown_sender_verification } from "@/services/crypto/signed_from";
 import {
   as_sent_encryption_scope,
   sent_copy_encryption_scope,
@@ -410,7 +411,7 @@ async function decode_thread_envelope(
   let ratchet_sealed = false;
   let ratchet_untrusted = false;
   let pgp_sender_bound = false;
-  let pgp_sender_verification: SenderVerificationStatus | undefined;
+  let pgp_signature: Parameters<typeof shown_sender_verification>[0] = {};
   let pgp_content_tag: string | undefined;
 
   if (our_email && body_content.startsWith("{")) {
@@ -488,7 +489,7 @@ async function decode_thread_envelope(
     e2e_verified = e2e_verified || pgp_body_end_to_end(resolved, msg);
     pgp_sender_bound = resolved.verified;
     if (resolved.decrypted) {
-      pgp_sender_verification = resolved.sender_verification;
+      pgp_signature = resolved;
       pgp_content_tag = resolved.decrypted_content_tag;
     }
   } else {
@@ -556,7 +557,7 @@ async function decode_thread_envelope(
 
   const shown_verification = prevailing_sender_verification(
     envelope.sender_verification,
-    pgp_sender_verification,
+    shown_sender_verification(pgp_signature, envelope),
   );
 
   const value: ThreadMessageContent = {
@@ -1034,7 +1035,7 @@ export async function fetch_and_decrypt_virtual_group(
     let ratchet_sealed = false;
     let ratchet_untrusted = false;
     let pgp_sender_bound = false;
-    let pgp_sender_verification: SenderVerificationStatus | undefined;
+    let pgp_signature: Parameters<typeof shown_sender_verification>[0] = {};
     let pgp_content_tag: string | undefined;
 
     if (our_email && body_content.startsWith("{")) {
@@ -1109,7 +1110,7 @@ export async function fetch_and_decrypt_virtual_group(
       e2e_verified = e2e_verified || pgp_body_end_to_end(resolved, item);
       pgp_sender_bound = resolved.verified;
       if (resolved.decrypted) {
-        pgp_sender_verification = resolved.sender_verification;
+        pgp_signature = resolved;
         pgp_content_tag = resolved.decrypted_content_tag;
       }
     } else {
@@ -1180,7 +1181,7 @@ export async function fetch_and_decrypt_virtual_group(
 
     const shown_verification = prevailing_sender_verification(
       envelope.sender_verification,
-      pgp_sender_verification,
+      shown_sender_verification(pgp_signature, envelope),
     );
 
     return {

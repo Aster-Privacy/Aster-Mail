@@ -1347,9 +1347,9 @@ export const nl = {
     offline_send_failed:
       "Een e-mail die je offline hebt geschreven, kon niet worden verzonden.",
     offline_send_in_drafts:
-      "E-mails naar externe adressen kunnen niet tegelijk verlopen en PGP-versleuteling gebruiken. Deze e-mail staat weer in Concepten, maar de vervaldatum en je versleutelingskeuze zijn niet bewaard. Controleer beide voordat je de e-mail verzendt.",
+      "E-mails naar externe adressen kunnen niet tegelijk verlopen en PGP-versleuteling gebruiken. Deze e-mail staat weer in Concepten. Controleer de vervaltijd en je versleutelingskeuze voordat je de e-mail verzendt.",
     offline_send_expired_in_drafts:
-      "De vervaltijd van deze e-mail is verstreken. De e-mail staat weer in Concepten, maar de vervaltijd en een eventueel wachtwoord zijn niet bewaard. Stel ze opnieuw in voordat je de e-mail verzendt.",
+      "De vervaltijd van deze e-mail is verstreken. De e-mail staat weer in Concepten. Kies een nieuwe vervaltijd of verwijder deze voordat je de e-mail verzendt.",
     offline_email_queued:
       "Je bent offline. Deze e-mail wordt verzonden zodra je weer verbinding hebt.",
     password_needs_outside_recipients_only:
@@ -2237,6 +2237,9 @@ export const nl = {
     sender_unsigned: "Niet ondertekend",
     sender_unsigned_desc:
       "Dit bericht is niet ondertekend, dus Aster kan niet bevestigen dat het van deze afzender komt. Wees voorzichtig met gevoelige inhoud.",
+    sender_signed: "Ondertekend",
+    sender_signed_desc:
+      "Dit bericht is ondertekend met de gepubliceerde sleutel van de afzender. Aster kan niet bevestigen dat de handtekening het onderwerp, de naam van de afzender, de ontvangers of de datum omvat.",
     sender_verified: "Afzender geverifieerd",
     sender_verified_desc:
       "Dit bericht is digitaal ondertekend en de handtekening is geverifieerd.",

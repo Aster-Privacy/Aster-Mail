@@ -23,7 +23,11 @@ import { has_tauri_runtime } from "@/lib/tauri_runtime";
 
 export const WEB_SANDBOX_NOTICE_KEY = "aster_web_sandbox_notice_dismissed";
 
-const CHOSEN_BY_USER = new Set(["forced_off", "disabled_by_environment"]);
+const SILENT_REASONS = new Set([
+  "forced_off",
+  "disabled_by_environment",
+  "not_enabled",
+]);
 
 export interface WebSandboxStatus {
   enabled: boolean;
@@ -36,7 +40,7 @@ export function should_show_web_sandbox_notice(
 ): boolean {
   if (!status || dismissed || status.enabled) return false;
 
-  return !CHOSEN_BY_USER.has(status.reason);
+  return !SILENT_REASONS.has(status.reason);
 }
 
 export function is_web_sandbox_notice_dismissed(): boolean {

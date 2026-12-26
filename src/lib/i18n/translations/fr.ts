@@ -1393,9 +1393,9 @@ export const fr = {
     offline_send_failed:
       "Un message que vous avez écrit hors ligne n’a pas pu être envoyé.",
     offline_send_in_drafts:
-      "Les e-mails vers des adresses externes ne peuvent pas à la fois expirer et utiliser le chiffrement PGP. Cet e-mail est de retour dans les Brouillons, mais son expiration et votre choix de chiffrement n'ont pas été conservés. Avant de l'envoyer, vérifiez ces deux réglages.",
+      "Les e-mails vers des adresses externes ne peuvent pas à la fois expirer et utiliser le chiffrement PGP. Cet e-mail est de retour dans les Brouillons. Avant de l'envoyer, vérifiez son heure d'expiration et votre choix de chiffrement.",
     offline_send_expired_in_drafts:
-      "L'heure d'expiration de cet e-mail est passée. L'e-mail est de retour dans les Brouillons, mais son heure d'expiration et son éventuel mot de passe n'ont pas été conservés. Avant de l'envoyer, définissez-les à nouveau.",
+      "L'heure d'expiration de cet e-mail est passée. L'e-mail est de retour dans les Brouillons. Avant de l'envoyer, choisissez une nouvelle heure d'expiration ou supprimez-la.",
     offline_email_queued:
       "Vous êtes hors ligne. Ce message sera envoyé dès que vous serez reconnecté.",
     failed_to_queue_offline:
@@ -2265,6 +2265,9 @@ export const fr = {
     sender_unsigned: "Message non signé",
     sender_unsigned_desc:
       "Ce message n'est pas signé, donc Aster ne peut pas confirmer qu'il vient de cet expéditeur. Soyez prudent avec tout contenu sensible qu'il contient.",
+    sender_signed: "Signé",
+    sender_signed_desc:
+      "Ce message est signé avec la clé publiée de l'expéditeur. Aster ne peut pas confirmer que la signature couvre l'objet, le nom de l'expéditeur, les destinataires ou la date.",
     sender_verified: "Expéditeur vérifié",
     sender_verified_desc:
       "L'expéditeur a été vérifié via une signature cryptographique.",

@@ -254,11 +254,11 @@ describe.each(Object.keys(loaders))("%s view", (loader_name) => {
   describe.each(Object.keys(signatures))("%s signature", (signature_name) => {
     const build = signatures[signature_name];
 
-    it("drops unencrypted outer html next to a verified pgp text body", async () => {
+    it("drops unencrypted outer html next to a signed pgp text body", async () => {
       set_envelope(await build(text_part()), OUTER_HTML);
       const [message] = await load();
 
-      expect(message.sender_verification).toBe("verified");
+      expect(message.sender_verification).toBe("signed");
       expect(message.e2e_sender_bound).toBe(true);
       expect(message.body).toContain(SIGNED_TEXT);
       expect(message.html_content ?? "").not.toContain(
@@ -270,7 +270,7 @@ describe.each(Object.keys(loaders))("%s view", (loader_name) => {
       set_envelope(await build(html_part()), OUTER_HTML);
       const [message] = await load();
 
-      expect(message.sender_verification).toBe("verified");
+      expect(message.sender_verification).toBe("signed");
       expect(message.html_content ?? "").toContain(SIGNED_HTML);
       expect(message.html_content ?? "").not.toContain(
         "outer html that nobody signed",

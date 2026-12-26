@@ -1386,9 +1386,9 @@ export const es = {
     offline_send_failed:
       "No se pudo enviar un correo que escribiste sin conexión.",
     offline_send_in_drafts:
-      "Los correos a direcciones externas no pueden tener caducidad y usar el cifrado PGP a la vez. Este correo está de nuevo en Borradores, pero no se conservaron ni su caducidad ni la opción de cifrado que elegiste. Antes de enviarlo, revisa ambas.",
+      "Los correos a direcciones externas no pueden tener caducidad y usar el cifrado PGP a la vez. Este correo está de nuevo en Borradores. Antes de enviarlo, revisa la hora de caducidad y la opción de cifrado.",
     offline_send_expired_in_drafts:
-      "La hora de caducidad de este correo ya pasó. El correo está de nuevo en Borradores, pero no se conservaron ni su hora de caducidad ni la contraseña, si tenía una. Antes de enviarlo, vuelve a configurarlas.",
+      "La hora de caducidad de este correo ya pasó. El correo está de nuevo en Borradores. Antes de enviarlo, elige una nueva hora de caducidad o quítala.",
     offline_email_queued:
       "Estás sin conexión. Este correo se enviará cuando vuelvas a conectarte.",
     failed_to_queue_offline:
@@ -2254,6 +2254,9 @@ export const es = {
     sender_unsigned: "Mensaje sin firmar",
     sender_unsigned_desc:
       "Este mensaje no está firmado, así que Aster no puede confirmar que venga de este remitente. Ten cuidado con cualquier contenido sensible.",
+    sender_signed: "Firmado",
+    sender_signed_desc:
+      "Este mensaje está firmado con la clave publicada del remitente. Aster no puede confirmar que la firma abarque el asunto, el nombre del remitente, los destinatarios ni la fecha.",
     sender_verified: "Remitente verificado",
     sender_verified_desc:
       "El remitente fue verificado mediante firma criptográfica.",

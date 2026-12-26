@@ -1178,6 +1178,8 @@ fn main() {
             webview_recovery::watch(&main_window);
             #[cfg(all(unix, not(target_os = "macos")))]
             spell_check::enable(&main_window);
+            #[cfg(all(unix, not(target_os = "macos")))]
+            webkit_sandbox::record_engine_state(&main_window);
 
             window_fit::fit_to_work_area(
                 &main_window,

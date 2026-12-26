@@ -154,6 +154,20 @@ describe("EncryptionInfoDropdown sender state", () => {
     expect(text).not.toContain("common.sender_no_keys");
   });
 
+  it("shows signed, not verified, when the details are not signed", () => {
+    const text = render_message({
+      e2e_verified: true,
+      is_external: true,
+      is_received: true,
+      sender_verification: "signed",
+    });
+
+    expect(text).toContain("common.sender_signed");
+    expect(text).not.toContain("common.sender_verified");
+    expect(text).not.toContain("common.sender_no_keys");
+    expect(text).not.toContain("common.sender_unsigned");
+  });
+
   it("adds no sender warning to mail between Aster accounts", () => {
     const text = render_message({ e2e_verified: true, is_received: true });
 
