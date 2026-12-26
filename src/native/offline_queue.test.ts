@@ -1827,7 +1827,7 @@ describe("offline queue expiring outside messages", () => {
   });
 
   it("does not save the draft again after a restart before removal", async () => {
-    const set_item = vi.spyOn(Storage.prototype, "setItem");
+    const set_item = vi.spyOn(localStorage, "setItem");
 
     queue_expiring("exp_12", { force_pgp: true });
     await process_offline_queue();
@@ -1926,8 +1926,8 @@ describe("offline queue expiring outside messages", () => {
       ["mixed", { to: ["friend@astermail.org", "friend@example.com"] }],
       ["Aster", { to: ["friend@astermail.org"] }],
       ["password", { expiry_password: "secret", secure_external: true }],
-    ])("returns the %s message to drafts once", async (_name, payload) => {
-      queue_expiring("past_1", { ...payload, expires_at: PASSED });
+    ])("returns the %s message to drafts once", async (name, payload) => {
+      queue_expiring(`past_1_${name}`, { ...payload, expires_at: PASSED });
 
       await process_offline_queue();
       await process_offline_queue();
@@ -2015,17 +2015,17 @@ describe("offline queue expiring outside messages", () => {
     it("clears a returned message on the next pass when storage fails", async () => {
       queue_expiring("past_6", { expires_at: PASSED });
 
-      const real_set_item = Storage.prototype.setItem;
+      const real_set_item = localStorage.setItem.bind(localStorage);
       const set_item = vi
-        .spyOn(Storage.prototype, "setItem")
-        .mockImplementation(function (this: Storage, key, value) {
+        .spyOn(localStorage, "setItem")
+        .mockImplementation((key, value) => {
           if (
             key === SCOPED_KEY_A &&
             hoisted.save_draft.mock.calls.length > 0
           ) {
             throw new Error("storage full");
           }
-          real_set_item.call(this, key, value);
+          real_set_item(key, value);
         });
 
       await process_offline_queue().catch(() => undefined);
