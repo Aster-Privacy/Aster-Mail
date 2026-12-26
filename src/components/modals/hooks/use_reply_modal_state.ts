@@ -413,8 +413,8 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   subject_source_ref.current = { original_subject, reply_prefix };
 
   const reset_subject = useCallback(() => set_edited_subject(null), []);
-  const handle_send_ref = useRef<() => void>(() => {});
-  const handle_scheduled_send_ref = useRef<() => void>(() => {});
+  const handle_send_ref = useRef<() => Promise<void>>(async () => {});
+  const handle_scheduled_send_ref = useRef<() => Promise<void>>(async () => {});
 
   const message_editor_ref = useRef<HTMLDivElement>(null);
   const file_input_ref = useRef<HTMLInputElement>(null);

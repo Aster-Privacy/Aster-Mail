@@ -29,6 +29,7 @@ import {
   parse_expiry_date,
   read_draft_send_options,
   to_draft_send_options,
+  unresolved_draft_options,
   unresolved_option_kinds,
   with_draft_controls,
   with_unresolved_entry,

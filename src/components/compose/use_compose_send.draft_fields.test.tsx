@@ -131,10 +131,7 @@ import {
   without_unresolved_options,
   type CarriedDraftFields,
 } from "@/services/draft_send_options";
-import {
-  create_recipient_lock_scope,
-  record_field_lock_statuses,
-} from "@/services/recipient_lock_state";
+import { record_field_lock_statuses } from "@/services/recipient_lock_state";
 import {
   PREFERENCES_CACHE_KEY,
   seed_known_preferences,
@@ -456,17 +453,15 @@ describe("a connected account sender", () => {
   ] as const)(
     "does not send with a chosen padlock when %s",
     async (_case, show_indicators, status) => {
-      const lock_scope = create_recipient_lock_scope();
+      mocks.preferences.show_encryption_indicators = show_indicators;
+      options.pgp_state = [true, vi.fn()];
+      await render();
 
       if (status) {
-        record_field_lock_statuses(lock_scope, "to", [
+        record_field_lock_statuses(hook.lock_scope, "to", [
           ["alice@example.com", { status, internal: false }],
         ]);
       }
-      mocks.preferences.show_encryption_indicators = show_indicators;
-      options.lock_scope = lock_scope;
-      options.pgp_state = [true, vi.fn()];
-      await render();
       await act(async () => hook.handle_send());
 
       expect(mocks.send).not.toHaveBeenCalled();
