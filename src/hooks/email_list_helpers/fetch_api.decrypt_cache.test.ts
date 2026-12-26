@@ -219,6 +219,34 @@ describe("list refresh decrypt cache", () => {
     }
   });
 
+  it("keeps the replacement preview when a stalled request finishes late", async () => {
+    vi.useFakeTimers();
+    try {
+      h.items = [make_item(0)];
+      type Envelope = Awaited<ReturnType<typeof decrypt_envelope>>;
+      let finish!: (value: Envelope) => void;
+      const stalled = new Promise<Envelope>((resolve) => {
+        finish = resolve;
+      });
+      vi.mocked(decrypt_envelope).mockImplementationOnce(() => stalled);
+      const first = refresh();
+      await vi.advanceTimersByTimeAsync(60_001);
+      await first;
+      const replacement = await refresh();
+      finish({
+        subject: "Old result",
+        body_text: "Old body",
+        from: { email: "sender@example.test", name: "Sender" },
+      } as Envelope);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(replacement[0].subject).toBe("subject of env-0");
+      expect((await refresh())[0].subject).toBe(replacement[0].subject);
+    } finally {
+      vi.useRealTimers();
+      clear_mail_cache();
+    }
+  });
+
   it("decrypts only the new message when one arrives", async () => {
     const first = merge_silent_refresh_emails([], await refresh(), Date.now());
 

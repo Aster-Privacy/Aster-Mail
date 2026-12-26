@@ -324,7 +324,7 @@ export async function decrypt_list_item_cached(
 
   const started_generation = generation;
   const result = decrypt().then((opened) => {
-    if (started_generation === generation) {
+    if (started_generation === generation && in_flight.get(item.id) === flight) {
       try {
         store(item, user_email, opened);
       } catch {

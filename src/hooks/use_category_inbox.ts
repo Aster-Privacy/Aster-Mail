@@ -168,6 +168,7 @@ const FETCH_RETRY_DELAY_MS = 1500;
 const LIST_LOAD_DEADLINE_MS = 45_000;
 const MAX_PAGE_FILL_ROUNDS = 10;
 const MAX_PENDING_ROW_RETRIES = 5;
+const VISIBLE_PENDING_ROW_RETRIES = 3;
 const PENDING_ROW_RETRY_BASE_MS = 2_000;
 const MAX_EARLY_ARRIVAL_ROWS = 10;
 
@@ -724,6 +725,7 @@ export function use_category_inbox(
     sig: "",
     attempts: 0,
   });
+  const ready_during_fetch = useRef(new Set<string>());
   const refill_sig_ref = useRef("");
   const fetch_seq_ref = useRef(0);
   const pending_retry_timer_ref = useRef<ReturnType<typeof setTimeout> | null>(
@@ -946,12 +948,12 @@ export function use_category_inbox(
         return true;
       };
 
-      const schedule_pending_retry = (page_ids: string[]): boolean => {
+      const schedule_pending_retry = (page_ids: string[]): number => {
         const pending_sig = `${active_category}|${target_page}|${page_ids.join(",")}`;
         const prev = pending_retry_ref.current;
         const attempts = prev.sig === pending_sig ? prev.attempts : 0;
 
-        if (attempts >= MAX_PENDING_ROW_RETRIES) return false;
+        if (attempts >= MAX_PENDING_ROW_RETRIES) return attempts;
 
         pending_retry_ref.current = {
           sig: pending_sig,
@@ -969,10 +971,12 @@ export function use_category_inbox(
               force: true,
             });
           },
-          PENDING_ROW_RETRY_BASE_MS * 2 ** attempts,
+          page_ids.some((id) => ready_during_fetch.current.has(id))
+            ? 0
+            : PENDING_ROW_RETRY_BASE_MS * 2 ** attempts,
         );
 
-        return true;
+        return attempts;
       };
 
       const clear_pending_retry = (): void => {
@@ -1102,6 +1106,7 @@ export function use_category_inbox(
         set_state((prev) => ({ ...prev, is_loading: true }));
       }
       fetch_in_flight_ref.current = true;
+      ready_during_fetch.current.clear();
 
       const owner = user?.email || "";
 
@@ -1386,7 +1391,7 @@ export function use_category_inbox(
             row_store.current,
             grouped.filter((email) => !is_pending_row(email)),
           );
-          if (!schedule_pending_retry(page_ids)) {
+          if (schedule_pending_retry(page_ids) >= VISIBLE_PENDING_ROW_RETRIES) {
             shown = settle_pending_rows(grouped, is_decrypt_pending);
           }
         } else {
@@ -2011,6 +2016,10 @@ export function use_category_inbox(
   useEffect(
     () =>
       on_pending_decrypt_retry((ids) => {
+        if (abort_ref.current) {
+          for (const id of ids) ready_during_fetch.current.add(id);
+          return;
+        }
         const has_waiting_row = loaded_rows_ref.current.some(
           (row) =>
             ids.has(row.id) || row.grouped_email_ids?.some((id) => ids.has(id)),
