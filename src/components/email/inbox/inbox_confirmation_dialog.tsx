@@ -44,6 +44,7 @@ interface ConfirmModalProps {
   on_confirm: () => void;
   on_cancel: () => void;
   hide_dont_ask?: boolean;
+  confirm_disabled?: boolean;
 }
 
 export function ConfirmModal({
@@ -57,6 +58,7 @@ export function ConfirmModal({
   on_confirm,
   on_cancel,
   hide_dont_ask = false,
+  confirm_disabled = false,
 }: ConfirmModalProps): React.ReactElement {
   const { t } = use_i18n();
   const is_destructive = confirm_variant === "destructive";
@@ -108,6 +110,7 @@ export function ConfirmModal({
           <AlertDialogAction asChild>
             <Button
               className="whitespace-nowrap max-sm:flex-1"
+              disabled={confirm_disabled}
               variant={is_destructive ? "destructive" : "depth"}
               onClick={on_confirm}
             >

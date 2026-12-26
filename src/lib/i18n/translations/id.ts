@@ -10048,6 +10048,8 @@ export const id: Translations = {
       "Kunci enkripsi untuk {{email}} berubah. Jika perubahan ini tidak Anda duga, konfirmasikan terlebih dahulu kepada penerima melalui cara lain sebelum mengirim informasi sensitif.",
     message_password_requirements:
       "Gunakan setidaknya 12 karakter dan sertakan angka, simbol, atau kombinasi huruf kapital dan huruf kecil.",
+    recipient_identity_unconfirmed:
+      "Perangkat ini belum mengonfirmasi kunci enkripsi untuk {{email}}. Anda dapat mengonfirmasinya kapan saja.",
     recipient_identity_untrusted:
       "Kunci enkripsi untuk {{email}} berubah dan kunci baru tidak dapat dikonfirmasi. Untuk mengirim ke alamat ini, konfirmasikan perubahan tersebut kepada penerima melalui cara lain, lalu pilih Percayai kunci baru.",
     recipient_identity_retired:

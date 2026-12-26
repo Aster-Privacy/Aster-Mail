@@ -29,6 +29,10 @@ const server = vi.hoisted(() => ({
   delay_ms_for: new Map<string, number>(),
 }));
 
+vi.mock("@/services/unconfirmed_recipient_keys", () => ({
+  find_late_recipients: vi.fn(async () => []),
+}));
+
 vi.mock("@/services/crypto/publish_owner", () => ({
   capture_publish_owner: () => "owner-user",
   publish_owner_is_current: async () => true,

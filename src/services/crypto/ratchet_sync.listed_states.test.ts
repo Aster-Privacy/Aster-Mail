@@ -419,7 +419,7 @@ describe("sync_all_ratchet_states with listed states", () => {
     }
 
     expect(vi.mocked(archive_ratchet_state).mock.calls).toEqual(
-      switches ? [] : [[serialized]],
+      switches ? [] : [[serialized, { owner: "user-1" }]],
     );
     expect(
       local.adopt_state.mock.calls.map(([next]) => next.state.root_key),

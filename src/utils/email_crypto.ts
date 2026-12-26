@@ -112,6 +112,7 @@ export async function try_decrypt_ratchet_body(
   sender_email: string,
   message_id?: string,
   created_at?: string,
+  owner?: string | null,
 ): Promise<string> {
   if (!body_text.startsWith("{")) return body_text;
 
@@ -149,6 +150,7 @@ export async function try_decrypt_ratchet_body(
       vault,
       message_id,
       server_sent_at(created_at),
+      owner,
     ),
   );
 }
@@ -1183,6 +1185,7 @@ async function resolve_body_text(
   sender_email: string,
   message_id?: string,
   created_at?: string,
+  owner?: string | null,
 ): Promise<DecryptedBodyText> {
   if (!body_text) {
     return { body: body_text, pgp_undecrypted: false, sealed: false };
@@ -1194,6 +1197,7 @@ async function resolve_body_text(
     sender_email,
     message_id,
     created_at,
+    owner,
   );
 
   if (result === RATCHET_PENDING_SENTINEL) {
@@ -1236,6 +1240,7 @@ export async function decrypt_body_text(
   sender_email: string,
   message_id?: string,
   created_at?: string,
+  owner?: string | null,
 ): Promise<string> {
   const resolved = await resolve_body_text(
     body_text,
@@ -1243,6 +1248,7 @@ export async function decrypt_body_text(
     sender_email,
     message_id,
     created_at,
+    owner,
   );
 
   return resolved.body;
@@ -1260,6 +1266,7 @@ export async function decrypt_body_text_with_bundle(
   sender_email: string,
   message_id?: string,
   created_at?: string,
+  owner?: string | null,
 ): Promise<DecryptedBodyBundle> {
   const resolved = await resolve_body_text(
     body_text,
@@ -1267,6 +1274,7 @@ export async function decrypt_body_text_with_bundle(
     sender_email,
     message_id,
     created_at,
+    owner,
   );
 
   return {

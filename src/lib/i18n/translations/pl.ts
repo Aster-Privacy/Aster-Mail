@@ -11333,6 +11333,8 @@ export const pl = {
       "Klucz szyfrowania dla {{email}} zmienił się. Jeśli tego nie oczekujesz, potwierdź zmianę z tą osobą w inny sposób, zanim wyślesz poufne informacje.",
     message_password_requirements:
       "Użyj co najmniej 12 znaków, w tym cyfry, symbolu lub wielkich i małych liter.",
+    recipient_identity_unconfirmed:
+      "To urządzenie nie potwierdziło jeszcze klucza szyfrowania dla {{email}}. Możesz go potwierdzić w dowolnym momencie.",
     recipient_identity_untrusted:
       "Klucz szyfrowania dla {{email}} zmienił się i nie można potwierdzić nowego klucza. Aby wysłać wiadomość na ten adres, potwierdź zmianę z tą osobą w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
     recipient_identity_retired:

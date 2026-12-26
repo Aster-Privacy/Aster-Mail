@@ -84,6 +84,10 @@ import {
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
+import {
+  bind_session_owner,
+  resolve_session_owner,
+} from "./ratchet_session_owner";
 import { sync_ratchet_to_server } from "./ratchet_sync";
 import { throw_if_send_must_fail_closed } from "./ratchet_send_failure";
 import {
@@ -148,7 +152,9 @@ export async function encrypt_for_ratchet_recipient(
   sender_identity?: SenderIdentity,
   required_recipient_identity?: string,
   local_bundle?: PrekeyBundle,
+  captured_owner?: string | null,
 ): Promise<RatchetRecipientData | null> {
+  const owner = await resolve_session_owner(captured_owner);
   const conversation_id = await derive_conversation_id(
     sender_email,
     recipient_email,
@@ -166,6 +172,7 @@ export async function encrypt_for_ratchet_recipient(
       sender_identity ?? account_sender_identity(vault),
       required_recipient_identity,
       local_bundle,
+      owner,
     ),
   );
 }
@@ -560,6 +567,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
   sender_identity: SenderIdentity | null,
   required_recipient_identity?: string,
   local_bundle?: PrekeyBundle,
+  owner: string | null = null,
 ): Promise<RatchetRecipientData | null> {
   const refuse_fallback = () =>
     refuse_classical_fallback(
@@ -938,12 +946,13 @@ async function encrypt_for_ratchet_recipient_unlocked(
     if (stored_ratchet && stored_ratchet !== ratchet) {
       await stored_ratchet
         .serialize()
-        .then(archive_ratchet_state)
+        .then((state) => archive_ratchet_state(state, { owner }))
         .catch(() => undefined);
     }
 
     state_committed = true;
-    await save_ratchet_state(ratchet);
+    bind_session_owner(ratchet, owner);
+    await save_ratchet_state(ratchet, null, owner);
 
     let recovery: RecoveryLaneData | undefined;
     const lane_message_key = array_to_base64_bytes(message_key);

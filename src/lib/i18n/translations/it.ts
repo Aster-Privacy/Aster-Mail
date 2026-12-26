@@ -11148,6 +11148,8 @@ export const it = {
       "La chiave di crittografia di {{email}} è cambiata. Se non te lo aspettavi, conferma la modifica con questa persona in un altro modo prima di inviare informazioni riservate.",
     message_password_requirements:
       "Usa almeno 12 caratteri e includi un numero, un simbolo oppure lettere maiuscole e minuscole.",
+    recipient_identity_unconfirmed:
+      "Questo dispositivo non ha ancora confermato la chiave di crittografia di {{email}}. Puoi confermarla in qualsiasi momento.",
     recipient_identity_untrusted:
       "La chiave di crittografia di {{email}} è cambiata e la nuova chiave non può essere confermata. Per scrivere a questo indirizzo, conferma la modifica con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
     recipient_identity_retired:

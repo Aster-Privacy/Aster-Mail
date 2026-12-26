@@ -20,8 +20,18 @@
 //
 import type { HandshakeChangeKind } from "@/services/crypto/ratchet_verification_status";
 
-import { useContext, useEffect, useId, useRef, useState } from "react";
-import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
+import {
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  InformationCircleIcon,
+  ShieldExclamationIcon,
+} from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {
@@ -36,7 +46,22 @@ import {
   get_recipient_identity_status,
   type RecipientIdentityStatus,
 } from "@/services/crypto/recipient_identity_check";
-import { confirm_internal_key_trust } from "@/services/key_trust_consent";
+import {
+  confirm_internal_key_trust,
+  confirm_unconfirmed_keys,
+} from "@/services/key_trust_consent";
+import { get_current_account_id } from "@/services/account_manager";
+import { forget_own_address_lists } from "@/services/own_address_lists";
+import {
+  keep_unconfirmed_dismissed,
+  subscribe_unconfirmed_dismissals,
+  unconfirmed_dismissal_key,
+  unconfirmed_dismissals,
+} from "@/services/unconfirmed_notice_dismissals";
+import {
+  find_late_recipients,
+  type LateRecipient,
+} from "@/services/unconfirmed_recipient_keys";
 import { show_toast } from "@/components/toast/simple_toast";
 import { ComposeForegroundContext } from "@/components/compose/compose_foreground";
 import {
@@ -94,6 +119,7 @@ interface ChangedRecipient {
   email: string;
   status:
     | Exclude<RecipientIdentityStatus, "unchanged">
+    | "unconfirmed"
     | "downgraded"
     | "lane_dropped";
   change?: HandshakeChangeKind;
@@ -151,6 +177,39 @@ function notice_key(entry: ChangedRecipient): string {
   ]);
 }
 
+function has_settled_identity(notices: ChangedRecipient[] | null): boolean {
+  return (
+    notices !== null &&
+    notices.every(
+      ({ status }) => status === "downgraded" || status === "lane_dropped",
+    )
+  );
+}
+
+interface LateNotices {
+  session: number;
+  account_id: string | null;
+  recipients: LateRecipient[];
+}
+
+const NO_LATE_NOTICES: LateNotices = {
+  session: 0,
+  account_id: null,
+  recipients: [],
+};
+
+async function load_late_notices(
+  emails: string[],
+  viewer: string,
+): Promise<LateNotices> {
+  const { session } = unconfirmed_dismissals();
+  const recipients = await find_late_recipients(emails, viewer);
+
+  if (recipients.length === 0) return NO_LATE_NOTICES;
+
+  return { session, recipients, account_id: await get_current_account_id() };
+}
+
 const CHANGE_MESSAGE_KEYS = {
   older_opening: "mail.recipient_handshake_older_opening",
   lowered: "mail.recipient_handshake_lowered",
@@ -166,11 +225,18 @@ export function RecipientIdentityNotice({
 }: RecipientIdentityNoticeProps) {
   const { t } = use_i18n();
   const [changed, set_changed] = useState<ChangedRecipient[]>([]);
-  const [dismissed, set_dismissed] = useState<Set<string>>(() => new Set());
-  const [event_tick, set_event_tick] = useState(0);
-  const [has_sent, set_has_sent] = useState(false);
+  const [late, set_late] = useState<LateNotices>(NO_LATE_NOTICES);
   const own_viewer = useId();
   const viewer = lane_viewer || own_viewer;
+  const [dismissed, set_dismissed] = useState<Set<string>>(() => new Set());
+  const kept = useSyncExternalStore(
+    subscribe_unconfirmed_dismissals,
+    unconfirmed_dismissals,
+  );
+  const [event_tick, set_event_tick] = useState(0);
+  const confirming_ref = useRef(new Set<string>());
+  const [confirming, set_confirming] = useState<Set<string>>(() => new Set());
+  const [has_sent, set_has_sent] = useState(false);
   const is_foreground = useContext(ComposeForegroundContext);
   const notice_ref = useRef<HTMLDivElement>(null);
 
@@ -198,6 +264,7 @@ export function RecipientIdentityNotice({
 
     if (candidates.length === 0) {
       set_changed([]);
+      set_late(NO_LATE_NOTICES);
 
       return;
     }
@@ -206,8 +273,12 @@ export function RecipientIdentityNotice({
 
     Promise.all(
       candidates.map((email) => load_notices(email).catch(() => null)),
-    ).then((results) => {
+    ).then(async (results) => {
       if (cancelled) return;
+
+      const settled = candidates.filter((_, index) =>
+        has_settled_identity(results[index]),
+      );
 
       set_changed((prev) =>
         results.flatMap(
@@ -216,23 +287,64 @@ export function RecipientIdentityNotice({
             prev.filter((entry) => entry.email === candidates[index]),
         ),
       );
+      set_late((prev) => ({
+        ...prev,
+        recipients: prev.recipients.filter(({ email }) =>
+          settled.includes(email),
+        ),
+      }));
+
+      const found = await load_late_notices(settled, viewer).catch(
+        () => NO_LATE_NOTICES,
+      );
+
+      if (!cancelled) set_late(found);
     });
 
     return () => {
       cancelled = true;
     };
-  }, [recipients_key, event_tick]);
+  }, [recipients_key, event_tick, viewer]);
 
-  const visible = changed.filter(
+  const late_key = (email: string, fingerprint: string) =>
+    unconfirmed_dismissal_key(late.account_id, email, fingerprint);
+
+  const unconfirmed_entries =
+    late.session === kept.session
+      ? late.recipients
+          .filter(
+            ({ email, fingerprint }) =>
+              !kept.keys.has(late_key(email, fingerprint)),
+          )
+          .map(
+            ({ email, fingerprint }): ChangedRecipient => ({
+              email,
+              status: "unconfirmed",
+              shown_fingerprint: fingerprint,
+            }),
+          )
+      : [];
+
+  const visible = [...changed, ...unconfirmed_entries].filter(
     (entry) =>
       entry.status === "untrusted" ||
       entry.status === "retired" ||
       entry.status === "lane_dropped" ||
+      entry.status === "unconfirmed" ||
       !dismissed.has(notice_key(entry)),
   );
 
-  const dismiss = (entry: ChangedRecipient) =>
+  const dismiss = (entry: ChangedRecipient) => {
+    if (entry.status === "unconfirmed") {
+      keep_unconfirmed_dismissed(
+        late_key(entry.email, entry.shown_fingerprint ?? ""),
+      );
+
+      return;
+    }
+
     set_dismissed((prev) => new Set(prev).add(notice_key(entry)));
+  };
 
   const seen_lane_key = visible
     .filter((entry) => entry.status === "lane_dropped")
@@ -250,7 +362,13 @@ export function RecipientIdentityNotice({
     return () => armed.forEach((email) => disarm_lane_drop(email, viewer));
   }, [is_sending, recipients_key, viewer]);
 
-  useEffect(() => () => forget_lane_drop_viewer(viewer), [viewer]);
+  useEffect(
+    () => () => {
+      forget_lane_drop_viewer(viewer);
+      forget_own_address_lists(viewer);
+    },
+    [viewer],
+  );
 
   useEffect(() => {
     const rows = notice_ref.current
@@ -322,6 +440,27 @@ export function RecipientIdentityNotice({
 
   if (visible.length === 0) return null;
 
+  const confirm_unconfirmed = (email: string) => {
+    if (confirming_ref.current.has(email)) return;
+
+    confirming_ref.current.add(email);
+    set_confirming(new Set(confirming_ref.current));
+    confirm_unconfirmed_keys([email])
+      .then((result) => {
+        if (result === "unavailable") {
+          show_toast(t("common.something_went_wrong_try_again"), "error");
+        }
+      })
+      .catch(() => {
+        show_toast(t("mail.trust_new_key_failed"), "error");
+      })
+      .finally(() => {
+        confirming_ref.current.delete(email);
+        set_confirming(new Set(confirming_ref.current));
+        set_event_tick((v) => v + 1);
+      });
+  };
+
   return (
     <div
       ref={notice_ref}
@@ -378,6 +517,39 @@ export function RecipientIdentityNotice({
                 }}
               >
                 {t("mail.trust_new_key")}
+              </button>
+            </div>
+          </div>
+        ) : status === "unconfirmed" ? (
+          <div
+            key={`${status}:${email}`}
+            className="flex items-start gap-2 max-sm:flex-wrap px-1 py-1.5 text-xs text-txt-primary"
+            data-testid="recipient-identity-unconfirmed"
+          >
+            <InformationCircleIcon
+              aria-hidden="true"
+              className="w-4 h-4 flex-shrink-0 text-txt-muted"
+            />
+            <span className="flex-1 min-w-0 break-words max-sm:basis-[calc(100%-1.5rem)]">
+              {t("mail.recipient_identity_unconfirmed", { email })}
+            </span>
+            <div className="flex flex-shrink-0 items-start gap-2 max-sm:pl-6">
+              <button
+                aria-disabled={confirming.has(email)}
+                aria-label={`${t("common.confirm")}: ${email}`}
+                className="flex-shrink-0 font-medium text-txt-secondary hover:text-txt-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                type="button"
+                onClick={() => confirm_unconfirmed(email)}
+              >
+                {t("common.confirm")}
+              </button>
+              <button
+                aria-label={`${t("common.dismiss")}: ${email}`}
+                className="flex-shrink-0 font-medium text-txt-secondary hover:text-txt-primary"
+                type="button"
+                onClick={() => dismiss(entry)}
+              >
+                {t("common.dismiss")}
               </button>
             </div>
           </div>

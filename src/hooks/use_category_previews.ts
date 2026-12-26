@@ -41,6 +41,7 @@ import { filter_locked_mail_items } from "@/services/locked_folders";
 import { decrypt_envelope } from "@/hooks/email_list_helpers";
 import { build_category_preview } from "@/lib/category_preview_text";
 import { get_current_account } from "@/services/account_manager";
+import { capture_session_owner } from "@/services/crypto/ratchet_session_owner";
 import { is_ratchet_body_text } from "@/services/crypto/ratchet_types";
 import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
@@ -118,6 +119,7 @@ async function current_user_email(): Promise<string> {
 
 async function settled_category_preview(
   item: MailItem,
+  owner: string | null,
 ): Promise<CategoryPreview | null> {
   const envelope = await decrypt_envelope(
     item.encrypted_envelope,
@@ -137,6 +139,7 @@ async function settled_category_preview(
         envelope.from?.email || "",
         item.id,
         item.created_at,
+        owner,
       );
 
       if (sealed_body && bundle.sealed !== true) return null;
@@ -159,6 +162,7 @@ async function fetch_previews(ids: string[]): Promise<boolean> {
   }
 
   try {
+    const owner = await capture_session_owner();
     const response = await list_mail_items({ ids });
 
     if (generation !== get_index_generation()) return false;
@@ -167,7 +171,7 @@ async function fetch_previews(ids: string[]): Promise<boolean> {
     const items = filter_locked_mail_items(response.data.items ?? []);
 
     for (const item of items) {
-      const preview = await settled_category_preview(item);
+      const preview = await settled_category_preview(item, owner);
 
       if (generation !== get_index_generation()) return false;
       if (!preview) continue;
@@ -308,6 +312,7 @@ export function use_category_previews(enabled: boolean): CategoryPreviews {
       }
 
       try {
+        const owner = await capture_session_owner();
         const response = await list_mail_items({ ids: missing });
 
         if (cancelled || generation !== get_index_generation()) return;
@@ -316,7 +321,7 @@ export function use_category_previews(enabled: boolean): CategoryPreviews {
         const items = filter_locked_mail_items(response.data.items ?? []);
 
         for (const item of items) {
-          const preview = await settled_category_preview(item);
+          const preview = await settled_category_preview(item, owner);
 
           if (cancelled || generation !== get_index_generation()) return;
           if (!preview) continue;

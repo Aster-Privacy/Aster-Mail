@@ -10771,6 +10771,8 @@ export const en: Translations = {
       "The encryption key for {{email}} changed. If you did not expect that, confirm the change with them another way before you send anything sensitive.",
     message_password_requirements:
       "Use at least 12 characters, and include a number, a symbol, or both uppercase and lowercase letters.",
+    recipient_identity_unconfirmed:
+      "This device hasn't confirmed the encryption key for {{email}} yet. You can confirm it at any time.",
     recipient_identity_untrusted:
       "The encryption key for {{email}} changed, and the new key can't be confirmed. To send to this address, confirm the change with them another way, then choose Trust new key.",
     recipient_identity_retired:

@@ -79,6 +79,14 @@ describe("decrypt readiness", () => {
     expect(readiness.settle_decrypt_failure("m1", before)).toBe("pending");
   });
 
+  it("classifies a session owner mismatch as transient", () => {
+    const mismatch = Object.assign(new Error("RatchetSessionOwnerError"), {
+      name: "RatchetSessionOwnerError",
+    });
+
+    expect(readiness.is_transient_decrypt_error(mismatch)).toBe(true);
+  });
+
   it("classifies abort, timeout, network and escrow errors as transient", () => {
     const named = (name: string) => Object.assign(new Error(name), { name });
 

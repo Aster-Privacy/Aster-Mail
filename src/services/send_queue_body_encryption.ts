@@ -99,6 +99,7 @@ import {
 
 import { derive_own_public_key } from "@/utils/email_crypto";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
+import { capture_session_owner } from "@/services/crypto/ratchet_session_owner";
 import { check_envelope_coverage } from "./crypto/envelope_coverage";
 import { note_undecryptable_signal } from "./crypto/undecryptable_signals";
 import { preflight_server_state } from "./crypto/ratchet_send_io";
@@ -559,6 +560,7 @@ export async function encrypt_for_recipients(
   recipients: string[],
   sender_email?: string,
   post_quantum_grant?: PostQuantumGrant,
+  captured_owner?: string | null,
 ): Promise<EncryptionResult> {
   const internal_recipients = recipients.filter(is_internal_recipient);
 
@@ -579,6 +581,10 @@ export async function encrypt_for_recipients(
         }
       : { encrypted_body: ciphertext, is_encrypted: true };
 
+  const owner =
+    captured_owner !== undefined
+      ? captured_owner
+      : await capture_session_owner();
   let vault = get_vault_from_memory();
 
   if (sender_email && vault) {
@@ -661,6 +667,7 @@ export async function encrypt_for_recipients(
               ? own_address_identity
               : undefined,
             recipient.toLowerCase() === own_address ? own_bundle : undefined,
+            owner,
           ),
         );
       } catch (err) {
@@ -697,6 +704,7 @@ export async function encrypt_for_recipients(
                 sender_identity,
                 own_address_identity,
                 own_bundle,
+                owner,
               ),
             );
           } catch (err) {
