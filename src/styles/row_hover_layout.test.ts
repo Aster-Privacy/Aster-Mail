@@ -44,4 +44,16 @@ describe("message row hover layout", () => {
       expect.arrayContaining(["absolute", "end-0", "top-0"]),
     );
   });
+
+  it("paints no bar behind the row actions", () => {
+    expect(source("styles/globals.css")).not.toMatch(
+      /\.mail_row_actions \{[^}]*background/,
+    );
+  });
+
+  it("fades the row text out before the actions", () => {
+    expect(source("styles/globals.css")).toMatch(
+      /:hover \.mail_row_content[^{]*\{[^}]*mask-image:[^}]*--row_fade/,
+    );
+  });
 });

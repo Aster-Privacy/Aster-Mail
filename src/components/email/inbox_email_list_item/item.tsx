@@ -43,6 +43,7 @@ import {
   MAIL_ROW_LAYOUT,
   RowActionButton,
   RowActions,
+  fit_row_fade,
   StarToggleButton,
   format_mobile_timestamp,
   get_density_classes,
@@ -481,9 +482,16 @@ export const InboxEmailListItem = memo(
           onContextMenuCapture={(event) => {
             event.currentTarget.dataset.menuUsed = "true";
           }}
+          onFocus={(event) => fit_row_fade(event.currentTarget)}
+          onMouseEnter={(event) => fit_row_fade(event.currentTarget)}
           onPointerMove={(event) => {
-            if (event.movementX || event.movementY)
-              delete event.currentTarget.dataset.menuUsed;
+            const row = event.currentTarget;
+
+            if (!row.dataset.menuUsed) return;
+            if (event.movementX || event.movementY) {
+              delete row.dataset.menuUsed;
+              fit_row_fade(row);
+            }
           }}
           onKeyDownCapture={(event) => {
             delete event.currentTarget.dataset.menuUsed;
@@ -760,6 +768,15 @@ export const InboxEmailListItem = memo(
             </div>
 
             <div className={MAIL_ROW_LAYOUT.subject}>
+              {verification_code && (
+                <span className="relative z-20 hidden sm:inline-flex flex-shrink-0">
+                  <RowCodeCopyButton
+                    code={verification_code}
+                    muted={email.is_read}
+                  />
+                </span>
+              )}
+
               {is_system_email(email) && (
                 <EmailTag
                   className="mail_row_chip flex-shrink-0 hidden sm:inline-flex text-xs"
@@ -1019,20 +1036,6 @@ export const InboxEmailListItem = memo(
                   <SkeletonLine className="text-sm w-4/5" />
                 </div>
               )}
-              {verification_code && (
-                <span
-                  className={cn(
-                    "hidden sm:inline-flex flex-shrink-0",
-                    show_hover_actions &&
-                      "group-[:hover:not([data-menu-used])]:invisible group-[:has(:focus-visible):not([data-menu-used])]:invisible",
-                  )}
-                >
-                  <RowCodeCopyButton
-                    code={verification_code}
-                    muted={email.is_read}
-                  />
-                </span>
-              )}
               {listed_attachments && listed_attachments.length > 0 && (
                 <div
                   className={cn(
@@ -1115,15 +1118,6 @@ export const InboxEmailListItem = memo(
               <RowActions
                 trailing={email.sending_limited && <SendingLimitedMark />}
               >
-                {verification_code && (
-                  <span className="me-1 inline-flex">
-                    <RowCodeCopyButton
-                      code={verification_code}
-                      muted={email.is_read}
-                    />
-                  </span>
-                )}
-
                 {show_unsubscribe_chip && <RowUnsubscribeChip email={email} />}
 
                 {on_toggle_read && (

@@ -3752,12 +3752,22 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
   background-color: var(--bg-hover, var(--bg-secondary, var(--bg-primary)));
 }
 
-.mail_row_actions {
-  background-color: var(--bg-hover, var(--bg-secondary, var(--bg-primary)));
+.mail_row:not([data-menu-used]):hover .mail_row_content,
+.mail_row:not([data-menu-used]):has(:focus-visible) .mail_row_content {
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(100% - var(--row_fade, -24px) - 24px),
+    transparent calc(100% - var(--row_fade, -24px))
+  );
 }
 
-.mail_row_selected .mail_row_actions {
-  background-color: var(--mail_row_selected_bg);
+[dir="rtl"] .mail_row:not([data-menu-used]):hover .mail_row_content,
+[dir="rtl"] .mail_row:not([data-menu-used]):has(:focus-visible) .mail_row_content {
+  mask-image: linear-gradient(
+    to left,
+    #000 calc(100% - var(--row_fade, -24px) - 24px),
+    transparent calc(100% - var(--row_fade, -24px))
+  );
 }
 
 button.mail_row_actions:hover {
