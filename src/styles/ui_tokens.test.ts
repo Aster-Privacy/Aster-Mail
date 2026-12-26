@@ -118,7 +118,7 @@ describe("interface font metrics", () => {
   const cap_height = (1432 / 2000) * 100;
   const faces = read("src/styles/fonts.css")
     .split("@font-face")
-    .filter((face) => face.includes("'Google Sans Flex'"));
+    .filter((face) => face.includes("font-family: 'Google Sans Flex'"));
 
   it.each(faces.map((face, index) => [index, face]))(
     "centers capital letters in the line box for face %s",
