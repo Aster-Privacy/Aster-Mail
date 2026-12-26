@@ -81,7 +81,7 @@ function slow_file(name: string, contents: string) {
 }
 
 async function start(source: "picker" | "drop", files: File[]) {
-  let pending!: Promise<void>;
+  let pending!: Promise<unknown>;
 
   await act(async () => {
     pending =
@@ -89,7 +89,7 @@ async function start(source: "picker" | "drop", files: File[]) {
         ? hook.handle_files_drop(files)
         : (hook.handle_file_select({
             target: { files },
-          } as never) as unknown as Promise<void>);
+          } as never) as unknown as Promise<unknown>);
   });
 
   return { done: pending };

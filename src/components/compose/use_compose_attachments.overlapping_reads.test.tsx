@@ -90,14 +90,14 @@ it.each(["picker", "drop"] as const)(
   "overlapping %s reads keep names unique",
   async (source) => {
     const slow = slow_file("report.txt", "FIRST");
-    let pending!: Promise<void>;
+    let pending!: Promise<unknown>;
     await act(async () => {
       pending =
         source === "drop"
           ? hook.handle_files_drop([slow.f])
           : (hook.handle_file_select({
               target: { files: [slow.f] },
-            } as never) as unknown as Promise<void>);
+            } as never) as unknown as Promise<unknown>);
     });
     await attach([new File(["OTHER"], "report.txt")], source);
     await act(async () => {
@@ -122,7 +122,7 @@ it("overlapping uploads respect real 50-file limit", async () => {
     "drop",
   );
   const slow = slow_file("slow.txt", "FIRST");
-  let pending!: Promise<void>;
+  let pending!: Promise<unknown>;
   await act(async () => {
     pending = hook.handle_files_drop([slow.f]);
   });
@@ -137,7 +137,7 @@ it("overlapping uploads respect real 50-file limit", async () => {
 it("overlapping reads respect the 25 MiB total byte limit", async () => {
   const contents = "x".repeat(13 * 1024 * 1024);
   const slow = slow_file("slow.txt", contents);
-  let pending!: Promise<void>;
+  let pending!: Promise<unknown>;
   await act(async () => {
     pending = hook.handle_files_drop([slow.f]);
   });
