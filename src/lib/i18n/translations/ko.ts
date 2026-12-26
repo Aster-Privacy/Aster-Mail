@@ -4043,6 +4043,8 @@ export const ko = {
     fam_consent_send: "동의 요청 전송",
     fam_consent_sent_toast: "모든 구성원에게 동의 요청이 전송되었습니다",
     fam_consent_send_failed: "동의 요청을 보내지 못했습니다",
+    fam_consent_banner:
+      "가족 관리자의 변경 사항이 승인을 기다리고 있습니다: {{count}}",
     fam_consent_member_title: "관리자 동의 요청",
     fam_consent_member_from: "{{name}}이(가) 요청",
     fam_consent_member_accept: "수락",

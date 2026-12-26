@@ -4133,6 +4133,8 @@ export const nl = {
     fam_consent_send: "Toestemmingsverzoek versturen",
     fam_consent_sent_toast: "Toestemmingsverzoek verstuurd aan alle leden",
     fam_consent_send_failed: "Toestemmingsverzoek kon niet worden verstuurd",
+    fam_consent_banner:
+      "Wijzigingen van je gezinsbeheerder wachten op je goedkeuring: {{count}}",
     fam_consent_member_title: "Toestemmingsverzoeken van beheerder",
     fam_consent_member_from: "Gevraagd door {{name}}",
     fam_consent_member_accept: "Accepteren",

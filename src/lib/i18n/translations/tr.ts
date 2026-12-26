@@ -4128,6 +4128,8 @@ export const tr = {
     fam_consent_send: "Onay isteği gönder",
     fam_consent_sent_toast: "Onay isteği tüm üyelere gönderildi",
     fam_consent_send_failed: "Onay isteği gönderilemedi",
+    fam_consent_banner:
+      "Aile yöneticinizin değişiklikleri onayınızı bekliyor: {{count}}",
     fam_consent_member_title: "Yönetici onay istekleri",
     fam_consent_member_from: "{{name}} tarafından istendi",
     fam_consent_member_accept: "Kabul et",

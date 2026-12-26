@@ -4221,6 +4221,8 @@ export const de = {
     fam_consent_send: "Zustimmungsanfrage senden",
     fam_consent_sent_toast: "Zustimmungsanfrage an alle Mitglieder gesendet",
     fam_consent_send_failed: "Zustimmungsanfrage konnte nicht gesendet werden",
+    fam_consent_banner:
+      "Änderungen deines Familienadministrators warten auf deine Zustimmung: {{count}}",
     fam_consent_member_title: "Zustimmungsanfragen des Administrators",
     fam_consent_member_from: "Angefragt von {{name}}",
     fam_consent_member_accept: "Annehmen",

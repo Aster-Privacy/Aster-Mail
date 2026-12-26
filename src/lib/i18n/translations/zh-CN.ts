@@ -3789,6 +3789,7 @@ export const zh_CN = {
     fam_consent_send: "发送同意请求",
     fam_consent_sent_toast: "已向所有成员发送同意请求",
     fam_consent_send_failed: "无法发送同意请求",
+    fam_consent_banner: "家庭管理员的更改正在等待您批准：{{count}}",
     fam_consent_member_title: "管理员同意请求",
     fam_consent_member_from: "由 {{name}} 请求",
     fam_consent_member_accept: "接受",

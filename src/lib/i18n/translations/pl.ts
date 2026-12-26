@@ -4371,6 +4371,8 @@ export const pl = {
     fam_consent_send: "Wyślij prośbę o zgodę",
     fam_consent_sent_toast: "Prośba o zgodę wysłana do wszystkich członków",
     fam_consent_send_failed: "Nie udało się wysłać prośby o zgodę",
+    fam_consent_banner:
+      "Zmiany od administratora rodziny czekają na Twoją zgodę: {{count}}",
     fam_consent_member_title: "Prośby o zgodę od administratora",
     fam_consent_member_from: "Żądanie od {{name}}",
     fam_consent_member_accept: "Zaakceptuj",

@@ -50,7 +50,7 @@ describe("the text of a requested change", () => {
     ).toEqual([]);
   });
 
-  it("lists only the limits that change", () => {
+  it("lists every limit and marks the ones that change", () => {
     expect(
       consent_change_lines(
         t,
@@ -63,8 +63,24 @@ describe("the text of a requested change", () => {
       ),
     ).toEqual([
       "settings.fam_consent_change(settings.fam_org_ret_trash|settings.days(60)|settings.days(30))",
+      "settings.family_rule_line(settings.fam_org_ret_spam|settings.days(7))",
       "settings.fam_consent_retention_warning",
     ]);
+  });
+
+  it("shows a filter's description", () => {
+    expect(
+      consent_change_lines(
+        t,
+        make_request({
+          kind: "filter_create",
+          change: {
+            old: null,
+            new: { name: "Ads", description: "Sale mail" },
+          },
+        }),
+      ),
+    ).toContain("settings.family_rule_line(common.description|Sale mail)");
   });
 
   it("lists the new values when the old ones are unknown", () => {

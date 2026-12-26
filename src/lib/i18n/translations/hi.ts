@@ -5151,6 +5151,8 @@ export const hi = {
     fam_consent_send: "सहमति का अनुरोध भेजें",
     fam_consent_sent_toast: "सभी सदस्यों को सहमति का अनुरोध भेज दिया गया",
     fam_consent_send_failed: "सहमति का अनुरोध नहीं भेजा जा सका",
+    fam_consent_banner:
+      "आपके फ़ैमिली एडमिन के बदलाव आपकी मंज़ूरी की प्रतीक्षा में हैं: {{count}}",
     fam_consent_member_title: "एडमिन सहमति अनुरोध",
     fam_consent_member_from: "{{name}} ने अनुरोध किया",
     fam_consent_member_accept: "स्वीकार करें",

@@ -4200,6 +4200,8 @@ export const ar = {
     fam_consent_send: "إرسال طلب الموافقة",
     fam_consent_sent_toast: "تم إرسال طلب الموافقة إلى جميع الأعضاء",
     fam_consent_send_failed: "تعذّر إرسال طلب الموافقة",
+    fam_consent_banner:
+      "تغييرات من مسؤول العائلة بانتظار موافقتك: {{count}}",
     fam_consent_member_title: "طلبات موافقة المسؤول",
     fam_consent_member_from: "مطلوب من {{name}}",
     fam_consent_member_accept: "قبول",

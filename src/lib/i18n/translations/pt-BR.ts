@@ -4219,6 +4219,8 @@ export const pt_br = {
       "Solicitação de consentimento enviada a todos os membros",
     fam_consent_send_failed:
       "Não foi possível enviar a solicitação de consentimento",
+    fam_consent_banner:
+      "Alterações do administrador da família aguardam sua aprovação: {{count}}",
     fam_consent_member_title: "Solicitações de consentimento do administrador",
     fam_consent_member_from: "Solicitado por {{name}}",
     fam_consent_member_accept: "Aceitar",

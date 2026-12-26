@@ -20,6 +20,7 @@
 //
 import { QueueListIcon } from "@heroicons/react/24/solid";
 import { FamilyInvitationBanner } from "@/components/family/family_invitation_banner";
+import { PlanChangeBanner } from "@/components/family/plan_change_banner";
 import { HeldViewContext } from "@/components/email/inbox/held_view_context";
 import type { SettingsSection } from "@/components/settings/settings_content";
 import type { ComponentProps } from "react";
@@ -495,6 +496,7 @@ export default function IndexPage() {
             <NotificationBanner />
           )}
           {!state.is_settings_route && <ExternalAccountHealthBanner />}
+          <PlanChangeBanner is_suppressed={state.is_settings_route} />
           <GuardRescueTopBanner />
           <SurveyBanner on_visibility_change={set_is_survey_visible} />
           <FoundUsPrompt
