@@ -294,9 +294,35 @@ describe("EmailList windowing", () => {
     expect(rendered_ids()).toContain("m800");
   });
 
+  it("keeps the clicked message in view when keyboard focus still points to an older row", () => {
+    const emails = many(1000);
+
+    render_windowed(emails, { focused_email_id: "m20" });
+    scroll_to(600 * ESTIMATE);
+    render_windowed(emails, {
+      focused_email_id: "m20",
+      selected_email_id: "m602",
+    });
+
+    expect(scroller.scrollTop).toBe(600 * ESTIMATE);
+    expect(rendered_ids()).toContain("m602");
+  });
+
   it("scrolls to a keyboard-focused row that is not rendered", () => {
     render_windowed(many(1000));
     render_windowed(many(1000), { focused_email_id: "m500" });
+
+    expect(rendered_ids()).toContain("m500");
+  });
+
+  it("follows a new keyboard focus while the same message stays open", () => {
+    const emails = many(1000);
+
+    render_windowed(emails, { selected_email_id: "m20" });
+    render_windowed(emails, {
+      selected_email_id: "m20",
+      focused_email_id: "m500",
+    });
 
     expect(rendered_ids()).toContain("m500");
   });

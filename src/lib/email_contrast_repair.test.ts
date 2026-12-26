@@ -753,6 +753,26 @@ describe("repair_email_contrast in dark mode newsletters", () => {
     expect(contrast_ratio(repaired, CARD)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("uses white for plain conversation text without recoloring links or author surfaces", () => {
+    const doc = build_document();
+    doc.body.innerHTML =
+      '<p id="message" data-color="rgb(152, 152, 152)">message</p>' +
+      '<a id="link" href="https://example.org" data-color="rgb(153, 195, 255)">link</a>' +
+      '<p id="card" data-color="rgb(0, 0, 0)" data-bg="rgb(255, 255, 255)">card</p>';
+
+    repair_email_contrast(doc, {
+      surface: CARD,
+      plain_body: true,
+      view: fake_view(),
+    });
+
+    expect(doc.getElementById("message")!.style.getPropertyValue("color")).toBe(
+      "#ffffff",
+    );
+    expect(doc.getElementById("link")!.style.color).toBe("");
+    expect(doc.getElementById("card")!.style.color).toBe("");
+  });
+
   it("keeps the order of a grey hierarchy instead of flattening it", () => {
     const doc = build_document();
 

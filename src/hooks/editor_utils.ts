@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { inline_image_file } from "@/lib/compose_image_drag";
 import type {
   ImageResizeHandle,
   ImageSizePreset,
@@ -461,12 +462,58 @@ export function strip_editor_fillers(html: string): string {
   return html.replace(/\u200B/g, "");
 }
 
+function body_has_pasted_text(body: HTMLElement): boolean {
+  return !!body.textContent?.replace(/\u00A0/g, " ").trim();
+}
+
 export function pasted_html_has_text(html: string): boolean {
-  if (!html) return false;
+  return (
+    !!html &&
+    body_has_pasted_text(
+      new DOMParser().parseFromString(html, "text/html").body,
+    )
+  );
+}
 
-  const doc = new DOMParser().parseFromString(html, "text/html");
+export function clipboard_image_file(
+  clipboard: DataTransfer,
+  html: string,
+): File | null {
+  const body = html
+    ? new DOMParser().parseFromString(html, "text/html").body
+    : null;
 
-  return !!doc.body.textContent?.replace(/\u00A0/g, " ").trim();
+  if (body && body_has_pasted_text(body)) return null;
+
+  for (const item of Array.from(clipboard.items ?? [])) {
+    if (!item.type.startsWith("image/") || item.type === "image/svg+xml")
+      continue;
+    const file = item.getAsFile();
+
+    if (file) return file;
+  }
+
+  const file = Array.from(clipboard.files ?? []).find(
+    (candidate) =>
+      candidate.type.startsWith("image/") && candidate.type !== "image/svg+xml",
+  );
+
+  if (file) return file;
+
+  const images = body?.querySelectorAll("img");
+
+  if (images?.length !== 1) return null;
+  const src = images[0].getAttribute("src") ?? "";
+
+  if (
+    !src.startsWith("data:image/") ||
+    src.length * 0.75 <= MAX_PASTE_IMAGE_SIZE
+  )
+    return null;
+
+  images[0].removeAttribute("data-filename");
+
+  return inline_image_file(images[0]);
 }
 
 export function caret_range_from_point(x: number, y: number): Range | null {

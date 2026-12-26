@@ -29,6 +29,7 @@ import { act, useReducer, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { InlineReplyComposer } from "./inline_reply_composer";
+import { should_arm_outside_close } from "./hooks/use_popup_outside_close";
 
 import { recipients_reducer } from "@/components/compose/compose_shared_core";
 import { merge_pending_recipients } from "@/components/modals/hooks/use_forward_modal/helpers";
@@ -206,6 +207,36 @@ describe("inline forward composer cc and bcc", () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+  });
+
+  it("moves the full-screen composer outside the split pane and returns it on exit", () => {
+    render_forward();
+    const toggle = (title: string) => {
+      const button = document.querySelector<HTMLButtonElement>(
+        `[title="mail.${title}_fullscreen"]`,
+      );
+      expect(button).not.toBeNull();
+      act(() => button!.click());
+    };
+
+    toggle("enter");
+    const composer = document.querySelector("[data-inline-reply-composer]");
+    expect(composer?.parentElement).toBe(document.body);
+    const press = new MouseEvent("pointerdown", { bubbles: true });
+    let should_close = true;
+    document.addEventListener(
+      "pointerdown",
+      (event) => {
+        should_close = should_arm_outside_close(event, container);
+      },
+      { once: true },
+    );
+    composer!.querySelector('[data-testid="send"]')!.dispatchEvent(press);
+    expect(should_close).toBe(false);
+    expect(container.querySelector("[data-compose-root]")).toBeNull();
+
+    toggle("exit");
+    expect(container.querySelector("[data-compose-root]")).not.toBeNull();
   });
 
   it("offers cc and bcc toggles on the to field", () => {

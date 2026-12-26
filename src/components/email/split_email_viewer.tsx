@@ -508,17 +508,13 @@ export function SplitEmailViewer({
     );
   }
 
-  const email = viewer.email!;
+  const email = viewer.is_content_current ? viewer.email : null;
   const header_email = email
     ? displayed_header(email, viewer.thread_messages)
     : email;
 
   const show_content_skeleton =
-    (!content_ready ||
-      viewer.is_loading ||
-      !viewer.email ||
-      !viewer.is_content_current) &&
-    !viewer.error;
+    (!content_ready || viewer.is_loading || !email) && !viewer.error;
 
   const viewer_content = (
     <div className="flex flex-col h-full bg-surf-primary" data-reading-pane="">
@@ -622,9 +618,7 @@ export function SplitEmailViewer({
       <div className="relative flex-1 min-h-0">
         {show_content_skeleton && (
           <EmailOpenSkeleton
-            is_message_shown={
-              !!email && !viewer.is_loading && viewer.is_content_current
-            }
+            is_message_shown={!!email && !viewer.is_loading}
             variant="split"
           />
         )}
@@ -632,7 +626,7 @@ export function SplitEmailViewer({
           className="isolate h-full overflow-y-auto"
           style={{ scrollbarGutter: "stable both-edges" }}
         >
-          {email && (
+          {email && header_email && (
             <div className="w-full py-2 @md:py-3">
               <div className="px-3 @md:px-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 mb-3">
                 <h1 className="text-lg @md:text-xl @2xl:text-2xl font-bold leading-[1.3] text-txt-primary break-words">

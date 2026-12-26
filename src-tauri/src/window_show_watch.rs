@@ -22,7 +22,8 @@ use tauri::{AppHandle, Manager, WebviewWindow};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    RegisterWindowMessageW, ShowWindow, SW_HIDE, WINDOWPOS, WM_NCDESTROY,
+    RegisterWindowMessageW, ShowWindow, SWP_NOACTIVATE, SWP_SHOWWINDOW, SW_HIDE, WINDOWPOS,
+    WM_NCDESTROY, WM_WINDOWPOSCHANGED, WM_WINDOWPOSCHANGING,
 };
 
 use crate::boot_guard;
@@ -49,6 +50,12 @@ unsafe fn position_flags(lparam: LPARAM) -> u32 {
         0
     } else {
         (*position).flags.0
+    }
+}
+
+fn suppress_unrequested_show(position: &mut WINDOWPOS, hidden_start: bool) {
+    if hidden_start && position.flags.0 & SWP_SHOWWINDOW.0 != 0 {
+        position.flags.0 = (position.flags.0 & !SWP_SHOWWINDOW.0) | SWP_NOACTIVATE.0;
     }
 }
 
@@ -80,7 +87,13 @@ unsafe extern "system" fn on_message(
     if message == WM_NCDESTROY {
         let _ = RemoveWindowSubclass(hwnd, Some(on_message), SUBCLASS_ID);
         drop(Box::from_raw(data as *mut AppHandle));
-    } else if became_visible(message, position_flags(lparam)) {
+    } else if message == WM_WINDOWPOSCHANGING {
+        if let Some(position) = (lparam.0 as *mut WINDOWPOS).as_mut() {
+            let app = &*(data as *const AppHandle);
+            let state = app.state::<boot_guard::BootState>();
+            suppress_unrequested_show(position, state.show_was_unrequested());
+        }
+    } else if message == WM_WINDOWPOSCHANGED && became_visible(message, position_flags(lparam)) {
         let app = (*(data as *const AppHandle)).clone();
         let handle = app.clone();
         let _ = app.run_on_main_thread(move || handle_shown(&handle));
@@ -167,6 +180,28 @@ mod tests {
             unsafe { position_flags(lparam) }
         ));
         assert_eq!(unsafe { position_flags(LPARAM(0)) }, 0);
+    }
+
+    #[test]
+    fn prevents_an_unrequested_show_before_the_window_becomes_visible() {
+        use windows::Win32::UI::WindowsAndMessaging::{SWP_NOMOVE, SWP_NOSIZE};
+
+        let mut position = WINDOWPOS::default();
+        position.flags = SWP_SHOWWINDOW | SWP_NOMOVE | SWP_NOSIZE;
+        suppress_unrequested_show(&mut position, true);
+        assert_eq!(position.flags, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
+    }
+
+    #[test]
+    fn leaves_requested_shows_and_hidden_resizes_untouched() {
+        let mut position = WINDOWPOS::default();
+        position.flags = SWP_SHOWWINDOW;
+        suppress_unrequested_show(&mut position, false);
+        assert_eq!(position.flags, SWP_SHOWWINDOW);
+
+        position.flags = Default::default();
+        suppress_unrequested_show(&mut position, true);
+        assert_eq!(position.flags.0, 0);
     }
 
     #[test]

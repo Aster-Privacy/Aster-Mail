@@ -814,14 +814,21 @@ export function EmailList({
   };
   const entries_ref = useRef(entries);
   const reveal_ref = useRef(desktop_window.reveal);
+  const previous_selection = useRef<string | null>(null);
 
   entries_ref.current = entries;
   reveal_ref.current = desktop_window.reveal;
 
   useEffect(() => {
-    if (!desktop_window.windowing) return;
+    const opening = selected_email_id !== previous_selection.current;
 
-    for (const id of [focused_email_id, selected_email_id]) {
+    previous_selection.current = selected_email_id ?? null;
+    if (!desktop_window.windowing) return;
+    const targets = opening
+      ? [selected_email_id, focused_email_id]
+      : [focused_email_id, selected_email_id];
+
+    for (const id of targets) {
       if (!id) continue;
       const index = entries_ref.current.findIndex(
         (entry) => entry.email?.id === id,

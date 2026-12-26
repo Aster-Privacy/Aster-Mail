@@ -55,7 +55,7 @@ import {
   plain_text_to_editor_html,
   strip_editor_fillers,
   editor_plain_text,
-  pasted_html_has_text,
+  clipboard_image_file,
   caret_range_from_point,
   place_caret,
   escape_html,
@@ -360,141 +360,130 @@ export function use_editor({
         return;
       }
 
-      const items = e.clipboardData.items;
       const html_data = e.clipboardData.getData("text/html");
-      const prefer_html = pasted_html_has_text(html_data);
+      const file = clipboard_image_file(e.clipboardData, html_data);
 
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
+      if (file) {
+        const paste_selection = window.getSelection();
+        const paste_range =
+          paste_selection &&
+          paste_selection.rangeCount > 0 &&
+          editor.contains(paste_selection.anchorNode)
+            ? paste_selection.getRangeAt(0).cloneRange()
+            : null;
+        let inserted = file;
+        const reader = new FileReader();
 
-        if (prefer_html) break;
+        reader.onerror = () => {
+          show_toast(t("common.valid_image_error"), "error");
+        };
+        reader.onload = async () => {
+          try {
+            let data_url = reader.result as string;
+            const arr_buf = Uint8Array.from(
+              atob(data_url.split(",")[1] || ""),
+              (c) => c.charCodeAt(0),
+            ).buffer;
 
-        if (item.type.startsWith("image/") && item.type !== "image/svg+xml") {
-          const file = item.getAsFile();
-
-          if (!file) continue;
-
-          const paste_selection = window.getSelection();
-          const paste_range =
-            paste_selection &&
-            paste_selection.rangeCount > 0 &&
-            editor.contains(paste_selection.anchorNode)
-              ? paste_selection.getRangeAt(0).cloneRange()
-              : null;
-          let inserted = file;
-          const reader = new FileReader();
-
-          reader.onerror = () => {
-            show_toast(t("common.valid_image_error"), "error");
-          };
-          reader.onload = async () => {
-            try {
-              let data_url = reader.result as string;
-              const arr_buf = Uint8Array.from(
-                atob(data_url.split(",")[1] || ""),
-                (c) => c.charCodeAt(0),
-              ).buffer;
-
-              if (!validate_image_magic_bytes(arr_buf, inserted.type)) {
-                show_toast(t("common.valid_image_error"), "error");
-
-                return;
-              }
-
-              if (strip_exif_on_compose) {
-                const cleaned = await strip_image_metadata_data_url(data_url);
-
-                data_url = cleaned.data_url;
-                if (!cleaned.stripped) {
-                  show_toast(
-                    t("common.metadata_not_removed", { names: inserted.name }),
-                    "warning",
-                    5000,
-                  );
-                }
-              }
-
-              const escaped_name = inserted.name
-                .replace(/&/g, "&amp;")
-                .replace(/"/g, "&quot;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;");
-
-              if (!editor.isConnected || editor_ref.current !== editor) return;
-
-              const image_html = `<div><img src="${data_url}" data-filename="${escaped_name}" draggable="true" style="max-width: 100%; height: auto; display: block; margin: 8px 0;" /></div><div><br></div>`;
-              const selection = window.getSelection();
-
-              if (
-                selection &&
-                paste_range &&
-                editor.contains(paste_range.startContainer)
-              ) {
-                const current_range =
-                  selection.rangeCount > 0 &&
-                  editor.contains(selection.anchorNode)
-                    ? selection.getRangeAt(0).cloneRange()
-                    : null;
-                const caret_moved =
-                  current_range !== null &&
-                  (current_range.compareBoundaryPoints(
-                    Range.START_TO_START,
-                    paste_range,
-                  ) !== 0 ||
-                    current_range.compareBoundaryPoints(
-                      Range.END_TO_END,
-                      paste_range,
-                    ) !== 0);
-
-                selection.removeAllRanges();
-                selection.addRange(paste_range);
-                document.execCommand("insertHTML", false, image_html);
-                if (caret_moved && current_range) {
-                  selection.removeAllRanges();
-                  selection.addRange(current_range);
-                }
-              } else {
-                editor.insertAdjacentHTML("beforeend", image_html);
-              }
-              handle_input();
-            } catch {
+            if (!validate_image_magic_bytes(arr_buf, inserted.type)) {
               show_toast(t("common.valid_image_error"), "error");
-            }
-          };
-          const room = Math.min(MAX_PASTE_IMAGE_SIZE, inline_image_room());
-          const keep_out_of_body = () => {
-            if (on_files_drop) {
-              on_files_drop([file]);
 
               return;
             }
-            show_toast(
-              file.size > MAX_PASTE_IMAGE_SIZE
-                ? t("common.image_size_error")
-                : describe_would_exceed_total(t, file.name),
-              "error",
-            );
-          };
 
-          if (file.size <= room) {
-            reader.readAsDataURL(file);
+            if (strip_exif_on_compose) {
+              const cleaned = await strip_image_metadata_data_url(data_url);
+
+              data_url = cleaned.data_url;
+              if (!cleaned.stripped) {
+                show_toast(
+                  t("common.metadata_not_removed", { names: inserted.name }),
+                  "warning",
+                  5000,
+                );
+              }
+            }
+
+            const escaped_name = inserted.name
+              .replace(/&/g, "&amp;")
+              .replace(/"/g, "&quot;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;");
+
+            if (!editor.isConnected || editor_ref.current !== editor) return;
+
+            const image_html = `<div><img src="${data_url}" data-filename="${escaped_name}" draggable="true" style="max-width: 100%; height: auto; display: block; margin: 8px 0;" /></div><div><br></div>`;
+            const selection = window.getSelection();
+
+            if (
+              selection &&
+              paste_range &&
+              editor.contains(paste_range.startContainer)
+            ) {
+              const current_range =
+                selection.rangeCount > 0 &&
+                editor.contains(selection.anchorNode)
+                  ? selection.getRangeAt(0).cloneRange()
+                  : null;
+              const caret_moved =
+                current_range !== null &&
+                (current_range.compareBoundaryPoints(
+                  Range.START_TO_START,
+                  paste_range,
+                ) !== 0 ||
+                  current_range.compareBoundaryPoints(
+                    Range.END_TO_END,
+                    paste_range,
+                  ) !== 0);
+
+              selection.removeAllRanges();
+              selection.addRange(paste_range);
+              document.execCommand("insertHTML", false, image_html);
+              if (caret_moved && current_range) {
+                selection.removeAllRanges();
+                selection.addRange(current_range);
+              }
+            } else {
+              editor.insertAdjacentHTML("beforeend", image_html);
+            }
+            handle_input();
+          } catch {
+            show_toast(t("common.valid_image_error"), "error");
+          }
+        };
+        const room = Math.min(MAX_PASTE_IMAGE_SIZE, inline_image_room());
+        const keep_out_of_body = () => {
+          if (on_files_drop) {
+            on_files_drop([file]);
 
             return;
           }
+          show_toast(
+            file.size > MAX_PASTE_IMAGE_SIZE
+              ? t("common.image_size_error")
+              : describe_would_exceed_total(t, file.name),
+            "error",
+          );
+        };
 
-          void fit_image_for_inline(file, room).then((fitted) => {
-            if (!editor.isConnected || editor_ref.current !== editor) return;
-            if (!fitted) {
-              keep_out_of_body();
-
-              return;
-            }
-            inserted = fitted;
-            reader.readAsDataURL(fitted);
-          });
+        if (file.size <= room) {
+          reader.readAsDataURL(file);
 
           return;
         }
+
+        void fit_image_for_inline(file, room).then((fitted) => {
+          if (!editor.isConnected || editor_ref.current !== editor) return;
+          if (!fitted) {
+            keep_out_of_body();
+
+            return;
+          }
+          inserted = fitted;
+          reader.readAsDataURL(fitted);
+        });
+
+        return;
       }
 
       if (html_data) {

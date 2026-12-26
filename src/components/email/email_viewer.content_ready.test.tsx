@@ -222,11 +222,15 @@ const { set_cached_iframe_height } =
 const VIEWERS = [
   {
     name: "split",
-    render: () => <SplitEmailViewer email_id={EMAIL_ID} on_close={() => {}} />,
+    render: (id = EMAIL_ID) => (
+      <SplitEmailViewer email_id={id} on_close={() => {}} />
+    ),
   },
   {
     name: "full",
-    render: () => <FullEmailViewer email_id={EMAIL_ID} on_back={() => {}} />,
+    render: (id = EMAIL_ID) => (
+      <FullEmailViewer email_id={id} on_back={() => {}} />
+    ),
   },
 ];
 
@@ -255,6 +259,7 @@ describe.each(VIEWERS)("$name viewer loading skeleton", ({ render }) => {
     reveal_gate.hold = false;
     reveal_gate.held = [];
     viewer.is_loading = true;
+    viewer.is_content_current = true;
     ready_events = [];
     window.addEventListener("astermail:iframe-ready", on_ready);
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
@@ -288,6 +293,18 @@ describe.each(VIEWERS)("$name viewer loading skeleton", ({ render }) => {
     window.removeEventListener("astermail:iframe-ready", on_ready);
     vi.restoreAllMocks();
     vi.useRealTimers();
+  });
+
+  it("removes the previous subject and body while the next message loads", () => {
+    show_body();
+    expect(body_frame()?.srcdoc).toContain("Hello");
+
+    viewer.is_content_current = false;
+    act(() => root.render(render("email-2")));
+
+    expect(skeleton()).not.toBeNull();
+    expect(body_frame()).toBeNull();
+    expect(container.textContent).not.toContain(viewer.email.subject);
   });
 
   it("drops the skeleton on the ready event when the height cache fills after the viewer opened", () => {
