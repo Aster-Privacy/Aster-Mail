@@ -922,7 +922,7 @@ export function PdfPreviewModal({
       const cached = decrypted_ref.current;
 
       if (cached) {
-        download_decrypted_attachment(
+        await download_decrypted_attachment(
           cached.data,
           cached.filename,
           cached.content_type,
@@ -955,7 +955,7 @@ export function PdfPreviewModal({
         content_type: meta.content_type,
       };
 
-      download_decrypted_attachment(data, meta.filename, meta.content_type);
+      await download_decrypted_attachment(data, meta.filename, meta.content_type);
     } catch (caught) {
       ignore_error(
         "components/email/pdf_preview_modal:handle_download",

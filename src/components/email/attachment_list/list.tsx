@@ -836,7 +836,7 @@ function ServerAttachmentList({
           meta.data_version,
         );
 
-        download_decrypted_attachment(data, meta.filename, meta.content_type);
+        await download_decrypted_attachment(data, meta.filename, meta.content_type);
         note_attachment_opened(account_id_ref.current, att.id);
       } catch (error) {
         if (import.meta.env.DEV) console.error(error);
