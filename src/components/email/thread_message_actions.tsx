@@ -69,6 +69,7 @@ interface ThreadMessageActionsProps {
   on_reply_all?: (message: DecryptedThreadMessage) => void;
   on_forward?: (message: DecryptedThreadMessage) => void;
   thread_token?: string;
+  reactions_only?: boolean;
 }
 
 export function ThreadMessageActions({
@@ -77,6 +78,7 @@ export function ThreadMessageActions({
   on_reply_all,
   on_forward,
   thread_token,
+  reactions_only = false,
 }: ThreadMessageActionsProps): React.ReactElement | null {
   const { t } = use_i18n();
   const { preferences } = use_preferences();
@@ -119,13 +121,14 @@ export function ThreadMessageActions({
   const show_react_button =
     can_react || (restriction !== "disabled" && restriction !== "own_message");
   const show_reply_buttons = preferences.show_reply_buttons !== false;
-  const show_action_row = show_reply_buttons || show_react_button;
+  const show_action_row =
+    !reactions_only && (show_reply_buttons || show_react_button);
 
   useEffect(() => {
-    if (!can_react) return;
+    if (!can_react || reactions_only) return;
 
     return preload_when_idle(preload_emoji_picker);
-  }, [can_react]);
+  }, [can_react, reactions_only]);
 
   function send_reaction_emoji(emoji: string): void {
     if (block_if_sending_limited()) return;

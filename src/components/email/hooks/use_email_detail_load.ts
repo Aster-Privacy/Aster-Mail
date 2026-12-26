@@ -41,6 +41,7 @@ import {
 import {
   fetch_and_decrypt_thread_messages,
   fetch_and_decrypt_virtual_group,
+  resolve_reaction_emojis,
 } from "@/services/thread_service";
 import { update_item_metadata } from "@/services/crypto/mail_metadata";
 import {
@@ -1312,6 +1313,24 @@ export function use_email_detail_load() {
         } else {
           set_thread_messages((prev) =>
             keep_readable_bodies(prev, [single_message]),
+          );
+        }
+
+        if (single_message.reactions?.length) {
+          const reacted_message = { ...single_message };
+
+          void resolve_reaction_emojis([reacted_message], user?.email).then(
+            () => {
+              if (is_stale()) return;
+              set_thread_messages((prev) =>
+                prev.map((message) =>
+                  message.id === reacted_message.id &&
+                  message.reactions === single_message.reactions
+                    ? { ...message, reactions: reacted_message.reactions }
+                    : message,
+                ),
+              );
+            },
           );
         }
 
