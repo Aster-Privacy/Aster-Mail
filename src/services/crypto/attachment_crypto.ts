@@ -56,6 +56,7 @@ import {
 
 import { effective_content_type } from "@/lib/image_content_type";
 import { trigger_download } from "@/utils/download_blob";
+import { save_mac_attachment } from "@/native/desktop_download_folder";
 import {
   attachment_keys_version,
   get_attachment_key,
@@ -1068,10 +1069,11 @@ async function decrypt_listed_attachment_data(
   return plaintext;
 }
 
-export function download_decrypted_attachment(
+export async function download_decrypted_attachment(
   data: ArrayBuffer,
   filename: string,
   content_type: string,
-): void {
+): Promise<void> {
+  if (await save_mac_attachment(data, filename)) return;
   trigger_download(new Blob([data], { type: content_type }), filename);
 }

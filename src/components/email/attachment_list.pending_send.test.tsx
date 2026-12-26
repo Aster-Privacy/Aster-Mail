@@ -39,7 +39,7 @@ vi.mock("@/services/crypto/attachment_crypto", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/attachment_crypto")
   >()),
-  download_decrypted_attachment: (...args: unknown[]) => download_mock(...args),
+  download_decrypted_attachment: async (...args: unknown[]) => download_mock(...args),
 }));
 
 vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));

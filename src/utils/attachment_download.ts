@@ -109,7 +109,7 @@ export async function download_attachment_by_id(
     meta.data_version,
   );
 
-  download_decrypted_attachment(data, meta.filename, meta.content_type);
+  await download_decrypted_attachment(data, meta.filename, meta.content_type);
 
   return {
     is_unverified: is_unverified_attachment(attachment, envelope_source),

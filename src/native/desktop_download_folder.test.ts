@@ -65,6 +65,33 @@ describe("desktop download folder", () => {
     expect(invoke_mock).not.toHaveBeenCalled();
   });
 
+  it("sends bytes and a safe Unicode name only for an available Mac folder", async () => {
+    mark_desktop();
+    const platform = vi.spyOn(await import("@/lib/utils"), "detect_platform");
+    const bytes = new Uint8Array([0, 255]).buffer;
+    try {
+      const folder = await import("@/native/desktop_download_folder");
+      platform.mockReturnValue("mac");
+      invoke_mock.mockResolvedValueOnce(NATIVE_STATUS).mockResolvedValueOnce(true);
+      expect(await folder.save_mac_attachment(bytes, "../résumé.pdf")).toBe(true);
+      expect(invoke_mock).toHaveBeenLastCalledWith("save_mac_attachment", bytes, {
+        headers: {
+          "x-aster-filename": btoa(
+            String.fromCharCode(...new TextEncoder().encode("__résumé.pdf")),
+          ),
+        },
+      });
+      invoke_mock.mockReset().mockResolvedValue({ ...NATIVE_STATUS, custom_available: false });
+      expect(await folder.save_mac_attachment(bytes, "report.pdf")).toBe(false);
+      expect(invoke_mock).toHaveBeenCalledTimes(1);
+      platform.mockReturnValue("windows");
+      expect(await folder.save_mac_attachment(bytes, "report.pdf")).toBe(false);
+      expect(invoke_mock).toHaveBeenCalledTimes(1);
+    } finally {
+      platform.mockRestore();
+    }
+  });
+
   it("reads the native status on desktop", async () => {
     mark_desktop();
     invoke_mock.mockResolvedValue(NATIVE_STATUS);
