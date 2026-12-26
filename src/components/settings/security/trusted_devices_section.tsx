@@ -32,6 +32,11 @@ import {
 } from "@/services/api/trusted_devices";
 import { show_toast } from "@/components/toast/simple_toast";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
+import {
+  peek_view_cache,
+  use_cached_view,
+  use_remember_view,
+} from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { format_date_short, format_timestamp_smart } from "@/utils/date_format";
@@ -62,9 +67,15 @@ function format_expiry(iso: string): string {
 
 export function TrustedDevicesSection() {
   const { t } = use_i18n();
-  const [devices, set_devices] = useState<TrustedDeviceItem[]>([]);
-  const [is_loading, set_is_loading] = useState(true);
+  const cached_devices =
+    use_cached_view<TrustedDeviceItem[]>("trusted_devices");
+  const [devices, set_devices] = useState<TrustedDeviceItem[]>(
+    () => cached_devices ?? [],
+  );
+  const [is_loading, set_is_loading] = useState(!cached_devices);
   const [error, set_error] = useState<string | null>(null);
+
+  use_remember_view("trusted_devices", devices, !is_loading && !error);
   const [busy_id, set_busy_id] = useState<string | null>(null);
   const [revoke_all_busy, set_revoke_all_busy] = useState(false);
   const [confirm_revoke_id, set_confirm_revoke_id] = useState<string | null>(
@@ -73,7 +84,7 @@ export function TrustedDevicesSection() {
   const [confirm_revoke_all, set_confirm_revoke_all] = useState(false);
 
   const load = useCallback(async () => {
-    set_is_loading(true);
+    set_is_loading(peek_view_cache("trusted_devices") === undefined);
     set_error(null);
     const res = await list_trusted_devices();
 

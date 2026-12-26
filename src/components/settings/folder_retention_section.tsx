@@ -47,6 +47,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  peek_view_cache,
+  use_cached_view,
+  use_remember_view,
+} from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_folders } from "@/hooks/use_folders";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -103,15 +108,19 @@ export function use_folder_retention(): UseFolderRetention {
     plan_load_failed ||
     (limits?.limits["has_folder_retention"]?.limit ?? 0) >= 1;
 
-  const [policies, set_policies] = React.useState<RetentionPolicy[]>([]);
-  const [loading, set_loading] = React.useState(true);
+  const cached_policies =
+    use_cached_view<RetentionPolicy[]>("folder_retention");
+  const [policies, set_policies] = React.useState<RetentionPolicy[]>(
+    () => cached_policies ?? [],
+  );
+  const [loading, set_loading] = React.useState(!cached_policies);
   const [load_failed, set_load_failed] = React.useState(false);
   const [editor_open, set_editor_open] = React.useState(false);
   const [editing, set_editing] = React.useState<RetentionPolicy | null>(null);
   const [show_upgrade, set_show_upgrade] = React.useState(false);
 
   const load = React.useCallback(async () => {
-    set_loading(true);
+    set_loading(peek_view_cache("folder_retention") === undefined);
     const res = await list_retention_policies();
 
     if (res.data) {
@@ -123,6 +132,8 @@ export function use_folder_retention(): UseFolderRetention {
     }
     set_loading(false);
   }, [t]);
+
+  use_remember_view("folder_retention", policies, !loading && !load_failed);
 
   React.useEffect(() => {
     load();

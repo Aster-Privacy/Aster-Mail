@@ -47,6 +47,7 @@ import { ForwardingRuleSummary } from "./forwarding_rule_summary";
 import { use_forwarding_rule_save } from "./hooks/use_forwarding_rule_save";
 import { use_forwarding_rule_switch } from "./hooks/use_forwarding_rule_switch";
 
+import { use_cached_view, use_remember_view } from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { stored_scope } from "@/lib/mail_rules/forwarding_filter";
 import { use_shift_range_select } from "@/lib/use_shift_range_select";
@@ -81,10 +82,17 @@ import { SearchField } from "@/components/ui/search_field";
 export function AutoForwardSection() {
   const { t } = use_i18n();
   const { is_feature_locked } = use_plan_limits();
-  const [rules, set_rules] = useState<ForwardingRuleResponse[]>([]);
+  const cached_rules =
+    use_cached_view<ForwardingRuleResponse[]>("forwarding_rules");
+  const [rules, set_rules] = useState<ForwardingRuleResponse[]>(
+    () => cached_rules ?? [],
+  );
   const [selected_ids, set_selected_ids] = useState<Set<string>>(new Set());
-  const [is_loading, set_is_loading] = useState(true);
+  const [is_loading, set_is_loading] = useState(!cached_rules);
   const [load_failed, set_load_failed] = useState(false);
+
+  use_remember_view("forwarding_rules", rules, !is_loading && !load_failed);
+
   const [is_deleting, set_is_deleting] = useState(false);
   const [search_query, set_search_query] = useState("");
   const [confirm_delete_rule, set_confirm_delete_rule] =

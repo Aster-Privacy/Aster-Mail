@@ -27,6 +27,8 @@ import {
   useState,
 } from "react";
 
+import { use_cached_view, use_remember_view } from "@/lib/view_cache";
+
 export type SettingsPanelName =
   | "auto_forward"
   | "blocked"
@@ -74,9 +76,16 @@ export function SettingsCacheProvider({
 }: {
   children: React.ReactNode;
 }) {
+  const cached_store =
+    use_cached_view<Map<SettingsPanelName, SettingsPanelEntry>>(
+      "settings_panels",
+    );
   const store_ref = useRef<Map<SettingsPanelName, SettingsPanelEntry>>(
-    new Map(),
+    cached_store ?? new Map(),
   );
+
+  use_remember_view("settings_panels", store_ref.current, true);
+
   const listeners_ref = useRef<Set<() => void>>(new Set());
   const [, set_version] = useState(0);
 

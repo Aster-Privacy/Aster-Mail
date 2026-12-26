@@ -27,6 +27,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { use_mobile_contacts_state } from "./use_mobile_contacts_state";
 
 import * as contacts_api from "@/services/api/contacts";
+import { set_view_cache_owner } from "@/lib/view_cache";
 
 function make_contact(
   id: string,
@@ -126,5 +127,50 @@ describe("mobile contacts sorting", () => {
     );
 
     expect(by_letter["#"]).toEqual(["adam", "zoe"]);
+  });
+});
+
+describe("mobile contacts reopening", () => {
+  afterEach(() => {
+    set_view_cache_owner(null);
+    vi.restoreAllMocks();
+  });
+
+  it("shows the last loaded contacts while it refreshes", async () => {
+    set_view_cache_owner("account");
+    const list = vi
+      .spyOn(contacts_api, "list_all_contacts")
+      .mockResolvedValue({ data: [] } as never);
+
+    vi.spyOn(contacts_api, "decrypt_contacts").mockResolvedValue(
+      contacts as never,
+    );
+    let latest = { letters: 0, is_loading: true };
+
+    function Probe() {
+      const state = use_mobile_contacts_state(() => {});
+
+      latest = {
+        letters: state.grouped.length,
+        is_loading: state.is_loading,
+      };
+
+      return null;
+    }
+
+    const first = createRoot(document.createElement("div"));
+
+    await act(async () => first.render(<Probe />));
+    const loaded = latest;
+
+    await act(async () => first.unmount());
+    list.mockReturnValue(new Promise(() => {}) as never);
+    const second = createRoot(document.createElement("div"));
+
+    await act(async () => second.render(<Probe />));
+
+    expect(loaded.is_loading).toBe(false);
+    expect(latest).toEqual(loaded);
+    await act(async () => second.unmount());
   });
 });

@@ -45,6 +45,7 @@ import {
 } from "@heroicons/react/20/solid";
 import { PillButton, Skeleton, format_shortcut_modifier } from "@aster/ui";
 
+import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import { use_i18n } from "@/lib/i18n/context";
 import { is_mac_platform } from "@/lib/utils";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -385,6 +386,7 @@ function AccountSenders({
     screener.senders.length === 0 &&
     (screener.availability === "unknown" || screener.loading) &&
     !screener.load_error;
+  const skeleton_visible = use_delayed_flag(first_load);
 
   if (screener.availability === "unsupported") {
     return (
@@ -405,7 +407,7 @@ function AccountSenders({
   let body: React.ReactNode;
 
   if (first_load) {
-    body = <QueueSkeleton />;
+    body = skeleton_visible ? <QueueSkeleton /> : <div aria-busy="true" />;
   } else if (screener.load_error && screener.senders.length === 0) {
     body = (
       <ListEmptyState

@@ -45,6 +45,7 @@ import { PlusIcon } from "@heroicons/react/16/solid";
 import { Button, Tooltip } from "@aster/ui";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { use_cached_view, use_remember_view } from "@/lib/view_cache";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -123,9 +124,12 @@ export function ContactGroupsPane({
   on_refresh_memberships,
   on_retry_contacts,
 }: ContactGroupsPaneProps) {
-  const [groups, set_groups] = useState<ContactGroup[]>([]);
-  const [is_loading, set_is_loading] = useState(true);
-  const [groups_loaded, set_groups_loaded] = useState(false);
+  const cached_groups = use_cached_view<ContactGroup[]>("contact_groups_pane");
+  const [groups, set_groups] = useState<ContactGroup[]>(
+    () => cached_groups ?? [],
+  );
+  const [is_loading, set_is_loading] = useState(!cached_groups);
+  const [groups_loaded, set_groups_loaded] = useState(!!cached_groups);
   const [load_error, set_load_error] = useState<string | null>(null);
   const [group_to_delete, set_group_to_delete] = useState<ContactGroup | null>(
     null,
@@ -158,6 +162,12 @@ export function ContactGroupsPane({
 
   count_change_ref.current = on_count_change;
   refresh_memberships_ref.current = on_refresh_memberships;
+
+  use_remember_view("contact_groups_pane", groups, groups_loaded);
+
+  useEffect(() => {
+    if (cached_groups) count_change_ref.current(cached_groups.length);
+  }, [cached_groups]);
 
   const load = useCallback(async () => {
     const seq = ++load_seq_ref.current;

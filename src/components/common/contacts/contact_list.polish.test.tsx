@@ -79,6 +79,79 @@ const duplicate_contacts: DecryptedContact[] = [
   { ...base_contacts[0], id: "c_dup" } as DecryptedContact,
 ];
 
+async function render_loading_list(root: Root) {
+  const contacts: DecryptedContact[] = [];
+  const is_loading = true;
+  const overrides = {};
+
+  await act(async () => {
+    root.render(
+      <MemoryRouter>
+        <ContactList
+          alphabetical_index={new Map()}
+          contact_refs={{ current: new Map() }}
+          contacts={contacts}
+          copied_field={null}
+          error={null}
+          filter_by={"all" as never}
+          filter_label=""
+          filtered_contacts={contacts}
+          focused_index={-1}
+          group_filter={null}
+          has_selection={false}
+          is_loading={is_loading}
+          list_container_ref={createRef<HTMLDivElement>() as never}
+          on_add_click={noop}
+          on_add_selected_to_group={noop}
+          on_bulk_create={async () => {}}
+          on_clear_selection={noop}
+          on_compose_email={noop}
+          on_compose_to_recipients={noop}
+          on_compose_to_selected={noop}
+          on_contacts_refresh={noop}
+          on_copy={noop}
+          on_copy_emails={noop}
+          on_delete_forever={noop}
+          on_delete_selected={noop}
+          on_empty_trash={noop}
+          on_export_contacts={noop}
+          on_import_modal_open={noop}
+          on_mobile_menu_toggle={noop}
+          on_print_contacts={noop}
+          on_restore_contact={noop}
+          on_scroll_to_letter={noop}
+          on_set_group_filter={noop}
+          on_set_group_membership={noop}
+          on_toggle_favorite_selected={noop}
+          on_toggle_select={noop}
+          on_toggle_select_all={noop}
+          search_query=""
+          selected_all_favorited={false}
+          selected_contact={null}
+          selected_contacts={[]}
+          selected_ids={new Set()}
+          selection_state={{
+            selected_count: 0,
+            all_selected: false,
+            some_selected: false,
+          }}
+          set_filter_by={noop}
+          set_selected_contact={noop}
+          set_sort_by={noop}
+          set_view_mode={noop}
+          sort_by={"name" as never}
+          sort_label=""
+          t={((key: string) => key) as never}
+          trashed_contacts={[]}
+          upcoming_birthdays_count={upcoming}
+          view_mode={"list" as never}
+          {...overrides}
+        />
+      </MemoryRouter>,
+    );
+  });
+}
+
 describe("contact list page polish", () => {
   let container: HTMLDivElement;
   let root: Root;
@@ -322,5 +395,36 @@ describe("contact list page polish", () => {
       expect(tab.className).toContain("contact_list_tab");
       expect(tab.className).not.toContain("shadow");
     }
+  });
+});
+
+describe("contact trash while loading", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    vi.spyOn(contacts_api, "list_contact_groups").mockResolvedValue({
+      data: { groups: [] },
+    } as never);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+    vi.restoreAllMocks();
+  });
+
+  it("does not report an empty trash before contacts have loaded", async () => {
+    await render_loading_list(root);
+    const trash_tab = Array.from(
+      container.querySelectorAll<HTMLButtonElement>("button[role='tab']"),
+    ).find((tab) => tab.textContent?.includes("mail.trash"));
+
+    await act(async () => trash_tab!.click());
+
+    expect(container.textContent).not.toContain("common.no_contacts_in_trash");
   });
 });

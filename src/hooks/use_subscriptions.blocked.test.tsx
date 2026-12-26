@@ -73,6 +73,8 @@ vi.mock("@/lib/i18n/context", () => ({
 
 import { use_subscriptions } from "./use_subscriptions";
 
+import { set_view_cache_owner } from "@/lib/view_cache";
+
 let latest_senders: string[] = [];
 let latest_is_loading = true;
 
@@ -314,5 +316,34 @@ describe("use_subscriptions with blocked senders", () => {
 
     expect(latest_is_loading).toBe(false);
     expect(latest_senders).toHaveLength(3);
+  });
+});
+
+describe("use_subscriptions reopening", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    set_view_cache_owner("account");
+    mock_load.mockResolvedValue(cache_of("news@example.com"));
+    mock_list_blocked.mockResolvedValue({ data: [] });
+  });
+
+  afterEach(async () => {
+    await act(async () => root?.unmount());
+    container?.remove();
+    set_view_cache_owner(null);
+    vi.useRealTimers();
+  });
+
+  it("shows the last loaded senders before the reload finishes", async () => {
+    await mount();
+    await act(async () => root!.unmount());
+    container!.remove();
+    mock_load.mockReturnValue(new Promise(() => {}));
+    mock_list_blocked.mockReturnValue(new Promise(() => {}));
+
+    await mount();
+
+    expect(latest_senders).toEqual(["news@example.com"]);
+    expect(latest_is_loading).toBe(false);
   });
 });

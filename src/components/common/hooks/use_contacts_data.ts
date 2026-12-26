@@ -46,6 +46,7 @@ import {
   is_contact_trashed,
 } from "@/lib/contact_trash";
 import { contact_index_letter } from "@/lib/contact_index_letter";
+import { use_cached_view, use_remember_view } from "@/lib/view_cache";
 import { use_i18n } from "@/lib/i18n/context";
 import { relation_kind_key } from "@/utils/contact_relations";
 import { use_shift_key_ref } from "@/lib/use_shift_range_select";
@@ -64,9 +65,15 @@ export function use_contacts_data() {
   const { t } = use_i18n();
   const { has_keys } = use_auth();
   const [search_params, set_search_params] = useSearchParams();
-  const [contacts, set_contacts] = useState<DecryptedContact[]>([]);
+  const cached_view = use_cached_view<{
+    contacts: DecryptedContact[];
+    trashed: DecryptedContact[];
+  }>("contacts");
+  const [contacts, set_contacts] = useState<DecryptedContact[]>(
+    () => cached_view?.contacts ?? [],
+  );
   const [trashed_contacts, set_trashed_contacts] = useState<DecryptedContact[]>(
-    [],
+    () => cached_view?.trashed ?? [],
   );
   const [search_query, set_search_query] = useState("");
   const [is_form_open, set_is_form_open] = useState(false);
@@ -77,7 +84,7 @@ export function use_contacts_data() {
   const [contact_to_delete, set_contact_to_delete] =
     useState<DecryptedContact | null>(null);
   const [is_submitting, set_is_submitting] = useState(false);
-  const [is_loading, set_is_loading] = useState(true);
+  const [is_loading, set_is_loading] = useState(!cached_view);
   const [error, set_error] = useState<string | null>(null);
   const [selected_ids, set_selected_ids] = useState<Set<string>>(new Set());
   const [is_bulk_deleting, set_is_bulk_deleting] = useState(false);
@@ -96,6 +103,13 @@ export function use_contacts_data() {
   const search_input_ref = useRef<HTMLInputElement>(null);
   const list_container_ref = useRef<HTMLDivElement>(null);
   const contact_refs = useRef<Map<string, HTMLDivElement>>(new Map());
+
+  const view_snapshot = useMemo(
+    () => ({ contacts, trashed: trashed_contacts }),
+    [contacts, trashed_contacts],
+  );
+
+  use_remember_view("contacts", view_snapshot, !is_loading && !error);
 
   const search_haystacks = useMemo(() => {
     const map = new Map<DecryptedContact, string>();

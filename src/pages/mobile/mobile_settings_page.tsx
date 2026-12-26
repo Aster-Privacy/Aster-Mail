@@ -103,6 +103,7 @@ import { format_bytes } from "@/lib/utils";
 import { StorageMeter } from "@/components/layout/storage_meter";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { Spinner } from "@/components/ui/spinner";
+import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import { use_should_reduce_motion } from "@/provider";
 import { use_mail_stats } from "@/hooks/use_mail_stats";
 import { read_settings_navigation } from "@/lib/settings_links";
@@ -154,6 +155,12 @@ const SECTION_WAIT_INTERVAL_MS = 100;
 const SECTION_WAIT_ATTEMPTS = 40;
 
 function SectionFallback() {
+  const spinner_visible = use_delayed_flag(true);
+
+  if (!spinner_visible) {
+    return <div aria-busy="true" className="min-h-0 w-full flex-1" />;
+  }
+
   return (
     <div className="flex h-full min-h-0 w-full flex-1 items-center justify-center">
       <Spinner className="h-6 w-6 text-txt-tertiary" size="lg" />

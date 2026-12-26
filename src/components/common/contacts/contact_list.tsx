@@ -806,14 +806,18 @@ export function ContactList({
           tab === "trash" ? "" : "hidden",
         )}
       >
-        <ContactTrashPane
-          contacts={trashed_contacts}
-          on_delete_forever={on_delete_forever}
-          on_empty_trash={on_empty_trash}
-          on_restore={on_restore_contact}
-          search_query={search_query}
-          t={t}
-        />
+        {is_loading && trashed_contacts.length === 0 ? (
+          <div aria-busy="true" />
+        ) : (
+          <ContactTrashPane
+            contacts={trashed_contacts}
+            on_delete_forever={on_delete_forever}
+            on_empty_trash={on_empty_trash}
+            on_restore={on_restore_contact}
+            search_query={search_query}
+            t={t}
+          />
+        )}
       </div>
 
       <div
@@ -900,7 +904,8 @@ export function ContactList({
             ) : (
               <div aria-busy="true" />
             )
-          ) : tab === "contacts" && contacts.length === 0 ? (
+          ) : error && contacts.length === 0 ? null : tab === "contacts" &&
+            contacts.length === 0 ? (
             <ListEmptyState
               actions={[
                 {
