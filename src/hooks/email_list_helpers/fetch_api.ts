@@ -55,6 +55,7 @@ import {
   type MailItemsListResponse,
 } from "@/services/api/mail";
 import { type ApiResponse } from "@/services/api/client";
+import { capture_session_owner } from "@/services/crypto/ratchet_session_owner";
 import { decrypt_mail_metadata } from "@/services/crypto/mail_metadata";
 import { type FormatOptions } from "@/utils/date_format";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
@@ -225,6 +226,7 @@ export async function fetch_mail_from_api(
       ? await list_reusing_known_envelopes(page_params, user_email, reused)
       : null) ?? (await list_mail_items(page_params));
 
+  const owner = await capture_session_owner();
   const fetched_at = Date.now();
   const response = await list_page(params);
 
@@ -293,6 +295,7 @@ export async function fetch_mail_from_api(
                 envelope.from?.email || "",
                 item.id,
                 item.created_at,
+                owner,
               );
 
               envelope.body_text = bundle.body;

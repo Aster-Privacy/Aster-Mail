@@ -945,8 +945,12 @@ export async function decrypt_ratchet_message(
   vault: EncryptedVault,
   message_id?: string,
   sent_at?: number,
+  captured_owner?: string | null,
 ): Promise<string | null> {
-  const owner = await capture_session_owner();
+  const owner =
+    captured_owner !== undefined
+      ? captured_owner
+      : await capture_session_owner();
 
   if (has_case_duplicates(Object.keys(envelope.recipients))) {
     return null;

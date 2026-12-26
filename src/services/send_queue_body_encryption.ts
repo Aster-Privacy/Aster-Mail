@@ -560,6 +560,7 @@ export async function encrypt_for_recipients(
   recipients: string[],
   sender_email?: string,
   post_quantum_grant?: PostQuantumGrant,
+  captured_owner?: string | null,
 ): Promise<EncryptionResult> {
   const internal_recipients = recipients.filter(is_internal_recipient);
 
@@ -580,7 +581,10 @@ export async function encrypt_for_recipients(
         }
       : { encrypted_body: ciphertext, is_encrypted: true };
 
-  const owner = await capture_session_owner();
+  const owner =
+    captured_owner !== undefined
+      ? captured_owner
+      : await capture_session_owner();
   let vault = get_vault_from_memory();
 
   if (sender_email && vault) {

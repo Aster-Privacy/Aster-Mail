@@ -81,6 +81,7 @@ import {
   is_quoted_inbound_pgp,
   server_sent_at,
 } from "@/utils/email_crypto";
+import { capture_session_owner } from "@/services/crypto/ratchet_session_owner";
 import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { pgp_body_end_to_end } from "@/services/crypto/internal_sender_authentication";
 import { filter_locked_mail_items } from "@/services/locked_folders";
@@ -136,6 +137,7 @@ interface DecryptedEnvelope {
 async function decrypt_reaction_body(
   mail_item_id: string,
   our_email: string,
+  owner: string | null,
 ): Promise<CachedReaction | null> {
   try {
     const response = await get_mail_item(mail_item_id);
@@ -185,6 +187,7 @@ async function decrypt_reaction_body(
         vault,
         mail_item_id,
         server_sent_at(item.created_at),
+        owner,
       );
 
       if (!decrypted) return null;
@@ -218,8 +221,14 @@ async function decrypt_reaction_body(
 export async function resolve_reaction_emojis(
   messages: DecryptedThreadMessage[],
   our_email?: string,
+  captured_owner?: string | null,
 ): Promise<void> {
   if (!our_email) return;
+
+  const owner =
+    captured_owner !== undefined
+      ? captured_owner
+      : await capture_session_owner();
 
   const unresolved = new Map<string, ReactionSummary>();
 
@@ -237,7 +246,11 @@ export async function resolve_reaction_emojis(
 
   await Promise.all(
     Array.from(unresolved.keys()).map(async (mail_item_id) => {
-      const decrypted = await decrypt_reaction_body(mail_item_id, our_email);
+      const decrypted = await decrypt_reaction_body(
+        mail_item_id,
+        our_email,
+        owner,
+      );
 
       if (decrypted) resolved.set(mail_item_id, decrypted);
     }),
@@ -355,6 +368,7 @@ function unopened_message_fields(
 async function decode_thread_envelope(
   msg: ThreadMessageItem,
   our_email: string | undefined,
+  owner: string | null,
 ): Promise<{
   value: ThreadMessageContent | null;
   cacheable: boolean;
@@ -419,6 +433,7 @@ async function decode_thread_envelope(
               ratchet_vault,
               msg.id,
               server_sent_at(msg.created_at),
+              owner,
             ),
         );
 
@@ -689,6 +704,7 @@ export async function fetch_and_decrypt_thread_messages(
   unchanged?: boolean;
   older_cursor?: string | null;
 }> {
+  const owner = await capture_session_owner();
   const our_email = await resolve_our_email(our_email_hint);
   const response = await get_thread_messages(thread_token, {
     is_trashed: options?.is_trashed,
@@ -753,7 +769,11 @@ export async function fetch_and_decrypt_thread_messages(
             thread_token,
             cache_user,
             async () => {
-              const decoded = await decode_thread_envelope(msg, our_email);
+              const decoded = await decode_thread_envelope(
+                msg,
+                our_email,
+                owner,
+              );
 
               if (!decoded.cacheable) complete = false;
               if (decoded.retry_later) is_temporary = true;
@@ -895,7 +915,7 @@ export async function fetch_and_decrypt_thread_messages(
 
   decrypted_messages.push(...visible_in_order(results));
 
-  await resolve_reaction_emojis(decrypted_messages, our_email);
+  await resolve_reaction_emojis(decrypted_messages, our_email, owner);
 
   return {
     messages: decrypted_messages,
@@ -912,6 +932,7 @@ export async function fetch_and_decrypt_virtual_group(
   ids: string[],
   our_email_hint?: string,
 ): Promise<DecryptedThreadMessage[]> {
+  const owner = await capture_session_owner();
   const our_email = await resolve_our_email(our_email_hint);
   const response = await list_mail_items({ ids });
 
@@ -1022,6 +1043,7 @@ export async function fetch_and_decrypt_virtual_group(
                 ratchet_vault,
                 item.id,
                 server_sent_at(item.created_at),
+                owner,
               ),
           );
 
@@ -1195,7 +1217,7 @@ export async function fetch_and_decrypt_virtual_group(
 
   results.sort((a, b) => compare_timestamps_asc(a.timestamp, b.timestamp));
 
-  await resolve_reaction_emojis(results, our_email);
+  await resolve_reaction_emojis(results, our_email, owner);
 
   return results;
 }

@@ -57,6 +57,7 @@ import {
   has_decrypting_rows,
 } from "@/hooks/email_list_helpers/row_store";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
+import { capture_session_owner } from "@/services/crypto/ratchet_session_owner";
 import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import {
@@ -230,6 +231,8 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
 
     set_state((prev) => ({ ...prev, is_loading: true, error: null }));
 
+    const owner = await capture_session_owner();
+
     try {
       const snoozed_response = await list_snoozed_emails();
 
@@ -334,6 +337,7 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
               envelope.from?.email || "",
               item.id,
               item.created_at,
+              owner,
             );
 
             body_pending = is_pending_decrypt_body(bundle.body);

@@ -24,6 +24,7 @@ import {
   encrypt_for_recipients,
   seal_body_for_self,
 } from "./send_queue_body_encryption";
+import { capture_session_owner } from "./crypto/ratchet_session_owner";
 import { canonical_address_form } from "./crypto/address_identity_entry";
 import { fetch_internal_public_keys } from "./send_queue_recipients";
 import {
@@ -310,6 +311,7 @@ export async function encrypt_with_private_bcc(
   sender_email: string,
   post_quantum_grant?: PostQuantumGrant,
 ): Promise<PrivateBccEncryption> {
+  const owner = await capture_session_owner();
   const hidden = hidden_internal_bcc(recipients);
   const all = [
     ...recipients.to,
@@ -326,6 +328,7 @@ export async function encrypt_with_private_bcc(
       all,
       sender_email,
       post_quantum_grant,
+      owner,
     );
   }
 
@@ -345,6 +348,7 @@ export async function encrypt_with_private_bcc(
           shared_internal.length > 0 ? shared_internal : [sender_email],
           sender_email,
           post_quantum_grant,
+          owner,
         );
 
   const recipient_bodies: Record<string, string> = {
@@ -365,6 +369,7 @@ export async function encrypt_with_private_bcc(
       [recipient],
       sender_email,
       post_quantum_grant,
+      owner,
     );
 
     if (!own.is_encrypted) {
