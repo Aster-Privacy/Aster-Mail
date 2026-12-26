@@ -1335,6 +1335,127 @@ describe("reply modal drafts around a send", () => {
     expect(latest!.attachments[0].size_bytes).toBe(clean.byteLength);
   });
 
+  describe("when the thread draft loads before the signatures do", () => {
+    const late_file = {
+      id: "file_1",
+      name: "agenda.pdf",
+      size: "4 B",
+      size_bytes: 4,
+      mime_type: "application/pdf",
+      data: new Uint8Array([1, 2, 3, 4]).buffer,
+    };
+    const late_props = (opened: UseReplyModalProps) => {
+      const existing_draft = bcc_draft_props().existing_draft!;
+
+      existing_draft.id = "draft_late";
+      existing_draft.version = 4;
+      existing_draft.content.attachments = [
+        {
+          id: "file_1",
+          name: "agenda.pdf",
+          size: "4 B",
+          size_bytes: 4,
+          mime_type: "application/pdf",
+          data_base64: "AQIDBA==",
+        },
+      ];
+
+      return { ...opened, existing_draft };
+    };
+
+    async function finish_loading(props: UseReplyModalProps) {
+      mocks.draft_files = [late_file];
+      await render_hook(props);
+      stable.signatures.is_loading = false;
+      await render_hook({ ...props });
+      await advance(0);
+    }
+
+    beforeEach(() => {
+      stable.preferences.signature_mode = "auto";
+      stable.signatures.is_loading = true;
+      mocks.send_reply.mockResolvedValue(queued_send_result());
+      mocks.create_draft.mockResolvedValue({
+        data: { id: "draft_own", version: 1 },
+      });
+      mocks.update_draft.mockResolvedValue({
+        data: { id: "draft_late", version: 5 },
+      });
+    });
+
+    afterEach(() => {
+      stable.preferences.signature_mode = "off";
+      stable.signatures.is_loading = false;
+    });
+
+    it("restores its files, id and version", async () => {
+      const opened = base_props();
+
+      await render_hook(opened);
+      await finish_loading(late_props(opened));
+
+      expect(latest!.attachments.map((file) => file.id)).toEqual(["file_1"]);
+
+      await type_reply("<p>See you there</p>");
+      await advance(1_600);
+
+      expect(mocks.create_draft).not.toHaveBeenCalled();
+      expect(mocks.update_draft).toHaveBeenCalledTimes(1);
+      expect(mocks.update_draft.mock.calls[0][0]).toBe("draft_late");
+      expect(mocks.update_draft.mock.calls[0][2]).toBe(4);
+
+      await act(async () => {
+        await latest!.handle_send();
+      });
+
+      expect(mocks.send_reply).toHaveBeenCalledTimes(1);
+      expect(mocks.send_reply.mock.calls[0][0].attachments).toHaveLength(1);
+    });
+
+    it("holds the send while a file is missing", async () => {
+      const prompt = vi.fn(async () => false);
+      const opened = base_props();
+      const props = late_props(opened);
+
+      set_draft_options_prompt_handler(prompt);
+      props.existing_draft.content.draft_options = {
+        unresolved: ["attachments_missing"],
+      };
+      await render_hook(opened);
+      await finish_loading(props);
+      await type_reply("<p>See you there</p>");
+      await act(async () => {
+        await latest!.handle_send();
+      });
+
+      expect(prompt).toHaveBeenCalledTimes(1);
+      expect(mocks.send_reply).not.toHaveBeenCalled();
+    });
+
+    it("keeps a reply that already has its own draft apart", async () => {
+      const opened = base_props();
+
+      await render_hook(opened);
+      await edit_subject("Dinner");
+      await advance(1_600);
+
+      expect(mocks.create_draft).toHaveBeenCalledTimes(1);
+
+      await finish_loading(late_props(opened));
+
+      expect(latest!.attachments).toEqual([]);
+
+      await type_reply("<p>See you there</p>");
+      await advance(1_600);
+
+      expect(mocks.create_draft).toHaveBeenCalledTimes(1);
+      expect(mocks.update_draft).toHaveBeenCalled();
+      expect(
+        mocks.update_draft.mock.calls.every(([id]) => id === "draft_own"),
+      ).toBe(true);
+    });
+  });
+
   it("leaves the subject to the default when the user does not edit it", async () => {
     mocks.send_reply.mockResolvedValue(queued_send_result());
     await render_hook(base_props());

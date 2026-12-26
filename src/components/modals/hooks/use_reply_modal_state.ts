@@ -414,6 +414,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   const is_sending_ref = useRef(false);
   const has_sent_ref = useRef(false);
   const pending_save_ref = useRef<Promise<void> | null>(null);
+  const has_own_save_ref = useRef(false);
   const send_lock_started_at_ref = useRef(0);
   const last_send_time_ref = useRef<number>(0);
   const content_initialized_ref = useRef(false);
@@ -919,6 +920,82 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     [is_open, original_email_id],
   );
 
+  const restore_draft_record = useCallback(
+    (matching_draft: UseReplyModalProps["existing_draft"]) => {
+      const restored_files = restore_draft_attachments(
+        matching_draft?.content.attachments ?? [],
+        strip_photos_ref.current,
+      );
+
+      set_attachments((current) => [...restored_files.attachments, ...current]);
+      if (restored_files.unstripped.length > 0) {
+        show_toast(
+          translate_ref.current("common.metadata_not_removed", {
+            names: restored_files.unstripped.join(", "),
+          }),
+          "warning",
+          5000,
+        );
+      }
+      missing_draft_ref.current = { id: null };
+      set_draft_id(matching_draft?.id ?? null);
+      set_draft_version(matching_draft?.version ?? 1);
+      set_scheduled_time(
+        (current) => current ?? draft_schedule_time(matching_draft?.content),
+      );
+      restore_draft_fields(matching_draft?.content);
+      last_saved_fields.current = saved_fields_signature(
+        matching_draft?.content,
+      );
+      set_draft_status(matching_draft ? "saved" : "idle");
+      const saved_plain_text = matching_draft?.content.is_plain_text
+        ? escaped_html_to_plain_text(matching_draft.content.message)
+        : null;
+      const starts_plain =
+        saved_plain_text !== null ||
+        (!matching_draft && default_plain_text_ref.current);
+
+      is_plain_text_ref.current = starts_plain;
+      set_is_plain_text_mode(starts_plain);
+      last_saved_text.current =
+        saved_plain_text ?? matching_draft?.content.message ?? "";
+      last_saved_plain.current = saved_plain_text !== null;
+      last_saved_from.current = matching_draft?.content.from_email;
+      last_saved_recipients.current = JSON.stringify({
+        to: matching_draft?.content.to_recipients ?? [],
+        cc: matching_draft?.content.cc_recipients ?? [],
+        bcc: matching_draft?.content.bcc_recipients ?? [],
+      });
+      const saved_subject = restore_subject_override(
+        matching_draft?.content.subject,
+        subject_source_ref.current.original_subject,
+        subject_source_ref.current.reply_prefix,
+      );
+
+      set_edited_subject((current) => current ?? saved_subject);
+      set_is_editing_subject((current) => current || saved_subject !== null);
+      last_saved_subject.current = saved_subject;
+      last_saved_attachments.current = attachments_key(
+        matching_draft?.content.attachments?.map((a) => a.id) ?? [],
+      );
+      const saved_options = compose_options_from_draft(
+        matching_draft?.content ?? {},
+      );
+
+      set_expires_at(
+        (current) => current ?? parse_expiry_date(saved_options.expires_at),
+      );
+      set_expiry_password(
+        (current) => current ?? saved_options.expiry_password ?? null,
+      );
+      missing_draft_id_ref.current = null;
+      last_saved_options.current = draft_send_options_signature(
+        read_draft_send_options(matching_draft?.content ?? {}),
+      );
+    },
+    [set_draft_id, set_draft_version, restore_draft_fields],
+  );
+
   useEffect(() => {
     content_initialized_ref.current = false;
     body_edited_ref.current = false;
@@ -939,83 +1016,22 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     send_lock_started_at_ref.current = 0;
     set_is_sending(false);
     set_error_message(null);
-    const restored_files = restore_draft_attachments(
-      matching_draft?.content.attachments ?? [],
-      strip_photos_ref.current,
-    );
-
-    set_attachments(restored_files.attachments);
-    if (restored_files.unstripped.length > 0) {
-      show_toast(
-        translate_ref.current("common.metadata_not_removed", {
-          names: restored_files.unstripped.join(", "),
-        }),
-        "warning",
-        5000,
-      );
-    }
+    set_attachments([]);
     set_attachment_error(null);
     set_show_quoted(false);
     set_include_quoted(reply_includes_quoted_by_default());
     set_quote_inlined(false);
-    missing_draft_ref.current = { id: null };
-    set_draft_id(matching_draft?.id ?? null);
-    set_draft_version(matching_draft?.version ?? 1);
-    set_scheduled_time(draft_schedule_time(matching_draft?.content));
-    restore_draft_fields(matching_draft?.content);
-    last_saved_fields.current = saved_fields_signature(matching_draft?.content);
+    set_scheduled_time(null);
     set_is_scheduling(false);
-    set_draft_status(matching_draft ? "saved" : "idle");
     set_last_saved_time(null);
     set_show_delete_confirm(false);
-    const saved_plain_text = matching_draft?.content.is_plain_text
-      ? escaped_html_to_plain_text(matching_draft.content.message)
-      : null;
-    const starts_plain =
-      saved_plain_text !== null ||
-      (!matching_draft && default_plain_text_ref.current);
-
-    is_plain_text_ref.current = starts_plain;
-    set_is_plain_text_mode(starts_plain);
-    last_saved_text.current =
-      saved_plain_text ?? matching_draft?.content.message ?? "";
-    last_saved_plain.current = saved_plain_text !== null;
-    last_saved_from.current = matching_draft?.content.from_email;
-    last_saved_recipients.current = JSON.stringify({
-      to: matching_draft?.content.to_recipients ?? [],
-      cc: matching_draft?.content.cc_recipients ?? [],
-      bcc: matching_draft?.content.bcc_recipients ?? [],
-    });
-    const saved_subject = restore_subject_override(
-      matching_draft?.content.subject,
-      subject_source_ref.current.original_subject,
-      subject_source_ref.current.reply_prefix,
-    );
-
-    set_edited_subject(saved_subject);
-    set_is_editing_subject(saved_subject !== null);
-    last_saved_subject.current = saved_subject;
-    last_saved_attachments.current = attachments_key(
-      matching_draft?.content.attachments?.map((a) => a.id) ?? [],
-    );
-    const saved_options = compose_options_from_draft(
-      matching_draft?.content ?? {},
-    );
-
-    set_expires_at(parse_expiry_date(saved_options.expires_at));
-    set_expiry_password(saved_options.expiry_password ?? null);
-    missing_draft_id_ref.current = null;
-    last_saved_options.current = draft_send_options_signature(
-      read_draft_send_options(matching_draft?.content ?? {}),
-    );
-  }, [
-    is_open,
-    original_email_id,
-    set_draft_id,
-    set_draft_version,
-    reset_signature,
-    restore_draft_fields,
-  ]);
+    set_edited_subject(null);
+    set_is_editing_subject(false);
+    set_expires_at(null);
+    set_expiry_password(null);
+    has_own_save_ref.current = false;
+    restore_draft_record(matching_draft);
+  }, [is_open, original_email_id, reset_signature, restore_draft_record]);
 
   useEffect(() => {
     if (!is_open || content_initialized_ref.current) return;
@@ -1030,8 +1046,24 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     const has_typed_text = () =>
       body_edited_ref.current && has_typed_content(message_editor_ref.current);
 
-    if (matching_draft && !has_typed_text()) {
+    const is_restored = matching_draft?.id === draft_id_ref.current;
+    const can_restore =
+      is_restored ||
+      (!has_own_save_ref.current &&
+        !is_sending_ref.current &&
+        !has_sent_ref.current);
+
+    if (matching_draft && can_restore && !has_typed_text()) {
       content_initialized_ref.current = true;
+
+      if (!is_restored) {
+        const has_padlock = () =>
+          current_draft_fields().draft_options?.force_pgp === true;
+        const keeps_padlock = has_padlock();
+
+        restore_draft_record(matching_draft);
+        if (keeps_padlock && !has_padlock()) toggle_pgp();
+      }
 
       const plain_text = matching_draft.content.is_plain_text
         ? escaped_html_to_plain_text(matching_draft.content.message)
@@ -1042,19 +1074,6 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
       const draft_options = compose_options_from_draft(matching_draft.content);
 
-      set_expires_at(
-        (current) => current ?? parse_expiry_date(draft_options.expires_at),
-      );
-      set_expiry_password(
-        (current) => current ?? draft_options.expiry_password ?? null,
-      );
-      set_scheduled_time(
-        (current) => current ?? draft_schedule_time(matching_draft.content),
-      );
-      restore_draft_fields(matching_draft.content);
-      last_saved_fields.current = saved_fields_signature(
-        matching_draft.content,
-      );
       const unresolved = unresolved_draft_options(matching_draft.content);
       const has_unresolved = has_option_kinds(
         unresolved_option_kinds(unresolved),
@@ -1191,7 +1210,9 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     get_formatted_signature,
     read_editor_message,
     mark_inlined_quote_in_draft,
-    restore_draft_fields,
+    current_draft_fields,
+    restore_draft_record,
+    toggle_pgp,
     t,
   ]);
 
@@ -1220,6 +1241,8 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
         last_saved_subject.current === null
       )
         return;
+
+      has_own_save_ref.current = true;
 
       const draft_owner = draft_owner_ref.current;
       const draft_fields = reply_draft_fields(
