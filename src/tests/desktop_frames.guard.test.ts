@@ -226,16 +226,38 @@ describe("desktop frames", () => {
     ).toBe(false);
   });
 
-  it("renders mail without scripts in its frame", () => {
+  it("keeps main frame scripts out of message frames on Windows", () => {
+    const webview2 = read("src-tauri/patches/wry-0.57.0/src/webview2/mod.rs");
+
+    expect(webview2).toContain("if (window === window.top)");
+    expect(webview2).toContain("main_frame_only_script(&init_script.script)");
+    expect(webview2).not.toContain(
+      "add_script_to_execute_on_document_created(&webview, init_script.script)",
+    );
+  });
+
+  it("turns off the native link menu and drag inside the message frame", () => {
+    const renderer = read(
+      "src/components/email/sandboxed_email_renderer/renderer.tsx",
+    );
+
+    expect(renderer).toContain("-webkit-touch-callout: none !important");
+    expect(renderer).toContain("-webkit-user-drag: none !important");
+  });
+
+  it("renders mail without scripts or new windows in its frame", () => {
     const frames = sandbox_tokens(
       "src/components/email/sandboxed_email_renderer/renderer.tsx",
     );
 
     expect(frames.length).toBe(1);
     expect(frames[0]).toContain("allow-same-origin");
-    expect(frames[0]).not.toContain("allow-scripts");
-    expect(frames[0]).not.toContain("allow-popups-to-escape-sandbox");
+    expect(frames[0]).not.toContain("allow-popups");
     expect(frames[0]).not.toContain("allow-top-navigation");
+    expect(frames[0]).not.toContain("allow-forms");
+    expect(
+      read("src/components/email/sandboxed_email_renderer/renderer.tsx"),
+    ).toContain("script-src 'none'");
   });
 
   it("runs no script in the secure view frame and lets it open nothing", () => {

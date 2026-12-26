@@ -53,6 +53,10 @@ impl From<windows::core::Error> for Error {
   }
 }
 
+fn main_frame_only_script(script: &str) -> String {
+  format!("if (window === window.top) {{\n{script}\n}}")
+}
+
 pub(crate) struct InnerWebView {
   id: String,
   parent: RefCell<HWND>,
@@ -503,9 +507,13 @@ impl InnerWebView {
       };
     }
 
-    // Initialize main and subframe scripts
     for init_script in attributes.initialization_scripts {
-      Self::add_script_to_execute_on_document_created(&webview, init_script.script)?;
+      let script = if init_script.for_main_frame_only {
+        main_frame_only_script(&init_script.script)
+      } else {
+        init_script.script
+      };
+      Self::add_script_to_execute_on_document_created(&webview, script)?;
     }
 
     // Enable clipboard
@@ -948,7 +956,7 @@ impl InnerWebView {
   ) -> Result<()> {
     Self::add_script_to_execute_on_document_created(
       webview,
-      String::from(
+      main_frame_only_script(
         r#"Object.defineProperty(window, 'ipc', { value: Object.freeze({ postMessage: s => window.chrome.webview.postMessage(s) }) });"#,
       ),
     )?;
