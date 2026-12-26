@@ -1169,10 +1169,10 @@ fn main() {
             window_show_watch::watch(&main_window);
 
             if start_hidden {
+                #[cfg(windows)]
+                window_show_watch::keep_hidden(&main_window);
+                #[cfg(not(windows))]
                 let _ = main_window.hide();
-                if main_window.is_visible().unwrap_or(false) {
-                    let _ = main_window.hide();
-                }
             }
             #[cfg(all(unix, not(target_os = "macos")))]
             webview_recovery::watch(&main_window);

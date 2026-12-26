@@ -67,6 +67,9 @@ rfd = "0.18"
 windows-registry = "0.101"
 windows = { version = "0.101", features = ["Data_Xml_Dom", "UI_Notifications", "Win32_Foundation", "Win32_Security_Cryptography", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
+[target.'cfg(windows)'.dev-dependencies]
+tao = "0.37"
+
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
 x11-dl = "2.21"
 oo7 = { version = "0.7", default-features = false, features = ["tokio", "native_crypto"] }
