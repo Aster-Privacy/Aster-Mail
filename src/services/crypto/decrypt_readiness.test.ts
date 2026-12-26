@@ -283,21 +283,22 @@ describe("transient retry limit", () => {
 
     readiness.on_pending_decrypt_retry(() => fail_transiently(id));
     fail_transiently(id);
-    await vi.advanceTimersByTimeAsync(3_600_000);
+    await vi.advanceTimersByTimeAsync(600_000);
 
     return seen;
   }
 
-  it("stops scheduling retries after 12 attempts and stays pending", async () => {
+  it("slows down after 12 attempts and keeps trying", async () => {
     const seen = await exhaust_retries("m1");
 
     expect(seen).toHaveLength(11);
     expect(readiness.is_decrypt_pending("m1")).toBe(true);
 
     readiness.keep_decrypt_pending(["m1"]);
-    await vi.advanceTimersByTimeAsync(3_600_000);
+    await vi.advanceTimersByTimeAsync(300_000);
 
-    expect(seen).toHaveLength(11);
+    expect(seen).toHaveLength(12);
+    expect(seen[11]).toEqual(["m1"]);
   });
 
   it("leaves an exhausted message out of the retries of others", async () => {

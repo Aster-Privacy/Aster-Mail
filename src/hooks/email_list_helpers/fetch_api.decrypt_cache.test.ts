@@ -196,6 +196,29 @@ describe("list refresh decrypt cache", () => {
     expect(second.every((row, index) => row === first[index])).toBe(true);
   });
 
+  it("shows the page even when one message never opens", async () => {
+    vi.useFakeTimers();
+    try {
+      h.items = [make_item(0)];
+      vi.mocked(decrypt_envelope).mockImplementationOnce(
+        () => new Promise<never>(() => {}),
+      );
+
+      let rows: InboxEmail[] = [];
+
+      void refresh().then((emails) => {
+        rows = emails;
+      });
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      expect(rows.map((row) => row.id)).toEqual(["m0"]);
+    } finally {
+      vi.useRealTimers();
+      clear_vault_from_memory();
+      clear_mail_cache();
+    }
+  });
+
   it("decrypts only the new message when one arrives", async () => {
     const first = merge_silent_refresh_emails([], await refresh(), Date.now());
 

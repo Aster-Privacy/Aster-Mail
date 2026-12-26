@@ -166,6 +166,7 @@ const GATE_RECHECK_MS = 15_000;
 const MAX_FETCH_RETRIES = 4;
 const FETCH_RETRY_DELAY_MS = 1500;
 const LIST_LOAD_DEADLINE_MS = 45_000;
+const MAX_PAGE_FILL_ROUNDS = 10;
 const MAX_PENDING_ROW_RETRIES = 5;
 const PENDING_ROW_RETRY_BASE_MS = 2_000;
 const MAX_EARLY_ARRIVAL_ROWS = 10;
@@ -321,6 +322,71 @@ async function fetch_arrivals_first(
     missing_ids: [...first.missing_ids, ...rest.missing_ids],
     unrenderable_ids: [...first.unrenderable_ids, ...rest.unrenderable_ids],
     request_ok: first.request_ok && rest.request_ok,
+  };
+}
+
+async function fill_page_rows(
+  first: FetchedRows,
+  page_ids: string[],
+  next_page_ids: (absent: ReadonlySet<string>) => string[],
+  fetch_rows: (ids: string[]) => Promise<FetchedRows>,
+): Promise<{ result: FetchedRows; page_ids: string[] }> {
+  if (!first.request_ok) return { result: first, page_ids };
+
+  const emails = new Map(first.emails.map((email) => [email.id, email]));
+  const missing = new Set(first.missing_ids);
+  const unrenderable = new Set(first.unrenderable_ids);
+  const requested = new Set(page_ids);
+  let unconfirmed = first.missing_ids;
+  let wanted = page_ids;
+
+  for (let round = 0; round < MAX_PAGE_FILL_ROUNDS; round += 1) {
+    const absent = new Set([...missing, ...unrenderable]);
+
+    for (const email of emails.values()) {
+      if (!belongs_in_inbox(email)) absent.add(email.id);
+    }
+    if (absent.size === 0) break;
+
+    const next = next_page_ids(absent);
+    const extra = next.filter((id) => !requested.has(id));
+    const request = [...extra, ...unconfirmed];
+
+    if (request.length === 0) {
+      wanted = next;
+      break;
+    }
+
+    const more = await fetch_rows(request);
+
+    if (!more.request_ok) break;
+
+    wanted = next;
+    unconfirmed = [];
+    for (const id of extra) requested.add(id);
+    for (const email of more.emails) {
+      emails.set(email.id, email);
+      missing.delete(email.id);
+    }
+    for (const id of more.missing_ids) missing.add(id);
+    for (const id of more.unrenderable_ids) unrenderable.add(id);
+    if (more.missing_ids.length > 0) {
+      remove_ids_absent_from_server(more.missing_ids);
+    }
+  }
+
+  const position = new Map(wanted.map((id, index) => [id, index]));
+  const rank = (email: InboxEmail): number =>
+    position.get(email.id) ?? wanted.length;
+
+  return {
+    result: {
+      emails: [...emails.values()].sort((a, b) => rank(a) - rank(b)),
+      missing_ids: [...missing],
+      unrenderable_ids: [...unrenderable],
+      request_ok: true,
+    },
+    page_ids: wanted,
   };
 }
 
@@ -1164,12 +1230,7 @@ export function use_category_inbox(
       };
 
       try {
-        const {
-          emails: fetched,
-          missing_ids,
-          unrenderable_ids,
-          request_ok,
-        } = await within_deadline(
+        const first = await within_deadline(
           fetch_arrivals_first(
             fetch_ids,
             arrival_ids,
@@ -1179,6 +1240,41 @@ export function use_category_inbox(
           ),
           LIST_LOAD_DEADLINE_MS,
         );
+
+        if (first.missing_ids.length > 0) {
+          remove_ids_absent_from_server(first.missing_ids);
+        }
+
+        const {
+          result: {
+            emails: fetched,
+            missing_ids,
+            unrenderable_ids,
+            request_ok,
+          },
+          page_ids,
+        } = await within_deadline(
+          fill_page_rows(
+            first,
+            ids,
+            (absent) =>
+              get_page_ids(
+                active_category,
+                target_page,
+                limit,
+                read_filter,
+                kept_ids_ref.current,
+                (id) => absent.has(id) || is_leaving(id),
+              ),
+            (wanted) =>
+              fetch_mail_by_ids_reconciled(wanted, format_options, owner),
+          ),
+          LIST_LOAD_DEADLINE_MS,
+        );
+
+        if (read_filter !== "all") {
+          for (const id of page_ids) kept_ids_ref.current.add(id);
+        }
 
         fetch_settled = true;
 
@@ -1219,10 +1315,6 @@ export function use_category_inbox(
           .map((email) => email.id);
 
         batch_index_updates(() => {
-          if (missing_ids.length > 0) {
-            remove_ids_absent_from_server(missing_ids);
-          }
-
           if (unrenderable_ids.length > 0) {
             suppress_ids(unrenderable_ids);
           }
@@ -1235,11 +1327,12 @@ export function use_category_inbox(
           }
         });
 
-        const fresh_rows = to_rows(fetched);
+        const listed = new Set(page_ids);
+        const fresh_rows = to_rows(fetched).filter((row) => listed.has(row.id));
         const fresh_by_id = new Map(fresh_rows.map((row) => [row.id, row]));
         const grouped = reuse_known
           ? correct_received_rows(
-              ids.flatMap((id) => {
+              page_ids.flatMap((id) => {
                 const row = fresh_by_id.get(id) ?? row_store.current.get(id);
 
                 return row ? [row] : [];
@@ -1251,13 +1344,15 @@ export function use_category_inbox(
           missing_ids.length > 0 ||
           stale_fetched.length > 0 ||
           unrenderable_ids.length > 0 ||
-          grouped.length < ids.length;
+          grouped.length < page_ids.length;
         const effective_total = pruned
           ? get_category_total(
               active_category,
               read_filter,
               kept_ids_ref.current,
-              (id) => was_removed_after(id, Date.now() - REMOVAL_SETTLE_MS),
+              (id) =>
+                missing_ids.includes(id) ||
+                was_removed_after(id, Date.now() - REMOVAL_SETTLE_MS),
             )
           : total;
         const effective_has_more = (target_page + 1) * limit < effective_total;
@@ -1279,7 +1374,8 @@ export function use_category_inbox(
         const refill_needed =
           short_page &&
           refill_sig_ref.current !== refill_sig &&
-          (missing_ids.length > 0 || refill_ids.join(",") !== ids.join(","));
+          (missing_ids.length > 0 ||
+            refill_ids.join(",") !== page_ids.join(","));
 
         if (!short_page) refill_sig_ref.current = "";
 
@@ -1290,7 +1386,7 @@ export function use_category_inbox(
             row_store.current,
             grouped.filter((email) => !is_pending_row(email)),
           );
-          if (!schedule_pending_retry(ids)) {
+          if (!schedule_pending_retry(page_ids)) {
             shown = settle_pending_rows(grouped, is_decrypt_pending);
           }
         } else {

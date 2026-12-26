@@ -35,6 +35,7 @@ import { should_keep_email_in_view } from "./display";
 import { group_emails_by_thread, sort_emails_by_timestamp } from "./grouping";
 import { fetch_index_sorted_page } from "./index_sorted_page";
 import { mail_to_email_safe, type ListBodySummary } from "./mapping";
+import { settle_page_rows } from "./settle_page_rows";
 import {
   build_list_page_params,
   resolve_view_list_params,
@@ -60,7 +61,10 @@ import { decrypt_mail_metadata } from "@/services/crypto/mail_metadata";
 import { type FormatOptions } from "@/utils/date_format";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
-import { is_decrypt_pending } from "@/services/crypto/decrypt_readiness";
+import {
+  is_decrypt_pending,
+  note_decrypt_ready,
+} from "@/services/crypto/decrypt_readiness";
 import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
 import { is_reaction_payload_body } from "@/lib/reaction_payload";
 import {
@@ -255,7 +259,7 @@ export async function fetch_mail_from_api(
   let raw_consumed = response.data.items.length;
 
   const process_items = async (batch: MailItem[]) => {
-    const results = await Promise.allSettled(
+    const results = await settle_page_rows(
       batch.map(async (item) => {
         if (signal.aborted) throw new Error("aborted");
 
@@ -319,6 +323,14 @@ export async function fetch_mail_from_api(
           decrypt_pending: !envelope && is_decrypt_pending(item.id),
         };
       }),
+      (index) => ({
+        item: batch[index],
+        envelope: null as DecryptedEnvelope | null,
+        metadata: null as MailItemMetadata | null,
+        body_summary: undefined as ListBodySummary | undefined,
+        decrypt_pending: true,
+      }),
+      (index) => note_decrypt_ready([batch[index].id]),
     );
 
     if (signal.aborted) return null;

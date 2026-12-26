@@ -88,10 +88,12 @@ export interface ReusedListItem {
 interface InFlightEntry {
   key: string;
   generation: number;
+  started_at: number;
   result: Promise<DecryptedListItem>;
 }
 
 const entries = new Map<string, CacheEntry>();
+const STALE_FLIGHT_MS = 60_000;
 const in_flight = new Map<string, InFlightEntry>();
 let cached_chars = 0;
 let generation = 0;
@@ -314,7 +316,8 @@ export async function decrypt_list_item_cached(
   if (
     running &&
     running.key === key &&
-    running.generation === generation
+    running.generation === generation &&
+    Date.now() - running.started_at < STALE_FLIGHT_MS
   ) {
     return copy_result(await running.result);
   }
@@ -334,6 +337,7 @@ export async function decrypt_list_item_cached(
   const flight: InFlightEntry = {
     key,
     generation: started_generation,
+    started_at: Date.now(),
     result,
   };
 
