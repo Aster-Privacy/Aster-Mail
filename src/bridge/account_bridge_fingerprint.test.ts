@@ -36,7 +36,11 @@ function encode(length: number, value: number): string {
 const state = vi.hoisted(() => ({
   replies: [] as Array<Record<string, unknown>>,
   verify: vi.fn(),
-  confirm: vi.fn(async () => ({ data: {} })),
+  confirm: vi.fn(
+    async (..._args: unknown[]): Promise<Record<string, unknown>> => ({
+      data: {},
+    }),
+  ),
   seal: vi.fn(async () => new Uint8Array(8)),
   typed: "9B16 AF79 0A6A E2F2 55D3" as string | null,
   prompt: vi.fn(),
@@ -57,6 +61,17 @@ vi.mock("@/services/account_manager", () => ({
       user: {
         email: "acct_a@astermail.org",
         display_name: "acct_a",
+        profile_color: null,
+        profile_picture: null,
+      },
+    },
+    {
+      id: "acct_b",
+      kind: "personal",
+      refresh_token: "refresh_b",
+      user: {
+        email: "acct_b@astermail.org",
+        display_name: "acct_b",
         profile_color: null,
         profile_picture: null,
       },
@@ -90,6 +105,8 @@ vi.mock("@/services/api/client", () => ({
 vi.mock("@/services/api/client/helpers", () => ({
   API_BASE_URL: "https://api.link.test",
   CLIENT_PLATFORM_HEADER: "web",
+  CLIENT_VAULT_LEVEL: "1",
+  VAULT_LEVEL_HEADER: "X-Test-Level",
 }));
 
 vi.mock("@/services/api/devices", () => ({
@@ -135,7 +152,10 @@ Object.defineProperty(window, "parent", {
 
 let remove_listeners: () => void;
 
-afterEach(() => remove_listeners());
+afterEach(() => {
+  remove_listeners();
+  vi.unstubAllGlobals();
+});
 
 let next_id = 0;
 
@@ -188,7 +208,8 @@ beforeEach(async () => {
       machine_name: "desk",
     },
   });
-  state.confirm.mockClear();
+  state.confirm.mockReset();
+  state.confirm.mockResolvedValue({ data: {} });
   state.seal.mockClear();
   state.typed = FINGERPRINT;
   state.prompt.mockReset();
@@ -332,6 +353,63 @@ describe("account bridge device fingerprint", () => {
     });
 
     expect(reply).toMatchObject({ ok: true });
+  });
+
+  it("reports that the server wants a confirmation and sends nothing more", async () => {
+    state.confirm.mockResolvedValue({
+      error: "Confirm your identity to continue.",
+      code: "FORBIDDEN",
+      server_code: "STEP_UP_REQUIRED",
+    });
+
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      const reply = await ask(LINK_ORIGIN, {
+        action: "link",
+        code: "code_one",
+        account_id: "acct_a",
+      });
+
+      expect(reply).toMatchObject({ ok: false, error: "step_up_required" });
+      expect(state.confirm).toHaveBeenCalledTimes(attempt);
+      expect(state.confirm.mock.calls[attempt - 1]).toHaveLength(2);
+    }
+  });
+
+  it("reports the same answer for an account that is not the current one", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    const json = (status: number, body: unknown) =>
+      new Response(JSON.stringify(body), { status });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init: RequestInit) => {
+        if (url.endsWith("/auth/refresh")) {
+          return json(200, { csrf_token: "csrf", access_token: "access" });
+        }
+        if (url.endsWith("/device/code/verify")) {
+          return json(200, {
+            ed25519_pk: encode(32, 1),
+            mlkem_pk: encode(1184, 2),
+            envelope_versions: [2],
+            x25519_pk: encode(32, 3),
+            machine_name: "desk",
+          });
+        }
+        bodies.push(JSON.parse(String(init.body)));
+
+        return json(403, { code: "STEP_UP_REQUIRED" });
+      }),
+    );
+
+    const reply = await ask(LINK_ORIGIN, {
+      action: "link",
+      code: "code_one",
+      account_id: "acct_b",
+    });
+
+    expect(reply).toMatchObject({ ok: false, error: "step_up_required" });
+    expect(bodies).toHaveLength(1);
+    expect(Object.keys(bodies[0]).sort()).toEqual(["code", "sealed_envelope"]);
   });
 
   it("rejects a fingerprint that is not in the displayed format", async () => {
