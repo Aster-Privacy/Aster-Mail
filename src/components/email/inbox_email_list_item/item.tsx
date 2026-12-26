@@ -1171,6 +1171,7 @@ export const InboxEmailListItem = memo(
                   <RowActionButton
                     label={t("mail.not_spam")}
                     on_click={() => on_mark_not_spam(email)}
+                    tip={`${t("mail.not_spam")} - ${t("mail.not_spam_reports_domains")}`}
                   >
                     <NotSpamIcon className="size-[18px] text-txt-secondary" />
                   </RowActionButton>

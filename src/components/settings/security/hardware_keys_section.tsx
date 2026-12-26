@@ -32,6 +32,10 @@ import {
 } from "@aster/ui";
 
 import { Button } from "@/components/ui/button";
+import {
+  fetch_passkey_rename_available,
+  known_passkey_rename_available,
+} from "@/components/settings/security/passkey_rename_availability";
 import { StepUpModal } from "@/components/settings/step_up_modal";
 import { ConfirmModal } from "@/components/email/inbox/inbox_confirmation_dialog";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -53,6 +57,7 @@ import {
   perform_webauthn_registration,
   remove_hardware_key,
   rename_hardware_key,
+  RENAME_UNAVAILABLE_CODE,
   is_webauthn_supported,
   HardwareKeyInfo,
   type HardwareKeyRegistrationOptions,
@@ -81,6 +86,9 @@ interface ConfirmedRegistrationOptions {
 export function HardwareKeysSection() {
   const { t } = use_i18n();
   const [keys, set_keys] = useState<HardwareKeyInfo[]>([]);
+  const [rename_available, set_rename_available] = useState(
+    known_passkey_rename_available,
+  );
   const [is_loading, set_is_loading] = useState(true);
   const [is_registering, set_is_registering] = useState(false);
   const [load_failed, set_load_failed] = useState(false);
@@ -98,6 +106,10 @@ export function HardwareKeysSection() {
   const [confirmed_options, set_confirmed_options] =
     useState<ConfirmedRegistrationOptions | null>(null);
 
+  const recheck_rename = useCallback(async () => {
+    set_rename_available(await fetch_passkey_rename_available());
+  }, []);
+
   const fetch_keys = useCallback(async (silent = false) => {
     if (!silent) set_is_loading(true);
     const response = await list_hardware_keys();
@@ -114,6 +126,14 @@ export function HardwareKeysSection() {
   useEffect(() => {
     fetch_keys();
   }, [fetch_keys]);
+
+  useEffect(() => {
+    void recheck_rename();
+  }, [keys, recheck_rename]);
+
+  useEffect(() => {
+    if (!rename_available) set_editing_key_id(null);
+  }, [rename_available]);
 
   const run_register = async (
     prefetched_options?: HardwareKeyRegistrationOptions,
@@ -176,6 +196,10 @@ export function HardwareKeysSection() {
     }
 
     show_toast(t("settings.security_key_registered"), "success");
+
+    if (result.data?.name_not_saved) {
+      show_toast(t("passkeys.name_not_saved"), "info");
+    }
 
     if (result.data?.other_sessions_revoked) {
       show_toast(t("passkeys.other_devices_signed_out"), "info");
@@ -266,8 +290,15 @@ export function HardwareKeysSection() {
     set_rename_draft("");
   };
 
-  const save_rename = async (key_id: string) => {
+  const save_rename = async (key: HardwareKeyInfo) => {
+    const key_id = key.id;
     const trimmed = rename_draft.trim() || null;
+
+    if (trimmed === (key.name_encrypted?.trim() || null)) {
+      cancel_rename();
+
+      return;
+    }
 
     set_is_saving_rename(true);
     const resp = await rename_hardware_key(key_id, trimmed);
@@ -275,6 +306,10 @@ export function HardwareKeysSection() {
     set_is_saving_rename(false);
     if (resp.error) {
       show_toast(resp.error, "error");
+      if (resp.server_code === RENAME_UNAVAILABLE_CODE) {
+        cancel_rename();
+        void recheck_rename();
+      }
     } else {
       set_keys((prev) =>
         prev.map((k) =>
@@ -355,7 +390,7 @@ export function HardwareKeysSection() {
         ) : (
           <Island divided>
             {keys.map((key) =>
-              editing_key_id === key.id ? (
+              rename_available && editing_key_id === key.id ? (
                 <IslandRow
                   key={key.id}
                   icon={<KeyIcon />}
@@ -372,7 +407,7 @@ export function HardwareKeysSection() {
                         onChange={(e) => set_rename_draft(e.target.value)}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" && !is_composing(e))
-                            save_rename(key.id);
+                            save_rename(key);
                           if (e.key === "Escape") cancel_rename();
                         }}
                       />
@@ -381,7 +416,7 @@ export function HardwareKeysSection() {
                         is_loading={is_saving_rename}
                         size="sm"
                         variant="depth"
-                        onClick={() => save_rename(key.id)}
+                        onClick={() => save_rename(key)}
                       >
                         {t("common.save")}
                       </Button>
@@ -404,17 +439,26 @@ export function HardwareKeysSection() {
                     </>
                   }
                   icon={<KeyIcon />}
-                  label={key.name_encrypted || key.type}
+                  label={
+                    key.name_encrypted ||
+                    t(
+                      key.is_passkey
+                        ? "passkeys.unnamed_passkey"
+                        : "passkeys.unnamed_security_key",
+                    )
+                  }
                   trailing={
                     <span className="flex items-center gap-1">
-                      <IslandIconButton
-                        label={t("passkeys.rename")}
-                        size="sm"
-                        title={t("passkeys.rename")}
-                        onClick={() => start_rename(key)}
-                      >
-                        <PencilIcon className="w-4 h-4" />
-                      </IslandIconButton>
+                      {rename_available && (
+                        <IslandIconButton
+                          label={t("passkeys.rename")}
+                          size="sm"
+                          title={t("passkeys.rename")}
+                          onClick={() => start_rename(key)}
+                        >
+                          <PencilIcon className="w-4 h-4" />
+                        </IslandIconButton>
+                      )}
                       <IslandIconButton
                         className="trash_btn text-txt-secondary hover:text-txt-primary"
                         disabled={removing_key_id === key.id}

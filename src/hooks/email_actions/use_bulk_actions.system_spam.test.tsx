@@ -32,6 +32,7 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 const hoisted = vi.hoisted(() => ({
+  show_action_toast: vi.fn(),
   report_spam_sender: vi.fn(async (_sender: string) => ({ data: {} })),
   bulk_update_with_metadata: vi.fn(
     async (_emails: Array<{ id: string }>, _update: unknown) => ({
@@ -49,6 +50,11 @@ vi.mock("@/services/api/mail", () => ({
   get_thread_messages: async () => ({ data: { messages: [] } }),
 }));
 
+vi.mock("@/lib/phishing_blocklist", async (import_original) => ({
+  ...(await import_original<typeof import("@/lib/phishing_blocklist")>()),
+  report_not_phishing_once_per_sender: async () => {},
+}));
+
 vi.mock("@/services/api/archive", () => ({
   batch_archive: async () => ({ data: { success: true } }),
   batch_unarchive: async () => ({ data: { success: true } }),
@@ -63,7 +69,7 @@ vi.mock("@/services/crypto/mail_metadata", () => ({
 }));
 
 vi.mock("@/components/toast/action_toast", () => ({
-  show_action_toast: () => {},
+  show_action_toast: hoisted.show_action_toast,
   hide_action_toast: () => {},
   update_progress_toast: () => {},
 }));
@@ -149,6 +155,29 @@ afterEach(async () => {
   root = null;
   container = null;
   vi.clearAllMocks();
+});
+
+describe("bulk not spam", () => {
+  it("says what is reported to Aster", async () => {
+    const actions = await render_actions();
+
+    await act(async () => {
+      await actions.bulk_unmark_spam([
+        make_email("o1", {
+          sender_email: "friend@example.com",
+          is_spam: true,
+        }),
+        make_email("o2", { sender_email: "kim@example.com", is_spam: true }),
+      ]);
+    });
+
+    expect(hoisted.show_action_toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message:
+          "common.conversations_marked_as_not_spam_bulk - mail.not_spam_reports_domains",
+      }),
+    );
+  });
 });
 
 describe("bulk mark as spam and service mail", () => {

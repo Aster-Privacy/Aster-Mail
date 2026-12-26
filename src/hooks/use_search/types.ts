@@ -183,6 +183,7 @@ export interface DecryptedIndexEntry {
   search_body_text: string;
   meta_fp: string;
   has_body: boolean;
+  body_deferred?: boolean;
   haystack?: SearchHaystack;
   index_terms?: string[];
 }

@@ -88,7 +88,11 @@ const events_mock = vi.hoisted(() => ({
 }));
 
 const toast_mock = vi.hoisted(() => ({
-  last: null as null | { message: string; on_undo?: () => Promise<void> },
+  last: null as null | {
+    message: string;
+    has_not_spam_notice?: boolean;
+    on_undo?: () => Promise<void>;
+  },
   simple: [] as string[],
 }));
 
@@ -139,6 +143,7 @@ vi.mock("@/hooks/use_stat_helpers", () => ({
 vi.mock("@/components/toast/action_toast", () => ({
   show_action_toast: (opts: {
     message: string;
+    has_not_spam_notice?: boolean;
     on_undo?: () => Promise<void>;
   }) => {
     toast_mock.last = opts;
@@ -438,6 +443,7 @@ describe("context menu folder moves", () => {
     );
     expect(archive_mock.batch_unarchive).not.toHaveBeenCalled();
     expect(toast_mock.last?.message).toBe("common.moved_to_inbox_toast");
+    expect(toast_mock.last?.has_not_spam_notice).toBe(false);
   });
 
   it("names the folder a rule filed the message into", async () => {
@@ -451,7 +457,9 @@ describe("context menu folder moves", () => {
     await menu.handle_move_to_inbox(email);
 
     expect(api_mock.get_mail_item_folders).toHaveBeenCalledWith("m1");
-    expect(toast_mock.last?.message).toBe("common.moved_to_folder");
+    expect(toast_mock.last?.message).toBe(
+      "common.moved_to_folder - mail.not_spam_reports_domains",
+    );
   });
 
   it("says inbox when the message has no folder after the move", async () => {
@@ -460,7 +468,10 @@ describe("context menu folder moves", () => {
 
     await menu.handle_move_to_inbox(email);
 
-    expect(toast_mock.last?.message).toBe("common.moved_to_inbox_toast");
+    expect(toast_mock.last?.message).toBe(
+      "common.moved_to_inbox_toast - mail.not_spam_reports_domains",
+    );
+    expect(toast_mock.last?.has_not_spam_notice).toBe(true);
   });
 
   it("undo after moving out of the trash sends the message back", async () => {
@@ -585,6 +596,7 @@ describe("toolbar folder moves for selected messages", () => {
     expect(toast_mock.last?.message).toBe(
       "common.conversations_moved_to_folder",
     );
+    expect(toast_mock.last?.has_not_spam_notice).toBe(false);
   });
 
   it("move to inbox restores selected spam messages", async () => {
@@ -599,7 +611,10 @@ describe("toolbar folder moves for selected messages", () => {
     expect(api_mock.remove_spam_sender).toHaveBeenCalledWith(
       "sender@example.com",
     );
-    expect(toast_mock.last?.message).toBe("common.moved_to_inbox_toast");
+    expect(toast_mock.last?.message).toBe(
+      "common.moved_to_inbox_toast - mail.not_spam_reports_domains",
+    );
+    expect(toast_mock.last?.has_not_spam_notice).toBe(true);
   });
 
   it("moving selected messages between folders leaves only the new folder", async () => {

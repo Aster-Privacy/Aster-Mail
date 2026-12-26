@@ -68,16 +68,6 @@ svg.aster_spinner[data-tone="current"] {
   --aster-spinner-color: currentColor;
 }
 
-.reduce-motion svg.aster_spinner {
-  animation: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  svg.aster_spinner {
-    animation: none !important;
-  }
-}
-
 svg.aster_spinner[data-offscreen],
 svg.aster_spinner[data-offscreen] > circle {
   animation-play-state: paused;

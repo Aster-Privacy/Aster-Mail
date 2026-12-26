@@ -3961,19 +3961,19 @@ export const tr = {
     fam_org_filters_heading: "Kuruluş geneli filtreler",
     fam_org_filters_info_title: "Kuruluş geneli filtreler",
     fam_org_filters_info_desc:
-      "Her aile üyesinin gelen postasında otomatik olarak çalışan kurallar. Bunları göndericileri engellemek, arşivlemek, etiketlemek veya tüm hesaplardaki mesajları aynı anda yönlendirmek için kullanın.",
+      "Ailenizin gelen postaları için kurallar. Aster Mail bu kuralları kaydeder ancak iletilere uygulamaz.",
     fam_org_filters_new: "Yeni filtre",
     fam_org_filters_subtitle:
-      "Filtreler tüm aile üyelerinin gelen kutularına kuruluş genelinde uygulanır.",
+      "Aster Mail bu filtreleri kaydeder ancak iletilere uygulamaz.",
     fam_org_filters_modal_title: "Yeni kuruluş geneli filtre",
     fam_org_filters_modal_desc:
-      "Tüm aile üyelerinin gelen kutularına otomatik olarak uygulanır.",
+      "Aster Mail bu filtreyi kaydeder ancak iletilere uygulamaz.",
     fam_org_filters_name_label: "Filtre adı",
     fam_org_filters_name_placeholder: "örn. Spam alan adını engelle",
     fam_org_filters_condition_label: "Koşul",
     fam_org_filters_condition_info_title: "Koşul",
     fam_org_filters_condition_info_desc:
-      "Gelen bir e-postanın hangi bölümünün eşleştirileceğini (gönderen, alıcı, konu, alan adı veya gönderen IP) ve aranacak değeri seçin. Eşleşen postalar aşağıdaki işlemi tetikler.",
+      "Gelen bir e-postanın hangi bölümünün eşleştirileceğini (gönderen, alıcı, konu, alan adı veya gönderen IP) ve aranacak değeri seçin. Aster Mail bu filtreyi kaydeder ancak iletilere uygulamaz.",
     fam_org_filters_field_from_option: "Gönderen (from)",
     fam_org_filters_field_to_option: "Alıcı (to)",
     fam_org_filters_field_domain_option: "Alan adı",
@@ -3983,7 +3983,7 @@ export const tr = {
     fam_org_filters_action_label: "İşlem",
     fam_org_filters_action_info_title: "İşlem",
     fam_org_filters_action_info_desc:
-      "Koşulla eşleşen postalarla ne yapılacağı: Çöpe taşıma, göndericiyi engelleme, arşivleme, etiketleme veya başka bir adrese yönlendirme.",
+      "Koşulla eşleşen postalarla ne yapılacağı: Çöpe taşıma, göndericiyi engelleme, arşivleme, etiketleme veya başka bir adrese yönlendirme. Aster Mail bu filtreyi kaydeder ancak iletilere uygulamaz.",
     fam_org_filters_action_trash_option: "Çöpe Taşı",
     fam_org_filters_action_block_option: "Göndericiyi engelle",
     fam_org_filters_action_archive_option: "Arşivle",
@@ -3993,7 +3993,7 @@ export const tr = {
     fam_org_filters_create: "Filtre oluştur",
     fam_org_filters_empty_title: "Kuruluş geneli filtre yok",
     fam_org_filters_empty_desc:
-      "Tüm üye gelen kutularına kural uygulamak için filtreler oluşturun.",
+      "Aile planınız için kaydettiğiniz filtreler burada görünür.",
     fam_org_filters_created: "Filtre oluşturuldu",
     fam_org_filters_deleted: "Filtre silindi",
     fam_org_filters_load_failed: "Filtreler yüklenemedi",
@@ -4082,7 +4082,7 @@ export const tr = {
     fam_org_sec_load_failed: "Güvenlik ayarları yüklenemedi",
     fam_org_sec_save_failed: "Değişiklikler kaydedilemedi",
     fam_org_ret_intro:
-      'Eski mesajları otomatik silmek için sınırlar belirleyin. Değişiklikler otomatik olarak kaydedilir. Süresiz saklamak için boş bırakın. "Tüm üyelerde zorunlu kıl" açıkken tüm üyelere uygulanır.',
+      'Postaların kalıcı olarak silinmeden önce Çöp ve Önemsiz klasörlerinde kaç gün kalacağını ayarlayın. Bir alanı boş bırakırsanız aile planı sınır koymaz. Sınırlar yalnızca "Tüm üyelerde zorunlu kıl" açık olduğunda geçerlidir.',
     fam_org_ret_loading: "Yükleniyor...",
     fam_org_ret_trash: "Çöp",
     fam_org_ret_trash_hint: "Çöpteki postayı otomatik sil",
@@ -4093,27 +4093,27 @@ export const tr = {
     fam_org_ret_spam_info:
       "Spam'deki mesajlar bu kadar gün sonra temizlenir. Çoğu sağlayıcı varsayılan olarak 30 gün kullanır.",
     fam_org_ret_sent: "Gönderilmiş",
-    fam_org_ret_sent_hint: "Gönderilen postayı otomatik sil",
+    fam_org_ret_sent_hint: "Kaydedilir ancak uygulanmaz",
     fam_org_ret_sent_info:
-      "Gönderilmiş klasöründeki bu kadar günden eski mesajlar silinir. Tüm gönderilmiş postayı saklamak için boş bırakın.",
+      "Aster Mail bu sınırı kaydeder ancak bu nedenle gönderilmiş postaları silmez.",
     fam_org_ret_all_mail: "Tüm Posta",
-    fam_org_ret_all_mail_hint: "Tüm mesajlar için kesin sınır",
+    fam_org_ret_all_mail_hint: "Kaydedilir ancak uygulanmaz",
     fam_org_ret_all_mail_info:
-      "Her klasörü kapsayan kesin bir üst sınır. Bu kadar günden eski herhangi bir mesaj, gelen kutusu dahil silinir. Dikkatli kullanın.",
+      "Aster Mail bu sınırı kaydeder ancak bu nedenle hiçbir postayı silmez.",
     fam_org_ret_off: "Kapalı",
     fam_org_ret_days: "gün",
     fam_org_ret_enforce: "Tüm üyelerde zorunlu kıl",
     fam_org_ret_enforce_info_title: "Tüm üyelerde zorunlu kıl",
     fam_org_ret_enforce_info_desc:
-      "Açık olduğunda, bu saklama sınırları her üye hesabına uygulanır ve üyeler bunları değiştiremez. Kapalı olduğunda, sınırlar yalnızca kendi hesabınıza uygulanır.",
+      "Bu ayar açıkken Çöp ve Önemsiz sınırları hesabınız için geçerlidir ve Aster Mail üyelerden bunları kabul etmelerini ister. Sınırlar, bir üye kabul ettikten 7 gün sonra başlar. Kapalıyken Aster Mail sınırları kaydeder ancak hiçbir hesaba uygulamaz.",
     fam_org_ret_enforce_on_desc:
-      "Tüm üyelere zorunlu olarak uygulanır. Üyeler bunu geçersiz kılamaz.",
+      "Açık. Çöp ve Önemsiz sınırları hesabınız ve bunları kabul eden üyeler için geçerlidir.",
     fam_org_ret_enforce_off_desc:
-      "Etkinleştirildiğinde, bu sınırlar tüm üye hesaplarına uygulanır. Üyeler geçersiz kılamaz.",
+      "Kapalı. Aster Mail bu sınırları kaydeder ancak hiçbir hesaba uygulamaz.",
     fam_org_ret_saving: "Kaydediliyor...",
     fam_org_ret_confirm_title: "Saklama tüm üyelerde zorunlu kılınsın mı?",
     fam_org_ret_confirm_body:
-      "Bu saklama sınırları bu ailedeki her hesaba uygulanacak. Üyeler bunları geçersiz kılamayacak ve sınırlarınızdan eski postalar hesaplarından kalıcı olarak silinecek. Bu işlem, zaten silinmiş mesajlar için geri alınamaz.",
+      "Çöp ve Önemsiz klasörlerinde bu sınırlardan daha eski olan postalar hesabınızdan kalıcı olarak silinir. Biri aile planınıza katıldığında Aster Mail bu kişiden sınırları kabul etmesini ister ve sınırlar 7 gün sonra onun hesabında başlar. Silinen postaları kurtaramazsınız.",
     fam_org_ret_confirm_cancel: "İptal",
     fam_org_ret_confirm_action: "Tüm üyelerde zorunlu kıl",
     fam_org_ret_load_failed: "Saklama ayarları yüklenemedi",
@@ -4121,7 +4121,7 @@ export const tr = {
     controlled_by_family_admin: "Aile yöneticisi tarafından kontrol ediliyor",
     fam_consent_title: "Üye onayı gerekli",
     fam_consent_body:
-      "Bu değişiklik tüm aile üyelerinin verilerini etkiler. {{count}} üyeye onay isteği gönderilecek. Değişiklik yalnızca tüm üyeler kabul ettiğinde geçerli olacak.",
+      "Bu değişiklik aile planınızın tamamı içindir. {{count}} üyeye onay isteği gönderilecek. Değişiklik yalnızca tüm üyeler kabul ettiğinde geçerli olacak.",
     fam_consent_cancel: "İptal",
     fam_consent_send: "Onay isteği gönder",
     fam_consent_sent_toast: "Onay isteği tüm üyelere gönderildi",
@@ -4132,15 +4132,81 @@ export const tr = {
     fam_consent_member_decline: "Reddet",
     fam_consent_member_accepted_toast: "Değişiklik kabul edildi",
     fam_consent_member_declined_toast: "Değişiklik reddedildi",
+    family_rule_join:
+      "Bu aile planı, Çöp ve Önemsiz klasörlerindeki eski postaları kalıcı olarak siler. Katılırsanız bu sınırları hesabınız için kabul edersiniz.",
+    family_rule_line: "{{name}}: {{value}}",
+    family_rule_not_set: "Aile planı bir sınır belirlemedi",
+    family_rule_changed:
+      "Ailenin silme kuralı değişti. Devam etmeden önce yeni sınırları inceleyin.",
+    family_rule_claim_title: "Ailenin silme kuralını inceleyin",
+    family_rule_claim_body:
+      "Bu aile planı, Çöp ve Önemsiz klasörlerindeki eski postaları kalıcı olarak siler. Devam ederseniz bu sınırları yeni hesabınız için kabul edersiniz.",
+    family_rule_claim_accept: "Kabul et ve devam et",
+    fam_rule_question_title: "Aile planınızın silme kuralı",
+    fam_rule_question_body:
+      "Aile yöneticiniz Çöp ve Önemsiz klasörlerindeki postalar için sınırlar belirledi. Kabul ederseniz bu sınırlardan daha eski postalar, kabul etmenizden 7 gün sonra başlayarak hesabınızdan kalıcı olarak silinir. Buna mevcut postalarınız da dahildir.",
+    fam_rule_question_earlier:
+      "Daha önce kabul ettiğiniz sınırlar, yenilerini kabul etmenizden sonraki 7 gün boyunca geçerli kalır.",
+    fam_rule_question_decline:
+      "Reddederseniz yalnızca kendi sınırlarınız geçerli olur. Bunlar ailenin sınırlarından kısa olabilir ve bu durumda postalar daha erken silinir.",
+    fam_rule_accepted_toast: "Silme kuralı kabul edildi",
+    fam_rule_declined_toast:
+      "Silme kuralı reddedildi. Kendi sınırlarınız geçerli.",
+    fam_rule_wait_title: "Silme kuralı {{date}} tarihinde başlıyor",
+    fam_rule_wait_body:
+      "Bu sınırları kabul ettiniz. {{date}} tarihinden itibaren Çöp ve Önemsiz klasörlerindeki eski postalar bu kurala göre hesabınızdan kalıcı olarak silinir.",
+    fam_rule_wait_note:
+      "İptal ederseniz bu kural başlamaz ve bugün hesabınız için geçerli olan sınırlar yürürlükte kalır. Bu sınırlar ailenin sınırlarından daha kısa olabilir ve bu durumda postalar daha erken silinir.",
+    fam_rule_decline_waiting:
+      "Reddederseniz daha önce kabul ettiğiniz kural başlamaz ve bugün hesabınız için geçerli olan sınırlar yürürlükte kalır. Bu sınırlar ailenin sınırlarından daha kısa olabilir ve bu durumda postalar daha erken silinir.",
+    fam_rule_wait_cancel: "Kuralı iptal et",
+    fam_rule_canceled_toast: "Silme kuralı iptal edildi",
+    fam_rule_decline_keeps:
+      "Reddederseniz daha önce kabul ettiğiniz sınırlar geçerli kalır.",
+    fam_rule_decline_legacy:
+      "Hesabınız zaten aile planının sınırlarına uyuyor. Reddederseniz bunun yerine kendi sınırlarınız geçerli olur. Bunlar ailenin sınırlarından daha kısa olabilir ve bu durumda postalar daha erken silinir.",
+    fam_rule_declined_earlier_toast:
+      "Silme kuralı reddedildi. Daha önce kabul ettiğiniz sınırlar geçerli kalır.",
+    fam_consent_retention_warning:
+      "Bu değişiklik uygulanırsa Çöp ve Önemsiz klasörlerinde yeni sınırlardan daha eski olan postalar, mevcut postalarınız dahil, hesabınızdan kalıcı olarak silinir. Silme işlemi, değişiklik uygulandıktan 7 gün sonra başlar.",
+    fam_consent_retention_binds:
+      "Bu değişiklik uygulanırsa ailenin Çöp ve Önemsiz sınırları, bunları daha önce reddetmiş olsanız bile sizin için geçerli olur. Bu sınırlardan daha eski olan postalar bu durumda hesabınızdan kalıcı olarak silinir.",
+    fam_consent_not_enforced:
+      "{{name}}: Bu ayar kaydedilir ancak Aster Mail tarafından zorunlu kılınmaz.",
+    fam_consent_filter_not_enforced:
+      "Bu filtre kaydedilir ancak Aster Mail bunu gelen postalara uygulamaz.",
+    fam_consent_unknown_title: "Aile planınız için istenen değişiklik",
+    fam_consent_unreadable:
+      "Aster Mail bu değişikliğin ayrıntılarını gösteremiyor, bu yüzden değişikliği kabul edemezsiniz. Reddedebilirsiniz.",
+    fam_consent_filter_type: "Tür",
+    fam_consent_filter_allow: "İzin ver",
+    fam_consent_filter_scope: "Kapsam",
+    fam_consent_filter_scope_all: "Ailedeki herkes",
+    fam_consent_filter_scope_members: "Yalnızca üyeler",
+    fam_consent_answer_failed: "Yanıtınız kaydedilemedi. Tekrar deneyin.",
+    fam_consent_change: "{{name}}: önceki {{old}}, yeni {{new}}",
+    fam_consent_note: "Yöneticinin notu: {{note}}",
+    fam_consent_withdrawn: "Bu istek geri çekildi. Yanıt vermeniz gerekmez.",
+    fam_consent_changed: "Bu istek değişti. İnceleyip yeniden yanıtlayın.",
+    fam_consent_gone: "Bu istek zaten sonuçlandı veya süresi doldu.",
+    fam_consent_imap: "IMAP ve SMTP erişimi",
+    fam_consent_forwarding: "Harici adreslere yönlendirmeyi engelle",
+    fam_ret_member_answers:
+      "Üye yanıtları: {{accepted}} kabul, {{waiting}} bekliyor, {{declined}} ret",
+    fam_ret_save_withdraws:
+      "Burada bir değişiklik kaydettiğinizde bu sınırlarla ilgili açık onay istekleri geri çekilir.",
+    fam_org_event_consent_request_cancelled: "Onay isteği geri çekildi",
+    fam_org_activity_consent_request_cancelled:
+      "{{actor}} tarafından yapılan bir işlemin ardından bir onay isteği geri çekildi",
     fam_ret_unsaved_consent:
       "Değişiklikler kaydedilmeden önce üye onayı gerektirir",
     fam_ret_request_consent: "Onay iste",
     fam_consent_retention_desc:
       "Tüm üye hesaplarını etkileyen veri saklama politikasını güncelle",
     fam_consent_filter_create_desc:
-      "Tüm üye gelen kutularına kuruluş genelinde bir filtre kuralı ekle",
+      "Tüm kuruluş üyeleri için bir filtre kuralı ekle",
     fam_consent_filter_enable_desc:
-      "Tüm üye gelen kutularında kuruluş genelinde filtre kuralını etkinleştir",
+      "Tüm kuruluş üyeleri için bir filtre kuralını etkinleştir",
     fam_consent_security_desc:
       "Tüm üye hesaplarını etkileyen güvenlik politikasını güncelle",
     fam_org_member_storage_updated: "Depolama güncellendi",
@@ -10218,8 +10284,6 @@ export const tr = {
     auto_forward_tab_label: "Otomatik Yönlendirme",
     vacation_reply_tab_label: "Tatil Yanıtı",
     per_two_years: "/2 yıl",
-    password_breach_warning:
-      "Bu şifre bilinen bir veri ihlalinde görüldü. Hesabınızı güvende tutmak için farklı bir şifre seçin.",
     browser_on_os: "{{ browser }} - {{ os }}",
     n_skipped: "{{ count }} atlandı",
     sync_5_min: "5 dk",
@@ -10746,9 +10810,9 @@ export const tr = {
     export_complete_skipped_attachments_other:
       "{{count}} ekin şifresi çözülemedi ve bu arşive eklenmedi.",
     fam_consent_body_one:
-      "Bu değişiklik tüm aile üyelerinin verilerini etkiler. Aster, {{count}} üyeye onay isteği gönderir. Değişiklik yalnızca tüm üyeler kabul ettikten sonra geçerli olur.",
+      "Bu değişiklik aile planınızın tamamı içindir. Aster, {{count}} üyeye onay isteği gönderir. Değişiklik yalnızca tüm üyeler kabul ettikten sonra geçerli olur.",
     fam_consent_body_other:
-      "Bu değişiklik tüm aile üyelerinin verilerini etkiler. Aster, {{count}} üyeye onay isteği gönderir. Değişiklik yalnızca tüm üyeler kabul ettikten sonra geçerli olur.",
+      "Bu değişiklik aile planınızın tamamı içindir. Aster, {{count}} üyeye onay isteği gönderir. Değişiklik yalnızca tüm üyeler kabul ettikten sonra geçerli olur.",
     purge_confirm_message_one:
       "Bu işlem {{email}} adresinden içe aktarılan {{count}} e-postayı kalıcı olarak siler. Bu işlem geri alınamaz.",
     purge_confirm_message_other:
@@ -11144,6 +11208,8 @@ export const tr = {
     empty_spam: "Spam'i boşalt",
     report_phishing: "Kimlik avı bildir",
     not_spam: "Spam değil",
+    not_spam_reports_domains:
+      "Bu işlem, iletinin gönderen ve bağlantı alan adlarını ve gönderen adresinin karmasını (hash) Aster'a bildirir.",
     pending_send_failed: "Bu ileti gönderilemedi.",
     pending_send_offline:
       "Bağlantı bekleniyor. Tekrar çevrimiçi olduğunuzda bu ileti gönderilecek.",
@@ -12788,8 +12854,6 @@ export const tr = {
     username_check_rate_limited:
       "Çok fazla adres kontrol ettiniz. Daha sonra tekrar deneyin.",
     username_in_use: "Bu kullanıcı adı zaten alınmış. Başka bir ad deneyin.",
-    password_breach_warning:
-      "Bu şifre bir veri ihlalinde ortaya çıktı. Başka bir şifre kullanmanız önerilir.",
     plan_selection_title: "Planınızı seçin",
     plan_selection_subtitle:
       "Size uygun planı seçin. İstediğiniz zaman değiştirebilir veya iptal edebilirsiniz.",
@@ -12934,6 +12998,10 @@ export const tr = {
     unnamed_security_key: "Güvenlik anahtarı",
     rename: "Yeniden adlandır",
     rename_saved: "Ad güncellendi",
+    rename_unavailable:
+      "Yeniden adlandırma şu anda kullanılamadığı için ad değiştirilmedi. Daha sonra tekrar deneyin.",
+    name_not_saved:
+      "Anahtar eklendi, ancak adı kaydedilmedi. Yeniden adlandırma kullanılabilir olduğunda anahtara ad verebilirsiniz.",
   },
   errors: {
     sending_limited: "Gönderim sınırlandı",
@@ -13839,6 +13907,8 @@ export const tr = {
     reply_sending: "Gönderiliyor...",
     reply_sent: "Yanıtınız gönderildi.",
     reply_failed: "Yanıtınız gönderilemedi. Tekrar deneyin.",
+    reply_not_encrypted_notice:
+      "Bu yanıt uçtan uca şifreli değildir. Parola veya başka özel bilgiler eklemeyin.",
     reply_limit_reached: "Bu mesaj yanıt sınırına ulaştı.",
     delete_button: "Mesajı sil",
     delete_confirm_prompt: "Bu mesaj silinsin mi? Bu işlem geri alınamaz.",

@@ -165,6 +165,11 @@ export function MobileToolbar({
               }
               className="flex h-9 w-9 items-center justify-center rounded-full active:bg-[var(--bg-tertiary)]"
               style={{ color }}
+              title={
+                action === "spam" && is_spam
+                  ? t("mail.not_spam_reports_domains")
+                  : undefined
+              }
               type="button"
               onClick={handler_map[action]}
             >

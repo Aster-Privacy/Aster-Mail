@@ -83,9 +83,14 @@ export function hold_reaction(options: HoldReactionOptions): HeldReaction {
             error: get_active_translations().errors.failed_send_reaction,
           })
         : send_reaction(options.message, options.emoji, options.thread_token)
-    ).finally(() => {
-      sends_in_flight -= 1;
-    });
+    )
+      .catch((): ReactionResult => ({
+        success: false,
+        error: get_active_translations().errors.failed_send_reaction,
+      }))
+      .finally(() => {
+        sends_in_flight -= 1;
+      });
 
     void sending.then((result) => {
       if (state !== "sending") return;
