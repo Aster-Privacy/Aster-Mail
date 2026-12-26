@@ -2707,6 +2707,8 @@ export const de = {
     recovery_codes_title: "Ihre Wiederherstellungscodes",
     recovery_codes_status:
       "Erstellt am {{date}}. Noch {{remaining}} von {{total}}.",
+    recovery_codes_short_notice:
+      "Ihre Wiederherstellungscodes haben ein älteres, kürzeres Format. Sie funktionieren weiterhin. Für stärkeren Schutz können Sie neue Codes anfordern, wann es Ihnen passt.",
     recovery_codes_low:
       "Ihre Wiederherstellungscodes gehen zur Neige. Fordern Sie neue Codes an, damit Sie nicht ausgesperrt werden.",
     recovery_codes_used: "Verwendet",

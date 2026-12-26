@@ -49,6 +49,7 @@ import {
   peek_recovery_section_data,
 } from "@/components/settings/security/recovery_section_cache";
 import { help_center_url } from "@/lib/site_hosts";
+import { use_short_code_notice } from "@/hooks/use_short_code_notice";
 
 const LOW_CODES_THRESHOLD = 3;
 
@@ -165,6 +166,8 @@ export function AccountRecoverySection({
     set_show_codes_modal(true);
   };
 
+  const short_code_notice = use_short_code_notice(has_codes);
+
   if (!settled) {
     return <SettingsSkeleton />;
   }
@@ -223,6 +226,24 @@ export function AccountRecoverySection({
             <p className="text-sm text-txt-muted">
               {t("settings.recovery_codes_low")}
             </p>
+          </Island>
+        )}
+
+        {short_code_notice.is_visible && (
+          <Island
+            className="flex flex-wrap items-center justify-between gap-3"
+            padding="md"
+          >
+            <p className="min-w-0 flex-1 text-sm text-txt-muted">
+              {t("settings.recovery_codes_short_notice")}
+            </p>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={short_code_notice.dismiss}
+            >
+              {t("common.dismiss")}
+            </Button>
           </Island>
         )}
 

@@ -4309,6 +4309,8 @@ export const ko = {
     recovery_codes_title: "복구 코드",
     recovery_codes_status:
       "{{date}}에 생성됨. {{total}}개 중 {{remaining}}개 남음.",
+    recovery_codes_short_notice:
+      "복구 코드가 이전의 더 짧은 형식입니다. 계속 사용할 수 있습니다. 보호를 강화하려면 편할 때 새 코드를 받으세요.",
     recovery_codes_low:
       "복구 코드가 얼마 남지 않았습니다. 계정이 잠기지 않도록 새 코드를 받으세요.",
     recovery_codes_used: "사용됨",

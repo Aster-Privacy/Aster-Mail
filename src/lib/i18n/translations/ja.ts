@@ -2708,6 +2708,8 @@ export const ja = {
     recovery_codes_title: "リカバリーコード",
     recovery_codes_status:
       "{{date}} に作成。{{total}} 個中 {{remaining}} 個が残っています。",
+    recovery_codes_short_notice:
+      "お使いのリカバリーコードは、以前の短い形式です。引き続き使用できます。保護を強化するには、都合のよいときに新しいコードを取得してください。",
     recovery_codes_low:
       "リカバリーコードが残りわずかです。ロックアウトされないよう新しいコードを取得してください。",
     recovery_codes_used: "使用済み",

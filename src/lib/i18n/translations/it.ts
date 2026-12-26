@@ -2733,6 +2733,8 @@ export const it = {
     recovery_codes_title: "I tuoi codici di recupero",
     recovery_codes_status:
       "Creati il {{date}}. Ne restano {{remaining}} su {{total}}.",
+    recovery_codes_short_notice:
+      "I tuoi codici di recupero usano un formato precedente, più corto. Funzionano ancora. Per una protezione maggiore, ottieni nuovi codici quando ti è comodo.",
     recovery_codes_low:
       "Ti restano pochi codici di recupero. Ottieni nuovi codici per non perdere l'accesso.",
     recovery_codes_used: "Usato",

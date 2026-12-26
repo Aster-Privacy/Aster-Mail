@@ -2650,6 +2650,8 @@ export const hi = {
     recovery_codes_title: "आपके रिकवरी कोड",
     recovery_codes_status:
       "{{date}} को बनाए गए। {{total}} में से {{remaining}} बचे हैं।",
+    recovery_codes_short_notice:
+      "आपके रिकवरी कोड पुराने, छोटे फ़ॉर्मेट में हैं। वे अभी भी काम करते हैं। बेहतर सुरक्षा के लिए, अपनी सुविधा से नए कोड पाएं।",
     recovery_codes_low:
       "आपके रिकवरी कोड कम रह गए हैं। खाते से बाहर होने से बचने के लिए नए कोड पाएं।",
     recovery_codes_used: "इस्तेमाल किया गया",
