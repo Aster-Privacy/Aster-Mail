@@ -557,7 +557,7 @@ describe("an address with earlier sender keys and no saved key", () => {
 });
 
 describe("a contact the server stops reporting as hosted", () => {
-  const peer = `member@${CUSTOM_DOMAIN}`;
+  const peer = `member+tag@${CUSTOM_DOMAIN}`;
 
   it("still reads the saved identity key", async () => {
     expect(await check_and_pin_identity(peer, KEY_A)).toBe("first");
