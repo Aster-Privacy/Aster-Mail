@@ -1218,7 +1218,11 @@ export function use_email_detail_load() {
           body_was_encrypted,
         );
 
-        await attach_reactions(single_message, early_reactions);
+        const reactions_ready =
+          early_reactions ??
+          start_reactions(single_message.reactions, user?.email);
+
+        await attach_reactions(single_message, reactions_ready);
 
         if (is_stale()) return;
         note_loaded();
@@ -1327,7 +1331,7 @@ export function use_email_detail_load() {
 
         const painted_reactions = single_message.reactions;
 
-        void early_reactions?.then((reactions) => {
+        void reactions_ready?.then((reactions) => {
           if (is_stale() || reactions === painted_reactions) return;
           set_thread_messages((prev) =>
             prev.map((message) =>

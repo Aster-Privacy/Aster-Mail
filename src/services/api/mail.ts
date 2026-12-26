@@ -391,11 +391,9 @@ export function prefetch_mail_list(
       retry: 2,
       retry_on_timeout: false,
     })
-    .catch(
-      (caught: unknown): ApiResponse<MailItemsListResponse> => ({
-        error: caught instanceof Error ? caught.message : "prefetch failed",
-      }),
-    );
+    .catch((caught: unknown): ApiResponse<MailItemsListResponse> => ({
+      error: caught instanceof Error ? caught.message : "prefetch failed",
+    }));
 
   prefetched_mail_lists.set(key, { user_id, started_at: now, response });
 
