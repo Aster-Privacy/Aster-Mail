@@ -124,6 +124,7 @@ export interface PersistedSearchEntry {
   search_body_text: string;
   meta_fp: string;
   has_body: boolean;
+  body_deferred?: boolean;
 }
 
 export interface PersistableEntry {
@@ -132,6 +133,7 @@ export interface PersistableEntry {
   search_body_text: string;
   meta_fp: string;
   has_body: boolean;
+  body_deferred?: boolean;
   index_terms?: string[];
 }
 
@@ -148,6 +150,7 @@ export function to_persisted_entry(
     search_body_text: entry.search_body_text,
     meta_fp: entry.meta_fp,
     has_body: entry.has_body,
+    ...(entry.body_deferred ? { body_deferred: true } : {}),
   };
 }
 
@@ -753,6 +756,12 @@ export interface SnapshotWriter {
     items: MailItem[],
     entries: Map<string, PersistableEntry>,
   ): Promise<void>;
+  checkpoint(options: {
+    items: MailItem[];
+    entries: Map<string, PersistableEntry>;
+    include_body: boolean;
+    is_current?: () => boolean;
+  }): Promise<void>;
   written_count(): number;
   written_chunk_ids(): number[];
   read_body_hits(
@@ -1068,6 +1077,10 @@ export async function open_snapshot_writer(
   let conflicted = false;
   let purged_after_write = false;
   const watch = open_purge_watch();
+  const opened_at_clear = snapshot_clear_count;
+  let baseline = on_disk;
+  let committed_ids = new Set<number>();
+  let tail_id: number | null = null;
 
   const drop_buffer = (): void => {
     for (const source of buffer_sources) delete source.index_terms;
@@ -1119,14 +1132,30 @@ export async function open_snapshot_writer(
       return;
     }
 
+    try {
+      const chunk_id = await write_chunk(buffer_items, buffer_sources);
+
+      if (chunk_id === null) return;
+
+      written_ids.push(chunk_id);
+      layout.push({ id: chunk_id, count: buffer_items.length });
+      written += buffer_items.length;
+    } finally {
+      drop_buffer();
+    }
+  };
+
+  const write_chunk = async (
+    chunk_items: MailItem[],
+    sources: PersistableEntry[],
+  ): Promise<number | null> => {
     let chunk_id = -1;
-    const chunk_items = buffer_items;
-    const chunk_entries = buffer_items.map((item, i) =>
-      to_persisted_entry(item.id, buffer_sources[i]),
+    const chunk_entries = chunk_items.map((item, i) =>
+      to_persisted_entry(item.id, sources[i]),
     );
     const missing_terms = new Set<string>();
 
-    buffer_sources.forEach((source, i) => {
+    sources.forEach((source, i) => {
       if (source.has_body && source.index_terms === undefined) {
         missing_terms.add(chunk_items[i].id);
       }
@@ -1141,7 +1170,7 @@ export async function open_snapshot_writer(
             encryption_key,
           ).catch(() => new Map<string, string[]>())
         : new Map<string, string[]>();
-    const chunk_terms = buffer_sources.map(
+    const chunk_terms = sources.map(
       (source, i) =>
         source.index_terms ?? recovered_terms.get(chunk_items[i].id),
     );
@@ -1156,7 +1185,7 @@ export async function open_snapshot_writer(
         zero_uint8_array(plaintext);
         superseded = true;
 
-        return;
+        return null;
       }
 
       await enqueue_snapshot_write(async () => {
@@ -1185,7 +1214,7 @@ export async function open_snapshot_writer(
           chunk_id,
           chunk_items.map((item) => item.id),
           chunk_terms,
-          buffer_sources.every(
+          sources.every(
             (source, i) => !source.has_body || chunk_terms[i] !== undefined,
           ),
           encryption_key,
@@ -1193,10 +1222,9 @@ export async function open_snapshot_writer(
       });
       written_summaries.set(chunk_id, digest.summary);
 
-      written_ids.push(chunk_id);
       fresh_ids.push(chunk_id);
-      layout.push({ id: chunk_id, count: buffer_items.length });
-      written += buffer_items.length;
+
+      return chunk_id;
     } catch (error) {
       if (import.meta.env.DEV) console.error("search_snapshot_flush", error);
 
@@ -1217,9 +1245,102 @@ export async function open_snapshot_writer(
           (caught) => ignore_error("services/search_index_store:flush", caught),
         );
       }
-    } finally {
-      drop_buffer();
+
+      return null;
     }
+  };
+
+  const delete_own_chunks = async (ids: number[]): Promise<void> => {
+    await Promise.all(
+      ids
+        .filter((id) => !committed_ids.has(id))
+        .flatMap((id) => [
+          secure_overwrite_and_delete(chunk_record_key(key, id)),
+          secure_overwrite_and_delete(gram_record_key(key, id)),
+          delete_chunk_terms(key, id, encryption_key),
+        ]),
+    );
+  };
+
+  const write_checkpoint = async (
+    options: Parameters<SnapshotWriter["checkpoint"]>[0],
+  ): Promise<void> => {
+    const { items, entries, include_body, is_current } = options;
+    const stale = (): boolean =>
+      opened_at_clear !== snapshot_clear_count ||
+      (!!is_current && !is_current());
+
+    if (storage_exhausted || superseded || stale()) return;
+
+    const tail_items = [...buffer_items];
+    const tail_sources = [...buffer_sources];
+
+    for (const item of items) {
+      const entry = entries.get(item.id);
+
+      if (!entry || purged_ids.has(item.id)) continue;
+
+      watch_item(watch, item);
+      tail_items.push(trim_item_for_index(item));
+      tail_sources.push(entry);
+    }
+
+    tail_items.splice(SNAPSHOT_CHUNK_SIZE);
+    tail_sources.splice(SNAPSHOT_CHUNK_SIZE);
+
+    const total = written + tail_items.length;
+
+    if (tail_items.length === 0) return;
+    if (
+      committed_ids.size === 0 &&
+      on_disk &&
+      (on_disk.complete || on_disk.total >= total)
+    ) {
+      return;
+    }
+
+    const chunk_id = await write_chunk(tail_items, tail_sources);
+
+    if (chunk_id === null) return;
+
+    const replaced = await enqueue_snapshot_write(async () => {
+      const current = await read_manifest(key, encryption_key, user_email);
+
+      if (stale()) return false;
+      if (
+        baseline
+          ? !current || !same_snapshot(current, baseline)
+          : !!current
+      ) {
+        return false;
+      }
+
+      const meta: SnapshotMeta = {
+        saved_at,
+        chunk_ids: [...written_ids, chunk_id],
+        next_chunk_id,
+        next_cursor: undefined,
+        complete: false,
+        total,
+        include_body,
+        verified_at: saved_at,
+      };
+
+      await encrypted_set(key, {
+        version: MANIFEST_VERSION,
+        user_email,
+        ...meta,
+      } satisfies SearchIndexManifest);
+
+      baseline = meta;
+      committed_ids = new Set(meta.chunk_ids);
+
+      return true;
+    });
+    const unused = replaced ? tail_id : chunk_id;
+
+    if (replaced) tail_id = chunk_id;
+    if (unused !== null) await delete_own_chunks([unused]);
   };
 
   const prune_summary_groups = async (
@@ -1314,19 +1435,18 @@ export async function open_snapshot_writer(
         }
       }
     },
+    checkpoint: async (options) => {
+      await write_checkpoint(options).catch((caught) =>
+        ignore_error("services/search_index_store:checkpoint", caught),
+      );
+    },
     discard: async () => {
       close_purge_watch(watch);
       drop_buffer();
       written_summaries.clear();
       invalidate_snapshot_caches();
 
-      await Promise.all(
-        fresh_ids.flatMap((id) => [
-          secure_overwrite_and_delete(chunk_record_key(key, id)),
-          secure_overwrite_and_delete(gram_record_key(key, id)),
-          delete_chunk_terms(key, id, encryption_key),
-        ]),
-      );
+      await delete_own_chunks(fresh_ids);
     },
     finish: async ({
       next_cursor,
@@ -1339,13 +1459,7 @@ export async function open_snapshot_writer(
       is_current,
     }) => {
       const abandon = async (): Promise<null> => {
-        await Promise.all(
-          fresh_ids.flatMap((id) => [
-            secure_overwrite_and_delete(chunk_record_key(key, id)),
-            secure_overwrite_and_delete(gram_record_key(key, id)),
-            delete_chunk_terms(key, id, encryption_key),
-          ]),
-        );
+        await delete_own_chunks(fresh_ids);
         invalidate_snapshot_caches();
 
         return null;
@@ -1376,8 +1490,8 @@ export async function open_snapshot_writer(
         const present = new Set(keys);
 
         const current = await read_manifest(key, encryption_key, user_email);
-        const replaced_meanwhile = on_disk
-          ? !current || !same_snapshot(current, on_disk)
+        const replaced_meanwhile = baseline
+          ? !current || !same_snapshot(current, baseline)
           : !!current;
 
         if (replaced_meanwhile) {

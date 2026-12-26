@@ -204,7 +204,8 @@ export function resume_index_download(
     cached_index &&
     cached_index.user_email === user_email &&
     cached_index.meta &&
-    !cached_index.meta.complete
+    !cached_index.meta.complete &&
+    cached_index.meta.next_cursor
   ) {
     schedule_deep_index(
       user_email,
