@@ -40,6 +40,37 @@ function message(id: string, sender: string, raw_timestamp: string) {
 }
 
 describe("group_emails_by_thread sender sort text", () => {
+  it.each([true, false])(
+    "takes the newest message's loading state when the older message is pending: %s",
+    (older_pending) => {
+      const older = message("a", "Alice", "2026-11-01T10:00:00Z");
+      const newer = message("b", "Bob", "2026-11-02T10:00:00Z");
+      const pending = older_pending ? older : newer;
+
+      pending.subject = "";
+      pending.is_decrypt_pending = true;
+      pending.is_encrypted = true;
+
+      const [row] = group_emails_by_thread([older, newer]);
+
+      expect(row.id).toBe(newer.id);
+      expect(row.subject).toBe(newer.subject);
+      expect(row.is_decrypt_pending).toBe(newer.is_decrypt_pending);
+      expect(row.is_encrypted).toBe(newer.is_encrypted);
+    },
+  );
+
+  it("clears an older message's unavailable payload flag", () => {
+    const older = message("a", "Alice", "2026-11-01T10:00:00Z");
+    const newer = message("b", "Bob", "2026-11-02T10:00:00Z");
+
+    older.payload_unavailable = true;
+
+    const [row] = group_emails_by_thread([older, newer]);
+
+    expect(row.payload_unavailable).toBeUndefined();
+  });
+
   it("takes the sort text of the message whose sender the row shows", () => {
     const [row] = group_emails_by_thread([
       message("a", "Alice", "2026-11-01T10:00:00Z"),

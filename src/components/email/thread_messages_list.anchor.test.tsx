@@ -361,17 +361,41 @@ describe("thread list when the rest of the thread arrives", () => {
     expect(scroller.scrollTop).toBe(0);
   });
 
+  it("keeps the subject visible when the newest row fits below the halfway point", () => {
+    const thread = Array.from({ length: 7 }, (_, i) => message(i));
+    render_list(thread, thread[6].id);
+    expect(scroller.scrollTop).toBe(0);
+  });
+
+  it("opens at the selected message even with older unread mail", () => {
+    const thread = Array.from({ length: 12 }, (_, i) => ({
+      ...message(i),
+      is_read: i !== 0,
+    }));
+    Object.defineProperty(scroller, "clientHeight", { value: 200 });
+    render_list(thread, thread[11].id);
+    expect(top_of(thread[11].id)).toBe(0);
+  });
+
+  it("preserves manual scrolling while earlier messages arrive", () => {
+    const thread = Array.from({ length: 5 }, (_, i) => message(i));
+    render_list([thread[4]], thread[4].id);
+    scroller.scrollTop = 70;
+    render_list(thread, thread[4].id);
+    expect(scroller.scrollTop).toBe(70);
+  });
+
   it("still brings an unread message further down into view", async () => {
     Object.defineProperty(scroller, "clientHeight", {
       configurable: true,
       value: 200,
     });
-    const thread = Array.from({ length: 4 }, (_, i) => ({
+    const thread = Array.from({ length: 5 }, (_, i) => ({
       ...message(i),
-      is_read: i < 3,
+      is_read: i < 4,
     }));
 
-    render_list(thread, thread[3].id);
+    render_list(thread, thread[4].id);
     await flush_frames();
 
     expect(scroller.scrollTop).toBeGreaterThan(0);
@@ -439,7 +463,7 @@ describe("thread list folding", () => {
     expect(host.querySelector("button[aria-expanded]")).not.toBeNull();
   });
 
-  it("opens the newest and every unread message", () => {
+  it("opens the newest and the most recent unread message", () => {
     const thread = Array.from({ length: 5 }, (_, i) => ({
       ...message(i),
       is_read: i < 3,
@@ -448,6 +472,26 @@ describe("thread list folding", () => {
     render_list(thread, thread[4].id);
 
     expect(expanded_rows()).toEqual(["m3", "m4"]);
+  });
+
+  it("limits initial and incremental unread expansion to the two newest", () => {
+    const thread = Array.from({ length: 8 }, (_, i) => ({
+      ...message(i),
+      is_read: false,
+    }));
+    render_list([thread[7]], thread[7].id);
+    render_list(thread.slice(5), thread[7].id);
+    render_list(thread, thread[7].id);
+    expect(expanded_rows()).toEqual(["m6", "m7"]);
+  });
+
+  it("keeps the selected older message open with the newest", () => {
+    const thread = Array.from({ length: 8 }, (_, i) => ({
+      ...message(i),
+      is_read: false,
+    }));
+    render_list(thread, thread[3].id);
+    expect(expanded_rows()).toEqual(["m3", "m7"]);
   });
 
   it("opens unread messages that load after the opened one", () => {

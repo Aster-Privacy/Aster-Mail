@@ -494,12 +494,11 @@ export const ThreadMessagesList = forwardRef<
       initial.add(default_expanded_id);
     }
 
-    init_msgs
-      .filter((m) => !m.is_read)
-      .slice(-MAX_AUTO_EXPANDED_UNREAD)
-      .forEach((msg) => {
-        initial.add(msg.id);
-      });
+    for (let index = init_msgs.length - 1; index >= 0; index--) {
+      if (initial.size >= MAX_AUTO_EXPANDED_UNREAD) break;
+      const msg = init_msgs[index];
+      if (!msg.is_read) initial.add(msg.id);
+    }
 
     return initial;
   });
@@ -671,10 +670,11 @@ export const ThreadMessagesList = forwardRef<
         next.add(last.id);
       }
 
-      regular_messages
-        .filter((m) => !prev_ids.has(m.id) && !m.is_read)
-        .slice(-MAX_AUTO_EXPANDED_UNREAD)
-        .forEach((m) => next.add(m.id));
+      for (let index = regular_messages.length - 1; index >= 0; index--) {
+        if (next.size >= MAX_AUTO_EXPANDED_UNREAD) break;
+        const msg = regular_messages[index];
+        if (!prev_ids.has(msg.id) && !msg.is_read) next.add(msg.id);
+      }
 
       if (next.size === 0 && last) {
         next.add(last.id);
@@ -1001,26 +1001,23 @@ export const ThreadMessagesList = forwardRef<
     }
   }, [regular_messages, release_scroll_space]);
 
-  const first_unread_ref = useRef<HTMLDivElement | null>(null);
+  const scroll_target_ref = useRef<HTMLDivElement | null>(null);
 
   const scroll_target_id = useMemo(() => {
-    const unread = regular_messages.find(
-      (m) => !m.is_read && !read_ids.has(m.id),
-    );
-
-    if (unread) return unread.id;
-
     const last = regular_messages[regular_messages.length - 1];
-
+    if (default_expanded_id && expanded_ids.has(default_expanded_id)) {
+      return default_expanded_id;
+    }
     return last?.id ?? null;
-  }, [regular_messages, read_ids]);
+  }, [regular_messages, default_expanded_id, expanded_ids]);
 
   const has_scrolled = useRef(false);
+  const initial_scroll_top = useRef<number | null>(null);
 
   useLayoutEffect(() => {
     if (has_scrolled.current) return;
 
-    const el = first_unread_ref.current;
+    const el = scroll_target_ref.current;
 
     if (!el) return;
 
@@ -1030,13 +1027,14 @@ export const ThreadMessagesList = forwardRef<
 
     has_scrolled.current = true;
 
+    const target = el.getBoundingClientRect();
     const offset =
-      container.scrollTop +
-      el.getBoundingClientRect().top -
-      container.getBoundingClientRect().top;
-    const top = offset < container.clientHeight / 2 ? 0 : offset;
+      container.scrollTop + target.top - container.getBoundingClientRect().top;
+    const fits = offset + target.height <= container.clientHeight;
+    const top = fits || offset < container.clientHeight / 2 ? 0 : offset;
 
     held_content_ref.current = hold_scroll_position(container, top);
+    initial_scroll_top.current = container.scrollTop;
   }, [scroll_target_id]);
 
   const list_root_ref = useRef<HTMLDivElement>(null);
@@ -1068,11 +1066,12 @@ export const ThreadMessagesList = forwardRef<
 
     const container = find_scroll_pane(root);
 
-    if (container) {
+    if (container && container.scrollTop === initial_scroll_top.current) {
       held_content_ref.current = hold_scroll_position(
         container,
         container.scrollTop + shift,
       );
+      initial_scroll_top.current = container.scrollTop;
     }
   }, [message_ids_key, display_messages.length]);
 
@@ -1293,7 +1292,7 @@ export const ThreadMessagesList = forwardRef<
         island_ref={
           msg.id === scroll_target_id || msg.id === main_email_id
             ? (el: HTMLDivElement | null) => {
-                if (msg.id === scroll_target_id) first_unread_ref.current = el;
+                if (msg.id === scroll_target_id) scroll_target_ref.current = el;
                 if (msg.id === main_email_id) main_island_ref.current = el;
               }
             : undefined
