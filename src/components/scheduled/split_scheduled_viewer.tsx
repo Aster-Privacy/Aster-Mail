@@ -337,6 +337,7 @@ export function SplitScheduledViewer({
 
           <div className="flex items-start gap-2 @lg:gap-3 mb-6">
             <ProfileAvatar
+              use_domain_logo
               clickable
               email={primary_recipient}
               name={recipient_name}

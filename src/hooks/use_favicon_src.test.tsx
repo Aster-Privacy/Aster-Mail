@@ -225,9 +225,7 @@ describe("use_favicon_src", () => {
 
     vi.stubGlobal(
       "createImageBitmap",
-      vi.fn(() =>
-        Promise.resolve({ width: 192, height: 192, close: vi.fn() }),
-      ),
+      vi.fn(() => Promise.resolve({ width: 192, height: 192, close: vi.fn() })),
     );
     fetch_mock.mockReset();
     fetch_mock.mockResolvedValue(png_response());
@@ -263,6 +261,37 @@ describe("use_favicon_src", () => {
 
     expect(observed[observed.length - 1]).toBe("data:,");
     expect(mark_icon_failed).toHaveBeenCalledWith("missing.example", undefined);
+  });
+
+  it("updates a picture that missed once the logo loads elsewhere", async () => {
+    const fetch_mock = vi.mocked(routed_fetch);
+
+    fetch_mock.mockReset();
+    fetch_mock.mockResolvedValueOnce(new Response(null, { status: 404 }));
+    fetch_mock.mockResolvedValue(png_response());
+    mount("later.example");
+    await settle();
+    expect(observed[observed.length - 1]).toBe("data:,");
+
+    failed.delete("later.example");
+    const other_container = document.createElement("div");
+    const other_root = createRoot(other_container);
+
+    function Other() {
+      use_favicon_src("later.example");
+
+      return null;
+    }
+
+    act(() => {
+      other_root.render(createElement(Other));
+    });
+    await settle();
+
+    expect(observed[observed.length - 1]).toBe("blob:later.example");
+    act(() => {
+      other_root.unmount();
+    });
   });
 
   it("uses the server retry time for a missing favicon", async () => {

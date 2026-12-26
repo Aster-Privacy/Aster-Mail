@@ -1130,6 +1130,7 @@ export function RecipientField({
               >
                 <div className="flex min-w-0 items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] ps-2">
                   <ProfileAvatar
+                    use_domain_logo
                     className="shrink-0"
                     email={edit_value || email}
                     image_url={contact_avatar_map.get(

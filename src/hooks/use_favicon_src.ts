@@ -64,6 +64,15 @@ const cookieless_loads = new Map<string, Promise<string | null>>();
 const rate_limited_until = new Map<string, number>();
 const waiting_for_slot: Array<() => void> = [];
 let active_favicon_loads = 0;
+const loaded_listeners = new Set<() => void>();
+
+function subscribe_loaded_favicons(listener: () => void): () => void {
+  loaded_listeners.add(listener);
+
+  return () => {
+    loaded_listeners.delete(listener);
+  };
+}
 
 function acquire_favicon_slot(): Promise<void> {
   if (active_favicon_loads < MAX_CONCURRENT_FAVICON_LOADS) {
@@ -149,6 +158,7 @@ function load_cookieless_favicon(
       cache_favicon_blob(domain, blob).catch((caught) =>
         ignore_error("hooks/use_favicon_src:cache_favicon_blob", caught),
       );
+      for (const listener of loaded_listeners) listener();
 
       return object_url;
     })
@@ -184,6 +194,15 @@ export function use_favicon_src(domain: string, enabled = true): string {
   );
   const [src, set_src] = useState(() => resolve_initial_src(domain));
   const held = use_lockdown_held();
+  const get_loaded = useCallback(
+    () => (domain ? peek_favicon_object_url(domain) : null),
+    [domain],
+  );
+  const loaded = useSyncExternalStore(
+    subscribe_loaded_favicons,
+    get_loaded,
+    get_loaded,
+  );
   const [prev_key, set_prev_key] = useState({ domain, logos_enabled, held });
 
   if (
@@ -231,7 +250,7 @@ export function use_favicon_src(domain: string, enabled = true): string {
     };
   }, [domain, enabled, logos_enabled, held]);
 
-  return logos_enabled ? src : PENDING_FAVICON_SRC;
+  return logos_enabled ? (loaded ?? src) : PENDING_FAVICON_SRC;
 }
 
 export function use_favicon_look(domain: string): LogoLook | null {

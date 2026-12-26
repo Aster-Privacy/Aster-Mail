@@ -222,7 +222,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
     set_contact_photo_error(false);
     set_img_loaded(false);
     set_logo_natural_px(0);
-    set_ddg_logo_error(domain ? is_icon_failed(domain) : false);
+    set_ddg_logo_error(false);
   }
 
   const is_aster_domain = ASTER_DOMAINS.has(domain);
