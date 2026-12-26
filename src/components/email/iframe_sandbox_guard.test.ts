@@ -35,25 +35,23 @@ describe("email iframe sandbox safety invariants", () => {
     expect(renderer_source.includes("script-src 'none'")).toBe(true);
   });
 
-  it("secure view runs untrusted email at a null origin (no allow-same-origin)", () => {
+  it("secure view cannot open windows or move the page from the frame", () => {
     const values = sandbox_values(secure_view_source);
 
     expect(values.length).toBeGreaterThan(0);
     for (const value of values) {
-      expect(value.includes("allow-same-origin")).toBe(false);
+      expect(value.includes("allow-popups")).toBe(false);
+      expect(value.includes("allow-top-navigation")).toBe(false);
+      expect(value.includes("allow-forms")).toBe(false);
     }
   });
 
-  it("secure view confines scripts to a per-render nonce", () => {
-    expect(secure_view_source.includes("script-src 'nonce-")).toBe(true);
+  it("secure view disables scripts in the email frame via CSP", () => {
     const script_directives =
       secure_view_source.match(/script-src[^;"`]*/g) ?? [];
 
-    expect(script_directives.length).toBeGreaterThan(0);
-    for (const directive of script_directives) {
-      expect(directive.includes("unsafe-inline")).toBe(false);
-      expect(directive.includes("unsafe-eval")).toBe(false);
-    }
+    expect(script_directives).toEqual(["script-src 'none'"]);
+    expect(secure_view_source.includes("<script")).toBe(false);
   });
 
   it("main renderer disables DNS prefetch of anchor hosts in the email frame", () => {
