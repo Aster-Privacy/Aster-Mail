@@ -66,6 +66,7 @@ interface StepUpModalProps {
   on_confirm?: (credentials: StepUpCredentials) => Promise<void>;
   on_proof?: (proof: StepUpProof) => Promise<void>;
   allow_passkey?: boolean;
+  allow_password_without_key?: boolean;
   allow_security_key?: boolean;
   title: string;
   description: string;
@@ -80,6 +81,7 @@ export function StepUpModal({
   on_confirm,
   on_proof,
   allow_passkey = false,
+  allow_password_without_key = false,
   allow_security_key = false,
   title,
   description,
@@ -150,7 +152,11 @@ export function StepUpModal({
   const needs_code = totp_required && !uses_key_choice;
   const asks_for_key = !needs_code && has_hardware_keys && passkeys_work;
   const key_needs_browser =
-    !on_proof && !totp_required && has_hardware_keys && !passkeys_work;
+    !on_proof &&
+    !allow_password_without_key &&
+    !totp_required &&
+    has_hardware_keys &&
+    !passkeys_work;
   const can_submit =
     !!password &&
     !totp_unknown &&

@@ -54,6 +54,7 @@ import {
 } from "./recipient_classification";
 import { is_internal_email } from "./api/keys";
 import { is_listed_pgp_recipient } from "./recipient_lock_state";
+import { assert_expiry_keeps_encryption } from "./expiring_outside_send";
 import {
   build_client_pgp_copies,
   client_copy_attachments_too_large,
@@ -70,6 +71,7 @@ import {
 } from "./pgp_protected_mime";
 import {
   SendError,
+  assert_expiry_not_passed,
   create_error,
   type EmailParams,
   type QueuedEmailInternal,
@@ -165,6 +167,8 @@ async function execute_send_with_plans(
     throw readiness.error;
   }
 
+  assert_expiry_not_passed(email);
+
   const current_user = await resolve_current_user();
 
   if (!current_user?.email) {
@@ -181,10 +185,13 @@ async function execute_send_with_plans(
   ];
 
   await classify_recipients(all_recipients, { require_resolved: true });
-  assert_required_encryption_expiry(
-    email,
-    all_recipients.filter((recipient) => !is_internal_recipient(recipient)),
+
+  const expiry_outsiders = all_recipients.filter(
+    (recipient) => !is_internal_recipient(recipient),
   );
+
+  assert_required_encryption_expiry(email, expiry_outsiders);
+  await assert_expiry_keeps_encryption(email, expiry_outsiders);
 
   const hosted_recipients = all_recipients.filter(
     (recipient) =>
@@ -393,6 +400,7 @@ async function execute_send_with_plans(
   };
 
   assert_send_owner(email);
+  assert_expiry_not_passed(email);
 
   const result = await send_simple_email(request);
 
@@ -587,6 +595,8 @@ export function assert_required_encryption_expiry(
   throw create_error(
     "encryption_failed",
     get_active_translations().common.expiry_no_pgp,
+    undefined,
+    "expiry_without_encryption",
   );
 }
 
@@ -637,6 +647,8 @@ export async function execute_external_send(
     throw readiness.error;
   }
 
+  assert_expiry_not_passed(email);
+
   const all_recipients = [
     ...email.to,
     ...(email.cc || []),
@@ -645,6 +657,7 @@ export async function execute_external_send(
 
   if (!email.secure_external || !email.expiry_password) {
     assert_required_encryption_expiry(email, all_recipients);
+    await assert_expiry_keeps_encryption(email, all_recipients);
   }
 
   const { processed_html: smtp_body, images: inline_images } =
@@ -942,6 +955,7 @@ export async function execute_external_send(
   external_request.thread_token = effective_thread_id;
 
   assert_send_owner(email);
+  assert_expiry_not_passed(email);
 
   const result = await send_external_email(external_request);
 

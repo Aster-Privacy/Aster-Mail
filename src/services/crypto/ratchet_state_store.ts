@@ -29,6 +29,7 @@ import { DoubleRatchet, type SerializedState } from "./double_ratchet";
 import {
   assert_session_owner,
   bind_session_owner,
+  session_owner_of,
 } from "./ratchet_session_owner";
 import {
   RATCHET_STATE_PREFIX,
@@ -171,6 +172,8 @@ export async function save_ratchet_state(
   const serialized = await ratchet.serialize();
   const storage_key = await get_storage_encryption_key();
   const uid = await current_account_uid();
+
+  if (owner && uid && uid !== owner && !session_owner_of(ratchet)) return;
 
   assert_session_owner(uid, ratchet, owner);
   bind_session_owner(ratchet, owner ?? uid);

@@ -58,7 +58,9 @@ export function bind_session_owner(
   ratchet: object,
   owner: string | null,
 ): void {
-  if (owner) session_owners.set(ratchet, owner);
+  if (owner && !session_owners.has(ratchet)) {
+    session_owners.set(ratchet, owner);
+  }
 }
 
 export function session_owner_of(ratchet: object): string | null {

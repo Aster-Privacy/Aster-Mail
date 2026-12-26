@@ -29,6 +29,7 @@ const internal = new Set<string>();
 const consent = vi.fn();
 const discover = vi.fn();
 const accepted_routes = new Set<string>();
+const saved_key = vi.fn();
 
 vi.mock("./recipient_classification", () => ({
   classify_recipients: vi.fn(async () => new Map()),
@@ -38,6 +39,10 @@ vi.mock("./recipient_classification", () => ({
 vi.mock("@/services/crypto/hosted_contact_route", () => ({
   is_external_route_accepted: async (email: string) =>
     accepted_routes.has(email),
+}));
+vi.mock("./crypto/ratchet_identity_pin", async (original) => ({
+  ...(await original<typeof import("./crypto/ratchet_identity_pin")>()),
+  find_saved_recipient_key: (...args: unknown[]) => saved_key(...args),
 }));
 vi.mock("./post_quantum_consent", () => ({
   ensure_post_quantum_consent: (...args: unknown[]) => consent(...args),
@@ -93,6 +98,8 @@ beforeEach(() => {
   consent.mockReset();
   consent.mockResolvedValue({ proceed: true, post_quantum_grant: undefined });
   discover.mockReset();
+  saved_key.mockReset();
+  saved_key.mockResolvedValue(null);
   forget_recipient_lock_statuses();
 });
 
@@ -350,6 +357,59 @@ describe("check_scheduled_send", () => {
         true,
       ),
     ).toEqual({ proceed: true, post_quantum_grant: undefined });
+  });
+
+  describe("an outside recipient without a shown status", () => {
+    const known_key = {
+      fingerprint: "f",
+      accepted_missing: false,
+      unreadable: false,
+    };
+    const schedule = (pgp_override: boolean | null = null) =>
+      check_scheduled_send(
+        ["bob@example.com"],
+        "me@astermail.org",
+        soon(),
+        false,
+        lock_scope,
+        pgp_override,
+      );
+
+    beforeEach(() => {
+      seed_known_preferences({
+        require_encryption: false,
+        encrypt_emails: true,
+      });
+      saved_key.mockResolvedValue(known_key);
+    });
+
+    it("is blocked when a key is saved while encryption is the default", async () => {
+      expect(await schedule()).toEqual({
+        proceed: false,
+        blocked_by: "common.scheduled_no_pgp",
+      });
+    });
+
+    it("is scheduled when encryption is not the default", async () => {
+      seed_known_preferences({
+        require_encryption: false,
+        encrypt_emails: false,
+      });
+
+      expect((await schedule()).proceed).toBe(true);
+    });
+
+    it("is scheduled when encryption was turned off for this message", async () => {
+      expect((await schedule(false)).proceed).toBe(true);
+    });
+
+    it("is scheduled when no key is saved or its loss was accepted", async () => {
+      saved_key.mockResolvedValue(null);
+      expect((await schedule()).proceed).toBe(true);
+
+      saved_key.mockResolvedValue({ ...known_key, accepted_missing: true });
+      expect((await schedule()).proceed).toBe(true);
+    });
   });
 
   it("runs post-quantum consent for Aster recipients", async () => {

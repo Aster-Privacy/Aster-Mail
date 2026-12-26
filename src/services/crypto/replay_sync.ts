@@ -153,5 +153,16 @@ export function create_replay_sync<T>(
     }
   };
 
+  const flush_on_hide = (): void => {
+    if (held) void flush();
+  };
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("pagehide", flush_on_hide);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flush_on_hide();
+    });
+  }
+
   return { queue, pending: () => (held ? held.batch : null), flush, reset };
 }

@@ -736,7 +736,9 @@ export async function execute_external_email_send(
       require_encryption: needs_encryption,
       obscure_subject: obscure_subject && !link_send,
     },
-    ...(pgp_override !== null && !link_send ? { force_pgp: pgp_override } : {}),
+    ...(pgp_override !== null && !email_data.secure_external
+      ? { force_pgp: pgp_override }
+      : {}),
   };
 
   if (delay_seconds > 0 && !link_send) {

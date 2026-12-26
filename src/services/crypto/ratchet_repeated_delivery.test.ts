@@ -329,7 +329,11 @@ import {
 import { upload_to_escrow } from "@/services/crypto/message_escrow";
 import { get_authenticated_ratchet_plaintext } from "@/services/crypto/ratchet_plaintext_cache";
 import { api_client } from "@/services/api/client";
-import { MAX_PARTNER_ENTRIES } from "@/services/crypto/ratchet_repeated_delivery";
+import {
+  delivered,
+  MAX_PARTNER_ENTRIES,
+  type DeliveryAttempt,
+} from "@/services/crypto/ratchet_repeated_delivery";
 import {
   clear_ratchet_verification_status,
   get_message_sender_identity,
@@ -778,6 +782,7 @@ describe("repeated deliveries of one message", () => {
       {
         sender: SENDER,
         conversation_id: await derive_conversation_id(RECIPIENT, SENDER),
+        owner_id: "user-1",
       },
     );
   }
@@ -1806,6 +1811,160 @@ describe("repeated deliveries of one message", () => {
     expect(clean(items)).toContain("item-1");
     expect(clean(items)).not.toContain("item-2");
     expect(clean(items).length).toBeLessThanOrEqual(2);
+  });
+
+  it("marks a second item whose logged other entry opens to different text", async () => {
+    set_trust_own_addresses([ALIAS]);
+
+    const { envelopes, receiver_vault } = await mailbox(
+      ["another message", "pay the invoice"],
+      [RECIPIENT, ALIAS],
+    );
+    const other = parse_ratchet_envelope(envelopes[0])!.recipients[ALIAS];
+    const only_address: Reshape = (envelope) => ({
+      ...envelope,
+      recipients: { [RECIPIENT]: envelope.recipients[RECIPIENT] },
+    });
+    const only_alias: Reshape = (envelope) => ({
+      ...envelope,
+      recipients: { [ALIAS]: other },
+    });
+    const spliced: Reshape = (envelope) => ({
+      ...envelope,
+      recipients: {
+        [RECIPIENT]: envelope.recipients[RECIPIENT],
+        [ALIAS]: other,
+      },
+    });
+
+    await view(envelopes[0], receiver_vault, "item-0", only_address);
+
+    expect(await view(envelopes[0], receiver_vault, "item-2", only_alias)).toBe(
+      "another message",
+    );
+    expect(is_repeated_delivery("item-2")).toBe(false);
+    expect(
+      await view(envelopes[1], receiver_vault, "item-1", only_address),
+    ).toBe("pay the invoice");
+
+    h.cache_on = true;
+
+    expect(await view(envelopes[1], receiver_vault, "item-2", spliced)).toBe(
+      "pay the invoice",
+    );
+    expect(is_repeated_delivery("item-2")).toBe(true);
+    expect(is_repeated_delivery("item-1")).toBe(false);
+  });
+
+  it("does not mark an item when the different text of its other entry is unproven", async () => {
+    set_trust_own_addresses([ALIAS]);
+
+    const { envelopes, receiver_vault } = await mailbox(
+      ["another message", "pay the invoice"],
+      [RECIPIENT, ALIAS],
+    );
+    const only =
+      (address: string): Reshape =>
+      (envelope) => ({
+        ...envelope,
+        recipients: { [address]: envelope.recipients[address] },
+      });
+    const envelope = parse_ratchet_envelope(envelopes[1])!;
+    const own_entry = envelope.recipients[RECIPIENT];
+    const alias_entry = envelope.recipients[ALIAS];
+
+    await view(envelopes[0], receiver_vault, "item-0", only(RECIPIENT));
+    await view(envelopes[0], receiver_vault, "item-0", only(ALIAS));
+    await view(envelopes[1], receiver_vault, "item-2", only(ALIAS));
+    await view(envelopes[1], receiver_vault, "item-1", only(RECIPIENT));
+
+    const own_key = await delivery_key(own_entry);
+    const alias_key = await delivery_key(alias_entry);
+    const logged = await with_delivery_log((entries) => ({
+      result: [entries.get(own_key!)?.m, entries.get(alias_key!)?.m],
+      changed: [],
+    }));
+
+    expect(logged).toEqual([
+      await delivery_item("item-1"),
+      await delivery_item("item-2"),
+    ]);
+
+    const mark = (item: string, { header }: typeof own_entry) =>
+      `${item}:${header.dh_public}:${header.message_number}`;
+    const opened = h.cache.get(mark("item-1", own_entry));
+
+    expect(opened?.sender_key).toBeTruthy();
+    h.cache.set(mark("item-2", own_entry), { ...opened! });
+
+    const attempt = vi.fn<DeliveryAttempt>(async () => {
+      mark_unauthenticated_plaintext(
+        "unproven text",
+        mark("item-2", alias_entry),
+      );
+
+      return { plaintext: "unproven text", error: null };
+    });
+
+    expect(
+      await delivered({
+        plaintext: "pay the invoice",
+        opening: {
+          attempt,
+          args: [
+            RECIPIENT,
+            RECIPIENT,
+            SENDER,
+            envelope,
+            receiver_vault,
+            own_entry,
+            "item-2",
+          ],
+        },
+      }),
+    ).toBe("pay the invoice");
+    expect(attempt).toHaveBeenCalledTimes(1);
+    expect(attempt.mock.calls[0][0]).toBe(ALIAS);
+    expect(is_repeated_delivery("item-2")).toBe(false);
+  });
+
+  it("marks an item whose sealed body was left out", async () => {
+    const { envelopes, receiver_vault } = await mailbox(["first note"]);
+    const without_body: Reshape = (envelope) => {
+      envelope.recipients[RECIPIENT].ciphertext = "";
+    };
+
+    expect(await open(envelopes[0], receiver_vault, "item-1")).toBe(
+      "first note",
+    );
+
+    h.cache_on = true;
+
+    expect(await open(envelopes[0], receiver_vault, "item-1")).toBe(
+      "first note",
+    );
+    expect(is_repeated_delivery("item-1")).toBe(false);
+    expect(
+      await open(envelopes[0], receiver_vault, "item-1", without_body),
+    ).toBe("first note");
+    expect(is_repeated_delivery("item-1")).toBe(true);
+  });
+
+  it("does not mark an item without a sealed body when its sender key is unknown", async () => {
+    const { envelopes, receiver_vault } = await mailbox(["first note"]);
+    const without_body: Reshape = (envelope) => {
+      envelope.recipients[RECIPIENT].ciphertext = "";
+    };
+
+    await open(envelopes[0], receiver_vault, "item-1");
+    h.cache_on = true;
+
+    for (const entry of h.cache.values()) entry.sender_key = null;
+
+    expect(
+      await open(envelopes[0], receiver_vault, "item-1", without_body),
+    ).toBe("first note");
+    expect(is_repeated_delivery("item-1")).toBe(false);
   });
 
   it("looks at no more other entries than its limit and prefers this account's addresses", async () => {

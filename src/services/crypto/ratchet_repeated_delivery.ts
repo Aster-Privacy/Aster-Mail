@@ -27,12 +27,14 @@ import {
   delivery_item,
   delivery_key,
   delivery_sender_tag,
+  is_partner_entry,
   judge_delivery,
   position_key,
   type DeliveryJudgment,
   type DeliveryVerdict,
 } from "./delivery_log";
 import { with_delivery_log } from "./delivery_log_store";
+import { get_vault_owner_id } from "./memory_key_store";
 import {
   get_cached_ratchet_delivery,
   get_cached_ratchet_position,
@@ -107,6 +109,8 @@ interface PartnerProof {
   sender_key: string | null;
 }
 
+type PartnerResult = "same" | "different" | "unavailable";
+
 export function delivery_mark_key(
   message_id: string,
   data: RatchetRecipientData,
@@ -121,6 +125,7 @@ async function opened_binding(
   return {
     sender: opened.sender_email,
     conversation_id: await derive_conversation_id(address, opened.sender_email),
+    owner_id: get_vault_owner_id(),
   };
 }
 
@@ -221,31 +226,34 @@ async function settle_partner_proof(
   opened: OpenedDelivery,
   siblings: Sibling[],
   item: string,
-): Promise<boolean> {
-  if (!lacks_own_proof(opened)) return false;
-
+  sender: string,
+): Promise<PartnerResult> {
   const owned = await with_delivery_log<Sibling[]>((entries) => ({
     result: siblings.filter(
       ({ key, position }) =>
-        entries.get(key)?.m === item ||
-        (position !== null && entries.get(position)?.m === item),
+        is_partner_entry(entries.get(key), item, sender) ||
+        (position !== null &&
+          is_partner_entry(entries.get(position), item, sender)),
     ),
     changed: [],
   }));
 
+  let result: PartnerResult = "unavailable";
+
   for (const sibling of owned ?? []) {
-    if (await partner_proof(opened, sibling)) {
-      return accept_partner_proof(opened);
-    }
+    const shown = await partner_proof(opened, sibling);
+
+    if (shown === "different") result = "different";
+    else if (shown !== "unavailable") return "same";
   }
 
-  return false;
+  return result;
 }
 
 async function partner_proof(
   opened: OpenedDelivery,
   sibling: Sibling,
-): Promise<PartnerProof | null> {
+): Promise<PartnerProof | "different" | "unavailable"> {
   try {
     const tried = await opened.attempt(
       sibling.address,
@@ -259,20 +267,24 @@ async function partner_proof(
       opened.owner,
     );
 
-    if (tried.plaintext !== opened.plaintext) return null;
+    if (tried.plaintext === null) return "unavailable";
 
     const sender_key = await get_cached_ratchet_sender_key(
       delivery_mark_key(opened.message_id, sibling.data),
       await opened_binding(opened, sibling.address),
     );
 
-    if (is_own_ratchet_key(opened.vault, sender_key)) return null;
+    if (is_own_ratchet_key(opened.vault, sender_key)) return "unavailable";
 
     const position =
       sibling.position ?? (await position_key(sender_key, sibling.data));
-    const proof = await opening_proof(opened, { ...sibling, position });
+    const proof = await opening_proof(
+      { ...opened, plaintext: tried.plaintext },
+      { ...sibling, position },
+    );
 
-    if (!proof.delivery && !proof.position) return null;
+    if (!proof.delivery && !proof.position) return "unavailable";
+    if (tried.plaintext !== opened.plaintext) return "different";
 
     return {
       key: proof.delivery ? sibling.key : null,
@@ -280,7 +292,7 @@ async function partner_proof(
       sender_key,
     };
   } catch {
-    return null;
+    return "unavailable";
   }
 }
 
@@ -307,9 +319,6 @@ async function judge_with_log(
   opened: OpenedDelivery,
 ): Promise<DeliveryVerdict | null> {
   const key = await delivery_key(opened.data);
-
-  if (!key) return null;
-
   const mark_key = delivery_mark_key(opened.message_id, opened.data);
   const sender_key = await get_cached_ratchet_sender_key(
     mark_key,
@@ -317,6 +326,7 @@ async function judge_with_log(
   );
 
   if (is_own_ratchet_key(opened.vault, sender_key)) return null;
+  if (!key) return sender_key ? "repeat" : null;
 
   const item = await delivery_item(opened.message_id);
   const sender = await delivery_sender_tag(sender_key);
@@ -382,7 +392,10 @@ async function judge_with_log(
 
   try {
     if (judged.verdict === "partner") {
-      accepted = await settle_partner_proof(opened, siblings, item);
+      const shown = await settle_partner_proof(opened, siblings, item, sender);
+
+      if (shown === "different") return "repeat";
+      if (shown === "same") accepted = accept_partner_proof(opened);
 
       return "partner";
     }
@@ -397,7 +410,7 @@ async function judge_with_log(
 
       const shown = await partner_proof(opened, sibling);
 
-      if (!shown) continue;
+      if (typeof shown === "string") continue;
 
       const partner_sender = await delivery_sender_tag(
         shown.sender_key ?? sender_key,
@@ -433,11 +446,14 @@ async function judge_with_log(
 export function track_delivery<
   T extends { plaintext: string | null; error: unknown },
 >(
-  attempt: (...args: DeliveryArgs) => Promise<T>,
+  attempt: (owner_id: string | null, ...args: DeliveryArgs) => Promise<T>,
 ): (...args: DeliveryArgs) => Promise<T & { opening: DeliveryOpening }> {
+  const owner_id = get_vault_owner_id();
+  const under_account = (...args: DeliveryArgs) => attempt(owner_id, ...args);
+
   return async (...args) => ({
-    ...(await attempt(...args)),
-    opening: { attempt, args },
+    ...(await under_account(...args)),
+    opening: { attempt: under_account, args },
   });
 }
 

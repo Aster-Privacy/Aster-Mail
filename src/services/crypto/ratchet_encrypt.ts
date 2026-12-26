@@ -84,7 +84,10 @@ import {
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
-import { capture_session_owner } from "./ratchet_session_owner";
+import {
+  bind_session_owner,
+  capture_session_owner,
+} from "./ratchet_session_owner";
 import { sync_ratchet_to_server } from "./ratchet_sync";
 import { throw_if_send_must_fail_closed } from "./ratchet_send_failure";
 import {
@@ -949,6 +952,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
     }
 
     state_committed = true;
+    bind_session_owner(ratchet, owner);
     await save_ratchet_state(ratchet, null, owner);
 
     let recovery: RecoveryLaneData | undefined;

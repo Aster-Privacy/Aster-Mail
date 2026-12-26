@@ -325,6 +325,13 @@ async function deleted_alias_tab() {
   return { tab, entry };
 }
 
+async function reopened_tab() {
+  await settle();
+  for (const channel of [...h.open]) channel.close();
+
+  return open_tab();
+}
+
 async function listed_again(
   tab: Awaited<ReturnType<typeof open_tab>>,
   entry: ListedAlias,
@@ -458,6 +465,52 @@ describe("addresses brought back after a delete", () => {
       `${entry.local}@aster.cx`,
     );
     await listed_again(tab, entry);
+    await expect_own_again(tab);
+  });
+
+  it("does not take a deleted alias back after a reload when only the list shows it", async () => {
+    const { entry } = await deleted_alias_tab();
+    const reloaded = await reopened_tab();
+
+    await listed_again(reloaded, entry);
+
+    expect(await reloaded.lookup.own_address_standing(ALIAS_ADDRESS)).toBe(
+      "unknown",
+    );
+    expect(held_forms()).not.toContain(ALIAS);
+    expect(await remembered_now()).not.toContain(ALIAS);
+  });
+
+  it("treats a deleted alias created again after a reload as own", async () => {
+    const { entry } = await deleted_alias_tab();
+    const reloaded = await reopened_tab();
+
+    await reloaded.memory.remember_created_own_address(ALIAS_ADDRESS);
+    await listed_again(reloaded, entry);
+    await expect_own_again(reloaded);
+  });
+
+  it("treats a deleted alias created again on another device as own", async () => {
+    const { entry } = await deleted_alias_tab();
+
+    h.memory = {
+      ...h.memory,
+      confirmed_own_addresses: [...held_forms(), ALIAS],
+    };
+
+    const reloaded = await reopened_tab();
+
+    await listed_again(reloaded, entry);
+    await expect_own_again(reloaded);
+  });
+
+  it("still takes a listed alias this device never deleted as own", async () => {
+    h.memory = { ...h.memory, confirmed_own_addresses: [] };
+
+    const tab = await open_tab();
+
+    await tab.lookup.record_proven_own_addresses();
+    await settle();
     await expect_own_again(tab);
   });
 

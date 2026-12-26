@@ -168,6 +168,20 @@ describe("replay sync", () => {
     expect(sync.pending()).toBeNull();
   });
 
+  it("writes queued records when the page is hidden", async () => {
+    const sync = make_sync();
+
+    sync.queue(["before-hide"]);
+    window.dispatchEvent(new Event("pagehide"));
+
+    await vi.waitFor(() =>
+      expect(h.writes.map((write) => write.next.noted)).toContainEqual([
+        "before-hide",
+      ]),
+    );
+    await vi.waitFor(() => expect(sync.pending()).toBeNull());
+  });
+
   it("flushes on its own after the delay and stops retrying after the limit", async () => {
     vi.useFakeTimers();
 

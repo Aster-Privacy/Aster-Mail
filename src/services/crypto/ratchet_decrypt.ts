@@ -127,7 +127,10 @@ import {
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
-import { capture_session_owner } from "./ratchet_session_owner";
+import {
+  bind_session_owner,
+  capture_session_owner,
+} from "./ratchet_session_owner";
 import { fresh_write_token } from "./ratchet_state_revision";
 import {
   open_held_session,
@@ -579,6 +582,7 @@ async function settle_cached_plaintext(
 }
 
 async function attempt_ratchet_decrypt(
+  owner_id: string | null,
   our_email: string,
   account_email: string,
   sender_email: string,
@@ -593,7 +597,7 @@ async function attempt_ratchet_decrypt(
     ? build_dedupe_key(message_id, data)
     : undefined;
   const conversation_id = await derive_conversation_id(our_email, sender_email);
-  const binding: PlaintextBinding = { sender: sender_email, conversation_id };
+  const binding = { sender: sender_email, conversation_id, owner_id };
   const bound = await bind_delivery(binding, data);
   const unproven = (text: string) =>
     is_unauthenticated_plaintext(text, dedupe_key);
@@ -2227,6 +2231,7 @@ async function open_ratchet_for_recipient(
     await archive_ratchet_state(loaded_snapshot, { owner });
   }
 
+  bind_session_owner(ratchet, owner);
   await save_ratchet_state(ratchet, null, owner);
 
   if (ratchet_origin === "bootstrap") {

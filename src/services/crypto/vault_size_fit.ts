@@ -24,6 +24,7 @@ import {
   bound_lane_replay,
   lane_replay_global_floor,
   lane_replay_recency,
+  lane_replay_shared_floor,
   LANE_REPLAY_GLOBAL_FLOOR_KEY,
   normalize_lane_replay,
   type LaneReplayMap,
@@ -102,7 +103,7 @@ function floor_only_lane(
 
   for (const record of records.values()) {
     if (holds_entries(record)) {
-      raised = Math.max(raised, lane_replay_recency(record), 1);
+      raised = Math.max(raised, lane_replay_shared_floor(record));
     }
   }
 
@@ -168,7 +169,7 @@ export function fit_lane_replay(stored: unknown, limit: number): unknown {
 
     for (const [, record] of ranked.slice(count)) {
       if (holds_entries(record)) {
-        raised = Math.max(raised, lane_replay_recency(record), 1);
+        raised = Math.max(raised, lane_replay_shared_floor(record));
       }
     }
 
