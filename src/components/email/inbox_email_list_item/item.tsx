@@ -43,6 +43,7 @@ import {
   MAIL_ROW_LAYOUT,
   RowActionButton,
   RowActions,
+  fit_row_fade,
   StarToggleButton,
   format_mobile_timestamp,
   get_density_classes,
@@ -481,9 +482,16 @@ export const InboxEmailListItem = memo(
           onContextMenuCapture={(event) => {
             event.currentTarget.dataset.menuUsed = "true";
           }}
+          onFocus={(event) => fit_row_fade(event.currentTarget)}
+          onMouseEnter={(event) => fit_row_fade(event.currentTarget)}
           onPointerMove={(event) => {
-            if (event.movementX || event.movementY)
-              delete event.currentTarget.dataset.menuUsed;
+            const row = event.currentTarget;
+
+            if (!row.dataset.menuUsed) return;
+            if (event.movementX || event.movementY) {
+              delete row.dataset.menuUsed;
+              fit_row_fade(row);
+            }
           }}
           onKeyDownCapture={(event) => {
             delete event.currentTarget.dataset.menuUsed;

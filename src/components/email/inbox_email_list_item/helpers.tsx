@@ -158,6 +158,29 @@ export function StarToggleButton({
   );
 }
 
+export function fit_row_fade(row: HTMLElement) {
+  const content = row.querySelector(".mail_row_content");
+  const covers = [...row.querySelectorAll(".mail_row_actions")]
+    .map((node) => node.getBoundingClientRect())
+    .filter((rect) => rect.width > 0);
+
+  if (!content || covers.length === 0) return;
+
+  const box = content.getBoundingClientRect();
+  const chip = row
+    .querySelector('[data-testid="row-copy-code"]')
+    ?.getBoundingClientRect();
+  const is_rtl = getComputedStyle(row).direction === "rtl";
+  const reach = is_rtl
+    ? Math.max(...covers.map((rect) => rect.right)) - box.left
+    : box.right - Math.min(...covers.map((rect) => rect.left));
+  const chip_limit = chip?.width
+    ? (is_rtl ? chip.left - box.left : box.right - chip.right) - 24
+    : reach;
+
+  row.style.setProperty("--row_fade", `${Math.min(reach, chip_limit)}px`);
+}
+
 export function RowActions({
   children,
   trailing,

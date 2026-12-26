@@ -195,4 +195,34 @@ describe("InboxEmailListItem verification code chip", () => {
       ).toBeTruthy();
     },
   );
+
+  it.each([
+    ["stops the text where the hover actions start", 900, 200, "300px"],
+    ["never fades the copy code chip", 200, 1100, "76px"],
+  ])("%s", (_, strip_left, chip_right, fade) => {
+    const row = render_row({
+      sender_email: "no-reply@example.com",
+      subject: "Your sign-in code",
+      preview: "Your verification code is 482913. It expires in 10 minutes.",
+    });
+    const rect = (left: number, right: number) =>
+      ({ left, right, width: right - left }) as DOMRect;
+    const spy = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.matches(".mail_row_content")) return rect(0, 1200);
+        if (this.matches("div.mail_row_actions")) return rect(strip_left, 1220);
+        if (this.matches('[data-testid="row-copy-code"]'))
+          return rect(chip_right - 100, chip_right);
+
+        return rect(0, 0);
+      });
+
+    act(() => {
+      row.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    });
+    spy.mockRestore();
+
+    expect(row.style.getPropertyValue("--row_fade")).toBe(fade);
+  });
 });
