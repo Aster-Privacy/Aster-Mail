@@ -61,6 +61,7 @@ vi.mock("./contact_entries", () => ({
 }));
 
 vi.mock("./lane_replay_sync", () => ({
+  lane_replay_other_owner: vi.fn(() => false),
   queue_lane_replay: vi.fn(),
   vault_lane_replay: vi.fn(() => null),
 }));

@@ -42,6 +42,7 @@ import {
   vault_bootstrap_seen,
 } from "./bootstrap_replay_sync";
 import type { BootstrapSeenView } from "./bootstrap_seen_map";
+import type { PinContact } from "./pin_identity";
 import { decrypt_write_ticket } from "./bootstrap_seen_local";
 import {
   evicted_filters_have,
@@ -556,6 +557,56 @@ export function claim_bootstrap_record(
   return { claim, record, changed };
 }
 
+function contact_spellings(
+  sender: string,
+  contact: Partial<PinContact> | undefined,
+): string[] {
+  const others = [
+    contact?.address,
+    contact?.id,
+    ...(contact?.spellings ?? []),
+    ...(contact?.former_ids ?? []),
+  ].filter((spelling): spelling is string => !!spelling && spelling !== sender);
+
+  return [...new Set(others)];
+}
+
+function account_lookup(
+  sender: string,
+  contact: Partial<PinContact> | undefined,
+  opened_prekey: string | undefined,
+): BootstrapSeenLookup {
+  const others = contact_spellings(sender, contact);
+  const records = others.map((spelling) =>
+    normalize_lane_replay(vault_bootstrap_replay(spelling)),
+  );
+
+  return (key, message) => {
+    const views = [sender, ...others].map((spelling) =>
+      vault_bootstrap_seen(spelling, key, message, opened_prekey),
+    );
+    const entries = records.flatMap((record) =>
+      record.e.filter((entry) => entry.k === key),
+    );
+
+    if (
+      views.some((view) => view.prior === "replayed") ||
+      entries.some((entry) => entry.m !== message)
+    ) {
+      return { prior: "replayed", complete: false };
+    }
+    if (entries.length > 0) return { prior: "same_message", complete: true };
+    if (views[0].prior === "same_message") return views[0];
+
+    return {
+      prior: views[0].prior,
+      complete:
+        views.every((view) => view.complete) &&
+        records.every((record) => record.f === 0),
+    };
+  };
+}
+
 export async function claim_bootstrap(
   sender_email: string,
   sender_identity_key: string,
@@ -611,7 +662,7 @@ export async function claim_bootstrap(
         message,
         Date.now(),
         sender_verified,
-        (k, m) => vault_bootstrap_seen(sender, k, m, opened_prekey),
+        account_lookup(sender, slot.contact, opened_prekey),
         filter_keys,
       );
 

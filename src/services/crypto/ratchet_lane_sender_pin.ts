@@ -34,9 +34,14 @@ import {
   claim_lane_replay,
   lane_replay_key,
   lane_replay_message,
+  lane_replay_missing_from,
   merge_lane_replay,
 } from "./lane_replay";
-import { queue_lane_replay, vault_lane_replay } from "./lane_replay_sync";
+import {
+  lane_replay_other_owner,
+  queue_lane_replay,
+  vault_lane_replay,
+} from "./lane_replay_sync";
 import { get_vault_from_memory } from "./memory_key_store";
 
 export type LaneSenderPin = "pinned" | "unpinned" | "unreadable";
@@ -219,17 +224,31 @@ export async function claim_lane_nonce(
 
       if (read === "unreadable") return "unknown";
 
+      const account = vault_lane_replay(sender);
       const claim = claim_lane_replay(
-        merge_lane_replay(read, vault_lane_replay(sender)),
+        merge_lane_replay(read, account),
         key,
         message,
         sent_at,
       );
 
+      if (
+        (claim.changed || claim.freshness === "unknown") &&
+        lane_replay_other_owner(key, message, sender)
+      ) {
+        return "replayed";
+      }
+
+      const missing = lane_replay_missing_from(account, claim.record);
+
       await write_contact_entry(LANE_SEEN_PREFIX, slot, claim.record);
 
-      if (claim.changed && get_vault_from_memory()?.identity_key === owner) {
-        queue_lane_replay(sender, claim.record);
+      if (get_vault_from_memory()?.identity_key === owner) {
+        if (claim.changed) {
+          queue_lane_replay(sender, claim.record);
+        } else if (missing.length > 0) {
+          queue_lane_replay(sender, { f: claim.record.f, e: missing });
+        }
       }
 
       return claim.freshness;
