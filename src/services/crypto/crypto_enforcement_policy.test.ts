@@ -30,13 +30,11 @@ import {
   is_remembered_handshake_floor_enforced,
   is_pqxdh_transcript_binding_enabled,
   is_ratchet_key_commitment_required,
-  is_ratchet_key_commitment_sent,
   is_signed_ratchet_keys_required,
   is_strict_recipient_bundle_enforced,
   REQUIRE_RATCHET_KEY_COMMITMENT,
   RATCHET_KEY_COMMITMENT_CUTOFF_MS,
   REQUIRE_SIGNED_RATCHET_KEYS,
-  SEND_RATCHET_KEY_COMMITMENT,
 } from "./crypto_enforcement_policy";
 
 describe("crypto enforcement policy defaults", () => {
@@ -108,25 +106,12 @@ afterEach(() => {
 });
 
 describe("ratchet key commitment switches", () => {
-  it("sends commitments by default and requires them only when switched on", () => {
-    expect(SEND_RATCHET_KEY_COMMITMENT).toBe(true);
+  it("requires commitments only when switched on", () => {
     expect(REQUIRE_RATCHET_KEY_COMMITMENT).toBe(false);
     expect(RATCHET_KEY_COMMITMENT_CUTOFF_MS).toBe(
       Date.parse("2027-01-15T00:00:00Z"),
     );
-    expect(is_ratchet_key_commitment_sent()).toBe(true);
     expect(is_ratchet_key_commitment_required()).toBe(false);
-  });
-
-  it("keeps sending commitments despite legacy build flags", () => {
-    vi.stubEnv("VITE_SEND_RATCHET_KEY_COMMITMENT", "0");
-    expect(is_ratchet_key_commitment_sent()).toBe(true);
-
-    vi.stubEnv("VITE_SEND_RATCHET_KEY_COMMITMENT", "false");
-    expect(is_ratchet_key_commitment_sent()).toBe(true);
-
-    vi.stubEnv("VITE_SEND_RATCHET_KEY_COMMITMENT", "yes");
-    expect(is_ratchet_key_commitment_sent()).toBe(true);
   });
 
   it("requires commitments only for an explicit build flag", () => {

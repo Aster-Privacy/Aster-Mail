@@ -1145,6 +1145,15 @@ function strip_declaration_urls(css: string): string {
     .join(";");
 }
 
+const LINK_GESTURE_PROPERTY_RE = /-webkit-(?:touch-callout|user-drag)/gi;
+const IMPORTANT_ALL_RE = /(^|[;{}\s])all(?=\s*:[^;{}]*!\s*important)/gi;
+
+function disable_link_gesture_properties(css: string): string {
+  return css
+    .replace(LINK_GESTURE_PROPERTY_RE, "-x-off")
+    .replace(IMPORTANT_ALL_RE, "$1-x-off");
+}
+
 export function sanitize_style(
   style: string,
   sandbox_mode: boolean,
@@ -1182,7 +1191,7 @@ export function sanitize_style(
     result = keep_declarations_in_flow(result, contained_layout);
   }
 
-  return result;
+  return disable_link_gesture_properties(result);
 }
 
 const DARK_SCHEME_FEATURE = /prefers-color-scheme\s*:\s*dark\b/i;
@@ -1354,7 +1363,7 @@ export function sanitize_css_block(css: string, _sandbox_mode = false): string {
 
   decoded = decoded.replace(/<\/(style|script)/gi, "<\\/$1");
 
-  return decoded;
+  return disable_link_gesture_properties(decoded);
 }
 
 export function sanitize_compose_style(style_text: string): string {

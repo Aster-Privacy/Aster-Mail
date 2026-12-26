@@ -74,7 +74,6 @@ import { HASH_ALG } from "@/services/crypto/constants";
 import { ratchet_unbound_policy } from "@/services/format_retirement/policies";
 import {
   is_ratchet_key_commitment_required,
-  is_ratchet_key_commitment_sent,
 } from "@/services/crypto/crypto_enforcement_policy";
 
 export type {
@@ -635,9 +634,7 @@ export class DoubleRatchet {
         message_key,
         header_ad(header),
       );
-      const kc = is_ratchet_key_commitment_sent()
-        ? await derive_key_commitment(message_key)
-        : undefined;
+      const kc = await derive_key_commitment(message_key);
 
       this.state.chain_key_send = array_to_base64(new_chain_key);
       this.state.send_message_number++;
@@ -649,7 +646,7 @@ export class DoubleRatchet {
           header,
           ciphertext: array_to_base64(ciphertext),
           nonce: array_to_base64(nonce),
-          ...(kc ? { kc } : {}),
+          kc,
         },
         message_key,
       };
