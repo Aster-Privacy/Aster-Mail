@@ -26,6 +26,7 @@ export const REDUCED_IMAGE_MAX_EDGE = 1920;
 export const REDUCIBLE_IMAGE_MIN_BYTES = 512 * 1024;
 
 const REDUCED_IMAGE_QUALITY = 0.82;
+const INLINE_FIT_EDGES = [REDUCED_IMAGE_MAX_EDGE, 1600, 1280, 1024];
 const REDUCIBLE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 type ChoiceRequester = () => Promise<ImageSizeChoice>;
@@ -104,6 +105,106 @@ export async function reduce_image_file(file: File): Promise<File> {
     });
   } catch {
     return file;
+  }
+}
+
+function has_transparency(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+): boolean {
+  const pixels = context.getImageData(0, 0, width, height).data;
+
+  for (let index = 3; index < pixels.length; index += 4) {
+    if (pixels[index] !== 255) return true;
+  }
+
+  return false;
+}
+
+async function encode_within(
+  canvas: HTMLCanvasElement,
+  type: string,
+  name: string,
+  max_bytes: number,
+): Promise<File | null> {
+  const blob = await encode_canvas(canvas, type);
+
+  if (!blob || blob.type !== type || blob.size > max_bytes) return null;
+
+  const extension = type === "image/jpeg" ? "jpg" : "png";
+
+  return new File([blob], `${name.replace(/\.[^.]*$/, "")}.${extension}`, {
+    type,
+  });
+}
+
+async function draw_within(
+  bitmap: ImageBitmap,
+  file: File,
+  max_bytes: number,
+): Promise<File | null> {
+  for (const max_edge of INLINE_FIT_EDGES) {
+    const { width, height } = scaled_dimensions(
+      bitmap.width,
+      bitmap.height,
+      max_edge,
+    );
+    const canvas = document.createElement("canvas");
+
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+
+    if (!context) return null;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(bitmap, 0, 0, width, height);
+
+    if (file.type !== "image/jpeg") {
+      const lossless = await encode_within(
+        canvas,
+        "image/png",
+        file.name,
+        max_bytes,
+      );
+
+      if (lossless) return lossless;
+      if (has_transparency(context, width, height)) continue;
+    }
+
+    const lossy = await encode_within(
+      canvas,
+      "image/jpeg",
+      file.name,
+      max_bytes,
+    );
+
+    if (lossy) return lossy;
+  }
+
+  return null;
+}
+
+export async function fit_image_for_inline(
+  file: File,
+  max_bytes: number,
+): Promise<File | null> {
+  if (file.size <= max_bytes) return file;
+  if (max_bytes <= 0 || !REDUCIBLE_TYPES.has(file.type)) return null;
+  if (!canvas_readback_trusted()) return null;
+
+  try {
+    const bitmap = await createImageBitmap(file, {
+      imageOrientation: "from-image",
+    });
+
+    try {
+      return await draw_within(bitmap, file, max_bytes);
+    } finally {
+      bitmap.close();
+    }
+  } catch {
+    return null;
   }
 }
 
