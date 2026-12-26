@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { act } from "react";
+import { act, useLayoutEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { EmailOpenSkeleton } from "./email_open_skeleton";
@@ -92,6 +92,40 @@ describe("EmailOpenSkeleton column", () => {
         container.querySelectorAll(".aster_skeleton").length,
       ).toBeGreaterThan(3);
       expect(container.textContent).toBe("");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("takes no space in the first frame after the message is shown", () => {
+    const painted: boolean[] = [];
+    const Probe = ({ shown }: { shown: boolean }) => {
+      useLayoutEffect(() => {
+        if (shown) {
+          painted.push(
+            !!container.querySelector('[data-testid="email_open_skeleton"]'),
+          );
+        }
+      });
+
+      return null;
+    };
+    const view = (shown: boolean) => (
+      <>
+        <EmailOpenSkeleton is_message_shown={shown} />
+        <Probe shown={shown} />
+      </>
+    );
+
+    vi.useFakeTimers();
+    try {
+      act(() => root.render(view(false)));
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      act(() => root.render(view(true)));
+
+      expect(painted[0]).toBe(false);
     } finally {
       vi.useRealTimers();
     }

@@ -230,15 +230,25 @@ vi.mock("@/hooks/use_mail_stats", () => ({ adjust_stats_unread: vi.fn() }));
 const { use_email_viewer } =
   await import("@/components/email/use_email_viewer");
 const { clear_mail_cache } = await import("@/hooks/email_list_cache");
+const { MAIL_EVENTS } = await import("@/hooks/mail_events");
 
 type View = ReturnType<typeof use_email_viewer>;
 
 let root: Root | null = null;
 let view: View | null = null;
 let open_gate: () => void = () => {};
+let renders: { email_id: string | null; loading: boolean }[] = [];
 
 function Harness({ email_id }: { email_id: string }) {
-  view = use_email_viewer({ email_id, on_dismiss: () => {} });
+  view = use_email_viewer({
+    email_id,
+    on_dismiss: () => {},
+    use_refresh_listener: true,
+  });
+  renders.push({
+    email_id: view.email?.id ?? null,
+    loading: view.is_loading,
+  });
 
   return null;
 }
@@ -284,6 +294,7 @@ describe("opening a message in a conversation", () => {
     h.thread_gate = null;
     h.thread_fails = false;
     h.fetches = 0;
+    renders = [];
   });
 
   afterEach(() => {
@@ -305,6 +316,37 @@ describe("opening a message in a conversation", () => {
     expect(view!.email?.id).toBe(OPENED);
     expect(ids()).toEqual([OPENED]);
   });
+
+  it.each([
+    MAIL_EVENTS.REFRESH_REQUESTED,
+    MAIL_EVENTS.REACTIONS_CHANGED,
+  ])(
+    "keeps the message on screen when %s arrives while the conversation loads",
+    async (event) => {
+      hold_thread();
+      show(OPENED);
+      await advance(10);
+
+      expect(view!.email?.id).toBe(OPENED);
+      renders = [];
+
+      act(() => {
+        window.dispatchEvent(new CustomEvent(event));
+      });
+      await advance(10);
+
+      expect(renders.length).toBeGreaterThan(0);
+      expect(renders.filter((r) => r.email_id !== OPENED || r.loading)).toEqual(
+        [],
+      );
+
+      open_gate();
+      await advance(10);
+
+      expect(ids()).toEqual(ALL);
+      expect(view!.pending_thread_count).toBe(0);
+    },
+  );
 
   it("fills in the conversation once it loads", async () => {
     hold_thread();

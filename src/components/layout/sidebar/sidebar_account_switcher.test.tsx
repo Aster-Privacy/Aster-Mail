@@ -153,9 +153,14 @@ describe("SidebarAccountSwitcher", () => {
 
     render({ is_collapsed: true, on_toggle_collapse });
 
-    expect(container!.querySelector('[role="progressbar"]')).toBeNull();
-    expect(container!.querySelectorAll("button.sidebar-rail-btn")).toHaveLength(
-      2,
+    const buttons = container!.querySelectorAll("button.sidebar_footer_row");
+
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0].getAttribute("data-rail-tip")).toBe(
+      "settings.invite_friends",
+    );
+    expect(buttons[1].getAttribute("data-rail-tip")).toBe(
+      "common.expand_sidebar",
     );
   });
 });

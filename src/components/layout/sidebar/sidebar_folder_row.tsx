@@ -85,9 +85,8 @@ export function SidebarFolderRow({
   const lock_badge = show_lock_badge ?? is_locked_closed;
   const button_class = [
     "sidebar-nav-btn group relative w-full flex items-center",
-    is_collapsed ? "justify-center" : "gap-2.5",
+    "gap-2.5",
     "rounded-[10px]",
-    is_collapsed && "px-0",
     "h-8 text-[14px]",
     selected && "sidebar-active",
     is_collapsed && selected && "sidebar-selected",
@@ -139,10 +138,6 @@ export function SidebarFolderRow({
           zIndex: 1,
           marginInlineStart: is_collapsed ? undefined : `${row_inset}px`,
           width: is_collapsed ? undefined : `calc(100% - ${row_inset}px)`,
-          paddingInlineStart: is_collapsed
-            ? undefined
-            : `${has_children ? 18 : 10}px`,
-          paddingInlineEnd: is_collapsed ? undefined : "10px",
           color: selected ? "var(--text-primary)" : "var(--text-secondary)",
           backgroundColor:
             !drag_over && is_collapsed && selected
@@ -160,7 +155,7 @@ export function SidebarFolderRow({
           <span
             aria-expanded={is_expanded}
             aria-label={is_expanded ? collapse_label : expand_label}
-            className="absolute start-0 top-1/2 -translate-y-1/2 p-0.5 rounded opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+            className="absolute -start-2 top-1/2 -translate-y-1/2 p-0.5 rounded opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100"
             role="button"
             tabIndex={0}
             onClick={(e) => {
@@ -184,7 +179,7 @@ export function SidebarFolderRow({
         )}
         <div className="relative">
           <FolderIcon
-            className={is_collapsed ? "w-5 h-5" : "w-4 h-4"}
+            className="w-4 h-4"
             style={{ color }}
           />
           {lock_badge && (

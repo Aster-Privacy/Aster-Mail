@@ -28,12 +28,14 @@ import {
   SidebarSectionAddButton,
   SidebarSectionToggle,
   SidebarTagRow,
-  Tooltip,
 } from "@aster/ui";
-import { SidebarEmptyRow } from "@/components/layout/sidebar/sidebar_section_controls";
+import {
+  SidebarEmptyRow,
+  SidebarExpandRow,
+  SidebarSectionSlot,
+} from "@/components/layout/sidebar/sidebar_section_controls";
 import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
 
-import { SidebarExpandRow } from "@/components/layout/sidebar/sidebar_section_controls";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {
@@ -110,7 +112,7 @@ export const SidebarAliases = memo(function SidebarAliases({
 
   use_retry_on_recovery(show_failure, on_retry);
 
-  const max_visible = is_collapsed ? 3 : 5;
+  const max_visible = 5;
   const removed_explanation = t("errors.alias_removed_for_safety_body");
   const has_more = aliases.length > max_visible;
   const visible_aliases = aliases_expanded
@@ -141,31 +143,35 @@ export const SidebarAliases = memo(function SidebarAliases({
 
   return (
     <>
-      <SidebarSectionToggle
-        is_collapsed={is_collapsed}
-        label={t("common.aliases")}
-        on_toggle={on_toggle_section ?? (() => {})}
-        right_slot={
-          <SidebarSectionAddButton
-            label={t("settings.create_alias")}
-            on_click={on_create_alias}
+      <SidebarSectionSlot
+        heading={
+          <SidebarSectionToggle
+            is_collapsed={false}
+            label={t("common.aliases")}
+            on_toggle={on_toggle_section ?? (() => {})}
+            right_slot={
+              <SidebarSectionAddButton
+                label={t("settings.create_alias")}
+                on_click={on_create_alias}
+              />
+            }
+            section_collapsed={section_collapsed}
           />
         }
-        section_collapsed={section_collapsed}
+        is_collapsed={is_collapsed}
+        rail={
+          <SidebarRailSectionButton
+            icon={AliasAtIcon}
+            icon_style={{ color: "var(--accent-color)" }}
+            label={
+              rail_action === "create"
+                ? t("settings.create_alias")
+                : t("common.aliases")
+            }
+            on_click={handle_rail_click}
+          />
+        }
       />
-
-      {is_collapsed && (
-        <SidebarRailSectionButton
-          icon={AliasAtIcon}
-          icon_style={{ color: "var(--accent-color)" }}
-          label={
-            rail_action === "create"
-              ? t("settings.create_alias")
-              : t("common.aliases")
-          }
-          on_click={handle_rail_click}
-        />
-      )}
 
       <div>
         {!section_collapsed &&
@@ -191,9 +197,9 @@ export const SidebarAliases = memo(function SidebarAliases({
                 }
                 icon_slot={
                   <AliasNavIcon
-                    picture_size={is_collapsed ? 24 : 20}
+                    picture_size={18}
                     profile_picture={alias.profile_picture}
-                    size={is_collapsed ? 20 : 16}
+                    size={18}
                   />
                 }
                 is_collapsed={is_collapsed}
@@ -247,58 +253,51 @@ export const SidebarAliases = memo(function SidebarAliases({
                     : undefined
                 }
               >
-                {is_collapsed ? (
-                  row
-                ) : is_removed ? (
-                  <div>
-                    <ExplainTip
-                      delay={500}
-                      position="right"
-                      tip={removed_explanation}
-                    >
-                      {row}
-                    </ExplainTip>
-                  </div>
-                ) : (
-                  <div>
-                    <Tooltip
-                      delay={500}
-                      position="right"
-                      tip={alias.full_address}
-                    >
-                      {row}
-                    </Tooltip>
-                  </div>
-                )}
+                <div>
+                  <ExplainTip
+                    delay={500}
+                    position="right"
+                    tip={
+                      is_collapsed
+                        ? null
+                        : is_removed
+                          ? removed_explanation
+                          : alias.full_address
+                    }
+                  >
+                    {row}
+                  </ExplainTip>
+                </div>
               </AliasContextMenu>
             );
           })}
-        {has_more && !is_collapsed && !section_collapsed && (
+        {has_more && !section_collapsed && (
           <SidebarExpandRow
             expanded={aliases_expanded}
+            is_collapsed={is_collapsed}
             less_label={t("common.show_less")}
             more_label={t("common.more_aliases", { count: hidden_count })}
             on_toggle={() => set_aliases_expanded(!aliases_expanded)}
           />
         )}
-        {aliases.length === 0 &&
-          skeleton_visible &&
-          !load_stalled &&
-          !is_collapsed &&
-          !section_collapsed && <NavSectionSkeleton rows={2} />}
-        {aliases.length === 0 &&
-          (!is_loading || load_stalled) &&
-          !is_collapsed &&
-          !section_collapsed &&
-          (show_failure && on_retry ? (
-            <LoadFailedNotice compact on_retry={on_retry} />
-          ) : (
-            <SidebarEmptyRow>
-              {hidden_alias_count > 0
-                ? t("common.aliases_all_hidden_from_sidebar")
-                : t("common.no_aliases_yet")}
-            </SidebarEmptyRow>
-          ))}
+        <div data-sidebar-wide="">
+          {aliases.length === 0 &&
+            skeleton_visible &&
+            !load_stalled &&
+            !section_collapsed && <NavSectionSkeleton rows={2} />}
+          {aliases.length === 0 &&
+            (!is_loading || load_stalled) &&
+            !section_collapsed &&
+            (show_failure && on_retry ? (
+              <LoadFailedNotice compact on_retry={on_retry} />
+            ) : (
+              <SidebarEmptyRow>
+                {hidden_alias_count > 0
+                  ? t("common.aliases_all_hidden_from_sidebar")
+                  : t("common.no_aliases_yet")}
+              </SidebarEmptyRow>
+            ))}
+        </div>
       </div>
     </>
   );

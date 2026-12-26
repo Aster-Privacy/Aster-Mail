@@ -36,7 +36,7 @@ export function TopBarLogo({
     <>
       <img
         alt=""
-        className={`h-9 w-9 object-contain ${is_rail_header ? "" : "hidden"}`}
+        className={`object-contain ${product === "domains" ? "h-[35px] w-[35px]" : "h-[39px] w-[39px]"} ${is_rail_header ? "" : "hidden"}`}
         data-logo="rail"
         decoding="sync"
         draggable={false}

@@ -49,7 +49,7 @@ export function EmailOpenSkeleton({
             : "pointer-events-none absolute inset-0 z-10 bg-surf-primary"
         }
       >
-        {is_revealed && (
+        {is_revealed && !is_message_shown && (
           <div
             aria-hidden="true"
             className={cn(

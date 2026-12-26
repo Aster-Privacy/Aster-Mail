@@ -67,7 +67,27 @@ export function SidebarSectionHeading({
   );
 }
 
+interface SidebarSectionSlotProps {
+  is_collapsed: boolean;
+  heading: ReactNode;
+  rail: ReactNode;
+}
+
+export function SidebarSectionSlot({
+  is_collapsed,
+  heading,
+  rail,
+}: SidebarSectionSlotProps) {
+  return (
+    <div data-sidebar-section="">
+      {heading}
+      {is_collapsed && <div data-sidebar-section-rail="">{rail}</div>}
+    </div>
+  );
+}
+
 interface SidebarExpandRowProps {
+  is_collapsed?: boolean;
   expanded: boolean;
   more_label: string;
   less_label: string;
@@ -75,15 +95,20 @@ interface SidebarExpandRowProps {
 }
 
 export function SidebarExpandRow({
+  is_collapsed = false,
   expanded,
   more_label,
   less_label,
   on_toggle,
 }: SidebarExpandRowProps) {
+  const label = expanded ? less_label : more_label;
+
   return (
     <button
       aria-expanded={expanded}
+      aria-label={is_collapsed ? label : undefined}
       className="sidebar-nav-btn sidebar_expand_row text-[var(--text-secondary)] relative w-full flex items-center rounded-[var(--aster-radius-item)] h-8 text-[14px] gap-2.5 px-2.5"
+      data-rail-tip={is_collapsed ? label : undefined}
       type="button"
       onClick={on_toggle}
     >
@@ -92,7 +117,7 @@ export function SidebarExpandRow({
         className={`size-4 shrink-0 transition-transform duration-150 ${expanded ? "rotate-180" : ""}`}
       />
       <span className="min-w-0 flex-1 text-start truncate">
-        {expanded ? less_label : more_label}
+        {label}
       </span>
     </button>
   );
@@ -108,7 +133,7 @@ export function SidebarEmptyRow({ children }: SidebarEmptyRowProps) {
       className="flex min-h-8 items-end pt-1.5 ps-10 pe-2.5 text-[13px] leading-5 text-txt-muted"
       data-sidebar-empty
     >
-      {children}
+      <span className="truncate">{children}</span>
     </p>
   );
 }

@@ -1030,10 +1030,12 @@ const sidebar_base = ({
           header={
             <>
               {is_collapsed && is_tablet && (
-                <SidebarRailOpenButton
-                  label={t("common.open_menu")}
-                  on_click={() => set_force_expanded(true)}
-                />
+                <div data-sidebar-head="">
+                  <SidebarRailOpenButton
+                    label={t("common.open_menu")}
+                    on_click={() => set_force_expanded(true)}
+                  />
+                </div>
               )}
               <SidebarTopBarView
                 is_collapsed={is_collapsed}
@@ -1160,7 +1162,7 @@ const sidebar_base = ({
               container_ref={container_ref}
               indicator_style={indicator_style}
               is_collapsed={is_collapsed}
-              show_indicator={!is_collapsed && !is_search_active}
+              show_indicator={!is_search_active}
             >
               {section_order.map((section_id) => (
                 <Fragment key={section_id}>

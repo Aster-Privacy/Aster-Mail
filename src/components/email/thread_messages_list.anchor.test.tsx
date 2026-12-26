@@ -283,6 +283,37 @@ describe("thread list when the rest of the thread arrives", () => {
     expect(top_of(opened.id)).toBe(before);
   });
 
+  it("puts the opened message in place before the first paint", () => {
+    const thread = Array.from({ length: 12 }, (_, i) => message(i));
+    const opened = thread[11];
+
+    Object.defineProperty(scroller, "clientHeight", {
+      configurable: true,
+      value: 200,
+    });
+
+    render_list(thread, opened.id);
+
+    expect(scroller.scrollTop).toBeGreaterThan(0);
+    expect(top_of(opened.id)).toBe(0);
+  });
+
+  it("reserves room so the opened message stays put while its body loads", () => {
+    const thread = Array.from({ length: 12 }, (_, i) => message(i));
+    const opened = thread[11];
+
+    Object.defineProperty(scroller, "clientHeight", {
+      configurable: true,
+      value: 200,
+    });
+
+    render_list(thread, opened.id);
+
+    const content = scroller.firstElementChild as HTMLElement;
+
+    expect(content.style.minHeight).toBe(`${scroller.scrollTop + 200}px`);
+  });
+
   it("leaves the subject in view when a lone message opens", async () => {
     const opened = message(0);
 

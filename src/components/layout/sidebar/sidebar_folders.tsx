@@ -47,6 +47,7 @@ import {
 import {
   SidebarEmptyRow,
   SidebarExpandRow,
+  SidebarSectionSlot,
 } from "@/components/layout/sidebar/sidebar_section_controls";
 
 import {
@@ -237,10 +238,6 @@ export const SidebarFolders = memo(function SidebarFolders({
   const tree_guides = useMemo(() => build_tree_guides(tree), [tree]);
 
   const visible_nodes = useMemo(() => {
-    if (is_collapsed) {
-      return tree.map((node) => ({ ...node, children: [] }));
-    }
-
     if (is_pinned) {
       return flatten_visible_tree(tree, expanded_folders);
     }
@@ -249,10 +246,10 @@ export const SidebarFolders = memo(function SidebarFolders({
     const root_nodes = folders_expanded ? tree : tree.slice(0, max_visible);
 
     return flatten_visible_tree(root_nodes, expanded_folders);
-  }, [tree, folders_expanded, expanded_folders, is_collapsed, is_pinned]);
+  }, [tree, folders_expanded, expanded_folders, is_pinned]);
 
   const root_count = tree.length;
-  const max_visible = is_collapsed ? 3 : 5;
+  const max_visible = 5;
   const has_more = root_count > max_visible;
   const hidden_count = root_count - max_visible;
 
@@ -329,106 +326,111 @@ export const SidebarFolders = memo(function SidebarFolders({
   return (
     <>
       {!is_pinned && (
-        <SidebarSectionToggle
-          data_onboarding="folders-section"
-          is_collapsed={is_collapsed}
-          label={t("common.folders")}
-          on_toggle={on_toggle_section ?? (() => {})}
-          right_slot={
-            <>
-              {handle_sort_a_to_z && folders.length > 1 && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
+        <SidebarSectionSlot
+          heading={
+            <SidebarSectionToggle
+              data_onboarding="folders-section"
+              is_collapsed={false}
+              label={t("common.folders")}
+              on_toggle={on_toggle_section ?? (() => {})}
+              right_slot={
+                <>
+                  {handle_sort_a_to_z && folders.length > 1 && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          aria-label={t("common.sort_a_to_z")}
+                          data-testid="folders-sort-menu"
+                          className="flex size-6 items-center justify-center rounded-md text-icon-muted hover:bg-[var(--bg-hover)]"
+                          disabled={sorting_folders}
+                          type="button"
+                        >
+                          <BarsArrowDownIcon
+                            aria-hidden="true"
+                            className="size-4"
+                          />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="min-w-32">
+                        <DropdownMenuItem
+                          data-testid="folders-sort-a-to-z"
+                          disabled={sorting_folders}
+                          onClick={async () => {
+                            set_sorting_folders(true);
+                            try {
+                              await handle_sort_a_to_z();
+                            } finally {
+                              set_sorting_folders(false);
+                            }
+                          }}
+                        >
+                          {t("mail.sort_a_to_z")}
+                        </DropdownMenuItem>
+                        {reorder_folders && (
+                          <DropdownMenuItem
+                            disabled={sorting_folders}
+                            onClick={async () => {
+                              set_sorting_folders(true);
+                              try {
+                                const saved = await reorder_folders(
+                                  sort_folder_tree_a_z(folders, true),
+                                );
+                                show_toast(
+                                  t(
+                                    saved
+                                      ? "common.saved"
+                                      : "common.something_went_wrong_try_again",
+                                  ),
+                                  saved ? "success" : "error",
+                                );
+                              } finally {
+                                set_sorting_folders(false);
+                              }
+                            }}
+                          >
+                            {t("mail.sort_z_to_a")}
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
+                  {unlocked_folder_count > 0 && (
                     <button
-                      aria-label={t("common.sort_a_to_z")}
-                      data-testid="folders-sort-menu"
-                      className="flex size-6 items-center justify-center rounded-md text-icon-muted hover:bg-[var(--bg-hover)]"
-                      disabled={sorting_folders}
+                      aria-label={t("common.lock_all_folders")}
+                      className="p-1 text-icon-muted"
+                      data-rail-tip={t("common.lock_all_folders")}
+                      data-testid="folders-lock-all"
                       type="button"
+                      onClick={handle_lock_all}
                     >
-                      <BarsArrowDownIcon
-                        aria-hidden="true"
-                        className="size-4"
-                      />
+                      <LockClosedIcon aria-hidden="true" className="w-4 h-4" />
                     </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="min-w-32">
-                    <DropdownMenuItem
-                      data-testid="folders-sort-a-to-z"
-                      disabled={sorting_folders}
-                      onClick={async () => {
-                        set_sorting_folders(true);
-                        try {
-                          await handle_sort_a_to_z();
-                        } finally {
-                          set_sorting_folders(false);
-                        }
-                      }}
-                    >
-                      {t("mail.sort_a_to_z")}
-                    </DropdownMenuItem>
-                    {reorder_folders && (
-                      <DropdownMenuItem
-                        disabled={sorting_folders}
-                        onClick={async () => {
-                          set_sorting_folders(true);
-                          try {
-                            const saved = await reorder_folders(
-                              sort_folder_tree_a_z(folders, true),
-                            );
-                            show_toast(
-                              t(
-                                saved
-                                  ? "common.saved"
-                                  : "common.something_went_wrong_try_again",
-                              ),
-                              saved ? "success" : "error",
-                            );
-                          } finally {
-                            set_sorting_folders(false);
-                          }
-                        }}
-                      >
-                        {t("mail.sort_z_to_a")}
-                      </DropdownMenuItem>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-              {unlocked_folder_count > 0 && (
-                <button
-                  aria-label={t("common.lock_all_folders")}
-                  className="p-1 text-icon-muted"
-                  data-rail-tip={t("common.lock_all_folders")}
-                  data-testid="folders-lock-all"
-                  type="button"
-                  onClick={handle_lock_all}
-                >
-                  <LockClosedIcon aria-hidden="true" className="w-4 h-4" />
-                </button>
-              )}
-              <SidebarSectionAddButton
-                rail_tip
-                label={t("common.create_folder")}
-                on_click={() => set_is_create_folder_open(true)}
-              />
-            </>
+                  )}
+                  <SidebarSectionAddButton
+                    rail_tip
+                    label={t("common.create_folder")}
+                    on_click={() => set_is_create_folder_open(true)}
+                  />
+                </>
+              }
+              section_collapsed={section_collapsed}
+            />
           }
-          section_collapsed={section_collapsed}
+          is_collapsed={is_collapsed}
+          rail={
+            <SidebarRailSectionButton
+              icon={FolderIcon}
+              label={
+                rail_action === "create"
+                  ? t("common.create_folder")
+                  : t("common.folders")
+              }
+              on_click={handle_rail_click}
+            />
+          }
         />
       )}
 
-      {is_collapsed && !is_pinned && (
-        <SidebarRailSectionButton
-          icon={FolderIcon}
-          label={
-            rail_action === "create"
-              ? t("common.create_folder")
-              : t("common.folders")
-          }
-          on_click={handle_rail_click}
-        />
-      )}
 
       <div>
         {(!section_collapsed || is_pinned) &&
@@ -641,25 +643,27 @@ export const SidebarFolders = memo(function SidebarFolders({
               </FolderContextMenu>
             );
           })}
-        {has_more && !is_collapsed && !section_collapsed && !is_pinned && (
+        {has_more && !section_collapsed && !is_pinned && (
           <SidebarExpandRow
             expanded={folders_expanded}
+            is_collapsed={is_collapsed}
             less_label={t("common.show_less")}
             more_label={t("common.more_folders", { count: hidden_count })}
             on_toggle={() => set_folders_expanded(!folders_expanded)}
           />
         )}
-        {root_count === 0 &&
-          !is_collapsed &&
-          !section_collapsed &&
-          !is_pinned &&
-          (skeleton_visible && !load_stalled ? (
-            <NavSectionSkeleton rows={3} />
-          ) : show_failure && on_retry ? (
-            <LoadFailedNotice compact on_retry={on_retry} />
-          ) : (
-            <SidebarEmptyRow>{t("common.no_folders_yet")}</SidebarEmptyRow>
-          ))}
+        <div data-sidebar-wide="">
+          {root_count === 0 &&
+            !section_collapsed &&
+            !is_pinned &&
+            (skeleton_visible && !load_stalled ? (
+              <NavSectionSkeleton rows={3} />
+            ) : show_failure && on_retry ? (
+              <LoadFailedNotice compact on_retry={on_retry} />
+            ) : (
+              <SidebarEmptyRow>{t("common.no_folders_yet")}</SidebarEmptyRow>
+            ))}
+        </div>
       </div>
     </>
   );

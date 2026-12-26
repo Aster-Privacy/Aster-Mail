@@ -135,6 +135,33 @@ function find_scroll_container(el: HTMLElement): HTMLElement | null {
   return null;
 }
 
+function find_scroll_pane(el: HTMLElement): HTMLElement | null {
+  let container = el.parentElement;
+
+  while (container) {
+    const { overflowY } = getComputedStyle(container);
+
+    if (overflowY === "auto" || overflowY === "scroll") return container;
+    container = container.parentElement;
+  }
+
+  return null;
+}
+
+function hold_scroll_position(
+  container: HTMLElement,
+  top: number,
+): HTMLElement | null {
+  const content = container.firstElementChild as HTMLElement | null;
+
+  if (content && top > 0) {
+    content.style.minHeight = `${top + container.clientHeight}px`;
+  }
+  if (container.scrollTop !== top) container.scrollTop = top;
+
+  return content;
+}
+
 interface ThreadMessagesListProps {
   messages: DecryptedThreadMessage[];
   current_user_email: string;
@@ -939,12 +966,23 @@ export const ThreadMessagesList = forwardRef<
     [starred_ids, on_toggle_message_read, regular_messages],
   );
 
+  const held_content_ref = useRef<HTMLElement | null>(null);
+
+  const release_scroll_space = useCallback(() => {
+    if (!held_content_ref.current) return;
+    held_content_ref.current.style.minHeight = "";
+    held_content_ref.current = null;
+  }, []);
+
+  useLayoutEffect(() => release_scroll_space, [release_scroll_space]);
+
   const expand_all = useCallback(() => {
     set_hidden_group_revealed(true);
     set_expanded_ids(new Set(regular_messages.map((m) => m.id)));
   }, [regular_messages]);
 
   const collapse_all = useCallback(() => {
+    release_scroll_space();
     set_hidden_group_revealed(false);
     if (regular_messages.length > 0) {
       set_expanded_ids(
@@ -953,7 +991,7 @@ export const ThreadMessagesList = forwardRef<
     } else {
       set_expanded_ids(new Set());
     }
-  }, [regular_messages]);
+  }, [regular_messages, release_scroll_space]);
 
   const first_unread_ref = useRef<HTMLDivElement | null>(null);
 
@@ -971,31 +1009,26 @@ export const ThreadMessagesList = forwardRef<
 
   const has_scrolled = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (has_scrolled.current) return;
-    if (!first_unread_ref.current) return;
+
+    const el = first_unread_ref.current;
+
+    if (!el) return;
+
+    const container = find_scroll_pane(el);
+
+    if (!container) return;
 
     has_scrolled.current = true;
 
-    requestAnimationFrame(() => {
-      const el = first_unread_ref.current;
+    const offset =
+      container.scrollTop +
+      el.getBoundingClientRect().top -
+      container.getBoundingClientRect().top;
+    const top = offset < container.clientHeight / 2 ? 0 : offset;
 
-      if (!el) return;
-
-      const container = find_scroll_container(el);
-
-      if (container) {
-        const offset =
-          container.scrollTop +
-          el.getBoundingClientRect().top -
-          container.getBoundingClientRect().top;
-        const top = offset < container.clientHeight / 2 ? 0 : offset;
-
-        if (top === container.scrollTop) return;
-
-        container.scrollTo({ top, behavior: "smooth" });
-      }
-    });
+    held_content_ref.current = hold_scroll_position(container, top);
   }, [scroll_target_id]);
 
   const list_root_ref = useRef<HTMLDivElement>(null);
@@ -1025,10 +1058,13 @@ export const ThreadMessagesList = forwardRef<
 
     if (shift < 1) return;
 
-    const container = find_scroll_container(root);
+    const container = find_scroll_pane(root);
 
     if (container) {
-      container.scrollTop += shift;
+      held_content_ref.current = hold_scroll_position(
+        container,
+        container.scrollTop + shift,
+      );
     }
   }, [message_ids_key, display_messages.length]);
 
@@ -1046,6 +1082,8 @@ export const ThreadMessagesList = forwardRef<
       const el = send_anchor_ref.current;
 
       if (!el) return;
+
+      release_scroll_space();
 
       const container = find_scroll_container(el);
 

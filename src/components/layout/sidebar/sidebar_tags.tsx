@@ -32,7 +32,6 @@ import {
 import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/16/solid";
 import { TagIcon } from "@heroicons/react/24/solid";
 import {
-  SidebarMoreToggle,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
   SidebarSectionToggle,
@@ -48,7 +47,11 @@ import {
   run_scope_drop,
 } from "@/components/email/inbox/category_drag";
 import { NavSectionSkeleton } from "@/components/common/nav_section_skeleton";
-import { SidebarEmptyRow } from "@/components/layout/sidebar/sidebar_section_controls";
+import {
+  SidebarEmptyRow,
+  SidebarExpandRow,
+  SidebarSectionSlot,
+} from "@/components/layout/sidebar/sidebar_section_controls";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { TagContextMenu } from "@/components/tags/tag_context_menu";
 import { tag_icon_map } from "@/components/ui/email_tag";
@@ -171,7 +174,7 @@ export const SidebarTags = memo(function SidebarTags({
 
   const all_tags = tags;
   const tree = useMemo(() => build_tag_tree(tags), [tags]);
-  const max_visible = is_collapsed ? 3 : 5;
+  const max_visible = 5;
   const root_count = tree.length;
   const has_more = root_count > max_visible;
   const hidden_count = root_count - max_visible;
@@ -179,12 +182,8 @@ export const SidebarTags = memo(function SidebarTags({
   const visible_nodes = useMemo(() => {
     const root_nodes = labels_expanded ? tree : tree.slice(0, max_visible);
 
-    if (is_collapsed) {
-      return root_nodes.map((node) => ({ ...node, children: [] }));
-    }
-
     return flatten_visible_tag_tree(root_nodes, expanded_tags);
-  }, [tree, labels_expanded, max_visible, is_collapsed, expanded_tags]);
+  }, [tree, labels_expanded, max_visible, expanded_tags]);
 
   const can_sort_a_to_z = useMemo(
     () => tags.length > 1 && !is_tag_tree_sorted_a_z(tags),
@@ -250,30 +249,34 @@ export const SidebarTags = memo(function SidebarTags({
 
   return (
     <>
-      <SidebarSectionToggle
-        is_collapsed={is_collapsed}
-        label={t("common.labels")}
-        on_toggle={on_toggle_section ?? (() => {})}
-        right_slot={
-          <SidebarSectionAddButton
-            label={t("common.create_label")}
-            on_click={() => set_is_create_tag_open(true)}
+      <SidebarSectionSlot
+        heading={
+          <SidebarSectionToggle
+            is_collapsed={false}
+            label={t("common.labels")}
+            on_toggle={on_toggle_section ?? (() => {})}
+            right_slot={
+              <SidebarSectionAddButton
+                label={t("common.create_label")}
+                on_click={() => set_is_create_tag_open(true)}
+              />
+            }
+            section_collapsed={section_collapsed}
           />
         }
-        section_collapsed={section_collapsed}
+        is_collapsed={is_collapsed}
+        rail={
+          <SidebarRailSectionButton
+            icon={TagIcon}
+            label={
+              rail_action === "create"
+                ? t("common.create_label")
+                : t("common.labels")
+            }
+            on_click={handle_rail_click}
+          />
+        }
       />
-
-      {is_collapsed && (
-        <SidebarRailSectionButton
-          icon={TagIcon}
-          label={
-            rail_action === "create"
-              ? t("common.create_label")
-              : t("common.labels")
-          }
-          on_click={handle_rail_click}
-        />
-      )}
 
       <div>
         {!section_collapsed &&
@@ -361,8 +364,9 @@ export const SidebarTags = memo(function SidebarTags({
                     color={tag_color}
                     drag_over={drag_over_token === tag.tag_token}
                     icon_slot={
-                      !is_collapsed && has_children ? (
+                      has_children ? (
                         <>
+                          {!is_collapsed && (
                           <span
                             aria-expanded={is_expanded}
                             aria-label={
@@ -370,7 +374,7 @@ export const SidebarTags = memo(function SidebarTags({
                                 ? t("common.collapse")
                                 : t("common.expand")
                             }
-                            className="absolute start-0 top-1/2 -translate-y-1/2 p-0.5"
+                            className="absolute -start-2 top-1/2 -translate-y-1/2 p-0.5"
                             role="button"
                             tabIndex={0}
                             onClick={(e) => {
@@ -391,8 +395,9 @@ export const SidebarTags = memo(function SidebarTags({
                               <ChevronRightIcon className="w-3 h-3 rtl:-scale-x-100" />
                             )}
                           </span>
+                          )}
                           <RowIcon
-                            className="w-4 h-4 flex-shrink-0 ms-2"
+                            className="w-4 h-4 flex-shrink-0"
                             style={{ color: tag_color }}
                           />
                         </>
@@ -454,30 +459,30 @@ export const SidebarTags = memo(function SidebarTags({
               </TagContextMenu>
             );
           })}
-        {has_more && !is_collapsed && !section_collapsed && (
-          <SidebarMoreToggle
+        {has_more && !section_collapsed && (
+          <SidebarExpandRow
             expanded={labels_expanded}
-            hidden_count={hidden_count}
+            is_collapsed={is_collapsed}
             less_label={t("common.show_less")}
             more_label={t("common.more_labels", { count: hidden_count })}
             on_toggle={() => set_labels_expanded(!labels_expanded)}
           />
         )}
 
-        {all_tags.length === 0 &&
-          skeleton_visible &&
-          !load_stalled &&
-          !is_collapsed &&
-          !section_collapsed && <NavSectionSkeleton rows={2} />}
-        {all_tags.length === 0 &&
-          (!is_loading || load_stalled) &&
-          !is_collapsed &&
-          !section_collapsed &&
-          (show_failure && on_retry ? (
-            <LoadFailedNotice compact on_retry={on_retry} />
-          ) : (
-            <SidebarEmptyRow>{t("common.no_labels_yet")}</SidebarEmptyRow>
-          ))}
+        <div data-sidebar-wide="">
+          {all_tags.length === 0 &&
+            skeleton_visible &&
+            !load_stalled &&
+            !section_collapsed && <NavSectionSkeleton rows={2} />}
+          {all_tags.length === 0 &&
+            (!is_loading || load_stalled) &&
+            !section_collapsed &&
+            (show_failure && on_retry ? (
+              <LoadFailedNotice compact on_retry={on_retry} />
+            ) : (
+              <SidebarEmptyRow>{t("common.no_labels_yet")}</SidebarEmptyRow>
+            ))}
+        </div>
       </div>
     </>
   );

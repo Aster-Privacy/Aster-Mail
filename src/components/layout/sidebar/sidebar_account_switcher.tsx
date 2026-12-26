@@ -22,7 +22,7 @@ import type { SettingsSection } from "@/components/settings/settings_content";
 
 import { memo } from "react";
 import { UserGroupIcon } from "@heroicons/react/24/solid";
-import { PanelToggleIcon, Tooltip } from "@aster/ui";
+import { PanelToggleIcon } from "@aster/ui";
 
 import {
   StorageMeter,
@@ -63,75 +63,49 @@ export const SidebarAccountSwitcher = memo(function SidebarAccountSwitcher({
     on_settings_click("referral");
   };
 
-  if (is_collapsed) {
-    return (
-      <div className="mt-auto flex-shrink-0 px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="flex flex-col items-center gap-0.5">
-          <Tooltip tip={invite_label}>
-            <button
-              aria-label={invite_label}
-              className="sidebar-rail-btn"
-              type="button"
-              onClick={handle_invite}
-            >
-              <UserGroupIcon className="w-5 h-5" />
-            </button>
-          </Tooltip>
-          {on_toggle_collapse && (
-            <Tooltip tip={t("common.expand_sidebar")}>
-              <button
-                aria-label={t("common.expand_sidebar")}
-                className="sidebar-rail-btn"
-                type="button"
-                onClick={on_toggle_collapse}
-              >
-                <PanelToggleIcon className="w-5 h-5" direction="expand" />
-              </button>
-            </Tooltip>
-          )}
-        </div>
-      </div>
-    );
-  }
+  const toggle_label = is_collapsed
+    ? t("common.expand_sidebar")
+    : t("common.collapse_sidebar");
 
   return (
     <div className="mt-auto flex-shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       {shows_storage && (
-        <StorageMeter
-          className="px-2.5 pb-3 pt-1"
-          storage_percentage={storage_percentage}
-          storage_total_bytes={storage_total_bytes}
-          storage_used_bytes={storage_used_bytes}
-          on_buy_more={() => {
-            on_settings_click("storage");
-            scroll_to_storage_addons();
-          }}
-          on_open={() => on_settings_click("storage")}
-        />
+        <div data-sidebar-storage="">
+          <StorageMeter
+            className="px-2.5 pb-3 pt-1"
+            storage_percentage={storage_percentage}
+            storage_total_bytes={storage_total_bytes}
+            storage_used_bytes={storage_used_bytes}
+            on_buy_more={() => {
+              on_settings_click("storage");
+              scroll_to_storage_addons();
+            }}
+            on_open={() => on_settings_click("storage")}
+          />
+        </div>
       )}
-      <div className="flex items-center gap-1">
+      <div className="flex flex-col gap-0.5">
         <button
-          className={`${footer_row_class} flex-1 min-w-0 gap-2.5 px-2.5 text-[14px]`}
+          aria-label={is_collapsed ? invite_label : undefined}
+          className={`${footer_row_class} text-[14px]`}
+          data-rail-tip={is_collapsed ? invite_label : undefined}
           type="button"
           onClick={handle_invite}
         >
-          <UserGroupIcon className="w-[18px] h-[18px] flex-shrink-0" />
+          <UserGroupIcon />
           <span className="truncate">{invite_label}</span>
         </button>
         {on_toggle_collapse && (
-          <Tooltip tip={t("common.collapse_sidebar")}>
-            <button
-              aria-label={t("common.collapse_sidebar")}
-              className={`${footer_row_class} flex-shrink-0 justify-center w-8`}
-              type="button"
-              onClick={on_toggle_collapse}
-            >
-              <PanelToggleIcon
-                className="w-5 h-5 text-txt-muted hover:text-txt-primary"
-                direction="collapse"
-              />
-            </button>
-          </Tooltip>
+          <button
+            aria-label={toggle_label}
+            className={`${footer_row_class} text-[14px]`}
+            data-rail-tip={is_collapsed ? toggle_label : undefined}
+            type="button"
+            onClick={on_toggle_collapse}
+          >
+            <PanelToggleIcon direction={is_collapsed ? "expand" : "collapse"} />
+            <span className="truncate">{toggle_label}</span>
+          </button>
         )}
       </div>
     </div>
