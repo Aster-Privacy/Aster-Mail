@@ -13304,6 +13304,8 @@ export const pt_br = {
       "Você está fazendo isso com muita frequência. Aguarde um momento e tente novamente.",
     invalid_credentials:
       "E-mail ou senha incorretos. Tente novamente ou redefina sua senha em astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "E-mail ou senha incorretos. Se você ainda não mudou para @aster.me, entre com seu endereço @astermail.org ou @aster.cx.",
     session_expired:
       "Sua sessão terminou. Entre novamente para continuar. Seus dados e rascunhos estão salvos no servidor.",
     try_again: "Tente novamente.",

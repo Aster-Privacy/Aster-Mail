@@ -12677,6 +12677,8 @@ export const ko = {
     rate_limit: "너무 자주 시도했습니다. 잠시 후 다시 시도하세요.",
     invalid_credentials:
       "이메일 또는 비밀번호가 올바르지 않습니다. 다시 시도하거나 astermail.org/reset에서 비밀번호를 재설정하세요.",
+    invalid_credentials_new_domain:
+      "이메일 또는 비밀번호가 올바르지 않습니다. 아직 @aster.me로 전환하지 않았다면 @astermail.org 또는 @aster.cx 주소로 로그인하세요.",
     session_expired:
       "세션이 종료되었습니다. 계속하려면 다시 로그인하세요. 데이터와 임시 저장 메일은 서버에 저장되어 있습니다.",
     try_again: "다시 시도하세요.",

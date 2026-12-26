@@ -34,6 +34,7 @@ import { device_key_fingerprint } from "@/lib/crypto/device_fingerprint";
 import {
   base64url_decode,
   base64url_encode,
+  is_legacy_envelope,
 } from "@/lib/crypto/device_envelope";
 import {
   build_action_message,
@@ -67,6 +68,7 @@ import {
   rekey_guard_device,
   write_guard_hint,
 } from "@/services/guard/guard_device";
+import { ignore_error } from "@/lib/ignore_error";
 
 export const GUARD_SIGN_IN_STORAGE_KEY = "aster_guard_sign_in";
 export const GUARD_POLL_INTERVAL_MS = 1000;
@@ -699,6 +701,7 @@ export class GuardSignInController {
     this.finishing = true;
     this.clear_timer();
     this.update({ phase: "completing" });
+    let step = "request";
 
     try {
       const response = await this.request_completion();
@@ -706,12 +709,18 @@ export class GuardSignInController {
       if (this.canceled) return;
       if (response.error || !response.data) {
         this.finishing = false;
-        this.end(
-          is_gone(response.server_code, response.status) ? "expired" : "error",
-        );
+        const gone = is_gone(response.server_code, response.status);
+
+        if (!gone) {
+          ignore_error("services/guard/guard_sign_in:complete:request", {
+            name: response.server_code,
+          });
+        }
+        this.end(gone ? "expired" : "error");
 
         return;
       }
+      step = "account";
       const data = response.data;
       const user_id = typeof data.user_id === "string" ? data.user_id : null;
       const key = this.device_key;
@@ -720,6 +729,7 @@ export class GuardSignInController {
       if (this.account_id && this.account_id !== user_id) {
         throw new Error("guard_sign_in: account mismatch");
       }
+      step = "device";
       const device = await this.deps.get_device(key);
 
       if (this.canceled) return;
@@ -729,13 +739,16 @@ export class GuardSignInController {
       await device.set_device_id(device_id);
       await this.store_code_secret(device, device_id, data.guard.code_secret_sealed);
 
+      step = "vault_key";
       let passphrase: string | null = null;
+      const envelope = data.guard.approval_envelope
+        ? base64url_decode(data.guard.approval_envelope)
+        : null;
 
-      if (data.guard.approval_envelope) {
-        const bytes = await device.open_envelope(
-          base64url_decode(data.guard.approval_envelope),
-          device_id,
-        );
+      if (envelope && is_legacy_envelope(envelope)) {
+        ignore_error("services/guard/guard_sign_in:legacy_envelope");
+      } else if (envelope) {
+        const bytes = await device.open_envelope(envelope, device_id);
 
         try {
           passphrase = new TextDecoder().decode(bytes);
@@ -744,6 +757,7 @@ export class GuardSignInController {
         }
       }
       if (this.canceled) return;
+      step = "rekey";
       if (key !== user_id) await this.deps.rekey_device(key, user_id);
       if (this.user_hash) {
         await this.deps.write_hint(this.user_hash, user_id).catch(() => undefined);
@@ -752,8 +766,10 @@ export class GuardSignInController {
       this.stopped = true;
       this.forget_storage();
       this.update({ phase: "done" });
+      step = "finish";
       await this.run_finish(data, passphrase);
-    } catch {
+    } catch (caught) {
+      ignore_error(`services/guard/guard_sign_in:complete:${step}`, caught);
       this.finishing = false;
       if (this.canceled) return;
       this.end("error");

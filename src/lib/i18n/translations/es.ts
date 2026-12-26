@@ -13276,6 +13276,8 @@ export const es = {
       "Estás haciendo eso con demasiada frecuencia. Espera un momento e inténtalo de nuevo.",
     invalid_credentials:
       "El correo o la contraseña no son correctos. Inténtalo de nuevo o restablece tu contraseña en astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "Correo o contraseña incorrectos. Si todavía no has cambiado a @aster.me, inicia sesión con tu dirección @astermail.org o @aster.cx.",
     session_expired:
       "Tu sesión ha terminado. Inicia sesión de nuevo para continuar. Tus datos y borradores están guardados en el servidor.",
     try_again: "Inténtalo de nuevo.",

@@ -13051,6 +13051,8 @@ export const tr = {
       "Bu işlemi çok sık yapıyorsunuz. Biraz bekleyip tekrar deneyin.",
     invalid_credentials:
       "E-posta veya parola hatalı. Tekrar deneyin veya astermail.org/reset adresinden parolanızı sıfırlayın.",
+    invalid_credentials_new_domain:
+      "E-posta veya parola yanlış. Henüz @aster.me adresine geçmediyseniz @astermail.org veya @aster.cx adresinizle oturum açın.",
     session_expired:
       "Oturumunuz sona erdi. Devam etmek için tekrar giriş yapın. Verileriniz ve taslaklarınız sunucuda kayıtlı.",
     try_again: "Tekrar deneyin.",

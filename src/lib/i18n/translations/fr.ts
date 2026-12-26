@@ -13410,6 +13410,8 @@ export const fr = {
       "Vous effectuez cette action trop souvent. Patientez un instant, puis réessayez.",
     invalid_credentials:
       "E-mail ou mot de passe incorrect. Réessayez, ou réinitialisez votre mot de passe sur astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "E-mail ou mot de passe incorrect. Si vous n’êtes pas encore passé à @aster.me, connectez-vous avec votre adresse @astermail.org ou @aster.cx.",
     session_expired:
       "Votre session est terminée. Reconnectez-vous pour continuer. Vos données et vos brouillons sont enregistrés sur le serveur.",
     try_again: "Réessayez.",

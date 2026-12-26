@@ -8505,6 +8505,8 @@ export const id: Translations = {
       "Terlalu banyak percobaan masuk yang gagal. Tunggu {{time}}, lalu coba lagi. Akun Anda tidak dikunci.",
     invalid_credentials:
       "Email atau kata sandi salah. Coba lagi atau atur ulang kata sandi di astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "Email atau kata sandi salah. Jika Anda belum beralih ke @aster.me, masuk dengan alamat @astermail.org atau @aster.cx Anda.",
     session_expired:
       "Sesi Anda telah berakhir. Masuk lagi untuk melanjutkan. Data dan draf Anda tersimpan di server.",
     try_again: "Coba lagi.",

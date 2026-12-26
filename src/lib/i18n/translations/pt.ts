@@ -13381,6 +13381,8 @@ export const pt = {
       "Está a fazer isso com demasiada frequência. Aguarde um momento e tente novamente.",
     invalid_credentials:
       "E-mail ou palavra-passe incorretos. Tente novamente ou reponha a sua palavra-passe em astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "E-mail ou palavra-passe incorretos. Se ainda não mudou para @aster.me, inicie sessão com o seu endereço @astermail.org ou @aster.cx.",
     session_expired:
       "A sua sessão terminou. Inicie sessão novamente para continuar. Os seus dados e rascunhos estão guardados no servidor.",
     try_again: "Tente novamente.",

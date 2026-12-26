@@ -66,6 +66,10 @@ function starts_with_magic(data: Uint8Array): boolean {
   return ENVELOPE_V2_MAGIC.every((byte, index) => data[index] === byte);
 }
 
+export function is_legacy_envelope(data: Uint8Array): boolean {
+  return !starts_with_magic(data) && data.length >= HEADER_LEN + TAG_LEN;
+}
+
 export function choose_envelope_version(offered: unknown): envelope_version {
   if (!Array.isArray(offered) || !offered.includes(2)) {
     throw new Error("unsupported envelope version");

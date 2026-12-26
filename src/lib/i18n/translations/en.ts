@@ -12857,6 +12857,8 @@ export const en: Translations = {
       "Too many failed sign-in attempts. Wait {{time}} and try again. Your account is not locked.",
     invalid_credentials:
       "Wrong email or password. Try again, or reset your password at astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "Wrong email or password. If you haven't switched to @aster.me yet, sign in with your @astermail.org or @aster.cx address.",
     session_expired:
       "Your session has ended. Sign in again to continue. Your data and drafts are saved on the server.",
     try_again: "Try again.",

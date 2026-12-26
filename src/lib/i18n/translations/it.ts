@@ -13291,6 +13291,8 @@ export const it = {
       "Stai ripetendo questa azione troppo spesso. Attendi un momento e riprova.",
     invalid_credentials:
       "Email o password errati. Riprova o reimposta la password su astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "Email o password errati. Se non sei ancora passato a @aster.me, accedi con il tuo indirizzo @astermail.org o @aster.cx.",
     session_expired:
       "La tua sessione è terminata. Accedi di nuovo per continuare. I tuoi dati e le tue bozze sono salvati sul server.",
     try_again: "Riprova.",

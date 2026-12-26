@@ -13463,6 +13463,8 @@ export const pl = {
     rate_limit: "Robisz to zbyt często. Odczekaj chwilę i spróbuj ponownie.",
     invalid_credentials:
       "Nieprawidłowy adres e-mail lub hasło. Spróbuj ponownie lub zresetuj hasło na astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "Nieprawidłowy adres e-mail lub hasło. Jeśli nie masz jeszcze adresu @aster.me jako głównego, zaloguj się adresem @astermail.org lub @aster.cx.",
     session_expired:
       "Sesja wygasła. Zaloguj się ponownie, aby kontynuować. Dane i wersje robocze są zapisane na serwerze.",
     try_again: "Spróbuj ponownie.",

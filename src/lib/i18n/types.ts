@@ -11518,6 +11518,7 @@ export interface ErrorTranslations {
   pending_email_verification: string;
   ip_blocked: string;
   invalid_credentials: string;
+  invalid_credentials_new_domain: string;
   session_expired: string;
   try_again: string;
   sign_in_domain_unsupported: string;
