@@ -1086,8 +1086,10 @@ describe("reply modal drafts around a send", () => {
         expect(prompt.mock.calls).toEqual([[{ ...kinds, attachments: true }]]);
         expect(mocks.send_reply).not.toHaveBeenCalled();
 
+        await type_reply("<p>See you soon</p>");
         await advance(1_600);
         expect(mocks.update_draft.mock.calls.at(-1)?.[1]).toMatchObject({
+          message: "<p>See you soon</p>",
           draft_options: { unresolved },
         });
 
