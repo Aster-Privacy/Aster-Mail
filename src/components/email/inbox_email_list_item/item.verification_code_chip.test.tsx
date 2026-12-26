@@ -96,12 +96,15 @@ const base_email = {
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 
-function render_row(overrides: Partial<InboxEmail> = {}): HTMLElement {
+function render_row(
+  overrides: Partial<InboxEmail> = {},
+  density: "comfortable" | "compact" = "comfortable",
+): HTMLElement {
   act(() => {
     root!.render(
       <InboxEmailListItem
         current_view="inbox"
-        density="comfortable"
+        density={density}
         email={{ ...base_email, ...overrides } as InboxEmail}
         is_active={false}
         on_archive={() => {}}
@@ -155,5 +158,71 @@ describe("InboxEmailListItem verification code chip", () => {
 
     expect(buttons.length).toBeGreaterThan(0);
     expect(row.textContent).toContain("482913");
+  });
+
+  it.each(["comfortable", "compact"] as const)(
+    "keeps one copy code chip clear of the hover actions in %s rows",
+    (density) => {
+      const row = render_row(
+        {
+          sender_email: "no-reply@example.com",
+          subject: "Your sign-in code",
+          preview:
+            "Your verification code is 482913. It expires in 10 minutes.",
+        },
+        density,
+      );
+      const buttons = copy_buttons(row);
+
+      expect(buttons).toHaveLength(1);
+      expect(
+        buttons[0].closest('[data-testid="row-hover-actions"]'),
+      ).toBeNull();
+
+      for (
+        let node: HTMLElement | null = buttons[0];
+        node && node !== row;
+        node = node.parentElement
+      ) {
+        expect(node.className).not.toMatch(/:invisible|:hidden|opacity-0/);
+      }
+
+      const subject = row.querySelector("[data-mail-text]")!;
+
+      expect(
+        buttons[0].compareDocumentPosition(subject) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    },
+  );
+
+  it.each([
+    ["stops the text where the hover actions start", 900, 200, "300px"],
+    ["never fades the copy code chip", 200, 1100, "76px"],
+  ])("%s", (_, strip_left, chip_right, fade) => {
+    const row = render_row({
+      sender_email: "no-reply@example.com",
+      subject: "Your sign-in code",
+      preview: "Your verification code is 482913. It expires in 10 minutes.",
+    });
+    const rect = (left: number, right: number) =>
+      ({ left, right, width: right - left }) as DOMRect;
+    const spy = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.matches(".mail_row_content")) return rect(0, 1200);
+        if (this.matches("div.mail_row_actions")) return rect(strip_left, 1220);
+        if (this.matches('[data-testid="row-copy-code"]'))
+          return rect(chip_right - 100, chip_right);
+
+        return rect(0, 0);
+      });
+
+    act(() => {
+      row.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    });
+    spy.mockRestore();
+
+    expect(row.style.getPropertyValue("--row_fade")).toBe(fade);
   });
 });
