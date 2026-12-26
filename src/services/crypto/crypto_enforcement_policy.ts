@@ -38,6 +38,8 @@ export const RATCHET_KEY_COMMITMENT_CUTOFF_MS = Date.UTC(2027, 0, 15);
 
 export const ENFORCE_REMEMBERED_HANDSHAKE_FLOOR: boolean = false;
 
+export const REQUIRE_DATED_KEY_ENTRIES: boolean = false;
+
 export function is_authenticated_ratchet_enforced(): boolean {
   return ENFORCE_AUTHENTICATED_RATCHET;
 }
@@ -112,6 +114,13 @@ export function is_remembered_handshake_floor_enforced(): boolean {
   return opted_in(
     import.meta.env.VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR,
     ENFORCE_REMEMBERED_HANDSHAKE_FLOOR,
+  );
+}
+
+export function is_dated_key_entry_required(): boolean {
+  return opted_in(
+    import.meta.env.VITE_REQUIRE_DATED_KEY_ENTRIES,
+    REQUIRE_DATED_KEY_ENTRIES,
   );
 }
 

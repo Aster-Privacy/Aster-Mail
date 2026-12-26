@@ -93,6 +93,7 @@ interface RegisterRequest {
   client_platform?: string;
   recovery_email?: string;
   reservation_claim_token?: string;
+  accepted_rule_version?: number;
 }
 
 interface RegisterResponse {
@@ -233,7 +234,6 @@ interface ChangePasswordRequest {
   re_encrypted_directories?: ReEncryptedDirectory[];
   re_encrypted_domain_addresses?: ReEncryptedDomainAddress[];
   unreadable_alias_ids?: string[];
-  new_password_strength_tier?: number;
   vault_key_fingerprints?: string[];
   storage_key_ids?: { current: string; retained: string[] };
   vault_kdf_iterations?: number;

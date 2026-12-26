@@ -464,7 +464,9 @@ export function ViewerToolbarActions({
       )}
 
       {is_spam && on_not_spam ? (
-        <Tooltip tip={t("mail.not_spam")}>
+        <Tooltip
+          tip={`${t("mail.not_spam")} - ${t("mail.not_spam_reports_domains")}`}
+        >
           <Button
             aria-label={t("mail.not_spam")}
             className={btn_base}
@@ -635,7 +637,11 @@ export function ViewerToolbarActions({
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {is_spam && on_not_spam ? (
-            <DropdownMenuItem disabled={is_spam_loading} onClick={on_not_spam}>
+            <DropdownMenuItem
+              disabled={is_spam_loading}
+              title={t("mail.not_spam_reports_domains")}
+              onClick={on_not_spam}
+            >
               <NotSpamIcon className="w-4 h-4 me-2" />
               {t("mail.not_spam")}
             </DropdownMenuItem>

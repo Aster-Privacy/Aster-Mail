@@ -21,6 +21,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
+  asks_the_same,
+  has_known_ending,
+} from "@/components/family/invitation_text";
+import {
   announce_invitation_handled,
   is_family_invitation_code,
 } from "@/hooks/use_family_invitations";
@@ -42,7 +46,11 @@ export type JoinFamilyView =
   | { kind: "gone" }
   | { kind: "unreachable" }
   | { kind: "signed_out"; preview: InvitePreview }
-  | { kind: "invitation"; invitation: FamilyInvitation }
+  | {
+      kind: "invitation";
+      invitation: FamilyInvitation;
+      rule_changed?: boolean;
+    }
   | {
       kind: "joined";
       invitation: FamilyInvitation;
@@ -100,6 +108,10 @@ async function read_view(session: JoinFamilySession): Promise<JoinFamilyView> {
       };
     }
 
+    if (invitation.state === "ready" && !has_known_ending(invitation)) {
+      return { kind: "unreachable" };
+    }
+
     return { kind: "invitation", invitation };
   }
 
@@ -118,14 +130,30 @@ async function read_view(session: JoinFamilySession): Promise<JoinFamilyView> {
   return { kind: "unreachable" };
 }
 
+function shown_confirmation(invitation: FamilyInvitation): boolean | undefined {
+  if (typeof invitation.ending_plans_key === "string") return true;
+  if (invitation.replaces_plan) return true;
+
+  return invitation.needs_confirmation ? undefined : false;
+}
+
 async function join_and_read_view(
   session: JoinFamilySession,
   invitation: FamilyInvitation,
-  confirmed: boolean,
 ): Promise<JoinFamilyView> {
   const { token, is_authenticated, account_id } = session;
+  const shown_key: [string?] =
+    typeof invitation.ending_plans_key === "string"
+      ? [invitation.ending_plans_key]
+      : [];
   const joined = await settle_within(
-    join_family(token, confirmed, !is_authenticated),
+    join_family(
+      token,
+      shown_confirmation(invitation),
+      !is_authenticated,
+      invitation.retention_rule?.version,
+      ...shown_key,
+    ),
     REQUEST_TIMEOUT_MS,
   );
 
@@ -139,6 +167,21 @@ async function join_and_read_view(
         joined.data?.allocated_storage_bytes ??
         invitation.allocated_storage_bytes,
     };
+  }
+
+  if (joined?.server_code === "FAMILY_RULE_CHANGED") {
+    const next = await read_view(session);
+
+    return next.kind === "invitation" ? { ...next, rule_changed: true } : next;
+  }
+
+  if (joined?.server_code === "FAMILY_CONFIRMATION_REQUIRED") {
+    const next = await read_view(session);
+
+    return next.kind === "invitation" &&
+      asks_the_same(invitation, next.invitation)
+      ? { kind: "unreachable" }
+      : next;
   }
 
   if (
@@ -161,39 +204,20 @@ export function use_join_family({
   const [is_joining, set_is_joining] = useState(false);
   const latest_run = useRef(0);
 
-  const show = useCallback(
-    async (read: (is_current: () => boolean) => Promise<JoinFamilyView>) => {
-      latest_run.current += 1;
-      const own_run = latest_run.current;
-      const is_current = () => own_run === latest_run.current;
-      const next = await read(is_current);
+  const show = useCallback(async (read: () => Promise<JoinFamilyView>) => {
+    latest_run.current += 1;
+    const own_run = latest_run.current;
+    const next = await read();
 
-      if (is_current()) {
-        set_view(next);
-        set_is_joining(false);
-      }
-    },
-    [],
-  );
+    if (own_run === latest_run.current) {
+      set_view(next);
+      set_is_joining(false);
+    }
+  }, []);
 
   const open_invitation = useCallback(() => {
-    const session = { token, is_authenticated, account_id };
-
     set_view({ kind: "loading" });
-    void show(async (is_current) => {
-      const next = await read_view(session);
-
-      if (
-        !is_current() ||
-        next.kind !== "invitation" ||
-        next.invitation.state !== "ready" ||
-        next.invitation.needs_confirmation
-      ) {
-        return next;
-      }
-
-      return join_and_read_view(session, next.invitation, false);
-    });
+    void show(() => read_view({ token, is_authenticated, account_id }));
   }, [token, is_authenticated, account_id, show]);
 
   const confirm_join = useCallback(
@@ -202,11 +226,7 @@ export function use_join_family({
 
       set_is_joining(true);
       void show(() =>
-        join_and_read_view(
-          { token, is_authenticated, account_id },
-          invitation,
-          true,
-        ),
+        join_and_read_view({ token, is_authenticated, account_id }, invitation),
       );
     },
     [token, is_authenticated, account_id, is_joining, show],

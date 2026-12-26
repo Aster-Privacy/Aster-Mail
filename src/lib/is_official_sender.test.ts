@@ -41,6 +41,7 @@ describe("is_official_address", () => {
     expect(is_official_address("no-reply@astermail.org")).toBe(true);
     expect(is_official_address("noreply@astermail.org")).toBe(true);
     expect(is_official_address("updates@aster.cx")).toBe(true);
+    expect(is_official_address("hello@aster.me")).toBe(true);
   });
 
   it("is case-insensitive and trims surrounding whitespace", () => {

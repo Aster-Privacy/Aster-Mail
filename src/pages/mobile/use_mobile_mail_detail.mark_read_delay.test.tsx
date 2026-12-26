@@ -53,7 +53,7 @@ function message(id: string, is_read = false): DecryptedThreadMessage {
 
 const detail = vi.hoisted(() => ({
   email_id: "a",
-  email: null,
+  email: null as null | Record<string, unknown>,
   mail_item: null,
   thread_messages: [] as unknown[],
   pending_thread_count: 0,
@@ -301,6 +301,37 @@ describe("mobile mail detail honours the mark as read setting", () => {
     expect(marked_ids()).toEqual(["a"]);
     act(() => vi.advanceTimersByTime(3_000));
     expect(marked_ids().sort()).toEqual(["a", "c", "d", "e", "f", "g"]);
+  });
+});
+
+describe("mobile mail detail for a single message", () => {
+  afterEach(() => {
+    detail.email = null;
+  });
+
+  it("keeps how the message was encrypted", () => {
+    detail.thread_messages = [];
+    detail.email = {
+      id: "c",
+      sender: "Sender",
+      sender_email: "sender@example.com",
+      subject: "Subject",
+      body: "Body",
+      timestamp: "2026-01-01T00:00:00.000Z",
+      is_read: true,
+      is_starred: false,
+      e2e_verified: true,
+      e2e_sender_bound: true,
+      e2e_details_sealed: true,
+    };
+    mount();
+
+    expect(current.display_messages).toHaveLength(1);
+    expect(current.display_messages[0]).toMatchObject({
+      e2e_verified: true,
+      e2e_sender_bound: true,
+      e2e_details_sealed: true,
+    });
   });
 });
 

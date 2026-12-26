@@ -21,7 +21,9 @@
 use tauri::{AppHandle, Manager, WebviewWindow};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
-use windows::Win32::UI::WindowsAndMessaging::{RegisterWindowMessageW, WINDOWPOS, WM_NCDESTROY};
+use windows::Win32::UI::WindowsAndMessaging::{
+    RegisterWindowMessageW, ShowWindow, SW_HIDE, WINDOWPOS, WM_NCDESTROY,
+};
 
 use crate::boot_guard;
 use crate::window_visibility::{became_visible, shown_action, ShownAction};
@@ -90,6 +92,22 @@ unsafe extern "system" fn on_message(
     DefSubclassProc(hwnd, message, wparam, lparam)
 }
 
+pub fn hide_again(hwnd: HWND, toolkit_hide: impl FnOnce()) {
+    toolkit_hide();
+    let _ = unsafe { ShowWindow(hwnd, SW_HIDE) };
+}
+
+pub fn keep_hidden(window: &WebviewWindow) {
+    match window.hwnd() {
+        Ok(hwnd) => hide_again(HWND(hwnd.0), || {
+            let _ = window.hide();
+        }),
+        Err(_) => {
+            let _ = window.hide();
+        }
+    }
+}
+
 fn restore_taskbar_badge(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         crate::badge::restore_overlay(&window);
@@ -103,7 +121,7 @@ fn handle_shown(app: &AppHandle) {
     let state: tauri::State<boot_guard::BootState> = app.state();
     if shown_action(state.show_was_unrequested()) == ShownAction::HideAgain {
         boot_guard::log_line("the window appeared during a hidden start, hiding it again");
-        let _ = window.hide();
+        keep_hidden(&window);
         return;
     }
     if boot_guard::restart_if_webview_lost(app) {
@@ -149,6 +167,27 @@ mod tests {
             unsafe { position_flags(lparam) }
         ));
         assert_eq!(unsafe { position_flags(LPARAM(0)) }, 0);
+    }
+
+    #[test]
+    fn hides_a_window_that_was_shown_behind_the_toolkit() {
+        use tao::platform::windows::{EventLoopBuilderExtWindows, WindowExtWindows};
+        use windows::Win32::UI::WindowsAndMessaging::{IsWindowVisible, SW_SHOW};
+
+        let event_loop = tao::event_loop::EventLoopBuilder::<()>::new()
+            .with_any_thread(true)
+            .build();
+        let window = tao::window::WindowBuilder::new()
+            .with_visible(false)
+            .build(&event_loop)
+            .unwrap();
+        let hwnd = HWND(window.hwnd() as *mut core::ffi::c_void);
+        let _ = unsafe { ShowWindow(hwnd, SW_SHOW) };
+        assert!(unsafe { IsWindowVisible(hwnd) }.as_bool());
+
+        hide_again(hwnd, || window.set_visible(false));
+
+        assert!(!unsafe { IsWindowVisible(hwnd) }.as_bool());
     }
 
     #[test]

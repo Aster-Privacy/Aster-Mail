@@ -4060,19 +4060,19 @@ export const fr = {
     fam_org_filters_heading: "Filtres de l'organisation",
     fam_org_filters_info_title: "Filtres de l'organisation",
     fam_org_filters_info_desc:
-      "Des règles qui s'exécutent automatiquement sur le courrier entrant de chaque membre de la famille. Utilisez-les pour bloquer des expéditeurs, archiver, étiqueter ou rediriger des messages sur tous les comptes en une seule fois.",
+      "Règles pour les e-mails entrants de votre famille. Aster Mail enregistre ces règles, mais ne les applique pas aux messages.",
     fam_org_filters_new: "Nouveau filtre",
     fam_org_filters_subtitle:
-      "Les filtres s'appliquent aux boîtes de réception de tous les membres de la famille à l'échelle de l'organisation.",
+      "Aster Mail enregistre ces filtres, mais ne les applique pas aux messages.",
     fam_org_filters_modal_title: "Nouveau filtre d'organisation",
     fam_org_filters_modal_desc:
-      "S'applique automatiquement aux boîtes de réception de tous les membres de la famille.",
+      "Aster Mail enregistre ce filtre, mais ne l'applique pas aux messages.",
     fam_org_filters_name_label: "Nom du filtre",
     fam_org_filters_name_placeholder: "ex. Bloquer un domaine indésirable",
     fam_org_filters_condition_label: "Condition",
     fam_org_filters_condition_info_title: "Condition",
     fam_org_filters_condition_info_desc:
-      "Choisissez quelle partie d'un e-mail entrant comparer (expéditeur, destinataire, objet, domaine ou IP de l'expéditeur) et la valeur à rechercher. Le courrier correspondant déclenche l'action ci-dessous.",
+      "Choisissez quelle partie d'un e-mail entrant comparer (expéditeur, destinataire, objet, domaine ou IP de l'expéditeur) et la valeur à rechercher. Aster Mail enregistre ce filtre, mais ne l'applique pas aux messages.",
     fam_org_filters_field_from_option: "Expéditeur (de)",
     fam_org_filters_field_to_option: "Destinataire (à)",
     fam_org_filters_field_domain_option: "Domaine",
@@ -4082,7 +4082,7 @@ export const fr = {
     fam_org_filters_action_label: "Action",
     fam_org_filters_action_info_title: "Action",
     fam_org_filters_action_info_desc:
-      "Que faire du courrier qui correspond à la condition : le déplacer vers la corbeille, bloquer l'expéditeur, l'archiver, l'étiqueter ou le rediriger vers une autre adresse.",
+      "Que faire du courrier qui correspond à la condition : le déplacer vers la corbeille, bloquer l'expéditeur, l'archiver, l'étiqueter ou le rediriger vers une autre adresse. Aster Mail enregistre ce filtre, mais ne l'applique pas aux messages.",
     fam_org_filters_action_trash_option: "Mettre à la corbeille",
     fam_org_filters_action_block_option: "Bloquer l'expéditeur",
     fam_org_filters_action_archive_option: "Archiver",
@@ -4092,7 +4092,7 @@ export const fr = {
     fam_org_filters_create: "Créer le filtre",
     fam_org_filters_empty_title: "Aucun filtre d'organisation",
     fam_org_filters_empty_desc:
-      "Créez des filtres pour appliquer des règles à toutes les boîtes de réception des membres.",
+      "Les filtres que vous enregistrez pour votre forfait familial s'affichent ici.",
     fam_org_filters_created: "Filtre créé",
     fam_org_filters_deleted: "Filtre supprimé",
     fam_org_filters_load_failed: "Impossible de charger les filtres",
@@ -4185,7 +4185,7 @@ export const fr = {
     fam_org_sec_load_failed: "Impossible de charger les paramètres de sécurité",
     fam_org_sec_save_failed: "Impossible d'enregistrer les modifications",
     fam_org_ret_intro:
-      'Définissez des limites pour supprimer automatiquement les anciens messages. Les modifications sont enregistrées automatiquement. Laissez vide pour conserver indéfiniment. S\'applique à tous les membres lorsque "Appliquer à tous les membres" est activé.',
+      "Définissez combien de jours les e-mails restent dans la corbeille et les indésirables avant d'être supprimés définitivement. Si vous laissez un champ vide, le forfait familial ne fixe aucune limite. Les limites s'appliquent uniquement lorsque « Appliquer à tous les membres » est activé.",
     fam_org_ret_loading: "Chargement...",
     fam_org_ret_trash: "Corbeille",
     fam_org_ret_trash_hint:
@@ -4198,27 +4198,27 @@ export const fr = {
     fam_org_ret_spam_info:
       "Les messages dans les indésirables sont purgés après ce nombre de jours. La plupart des fournisseurs utilisent 30 par défaut.",
     fam_org_ret_sent: "Envoyés",
-    fam_org_ret_sent_hint: "Supprimer automatiquement le courrier envoyé",
+    fam_org_ret_sent_hint: "Enregistré, mais non appliqué",
     fam_org_ret_sent_info:
-      "Les messages dans Envoyés plus anciens que ce nombre de jours sont supprimés. Laissez vide pour conserver tout le courrier envoyé.",
+      "Aster Mail enregistre cette limite, mais ne supprime pas d'e-mails envoyés pour autant.",
     fam_org_ret_all_mail: "Tout le courrier",
-    fam_org_ret_all_mail_hint: "Limite stricte sur tous les messages",
+    fam_org_ret_all_mail_hint: "Enregistré, mais non appliqué",
     fam_org_ret_all_mail_info:
-      "Un plafond strict sur tous les dossiers. Tout message plus ancien que ce nombre de jours est supprimé, y compris la boîte de réception. À utiliser avec prudence.",
+      "Aster Mail enregistre cette limite, mais ne supprime aucun e-mail pour autant.",
     fam_org_ret_off: "Désactivé",
     fam_org_ret_days: "jours",
     fam_org_ret_enforce: "Appliquer à tous les membres",
     fam_org_ret_enforce_info_title: "Appliquer à tous les membres",
     fam_org_ret_enforce_info_desc:
-      "Lorsque cette option est activée, ces limites de conservation sont appliquées à chaque compte membre et les membres ne peuvent pas les modifier. Lorsqu'elle est désactivée, les limites ne s'appliquent qu'à votre propre compte.",
+      "Lorsque ce réglage est activé, les limites de la corbeille et des indésirables s'appliquent à votre compte, et Aster Mail demande aux membres de les accepter. Les limites prennent effet 7 jours après l'acceptation d'un membre. Lorsqu'il est désactivé, Aster Mail enregistre les limites, mais ne les applique à aucun compte.",
     fam_org_ret_enforce_on_desc:
-      "Appliqué à tous les membres. Les membres ne peuvent pas le remplacer.",
+      "Activé. Les limites de la corbeille et des indésirables s'appliquent à votre compte et aux membres qui les acceptent.",
     fam_org_ret_enforce_off_desc:
-      "Lorsqu'elle est activée, ces limites s'appliquent à tous les comptes membres. Les membres ne peuvent pas les remplacer.",
+      "Désactivé. Aster Mail enregistre ces limites, mais ne les applique à aucun compte.",
     fam_org_ret_saving: "Enregistrement...",
     fam_org_ret_confirm_title: "Appliquer la conservation à tous les membres ?",
     fam_org_ret_confirm_body:
-      "Ces limites de conservation seront appliquées à chaque compte de cette famille. Les membres ne pourront pas les remplacer, et le courrier plus ancien que vos limites sera définitivement supprimé de leurs comptes. Cette action est irréversible pour les messages déjà supprimés.",
+      "Les e-mails de la corbeille et des indésirables qui dépassent ces limites sont supprimés définitivement de votre compte. Lorsqu'une personne rejoint votre forfait familial, Aster Mail lui demande d'accepter les limites, qui prennent effet sur son compte 7 jours plus tard. Vous ne pouvez pas récupérer les e-mails supprimés.",
     fam_org_ret_confirm_cancel: "Annuler",
     fam_org_ret_confirm_action: "Appliquer à tous les membres",
     fam_org_ret_load_failed:
@@ -4227,7 +4227,7 @@ export const fr = {
     controlled_by_family_admin: "Contrôlé par un administrateur de la famille",
     fam_consent_title: "Consentement des membres requis",
     fam_consent_body:
-      "Cette modification affecte les données de tous les membres de la famille. Une demande de consentement sera envoyée à {{count}} membre(s). La modification ne prendra effet qu'une fois que tous les membres auront accepté.",
+      "Cette modification concerne l'ensemble de votre forfait familial. Une demande de consentement sera envoyée à {{count}} membre(s). La modification ne prendra effet qu'une fois que tous les membres auront accepté.",
     fam_consent_cancel: "Annuler",
     fam_consent_send: "Envoyer la demande de consentement",
     fam_consent_sent_toast:
@@ -4239,15 +4239,85 @@ export const fr = {
     fam_consent_member_decline: "Refuser",
     fam_consent_member_accepted_toast: "Modification acceptée",
     fam_consent_member_declined_toast: "Modification refusée",
+    family_rule_join:
+      "Ce forfait familial supprime définitivement les anciens e-mails de la corbeille et des indésirables. Si vous rejoignez le forfait, vous acceptez ces limites pour votre compte.",
+    family_rule_line: "{{name}} : {{value}}",
+    family_rule_not_set: "Aucune limite définie par le forfait familial",
+    family_rule_changed:
+      "La règle de suppression de la famille a changé. Vérifiez les nouvelles limites avant de continuer.",
+    family_rule_claim_title: "Vérifiez la règle de suppression de la famille",
+    family_rule_claim_body:
+      "Ce forfait familial supprime définitivement les anciens e-mails de la corbeille et des indésirables. Si vous continuez, vous acceptez ces limites pour votre nouveau compte.",
+    family_rule_claim_accept: "Accepter et continuer",
+    fam_rule_question_title: "Règle de suppression de votre forfait familial",
+    fam_rule_question_body:
+      "L'administrateur de votre famille a défini des limites pour les e-mails de la corbeille et des indésirables. Si vous acceptez, les e-mails qui dépassent ces limites sont supprimés définitivement de votre compte à partir de 7 jours après votre acceptation. Cela inclut les e-mails que vous avez déjà.",
+    fam_rule_question_earlier:
+      "Les limites que vous avez acceptées auparavant s'appliquent jusqu'à 7 jours après votre acceptation des nouvelles.",
+    fam_rule_question_decline:
+      "Si vous refusez, seules vos propres limites s'appliquent. Elles peuvent être plus courtes que celles de la famille, et les e-mails sont alors supprimés plus tôt.",
+    fam_rule_accepted_toast: "Règle de suppression acceptée",
+    fam_rule_declined_toast:
+      "Règle de suppression refusée. Vos propres limites s'appliquent.",
+    fam_rule_wait_title: "La règle de suppression commence le {{date}}",
+    fam_rule_wait_body:
+      "Vous avez accepté ces limites. À partir du {{date}}, les anciens e-mails de la corbeille et des indésirables sont supprimés définitivement de votre compte selon cette règle.",
+    fam_rule_wait_note:
+      "Si vous annulez, cette règle ne prend pas effet et les limites qui s'appliquent aujourd'hui à votre compte restent en place. Elles peuvent être plus courtes que les limites de la famille, et les e-mails sont alors supprimés plus tôt.",
+    fam_rule_decline_waiting:
+      "Si vous refusez, la règle que vous avez acceptée auparavant ne prend pas effet et les limites qui s'appliquent aujourd'hui à votre compte restent en place. Elles peuvent être plus courtes que les limites de la famille, et les e-mails sont alors supprimés plus tôt.",
+    fam_rule_wait_cancel: "Annuler la règle",
+    fam_rule_canceled_toast: "Règle de suppression annulée",
+    fam_rule_decline_keeps:
+      "Si vous refusez, les limites que vous avez acceptées auparavant restent en place.",
+    fam_rule_decline_legacy:
+      "Votre compte suit déjà les limites du forfait familial. Si vous refusez, vos propres limites s'appliquent à la place. Elles peuvent être plus courtes que celles de la famille, et les e-mails sont alors supprimés plus tôt.",
+    fam_rule_declined_earlier_toast:
+      "Règle de suppression refusée. Les limites que vous avez acceptées auparavant restent en place.",
+    fam_consent_retention_warning:
+      "Si cette modification est appliquée, les e-mails de la corbeille et des indésirables qui dépassent les nouvelles limites sont supprimés définitivement de votre compte, y compris ceux que vous avez déjà. La suppression commence 7 jours après l'application de la modification.",
+    fam_consent_retention_binds:
+      "Si cette modification est appliquée, les limites de la famille pour la corbeille et les indésirables s'appliquent à vous, même si vous les avez refusées auparavant. Les e-mails qui dépassent ces limites sont alors supprimés définitivement de votre compte.",
+    fam_consent_not_enforced:
+      "{{name}} : ce réglage est enregistré, mais Aster Mail ne le fait pas respecter.",
+    fam_consent_filter_not_enforced:
+      "Ce filtre est enregistré, mais Aster Mail ne l'applique pas aux e-mails entrants.",
+    fam_consent_unknown_title:
+      "Modification demandée de votre forfait familial",
+    fam_consent_unreadable:
+      "Aster Mail ne peut pas afficher les détails de cette modification, vous ne pouvez donc pas l'accepter. Vous pouvez la refuser.",
+    fam_consent_filter_type: "Type",
+    fam_consent_filter_allow: "Autoriser",
+    fam_consent_filter_scope: "S'applique à",
+    fam_consent_filter_scope_all: "Toute la famille",
+    fam_consent_filter_scope_members: "Membres uniquement",
+    fam_consent_answer_failed:
+      "Impossible d'enregistrer votre réponse. Réessayez.",
+    fam_consent_change: "{{name}} : de {{old}} à {{new}}",
+    fam_consent_note: "Note de l'administrateur : {{note}}",
+    fam_consent_withdrawn:
+      "Cette demande a été retirée. Vous n'avez pas besoin de répondre.",
+    fam_consent_changed:
+      "Cette demande a changé. Vérifiez-la et répondez à nouveau.",
+    fam_consent_gone: "Cette demande a déjà été traitée ou a expiré.",
+    fam_consent_imap: "Accès IMAP et SMTP",
+    fam_consent_forwarding: "Bloquer le transfert vers des adresses externes",
+    fam_ret_member_answers:
+      "Réponses des membres : {{accepted}} acceptées, {{waiting}} en attente, {{declined}} refusées",
+    fam_ret_save_withdraws:
+      "L'enregistrement d'une modification ici retire toute demande de consentement en cours concernant ces limites.",
+    fam_org_event_consent_request_cancelled: "Demande de consentement retirée",
+    fam_org_activity_consent_request_cancelled:
+      "Une demande de consentement a été retirée après une action de {{actor}}",
     fam_ret_unsaved_consent:
       "Les modifications nécessitent le consentement des membres avant d'être enregistrées",
     fam_ret_request_consent: "Demander le consentement",
     fam_consent_retention_desc:
       "Mettre à jour la politique de conservation des données affectant tous les comptes membres",
     fam_consent_filter_create_desc:
-      "Ajouter une règle de filtre à l'échelle de l'organisation à toutes les boîtes de réception des membres",
+      "Ajouter une règle de filtrage pour tous les membres de l'organisation",
     fam_consent_filter_enable_desc:
-      "Activer une règle de filtre à l'échelle de l'organisation pour toutes les boîtes de réception des membres",
+      "Activer une règle de filtrage pour tous les membres de l'organisation",
     fam_consent_security_desc:
       "Mettre à jour la politique de sécurité affectant tous les comptes membres",
     fam_org_member_storage_updated: "Stockage mis à jour",
@@ -10299,8 +10369,6 @@ export const fr = {
     oauth_setting_up_folders: "Configuration des dossiers...",
     oldest_first: "Plus anciens en premier",
     or_pay_with_card: "Ou payer par carte",
-    password_breach_warning:
-      "Ce mot de passe figure dans une fuite de données connue. Pour protéger votre compte, choisissez un autre mot de passe.",
     finish_plan_setup_title:
       "Terminez la configuration de votre offre {{plan}}",
     finish_plan_setup_message:
@@ -11017,9 +11085,9 @@ export const fr = {
     export_complete_skipped_attachments_other:
       "{{count}} pièces jointes n'ont pas pu être déchiffrées et ont été exclues de cette archive.",
     fam_consent_body_one:
-      "Cette modification concerne les données de tous les membres de la famille. Aster envoie une demande de consentement à {{count}} membre. La modification ne prend effet qu'une fois que tous les membres l'ont acceptée.",
+      "Cette modification concerne l'ensemble de votre forfait familial. Aster envoie une demande de consentement à {{count}} membre. La modification ne prend effet qu'une fois que tous les membres l'ont acceptée.",
     fam_consent_body_other:
-      "Cette modification concerne les données de tous les membres de la famille. Aster envoie une demande de consentement à {{count}} membres. La modification ne prend effet qu'une fois que tous les membres l'ont acceptée.",
+      "Cette modification concerne l'ensemble de votre forfait familial. Aster envoie une demande de consentement à {{count}} membres. La modification ne prend effet qu'une fois que tous les membres l'ont acceptée.",
     purge_confirm_message_one:
       "{{count}} e-mail importé depuis {{email}} sera supprimé définitivement. Cette action est irréversible.",
     purge_confirm_message_other:
@@ -11426,6 +11494,8 @@ export const fr = {
     empty_spam: "Vider les indésirables",
     report_phishing: "Signaler l'hameçonnage",
     not_spam: "Non indésirable",
+    not_spam_reports_domains:
+      "Cette action signale à Aster le domaine de l’expéditeur, ceux des liens du message et un hachage de l’adresse de l’expéditeur.",
     pending_send_failed: "Impossible d’envoyer ce message.",
     pending_send_offline:
       "En attente de connexion. Ce message sera envoyé dès que vous serez de nouveau en ligne.",
@@ -13180,8 +13250,6 @@ export const fr = {
     username_check_rate_limited:
       "Vous avez vérifié trop d'adresses. Réessayez plus tard.",
     username_in_use: "Ce nom d'utilisateur est déjà pris. Essayez-en un autre.",
-    password_breach_warning:
-      "Ce mot de passe est apparu dans une fuite de données. Utilisez-en un autre de préférence.",
     verification_success_desc:
       "Votre adresse e-mail a été vérifiée avec succès.",
     verification_success_title: "E-mail vérifié",
@@ -13286,6 +13354,10 @@ export const fr = {
     unnamed_security_key: "Clé de sécurité",
     rename: "Renommer",
     rename_saved: "Nom mis à jour",
+    rename_unavailable:
+      "Le nom n’a pas été modifié, car il n’est pas possible de le changer pour le moment. Réessayez plus tard.",
+    name_not_saved:
+      "La clé a été ajoutée, mais son nom n’a pas été enregistré. Vous pourrez la nommer plus tard, lorsque le changement de nom sera disponible.",
   },
   errors: {
     sending_limited: "L'envoi est limité",
@@ -14218,6 +14290,8 @@ export const fr = {
     reply_sending: "Envoi en cours...",
     reply_sent: "Votre réponse a été envoyée.",
     reply_failed: "Impossible d'envoyer votre réponse. Réessayez.",
+    reply_not_encrypted_notice:
+      "Cette réponse n'est pas chiffrée de bout en bout. N'y indiquez pas de mots de passe ni d'autres informations privées.",
     reply_limit_reached: "Ce message a atteint sa limite de réponses.",
     delete_button: "Supprimer le message",
     delete_confirm_prompt:

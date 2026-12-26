@@ -360,7 +360,9 @@ describe("mark_message_not_spam", () => {
     expect(is_phishing_reported("m1")).toBe(false);
     expect(remove_spam_sender).toHaveBeenCalledWith("sender@example.com");
     expect(show_action_toast).toHaveBeenLastCalledWith(
-      expect.objectContaining({ message: "common.marked_as_not_spam" }),
+      expect.objectContaining({
+        message: "common.marked_as_not_spam - mail.not_spam_reports_domains",
+      }),
     );
 
     await state.on_undo!();

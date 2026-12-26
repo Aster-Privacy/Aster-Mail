@@ -12,9 +12,9 @@ permissions:
   contents: read
 
 env:
-  SIGNER_VERSION: 2.11.2
-  SIGNER_CLI_INTEGRITY: sha512-bk3HemqvGRoy+5D/dVMUQHKMYLglD0jVnMm/0iGMH6ufZ+p8r14m6BpIixwij3PBvZdvORUp1YifTD8QxVZ1Nw==
-  SIGNER_NATIVE_INTEGRITY: sha512-Ru4gwJKPG0ctVGchRGpRup4Y4lW2SSfFnrbQcyHhCliKy4g8Qz97TrUgCur4CbWyAgKxvGh3SjrkA0LDYzDGiw==
+  SIGNER_VERSION: 2.13.1
+  SIGNER_CLI_INTEGRITY: sha512-vWZwWKQonYVj82KWxLXXfY4v6wao53t+yFaDvwe+widsox7UJ2yJlzM/RKPFRyjNABkg9RTG6m7QprmZuyHk7g==
+  SIGNER_NATIVE_INTEGRITY: sha512-zwjFjOipdz2X6W9H77yCQGPVPrHy7qQheYKzVXXXoQR39IWsSqylgjgIZ+atq/HOoaEMyn5OxnhggHgjB7NgUg==
 
 jobs:
   ref_gate:
@@ -43,6 +43,8 @@ jobs:
     runs-on: ubuntu-22.04-arm
     permissions:
       contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,6 +55,19 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 20
+
+      - name: Read the release version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          package_version="$(node -p "require('./package.json').version")"
+          tauri_version="$(node -p "require('./src-tauri/tauri.conf.json').version")"
+          if [ "$package_version" != "$tauri_version" ] || ! [[ "$package_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::package.json has version $package_version and tauri.conf.json has $tauri_version; both need the same x.y.z version"
+            exit 1
+          fi
+          echo "version=$package_version" >> "$GITHUB_OUTPUT"
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
@@ -203,6 +218,7 @@ jobs:
 
       - name: Sign the AppImage with the current and the next updater key
         env:
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
           UPDATER_KEY_V1: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           UPDATER_KEY_V1_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD_V1 }}
           UPDATER_KEY_V2: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_V2 }}
@@ -214,6 +230,10 @@ jobs:
             echo "::error::both updater keys must be set; installs on either key would stop updating"
             exit 1
           fi
+          if [ -z "$RELEASE_VERSION" ]; then
+            echo "::error::the release version is not set; updater signatures must name it"
+            exit 1
+          fi
           IMG="$PWD/bundle/Aster-Mail-aarch64.AppImage"
           TAURI="$RUNNER_TEMP/signer/node_modules/@tauri-apps/cli/tauri.js"
           WORK="$(mktemp -d)"
@@ -221,7 +241,11 @@ jobs:
           sign_with() {
             local key="$1" password="$2" dest="$3"
             rm -f "$IMG.sig"
-            TAURI_SIGNING_PRIVATE_KEY="$key" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$password" node "$TAURI" signer sign "$IMG" </dev/null
+            TAURI_SIGNING_PRIVATE_KEY="$key" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$password" node "$TAURI" signer sign --app-version "$RELEASE_VERSION" "$IMG" </dev/null
+            if ! base64 -d < "$IMG.sig" | tr '\t' '\n' | grep -xF "version:$RELEASE_VERSION" >/dev/null; then
+              echo "::error::the signature of $(basename "$IMG") does not name version $RELEASE_VERSION"
+              exit 1
+            fi
             mv "$IMG.sig" "$dest"
           }
           sign_with "$UPDATER_KEY_V1" "$UPDATER_KEY_V1_PASSWORD" "$IMG.sig.v1"

@@ -33,15 +33,6 @@ export async function get_security_status(): Promise<
   return api_client.get<SecurityStatusResponse>("/core/v1/account/security");
 }
 
-export async function backfill_password_strength_tier(
-  password_strength_tier: number,
-): Promise<ApiResponse<SecurityStatusResponse>> {
-  return api_client.post<SecurityStatusResponse>(
-    "/core/v1/account/security/password-strength",
-    { password_strength_tier },
-  );
-}
-
 export type { SecurityStatusResponse };
 
 interface DeleteAccountRequest {

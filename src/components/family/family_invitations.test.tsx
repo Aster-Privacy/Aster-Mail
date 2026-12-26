@@ -218,7 +218,7 @@ describe("family invitations in the app", () => {
     list();
     await press(banner(), ACCEPT);
 
-    expect(h.accept).toHaveBeenCalledWith("invitation-1", false);
+    expect(h.accept).toHaveBeenCalledWith("invitation-1", false, undefined);
     expect(banner()).toBeNull();
     expect(cards()).toBeNull();
     expect(h.show_toast).toHaveBeenCalledWith(
@@ -304,7 +304,166 @@ describe("family invitations in the app", () => {
 
     await press(cards(), ACCEPT);
     await press(dialog(), "confirm");
-    expect(h.accept).toHaveBeenCalledWith("invitation-1", true);
+    expect(h.accept).toHaveBeenCalledWith("invitation-1", true, undefined);
+  });
+
+  it("asks again when a plan appears behind another confirmation", async () => {
+    list({ needs_confirmation: true, shares_main_address: true });
+    await show();
+    await press(cards(), ACCEPT);
+    expect(dialog()?.textContent).not.toContain(
+      "settings.family_invitation_ends_",
+    );
+
+    list({
+      needs_confirmation: true,
+      shares_main_address: true,
+      replaces_plan: { name: "Star", billing: "card" },
+    });
+    await press(dialog(), "confirm");
+
+    expect(h.accept).not.toHaveBeenCalled();
+    expect(dialog()?.textContent).toContain(
+      "settings.family_invitation_ends_card(Star)",
+    );
+
+    await press(dialog(), "confirm");
+    expect(h.accept).toHaveBeenCalledTimes(1);
+    expect(h.accept).toHaveBeenCalledWith("invitation-1", true, undefined);
+  });
+
+  it("sends the ending plans key that the dialog showed", async () => {
+    list({
+      needs_confirmation: true,
+      replaces_plan: { name: "Star", billing: "card" },
+      ending_plans_key: "key-1",
+    });
+    await show();
+    await press(cards(), ACCEPT);
+    await press(dialog(), "confirm");
+
+    expect(h.accept.mock.calls).toEqual([
+      ["invitation-1", true, undefined, "key-1"],
+    ]);
+  });
+
+  it("sends the shown key even when the list has a newer one", async () => {
+    list({
+      needs_confirmation: true,
+      shares_main_address: true,
+      ending_plans_key: "key-1",
+    });
+    await show();
+    await press(cards(), ACCEPT);
+    list({
+      needs_confirmation: true,
+      shares_main_address: true,
+      ending_plans_key: "key-2",
+    });
+    await press(dialog(), "confirm");
+
+    expect(h.accept.mock.calls).toEqual([
+      ["invitation-1", true, undefined, "key-1"],
+    ]);
+  });
+
+  it("asks again with the new key when another plan would end", async () => {
+    list({
+      needs_confirmation: true,
+      replaces_plan: { name: "Star", billing: "card" },
+      ending_plans_key: "key-1",
+    });
+    await show();
+    await press(cards(), ACCEPT);
+    h.accept.mockResolvedValueOnce({
+      error: "confirm",
+      server_code: "FAMILY_CONFIRMATION_REQUIRED",
+      status: 409,
+    });
+    list({
+      needs_confirmation: true,
+      replaces_plan: { name: "Supernova", billing: "app_store" },
+      ending_plans_key: "key-2",
+    });
+    await press(dialog(), "confirm");
+
+    expect(h.accept.mock.calls).toEqual([
+      ["invitation-1", true, undefined, "key-1"],
+    ]);
+    expect(dialog()?.textContent).toContain("(Supernova)");
+
+    await press(dialog(), "confirm");
+    expect(h.accept).toHaveBeenCalledTimes(2);
+    expect(h.accept.mock.calls[1]).toEqual([
+      "invitation-1",
+      true,
+      undefined,
+      "key-2",
+    ]);
+  });
+
+  it("names the invitation and confirms it when no plan ends", async () => {
+    list({ needs_confirmation: true, ending_plans_key: "key-none" });
+    await show();
+    await press(cards(), ACCEPT);
+
+    expect(h.accept).not.toHaveBeenCalled();
+    expect(dialog()?.textContent).toContain(
+      "settings.family_invitation_message(Sam|Nova)",
+    );
+
+    await press(dialog(), "confirm");
+    expect(h.accept.mock.calls).toEqual([
+      ["invitation-1", true, undefined, "key-none"],
+    ]);
+  });
+
+  it("doesn't ask again when a refusal comes without a visible change", async () => {
+    list({ needs_confirmation: true, ending_plans_key: "key-none" });
+    await show();
+    await press(cards(), ACCEPT);
+    h.accept.mockResolvedValueOnce({
+      error: "confirm",
+      server_code: "FAMILY_CONFIRMATION_REQUIRED",
+      status: 409,
+    });
+    await press(dialog(), "confirm");
+
+    expect(h.accept).toHaveBeenCalledTimes(1);
+    expect(dialog()).toBeNull();
+    expect(h.show_toast).toHaveBeenCalledWith(
+      "settings.family_invitation_retry",
+      "error",
+    );
+  });
+
+  it.each([
+    ["no key", {}],
+    ["an empty key", { ending_plans_key: null }],
+  ] as const)(
+    "joins as before when the server gives %s",
+    async (_case, key) => {
+      list({
+        needs_confirmation: true,
+        replaces_plan: { name: "Star", billing: "card" },
+        ...key,
+      });
+      await show();
+      await press(cards(), ACCEPT);
+      await press(dialog(), "confirm");
+
+      expect(h.accept.mock.calls).toEqual([["invitation-1", true, undefined]]);
+    },
+  );
+
+  it("joins after another confirmation when no plan ends", async () => {
+    list({ needs_confirmation: true, shares_main_address: true });
+    await show();
+    await press(cards(), ACCEPT);
+    await press(dialog(), "confirm");
+
+    expect(h.accept).toHaveBeenCalledTimes(1);
+    expect(h.accept).toHaveBeenCalledWith("invitation-1", true, undefined);
   });
 
   it("asks when the server requires it after the list loaded", async () => {
@@ -465,5 +624,88 @@ describe("family invitation information", () => {
     for (const row of Array.from(islands[0].children)) {
       expect(row.className).not.toMatch(/(^|\s)(border|ring|outline)/);
     }
+  });
+});
+
+describe("family invitations with a deletion rule", () => {
+  const TRASH = "settings.family_rule_line(settings.fam_org_ret_trash|";
+
+  it("shows the rule first and sends the version that was shown", async () => {
+    list({ retention_rule: { version: 4, trash_days: 30, spam_days: 7 } });
+    await show();
+    await press(banner(), ACCEPT);
+
+    expect(h.accept).not.toHaveBeenCalled();
+    expect(dialog()?.textContent).toContain("settings.family_rule_join");
+    expect(dialog()?.textContent).toContain(`${TRASH}settings.days(30))`);
+
+    await press(dialog(), "confirm");
+    expect(h.accept).toHaveBeenCalledWith("invitation-1", false, 4);
+  });
+
+  it("shows the new rule again when it changed in the meantime", async () => {
+    list({ retention_rule: { version: 4, trash_days: 30, spam_days: 7 } });
+    await show();
+    await press(cards(), ACCEPT);
+    h.accept.mockResolvedValueOnce({
+      error: "changed",
+      server_code: "FAMILY_RULE_CHANGED",
+      status: 409,
+    });
+    list({ retention_rule: { version: 5, trash_days: 14, spam_days: 7 } });
+    await press(dialog(), "confirm");
+
+    expect(h.accept).toHaveBeenCalledTimes(1);
+    expect(h.show_toast).toHaveBeenCalledWith(
+      "settings.family_rule_changed",
+      "info",
+    );
+    expect(dialog()?.textContent).toContain(`${TRASH}settings.days(14))`);
+
+    await press(dialog(), "confirm");
+    expect(h.accept).toHaveBeenLastCalledWith("invitation-1", false, 5);
+  });
+
+  it("asks again when a plan appears behind a rule that was shown", async () => {
+    const retention_rule = { version: 4, trash_days: 30, spam_days: 7 };
+
+    list({ retention_rule });
+    await show();
+    await press(cards(), ACCEPT);
+    h.accept.mockResolvedValueOnce({
+      error: "confirm",
+      server_code: "FAMILY_CONFIRMATION_REQUIRED",
+      status: 409,
+    });
+    list({
+      retention_rule,
+      needs_confirmation: true,
+      replaces_plan: { name: "Star", billing: "card" },
+    });
+    await press(dialog(), "confirm");
+
+    expect(h.accept).toHaveBeenCalledTimes(1);
+    expect(h.accept).toHaveBeenLastCalledWith("invitation-1", false, 4);
+    expect(dialog()?.textContent).toContain(
+      "settings.family_invitation_ends_card(Star)",
+    );
+
+    await press(dialog(), "confirm");
+    expect(h.accept).toHaveBeenCalledTimes(2);
+    expect(h.accept).toHaveBeenLastCalledWith("invitation-1", true, 4);
+  });
+
+  it("keeps the invitation open when the request fails", async () => {
+    list({ retention_rule: { version: 4, trash_days: 30, spam_days: 7 } });
+    await show();
+    await press(cards(), ACCEPT);
+    h.accept.mockRejectedValueOnce(new Error("offline"));
+    await press(dialog(), "confirm");
+
+    expect(h.show_toast).toHaveBeenCalledWith(
+      "settings.family_invitation_retry",
+      "error",
+    );
+    expect(button(cards(), ACCEPT)).toBeDefined();
   });
 });
