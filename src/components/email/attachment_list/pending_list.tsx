@@ -29,6 +29,7 @@ import { ImagePreviewModal } from "./preview_modal";
 import { DecryptedAttachmentInfo } from "./types";
 
 import { PdfPreviewModal } from "@/components/email/pdf_preview_modal";
+import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_should_reduce_motion } from "@/provider";
 import { download_decrypted_attachment } from "@/services/crypto/attachment_crypto";
@@ -155,7 +156,8 @@ export function PendingAttachmentList({
       e.stopPropagation();
       e.preventDefault();
     }
-    download_decrypted_attachment(file.data, file.filename, file.content_type);
+    void download_decrypted_attachment(file.data, file.filename, file.content_type)
+      .catch(() => show_toast(t("common.download_failed"), "error"));
   };
   const open = (file: PendingSendAttachment) => {
     const is_image =

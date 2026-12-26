@@ -963,7 +963,7 @@ function MobileThreadMessageContent({
               on_download={async () => {
                 if (downloading_attachment_id) return;
                 if (att.data) {
-                  download_decrypted_attachment(
+                  await download_decrypted_attachment(
                     att.data,
                     att.filename,
                     att.content_type,

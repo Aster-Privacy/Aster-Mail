@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 use std::path::{Path, PathBuf};
+use std::io::Write;
 
 use serde::Serialize;
 use tauri::Manager;
@@ -133,6 +134,49 @@ pub fn active_folder() -> Option<PathBuf> {
     saved_folder().filter(|folder| can_write(folder))
 }
 
+fn write_attachment(folder: &Path, name: &str, bytes: &[u8]) -> std::io::Result<PathBuf> {
+    let path = Path::new(name);
+    if name.is_empty() || name.starts_with('.') || name.contains(['/', '\\', ':'])
+        || path.file_name().and_then(|value| value.to_str()) != Some(name)
+        || name.chars().any(char::is_control)
+    {
+        return Err(std::io::ErrorKind::InvalidInput.into());
+    }
+    let destination = super::unique_download_path(folder, path);
+    let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&destination)?;
+    if let Err(error) = file.write_all(bytes) {
+        drop(file);
+        let _ = std::fs::remove_file(&destination);
+        return Err(error);
+    }
+    Ok(destination)
+}
+
+#[tauri::command]
+pub async fn save_mac_attachment(
+    app: tauri::AppHandle,
+    request: tauri::ipc::Request<'_>,
+) -> Result<bool, String> {
+    if !cfg!(target_os = "macos") {
+        return Ok(false);
+    }
+    let Some(folder) = active_folder() else {
+        return Ok(false);
+    };
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("invalid attachment".into());
+    };
+    let name = request.headers().get("x-aster-filename")
+        .and_then(|header| header.to_str().ok())
+        .and_then(|value| base64::Engine::decode(&base64::engine::general_purpose::STANDARD, value).ok())
+        .and_then(|value| String::from_utf8(value).ok())
+        .ok_or_else(|| "invalid attachment".to_string())?;
+    let saved = write_attachment(&folder, &name, bytes).map_err(|_| "unwritable".to_string())?;
+    super::mark_download_quarantined(&saved);
+    crate::downloads::record_finished(&app, saved);
+    Ok(true)
+}
+
 fn default_folder<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> Option<PathBuf> {
     app.path().download_dir().ok()
 }
@@ -226,6 +270,21 @@ mod tests {
             PathBuf::from(r"D:\Saved Files")
         } else {
             PathBuf::from("/home/user/Saved Files")
+        }
+    }
+
+    #[test]
+    fn saves_bytes_in_the_chosen_directory_without_overwriting() {
+        let folder = ScratchDir::new();
+        let name = "résumé.pdf";
+        let first = write_attachment(&folder.0, name, b"original").unwrap();
+        let second = write_attachment(&folder.0, name, b"replacement").unwrap();
+        assert_eq!(first, folder.0.join(name));
+        assert_eq!(second, folder.0.join("résumé (1).pdf"));
+        assert_eq!(std::fs::read(first).unwrap(), b"original");
+        assert_eq!(std::fs::read(second).unwrap(), b"replacement");
+        for invalid in ["../escape", "nested/file", "/tmp/a", ".hidden", ""] {
+            assert!(write_attachment(&folder.0, invalid, b"").is_err());
         }
     }
 

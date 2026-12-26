@@ -884,6 +884,7 @@ fn main() {
             download_folder::download_folder_status,
             download_folder::choose_download_folder,
             download_folder::reset_download_folder,
+            download_folder::save_mac_attachment,
             default_mail::take_pending_mailto,
             mail_notification::show_mail_notification,
             mail_notification::clear_mail_notifications,

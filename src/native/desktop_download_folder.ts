@@ -20,6 +20,8 @@
 //
 
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
+import { sanitize_download_filename } from "@/lib/attachment_utils";
+import { detect_platform } from "@/lib/utils";
 
 export interface DownloadFolderStatus {
   supported: boolean;
@@ -71,6 +73,22 @@ export function normalize_download_folder_status(
     default_path,
     custom_available: custom_path !== null && record["custom_available"],
   };
+}
+
+export async function save_mac_attachment(
+  bytes: ArrayBuffer,
+  filename: string,
+): Promise<boolean> {
+  if (!has_tauri_runtime() || detect_platform() !== "mac") return false;
+  if (!(await get_download_folder_status()).custom_available) return false;
+  const name = sanitize_download_filename(filename)
+    .replace(/^\.+/, "_")
+    .replace(/:/g, "_");
+  const encoded = new TextEncoder().encode(name);
+  const { invoke } = await import("@tauri-apps/api/core");
+  return invoke<boolean>("save_mac_attachment", bytes, {
+    headers: { "x-aster-filename": btoa(String.fromCharCode(...encoded)) },
+  });
 }
 
 export async function get_download_folder_status(): Promise<DownloadFolderStatus> {
