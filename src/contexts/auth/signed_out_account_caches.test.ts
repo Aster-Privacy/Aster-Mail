@@ -127,7 +127,30 @@ vi.mock("@/stores/screener_store", () => ({
   },
 }));
 
+const imported = vi.hoisted(() => ({
+  answer: true as boolean | "partial" | null,
+}));
+
+vi.mock("@/services/imported_attachment_meta", () => ({
+  imported_attachments_locked: async () => imported.answer,
+}));
+vi.mock("@/services/account_data_conversion", () => ({
+  recover_sent_mail_with_password: async () => null,
+}));
+vi.mock("@/services/sent_mail_reseal", () => ({
+  locked_after_reseal: () => 0,
+  reencrypt_all_sent_mail: async () => null,
+}));
+vi.mock("@/services/crypto/restore_inactive_keys", () => ({
+  vault_keys_need_previous_password: async () => false,
+}));
+vi.mock("@/services/crypto/vault_key_recovery", () => ({
+  recover_storage_keys_from_history: async () => null,
+}));
+
 import { clear_signed_out_account_caches } from "./signed_out_account_caches";
+
+import { imported_attachments_need_recovery } from "@/services/locked_data";
 
 describe("signing out one account clears its decrypted caches", () => {
   beforeEach(() => {
@@ -158,6 +181,18 @@ describe("signing out one account clears its decrypted caches", () => {
       "release_engines",
       "reset_screener_store",
     ]);
+  });
+
+  it("forgets the imported attachment check of the account that signed out", async () => {
+    imported.answer = true;
+    await imported_attachments_need_recovery("acct-2");
+    await imported_attachments_need_recovery("acct-3");
+    imported.answer = "partial";
+
+    await clear_signed_out_account_caches("acct-2");
+
+    expect(await imported_attachments_need_recovery("acct-2")).toBe(false);
+    expect(await imported_attachments_need_recovery("acct-3")).toBe(true);
   });
 
   it("deletes the key store entries of the account that signed out", async () => {

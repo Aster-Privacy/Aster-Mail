@@ -27,7 +27,7 @@ const h = vi.hoisted(() => ({
   wrong_password: false,
   restore_error: null as Error | null,
   restore_calls: [] as string[],
-  conversion: null as Record<string, number> | null,
+  conversion: null as Record<string, number | boolean> | null,
   conversion_calls: [] as string[],
   reseal: {
     checked: 0,
@@ -43,7 +43,7 @@ const h = vi.hoisted(() => ({
   keys_ready_calls: 0,
   refresh_calls: 0,
   locked_vault_keys: false,
-  imported_locked: false as boolean | null,
+  imported_locked: false as boolean | "partial" | null,
   imported_probes: 0,
 }));
 
@@ -260,6 +260,92 @@ describe("locked data status", () => {
 
     expect(h.imported_probes).toBe(2);
     expect(second?.locked_imported_attachments).toBe(true);
+  });
+
+  it("keeps a partial check hidden and repeats it only once it is old", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-01T10:00:00Z"));
+    h.imported_locked = "partial";
+
+    try {
+      const first = await get_locked_data_status("account-1");
+
+      await get_locked_data_status("account-1");
+
+      expect(has_locked_data(first)).toBe(false);
+      expect(h.imported_probes).toBe(1);
+
+      h.imported_locked = true;
+      vi.setSystemTime(Date.now() + IMPORTED_PROBE_TTL_MS + 1);
+
+      const later = await get_locked_data_status("account-1");
+
+      expect(h.imported_probes).toBe(2);
+      expect(has_locked_data(later)).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps a known lock through partial checks until a full check is clear", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-01T10:00:00Z"));
+
+    const check_later = async (locked: boolean | "partial") => {
+      h.imported_locked = locked;
+      vi.setSystemTime(Date.now() + IMPORTED_PROBE_TTL_MS + 1);
+
+      return (await get_locked_data_status("account-1"))
+        ?.locked_imported_attachments;
+    };
+
+    try {
+      expect(await check_later(true)).toBe(true);
+      expect(await check_later("partial")).toBe(true);
+      await get_locked_data_status("account-1");
+      expect(h.imported_probes).toBe(2);
+      expect(await check_later("partial")).toBe(true);
+      expect(await check_later(false)).toBe(false);
+      expect(await check_later("partial")).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps a known lock after a recovery that did not cover every item", async () => {
+    const locked = async () =>
+      (await get_locked_data_status("account-1"))?.locked_imported_attachments;
+
+    h.imported_locked = true;
+    expect(await locked()).toBe(true);
+    h.imported_locked = "partial";
+
+    h.reseal = { ...h.reseal, failed: 1 };
+    await recover_locked_data("account-1", "old password");
+    expect(await locked()).toBe(true);
+
+    h.conversion = summary({ converted: 1 });
+    await recover_locked_data("account-1", "old password");
+    expect(await locked()).toBe(true);
+
+    h.code_restored = { restored: 1, incomplete: 0 };
+    await recover_locked_data_with_code("account-1", "code");
+    expect(await locked()).toBe(true);
+
+    h.conversion = { ...summary({ converted: 1 }), complete: true };
+    await recover_locked_data("account-1", "old password");
+    expect(await locked()).toBe(false);
+  });
+
+  it("clears a known lock after a reseal covers every item", async () => {
+    h.imported_locked = true;
+    await get_locked_data_status("account-1");
+    h.imported_locked = "partial";
+    await recover_locked_data("account-1", "old password");
+
+    const status = await get_locked_data_status("account-1");
+
+    expect(status?.locked_imported_attachments).toBe(false);
   });
 
   it("probes again once a negative result is old", async () => {

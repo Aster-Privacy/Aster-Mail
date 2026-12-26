@@ -66,6 +66,7 @@ export interface ConversionSummary {
   skipped: number;
   unreadable: number;
   failed: number;
+  complete?: boolean;
 }
 
 export type ItemOutcome = "converted" | "skipped" | "unreadable" | "failed";
@@ -811,7 +812,7 @@ async function recover_locked(
   if (!has_remaining(status)) {
     write_locked_sent_mail(account_id, 0);
 
-    return empty_summary();
+    return { ...empty_summary(), complete: true };
   }
 
   const keys = capture_keys();
@@ -833,7 +834,7 @@ async function recover_locked(
       await record_account_data_conversion({ sent_mail_done: true });
     }
 
-    return summary;
+    return { ...summary, complete: true };
   } finally {
     zero_uint8_array(password_bytes);
     zero_uint8_array(keys.passphrase_bytes);

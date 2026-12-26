@@ -24,6 +24,7 @@ import { clear_account_scoped_caches } from "./auth_helpers";
 import { lock_all_folders } from "@/hooks/use_protected_folder";
 import { clear_handoff_grants } from "@/lib/session_handoff/session_handoff_grant";
 import { clear_escrow_miss_cache } from "@/services/crypto/message_escrow";
+import { forget_imported_attachment_probe } from "@/services/imported_probe_memory";
 import { clear_translation_cache } from "@/services/translation/translation_cache";
 import { clear_detection_cache } from "@/services/translation/language_detect";
 import { release_engines } from "@/services/translation/engine_registry";
@@ -61,6 +62,7 @@ export async function clear_signed_out_account_caches(
 
   run_clearer(() => lock_all_folders());
   run_clearer(() => clear_escrow_miss_cache());
+  run_clearer(() => forget_imported_attachment_probe(account_id));
   run_clearer(() => clear_billing_cache());
   run_clearer(() => clear_family_cache());
   run_clearer(() => clear_translation_cache());
