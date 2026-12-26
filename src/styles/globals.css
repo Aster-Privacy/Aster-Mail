@@ -8438,3 +8438,8 @@ html[data-input-modality="keyboard"]
   width: 18px !important;
   height: 18px !important;
 }
+
+[data-image-drop-target] {
+  outline: 2px dashed var(--accent-color, #3b82f6);
+  outline-offset: -2px;
+}

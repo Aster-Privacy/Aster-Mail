@@ -42,7 +42,7 @@ interface ComposeHandle {
   handle_editor_input: () => void;
   handle_editor_paste: (e: React.ClipboardEvent<HTMLDivElement>) => void;
   handle_file_select: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  handle_files_drop: (files: File[]) => Promise<void>;
+  handle_files_drop: (files: File[]) => Promise<unknown>;
 }
 
 function style_inline_image(img: HTMLImageElement) {

@@ -44,6 +44,8 @@ import { inline_image_bytes } from "@/lib/inline_image_bytes";
 import { should_place_caret_at_end } from "@/lib/editor_caret_click";
 import { get_max_total_attachments_size } from "@/services/attachment_limits";
 import { ImageResizeOverlay } from "@/components/compose/image_resize_overlay";
+import { InlineImageDropZone } from "@/components/compose/inline_image_drop_zone";
+import { begin_image_drag, can_inline_type } from "@/lib/compose_image_drag";
 
 function AttachmentRow({
   attachment,
@@ -54,8 +56,31 @@ function AttachmentRow({
 }) {
   const { t } = use_i18n();
 
+  const can_drag_inline =
+    can_inline_type(attachment.mime_type) && !!attachment.data?.byteLength;
+
+  const start_drag = (event: React.DragEvent) => {
+    const root = event.currentTarget.closest("[data-compose-root]");
+
+    if (!root) return;
+
+    event.dataTransfer.effectAllowed = "move";
+    begin_image_drag(event.dataTransfer, {
+      kind: "attachment",
+      root,
+      file: new File([attachment.data], attachment.name, {
+        type: attachment.mime_type,
+      }),
+      remove: () => on_remove(attachment.id),
+    });
+  };
+
   return (
-    <div className="flex items-center gap-2 px-2 py-1 rounded group hover:bg-[var(--aster-hover)] transition-colors select-none">
+    <div
+      className="flex items-center gap-2 px-2 py-1 rounded group hover:bg-[var(--aster-hover)] transition-colors select-none"
+      draggable={can_drag_inline}
+      onDragStart={can_drag_inline ? start_drag : undefined}
+    >
       <FileKindIcon
         content_type={attachment.mime_type}
         filename={attachment.name}
@@ -149,15 +174,21 @@ export function ComposeAttachments({
     [compose.attachments, compose.message],
   );
 
+  const drop_zone = (
+    <InlineImageDropZone add_files={compose.handle_files_drop} />
+  );
+
   if (
     compose.attachments.length === 0 &&
     !compose.is_loading_forward_attachments &&
     total_bytes === 0
   ) {
-    return null;
+    return drop_zone;
   }
 
   return (
+    <>
+    {drop_zone}
     <div
       ref={compose.attachments_scroll_ref}
       className="border-t flex-shrink-0 border-[var(--aster-floating-divider)] flex flex-col px-2 py-1.5 max-h-[140px] overflow-y-auto overscroll-contain"
@@ -186,6 +217,7 @@ export function ComposeAttachments({
       )}
       {total_bytes > 0 && <ComposeTotalSize total_bytes={total_bytes} />}
     </div>
+    </>
   );
 }
 
@@ -197,6 +229,7 @@ interface AttachmentListSimpleProps {
   add_label: string;
   message_html?: string;
   listed?: Attachment[];
+  add_files: (files: File[]) => Promise<number>;
 }
 
 export function AttachmentListSimple({
@@ -207,15 +240,20 @@ export function AttachmentListSimple({
   trigger_file_select,
   add_label,
   message_html,
+  add_files,
 }: AttachmentListSimpleProps) {
   const total_bytes = useMemo(
     () => compose_total_bytes(attachments, message_html),
     [attachments, message_html],
   );
 
-  if (attachments.length === 0 && total_bytes === 0) return null;
+  const drop_zone = <InlineImageDropZone add_files={add_files} />;
+
+  if (attachments.length === 0 && total_bytes === 0) return drop_zone;
 
   return (
+    <>
+    {drop_zone}
     <div
       ref={attachments_scroll_ref}
       className="border-t border-[var(--aster-floating-divider)] flex flex-col px-2 py-1.5 max-h-[140px] overflow-y-auto overscroll-contain"
@@ -237,6 +275,7 @@ export function AttachmentListSimple({
       </button>
       {total_bytes > 0 && <ComposeTotalSize total_bytes={total_bytes} />}
     </div>
+    </>
   );
 }
 

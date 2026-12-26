@@ -10055,8 +10055,12 @@ export interface MailTranslations {
   minimize_compose: string;
   resize_compose: string;
   resize_image: string;
-  image_width_pixels: string;
-  delete_image: string;
+  image_options: string;
+  image_size_small: string;
+  image_size_best_fit: string;
+  image_size_actual: string;
+  image_edit_alt_text: string;
+  image_alt_text_label: string;
   close_compose: string;
   enter_fullscreen: string;
   exit_fullscreen: string;
@@ -10305,6 +10309,7 @@ export interface MailTranslations {
   align_center: string;
   align_right: string;
   add_file: string;
+    drop_to_attach: string;
   attaching_original_files: string;
   compose_total_size: string;
   display_text_placeholder: string;

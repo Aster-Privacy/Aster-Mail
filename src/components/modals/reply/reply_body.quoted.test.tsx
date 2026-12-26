@@ -90,6 +90,10 @@ function build_props(overrides: Partial<ReplyBodyProps> = {}): ReplyBodyProps {
       handle_drag_over: noop,
       handle_drop: noop,
       handle_paste: noop,
+      image_selection: {
+        subscribe: () => noop,
+        get_snapshot: () => null,
+      },
       insert_html: noop,
     },
     can_send: false,

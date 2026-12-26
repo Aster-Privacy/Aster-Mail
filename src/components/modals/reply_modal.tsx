@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { is_compose_image_drag } from "@/lib/compose_image_drag";
 import type { DraftContent, DraftType } from "@/services/api/multi_drafts";
 
 import { motion, AnimatePresence } from "framer-motion";
@@ -181,6 +182,7 @@ export function ReplyModal({
             onDrop={(e) => {
               e.preventDefault();
               e.stopPropagation();
+              if (is_compose_image_drag(e.dataTransfer)) return;
               const files = Array.from(e.dataTransfer?.files || []);
 
               if (files.length > 0) {
@@ -283,6 +285,7 @@ export function ReplyModal({
               quote_unavailable={modal.quote_unavailable}
               quote_withheld={modal.quote_withheld}
               reduce_motion={modal.reduce_motion}
+              handle_files_drop={modal.handle_files_drop}
               remove_attachment={modal.remove_attachment}
               scheduled_time={modal.scheduled_time}
               selected_sender={modal.selected_sender}

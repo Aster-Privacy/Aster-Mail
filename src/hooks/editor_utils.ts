@@ -18,7 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { ImageResizeHandle } from "@/lib/compose_image_size";
+import type {
+  ImageResizeHandle,
+  ImageSizePreset,
+} from "@/lib/compose_image_size";
 
 export type HeadingLevel = "p" | "h1" | "h2" | "h3";
 export type TextAlignment = "left" | "center" | "right" | "justify";
@@ -697,6 +700,18 @@ export interface UseEditorOptions {
 export interface ImageResizeState {
   image: HTMLImageElement | null;
   rect: DOMRect | null;
+  preview?: ImageResizePreview | null;
+}
+
+export interface ImageResizePreview {
+  handle: ImageResizeHandle;
+  width: number;
+  height: number;
+}
+
+export interface ImageSelectionStore {
+  subscribe: (listener: () => void) => () => void;
+  get_snapshot: () => ImageResizeState;
 }
 
 export interface UseEditorReturn {
@@ -742,7 +757,7 @@ export interface UseEditorReturn {
   focus: () => void;
   is_mac: boolean;
 
-  selected_image: ImageResizeState;
+  image_selection: ImageSelectionStore;
   deselect_image: () => void;
   start_image_resize: (
     e: React.PointerEvent,
@@ -750,4 +765,6 @@ export interface UseEditorReturn {
   ) => void;
   delete_selected_image: () => void;
   set_image_width: (width: number) => void;
+  set_image_preset: (preset: ImageSizePreset) => void;
+  set_image_alt: (alt: string) => void;
 }
