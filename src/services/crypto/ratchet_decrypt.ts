@@ -173,7 +173,11 @@ import { sync_ratchet_to_server } from "./ratchet_sync";
 import { adopt_refreshed_vault, fetch_refreshed_vault } from "./vault_refresh";
 import { recover_ratchet_keys_from_history } from "./vault_key_recovery";
 import { is_authenticated_ratchet_enforced } from "./crypto_enforcement_policy";
-import { check_required_commitment } from "./ratchet_key_commitment";
+import {
+  check_commitment_by_key_age,
+  is_shown_unverified_without_commitment,
+  lacks_commitment,
+} from "./ratchet_commitment_age";
 import { is_transient_decrypt_error } from "./decrypt_readiness";
 import {
   standing_confirms,
@@ -468,6 +472,7 @@ async function settle_cached_plaintext(
   sent_at?: number,
 ): Promise<RatchetDecryptAttempt> {
   const claim = await owner_claim_standing(data, sender_email);
+  const uncommitted = is_shown_unverified_without_commitment(data);
 
   if (
     claim === "refused" ||
@@ -501,7 +506,7 @@ async function settle_cached_plaintext(
           opening?.server_sent_at,
         );
 
-  if (standing !== "clean") {
+  if (standing !== "clean" || uncommitted) {
     if (standing === "downgraded") {
       await mark_cached_downgraded(dedupe_key, binding);
       mark_downgraded_plaintext(plaintext, dedupe_key);
@@ -648,7 +653,14 @@ async function attempt_ratchet_decrypt(
       decrypt_error = new SkipLimitError();
     } else if (data) {
       try {
-        check_required_commitment(data);
+        await check_commitment_by_key_age(data, sender_email, [
+          envelope.sender_identity_key,
+          is_shown_unverified_without_commitment(data)
+            ? ((
+                await load_ratchet_state(conversation_id).catch(() => null)
+              )?.get_remote_identity_key() ?? null)
+            : null,
+        ]);
         decrypted = await decrypt_ratchet_for_recipient(
           our_email,
           account_email,
@@ -779,7 +791,9 @@ async function attempt_ratchet_decrypt(
         );
       const downgraded = standing === "downgraded";
       const proven = !lane_plaintext && continuity === "known";
+      const uncommitted = is_shown_unverified_without_commitment(data);
       const unconfirmed_sender =
+        uncommitted ||
         standing !== "clean" ||
         decrypted.unsettled === true ||
         directory_unconfirmed ||
@@ -828,7 +842,7 @@ async function attempt_ratchet_decrypt(
 
       record_message_sender_identity(
         message_id ?? dedupe_key ?? "",
-        shown_status,
+        uncommitted ? "unverified" : shown_status,
       );
 
       if (dedupe_key && unauthenticated) {
@@ -923,7 +937,10 @@ async function attempt_ratchet_decrypt(
           return { plaintext: escrowed.plaintext, error: null };
         }
 
-        if (escrowed_standing !== "clean") {
+        if (
+          escrowed_standing !== "clean" ||
+          is_shown_unverified_without_commitment(data)
+        ) {
           if (escrowed_standing === "downgraded") {
             await mark_cached_downgraded(dedupe_key, binding);
             mark_downgraded_plaintext(escrowed.plaintext, dedupe_key);
@@ -1220,11 +1237,13 @@ async function try_recovery_lane(
           ciphertext: data.ciphertext,
           nonce: data.nonce,
           kc: data.kc,
+          uncommitted_allowed: lacks_commitment(data),
         },
         message_key,
       ),
       binding: opened.binding,
-      committed: data.kc !== undefined && data.kc !== null,
+      committed: !lacks_commitment(data),
+      uncommitted_allowed: lacks_commitment(data),
       opened_with: opened.opened_with,
       conversation_id,
       snonce: opened.binding === "none" ? "" : (data.recovery?.snonce ?? ""),
@@ -1644,6 +1663,7 @@ async function open_ratchet_for_recipient(
     ciphertext: data.ciphertext,
     nonce: data.nonce,
     kc: data.kc,
+    uncommitted_allowed: lacks_commitment(data),
   };
 
   const loaded_ratchet = await load_ratchet_state(conversation_id).catch(

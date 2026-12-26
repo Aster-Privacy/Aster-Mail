@@ -20,7 +20,7 @@
 //
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 interface DirectoryEntry {
   bundle: Record<string, unknown>;
@@ -31,6 +31,7 @@ const h = vi.hoisted(() => ({
   vault: null as unknown,
   directory: new Map<string, unknown>(),
   history_complete: true,
+  first_published: "2026-09-04T00:00:00Z",
   store: new Map<string, unknown>(),
   cache: new Map<
     string,
@@ -227,7 +228,7 @@ vi.mock("@/services/api/client", () => ({
             user_id: who,
             entries: entry.history.map((key) => ({
               kem_identity_key: key,
-              first_published_at: "2026-09-04T00:00:00Z",
+              first_published_at: h.first_published,
               last_published_at: "2026-09-04T00:00:00Z",
             })),
             history_complete: h.history_complete,
@@ -438,6 +439,7 @@ describe("sender trust for ratchet mail", () => {
     h.vault = null;
     h.directory.clear();
     h.history_complete = true;
+    h.first_published = "2026-09-04T00:00:00Z";
     h.binding = "verified";
     h.owner_key = null;
     h.owner_pin = null;
@@ -551,6 +553,104 @@ describe("sender trust for ratchet mail", () => {
         parse_ratchet_envelope(envelope)!.recipients[RECIPIENT].x3dh_v,
     };
   }
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  async function receive_first(
+    first_published: string,
+    { required = true, committed = false } = {},
+  ) {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault);
+    publish("davidw", sender_vault);
+    h.first_published = first_published;
+    restore(new Map());
+
+    const envelope = JSON.parse(await send("first", sender_vault));
+    const data = envelope.recipients[RECIPIENT];
+
+    expect(typeof data.kc).toBe("string");
+    if (!committed) delete data.kc;
+
+    restore(new Map());
+    if (required) vi.stubEnv("VITE_REQUIRE_RATCHET_KEY_COMMITMENT", "1");
+    await confirm_sender(receiver_vault, sender_vault);
+
+    const open = () => receive(JSON.stringify(envelope), receiver_vault, "m1");
+
+    return { open, plaintext: await open() };
+  }
+
+  it.each(["2027-01-15T00:00:00Z", "2027-03-01T12:00:00+00:00"])(
+    "refuses a message without a commitment from a key published at %s",
+    async (first_published) => {
+      await expect(receive_first(first_published)).rejects.toThrow(
+        "Ratchet key commitment mismatch",
+      );
+    },
+  );
+
+  it.each(["2027-01-14T23:59:59.999999Z", "2026-09-04T00:00:00Z", "soon", ""])(
+    "shows a message without a commitment as unverified for a key published at '%s'",
+    async (first_published) => {
+      const { open, plaintext } = await receive_first(first_published);
+
+      expect(plaintext).toBe("first");
+      expect(get_message_sender_identity("m1")).toBe("unverified");
+      expect(is_trusted_ratchet_plaintext("first")).toBe(false);
+
+      expect(await open()).toBe("first");
+      expect(get_message_sender_identity("m1")).toBe("unverified");
+      expect(is_trusted_ratchet_plaintext("first")).toBe(false);
+    },
+  );
+
+  it("treats a sender key missing from the history as unverified", async () => {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault);
+    publish("davidw", sender_vault);
+    (h.directory.get("davidw") as DirectoryEntry).history = [];
+    restore(new Map());
+
+    const envelope = JSON.parse(await send("first", sender_vault));
+
+    delete envelope.recipients[RECIPIENT].kc;
+    restore(new Map());
+    vi.stubEnv("VITE_REQUIRE_RATCHET_KEY_COMMITMENT", "1");
+
+    expect(await receive(JSON.stringify(envelope), receiver_vault, "m1")).toBe(
+      "first",
+    );
+    expect(get_message_sender_identity("m1")).toBe("unverified");
+  });
+
+  it("verifies a committed message from a key published after the cutoff", async () => {
+    const { plaintext } = await receive_first("2027-03-01T00:00:00Z", {
+      committed: true,
+    });
+
+    expect(plaintext).toBe("first");
+    expect(get_message_sender_identity("m1")).toBe("verified");
+  });
+
+  it.each(["2027-03-01T00:00:00Z", "2026-09-04T00:00:00Z", "soon"])(
+    "ignores the key date while commitments are optional (%s)",
+    async (first_published) => {
+      const { plaintext } = await receive_first(first_published, {
+        required: false,
+      });
+
+      expect(plaintext).toBe("first");
+      expect(get_message_sender_identity("m1")).toBe("verified");
+      expect(is_trusted_ratchet_plaintext("first")).toBe(true);
+    },
+  );
 
   it("shows a first contact as a new sender without trusting it", async () => {
     const { first_status, first_trusted } = await establish();
