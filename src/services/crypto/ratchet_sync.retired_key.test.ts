@@ -511,7 +511,9 @@ describe("synced ratchet state sealed under a retired key", () => {
     const key = await device_key();
     const ratchet = local_ratchet(id);
     const server = serve_row(id, (await retired_seals(id)).derived);
-    const store_row = mock_put.getMockImplementation();
+    const store_row = mock_put.getMockImplementation() as
+      | ((...args: unknown[]) => unknown)
+      | undefined;
     let release: () => void = () => undefined;
     const upload_allowed = new Promise<void>((resolve) => {
       release = resolve;
