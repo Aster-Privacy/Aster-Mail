@@ -640,6 +640,8 @@ function has_unresolved_reactions(messages: DecryptedThreadMessage[]): boolean {
   );
 }
 
+const THREAD_PARTIAL_REPORT_MS = 600;
+
 export interface ThreadDecryptProgress {
   messages: DecryptedThreadMessage[];
   pending: number;
@@ -691,21 +693,27 @@ export function report_thread_progress<T extends DecryptedThreadMessage>(
   if (!on_partial || decrypts.length < 2) return Promise.all(decrypts);
 
   const settled: T[] = [];
+  let report_timer: ReturnType<typeof setTimeout> | undefined;
+
+  const report_settled = () => {
+    report_timer = undefined;
+    const pending = decrypts.length - settled.length;
+
+    if (pending > 0) {
+      on_partial({ messages: visible_in_order([...settled]), pending });
+    }
+  };
 
   return Promise.all(
     decrypts.map((decrypt) =>
       decrypt.then((result) => {
         settled.push(result);
-        const pending = decrypts.length - settled.length;
-
-        if (pending > 0) {
-          on_partial({ messages: visible_in_order([...settled]), pending });
-        }
+        report_timer ??= setTimeout(report_settled, THREAD_PARTIAL_REPORT_MS);
 
         return result;
       }),
     ),
-  );
+  ).finally(() => clearTimeout(report_timer));
 }
 
 export async function fetch_and_decrypt_thread_messages(
