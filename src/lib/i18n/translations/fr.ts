@@ -13322,6 +13322,8 @@ export const fr = {
       "Impossible de trouver la clé d'appareil nécessaire pour lire ce stockage. Pour associer à nouveau cet appareil, déconnectez-vous, puis reconnectez-vous. Vos données sur le serveur sont inchangées.",
     wrong_folder_password:
       "Mot de passe du dossier incorrect. Réessayez. Le dossier reste verrouillé.",
+    folder_password_wait:
+      "Trop de tentatives de saisie du mot de passe du dossier. Attendez {{time}}, puis réessayez.",
     wrong_external_account_password:
       "Le mot de passe de votre compte externe ne correspond pas. Vérifiez-le dans les Paramètres, puis réessayez. Votre connexion enregistrée est inchangée.",
     decrypt_wrong_key:

@@ -778,6 +778,7 @@ describe("repeated deliveries of one message", () => {
       {
         sender: SENDER,
         conversation_id: await derive_conversation_id(RECIPIENT, SENDER),
+        owner_id: "user-1",
       },
     );
   }

@@ -148,7 +148,11 @@ import {
 import { array_to_base64 } from "./base64";
 
 const REFUSAL_FLAG = "VITE_REFUSE_UNBOUND_STORED_DATA";
-const ALICE = { sender: "alice@astermail.org", conversation_id: "conv-a" };
+const ALICE = {
+  sender: "alice@astermail.org",
+  conversation_id: "conv-a",
+  owner_id: "acct-a",
+};
 const KEY_A = "mail-a:BA==:1";
 const KEY_B = "mail-b:BA==:1";
 
@@ -476,21 +480,28 @@ describe("a sender-bound copy that fails to open is final", () => {
     history.owner = "acct-limited";
     history.fail_write = true;
     escrow_switch.durable = true;
+    const limited = { ...ALICE, owner_id: history.owner };
+
     await expect(
-      upload_to_escrow(KEY_B, "new body", ALICE),
+      upload_to_escrow(KEY_B, "new body", limited),
     ).rejects.toBeInstanceOf(EscrowUnavailableError);
 
     history.fail_write = false;
     served.set(KEY_B, await seal(KEY_B, "old body", escrow_aad_v2(KEY_B)));
     expect(await fetch_from_escrow(KEY_B, ALICE)).toBeNull();
     expect(requested).not.toContain(KEY_B);
-    expect(await upload_to_escrow(KEY_B, "new body", ALICE)).toBe(true);
+    expect(await upload_to_escrow(KEY_B, "new body", limited)).toBe(true);
   });
 
   it("keeps the copy history across a restart", async () => {
     history.owner = "acct-restart";
     escrow_switch.durable = true;
-    expect(await upload_to_escrow(KEY_B, "current body", ALICE)).toBe(true);
+    expect(
+      await upload_to_escrow(KEY_B, "current body", {
+        ...ALICE,
+        owner_id: history.owner,
+      }),
+    ).toBe(true);
     vi.resetModules();
     const reopened = await import("./message_escrow");
 

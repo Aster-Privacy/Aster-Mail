@@ -22,6 +22,7 @@ import { encrypted_delete_where } from "./encrypted_storage";
 import { is_undecided_opening } from "./opening_claims";
 import {
   get_derived_encryption_key,
+  get_vault_owner_id,
   has_vault_in_memory,
 } from "./memory_key_store";
 import {
@@ -135,9 +136,12 @@ export interface PlaintextBinding {
   conversation_id: string;
   delivery?: string;
   position?: string;
+  owner_id: string | null;
 }
 
-function normalize_binding(binding: PlaintextBinding): PlaintextBinding {
+function normalize_binding(
+  binding: PlaintextBinding,
+): Pick<PlaintextBinding, "sender" | "conversation_id"> {
   return {
     sender: binding.sender.trim().toLowerCase(),
     conversation_id: binding.conversation_id,
@@ -501,7 +505,11 @@ export async function get_authenticated_ratchet_plaintext(
 
   return get_cached_ratchet_plaintext(
     message_id,
-    { sender: binding.sender, conversation_id: binding.conversation_id },
+    {
+      sender: binding.sender,
+      conversation_id: binding.conversation_id,
+      owner_id: binding.owner_id,
+    },
     { skip_unverified: true },
   );
 }
@@ -655,7 +663,9 @@ export async function set_cached_ratchet_plaintext(
       ? { ...opening, undecided: true }
       : opening;
 
-    if (!scope) return;
+    if (!scope || (binding && binding.owner_id !== get_vault_owner_id())) {
+      return;
+    }
 
     const seen =
       unauthenticated || !binding

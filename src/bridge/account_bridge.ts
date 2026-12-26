@@ -100,6 +100,7 @@ type bridge_error =
   | "session"
   | "code_not_found"
   | "device_update_required"
+  | "step_up_required"
   | "fingerprint_mismatch"
   | "declined"
   | "busy"
@@ -342,6 +343,14 @@ async function post_with_token<T>(
         return { error: "device_update_required" };
       }
     }
+    if (response.status === 403) {
+      const failure = await response.json().catch(() => null);
+
+      if (failure?.code === "STEP_UP_REQUIRED") {
+        return { error: "step_up_required" };
+      }
+    }
+
     return { error: error_from_status(response.status) };
   }
 
@@ -382,6 +391,10 @@ const current_session_client: link_client = {
   },
   confirm: async (code, envelope) => {
     const result = await confirm_device_code(code, envelope);
+
+    if (result.server_code === "STEP_UP_REQUIRED") {
+      return { error: "step_up_required" };
+    }
 
     return result.error
       ? { error: result.server_code === "DEVICE_UPDATE_REQUIRED" ? "device_update_required" : error_from_api_code(result.code) }
@@ -591,6 +604,12 @@ async function link_with_user_fingerprint(
 
   const confirmed = await client.confirm(code, base64url_encode(envelope));
 
+  if (confirmed.error === "step_up_required") {
+    save_link_attempts({
+      ...link_state,
+      failed: Math.max(0, link_state.failed - 1),
+    });
+  }
   if (confirmed.error) return { ok: false, error: confirmed.error };
 
   save_link_attempts({

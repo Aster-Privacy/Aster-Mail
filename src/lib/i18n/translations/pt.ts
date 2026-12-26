@@ -13296,6 +13296,8 @@ export const pt = {
       "Não foi possível encontrar a chave do dispositivo necessária para ler este armazenamento. Para associar novamente este dispositivo, termine sessão e volte a iniciá-la. Os seus dados no servidor permanecem inalterados.",
     wrong_folder_password:
       "Palavra-passe da pasta incorreta. Tente novamente. A pasta continua bloqueada.",
+    folder_password_wait:
+      "Demasiadas tentativas de palavra-passe da pasta. Aguarde {{time}} e tente novamente.",
     wrong_external_account_password:
       "A palavra-passe da sua conta externa não correspondeu. Verifique-a nas Definições e tente novamente. A sua ligação guardada permanece inalterada.",
     decrypt_wrong_key:

@@ -53,6 +53,12 @@ function lock_manager(): LockManagerLike | null {
   return is_lock_manager(locks) ? locks : null;
 }
 
+function is_lock_unusable(caught: unknown): boolean {
+  const name = (caught as { name?: unknown } | null | undefined)?.name;
+
+  return name === "NotSupportedError" || name === "SecurityError";
+}
+
 export async function with_cross_tab_lock<T>(
   conversation_id: string,
   task: () => Promise<T>,
@@ -79,7 +85,9 @@ export async function with_cross_tab_lock<T>(
     )) as T;
   } catch (caught) {
     if (started) throw caught;
-    if (controller.signal.aborted) throw new CrossTabLockTimeoutError();
+    if (controller.signal.aborted || !is_lock_unusable(caught)) {
+      throw new CrossTabLockTimeoutError();
+    }
 
     return task();
   } finally {

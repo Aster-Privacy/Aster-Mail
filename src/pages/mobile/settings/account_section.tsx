@@ -865,6 +865,7 @@ export function AccountSection({
       />
 
       <StepUpModal
+        allow_security_key
         confirm_label={
           step_up_mode === "remove" ? t("common.remove") : t("common.save")
         }

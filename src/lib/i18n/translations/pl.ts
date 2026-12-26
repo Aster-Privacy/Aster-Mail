@@ -13377,6 +13377,8 @@ export const pl = {
       "Nie udało się znaleźć klucza urządzenia potrzebnego do odczytu tej pamięci. Aby ponownie powiązać to urządzenie, wyloguj się i zaloguj ponownie. Twoje dane na serwerze pozostają bez zmian.",
     wrong_folder_password:
       "Nieprawidłowe hasło folderu. Spróbuj ponownie. Folder pozostaje zablokowany.",
+    folder_password_wait:
+      "Zbyt wiele prób podania hasła folderu. Odczekaj {{time}} i spróbuj ponownie.",
     wrong_external_account_password:
       "Hasło do konta zewnętrznego nie pasuje. Sprawdź je w Ustawieniach i spróbuj ponownie. Zapisane połączenie pozostaje bez zmian.",
     decrypt_wrong_key:

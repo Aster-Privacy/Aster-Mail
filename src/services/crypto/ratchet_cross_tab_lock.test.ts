@@ -128,6 +128,38 @@ describe("cross tab ratchet lock", () => {
     expect(await with_cross_tab_lock("conv", async () => "ran")).toBe("ran");
   });
 
+  it.each([
+    new DOMException("unsupported", "NotSupportedError"),
+    new DOMException("denied", "SecurityError"),
+    Object.assign(new Error("denied"), { name: "SecurityError" }),
+  ])("runs the task once when locks cannot be used: %s", async (failure) => {
+    install_locks(async () => {
+      throw failure;
+    });
+    const task = vi.fn(async () => "ran");
+
+    expect(await with_cross_tab_lock("conv", task)).toBe("ran");
+    expect(task).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    new Error("request failed"),
+    new DOMException("inactive", "InvalidStateError"),
+  ])("never runs the task when the request fails: %s", async (failure) => {
+    install_locks(async () => {
+      throw failure;
+    });
+    const task = vi.fn(async () => "ran");
+
+    const caught = await with_cross_tab_lock("conv", task).catch(
+      (error: unknown) => error,
+    );
+
+    expect(caught).toBeInstanceOf(CrossTabLockTimeoutError);
+    expect(is_transient_decrypt_error(caught)).toBe(true);
+    expect(task).not.toHaveBeenCalled();
+  });
+
   function held_lock(): void {
     install_locks(
       (_name, options) =>

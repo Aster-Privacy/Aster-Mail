@@ -44,7 +44,7 @@ const unsealed_entries = new Set<string>();
 
 const sealed_items = new Set<string>();
 
-const kept_lists = new Set<string>();
+const list_sources = new Map<string, Set<string>>();
 
 const opened_without_list = new Set<string>();
 
@@ -91,7 +91,7 @@ const evict_item = (mail_item_id: string): void => {
   item_seqs.delete(mail_item_id);
   listed_items.delete(mail_item_id);
   sealed_items.delete(mail_item_id);
-  kept_lists.delete(mail_item_id);
+  list_sources.delete(mail_item_id);
   item_fingerprints.delete(mail_item_id);
   pending_envelopes.delete(mail_item_id);
   mark_item_changed(mail_item_id);
@@ -211,7 +211,7 @@ const reset_item = (mail_item_id: string): void => {
   item_seqs.delete(mail_item_id);
   listed_items.delete(mail_item_id);
   sealed_items.delete(mail_item_id);
-  kept_lists.delete(mail_item_id);
+  list_sources.delete(mail_item_id);
   mark_item_changed(mail_item_id);
 };
 
@@ -219,7 +219,7 @@ const drop_sealed_entries = (mail_item_id: string): void => {
   const seqs = item_seqs.get(mail_item_id);
   let changed = sealed_items.delete(mail_item_id);
 
-  kept_lists.delete(mail_item_id);
+  list_sources.delete(mail_item_id);
 
   for (const seq of seqs ?? []) {
     const key = registry_key(mail_item_id, seq);
@@ -483,9 +483,25 @@ const holds_same_manifest = (
   );
 };
 
+const add_list_source = (
+  mail_item_id: string,
+  source: string | undefined,
+): void => {
+  if (source === undefined) return;
+
+  const sources = list_sources.get(mail_item_id) ?? new Set<string>();
+
+  if (sources.has(source)) return;
+
+  sources.add(source);
+  list_sources.set(mail_item_id, sources);
+  mark_item_changed(mail_item_id);
+};
+
 export const register_sealed_attachment_manifest = (
   mail_item_id: string | undefined,
   manifest: unknown,
+  source?: string,
 ): boolean => {
   if (!mail_item_id) return false;
 
@@ -500,8 +516,11 @@ export const register_sealed_attachment_manifest = (
 
   pending_envelopes.delete(mail_item_id);
 
-  if (kept_lists.delete(mail_item_id)) mark_item_changed(mail_item_id);
-  if (holds_same_manifest(mail_item_id, entries)) return true;
+  if (holds_same_manifest(mail_item_id, entries)) {
+    add_list_source(mail_item_id, source);
+
+    return true;
+  }
 
   reset_item(mail_item_id);
 
@@ -521,6 +540,7 @@ export const register_sealed_attachment_manifest = (
   opened_without_list.delete(mail_item_id);
   sealed_items.add(mail_item_id);
   listed_items.add(mail_item_id);
+  add_list_source(mail_item_id, source);
 
   return true;
 };
@@ -528,22 +548,17 @@ export const register_sealed_attachment_manifest = (
 export const settle_attachment_manifest = (
   mail_item_id: string | undefined,
   manifest: unknown,
-  is_opened: boolean = true,
+  source?: string,
 ): boolean => {
   if (
     mail_item_id &&
     sealed_items.has(mail_item_id) &&
     read_sealed_manifest(manifest) === null
   ) {
-    if (is_opened && !kept_lists.has(mail_item_id)) {
-      kept_lists.add(mail_item_id);
-      mark_item_changed(mail_item_id);
-    }
-
     return false;
   }
 
-  return register_sealed_attachment_manifest(mail_item_id, manifest);
+  return register_sealed_attachment_manifest(mail_item_id, manifest, source);
 };
 
 export const note_opened_without_attachment_list = (
@@ -578,8 +593,13 @@ export const is_opened_without_attachment_list = (
 export const has_sealed_attachment_manifest = (mail_item_id: string): boolean =>
   sealed_items.has(mail_item_id);
 
-export const is_attachment_list_kept = (mail_item_id: string): boolean =>
-  kept_lists.has(mail_item_id);
+export const is_list_of_envelope = (
+  mail_item_id: string,
+  source: string | undefined,
+): boolean =>
+  source !== undefined &&
+  sealed_items.has(mail_item_id) &&
+  list_sources.get(mail_item_id)?.has(source) === true;
 
 export const get_attachment_entry = (
   mail_item_id: string,
@@ -615,7 +635,7 @@ export const clear_attachment_keys = (): void => {
   item_seqs.clear();
   listed_items.clear();
   sealed_items.clear();
-  kept_lists.clear();
+  list_sources.clear();
   opened_without_list.clear();
   item_versions.clear();
   item_fingerprints.clear();

@@ -11582,6 +11582,7 @@ export interface ErrorTranslations {
   vault_version_drift: string;
   vault_missing_key: string;
   wrong_folder_password: string;
+  folder_password_wait: string;
   wrong_external_account_password: string;
   decrypt_wrong_key: string;
   decrypt_corrupt_ciphertext: string;

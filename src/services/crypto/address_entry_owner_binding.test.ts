@@ -27,14 +27,27 @@ const h = vi.hoisted(() => ({
   pin_checks: [] as string[],
   pin_identities: [] as Array<string | undefined>,
   pin_commits: [] as Array<boolean | undefined>,
+  previous_keys: [] as string[],
+  other_pin_keys: new Set<string>(),
+  account: null as Record<string, unknown> | null,
+  settled_miss: false,
 }));
 
 vi.mock("@/services/api/keys", () => ({
   get_recipient_public_key: vi.fn(async (_username: string, email: string) =>
     h.public_keys.has(email)
-      ? { data: { public_key: h.public_keys.get(email) } }
-      : { error: "not found" },
+      ? {
+          data: {
+            public_key: h.public_keys.get(email),
+            previous_public_keys: h.previous_keys,
+          },
+        }
+      : { error: "not found", ...(h.settled_miss ? { status: 404 } : {}) },
   ),
+}));
+
+vi.mock("@/services/crypto/ratchet_prekey_bundle", () => ({
+  fetch_ratchet_identity: vi.fn(async () => h.account),
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -49,7 +62,7 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   check_owner_key_pin: vi.fn(
     async (
       pin_id: string,
-      _owner_key: string,
+      owner_key: string,
       identity_key?: string,
       commit?: boolean,
     ) => {
@@ -57,17 +70,20 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
       h.pin_identities.push(identity_key);
       h.pin_commits.push(commit);
 
-      return "first" as const;
+      return h.other_pin_keys.has(owner_key) ? "changed" : "first";
     },
   ),
 }));
 
 import {
   address_owner_binding_text,
+  entry_owner_standing,
   is_entry_signed_by_owner,
+  owned_entry_keys,
   sign_entry_owner,
   verify_entry_owner,
 } from "@/services/crypto/address_entry_owner_binding";
+import { sign_ratchet_prekey_bundle } from "@/services/crypto/key_manager_pgp_signing";
 
 const ADDRESS = "shop@astermail.org";
 
@@ -107,6 +123,10 @@ describe("address entry owner binding", () => {
     h.pin_checks.length = 0;
     h.pin_identities.length = 0;
     h.pin_commits.length = 0;
+    h.previous_keys = [];
+    h.other_pin_keys.clear();
+    h.account = null;
+    h.settled_miss = false;
   });
 
   it("signs a fixed text over the entry keys", () => {
@@ -208,5 +228,173 @@ describe("address entry owner binding", () => {
       await is_entry_signed_by_owner(ADDRESS, ENTRY, owner.publicKey),
     ).toBe(false);
     expect(h.pin_checks).toEqual([]);
+  });
+
+  describe("matched with the account bundle", () => {
+    type Pair = { privateKey: string; publicKey: string };
+
+    const ACCOUNT_IDENTITY = b64(5, 65);
+    const ACCOUNT_PREKEY = b64(6, 65);
+    const OLD_KEY = b64(7, 65);
+    const LATER = "2026-12-01T00:00:00Z";
+    const LISTED = [ENTRY.kem_identity_key, OLD_KEY].map((key) => ({
+      kem_identity_key: key,
+      first_published_at: LATER,
+      last_published_at: LATER,
+    }));
+
+    async function sign_entry(signer: Pair) {
+      return {
+        ...ENTRY,
+        owner_signature: await sign_entry_owner(
+          { identity_key: signer.privateKey } as EncryptedVault,
+          ENTRY,
+        ),
+      };
+    }
+
+    async function serve_bundle(signer: Pair): Promise<void> {
+      h.account = {
+        kem_identity_key: ACCOUNT_IDENTITY,
+        signed_prekey: ACCOUNT_PREKEY,
+        signed_prekey_signature: await sign_ratchet_prekey_bundle(
+          signer.privateKey,
+          "binding passphrase",
+          ACCOUNT_IDENTITY,
+          ACCOUNT_PREKEY,
+        ),
+      };
+    }
+
+    beforeEach(async () => {
+      h.public_keys.set(ADDRESS, owner.publicKey);
+      await serve_bundle(owner);
+    });
+
+    it("is bound when one key signs the entry and the account bundle", async () => {
+      expect(
+        await entry_owner_standing(ADDRESS, "shop", await sign_entry(owner)),
+      ).toBe("bound");
+      expect(h.pin_commits).toEqual([false]);
+    });
+
+    it("is unbound without a signature or with one by an unlisted key", async () => {
+      expect(await entry_owner_standing(ADDRESS, "shop", ENTRY)).toBe(
+        "unbound",
+      );
+      expect(
+        await entry_owner_standing(ADDRESS, "shop", await sign_entry(other)),
+      ).toBe("unbound");
+    });
+
+    it("is unbound when another key signs the account bundle", async () => {
+      await serve_bundle(other);
+
+      expect(
+        await entry_owner_standing(ADDRESS, "shop", await sign_entry(owner)),
+      ).toBe("unbound");
+    });
+
+    it("is unbound while only the entry is still signed by the previous key", async () => {
+      h.public_keys.set(ADDRESS, other.publicKey);
+      h.previous_keys = [owner.publicKey];
+      await serve_bundle(other);
+
+      expect(
+        await entry_owner_standing(ADDRESS, "shop", await sign_entry(owner)),
+      ).toBe("unbound");
+    });
+
+    it("is bound while the previous key still signs the entry and the bundle", async () => {
+      h.public_keys.set(ADDRESS, other.publicKey);
+      h.previous_keys = [owner.publicKey];
+
+      expect(
+        await entry_owner_standing(ADDRESS, "shop", await sign_entry(owner)),
+      ).toBe("bound");
+    });
+
+    it("is unbound, not replaced, when the saved key is the new one of a rotation", async () => {
+      h.public_keys.set(ADDRESS, other.publicKey);
+      h.previous_keys = [owner.publicKey];
+      h.other_pin_keys.add(owner.publicKey);
+
+      expect(
+        await entry_owner_standing(ADDRESS, "shop", await sign_entry(owner)),
+      ).toBe("unbound");
+    });
+
+    it("is replaced when the saved key is another one", async () => {
+      h.other_pin_keys.add(owner.publicKey);
+
+      const entry = await sign_entry(owner);
+
+      expect(await entry_owner_standing(ADDRESS, "shop", entry)).toBe(
+        "replaced",
+      );
+      expect(
+        await owned_entry_keys(ADDRESS, "shop", entry, [], LISTED),
+      ).toEqual({
+        current: ENTRY.kem_identity_key,
+        entries: LISTED.map((item) => ({
+          ...item,
+          kem_identity_key: ENTRY.kem_identity_key,
+        })),
+        unproven: [OLD_KEY],
+      });
+    });
+
+    it("reports a failed key lookup instead of calling the entry unbound", async () => {
+      const entry = await sign_entry(owner);
+
+      h.public_keys.clear();
+      await expect(
+        entry_owner_standing(ADDRESS, "shop", entry),
+      ).rejects.toThrow();
+
+      h.settled_miss = true;
+      expect(await entry_owner_standing(ADDRESS, "shop", entry)).toBe(
+        "unbound",
+      );
+    });
+
+    it("counts an old entry key only when the bound entry endorses it", async () => {
+      const entry = await sign_entry(owner);
+      const endorsed = await owned_entry_keys(
+        ADDRESS,
+        "shop",
+        entry,
+        [OLD_KEY],
+        LISTED,
+      );
+      const unendorsed = await owned_entry_keys(
+        ADDRESS,
+        "shop",
+        entry,
+        [],
+        LISTED,
+      );
+
+      expect(endorsed).toEqual({
+        current: ENTRY.kem_identity_key,
+        entries: LISTED,
+        unproven: [],
+      });
+      expect(unendorsed.current).toBe(ENTRY.kem_identity_key);
+      expect(
+        unendorsed.entries.map((item) => item.kem_identity_key),
+      ).not.toContain(OLD_KEY);
+      expect(unendorsed.unproven).toEqual([OLD_KEY]);
+    });
+
+    it("lists no known keys for an unbound entry", async () => {
+      expect(
+        await owned_entry_keys(ADDRESS, "shop", ENTRY, [OLD_KEY], LISTED),
+      ).toEqual({
+        current: null,
+        entries: [],
+        unproven: [ENTRY.kem_identity_key, ENTRY.kem_identity_key, OLD_KEY],
+      });
+    });
   });
 });

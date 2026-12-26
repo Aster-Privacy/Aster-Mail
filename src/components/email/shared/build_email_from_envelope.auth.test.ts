@@ -23,6 +23,7 @@ import type { DecryptedEnvelope } from "@/types/email";
 import { describe, it, expect } from "vitest";
 
 import { build_single_thread_message } from "@/components/email/shared/build_email_from_envelope";
+import { envelope_source_id } from "@/services/crypto/envelope_source";
 
 describe("build_single_thread_message", () => {
   it("keeps the authentication results the server recorded", () => {
@@ -54,5 +55,33 @@ describe("build_single_thread_message", () => {
       message.dkim_result,
       message.dmarc_result,
     ]).toEqual(["pass", "fail", "none"]);
+  });
+
+  it.each([
+    ["stored", { encrypted_envelope: "envelope", envelope_nonce: "nonce" }],
+    ["missing", {}],
+  ])("names the envelope it was built from when %s", (_name, stored) => {
+    const message = build_single_thread_message(
+      {
+        id: "m1",
+        item_type: "received",
+        created_at: "2026-09-30T10:00:00Z",
+        is_external: false,
+        ...stored,
+      },
+      {
+        subject: "Hello",
+        from: { name: "Sender", email: "sender@example.test" },
+        to: [],
+        cc: [],
+        bcc: [],
+        sent_at: "2026-09-30T10:00:00Z",
+      } as unknown as DecryptedEnvelope,
+      "body",
+      undefined,
+      null,
+    );
+
+    expect(message.envelope_source).toBe(envelope_source_id(stored));
   });
 });

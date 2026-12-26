@@ -33,6 +33,7 @@ import {
   type DeliveryVerdict,
 } from "./delivery_log";
 import { with_delivery_log } from "./delivery_log_store";
+import { get_vault_owner_id } from "./memory_key_store";
 import {
   get_cached_ratchet_delivery,
   get_cached_ratchet_position,
@@ -119,6 +120,7 @@ async function opened_binding(
   return {
     sender: opened.sender_email,
     conversation_id: await derive_conversation_id(address, opened.sender_email),
+    owner_id: get_vault_owner_id(),
   };
 }
 
@@ -430,11 +432,14 @@ async function judge_with_log(
 export function track_delivery<
   T extends { plaintext: string | null; error: unknown },
 >(
-  attempt: (...args: DeliveryArgs) => Promise<T>,
+  attempt: (owner_id: string | null, ...args: DeliveryArgs) => Promise<T>,
 ): (...args: DeliveryArgs) => Promise<T & { opening: DeliveryOpening }> {
+  const owner_id = get_vault_owner_id();
+  const under_account = (...args: DeliveryArgs) => attempt(owner_id, ...args);
+
   return async (...args) => ({
-    ...(await attempt(...args)),
-    opening: { attempt, args },
+    ...(await under_account(...args)),
+    opening: { attempt: under_account, args },
   });
 }
 

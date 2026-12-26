@@ -32,6 +32,7 @@ const events = vi.hoisted(() => ({
 
 const attachment_lists = vi.hoisted(() => ({
   is_unopened: [] as (boolean | undefined)[],
+  envelope_source: [] as (string | undefined)[],
 }));
 
 vi.mock("@/hooks/mail_events", async (import_original) => ({
@@ -65,8 +66,12 @@ vi.mock("@/components/email/thread_message_body", () => ({
 }));
 
 vi.mock("@/components/email/attachment_list", () => ({
-  AttachmentList: (props: { is_unopened?: boolean }) => {
+  AttachmentList: (props: {
+    is_unopened?: boolean;
+    envelope_source?: string;
+  }) => {
     attachment_lists.is_unopened.push(props.is_unopened);
+    attachment_lists.envelope_source.push(props.envelope_source);
 
     return null;
   },
@@ -153,6 +158,7 @@ let container: HTMLDivElement | null = null;
 beforeEach(() => {
   settings.preferences = { ...DEFAULT_PREFERENCES };
   attachment_lists.is_unopened = [];
+  attachment_lists.envelope_source = [];
   events.emit_refresh_requested.mockReset();
   events.emit_mail_soft_refresh.mockReset();
   container = document.createElement("div");
@@ -236,6 +242,16 @@ describe("ThreadMessageBlock for a message whose body could not be fetched", () 
 
     render_block({ ...base_message, subject: "Hello", body: "Hi" });
     expect(attachment_lists.is_unopened.at(-1)).toBe(false);
+  });
+
+  it("tells the attachment list which envelope is shown", () => {
+    const opened = { ...base_message, subject: "Hello", body: "Hi" };
+
+    render_block({ ...opened, envelope_source: "envelope_a" });
+    expect(attachment_lists.envelope_source.at(-1)).toBe("envelope_a");
+
+    render_block({ ...opened, envelope_source: "envelope_b" });
+    expect(attachment_lists.envelope_source.at(-1)).toBe("envelope_b");
   });
 
   it("says why a collapsed message has no preview", () => {
