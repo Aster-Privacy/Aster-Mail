@@ -24,7 +24,6 @@ import { request_undecryptable_recovery } from "@/services/crypto/undecryptable_
 import { MessageBodySkeleton } from "@/components/email/message_body_skeleton";
 import type { ThreadMessageBlockProps } from "./use_thread_message_block";
 
-import { quotable_source } from "@/lib/html_text";
 import { StarIcon } from "@/components/icons/theme_icons";
 import {
   StarIcon as StarIconSolid,
@@ -100,12 +99,8 @@ import {
 import { SenderTrustBanner } from "@/components/email/banners/sender_trust_banner";
 import { RepeatedDeliveryNotice } from "@/components/email/banners/repeated_delivery_notice";
 import { summarize_email_authentication } from "@/utils/email_authentication";
-import { catch_all_reply_address } from "@/services/catch_all_sender";
-import { remember_inline_forward_from } from "@/components/email/delivery_reply_address";
 import { show_toast } from "@/components/toast/simple_toast";
 import { AttachmentList } from "@/components/email/attachment_list";
-import { InlineReplyComposer } from "@/components/email/inline_reply_composer";
-import { build_reply_recipient_for_message } from "@/components/email/build_reply_recipient";
 import { get_cached_iframe_height } from "@/components/email/sandboxed_email_renderer";
 import { UNMEASURED_PLACEHOLDER_HEIGHT } from "@/components/email/sandboxed_email_renderer/helpers";
 import { ThreadMessageBody } from "@/components/email/thread_message_body";
@@ -186,14 +181,6 @@ export function ThreadMessageBlock(
     disable_auto_dark_mode = false,
     on_toggle_dark_mode,
     show_inline_reply,
-    inline_reply_thread_token,
-    inline_reply_references,
-    inline_reply_is_external,
-    on_close_inline_reply,
-    inline_mode = "reply",
-    on_set_inline_mode,
-    on_draft_saved,
-    existing_draft,
     size_bytes,
     on_unsubscribe,
     on_manual_unsubscribed,
@@ -306,88 +293,13 @@ export function ThreadMessageBlock(
     !message.is_deleted &&
     (is_expanded || is_last_in_thread || is_single_message);
 
-  const wrap_in_island = (
-    content: React.ReactNode,
-    reply: React.ReactNode = null,
-  ) => (
+  const wrap_in_island = (content: React.ReactNode) => (
     <SenderLogoBoundary allowed={sender_logo_auth_ok(message)}>
       <div ref={island_ref} className="overflow-hidden">
         {content}
-        {reply}
       </div>
     </SenderLogoBoundary>
   );
-
-  const render_inline_reply_island = (on_close: () => void) => {
-    const is_own_msg = message.item_type === "sent";
-    const {
-      recipient_name: inline_recipient_name,
-      recipient_email: inline_recipient_email,
-    } = build_reply_recipient_for_message(
-      message,
-      auth?.user?.email ? [auth.user.email] : undefined,
-    );
-
-    const original_cc_emails =
-      message.cc_recipients?.map((r) => r.email).filter(Boolean) ?? [];
-
-    const all_to_emails =
-      message.to_recipients?.map((r) => r.email).filter(Boolean) ?? [];
-
-    const inline_reply_from = is_own_msg
-      ? message.sender_email
-      : (delivered_to_address ??
-        catch_all_reply_address(message.raw_headers, [
-          ...all_to_emails,
-          ...original_cc_emails,
-        ]));
-
-    if (inline_mode === "forward") {
-      remember_inline_forward_from(message, inline_reply_from);
-    }
-
-    return (
-      <div
-        key="inline_reply"
-        className="overflow-hidden"
-        role="presentation"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <IslandDivider />
-        <InlineReplyComposer
-          existing_draft={existing_draft}
-          inline_mode={inline_mode}
-          is_external={inline_reply_is_external}
-          on_close={on_close}
-          on_draft_saved={on_draft_saved}
-          on_set_inline_mode={on_set_inline_mode}
-          original_body={
-            is_ratchet_undecryptable ? "" : quotable_source(message)
-          }
-          original_cc={original_cc_emails}
-          original_email_id={message.id}
-          original_rfc_message_id={inline_reply_references}
-          original_subject={message.subject}
-          original_timestamp={message.timestamp}
-          original_to={all_to_emails}
-          quote_sender_email={
-            is_own_msg ? undefined : message.display_sender_email
-          }
-          quote_sender_name={
-            !is_own_msg && message.display_sender_email
-              ? message.display_sender_name || message.sender_name
-              : undefined
-          }
-          recipient_email={inline_recipient_email}
-          recipient_name={inline_recipient_name}
-          reply_from_address={inline_reply_from}
-          sender_email={message.sender_email}
-          sender_name={message.sender_name}
-          thread_token={inline_reply_thread_token}
-        />
-      </div>
-    );
-  };
 
   const external_action =
     !lockdown_active && on_load_external_content
@@ -1234,9 +1146,6 @@ export function ThreadMessageBlock(
         )
       )}
     </div>,
-    show_inline_reply && on_close_inline_reply
-      ? render_inline_reply_island(on_close_inline_reply)
-      : null,
   );
 }
 
