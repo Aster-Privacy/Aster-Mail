@@ -155,6 +155,7 @@ export function ComposeToolbar({
           <SendingLimitedTip is_disabled={is_schedule_disabled}>
             <Button
               className="px-5 rounded-[var(--aster-radius-control)]"
+              data-compose-tab="send"
               disabled={is_schedule_disabled}
               is_loading={compose.is_scheduling}
               size="lg"
@@ -168,6 +169,7 @@ export function ComposeToolbar({
           <SendingLimitedTip is_disabled={is_send_disabled}>
             <Button
               className="px-6 rounded-[var(--aster-radius-control)]"
+              data-compose-tab="send"
               disabled={is_send_disabled}
               size="lg"
               title={is_limited ? undefined : send_shortcut}

@@ -49,6 +49,7 @@ import {
   ErrorBoundary,
   ComposeErrorFallback,
 } from "@/components/ui/error_boundary";
+import { handle_composer_key } from "@/lib/composer_keys";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
 import { use_compose } from "@/components/compose/use_compose";
@@ -168,6 +169,8 @@ export function ComposeModal({
               ...fade.transition,
               ease: [0.32, 0.72, 0, 1],
             }}
+            data-compose-root=""
+            onKeyDown={handle_composer_key}
             onDragOver={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -207,6 +210,7 @@ export function ComposeModal({
                   <button
                     className="hidden sm:flex transition-colors duration-150 p-1.5 w-7 h-7 items-center justify-center rounded hover_bg text-txt-muted"
                     aria-label={t("mail.minimize_compose")}
+                    data-compose-action="minimize"
                     type="button"
                     onClick={() => set_is_minimized(!is_minimized)}
                   >
@@ -239,6 +243,7 @@ export function ComposeModal({
                   </button>
                   <button
                     aria-label={t("mail.close_compose")}
+                    data-compose-action="close"
                     className="transition-colors duration-150 p-1.5 w-7 h-7 flex items-center justify-center rounded hover_bg text-txt-muted"
                     onClick={compose.handle_close}
                   >
@@ -250,7 +255,10 @@ export function ComposeModal({
               {!is_minimized && (
                 <div className="flex-1 flex flex-col min-h-0">
                   <div className="relative z-20">
-                    <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--aster-floating-divider)]">
+                    <div
+                      className="flex items-center gap-2 px-4 py-2 border-b border-[var(--aster-floating-divider)]"
+                      data-compose-from=""
+                    >
                       <span
                         className="compose_field_label text-sm flex-shrink-0 text-txt-tertiary select-none"
                         draggable={false}

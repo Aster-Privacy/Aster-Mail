@@ -22,6 +22,10 @@ import type { ShortcutActionId } from "@/constants/keyboard_shortcuts";
 
 import { useCallback, useEffect, useRef } from "react";
 
+import {
+  COMPOSE_BODY_SELECTOR,
+  COMPOSE_ROOT_SELECTOR,
+} from "@/lib/composer_keys";
 import { is_list_selection_context } from "@/lib/multi_click_selection";
 import { has_open_overlay_layer } from "@/lib/overlay_layer_stack";
 
@@ -281,7 +285,11 @@ export function use_keyboard_shortcuts(
       return true;
     };
 
+    const active_element = get_active_element();
+
     if (has_cmd && key === "k" && !has_shift) {
+      if (active_element?.closest(COMPOSE_BODY_SELECTOR)) return;
+
       handle(h.on_search);
 
       return;
@@ -327,6 +335,7 @@ export function use_keyboard_shortcuts(
 
     if (is_typing()) return;
     if (is_any_modal_open) return;
+    if (active_element?.closest(COMPOSE_ROOT_SELECTOR)) return;
 
     if (key === "c" && !has_cmd && !has_shift) {
       handle(h.on_compose);

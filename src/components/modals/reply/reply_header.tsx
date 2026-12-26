@@ -135,6 +135,7 @@ export function ReplyHeader({
         >
           <button
             className="hidden sm:flex transition-colors duration-150 p-1.5 w-7 h-7 items-center justify-center rounded hover_bg text-txt-muted"
+            data-compose-action="minimize"
             onClick={() => set_is_minimized(!is_minimized)}
           >
             <svg
@@ -186,6 +187,7 @@ export function ReplyHeader({
           </button>
           <button
             aria-label={t("common.close")}
+            data-compose-action="close"
             className="transition-colors duration-150 p-1.5 w-7 h-7 flex items-center justify-center rounded hover_bg text-txt-muted"
             onClick={handle_close}
           >
@@ -196,8 +198,12 @@ export function ReplyHeader({
 
       {!is_minimized && (
         <div className="pt-3 pb-1 flex-shrink-0">
-          <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--aster-floating-divider)]">
+          <div
+            className="flex items-center gap-2 px-4 py-2 border-b border-[var(--aster-floating-divider)]"
+            data-compose-from=""
+          >
             <button
+              tabIndex={-1}
               className="text-sm flex-shrink-0 text-txt-tertiary"
               type="button"
               onClick={(e) =>

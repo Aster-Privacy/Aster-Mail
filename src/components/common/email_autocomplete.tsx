@@ -160,6 +160,7 @@ interface EmailAutocompleteProps {
   recent_recipients?: DecryptedRecentRecipient[];
   existing_emails: string[];
   placeholder?: string;
+  tab_stop?: string;
   auto_focus?: boolean;
 }
 
@@ -171,6 +172,7 @@ export function EmailAutocomplete({
   recent_recipients,
   existing_emails,
   placeholder,
+  tab_stop,
   auto_focus = false,
 }: EmailAutocompleteProps) {
   const [is_open, set_is_open] = useState(false);
@@ -270,6 +272,31 @@ export function EmailAutocomplete({
     (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (is_composing(e)) return;
 
+      const typed = value.trim();
+      const accept_and_leave = () => {
+        const suggestion = is_open ? suggestions[selected_index] : undefined;
+
+        if (suggestion) {
+          handle_select(suggestion);
+        } else if (EMAIL_REGEX.test(typed)) {
+          just_selected_ref.current = true;
+          on_select(typed);
+        }
+      };
+
+      if (e["key"] === "Tab") {
+        if (!e.shiftKey) accept_and_leave();
+
+        return;
+      }
+
+      if (e["key"] === "Enter" && (e.ctrlKey || e.metaKey)) {
+        accept_and_leave();
+        just_selected_ref.current = false;
+
+        return;
+      }
+
       if (!is_open || suggestions.length === 0) {
         if (e["key"] === "Enter") {
           e.preventDefault();
@@ -307,15 +334,6 @@ export function EmailAutocomplete({
         case "Escape":
           e.preventDefault();
           set_is_open(false);
-          break;
-        case "Tab":
-          if (suggestions[selected_index]) {
-            e.preventDefault();
-            handle_select(suggestions[selected_index]);
-          } else if (EMAIL_REGEX.test(value.trim())) {
-            e.preventDefault();
-            on_select(value.trim());
-          }
           break;
       }
     },
@@ -388,6 +406,7 @@ export function EmailAutocomplete({
           ref={input_ref}
           className="w-full bg-transparent border-none outline-none py-1.5 text-sm text-txt-primary placeholder:text-txt-muted"
           placeholder={placeholder}
+          data-compose-tab={tab_stop}
           autoCapitalize="none"
           autoCorrect="off"
           inputMode="email"
