@@ -162,7 +162,7 @@ async function with_opening_record<T>(
       if (read.state === "unknown") return null;
 
       const replaced =
-        read.state === "unreadable" && !read.shared
+        read.state === "unreadable" && !read.shared && !read.kept
           ? await replace_unopenable_opening_record(slot, opening.owner)
           : null;
 

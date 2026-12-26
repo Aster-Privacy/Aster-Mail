@@ -44,6 +44,14 @@ vi.mock("./account_key_loader", () => ({
   },
 }));
 
+vi.mock("@/services/crypto/openpgp_loader", () => ({
+  load_openpgp: async () => ({
+    readKey: async ({ armoredKey }: { armoredKey: string }) => ({
+      getFingerprint: () => `fp_${armoredKey}`,
+    }),
+  }),
+}));
+
 const { array_to_base64, base64_to_array } = await import("./base64");
 const { compute_hash } = await import("./key_manager_core");
 const { decrypt_vault, encrypt_vault } =
@@ -53,8 +61,11 @@ const {
   store_vault_in_memory,
   wait_for_account_key_load,
 } = await import("./memory_key_store");
-const { lookup_identity_pin_record, trust_recipient_keys } =
-  await import("./ratchet_identity_pin");
+const {
+  lookup_identity_pin_record,
+  lookup_owner_key_pin,
+  trust_recipient_keys,
+} = await import("./ratchet_identity_pin");
 const storage = await import("./encrypted_storage");
 const names = await import("./storage_key_names");
 
@@ -95,11 +106,14 @@ function reload_page(): void {
   names.reset_storage_name_state();
 }
 
-function trust_shown_key(confirmed_by_user = true): Promise<string> {
+function trust_shown_key(
+  confirmed_by_user = true,
+  owner_key: string | null = null,
+): Promise<string> {
   return trust_recipient_keys(
     PEER,
     SHOWN_KEY,
-    null,
+    owner_key,
     null,
     false,
     confirmed_by_user,
@@ -126,25 +140,70 @@ async function save_first_key(): Promise<string> {
   return saved[0];
 }
 
-async function make_unopenable(name: string): Promise<unknown> {
+function open_test_database(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = db.factory.open(STORE);
+
+    request.onerror = () => reject(new Error("the test database is closed"));
+    request.onsuccess = () => resolve(request.result);
+  });
+}
+
+async function change_store(
+  change: (store: IDBObjectStore) => void,
+): Promise<void> {
+  const database = await open_test_database();
+
+  change(database.transaction(STORE, "readwrite").objectStore(STORE));
+  await db.idle();
+}
+
+async function make_unopenable(name: string, target = name): Promise<unknown> {
   const entry = (await saved_entry(name)) as { ciphertext: Uint8Array };
   const ciphertext = new Uint8Array(entry.ciphertext);
 
   ciphertext[0] ^= 1;
-  await new Promise<void>((resolve, reject) => {
-    const request = db.factory.open(STORE);
+  await change_store((store) => store.put({ ...entry, ciphertext }, target));
 
-    request.onerror = () => reject(new Error("the test database is closed"));
-    request.onsuccess = () => {
-      request.result
-        .transaction(STORE, "readwrite")
-        .objectStore(STORE)
-        .put({ ...entry, ciphertext }, name);
-      resolve();
-    };
-  });
+  return saved_entry(target);
+}
 
-  return saved_entry(name);
+async function fail_writes_under(prefix: string): Promise<() => void> {
+  const database = await open_test_database();
+  const open_transaction = database.transaction;
+  const spy = vi
+    .spyOn(database, "transaction")
+    .mockImplementation((stores, mode) => {
+      const transaction = open_transaction(stores, mode);
+      const open_store = transaction.objectStore;
+
+      transaction.objectStore = (store_name) => {
+        const store = open_store(store_name);
+
+        return {
+          ...store,
+          put: (value: unknown, key: string) => {
+            if (key.startsWith(prefix)) {
+              throw new Error("storage is not available");
+            }
+
+            return store.put(value, key);
+          },
+        } as IDBObjectStore;
+      };
+
+      return transaction;
+    });
+
+  return () => spy.mockRestore();
+}
+
+function older_name(prefix: string): string {
+  return `${prefix}${ACCOUNT}_${PEER}`;
+}
+
+function current_name(prefix: string): Promise<string> {
+  return names.canonical_storage_name(prefix, ACCOUNT, PEER);
 }
 
 beforeEach(() => {
@@ -248,4 +307,136 @@ describe("trusting a key over a saved entry that cannot be opened", () => {
       expect(await saved_entry(name)).toEqual(entry);
     },
   );
+
+  it(
+    "saves the confirmed key when only an older name holds the entry",
+    LONG_TEST,
+    async () => {
+      const name = await save_first_key();
+      const older = older_name(names.IDENTITY_PIN_PREFIX);
+
+      await make_unopenable(name, older);
+      await change_store((store) => store.delete(name));
+      reload_page();
+      await sign_in();
+      expect(await trust_shown_key(false)).toBe("unreadable");
+
+      expect(await trust_shown_key()).toBe("trusted");
+      expect(await lookup_identity_pin_record(PEER)).toMatchObject({
+        fingerprint: await compute_hash(base64_to_array(SHOWN_KEY)),
+        conflict: false,
+      });
+      expect(await saved_entry(older)).toBeUndefined();
+    },
+  );
+
+  it(
+    "remembers the readable key saved beside the older entry",
+    LONG_TEST,
+    async () => {
+      await make_unopenable(
+        await save_first_key(),
+        older_name(names.IDENTITY_PIN_PREFIX),
+      );
+      reload_page();
+      await sign_in();
+
+      expect(await trust_shown_key()).toBe("trusted");
+      expect(
+        await trust_recipient_keys(PEER, SAVED_KEY, null, null, false, true),
+      ).toBe("retired");
+    },
+  );
+
+  it(
+    "accepts the confirmed key again after a later step failed",
+    LONG_TEST,
+    async () => {
+      const name = await save_first_key();
+      const saved = await saved_entry(name);
+      const change = await current_name(names.IDENTITY_CHANGE_PREFIX);
+      const broken_change = await make_unopenable(name, change);
+
+      reload_page();
+      await sign_in();
+
+      const allow_writes = await fail_writes_under(names.IDENTITY_PIN_PREFIX);
+
+      expect(await trust_shown_key()).toBe("failed");
+      expect(await saved_entry(name)).toEqual(saved);
+      expect(await saved_entry(change)).not.toEqual(broken_change);
+
+      allow_writes();
+      expect(await trust_shown_key()).toBe("trusted");
+      expect(await lookup_identity_pin_record(PEER)).toMatchObject({
+        fingerprint: await compute_hash(base64_to_array(SHOWN_KEY)),
+      });
+      expect(await saved_entry(change)).toBeUndefined();
+    },
+  );
+});
+
+describe.each([
+  ["current", current_name],
+  ["older", async (prefix: string) => older_name(prefix)],
+])("an account key entry that cannot be opened, %s name", (_label, name_of) => {
+  async function save_unopenable_owner_entry(): Promise<{
+    name: string;
+    entry: unknown;
+  }> {
+    const first_key = await save_first_key();
+    const name = await name_of(names.OWNER_KEY_PIN_PREFIX);
+    const entry = await make_unopenable(first_key, name);
+
+    reload_page();
+
+    return { name, entry };
+  }
+
+  it(
+    "is replaced by the account key the user confirmed",
+    LONG_TEST,
+    async () => {
+      await save_unopenable_owner_entry();
+      await sign_in();
+      expect(await lookup_owner_key_pin(PEER)).toBe("unreadable");
+
+      expect(await trust_shown_key(true, "next")).toBe("trusted");
+      expect(await lookup_owner_key_pin(PEER)).toMatchObject({
+        fingerprint: "fp_next",
+      });
+    },
+  );
+
+  it(
+    "is cleared only once the user confirms when no account key is offered",
+    LONG_TEST,
+    async () => {
+      const { name, entry } = await save_unopenable_owner_entry();
+
+      await sign_in();
+      expect(await trust_shown_key(false)).toBe("unreadable");
+      expect(await saved_entry(name)).toEqual(entry);
+
+      expect(await trust_shown_key()).toBe("trusted");
+      expect(await saved_entry(name)).toBeUndefined();
+    },
+  );
+
+  it("is kept until every key is loaded", LONG_TEST, async () => {
+    const { name, entry } = await save_unopenable_owner_entry();
+    let finish_load: () => void = () => undefined;
+
+    session.key_load = new Promise((resolve) => {
+      finish_load = resolve;
+    });
+    await start_sign_in();
+    expect(await trust_shown_key()).toBe("unreadable");
+    expect(await saved_entry(name)).toEqual(entry);
+
+    finish_load();
+    await wait_for_account_key_load(KEY_LOAD_WAIT_MS);
+    expect(await trust_shown_key()).toBe("trusted");
+    expect(await saved_entry(name)).toBeUndefined();
+  });
 });

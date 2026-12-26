@@ -56,7 +56,8 @@ export function storage_name_support(store: Map<string, unknown>) {
     ) => {
       if (store.get(key) !== null || !still_allowed()) return false;
 
-      store.set(key, JSON.parse(JSON.stringify(value)));
+      if (value === null) store.delete(key);
+      else store.set(key, JSON.parse(JSON.stringify(value)));
 
       return true;
     },

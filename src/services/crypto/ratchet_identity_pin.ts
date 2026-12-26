@@ -69,6 +69,7 @@ import {
   load_identity_pin,
   load_owner_pin,
   merge_bound_floors,
+  readable_value,
   rooted_field,
   same_fingerprint,
   settled_identity_pin,
@@ -202,7 +203,7 @@ function remembered_keys(stored: unknown): string[] {
 export async function read_sender_history(
   slot: ContactSlot,
 ): Promise<ContactRead<string[]>> {
-  const read = await read_contact_entry<unknown>(
+  const read = await read_contact_entry<string[]>(
     SENDER_HISTORY_PREFIX,
     slot,
     () => true,
@@ -255,7 +256,7 @@ function merge_first_contact(
 export async function load_first_contact(
   slot: ContactSlot,
 ): Promise<ContactRead<StoredFirstContact>> {
-  const read = await read_contact_entry<unknown>(
+  const read = await read_contact_entry<StoredFirstContact>(
     FIRST_CONTACT_PREFIX,
     slot,
     () => true,
@@ -1199,26 +1200,28 @@ export async function trust_recipient_keys(
     const owner_fingerprint = armored_public_key
       ? await owner_key_fingerprint(armored_public_key)
       : null;
-    const owner_pin = owner && settled_value(owner);
-    const known_change = change && settled_value(change);
+    const owner_pin = readable_value(owner);
+    const known_change = readable_value(change);
+    const readable_pin = readable_value(known);
     const known_pin = with_change_history(
       known?.state === "unreadable"
-        ? pin_named_by_change(known_change)
+        ? (readable_pin ?? pin_named_by_change(known_change))
         : known && settled_identity_pin(known),
       known_change,
     );
-    const pq_seen = Boolean(known && settled_value(known)?.pq_seen);
-    const pq_signed_seen = Boolean(
-      known && settled_value(known)?.pq_signed_seen,
-    );
-    const x3dh_seen = known ? settled_value(known)?.x3dh_seen : undefined;
+    const pq_seen = Boolean(readable_pin?.pq_seen);
+    const pq_signed_seen = Boolean(readable_pin?.pq_signed_seen);
+    const x3dh_seen = readable_pin?.x3dh_seen;
     const replaces_unreadable = confirmed_by_user && fingerprint !== null;
+    const accepts_owner_read = confirmed_by_user
+      ? owner !== null
+      : armored_public_key !== null || is_shared_unreadable(owner);
     const refusal = trust_refusal(
       [
         ...[known, change].filter(
           (read) => !replaces_unreadable || read?.state !== "unreadable",
         ),
-        ...(owner || (armored_public_key && !confirmed_by_user) ? [] : [null]),
+        ...(accepts_owner_read ? [] : [owner]),
       ],
       [
         [known_pin, fingerprint],
@@ -1267,7 +1270,7 @@ export async function trust_recipient_keys(
 
     if (confirmed_by_user) {
       const accepted_change = fingerprint && {
-        previous_fingerprint: fingerprint,
+        previous_fingerprint: known_pin?.fingerprint ?? fingerprint,
         fingerprint,
         changed_at: Date.now(),
       };
@@ -1277,8 +1280,10 @@ export async function trust_recipient_keys(
         [IDENTITY_PIN_PREFIX, known, identity_pin],
         [OWNER_KEY_PIN_PREFIX, owner, accepted_owner_pin],
       ] as const) {
-        if (!value || read?.state !== "unreadable" || read.shared) continue;
-        if (!(await replace_unopenable_entry(prefix, slot, value))) {
+        if (read?.state !== "unreadable" || read.shared) continue;
+        const replacement = read.kept ? null : value;
+
+        if (!(await replace_unopenable_entry(prefix, slot, replacement))) {
           return "unreadable";
         }
       }
@@ -1311,8 +1316,6 @@ export async function trust_recipient_keys(
         confirmed: false,
         saved_late: true,
       } satisfies StoredOwnerKeyPin);
-    } else if (owner && !is_settled(owner)) {
-      await delete_contact_entry(OWNER_KEY_PIN_PREFIX, slot);
     }
 
     const history = await read_sender_history(slot).catch(() => null);

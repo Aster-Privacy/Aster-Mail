@@ -210,14 +210,16 @@ describe("accepting a contact without an account key on offer", () => {
     });
   });
 
-  it("clears an account record that can never be opened", async () => {
+  it("keeps an account record that cannot be opened until the user confirms", async () => {
     const name = await current_name();
 
     h.store.set(name, null);
     forget_stored_names();
 
-    expect(await trust_recipient_keys(contact, identity, null)).toBe("trusted");
-    expect(h.store.has(name)).toBe(false);
+    expect(await trust_recipient_keys(contact, identity, null)).toBe(
+      "unreadable",
+    );
+    expect(h.store.has(name)).toBe(true);
   });
 });
 
