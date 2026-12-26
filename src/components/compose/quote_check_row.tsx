@@ -32,7 +32,7 @@ export function QuoteCheckRow({
   return (
     <div className="px-4 pb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
       <span
-        className="text-xs"
+        className="text-xs min-w-0 [overflow-wrap:anywhere]"
         role="status"
         style={{ color: "var(--text-tertiary)" }}
       >

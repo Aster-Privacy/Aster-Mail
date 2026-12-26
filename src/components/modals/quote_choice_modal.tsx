@@ -90,7 +90,7 @@ export function QuoteChoiceModal() {
         className="gap-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-[420px]"
         on_overlay_click={() => settle("cancel")}
       >
-        <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
+        <div className="flex min-w-0 max-h-[calc(100dvh-2rem)] flex-col">
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-6 pb-5">
             <AlertDialogHeader className="space-y-2 text-start">
               <AlertDialogTitle className="text-[16px] font-semibold">
@@ -99,7 +99,7 @@ export function QuoteChoiceModal() {
                   : t("mail.quote_choice_title")}
               </AlertDialogTitle>
               <AlertDialogDescription
-                className="text-[14px] leading-5"
+                className="text-[14px] leading-5 [overflow-wrap:anywhere]"
                 style={{ color: "var(--text-tertiary)" }}
               >
                 {is_attachment
