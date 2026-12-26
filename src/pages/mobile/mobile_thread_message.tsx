@@ -650,6 +650,12 @@ function MobileThreadMessageContent({
       message.item_type !== "draft" &&
       phishing_checked &&
       phishing_level === "safe",
+    awaiting_safety_check:
+      translation_enabled &&
+      !is_ratchet_undecryptable &&
+      message.is_spam !== true &&
+      message.item_type !== "draft" &&
+      !phishing_checked,
   });
 
   useEffect(() => {

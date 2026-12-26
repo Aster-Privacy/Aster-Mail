@@ -23,6 +23,7 @@ import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { flushSync } from "react-dom";
 import { renderToStaticMarkup } from "react-dom/server";
 import { GlobeAltIcon, LanguageIcon } from "@heroicons/react/24/solid";
 
@@ -163,5 +164,16 @@ describe("TranslationBanner", () => {
     );
 
     expect(view.querySelector("button")).toBeNull();
+  });
+
+  it("shows the offer in the same render that the status arrives", async () => {
+    const view = await render(<TranslationBanner {...base} status="idle" />);
+
+    await act(async () => {
+      flushSync(() =>
+        root!.render(<TranslationBanner {...base} status="offer" />),
+      );
+      expect(view.textContent).toContain("mail.translation_offer:");
+    });
   });
 });

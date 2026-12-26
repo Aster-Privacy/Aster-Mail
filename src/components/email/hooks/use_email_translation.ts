@@ -76,6 +76,7 @@ export interface EmailTranslationControl {
   on_document_ready: (
     body: HTMLElement,
     request_remeasure: () => void,
+    hold_reveal?: RevealHold,
   ) => () => void;
 }
 
@@ -84,7 +85,12 @@ export interface EmailTranslationInput {
   email_id: string;
   subject: string;
   translatable: boolean;
+  awaiting_safety_check?: boolean;
 }
+
+export type RevealHold = (until: Promise<void>) => void;
+
+export const TRANSLATION_HOLD_LIMIT_MS = 4000;
 
 interface RenderTarget {
   body: HTMLElement;
@@ -166,39 +172,12 @@ function swap_body(
   });
 }
 
-const CONCEAL_LIMIT_MS = 700;
-
-const concealed_bodies = new WeakMap<HTMLElement, number>();
-
-function conceal_body(body: HTMLElement): void {
-  if (concealed_bodies.has(body)) return;
-
-  body.style.transition = "none";
-  body.style.opacity = "0";
-  concealed_bodies.set(
-    body,
-    window.setTimeout(() => reveal_concealed(body), CONCEAL_LIMIT_MS),
-  );
-}
-
-function reveal_concealed(body: HTMLElement): boolean {
-  const timer = concealed_bodies.get(body);
-
-  if (timer === undefined) return false;
-
-  window.clearTimeout(timer);
-  concealed_bodies.delete(body);
-  body.style.transition = BODY_FADE_IN;
-  body.style.opacity = "";
-
-  return true;
-}
-
 export function use_email_translation({
   account_id,
   email_id,
   subject,
   translatable,
+  awaiting_safety_check = false,
 }: EmailTranslationInput): EmailTranslationControl {
   const { preferences } = use_preferences();
   const { language: ui_locale } = use_i18n();
@@ -295,8 +274,32 @@ export function use_email_translation({
     abort_ref.current = null;
   }, []);
 
+  const release_ref = useRef<(() => void) | null>(null);
+
+  const release_hold = useCallback(() => release_ref.current?.(), []);
+
+  const open_hold = useCallback((hold_reveal: RevealHold) => {
+    let resolve: () => void = () => {};
+    const until = new Promise<void>((done) => {
+      resolve = done;
+    });
+    const release = () => {
+      window.clearTimeout(timer);
+      release_ref.current = null;
+      resolve();
+    };
+    const timer = window.setTimeout(() => {
+      if (abort_ref.current) set_status("translating");
+      release();
+    }, TRANSLATION_HOLD_LIMIT_MS);
+
+    release_ref.current = release;
+    hold_reveal(until);
+  }, []);
+
   useEffect(() => {
     abort_active();
+    release_hold();
     target_ref.current = null;
     source_ref.current = null;
     last_translated_subject_ref.current = null;
@@ -305,9 +308,15 @@ export function use_email_translation({
     set_showing_original(false);
     set_translated_subject(null);
     set_download_bytes(0);
-  }, [email_id, abort_active]);
+  }, [email_id, abort_active, release_hold]);
 
-  useEffect(() => abort_active, [abort_active]);
+  useEffect(
+    () => () => {
+      abort_active();
+      release_hold();
+    },
+    [abort_active, release_hold],
+  );
 
   const run_translation = useCallback(
     async (from: LanguageCode) => {
@@ -321,8 +330,11 @@ export function use_email_translation({
       const controller = new AbortController();
 
       abort_ref.current = controller;
-      set_download_bytes(0);
-      set_status("translating");
+
+      if (!release_ref.current) {
+        set_download_bytes(0);
+        set_status("translating");
+      }
 
       let translator: Awaited<ReturnType<typeof load_translate_document>>;
 
@@ -334,24 +346,17 @@ export function use_email_translation({
           caught,
         );
 
-        if (controller.signal.aborted) {
-          reveal_concealed(render.body);
-
-          return;
-        }
+        if (controller.signal.aborted) return;
 
         render.remeasure();
-        reveal_concealed(render.body);
+        set_source_language(from);
         set_status("unavailable");
+        release_hold();
 
         return;
       }
 
-      if (controller.signal.aborted) {
-        reveal_concealed(render.body);
-
-        return;
-      }
+      if (controller.signal.aborted) return;
 
       const result = await translator.translate_message_body({
         root: render.body,
@@ -362,42 +367,59 @@ export function use_email_translation({
         signal: controller.signal,
       });
 
-      if (controller.signal.aborted) {
-        reveal_concealed(render.body);
+      if (controller.signal.aborted) return;
 
-        return;
-      }
+      set_source_language(from);
 
       if (!result.translated) {
         render.remeasure();
-        reveal_concealed(render.body);
         set_status(result.unsupported ? "unsupported" : "unavailable");
+        release_hold();
 
         return;
       }
 
-      if (reveal_concealed(render.body)) {
-        flush_pending_swap(render.body);
+      const translate_subject = () =>
+        translator.translate_plain_text(subject, from, to, controller.signal);
+      const apply_subject = (next_subject: string | null) => {
+        last_translated_subject_ref.current = next_subject;
+        set_translated_subject(next_subject);
+      };
+
+      if (release_ref.current) {
+        const next_subject = await translate_subject().catch(
+          (caught: unknown) => {
+            ignore_error(
+              "components/email/hooks/use_email_translation:translate_subject",
+              caught,
+            );
+
+            return null;
+          },
+        );
+
+        if (controller.signal.aborted) return;
+
         render.remeasure();
-      } else {
-        settle_body(render.body, render.remeasure, reduce_motion_ref.current);
+        apply_subject(next_subject);
+        set_showing_original(false);
+        set_status("translated");
+        release_hold();
+
+        return;
       }
+
+      settle_body(render.body, render.remeasure, reduce_motion_ref.current);
       set_showing_original(false);
       set_status("translated");
 
-      const next_subject = await translator.translate_plain_text(
-        subject,
-        from,
-        to,
-        controller.signal,
-      );
+      const next_subject = await translate_subject();
 
       if (controller.signal.aborted) return;
 
-      last_translated_subject_ref.current = next_subject;
-      set_translated_subject(next_subject);
+      apply_subject(next_subject);
     },
-    [account_id, email_id, subject, abort_active],
+    [account_id, email_id, subject, abort_active, release_hold],
   );
 
   const offer_translation = useCallback(
@@ -418,22 +440,21 @@ export function use_email_translation({
       if (source_ref.current !== from) return;
 
       if (automatic && (bytes === 0 || route_consent_granted(from, to))) {
-        set_download_bytes(0);
         void run_translation(from);
 
         return;
       }
 
-      if (target_ref.current) reveal_concealed(target_ref.current.body);
-
+      set_source_language(from);
       set_download_bytes(bytes);
       set_status("offer");
+      release_hold();
     },
-    [run_translation],
+    [run_translation, release_hold],
   );
 
   const run_detection = useCallback(
-    (body: HTMLElement) => {
+    (body: HTMLElement): boolean => {
       const {
         mode: current_mode,
         configured_accepted: current_configured,
@@ -444,71 +465,80 @@ export function use_email_translation({
 
       if (current_request) {
         source_ref.current = current_request;
-        set_source_language(current_request);
-        set_download_bytes(0);
         void offer_translation(current_request, true);
 
-        return;
+        return true;
       }
 
+      const eligible = translatable || awaiting_safety_check;
       const decision = decide_translation({
         mode: current_mode,
-        translatable,
+        translatable: eligible,
         message_id: email_id,
         body_text:
-          current_mode !== "off" && translatable ? read_body_text(body) : "",
+          current_mode !== "off" && eligible ? read_body_text(body) : "",
         target: current_target,
         configured_accepted: current_configured,
         never_languages: current_never,
       });
 
       if (decision.kind === "idle") {
+        abort_active();
         source_ref.current = null;
         set_source_language(null);
         set_status("idle");
         set_download_bytes(0);
+        release_hold();
 
-        return;
+        return false;
       }
+
+      if (!translatable) return true;
 
       source_ref.current = decision.language;
-      set_source_language(decision.language);
-
-      set_download_bytes(0);
-
-      if (decision.kind === "offer") set_status("offer");
-
-      if (decision.kind === "translate" && !reduce_motion_ref.current) {
-        conceal_body(body);
-      }
-
       void offer_translation(decision.language, decision.kind === "translate");
+
+      return true;
     },
-    [email_id, translatable, offer_translation],
+    [
+      email_id,
+      translatable,
+      awaiting_safety_check,
+      offer_translation,
+      abort_active,
+      release_hold,
+    ],
   );
 
   const on_document_ready = useCallback(
-    (body: HTMLElement, request_remeasure: () => void) => {
+    (
+      body: HTMLElement,
+      request_remeasure: () => void,
+      hold_reveal?: RevealHold,
+    ) => {
       target_ref.current = { body, remeasure: request_remeasure };
 
-      run_detection(body);
+      release_hold();
+
+      if (run_detection(body) && hold_reveal) open_hold(hold_reveal);
 
       return () => {
         abort_active();
-        reveal_concealed(body);
+        release_hold();
 
         if (target_ref.current?.body === body) {
           target_ref.current = null;
         }
       };
     },
-    [run_detection, abort_active],
+    [run_detection, abort_active, release_hold, open_hold],
   );
 
   const restore_body = useCallback(() => {
     const render = target_ref.current;
 
     abort_active();
+    release_hold();
 
     if (render) flush_pending_swap(render.body);
 
@@ -520,7 +550,7 @@ export function use_email_translation({
     last_translated_subject_ref.current = null;
     set_showing_original(false);
     set_translated_subject(null);
-  }, [abort_active]);
+  }, [abort_active, release_hold]);
 
   const revoke_translation = useCallback(() => {
     restore_body();
