@@ -21,6 +21,7 @@
 import { useState } from "react";
 import { FolderIcon as MenuFolderIcon } from "@heroicons/react/24/solid";
 import { request_undecryptable_recovery } from "@/services/crypto/undecryptable_recovery";
+import { MessageBodySkeleton } from "@/components/email/message_body_skeleton";
 import type { ThreadMessageBlockProps } from "./use_thread_message_block";
 
 import { quotable_source } from "@/lib/html_text";
@@ -1149,13 +1150,12 @@ export function ThreadMessageBlock(
             </button>
           </div>
         ) : (is_sanitize_pending && !show_as_text) || is_decrypt_pending ? (
-          <div
-            aria-hidden="true"
-            style={{
-              height: pending_body_height
+          <MessageBodySkeleton
+            height={
+              pending_body_height
                 ? `${pending_body_height}px`
-                : UNMEASURED_PLACEHOLDER_HEIGHT,
-            }}
+                : UNMEASURED_PLACEHOLDER_HEIGHT
+            }
           />
         ) : (
           <ThreadMessageBody
@@ -1189,7 +1189,9 @@ export function ThreadMessageBlock(
             e2e_verified={!!message.e2e_verified}
             envelope_source={message.envelope_source}
             has_recipient_key={message.has_recipient_key}
-            hint_attachment_count={message.attachments?.length ?? 0}
+            hint_attachment_count={
+              message.attachments?.length ?? message.attachment_count ?? 0
+            }
             inline_refs={inline_refs}
             is_external={message.is_external}
             is_local={message.is_sending === true}

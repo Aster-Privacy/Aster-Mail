@@ -293,7 +293,7 @@ describe("ThreadMessageBlock expand press state", () => {
   it("keeps space between the message body and the reply actions", () => {
     render_block(true, () => {});
     const body = container!.querySelector(
-      '[data-testid="message_body"], div[aria-hidden="true"][style*="height"]',
+      '[data-testid="message_body"], [data-testid="message_body_placeholder"]',
     );
     const wrapper = body?.closest("div.pt-1");
 

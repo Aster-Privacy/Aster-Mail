@@ -415,7 +415,11 @@ export function build_single_thread_message(
   envelope: DecryptedEnvelope,
   body_text: string,
   safe_html: string | undefined,
-  decrypted_metadata: { is_read?: boolean; is_starred?: boolean } | null,
+  decrypted_metadata: {
+    is_read?: boolean;
+    is_starred?: boolean;
+    attachment_count?: number;
+  } | null,
   e2e_verified = false,
   sent_encryption_scope?: SentEncryptionScope,
   e2e_sender_bound = false,
@@ -450,6 +454,7 @@ export function build_single_thread_message(
     ),
     is_read: decrypted_metadata?.is_read ?? false,
     is_starred: decrypted_metadata?.is_starred ?? false,
+    attachment_count: decrypted_metadata?.attachment_count,
     is_deleted: false,
     is_trashed: item.is_trashed,
     is_external: item.is_external,

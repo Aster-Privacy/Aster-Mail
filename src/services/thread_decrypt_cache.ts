@@ -53,7 +53,7 @@ export type ThreadMessageContent = Pick<
 
 export type ThreadMessageFlags = Pick<
   MailItemMetadata,
-  "is_read" | "is_starred" | "send_status"
+  "is_read" | "is_starred" | "send_status" | "attachment_count"
 >;
 
 interface Entry<T> {
@@ -177,6 +177,7 @@ function to_flags(metadata: MailItemMetadata): ThreadMessageFlags {
     is_read: metadata.is_read,
     is_starred: metadata.is_starred,
     send_status: metadata.send_status,
+    attachment_count: metadata.attachment_count,
   };
 }
 

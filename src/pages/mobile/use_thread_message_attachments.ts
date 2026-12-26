@@ -22,6 +22,7 @@ import type { ThreadAttachment } from "@/types/thread";
 import type { CachedAttachmentMeta } from "@/services/attachment_meta_cache";
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -38,6 +39,7 @@ import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
 import { is_unverified_attachment } from "@/services/crypto/unverified_attachment";
 import { ignore_error } from "@/lib/ignore_error";
+import { VIEWER_AUTO_RETRY_DELAYS_MS } from "@/services/load_deadline";
 import {
   extract_body_inline_refs,
   without_body_inline_images,
@@ -83,7 +85,15 @@ function read_listed_meta(mail_item_id: string): CachedAttachmentMeta[] | null {
   );
 }
 
+export type ThreadAttachmentLoad = "settled" | "loading" | "failed";
+
 export function use_thread_message_attachments(
+  ...args: Parameters<typeof use_thread_message_attachment_state>
+): MobileThreadAttachment[] {
+  return use_thread_message_attachment_state(...args).attachments;
+}
+
+export function use_thread_message_attachment_state(
   mail_item_id: string,
   enabled: boolean,
   fallback_filename: string,
@@ -91,7 +101,11 @@ export function use_thread_message_attachments(
   decrypted_content_tag?: string,
   is_own_message = false,
   envelope_source?: string,
-): MobileThreadAttachment[] {
+): {
+  attachments: MobileThreadAttachment[];
+  load: ThreadAttachmentLoad;
+  retry: () => void;
+} {
   const keys_version = use_attachment_keys_version(mail_item_id);
   const shown_for_ref = useRef<string | null>(null);
   const [attachments, set_attachments] = useState<MobileThreadAttachment[]>(
@@ -110,15 +124,31 @@ export function use_thread_message_attachments(
     },
   );
 
+  const [load, set_load] = useState<ThreadAttachmentLoad>("settled");
+  const [reload_token, set_reload_token] = useState(0);
+  const auto_retry_ref = useRef(0);
+
+  useEffect(() => {
+    auto_retry_ref.current = 0;
+  }, [mail_item_id]);
+
+  const retry = useCallback(() => {
+    auto_retry_ref.current = 0;
+    set_load("loading");
+    set_reload_token((token) => token + 1);
+  }, []);
+
   useEffect(() => {
     if (!enabled || !mail_item_id) {
       shown_for_ref.current = null;
       set_attachments([]);
+      set_load("settled");
 
       return;
     }
 
     let cancelled = false;
+    let retry_timer: ReturnType<typeof setTimeout> | undefined;
     const show = (listed: CachedAttachmentMeta[]): void => {
       shown_for_ref.current = mail_item_id;
       set_attachments(
@@ -134,11 +164,14 @@ export function use_thread_message_attachments(
 
     if (cached) {
       show(cached);
+      set_load("settled");
 
       return;
     }
 
     const unresolved = get_unresolved_attachment_meta(mail_item_id);
+
+    set_load(unresolved ? "settled" : "loading");
 
     if (unresolved) {
       show(unresolved);
@@ -146,19 +179,44 @@ export function use_thread_message_attachments(
       set_attachments([]);
     }
 
-    prefetch_attachment_meta([mail_item_id])
+    const retry_or_fail = (): void => {
+      const delay = VIEWER_AUTO_RETRY_DELAYS_MS[auto_retry_ref.current];
+
+      if (delay === undefined) {
+        set_load("failed");
+
+        return;
+      }
+
+      auto_retry_ref.current += 1;
+      retry_timer = setTimeout(
+        () => set_reload_token((token) => token + 1),
+        delay,
+      );
+    };
+
+    prefetch_attachment_meta([mail_item_id], { ignore_pause: true })
       .then(() => {
         if (cancelled) return;
         const loaded = read_listed_meta(mail_item_id);
 
-        if (loaded) show(loaded);
+        if (!loaded) {
+          retry_or_fail();
+
+          return;
+        }
+
+        show(loaded);
+        set_load("settled");
       })
-      .catch((caught) =>
-        ignore_error("pages/mobile/use_thread_message_attachments", caught),
-      );
+      .catch((caught) => {
+        ignore_error("pages/mobile/use_thread_message_attachments", caught);
+        if (!cancelled) retry_or_fail();
+      });
 
     return () => {
       cancelled = true;
+      clearTimeout(retry_timer);
     };
   }, [
     mail_item_id,
@@ -166,6 +224,7 @@ export function use_thread_message_attachments(
     fallback_filename,
     keys_version,
     envelope_source,
+    reload_token,
   ]);
 
   useEffect(
@@ -190,7 +249,7 @@ export function use_thread_message_attachments(
       get_shown_decrypted_mime_attachments(mail_item_id, decrypted_content_tag),
   );
 
-  return useMemo(() => {
+  const shown = useMemo(() => {
     const decrypted = without_body_inline_images(decrypted_parts, inline_refs);
 
     if (decrypted.length > 0) {
@@ -224,4 +283,10 @@ export function use_thread_message_attachments(
     mail_item_id,
     fallback_filename,
   ]);
+
+  return {
+    attachments: shown,
+    load: shown.length > 0 ? "settled" : load,
+    retry,
+  };
 }
