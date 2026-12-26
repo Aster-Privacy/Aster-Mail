@@ -255,6 +255,8 @@ export class ApiClient {
   }
 
   private setup_visibility_refresh(): void {
+    if (typeof document === "undefined") return;
+
     document.addEventListener("visibilitychange", () => {
       if (
         document.visibilityState === "visible" &&
