@@ -248,13 +248,11 @@ export async function read_contact_entry<T>(
   const name = await canonical_storage_name(prefix, slot.uid, slot.contact.id);
   const current = await stored_read<T>(name, slot.storage_key);
 
-  if (current.state === "unreadable") return { state: "unreadable" };
-
   const legacy_names = await survey_legacy(prefix, slot);
   const values: T[] = current.state === "found" ? [current.value] : [];
   const readable: string[] = [];
-  let unreadable = false;
-  let own_unreadable = false;
+  let unreadable = current.state === "unreadable";
+  let own_unreadable = unreadable;
   let moved = false;
 
   for (const legacy of legacy_names) {
@@ -350,19 +348,20 @@ export async function replace_unopenable_contact_entry(
     await canonical_storage_name(prefix, slot.uid, slot.contact.id),
     ...older_names.filter((name) => !is_shared_legacy(prefix, slot, name)),
   ]);
+  let replaced = false;
 
   for (const name of own_names) {
     const { state } = await stored_read(name, slot.storage_key);
 
-    if (
-      state === "unreadable" &&
-      !(await stored_replace_unopenable(name, value, still_allowed))
-    ) {
+    if (state !== "unreadable") continue;
+    if (!(await stored_replace_unopenable(name, value, still_allowed))) {
       return false;
     }
+
+    replaced = true;
   }
 
-  return true;
+  return replaced || value === null;
 }
 
 export async function create_contact_entry(

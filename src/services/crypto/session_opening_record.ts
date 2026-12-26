@@ -38,7 +38,7 @@ import {
   was_opened_before,
   type SessionOpeningRecord,
 } from "./session_opening_history";
-import { replace_unopenable_opening_record } from "./session_opening_replacement";
+import { unopenable_opening_replacer } from "./session_opening_replacement";
 import { SESSION_OPENED_PREFIX } from "./storage_key_names";
 
 const MAX_HELD_OPENINGS = 1024;
@@ -47,7 +47,12 @@ type SealedMessage = Parameters<typeof delivery_key>[0] & {
   header: { dh_public: string; message_number: number };
 };
 type KnownOpening = "same" | "undecided" | "repeated";
-type OpeningStanding = KnownOpening | "new" | "evicted" | "unsettled";
+type OpeningStanding =
+  | KnownOpening
+  | "new"
+  | "evicted"
+  | "forgotten"
+  | "unsettled";
 
 interface Opening {
   sender: string;
@@ -152,20 +157,31 @@ async function with_opening_record<T>(
     if (!slot) return null;
 
     return await with_contact_lock(slot, async () => {
-      const read = await read_contact_entry<unknown>(
-        SESSION_OPENED_PREFIX,
-        slot,
-        () => true,
-        merge_opening_records,
-      );
+      const read_record = () =>
+        read_contact_entry<unknown>(
+          SESSION_OPENED_PREFIX,
+          slot,
+          () => true,
+          merge_opening_records,
+          merge_opening_records,
+        );
+      let read = await read_record();
+      let replaced: SessionOpeningRecord | null = null;
+
+      if (read.state === "unreadable") {
+        const replace_unopenable = unopenable_opening_replacer(
+          slot,
+          opening.owner,
+        );
+
+        read = await read_record();
+
+        if (read.state === "unreadable" && !read.shared) {
+          replaced = await replace_unopenable(read.kept);
+        }
+      }
 
       if (read.state === "unknown") return null;
-
-      const replaced =
-        read.state === "unreadable" && !read.shared && !read.kept
-          ? await replace_unopenable_opening_record(slot, opening.owner)
-          : null;
-
       if (read.state === "unreadable" && !replaced) return null;
       if (decrypt_write_ticket().owner !== opening.owner) return null;
 
@@ -188,6 +204,15 @@ async function is_logged_as_same_item(opening: Opening): Promise<boolean> {
   );
 }
 
+function unrecorded_standing(
+  opening: Opening,
+  record: SessionOpeningRecord,
+): OpeningStanding {
+  if (!was_opened_before(record, opening.key)) return "new";
+
+  return record.b === undefined ? "forgotten" : "evicted";
+}
+
 async function check_opening(opening: Opening): Promise<OpeningStanding> {
   const held = held_opening(opening);
 
@@ -196,8 +221,7 @@ async function check_opening(opening: Opening): Promise<OpeningStanding> {
   const recorded = await with_opening_record<OpeningStanding>(
     opening,
     async (record) =>
-      known_opening(opening, record) ??
-      (was_opened_before(record, opening.key) ? "evicted" : "new"),
+      known_opening(opening, record) ?? unrecorded_standing(opening, record),
   );
 
   if (recorded === "same" || recorded === "repeated") return recorded;
@@ -206,7 +230,7 @@ async function check_opening(opening: Opening): Promise<OpeningStanding> {
     opening.item === null ? null : await logged_delivery_item(opening.key);
 
   if (logged !== null && logged !== opening.item) return "repeated";
-  if (logged !== null && (recorded === null || recorded === "evicted")) {
+  if (logged !== null && recorded !== "new" && recorded !== "undecided") {
     return "same";
   }
 
@@ -282,14 +306,15 @@ export async function open_as_one_item(
     return below_floor ? without_proof(opened, message_id) : opened;
   }
 
+  const unconfirmed = standing === "unsettled" || standing === "forgotten";
   const undecided =
     standing === "undecided" ||
     below_floor ||
-    (standing === "evicted" &&
+    ((standing === "evicted" || standing === "forgotten") &&
       !opened.current_session &&
       !opened.starts_session);
   const recorded =
-    standing === "unsettled" && !undecided && opening.message !== null
+    unconfirmed && !undecided && opening.message !== null
       ? hold_opening(opening, opening.message)
       : await record_opening(opening, undecided);
 
@@ -298,8 +323,7 @@ export async function open_as_one_item(
     return without_proof(opened, message_id);
   }
 
-  return standing === "unsettled" ||
-    (standing !== "same" && recorded === "unsaved")
+  return unconfirmed || (standing !== "same" && recorded === "unsaved")
     ? { ...opened, unsettled: true }
     : opened;
 }
@@ -316,7 +340,13 @@ export async function settle_opening(
   const standing = await check_opening(opening);
 
   if (standing === "same") return "settled";
-  if (standing === "evicted" || standing === "unsettled") return "pending";
+  if (
+    standing === "evicted" ||
+    standing === "forgotten" ||
+    standing === "unsettled"
+  ) {
+    return "pending";
+  }
   if (standing !== "new") return "repeated";
 
   const recorded = await record_opening(opening, false);

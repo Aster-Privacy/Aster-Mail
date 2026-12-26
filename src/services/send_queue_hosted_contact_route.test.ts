@@ -48,6 +48,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_owner_id: () => "acct-1",
   get_derived_encryption_key: () => new Uint8Array(32).fill(3),
   get_vault_from_memory: () => h.vault,
+  are_storage_keys_settled: () => false,
   get_passphrase_from_memory: () => "passphrase",
   get_passphrase_bytes: () => new Uint8Array(32).fill(7),
   has_passphrase_in_memory: () => true,

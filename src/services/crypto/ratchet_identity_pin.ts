@@ -106,7 +106,7 @@ import {
   with_change_history,
   type TrustRecipientKeysResult,
 } from "./retired_identity_keys";
-import { replace_unopenable_entry } from "./session_opening_replacement";
+import { unopenable_entry_replacer } from "./session_opening_replacement";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 
@@ -1191,6 +1191,8 @@ export async function trust_recipient_keys(
   if (!slot) throw new KeyPinUnavailableError(pin_id);
 
   const result = await with_contact_lock(slot, async () => {
+    const replace_unopenable =
+      confirmed_by_user && unopenable_entry_replacer(slot);
     const known = await load_identity_pin(slot).catch(() => null);
     const change = await load_identity_change(slot).catch(() => null);
     const owner = await load_owner_pin(slot).catch(() => null);
@@ -1268,7 +1270,7 @@ export async function trust_recipient_keys(
         }
       : null;
 
-    if (confirmed_by_user) {
+    if (replace_unopenable) {
       const accepted_change = fingerprint && {
         previous_fingerprint: known_pin?.fingerprint ?? fingerprint,
         fingerprint,
@@ -1283,7 +1285,7 @@ export async function trust_recipient_keys(
         if (read?.state !== "unreadable" || read.shared) continue;
         const replacement = read.kept ? null : value;
 
-        if (!(await replace_unopenable_entry(prefix, slot, replacement))) {
+        if (!(await replace_unopenable(prefix, replacement))) {
           return "unreadable";
         }
       }

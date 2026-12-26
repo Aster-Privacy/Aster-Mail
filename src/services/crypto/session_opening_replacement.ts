@@ -18,8 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { SessionOpeningRecord } from "./session_opening_history";
-
 import { decrypt_write_ticket } from "./bootstrap_seen_local";
 import {
   replace_unopenable_contact_entry,
@@ -29,6 +27,10 @@ import {
   are_storage_keys_settled,
   get_vault_from_memory,
 } from "./memory_key_store";
+import {
+  merge_opening_records,
+  type SessionOpeningRecord,
+} from "./session_opening_history";
 import { SESSION_OPENED_PREFIX } from "./storage_key_names";
 import {
   read_vault_generation_pin,
@@ -53,36 +55,36 @@ function loaded_vault_is_current(uid: string, vault: LoadedVault): boolean {
   );
 }
 
-export async function replace_unopenable_entry(
-  prefix: string,
+export function unopenable_entry_replacer(
   slot: ContactSlot,
-  value: unknown,
-): Promise<boolean> {
+): (prefix: string, value: unknown) => Promise<boolean> {
   const { uid } = slot;
-
-  if (uid === null) return false;
-
   const vault = get_vault_from_memory();
-  const still_allowed = (): boolean => loaded_vault_is_current(uid, vault);
+  const still_allowed = (): boolean =>
+    uid !== null && loaded_vault_is_current(uid, vault);
+  const allowed_before_read = still_allowed();
 
-  return (
+  return async (prefix, value) =>
+    allowed_before_read &&
     still_allowed() &&
-    replace_unopenable_contact_entry(prefix, slot, value, still_allowed)
-  );
+    replace_unopenable_contact_entry(prefix, slot, value, still_allowed);
 }
 
-export async function replace_unopenable_opening_record(
+export function unopenable_opening_replacer(
   slot: ContactSlot,
   owner: string | null,
-): Promise<SessionOpeningRecord | null> {
-  if (slot.uid !== owner) return null;
+): (kept: unknown) => Promise<SessionOpeningRecord | null> {
+  const replace_unopenable = unopenable_entry_replacer(slot);
 
-  const incomplete: SessionOpeningRecord = { f: 1, e: [] };
-  const replaced = await replace_unopenable_entry(
-    SESSION_OPENED_PREFIX,
-    slot,
-    incomplete,
-  );
+  return async (kept) => {
+    if (slot.uid !== owner) return null;
 
-  return replaced ? incomplete : null;
+    const incomplete = merge_opening_records({ f: 1, e: [] }, kept);
+    const replaced = await replace_unopenable(
+      SESSION_OPENED_PREFIX,
+      incomplete,
+    );
+
+    return replaced ? incomplete : null;
+  };
 }

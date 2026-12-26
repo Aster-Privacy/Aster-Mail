@@ -347,19 +347,22 @@ async function put_entry(name: string, entry: unknown): Promise<void> {
   await db.idle();
 }
 
-async function write_first_record(login: Login): Promise<string> {
+async function write_first_record(
+  login: Login,
+  message = make_message(),
+): Promise<string> {
   await sign_in(FIRST, login);
   await wait_for_account_key_load(KEY_LOAD_WAIT_MS);
-  expect_normal(await open_message(make_message(), "before", CURRENT));
+  expect_normal(await open_message(message, "before", CURRENT));
 
   return record_name();
 }
 
-async function leave_record_under_old_key({
-  before,
-  during,
-}: KeyMove): Promise<{ name: string; bytes: unknown }> {
-  const name = await write_first_record(before);
+async function leave_record_under_old_key(
+  { before, during }: KeyMove,
+  message = make_message(),
+): Promise<{ name: string; bytes: unknown }> {
+  const name = await write_first_record(before, message);
   const bytes = await stored_bytes(name);
 
   await restart(during);
@@ -425,8 +428,12 @@ describe.each(KEY_MOVES)(
         const { name } = await leave_record_under_old_key(key_move);
 
         await restart(key_move.after);
-        expect_normal(await open_message(make_message(), "current", CURRENT));
-        expect_normal(await open_message(make_message(), "new", NEW_SESSION));
+        expect_unconfirmed(
+          await open_message(make_message(), "current", CURRENT),
+        );
+        expect_unconfirmed(
+          await open_message(make_message(), "new", NEW_SESSION),
+        );
 
         const delayed = make_message();
 
@@ -436,12 +443,29 @@ describe.each(KEY_MOVES)(
 
         expect(record?.f).toBeGreaterThan(0);
         expect(record).not.toHaveProperty("b");
-        expect(record?.e).toHaveLength(3);
+        expect(record?.e).toHaveLength(1);
 
         await restart(key_move.after);
         expect_unverified(await open_message(delayed, "delayed", ARCHIVED));
         expect_unverified(await open_message(make_message(), "late", ARCHIVED));
-        expect_normal(await open_message(make_message(), "next", CURRENT));
+        expect_unconfirmed(await open_message(make_message(), "next", CURRENT));
+      },
+    );
+
+    it(
+      "never settles a repeat of an opening the replaced record knew",
+      LONG_TEST,
+      async () => {
+        const key_move = await move();
+        const message = make_message();
+
+        await leave_record_under_old_key(key_move, message);
+
+        for (const kind of [CURRENT, NEW_SESSION]) {
+          await restart(key_move.after);
+          expect_unconfirmed(await open_message(message, "repeat", kind));
+          expect(await settle_opening(PEER, message, "repeat")).toBe("pending");
+        }
       },
     );
   },
@@ -511,7 +535,7 @@ describe("an opening record that must stay as it is", () => {
 
     finish_load();
     await wait_for_account_key_load(KEY_LOAD_WAIT_MS);
-    expect_normal(await open_message(make_message(), "loaded", CURRENT));
+    expect_unconfirmed(await open_message(make_message(), "loaded", CURRENT));
     expect(await stored_bytes(name)).not.toEqual(bytes);
   });
 

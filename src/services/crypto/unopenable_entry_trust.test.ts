@@ -26,6 +26,7 @@ import { create_transactional_indexed_db } from "@/tests/fixtures/transactional_
 
 const session = vi.hoisted(() => ({
   key_load: null as Promise<void> | null,
+  after_read: null as ((prefix: string) => Promise<void>) | null,
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -43,6 +44,22 @@ vi.mock("./account_key_loader", () => ({
     await session.key_load;
   },
 }));
+vi.mock("./contact_entries", async (import_original) => {
+  const original = await import_original<typeof import("./contact_entries")>();
+
+  return {
+    ...original,
+    read_contact_entry: async (
+      ...args: Parameters<typeof original.read_contact_entry>
+    ) => {
+      const read = await original.read_contact_entry(...args);
+
+      await session.after_read?.(args[0]);
+
+      return read;
+    },
+  };
+});
 
 vi.mock("@/services/crypto/openpgp_loader", () => ({
   load_openpgp: async () => ({
@@ -76,6 +93,7 @@ const KEY_LOAD_WAIT_MS = 10_000;
 const LONG_TEST = { timeout: 120_000 };
 const SAVED_KEY = btoa("identity-key-aaaaaaaaaaaaaaaaaaaaaaaa");
 const SHOWN_KEY = btoa("identity-key-bbbbbbbbbbbbbbbbbbbbbbbb");
+const NEXT_KEY = btoa("identity-key-cccccccccccccccccccccccc");
 
 let db: ReturnType<typeof create_transactional_indexed_db>;
 let vault: EncryptedVault;
@@ -209,6 +227,7 @@ function current_name(prefix: string): Promise<string> {
 beforeEach(() => {
   localStorage.clear();
   session.key_load = null;
+  session.after_read = null;
   password = random_text(12);
   vault = {
     identity_key: "identity",
@@ -293,6 +312,43 @@ describe("trusting a key over a saved entry that cannot be opened", () => {
   });
 
   it(
+    "keeps an entry whose keys finish loading during the trust",
+    LONG_TEST,
+    async () => {
+      const name = await save_first_key();
+
+      expect(await trust_shown_key()).toBe("trusted");
+
+      const good_entry = await saved_entry(name);
+      let finish_load: () => void = () => undefined;
+
+      await make_unopenable(name);
+      reload_page();
+      session.key_load = new Promise((resolve) => {
+        finish_load = resolve;
+      });
+      await start_sign_in();
+      session.after_read = async (prefix) => {
+        if (prefix !== names.IDENTITY_PIN_PREFIX) return;
+
+        session.after_read = null;
+        await change_store((store) => store.put(good_entry, name));
+        finish_load();
+        await wait_for_account_key_load(KEY_LOAD_WAIT_MS);
+      };
+
+      expect(
+        await trust_recipient_keys(PEER, NEXT_KEY, null, null, false, true),
+      ).toBe("unreadable");
+      expect(session.after_read).toBeNull();
+      expect(await saved_entry(name)).toEqual(good_entry);
+      expect(
+        await trust_recipient_keys(PEER, SAVED_KEY, null, null, false, true),
+      ).toBe("retired");
+    },
+  );
+
+  it(
     "is refused and keeps a good entry when the storage fails",
     LONG_TEST,
     async () => {
@@ -349,6 +405,27 @@ describe("trusting a key over a saved entry that cannot be opened", () => {
   );
 
   it(
+    "remembers the readable older entry beside one that cannot be opened",
+    LONG_TEST,
+    async () => {
+      const name = await save_first_key();
+      const good_entry = await saved_entry(name);
+
+      await change_store((store) =>
+        store.put(good_entry, older_name(names.IDENTITY_PIN_PREFIX)),
+      );
+      await make_unopenable(name);
+      reload_page();
+      await sign_in();
+
+      expect(await trust_shown_key()).toBe("trusted");
+      expect(
+        await trust_recipient_keys(PEER, SAVED_KEY, null, null, false, true),
+      ).toBe("retired");
+    },
+  );
+
+  it(
     "accepts the confirmed key again after a later step failed",
     LONG_TEST,
     async () => {
@@ -372,6 +449,9 @@ describe("trusting a key over a saved entry that cannot be opened", () => {
         fingerprint: await compute_hash(base64_to_array(SHOWN_KEY)),
       });
       expect(await saved_entry(change)).toBeUndefined();
+      expect(
+        await trust_recipient_keys(PEER, SAVED_KEY, null, null, false, true),
+      ).toBe("retired");
     },
   );
 });
