@@ -148,11 +148,11 @@ describe("recovery code refresh prompt", () => {
   beforeEach(() => {
     localStorage.clear();
     reset_recovery_code_refresh();
-    state.codes = OUTDATED;
+    state.codes = [];
     state.has_codes = true;
     state.server_codes = null;
     state.adopted = [];
-    state.requires_bound = false;
+    state.requires_bound = true;
   });
 
   afterEach(() => {
@@ -169,7 +169,15 @@ describe("recovery code refresh prompt", () => {
     );
   });
 
-  it("stays away when the saved codes are current", async () => {
+  it("never interrupts a holder of short codes", async () => {
+    state.codes = OUTDATED;
+
+    await mount();
+
+    expect(modal()).toBeNull();
+  });
+
+  it("leaves an older backup with saved codes to the silent rewrite", async () => {
     state.codes = CURRENT;
 
     await mount();
@@ -177,16 +185,15 @@ describe("recovery code refresh prompt", () => {
     expect(modal()).toBeNull();
   });
 
-  it("opens for current codes on an older backup once supported", async () => {
-    state.codes = CURRENT;
-    state.requires_bound = true;
+  it("stays away when the backup needs no upgrade", async () => {
+    state.requires_bound = false;
 
     await mount();
 
-    expect(modal()?.textContent).toContain("required");
+    expect(modal()).toBeNull();
   });
 
-  it("stays away when another device already replaced the codes", async () => {
+  it("stays away when another device already saved codes", async () => {
     state.server_codes = CURRENT;
 
     await mount();
@@ -195,8 +202,8 @@ describe("recovery code refresh prompt", () => {
     expect(state.adopted).toEqual([CURRENT]);
   });
 
-  it("opens when the server still holds the older codes", async () => {
-    state.server_codes = OUTDATED;
+  it("opens when the server holds no saved codes either", async () => {
+    state.server_codes = [];
 
     await mount();
 

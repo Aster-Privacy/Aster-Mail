@@ -39,6 +39,34 @@ import {
   note_locked_message,
 } from "@/services/locked_attachment_store";
 
+const vault_state = vi.hoisted(() => ({
+  codes: [] as string[],
+  server_codes: null as string[] | null,
+}));
+
+vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/memory_key_store")
+  >()),
+  get_vault_from_memory: () => ({ recovery_codes: vault_state.codes }),
+  get_vault_owner_id: () => "account-1",
+}));
+
+vi.mock("@/services/crypto/vault_cas_write", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/vault_cas_write")
+  >()),
+  adopt_latest_vault_when: async (
+    accept: (vault: { recovery_codes: string[] }) => boolean,
+  ) => {
+    const vault = {
+      recovery_codes: vault_state.server_codes ?? vault_state.codes,
+    };
+
+    return accept(vault) ? vault : null;
+  },
+}));
+
 vi.mock("@/services/locked_data", () => ({
   imported_attachments_need_recovery: vi.fn(),
 }));
@@ -93,6 +121,8 @@ describe("AccountRecoverySection", () => {
   let root: Root;
 
   beforeEach(() => {
+    vault_state.codes = [];
+    vault_state.server_codes = null;
     clear_recovery_section_cache();
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -126,6 +156,53 @@ describe("AccountRecoverySection", () => {
       (button) => button.textContent === "common.locked_data_banner_action",
     );
   }
+
+  const SHORT_CODES = ["ASTER-AAAA-BBBB-CCCC"];
+
+  function notice_shown() {
+    return container.textContent?.includes(
+      "settings.recovery_codes_short_notice",
+    );
+  }
+
+  it("suggests new codes to a holder of short codes until dismissed", async () => {
+    vault_state.codes = SHORT_CODES;
+    vi.mocked(get_recovery_methods).mockResolvedValue(methods(0) as never);
+    await render();
+
+    expect(notice_shown()).toBe(true);
+
+    await act(async () => {
+      Array.from(container.querySelectorAll("button"))
+        .find((button) => button.textContent === "common.dismiss")!
+        .click();
+    });
+
+    expect(notice_shown()).toBe(false);
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render();
+
+    expect(notice_shown()).toBe(false);
+  });
+
+  it("says nothing about current codes", async () => {
+    vault_state.codes = ["ASTER-AAAA-BBBB-CCCC-DDDD"];
+    vi.mocked(get_recovery_methods).mockResolvedValue(methods(0) as never);
+    await render();
+
+    expect(notice_shown()).toBe(false);
+  });
+
+  it("says nothing when another device already replaced the codes", async () => {
+    vault_state.codes = SHORT_CODES;
+    vault_state.server_codes = ["ASTER-AAAA-BBBB-CCCC-DDDD"];
+    vi.mocked(get_recovery_methods).mockResolvedValue(methods(0) as never);
+    await render();
+
+    expect(notice_shown()).toBe(false);
+  });
 
   it("renders the loading state until recovery data arrives", async () => {
     let resolve_methods: (value: unknown) => void = () => undefined;
