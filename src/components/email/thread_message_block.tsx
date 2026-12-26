@@ -47,7 +47,7 @@ import {
   LanguageIcon,
 } from "@heroicons/react/20/solid";
 import { ChevronDownIcon, CheckIcon } from "@heroicons/react/16/solid";
-import { IslandDivider, IslandIconButton, Tooltip } from "@aster/ui";
+import { IslandIconButton, Tooltip } from "@aster/ui";
 
 import { render_collapsed_thread_message } from "./thread_message_collapsed";
 import { use_thread_message_block } from "./use_thread_message_block";
