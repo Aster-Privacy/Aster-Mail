@@ -46,25 +46,6 @@ async function encrypt_to(
   })) as string;
 }
 
-async function repeat_session_key(
-  armored: string,
-  copies: number,
-): Promise<string> {
-  const message = await openpgp.readMessage({ armoredMessage: armored });
-  const [session_key] = message.packets.filterByTag(
-    openpgp.enums.packet.publicKeyEncryptedSessionKey,
-  );
-  const packets = new openpgp.PacketList<openpgp.AnyPacket>();
-
-  for (let i = 0; i < copies; i += 1) packets.push(session_key);
-  packets.push(
-    ...message.packets.filterByTag(
-      openpgp.enums.packet.symEncryptedIntegrityProtectedData,
-    ),
-  );
-
-  return new openpgp.Message(packets).armor();
-}
 
 const open = (armored: string) =>
   decrypt_message_with_any_key(armored, [], "", [ours]);
@@ -83,10 +64,7 @@ describe("session key packet limit", () => {
   });
 
   it("refuses many anonymous session keys without trying any", async () => {
-    const armored = await repeat_session_key(
-      await encrypt_to([ours.toPublic()], true),
-      500,
-    );
+    const armored = await encrypt_to(Array(500).fill(ours.toPublic()), true);
     const attempt = vi.spyOn(
       openpgp.PublicKeyEncryptedSessionKeyPacket.prototype,
       "decrypt",
