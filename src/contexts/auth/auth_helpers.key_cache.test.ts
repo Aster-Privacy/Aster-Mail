@@ -32,6 +32,7 @@ vi.mock("@/services/api/keys", () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_prekey_bundle", () => ({
+  clear_ratchet_lookup_cooldowns: () => {},
   clear_ratchet_lookup_misses: () => {
     hoisted.lookup_miss_clears++;
   },

@@ -130,6 +130,8 @@ export { SendError } from "./send_queue_types";
 
 export { execute_external_send } from "./send_queue_encryption";
 
+const SEND_TURN_WAIT_LIMIT_MS = 10 * 60_000;
+
 class SendQueue {
   private queued_emails: QueuedEmailInternal[] = [];
   private send_mutex: Promise<void> = Promise.resolve();
@@ -145,7 +147,10 @@ class SendQueue {
     }
   }
 
-  private async with_send_lock<T>(operation: () => Promise<T>): Promise<T> {
+  private async with_send_lock(
+    operation: () => Promise<void>,
+    on_wait_expired: () => void,
+  ): Promise<void> {
     let release: () => void;
     const acquire = new Promise<void>((resolve) => {
       release = resolve;
@@ -153,15 +158,52 @@ class SendQueue {
 
     const previous = this.send_mutex;
 
-    this.send_mutex = acquire;
+    this.send_mutex = previous.then(() => acquire);
 
-    await previous;
+    let wait_timer: number | undefined;
+    const has_turn = await Promise.race([
+      previous.then(() => true),
+      new Promise<boolean>((resolve) => {
+        wait_timer = window.setTimeout(
+          () => resolve(false),
+          SEND_TURN_WAIT_LIMIT_MS,
+        );
+      }),
+    ]);
+
+    window.clearTimeout(wait_timer);
 
     try {
-      return await operation();
+      if (has_turn) {
+        await operation();
+      } else {
+        on_wait_expired();
+      }
     } finally {
       release!();
     }
+  }
+
+  private fail_send(email: QueuedEmailInternal, error: SendError): void {
+    this.report_error(error);
+    if (email.callbacks.on_error) {
+      email.callbacks.on_error(error);
+    }
+    email.callbacks.on_cancel();
+    show_toast(
+      error.message || get_active_translations().common.failed_to_send_email,
+      "error",
+    );
+  }
+
+  private fail_unsent(email: QueuedEmailInternal): void {
+    this.fail_send(
+      email,
+      create_error(
+        "send_failed",
+        get_active_translations().common.failed_to_send_email,
+      ),
+    );
   }
 
   private normalize_error(err: unknown): SendError {
@@ -199,36 +241,32 @@ class SendQueue {
   }
 
   private async process_queued_email(id: string): Promise<void> {
-    await this.with_send_lock(async () => {
-      const current_email = this.find_and_remove(id);
+    await this.with_send_lock(
+      async () => {
+        const current_email = this.find_and_remove(id);
 
-      if (!current_email) {
-        return;
-      }
-
-      if (this.refuse_for_owner(current_email)) return;
-
-      try {
-        const sent_id = await execute_send(current_email);
-
-        invalidate_mail_stats();
-        emit_email_sent();
-        current_email.callbacks.on_complete(sent_id);
-      } catch (err) {
-        const error = this.normalize_error(err);
-
-        this.report_error(error);
-        if (current_email.callbacks.on_error) {
-          current_email.callbacks.on_error(error);
+        if (!current_email) {
+          return;
         }
-        current_email.callbacks.on_cancel();
-        show_toast(
-          error.message ||
-            get_active_translations().common.failed_to_send_email,
-          "error",
-        );
-      }
-    });
+
+        if (this.refuse_for_owner(current_email)) return;
+
+        try {
+          const sent_id = await execute_send(current_email);
+
+          invalidate_mail_stats();
+          emit_email_sent();
+          current_email.callbacks.on_complete(sent_id);
+        } catch (err) {
+          this.fail_send(current_email, this.normalize_error(err));
+        }
+      },
+      () => {
+        const waiting_email = this.find_and_remove(id);
+
+        if (waiting_email) this.fail_unsent(waiting_email);
+      },
+    );
   }
 
   queue(email: EmailParams & QueueCallbacks, delay_ms: number): string | null {
@@ -318,30 +356,22 @@ class SendQueue {
 
     window.clearTimeout(current_email.timeout_id);
 
-    await this.with_send_lock(async () => {
-      if (this.refuse_for_owner(current_email)) return;
+    await this.with_send_lock(
+      async () => {
+        if (this.refuse_for_owner(current_email)) return;
 
-      try {
-        const sent_id = await execute_send(current_email);
+        try {
+          const sent_id = await execute_send(current_email);
 
-        invalidate_mail_stats();
-        emit_email_sent();
-        current_email.callbacks.on_complete(sent_id);
-      } catch (err) {
-        const error = this.normalize_error(err);
-
-        this.report_error(error);
-        if (current_email.callbacks.on_error) {
-          current_email.callbacks.on_error(error);
+          invalidate_mail_stats();
+          emit_email_sent();
+          current_email.callbacks.on_complete(sent_id);
+        } catch (err) {
+          this.fail_send(current_email, this.normalize_error(err));
         }
-        current_email.callbacks.on_cancel();
-        show_toast(
-          error.message ||
-            get_active_translations().common.failed_to_send_email,
-          "error",
-        );
-      }
-    });
+      },
+      () => this.fail_unsent(current_email),
+    );
 
     return true;
   }

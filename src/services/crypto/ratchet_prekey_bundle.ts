@@ -66,6 +66,36 @@ export function clear_ratchet_lookup_misses(): void {
   ratchet_lookup_misses.clear();
 }
 
+type RatchetLookupKind = "identity" | "bundle" | "history";
+
+const DEFAULT_COOLDOWN_SECS = 60;
+const lookup_cooldowns = new Map<RatchetLookupKind, number>();
+
+export function clear_ratchet_lookup_cooldowns(): void {
+  lookup_cooldowns.clear();
+}
+
+async function get_lookup<T>(kind: RatchetLookupKind, path: string) {
+  if (Date.now() < (lookup_cooldowns.get(kind) ?? 0)) {
+    return {
+      data: undefined as T | undefined,
+      error: "rate limited",
+      code: "RATE_LIMIT_EXCEEDED",
+      status: 429,
+    };
+  }
+
+  const response = await api_client.get<T>(path);
+
+  if (response.status === 429) {
+    const secs = response.retry_after_secs ?? DEFAULT_COOLDOWN_SECS;
+
+    lookup_cooldowns.set(kind, Date.now() + secs * 1000);
+  }
+
+  return response;
+}
+
 interface RatchetIdentity {
   user_id: string;
   kem_identity_key: string;
@@ -95,7 +125,7 @@ export async function fetch_ratchet_identity(
 
   if (is_recent_ratchet_miss(path)) return null;
 
-  const response = await api_client.get<RatchetIdentity>(path);
+  const response = await get_lookup<RatchetIdentity>("identity", path);
 
   note_ratchet_lookup(path, response.status);
 
@@ -117,7 +147,7 @@ export async function read_own_published_bundle(
   if (!username) return { status: "unavailable" };
 
   const path = `/crypto/v1/ratchet/identity/${encodeURIComponent(username)}?email=${encodeURIComponent(email)}`;
-  const response = await api_client.get<RatchetIdentity>(path);
+  const response = await get_lookup<RatchetIdentity>("identity", path);
 
   note_ratchet_lookup(path, response.status);
 
@@ -140,10 +170,14 @@ export async function fetch_prekey_bundle(
 
   if (is_recent_ratchet_miss(path)) return null;
 
-  let response = await api_client.get<PrekeyBundle>(path);
+  let response = await get_lookup<PrekeyBundle>("bundle", path);
 
-  if ((response.error || !response.data) && response.code !== "NOT_FOUND") {
-    response = await api_client.get<PrekeyBundle>(path);
+  if (
+    (response.error || !response.data) &&
+    response.code !== "NOT_FOUND" &&
+    response.status !== 429
+  ) {
+    response = await get_lookup<PrekeyBundle>("bundle", path);
   }
 
   note_ratchet_lookup(path, response.status);
@@ -183,7 +217,10 @@ export async function fetch_published_identity_history(
 
   if (is_recent_ratchet_miss(path)) return null;
 
-  const response = await api_client.get<RatchetIdentityHistoryResponse>(path);
+  const response = await get_lookup<RatchetIdentityHistoryResponse>(
+    "history",
+    path,
+  );
 
   note_ratchet_lookup(path, response.status);
 
@@ -277,12 +314,7 @@ async function republish_with_proof(
     return { ok: false, code: "vault_not_saved" };
   }
 
-  return upload_prekey_bundle_result(
-    vault,
-    owner_user_id,
-    undefined,
-    proof,
-  );
+  return upload_prekey_bundle_result(vault, owner_user_id, undefined, proof);
 }
 
 export async function upload_prekey_bundle_result(
