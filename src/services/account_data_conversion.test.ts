@@ -1028,6 +1028,7 @@ describe("recovering sent mail with a previous password", () => {
     );
 
     expect(summary?.converted).toBe(0);
+    expect(summary?.complete).toBe(true);
     expect(h.listings).toBe(0);
     expect(read_locked_sent_mail("account-1")).toBe(0);
   });
@@ -1051,6 +1052,35 @@ describe("recovering sent mail with a previous password", () => {
     );
     expect(read_locked_sent_mail("account-1")).toBe(0);
     expect(h.progress).toContainEqual({ sent_mail_done: true });
+  });
+
+  it("reports a recovery as complete only when it covered every item", async () => {
+    const identity_key = h.identity_key;
+
+    h.pages = one_page([await old_password_item("m1", { subject: "x" })]);
+    h.on_list = () => {
+      h.identity_key = "other identity";
+    };
+
+    const stopped = await recover_sent_mail_with_password(
+      "account-1",
+      "previous password",
+    );
+
+    expect(stopped).not.toBeNull();
+    expect(stopped?.complete).toBeUndefined();
+    expect(h.sent_writes).toEqual([]);
+
+    h.on_list = null;
+    h.identity_key = identity_key;
+
+    const finished = await recover_sent_mail_with_password(
+      "account-1",
+      "previous password",
+    );
+
+    expect(finished?.converted).toBe(1);
+    expect(finished?.complete).toBe(true);
   });
 
   it("converts current and previous password mail in one pass", async () => {

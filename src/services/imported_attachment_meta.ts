@@ -272,10 +272,12 @@ export async function envelope_carries_attachment_key(
   }
 }
 
+export type ImportedLockState = boolean | "partial" | null;
+
 export async function imported_attachments_locked(
   passphrase_bytes: Uint8Array | null,
   envelope_has_key: EnvelopeKeyCheck = envelope_carries_attachment_key,
-): Promise<boolean | null> {
+): Promise<ImportedLockState> {
   if (!(await account_keys_loaded())) return null;
 
   let after: string | undefined;
@@ -299,7 +301,9 @@ export async function imported_attachments_locked(
         continue;
       }
       if (await opens_with_current_keys(row)) continue;
-      if (envelope_checks >= IMPORTED_META_PROBE_ENVELOPE_CHECKS) return false;
+      if (envelope_checks >= IMPORTED_META_PROBE_ENVELOPE_CHECKS) {
+        return "partial";
+      }
       envelope_checks += 1;
       if (await envelope_has_key(row)) continue;
 
@@ -313,5 +317,5 @@ export async function imported_attachments_locked(
     after = next;
   }
 
-  return false;
+  return "partial";
 }
