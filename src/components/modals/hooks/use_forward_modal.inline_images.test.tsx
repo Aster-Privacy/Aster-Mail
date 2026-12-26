@@ -597,6 +597,7 @@ describe("forwarding a message whose text is left out", () => {
     mocks.sender_state.options = [];
     mocks.sender_state.resolved = null;
     mocks.extra_rows = [];
+    mocks.list_response = null;
     mocks.send_forward.mockResolvedValue({
       success: true,
       queued_id: "queue_1",
