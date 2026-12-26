@@ -379,7 +379,9 @@ async function signed_session_keys(
 function session_lacks_signed_pq_key(bootstrap: BootstrapData | null): boolean {
   return (
     !!bootstrap &&
-    (!bootstrap.pq_ciphertext || bootstrap.pq_key_id !== PQ_IDENTITY_KEY_ID)
+    (!bootstrap.pq_ciphertext ||
+      (bootstrap.pq_key_id !== PQ_IDENTITY_KEY_ID &&
+        bootstrap.recipient_pq_signed !== true))
   );
 }
 
@@ -1065,8 +1067,7 @@ async function session_post_quantum_status(
   }
 
   if (
-    !bootstrap.pq_ciphertext ||
-    bootstrap.pq_key_id !== PQ_IDENTITY_KEY_ID ||
+    session_lacks_signed_pq_key(bootstrap) ||
     bootstrap.recipient_pq_identity_key !== identity.pq_kem_public_key
   ) {
     return uncovered_status(identity.pq_kem_public_key);

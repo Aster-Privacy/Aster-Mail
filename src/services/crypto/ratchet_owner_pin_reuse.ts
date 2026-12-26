@@ -27,7 +27,10 @@ import {
   lookup_identity_pin_record,
 } from "./ratchet_identity_pin";
 import type { BundleVerification } from "./ratchet_own_bundle";
-import { RecipientKeyUntrustedError } from "./ratchet_types";
+import {
+  RecipientKeyUntrustedError,
+  RecipientPinUnreadableError,
+} from "./ratchet_types";
 
 export async function session_contradicts_pin(
   pin_id: string,
@@ -37,9 +40,11 @@ export async function session_contradicts_pin(
 
   const pinned = await lookup_identity_pin_record(pin_id);
 
-  if (!pinned || pinned === "unreadable") return false;
+  if (!pinned) return false;
+  if (pinned === "unreadable") throw new RecipientPinUnreadableError(pin_id);
 
   return (
+    pinned.conflict === true ||
     pinned.fingerprint !== (await compute_hash(base64_to_array(identity_key)))
   );
 }

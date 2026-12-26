@@ -99,6 +99,7 @@ vi.mock("./ratchet_prekey_bundle", () => ({
 
 import { recipient_post_quantum_status } from "./ratchet_encrypt";
 import { check_owner_key_pin } from "./ratchet_identity_pin";
+import { fetch_prekey_bundle } from "./ratchet_prekey_bundle";
 
 const pq_key = btoa(String.fromCharCode(...new Uint8Array(1184).fill(7)));
 
@@ -122,6 +123,7 @@ function signed_session(): Record<string, unknown> {
 
 describe("recipient_post_quantum_status", () => {
   beforeEach(() => {
+    vi.mocked(fetch_prekey_bundle).mockClear();
     h.owner_pin = "ok";
     h.accepted = false;
     h.bundle = pq_bundle();
@@ -395,6 +397,21 @@ describe("recipient_post_quantum_status", () => {
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
     ).resolves.toBe("supported");
   });
+
+  it("counts a session built on a signed one-time prekey", async () => {
+    h.bootstrap = {
+      ...signed_session(),
+      pq_key_id: 77,
+      recipient_pq_signed: true,
+    };
+    h.identity = { ...pq_bundle(), user_id: "u" };
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).resolves.toBe("supported");
+    expect(fetch_prekey_bundle).not.toHaveBeenCalled();
+  });
+
   it("flags a recipient whose bundle does not verify so compose can offer trust", async () => {
     h.verification = { verdict: "tampered", format: "v2", strict: false };
 

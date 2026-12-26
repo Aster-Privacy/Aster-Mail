@@ -33,6 +33,7 @@ vi.mock("@/services/account_manager", () => ({
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_owner_id: () => "acct-1",
+  get_vault_from_memory: () => null,
   get_derived_encryption_key: () => new Uint8Array(32).fill(3),
   on_vault_cleared: () => () => {},
   on_vault_stored: () => () => {},
@@ -210,14 +211,16 @@ describe("accepting a contact without an account key on offer", () => {
     });
   });
 
-  it("clears an account record that can never be opened", async () => {
+  it("keeps an account record that cannot be opened until the user confirms", async () => {
     const name = await current_name();
 
     h.store.set(name, null);
     forget_stored_names();
 
-    expect(await trust_recipient_keys(contact, identity, null)).toBe("trusted");
-    expect(h.store.has(name)).toBe(false);
+    expect(await trust_recipient_keys(contact, identity, null)).toBe(
+      "unreadable",
+    );
+    expect(h.store.has(name)).toBe(true);
   });
 });
 
@@ -245,6 +248,18 @@ describe("accepting a contact with an account key on offer", () => {
 });
 
 describe("accepting a contact with two differing identity records", () => {
+  it("reports the conflict until the user accepts the contact", async () => {
+    await save_identity_records(true);
+    expect(await lookup_identity_pin_record(contact)).toMatchObject({
+      conflict: true,
+    });
+
+    await trust_recipient_keys(contact, identity, "key", null, false, true);
+    expect(await lookup_identity_pin_record(contact)).toMatchObject({
+      conflict: false,
+    });
+  });
+
   it("asks for a review again when no identity key is on offer", async () => {
     const fingerprint = await save_identity_records(true);
 

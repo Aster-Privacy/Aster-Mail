@@ -511,8 +511,15 @@ describe("an opening record that must stay as it is", () => {
 
     finish_load();
     await wait_for_account_key_load(KEY_LOAD_WAIT_MS);
-    expect_normal(await open_message(make_message(), "loaded", CURRENT));
+
+    const message = make_message();
+
+    expect_normal(await open_message(message, "loaded", CURRENT));
     expect(await stored_bytes(name)).not.toEqual(bytes);
+
+    await restart(move.after);
+    expect(await settle_opening(PEER, message, "loaded")).toBe("settled");
+    expect(await settle_opening(PEER, message, "copy")).toBe("repeated");
   });
 
   it("is not replaced once another account is open", LONG_TEST, async () => {

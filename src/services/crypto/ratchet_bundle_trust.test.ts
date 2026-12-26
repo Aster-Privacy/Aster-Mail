@@ -307,6 +307,20 @@ describe("recipient bundle trust", () => {
     ).rejects.toBeInstanceOf(RecipientPinUnreadableError);
   });
 
+  it("does not send on a stored session when the contact's pin cannot be read", async () => {
+    const sender_vault = await make_vault();
+
+    h.bundle = pq_bundle_for(await make_vault());
+
+    expect(await send(sender_vault)).not.toBeNull();
+
+    h.pin_read_fails = true;
+
+    await expect(send(sender_vault)).rejects.toBeInstanceOf(
+      RecipientPinUnreadableError,
+    );
+  });
+
   it("does not count a self-signed address entry as binding a sender identity on first contact", async () => {
     h.vault = await make_vault();
     h.bundle = pq_bundle_for(await make_vault());
