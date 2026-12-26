@@ -31,6 +31,7 @@ const h = vi.hoisted(() => ({
   encrypt_calls: [] as unknown[][],
   encrypt_impl: null as null | ((...args: unknown[]) => Promise<unknown>),
   react_calls: [] as Record<string, unknown>[],
+  lookup: vi.fn(),
   identities: {} as Record<
     string,
     { email: string; address_hash: string; display_name?: string }
@@ -93,6 +94,7 @@ vi.mock("./recipient_classification", async (importOriginal) => {
     ...actual,
     is_internal_recipient: (email: string) =>
       email.endsWith("@astermail.org") || email.endsWith("@hosted.example"),
+    classify_recipients: h.lookup,
   };
 });
 
@@ -112,7 +114,10 @@ vi.mock("@/hooks/use_sender_aliases", () => ({
 
 import { send_reaction } from "./reaction_actions";
 import { set_post_quantum_prompt_handler } from "./post_quantum_consent";
-import { PostQuantumUnavailableError } from "./send_queue_types";
+import {
+  PostQuantumUnavailableError,
+  RecipientClassificationUnavailableError,
+} from "./send_queue_types";
 
 import { get_active_translations } from "@/lib/i18n/translations";
 
@@ -146,6 +151,8 @@ describe("send_reaction", () => {
     h.encrypt_calls = [];
     h.encrypt_impl = null;
     h.react_calls = [];
+    h.lookup.mockReset();
+    h.lookup.mockResolvedValue(new Map());
     h.live = "account-a";
     h.identities = {};
     h.routed_aliases = {};
@@ -274,15 +281,155 @@ describe("send_reaction", () => {
     );
   });
 
-  it("keeps a hosted custom domain sender on the plaintext reaction path", async () => {
+  it("seals a reaction to an Aster sender on a custom domain", async () => {
     const result = await send_reaction(
-      build_message({ sender_email: "person@hosted.example", is_external: true }),
+      build_message({
+        sender_email: "person@hosted.example",
+        is_external: true,
+        e2e_verified: true,
+        subject: "Private plans",
+      }),
       "👍",
     );
 
     expect(result.success).toBe(true);
-    expect(h.encrypt_calls).toHaveLength(0);
-    expect(h.react_calls[0].is_e2e_encrypted).toBe(false);
+    expect(h.lookup).toHaveBeenCalledWith(["person@hosted.example"], {
+      require_resolved: true,
+    });
+    expect(h.encrypt_calls).toHaveLength(1);
+    expect(h.react_calls[0].is_e2e_encrypted).toBe(true);
+    expect(h.react_calls[0].body).toBe("sealed");
+    expect(h.react_calls[0].hosted_recipients).toEqual([
+      "person@hosted.example",
+    ]);
+    expect(h.react_calls[0].reply_subject).toBeUndefined();
+    expect(JSON.stringify(h.react_calls[0])).not.toContain("Private plans");
+  });
+
+  it("shows a translated error when a custom domain reaction isn't accepted", async () => {
+    h.react_response = {
+      error: "server text",
+      code: "VALIDATION_ERROR",
+      server_code: "VALIDATION_ERROR",
+    };
+
+    const result = await send_reaction(
+      build_message({
+        sender_email: "person@hosted.example",
+        is_external: true,
+      }),
+      "👍",
+    );
+
+    expect(result).toEqual({
+      success: false,
+      error: get_active_translations().errors.failed_send_reaction,
+    });
+    expect(h.react_calls).toHaveLength(1);
+    expect(h.react_calls[0].is_e2e_encrypted).toBe(true);
+  });
+
+  it.each([
+    [
+      "asks for a readable body",
+      {
+        error: "Something went wrong",
+        server_code: "VALIDATION_ERROR",
+        body: {
+          error: "reaction body must be plaintext for external recipients",
+          code: "VALIDATION_ERROR",
+        },
+      },
+    ],
+    ["gives another reason", { error: "server text", server_code: "OTHER" }],
+    ["reports no success", { data: { success: false } }],
+  ])(
+    "sends a sealed reaction once when the server %s",
+    async (_answer, response) => {
+      h.react_response = response;
+
+      const result = await send_reaction(
+        build_message({
+          sender_email: "person@hosted.example",
+          is_external: true,
+          subject: "Private plans",
+        }),
+        "👍",
+      );
+
+      expect(result).toEqual({
+        success: false,
+        error: get_active_translations().errors.failed_send_reaction,
+      });
+      expect(h.react_calls).toHaveLength(1);
+      expect(h.react_calls[0].is_e2e_encrypted).toBe(true);
+      expect(h.react_calls[0].body).toBe("sealed");
+      expect(JSON.stringify(h.react_calls)).not.toContain("aster_reaction");
+      expect(JSON.stringify(h.react_calls)).not.toContain("Private plans");
+    },
+  );
+
+  it("seals to a custom domain sender when Require encryption is on", async () => {
+    h.preferences = { reactions_enabled: true, require_encryption: true };
+
+    const result = await send_reaction(
+      build_message({
+        sender_email: "person@hosted.example",
+        is_external: true,
+      }),
+      "👍",
+    );
+
+    expect(result.success).toBe(true);
+    expect(h.react_calls[0].is_e2e_encrypted).toBe(true);
+  });
+
+  it("sends nothing when the sender can't be looked up", async () => {
+    h.lookup.mockRejectedValue(
+      new RecipientClassificationUnavailableError("try again", [
+        "person@example.com",
+      ]),
+    );
+
+    const result = await send_reaction(
+      build_message({ sender_email: "person@example.com", is_external: true }),
+      "👍",
+    );
+
+    expect(result).toEqual({ success: false, error: "try again" });
+    expect(h.react_calls).toHaveLength(0);
+  });
+
+  it.each([
+    "e2e_verified",
+    "e2e_sender_bound",
+    "e2e_details_sealed",
+    "body_was_encrypted",
+  ] as const)(
+    "leaves out the subject of a message marked %s",
+    async (field) => {
+      const result = await send_reaction(
+        build_message({
+          sender_email: "person@example.com",
+          is_external: true,
+          subject: "Private plans",
+          [field]: true,
+        }),
+        "👍",
+      );
+
+      expect(result.success).toBe(true);
+      expect(JSON.stringify(h.react_calls[0])).not.toContain("Private plans");
+    },
+  );
+
+  it("keeps the subject when the message arrived as regular mail", async () => {
+    await send_reaction(
+      build_message({ sender_email: "person@example.com", is_external: true }),
+      "👍",
+    );
+
+    expect(h.react_calls[0].reply_subject).toBe("Hello");
   });
 
   it("sends nothing to an outside sender when Require encryption is on", async () => {
@@ -365,6 +512,8 @@ describe("reaction sender", () => {
     h.routed_ghosts = { ghost_hash: ghost };
     h.populated = true;
     h.after_load = null;
+    h.lookup.mockReset();
+    h.lookup.mockResolvedValue(new Map());
     h.ensure.mockReset();
     h.ensure.mockImplementation(async () => {
       h.after_load?.();

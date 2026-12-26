@@ -29,6 +29,7 @@ export interface ReactRequest {
   body: string;
   subject?: string;
   is_e2e_encrypted?: boolean;
+  hosted_recipients?: string[];
   encrypted_envelope?: string;
   envelope_nonce?: string;
   folder_token?: string;
