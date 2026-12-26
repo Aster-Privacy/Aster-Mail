@@ -1446,3 +1446,107 @@ describe("send actions while sending is limited", () => {
     expect(ctx.reset_form).not.toHaveBeenCalled();
   });
 });
+
+describe("a message with send options is saved before it is handed off", () => {
+  const expiring = { ...email_data, expires_at: "2027-03-01T10:00:00.000Z" };
+  const protected_data = {
+    ...expiring,
+    expiry_password: "correct horse",
+    secure_external: true,
+  };
+  const saved_draft = { id: "draft_9", version: 2 };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    undo_send_delay_ms = 10_000;
+    queue_email_to_server.mockResolvedValue({ queue_id: "queued_1" });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function slow_save() {
+    let finish: (draft: typeof saved_draft) => void = () => undefined;
+    const persist_unsent_draft = vi.fn(
+      () =>
+        new Promise<typeof saved_draft>((resolve) => {
+          finish = resolve;
+        }),
+    );
+
+    return { persist_unsent_draft, finish: () => finish(saved_draft) };
+  }
+
+  const settle = async () => {
+    for (let i = 0; i < 10; i += 1) await Promise.resolve();
+  };
+
+  it.each([
+    ["internal", execute_internal_send],
+    ["mixed", execute_mixed_send],
+  ])("saves an expiring %s message before queueing it", async (_, send) => {
+    const save = slow_save();
+    const pending = send(make_ctx(save), expiring);
+
+    await settle();
+    expect(save.persist_unsent_draft).toHaveBeenCalledWith(expiring);
+    expect(queue_email_to_server).not.toHaveBeenCalled();
+
+    save.finish();
+    await expect(pending).resolves.toBe(true);
+    expect(queue_email_to_server).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves a password message before starting the undo timer", async () => {
+    const save = slow_save();
+    const pending = execute_external_email_send(make_ctx(save), protected_data);
+
+    await settle();
+    expect(save.persist_unsent_draft).toHaveBeenCalledWith(protected_data);
+    expect(undo_send_add).not.toHaveBeenCalled();
+
+    save.finish();
+    await pending;
+    expect(undo_send_add).toHaveBeenCalledTimes(1);
+    clearTimeout(undo_send_add.mock.calls[0][0].timeout_id);
+  });
+
+  it("queues anyway when the save hangs and tracks the draft when it lands", async () => {
+    vi.useFakeTimers();
+    const save = slow_save();
+    const payload: Record<string, unknown> = {};
+
+    peek_pending_send_payload.mockReturnValue(payload);
+    const pending = execute_internal_send(make_ctx(save), expiring);
+
+    await vi.advanceTimersByTimeAsync(8_000);
+    await expect(pending).resolves.toBe(true);
+    expect(queue_email_to_server).toHaveBeenCalledTimes(1);
+
+    save.finish();
+    await settle();
+    expect(remember_queued_send_draft).toHaveBeenCalledWith(
+      "queued_1",
+      "draft_9",
+    );
+    expect(payload.draft_id).toBe("draft_9");
+  });
+
+  it("queues anyway when the save fails", async () => {
+    const persist_unsent_draft = vi.fn().mockRejectedValue(new Error("no"));
+
+    await expect(
+      execute_internal_send(make_ctx({ persist_unsent_draft }), expiring),
+    ).resolves.toBe(true);
+    expect(queue_email_to_server).toHaveBeenCalledTimes(1);
+  });
+
+  it("adds no save for a queued message without send options", async () => {
+    const persist_unsent_draft = vi.fn();
+
+    await execute_internal_send(make_ctx({ persist_unsent_draft }), email_data);
+
+    expect(persist_unsent_draft).not.toHaveBeenCalled();
+  });
+});
