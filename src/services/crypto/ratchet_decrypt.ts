@@ -2042,6 +2042,10 @@ async function open_ratchet_for_recipient(
         if (sender_unchecked) first_contact_key.value = null;
 
         const peer_sync_key = await get_sync_encryption_key();
+        const peer_opening = {
+          ...session_opening(peer_session.ratchet, peer_session.plaintext),
+          below_floor: was_opened_below_floor(peer_session.ratchet),
+        };
 
         if (peer_sync_key) {
           await sync_ratchet_to_server(
@@ -2056,13 +2060,12 @@ async function open_ratchet_for_recipient(
         }
 
         return {
-          ...session_opening(peer_session.ratchet, peer_session.plaintext),
+          ...peer_opening,
           sender_identity_key: peer_session.peer_identity_key,
           first_contact,
           ...(sender_unchecked
             ? { key_standing: "unavailable" as const, sender_unchecked }
             : {}),
-          below_floor: was_opened_below_floor(peer_session.ratchet),
         };
       }
     }
