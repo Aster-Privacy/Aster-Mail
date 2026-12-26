@@ -1039,6 +1039,18 @@ describe("session started with an earlier key", () => {
     },
   );
 
+  it.each([true, false])(
+    "keeps a losing marked session for its late messages (versioned %s)",
+    (versioned) => {
+      expect(
+        session_dropped_by_merge(confirmed, unconfirmed, versioned),
+      ).toEqual(unconfirmed);
+      expect(
+        session_dropped_by_merge(unconfirmed, confirmed, versioned),
+      ).toBeNull();
+    },
+  );
+
   it("stays marked when a copy of the same session lacks the mark", () => {
     const stripped = make_state({
       remote_identity_key: "a",

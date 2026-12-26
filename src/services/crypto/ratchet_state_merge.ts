@@ -348,9 +348,10 @@ export function session_dropped_by_merge(
   remote_versioned = true,
   archived: RatchetState[] = [],
 ): SerializedState | null {
-  if (!remote_versioned) return null;
   if (local.conversation_id !== remote.conversation_id) return null;
   if (same_epoch(local.state, remote.state)) return null;
+  if (sole_confirmed(local.state, remote.state) === local.state) return remote;
+  if (!remote_versioned) return null;
   if (shares_session_sender(local.state, remote.state)) return null;
   if (merge_discards_local_epoch(local, remote, remote_versioned)) return null;
 

@@ -4449,10 +4449,12 @@ describe("opening message made with an earlier key of this account", () => {
     publish("davidw", make_vault((await generate_ratchet_keys())!));
     clear_sender_identity_authentication_cache();
     restore(new Map());
+    h.discarded = 0;
 
     expect(await receive(one, receiver_vault, "m1")).toBe("one");
     expect(await receive(two, receiver_vault, "m2")).toBe("two");
     expect(is_unauthenticated_plaintext("two", "m2")).toBe(true);
+    expect(h.discarded).toBe(0);
   });
 
   it("does not take over the stored session on a device without one", async () => {
@@ -4487,6 +4489,49 @@ describe("opening message made with an earlier key of this account", () => {
       expect(await receive(opening, next, "m2")).toBe("restarted");
       expect(is_unauthenticated_plaintext("restarted", "m2")).toBe(true);
       expect(stored_ratchet_states()).toHaveLength(0);
+    } finally {
+      vi.mocked(api_client.get).mockReset();
+    }
+  });
+
+  it("prefers the stored session on a device without one", async () => {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault);
+    publish("davidw", sender_vault);
+
+    const [one, two] = await send_openings(["one", "two"], sender_vault);
+
+    restore(new Map());
+    expect(await receive(one, receiver_vault, "m1")).toBe("one");
+
+    const conversation_id = await derive_conversation_id(
+      "hello@astermail.org",
+      "davidw@astermail.org",
+    );
+    const current = (await load_ratchet_state(conversation_id))!;
+    const next = await replaced_keys(receiver_vault, "signed_prekey");
+
+    publish("hello", next);
+    next.data_kek_random = true;
+    h.vault = next;
+
+    const sync_key = await get_sync_encryption_key();
+
+    expect(sync_key).not.toBeNull();
+    await sync_ratchet_to_server(current, sync_key!);
+    const uploaded = vi.mocked(api_client.post).mock.calls.at(-1)![1] as object;
+
+    vi.mocked(api_client.get).mockResolvedValue({
+      data: { ...uploaded, state_version: 2 },
+    } as never);
+    restore(new Map());
+    reset_ratchet_sync_memory();
+
+    try {
+      expect(await receive(two, next, "m2")).toBe("two");
+      expect(is_unauthenticated_plaintext("two", "m2")).toBe(false);
     } finally {
       vi.mocked(api_client.get).mockReset();
     }

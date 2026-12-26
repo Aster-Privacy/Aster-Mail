@@ -1934,7 +1934,7 @@ async function open_ratchet_for_recipient(
       throw new Error("Opening message was already used");
     }
 
-    if (!repeated && (plaintext === null || !ratchet)) {
+    if (!repeated && (bootstrap_retired || plaintext === null || !ratchet)) {
       const server_session = await load_usable_server_session(
         conversation_id,
         loaded_snapshot,
@@ -2190,7 +2190,7 @@ async function open_ratchet_for_recipient(
         (bootstrap_seen.claim !== "first" ||
           session_already_on_chain(loaded_snapshot, data.header.dh_public))))
   ) {
-    if (!retired_opening) {
+    if (!retired_opening && !retired_key) {
       await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
     }
 
@@ -2231,7 +2231,7 @@ async function open_ratchet_for_recipient(
           ratchet.get_remote_identity_key(),
         )))
   ) {
-    if (!retired_opening && (!retired_key || !loaded_snapshot)) {
+    if (!retired_opening && !retired_key) {
       await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
     }
 
@@ -2256,10 +2256,10 @@ async function open_ratchet_for_recipient(
   await save_ratchet_state(ratchet, null, owner);
 
   if (ratchet_origin === "bootstrap" && !retired_opening) {
-    await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
-  }
+    if (!retired_key) {
+      await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
+    }
 
-  if (ratchet_origin === "bootstrap" && !retired_opening) {
     const remote_identity_key = opening.sender_identity_key;
 
     if (
@@ -2293,10 +2293,6 @@ async function open_ratchet_for_recipient(
         caught,
       );
     }
-  }
-
-  if (retired_opening && stripped_ratchets.has(ratchet)) {
-    await note_persistent_downgrade(sender_email);
   }
 
   return {

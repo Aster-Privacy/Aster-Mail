@@ -1831,7 +1831,7 @@ describe("decrypting an older start after an account bound opening", () => {
     );
 
     expect(saved_weak_bootstrap()).toEqual([true]);
-    expect(await restore_handshake_downgrade(SENDER)).toBe(true);
+    expect(await restore_handshake_downgrade(SENDER)).toBe(false);
   });
 
   it("stores no notice for a weak start when the sender was never seen with post-quantum keys", async () => {
