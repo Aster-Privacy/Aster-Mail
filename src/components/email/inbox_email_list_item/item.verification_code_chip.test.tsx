@@ -96,12 +96,15 @@ const base_email = {
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 
-function render_row(overrides: Partial<InboxEmail> = {}): HTMLElement {
+function render_row(
+  overrides: Partial<InboxEmail> = {},
+  density: "comfortable" | "compact" = "comfortable",
+): HTMLElement {
   act(() => {
     root!.render(
       <InboxEmailListItem
         current_view="inbox"
-        density="comfortable"
+        density={density}
         email={{ ...base_email, ...overrides } as InboxEmail}
         is_active={false}
         on_archive={() => {}}
@@ -156,4 +159,40 @@ describe("InboxEmailListItem verification code chip", () => {
     expect(buttons.length).toBeGreaterThan(0);
     expect(row.textContent).toContain("482913");
   });
+
+  it.each(["comfortable", "compact"] as const)(
+    "keeps one copy code chip clear of the hover actions in %s rows",
+    (density) => {
+      const row = render_row(
+        {
+          sender_email: "no-reply@example.com",
+          subject: "Your sign-in code",
+          preview:
+            "Your verification code is 482913. It expires in 10 minutes.",
+        },
+        density,
+      );
+      const buttons = copy_buttons(row);
+
+      expect(buttons).toHaveLength(1);
+      expect(
+        buttons[0].closest('[data-testid="row-hover-actions"]'),
+      ).toBeNull();
+
+      for (
+        let node: HTMLElement | null = buttons[0];
+        node && node !== row;
+        node = node.parentElement
+      ) {
+        expect(node.className).not.toMatch(/:invisible|:hidden|opacity-0/);
+      }
+
+      const subject = row.querySelector("[data-mail-text]")!;
+
+      expect(
+        buttons[0].compareDocumentPosition(subject) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    },
+  );
 });
