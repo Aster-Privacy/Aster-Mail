@@ -120,6 +120,18 @@ export function WebPinOverlay({
   const verifying_ref = useRef(false);
   const lists_dropped_ref = useRef<Promise<void> | null>(null);
   const message_timer = useRef<number | null>(null);
+  const key_timer = useRef<number | null>(null);
+
+  const flash_key = useCallback((key: string) => {
+    if (key_timer.current !== null) {
+      window.clearTimeout(key_timer.current);
+    }
+    set_pressed_key(key);
+    key_timer.current = window.setTimeout(() => {
+      key_timer.current = null;
+      set_pressed_key(null);
+    }, 120);
+  }, []);
 
   const show_message = useCallback((text: string, sticky = false) => {
     if (message_timer.current !== null) {
@@ -139,6 +151,9 @@ export function WebPinOverlay({
     return () => {
       if (message_timer.current !== null) {
         window.clearTimeout(message_timer.current);
+      }
+      if (key_timer.current !== null) {
+        window.clearTimeout(key_timer.current);
       }
     };
   }, []);
@@ -320,16 +335,13 @@ export function WebPinOverlay({
         const k = e.key;
 
         if (k >= "0" && k <= "9") {
-          set_pressed_key(k);
-          setTimeout(() => set_pressed_key(null), 120);
+          flash_key(k);
           handle_digit(k);
         } else if (k === "Backspace") {
-          set_pressed_key("Backspace");
-          setTimeout(() => set_pressed_key(null), 120);
+          flash_key("Backspace");
           handle_backspace();
         } else if (k === "Enter") {
-          set_pressed_key("Enter");
-          setTimeout(() => set_pressed_key(null), 120);
+          flash_key("Enter");
           handle_text_submit();
         }
       }
@@ -338,7 +350,13 @@ export function WebPinOverlay({
     window.addEventListener("keydown", on_key);
 
     return () => window.removeEventListener("keydown", on_key);
-  }, [active_type, handle_digit, handle_backspace, handle_text_submit]);
+  }, [
+    active_type,
+    flash_key,
+    handle_digit,
+    handle_backspace,
+    handle_text_submit,
+  ]);
 
   const toggle_password_mode = useCallback(() => {
     if (verifying_ref.current) return;
