@@ -49,6 +49,11 @@ vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
 }));
 
+vi.mock("@/services/api/account_key", () => ({
+  get_account_key_capabilities: async () => ({ sealed_passkey_names: false }),
+  peek_account_key_capabilities: () => ({ sealed_passkey_names: false }),
+}));
+
 vi.mock("@/services/api/webauthn", () => ({
   list_hardware_keys: vi.fn(async () => ({ data: { keys: [] } })),
   initiate_hardware_key_registration: (proof?: unknown) => initiate_mock(proof),

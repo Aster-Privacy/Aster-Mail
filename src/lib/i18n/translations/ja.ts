@@ -12916,6 +12916,10 @@ export const ja = {
     unnamed_security_key: "セキュリティキー",
     rename: "名前を変更",
     rename_saved: "名前を更新しました",
+    rename_unavailable:
+      "現在、名前の変更を利用できないため、名前は変更されませんでした。後でもう一度お試しください。",
+    name_not_saved:
+      "キーは追加されましたが、名前は保存されませんでした。名前の変更が利用できるようになったら、後で名前を付けられます。",
   },
   errors: {
     sending_limited: "送信が制限されています",

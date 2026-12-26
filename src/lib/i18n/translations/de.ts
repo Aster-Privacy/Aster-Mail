@@ -13366,6 +13366,10 @@ export const de = {
     unnamed_security_key: "Sicherheitsschlüssel",
     rename: "Umbenennen",
     rename_saved: "Name aktualisiert",
+    rename_unavailable:
+      "Der Name wurde nicht geändert, weil das Umbenennen derzeit nicht verfügbar ist. Versuchen Sie es später erneut.",
+    name_not_saved:
+      "Der Schlüssel wurde hinzugefügt, aber sein Name wurde nicht gespeichert. Sie können ihn später benennen, sobald das Umbenennen verfügbar ist.",
   },
   errors: {
     sending_limited: "Das Senden ist eingeschränkt",

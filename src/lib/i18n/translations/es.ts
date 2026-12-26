@@ -13214,6 +13214,10 @@ export const es = {
     unnamed_security_key: "Llave de seguridad",
     rename: "Renombrar",
     rename_saved: "Nombre actualizado",
+    rename_unavailable:
+      "El nombre no se cambió porque no es posible cambiarlo en este momento. Inténtalo de nuevo más tarde.",
+    name_not_saved:
+      "La llave se añadió, pero su nombre no se guardó. Puedes ponerle un nombre más adelante, cuando sea posible cambiarlo.",
   },
   errors: {
     sending_limited: "El envío está limitado",

@@ -48,6 +48,11 @@ vi.mock("@/contexts/auth/session_passphrase", () => ({
   get_session_passphrase: () => "pass",
 }));
 
+vi.mock("@/services/api/account_key", () => ({
+  get_account_key_capabilities: async () => ({ sealed_passkey_names: false }),
+  peek_account_key_capabilities: () => ({ sealed_passkey_names: false }),
+}));
+
 vi.mock("@/services/api/webauthn", () => ({
   initiate_hardware_key_registration: vi.fn(),
   list_hardware_keys: vi.fn(async () => ({ data: { keys: [] } })),

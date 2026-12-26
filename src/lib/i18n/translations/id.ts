@@ -7418,6 +7418,10 @@ export const id: Translations = {
     removed: "Passkey dihapus",
     rename: "Ubah nama",
     rename_saved: "Nama diperbarui",
+    rename_unavailable:
+      "Nama tidak diubah karena penggantian nama tidak tersedia saat ini. Coba lagi nanti.",
+    name_not_saved:
+      "Kunci telah ditambahkan, tetapi namanya tidak disimpan. Anda dapat memberinya nama nanti, saat penggantian nama tersedia.",
     register_success: "Passkey terdaftar",
     registering: "Mendaftarkan...",
     not_supported:

@@ -11652,6 +11652,9 @@ export const zh_CN = {
     unnamed_security_key: "安全密钥",
     rename: "重命名",
     rename_saved: "名称已更新",
+    rename_unavailable: "目前无法重命名，因此名称未更改。请稍后重试。",
+    name_not_saved:
+      "密钥已添加，但名称未保存。待重命名功能可用后，您可以再为其命名。",
   },
   errors: {
     sending_limited: "发送受限",

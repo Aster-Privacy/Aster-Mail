@@ -43,6 +43,7 @@ vi.mock("@/services/crypto/storage_write_key", async (import_original) => ({
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
+    get_expected_user_id: () => "user-a",
     get: vi.fn(async () => ({
       data: {
         keys: h.listed.map((entry) => ({
@@ -72,7 +73,10 @@ vi.mock("@/services/api/csrf", () => ({ clear_csrf_cache: vi.fn() }));
 vi.mock("@/lib/i18n/translations", () => ({
   get_active_translations: () => ({
     errors: { encryption_keys_unavailable: "keys unavailable" },
-    passkeys: { unnamed_security_key: "Security key" },
+    passkeys: {
+      unnamed_security_key: "Security key",
+      rename_unavailable: "name not changed",
+    },
   }),
 }));
 
@@ -205,25 +209,29 @@ describe("passkey names", () => {
     ]);
   });
 
-  it("keeps sending plain names until the server supports sealed ones", async () => {
+  it("creates without a name and sends no rename until the server supports sealed ones", async () => {
     await complete_hardware_key_registration(registration("Phone"));
     const renamed = await rename_hardware_key("key-1", "Desk key");
 
-    expect(h.last_post?.name_encrypted).toBe("Phone");
-    expect(h.last_put?.friendly_name).toBe("Desk key");
-    expect(renamed.error).toBeUndefined();
+    expect(h.last_post?.name_encrypted).toBeNull();
+    expect(h.last_post?.id).toBe("cred");
+    expect(h.last_put).toBeNull();
+    expect(renamed.data).toBeUndefined();
+    expect(renamed.error).toBe("name not changed");
   });
 
-  it("falls back to the plain name when the account key is missing", async () => {
+  it("creates without a name and sends no rename when the account key is missing", async () => {
     h.sealed_names = true;
     h.key = null;
 
     await complete_hardware_key_registration(registration("Phone"));
     const renamed = await rename_hardware_key("key-1", "Desk key");
 
-    expect(h.last_post?.name_encrypted).toBe("Phone");
-    expect(h.last_put?.friendly_name).toBe("Desk key");
-    expect(renamed.error).toBeUndefined();
+    expect(h.last_post?.name_encrypted).toBeNull();
+    expect(h.last_post?.id).toBe("cred");
+    expect(h.last_put).toBeNull();
+    expect(renamed.data).toBeUndefined();
+    expect(renamed.error).toBe("name not changed");
   });
 
   it("clears a name without sealing anything", async () => {
