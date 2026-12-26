@@ -2879,6 +2879,8 @@ export const pl = {
     recovery_codes_title: "Twoje kody odzyskiwania",
     recovery_codes_status:
       "Utworzono {{date}}. Pozostało {{remaining}} z {{total}}.",
+    recovery_codes_short_notice:
+      "Twoje kody odzyskiwania mają starszy, krótszy format. Nadal działają. Aby zwiększyć ochronę, pobierz nowe kody w dogodnym dla Ciebie momencie.",
     recovery_codes_low:
       "Zostało Ci mało kodów odzyskiwania. Pobierz nowe kody, aby nie stracić dostępu.",
     recovery_codes_used: "Użyty",

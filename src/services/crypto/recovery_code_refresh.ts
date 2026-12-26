@@ -27,7 +27,10 @@ import {
   canonicalize_recovery_code,
   is_valid_recovery_code,
 } from "./recovery_key";
-import { marks_bound_backup } from "./recovery_backup_refresh";
+import {
+  marks_bound_backup,
+  recovery_codes_of,
+} from "./recovery_backup_refresh";
 import { adopt_latest_vault_when } from "./vault_cas_write";
 
 export const CURRENT_RECOVERY_CODE_SEGMENTS = 4;
@@ -67,6 +70,24 @@ export function needs_new_recovery_codes(
   return requires_bound_backup && !!vault && !marks_bound_backup(vault);
 }
 
+function needs_required_replacement(
+  vault: EncryptedVault | null | undefined,
+  requires_bound_backup: boolean,
+): boolean {
+  if (!vault || recovery_codes_of(vault).length > 0) return false;
+
+  return needs_new_recovery_codes(vault, requires_bound_backup);
+}
+
+export async function confirm_outdated_recovery_codes(): Promise<boolean> {
+  const has_outdated = (vault: EncryptedVault | null) =>
+    has_outdated_recovery_codes(vault?.recovery_codes);
+
+  if (!has_outdated(get_vault_from_memory())) return false;
+
+  return (await adopt_latest_vault_when(has_outdated)) !== null;
+}
+
 export async function requires_bound_recovery_backup(): Promise<boolean> {
   try {
     return (await get_sync_format_readiness()).recovery_backup_bound === true;
@@ -96,16 +117,16 @@ export async function confirm_recovery_code_refresh_due(
 ): Promise<boolean> {
   if (!has_codes || is_recovery_code_refresh_deferred()) return false;
 
-  if (!needs_new_recovery_codes(get_vault_from_memory(), true)) return false;
+  if (!needs_required_replacement(get_vault_from_memory(), true)) return false;
 
   const requires_bound = await requires_bound_recovery_backup();
 
-  if (!needs_new_recovery_codes(get_vault_from_memory(), requires_bound)) {
+  if (!needs_required_replacement(get_vault_from_memory(), requires_bound)) {
     return false;
   }
 
   const adopted = await adopt_latest_vault_when(
-    (vault) => !needs_new_recovery_codes(vault, requires_bound),
+    (vault) => !needs_required_replacement(vault, requires_bound),
   );
 
   return adopted === null;

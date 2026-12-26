@@ -2623,6 +2623,8 @@ export const en: Translations = {
       "Enter your password to see your recovery codes.",
     recovery_codes_title: "Your recovery codes",
     recovery_codes_status: "Created {{date}}. {{remaining}} of {{total}} left.",
+    recovery_codes_short_notice:
+      "Your recovery codes use an older, shorter format. They still work. For stronger protection, get new codes when it suits you.",
     recovery_codes_low:
       "You are running low on recovery codes. Get new codes so you do not get locked out.",
     recovery_codes_used: "Used",

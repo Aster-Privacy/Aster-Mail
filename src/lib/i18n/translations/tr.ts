@@ -2685,6 +2685,8 @@ export const tr = {
     recovery_codes_title: "Kurtarma kodlarınız",
     recovery_codes_status:
       "{{date}} tarihinde oluşturuldu. {{total}} kodun {{remaining}} tanesi kaldı.",
+    recovery_codes_short_notice:
+      "Kurtarma kodlarınız eski ve daha kısa bir biçimde. Hâlâ çalışıyorlar. Daha güçlü koruma için size uygun bir zamanda yeni kod alın.",
     recovery_codes_low:
       "Kurtarma kodlarınız azalıyor. Hesabınızdan kilitlenmemek için yeni kod alın.",
     recovery_codes_used: "Kullanıldı",

@@ -13139,6 +13139,8 @@ export const id: Translations = {
     recovery_codes_title: "Kode pemulihan Anda",
     recovery_codes_status:
       "Dibuat {{date}}. Tersisa {{remaining}} dari {{total}}.",
+    recovery_codes_short_notice:
+      "Kode pemulihan Anda memakai format lama yang lebih pendek. Kode tersebut masih berfungsi. Untuk perlindungan yang lebih kuat, dapatkan kode baru kapan pun Anda sempat.",
     recovery_codes_low:
       "Kode pemulihan Anda hampir habis. Dapatkan kode baru agar Anda tidak kehilangan akses.",
     recovery_codes_used: "Digunakan",
