@@ -1154,9 +1154,9 @@ describe("reply modal drafts around a send", () => {
       await type_reply("<p>See you soon</p>");
       await advance(1_600);
 
-      expect(
-        mocks.update_draft.mock.calls.at(-1)?.[1].draft_options,
-      ).toEqual({ unresolved: ["attachments_missing"] });
+      expect(mocks.update_draft.mock.calls.at(-1)?.[1].draft_options).toEqual({
+        unresolved: ["attachments_missing"],
+      });
     });
 
     it("holds a scheduled send", async () => {
@@ -1620,9 +1620,7 @@ describe("reply modal drafts around a send", () => {
 
       expect(latest!.recipients.to).toContain("team@astermail.org");
 
-      mocks.sender_state.options = [
-        sender("alias_team", "team@astermail.org"),
-      ];
+      mocks.sender_state.options = [sender("alias_team", "team@astermail.org")];
       await render_hook({ ...opened });
 
       expect(latest!.recipients.to).toContain("dana@example.com");
