@@ -3363,6 +3363,7 @@ export interface CommonTranslations {
 }
 
 export interface SettingsTranslations {
+  protection_change_step_up_description: string;
   referral_load_failed: string;
   sandbox_off_by_setting_notice: string;
   sandbox_off_notice: string;

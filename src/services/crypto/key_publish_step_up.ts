@@ -127,7 +127,7 @@ export async function with_key_publish_proof<T>(
 }
 
 export async function send_with_protection_proof<
-  R extends { code?: string; server_code?: string },
+  R extends object,
 >(send: (proof?: ReauthProof) => Promise<R>): Promise<R> {
   let refusal: R | undefined;
   const outcome = await with_key_publish_proof<R>(
@@ -135,7 +135,7 @@ export async function send_with_protection_proof<
     async (proof) => {
       const response = await send(proof);
 
-      if (!is_step_up_refusal(response)) {
+      if (!is_step_up_refusal(response as { code?: string })) {
         return { status: "finished", value: response };
       }
       refusal = response;
