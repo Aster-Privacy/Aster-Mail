@@ -174,3 +174,35 @@ describe("opening a long thread with one slow message", () => {
     expect(result.messages).toHaveLength(THREAD_SIZE);
   });
 });
+
+describe("opening a long thread whose messages decrypt one after another", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clear_thread_decrypt_cache();
+    api_mocks.get_thread_messages.mockResolvedValue({
+      data: { thread_token: "thread-1", messages: thread_items() },
+    });
+    envelope_mocks.decrypt_mail_envelope.mockImplementation(
+      async (_cipher: string, _nonce: string, id: string) => {
+        const wait_ms = ((Number(id.slice(1)) * 7) % THREAD_SIZE) * 5;
+
+        await new Promise((resolve) => setTimeout(resolve, wait_ms));
+
+        return envelope_for(id);
+      },
+    );
+  });
+
+  it("does not redraw the thread for each message that arrives", async () => {
+    const on_partial = vi.fn();
+
+    const result = await fetch_and_decrypt_thread_messages(
+      "thread-1",
+      "me@example.com",
+      { on_partial },
+    );
+
+    expect(result.messages).toHaveLength(THREAD_SIZE);
+    expect(on_partial).not.toHaveBeenCalled();
+  });
+});
