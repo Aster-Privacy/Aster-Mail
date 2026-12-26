@@ -27,6 +27,7 @@ import { extract_mime_attachments } from "@/utils/mime_attachment_parts";
 import {
   decrypted_content_tag,
   set_decrypted_mime_attachments,
+  set_decrypted_mime_parts_only,
 } from "@/services/decrypted_mime_attachments";
 import { normalize_quote_address } from "@/lib/reply_quote";
 import {
@@ -60,6 +61,7 @@ import {
   inspect_nested_signed_mime,
   verify_nested_signed_part,
 } from "@/services/crypto/nested_signed_mime";
+import { signed_from_differs } from "@/services/crypto/signed_from";
 import {
   get_external_decryption_keys,
   settle_external_pgp_key_load,
@@ -900,14 +902,27 @@ export async function resolve_inbound_pgp_body(
       evidence.shown_bytes,
     );
 
-    const sender_verification = await judge_sender_signature(
+    const signature_status = await judge_sender_signature(
       evidence,
       sender_email,
       keys_to_try,
     );
-    const body = /^content-type\s*:/im.test(shown)
-      ? extract_mime_body(shown)
-      : shown;
+    const is_mime = /^content-type\s*:/im.test(shown);
+
+    if (mail_item_id && sender_email) {
+      set_decrypted_mime_parts_only(
+        mail_item_id,
+        is_mime && signature_status === "verified",
+      );
+    }
+
+    const sender_verification =
+      signature_status === "verified" &&
+      sender_email &&
+      signed_from_differs(shown, sender_email)
+        ? "unknown"
+        : signature_status;
+    const body = is_mime ? extract_mime_body(shown) : shown;
     const signed_by =
       sender_email &&
       sender_verification === "verified" &&

@@ -53,6 +53,7 @@ import {
   sealed_timestamp,
   settle_sealed_fields,
 } from "@/services/crypto/sealed_message_fields";
+import { prevailing_sender_verification } from "@/services/crypto/envelope_verification";
 import { envelope_source_id } from "@/services/crypto/envelope_source";
 import {
   sent_copy_encryption_scope,
@@ -248,7 +249,10 @@ async function resolve_envelope_body(
   body_text = pgp.body;
 
   if (pgp.decrypted && pgp.sender_verification) {
-    envelope.sender_verification = pgp.sender_verification;
+    envelope.sender_verification = prevailing_sender_verification(
+      envelope.sender_verification,
+      pgp.sender_verification,
+    );
   }
 
   if (is_password_protected_body(body_text)) {
