@@ -50,7 +50,7 @@ export function use_row_text_state(email: InboxEmail) {
     is_sender_pending: false,
     is_subject_pending: false,
     is_preview_pending: false,
-    is_unreadable: email.is_encrypted === true && !email.subject,
+    is_unreadable: !email.subject,
     is_stalled,
   };
 }

@@ -77,6 +77,8 @@ vi.mock("@aster/ui", async (import_original) => ({
 const { InboxEmailListItem } =
   await import("@/components/email/inbox_email_list_item/item");
 const { mail_to_email } = await import("@/hooks/email_list_helpers/mapping");
+const { settle_pending_rows } =
+  await import("@/hooks/email_list_helpers/row_store");
 const { reset_unavailable_retries } =
   await import("@/components/email/use_unavailable_retry");
 
@@ -202,6 +204,34 @@ describe("list rows that are still being decrypted", () => {
       "common.message_temporarily_unavailable",
     );
   });
+
+  it.each([true, false])(
+    "says so when only the sender opened, waiting %s",
+    (is_waiting) => {
+      const pending = {
+        ...sealed_row({ decrypt_pending: true }),
+        is_encrypted: false,
+        sender_name: "Sender",
+        sender_email: "sender@example.com",
+      };
+
+      render(settle_pending_rows([pending], () => is_waiting)[0]);
+      act(() => {
+        vi.advanceTimersByTime(30_000);
+      });
+
+      const text = container!.textContent ?? "";
+
+      expect(skeletons()).toBe(0);
+      expect(text).toContain("Sender");
+      expect(text).toContain(
+        is_waiting
+          ? "common.message_temporarily_unavailable"
+          : "mail.encrypted_message_unavailable",
+      );
+      expect(text).not.toContain("mail.no_subject");
+    },
+  );
 
   it("says so when a message can't be decrypted", () => {
     render(sealed_row({ decrypt_pending: false }));

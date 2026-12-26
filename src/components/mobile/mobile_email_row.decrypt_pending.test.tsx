@@ -133,6 +133,32 @@ describe("MobileEmailRow while a message is being decrypted", () => {
     expect(row.querySelectorAll(".aster_skeleton").length).toBeGreaterThan(0);
   });
 
+  it("says so when only the sender opened and the rest stalls", () => {
+    vi.useFakeTimers();
+
+    try {
+      const row = render({
+        ...SEALED,
+        sender_name: "Sender",
+        sender_email: "sender@example.com",
+        is_encrypted: false,
+        is_decrypt_pending: true,
+      });
+
+      act(() => {
+        vi.advanceTimersByTime(30_000);
+      });
+
+      expect(row.querySelectorAll(".aster_skeleton")).toHaveLength(0);
+      expect(row.textContent).toContain(
+        "common.message_temporarily_unavailable",
+      );
+      expect(row.textContent).not.toContain("mail.no_subject");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("says so when a message can't be decrypted", () => {
     const row = render(SEALED);
 
