@@ -90,6 +90,7 @@ import {
 } from "@/services/crypto/decrypt_readiness";
 
 import { note_undecryptable_signal } from "@/services/crypto/undecryptable_signals";
+import { bounded_mime_boundary } from "@/lib/mime_boundary";
 
 export {
   RATCHET_UNDECRYPTABLE_SENTINEL,
@@ -390,7 +391,7 @@ function decode_transfer_encoding(body: string, headers: string): string {
 function get_boundary(headers: string): string | null {
   const match = headers.match(/boundary\s*=\s*(?:"([^"\r\n]+)"|([^\s";]+))/i);
 
-  return match?.[1] ?? match?.[2] ?? null;
+  return bounded_mime_boundary(match?.[1] ?? match?.[2]);
 }
 
 interface MultipartResult {

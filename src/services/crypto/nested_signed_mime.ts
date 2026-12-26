@@ -29,6 +29,7 @@ import {
   binary_to_bytes,
   bytes_to_binary,
 } from "@/utils/mime_attachment_parts";
+import { bounded_mime_boundary } from "@/lib/mime_boundary";
 
 const MAX_SIGNED_MIME_BYTES = 64 * 1024 * 1024;
 const PRINTABLE_ASCII = /^[\x20-\x7e]+$/;
@@ -102,6 +103,7 @@ export function inspect_nested_signed_mime(
   }
 
   if (
+    !bounded_mime_boundary(boundary) ||
     !PRINTABLE_ASCII.test(boundary) ||
     count_matches(entity.headers, /(?:^|\r\n)content-type\s*:/gi) !== 1 ||
     count_matches(entity.headers, /boundary\s*=/gi) !== 1

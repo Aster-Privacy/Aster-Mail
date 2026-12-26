@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { drop_blanks_before_newline } from "@/lib/address_scans";
+import { bounded_mime_boundary } from "@/lib/mime_boundary";
 
 export interface MimeAttachmentPart {
   filename: string;
@@ -400,7 +401,9 @@ function collect_parts(
 
   const content_type = parse_header_value(node.headers.get("content-type"));
   const type = content_type.value || "text/plain";
-  const boundary = content_type.params.get("boundary");
+  const boundary = bounded_mime_boundary(
+    content_type.params.get("boundary"),
+  );
 
   if (type.startsWith("multipart/") && boundary) {
     for (const raw_part of split_multipart(node.body, boundary)) {
