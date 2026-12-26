@@ -936,10 +936,11 @@ describe("offline queue replay gates", () => {
 
     hoisted.execute_send.mockResolvedValue(undefined);
     await retry_failed_actions();
-    await process_offline_queue();
+    await vi.waitFor(async () => {
+      expect(await get_queue()).toHaveLength(0);
+    });
 
     expect(await get_failed_actions()).toHaveLength(0);
-    expect(await get_queue()).toHaveLength(0);
     expect(hoisted.execute_send).toHaveBeenLastCalledWith(
       expect.objectContaining({ to: ["friend@astermail.org"] }),
     );
@@ -1661,6 +1662,9 @@ describe("offline queue while sending is limited", () => {
     reset_sending_state();
     resume_held_sends();
     await process_offline_queue();
+    await vi.waitFor(async () => {
+      expect(await get_queue()).toHaveLength(0);
+    });
   });
 
   it("keeps the message, never retries it, and says so once", async () => {
