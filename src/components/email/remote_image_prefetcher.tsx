@@ -23,6 +23,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_lockdown_active } from "@/hooks/use_lockdown_active";
+import { use_lockdown_held } from "@/hooks/use_lockdown_held";
 import { MAIL_EVENTS } from "@/hooks/mail_events";
 import { effective_remote_image_mode } from "@/lib/remote_content_policy";
 import { get_image_proxy_url } from "@/lib/image_proxy";
@@ -58,7 +59,8 @@ function read_settings(): string {
 export function RemoteImagePrefetcher(): null {
   const { is_authenticated, user, current_account_id } = use_auth();
   const { preferences } = use_preferences();
-  const lockdown_active = use_lockdown_active();
+  const lockdown_held = use_lockdown_held();
+  const lockdown_active = use_lockdown_active() || lockdown_held;
   const settings = useSyncExternalStore(
     subscribe_image_cache_settings,
     read_settings,

@@ -36,6 +36,12 @@ import {
 import { get_image_proxy_url } from "@/lib/image_proxy";
 import { should_defer_proxied_images } from "@/lib/image_proxy_grant";
 import { parse_srcset_candidates } from "@/lib/url_value";
+import {
+  LOCKDOWN_CHANGED_EVENT,
+  is_lockdown_held,
+  subscribe_lockdown_hold,
+} from "@/services/lockdown_pending";
+import { is_any_lockdown_active } from "@/services/lockdown_store";
 
 const RETRY_AFTER_MS = 30_000;
 const DEFERRED_IMAGE_SELECTOR = `img[${COMPOSE_DEFERRED_SRC_ATTRIBUTE}]`;
@@ -70,7 +76,8 @@ export function set_compose_image_session_factory(
 }
 
 export function defer_compose_images(html: string): string {
-  if (!html || !should_defer_proxied_images()) return html;
+  if (!html) return html;
+  if (!should_defer_proxied_images() && !is_lockdown_held()) return html;
 
   const proxy_url = get_image_proxy_url();
   let proxy_path: string;
@@ -221,19 +228,33 @@ function start_hydration(root: HTMLElement): () => void {
   };
 
   const scan = () => {
-    if (stopped) return;
+    if (stopped || is_lockdown_held()) return;
 
-    for (const slot of pending_slots(root)) request(slot.value);
+    const slots = pending_slots(root);
+
+    if (slots.length === 0 || is_any_lockdown_active()) return;
+
+    const loads_directly = !should_defer_proxied_images();
+
+    for (const slot of slots) {
+      if (loads_directly) slot.show(slot.value);
+      else request(slot.value);
+    }
   };
 
   const observer = new MutationObserver(scan);
 
+  const unsubscribe = subscribe_lockdown_hold(scan);
+
   observer.observe(root, { childList: true, subtree: true });
+  window.addEventListener(LOCKDOWN_CHANGED_EVENT, scan);
   scan();
 
   return () => {
     stopped = true;
     observer.disconnect();
+    unsubscribe();
+    window.removeEventListener(LOCKDOWN_CHANGED_EVENT, scan);
     hide_shown_images(root);
     session?.dispose();
     session = null;

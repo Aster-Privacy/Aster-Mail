@@ -1190,6 +1190,7 @@ export function AccountSection({ on_go_to_inbox }: AccountSectionProps = {}) {
       />
 
       <StepUpModal
+        allow_security_key
         confirm_label={
           step_up_mode === "remove" ? t("common.remove") : t("common.save")
         }

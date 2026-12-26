@@ -24,6 +24,7 @@ import type { MimeAttachmentPart } from "@/utils/mime_attachment_parts";
 
 import { is_email_drag, read_email_drag } from "@/components/email/inbox/category_drag";
 import { is_js_whitespace, trim_end_while } from "@/lib/linear_trim";
+import { envelope_source_id } from "@/services/crypto/envelope_source";
 
 export const EML_MIME_TYPE = "message/rfc822";
 export const MAX_FORWARD_AS_ATTACHMENT = 20;
@@ -177,6 +178,8 @@ export async function open_stored_message(mail_id: string) {
     resolve_our_email,
     item.id,
     item.created_at,
+    undefined,
+    envelope_source_id(item),
   );
 
   return readable ? { item, envelope: readable } : null;

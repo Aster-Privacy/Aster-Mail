@@ -87,6 +87,7 @@ import {
   MAIL_EVENTS,
   on_mail_event,
 } from "@/hooks/mail_events";
+import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { decrypt_mail_metadata } from "@/services/crypto/mail_metadata";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_compose_manager } from "@/components/compose/compose_manager";
@@ -1141,6 +1142,7 @@ export function use_email_detail_load() {
           response.data.dkim_result,
           response.data.created_at,
           response.data,
+          envelope_source_id(response.data),
         );
 
         attachment_meta_ready = prefetch_attachment_meta([email_id]);

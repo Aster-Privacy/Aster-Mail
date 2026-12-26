@@ -64,6 +64,7 @@ import {
 import { show_action_toast } from "@/components/toast/action_toast";
 import { get_aster_footer } from "@/components/compose/compose_shared";
 import { update_item_metadata } from "@/services/crypto/mail_metadata";
+import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { emit_mail_item_updated } from "@/hooks/mail_events";
 import { get_read_intent } from "@/services/read_intent";
 import { current_opened_mail_scope } from "@/services/user_opened_mail";
@@ -268,6 +269,7 @@ export function use_mobile_mail_detail() {
         dkim_result: detail.mail_item?.dkim_result,
         dmarc_result: detail.mail_item?.dmarc_result,
         raw_headers: detail.email.raw_headers,
+        envelope_source: envelope_source_id(detail.mail_item),
       },
     ];
   }, [messages, detail.email, detail.mail_item]);

@@ -28,6 +28,7 @@ import {
 import { get_image_proxy_url } from "@/lib/image_proxy";
 import { effective_remote_image_mode } from "@/lib/remote_content_policy";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
+import { is_lockdown_held } from "@/services/lockdown_pending";
 
 export function scheduled_body_html(
   body: string,
@@ -38,7 +39,7 @@ export function scheduled_body_html(
 ): string {
   if (!is_html_content(body)) return plain_text_to_html(body);
 
-  const lockdown = is_any_lockdown_active();
+  const lockdown = is_lockdown_held() || is_any_lockdown_active();
   const mode = lockdown ? "never" : effective_remote_image_mode(preferences);
 
   return sanitize_html(body, {

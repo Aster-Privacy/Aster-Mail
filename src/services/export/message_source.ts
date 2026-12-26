@@ -42,6 +42,7 @@ import {
   decrypt_attachment_meta,
   decrypt_attachment_data,
 } from "@/services/crypto/attachment_crypto";
+import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
 
 const PAGE_SIZE = 500;
@@ -240,6 +241,7 @@ export function create_account_message_source(): ExportSource {
             item.id,
             item.created_at,
             item,
+            envelope_source_id(item),
           );
 
           if (!readable) {

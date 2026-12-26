@@ -594,6 +594,7 @@ export function PasskeySection() {
       />
 
       <StepUpModal
+        allow_security_key
         destructive
         confirm_label={t("common.remove")}
         description={t("passkeys.remove_last_key_step_up_description")}
@@ -607,6 +608,7 @@ export function PasskeySection() {
       />
 
       <StepUpModal
+        allow_security_key
         confirm_label={t("common.continue")}
         description={t("common.step_up_description")}
         is_open={!!step_up_add}

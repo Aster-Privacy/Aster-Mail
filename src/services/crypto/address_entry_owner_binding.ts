@@ -33,18 +33,27 @@ import { owner_signing_key } from "./handshake_keys/bundle_signing";
 import {
   sign_cleartext,
   verify_prekey_signature_time,
+  verify_ratchet_prekey_bundle_detailed,
 } from "./key_manager_pgp_signing";
 import { get_passphrase_from_memory } from "./memory_key_store";
 import {
   check_owner_key_pin,
   type OwnerKeyPinStatus,
 } from "./ratchet_identity_pin";
+import { settled_lookup_miss } from "./ratchet_lookup_outcome";
+import { fetch_ratchet_identity } from "./ratchet_prekey_bundle";
+import { type PublishedIdentityEntry } from "./sender_key_retirement";
 
 const OWNER_BINDING_LABEL = "aster/ratchet/address-owner/v1";
 
 type EntryKeys = Omit<
   SignedAddressEntry,
   "address" | "signed_prekey_signature"
+>;
+
+type OwnedEntry = EntryKeys & { owner_signature?: string | null };
+type AccountBundle = NonNullable<
+  Awaited<ReturnType<typeof fetch_ratchet_identity>>
 >;
 
 export function address_owner_binding_text(
@@ -81,7 +90,7 @@ export interface EntryOwnerVerdict {
 
 async function entry_owner_signature_time(
   pin_id: string,
-  entry: EntryKeys & { owner_signature?: string | null },
+  entry: OwnedEntry,
   owner_public_key: string,
 ): Promise<number | null> {
   if (!entry.owner_signature) return null;
@@ -109,7 +118,7 @@ async function entry_owner_signature_time(
 
 export async function is_entry_signed_by_owner(
   pin_id: string,
-  entry: EntryKeys & { owner_signature?: string | null },
+  entry: OwnedEntry,
   owner_public_key: string,
 ): Promise<boolean> {
   return (
@@ -120,7 +129,7 @@ export async function is_entry_signed_by_owner(
 export async function verify_entry_owner(
   pin_id: string,
   username: string,
-  entry: EntryKeys & { owner_signature?: string | null },
+  entry: OwnedEntry,
 ): Promise<EntryOwnerVerdict | null> {
   if (!entry.owner_signature) return null;
 
@@ -148,5 +157,103 @@ export async function verify_entry_owner(
     status,
     owner_public_key,
     signed_at: signed_at > 0 ? signed_at : null,
+  };
+}
+
+export type EntryOwnerStanding = "bound" | "unbound" | "replaced";
+
+async function is_account_bundle_signed_by(
+  account: AccountBundle,
+  owner_public_key: string,
+): Promise<boolean> {
+  const verification = await verify_ratchet_prekey_bundle_detailed(
+    account.signed_prekey_signature,
+    account.kem_identity_key,
+    account.signed_prekey,
+    owner_public_key,
+    account.pq_kem_public_key ?? null,
+  );
+
+  return verification.verdict === "verified";
+}
+
+export async function entry_owner_standing(
+  pin_id: string,
+  username: string,
+  entry: OwnedEntry,
+): Promise<EntryOwnerStanding> {
+  if (!entry.owner_signature) return "unbound";
+
+  const response = await get_recipient_public_key(username, pin_id);
+  const published_key = response.data?.public_key;
+
+  if (!published_key) {
+    settled_lookup_miss(response);
+
+    return "unbound";
+  }
+
+  const account = await fetch_ratchet_identity(username, pin_id);
+
+  if (!account || account.address_scoped === true) return "unbound";
+
+  const is_changed = async (owner_key: string): Promise<boolean> =>
+    (await check_owner_key_pin(
+      pin_id,
+      owner_key,
+      entry.kem_identity_key,
+      false,
+    )) === "changed";
+
+  for (const owner_key of [
+    published_key,
+    ...(response.data?.previous_public_keys ?? []),
+  ]) {
+    if (!(await is_entry_signed_by_owner(pin_id, entry, owner_key))) continue;
+    if (!(await is_account_bundle_signed_by(account, owner_key))) continue;
+    if (!(await is_changed(owner_key))) return "bound";
+
+    return owner_key === published_key || (await is_changed(published_key))
+      ? "replaced"
+      : "unbound";
+  }
+
+  return "unbound";
+}
+
+export interface OwnedEntryKeys {
+  current: string | null;
+  entries: PublishedIdentityEntry[];
+  unproven?: string[];
+}
+
+export async function owned_entry_keys(
+  pin_id: string,
+  username: string,
+  entry: OwnedEntry,
+  endorsers: string[],
+  listed: PublishedIdentityEntry[],
+): Promise<OwnedEntryKeys> {
+  const standing = await entry_owner_standing(pin_id, username, entry);
+
+  const current = entry.kem_identity_key;
+  const listed_keys = listed.flatMap(({ kem_identity_key }) =>
+    kem_identity_key ? [kem_identity_key] : [],
+  );
+
+  if (standing === "unbound") {
+    return { current: null, entries: [], unproven: [current, ...listed_keys] };
+  }
+
+  const proven = new Set([current, ...endorsers]);
+
+  return {
+    current,
+    entries: listed.map((item) =>
+      item.kem_identity_key && !proven.has(item.kem_identity_key)
+        ? { ...item, kem_identity_key: current }
+        : item,
+    ),
+    unproven: listed_keys.filter((key) => !proven.has(key)),
   };
 }

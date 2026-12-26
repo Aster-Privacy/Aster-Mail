@@ -89,8 +89,11 @@ vi.mock("@/services/crypto/envelope", async (importOriginal) => {
 const { array_to_base64 } = await import("@/services/crypto/envelope");
 const { prefetch_attachment_meta, clear_attachment_meta_cache } =
   await import("@/services/attachment_meta_cache");
-const { register_envelope_attachment_keys, clear_attachment_keys } =
-  await import("@/services/crypto/inbound_attachment_keys");
+const {
+  register_envelope_attachment_keys,
+  settle_attachment_manifest,
+  clear_attachment_keys,
+} = await import("@/services/crypto/inbound_attachment_keys");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -144,7 +147,7 @@ function list_first_row_only(): void {
   });
 }
 
-async function render_list(): Promise<HTMLDivElement> {
+async function render_list(envelope_source?: string): Promise<HTMLDivElement> {
   const host = document.createElement("div");
 
   document.body.appendChild(host);
@@ -152,7 +155,12 @@ async function render_list(): Promise<HTMLDivElement> {
   root = createRoot(host);
 
   act(() => {
-    root!.render(<AttachmentList mail_item_id={MAIL_ITEM_ID} />);
+    root!.render(
+      <AttachmentList
+        envelope_source={envelope_source}
+        mail_item_id={MAIL_ITEM_ID}
+      />,
+    );
   });
 
   await act(async () => {
@@ -215,6 +223,40 @@ describe("AttachmentList for mail whose envelope lists keys", () => {
     expect(host.textContent).toContain("statement.pdf");
     expect(host.textContent).toContain("planted.pdf");
   });
+
+  it.each([
+    ["the shown envelope", "envelope_a", false],
+    ["another envelope", "envelope_b", true],
+    ["an envelope that is not known", undefined, true],
+  ])(
+    "compares a list that arrives later with %s",
+    async (_name, envelope_source, is_marked) => {
+      const host = await render_list(envelope_source);
+
+      await act(async () => {
+        settle_attachment_manifest(
+          MAIL_ITEM_ID,
+          [
+            {
+              seq: 0,
+              key: array_to_base64(new Uint8Array(32).fill(1)),
+              filename: "statement.pdf",
+              content_type: "application/pdf",
+              size: 24,
+              sha256: "a".repeat(64),
+            },
+          ],
+          "envelope_a",
+        );
+        for (let turn = 0; turn < 12; turn++) await Promise.resolve();
+      });
+
+      expect(host.textContent).toContain("statement.pdf");
+      expect(
+        host.querySelector('[data-testid="attachment_unverified"]') !== null,
+      ).toBe(is_marked);
+    },
+  );
 
   it("hides a row the envelope does not list", async () => {
     list_first_row_only();

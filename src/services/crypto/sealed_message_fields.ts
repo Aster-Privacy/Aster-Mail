@@ -22,7 +22,7 @@ import type { SealedAddress } from "@/utils/sealed_message_details";
 
 import {
   note_opened_without_attachment_list,
-  register_sealed_attachment_manifest,
+  settle_attachment_manifest,
 } from "./inbound_attachment_keys";
 
 import {
@@ -112,14 +112,16 @@ export function settle_sealed_fields(
   bundle: SubjectBundle,
   sealed: boolean,
   mail_item_id?: string,
+  source?: string,
 ): boolean {
-  const opened_without_list =
-    bundle.attachment_manifest === undefined && is_body_opened(bundle.body);
+  const has_list = bundle.attachment_manifest !== undefined;
+  const opened_without_list = !has_list && is_body_opened(bundle.body);
 
   if (!sealed) {
-    register_sealed_attachment_manifest(
+    settle_attachment_manifest(
       mail_item_id,
-      bundle.attachment_manifest === undefined ? undefined : null,
+      has_list ? null : undefined,
+      source,
     );
     if (opened_without_list) note_opened_without_attachment_list(mail_item_id);
 
@@ -130,9 +132,10 @@ export function settle_sealed_fields(
   envelope.raw_headers = without_reply_to(envelope.raw_headers);
   settle_sealed_details(envelope, bundle);
 
-  const listed = register_sealed_attachment_manifest(
+  const listed = settle_attachment_manifest(
     mail_item_id,
     bundle.attachment_manifest,
+    source,
   );
 
   if (opened_without_list) note_opened_without_attachment_list(mail_item_id);

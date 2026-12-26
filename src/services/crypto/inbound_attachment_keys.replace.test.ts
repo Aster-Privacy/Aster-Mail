@@ -92,17 +92,64 @@ describe("each decrypt replaces the attachments of its mail id", () => {
     expect(get_attachment_entry("mail_x", 0)).toBeNull();
   });
 
-  it("clears the sealed mark when a later decrypt is not sealed", () => {
+  it("keeps the sealed list when a later decrypt is not sealed", () => {
     register_sealed_attachment_manifest("mail_x", [
       manifest_entry(0, "key_one", "invoice.pdf"),
     ]);
 
     const bundle = { subject: null, body: "" } as SubjectBundle;
 
-    settle_sealed_fields({ subject: "Later" }, bundle, false, "mail_x");
+    expect(
+      settle_sealed_fields({ subject: "Later" }, bundle, false, "mail_x"),
+    ).toBe(false);
 
-    expect(has_sealed_attachment_manifest("mail_x")).toBe(false);
+    expect(has_sealed_attachment_manifest("mail_x")).toBe(true);
+    expect(get_attachment_entry("mail_x", 0)?.key).toBe("key_one");
+    expect(get_attachment_entry("mail_x", 0)?.sha256).toBe("a".repeat(64));
+  });
+
+  it("ignores other envelope keys once a later copy has no usable list", () => {
+    const manifest = [manifest_entry(0, "key_one", "invoice.pdf")];
+
+    for (const sealed of [true, false]) {
+      for (const attachment_manifest of [undefined, null, [{ seq: "x" }]]) {
+        clear_attachment_keys();
+        register_sealed_attachment_manifest("mail_x", manifest);
+        register_envelope_attachment_keys("mail_x", {
+          attachment_keys: [{ seq: 0, key: "key_other" }],
+        });
+
+        settle_sealed_fields(
+          { subject: "Later" },
+          { subject: null, body: "", attachment_manifest } as SubjectBundle,
+          sealed,
+          "mail_x",
+        );
+
+        expect(get_attachment_key("mail_x", 0)).toBe("key_one");
+        expect(has_sealed_attachment_manifest("mail_x")).toBe(true);
+      }
+    }
+  });
+
+  it("takes the list of a later sealed copy", () => {
+    register_sealed_attachment_manifest("mail_x", [
+      manifest_entry(0, "key_one", "invoice.pdf"),
+    ]);
+
+    settle_sealed_fields(
+      { subject: "Later" },
+      {
+        subject: null,
+        body: "Body",
+        attachment_manifest: [manifest_entry(1, "key_two", "notes.pdf")],
+      } as SubjectBundle,
+      true,
+      "mail_x",
+    );
+
     expect(get_attachment_entry("mail_x", 0)).toBeNull();
+    expect(get_attachment_key("mail_x", 1)).toBe("key_two");
   });
 
   it("replaces envelope keys from a different envelope", () => {

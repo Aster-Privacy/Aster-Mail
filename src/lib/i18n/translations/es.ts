@@ -13210,6 +13210,8 @@ export const es = {
       "No se encontró la clave del dispositivo necesaria para leer este almacenamiento. Para volver a vincular este dispositivo, cierra sesión y vuelve a iniciarla. Tus datos en el servidor no han cambiado.",
     wrong_folder_password:
       "Contraseña de carpeta incorrecta. Inténtalo de nuevo. La carpeta sigue bloqueada.",
+    folder_password_wait:
+      "Demasiados intentos con la contraseña de la carpeta. Espera {{time}} e inténtalo de nuevo.",
     wrong_external_account_password:
       "La contraseña de tu cuenta externa no coincide. Revísala en Ajustes e inténtalo de nuevo. Tu conexión guardada no ha cambiado.",
     decrypt_wrong_key:

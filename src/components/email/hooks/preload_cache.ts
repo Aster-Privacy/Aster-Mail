@@ -75,6 +75,7 @@ import {
   settle_sealed_fields,
 } from "@/services/crypto/sealed_message_fields";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
+import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { decrypt_mail_metadata } from "@/services/crypto/mail_metadata";
 import { sent_copy_encryption_scope } from "@/services/crypto/sent_encryption_evidence";
 import { pgp_body_end_to_end } from "@/services/crypto/internal_sender_authentication";
@@ -694,7 +695,15 @@ export async function preload_email_detail(
         pgp.verified === true,
       );
 
-      settle_sealed_fields(envelope, subject_bundle, fields_sealed, item.id);
+      const envelope_source = envelope_source_id(item);
+
+      settle_sealed_fields(
+        envelope,
+        subject_bundle,
+        fields_sealed,
+        item.id,
+        envelope_source,
+      );
       const attachment_meta_ready = prefetch_attachment_meta([target_id]);
       const e2e_details_sealed = has_sealed_details(
         subject_bundle,
@@ -829,6 +838,7 @@ export async function preload_email_detail(
         e2e_verified,
         e2e_sender_bound,
         e2e_details_sealed,
+        ...(envelope_source ? { envelope_source } : {}),
         sent_encryption_scope,
         ...sender_verification,
         ...sender_identity_field(sender_identity),

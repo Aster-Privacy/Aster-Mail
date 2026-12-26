@@ -558,6 +558,7 @@ function MobileThreadMessageContent({
     plain_view ? undefined : sanitized_html,
     message.decrypted_content_tag,
     is_own_message || message.item_type === "sent",
+    message.envelope_source,
   );
 
   use_attachment_keys_version(message.id);
@@ -568,6 +569,7 @@ function MobileThreadMessageContent({
     !attachments.some((att) => att.data || is_unverified_row(att))
       ? stored_attachment_encryption({
           mail_item_id: message.id,
+          envelope_source: message.envelope_source,
           is_external: message.is_external,
           has_recipient_key: message.has_recipient_key,
           is_received: message.item_type === "received",
@@ -941,6 +943,7 @@ function MobileThreadMessageContent({
                   const downloaded = await download_attachment_by_id(
                     att.id,
                     message.id,
+                    message.envelope_source,
                   );
 
                   if (downloaded?.is_unverified && !is_unverified_row(att)) {

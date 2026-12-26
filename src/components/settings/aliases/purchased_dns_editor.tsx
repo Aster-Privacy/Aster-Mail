@@ -1269,6 +1269,7 @@ export function PurchasedDnsEditor({
       {render_body()}
 
       <StepUpModal
+        allow_security_key
         confirm_label={t("common.confirm")}
         description={t("settings.purchased_dns_unlock_description")}
         is_open={unlock_open}

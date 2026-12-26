@@ -13174,6 +13174,8 @@ export const nl = {
       "Kan de apparaatsleutel die nodig is om deze opslag te lezen niet vinden. Meld je af en weer aan om dit apparaat opnieuw te koppelen. Je gegevens op de server zijn ongewijzigd.",
     wrong_folder_password:
       "Onjuist mapwachtwoord. Probeer het opnieuw. De map blijft vergrendeld.",
+    folder_password_wait:
+      "Te veel pogingen met het mapwachtwoord. Wacht {{time}} en probeer het opnieuw.",
     wrong_external_account_password:
       "Het wachtwoord van je externe account klopt niet. Controleer het in Instellingen en probeer het opnieuw. Je opgeslagen verbinding is ongewijzigd.",
     decrypt_wrong_key:

@@ -22,12 +22,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   defer: true,
+  lockdown: false,
   proxy_url: "https://app.example/api/images/v1/proxy",
 }));
 
 vi.mock("@/services/lockdown_store", async (import_original) => ({
   ...(await import_original<typeof import("@/services/lockdown_store")>()),
-  is_any_lockdown_active: () => false,
+  is_any_lockdown_active: () => h.lockdown,
 }));
 
 vi.mock("@/lib/image_proxy", async (import_original) => ({
@@ -61,6 +62,10 @@ import {
 } from "@/lib/editable_quoted_html";
 import { sanitize_compose_paste } from "@/lib/html_sanitizer";
 import { purify_outgoing_html } from "@/lib/html_sanitizer_compose";
+import {
+  release_lockdown_hold,
+  start_lockdown_hold,
+} from "@/services/lockdown_pending";
 
 const REMOTE = "https://a.example.test/pic.png?x=1&y=it's";
 const DEFERRED_PREFIX = "data-aster-deferred-";
@@ -121,6 +126,7 @@ let mounted: HTMLElement[] = [];
 
 beforeEach(() => {
   h.defer = true;
+  h.lockdown = false;
   created = [];
   revoked = [];
   mounted = [];
@@ -142,6 +148,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  release_lockdown_hold();
   mounted.forEach((element) => element.remove());
   set_compose_image_session_factory(null);
   vi.unstubAllGlobals();
@@ -441,5 +448,74 @@ describe("compose editor images", () => {
     );
     expect(read_compose_editor_html(editor.innerHTML)).not.toContain("blob:");
     release();
+  });
+
+  describe.each([
+    ["through the loader", true],
+    ["directly", false],
+  ] as const)("while the setting is unknown, images %s", (_n, defer) => {
+    beforeEach(() => {
+      h.defer = defer;
+      start_lockdown_hold("account-a");
+    });
+
+    async function held_editor() {
+      const load = png_loader();
+
+      use_loader(load);
+
+      const editor = mount_editor(defer_compose_images(mixed_html));
+      const release = attach_compose_image_hydration(editor);
+
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(load).not.toHaveBeenCalled();
+      expect(editor.innerHTML).not.toContain("blob:");
+      expect(editor.innerHTML).not.toMatch(/\s(?:src|background)="https:/);
+      expect(editor.innerHTML).not.toContain("url(&quot;https:");
+      expect(editor.innerHTML).not.toContain('url("https:');
+      expect(read_compose_editor_html(editor.innerHTML)).toBe(
+        read_compose_editor_html(serialized(mixed_html)),
+      );
+
+      return { editor, load, release };
+    }
+
+    it("shows them once the setting is off", async () => {
+      const { editor, release } = await held_editor();
+
+      release_lockdown_hold("account-a");
+      await vi.waitFor(() => {
+        expect(editor.innerHTML).not.toContain(`${COMPOSE_IMAGE_PLACEHOLDER}"`);
+        expect(editor.innerHTML).not.toContain(`${COMPOSE_IMAGE_PLACEHOLDER}#`);
+      });
+
+      const shown = defer ? /^blob:/ : /^https:\/\/app\.example\//;
+
+      expect(editor.querySelector("img")?.getAttribute("src")).toMatch(shown);
+      expect(
+        editor.querySelector("[background]")?.getAttribute("background"),
+      ).toMatch(shown);
+      expect(read_compose_editor_html(editor.innerHTML)).toBe(
+        read_compose_editor_html(serialized(mixed_html)),
+      );
+      release();
+    });
+
+    it("keeps them unloaded once the setting is on, and still sends them", async () => {
+      const { editor, load, release } = await held_editor();
+
+      h.lockdown = true;
+      release_lockdown_hold("account-a");
+      await new Promise((resolve) => setTimeout(resolve, 20));
+
+      expect(load).not.toHaveBeenCalled();
+      expect(editor.querySelector("img")?.getAttribute("src")).toBe(
+        COMPOSE_IMAGE_PLACEHOLDER,
+      );
+      expect(read_compose_editor_html(editor.innerHTML)).toBe(
+        read_compose_editor_html(serialized(mixed_html)),
+      );
+      release();
+    });
   });
 });

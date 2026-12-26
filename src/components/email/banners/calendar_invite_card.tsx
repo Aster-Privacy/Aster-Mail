@@ -63,7 +63,7 @@ import {
   sender_identity_notice_kind,
   subscribe_message_sender_identity,
 } from "@/components/email/banners/sender_identity_notice";
-import { request_external_link } from "@/utils/external_link_request";
+import { ExternalLinkButton } from "@/components/common/external_link_button";
 import { UNDO_SEND_PREVIEW_ID } from "@/components/email/email_viewer_types";
 import {
   decrypt_attachment_data,
@@ -701,20 +701,6 @@ export function CalendarInviteCard({
       : attendee,
   );
 
-  const open_meeting_link = (
-    mouse_event: React.MouseEvent<HTMLAnchorElement>,
-  ) => {
-    if (mouse_event.type === "auxclick" && mouse_event.button !== 1) {
-      return;
-    }
-
-    mouse_event.preventDefault();
-
-    if (meeting_link) {
-      void request_external_link(meeting_link);
-    }
-  };
-
   const respond = async (
     next: CalendarAttendeeResponse | null,
     confirmed = false,
@@ -1113,21 +1099,16 @@ export function CalendarInviteCard({
                     aria-hidden="true"
                     className="h-3.5 w-3.5 flex-shrink-0 text-txt-muted"
                   />
-                  <a
+                  <ExternalLinkButton
                     className={cn(
                       "flex-shrink-0 rounded-sm font-medium text-[var(--accent-color)] hover:underline",
                       FOCUS_RING,
                     )}
                     data-testid="calendar-invite-join"
-                    href={meeting_link}
-                    referrerPolicy="no-referrer"
-                    rel="noopener noreferrer"
-                    target="_blank"
-                    onAuxClick={open_meeting_link}
-                    onClick={open_meeting_link}
+                    url={meeting_link}
                   >
                     {t("calendar.invite_card_join")}
-                  </a>
+                  </ExternalLinkButton>
                   <span className="min-w-0 truncate text-txt-muted">
                     {link_host(meeting_link)}
                   </span>

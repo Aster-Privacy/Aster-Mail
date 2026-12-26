@@ -378,3 +378,28 @@ describe("QuotedHtmlPreview mailto links", () => {
     );
   });
 });
+
+describe("QuotedHtmlPreview while the account setting is unknown", () => {
+  it("shows remote images only after the setting is known", async () => {
+    const { release_lockdown_hold, start_lockdown_hold } =
+      await import("@/services/lockdown_pending");
+    const has_remote = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll("img")).some((img) =>
+        (img.getAttribute("src") ?? "").includes("tracker.example"),
+      );
+
+    h.block_external_content = false;
+    h.load_remote_images = "always";
+    start_lockdown_hold("account-a");
+    try {
+      const { container } = render(<QuotedHtmlPreview html={HTML} />);
+
+      expect(has_remote(container)).toBe(false);
+      act(() => release_lockdown_hold());
+      expect(has_remote(container)).toBe(true);
+    } finally {
+      act(() => release_lockdown_hold());
+      h.load_remote_images = "never";
+    }
+  });
+});

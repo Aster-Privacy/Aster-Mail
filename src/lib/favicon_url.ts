@@ -22,6 +22,7 @@ import { Capacitor } from "@capacitor/core";
 
 import { connection_store } from "@/services/routing/connection_store";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
+import { is_lockdown_held } from "@/services/lockdown_pending";
 import { is_icon_failed } from "@/lib/icon_cache";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
 import { are_sender_logos_enabled } from "@/services/sender_logos_state";
@@ -86,7 +87,11 @@ export function get_favicon_url(domain: string): string {
     return EMPTY_FAVICON;
   }
 
-  if (!are_sender_logos_enabled() || is_any_lockdown_active()) {
+  if (
+    !are_sender_logos_enabled() ||
+    is_lockdown_held() ||
+    is_any_lockdown_active()
+  ) {
     return EMPTY_FAVICON;
   }
 

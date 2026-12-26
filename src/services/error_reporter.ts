@@ -21,6 +21,7 @@
 import { Capacitor } from "@capacitor/core";
 
 import { get_api_base_url } from "@/services/api/base_url";
+import { is_lockdown_held } from "@/services/lockdown_pending";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
 import { is_onion_host } from "@/lib/onion_host";
 import {
@@ -354,7 +355,7 @@ on_error_reports_declined(cancel_pending_error_reports);
 
 export function is_error_reporting_allowed(): boolean {
   if (is_onion_host()) return false;
-  if (is_any_lockdown_active()) return false;
+  if (is_lockdown_held() || is_any_lockdown_active()) return false;
 
   try {
     return has_error_report_consent();
