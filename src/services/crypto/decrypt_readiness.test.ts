@@ -268,3 +268,63 @@ describe("decrypt readiness", () => {
     expect(outcomes).toEqual(Array(9).fill("pending"));
   });
 });
+
+describe("transient retry limit", () => {
+  const fail_transiently = (id: string) => {
+    const before = readiness.capture_decrypt_readiness();
+
+    readiness.note_transient_failure();
+
+    return readiness.settle_decrypt_failure(id, before);
+  };
+
+  async function exhaust_retries(id: string): Promise<string[][]> {
+    const seen = collect_retries();
+
+    readiness.on_pending_decrypt_retry(() => fail_transiently(id));
+    fail_transiently(id);
+    await vi.advanceTimersByTimeAsync(3_600_000);
+
+    return seen;
+  }
+
+  it("stops scheduling retries after 12 attempts and stays pending", async () => {
+    const seen = await exhaust_retries("m1");
+
+    expect(seen).toHaveLength(11);
+    expect(readiness.is_decrypt_pending("m1")).toBe(true);
+
+    readiness.keep_decrypt_pending(["m1"]);
+    await vi.advanceTimersByTimeAsync(3_600_000);
+
+    expect(seen).toHaveLength(11);
+  });
+
+  it("leaves an exhausted message out of the retries of others", async () => {
+    const seen = await exhaust_retries("m1");
+
+    fail_transiently("m2");
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(seen[seen.length - 1]).toEqual(["m2"]);
+    expect(readiness.is_decrypt_pending("m1")).toBe(true);
+  });
+
+  it("retries again after a key change", async () => {
+    const seen = await exhaust_retries("m1");
+
+    readiness.note_decrypt_key_change();
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(seen).toHaveLength(12);
+    expect(seen[11]).toEqual(["m1"]);
+  });
+
+  it("opens an exhausted message once a later attempt succeeds", async () => {
+    await exhaust_retries("m1");
+
+    readiness.settle_decrypt_success("m1");
+
+    expect(readiness.is_decrypt_pending("m1")).toBe(false);
+  });
+});

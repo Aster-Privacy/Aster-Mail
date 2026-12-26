@@ -47,6 +47,8 @@ const MESSAGE_SCOPED_ERROR_NAMES = new Set([
 
 const MESSAGE_SCOPED_RETRY_LIMIT = 5;
 
+const TRANSIENT_RETRY_LIMIT = 12;
+
 const NETWORK_ERROR_PATTERN =
   /failed to fetch|networkerror|network error|load failed|network request failed|timed out|timeout/i;
 
@@ -59,10 +61,10 @@ let backoff_step = 0;
 let retry_timer: ReturnType<typeof setTimeout> | null = null;
 let retry_round = 0;
 const pending_ids = new Set<string>();
-const message_scoped_attempts = new Map<
-  string,
-  { round: number; count: number }
->();
+type AttemptCounts = Map<string, { round: number; count: number }>;
+
+const message_scoped_attempts: AttemptCounts = new Map();
+const transient_attempts: AttemptCounts = new Map();
 const retry_listeners = new Set<RetryListener>();
 
 export function register_keys_settled_probe(probe: () => boolean): void {
@@ -94,6 +96,7 @@ export function note_transient_failure(): void {
 export function note_decrypt_key_change(): void {
   key_epoch += 1;
   backoff_step = 0;
+  transient_attempts.clear();
   cancel_retry_timer();
   if (pending_ids.size > 0 && are_keys_settled()) schedule_retry(0);
 }
@@ -137,13 +140,29 @@ export function note_if_transient_error(caught: unknown): void {
   if (is_transient_decrypt_error(caught)) note_transient_failure();
 }
 
+function count_attempt(attempts: AttemptCounts, id: string): number {
+  const prior = attempts.get(id);
+  const count =
+    prior?.round === retry_round ? prior.count : (prior?.count ?? 0) + 1;
+
+  attempts.set(id, { round: retry_round, count });
+
+  return count;
+}
+
+function is_retry_exhausted(id: string): boolean {
+  return (transient_attempts.get(id)?.count ?? 0) >= TRANSIENT_RETRY_LIMIT;
+}
+
+function has_retryable_pending(): boolean {
+  return [...pending_ids].some((id) => !is_retry_exhausted(id));
+}
+
 function settle_message_scoped_failure(
   pending_id: string,
   after: DecryptReadiness,
 ): DecryptFailureKind {
-  const prior = message_scoped_attempts.get(pending_id);
-  const attempts =
-    prior?.round === retry_round ? prior.count : (prior?.count ?? 0) + 1;
+  const attempts = count_attempt(message_scoped_attempts, pending_id);
 
   if (attempts >= MESSAGE_SCOPED_RETRY_LIMIT) {
     message_scoped_attempts.delete(pending_id);
@@ -153,10 +172,6 @@ function settle_message_scoped_failure(
     return "failed";
   }
 
-  message_scoped_attempts.set(pending_id, {
-    round: retry_round,
-    count: attempts,
-  });
   pending_ids.add(pending_id);
   if (after.keys_settled) schedule_backoff_retry();
 
@@ -179,6 +194,7 @@ export function settle_decrypt_failure(
 
   if (is_definitive_failure(before, after)) {
     message_scoped_attempts.delete(pending_id);
+    transient_attempts.delete(pending_id);
     pending_ids.delete(pending_id);
     settle_retry_state();
 
@@ -186,19 +202,24 @@ export function settle_decrypt_failure(
   }
 
   pending_ids.add(pending_id);
-  if (after.keys_settled) schedule_backoff_retry();
+  if (after.keys_settled) {
+    count_attempt(transient_attempts, pending_id);
+    if (has_retryable_pending()) schedule_backoff_retry();
+  }
 
   return "pending";
 }
 
 export function settle_decrypt_success(id: string | undefined): void {
   message_scoped_attempts.delete(id ?? ANONYMOUS_PENDING_ID);
+  transient_attempts.delete(id ?? ANONYMOUS_PENDING_ID);
   pending_ids.delete(id ?? ANONYMOUS_PENDING_ID);
   settle_retry_state();
 }
 
 export function forget_decrypt_attempts(): void {
   message_scoped_attempts.clear();
+  transient_attempts.clear();
 }
 
 export function is_decrypt_pending(id: string | undefined): boolean {
@@ -209,13 +230,18 @@ export function keep_decrypt_pending(ids: readonly string[]): void {
   if (ids.length === 0) return;
 
   ids.forEach((id) => pending_ids.add(id));
-  if (are_keys_settled()) schedule_backoff_retry();
+  if (!are_keys_settled()) return;
+  ids.forEach((id) => count_attempt(transient_attempts, id));
+  if (has_retryable_pending()) schedule_backoff_retry();
 }
 
 export function note_decrypt_ready(ids: readonly string[]): void {
   if (ids.length === 0) return;
 
-  ids.forEach((id) => pending_ids.add(id));
+  ids.forEach((id) => {
+    transient_attempts.delete(id);
+    pending_ids.add(id);
+  });
   cancel_retry_timer();
   schedule_retry(0);
 }
@@ -229,7 +255,7 @@ export function on_pending_decrypt_retry(listener: RetryListener): () => void {
 }
 
 function settle_retry_state(): void {
-  if (pending_ids.size > 0) return;
+  if (has_retryable_pending()) return;
   backoff_step = 0;
   cancel_retry_timer();
 }
@@ -257,12 +283,14 @@ function schedule_retry(delay: number): void {
 
 function emit_retry(): void {
   retry_timer = null;
-  if (pending_ids.size === 0) return;
+  const ids: ReadonlySet<string> = new Set(
+    [...pending_ids].filter((id) => !is_retry_exhausted(id)),
+  );
 
-  const ids: ReadonlySet<string> = new Set(pending_ids);
+  if (ids.size === 0) return;
 
   retry_round += 1;
-  pending_ids.clear();
+  ids.forEach((id) => pending_ids.delete(id));
   for (const id of message_scoped_attempts.keys()) {
     if (!ids.has(id)) message_scoped_attempts.delete(id);
   }

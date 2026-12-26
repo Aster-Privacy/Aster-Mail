@@ -788,6 +788,8 @@ export async function decrypt_attachment_meta(
   };
 }
 
+const MAX_DECOMPRESSED_METADATA_SIZE = 1024 * 1024;
+
 async function decrypt_client_authored_meta(
   encrypted_meta: string,
 ): Promise<AttachmentMeta> {
@@ -809,6 +811,7 @@ async function decrypt_client_authored_meta(
         [vault.identity_key, ...(vault.previous_keys ?? [])],
         passphrase_string,
         get_external_decryption_keys(),
+        { maxDecompressedMessageSize: MAX_DECOMPRESSED_METADATA_SIZE },
       );
 
       return JSON.parse(decrypted) as AttachmentMeta;
