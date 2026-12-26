@@ -409,10 +409,10 @@ describe("trusting a key over a saved entry that cannot be opened", () => {
     LONG_TEST,
     async () => {
       const name = await save_first_key();
-      const good_entry = await saved_entry(name);
 
-      await change_store((store) =>
-        store.put(good_entry, older_name(names.IDENTITY_PIN_PREFIX)),
+      await storage.encrypted_set(
+        older_name(names.IDENTITY_PIN_PREFIX),
+        await storage.encrypted_get(name),
       );
       await make_unopenable(name);
       reload_page();

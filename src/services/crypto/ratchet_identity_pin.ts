@@ -1232,7 +1232,11 @@ export async function trust_recipient_keys(
       ],
     );
 
-    if (refusal) return refusal;
+    if (refusal) {
+      return [known, change].some((read) => read?.state === "unreadable")
+        ? "unreadable"
+        : refusal;
+    }
     if (is_stale_trust_offer(known_pin, signed_at, fingerprint)) {
       return "retired";
     }
