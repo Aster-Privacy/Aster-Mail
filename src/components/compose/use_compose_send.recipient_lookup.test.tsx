@@ -178,9 +178,7 @@ afterEach(async () => {
 });
 
 it("stops the send and offers a retry when recipients cannot be classified", async () => {
-  mocks.classify.mockRejectedValueOnce(
-    new RecipientLookupError(),
-  );
+  mocks.classify.mockRejectedValueOnce(new RecipientLookupError());
   await render();
   await act(async () => hook.handle_send());
 
@@ -203,9 +201,7 @@ it("stops the send and offers a retry when recipients cannot be classified", asy
 });
 
 it("does not retry from the toast after the composer closes", async () => {
-  mocks.classify.mockRejectedValueOnce(
-    new RecipientLookupError(),
-  );
+  mocks.classify.mockRejectedValueOnce(new RecipientLookupError());
   await render();
   await act(async () => hook.handle_send());
 
@@ -279,14 +275,18 @@ it("keeps the message open when the lock is turned on and a linked account is ch
   expect(mocks.send).toHaveBeenCalledTimes(1);
 });
 
-it("sends through a linked account when the lock covers nobody", async () => {
+it("holds a linked account send when the lock is chosen with nobody outside", async () => {
   options.selected_sender = LINKED_SENDER;
   mocks.preferences.show_encryption_indicators = true;
   await render();
   await act(async () => hook.toggle_pgp());
   await act(async () => hook.handle_send());
 
-  expect(mocks.send).toHaveBeenCalledTimes(1);
+  expect(mocks.send).not.toHaveBeenCalled();
+  expect(mocks.toast).toHaveBeenCalledWith(
+    "common.connected_account_no_protection",
+    "error",
+  );
 });
 
 it("sends through a linked account when no protection is chosen", async () => {

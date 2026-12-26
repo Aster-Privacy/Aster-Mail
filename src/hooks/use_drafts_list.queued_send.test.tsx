@@ -94,9 +94,11 @@ function server_draft(id: string) {
 
 let root: Root | null = null;
 let shown_ids: string[] = [];
+let shown_drafts: ReturnType<typeof use_drafts_list>["state"]["drafts"] = [];
 
 function Probe() {
-  shown_ids = use_drafts_list(true).state.drafts.map((draft) => draft.id);
+  shown_drafts = use_drafts_list(true).state.drafts;
+  shown_ids = shown_drafts.map((draft) => draft.id);
 
   return null;
 }
@@ -149,5 +151,31 @@ describe("drafts list while a send is queued", () => {
     act(() => forget_queued_send_draft("q1"));
 
     expect(shown_ids).toEqual(["d1", "d2"]);
+  });
+
+  it("lists a draft with its message expiry and password", async () => {
+    const options = {
+      message_expires_at: "2027-03-01T10:00:00.000Z",
+      message_password: "swordfish-4821",
+    };
+    const protected_draft = server_draft("d1");
+
+    list_drafts_with_content.mockResolvedValue({
+      data: {
+        drafts: [
+          {
+            ...protected_draft,
+            content: { ...protected_draft.content, ...options },
+          },
+          server_draft("d2"),
+        ],
+        has_more: false,
+      },
+    });
+    await mount_list();
+
+    expect(shown_drafts[0]).toMatchObject(options);
+    expect(shown_drafts[1].message_expires_at).toBeUndefined();
+    expect(shown_drafts[1].message_password).toBeUndefined();
   });
 });

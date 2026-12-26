@@ -47,6 +47,7 @@ const mocks = vi.hoisted(() => ({
     resolved: null as unknown,
   },
   extra_rows: [] as unknown[],
+  list_response: null as unknown,
 }));
 
 const stable = vi.hoisted(() => ({
@@ -289,15 +290,17 @@ vi.mock("@/services/forward_as_attachment", async (import_original) => ({
 
 vi.mock("@/services/api/attachments", () => ({
   list_attachments: () =>
-    Promise.resolve({
-      data: {
-        attachments: [
-          stored_row(0, "inline_1.png", "image/png", pasted_cid, [0, 0, 0]),
-          stored_row(1, "report.pdf", "application/pdf", undefined, [1, 2]),
-          ...mocks.extra_rows,
-        ],
+    Promise.resolve(
+      mocks.list_response ?? {
+        data: {
+          attachments: [
+            stored_row(0, "inline_1.png", "image/png", pasted_cid, [0, 0, 0]),
+            stored_row(1, "report.pdf", "application/pdf", undefined, [1, 2]),
+            ...mocks.extra_rows,
+          ],
+        },
       },
-    }),
+    ),
 }));
 vi.mock("@/components/compose/compose_failed_send_draft", () => ({
   save_failed_send_as_draft: mocks.save_failed,
@@ -309,6 +312,8 @@ vi.mock("@/services/forward_store", () => ({
   clear_forward_mail_id: vi.fn(),
 }));
 const { use_forward_modal } = await import("./use_forward_modal/hook");
+const { set_draft_options_prompt_handler } =
+  await import("@/services/draft_options_consent");
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const pasted_cid = "img_11111111-2222-3333-4444-555555555555@astermail.org";
@@ -376,6 +381,7 @@ describe("forwarding a message with images pasted into the body", () => {
     mocks.sender_state.options = [];
     mocks.sender_state.resolved = null;
     mocks.extra_rows = [];
+    mocks.list_response = null;
     mocks.send_forward.mockResolvedValue({
       success: true,
       queued_id: "queue_1",
@@ -478,6 +484,109 @@ describe("forwarding a message with images pasted into the body", () => {
       "inline_1.png",
       "report.pdf",
     ]);
+  });
+
+  describe("when a file did not load", () => {
+    const prompt = vi.fn();
+    const unread_row = {
+      ...stored_row(2, "plan.pdf", "application/pdf", undefined, []),
+      encrypted_data: "unreadable",
+    };
+    const held = { draft_options: { unresolved: ["attachments_missing"] } };
+
+    const open_with_recipient = async () => {
+      await open_forward("<p>Hi</p>");
+      await act(async () => {
+        latest.dispatch_recipients({
+          type: "SET",
+          field: "to",
+          emails: ["reader@example.com"],
+        });
+      });
+    };
+
+    beforeEach(() => {
+      prompt.mockReset();
+      prompt.mockResolvedValue(false);
+      set_draft_options_prompt_handler(prompt);
+      mocks.save_failed.mockResolvedValue({ saved: true, draft: null });
+    });
+
+    afterEach(() => set_draft_options_prompt_handler(null));
+
+    it("holds the forward until the person confirms", async () => {
+      mocks.extra_rows = [unread_row];
+      await open_with_recipient();
+      await act(async () => {
+        await latest.handle_forward();
+      });
+
+      expect(prompt.mock.calls).toEqual([
+        [
+          {
+            expiry: false,
+            password: false,
+            attachments: true,
+            missing_files: { names: ["plan.pdf"], count: 1 },
+          },
+        ],
+      ]);
+      expect(mocks.send_forward).not.toHaveBeenCalled();
+
+      prompt.mockResolvedValue(true);
+      await act(async () => {
+        await latest.handle_forward();
+      });
+
+      expect(prompt).toHaveBeenCalledTimes(2);
+      expect(mocks.send_forward).toHaveBeenCalledTimes(1);
+      expect(mocks.store_payload.mock.calls[0][1]).toMatchObject(held);
+    });
+
+    it.each([
+      ["the list is refused", { error: "offline" }],
+      [
+        "no file opens",
+        { data: { attachments: [{ ...unread_row, encrypted_meta: "" }] } },
+      ],
+    ])("asks when %s", async (_label, response) => {
+      mocks.list_response = response;
+      await open_with_recipient();
+      await act(async () => {
+        await latest.handle_forward();
+      });
+
+      expect(prompt).toHaveBeenCalledTimes(1);
+      expect(prompt.mock.calls[0][0].attachments).toBe(true);
+      expect(mocks.send_forward).not.toHaveBeenCalled();
+    });
+
+    it("does not ask when every file loads", async () => {
+      await open_with_recipient();
+      await act(async () => {
+        await latest.handle_forward();
+      });
+
+      expect(prompt).not.toHaveBeenCalled();
+      expect(mocks.send_forward).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the entry in the draft of a failed schedule", async () => {
+      mocks.list_response = { data: { attachments: [unread_row] } };
+      mocks.schedule.mockResolvedValue({ error: "offline" });
+      prompt.mockResolvedValue(true);
+      await open_with_recipient();
+      await act(async () =>
+        latest.set_scheduled_time(new Date(Date.now() + 86_400_000)),
+      );
+      await act(async () => {
+        await latest.handle_scheduled_send();
+      });
+
+      expect(prompt).toHaveBeenCalledTimes(1);
+      expect(mocks.schedule).toHaveBeenCalledTimes(1);
+      expect(mocks.save_failed.mock.calls[0][2]).toMatchObject(held);
+    });
   });
 });
 

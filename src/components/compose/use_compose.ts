@@ -129,6 +129,7 @@ import { use_compose_quote_check } from "@/components/compose/use_compose_quote_
 import { use_compose_send } from "@/components/compose/use_compose_send";
 import { use_compose_drafts } from "@/components/compose/use_compose_drafts";
 import { use_compose_editor } from "@/components/compose/use_compose_editor";
+import { use_carried_draft_fields } from "@/components/compose/use_carried_draft_fields";
 import { take_pending_send_stash } from "@/components/compose/pending_send_stash";
 import {
   remove_own_aster_footer,
@@ -136,11 +137,21 @@ import {
 } from "@/lib/aster_footer_strip";
 import { ignore_error } from "@/lib/ignore_error";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
+import { find_locked_expiry_feature } from "@/components/compose/expiry_plan_gate";
 import {
-  EXPIRATION_FEATURE,
-  PASSWORD_FEATURE,
-  restorable_expiry,
-} from "@/components/compose/expiry_plan_gate";
+  draft_schedule_time,
+  EXPIRY_UNUSABLE,
+  has_expiry_passed,
+  has_missing_attachments,
+  has_option_kinds,
+  parse_expiry_date,
+  PASSWORD_MISSING,
+  to_draft_send_options,
+  unresolved_draft_options,
+  unresolved_option_kinds,
+  with_draft_controls,
+} from "@/services/draft_send_options";
+import { open_draft_options } from "@/services/draft_options_record";
 
 export interface UseComposeOptions {
   on_close: () => void;
@@ -407,11 +418,24 @@ export function use_compose({
   const [is_scheduling, set_is_scheduling] = useState(false);
   const [expires_at, set_expires_at] = useState<Date | null>(null);
   const [expiry_password, set_expiry_password] = useState<string | null>(null);
+  const [pgp_override, set_pgp_override] = useState<boolean | null>(null);
+  const carried_fields = use_carried_draft_fields();
+  const draft_fields = useMemo(
+    () =>
+      with_draft_controls(carried_fields.fields, {
+        force_pgp: pgp_override === true,
+        scheduled_at: scheduled_time,
+      }),
+    [carried_fields.fields, pgp_override, scheduled_time],
+  );
   const { limits: plan_limits, is_feature_locked } = use_plan_limits();
   const expiry_restore_pending_ref = useRef(false);
   const plan_gate_ref = useRef({ plan_limits, is_feature_locked });
 
   plan_gate_ref.current = { plan_limits, is_feature_locked };
+  const send_options_ref = useRef({ expires_at, expiry_password });
+
+  send_options_ref.current = { expires_at, expiry_password };
   const contacts = use_suggestion_contacts(
     load_contacts_trigger !== false,
     load_contacts_trigger,
@@ -521,10 +545,12 @@ export function use_compose({
     set_is_scheduling(false);
     set_expires_at(null);
     set_expiry_password(null);
+    set_pgp_override(null);
+    carried_fields.restore(null);
     if (message_textarea_ref.current) {
       message_textarea_ref.current.innerHTML = "";
     }
-  }, [attachment_hook.reset_attachment_session]);
+  }, [attachment_hook.reset_attachment_session, carried_fields.restore]);
 
   const clear_all_errors = useCallback(() => {
     attachment_hook.set_attachment_error(null);
@@ -607,6 +633,9 @@ export function use_compose({
     message: outgoing_message,
     is_plain_text: editor_hook.is_plain_text_mode,
     from_email: selected_sender?.email,
+    expires_at,
+    expiry_password,
+    draft_fields,
     attachments: attachment_hook.attachments,
     attachments_ref: attachment_hook.attachments_ref,
     edit_draft,
@@ -725,7 +754,15 @@ export function use_compose({
     insert_quote,
   });
 
+  const commit_typed_recipients_ref = useRef<() => boolean>(() => false);
+  const flush_typed_recipients = useCallback(
+    () => commit_typed_recipients_ref.current(),
+    [],
+  );
+
   const send_hook = use_compose_send({
+    flush_input: flush_editor_input_now,
+    flush_recipients: flush_typed_recipients,
     recipients,
     subject,
     message: send_message,
@@ -742,6 +779,10 @@ export function use_compose({
     expires_at,
     expiry_password,
     scheduled_time,
+    pgp_state: [pgp_override, set_pgp_override],
+    current_draft_fields: carried_fields.current,
+    clear_unresolved: carried_fields.clear_unresolved,
+    missing_files: carried_fields.missing_files,
     edit_draft,
     session_storage_key,
     enable_offline_queue,
@@ -898,6 +939,24 @@ export function use_compose({
       .filter((value) => value.length > 0 && !is_valid_email(value));
   }, [inputs]);
 
+  commit_typed_recipients_ref.current = () => {
+    if (invalid_recipient_inputs.length > 0) {
+      show_toast(t("common.please_enter_valid_email"), "error");
+
+      return true;
+    }
+
+    if (pending_recipient_inputs.length > 0) {
+      flushSync(() =>
+        pending_recipient_inputs.forEach((entry) =>
+          add_recipient(entry.field, entry.email),
+        ),
+      );
+    }
+
+    return false;
+  };
+
   const flush_pending_recipients = useCallback(
     (mode: "send" | "schedule") => {
       if (invalid_recipient_inputs.length > 0) {
@@ -962,9 +1021,21 @@ export function use_compose({
     [is_sender_pending],
   );
 
+  const stop_for_passed_expiry = useCallback(
+    (kind: "send" | "schedule"): boolean => {
+      if (kind !== "send") return false;
+      if (!has_expiry_passed(send_options_ref.current.expires_at)) return false;
+      show_toast(t("common.message_expiry_passed"), "error");
+
+      return true;
+    },
+    [t],
+  );
+
   const run_send = useCallback(
     async (kind: "send" | "schedule", acknowledged: boolean) => {
       flush_editor_input_now();
+      if (stop_for_passed_expiry(kind)) return;
       pending_send_ack_ref.current = acknowledged;
 
       if (flush_pending_recipients(kind)) return;
@@ -977,7 +1048,12 @@ export function use_compose({
       }
       await send_hook_ref.current.handle_send();
     },
-    [flush_editor_input_now, flush_pending_recipients, needs_reply_from_prompt],
+    [
+      flush_editor_input_now,
+      stop_for_passed_expiry,
+      flush_pending_recipients,
+      needs_reply_from_prompt,
+    ],
   );
 
   const handle_send = useCallback(() => run_send("send", false), [run_send]);
@@ -1023,6 +1099,7 @@ export function use_compose({
 
     pending_send_ack_ref.current = false;
     set_pending_send_mode(null);
+    if (stop_for_passed_expiry(mode)) return;
     if (needs_reply_from_prompt(mode, acknowledged)) return;
     if (mode === "schedule") {
       void send_hook.handle_scheduled_send();
@@ -1032,6 +1109,7 @@ export function use_compose({
     void send_hook.handle_send();
   }, [
     pending_send_mode,
+    stop_for_passed_expiry,
     needs_reply_from_prompt,
     send_hook.handle_send,
     send_hook.handle_scheduled_send,
@@ -1141,6 +1219,10 @@ export function use_compose({
         edit_draft.reply_to_id,
         edit_draft.forward_from_id,
         edit_draft.restore_owner,
+        to_draft_send_options(
+          edit_draft.expires_at,
+          edit_draft.expiry_password,
+        ),
       );
       if (session_storage_key) {
         draft_manager.set_context_owner(
@@ -1188,26 +1270,57 @@ export function use_compose({
             ? outgoing_html_to_plain_text(edit_draft.message)
             : edit_draft.message),
       );
-      const parsed_expiry = edit_draft.expires_at
-        ? new Date(edit_draft.expires_at)
-        : null;
-      const restored = restorable_expiry({
-        expires_at:
-          parsed_expiry && !Number.isNaN(parsed_expiry.getTime())
-            ? parsed_expiry
-            : null,
-        expiry_password: edit_draft.expiry_password || null,
-        limits_loaded: plan_gate_ref.current.plan_limits !== null,
-        is_feature_locked: plan_gate_ref.current.is_feature_locked,
-      });
+      const restored_expiry = parse_expiry_date(edit_draft.expires_at);
+      const restored_password = edit_draft.expiry_password || null;
+      const limits_loaded = plan_gate_ref.current.plan_limits !== null;
 
-      if (restored.expires_at) set_expires_at(restored.expires_at);
-      if (restored.expiry_password) {
-        set_expiry_password(restored.expiry_password);
+      set_expires_at(restored_expiry);
+      set_expiry_password(restored_password);
+      set_scheduled_time(draft_schedule_time(edit_draft));
+      set_pgp_override(edit_draft.draft_options?.force_pgp === true || null);
+      carried_fields.restore(edit_draft);
+      const unresolved = unresolved_draft_options(edit_draft);
+      const has_unresolved = has_option_kinds(
+        unresolved_option_kinds(unresolved),
+      );
+
+      if (has_missing_attachments(unresolved)) {
+        show_toast(t("common.draft_files_missing"), "warning", 8000);
+      }
+      if (has_unresolved) {
+        show_toast(t("common.draft_options_missing"), "warning", 8000);
       }
       expiry_restore_pending_ref.current =
-        plan_gate_ref.current.plan_limits === null &&
-        (!!restored.expires_at || !!restored.expiry_password);
+        !limits_loaded && (!!restored_expiry || !!restored_password);
+      if (
+        find_locked_expiry_feature({
+          expires_at: restored_expiry,
+          expiry_password: restored_password,
+          limits_loaded,
+          is_feature_locked: plan_gate_ref.current.is_feature_locked,
+        })
+      ) {
+        show_toast(t("common.draft_options_need_upgrade"), "warning", 8000);
+      } else if (has_expiry_passed(restored_expiry)) {
+        show_toast(t("common.message_expiry_passed"), "warning", 8000);
+      }
+      if (edit_draft.id) {
+        const options_token = inject_token_ref.current;
+
+        void open_draft_options(
+          edit_draft.id,
+          {
+            expires_at: edit_draft.expires_at,
+            expiry_password: edit_draft.expiry_password,
+          },
+          edit_draft.restore_owner,
+        ).then((missing) => {
+          if (inject_token_ref.current !== options_token) return;
+          if (has_option_kinds(missing) && !has_unresolved) {
+            show_toast(t("common.draft_options_missing"), "warning", 8000);
+          }
+        });
+      }
       if (edit_draft.attachments && edit_draft.attachments.length > 0) {
         const restored_files = restore_draft_attachments(
           edit_draft.attachments,
@@ -1252,6 +1365,11 @@ export function use_compose({
                 : t("common.forward_attachments_locked"),
             );
           },
+          on_missing: (files) => {
+            if (inject_token_ref.current !== attachments_token) return;
+
+            carried_fields.add_missing_files(files);
+          },
         })
           .then((carried) => {
             if (inject_token_ref.current !== attachments_token) return;
@@ -1270,12 +1388,18 @@ export function use_compose({
               ];
             });
           })
-          .catch((caught) =>
+          .catch((caught) => {
+            if (inject_token_ref.current === attachments_token) {
+              carried_fields.add_missing_files();
+              attachment_hook.set_attachment_error(
+                t("common.forward_attachments_unavailable"),
+              );
+            }
             ignore_error(
               "components/compose/use_compose:load_recent_recipients_fn",
               caught,
-            ),
-          )
+            );
+          })
           .finally(() => {
             if (inject_token_ref.current === attachments_token) {
               set_is_loading_forward_attachments(false);
@@ -1369,9 +1493,16 @@ export function use_compose({
     if (!expiry_restore_pending_ref.current || plan_limits === null) return;
     expiry_restore_pending_ref.current = false;
 
-    if (is_feature_locked(EXPIRATION_FEATURE)) set_expires_at(null);
-    if (is_feature_locked(PASSWORD_FEATURE)) set_expiry_password(null);
-  }, [plan_limits, is_feature_locked]);
+    if (
+      find_locked_expiry_feature({
+        ...send_options_ref.current,
+        limits_loaded: true,
+        is_feature_locked,
+      })
+    ) {
+      show_toast(t("common.draft_options_need_upgrade"), "warning", 8000);
+    }
+  }, [plan_limits, is_feature_locked, t]);
 
   useLayoutEffect(() => {
     if (content_initialized_ref.current) return;
@@ -1653,6 +1784,13 @@ export function use_compose({
             }
           }
           set_message(plain_text ?? (data.message || ""));
+          const options = event.detail.payload ?? data;
+
+          set_expires_at(parse_expiry_date(options.expires_at));
+          set_expiry_password(options.expiry_password || null);
+          set_scheduled_time(draft_schedule_time(options));
+          set_pgp_override(options.draft_options?.force_pgp === true || null);
+          carried_fields.restore(options);
           set_visibility({
             cc: (data.cc_recipients || []).length > 0,
             bcc: (data.bcc_recipients || []).length > 0,
@@ -1683,6 +1821,21 @@ export function use_compose({
     restore_undo_in_place,
     t,
   ]);
+
+  const choose_expires_at = useCallback(
+    (value: Date | null) => {
+      set_expires_at(value);
+      carried_fields.clear_unresolved(EXPIRY_UNUSABLE);
+    },
+    [carried_fields.clear_unresolved],
+  );
+  const choose_expiry_password = useCallback(
+    (value: string | null) => {
+      set_expiry_password(value);
+      carried_fields.clear_unresolved(PASSWORD_MISSING);
+    },
+    [carried_fields.clear_unresolved],
+  );
 
   const handle_show_delete_confirm = useCallback(
     () => set_show_delete_confirm(true),
@@ -1738,9 +1891,9 @@ export function use_compose({
     has_external_recipients,
     has_sendable_recipients,
     expires_at,
-    set_expires_at,
+    set_expires_at: choose_expires_at,
     expiry_password,
-    set_expiry_password,
+    set_expiry_password: choose_expiry_password,
     reply_from_mismatch,
 
     attachments_scroll_ref:

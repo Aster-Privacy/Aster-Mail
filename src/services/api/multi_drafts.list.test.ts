@@ -46,7 +46,11 @@ vi.mock("@/hooks/use_mail_stats", () => ({
   invalidate_mail_stats: vi.fn(),
 }));
 
-import { list_drafts_with_content } from "./multi_drafts";
+import {
+  get_draft,
+  get_draft_by_thread,
+  list_drafts_with_content,
+} from "./multi_drafts";
 
 const vault = { identity_key: "test-identity" } as never;
 
@@ -145,5 +149,47 @@ describe("list_drafts_with_content - single request, no N+1", () => {
     expect(res.data?.drafts[0].is_undecryptable).toBe(true);
     expect(res.data?.drafts[0].content.subject).toBe("");
     expect(res.data?.drafts[0].content.to_recipients).toEqual([]);
+  });
+
+  it("marks a draft unreadable when an attachment has no data", async () => {
+    const draft = { subject: "Hi", message: "body" };
+    const incomplete = await seal({
+      ...draft,
+      attachments: [{ id: "a1", name: "a.txt" }],
+    });
+    const empty_file = await seal({
+      ...draft,
+      attachments: [{ id: "a1", name: "a.txt", data_base64: "" }],
+    });
+
+    get_mock.mockResolvedValueOnce({
+      data: {
+        items: [api_item("d1", incomplete), api_item("d2", empty_file)],
+        has_more: false,
+      },
+    });
+
+    const res = await list_drafts_with_content(50, vault);
+
+    expect(res.data?.drafts[0].is_undecryptable).toBe(true);
+    expect(res.data?.drafts[1].is_undecryptable).toBeFalsy();
+    expect(res.data?.drafts[1].content.attachments).toHaveLength(1);
+  });
+
+  it("returns no draft from a single load when an attachment has no data", async () => {
+    const incomplete = await seal({
+      message: "body",
+      attachments: [{ id: "a1", name: "a.txt" }],
+    });
+
+    get_mock.mockResolvedValue({ data: api_item("d1", incomplete) });
+
+    const by_id = await get_draft("d1", vault);
+    const by_thread = await get_draft_by_thread("thread_1", vault);
+
+    expect(by_id.data).toBeNull();
+    expect(by_id.error).toBeTruthy();
+    expect(by_thread.data).toBeNull();
+    expect(by_thread.error).toBeTruthy();
   });
 });

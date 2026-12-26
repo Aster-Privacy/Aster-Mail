@@ -68,6 +68,28 @@ describe("retry_open_draft", () => {
     expect(data?.subject).toBe("Hi");
   });
 
+  it("opens the draft with its message expiry and password", async () => {
+    get_draft_mock.mockResolvedValue({
+      data: {
+        id: "d1",
+        version: 3,
+        draft_type: "new",
+        updated_at: "2026-11-10T10:00:00.000Z",
+        expires_at: "2026-12-10T10:00:00.000Z",
+        content: {
+          ...content,
+          message_expires_at: "2027-03-01T10:00:00.000Z",
+          message_password: "swordfish-4821",
+        },
+      },
+    });
+
+    expect(await retry_open_draft("d1")).toMatchObject({
+      expires_at: "2027-03-01T10:00:00.000Z",
+      expiry_password: "swordfish-4821",
+    });
+  });
+
   it("returns null when the draft is still unreadable", async () => {
     get_draft_mock.mockResolvedValue({
       data: { id: "d1", is_undecryptable: true, content },

@@ -27,6 +27,7 @@ import {
   array_buffer_to_base64,
   base64_to_array_buffer,
 } from "@/components/compose/compose_base64";
+import { forward_files_source } from "@/services/draft_kind";
 
 const base64_by_buffer = new WeakMap<ArrayBuffer, string>();
 
@@ -101,6 +102,7 @@ export function forward_source_to_load(
     EditDraftData,
     | "id"
     | "draft_type"
+    | "reply_to_id"
     | "forward_from_id"
     | "is_restored_send"
     | "withhold_forward_attachments"
@@ -111,5 +113,5 @@ export function forward_source_to_load(
   if (edit_draft.id !== "") return undefined;
   if (edit_draft.withhold_forward_attachments) return undefined;
 
-  return edit_draft.forward_from_id || undefined;
+  return forward_files_source(edit_draft);
 }

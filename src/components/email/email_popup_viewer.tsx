@@ -337,6 +337,7 @@ export function EmailPopupViewer({
             id: viewer.thread_draft.id,
             version: viewer.thread_draft.version,
             reply_to_id: viewer.thread_draft.reply_to_id,
+            draft_type: viewer.thread_draft.draft_type,
             content: viewer.thread_draft.content,
           }
         : null,
@@ -344,6 +345,7 @@ export function EmailPopupViewer({
       viewer.thread_draft?.id,
       viewer.thread_draft?.version,
       viewer.thread_draft?.reply_to_id,
+      viewer.thread_draft?.draft_type,
       viewer.thread_draft?.content,
     ],
   );

@@ -53,6 +53,7 @@ import { use_auto_advance } from "@/components/email/hooks/use_auto_advance";
 import { use_metadata_migration } from "@/hooks/use_metadata_migration";
 import { KEYBOARD_LABELS_EVENT } from "@/constants/keyboard_shortcuts";
 import { announce_undo_send_consumer } from "@/hooks/use_undo_send";
+import { undone_send_fields } from "@/components/toast/undone_send_draft";
 import { use_background_subscription_scan } from "@/hooks/use_background_subscription_scan";
 import { use_account_data_conversion } from "@/hooks/use_account_data_conversion";
 import { use_mail_rule_local_apply } from "@/hooks/use_mail_rule_local_apply";
@@ -1368,6 +1369,7 @@ export function use_index_page_state() {
         forward_from_id: payload?.forward_from_id,
         expires_at: payload?.expires_at,
         expiry_password: payload?.expiry_password,
+        ...undone_send_fields(payload),
         thread_token: payload?.thread_token ?? pending.thread_token,
         to_recipients: payload?.to ?? pending.to ?? [],
         cc_recipients: payload?.cc ?? pending.cc ?? [],

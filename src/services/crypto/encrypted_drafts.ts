@@ -39,6 +39,14 @@ import {
   forget_held_compose,
   keep_held_compose,
 } from "@/services/held_compose_store";
+import { settle_saved_draft_options } from "@/services/draft_options_record";
+import {
+  carried_draft_fields,
+  draft_option_kinds,
+  read_draft_send_options,
+  type DraftOptionKinds,
+  type DraftSendOptions,
+} from "@/services/draft_send_options";
 import { base64_to_array } from "@/services/crypto/base64";
 import { ignore_error } from "@/lib/ignore_error";
 
@@ -57,7 +65,7 @@ function draft_attachment_buffer(data_base64: string): ArrayBuffer {
   ) as ArrayBuffer;
 }
 
-export interface DraftData {
+export interface DraftData extends DraftSendOptions {
   to_recipients: string[];
   cc_recipients: string[];
   bcc_recipients: string[];
@@ -97,6 +105,7 @@ interface DraftContext {
   is_deleted: boolean;
   owner?: string;
   account_id: string | null;
+  known_options: DraftOptionKinds;
 }
 
 export interface SaveResult {
@@ -147,6 +156,7 @@ async function compute_content_hash(data: DraftData): Promise<string> {
     from: data.from_email || "",
     att: (data.attachments || []).map((a) => a.id).sort(),
     plain: data.is_plain_text === true,
+    ...read_draft_send_options(data),
   });
   const encoder = new TextEncoder();
   const data_buffer = encoder.encode(content_string);
@@ -179,6 +189,7 @@ class DraftManager {
       last_content_hash: null,
       is_deleted: false,
       account_id,
+      known_options: draft_option_kinds({}),
     });
 
     return context_id;
@@ -191,6 +202,7 @@ class DraftManager {
     reply_to_id?: string,
     forward_from_id?: string,
     account_id: string | null = live_account_id(),
+    options: DraftSendOptions = {},
   ): string {
     const context_id = generate_context_id();
 
@@ -205,6 +217,7 @@ class DraftManager {
       last_content_hash: null,
       is_deleted: false,
       account_id,
+      known_options: draft_option_kinds(options),
     });
 
     return context_id;
@@ -279,6 +292,9 @@ class DraftManager {
         draft_id: held.id ?? undefined,
         draft_version: held.id ? held.version : undefined,
         is_plain_text: data.is_plain_text,
+        expires_at: data.message_expires_at,
+        expiry_password: data.message_password,
+        ...carried_draft_fields(data),
         restore_verbatim: true,
         attachments: data.attachments?.map((attachment) => ({
           id: attachment.id,
@@ -525,6 +541,22 @@ class DraftManager {
             ? data.attachments
             : undefined,
         is_plain_text: data.is_plain_text === true ? true : undefined,
+        ...read_draft_send_options(data),
+      };
+      const previous_id = context.id;
+      const settle_options = () => {
+        if (!context.id) return;
+
+        const saved = draft_option_kinds(content);
+
+        void settle_saved_draft_options({
+          draft_id: context.id,
+          previous_id,
+          known: context.known_options,
+          saved,
+          owner: context.account_id,
+        });
+        context.known_options = saved;
       };
 
       if (context.is_deleted) {
@@ -589,6 +621,7 @@ class DraftManager {
             }
 
             context.version = retry_response.data.version;
+            settle_options();
             context.last_content_hash = content_hash;
             emit_draft_updated({
               id: context.id,
@@ -598,7 +631,9 @@ class DraftManager {
               bcc_recipients: content.bcc_recipients,
               subject: content.subject,
               message: content.message,
+              attachments: content.attachments ?? [],
               is_plain_text: content.is_plain_text,
+              ...read_draft_send_options(content),
             });
 
             return;
@@ -636,6 +671,7 @@ class DraftManager {
 
           context.id = new_response.data.id;
           context.version = new_response.data.version;
+          settle_options();
           context.last_content_hash = content_hash;
           emit_drafts_changed();
 
@@ -644,6 +680,7 @@ class DraftManager {
 
         if (response.data) {
           context.version = response.data.version;
+          settle_options();
           context.last_content_hash = content_hash;
           emit_draft_updated({
             id: context.id,
@@ -653,7 +690,9 @@ class DraftManager {
             bcc_recipients: content.bcc_recipients,
             subject: content.subject,
             message: content.message,
+            attachments: content.attachments ?? [],
             is_plain_text: content.is_plain_text,
+            ...read_draft_send_options(content),
           });
         } else if (response.error) {
           throw new DraftServiceError(response.error);
@@ -685,6 +724,7 @@ class DraftManager {
         if (response.data) {
           context.id = response.data.id;
           context.version = response.data.version;
+          settle_options();
           context.last_content_hash = content_hash;
           emit_drafts_changed();
         } else {

@@ -80,6 +80,7 @@ const stable = vi.hoisted(() => ({
     is_mac: false,
     exec_format: () => undefined,
     insert_text: () => undefined,
+    flush_input: () => false,
   },
 }));
 

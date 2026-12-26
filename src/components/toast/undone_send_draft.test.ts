@@ -25,6 +25,7 @@ import { describe, it, expect } from "vitest";
 import {
   draft_from_mobile_undo,
   draft_from_undone_send,
+  undone_send_fields,
   undone_send_has_content,
 } from "./undone_send_draft";
 
@@ -79,6 +80,29 @@ describe("draft_from_undone_send", () => {
     );
   });
 
+  it("holds a restored send whose files were not stored", () => {
+    const payload: PendingSendPayload = {
+      to: ["friend@example.com"],
+      subject: "Plans",
+      body: "<p>Hi</p>",
+      draft_options: { force_pgp: true, unresolved: ["newer_entry"] },
+      attachments_missing: true,
+    };
+    const held = {
+      force_pgp: true,
+      unresolved: ["newer_entry", "attachments_missing"],
+    };
+
+    expect(undone_send_fields(payload).draft_options).toEqual(held);
+    expect(draft_from_undone_send(pending, payload).draft_options).toEqual(
+      held,
+    );
+    expect(
+      undone_send_fields({ ...payload, attachments_missing: undefined })
+        .draft_options?.unresolved,
+    ).toEqual(["newer_entry"]);
+  });
+
   it("treats a restored send without a payload as empty", () => {
     expect(undone_send_has_content({ ...pending, is_restored: true })).toBe(
       false,
@@ -125,6 +149,30 @@ describe("draft_from_mobile_undo", () => {
     expect(draft?.to_recipients).toEqual(["a@example.com"]);
     expect(draft?.subject).toBe("Hello");
     expect(draft?.message).toBe("");
+  });
+
+  it("keeps the password, expiry and draft fields of a compose stash", () => {
+    const carried = {
+      expires_at: "2099-01-02T03:04:05.000Z",
+      expiry_password: "swordfish",
+      draft_options: {
+        force_pgp: true as const,
+        scheduled_at: "2099-01-01T09:00:00.000Z",
+        unresolved: ["newer_entry"],
+      },
+      unknown_fields: { other_field: "kept" },
+    };
+    const draft = draft_from_mobile_undo(
+      restored_a,
+      undefined,
+      JSON.stringify({
+        owner_account_id: "account-a",
+        to_recipients: ["a@example.com"],
+        ...carried,
+      }),
+    );
+
+    expect(draft).toMatchObject(carried);
   });
 
   it("ignores a stash from another account or with no account", () => {

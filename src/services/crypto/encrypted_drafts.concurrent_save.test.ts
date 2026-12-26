@@ -37,6 +37,8 @@ vi.mock("@/hooks/mail_events", () => ({
 
 import { draft_manager, type DraftData } from "./encrypted_drafts";
 
+import { emit_draft_updated } from "@/hooks/mail_events";
+
 import type { EncryptedVault } from "./key_manager";
 
 const vault = {} as EncryptedVault;
@@ -206,5 +208,63 @@ describe("draft_manager.delete_draft failure", () => {
     expect(deleted).toBe(false);
     expect(draft_manager.get_context(context_id)?.is_deleted).toBe(false);
     expect(draft_manager.get_context(context_id)?.id).toBe("d1");
+  });
+});
+
+describe("draft_manager update event", () => {
+  const file = {
+    id: "a1",
+    name: "a.txt",
+    size: "3 B",
+    size_bytes: 3,
+    mime_type: "text/plain",
+    data_base64: "AAAA",
+  };
+
+  beforeEach(() => {
+    vi.mocked(emit_draft_updated).mockClear();
+    create_draft.mockResolvedValue({ data: { id: "d1", version: 1 } });
+  });
+
+  it("carries the saved attachments, and an empty list when there are none", async () => {
+    update_draft.mockResolvedValue({ data: { id: "d1", version: 2 } });
+    const context_id = draft_manager.create_context();
+
+    await draft_manager.save_draft(context_id, draft("one"), vault);
+    await draft_manager.save_draft(
+      context_id,
+      { ...draft("two"), attachments: [file] },
+      vault,
+    );
+    await draft_manager.save_draft(context_id, draft("three"), vault);
+
+    const sent = vi
+      .mocked(emit_draft_updated)
+      .mock.calls.map(([detail]) => detail.attachments);
+
+    expect(sent).toEqual([[file], []]);
+  });
+
+  it("carries the saved attachments after a retried update", async () => {
+    update_draft
+      .mockResolvedValueOnce({
+        error: "conflict",
+        code: "CONFLICT",
+        data: { id: "d1", version: 5 },
+      })
+      .mockResolvedValueOnce({ data: { id: "d1", version: 6 } });
+    const context_id = draft_manager.create_context();
+
+    await draft_manager.save_draft(context_id, draft("one"), vault);
+    await draft_manager.save_draft(
+      context_id,
+      { ...draft("two"), attachments: [file] },
+      vault,
+    );
+
+    expect(emit_draft_updated).toHaveBeenCalledTimes(1);
+    expect(emit_draft_updated).toHaveBeenCalledWith(
+      expect.objectContaining({ version: 6, attachments: [file] }),
+    );
   });
 });

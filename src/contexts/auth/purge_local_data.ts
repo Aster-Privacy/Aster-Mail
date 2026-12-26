@@ -67,6 +67,7 @@ import { sync_client } from "@/services/sync_client";
 import { clear_mail_stats } from "@/hooks/use_mail_stats";
 import { clear_mail_cache } from "@/hooks/use_email_list";
 import { clear_drafts_cache } from "@/hooks/use_drafts_list";
+import { reset_draft_replacements } from "@/services/draft_replacements";
 import { clear_scheduled_cache } from "@/hooks/use_scheduled_emails";
 import { clear_recovery_email_cache } from "@/services/api/recovery_email";
 import { clear_search_index } from "@/hooks/use_search";
@@ -254,6 +255,7 @@ async function clear_local_caches(
     .then((module) => module.clear_remote_image_cache())
     .catch(() => undefined);
   clear_drafts_cache();
+  reset_draft_replacements();
   clear_scheduled_cache();
   clear_recovery_email_cache();
   clear_billing_cache();

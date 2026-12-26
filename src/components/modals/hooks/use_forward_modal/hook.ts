@@ -187,6 +187,15 @@ import {
   prompt_expiry_upgrade,
 } from "@/components/compose/expiry_plan_gate";
 import {
+  has_expiry_passed,
+  unresolved_draft_options,
+} from "@/services/draft_send_options";
+import {
+  confirm_missing_draft_options,
+  is_same_draft_content,
+} from "@/services/draft_options_consent";
+import { use_carried_draft_fields } from "@/components/compose/use_carried_draft_fields";
+import {
   linked_sender_awaits_settings,
   linked_sender_lacks_protection,
 } from "@/components/compose/linked_sender_gate";
@@ -314,6 +323,14 @@ export function use_forward_modal({
   const content_initialized_ref = useRef(false);
   const body_edited_ref = useRef(false);
   const attachments_touched_ref = useRef(false);
+  const open_token_ref = useRef(0);
+  const missing_files_pending_ref = useRef(false);
+  const {
+    current: current_draft_fields,
+    restore: restore_draft_fields,
+    add_missing_files,
+    missing_files,
+  } = use_carried_draft_fields();
 
   useEffect(() => {
     if (!is_sending) return;
@@ -591,6 +608,8 @@ export function use_forward_modal({
 
   useEffect(() => {
     attachment_session.reset();
+    open_token_ref.current += 1;
+    restore_draft_fields(null);
     if (is_open) {
       dispatch_recipients({ type: "RESET" });
       set_inputs({ to: "", cc: "", bcc: "" });
@@ -628,7 +647,7 @@ export function use_forward_modal({
     } else {
       clear_forward_mail_id();
     }
-  }, [is_open, reset_signature, attachment_session]);
+  }, [is_open, reset_signature, attachment_session, restore_draft_fields]);
 
   useEffect(() => {
     if (!is_open || content_initialized_ref.current) return;
@@ -717,6 +736,7 @@ export function use_forward_modal({
     let cancelled = false;
 
     set_withheld_attachment_names([]);
+    restore_draft_fields(null);
 
     if (quote_withheld) {
       const original_ids = original_attachment_ids_ref.current;
@@ -738,17 +758,26 @@ export function use_forward_modal({
 
     set_is_loading_attachments(true);
 
+    const report_unknown_files = () => {
+      add_missing_files();
+      set_attachment_error(t("common.forward_attachments_unavailable"));
+    };
+
     const load_original_attachments = async () => {
       try {
         const response = await list_attachments(mail_id);
 
         if (cancelled || !response.data?.attachments?.length) {
-          if (!cancelled) set_is_loading_attachments(false);
+          if (!cancelled) {
+            if (response.error) report_unknown_files();
+            set_is_loading_attachments(false);
+          }
 
           return;
         }
 
         const loaded: Attachment[] = [];
+        const missing_names: string[] = [];
         let total_size = 0;
         let dropped = 0;
         let locked = 0;
@@ -764,6 +793,8 @@ export function use_forward_modal({
 
           if (cancelled) return;
 
+          let filename = "";
+
           try {
             const meta = await decrypt_attachment_meta(
               att.encrypted_meta,
@@ -771,6 +802,8 @@ export function use_forward_modal({
               att.mail_item_id,
               att.seq_num,
             );
+
+            filename = meta.filename;
 
             const decrypted_data = await decrypt_attachment_data(
               att.encrypted_data,
@@ -794,6 +827,7 @@ export function use_forward_modal({
               get_max_total_attachments_size()
             ) {
               dropped += original_attachments.length - index;
+              if (filename) missing_names.push(filename);
 
               break;
             }
@@ -812,6 +846,7 @@ export function use_forward_modal({
           } catch {
             dropped += 1;
             locked += 1;
+            if (filename) missing_names.push(filename);
           }
         }
 
@@ -849,6 +884,7 @@ export function use_forward_modal({
           }
 
           if (dropped > 0) {
+            add_missing_files({ names: missing_names, count: dropped });
             set_attachment_error(
               locked > 0
                 ? t("common.forward_attachments_locked")
@@ -859,7 +895,10 @@ export function use_forward_modal({
           set_is_loading_attachments(false);
         }
       } catch {
-        if (!cancelled) set_is_loading_attachments(false);
+        if (!cancelled) {
+          report_unknown_files();
+          set_is_loading_attachments(false);
+        }
       }
     };
 
@@ -989,7 +1028,75 @@ export function use_forward_modal({
   );
   const send_owner = use_send_owner_snapshot(user?.id, is_open);
 
+  useEffect(
+    () => () => {
+      open_token_ref.current += 1;
+    },
+    [],
+  );
+
+  const send_content_ref = useRef<readonly unknown[]>([]);
+
+  send_content_ref.current = [
+    forward_message,
+    attachments,
+    selected_sender?.id,
+    expires_at?.getTime(),
+    expiry_password,
+    scheduled_time?.getTime(),
+    is_plain_text_mode,
+    priority,
+  ];
+
+  const confirm_missing_files = useCallback(async (): Promise<boolean> => {
+    const unresolved = unresolved_draft_options(current_draft_fields());
+
+    if (unresolved.length === 0) return true;
+
+    const open_token = open_token_ref.current;
+    const content_now = () => [
+      ...send_content_ref.current,
+      edited_forward_content_ref.current,
+    ];
+    const content = content_now();
+    const owner = send_owner();
+
+    missing_files_pending_ref.current = true;
+
+    try {
+      const is_confirmed = await confirm_missing_draft_options({
+        draft_id: "",
+        expires_at: undefined,
+        expiry_password: undefined,
+        unresolved,
+        missing_files: missing_files(),
+        owner,
+      });
+
+      if (!is_confirmed || open_token_ref.current !== open_token) return false;
+    } finally {
+      missing_files_pending_ref.current = false;
+    }
+
+    const late_owner_refusal = refuse_send_for_owner(owner);
+
+    if (late_owner_refusal) {
+      show_toast(late_owner_refusal, "info");
+
+      return false;
+    }
+
+    if (!is_same_draft_content(content, content_now())) {
+      show_toast(t("common.message_changed_before_send"), "info");
+
+      return false;
+    }
+
+    return true;
+  }, [current_draft_fields, missing_files, send_owner, t]);
+
   const handle_forward = useCallback(async () => {
+    if (missing_files_pending_ref.current) return;
     if (
       !can_acquire_send_lock(
         {
@@ -1111,6 +1218,16 @@ export function use_forward_modal({
 
     if (is_quote_send_blocked(send_recipients)) {
       set_error_message(t("mail.quote_check_recipients"));
+
+      return;
+    }
+
+    if (!(await confirm_missing_files())) return;
+
+    const kept_fields = current_draft_fields();
+
+    if (has_expiry_passed(expires_at)) {
+      show_toast(t("common.message_expiry_passed"), "error");
 
       return;
     }
@@ -1237,7 +1354,9 @@ export function use_forward_modal({
     const fwd_attachments =
       remaining_attachments.length > 0 ? remaining_attachments : undefined;
     const fwd_server_source_id =
-      original_has_attachments_ref.current || quote_withheld
+      original_has_attachments_ref.current ||
+      quote_withheld ||
+      unresolved_draft_options(kept_fields).length > 0
         ? undefined
         : fwd_mail_id;
 
@@ -1265,6 +1384,9 @@ export function use_forward_modal({
               : "") + sanitize_outgoing_html(send_content),
           sender_email: selected_sender?.email,
           attachments: fwd_attachments,
+          expires_at: expires_at?.toISOString(),
+          expiry_password: expiry_password || undefined,
+          ...kept_fields,
         },
         failed_draft.draft,
         { draft_type: "forward", forward_from_id: fwd_mail_id || undefined },
@@ -1378,6 +1500,7 @@ export function use_forward_modal({
           forward_from_id: fwd_mail_id || undefined,
           expires_at: expires_at?.toISOString(),
           attachments: fwd_attachments,
+          ...kept_fields,
           restore_verbatim: true,
           is_plain_text: is_plain_text_mode || undefined,
         });
@@ -1454,6 +1577,8 @@ export function use_forward_modal({
     is_sender_pending,
     wait_for_sender,
     send_owner,
+    confirm_missing_files,
+    current_draft_fields,
   ]);
 
   forward_send_ref.current = handle_forward;
@@ -1462,6 +1587,7 @@ export function use_forward_modal({
 
   const handle_scheduled_send = useCallback(async () => {
     if (schedule_gate_pending_ref.current || is_sending_ref.current) return;
+    if (missing_files_pending_ref.current) return;
 
     if (!user || !vault || !scheduled_time) return;
 
@@ -1554,6 +1680,10 @@ export function use_forward_modal({
       return;
     }
 
+    if (!(await confirm_missing_files())) return;
+
+    const kept_fields = current_draft_fields();
+
     const { content: scheduled_content } = apply_inline_image_substitutions(
       get_forward_content(),
       attachments_ref.current,
@@ -1610,6 +1740,11 @@ export function use_forward_modal({
           subject: content.subject,
           body: scheduled_message,
           sender_email: scheduled_alias?.email,
+          attachments:
+            attachments_ref.current.length > 0
+              ? attachments_ref.current
+              : undefined,
+          ...kept_fields,
         },
         failed_draft.draft,
         {
@@ -1720,6 +1855,8 @@ export function use_forward_modal({
     is_sender_pending,
     wait_for_sender,
     send_owner,
+    confirm_missing_files,
+    current_draft_fields,
   ]);
 
   forward_scheduled_ref.current = handle_scheduled_send;

@@ -82,6 +82,7 @@ import { prewarm_search_index } from "@/hooks/use_search";
 import { run_after_list_painted } from "@/services/list_paint_gate";
 import { ignore_error } from "@/lib/ignore_error";
 import { use_folder_unlock_version } from "@/hooks/use_folder_unlock_state";
+import { compose_options_from_draft } from "@/services/draft_send_options";
 import {
   continuous_reset_key,
   use_continuous_list,
@@ -696,6 +697,7 @@ export function use_inbox_view_state(props: EmailInboxProps) {
           updated_at: draft.updated_at,
           attachments: draft.content.attachments,
           is_plain_text: draft.content.is_plain_text,
+          ...compose_options_from_draft(draft.content),
         });
       }
     },

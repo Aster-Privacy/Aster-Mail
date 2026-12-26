@@ -995,8 +995,12 @@ export const pt_br = {
       "Seu plano não inclui a expiração ou a senha definidas neste rascunho. Antes de enviar, faça upgrade do plano ou remova essas opções.",
     reply_password_unsupported:
       "As respostas rápidas não aceitam senha na mensagem. Para manter a senha, abra esta resposta em Rascunhos. Para enviar por aqui, remova a senha.",
+    message_changed_before_send:
+      "Sua mensagem mudou antes do envio e não foi enviada. Revise-a e tente novamente.",
     quick_reply_options_unsupported:
       "As respostas rápidas não aceitam senha nem expiração na mensagem. Para mantê-las, abra esta resposta em Rascunhos e envie por lá.",
+    quick_reply_schedule_unsupported:
+      "As respostas rápidas não podem ser agendadas. Para manter o horário agendado, abra esta resposta em Rascunhos e envie por lá.",
     draft_options_missing:
       "A senha ou a expiração deste rascunho não está mais definida. O rascunho foi alterado em outro dispositivo ou em uma versão mais antiga do app. Confira essas opções antes de enviar.",
     draft_options_send_title: "Enviar sem essas opções?",
@@ -1007,6 +1011,15 @@ export const pt_br = {
     draft_options_send_expiry:
       "Este rascunho foi salvo com uma data de expiração, mas ela não está nesta cópia. Para mantê-la, cancele e defina-a novamente.",
     draft_options_send_confirm: "Enviar sem opções",
+    draft_files_missing:
+      "Não foi possível carregar ou salvar alguns arquivos deste rascunho. Antes de enviar, verifique se os arquivos necessários estão anexados.",
+    draft_files_missing_named:
+      "Não foi possível carregar ou salvar estes arquivos: {{names}}. Antes de enviar, verifique se os arquivos necessários estão anexados.",
+    draft_files_missing_count:
+      "Número de arquivos que não foi possível carregar ou salvar: {{count}}. Antes de enviar, verifique se os arquivos necessários estão anexados.",
+    draft_files_send_title: "Enviar sem os arquivos ausentes?",
+    draft_files_options_send_title: "Enviar sem essas opções e arquivos?",
+    draft_files_send_confirm: "Enviar sem eles",
     scheduled_no_expiry:
       "E-mails agendados ainda não podem ter prazo de expiração. Envie agora ou remova a expiração para agendar.",
     scheduled_too_far_ahead:
@@ -1199,6 +1212,8 @@ export const pt_br = {
     click_to_encrypt: "Clique para criptografar esta mensagem de ponta a ponta",
     click_to_disable_encryption:
       "Criptografado - clique para desativar nesta mensagem",
+    encryption_on_click_to_turn_off:
+      "A criptografia está ativada para esta mensagem. Clique para desativar.",
     encryption_status_unknown: "Status da criptografia indisponível",
     encryption_status_unknown_desc:
       "Não foi possível verificar as chaves deste destinatário. Tente novamente para saber se esta mensagem pode ser criptografada de ponta a ponta.",

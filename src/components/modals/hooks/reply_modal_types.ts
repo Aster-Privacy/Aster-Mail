@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
-import { type DraftContent } from "@/services/api/multi_drafts";
+import { type DraftContent, type DraftType } from "@/services/api/multi_drafts";
 
 export function normalize_html_newlines(html: string): string {
   let result = "";
@@ -71,6 +71,7 @@ export interface UseReplyModalProps {
     id: string;
     version: number;
     reply_to_id?: string;
+    draft_type?: DraftType;
     content: DraftContent;
   } | null;
 }

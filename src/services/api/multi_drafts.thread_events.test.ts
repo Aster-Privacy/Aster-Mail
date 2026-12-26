@@ -24,6 +24,10 @@ import type { ThreadDraftChangedEventDetail } from "@/hooks/mail_events";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 import { MAIL_EVENTS } from "@/hooks/mail_events";
+import {
+  note_draft_replaced,
+  reset_draft_replacements,
+} from "@/services/draft_replacements";
 
 const post = vi.fn();
 const put = vi.fn();
@@ -74,6 +78,7 @@ describe("thread draft change events", () => {
     put.mockReset();
     del.mockReset();
     get.mockReset();
+    reset_draft_replacements();
     window.addEventListener(MAIL_EVENTS.THREAD_DRAFT_CHANGED, on_thread_draft);
     window.addEventListener(MAIL_EVENTS.DRAFTS_CHANGED, on_drafts_changed);
   });
@@ -157,6 +162,52 @@ describe("thread draft change events", () => {
     expect(thread_events).toHaveLength(1);
     expect(thread_events[0].draft).toBeNull();
     expect(drafts_changed_count).toBe(1);
+  });
+
+  it("keeps the thread's other draft when the known draft is gone", async () => {
+    del.mockResolvedValue({ error: "missing", code: "NOT_FOUND" });
+    get.mockResolvedValue({ data: { id: "draft_other" } });
+
+    const { delete_thread_draft } = await import("./multi_drafts");
+    const result = await delete_thread_draft("draft_1", "thread_1");
+
+    expect(result.data?.success).toBe(true);
+    expect(del.mock.calls.map(([path]) => path)).toEqual([
+      "/mail/v1/drafts/draft_1",
+    ]);
+    expect(thread_events).toEqual([{ thread_token: "thread_1", draft: null }]);
+    expect(drafts_changed_count).toBe(1);
+  });
+
+  it("deletes the draft that replaced the known one", async () => {
+    del
+      .mockResolvedValueOnce({ error: "missing", code: "NOT_FOUND" })
+      .mockResolvedValueOnce({ data: { success: true } });
+    note_draft_replaced("draft_1", "draft_2");
+    note_draft_replaced("draft_2", "draft_3");
+
+    const { delete_thread_draft } = await import("./multi_drafts");
+    const result = await delete_thread_draft("draft_1", "thread_1");
+
+    expect(result.data?.success).toBe(true);
+    expect(del.mock.calls.map(([path]) => path)).toEqual([
+      "/mail/v1/drafts/draft_1",
+      "/mail/v1/drafts/draft_3",
+    ]);
+    expect(thread_events).toHaveLength(1);
+  });
+
+  it("reports a failure to delete the replacement", async () => {
+    del
+      .mockResolvedValueOnce({ error: "missing", code: "NOT_FOUND" })
+      .mockResolvedValueOnce({ error: "offline", code: "NETWORK_ERROR" });
+    note_draft_replaced("draft_1", "draft_2");
+
+    const { delete_thread_draft } = await import("./multi_drafts");
+    const result = await delete_thread_draft("draft_1", "thread_1");
+
+    expect(result.code).toBe("NETWORK_ERROR");
+    expect(thread_events).toHaveLength(0);
   });
 
   it("skips the thread announcement for a draft with no thread", async () => {

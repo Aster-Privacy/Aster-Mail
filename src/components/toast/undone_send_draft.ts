@@ -20,20 +20,28 @@
 //
 import type { EditDraftData } from "@/components/compose/compose_manager";
 import type { PendingSend, PendingSendPayload } from "@/hooks/use_undo_send";
+import type { CarriedDraftFields } from "@/services/draft_send_options";
 
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
 import { ignore_error } from "@/lib/ignore_error";
 import { live_account_id } from "@/services/compose_owner";
+import {
+  ATTACHMENTS_MISSING,
+  carried_draft_fields,
+  with_unresolved_entry,
+} from "@/services/draft_send_options";
 
 export const MOBILE_COMPOSE_STASH_KEY = "astermail_mobile_compose";
 
-export interface MobileComposeStash {
+export interface MobileComposeStash extends CarriedDraftFields {
   owner_account_id: string | null;
   to_recipients: string[];
   cc_recipients: string[];
   bcc_recipients: string[];
   subject: string;
   message: string;
+  expires_at?: string;
+  expiry_password?: string;
 }
 
 let mobile_compose_stash: string | null = null;
@@ -108,6 +116,16 @@ export function undone_send_has_content(
   return Boolean(payload) || !pending.is_restored;
 }
 
+export function undone_send_fields(
+  payload?: PendingSendPayload,
+): CarriedDraftFields {
+  const carried = carried_draft_fields(payload);
+
+  return payload?.attachments_missing
+    ? with_unresolved_entry(carried, ATTACHMENTS_MISSING)
+    : carried;
+}
+
 export function draft_from_undone_send(
   pending: PendingSend,
   payload?: PendingSendPayload,
@@ -125,6 +143,7 @@ export function draft_from_undone_send(
     forward_from_id: payload?.forward_from_id,
     expires_at: payload?.expires_at,
     expiry_password: payload?.expiry_password,
+    ...undone_send_fields(payload),
     thread_token: payload?.thread_token ?? pending.thread_token,
     to_recipients: payload?.to ?? pending.to ?? [],
     cc_recipients: payload?.cc ?? pending.cc ?? [],
@@ -154,12 +173,14 @@ export function draft_from_mobile_undo(
   if (!owner || owner !== pending?.owner_account_id) return null;
 
   try {
-    const data = JSON.parse(saved_stash) as {
+    const data = JSON.parse(saved_stash) as CarriedDraftFields & {
       to_recipients?: string[];
       cc_recipients?: string[];
       bcc_recipients?: string[];
       subject?: string;
       message?: string;
+      expires_at?: string;
+      expiry_password?: string;
     };
 
     return {
@@ -172,6 +193,9 @@ export function draft_from_mobile_undo(
       subject: data.subject ?? "",
       message: data.message ?? "",
       updated_at: new Date().toISOString(),
+      expires_at: data.expires_at,
+      expiry_password: data.expiry_password,
+      ...carried_draft_fields(data),
     };
   } catch (caught) {
     ignore_error("undone_send_draft:draft_from_mobile_undo", caught);

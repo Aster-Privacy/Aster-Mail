@@ -195,6 +195,7 @@ export function ViewerThreadContent({
             id: thread_draft.id,
             version: thread_draft.version,
             reply_to_id: thread_draft.reply_to_id,
+            draft_type: thread_draft.draft_type,
             content: thread_draft.content,
           }
         : null,
@@ -202,6 +203,7 @@ export function ViewerThreadContent({
       thread_draft?.id,
       thread_draft?.version,
       thread_draft?.reply_to_id,
+      thread_draft?.draft_type,
       thread_draft?.content,
     ],
   );

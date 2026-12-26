@@ -21,6 +21,7 @@
 import type { DraftClickData } from "./inbox_types";
 
 import { get_draft, type DraftType } from "@/services/api/multi_drafts";
+import { compose_options_from_draft } from "@/services/draft_send_options";
 import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
 
 export async function retry_open_draft(
@@ -52,6 +53,7 @@ export async function retry_open_draft(
       updated_at: draft.updated_at || new Date().toISOString(),
       attachments: draft.content.attachments,
       is_plain_text: draft.content.is_plain_text,
+      ...compose_options_from_draft(draft.content),
     };
   } catch {
     return null;

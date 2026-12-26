@@ -1138,8 +1138,12 @@ export const es = {
       "Tu plan no incluye la caducidad o la contraseña de este borrador. Antes de enviarlo, mejora tu plan o quítalas.",
     reply_password_unsupported:
       "Las respuestas rápidas no admiten contraseña. Para conservarla, abre esta respuesta desde Borradores. Para enviarla aquí, quita la contraseña.",
+    message_changed_before_send:
+      "Tu mensaje cambió antes de enviarse, así que no se envió. Revísalo e inténtalo de nuevo.",
     quick_reply_options_unsupported:
       "Las respuestas rápidas no admiten contraseña ni caducidad. Para conservarlas, abre esta respuesta desde Borradores y envíala desde ahí.",
+    quick_reply_schedule_unsupported:
+      "Las respuestas rápidas no se pueden programar. Para conservar la hora programada, abre esta respuesta desde Borradores y envíala desde ahí.",
     draft_options_missing:
       "La contraseña o la caducidad de este borrador ya no está configurada. El borrador se modificó en otro dispositivo o en una versión anterior de la aplicación. Revisa estas opciones antes de enviar.",
     draft_options_send_title: "¿Enviar sin estas opciones?",
@@ -1150,6 +1154,15 @@ export const es = {
     draft_options_send_expiry:
       "Este borrador se guardó con una fecha de caducidad, pero no está en esta copia. Para conservarla, cancela y vuelve a configurarla.",
     draft_options_send_confirm: "Enviar sin opciones",
+    draft_files_missing:
+      "Algunos archivos de este borrador no se pudieron cargar o guardar. Antes de enviar, comprueba que los archivos que necesitas estén adjuntos.",
+    draft_files_missing_named:
+      "Estos archivos no se pudieron cargar o guardar: {{names}}. Antes de enviar, comprueba que los archivos que necesitas estén adjuntos.",
+    draft_files_missing_count:
+      "Número de archivos que no se pudieron cargar o guardar: {{count}}. Antes de enviar, comprueba que los archivos que necesitas estén adjuntos.",
+    draft_files_send_title: "¿Enviar sin los archivos que faltan?",
+    draft_files_options_send_title: "¿Enviar sin estas opciones y archivos?",
+    draft_files_send_confirm: "Enviar sin ellos",
     scheduled_no_expiry:
       "Los correos programados aún no admiten caducidad. Envíalo ahora o quita la caducidad para programarlo.",
     scheduled_too_far_ahead:
@@ -1342,6 +1355,8 @@ export const es = {
     click_to_encrypt: "Haz clic para cifrar este mensaje de extremo a extremo",
     click_to_disable_encryption:
       "Cifrado - haz clic para desactivarlo en este mensaje",
+    encryption_on_click_to_turn_off:
+      "El cifrado está activado para este mensaje. Haz clic para desactivarlo.",
     encryption_status_unknown: "Estado de cifrado no disponible",
     encryption_status_unknown_desc:
       "No se pudieron comprobar las claves de este destinatario. Inténtalo de nuevo para ver si este mensaje se puede cifrar de extremo a extremo.",

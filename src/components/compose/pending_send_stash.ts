@@ -18,13 +18,17 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-export interface PendingSendStash {
+import type { CarriedDraftFields } from "@/services/draft_send_options";
+
+export interface PendingSendStash extends CarriedDraftFields {
   to_recipients: string[];
   cc_recipients: string[];
   bcc_recipients: string[];
   subject: string;
   message: string;
   is_plain_text?: boolean;
+  expires_at?: string;
+  expiry_password?: string;
 }
 
 const stashes = new Map<string, PendingSendStash>();

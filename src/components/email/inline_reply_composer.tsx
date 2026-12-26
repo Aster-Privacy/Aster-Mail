@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { DraftContent } from "@/services/api/multi_drafts";
+import type { DraftContent, DraftType } from "@/services/api/multi_drafts";
 
 import { forwardRef, useState, useRef, useCallback, useEffect } from "react";
 import {
@@ -85,6 +85,7 @@ interface InlineReplyComposerProps {
     id: string;
     version: number;
     reply_to_id?: string;
+    draft_type?: DraftType;
     content: DraftContent;
   } | null;
   inline_mode?: "reply" | "reply_all" | "forward";
@@ -484,6 +485,8 @@ export const InlineReplyComposer = forwardRef<
       <div className="py-0.5">
         <RecipientField
           lock_scope={reply_modal.lock_scope}
+          on_toggle_pgp={reply_modal.toggle_pgp}
+          pgp_override={reply_modal.pgp_override}
           sender_is_linked={reply_modal.selected_sender?.type === "external"}
           show_bcc={reply_modal.show_bcc}
           show_cc_bcc_buttons
@@ -530,6 +533,8 @@ export const InlineReplyComposer = forwardRef<
         <div className="py-0.5">
           <RecipientField
             lock_scope={reply_modal.lock_scope}
+            on_toggle_pgp={reply_modal.toggle_pgp}
+            pgp_override={reply_modal.pgp_override}
             sender_is_linked={reply_modal.selected_sender?.type === "external"}
             all_recipients={reply_all_recipients}
             chip_class_name={field_chip_class}
@@ -585,6 +590,8 @@ export const InlineReplyComposer = forwardRef<
         <div className="py-0.5">
           <RecipientField
             lock_scope={reply_modal.lock_scope}
+            on_toggle_pgp={reply_modal.toggle_pgp}
+            pgp_override={reply_modal.pgp_override}
             sender_is_linked={reply_modal.selected_sender?.type === "external"}
             all_recipients={reply_all_recipients}
             chip_class_name={field_chip_class}

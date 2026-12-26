@@ -94,7 +94,7 @@ export function use_compose_quote_check({
   const opened_with_quote = opened_pieces.length > 0;
   const opened_with_files =
     edit_draft?.draft_type === "forward" &&
-    !!edit_draft.forward_from_id &&
+    !!source_id &&
     ((edit_draft.attachments?.length ?? 0) > 0 ||
       !!forward_source_to_load(edit_draft));
   const opened_with_original = opened_with_quote || opened_with_files;

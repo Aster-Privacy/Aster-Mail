@@ -58,6 +58,11 @@ import {
   record_quote_basis,
 } from "@/services/quote_basis_store";
 
+import {
+  find_draft_replacement,
+  note_draft_replaced,
+} from "@/services/draft_replacements";
+
 describe("clear_account_scoped_caches and recipient key lookups", () => {
   beforeEach(() => {
     hoisted.key_cache_clears = 0;
@@ -74,6 +79,16 @@ describe("clear_account_scoped_caches and recipient key lookups", () => {
     await clear_account_scoped_caches();
 
     expect(hoisted.lookup_miss_clears).toBe(1);
+  });
+});
+
+describe("clear_account_scoped_caches and replaced drafts", () => {
+  it("forgets replaced drafts when the account changes", async () => {
+    note_draft_replaced("draft_1", "draft_2");
+
+    await clear_account_scoped_caches();
+
+    expect(find_draft_replacement("draft_1")).toBeUndefined();
   });
 });
 

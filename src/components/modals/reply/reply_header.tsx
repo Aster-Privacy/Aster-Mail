@@ -67,6 +67,8 @@ interface ReplyHeaderProps {
   preferred_id?: string | null;
   on_set_preferred?: (id: string | null) => void;
   lock_scope?: RecipientLockScope;
+  pgp_override?: boolean | null;
+  on_toggle_pgp?: () => void;
   is_sending: boolean;
   lane_viewer?: string;
 }
@@ -100,6 +102,8 @@ export function ReplyHeader({
   preferred_id,
   on_set_preferred,
   lock_scope,
+  pgp_override,
+  on_toggle_pgp,
   is_sending,
   lane_viewer,
 }: ReplyHeaderProps) {
@@ -221,6 +225,8 @@ export function ReplyHeader({
           <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
             <RecipientField
               lock_scope={lock_scope}
+              pgp_override={pgp_override}
+              on_toggle_pgp={on_toggle_pgp}
               sender_is_linked={selected_sender?.type === "external"}
               show_bcc={show_bcc}
               show_cc_bcc_buttons
@@ -256,6 +262,8 @@ export function ReplyHeader({
             <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
               <RecipientField
                 lock_scope={lock_scope}
+                pgp_override={pgp_override}
+                on_toggle_pgp={on_toggle_pgp}
                 sender_is_linked={selected_sender?.type === "external"}
                 contacts={contacts}
                 input_value={inputs.cc}
@@ -292,6 +300,8 @@ export function ReplyHeader({
             <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
               <RecipientField
                 lock_scope={lock_scope}
+                pgp_override={pgp_override}
+                on_toggle_pgp={on_toggle_pgp}
                 sender_is_linked={selected_sender?.type === "external"}
                 contacts={contacts}
                 input_value={inputs.bcc}

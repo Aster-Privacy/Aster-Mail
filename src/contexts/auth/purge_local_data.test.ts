@@ -139,6 +139,10 @@ vi.mock("@/services/crypto/secure_memory", () => ({
 
 import { purge_all_local_data } from "./purge_local_data";
 
+import {
+  find_draft_replacement,
+  note_draft_replaced,
+} from "@/services/draft_replacements";
 import { imported_attachments_need_recovery } from "@/services/locked_data";
 
 describe("purge_all_local_data device recovery", () => {
@@ -154,6 +158,14 @@ describe("purge_all_local_data device recovery", () => {
     await purge_all_local_data();
 
     expect(forget_held_sync_floors).toHaveBeenCalledTimes(1);
+  });
+
+  it("forgets replaced drafts on sign-out", async () => {
+    note_draft_replaced("draft_1", "draft_2");
+
+    await purge_all_local_data();
+
+    expect(find_draft_replacement("draft_1")).toBeUndefined();
   });
 
   it("forgets every imported attachment check on sign-out", async () => {
