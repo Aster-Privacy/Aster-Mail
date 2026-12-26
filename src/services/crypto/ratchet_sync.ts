@@ -701,6 +701,7 @@ async function absorb_server_state(
       local,
       server_copy,
       remote.versioned,
+      encryption_key.user_id,
     );
 
     ratchet.adopt_state(
@@ -1209,6 +1210,7 @@ async function absorb_listed_into_local(
     local,
     server_copy,
     remote.versioned,
+    encryption_key.user_id,
   );
 
   local_ratchet.adopt_state(

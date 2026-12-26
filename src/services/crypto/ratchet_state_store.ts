@@ -391,15 +391,20 @@ export async function archive_ratchet_state(
     replaces = null,
     promoted = null,
     promotion,
+    owner = null,
   }: {
     keep_progress?: boolean;
     replaces?: SerializedState | null;
     promoted?: SerializedState | null;
     promotion?: string;
+    owner?: string | null;
   } = {},
 ): Promise<void> {
   const storage_key = await get_storage_encryption_key();
   const uid = await current_account_uid();
+
+  assert_session_owner(uid, state, owner);
+
   const { name } = await open_archive_slot(
     storage_key,
     uid,

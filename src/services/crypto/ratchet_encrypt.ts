@@ -150,6 +150,7 @@ export async function encrypt_for_ratchet_recipient(
   required_recipient_identity?: string,
   local_bundle?: PrekeyBundle,
 ): Promise<RatchetRecipientData | null> {
+  const owner = await capture_session_owner();
   const conversation_id = await derive_conversation_id(
     sender_email,
     recipient_email,
@@ -167,6 +168,7 @@ export async function encrypt_for_ratchet_recipient(
       sender_identity ?? account_sender_identity(vault),
       required_recipient_identity,
       local_bundle,
+      owner,
     ),
   );
 }
@@ -559,6 +561,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
   sender_identity: SenderIdentity | null,
   required_recipient_identity?: string,
   local_bundle?: PrekeyBundle,
+  owner: string | null = null,
 ): Promise<RatchetRecipientData | null> {
   const refuse_fallback = () =>
     refuse_classical_fallback(
@@ -574,7 +577,6 @@ async function encrypt_for_ratchet_recipient_unlocked(
       return null;
     }
 
-    const owner = await capture_session_owner();
     const stored_ratchet = await load_ratchet_state(conversation_id);
     let ratchet = stored_ratchet;
 
@@ -938,7 +940,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
     if (stored_ratchet && stored_ratchet !== ratchet) {
       await stored_ratchet
         .serialize()
-        .then(archive_ratchet_state)
+        .then((state) => archive_ratchet_state(state, { owner }))
         .catch(() => undefined);
     }
 

@@ -60,3 +60,7 @@ export function bind_session_owner(
 ): void {
   if (owner) session_owners.set(ratchet, owner);
 }
+
+export function session_owner_of(ratchet: object): string | null {
+  return session_owners.get(ratchet) ?? null;
+}

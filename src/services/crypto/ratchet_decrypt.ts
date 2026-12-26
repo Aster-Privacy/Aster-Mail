@@ -1541,7 +1541,12 @@ async function decrypt_ratchet_for_recipient(
   vault: EncryptedVault,
   message_key = "",
   sent_at?: number,
+  captured_owner?: string | null,
 ): Promise<RatchetSessionPlaintext | null> {
+  const owner =
+    captured_owner !== undefined
+      ? captured_owner
+      : await capture_session_owner();
   const first_contact_key = { value: null as string | null };
   const opened = await open_as_one_item(
     sender_email,
@@ -1559,6 +1564,7 @@ async function decrypt_ratchet_for_recipient(
         sent_at,
         first_contact_key,
         repeated,
+        owner,
       ),
   );
 
@@ -1591,6 +1597,7 @@ async function open_ratchet_for_recipient(
   sent_at: number | undefined,
   first_contact_key: { value: string | null },
   repeated: boolean,
+  owner: string | null,
 ): Promise<RatchetSessionPlaintext | null> {
   const key_sets = receiver_key_sets(vault, our_email);
 
@@ -1612,11 +1619,11 @@ async function open_ratchet_for_recipient(
       refreshed.vault,
       message_key,
       sent_at,
+      owner,
     );
   }
 
   const conversation_id = await derive_conversation_id(our_email, sender_email);
-  const owner = await capture_session_owner();
 
   const may_bootstrap_again = !!data.ephemeral_key && !repeated;
 
@@ -1870,10 +1877,11 @@ async function open_ratchet_for_recipient(
           replaces: loaded_snapshot,
           promoted: archived_snapshot,
           promotion,
+          owner,
         });
         await save_ratchet_state(ratchet!, promotion, owner);
       } else {
-        await archive_ratchet_state(archived_snapshot);
+        await archive_ratchet_state(archived_snapshot, { owner });
       }
 
       await settle_answered_floor(sender_email, ratchet!);
@@ -1938,7 +1946,9 @@ async function open_ratchet_for_recipient(
     }
 
     if (plaintext !== null && ratchet && ratchet_origin === "archived") {
-      await archive_ratchet_state(await snapshot_ratchet_state(ratchet));
+      await archive_ratchet_state(await snapshot_ratchet_state(ratchet), {
+        owner,
+      });
       await settle_answered_floor(sender_email, ratchet);
 
       return {
@@ -2203,7 +2213,7 @@ async function open_ratchet_for_recipient(
     loaded_snapshot
   ) {
     await carry_forward_skipped_keys(ratchet, loaded_snapshot);
-    await archive_ratchet_state(loaded_snapshot);
+    await archive_ratchet_state(loaded_snapshot, { owner });
   }
 
   await save_ratchet_state(ratchet, null, owner);

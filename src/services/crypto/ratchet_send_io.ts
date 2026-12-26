@@ -49,6 +49,7 @@ import {
   archive_session_left_by_merge,
   mark_server_copy,
 } from "./ratchet_merge_archive";
+import { session_owner_of } from "./ratchet_session_owner";
 import { merge_ratchet_states } from "./ratchet_state_merge";
 import { load_ratchet_state } from "./ratchet_state_store";
 import { run_serialized_for_conversation } from "./ratchet_conversation_queue";
@@ -213,6 +214,7 @@ export async function adopt_server_state_before_send(
       local,
       server_copy,
       server.versioned,
+      session_owner_of(ratchet),
     );
 
     ratchet.adopt_state(
