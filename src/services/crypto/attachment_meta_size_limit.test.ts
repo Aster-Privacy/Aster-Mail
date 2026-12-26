@@ -53,7 +53,9 @@ async function compressed_meta(filename: string): Promise<string> {
     }),
   });
   const armored = (await openpgp.encrypt({
-    message: message.compress(openpgp.enums.compression.zlib),
+    message: (
+      message as unknown as { compress: (algorithm: number) => typeof message }
+    ).compress(openpgp.enums.compression.zlib),
     encryptionKeys: await openpgp.readKey({ armoredKey: public_key }),
   })) as string;
 
