@@ -111,7 +111,11 @@ describe("ratchet plaintext cache durability", () => {
   });
 
   it("slides the stored_at forward when an aged entry is read", async () => {
-    const alice = { sender: "alice@astermail.org", conversation_id: "conv-a" };
+    const alice = {
+      sender: "alice@astermail.org",
+      conversation_id: "conv-a",
+      owner_id: "acct-a",
+    };
 
     await set_cached_ratchet_plaintext("msg1", "keep me", false, alice);
 
@@ -139,7 +143,11 @@ describe("ratchet plaintext cache durability", () => {
   });
 
   it("restores the unauthenticated mark after a reload", async () => {
-    const alice = { sender: "alice@astermail.org", conversation_id: "conv-a" };
+    const alice = {
+      sender: "alice@astermail.org",
+      conversation_id: "conv-a",
+      owner_id: "acct-a",
+    };
 
     await set_cached_ratchet_plaintext("lane", "from the lane", true, alice);
     await set_cached_ratchet_plaintext(
@@ -168,10 +176,15 @@ describe("ratchet plaintext cache durability", () => {
 });
 
 describe("ratchet plaintext cache sender binding", () => {
-  const ALICE = { sender: "alice@astermail.org", conversation_id: "conv-a" };
+  const ALICE = {
+    sender: "alice@astermail.org",
+    conversation_id: "conv-a",
+    owner_id: "acct-a",
+  };
   const MALLORY = {
     sender: "mallory@astermail.org",
     conversation_id: "conv-m",
+    owner_id: "acct-a",
   };
 
   beforeEach(() => {
@@ -184,6 +197,7 @@ describe("ratchet plaintext cache sender binding", () => {
     await set_cached_ratchet_plaintext("k1", "hi", false, {
       sender: " Alice@AsterMail.org ",
       conversation_id: "conv-a",
+      owner_id: "acct-a",
     });
 
     expect(h.store.get(await cache_id("k1"))).toMatchObject({
@@ -279,13 +293,13 @@ describe("ratchet plaintext cache sender binding", () => {
 
     expect(
       await get_cached_ratchet_plaintext("k1", {
-        sender: ALICE.sender,
+        ...ALICE,
         conversation_id: "conv-other",
       }),
     ).toBeNull();
     expect(
       await is_cached_plaintext_foreign("k1", {
-        sender: ALICE.sender,
+        ...ALICE,
         conversation_id: "conv-other",
       }),
     ).toBe(true);
@@ -490,7 +504,11 @@ describe("ratchet plaintext cache sender binding", () => {
 });
 
 describe("ratchet plaintext cache sealed bytes binding", () => {
-  const ALICE = { sender: "alice@astermail.org", conversation_id: "conv-a" };
+  const ALICE = {
+    sender: "alice@astermail.org",
+    conversation_id: "conv-a",
+    owner_id: "acct-a",
+  };
   const SEALED = { nonce: btoa("nonce-one"), ciphertext: btoa("sealed-one") };
   const SWAPPED = { nonce: btoa("nonce-one"), ciphertext: btoa("sealed-two") };
 
@@ -596,7 +614,11 @@ describe("ratchet plaintext cache sealed bytes binding", () => {
   it("returns kept text for other sealed bytes only when it is authenticated", async () => {
     const bound = await bind_delivery(ALICE, SEALED);
     const swapped = await bind_delivery(ALICE, SWAPPED);
-    const bob = { sender: "bob@astermail.org", conversation_id: "conv-b" };
+    const bob = {
+      sender: "bob@astermail.org",
+      conversation_id: "conv-b",
+      owner_id: "acct-a",
+    };
 
     await set_cached_ratchet_plaintext("k1", "real body", false, bound);
     await set_cached_ratchet_plaintext("k2", "unverified body", true, ALICE);
@@ -611,7 +633,11 @@ describe("ratchet plaintext cache sealed bytes binding", () => {
 });
 
 describe("ratchet plaintext cache unverified entries", () => {
-  const ALICE = { sender: "alice@astermail.org", conversation_id: "conv-a" };
+  const ALICE = {
+    sender: "alice@astermail.org",
+    conversation_id: "conv-a",
+    owner_id: "acct-a",
+  };
   const START = 1_000_000_000_000;
 
   function at(time: number): void {
@@ -953,10 +979,15 @@ describe("ratchet plaintext cache unverified entries", () => {
 });
 
 describe("ratchet plaintext cache bindings and first sight", () => {
-  const ALICE = { sender: "alice@astermail.org", conversation_id: "conv-a" };
+  const ALICE = {
+    sender: "alice@astermail.org",
+    conversation_id: "conv-a",
+    owner_id: "acct-a",
+  };
   const MALLORY = {
     sender: "mallory@astermail.org",
     conversation_id: "conv-m",
+    owner_id: "acct-a",
   };
   const START = 1_000_000_000_000;
 

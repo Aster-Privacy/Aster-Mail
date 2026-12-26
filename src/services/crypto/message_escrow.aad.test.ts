@@ -168,10 +168,15 @@ async function seal(
   };
 }
 
-const ALICE = { sender: "alice@astermail.org", conversation_id: "conv-a" };
+const ALICE = {
+  sender: "alice@astermail.org",
+  conversation_id: "conv-a",
+  owner_id: "acct-a",
+};
 const MALLORY = {
   sender: "mallory@astermail.org",
   conversation_id: "conv-m",
+  owner_id: "acct-a",
 };
 const KEY = "mail-1:BA==:3";
 
@@ -564,6 +569,7 @@ odd body`,
     await upload_to_escrow(KEY, "real body", {
       sender: " Alice@AsterMail.org ",
       conversation_id: "conv-a",
+      owner_id: "acct-a",
     });
     serve_posted();
 
@@ -585,7 +591,7 @@ odd body`,
 
     expect(
       await fetch_verified_from_escrow(KEY, {
-        sender: ALICE.sender,
+        ...ALICE,
         conversation_id: "conv-other",
       }),
     ).toBeNull();

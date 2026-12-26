@@ -508,6 +508,8 @@ export async function upload_to_escrow(
     return false;
   }
 
+  if (binding.owner_id !== get_vault_owner_id()) return false;
+
   const copies = copy_scope();
   const escrow_key = await get_escrow_key();
 
@@ -788,6 +790,7 @@ export async function fetch_from_escrow(
 
 export async function sync_escrow_to_cache(): Promise<void> {
   const copies = copy_scope();
+  const owner_id = get_vault_owner_id();
   const escrow_key = await get_verifying_escrow_key();
 
   if (!escrow_key) return;
@@ -814,7 +817,11 @@ export async function sync_escrow_to_cache(): Promise<void> {
       dedupe_key,
       payload.plaintext,
       false,
-      { sender: payload.sender, conversation_id: payload.conversation_id },
+      {
+        sender: payload.sender,
+        conversation_id: payload.conversation_id,
+        owner_id,
+      },
       payload.unconfirmed_sender,
       undefined,
       {

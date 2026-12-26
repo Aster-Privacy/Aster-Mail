@@ -578,6 +578,7 @@ async function settle_cached_plaintext(
 }
 
 async function attempt_ratchet_decrypt(
+  owner_id: string | null,
   our_email: string,
   account_email: string,
   sender_email: string,
@@ -591,7 +592,7 @@ async function attempt_ratchet_decrypt(
     ? build_dedupe_key(message_id, data)
     : undefined;
   const conversation_id = await derive_conversation_id(our_email, sender_email);
-  const binding: PlaintextBinding = { sender: sender_email, conversation_id };
+  const binding = { sender: sender_email, conversation_id, owner_id };
   const bound = await bind_delivery(binding, data);
   const unproven = (text: string) =>
     is_unauthenticated_plaintext(text, dedupe_key);
