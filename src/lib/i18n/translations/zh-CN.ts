@@ -11711,6 +11711,8 @@ export const zh_CN = {
     rate_limit: "操作过于频繁。请稍候再试。",
     invalid_credentials:
       "邮箱或密码错误。请重试，或前往 astermail.org/reset 重置密码。",
+    invalid_credentials_new_domain:
+      "邮箱或密码错误。如果你尚未切换到 @aster.me，请使用你的 @astermail.org 或 @aster.cx 地址登录。",
     session_expired:
       "您的会话已结束。请重新登录以继续。您的数据和草稿已保存在服务器上。",
     try_again: "请重试。",

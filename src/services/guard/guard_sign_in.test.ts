@@ -30,6 +30,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { base64url_encode } from "@/lib/crypto/device_envelope";
 import { number_hash } from "@/lib/crypto/guard_action";
+import { clear_ignored_errors, ignored_errors } from "@/lib/ignore_error";
 import { set_server_time_offset_for_tests } from "@/lib/server_clock";
 import * as api from "@/services/api/guard";
 import {
@@ -651,6 +652,64 @@ describe("GuardSignInController resume", () => {
     expect(pending.forget).toHaveBeenCalled();
     expect(finish).not.toHaveBeenCalled();
     expect(controller.get_state().phase).toBe("error");
+  });
+
+  it.each([
+    ["an untagged envelope", "done", new Uint8Array(1200)],
+    [
+      "a tagged envelope that does not open",
+      "error",
+      new Uint8Array([65, 69, 86, 50, ...new Uint8Array(1200)]),
+    ],
+  ])("ends %s in the %s phase", async (_, phase, envelope) => {
+    mock(api.guard_sign_in_status).mockResolvedValueOnce({
+      data: { status: "approved", expires_at: EXPIRES, apply_after: null },
+    });
+    mock(api.guard_sign_in_complete).mockResolvedValueOnce(
+      complete_body(base64url_encode(envelope)),
+    );
+    const { controller, finish } = make();
+
+    controller.start();
+    await flush();
+    const pending = devices.get(`pending:${REQUEST_ID}`) as FakeDevice;
+
+    pending.open_envelope.mockRejectedValue(
+      new Error("unsupported envelope version"),
+    );
+    await tick(1000);
+    await flush();
+    expect(controller.get_state().phase).toBe(phase);
+    if (phase === "done") {
+      expect(finish).toHaveBeenCalledWith(
+        expect.objectContaining({ user_id: USER_ID }),
+        null,
+      );
+    } else {
+      expect(finish).not.toHaveBeenCalled();
+    }
+  });
+
+  it("records which completion step failed", async () => {
+    clear_ignored_errors();
+    mock(api.guard_sign_in_status).mockResolvedValueOnce({
+      data: { status: "approved", expires_at: EXPIRES, apply_after: null },
+    });
+    mock(api.guard_sign_in_complete).mockResolvedValueOnce(
+      complete_body(base64url_encode(new Uint8Array(40))),
+    );
+    const { controller } = make();
+
+    controller.start();
+    await flush();
+    const pending = devices.get(`pending:${REQUEST_ID}`) as FakeDevice;
+
+    pending.open_envelope.mockRejectedValueOnce(new Error("bad envelope"));
+    await tick(1000);
+    await flush();
+    expect(ignored_errors().map((entry) => entry.context)).toContain(
+      "services/guard/guard_sign_in:complete:vault_key",
+    );
   });
 
   it("refuses an approval for a different account", async () => {

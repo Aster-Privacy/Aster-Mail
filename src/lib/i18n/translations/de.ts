@@ -13444,6 +13444,8 @@ export const de = {
       "Sie tun das zu häufig. Warten Sie einen Moment und versuchen Sie es erneut.",
     invalid_credentials:
       "E-Mail-Adresse oder Passwort falsch. Versuchen Sie es erneut oder setzen Sie Ihr Passwort unter astermail.org/reset zurück.",
+    invalid_credentials_new_domain:
+      "E-Mail-Adresse oder Passwort falsch. Wenn Sie noch nicht zu @aster.me gewechselt haben, melden Sie sich mit Ihrer Adresse bei @astermail.org oder @aster.cx an.",
     try_again: "Versuchen Sie es erneut.",
     enter_password: "Geben Sie Ihr Passwort ein, um fortzufahren.",
     password_too_long:

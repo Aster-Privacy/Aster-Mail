@@ -13253,6 +13253,8 @@ export const nl = {
     rate_limit: "Je doet dat te vaak. Wacht even en probeer het opnieuw.",
     invalid_credentials:
       "Onjuist e-mailadres of wachtwoord. Probeer het opnieuw of stel je wachtwoord opnieuw in op astermail.org/reset.",
+    invalid_credentials_new_domain:
+      "Onjuist e-mailadres of wachtwoord. Als je nog niet bent overgestapt op @aster.me, log dan in met je @astermail.org- of @aster.cx-adres.",
     session_expired:
       "Je sessie is beëindigd. Meld je opnieuw aan om verder te gaan. Je gegevens en concepten zijn op de server opgeslagen.",
     try_again: "Probeer het opnieuw.",

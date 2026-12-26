@@ -12990,6 +12990,8 @@ export const ja = {
       "操作の回数が多すぎます。少し待ってからもう一度お試しください。",
     invalid_credentials:
       "メールアドレスまたはパスワードが正しくありません。もう一度試すか、astermail.org/reset でパスワードをリセットしてください。",
+    invalid_credentials_new_domain:
+      "メールアドレスまたはパスワードが正しくありません。まだ @aster.me に切り替えていない場合は、@astermail.org または @aster.cx のアドレスでサインインしてください。",
     session_expired:
       "セッションが終了しました。続行するには、もう一度サインインしてください。データと下書きはサーバーに保存されています。",
     try_again: "もう一度お試しください。",
