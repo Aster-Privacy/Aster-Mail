@@ -41,6 +41,7 @@ import {
 import {
   fetch_and_decrypt_thread_messages,
   fetch_and_decrypt_virtual_group,
+  resolve_reaction_emojis,
 } from "@/services/thread_service";
 import { update_item_metadata } from "@/services/crypto/mail_metadata";
 import {
@@ -1135,6 +1136,7 @@ export function use_email_detail_load() {
           sent_encryption_scope,
           decrypted_content_tag,
           sender_identity,
+          body_was_encrypted,
         } = await process_envelope_body(
           envelope,
           user?.email,
@@ -1186,6 +1188,7 @@ export function use_email_detail_load() {
             e2e_verified,
             e2e_sender_bound,
             e2e_details_sealed,
+            body_was_encrypted,
             sent_encryption_scope,
             reply_to: (() => {
               const parsed = extract_reply_to(envelope.raw_headers);
@@ -1212,6 +1215,7 @@ export function use_email_detail_load() {
           e2e_details_sealed,
           decrypted_content_tag,
           sender_identity,
+          body_was_encrypted,
         );
 
         if (should_load_thread) {
@@ -1312,6 +1316,24 @@ export function use_email_detail_load() {
         } else {
           set_thread_messages((prev) =>
             keep_readable_bodies(prev, [single_message]),
+          );
+        }
+
+        if (single_message.reactions?.length) {
+          const reacted_message = { ...single_message };
+
+          void resolve_reaction_emojis([reacted_message], user?.email).then(
+            () => {
+              if (is_stale()) return;
+              set_thread_messages((prev) =>
+                prev.map((message) =>
+                  message.id === reacted_message.id &&
+                  message.reactions === single_message.reactions
+                    ? { ...message, reactions: reacted_message.reactions }
+                    : message,
+                ),
+              );
+            },
           );
         }
 

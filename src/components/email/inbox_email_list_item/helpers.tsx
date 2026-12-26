@@ -158,6 +158,29 @@ export function StarToggleButton({
   );
 }
 
+export function fit_row_fade(row: HTMLElement) {
+  const content = row.querySelector(".mail_row_content");
+  const covers = [...row.querySelectorAll(".mail_row_actions")]
+    .map((node) => node.getBoundingClientRect())
+    .filter((rect) => rect.width > 0);
+
+  if (!content || covers.length === 0) return;
+
+  const box = content.getBoundingClientRect();
+  const chip = row
+    .querySelector('[data-testid="row-copy-code"]')
+    ?.getBoundingClientRect();
+  const is_rtl = getComputedStyle(row).direction === "rtl";
+  const reach = is_rtl
+    ? Math.max(...covers.map((rect) => rect.right)) - box.left
+    : box.right - Math.min(...covers.map((rect) => rect.left));
+  const chip_limit = chip?.width
+    ? (is_rtl ? chip.left - box.left : box.right - chip.right) - 24
+    : reach;
+
+  row.style.setProperty("--row_fade", `${Math.min(reach, chip_limit)}px`);
+}
+
 export function RowActions({
   children,
   trailing,
@@ -221,10 +244,12 @@ export function RowActions({
 
 export function RowActionButton({
   label,
+  tip = label,
   on_click,
   children,
 }: {
   label: string;
+  tip?: string;
   on_click: () => void;
   children: ReactNode;
 }) {
@@ -232,7 +257,7 @@ export function RowActionButton({
     <button
       aria-label={label}
       className="inline-flex size-8 items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset"
-      title={label}
+      title={tip}
       type="button"
       onClick={on_click}
     >

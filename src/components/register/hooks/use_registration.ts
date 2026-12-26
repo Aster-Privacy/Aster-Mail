@@ -118,7 +118,6 @@ import {
   timing_safe_delay,
   validate_password_strength,
 } from "@/services/sanitize";
-import { check_password_breach } from "@/services/breach_check";
 import { EMAIL_REGEX } from "@/lib/utils";
 import { use_i18n } from "@/lib/i18n/context";
 import { open_external } from "@/utils/open_link";
@@ -207,6 +206,8 @@ export interface RegistrationClaimOptions {
   claim_token?: string;
   claim_username?: string;
   claim_domain?: SignupDomain;
+  accepted_rule_version?: number;
+  on_rule_changed?: () => void;
 }
 
 const USERNAME_CONFLICT_PATTERN = /^registration failed$|already taken/i;
@@ -538,8 +539,6 @@ export function use_registration(options?: RegistrationClaimOptions) {
   );
   const [session_issue, set_session_issue] =
     useState<RegistrationSessionIssue | null>(null);
-  const [password_breach_warning, set_password_breach_warning] =
-    useState(false);
   const [generation_status, set_generation_status] = useState("");
   const [recovery_codes, set_recovery_codes] = useState<string[]>([]);
   const [generated_email, set_generated_email] = useState(
@@ -835,14 +834,6 @@ export function use_registration(options?: RegistrationClaimOptions) {
     return true;
   };
 
-  const handle_password_blur = async () => {
-    if (password.length >= PASSWORD_MIN_LENGTH) {
-      const result = await check_password_breach(password);
-
-      set_password_breach_warning(result.is_breached);
-    }
-  };
-
   const availability_check_ref = useRef(0);
   const availability_in_flight_ref = useRef(false);
   const [is_checking_username, set_is_checking_username] = useState(false);
@@ -1128,6 +1119,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
         referral_code: current_invite_code() || undefined,
         ...current_source(),
         reservation_claim_token: options?.claim_token || undefined,
+        accepted_rule_version: options?.accepted_rule_version,
       };
 
       pending_register_params_ref.current = base_params;
@@ -1162,6 +1154,13 @@ export function use_registration(options?: RegistrationClaimOptions) {
         }
         if (is_username_conflict_response(response)) {
           set_error(t("auth.username_taken_during_signup"));
+          set_step("email");
+          registration_promise_ref.current = null;
+
+          return;
+        }
+        if (response.server_code === "FAMILY_RULE_CHANGED") {
+          options?.on_rule_changed?.();
           set_step("email");
           registration_promise_ref.current = null;
 
@@ -1751,6 +1750,14 @@ export function use_registration(options?: RegistrationClaimOptions) {
 
         return;
       }
+      if (response.server_code === "FAMILY_RULE_CHANGED") {
+        pending_register_params_ref.current = null;
+        pending_vault_data_ref.current = null;
+        options?.on_rule_changed?.();
+        set_step("email");
+
+        return;
+      }
       set_recovery_email_error(register_error_message(response, t));
 
       return;
@@ -1857,10 +1864,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
     email_domain,
     set_email_domain,
     password,
-    set_password: (val: string) => {
-      set_password(val);
-      set_password_breach_warning(false);
-    },
+    set_password,
     confirm_password,
     set_confirm_password,
     recovery_email,
@@ -1875,8 +1879,6 @@ export function use_registration(options?: RegistrationClaimOptions) {
     abuse_block,
     install_limit_plan,
     session_issue,
-    password_breach_warning,
-    handle_password_blur,
     generation_status,
     recovery_codes,
     generated_email,

@@ -277,7 +277,9 @@ export function PopupEmailActions({
       {(on_spam || (is_spam && on_not_spam)) && (
         <Tooltip
           tip={
-            is_spam && on_not_spam ? t("mail.not_spam") : t("mail.report_spam")
+            is_spam && on_not_spam
+              ? `${t("mail.not_spam")} - ${t("mail.not_spam_reports_domains")}`
+              : t("mail.report_spam")
           }
         >
           <Button
@@ -385,7 +387,11 @@ export function PopupEmailActions({
             </DropdownMenuItem>
           )}
           {is_spam && on_not_spam ? (
-            <DropdownMenuItem disabled={is_spam_loading} onClick={on_not_spam}>
+            <DropdownMenuItem
+              disabled={is_spam_loading}
+              title={t("mail.not_spam_reports_domains")}
+              onClick={on_not_spam}
+            >
               <NotSpamIcon className="w-4 h-4 me-2" />
               {t("mail.not_spam")}
             </DropdownMenuItem>

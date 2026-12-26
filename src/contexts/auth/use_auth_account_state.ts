@@ -1331,7 +1331,7 @@ export function use_auth_account_state() {
           ensure_level2_storage(user.id);
           end_account_transition();
           if (!same_session) forget_reported_capability(user.id);
-          record_password_strength_from_input(passphrase);
+          record_password_strength_from_input(passphrase, user.id);
 
           try {
             await Promise.race([
@@ -1506,7 +1506,7 @@ export function use_auth_account_state() {
       api_client.set_expected_user_id(user.id);
       ensure_level2_storage(user.id);
       forget_reported_capability(user.id);
-      record_password_strength_from_input(passphrase);
+      record_password_strength_from_input(passphrase, user.id);
 
       try {
         await Promise.race([

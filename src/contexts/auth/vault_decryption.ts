@@ -186,8 +186,7 @@ import {
   emit_aliases_changed,
   emit_contacts_changed,
 } from "@/hooks/mail_events";
-import { compute_password_strength_tier } from "@/services/password_strength_score";
-import { backfill_password_strength_tier } from "@/services/api/account";
+import { remember_password_strength } from "@/services/password_strength_record";
 import { ignore_error } from "@/lib/ignore_error";
 import { rewrap_legacy_entries } from "@/services/crypto/encrypted_storage";
 import { is_draft_busy } from "@/services/draft_activity";
@@ -508,12 +507,11 @@ async function start_vault_background_jobs(
     );
 }
 
-export function record_password_strength_from_input(passphrase: string): void {
-  backfill_password_strength_tier(
-    compute_password_strength_tier(passphrase),
-  ).catch((caught) =>
-    ignore_error("contexts/auth/vault_decryption:password_strength", caught),
-  );
+export function record_password_strength_from_input(
+  passphrase: string,
+  user_id: string,
+): void {
+  remember_password_strength(user_id, passphrase);
 }
 
 export async function decrypt_vault_with_lock(

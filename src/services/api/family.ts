@@ -188,14 +188,27 @@ export function revoke_invite(
   return api_client.delete<unknown>(`/payments/v1/family/invites/${invite_id}`);
 }
 
+export interface RetentionRule {
+  version: number;
+  trash_days: number | null;
+  spam_days: number | null;
+}
+
 export function join_family(
   token: string,
-  confirmed: boolean,
+  confirmed: boolean | undefined,
   session_unverified = false,
+  accepted_rule_version?: number,
+  ending_plans_key?: string,
 ): Promise<ApiResponse<JoinFamilyResponse>> {
   return api_client.post<JoinFamilyResponse>(
     "/payments/v1/family/join",
-    { token, confirmed },
+    {
+      token,
+      ...(confirmed === undefined ? {} : { confirmed }),
+      ...(accepted_rule_version === undefined ? {} : { accepted_rule_version }),
+      ...(ending_plans_key === undefined ? {} : { ending_plans_key }),
+    },
     session_unverified ? { public_endpoint: true } : {},
   );
 }
@@ -231,7 +244,9 @@ export interface FamilyInvitation {
   open_link: boolean;
   shares_main_address: boolean;
   replaces_plan: { name: string; billing: ReplacedPlanBilling } | null;
+  ending_plans_key?: string | null;
   current_owner_name: string | null;
+  retention_rule?: RetentionRule | null;
 }
 
 export const FAMILY_INVITATIONS_PATH = "/payments/v1/family/invitations";
@@ -259,10 +274,16 @@ export function get_family_invitation(
 export function accept_family_invitation(
   id: string,
   confirmed: boolean,
+  accepted_rule_version?: number,
+  ending_plans_key?: string,
 ): Promise<ApiResponse<JoinFamilyResponse>> {
   return api_client.post<JoinFamilyResponse>(
     `${FAMILY_INVITATIONS_PATH}/${encodeURIComponent(id)}/accept`,
-    { confirmed },
+    {
+      confirmed,
+      ...(accepted_rule_version === undefined ? {} : { accepted_rule_version }),
+      ...(ending_plans_key === undefined ? {} : { ending_plans_key }),
+    },
   );
 }
 
@@ -365,6 +386,7 @@ export interface PreviewClaimResponse {
   username: string;
   email_domain: string;
   allocated_storage_bytes: number;
+  retention_rule?: RetentionRule | null;
 }
 
 export function list_reservations(): Promise<

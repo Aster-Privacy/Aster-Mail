@@ -54,6 +54,7 @@ export interface HardwareKeyInfo {
 
 export interface HardwareKeysListResponse {
   keys: HardwareKeyInfo[];
+  owner_id?: string;
 }
 
 export interface HardwareKeyRegistrationOptions {
@@ -75,6 +76,7 @@ export interface HardwareKeyRegistrationCompleteResponse {
   key_id: string;
   success: boolean;
   other_sessions_revoked?: boolean;
+  name_not_saved?: boolean;
 }
 
 export interface AllowedCredential {
@@ -134,9 +136,14 @@ function array_buffer_to_base64_url(buffer: ArrayBuffer): string {
     .replace(/=+$/, "");
 }
 
+function account_changed_since(owner_id: string | null): boolean {
+  return owner_id !== null && api_client.get_expected_user_id() !== owner_id;
+}
+
 export async function list_hardware_keys(): Promise<
   ApiResponse<HardwareKeysListResponse>
 > {
+  const owner_id = api_client.get_expected_user_id();
   const response = await api_client.get<HardwareKeysListResponse>(
     "/core/v1/auth/hardware-keys",
   );
@@ -150,7 +157,17 @@ export async function list_hardware_keys(): Promise<
     })),
   );
 
-  return { ...response, data: { ...response.data, keys } };
+  if (account_changed_since(owner_id)) {
+    return {
+      error: get_active_translations().errors.load_failed,
+      code: "UNAUTHORIZED",
+    };
+  }
+
+  return {
+    ...response,
+    data: { ...response.data, keys, owner_id: owner_id ?? undefined },
+  };
 }
 
 export async function initiate_hardware_key_registration(
@@ -174,13 +191,11 @@ export async function complete_hardware_key_registration(request: {
   challenge_token: string;
   is_passkey: boolean;
 }): Promise<ApiResponse<HardwareKeyRegistrationCompleteResponse>> {
+  const stored_name = await passkey_name_for_server(request.name_encrypted);
   const response =
     await api_client.post<HardwareKeyRegistrationCompleteResponse>(
       "/core/v1/auth/hardware-keys/register/complete",
-      {
-        ...request,
-        name_encrypted: await passkey_name_for_server(request.name_encrypted),
-      },
+      { ...request, name_encrypted: stored_name },
     );
 
   if (response.error && response.status === 409) {
@@ -192,6 +207,10 @@ export async function complete_hardware_key_registration(request: {
 
   if (response.error && (response.status === 400 || response.status === 422)) {
     return { ...response, error: security_key_error_message("failed") };
+  }
+
+  if (response.data?.success && request.name_encrypted && !stored_name) {
+    return { ...response, data: { ...response.data, name_not_saved: true } };
   }
 
   return response;
@@ -207,13 +226,25 @@ export async function remove_hardware_key(
   );
 }
 
+export const RENAME_UNAVAILABLE_CODE = "rename_unavailable";
+
 export async function rename_hardware_key(
   key_id: string,
   friendly_name: string | null,
 ): Promise<ApiResponse<{ success: boolean }>> {
+  const owner_id = api_client.get_expected_user_id();
+  const stored_name = await passkey_name_for_server(friendly_name);
+
+  if ((friendly_name && !stored_name) || account_changed_since(owner_id)) {
+    return {
+      error: get_active_translations().passkeys.rename_unavailable,
+      server_code: RENAME_UNAVAILABLE_CODE,
+    };
+  }
+
   return api_client.put<{ success: boolean }>(
     `/core/v1/auth/hardware-keys/${key_id}`,
-    { friendly_name: await passkey_name_for_server(friendly_name) },
+    { friendly_name: stored_name },
   );
 }
 

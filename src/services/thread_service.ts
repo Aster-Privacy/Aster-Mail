@@ -407,6 +407,7 @@ async function decode_thread_envelope(
     is_quoted_inbound_pgp(resolved_text, body_content);
   const stored_body = body_content;
   let body_decrypted = false;
+  let body_was_encrypted = is_ratchet_envelope(resolved_text);
   let e2e_verified = false;
   let ratchet_sealed = false;
   let ratchet_untrusted = false;
@@ -418,6 +419,7 @@ async function decode_thread_envelope(
     const ratchet_env = parse_ratchet_envelope(body_content);
 
     if (ratchet_env) {
+      body_was_encrypted = true;
       const readiness_before = capture_decrypt_readiness();
       let vault = get_vault_from_memory();
 
@@ -476,6 +478,7 @@ async function decode_thread_envelope(
   );
 
   if (!quoted_html_pgp && has_inbound_pgp_block(body_content)) {
+    body_was_encrypted = true;
     const resolved = await resolve_inbound_pgp_body(
       body_content,
       envelope.from?.email,
@@ -578,6 +581,7 @@ async function decode_thread_envelope(
     e2e_sender_bound:
       ratchet_sealed || pgp_sender_bound || sent_encryption_scope !== undefined,
     e2e_details_sealed: has_sealed_details(subject_bundle, fields_sealed),
+    ...(body_was_encrypted ? { body_was_encrypted } : {}),
     ...sender_identity_field(
       carried_sender_identity(envelope, msg.id, ratchet_untrusted),
     ),
@@ -636,6 +640,8 @@ function has_unresolved_reactions(messages: DecryptedThreadMessage[]): boolean {
   );
 }
 
+const THREAD_PARTIAL_REPORT_MS = 600;
+
 export interface ThreadDecryptProgress {
   messages: DecryptedThreadMessage[];
   pending: number;
@@ -687,21 +693,27 @@ export function report_thread_progress<T extends DecryptedThreadMessage>(
   if (!on_partial || decrypts.length < 2) return Promise.all(decrypts);
 
   const settled: T[] = [];
+  let report_timer: ReturnType<typeof setTimeout> | undefined;
+
+  const report_settled = () => {
+    report_timer = undefined;
+    const pending = decrypts.length - settled.length;
+
+    if (pending > 0) {
+      on_partial({ messages: visible_in_order([...settled]), pending });
+    }
+  };
 
   return Promise.all(
     decrypts.map((decrypt) =>
       decrypt.then((result) => {
         settled.push(result);
-        const pending = decrypts.length - settled.length;
-
-        if (pending > 0) {
-          on_partial({ messages: visible_in_order([...settled]), pending });
-        }
+        report_timer ??= setTimeout(report_settled, THREAD_PARTIAL_REPORT_MS);
 
         return result;
       }),
     ),
-  );
+  ).finally(() => clearTimeout(report_timer));
 }
 
 export async function fetch_and_decrypt_thread_messages(
@@ -875,6 +887,7 @@ export async function fetch_and_decrypt_thread_messages(
       e2e_verified: content.e2e_verified,
       e2e_sender_bound: content.e2e_sender_bound,
       e2e_details_sealed: content.e2e_details_sealed,
+      body_was_encrypted: content.body_was_encrypted,
       ...(content.envelope_source
         ? { envelope_source: content.envelope_source }
         : {}),
@@ -1031,6 +1044,7 @@ export async function fetch_and_decrypt_virtual_group(
       is_quoted_inbound_pgp(resolved_text, body_content);
     const stored_body = body_content;
     let body_decrypted = false;
+    let body_was_encrypted = is_ratchet_envelope(resolved_text);
     let e2e_verified = false;
     let ratchet_sealed = false;
     let ratchet_untrusted = false;
@@ -1042,6 +1056,7 @@ export async function fetch_and_decrypt_virtual_group(
       const ratchet_env = parse_ratchet_envelope(body_content);
 
       if (ratchet_env) {
+        body_was_encrypted = true;
         const readiness_before = capture_decrypt_readiness();
         let vault = get_vault_from_memory();
 
@@ -1098,6 +1113,7 @@ export async function fetch_and_decrypt_virtual_group(
     );
 
     if (!quoted_html_pgp && has_inbound_pgp_block(body_content)) {
+      body_was_encrypted = true;
       const resolved = await resolve_inbound_pgp_body(
         body_content,
         envelope.from?.email,
@@ -1215,6 +1231,7 @@ export async function fetch_and_decrypt_virtual_group(
         pgp_sender_bound ||
         sent_encryption_scope !== undefined,
       e2e_details_sealed: has_sealed_details(subject_bundle, fields_sealed),
+      ...(body_was_encrypted ? { body_was_encrypted } : {}),
       ...(envelope_source ? { envelope_source } : {}),
       ...sender_identity_field(
         carried_sender_identity(envelope, item.id, ratchet_untrusted),

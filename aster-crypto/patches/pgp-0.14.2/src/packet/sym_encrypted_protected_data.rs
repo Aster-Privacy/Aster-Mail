@@ -260,17 +260,24 @@ impl SymEncryptedProtectedData {
                 let Some(aead_tag_size) = aead.tag_size() else {
                     unsupported_err!("AEAD mode: {:?}", aead);
                 };
-                let chunk_and_tag_len = chunk_size_expanded + aead_tag_size;
+                let chunk_and_tag_len = chunk_size_expanded
+                    .checked_add(aead_tag_size)
+                    .filter(|len| *len > 0)
+                    .ok_or(Error::InvalidInput)?;
                 let main_len = main_chunks.len();
-                let num_chunks = (main_len + chunk_and_tag_len - 1) / chunk_and_tag_len;
+                let tail = main_len % chunk_and_tag_len;
+                if tail != 0 && tail < aead_tag_size {
+                    return Err(Error::InvalidInput);
+                }
+                let num_chunks = main_len.div_ceil(chunk_and_tag_len);
                 // - total output size: main_chunks length - size of one authentication tag per chunk
                 let out_len = main_len - num_chunks * aead_tag_size;
 
                 let mut out = Vec::with_capacity(out_len);
 
                 let mut chunk_index: u64 = 0;
-                for chunk in main_chunks.chunks_mut(chunk_size_expanded + aead_tag_size) {
-                    let offset = chunk.len() - aead_tag_size;
+                for chunk in main_chunks.chunks_mut(chunk_and_tag_len) {
+                    let offset = chunk.len().checked_sub(aead_tag_size).ok_or(Error::InvalidInput)?;
                     let (chunk, auth_tag) = chunk.split_at_mut(offset);
 
                     aead.decrypt_in_place(sym_alg, &message_key, &nonce, &info, auth_tag, chunk)?;

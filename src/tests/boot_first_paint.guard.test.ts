@@ -156,16 +156,37 @@ describe("first paint of the boot screen", () => {
     expect(css_block(".boot_spinner svg")).toMatch(/overflow: visible;/);
   });
 
-  it("stops both motions when motion is reduced", () => {
-    const reduced = head_css.slice(
-      head_css.indexOf("@media (prefers-reduced-motion: reduce)"),
-    );
+  it("keeps the loading arc turning and stops its sweep when motion is reduced", () => {
+    const turns =
+      /\{\s*animation-duration: 940ms !important;\s*animation-iteration-count: infinite !important;\s*\}/
+        .source;
 
-    expect(reduced).toMatch(
-      /\.boot_spinner \{\s*animation: none !important;/,
+    expect(head_css).toMatch(
+      new RegExp(`\\.reduce-motion \\.boot_spinner svg ${turns}`),
     );
     expect(head_css).toMatch(
-      /\.reduce-motion \.boot_spinner \{\s*animation: none !important;/,
+      new RegExp(
+        `@media \\(prefers-reduced-motion: reduce\\) \\{\\s*\\.boot_spinner svg ${turns}`,
+      ),
+    );
+    expect(head_css).toMatch(
+      /\.reduce-motion \.boot_spinner circle,\s*\[data-boot-hidden\] \.boot_spinner circle \{\s*animation: none;/,
+    );
+    expect(head_css).toMatch(/\.boot_spinner circle \{ animation: none; \}/);
+    expect(head_css).not.toMatch(
+      /\.boot_spinner(?: svg)? \{\s*animation: none/,
+    );
+  });
+
+  it("never stops the app spinner when motion is reduced", () => {
+    const spinner_css = readFileSync(
+      join(root_dir, "src/styles/spinner.css"),
+      "utf8",
+    );
+
+    expect(spinner_css).not.toMatch(/svg\.aster_spinner \{\s*animation: none/);
+    expect(spinner_css).toContain(
+      ".reduce-motion svg.aster_spinner > circle { animation: none; }",
     );
   });
 

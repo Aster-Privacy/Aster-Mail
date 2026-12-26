@@ -47,9 +47,7 @@ const { hold_reaction } = await import("@/services/held_reactions");
 const message = { id: "msg_1" } as never;
 
 async function flush() {
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
+  for (let tick = 0; tick < 10; tick += 1) await Promise.resolve();
 }
 
 describe("held reactions", () => {
@@ -180,6 +178,48 @@ describe("held reactions", () => {
 
     await expect(undoing).resolves.toBe(true);
     expect(remove_reaction).toHaveBeenCalledWith("own_2");
+    expect(on_result).not.toHaveBeenCalled();
+  });
+
+  it("reports an error when the send can't start", async () => {
+    send_reaction.mockRejectedValue(new Error("offline"));
+    const on_result = vi.fn();
+
+    hold_reaction({ message, emoji: "👍", delay_ms: 5000, on_result });
+    vi.advanceTimersByTime(5000);
+    await flush();
+    await flush();
+
+    expect(send_reaction).toHaveBeenCalledTimes(1);
+    expect(on_result).toHaveBeenCalledTimes(1);
+    expect(on_result).toHaveBeenCalledWith(
+      expect.objectContaining({ success: false, error: expect.any(String) }),
+    );
+  });
+
+  it("hands on the error of a send the server didn't accept", async () => {
+    send_reaction.mockResolvedValue({ success: false, error: "nope" });
+    const on_result = vi.fn();
+
+    hold_reaction({ message, emoji: "👍", delay_ms: 0, on_result });
+    await flush();
+
+    expect(send_reaction).toHaveBeenCalledTimes(1);
+    expect(on_result).toHaveBeenCalledWith({ success: false, error: "nope" });
+  });
+
+  it("treats a send that couldn't start as nothing to undo", async () => {
+    send_reaction.mockRejectedValue(new Error("offline"));
+    const on_result = vi.fn();
+    const held = hold_reaction({
+      message,
+      emoji: "👍",
+      delay_ms: 0,
+      on_result,
+    });
+
+    await expect(held.undo()).resolves.toBe(true);
+    expect(remove_reaction).not.toHaveBeenCalled();
     expect(on_result).not.toHaveBeenCalled();
   });
 

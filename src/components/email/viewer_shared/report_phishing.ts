@@ -51,6 +51,7 @@ import {
   type ReportableMessage,
 } from "@/lib/phishing_blocklist";
 import { ignore_error } from "@/lib/ignore_error";
+import { with_not_spam_notice } from "@/lib/not_spam_notice";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
 import { is_spam_reportable, spam_reportable_only } from "@/lib/utils";
 
@@ -565,7 +566,7 @@ export async function mark_message_not_spam(
   let undone = false;
 
   show_action_toast({
-    message: t("common.marked_as_not_spam"),
+    message: with_not_spam_notice(t, t("common.marked_as_not_spam")),
     action_type: "not_spam",
     email_ids: [msg.id],
     conversation_ids: [],
