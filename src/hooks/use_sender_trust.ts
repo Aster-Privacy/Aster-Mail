@@ -27,6 +27,7 @@ import {
 } from "@/lib/sender_trust";
 import {
   get_sender_trust_context,
+  saved_contact_name,
   subscribe_sender_trust_context,
   type SenderTrustContext,
 } from "@/lib/sender_trust_store";
@@ -163,7 +164,11 @@ export function trusted_sender_name(
 ): string {
   if (!trust) return raw_name || placeholder;
 
-  return trust.name || trust.address || placeholder;
+  const saved_name = trust.show_identity_marks
+    ? saved_contact_name(trust.address)
+    : "";
+
+  return saved_name || trust.name || trust.address || placeholder;
 }
 
 export function sender_trust_for(

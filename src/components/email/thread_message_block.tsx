@@ -258,6 +258,7 @@ export function ThreadMessageBlock(
     is_system,
     is_ghost_sender,
     show_sender_name,
+    profile_name,
     show_sender_email,
     sender_trust,
     received_on_address,
@@ -411,7 +412,7 @@ export function ThreadMessageBlock(
           <SenderProfileTrigger
             className={`${MESSAGE_HEADER_AVATAR_CLASS} select-none rounded-full hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40`}
             email={message.sender_email}
-            name={sender_trust ? sender_trust.name : message.sender_name}
+            name={profile_name}
             plain={marks_hidden}
             sender_authenticated={
               !marks_hidden && is_aster_trusted_sender(message)
@@ -445,7 +446,7 @@ export function ThreadMessageBlock(
               <SenderProfileTrigger
                 className={`text-sm font-semibold truncate text-txt-primary max-w-full hover:underline underline-offset-2 focus:outline-none ${MESSAGE_HEADER_NAME_CLASS}`}
                 email={message.sender_email}
-                name={sender_trust ? sender_trust.name : message.sender_name}
+                name={profile_name}
                 plain={marks_hidden}
                 selectable
                 sender_authenticated={

@@ -1111,6 +1111,8 @@ export const InboxEmailListItem = memo(
               {email.sending_limited ? <SendingLimitedMark /> : email.timestamp}
             </span>
 
+          </div>
+
             {show_hover_actions && (
               <RowActions
                 trailing={email.sending_limited && <SendingLimitedMark />}
@@ -1204,7 +1206,6 @@ export const InboxEmailListItem = memo(
                 )}
               </RowActions>
             )}
-          </div>
         </div>
       );
     },

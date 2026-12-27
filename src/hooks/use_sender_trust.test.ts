@@ -18,11 +18,16 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { sender_trust_input, trusted_sender_name } from "./use_sender_trust";
 
 import { evaluate_sender_trust } from "@/lib/sender_trust";
+import {
+  clear_sender_trust_context,
+  get_sender_trust_context,
+  set_trust_contacts,
+} from "@/lib/sender_trust_store";
 
 const context = { own_addresses: ["me@astermail.org"], contacts: [] };
 
@@ -465,5 +470,58 @@ describe("trusted_sender_name", () => {
     expect(
       trusted_sender_name(trust, "ceo@bank.example", "Unknown"),
     ).not.toContain("bank.example");
+  });
+});
+
+describe("saved contact names", () => {
+  afterEach(() => clear_sender_trust_context());
+
+  const shown_name = (sender_email: string, sender_name = "info") => {
+    const trust = evaluate_sender_trust(
+      sender_trust_input(
+        {
+          sender_name,
+          sender_email,
+          is_external: true,
+          spf_result: "pass",
+          dkim_result: "pass",
+          dmarc_result: "pass",
+          sender_aligned: true,
+        },
+        get_sender_trust_context(),
+      ),
+    );
+
+    return { trust, name: trusted_sender_name(trust, sender_name, "Unknown") };
+  };
+
+  it("shows the saved first and last name for the exact address", () => {
+    set_trust_contacts([
+      { name: "Robin Vale", emails: ["info@robinvale.example"] },
+    ]);
+
+    expect(shown_name("INFO@robinvale.example").name).toBe("Robin Vale");
+    expect(shown_name("sales@robinvale.example").name).not.toBe("Robin Vale");
+  });
+
+  it("keeps the sender's name when the contact has none", () => {
+    set_trust_contacts([{ name: "", emails: ["info@robinvale.example"] }]);
+
+    expect(shown_name("info@robinvale.example").name).toBe("info");
+  });
+
+  it("never lends the saved name to a sender that is doubted", () => {
+    set_trust_contacts([
+      { name: "Robin Vale", emails: ["info@robinvale.example"] },
+    ]);
+    const { trust } = shown_name("info@robinvale.example");
+
+    expect(
+      trusted_sender_name(
+        { ...trust, show_identity_marks: false },
+        "info",
+        "Unknown",
+      ),
+    ).toBe("info");
   });
 });

@@ -3719,13 +3719,6 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
   );
 }
 
-.mail_row_meta,
-.mail_row_action_slot,
-.mail_row div.mail_row_actions,
-.mail_row button.mail_row_actions {
-  background-color: inherit;
-}
-
 button.mail_row_actions:hover {
   background-image: linear-gradient(
     rgb(128 128 128 / 0.2),
@@ -6575,6 +6568,12 @@ html[data-input-modality="keyboard"] .aster_menu_row_action:focus-visible {
   animation:
     aster_ripple_grow_b 450ms cubic-bezier(0.2, 0, 0, 1) forwards,
     aster_ripple_fade 375ms linear forwards;
+}
+
+@media (hover: hover) {
+  .mail_row[data-aster-press] {
+    background-image: none !important;
+  }
 }
 
 @keyframes aster_ripple_grow_a {
