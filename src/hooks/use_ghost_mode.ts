@@ -50,6 +50,8 @@ export interface UseGhostModeReturn {
   disable_ghost_mode: () => void;
   ghost_sender: SenderOption | null;
   ghost_expiry_days: number;
+  create_new_ghost: () => Promise<void>;
+  new_ghost_expiry_days: number;
   set_new_ghost_expiry_days: (days: number) => void;
   set_ghost_expiry_days: (days: number) => void;
   is_creating: boolean;
@@ -127,6 +129,7 @@ export function use_ghost_mode(
   const [is_ghost_enabled, set_is_ghost_enabled] = useState(false);
   const [ghost_sender, set_ghost_sender] = useState<SenderOption | null>(null);
   const [ghost_expiry_days, set_ghost_expiry_days] = useState(30);
+  const [new_ghost_expiry_days, set_new_ghost_expiry_days] = useState(30);
   const [is_creating, set_is_creating] = useState(false);
   const [error, set_error] = useState<string | null>(null);
   const { t } = use_i18n();
@@ -192,8 +195,8 @@ export function use_ghost_mode(
     };
   }, [thread_ghost_email]);
 
-  const activate_ghost_mode = useCallback(async () => {
-    if (creating_ref.current) return;
+  const activate_ghost_mode = useCallback(async (new_days?: number) => {
+    if (creating_ref.current || (new_days !== undefined && is_thread_locked)) return;
 
     if (!has_csrf_token()) {
       await api_client.refresh_session();
@@ -254,14 +257,16 @@ export function use_ghost_mode(
     set_error(null);
 
     try {
-      const token_hash = thread_token
+      let token_hash = thread_token
         ? await hash_thread_token(thread_token)
         : undefined;
 
       if (token_hash) {
         const lookup = await lookup_ghost_for_thread(token_hash);
 
-        if (lookup.data?.alias) {
+        if (lookup.data?.alias && new_days !== undefined) {
+          token_hash = undefined;
+        } else if (lookup.data?.alias) {
           const decrypted = await decrypt_ghost_alias(lookup.data.alias);
           const sender = await build_ghost_sender(
             decrypted.id,
@@ -285,7 +290,7 @@ export function use_ghost_mode(
       const local_part = generate_ghost_local_part();
       const result = await create_ghost_alias(
         local_part,
-        ghost_expiry_days,
+        new_days ?? ghost_expiry_days,
         token_hash,
         captcha_token,
       );
@@ -298,6 +303,7 @@ export function use_ghost_mode(
           local_part,
         );
 
+        if (new_days !== undefined) set_ghost_expiry_days(new_days);
         set_ghost_sender(sender);
         set_is_ghost_enabled(true);
         window.dispatchEvent(new CustomEvent("astermail:ghost-alias-created"));
@@ -331,6 +337,11 @@ export function use_ghost_mode(
     ghost_sender,
     t,
   ]);
+
+  const create_new_ghost = useCallback(
+    () => activate_ghost_mode(new_ghost_expiry_days),
+    [activate_ghost_mode, new_ghost_expiry_days],
+  );
 
   const update_ghost_expiry_days = useCallback(
     async (days: number) => {
@@ -411,7 +422,9 @@ export function use_ghost_mode(
     disable_ghost_mode,
     ghost_sender,
     ghost_expiry_days,
-    set_new_ghost_expiry_days: set_ghost_expiry_days,
+    create_new_ghost,
+    new_ghost_expiry_days,
+    set_new_ghost_expiry_days,
     set_ghost_expiry_days: update_ghost_expiry_days,
     is_creating,
     error,

@@ -88,6 +88,8 @@ function render_harness(): Harness {
       },
       ghost_sender: enabled ? ghost : null,
       ghost_expiry_days: 30,
+      create_new_ghost: async () => {},
+      new_ghost_expiry_days: 30,
       set_new_ghost_expiry_days: () => {},
       set_ghost_expiry_days: () => {},
       is_creating: false,

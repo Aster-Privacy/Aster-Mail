@@ -394,10 +394,6 @@ export function SenderSelector({
       window.removeEventListener("scroll", schedule, true);
     };
   }, [is_open, reposition_panel]);
-  const prev_ghost_count = useRef(
-    options.filter((o) => o.type === "ghost").length,
-  );
-
   const awaiting_created_ghost_ref = useRef(false);
 
   useEffect(() => {
@@ -430,18 +426,15 @@ export function SenderSelector({
   }, [active_index]);
 
   useEffect(() => {
-    const ghost_count = options.filter((o) => o.type === "ghost").length;
-
     if (
-      ghost_count > prev_ghost_count.current &&
+      selected?.type === "ghost" &&
       is_open &&
       awaiting_created_ghost_ref.current
     ) {
       awaiting_created_ghost_ref.current = false;
       set_is_open(false);
     }
-    prev_ghost_count.current = ghost_count;
-  }, [options, is_open]);
+  }, [selected?.type, is_open]);
 
   useEffect(() => {
     function handle_click_outside(event: MouseEvent) {

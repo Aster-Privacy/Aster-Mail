@@ -177,7 +177,7 @@ async function flush() {
   }
 }
 
-async function open_and_snooze(pick: "preset" | "custom") {
+async function open_modal() {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -185,7 +185,10 @@ async function open_and_snooze(pick: "preset" | "custom") {
     root!.render(<SnoozeSimilarModal is_open on_close={() => {}} />);
   });
   await flush();
+}
 
+async function open_and_snooze(pick: "preset" | "custom") {
+  await open_modal();
   act(() => button_with_text("news@example.com").click());
 
   if (pick === "preset") {
@@ -210,6 +213,22 @@ function failure_action_toasts() {
 }
 
 describe("SnoozeSimilarModal results", () => {
+  it("drops the old sender when reopened with no messages", async () => {
+    await open_modal();
+    expect(container!.textContent).toContain("news@example.com");
+    act(() => root!.render(<SnoozeSimilarModal is_open={false} on_close={() => {}} />));
+    const { scan_received_items } = await import("@/services/bulk_mail_scan");
+
+    vi.mocked(scan_received_items).mockResolvedValueOnce({
+      items: [],
+      failed: false,
+      reached_cap: false,
+    });
+    act(() => root!.render(<SnoozeSimilarModal is_open on_close={() => {}} />));
+    await flush();
+    expect(container!.textContent).not.toContain("news@example.com");
+  });
+
   beforeEach(() => {
     for (const fn of Object.values(h)) fn.mockReset();
   });
