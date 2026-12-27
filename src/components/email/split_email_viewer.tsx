@@ -518,7 +518,7 @@ export function SplitEmailViewer({
 
   const viewer_content = (
     <div className="flex flex-col h-full bg-surf-primary" data-reading-pane="">
-      <div className="flex items-center gap-1 px-2 @md:px-3 min-h-[52px] border-b border-edge-primary flex-shrink-0">
+      <div className="flex items-center gap-1 px-2 @md:px-3 box-content min-h-[52px] border-b border-edge-primary flex-shrink-0">
         {email ? (
           <ViewerToolbarActions
             labels={labels}

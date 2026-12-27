@@ -95,6 +95,7 @@ import {
   SETTINGS_MOBILE_NAV_ICON_CLASS,
   SETTINGS_MOBILE_NAV_ITEM_CLASS,
   SETTINGS_NAV_CLASS,
+  SETTINGS_NAV_SHELL_CLASS,
   SETTINGS_NAV_GROUP_LABEL_CLASS,
   SETTINGS_NAV_ICON_CLASS,
   SETTINGS_PAGE_HEADER_CLASS,
@@ -436,7 +437,7 @@ export default function DomainsPage() {
             </div>
             <nav
               aria-label={product_label}
-              className={`${SETTINGS_NAV_CLASS} pt-2`}
+              className={`${SETTINGS_NAV_CLASS} ${SETTINGS_NAV_SHELL_CLASS} pt-2`}
             >
               {nav_groups.map((group, index) => (
                 <div key={group.label} className={index === 0 ? "" : "mt-5"}>

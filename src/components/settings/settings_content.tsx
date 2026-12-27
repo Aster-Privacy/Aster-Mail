@@ -76,6 +76,8 @@ import {
   SETTINGS_MOBILE_NAV_ICON_CLASS,
   SETTINGS_MOBILE_NAV_ITEM_CLASS,
   SETTINGS_NAV_CLASS,
+  SETTINGS_NAV_POPUP_CLASS,
+  SETTINGS_NAV_SHELL_CLASS,
   SETTINGS_NAV_GROUP_LABEL_CLASS,
   SETTINGS_NAV_ICON_CLASS,
   SETTINGS_NAV_INDICATOR_CLASS,
@@ -531,7 +533,9 @@ function SettingsContentInner(props: SettingsContentProps) {
             </Button>
           </div>
         )}
-        <nav className={`${SETTINGS_NAV_CLASS} ${is_popup ? "pt-4" : "pt-2"}`}>
+        <nav
+          className={`${SETTINGS_NAV_CLASS} ${is_popup ? `${SETTINGS_NAV_POPUP_CLASS} pt-4` : `${SETTINGS_NAV_SHELL_CLASS} pt-2`}`}
+        >
           <div ref={nav_container_ref} className="relative">
             <div
               className={SETTINGS_NAV_INDICATOR_CLASS}

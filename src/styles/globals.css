@@ -2138,13 +2138,6 @@ label {
   cursor: not-allowed;
 }
 
-.aster_btn_depth:disabled:hover,
-.aster_btn_depth_destructive:disabled:hover,
-.dark .aster_btn_depth:disabled:hover,
-.dark .aster_btn_depth_destructive:disabled:hover {
-  filter: none;
-}
-
 .aster_btn_spinner {
   position: static;
   display: inline-flex;
@@ -2748,7 +2741,6 @@ button.press_scale:active {
   background-color: var(--cal_color);
   border-radius: var(--calendar_event_radius, 6px);
   box-shadow: 0 0 0 1px var(--bg-primary);
-  transition: filter 0.12s ease;
 }
 
 .dark .calendar_panel_event {
@@ -2757,11 +2749,15 @@ button.press_scale:active {
 }
 
 .calendar_panel_event:hover {
-  filter: brightness(0.93);
+  box-shadow:
+    0 0 0 1px var(--bg-primary),
+    inset 0 0 0 999px rgba(0, 0, 0, 0.07);
 }
 
 .dark .calendar_panel_event:hover {
-  filter: brightness(1.12);
+  box-shadow:
+    0 0 0 1px var(--bg-primary),
+    inset 0 0 0 999px rgba(255, 255, 255, 0.1);
 }
 
 .calendar_panel_event:focus-visible {
@@ -2841,13 +2837,11 @@ button.press_scale:active {
 .quick_contacts_cta {
   color: var(--accent-fg, #fff);
   background-color: var(--accent-color);
-  transition:
-    filter 0.15s ease,
-    transform 0.15s ease;
+  transition: transform 0.15s ease;
 }
 
 .quick_contacts_cta:hover:not(:disabled) {
-  filter: brightness(1.08);
+  background-color: color-mix(in srgb, var(--accent-color) 92%, white);
 }
 
 .quick_contacts_card {
@@ -3715,7 +3709,9 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
 }
 
 [dir="rtl"] .mail_row:not([data-menu-used]):hover .mail_row_content,
-[dir="rtl"] .mail_row:not([data-menu-used]):has(:focus-visible) .mail_row_content {
+[dir="rtl"]
+  .mail_row:not([data-menu-used]):has(:focus-visible)
+  .mail_row_content {
   mask-image: linear-gradient(
     to left,
     #000 calc(100% - var(--row_fade, -24px) - 24px),
@@ -3815,8 +3811,11 @@ button.mail_row_actions:hover {
 }
 
 .mail_row:is(.mail_row_selected, .bg-surf-hover, :hover),
-[data-row-email-id]:has(> .mail_row:is(.mail_row_selected, .bg-surf-hover, :hover))
-  + [data-row-email-id] > .mail_row {
+[data-row-email-id]:has(
+    > .mail_row:is(.mail_row_selected, .bg-surf-hover, :hover)
+  )
+  + [data-row-email-id]
+  > .mail_row {
   --mail_row_divider: color-mix(
     in srgb,
     var(--accent-color, #3b82f6) 18%,
@@ -4614,8 +4613,8 @@ html:not(.dark) .sender_logo_light {
   }
 }
 
-.plan_galaxy_cta:hover {
-  filter: brightness(1.08);
+html:root .plan_galaxy_cta:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 999px rgba(255, 255, 255, 0.08);
 }
 
 @keyframes plan_galaxy_twinkle {
@@ -5236,8 +5235,10 @@ html:not(.dark) .sender_logo_light {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
-.special_offer_pill:hover {
-  filter: brightness(1.08);
+html:root .special_offer_pill:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 999px rgba(255, 255, 255, 0.08);
 }
 
 .special_offer_hero_image {
@@ -6932,10 +6933,8 @@ html:root.dark .aster_btn_primary {
     var(--aster-primary-bottom)
   );
   box-shadow: var(--aster-primary-highlight), var(--aster-primary-shadow);
-  filter: none;
-  transition:
-    filter 0.12s ease,
-    box-shadow 0.12s ease;
+  filter: none !important;
+  transition: none;
 }
 
 html:root .aster_btn_depth:hover,
@@ -6943,12 +6942,16 @@ html:root .aster_btn_primary:hover,
 html:root .aster_pill_filled:hover,
 html:root.dark .aster_btn_depth:hover,
 html:root.dark .aster_btn_primary:hover {
-  background: linear-gradient(
-    to bottom,
-    var(--aster-primary-top),
-    var(--aster-primary-bottom)
+  --aster-primary-top: color-mix(
+    in srgb,
+    var(--accent-color, #3b6aef) 85%,
+    white
   );
-  filter: brightness(1.05);
+  --aster-primary-bottom: color-mix(
+    in srgb,
+    var(--accent-color, #3b6aef) 95%,
+    white
+  );
 }
 
 html:root .aster_btn_depth:active,
@@ -6956,15 +6959,59 @@ html:root .aster_btn_primary:active,
 html:root .aster_pill_filled:active,
 html:root.dark .aster_btn_depth:active,
 html:root.dark .aster_btn_primary:active {
-  filter: brightness(0.94);
+  --aster-primary-top: color-mix(
+    in srgb,
+    var(--accent-color, #3b6aef) 96%,
+    black
+  );
+  --aster-primary-bottom: color-mix(
+    in srgb,
+    var(--accent-color, #3b6aef) 92%,
+    black
+  );
   box-shadow: none;
 }
 
 html:root .aster_btn_depth:disabled,
 html:root .aster_btn_primary:disabled,
-html:root .aster_pill_filled:disabled {
-  filter: saturate(0.6);
+html:root .aster_pill_filled:disabled,
+html:root.dark .aster_btn_depth:disabled,
+html:root.dark .aster_btn_primary:disabled {
+  --aster-primary-top: color-mix(
+    in srgb,
+    var(--accent-color, #3b6aef) 60%,
+    #8c8c8c
+  );
+  --aster-primary-bottom: color-mix(
+    in srgb,
+    var(--accent-color, #3b6aef) 60%,
+    #808080
+  );
+  --aster-primary-border: var(--aster-primary-bottom);
   box-shadow: none;
+}
+
+html:root .aster_btn_depth_destructive,
+html:root .aster_btn_upgrade {
+  filter: none !important;
+}
+
+html:root .aster_btn_depth_destructive:hover:not(:disabled) {
+  background:
+    linear-gradient(to bottom, #f15757, #e03a3a, #c02a2a) padding-box,
+    linear-gradient(to bottom, #f98080, #e03a3a, #a32a2a) border-box;
+}
+
+html:root .aster_btn_depth_destructive:active:not(:disabled) {
+  background:
+    linear-gradient(to bottom, #e14040, #cf2424, #ae1919) padding-box,
+    linear-gradient(to bottom, #e96b6b, #cf2424, #901919) border-box;
+}
+
+html:root .aster_btn_upgrade:hover:not(:disabled) {
+  background:
+    linear-gradient(180deg, #5a90f7 0%, #2f60db 100%) padding-box,
+    linear-gradient(180deg, #c5dffe 0%, #4c8df7 50%, #2b4a93 100%) border-box;
 }
 
 html[data-input-modality="keyboard"] .aster_btn_depth:focus-visible,
@@ -7047,6 +7094,56 @@ aside[data-sidebar-root] [data-sidebar-list] > div {
   overflow-x: hidden;
 }
 
+@media (min-width: 768px) {
+  aside[data-sidebar-root]:not([data-collapsed="true"]) [data-sidebar-compose],
+  aside[data-sidebar-root]:not([data-collapsed="true"])
+    [data-sidebar-footer]
+    > .px-3,
+  aside[data-sidebar-root]:not([data-collapsed="true"])
+    [data-sidebar-list]
+    > div {
+    padding-inline-end: 4px;
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    @media (hover: hover) and (pointer: fine) {
+      html:not(.hide-scrollbars)
+        aside[data-sidebar-root]:not([data-collapsed="true"])
+        [data-sidebar-list]
+        > div,
+      html:not(.hide-scrollbars) .sidebar_slim_scroll {
+        padding-inline-end: 0;
+        scrollbar-gutter: stable;
+      }
+
+      aside[data-sidebar-root]:not([data-collapsed="true"])
+        [data-sidebar-list]
+        > div::-webkit-scrollbar,
+      .sidebar_slim_scroll::-webkit-scrollbar {
+        width: 4px;
+      }
+
+      aside[data-sidebar-root]:not([data-collapsed="true"])
+        [data-sidebar-list]
+        > div::-webkit-scrollbar-thumb,
+      .sidebar_slim_scroll::-webkit-scrollbar-thumb {
+        border-width: 0;
+      }
+    }
+  }
+
+  aside[data-sidebar-root]:not([data-collapsed="true"]) .sidebar_footer {
+    background-position: 10px top;
+    background-size: calc(100% - 12px) 1px;
+  }
+
+  [dir="rtl"]
+    aside[data-sidebar-root]:not([data-collapsed="true"])
+    .sidebar_footer {
+    background-position: 2px top;
+  }
+}
+
 /* Keep the scrollbar in the end gutter, outside the 40px controls. */
 aside[data-sidebar-root][data-collapsed="true"] [data-sidebar-list] > div {
   padding-inline-end: 0;
@@ -7054,7 +7151,10 @@ aside[data-sidebar-root][data-collapsed="true"] [data-sidebar-list] > div {
   mask-image: none;
 }
 
-aside[data-sidebar-root][data-collapsed="true"] [data-sidebar-list] > div > .relative {
+aside[data-sidebar-root][data-collapsed="true"]
+  [data-sidebar-list]
+  > div
+  > .relative {
   width: 40px;
 }
 
@@ -7167,11 +7267,16 @@ aside[data-sidebar-root][data-collapsed]
   padding-inline: 0;
 }
 
-[data-sidebar-root][data-collapsed="true"] [data-sidebar-compose] > button > span {
+[data-sidebar-root][data-collapsed="true"]
+  [data-sidebar-compose]
+  > button
+  > span {
   display: none;
 }
 
-[data-sidebar-root] :is(.sidebar_footer_row, [data-sidebar-compose] > button) > svg {
+[data-sidebar-root]
+  :is(.sidebar_footer_row, [data-sidebar-compose] > button)
+  > svg {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
@@ -8156,7 +8261,8 @@ svg[data-slot="icon"][stroke-width="1.5"]:is(.h-4, .w-4, .h-3\.5, .w-3\.5) {
   }
   to {
     opacity: 0;
-    transform: translateY(calc(var(--app_loading_toast_rise, -10px) * 0.6)) scale(0.98);
+    transform: translateY(calc(var(--app_loading_toast_rise, -10px) * 0.6))
+      scale(0.98);
   }
 }
 

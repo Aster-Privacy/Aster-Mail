@@ -285,7 +285,10 @@ export function SearchModalFilterPanel({
               <FilterCheckbox
                 checked={filters.has_attachments === true}
                 on_change={() =>
-                  update("has_attachments", filters.has_attachments ? undefined : true)
+                  update(
+                    "has_attachments",
+                    filters.has_attachments ? undefined : true,
+                  )
                 }
               >
                 <PaperClipIcon className="size-4 shrink-0" />
@@ -293,7 +296,9 @@ export function SearchModalFilterPanel({
               </FilterCheckbox>
               <FilterCheckbox
                 checked={filters.search_content}
-                on_change={() => update("search_content", !filters.search_content)}
+                on_change={() =>
+                  update("search_content", !filters.search_content)
+                }
               >
                 {t("mail.search_message_content")}
               </FilterCheckbox>
@@ -312,7 +317,7 @@ export function SearchModalFilterPanel({
                 <span />
               )}
               <button
-                className="inline-flex items-center gap-1.5 h-9 px-5 rounded-[var(--aster-radius-control)] bg-[var(--accent-color,#3b82f6)] text-[var(--accent-fg,#ffffff)] text-[13px] font-medium hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[var(--accent-color,#3b82f6)]"
+                className="inline-flex items-center gap-1.5 h-9 px-5 rounded-[var(--aster-radius-control)] bg-[var(--accent-color,#3b82f6)] text-[var(--accent-fg,#ffffff)] text-[13px] font-medium hover:bg-[color-mix(in_srgb,var(--accent-color,#3b82f6)_92%,white)] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[var(--accent-color,#3b82f6)]"
                 type="submit"
               >
                 <MagnifyingGlassIcon className="w-4 h-4" />
