@@ -12438,6 +12438,8 @@ export const fr = {
     to_recipients_prefix: "à {{ recipients }}",
     received_on_prefix: "reçu sur {{ address }}",
     received_via_alias: "remis à votre alias {{ address }}",
+    exact_sent: "Envoyé : {{ date }}",
+    exact_received: "Reçu : {{ date }}",
     forwarded_via: "via {{ address }}",
     forwarded_by_label: "Transféré par",
     new_reaction: "Nouvelle réaction",

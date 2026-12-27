@@ -70,7 +70,6 @@ describe("MobileMessageDetailsSheet", () => {
     act(() => {
       root!.render(
         <MobileMessageDetailsSheet
-          format_detail={() => "today"}
           message={
             {
               id: "m1",
@@ -129,7 +128,6 @@ describe("MobileMessageDetailsSheet", () => {
     act(() => {
       root!.render(
         <MobileMessageDetailsSheet
-          format_detail={() => "today"}
           message={
             {
               id: "m1",
@@ -190,7 +188,6 @@ describe("MobileMessageDetailsSheet", () => {
     act(() => {
       root!.render(
         <MobileMessageDetailsSheet
-          format_detail={() => "today"}
           message={
             {
               id: "m1",

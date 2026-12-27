@@ -139,7 +139,10 @@ import { use_forward_as_attachment } from "@/components/compose/use_forward_as_a
 import { has_text_selection_within } from "@/lib/text_selection";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
-import { MessageHeaderDate } from "@/components/email/message_header_date";
+import {
+  MessageHeaderDate,
+  message_date_details,
+} from "@/components/email/message_header_date";
 import { UnopenedMessageNotice } from "@/components/email/unopened_message_notice";
 import { use_unavailable_retry } from "@/components/email/use_unavailable_retry";
 import { queue_rule_seed } from "@/stores/mail_rules_store";
@@ -556,6 +559,7 @@ export function ThreadMessageBlock(
           />
           <MessageHeaderDate
             class_name="pe-1.5 max-w-[45cqw]"
+            {...message_date_details(message, is_own_message, shown_address)}
             timestamp={message.timestamp}
           />
           <IslandIconButton

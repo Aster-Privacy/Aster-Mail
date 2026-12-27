@@ -10640,6 +10640,8 @@ export const zh_CN = {
     to_recipients_prefix: "给 {{ recipients }}",
     received_on_prefix: "通过 {{ address }} 接收",
     received_via_alias: "已送达别名 {{ address }}",
+    exact_sent: "发送时间：{{ date }}",
+    exact_received: "接收时间：{{ date }}",
     forwarded_via: "通过 {{ address }}",
     forwarded_by_label: "转发方",
     new_reaction: "新回应",

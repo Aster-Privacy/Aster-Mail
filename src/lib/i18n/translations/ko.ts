@@ -11553,6 +11553,8 @@ export const ko = {
     to_recipients_prefix: "{{ recipients }}에게",
     received_on_prefix: "{{ address }}(으)로 수신",
     received_via_alias: "별칭 {{ address }}(으)로 전달됨",
+    exact_sent: "보냄: {{ date }}",
+    exact_received: "받음: {{ date }}",
     forwarded_via: "{{ address }} 경유",
     forwarded_by_label: "전달자",
     new_reaction: "새 반응",

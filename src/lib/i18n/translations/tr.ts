@@ -11900,6 +11900,8 @@ export const tr = {
     to_recipients_prefix: "{{ recipients }} kişisine",
     received_on_prefix: "{{ address }} adresinde alındı",
     received_via_alias: "{{ address }} takma adresine teslim edildi",
+    exact_sent: "Gönderildi: {{ date }}",
+    exact_received: "Alındı: {{ date }}",
     forwarded_via: "{{ address }} üzerinden",
     forwarded_by_label: "Yönlendiren",
     new_reaction: "Yeni tepki",

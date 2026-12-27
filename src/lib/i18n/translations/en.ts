@@ -11052,6 +11052,8 @@ export const en: Translations = {
     to_recipients_prefix: "to {{ recipients }}",
     received_on_prefix: "received on {{ address }}",
     received_via_alias: "delivered to your alias {{ address }}",
+    exact_sent: "Sent: {{ date }}",
+    exact_received: "Received: {{ date }}",
     forwarded_via: "via {{ address }}",
     forwarded_by_label: "Forwarded by",
     new_reaction: "New reaction",
