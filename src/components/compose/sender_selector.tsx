@@ -434,7 +434,7 @@ export function SenderSelector({
       awaiting_created_ghost_ref.current = false;
       set_is_open(false);
     }
-  }, [selected?.type, is_open]);
+  }, [selected?.type, selected?.id, is_open]);
 
   useEffect(() => {
     function handle_click_outside(event: MouseEvent) {

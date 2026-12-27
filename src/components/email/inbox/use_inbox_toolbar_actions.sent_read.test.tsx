@@ -226,6 +226,22 @@ describe("use_inbox_toolbar_actions read state on sent mail", () => {
     expect(index_mock.set_ids_read).toHaveBeenCalledWith(["s1", "s2", "s3"], false);
   });
 
+  it("rolls back to the original state when an optimistic reversal fails", async () => {
+    metadata_mock.bulk_update_items_metadata.mockResolvedValueOnce({
+      failed_ids: ["s1", "s2", "s3"],
+      encrypted_by_id: new Map(),
+    });
+    render(sent_emails(false));
+    const first = hook.handle_toolbar_mark_read();
+
+    render(sent_emails(true));
+    await act(async () => {
+      await Promise.all([first, hook.handle_toolbar_mark_unread()]);
+    });
+    expect(update_email).toHaveBeenLastCalledWith("s3", { is_read: false });
+    expect(index_mock.set_ids_read).not.toHaveBeenCalled();
+  });
+
   it("keeps only the last read intent when the toolbar is clicked rapidly", async () => {
     render(sent_emails(false));
     await act(async () => {

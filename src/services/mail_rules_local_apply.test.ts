@@ -267,6 +267,43 @@ describe("local apply runner", () => {
     });
   });
 
+  it("replays an interrupted page without counting live progress twice", async () => {
+    await resume_local_applies(ACCOUNT);
+    const items = [
+      { ...sealed("b", "x"), encrypted_envelope: "unreadable" },
+      ...Array.from({ length: 10 }, (_, i) => sealed(String(i), "invoice")),
+    ];
+
+    api.get_sealed_items
+      .mockResolvedValueOnce(page_of([sealed("a", "hello")], "c1", 12))
+      .mockResolvedValue(page_of(items, null));
+    api.apply_rule_to_items.mockImplementationOnce(() => new Promise(() => {}));
+    start_local_apply(make_rule());
+    await vi.waitFor(() => {
+      expect(get_local_apply("rule-1")).toMatchObject({
+        cursor: "c1",
+        checked: 10,
+        unreadable: 1,
+      });
+    });
+    start_local_apply(make_rule({ id: "rule-2" }));
+    cancel_local_apply("rule-2");
+    stop_local_applies();
+
+    store.find_rule.mockResolvedValue(make_rule());
+    await resume_local_applies(ACCOUNT);
+    await settle();
+
+    expect(api.get_sealed_items).toHaveBeenLastCalledWith("c1");
+    expect(get_local_apply("rule-1")).toMatchObject({
+      status: "completed",
+      checked: 12,
+      unreadable: 1,
+      matched: 10,
+      applied: 10,
+    });
+  });
+
   it("does not resume a pass for a rule that was turned off", async () => {
     localStorage.setItem(
       `aster_rule_local_apply_v1_${ACCOUNT}`,

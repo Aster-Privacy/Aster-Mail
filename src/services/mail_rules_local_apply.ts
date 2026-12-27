@@ -61,6 +61,7 @@ type Listener = () => void;
 
 let account_id: string | null = null;
 let passes: Record<string, LocalApplyState> = {};
+let checkpoints: Record<string, LocalApplyState> = {};
 const controllers = new Map<string, AbortController>();
 const listeners = new Set<Listener>();
 
@@ -84,15 +85,24 @@ function read_saved(account: string): Record<string, LocalApplyState> {
 function persist(): void {
   if (!account_id) return;
   try {
-    localStorage.setItem(storage_key(account_id), JSON.stringify(passes));
+    localStorage.setItem(storage_key(account_id), JSON.stringify(checkpoints));
   } catch {
     return;
   }
 }
 
-function publish(rule_id: string, next: LocalApplyState): void {
-  passes = { ...passes, [rule_id]: { ...next, updated_at: Date.now() } };
-  persist();
+function publish(
+  rule_id: string,
+  next: LocalApplyState,
+  checkpoint = true,
+): void {
+  const state = { ...next, updated_at: Date.now() };
+
+  passes = { ...passes, [rule_id]: state };
+  if (checkpoint) {
+    checkpoints[rule_id] = state;
+    persist();
+  }
   listeners.forEach((listener) => listener());
 }
 
@@ -200,8 +210,8 @@ async function run_pass(
       checked += 1;
       if (matches === null) unreadable += 1;
       if (matches) matched_ids.push(item.id);
-      if (checked % YIELD_EVERY === 0) {
-        update({ checked, unreadable });
+      if (checked % YIELD_EVERY === 0 && !signal.aborted) {
+        publish(rule.id, { ...current, checked, unreadable }, false);
         await yield_to_browser();
       }
     }
@@ -230,13 +240,10 @@ async function run_pass(
       applied,
       matched: current.matched + matched_ids.length,
       cursor: page.next_cursor,
+      status: page.next_cursor ? "running" : "completed",
     });
 
-    if (!page.next_cursor) {
-      update({ status: "completed" });
-
-      return;
-    }
+    if (!page.next_cursor) return;
   }
 }
 
@@ -298,7 +305,8 @@ export async function resume_local_applies(account: string): Promise<void> {
   if (account_id === account) return;
   if (account_id !== null) stop_local_applies();
   account_id = account;
-  passes = { ...read_saved(account), ...passes };
+  checkpoints = { ...read_saved(account), ...checkpoints };
+  passes = { ...checkpoints, ...passes };
   persist();
   listeners.forEach((listener) => listener());
 
@@ -320,6 +328,7 @@ export function stop_local_applies(): void {
   controllers.clear();
   account_id = null;
   passes = {};
+  checkpoints = {};
   listeners.forEach((listener) => listener());
 }
 

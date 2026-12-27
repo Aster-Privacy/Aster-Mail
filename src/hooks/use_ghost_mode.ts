@@ -200,6 +200,7 @@ export function use_ghost_mode(
 
     if (!has_csrf_token()) {
       await api_client.refresh_session();
+      if (creating_ref.current) return;
       if (!has_csrf_token()) {
         set_error(t("common.session_expired_refresh"));
 

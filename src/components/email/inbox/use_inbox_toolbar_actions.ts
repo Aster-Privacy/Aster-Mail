@@ -520,6 +520,7 @@ export function use_inbox_toolbar_actions({
   }, []);
 
   const read_writes = useRef<Promise<void>>(Promise.resolve());
+  const pending_reads = useRef(new Map<string, { confirmed: boolean; ticket: number; epoch: number }>());
   const change_selected_read = useCallback(async (new_state: boolean): Promise<void> => {
     if (is_drafts_view || is_scheduled_view) return;
     const selected = email_state.emails.filter((e) => e.is_selected);
@@ -549,19 +550,28 @@ export function use_inbox_toolbar_actions({
       });
     }
 
-    const read_ids = Array.from(
-      new Set(
-        selected.flatMap((email) => [email.id, ...expand_email_ids(email)]),
-      ),
-    );
-    const read_ticket = begin_read_change(read_ids);
+    const representatives = new Set(selected.map((email) => email.id));
+    const siblings = selected.flatMap(expand_email_ids).filter((id) => !representatives.has(id));
+    const read_ticket = begin_read_change([...siblings, ...representatives]);
     const epoch = get_vault_account_epoch();
+
+    for (const email of selected) {
+      const prior = pending_reads.current.get(email.id);
+
+      pending_reads.current.set(email.id, {
+        confirmed: prior?.epoch === epoch ? prior.confirmed : email.is_read,
+        ticket: read_ticket,
+        epoch,
+      });
+    }
     const is_live = (email: InboxEmail): boolean =>
       epoch === get_vault_account_epoch() && is_read_ticket_current(email.id, read_ticket);
+    const written = new Set<string>();
     const write = read_writes.current.then(async () => {
       const current = selected.filter(is_live);
 
       if (!current.length) return new Set<string>();
+      for (const email of current) written.add(email.id);
       const failed_id_set = await run_bulk_metadata_update(
         current,
         { is_read: new_state },
@@ -592,10 +602,22 @@ export function use_inbox_toolbar_actions({
     read_writes.current = write.then(() => {}, () => {});
     const failed_id_set = await write;
     const live = selected.filter(is_live);
+    const live_failed: InboxEmail[] = [];
+
+    for (const email of selected) {
+      const pending = pending_reads.current.get(email.id);
+
+      if (!pending || pending.epoch !== epoch) continue;
+      if (!failed_id_set.has(email.id) && written.has(email.id)) pending.confirmed = new_state;
+      if (pending.ticket !== read_ticket) continue;
+      pending_reads.current.delete(email.id);
+      if (failed_id_set.has(email.id) && is_live(email)) {
+        live_failed.push({ ...email, is_read: pending.confirmed });
+      }
+    }
 
     if (!live.length) return;
-    const failed = selected.filter((email) => failed_id_set.has(email.id));
-    const live_failed = failed.filter(is_live);
+
 
     if (live_failed.length > 0) {
       for (const email of live_failed) {
