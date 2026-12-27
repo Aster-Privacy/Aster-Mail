@@ -21,6 +21,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Tooltip, WorkspaceSwitcherView } from "@aster/ui";
+import account_menu_logo from "@/assets/text_logo.webp?inline";
 
 import { get_zoned_parts } from "@/utils/date_format";
 import { copy_text_or_throw } from "@/utils/copy_text";
@@ -68,7 +69,7 @@ interface WorkspaceSwitcherProps {
 declare const __APP_VERSION__: string;
 
 const ACCOUNT_MENU_BRAND = {
-  logo_src: "/text_logo_56.webp",
+  logo_src: account_menu_logo,
   help_href: help_center_url(),
 };
 
