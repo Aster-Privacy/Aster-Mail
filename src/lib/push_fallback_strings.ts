@@ -35,6 +35,7 @@ const PUSH_FALLBACK_STRINGS: Record<string, string> = {
   ru: "У вас новое сообщение",
   tr: "Yeni bir mesajınız var",
   "zh-CN": "您有一封新邮件",
+  "zh-TW": "您有一封新郵件",
 };
 
 const PUSH_FALLBACK_REACTION_STRINGS: Record<string, string> = {
@@ -54,6 +55,7 @@ const PUSH_FALLBACK_REACTION_STRINGS: Record<string, string> = {
   ru: "У вас новая реакция",
   tr: "Yeni bir tepkiniz var",
   "zh-CN": "您有一个新回应",
+  "zh-TW": "您有一個新回應",
 };
 
 export function push_fallback_languages(): string[] {
@@ -68,7 +70,18 @@ function resolve_fallback(
   const primary = full.split("-")[0];
 
   if (full === "pt-br") return strings["pt-BR"];
-  if (primary === "zh") return strings["zh-CN"];
+  if (primary === "zh") {
+    if (
+      full === "zh-tw" ||
+      full === "zh-hk" ||
+      full === "zh-mo" ||
+      full.includes("hant")
+    ) {
+      return strings["zh-TW"];
+    }
+
+    return strings["zh-CN"];
+  }
 
   return strings[primary] ?? strings.en;
 }

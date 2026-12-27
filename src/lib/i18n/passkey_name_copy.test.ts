@@ -41,9 +41,9 @@ describe("passkey name copy", () => {
     const found = passkey_strings();
     const values = found.map(({ passkeys }) => passkeys.name_not_saved);
 
-    expect(new Set(found.map(({ path }) => path)).size).toBe(17);
+    expect(new Set(found.map(({ path }) => path)).size).toBe(18);
     expect(values.every((value) => !!value)).toBe(true);
-    expect(new Set(values).size).toBe(17);
+    expect(new Set(values).size).toBe(18);
     expect(
       values.filter((value) => /[!\u2014\u00a1\uff01]/.test(value)),
     ).toEqual([]);

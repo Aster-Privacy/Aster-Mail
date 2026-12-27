@@ -30,7 +30,7 @@ import { label_to_language_code } from "@/contexts/preferences_context/helpers";
 import { get_display_name, get_native_label } from "@/lib/i18n/languages";
 
 describe("explicit_language_preference", () => {
-  it.each(["en", "pt", "pt-BR", "zh-CN", "ar", "id"] as const)(
+  it.each(["en", "pt", "pt-BR", "zh-CN", "zh-TW", "ar", "id"] as const)(
     "marks %s as an explicit choice with a label that maps back to the code",
     (code) => {
       const update = explicit_language_preference(code);
@@ -59,10 +59,13 @@ describe("get_native_label", () => {
     expect(get_native_label("pt-BR")).toBe("Português (Brasil)");
     expect(get_native_label("pt")).toBe("Português (Portugal)");
     expect(get_native_label("de")).toBe("Deutsch");
+    expect(get_native_label("zh-TW")).toBe("繁體中文 (台灣)");
   });
 
   it("leaves the stored preference label unchanged", () => {
     expect(get_display_name("pt-BR")).toBe("Português (Brazil)");
     expect(label_to_language_code(get_display_name("pt-BR"))).toBe("pt-BR");
+    expect(get_display_name("zh-TW")).toBe("繁體中文 (Traditional)");
+    expect(label_to_language_code(get_display_name("zh-TW"))).toBe("zh-TW");
   });
 });

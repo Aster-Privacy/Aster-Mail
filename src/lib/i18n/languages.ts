@@ -53,6 +53,14 @@ const SUPPORTED_LANGUAGES: Language[] = [
     direction: "ltr",
     region: "Simplified",
   },
+  {
+    code: "zh-TW",
+    name: "Chinese",
+    native_name: "繁體中文",
+    direction: "ltr",
+    region: "Traditional",
+    native_region: "台灣",
+  },
   { code: "ja", name: "Japanese", native_name: "日本語", direction: "ltr" },
   { code: "ko", name: "Korean", native_name: "한국어", direction: "ltr" },
   { code: "ar", name: "Arabic", native_name: "العربية", direction: "rtl" },
@@ -111,6 +119,15 @@ export function detect_browser_language(): LanguageCode {
   }
 
   if (full.startsWith("zh")) {
+    if (
+      full === "zh-tw" ||
+      full === "zh-hk" ||
+      full === "zh-mo" ||
+      full.includes("hant")
+    ) {
+      return "zh-TW";
+    }
+
     return "zh-CN";
   }
 
