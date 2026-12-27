@@ -7047,6 +7047,17 @@ aside[data-sidebar-root] [data-sidebar-list] > div {
   overflow-x: hidden;
 }
 
+/* Keep the scrollbar in the end gutter, outside the 40px controls. */
+aside[data-sidebar-root][data-collapsed="true"] [data-sidebar-list] > div {
+  padding-inline-end: 0;
+  padding-bottom: 0;
+  mask-image: none;
+}
+
+aside[data-sidebar-root][data-collapsed="true"] [data-sidebar-list] > div > .relative {
+  width: 40px;
+}
+
 aside[data-sidebar-root][data-collapsed] button.sidebar-nav-btn {
   justify-content: flex-start;
   gap: 8px;

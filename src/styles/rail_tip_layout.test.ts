@@ -75,6 +75,11 @@ describe("rail tip layout", () => {
       "content: none",
     );
     expect(rule_body(`${rail} [data-sidebar-storage]`)).toContain("display: none");
+    const list = `${rail} [data-sidebar-list] > div`;
+    expect(rule_body(list)).toContain("padding-inline-end: 0");
+    expect(rule_body(list)).toContain("padding-bottom: 0");
+    expect(rule_body(list)).toContain("mask-image: none");
+    expect(rule_body(`${list} > .relative`)).toContain("width: 40px");
   });
 
   it("keeps arrowed rail tips on one line so they measure true before moving beside the rail", () => {
