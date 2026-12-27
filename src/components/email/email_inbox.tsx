@@ -234,6 +234,54 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
   const selected_email_id = active_email_id ?? split_scheduled_data?.id;
   const reading_pane_was_open_ref = useRef(show_reading_pane);
   const [list_panel, set_list_panel] = useState<HTMLDivElement | null>(null);
+  const list_scrollbar = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const bar = list_scrollbar.current;
+    const spacer = bar?.firstElementChild;
+
+    if (!list_panel || !bar || !(spacer instanceof HTMLElement)) return;
+
+    let mirrored_top = 0;
+    const follow_list = () => {
+      bar.scrollTop = list_panel.scrollTop;
+      mirrored_top = bar.scrollTop;
+    };
+    const follow_bar = () => {
+      if (bar.scrollTop !== mirrored_top) list_panel.scrollTop = bar.scrollTop;
+    };
+    const measure = () => {
+      const height = list_panel.clientHeight;
+      const content = list_panel.scrollHeight;
+
+      bar.style.height = height + "px";
+      spacer.style.height = content + "px";
+      bar.hidden = content <= height;
+      follow_list();
+    };
+    const resize = new ResizeObserver(measure);
+    const observe_content = () => {
+      resize.disconnect();
+      resize.observe(list_panel);
+      resize.observe(bar);
+      for (const child of list_panel.children) resize.observe(child);
+      measure();
+    };
+    const mutations = new MutationObserver(observe_content);
+
+    mutations.observe(list_panel, { childList: true });
+    observe_content();
+    list_panel.addEventListener("scroll", follow_list);
+    bar.addEventListener("scroll", follow_bar);
+
+    return () => {
+      mutations.disconnect();
+      resize.disconnect();
+      list_panel.removeEventListener("scroll", follow_list);
+      bar.removeEventListener("scroll", follow_bar);
+    };
+  }, [list_panel]);
+
   const list_panel_ref = split_pane.list_panel_ref;
   const attach_list_panel = useCallback(
     (node: HTMLDivElement | null) => {
@@ -601,6 +649,11 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
             tags_state.tags,
           )}
           select_all_mode={selection.select_all_mode}
+          selection_is_read={
+            !selection.select_all_mode &&
+            selection.selected_count > 0 &&
+            email_state.emails.every((email) => !email.is_selected || email.is_read)
+          }
           selected_count={selection.selected_count}
           selection_scope_title={active_category_title}
           some_selected={selection.some_selected}
@@ -789,7 +842,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           >
             <div
               ref={split_pane.list_column_ref}
-              className={`flex flex-col min-h-0 min-w-0 ${show_reading_pane ? "" : "flex-1"}`}
+              className={`relative flex flex-col min-h-0 min-w-0 ${show_reading_pane ? "" : "flex-1"}`}
               data-list-column=""
               style={
                 !show_reading_pane
@@ -811,11 +864,19 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
               <div
                 ref={attach_list_panel}
                 aria-busy={list_pending}
-                className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden relative"
+                className="mail_list_panel flex-1 min-h-0 overflow-y-auto overflow-x-hidden relative"
                 style={{ overflowAnchor: "none" }}
                 onScroll={handle_list_scroll}
               >
                 {email_list_content}
+              </div>
+              <div
+                ref={list_scrollbar}
+                aria-hidden="true"
+                className="mail_list_scrollbar"
+                tabIndex={-1}
+              >
+                <div />
               </div>
             </div>
             {show_reading_pane && (
@@ -833,7 +894,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
                   {is_bottom_pane ? (
                     <div className="absolute inset-x-0 -top-1.5 -bottom-1.5" />
                   ) : (
-                    <div className="absolute inset-y-0 -start-1.5 -end-1.5" />
+                    <div className="absolute inset-y-0 start-0 -end-3" />
                   )}
                 </div>
                 <div

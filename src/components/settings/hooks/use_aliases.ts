@@ -1091,6 +1091,7 @@ export function use_aliases() {
     domains,
     domains_loading,
     domains_load_failed,
+    domain_usage: limits?.limits?.["max_custom_domains"],
     max_domains,
     wizard_open,
     wizard_mode,

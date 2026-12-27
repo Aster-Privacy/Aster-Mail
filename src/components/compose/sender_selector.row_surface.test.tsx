@@ -146,10 +146,11 @@ beforeEach(() => {
 
 afterEach(() => {
   act(() => root.unmount());
+  vi.unstubAllGlobals();
   container.remove();
 });
 
-function open_selector() {
+function open_selector(preferred_id = "alias-1") {
   const on_set_preferred = vi.fn();
   const on_select = vi.fn();
 
@@ -159,7 +160,7 @@ function open_selector() {
         on_select={on_select}
         on_set_preferred={on_set_preferred}
         options={OPTIONS}
-        preferred_id="alias-1"
+        preferred_id={preferred_id}
         selected={OPTIONS[0]}
       />,
     );
@@ -180,6 +181,99 @@ function rows(): HTMLElement[] {
 }
 
 describe("sender selector rows", () => {
+  it("changes the next ghost duration without creating or closing the picker", async () => {
+    const create = vi.fn();
+    const change = vi.fn();
+
+    vi.stubGlobal("ResizeObserver", class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
+    act(() => {
+      root.render(
+        <SenderSelector
+          ghost_expiry_days={90}
+          on_create_ghost={create}
+          on_select={vi.fn()}
+          on_set_ghost_expiry={change}
+          options={OPTIONS}
+          selected={OPTIONS[0]}
+        />,
+      );
+    });
+    const sender = container.querySelector("button")!;
+
+    act(() => sender.click());
+    const trigger = document.querySelector<HTMLButtonElement>('[role="combobox"]')!;
+
+    expect(trigger).not.toBeNull();
+    expect(trigger.parentElement?.closest("button")).toBeNull();
+    const open = () => {
+      trigger.dispatchEvent(new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "Enter",
+      }));
+    };
+
+    await act(async () => open());
+    const options = document.querySelectorAll<HTMLElement>('[role="option"]');
+
+    expect(options).toHaveLength(3);
+    await act(async () => {
+      options[1].dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+      options[1].dispatchEvent(new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "Enter",
+      }));
+    });
+    expect(change).toHaveBeenCalledWith(30);
+    expect(sender.getAttribute("aria-expanded")).toBe("true");
+    await act(async () => open());
+    await act(async () => {
+      document.querySelector('[role="listbox"]')!.dispatchEvent(
+        new KeyboardEvent("keydown", { bubbles: true, key: "Escape", cancelable: true }),
+      );
+    });
+    expect(document.querySelector('[role="listbox"]')).toBeNull();
+    expect(sender.getAttribute("aria-expanded")).toBe("true");
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it.each(["alias-1", "primary"])(
+    "keeps the check at the trailing edge with preferred sender %s",
+    (preferred_id) => {
+      const { on_select, on_set_preferred } = open_selector(preferred_id);
+      const row = rows()[0];
+      const pin = row.querySelector<HTMLButtonElement>(".aster_menu_row_action")!;
+      const check = row.querySelector("[data-sender-check]");
+
+      expect(check).not.toBeNull();
+      expect(row.lastElementChild).toBe(check);
+      expect(pin.nextElementSibling).toBe(check);
+      expect(row.querySelector("[data-row-primary]")?.classList).toContain(
+        "aster_row_stretch",
+      );
+      act(() => pin.focus());
+      expect(document.activeElement).toBe(pin);
+      expect(row.lastElementChild).toBe(check);
+      act(() => pin.click());
+      expect(on_set_preferred).toHaveBeenCalledWith(
+        preferred_id === "primary" ? null : "primary",
+      );
+      expect(on_select).not.toHaveBeenCalled();
+    },
+  );
+
+  it("allows removing an existing preference for a disabled sender", () => {
+    const { on_set_preferred } = open_selector("alias-off");
+    const pin = rows()[2].querySelector<HTMLButtonElement>(".aster_menu_row_action")!;
+
+    expect(pin.getAttribute("aria-pressed")).toBe("true");
+    act(() => pin.click());
+    expect(on_set_preferred).toHaveBeenCalledWith(null);
+  });
+
   it("renders each option as one row surface with no nested filled boxes", () => {
     open_selector();
     const all = rows();
@@ -239,6 +333,7 @@ describe("sender selector rows", () => {
     const badge = row.querySelector("[data-sending-disabled-badge]")!;
 
     expect(row.hasAttribute("data-disabled")).toBe(true);
+    expect(row.querySelector(".aster_menu_row_action")).toBeNull();
     expect(main.getAttribute("aria-disabled")).toBe("true");
     expect(address).toBeDefined();
     expect(badge).not.toBeNull();

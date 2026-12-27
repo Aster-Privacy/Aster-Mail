@@ -29,6 +29,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
   plan_code: null as string | null,
+  quota: null as { current: number; limit: number } | null,
   alias_counts: null as { count: number; max: number } | null,
 }));
 
@@ -43,6 +44,7 @@ vi.mock("@/hooks/use_plan_limits", () => ({
   use_plan_limits: () => ({
     is_feature_locked: () => false,
     plan_code: state.plan_code,
+    limits: { limits: { max_email_aliases: state.quota } },
   }),
 }));
 
@@ -154,6 +156,7 @@ afterEach(() => {
 
 beforeEach(() => {
   state.plan_code = null;
+  state.quota = null;
   state.alias_counts = null;
 });
 
@@ -191,6 +194,13 @@ describe("AliasesSection usage", () => {
     state.alias_counts = { count: 42, max: -1 };
     await render();
     expect(usage()).toBe("∞settings.unlimited");
+  });
+
+  it("uses the account quota before aliases arrive without counting domains twice", async () => {
+    state.plan_code = "star";
+    state.quota = { current: 7, limit: 15 };
+    await render();
+    expect(usage()).toContain("settings.alias_usage_used_of 7/15");
   });
 
   it("shows the count for limited plans", async () => {

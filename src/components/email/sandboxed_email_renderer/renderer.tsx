@@ -1072,7 +1072,7 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
       <div
         className={`email-frame-container ${frame_bg && frame_bg !== "transparent" ? "email-frame-canvas" : ""} ${class_name || ""}`}
         style={{
-          backgroundColor: effective_bg,
+          backgroundColor: is_settling ? "transparent" : effective_bg,
           position: "relative",
           overflow: "hidden",
         }}

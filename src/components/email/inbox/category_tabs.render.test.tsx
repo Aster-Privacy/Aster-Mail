@@ -100,6 +100,36 @@ function tab_of(el: HTMLDivElement, label: string): HTMLButtonElement {
 }
 
 describe("CategoryTabs", () => {
+  it("centers the icon itself when the label is hidden", () => {
+    const el = render(
+      <CategoryTabs
+        active_category="primary"
+        counts={counts}
+        on_change={() => {}}
+      />,
+    );
+
+    for (const tab of el.querySelectorAll("button")) {
+      expect(tab.querySelector("svg")?.parentElement?.classList).toContain(
+        "@max-[480px]/cats:justify-center",
+      );
+    }
+  });
+
+  it("keeps the full active indicator inside the clipped tab", () => {
+    const el = render(
+      <CategoryTabs
+        active_category="primary"
+        counts={counts}
+        on_change={() => {}}
+      />,
+    );
+    const indicator = tab_of(el, "category_primary").querySelector(".bg-brand");
+
+    expect(indicator?.classList).toContain("bottom-0");
+    expect(indicator?.classList).toContain("h-[3px]");
+  });
+
   it("colors the new badge with the category token", () => {
     const el = render(
       <CategoryTabs

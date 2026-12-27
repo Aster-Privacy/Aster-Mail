@@ -220,7 +220,7 @@ export function ReplyModal({
               on_set_ghost_expiry={
                 modal.ghost_mode.is_thread_locked
                   ? undefined
-                  : modal.ghost_mode.set_ghost_expiry_days
+                  : modal.ghost_mode.set_new_ghost_expiry_days
               }
               on_set_preferred={modal.handle_set_preferred}
               subject={build_reply_subject_controls(

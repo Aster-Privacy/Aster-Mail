@@ -82,13 +82,13 @@ export function CategoryMoveDropdownSub({
               key={id}
               onSelect={() => on_select(id as EmailCategory)}
             >
-              {current === id && (
-                <CheckIcon className="me-0.5 h-3 w-3 flex-shrink-0" />
-              )}
-              <Icon className="me-2 h-4 w-4" />
+              <Icon className="me-2 h-4 w-4 flex-shrink-0" />
               <span className="truncate">
                 {label_key ? t(label_key) : (name ?? id)}
               </span>
+              {current === id && (
+                <CheckIcon className="ms-auto h-3 w-3 flex-shrink-0" />
+              )}
             </DropdownMenuItem>
           );
         })}

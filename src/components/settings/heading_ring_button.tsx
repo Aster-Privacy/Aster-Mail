@@ -32,6 +32,7 @@ interface HeadingRingButtonProps {
   tip: string;
   on_click: () => void;
   action?: ReactNode;
+  pending?: boolean;
   children: ReactNode;
 }
 
@@ -43,6 +44,7 @@ export function HeadingRingButton({
   tip,
   on_click,
   action,
+  pending = false,
   children,
 }: HeadingRingButtonProps) {
   const is_full = percent >= 100;
@@ -53,7 +55,9 @@ export function HeadingRingButton({
     >
       <Tooltip tip={tip}>
         <button
+          aria-busy={pending || undefined}
           aria-label={label}
+          disabled={pending}
           className={`inline-flex h-9 items-center gap-2.5 rounded-full ps-1.5 text-sm font-medium leading-none tabular-nums text-txt-primary focus-visible:ring-2 focus-visible:ring-brand ${action ? "pe-3" : "pe-3.5"}`}
           data-percent={percent}
           type="button"

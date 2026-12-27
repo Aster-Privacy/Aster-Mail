@@ -19,12 +19,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { Skeleton } from "@/components/ui/skeleton";
+import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import { use_i18n } from "@/lib/i18n/context";
 
 const LINE_WIDTHS = ["w-11/12", "w-full", "w-4/5", "w-2/3"];
 
 export function MessageBodySkeleton({ height }: { height: string }) {
   const { t } = use_i18n();
+  const show_lines = use_delayed_flag(true, 80, 0);
 
   return (
     <div
@@ -35,9 +37,10 @@ export function MessageBodySkeleton({ height }: { height: string }) {
       role="status"
       style={{ height }}
     >
-      {LINE_WIDTHS.map((width) => (
-        <Skeleton key={width} className={`h-3 rounded ${width}`} />
-      ))}
+      {show_lines &&
+        LINE_WIDTHS.map((width) => (
+          <Skeleton key={width} className={`h-3 rounded ${width}`} />
+        ))}
     </div>
   );
 }

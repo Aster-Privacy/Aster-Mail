@@ -193,13 +193,15 @@ export function use_popup_viewer({
   const { t } = use_i18n();
   const { preferences } = use_preferences();
   const { format_email_detail, format_email_popup } = use_date_format();
-  const [email, set_email] = useState<DecryptedEmail | null>(null);
+  const [loaded_email, set_email] = useState<DecryptedEmail | null>(null);
+  const email = loaded_email?.id === email_id ? loaded_email : null;
   const shown_email_ref = useRef<DecryptedEmail | null>(null);
 
   useEffect(() => {
     shown_email_ref.current = email;
   }, [email]);
-  const [mail_item, set_mail_item] = useState<MailItem | null>(null);
+  const [loaded_item, set_mail_item] = useState<MailItem | null>(null);
+  const mail_item = loaded_item?.id === email_id ? loaded_item : null;
 
   use_close_when_folder_locked(mail_item, () => on_close_ref.current());
   const [error, set_error] = useState<string | null>(null);
@@ -216,9 +218,13 @@ export function use_popup_viewer({
   const [is_trash_loading, set_is_trash_loading] = useState(false);
   const [is_pin_loading, set_is_pin_loading] = useState(false);
   const drag = use_popup_drag_resize(preferences.open_popup_maximized === true);
-  const [thread_messages, set_thread_messages] = useState<
+  const [loaded_messages, set_thread_messages] = useState<
     DecryptedThreadMessage[]
   >([]);
+  const thread_messages = useMemo(
+    () => (loaded_email && !email ? [] : loaded_messages),
+    [loaded_email, email, loaded_messages],
+  );
   const [current_thread_token, set_current_thread_token] = useState<
     string | null
   >(null);

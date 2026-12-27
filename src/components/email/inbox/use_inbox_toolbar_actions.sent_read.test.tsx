@@ -197,4 +197,20 @@ describe("use_inbox_toolbar_actions read state on sent mail", () => {
     expect(update_email).toHaveBeenLastCalledWith("s2", { is_read: true });
     expect(index_mock.set_ids_read).toHaveBeenCalledWith(["s1", "s3"], false);
   });
+
+  it("keeps only the last read intent when the toolbar is clicked rapidly", async () => {
+    render(sent_emails(false));
+    await act(async () => {
+      await Promise.all([
+        hook.handle_toolbar_mark_read(),
+        hook.handle_toolbar_mark_unread(),
+        hook.handle_toolbar_mark_read(),
+        hook.handle_toolbar_mark_unread(),
+      ]);
+    });
+    expect(metadata_mock.bulk_update_items_metadata).toHaveBeenCalledTimes(1);
+    expect(metadata_mock.bulk_update_items_metadata.mock.calls[0][1]).toEqual({ is_read: false });
+    expect(index_mock.set_ids_read).toHaveBeenCalledTimes(1);
+    expect(index_mock.set_ids_read).toHaveBeenCalledWith(["s1", "s2", "s3"], false);
+  });
 });

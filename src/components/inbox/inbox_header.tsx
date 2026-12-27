@@ -145,6 +145,7 @@ interface InboxHeaderProps {
   total_email_count?: number;
   on_view_change?: (route: string) => void;
   selected_count?: number;
+  selection_is_read?: boolean;
   on_archive?: () => void;
   on_unarchive?: () => void;
   on_delete?: () => void;
@@ -224,6 +225,7 @@ export function InboxHeader({
   total_email_count = 0,
   on_view_change,
   selected_count = 0,
+  selection_is_read = false,
   on_archive,
   on_unarchive,
   on_delete,
@@ -270,6 +272,9 @@ export function InboxHeader({
     preferences.compact_mode ?? false,
   );
   const show_profile_pictures = preferences.show_profile_pictures !== false;
+  const offer_unread = selection_is_read && !!on_mark_unread;
+  const read_label = offer_unread ? t("mail.mark_as_unread") : t("mail.mark_as_read");
+  const ReadActionIcon = offer_unread ? MarkUnreadIcon : MarkReadIcon;
   const has_selection = all_selected || some_selected;
   const bulk_move_handlers: Partial<
     Record<SystemMoveTarget, (() => void) | undefined>
@@ -610,12 +615,13 @@ export function InboxHeader({
               </Tooltip>
 
               {!hide_mail_actions && (
-                <Tooltip tip={t("mail.mark_as_read")}>
+                <Tooltip tip={read_label}>
                   <button
+                    aria-label={read_label}
                     className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
-                    onClick={on_mark_read}
+                    onClick={offer_unread ? on_mark_unread : on_mark_read}
                   >
-                    <MarkReadIcon className="w-5 h-5" />
+                    <ReadActionIcon className="w-5 h-5" />
                   </button>
                 </Tooltip>
               )}
@@ -841,7 +847,7 @@ export function InboxHeader({
                     className="max-h-[70vh] overflow-y-auto"
                     sideOffset={8}
                   >
-                    {on_mark_unread && !hide_mail_actions && (
+                    {on_mark_unread && !offer_unread && !hide_mail_actions && (
                       <DropdownMenuItem onClick={on_mark_unread}>
                         <MarkUnreadIcon className="w-4 h-4 me-2" />
                         {t("mail.mark_as_unread")}

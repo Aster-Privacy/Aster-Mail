@@ -249,6 +249,11 @@ describe("ThreadMessageBlock sanitizing off the first render", () => {
     render_block(make_message("news_1"));
 
     expect(header_text()).toContain("Example Weekly");
+    const placeholder = container!.querySelector(
+      '[data-testid="message_body_placeholder"]',
+    );
+
+    expect(placeholder?.childElementCount).toBe(0);
     expect(probe.sanitize_calls).toBe(0);
     expect(probe.bodies).toHaveLength(0);
 

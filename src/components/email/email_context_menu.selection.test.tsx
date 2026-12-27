@@ -255,6 +255,28 @@ describe("EmailContextMenuContent selection scope", () => {
     expect(text()).not.toContain("mail.move_to_category");
   });
 
+  it("keeps folder and label icons aligned when checked", () => {
+    render({
+      selection,
+      folders: [
+        { id: "f-1", name: "One", color: "#111111", is_assigned: true },
+      ],
+      tags: [
+        { tag_token: "t-1", name: "Alpha", color: "#111111", is_assigned: true },
+      ],
+    });
+
+    for (const label of ["One", "Alpha"]) {
+      const row = Array.from(container!.querySelectorAll("button")).find(
+        (button) => button.textContent === label,
+      );
+      const check = row?.querySelector('svg[viewBox="0 0 16 16"]');
+
+      expect(check?.previousElementSibling?.textContent).toBe(label);
+      expect(check?.classList).toContain("ms-auto");
+    }
+  });
+
   it("checks folders that every selected message already has", () => {
     render({
       selection,

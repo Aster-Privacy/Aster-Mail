@@ -39,7 +39,10 @@ export function EmailOpenSkeleton({
 
   return (
     <div
-      className={variant === "popup" ? "mx-auto w-full max-w-4xl" : "w-full"}
+      className={cn(
+        "pointer-events-none absolute inset-0 w-full",
+        variant === "popup" && "mx-auto max-w-4xl",
+      )}
     >
       <div
         aria-busy="true"

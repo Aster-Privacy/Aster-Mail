@@ -50,6 +50,7 @@ export interface UseGhostModeReturn {
   disable_ghost_mode: () => void;
   ghost_sender: SenderOption | null;
   ghost_expiry_days: number;
+  set_new_ghost_expiry_days: (days: number) => void;
   set_ghost_expiry_days: (days: number) => void;
   is_creating: boolean;
   error: string | null;
@@ -410,6 +411,7 @@ export function use_ghost_mode(
     disable_ghost_mode,
     ghost_sender,
     ghost_expiry_days,
+    set_new_ghost_expiry_days: set_ghost_expiry_days,
     set_ghost_expiry_days: update_ghost_expiry_days,
     is_creating,
     error,

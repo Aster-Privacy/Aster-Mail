@@ -40,6 +40,43 @@ function rule_body(selector: string): string | null {
 }
 
 describe("rail tip layout", () => {
+  it("centers Compose without growing the collapsed rail or moving navigation", () => {
+    const compose = "[data-sidebar-root] [data-sidebar-compose] > button";
+    const collapsed =
+      '[data-sidebar-root][data-collapsed="true"] [data-sidebar-compose] > button';
+
+    expect(rule_body(compose)).toContain("width: 100%");
+    expect(rule_body(compose)).toContain("height: 40px");
+    expect(rule_body(compose)).toContain("justify-content: center");
+    expect(rule_body(collapsed)).toContain("padding-inline: 0");
+    expect(rule_body(collapsed)).not.toContain("justify-content: flex-start");
+    expect(rule_body(`${collapsed} > span`)).toContain("display: none");
+    expect(
+      rule_body('[data-onboarding="compose-button"][data-rail-tip]'),
+    ).toBeNull();
+  });
+
+  it("prevents a horizontal scrollbar above the sidebar footer", () => {
+    expect(rule_body("aside[data-sidebar-root] [data-sidebar-list] > div")).toContain(
+      "overflow-x: hidden",
+    );
+  });
+
+  it("keeps the rail on the header logo axis at every text size", () => {
+    const rail = 'aside[data-sidebar-root][data-collapsed="true"]';
+
+    for (const property of ["width", "min-width", "max-width"]) {
+      expect(rule_body(rail)).toContain(`${property}: 64px`);
+    }
+    expect(
+      rule_body("[data-sidebar-root] .sidebar-nav-btn > svg:not([data-folder-muted])"),
+    ).toContain("margin-inline: 1px");
+    expect(rule_body(`${rail} [data-sidebar-footer]::before`)).toContain(
+      "content: none",
+    );
+    expect(rule_body(`${rail} [data-sidebar-storage]`)).toContain("display: none");
+  });
+
   it("keeps arrowed rail tips on one line so they measure true before moving beside the rail", () => {
     const wrap_rule = rule_body(".aster_tip_portal");
     const arrow_rule = rule_body(".aster_tip_portal[data-tip-arrow]");

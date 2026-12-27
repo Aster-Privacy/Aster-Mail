@@ -116,7 +116,7 @@ const sections: [string, unknown, Record<string, unknown>][] = [
 
 describe("empty sidebar sections", () => {
   it.each(sections)(
-    "shows %s in line with the row text",
+    "shows %s in line with the heading after its padding, chevron and gap",
     (key, section, props) => {
       render(section, props);
 
@@ -126,7 +126,7 @@ describe("empty sidebar sections", () => {
 
       expect(row).toBeDefined();
       expect(row!.className.split(" ")).toEqual(
-        expect.arrayContaining(["ps-10", "min-h-8", "items-end"]),
+        expect.arrayContaining(["ps-6.5", "min-h-8", "items-end"]),
       );
     },
   );

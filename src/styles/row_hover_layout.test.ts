@@ -30,6 +30,17 @@ const item = source("components/email/inbox_email_list_item/item.tsx");
 const helpers = source("components/email/inbox_email_list_item/helpers.tsx");
 
 describe("message row hover layout", () => {
+  it("paints through the first transparent edge and tints active dividers", () => {
+    const css = source("styles/globals.css");
+
+    expect(css).toMatch(
+      /\.mail_row\.border-t-transparent,[^{]*\{\s*background-clip: border-box;/,
+    );
+    expect(css).toMatch(
+      /\.mail_row:is\(\.mail_row_selected, \.bg-surf-hover, :hover\)[^{]*\{\s*--mail_row_divider: color-mix\([^;]*--accent-color/,
+    );
+  });
+
   it("keeps the space of the items it hides on hover", () => {
     expect(item).not.toMatch(/group-\[[^\s"]*\]:hidden/);
     expect(item).toMatch(/group-\[:hover[^\s"]*\]:invisible/);
@@ -48,14 +59,10 @@ describe("message row hover layout", () => {
   it("covers the row text under the actions with the row's own color", () => {
     const css = source("styles/globals.css");
 
+    expect(helpers).toContain("mail_row_meta");
+    expect(helpers).toContain("mail_row_action_slot");
     expect(css).toMatch(
-      /\.mail_row div\.mail_row_actions,\s*\.mail_row button\.mail_row_actions \{\s*background-color: var\(--mail_row_cover\);\s*\}/,
-    );
-    expect(css).toMatch(
-      /\.mail_row \{\s*--mail_row_cover: var\(\s*--bg-hover,\s*var\(--bg-secondary, var\(--bg-primary\)\)\s*\);\s*\}/,
-    );
-    expect(css).toMatch(
-      /\.mail_row\.mail_row_selected \{\s*--mail_row_cover: var\(--mail_row_selected_bg\);\s*\}/,
+      /\.mail_row_meta,\s*\.mail_row_action_slot,\s*\.mail_row div\.mail_row_actions,\s*\.mail_row button\.mail_row_actions \{\s*background-color: inherit;\s*\}/,
     );
   });
 

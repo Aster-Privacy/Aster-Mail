@@ -116,6 +116,8 @@ function render_frame(html: string, body_background?: string): RenderedFrame {
   });
 
   const iframe = container.querySelector("iframe")!;
+  expect(iframe.style.opacity).toBe("0");
+  expect(is_transparent(iframe.parentElement!.style.backgroundColor)).toBe(true);
   const srcdoc = iframe.getAttribute("srcdoc") ?? "";
   const probe = document.createElement("iframe");
 

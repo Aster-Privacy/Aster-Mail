@@ -24,7 +24,8 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import type { RestoredEmailEntry } from "@/hooks/email_list_helpers";
 import type { BulkDeleteOptions } from "@/hooks/email_list_types";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
+import { get_vault_account_epoch } from "@/services/crypto/memory_key_store";
 
 import { use_delete_actions } from "./use_delete_actions";
 import { use_folder_tag_actions } from "./use_folder_tag_actions";
@@ -104,6 +105,7 @@ async function run_bulk_metadata_update(
   emails: InboxEmail[],
   updates: { is_read?: boolean; is_starred?: boolean },
   t: (key: TranslationKey, params?: Record<string, string | number>) => string,
+  is_current: (email: InboxEmail) => boolean = () => true,
 ): Promise<Set<string>> {
   const total = emails.length;
   let result;
@@ -139,7 +141,7 @@ async function run_bulk_metadata_update(
     emit_mail_soft_refresh();
   } else {
     for (const email of emails) {
-      if (failed_id_set.has(email.id)) continue;
+      if (failed_id_set.has(email.id) || !is_current(email)) continue;
       const encrypted = result.encrypted_by_id.get(email.id);
 
       emit_mail_item_updated({
@@ -517,12 +519,12 @@ export function use_inbox_toolbar_actions({
     set_show_empty_spam_dialog(false);
   }, []);
 
-  const handle_toolbar_mark_read = useCallback(async (): Promise<void> => {
+  const read_writes = useRef<Promise<void>>(Promise.resolve());
+  const change_selected_read = useCallback(async (new_state: boolean): Promise<void> => {
     if (is_drafts_view || is_scheduled_view) return;
     const selected = email_state.emails.filter((e) => e.is_selected);
 
     if (selected.length === 0) return;
-    const new_state = true;
     const unread_count_delta = conversation_read_delta(
       selected,
       new_state,
@@ -553,31 +555,45 @@ export function use_inbox_toolbar_actions({
       ),
     );
     const read_ticket = begin_read_change(read_ids);
+    const epoch = get_vault_account_epoch();
     const is_live = (email: InboxEmail): boolean =>
-      is_read_ticket_current(email.id, read_ticket);
-    const failed_id_set = await run_bulk_metadata_update(
-      selected,
-      { is_read: new_state },
-      t,
-    );
+      epoch === get_vault_account_epoch() && is_read_ticket_current(email.id, read_ticket);
+    const write = read_writes.current.then(async () => {
+      const current = selected.filter(is_live);
 
-    if (new_state) {
-      const thread_candidates = selected.filter(
-        (email) => !failed_id_set.has(email.id) && is_live(email),
+      if (!current.length) return new Set<string>();
+      const failed_id_set = await run_bulk_metadata_update(
+        current,
+        { is_read: new_state },
+        t,
+        is_live,
       );
-      const thread_tokens = collect_conversation_thread_tokens(
-        thread_candidates,
-        preferences.conversation_grouping,
-      );
-      const thread_result = await mark_conversation_threads_read(thread_tokens);
-      const failed_tokens = new Set(thread_result.failed_ids);
 
-      for (const email of thread_candidates) {
-        if (email.thread_token && failed_tokens.has(email.thread_token)) {
-          failed_id_set.add(email.id);
+      if (new_state) {
+        const thread_candidates = current.filter(
+          (email) => !failed_id_set.has(email.id) && is_live(email),
+        );
+        const thread_tokens = collect_conversation_thread_tokens(
+          thread_candidates,
+          preferences.conversation_grouping,
+        );
+        const thread_result = await mark_conversation_threads_read(thread_tokens);
+        const failed_tokens = new Set(thread_result.failed_ids);
+
+        for (const email of thread_candidates) {
+          if (email.thread_token && failed_tokens.has(email.thread_token)) {
+            failed_id_set.add(email.id);
+          }
         }
       }
-    }
+      return failed_id_set;
+    });
+
+    read_writes.current = write.then(() => {}, () => {});
+    const failed_id_set = await write;
+    const live = selected.filter(is_live);
+
+    if (!live.length) return;
     const failed = selected.filter((email) => failed_id_set.has(email.id));
     const live_failed = failed.filter(is_live);
 
@@ -610,8 +626,8 @@ export function use_inbox_toolbar_actions({
     }
 
     const result = bulk_action_result(
-      selected.map((email) => email.id),
-      failed.map((email) => email.id),
+      live.map((email) => email.id),
+      live_failed.map((email) => email.id),
     );
 
     show_bulk_result_toast({
@@ -619,10 +635,10 @@ export function use_inbox_toolbar_actions({
       t,
       success_message: new_state
         ? t("common.conversations_marked_as_read_bulk", {
-            count: selected.length,
+            count: live.length,
           })
         : t("common.conversations_marked_as_unread_bulk", {
-            count: selected.length,
+            count: live.length,
           }),
       error_message: new_state
         ? t("common.failed_to_mark_as_read")
@@ -638,99 +654,14 @@ export function use_inbox_toolbar_actions({
     t,
   ]);
 
-  const handle_toolbar_mark_unread = useCallback(async (): Promise<void> => {
-    if (is_drafts_view || is_scheduled_view) return;
-    const selected = email_state.emails.filter((e) => e.is_selected);
-
-    if (selected.length === 0) return;
-    const unread_count_delta = conversation_read_delta(
-      selected,
-      false,
-      preferences.conversation_grouping,
-    );
-
-    for (const email of selected) {
-      update_email(email.id, { is_read: false });
-      emit_mail_item_updated({ id: email.id, is_read: false });
-    }
-    if (unread_count_delta !== 0) {
-      adjust_stats_unread(unread_count_delta);
-    }
-    const total = selected.length;
-
-    if (total > 5) {
-      show_action_toast({
-        message: t("common.processing_count", { completed: 0, total }),
-        action_type: "progress",
-        email_ids: selected.map((e) => e.id),
-        progress: { completed: 0, total },
-      });
-    }
-
-    const read_ids = Array.from(
-      new Set(
-        selected.flatMap((email) => [email.id, ...expand_email_ids(email)]),
-      ),
-    );
-    const read_ticket = begin_read_change(read_ids);
-    const is_live = (email: InboxEmail): boolean =>
-      is_read_ticket_current(email.id, read_ticket);
-    const failed_id_set = await run_bulk_metadata_update(
-      selected,
-      { is_read: false },
-      t,
-    );
-    const failed = selected.filter((email) => failed_id_set.has(email.id));
-    const live_failed = failed.filter(is_live);
-
-    if (live_failed.length > 0) {
-      for (const email of live_failed) {
-        update_email(email.id, { is_read: email.is_read });
-        emit_mail_item_updated({ id: email.id, is_read: email.is_read });
-      }
-      const failed_delta = conversation_read_delta(
-        live_failed,
-        false,
-        preferences.conversation_grouping,
-      );
-
-      if (failed_delta !== 0) {
-        adjust_stats_unread(-failed_delta);
-      }
-    }
-
-    const succeeded_unread_ids = Array.from(
-      new Set(
-        selected
-          .filter((email) => !failed_id_set.has(email.id) && is_live(email))
-          .flatMap(expand_email_ids),
-      ),
-    );
-
-    if (succeeded_unread_ids.length > 0) {
-      set_ids_read(succeeded_unread_ids, false);
-    }
-
-    show_bulk_result_toast({
-      result: bulk_action_result(
-        selected.map((email) => email.id),
-        failed.map((email) => email.id),
-      ),
-      t,
-      success_message: t("common.conversations_marked_as_unread_bulk", {
-        count: selected.length,
-      }),
-      error_message: t("common.failed_to_mark_as_unread"),
-      action_type: "read",
-    });
-  }, [
-    email_state.emails,
-    update_email,
-    is_drafts_view,
-    is_scheduled_view,
-    preferences.conversation_grouping,
-    t,
-  ]);
+  const handle_toolbar_mark_read = useCallback(
+    () => change_selected_read(true),
+    [change_selected_read],
+  );
+  const handle_toolbar_mark_unread = useCallback(
+    () => change_selected_read(false),
+    [change_selected_read],
+  );
 
   const handle_toolbar_toggle_star = useCallback(async (): Promise<void> => {
     if (is_drafts_view || is_scheduled_view) return;

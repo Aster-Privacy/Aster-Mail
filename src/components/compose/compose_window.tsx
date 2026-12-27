@@ -552,7 +552,7 @@ export function ComposeWindow({
                       on_select={compose.set_selected_sender}
                       on_select_typed={compose.select_typed_sender}
                       on_set_ghost_expiry={
-                        compose.ghost_mode.set_ghost_expiry_days
+                        compose.ghost_mode.set_new_ghost_expiry_days
                       }
                       on_set_preferred={compose.set_preferred_sender}
                       options={compose.sender_options}

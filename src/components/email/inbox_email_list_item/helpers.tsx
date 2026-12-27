@@ -89,7 +89,7 @@ export const MAIL_ROW_LAYOUT = {
     "flex items-center gap-1.5 min-w-0 sm:w-44 sm:shrink-0 sm:max-w-[45%] overflow-hidden pe-px",
   subject: "flex-1 min-w-0 overflow-hidden flex items-center gap-1.5",
   mobile_date: "text-xs tabular-nums whitespace-nowrap sm:hidden shrink-0",
-  meta: "hidden sm:flex items-center gap-2 flex-shrink-0 ms-auto",
+  meta: "mail_row_meta hidden sm:flex items-center gap-2 flex-shrink-0 ms-auto",
 } as const;
 
 export const FORWARDED_VIA_LABEL_CLASS = "min-w-0 shrink-[1000] truncate";
@@ -194,7 +194,11 @@ export function RowActions({
   const label = t("common.more");
 
   return (
-    <div data-press-skip className="contents" data-testid="row-hover-actions">
+    <div
+      data-press-skip
+      className="mail_row_action_slot contents"
+      data-testid="row-hover-actions"
+    >
       <div className="mail_row_actions absolute top-0 bottom-px end-0 z-10 hidden items-center gap-1 ps-3 pe-3 sm:pe-4 group-[:hover:not([data-menu-used])]:flex group-[:has(:focus-visible):not([data-menu-used])]:flex @max-[600px]/mail-list:hidden!">
         {children}
         {trailing}

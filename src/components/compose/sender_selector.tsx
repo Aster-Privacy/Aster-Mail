@@ -40,7 +40,6 @@ import {
 } from "@/components/icons/theme_icons";
 
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
-import { ChevronUpDownIcon } from "@heroicons/react/16/solid";
 
 import { Badge } from "@aster/ui";
 
@@ -54,6 +53,13 @@ import { is_composing } from "@/utils/ime";
 import { format_number } from "@/lib/utils";
 import { fold_search_text } from "@/utils/search_fold";
 import { ButtonSpinner } from "@/components/ui/spinner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
   typed_catch_all_domains,
@@ -204,10 +210,12 @@ function render_option(
   on_toggle_preferred: ((id: string) => void) | null,
   t: (key: TranslationKey, params?: Record<string, string | number>) => string,
 ) {
-  const pin_enabled =
-    !!on_toggle_preferred && option.type !== "ghost" && !option.is_catch_all;
-
   const disabled = option.sending_disabled === true;
+  const pin_enabled =
+    !!on_toggle_preferred &&
+    option.type !== "ghost" &&
+    !option.is_catch_all &&
+    (!disabled || is_preferred);
 
   return (
     <div
@@ -222,7 +230,7 @@ function render_option(
       <button
         data-row-primary
         aria-disabled={disabled || undefined}
-        className="aster_menu_row_main gap-2.5 ps-2.5 pe-2 py-2"
+        className="aster_menu_row_main aster_row_stretch gap-2.5 ps-2.5 pe-2 py-2"
         type="button"
         onClick={on_click}
       >
@@ -249,12 +257,6 @@ function render_option(
             </span>
           )}
         </span>
-        {is_selected && (
-          <CheckCircleIcon
-            aria-hidden="true"
-            className="h-[18px] w-[18px] flex-shrink-0 text-[var(--accent-blue)]"
-          />
-        )}
       </button>
       {pin_enabled && (
         <button
@@ -264,7 +266,7 @@ function render_option(
               : t("common.pin_preferred_sender")
           }
           aria-pressed={is_preferred}
-          className="aster_menu_row_action size-8"
+          className="aster_menu_row_action relative size-8"
           data-on={is_preferred || undefined}
           title={
             is_preferred
@@ -282,6 +284,15 @@ function render_option(
             filled={is_preferred}
           />
         </button>
+      )}
+      {is_selected && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none me-0.5 flex size-8 shrink-0 items-center justify-center"
+          data-sender-check
+        >
+          <CheckCircleIcon className="size-[18px] text-[var(--accent-blue)]" />
+        </span>
       )}
     </div>
   );
@@ -314,6 +325,7 @@ export function SenderSelector({
   const [active_index, set_active_index] = useState(-1);
   const dropdown_ref = useRef<HTMLDivElement>(null);
   const panel_ref = useRef<HTMLDivElement>(null);
+  const expiry_menu_ref = useRef<HTMLDivElement>(null);
   const search_input_ref = useRef<HTMLInputElement>(null);
   const panel_id = useId();
   const [panel_style, set_panel_style] = useState<CSSProperties>({
@@ -437,7 +449,7 @@ export function SenderSelector({
       const inside_anchor = dropdown_ref.current?.contains(target);
       const inside_panel = panel_ref.current?.contains(target);
 
-      if (!inside_anchor && !inside_panel) {
+      if (!inside_anchor && !inside_panel && !expiry_menu_ref.current?.contains(target)) {
         set_is_open(false);
       }
     }
@@ -783,8 +795,9 @@ export function SenderSelector({
                           {t("common.sender_group_ghost")}
                         </div>
                       )}
+                      <div className="aster_menu_row w-full pe-2.5">
                       <button
-                        className="w-full px-2.5 py-2 flex items-center gap-2 text-start rounded-[var(--aster-radius-item)] transition-colors hover:bg-[var(--aster-floating-hover)] disabled:opacity-50"
+                        className="aster_menu_row_main gap-2 ps-2.5 pe-2 py-2 disabled:opacity-50"
                         disabled={is_creating_ghost}
                         type="button"
                         onClick={() => {
@@ -811,33 +824,36 @@ export function SenderSelector({
                             })}
                           </p>
                         </div>
-                        {on_set_ghost_expiry && (
-                          <span className="relative flex-shrink-0">
-                            <select
-                              aria-label={t("common.hide_real_address_expiry", {
-                                days: ghost_expiry_days,
-                              })}
-                              className="h-7 cursor-pointer appearance-none rounded-full border-0 bg-[var(--aster-field-bg)] pl-3 pr-7 text-xs font-medium text-txt-secondary outline-none transition-colors hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
-                              value={ghost_expiry_days}
-                              onChange={(e) => {
-                                e.stopPropagation();
-                                on_set_ghost_expiry(Number(e.target.value));
-                              }}
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              {GHOST_EXPIRY_OPTIONS.map((days) => (
-                                <option key={days} value={days}>
-                                  {`${format_number(days)}${t("common.time_days_short")}`}
-                                </option>
-                              ))}
-                            </select>
-                            <ChevronUpDownIcon
-                              aria-hidden="true"
-                              className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-txt-muted"
-                            />
-                          </span>
-                        )}
                       </button>
+                      {on_set_ghost_expiry && (
+                        <Select
+                          disabled={is_creating_ghost}
+                          value={String(ghost_expiry_days)}
+                          onValueChange={(value) => on_set_ghost_expiry(Number(value))}
+                        >
+                          <SelectTrigger
+                            aria-label={t("common.hide_real_address_expiry", {
+                              days: ghost_expiry_days,
+                            })}
+                            className="h-7 w-auto shrink-0 gap-2 px-3 text-xs"
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent
+                            ref={expiry_menu_ref}
+                            align="end"
+                            className="min-w-24"
+                            onEscapeKeyDown={(event) => event.stopPropagation()}
+                          >
+                            {GHOST_EXPIRY_OPTIONS.map((days) => (
+                              <SelectItem key={days} value={String(days)}>
+                                {`${format_number(days)}${t("common.time_days_short")}`}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                      </div>
                       {ghost_error && (
                         <div className="px-3 py-1.5">
                           <p className="text-xs text-red-700 dark:text-red-400">
