@@ -37,7 +37,7 @@ vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: pt_t, language: "pt" }),
 }));
 vi.mock("@/hooks/use_date_format", () => ({
-  use_date_format: () => ({ format_full_datetime: () => "hoje" }),
+  use_date_format: () => ({ format_exact_datetime: () => "hoje" }),
 }));
 vi.mock("@/components/common/encryption_info_dropdown", () => ({
   EncryptionInfoDropdown: () => null,
@@ -103,7 +103,6 @@ function render_desktop(msg: never) {
 function render_mobile(msg: never) {
   mount(
     <MobileMessageDetailsSheet
-      format_detail={() => "hoje"}
       message={msg}
       on_close={() => {}}
       t={pt_t as never}

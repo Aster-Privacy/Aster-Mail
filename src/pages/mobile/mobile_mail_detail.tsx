@@ -641,7 +641,6 @@ function MobileMailDetail() {
       />
 
       <MobileMessageDetailsSheet
-        format_detail={format_email_detail}
         message={details_message}
         on_close={() => set_details_message(null)}
         size_bytes={detail.mail_item?.metadata?.size_bytes}

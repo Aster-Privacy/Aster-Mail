@@ -33,7 +33,7 @@ vi.mock("@/lib/i18n/context", () => ({
   }),
 }));
 vi.mock("@/hooks/use_date_format", () => ({
-  use_date_format: () => ({ format_full_datetime: () => "today" }),
+  use_date_format: () => ({ format_exact_datetime: () => "today" }),
 }));
 vi.mock("@/components/common/encryption_info_dropdown", () => ({
   EncryptionInfoDropdown: () => null,

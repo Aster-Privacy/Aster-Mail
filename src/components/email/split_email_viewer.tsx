@@ -532,7 +532,6 @@ export function SplitEmailViewer({
             dropdown_align="start"
             email={email}
             folders={folders}
-            hide_class="hidden @lg:flex"
             icon_size="w-5 h-5"
             is_archive_loading={viewer.is_archive_loading}
             is_archived={email.is_archived === true}
@@ -591,7 +590,7 @@ export function SplitEmailViewer({
           <div className="flex items-center gap-1 flex-shrink-0"></div>
         )}
 
-        <div className="flex-1" />
+        <div data-toolbar-space className="flex-1" />
 
         {on_expand && (
           <Tooltip tip={t("mail.open_full_view")}>

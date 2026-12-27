@@ -5543,7 +5543,7 @@ html:root .special_offer_pill:hover:not(:disabled) {
 
 .aster_tip_portal {
   max-width: min(320px, calc(100vw - 24px));
-  white-space: normal;
+  white-space: pre-line;
   overflow-wrap: break-word;
   text-wrap: pretty;
   text-align: center;
@@ -8091,6 +8091,22 @@ svg[data-slot="icon"][stroke-width="1.5"]:is(.h-4, .w-4, .h-3\.5, .w-3\.5) {
 
 .mail_label_chip > .truncate {
   color: color-mix(in srgb, currentColor 32%, var(--text-primary));
+}
+
+.mail_code_chip {
+  color: var(--text-secondary);
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+  cursor: pointer;
+}
+
+.mail_code_chip:hover {
+  box-shadow: inset 0 0 0 999px
+    color-mix(in srgb, var(--text-primary) 10%, transparent);
+}
+
+.mail_code_chip:focus-visible {
+  outline: 2px solid var(--accent-color, #3b82f6);
+  outline-offset: 1px;
 }
 
 .mail_label_open {

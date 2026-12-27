@@ -35,7 +35,10 @@ import { MessageDetailsModal } from "@/components/email/message_details_modal";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { SenderIdentityMark } from "@/components/email/banners/sender_identity_notice";
-import { MessageHeaderDate } from "@/components/email/message_header_date";
+import {
+  MessageHeaderDate,
+  message_date_details,
+} from "@/components/email/message_header_date";
 import {
   MESSAGE_HEADER_AVATAR_CLASS,
   MESSAGE_HEADER_NAME_CLASS,
@@ -61,6 +64,7 @@ export function render_collapsed_thread_message(
     set_show_details_modal,
     collapsed_preview,
     is_ghost_sender,
+    is_own_message,
     show_sender_name,
     show_sender_email,
     sender_trust,
@@ -134,6 +138,11 @@ export function render_collapsed_thread_message(
             )}
             <MessageHeaderDate
               class_name="max-w-[45cqw]"
+              {...message_date_details(
+                message,
+                is_own_message,
+                show_sender_email,
+              )}
               timestamp={message.timestamp}
             />
           </span>

@@ -923,6 +923,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     is_system,
     is_ghost_sender,
     show_sender_name,
+    is_own_message,
     show_sender_email,
     sender_trust,
     received_on_address,
