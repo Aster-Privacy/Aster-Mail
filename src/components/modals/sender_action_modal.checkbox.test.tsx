@@ -47,7 +47,7 @@ vi.mock("@/components/ui/favicon_or_initial", () => ({
 vi.mock("@/services/bulk_mail_scan", () => ({
   DECRYPT_YIELD_CHUNK: 25,
   decrypt_items_metadata_for_action: async () => {},
-  scan_received_items: async () => ({
+  scan_received_items: vi.fn(async () => ({
     failed: false,
     items: [
       {
@@ -65,7 +65,7 @@ vi.mock("@/services/bulk_mail_scan", () => ({
         envelope_nonce: "",
       },
     ],
-  }),
+  })),
 }));
 
 vi.mock("@/components/email/shared/decrypt_envelope", () => ({
@@ -134,6 +134,25 @@ afterEach(() => {
 });
 
 describe("SenderActionModal checkboxes", () => {
+  it("clears previous senders and selections when the next scan is empty", async () => {
+    await render_modal();
+    click(checkbox("first@example.com"));
+    expect(checked_inputs()).toBe(1);
+
+    const { scan_received_items } = await import("@/services/bulk_mail_scan");
+
+    vi.mocked(scan_received_items).mockResolvedValueOnce({
+      items: [],
+      failed: false,
+      reached_cap: false,
+    });
+    auth.value = { vault: {} };
+    await render_modal();
+    expect(sender_rows()).toHaveLength(0);
+    expect(checked_inputs()).toBe(0);
+    expect(checkbox("common.select_all").disabled).toBe(true);
+  });
+
   it("selects a sender once when the checkbox square itself is clicked", async () => {
     await render_modal();
     const [row] = sender_rows();

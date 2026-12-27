@@ -35,6 +35,7 @@ interface HeadingUsageProps {
   show_upgrade_action?: boolean;
   slot_id?: string;
   active?: boolean;
+  pending?: boolean;
 }
 
 export function HeadingUsageSlot() {
@@ -55,6 +56,7 @@ export function HeadingUsage({
   show_upgrade_action = false,
   slot_id = HEADING_USAGE_SLOT_ID,
   active = true,
+  pending = false,
 }: HeadingUsageProps) {
   const { t } = use_i18n();
   const [slot, set_slot] = useState<HTMLElement | null>(null);
@@ -72,7 +74,7 @@ export function HeadingUsage({
     : approaching
       ? "#f59e0b"
       : "var(--accent-color)";
-  const label = t("settings.used_count", { current: used, max: limit });
+  const label = pending ? t("common.loading") : t("settings.used_count", { current: used, max: limit });
   const meter = (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <HeadingRingButton
@@ -80,7 +82,8 @@ export function HeadingUsage({
         icon={icon}
         label={label}
         percent={limit > 0 ? Math.min(100, (used / limit) * 100) : 0}
-        tip={tip}
+        tip={pending ? label : tip}
+        pending={pending}
         action={
           show_upgrade_action ? (
             <UpgradeBtn size="sm" onClick={on_upgrade}>
@@ -90,7 +93,7 @@ export function HeadingUsage({
         }
         on_click={on_upgrade}
       >
-        {used} / {limit}
+        {pending ? "?" : used} / {pending && !limit ? "?" : limit}
       </HeadingRingButton>
     </div>
   );

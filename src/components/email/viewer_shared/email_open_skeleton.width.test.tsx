@@ -126,6 +126,7 @@ describe("EmailOpenSkeleton column", () => {
       act(() => root.render(view(true)));
 
       expect(painted[0]).toBe(false);
+      expect(classes_of(column())).toContain("absolute");
     } finally {
       vi.useRealTimers();
     }

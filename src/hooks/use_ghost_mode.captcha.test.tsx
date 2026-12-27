@@ -29,6 +29,7 @@ declare global {
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const ghost_api = vi.hoisted(() => ({
+  extend_ghost_alias: vi.fn(),
   create_ghost_alias: vi.fn(async (..._args: unknown[]) => ({
     data: { success: true, id: "ghost-1" },
   })),
@@ -45,7 +46,7 @@ vi.mock("@/services/api/ghost_aliases", () => ({
   decrypt_ghost_alias: vi.fn(),
   list_ghost_aliases: vi.fn(async () => ({ data: { aliases: [] } })),
   decrypt_ghost_aliases: vi.fn(async () => []),
-  extend_ghost_alias: vi.fn(),
+  extend_ghost_alias: ghost_api.extend_ghost_alias,
   GHOST_DOMAIN: "ghost.test",
 }));
 
@@ -110,6 +111,32 @@ afterEach(async () => {
 });
 
 describe("ghost alias creation token", () => {
+  it("changes only the next creation duration when a sender already exists", async () => {
+    captcha.request_creation_token.mockResolvedValue("captcha-1");
+    act(() => latest!.set_new_ghost_expiry_days(90));
+    await act(async () => latest!.create_new_ghost());
+    await settle();
+    expect(ghost_api.create_ghost_alias.mock.calls[0][1]).toBe(90);
+    const sender = latest!.ghost_sender;
+
+    for (const days of [30, 7, 90, 30]) {
+      act(() => latest!.set_new_ghost_expiry_days(days));
+      expect(latest!.new_ghost_expiry_days).toBe(days);
+      expect(latest!.ghost_expiry_days).toBe(90);
+      expect(latest!.ghost_sender).toBe(sender);
+      expect(latest!.error).toBeNull();
+    }
+    expect(ghost_api.extend_ghost_alias).not.toHaveBeenCalled();
+    expect(ghost_api.create_ghost_alias).toHaveBeenCalledTimes(1);
+
+    await act(async () => latest!.create_new_ghost());
+    await settle();
+    expect(ghost_api.create_ghost_alias.mock.calls[1][1]).toBe(30);
+    expect(latest!.ghost_sender).not.toBe(sender);
+    expect(latest!.is_ghost_enabled).toBe(true);
+    expect(latest!.ghost_expiry_days).toBe(30);
+  });
+
   it("sends the verification token with a new ghost alias", async () => {
     captcha.request_creation_token.mockResolvedValue("captcha-1");
 

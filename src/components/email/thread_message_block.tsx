@@ -709,15 +709,15 @@ export function ThreadMessageBlock(
                               }}
                             />
                           ) : null}
-                          {is_current && (
-                            <CheckIcon className="me-0.5 h-3 w-3 flex-shrink-0" />
-                          )}
                           <MenuFolderIcon
                             aria-hidden="true"
                             className="w-4 h-4 flex-shrink-0 me-2"
                             style={{ color: folder.color || "#3b82f6" }}
                           />
                           <span className="truncate">{folder.name}</span>
+                          {is_current && (
+                            <CheckIcon className="ms-auto h-3 w-3 flex-shrink-0" />
+                          )}
                         </DropdownMenuItem>
                       );
                     })}

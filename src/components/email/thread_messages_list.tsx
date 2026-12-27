@@ -479,6 +479,7 @@ export const ThreadMessagesList = forwardRef<
     [applied_folders, bin_source, t],
   );
   const [hidden_group_revealed, set_hidden_group_revealed] = useState(false);
+  const manually_opened = useRef(new Set<string>());
   const [expanded_ids, set_expanded_ids] = useState<Set<string>>(() => {
     const initial = new Set<string>();
     const init_msgs = messages;
@@ -634,7 +635,7 @@ export const ThreadMessagesList = forwardRef<
 
   const prev_message_ids_key = useRef(message_ids_key);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (prev_message_ids_key.current === message_ids_key) return;
 
     const prev_ids = new Set(
@@ -657,27 +658,31 @@ export const ThreadMessagesList = forwardRef<
       set_hidden_group_revealed(true);
     }
 
+    const pinned = new Set(manually_opened.current);
+
     set_expanded_ids((prev) => {
       const next = new Set<string>();
-
-      prev.forEach((id) => {
-        if (current_ids.has(id)) next.add(id);
-      });
-
       const last = regular_messages[regular_messages.length - 1];
 
-      if (last && !prev_ids.has(last.id)) {
-        next.add(last.id);
+      if (last) next.add(last.id);
+      if (
+        default_expanded_id &&
+        current_ids.has(default_expanded_id) &&
+        (prev.has(default_expanded_id) || !prev_ids.has(default_expanded_id))
+      ) {
+        next.add(default_expanded_id);
       }
 
       for (let index = regular_messages.length - 1; index >= 0; index--) {
         if (next.size >= MAX_AUTO_EXPANDED_UNREAD) break;
         const msg = regular_messages[index];
-        if (!prev_ids.has(msg.id) && !msg.is_read) next.add(msg.id);
+        if (prev.has(msg.id) || (!prev_ids.has(msg.id) && !msg.is_read)) {
+          next.add(msg.id);
+        }
       }
 
-      if (next.size === 0 && last) {
-        next.add(last.id);
+      for (const id of pinned) {
+        if (prev.has(id) && current_ids.has(id)) next.add(id);
       }
 
       return next;
@@ -686,7 +691,13 @@ export const ThreadMessagesList = forwardRef<
     auto_read_ids.current = new Set(
       [...auto_read_ids.current].filter((id) => current_ids.has(id)),
     );
-  }, [message_ids_key, regular_messages, display_messages, main_email_id]);
+  }, [
+    message_ids_key,
+    regular_messages,
+    display_messages,
+    main_email_id,
+    default_expanded_id,
+  ]);
 
   const mark_as_read = useCallback(
     (msg: DecryptedThreadMessage, pending_ids?: Set<string>) => {
@@ -806,6 +817,9 @@ export const ThreadMessagesList = forwardRef<
       if (is_last && expanded_ids.has(msg.id)) return;
 
       const is_expanding = !expanded_ids.has(msg.id);
+
+      if (is_expanding) manually_opened.current.add(msg.id);
+      else manually_opened.current.delete(msg.id);
 
       set_expanded_ids((prev) => {
         const next = new Set(prev);
@@ -986,11 +1000,13 @@ export const ThreadMessagesList = forwardRef<
 
   const expand_all = useCallback(() => {
     set_hidden_group_revealed(true);
+    manually_opened.current = new Set(regular_messages.map((m) => m.id));
     set_expanded_ids(new Set(regular_messages.map((m) => m.id)));
   }, [regular_messages]);
 
   const collapse_all = useCallback(() => {
     release_scroll_space();
+    manually_opened.current.clear();
     set_hidden_group_revealed(false);
     if (regular_messages.length > 0) {
       set_expanded_ids(
@@ -1228,6 +1244,7 @@ export const ThreadMessagesList = forwardRef<
   useEffect(() => {
     if (!open_reply_anchor_id) return;
 
+    manually_opened.current.add(open_reply_anchor_id);
     set_expanded_ids((prev) =>
       prev.has(open_reply_anchor_id)
         ? prev
@@ -1391,7 +1408,12 @@ export const ThreadMessagesList = forwardRef<
     }
   });
 
-  if (pending_earlier_count > 0) {
+  const lone_pending_sibling =
+    regular_messages.length === 1 &&
+    pending_earlier_count === 1 &&
+    (thread_message_count ?? 1) <= 1;
+
+  if (pending_earlier_count > 0 && !lone_pending_sibling) {
     const is_desc = preferences.conversation_order === "desc";
     const kinds: ("message" | "group")[] =
       regular_messages.length > 1

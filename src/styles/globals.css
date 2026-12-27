@@ -3723,20 +3723,11 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
   );
 }
 
-.mail_row {
-  --mail_row_cover: var(
-    --bg-hover,
-    var(--bg-secondary, var(--bg-primary))
-  );
-}
-
-.mail_row.mail_row_selected {
-  --mail_row_cover: var(--mail_row_selected_bg);
-}
-
+.mail_row_meta,
+.mail_row_action_slot,
 .mail_row div.mail_row_actions,
 .mail_row button.mail_row_actions {
-  background-color: var(--mail_row_cover);
+  background-color: inherit;
 }
 
 button.mail_row_actions:hover {
@@ -3816,6 +3807,21 @@ button.mail_row_actions:hover {
 .mail_row,
 .mail_date_group_header {
   background-clip: padding-box;
+}
+
+.mail_row.border-t-transparent,
+.mail_date_group_header.border-t-transparent {
+  background-clip: border-box;
+}
+
+.mail_row:is(.mail_row_selected, .bg-surf-hover, :hover),
+[data-row-email-id]:has(> .mail_row:is(.mail_row_selected, .bg-surf-hover, :hover))
+  + [data-row-email-id] > .mail_row {
+  --mail_row_divider: color-mix(
+    in srgb,
+    var(--accent-color, #3b82f6) 18%,
+    var(--border-secondary)
+  );
 }
 
 .mail_row:not(.border-t-transparent) {
@@ -6229,14 +6235,6 @@ html[data-input-modality="keyboard"] .search_result_row:has(:focus-visible) {
   color: var(--text-primary) !important;
 }
 
-@layer utilities {
-  [data-onboarding="compose-button"][data-rail-tip] {
-    width: 3rem !important;
-    min-width: 3rem !important;
-    height: 3rem !important;
-  }
-}
-
 .guard_tree {
   --guard_tree_line: color-mix(in srgb, var(--text-tertiary) 85%, transparent);
   --guard_tree_indent: 34px;
@@ -7033,8 +7031,31 @@ html:root
   transition: none;
 }
 
+aside[data-sidebar-root][data-collapsed="true"] {
+  width: 64px;
+  min-width: 64px;
+  max-width: 64px;
+}
+
+aside[data-sidebar-root] [data-sidebar-compose],
+aside[data-sidebar-root] [data-sidebar-footer] > .px-3 {
+  padding-inline: 12px;
+}
+
 aside[data-sidebar-root] [data-sidebar-list] > div {
   padding-inline: 12px;
+  overflow-x: hidden;
+}
+
+/* Keep the scrollbar in the end gutter, outside the 40px controls. */
+aside[data-sidebar-root][data-collapsed="true"] [data-sidebar-list] > div {
+  padding-inline-end: 0;
+  padding-bottom: 0;
+  mask-image: none;
+}
+
+aside[data-sidebar-root][data-collapsed="true"] [data-sidebar-list] > div > .relative {
+  width: 40px;
 }
 
 aside[data-sidebar-root][data-collapsed] button.sidebar-nav-btn {
@@ -7061,6 +7082,8 @@ aside[data-sidebar-root][data-collapsed="true"] button.sidebar-nav-btn {
 [data-sidebar-root] .sidebar-nav-btn > svg:not([data-folder-muted]) {
   width: 16px;
   height: 16px;
+  margin-inline: 1px;
+  flex-shrink: 0;
 }
 
 [data-sidebar-root] .sidebar-nav-btn > img:first-child {
@@ -7140,7 +7163,12 @@ aside[data-sidebar-root][data-collapsed]
 }
 
 [data-sidebar-root][data-collapsed="true"] [data-sidebar-compose] > button {
-  justify-content: flex-start;
+  min-width: 0;
+  padding-inline: 0;
+}
+
+[data-sidebar-root][data-collapsed="true"] [data-sidebar-compose] > button > span {
+  display: none;
 }
 
 [data-sidebar-root] :is(.sidebar_footer_row, [data-sidebar-compose] > button) > svg {
@@ -7149,16 +7177,12 @@ aside[data-sidebar-root][data-collapsed]
   flex-shrink: 0;
 }
 
-[data-sidebar-root][data-collapsed="true"]
-  :is(.sidebar_footer_row, [data-sidebar-compose] > button)
-  > span {
+[data-sidebar-root][data-collapsed="true"] .sidebar_footer_row > span {
   visibility: hidden;
 }
 
-[data-sidebar-root][data-collapsed="true"] [data-sidebar-storage] {
-  visibility: hidden;
-  white-space: nowrap;
-  overflow: hidden;
+aside[data-sidebar-root][data-collapsed="true"] [data-sidebar-storage] {
+  display: none;
 }
 
 [data-sidebar-root] .sidebar-nav-btn > svg[data-folder-muted] {
@@ -7259,6 +7283,10 @@ aside[data-sidebar-root][data-collapsed]
   height: 12px;
   pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--sidebar-bg));
+}
+
+aside[data-sidebar-root][data-collapsed="true"] [data-sidebar-footer]::before {
+  content: none;
 }
 
 [data-sidebar-root] .sidebar_footer {

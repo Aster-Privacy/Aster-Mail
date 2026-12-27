@@ -47,7 +47,7 @@ afterEach(() => {
   container = null;
 });
 
-function render_panel() {
+function render_panel(standalone = false, set_filters = vi.fn()) {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -57,7 +57,8 @@ function render_panel() {
         show_filters
         filters={default_filter_state()}
         on_submit={() => {}}
-        set_filters={() => {}}
+        set_filters={set_filters}
+        standalone={standalone}
       />,
     );
   });
@@ -72,6 +73,40 @@ function placeholder_beside(label: string): string | null {
 }
 
 describe("SearchModalFilterPanel text fields", () => {
+  it.each([true, false])(
+    "keeps each checkbox beside its own clickable label (standalone %s)",
+    (standalone) => {
+      const set_filters = vi.fn();
+
+      render_panel(standalone, set_filters);
+      const fields = [
+        ["mail.has_attachments", "has_attachments", true],
+        ["mail.search_message_content", "search_content", false],
+      ] as const;
+
+      for (const [text, field, next] of fields) {
+        const label = [...document.querySelectorAll("label")].find(
+          (el) => el.textContent === text,
+        )!;
+        const input = label.control as HTMLInputElement;
+
+        expect(input?.type).toBe("checkbox");
+        expect(label.parentElement?.classList.contains("gap-2")).toBe(true);
+        expect(label.parentElement?.classList.contains("justify-between")).toBe(false);
+        expect(label.parentElement?.querySelector("input")).toBe(input);
+        act(() => label.click());
+        expect(set_filters).toHaveBeenCalledTimes(1);
+        const before = default_filter_state();
+
+        expect(set_filters.mock.calls[0][0](before)).toEqual({
+          ...before,
+          [field]: next,
+        });
+        set_filters.mockClear();
+      }
+    },
+  );
+
   it("says what to type in every text field of the Message section", () => {
     render_panel();
 

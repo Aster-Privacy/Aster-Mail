@@ -201,7 +201,7 @@ export function ReplyModal({
               on_toggle_pgp={modal.toggle_pgp}
               pgp_override={modal.pgp_override}
               ghost_error={modal.ghost_mode.error}
-              ghost_expiry_days={modal.ghost_mode.ghost_expiry_days}
+              ghost_expiry_days={modal.ghost_mode.new_ghost_expiry_days}
               ghost_locked={
                 modal.ghost_mode.is_thread_locked &&
                 modal.ghost_mode.is_ghost_enabled
@@ -215,12 +215,12 @@ export function ReplyModal({
               on_create_ghost={
                 modal.ghost_mode.is_thread_locked
                   ? undefined
-                  : modal.ghost_mode.toggle_ghost_mode
+                  : modal.ghost_mode.create_new_ghost
               }
               on_set_ghost_expiry={
                 modal.ghost_mode.is_thread_locked
                   ? undefined
-                  : modal.ghost_mode.set_ghost_expiry_days
+                  : modal.ghost_mode.set_new_ghost_expiry_days
               }
               on_set_preferred={modal.handle_set_preferred}
               subject={build_reply_subject_controls(

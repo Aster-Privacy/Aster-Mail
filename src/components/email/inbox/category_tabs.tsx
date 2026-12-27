@@ -256,7 +256,7 @@ export function CategoryTabs({
             onDrop={drop_enabled ? (e) => handle_drop(e, key) : undefined}
             onMouseDown={(e) => e.preventDefault()}
           >
-            <span className="flex min-w-0 flex-1 items-center gap-2">
+            <span className="flex min-w-0 flex-1 items-center gap-2 @max-[480px]/cats:justify-center">
               <TabIcon
                 className={`h-4 w-4 shrink-0 ${
                   is_active ? "text-brand" : "text-txt-muted"
@@ -296,7 +296,7 @@ export function CategoryTabs({
             </span>
 
             {is_active && (
-              <span className="pointer-events-none absolute inset-x-0 -bottom-px h-[3px] rounded-t-full bg-brand" />
+              <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] rounded-t-full bg-brand" />
             )}
           </button>
         );

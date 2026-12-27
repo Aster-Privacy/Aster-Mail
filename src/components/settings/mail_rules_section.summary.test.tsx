@@ -124,7 +124,7 @@ vi.mock("@/components/ui/dropdown_menu", () => {
 
 vi.mock("@/hooks/use_plan_limits", () => ({
   use_plan_limits: () => ({
-    limits: { limits: { max_custom_filters: { limit: store.limit, used: 0 } } },
+    limits: { limits: { max_custom_filters: { limit: store.limit, current: 3 } } },
     is_loading: false,
   }),
 }));
@@ -259,6 +259,13 @@ async function flush() {
 }
 
 describe("MailRulesSection", () => {
+  it("shows the account count while the rules list loads", () => {
+    store.limit = 5;
+    store.state = { rules: [], loading: true, loaded: false, runs: {} };
+    act(() => root.render(<MailRulesSection />));
+    expect(container.querySelector("[data-percent]")?.textContent).toContain("3 / 5");
+  });
+
   beforeEach(() => {
     Object.values(mocks).forEach((m) => m.mockClear());
     store.limit = -1;

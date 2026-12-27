@@ -60,6 +60,7 @@ const hook_state = vi.hoisted(() => ({
   domains_loading: true,
   domains_load_failed: false,
   max_domains: 5,
+  domain_usage: { current: 2, limit: 5 },
 }));
 
 vi.mock("@/components/settings/hooks/use_aliases", () => ({
@@ -161,6 +162,7 @@ describe("domains section loading state", () => {
       );
     });
 
+    expect(container.querySelector("[data-percent]")?.textContent).toContain("2 / 5");
     expect(loading_boxes()).toHaveLength(1);
     expect(loading_boxes()[0].getAttribute("aria-busy")).toBe("true");
     expect(container.querySelector(".aster_island_empty")).toBeNull();

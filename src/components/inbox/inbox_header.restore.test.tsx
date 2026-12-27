@@ -141,3 +141,33 @@ describe("InboxHeader restore button", () => {
     expect(restore_tip()).toBe("mail.restore");
   });
 });
+
+describe("InboxHeader read toggle", () => {
+  it("alternates the action, accessible name and tooltip without losing selection", () => {
+    const read = vi.fn();
+    const unread = vi.fn();
+
+    for (const is_read of [false, true, false, true]) {
+      act(() => root.render(
+        <InboxHeader
+          some_selected
+          on_mark_read={read}
+          on_mark_unread={unread}
+          on_settings_click={() => {}}
+          selected_count={1}
+          selection_is_read={is_read}
+          view_title="Inbox"
+        />,
+      ));
+      const action = is_read ? "mail.mark_as_unread" : "mail.mark_as_read";
+      const button = host.querySelector<HTMLButtonElement>(
+        `[data-tip="${action}"] button[aria-label="${action}"]`,
+      );
+
+      expect(button).toBeTruthy();
+      act(() => button!.click());
+    }
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(unread).toHaveBeenCalledTimes(2);
+  });
+});

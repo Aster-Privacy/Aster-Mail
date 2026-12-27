@@ -24,6 +24,7 @@ import type {
 } from "@/components/search/search_modal_types";
 import type { TranslationKey } from "@/lib/i18n/types";
 
+import { useId } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MagnifyingGlassIcon, PaperClipIcon } from "@heroicons/react/24/solid";
 import { Checkbox, Input } from "@aster/ui";
@@ -281,32 +282,21 @@ export function SearchModalFilterPanel({
                   </SelectContent>
                 </Select>
               </FieldRow>
-              <label className="flex items-center justify-between gap-2 min-h-10 cursor-pointer select-none">
-                <span className="flex items-center gap-1.5 text-[13px] text-txt-secondary">
-                  <PaperClipIcon className="w-4 h-4" />
-                  {t("mail.has_attachments")}
-                </span>
-                <Checkbox
-                  checked={filters.has_attachments === true}
-                  onChange={() =>
-                    update(
-                      "has_attachments",
-                      filters.has_attachments ? undefined : true,
-                    )
-                  }
-                />
-              </label>
-              <label className="flex items-center justify-between gap-2 min-h-10 cursor-pointer select-none">
-                <span className="text-[13px] text-txt-secondary">
-                  {t("mail.search_message_content")}
-                </span>
-                <Checkbox
-                  checked={filters.search_content}
-                  onChange={() =>
-                    update("search_content", !filters.search_content)
-                  }
-                />
-              </label>
+              <FilterCheckbox
+                checked={filters.has_attachments === true}
+                on_change={() =>
+                  update("has_attachments", filters.has_attachments ? undefined : true)
+                }
+              >
+                <PaperClipIcon className="size-4 shrink-0" />
+                {t("mail.has_attachments")}
+              </FilterCheckbox>
+              <FilterCheckbox
+                checked={filters.search_content}
+                on_change={() => update("search_content", !filters.search_content)}
+              >
+                {t("mail.search_message_content")}
+              </FilterCheckbox>
             </div>
 
             <div className="flex items-center justify-between shrink-0 gap-3 px-4 sm:px-6 py-3 border-t border-[var(--aster-island-divider,var(--aster-floating-divider,var(--border-secondary)))]">
@@ -333,6 +323,35 @@ export function SearchModalFilterPanel({
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+function FilterCheckbox({
+  checked,
+  on_change,
+  children,
+}: {
+  checked: boolean;
+  on_change: () => void;
+  children: React.ReactNode;
+}) {
+  const id = useId();
+
+  return (
+    <div className="flex min-w-0 items-center gap-2">
+      <Checkbox
+        checked={checked}
+        className="min-h-10 shrink-0"
+        id={id}
+        onChange={on_change}
+      />
+      <label
+        className="flex min-h-10 min-w-0 cursor-pointer select-none items-center gap-1.5 text-[13px] text-txt-secondary"
+        htmlFor={id}
+      >
+        {children}
+      </label>
+    </div>
   );
 }
 

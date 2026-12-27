@@ -53,6 +53,7 @@ import {
 import { HeadingUsage } from "@/components/settings/heading_usage";
 import { ALIAS_USAGE_HEADING_ID } from "@/components/settings/aliases/alias_usage_meter";
 import { use_i18n } from "@/lib/i18n/context";
+import { begin_ghost_snapshot, get_cached_ghost_aliases } from "@/hooks/use_sidebar_aliases";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
@@ -79,15 +80,14 @@ function is_at_max_extension(alias: DecryptedGhostAlias): boolean {
   return current_expires >= max_expires - 60_000;
 }
 
-let cached_ghost_aliases: DecryptedGhostAlias[] | null = null;
-
 export function GhostAliasesSection({
   usage_active = true,
 }: {
   usage_active?: boolean;
 }) {
   const { t } = use_i18n();
-  const { limits } = use_plan_limits();
+  const { limits, is_loading: limits_loading } = use_plan_limits();
+  const cached_ghost_aliases = get_cached_ghost_aliases();
   const can_expire_instantly = useMemo(
     () =>
       !limits || (limits.limits[INSTANT_ALIAS_DELETE_KEY]?.limit ?? 0) !== 0,
@@ -117,14 +117,15 @@ export function GhostAliasesSection({
   const load_aliases = useCallback(async () => {
     if (!loaded_once_ref.current) set_loading(true);
     set_load_error(false);
+    const save = begin_ghost_snapshot();
     try {
       const response = await list_ghost_aliases();
 
       if (response.data?.aliases) {
         const decrypted = await decrypt_ghost_aliases(response.data.aliases);
 
+        if (!save(decrypted)) return;
         decrypted.forEach((a) => register_ghost_email(a.full_address));
-        cached_ghost_aliases = decrypted;
         set_aliases(decrypted);
       } else {
         set_load_error(true);
@@ -286,7 +287,7 @@ export function GhostAliasesSection({
 
   return (
     <div>
-      {ghost_limit && !loading && (
+      {(ghost_limit || (!limits && limits_loading)) && (
         <HeadingUsage
           active={usage_active}
           icon={
@@ -295,14 +296,15 @@ export function GhostAliasesSection({
               strokeWidth={2.2}
             />
           }
-          limit={ghost_limit.limit}
+          limit={ghost_limit?.limit ?? 0}
+          pending={loading || !ghost_limit || (load_error && !cached_ghost_aliases)}
           on_upgrade={() =>
             show_plan_limit_upgrade({ resource: "ghost aliases" })
           }
           slot_id={ALIAS_USAGE_HEADING_ID}
           tip={t("settings.ghost_aliases_usage_tip", {
             current: ghost_used,
-            max: ghost_limit.limit,
+            max: ghost_limit?.limit ?? 0,
           })}
           used={ghost_used}
         />

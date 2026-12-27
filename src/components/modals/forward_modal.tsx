@@ -161,15 +161,19 @@ export function ForwardModal({
               lock_scope={modal.lock_scope}
               email_subject={modal.email_subject}
               ghost_error={modal.ghost_mode.error}
-              ghost_expiry_days={modal.ghost_mode.ghost_expiry_days}
+              ghost_expiry_days={modal.ghost_mode.new_ghost_expiry_days}
               handle_close={modal.handle_close}
               handle_drag_start={modal.handle_drag_start}
               inputs={modal.inputs}
               is_creating_ghost={modal.ghost_mode.is_creating}
               is_expanded={modal.is_expanded}
               is_minimized={modal.is_minimized}
-              on_create_ghost={modal.ghost_mode.toggle_ghost_mode}
-              on_set_ghost_expiry={modal.ghost_mode.set_ghost_expiry_days}
+              on_create_ghost={
+                modal.ghost_mode.is_thread_locked
+                  ? undefined
+                  : modal.ghost_mode.create_new_ghost
+              }
+              on_set_ghost_expiry={modal.ghost_mode.set_new_ghost_expiry_days}
               on_set_preferred={modal.handle_set_preferred}
               preferred_id={modal.preferred_sender_id}
               recipients={modal.recipients}

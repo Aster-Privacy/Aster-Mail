@@ -34,13 +34,16 @@ vi.mock("@/components/email/thread_message_block", () => ({
     message,
     island_ref,
     is_expanded,
+    on_toggle,
   }: {
     message: DecryptedThreadMessage;
     island_ref?: Ref<HTMLDivElement>;
     is_expanded?: boolean;
+    on_toggle: () => void;
   }) =>
     createElement("div", {
       ref: island_ref,
+      onClick: on_toggle,
       "data-row": message.id,
       "data-expanded": String(!!is_expanded),
     }),
@@ -321,6 +324,17 @@ describe("thread list when the rest of the thread arrives", () => {
     expect(content.style.minHeight).toBe(`${scroller.scrollTop + 200}px`);
   });
 
+  it("keeps a lone message in place when a pending sibling never arrives", () => {
+    make_unscrollable();
+    const opened = message(0);
+
+    render_list([opened], opened.id, 1);
+    const before = top_of(opened.id);
+
+    render_list([opened], opened.id);
+    expect(top_of(opened.id)).toBe(before);
+  });
+
   it("leaves the subject in view when a lone message opens", async () => {
     const opened = message(0);
 
@@ -483,6 +497,35 @@ describe("thread list folding", () => {
     render_list(thread.slice(5), thread[7].id);
     render_list(thread, thread[7].id);
     expect(expanded_rows()).toEqual(["m6", "m7"]);
+  });
+
+  it("replaces each temporary newest row as messages arrive", () => {
+    const thread = Array.from({ length: 7 }, (_, i) => message(i));
+
+    for (let end = 2; end <= thread.length; end++) {
+      render_list(thread.slice(0, end), thread[0].id);
+      expect(expanded_rows()).toEqual(["m0", `m${end - 1}`]);
+    }
+  });
+
+  it("prefers the newest unread reply when older replies arrived first", () => {
+    const thread = Array.from({ length: 5 }, (_, i) => ({
+      ...message(i),
+      is_read: false,
+    }));
+
+    render_list([thread[0], thread[4]], thread[4].id);
+    render_list(thread, thread[4].id);
+    expect(expanded_rows()).toEqual(["m3", "m4"]);
+  });
+
+  it("keeps a manually opened row when a newer reply arrives", () => {
+    const thread = Array.from({ length: 5 }, (_, i) => message(i));
+
+    render_list(thread.slice(0, 4), thread[0].id);
+    act(() => host.querySelector<HTMLElement>('[data-row="m1"]')!.click());
+    render_list(thread, thread[0].id);
+    expect(expanded_rows()).toEqual(["m0", "m1", "m4"]);
   });
 
   it("keeps the selected older message open with the newest", () => {

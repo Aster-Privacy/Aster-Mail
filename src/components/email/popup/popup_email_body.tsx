@@ -43,7 +43,6 @@ import { invite_sender_proof } from "@/components/email/shared/sender_identity_c
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
 import { invite_attachment_hints } from "@/services/calendar/invite_detect";
 import { ThreadMessagesList } from "@/components/email/thread_message_block";
-import { get_latest_expanded_id } from "@/services/thread_service";
 import { use_preferences } from "@/contexts/preferences_context";
 import {
   FailedOpenPendingReplies,
@@ -374,7 +373,7 @@ export function PopupEmailBody({
               hide_counter
               bin_source={is_trashed ? "trash" : is_spam ? "spam" : undefined}
               current_user_email={current_user_email}
-              default_expanded_id={get_latest_expanded_id(thread_messages)}
+              default_expanded_id={email.id}
               existing_draft={existing_draft}
               external_content_mode={external_content_mode}
               force_all_dark_mode={preferences.force_dark_mode_emails}

@@ -606,17 +606,17 @@ function EmailContextMenuContentInner({
                       style={{ width: folder_option_indent(folder.depth) }}
                     />
                   ) : null}
-                  {(selection
-                    ? folder.is_assigned
-                    : current_folder_id === folder.id) && (
-                    <CheckIcon className="me-0.5 h-3 w-3 flex-shrink-0" />
-                  )}
                   <FolderIcon
                     aria-hidden="true"
                     className="me-2 h-4 w-4 flex-shrink-0"
                     style={{ color: folder.color || "#3b82f6" }}
                   />
                   <span className="truncate">{folder.name}</span>
+                  {(selection
+                    ? folder.is_assigned
+                    : current_folder_id === folder.id) && (
+                    <CheckIcon className="ms-auto h-3 w-3 flex-shrink-0" />
+                  )}
                 </ContextMenuItem>
               ))}
           </ContextMenuSubContent>
@@ -645,15 +645,15 @@ function EmailContextMenuContentInner({
                     style={{ width: tag_option_indent(tag.depth) }}
                   />
                 ) : null}
-                {tag.is_assigned && (
-                  <CheckIcon className="me-0.5 h-3 w-3 flex-shrink-0" />
-                )}
                 <LabelMenuIcon
                   icon={tag.icon}
                   color={tag.color}
                   className="me-2"
                 />
                 <span className="truncate">{tag.name}</span>
+                {tag.is_assigned && (
+                  <CheckIcon className="ms-auto h-3 w-3 flex-shrink-0" />
+                )}
               </ContextMenuItem>
             ))}
             {tags.length > 0 && <ContextMenuSeparator />}
@@ -683,13 +683,13 @@ function EmailContextMenuContentInner({
                   key={id}
                   onSelect={() => on_category_change(id as EmailCategory)}
                 >
-                  {!selection && displayed_category(email) === id && (
-                    <CheckIcon className="me-0.5 h-3 w-3 flex-shrink-0" />
-                  )}
-                  <Icon className="me-2 h-4 w-4" />
+                  <Icon className="me-2 h-4 w-4 flex-shrink-0" />
                   <span className="truncate">
                     {label_key ? t(label_key) : (name ?? id)}
                   </span>
+                  {!selection && displayed_category(email) === id && (
+                    <CheckIcon className="ms-auto h-3 w-3 flex-shrink-0" />
+                  )}
                 </ContextMenuItem>
               );
             })}

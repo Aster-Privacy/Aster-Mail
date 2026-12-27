@@ -145,7 +145,10 @@ export function ComposeToolbar({
       className="relative flex-shrink-0 border-t border-[var(--aster-floating-divider)]"
     >
       {show_format_bar && !compose.is_plain_text_mode && (
-        <FormatBar className="px-3 pt-1.5" compose={compose} />
+        <FormatBar
+          className="px-3 pt-1.5 [&_:focus-visible]:[outline-offset:-2px]"
+          compose={compose}
+        />
       )}
 
       <div
@@ -189,7 +192,7 @@ export function ComposeToolbar({
         {show_priority_tag && <PriorityTag compose={compose} />}
 
         <div
-          className="flex min-w-0 shrink-[100] items-center gap-1 ms-1 overflow-x-auto scrollbar-hide"
+          className="flex min-w-0 shrink-[100] items-center gap-1 ms-1 overflow-x-auto scrollbar-hide [&_:focus-visible]:[outline-offset:-2px]"
           data-testid="compose_toolbar_tools"
         >
           {!compose.is_plain_text_mode && (

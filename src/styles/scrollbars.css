@@ -66,6 +66,35 @@
   }
 }
 
+.mail_list_scrollbar {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  .mail_list_panel {
+    scrollbar-width: none;
+  }
+
+  .mail_list_panel::-webkit-scrollbar {
+    display: none;
+  }
+
+  html:not(.hide-scrollbars) .mail_list_scrollbar:not([hidden]) {
+    position: absolute;
+    inset-inline-end: 0;
+    bottom: 0;
+    z-index: 11;
+    display: block;
+    width: 12px;
+    overflow: hidden auto;
+    overflow-anchor: none;
+  }
+
+  .mail_list_panel:is(:hover, :focus-visible, [data-scrolling]) + .mail_list_scrollbar {
+    --aster_scroll_thumb: color-mix(in srgb, var(--text-primary) 26%, transparent);
+  }
+}
+
 @media (forced-colors: active) {
   ::-webkit-scrollbar-thumb {
     background-color: CanvasText;

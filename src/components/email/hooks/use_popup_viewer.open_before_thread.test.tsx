@@ -244,6 +244,23 @@ vi.mock("@/contexts/auth_context", () => ({
 
 vi.mock("@/hooks/use_mail_stats", () => ({ adjust_stats_unread: vi.fn() }));
 
+vi.mock("@/components/email/banners/verification_code_card", () => ({
+  VerificationCodeCard: () => null,
+}));
+vi.mock("@/components/email/banners/calendar_invite_card", () => ({
+  CalendarInviteCard: () => null,
+}));
+vi.mock("@/components/email/popup/popup_email_header", () => ({
+  PopupEmailHeader: () => null,
+}));
+vi.mock("@/components/email/thread_message_block", () => ({
+  ThreadMessagesList: (props: { default_expanded_id: string }) =>
+    props.default_expanded_id,
+}));
+vi.mock("@/hooks/use_unsubscribed_senders", () => ({
+  use_unsubscribed_senders: () => ({ is_unsubscribed: () => false }),
+}));
+
 const { MAIL_EVENTS } = await import("@/hooks/mail_events");
 const { use_popup_viewer } =
   await import("@/components/email/hooks/use_popup_viewer");
@@ -325,6 +342,55 @@ describe("opening a threaded message in the popup", () => {
 
     root = null;
     if (mounted) act(() => mounted.unmount());
+  });
+
+  it("never exposes the previous popup while switching messages", async () => {
+    const frames: (string | undefined)[][] = [];
+
+    function Harness({ id }: { id: string }) {
+      const view = use_popup_viewer({
+        email_id: id,
+        on_close: () => {},
+      } as Parameters<typeof use_popup_viewer>[0]);
+
+      frames.push([
+        view.email?.id,
+        view.mail_item?.id,
+        view.thread_messages[0]?.id,
+      ]);
+
+      return null;
+    }
+
+    h.has_thread = false;
+    act(() => {
+      root = createRoot(document.createElement("div"));
+      root.render(createElement(Harness, { id: OPENED }));
+    });
+    await settle();
+    expect(frames.at(-1)).toEqual([OPENED, OPENED, OPENED]);
+
+    frames.length = 0;
+    act(() => root!.render(createElement(Harness, { id: "m8" })));
+    expect(frames[0]).toEqual([undefined, undefined, undefined]);
+    await settle();
+    expect(frames.at(-1)).toEqual(["m8", "m8", "m8"]);
+  });
+
+  it("opens the selected older message in the popup", async () => {
+    const { PopupEmailBody } = await import("../popup/popup_email_body");
+    const host = document.createElement("div");
+    const props = {
+      email: { id: "m2", subject: "Meeting" },
+      thread_messages: [{ id: "m2" }, { id: "m3" }],
+      external_content_state: { report: null },
+    } as Parameters<typeof PopupEmailBody>[0];
+
+    act(() => {
+      root = createRoot(host);
+      root.render(createElement(PopupEmailBody, props));
+    });
+    expect(host.textContent).toBe("m2");
   });
 
   it("shows the opened message while the thread request is still pending", async () => {

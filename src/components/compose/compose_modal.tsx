@@ -270,14 +270,14 @@ export function ComposeModal({
                       <SenderSelector
                         disabled={compose.aliases_loading}
                         ghost_error={compose.ghost_mode.error}
-                        ghost_expiry_days={compose.ghost_mode.ghost_expiry_days}
+                        ghost_expiry_days={compose.ghost_mode.new_ghost_expiry_days}
                         ghost_locked={compose.ghost_mode.is_thread_locked}
                         is_creating_ghost={compose.ghost_mode.is_creating}
-                        on_create_ghost={compose.ghost_mode.toggle_ghost_mode}
+                        on_create_ghost={compose.ghost_mode.create_new_ghost}
                         on_select={compose.set_selected_sender}
                         on_select_typed={compose.select_typed_sender}
                         on_set_ghost_expiry={
-                          compose.ghost_mode.set_ghost_expiry_days
+                          compose.ghost_mode.set_new_ghost_expiry_days
                         }
                         on_set_preferred={compose.set_preferred_sender}
                         options={compose.sender_options}

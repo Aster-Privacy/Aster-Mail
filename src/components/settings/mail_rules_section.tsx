@@ -217,6 +217,9 @@ export function MailRulesSection({
     [tags_state.tags],
   );
   const rules_limit = limits?.limits["max_custom_filters"]?.limit ?? -1;
+  const displayed_usage = !loaded && loading
+    ? limits?.limits["max_custom_filters"]?.current
+    : rules.length;
   const at_limit = rules_limit !== -1 && rules.length >= rules_limit;
   const [editor_open, set_editor_open] = React.useState(false);
   const [editing_rule, set_editing_rule] = React.useState<Rule | null>(null);
@@ -511,14 +514,15 @@ export function MailRulesSection({
 
   return (
     <IslandSections>
-      {!loading && rules_limit > 0 && (
+      {rules_limit > 0 && (
         <HeadingUsage
           active={usage_active}
           icon={<BoltOutlineIcon className="size-3.5 text-txt-primary" />}
           limit={rules_limit}
           on_upgrade={() => show_plan_limit_upgrade({ resource: "filters" })}
           tip={t("mail_rules.title")}
-          used={rules.length}
+          pending={displayed_usage == null}
+          used={displayed_usage ?? 0}
         />
       )}
       <IslandSection

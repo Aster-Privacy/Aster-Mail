@@ -323,6 +323,37 @@ describe("ProfileAvatar logo backdrop", () => {
     expect(avatar.className).not.toMatch(/sender_logo_/);
   });
 
+  it("shows the authenticated Updates logo without a plate or loading flash", () => {
+    const avatar = render(
+      <ProfileAvatar
+        sender_authenticated
+        use_domain_logo
+        email="updates@astermail.org"
+        name="Aster Updates"
+        size="md"
+      />,
+    );
+
+    expect(avatar.style.backgroundColor).toBe("transparent");
+    expect(avatar.querySelector("img")?.style.opacity).toBe("1");
+    expect(avatar.childElementCount).toBe(1);
+  });
+
+  it("keeps the normal photo treatment for a saved Updates contact", () => {
+    contact_photo.mockReturnValue(PHOTO);
+    const avatar = render(
+      <ProfileAvatar
+        sender_authenticated
+        use_domain_logo
+        email="updates@astermail.org"
+        name="Aster Updates"
+      />,
+    );
+
+    expect(avatar.querySelector("img")?.getAttribute("src")).toBe(PHOTO);
+    expect(avatar.style.backgroundColor).not.toBe("transparent");
+  });
+
   it("scales a padded opaque tile to fill the circle with no backdrop in either theme", () => {
     favicon_fill.mockReturnValue(120);
     favicon_tile.mockReturnValue(true);

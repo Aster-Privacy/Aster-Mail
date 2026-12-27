@@ -149,17 +149,17 @@ export function SnoozeSimilarModal({
 
   const [scan_failed, set_scan_failed] = useState(false);
 
-  const load_senders = useCallback(async (signal?: AbortSignal) => {
+  const [scan_attempt, set_scan_attempt] = useState(0);
+  const load_senders = useCallback(async (signal: AbortSignal) => {
+    set_senders([]);
     set_is_loading(true);
     set_scan_failed(false);
     try {
       const { items: all_items, failed } = await scan_received_items(signal);
 
-      if (signal?.aborted) return;
+      if (signal.aborted) return;
 
       set_scan_failed(failed);
-
-      if (signal?.aborted) return;
 
       if (all_items.length > 0) {
         await decrypt_items_metadata_for_action(all_items, signal);
@@ -168,7 +168,7 @@ export function SnoozeSimilarModal({
         let scanned = 0;
 
         for (const item of all_items) {
-          if (signal?.aborted) return;
+          if (signal.aborted) return;
 
           scanned += 1;
           if (scanned % DECRYPT_YIELD_CHUNK === 0) await yield_to_browser();
@@ -206,10 +206,10 @@ export function SnoozeSimilarModal({
           .filter((s) => s.count > 1)
           .sort((a, b) => b.count - a.count);
 
-        set_senders(sorted);
+        if (!signal.aborted) set_senders(sorted);
       }
     } finally {
-      set_is_loading(false);
+      if (!signal.aborted) set_is_loading(false);
     }
   }, []);
 
@@ -228,7 +228,7 @@ export function SnoozeSimilarModal({
 
       return () => controller.abort();
     }
-  }, [is_open, load_senders]);
+  }, [is_open, load_senders, scan_attempt]);
 
   const filtered_senders = useMemo(() => {
     if (!search_query.trim()) return senders;
@@ -467,7 +467,7 @@ export function SnoozeSimilarModal({
                             <button
                               className="mt-2 text-[12px] font-medium text-brand hover:underline"
                               type="button"
-                              onClick={() => void load_senders()}
+                              onClick={() => set_scan_attempt((n) => n + 1)}
                             >
                               {t("common.retry")}
                             </button>

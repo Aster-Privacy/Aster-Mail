@@ -104,7 +104,7 @@ function read_initial_tab(): AliasTab {
 
 export function AliasesSection() {
   const { t } = use_i18n();
-  const { is_feature_locked, plan_code } = use_plan_limits();
+  const { is_feature_locked, plan_code, limits } = use_plan_limits();
   const alias_csv_locked = is_feature_locked("has_advanced_aliases");
   const hook = use_aliases();
 
@@ -244,7 +244,14 @@ export function AliasesSection() {
     (hook.alias_counts?.count ?? hook.aliases.length) +
     hook.domain_addresses.length;
   const alias_limit = hook.alias_counts?.max ?? hook.max_aliases;
-  const usage_limit = resolve_alias_limit(hook.alias_counts?.max, plan_code);
+  const usage_snapshot = limits?.limits?.["max_email_aliases"];
+  const usage_limit = resolve_alias_limit(
+    hook.alias_counts?.max ?? usage_snapshot?.limit,
+    plan_code,
+  );
+  const display_used = hook.alias_counts
+    ? alias_used
+    : (usage_snapshot?.current ?? alias_used);
 
   const editing_alias = hook.aliases.find(
     (item) => item.id === editing_alias_id && !item.removed_for_safety,
@@ -345,7 +352,7 @@ export function AliasesSection() {
               <AliasUsageMeter
                 in_heading
                 limit={usage_limit}
-                used={alias_used}
+                used={display_used}
               />
             )}
 

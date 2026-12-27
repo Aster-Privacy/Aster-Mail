@@ -341,6 +341,12 @@ export function DomainsSection({
   const owned_domain_count = hook.domains.filter(
     (domain) => !domain.purchased && !domain.is_shared,
   ).length;
+  const display_max = hook.domains_loading
+    ? (hook.domain_usage?.limit ?? hook.max_domains)
+    : hook.max_domains;
+  const display_used = hook.domains_loading
+    ? hook.domain_usage?.current
+    : owned_domain_count;
   const at_domain_limit =
     !hook.domains_loading &&
     hook.max_domains > 0 &&
@@ -533,16 +539,17 @@ export function DomainsSection({
 
   return (
     <div className="space-y-4">
-      {!hook.domains_loading && hook.max_domains > 0 && (
+      {display_max > 0 && (
         <HeadingUsage
           icon={<GlobeOutlineIcon className="size-3.5 text-txt-primary" />}
-          limit={hook.max_domains}
+          limit={display_max}
+          pending={display_used == null}
           on_upgrade={() => show_plan_limit_upgrade({ resource: "domains" })}
           tip={t("settings.domains_usage_tip", {
-            current: owned_domain_count,
-            max: hook.max_domains,
+            current: display_used ?? 0,
+            max: display_max,
           })}
-          used={owned_domain_count}
+          used={display_used ?? 0}
         />
       )}
       <IslandSections>

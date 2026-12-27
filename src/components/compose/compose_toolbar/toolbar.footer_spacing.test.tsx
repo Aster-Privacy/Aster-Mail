@@ -98,6 +98,18 @@ describe("compose toolbar footer spacing", () => {
     expect(row.className).toContain("pb-2.5");
   });
 
+  it("keeps keyboard outlines inside both scrolling tool rows", async () => {
+    store_format_bar_preference(true);
+    await action_row(make_compose());
+
+    const rows = container.querySelectorAll(".overflow-x-auto");
+
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(row.classList).toContain("[&_:focus-visible]:[outline-offset:-2px]");
+    }
+  });
+
   it("keeps the tight top padding below an open format bar", async () => {
     store_format_bar_preference(true);
     const row = await action_row(make_compose());

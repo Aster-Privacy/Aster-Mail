@@ -379,6 +379,20 @@ afterEach(() => {
 });
 
 describe("EmailInbox list scroll across the reading pane", () => {
+  it("keeps the edge scrollbar in sync without reserving row width", () => {
+    render_inbox(null);
+    const list = list_holding("e0");
+    const edge = host.querySelector<HTMLElement>(".mail_list_scrollbar");
+
+    expect(edge?.parentElement).toBe(list.parentElement);
+    scroll_list(list, 520);
+    expect(edge?.scrollTop).toBe(520);
+    scroll_list(edge!, 240);
+    expect(list.scrollTop).toBe(240);
+    scroll_list(list, 0);
+    expect(edge?.scrollTop).toBe(0);
+  });
+
   it("keeps the list mounted and scrolled when an email opens beside it", () => {
     render_inbox(null);
     const list = list_holding("e0");

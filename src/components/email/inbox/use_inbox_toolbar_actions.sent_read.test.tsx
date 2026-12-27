@@ -197,4 +197,64 @@ describe("use_inbox_toolbar_actions read state on sent mail", () => {
     expect(update_email).toHaveBeenLastCalledWith("s2", { is_read: true });
     expect(index_mock.set_ids_read).toHaveBeenCalledWith(["s1", "s3"], false);
   });
+
+  it("finishes an in-flight write before persisting the opposite action", async () => {
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+
+    metadata_mock.bulk_update_items_metadata.mockImplementationOnce(async () => {
+      await pending;
+
+      return { failed_ids: [], encrypted_by_id: new Map() };
+    });
+    render(sent_emails(false));
+    await act(async () => {
+      const first = hook.handle_toolbar_mark_read();
+
+      await Promise.resolve();
+      const second = hook.handle_toolbar_mark_unread();
+
+      expect(metadata_mock.bulk_update_items_metadata).toHaveBeenCalledTimes(1);
+      release();
+      await Promise.all([first, second]);
+    });
+    expect(metadata_mock.bulk_update_items_metadata.mock.calls.map((call) => call[1]))
+      .toEqual([{ is_read: true }, { is_read: false }]);
+    expect(index_mock.set_ids_read).toHaveBeenCalledTimes(1);
+    expect(index_mock.set_ids_read).toHaveBeenCalledWith(["s1", "s2", "s3"], false);
+  });
+
+  it("rolls back to the original state when an optimistic reversal fails", async () => {
+    metadata_mock.bulk_update_items_metadata.mockResolvedValueOnce({
+      failed_ids: ["s1", "s2", "s3"],
+      encrypted_by_id: new Map(),
+    });
+    render(sent_emails(false));
+    const first = hook.handle_toolbar_mark_read();
+
+    render(sent_emails(true));
+    await act(async () => {
+      await Promise.all([first, hook.handle_toolbar_mark_unread()]);
+    });
+    expect(update_email).toHaveBeenLastCalledWith("s3", { is_read: false });
+    expect(index_mock.set_ids_read).not.toHaveBeenCalled();
+  });
+
+  it("keeps only the last read intent when the toolbar is clicked rapidly", async () => {
+    render(sent_emails(false));
+    await act(async () => {
+      await Promise.all([
+        hook.handle_toolbar_mark_read(),
+        hook.handle_toolbar_mark_unread(),
+        hook.handle_toolbar_mark_read(),
+        hook.handle_toolbar_mark_unread(),
+      ]);
+    });
+    expect(metadata_mock.bulk_update_items_metadata).toHaveBeenCalledTimes(1);
+    expect(metadata_mock.bulk_update_items_metadata.mock.calls[0][1]).toEqual({ is_read: false });
+    expect(index_mock.set_ids_read).toHaveBeenCalledTimes(1);
+    expect(index_mock.set_ids_read).toHaveBeenCalledWith(["s1", "s2", "s3"], false);
+  });
 });

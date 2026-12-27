@@ -129,9 +129,25 @@ const cached_aliases: { data: DecryptedEmailAlias[]; has_loaded: boolean } = {
   has_loaded: false,
 };
 
-const cached_ghost_aliases: { data: DecryptedGhostAlias[] } = {
-  data: [],
-};
+let cached_ghost_aliases: DecryptedGhostAlias[] | null = null;
+let ghost_generation = 0;
+
+export function get_cached_ghost_aliases() {
+  return cached_ghost_aliases;
+}
+
+export function begin_ghost_snapshot() {
+  const generation = ghost_generation;
+
+  return (aliases: DecryptedGhostAlias[]) => {
+    if (generation !== ghost_generation) return false;
+    cached_ghost_aliases = aliases;
+    rebuild_alias_index();
+    notify_alias_subscribers();
+
+    return true;
+  };
+}
 
 const alias_subscribers = new Set<() => void>();
 
@@ -239,14 +255,15 @@ let alias_index: AliasDeliveryIndex = build_alias_delivery_index([], []);
 function rebuild_alias_index(): void {
   alias_index = build_alias_delivery_index(
     cached_aliases.data,
-    cached_ghost_aliases.data,
+    cached_ghost_aliases ?? [],
   );
 }
 
 export function clear_sidebar_aliases_cache(): void {
   cached_aliases.data = [];
   cached_aliases.has_loaded = false;
-  cached_ghost_aliases.data = [];
+  cached_ghost_aliases = null;
+  ghost_generation++;
   alias_recovery.in_flight = false;
   alias_recovery.last_ms = -Infinity;
   rebuild_alias_index();
@@ -255,15 +272,14 @@ export function clear_sidebar_aliases_cache(): void {
 
 async function refresh_ghost_alias_index(): Promise<void> {
   try {
+    const save = begin_ghost_snapshot();
     const response = await list_ghost_aliases();
 
     if (!response.data) return;
 
     const decrypted = await decrypt_ghost_aliases(response.data.aliases);
 
-    cached_ghost_aliases.data = decrypted;
-    rebuild_alias_index();
-    notify_alias_subscribers();
+    save(decrypted);
   } catch {
     return;
   }
@@ -690,7 +706,8 @@ export function use_sidebar_aliases(): UseSidebarAliasesReturn {
     ) {
       cached_aliases.data = [];
       cached_aliases.has_loaded = false;
-      cached_ghost_aliases.data = [];
+      cached_ghost_aliases = null;
+      ghost_generation++;
       rebuild_alias_index();
       set_aliases([]);
       set_is_loading(true);
