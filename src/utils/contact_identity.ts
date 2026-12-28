@@ -114,9 +114,7 @@ export function contact_token_input(contact: ContactFormData): string {
   }
 
   const company = contact.company?.trim().toLowerCase() ?? "";
-  const phone = (contact.phone || contact.phone_entries?.[0]?.value || "")
-    .trim()
-    .toLowerCase();
+  const phone = contact_primary_phone(contact).toLowerCase();
   const prefix = `\u0000contact-v1\u0000${company}\u0000${phone}`;
 
   if (company || phone) return prefix;

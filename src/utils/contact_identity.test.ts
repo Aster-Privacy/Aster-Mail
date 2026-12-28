@@ -134,3 +134,18 @@ describe("phone_only_key", () => {
     ).toBe("");
   });
 });
+
+describe("contact_token_input with only a work number", () => {
+  it("uses the number for a contact with no name or email", () => {
+    const contact = {
+      first_name: "",
+      last_name: "",
+      emails: [],
+      work_phone: "555 0100",
+    };
+
+    expect(contact_token_input(contact)).toBe(
+      "\u0000contact-v1\u0000\u0000555 0100",
+    );
+  });
+});
