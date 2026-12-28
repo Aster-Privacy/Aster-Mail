@@ -27,6 +27,7 @@ export type LanguageCode =
   | "pt"
   | "pt-BR"
   | "zh-CN"
+  | "zh-TW"
   | "ja"
   | "ko"
   | "ar"

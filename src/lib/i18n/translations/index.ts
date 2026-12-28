@@ -30,6 +30,7 @@ const SUPPORTED_LOCALE_CODES = new Set<LanguageCode>([
   "pt",
   "pt-BR",
   "zh-CN",
+  "zh-TW",
   "ja",
   "ko",
   "ar",
@@ -71,6 +72,8 @@ async function load_table(code: LanguageCode): Promise<unknown> {
       return (await import("./pt-BR")).pt_br;
     case "zh-CN":
       return (await import("./zh-CN")).zh_CN;
+    case "zh-TW":
+      return (await import("./zh-TW")).zh_TW;
     case "ja":
       return (await import("./ja")).ja;
     case "ko":

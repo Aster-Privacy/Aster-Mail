@@ -38,6 +38,7 @@ const LOCALE_TERMS: Record<string, { text: string; attachment: string }> = {
   ko: { text: "메시지 본문", attachment: "첨부 파일" },
   ru: { text: "текст сообщения", attachment: "вложениях" },
   "zh-CN": { text: "邮件正文", attachment: "附件" },
+  "zh-TW": { text: "郵件內文", attachment: "附件" },
 };
 
 async function load_settings(code: string): Promise<Record<string, string>> {

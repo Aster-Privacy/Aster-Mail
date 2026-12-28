@@ -42,7 +42,10 @@ describe("push_fallback_body", () => {
   it("resolves regional and unknown browser languages", () => {
     expect(push_fallback_body("pt-BR")).toBe("Você tem uma nova mensagem");
     expect(push_fallback_body("pt-PT")).toBe("Tem uma nova mensagem");
-    expect(push_fallback_body("zh-TW")).toBe("您有一封新邮件");
+    expect(push_fallback_body("zh-CN")).toBe("您有一封新邮件");
+    expect(push_fallback_body("zh-TW")).toBe("您有一封新郵件");
+    expect(push_fallback_body("zh-HK")).toBe("您有一封新郵件");
+    expect(push_fallback_body("zh-Hant")).toBe("您有一封新郵件");
     expect(push_fallback_body("de-AT")).toBe("Sie haben eine neue Nachricht");
     expect(push_fallback_body("xx")).toBe("You have a new message");
     expect(push_fallback_body(undefined)).toBe("You have a new message");
@@ -65,7 +68,8 @@ describe("push_fallback_reaction_body", () => {
       "Você tem uma nova reação",
     );
     expect(push_fallback_reaction_body("pt-PT")).toBe("Tem uma nova reação");
-    expect(push_fallback_reaction_body("zh-TW")).toBe("您有一个新回应");
+    expect(push_fallback_reaction_body("zh-CN")).toBe("您有一个新回应");
+    expect(push_fallback_reaction_body("zh-TW")).toBe("您有一個新回應");
     expect(push_fallback_reaction_body("xx")).toBe("You have a new reaction");
     expect(push_fallback_reaction_body(undefined)).toBe(
       "You have a new reaction",

@@ -56,3 +56,40 @@ describe("Indonesian language", () => {
     expect(detect_browser_language()).toBe("id");
   });
 });
+
+describe("Traditional Chinese language", () => {
+  it("is registered with its native name and region", () => {
+    const language = {
+      code: "zh-TW",
+      name: "Chinese",
+      native_name: "繁體中文",
+      direction: "ltr",
+      region: "Traditional",
+      native_region: "台灣",
+    };
+
+    expect(get_language_info("zh-TW")).toEqual(language);
+    expect(get_supported_languages()).toContainEqual(language);
+    expect(get_display_name("zh-TW")).toBe("繁體中文 (Traditional)");
+    expect(get_native_label("zh-TW")).toBe("繁體中文 (台灣)");
+    expect(is_valid_language_code("zh-TW")).toBe(true);
+  });
+
+  it.each(["zh-TW", "zh-Hant", "zh-Hant-TW", "zh-HK", "zh-MO"])(
+    "detects Traditional Chinese browser locale %s",
+    (browser_language) => {
+      vi.stubGlobal("navigator", { language: browser_language });
+
+      expect(detect_browser_language()).toBe("zh-TW");
+    },
+  );
+
+  it.each(["zh-CN", "zh-Hans", "zh-SG", "zh"])(
+    "keeps Simplified Chinese browser locale %s on zh-CN",
+    (browser_language) => {
+      vi.stubGlobal("navigator", { language: browser_language });
+
+      expect(detect_browser_language()).toBe("zh-CN");
+    },
+  );
+});

@@ -29,6 +29,7 @@ const LOCALES = [
   "pt",
   "pt-BR",
   "zh-CN",
+  "zh-TW",
   "ja",
   "ko",
   "ar",

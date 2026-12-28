@@ -242,6 +242,14 @@ describe("startup bundle", () => {
     ).toEqual([]);
   });
 
+  it("keeps the English dictionary out of the Traditional Chinese locale chunk", () => {
+    expect(
+      reached("lib/i18n/translations/zh-TW.ts", [
+        "lib/i18n/translations/en.ts",
+      ]),
+    ).toEqual([]);
+  });
+
   it.each([
     "contexts/preferences_context/use_preferences_core.ts",
     "contexts/auth/auth_helpers.ts",

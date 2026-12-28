@@ -106,6 +106,7 @@ const TURNSTILE_LANGUAGE_BY_APP_LOCALE: Record<string, string> = {
   it: "it",
   pt: "pt-br",
   "zh-CN": "zh-cn",
+  "zh-TW": "zh-tw",
   ja: "ja",
   ko: "ko",
   ar: "ar-eg",
