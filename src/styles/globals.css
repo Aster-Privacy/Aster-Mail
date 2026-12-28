@@ -2404,6 +2404,15 @@ button.press_scale:active {
   display: none;
 }
 
+[contenteditable="true"],
+[contenteditable="true"]
+  :where(div, p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, td, th):not(
+    [dir="rtl"],
+    [dir="ltr"]
+  ) {
+  unicode-bidi: plaintext;
+}
+
 [contenteditable="true"] ul,
 [contenteditable="true"] ol {
   margin: 0.5rem 0;

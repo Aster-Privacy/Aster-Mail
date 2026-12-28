@@ -32,6 +32,7 @@ import { collapse_source_whitespace_html } from "./html_source_whitespace";
 import { normalize_url_value } from "./url_value";
 import { index_of_ascii_ci } from "./html_sanitizer_constants";
 import { trim_edges_while } from "./linear_trim";
+import { apply_text_direction } from "@/lib/text_direction";
 
 function is_semicolon_code(code: number): boolean {
   return code === 0x3b;
@@ -217,6 +218,8 @@ export function sanitize_outgoing_html(html: string): string {
 
   trim_trailing_empty_nodes(doc.body);
 
+  apply_text_direction(doc.body);
+
   return doc.body.innerHTML;
 }
 
@@ -307,6 +310,7 @@ export function sanitize_compose_paste(
       "color",
       "face",
       "size",
+      "dir",
       ...(options.keep_signature_marker ? SIGNATURE_MARKER_ATTRS : []),
     ],
     ALLOW_DATA_ATTR: false,
