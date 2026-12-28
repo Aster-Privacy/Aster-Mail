@@ -94,11 +94,9 @@ export async function build_attachments(
 
   if (has_attachments === false) return result;
 
-  let list: Awaited<ReturnType<typeof list_attachments>>;
+  const list = await list_attachments(mail_id).catch(() => null);
 
-  try {
-    list = await list_attachments(mail_id);
-  } catch {
+  if (!list || list.error || !list.data) {
     report_error?.({
       message_id_prefix: await hash_prefix(mail_id),
       kind: "attachment",
@@ -108,7 +106,7 @@ export async function build_attachments(
     return result;
   }
 
-  if (!list.data?.attachments?.length) return result;
+  if (!list.data.attachments?.length) return result;
 
   for (const att of listed_attachment_rows(list.data.attachments, mail_id)) {
     try {
