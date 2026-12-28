@@ -83,6 +83,7 @@ webkit2gtk = { version = "2.0", features = ["v2_26"] }
 glib = { path = "patches/glib-0.18.5" }
 atty = { path = "patches/atty-0.2.14" }
 wry = { path = "patches/wry-0.57.0" }
+zbus = { path = "patches/zbus-5.19.0" }
 
 [profile.release]
 panic = "unwind"
