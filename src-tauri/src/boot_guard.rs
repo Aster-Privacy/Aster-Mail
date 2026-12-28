@@ -147,6 +147,14 @@ impl BootState {
         self.started_hidden() && !self.shown_after_hidden_start.swap(true, Ordering::SeqCst)
     }
 
+    fn first_show_pending(&self) -> bool {
+        self.started_hidden() && !self.shown_after_hidden_start.load(Ordering::SeqCst)
+    }
+
+    fn needs_reload_on_reopen(&self, was_visible: bool) -> bool {
+        !was_visible && (!self.is_usable() || self.first_show_pending())
+    }
+
     fn prepare_reload(&self) {
         self.shown_after_hidden_start.store(true, Ordering::SeqCst);
         self.painted.store(false, Ordering::SeqCst);
@@ -898,6 +906,11 @@ pub fn reload_main_webview(app: &tauri::AppHandle, reason: &str) {
     spawn_watchdog(app.clone());
 }
 
+pub fn reopen_needs_reload(app: &tauri::AppHandle, window: &tauri::WebviewWindow) -> bool {
+    let state: tauri::State<BootState> = app.state();
+    state.needs_reload_on_reopen(window.is_visible().unwrap_or(true))
+}
+
 pub fn reload_on_first_show_after_hidden_start(app: &tauri::AppHandle) {
     let state: tauri::State<BootState> = app.state();
     if !state.setup_finished() || !state.take_first_show_after_hidden_start() {
@@ -1186,6 +1199,47 @@ mod tests {
         state.prepare_reload();
         assert!(!state.painted());
         assert!(!state.take_first_show_after_hidden_start());
+    }
+
+    fn usable_state() -> BootState {
+        let state = BootState::new();
+        state.script_ran.store(true, Ordering::SeqCst);
+        state.painted.store(true, Ordering::SeqCst);
+        state
+    }
+
+    #[test]
+    fn reopening_a_usable_window_from_the_tray_keeps_the_page() {
+        assert!(!usable_state().needs_reload_on_reopen(false));
+    }
+
+    #[test]
+    fn reopening_a_window_that_never_became_usable_reloads_it() {
+        assert!(BootState::new().needs_reload_on_reopen(false));
+    }
+
+    #[test]
+    fn reopening_after_a_hidden_start_reloads_only_the_first_time() {
+        let state = usable_state();
+        state.started_hidden.store(true, Ordering::SeqCst);
+        assert!(state.needs_reload_on_reopen(false));
+        state.prepare_reload();
+        state.painted.store(true, Ordering::SeqCst);
+        assert!(!state.needs_reload_on_reopen(false));
+    }
+
+    #[test]
+    fn a_visible_window_is_not_reloaded_when_opened_again() {
+        assert!(!usable_state().needs_reload_on_reopen(true));
+        assert!(!BootState::new().needs_reload_on_reopen(true));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_hidden_window_whose_page_stopped_is_reloaded_when_opened() {
+        let state = usable_state();
+        state.prepare_reload();
+        assert!(state.needs_reload_on_reopen(false));
     }
 
     #[cfg(windows)]
