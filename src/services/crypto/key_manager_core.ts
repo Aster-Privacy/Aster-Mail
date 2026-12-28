@@ -190,6 +190,7 @@ export interface EncryptedVault {
   server_known_swept_ids?: string[];
   pending_retire_kek_ids?: string[];
   retired_storage_kek_ids?: string[];
+  set_aside_storage_keks?: LegacyDerivedKek[];
   vault_generation?: number;
   vault_generation_ready?: boolean;
   retired_identity_fingerprints?: string[];

@@ -25,12 +25,12 @@ import type { ProgressStore, ResealProgress } from "./reseal_io";
 import { zero_uint8_array } from "../secure_memory";
 
 import { collect_old_storage_raws } from "./reseal_keys";
-import { empty_counts } from "./reseal_io";
+import { empty_counts, read_reseal_progress } from "./reseal_io";
 import { run_reseal_steps } from "./run";
 
 import { ignore_error } from "@/lib/ignore_error";
 
-const MARKER_DOMAIN = "astermail_legacy_key_sweep_v2";
+const MARKER_DOMAIN = "astermail_legacy_key_sweep_v3";
 
 type SweepVault = Pick<
   EncryptedVault,
@@ -137,21 +137,15 @@ export function legacy_sweep_progress_store(
   return {
     load(): ResealProgress | null {
       const stored = read_json<Partial<StoredSweep>>(key);
-      const progress = stored?.progress;
 
-      if (stored?.marker !== marker || !progress) return null;
-      if (typeof progress.key_id !== "string") return null;
+      const progress =
+        stored?.marker === marker
+          ? read_reseal_progress(stored.progress)
+          : null;
 
-      return {
-        key_id: progress.key_id,
-        steps:
-          progress.steps && typeof progress.steps === "object"
-            ? progress.steps
-            : {},
-        hash_moves: Array.isArray(progress.hash_moves)
-          ? progress.hash_moves
-          : [],
-      };
+      delete progress?.steps.ratchet_states;
+
+      return progress;
     },
     save(progress: ResealProgress): void {
       write_value(key, JSON.stringify({ marker, progress }));

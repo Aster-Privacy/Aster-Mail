@@ -103,6 +103,7 @@ export interface ResealRunResult {
   held_rows?: number;
   unsettled_ratchet_rows?: number;
   retry_ratchet_rows?: number;
+  openable_ratchet_rows?: number;
   reason?: string;
   incomplete?: string[];
 }
@@ -228,6 +229,7 @@ export async function run_reseal_steps(
       held_rows: held_rows(),
       unsettled_ratchet_rows: ratchet_progress?.unsettled_rows ?? 0,
       retry_ratchet_rows: ratchet_progress?.retry_rows ?? 0,
+      openable_ratchet_rows: ratchet_progress?.openable_rows ?? 0,
     };
   } catch (caught) {
     if (caught instanceof ResealInterrupted) {

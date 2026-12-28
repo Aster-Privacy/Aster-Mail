@@ -135,10 +135,17 @@ export function confirm_sign_out(): void {
   safe_local_remove(FINISH_SIGN_OUT_KEY);
 }
 
+export function is_failed_response(response: {
+  error?: unknown;
+  code?: unknown;
+}): boolean {
+  return response.error !== undefined || response.code !== undefined;
+}
+
 export function note_sign_out_response(
-  response: { error?: unknown } | null | undefined,
+  response: { error?: unknown; code?: unknown } | null | undefined,
 ): void {
-  if (!response || response.error) return;
+  if (!response || is_failed_response(response)) return;
   confirm_sign_out();
 }
 

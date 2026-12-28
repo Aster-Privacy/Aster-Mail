@@ -139,6 +139,16 @@ export function SimpleToast({ position }: SimpleToastProps) {
 
       if (!detail?.pending) return;
 
+      if (detail.reason === "saved_chats") {
+        show_toast(
+          t("common.storage_key_saved_chats_pending"),
+          "warning",
+          STORAGE_KEY_PENDING_TOAST_MS,
+        );
+
+        return;
+      }
+
       show_toast(
         t("common.storage_key_update_pending"),
         "warning",

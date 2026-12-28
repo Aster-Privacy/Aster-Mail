@@ -32,7 +32,10 @@ import {
   harvest_storage_keys,
 } from "./restore_inactive_keys";
 import { MASTER_KEY_VAULT_FORMAT } from "./memory_key_store";
-import { mark_keks_for_retirement } from "./retired_storage_keks";
+import {
+  mark_keks_for_retirement,
+  merge_set_aside_keks,
+} from "./retired_storage_keks";
 import { with_retired_storage_hashes } from "./retired_storage_hashes";
 import { zero_uint8_array } from "./secure_memory";
 import {
@@ -84,6 +87,13 @@ export async function carry_vault_through_reset(
   const folder_pins = merge_folder_pins(old_vault, fresh_vault);
 
   if (folder_pins) carried.folder_pins = folder_pins;
+
+  const set_aside = merge_set_aside_keks(
+    old_vault.set_aside_storage_keks,
+    fresh_vault.set_aside_storage_keks,
+  );
+
+  if (set_aside.length > 0) carried.set_aside_storage_keks = set_aside;
 
   delete carried.storage_rekey;
 

@@ -25,6 +25,7 @@ import { tab_shares_session_cookies } from "@/lib/tab_account";
 import {
   changes_session,
   forget_unfinished_sign_out,
+  is_failed_response,
   note_session_restored,
   run_session_request,
   sign_out_unfinished,
@@ -1905,7 +1906,7 @@ export class ApiClient {
 
       clear_csrf_cache();
 
-      return !response.error;
+      return !is_failed_response(response);
     } catch {
       return false;
     }
@@ -2076,6 +2077,10 @@ export class ApiClient {
         : await send();
 
     if (is_transient_response(result)) note_transient_failure();
+
+    if (result.error === "") {
+      return { ...result, error: result.code ?? "UNKNOWN_ERROR" };
+    }
 
     return result;
   }

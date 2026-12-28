@@ -45,6 +45,7 @@ export interface StepProgress {
   cursor?: string | number | null;
   unsettled_rows?: number;
   retry_rows?: number;
+  openable_rows?: number;
 }
 
 export interface ResealProgress {
@@ -189,6 +190,21 @@ export function step_progress(
   return entry;
 }
 
+export function read_reseal_progress(
+  saved: Partial<ResealProgress> | null | undefined,
+): ResealProgress | null {
+  if (typeof saved?.key_id !== "string") return null;
+
+  const held = saved.held_rows;
+
+  return {
+    key_id: saved.key_id,
+    steps: saved.steps && typeof saved.steps === "object" ? saved.steps : {},
+    hash_moves: Array.isArray(saved.hash_moves) ? saved.hash_moves : [],
+    held_rows: Number.isSafeInteger(held) && held! > 0 ? held : 0,
+  };
+}
+
 export function local_progress_store(user_id: string): ProgressStore {
   const storage_key = `astermail_storage_reseal_${user_id}`;
 
@@ -199,20 +215,7 @@ export function local_progress_store(user_id: string): ProgressStore {
 
         if (!raw) return null;
 
-        const parsed = JSON.parse(raw) as Partial<ResealProgress>;
-
-        if (typeof parsed.key_id !== "string") return null;
-
-        return {
-          key_id: parsed.key_id,
-          steps:
-            parsed.steps && typeof parsed.steps === "object"
-              ? parsed.steps
-              : {},
-          hash_moves: Array.isArray(parsed.hash_moves)
-            ? parsed.hash_moves
-            : [],
-        };
+        return read_reseal_progress(JSON.parse(raw));
       } catch (caught) {
         ignore_error("services/crypto/storage_rotation:progress_load", caught);
 

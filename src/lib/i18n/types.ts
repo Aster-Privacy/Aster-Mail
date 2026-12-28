@@ -2618,6 +2618,7 @@ export interface CommonTranslations {
   failed_to_send_via_external: string;
   offline_change_failed: string;
   storage_key_update_pending: string;
+  storage_key_saved_chats_pending: string;
   offline_send_failed: string;
   offline_send_in_drafts: string;
   offline_send_expired_in_drafts: string;

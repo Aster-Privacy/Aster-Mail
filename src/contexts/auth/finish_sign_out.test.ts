@@ -51,6 +51,7 @@ import {
   begin_sign_out,
   forget_unfinished_sign_out,
   keep_unfinished_sign_out,
+  note_sign_out_response,
   sign_out_unfinished,
 } from "@/lib/finish_sign_out_marker";
 import { logout_user } from "@/services/api/auth";
@@ -306,6 +307,21 @@ describe("finishing a sign-out at the next start", () => {
     keep_unfinished_sign_out();
 
     expect(sign_out_unfinished()).toBe(false);
+  });
+
+  it("keeps the marker when a failed request carries no message", async () => {
+    await sign_out_without_network();
+    const post = vi.spyOn(api_client, "post").mockResolvedValue({
+      error: "",
+      code: "NETWORK_ERROR",
+    });
+
+    note_sign_out_response({ error: "", code: "NETWORK_ERROR" });
+    expect(sign_out_unfinished()).toBe(true);
+
+    await finish_sign_out();
+    expect(sign_out_unfinished()).toBe(true);
+    post.mockRestore();
   });
 
   it("clears the marker when the session is already gone", async () => {

@@ -1388,6 +1388,8 @@ export const fr = {
       "Impossible d'envoyer via votre compte externe associé. Réessayez. Votre brouillon est enregistré.",
     offline_change_failed:
       "Une modification que vous avez faite hors ligne n’a pas pu être enregistrée.",
+    storage_key_saved_chats_pending:
+      "Certaines données de discussion enregistrées n'ont pas pu être transférées vers votre nouvelle clé. Aster Mail accepte donc toujours votre ancienne clé. Aster Mail continue d'essayer.",
     storage_key_update_pending:
       "Aster Mail n'a pas pu terminer la mise à jour de la clé qui protège vos données enregistrées. Vos modifications sont toujours enregistrées, et Aster Mail continue d'essayer en arrière-plan.",
     offline_send_failed:

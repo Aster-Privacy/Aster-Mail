@@ -1251,6 +1251,8 @@ export const pt = {
       "Não foi possível enviar através da sua conta externa associada. Tente novamente. O seu rascunho está guardado.",
     offline_change_failed:
       "Não foi possível guardar uma alteração feita offline.",
+    storage_key_saved_chats_pending:
+      "Não foi possível mover alguns dados de chat guardados para a sua nova chave, por isso o Aster Mail ainda aceita a sua chave anterior. O Aster Mail continua a tentar.",
     storage_key_update_pending:
       "O Aster Mail não conseguiu concluir a atualização da chave que protege os seus dados guardados. As suas alterações continuam a ser guardadas e o Aster Mail continua a tentar em segundo plano.",
     offline_send_failed: "Não foi possível enviar um e-mail escrito offline.",
