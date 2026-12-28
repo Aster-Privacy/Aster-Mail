@@ -1403,6 +1403,8 @@ export const ja = {
     failed_to_send_via_external:
       "リンクした外部アカウントから送信できませんでした。もう一度お試しください。下書きは保存されています。",
     offline_change_failed: "オフライン中に行った変更を保存できませんでした。",
+    storage_key_saved_chats_pending:
+      "保存されたチャットデータの一部を新しい鍵に移行できなかったため、Aster Mail は以前の鍵も引き続き受け付けます。Aster Mail は移行を再試行し続けます。",
     storage_key_update_pending:
       "Aster Mail は保存済みデータを保護するキーの更新を完了できませんでした。変更は引き続き保存され、Aster Mail はバックグラウンドで再試行を続けます。",
     offline_send_failed: "オフライン中に作成したメールを送信できませんでした。",

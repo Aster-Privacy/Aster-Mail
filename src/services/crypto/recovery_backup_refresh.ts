@@ -85,6 +85,7 @@ const KEY_FIELDS: (keyof EncryptedVault)[] = [
   "identity_key",
   "legacy_identity_keys",
   "legacy_keks",
+  "set_aside_storage_keks",
   "prekey_seal_key",
   "previous_keys",
   "ratchet_identity_key",

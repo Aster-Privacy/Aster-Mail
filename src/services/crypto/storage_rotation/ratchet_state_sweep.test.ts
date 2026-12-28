@@ -49,6 +49,7 @@ const state = vi.hoisted(() => ({
   uploads: [] as unknown[],
   rekeys: 0,
   before_rekey: null as (() => void) | null,
+  refuse_rekey: false,
   before_list: null as (() => void) | null,
 }));
 
@@ -133,6 +134,10 @@ vi.mock("@/services/api/client", () => {
           state.before_rekey?.();
           state.before_rekey = null;
 
+          if (state.refuse_rekey) {
+            return { error: "invalid", status: 400 };
+          }
+
           return apply_rekey(body);
         }
 
@@ -158,7 +163,7 @@ vi.mock("@/services/crypto/vault_cas_write", async (import_original) => ({
   write_vault_merged: async ({ next }: { next: Record<string, unknown> }) => {
     state.vault = next;
 
-    return "written";
+    return { status: "written" };
   },
 }));
 
@@ -235,6 +240,7 @@ import {
   legacy_sweep_marker,
   mark_legacy_sweep_done,
 } from "./legacy_sweep";
+import { STORAGE_KEY_PENDING_EVENT } from "./pending_event";
 
 const new_raw = () => new Uint8Array(32).fill(1);
 const old_raw = () => new Uint8Array(32).fill(2);
@@ -342,10 +348,35 @@ function kept_keys(): string[] {
   return entries.map((entry) => entry.k);
 }
 
+const DAY = 24 * 60 * 60 * 1000;
+const START = 1_800_000_000_000;
+
+function current_marker(): Promise<string> {
+  return legacy_sweep_marker(state.vault as unknown as EncryptedVault);
+}
+
+function set_aside_keys(): string[] {
+  const entries = (state.vault?.set_aside_storage_keks ?? []) as { k: string }[];
+
+  return entries.map((entry) => entry.k);
+}
+
+function collect_notices() {
+  const seen: unknown[] = [];
+  const listen = (event: Event) => seen.push((event as CustomEvent).detail);
+
+  window.addEventListener(STORAGE_KEY_PENDING_EVENT, listen);
+
+  return {
+    seen,
+    stop: () => window.removeEventListener(STORAGE_KEY_PENDING_EVENT, listen),
+  };
+}
+
 async function earlier_marker(): Promise<string> {
   const input = new TextEncoder().encode(
     [
-      "astermail_legacy_key_sweep_v1",
+      "astermail_legacy_key_sweep_v2",
       array_to_base64(new_raw()),
       array_to_base64(old_raw()),
     ].join("\n"),
@@ -367,6 +398,7 @@ describe("synced conversation states in the storage key sweep", () => {
     state.rekeys = 0;
     state.before_rekey = null;
     state.before_list = null;
+    state.refuse_rekey = false;
     state.vault = {
       identity_key: "identity",
       signed_prekey: "prekey",
@@ -509,17 +541,96 @@ describe("synced conversation states in the storage key sweep", () => {
     expect(result?.counts.resealed).toBe(1);
   }, 60000);
 
-  it("does not repeat a finished sweep that kept a key", async () => {
+  it("does not record a sweep as finished while a state keeps a key in use", async () => {
     store_row(await sealed_copy(other_raw(), 3, "root"));
-
-    const marker = await legacy_sweep_marker(
-      state.vault as unknown as EncryptedVault,
-    );
+    const marker = await current_marker();
+    const notices = collect_notices();
 
     await start_legacy_key_sweep(PASSWORD);
 
-    expect(legacy_sweep_done(USER_ID, marker)).toBe(true);
+    expect(legacy_sweep_done(USER_ID, marker)).toBe(false);
+    expect(notices.seen).toEqual([{ pending: true, reason: "saved_chats" }]);
     expect(await start_legacy_key_sweep(PASSWORD)).toBeNull();
     expect(kept_keys()).toEqual([array_to_base64(old_raw())]);
+    notices.stop();
+  }, 60000);
+
+  it("sets the earlier key aside after the waiting period", async () => {
+    const row = store_row(await sealed_copy(other_raw(), 3, "root"));
+    const before = { ...row };
+    const clock = vi.spyOn(Date, "now").mockReturnValue(START);
+
+    await start_legacy_key_sweep(PASSWORD);
+    clock.mockReturnValue(START + 6 * DAY);
+    await start_legacy_key_sweep(PASSWORD);
+
+    expect(kept_keys()).toEqual([array_to_base64(old_raw())]);
+    expect(set_aside_keys()).toEqual([]);
+
+    clock.mockReturnValue(START + 7 * DAY);
+    await start_legacy_key_sweep(PASSWORD);
+
+    expect(kept_keys()).toEqual([]);
+    expect(set_aside_keys()).toEqual([array_to_base64(old_raw())]);
+    expect(state.rows).toEqual([before]);
+    expect(state.rekeys).toBe(0);
+
+    await start_legacy_key_sweep(PASSWORD);
+
+    expect(legacy_sweep_done(USER_ID, await current_marker())).toBe(true);
+    clock.mockRestore();
+  }, 60000);
+
+  it("keeps the earlier key while it still opens a refused state", async () => {
+    const row = store_row(await sealed_copy(old_raw(), 3, "root"));
+    const before = { ...row };
+    const clock = vi.spyOn(Date, "now").mockReturnValue(START);
+
+    state.refuse_rekey = true;
+    await start_legacy_key_sweep(PASSWORD);
+    clock.mockReturnValue(START + 30 * DAY);
+    await start_legacy_key_sweep(PASSWORD);
+
+    expect(kept_keys()).toEqual([array_to_base64(old_raw())]);
+    expect(set_aside_keys()).toEqual([]);
+    expect(state.rows).toEqual([before]);
+    expect(legacy_sweep_done(USER_ID, await current_marker())).toBe(false);
+
+    state.refuse_rekey = false;
+    clock.mockReturnValue(START + 31 * DAY);
+    await start_legacy_key_sweep(PASSWORD);
+
+    expect(kept_keys()).toEqual([]);
+    expect(set_aside_keys()).toEqual([]);
+    expect(row.state_version).toBe(5);
+    clock.mockRestore();
+  }, 60000);
+
+  it("does not restart the waiting period for keys the service reports", async () => {
+    store_row(await sealed_copy(other_raw(), 3, "root"));
+    const clock = vi.spyOn(Date, "now").mockReturnValue(START);
+
+    await start_legacy_key_sweep(PASSWORD);
+    note_server_known_raws([new Uint8Array(32).fill(9)]);
+    clock.mockReturnValue(START + 7 * DAY);
+    await start_legacy_key_sweep(PASSWORD);
+
+    expect(kept_keys()).toEqual([]);
+    clock.mockRestore();
+  }, 60000);
+
+  it("retires the earlier key without setting it aside once a state opens", async () => {
+    const readable = await sealed_copy(old_raw(), 3, "root");
+    const row = store_row(await sealed_copy(other_raw(), 3, "root"));
+    const clock = vi.spyOn(Date, "now").mockReturnValue(START);
+
+    await start_legacy_key_sweep(PASSWORD);
+    Object.assign(row, readable);
+    clock.mockReturnValue(START + DAY);
+    await start_legacy_key_sweep(PASSWORD);
+
+    expect(kept_keys()).toEqual([]);
+    expect(set_aside_keys()).toEqual([]);
+    clock.mockRestore();
   }, 60000);
 });

@@ -121,6 +121,27 @@ describe("old password storage keys after the sweep", () => {
     expect(holds_old_password_key(merged)).toBe(false);
   });
 
+  it("keeps the set aside keys from both copies", () => {
+    const local = vault_with_old_password_key();
+    const merged = merge_vault_for_write(
+      {
+        ...local,
+        set_aside_storage_keks: [{ k: "first", added_at: "1" }],
+      } as EncryptedVault,
+      local,
+      {
+        ...local,
+        set_aside_storage_keks: [{ k: "second", added_at: "2" }],
+      } as EncryptedVault,
+      false,
+    );
+
+    expect(merged.set_aside_storage_keks?.map((entry) => entry.k)).toEqual([
+      "first",
+      "second",
+    ]);
+  });
+
   it("drops an old password key the server copy still holds once this device retired it", () => {
     const local = vault_with_old_password_key();
     const merged = merge_vault_for_write(

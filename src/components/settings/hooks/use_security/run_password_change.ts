@@ -282,6 +282,8 @@ export async function run_password_change(
       vault.legacy_keks = memory_vault?.legacy_keks
         ? [...memory_vault.legacy_keks]
         : vault.legacy_keks;
+      vault.set_aside_storage_keks =
+        memory_vault?.set_aside_storage_keks ?? vault.set_aside_storage_keks;
     }
 
     vault = carry_displaced_ratchet_keys(vault, memory_vault);

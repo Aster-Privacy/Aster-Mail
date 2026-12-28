@@ -60,7 +60,10 @@ import {
   merge_server_known_ids,
   strip_server_known_keks,
 } from "./server_known_keys";
-import { strip_retired_storage_keks } from "./retired_storage_keks";
+import {
+  merge_set_aside_keks,
+  strip_retired_storage_keks,
+} from "./retired_storage_keks";
 import { merge_mail_legacy_retired_marker } from "./mail_legacy_retirement";
 import { merge_folder_key_pins } from "./folder_kdf_pin";
 import {
@@ -391,6 +394,14 @@ export function merge_vault_for_write(
   ]);
 
   if (retired_ids.length > 0) merged.retired_storage_kek_ids = retired_ids;
+
+  const set_aside = merge_set_aside_keks(
+    server.set_aside_storage_keks,
+    base?.set_aside_storage_keks,
+    next.set_aside_storage_keks,
+  );
+
+  if (set_aside.length > 0) merged.set_aside_storage_keks = set_aside;
 
   const retired_marker = merge_mail_legacy_retired_marker(
     server.mail_legacy_retired,

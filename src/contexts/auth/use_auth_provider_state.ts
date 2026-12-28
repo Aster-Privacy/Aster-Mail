@@ -152,6 +152,7 @@ import {
 } from "@/services/sign_out_signal";
 import {
   begin_sign_out,
+  is_failed_response,
   note_sign_out_response,
 } from "@/lib/finish_sign_out_marker";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
@@ -1017,7 +1018,7 @@ export function use_auth_provider_state() {
         .post("/core/v1/auth/logout", {})
         .catch(() => null);
 
-      if (!logout_result || logout_result.error) {
+      if (!logout_result || is_failed_response(logout_result)) {
         await api_client.clear_session_cookies();
       }
 

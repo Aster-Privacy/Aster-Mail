@@ -1231,6 +1231,8 @@ export const de = {
       "Über Ihr verknüpftes externes Konto konnte nicht gesendet werden. Versuchen Sie es erneut. Ihr Entwurf ist gespeichert.",
     offline_change_failed:
       "Eine Änderung, die Sie offline vorgenommen haben, konnte nicht gespeichert werden.",
+    storage_key_saved_chats_pending:
+      "Einige gespeicherte Chatdaten konnten nicht auf deinen neuen Schlüssel umgestellt werden, deshalb akzeptiert Aster Mail weiterhin deinen älteren Schlüssel. Aster Mail versucht es weiter.",
     storage_key_update_pending:
       "Aster Mail konnte den Schlüssel, der Ihre gespeicherten Daten schützt, nicht vollständig aktualisieren. Ihre Änderungen werden weiterhin gespeichert, und Aster Mail versucht es im Hintergrund weiter.",
     offline_send_failed:

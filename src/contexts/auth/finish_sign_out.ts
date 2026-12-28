@@ -25,6 +25,7 @@ import {
   claim_sign_out_finish,
   confirm_sign_out,
   forget_unfinished_sign_out,
+  is_failed_response,
   sign_out_settles_in,
   sign_out_unfinished,
 } from "@/lib/finish_sign_out_marker";
@@ -54,11 +55,12 @@ interface ServerResponse {
   error?: string;
   status?: number;
   server_code?: string;
+  code?: string;
 }
 
 function answer_of(response: ServerResponse | null | undefined): Answer {
   if (!response) return "unknown";
-  if (!response.error) return "ok";
+  if (!is_failed_response(response)) return "ok";
   if (response.status === 401) return "refused";
   if (response.status !== 403 && response.status !== 404) return "unknown";
   if (response.server_code === "CSRF_INVALID") return "refused";

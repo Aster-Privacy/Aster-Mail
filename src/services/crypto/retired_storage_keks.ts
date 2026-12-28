@@ -91,6 +91,21 @@ export function legacy_kek_ids(
   return ids;
 }
 
+export function merge_set_aside_keks(
+  ...lists: (EncryptedVault["legacy_keks"] | null | undefined)[]
+): NonNullable<EncryptedVault["legacy_keks"]> {
+  const merged: NonNullable<EncryptedVault["legacy_keks"]> = [];
+  const seen = new Set<string>();
+
+  for (const entry of lists.flatMap((list) => list ?? [])) {
+    if (seen.has(entry.k)) continue;
+    seen.add(entry.k);
+    merged.push(entry);
+  }
+
+  return merged;
+}
+
 export function strip_retired_storage_keks<T extends RetireVault>(vault: T): T {
   const retired = new Set(vault.retired_storage_kek_ids ?? []);
 

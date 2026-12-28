@@ -1177,6 +1177,8 @@ const common_id_additional = {
     "Email tidak dapat dikirim melalui akun eksternal yang terhubung. Coba lagi. Draf Anda sudah disimpan.",
   offline_change_failed:
     "Perubahan yang Anda buat saat offline tidak dapat disimpan.",
+  storage_key_saved_chats_pending:
+    "Sebagian data chat tersimpan tidak dapat dipindahkan ke kunci baru Anda, sehingga Aster Mail masih menerima kunci lama Anda. Aster Mail terus mencoba.",
   storage_key_update_pending:
     "Aster Mail tidak dapat menyelesaikan pembaruan kunci yang melindungi data tersimpan Anda. Perubahan Anda tetap tersimpan, dan Aster Mail akan terus mencoba di latar belakang.",
   offline_send_failed:

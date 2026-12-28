@@ -21,6 +21,7 @@
 import type { ResealApi } from "./reseal_io";
 import type { ResealRunResult } from "./run";
 import type { StorageVaultOutcome } from "./vault_step";
+import type { EncryptedVault } from "../key_manager_core";
 
 import {
   legacy_sweep_done,
@@ -33,6 +34,14 @@ import {
   STORAGE_KEY_PENDING_EVENT,
   type StorageKeyPendingDetail,
 } from "./pending_event";
+import {
+  BLOCKED_RETRY_MS,
+  blocked_retry_later,
+  blocked_wait_over,
+  clear_blocked_sweep,
+  read_blocked_sweep,
+  save_blocked_sweep,
+} from "./blocked_sweep";
 import { local_progress_store } from "./reseal_io";
 import { needs_storage_reseal, run_storage_reseal } from "./run";
 import {
@@ -55,6 +64,7 @@ import {
 } from "../server_known_keys";
 import {
   legacy_kek_ids,
+  merge_set_aside_keks,
   retire_swept_keks,
 } from "../retired_storage_keks";
 import {
@@ -150,10 +160,15 @@ const STEP_RELEASES_GATE = new Set([
   STORAGE_STEP_UNREADABLE,
 ]);
 
-function announce_pending(pending: boolean): void {
+function announce_pending(
+  pending: boolean,
+  reason?: StorageKeyPendingDetail["reason"],
+): void {
   if (typeof window === "undefined") return;
 
-  const detail: StorageKeyPendingDetail = { pending };
+  const detail: StorageKeyPendingDetail = reason
+    ? { pending, reason }
+    : { pending };
 
   window.dispatchEvent(new CustomEvent(STORAGE_KEY_PENDING_EVENT, { detail }));
 }
@@ -293,18 +308,43 @@ async function record_swept_ids(ids: string[]): Promise<void> {
   }, VAULT_LOCK_WAIT_MS);
 }
 
+function keep_set_aside(
+  before: EncryptedVault,
+  after: EncryptedVault,
+): EncryptedVault {
+  const kept = new Set((after.legacy_keks ?? []).map((entry) => entry.k));
+  const removed = (before.legacy_keks ?? []).filter(
+    (entry) => !kept.has(entry.k),
+  );
+
+  return {
+    ...after,
+    set_aside_storage_keks: merge_set_aside_keks(
+      after.set_aside_storage_keks,
+      removed,
+    ),
+  };
+}
+
 async function retire_swept_storage_keks(
   swept_ids: string[],
   data_kek: string,
-): Promise<void> {
-  await with_vault_write_lock_bounded(async () => {
+  set_aside: boolean,
+): Promise<boolean> {
+  return with_vault_write_lock_bounded(async () => {
     const vault = get_vault_from_memory();
 
-    if (!vault || vault.data_kek !== data_kek) return;
+    if (!vault || vault.data_kek !== data_kek) return false;
 
     const next = retire_swept_keks(vault, swept_ids);
 
-    if (next) await write_vault_merged({ next });
+    if (!next) return true;
+
+    const written = await write_vault_merged({
+      next: set_aside ? keep_set_aside(vault, next) : next,
+    });
+
+    return written.status === "written";
   }, VAULT_LOCK_WAIT_MS);
 }
 
@@ -432,7 +472,13 @@ async function sweep_once(passphrase: string): Promise<ResealRunResult | null> {
   const untrusted_old_raws = untrusted.raws;
   const marker = await legacy_sweep_marker(vault, untrusted.ids);
 
-  if (legacy_sweep_done(user_id, marker)) {
+  const keys = await legacy_sweep_marker(vault);
+  const blocked = read_blocked_sweep(user_id, keys);
+
+  if (
+    legacy_sweep_done(user_id, marker) ||
+    (blocked && blocked_retry_later(blocked, marker))
+  ) {
     untrusted_old_raws.forEach(zero_uint8_array);
 
     return null;
@@ -463,16 +509,49 @@ async function sweep_once(passphrase: string): Promise<ResealRunResult | null> {
     const finished =
       result.status === "done" || result.status === "not_needed";
 
+    const unsettled =
+      result.status === "done" &&
+      !!result.unsettled_ratchet_rows &&
+      retire_swept_keks(vault, swept_kek_ids) !== null;
+    const since = blocked?.since ?? Date.now();
+    const set_aside =
+      unsettled &&
+      !result.openable_ratchet_rows &&
+      blocked !== null &&
+      blocked_wait_over(blocked);
     const may_retire =
-      result.status === "done" && !result.unsettled_ratchet_rows;
+      set_aside ||
+      (result.status === "done" && !result.unsettled_ratchet_rows);
     const local_ready = !may_retire || (await local_entries_resealed(data_kek));
+    const waiting = unsettled && !set_aside;
 
-    if (finished && !result.retry_ratchet_rows && local_ready) {
+    const retired =
+      may_retire &&
+      local_ready &&
+      (await retire_swept_storage_keks(swept_kek_ids, data_kek, set_aside));
+
+    if (waiting) {
+      save_blocked_sweep(user_id, {
+        keys,
+        marker,
+        since,
+        last_try: Date.now(),
+        retry_soon: !!result.retry_ratchet_rows,
+      });
+      if (
+        !result.retry_ratchet_rows ||
+        Date.now() - since >= BLOCKED_RETRY_MS
+      ) {
+        announce_pending(true, "saved_chats");
+      }
+    } else if (
+      finished &&
+      (set_aside || !result.retry_ratchet_rows) &&
+      (!may_retire || retired)
+    ) {
       mark_legacy_sweep_done(user_id, marker);
     }
-    if (may_retire && local_ready) {
-      await retire_swept_storage_keks(swept_kek_ids, data_kek);
-    }
+    if (retired) clear_blocked_sweep(user_id);
 
     return result;
   } finally {

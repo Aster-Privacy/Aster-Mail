@@ -656,7 +656,7 @@ export const ratchet_states_step: ResealStep = {
   async run(ctx) {
     const progress = step_progress(ctx, "ratchet_states");
 
-    if (progress.done) return "done";
+    if (progress.done && progress.openable_rows !== undefined) return "done";
 
     const before = { ...ctx.counts };
     const items: Record<string, unknown>[] = [];
@@ -672,6 +672,7 @@ export const ratchet_states_step: ResealStep = {
       ctx.counts[name] - before[name];
 
     progress.retry_rows = added("conflicts") + added("skipped");
+    progress.openable_rows = progress.retry_rows + added("rejected");
     progress.unsettled_rows =
       progress.retry_rows + added("unreadable") + added("rejected");
     progress.done = true;
