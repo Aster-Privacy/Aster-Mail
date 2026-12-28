@@ -35,6 +35,8 @@ let primary_address = "";
 let extra_addresses: string[] = [];
 let snapshot: SenderTrustContext = { own_addresses: [], contacts: [] };
 
+let contact_names = new Map<string, string>();
+
 const listeners = new Set<() => void>();
 
 function normalize(values: (string | null | undefined)[]): string[] {
@@ -82,7 +84,29 @@ function same_contacts(
   });
 }
 
+function build_contact_names(
+  contacts: SenderTrustContact[],
+): Map<string, string> {
+  const names = new Map<string, string>();
+
+  for (const contact of contacts) {
+    const name = contact.name.trim();
+
+    if (!name) continue;
+    for (const email of contact.emails) {
+      const key = email.trim().toLowerCase();
+
+      if (!names.has(key)) names.set(key, name);
+    }
+  }
+
+  return names;
+}
+
 function publish(next: SenderTrustContext): void {
+  if (next.contacts !== snapshot.contacts) {
+    contact_names = build_contact_names(next.contacts);
+  }
   snapshot = next;
   listeners.forEach((listener) => {
     try {
@@ -139,6 +163,12 @@ export function clear_sender_trust_context(): void {
 
 export function get_sender_trust_context(): SenderTrustContext {
   return snapshot;
+}
+
+export function saved_contact_name(address: string | null | undefined): string {
+  if (typeof address !== "string") return "";
+
+  return contact_names.get(address.trim().toLowerCase()) ?? "";
 }
 
 export function safe_sender_name(

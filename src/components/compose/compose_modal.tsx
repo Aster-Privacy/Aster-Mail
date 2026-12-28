@@ -221,17 +221,17 @@ export function ComposeModal({
                   <button
                     className="hidden sm:flex transition-colors duration-150 p-1.5 w-7 h-7 items-center justify-center rounded hover_bg text-txt-muted"
                     aria-label={t(
-                      is_expanded
+                      is_expanded && !is_minimized
                         ? "mail.exit_fullscreen"
                         : "mail.enter_fullscreen",
                     )}
                     type="button"
                     onClick={() => {
-                      set_is_expanded(!is_expanded);
+                      set_is_expanded(is_minimized || !is_expanded);
                       set_is_minimized(false);
                     }}
                   >
-                    {is_expanded ? (
+                    {is_expanded && !is_minimized ? (
                       <ArrowsPointingInIcon
                         aria-hidden="true"
                         className="w-4 h-4"
@@ -270,7 +270,9 @@ export function ComposeModal({
                       <SenderSelector
                         disabled={compose.aliases_loading}
                         ghost_error={compose.ghost_mode.error}
-                        ghost_expiry_days={compose.ghost_mode.new_ghost_expiry_days}
+                        ghost_expiry_days={
+                          compose.ghost_mode.new_ghost_expiry_days
+                        }
                         ghost_locked={compose.ghost_mode.is_thread_locked}
                         is_creating_ghost={compose.ghost_mode.is_creating}
                         on_create_ghost={compose.ghost_mode.create_new_ghost}

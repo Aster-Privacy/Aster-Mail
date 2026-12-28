@@ -86,7 +86,7 @@ describe("rail tip layout", () => {
     const wrap_rule = rule_body(".aster_tip_portal");
     const arrow_rule = rule_body(".aster_tip_portal[data-tip-arrow]");
 
-    expect(wrap_rule).toContain("white-space: normal");
+    expect(wrap_rule).toContain("white-space: pre-line");
     expect(arrow_rule).toContain("white-space: nowrap");
     const wrap_at = flat_css.indexOf(".aster_tip_portal {");
     const arrow_at = flat_css.indexOf(".aster_tip_portal[data-tip-arrow] {");

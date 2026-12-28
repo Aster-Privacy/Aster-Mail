@@ -12456,6 +12456,8 @@ export const ru = {
     to_recipients_prefix: "кому {{ recipients }}",
     received_on_prefix: "получено на {{ address }}",
     received_via_alias: "доставлено на псевдоним {{ address }}",
+    exact_sent: "Отправлено: {{ date }}",
+    exact_received: "Получено: {{ date }}",
     forwarded_via: "через {{ address }}",
     forwarded_by_label: "Переслано через",
     new_reaction: "Новая реакция",

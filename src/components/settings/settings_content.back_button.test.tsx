@@ -18,6 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -122,6 +125,25 @@ describe("settings sidebar back to inbox button", () => {
     const icon = label!.parentElement!.querySelector("svg");
 
     expect(icon?.classList.contains("flex-shrink-0")).toBe(true);
+  });
+
+  it("matches the compose button height, radius and side gaps", () => {
+    const el = render_settings();
+    const button = Array.from(el.querySelectorAll("aside button")).find(
+      (node) => node.textContent === "common.back_to_inbox",
+    );
+    const css = readFileSync(
+      resolve(process.cwd(), "src/styles/globals.css"),
+      "utf8",
+    );
+
+    expect(css).toMatch(
+      /\[data-sidebar-compose\] > button \{[^}]*height: 40px;/,
+    );
+    expect(button!.classList.contains("!h-10")).toBe(true);
+    expect(button!.className).not.toContain("rounded-xl");
+    expect(button!.parentElement!.classList.contains("ps-3")).toBe(true);
+    expect(button!.parentElement!.classList.contains("pe-1")).toBe(true);
   });
 
   it("uses the short European Portuguese label", () => {

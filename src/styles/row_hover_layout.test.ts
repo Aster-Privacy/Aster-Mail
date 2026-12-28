@@ -56,13 +56,24 @@ describe("message row hover layout", () => {
     );
   });
 
-  it("covers the row text under the actions with the row's own color", () => {
+  it("never paints a box of its own behind the row actions", () => {
     const css = source("styles/globals.css");
 
-    expect(helpers).toContain("mail_row_meta");
-    expect(helpers).toContain("mail_row_action_slot");
+    expect(css).not.toMatch(
+      /\.mail_row_(meta|action_slot|actions)[^{}]*\{[^}]*background-color/,
+    );
     expect(css).toMatch(
-      /\.mail_row_meta,\s*\.mail_row_action_slot,\s*\.mail_row div\.mail_row_actions,\s*\.mail_row button\.mail_row_actions \{\s*background-color: inherit;\s*\}/,
+      /@media \(hover: hover\) \{\s*\.mail_row\[data-aster-press\] \{\s*background-image: none !important;/,
+    );
+  });
+
+  it("places the row actions on the row, outside the part narrow windows hide", () => {
+    const meta = item.indexOf("MAIL_ROW_LAYOUT.meta");
+    const actions = item.indexOf("<RowActions", meta);
+    const between = item.slice(item.lastIndexOf("<div", meta), actions);
+
+    expect(between.match(/<div\b/g)?.length).toBe(
+      between.match(/<\/div>/g)?.length,
     );
   });
 

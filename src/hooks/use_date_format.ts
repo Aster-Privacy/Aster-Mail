@@ -29,6 +29,7 @@ import {
   format_weekday_short,
   format_full_date,
   format_full_datetime,
+  format_exact_datetime,
   format_timestamp_smart,
   format_email_list_timestamp,
   format_email_detail_timestamp,
@@ -83,6 +84,11 @@ export function use_date_format() {
     [options, t],
   );
 
+  const format_exact_datetime_fn = useCallback(
+    (date: Date) => format_exact_datetime(date, options, t),
+    [options, t],
+  );
+
   const format_timestamp_smart_fn = useCallback(
     (date: Date) => format_timestamp_smart(date, options, t),
     [options, t],
@@ -110,6 +116,7 @@ export function use_date_format() {
     format_weekday_short: format_weekday_short_fn,
     format_full_date: format_full_date_fn,
     format_full_datetime: format_full_datetime_fn,
+    format_exact_datetime: format_exact_datetime_fn,
     format_timestamp_smart: format_timestamp_smart_fn,
     format_email_list: format_email_list_fn,
     format_email_detail: format_email_detail_fn,

@@ -770,10 +770,7 @@ export const InboxEmailListItem = memo(
             <div className={MAIL_ROW_LAYOUT.subject}>
               {verification_code && (
                 <span className="relative z-20 hidden sm:inline-flex flex-shrink-0">
-                  <RowCodeCopyButton
-                    code={verification_code}
-                    muted={email.is_read}
-                  />
+                  <RowCodeCopyButton code={verification_code} />
                 </span>
               )}
 
@@ -1114,6 +1111,8 @@ export const InboxEmailListItem = memo(
               {email.sending_limited ? <SendingLimitedMark /> : email.timestamp}
             </span>
 
+          </div>
+
             {show_hover_actions && (
               <RowActions
                 trailing={email.sending_limited && <SendingLimitedMark />}
@@ -1207,7 +1206,6 @@ export const InboxEmailListItem = memo(
                 )}
               </RowActions>
             )}
-          </div>
         </div>
       );
     },

@@ -818,6 +818,26 @@ export function message_header_has_relative(
   return diff_ms >= 0 && diff_ms < MESSAGE_HEADER_RELATIVE_WINDOW_MS;
 }
 
+export function format_exact_datetime(
+  date: Date,
+  options: FormatOptions = default_options(),
+  t?: TranslateFn,
+): string {
+  if (!date || isNaN(date.getTime())) return "";
+
+  const day = format_full_date(date, options);
+  const time = date_formatter(
+    full_date_locale(options.date_format),
+    zoned({
+      ...header_time_options(options),
+      second: "2-digit",
+      timeZoneName: "short",
+    }),
+  ).format(date);
+
+  return t ? t("common.date_at_time", { date: day, time }) : `${day} ${time}`;
+}
+
 export function format_message_header_timestamp(
   date: Date,
   options: FormatOptions = default_options(),

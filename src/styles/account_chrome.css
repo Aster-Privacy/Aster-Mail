@@ -212,6 +212,14 @@
   box-shadow: none;
 }
 
+.account_avatar_ring.plan_ring > * {
+  width: 28px !important;
+  height: 28px !important;
+  box-shadow:
+    0 0 0 2px var(--plan-ring-gap-color, var(--bg-secondary)),
+    0 0 0 4px var(--plan-ring-color, var(--accent-color, #3b82f6));
+}
+
 .account_avatar_ring.plan_ring::after {
   content: none;
 }
@@ -275,4 +283,17 @@
 
 .account_menu_card span:has(> .plan_badge) > span.flex-1 {
   flex: 0 1 auto;
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .plan_badge,
+  .account_menu_row > .account_menu_badge:not(.account_menu_badge_muted) {
+    text-box: trim-both cap alphabetic;
+    padding-block: 0.4em;
+  }
+
+  .account_menu_card span:has(> .plan_badge) > span.flex-1 {
+    text-box: trim-both cap alphabetic;
+    padding-block: 0.3em;
+  }
 }
