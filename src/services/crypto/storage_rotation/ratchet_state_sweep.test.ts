@@ -217,7 +217,7 @@ vi.mock("./legacy_sweep", async (import_original) => {
           ratchet_states_step,
           {
             name: "later_step",
-            run: async () => (state.stop_after_states ? "failed" : "done"),
+            run: async () => (state.stop_after_states ? "interrupted" : "done"),
           },
         ],
         finish: async () => "done",
