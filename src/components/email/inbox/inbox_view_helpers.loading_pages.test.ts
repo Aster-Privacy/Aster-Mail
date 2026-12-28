@@ -34,9 +34,9 @@ const jump_to_last = {
 
 describe("page count while a page is loading", () => {
   it("keeps the last page as the last page", () => {
-    expect(
-      compute_total_pages({ ...jump_to_last, page_loaded: false }),
-    ).toBe(141);
+    expect(compute_total_pages({ ...jump_to_last, page_loaded: false })).toBe(
+      141,
+    );
   });
 
   it("keeps the total known in the page range", () => {
