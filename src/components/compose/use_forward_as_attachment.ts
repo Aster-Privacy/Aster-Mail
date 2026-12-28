@@ -35,9 +35,14 @@ export function use_mail_drop_attach(): (
 
   return useCallback(
     (data_transfer, add_files) =>
-      handle_mail_drop(data_transfer, add_files, () => {
-        show_toast(t("mail.forward_as_attachment_failed"), "error");
-      }) !== null,
+      handle_mail_drop(
+        data_transfer,
+        add_files,
+        () => show_toast(t("mail.forward_as_attachment_failed"), "error"),
+        undefined,
+        undefined,
+        () => show_toast(t("common.forward_attachments_locked"), "warning"),
+      ) !== null,
     [t],
   );
 }
@@ -59,6 +64,9 @@ export function use_forward_as_attachment(): (mail_ids: string[]) => Promise<voi
 
         if (result.failed > 0) {
           show_toast(t("mail.forward_as_attachment_failed"), "error");
+        }
+        if (result.skipped_attachments) {
+          show_toast(t("common.forward_attachments_locked"), "warning");
         }
       } catch {
         show_toast(t("mail.forward_as_attachment_failed"), "error");
