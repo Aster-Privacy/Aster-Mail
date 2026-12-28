@@ -26,6 +26,7 @@ import {
   has_contact_identity,
   has_invalid_contact_email,
   keeps_contact_identity,
+  phone_only_key,
 } from "./contact_identity";
 
 const blank = { first_name: "", last_name: "", emails: [""], phone: "" };
@@ -113,5 +114,23 @@ describe("keeps_contact_identity", () => {
     expect(keeps_contact_identity({ ...nothing, middle_name: "Lee" })).toBe(
       false,
     );
+  });
+});
+
+describe("phone_only_key", () => {
+  const ada = { first_name: "Ada", last_name: "Byron", emails: [] };
+
+  it("matches a stored contact whatever the number formatting is", () => {
+    expect(phone_only_key({ ...ada, phone: "555-0100" })).toBe(
+      phone_only_key({ ...ada, phone: "555 0100" }),
+    );
+  });
+
+  it("stays empty when a name or number is missing or an email exists", () => {
+    expect(phone_only_key(ada)).toBe("");
+    expect(phone_only_key({ emails: [], phone: "555 0100" })).toBe("");
+    expect(
+      phone_only_key({ ...ada, emails: ["a@b.co"], phone: "555 0100" }),
+    ).toBe("");
   });
 });

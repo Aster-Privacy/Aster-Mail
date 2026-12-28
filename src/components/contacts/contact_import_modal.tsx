@@ -71,7 +71,12 @@ import {
   auto_map_csv_headers,
   csv_mapping_rows,
 } from "@/services/api/contact_sync";
-import { list_contact_groups } from "@/services/api/contacts";
+import {
+  decrypt_contacts,
+  list_all_contacts,
+  list_contact_groups,
+} from "@/services/api/contacts";
+import { phone_only_key } from "@/utils/contact_identity";
 import {
   assign_imported_groups,
   resolve_group_ids,
@@ -350,17 +355,31 @@ export function ContactImportModal({
 
         return { ...contact, groups: unique.length > 0 ? unique : undefined };
       });
-      const total = payload.length;
+      const stored_keys = new Set<string>();
+
+      if (payload.some((contact) => phone_only_key(contact))) {
+        const stored = await list_all_contacts();
+
+        for (const contact of await decrypt_contacts(stored.data ?? [])) {
+          stored_keys.add(phone_only_key(contact));
+        }
+      }
+      const fresh = payload.filter((contact) => {
+        const key = phone_only_key(contact);
+
+        return !key || !stored_keys.has(key);
+      });
+      const total = fresh.length;
       let imported = 0;
       let updated = 0;
-      let skipped = skipped_records.length;
+      let skipped = skipped_records.length + payload.length - fresh.length;
       let failed = 0;
       let last_error: string | null = null;
 
-      for (let i = 0; i < payload.length; i += batch_size) {
+      for (let i = 0; i < fresh.length; i += batch_size) {
         const batch: typeof payload = [];
 
-        for (const contact of payload.slice(i, i + batch_size)) {
+        for (const contact of fresh.slice(i, i + batch_size)) {
           batch.push({
             ...contact,
             avatar_url: await prepare_imported_avatar(contact.avatar_url),

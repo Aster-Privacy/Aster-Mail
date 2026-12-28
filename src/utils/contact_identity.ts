@@ -91,6 +91,16 @@ export function has_invalid_contact_email(
     .some((value) => value && !kept.has(value) && !EMAIL_REGEX.test(value));
 }
 
+export function phone_only_key(contact: ContactIdentity): string {
+  const name = contact_full_name(contact).toLowerCase();
+
+  if (!name || contact.emails?.some((value) => value.trim())) return "";
+
+  const digits = contact_primary_phone(contact).replace(/\D/g, "");
+
+  return digits ? `${name}|${digits}` : "";
+}
+
 export function contact_token_input(contact: ContactFormData): string {
   const { first_name, last_name, emails } = contact;
   const identity = `${first_name} ${last_name} ${emails.join(" ")}`;
