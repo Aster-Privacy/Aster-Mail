@@ -685,6 +685,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     page_has_rows:
       email_state.has_initial_load &&
       filtered_emails.some((e) => e.id !== kept_open_id),
+    page_loaded: !is_paginating && !email_state.has_load_error,
   });
 
   const totals_authoritative = categories.enabled
