@@ -41,6 +41,7 @@ import { COMPOSE_DEFERRED_SRC_ATTRIBUTE } from "@/lib/compose_deferred_markup";
 import { ensure_cell_placeholders } from "@/lib/signature_table";
 import { clear_editor_when_blank } from "@/lib/editor_blank";
 import { read_compose_editor_html } from "@/lib/editable_quoted_html";
+import { sync_list_direction } from "@/lib/text_direction";
 import { use_compose_image_hydration } from "@/hooks/use_compose_image_hydration";
 import {
   type HeadingLevel,
@@ -210,6 +211,9 @@ export function use_editor({
 
   const schedule_input = useCallback(() => {
     clear_editor_when_blank(editor_ref.current);
+    if (editor_ref.current && !is_plain_text_mode_ref.current) {
+      sync_list_direction(editor_ref.current);
+    }
 
     if (pending_input_ref.current) return;
 
