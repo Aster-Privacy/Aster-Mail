@@ -1804,9 +1804,7 @@ export const ja = {
     open_menu_label: "メニューを開く",
     edit_contact: "連絡先を編集",
     new_contact: "新しい連絡先",
-    at_least_one_name_required: "名前を少なくとも1つ入力してください",
-    at_least_one_email_required:
-      "メールアドレスを少なくとも1つ入力してください",
+    contact_needs_identity: "名前、メールアドレス、または電話番号を入力してください",
     empty: "空",
     disabled: "無効",
     ghost_mode_title: "ゴーストモード",

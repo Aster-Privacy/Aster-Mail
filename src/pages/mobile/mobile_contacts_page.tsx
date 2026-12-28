@@ -27,6 +27,7 @@ import { ContactFormView } from "./mobile_contact_form_view";
 import { use_mobile_contacts_state } from "./use_mobile_contacts_state";
 
 import { ConfirmModal } from "@/components/email/inbox/inbox_confirmation_dialog";
+import { contact_display_name } from "@/utils/contact_identity";
 
 interface MobileContactsPageProps {
   on_compose: (to?: string) => void;
@@ -102,13 +103,7 @@ function MobileContactsPage({
                 <h3 className="text-[17px] font-semibold text-[var(--text-primary)]">
                   {s.pending_delete_contact
                     ? `${s.t("common.delete")} ${
-                        [
-                          s.pending_delete_contact.first_name,
-                          s.pending_delete_contact.last_name,
-                        ]
-                          .filter(Boolean)
-                          .join(" ") ||
-                        s.pending_delete_contact.emails[0] ||
+                        contact_display_name(s.pending_delete_contact) ||
                         s.t("mail.contact")
                       }?`
                     : `${s.t("common.delete")} ${s.selected_ids.size} ${s.t("common.contacts").toLowerCase()}?`}

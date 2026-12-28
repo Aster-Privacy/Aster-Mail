@@ -1698,9 +1698,8 @@ export const de = {
     open_menu_label: "Menü öffnen",
     edit_contact: "Kontakt bearbeiten",
     new_contact: "Neuer Kontakt",
-    at_least_one_name_required: "Mindestens ein Name ist erforderlich",
-    at_least_one_email_required:
-      "Mindestens eine E-Mail-Adresse ist erforderlich",
+    contact_needs_identity:
+      "Füge einen Namen, eine E-Mail-Adresse oder eine Telefonnummer hinzu",
     empty: "Leer",
     send_email: "E-Mail senden",
     folder_preview: "Ordnervorschau",

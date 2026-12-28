@@ -42,6 +42,7 @@ import { use_should_reduce_motion } from "@/provider";
 import { MobileHeader } from "@/components/mobile/mobile_header";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { contact_display_name } from "@/utils/contact_identity";
 
 interface MobileContactListProps {
   contacts: DecryptedContact[];
@@ -344,12 +345,7 @@ export function MobileContactList({
               </div>
               <div className="mobile_contact_tiles">
                 {group_contacts.map((contact) => {
-                  const display_name =
-                    [contact.first_name, contact.last_name]
-                      .filter(Boolean)
-                      .join(" ") ||
-                    contact.emails[0] ||
-                    "";
+                  const display_name = contact_display_name(contact);
                   const primary_email = contact.emails[0] ?? "";
                   const subtitle = contact.company
                     ? contact.job_title

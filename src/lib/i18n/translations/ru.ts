@@ -1771,9 +1771,8 @@ export const ru = {
     open_menu_label: "Открыть меню",
     edit_contact: "Редактировать контакт",
     new_contact: "Новый контакт",
-    at_least_one_name_required: "Необходимо указать хотя бы одно имя",
-    at_least_one_email_required:
-      "Необходимо указать хотя бы один адрес электронной почты",
+    contact_needs_identity:
+      "Добавьте имя, адрес электронной почты или номер телефона",
     empty: "Пусто",
     disabled: "Отключено",
     ghost_mode_title: "Режим «Призрак»",

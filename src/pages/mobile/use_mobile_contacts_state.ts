@@ -44,7 +44,13 @@ import { relation_kind_key } from "@/utils/contact_relations";
 import { use_should_reduce_motion } from "@/provider";
 import { apply_server_group_membership } from "@/utils/contact_group_membership";
 import { show_toast } from "@/components/toast/simple_toast";
-import { contact_display_name } from "@/lib/contact_duplicates";
+import { normalize_phone } from "@/lib/contact_duplicates";
+import {
+  contact_display_name,
+  contact_primary_phone,
+  has_invalid_contact_email,
+  keeps_contact_identity,
+} from "@/utils/contact_identity";
 import {
   contact_to_form_data,
   sync_legacy_fields,
@@ -280,6 +286,11 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
           .map((c) => `${c.first_name} ${c.last_name}`.toLowerCase().trim())
           .filter(Boolean),
       );
+      const existing_phones = new Set(
+        contacts
+          .map((c) => normalize_phone(contact_primary_phone(c)))
+          .filter(Boolean),
+      );
       let imported = 0;
 
       for (const dc of device_contacts) {
@@ -303,6 +314,16 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
         const full_name = `${first_name} ${last_name}`.toLowerCase().trim();
 
         if (emails.length === 0 && full_name && existing_names.has(full_name))
+          continue;
+
+        const phone_key = normalize_phone(phone);
+
+        if (
+          emails.length === 0 &&
+          !full_name &&
+          phone_key &&
+          existing_phones.has(phone_key)
+        )
           continue;
 
         const company = dc.organization?.company || "";
@@ -347,6 +368,7 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
           imported++;
           for (const e of emails) existing_emails.add(e.toLowerCase());
           if (full_name) existing_names.add(full_name);
+          if (phone_key) existing_phones.add(phone_key);
         } catch {
           continue;
         }
@@ -837,7 +859,16 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
   const handle_save = useCallback(async () => {
     const saved_form = sync_legacy_fields(form_data, editing_contact);
 
-    if (saved_form.emails.length === 0) return;
+    if (!keeps_contact_identity(saved_form, editing_contact)) {
+      show_toast(t("common.contact_needs_identity"), "error");
+
+      return;
+    }
+    if (has_invalid_contact_email(saved_form.emails, editing_contact?.emails)) {
+      show_toast(t("common.enter_valid_emails"), "error");
+
+      return;
+    }
     set_is_saving(true);
     try {
       if (editing_contact) {

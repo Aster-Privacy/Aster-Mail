@@ -61,6 +61,7 @@ import {
 import { use_should_reduce_motion } from "@/provider";
 import { format_number } from "@/lib/utils";
 import { SearchField } from "@/components/ui/search_field";
+import { contact_primary_phone } from "@/utils/contact_identity";
 
 interface ModalContactListProps {
   contacts: DecryptedContact[];
@@ -591,13 +592,16 @@ export function ModalContactList({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="text-[14px] font-medium truncate text-txt-primary">
-                        {name || t("common.unnamed")}
+                        {name ||
+                          primary_email ||
+                          contact_primary_phone(contact) ||
+                          t("common.unnamed")}
                       </span>
                       {contact.is_favorite && (
                         <StarIcon className="w-3.5 h-3.5 fill-amber-400 text-amber-400 flex-shrink-0" />
                       )}
                     </div>
-                    {primary_email && (
+                    {name && primary_email && (
                       <p className="text-[12px] truncate text-txt-muted">
                         {primary_email}
                       </p>

@@ -27,6 +27,7 @@ import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Tooltip } from "@aster/ui";
 
 import { contact_trash_days_left } from "@/lib/contact_trash";
+import { contact_display_name } from "@/utils/contact_identity";
 
 interface ContactTrashPaneProps {
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
@@ -37,10 +38,7 @@ interface ContactTrashPaneProps {
   on_empty_trash: () => void;
 }
 
-const display_name_of = (contact: DecryptedContact): string =>
-  `${contact.first_name || ""} ${contact.last_name || ""}`.trim() ||
-  contact.emails[0] ||
-  "";
+const display_name_of = contact_display_name;
 
 export function ContactTrashPane({
   t,

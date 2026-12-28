@@ -19,16 +19,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { ContactGroup, DecryptedContact } from "@/types/contacts";
+import { contact_display_name } from "@/utils/contact_identity";
+
+export { contact_display_name };
 
 export const GROUP_VIEW_PARAM = "group_view";
-
-export function contact_display_name(contact: DecryptedContact): string {
-  return (
-    `${contact.first_name || ""} ${contact.last_name || ""}`.trim() ||
-    contact.emails[0] ||
-    ""
-  );
-}
 
 function compare_contacts(a: DecryptedContact, b: DecryptedContact): number {
   const by_name = contact_display_name(a).localeCompare(
