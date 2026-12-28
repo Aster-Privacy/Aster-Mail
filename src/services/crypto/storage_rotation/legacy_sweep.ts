@@ -138,9 +138,14 @@ export function legacy_sweep_progress_store(
     load(): ResealProgress | null {
       const stored = read_json<Partial<StoredSweep>>(key);
 
-      return stored?.marker === marker
-        ? read_reseal_progress(stored.progress)
-        : null;
+      const progress =
+        stored?.marker === marker
+          ? read_reseal_progress(stored.progress)
+          : null;
+
+      delete progress?.steps.ratchet_states;
+
+      return progress;
     },
     save(progress: ResealProgress): void {
       write_value(key, JSON.stringify({ marker, progress }));

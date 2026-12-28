@@ -523,18 +523,20 @@ async function sweep_once(passphrase: string): Promise<ResealRunResult | null> {
       set_aside ||
       (result.status === "done" && !result.unsettled_ratchet_rows);
     const local_ready = !may_retire || (await local_entries_resealed(data_kek));
-    const waiting = unsettled && !set_aside;
-
     const retired =
       may_retire &&
       local_ready &&
       (await retire_swept_storage_keks(swept_kek_ids, data_kek, set_aside));
+    const waiting = unsettled && !(set_aside && retired);
 
     if (waiting) {
       save_blocked_sweep(user_id, {
         keys,
         marker,
         since,
+        wait_from: result.openable_ratchet_rows
+          ? Date.now()
+          : (blocked?.wait_from ?? since),
         last_try: Date.now(),
         retry_soon: !!result.retry_ratchet_rows,
       });
