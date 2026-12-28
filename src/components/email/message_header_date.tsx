@@ -47,8 +47,7 @@ export function message_date_details(
   is_own_message: boolean,
   from_address: string | undefined,
 ): Pick<MessageHeaderDateProps, "direction" | "from_address" | "to_addresses"> {
-  const is_unsent =
-    message.item_type === "draft" || message.item_type === "scheduled";
+  const is_unsent = message.item_type === "draft";
 
   return {
     direction: is_unsent
