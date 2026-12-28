@@ -1787,8 +1787,8 @@ export const es = {
     open_menu_label: "Abrir menú",
     edit_contact: "Editar contacto",
     new_contact: "Nuevo contacto",
-    at_least_one_name_required: "Se requiere al menos un nombre",
-    at_least_one_email_required: "Se requiere al menos un correo",
+    contact_needs_identity:
+      "Añade un nombre, un correo o un número de teléfono",
     empty: "Vacío",
     disabled: "Desactivado",
     ghost_mode_title: "Modo fantasma",

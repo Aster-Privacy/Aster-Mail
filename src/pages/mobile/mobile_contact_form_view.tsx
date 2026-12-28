@@ -63,6 +63,7 @@ import {
   MobileRelationList,
   MobileTypedEntryList,
 } from "./mobile_contact_entry_fields";
+import { has_contact_identity } from "@/utils/contact_identity";
 
 export type ContactEntryPatch = Partial<
   Pick<
@@ -187,7 +188,13 @@ export function ContactFormView({
         </span>
         <button
           className="aster_btn_depth rounded-[var(--aster-radius-control)] px-4 py-1.5 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-40"
-          disabled={!first_email || is_saving}
+          disabled={
+            !has_contact_identity({
+              ...form_data,
+              emails: email_entries.map((entry) => entry.value),
+              phone_entries,
+            }) || is_saving
+          }
           type="button"
           onClick={on_save}
         >

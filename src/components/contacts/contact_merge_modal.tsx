@@ -39,7 +39,8 @@ import {
 } from "@/components/common/hooks/contacts_state_helpers";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
-import { contact_display_name, merge_contacts } from "@/lib/contact_duplicates";
+import { merge_contacts } from "@/lib/contact_duplicates";
+import { contact_display_name } from "@/utils/contact_identity";
 import { emit_contacts_changed } from "@/hooks/mail_events";
 import { update_contact_encrypted } from "@/services/api/contacts";
 import { user_facing_error } from "@/utils/user_facing_error";
@@ -221,10 +222,7 @@ export function ContactMergeModal({
   const detail_rows = useMemo(() => {
     if (!preview) return [];
 
-    const name =
-      `${preview.first_name} ${preview.last_name}`.trim() ||
-      preview.emails[0] ||
-      "";
+    const name = contact_display_name(preview);
 
     return [
       { key: "name", label: t("common.name"), values: name ? [name] : [] },

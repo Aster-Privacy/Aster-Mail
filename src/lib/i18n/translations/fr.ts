@@ -1797,8 +1797,8 @@ export const fr = {
     open_menu_label: "Ouvrir le menu",
     edit_contact: "Modifier le contact",
     new_contact: "Nouveau contact",
-    at_least_one_name_required: "Au moins un nom est requis",
-    at_least_one_email_required: "Au moins un e-mail est requis",
+    contact_needs_identity:
+      "Ajoutez un nom, un e-mail ou un numéro de téléphone",
     empty: "Vide",
     send_email: "Envoyer un e-mail",
     folder_preview: "Aperçu du dossier",

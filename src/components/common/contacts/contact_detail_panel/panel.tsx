@@ -131,6 +131,10 @@ import {
 } from "@/utils/contact_socials";
 import { format_full_datetime } from "@/utils/date_format";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
+import {
+  has_contact_identity,
+  has_invalid_contact_email,
+} from "@/utils/contact_identity";
 
 export function ContactDetailPanel({
   t,
@@ -290,6 +294,28 @@ export function ContactDetailPanel({
       },
       is_creating_new ? undefined : selected_contact,
     );
+
+    if (
+      has_invalid_contact_email(
+        base.emails,
+        is_creating_new ? [] : selected_contact?.emails,
+      )
+    ) {
+      show_toast(t("common.enter_valid_emails"), "error");
+
+      return;
+    }
+
+    const had_identity =
+      !is_creating_new &&
+      !!selected_contact &&
+      has_contact_identity(selected_contact);
+
+    if ((is_creating_new || had_identity) && !has_contact_identity(base)) {
+      show_toast(t("common.contact_needs_identity"), "error");
+
+      return;
+    }
 
     if (is_creating_new) {
       if (!on_inline_create) return;

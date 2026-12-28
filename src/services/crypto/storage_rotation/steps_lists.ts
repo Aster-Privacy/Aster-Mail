@@ -52,6 +52,7 @@ import { account_row_aad } from "../account_row_field";
 import { parse_contact_payload } from "@/services/api/contact_payload";
 import { parse_group_payload } from "@/services/api/contacts";
 import { normalize_email } from "@/services/api/sender_utils";
+import { contact_token_input } from "@/utils/contact_identity";
 
 export const CONTACTS_HMAC_INFO = "contacts-hmac-v2";
 export const CONTACTS_SEARCH_INFO = "contacts-search-v2";
@@ -151,7 +152,7 @@ async function build_contact_item(
     const contact_token = await sign_under_new(
       keys,
       CONTACTS_HMAC_INFO,
-      `${first_name} ${last_name} ${emails.join(" ")}`.toLowerCase(),
+      contact_token_input(record),
     );
     const full_name = `${first_name} ${last_name}`.trim();
     const item: Record<string, unknown> = {

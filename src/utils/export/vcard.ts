@@ -115,6 +115,7 @@ export function serialize_vcard(contact: VCardContact): string {
     contact.display_name ||
     `${first} ${last}`.trim() ||
     (contact.emails && contact.emails[0]) ||
+    contact.phone ||
     "Unknown";
 
   lines.push(fold_line(`FN:${escape_value(display)}`));

@@ -1650,8 +1650,7 @@ export const pt_br = {
     open_menu_label: "Abrir menu",
     edit_contact: "Editar contato",
     new_contact: "Novo contato",
-    at_least_one_name_required: "Pelo menos um nome é obrigatório",
-    at_least_one_email_required: "Pelo menos um e-mail é obrigatório",
+    contact_needs_identity: "Adicione um nome, e-mail ou número de telefone",
     empty: "Vazio",
     files_protected_in_transit:
       "Estes arquivos foram protegidos e criptografados em trânsito.",

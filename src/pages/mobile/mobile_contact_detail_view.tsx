@@ -78,6 +78,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown_menu";
+import { contact_display_name } from "@/utils/contact_identity";
 
 function DetailCard({ children }: { children: React.ReactNode }) {
   return (
@@ -180,10 +181,7 @@ export function ContactDetailView({
 }) {
   const { t } = use_i18n();
   const { handle_external_link } = use_external_link();
-  const display_name =
-    [contact.first_name, contact.last_name].filter(Boolean).join(" ") ||
-    contact.emails[0] ||
-    "";
+  const display_name = contact_display_name(contact);
   const primary_email = contact.emails[0] ?? "";
   const navigate = useNavigate();
   const contact_mail_query = build_contact_mail_query(contact.emails);

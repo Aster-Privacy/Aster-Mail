@@ -42,7 +42,11 @@ import { ContactFormSocial } from "./contact_form_social";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { use_unsaved_changes_guard } from "@/hooks/use_unsaved_changes_guard";
-import { cn, EMAIL_REGEX } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import {
+  has_contact_identity,
+  has_invalid_contact_email,
+} from "@/utils/contact_identity";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
 import { PROFILE_PICTURE_ACCEPT } from "@/hooks/use_profile_picture_upload";
@@ -160,11 +164,14 @@ export function ContactForm({
 
   const handle_change = (field: keyof ContactFormData, value: unknown) => {
     set_form_data((prev) => ({ ...prev, [field]: value }));
-    if (errors[field]) {
+    const clears_identity = field === "last_name" || field === "phone";
+
+    if (errors[field] || (clears_identity && errors.first_name)) {
       set_errors((prev) => {
         const next = { ...prev };
 
         delete next[field];
+        if (clears_identity) delete next.first_name;
 
         return next;
       });
@@ -179,11 +186,12 @@ export function ContactForm({
 
       return { ...prev, emails: new_emails };
     });
-    if (errors.emails) {
+    if (errors.emails || errors.first_name) {
       set_errors((prev) => {
         const next = { ...prev };
 
         delete next.emails;
+        delete next.first_name;
 
         return next;
       });
@@ -220,22 +228,12 @@ export function ContactForm({
   const validate_form = (): boolean => {
     const new_errors: Record<string, string> = {};
 
-    if (!form_data.first_name.trim() && !form_data.last_name.trim()) {
-      new_errors.first_name = t("common.at_least_one_name_required");
+    if (!has_contact_identity(form_data)) {
+      new_errors.first_name = t("common.contact_needs_identity");
     }
 
-    const valid_emails = form_data.emails.filter((email) => email.trim());
-
-    if (valid_emails.length === 0) {
-      new_errors.emails = t("common.at_least_one_email_required");
-    } else {
-      const invalid_email = valid_emails.find(
-        (email) => !EMAIL_REGEX.test(email),
-      );
-
-      if (invalid_email) {
-        new_errors.emails = t("common.enter_valid_emails");
-      }
+    if (has_invalid_contact_email(form_data.emails)) {
+      new_errors.emails = t("common.enter_valid_emails");
     }
 
     set_errors(new_errors);

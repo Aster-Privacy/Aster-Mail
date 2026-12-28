@@ -37,6 +37,7 @@ import {
   typed_vcard_lines,
   type VCardGroupCounter,
 } from "@/utils/vcard_labels";
+import { contact_display_name } from "@/utils/contact_identity";
 
 const escape_value = (value: string): string =>
   value
@@ -68,11 +69,7 @@ const fold_line = (line: string): string => {
   return parts.join("\r\n");
 };
 
-const display_name_of = (contact: DecryptedContact): string => {
-  const full = `${contact.first_name || ""} ${contact.last_name || ""}`.trim();
-
-  return full || contact.emails[0] || "";
-};
+const display_name_of = contact_display_name;
 
 const vcard_photo_of = (
   value: string,
@@ -223,9 +220,7 @@ export const contact_to_vcard = (
       const group = `item${group_counter.value}`;
       const param = social_vcard_type_param(custom_label);
 
-      push(
-        `${group}.X-SOCIALPROFILE${param ? `;TYPE=${param}` : ""}:${value}`,
-      );
+      push(`${group}.X-SOCIALPROFILE${param ? `;TYPE=${param}` : ""}:${value}`);
       push(`${group}.X-ABLabel:${escape_value(custom_label)}`);
       continue;
     }
@@ -531,9 +526,7 @@ export const contact_share_phones = (contact: DecryptedContact): string[] => {
 export const contact_to_share_text = (contact: DecryptedContact): string => {
   const name = share_name_of(contact);
 
-  return [...(name ? [name] : []), ...contact_share_phones(contact)].join(
-    "\n",
-  );
+  return [...(name ? [name] : []), ...contact_share_phones(contact)].join("\n");
 };
 
 export type ShareTextResult = "shared" | "copied" | "cancelled" | "failed";

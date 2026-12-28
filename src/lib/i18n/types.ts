@@ -2942,8 +2942,7 @@ export interface CommonTranslations {
   open_menu_label: string;
   edit_contact: string;
   new_contact: string;
-  at_least_one_name_required: string;
-  at_least_one_email_required: string;
+  contact_needs_identity: string;
   empty: string;
   disabled: string;
   ghost_mode_title: string;

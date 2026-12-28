@@ -72,6 +72,7 @@ import {
   legacy_phone_entries,
   type LegacyContactFields,
 } from "@/services/api/contact_legacy_entries";
+import { contact_token_input } from "@/utils/contact_identity";
 
 function array_to_base64(array: Uint8Array): string {
   let binary = "";
@@ -207,29 +208,6 @@ async function generate_search_token(value: string): Promise<string> {
   const hash = await crypto.subtle.sign("HMAC", search_key, data);
 
   return array_to_base64(new Uint8Array(hash));
-}
-
-function contact_token_input(contact: ContactFormData): string {
-  const { first_name, last_name, emails } = contact;
-  const identity = `${first_name} ${last_name} ${emails.join(" ")}`;
-
-  if (identity.trim()) return identity.toLowerCase();
-
-  const company = contact.company?.trim().toLowerCase() ?? "";
-  const phone = (contact.phone || contact.phone_entries?.[0]?.value || "")
-    .trim()
-    .toLowerCase();
-  const prefix = `\u0000contact-v1\u0000${company}\u0000${phone}`;
-
-  if (company || phone) return prefix;
-
-  const fields = Object.keys(contact).sort();
-  const values = fields.map((key) => [
-    key,
-    contact[key as keyof ContactFormData],
-  ]);
-
-  return `${prefix}\u0000${JSON.stringify(values)}`;
 }
 
 export async function generate_contact_token(

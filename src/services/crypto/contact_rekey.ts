@@ -20,6 +20,7 @@
 //
 import type { ContactFormData } from "@/types/contacts";
 import { array_to_base64 } from "./base64";
+import { contact_token_input } from "@/utils/contact_identity";
 
 export interface ContactRekeyPayload {
   id: string;
@@ -56,7 +57,7 @@ export async function build_contact_rekey(
   const data_nonce = array_to_base64(nonce);
   const { first_name, last_name, emails, company } = contact;
   const name = first_name + " " + last_name;
-  const contact_token = await sign(hmac, (name + " " + emails.join(" ")).toLowerCase());
+  const contact_token = await sign(hmac, contact_token_input(contact));
   const integrity_hash = await sign(hmac, [encrypted_data, data_nonce, data_version].join(":"));
   const result: ContactRekeyPayload = {
     id, encrypted_data, data_nonce, contact_token, data_version, integrity_hash,

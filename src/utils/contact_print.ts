@@ -21,6 +21,7 @@
 import type { DecryptedContact } from "@/types/contacts";
 
 import { print_document_in_page, print_page_css } from "@/utils/print_page";
+import { contact_display_name } from "@/utils/contact_identity";
 
 export interface ContactPrintLabels {
   title: string;
@@ -40,10 +41,7 @@ const escape_html = (value: string): string =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const display_name_of = (contact: DecryptedContact): string =>
-  `${contact.first_name || ""} ${contact.last_name || ""}`.trim() ||
-  contact.emails[0] ||
-  "";
+const display_name_of = contact_display_name;
 
 const address_text_of = (contact: DecryptedContact): string => {
   const address = contact.address;
