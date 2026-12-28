@@ -96,6 +96,8 @@ import {
   COMPOSE_CARET_BLOCK,
   SIGNATURE_GAP_BLOCK,
   insert_signature_node,
+  flatten_editor_to_plain_text,
+  to_plain_text_signature_node,
 } from "@/lib/signature_html";
 import { outgoing_html_to_plain_text } from "@/lib/outgoing_plain_text";
 import { extract_cid_references } from "@/lib/cid_resolver";
@@ -1583,10 +1585,9 @@ export function use_compose({
           contain_draft_quotes(resolved_html, quote_options_ref.current()),
         );
         if (is_plain_text_ref.current) {
-          const text = editor_plain_text(message_textarea_ref.current);
-
-          message_textarea_ref.current.innerText = text;
-          set_message(text);
+          set_message(
+            flatten_editor_to_plain_text(message_textarea_ref.current),
+          );
         } else {
           set_message(
             read_compose_editor_html(message_textarea_ref.current.innerHTML),
@@ -1668,13 +1669,17 @@ export function use_compose({
     const wrapper = document.createElement("div");
 
     wrapper.innerHTML = defer_compose_images(sanitized.html);
-    const new_node = wrapper.firstElementChild;
+    const rich_node = wrapper.firstElementChild;
 
-    if (!new_node) {
+    if (!rich_node) {
       last_signature_id_ref.current = target.id;
 
       return;
     }
+    const new_node = is_plain_text_ref.current
+      ? to_plain_text_signature_node(rich_node)
+      : rich_node;
+
     if (existing) {
       existing.replaceWith(new_node);
     } else {

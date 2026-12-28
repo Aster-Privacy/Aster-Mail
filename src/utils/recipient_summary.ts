@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { saved_contact_name } from "@/lib/sender_trust_store";
+
 export interface SummaryRecipient {
   name?: string | null;
   email?: string | null;
@@ -28,7 +30,8 @@ function normalize(value: string | null | undefined): string {
 }
 
 function short_label(recipient: SummaryRecipient): string {
-  const name = (recipient.name ?? "").trim();
+  const name =
+    saved_contact_name(recipient.email) || (recipient.name ?? "").trim();
 
   if (name) return name;
 

@@ -253,6 +253,18 @@ export function ComposeWindow({
     initial_ghost_mode && !initial_ghost_ready.current;
   const start_shake_watch = use_shake_feedback();
 
+  const handle_fullscreen_click = useCallback(() => {
+    if (is_minimized) {
+      set_is_expanded(true);
+      on_toggle_minimize();
+
+      return;
+    }
+    set_is_expanded((expanded) => !expanded);
+  }, [is_minimized, on_toggle_minimize]);
+
+  const shows_exit_fullscreen = is_expanded && !is_minimized;
+
   const handle_header_click = useCallback(() => {
     if (did_drag()) {
       return;
@@ -464,15 +476,15 @@ export function ComposeWindow({
               </button>
               <button
                 aria-label={
-                  is_expanded
+                  shows_exit_fullscreen
                     ? t("mail.exit_fullscreen")
                     : t("mail.enter_fullscreen")
                 }
                 className={COMPOSE_ICON_BUTTON_CLASS}
                 type="button"
-                onClick={() => set_is_expanded(!is_expanded)}
+                onClick={handle_fullscreen_click}
               >
-                {is_expanded ? (
+                {shows_exit_fullscreen ? (
                   <ArrowsPointingInIcon
                     aria-hidden="true"
                     className="w-[18px] h-[18px]"
@@ -545,7 +557,9 @@ export function ComposeWindow({
                     <SenderSelector
                       disabled={compose.aliases_loading}
                       ghost_error={compose.ghost_mode.error}
-                      ghost_expiry_days={compose.ghost_mode.new_ghost_expiry_days}
+                      ghost_expiry_days={
+                        compose.ghost_mode.new_ghost_expiry_days
+                      }
                       ghost_locked={compose.ghost_mode.is_thread_locked}
                       is_creating_ghost={compose.ghost_mode.is_creating}
                       on_create_ghost={compose.ghost_mode.create_new_ghost}

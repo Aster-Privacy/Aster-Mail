@@ -60,6 +60,7 @@ import {
   ReportPhishingIcon,
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
+import { use_toolbar_fit } from "@/components/email/viewer_shared/use_toolbar_fit";
 import { use_label_picker } from "@/components/email/hooks/use_label_picker";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -90,6 +91,17 @@ import {
   system_move_targets,
   type SystemMoveTarget,
 } from "@/lib/system_move_targets";
+
+type ToolbarActionId =
+  | "move"
+  | "snooze"
+  | "labels"
+  | "read"
+  | "expand"
+  | "pin"
+  | "spam"
+  | "archive"
+  | "trash";
 
 export interface ViewerToolbarActionsProps {
   is_pinned: boolean;
@@ -136,7 +148,6 @@ export interface ViewerToolbarActionsProps {
   button_px?: number;
   icon_size?: string;
   dropdown_align?: "start" | "end";
-  hide_class?: string;
   spread_layout?: boolean;
   show_nav?: boolean;
   show_pin?: boolean;
@@ -179,7 +190,6 @@ export function ViewerToolbarActions({
   button_px,
   icon_size = "w-5 h-5",
   dropdown_align = "end",
-  hide_class = "",
   spread_layout = false,
   show_nav = false,
   show_pin = true,
@@ -200,6 +210,25 @@ export function ViewerToolbarActions({
   const show_category_move =
     preferences.inbox_categories_enabled !== false &&
     can_move_to_category(mail_item);
+  const inline_read_toggle = show_read_toggle ?? is_advanced;
+  const has_expand_toggle = thread_messages.length > 1;
+  const collapse_order = [
+    is_advanced && "move",
+    is_advanced && on_snooze && "snooze",
+    labels && "labels",
+    inline_read_toggle && "read",
+    has_expand_toggle && "expand",
+    show_pin && "pin",
+    ((is_spam && on_not_spam) || on_spam) && "spam",
+    "archive",
+    "trash",
+  ].filter(Boolean) as ToolbarActionId[];
+  const hidden_count = use_toolbar_fit(
+    more_ref,
+    collapse_order.length,
+    [...collapse_order, current_index, total_count, app_locale()].join("|"),
+  );
+  const hidden_actions = new Set(collapse_order.slice(0, hidden_count));
   const btn_style = button_px
     ? {
         width: button_px,
@@ -212,7 +241,7 @@ export function ViewerToolbarActions({
   const muted_style = btn_style
     ? { ...btn_style, color: "var(--text-muted)" }
     : { color: "var(--text-muted)" };
-  const btn_common = `flex-shrink-0 rounded-full ${hide_class} ${button_size}`;
+  const btn_common = `flex-shrink-0 rounded-full ${button_size}`;
   const btn_base = `${btn_common} hover:!text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]`;
   const btn_trash = btn_base;
   const btn_spam = btn_base;
@@ -337,8 +366,16 @@ export function ViewerToolbarActions({
     </>
   );
 
+  const toggle_thread_expansion = () => {
+    if (thread_expand_state.all_expanded) {
+      thread_list_ref.current?.collapse_all();
+    } else {
+      thread_list_ref.current?.expand_all();
+    }
+  };
+
   const collapse_expand_button =
-    thread_messages.length > 1 ? (
+    has_expand_toggle && !hidden_actions.has("expand") ? (
       <Tooltip
         tip={
           thread_expand_state.all_expanded
@@ -351,13 +388,7 @@ export function ViewerToolbarActions({
           size="icon"
           style={muted_style}
           variant="ghost"
-          onClick={() => {
-            if (thread_expand_state.all_expanded) {
-              thread_list_ref.current?.collapse_all();
-            } else {
-              thread_list_ref.current?.expand_all();
-            }
-          }}
+          onClick={toggle_thread_expansion}
         >
           {thread_expand_state.all_expanded ? (
             <ChevronDoubleUpIcon className={icon_size} />
@@ -410,11 +441,9 @@ export function ViewerToolbarActions({
       </div>
     ) : null;
 
-  const inline_read_toggle = show_read_toggle ?? is_advanced;
-
   return (
     <>
-      {show_pin && (
+      {show_pin && !hidden_actions.has("pin") && (
         <Tooltip tip={is_pinned ? t("mail.unpin") : t("mail.pin_to_top")}>
           <Button
             aria-label={is_pinned ? t("mail.unpin") : t("mail.pin_to_top")}
@@ -433,7 +462,7 @@ export function ViewerToolbarActions({
         </Tooltip>
       )}
 
-      {is_archived && on_unarchive ? (
+      {hidden_actions.has("archive") ? null : is_archived && on_unarchive ? (
         <Tooltip tip={t("mail.move_to_inbox")}>
           <Button
             aria-label={t("mail.move_to_inbox")}
@@ -463,7 +492,7 @@ export function ViewerToolbarActions({
         </Tooltip>
       )}
 
-      {is_spam && on_not_spam ? (
+      {hidden_actions.has("spam") ? null : is_spam && on_not_spam ? (
         <Tooltip
           tip={`${t("mail.not_spam")} - ${t("mail.not_spam_reports_domains")}`}
         >
@@ -495,21 +524,23 @@ export function ViewerToolbarActions({
         </Tooltip>
       ) : null}
 
-      <Tooltip tip={trash_label}>
-        <Button
-          aria-label={trash_label}
-          className={btn_trash}
-          disabled={is_trash_loading}
-          size="icon"
-          style={muted_style}
-          variant="ghost"
-          onClick={on_trash}
-        >
-          <TrashIcon className={icon_size} />
-        </Button>
-      </Tooltip>
+      {!hidden_actions.has("trash") && (
+        <Tooltip tip={trash_label}>
+          <Button
+            aria-label={trash_label}
+            className={btn_trash}
+            disabled={is_trash_loading}
+            size="icon"
+            style={muted_style}
+            variant="ghost"
+            onClick={on_trash}
+          >
+            <TrashIcon className={icon_size} />
+          </Button>
+        </Tooltip>
+      )}
 
-      {inline_read_toggle && (
+      {inline_read_toggle && !hidden_actions.has("read") && (
         <Tooltip
           tip={is_read ? t("mail.mark_as_unread") : t("mail.mark_as_read")}
         >
@@ -528,7 +559,7 @@ export function ViewerToolbarActions({
         </Tooltip>
       )}
 
-      {labels && (
+      {labels && !hidden_actions.has("labels") && (
         <Tooltip tip={t("common.labels")}>
           <Button
             ref={button_ref}
@@ -547,7 +578,7 @@ export function ViewerToolbarActions({
 
       {is_advanced && (
         <>
-          {on_snooze && (
+          {on_snooze && !hidden_actions.has("snooze") && (
             <Tooltip tip={t("mail.snooze")}>
               <Button
                 className={btn_base}
@@ -561,7 +592,7 @@ export function ViewerToolbarActions({
             </Tooltip>
           )}
 
-          {show_move_menu ? (
+          {hidden_actions.has("move") ? null : show_move_menu ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -601,7 +632,7 @@ export function ViewerToolbarActions({
         <DropdownMenuTrigger asChild>
           <Button
             ref={more_ref}
-            className={`${button_size} hover:!text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]`}
+            className={`flex-shrink-0 ${button_size} hover:!text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]`}
             size="icon"
             style={muted_style}
             title={t("common.more")}
@@ -635,7 +666,40 @@ export function ViewerToolbarActions({
             />
             {is_pinned ? t("mail.unpin") : t("mail.pin_to_top")}
           </DropdownMenuItem>
+          {hidden_actions.has("snooze") && on_snooze && (
+            <DropdownMenuItem onSelect={on_snooze}>
+              <ClockIcon className="w-4 h-4 me-2" />
+              {t("mail.snooze")}
+            </DropdownMenuItem>
+          )}
+          {hidden_actions.has("expand") && (
+            <DropdownMenuItem onSelect={toggle_thread_expansion}>
+              {thread_expand_state.all_expanded ? (
+                <ChevronDoubleUpIcon className="w-4 h-4 me-2" />
+              ) : (
+                <ChevronDoubleDownIcon className="w-4 h-4 me-2" />
+              )}
+              {thread_expand_state.all_expanded
+                ? t("common.collapse_all")
+                : t("common.expand_all")}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator />
+          {hidden_actions.has("archive") && (
+            <DropdownMenuItem
+              disabled={is_archive_loading}
+              onSelect={is_archived && on_unarchive ? on_unarchive : on_archive}
+            >
+              {is_archived && on_unarchive ? (
+                <InboxIcon className="w-4 h-4 me-2" />
+              ) : (
+                <ArchiveBoxIcon className="w-4 h-4 me-2" />
+              )}
+              {is_archived && on_unarchive
+                ? t("mail.move_to_inbox")
+                : archive_label}
+            </DropdownMenuItem>
+          )}
           {is_spam && on_not_spam ? (
             <DropdownMenuItem
               disabled={is_spam_loading}
@@ -678,9 +742,7 @@ export function ViewerToolbarActions({
             onClick={on_trash}
           >
             <TrashIcon className="w-4 h-4 me-2" />
-            {is_trashed_item
-              ? t("mail.delete_permanently")
-              : t("mail.move_to_trash")}
+            {trash_label}
           </DropdownMenuItem>
           {show_move_menu && (
             <DropdownMenuSub>
@@ -760,7 +822,7 @@ export function ViewerToolbarActions({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {spread_layout && <div className="flex-1" />}
+      {spread_layout && <div data-toolbar-space className="flex-1" />}
 
       {spread_layout && collapse_expand_button}
 

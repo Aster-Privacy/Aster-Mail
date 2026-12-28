@@ -371,6 +371,12 @@ export function use_forward_modal({
     is_plain_text_mode,
     on_files_drop: (files: File[]) => files_drop_ref.current?.(files),
     strip_exif_on_compose: preferences.strip_exif_on_compose,
+    get_inline_image_budget: () =>
+      get_max_total_attachments_size() -
+      attachments_ref.current.reduce(
+        (total, file) => total + file.size_bytes,
+        0,
+      ),
   });
 
   const active_formats = editor.format_state.active_formats;

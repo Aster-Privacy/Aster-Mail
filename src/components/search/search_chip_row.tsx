@@ -696,7 +696,7 @@ export function SearchChipRow({
                 value={custom_before}
               />
               <button
-                className="h-8 rounded-lg text-xs font-medium bg-[var(--accent-blue)] text-[var(--accent-fg,#ffffff)] hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="h-8 rounded-lg text-xs font-medium bg-[var(--accent-blue)] text-[var(--accent-fg,#ffffff)] hover:bg-[color-mix(in_srgb,var(--accent-color,#3b82f6)_92%,white)] disabled:opacity-50"
                 disabled={!custom_after && !custom_before}
                 type="button"
                 onClick={apply_custom_range}

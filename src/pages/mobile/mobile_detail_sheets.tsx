@@ -62,7 +62,10 @@ import {
   ReportPhishingIcon,
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
-import { format_datetime_hint } from "@/utils/date_format";
+import {
+  format_datetime_hint,
+  format_exact_datetime,
+} from "@/utils/date_format";
 import { compute_snooze_target } from "@/utils/snooze_targets";
 import { CustomSnoozeModal } from "@/components/modals/custom_snooze_modal";
 import { trigger_download } from "@/utils/download_blob";
@@ -873,13 +876,11 @@ export function MobileMessageDetailsSheet({
   message,
   on_close,
   size_bytes,
-  format_detail,
   t,
 }: {
   message: DecryptedThreadMessage | null;
   on_close: () => void;
   size_bytes?: number;
-  format_detail: (date: Date) => string;
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
 }) {
   use_sender_trust_context();
@@ -989,7 +990,9 @@ export function MobileMessageDetailsSheet({
                 {t("common.date_label")}
               </span>
               <span className="text-[12px] text-[var(--text-secondary)]">
-                {format_safe_date(message.timestamp, format_detail)}
+                {format_safe_date(message.timestamp, (date) =>
+                  format_exact_datetime(date, undefined, t),
+                )}
               </span>
             </div>
 

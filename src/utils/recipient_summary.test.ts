@@ -25,6 +25,11 @@ import {
   is_primary_address,
 } from "./recipient_summary";
 
+import {
+  clear_sender_trust_context,
+  set_trust_contacts,
+} from "@/lib/sender_trust_store";
+
 const is_own = (email: string): boolean =>
   is_primary_address(email, "me@astermail.org");
 
@@ -44,6 +49,21 @@ describe("build_recipient_summary_labels", () => {
     );
 
     expect(labels).toEqual(["me", "Bea", "Cal", "dee"]);
+  });
+
+  it("names a recipient the way their saved contact does", () => {
+    set_trust_contacts([
+      { name: "Robin Vale", emails: ["info@robinvale.example"] },
+    ]);
+    const labels = build_recipient_summary_labels(
+      [{ name: "", email: "Info@robinvale.example" }],
+      [],
+      is_own,
+      "me",
+    );
+
+    clear_sender_trust_context();
+    expect(labels).toEqual(["Robin Vale"]);
   });
 
   it("keeps Cc recipients when you are the only To recipient", () => {

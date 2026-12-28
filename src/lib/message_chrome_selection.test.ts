@@ -43,11 +43,11 @@ describe("message chrome is not selectable", () => {
     expect(line_with(block, "flex flex-shrink-0 items-center gap-0.5")).toContain(
       "select-none",
     );
-    expect(line_with(block, 'className="flex-shrink-0 mt-0.5')).toContain(
-      "select-none",
-    );
     expect(
-      line_with(block, "flex-shrink-0 mt-0.5 select-none rounded-full"),
+      line_with(block, "className={`${MESSAGE_HEADER_AVATAR_CLASS}"),
+    ).toContain("select-none");
+    expect(
+      line_with(block, "MESSAGE_HEADER_AVATAR_CLASS} select-none rounded-full"),
     ).toContain("select-none");
   });
 

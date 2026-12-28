@@ -215,6 +215,18 @@ function click(node: HTMLElement) {
   });
 }
 
+function fullscreen_button(): HTMLElement {
+  const node = document.querySelector<HTMLElement>(
+    '[aria-label="mail.enter_fullscreen"], [aria-label="mail.exit_fullscreen"]',
+  );
+
+  if (!node) {
+    throw new Error("fullscreen button not found");
+  }
+
+  return node;
+}
+
 describe("compose window minimize while full window", () => {
   let container: HTMLDivElement;
   let root: Root;
@@ -251,6 +263,31 @@ describe("compose window minimize while full window", () => {
       "rounded-t-[var(--aster-radius-floating)]",
     );
     expect(shell().style.width).toBe("320px");
+  });
+
+  it("opens full window from the minimized bar", () => {
+    click(minimize_button());
+    expect(fullscreen_button().getAttribute("aria-label")).toBe(
+      "mail.enter_fullscreen",
+    );
+
+    click(fullscreen_button());
+
+    expect(shell().className).toContain("inset-4");
+    expect(
+      document.querySelector('[data-testid="compose-editor"]'),
+    ).not.toBeNull();
+  });
+
+  it("opens full window from the bar of a docked window", () => {
+    click(fullscreen_button());
+    expect(shell().className).not.toContain("inset-4");
+
+    click(minimize_button());
+    click(fullscreen_button());
+
+    expect(shell().className).toContain("inset-4");
+    expect(backdrop()).not.toBeNull();
   });
 
   it("removes the full window backdrop when minimized", () => {

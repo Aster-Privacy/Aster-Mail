@@ -35,7 +35,17 @@ import { MessageDetailsModal } from "@/components/email/message_details_modal";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { SenderIdentityMark } from "@/components/email/banners/sender_identity_notice";
-import { MessageHeaderDate } from "@/components/email/message_header_date";
+import {
+  MessageHeaderDate,
+  message_date_details,
+} from "@/components/email/message_header_date";
+import {
+  MESSAGE_HEADER_AVATAR_CLASS,
+  MESSAGE_HEADER_NAME_CLASS,
+  MESSAGE_HEADER_ROW_CLASS,
+  MESSAGE_HEADER_SECOND_LINE_CLASS,
+  MESSAGE_HEADER_TEXT_CLASS,
+} from "@/components/email/thread_message_header_layout";
 
 export function render_collapsed_thread_message(
   props: ThreadMessageBlockProps,
@@ -54,6 +64,7 @@ export function render_collapsed_thread_message(
     set_show_details_modal,
     collapsed_preview,
     is_ghost_sender,
+    is_own_message,
     show_sender_name,
     show_sender_email,
     sender_trust,
@@ -65,7 +76,7 @@ export function render_collapsed_thread_message(
   return (
     <div
       key="collapsed"
-      className="@container/msg-row group flex cursor-pointer select-none items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--aster-island-hover)] focus-visible:bg-[var(--aster-island-hover)]"
+      className={`@container/msg-row group ${MESSAGE_HEADER_ROW_CLASS} pe-4 pb-3.5 cursor-pointer select-none transition-colors hover:bg-[var(--aster-island-hover)] focus-visible:bg-[var(--aster-island-hover)]`}
       data-ripple
       role="button"
       tabIndex={0}
@@ -84,7 +95,7 @@ export function render_collapsed_thread_message(
     >
       <ProfileAvatar
         use_domain_logo
-        className="flex-shrink-0"
+        className={MESSAGE_HEADER_AVATAR_CLASS}
         email={show_sender_email}
         name={show_sender_name}
         plain={marks_hidden}
@@ -96,11 +107,11 @@ export function render_collapsed_thread_message(
         }
         size="md"
       />
-      <div className="flex-1 min-w-0">
+      <div className={MESSAGE_HEADER_TEXT_CLASS}>
         <div className="flex items-center gap-2">
           <span
             data-selectable
-            className="min-w-0 truncate text-sm font-semibold text-txt-primary"
+            className={`min-w-0 truncate text-sm font-semibold text-txt-primary ${MESSAGE_HEADER_NAME_CLASS}`}
           >
             {name}
           </span>
@@ -127,15 +138,22 @@ export function render_collapsed_thread_message(
             )}
             <MessageHeaderDate
               class_name="max-w-[45cqw]"
+              {...message_date_details(
+                message,
+                is_own_message,
+                show_sender_email,
+              )}
               timestamp={message.timestamp}
             />
           </span>
         </div>
-        {collapsed_preview && (
-          <p className="mt-0.5 truncate text-[13px] text-txt-muted">
-            {collapsed_preview}
-          </p>
-        )}
+        <div className={MESSAGE_HEADER_SECOND_LINE_CLASS}>
+          {collapsed_preview && (
+            <p className="truncate text-[13px] text-txt-muted">
+              {collapsed_preview}
+            </p>
+          )}
+        </div>
       </div>
 
       <MessageDetailsModal

@@ -20,7 +20,7 @@
 //
 import { outgoing_html_to_plain_text } from "./outgoing_plain_text";
 
-import { preserve_plain_spaces } from "@/hooks/editor_utils";
+import { editor_plain_text, preserve_plain_spaces } from "@/hooks/editor_utils";
 
 export const COMPOSE_CARET_BLOCK = "<div><br></div>";
 
@@ -338,6 +338,37 @@ export function to_plain_text_signature_node(
     });
 
   return node;
+}
+
+const SIGNATURE_SLOT = "\uE000";
+
+function to_text_nodes(doc: Document, text: string): Node[] {
+  return text.split("\n").flatMap((line, index) => {
+    const nodes: Node[] = index > 0 ? [doc.createElement("br")] : [];
+
+    if (line) nodes.push(doc.createTextNode(line));
+
+    return nodes;
+  });
+}
+
+export function flatten_editor_to_plain_text(editor: HTMLElement): string {
+  const doc = editor.ownerDocument;
+  const signature = find_own_signature(editor);
+  const slot = doc.createElement("div");
+
+  slot.textContent = SIGNATURE_SLOT;
+  signature?.replaceWith(slot);
+
+  const [before, after] = editor_plain_text(editor).split(SIGNATURE_SLOT);
+
+  editor.replaceChildren(
+    ...to_text_nodes(doc, before),
+    ...(signature ? [to_plain_text_signature_node(signature)] : []),
+    ...to_text_nodes(doc, (after ?? "").replace(/^\n/, "")),
+  );
+
+  return editor_plain_text(editor);
 }
 
 export function remove_signature_node(signature_node: Element): void {

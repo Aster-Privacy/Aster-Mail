@@ -10669,6 +10669,8 @@ export const zh_TW = {
     to_recipients_prefix: "給 {{ recipients }}",
     received_on_prefix: "透過 {{ address }} 接收",
     received_via_alias: "已送達別名 {{ address }}",
+    exact_sent: "傳送時間：{{ date }}",
+    exact_received: "接收時間：{{ date }}",
     forwarded_via: "透過 {{ address }}",
     forwarded_by_label: "轉寄方",
     new_reaction: "新回應",
