@@ -28,6 +28,7 @@ import type {
   PipelineMessage,
 } from "./pipeline";
 
+import { merge_eml_attachments } from "./merge_attachments";
 import { hash_prefix } from "./pipeline";
 import { readable_export_envelope } from "./readable_envelope";
 
@@ -44,6 +45,7 @@ import {
 } from "@/services/crypto/attachment_crypto";
 import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
+import { get_decrypted_mime_attachments } from "@/services/decrypted_mime_attachments";
 
 const PAGE_SIZE = 500;
 
@@ -243,6 +245,7 @@ export function create_account_message_source(): ExportSource {
             item,
             envelope_source_id(item),
           );
+          const decrypted_parts = get_decrypted_mime_attachments(item.id);
 
           if (!readable) {
             report_error?.({
@@ -255,10 +258,13 @@ export function create_account_message_source(): ExportSource {
 
           const is_sent_or_draft =
             item.item_type === "sent" || item.item_type === "draft";
-          const attachments = await build_attachments(
-            item.id,
-            item.has_attachments,
-            report_error,
+          const attachments = merge_eml_attachments(
+            await build_attachments(
+              item.id,
+              item.has_attachments,
+              report_error,
+            ),
+            decrypted_parts,
           );
 
           yield {

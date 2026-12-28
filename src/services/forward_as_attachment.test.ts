@@ -39,9 +39,9 @@ import {
   forwarded_subject,
   handle_mail_drop,
   has_dropped_files,
-  merge_eml_attachments,
   unique_eml_filenames,
 } from "@/services/forward_as_attachment";
+import { merge_eml_attachments } from "@/services/export/merge_attachments";
 
 function fake_transfer(
   data: Record<string, string>,
@@ -233,6 +233,101 @@ describe("merge_eml_attachments", () => {
       content_id: "logo@x",
     });
     expect(merged[1].open()).toEqual(new Uint8Array([9, 9]));
+  });
+
+  it("keeps different files that share a name and size", () => {
+    const stored = [
+      {
+        filename: "log.txt",
+        mime_type: "text/plain",
+        size: 2,
+        open: () => new Uint8Array([1, 1]),
+      },
+    ];
+    const part = {
+      filename: "log.txt",
+      content_type: "text/plain",
+      is_inline: false,
+    };
+    const merged = merge_eml_attachments(stored, [
+      { ...part, data: new Uint8Array([2, 2]) },
+      { ...part, data: new Uint8Array([3, 3]) },
+      { ...part, data: new Uint8Array([1, 1]) },
+    ]);
+
+    expect(merged.map((a) => a.open())).toEqual([
+      new Uint8Array([1, 1]),
+      new Uint8Array([2, 2]),
+      new Uint8Array([3, 3]),
+    ]);
+  });
+
+  it("keeps identical images that the body links to separately", () => {
+    const part = {
+      filename: "logo.png",
+      content_type: "image/png",
+      is_inline: true,
+      data: new Uint8Array([9, 9]),
+    };
+    const merged = merge_eml_attachments(
+      [],
+      [
+        { ...part, content_id: "top@x" },
+        { ...part, content_id: "bottom@x" },
+      ],
+    );
+
+    expect(merged.map((a) => a.content_id)).toEqual(["top@x", "bottom@x"]);
+  });
+
+  const report = {
+    filename: "report.pdf",
+    content_type: "application/pdf",
+    is_inline: false,
+    data: new Uint8Array([1]),
+  };
+
+  function stored_text(filename: string, mime_type: string, text: string) {
+    const data = new TextEncoder().encode(text);
+
+    return { filename, mime_type, size: data.length, open: () => data };
+  }
+
+  it.each([
+    ["version.txt", "application/pgp-encrypted", "Version: 1\r\n"],
+    ["version.txt", "text/plain", "Version: 1\r\n"],
+    [
+      "encrypted.asc",
+      "application/octet-stream",
+      "\r\n-----BEGIN PGP MESSAGE-----\r\n\r\nabc\r\n",
+    ],
+  ])(
+    "drops the wrapper %s (%s) once its contents are known",
+    (filename, mime_type, text) => {
+      const wrapper = [stored_text(filename, mime_type, text)];
+
+      expect(
+        merge_eml_attachments(wrapper, [report]).map((a) => a.filename),
+      ).toEqual(["report.pdf"]);
+      expect(merge_eml_attachments(wrapper, [])).toEqual(wrapper);
+    },
+  );
+
+  it.each([
+    ["version.txt", "text/plain", "Version: 1.5.9\n"],
+    ["version.txt", "text/plain", "release 42\n"],
+    ["encrypted.asc", "application/octet-stream", "my own notes"],
+    [
+      "encrypted.asc",
+      "application/octet-stream",
+      "-----BEGIN PGP PUBLIC KEY BLOCK-----\n",
+    ],
+  ])("keeps a personal file named %s (%s) holding %j", (name, type, text) => {
+    const file = stored_text(name, type, text);
+    const merged = merge_eml_attachments([file], [report]);
+
+    expect(merged[0]).toBe(file);
+    expect(merged.map((a) => a.filename)).toEqual([name, "report.pdf"]);
   });
 });
 
