@@ -248,3 +248,20 @@ describe("sync_legacy_fields", () => {
     expect(result.address).toEqual({ city: "Oslo" });
   });
 });
+
+describe("reconcile_entry_fields with a number that has no entry", () => {
+  it("keeps the number when another field is edited", () => {
+    const stored = {
+      first_name: "",
+      last_name: "",
+      emails: [],
+      phone: "555 0100",
+    };
+    const result = reconcile_entry_fields({ ...stored, notes: "n" }, stored);
+
+    expect(result.phone).toBe("555 0100");
+    expect(result.phone_entries).toEqual([
+      { value: "555 0100", type: "mobile" },
+    ]);
+  });
+});

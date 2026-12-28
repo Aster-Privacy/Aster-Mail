@@ -213,7 +213,9 @@ function merge_phone_entries(
 ): PhoneEntry[] {
   const value = (phone ?? "").trim();
 
-  if (original && value === (original.phone ?? "").trim()) return existing;
+  const unchanged = !!original && value === (original.phone ?? "").trim();
+
+  if (unchanged && (existing.length > 0 || !value)) return existing;
 
   const previous = (original?.phone ?? "").trim();
   const matched = previous
