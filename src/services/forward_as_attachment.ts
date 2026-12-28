@@ -20,11 +20,11 @@
 //
 import type { DecryptedEnvelope } from "@/types/email";
 import type { ExportAttachment } from "@/utils/export";
-import type { MimeAttachmentPart } from "@/utils/mime_attachment_parts";
 
 import { is_email_drag, read_email_drag } from "@/components/email/inbox/category_drag";
 import { is_js_whitespace, trim_end_while } from "@/lib/linear_trim";
 import { envelope_source_id } from "@/services/crypto/envelope_source";
+import { merge_eml_attachments } from "@/services/export/merge_attachments";
 import {
   quote_basis_for,
   record_quote_basis,
@@ -91,37 +91,6 @@ export function dropped_mail_ids(data_transfer: DataTransfer | null): string[] {
     0,
     MAX_FORWARD_AS_ATTACHMENT,
   );
-}
-
-function attachment_key(name: string, size: number): string {
-  return `${name.toLowerCase()}\u0000${size}`;
-}
-
-export function merge_eml_attachments(
-  stored: ExportAttachment[],
-  mime_parts: MimeAttachmentPart[],
-): ExportAttachment[] {
-  const result = [...stored];
-  const known = new Set(
-    stored.map((a) => attachment_key(a.filename, a.size ?? -1)),
-  );
-
-  for (const part of mime_parts) {
-    const key = attachment_key(part.filename, part.data.byteLength);
-
-    if (known.has(key)) continue;
-    known.add(key);
-    result.push({
-      filename: part.filename,
-      mime_type: part.content_type || "application/octet-stream",
-      size: part.data.byteLength,
-      is_inline: part.is_inline || !!part.content_id,
-      content_id: part.content_id,
-      open: () => part.data,
-    });
-  }
-
-  return result;
 }
 
 export interface EmlSource {
@@ -207,11 +176,9 @@ export async function load_eml_source(
   if (!opened) return null;
 
   const { item, envelope } = opened;
+  const decrypted_parts = get_decrypted_mime_attachments(item.id);
   const stored = await build_attachments(item.id, item.has_attachments);
-  const attachments = merge_eml_attachments(
-    stored,
-    get_decrypted_mime_attachments(item.id),
-  );
+  const attachments = merge_eml_attachments(stored, decrypted_parts);
 
   return { envelope, attachments };
 }
