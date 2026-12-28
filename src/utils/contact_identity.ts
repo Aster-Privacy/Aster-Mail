@@ -41,7 +41,11 @@ export function contact_primary_phone(contact: ContactIdentity): string {
 
   const entry = contact.phone_entries?.find((item) => item.value.trim());
 
-  return entry?.value.trim() ?? "";
+  if (entry) return entry.value.trim();
+
+  const { work_phone } = contact as { work_phone?: unknown };
+
+  return typeof work_phone === "string" ? work_phone.trim() : "";
 }
 
 export function contact_full_name(contact: ContactIdentity): string {
@@ -61,9 +65,18 @@ export function contact_display_name(
 export function has_contact_identity(contact: ContactIdentity): boolean {
   return Boolean(
     contact_full_name(contact) ||
-    contact.middle_name?.trim() ||
     contact.emails?.some((value) => value.trim()) ||
     contact_primary_phone(contact),
+  );
+}
+
+export function keeps_contact_identity(
+  next: ContactIdentity,
+  original?: ContactIdentity | null,
+): boolean {
+  return (
+    has_contact_identity(next) ||
+    (!!original && !has_contact_identity(original))
   );
 }
 
@@ -84,7 +97,8 @@ export function contact_token_input(contact: ContactFormData): string {
 
   if (identity.trim()) {
     const number = emails.length === 0 ? contact_primary_phone(contact) : "";
-    const suffix = number ? `\u0000${number}` : "";
+    const digits = number.replace(/\D/g, "") || number;
+    const suffix = digits ? `\u0000${digits}` : "";
 
     return `${identity}${suffix}`.toLowerCase();
   }

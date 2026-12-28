@@ -25,6 +25,7 @@ import {
   contact_token_input,
   has_contact_identity,
   has_invalid_contact_email,
+  keeps_contact_identity,
 } from "./contact_identity";
 
 const blank = { first_name: "", last_name: "", emails: [""], phone: "" };
@@ -81,7 +82,7 @@ describe("contact_token_input", () => {
       contact_token_input({ ...person, phone: "555 0199" }),
     );
     expect(contact_token_input({ ...person, phone: "555 0100" })).toBe(
-      "john smith \u0000555 0100",
+      "john smith \u00005550100",
     );
   });
 
@@ -94,5 +95,23 @@ describe("contact_token_input", () => {
         phone: "555 0100",
       }),
     ).toBe("john smith a@b.co");
+  });
+});
+
+describe("keeps_contact_identity", () => {
+  const nothing = { first_name: "", last_name: "", emails: [], phone: "" };
+
+  it("lets a contact that never had a name, email, or phone be saved", () => {
+    expect(keeps_contact_identity(nothing, nothing)).toBe(true);
+    expect(keeps_contact_identity(nothing)).toBe(false);
+    expect(keeps_contact_identity(nothing, { ...nothing, phone: "1" })).toBe(
+      false,
+    );
+  });
+
+  it("does not count a middle name on its own", () => {
+    expect(keeps_contact_identity({ ...nothing, middle_name: "Lee" })).toBe(
+      false,
+    );
   });
 });

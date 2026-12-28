@@ -132,8 +132,8 @@ import {
 import { format_full_datetime } from "@/utils/date_format";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
 import {
-  has_contact_identity,
   has_invalid_contact_email,
+  keeps_contact_identity,
 } from "@/utils/contact_identity";
 
 export function ContactDetailPanel({
@@ -306,12 +306,12 @@ export function ContactDetailPanel({
       return;
     }
 
-    const had_identity =
-      !is_creating_new &&
-      !!selected_contact &&
-      has_contact_identity(selected_contact);
-
-    if ((is_creating_new || had_identity) && !has_contact_identity(base)) {
+    if (
+      !keeps_contact_identity(
+        base,
+        is_creating_new ? undefined : selected_contact,
+      )
+    ) {
       show_toast(t("common.contact_needs_identity"), "error");
 
       return;

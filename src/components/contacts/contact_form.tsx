@@ -44,9 +44,13 @@ import { use_i18n } from "@/lib/i18n/context";
 import { use_unsaved_changes_guard } from "@/hooks/use_unsaved_changes_guard";
 import { cn } from "@/lib/utils";
 import {
-  has_contact_identity,
   has_invalid_contact_email,
+  keeps_contact_identity,
 } from "@/utils/contact_identity";
+import {
+  contact_to_form_data,
+  reconcile_entry_fields,
+} from "@/components/common/hooks/contacts_state_helpers";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
 import { PROFILE_PICTURE_ACCEPT } from "@/hooks/use_profile_picture_upload";
@@ -228,11 +232,16 @@ export function ContactForm({
   const validate_form = (): boolean => {
     const new_errors: Record<string, string> = {};
 
-    if (!has_contact_identity(form_data)) {
+    const saved = reconcile_entry_fields(
+      form_data,
+      contact ? contact_to_form_data(contact) : undefined,
+    );
+
+    if (!keeps_contact_identity(saved, contact)) {
       new_errors.first_name = t("common.contact_needs_identity");
     }
 
-    if (has_invalid_contact_email(form_data.emails)) {
+    if (has_invalid_contact_email(form_data.emails, contact?.emails)) {
       new_errors.emails = t("common.enter_valid_emails");
     }
 

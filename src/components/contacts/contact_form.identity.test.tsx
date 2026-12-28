@@ -59,7 +59,7 @@ describe("contact form without an email", () => {
   let root: Root;
   let submitted: ContactFormData[] = [];
 
-  const save = async (value: DecryptedContact) => {
+  const save = async (value: DecryptedContact, edit?: () => Promise<void>) => {
     await act(async () => {
       root.render(
         <ContactForm
@@ -73,6 +73,7 @@ describe("contact form without an email", () => {
         />,
       );
     });
+    await edit?.();
     const button = Array.from(container.querySelectorAll("button")).find(
       (element) => element.textContent?.includes("settings.save_changes"),
     )!;
@@ -104,9 +105,39 @@ describe("contact form without an email", () => {
     expect(submitted[0].emails).toEqual([]);
   });
 
-  it("does not save a contact with no name, email, or phone number", async () => {
-    await save({ ...phone_only, phone: "" });
+  it("does not save after the only phone number is cleared", async () => {
+    await save(
+      {
+        ...phone_only,
+        phone_entries: [{ value: "555 0100", type: "mobile" }],
+      },
+      async () => {
+        const tab = Array.from(container.querySelectorAll("button")).find(
+          (element) => element.textContent?.includes("common.details"),
+        )!;
+
+        await act(async () => {
+          tab.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        });
+        const input =
+          container.querySelector<HTMLInputElement>('input[type="tel"]')!;
+
+        await act(async () => {
+          Object.getOwnPropertyDescriptor(
+            HTMLInputElement.prototype,
+            "value",
+          )?.set?.call(input, "");
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+      },
+    );
 
     expect(submitted).toHaveLength(0);
+  });
+
+  it("saves a contact that never had a name, email, or phone number", async () => {
+    await save({ ...phone_only, phone: "", company: "Aster" });
+
+    expect(submitted).toHaveLength(1);
   });
 });

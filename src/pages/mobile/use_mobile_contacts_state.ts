@@ -48,8 +48,8 @@ import { normalize_phone } from "@/lib/contact_duplicates";
 import {
   contact_display_name,
   contact_primary_phone,
-  has_contact_identity,
   has_invalid_contact_email,
+  keeps_contact_identity,
 } from "@/utils/contact_identity";
 import {
   contact_to_form_data,
@@ -368,6 +368,7 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
           imported++;
           for (const e of emails) existing_emails.add(e.toLowerCase());
           if (full_name) existing_names.add(full_name);
+          if (phone_key) existing_phones.add(phone_key);
         } catch {
           continue;
         }
@@ -858,7 +859,11 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
   const handle_save = useCallback(async () => {
     const saved_form = sync_legacy_fields(form_data, editing_contact);
 
-    if (!has_contact_identity(saved_form)) return;
+    if (!keeps_contact_identity(saved_form, editing_contact)) {
+      show_toast(t("common.contact_needs_identity"), "error");
+
+      return;
+    }
     if (has_invalid_contact_email(saved_form.emails, editing_contact?.emails)) {
       show_toast(t("common.enter_valid_emails"), "error");
 
