@@ -185,6 +185,7 @@ import {
 } from "./sender_key_retirement";
 import {
   authenticate_sender_identity,
+  is_published_lookup_unfinished,
   is_sender_check_unfinished,
   accept_endorsed_sender_rotation,
   check_sender_identity_continuity,
@@ -801,6 +802,13 @@ async function attempt_ratchet_decrypt(
         sent_at: opened_at,
         server_sent_at,
         ...opening_marks(decrypted),
+        ...(attributed &&
+        first_contact &&
+        directory_unconfirmed &&
+        (decrypted.key_standing === "unavailable" ||
+          (await is_published_lookup_unfinished(sender_email)))
+          ? { sender_unchecked: true }
+          : {}),
       };
 
       if (downgraded) {

@@ -597,6 +597,16 @@ export async function is_sender_identity_published(
   );
 }
 
+export async function is_published_lookup_unfinished(
+  sender_email: string,
+): Promise<boolean> {
+  if (!sender_email) return false;
+
+  const peer = await resolve_sender_peer(sender_email);
+
+  return (await resolve_published_answer(peer.address)).unfinished;
+}
+
 export async function is_sender_check_unfinished(
   sender_email: string,
   sender_identity_key: string,
