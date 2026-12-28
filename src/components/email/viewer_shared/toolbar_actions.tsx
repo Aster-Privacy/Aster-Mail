@@ -441,7 +441,6 @@ export function ViewerToolbarActions({
       </div>
     ) : null;
 
-
   return (
     <>
       {show_pin && !hidden_actions.has("pin") && (
@@ -698,7 +697,7 @@ export function ViewerToolbarActions({
               )}
               {is_archived && on_unarchive
                 ? t("mail.move_to_inbox")
-                : t("mail.archive_action")}
+                : archive_label}
             </DropdownMenuItem>
           )}
           {is_spam && on_not_spam ? (
@@ -743,9 +742,7 @@ export function ViewerToolbarActions({
             onClick={on_trash}
           >
             <TrashIcon className="w-4 h-4 me-2" />
-            {is_trashed_item
-              ? t("mail.delete_permanently")
-              : t("mail.move_to_trash")}
+            {trash_label}
           </DropdownMenuItem>
           {show_move_menu && (
             <DropdownMenuSub>

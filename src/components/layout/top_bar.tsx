@@ -457,7 +457,11 @@ function top_bar_base({
                   className={`account_avatar_ring inline-flex leading-none ${is_paid_plan ? "plan_ring" : ""}`}
                 >
                   <ProfileAvatar
-                    className="!h-9 !w-9 [&>svg]:size-full"
+                    className={
+                      is_paid_plan
+                        ? "!h-7 !w-7 [&>svg]:size-full"
+                        : "!h-9 !w-9 [&>svg]:size-full"
+                    }
                     email={account_email}
                     image_url={user?.profile_picture}
                     name={display_name}

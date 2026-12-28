@@ -3700,7 +3700,8 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
 }
 
 .mail_row:not([data-menu-used]):hover .mail_row_content,
-.mail_row:not([data-menu-used]):has(:focus-visible) .mail_row_content {
+.mail_row:not([data-menu-used]):has(:focus-visible) .mail_row_content,
+.mail_row:has(button.mail_row_actions[aria-expanded="true"]) .mail_row_content {
   mask-image: linear-gradient(
     to right,
     #000 calc(100% - var(--row_fade, -24px) - 24px),
@@ -3711,6 +3712,9 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
 [dir="rtl"] .mail_row:not([data-menu-used]):hover .mail_row_content,
 [dir="rtl"]
   .mail_row:not([data-menu-used]):has(:focus-visible)
+  .mail_row_content,
+[dir="rtl"]
+  .mail_row:has(button.mail_row_actions[aria-expanded="true"])
   .mail_row_content {
   mask-image: linear-gradient(
     to left,
@@ -6995,19 +6999,25 @@ html:root .aster_btn_upgrade {
   filter: none !important;
 }
 
-html:root .aster_btn_depth_destructive:hover:not(:disabled) {
+html:root
+  .aster_btn_depth_destructive:hover:not(:disabled):not(
+    [aria-disabled="true"]
+  ) {
   background:
     linear-gradient(to bottom, #f15757, #e03a3a, #c02a2a) padding-box,
     linear-gradient(to bottom, #f98080, #e03a3a, #a32a2a) border-box;
 }
 
-html:root .aster_btn_depth_destructive:active:not(:disabled) {
+html:root
+  .aster_btn_depth_destructive:active:not(:disabled):not(
+    [aria-disabled="true"]
+  ) {
   background:
     linear-gradient(to bottom, #e14040, #cf2424, #ae1919) padding-box,
     linear-gradient(to bottom, #e96b6b, #cf2424, #901919) border-box;
 }
 
-html:root .aster_btn_upgrade:hover:not(:disabled) {
+html:root .aster_btn_upgrade:hover:not(:disabled):not([aria-disabled="true"]) {
   background:
     linear-gradient(180deg, #5a90f7 0%, #2f60db 100%) padding-box,
     linear-gradient(180deg, #c5dffe 0%, #4c8df7 50%, #2b4a93 100%) border-box;

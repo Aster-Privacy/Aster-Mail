@@ -58,6 +58,14 @@ describe("account chrome shared with every Aster web app", () => {
     expect(picture + outer * 2).toBe(36);
   });
 
+  it("sizes the paid avatar so the utility classes cannot widen the ring", () => {
+    const top_bar = read_source("src/components/layout/top_bar.tsx");
+
+    expect(top_bar).toMatch(
+      /is_paid_plan\s+\? "!h-7 !w-7 \[&>svg\]:size-full"\s+: "!h-9 !w-9/,
+    );
+  });
+
   it("centres the plan badge and the name on their capital letters", () => {
     const css = read_source("src/styles/account_chrome.css");
     const trimmed = css.slice(css.indexOf("@supports (text-box:"));
