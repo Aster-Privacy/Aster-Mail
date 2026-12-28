@@ -2627,6 +2627,8 @@ export const en: Translations = {
       "Your recovery codes use an older, shorter format. They still work. For stronger protection, get new codes when it suits you.",
     recovery_codes_mismatch_notice:
       "Your saved recovery codes don't match this account, so your recovery backup can't update. To fix this, get new codes. Nothing changes until you do.",
+    recovery_codes_unconfirmed_notice:
+      "Your new recovery codes aren't confirmed, so don't rely on any copy you saved. Get new codes and enter your password to finish.",
     recovery_codes_low:
       "You are running low on recovery codes. Get new codes so you do not get locked out.",
     recovery_codes_used: "Used",
@@ -2648,7 +2650,7 @@ export const en: Translations = {
     recovery_codes_save_failed:
       "Your recovery codes could not be saved to the server. Try again.",
     recovery_codes_required_save_desc:
-      "Save these new codes in a safe place. Your current codes keep working until you confirm in the next step.",
+      "Save these new codes in a safe place. They don't work until you confirm your password in the next step. Until then, your current codes keep working.",
     recovery_codes_required_verify_desc:
       "To start using your new codes, enter your password. Your previous codes stop working after that.",
     recovery_codes_required_action: "Replace codes",
@@ -12520,7 +12522,7 @@ export const en: Translations = {
     recovery_backup_older:
       "This recovery code opens a backup that is older than your account keys. Enter a code from your newest set.",
     recovery_codes_start_with_aster:
-      "A recovery code looks like ASTER-XXXX-XXXX-XXXX-XXXX. Check the code and enter it again.",
+      "A recovery code looks like ASTER-XXXX-XXXX-XXXX-XXXX. Older codes look like ASTER-XXXX-XXXX-XXXX. Check the code and enter it again.",
     verifying_recovery_code: "Verifying recovery code...",
     recovery_session_expired:
       "This recovery session has ended. Start the recovery again. Your account is unchanged.",
@@ -12598,7 +12600,7 @@ export const en: Translations = {
     recovery_domain_hint: "Pick the domain that matches your account.",
     recovery_code_label: "Recovery code",
     recovery_code_hint:
-      "Each code works once. Codes look like ASTER-XXXX-XXXX-XXXX-XXXX.",
+      "Each code works once. Codes look like ASTER-XXXX-XXXX-XXXX-XXXX. Older codes look like ASTER-XXXX-XXXX-XXXX.",
     change_account: "Use a different address",
     change_account_desc: "Recover a different Aster account.",
     support_step_title: "Contact support",

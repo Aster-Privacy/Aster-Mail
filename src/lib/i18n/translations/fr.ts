@@ -2740,6 +2740,8 @@ export const fr = {
       "Vos codes de récupération utilisent un ancien format, plus court. Ils fonctionnent toujours. Pour une meilleure protection, obtenez de nouveaux codes quand cela vous convient.",
     recovery_codes_mismatch_notice:
       "Vos codes de récupération enregistrés ne correspondent pas à ce compte, la sauvegarde de récupération ne peut donc pas être mise à jour. Pour y remédier, obtenez de nouveaux codes. Rien ne change d'ici là.",
+    recovery_codes_unconfirmed_notice:
+      "Vos nouveaux codes de récupération ne sont pas confirmés. Ne vous fiez donc à aucune copie enregistrée. Obtenez de nouveaux codes et saisissez votre mot de passe pour terminer.",
     recovery_codes_low:
       "Il vous reste peu de codes de récupération. Obtenez de nouveaux codes pour ne pas perdre l'accès.",
     recovery_codes_used: "Utilisé",
@@ -2762,7 +2764,7 @@ export const fr = {
     recovery_codes_save_failed:
       "Vos codes de récupération n'ont pas pu être enregistrés sur le serveur. Réessayez.",
     recovery_codes_required_save_desc:
-      "Enregistrez ces nouveaux codes en lieu sûr. Vos codes actuels continuent de fonctionner jusqu'à ce que vous confirmiez à l'étape suivante.",
+      "Enregistrez ces nouveaux codes en lieu sûr. Ils ne fonctionnent qu'une fois votre mot de passe confirmé à l'étape suivante. D'ici là, vos codes actuels restent valables.",
     recovery_codes_required_verify_desc:
       "Pour commencer à utiliser vos nouveaux codes, saisissez votre mot de passe. Vos anciens codes cessent ensuite de fonctionner.",
     recovery_codes_required_action: "Remplacer les codes",
@@ -12905,7 +12907,7 @@ export const fr = {
     recovery_backup_older:
       "Ce code de récupération ouvre une sauvegarde plus ancienne que les clés de votre compte. Saisissez un code de votre série la plus récente.",
     recovery_codes_start_with_aster:
-      "Un code de récupération a ce format : ASTER-XXXX-XXXX-XXXX-XXXX. Vérifiez le code et saisissez-le à nouveau.",
+      "Un code de récupération a ce format : ASTER-XXXX-XXXX-XXXX-XXXX. Les anciens codes ressemblent à ASTER-XXXX-XXXX-XXXX. Vérifiez le code et saisissez-le à nouveau.",
     verifying_recovery_code: "Vérification du code de récupération...",
     recovery_session_expired:
       "Cette session de récupération s'est terminée. Recommencez la récupération. Votre compte est inchangé.",
@@ -12990,7 +12992,7 @@ export const fr = {
       "Choisissez le domaine qui correspond à votre compte.",
     recovery_code_label: "Code de récupération",
     recovery_code_hint:
-      "Chaque code fonctionne une seule fois. Les codes ressemblent à ASTER-XXXX-XXXX-XXXX-XXXX.",
+      "Chaque code fonctionne une seule fois. Les codes ressemblent à ASTER-XXXX-XXXX-XXXX-XXXX. Les anciens codes ressemblent à ASTER-XXXX-XXXX-XXXX.",
     change_account: "Utiliser une autre adresse",
     change_account_desc: "Récupérez un autre compte Aster.",
     support_step_title: "Contacter le support",

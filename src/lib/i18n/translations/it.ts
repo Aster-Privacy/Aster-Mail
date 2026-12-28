@@ -2737,6 +2737,8 @@ export const it = {
       "I tuoi codici di recupero usano un formato precedente, più corto. Funzionano ancora. Per una protezione maggiore, ottieni nuovi codici quando ti è comodo.",
     recovery_codes_mismatch_notice:
       "I codici di recupero salvati non corrispondono a questo account, quindi il backup di recupero non può essere aggiornato. Per risolvere, ottieni nuovi codici. Nulla cambia finché non lo fai.",
+    recovery_codes_unconfirmed_notice:
+      "I tuoi nuovi codici di recupero non sono confermati, quindi non fare affidamento su nessuna copia salvata. Richiedi nuovi codici e inserisci la password per completare.",
     recovery_codes_low:
       "Ti restano pochi codici di recupero. Ottieni nuovi codici per non perdere l'accesso.",
     recovery_codes_used: "Usato",
@@ -2759,7 +2761,7 @@ export const it = {
     recovery_codes_save_failed:
       "Non è stato possibile salvare i suoi codici di recupero sul server. Riprovi.",
     recovery_codes_required_save_desc:
-      "Salvi questi nuovi codici in un luogo sicuro. I codici attuali continuano a funzionare finché non conferma nel passaggio successivo.",
+      "Salva questi nuovi codici in un luogo sicuro. Non funzionano finché non confermi la password nel passaggio successivo. Fino ad allora, i codici attuali continuano a funzionare.",
     recovery_codes_required_verify_desc:
       "Per iniziare a usare i nuovi codici, inserisca la password. Dopo, i codici precedenti non funzionano più.",
     recovery_codes_required_action: "Sostituisci codici",
@@ -12791,7 +12793,7 @@ export const it = {
     recovery_backup_older:
       "Questo codice di recupero apre un backup più vecchio delle chiavi del tuo account. Inserisci un codice del tuo set più recente.",
     recovery_codes_start_with_aster:
-      "Un codice di recupero ha questo formato: ASTER-XXXX-XXXX-XXXX-XXXX. Controlla il codice e inseriscilo di nuovo.",
+      "Un codice di recupero ha questo formato: ASTER-XXXX-XXXX-XXXX-XXXX. I codici precedenti hanno questo formato: ASTER-XXXX-XXXX-XXXX. Controlla il codice e inseriscilo di nuovo.",
     verifying_recovery_code: "Verifica codice di recupero...",
     recovery_session_expired:
       "Questa sessione di recupero è terminata. Avvia di nuovo il recupero. Il tuo account non è cambiato.",
@@ -12870,7 +12872,7 @@ export const it = {
     recovery_domain_hint: "Scegli il dominio del tuo account.",
     recovery_code_label: "Codice di recupero",
     recovery_code_hint:
-      "Ogni codice funziona una volta sola. I codici hanno questo formato: ASTER-XXXX-XXXX-XXXX-XXXX.",
+      "Ogni codice funziona una volta sola. I codici hanno questo formato: ASTER-XXXX-XXXX-XXXX-XXXX. I codici precedenti hanno questo formato: ASTER-XXXX-XXXX-XXXX.",
     change_account: "Usa un altro indirizzo",
     change_account_desc: "Recupera un altro account Aster.",
     support_step_title: "Contatta l'assistenza",

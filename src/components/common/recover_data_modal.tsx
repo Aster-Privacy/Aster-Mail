@@ -392,7 +392,7 @@ export function RecoverDataModal({
               disabled={recovering}
               id="recover_data_code"
               maxLength={RECOVERY_CODE_MAX_LENGTH}
-              placeholder="ASTER-XXXX-XXXX-XXXX-XXXX"
+              placeholder="ASTER-XXXX-XXXX-…"
               type="text"
               value={code}
               onChange={(e) =>

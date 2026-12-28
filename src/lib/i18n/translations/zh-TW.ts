@@ -2499,6 +2499,8 @@ export const zh_TW = {
       "你的復原碼使用的是較舊的短格式。它們仍然有效。為了獲得更強的保護，請在方便時獲取新復原碼。",
     recovery_codes_mismatch_notice:
       "已儲存的復原碼與此帳戶不符，因此無法更新復原備份。要解決此問題，請獲取新復原碼。在此之前，任何內容都不會更改。",
+    recovery_codes_unconfirmed_notice:
+      "新的復原代碼尚未確認，請勿依賴任何已儲存的副本。請取得新代碼並輸入密碼以完成操作。",
     recovery_codes_low:
       "復原碼所剩不多。請獲取新復原碼，以免被鎖定在帳戶之外。",
     recovery_codes_used: "已使用",
@@ -2519,7 +2521,7 @@ export const zh_TW = {
       "你目前的復原碼無法開啟帳戶中的部分舊金鑰。要保留對舊郵件的存取權限，請先用之前儲存的復原碼復原這些金鑰，然後再建立新復原碼。",
     recovery_codes_save_failed: "無法將復原碼儲存到伺服器，請重試。",
     recovery_codes_required_save_desc:
-      "請將這些新復原碼儲存在安全的地方。在您於下一步確認之前，目前復原碼仍然有效。",
+      "請將這些新代碼儲存在安全的地方。在下一步確認密碼之前，它們不會生效。在此之前，目前的代碼仍可使用。",
     recovery_codes_required_verify_desc:
       "要開始使用新復原碼，請輸入您的密碼。之後，以前的復原碼將停止使用。",
     recovery_codes_required_action: "替換復原碼",
@@ -11289,7 +11291,7 @@ export const zh_TW = {
     recovery_backup_older:
       "此復原碼開啟的備份早於你的帳戶金鑰。請輸入最新一組中的復原碼。",
     recovery_codes_start_with_aster:
-      "復原碼的格式為 ASTER-XXXX-XXXX-XXXX-XXXX。請檢查復原碼後重新輸入。",
+      "復原碼的格式為 ASTER-XXXX-XXXX-XXXX-XXXX。舊版代碼的格式為 ASTER-XXXX-XXXX-XXXX。請檢查復原碼後重新輸入。",
     verifying_recovery_code: "驗證復原碼中...",
     recovery_session_expired:
       "此復原工作階段已結束。請重新開始復原。您的帳戶未受影響。",
@@ -11361,7 +11363,7 @@ export const zh_TW = {
     recovery_domain_hint: "選擇與你的帳戶相符的網域。",
     recovery_code_label: "復原碼",
     recovery_code_hint:
-      "每個復原碼只能使用一次。復原碼格式為 ASTER-XXXX-XXXX-XXXX-XXXX。",
+      "每個復原碼只能使用一次。復原碼格式為 ASTER-XXXX-XXXX-XXXX-XXXX。舊版代碼的格式為 ASTER-XXXX-XXXX-XXXX。",
     change_account: "使用其他地址",
     change_account_desc: "復原其他 Aster 帳戶。",
     support_step_title: "聯絡支援團隊",

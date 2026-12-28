@@ -2711,6 +2711,8 @@ export const de = {
       "Ihre Wiederherstellungscodes haben ein älteres, kürzeres Format. Sie funktionieren weiterhin. Für stärkeren Schutz können Sie neue Codes anfordern, wann es Ihnen passt.",
     recovery_codes_mismatch_notice:
       "Ihre gespeicherten Wiederherstellungscodes passen nicht zu diesem Konto, daher kann Ihre Wiederherstellungssicherung nicht aktualisiert werden. Fordern Sie neue Codes an, um das zu beheben. Bis dahin ändert sich nichts.",
+    recovery_codes_unconfirmed_notice:
+      "Ihre neuen Wiederherstellungscodes sind nicht bestätigt. Verlassen Sie sich daher auf keine gespeicherte Kopie. Fordern Sie neue Codes an und geben Sie Ihr Passwort ein, um den Vorgang abzuschließen.",
     recovery_codes_low:
       "Ihre Wiederherstellungscodes gehen zur Neige. Fordern Sie neue Codes an, damit Sie nicht ausgesperrt werden.",
     recovery_codes_used: "Verwendet",
@@ -2733,7 +2735,7 @@ export const de = {
     recovery_codes_save_failed:
       "Ihre Wiederherstellungscodes konnten nicht auf dem Server gespeichert werden. Versuchen Sie es erneut.",
     recovery_codes_required_save_desc:
-      "Speichern Sie diese neuen Codes an einem sicheren Ort. Ihre aktuellen Codes funktionieren weiter, bis Sie im nächsten Schritt bestätigen.",
+      "Speichern Sie diese neuen Codes an einem sicheren Ort. Sie funktionieren erst, wenn Sie im nächsten Schritt Ihr Passwort bestätigen. Bis dahin funktionieren Ihre aktuellen Codes weiter.",
     recovery_codes_required_verify_desc:
       "Geben Sie Ihr Passwort ein, um Ihre neuen Codes zu aktivieren. Danach funktionieren Ihre bisherigen Codes nicht mehr.",
     recovery_codes_required_action: "Codes ersetzen",
@@ -12908,7 +12910,7 @@ export const de = {
     recovery_domain_hint: "Wähle die Domain, die zu deinem Konto passt.",
     recovery_code_label: "Wiederherstellungscode",
     recovery_code_hint:
-      "Jeder Code funktioniert einmal. Codes sehen so aus: ASTER-XXXX-XXXX-XXXX-XXXX.",
+      "Jeder Code funktioniert einmal. Codes sehen so aus: ASTER-XXXX-XXXX-XXXX-XXXX. Ältere Codes sehen so aus: ASTER-XXXX-XXXX-XXXX.",
     change_account: "Andere Adresse verwenden",
     change_account_desc: "Stelle ein anderes Aster-Konto wieder her.",
     support_step_title: "Support kontaktieren",
@@ -13102,7 +13104,7 @@ export const de = {
     recovery_backup_older:
       "Dieser Wiederherstellungscode öffnet eine Sicherung, die älter als Ihre Kontoschlüssel ist. Geben Sie einen Code aus Ihrem neuesten Satz ein.",
     recovery_codes_start_with_aster:
-      "Ein Wiederherstellungscode sieht so aus: ASTER-XXXX-XXXX-XXXX-XXXX. Prüfen Sie den Code und geben Sie ihn erneut ein.",
+      "Ein Wiederherstellungscode sieht so aus: ASTER-XXXX-XXXX-XXXX-XXXX. Ältere Codes sehen so aus: ASTER-XXXX-XXXX-XXXX. Prüfen Sie den Code und geben Sie ihn erneut ein.",
     recovery_session_expired:
       "Diese Wiederherstellungssitzung ist beendet. Starten Sie die Wiederherstellung erneut. Ihr Konto bleibt unverändert.",
     recovery_code_incomplete:

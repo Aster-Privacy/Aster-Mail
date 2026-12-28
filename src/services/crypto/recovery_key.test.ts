@@ -391,6 +391,33 @@ describe("generate_all_recovery_shares", () => {
   });
 });
 
+describe("recovery with a three-segment code", () => {
+  it("restores the vault from a code typed without dashes", async () => {
+    const vault = create_mock_vault();
+    const code = "ASTER-ABCD-EFGH-JKLM";
+    const recovery_key = generate_recovery_key();
+    const backup = await encrypt_vault_backup(vault, recovery_key);
+    const [share] = await generate_all_recovery_shares([code], recovery_key);
+    const typed = "aster abcd efgh jklm";
+
+    expect(is_valid_recovery_code(typed)).toBe(true);
+    expect(await hash_recovery_code(typed)).toBe(share.code_hash);
+
+    const restored_key = await decrypt_recovery_key_with_code(
+      {
+        encrypted_key: share.encrypted_recovery_key,
+        nonce: share.recovery_key_nonce,
+        salt: share.code_salt,
+      },
+      typed,
+    );
+
+    expect(await decrypt_vault_backup(backup, restored_key)).toMatchObject(
+      vault,
+    );
+  });
+});
+
 describe("clear_recovery_key", () => {
   it("should zero all bytes", () => {
     const recovery_key = generate_recovery_key();

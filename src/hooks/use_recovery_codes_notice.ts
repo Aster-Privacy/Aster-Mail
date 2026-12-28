@@ -37,6 +37,10 @@ import {
   has_outdated_recovery_codes,
 } from "@/services/crypto/recovery_code_refresh";
 import { ignore_error } from "@/lib/ignore_error";
+import {
+  clear_unconfirmed_recovery_codes,
+  has_unconfirmed_recovery_codes,
+} from "@/services/crypto/recovery_unconfirmed_codes";
 
 const DISMISSED_KEY_PREFIX = "aster_short_code_notice_dismissed:";
 
@@ -105,8 +109,17 @@ export function use_recovery_codes_notice(has_codes: boolean) {
       : null;
   const is_refused = !!refusal && !refusal.dismissed;
 
+  const is_unconfirmed = !!owner_id && has_unconfirmed_recovery_codes(owner_id);
+
   const dismiss = useCallback(() => {
     if (!owner_id) return;
+
+    if (is_unconfirmed) {
+      clear_unconfirmed_recovery_codes(owner_id);
+      set_dismissals((count) => count + 1);
+
+      return;
+    }
 
     if (is_refused && !dismiss_backup_refusal(owner_id)) {
       set_refused_owner(null);
@@ -119,7 +132,7 @@ export function use_recovery_codes_notice(has_codes: boolean) {
       set_confirmed_owner(null);
     }
     set_dismissals((count) => count + 1);
-  }, [owner_id, is_refused]);
+  }, [owner_id, is_refused, is_unconfirmed]);
 
   const is_short =
     has_codes &&
@@ -128,9 +141,16 @@ export function use_recovery_codes_notice(has_codes: boolean) {
     !is_dismissed(owner_id) &&
     has_outdated_recovery_codes(get_vault_from_memory()?.recovery_codes);
 
-  const message_key: TranslationKey = is_refused
-    ? "settings.recovery_codes_mismatch_notice"
-    : "settings.recovery_codes_short_notice";
+  let message_key: TranslationKey = "settings.recovery_codes_short_notice";
 
-  return { is_visible: is_refused || is_short, message_key, dismiss };
+  if (is_refused) message_key = "settings.recovery_codes_mismatch_notice";
+  if (is_unconfirmed) {
+    message_key = "settings.recovery_codes_unconfirmed_notice";
+  }
+
+  return {
+    is_visible: is_unconfirmed || is_refused || is_short,
+    message_key,
+    dismiss,
+  };
 }

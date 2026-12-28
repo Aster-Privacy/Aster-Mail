@@ -2712,6 +2712,8 @@ export const ja = {
       "お使いのリカバリーコードは、以前の短い形式です。引き続き使用できます。保護を強化するには、都合のよいときに新しいコードを取得してください。",
     recovery_codes_mismatch_notice:
       "保存されているリカバリーコードがこのアカウントと一致しないため、リカバリー用バックアップを更新できません。解決するには、新しいコードを取得してください。取得するまで何も変更されません。",
+    recovery_codes_unconfirmed_notice:
+      "新しい復旧コードは確認されていないため、保存したコピーは使わないでください。新しいコードを取得し、パスワードを入力して完了してください。",
     recovery_codes_low:
       "リカバリーコードが残りわずかです。ロックアウトされないよう新しいコードを取得してください。",
     recovery_codes_used: "使用済み",
@@ -2734,7 +2736,7 @@ export const ja = {
     recovery_codes_save_failed:
       "リカバリーコードをサーバーに保存できませんでした。もう一度お試しください。",
     recovery_codes_required_save_desc:
-      "新しいコードを安全な場所に保存してください。次の手順で確認するまで、現在のコードは引き続き使えます。",
+      "新しいコードは安全な場所に保存してください。次の手順でパスワードを確認するまで、このコードは使えません。それまでは現在のコードを引き続き使えます。",
     recovery_codes_required_verify_desc:
       "新しいコードの使用を開始するには、パスワードを入力してください。その後、以前のコードは使えなくなります。",
     recovery_codes_required_action: "コードを置き換える",
@@ -12482,7 +12484,7 @@ export const ja = {
     recovery_backup_older:
       "この復元コードで開けるバックアップは、アカウントの鍵より古いものです。最新のセットのコードを入力してください。",
     recovery_codes_start_with_aster:
-      "リカバリーコードは ASTER-XXXX-XXXX-XXXX-XXXX の形式です。コードを確認して、もう一度入力してください。",
+      "リカバリーコードは ASTER-XXXX-XXXX-XXXX-XXXX の形式です。以前のコードは ASTER-XXXX-XXXX-XXXX の形式です。コードを確認して、もう一度入力してください。",
     verifying_recovery_code: "リカバリーコードを確認中...",
     recovery_session_expired:
       "このリカバリーセッションは終了しました。もう一度リカバリーを開始してください。アカウントは変更されていません。",
@@ -12561,7 +12563,7 @@ export const ja = {
     recovery_domain_hint: "アカウントのドメインを選択してください。",
     recovery_code_label: "リカバリーコード",
     recovery_code_hint:
-      "各コードは 1 回だけ使えます。コードの形式は ASTER-XXXX-XXXX-XXXX-XXXX です。",
+      "各コードは 1 回だけ使えます。コードの形式は ASTER-XXXX-XXXX-XXXX-XXXX です。以前のコードは ASTER-XXXX-XXXX-XXXX の形式です。",
     change_account: "別のアドレスを使う",
     change_account_desc: "別の Aster アカウントを復元します。",
     support_step_title: "サポートに問い合わせる",

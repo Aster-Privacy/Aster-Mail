@@ -388,7 +388,7 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
               id="recovery_code"
               inputMode="text"
               maxLength={29}
-              placeholder="ASTER-XXXX-XXXX-XXXX-XXXX"
+              placeholder="ASTER-XXXX-XXXX-…"
               spellCheck={false}
               status={flow.error ? "error" : "default"}
               translate="no"

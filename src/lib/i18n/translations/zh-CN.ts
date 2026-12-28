@@ -2500,6 +2500,8 @@ export const zh_CN = {
       "你的恢复代码使用的是较旧的短格式。它们仍然有效。为了获得更强的保护，请在方便时获取新代码。",
     recovery_codes_mismatch_notice:
       "已保存的恢复代码与此账户不匹配，因此无法更新恢复备份。要解决此问题，请获取新代码。在此之前，任何内容都不会更改。",
+    recovery_codes_unconfirmed_notice:
+      "新的恢复代码尚未确认，请勿依赖任何已保存的副本。请获取新代码并输入密码以完成操作。",
     recovery_codes_low:
       "恢复代码所剩不多。请获取新代码，以免被锁定在账户之外。",
     recovery_codes_used: "已使用",
@@ -2518,7 +2520,7 @@ export const zh_CN = {
       "你当前的恢复代码无法打开账户中的部分旧密钥。要保留对旧邮件的访问权限，请先用之前保存的代码恢复这些密钥，然后再创建新代码。",
     recovery_codes_save_failed: "无法将恢复代码保存到服务器，请重试。",
     recovery_codes_required_save_desc:
-      "请将这些新代码保存在安全的地方。在您于下一步确认之前，当前代码仍然有效。",
+      "请将这些新代码保存在安全的地方。在下一步确认密码之前，它们不会生效。在此之前，当前的代码仍然可用。",
     recovery_codes_required_verify_desc:
       "要开始使用新代码，请输入您的密码。之后，以前的代码将停止使用。",
     recovery_codes_required_action: "替换代码",
@@ -11257,7 +11259,7 @@ export const zh_CN = {
     recovery_backup_older:
       "此恢复代码打开的备份早于你的帐户密钥。请输入最新一组中的代码。",
     recovery_codes_start_with_aster:
-      "恢复代码的格式为 ASTER-XXXX-XXXX-XXXX-XXXX。请检查代码后重新输入。",
+      "恢复代码的格式为 ASTER-XXXX-XXXX-XXXX-XXXX。旧版代码的格式为 ASTER-XXXX-XXXX-XXXX。请检查代码后重新输入。",
     verifying_recovery_code: "验证恢复代码中...",
     recovery_session_expired:
       "此恢复会话已结束。请重新开始恢复。您的账户未受影响。",
@@ -11329,7 +11331,7 @@ export const zh_CN = {
     recovery_domain_hint: "选择与你的账户匹配的域名。",
     recovery_code_label: "恢复代码",
     recovery_code_hint:
-      "每个代码只能使用一次。代码格式为 ASTER-XXXX-XXXX-XXXX-XXXX。",
+      "每个代码只能使用一次。代码格式为 ASTER-XXXX-XXXX-XXXX-XXXX。旧版代码的格式为 ASTER-XXXX-XXXX-XXXX。",
     change_account: "使用其他地址",
     change_account_desc: "恢复其他 Aster 账户。",
     support_step_title: "联系支持团队",

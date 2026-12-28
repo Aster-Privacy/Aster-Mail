@@ -4315,6 +4315,8 @@ export const ko = {
       "복구 코드가 이전의 더 짧은 형식입니다. 계속 사용할 수 있습니다. 보호를 강화하려면 편할 때 새 코드를 받으세요.",
     recovery_codes_mismatch_notice:
       "저장된 복구 코드가 이 계정과 일치하지 않아 복구 백업을 업데이트할 수 없습니다. 해결하려면 새 코드를 받으세요. 그전에는 아무것도 바뀌지 않습니다.",
+    recovery_codes_unconfirmed_notice:
+      "새 복구 코드가 확인되지 않았으므로 저장한 사본을 믿지 마세요. 새 코드를 받고 비밀번호를 입력해 완료하세요.",
     recovery_codes_low:
       "복구 코드가 얼마 남지 않았습니다. 계정이 잠기지 않도록 새 코드를 받으세요.",
     recovery_codes_used: "사용됨",
@@ -4336,7 +4338,7 @@ export const ko = {
     recovery_codes_save_failed:
       "복구 코드를 서버에 저장하지 못했습니다. 다시 시도하세요.",
     recovery_codes_required_save_desc:
-      "새 코드를 안전한 곳에 저장하세요. 다음 단계에서 확인할 때까지 현재 코드는 계속 작동합니다.",
+      "새 코드를 안전한 곳에 저장하세요. 다음 단계에서 비밀번호를 확인하기 전까지는 사용할 수 없습니다. 그때까지는 현재 코드가 계속 작동합니다.",
     recovery_codes_required_verify_desc:
       "새 코드를 사용하려면 비밀번호를 입력하세요. 그 후에는 이전 코드가 작동하지 않습니다.",
     recovery_codes_required_action: "코드 교체",
@@ -12205,7 +12207,7 @@ export const ko = {
     recovery_backup_older:
       "이 복구 코드로 여는 백업은 계정 키보다 오래되었습니다. 최신 세트의 코드를 입력하세요.",
     recovery_codes_start_with_aster:
-      "복구 코드는 ASTER-XXXX-XXXX-XXXX-XXXX 형식입니다. 코드를 확인하고 다시 입력하세요.",
+      "복구 코드는 ASTER-XXXX-XXXX-XXXX-XXXX 형식입니다. 이전 코드는 ASTER-XXXX-XXXX-XXXX 형식입니다. 코드를 확인하고 다시 입력하세요.",
     verifying_recovery_code: "복구 코드 확인 중...",
     recovery_session_expired:
       "이 복구 세션은 종료되었습니다. 복구를 다시 시작하세요. 계정은 변경되지 않았습니다.",
@@ -12281,7 +12283,7 @@ export const ko = {
     recovery_domain_hint: "계정에 해당하는 도메인을 선택하세요.",
     recovery_code_label: "복구 코드",
     recovery_code_hint:
-      "각 코드는 한 번만 사용할 수 있습니다. 코드 형식은 ASTER-XXXX-XXXX-XXXX-XXXX입니다.",
+      "각 코드는 한 번만 사용할 수 있습니다. 코드 형식은 ASTER-XXXX-XXXX-XXXX-XXXX입니다. 이전 코드는 ASTER-XXXX-XXXX-XXXX 형식입니다.",
     change_account: "다른 주소 사용",
     change_account_desc: "다른 Aster 계정을 복구합니다.",
     support_step_title: "고객 지원에 문의",
