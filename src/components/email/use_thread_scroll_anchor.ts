@@ -22,9 +22,12 @@ import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
 const USER_INPUT_EVENTS = ["wheel", "touchstart", "pointerdown", "keydown"];
 
-type ScrollAnchor =
-  | { kind: "message"; scroll_top: number; view_top: number }
-  | { kind: "bottom"; scroll_top: number };
+type ScrollEdge = "top" | "bottom";
+
+type ScrollAnchor = { pane: HTMLElement; scroll_top: number } & (
+  | { kind: "message"; view_top: number }
+  | { kind: ScrollEdge }
+);
 
 interface ThreadScrollAnchorParams {
   root_ref: RefObject<HTMLElement>;
@@ -70,24 +73,35 @@ export function use_thread_scroll_anchor({
   const anchor_ref = useRef<ScrollAnchor | null>(null);
 
   const release_anchor = useCallback(() => {
+    if (!anchor_ref.current) return;
+    anchor_ref.current.pane.style.overflowAnchor = "";
     anchor_ref.current = null;
+  }, []);
+
+  const set_anchor = useCallback((anchor: ScrollAnchor) => {
+    anchor.pane.style.overflowAnchor = "none";
+    anchor_ref.current = anchor;
   }, []);
 
   const anchor_to_message = useCallback(
     (pane: HTMLElement, target: HTMLElement) => {
-      anchor_ref.current = {
+      set_anchor({
         kind: "message",
+        pane,
         scroll_top: pane.scrollTop,
         view_top: view_top_of(pane, target),
-      };
+      });
     },
-    [],
+    [set_anchor],
   );
 
-  const anchor_to_bottom = useCallback((pane: HTMLElement) => {
-    pane.scrollTop = pane.scrollHeight;
-    anchor_ref.current = { kind: "bottom", scroll_top: pane.scrollTop };
-  }, []);
+  const anchor_to_edge = useCallback(
+    (pane: HTMLElement, edge: ScrollEdge) => {
+      pane.scrollTop = edge === "top" ? 0 : pane.scrollHeight;
+      set_anchor({ kind: edge, pane, scroll_top: pane.scrollTop });
+    },
+    [set_anchor],
+  );
 
   useLayoutEffect(() => {
     const root = root_ref.current;
@@ -101,13 +115,13 @@ export function use_thread_scroll_anchor({
       if (!anchor) return;
 
       if (was_scrolled_by_reader(pane, anchor.scroll_top)) {
-        anchor_ref.current = null;
+        release_anchor();
 
         return;
       }
 
-      if (anchor.kind === "bottom") {
-        anchor_to_bottom(pane);
+      if (anchor.kind !== "message") {
+        anchor_to_edge(pane, anchor.kind);
 
         return;
       }
@@ -129,12 +143,16 @@ export function use_thread_scroll_anchor({
     const observer = new ResizeObserver(hold);
 
     observer.observe(root);
+    if (pane.firstElementChild && pane.firstElementChild !== root) {
+      observer.observe(pane.firstElementChild);
+    }
     USER_INPUT_EVENTS.forEach((name) =>
       pane.addEventListener(name, release_anchor, { passive: true }),
     );
 
     return () => {
       observer.disconnect();
+      release_anchor();
       USER_INPUT_EVENTS.forEach((name) =>
         pane.removeEventListener(name, release_anchor),
       );
@@ -145,9 +163,9 @@ export function use_thread_scroll_anchor({
     find_pane,
     place_at,
     anchor_to_message,
-    anchor_to_bottom,
+    anchor_to_edge,
     release_anchor,
   ]);
 
-  return { anchor_to_message, anchor_to_bottom, release_anchor };
+  return { anchor_to_message, anchor_to_edge, release_anchor };
 }

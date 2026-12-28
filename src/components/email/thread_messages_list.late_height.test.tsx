@@ -24,7 +24,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createElement, act, type Ref } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-
 const h = vi.hoisted(() => ({
   order: "asc" as "asc" | "desc",
   heights: new Map<string, number>(),
@@ -293,6 +292,28 @@ describe("thread list when message bodies get their height late", () => {
     resize_body(thread[21].id, 600);
 
     expect(scroller.scrollTop).toBe(100);
+  });
+
+  it("turns off browser scroll anchoring only while it holds the place", () => {
+    render_list(thread, newest.id);
+    expect(scroller.style.overflowAnchor).toBe("none");
+
+    scroll_by_hand(100);
+
+    expect(scroller.style.overflowAnchor).toBe("");
+  });
+
+  it("goes to the top for a sent message when the newest is first", async () => {
+    h.order = "desc";
+    render_list(thread, newest.id);
+    await next_frame();
+    scroller.scrollTop = 900;
+    render_list([...thread, sending], newest.id);
+    await next_frame();
+
+    resize_body(sending.id, 700);
+
+    expect(scroller.scrollTop).toBe(0);
   });
 
   it("keeps a sent message in view as it gets its height", async () => {

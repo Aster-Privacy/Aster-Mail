@@ -991,7 +991,7 @@ export const ThreadMessagesList = forwardRef<
     held_content_ref.current = hold_scroll_position(pane, top);
   }, []);
 
-  const { anchor_to_message, anchor_to_bottom, release_anchor } =
+  const { anchor_to_message, anchor_to_edge, release_anchor } =
     use_thread_scroll_anchor({
       root_ref: list_root_ref,
       target_ref: scroll_target_ref,
@@ -1108,7 +1108,12 @@ export const ThreadMessagesList = forwardRef<
 
       const container = find_scroll_pane(el);
 
-      if (container) anchor_to_bottom(container);
+      if (container) {
+        anchor_to_edge(
+          container,
+          preferences.conversation_order === "desc" ? "top" : "bottom",
+        );
+      }
     });
   }, [last_sending_id]);
 
