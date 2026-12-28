@@ -25,7 +25,7 @@ import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
 
 const SHARED_SHA256 =
-  "339e9bd74b7aa8f14ee652b9f34fe9caa7dc182990c9ed08fc3e7d3479f4a88f";
+  "f175a2656604143c7484f85804b84e83ba73510741c7d0851e75ad631a50423d";
 
 function read_source(path: string): string {
   return readFileSync(resolve(process.cwd(), path), "utf8").replace(
@@ -46,6 +46,36 @@ describe("account chrome shared with every Aster web app", () => {
   it("sizes pictures without a ring to match ringed ones", () => {
     expect(read_source("src/styles/account_chrome.css")).toContain(
       ".account_menu_row > span:first-child:not(.plan_ring) > * {\n  width: 42px !important;\n  height: 42px !important;\n}",
+    );
+  });
+
+  it("keeps the plan ring inside the 36px header button", () => {
+    const css = read_source("src/styles/account_chrome.css");
+    const ring = css.slice(css.indexOf(".account_avatar_ring.plan_ring > * {"));
+    const picture = Number(ring.match(/width: (\d+)px !important/)?.[1]);
+    const outer = Number(ring.match(/0 0 0 4px var\(--plan-ring-color/) && 4);
+
+    expect(picture + outer * 2).toBe(36);
+  });
+
+  it("sizes the paid avatar so the utility classes cannot widen the ring", () => {
+    const top_bar = read_source("src/components/layout/top_bar.tsx");
+
+    expect(top_bar).toMatch(
+      /is_paid_plan\s+\? "!h-7 !w-7 \[&>svg\]:size-full"\s+: "!h-9 !w-9/,
+    );
+  });
+
+  it("centres the plan badge and the name on their capital letters", () => {
+    const css = read_source("src/styles/account_chrome.css");
+    const trimmed = css.slice(css.indexOf("@supports (text-box:"));
+
+    expect(trimmed.match(/text-box: trim-both cap alphabetic;/g)).toHaveLength(
+      2,
+    );
+    expect(trimmed).toContain(".plan_badge,");
+    expect(trimmed).toContain(
+      ".account_menu_card span:has(> .plan_badge) > span.flex-1 {",
     );
   });
 

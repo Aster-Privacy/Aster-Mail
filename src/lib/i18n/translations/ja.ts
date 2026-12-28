@@ -11816,6 +11816,8 @@ export const ja = {
     to_recipients_prefix: "{{ recipients }} 宛て",
     received_on_prefix: "{{ address }} で受信",
     received_via_alias: "エイリアス {{ address }} に配信",
+    exact_sent: "送信: {{ date }}",
+    exact_received: "受信: {{ date }}",
     forwarded_via: "{{ address }} 経由",
     forwarded_by_label: "転送元",
     new_reaction: "新しいリアクション",

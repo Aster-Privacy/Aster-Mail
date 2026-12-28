@@ -168,6 +168,24 @@ describe("startup locale preload", { timeout: 120_000 }, () => {
     expect(events).toEqual(["load:id", "render"]);
   });
 
+  it("preloads Traditional Chinese before the first render", async () => {
+    await boot_with("zh-TW", "en-US", "/settings");
+
+    expect(events).toEqual(["load:zh-TW", "render"]);
+  });
+
+  it("detects and preloads Traditional Chinese from the browser locale", async () => {
+    await boot_with(null, "zh-TW", "/settings");
+
+    expect(events).toEqual(["load:zh-TW", "render"]);
+  });
+
+  it("detects Traditional Chinese from a zh-Hant browser locale", async () => {
+    await boot_with(null, "zh-Hant", "/settings");
+
+    expect(events).toEqual(["load:zh-TW", "render"]);
+  });
+
   it("requests no locale for English once its strings are in memory", async () => {
     await boot_with("en", "en-US", "/settings");
     await flush_imports();

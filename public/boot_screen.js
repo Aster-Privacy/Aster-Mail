@@ -187,6 +187,17 @@
       terms: "条款",
       legal: "法律信息",
     },
+    "zh-TW": {
+      loading: "載入中",
+      stuck: "載入時間比平時長",
+      failed_title: "無法載入 Aster Mail",
+      failed_text: "請檢查網路連線，然後重試。",
+      try_again: "重試",
+      clear_cache: "清除快取並重新載入",
+      privacy: "隱私",
+      terms: "條款",
+      legal: "法律資訊",
+    },
   };
   var SLOW_AFTER_MS = 8000;
   var STALLED_AFTER_MS = 20000;
@@ -217,7 +228,17 @@
     var primary = browser.split("-")[0];
 
     if (STRINGS[browser]) return browser;
-    if (browser.indexOf("zh") === 0) return "zh-CN";
+    if (browser.indexOf("zh") === 0) {
+      if (
+        browser === "zh-tw" ||
+        browser === "zh-hk" ||
+        browser === "zh-mo" ||
+        browser.indexOf("hant") >= 0
+      ) {
+        return "zh-TW";
+      }
+      return "zh-CN";
+    }
     if (browser.indexOf("pt") === 0) {
       return browser.indexOf("br") >= 0 ? "pt-BR" : "pt";
     }

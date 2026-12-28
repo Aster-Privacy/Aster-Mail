@@ -67,7 +67,7 @@ describe("domain copy", () => {
       (name) => name.endsWith(".ts") && name !== "index.ts",
     );
 
-    expect(files).toHaveLength(17);
+    expect(files).toHaveLength(18);
 
     for (const file of files) {
       const source = readFileSync(join(folder, file), "utf8");

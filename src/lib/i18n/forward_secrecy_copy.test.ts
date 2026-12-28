@@ -47,6 +47,7 @@ const LOCALE_TERMS: Record<
   ko: { forward_secrecy: "순방향 비밀성", password: "비밀번호" },
   ru: { forward_secrecy: "прямую секретность", password: "пароль" },
   "zh-CN": { forward_secrecy: "前向保密", password: "密码" },
+  "zh-TW": { forward_secrecy: "前向保密", password: "密碼" },
 };
 
 async function load_settings(code: string): Promise<Record<string, string>> {

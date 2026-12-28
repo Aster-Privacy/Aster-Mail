@@ -42,6 +42,7 @@ import { ar } from "./translations/ar";
 import { ja } from "./translations/ja";
 import { ko } from "./translations/ko";
 import { zh_CN } from "./translations/zh-CN";
+import { zh_TW } from "./translations/zh-TW";
 
 type TranslateFn = (
   key: TranslationKey,
@@ -83,6 +84,7 @@ const locales: Array<[LanguageCode, Record<string, unknown>]> = [
   ["ja", ja],
   ["ko", ko],
   ["zh-CN", zh_CN],
+  ["zh-TW", zh_TW],
 ];
 
 let translate: TranslateFn;

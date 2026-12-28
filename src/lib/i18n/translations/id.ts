@@ -10260,6 +10260,8 @@ export const id: Translations = {
     to_recipients_prefix: "kepada {{ recipients }}",
     received_on_prefix: "diterima di {{ address }}",
     received_via_alias: "dikirim ke alias Anda {{ address }}",
+    exact_sent: "Dikirim: {{ date }}",
+    exact_received: "Diterima: {{ date }}",
     forwarded_via: "melalui {{ address }}",
     forwarded_by_label: "Diteruskan oleh",
     new_reaction: "Reaksi baru",

@@ -41,6 +41,7 @@ import { COMPOSE_DEFERRED_SRC_ATTRIBUTE } from "@/lib/compose_deferred_markup";
 import { ensure_cell_placeholders } from "@/lib/signature_table";
 import { clear_editor_when_blank } from "@/lib/editor_blank";
 import { read_compose_editor_html } from "@/lib/editable_quoted_html";
+import { sync_list_direction } from "@/lib/text_direction";
 import { use_compose_image_hydration } from "@/hooks/use_compose_image_hydration";
 import {
   type HeadingLevel,
@@ -142,11 +143,6 @@ export function use_editor({
     return get_inline_image_budget() - existing;
   }, [get_inline_image_budget, editor_ref]);
 
-  const fits_inline_budget = useCallback(
-    (file: File): boolean => file.size <= inline_image_room(),
-    [inline_image_room],
-  );
-
   const serialize_editor = useCallback(
     (editor: HTMLDivElement) => {
       on_change?.(
@@ -215,6 +211,9 @@ export function use_editor({
 
   const schedule_input = useCallback(() => {
     clear_editor_when_blank(editor_ref.current);
+    if (editor_ref.current && !is_plain_text_mode_ref.current) {
+      sync_list_direction(editor_ref.current);
+    }
 
     if (pending_input_ref.current) return;
 
@@ -722,23 +721,31 @@ export function use_editor({
         }
       }
 
-      const can_inline_first =
-        !!drop_editor &&
-        !is_plain_text_mode &&
-        enable_rich_paste &&
-        image_files.length > 0 &&
-        fits_inline_budget(image_files[0]);
+      const inline_files: File[] = [];
+      const oversized_files: File[] = [];
+      const can_place_inline =
+        !!drop_editor && !is_plain_text_mode && enable_rich_paste;
+      let room = can_place_inline ? inline_image_room() : 0;
 
-      if (can_inline_first) {
-        const file = image_files[0];
-        const reader = new FileReader();
+      for (const file of image_files) {
+        if (can_place_inline && file.size <= room) {
+          inline_files.push(file);
+          room -= file.size;
+        } else {
+          oversized_files.push(file);
+        }
+      }
 
-        reader.onerror = () => {
-          show_toast(t("common.valid_image_error"), "error");
-        };
-        reader.onload = async () => {
+      if (drop_editor && inline_files.length > 0) {
+        const read_image_html = async (file: File): Promise<string | null> => {
           try {
-            let data_url = reader.result as string;
+            let data_url = await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+
+              reader.onerror = () => reject(reader.error);
+              reader.onload = () => resolve(reader.result as string);
+              reader.readAsDataURL(file);
+            });
             const arr_buf = Uint8Array.from(
               atob(data_url.split(",")[1] || ""),
               (c) => c.charCodeAt(0),
@@ -747,7 +754,7 @@ export function use_editor({
             if (!validate_image_magic_bytes(arr_buf, file.type)) {
               show_toast(t("common.valid_image_error"), "error");
 
-              return;
+              return null;
             }
 
             if (strip_exif_on_compose) {
@@ -769,27 +776,32 @@ export function use_editor({
               .replace(/</g, "&lt;")
               .replace(/>/g, "&gt;");
 
-            if (!drop_editor.isConnected || editor_ref.current !== drop_editor)
-              return;
-
-            drop_editor.focus();
-            document.execCommand(
-              "insertHTML",
-              false,
-              `<div><img src="${data_url}" data-filename="${escaped_name}" draggable="true" style="max-width: 100%; height: auto; display: block; margin: 8px 0;" /></div><div><br></div>`,
-            );
-            handle_input();
+            return `<div><img src="${data_url}" data-filename="${escaped_name}" draggable="true" style="max-width: 100%; height: auto; display: block; margin: 8px 0;" /></div>`;
           } catch {
             show_toast(t("common.valid_image_error"), "error");
+
+            return null;
           }
         };
-        reader.readAsDataURL(file);
+
+        void Promise.all(inline_files.map(read_image_html)).then((images) => {
+          const image_html = images.filter(Boolean).join("");
+
+          if (!image_html) return;
+          if (!drop_editor.isConnected || editor_ref.current !== drop_editor)
+            return;
+
+          drop_editor.focus();
+          document.execCommand(
+            "insertHTML",
+            false,
+            `${image_html}<div><br></div>`,
+          );
+          handle_input();
+        });
       }
 
-      const all_non_inline = [
-        ...non_image_files,
-        ...image_files.slice(can_inline_first ? 1 : 0),
-      ];
+      const all_non_inline = [...non_image_files, ...oversized_files];
 
       if (all_non_inline.length > 0) {
         if (on_files_drop) {
@@ -810,7 +822,7 @@ export function use_editor({
       update_image_rect,
       strip_exif_on_compose,
       t,
-      fits_inline_budget,
+      inline_image_room,
       move_attachment_inline,
     ],
   );

@@ -198,7 +198,9 @@ describe("InboxEmailListItem verification code chip", () => {
 
   it.each([
     ["stops the text where the hover actions start", 900, 200, "300px"],
-    ["never fades the copy code chip", 200, 1100, "76px"],
+    ["never fades a copy code chip that stays clear", 1110, 1100, "76px"],
+    ["fades a copy code chip that the actions cover", 200, 1100, "1000px"],
+    ["fades nothing when no action is showing", 0, 1100, ""],
   ])("%s", (_, strip_left, chip_right, fade) => {
     const row = render_row({
       sender_email: "no-reply@example.com",
@@ -211,7 +213,8 @@ describe("InboxEmailListItem verification code chip", () => {
       .spyOn(HTMLElement.prototype, "getBoundingClientRect")
       .mockImplementation(function (this: HTMLElement) {
         if (this.matches(".mail_row_content")) return rect(0, 1200);
-        if (this.matches("div.mail_row_actions")) return rect(strip_left, 1220);
+        if (strip_left && this.matches("div.mail_row_actions"))
+          return rect(strip_left, 1220);
         if (this.matches('[data-testid="row-copy-code"]'))
           return rect(chip_right - 100, chip_right);
 

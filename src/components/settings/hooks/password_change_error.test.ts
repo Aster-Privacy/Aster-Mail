@@ -168,9 +168,10 @@ describe("resolve_password_change_error", () => {
       import("@/lib/i18n/translations/ru"),
       import("@/lib/i18n/translations/tr"),
       import("@/lib/i18n/translations/zh-CN"),
+      import("@/lib/i18n/translations/zh-TW"),
     ]);
 
-    expect(locales).toHaveLength(16);
+    expect(locales).toHaveLength(17);
 
     for (const locale of locales) {
       const bundle = Object.values(locale)[0] as {

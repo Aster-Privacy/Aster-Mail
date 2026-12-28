@@ -26,6 +26,7 @@ import { pre_process_email_html } from "@/components/email/email_pre_process";
 import { id } from "@/lib/i18n/translations/id";
 import { pt } from "@/lib/i18n/translations/pt";
 import { pt_br } from "@/lib/i18n/translations/pt-BR";
+import { zh_TW } from "@/lib/i18n/translations/zh-TW";
 
 const image = "https://images.example.test/logo.png";
 const proxy = "/api/images/v1/proxy";
@@ -146,6 +147,7 @@ describe("blocked image labels", () => {
       "Imagem bloqueada",
       "Pixel de rastreamento bloqueado",
     ],
+    ["zh-TW", zh_TW.common, "圖片已封鎖", "追蹤像素已封鎖"],
   ])(
     "draws and announces the %s labels",
     (_code, common, image_label, pixel_label) => {

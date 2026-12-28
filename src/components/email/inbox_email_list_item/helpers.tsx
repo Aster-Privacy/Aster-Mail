@@ -164,19 +164,27 @@ export function fit_row_fade(row: HTMLElement) {
     .map((node) => node.getBoundingClientRect())
     .filter((rect) => rect.width > 0);
 
-  if (!content || covers.length === 0) return;
+  if (!content || covers.length === 0) {
+    row.style.removeProperty("--row_fade");
+
+    return;
+  }
 
   const box = content.getBoundingClientRect();
   const chip = row
     .querySelector('[data-testid="row-copy-code"]')
     ?.getBoundingClientRect();
   const is_rtl = getComputedStyle(row).direction === "rtl";
-  const reach = is_rtl
-    ? Math.max(...covers.map((rect) => rect.right)) - box.left
-    : box.right - Math.min(...covers.map((rect) => rect.left));
-  const chip_limit = chip?.width
-    ? (is_rtl ? chip.left - box.left : box.right - chip.right) - 24
-    : reach;
+  const edge = is_rtl
+    ? Math.max(...covers.map((rect) => rect.right))
+    : Math.min(...covers.map((rect) => rect.left));
+  const reach = is_rtl ? edge - box.left : box.right - edge;
+  const chip_clear =
+    !!chip?.width && (is_rtl ? chip.left >= edge : chip.right <= edge);
+  const chip_limit =
+    chip && chip_clear
+      ? (is_rtl ? chip.left - box.left : box.right - chip.right) - 24
+      : reach;
 
   row.style.setProperty("--row_fade", `${Math.min(reach, chip_limit)}px`);
 }

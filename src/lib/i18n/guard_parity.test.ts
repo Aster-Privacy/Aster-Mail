@@ -39,6 +39,7 @@ const LOCALES = [
   "ru",
   "tr",
   "zh-CN",
+  "zh-TW",
 ];
 
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;

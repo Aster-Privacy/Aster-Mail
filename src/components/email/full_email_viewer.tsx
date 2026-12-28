@@ -472,7 +472,7 @@ export function FullEmailViewer({
     <div className="flex flex-col h-full bg-surf-primary" data-reading-pane="">
       <div className="flex items-center gap-1 px-2 sm:px-3 py-2 border-b border-edge-primary flex-shrink-0">
         <button
-          className="flex items-center gap-1.5 px-2 py-1.5 me-1 rounded-[var(--aster-radius-control)] text-sm font-medium transition-all hover:bg-surf-hover text-txt-secondary"
+          className="flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-1.5 me-1 rounded-[var(--aster-radius-control)] text-sm font-medium transition-all hover:bg-surf-hover text-txt-secondary"
           onClick={on_back}
         >
           <ArrowLeftIcon className="w-4 h-4 rtl:-scale-x-100" />

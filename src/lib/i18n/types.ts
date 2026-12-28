@@ -27,6 +27,7 @@ export type LanguageCode =
   | "pt"
   | "pt-BR"
   | "zh-CN"
+  | "zh-TW"
   | "ja"
   | "ko"
   | "ar"
@@ -10087,6 +10088,8 @@ export interface MailTranslations {
   to_recipients_prefix: string;
   received_on_prefix: string;
   received_via_alias: string;
+  exact_sent: string;
+  exact_received: string;
   forwarded_via: string;
   forwarded_by_label: string;
   new_reaction: string;

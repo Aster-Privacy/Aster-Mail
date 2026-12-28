@@ -41,7 +41,7 @@ vi.mock("@/provider", () => ({
   use_should_reduce_motion: () => true,
 }));
 vi.mock("@/hooks/use_date_format", () => ({
-  use_date_format: () => ({ format_full_datetime: () => "today" }),
+  use_date_format: () => ({ format_exact_datetime: () => "today" }),
 }));
 vi.mock("@/hooks/use_tags", () => ({
   use_tags: () => ({ get_tag_by_token: () => undefined }),
@@ -117,7 +117,6 @@ const SURFACES: Record<string, (source: Source) => ReactElement> = {
   ),
   "mobile message details": (source) => (
     <MobileMessageDetailsSheet
-      format_detail={() => "today"}
       message={message(source)}
       on_close={() => {}}
       t={t}

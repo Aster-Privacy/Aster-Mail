@@ -32,6 +32,7 @@ const STRIPE_LOCALE_BY_APP_LOCALE: Record<string, StripeElementLocale> = {
   id: "id",
   pt: "pt",
   "zh-CN": "zh",
+  "zh-TW": "zh-TW",
   ja: "ja",
   ko: "ko",
   ar: "ar",

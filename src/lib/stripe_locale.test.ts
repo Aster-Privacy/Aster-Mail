@@ -35,4 +35,10 @@ describe("Stripe locale", () => {
 
     expect(stripe_locale()).toBe("id");
   });
+
+  it("uses Traditional Chinese for Stripe Elements", () => {
+    set_display_locale("zh-TW");
+
+    expect(stripe_locale()).toBe("zh-TW");
+  });
 });

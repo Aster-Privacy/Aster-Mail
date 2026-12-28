@@ -249,13 +249,31 @@
         font-weight: 500;
         text-decoration: none;
         cursor: pointer;
-        filter: none;
+        filter: none !important;
       }
       .boot_retry:hover {
-        filter: brightness(1.05);
+        --aster-primary-top: color-mix(
+          in srgb,
+          var(--boot-accent) 85%,
+          white
+        );
+        --aster-primary-bottom: color-mix(
+          in srgb,
+          var(--boot-accent) 95%,
+          white
+        );
       }
       .boot_retry:active {
-        filter: brightness(0.94);
+        --aster-primary-top: color-mix(
+          in srgb,
+          var(--boot-accent) 96%,
+          black
+        );
+        --aster-primary-bottom: color-mix(
+          in srgb,
+          var(--boot-accent) 92%,
+          black
+        );
         box-shadow: none;
       }
       .boot_retry:focus-visible {

@@ -50,7 +50,9 @@ vi.mock("@/services/crypto/attachment_crypto", () => ({
     decrypt_attachment_data(...args),
 }));
 
+import { open_zip_blob } from "./destination";
 import { create_account_message_source } from "./message_source";
+import { run_export } from "./pipeline";
 
 import {
   clear_attachment_keys,
@@ -297,6 +299,64 @@ describe("export message source attachment reporting", () => {
         code: "attachment_list_failed",
       },
     ]);
+  });
+
+  it.each([
+    ["a rate limit", { error: "slow down", code: "RATE_LIMITED", status: 429 }],
+    ["a server error", { error: "failed", code: "SERVER_ERROR", status: 500 }],
+    ["a network error", { error: "offline", code: "NETWORK_ERROR" }],
+    ["a response without data", {}],
+  ])(
+    "counts a skipped attachment when listing returns %s",
+    async (_label, response) => {
+      list_attachments.mockResolvedValue(response);
+
+      const summary = await run_export({
+        scope,
+        format: "eml_dir",
+        sink: open_zip_blob("export.zip"),
+        source: create_account_message_source(),
+        signal: new AbortController().signal,
+      });
+
+      expect(summary.processed).toBe(1);
+      expect(summary.errors).toEqual([
+        {
+          message_id_prefix: expect.stringMatching(/^[0-9a-f]{8}$/),
+          kind: "attachment",
+          code: "attachment_list_failed",
+        },
+      ]);
+    },
+  );
+
+  it("reports nothing when the message has an empty attachment list", async () => {
+    list_attachments.mockResolvedValue({ data: { attachments: [], total: 0 } });
+
+    const errors: ExportError[] = [];
+    const messages = await collect((e) => errors.push(e));
+
+    expect(messages[0].attachments).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  it("does not list attachments for a message without any", async () => {
+    list_mail_items.mockResolvedValue({
+      data: {
+        items: [{ ...mail_item("mail_1"), has_attachments: false }],
+        has_more: false,
+        next_cursor: null,
+        total: 1,
+      },
+    });
+    list_attachments.mockResolvedValue({ error: "failed", status: 500 });
+
+    const errors: ExportError[] = [];
+    const messages = await collect((e) => errors.push(e));
+
+    expect(messages[0].attachments).toEqual([]);
+    expect(list_attachments).not.toHaveBeenCalled();
+    expect(errors).toEqual([]);
   });
 
   it("reports nothing when every attachment decrypts", async () => {
