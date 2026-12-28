@@ -44,6 +44,12 @@ vi.mock("@/lib/i18n/context", () => {
   return { use_i18n: () => i18n };
 });
 
+vi.mock("@/services/contact_email_index", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/contact_email_index")>()),
+  ensure_contact_email_index: async () => new Map(),
+  subscribe_contact_index: () => () => {},
+}));
+
 vi.mock("@/contexts/auth_context", () => {
   const auth = { vault: { identity_key: "k" } };
 
@@ -92,7 +98,9 @@ vi.mock("@/components/compose/schedule_picker", () => ({
 }));
 
 vi.mock("@/components/ui/dropdown_menu", () => ({
-  DropdownMenu: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  DropdownMenu: ({ children }: { children: ReactNode }) => (
+    <div>{children}</div>
+  ),
   DropdownMenuTrigger: ({ children }: { children: ReactNode }) => (
     <div>{children}</div>
   ),
