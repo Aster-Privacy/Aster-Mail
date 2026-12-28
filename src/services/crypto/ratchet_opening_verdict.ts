@@ -25,6 +25,10 @@ import {
   note_first_contact_identity,
   read_peer_downgrade_floor,
 } from "./ratchet_identity_pin";
+import {
+  opening_marks,
+  type RatchetSessionPlaintext,
+} from "./ratchet_session_plaintext";
 import { type SenderIdentityStatus } from "./ratchet_verification_status";
 import {
   standing_confirms,
@@ -32,6 +36,7 @@ import {
 } from "./sender_key_retirement";
 import {
   authenticate_sender_identity,
+  resolve_published_answer,
   sender_key_standing,
 } from "./sender_identity_authentication";
 import { X3DH_READ_VERSION_MAX, X3DH_VERSION_ACCOUNT_BOUND } from "./x3dh";
@@ -55,6 +60,30 @@ export async function opening_key_standing(
   return sender_key_standing(sender_email, identity_key ?? "", sent_at).catch(
     () => "unavailable" as const,
   );
+}
+
+export async function marked(
+  opened: RatchetSessionPlaintext,
+  sender_email: string,
+  new_sender: boolean,
+) {
+  const marks = opening_marks(opened);
+  const { key_standing } = opened;
+
+  if (
+    !new_sender ||
+    key_standing === undefined ||
+    standing_confirms(key_standing)
+  ) {
+    return marks;
+  }
+
+  const unanswered =
+    key_standing === "unavailable" ||
+    (await resolve_published_answer(sender_email.trim().toLowerCase()))
+      .unfinished;
+
+  return unanswered ? { ...marks, sender_unchecked: true } : marks;
 }
 
 export async function recheck_new_sender(

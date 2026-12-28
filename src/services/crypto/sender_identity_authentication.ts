@@ -168,7 +168,7 @@ async function remember_identity(
   }
 }
 
-async function resolve_published_answer(
+export async function resolve_published_answer(
   peer: string,
 ): Promise<DirectoryAnswer<string>> {
   const username = extract_username_from_email(peer);
@@ -595,16 +595,6 @@ export async function is_sender_identity_published(
   return address_entry_keys(await resolve_address_entry_keys(peer)).includes(
     sender_identity_key,
   );
-}
-
-export async function is_published_lookup_unfinished(
-  sender_email: string,
-): Promise<boolean> {
-  if (!sender_email) return false;
-
-  const peer = await resolve_sender_peer(sender_email);
-
-  return (await resolve_published_answer(peer.address)).unfinished;
 }
 
 export async function is_sender_check_unfinished(

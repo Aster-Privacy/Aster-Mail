@@ -78,7 +78,6 @@ import { delivered, track_delivery } from "./ratchet_repeated_delivery";
 import { bind_delivery, bind_position } from "./delivery_log";
 import { open_as_one_item } from "./session_opening_record";
 import {
-  opening_marks,
   session_opening,
   unproven_opening,
   without_proof,
@@ -185,7 +184,6 @@ import {
 } from "./sender_key_retirement";
 import {
   authenticate_sender_identity,
-  is_published_lookup_unfinished,
   is_sender_check_unfinished,
   accept_endorsed_sender_rotation,
   check_sender_identity_continuity,
@@ -229,6 +227,7 @@ import {
   judge_first_opening,
   judge_opening,
   is_own_sender_address,
+  marked,
 } from "./ratchet_opening_verdict";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
@@ -801,14 +800,7 @@ async function attempt_ratchet_decrypt(
         account_unbound: decrypted.account_unbound,
         sent_at: opened_at,
         server_sent_at,
-        ...opening_marks(decrypted),
-        ...(attributed &&
-        first_contact &&
-        directory_unconfirmed &&
-        (decrypted.key_standing === "unavailable" ||
-          (await is_published_lookup_unfinished(sender_email)))
-          ? { sender_unchecked: true }
-          : {}),
+        ...(await marked(decrypted, sender_email, attributed && first_contact)),
       };
 
       if (downgraded) {
