@@ -133,11 +133,11 @@ pub fn activate(app: &tauri::AppHandle, open: NotificationOpen) {
     let Some(window) = app.get_webview_window("main") else {
         return;
     };
-    let was_visible = window.is_visible().unwrap_or(true);
+    let needs_reload = crate::boot_guard::reopen_needs_reload(app, &window);
 
-    queue_open(app, open, was_visible);
+    queue_open(app, open, !needs_reload);
 
-    if !was_visible {
+    if needs_reload {
         crate::boot_guard::reload_main_webview(app, "opened from a notification");
     }
 

@@ -822,14 +822,14 @@ fn main() {
             }
 
             if let Some(window) = app.get_webview_window("main") {
-                let was_visible = window.is_visible().unwrap_or(true);
+                let needs_reload = boot_guard::reopen_needs_reload(app, &window);
                 if let Some(url) = mailto {
-                    default_mail::queue_mailto(app, url, was_visible);
+                    default_mail::queue_mailto(app, url, !needs_reload);
                 }
                 if let Some(open) = notification_open {
-                    mail_notification::queue_open(app, open, was_visible);
+                    mail_notification::queue_open(app, open, !needs_reload);
                 }
-                if !was_visible {
+                if needs_reload {
                     boot_guard::reload_main_webview(app, "opened from another launch");
                 }
                 show_main_window(app);
