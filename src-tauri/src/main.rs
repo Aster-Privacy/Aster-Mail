@@ -24,6 +24,8 @@ mod address_race;
 mod badge;
 mod badges_data;
 mod boot_guard;
+#[cfg(all(test, target_os = "linux"))]
+mod dbus_header_tests;
 mod default_mail;
 #[cfg(all(unix, not(target_os = "macos")))]
 mod default_mail_linux;
