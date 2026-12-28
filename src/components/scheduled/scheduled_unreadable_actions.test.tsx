@@ -155,6 +155,8 @@ vi.mock("@/hooks/mail_events", () => ({
 
 const { ScheduledPopupViewer } = await import("./scheduled_popup_viewer");
 const { SplitScheduledViewer } = await import("./split_scheduled_viewer");
+const { clear_sender_trust_context, set_trust_contacts } =
+  await import("@/lib/sender_trust_store");
 
 const OFFERED_ONLY_WHEN_READABLE = [
   "common.send_now",
@@ -287,5 +289,26 @@ describe.each(VIEWERS)("scheduled %s", (_name, Viewer) => {
     expect(labels).toContain("common.send_now");
     expect(labels).toContain("common.reschedule");
     expect(labels).toContain("common.edit");
+  });
+
+  it("shows the address next to the saved name", async () => {
+    set_trust_contacts([{ name: "Robin Vale", emails: ["a@example.org"] }]);
+    await act(async () => {
+      root.render(
+        <Viewer
+          on_close={() => {}}
+          on_edit={() => {}}
+          scheduled_data={make_data(true)}
+        />,
+      );
+    });
+    const details = [...container.querySelectorAll("button")].find((button) =>
+      button.textContent?.includes("common.show_details"),
+    );
+
+    if (details) await act(async () => details.click());
+
+    expect(container.textContent).toContain("Robin Vale <a@example.org>");
+    clear_sender_trust_context();
   });
 });

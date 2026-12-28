@@ -37,6 +37,12 @@ function short_label(recipient: SummaryRecipient): string {
   );
 }
 
+export function recipient_with_address(email: string): string {
+  const name = saved_contact_name(email);
+
+  return name && name !== email ? `${name} <${email}>` : email;
+}
+
 export function is_primary_address(
   email: string | null | undefined,
   primary: string | null | undefined,

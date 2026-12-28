@@ -54,6 +54,7 @@ import { scheduled_body_html } from "@/components/scheduled/scheduled_body_html"
 import { use_lockdown_held } from "@/hooks/use_lockdown_held";
 import { get_email_username } from "@/lib/utils";
 import { saved_contact_name } from "@/lib/sender_trust_store";
+import { recipient_with_address } from "@/utils/recipient_summary";
 import { use_sender_trust_context } from "@/hooks/use_sender_trust";
 import { SandboxedEmailRenderer } from "@/components/email/sandboxed_email_renderer";
 import {
@@ -360,9 +361,7 @@ export function SplitScheduledViewer({
                         className="inline-flex items-center gap-1"
                       >
                         <DdgFavicon email={email} size={14} />
-                        <span title={email}>
-                          {saved_contact_name(email) || email}
-                        </span>
+                        <span>{recipient_with_address(email)}</span>
                         {i < scheduled_data.to_recipients.length - 1 && (
                           <span>,</span>
                         )}
@@ -380,9 +379,7 @@ export function SplitScheduledViewer({
                       className="inline-flex items-center gap-1"
                     >
                       <DdgFavicon email={email} size={12} />
-                      <span title={email}>
-                        {saved_contact_name(email) || email}
-                      </span>
+                      <span>{recipient_with_address(email)}</span>
                       {i < scheduled_data.cc_recipients.length - 1 && (
                         <span>,</span>
                       )}
@@ -399,9 +396,7 @@ export function SplitScheduledViewer({
                       className="inline-flex items-center gap-1"
                     >
                       <DdgFavicon email={email} size={12} />
-                      <span title={email}>
-                        {saved_contact_name(email) || email}
-                      </span>
+                      <span>{recipient_with_address(email)}</span>
                       {i < scheduled_data.bcc_recipients.length - 1 && (
                         <span>,</span>
                       )}
