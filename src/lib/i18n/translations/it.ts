@@ -12115,6 +12115,8 @@ export const it = {
     to_recipients_prefix: "a {{ recipients }}",
     received_on_prefix: "ricevuto su {{ address }}",
     received_via_alias: "consegnato al tuo alias {{ address }}",
+    exact_sent: "Inviato: {{ date }}",
+    exact_received: "Ricevuto: {{ date }}",
     forwarded_via: "tramite {{ address }}",
     forwarded_by_label: "Inoltrato da",
     new_reaction: "Nuova reazione",

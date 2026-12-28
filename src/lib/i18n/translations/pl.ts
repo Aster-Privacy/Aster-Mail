@@ -12290,6 +12290,8 @@ export const pl = {
     to_recipients_prefix: "do {{ recipients }}",
     received_on_prefix: "odebrano na {{ address }}",
     received_via_alias: "dostarczono na alias {{ address }}",
+    exact_sent: "Wysłano: {{ date }}",
+    exact_received: "Odebrano: {{ date }}",
     forwarded_via: "przez {{ address }}",
     forwarded_by_label: "Przekazane przez",
     new_reaction: "Nowa reakcja",

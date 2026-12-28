@@ -33,6 +33,8 @@ const mocks = vi.hoisted(() => ({
   create_draft: vi.fn(),
   update_draft: vi.fn(),
   editor_change: { current: (_html: string): void => undefined },
+  inline_budget: { current: undefined as (() => number) | undefined },
+  attachment_limit: { current: 1 },
 }));
 
 const stable = vi.hoisted(() => ({
@@ -81,8 +83,12 @@ const stable = vi.hoisted(() => ({
 }));
 
 vi.mock("@/hooks/use_editor", () => ({
-  use_editor: (options: { on_change: (html: string) => void }) => {
+  use_editor: (options: {
+    on_change: (html: string) => void;
+    get_inline_image_budget?: () => number;
+  }) => {
     mocks.editor_change.current = options.on_change;
+    mocks.inline_budget.current = options.get_inline_image_budget;
 
     return stable.editor;
   },
@@ -278,8 +284,8 @@ vi.mock("@/services/forward_store", () => ({
 vi.mock("@/services/attachment_limits", () => ({
   MAX_ATTACHMENTS_PER_SEND: 20,
   ensure_attachment_limits: () => Promise.resolve(),
-  get_max_attachment_size: () => 1,
-  get_max_total_attachments_size: () => 1,
+  get_max_attachment_size: () => mocks.attachment_limit.current,
+  get_max_total_attachments_size: () => mocks.attachment_limit.current,
 }));
 
 vi.mock("@/services/attachment_rejection", () => ({
@@ -431,6 +437,7 @@ beforeEach(() => {
   stable.preferences.compose_mode = "rich_text";
   stable.preferences.compose_font_size = "normal";
   stable.preferences.compose_font_color = "";
+  mocks.attachment_limit.current = 1;
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -717,5 +724,36 @@ describe("editing the forwarded message", () => {
 
     expect(props.on_close).not.toHaveBeenCalled();
     expect(forward!.is_discard_open).toBe(true);
+  });
+});
+
+describe("room left for images placed in the body", () => {
+  it("counts the files already attached to a reply", async () => {
+    mocks.attachment_limit.current = 1000;
+    await open_reply();
+
+    expect(mocks.inline_budget.current?.()).toBe(1000);
+
+    await act(async () =>
+      reply!.set_attachments([{ id: "a", size_bytes: 400 } as never]),
+    );
+
+    expect(mocks.inline_budget.current?.()).toBe(600);
+  });
+
+  it("counts the files already attached to a forward", async () => {
+    mocks.attachment_limit.current = 1000;
+    await open_forward();
+
+    expect(mocks.inline_budget.current?.()).toBe(1000);
+
+    await act(async () => {
+      await forward!.handle_files_drop([
+        new File(["x".repeat(400)], "notes.txt", { type: "text/plain" }),
+      ]);
+    });
+
+    expect(forward!.attachments).toHaveLength(1);
+    expect(mocks.inline_budget.current?.()).toBe(600);
   });
 });

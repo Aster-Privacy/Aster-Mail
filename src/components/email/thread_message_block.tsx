@@ -139,7 +139,18 @@ import { use_forward_as_attachment } from "@/components/compose/use_forward_as_a
 import { has_text_selection_within } from "@/lib/text_selection";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
-import { MessageHeaderDate } from "@/components/email/message_header_date";
+import {
+  MessageHeaderDate,
+  message_date_details,
+} from "@/components/email/message_header_date";
+import {
+  MESSAGE_HEADER_ACTIONS_CLASS,
+  MESSAGE_HEADER_AVATAR_CLASS,
+  MESSAGE_HEADER_NAME_CLASS,
+  MESSAGE_HEADER_ROW_CLASS,
+  MESSAGE_HEADER_SECOND_LINE_CLASS,
+  MESSAGE_HEADER_TEXT_CLASS,
+} from "@/components/email/thread_message_header_layout";
 import { UnopenedMessageNotice } from "@/components/email/unopened_message_notice";
 import { use_unavailable_retry } from "@/components/email/use_unavailable_retry";
 import { queue_rule_seed } from "@/stores/mail_rules_store";
@@ -247,6 +258,7 @@ export function ThreadMessageBlock(
     is_system,
     is_ghost_sender,
     show_sender_name,
+    profile_name,
     show_sender_email,
     sender_trust,
     received_on_address,
@@ -360,7 +372,7 @@ export function ThreadMessageBlock(
   return wrap_in_island(
     <div key="expanded" className="overflow-hidden">
       <div
-        className={`@container/msg-row group flex items-start gap-3 ps-4 pe-2 pt-3 pb-3 ${can_collapse ? "cursor-pointer select-none" : ""}`}
+        className={`@container/msg-row group ${MESSAGE_HEADER_ROW_CLASS} pe-2 pb-3 ${can_collapse ? "cursor-pointer select-none" : ""}`}
         data-ripple={can_collapse ? "" : undefined}
         role={can_collapse ? "button" : undefined}
         tabIndex={can_collapse ? 0 : undefined}
@@ -390,7 +402,7 @@ export function ThreadMessageBlock(
         {is_own_message ? (
           <ProfileAvatar
             use_domain_logo
-            className="flex-shrink-0 mt-0.5 select-none"
+            className={`${MESSAGE_HEADER_AVATAR_CLASS} select-none`}
             email={message.sender_email}
             name={message.sender_name}
             sender_authenticated={is_aster_trusted_sender(message)}
@@ -398,9 +410,9 @@ export function ThreadMessageBlock(
           />
         ) : (
           <SenderProfileTrigger
-            className="flex-shrink-0 mt-0.5 select-none rounded-full hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+            className={`${MESSAGE_HEADER_AVATAR_CLASS} select-none rounded-full hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40`}
             email={message.sender_email}
-            name={sender_trust ? sender_trust.name : message.sender_name}
+            name={profile_name}
             plain={marks_hidden}
             sender_authenticated={
               !marks_hidden && is_aster_trusted_sender(message)
@@ -421,22 +433,20 @@ export function ThreadMessageBlock(
             />
           </SenderProfileTrigger>
         )}
-        <div className="flex-1 min-w-0">
-          <div
-            className={`flex items-center gap-x-1.5 gap-y-1 min-w-0 flex-wrap`}
-          >
+        <div className={MESSAGE_HEADER_TEXT_CLASS}>
+          <div className="flex items-center gap-x-1.5 min-w-0 flex-wrap">
             {is_own_message ? (
               <span
                 data-selectable
-                className="text-sm font-semibold truncate text-txt-primary max-w-full"
+                className={`text-sm font-semibold truncate text-txt-primary max-w-full ${MESSAGE_HEADER_NAME_CLASS}`}
               >
                 {name}
               </span>
             ) : (
               <SenderProfileTrigger
-                className="text-sm font-semibold truncate text-txt-primary max-w-full hover:underline underline-offset-2 focus:outline-none"
+                className={`text-sm font-semibold truncate text-txt-primary max-w-full hover:underline underline-offset-2 focus:outline-none ${MESSAGE_HEADER_NAME_CLASS}`}
                 email={message.sender_email}
-                name={sender_trust ? sender_trust.name : message.sender_name}
+                name={profile_name}
                 plain={marks_hidden}
                 selectable
                 sender_authenticated={
@@ -482,17 +492,19 @@ export function ThreadMessageBlock(
             {shown_address && shown_address !== name && (
               <span
                 data-selectable
-                className={`min-w-0 truncate text-xs leading-5 text-txt-muted max-w-full ${sender_trust ? "" : "hidden sm:inline"}`}
+                className={`min-w-0 truncate text-xs text-txt-muted max-w-full ${MESSAGE_HEADER_SECOND_LINE_CLASS} ${sender_trust ? "" : "hidden sm:inline"}`}
               >
                 <bdi>&lt;{shown_address}&gt;</bdi>
               </span>
             )}
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5">
+          <div
+            className={`flex flex-wrap items-center gap-x-2.5 ${MESSAGE_HEADER_SECOND_LINE_CLASS}`}
+          >
             <Popover>
               <PopoverTrigger asChild>
                 <button
-                  className="group -ms-2 flex min-w-0 max-w-full items-center gap-1 rounded-[var(--aster-radius-control)] px-2 py-1 text-start text-xs text-txt-muted transition-colors hover:bg-[var(--aster-island-hover)] hover:text-txt-primary data-[state=open]:bg-[var(--aster-island-hover)] data-[state=open]:text-txt-primary"
+                  className="group -ms-2 -my-0.5 flex min-w-0 max-w-full items-center gap-1 rounded-[var(--aster-radius-control)] px-2 py-1 text-start text-xs text-txt-muted transition-colors hover:bg-[var(--aster-island-hover)] hover:text-txt-primary data-[state=open]:bg-[var(--aster-island-hover)] data-[state=open]:text-txt-primary"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {recipient_labels.length > 0
@@ -549,13 +561,16 @@ export function ThreadMessageBlock(
           )}
         </div>
 
-        <div className="flex flex-shrink-0 items-center gap-0.5 -mt-1.5 -me-0.5 select-none">
+        <div
+          className={`flex flex-shrink-0 items-center gap-0.5 -me-0.5 select-none ${MESSAGE_HEADER_ACTIONS_CLASS}`}
+        >
           <PriorityBadge
             class_name="me-1"
             priority={priority_from_headers(message.raw_headers)}
           />
           <MessageHeaderDate
             class_name="pe-1.5 max-w-[45cqw]"
+            {...message_date_details(message, is_own_message, shown_address)}
             timestamp={message.timestamp}
           />
           <IslandIconButton

@@ -28,15 +28,19 @@ export const SETTINGS_ASIDE_CLASS =
 
 export const SETTINGS_ASIDE_FILL_CLASS = "bg-sidebar-bg-custom";
 
-export const SETTINGS_BACK_WRAP_CLASS = "px-2.5 pt-2 pb-3";
+export const SETTINGS_BACK_WRAP_CLASS = "ps-3 pe-1 pt-2 pb-3";
 
-export const SETTINGS_BACK_BUTTON_CLASS = "w-full !rounded-xl gap-2";
+export const SETTINGS_BACK_BUTTON_CLASS = "w-full !h-10 gap-2";
 
 export const SETTINGS_BACK_ICON_CLASS =
   "w-[15px] h-[15px] flex-shrink-0 rtl:-scale-x-100";
 
 export const SETTINGS_NAV_CLASS =
-  "min-h-0 flex-1 px-3 pb-6 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_calc(100%-28px),transparent)]";
+  "min-h-0 flex-1 pb-6 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_calc(100%-28px),transparent)]";
+
+export const SETTINGS_NAV_SHELL_CLASS = "sidebar_slim_scroll ps-3 pe-1";
+
+export const SETTINGS_NAV_POPUP_CLASS = "px-3";
 
 export const SETTINGS_NAV_INDICATOR_CLASS =
   "pointer-events-none absolute start-0 w-full rounded-lg";

@@ -33,6 +33,7 @@ import {
 import { UseReplyModalProps } from "./reply_modal_types";
 import { use_quotable_original } from "./use_quotable_original";
 import { use_quote_consent } from "./use_quote_consent";
+import { get_max_total_attachments_size } from "@/services/attachment_limits";
 
 import { use_draggable_modal } from "@/hooks/use_draggable_modal";
 import { use_editor } from "@/hooks/use_editor";
@@ -483,6 +484,9 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     is_plain_text_mode,
     on_files_drop: (files: File[]) => files_drop_ref.current?.(files),
     strip_exif_on_compose: preferences.strip_exif_on_compose,
+    get_inline_image_budget: () =>
+      get_max_total_attachments_size() -
+      attachments.reduce((total, file) => total + file.size_bytes, 0),
   });
 
   const active_formats = editor.format_state.active_formats;

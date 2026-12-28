@@ -12082,6 +12082,8 @@ export const pt_br = {
     to_recipients_prefix: "para {{ recipients }}",
     received_on_prefix: "recebido em {{ address }}",
     received_via_alias: "entregue no seu alias {{ address }}",
+    exact_sent: "Enviado: {{ date }}",
+    exact_received: "Recebido: {{ date }}",
     forwarded_via: "via {{ address }}",
     forwarded_by_label: "Encaminhado por",
     new_reaction: "Nova reação",

@@ -780,7 +780,7 @@ function EmojiPicker({
   return (
     <div
       ref={root_ref}
-      className={`flex w-[416px] max-w-[calc(100vw-16px)] flex-col overflow-hidden ${floating ? "aster_floating aster_floating_anim" : ""}`}
+      className={`flex max-h-[calc(100dvh-16px)] w-[416px] max-w-[calc(100vw-16px)] flex-col overflow-hidden ${floating ? "aster_floating aster_floating_anim" : ""}`}
       data-state={floating ? "open" : undefined}
       onMouseDown={(e) => e.preventDefault()}
     >

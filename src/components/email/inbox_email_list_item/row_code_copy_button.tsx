@@ -25,25 +25,25 @@ import { ClipboardDocumentIcon } from "@heroicons/react/24/solid";
 import { use_i18n } from "@/lib/i18n/context";
 import { copy_with_toast } from "@/utils/copy_with_toast";
 import { cn } from "@/lib/utils";
+import { email_tag_variants } from "@/components/ui/email_tag";
 
 interface RowCodeCopyButtonProps {
   code: string;
-  muted?: boolean;
 }
 
 function stop_row_event(event: SyntheticEvent) {
   event.stopPropagation();
 }
 
-export function RowCodeCopyButton({ code, muted }: RowCodeCopyButtonProps) {
+export function RowCodeCopyButton({ code }: RowCodeCopyButtonProps) {
   const { t } = use_i18n();
 
   return (
     <button
       aria-label={t("mail.copy_code_value", { code })}
       className={cn(
-        "inline-flex h-6 flex-shrink-0 items-center gap-1 rounded-md border border-edge-secondary px-1.5 font-mono text-[12px] leading-none tabular-nums transition-colors hover:bg-black/10 hover:text-txt-primary dark:hover:bg-white/10",
-        muted ? "text-txt-muted" : "text-txt-secondary",
+        email_tag_variants({ variant: "custom", size: "sm" }),
+        "mail_label_chip mail_row_chip mail_code_chip flex-shrink-0 tabular-nums",
       )}
       data-testid="row-copy-code"
       draggable={false}
@@ -66,8 +66,8 @@ export function RowCodeCopyButton({ code, muted }: RowCodeCopyButtonProps) {
       }}
       onKeyDown={stop_row_event}
     >
-      <span className="select-text">{code}</span>
-      <ClipboardDocumentIcon aria-hidden="true" className="h-3.5 w-3.5" />
+      <ClipboardDocumentIcon aria-hidden="true" className="flex-shrink-0" />
+      <span className="truncate select-text">{code}</span>
     </button>
   );
 }

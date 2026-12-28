@@ -245,11 +245,7 @@ export function SearchHistorySection({
         </button>
       </div>
       {history.slice(0, 5).map((entry) => (
-        <div
-          key={entry.id}
-          data-ripple-row
-          className="aster_menu_row"
-        >
+        <div key={entry.id} data-ripple-row className="aster_menu_row">
           <button
             data-row-primary
             className="aster_menu_row_main gap-2.5 ps-3.5 pe-1 py-2.5"
@@ -315,11 +311,7 @@ export function SavedSearchesSection({
         </span>
       </div>
       {saved_searches.slice(0, 5).map((saved) => (
-        <div
-          key={saved.id}
-          data-ripple-row
-          className="aster_menu_row"
-        >
+        <div key={saved.id} data-ripple-row className="aster_menu_row">
           <button
             data-row-primary
             className="aster_menu_row_main gap-2.5 ps-3.5 pe-1 py-2.5"
@@ -468,7 +460,7 @@ export function SaveSearchDialog({
             {t("common.cancel")}
           </button>
           <button
-            className="px-4 py-2 text-sm rounded-xl font-medium transition-all hover:opacity-90 bg-brand text-[var(--accent-fg,#ffffff)]"
+            className="px-4 py-2 text-sm rounded-xl font-medium hover:bg-[color-mix(in_srgb,var(--accent-color,#3b82f6)_92%,white)] bg-brand text-[var(--accent-fg,#ffffff)]"
             onClick={handle_save}
           >
             {t("common.save")}

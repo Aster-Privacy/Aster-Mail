@@ -21,7 +21,14 @@
 import type {} from "@/lib/i18n/types";
 import type { ComposeToolbarState } from "@/components/compose/compose_shared";
 
-import { useId, useState, useRef, useEffect, useCallback } from "react";
+import {
+  useId,
+  useState,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+  useCallback,
+} from "react";
 import { createPortal } from "react-dom";
 import { PaperClipIcon } from "@heroicons/react/20/solid";
 import { FaceSmileIcon } from "@/components/icons/theme_icons";
@@ -41,31 +48,21 @@ import {
   preload_emoji_picker,
 } from "@/components/compose/lazy_emoji_picker";
 
-const EMOJI_PICKER_WIDTH = 360;
-const EMOJI_PICKER_MAX_HEIGHT = 420;
+const EMOJI_PICKER_WIDTH = 416;
+const EMOJI_PICKER_HEIGHT = 440;
 const VIEWPORT_MARGIN = 8;
 
-function clamp_emoji_picker_position(rect: DOMRect) {
-  const min_right = VIEWPORT_MARGIN;
-  const max_right = Math.max(
-    min_right,
-    window.innerWidth - EMOJI_PICKER_WIDTH - VIEWPORT_MARGIN,
-  );
-  const min_bottom = VIEWPORT_MARGIN;
-  const max_bottom = Math.max(
-    min_bottom,
-    window.innerHeight - EMOJI_PICKER_MAX_HEIGHT - VIEWPORT_MARGIN,
-  );
+function clamp(value: number, max: number): number {
+  return Math.max(VIEWPORT_MARGIN, Math.min(value, max - VIEWPORT_MARGIN));
+}
+
+function emoji_picker_position(anchor: DOMRect, picker: HTMLElement | null) {
+  const width = picker?.offsetWidth || EMOJI_PICKER_WIDTH;
+  const height = picker?.offsetHeight || EMOJI_PICKER_HEIGHT;
 
   return {
-    right: Math.min(
-      Math.max(window.innerWidth - rect.right, min_right),
-      max_right,
-    ),
-    bottom: Math.min(
-      Math.max(window.innerHeight - rect.top + 8, min_bottom),
-      max_bottom,
-    ),
+    left: clamp(anchor.right - width, window.innerWidth - width),
+    top: clamp(anchor.top - height - 8, window.innerHeight - height),
   };
 }
 
@@ -76,7 +73,7 @@ export function InsertTools({ compose }: { compose: ComposeToolbarState }) {
     use_frozen_selection(editor);
 
   const [show_emoji, set_show_emoji] = useState(false);
-  const [emoji_pos, set_emoji_pos] = useState({ bottom: 0, right: 0 });
+  const [emoji_pos, set_emoji_pos] = useState({ left: 0, top: 0 });
   const emoji_btn_ref = useRef<HTMLButtonElement>(null);
   const emoji_picker_ref = useRef<HTMLDivElement>(null);
   const emoji_panel_id = useId();
@@ -105,9 +102,28 @@ export function InsertTools({ compose }: { compose: ComposeToolbarState }) {
   const emoji_visible = use_anchored_layer(
     show_emoji,
     emoji_btn_ref,
-    (rect) => set_emoji_pos(clamp_emoji_picker_position(rect)),
+    (rect) =>
+      set_emoji_pos(emoji_picker_position(rect, emoji_picker_ref.current)),
     close_emoji,
   );
+
+  useLayoutEffect(() => {
+    const picker = emoji_picker_ref.current;
+    const anchor = emoji_btn_ref.current;
+
+    if (!emoji_visible || !picker || !anchor) return;
+
+    const place = () =>
+      set_emoji_pos(
+        emoji_picker_position(anchor.getBoundingClientRect(), picker),
+      );
+    const observer = new ResizeObserver(place);
+
+    place();
+    observer.observe(picker);
+
+    return () => observer.disconnect();
+  }, [emoji_visible]);
 
   return (
     <>
@@ -150,8 +166,8 @@ export function InsertTools({ compose }: { compose: ComposeToolbarState }) {
                 id={emoji_panel_id}
                 style={{
                   zIndex: 9999,
-                  right: emoji_pos.right,
-                  bottom: emoji_pos.bottom,
+                  left: emoji_pos.left,
+                  top: emoji_pos.top,
                   transformOrigin: "center bottom",
                 }}
               >

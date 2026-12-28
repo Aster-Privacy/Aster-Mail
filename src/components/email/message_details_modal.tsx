@@ -80,7 +80,7 @@ export function MessageDetailsModal({
   size_bytes,
 }: MessageDetailsModalProps): React.ReactElement | null {
   const { t } = use_i18n();
-  const { format_full_datetime } = use_date_format();
+  const { format_exact_datetime } = use_date_format();
 
   const [headers_mode, set_headers_mode] =
     useState<HeadersViewMode>("formatted");
@@ -223,7 +223,7 @@ export function MessageDetailsModal({
               {t("common.date_label")}
             </span>
             <span className="text-txt-secondary">
-              {format_full_datetime(new Date(message.timestamp))}
+              {format_exact_datetime(new Date(message.timestamp))}
             </span>
           </div>
 

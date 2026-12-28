@@ -97,6 +97,7 @@ import {
   trusted_sender_name,
   use_sender_trust,
 } from "@/hooks/use_sender_trust";
+import { saved_contact_name } from "@/lib/sender_trust_store";
 import { use_image_domain_trust } from "@/hooks/use_image_domain_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
@@ -328,6 +329,11 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     raw_sender_name,
     t("common.unknown_sender"),
   );
+  const profile_name =
+    (sender_trust?.show_identity_marks !== false
+      ? saved_contact_name(message.sender_email)
+      : "") ||
+    (sender_trust ? sender_trust.name : message.sender_name);
   const { received_on_address, alias_delivery, delivered_to_address } =
     use_delivered_to_address(message);
   const has_plaintext_body =
@@ -923,6 +929,8 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     is_system,
     is_ghost_sender,
     show_sender_name,
+    profile_name,
+    is_own_message,
     show_sender_email,
     sender_trust,
     received_on_address,

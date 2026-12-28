@@ -206,11 +206,16 @@ describe("boot screen Try again matches the app's depth button", () => {
       block_in(globals_css, "html:root.dark .aster_btn_primary:active"),
     );
 
-    expect(declarations(block_in(head_css, ".boot_retry:hover")).filter).toBe(
-      hover.filter,
-    );
-    expect(declarations(block_in(head_css, ".boot_retry:active"))).toEqual(
-      active,
-    );
+    const normalized = (rules: Record<string, string>) =>
+      Object.fromEntries(
+        Object.entries(rules).map(([name, value]) => [name, normalize(value)]),
+      );
+
+    expect(
+      normalized(declarations(block_in(head_css, ".boot_retry:hover"))),
+    ).toEqual(normalized(hover));
+    expect(
+      normalized(declarations(block_in(head_css, ".boot_retry:active"))),
+    ).toEqual(normalized(active));
   });
 });
