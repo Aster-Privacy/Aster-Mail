@@ -370,6 +370,7 @@ export function PopupEmailBody({
 
           <div className="mt-4">
             <ThreadMessagesList
+              key={email.id}
               hide_counter
               bin_source={is_trashed ? "trash" : is_spam ? "spam" : undefined}
               current_user_email={current_user_email}

@@ -42,6 +42,7 @@ const hoisted = vi.hoisted(() => ({
   held: false,
   held_view: "sent",
   blocked: false,
+  page_rows_pending: false,
   row_clicks: 0,
   categories: false,
   active_filter: "all",
@@ -271,6 +272,7 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
             }
           : null,
         list_load_blocked: hoisted.blocked,
+        page_rows_pending: hoisted.page_rows_pending,
         list_scope_key: "scope",
         is_online: true,
         return_to_held_list: null,
@@ -341,6 +343,7 @@ beforeEach(() => {
   hoisted.held = false;
   hoisted.held_view = "sent";
   hoisted.blocked = false;
+  hoisted.page_rows_pending = false;
   hoisted.row_clicks = 0;
   hoisted.categories = false;
   hoisted.active_filter = "all";
@@ -374,6 +377,14 @@ describe("EmailInbox while a view loads", () => {
     expect(host.querySelector('[data-testid="loading-state"]')).toBeNull();
     expect(host.querySelector('[data-testid="empty-state"]')).toBeNull();
     expect(list_panel().getAttribute("aria-busy")).toBe("true");
+  });
+
+  it("renders no rows from the previous page while another page loads", () => {
+    hoisted.skeleton = true;
+    hoisted.page_rows_pending = true;
+    render_inbox();
+
+    expect(host.querySelector('[data-testid="email-list"]')).toBeNull();
   });
 
   it("keeps the unread count while another page of the same list loads", () => {

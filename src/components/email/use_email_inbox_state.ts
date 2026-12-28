@@ -382,8 +382,17 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     custom_categories: preferences.custom_categories,
   });
 
-  const skeleton_pending =
+  const page_rows_pending =
     is_paginating ||
+    (email_state.has_initial_load &&
+      initial_page_synced.current &&
+      prev_page_ref.current !== current_page &&
+      !is_drafts_view &&
+      !is_scheduled_view &&
+      !is_snoozed_view &&
+      !is_page_cached(current_page, page_size));
+  const skeleton_pending =
+    page_rows_pending ||
     (categories.enabled &&
       email_state.is_loading &&
       filtered_emails.length === 0) ||
@@ -501,7 +510,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
   const held_list = use_held_list(
     list_scope_key,
     live_list_rows,
-    !list_pending && !list_load_failed,
+    !list_pending && !list_load_failed && !page_rows_pending,
     skeleton_pending &&
       filtered_emails.length === 0 &&
       has_passphrase_in_memory() &&
@@ -523,7 +532,17 @@ export function use_email_inbox_state(props: EmailInboxProps) {
           !folder.is_password_protected,
       ));
   const held_scope = safe_to_hold ? previous : null;
-  const held_rows = held_scope && held_scope.row_count > 0 ? held_scope : null;
+  const holds_another_page =
+    held_scope !== null &&
+    held_scope.view === current_view &&
+    held_scope.filter === active_filter &&
+    held_scope.category ===
+      (categories.enabled ? categories.active_category : null) &&
+    held_scope.page !== current_page;
+  const held_rows =
+    held_scope && held_scope.row_count > 0 && !holds_another_page
+      ? held_scope
+      : null;
   const held_view = held_scope?.view ?? null;
   const on_held_view_change = props.on_held_view_change;
 
@@ -533,7 +552,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     return () => on_held_view_change?.(null);
   }, [held_view, on_held_view_change]);
 
-  const list_load_blocked = list_load_failed && held_rows !== null;
+  const list_load_blocked = list_load_failed && held_scope !== null;
   const { is_online } = use_online_status();
   const on_view_change = props.on_view_change;
   const set_active_category = categories.set_active_category;
@@ -633,7 +652,8 @@ export function use_email_inbox_state(props: EmailInboxProps) {
         ? 0
         : Math.max(
             0,
-            !email_state.has_load_error && email_state.total_messages > 0
+            (!email_state.has_load_error || current_page > 0) &&
+                email_state.total_messages > 0
               ? email_state.total_messages
               : stats_total_for_view || 0,
           );
@@ -685,6 +705,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     page_has_rows:
       email_state.has_initial_load &&
       filtered_emails.some((e) => e.id !== kept_open_id),
+    page_loaded: !is_paginating && !email_state.has_load_error,
   });
 
   const totals_authoritative = categories.enabled
@@ -1059,7 +1080,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     settled_pager_total_ref.current.total = unfiltered_total_for_pages;
   }
 
-  const pager_total = list_load_failed
+  const pager_total = list_load_failed && current_page === 0
     ? 0
     : is_server_filtered
       ? resolve_filtered_pager_total(
@@ -1468,6 +1489,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     handle_category_drop,
     empty_state_visible,
     list_pending,
+    page_rows_pending,
     held_rows,
     held_scope,
     list_load_blocked,

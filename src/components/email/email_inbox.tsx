@@ -157,6 +157,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
     empty_state_visible,
     manual_refresh_active,
     list_pending,
+    page_rows_pending,
     held_rows,
     held_scope,
     list_load_blocked,
@@ -336,9 +337,8 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
     : categories.enabled && categories.restored
       ? categories.active_category
       : null;
-  const shown_row_count = held_rows
-    ? held_rows.row_count
-    : filtered_emails.length;
+  const live_row_count = page_rows_pending ? 0 : filtered_emails.length;
+  const shown_row_count = held_rows ? held_rows.row_count : live_row_count;
   const held_region_ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -640,7 +640,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           on_toggle_star={handle_toggle_star_wrapped}
           on_unarchive={handle_unarchive_wrapped}
           on_view_change={on_view_change}
-          page_row_count={filtered_emails.length}
+          page_row_count={live_row_count}
           page_selected_count={selection.page_selected_count}
           page_size={page_size}
           search_context={get_search_context(

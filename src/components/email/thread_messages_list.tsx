@@ -44,6 +44,10 @@ import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_email_dark_mode } from "@/components/email/use_email_dark_mode";
 import {
+  resolve_open_scroll_top,
+  use_thread_scroll_anchor,
+} from "@/components/email/use_thread_scroll_anchor";
+import {
   advance_message_keys,
   type MessageKeyState,
 } from "@/components/email/thread_message_keys";
@@ -119,24 +123,6 @@ function resolve_local_flag(
   }
 
   return entry.value;
-}
-
-function find_scroll_container(el: HTMLElement): HTMLElement | null {
-  let container = el.parentElement;
-
-  while (container) {
-    const style = getComputedStyle(container);
-
-    if (
-      (style.overflowY === "auto" || style.overflowY === "scroll") &&
-      container.scrollHeight > container.clientHeight
-    ) {
-      return container;
-    }
-    container = container.parentElement;
-  }
-
-  return null;
 }
 
 function find_scroll_pane(el: HTMLElement): HTMLElement | null {
@@ -998,13 +984,30 @@ export const ThreadMessagesList = forwardRef<
 
   useLayoutEffect(() => release_scroll_space, [release_scroll_space]);
 
+  const scroll_target_ref = useRef<HTMLDivElement | null>(null);
+  const list_root_ref = useRef<HTMLDivElement>(null);
+
+  const place_at = useCallback((pane: HTMLElement, top: number) => {
+    held_content_ref.current = hold_scroll_position(pane, top);
+  }, []);
+
+  const { anchor_to_message, anchor_to_edge, release_anchor } =
+    use_thread_scroll_anchor({
+      root_ref: list_root_ref,
+      target_ref: scroll_target_ref,
+      find_pane: find_scroll_pane,
+      place_at,
+    });
+
   const expand_all = useCallback(() => {
+    release_anchor();
     set_hidden_group_revealed(true);
     manually_opened.current = new Set(regular_messages.map((m) => m.id));
     set_expanded_ids(new Set(regular_messages.map((m) => m.id)));
-  }, [regular_messages]);
+  }, [regular_messages, release_anchor]);
 
   const collapse_all = useCallback(() => {
+    release_anchor();
     release_scroll_space();
     manually_opened.current.clear();
     set_hidden_group_revealed(false);
@@ -1015,9 +1018,7 @@ export const ThreadMessagesList = forwardRef<
     } else {
       set_expanded_ids(new Set());
     }
-  }, [regular_messages, release_scroll_space]);
-
-  const scroll_target_ref = useRef<HTMLDivElement | null>(null);
+  }, [regular_messages, release_scroll_space, release_anchor]);
 
   const scroll_target_id = useMemo(() => {
     const last = regular_messages[regular_messages.length - 1];
@@ -1043,17 +1044,11 @@ export const ThreadMessagesList = forwardRef<
 
     has_scrolled.current = true;
 
-    const target = el.getBoundingClientRect();
-    const offset =
-      container.scrollTop + target.top - container.getBoundingClientRect().top;
-    const fits = offset + target.height <= container.clientHeight;
-    const top = fits || offset < container.clientHeight / 2 ? 0 : offset;
-
-    held_content_ref.current = hold_scroll_position(container, top);
+    place_at(container, resolve_open_scroll_top(container, el));
     initial_scroll_top.current = container.scrollTop;
+    anchor_to_message(container, el);
   }, [scroll_target_id]);
 
-  const list_root_ref = useRef<HTMLDivElement>(null);
   const main_island_ref = useRef<HTMLDivElement | null>(null);
   const lone_main_offset_ref = useRef<number | null>(null);
 
@@ -1088,6 +1083,9 @@ export const ThreadMessagesList = forwardRef<
         container.scrollTop + shift,
       );
       initial_scroll_top.current = container.scrollTop;
+      if (scroll_target_ref.current) {
+        anchor_to_message(container, scroll_target_ref.current);
+      }
     }
   }, [message_ids_key, display_messages.length]);
 
@@ -1108,10 +1106,13 @@ export const ThreadMessagesList = forwardRef<
 
       release_scroll_space();
 
-      const container = find_scroll_container(el);
+      const container = find_scroll_pane(el);
 
       if (container) {
-        container.scrollTop = container.scrollHeight;
+        anchor_to_edge(
+          container,
+          preferences.conversation_order === "desc" ? "top" : "bottom",
+        );
       }
     });
   }, [last_sending_id]);

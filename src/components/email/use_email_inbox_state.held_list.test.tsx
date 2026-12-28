@@ -482,3 +482,67 @@ describe("use_email_inbox_state keeps the previous list while a view loads", () 
     expect(state().held_rows).toBeNull();
   });
 });
+
+describe("use_email_inbox_state while another page of a list loads", () => {
+  const set_page = vi.fn();
+
+  function page_of_ten(page: number): Record<string, unknown> {
+    return {
+      current_page: page,
+      page_size: 10,
+      set_current_page: set_page,
+      is_page_cached: () => false,
+      fetch_page: () => new Promise<void>(() => {}),
+      mail_stats: { inbox: 25, sent: 0, archived: 0, unread: 0 },
+    };
+  }
+
+  function first_page(): EmailState {
+    return { ...loaded("p0", 10), total_messages: 25, has_more: true };
+  }
+
+  beforeEach(() => {
+    set_page.mockClear();
+    harness.has_passphrase = true;
+    harness.split_email_id = null;
+    harness.view_overrides = page_of_ten(0);
+  });
+
+  afterEach(() => {
+    act(() => {
+      root?.unmount();
+    });
+    container?.remove();
+    root = null;
+    container = null;
+    harness.state = null;
+  });
+
+  it("does not present the previous page's rows as the requested page", async () => {
+    await render("archive", first_page());
+    expect(state().page_rows_pending).toBe(false);
+
+    harness.view_overrides = page_of_ten(2);
+    await render("archive", first_page());
+
+    expect(state().page_rows_pending).toBe(true);
+    expect(state().held_rows).toBeNull();
+  });
+
+  it("keeps the page count, retry and go back when the page fails", async () => {
+    await render("archive", first_page());
+    harness.view_overrides = page_of_ten(2);
+    await render("archive", first_page());
+    await render("archive", { ...failed_state(), total_messages: 25 });
+
+    expect(state().held_rows).toBeNull();
+    expect(state().list_load_blocked).toBe(true);
+    expect(state().pager_total).toBe(25);
+    expect(state().total_pages).toBe(3);
+
+    act(() => {
+      state().return_to_held_list?.();
+    });
+    expect(set_page).toHaveBeenLastCalledWith(0);
+  });
+});

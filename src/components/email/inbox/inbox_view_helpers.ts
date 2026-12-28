@@ -76,14 +76,19 @@ export function compute_total_pages(params: {
   has_more: boolean;
   server_paged: boolean;
   page_has_rows?: boolean;
+  page_loaded?: boolean;
 }): number {
-  const reached_pages = !params.server_paged
-    ? 0
-    : params.has_more
-      ? params.current_page + 2
-      : params.page_has_rows
-        ? params.current_page + 1
-        : 0;
+  const total_covers_unloaded_page =
+    params.page_loaded === false &&
+    params.effective_total > params.current_page * params.page_size;
+  const reached_pages =
+    !params.server_paged || total_covers_unloaded_page
+      ? 0
+      : params.has_more
+        ? params.current_page + 2
+        : params.page_has_rows
+          ? params.current_page + 1
+          : 0;
   const floor = reached_pages * params.page_size;
   const total = Math.max(params.effective_total, floor);
 
