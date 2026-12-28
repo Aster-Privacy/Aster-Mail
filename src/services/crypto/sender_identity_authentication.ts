@@ -168,7 +168,7 @@ async function remember_identity(
   }
 }
 
-async function resolve_published_answer(
+export async function resolve_published_answer(
   peer: string,
 ): Promise<DirectoryAnswer<string>> {
   const username = extract_username_from_email(peer);

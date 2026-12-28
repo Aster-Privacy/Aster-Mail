@@ -1452,6 +1452,89 @@ describe("mail after a sender moves to a new primary address", () => {
     expect(await check_new_sender(identity.identity_public)).toBe("verified");
   });
 
+  describe("first message opened while the sender cannot be looked up", () => {
+    let writer_vault: EncryptedVault;
+
+    beforeEach(async () => {
+      writer_vault = make_vault((await generate_ratchet_keys())!);
+      serve_account(THIRD_EMAIL, writer_vault);
+    });
+
+    async function open_during_outage(only: RegExp | null): Promise<Envelope> {
+      const envelope = await send(
+        writer_vault,
+        THIRD_EMAIL,
+        SUPPORT_EMAIL,
+        "hello",
+        true,
+      );
+
+      h.down_for = THIRD_EMAIL;
+      h.down_only = only;
+      h.failures_left = ALWAYS;
+
+      expect(await reopen(envelope)).toBe("hello");
+      expect(get_message_sender_identity("m-1")).toBe("unverified");
+
+      h.failures_left = 0;
+
+      return envelope;
+    }
+
+    function reopen(envelope: Envelope): Promise<string | null> {
+      return read(reader_vault, SUPPORT_EMAIL, THIRD_EMAIL, envelope, "m-1");
+    }
+
+    function restart(): void {
+      clock_offset += REOPEN_AFTER_MS;
+      clear_ratchet_lookup_misses();
+      clear_sender_identity_authentication_cache();
+      clear_ratchet_verification_status();
+    }
+
+    it.each([
+      ["every lookup", null],
+      ["the current key lookups", ACCOUNT_KEY_LOOKUPS],
+    ])(
+      "marks a new sender once the directory answers, after %s failed",
+      async (_label, only) => {
+        const envelope = await open_during_outage(only);
+
+        restart();
+
+        expect(await reopen(envelope)).toBe("hello");
+        expect(get_message_sender_identity("m-1")).toBe("first_contact");
+      },
+    );
+
+    it.each([
+      ["every lookup", null],
+      ["the current key lookups", ACCOUNT_KEY_LOOKUPS],
+    ])(
+      "keeps the sender unverified when the directory answers with another key, after %s failed",
+      async (_label, only) => {
+        const envelope = await open_during_outage(only);
+        const other_vault = make_vault((await generate_ratchet_keys())!);
+
+        serve_account(THIRD_EMAIL, other_vault);
+        restart();
+
+        expect(await reopen(envelope)).toBe("hello");
+        expect(get_message_sender_identity("m-1")).toBe("unverified");
+      },
+    );
+
+    it("keeps the sender unverified while the directory stays unreachable", async () => {
+      const envelope = await open_during_outage(null);
+
+      h.failures_left = ALWAYS;
+      restart();
+
+      expect(await reopen(envelope)).toBe("hello");
+      expect(get_message_sender_identity("m-1")).toBe("unverified");
+    });
+  });
+
   describe("sent the way 1.5.3 sends it", () => {
     let mover: AccountOwner;
     let support: AccountOwner;

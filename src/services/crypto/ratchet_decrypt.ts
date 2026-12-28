@@ -78,7 +78,6 @@ import { delivered, track_delivery } from "./ratchet_repeated_delivery";
 import { bind_delivery, bind_position } from "./delivery_log";
 import { open_as_one_item } from "./session_opening_record";
 import {
-  opening_marks,
   session_opening,
   unproven_opening,
   without_proof,
@@ -228,6 +227,7 @@ import {
   judge_first_opening,
   judge_opening,
   is_own_sender_address,
+  marked,
 } from "./ratchet_opening_verdict";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
@@ -800,7 +800,7 @@ async function attempt_ratchet_decrypt(
         account_unbound: decrypted.account_unbound,
         sent_at: opened_at,
         server_sent_at,
-        ...opening_marks(decrypted),
+        ...(await marked(decrypted, sender_email, attributed && first_contact)),
       };
 
       if (downgraded) {
