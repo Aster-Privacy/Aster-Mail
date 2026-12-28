@@ -31,7 +31,11 @@ import {
   subscribe_sender_trust_context,
   type SenderTrustContext,
 } from "@/lib/sender_trust_store";
-import { ensure_contact_email_index } from "@/services/contact_email_index";
+import {
+  ensure_contact_email_index,
+  is_contact_index_fresh,
+  subscribe_contact_index,
+} from "@/services/contact_email_index";
 import {
   has_sender_identity_doubt,
   is_aster_trusted_sender,
@@ -183,6 +187,10 @@ export function sender_trust_for(
 export function use_sender_trust_context(): SenderTrustContext {
   useEffect(() => {
     void ensure_contact_email_index();
+
+    return subscribe_contact_index(() => {
+      if (!is_contact_index_fresh()) void ensure_contact_email_index();
+    });
   }, []);
 
   return useSyncExternalStore(
@@ -230,7 +238,10 @@ export function use_search_sender_trust(
   });
 
   if (result.is_outgoing === true) {
-    return { shown_name: result.sender_name, marks_hidden: false };
+    return {
+      shown_name: saved_contact_name(result.sender_email) || result.sender_name,
+      marks_hidden: false,
+    };
   }
 
   return {

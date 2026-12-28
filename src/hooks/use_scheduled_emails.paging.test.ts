@@ -239,6 +239,20 @@ describe("use_scheduled_emails paging", () => {
     act(() => root.unmount());
   });
 
+  it("lists the full recipient addresses so a row can name each one", async () => {
+    server.items = make_items(1);
+    const { latest, root } = render_hook();
+
+    await flush();
+
+    const [email] = latest().state.emails;
+
+    expect(email.recipient_names).toEqual(["someone@example.com"]);
+    expect(email.recipient_addresses).toEqual(["someone@example.com"]);
+
+    act(() => root.unmount());
+  });
+
   it("labels a message kept because sending is limited", async () => {
     server.items = [
       {

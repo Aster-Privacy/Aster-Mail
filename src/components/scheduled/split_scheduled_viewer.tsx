@@ -53,6 +53,8 @@ import { use_preferences } from "@/contexts/preferences_context";
 import { scheduled_body_html } from "@/components/scheduled/scheduled_body_html";
 import { use_lockdown_held } from "@/hooks/use_lockdown_held";
 import { get_email_username } from "@/lib/utils";
+import { saved_contact_name } from "@/lib/sender_trust_store";
+import { use_sender_trust_context } from "@/hooks/use_sender_trust";
 import { SandboxedEmailRenderer } from "@/components/email/sandboxed_email_renderer";
 import {
   emit_email_sent,
@@ -285,9 +287,13 @@ export function SplitScheduledViewer({
     is_unreadable,
   ]);
 
+  use_sender_trust_context();
+
   const primary_recipient = scheduled_data.to_recipients[0] || "";
   const recipient_name =
-    get_email_username(primary_recipient) || t("common.recipient");
+    saved_contact_name(primary_recipient) ||
+    get_email_username(primary_recipient) ||
+    t("common.recipient");
 
   return (
     <div className="flex flex-col h-full bg-surf-primary">
@@ -354,7 +360,9 @@ export function SplitScheduledViewer({
                         className="inline-flex items-center gap-1"
                       >
                         <DdgFavicon email={email} size={14} />
-                        <span>{email}</span>
+                        <span title={email}>
+                          {saved_contact_name(email) || email}
+                        </span>
                         {i < scheduled_data.to_recipients.length - 1 && (
                           <span>,</span>
                         )}
@@ -372,7 +380,9 @@ export function SplitScheduledViewer({
                       className="inline-flex items-center gap-1"
                     >
                       <DdgFavicon email={email} size={12} />
-                      <span>{email}</span>
+                      <span title={email}>
+                        {saved_contact_name(email) || email}
+                      </span>
                       {i < scheduled_data.cc_recipients.length - 1 && (
                         <span>,</span>
                       )}
@@ -389,7 +399,9 @@ export function SplitScheduledViewer({
                       className="inline-flex items-center gap-1"
                     >
                       <DdgFavicon email={email} size={12} />
-                      <span>{email}</span>
+                      <span title={email}>
+                        {saved_contact_name(email) || email}
+                      </span>
                       {i < scheduled_data.bcc_recipients.length - 1 && (
                         <span>,</span>
                       )}

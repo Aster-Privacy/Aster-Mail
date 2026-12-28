@@ -31,6 +31,7 @@ import {
   emit_scheduled_cancelled,
 } from "./mail_events";
 import { invalidate_mail_stats } from "./use_mail_stats";
+import { typed_recipient_list_fields } from "./email_list_helpers/recipient_labels";
 
 import { is_scheduled_sending_limited } from "@/components/scheduled/scheduled_failure";
 import { build_plain_preview } from "@/utils/preview_text";
@@ -144,6 +145,7 @@ function transform_scheduled(
     item_type: "scheduled" as MailItemType,
     sender_name: display_name,
     sender_email: scheduled.content.to_recipients[0] || "",
+    ...typed_recipient_list_fields(scheduled.content.to_recipients),
     subject: scheduled.content.subject || "",
     preview: build_plain_preview(scheduled.content.body),
     timestamp: is_scheduled_sending_limited(scheduled)

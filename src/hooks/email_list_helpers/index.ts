@@ -42,6 +42,10 @@ export {
 export type { RestoredEmailEntry } from "./grouping";
 export { mail_to_email, mail_to_email_safe } from "./mapping";
 export {
+  recipient_list_fields,
+  saved_recipient_names,
+} from "./recipient_labels";
+export {
   DEFAULT_PAGE_SIZE,
   UNKNOWN_TOTAL,
   VIEW_PARAMS,

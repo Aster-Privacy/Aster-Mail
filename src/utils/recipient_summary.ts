@@ -30,14 +30,11 @@ function normalize(value: string | null | undefined): string {
 }
 
 function short_label(recipient: SummaryRecipient): string {
-  const name =
-    saved_contact_name(recipient.email) || (recipient.name ?? "").trim();
-
-  if (name) return name;
-
-  const email = (recipient.email ?? "").trim();
-
-  return email.split("@")[0] || email;
+  return (
+    saved_contact_name(recipient.email) ||
+    (recipient.name ?? "").trim() ||
+    (recipient.email ?? "").trim()
+  );
 }
 
 export function is_primary_address(

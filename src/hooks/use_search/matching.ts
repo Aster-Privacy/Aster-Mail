@@ -50,6 +50,7 @@ import {
   is_full_address,
 } from "@/utils/contact_mail_search";
 import { fold_search_text, includes_folded } from "@/utils/search_fold";
+import { holds_saved_name } from "@/lib/saved_contact_search";
 
 export function preheader_html_source(envelope: DecryptedEnvelope): string {
   const html = envelope.body_html || envelope.html_body || "";
@@ -173,14 +174,21 @@ export function matches_operator(
 
       return (
         includes_folded(hay.sender_email, text) ||
-        includes_folded(hay.sender_name, text)
+        includes_folded(hay.sender_name, text) ||
+        holds_saved_name(hay.sender_email, text)
       );
     }
-    case "to":
+    case "to": {
       if (is_full_address(val))
         return address_list_includes(hay.recipients, val);
 
-      return includes_folded(hay.recipients, fold_search_text(val) || val);
+      const text = fold_search_text(val) || val;
+
+      return (
+        includes_folded(hay.recipients, text) ||
+        holds_saved_name(hay.recipients, text)
+      );
+    }
     case "contact": {
       if (is_full_address(val))
         return (
@@ -192,7 +200,8 @@ export function matches_operator(
 
       return (
         includes_folded(hay.contact, text) ||
-        includes_folded(hay.recipients, text)
+        includes_folded(hay.recipients, text) ||
+        holds_saved_name(`${hay.sender_email} ${hay.recipients}`, text)
       );
     }
     case "subject":
@@ -386,6 +395,7 @@ export function matches_operator(
         includes_folded(hay.sender_name, term) ||
         includes_folded(hay.sender_email, term) ||
         includes_folded(hay.recipients, term) ||
+        holds_saved_name(`${hay.sender_email} ${hay.recipients}`, term) ||
         includes_folded(
           search_body_text ??
             strip_html_tags(searchable_body_source(envelope)).toLowerCase(),
@@ -463,6 +473,7 @@ export function matches_query(
         includes_folded(hay.sender_name, term) ||
         includes_folded(hay.sender_email, term) ||
         includes_folded(hay.recipients, term) ||
+        holds_saved_name(`${hay.sender_email} ${hay.recipients}`, term) ||
         (search_body &&
           (includes_folded(body, term) || body_hit?.(term) === true))
       );
@@ -475,9 +486,13 @@ export function matches_query(
       match =
         match ||
         includes_folded(hay.sender_name, term) ||
-        includes_folded(hay.sender_email, term);
+        includes_folded(hay.sender_email, term) ||
+        holds_saved_name(hay.sender_email, term);
     if (fields!.includes("recipient"))
-      match = match || includes_folded(hay.recipients, term);
+      match =
+        match ||
+        includes_folded(hay.recipients, term) ||
+        holds_saved_name(hay.recipients, term);
     if (search_body && fields!.includes("body"))
       match = match || includes_folded(body, term) || body_hit?.(term) === true;
 
@@ -572,7 +587,7 @@ export function to_search_result(
     sender_name:
       (!first_recipient && forwarding_display?.display_sender_name) ||
       display.name ||
-      get_email_username(display.email),
+      (first_recipient ? display.email : get_email_username(display.email)),
     sender_email:
       (!first_recipient && forwarding_display?.display_sender_email) ||
       display.email,

@@ -84,6 +84,16 @@ import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { build_chunk_skip_plan } from "@/services/search_chunk_filter";
 import {
+  ensure_contact_email_index,
+  has_contact_index,
+  is_contact_index_fresh,
+  subscribe_contact_index,
+} from "@/services/contact_email_index";
+import {
+  get_sender_trust_context,
+  subscribe_sender_trust_context,
+} from "@/lib/sender_trust_store";
+import {
   reset_index_download_state,
   set_index_download_paused,
 } from "@/services/search/index_download_control";
@@ -837,18 +847,44 @@ export function use_search() {
     );
   }, []);
 
+  const repeat_last_search = useCallback(() => {
+    const last = last_search_ref.current;
+
+    last_scan_ref.current = null;
+    empty_chunks_ref.current = null;
+
+    if (!last) return;
+
+    preserve_limit_ref.current = true;
+    void search_ref.current(last.query, last.options);
+  }, []);
+
+  useEffect(
+    () => subscribe_index_refresh(repeat_last_search),
+    [repeat_last_search],
+  );
+
   useEffect(() => {
-    return subscribe_index_refresh(() => {
-      const last = last_search_ref.current;
+    let { contacts } = get_sender_trust_context();
 
-      if (!last) return;
+    void ensure_contact_email_index();
 
-      last_scan_ref.current = null;
-      empty_chunks_ref.current = null;
-      preserve_limit_ref.current = true;
-      void search(last.query, last.options);
+    const unsubscribe_index = subscribe_contact_index(() => {
+      if (!is_contact_index_fresh()) void ensure_contact_email_index();
     });
-  }, [search]);
+    const unsubscribe_contacts = subscribe_sender_trust_context(() => {
+      const next = get_sender_trust_context().contacts;
+
+      if (next === contacts) return;
+      contacts = next;
+      if (has_contact_index()) repeat_last_search();
+    });
+
+    return () => {
+      unsubscribe_index();
+      unsubscribe_contacts();
+    };
+  }, [repeat_last_search]);
 
   const clear_results = useCallback(() => {
     last_search_ref.current = null;

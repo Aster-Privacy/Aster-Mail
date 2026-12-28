@@ -30,6 +30,7 @@ import {
   on_mail_event,
 } from "./mail_events";
 import { invalidate_mail_stats, adjust_stats_drafts } from "./use_mail_stats";
+import { typed_recipient_list_fields } from "./email_list_helpers/recipient_labels";
 
 import {
   list_all_drafts_with_content,
@@ -166,6 +167,7 @@ function transform_draft(
     item_type: "draft" as MailItemType,
     sender_name: display_name,
     sender_email: draft.content.to_recipients[0] || "",
+    ...typed_recipient_list_fields(draft.content.to_recipients),
     subject: draft.is_undecryptable
       ? undecryptable_text
       : draft.content.subject || no_subject_text,
@@ -755,6 +757,7 @@ export function use_drafts_list(is_active: boolean): UseDraftsListReturn {
             version: detail.version,
             sender_name: display_name,
             sender_email: detail.to_recipients[0] || "",
+            ...typed_recipient_list_fields(detail.to_recipients),
             subject: detail.subject || t("mail.no_subject"),
             draft_subject: detail.subject || "",
             is_undecryptable: false,

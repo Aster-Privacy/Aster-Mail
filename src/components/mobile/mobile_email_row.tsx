@@ -86,6 +86,7 @@ import {
   outgoing_profile_email,
   outgoing_recipient_names,
   resolve_list_display_name,
+  saved_recipient_names,
   sent_conversation_participants,
 } from "@/hooks/email_list_helpers";
 import { haptic_long_press, haptic_impact } from "@/native/haptic_feedback";
@@ -93,6 +94,7 @@ import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
 import { use_has_unseen_reaction } from "@/services/unseen_reactions";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
+import { saved_contact_name } from "@/lib/sender_trust_store";
 import { FORWARDED_VIA_LABEL_CLASS } from "@/components/email/inbox_email_list_item/helpers";
 
 interface MobileEmailRowProps {
@@ -427,14 +429,21 @@ export const MobileEmailRow = memo(function MobileEmailRow(
 
   const left_action = build_swipe_action(swipe_left_action);
   const right_action = build_swipe_action(swipe_right_action);
+  const recipient_names = saved_recipient_names(
+    email.recipient_names,
+    email.recipient_addresses,
+  );
   const outgoing_names = outgoing_recipient_names(
     current_view,
-    email.recipient_names,
+    recipient_names,
     email.item_type,
   );
+  const listed_sender_name = email.display_sender_name ?? email.sender_name;
   const show_sender_name = outgoing_names
     ? outgoing_names[0]
-    : (email.display_sender_name ?? email.sender_name);
+    : (email.is_outgoing &&
+        saved_contact_name(email.display_sender_email ?? email.sender_email)) ||
+      listed_sender_name;
   const show_sender_email = outgoing_names
     ? outgoing_profile_email(
         current_view,
@@ -457,7 +466,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
   );
   const via_domain = outgoing_names ? null : custom_forward_via_domain(email);
   const sent_participants = sent_conversation_participants(
-    email,
+    { ...email, recipient_names },
     t("common.me"),
   );
   const display_name_label = resolve_list_display_name({

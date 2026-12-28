@@ -20,12 +20,19 @@
 //
 import type { MailItem } from "@/services/api/mail";
 import type { UserPreferences } from "@/services/api/preferences";
+import type { DecryptedEnvelope } from "@/types/email";
 
 import { is_ratchet_body_text } from "@/services/crypto/ratchet_types";
 import { build_category_preview } from "@/lib/category_preview_text";
 import { get_favicon_url } from "@/lib/favicon_url";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 import { get_root_domain } from "@/lib/utils";
+import { saved_contact_name } from "@/lib/sender_trust_store";
+import { sender_trust_for } from "@/hooks/use_sender_trust";
+import {
+  ensure_contact_email_index,
+  has_contact_index,
+} from "@/services/contact_email_index";
 import {
   get_contact_photo_src,
   request_contact_photo,
@@ -58,7 +65,54 @@ type PreviewItem = Pick<
   | "sender_aligned"
   | "is_spam"
   | "phishing_level"
->;
+> &
+  Partial<
+    Pick<
+      MailItem,
+      | "is_external"
+      | "system_origin"
+      | "sender_verified"
+      | "sender_verified_domain"
+    >
+  >;
+
+const CONTACTS_WAIT_MS = 2000;
+
+async function wait_for_contacts(): Promise<void> {
+  const loading = ensure_contact_email_index().catch(() => undefined);
+
+  if (has_contact_index()) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  await Promise.race([
+    loading,
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, CONTACTS_WAIT_MS);
+    }),
+  ]);
+  clearTimeout(timer);
+}
+
+function saved_sender_name(
+  envelope: DecryptedEnvelope,
+  sender: { name: string; email: string },
+  item: PreviewItem,
+): string {
+  const saved_name = saved_contact_name(sender.email);
+
+  if (!saved_name) return "";
+
+  const trust = sender_trust_for({
+    ...item,
+    sender_name: envelope.from?.name,
+    sender_email: envelope.from?.email,
+    display_sender_name: sender.name,
+    display_sender_email: sender.email,
+    sender_verification: envelope.sender_verification,
+  });
+
+  return trust.show_identity_marks ? saved_name : "";
+}
 
 function sender_domain(email: string): string | null {
   const at = email.lastIndexOf("@");
@@ -97,7 +151,10 @@ export async function load_notification_preview(
 
   const sender = envelope_display_sender(envelope, item);
   const email = sender.email.trim();
-  const name = sender.name;
+
+  await wait_for_contacts();
+
+  const name = saved_sender_name(envelope, sender, item) || sender.name;
 
   if (!email && !name.trim()) return null;
 
