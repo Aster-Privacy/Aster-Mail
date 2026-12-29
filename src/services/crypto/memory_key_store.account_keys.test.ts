@@ -77,7 +77,7 @@ describe("account key pool across vault reloads", () => {
     const generation = get_account_key_generation();
 
     await store_vault_in_memory(build_vault(), "pw", "user-a");
-    await store_vault_in_memory(build_vault(), "pw");
+    await store_vault_in_memory(build_vault(), "pw", "user-a");
     await flush();
 
     expect(get_account_key_generation()).toBe(generation);

@@ -127,7 +127,7 @@ describe("folder names written by a mobile app with its own identity key", () =>
       identity_private_key: mobile_identity,
     } as unknown as EncryptedVault);
 
-    await store_vault_in_memory(vault, "passphrase");
+    await store_vault_in_memory(vault, "passphrase", "user-1");
 
     try {
       expect(

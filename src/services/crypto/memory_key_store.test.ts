@@ -57,7 +57,11 @@ describe("validate_passphrase constant-time comparison", () => {
   });
 
   it("validates the correct passphrase as true", async () => {
-    await store_vault_in_memory(build_vault(), "correct horse battery staple");
+    await store_vault_in_memory(
+      build_vault(),
+      "correct horse battery staple",
+      "user-1",
+    );
 
     expect(
       await verify_passphrase_for_export("correct horse battery staple"),
@@ -65,25 +69,29 @@ describe("validate_passphrase constant-time comparison", () => {
   });
 
   it("rejects a wrong passphrase as false", async () => {
-    await store_vault_in_memory(build_vault(), "correct horse battery staple");
+    await store_vault_in_memory(
+      build_vault(),
+      "correct horse battery staple",
+      "user-1",
+    );
 
     expect(await verify_passphrase_for_export("wrong passphrase")).toBe(false);
   });
 
   it("rejects a wrong passphrase of equal length as false", async () => {
-    await store_vault_in_memory(build_vault(), "abcdef");
+    await store_vault_in_memory(build_vault(), "abcdef", "user-1");
 
     expect(await verify_passphrase_for_export("abcdeg")).toBe(false);
   });
 
   it("rejects a passphrase that is a prefix of the stored one", async () => {
-    await store_vault_in_memory(build_vault(), "longpassphrase");
+    await store_vault_in_memory(build_vault(), "longpassphrase", "user-1");
 
     expect(await verify_passphrase_for_export("long")).toBe(false);
   });
 
   it("rejects an empty passphrase when a real one is stored", async () => {
-    await store_vault_in_memory(build_vault(), "nonempty");
+    await store_vault_in_memory(build_vault(), "nonempty", "user-1");
 
     expect(await verify_passphrase_for_export("")).toBe(false);
   });
@@ -108,7 +116,11 @@ describe("retired storage key hashes in memory", () => {
     const hashes = ["retired-hash-one", "retired-hash-two"];
     const vault = { ...build_vault(), retired_storage_key_hashes: hashes };
 
-    await store_vault_in_memory(vault, "correct horse battery staple");
+    await store_vault_in_memory(
+      vault,
+      "correct horse battery staple",
+      "user-1",
+    );
     hashes.length = 0;
 
     expect(get_vault_from_memory()?.retired_storage_key_hashes).toEqual([

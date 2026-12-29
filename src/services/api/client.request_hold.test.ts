@@ -83,6 +83,38 @@ describe("api client request hold", () => {
     expect(routed_fetch).toHaveBeenCalledTimes(1);
   });
 
+  it.each(["owner", "epoch"])(
+    "drops a held storage write when its %s changes",
+    async (change) => {
+      const { verdict, settle } = deferred_verdict();
+      const held = api_client.hold_requests_until(verdict);
+      let current = true;
+
+      api_client.set_expected_user_id("user-1");
+      try {
+        const request = api_client.post(
+          DATA_ENDPOINT,
+          {},
+          {
+            request_owner: { user_id: "user-1", current: () => current },
+          },
+        );
+
+        await flush();
+        if (change === "epoch") current = false;
+        if (change === "owner") api_client.set_expected_user_id("user-2");
+        settle(true);
+
+        expect(await held).toBe(true);
+        expect((await request).code).toBe("FORBIDDEN");
+        expect(routed_fetch).not.toHaveBeenCalled();
+      } finally {
+        settle(false);
+        api_client.set_expected_user_id(null);
+      }
+    },
+  );
+
   it("refuses held requests without sending them when the session is rejected", async () => {
     const { verdict, settle } = deferred_verdict();
     const held = api_client.hold_requests_until(verdict);

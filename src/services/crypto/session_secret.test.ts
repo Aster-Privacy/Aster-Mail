@@ -97,7 +97,7 @@ afterEach(() => {
 describe("scoped session secret with the switch on", () => {
   it("keeps a session handle in memory instead of the password", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), PASSWORD);
+    await store_vault_in_memory(build_vault(), PASSWORD, "user-1");
 
     const stored = get_passphrase_from_memory();
 
@@ -109,7 +109,7 @@ describe("scoped session secret with the switch on", () => {
 
   it("checks an entered password against the stored verifier", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), PASSWORD);
+    await store_vault_in_memory(build_vault(), PASSWORD, "user-1");
 
     expect(await matches_passphrase_in_memory(PASSWORD)).toBe(true);
     expect(await matches_passphrase_in_memory("wrong password")).toBe(false);
@@ -119,7 +119,7 @@ describe("scoped session secret with the switch on", () => {
 
   it("derives the same storage keys from the handle as from the password", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), PASSWORD);
+    await store_vault_in_memory(build_vault(), PASSWORD, "user-1");
 
     const handle_bytes = new TextEncoder().encode(get_session_handle()!);
     const password_bytes = new TextEncoder().encode(PASSWORD);
@@ -135,7 +135,7 @@ describe("scoped session secret with the switch on", () => {
 
   it("derives the same PBKDF2 output from the handle as from the password", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), PASSWORD);
+    await store_vault_in_memory(build_vault(), PASSWORD, "user-1");
 
     const from_handle = await derive_bits_from(
       new TextEncoder().encode(get_session_handle()!),
@@ -149,7 +149,7 @@ describe("scoped session secret with the switch on", () => {
 
   it("returns an unlocked copy of a vault key for the handle", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(armored_key), PASSWORD);
+    await store_vault_in_memory(build_vault(armored_key), PASSWORD, "user-1");
 
     const handle = get_passphrase_from_memory()!;
     const locked = await openpgp.readPrivateKey({ armoredKey: armored_key });
@@ -163,7 +163,7 @@ describe("scoped session secret with the switch on", () => {
 
   it("refuses a key that the session password does not unlock", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(armored_key), PASSWORD);
+    await store_vault_in_memory(build_vault(armored_key), PASSWORD, "user-1");
 
     const handle = get_passphrase_from_memory()!;
     const other = await openpgp.readPrivateKey({
@@ -177,7 +177,7 @@ describe("scoped session secret with the switch on", () => {
 
   it("refuses to hand the handle to code that locks or persists a password", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), PASSWORD);
+    await store_vault_in_memory(build_vault(), PASSWORD, "user-1");
 
     const handle = get_passphrase_from_memory()!;
 
@@ -192,11 +192,11 @@ describe("scoped session secret with the switch on", () => {
 
   it("keeps the session secret when the vault is stored again with the handle", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), PASSWORD);
+    await store_vault_in_memory(build_vault(), PASSWORD, "user-1");
 
     const handle = get_passphrase_from_memory()!;
 
-    await store_vault_in_memory(build_vault(), handle);
+    await store_vault_in_memory(build_vault(), handle, "user-1");
 
     expect(get_passphrase_from_memory()).toBe(handle);
     expect(await matches_passphrase_in_memory(PASSWORD)).toBe(true);
@@ -215,7 +215,7 @@ describe("scoped session secret with the switch on", () => {
 
   it("drops the session secret when the vault is cleared", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), PASSWORD);
+    await store_vault_in_memory(build_vault(), PASSWORD, "user-1");
 
     const handle = get_passphrase_from_memory()!;
 
@@ -229,7 +229,7 @@ describe("scoped session secret with the switch on", () => {
 describe("session secret protection with the switch on", () => {
   it("turns on for the value 1 as well as true", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "1");
-    await store_vault_in_memory(build_vault(), PASSWORD);
+    await store_vault_in_memory(build_vault(), PASSWORD, "user-1");
 
     expect(is_session_handle(get_passphrase_from_memory())).toBe(true);
     expect(get_raw_passphrase_from_memory()).toBeNull();
@@ -237,7 +237,7 @@ describe("session secret protection with the switch on", () => {
 
   it("checks entered passwords with a key that cannot be read out", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), PASSWORD);
+    await store_vault_in_memory(build_vault(), PASSWORD, "user-1");
 
     const sign = vi.spyOn(crypto.subtle, "sign");
 
@@ -256,7 +256,7 @@ describe("session secret protection with the switch on", () => {
 
   it("wipes the unlocked keys it holds when the session ends", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(armored_key), PASSWORD);
+    await store_vault_in_memory(build_vault(armored_key), PASSWORD, "user-1");
 
     const handle = get_passphrase_from_memory()!;
     const locked = await openpgp.readPrivateKey({ armoredKey: armored_key });
@@ -277,7 +277,7 @@ describe("session secret protection with the switch on", () => {
 
 describe("session secret with the switch off", () => {
   it("keeps the password in memory as before", async () => {
-    await store_vault_in_memory(build_vault(), PASSWORD);
+    await store_vault_in_memory(build_vault(), PASSWORD, "user-1");
 
     expect(get_passphrase_from_memory()).toBe(PASSWORD);
     expect(get_raw_passphrase_from_memory()).toBe(PASSWORD);
@@ -285,14 +285,14 @@ describe("session secret with the switch off", () => {
   });
 
   it("compares entered passwords as before", async () => {
-    await store_vault_in_memory(build_vault(), PASSWORD);
+    await store_vault_in_memory(build_vault(), PASSWORD, "user-1");
 
     expect(await matches_passphrase_in_memory(PASSWORD)).toBe(true);
     expect(await matches_passphrase_in_memory("wrong password")).toBe(false);
   });
 
   it("unlocks keys with the password as before", async () => {
-    await store_vault_in_memory(build_vault(armored_key), PASSWORD);
+    await store_vault_in_memory(build_vault(armored_key), PASSWORD, "user-1");
 
     const locked = await openpgp.readPrivateKey({ armoredKey: armored_key });
     const unlocked = await decrypt_private_key_for_session(
@@ -304,7 +304,7 @@ describe("session secret with the switch off", () => {
   });
 
   it("does not treat the password as a handle", async () => {
-    await store_vault_in_memory(build_vault(), PASSWORD);
+    await store_vault_in_memory(build_vault(), PASSWORD, "user-1");
 
     expect(() => assert_not_session_handle(PASSWORD)).not.toThrow();
   });

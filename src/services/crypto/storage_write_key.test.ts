@@ -261,7 +261,7 @@ describe("storage lookup tokens", () => {
 
     await upgrade_vault_to_master_key(vault, PASSWORD);
     vault.storage_rekey = { state: "done" };
-    await store_vault_in_memory(vault, PASSWORD);
+    await store_vault_in_memory(vault, PASSWORD, "user-1");
 
     const data = new TextEncoder().encode("probe");
     const info = "unit-test-hmac-v1";
@@ -308,6 +308,7 @@ describe("server data writers use data_kek", () => {
           vault_format: MASTER_KEY_VAULT_FORMAT,
         }),
         PASSWORD,
+        "user-1",
       );
 
       const write_key = await get_storage_write_crypto_key();
@@ -404,7 +405,7 @@ describe("old accounts keep reading their data", () => {
     async () => {
       const legacy_vault = make_vault();
 
-      await store_vault_in_memory(legacy_vault, PASSWORD);
+      await store_vault_in_memory(legacy_vault, PASSWORD, "user-1");
 
       const fixtures = await seal_fixtures();
 
@@ -413,7 +414,7 @@ describe("old accounts keep reading their data", () => {
       const upgraded = { ...legacy_vault };
 
       await upgrade_vault_to_master_key(upgraded, PASSWORD);
-      await store_vault_in_memory(upgraded, PASSWORD);
+      await store_vault_in_memory(upgraded, PASSWORD, "user-1");
 
       await expect_fixtures_readable(fixtures);
     },
@@ -430,14 +431,14 @@ describe("old accounts keep reading their data", () => {
         vault_format: MASTER_KEY_VAULT_FORMAT,
       });
 
-      await store_vault_in_memory(promoted, PASSWORD);
+      await store_vault_in_memory(promoted, PASSWORD, "user-1");
 
       const fixtures = await seal_fixtures();
       const rotated = { ...promoted };
       const prior = base64_to_array(promoted.data_kek!);
 
       install_random_storage_key(rotated, [prior]);
-      await store_vault_in_memory(rotated, PASSWORD);
+      await store_vault_in_memory(rotated, PASSWORD, "user-1");
 
       await expect_fixtures_readable(fixtures);
     },

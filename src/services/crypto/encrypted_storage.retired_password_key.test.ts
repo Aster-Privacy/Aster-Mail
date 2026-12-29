@@ -255,12 +255,15 @@ describe("which saved entries a reseal covers", () => {
     expect(await storage.encrypted_get(name)).toBe("kept");
   });
 
-  it("reports named entries as unsettled without a known account", async () => {
+  it("keeps named entries when a vault without an account id is refused", async () => {
     const rotated = await save_then_move([ENTRY]);
 
-    await store_vault_in_memory(rotated, PASSWORD);
+    await expect(store_vault_in_memory(rotated, PASSWORD)).rejects.toThrow(
+      "no account id",
+    );
+    await sign_in(rotated, PASSWORD);
 
-    expect((await storage.rewrap_legacy_entries()).changed).toBe(1);
+    expect(await storage.encrypted_get(ENTRY)).toBe("kept");
   });
 
   it("leaves an entry scoped to another account alone", async () => {

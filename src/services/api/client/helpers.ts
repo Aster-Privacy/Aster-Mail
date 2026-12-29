@@ -403,6 +403,7 @@ export interface RequestConfig extends RequestInit {
   request_priority?: "foreground" | "background";
   silent_statuses?: number[];
   finishes_sign_out?: boolean;
+  request_owner?: { user_id: string; current: () => boolean };
 }
 
 export const FOLDER_UNLOCK_HEADER = "X-Folder-Unlock";

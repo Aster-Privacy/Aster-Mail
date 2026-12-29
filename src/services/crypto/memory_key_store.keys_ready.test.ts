@@ -72,7 +72,7 @@ describe("wait_for_keys_ready", () => {
     const store = await fresh_store();
     const pending = store.wait_for_keys_ready(5000);
 
-    await store.store_vault_in_memory(build_vault(), "passphrase");
+    await store.store_vault_in_memory(build_vault(), "passphrase", "user-1");
 
     await expect(pending).resolves.toBe(true);
     store.clear_vault_from_memory();
@@ -81,7 +81,7 @@ describe("wait_for_keys_ready", () => {
   it("resolves true immediately when keys are already in memory", async () => {
     const store = await fresh_store();
 
-    await store.store_vault_in_memory(build_vault(), "passphrase");
+    await store.store_vault_in_memory(build_vault(), "passphrase", "user-1");
 
     await expect(store.wait_for_keys_ready(5000)).resolves.toBe(true);
     store.clear_vault_from_memory();
@@ -90,7 +90,7 @@ describe("wait_for_keys_ready", () => {
   it("waits again after keys were ready and then cleared", async () => {
     const store = await fresh_store();
 
-    await store.store_vault_in_memory(build_vault(), "passphrase");
+    await store.store_vault_in_memory(build_vault(), "passphrase", "user-1");
     store.clear_vault_from_memory();
 
     const started = Date.now();
@@ -103,12 +103,12 @@ describe("wait_for_keys_ready", () => {
   it("resolves true when keys are re-stored after a clear", async () => {
     const store = await fresh_store();
 
-    await store.store_vault_in_memory(build_vault(), "passphrase");
+    await store.store_vault_in_memory(build_vault(), "passphrase", "user-1");
     store.clear_vault_from_memory();
 
     const pending = store.wait_for_keys_ready(5000);
 
-    await store.store_vault_in_memory(build_vault(), "passphrase");
+    await store.store_vault_in_memory(build_vault(), "passphrase", "user-1");
 
     await expect(pending).resolves.toBe(true);
     store.clear_vault_from_memory();

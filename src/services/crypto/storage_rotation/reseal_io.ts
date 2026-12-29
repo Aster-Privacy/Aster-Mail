@@ -53,6 +53,8 @@ export interface ResealProgress {
   steps: Record<string, StepProgress>;
   hash_moves: HashMove[];
   held_rows?: number;
+  unresolved_writes?: number;
+  incomplete?: boolean;
 }
 
 export interface ProgressStore {
@@ -130,7 +132,10 @@ function is_transient(response: ApiResponse<unknown>): boolean {
   return response.status === 429 || response.status >= 500;
 }
 
-function backoff_delay(response: ApiResponse<unknown>, attempt: number): number {
+function backoff_delay(
+  response: ApiResponse<unknown>,
+  attempt: number,
+): number {
   if (response.retry_after_secs && response.retry_after_secs > 0) {
     return Math.min(response.retry_after_secs * 1000, MAX_BACKOFF_MS * 4);
   }
@@ -142,12 +147,14 @@ export async function request_with_backoff<T>(
   ctx: Pick<ResealStepContext, "sleep" | "is_cancelled">,
   send: () => Promise<ApiResponse<T>>,
 ): Promise<ApiResponse<T>> {
+  if (ctx.is_cancelled()) throw new ResealInterrupted("cancelled");
   let response = await send();
 
   for (let attempt = 1; attempt < MAX_REQUEST_ATTEMPTS; attempt++) {
     if (!is_transient(response)) return response;
     if (ctx.is_cancelled()) return response;
     await ctx.sleep(backoff_delay(response, attempt - 1));
+    if (ctx.is_cancelled()) throw new ResealInterrupted("cancelled");
     response = await send();
   }
 
@@ -195,13 +202,20 @@ export function read_reseal_progress(
 ): ResealProgress | null {
   if (typeof saved?.key_id !== "string") return null;
 
-  const held = saved.held_rows;
+  const valid_count = (count: number | undefined) =>
+    count === undefined || (Number.isSafeInteger(count) && count >= 0);
+  const incomplete =
+    saved.incomplete === true ||
+    !valid_count(saved.held_rows) ||
+    !valid_count(saved.unresolved_writes);
 
   return {
     key_id: saved.key_id,
     steps: saved.steps && typeof saved.steps === "object" ? saved.steps : {},
     hash_moves: Array.isArray(saved.hash_moves) ? saved.hash_moves : [],
-    held_rows: Number.isSafeInteger(held) && held! > 0 ? held : 0,
+    held_rows: valid_count(saved.held_rows) ? (saved.held_rows ?? 0) : 0,
+    unresolved_writes: saved.unresolved_writes ?? 0,
+    incomplete,
   };
 }
 

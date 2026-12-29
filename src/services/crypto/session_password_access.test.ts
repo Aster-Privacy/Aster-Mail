@@ -110,7 +110,7 @@ afterEach(async () => {
 describe("session password with the switch on", () => {
   it("asks once, runs the operation with the password, then zeroes it", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE);
+    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE, "user-1");
     const { prompt, handed_out } = install_prompt();
 
     expect(session_password_needed()).toBe(true);
@@ -132,7 +132,7 @@ describe("session password with the switch on", () => {
 
   it("checks the entered password before the prompt closes", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE);
+    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE, "user-1");
     const { requests } = install_prompt();
 
     await with_session_password(async () => true, { interactive: true });
@@ -143,7 +143,7 @@ describe("session password with the switch on", () => {
 
   it("shares one prompt between operations that start together", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE);
+    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE, "user-1");
     const { prompt, handed_out } = install_prompt();
 
     const results = await Promise.all([
@@ -164,7 +164,7 @@ describe("session password with the switch on", () => {
 
   it("skips the operation when the prompt is canceled", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE);
+    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE, "user-1");
     install_prompt(null);
     const run = vi.fn(async () => true);
 
@@ -174,7 +174,7 @@ describe("session password with the switch on", () => {
 
   it("rejects and zeroes a password that does not match", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE);
+    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE, "user-1");
     const { handed_out } = install_prompt("wrong password");
     const run = vi.fn(async () => true);
 
@@ -186,7 +186,7 @@ describe("session password with the switch on", () => {
 
   it("holds background work until the next prompted operation", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE);
+    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE, "user-1");
     const { prompt, handed_out } = install_prompt();
     const background_seen: Array<string | null> = [];
     const background = async () => {
@@ -221,7 +221,7 @@ describe("session password with the switch on", () => {
 
   it("zeroes the password after the idle limit even if an operation hangs", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE);
+    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE, "user-1");
     const { handed_out } = install_prompt();
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 
@@ -258,7 +258,7 @@ describe("session password with the switch on", () => {
 
   it("drops the password when the account signs out", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE);
+    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE, "user-1");
     install_prompt();
 
     const seen = await with_session_password(
@@ -275,7 +275,11 @@ describe("session password with the switch on", () => {
 
   it("unlocks a key added during the session without a reload", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(armored_key), SAMPLE_PASSPHRASE);
+    await store_vault_in_memory(
+      build_vault(armored_key),
+      SAMPLE_PASSPHRASE,
+      "user-1",
+    );
     const { prompt, handed_out } = install_prompt();
     const handle = get_passphrase_from_memory()!;
     const added = await openpgp.readPrivateKey({
@@ -296,7 +300,11 @@ describe("session password with the switch on", () => {
 
   it("unlocks a newly added key with the password already entered", async () => {
     vi.stubEnv("VITE_SCOPE_SESSION_SECRET", "true");
-    await store_vault_in_memory(build_vault(armored_key), SAMPLE_PASSPHRASE);
+    await store_vault_in_memory(
+      build_vault(armored_key),
+      SAMPLE_PASSPHRASE,
+      "user-1",
+    );
     const { prompt } = install_prompt();
     const handle = get_passphrase_from_memory()!;
     const added = await openpgp.readPrivateKey({
@@ -315,7 +323,7 @@ describe("session password with the switch on", () => {
 
 describe("session password with the switch off", () => {
   it("runs the operation directly without a prompt", async () => {
-    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE);
+    await store_vault_in_memory(build_vault(), SAMPLE_PASSPHRASE, "user-1");
     const { prompt } = install_prompt();
 
     expect(session_password_needed()).toBe(false);

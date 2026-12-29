@@ -79,7 +79,7 @@ function metadata_fixture(): MailItemMetadata {
 }
 
 async function seal_with(data_kek: string) {
-  await store_vault_in_memory(make_vault({ data_kek }), PASSWORD);
+  await store_vault_in_memory(make_vault({ data_kek }), PASSWORD, "user-1");
 
   const sealed = await encrypt_mail_metadata(metadata_fixture());
 
@@ -217,6 +217,7 @@ describe("mail metadata after a rotation and a stale vault write", () => {
           legacy_keks: [{ k: old_key, added_at: NOW }],
         }),
         PASSWORD,
+        "user-1",
       );
 
       const opened = await decrypt_mail_metadata(
@@ -241,7 +242,7 @@ describe("mail metadata after a rotation and a stale vault write", () => {
       });
       const stale = make_vault({ data_kek: old_key });
 
-      await store_vault_in_memory(stale, PASSWORD);
+      await store_vault_in_memory(stale, PASSWORD, "user-1");
 
       expect(
         await decrypt_mail_metadata(
@@ -253,6 +254,7 @@ describe("mail metadata after a rotation and a stale vault write", () => {
       await store_vault_in_memory(
         carry_missing_storage_keys(stale, [rotated], NOW),
         PASSWORD,
+        "user-1",
       );
 
       const opened = await decrypt_mail_metadata(

@@ -91,16 +91,13 @@ export const DEFAULT_RESEAL_STEPS: ResealStep[] = [
 ];
 
 export type ResealRunStatus =
-  | "not_needed"
-  | "done"
-  | "interrupted"
-  | "superseded"
-  | "failed";
+  "not_needed" | "done" | "interrupted" | "superseded" | "failed";
 
 export interface ResealRunResult {
   status: ResealRunStatus;
   counts: StepCounts;
   held_rows?: number;
+  unresolved_writes?: number;
   unsettled_ratchet_rows?: number;
   retry_ratchet_rows?: number;
   openable_ratchet_rows?: number;
@@ -165,19 +162,31 @@ export async function run_reseal_steps(
       stored && stored.key_id === keys.key_id
         ? stored
         : fresh_progress(keys.key_id);
+    if (progress.incomplete) {
+      progress.steps = {};
+      progress.held_rows = 0;
+      progress.unresolved_writes = 0;
+    }
     const earlier_held = progress.held_rows ?? 0;
+    const earlier_unresolved = progress.unresolved_writes ?? 0;
     const held_rows = () => earlier_held + counts.quarantined;
+    const unresolved_writes = () =>
+      earlier_unresolved + counts.conflicts + counts.rejected + counts.skipped;
+    const is_cancelled = options.is_cancelled ?? (() => false);
     const ctx: ResealStepContext = {
       keys,
       api: options.api,
       owner_id: options.owner_id,
       progress,
       persist: () => {
+        if (is_cancelled()) throw new ResealInterrupted("cancelled");
         progress.held_rows = held_rows();
+        progress.unresolved_writes = unresolved_writes();
+        progress.incomplete = !!ctx.incomplete?.length;
         options.store.save(progress);
       },
       sleep: options.sleep ?? default_sleep,
-      is_cancelled: options.is_cancelled ?? (() => false),
+      is_cancelled,
       still_current: options.still_current,
       counts,
       incomplete: [],
@@ -214,7 +223,10 @@ export async function run_reseal_steps(
       };
     }
 
+    if (is_cancelled()) throw new ResealInterrupted("cancelled");
     const finish = await options.finish(options.vault.data_kek);
+
+    if (is_cancelled()) throw new ResealInterrupted("cancelled");
 
     if (finish === "failed") {
       return { status: "failed", counts, reason: "finish" };
@@ -227,6 +239,7 @@ export async function run_reseal_steps(
       status: finish,
       counts,
       held_rows: held_rows(),
+      unresolved_writes: unresolved_writes(),
       unsettled_ratchet_rows: ratchet_progress?.unsettled_rows ?? 0,
       retry_ratchet_rows: ratchet_progress?.retry_rows ?? 0,
       openable_ratchet_rows: ratchet_progress?.openable_rows ?? 0,

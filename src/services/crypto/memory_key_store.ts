@@ -624,8 +624,10 @@ export async function store_vault_in_memory(
   passphrase: string,
   owner_user_id?: string,
 ): Promise<void> {
+  if (!owner_user_id?.trim()) throw new Error("The vault has no account id");
+
   const previous_owner_id = vault_owner_id;
-  const next_owner_id = owner_user_id ?? previous_owner_id;
+  const next_owner_id = owner_user_id;
   const same_owner =
     previous_owner_id !== null && next_owner_id === previous_owner_id;
   const scoped = is_session_secret_scoped();
@@ -645,10 +647,8 @@ export async function store_vault_in_memory(
   vault_owner_id = next_owner_id;
   note_vault_owner(next_owner_id);
   note_vault_floor_owner(next_owner_id);
-  if (next_owner_id !== null) {
-    last_vault_owner_id = next_owner_id;
-    pin_vault_generation(next_owner_id, vault);
-  }
+  last_vault_owner_id = next_owner_id;
+  pin_vault_generation(next_owner_id, vault);
   sync_mail_legacy_retirement(vault, next_owner_id);
   sync_format_retirements(vault);
 

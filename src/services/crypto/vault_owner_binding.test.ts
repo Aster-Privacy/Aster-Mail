@@ -27,6 +27,7 @@ import {
   clear_vault_from_memory,
   has_vault_in_memory,
   has_vault_in_memory_for,
+  get_vault_from_memory,
   get_vault_owner_id,
   is_vault_owned_by,
 } from "./memory_key_store";
@@ -98,20 +99,25 @@ describe("in memory vault owner binding", () => {
     expect(has_vault_in_memory_for(OWNER_A)).toBe(false);
   });
 
-  it("carries the owner forward when a rotation omits it", async () => {
+  it("refuses a vault without an account id, keeping the old", async () => {
     await store_vault_in_memory(build_vault("a"), "passphrase_a", OWNER_A);
-    await store_vault_in_memory(build_vault("a_rotated"), "passphrase_new");
+
+    await expect(
+      store_vault_in_memory(build_vault("b"), "passphrase_b"),
+    ).rejects.toThrow("no account id");
 
     expect(get_vault_owner_id()).toBe(OWNER_A);
-    expect(has_vault_in_memory_for(OWNER_A)).toBe(true);
-    expect(has_vault_in_memory_for(OWNER_B)).toBe(false);
+    expect(get_vault_from_memory()?.identity_key).toBe(
+      build_vault("a").identity_key,
+    );
   });
 
-  it("stays permissive when no owner was ever recorded", async () => {
-    await store_vault_in_memory(build_vault("a"), "passphrase_a");
+  it("loads nothing when the first vault has no account id", async () => {
+    await expect(
+      store_vault_in_memory(build_vault("a"), "passphrase_a"),
+    ).rejects.toThrow("no account id");
 
-    expect(get_vault_owner_id()).toBeNull();
-    expect(has_vault_in_memory_for(OWNER_A)).toBe(true);
-    expect(has_vault_in_memory_for(OWNER_B)).toBe(true);
+    expect(get_vault_from_memory()).toBeNull();
+    expect(has_vault_in_memory_for(OWNER_A)).toBe(false);
   });
 });

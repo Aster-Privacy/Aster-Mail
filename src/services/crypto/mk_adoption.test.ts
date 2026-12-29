@@ -22,6 +22,8 @@ import type { EncryptedVault } from "./key_manager_core";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const USER_ID = "11111111-2222-4333-8444-555555555555";
+
 const api_put = vi.fn();
 const api_get = vi.fn();
 
@@ -91,9 +93,12 @@ describe("master key adoption", () => {
     async () => {
       const vault = legacy_vault();
 
-      await store_vault_in_memory(vault, PASSWORD);
+      await store_vault_in_memory(vault, PASSWORD, USER_ID);
       api_get.mockResolvedValue({
-        data: { ...(await encrypt_vault(vault, PASSWORD)), vault_sha256: "sha" },
+        data: {
+          ...(await encrypt_vault(vault, PASSWORD)),
+          vault_sha256: "sha",
+        },
       });
 
       const password_key = array_to_base64(
@@ -131,7 +136,7 @@ describe("master key adoption", () => {
 
     const vault = legacy_vault();
 
-    await store_vault_in_memory(vault, PASSWORD);
+    await store_vault_in_memory(vault, PASSWORD, USER_ID);
 
     expect(await adopt_master_key_if_needed(vault, PASSWORD)).toBe(false);
     expect(api_put).not.toHaveBeenCalled();

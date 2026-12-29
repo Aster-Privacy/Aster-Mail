@@ -85,7 +85,7 @@ afterEach(() => {
 
 describe("password derived storage keys never seal mail envelopes", () => {
   it("refuses writes under the v1 key", LONG_TEST, async () => {
-    await store_vault_in_memory(make_vault(), PASSWORD);
+    await store_vault_in_memory(make_vault(), PASSWORD, "user-1");
 
     expect_envelope_writes_refused();
   });
@@ -94,6 +94,7 @@ describe("password derived storage keys never seal mail envelopes", () => {
     await store_vault_in_memory(
       make_vault({ kdf_version: STORAGE_KDF_VERSION_STRETCHED }),
       PASSWORD,
+      "user-1",
     );
 
     expect_envelope_writes_refused();
@@ -109,6 +110,7 @@ describe("password derived storage keys never seal mail envelopes", () => {
         vault_format: MASTER_KEY_VAULT_FORMAT,
       }),
       PASSWORD,
+      "user-1",
     );
 
     expect_envelope_writes_refused();
@@ -126,7 +128,7 @@ describe("data written by older clients still opens", () => {
       const old_v2 = await encrypt_envelope_v2({ subject: "from v2" }, v2);
       const vault = make_vault({ kdf_version: STORAGE_KDF_VERSION_STRETCHED });
 
-      await store_vault_in_memory(vault, PASSWORD);
+      await store_vault_in_memory(vault, PASSWORD, "user-1");
       expect(
         await decrypt_envelope_v2_with_vault(
           old_v2.encrypted,
@@ -137,7 +139,7 @@ describe("data written by older clients still opens", () => {
       const moved = { ...vault };
 
       await upgrade_vault_to_master_key(moved, PASSWORD);
-      await store_vault_in_memory(moved, PASSWORD);
+      await store_vault_in_memory(moved, PASSWORD, "user-1");
 
       const write_key = envelope_v2_write_key(get_vault_from_memory());
 
@@ -173,7 +175,7 @@ describe("data written by older clients still opens", () => {
       });
 
       install_random_storage_key(vault, [v2.slice()]);
-      await store_vault_in_memory(vault, PASSWORD);
+      await store_vault_in_memory(vault, PASSWORD, "user-1");
 
       await expect(get_storage_write_crypto_key()).resolves.not.toBeNull();
       expect(
@@ -200,7 +202,7 @@ describe("retired password keys stay out of the read set", () => {
   }
 
   it("keeps both password keys before the sweep", LONG_TEST, async () => {
-    await store_vault_in_memory(master_vault(undefined), PASSWORD);
+    await store_vault_in_memory(master_vault(undefined), PASSWORD, "user-1");
 
     expect(get_legacy_crypto_keys()).toHaveLength(2);
   });
@@ -211,7 +213,7 @@ describe("retired password keys stay out of the read set", () => {
       kek_id(await password_key(STORAGE_KDF_VERSION_STRETCHED)),
     ];
 
-    await store_vault_in_memory(master_vault(retired), PASSWORD);
+    await store_vault_in_memory(master_vault(retired), PASSWORD, "user-1");
 
     expect(get_legacy_crypto_keys()).toHaveLength(0);
   });

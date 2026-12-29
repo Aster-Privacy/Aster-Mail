@@ -90,7 +90,7 @@ describe("store_vault_in_memory master key mode", () => {
       mk_created_at: new Date().toISOString(),
     });
 
-    await store_vault_in_memory(vault, "some-login-password");
+    await store_vault_in_memory(vault, "some-login-password", "user-1");
 
     const derived = get_derived_encryption_key();
 
@@ -111,7 +111,7 @@ describe("store_vault_in_memory master key mode", () => {
       data_kek: array_to_base64(master_key),
     });
 
-    await store_vault_in_memory(vault, password);
+    await store_vault_in_memory(vault, password, "user-1");
 
     const password_derived = await derive_encryption_key_from_passphrase(
       new TextEncoder().encode(password),
@@ -126,7 +126,7 @@ describe("store_vault_in_memory master key mode", () => {
     const password = "legacy-user-password";
     const vault = make_vault();
 
-    await store_vault_in_memory(vault, password);
+    await store_vault_in_memory(vault, password, "user-1");
 
     const derived = get_derived_encryption_key();
     const expected = await derive_encryption_key_from_passphrase(
@@ -148,7 +148,7 @@ describe("store_vault_in_memory master key mode", () => {
       data_kek: array_to_base64(master_key),
     });
 
-    await store_vault_in_memory(vault, "old-password");
+    await store_vault_in_memory(vault, "old-password", "user-1");
 
     const key_before = get_derived_encryption_key()!;
     const aes_before = await crypto.subtle.importKey(
@@ -168,7 +168,7 @@ describe("store_vault_in_memory master key mode", () => {
 
     clear_vault_from_memory();
 
-    await store_vault_in_memory(vault, "completely-new-password");
+    await store_vault_in_memory(vault, "completely-new-password", "user-1");
 
     const key_after = get_derived_encryption_key()!;
 
@@ -206,7 +206,7 @@ describe("store_vault_in_memory with a stored data key on an older vault", () =>
       "mail-item-metadata",
     );
 
-    await store_vault_in_memory(vault, "older-vault-password");
+    await store_vault_in_memory(vault, "older-vault-password", "user-1");
 
     const derived = get_derived_encryption_key()!;
 
