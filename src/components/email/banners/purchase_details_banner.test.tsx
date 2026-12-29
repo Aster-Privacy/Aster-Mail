@@ -24,7 +24,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-import { REVIEW_STORE_KEY } from "@/services/extraction/review_store";
+import { review_store_key } from "@/services/extraction/review_store";
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({
@@ -189,7 +189,7 @@ describe("PurchaseDetailsBanner", () => {
       query(el, "purchase_review_confirm")!.getAttribute("aria-pressed"),
     ).toBe("true");
     expect(el.textContent).not.toContain("mail.receipt_review_looks_right");
-    expect(localStorage.getItem(REVIEW_STORE_KEY)).toContain('"m1"');
+    expect(localStorage.getItem(review_store_key())).toContain('"m1"');
     fetch_spy.mockRestore();
   });
 
