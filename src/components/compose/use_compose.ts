@@ -186,6 +186,7 @@ export interface UseComposeReturn {
   is_loading_attachments: boolean;
   show_delete_confirm: boolean;
   draft_status: DraftStatus;
+  is_draft_unconfirmed: boolean;
   last_saved_time: Date | null;
   attachment_error: string | null;
   set_attachment_error: (val: string | null) => void;

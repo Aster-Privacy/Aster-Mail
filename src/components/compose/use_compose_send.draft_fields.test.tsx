@@ -623,7 +623,7 @@ describe("a draft that is not confirmed as yours", () => {
             type: "alias",
           } as UseComposeSendOptions["selected_sender"];
         }
-        await render();
+        flushSync(() => root.render(<Probe />));
 
         return true;
       });

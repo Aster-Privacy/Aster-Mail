@@ -1143,76 +1143,73 @@ export function use_forward_modal({
     priority,
   ];
 
-  const confirm_missing_files = useCallback(async (to_send: {
-    to: string[];
-    cc: string[];
-    bcc: string[];
-  }): Promise<boolean> => {
-    const fields = current_draft_fields();
-    const unresolved = unresolved_draft_options(fields);
-    const is_unconfirmed = is_unconfirmed_draft(fields);
+  const confirm_missing_files = useCallback(
+    async (to_send: {
+      to: string[];
+      cc: string[];
+      bcc: string[];
+    }): Promise<boolean> => {
+      const fields = current_draft_fields();
+      const unresolved = unresolved_draft_options(fields);
+      const is_unconfirmed = is_unconfirmed_draft(fields);
 
-    if (unresolved.length === 0 && !is_unconfirmed) return true;
+      if (unresolved.length === 0 && !is_unconfirmed) return true;
 
-    const open_token = open_token_ref.current;
-    const content_now = () => [
-      ...send_content_ref.current,
-      edited_forward_content_ref.current,
-    ];
-    const content = content_now();
-    const owner = send_owner();
+      const open_token = open_token_ref.current;
+      const content_now = () => [
+        ...send_content_ref.current,
+        edited_forward_content_ref.current,
+      ];
+      const content = content_now();
+      const owner = send_owner();
 
-    missing_files_pending_ref.current = true;
+      missing_files_pending_ref.current = true;
 
-    try {
-      const is_confirmed = await confirm_missing_draft_options({
-        draft_id: "",
-        expires_at: undefined,
-        expiry_password: undefined,
-        unresolved,
-        missing_files: missing_files(),
-        owner,
-        ...(is_unconfirmed
-          ? {
-              unconfirmed_origin: {
-                from: selected_sender?.email ?? user?.email,
-                ...to_send,
-                files: attachments_ref.current.map(
-                  (attachment) => attachment.name,
-                ),
-              },
-            }
-          : {}),
-      });
+      try {
+        const is_confirmed = await confirm_missing_draft_options({
+          draft_id: "",
+          expires_at: undefined,
+          expiry_password: undefined,
+          unresolved,
+          missing_files: missing_files(),
+          owner,
+          ...(is_unconfirmed
+            ? {
+                unconfirmed_origin: {
+                  from: selected_sender?.email ?? user?.email,
+                  ...to_send,
+                  files: attachments_ref.current.map(
+                    (attachment) => attachment.name,
+                  ),
+                },
+              }
+            : {}),
+        });
 
-      if (!is_confirmed || open_token_ref.current !== open_token) return false;
-    } finally {
-      missing_files_pending_ref.current = false;
-    }
+        if (!is_confirmed || open_token_ref.current !== open_token)
+          return false;
+      } finally {
+        missing_files_pending_ref.current = false;
+      }
 
-    const late_owner_refusal = refuse_send_for_owner(owner);
+      const late_owner_refusal = refuse_send_for_owner(owner);
 
-    if (late_owner_refusal) {
-      show_toast(late_owner_refusal, "info");
+      if (late_owner_refusal) {
+        show_toast(late_owner_refusal, "info");
 
-      return false;
-    }
+        return false;
+      }
 
-    if (!is_same_draft_content(content, content_now())) {
-      show_toast(t("common.message_changed_before_send"), "info");
+      if (!is_same_draft_content(content, content_now())) {
+        show_toast(t("common.message_changed_before_send"), "info");
 
-      return false;
-    }
+        return false;
+      }
 
-    return true;
-  }, [
-    current_draft_fields,
-    missing_files,
-    send_owner,
-    selected_sender,
-    user,
-    t,
-  ]);
+      return true;
+    },
+    [current_draft_fields, missing_files, send_owner, selected_sender, user, t],
+  );
 
   const handle_forward = useCallback(async () => {
     if (missing_files_pending_ref.current) return;

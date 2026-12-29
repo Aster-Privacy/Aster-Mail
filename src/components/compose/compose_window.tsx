@@ -595,7 +595,9 @@ export function ComposeWindow({
 
           {!is_minimized && <ComposeQuoteCheck compose={compose} />}
 
-          {!is_minimized && compose.is_draft_unconfirmed && <DraftOriginNotice />}
+          {!is_minimized && compose.is_draft_unconfirmed && (
+            <DraftOriginNotice />
+          )}
           {!is_minimized && <ComposeErrors compose={compose} />}
 
           <ComposeFileInput compose={compose} />

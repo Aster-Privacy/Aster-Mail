@@ -228,9 +228,9 @@ describe("a restored send of a draft that is not confirmed as yours", () => {
   };
 
   it("stays held after Undo", () => {
-    expect(
-      is_unconfirmed_draft(draft_from_undone_send(pending, payload)),
-    ).toBe(true);
+    expect(is_unconfirmed_draft(draft_from_undone_send(pending, payload))).toBe(
+      true,
+    );
   });
 
   it("stays held after Undo on mobile web", () => {

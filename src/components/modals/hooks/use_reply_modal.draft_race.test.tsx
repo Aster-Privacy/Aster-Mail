@@ -380,9 +380,8 @@ vi.mock("@/services/forward_as_attachment", async (import_original) => ({
 }));
 
 const { use_reply_modal } = await import("./use_reply_modal");
-const { set_draft_origin_prompt_handler } = await import(
-  "@/services/draft_origin"
-);
+const { set_draft_origin_prompt_handler } =
+  await import("@/services/draft_origin");
 const { set_draft_options_prompt_handler } =
   await import("@/services/draft_options_consent");
 const { find_draft_replacement } =
@@ -1002,9 +1001,8 @@ describe("reply modal drafts around a send", () => {
   it.each([[false], [true]])(
     "holds a reply draft that is not confirmed as yours, scheduled: %s",
     async (is_scheduled) => {
-      const { create_scheduled_email } = await import(
-        "@/services/api/scheduled"
-      );
+      const { create_scheduled_email } =
+        await import("@/services/api/scheduled");
       const origin_prompt = vi.fn(async () => false);
       const sent = is_scheduled
         ? vi.mocked(create_scheduled_email)
