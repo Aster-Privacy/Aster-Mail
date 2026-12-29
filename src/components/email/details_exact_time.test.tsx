@@ -25,7 +25,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 
-import { message_date_label_key } from "./message_header_date";
+import { message_date_label } from "./message_header_date";
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key, language: "en" }),
@@ -135,13 +135,14 @@ describe.each(Object.entries(SURFACES))("details in %s", (_, surface) => {
 });
 
 describe("message details date label", () => {
+  const label = (item_type: "sent" | "received" | "draft") =>
+    message_date_label({ item_type }, (key, params) =>
+      params ? `${key}: ${params.date}` : key,
+    );
+
   it("says whether the message was sent or received", () => {
-    expect(message_date_label_key({ item_type: "sent" })).toBe("mail.sent");
-    expect(message_date_label_key({ item_type: "received" })).toBe(
-      "common.received",
-    );
-    expect(message_date_label_key({ item_type: "draft" })).toBe(
-      "common.date_label",
-    );
+    expect(label("sent")).toBe("mail.exact_sent:");
+    expect(label("received")).toBe("mail.exact_received:");
+    expect(label("draft")).toBe("common.date_label");
   });
 });

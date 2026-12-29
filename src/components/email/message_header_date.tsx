@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { DecryptedThreadMessage } from "@/types/thread";
+import type { TranslationKey } from "@/lib/i18n";
 
 import { useMemo } from "react";
 import { Tooltip } from "@aster/ui";
@@ -60,13 +61,18 @@ export function message_date_details(
   };
 }
 
-export function message_date_label_key(
+export function message_date_label(
   message: Pick<DecryptedThreadMessage, "item_type">,
-): "mail.sent" | "common.received" | "common.date_label" {
-  if (message.item_type === "sent") return "mail.sent";
-  if (message.item_type === "received") return "common.received";
+  t: (key: TranslationKey, params?: Record<string, string>) => string,
+): string {
+  if (message.item_type === "sent") {
+    return t("mail.exact_sent", { date: "" }).trim();
+  }
+  if (message.item_type === "received") {
+    return t("mail.exact_received", { date: "" }).trim();
+  }
 
-  return "common.date_label";
+  return t("common.date_label");
 }
 
 export function MessageHeaderDate({
