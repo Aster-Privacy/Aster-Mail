@@ -37,6 +37,7 @@ vi.mock("./storage_write_key", () => ({
 }));
 
 vi.mock("./encrypted_storage", () => ({
+  encrypted_has: vi.fn(async (key: string) => h.store.has(key)),
   encrypted_get: vi.fn(async (key: string) =>
     h.read ? h.read(key) : h.store.get(key),
   ),
@@ -118,5 +119,53 @@ describe("one time prekey peer list", () => {
     );
     expect(tags(STORE_A)).toHaveLength(2);
     expect(tags(STORE_A)).toContain(tag_a);
+  });
+
+  it("leaves a list it cannot open untouched and adds to it later", async () => {
+    const { judge_one_time_prekey_offer } = await load_watch();
+
+    await judge_one_time_prekey_offer(FIRST, true);
+    const [tag_a] = tags(STORE_A);
+    const sealed = JSON.stringify(h.store.get(STORE_A));
+    const watch = await load_watch();
+    const now = 1_800_000_000_000;
+
+    h.read = () => Promise.resolve(null);
+    await watch.judge_one_time_prekey_offer(SECOND, true);
+
+    expect(await watch.judge_one_time_prekey_offer(SECOND, false, now)).toBe(
+      "grace",
+    );
+    expect(JSON.stringify(h.store.get(STORE_A))).toBe(sealed);
+
+    h.read = null;
+
+    expect(await watch.judge_one_time_prekey_offer(FIRST, false, now)).toBe(
+      "grace",
+    );
+    expect(
+      await watch.judge_one_time_prekey_offer(SECOND, false, now + 1),
+    ).toBe("withheld");
+    expect(tags(STORE_A)).toHaveLength(2);
+    expect(tags(STORE_A)).toContain(tag_a);
+  });
+
+  it("saves a sighting made while storage was unreadable", async () => {
+    const { judge_one_time_prekey_offer } = await load_watch();
+
+    h.read = () => Promise.reject(new Error("storage"));
+    await judge_one_time_prekey_offer(FIRST, true);
+    h.read = null;
+    await judge_one_time_prekey_offer(FIRST, true);
+
+    const reloaded = await load_watch();
+    const now = 1_800_000_000_000;
+
+    expect(await reloaded.judge_one_time_prekey_offer(FIRST, false, now)).toBe(
+      "grace",
+    );
+    expect(
+      await reloaded.judge_one_time_prekey_offer(FIRST, false, now + 1),
+    ).toBe("withheld");
   });
 });

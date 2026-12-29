@@ -19,7 +19,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { array_to_base64 } from "./base64";
-import { encrypted_get, encrypted_set } from "./encrypted_storage";
+import {
+  encrypted_get,
+  encrypted_has,
+  encrypted_set,
+} from "./encrypted_storage";
 import { has_vault_in_memory } from "./memory_key_store";
 import { load_storage_write_key_bytes } from "./storage_write_key";
 
@@ -109,8 +113,10 @@ async function read_peers(scope: string): Promise<PeerList | null> {
   try {
     if (!(await storage_key())) return null;
 
-    const stored = await encrypted_get<unknown>(`${PEER_STORE_PREFIX}${scope}`);
+    const name = `${PEER_STORE_PREFIX}${scope}`;
+    const stored = await encrypted_get<unknown>(name);
 
+    if (stored === null && (await encrypted_has(name))) return null;
     if ((await current_scope()) !== scope) return null;
 
     return { scope, peers: stored_peers(stored), saved: true };
@@ -127,11 +133,20 @@ function unsaved_list(scope: string): PeerList {
   return { scope, peers, saved: false };
 }
 
-function keep_unsaved(list: PeerList): void {
+function keep_unsaved(list: PeerList): boolean {
+  let changed = false;
+
   unsaved.get(list.scope)?.forEach((grace_at, tag) => {
-    list.peers.set(tag, Math.max(grace_at, list.peers.get(tag) ?? 0));
+    const stored = list.peers.get(tag);
+
+    if (stored !== undefined && stored >= grace_at) return;
+
+    list.peers.set(tag, grace_at);
+    changed = true;
   });
   unsaved.delete(list.scope);
+
+  return changed;
 }
 
 async function load_list(): Promise<PeerList> {
@@ -152,8 +167,10 @@ async function load_list(): Promise<PeerList> {
   if (loading === pending) loading = null;
   if (!list || started !== generation) return unsaved_list(scope);
   if (loaded?.scope !== scope) {
-    keep_unsaved(list);
+    const changed = keep_unsaved(list);
+
     loaded = list;
+    if (changed) await persist(list);
   }
 
   return loaded;
