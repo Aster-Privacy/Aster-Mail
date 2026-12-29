@@ -141,13 +141,13 @@ const common_id_additional = {
   cancel_scheduled: "Batalkan pengiriman terjadwal",
   unlock_folder: "Buka kunci folder",
   lock_folder: "Kunci folder",
-  extra_protection_layer: "Lapisan perlindungan tambahan",
+  extra_protection_layer: "Kata sandi folder",
   lock_folder_description:
-    "Data Anda sudah dienkripsi. Mengunci folder ini menambahkan lapisan enkripsi tambahan sehingga Anda perlu melakukan autentikasi ekstra untuk membukanya.",
+    "Anda memerlukan kata sandi ini untuk membuka folder. Email di dalamnya memakai enkripsi yang sama dengan email Anda lainnya.",
   unlock_folder_description:
-    "Folder ini akan dibuka kuncinya dan lapisan perlindungan tambahan akan dihapus. Data Anda akan tetap dienkripsi dengan enkripsi standar.",
+    "Tindakan ini menghapus kata sandi folder. Email di dalamnya tetap memakai enkripsi yang sama.",
   lock_extra_security:
-    "Penguncian menambahkan keamanan ekstra di atas enkripsi yang sudah ada. Anda dapat membuka kuncinya kapan saja.",
+    "Anda dapat menghapus kata sandi kapan saja.",
   rename_folder: "Ubah nama folder",
   rename_folder_description: "Masukkan nama baru untuk folder ini",
   folder_name: "Nama folder",
@@ -3508,6 +3508,8 @@ const settings_id_additional = {
   security_manual: "Manual",
   security_auto: "Otomatis",
   security_implicit: "Implisit",
+  security_none_warning:
+    "Tanpa enkripsi, kata sandi dan email Anda dapat dikirim tanpa perlindungan antara Aster dan penyedia lain Anda.",
   security_none: "Tidak ada",
   email_required: "Masukkan alamat email.",
   valid_email_required:
@@ -3581,7 +3583,7 @@ const settings_id_additional = {
     "Semua enkripsi dilakukan di browser Anda sebelum data meninggalkan perangkat.",
   zero_knowledge_storage: "Penyimpanan zero-access",
   zero_knowledge_storage_description:
-    "Kami tidak dapat membaca data yang Anda simpan. Hanya Anda yang memegang kuncinya.",
+    "Email Anda yang tersimpan dienkripsi dengan kunci yang hanya Anda miliki.",
   email_content_attachments: "Konten email dan lampiran",
   folder_names_structure: "Nama dan struktur folder",
   drafts_signatures: "Draf dan tanda tangan",
@@ -3797,7 +3799,7 @@ const settings_id_additional = {
   regenerate_codes_warning:
     "Kode pemulihan saat ini akan langsung berhenti berfungsi setelah Anda membuat kode baru. Simpan kumpulan kode baru di tempat yang aman sebelum menutup jendela ini. Ketik",
   end_to_end_encrypted: "Dienkripsi ujung ke ujung",
-  all_data_protected: "Semua data Anda dilindungi dengan enkripsi zero-access",
+  all_data_protected: "Email Anda yang tersimpan dienkripsi dengan kunci yang hanya Anda miliki. Aster dapat melihat detail pengiriman seperti alamat dan waktu.",
   pgp_compatible: "Kompatibel dengan PGP",
   pgp_compatible_description:
     "Kirim email terenkripsi kepada siapa pun yang menggunakan PGP.",

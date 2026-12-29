@@ -1567,7 +1567,7 @@ export const zh_CN = {
     cancel_scheduled: "取消定时发送",
     unlock_folder: "解锁文件夹",
     lock_folder: "锁定文件夹",
-    extra_protection_layer: "额外保护层",
+    extra_protection_layer: "文件夹密码",
     rename_folder: "重命名文件夹",
     rename_folder_description: "为该文件夹输入新名称",
     folder_name: "文件夹名称",
@@ -1797,11 +1797,11 @@ export const zh_CN = {
     decrypt_try_sign_out:
       "要重新加载您的密钥，请退出登录后重新登录。如果邮件仍然无法打开，请联系 hello@astermail.org。",
     lock_folder_description:
-      "您的数据已经加密。锁定此文件夹会再添加一层加密，打开它需要额外的身份验证。",
+      "打开此文件夹需要该密码。文件夹中的邮件与其他邮件采用相同的加密方式。",
     unlock_folder_description:
-      "这将解锁该文件夹并移除额外的保护层。您的数据仍将使用标准加密方式保持加密。",
+      "这将移除文件夹密码。其中邮件的加密方式保持不变。",
     lock_extra_security:
-      "锁定可在现有加密之上提供额外安全保护，您随时可以解锁。",
+      "你可以随时移除密码。",
     delete_folder_warning:
       "这会删除该文件夹，且无法撤销。其中的邮件会保留在您的账户中，只是不再归在这个文件夹下。",
     unsubscribe_error_manual:
@@ -5402,6 +5402,8 @@ export const zh_CN = {
     security_manual: "手动",
     security_auto: "自动",
     security_implicit: "隐式",
+    security_none_warning:
+      "不加密时，你的密码和邮件可能会在 Aster 与另一服务商之间以未受保护的方式传输。",
     security_none: "无",
     email_required: "请输入邮箱地址。",
     valid_email_required: "请输入有效的邮箱地址，例如 name@example.com。",
@@ -5462,7 +5464,7 @@ export const zh_CN = {
       "所有加密均在浏览器中完成，数据离开设备前即已加密",
     zero_knowledge_storage: "零访问存储",
     zero_knowledge_storage_description:
-      "我们无法读取您存储的数据。只有您持有密钥。",
+      "你存储的邮件使用只有你持有的密钥加密。",
     email_content_attachments: "邮件内容和附件",
     folder_names_structure: "文件夹名称和结构",
     drafts_signatures: "草稿和签名",
@@ -5653,7 +5655,7 @@ export const zh_CN = {
     regenerate_codes_warning:
       "生成新的恢复码后，您当前的恢复码会立即失效。请在关闭此窗口前将新的一组保存在安全的地方。请输入",
     end_to_end_encrypted: "端到端加密",
-    all_data_protected: "您的所有数据均受零访问加密保护",
+    all_data_protected: "你存储的邮件使用只有你持有的密钥加密。Aster 可以看到地址和时间等投递信息。",
     pgp_compatible: "PGP 兼容",
     pgp_compatible_description: "向任何使用 PGP 的人发送加密邮件。",
     emails_decrypted: "已解密邮件",

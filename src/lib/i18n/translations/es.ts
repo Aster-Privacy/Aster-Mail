@@ -387,13 +387,13 @@ export const es = {
     cancel_scheduled: "Cancelar programado",
     unlock_folder: "Desbloquear carpeta",
     lock_folder: "Bloquear carpeta",
-    extra_protection_layer: "Capa de protección adicional",
+    extra_protection_layer: "Contraseña de carpeta",
     lock_folder_description:
-      "Tus datos ya están cifrados. Bloquear esta carpeta añade una capa de cifrado extra y exige una autenticación adicional para ver su contenido.",
+      "Necesitarás esta contraseña para abrir la carpeta. Su correo mantiene el mismo cifrado que el resto de tu correo.",
     unlock_folder_description:
-      "Se desbloqueará la carpeta y se quitará la capa de protección adicional. Tus datos seguirán cifrados con el cifrado estándar.",
+      "Esto quita la contraseña de la carpeta. El correo que contiene mantiene el mismo cifrado.",
     lock_extra_security:
-      "El bloqueo añade seguridad extra sobre el cifrado existente. Puedes desbloquearlo cuando quieras.",
+      "Puedes quitar la contraseña en cualquier momento.",
     rename_folder: "Renombrar carpeta",
     rename_folder_description: "Introduce un nuevo nombre para esta carpeta",
     folder_name: "Nombre de la carpeta",
@@ -6056,6 +6056,8 @@ export const es = {
     security_manual: "Manual",
     security_auto: "Automático",
     security_implicit: "Implícito",
+    security_none_warning:
+      "Sin cifrado, tu contraseña y tu correo pueden viajar sin protección entre Aster y tu otro proveedor.",
     security_none: "Ninguno",
     email_required: "Introduce una dirección de correo.",
     valid_email_required:
@@ -6133,7 +6135,7 @@ export const es = {
       "Todo el cifrado ocurre en tu navegador antes de que los datos salgan de tu dispositivo",
     zero_knowledge_storage: "Almacenamiento de acceso cero",
     zero_knowledge_storage_description:
-      "No podemos leer tus datos almacenados. Solo tú tienes las claves.",
+      "Tu correo almacenado se cifra con claves que solo tú tienes.",
     email_content_attachments: "Contenido del correo y adjuntos",
     folder_names_structure: "Nombres de carpetas y estructura",
     drafts_signatures: "Borradores y firmas",
@@ -6345,7 +6347,7 @@ export const es = {
       "Tus códigos de recuperación actuales dejan de funcionar en cuanto generas otros nuevos. Guarda el conjunto nuevo en un lugar seguro antes de cerrar esta ventana. Escribe",
     end_to_end_encrypted: "Cifrado de extremo a extremo",
     all_data_protected:
-      "Todos tus datos están protegidos con cifrado de acceso cero",
+      "Tu correo almacenado se cifra con claves que solo tú tienes. Aster puede ver datos de entrega como direcciones y horas.",
     pgp_compatible: "Compatible con PGP",
     pgp_compatible_description:
       "Envía correos cifrados a cualquier persona que use PGP.",

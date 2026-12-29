@@ -219,7 +219,7 @@ function report_and_offer_undo({
   };
 
   show_action_toast({
-    message: t("common.reported_as_phishing"),
+    message: with_not_spam_notice(t, t("common.reported_as_phishing")),
     action_type: "spam",
     email_ids: ids,
     on_undo: async () => {

@@ -101,6 +101,21 @@ type PageState =
   | "success"
   | "error";
 
+const MAX_NOTICE_DEVICE_NAME = 40;
+
+function quoted_device_name(machine_name: string): string {
+  const flat = machine_name
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069"\u201c\u201d]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const shortened =
+    flat.length > MAX_NOTICE_DEVICE_NAME
+      ? `${flat.slice(0, MAX_NOTICE_DEVICE_NAME)}\u2026`
+      : flat;
+
+  return `\u201c${shortened}\u201d`;
+}
+
 interface DeviceInfo {
   machine_name: string;
   ed25519_pk: string;
@@ -1040,14 +1055,14 @@ function LinkDeviceFlow({
                     ? "auth.link_device_extension_grant_notice"
                     : "auth.link_device_grant_notice",
                   {
-                    device: device_info.machine_name,
+                    device: quoted_device_name(device_info.machine_name),
                     email: identity.account_email,
                   },
                 )}
               </p>
               <p
-                className="mt-2 text-[11px] leading-relaxed"
-                style={{ color: "var(--text-muted)" }}
+                className="mt-2 text-[13px] font-medium leading-relaxed"
+                style={{ color: "var(--color-warning)" }}
               >
                 {t("auth.link_device_own_device_warning")}
               </p>

@@ -418,13 +418,13 @@ export const ja = {
     cancel_scheduled: "スケジュールをキャンセル",
     unlock_folder: "フォルダのロックを解除",
     lock_folder: "フォルダをロック",
-    extra_protection_layer: "追加の保護レイヤー",
+    extra_protection_layer: "フォルダのパスワード",
     lock_folder_description:
-      "データはすでに暗号化されています。このフォルダをロックすると暗号化がもう一層追加され、開くには追加の認証が必要になります。",
+      "フォルダを開くにはこのパスワードが必要です。フォルダ内のメールは、ほかのメールと同じ暗号化で保護されます。",
     unlock_folder_description:
-      "このフォルダのロックを解除し、追加の保護レイヤーを削除します。データは標準の暗号化のまま保持されます。",
+      "フォルダのパスワードを削除します。フォルダ内のメールの暗号化は変わりません。",
     lock_extra_security:
-      "ロックにより既存の暗号化に追加のセキュリティを重ねます。いつでもロックを解除できます。",
+      "パスワードはいつでも削除できます。",
     rename_folder: "フォルダの名前を変更",
     rename_folder_description: "このフォルダの新しい名前を入力してください",
     folder_name: "フォルダ名",
@@ -5949,6 +5949,8 @@ export const ja = {
     security_manual: "手動",
     security_auto: "自動",
     security_implicit: "暗黙的",
+    security_none_warning:
+      "暗号化しない場合、パスワードとメールは Aster と他のプロバイダーの間を保護されずに送信される可能性があります。",
     security_none: "なし",
     email_required: "メールアドレスを入力してください。",
     valid_email_required:
@@ -6028,7 +6030,7 @@ export const ja = {
       "すべての暗号化はデータがデバイスから送信される前にブラウザ内で行われます",
     zero_knowledge_storage: "ゼロアクセスストレージ",
     zero_knowledge_storage_description:
-      "私たちは保存されたあなたのデータを読むことができません。キーを持っているのはあなただけです。",
+      "保存されたメールは、あなただけが持つ鍵で暗号化されます。",
     email_content_attachments: "メール本文と添付ファイル",
     folder_names_structure: "フォルダ名と構造",
     drafts_signatures: "下書きと署名",
@@ -6238,7 +6240,7 @@ export const ja = {
     regenerate_codes_warning:
       "新しいコードを生成すると、現在のリカバリーコードはすぐに使えなくなります。このウィンドウを閉じる前に、新しいセットを安全な場所に保存してください。",
     end_to_end_encrypted: "エンドツーエンド暗号化",
-    all_data_protected: "すべてのデータはゼロアクセス暗号化で保護されています",
+    all_data_protected: "保存されたメールは、あなただけが持つ鍵で暗号化されます。Aster は宛先や時刻などの配信情報を確認できます。",
     pgp_compatible: "PGP互換",
     pgp_compatible_description:
       "PGPを使用している誰にでも暗号化されたメールを送信できます。",

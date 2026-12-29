@@ -67,7 +67,7 @@ The Android project in this repository is a development wrapper. The app we publ
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
-The Windows app and installers on the [Releases](https://github.com/Aster-Privacy/Aster-Mail/releases) page are built by GitHub Actions from the source code in this repository and signed as part of that build. Files built anywhere else are never signed.
+The Windows app and installers on the [Releases](https://github.com/Aster-Privacy/Aster-Mail/releases) page are built by GitHub Actions from the source code in this repository. Windows code signing is not active yet, so releases up to 1.5.9 have no Windows signature. When signing is active, files are signed as part of that build, and files built anywhere else are never signed. Updates are checked against a separate signature.
 
 - Committers and reviewers: members of the [Aster Privacy mail team](https://github.com/orgs/Aster-Privacy/teams/mail). Every pull request from someone outside the team is reviewed by a team member before it merges.
 - Approvers: the [owners of the Aster Privacy organization](https://github.com/orgs/Aster-Privacy/people?query=role%3Aowner). An approver reviews and approves each signing request.

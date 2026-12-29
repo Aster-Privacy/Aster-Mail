@@ -56,6 +56,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";
 import mail_logo_url from "@/assets/mail_logo.webp";
 import { copy_text } from "@/utils/copy_text";
+import { clear_copied_secret } from "@/utils/clear_copied_secret";
 import { marketing_url } from "@/lib/site_hosts";
 
 interface TotpSetupModalProps {
@@ -191,6 +192,7 @@ export function TotpSetupModal({
   const copy_secret = async () => {
     if (!setup_data) return;
     if (await copy_text(setup_data.secret)) {
+      clear_copied_secret(setup_data.secret);
       show_toast(t("common.copied_to_clipboard"), "success");
     } else {
       show_toast(t("common.failed_to_copy"), "error");

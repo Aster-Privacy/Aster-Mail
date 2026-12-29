@@ -378,13 +378,13 @@ export const it = {
     cancel_scheduled: "Annulla programmazione",
     unlock_folder: "Sblocca cartella",
     lock_folder: "Blocca cartella",
-    extra_protection_layer: "Livello di protezione aggiuntivo",
+    extra_protection_layer: "Password della cartella",
     lock_folder_description:
-      "I tuoi dati sono già crittografati. Bloccando questa cartella aggiungi un ulteriore livello di crittografia, quindi per aprirla è necessaria un'autenticazione aggiuntiva.",
+      "Ti servirà questa password per aprire la cartella. Le email al suo interno mantengono la stessa crittografia delle altre.",
     unlock_folder_description:
-      "Questa azione sbloccherà la cartella e rimuoverà il livello di protezione aggiuntivo. I tuoi dati resteranno crittografati con la crittografia standard.",
+      "Questa operazione rimuove la password della cartella. Le email al suo interno mantengono la stessa crittografia.",
     lock_extra_security:
-      "Il blocco aggiunge ulteriore sicurezza sopra la crittografia esistente. Puoi sbloccarlo in qualsiasi momento.",
+      "Puoi rimuovere la password in qualsiasi momento.",
     rename_folder: "Rinomina cartella",
     rename_folder_description: "Inserisci un nuovo nome per questa cartella",
     folder_name: "Nome cartella",
@@ -7788,6 +7788,8 @@ export const it = {
     security_manual: "Manuale",
     security_auto: "Automatico",
     security_implicit: "Implicito",
+    security_none_warning:
+      "Senza crittografia, la password e le email possono viaggiare senza protezione tra Aster e l'altro provider.",
     security_none: "Nessuno",
     email_required: "Inserisci un indirizzo email.",
     valid_email_required:
@@ -7863,7 +7865,7 @@ export const it = {
       "Tutta la crittografia avviene nel tuo browser prima che i dati lascino il tuo dispositivo",
     zero_knowledge_storage: "Archiviazione zero-access",
     zero_knowledge_storage_description:
-      "Non possiamo leggere i tuoi dati archiviati. Solo tu possiedi le chiavi.",
+      "Le email archiviate sono crittografate con chiavi che possiedi solo tu.",
     email_content_attachments: "Contenuto email e allegati",
     folder_names_structure: "Nomi e struttura delle cartelle",
     drafts_signatures: "Bozze e firme",
@@ -8076,7 +8078,7 @@ export const it = {
       "I tuoi codici di recupero attuali smettono di funzionare non appena ne generi di nuovi. Salva il nuovo set in un luogo sicuro prima di chiudere questa finestra. Digita",
     end_to_end_encrypted: "Crittografia end-to-end",
     all_data_protected:
-      "Tutti i tuoi dati sono protetti con crittografia zero-access",
+      "Le email archiviate sono crittografate con chiavi che possiedi solo tu. Aster può vedere i dati di consegna, come indirizzi e orari.",
     pgp_compatible: "Compatibile PGP",
     pgp_compatible_description: "Invia email crittografate a chiunque usi PGP.",
     emails_decrypted: "Email decrittate",
