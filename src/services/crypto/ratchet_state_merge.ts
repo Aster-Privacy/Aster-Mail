@@ -259,7 +259,21 @@ function pick_winner(
     return local;
   }
 
-  return pick_newer_epoch(local, remote);
+  const local_epoch = local.epoch ?? 0;
+  const remote_epoch = remote.epoch ?? 0;
+
+  if (remote_epoch !== local_epoch) {
+    return remote_epoch > local_epoch ? remote : local;
+  }
+
+  if (
+    remote.updated_at === local.updated_at &&
+    created_at_or_zero(remote) > created_at_or_zero(local)
+  ) {
+    return remote;
+  }
+
+  return remote.updated_at > local.updated_at ? remote : local;
 }
 
 export function archived_session_supersedes(

@@ -36,6 +36,7 @@ import { DoubleRatchet, type BootstrapData } from "./double_ratchet";
 import type { ReplyBinding } from "./ratchet_state_types";
 import { type EncryptedVault } from "./key_manager";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
+import { is_handshake_v5_advertised } from "./crypto_enforcement_policy";
 import {
   is_bundle_untrusted,
   settle_own_bundle,
@@ -109,6 +110,8 @@ import {
   signed_bundle_x3dh_floor,
   PQ_IDENTITY_KEY_ID,
   X3DH_VERSION_LEGACY,
+  bundle_advertises_account_binding,
+  X3DH_VERSION_ACCOUNT_BOUND,
   X3DH_VERSION_ONE_TIME_BOUND,
   type HandshakeBinding,
   type PrekeyBundle,
@@ -402,12 +405,61 @@ function session_below_minimum_x3dh(bootstrap: BootstrapData | null): boolean {
   );
 }
 
-async function reply_session_bundle(
+const REPLY_BUNDLE_RECHECK_MS = 24 * 60 * 60 * 1000;
+
+type ReplyRoute =
+  | { reuse: PrekeyBundle }
+  | { restart: ResolvedDirectoryEntry<PrekeyBundle> };
+
+function is_reply_bundle_check_due(ratchet: DoubleRatchet): boolean {
+  const checked_at = ratchet.get_reply_bundle_checked_at();
+  const age = Date.now() - (checked_at ?? 0);
+
+  return checked_at === null || age < 0 || age >= REPLY_BUNDLE_RECHECK_MS;
+}
+
+async function newer_handshake_offer(
+  ratchet: DoubleRatchet,
+  recipient_username: string,
+  recipient_email: string,
+  peer_identity_key: string,
+): Promise<ResolvedDirectoryEntry<PrekeyBundle> | "none" | "unavailable"> {
+  const resolved = await resolve_recipient_bundle(
+    recipient_username,
+    recipient_email,
+    peer_identity_key,
+  );
+  const entry = resolved?.entry;
+
+  if (!resolved || !entry || entry.kem_identity_key !== peer_identity_key) {
+    return "unavailable";
+  }
+
+  const verification = await verify_recipient_bundle(
+    entry,
+    recipient_username,
+    recipient_email,
+    resolved,
+  );
+
+  if (verification.verdict !== "verified" || !verification.owner_public_key) {
+    return "unavailable";
+  }
+
+  if (bundle_advertises_account_binding(entry)) return resolved;
+
+  ratchet.set_reply_bundle_checked_at(Date.now());
+
+  return "none";
+}
+
+async function reply_session_route(
+  ratchet: DoubleRatchet,
   reply: ReplyBinding,
   sender_identity: SenderIdentity,
   recipient_username: string,
   recipient_email: string,
-): Promise<PrekeyBundle | null> {
+): Promise<ReplyRoute | null> {
   if (
     !reply.pq_used ||
     reply.own_identity_key !== sender_identity.identity_public ||
@@ -465,6 +517,22 @@ async function reply_session_bundle(
       return null;
     }
 
+    if (
+      reply.x3dh_version < X3DH_VERSION_ACCOUNT_BOUND &&
+      is_handshake_v5_advertised() &&
+      is_reply_bundle_check_due(ratchet)
+    ) {
+      const offer = await newer_handshake_offer(
+        ratchet,
+        recipient_username,
+        recipient_email,
+        reply.peer_identity_key,
+      );
+
+      if (offer === "unavailable") return null;
+      if (offer !== "none") return { restart: offer };
+    }
+
     const pinned = await check_and_pin_identity(
       pin_id,
       entry.kem_identity_key,
@@ -488,7 +556,7 @@ async function reply_session_bundle(
     );
     record_bundle_verification(pin_id, verification);
 
-    return entry;
+    return { reuse: entry };
   } catch {
     return null;
   }
@@ -710,18 +778,25 @@ async function encrypt_for_ratchet_recipient_unlocked(
       !local_bundle && !ratchet?.get_bootstrap()
         ? ratchet?.get_reply_binding()
         : null;
-    const reply_bundle = reply
-      ? await reply_session_bundle(
-          reply,
-          sender_identity,
-          recipient_username,
-          recipient_email,
-        )
-      : null;
+    const reply_route =
+      ratchet && reply
+        ? await reply_session_route(
+            ratchet,
+            reply,
+            sender_identity,
+            recipient_username,
+            recipient_email,
+          )
+        : null;
 
-    if (reply_bundle) {
-      bundle = reply_bundle;
+    const reuses_reply = !!reply_route && "reuse" in reply_route;
+
+    if (reply_route && "reuse" in reply_route) {
+      bundle = reply_route.reuse;
       pq_authenticated = true;
+    } else if (reply_route) {
+      resolved_bundle = reply_route.restart;
+      ratchet = null;
     } else if (ratchet) {
       const bootstrap = ratchet.get_bootstrap();
 
@@ -1041,7 +1116,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
     }
 
     if (
-      (pq_ciphertext_base64 || reply_bundle) &&
+      (pq_ciphertext_base64 || reuses_reply) &&
       !recovery_lane_is_post_quantum(recovery_keys)
     ) {
       if (import.meta.env.DEV) {
@@ -1113,7 +1188,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       recipient_data.pq_key_id = pq_key_id_value;
     }
 
-    if (pq_authenticated && (reply_bundle || recipient_data.pq_ciphertext)) {
+    if (pq_authenticated && (reuses_reply || recipient_data.pq_ciphertext)) {
       mark_authenticated_post_quantum(recipient_data);
     }
 

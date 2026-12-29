@@ -53,6 +53,8 @@ const h = vi.hoisted(() => ({
   floor_unreadable: false,
   classical_lane: false,
   pin_contradicts: false,
+  bundle_fetches: 0,
+  bundle_unavailable: false,
 }));
 
 vi.mock(
@@ -182,8 +184,8 @@ vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => {
     lookup_identity_pin_record: async (pin_id: string) => {
       const pinned = await original.lookup_identity_pin_record(pin_id);
 
-      return h.pin_contradicts && pinned && pinned !== "unreadable"
-        ? { ...pinned, conflict: true }
+      return h.pin_contradicts
+        ? { fingerprint: "other", conflict: true }
         : pinned;
     },
   };
@@ -226,6 +228,24 @@ vi.mock("@/services/account_manager", async (import_original) => ({
   ),
 }));
 
+function identity_entry(person: Person) {
+  const {
+    user_id,
+    kem_identity_key,
+    signed_prekey,
+    signed_prekey_signature,
+    pq_kem_public_key,
+  } = person.bundle;
+
+  return {
+    user_id,
+    kem_identity_key,
+    signed_prekey,
+    signed_prekey_signature,
+    pq_kem_public_key,
+  };
+}
+
 function server_key(conversation_id: string): string {
   return `${(h.current as Person).user_id}|${conversation_id}`;
 }
@@ -265,6 +285,14 @@ vi.mock("@/services/api/client", () => ({
           },
         };
       }
+
+      if (lookup[1] === "identity") {
+        return { data: identity_entry(person) };
+      }
+
+      h.bundle_fetches += 1;
+
+      if (h.bundle_unavailable) return { code: "NETWORK_ERROR", status: 503 };
 
       return {
         data: {
@@ -312,8 +340,6 @@ vi.mock("@/services/api/client", () => ({
 import { array_to_base64 } from "@/services/crypto/base64";
 import {
   derive_bundle_signing_key,
-  fingerprint_to_hex,
-  own_owner_fingerprint,
   sign_one_time_prekey,
   sign_prekey_bundle_upload,
 } from "@/services/crypto/handshake_keys/bundle_signing";
@@ -328,6 +354,10 @@ import {
   parse_ratchet_envelope,
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
+import { encrypt_for_recipients } from "@/services/send_queue_body_encryption";
+import { issue_post_quantum_grant } from "@/services/crypto/post_quantum_grant";
+import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
+import { PostQuantumUnavailableError } from "@/services/send_queue_types";
 import { load_ratchet_state } from "@/services/crypto/ratchet_state_store";
 import { check_and_pin_identity } from "@/services/crypto/ratchet_identity_pin";
 import { merge_ratchet_states } from "@/services/crypto/ratchet_state_merge";
@@ -441,10 +471,6 @@ async function make_person(username: string): Promise<Person> {
   h.people.set(username, person);
 
   return person;
-}
-
-async function account_key_of(person: Person): Promise<string> {
-  return fingerprint_to_hex(await own_owner_fingerprint(person.vault));
 }
 
 function copy_store(store: Store): Store {
@@ -586,6 +612,27 @@ async function label(device: Device, from: Person, sent: Sent) {
   };
 }
 
+async function queue_send(
+  device: Device,
+  to: Person,
+  body: string,
+  grant?: PostQuantumGrant,
+) {
+  return on_device(device, async () => {
+    const result = await encrypt_for_recipients(
+      body,
+      [to.email],
+      device.person.email,
+      grant,
+    );
+
+    return {
+      envelope: result.encrypted_body,
+      data: parse_ratchet_envelope(result.encrypted_body)!.recipients[to.email],
+    };
+  });
+}
+
 async function session_of(device: Device, peer: Person) {
   return on_device(device, async () => {
     const conversation_id = await derive_conversation_id(
@@ -627,6 +674,8 @@ describe("replying inside a received session", () => {
     h.floor_unreadable = false;
     h.classical_lane = false;
     h.pin_contradicts = false;
+    h.bundle_fetches = 0;
+    h.bundle_unavailable = false;
     localStorage.clear();
     clear_prekey_consumed_memory();
     reload_page();
@@ -707,6 +756,125 @@ describe("replying inside a received session", () => {
       unconfirmed: true,
       unauthenticated: false,
     });
+  });
+
+  it("sends a reply in a received post-quantum session without asking", async () => {
+    await opened_first();
+
+    const reply = await queue_send(replier_device, writer, "reply");
+
+    expect(reply.data).not.toHaveProperty("ephemeral_key");
+    expect(reply.data.x3dh_v).toBeUndefined();
+    await deliver(writer_device, replier, reply as Sent, "reply");
+  });
+
+  it("asks before replying when the peer has no post-quantum key", async () => {
+    writer.bundle = { ...writer.bundle, pq_kem_public_key: null };
+    await opened_first();
+
+    await expect(
+      queue_send(replier_device, writer, "reply"),
+    ).rejects.toBeInstanceOf(PostQuantumUnavailableError);
+
+    const reply = await queue_send(
+      replier_device,
+      writer,
+      "reply",
+      issue_post_quantum_grant([writer.email], {
+        [writer.email]: writer.vault.ratchet_identity_public!,
+      }),
+    );
+
+    await deliver(writer_device, replier, reply as Sent, "reply");
+  });
+
+  it("starts over when the verified bundle offers a newer handshake", async () => {
+    const bound = replier.bundle;
+
+    replier.bundle = {
+      ...bound,
+      x3dh_max_version: undefined,
+      signing_public_key: null,
+      account_signature: null,
+    };
+    await opened_first();
+    replier.bundle = bound;
+
+    const before = h.bundle_fetches;
+    const reply = await queue_send(replier_device, writer, "reply");
+
+    expect(reply.data.x3dh_v).toBe(X3DH_VERSION_ACCOUNT_BOUND);
+    expect(h.bundle_fetches - before).toBe(1);
+    await deliver(writer_device, replier, reply as Sent, "reply");
+  });
+
+  function without_account_binding(person: Person): () => void {
+    const bound = person.bundle;
+
+    person.bundle = {
+      ...bound,
+      x3dh_max_version: undefined,
+      signing_public_key: null,
+      account_signature: null,
+    };
+
+    return () => {
+      person.bundle = bound;
+    };
+  }
+
+  it("fetches the full bundle once a day for a peer on the older handshake", async () => {
+    without_account_binding(writer);
+
+    const restore_replier = without_account_binding(replier);
+
+    await opened_first();
+    restore_replier();
+
+    const before = h.bundle_fetches;
+
+    for (let turn = 0; turn < 10; turn++) {
+      const reply = await queue_send(replier_device, writer, `reply ${turn}`);
+
+      expect(in_session(reply as Sent)).toBe(true);
+    }
+
+    expect(h.bundle_fetches - before).toBe(1);
+
+    const later = Date.now() + 25 * 60 * 60 * 1000;
+    const clock = vi.spyOn(Date, "now").mockReturnValue(later);
+
+    try {
+      await queue_send(replier_device, writer, "next day");
+      await queue_send(replier_device, writer, "same day");
+    } finally {
+      clock.mockRestore();
+    }
+
+    expect(h.bundle_fetches - before).toBe(2);
+  });
+
+  it("does not record the peer as older when the bundle cannot be fetched", async () => {
+    const restore_replier = without_account_binding(replier);
+
+    await opened_first();
+    restore_replier();
+    h.bundle_unavailable = true;
+
+    await expect(
+      queue_send(replier_device, writer, "reply"),
+    ).rejects.toThrow();
+
+    expect(
+      (await session_of(replier_device, writer)).reply_bundle_checked_at,
+    ).toBeUndefined();
+
+    h.bundle_unavailable = false;
+    reload_page();
+
+    const reply = await queue_send(replier_device, writer, "reply");
+
+    expect(reply.data.x3dh_v).toBe(X3DH_VERSION_ACCOUNT_BOUND);
   });
 
   it("reuses a session whose only weak reason is the missing one-time prekey", async () => {
@@ -1064,7 +1232,7 @@ describe("replying inside a received session", () => {
       conversation_id: "conversation",
       state: {
         ...two,
-        created_at: one.created_at,
+        created_at: one.created_at + 1,
         updated_at: one.updated_at,
         epoch: one.epoch,
       },

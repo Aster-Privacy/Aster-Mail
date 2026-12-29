@@ -79,6 +79,7 @@ export interface RatchetState {
   unconfirmed_start?: boolean;
   session_binding?: string;
   reply_binding?: ReplyBinding;
+  reply_bundle_checked_at?: number;
 }
 
 export interface SerializedState {

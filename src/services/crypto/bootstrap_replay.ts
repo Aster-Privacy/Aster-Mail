@@ -234,7 +234,7 @@ function encoded_record_key(
   data: BootstrapRecordData,
 ): Promise<string> {
   return legacy_bootstrap_record_key(canonical_text(sender_identity_key), {
-    ephemeral_key: canonical_text(data.ephemeral_key),
+    ephemeral_key: canonical_text(data.ephemeral_key ?? ""),
     pq_ciphertext: handshake_pq_ciphertext(data),
     header: {
       dh_public: canonical_text(data.header.dh_public),
@@ -251,7 +251,7 @@ function other_point_forms(
 ): [string, BootstrapRecordData][] {
   const points = [
     sender_identity_key,
-    data.ephemeral_key,
+    data.ephemeral_key ?? "",
     data.header.dh_public,
   ].map((point) => [point, other_point_form(point)] as const);
   const forms: [string, BootstrapRecordData][] = [];

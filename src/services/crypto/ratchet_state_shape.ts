@@ -60,6 +60,7 @@ export function clone_state(state: RatchetState): RatchetState {
     unconfirmed_start: state.unconfirmed_start,
     session_binding: state.session_binding,
     reply_binding: state.reply_binding ? { ...state.reply_binding } : undefined,
+    reply_bundle_checked_at: state.reply_bundle_checked_at,
   };
 }
 
@@ -251,6 +252,7 @@ export function is_valid_serialized_state(
     is_optional(state.account_unbound, is_boolean) &&
     is_optional(state.unconfirmed_start, is_boolean) &&
     is_optional(state.session_binding, is_session_binding) &&
-    is_optional(state.reply_binding, is_reply_binding)
+    is_optional(state.reply_binding, is_reply_binding) &&
+    is_optional(state.reply_bundle_checked_at, is_finite_number)
   );
 }

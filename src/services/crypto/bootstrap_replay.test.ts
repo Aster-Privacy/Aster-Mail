@@ -752,7 +752,7 @@ describe("session start with a key in its other point form", () => {
     const opened = claim_bootstrap_record(null, keys!, "m1", NOW);
     const copy = await bootstrap_record_keys(identity, {
       ...data,
-      ephemeral_key: flipped(data.ephemeral_key),
+      ephemeral_key: flipped(data.ephemeral_key!),
     });
 
     expect(opened.claim).toBe("first");
@@ -781,7 +781,7 @@ describe("session start with a key in its other point form", () => {
     const opened = claim_bootstrap_record(null, keys!, "m1", NOW);
     const copy = await bootstrap_record_keys(flipped(identity), {
       ...data,
-      ephemeral_key: flipped(data.ephemeral_key),
+      ephemeral_key: flipped(data.ephemeral_key!),
       header: { ...data.header, dh_public: flipped(data.header.dh_public) },
     });
 
@@ -796,7 +796,7 @@ describe("session start with a key in its other point form", () => {
     const synced = claim_bootstrap_record(null, keys!, "m1", NOW).record;
     const copy = await bootstrap_record_keys(identity, {
       ...data,
-      ephemeral_key: flipped(data.ephemeral_key),
+      ephemeral_key: flipped(data.ephemeral_key!),
     });
 
     expect(
@@ -840,7 +840,7 @@ describe("session start with a key in its other point form", () => {
     const stored = { f: 0, e: [{ k: old, m: "m1", t: NOW }] };
     const copy = await bootstrap_record_keys(identity, {
       ...data,
-      ephemeral_key: flipped(data.ephemeral_key),
+      ephemeral_key: flipped(data.ephemeral_key!),
       header: { ...data.header, dh_public: flipped(data.header.dh_public) },
     });
 
@@ -854,7 +854,7 @@ describe("session start with a key in its other point form", () => {
     const keys = await bootstrap_record_keys(identity, data);
     const form = {
       ...data,
-      ephemeral_key: flipped(data.ephemeral_key),
+      ephemeral_key: flipped(data.ephemeral_key!),
       header: { ...data.header, dh_public: flipped(data.header.dh_public) },
     };
     const copy = await bootstrap_record_keys(identity, form);

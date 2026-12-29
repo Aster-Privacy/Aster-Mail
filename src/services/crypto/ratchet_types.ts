@@ -151,9 +151,5 @@ export function mark_authenticated_post_quantum(
 export function is_authenticated_post_quantum_recipient_data(
   data: RatchetRecipientData | null | undefined,
 ): boolean {
-  return (
-    !!data &&
-    is_post_quantum_recipient_data(data) &&
-    authenticated_post_quantum.has(data)
-  );
+  return !!data && authenticated_post_quantum.has(data);
 }
