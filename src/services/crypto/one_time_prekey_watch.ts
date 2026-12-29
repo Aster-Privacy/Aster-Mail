@@ -38,16 +38,19 @@ export type OneTimePrekeyVerdict =
 interface PeerList {
   scope: string;
   peers: Map<string, number>;
+  saved: boolean;
 }
 
 let loaded: PeerList | null = null;
 let loading: { scope: string; list: Promise<PeerList | null> } | null = null;
 let generation = 0;
+const unsaved = new Map<string, Map<string, number>>();
 
 export function reset_one_time_prekey_watch(): void {
   generation += 1;
   loaded = null;
   loading = null;
+  unsaved.clear();
 }
 
 async function current_scope(): Promise<string> {
@@ -110,13 +113,28 @@ async function read_peers(scope: string): Promise<PeerList | null> {
 
     if ((await current_scope()) !== scope) return null;
 
-    return { scope, peers: stored_peers(stored) };
+    return { scope, peers: stored_peers(stored), saved: true };
   } catch {
     return null;
   }
 }
 
-async function load_list(): Promise<PeerList | null> {
+function unsaved_list(scope: string): PeerList {
+  const peers = unsaved.get(scope) ?? new Map<string, number>();
+
+  unsaved.set(scope, peers);
+
+  return { scope, peers, saved: false };
+}
+
+function keep_unsaved(list: PeerList): void {
+  unsaved.get(list.scope)?.forEach((grace_at, tag) => {
+    list.peers.set(tag, Math.max(grace_at, list.peers.get(tag) ?? 0));
+  });
+  unsaved.delete(list.scope);
+}
+
+async function load_list(): Promise<PeerList> {
   const scope = await current_scope();
 
   if (loaded?.scope === scope) return loaded;
@@ -132,13 +150,18 @@ async function load_list(): Promise<PeerList | null> {
   const list = await pending.list;
 
   if (loading === pending) loading = null;
-  if (!list || started !== generation) return null;
-  if (loaded?.scope !== scope) loaded = list;
+  if (!list || started !== generation) return unsaved_list(scope);
+  if (loaded?.scope !== scope) {
+    keep_unsaved(list);
+    loaded = list;
+  }
 
   return loaded;
 }
 
 async function persist(list: PeerList): Promise<void> {
+  if (!list.saved) return;
+
   try {
     if (!(await storage_key())) return;
     if ((await current_scope()) !== list.scope) return;
@@ -179,10 +202,10 @@ export async function judge_one_time_prekey_offer(
 ): Promise<OneTimePrekeyVerdict> {
   const tag = await peer_tag(identity_raw);
   const list = await load_list();
-  const grace_at = list?.peers.get(tag);
+  const grace_at = list.peers.get(tag);
 
   if (offered) {
-    if (list && grace_at === undefined) {
+    if (grace_at === undefined) {
       remember_peer(list.peers, tag, 0);
       await persist(list);
     }
@@ -190,7 +213,7 @@ export async function judge_one_time_prekey_offer(
     return "offered";
   }
 
-  if (!list || grace_at === undefined) return "never_offered";
+  if (grace_at === undefined) return "never_offered";
 
   if (grace_at > now || now - grace_at >= ONE_TIME_PREKEY_GRACE_MS) {
     remember_peer(list.peers, tag, now);

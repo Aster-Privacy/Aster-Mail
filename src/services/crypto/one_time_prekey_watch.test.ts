@@ -116,6 +116,7 @@ describe("one time prekey peer list", () => {
     expect(await watch.judge_one_time_prekey_offer(FIRST, false, now + 1)).toBe(
       "withheld",
     );
-    expect(tags(STORE_A)).toEqual([tag_a]);
+    expect(tags(STORE_A)).toHaveLength(2);
+    expect(tags(STORE_A)).toContain(tag_a);
   });
 });
