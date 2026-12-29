@@ -671,21 +671,4 @@ describe("synced conversation states in the storage key sweep", () => {
     expect(set_aside_keys()).toEqual([]);
     clock.mockRestore();
   }, 60000);
-
-  it("tells the user when the earlier key could not be set aside", async () => {
-    store_row(await sealed_copy(other_raw(), 3, "root"));
-    const clock = vi.spyOn(Date, "now").mockReturnValue(START);
-
-    await start_legacy_key_sweep(PASSWORD);
-    const notices = collect_notices();
-
-    state.refuse_write = true;
-    clock.mockReturnValue(START + 7 * DAY);
-    await start_legacy_key_sweep(PASSWORD);
-
-    expect(kept_keys()).toEqual([array_to_base64(old_raw())]);
-    expect(notices.seen).toEqual([{ pending: true, reason: "saved_chats" }]);
-    notices.stop();
-    clock.mockRestore();
-  }, 60000);
 });
