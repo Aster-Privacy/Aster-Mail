@@ -285,3 +285,30 @@ describe("bridge session renewal", () => {
     expect(request_renewal).not.toHaveBeenCalled();
   });
 });
+
+describe("bridge session without cookies", () => {
+  it("passes on the token the other app needs to save changes", async () => {
+    const entries = base_entries();
+    const deps = make_deps(entries, vi.fn(async () => RENEWAL_GRANT));
+    const csrf_token = `7e6d5c4b-3a2b-4c1d-8e0f-9a8b7c6d5e4f:1800000000.${"a".repeat(43)}`;
+
+    write_approved_grant(entries, FIRST_GRANT, FINDLEY_ID);
+    attach_grant_token(
+      deps.storage,
+      FIRST_GRANT,
+      FINDLEY_ID,
+      FIRST_TOKEN,
+      NOW,
+      csrf_token,
+    );
+
+    const session = await handle_request(
+      deps,
+      FIRST_GRANT,
+      AUDIENCE,
+      FINDLEY_ID,
+    );
+
+    expect(session?.csrf_token).toBe(csrf_token);
+  });
+});
