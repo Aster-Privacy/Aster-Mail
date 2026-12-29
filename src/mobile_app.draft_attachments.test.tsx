@@ -53,6 +53,9 @@ vi.mock("@/components/family/plan_change_banner", () => ({
 vi.mock("@/components/calendar_billing_return", () => ({
   CalendarBillingReturn: stubs.empty,
 }));
+vi.mock("@/components/common/sent_copy_upload_host", () => ({
+  SentCopyUploadHost: stubs.empty,
+}));
 vi.mock("framer-motion", () => ({ AnimatePresence: stubs.pass }));
 vi.mock("@/contexts/auth_context", () => ({
   use_auth: () => ({
