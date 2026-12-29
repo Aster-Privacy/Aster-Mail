@@ -26,6 +26,10 @@ import {
   split_outside_quotes,
 } from "@/lib/address_scans";
 import { unflow_format_flowed } from "@/lib/format_flowed";
+import {
+  html_to_readable_plain_text,
+  plain_text_to_html,
+} from "@/lib/html_text";
 import { trim_end_index } from "@/lib/linear_trim";
 import { bounded_mime_boundary } from "@/lib/mime_boundary";
 
@@ -53,16 +57,18 @@ export function decode_text_part(
   return unflow_format_flowed(decoded, { delsp: is_delsp(content_type) });
 }
 
+const SOFT_LINE_BREAK = /=[ \t]*(?:\r?\n|$)/g;
+
 export function decode_quoted_printable(input: string): string {
   return input
-    .replace(/=\r?\n/g, "")
+    .replace(SOFT_LINE_BREAK, "")
     .replace(/=([0-9A-Fa-f]{2})/g, (_, hex) =>
       String.fromCharCode(parseInt(hex, 16)),
     );
 }
 
 function decode_quoted_printable_bytes(input: string): Uint8Array {
-  const stripped = input.replace(/=\r?\n/g, "");
+  const stripped = input.replace(SOFT_LINE_BREAK, "");
   const bytes: number[] = [];
 
   for (let i = 0; i < stripped.length; i++) {
@@ -470,8 +476,8 @@ interface AttachmentBudget {
   count: number;
 }
 
-function strip_part_terminator(part_body: string): string {
-  return part_body.replace(/\r?\n$/, "");
+function new_attachment_budget(): AttachmentBudget {
+  return { remaining: MAX_IMPORT_ATTACHMENTS_TOTAL_BYTES, count: 0 };
 }
 
 export function decode_part_bytes(
@@ -488,7 +494,7 @@ export function decode_part_bytes(
     return decode_quoted_printable_bytes(part_body);
   }
 
-  return binary_string_to_bytes(strip_part_terminator(part_body));
+  return binary_string_to_bytes(part_body);
 }
 
 function header_param(header: string, name: string): string | null {
@@ -605,14 +611,14 @@ function default_attachment_filename(mime_type: string): string {
   return "attachment";
 }
 
-function build_attachment(
+export function build_attachment(
   part_headers: Record<string, string>,
   content_type: string,
   disposition: string,
   part_body: string,
   encoding: string | undefined,
   options: MultipartOptions,
-  budget: AttachmentBudget,
+  budget: AttachmentBudget = new_attachment_budget(),
 ): ParsedAttachment {
   const mime_type = content_type.split(";")[0].trim().toLowerCase();
   const filename =
@@ -661,10 +667,6 @@ function is_body_part(disposition: string): boolean {
   return !/attachment/i.test(disposition) && !/filename/i.test(disposition);
 }
 
-function is_body_text_type(mime_type: string): boolean {
-  return mime_type === "text/plain" || mime_type === "text/html";
-}
-
 const ALTERNATIVE_BODY_TYPES = new Set([
   "text/x-amp-html",
   "text/watch-html",
@@ -690,33 +692,66 @@ export function may_carry_attachments(
   return mime_type !== "multipart/alternative";
 }
 
+interface MessageBody {
+  html: string | null;
+  text: string | null;
+}
+
+function first_bodies(bodies: MessageBody[]): MessageBody {
+  return {
+    html: bodies.find(({ html }) => html)?.html ?? null,
+    text: bodies.find(({ text }) => text)?.text ?? null,
+  };
+}
+
+function join_bodies(bodies: MessageBody[]): MessageBody {
+  const filled = bodies.filter(({ html, text }) => (html || text)?.trim());
+
+  if (filled.length < 2) {
+    return filled[0] ?? bodies[0] ?? { html: null, text: null };
+  }
+
+  return {
+    html: filled.some(({ html }) => html)
+      ? filled
+          .map(({ html, text }) => html || plain_text_to_html(text ?? ""))
+          .join("<br>")
+      : null,
+    text: filled.some(({ text }) => text)
+      ? filled
+          .map(
+            ({ html, text }) => text || html_to_readable_plain_text(html ?? ""),
+          )
+          .join("\r\n")
+      : null,
+  };
+}
+
+function split_multipart_body(body: string, boundary: string): string[] {
+  const delimiter = `(?:^|\\r?\\n)--${boundary.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`;
+  const line_end = "[ \\t]*(?=\\r?\\n|$)";
+  const [content] = body.split(new RegExp(`${delimiter}--${line_end}`), 1);
+  const parts = content.split(new RegExp(`${delimiter}${line_end}`));
+
+  return parts.length > 1 ? parts.slice(1) : parts;
+}
+
 export function parse_multipart(
   body: string,
   boundary: string,
   options: MultipartOptions = {},
-  budget: AttachmentBudget = {
-    remaining: MAX_IMPORT_ATTACHMENTS_TOTAL_BYTES,
-    count: 0,
-  },
+  budget: AttachmentBudget = new_attachment_budget(),
   container_type = "multipart/mixed",
   first_part_is_body = true,
-): {
-  html: string | null;
-  text: string | null;
-  attachments: ParsedAttachment[];
-} {
-  const escaped_boundary = boundary.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const parts = body.split(new RegExp(`--${escaped_boundary}`));
-  let html: string | null = null;
-  let text: string | null = null;
+): MessageBody & { attachments: ParsedAttachment[] } {
+  const bodies: MessageBody[] = [];
   const attachments: ParsedAttachment[] = [];
   const is_alternative = /^\s*multipart\/alternative\b/i.test(container_type);
+  const is_related = /^\s*multipart\/related\b/i.test(container_type);
   let part_count = 0;
 
-  for (const part of parts.length > 1 ? parts.slice(1) : parts) {
-    const trimmed = part.trim();
-
-    if (trimmed === "" || trimmed === "--") continue;
+  for (const part of split_multipart_body(body, boundary)) {
+    if (part.trim() === "") continue;
 
     const may_be_body =
       is_alternative || (first_part_is_body && part_count === 0);
@@ -737,8 +772,8 @@ export function parse_multipart(
 
     const is_named_body =
       may_be_body &&
-      ((mime_type === "text/html" && !html) ||
-        (mime_type === "text/plain" && !text));
+      ((mime_type === "text/html" && !bodies.some(({ html }) => html)) ||
+        (mime_type === "text/plain" && !bodies.some(({ text }) => text)));
 
     if (!is_body_part(disposition) || (has_name && !is_named_body)) {
       attachments.push(
@@ -765,16 +800,20 @@ export function parse_multipart(
           may_be_body,
         );
 
-        if (!html && nested.html) html = nested.html;
-        if (!text && nested.text) text = nested.text;
+        bodies.push(nested);
         attachments.push(...nested.attachments);
       }
-    } else if (mime_type === "text/html" && !html) {
-      html = decode_body(part_body, encoding, extract_charset(content_type));
-    } else if (mime_type === "text/plain" && !text) {
-      text = decode_text_part(part_body, encoding, content_type);
+    } else if (mime_type === "text/html") {
+      bodies.push({
+        html: decode_body(part_body, encoding, extract_charset(content_type)),
+        text: null,
+      });
+    } else if (mime_type === "text/plain") {
+      bodies.push({
+        html: null,
+        text: decode_text_part(part_body, encoding, content_type),
+      });
     } else if (
-      !is_body_text_type(mime_type) &&
       !ALTERNATIVE_BODY_TYPES.has(mime_type) &&
       part_body.trim().length > 0
     ) {
@@ -791,6 +830,9 @@ export function parse_multipart(
       );
     }
   }
+
+  const { html, text } =
+    is_alternative || is_related ? first_bodies(bodies) : join_bodies(bodies);
 
   return { html, text, attachments };
 }
