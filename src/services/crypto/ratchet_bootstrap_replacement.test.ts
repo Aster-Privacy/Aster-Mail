@@ -2136,7 +2136,7 @@ describe("bootstrap message for an established session", () => {
     );
 
     for (const data of sent) {
-      expect(data.ephemeral_key).toBe("");
+      expect(data).not.toHaveProperty("ephemeral_key");
       expect(data.pq_ciphertext).toBeUndefined();
       expect(data.x3dh_v).toBeUndefined();
       expect(data.recovery).toBeUndefined();

@@ -43,6 +43,13 @@ export interface BootstrapData {
   recipient_pq_signed?: boolean;
 }
 
+export interface ReplyBinding {
+  own_identity_key: string;
+  peer_identity_key: string;
+  x3dh_version: number;
+  pq_used: boolean;
+}
+
 export interface RatchetState {
   dh_keypair: {
     public_key: string;
@@ -71,6 +78,7 @@ export interface RatchetState {
   account_unbound?: boolean;
   unconfirmed_start?: boolean;
   session_binding?: string;
+  reply_binding?: ReplyBinding;
 }
 
 export interface SerializedState {

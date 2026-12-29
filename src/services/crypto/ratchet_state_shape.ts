@@ -59,6 +59,7 @@ export function clone_state(state: RatchetState): RatchetState {
     account_unbound: state.account_unbound,
     unconfirmed_start: state.unconfirmed_start,
     session_binding: state.session_binding,
+    reply_binding: state.reply_binding ? { ...state.reply_binding } : undefined,
   };
 }
 
@@ -156,6 +157,16 @@ function is_bootstrap(value: unknown): boolean {
   );
 }
 
+function is_reply_binding(value: unknown): boolean {
+  return (
+    is_record(value) &&
+    is_string(value.own_identity_key) &&
+    is_string(value.peer_identity_key) &&
+    is_finite_number(value.x3dh_version) &&
+    is_boolean(value.pq_used)
+  );
+}
+
 function is_nullable_key(value: unknown, length: number): boolean {
   return value === null || is_sized_key(value, length);
 }
@@ -239,6 +250,7 @@ export function is_valid_serialized_state(
     is_optional(state.peer_answered, is_boolean) &&
     is_optional(state.account_unbound, is_boolean) &&
     is_optional(state.unconfirmed_start, is_boolean) &&
-    is_optional(state.session_binding, is_session_binding)
+    is_optional(state.session_binding, is_session_binding) &&
+    is_optional(state.reply_binding, is_reply_binding)
   );
 }

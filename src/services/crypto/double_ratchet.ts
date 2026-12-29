@@ -21,6 +21,7 @@
 import type {
   BootstrapData,
   RatchetState,
+  ReplyBinding,
   SerializedState,
 } from "./ratchet_state_types";
 
@@ -977,6 +978,15 @@ export class DoubleRatchet {
     if (!this.state.remote_identity_key && bootstrap.recipient_identity_key) {
       this.state.remote_identity_key = bootstrap.recipient_identity_key;
     }
+  }
+
+  get_reply_binding(): ReplyBinding | null {
+    return this.state.reply_binding ?? null;
+  }
+
+  set_reply_binding(reply_binding: ReplyBinding): void {
+    this.state.reply_binding = { ...reply_binding };
+    this.state.dirty_since_sync = true;
   }
 
   is_key_committed(): boolean {

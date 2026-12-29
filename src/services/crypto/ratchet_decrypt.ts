@@ -198,11 +198,18 @@ import {
   compute_signed_prekey_id,
   receive_handshake,
   X3DH_VERSION_ACCOUNT_BOUND,
+  X3DH_VERSION_LEGACY,
   X3DH_VERSION_ONE_TIME_BOUND,
   type HandshakeBinding,
 } from "./x3dh";
 import { fingerprint_from_hex } from "./handshake_keys/bundle_signing";
-import { opened_below_handshake_floor } from "./handshake_version_memory";
+import {
+  is_below_remembered_x3dh,
+  opened_below_handshake_floor,
+  received_session_floor_allows,
+} from "./handshake_version_memory";
+import { session_contradicts_pin } from "./ratchet_owner_pin_reuse";
+import type { ReplyBinding } from "./ratchet_state_types";
 import { note_persistent_downgrade } from "./handshake_keys/downgrade_marker";
 import {
   is_weak_bootstrap_session,
@@ -1359,6 +1366,66 @@ export async function sender_account_binding(
   return responder_binding(initiator, keys);
 }
 
+const reply_candidates = new WeakMap<DoubleRatchet, ReplyBinding>();
+
+async function may_promote_archived(
+  session: SerializedState,
+  our_email: string,
+  sender_email: string,
+  sender_identity_key: string,
+  identity_status: SenderIdentityStatus,
+  vault: EncryptedVault,
+): Promise<boolean> {
+  const { reply_binding, bootstrap, unconfirmed_start } = session.state;
+  const own =
+    reply_binding?.own_identity_key ?? bootstrap?.sender_identity_key ?? "";
+  const peer =
+    reply_binding?.peer_identity_key ?? bootstrap?.recipient_identity_key;
+  const post_quantum = reply_binding
+    ? reply_binding.pq_used
+    : !!bootstrap?.pq_ciphertext;
+
+  if (
+    unconfirmed_start ||
+    !post_quantum ||
+    identity_status !== "verified" ||
+    peer !== sender_identity_key ||
+    !is_current_identity(vault, our_email, own)
+  ) {
+    return false;
+  }
+
+  const pin_id = sender_email.trim().toLowerCase();
+
+  try {
+    return (
+      (await received_session_floor_allows(
+        reply_binding?.x3dh_version ??
+          bootstrap?.x3dh_version ??
+          X3DH_VERSION_LEGACY,
+        pin_id,
+      )) && !(await session_contradicts_pin(pin_id, peer))
+    );
+  } catch {
+    return false;
+  }
+}
+
+function is_newer_or_crossed_start(
+  archived: SerializedState,
+  loaded: SerializedState | null,
+): boolean {
+  if (!loaded) return true;
+  if (archived.state.created_at > loaded.state.created_at) return true;
+
+  return (
+    !!archived.state.bootstrap &&
+    archived.state.chain_key_recv === null &&
+    !loaded.state.bootstrap &&
+    (loaded.state.epoch ?? 0) <= 1
+  );
+}
+
 async function init_receiver_from_bootstrap(
   data: RatchetRecipientData,
   sender_identity_key: string,
@@ -1461,6 +1528,19 @@ async function init_receiver_from_bootstrap(
 
   if (weak_bootstrap) ratchet.mark_weak_bootstrap();
   if (pq_missing) stripped_ratchets.add(ratchet);
+
+  if (
+    pq_input &&
+    !floor_unreadable &&
+    !is_below_remembered_x3dh(data.x3dh_v, floor.x3dh_version)
+  ) {
+    reply_candidates.set(ratchet, {
+      own_identity_key: keys.ratchet_identity_public ?? "",
+      peer_identity_key: sender_identity_key,
+      x3dh_version: data.x3dh_v ?? X3DH_VERSION_LEGACY,
+      pq_used: true,
+    });
+  }
 
   return ratchet;
 }
@@ -1681,6 +1761,7 @@ async function open_ratchet_for_recipient(
   let plaintext: string | null = null;
   let bootstrap_primary = false;
   let bootstrap_retired = false;
+  let bootstrap_from_history = false;
   let bootstrap_prekey: string | undefined;
   const open_bootstrap = (
     candidate: DoubleRatchet,
@@ -1898,8 +1979,26 @@ async function open_ratchet_for_recipient(
 
     if (plaintext !== null && ratchet_origin === "archived") {
       const archived_snapshot = await snapshot_ratchet_state(ratchet!);
+      const turned_ratchet =
+        archived_before!.state.dh_remote_public !==
+          archived_snapshot.state.dh_remote_public &&
+        is_newer_or_crossed_start(archived_before!, loaded_snapshot) &&
+        (await may_promote_archived(
+          archived_snapshot,
+          our_email,
+          sender_email,
+          sender_identity_key,
+          identity_status,
+          vault,
+        ));
 
-      if (archived_session_supersedes(archived_snapshot, loaded_snapshot)) {
+      if (
+        archived_session_supersedes(
+          archived_snapshot,
+          loaded_snapshot,
+          turned_ratchet,
+        )
+      ) {
         const promotion = fresh_write_token();
 
         await archive_ratchet_state(archived_before!, {
@@ -2026,7 +2125,10 @@ async function open_ratchet_for_recipient(
             ),
         );
 
-        if (recovered_open) ratchet_origin = "bootstrap";
+        if (recovered_open) {
+          ratchet_origin = "bootstrap";
+          bootstrap_from_history = true;
+        }
       }
     }
 
@@ -2266,6 +2368,26 @@ async function open_ratchet_for_recipient(
 
   if (ratchet_origin === "bootstrap" && retired_key) {
     ratchet.mark_unconfirmed_start();
+  }
+
+  const reply_candidate = reply_candidates.get(ratchet);
+
+  if (
+    reply_candidate &&
+    ratchet_origin === "bootstrap" &&
+    !retired_opening &&
+    !retired_key &&
+    !bootstrap_from_history &&
+    bootstrap_seen.claim === "first" &&
+    identity_status === "verified" &&
+    standing_confirms(key_standing ?? null) &&
+    !is_below_receive_floor(loaded_snapshot, message.header) &&
+    (await is_owner_pin_satisfied(
+      sender_email,
+      reply_candidate.peer_identity_key,
+    ))
+  ) {
+    ratchet.set_reply_binding(reply_candidate);
   }
 
   bind_session_owner(ratchet, owner);

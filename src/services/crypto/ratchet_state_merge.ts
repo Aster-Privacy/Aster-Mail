@@ -107,6 +107,27 @@ function is_same_session(a: RatchetState, b: RatchetState): boolean {
   return created !== 0 && created === created_at_or_zero(b);
 }
 
+function carried_reply_binding(
+  winner: RatchetState,
+  loser: RatchetState,
+): RatchetState["reply_binding"] {
+  const left = winner.reply_binding;
+  const right = loser.reply_binding;
+
+  if (!is_same_session(winner, loser)) return left;
+  if (!left || !right) return undefined;
+  if ((winner.session_binding ?? "") !== (loser.session_binding ?? "")) {
+    return undefined;
+  }
+
+  return left.own_identity_key === right.own_identity_key &&
+    left.peer_identity_key === right.peer_identity_key &&
+    left.x3dh_version === right.x3dh_version &&
+    left.pq_used === right.pq_used
+    ? { ...left }
+    : undefined;
+}
+
 function sole_confirmed(a: RatchetState, b: RatchetState): RatchetState | null {
   if (!a.unconfirmed_start === !b.unconfirmed_start) return null;
   if (is_same_session(a, b)) return null;
@@ -205,11 +226,14 @@ function pick_newer_epoch(
     return local.updated_at > remote.updated_at ? local : remote;
   }
 
-  return root_key_digest(local) > root_key_digest(remote) ? local : remote;
+  return tie_digest(local) > tie_digest(remote) ? local : remote;
 }
 
-function root_key_digest(state: RatchetState): string {
-  return bytesToHex(sha256(new TextEncoder().encode(state.root_key ?? "")));
+function tie_digest(state: RatchetState): string {
+  const digest = (value: string) =>
+    bytesToHex(sha256(new TextEncoder().encode(value)));
+
+  return `${digest(state.root_key ?? "")}${digest(state.dh_keypair.public_key)}`;
 }
 
 function created_at_or_zero(state: RatchetState): number {
@@ -235,19 +259,13 @@ function pick_winner(
     return local;
   }
 
-  const local_epoch = local.epoch ?? 0;
-  const remote_epoch = remote.epoch ?? 0;
-
-  if (remote_epoch !== local_epoch) {
-    return remote_epoch > local_epoch ? remote : local;
-  }
-
-  return remote.updated_at > local.updated_at ? remote : local;
+  return pick_newer_epoch(local, remote);
 }
 
 export function archived_session_supersedes(
   archived: SerializedState,
   loaded: SerializedState | null,
+  turned_ratchet = false,
 ): boolean {
   if (!loaded) return true;
 
@@ -255,7 +273,7 @@ export function archived_session_supersedes(
 
   if (confirmed) return confirmed === archived.state;
 
-  return created_at_or_zero(archived.state) > created_at_or_zero(loaded.state);
+  return turned_ratchet;
 }
 
 export function server_replacement_supersedes(
@@ -424,6 +442,7 @@ export function merge_ratchet_states(
           local.state,
           remote.state,
         ),
+        reply_binding: carried_reply_binding(winner, loser),
         skipped_message_keys:
           same_sender && !keep_local_skipped
             ? merged_skipped
@@ -473,6 +492,7 @@ export function merge_ratchet_states(
       key_committed:
         local.state.key_committed || remote.state.key_committed || undefined,
       session_binding: same_session_binding(local.state, remote.state),
+      reply_binding: carried_reply_binding(local.state, remote.state),
       weak_bootstrap: local.state.weak_bootstrap || remote.state.weak_bootstrap,
       peer_answered:
         local.state.peer_answered || remote.state.peer_answered || undefined,

@@ -243,6 +243,30 @@ export async function reused_session_below_floor(
   );
 }
 
+export async function received_session_floor_allows(
+  x3dh_version: number,
+  peer: string,
+  advertised?: PrekeyBundle | null,
+): Promise<boolean> {
+  const floor = await read_peer_downgrade_floor(peer).catch(() => null);
+
+  if (!floor || floor === "unreadable") return false;
+
+  if (
+    x3dh_version < X3DH_VERSION_ACCOUNT_BOUND &&
+    (floor.x3dh_version >= X3DH_VERSION_ACCOUNT_BOUND ||
+      Object.keys(floor.bound_at).length > 0)
+  ) {
+    return false;
+  }
+
+  return !(await reused_session_below_floor(
+    { x3dh_version },
+    peer,
+    advertised,
+  ));
+}
+
 export async function account_binding_stripped(
   peer: string,
   bundle: PrekeyBundle,

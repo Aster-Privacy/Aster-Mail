@@ -447,6 +447,14 @@ async function on_device<T>(device: Device, run: () => Promise<T>): Promise<T> {
   }
 }
 
+function drop_reply_binding(device: Device): void {
+  for (const value of device.store.values()) {
+    const stored = value as { state?: Record<string, unknown> };
+
+    if (stored?.state) delete stored.state.reply_binding;
+  }
+}
+
 function reload_page(): void {
   reset_ratchet_sync_memory();
   forget_held_sync_floors();
@@ -546,6 +554,7 @@ describe("replying to a person who wrote first", () => {
 
     reload_page();
     expect(await open(replier_device, writer, first.envelope)).toBe("first");
+    drop_reply_binding(replier_device);
     expect(
       [...h.server.keys()].filter((key) => key.startsWith(replier.user_id)),
     ).toHaveLength(1);

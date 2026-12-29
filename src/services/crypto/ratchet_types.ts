@@ -21,7 +21,7 @@
 import { type RecoveryLaneData } from "./ratchet_recovery_lane";
 
 export interface RatchetRecipientData {
-  ephemeral_key: string;
+  ephemeral_key?: string;
   header: {
     dh_public: string;
     previous_chain_length: number;
