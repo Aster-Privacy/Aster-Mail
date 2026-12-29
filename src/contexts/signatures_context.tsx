@@ -45,6 +45,7 @@ interface SignaturesContextType {
   signatures: DecryptedSignature[];
   default_signature: DecryptedSignature | null;
   is_loading: boolean;
+  supports_address_lists: boolean;
   reload_signatures: () => Promise<void>;
   get_signature_by_id: (id: string) => DecryptedSignature | undefined;
   get_formatted_signature: (signature: DecryptedSignature | null) => string;
@@ -67,6 +68,7 @@ export function SignaturesProvider({ children }: SignaturesProviderProps) {
   const [default_signature, set_default_signature] =
     useState<DecryptedSignature | null>(null);
   const [is_loading, set_is_loading] = useState(true);
+  const [supports_address_lists, set_supports_address_lists] = useState(false);
   const load_generation_ref = useRef(0);
   const warned_signatures_ref = useRef(new Set<string>());
   const { t } = use_i18n();
@@ -80,6 +82,7 @@ export function SignaturesProvider({ children }: SignaturesProviderProps) {
     if (!vault || !is_authenticated || is_completing_registration) {
       set_signatures([]);
       set_default_signature(null);
+      set_supports_address_lists(false);
       set_is_loading(false);
 
       return;
@@ -108,6 +111,9 @@ export function SignaturesProvider({ children }: SignaturesProviderProps) {
 
           if (list_response.data) {
             set_signatures(list_response.data.signatures);
+            set_supports_address_lists(
+              list_response.data.supports_address_lists,
+            );
           }
         }
 
@@ -115,9 +121,7 @@ export function SignaturesProvider({ children }: SignaturesProviderProps) {
           default_loaded = true;
           const loaded_default = default_response.data ?? null;
 
-          set_default_signature(
-            loaded_default && !loaded_default.alias_id ? loaded_default : null,
-          );
+          set_default_signature(loaded_default);
         }
       } catch {
         if (this_generation !== load_generation_ref.current) return;
@@ -187,6 +191,7 @@ export function SignaturesProvider({ children }: SignaturesProviderProps) {
       signatures,
       default_signature,
       is_loading,
+      supports_address_lists,
       reload_signatures: load_signatures,
       get_signature_by_id,
       get_formatted_signature,
@@ -196,6 +201,7 @@ export function SignaturesProvider({ children }: SignaturesProviderProps) {
       signatures,
       default_signature,
       is_loading,
+      supports_address_lists,
       load_signatures,
       get_signature_by_id,
       get_formatted_signature,
@@ -208,6 +214,10 @@ export function SignaturesProvider({ children }: SignaturesProviderProps) {
       {children}
     </SignaturesContext.Provider>
   );
+}
+
+export function use_optional_signatures(): SignaturesContextType | null {
+  return useContext(SignaturesContext) ?? null;
 }
 
 export function use_signatures(): SignaturesContextType {
