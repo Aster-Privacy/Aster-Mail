@@ -524,7 +524,11 @@ describe("forwarding a message with images pasted into the body", () => {
       mocks.save_failed.mockResolvedValue({ saved: true, draft: null });
     });
 
-    afterEach(() => set_draft_options_prompt_handler(null));
+    afterEach(() => {
+      origin.is_flagged = false;
+      set_draft_options_prompt_handler(null);
+      set_draft_origin_prompt_handler(null);
+    });
 
     it("holds the forward until the person confirms", async () => {
       mocks.extra_rows = [unread_row];
@@ -588,6 +592,7 @@ describe("forwarding a message with images pasted into the body", () => {
         origin.is_flagged = true;
         set_draft_origin_prompt_handler(origin_prompt);
         mocks.schedule.mockResolvedValue({ data: { id: "scheduled_1" } });
+        if (is_scheduled) mocks.list_response = { data: { attachments: [] } };
         await open_with_recipient();
         if (is_scheduled) {
           await act(async () =>
@@ -603,8 +608,6 @@ describe("forwarding a message with images pasted into the body", () => {
         await press();
 
         expect(sent).toHaveBeenCalledTimes(1);
-        origin.is_flagged = false;
-        set_draft_origin_prompt_handler(null);
       },
     );
 
