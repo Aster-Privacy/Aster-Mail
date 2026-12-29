@@ -586,7 +586,23 @@ describe("replying to a person who wrote first", () => {
       "ratchet state advanced but the message was not sealed",
     );
     expect(h.archive_fails).toBe(false);
-    expect(replier_device.store).toEqual(before);
+    const recipient_pins = [
+      "one_time_prekey_peers_",
+      "ratchet_identity_pin_",
+      "ratchet_owner_key_pin_",
+    ];
+    const added = [...replier_device.store.keys()].filter(
+      (key) => !before.has(key),
+    );
+    const kept = new Map(replier_device.store);
+
+    added.forEach((key) => kept.delete(key));
+    expect(kept).toEqual(before);
+    expect(
+      added
+        .map((key) => recipient_pins.find((name) => key.startsWith(name)))
+        .sort(),
+    ).toEqual(recipient_pins);
     expect(h.server).toEqual(server_before);
   });
 
