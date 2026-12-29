@@ -11607,6 +11607,8 @@ export interface ErrorTranslations {
   recipient_handshake_weaker: string;
   recipient_key_unreadable: string;
   sent_copy_keys_missing: string;
+  sent_copy_files_pending: string;
+  sent_copy_files_failed: string;
   recipient_lane_key_refused: string;
   conversation_state_unconfirmed: string;
   conversation_state_storage_failed: string;

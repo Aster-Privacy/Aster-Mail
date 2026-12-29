@@ -89,6 +89,7 @@ import { CreateTagModalHost } from "@/components/tags/create_tag_modal_host";
 import { PendingDeletionDialog } from "@/components/common/pending_deletion_dialog";
 import { PasskeyWindowHost } from "@/components/common/passkey_window_host";
 import { SendingLimitedHost } from "@/components/common/sending_limited_host";
+import { SentCopyUploadHost } from "@/components/common/sent_copy_upload_host";
 import {
   SuspendedPage,
   SuspensionStatusWatcher,
@@ -1006,6 +1007,7 @@ function MobileApp() {
         <SuspensionStatusWatcher />
         <PendingDeletionDialog />
         <SendingLimitedHost />
+        <SentCopyUploadHost />
         <PasskeyWindowHost />
         <Family2faDialog />
         <SimpleToast position="top" />

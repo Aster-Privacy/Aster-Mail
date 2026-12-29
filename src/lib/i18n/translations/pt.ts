@@ -13544,6 +13544,10 @@ export const pt = {
       "Este dispositivo não confirmou a chave de encriptação de um destinatário, pelo que a mensagem não foi enviada. Para a enviar, tente novamente, compare a impressão digital com essa pessoa por outro meio e depois escolha Confiar na chave.",
     recipient_handshake_weaker:
       "As chaves de encriptação de um destinatário oferecem agora menos proteção do que antes, por isso a mensagem não foi enviada. Peça a essa pessoa para abrir o Aster ou atualizar a app e tente novamente.",
+    sent_copy_files_pending:
+      "A sua mensagem foi enviada, mas os anexos ainda não estão em Enviados. Volte a abrir o Aster Mail mais tarde para terminar de os guardar.",
+    sent_copy_files_failed:
+      "A sua mensagem foi enviada, mas não foi possível guardar os anexos em Enviados.",
     sent_copy_keys_missing:
       "A sua conta não tem chaves de encriptação publicadas, por isso a cópia desta mensagem em Enviados pode não abrir nos seus outros dispositivos.",
     recipient_lane_key_refused:

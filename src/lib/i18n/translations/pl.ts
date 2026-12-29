@@ -13655,6 +13655,10 @@ export const pl = {
       "To urządzenie nie potwierdziło klucza szyfrowania odbiorcy, więc wiadomość nie została wysłana. Aby ją wysłać, spróbuj ponownie, porównaj odcisk klucza z tą osobą w inny sposób, a następnie wybierz Zaufaj kluczowi.",
     recipient_handshake_weaker:
       "Klucze szyfrowania odbiorcy zapewniają teraz słabszą ochronę niż wcześniej, więc wiadomość nie została wysłana. Poproś tę osobę o otwarcie Aster lub aktualizację aplikacji, a następnie spróbuj ponownie.",
+    sent_copy_files_pending:
+      "Wiadomość została wysłana, ale jej załączników nie ma jeszcze w folderze Wysłane. Otwórz ponownie Aster Mail później, aby dokończyć zapisywanie.",
+    sent_copy_files_failed:
+      "Wiadomość została wysłana, ale nie udało się zapisać jej załączników w folderze Wysłane.",
     sent_copy_keys_missing:
       "Twoje konto nie ma opublikowanych kluczy szyfrowania, więc kopia tej wiadomości w folderze Wysłane może nie otworzyć się na innych urządzeniach.",
     recipient_lane_key_refused:

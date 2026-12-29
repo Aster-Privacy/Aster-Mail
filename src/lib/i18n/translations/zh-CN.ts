@@ -11867,6 +11867,10 @@ export const zh_CN = {
       "此设备尚未确认收件人的加密密钥，因此邮件未发送。要发送邮件，请重试，通过其他方式与对方核对指纹，然后选择“信任密钥”。",
     recipient_handshake_weaker:
       "某位收件人的加密密钥现在提供的保护比以前弱，因此未发送邮件。请对方打开 Aster 或更新应用，然后重试。",
+    sent_copy_files_pending:
+      "邮件已发送，但附件尚未出现在“已发送”中。请稍后重新打开 Aster Mail 以完成保存。",
+    sent_copy_files_failed:
+      "邮件已发送，但无法将附件保存到“已发送”。",
     sent_copy_keys_missing:
       "你的账户没有已发布的加密密钥，因此“已发送”中此邮件的副本可能无法在你的其他设备上打开。",
     recipient_lane_key_refused:

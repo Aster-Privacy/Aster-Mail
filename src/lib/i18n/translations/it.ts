@@ -13451,6 +13451,10 @@ export const it = {
       "Questo dispositivo non ha confermato la chiave di crittografia di un destinatario, quindi il messaggio non è stato inviato. Per inviarlo, riprova, confronta l'impronta con questa persona in un altro modo e poi scegli Considera attendibile la chiave.",
     recipient_handshake_weaker:
       "Le chiavi di crittografia di un destinatario ora offrono meno protezione di prima, quindi il messaggio non è stato inviato. Chiedi a questa persona di aprire Aster o di aggiornare la sua app, poi riprova.",
+    sent_copy_files_pending:
+      "Il messaggio è stato inviato, ma gli allegati non sono ancora in Inviati. Riapri Aster Mail più tardi per completare il salvataggio.",
+    sent_copy_files_failed:
+      "Il messaggio è stato inviato, ma non è stato possibile salvare gli allegati in Inviati.",
     sent_copy_keys_missing:
       "Il tuo account non ha chiavi di crittografia pubblicate, quindi la copia di questo messaggio in Inviati potrebbe non aprirsi sugli altri dispositivi.",
     recipient_lane_key_refused:

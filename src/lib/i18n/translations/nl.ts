@@ -13434,6 +13434,10 @@ export const nl = {
       "Dit apparaat heeft de versleutelingssleutel van een ontvanger niet bevestigd, dus het bericht is niet verzonden. Als je het wilt verzenden, probeer je het opnieuw, vergelijk je de vingerafdruk op een andere manier met deze persoon en kies je daarna Sleutel vertrouwen.",
     recipient_handshake_weaker:
       "De versleutelingssleutels van een ontvanger bieden nu minder bescherming dan eerst, dus het bericht is niet verstuurd. Vraag de ontvanger Aster te openen of de app bij te werken en probeer het daarna opnieuw.",
+    sent_copy_files_pending:
+      "Je bericht is verzonden, maar de bijlagen staan nog niet in Verzonden. Open Aster Mail later opnieuw om het opslaan te voltooien.",
+    sent_copy_files_failed:
+      "Je bericht is verzonden, maar de bijlagen konden niet in Verzonden worden opgeslagen.",
     sent_copy_keys_missing:
       "Je account heeft geen gepubliceerde versleutelingssleutels, dus de kopie van dit bericht in Verzonden opent mogelijk niet op je andere apparaten.",
     recipient_lane_key_refused:

@@ -13438,6 +13438,10 @@ export const es = {
       "Este dispositivo no ha confirmado la clave de cifrado de un destinatario, así que el mensaje no se envió. Para enviarlo, inténtalo de nuevo, compara la huella con esa persona por otro medio y luego elige Confiar en la clave.",
     recipient_handshake_weaker:
       "Las claves de cifrado de un destinatario ahora ofrecen menos protección que antes, así que el mensaje no se envió. Pide a esa persona que abra Aster o actualice su app y vuelve a intentarlo.",
+    sent_copy_files_pending:
+      "Tu mensaje se envió, pero los archivos adjuntos aún no están en Enviados. Vuelve a abrir Aster Mail más tarde para terminar de guardarlos.",
+    sent_copy_files_failed:
+      "Tu mensaje se envió, pero no se pudieron guardar los archivos adjuntos en Enviados.",
     sent_copy_keys_missing:
       "Tu cuenta no tiene claves de cifrado publicadas, por lo que es posible que la copia de este mensaje en Enviados no se abra en tus otros dispositivos.",
     recipient_lane_key_refused:

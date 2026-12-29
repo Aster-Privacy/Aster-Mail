@@ -13574,6 +13574,10 @@ export const fr = {
       "Cet appareil n'a pas confirmé la clé de chiffrement d'un destinataire, le message n'a donc pas été envoyé. Pour l'envoyer, réessayez, comparez l'empreinte avec cette personne par un autre moyen, puis choisissez Faire confiance à la clé.",
     recipient_handshake_weaker:
       "Les clés de chiffrement d'un destinataire offrent désormais moins de protection qu'avant, le message n'a donc pas été envoyé. Demandez à cette personne d'ouvrir Aster ou de mettre à jour son app, puis réessayez.",
+    sent_copy_files_pending:
+      "Votre message a été envoyé, mais ses pièces jointes ne sont pas encore dans Envoyés. Rouvrez Aster Mail plus tard pour terminer leur enregistrement.",
+    sent_copy_files_failed:
+      "Votre message a été envoyé, mais ses pièces jointes n'ont pas pu être enregistrées dans Envoyés.",
     sent_copy_keys_missing:
       "Votre compte n'a pas de clés de chiffrement publiées. La copie de ce message dans Envoyés risque donc de ne pas s'ouvrir sur vos autres appareils.",
     recipient_lane_key_refused:

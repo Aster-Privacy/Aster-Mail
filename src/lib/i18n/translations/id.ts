@@ -8817,6 +8817,10 @@ export const id: Translations = {
     note_too_large: "Catatan ini terlalu panjang. Persingkat, lalu coba lagi.",
     number_out_of_range: "Masukkan bilangan bulat dari {{min}} hingga {{max}}.",
     invalid_date: "Masukkan tanggal yang valid.",
+    sent_copy_files_pending:
+      "Pesan Anda sudah terkirim, tetapi lampirannya belum ada di Terkirim. Buka lagi Aster Mail nanti untuk menyelesaikan penyimpanannya.",
+    sent_copy_files_failed:
+      "Pesan Anda sudah terkirim, tetapi lampirannya tidak dapat disimpan di Terkirim.",
     sent_copy_keys_missing:
       "Akun Anda tidak memiliki kunci enkripsi yang dipublikasikan, sehingga salinan pesan ini di folder Terkirim mungkin tidak dapat dibuka di perangkat Anda yang lain.",
     recipient_lane_key_refused:
