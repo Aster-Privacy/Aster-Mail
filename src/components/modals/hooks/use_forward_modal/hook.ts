@@ -144,10 +144,18 @@ import { list_attachments } from "@/services/api/attachments";
 import {
   decrypt_attachment_meta,
   decrypt_attachment_data,
+  type AttachmentMeta,
 } from "@/services/crypto/attachment_crypto";
 import { prepare_external_account_send } from "@/components/compose/external_account_send_content";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
-import { list_original_attachment_names } from "@/services/original_attachment_names";
+import {
+  get_decrypted_mime_attachments,
+  mime_attachment_bytes,
+} from "@/services/decrypted_mime_attachments";
+import {
+  is_opened_pgp_wrapper,
+  list_forwarded_attachment_names,
+} from "@/services/original_attachment_names";
 import {
   get_forward_mail_id,
   get_forward_from_candidates,
@@ -755,7 +763,7 @@ export function use_forward_modal({
       set_attachments((prev) =>
         prev.filter((attachment) => !original_ids.has(attachment.id)),
       );
-      list_original_attachment_names(mail_id).then((names) => {
+      list_forwarded_attachment_names(mail_id).then((names) => {
         if (!cancelled) set_withheld_attachment_names(names);
       });
 
@@ -773,28 +781,33 @@ export function use_forward_modal({
 
     const load_original_attachments = async () => {
       try {
-        const response = await list_attachments(mail_id);
+        const decrypted_parts = get_decrypted_mime_attachments(mail_id);
+        const response =
+          decrypted_parts.length > 0 ? null : await list_attachments(mail_id);
+        const original_attachments = response
+          ? listed_attachment_rows(response.data?.attachments ?? [], mail_id)
+          : decrypted_parts;
 
-        if (cancelled || !response.data?.attachments?.length) {
+        if (cancelled || original_attachments.length === 0) {
           if (!cancelled) {
-            if (response.error) report_unknown_files();
+            if (response?.error) report_unknown_files();
             set_is_loading_attachments(false);
           }
 
           return;
         }
 
-        const loaded: Attachment[] = [];
+        let loaded: Attachment[] = [];
         const missing_names: string[] = [];
         let total_size = 0;
         let dropped = 0;
         let locked = 0;
-        let embedded = 0;
-
-        const original_attachments = listed_attachment_rows(
-          response.data.attachments,
-          mail_id,
-        );
+        let left_out = 0;
+        const added_files = () =>
+          attachments_ref.current.filter(
+            (attachment) =>
+              !original_attachment_ids_ref.current.has(attachment.id),
+          );
 
         for (let index = 0; index < original_attachments.length; index++) {
           const att = original_attachments[index];
@@ -804,34 +817,75 @@ export function use_forward_modal({
           let filename = "";
 
           try {
-            const meta = await decrypt_attachment_meta(
-              att.encrypted_meta,
-              att.meta_nonce,
-              att.mail_item_id,
-              att.seq_num,
-            );
+            let meta: Pick<
+              AttachmentMeta,
+              "filename" | "content_type" | "content_id"
+            >;
+            let decrypted_data: ArrayBuffer;
 
-            filename = meta.filename;
+            if ("filename" in att) {
+              meta = att;
+              filename = att.filename;
+              decrypted_data = mime_attachment_bytes(att);
+            } else {
+              const row_meta = await decrypt_attachment_meta(
+                att.encrypted_meta,
+                att.meta_nonce,
+                att.mail_item_id,
+                att.seq_num,
+              );
 
-            const decrypted_data = await decrypt_attachment_data(
-              att.encrypted_data,
-              att.data_nonce,
-              meta.session_key,
-              att.mail_item_id,
-              att.seq_num,
-              meta.data_version,
-            );
+              meta = row_meta;
+              filename = row_meta.filename;
+              decrypted_data = await decrypt_attachment_data(
+                att.encrypted_data,
+                att.data_nonce,
+                row_meta.session_key,
+                att.mail_item_id,
+                att.seq_num,
+                row_meta.data_version,
+              );
+            }
+
             const quoted_html = is_plain_text_ref.current
               ? ""
               : build_forward_content_ref.current();
 
-            if (is_embedded_in_body(meta, decrypted_data, quoted_html)) {
-              embedded += 1;
+            if (
+              (!("filename" in att) &&
+                is_opened_pgp_wrapper(mail_id, meta, decrypted_data)) ||
+              is_embedded_in_body(meta, decrypted_data, quoted_html)
+            ) {
+              left_out += 1;
+              continue;
+            }
+
+            const original: Attachment = {
+              id: generate_attachment_id(),
+              name: meta.filename,
+              size: format_bytes(decrypted_data.byteLength),
+              size_bytes: decrypted_data.byteLength,
+              mime_type: meta.content_type,
+              data: decrypted_data,
+              content_id: meta.content_id,
+            };
+
+            if (
+              "filename" in att &&
+              original.size_bytes > get_max_attachment_size()
+            ) {
+              dropped += 1;
+              if (filename) missing_names.push(filename);
               continue;
             }
 
             if (
-              total_size + decrypted_data.byteLength >
+              added_files().reduce(
+                (total, file) => total + file.size_bytes,
+                0,
+              ) +
+                total_size +
+                original.size_bytes >
               get_max_total_attachments_size()
             ) {
               dropped += original_attachments.length - index;
@@ -840,17 +894,8 @@ export function use_forward_modal({
               break;
             }
 
-            total_size += decrypted_data.byteLength;
-
-            loaded.push({
-              id: generate_attachment_id(),
-              name: meta.filename,
-              size: format_bytes(decrypted_data.byteLength),
-              size_bytes: decrypted_data.byteLength,
-              mime_type: meta.content_type,
-              data: decrypted_data,
-              content_id: meta.content_id,
-            });
+            total_size += original.size_bytes;
+            loaded.push(original);
           } catch {
             dropped += 1;
             locked += 1;
@@ -859,7 +904,24 @@ export function use_forward_modal({
         }
 
         if (!cancelled) {
-          if (loaded.length > 0 || embedded > 0) {
+          const added_count = added_files().length;
+
+          if (loaded.length + added_count > MAX_ATTACHMENTS_PER_SEND) {
+            const { embedded_attachment_ids } =
+              apply_inline_image_substitutions(
+                build_forward_content_ref.current(),
+                loaded,
+              );
+            const overflow = loaded
+              .filter((file) => !embedded_attachment_ids.has(file.id))
+              .slice(Math.max(0, MAX_ATTACHMENTS_PER_SEND - added_count));
+
+            loaded = loaded.filter((file) => !overflow.includes(file));
+            dropped += overflow.length;
+            missing_names.push(...overflow.map((file) => file.name));
+          }
+
+          if (loaded.length > 0 || left_out > 0) {
             original_has_attachments_ref.current = true;
           }
 
@@ -1240,6 +1302,21 @@ export function use_forward_modal({
       return;
     }
 
+    const { content: send_content, embedded_attachment_ids } =
+      apply_inline_image_substitutions(
+        get_forward_content(),
+        attachments_ref.current,
+      );
+
+    if (
+      attachments_ref.current.length - embedded_attachment_ids.size >
+      MAX_ATTACHMENTS_PER_SEND
+    ) {
+      set_error_message(describe_too_many_attachments(t));
+
+      return;
+    }
+
     is_sending_ref.current = true;
     send_lock_started_at_ref.current = Date.now();
     set_error_message(null);
@@ -1259,12 +1336,6 @@ export function use_forward_modal({
         },
       );
     }
-
-    const { content: send_content, embedded_attachment_ids } =
-      apply_inline_image_substitutions(
-        get_forward_content(),
-        attachments_ref.current,
-      );
 
     if (selected_sender?.type === "external" && selected_sender.address_hash) {
       const subject = forward_subject_for(
