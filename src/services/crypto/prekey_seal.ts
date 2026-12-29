@@ -86,7 +86,7 @@ function prekey_seal_aad(kind: PrekeySealKind, key_id: number): Uint8Array {
   return encoder.encode(`${PREKEY_SEAL_LABEL}:${kind}:${key_id}`);
 }
 
-function read_prekey_seal_key(
+export function read_prekey_seal_key(
   vault: EncryptedVault | null | undefined,
 ): Uint8Array | null {
   const encoded = vault?.prekey_seal_key;

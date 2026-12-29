@@ -18,7 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { on_vault_cleared } from "./memory_key_store";
+import { get_vault_from_memory, on_vault_cleared } from "./memory_key_store";
+import { read_prekey_seal_key } from "./prekey_seal";
 import { capture_publish_owner, publish_owner_is_current } from "./publish_owner";
 import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
 import { LaneKeyRecordRefusedError } from "./ratchet_types";
@@ -26,6 +27,7 @@ import {
   LANE_KEY_LIFETIME_SECONDS,
   LANE_KEY_ROTATE_AFTER_SECONDS,
   generate_lane_key,
+  is_seal_key_sealed_private,
   open_lane_key_private,
   parse_lane_key_record,
   seal_lane_key_private,
@@ -33,6 +35,7 @@ import {
   type LaneKeyPublic,
   type LaneKeySecret,
 } from "./ratchet_lane_key";
+import { fetch_refreshed_vault } from "./vault_refresh";
 
 import { api_client } from "@/services/api/client";
 
@@ -188,6 +191,48 @@ function find_row(
   });
 }
 
+async function open_with_seal_key(
+  identity_jwk: string,
+  row: OwnLaneKeyRow,
+  seal_key: Uint8Array | null,
+): Promise<LaneKeySecret | null> {
+  try {
+    return await open_lane_key_private(
+      identity_jwk,
+      row.record,
+      row.sealed_private,
+      seal_key,
+    );
+  } finally {
+    seal_key?.fill(0);
+  }
+}
+
+async function open_own_row(
+  identity_jwk: string,
+  row: OwnLaneKeyRow,
+): Promise<LaneKeySecret | null> {
+  if (!is_seal_key_sealed_private(row.sealed_private)) {
+    return open_with_seal_key(identity_jwk, row, null);
+  }
+
+  const held = await open_with_seal_key(
+    identity_jwk,
+    row,
+    read_prekey_seal_key(get_vault_from_memory()),
+  );
+
+  if (held) return held;
+
+  const refreshed = await fetch_refreshed_vault().catch(() => null);
+
+  return open_with_seal_key(
+    identity_jwk,
+    row,
+    read_prekey_seal_key(refreshed?.vault),
+  );
+}
+
 export async function own_lane_key_secret(
   identity_jwk: string,
   identity_public: string,
@@ -215,11 +260,7 @@ export async function own_lane_key_secret(
 
     if (!row) return null;
 
-    const secret = await open_lane_key_private(
-      identity_jwk,
-      row.record,
-      row.sealed_private,
-    );
+    const secret = await open_own_row(identity_jwk, row);
 
     if (secret) own_secrets.set(cache_key, secret);
 
@@ -239,11 +280,7 @@ async function usable_own_not_after(
 
   if (!key) return 0;
 
-  const secret = await open_lane_key_private(
-    identity_jwk,
-    row.record,
-    row.sealed_private,
-  );
+  const secret = await open_own_row(identity_jwk, row);
 
   if (!secret) return 0;
 
