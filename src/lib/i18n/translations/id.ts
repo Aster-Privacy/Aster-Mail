@@ -674,6 +674,8 @@ const common_id_additional = {
   email_sent: "Email terkirim.",
   undo_send_already_sent: "Gagal membatalkan pengiriman. Email sudah terkirim.",
   undo_send_failed: "Gagal membatalkan pengiriman. Coba lagi.",
+  draft_saved_as_copy:
+    "Draf ini diubah di tempat lain, jadi teks Anda disimpan sebagai draf baru.",
   draft_held_for_account:
     "Draf ini milik akun lain. Beralih kembali ke akun tersebut untuk menyimpannya.",
   undo_send_other_account:

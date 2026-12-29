@@ -30,6 +30,10 @@ import {
   type DraftAttachmentData,
   type DraftType,
 } from "@/services/api/multi_drafts";
+import {
+  announce_draft_copy,
+  update_draft_keeping_both,
+} from "@/services/draft_copy";
 import { emit_drafts_changed, emit_draft_updated } from "@/hooks/mail_events";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { register_open_draft_check } from "@/services/draft_activity";
@@ -564,41 +568,20 @@ class DraftManager {
       }
 
       if (context.id) {
-        ensure_owner_live();
-        const response = await update_draft(
-          context.id,
+        const draft_id = context.id;
+
+        const response = await update_draft_keeping_both(
+          draft_id,
           content,
           context.version,
           vault,
-          context.draft_type,
-          context.reply_to_id,
-          context.forward_from_id,
-          undefined,
-          context.account_id,
-        );
-
-        if (response.owner_refused) throw new AccountNotLiveError();
-
-        if (context.is_deleted) {
-          return;
-        }
-
-        if (response.code === "CONFLICT" || response.code === "NOT_FOUND") {
-          if (
-            response.code === "CONFLICT" &&
-            response.data?.version !== undefined
-          ) {
-            context.version = response.data.version;
-
-            if (context.is_deleted) {
-              return;
-            }
-
+          (version) => {
             ensure_owner_live();
-            const retry_response = await update_draft(
-              context.id,
+
+            return update_draft(
+              draft_id,
               content,
-              context.version,
+              version,
               vault,
               context.draft_type,
               context.reply_to_id,
@@ -606,39 +589,24 @@ class DraftManager {
               undefined,
               context.account_id,
             );
+          },
+        );
 
-            if (retry_response.owner_refused) throw new AccountNotLiveError();
+        if (response.owner_refused) throw new AccountNotLiveError();
 
-            if (context.is_deleted) {
-              return;
-            }
+        const is_conflict = response.code === "CONFLICT";
 
-            if (!retry_response.data) {
-              throw new DraftServiceError(
-                retry_response.error ??
-                  get_active_translations().common.save_failed,
-              );
-            }
+        if (is_conflict) {
+          context.id = null;
+          context.version = DEFAULT_VERSION;
+          context.last_content_hash = null;
+        }
 
-            context.version = retry_response.data.version;
-            settle_options();
-            context.last_content_hash = content_hash;
-            emit_draft_updated({
-              id: context.id,
-              version: retry_response.data.version,
-              to_recipients: content.to_recipients,
-              cc_recipients: content.cc_recipients,
-              bcc_recipients: content.bcc_recipients,
-              subject: content.subject,
-              message: content.message,
-              attachments: content.attachments ?? [],
-              is_plain_text: content.is_plain_text,
-              ...read_draft_send_options(content),
-            });
+        if (context.is_deleted) {
+          return;
+        }
 
-            return;
-          }
-
+        if (is_conflict || response.code === "NOT_FOUND") {
           ensure_owner_live();
           const new_response = await create_draft(
             content,
@@ -674,6 +642,7 @@ class DraftManager {
           settle_options();
           context.last_content_hash = content_hash;
           emit_drafts_changed();
+          if (is_conflict) announce_draft_copy();
 
           return;
         }

@@ -904,6 +904,8 @@ export const it = {
     email_sent: "Email inviata.",
     undo_send_already_sent: "Annullamento non riuscito. Già inviato.",
     undo_send_failed: "Annullamento non riuscito. Riprova.",
+    draft_saved_as_copy:
+      "Questa bozza è stata modificata altrove, quindi il tuo testo è stato salvato come nuova bozza.",
     draft_held_for_account:
       "Questa bozza appartiene a un altro account. Torna a quell’account per salvarla.",
     undo_send_other_account:

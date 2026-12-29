@@ -903,6 +903,8 @@ export const pl = {
     email_sent: "E-mail wysłany.",
     undo_send_already_sent: "Nie udało się cofnąć. Już wysłano.",
     undo_send_failed: "Nie udało się cofnąć. Spróbuj ponownie.",
+    draft_saved_as_copy:
+      "Ta wersja robocza zmieniła się w innym miejscu, więc Twój tekst zapisano jako nową wersję roboczą.",
     draft_held_for_account:
       "Ta wersja robocza należy do innego konta. Przełącz się z powrotem na to konto, aby ją zapisać.",
     undo_send_other_account:

@@ -884,6 +884,8 @@ export const nl = {
     email_sent: "E-mail verzonden.",
     undo_send_already_sent: "Ongedaan maken mislukt. Al verzonden.",
     undo_send_failed: "Ongedaan maken mislukt. Probeer het opnieuw.",
+    draft_saved_as_copy:
+      "Dit concept is ergens anders gewijzigd, dus je tekst is als nieuw concept opgeslagen.",
     draft_held_for_account:
       "Dit concept hoort bij een ander account. Schakel terug naar dat account om het op te slaan.",
     undo_send_other_account:

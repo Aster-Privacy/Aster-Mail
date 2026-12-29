@@ -794,6 +794,8 @@ export const zh_TW = {
     email_sent: "郵件已傳送。",
     undo_send_already_sent: "撤銷失敗。郵件已傳送。",
     undo_send_failed: "撤銷失敗。請重試。",
+    draft_saved_as_copy:
+      "此草稿已在其他位置變更，因此你的文字已另存為新草稿。",
     draft_held_for_account: "此草稿屬於另一個帳戶。請切換回該帳戶以儲存它。",
     undo_send_other_account: "要撤銷此郵件，請切換回傳送它的帳戶。",
     scheduled_edit_other_account: "要編輯這封定時郵件，請切換回安排它的帳戶。",

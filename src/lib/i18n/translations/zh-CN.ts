@@ -794,6 +794,8 @@ export const zh_CN = {
     email_sent: "邮件已发送。",
     undo_send_already_sent: "撤销失败。邮件已发送。",
     undo_send_failed: "撤销失败。请重试。",
+    draft_saved_as_copy:
+      "此草稿已在别处更改，因此你的文本已另存为新草稿。",
     draft_held_for_account: "此草稿属于另一个帐户。请切换回该帐户以保存它。",
     undo_send_other_account: "要撤销此邮件，请切换回发送它的帐户。",
     scheduled_edit_other_account: "要编辑这封定时邮件，请切换回安排它的账户。",

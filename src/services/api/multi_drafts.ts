@@ -855,9 +855,11 @@ export async function list_all_drafts_with_content(
 export async function get_draft(
   draft_id: string,
   vault: EncryptedVault,
+  options?: { skip_cache?: boolean },
 ): Promise<ApiResponse<DraftWithContent | null>> {
   const response = await api_client.get<DraftApiResponse>(
     `/mail/v1/drafts/${draft_id}`,
+    options,
   );
 
   if (response.error || !response.data) {

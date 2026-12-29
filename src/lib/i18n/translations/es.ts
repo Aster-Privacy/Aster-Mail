@@ -910,6 +910,8 @@ export const es = {
     email_sent: "Correo enviado.",
     undo_send_already_sent: "No se pudo deshacer. Ya se envió.",
     undo_send_failed: "No se pudo deshacer. Inténtalo de nuevo.",
+    draft_saved_as_copy:
+      "Este borrador cambió en otro lugar, así que tu texto se guardó como un borrador nuevo.",
     draft_held_for_account:
       "Este borrador pertenece a otra cuenta. Vuelve a esa cuenta para guardarlo.",
     undo_send_other_account:
