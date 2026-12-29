@@ -136,6 +136,7 @@ import { use_sender_signature } from "@/hooks/use_sender_signature";
 import { use_ghost_mode } from "@/hooks/use_ghost_mode";
 import { use_ghost_sender_binding } from "@/hooks/use_ghost_sender_binding";
 import { send_via_external_account } from "@/services/api/external_accounts";
+import { external_sent_key } from "@/components/compose/external_sent_message";
 import { block_if_sending_limited } from "@/services/sending_state";
 import { refuse_send_for_owner } from "@/services/compose_owner";
 import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
@@ -1313,7 +1314,15 @@ export function use_forward_modal({
 
       is_sending_ref.current = false;
       send_lock_started_at_ref.current = 0;
-      show_toast(t("common.email_sent"), "success");
+      show_toast(
+        t(
+          external_sent_key(
+            "data" in ext_result ? ext_result.data : undefined,
+            "common.email_sent",
+          ),
+        ),
+        "success",
+      );
       record_review_prompt_action();
       on_close();
 

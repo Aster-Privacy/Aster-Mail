@@ -926,6 +926,7 @@ export const ko = {
     post: "게시",
     link_copied: "링크가 클립보드에 복사됨",
     invite_sent: "초대를 보냈습니다",
+    sent_copy_missing: "이메일을 보냈지만 보낸편지함에 사본을 저장하지 못했습니다.",
     email_sent: "이메일 전송됨.",
     undo_send_already_sent: "실행 취소하지 못했습니다. 이미 전송되었습니다.",
     undo_send_failed: "실행 취소하지 못했습니다. 다시 시도하세요.",

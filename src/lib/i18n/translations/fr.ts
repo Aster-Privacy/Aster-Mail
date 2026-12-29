@@ -906,6 +906,7 @@ export const fr = {
     post: "Publier",
     link_copied: "Lien copié dans le presse-papiers",
     invite_sent: "Invitation envoyée",
+    sent_copy_missing: "E-mail envoyé, mais aucune copie n'a pu être enregistrée dans le dossier Envoyés.",
     email_sent: "E-mail envoyé.",
     undo_send_already_sent: "Impossible d’annuler. Déjà envoyé.",
     undo_send_failed: "Impossible d’annuler. Réessayez.",

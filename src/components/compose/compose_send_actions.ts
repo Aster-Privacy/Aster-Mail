@@ -48,6 +48,7 @@ import {
   execute_external_send,
 } from "@/services/send_queue";
 import { send_via_external_account } from "@/services/api/external_accounts";
+import { external_sent_key } from "@/components/compose/external_sent_message";
 import { prepare_external_account_send } from "@/components/compose/external_account_send_content";
 import { dismiss_toast, show_toast } from "@/components/toast/simple_toast";
 import { block_if_sending_limited } from "@/services/sending_state";
@@ -1131,7 +1132,10 @@ export async function execute_external_account_email_send(
           dispatch_email_sent();
           log_activities_for_sent(ctx, email_data);
           ctx.on_close();
-          show_toast(ctx.t("common.email_sent"), "success");
+          show_toast(
+            ctx.t(external_sent_key(result.data, "common.email_sent")),
+            "success",
+          );
           record_review_prompt_action();
         } else {
           show_toast(
@@ -1189,7 +1193,10 @@ export async function execute_external_account_email_send(
             dispatch_email_sent();
             log_activities_for_sent(ctx, email_data);
             ctx.on_close();
-            show_toast(ctx.t("common.email_sent"), "success");
+            show_toast(
+              ctx.t(external_sent_key(result.data, "common.email_sent")),
+              "success",
+            );
             record_review_prompt_action();
           } else {
             show_toast(
@@ -1238,7 +1245,10 @@ export async function execute_external_account_email_send(
 
     play_email_sent_sound();
 
-    show_toast(ctx.t("common.email_sent"), "success");
+    show_toast(
+      ctx.t(external_sent_key(result.data, "common.email_sent")),
+      "success",
+    );
     record_review_prompt_action();
     dispatch_email_sent();
     log_activities_for_sent(ctx, email_data);

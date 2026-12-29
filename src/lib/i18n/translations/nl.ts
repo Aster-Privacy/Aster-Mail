@@ -880,6 +880,7 @@ export const nl = {
     post: "Plaatsen",
     link_copied: "Link naar klembord gekopieerd",
     invite_sent: "Uitnodiging verzonden",
+    sent_copy_missing: "E-mail verzonden, maar er kon geen kopie in de map Verzonden worden opgeslagen.",
     email_sent: "E-mail verzonden.",
     undo_send_already_sent: "Ongedaan maken mislukt. Al verzonden.",
     undo_send_failed: "Ongedaan maken mislukt. Probeer het opnieuw.",

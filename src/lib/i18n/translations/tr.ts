@@ -882,6 +882,7 @@ export const tr = {
     post: "Gönder",
     link_copied: "Bağlantı panoya kopyalandı",
     invite_sent: "Davet gönderildi",
+    sent_copy_missing: "E-posta gönderildi ancak Gönderilenler klasörüne bir kopyası kaydedilemedi.",
     email_sent: "E-posta gönderildi.",
     undo_send_already_sent: "Geri alınamadı. Zaten gönderildi.",
     undo_send_failed: "Geri alınamadı. Tekrar deneyin.",

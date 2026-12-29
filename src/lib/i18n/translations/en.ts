@@ -895,6 +895,7 @@ export const en: Translations = {
     post: "Post",
     link_copied: "Link copied to clipboard",
     invite_sent: "Invite sent",
+    sent_copy_missing: "Email sent, but a copy couldn't be saved to your Sent folder.",
     email_sent: "Email sent.",
     undo_send_already_sent: "Undo failed. Already sent.",
     undo_send_failed: "Undo failed. Try again.",

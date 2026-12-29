@@ -900,6 +900,7 @@ export const it = {
     post: "Pubblica",
     link_copied: "Link copiato negli appunti",
     invite_sent: "Invito inviato",
+    sent_copy_missing: "Email inviata, ma non è stato possibile salvarne una copia nella cartella Posta inviata.",
     email_sent: "Email inviata.",
     undo_send_already_sent: "Annullamento non riuscito. Già inviato.",
     undo_send_failed: "Annullamento non riuscito. Riprova.",

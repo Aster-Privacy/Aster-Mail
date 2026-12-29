@@ -906,6 +906,7 @@ export const es = {
     post: "Publicar",
     link_copied: "Enlace copiado al portapapeles",
     invite_sent: "Invitación enviada",
+    sent_copy_missing: "Correo enviado, pero no se pudo guardar una copia en la carpeta Enviados.",
     email_sent: "Correo enviado.",
     undo_send_already_sent: "No se pudo deshacer. Ya se envió.",
     undo_send_failed: "No se pudo deshacer. Inténtalo de nuevo.",

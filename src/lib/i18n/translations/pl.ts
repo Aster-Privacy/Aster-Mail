@@ -899,6 +899,7 @@ export const pl = {
     post: "Opublikuj",
     link_copied: "Link skopiowany do schowka",
     invite_sent: "Zaproszenie wysłane",
+    sent_copy_missing: "E-mail wysłany, ale nie udało się zapisać kopii w folderze Wysłane.",
     email_sent: "E-mail wysłany.",
     undo_send_already_sent: "Nie udało się cofnąć. Już wysłano.",
     undo_send_failed: "Nie udało się cofnąć. Spróbuj ponownie.",

@@ -670,6 +670,7 @@ const common_id_additional = {
   post: "Posting",
   link_copied: "Tautan disalin ke papan klip",
   invite_sent: "Undangan terkirim",
+  sent_copy_missing: "Email terkirim, tetapi salinannya tidak dapat disimpan ke folder Terkirim.",
   email_sent: "Email terkirim.",
   undo_send_already_sent: "Gagal membatalkan pengiriman. Email sudah terkirim.",
   undo_send_failed: "Gagal membatalkan pengiriman. Coba lagi.",

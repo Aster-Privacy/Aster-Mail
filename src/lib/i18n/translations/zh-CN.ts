@@ -790,6 +790,7 @@ export const zh_CN = {
     post: "发布",
     link_copied: "链接已复制到剪贴板",
     invite_sent: "邀请已发送",
+    sent_copy_missing: "邮件已发送，但无法在“已发送”文件夹中保存副本。",
     email_sent: "邮件已发送。",
     undo_send_already_sent: "撤销失败。邮件已发送。",
     undo_send_failed: "撤销失败。请重试。",
