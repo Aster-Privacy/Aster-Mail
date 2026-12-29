@@ -74,7 +74,13 @@ vi.mock("@/services/crypto/storage_write_key", async (import_original) => ({
 
 vi.mock("./legacy_sweep", async (import_original) => ({
   ...(await import_original<typeof import("./legacy_sweep")>()),
-  run_legacy_key_sweep: async () => ({ status: "done", held_rows: 0 }),
+  run_legacy_key_sweep: async () => ({
+    status: "done",
+    held_rows: 0,
+    refused_writes: 0,
+    unreadable_rows: 0,
+    unsettled_ratchet_rows: 0,
+  }),
 }));
 
 import { array_to_base64 } from "../base64";
@@ -122,5 +128,15 @@ describe("retiring old storage keys after a sweep", () => {
     await start_legacy_key_sweep("password");
 
     expect(old_keks()).not.toContain(OLD_KEK);
+  });
+
+  it("keeps the old key while an entry on this device does not open", async () => {
+    state.rewrap.mockResolvedValue({ changed: 0, unreadable: 1 });
+
+    await start_legacy_key_sweep("password");
+    await start_legacy_key_sweep("password");
+
+    expect(old_keks()).toContain(OLD_KEK);
+    expect(state.rewrap).toHaveBeenCalledTimes(1);
   });
 });

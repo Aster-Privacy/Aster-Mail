@@ -101,6 +101,8 @@ export interface ResealRunResult {
   status: ResealRunStatus;
   counts: StepCounts;
   held_rows?: number;
+  refused_writes?: number;
+  unreadable_rows?: number;
   unsettled_ratchet_rows?: number;
   retry_ratchet_rows?: number;
   openable_ratchet_rows?: number;
@@ -167,6 +169,11 @@ export async function run_reseal_steps(
         : fresh_progress(keys.key_id);
     const earlier_held = progress.held_rows ?? 0;
     const held_rows = () => earlier_held + counts.quarantined;
+    const earlier_refused = progress.refused_writes ?? 0;
+    const refused_writes = () =>
+      earlier_refused + counts.conflicts + counts.rejected + counts.skipped;
+    const earlier_unreadable = progress.unreadable_rows ?? 0;
+    const unreadable_rows = () => earlier_unreadable + counts.unreadable;
     const ctx: ResealStepContext = {
       keys,
       api: options.api,
@@ -174,6 +181,8 @@ export async function run_reseal_steps(
       progress,
       persist: () => {
         progress.held_rows = held_rows();
+        progress.refused_writes = refused_writes();
+        progress.unreadable_rows = unreadable_rows();
         options.store.save(progress);
       },
       sleep: options.sleep ?? default_sleep,
@@ -227,6 +236,8 @@ export async function run_reseal_steps(
       status: finish,
       counts,
       held_rows: held_rows(),
+      refused_writes: refused_writes(),
+      unreadable_rows: unreadable_rows(),
       unsettled_ratchet_rows: ratchet_progress?.unsettled_rows ?? 0,
       retry_ratchet_rows: ratchet_progress?.retry_rows ?? 0,
       openable_ratchet_rows: ratchet_progress?.openable_rows ?? 0,

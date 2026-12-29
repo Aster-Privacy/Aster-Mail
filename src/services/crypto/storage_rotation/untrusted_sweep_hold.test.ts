@@ -286,7 +286,7 @@ describe("legacy sweep with rows it cannot reseal", () => {
     });
   }, 60000);
 
-  it("retires the key when a row opens under no known key", async () => {
+  it("keeps the key when a row opens under no known key", async () => {
     const raw = await login_hash_raw();
     const nonce = new Uint8Array(12).fill(6);
     const stranger = await crypto.subtle.generateKey(
@@ -311,9 +311,9 @@ describe("legacy sweep with rows it cannot reseal", () => {
     expect(result?.status).toBe("done");
     expect(result?.held_rows).toBe(0);
     expect(result?.counts.unreadable).toBeGreaterThan(0);
-    expect(state.vault?.server_known_swept_ids).toContain(
-      server_known_kek_id(raw),
-    );
+    expect(
+      (state.vault?.server_known_swept_ids as string[] | undefined) ?? [],
+    ).not.toContain(server_known_kek_id(raw));
   }, 60000);
 
   it("still reports a held row when the run resumes after an interruption", async () => {

@@ -21,15 +21,14 @@
 import { ignore_error } from "@/lib/ignore_error";
 
 export const BLOCKED_RETRY_MS = 24 * 60 * 60 * 1000;
-export const BLOCKED_WAIT_MS = 7 * BLOCKED_RETRY_MS;
 
 export interface BlockedSweep {
   keys: string;
   marker: string;
   since: number;
-  wait_from?: number;
   last_try: number;
   retry_soon: boolean;
+  announced?: boolean;
 }
 
 function blocked_key(user_id: string): string {
@@ -53,9 +52,6 @@ export function read_blocked_sweep(
     return {
       ...saved,
       since: Math.min(saved.since, now),
-      wait_from: Number.isFinite(saved.wait_from)
-        ? Math.min(saved.wait_from!, now)
-        : undefined,
       last_try: Math.min(saved.last_try, now),
     };
   } catch (caught) {
@@ -79,10 +75,6 @@ export function clear_blocked_sweep(user_id: string): void {
   } catch (caught) {
     ignore_error("services/crypto/storage_rotation:blocked_clear", caught);
   }
-}
-
-export function blocked_wait_over(value: BlockedSweep): boolean {
-  return Date.now() - (value.wait_from ?? value.since) >= BLOCKED_WAIT_MS;
 }
 
 export function blocked_retry_later(
