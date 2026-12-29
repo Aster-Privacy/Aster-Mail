@@ -48,6 +48,7 @@ const h = vi.hoisted(() => ({
   refused_puts: 0,
   record_fails: false,
   failed_records: 0,
+  archive_fails: false,
 }));
 
 vi.mock(
@@ -151,6 +152,25 @@ vi.mock("@/services/crypto/weak_bootstrap_floor", async (import_original) => {
 
         h.failed_records += 1;
         throw new Error("record unavailable");
+      },
+    ),
+  };
+});
+
+vi.mock("@/services/crypto/ratchet_state_store", async (import_original) => {
+  const original =
+    await import_original<
+      typeof import("@/services/crypto/ratchet_state_store")
+    >();
+
+  return {
+    ...original,
+    archive_ratchet_state: vi.fn(
+      async (...args: Parameters<typeof original.archive_ratchet_state>) => {
+        if (!h.archive_fails) return original.archive_ratchet_state(...args);
+
+        h.archive_fails = false;
+        throw new Error("archive unavailable");
       },
     ),
   };
@@ -510,6 +530,7 @@ describe("replying to a person who wrote first", () => {
     h.refused_puts = 0;
     h.record_fails = false;
     h.failed_records = 0;
+    h.archive_fails = false;
     localStorage.clear();
     clear_prekey_consumed_memory();
     reload_page();
@@ -553,6 +574,20 @@ describe("replying to a person who wrote first", () => {
 
     expect(h.failed_records).toBeGreaterThan(0);
     expect(h.one_time_secrets.has(prekey_id)).toBe(false);
+  });
+
+  it("stops the send and keeps the session when it cannot be archived", async () => {
+    const before = copy_store(replier_device.store);
+    const server_before = copy_store(h.server);
+
+    h.archive_fails = true;
+
+    await expect(send(replier_device, writer, "reply")).rejects.toThrow(
+      "ratchet state advanced but the message was not sealed",
+    );
+    expect(h.archive_fails).toBe(false);
+    expect(replier_device.store).toEqual(before);
+    expect(h.server).toEqual(server_before);
   });
 
   it("opens a reply sent in the same page session", async () => {
