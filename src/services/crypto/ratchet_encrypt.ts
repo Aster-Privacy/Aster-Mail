@@ -84,6 +84,7 @@ import {
 } from "./ratchet_send_io";
 import {
   archive_ratchet_state,
+  load_archived_ratchet_states,
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
@@ -481,6 +482,21 @@ async function can_seal_reply_lane(
   return sealed !== undefined;
 }
 
+async function has_newer_archived_session(
+  conversation_id: string,
+  ratchet: DoubleRatchet,
+): Promise<boolean> {
+  const { created_at } = (await ratchet.serialize()).state;
+  const archived = await load_archived_ratchet_states(conversation_id);
+
+  for (const session of archived) {
+    if (!session.get_reply_binding()) continue;
+    if ((await session.serialize()).state.created_at > created_at) return true;
+  }
+
+  return false;
+}
+
 async function reply_session_route(
   conversation_id: string,
   ratchet: DoubleRatchet,
@@ -491,6 +507,7 @@ async function reply_session_route(
 ): Promise<ReplyRoute | null> {
   if (
     !reply.pq_used ||
+    ratchet.is_unconfirmed_start() ||
     reply.own_identity_key !== sender_identity.identity_public ||
     reply.x3dh_version < minimum_x3dh_version()
   ) {
@@ -500,6 +517,8 @@ async function reply_session_route(
   const pin_id = (recipient_email ?? recipient_username).toLowerCase();
 
   try {
+    if (await has_newer_archived_session(conversation_id, ratchet)) return null;
+
     const resolved =
       (await resolve_recipient_identity(
         recipient_username,

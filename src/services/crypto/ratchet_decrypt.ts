@@ -1426,6 +1426,16 @@ function is_newer_or_crossed_start(
   );
 }
 
+function opened_by_skipped_key(
+  before: SerializedState,
+  after: SerializedState,
+): boolean {
+  return (
+    before.state.dh_remote_public === after.state.dh_remote_public &&
+    before.state.recv_message_number === after.state.recv_message_number
+  );
+}
+
 async function init_receiver_from_bootstrap(
   data: RatchetRecipientData,
   sender_identity_key: string,
@@ -1978,7 +1988,7 @@ async function open_ratchet_for_recipient(
     };
 
     if (plaintext !== null && ratchet_origin === "archived") {
-      const archived_snapshot = await snapshot_ratchet_state(ratchet!);
+      let archived_snapshot = await snapshot_ratchet_state(ratchet!);
       const turned_ratchet =
         archived_before!.state.dh_remote_public !==
           archived_snapshot.state.dh_remote_public &&
@@ -2000,6 +2010,11 @@ async function open_ratchet_for_recipient(
         )
       ) {
         const promotion = fresh_write_token();
+
+        if (opened_by_skipped_key(archived_before!, archived_snapshot)) {
+          ratchet!.clear_reply_binding();
+          archived_snapshot = await snapshot_ratchet_state(ratchet!);
+        }
 
         await archive_ratchet_state(archived_before!, {
           replaces: loaded_snapshot,

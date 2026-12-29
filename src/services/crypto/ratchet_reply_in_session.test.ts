@@ -57,6 +57,8 @@ const h = vi.hoisted(() => ({
   bundle_unavailable: false,
   heal_blocked: false,
   lane_seals_left: null as null | number,
+  lane_keys: new Map<string, { record: string; sealed_private: string }[]>(),
+  vault_cleared: new Set<() => void>(),
 }));
 
 vi.mock(
@@ -67,7 +69,11 @@ vi.mock(
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_owner_id: () => (h.current as Person | null)?.user_id ?? null,
   is_vault_owned_by: () => true,
-  on_vault_cleared: () => () => {},
+  on_vault_cleared: (listener: () => void) => {
+    h.vault_cleared.add(listener);
+
+    return () => {};
+  },
   on_vault_stored: () => () => {},
   on_keys_ready: () => () => {},
   get_vault_account_epoch: () => 0,
@@ -295,6 +301,18 @@ vi.mock("@/services/api/client", () => ({
         return record ? { data: { ...record } } : { code: "NOT_FOUND" };
       }
 
+      const lane_key = url.match(/\/ratchet\/lane-key(\/own)?\?identity=([^&]+)/);
+
+      if (lane_key) {
+        const rows = h.lane_keys.get(decodeURIComponent(lane_key[2])) ?? [];
+
+        if (lane_key[1]) return { data: { keys: rows } };
+
+        return rows.length > 0
+          ? { data: { record: rows[rows.length - 1].record } }
+          : { error: "Not found", code: "NOT_FOUND", status: 404 };
+      }
+
       const lookup = url.match(
         /\/ratchet\/(identity|prekey-bundle)\/([^/?]+)(\/history)?/,
       );
@@ -338,6 +356,17 @@ vi.mock("@/services/api/client", () => ({
       };
     }),
     put: vi.fn(async (url: string, body: Record<string, unknown>) => {
+      if (url.endsWith("/ratchet/lane-key")) {
+        const identity = (h.current as Person).vault.ratchet_identity_public!;
+
+        h.lane_keys.set(identity, [
+          ...(h.lane_keys.get(identity) ?? []),
+          body as { record: string; sealed_private: string },
+        ]);
+
+        return { data: { success: true } };
+      }
+
       if (!url.endsWith("/state")) return { data: {} };
 
       const before_put = h.before_put;
@@ -394,6 +423,7 @@ import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 import { PostQuantumUnavailableError } from "@/services/send_queue_types";
 import { load_ratchet_state } from "@/services/crypto/ratchet_state_store";
 import { pin_lane_key } from "@/services/crypto/ratchet_lane_sender_pin";
+import { ensure_lane_key_current } from "@/services/crypto/ratchet_lane_key_store";
 import { check_and_pin_identity } from "@/services/crypto/ratchet_identity_pin";
 import { merge_ratchet_states } from "@/services/crypto/ratchet_state_merge";
 import { build_dedupe_key } from "@/services/crypto/ratchet_recipient_data";
@@ -733,6 +763,7 @@ describe("replying inside a received session", () => {
     h.bundle_unavailable = false;
     h.heal_blocked = false;
     h.lane_seals_left = null;
+    h.lane_keys.clear();
     localStorage.clear();
     clear_prekey_consumed_memory();
     reload_page();
@@ -1131,6 +1162,144 @@ describe("replying inside a received session", () => {
     await deliver(writer_device, replier, reply, "reply");
   });
 
+  async function publish_lane_key(person: Person) {
+    const published = await on_device(new_device(person), () =>
+      ensure_lane_key_current(
+        person.vault.ratchet_identity_key!,
+        person.vault.ratchet_identity_public!,
+      ),
+    );
+
+    expect(published).toBe(true);
+  }
+
+  function forget_device_memory(): void {
+    for (const listener of h.vault_cleared) listener();
+    reload_page();
+  }
+
+  const losses: [string, () => Promise<Device>][] = [
+    ["this device lost its session", async () => new_device(writer)],
+    [
+      "the server state is lost",
+      async () => {
+        clear_server_states(writer);
+
+        return writer_device;
+      },
+    ],
+    [
+      "the session and the server state are lost",
+      async () => {
+        clear_server_states(writer);
+
+        return new_device(writer);
+      },
+    ],
+    [
+      "the browser data is cleared",
+      async () => {
+        clear_server_states(writer);
+        localStorage.clear();
+        clear_prekey_consumed_memory();
+
+        return new_device(writer);
+      },
+    ],
+    [
+      "the own keys were replaced and the old ones recovered",
+      async () => {
+        await publish_keys(writer, true);
+        clear_server_states(writer);
+
+        return new_device(writer);
+      },
+    ],
+    [
+      "the peer changed keys",
+      async () => {
+        await publish_keys(replier, true);
+        clear_server_states(writer);
+
+        return new_device(writer);
+      },
+    ],
+  ];
+
+  describe.each([1, 2])("with a version %i recovery copy", (version) => {
+    it.each(losses)(
+      "opens in-session replies, and again after a reload, when %s",
+      async (_, lose) => {
+        if (version === 2) await publish_lane_key(writer);
+
+        await opened_first();
+
+        const replies = [
+          await send(replier_device, writer, "reply 1"),
+          await send(replier_device, writer, "reply 2"),
+        ];
+
+        for (const reply of replies) {
+          expect(in_session(reply)).toBe(true);
+          expect(reply.data.recovery?.v).toBe(version);
+          expect(
+            parse_ratchet_envelope(reply.envelope)!.recipients[writer.email]
+              .recovery,
+          ).toEqual(reply.data.recovery);
+        }
+
+        const target = await lose();
+
+        for (let pass = 0; pass < 2; pass++) {
+          forget_device_memory();
+
+          for (const [index, reply] of replies.entries()) {
+            expect(await open(target, replier, reply.envelope)).toBe(
+              `reply ${index + 1}`,
+            );
+          }
+        }
+      },
+    );
+  });
+
+  it("puts the recovery copy of an in-session reply in the queued payload", async () => {
+    await opened_first();
+
+    const queued = await queue_send(replier_device, writer, "reply");
+
+    expect(queued.data.ephemeral_key).toBeUndefined();
+    expect(queued.data.recovery).toBeTruthy();
+  });
+
+  it("refuses to show a reply without its copy and opens it once the state returns", async () => {
+    await opened_first();
+
+    const reply = await send(replier_device, writer, "reply");
+    const envelope = parse_ratchet_envelope(reply.envelope)!;
+
+    delete envelope.recipients[writer.email].recovery;
+
+    const stripped = JSON.stringify(envelope);
+    const saved = new Map(h.server);
+    const target = new_device(writer);
+
+    clear_server_states(writer);
+    reload_page();
+
+    const outcome = await open(target, replier, stripped).then(
+      (body) => ({ body }),
+      () => ({ refused: true }),
+    );
+
+    expect(outcome).toEqual({ refused: true });
+
+    for (const [key, value] of saved) h.server.set(key, value);
+    reload_page();
+
+    expect(await open(target, replier, stripped)).toBe("reply");
+  });
+
   it("stays in the received session of an existing conversation", async () => {
     await send(replier_device, writer, "earlier message");
     reload_page();
@@ -1357,6 +1526,186 @@ describe("replying inside a received session", () => {
 
     await deliver(writer_device, replier, back, "back");
   }
+
+  function stored_sessions(device: Device) {
+    const found: {
+      current: boolean;
+      state: { session_binding?: string; created_at: number; [key: string]: unknown };
+    }[] = [];
+
+    for (const value of device.store.values()) {
+      const entries = (Array.isArray(value) ? value : [value]) as {
+        state?: { root_key?: string; created_at: number };
+      }[];
+
+      for (const entry of entries) {
+        if (entry?.state?.root_key) {
+          found.push({ current: !Array.isArray(value), state: entry.state });
+        }
+      }
+    }
+
+    return found;
+  }
+
+  function change_session(
+    device: Device,
+    binding: string | undefined,
+    change: Record<string, unknown>,
+  ): void {
+    const matches = stored_sessions(device).filter(
+      (entry) => entry.state.session_binding === binding,
+    );
+
+    expect(matches.length).toBeGreaterThan(0);
+    for (const entry of matches) Object.assign(entry.state, change);
+  }
+
+  async function two_sessions() {
+    const first = await opened_first();
+    const held = await send(writer_device, replier, "held");
+    const after_held = await send(writer_device, replier, "after held");
+
+    await deliver(replier_device, writer, after_held, "after held");
+
+    const late = await send(writer_device, replier, "late");
+
+    writer_device = new_device(writer);
+    clear_server_states(writer);
+
+    const second = await send(writer_device, replier, "second");
+
+    await deliver(replier_device, writer, second, "second");
+
+    return { first, held, late, second };
+  }
+
+  it("lets the real peer read a reply to a replayed opening without a one-time key", async () => {
+    h.no_one_time_prekey = true;
+
+    const first = await opened_first();
+
+    clear_server_states(replier);
+    clear_prekey_consumed_memory();
+    reload_page();
+
+    const second_device = new_device(replier);
+
+    await deliver(second_device, writer, first, "first");
+
+    const reply = await send(second_device, writer, "reply");
+
+    expect(reply.data.recovery).toBeTruthy();
+
+    const state = await session_of(second_device, writer);
+
+    expect(state.weak_bootstrap).toBe(true);
+    expect(state.peer_answered).toBeUndefined();
+
+    await deliver(writer_device, replier, reply, "reply");
+  });
+
+  it("does not reply in a session reached only through a skipped key", async () => {
+    const { first, held } = await two_sessions();
+
+    change_session(replier_device, first.data.header.sb, {
+      created_at: Date.now() + 1000,
+    });
+    await deliver(replier_device, writer, held, "held");
+
+    expect(await current_binding(replier_device, writer)).toBe(
+      first.data.header.sb,
+    );
+
+    const reply = await send(replier_device, writer, "reply");
+
+    expect(in_session(reply)).toBe(false);
+    expect(reply.data.header.sb).not.toBe(first.data.header.sb);
+    await deliver(writer_device, replier, reply, "reply");
+  });
+
+  it("does not reply in a session with an unconfirmed start", async () => {
+    const first = await opened_first();
+
+    change_session(replier_device, first.data.header.sb, {
+      unconfirmed_start: true,
+    });
+
+    const reply = await send(replier_device, writer, "reply");
+
+    expect(in_session(reply)).toBe(false);
+    await deliver(writer_device, replier, reply, "reply");
+  });
+
+  it("does not reply in a session when a newer one is archived", async () => {
+    const { first, second } = await two_sessions();
+
+    change_session(replier_device, first.data.header.sb, {
+      created_at: Date.now() + 1000,
+    });
+
+    const reply = await send(replier_device, writer, "reply");
+
+    expect(in_session(reply)).toBe(false);
+    expect(reply.data.header.sb).not.toBe(second.data.header.sb);
+    await deliver(writer_device, replier, reply, "reply");
+  });
+
+  it("opens late messages of both sessions after a promotion and a reload, also a second time", async () => {
+    const { first, held, late } = await two_sessions();
+    const newer_late = await send(writer_device, replier, "newer late");
+
+    change_session(replier_device, first.data.header.sb, {
+      created_at: Date.now() + 1000,
+    });
+    await deliver(replier_device, writer, late, "late");
+    await deliver(replier_device, writer, newer_late, "newer late");
+    await deliver(replier_device, writer, held, "held");
+
+    for (const [sent, body] of [
+      [late, "late"],
+      [newer_late, "newer late"],
+      [held, "held"],
+    ] as const) {
+      await deliver(replier_device, writer, sent, body);
+      message_ids.set(sent.envelope, `again-${body}`);
+      await deliver(replier_device, writer, sent, body);
+    }
+  });
+
+  it("settles on one session over six crossed messages with a reload", async () => {
+    const a1 = await send(writer_device, replier, "a1");
+    const b1 = await send(replier_device, writer, "b1");
+
+    await deliver(replier_device, writer, a1, "a1");
+    await deliver(writer_device, replier, b1, "b1");
+
+    const bindings: (string | undefined)[] = [];
+
+    for (let turn = 0; turn < 6; turn++) {
+      const from_writer = turn % 2 === 0;
+      const sent = await send(
+        from_writer ? writer_device : replier_device,
+        from_writer ? replier : writer,
+        `m${turn}`,
+      );
+
+      if (turn === 3) reload_page();
+
+      await deliver(
+        from_writer ? replier_device : writer_device,
+        from_writer ? writer : replier,
+        sent,
+        `m${turn}`,
+      );
+      bindings.push(sent.data.header.sb);
+    }
+
+    expect(new Set(bindings.slice(2)).size).toBe(1);
+    expect(await current_binding(writer_device, replier)).toBe(
+      await current_binding(replier_device, writer),
+    );
+  });
 
   it("keeps the field only when both copies agree", async () => {
     await opened_first();

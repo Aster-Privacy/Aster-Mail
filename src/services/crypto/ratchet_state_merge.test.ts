@@ -736,7 +736,7 @@ describe("archived session promotion", () => {
     expect(archived_session_supersedes(older, current)).toBe(false);
   });
 
-  it("promotes a newer archived session only once it turned the ratchet", () => {
+  it("promotes an archived session created after the current one", () => {
     const current = make_state({ created_at: 1_000, epoch: 9 });
     const newer = make_state({
       root_key: "newer-root",
@@ -744,8 +744,7 @@ describe("archived session promotion", () => {
       epoch: 0,
     });
 
-    expect(archived_session_supersedes(newer, current)).toBe(false);
-    expect(archived_session_supersedes(newer, current, true)).toBe(true);
+    expect(archived_session_supersedes(newer, current)).toBe(true);
   });
 
   it("never promotes an archived session without a creation time", () => {

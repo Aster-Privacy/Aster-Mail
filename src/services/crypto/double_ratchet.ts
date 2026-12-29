@@ -989,6 +989,13 @@ export class DoubleRatchet {
     this.state.dirty_since_sync = true;
   }
 
+  clear_reply_binding(): void {
+    if (!this.state.reply_binding) return;
+
+    this.state.reply_binding = undefined;
+    this.state.dirty_since_sync = true;
+  }
+
   get_reply_bundle_checked_at(): number | null {
     return this.state.reply_bundle_checked_at ?? null;
   }

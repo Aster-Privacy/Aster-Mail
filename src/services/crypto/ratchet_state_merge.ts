@@ -287,7 +287,10 @@ export function archived_session_supersedes(
 
   if (confirmed) return confirmed === archived.state;
 
-  return turned_ratchet;
+  return (
+    turned_ratchet ||
+    created_at_or_zero(archived.state) > created_at_or_zero(loaded.state)
+  );
 }
 
 export function server_replacement_supersedes(
