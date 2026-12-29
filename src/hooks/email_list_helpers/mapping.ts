@@ -277,7 +277,9 @@ export function mail_to_email(
     phishing_level: item.phishing_level,
     list_unsubscribe: envelope.list_unsubscribe,
     list_unsubscribe_post: envelope.list_unsubscribe_post,
+    spf_result: item.spf_result,
     dkim_result: item.dkim_result,
+    dmarc_result: item.dmarc_result,
   };
 }
 
