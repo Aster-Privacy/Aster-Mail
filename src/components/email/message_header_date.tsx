@@ -60,6 +60,15 @@ export function message_date_details(
   };
 }
 
+export function message_date_label_key(
+  message: Pick<DecryptedThreadMessage, "item_type">,
+): "mail.sent" | "common.received" | "common.date_label" {
+  if (message.item_type === "sent") return "mail.sent";
+  if (message.item_type === "received") return "common.received";
+
+  return "common.date_label";
+}
+
 export function MessageHeaderDate({
   timestamp,
   direction = null,

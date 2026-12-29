@@ -201,7 +201,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
   const { preferences } = use_preferences();
   const auth = use_auth_safe();
   const account_id = auth?.current_account_id ?? "";
-  const { format_email_detail } = use_date_format();
+  const { format_email_detail, format_exact_datetime } = use_date_format();
   const [viewing_source, set_viewing_source] = useState(false);
   const [wrap_source, set_wrap_source] = useState(false);
   const [show_details_modal, set_show_details_modal] = useState(false);
@@ -332,8 +332,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
   const profile_name =
     (sender_trust?.show_identity_marks !== false
       ? saved_contact_name(message.sender_email)
-      : "") ||
-    (sender_trust ? sender_trust.name : message.sender_name);
+      : "") || (sender_trust ? sender_trust.name : message.sender_name);
   const { received_on_address, alias_delivery, delivered_to_address } =
     use_delivered_to_address(message);
   const has_plaintext_body =
@@ -911,6 +910,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     t,
     auth,
     format_email_detail,
+    format_exact_datetime,
     viewing_source,
     set_viewing_source,
     wrap_source,

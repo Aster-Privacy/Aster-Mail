@@ -24,6 +24,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+vi.mock("@/hooks/use_date_format", () => ({
+  use_date_format: () => ({ format_exact_datetime: () => "Today" }),
+}));
 vi.mock("@/hooks/use_tags", () => ({
   use_tags: () => ({ get_tag_by_token: () => undefined }),
 }));
@@ -104,7 +107,6 @@ const HEADERS = [
     (email: never) => (
       <PopupEmailHeader
         email={email}
-        format_email_popup={() => "Today"}
         is_fullscreen={false}
         is_hint_visible={() => false}
         label_tokens={[]}
@@ -168,7 +170,6 @@ describe("the popup header of a message shown from its thread", () => {
             e2e_sender_bound: true,
           } as never
         }
-        format_email_popup={() => "Today"}
         is_fullscreen={false}
         is_hint_visible={() => false}
         label_tokens={[]}
