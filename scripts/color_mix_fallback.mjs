@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 const text_property = /^(color|fill|stroke|caret-color|.*text-decoration-color|--(text|txt|icon)-.*|--.*-(on-solid|foreground|fg))$/;
-const ink_name = /^--(color-)?(text|txt|icon)-|foreground|-fg$/;
+const ink_name = /(?:^--(?:color-)?(?:text|txt|icon)-)|(?:(?:foreground|-fg)$)/;
 const tints = [
   [/danger|destructive|error/, [239, 68, 68]],
   [/warning/, [245, 158, 11]],
