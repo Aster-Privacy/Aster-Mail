@@ -790,6 +790,7 @@ export const zh_TW = {
     post: "發布",
     link_copied: "連結已複製到剪貼簿",
     invite_sent: "邀請已寄出",
+    sent_copy_missing: "郵件已寄出，但無法在「寄件備份」資料夾中儲存副本。",
     email_sent: "郵件已傳送。",
     undo_send_already_sent: "撤銷失敗。郵件已傳送。",
     undo_send_failed: "撤銷失敗。請重試。",

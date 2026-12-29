@@ -935,6 +935,7 @@ export const ja = {
     post: "投稿",
     link_copied: "リンクをクリップボードにコピーしました",
     invite_sent: "招待を送信しました",
+    sent_copy_missing: "メールは送信されましたが、送信済みフォルダにコピーを保存できませんでした。",
     email_sent: "メールを送信しました。",
     undo_send_already_sent: "元に戻せませんでした。送信済みです。",
     undo_send_failed: "元に戻せませんでした。もう一度お試しください。",

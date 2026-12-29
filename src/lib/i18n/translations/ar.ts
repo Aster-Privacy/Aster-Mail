@@ -867,6 +867,7 @@ export const ar = {
     post: "نشر",
     link_copied: "تم نسخ الرابط إلى الحافظة",
     invite_sent: "تم إرسال الدعوة",
+    sent_copy_missing: "تم إرسال البريد، ولكن تعذّر حفظ نسخة في مجلد البريد المُرسل.",
     email_sent: "تم إرسال البريد.",
     undo_send_already_sent: "تعذّر التراجع. تم الإرسال بالفعل.",
     undo_send_failed: "تعذّر التراجع. حاول مرة أخرى.",

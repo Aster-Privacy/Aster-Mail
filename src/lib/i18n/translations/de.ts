@@ -794,6 +794,7 @@ export const de = {
     post: "Posten",
     link_copied: "Link in die Zwischenablage kopiert",
     invite_sent: "Einladung gesendet",
+    sent_copy_missing: "E-Mail gesendet, aber es konnte keine Kopie im Ordner „Gesendet“ gespeichert werden.",
     email_sent: "E-Mail gesendet.",
     undo_send_already_sent: "Rückgängig fehlgeschlagen. Bereits gesendet.",
     undo_send_failed: "Rückgängig fehlgeschlagen. Versuchen Sie es erneut.",

@@ -784,6 +784,7 @@ export const pt_br = {
     post: "Publicar",
     link_copied: "Link copiado para a área de transferência",
     invite_sent: "Convite enviado",
+    sent_copy_missing: "E-mail enviado, mas não foi possível salvar uma cópia na pasta Enviados.",
     email_sent: "E-mail enviado.",
     undo_send_already_sent: "Não foi possível desfazer. Já enviado.",
     undo_send_failed: "Não foi possível desfazer. Tente novamente.",
