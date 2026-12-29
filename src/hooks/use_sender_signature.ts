@@ -44,6 +44,7 @@ interface UseSenderSignatureReturn {
   signature_ref: React.RefObject<DecryptedSignature | null>;
   mark_signature_applied: (signature: DecryptedSignature | null) => void;
   reset_signature: () => void;
+  adopt_existing_signature: () => void;
 }
 
 export function use_sender_signature({
@@ -63,6 +64,9 @@ export function use_sender_signature({
   const applied_id_ref = useRef<string | null>(null);
   const on_swapped_ref = useRef(on_swapped);
   const [is_applied, set_is_applied] = useState(false);
+  const is_applied_ref = useRef(is_applied);
+
+  is_applied_ref.current = is_applied;
 
   signature_ref.current = signature;
   on_swapped_ref.current = on_swapped;
@@ -80,6 +84,19 @@ export function use_sender_signature({
     set_is_applied(false);
   }, []);
 
+  const adopt_existing_signature = useCallback(() => {
+    const editor = editor_ref.current;
+
+    if (is_applied_ref.current || !editor) return;
+
+    applied_id_ref.current =
+      find_own_signature(editor)?.getAttribute("data-aster-signature-id") ??
+      signature_ref.current?.id ??
+      null;
+    is_applied_ref.current = true;
+    set_is_applied(true);
+  }, [editor_ref]);
+
   useEffect(() => {
     if (!enabled || !is_applied) return;
     if (applied_id_ref.current === (signature?.id ?? null)) return;
@@ -91,6 +108,8 @@ export function use_sender_signature({
     const existing = find_own_signature(editor);
     const had_signature = applied_id_ref.current !== null;
 
+    if (!existing && had_signature) return;
+
     applied_id_ref.current = signature?.id ?? null;
 
     if (!signature) {
@@ -101,8 +120,6 @@ export function use_sender_signature({
 
       return;
     }
-
-    if (!existing && had_signature) return;
 
     const sanitized = sanitize_html(
       get_formatted_signature(signature),
@@ -123,5 +140,10 @@ export function use_sender_signature({
     on_swapped_ref.current(editor);
   }, [enabled, is_applied, signature, editor_ref, get_formatted_signature]);
 
-  return { signature_ref, mark_signature_applied, reset_signature };
+  return {
+    signature_ref,
+    mark_signature_applied,
+    reset_signature,
+    adopt_existing_signature,
+  };
 }

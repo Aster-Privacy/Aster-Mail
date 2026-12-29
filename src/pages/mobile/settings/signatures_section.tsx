@@ -54,10 +54,16 @@ import {
   set_default_signature,
 } from "@/services/api/signatures";
 import { use_signatures } from "@/contexts/signatures_context";
+import { use_sender_aliases } from "@/hooks/use_sender_aliases";
+import { signature_addresses } from "@/lib/signature_addresses";
 import {
-  use_sender_aliases,
-  is_signature_bindable_sender,
-} from "@/hooks/use_sender_aliases";
+  SignatureAddressPicker,
+  SignatureUsage,
+} from "@/components/settings/signature_section/address_picker";
+import {
+  copy_of_signature,
+  signature_address_changes,
+} from "@/components/settings/signature_section/save_payload";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { PlanUpgradeButton } from "@/components/common/plan_locked";
@@ -129,11 +135,12 @@ export function SignaturesSection({
 }) {
   const { t } = use_i18n();
   const { reload_signatures: reload_context_signatures } = use_signatures();
-  const { sender_options } = use_sender_aliases();
+  const { sender_options, off_options = [] } = use_sender_aliases();
+  const address_options = [...sender_options, ...off_options];
+  const [supports_address_lists, set_supports_address_lists] = useState(false);
   const { preferences, update_preference } = use_preferences();
   const { limits } = use_plan_limits();
   const is_paid_plan = !!limits && limits.plan_code !== "free";
-  const sender_aliases = sender_options.filter(is_signature_bindable_sender);
   const [has_badges, set_has_badges] = useState(false);
   const editor_div_ref = useRef<HTMLDivElement>(null);
   const image_input_ref = useRef<HTMLInputElement>(null);
@@ -144,7 +151,8 @@ export function SignaturesSection({
   const [editing_id, set_editing_id] = useState<string | null>(null);
   const [editor_name, set_editor_name] = useState("");
   const [editor_content, set_editor_content] = useState("");
-  const [editor_alias_id, set_editor_alias_id] = useState<string | null>(null);
+  const [editor_address_ids, set_editor_address_ids] = useState<string[]>([]);
+  const [editor_make_default, set_editor_make_default] = useState(false);
   const [editor_placement, set_editor_placement] =
     useState<SignaturePlacement | null>(null);
   const [is_saving, set_is_saving] = useState(false);
@@ -246,6 +254,7 @@ export function SignaturesSection({
 
       if (res.data) {
         set_signatures(res.data.signatures);
+        set_supports_address_lists(res.data.supports_address_lists);
         set_load_error(false);
       } else {
         set_load_error(true);
@@ -266,7 +275,8 @@ export function SignaturesSection({
     set_editing_id(null);
     set_editor_name("");
     set_editor_content("");
-    set_editor_alias_id(null);
+    set_editor_address_ids([]);
+    set_editor_make_default(false);
     set_editor_placement(null);
     set_editor_open(true);
     requestAnimationFrame(() => rich_editor.set_html(""));
@@ -277,7 +287,8 @@ export function SignaturesSection({
       set_editing_id(sig.id);
       set_editor_name(sig.name);
       set_editor_content(sig.content);
-      set_editor_alias_id(sig.alias_id);
+      set_editor_address_ids(signature_addresses(sig));
+      set_editor_make_default(false);
       set_editor_placement(sig.placement);
       set_editor_open(true);
       requestAnimationFrame(() => {
@@ -296,9 +307,33 @@ export function SignaturesSection({
     set_editing_id(null);
     set_editor_name("");
     set_editor_content("");
-    set_editor_alias_id(null);
+    set_editor_address_ids([]);
+    set_editor_make_default(false);
     set_editor_placement(null);
   }, []);
+
+  const open_duplicate = useCallback(
+    (sig: DecryptedSignature) => {
+      const copy = copy_of_signature(
+        sig,
+        t("settings.signature_copy_name", { name: sig.name }),
+      );
+
+      set_editing_id(null);
+      set_editor_name(copy.name);
+      set_editor_content(copy.content);
+      set_editor_address_ids([]);
+      set_editor_make_default(false);
+      set_editor_placement(copy.placement);
+      set_editor_open(true);
+      requestAnimationFrame(() =>
+        rich_editor.set_html(
+          copy.is_html ? copy.content : plain_signature_to_html(copy.content),
+        ),
+      );
+    },
+    [rich_editor, t],
+  );
 
   const handle_save = useCallback(async () => {
     const html_content = rich_editor.get_html();
@@ -313,8 +348,14 @@ export function SignaturesSection({
       name: editor_name.trim(),
       content: signature_content,
       is_html: has_rich_content,
-      alias_id: editor_alias_id,
       placement: editor_placement,
+      ...signature_address_changes({
+        editing: signatures.find((sig) => sig.id === editing_id) ?? null,
+        signatures,
+        selected: editor_address_ids,
+        make_default: editor_make_default,
+        multiple: supports_address_lists,
+      }),
     };
 
     if (!signature_content_fits(form_data.content)) {
@@ -324,68 +365,35 @@ export function SignaturesSection({
       return;
     }
 
-    if (editing_id) {
-      const res = await update_signature(editing_id, form_data).catch(() => ({
-        data: null,
-        error: t("common.something_went_wrong"),
-      }));
-
-      if (res.error) {
-        show_toast(res.error, "error");
-      } else {
-        set_signatures((prev) =>
-          prev.map((sig) =>
-            sig.id === editing_id
-              ? {
-                  ...sig,
-                  name: form_data.name,
-                  content: form_data.content,
-                  is_html: has_rich_content,
-                  alias_id: editor_alias_id,
-                  placement: editor_placement,
-                }
-              : sig,
-          ),
+    const failed = () => ({
+      data: null,
+      error: t("common.something_went_wrong"),
+    });
+    const res = editing_id
+      ? await update_signature(editing_id, form_data).catch(failed)
+      : await create_signature(form_data, form_data.is_default ?? false).catch(
+          failed,
         );
-        reload_context_signatures();
-        close_editor();
-      }
+
+    if (res.error) {
+      show_toast(res.error, "error");
     } else {
-      const is_first = signatures.length === 0;
-      const res = await create_signature(form_data, is_first).catch(() => ({
-        data: null,
-        error: t("common.something_went_wrong"),
-      }));
-
-      if (res.error || !res.data) {
-        show_toast(res.error || t("common.something_went_wrong"), "error");
-      } else {
-        const new_sig: DecryptedSignature = {
-          id: res.data.id,
-          name: form_data.name,
-          content: form_data.content,
-          is_default: is_first && !editor_alias_id,
-          is_html: has_rich_content,
-          alias_id: editor_alias_id,
-          placement: editor_placement,
-          created_at: res.data.created_at,
-          updated_at: res.data.created_at,
-        };
-
-        set_signatures((prev) => [...prev, new_sig]);
-        reload_context_signatures();
-        close_editor();
-      }
+      close_editor();
+      await load_signatures();
+      reload_context_signatures();
     }
 
     set_is_saving(false);
   }, [
     rich_editor,
     editor_name,
-    editor_alias_id,
+    editor_address_ids,
+    editor_make_default,
     editor_placement,
     editing_id,
-    signatures.length,
+    signatures,
+    supports_address_lists,
+    load_signatures,
     reload_context_signatures,
     close_editor,
     t,
@@ -438,16 +446,25 @@ export function SignaturesSection({
       set_signatures((prev) => {
         const filtered = prev.filter((s) => s.id !== id);
 
+        if (supports_address_lists) return filtered;
+
         if (filtered.length > 0 && !filtered.some((s) => s.is_default)) {
           filtered[0].is_default = true;
         }
 
         return filtered;
       });
+      if (supports_address_lists) await load_signatures();
       reload_context_signatures();
     }
     set_deleting_id(null);
-  }, [delete_confirm.id, reload_context_signatures, t]);
+  }, [
+    delete_confirm.id,
+    supports_address_lists,
+    load_signatures,
+    reload_context_signatures,
+    t,
+  ]);
 
   if (editor_open) {
     return (
@@ -711,47 +728,16 @@ export function SignaturesSection({
             <label className="block text-[13px] font-medium text-[var(--text-primary)] mb-1.5">
               {t("settings.signature_alias")}
             </label>
-            <div className="rounded-xl border border-[var(--border-secondary)] bg-[var(--mobile-bg-card)] overflow-hidden">
-              <div>
-                <button
-                  className="flex w-full items-center gap-3 px-4 py-3 text-start active:bg-[var(--mobile-bg-card-hover)]"
-                  type="button"
-                  onClick={() => set_editor_alias_id(null)}
-                >
-                  <span className="min-w-0 flex-1 text-[15px] text-[var(--text-primary)]">
-                    {t("settings.signature_alias_default")}
-                  </span>
-                  {editor_alias_id === null && (
-                    <CheckIcon className="h-5 w-5 shrink-0 text-[var(--accent-color,#3b82f6)]" />
-                  )}
-                </button>
-                {sender_aliases.map((alias) => {
-                  const in_use = signatures.some(
-                    (s) => s.alias_id === alias.id && s.id !== editing_id,
-                  );
-
-                  return (
-                    <button
-                      key={alias.id}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-start active:bg-[var(--mobile-bg-card-hover)] disabled:opacity-50"
-                      disabled={in_use}
-                      type="button"
-                      onClick={() => set_editor_alias_id(alias.id)}
-                    >
-                      <span className="min-w-0 flex-1 text-[15px] text-[var(--text-primary)]">
-                        {alias.email}
-                        {in_use
-                          ? ` (${t("settings.signature_alias_in_use")})`
-                          : ""}
-                      </span>
-                      {editor_alias_id === alias.id && (
-                        <CheckIcon className="h-5 w-5 shrink-0 text-[var(--accent-color,#3b82f6)]" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <SignatureAddressPicker
+              editing_id={editing_id}
+              make_default={editor_make_default}
+              multiple={supports_address_lists}
+              options={address_options}
+              selected={editor_address_ids}
+              signatures={signatures}
+              on_change={set_editor_address_ids}
+              on_make_default={set_editor_make_default}
+            />
           </div>
           <div>
             <label className="block text-[13px] font-medium text-[var(--text-primary)] mb-1.5">
@@ -893,7 +879,10 @@ export function SignaturesSection({
                   className="mt-2 line-clamp-3 text-[13px] text-[var(--text-muted)] [&_img]:max-h-16 [&_img]:rounded"
                   tabIndex={-1}
                 />
-                <div className="mt-3 flex items-center gap-2">
+                <div className="mt-2 text-[12px] text-[var(--text-muted)]">
+                  <SignatureUsage options={address_options} signature={sig} />
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
                   <button
                     className="text-[13px] text-[var(--accent-color,#3b82f6)]"
                     type="button"
@@ -901,15 +890,23 @@ export function SignaturesSection({
                   >
                     {t("common.edit")}
                   </button>
-                  {!sig.is_default && !sig.alias_id && (
-                    <button
-                      className="text-[13px] text-[var(--accent-color,#3b82f6)]"
-                      type="button"
-                      onClick={() => handle_set_default(sig.id)}
-                    >
-                      {t("common.set_as_default")}
-                    </button>
-                  )}
+                  <button
+                    className="text-[13px] text-[var(--accent-color,#3b82f6)]"
+                    type="button"
+                    onClick={() => open_duplicate(sig)}
+                  >
+                    {t("settings.signature_duplicate")}
+                  </button>
+                  {!sig.is_default &&
+                    (supports_address_lists || !sig.alias_id) && (
+                      <button
+                        className="text-[13px] text-[var(--accent-color,#3b82f6)]"
+                        type="button"
+                        onClick={() => handle_set_default(sig.id)}
+                      >
+                        {t("common.set_as_default")}
+                      </button>
+                    )}
                   <button
                     className="ms-auto text-[13px] text-[var(--color-danger,#ef4444)]"
                     disabled={deleting_id === sig.id}

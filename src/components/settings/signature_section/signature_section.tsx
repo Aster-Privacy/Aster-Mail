@@ -25,6 +25,7 @@ import {
   PencilIcon,
   PhotoIcon,
   PencilSquareIcon,
+  DocumentDuplicateIcon,
 } from "@heroicons/react/24/solid";
 import { PlusIcon } from "@heroicons/react/16/solid";
 import { Bars3BottomLeftIcon, XMarkIcon } from "@heroicons/react/20/solid";
@@ -46,6 +47,7 @@ import {
   SignatureTableControl,
   use_signature_table_keys,
 } from "./table_control";
+import { SignatureAddressPicker, SignatureUsage } from "./address_picker";
 
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
@@ -81,7 +83,9 @@ export function SignatureSection() {
     t,
     preferences,
     update_preference,
-    sender_aliases,
+    address_options,
+    supports_address_lists,
+    open_duplicate_editor,
     is_paid_plan,
     signatures,
     is_initial_load,
@@ -282,43 +286,20 @@ export function SignatureSection() {
               <span className="text-sm font-medium block mb-2 text-txt-primary">
                 {t("settings.signature_alias")}
               </span>
-              <Select
-                value={editor.alias_id ?? "__default__"}
-                onValueChange={(value) =>
-                  set_editor((prev) => ({
-                    ...prev,
-                    alias_id: value === "__default__" ? null : value,
-                  }))
+              <SignatureAddressPicker
+                editing_id={editor.editing_id}
+                make_default={editor.make_default}
+                multiple={supports_address_lists}
+                options={address_options}
+                selected={editor.address_ids}
+                signatures={signatures}
+                on_change={(address_ids) =>
+                  set_editor((prev) => ({ ...prev, address_ids }))
                 }
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__default__">
-                    {t("settings.signature_alias_default")}
-                  </SelectItem>
-                  {sender_aliases.map((alias) => {
-                    const in_use = signatures.some(
-                      (s) =>
-                        s.alias_id === alias.id && s.id !== editor.editing_id,
-                    );
-
-                    return (
-                      <SelectItem
-                        key={alias.id}
-                        disabled={in_use}
-                        value={alias.id}
-                      >
-                        {alias.email}
-                        {in_use
-                          ? ` (${t("settings.signature_alias_in_use")})`
-                          : ""}
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
+                on_make_default={(make_default) =>
+                  set_editor((prev) => ({ ...prev, make_default }))
+                }
+              />
             </div>
 
             <div>
@@ -468,20 +449,15 @@ export function SignatureSection() {
         ) : (
           <Island divided>
             {signatures.map((signature) => {
-              const bound_alias = signature.alias_id
-                ? sender_aliases.find((a) => a.id === signature.alias_id)
-                : null;
-
               return (
                 <IslandRow
                   key={signature.id}
                   description={
                     <span className="flex min-w-0 flex-col gap-1">
-                      <span className="truncate" dir="auto">
-                        {bound_alias
-                          ? bound_alias.email
-                          : t("settings.signature_alias_default")}
-                      </span>
+                      <SignatureUsage
+                        options={address_options}
+                        signature={signature}
+                      />
                       <span
                         dangerouslySetInnerHTML={{
                           __html: signature.is_html
@@ -509,15 +485,16 @@ export function SignatureSection() {
                   }
                   trailing={
                     <span className="flex items-center gap-1">
-                      {!signature.is_default && !signature.alias_id && (
-                        <Button
-                          size="md"
-                          variant="outline"
-                          onClick={() => handle_set_default(signature.id)}
-                        >
-                          {t("common.set_as_default")}
-                        </Button>
-                      )}
+                      {!signature.is_default &&
+                        (supports_address_lists || !signature.alias_id) && (
+                          <Button
+                            size="md"
+                            variant="outline"
+                            onClick={() => handle_set_default(signature.id)}
+                          >
+                            {t("common.set_as_default")}
+                          </Button>
+                        )}
                       <IslandIconButton
                         label={t("common.edit")}
                         size="sm"
@@ -525,6 +502,14 @@ export function SignatureSection() {
                         onClick={() => open_edit_editor(signature)}
                       >
                         <PencilIcon className="w-4 h-4" />
+                      </IslandIconButton>
+                      <IslandIconButton
+                        label={t("settings.signature_duplicate")}
+                        size="sm"
+                        title={t("settings.signature_duplicate")}
+                        onClick={() => open_duplicate_editor(signature)}
+                      >
+                        <DocumentDuplicateIcon className="w-4 h-4" />
                       </IslandIconButton>
                       <IslandIconButton
                         className="trash_btn text-txt-secondary hover:text-txt-primary"

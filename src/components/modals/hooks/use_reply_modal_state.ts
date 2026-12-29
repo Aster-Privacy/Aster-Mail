@@ -269,7 +269,9 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   const sender_manually_selected_ref = useRef(false);
   const preferred_sender_ready = use_preferred_sender_ready();
 
+  const before_sender_change_ref = useRef<() => void>(() => {});
   const set_selected_sender = useCallback((value: SenderOption | null) => {
+    if (value !== null) before_sender_change_ref.current();
     sender_manually_selected_ref.current = value !== null;
     set_selected_sender_state(value);
   }, []);
@@ -1023,15 +1025,23 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
   use_escape_layer(is_open, on_close, "reply_modal");
 
-  const { signature_ref, mark_signature_applied, reset_signature } =
-    use_sender_signature({
-      editor_ref: message_editor_ref,
-      selected_sender,
-      enabled:
-        is_open && preferences.signature_mode === "auto" && !is_plain_text_mode,
-      on_swapped: (editor) =>
-        set_reply_message(read_compose_editor_html(editor.innerHTML)),
-    });
+  const {
+    signature_ref,
+    mark_signature_applied,
+    reset_signature,
+    adopt_existing_signature,
+  } = use_sender_signature({
+    editor_ref: message_editor_ref,
+    selected_sender,
+    enabled:
+      is_open && preferences.signature_mode === "auto" && !is_plain_text_mode,
+    on_swapped: (editor) =>
+      set_reply_message(read_compose_editor_html(editor.innerHTML)),
+  });
+
+  before_sender_change_ref.current = () => {
+    if (content_initialized_ref.current) adopt_existing_signature();
+  };
 
   const existing_draft_ref = useRef(existing_draft);
 

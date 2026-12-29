@@ -460,7 +460,10 @@ export function use_compose({
   const sender_manually_selected_ref = useRef(false);
   const preferred_sender_ready = use_preferred_sender_ready();
 
+  const before_sender_change_ref = useRef<() => void>(() => {});
+
   const set_selected_sender = useCallback((value: SenderOption | null) => {
+    if (value !== null) before_sender_change_ref.current();
     sender_manually_selected_ref.current = value !== null;
     set_selected_sender_state(value);
   }, []);
@@ -1626,6 +1629,31 @@ export function use_compose({
 
   const last_signature_id_ref = useRef<string | null>(null);
 
+  before_sender_change_ref.current = () => {
+    const editor = message_textarea_ref.current;
+
+    if (content_initialized_ref.current || !edit_draft || !editor) return;
+    if (
+      edit_draft.id === "" &&
+      edit_draft.draft_type !== "new" &&
+      !edit_draft.is_restored_send
+    ) {
+      return;
+    }
+
+    const previous = signature_for_sender(
+      selected_sender,
+      resolve_signature,
+      default_signature,
+    );
+
+    content_initialized_ref.current = true;
+    last_signature_id_ref.current =
+      find_own_signature(editor)?.getAttribute("data-aster-signature-id") ??
+      previous?.id ??
+      null;
+  };
+
   useLayoutEffect(() => {
     if (!content_initialized_ref.current) return;
     if (preferences.signature_mode !== "auto") return;
@@ -1640,8 +1668,11 @@ export function use_compose({
     );
 
     if (!target) {
-      const stale =
-        selected_sender?.type === "ghost" ? find_own_signature(editor) : null;
+      const had_signature =
+        !!selected_sender &&
+        (selected_sender.type === "ghost" ||
+          last_signature_id_ref.current !== null);
+      const stale = had_signature ? find_own_signature(editor) : null;
 
       if (stale) {
         stale.remove();
@@ -1650,8 +1681,8 @@ export function use_compose({
             ? editor_plain_text(editor)
             : read_compose_editor_html(editor.innerHTML),
         );
+        last_signature_id_ref.current = null;
       }
-      last_signature_id_ref.current = null;
 
       return;
     }
