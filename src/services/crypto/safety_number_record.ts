@@ -32,7 +32,6 @@ export interface StoredVerification {
   verified_at: number;
   pin_fingerprint?: string;
   signed_pin_fingerprint?: string;
-  unsigned_pin_fingerprint?: string;
   accepted_pin_fingerprint?: string;
 }
 

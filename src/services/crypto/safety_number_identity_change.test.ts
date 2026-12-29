@@ -522,6 +522,40 @@ describe("verified contact whose identity key is replaced", () => {
     expect(await send("two")).not.toBeNull();
   });
 
+  it("sends again once a key first seen unsigned arrives signed", async () => {
+    await publish_address_entry(first_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+    await verify_contact();
+    await accept_as_earlier_release(await publish_unsigned_entry(later_keys));
+    await expect_refused("two");
+    sign_in();
+    expect(await read_safety_number_state(CONTACT)).toBe("changed");
+
+    h.vault = sender_vault;
+    await publish_address_entry(first_owner, later_keys, [first_keys]);
+
+    sign_in();
+    expect(await read_safety_number_state(CONTACT)).toBe("verified");
+    h.vault = sender_vault;
+    expect(await send("two")).not.toBeNull();
+  });
+
+  it("claims nothing when the lookup fails after an unsigned answer", async () => {
+    await publish_address_entry(first_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+    await verify_contact();
+    await accept_as_earlier_release(await publish_unsigned_entry(later_keys));
+    await expect_refused("two");
+
+    h.offline = true;
+
+    await expect(send("two")).rejects.toBeInstanceOf(
+      RatchetLookupUnavailableError,
+    );
+    sign_in();
+    expect(await read_safety_number_state(CONTACT)).toBeNull();
+  });
+
   it("reads as changed after an unsigned replacement is trusted", async () => {
     await publish_address_entry(first_owner, first_keys);
     expect(await send("one")).not.toBeNull();

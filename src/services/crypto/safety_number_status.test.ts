@@ -347,7 +347,11 @@ describe("safety number status", () => {
 
     expect(await read_safety_number_state(SASHA)).toBe("changed");
     expect((await load_safety_number(SASHA))?.state).toBe("changed");
-    expect(state.signature_checks).toBe(1);
+    expect(state.signature_checks).toBe(2);
+
+    state.bound = true;
+
+    expect(await read_safety_number_state(SASHA)).toBe("verified");
   });
 
   it("stays verified when the compared key signed the new identity key", async () => {

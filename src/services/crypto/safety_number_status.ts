@@ -144,10 +144,7 @@ function state_of(
 async function remember_pin_check(
   slot: ContactSlot,
   record: StoredVerification,
-  found: Pick<
-    StoredVerification,
-    "signed_pin_fingerprint" | "unsigned_pin_fingerprint"
-  >,
+  signed_pin_fingerprint: string,
 ): Promise<void> {
   await with_contact_lock(slot, async () => {
     const latest = await read_verification(slot);
@@ -157,7 +154,7 @@ async function remember_pin_check(
 
     await write_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot, {
       ...latest,
-      ...found,
+      signed_pin_fingerprint,
     } satisfies StoredVerification);
   }).catch(() => undefined);
 }
@@ -170,7 +167,6 @@ async function settle_pin_signature(
   unpinned_key: string | null,
 ): Promise<IdentitySignature> {
   if (record.signed_pin_fingerprint === pin_fingerprint) return "signed";
-  if (record.unsigned_pin_fingerprint === pin_fingerprint) return "unsigned";
 
   const signature = await check_identity_signature(
     email,
@@ -179,12 +175,8 @@ async function settle_pin_signature(
     pin_fingerprint,
   );
 
-  if (signature === "signed" || signature === "unsigned") {
-    await remember_pin_check(slot, record, {
-      [signature === "signed"
-        ? "signed_pin_fingerprint"
-        : "unsigned_pin_fingerprint"]: pin_fingerprint,
-    });
+  if (signature === "signed") {
+    await remember_pin_check(slot, record, pin_fingerprint);
   }
 
   return signature;
