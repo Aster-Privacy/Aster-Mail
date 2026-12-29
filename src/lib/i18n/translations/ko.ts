@@ -13901,6 +13901,9 @@ export const ko = {
       "이 초대는 {{sender}}에서 보냈지만 주최자는 {{organizer}}(으)로 표시되어 있습니다. 예상하지 못한 경우 응답하기 전에 주최자에게 확인하세요.",
     invite_card_reply_confirm:
       "응답은 보낸 사람({{sender}})이 아닌 {{organizer}}에게 전송됩니다. 이 주최자를 신뢰하는 경우에만 보내세요.",
+    invite_card_reply_from: "{{address}} 주소로 회신합니다.",
+    invite_card_reply_from_confirm:
+      "Aster에서 어느 주소로 이 초대를 받았는지 확인할 수 없습니다. {{organizer}}님에게는 응답이 {{address}}에서 온 것으로 표시됩니다.",
     invite_card_reply_confirm_send: "응답 보내기",
   },
   settings_search: {

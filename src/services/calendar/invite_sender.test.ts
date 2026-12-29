@@ -294,3 +294,60 @@ describe("reply_identity", () => {
     expect(identity.display_name).toBe("Me");
   });
 });
+
+describe("reply_identity delivery address", () => {
+  afterEach(() => set_own_addresses([]));
+
+  it("answers from the alias the mail reached when no own address is listed", () => {
+    set_own_addresses(["work@astermail.org"]);
+
+    const identity = reply_identity(
+      options,
+      ["friend@example.com"],
+      "me@astermail.org",
+      "Me",
+      "work@astermail.org",
+    );
+
+    expect(identity.reply_email).toBe("work@astermail.org");
+    expect(identity.certain).toBe(true);
+  });
+
+  it("answers from the alias the mail reached when the guest list names the primary", () => {
+    set_own_addresses(["work@astermail.org"]);
+
+    const identity = reply_identity(
+      options,
+      ["me@astermail.org"],
+      "me@astermail.org",
+      "Me",
+      "work@astermail.org",
+    );
+
+    expect(identity.reply_email).toBe("work@astermail.org");
+  });
+
+  it("matches a listed alias written with an extra dot", () => {
+    set_own_addresses(["work@astermail.org"]);
+
+    const identity = reply_identity(
+      options,
+      ["wo.rk@astermail.org"],
+      "me@astermail.org",
+      "Me",
+    );
+
+    expect(identity.reply_email).toBe("work@astermail.org");
+  });
+
+  it("flags an answer as uncertain when nothing identifies the address", () => {
+    const identity = reply_identity(
+      options,
+      ["friend@example.com"],
+      "me@astermail.org",
+      "Me",
+    );
+
+    expect(identity.certain).toBe(false);
+  });
+});

@@ -12830,6 +12830,9 @@ export const zh_CN = {
       "此邀请由 {{sender}} 发送，但其中列出的组织者是 {{organizer}}。如果这出乎您的意料，请在回复前先与组织者确认。",
     invite_card_reply_confirm:
       "您的回复将发送给 {{organizer}}，而不是发件人 {{sender}}。请仅在您信任此组织者时发送。",
+    invite_card_reply_from: "你将使用 {{address}} 回复。",
+    invite_card_reply_from_confirm:
+      "Aster 无法确定是你的哪个地址收到了此邀请。{{organizer}} 会看到你的回复来自 {{address}}。",
     invite_card_reply_confirm_send: "发送回复",
   },
   settings_search: {

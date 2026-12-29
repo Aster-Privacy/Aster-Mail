@@ -14032,6 +14032,9 @@ export const ar = {
       "أرسل {{sender}} هذه الدعوة، لكنها تذكر {{organizer}} بصفته المنظِّم. إذا لم تكن تتوقع ذلك، فتحقق مع المنظِّم قبل الرد.",
     invite_card_reply_confirm:
       "سيُرسل ردك إلى {{organizer}}، وليس إلى المرسِل {{sender}}. لا ترسله إلا إذا كنت تثق بهذا المنظِّم.",
+    invite_card_reply_from: "سترد من {{address}}.",
+    invite_card_reply_from_confirm:
+      "يتعذر على Aster معرفة أي من عناوينك استلم هذه الدعوة. سيرى {{organizer}} أن ردك يأتي من {{address}}.",
     invite_card_reply_confirm_send: "إرسال الرد",
   },
   settings_search: {

@@ -14278,6 +14278,9 @@ export const tr = {
       "Bu davet {{sender}} tarafından gönderildi, ancak düzenleyen olarak {{organizer}} görünüyor. Bunu beklemiyorsanız yanıt vermeden önce düzenleyenle görüşün.",
     invite_card_reply_confirm:
       "Yanıtınız gönderen {{sender}} adresine değil, {{organizer}} adresine gidecek. Yalnızca bu düzenleyene güveniyorsanız gönderin.",
+    invite_card_reply_from: "{{address}} adresinden yanıt veriyorsunuz.",
+    invite_card_reply_from_confirm:
+      "Aster bu davetin hangi adresinize geldiğini belirleyemiyor. {{organizer}}, yanıtınızın {{address}} adresinden geldiğini görecek.",
     invite_card_reply_confirm_send: "Yanıtı gönder",
   },
   settings_search: {

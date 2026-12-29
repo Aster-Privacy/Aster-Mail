@@ -13742,6 +13742,9 @@ export const hi = {
       "यह आमंत्रण {{sender}} ने भेजा है, लेकिन इसमें आयोजक के रूप में {{organizer}} दिया गया है। अगर आपको इसकी उम्मीद नहीं थी, तो जवाब देने से पहले आयोजक से पुष्टि करें।",
     invite_card_reply_confirm:
       "आपका जवाब भेजने वाले {{sender}} को नहीं, बल्कि {{organizer}} को जाएगा। इसे तभी भेजें जब आपको इस आयोजक पर भरोसा हो।",
+    invite_card_reply_from: "आप {{address}} से जवाब देंगे।",
+    invite_card_reply_from_confirm:
+      "Aster यह पता नहीं लगा सकता कि आपके किस पते पर यह आमंत्रण आया था। {{organizer}} को दिखेगा कि आपका जवाब {{address}} से आया है।",
     invite_card_reply_confirm_send: "जवाब भेजें",
   },
   settings_search: {

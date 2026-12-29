@@ -14065,6 +14065,9 @@ export const en: Translations = {
       "{{sender}} sent this invitation, but it lists {{organizer}} as the organizer. If you don't expect that, check with the organizer before you respond.",
     invite_card_reply_confirm:
       "Your response goes to {{organizer}}, not to the sender, {{sender}}. Send it only if you trust this organizer.",
+    invite_card_reply_from: "You reply from {{address}}.",
+    invite_card_reply_from_confirm:
+      "Aster can't tell which of your addresses received this invitation. {{organizer}} will see that your response comes from {{address}}.",
     invite_card_reply_confirm_send: "Send response",
   },
   settings_search: {

@@ -749,6 +749,8 @@ export interface CalendarTranslations {
   invite_card_reply_send_failed: string;
   invite_card_reply_address_unavailable: string;
   invite_card_organizer_mismatch: string;
+  invite_card_reply_from: string;
+  invite_card_reply_from_confirm: string;
   invite_card_reply_confirm: string;
   invite_card_reply_confirm_send: string;
 }

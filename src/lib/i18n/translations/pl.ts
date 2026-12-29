@@ -14721,6 +14721,9 @@ export const pl = {
       "To zaproszenie pochodzi od {{sender}}, ale jako organizatora wskazuje {{organizer}}. Jeśli się tego nie spodziewasz, skontaktuj się z organizatorem, zanim odpowiesz.",
     invite_card_reply_confirm:
       "Twoja odpowiedź trafi do {{organizer}}, a nie do nadawcy, {{sender}}. Wyślij ją tylko wtedy, gdy ufasz temu organizatorowi.",
+    invite_card_reply_from: "Odpowiadasz z adresu {{address}}.",
+    invite_card_reply_from_confirm:
+      "Aster nie może ustalić, który z Twoich adresów otrzymał to zaproszenie. {{organizer}} zobaczy, że Twoja odpowiedź pochodzi z adresu {{address}}.",
     invite_card_reply_confirm_send: "Wyślij odpowiedź",
   },
   settings_search: {

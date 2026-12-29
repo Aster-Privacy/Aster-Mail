@@ -174,6 +174,32 @@ export interface ReplyIdentity {
   display_name: string | null;
   sender: { email: string; address_hash?: string } | null;
   blocked: boolean;
+  certain: boolean;
+}
+
+function listed_own_address(
+  options: SenderOption[],
+  addresses: (string | null | undefined)[],
+  self_email: string,
+): string | null {
+  const exact = own_address_among(addresses, self_email);
+
+  if (exact) return exact;
+
+  for (const address of addresses) {
+    const wanted = address?.trim();
+
+    if (
+      wanted &&
+      (same_sender_address(wanted, self_email) ||
+        find_invite_sender(options, wanted) ||
+        find_ghost_sender(options, wanted))
+    ) {
+      return wanted;
+    }
+  }
+
+  return null;
 }
 
 export function reply_identity(
@@ -181,15 +207,22 @@ export function reply_identity(
   attendee_addresses: (string | null | undefined)[],
   self_email: string,
   primary_display_name: string | null | undefined,
+  delivered_address?: string | null,
 ): ReplyIdentity {
   const primary_name = primary_display_name?.trim() || null;
-  const own = own_address_among(attendee_addresses, self_email);
+  const listed = listed_own_address(options, attendee_addresses, self_email);
+  const delivered = delivered_address?.trim() || null;
+  const own =
+    delivered && !(listed && same_sender_address(listed, delivered))
+      ? delivered
+      : listed;
   const fallback: ReplyIdentity = {
     attendee_email: own ?? self_email,
     reply_email: self_email,
     display_name: primary_name,
     sender: null,
     blocked: false,
+    certain: own !== null,
   };
 
   if (!own || same_sender_address(own, self_email)) {
@@ -208,6 +241,7 @@ export function reply_identity(
       display_name: match.display_name?.trim() || null,
       sender: { email: match.email, address_hash: match.address_hash },
       blocked: false,
+      certain: true,
     };
   }
 
@@ -218,6 +252,7 @@ export function reply_identity(
       display_name: null,
       sender: { email: own },
       blocked: false,
+      certain: true,
     };
   }
 
@@ -227,6 +262,7 @@ export function reply_identity(
     display_name: null,
     sender: null,
     blocked: true,
+    certain: true,
   };
 }
 

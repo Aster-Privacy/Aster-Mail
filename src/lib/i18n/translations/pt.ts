@@ -14630,6 +14630,9 @@ export const pt = {
       "{{sender}} enviou este convite, mas indica {{organizer}} como organizador. Se não estava à espera disso, confirme com o organizador antes de responder.",
     invite_card_reply_confirm:
       "A sua resposta será enviada para {{organizer}} e não para o remetente, {{sender}}. Envie-a apenas se confiar neste organizador.",
+    invite_card_reply_from: "Responde a partir de {{address}}.",
+    invite_card_reply_from_confirm:
+      "O Aster não consegue identificar qual dos seus endereços recebeu este convite. {{organizer}} verá que a sua resposta vem de {{address}}.",
     invite_card_reply_confirm_send: "Enviar resposta",
   },
   settings_search: {
