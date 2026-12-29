@@ -23,7 +23,7 @@ import type { ExtractedPurchaseDetails } from "./types";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import {
-  REVIEW_STORE_KEY,
+  review_store_key,
   apply_receipt_review,
   confirm_receipt,
   get_sender_merchant,
@@ -31,6 +31,8 @@ import {
   sanitize_review_text,
   save_receipt_correction,
 } from "./review_store";
+
+import { secure_clear_local_storage } from "@/services/crypto/secure_storage";
 
 const details: ExtractedPurchaseDetails = {
   document_kind: "receipt",
@@ -92,7 +94,7 @@ describe("review_store", () => {
 
   it("ignores a tampered store", () => {
     localStorage.setItem(
-      REVIEW_STORE_KEY,
+      review_store_key(),
       JSON.stringify({
         emails: { m1: { merchant_name: ["nope"], hidden: "yes" } },
         senders: { "receipts@stripe.com": { merchant_name: 7 } },
@@ -120,9 +122,24 @@ describe("review_store", () => {
       confirm_receipt(`m${index}`);
     }
 
-    const raw = JSON.parse(localStorage.getItem(REVIEW_STORE_KEY) ?? "{}");
+    const raw = JSON.parse(localStorage.getItem(review_store_key()) ?? "{}");
 
     expect(Object.keys(raw.emails).length).toBeLessThanOrEqual(300);
     expect(raw.emails.m319).toBeDefined();
+  });
+});
+
+describe("receipt corrections and sign-out", () => {
+  it("are removed by the sign-out storage sweep", () => {
+    save_receipt_correction("m1", details.merchant_source, {
+      merchant_name: "Aster Privacy",
+      order_id: null,
+    });
+    localStorage.setItem("receipt_review_v1", "{}");
+
+    secure_clear_local_storage();
+
+    expect(localStorage.getItem(review_store_key())).toBeNull();
+    expect(localStorage.getItem("receipt_review_v1")).toBeNull();
   });
 });

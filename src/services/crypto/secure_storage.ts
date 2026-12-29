@@ -71,6 +71,7 @@ const STORAGE_SALT_KEY = "aster_storage_salt";
 const DEVICE_ID_KEY = "aster_device_id";
 
 const SENSITIVE_STORAGE_KEYS = [
+  "receipt_review_v1",
   "astermail_session_key",
   "astermail_hmac_key",
   "astermail_encrypted_vault",
