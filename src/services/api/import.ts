@@ -111,6 +111,8 @@ export interface CreateJobResponse {
   job_id: string;
 }
 
+const BASE = "/mail/v1/import";
+
 export function create_import_job(
   req: CreateJobRequest,
 ): Promise<ApiResponse<CreateJobResponse>> {
