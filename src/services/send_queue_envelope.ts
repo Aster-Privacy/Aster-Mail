@@ -164,10 +164,11 @@ export async function create_sent_envelope(
   };
 
   try {
+    const vault_passphrase = get_passphrase_from_memory();
     const sealed = await seal_sent_envelope_when_enabled(
       envelope,
       vault.identity_key,
-      get_passphrase_from_memory(),
+      vault_passphrase,
     );
     const { encrypted, nonce } = sealed
       ? {
@@ -178,7 +179,7 @@ export async function create_sent_envelope(
           await with_own_signature(
             envelope,
             vault.identity_key,
-            get_passphrase_from_memory(),
+            vault_passphrase,
           ),
           vault,
           passphrase_bytes,
