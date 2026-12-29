@@ -201,7 +201,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
   const { preferences } = use_preferences();
   const auth = use_auth_safe();
   const account_id = auth?.current_account_id ?? "";
-  const { format_email_detail, format_exact_datetime } = use_date_format();
+  const { format_exact_datetime } = use_date_format();
   const [viewing_source, set_viewing_source] = useState(false);
   const [wrap_source, set_wrap_source] = useState(false);
   const [show_details_modal, set_show_details_modal] = useState(false);
@@ -909,7 +909,6 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
   return {
     t,
     auth,
-    format_email_detail,
     format_exact_datetime,
     viewing_source,
     set_viewing_source,

@@ -240,7 +240,6 @@ export function ThreadMessageBlock(
   const {
     t,
     auth,
-    format_email_detail,
     format_exact_datetime,
     viewing_source,
     set_viewing_source,
