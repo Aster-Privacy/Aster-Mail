@@ -35,8 +35,20 @@ export type OneTimePrekeyVerdict =
   | "grace"
   | "withheld";
 
-let peers = new Map<string, number>();
-let loaded_scope: string | null = null;
+interface PeerList {
+  scope: string;
+  peers: Map<string, number>;
+}
+
+let loaded: PeerList | null = null;
+let loading: { scope: string; list: Promise<PeerList | null> } | null = null;
+let generation = 0;
+
+export function reset_one_time_prekey_watch(): void {
+  generation += 1;
+  loaded = null;
+  loading = null;
+}
 
 async function current_scope(): Promise<string> {
   try {
@@ -69,8 +81,10 @@ async function storage_key(): Promise<CryptoKey | null> {
   }
 }
 
-function absorb_stored(stored: unknown): void {
-  if (!Array.isArray(stored)) return;
+function stored_peers(stored: unknown): Map<string, number> {
+  const peers = new Map<string, number>();
+
+  if (!Array.isArray(stored)) return peers;
 
   for (const entry of stored) {
     if (typeof entry === "string") {
@@ -84,38 +98,52 @@ function absorb_stored(stored: unknown): void {
       peers.set(entry[0], entry[1]);
     }
   }
+
+  return peers;
 }
 
-async function ensure_loaded(): Promise<string> {
+async function read_peers(scope: string): Promise<PeerList | null> {
+  try {
+    if (!(await storage_key())) return null;
+
+    const stored = await encrypted_get<unknown>(`${PEER_STORE_PREFIX}${scope}`);
+
+    if ((await current_scope()) !== scope) return null;
+
+    return { scope, peers: stored_peers(stored) };
+  } catch {
+    return null;
+  }
+}
+
+async function load_list(): Promise<PeerList | null> {
   const scope = await current_scope();
 
-  if (scope === loaded_scope) return scope;
+  if (loaded?.scope === scope) return loaded;
 
-  loaded_scope = scope;
-  peers = new Map();
+  const started = generation;
+  const pending =
+    loading?.scope === scope
+      ? loading
+      : { scope, list: read_peers(scope) };
 
-  try {
-    const key = await storage_key();
+  loading = pending;
 
-    if (!key) return scope;
+  const list = await pending.list;
 
-    absorb_stored(
-      await encrypted_get<unknown>(`${PEER_STORE_PREFIX}${scope}`),
-    );
-  } catch {
-    return scope;
-  }
+  if (loading === pending) loading = null;
+  if (!list || started !== generation) return null;
+  if (loaded?.scope !== scope) loaded = list;
 
-  return scope;
+  return loaded;
 }
 
-async function persist(scope: string): Promise<void> {
+async function persist(list: PeerList): Promise<void> {
   try {
-    const key = await storage_key();
+    if (!(await storage_key())) return;
+    if ((await current_scope()) !== list.scope) return;
 
-    if (!key) return;
-
-    await encrypted_set(`${PEER_STORE_PREFIX}${scope}`, [...peers]);
+    await encrypted_set(`${PEER_STORE_PREFIX}${list.scope}`, [...list.peers]);
   } catch {
     return;
   }
@@ -129,7 +157,11 @@ async function peer_tag(identity_raw: Uint8Array): Promise<string> {
   return array_to_base64(digest.slice(0, PEER_TAG_BYTES));
 }
 
-function remember_peer(tag: string, grace_at: number): void {
+function remember_peer(
+  peers: Map<string, number>,
+  tag: string,
+  grace_at: number,
+): void {
   peers.delete(tag);
   peers.set(tag, grace_at);
 
@@ -146,23 +178,23 @@ export async function judge_one_time_prekey_offer(
   now: number = Date.now(),
 ): Promise<OneTimePrekeyVerdict> {
   const tag = await peer_tag(identity_raw);
-  const scope = await ensure_loaded();
-  const grace_at = peers.get(tag);
+  const list = await load_list();
+  const grace_at = list?.peers.get(tag);
 
   if (offered) {
-    if (grace_at === undefined) {
-      remember_peer(tag, 0);
-      await persist(scope);
+    if (list && grace_at === undefined) {
+      remember_peer(list.peers, tag, 0);
+      await persist(list);
     }
 
     return "offered";
   }
 
-  if (grace_at === undefined) return "never_offered";
+  if (!list || grace_at === undefined) return "never_offered";
 
   if (grace_at > now || now - grace_at >= ONE_TIME_PREKEY_GRACE_MS) {
-    remember_peer(tag, now);
-    await persist(scope);
+    remember_peer(list.peers, tag, now);
+    await persist(list);
 
     return "grace";
   }
