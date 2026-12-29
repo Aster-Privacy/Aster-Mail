@@ -29,7 +29,6 @@ function without_mask_ids(markup: string | undefined): string | undefined {
   return markup?.replace(/(not_spam|mark_unread)_[A-Za-z0-9_]+/g, "$1");
 }
 
-
 vi.mock("@/components/ui/dropdown_menu", () => {
   const Pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
   const Item = ({ children }: { children?: ReactNode }) => (
@@ -99,7 +98,10 @@ vi.mock("@/lib/i18n/context", () => ({
 }));
 
 vi.mock("@/hooks/use_date_format", () => ({
-  use_date_format: () => ({ format_email_detail: () => "Oct 5, 2026" }),
+  use_date_format: () => ({
+    format_email_detail: () => "Oct 5, 2026",
+    format_exact_datetime: () => "Oct 5, 2026",
+  }),
 }));
 
 const settings = vi.hoisted(() => ({

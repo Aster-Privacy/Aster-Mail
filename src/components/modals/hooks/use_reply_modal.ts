@@ -125,6 +125,7 @@ import {
   prompt_attachment_upgrade,
 } from "@/services/attachment_rejection";
 import { send_via_external_account } from "@/services/api/external_accounts";
+import { external_sent_key } from "@/components/compose/external_sent_message";
 import { block_if_sending_limited } from "@/services/sending_state";
 import {
   draft_save_refused,
@@ -1007,7 +1008,15 @@ export function use_reply_modal(props: UseReplyModalProps) {
       is_sending_ref.current = false;
       send_lock_started_at_ref.current = 0;
       play_email_sent_sound();
-      show_toast(t("common.email_sent_via_external"), "success");
+      show_toast(
+        t(
+          external_sent_key(
+            "data" in ext_result ? ext_result.data : undefined,
+            "common.email_sent_via_external",
+          ),
+        ),
+        "success",
+      );
       emit_email_sent();
 
       await discard_sent_draft();

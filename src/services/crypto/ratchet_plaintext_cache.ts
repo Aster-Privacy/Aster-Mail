@@ -18,7 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { encrypted_delete_where } from "./encrypted_storage";
+import {
+  encrypted_delete,
+  encrypted_delete_where,
+  encrypted_get,
+  encrypted_list_keys,
+} from "./encrypted_storage";
 import { is_undecided_opening } from "./opening_claims";
 import {
   get_derived_encryption_key,
@@ -48,6 +53,7 @@ import {
   scoped_set,
 } from "./storage_key_names";
 
+import { ignore_error } from "@/lib/ignore_error";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
 const REFRESH_AFTER_MS = 24 * 60 * 60 * 1000;
@@ -75,6 +81,11 @@ interface CachedPlaintext {
   session_bound?: boolean;
   weak_session?: number;
   sender_unchecked?: boolean;
+  item_id?: string;
+}
+
+function item_id_of(message_id: string): string {
+  return message_id.split(":")[0];
 }
 
 export interface CachedOpening {
@@ -463,11 +474,15 @@ export async function get_cached_ratchet_plaintext(
       (read.skip_unverified === true && unverified);
     const stale =
       !unverified && (since === undefined || now - since > REFRESH_AFTER_MS);
-    const next = hidden
+    const chosen = hidden
       ? pinned
       : stale
         ? { ...entry, stored_at: now }
         : claimed_entry(pinned, binding);
+    const next =
+      chosen.item_id === undefined
+        ? { ...chosen, item_id: item_id_of(message_id) }
+        : chosen;
 
     if (next !== entry) {
       await swap_entry(scope, key, message_id, entry, next);
@@ -693,6 +708,7 @@ export async function set_cached_ratchet_plaintext(
       );
 
       if (!entry || is_seen_record(existing)) return;
+      entry.item_id = item_id_of(message_id);
       if (!(await swap_entry(scope, key, message_id, existing, entry))) {
         continue;
       }
@@ -837,5 +853,35 @@ export async function clear_account_plaintext_cache(
     await delete_scoped_entries(RATCHET_PLAINTEXT_PREFIX, account_id);
   } catch {
     /* best-effort */
+  }
+}
+
+export async function forget_deleted_plaintext(
+  item_ids: readonly string[],
+): Promise<void> {
+  if (item_ids.length === 0) return;
+  try {
+    const key = await get_cache_key();
+    const scope = await current_cache_scope();
+
+    if (!key || !scope?.uid) return;
+
+    const doomed = new Set(item_ids);
+    const start = `${RATCHET_PLAINTEXT_PREFIX}${scope.uid}_`;
+
+    for (const name of await encrypted_list_keys()) {
+      if (!name.startsWith(start)) continue;
+
+      const entry = await encrypted_get<CachedPlaintext>(name);
+
+      if (entry?.item_id && doomed.has(entry.item_id)) {
+        await encrypted_delete(name);
+      }
+    }
+  } catch (caught) {
+    ignore_error(
+      "services/crypto/ratchet_plaintext_cache:forget_deleted_plaintext",
+      caught,
+    );
   }
 }

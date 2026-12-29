@@ -291,6 +291,7 @@ vi.mock("@/lib/i18n/context", () => ({
 vi.mock("@/hooks/use_date_format", () => ({
   use_date_format: () => ({
     format_email_detail: () => "",
+    format_exact_datetime: () => "",
     format_email_popup: () => "",
   }),
 }));

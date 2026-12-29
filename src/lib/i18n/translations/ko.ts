@@ -414,13 +414,13 @@ export const ko = {
     cancel_scheduled: "예약 취소",
     unlock_folder: "폴더 잠금 해제",
     lock_folder: "폴더 잠금",
-    extra_protection_layer: "추가 보호 계층",
+    extra_protection_layer: "폴더 비밀번호",
     lock_folder_description:
-      "데이터는 이미 암호화되어 있습니다. 이 폴더를 잠그면 암호화 계층이 하나 더 추가되어, 폴더를 열 때 추가 인증이 필요합니다.",
+      "폴더를 열려면 이 비밀번호가 필요합니다. 폴더 안의 메일은 다른 메일과 같은 방식으로 암호화됩니다.",
     unlock_folder_description:
-      "폴더 잠금을 해제하면 추가 보호 계층이 제거됩니다. 데이터는 표준 암호화로 계속 보호됩니다.",
+      "폴더 비밀번호가 제거됩니다. 안의 메일은 같은 방식으로 암호화된 상태를 유지합니다.",
     lock_extra_security:
-      "잠금은 기존 암호화 위에 추가 보안을 더합니다. 언제든지 잠금을 해제할 수 있습니다.",
+      "비밀번호는 언제든지 제거할 수 있습니다.",
     rename_folder: "폴더 이름 바꾸기",
     rename_folder_description: "이 폴더의 새 이름을 입력하세요",
     folder_name: "폴더 이름",
@@ -926,6 +926,7 @@ export const ko = {
     post: "게시",
     link_copied: "링크가 클립보드에 복사됨",
     invite_sent: "초대를 보냈습니다",
+    sent_copy_missing: "이메일을 보냈지만 보낸편지함에 사본을 저장하지 못했습니다.",
     email_sent: "이메일 전송됨.",
     undo_send_already_sent: "실행 취소하지 못했습니다. 이미 전송되었습니다.",
     undo_send_failed: "실행 취소하지 못했습니다. 다시 시도하세요.",
@@ -5955,6 +5956,8 @@ export const ko = {
     security_manual: "수동",
     security_auto: "자동",
     security_implicit: "암묵적",
+    security_none_warning:
+      "암호화하지 않으면 비밀번호와 메일이 Aster와 다른 제공업체 사이에서 보호 없이 전송될 수 있습니다.",
     security_none: "없음",
     email_required: "이메일 주소를 입력하세요.",
     valid_email_required:
@@ -6026,7 +6029,7 @@ export const ko = {
       "모든 암호화는 데이터가 기기를 떠나기 전에 브라우저에서 수행됩니다",
     zero_knowledge_storage: "제로 액세스 저장소",
     zero_knowledge_storage_description:
-      "우리는 저장된 당신의 데이터를 읽을 수 없습니다. 키는 오직 당신만 보유합니다.",
+      "저장된 메일은 본인만 가진 키로 암호화됩니다.",
     email_content_attachments: "이메일 내용 및 첨부 파일",
     folder_names_structure: "폴더 이름 및 구조",
     drafts_signatures: "임시 저장 및 서명",
@@ -6063,7 +6066,7 @@ export const ko = {
     feature_daily_send_limit: "일일 전송 제한",
     feature_email_retention: "이메일 보존 기간",
     feature_e2e_encryption: "종단간 암호화",
-    feature_zero_knowledge: "제로 지식 아키텍처",
+    feature_zero_knowledge: "제로 액세스 아키텍처",
     feature_email_aliases: "이메일 별칭",
     feature_custom_domains: "사용자 정의 도메인",
     feature_scheduled_sending: "예약 전송",
@@ -6230,7 +6233,7 @@ export const ko = {
     regenerate_codes_warning:
       "새 코드를 생성하는 즉시 현재 복구 코드는 작동하지 않습니다. 이 창을 닫기 전에 새 코드를 안전한 곳에 저장하세요. 입력란에",
     end_to_end_encrypted: "종단간 암호화됨",
-    all_data_protected: "모든 데이터는 제로 액세스 암호화로 보호됩니다",
+    all_data_protected: "저장된 메일은 본인만 가진 키로 암호화됩니다. Aster는 주소와 시간 같은 전송 정보를 볼 수 있습니다.",
     pgp_compatible: "PGP 호환",
     pgp_compatible_description:
       "PGP를 사용하는 누구에게나 암호화된 이메일을 보내세요.",
@@ -10730,6 +10733,7 @@ export const ko = {
       "이 기기에서 이 발신자의 저장된 암호화 키를 읽을 수 없어 이 메시지를 확인할 수 없습니다. 메시지를 다시 확인하려면 다른 방법으로 상대방에게 키를 확인한 다음 새 키 신뢰를 선택하세요.",
     repeated_delivery:
       "이 메시지가 두 번 이상 도착했습니다. 두 번째 사본을 예상하지 못했다면 다른 방법으로 발신자에게 확인하세요.",
+    sender_identity_first_contact_title: "첫 연락",
     sender_identity_first_contact:
       "아직 이 발신자와 안전 번호를 비교하지 않았습니다. 이 메시지를 보낸 사람을 확인하려면 상대방과 안전 번호를 비교하세요.",
     sender_identity_unverified:

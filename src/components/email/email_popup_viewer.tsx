@@ -446,7 +446,6 @@ export function EmailPopupViewer({
         external_content_mode={viewer.external_content_mode}
         external_content_state={viewer.external_content_state}
         extraction_result={viewer.extraction_result}
-        format_email_popup={viewer.format_email_popup}
         is_fullscreen={viewer.is_fullscreen}
         is_hint_visible={is_hint_visible}
         is_offline_copy={viewer.is_offline_copy}

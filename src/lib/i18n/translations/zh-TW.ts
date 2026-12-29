@@ -790,6 +790,7 @@ export const zh_TW = {
     post: "發布",
     link_copied: "連結已複製到剪貼簿",
     invite_sent: "邀請已寄出",
+    sent_copy_missing: "郵件已寄出，但無法在「寄件備份」資料夾中儲存副本。",
     email_sent: "郵件已傳送。",
     undo_send_already_sent: "撤銷失敗。郵件已傳送。",
     undo_send_failed: "撤銷失敗。請重試。",
@@ -1570,7 +1571,7 @@ export const zh_TW = {
     cancel_scheduled: "取消定時傳送",
     unlock_folder: "解鎖資料夾",
     lock_folder: "鎖定資料夾",
-    extra_protection_layer: "額外保護層",
+    extra_protection_layer: "資料夾密碼",
     rename_folder: "重新命名資料夾",
     rename_folder_description: "為該資料夾輸入新名稱",
     folder_name: "資料夾名稱",
@@ -1800,11 +1801,11 @@ export const zh_TW = {
     decrypt_try_sign_out:
       "要重新載入您的金鑰，請登出後重新登入。如果郵件仍然無法開啟，請聯絡 hello@astermail.org。",
     lock_folder_description:
-      "您的資料已經加密。鎖定此資料夾會再新增一層加密，開啟它需要額外的身分驗證。",
+      "開啟此資料夾需要這組密碼。資料夾中的郵件與其他郵件採用相同的加密方式。",
     unlock_folder_description:
-      "這將解鎖該資料夾並移除額外的保護層。您的資料仍將使用標準加密方式保持加密。",
+      "這會移除資料夾密碼。其中郵件的加密方式保持不變。",
     lock_extra_security:
-      "鎖定可在現有加密之上提供額外安全保護，您隨時可以解鎖。",
+      "你可以隨時移除密碼。",
     delete_folder_warning:
       "這會刪除該資料夾，且無法撤銷。其中的郵件會保留在您的帳戶中，只是不再歸在這個資料夾下。",
     unsubscribe_error_manual:
@@ -5422,6 +5423,8 @@ export const zh_TW = {
     security_manual: "手動",
     security_auto: "自動",
     security_implicit: "隱式",
+    security_none_warning:
+      "不加密時，你的密碼和郵件可能會在 Aster 與另一服務商之間以未受保護的方式傳輸。",
     security_none: "無",
     email_required: "請輸入電子郵件地址。",
     valid_email_required: "請輸入有效的電子郵件地址，例如 name@example.com。",
@@ -5482,7 +5485,7 @@ export const zh_TW = {
       "所有加密均在瀏覽器中完成，資料離開裝置前即已加密",
     zero_knowledge_storage: "零存取儲存",
     zero_knowledge_storage_description:
-      "我們無法讀取您儲存的資料。只有您持有金鑰。",
+      "你儲存的郵件使用只有你持有的金鑰加密。",
     email_content_attachments: "郵件內容和附件",
     folder_names_structure: "資料夾名稱和結構",
     drafts_signatures: "草稿和簽名檔",
@@ -5516,7 +5519,7 @@ export const zh_TW = {
     feature_daily_send_limit: "每日傳送限制",
     feature_email_retention: "郵件保留期",
     feature_e2e_encryption: "端對端加密",
-    feature_zero_knowledge: "零知識架構",
+    feature_zero_knowledge: "零存取架構",
     feature_email_aliases: "信箱別名",
     feature_custom_domains: "自訂網域",
     feature_scheduled_sending: "定時傳送",
@@ -5673,7 +5676,7 @@ export const zh_TW = {
     regenerate_codes_warning:
       "產生新的復原碼後，您目前的復原碼會立即失效。請在關閉此視窗前將新的一組儲存在安全的地方。請輸入",
     end_to_end_encrypted: "端對端加密",
-    all_data_protected: "您的所有資料均受零存取加密保護",
+    all_data_protected: "你儲存的郵件使用只有你持有的金鑰加密。Aster 可以看到地址和時間等投遞資訊。",
     pgp_compatible: "PGP 相容",
     pgp_compatible_description: "向任何使用 PGP 的人傳送加密郵件。",
     emails_decrypted: "已解密郵件",
@@ -8697,7 +8700,7 @@ export const zh_TW = {
     feature_tracker_protection: "追蹤保護",
     f_tracker_protection_long: "追蹤保護（間諜像素、字型、CSS）",
     f_e2ee: "端對端加密",
-    f_zero_knowledge: "零知識架構",
+    f_zero_knowledge: "零存取架構",
     f_folder_lock: "資料夾鎖定",
     f_auto_forward: "自動轉寄",
     export: "匯出",
@@ -9894,6 +9897,7 @@ export const zh_TW = {
       "此裝置無法讀取此寄件者的已儲存加密金鑰，因此無法驗證此郵件。要重新驗證對方的郵件，請透過其他方式與對方確認金鑰，然後選擇「信任新金鑰」。",
     repeated_delivery:
       "這封郵件已送達多次。如果你沒有預料到會收到第二份，請透過其他方式向寄件者確認。",
+    sender_identity_first_contact_title: "首次聯絡",
     sender_identity_first_contact:
       "你尚未與該寄件者比對安全碼。要確認這封郵件是誰傳送的，請與對方比對安全碼。",
     sender_identity_unverified:

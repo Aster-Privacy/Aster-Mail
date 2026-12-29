@@ -322,12 +322,12 @@ export const de = {
     folders_sorted_a_to_z: "Ordner von A bis Z sortiert",
     move_to: "Verschieben nach",
     lock_extra_security:
-      "Das Sperren bietet zusätzliche Sicherheit über die bestehende Verschlüsselung hinaus. Sie können jederzeit entsperren.",
+      "Du kannst das Passwort jederzeit entfernen.",
     unlock_folder_description:
-      "Dadurch wird der Ordner entsperrt und die zusätzliche Schutzschicht entfernt. Ihre Daten bleiben mit der Standardverschlüsselung verschlüsselt.",
+      "Damit wird das Ordnerpasswort entfernt. Die E-Mails darin bleiben genauso verschlüsselt.",
     lock_folder_description:
-      "Ihre Daten sind bereits verschlüsselt. Das Sperren dieses Ordners fügt eine weitere Verschlüsselungsebene hinzu, sodass zum Öffnen eine zusätzliche Authentifizierung erforderlich ist.",
-    extra_protection_layer: "Zusätzliche Schutzschicht",
+      "Du brauchst dieses Passwort, um den Ordner zu öffnen. Die E-Mails darin sind genauso verschlüsselt wie deine übrigen E-Mails.",
+    extra_protection_layer: "Ordnerpasswort",
     lock_folder: "Ordner sperren",
     unlock_folder: "Ordner entsperren",
     cancel_scheduled: "Geplant abbrechen",
@@ -794,6 +794,7 @@ export const de = {
     post: "Posten",
     link_copied: "Link in die Zwischenablage kopiert",
     invite_sent: "Einladung gesendet",
+    sent_copy_missing: "E-Mail gesendet, aber es konnte keine Kopie im Ordner „Gesendet“ gespeichert werden.",
     email_sent: "E-Mail gesendet.",
     undo_send_already_sent: "Rückgängig fehlgeschlagen. Bereits gesendet.",
     undo_send_failed: "Rückgängig fehlgeschlagen. Versuchen Sie es erneut.",
@@ -5936,6 +5937,8 @@ export const de = {
     security_manual: "Manuell",
     security_auto: "Automatisch",
     security_implicit: "Implizit",
+    security_none_warning:
+      "Ohne Verschlüsselung können dein Passwort und deine E-Mails ungeschützt zwischen Aster und deinem anderen Anbieter übertragen werden.",
     security_none: "Keine",
     email_required: "Geben Sie eine E-Mail-Adresse ein.",
     valid_email_required:
@@ -6012,7 +6015,7 @@ export const de = {
       "Die gesamte Verschlüsselung erfolgt in Ihrem Browser, bevor Daten Ihr Gerät verlassen",
     zero_knowledge_storage: "Zero-Access-Speicher",
     zero_knowledge_storage_description:
-      "Wir können Ihre gespeicherten Daten nicht lesen. Nur Sie besitzen die Schlüssel.",
+      "Deine gespeicherten E-Mails sind mit Schlüsseln verschlüsselt, die nur du besitzt.",
     email_content_attachments: "E-Mail-Inhalte & Anhänge",
     folder_names_structure: "Ordnernamen & Struktur",
     drafts_signatures: "Entwürfe & Signaturen",
@@ -6195,7 +6198,7 @@ export const de = {
       "Ihre aktuellen Wiederherstellungscodes funktionieren nicht mehr, sobald Sie neue erstellen. Bewahren Sie die neuen Codes an einem sicheren Ort auf, bevor Sie dieses Fenster schließen. Geben Sie",
     end_to_end_encrypted: "Ende-zu-Ende-verschlüsselt",
     all_data_protected:
-      "Alle Ihre Daten sind mit Zero-Access-Verschlüsselung geschützt",
+      "Deine gespeicherten E-Mails sind mit Schlüsseln verschlüsselt, die nur du besitzt. Aster kann Zustelldaten wie Adressen und Zeitpunkte sehen.",
     pgp_compatible: "PGP-kompatibel",
     emails_decrypted: "E-Mails entschlüsselt",
     last_decryption: "Letzte Entschlüsselung",
@@ -11343,6 +11346,7 @@ export const de = {
       "Der gespeicherte Verschlüsselungsschlüssel dieses Absenders kann auf diesem Gerät nicht gelesen werden, daher lässt sich diese Nachricht nicht verifizieren. Bestätigen Sie den Schlüssel auf anderem Weg mit dieser Person und wählen Sie dann „Neuem Schlüssel vertrauen“.",
     repeated_delivery:
       "Diese Nachricht ist mehr als einmal eingegangen. Wenn Sie keine zweite Kopie erwartet haben, lassen Sie sie sich vom Absender auf anderem Weg bestätigen.",
+    sender_identity_first_contact_title: "Erstkontakt",
     sender_identity_first_contact:
       "Sie haben die Sicherheitsnummern mit diesem Absender noch nicht verglichen. Um zu bestätigen, wer diese Nachricht gesendet hat, vergleichen Sie die Sicherheitsnummern mit dieser Person.",
     sender_identity_unverified:

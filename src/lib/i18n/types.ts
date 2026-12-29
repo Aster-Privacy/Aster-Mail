@@ -2153,6 +2153,7 @@ export interface CommonTranslations {
   post: string;
   link_copied: string;
   invite_sent: string;
+  sent_copy_missing: string;
   email_sent: string;
   undo_send_already_sent: string;
   undo_send_failed: string;
@@ -3505,7 +3506,7 @@ export interface SettingsTranslations {
   recovery_codes_title: string;
   recovery_codes_status: string;
   recovery_codes_short_notice: string;
-    recovery_codes_mismatch_notice: string;
+  recovery_codes_mismatch_notice: string;
   recovery_codes_unconfirmed_notice: string;
   recovery_codes_low: string;
   recovery_codes_used: string;
@@ -6917,6 +6918,7 @@ export interface SettingsTranslations {
   security_manual: string;
   security_auto: string;
   security_implicit: string;
+  security_none_warning: string;
   security_none: string;
   email_required: string;
   valid_email_required: string;
@@ -9918,6 +9920,7 @@ export interface MailTranslations {
   recipient_identity_downgraded: string;
   sender_identity_unreadable: string;
   repeated_delivery: string;
+  sender_identity_first_contact_title: string;
   sender_identity_first_contact: string;
   sender_identity_unverified: string;
   sender_identity_mismatch: string;
@@ -10332,7 +10335,7 @@ export interface MailTranslations {
   align_center: string;
   align_right: string;
   add_file: string;
-    drop_to_attach: string;
+  drop_to_attach: string;
   attaching_original_files: string;
   compose_total_size: string;
   display_text_placeholder: string;

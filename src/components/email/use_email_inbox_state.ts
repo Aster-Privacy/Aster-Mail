@@ -964,6 +964,10 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     toolbar,
     current_view,
     page_size,
+    selection_total: Math.max(
+      effective_total_for_pages - selection.excluded_ids.length,
+      0,
+    ),
     scope_for_view,
     folders_lookup,
     tags_lookup,

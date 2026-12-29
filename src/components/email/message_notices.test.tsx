@@ -24,6 +24,9 @@ import { createRoot, type Root } from "react-dom/client";
 import { evaluate_sender_trust } from "@/lib/sender_trust";
 import { en } from "@/lib/i18n/translations/en";
 
+vi.mock("@/hooks/use_date_format", () => ({
+  use_date_format: () => ({ format_exact_datetime: () => "Today" }),
+}));
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({
     t: (key: string) => {
@@ -134,7 +137,6 @@ function header(value?: string) {
           raw_headers: value ? [{ name: "X-Aster-Spam", value }] : [],
         } as never
       }
-      format_email_popup={() => "Today"}
       is_fullscreen={false}
       is_hint_visible={() => true}
       label_tokens={[]}

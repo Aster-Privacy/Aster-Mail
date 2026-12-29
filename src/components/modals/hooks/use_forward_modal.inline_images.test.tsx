@@ -25,6 +25,10 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { api_client } from "@/services/api/client";
+import {
+  clear_decrypted_mime_attachments,
+  set_decrypted_mime_attachments,
+} from "@/services/decrypted_mime_attachments";
 import { check_scheduled_send } from "@/services/scheduled_send_gate";
 import {
   clear_quote_basis,
@@ -255,7 +259,7 @@ vi.mock("@/services/attachment_limits", () => ({
 
 vi.mock("@/services/attachment_rejection", () => ({
   describe_oversized_file: () => ({ message: "" }),
-  describe_too_many_attachments: () => "",
+  describe_too_many_attachments: () => "too_many",
   describe_would_exceed_total: () => "",
   prompt_attachment_upgrade: () => undefined,
 }));
@@ -766,9 +770,7 @@ describe("forwarding a message whose text is left out", () => {
 
     expect(latest.quote_unavailable).toBe(true);
     expect(latest.attachments).toHaveLength(2);
-    expect(latest.get_forward_content()).not.toContain(
-      "ASTER_RATCHET_PENDING",
-    );
+    expect(latest.get_forward_content()).not.toContain("ASTER_RATCHET_PENDING");
     await address_and_send();
     expect(mocks.send_forward).not.toHaveBeenCalled();
     await act(async () => latest.confirm_quote());
@@ -821,5 +823,428 @@ describe("forwarding a message whose text is left out", () => {
     expect(latest.get_forward_content()).toBe("<p>Edited</p>");
     expect(latest.quote_withheld).toBe(false);
     expect(latest.attachments).toHaveLength(2);
+  });
+
+  describe("when the files are inside PGP/MIME mail", () => {
+    const invoice = {
+      filename: "invoice.pdf",
+      content_type: "application/pdf",
+      is_inline: false,
+      data: new Uint8Array([37, 80, 68, 70]),
+    };
+    const chart = {
+      filename: "chart.png",
+      content_type: "image/png",
+      content_id: "chart@example.com",
+      is_inline: true,
+      data: new Uint8Array([1, 2, 3]),
+    };
+    const chart_url = "data:image/png;base64,AQID";
+    const wrapper_rows = [
+      stored_row(
+        0,
+        "version.txt",
+        "application/pgp-encrypted",
+        undefined,
+        Array.from(new TextEncoder().encode("Version: 1")),
+      ),
+      stored_row(
+        1,
+        "encrypted.asc",
+        "application/octet-stream",
+        undefined,
+        Array.from(new TextEncoder().encode("-----BEGIN PGP MESSAGE-----")),
+      ),
+    ];
+    const allow_quote = () => {
+      clear_quote_basis();
+      record_quote_basis("mail_1", { kind: "open" });
+    };
+    const use_connected_account = () => {
+      const external = {
+        id: "external_1",
+        email: "me@elsewhere.example",
+        type: "external",
+        is_enabled: true,
+        address_hash: "hash_1",
+      };
+
+      mocks.sender_state.options = [external];
+      mocks.sender_state.resolved = { option: external };
+      mocks.send_via_external_account.mockResolvedValue({ data: {} });
+    };
+
+    beforeEach(() => {
+      mocks.list_response = { data: { attachments: [] } };
+      set_decrypted_mime_attachments("mail_1", [invoice], "tag");
+    });
+
+    afterEach(() => clear_decrypted_mime_attachments());
+
+    it.each([
+      ["the server lists no files", []],
+      ["the server lists the PGP wrapper parts", wrapper_rows],
+    ])("forwards the decrypted file when %s", async (_label, attachments) => {
+      mocks.list_response = { data: { attachments } };
+      await open_forward("<p>See invoice</p>");
+
+      expect(latest.withheld_attachment_names).toEqual(["invoice.pdf"]);
+      expect(latest.attachments).toEqual([]);
+
+      await include();
+      expect(latest.attachments.map((a) => a.name)).toEqual(["invoice.pdf"]);
+
+      await address_and_send();
+      await act(async () => latest.confirm_quote());
+      await act(async () => {
+        await latest.handle_forward();
+      });
+
+      expect(mocks.send_forward).toHaveBeenCalledTimes(1);
+      const sent = mocks.send_forward.mock.calls[0][0];
+
+      expect(sent.prebuilt_content).toContain("See invoice");
+      expect(
+        sent.attachments.map((a: { name: string; data: ArrayBuffer }) => [
+          a.name,
+          Array.from(new Uint8Array(a.data)),
+        ]),
+      ).toEqual([["invoice.pdf", [37, 80, 68, 70]]]);
+      expect(sent.forward_original_mail_id).toBeUndefined();
+    });
+
+    it("sends no file until the original is included", async () => {
+      await open_forward("<p>See invoice</p>");
+      await address_and_send();
+
+      expect(mocks.send_forward).toHaveBeenCalledTimes(1);
+      const sent = mocks.send_forward.mock.calls[0][0];
+
+      expect(sent.attachments).toBeUndefined();
+      expect(sent.forward_original_mail_id).toBeUndefined();
+      expect(sent.prebuilt_content).not.toContain("See invoice");
+    });
+
+    it("shows a decrypted inline image in the forwarded text", async () => {
+      allow_quote();
+      set_decrypted_mime_attachments("mail_1", [chart, invoice], "tag");
+      await open_forward('<p>Hi</p><img src="cid:chart@example.com">');
+      await address_and_send();
+
+      const sent = mocks.send_forward.mock.calls[0][0];
+
+      expect(sent.prebuilt_content).toContain(`src="${chart_url}"`);
+      expect(sent.prebuilt_content).not.toContain("cid:");
+      expect(sent.attachments.map((a: { name: string }) => a.name)).toEqual([
+        "invoice.pdf",
+      ]);
+      expect(sent.forward_original_mail_id).toBeUndefined();
+    });
+
+    it("does not attach an inline image the text already shows", async () => {
+      allow_quote();
+      set_decrypted_mime_attachments("mail_1", [chart], "tag");
+      await open_forward(`<p>Hi</p><img src="${chart_url}">`);
+      await address_and_send();
+
+      const sent = mocks.send_forward.mock.calls[0][0];
+
+      expect(sent.attachments).toBeUndefined();
+      expect(sent.forward_original_mail_id).toBeUndefined();
+    });
+
+    it("names a decrypted file that is too large to send", async () => {
+      allow_quote();
+      set_decrypted_mime_attachments(
+        "mail_1",
+        [
+          { ...invoice, filename: "big.pdf", data: new Uint8Array(1_000_001) },
+          invoice,
+        ],
+        "tag",
+      );
+      const prompt = vi.fn().mockResolvedValue(false);
+
+      set_draft_options_prompt_handler(prompt);
+      await open_forward("<p>Hi</p>");
+      await address_and_send();
+      set_draft_options_prompt_handler(null);
+
+      expect(latest.attachments.map((a) => a.name)).toEqual(["invoice.pdf"]);
+      expect(latest.attachment_error).toBe(
+        "common.forward_attachments_unavailable",
+      );
+      expect(prompt.mock.calls[0][0].missing_files).toEqual({
+        names: ["big.pdf"],
+        count: 1,
+      });
+      expect(mocks.send_forward).not.toHaveBeenCalled();
+    });
+
+    it("sends the decrypted file from a connected account", async () => {
+      allow_quote();
+      set_decrypted_mime_attachments("mail_1", [chart, invoice], "tag");
+      mocks.list_response = { data: { attachments: wrapper_rows } };
+      use_connected_account();
+      await open_forward('<p>Hi</p><img src="cid:chart@example.com">');
+      await address_and_send();
+
+      expect(mocks.send_via_external_account).toHaveBeenCalledTimes(1);
+      const call = mocks.send_via_external_account.mock.calls[0];
+      const files = call[6] as {
+        name: string;
+        content_id?: string;
+        is_inline?: boolean;
+      }[];
+      const inline = files.filter((a) => a.is_inline);
+
+      expect(files.filter((a) => !a.is_inline).map((a) => a.name)).toEqual([
+        "invoice.pdf",
+      ]);
+      expect(inline).toHaveLength(1);
+      expect(call[5]).toContain(`cid:${inline[0].content_id}`);
+    });
+
+    it("does not schedule a forward without the decrypted file", async () => {
+      allow_quote();
+      await open_forward("<p>Hi</p>");
+      await act(async () => {
+        latest.dispatch_recipients({
+          type: "SET",
+          field: "to",
+          emails: ["reader@example.com"],
+        });
+        latest.set_scheduled_time(new Date("2027-01-01T10:00:00Z"));
+      });
+      await act(async () => {
+        await latest.handle_scheduled_send();
+      });
+
+      expect(latest.error_message).toBe("common.scheduled_no_attachments");
+      expect(mocks.schedule).not.toHaveBeenCalled();
+    });
+
+    describe("when no file is inside", () => {
+      beforeEach(() => {
+        clear_decrypted_mime_attachments();
+        record_quote_basis("mail_1", { kind: "pgp", signed_by: null });
+      });
+
+      it("leaves out the wrapper parts and the server copy", async () => {
+        mocks.list_response = { data: { attachments: wrapper_rows } };
+        await open_forward("<p>Only text</p>");
+
+        expect(latest.quote_withheld).toBe(true);
+        expect(latest.withheld_attachment_names).toEqual([]);
+
+        await include();
+        expect(latest.attachments).toEqual([]);
+
+        await address_and_send();
+        await act(async () => latest.confirm_quote());
+        await act(async () => {
+          await latest.handle_forward();
+        });
+
+        const sent = mocks.send_forward.mock.calls[0][0];
+
+        expect(sent.prebuilt_content).toContain("Only text");
+        expect(sent.attachments).toBeUndefined();
+        expect(sent.forward_original_mail_id).toBeUndefined();
+      });
+
+      it("keeps a file that only shares a wrapper name", async () => {
+        const notes = {
+          ...stored_row(
+            2,
+            "version.txt",
+            "text/plain",
+            undefined,
+            Array.from(new TextEncoder().encode("Release 4")),
+          ),
+          size_bytes: 9,
+        };
+
+        mocks.list_response = {
+          data: { attachments: [...wrapper_rows, notes] },
+        };
+        await open_forward("<p>Only text</p>");
+        expect(latest.withheld_attachment_names).toEqual(["version.txt"]);
+
+        await include();
+        expect(latest.attachments.map((a) => [a.name, a.size_bytes])).toEqual([
+          ["version.txt", 9],
+        ]);
+      });
+    });
+
+    it("keeps the same files on mail that was not decrypted", async () => {
+      clear_decrypted_mime_attachments();
+      allow_quote();
+      mocks.list_response = { data: { attachments: wrapper_rows } };
+      await open_forward("<p>Hi</p>");
+
+      expect(latest.attachments.map((a) => a.name)).toEqual([
+        "version.txt",
+        "encrypted.asc",
+      ]);
+    });
+
+    describe("when files were added before the original", () => {
+      const add_files = async (files: File[]) => {
+        await act(async () => {
+          const adding = latest.handle_files_drop(files);
+
+          await vi.advanceTimersByTimeAsync(0);
+          await adding;
+        });
+        expect(latest.attachments).toHaveLength(files.length);
+      };
+      const small_files = (count: number) =>
+        Array.from(
+          { length: count },
+          (_, index) =>
+            new File(["a"], `mine_${index}.txt`, { type: "text/plain" }),
+        );
+      const stored_invoice = stored_row(
+        0,
+        "invoice.pdf",
+        "application/pdf",
+        undefined,
+        [37, 80, 68, 70],
+      );
+
+      it.each([
+        ["decrypted", [invoice], []],
+        ["stored", [], [stored_invoice]],
+      ])(
+        "counts them toward the total size of %s files",
+        async (_label, parts, attachments) => {
+          set_decrypted_mime_attachments("mail_1", parts, "tag");
+          mocks.list_response = { data: { attachments } };
+          await open_forward("<p>See invoice</p>");
+          await add_files([
+            new File([new Uint8Array(999_998)], "mine.txt", {
+              type: "text/plain",
+            }),
+          ]);
+          await include();
+
+          expect(latest.attachments.map((a) => a.name)).toEqual(["mine.txt"]);
+          expect(latest.attachment_error).toBe(
+            "common.forward_attachments_unavailable",
+          );
+        },
+      );
+
+      it("counts them toward the number of files", async () => {
+        set_decrypted_mime_attachments(
+          "mail_1",
+          [invoice, { ...invoice, filename: "second.pdf" }, chart],
+          "tag",
+        );
+        await open_forward("<p>See invoice</p>");
+        await add_files(small_files(19));
+        await include();
+
+        const names = latest.attachments.map((a) => a.name);
+
+        expect(names.slice(0, 2)).toEqual(["invoice.pdf", "chart.png"]);
+        expect(names).toHaveLength(21);
+        expect(names).not.toContain("second.pdf");
+        expect(latest.attachment_error).toBe(
+          "common.forward_attachments_unavailable",
+        );
+      });
+
+      it.each(["Aster", "connected"])(
+        "counts inline images that no longer fit in the text from a %s account",
+        async (account) => {
+          const charts = Array.from({ length: 22 }, (_, index) => ({
+            ...chart,
+            filename: `chart_${index}.png`,
+            content_id: `chart_${index}@example.com`,
+          }));
+          const prompt = vi.fn().mockResolvedValue(true);
+
+          set_draft_options_prompt_handler(prompt);
+          set_decrypted_mime_attachments("mail_1", charts, "tag");
+          if (account === "connected") use_connected_account();
+          await open_forward(
+            charts
+              .map(({ content_id }) => `<img src="cid:${content_id}">`)
+              .join(""),
+          );
+          await add_files(small_files(19));
+          await include();
+          await address_and_send();
+          await act(async () => latest.confirm_quote());
+          await act(async () => {
+            await latest.handle_forward();
+          });
+          set_draft_options_prompt_handler(null);
+
+          const files = (
+            account === "connected"
+              ? mocks.send_via_external_account.mock.calls[0][6]
+              : mocks.send_forward.mock.calls[0][0].attachments
+          ).filter((a: { is_inline?: boolean }) => !a.is_inline);
+
+          expect(files.map((a: { name: string }) => a.name)).toEqual([
+            "chart_20.png",
+            ...small_files(19).map((file) => file.name),
+          ]);
+          expect(prompt.mock.calls[0][0].missing_files).toEqual({
+            names: ["chart_21.png"],
+            count: 1,
+          });
+        },
+      );
+
+      it.each(["Aster", "connected"])(
+        "stops a send that ends up over the limit from a %s account",
+        async (account) => {
+          allow_quote();
+          if (account === "connected") use_connected_account();
+          await open_forward("<p>Hi</p>");
+          const add_before_load = latest.handle_files_drop;
+
+          await act(async () => {
+            const adding = add_before_load(small_files(19));
+
+            await vi.advanceTimersByTimeAsync(0);
+            await adding;
+          });
+          await act(async () => {
+            const adding = add_before_load([
+              new File(["b"], "late.txt", { type: "text/plain" }),
+            ]);
+
+            await vi.advanceTimersByTimeAsync(0);
+            await adding;
+          });
+          expect(latest.attachments).toHaveLength(21);
+          await address_and_send();
+
+          expect(latest.error_message).toBe("too_many");
+          expect(latest.is_sending).toBe(false);
+          expect(mocks.send_forward).not.toHaveBeenCalled();
+          expect(mocks.send_via_external_account).not.toHaveBeenCalled();
+        },
+      );
+
+      it("keeps them beside the original when everything fits", async () => {
+        await open_forward("<p>See invoice</p>");
+        await add_files(small_files(2));
+        await include();
+
+        expect(latest.attachments.map((a) => a.name)).toEqual([
+          "invoice.pdf",
+          "mine_0.txt",
+          "mine_1.txt",
+        ]);
+        expect(latest.attachment_error).toBeNull();
+      });
+    });
   });
 });

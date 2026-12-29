@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { Rule, SealedRuleItem } from "@/services/api/mail_rules";
+import type { DecryptedEnvelope } from "@/types/email";
 
 import { useSyncExternalStore } from "react";
 
@@ -29,10 +30,18 @@ import {
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import {
   evaluate_rule_locally,
+  is_sealed_body,
   local_input_from_envelope,
   local_input_is_complete,
   rule_supports_local_evaluation,
 } from "@/lib/mail_rules/local_rule_evaluator";
+import { get_current_account } from "@/services/account_manager";
+import { envelope_source_id } from "@/services/crypto/envelope_source";
+import {
+  needs_inner_decryption,
+  readable_export_envelope,
+} from "@/services/export/readable_envelope";
+import { has_inbound_pgp_block } from "@/utils/email_crypto";
 import { yield_to_browser } from "@/lib/scheduling";
 import { emit_refresh_requested } from "@/hooks/mail_events";
 import { find_rule, set_rule_applied_count } from "@/stores/mail_rules_store";
@@ -147,15 +156,64 @@ async function fetch_page(cursor: string | null, signal: AbortSignal) {
   return null;
 }
 
+function with_encrypted_body(envelope: DecryptedEnvelope): DecryptedEnvelope {
+  const texts = [envelope.body_text, envelope.text_body];
+  const htmls = [envelope.body_html, envelope.html_body];
+  const sealed = [...texts, ...htmls].find(
+    (body) => !!body && is_sealed_body(body),
+  );
+  const pick = (bodies: (string | null | undefined)[]) =>
+    bodies.find((body) => !!body && has_inbound_pgp_block(body)) ??
+    bodies.find(Boolean) ??
+    "";
+
+  return {
+    ...envelope,
+    body_text: sealed ?? pick(texts),
+    body_html: sealed ? undefined : pick(htmls),
+    text_body: undefined,
+    html_body: undefined,
+  };
+}
+
+async function open_inner_layer(
+  envelope: DecryptedEnvelope,
+  item: SealedRuleItem,
+): Promise<DecryptedEnvelope | null> {
+  if (!needs_inner_decryption(envelope)) return null;
+
+  try {
+    const opened = await readable_export_envelope(
+      with_encrypted_body(envelope),
+      async () => (await get_current_account())?.user.email,
+      item.id,
+      item.message_ts,
+      undefined,
+      envelope_source_id(item),
+    );
+
+    if (!opened) return null;
+
+    return opened.body_text ||
+      opened.body_html ||
+      opened.subject !== envelope.subject
+      ? opened
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 async function item_matches(
   rule: Rule,
   item: SealedRuleItem,
   now_ms: number,
+  signal: AbortSignal,
 ): Promise<boolean | null> {
-  let envelope: Record<string, unknown> | null = null;
+  let envelope: DecryptedEnvelope | null = null;
 
   try {
-    envelope = await decrypt_mail_envelope<Record<string, unknown>>(
+    envelope = await decrypt_mail_envelope<DecryptedEnvelope>(
       item.encrypted_envelope,
       item.envelope_nonce,
       item.id,
@@ -165,9 +223,16 @@ async function item_matches(
   }
   if (!envelope) return null;
 
-  const input = local_input_from_envelope(envelope, item);
+  let input = local_input_from_envelope({ ...envelope }, item);
 
-  if (!local_input_is_complete(rule, input)) return null;
+  if (!local_input_is_complete(rule, input)) {
+    if (signal.aborted) return null;
+    const opened = await open_inner_layer(envelope, item);
+
+    if (!opened) return null;
+    input = local_input_from_envelope({ ...opened }, item);
+    if (!local_input_is_complete(rule, input)) return null;
+  }
 
   return evaluate_rule_locally(rule, input, now_ms);
 }
@@ -205,7 +270,7 @@ async function run_pass(
 
     for (const item of page.items) {
       if (signal.aborted) return;
-      const matches = await item_matches(rule, item, now_ms);
+      const matches = await item_matches(rule, item, now_ms, signal);
 
       checked += 1;
       if (matches === null) unreadable += 1;

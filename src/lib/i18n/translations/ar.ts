@@ -359,13 +359,13 @@ export const ar = {
     cancel_scheduled: "إلغاء المجدول",
     unlock_folder: "فتح قفل المجلد",
     lock_folder: "قفل المجلد",
-    extra_protection_layer: "طبقة حماية إضافية",
+    extra_protection_layer: "كلمة مرور المجلد",
     lock_folder_description:
-      "بياناتك مشفَّرة بالفعل. يضيف قفل هذا المجلد طبقة تشفير أخرى، لذا يتطلب فتحه مصادقة إضافية.",
+      "ستحتاج إلى كلمة المرور هذه لفتح المجلد. يحتفظ البريد الذي فيه بالتشفير نفسه المستخدم لبقية بريدك.",
     unlock_folder_description:
-      "سيُلغى قفل المجلد وتُزال طبقة الحماية الإضافية. تبقى بياناتك مشفَّرة بالتشفير القياسي.",
+      "سيؤدي هذا إلى إزالة كلمة مرور المجلد. يحتفظ البريد الذي بداخله بالتشفير نفسه.",
     lock_extra_security:
-      "يضيف القفل أمانًا إضافيًا فوق التشفير الحالي. يمكنك إلغاء القفل في أي وقت.",
+      "يمكنك إزالة كلمة المرور في أي وقت.",
     rename_folder: "إعادة تسمية المجلد",
     rename_folder_description: "أدخل اسمًا جديدًا لهذا المجلد",
     folder_name: "اسم المجلد",
@@ -867,6 +867,7 @@ export const ar = {
     post: "نشر",
     link_copied: "تم نسخ الرابط إلى الحافظة",
     invite_sent: "تم إرسال الدعوة",
+    sent_copy_missing: "تم إرسال البريد، ولكن تعذّر حفظ نسخة في مجلد البريد المُرسل.",
     email_sent: "تم إرسال البريد.",
     undo_send_already_sent: "تعذّر التراجع. تم الإرسال بالفعل.",
     undo_send_failed: "تعذّر التراجع. حاول مرة أخرى.",
@@ -6027,6 +6028,8 @@ export const ar = {
     security_manual: "يدوي",
     security_auto: "تلقائي",
     security_implicit: "ضمني",
+    security_none_warning:
+      "بدون تشفير، يمكن أن تنتقل كلمة مرورك وبريدك دون حماية بين Aster ومزودك الآخر.",
     security_none: "بدون",
     email_required: "أدخل عنوان بريد إلكتروني.",
     valid_email_required:
@@ -6097,7 +6100,7 @@ export const ar = {
       "يتم كل التشفير في متصفحك قبل مغادرة البيانات لجهازك",
     zero_knowledge_storage: "تخزين بوصول صفري",
     zero_knowledge_storage_description:
-      "لا يمكننا قراءة بياناتك المخزَّنة. أنت وحدك من يملك المفاتيح.",
+      "يُشفَّر بريدك المخزَّن بمفاتيح لا يملكها سواك.",
     email_content_attachments: "محتوى البريد والمرفقات",
     folder_names_structure: "أسماء المجلدات والهيكل",
     drafts_signatures: "المسودات والتوقيعات",
@@ -6132,7 +6135,7 @@ export const ar = {
     feature_daily_send_limit: "حد الإرسال اليومي",
     feature_email_retention: "الاحتفاظ بالبريد",
     feature_e2e_encryption: "تشفير من طرف إلى طرف",
-    feature_zero_knowledge: "بنية صفرية المعرفة",
+    feature_zero_knowledge: "بنية معدومة الوصول",
     feature_email_aliases: "أسماء بريد مستعارة",
     feature_custom_domains: "نطاقات مخصصة",
     feature_scheduled_sending: "إرسال مجدول",
@@ -6298,7 +6301,7 @@ export const ar = {
     regenerate_codes_warning:
       "تتوقف رموز الاسترداد الحالية عن العمل بمجرد إنشاء رموز جديدة. احفظ المجموعة الجديدة في مكان آمن قبل إغلاق هذه النافذة. اكتب",
     end_to_end_encrypted: "مشفر من طرف إلى طرف",
-    all_data_protected: "جميع بياناتك محمية بتشفير معدوم الوصول",
+    all_data_protected: "يُشفَّر بريدك المخزَّن بمفاتيح لا يملكها سواك. يمكن لـ Aster رؤية تفاصيل التسليم مثل العناوين والأوقات.",
     pgp_compatible: "متوافق مع PGP",
     pgp_compatible_description: "أرسل رسائل مشفرة لأي شخص يستخدم PGP.",
     emails_decrypted: "الرسائل المفككة التشفير",
@@ -10856,6 +10859,7 @@ export const ar = {
       "تعذرت قراءة مفتاح التشفير المحفوظ لهذا المرسل على هذا الجهاز، لذلك لا يمكن التحقق من هذه الرسالة. للتحقق من رسائله مجددًا، أكّد المفتاح معه بطريقة أخرى، ثم اختر الوثوق بالمفتاح الجديد.",
     repeated_delivery:
       "وصلت هذه الرسالة أكثر من مرة. إذا لم تكن تتوقع نسخة ثانية، فتأكد منها مع المرسل بطريقة أخرى.",
+    sender_identity_first_contact_title: "أول تواصل",
     sender_identity_first_contact:
       "لم تقارن أرقام الأمان مع هذا المرسل بعد. للتأكد من هوية من أرسل هذه الرسالة، قارن أرقام الأمان معه.",
     sender_identity_unverified:

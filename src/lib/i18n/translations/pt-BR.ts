@@ -784,6 +784,7 @@ export const pt_br = {
     post: "Publicar",
     link_copied: "Link copiado para a área de transferência",
     invite_sent: "Convite enviado",
+    sent_copy_missing: "E-mail enviado, mas não foi possível salvar uma cópia na pasta Enviados.",
     email_sent: "E-mail enviado.",
     undo_send_already_sent: "Não foi possível desfazer. Já enviado.",
     undo_send_failed: "Não foi possível desfazer. Tente novamente.",
@@ -1686,7 +1687,7 @@ export const pt_br = {
     cancel_scheduled: "Cancelar agendamento",
     unlock_folder: "Desbloquear pasta",
     lock_folder: "Bloquear pasta",
-    extra_protection_layer: "Camada extra de proteção",
+    extra_protection_layer: "Senha da pasta",
     rename_folder: "Renomear pasta",
     rename_folder_description: "Digite um novo nome para esta pasta",
     folder_name: "Nome da pasta",
@@ -1758,11 +1759,11 @@ export const pt_br = {
     decrypt_try_sign_out:
       "Para recarregar suas chaves, saia e entre novamente. Se a mensagem continuar sem abrir, entre em contato com hello@astermail.org.",
     lock_folder_description:
-      "Seus dados já estão criptografados. Bloquear esta pasta adiciona outra camada de criptografia, e abri-la passa a exigir autenticação adicional.",
+      "Você precisará desta senha para abrir a pasta. Os e-mails nela mantêm a mesma criptografia dos demais.",
     unlock_folder_description:
-      "Isso desbloqueará a pasta e removerá a camada extra de proteção. Seus dados continuarão criptografados com a criptografia padrão.",
+      "Isso remove a senha da pasta. Os e-mails nela mantêm a mesma criptografia.",
     lock_extra_security:
-      "Bloquear adiciona segurança extra sobre a criptografia existente. Você pode desbloquear a qualquer momento.",
+      "Você pode remover a senha a qualquer momento.",
     delete_folder_warning:
       "Isso exclui a pasta. Não é possível desfazer esta ação. Os e-mails dentro dela continuam na sua conta, mas não ficam mais arquivados nesta pasta.",
     unsubscribe_error_manual:
@@ -5987,6 +5988,8 @@ export const pt_br = {
     security_manual: "Manual",
     security_auto: "Automático",
     security_implicit: "Implícito",
+    security_none_warning:
+      "Sem criptografia, sua senha e seus e-mails podem trafegar sem proteção entre o Aster e o outro provedor.",
     security_none: "Nenhum",
     email_required: "Digite um endereço de e-mail.",
     valid_email_required:
@@ -6063,7 +6066,7 @@ export const pt_br = {
       "Toda a criptografia acontece no seu navegador antes que os dados saiam do seu dispositivo",
     zero_knowledge_storage: "Armazenamento de acesso zero",
     zero_knowledge_storage_description:
-      "Não podemos ler seus dados armazenados. Somente você possui as chaves.",
+      "Seus e-mails armazenados são criptografados com chaves que só você tem.",
     email_content_attachments: "Conteúdo de e-mail e anexos",
     folder_names_structure: "Nomes e estrutura de pastas",
     drafts_signatures: "Rascunhos e assinaturas",
@@ -6267,7 +6270,7 @@ export const pt_br = {
       "Seus códigos de recuperação atuais deixarão de funcionar assim que você gerar novos. Salve o novo conjunto em um local seguro antes de fechar esta janela. Digite",
     end_to_end_encrypted: "Criptografado de ponta a ponta",
     all_data_protected:
-      "Todos os seus dados são protegidos com criptografia de acesso zero",
+      "Seus e-mails armazenados são criptografados com chaves que só você tem. O Aster pode ver dados de entrega, como endereços e horários.",
     pgp_compatible: "Compatível com PGP",
     pgp_compatible_description:
       "Envie e-mails criptografados para qualquer pessoa usando PGP.",
@@ -11252,6 +11255,7 @@ export const pt_br = {
       "A chave de criptografia salva deste remetente não pode ser lida neste dispositivo, então esta mensagem não pode ser verificada. Para voltar a verificar as mensagens dessa pessoa, confirme a chave com ela por outro meio e escolha Confiar na nova chave.",
     repeated_delivery:
       "Esta mensagem chegou mais de uma vez. Se você não esperava uma segunda cópia, confirme com o remetente de outra forma.",
+    sender_identity_first_contact_title: "Primeiro contato",
     sender_identity_first_contact:
       "Você ainda não comparou os números de segurança com este remetente. Para confirmar quem enviou esta mensagem, compare os números de segurança com essa pessoa.",
     sender_identity_unverified:

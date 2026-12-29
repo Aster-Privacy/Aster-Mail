@@ -423,12 +423,12 @@ export const fr = {
     folders_sorted_a_to_z: "Dossiers triés de A à Z",
     move_to: "Déplacer vers",
     lock_extra_security:
-      "Le verrouillage ajoute une sécurité supplémentaire au chiffrement existant. Vous pouvez le déverrouiller à tout moment.",
+      "Vous pouvez supprimer le mot de passe à tout moment.",
     unlock_folder_description:
-      "Le dossier sera déverrouillé et la couche de protection supplémentaire retirée. Vos données restent chiffrées avec le chiffrement standard.",
+      "Cette action supprime le mot de passe du dossier. Les e-mails qu'il contient gardent le même chiffrement.",
     lock_folder_description:
-      "Vos données sont déjà chiffrées. Verrouiller ce dossier ajoute une couche de chiffrement supplémentaire, et son ouverture exige une authentification en plus.",
-    extra_protection_layer: "Couche de protection supplémentaire",
+      "Vous aurez besoin de ce mot de passe pour ouvrir le dossier. Ses e-mails gardent le même chiffrement que le reste de vos e-mails.",
+    extra_protection_layer: "Mot de passe du dossier",
     lock_folder: "Verrouiller le dossier",
     unlock_folder: "Déverrouiller le dossier",
     cancel_scheduled: "Annuler la planification",
@@ -906,6 +906,7 @@ export const fr = {
     post: "Publier",
     link_copied: "Lien copié dans le presse-papiers",
     invite_sent: "Invitation envoyée",
+    sent_copy_missing: "E-mail envoyé, mais aucune copie n'a pu être enregistrée dans le dossier Envoyés.",
     email_sent: "E-mail envoyé.",
     undo_send_already_sent: "Impossible d’annuler. Déjà envoyé.",
     undo_send_failed: "Impossible d’annuler. Réessayez.",
@@ -6100,6 +6101,8 @@ export const fr = {
     security_manual: "Manuel",
     security_auto: "Automatique",
     security_implicit: "Implicite",
+    security_none_warning:
+      "Sans chiffrement, votre mot de passe et vos e-mails peuvent circuler sans protection entre Aster et votre autre fournisseur.",
     security_none: "Aucun",
     email_required: "Saisissez une adresse e-mail.",
     valid_email_required:
@@ -6177,7 +6180,7 @@ export const fr = {
       "Tout le chiffrement se fait dans votre navigateur avant que les données ne quittent votre appareil",
     zero_knowledge_storage: "Stockage à accès zéro",
     zero_knowledge_storage_description:
-      "Nous ne pouvons pas lire vos données stockées. Seul vous détenez les clés.",
+      "Vos e-mails stockés sont chiffrés avec des clés que vous seul détenez.",
     email_content_attachments: "Contenu des e-mails et pièces jointes",
     folder_names_structure: "Noms et structure des dossiers",
     drafts_signatures: "Brouillons et signatures",
@@ -6214,7 +6217,7 @@ export const fr = {
     feature_daily_send_limit: "Limite d'envoi quotidienne",
     feature_email_retention: "Conservation des e-mails",
     feature_e2e_encryption: "Chiffrement de bout en bout",
-    feature_zero_knowledge: "Architecture à connaissance nulle",
+    feature_zero_knowledge: "Architecture zéro accès",
     feature_email_aliases: "Alias e-mail",
     feature_custom_domains: "Domaines personnalisés",
     feature_scheduled_sending: "Envoi programmé",
@@ -6390,7 +6393,7 @@ export const fr = {
       "Vos codes de récupération actuels cessent de fonctionner dès que vous en générez de nouveaux. Enregistrez le nouvel ensemble en lieu sûr avant de fermer cette fenêtre. Tapez",
     end_to_end_encrypted: "Chiffré de bout en bout",
     all_data_protected:
-      "Toutes vos données sont protégées par un chiffrement à accès zéro",
+      "Vos e-mails stockés sont chiffrés avec des clés que vous seul détenez. Aster peut voir les détails de distribution, comme les adresses et les heures.",
     pgp_compatible: "Compatible PGP",
     pgp_compatible_description:
       "Envoyez des e-mails chiffrés à quiconque utilisant PGP.",
@@ -10200,7 +10203,7 @@ export const fr = {
     f_e2ee: "Chiffrement de bout en bout",
     f_folder_lock: "Verrouillage de dossier",
     f_tracker_protection_long: "Protection contre le suivi",
-    f_zero_knowledge: "Connaissance nulle",
+    f_zero_knowledge: "Architecture zéro accès",
     failed_create_import_job:
       "Impossible de lancer votre importation. Réessayez. Vos e-mails existants sont en sécurité.",
     failed_to_load_allowlist:
@@ -11331,6 +11334,7 @@ export const fr = {
       "La clé de chiffrement enregistrée de cet expéditeur est illisible sur cet appareil, ce message ne peut donc pas être vérifié. Pour vérifier de nouveau ses messages, confirmez la clé avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
     repeated_delivery:
       "Ce message est arrivé plus d'une fois. Si vous n'attendiez pas de seconde copie, confirmez-le avec l'expéditeur par un autre moyen.",
+    sender_identity_first_contact_title: "Premier contact",
     sender_identity_first_contact:
       "Vous n'avez pas encore comparé les numéros de sécurité avec cet expéditeur. Pour confirmer qui a envoyé ce message, comparez les numéros de sécurité avec cette personne.",
     sender_identity_unverified:

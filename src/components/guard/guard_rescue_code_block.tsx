@@ -33,6 +33,7 @@ import {
 } from "@/lib/crypto/guard_rescue_code";
 import { use_i18n } from "@/lib/i18n/context";
 import { copy_text } from "@/utils/copy_text";
+import { clear_copied_secret } from "@/utils/clear_copied_secret";
 
 export function last_rescue_group(code: string): string {
   return code.slice(-RESCUE_GROUP_SIZE);
@@ -79,6 +80,7 @@ export function GuardRescueCodeBlock({
 
   const copy_code = async () => {
     if (await copy_text(format_rescue_code(rescue_code))) {
+      clear_copied_secret(format_rescue_code(rescue_code));
       show_toast(t("guard.setup_rescue_copied"), "success");
     }
   };

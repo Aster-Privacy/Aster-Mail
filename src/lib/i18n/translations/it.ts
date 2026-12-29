@@ -378,13 +378,13 @@ export const it = {
     cancel_scheduled: "Annulla programmazione",
     unlock_folder: "Sblocca cartella",
     lock_folder: "Blocca cartella",
-    extra_protection_layer: "Livello di protezione aggiuntivo",
+    extra_protection_layer: "Password della cartella",
     lock_folder_description:
-      "I tuoi dati sono già crittografati. Bloccando questa cartella aggiungi un ulteriore livello di crittografia, quindi per aprirla è necessaria un'autenticazione aggiuntiva.",
+      "Ti servirà questa password per aprire la cartella. Le email al suo interno mantengono la stessa crittografia delle altre.",
     unlock_folder_description:
-      "Questa azione sbloccherà la cartella e rimuoverà il livello di protezione aggiuntivo. I tuoi dati resteranno crittografati con la crittografia standard.",
+      "Questa operazione rimuove la password della cartella. Le email al suo interno mantengono la stessa crittografia.",
     lock_extra_security:
-      "Il blocco aggiunge ulteriore sicurezza sopra la crittografia esistente. Puoi sbloccarlo in qualsiasi momento.",
+      "Puoi rimuovere la password in qualsiasi momento.",
     rename_folder: "Rinomina cartella",
     rename_folder_description: "Inserisci un nuovo nome per questa cartella",
     folder_name: "Nome cartella",
@@ -900,6 +900,7 @@ export const it = {
     post: "Pubblica",
     link_copied: "Link copiato negli appunti",
     invite_sent: "Invito inviato",
+    sent_copy_missing: "Email inviata, ma non è stato possibile salvarne una copia nella cartella Posta inviata.",
     email_sent: "Email inviata.",
     undo_send_already_sent: "Annullamento non riuscito. Già inviato.",
     undo_send_failed: "Annullamento non riuscito. Riprova.",
@@ -7793,6 +7794,8 @@ export const it = {
     security_manual: "Manuale",
     security_auto: "Automatico",
     security_implicit: "Implicito",
+    security_none_warning:
+      "Senza crittografia, la password e le email possono viaggiare senza protezione tra Aster e l'altro provider.",
     security_none: "Nessuno",
     email_required: "Inserisci un indirizzo email.",
     valid_email_required:
@@ -7868,7 +7871,7 @@ export const it = {
       "Tutta la crittografia avviene nel tuo browser prima che i dati lascino il tuo dispositivo",
     zero_knowledge_storage: "Archiviazione zero-access",
     zero_knowledge_storage_description:
-      "Non possiamo leggere i tuoi dati archiviati. Solo tu possiedi le chiavi.",
+      "Le email archiviate sono crittografate con chiavi che possiedi solo tu.",
     email_content_attachments: "Contenuto email e allegati",
     folder_names_structure: "Nomi e struttura delle cartelle",
     drafts_signatures: "Bozze e firme",
@@ -8081,7 +8084,7 @@ export const it = {
       "I tuoi codici di recupero attuali smettono di funzionare non appena ne generi di nuovi. Salva il nuovo set in un luogo sicuro prima di chiudere questa finestra. Digita",
     end_to_end_encrypted: "Crittografia end-to-end",
     all_data_protected:
-      "Tutti i tuoi dati sono protetti con crittografia zero-access",
+      "Le email archiviate sono crittografate con chiavi che possiedi solo tu. Aster può vedere i dati di consegna, come indirizzi e orari.",
     pgp_compatible: "Compatibile PGP",
     pgp_compatible_description: "Invia email crittografate a chiunque usi PGP.",
     emails_decrypted: "Email decrittate",
@@ -11236,6 +11239,7 @@ export const it = {
       "La chiave di crittografia salvata di questo mittente non può essere letta su questo dispositivo, quindi questo messaggio non può essere verificato. Per verificare di nuovo i suoi messaggi, conferma la chiave con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
     repeated_delivery:
       "Questo messaggio è arrivato più di una volta. Se non ti aspettavi una seconda copia, chiedi conferma al mittente in un altro modo.",
+    sender_identity_first_contact_title: "Primo contatto",
     sender_identity_first_contact:
       "Non hai ancora confrontato i numeri di sicurezza con questo mittente. Per confermare chi ha inviato questo messaggio, confronta i numeri di sicurezza con questa persona.",
     sender_identity_unverified:

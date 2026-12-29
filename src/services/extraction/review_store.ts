@@ -20,7 +20,13 @@
 //
 import type { ExtractedPurchaseDetails } from "./types";
 
-export const REVIEW_STORE_KEY = "receipt_review_v1";
+import { get_vault_owner_id } from "@/services/crypto/memory_key_store";
+
+const LEGACY_REVIEW_STORE_KEY = "receipt_review_v1";
+
+export function review_store_key(): string {
+  return `aster_receipt_review_v1:${get_vault_owner_id() ?? "local"}`;
+}
 
 const MAX_EMAIL_REVIEWS = 300;
 const MAX_SENDER_MEMORIES = 200;
@@ -119,7 +125,16 @@ function empty_store(): ReviewStore {
 
 function read_store(): ReviewStore {
   try {
-    const raw = localStorage.getItem(REVIEW_STORE_KEY);
+    const legacy = localStorage.getItem(LEGACY_REVIEW_STORE_KEY);
+
+    if (legacy !== null) {
+      if (localStorage.getItem(review_store_key()) === null) {
+        localStorage.setItem(review_store_key(), legacy);
+      }
+      localStorage.removeItem(LEGACY_REVIEW_STORE_KEY);
+    }
+
+    const raw = localStorage.getItem(review_store_key());
 
     if (!raw) return empty_store();
 
@@ -171,7 +186,7 @@ function prune<T extends { updated_at: number }>(
 function write_store(store: ReviewStore) {
   try {
     localStorage.setItem(
-      REVIEW_STORE_KEY,
+      review_store_key(),
       JSON.stringify({
         emails: prune(store.emails, MAX_EMAIL_REVIEWS),
         senders: prune(store.senders, MAX_SENDER_MEMORIES),

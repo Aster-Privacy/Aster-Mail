@@ -179,6 +179,7 @@ vi.mock("@/lib/i18n/context", () => ({
 vi.mock("@/hooks/use_date_format", () => ({
   use_date_format: () => ({
     format_email_detail: () => "",
+    format_exact_datetime: () => "",
     format_email_list: () => "",
   }),
 }));
@@ -210,9 +211,8 @@ vi.mock("@/services/api/request_cache", () => ({
 
 vi.mock("@/hooks/use_mail_stats", () => ({ adjust_stats_unread: vi.fn() }));
 
-const { use_email_viewer } = await import(
-  "@/components/email/use_email_viewer"
-);
+const { use_email_viewer } =
+  await import("@/components/email/use_email_viewer");
 
 type Rendered = {
   root: Root;

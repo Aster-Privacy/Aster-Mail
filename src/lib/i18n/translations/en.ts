@@ -371,13 +371,13 @@ export const en: Translations = {
     cancel_scheduled: "Cancel scheduled",
     unlock_folder: "Unlock folder",
     lock_folder: "Lock folder",
-    extra_protection_layer: "Extra protection layer",
+    extra_protection_layer: "Folder password",
     lock_folder_description:
-      "Your data is already encrypted. Locking this folder adds another layer of encryption, so opening it requires extra authentication.",
+      "You'll need this password to open the folder. Its mail keeps the same encryption as the rest of your mail.",
     unlock_folder_description:
-      "This will unlock the folder and remove the extra protection layer. Your data will remain encrypted with standard encryption.",
+      "This removes the folder password. The mail inside keeps the same encryption.",
     lock_extra_security:
-      "Locking adds extra security on top of existing encryption. You can unlock it at any time.",
+      "You can remove the password at any time.",
     rename_folder: "Rename folder",
     rename_folder_description: "Enter a new name for this folder",
     folder_name: "Folder name",
@@ -895,6 +895,7 @@ export const en: Translations = {
     post: "Post",
     link_copied: "Link copied to clipboard",
     invite_sent: "Invite sent",
+    sent_copy_missing: "Email sent, but a copy couldn't be saved to your Sent folder.",
     email_sent: "Email sent.",
     undo_send_already_sent: "Undo failed. Already sent.",
     undo_send_failed: "Undo failed. Try again.",
@@ -7162,6 +7163,8 @@ export const en: Translations = {
     security_manual: "Manual",
     security_auto: "Auto",
     security_implicit: "Implicit",
+    security_none_warning:
+      "With no encryption, your password and mail can travel unprotected between Aster and your other provider.",
     security_none: "None",
     email_required: "Enter an email address.",
     valid_email_required: "Enter a valid email address, like name@example.com.",
@@ -7235,7 +7238,7 @@ export const en: Translations = {
       "All encryption happens in your browser before data leaves your device",
     zero_knowledge_storage: "Zero-access storage",
     zero_knowledge_storage_description:
-      "We can't read your stored data. Only you hold the keys.",
+      "Your stored mail is encrypted with keys only you hold.",
     email_content_attachments: "Email content & attachments",
     folder_names_structure: "Folder names & structure",
     drafts_signatures: "Drafts & signatures",
@@ -7452,7 +7455,7 @@ export const en: Translations = {
       "Your current recovery codes stop working as soon as you generate new ones. Save the new set somewhere safe before you close this window. Type",
     end_to_end_encrypted: "End-to-end encrypted",
     all_data_protected:
-      "All your data is protected with zero-access encryption",
+      "Your stored mail is encrypted with keys only you hold. Aster can see delivery details such as addresses and times.",
     pgp_compatible: "PGP compatible",
     pgp_compatible_description: "Send encrypted emails to anyone using PGP.",
     emails_decrypted: "Emails decrypted",
@@ -10855,6 +10858,7 @@ export const en: Translations = {
       "The saved encryption key for this sender can't be read on this device, so this message can't be verified. To verify their messages again, confirm their key with them another way, then choose Trust new key.",
     repeated_delivery:
       "This message arrived more than once. If you did not expect a second copy, confirm it with the sender another way.",
+    sender_identity_first_contact_title: "First contact",
     sender_identity_first_contact:
       "You haven't compared safety numbers with this sender yet. To confirm who sent this message, compare safety numbers with them.",
     sender_identity_unverified:

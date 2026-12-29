@@ -28,7 +28,9 @@ const retry = vi.hoisted(() => ({
 }));
 
 vi.mock("@/services/crypto/decrypt_readiness", async (import_original) => ({
-  ...(await import_original<typeof import("@/services/crypto/decrypt_readiness")>()),
+  ...(await import_original<
+    typeof import("@/services/crypto/decrypt_readiness")
+  >()),
   on_pending_decrypt_retry: (listener: (ids: ReadonlySet<string>) => void) => {
     retry.notify = listener;
     return () => {};
@@ -85,6 +87,7 @@ vi.mock("@/lib/i18n/context", () => ({
 vi.mock("@/hooks/use_date_format", () => ({
   use_date_format: () => ({
     format_email_detail: () => "",
+    format_exact_datetime: () => "",
     format_email_list: () => "",
   }),
 }));

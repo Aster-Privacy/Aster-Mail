@@ -104,7 +104,10 @@ vi.mock("@/lib/i18n/context", () => ({
 }));
 
 vi.mock("@/hooks/use_date_format", () => ({
-  use_date_format: () => ({ format_email_detail: () => "Oct 5, 2026" }),
+  use_date_format: () => ({
+    format_email_detail: () => "Oct 5, 2026",
+    format_exact_datetime: () => "Oct 5, 2026",
+  }),
 }));
 
 const settings = vi.hoisted(() => ({
@@ -117,9 +120,8 @@ vi.mock("@/contexts/preferences_context", () => ({
 
 const { DEFAULT_PREFERENCES } = await import("@/services/api/preferences");
 const { ThreadMessageBlock } = await import("./thread_message_block");
-const { get_preload_cache } = await import(
-  "@/components/email/hooks/preload_cache_store"
-);
+const { get_preload_cache } =
+  await import("@/components/email/hooks/preload_cache_store");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;

@@ -104,7 +104,7 @@ import {
 import {
   clear_pending_address_change,
   extend_pending_address_change,
-  read_pending_address_change,
+  resume_pending_address_change,
   save_pending_address_change,
 } from "@/lib/pending_address_change";
 
@@ -507,14 +507,17 @@ export function ChangePrimaryAddressModal({
 
     if (!is_open) return;
 
-    const pending = read_pending_address_change(current_address_ref.current);
+    const address = current_address_ref.current;
 
-    if (!pending) return;
-
-    set_local_part(pending.local_part);
-    set_domain(pending.domain);
-    pending_code_ref.current = true;
-    set_step("code");
+    return resume_pending_address_change(address, (pending) => {
+      if (address !== current_address_ref.current || pending_code_ref.current) {
+        return;
+      }
+      set_local_part(pending.local_part);
+      set_domain(pending.domain);
+      pending_code_ref.current = true;
+      set_step("code");
+    });
   }, [is_open]);
 
   const check_availability = useCallback(async (lp: string, d: string) => {
@@ -639,7 +642,7 @@ export function ChangePrimaryAddressModal({
       set_code_locked(false);
       set_resend_seconds(RESEND_COOLDOWN_SECONDS);
       pending_code_ref.current = true;
-      save_pending_address_change({
+      await save_pending_address_change({
         current_address,
         local_part,
         domain,
@@ -709,7 +712,7 @@ export function ChangePrimaryAddressModal({
       }
 
       if (response.data?.expires_at) {
-        extend_pending_address_change(
+        await extend_pending_address_change(
           current_address,
           response.data.expires_at,
         );

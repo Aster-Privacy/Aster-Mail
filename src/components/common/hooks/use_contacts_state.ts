@@ -57,26 +57,9 @@ import { print_contacts } from "@/utils/contact_print";
 import { export_contacts_with_groups } from "@/utils/contact_group_export";
 import { emit_contacts_changed } from "@/hooks/mail_events";
 import { with_contact_revision } from "@/lib/contact_history";
+import { safe_session_remove } from "@/lib/safe_storage";
 
-const SELECTED_CONTACT_STORAGE_KEY = "aster_contacts_selected_id";
 const GROUP_MEMBERS_CHUNK = 500;
-
-function read_stored_selection(): string | null {
-  try {
-    return sessionStorage.getItem(SELECTED_CONTACT_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function write_stored_selection(id: string | null): void {
-  try {
-    if (id) sessionStorage.setItem(SELECTED_CONTACT_STORAGE_KEY, id);
-    else sessionStorage.removeItem(SELECTED_CONTACT_STORAGE_KEY);
-  } catch {
-    return;
-  }
-}
 
 export { contact_to_form_data };
 export type {
@@ -148,24 +131,9 @@ export function use_contacts_state() {
     set_is_creating_new,
   } = use_contacts_data();
 
-  const selection_restored_ref = useRef(false);
-
   useEffect(() => {
-    if (selection_restored_ref.current || contacts.length === 0) return;
-    selection_restored_ref.current = true;
-
-    const stored = read_stored_selection();
-
-    if (!stored) return;
-
-    const match = contacts.find((contact) => contact.id === stored);
-
-    if (match) set_selected_contact(match);
-  }, [contacts, set_selected_contact]);
-
-  useEffect(() => {
-    write_stored_selection(selected_contact?.id ?? null);
-  }, [selected_contact]);
+    safe_session_remove("aster_contacts_selected_id");
+  }, []);
 
   const handle_add_click = useCallback(() => {
     set_selected_contact(null);

@@ -54,6 +54,7 @@ vi.mock("@/services/account_manager", () => ({
 
 import {
   get_authenticated_ratchet_plaintext,
+  forget_deleted_plaintext,
   get_cached_ratchet_delivery,
   get_cached_ratchet_plaintext,
   get_cached_ratchet_sender_key,
@@ -1174,5 +1175,22 @@ describe("ratchet plaintext cache bindings and first sight", () => {
       stored_at: START + 1,
       downgraded: true,
     });
+  });
+});
+
+describe("plaintext of deleted mail", () => {
+  beforeEach(() => {
+    h.store.clear();
+    h.state.uid = "acct-a";
+  });
+
+  it("removes every stored opening of a deleted message and keeps the rest", async () => {
+    await set_cached_ratchet_plaintext("mail-1:key:0", "deleted text");
+    await set_cached_ratchet_plaintext("mail-2:key:0", "kept text");
+
+    await forget_deleted_plaintext(["mail-1"]);
+
+    expect(h.store.has(await cache_id("mail-1:key:0"))).toBe(false);
+    expect(h.store.has(await cache_id("mail-2:key:0"))).toBe(true);
   });
 });

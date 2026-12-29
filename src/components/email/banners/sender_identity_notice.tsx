@@ -129,6 +129,11 @@ export function SenderIdentityMark({
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.stopPropagation()}
       >
+        {kind === "first_contact" && (
+          <p className="mb-1 text-[13px] font-semibold text-txt-primary">
+            {t("mail.sender_identity_first_contact_title")}
+          </p>
+        )}
         <p
           className="text-[13px] leading-snug text-txt-secondary"
           role="status"

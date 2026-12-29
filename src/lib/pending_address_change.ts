@@ -19,7 +19,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
+import {
+  safe_session_get,
+  safe_session_remove,
+  safe_session_set,
+} from "./safe_storage";
+
 const STORAGE_KEY = "aster_pending_address_change";
+const ENCRYPTED_PREFIX = "v1:";
 
 export interface PendingAddressChange {
   current_address: string;
@@ -27,6 +34,11 @@ export interface PendingAddressChange {
   domain: string;
   expires_at: string;
 }
+
+let pending_write: {
+  ticket: string;
+  change: PendingAddressChange;
+} | null = null;
 
 function is_pending_address_change(
   value: unknown,
@@ -40,46 +52,69 @@ function is_pending_address_change(
   );
 }
 
-export function save_pending_address_change(
-  change: PendingAddressChange,
-): void {
+export async function save_pending_address_change({
+  current_address,
+  local_part,
+  domain,
+  expires_at,
+}: PendingAddressChange): Promise<void> {
+  clear_pending_address_change();
+  const change = { current_address, local_part, domain, expires_at };
+
   try {
-    sessionStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        current_address: change.current_address,
-        local_part: change.local_part,
-        domain: change.domain,
-        expires_at: change.expires_at,
-      }),
-    );
+    const ticket = crypto.randomUUID();
+
+    if (!safe_session_set(STORAGE_KEY, ticket)) return;
+    pending_write = { ticket, change };
+
+    const { secure_encrypt } = await import("@/services/crypto/secure_storage");
+    const encrypted = await secure_encrypt(JSON.stringify(change));
+
+    if (safe_session_get(STORAGE_KEY) !== ticket) return;
+    if (safe_session_set(STORAGE_KEY, ENCRYPTED_PREFIX + encrypted)) {
+      pending_write = null;
+    }
   } catch {
     return;
   }
 }
 
 export function clear_pending_address_change(): void {
-  try {
-    sessionStorage.removeItem(STORAGE_KEY);
-  } catch {
-    return;
-  }
+  pending_write = null;
+  safe_session_remove(STORAGE_KEY);
 }
 
-export function read_pending_address_change(
+export async function read_pending_address_change(
   current_address: string,
-): PendingAddressChange | null {
+): Promise<PendingAddressChange | null> {
+  const stored = safe_session_get(STORAGE_KEY);
+
+  if (!stored) return null;
   let parsed: unknown;
 
-  try {
-    parsed = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "null");
-  } catch {
+  if (pending_write?.ticket === stored) {
+    parsed = pending_write.change;
+  } else if (stored.startsWith(ENCRYPTED_PREFIX)) {
+    try {
+      const { secure_decrypt } = await import("@/services/crypto/secure_storage");
+
+      const encrypted = stored.slice(ENCRYPTED_PREFIX.length);
+
+      parsed = JSON.parse(await secure_decrypt(encrypted));
+    } catch {
+      return null;
+    }
+    if (safe_session_get(STORAGE_KEY) !== stored) return null;
+  } else {
+    clear_pending_address_change();
+
     return null;
   }
 
-  if (!is_pending_address_change(parsed)) return null;
-
-  if (!(Date.parse(parsed.expires_at) > Date.now())) {
+  if (
+    !is_pending_address_change(parsed) ||
+    !(Date.parse(parsed.expires_at) > Date.now())
+  ) {
     clear_pending_address_change();
 
     return null;
@@ -90,20 +125,40 @@ export function read_pending_address_change(
     : null;
 }
 
-export function extend_pending_address_change(
-  current_address: string,
-  expires_at: string,
-): void {
-  const pending = read_pending_address_change(current_address);
+export function resume_pending_address_change(
+  current_address: string | undefined,
+  resume: (change: PendingAddressChange) => void,
+): (() => void) | undefined {
+  if (!current_address) return;
 
-  if (pending) save_pending_address_change({ ...pending, expires_at });
+  let active = true;
+
+  void read_pending_address_change(current_address).then((pending) => {
+    if (active && pending) resume(pending);
+  });
+
+  return () => {
+    active = false;
+  };
 }
 
-export function is_address_change_resumable(
+export async function extend_pending_address_change(
+  current_address: string,
+  expires_at: string,
+): Promise<void> {
+  const stored = safe_session_get(STORAGE_KEY);
+  const pending = await read_pending_address_change(current_address);
+
+  if (pending && safe_session_get(STORAGE_KEY) === stored) {
+    await save_pending_address_change({ ...pending, expires_at });
+  }
+}
+
+export async function is_address_change_resumable(
   current_address: string | undefined,
   is_dialog_open: boolean,
-): boolean {
+): Promise<boolean> {
   if (is_dialog_open || !current_address) return false;
 
-  return read_pending_address_change(current_address) !== null;
+  return (await read_pending_address_change(current_address)) !== null;
 }

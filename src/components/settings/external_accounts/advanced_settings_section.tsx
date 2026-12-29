@@ -98,6 +98,14 @@ export function AdvancedSettingsSection({
           label={t("settings.tls_method")}
         />
       )}
+      {show_advanced && form_tls_method === "none" && (
+        <p
+          className="px-1 text-[12px] leading-relaxed text-[var(--color-warning)]"
+          role="alert"
+        >
+          {t("settings.security_none_warning")}
+        </p>
+      )}
       {show_advanced && (
         <SettingControlRow
           control={

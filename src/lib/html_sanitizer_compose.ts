@@ -25,6 +25,7 @@ import {
   is_transparent_color_value,
 } from "./html_sanitizer_css";
 import { degraded_text_html } from "./degraded_text";
+import { EDITOR_HTML_OPTIONS } from "./editor_html";
 import { html_nesting_exceeds_limits } from "./html_nesting";
 import { restore_deferred_compose_images } from "./compose_deferred_markup";
 import { repair_comment_markup } from "./html_sanitizer_utils";
@@ -107,9 +108,6 @@ export function strip_transparent_backgrounds(el: Element): void {
   }
 }
 
-const OUTGOING_URI_REGEXP =
-  /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|data|blob):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i;
-
 const OUTGOING_DANGEROUS_HREF = /^\s*(?:javascript|vbscript|data|blob|file):/i;
 
 function is_removable_trailing_node(node: Node): boolean {
@@ -166,22 +164,13 @@ export function purify_outgoing_html(html: string): string {
 
   const restored = restore_deferred_compose_images(html);
 
-  return DOMPurify.sanitize(repair_comment_markup(restored), {
-    ADD_ATTR: ["target"],
-    ALLOW_DATA_ATTR: true,
-    ALLOWED_URI_REGEXP: OUTGOING_URI_REGEXP,
-  });
+  return DOMPurify.sanitize(repair_comment_markup(restored), EDITOR_HTML_OPTIONS);
 }
 
 export function purify_quoted_editor_html(html: string): string {
   if (!html || typeof html !== "string") return "";
 
-  return DOMPurify.sanitize(html, {
-    ADD_ATTR: ["target"],
-    ALLOW_DATA_ATTR: true,
-    ALLOWED_URI_REGEXP: OUTGOING_URI_REGEXP,
-    FORCE_BODY: true,
-  });
+  return DOMPurify.sanitize(html, { ...EDITOR_HTML_OPTIONS, FORCE_BODY: true });
 }
 
 export function sanitize_outgoing_html(html: string): string {

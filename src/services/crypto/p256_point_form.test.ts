@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { p256 } from "@noble/curves/nist.js";
 import { describe, expect, it } from "vitest";
 
 import { array_to_base64, base64_to_array } from "./base64";
@@ -34,6 +35,14 @@ async function raw_point(): Promise<Uint8Array> {
 }
 
 describe("other form of a curve point", () => {
+  it("agrees with the standard public point in both forms", () => {
+    const base = array_to_base64(p256.Point.BASE.toBytes(false));
+    const other = array_to_base64(p256.Point.BASE.negate().toBytes(false));
+
+    expect(other_point_form(base)).toBe(other);
+    expect(other_point_form(other)).toBe(base);
+  });
+
   it("keeps x and gives a point the curve accepts", async () => {
     const point = await raw_point();
     const other = other_point_form(array_to_base64(point));

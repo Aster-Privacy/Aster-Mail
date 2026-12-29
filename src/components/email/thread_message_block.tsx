@@ -240,7 +240,7 @@ export function ThreadMessageBlock(
   const {
     t,
     auth,
-    format_email_detail,
+    format_exact_datetime,
     viewing_source,
     set_viewing_source,
     wrap_source,
@@ -535,7 +535,9 @@ export function ThreadMessageBlock(
                   }
                   bcc_recipients={message.bcc_recipients}
                   cc_recipients={message.cc_recipients}
-                  date_label={format_email_detail(new Date(message.timestamp))}
+                  date_label={format_exact_datetime(
+                    new Date(message.timestamp),
+                  )}
                   delivered_to_address={delivered_to_address}
                   plain_avatar={marks_hidden}
                   sender_authenticated={

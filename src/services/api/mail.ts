@@ -738,7 +738,10 @@ export async function permanent_delete_mail_item(
   }>(`/mail/v1/messages/${item_id}/permanent`);
 
   settle_own_mail_mutation(own, !result.error);
-  if (!result.error) note_purged_mail({ ids: [item_id] });
+  if (!result.error) {
+    note_purged_mail({ ids: [item_id] });
+    await forget_deleted_mail([item_id]);
+  }
 
   return result;
 }
@@ -762,20 +765,66 @@ export async function bulk_permanent_delete(
   );
 
   settle_own_mail_mutation(own, !result.error);
-  if (!result.error) note_purged_mail({ ids });
+  if (!result.error) {
+    note_purged_mail({ ids });
+    if ((result.data?.deleted_count ?? 0) >= new Set(ids).size) {
+      await forget_deleted_mail(ids);
+    }
+  }
 
   return result;
+}
+
+const MAX_DOOMED_PAGES = 50;
+
+async function list_scope_ids(
+  filter: Pick<ListMailItemsParams, "is_trashed" | "is_spam">,
+): Promise<string[]> {
+  const ids: string[] = [];
+  let cursor: string | undefined;
+
+  try {
+    for (let page = 0; page < MAX_DOOMED_PAGES; page += 1) {
+      const response = await list_mail_items({
+        ...filter,
+        limit: BULK_REQUEST_LIMIT,
+        skip_total: true,
+        cursor,
+      });
+
+      ids.push(...(response.data?.items ?? []).map((item) => item.id));
+      cursor = response.data?.next_cursor;
+
+      if (!response.data?.has_more || !cursor) break;
+    }
+  } catch (caught) {
+    ignore_error("services/api/mail:list_scope_ids", caught);
+  }
+
+  return ids;
+}
+
+async function forget_deleted_mail(ids: readonly string[]): Promise<void> {
+  await import("@/services/crypto/ratchet_plaintext_cache")
+    .then((cache) => cache.forget_deleted_plaintext(ids))
+    .catch((caught) =>
+      ignore_error("services/api/mail:forget_deleted_mail", caught),
+    );
 }
 
 export async function empty_trash(): Promise<
   ApiResponse<{ success: boolean; deleted_count: number }>
 > {
+  const doomed = await list_scope_ids({ is_trashed: true });
   const result = await api_client.delete<{
     success: boolean;
     deleted_count: number;
   }>("/mail/v1/messages/trash", { timeout: 120000 });
 
-  if (!result.error) note_purged_mail({ scope: "trash" });
+  if (!result.error) {
+    note_purged_mail({ scope: "trash" });
+    await forget_deleted_mail(doomed);
+  }
 
   return result;
 }
@@ -783,12 +832,16 @@ export async function empty_trash(): Promise<
 export async function empty_spam(): Promise<
   ApiResponse<{ success: boolean; deleted_count: number }>
 > {
+  const doomed = await list_scope_ids({ is_spam: true });
   const result = await api_client.delete<{
     success: boolean;
     deleted_count: number;
   }>("/mail/v1/messages/spam", { timeout: 120000 });
 
-  if (!result.error) note_purged_mail({ scope: "spam" });
+  if (!result.error) {
+    note_purged_mail({ scope: "spam" });
+    await forget_deleted_mail(doomed);
+  }
 
   return result;
 }

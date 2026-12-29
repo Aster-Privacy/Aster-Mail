@@ -153,3 +153,17 @@ describe("notification contact photo", () => {
     expect(content.icon).toBeUndefined();
   });
 });
+
+describe("notification for mail that failed every check", () => {
+  it("shows no contact photo and no logo", async () => {
+    contact_photos.set(ORIGINAL, "data:image/png;base64,AAAA");
+
+    const preview = await load_notification_preview(
+      received({ dmarc_result: "fail", sender_aligned: false }),
+    );
+    const content = build_notification_content(preview, FALLBACK, PREFERENCES);
+
+    expect(content.icon).toBeUndefined();
+    contact_photos.clear();
+  });
+});
