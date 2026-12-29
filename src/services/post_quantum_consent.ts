@@ -33,6 +33,7 @@ import {
   type PostQuantumShortfall,
 } from "./send_queue_types";
 import { find_unconfirmed_recipients } from "./unconfirmed_recipient_keys";
+import { read_unchecked_identity } from "./crypto/safety_number_status";
 import {
   issue_post_quantum_grant,
   type PostQuantumGrant,
@@ -45,6 +46,10 @@ export type PostQuantumPromptHandler = (
   downgraded: string[],
   unverified: string[],
 ) => Promise<boolean>;
+
+export type KeyCheckAnswer = "compared" | "send_once" | "cancel";
+
+export type KeyCheckPromptHandler = (email: string) => Promise<KeyCheckAnswer>;
 
 export interface PostQuantumConsent {
   proceed: boolean;
@@ -61,6 +66,7 @@ export interface PostQuantumConsentOptions {
 
 export type PostQuantumConsentBlock =
   | "errors.recipient_key_untrusted"
+  | "errors.recipient_key_unchecked"
   | "errors.recipient_key_unreadable"
   | "errors.recipient_key_unconfirmed"
   | "errors.key_trust_check_failed"
@@ -71,6 +77,10 @@ export function describe_consent_block(block: PostQuantumConsentBlock): string {
 
   if (block === "errors.recipient_key_untrusted") {
     return errors.recipient_key_untrusted;
+  }
+
+  if (block === "errors.recipient_key_unchecked") {
+    return errors.recipient_key_unchecked;
   }
 
   if (block === "errors.recipient_key_unconfirmed") {
@@ -92,6 +102,38 @@ export function set_post_quantum_prompt_handler(
 
 export function can_ask_post_quantum_consent(): boolean {
   return prompt_handler !== null;
+}
+
+let key_check_handler: KeyCheckPromptHandler | null = null;
+
+export function set_key_check_prompt_handler(
+  handler: KeyCheckPromptHandler | null,
+): void {
+  key_check_handler = handler;
+}
+
+async function resolve_unchecked_keys(
+  held: Record<string, string>,
+): Promise<Record<string, string> | PostQuantumConsent> {
+  const block = "errors.recipient_key_unchecked";
+  const allowed: Record<string, string> = {};
+
+  for (const [email, identity] of Object.entries(held)) {
+    if (!key_check_handler) return { ...BLOCKED, blocked_by: block };
+
+    const answer = await key_check_handler(email);
+
+    if (answer === "send_once") {
+      allowed[email] = identity;
+      continue;
+    }
+
+    if (answer !== "compared" || (await read_unchecked_identity(email))) {
+      return { ...BLOCKED, declined_block: block };
+    }
+  }
+
+  return allowed;
 }
 
 export async function request_post_quantum_send_confirmation(
@@ -174,6 +216,12 @@ function is_consent(
   return "proceed" in value;
 }
 
+function is_consent_block(
+  value: Record<string, string> | PostQuantumConsent,
+): value is PostQuantumConsent {
+  return "proceed" in value;
+}
+
 export async function ensure_post_quantum_consent(
   recipients: string[],
   sender_email?: string,
@@ -183,6 +231,7 @@ export async function ensure_post_quantum_consent(
   let downgraded: string[];
   let unverified: string[];
   let identities: Record<string, string>;
+  let allowed_keys: Record<string, string>;
 
   try {
     const initial = await check_post_quantum_status(recipients, sender_email);
@@ -196,6 +245,12 @@ export async function ensure_post_quantum_consent(
 
     if (is_consent(coverage)) return coverage;
 
+    const checked = await resolve_unchecked_keys(coverage.unchecked ?? {});
+
+    if (is_consent_block(checked)) return checked;
+
+    allowed_keys = checked;
+
     missing = coverage.missing;
     downgraded = coverage.downgraded;
     unverified = coverage.unverified;
@@ -205,7 +260,12 @@ export async function ensure_post_quantum_consent(
   }
 
   if (missing.length === 0) {
-    return { proceed: true };
+    return Object.keys(allowed_keys).length === 0
+      ? { proceed: true }
+      : {
+          proceed: true,
+          post_quantum_grant: issue_post_quantum_grant([], {}, allowed_keys),
+        };
   }
 
   const unregistered = await find_unregistered_aster_addresses(missing);
@@ -230,6 +290,10 @@ export async function ensure_post_quantum_consent(
 
   return {
     proceed: true,
-    post_quantum_grant: issue_post_quantum_grant(missing, identities),
+    post_quantum_grant: issue_post_quantum_grant(
+      missing,
+      identities,
+      allowed_keys,
+    ),
   };
 }

@@ -160,7 +160,12 @@ export function SafetyNumberDialog({
       </ModalHeader>
       <ModalBody>
         <p className="text-[14px] leading-relaxed text-txt-secondary [overflow-wrap:anywhere]">
-          {t("common.safety_number_description", { name: label })}
+          {t(
+            view?.state === "unchecked"
+              ? "common.safety_number_unchecked_description"
+              : "common.safety_number_description",
+            { name: label },
+          )}
         </p>
         <div className="mt-5 flex items-center gap-3">
           <ContactAvatar email={email} name={name} size_px={40} />
@@ -183,6 +188,11 @@ export function SafetyNumberDialog({
             {view?.state === "verified" && (
               <p className="text-[13px] text-txt-muted">
                 {t("common.safety_number_verified")}
+              </p>
+            )}
+            {view?.state === "unchecked" && (
+              <p className="text-[13px] text-txt-muted">
+                {t("common.safety_number_check_again")}
               </p>
             )}
             {view?.state === "changed" && (

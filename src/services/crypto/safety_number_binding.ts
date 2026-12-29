@@ -201,7 +201,7 @@ export async function check_pinned_identity(
 }
 
 export type IdentitySignature =
-  "signed" | "unsigned" | "superseded" | "unavailable";
+  "signed" | "unsigned" | "missing" | "superseded" | "unavailable";
 
 export async function check_identity_signature(
   raw_email: string,
@@ -242,7 +242,7 @@ export async function check_identity_signature(
 
   if (!entry && !account) return unfetched ? "unavailable" : "superseded";
   if (entry && !entry.owner_signature && !account && !unfetched) {
-    return "unsigned";
+    return "missing";
   }
 
   try {

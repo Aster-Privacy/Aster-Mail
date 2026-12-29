@@ -91,19 +91,28 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
-    get: vi.fn(async (url: string) =>
-      h.offline && !url.includes("/encryption/pgp-key")
-        ? { code: "NETWORK_ERROR" }
-        : url.includes("/encryption/pgp-key")
-          ? { data: { public_key_armored: h.own_public_key } }
-          : url.includes("prekey-bundle") || url.includes("/identity/")
-            ? {
-                data:
-                  (url.includes("scope=address") && h.address_bundle) ||
-                  h.bundle,
-              }
-            : { code: "NOT_FOUND" },
-    ),
+    get: vi.fn(async (url: string) => {
+      if (url.includes("/encryption/pgp-key")) {
+        return { data: { public_key_armored: h.own_public_key } };
+      }
+      if (h.offline) return { code: "NETWORK_ERROR" };
+
+      const published =
+        (url.includes("scope=address") && h.address_bundle) || h.bundle;
+
+      if (url.includes("prekey-bundle")) return { data: published };
+      if (!url.includes("/identity/") || !published) {
+        return { code: "NOT_FOUND" };
+      }
+
+      const {
+        one_time_prekey: _one_time,
+        pq_prekey: _pq,
+        ...identity
+      } = published as Record<string, unknown>;
+
+      return { data: identity };
+    }),
     put: vi.fn(async () => ({ data: { state_version: 1 } })),
     post: vi.fn(async () => ({ data: { state_version: 1 } })),
     delete: vi.fn(async () => ({})),

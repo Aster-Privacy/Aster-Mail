@@ -77,9 +77,11 @@ export function SafetyNumberSection({
       ? t("common.safety_number_verified")
       : state === "changed"
         ? t("common.safety_number_status_changed")
-        : state === "unreadable"
-          ? t("common.safety_number_unavailable")
-          : t("common.safety_number_not_verified");
+        : state === "unchecked"
+          ? t("common.safety_number_check_again")
+          : state === "unreadable"
+            ? t("common.safety_number_unavailable")
+            : t("common.safety_number_not_verified");
 
   return (
     <>
@@ -120,6 +122,16 @@ export function SafetyNumberSection({
                     name: label,
                   })}
                   title={t("common.safety_number_changed")}
+                />
+              </span>
+            )}
+            {state === "unchecked" && (
+              <span data-safety-number-info="">
+                <InfoPopover
+                  description={t("common.safety_number_unchecked_description", {
+                    name: label,
+                  })}
+                  title={t("common.safety_number_check_again")}
                 />
               </span>
             )}

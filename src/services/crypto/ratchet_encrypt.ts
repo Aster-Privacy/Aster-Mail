@@ -96,6 +96,7 @@ import {
   RecipientPinUnreadableError,
   RecipientVerificationUnreadableError,
   RecipientKeyUntrustedError,
+  RecipientKeyUncheckedError,
   mark_authenticated_post_quantum,
   type RatchetRecipientData,
 } from "./ratchet_types";
@@ -143,7 +144,10 @@ import {
   uncovered_status,
   type SessionPostQuantumStatus,
 } from "./post_quantum_floor_status";
-import { verified_send_standing } from "./safety_number_status";
+import {
+  read_unchecked_identity,
+  verified_send_standing,
+} from "./safety_number_status";
 
 import { ignore_error } from "@/lib/ignore_error";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
@@ -158,6 +162,7 @@ export async function encrypt_for_ratchet_recipient(
   required_recipient_identity?: string,
   local_bundle?: PrekeyBundle,
   captured_owner?: string | null,
+  allowed_unchecked_identity?: string,
 ): Promise<RatchetRecipientData | null> {
   const owner = await resolve_session_owner(captured_owner);
   const conversation_id = await derive_conversation_id(
@@ -178,6 +183,7 @@ export async function encrypt_for_ratchet_recipient(
       required_recipient_identity,
       local_bundle,
       owner,
+      allowed_unchecked_identity,
     ),
   );
 }
@@ -567,6 +573,7 @@ async function require_signed_verified_identity(
   peer: string,
   recipient_email: string,
   used_identity_key?: string,
+  allowed_identity?: string,
 ): Promise<boolean> {
   const standing = await verified_send_standing(peer, used_identity_key);
 
@@ -579,6 +586,16 @@ async function require_signed_verified_identity(
     if (used_identity_key) throw new RatchetLookupUnavailableError();
 
     return true;
+  }
+
+  if (standing === "unchecked") {
+    const identity = used_identity_key
+      ? await compute_hash(base64_to_array(used_identity_key))
+      : await read_unchecked_identity(peer);
+
+    if (identity && identity === allowed_identity) return false;
+
+    throw new RecipientKeyUncheckedError(recipient_email);
   }
 
   await flag_recipient_untrusted(peer);
@@ -595,6 +612,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
   required_recipient_identity?: string,
   local_bundle?: PrekeyBundle,
   owner: string | null = null,
+  allowed_unchecked_identity?: string,
 ): Promise<RatchetRecipientData | null> {
   const refuse_fallback = () =>
     refuse_classical_fallback(
@@ -613,6 +631,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
     const identity_superseded = await require_signed_verified_identity(
       (recipient_email ?? recipient_username).toLowerCase(),
       recipient_email,
+      undefined,
+      allowed_unchecked_identity,
     );
 
     const stored_ratchet = await load_ratchet_state(conversation_id);
@@ -980,6 +1000,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       (recipient_email ?? recipient_username).toLowerCase(),
       recipient_email,
       used_identity_key,
+      allowed_unchecked_identity,
     );
 
     const { message: encrypted, message_key } =

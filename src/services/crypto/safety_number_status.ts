@@ -66,7 +66,11 @@ import {
 } from "@/services/api/keys";
 
 export type SafetyNumberState =
-  "unverified" | "verified" | "changed" | "unreadable";
+  | "unverified"
+  | "verified"
+  | "unchecked"
+  | "changed"
+  | "unreadable";
 
 export interface SafetyNumberView {
   email: string;
@@ -182,6 +186,24 @@ async function settle_pin_signature(
   return signature;
 }
 
+async function unsigned_key_standing(
+  email: string,
+  record: StoredVerification,
+  identity: string,
+): Promise<"unchecked" | "stop" | "unreadable"> {
+  const pin = await lookup_identity_pin_record(email);
+
+  if (pin === "unreadable") return "unreadable";
+  if (!pin || pin.conflict || pin.fingerprint !== identity) return "stop";
+  if (record.signed_pin_fingerprint || record.accepted_pin_fingerprint) {
+    return "stop";
+  }
+
+  return (compared_pin_fingerprint(record) ?? identity) === identity
+    ? "unchecked"
+    : "stop";
+}
+
 async function pinned_state_of(
   email: string,
   slot: ContactSlot,
@@ -209,11 +231,28 @@ async function pinned_state_of(
 
   if (signature === "signed") return state;
 
+  if (signature === "missing") {
+    const standing = await unsigned_key_standing(
+      email,
+      record,
+      pin.fingerprint,
+    );
+
+    if (standing === "unreadable") return null;
+
+    return standing === "unchecked" ? "unchecked" : "changed";
+  }
+
   return signature === "unsigned" ? "changed" : null;
 }
 
 export type VerifiedSendStanding =
-  "open" | "stop" | "superseded" | "unavailable" | "unreadable";
+  | "open"
+  | "stop"
+  | "unchecked"
+  | "superseded"
+  | "unavailable"
+  | "unreadable";
 
 export async function verified_send_standing(
   raw_email: string,
@@ -252,7 +291,8 @@ async function saved_verification_standing(
   if (!identity) {
     const pin = await lookup_identity_pin_record(email);
 
-    if (pin === "unreadable" || !pin) return "open";
+    if (pin === "unreadable") return "unreadable";
+    if (!pin) return "open";
     identity = pin.fingerprint;
   }
 
@@ -269,8 +309,23 @@ async function saved_verification_standing(
   );
 
   if (signature === "signed") return "open";
+  if (signature === "missing") {
+    return unsigned_key_standing(email, record, identity);
+  }
 
   return signature === "unsigned" ? "stop" : signature;
+}
+
+export async function read_unchecked_identity(
+  raw_email: string,
+): Promise<string | null> {
+  const email = normalize(raw_email);
+
+  if ((await verified_send_standing(email)) !== "unchecked") return null;
+
+  const pin = await lookup_identity_pin_record(email).catch(() => null);
+
+  return pin && pin !== "unreadable" ? pin.fingerprint : null;
 }
 
 export async function read_safety_number_state(

@@ -40,6 +40,14 @@ export const pt = {
       "Não é possível ler neste dispositivo a verificação guardada deste contacto. Remova-a e compare novamente o número de segurança.",
     safety_number_save_failed:
       "A verificação não foi guardada. Tente novamente.",
+    safety_number_check_again: "Verificar novamente",
+    safety_number_unchecked_description:
+      "O Aster não consegue confirmar a chave de encriptação de {{name}} a partir da sua verificação anterior. Para manter {{name}} como verificado, compare novamente os números de segurança.",
+    safety_number_unchecked_send_title:
+      "Comparar primeiro os números de segurança?",
+    safety_number_unchecked_send_description:
+      "O Aster não consegue confirmar a chave de encriptação de {{name}} a partir da sua verificação anterior. Se enviar esta mensagem sem comparar, {{name}} continua por verificar e o Aster volta a perguntar da próxima vez.",
+    safety_number_send_once: "Enviar esta mensagem",
     safety_number_unbound:
       "Ainda não pode verificar este número de segurança porque as chaves de encriptação deste contacto não correspondem à conta. Envie-lhe uma mensagem e tente novamente.",
     couldnt_load: "Não foi possível carregar.",
@@ -13569,6 +13577,8 @@ export const pt = {
       "A sua conta não tem chaves de encriptação publicadas, por isso a cópia desta mensagem em Enviados pode não abrir nos seus outros dispositivos.",
     recipient_lane_key_refused:
       "A chave de encriptação publicada de um destinatário não passou na verificação, por isso a mensagem não foi enviada. Enviar novamente não funcionará até que abra o Aster e publique novas chaves. O seu rascunho está guardado.",
+    recipient_key_unchecked:
+      "O número de segurança de um destinatário tem de ser comparado novamente, por isso a mensagem não foi enviada. Abra o contacto, selecione o número de segurança e compare os números. O seu rascunho está guardado.",
     recipient_verification_unreadable:
       "Não é possível ler neste dispositivo a verificação guardada do número de segurança de um destinatário, por isso a mensagem não foi enviada. Abra o contacto, selecione o número de segurança e remova a verificação. O rascunho está guardado.",
     recipient_key_unreadable:

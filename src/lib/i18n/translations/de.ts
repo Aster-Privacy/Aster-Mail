@@ -40,6 +40,14 @@ export const de = {
       "Die gespeicherte Bestätigung für diesen Kontakt kann auf diesem Gerät nicht gelesen werden. Entferne sie und vergleiche dann die Sicherheitsnummer erneut.",
     safety_number_save_failed:
       "Die Verifizierung wurde nicht gespeichert. Versuchen Sie es erneut.",
+    safety_number_check_again: "Erneut prüfen",
+    safety_number_unchecked_description:
+      "Aster kann den Verschlüsselungsschlüssel von {{name}} anhand Ihrer früheren Prüfung nicht bestätigen. Damit {{name}} als verifiziert markiert bleibt, vergleichen Sie die Sicherheitsnummern erneut.",
+    safety_number_unchecked_send_title:
+      "Zuerst Sicherheitsnummern vergleichen?",
+    safety_number_unchecked_send_description:
+      "Aster kann den Verschlüsselungsschlüssel von {{name}} anhand Ihrer früheren Prüfung nicht bestätigen. Wenn Sie diese Nachricht ohne Vergleich senden, bleibt {{name}} nicht verifiziert und Aster fragt beim nächsten Mal erneut.",
+    safety_number_send_once: "Diese Nachricht senden",
     safety_number_unbound:
       "Sie können diese Sicherheitsnummer noch nicht verifizieren, weil die Verschlüsselungsschlüssel dieses Kontakts nicht zu seinem Konto passen. Senden Sie ihm eine Nachricht und versuchen Sie es dann erneut.",
     couldnt_load: "Laden fehlgeschlagen.",
@@ -13622,6 +13630,8 @@ export const de = {
       "Für dein Konto sind keine Verschlüsselungsschlüssel veröffentlicht. Daher lässt sich die Kopie dieser Nachricht in „Gesendet“ auf deinen anderen Geräten möglicherweise nicht öffnen.",
     recipient_lane_key_refused:
       "Der veröffentlichte Verschlüsselungsschlüssel eines Empfängers hat die Prüfung nicht bestanden, daher wurde die Nachricht nicht gesendet. Erneutes Senden funktioniert erst, wenn die Person Aster öffnet und neue Schlüssel veröffentlicht. Dein Entwurf ist gespeichert.",
+    recipient_key_unchecked:
+      "Die Sicherheitsnummer eines Empfängers muss erneut verglichen werden, daher wurde die Nachricht nicht gesendet. Öffnen Sie den Kontakt, wählen Sie die Sicherheitsnummer und vergleichen Sie die Nummern. Ihr Entwurf ist gespeichert.",
     recipient_verification_unreadable:
       "Die gespeicherte Bestätigung der Sicherheitsnummer eines Empfängers kann auf diesem Gerät nicht gelesen werden, daher wurde die Nachricht nicht gesendet. Öffne den Kontakt, wähle die Sicherheitsnummer und entferne die Bestätigung. Dein Entwurf ist gespeichert.",
     recipient_key_unreadable:

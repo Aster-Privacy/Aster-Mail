@@ -39,6 +39,14 @@ export const pt_br = {
     safety_number_record_unreadable:
       "Não é possível ler neste dispositivo a verificação salva deste contato. Remova-a e compare novamente o número de segurança.",
     safety_number_save_failed: "A verificação não foi salva. Tente novamente.",
+    safety_number_check_again: "Verificar novamente",
+    safety_number_unchecked_description:
+      "O Aster não consegue confirmar a chave de criptografia de {{name}} com base na sua verificação anterior. Para manter {{name}} como verificado, compare os números de segurança novamente.",
+    safety_number_unchecked_send_title:
+      "Comparar os números de segurança primeiro?",
+    safety_number_unchecked_send_description:
+      "O Aster não consegue confirmar a chave de criptografia de {{name}} com base na sua verificação anterior. Se você enviar esta mensagem sem comparar, {{name}} continua sem verificação e o Aster vai perguntar de novo na próxima vez.",
+    safety_number_send_once: "Enviar esta mensagem",
     safety_number_unbound:
       "Você ainda não pode verificar este número de segurança porque as chaves de criptografia deste contato não correspondem à conta dele. Envie uma mensagem e tente novamente.",
     couldnt_load: "Não foi possível carregar.",
@@ -13491,6 +13499,8 @@ export const pt_br = {
       "Sua conta não tem chaves de criptografia publicadas, então a cópia desta mensagem em Enviados pode não abrir nos seus outros dispositivos.",
     recipient_lane_key_refused:
       "A chave de criptografia publicada de um destinatário não passou na verificação, então a mensagem não foi enviada. Enviar de novo não vai funcionar até que ele abra o Aster e publique novas chaves. Seu rascunho está salvo.",
+    recipient_key_unchecked:
+      "O número de segurança de um destinatário precisa ser comparado novamente, por isso a mensagem não foi enviada. Abra o contato, selecione o número de segurança e compare os números. Seu rascunho foi salvo.",
     recipient_verification_unreadable:
       "Não é possível ler neste dispositivo a verificação salva do número de segurança de um destinatário, por isso a mensagem não foi enviada. Abra o contato, selecione o número de segurança e remova a verificação. Seu rascunho está salvo.",
     recipient_key_unreadable:

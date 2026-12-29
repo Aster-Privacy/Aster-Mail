@@ -7380,6 +7380,13 @@ export const id: Translations = {
     safety_number_record_unreadable:
       "Verifikasi tersimpan untuk kontak ini tidak dapat dibaca di perangkat ini. Hapus, lalu bandingkan lagi nomor keamanannya.",
     safety_number_save_failed: "Verifikasi tidak tersimpan. Coba lagi.",
+    safety_number_check_again: "Periksa lagi",
+    safety_number_unchecked_description:
+      "Aster tidak dapat mengonfirmasi kunci enkripsi {{name}} dari pemeriksaan Anda sebelumnya. Agar {{name}} tetap terverifikasi, bandingkan nomor keamanan lagi.",
+    safety_number_unchecked_send_title: "Bandingkan nomor keamanan dulu?",
+    safety_number_unchecked_send_description:
+      "Aster tidak dapat mengonfirmasi kunci enkripsi {{name}} dari pemeriksaan Anda sebelumnya. Jika Anda mengirim pesan ini tanpa membandingkan, {{name}} tetap belum terverifikasi dan Aster akan bertanya lagi lain kali.",
+    safety_number_send_once: "Kirim pesan ini",
     safety_number_unbound:
       "Anda belum dapat memverifikasi nomor keamanan ini karena kunci enkripsi kontak ini tidak cocok dengan akunnya. Kirim pesan kepadanya, lalu coba lagi.",
     app_you_are_here: "Anda di sini",
@@ -8645,6 +8652,8 @@ export const id: Translations = {
       "Perangkat ini belum mengonfirmasi kunci enkripsi penerima, jadi pesan tidak dikirim. Untuk mengirimnya, coba lagi, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain, lalu pilih Percayai kunci.",
     recipient_handshake_weaker:
       "Kunci enkripsi penerima kini memberikan perlindungan yang lebih lemah daripada sebelumnya, sehingga pesan tidak dikirim. Minta penerima membuka Aster atau memperbarui aplikasinya, lalu coba lagi.",
+    recipient_key_unchecked:
+      "Nomor keamanan penerima perlu dibandingkan lagi, sehingga pesan tidak dikirim. Buka kontaknya, pilih nomor keamanan, lalu bandingkan nomornya. Draf Anda tersimpan.",
     recipient_verification_unreadable:
       "Verifikasi nomor keamanan tersimpan milik penerima tidak dapat dibaca di perangkat ini, sehingga pesan tidak dikirim. Buka kontaknya, pilih nomor keamanan, lalu hapus verifikasi. Draf Anda tersimpan.",
     recipient_key_unreadable:

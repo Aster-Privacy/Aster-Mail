@@ -40,6 +40,14 @@ export const fr = {
       "La vérification enregistrée pour ce contact ne peut pas être lue sur cet appareil. Supprimez-la, puis comparez à nouveau le numéro de sécurité.",
     safety_number_save_failed:
       "La vérification n’a pas été enregistrée. Réessayez.",
+    safety_number_check_again: "Vérifier à nouveau",
+    safety_number_unchecked_description:
+      "Aster ne peut pas confirmer la clé de chiffrement de {{name}} à partir de votre vérification précédente. Pour que {{name}} reste vérifié, comparez à nouveau les numéros de sécurité.",
+    safety_number_unchecked_send_title:
+      "Comparer d’abord les numéros de sécurité ?",
+    safety_number_unchecked_send_description:
+      "Aster ne peut pas confirmer la clé de chiffrement de {{name}} à partir de votre vérification précédente. Si vous envoyez ce message sans comparer, {{name}} reste non vérifié et Aster vous redemandera la prochaine fois.",
+    safety_number_send_once: "Envoyer ce message",
     safety_number_unbound:
       "Vous ne pouvez pas encore vérifier ce numéro de sécurité, car les clés de chiffrement de ce contact ne correspondent pas à son compte. Envoyez-lui un message, puis réessayez.",
     couldnt_load: "Échec du chargement.",
@@ -13600,6 +13608,8 @@ export const fr = {
       "Votre compte n'a pas de clés de chiffrement publiées. La copie de ce message dans Envoyés risque donc de ne pas s'ouvrir sur vos autres appareils.",
     recipient_lane_key_refused:
       "La clé de chiffrement publiée d'un destinataire n'a pas passé la vérification, le message n'a donc pas été envoyé. Le renvoyer ne fonctionnera pas tant qu'il n'aura pas ouvert Aster pour publier de nouvelles clés. Votre brouillon est enregistré.",
+    recipient_key_unchecked:
+      "Le numéro de sécurité d’un destinataire doit être comparé à nouveau. Le message n’a donc pas été envoyé. Ouvrez sa fiche, sélectionnez le numéro de sécurité, puis comparez les numéros. Votre brouillon est enregistré.",
     recipient_verification_unreadable:
       "La vérification enregistrée du numéro de sécurité d'un destinataire ne peut pas être lue sur cet appareil. Le message n'a donc pas été envoyé. Ouvrez sa fiche, sélectionnez le numéro de sécurité, puis supprimez la vérification. Votre brouillon est enregistré.",
     recipient_key_unreadable:

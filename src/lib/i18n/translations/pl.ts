@@ -40,6 +40,14 @@ export const pl = {
       "Nie można odczytać zapisanej weryfikacji tego kontaktu na tym urządzeniu. Usuń ją, a potem ponownie porównaj numer bezpieczeństwa.",
     safety_number_save_failed:
       "Weryfikacja nie została zapisana. Spróbuj ponownie.",
+    safety_number_check_again: "Sprawdź ponownie",
+    safety_number_unchecked_description:
+      "Aster nie może potwierdzić klucza szyfrowania użytkownika {{name}} na podstawie wcześniejszego sprawdzenia. Aby {{name}} pozostał zweryfikowany, porównaj ponownie numery bezpieczeństwa.",
+    safety_number_unchecked_send_title:
+      "Najpierw porównać numery bezpieczeństwa?",
+    safety_number_unchecked_send_description:
+      "Aster nie może potwierdzić klucza szyfrowania użytkownika {{name}} na podstawie wcześniejszego sprawdzenia. Jeśli wyślesz tę wiadomość bez porównania, {{name}} pozostanie niezweryfikowany, a Aster zapyta ponownie następnym razem.",
+    safety_number_send_once: "Wyślij tę wiadomość",
     safety_number_unbound:
       "Nie możesz jeszcze zweryfikować tego numeru bezpieczeństwa, ponieważ klucze szyfrowania tego kontaktu nie pasują do jego konta. Wyślij mu wiadomość, a potem spróbuj ponownie.",
     couldnt_load: "Nie udało się wczytać.",
@@ -13680,6 +13688,8 @@ export const pl = {
       "Twoje konto nie ma opublikowanych kluczy szyfrowania, więc kopia tej wiadomości w folderze Wysłane może nie otworzyć się na innych urządzeniach.",
     recipient_lane_key_refused:
       "Opublikowany klucz szyfrowania odbiorcy nie przeszedł weryfikacji, więc wiadomość nie została wysłana. Ponowne wysłanie nie zadziała, dopóki odbiorca nie otworzy Aster i nie opublikuje nowych kluczy. Wersja robocza została zapisana.",
+    recipient_key_unchecked:
+      "Numer bezpieczeństwa odbiorcy trzeba porównać ponownie, więc wiadomość nie została wysłana. Otwórz kontakt, wybierz numer bezpieczeństwa i porównaj numery. Wersja robocza jest zapisana.",
     recipient_verification_unreadable:
       "Nie można odczytać zapisanej weryfikacji numeru bezpieczeństwa odbiorcy na tym urządzeniu, więc wiadomość nie została wysłana. Otwórz kontakt, wybierz numer bezpieczeństwa, a potem usuń weryfikację. Wersja robocza została zapisana.",
     recipient_key_unreadable:

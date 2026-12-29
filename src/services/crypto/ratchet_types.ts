@@ -65,6 +65,13 @@ export class RecipientKeyUntrustedError extends Error {
   }
 }
 
+export class RecipientKeyUncheckedError extends RecipientKeyUntrustedError {
+  constructor(recipient_email: string) {
+    super(recipient_email);
+    this.name = "RecipientKeyUncheckedError";
+  }
+}
+
 export class KeyPinUnavailableError extends Error {
   constructor(pin_id: string) {
     super(`key pin unavailable for ${pin_id}`);
