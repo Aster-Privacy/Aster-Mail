@@ -6044,7 +6044,7 @@ export const tr = {
     feature_daily_send_limit: "Günlük gönderim sınırı",
     feature_email_retention: "E-posta saklama",
     feature_e2e_encryption: "Uçtan uca şifreleme",
-    feature_zero_knowledge: "Sıfır bilgi mimarisi",
+    feature_zero_knowledge: "Sıfır erişim mimarisi",
     feature_email_aliases: "E-posta takma adları",
     feature_custom_domains: "Özel alan adları",
     feature_scheduled_sending: "Zamanlanmış gönderim",

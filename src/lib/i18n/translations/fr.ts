@@ -6209,7 +6209,7 @@ export const fr = {
     feature_daily_send_limit: "Limite d'envoi quotidienne",
     feature_email_retention: "Conservation des e-mails",
     feature_e2e_encryption: "Chiffrement de bout en bout",
-    feature_zero_knowledge: "Architecture à connaissance nulle",
+    feature_zero_knowledge: "Architecture zéro accès",
     feature_email_aliases: "Alias e-mail",
     feature_custom_domains: "Domaines personnalisés",
     feature_scheduled_sending: "Envoi programmé",
@@ -10195,7 +10195,7 @@ export const fr = {
     f_e2ee: "Chiffrement de bout en bout",
     f_folder_lock: "Verrouillage de dossier",
     f_tracker_protection_long: "Protection contre le suivi",
-    f_zero_knowledge: "Connaissance nulle",
+    f_zero_knowledge: "Architecture zéro accès",
     failed_create_import_job:
       "Impossible de lancer votre importation. Réessayez. Vos e-mails existants sont en sécurité.",
     failed_to_load_allowlist:

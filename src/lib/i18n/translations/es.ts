@@ -10119,7 +10119,7 @@ export const es = {
     f_e2ee: "Cifrado de extremo a extremo",
     f_folder_lock: "Bloqueo de carpeta",
     f_tracker_protection_long: "Protección contra rastreo",
-    f_zero_knowledge: "Conocimiento cero",
+    f_zero_knowledge: "Arquitectura de acceso cero",
     failed_create_import_job:
       "No se pudo iniciar tu importación. Inténtalo de nuevo. Tus correos actuales están a salvo.",
     failed_to_load_allowlist:
