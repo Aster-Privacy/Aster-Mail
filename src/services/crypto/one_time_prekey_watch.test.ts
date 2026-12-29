@@ -24,6 +24,7 @@ const h = vi.hoisted(() => ({
   account: "account-a",
   store: new Map<string, unknown>(),
   read: null as null | ((key: string) => Promise<unknown>),
+  write: null as null | (() => Promise<void>),
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -42,6 +43,7 @@ vi.mock("./encrypted_storage", () => ({
     h.read ? h.read(key) : h.store.get(key),
   ),
   encrypted_set: vi.fn(async (key: string, value: unknown) => {
+    await h.write?.();
     h.store.set(key, JSON.parse(JSON.stringify(value)));
   }),
 }));
@@ -65,6 +67,7 @@ beforeEach(() => {
   h.account = "account-a";
   h.store.clear();
   h.read = null;
+  h.write = null;
 });
 
 describe("one time prekey peer list", () => {
@@ -167,5 +170,33 @@ describe("one time prekey peer list", () => {
     expect(
       await reloaded.judge_one_time_prekey_offer(FIRST, false, now + 1),
     ).toBe("withheld");
+  });
+
+  it("answers when the watch is reset while the list is being saved", async () => {
+    const watch = await load_watch();
+    let release = () => {};
+    let saving = false;
+
+    h.read = () => Promise.reject(new Error("storage"));
+    await watch.judge_one_time_prekey_offer(FIRST, true);
+    h.read = null;
+    h.write = () =>
+      new Promise((resolve) => {
+        saving = true;
+        release = resolve;
+      });
+
+    const pending = watch.judge_one_time_prekey_offer(
+      FIRST,
+      false,
+      1_800_000_000_000,
+    );
+
+    await vi.waitFor(() => expect(saving).toBe(true));
+    watch.reset_one_time_prekey_watch();
+    h.write = null;
+    release();
+
+    await expect(pending).resolves.toBe("grace");
   });
 });

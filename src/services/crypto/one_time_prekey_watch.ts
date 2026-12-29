@@ -171,6 +171,8 @@ async function load_list(): Promise<PeerList> {
 
     loaded = list;
     if (changed) await persist(list);
+
+    return list;
   }
 
   return loaded;
