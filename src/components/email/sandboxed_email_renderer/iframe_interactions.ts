@@ -269,6 +269,27 @@ function forward_escape_to_host(iframe: HTMLIFrameElement): void {
   );
 }
 
+const FORWARDED_KEYS = new Set(["Home", "End", "PageUp", "PageDown", "Delete"]);
+
+function forward_key_to_host(
+  iframe: HTMLIFrameElement,
+  source: KeyboardEvent,
+): void {
+  const forwarded = new KeyboardEvent("keydown", {
+    key: source.key,
+    code: source.code,
+    repeat: source.repeat,
+    ctrlKey: source.ctrlKey,
+    metaKey: source.metaKey,
+    altKey: source.altKey,
+    shiftKey: source.shiftKey,
+    bubbles: true,
+    cancelable: true,
+  });
+
+  if (!iframe.dispatchEvent(forwarded)) source.preventDefault();
+}
+
 export function attach_iframe_interactions(
   iframe: HTMLIFrameElement,
   iframe_doc: Document,
@@ -550,6 +571,12 @@ export function attach_iframe_interactions(
   iframe_doc.addEventListener("keydown", (e) => {
     if (is_plain_escape(e)) {
       forward_escape_to_host(iframe);
+
+      return;
+    }
+
+    if (FORWARDED_KEYS.has(e.key) && !e.defaultPrevented) {
+      forward_key_to_host(iframe, e);
 
       return;
     }

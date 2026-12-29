@@ -865,6 +865,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
                 ref={attach_list_panel}
                 aria-busy={list_pending}
                 className="mail_list_panel flex-1 min-h-0 overflow-y-auto overflow-x-hidden relative"
+                data-key-scroll="list"
                 style={{ overflowAnchor: "none" }}
                 onScroll={handle_list_scroll}
               >

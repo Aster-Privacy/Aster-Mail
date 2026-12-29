@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type {} from "@/lib/i18n/types";
+import { hides_scrollbars } from "@/lib/scrollbar_preference";
 import type { UserPreferences } from "@/services/api/preferences";
 
 import { useEffect, useCallback } from "react";
@@ -682,7 +683,7 @@ export function use_preferences_provider() {
   useEffect(() => {
     document.documentElement.classList.toggle(
       "hide-scrollbars",
-      preferences.hide_scrollbars === true,
+      hides_scrollbars(preferences.hide_scrollbars),
     );
   }, [preferences.hide_scrollbars]);
 

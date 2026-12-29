@@ -172,7 +172,10 @@ export function EmailDetailBody({
   );
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-20 sm:pb-6">
+    <div
+      data-key-scroll="message"
+      className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-20 sm:pb-6"
+    >
       {is_loading && !email ? (
         <div className="relative h-full min-h-[320px]">
           <EmailOpenSkeleton variant="detail" />

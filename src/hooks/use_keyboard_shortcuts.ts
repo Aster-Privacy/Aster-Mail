@@ -28,6 +28,7 @@ import {
 } from "@/lib/composer_keys";
 import { is_list_selection_context } from "@/lib/multi_click_selection";
 import { has_open_overlay_layer } from "@/lib/overlay_layer_stack";
+import { is_scroll_key, scroll_with_key } from "@/lib/scroll_keys";
 
 export type KeyboardShortcutHandler = () => void;
 
@@ -433,7 +434,9 @@ export function use_keyboard_shortcuts(
     const is_hash =
       key === "#" || (is_layout_unknown && code === "Digit3" && has_shift);
 
-    if (is_hash && !has_cmd) {
+    const is_delete_key = key === "delete" && !has_cmd && !has_shift;
+
+    if ((is_hash && !has_cmd) || is_delete_key) {
       handle(h.on_delete);
 
       return;
@@ -532,6 +535,39 @@ export function use_keyboard_shortcuts(
     e.preventDefault();
     handler();
   }, []);
+
+  const last_pointer_ref = useRef<Element | null>(null);
+
+  const handle_scroll_key = useCallback((e: KeyboardEvent) => {
+    if (!is_scroll_key(e)) return;
+
+    const { is_any_modal_open: is_modal_prop_open, disable_on_touch } =
+      state_ref.current;
+
+    if (disable_on_touch && is_touch_device()) return;
+    if (is_modal_prop_open || has_open_overlay_layer()) return;
+
+    const active = get_active_element();
+    const last = last_pointer_ref.current;
+    const has_focus = active && active !== document.body;
+    const origin = has_focus ? active : last?.isConnected ? last : null;
+
+    scroll_with_key(e, origin);
+  }, []);
+
+  useEffect(() => {
+    const remember_pointer = (e: Event) => {
+      last_pointer_ref.current = e.target instanceof Element ? e.target : null;
+    };
+
+    document.addEventListener("pointerdown", remember_pointer, true);
+    window.addEventListener("keydown", handle_scroll_key);
+
+    return () => {
+      document.removeEventListener("pointerdown", remember_pointer, true);
+      window.removeEventListener("keydown", handle_scroll_key);
+    };
+  }, [handle_scroll_key]);
 
   useEffect(() => {
     document.addEventListener("keydown", handle_keydown, { capture: true });
