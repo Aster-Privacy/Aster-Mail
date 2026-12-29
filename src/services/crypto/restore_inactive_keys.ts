@@ -54,6 +54,7 @@ import {
 } from "./memory_key_store";
 import {
   push_vault_to_server,
+  read_server_vault,
   server_vault_matches_stored,
   sync_vault_with_server,
   verify_vault_roundtrip,
@@ -564,6 +565,39 @@ export function commit_dropped_keys(
   return committed.dropped_keks > 0 || committed.dropped_ratchet_keys > 0;
 }
 
+export function holds_recovered_keys(
+  stored: EncryptedVault | null,
+  written: EncryptedVault,
+): boolean {
+  if (!stored) return false;
+
+  const holds = (held: string[], needed: string[]) => {
+    const set = new Set(held);
+
+    return needed.every((value) => set.has(value));
+  };
+  const keks = (entries?: { k: string }[]) =>
+    (entries ?? []).map((entry) => entry.k);
+  const set_aside = keks(stored.set_aside_storage_keks);
+
+  return (
+    holds(stored.previous_keys ?? [], written.previous_keys ?? []) &&
+    holds(
+      stored.legacy_identity_keys ?? [],
+      written.legacy_identity_keys ?? [],
+    ) &&
+    dedupe_ratchet_keys(
+      stored.ratchet_previous_keys,
+      written.ratchet_previous_keys,
+    ).length === dedupe_ratchet_keys(stored.ratchet_previous_keys).length &&
+    holds(set_aside, keks(written.set_aside_storage_keks)) &&
+    holds(
+      [...keks(stored.legacy_keks), ...set_aside, stored.data_kek ?? ""],
+      keks(written.legacy_keks),
+    )
+  );
+}
+
 export async function commit_recovered_keys(
   commit: RecoveredKeyCommit,
 ): Promise<RecoveredKeyCommitResult> {
@@ -621,6 +655,10 @@ export async function commit_recovered_keys(
   );
 
   if (!pushed) return COMMIT_NOT_WRITTEN;
+
+  if (!holds_recovered_keys(await read_server_vault(passphrase), pushed)) {
+    return COMMIT_NOT_WRITTEN;
+  }
 
   await refresh_recovery_backup(pushed, passphrase);
 

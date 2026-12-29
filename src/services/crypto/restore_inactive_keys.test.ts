@@ -7,6 +7,7 @@ const decrypt_vault = vi.fn();
 const encrypt_vault = vi.fn();
 const push_vault_to_server = vi.fn();
 const server_vault_matches_stored = vi.fn();
+const read_server_vault = vi.fn();
 const verify_vault_roundtrip = vi.fn();
 const store_vault_in_memory = vi.fn();
 const get_vault_from_memory = vi.fn();
@@ -38,6 +39,7 @@ vi.mock("./ensure_ratchet_keys", () => ({
   verify_vault_roundtrip: (...args: unknown[]) =>
     verify_vault_roundtrip(...args),
   server_vault_matches_stored: () => server_vault_matches_stored(),
+  read_server_vault: () => read_server_vault(),
   sync_vault_with_server: async () => ({ status: "current" }),
 }));
 
@@ -104,6 +106,7 @@ vi.mock("./vault_write_lock", () => ({
 
 import {
   harvest_vault_storage_keys,
+  holds_recovered_keys,
   restore_inactive_key_sets,
 } from "./restore_inactive_keys";
 
@@ -156,6 +159,9 @@ describe("restore_inactive_key_sets", () => {
     verify_vault_roundtrip.mockResolvedValue(true);
     push_vault_to_server.mockResolvedValue(true);
     server_vault_matches_stored.mockResolvedValue(true);
+    read_server_vault.mockImplementation(
+      async () => push_vault_to_server.mock.results.at(-1)?.value,
+    );
     repair_vault_pgp_keys.mockImplementation(async (vault) => no_repair(vault));
     get_vault_from_memory.mockReturnValue(current_vault());
     get_passphrase_from_memory.mockReturnValue("passphrase");
@@ -331,6 +337,44 @@ describe("restore_inactive_key_sets", () => {
       restored: 0,
     });
     expect(consume_inactive_key_set).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["cannot be read back", null],
+    ["lacks the recovered keys", current_vault()],
+  ])("never consumes an archive when the stored vault %s", async (_, stored) => {
+    push_vault_to_server.mockImplementation(
+      async (...args: unknown[]) => args[4],
+    );
+    read_server_vault.mockResolvedValue(stored);
+
+    expect(await restore_inactive_key_sets("old-password")).toMatchObject({
+      restored: 0,
+    });
+    expect(push_vault_to_server).toHaveBeenCalled();
+    expect(consume_inactive_key_set).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "previous_keys",
+    "legacy_identity_keys",
+    "ratchet_previous_keys",
+    "legacy_keks",
+    "set_aside_storage_keks",
+  ] as const)("treats one missing entry in %s as not stored", (field) => {
+    const kek = (k: string) => ({ k, added_at: "2026-01-01T00:00:00.000Z" });
+    const written = {
+      ...current_vault(),
+      previous_keys: ["a", "b"],
+      legacy_identity_keys: ["c", "d"],
+      ratchet_previous_keys: [key_set("r1"), key_set("r2")],
+      legacy_keks: [kek("e"), kek("f")],
+      set_aside_storage_keks: [kek("g"), kek("h")],
+    };
+    const stored = { ...written, [field]: written[field].slice(0, 1) };
+
+    expect(holds_recovered_keys(written, written)).toBe(true);
+    expect(holds_recovered_keys(stored, written)).toBe(false);
   });
 
   it("never consumes an archive that fails the roundtrip check", async () => {

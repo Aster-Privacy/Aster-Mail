@@ -604,6 +604,24 @@ async function fetch_server_vault(): Promise<ServerVaultFetch> {
   }
 }
 
+export async function read_server_vault(
+  passphrase: string,
+): Promise<EncryptedVault | null> {
+  const server_vault = await fetch_server_vault();
+
+  if (server_vault.kind !== "ok") return null;
+
+  try {
+    return await decrypt_vault(
+      server_vault.encrypted_vault,
+      server_vault.vault_nonce,
+      passphrase,
+    );
+  } catch {
+    return null;
+  }
+}
+
 export async function server_vault_matches_stored(
   user_id: string,
 ): Promise<boolean> {
