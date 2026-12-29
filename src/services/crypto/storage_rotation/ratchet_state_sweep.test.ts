@@ -566,6 +566,37 @@ describe("synced conversation states in the storage key sweep", () => {
     notices.stop();
   }, 60000);
 
+  it("tells the user once for each set of keys", async () => {
+    store_row(await sealed_copy(other_raw(), 3, "root"));
+    const clock = vi.spyOn(Date, "now").mockReturnValue(START);
+    const notices = collect_notices();
+
+    await start_legacy_key_sweep(PASSWORD);
+
+    expect(notices.seen).toEqual([{ pending: true, reason: "saved_chats" }]);
+
+    clock.mockReturnValue(START + 2 * DAY);
+    await start_legacy_key_sweep(PASSWORD);
+    clock.mockReturnValue(START + 30 * DAY);
+    await start_legacy_key_sweep(PASSWORD);
+
+    expect(notices.seen).toHaveLength(1);
+
+    state.vault = {
+      ...state.vault,
+      legacy_keks: [
+        { k: array_to_base64(old_raw()), added_at: 1 },
+        { k: array_to_base64(new Uint8Array(32).fill(77)), added_at: 2 },
+      ],
+    };
+    clock.mockReturnValue(START + 31 * DAY);
+    await start_legacy_key_sweep(PASSWORD);
+
+    expect(notices.seen).toHaveLength(2);
+    notices.stop();
+    clock.mockRestore();
+  }, 60000);
+
   it("keeps the earlier key however long a state stays unopened", async () => {
     store_row(await sealed_copy(other_raw(), 3, "root"));
     const clock = vi.spyOn(Date, "now").mockReturnValue(START);

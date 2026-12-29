@@ -129,4 +129,14 @@ describe("retiring old storage keys after a sweep", () => {
 
     expect(old_keks()).not.toContain(OLD_KEK);
   });
+
+  it("keeps the old key while an entry on this device does not open", async () => {
+    state.rewrap.mockResolvedValue({ changed: 0, unreadable: 1 });
+
+    await start_legacy_key_sweep("password");
+    await start_legacy_key_sweep("password");
+
+    expect(old_keks()).toContain(OLD_KEK);
+    expect(state.rewrap).toHaveBeenCalledTimes(1);
+  });
 });

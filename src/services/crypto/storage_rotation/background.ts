@@ -451,15 +451,21 @@ export async function run_storage_key_maintenance(
   return "reseal_started";
 }
 
-async function local_entries_resealed(data_kek: string): Promise<boolean> {
-  try {
-    const { changed } = await rewrap_legacy_entries();
+type LocalReseal = "resealed" | "unreadable" | "pending";
 
-    return changed === 0 && get_vault_from_memory()?.data_kek === data_kek;
+async function reseal_local_entries(data_kek: string): Promise<LocalReseal> {
+  try {
+    const { changed, unreadable } = await rewrap_legacy_entries();
+
+    if (changed !== 0 || get_vault_from_memory()?.data_kek !== data_kek) {
+      return "pending";
+    }
+
+    return unreadable > 0 ? "unreadable" : "resealed";
   } catch (caught) {
     ignore_error("services/crypto/storage_rotation:local_reseal", caught);
 
-    return false;
+    return "pending";
   }
 }
 
@@ -524,32 +530,31 @@ async function sweep_once(passphrase: string): Promise<ResealRunResult | null> {
     const refused = result.status === "done" && result.refused_writes !== 0;
     const since = blocked?.since ?? Date.now();
     const may_retire = every_row_moved(result);
-    const local_ready = !may_retire || (await local_entries_resealed(data_kek));
+    const local = may_retire ? await reseal_local_entries(data_kek) : null;
     const retired =
-      may_retire &&
-      local_ready &&
+      local === "resealed" &&
       (await retire_swept_storage_keks(swept_kek_ids, data_kek));
     const waiting = unsettled || refused;
 
     if (waiting) {
+      const announce =
+        unsettled &&
+        !blocked?.announced &&
+        (!result.retry_ratchet_rows || Date.now() - since >= BLOCKED_RETRY_MS);
+
       save_blocked_sweep(user_id, {
         keys,
         marker,
         since,
-        wait_from: blocked?.wait_from ?? since,
         last_try: Date.now(),
         retry_soon: !!result.retry_ratchet_rows,
+        announced: announce || !!blocked?.announced,
       });
-      if (
-        unsettled &&
-        (!result.retry_ratchet_rows || Date.now() - since >= BLOCKED_RETRY_MS)
-      ) {
-        announce_pending(true, "saved_chats");
-      }
+      if (announce) announce_pending(true, "saved_chats");
     } else if (
       finished &&
       !result.retry_ratchet_rows &&
-      (!may_retire || retired)
+      (!may_retire || retired || local === "unreadable")
     ) {
       mark_legacy_sweep_done(user_id, marker);
     }
