@@ -1147,6 +1147,9 @@ export const ja = {
       "この添付ファイルは、暗号化キーがこのデバイスで利用できないため開けません。",
     attachment_content_mismatch:
       "この添付ファイルは一緒に届いたメッセージと一致しないため、開かれませんでした。",
+    attach_public_key: "公開鍵を添付",
+    no_public_key_for_address: "このアドレスの公開鍵がありません",
+    scheduled_no_public_key: "送信予約したメールには公開鍵は含まれません",
     scheduled_no_attachments:
       "予約送信のメールにはまだ添付ファイルを含められません。今すぐ送信するか、ファイルを削除して予約してください。",
     scheduled_connected_account:
@@ -10459,6 +10462,8 @@ export const ja = {
       "送信者に、メッセージを開いた時点を知らせます。",
     alias_captcha_required:
       "エイリアスを作成するには CAPTCHA を完了してください。",
+    attach_public_key_title: "すべてのメールに公開鍵を添付",
+    attach_public_key_description: "送信元アドレスの鍵がある場合に、PGP公開鍵を.ascファイルとして追加します。送信予約したメールには含まれません。",
     obscure_subject_title: "暗号化メールの件名を隠す",
     obscure_subject_description:
       "メールが暗号化されているとき、表示される件名を三点に置き換え、本当の件名は暗号化部分に含めます",
@@ -14906,6 +14911,7 @@ export const ja = {
     feature_recovery_codes_encryption:
       "リカバリーコード, コードの再生成, バックアップコード",
     storage_format_title: "保存形式, ストレージ形式, ipfs, 分散型",
+    attach_public_key_title: "公開鍵を添付, 鍵を共有, PGP鍵ファイル, asc",
     obscure_subject_title:
       "件名を隠す, 暗号化された件名, 保護ヘッダー, 暗号化メールの件名非表示",
     trusted_devices:

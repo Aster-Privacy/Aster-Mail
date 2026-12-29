@@ -916,6 +916,9 @@ const common_id_additional = {
     "Lampiran ini tidak dapat dibuka karena kunci enkripsinya tidak tersedia di perangkat ini.",
   attachment_content_mismatch:
     "Lampiran ini tidak cocok dengan pesan yang menyertainya, jadi lampiran tidak dibuka.",
+  attach_public_key: "Lampirkan kunci publik",
+  no_public_key_for_address: "Tidak ada kunci publik untuk alamat ini",
+  scheduled_no_public_key: "Email terjadwal tidak menyertakan kunci publik Anda",
   scheduled_no_attachments:
     "Email terjadwal belum dapat menyertakan lampiran. Kirim sekarang atau hapus file agar dapat menjadwalkannya.",
   scheduled_connected_account:
@@ -3128,6 +3131,8 @@ const settings_id_additional = {
   require_encryption_title: "Wajibkan enkripsi",
   require_encryption_description:
     "Cegah pengiriman tanpa enkripsi kepada penerima yang kuncinya diketahui",
+  attach_public_key_title: "Lampirkan kunci publik ke setiap email",
+  attach_public_key_description: "Menambahkan kunci publik PGP Anda sebagai file .asc jika Anda memiliki kunci untuk alamat pengirim. Email terjadwal tidak menyertakannya.",
   obscure_subject_title: "Sembunyikan subjek pada email terenkripsi",
   obscure_subject_description:
     "Ganti subjek yang terlihat dengan tiga titik saat pesan dienkripsi, dan sertakan subjek sebenarnya di dalam bagian terenkripsi",
@@ -11508,6 +11513,7 @@ export const id: Translations = {
       "ipfs, decentralized",
       "ipfs, terdesentralisasi, penyimpanan terdistribusi",
     ),
+    attach_public_key_title: with_id_keywords("attach public key, share my key, pgp key file, asc", "lampirkan kunci publik, bagikan kunci saya, file kunci pgp, asc"),
     obscure_subject_title: with_id_keywords(
       "obscure subject, protected headers, encrypted subject, hide subject",
       "samarkan subjek, header terlindungi, subjek terenkripsi, sembunyikan subjek",

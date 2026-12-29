@@ -1134,6 +1134,9 @@ export const en: Translations = {
       "This attachment can't be opened because its encryption key isn't available on this device.",
     attachment_content_mismatch:
       "This attachment doesn't match the message it came with, so it wasn't opened.",
+    attach_public_key: "Attach public key",
+    no_public_key_for_address: "No public key for this address",
+    scheduled_no_public_key: "Scheduled emails don't include your public key",
     scheduled_no_attachments:
       "Scheduled emails can't include attachments yet. Send now, or remove the files to schedule it.",
     scheduled_connected_account:
@@ -6784,6 +6787,8 @@ export const en: Translations = {
     require_encryption_title: "Require encryption",
     require_encryption_description:
       "Prevent sending unencrypted to recipients with known keys",
+    attach_public_key_title: "Attach public key to every email",
+    attach_public_key_description: "Adds your public PGP key as an .asc file when you have a key for the sending address. Scheduled emails don't include it.",
     obscure_subject_title: "Hide subject on encrypted mail",
     obscure_subject_description:
       "Replace the visible subject with three dots when a message is encrypted, and carry the real subject inside the encrypted part",
@@ -14722,6 +14727,7 @@ export const en: Translations = {
       "rotate encryption key, key rotation, new key, regenerate key",
     feature_recovery_codes_encryption: "regenerate codes, backup codes",
     storage_format_title: "ipfs, decentralized",
+    attach_public_key_title: "attach public key, share my key, pgp key file, asc",
     obscure_subject_title:
       "obscure subject, protected headers, encrypted subject, hide subject",
     trusted_devices: "trusted devices, remembered devices, device list",

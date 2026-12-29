@@ -1097,6 +1097,9 @@ export const tr = {
       "Bu ek, şifreleme anahtarı bu cihazda kullanılamadığı için açılamıyor.",
     attachment_content_mismatch:
       "Bu ek, birlikte geldiği iletiyle eşleşmediği için açılmadı.",
+    attach_public_key: "Genel anahtarı ekle",
+    no_public_key_for_address: "Bu adres için genel anahtar yok",
+    scheduled_no_public_key: "Zamanlanmış e-postalar genel anahtarınızı içermez",
     scheduled_no_attachments:
       "Zamanlanmış e-postalar henüz ek içeremez. Şimdi gönderin veya zamanlamak için dosyaları kaldırın.",
     scheduled_connected_account:
@@ -10496,6 +10499,8 @@ export const tr = {
     send_read_receipts_description:
       "Gönderenler mesajlarını ne zaman açtığınızı görür.",
     alias_captcha_required: "Takma ad oluşturmak için captcha'yı tamamlayın.",
+    attach_public_key_title: "Genel anahtarı her e-postaya ekle",
+    attach_public_key_description: "Gönderen adresi için bir anahtarınız olduğunda genel PGP anahtarınızı .asc dosyası olarak ekler. Zamanlanmış e-postalar bunu içermez.",
     obscure_subject_title: "Şifreli postada konuyu gizle",
     obscure_subject_description:
       "İleti şifreliyken görünen konuyu üç noktayla değiştirir ve gerçek konuyu şifreli bölümde taşır",
@@ -14939,6 +14944,7 @@ export const tr = {
     feature_recovery_codes_encryption:
       "kurtarma kodları, kodları yeniden oluştur, yedek kodlar",
     storage_format_title: "depolama biçimi, ipfs, merkezi olmayan",
+    attach_public_key_title: "genel anahtarı ekle, anahtarımı paylaş, pgp anahtar dosyası, asc",
     obscure_subject_title:
       "konuyu gizle, şifreli konu, korumalı başlıklar, şifreli posta",
     trusted_devices: "güvenilir cihazlar, hatırlanan cihazlar, cihaz listesi",

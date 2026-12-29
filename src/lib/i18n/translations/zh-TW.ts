@@ -951,6 +951,9 @@ export const zh_TW = {
     download_reveal_failed: "無法顯示此檔案。它可能已被移動或刪除。",
     attachment_locked: "此附件的加密金鑰在此裝置上不可用，因此無法開啟。",
     attachment_content_mismatch: "此附件與隨附的郵件不一致，因此未開啟。",
+    attach_public_key: "附加公鑰",
+    no_public_key_for_address: "此地址沒有公鑰",
+    scheduled_no_public_key: "排程傳送的郵件不包含您的公鑰",
     scheduled_no_attachments:
       "定時郵件暫時無法包含附件。請立即傳送，或移除檔案後再定時。",
     scheduled_connected_account:
@@ -9425,6 +9428,8 @@ export const zh_TW = {
     send_read_receipts_label: "傳送讀取回條",
     send_read_receipts_description: "讓寄件者知道您何時開啟了他們的郵件。",
     alias_captcha_required: "要建立別名，請完成人機驗證。",
+    attach_public_key_title: "每封郵件都附加公鑰",
+    attach_public_key_description: "寄件地址有對應金鑰時，將您的 PGP 公鑰以 .asc 檔案加入。排程傳送的郵件不包含公鑰。",
     obscure_subject_title: "隱藏加密郵件的主旨",
     obscure_subject_description:
       "當郵件加密時，用三個點替換可見主旨，並把真實主旨放在加密部分中",
@@ -13484,6 +13489,7 @@ export const zh_TW = {
       "立即輪換金鑰, 輪換加密金鑰, 金鑰輪換, 新金鑰, 重新產生金鑰",
     feature_recovery_codes_encryption: "復原碼, 重新產生復原碼, 備用碼",
     storage_format_title: "儲存格式, ipfs, 去中心化, 分散式儲存",
+    attach_public_key_title: "附加公鑰, 分享我的金鑰, pgp 金鑰檔案, asc",
     obscure_subject_title:
       "隱藏主旨, 加密主旨, 受保護的郵件頭, 隱藏加密郵件主旨",
     trusted_devices: "受信任的裝置, 信任裝置, 已記住的裝置, 裝置列表",

@@ -189,6 +189,7 @@ export interface ToolbarButtonProps {
   children: React.ReactNode;
   disabled?: boolean;
   active?: boolean;
+  pressed?: boolean;
   title?: string;
   compose_action?: string;
 }
@@ -198,11 +199,13 @@ export function ToolbarButton({
   children,
   disabled,
   active,
+  pressed,
   title,
   compose_action,
 }: ToolbarButtonProps) {
   return (
     <button
+      aria-pressed={pressed}
       className={toolbar_button_class(!!active)}
       data-compose-action={compose_action}
       disabled={disabled}

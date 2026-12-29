@@ -82,6 +82,7 @@ import {
 } from "@/components/compose/expiry_plan_gate";
 import type { CarriedDraftFields } from "@/services/draft_send_options";
 import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
+import { with_outgoing_public_key } from "@/services/public_key_attachment";
 
 export interface SendActionContext {
   undo_send_enabled: boolean;
@@ -1081,6 +1082,7 @@ export async function execute_external_account_email_send(
     sender_display_name?: string;
     attachments?: Attachment[];
     in_reply_to?: string;
+    attach_public_key?: boolean;
   },
 ): Promise<boolean> {
   if (refused_for_owner(ctx)) return false;
@@ -1096,10 +1098,11 @@ export async function execute_external_account_email_send(
 
   const account_token = email_data.sender_alias_hash;
 
+  const outgoing = await with_outgoing_public_key(email_data);
   const { body: external_body, attachments: external_attachments } =
     prepare_external_account_send(
       email_data.body,
-      email_data.attachments,
+      outgoing.attachments,
       ctx.is_plain_text,
     );
 

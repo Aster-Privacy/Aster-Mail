@@ -951,6 +951,9 @@ export const zh_CN = {
     download_reveal_failed: "无法显示此文件。它可能已被移动或删除。",
     attachment_locked: "此附件的加密密钥在此设备上不可用，因此无法打开。",
     attachment_content_mismatch: "此附件与随附的邮件不一致，因此未打开。",
+    attach_public_key: "附加公钥",
+    no_public_key_for_address: "此地址没有公钥",
+    scheduled_no_public_key: "定时发送的邮件不包含您的公钥",
     scheduled_no_attachments:
       "定时邮件暂时无法包含附件。请立即发送，或移除文件后再定时。",
     scheduled_connected_account:
@@ -9401,6 +9404,8 @@ export const zh_CN = {
     send_read_receipts_label: "发送已读回执",
     send_read_receipts_description: "让发件人知道您何时打开了他们的邮件。",
     alias_captcha_required: "要创建别名，请完成人机验证。",
+    attach_public_key_title: "每封邮件都附加公钥",
+    attach_public_key_description: "当发件地址有对应密钥时，将您的 PGP 公钥作为 .asc 文件添加。定时发送的邮件不包含公钥。",
     obscure_subject_title: "隐藏加密邮件的主题",
     obscure_subject_description:
       "当邮件加密时，用三个点替换可见主题，并把真实主题放在加密部分中",
@@ -13433,6 +13438,7 @@ export const zh_CN = {
       "立即轮换密钥, 轮换加密密钥, 密钥轮换, 新密钥, 重新生成密钥",
     feature_recovery_codes_encryption: "恢复码, 重新生成恢复码, 备用码",
     storage_format_title: "存储格式, ipfs, 去中心化, 分布式存储",
+    attach_public_key_title: "附加公钥, 分享我的密钥, pgp 密钥文件, asc",
     obscure_subject_title:
       "隐藏主题, 加密主题, 受保护的邮件头, 隐藏加密邮件主题",
     trusted_devices: "受信任的设备, 信任设备, 已记住的设备, 设备列表",

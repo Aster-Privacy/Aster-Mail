@@ -1121,6 +1121,9 @@ export const pl = {
       "Nie można otworzyć tego załącznika, ponieważ jego klucz szyfrowania nie jest dostępny na tym urządzeniu.",
     attachment_content_mismatch:
       "Ten załącznik nie pasuje do wiadomości, z którą został dostarczony, dlatego nie został otwarty.",
+    attach_public_key: "Dołącz klucz publiczny",
+    no_public_key_for_address: "Brak klucza publicznego dla tego adresu",
+    scheduled_no_public_key: "Zaplanowane wiadomości nie zawierają Twojego klucza publicznego",
     scheduled_no_attachments:
       "Zaplanowane wiadomości nie mogą jeszcze zawierać załączników. Wyślij teraz lub usuń pliki, aby zaplanować.",
     scheduled_connected_account:
@@ -10798,6 +10801,8 @@ export const pl = {
     send_read_receipts_description:
       "Nadawcy dowiedzą się, kiedy otwierasz ich wiadomości.",
     alias_captcha_required: "Aby utworzyć alias, rozwiąż captcha.",
+    attach_public_key_title: "Dołączaj klucz publiczny do każdej wiadomości",
+    attach_public_key_description: "Dodaje Twój klucz publiczny PGP jako plik .asc, gdy masz klucz dla adresu nadawcy. Zaplanowane wiadomości go nie zawierają.",
     obscure_subject_title: "Ukryj temat w zaszyfrowanej poczcie",
     obscure_subject_description:
       "Zastępuje widoczny temat trzema kropkami, gdy wiadomość jest zaszyfrowana, a prawdziwy temat przenosi w zaszyfrowanej części",
@@ -15393,6 +15398,7 @@ export const pl = {
     feature_recovery_codes_encryption:
       "wygeneruj kody ponownie, kody zapasowe, kody odzyskiwania",
     storage_format_title: "format przechowywania, ipfs, zdecentralizowany",
+    attach_public_key_title: "dołącz klucz publiczny, udostępnij mój klucz, plik klucza pgp, asc",
     obscure_subject_title:
       "ukryj temat, chronione nagłówki, zaszyfrowany temat, szyfrowanie tematu",
     trusted_devices:

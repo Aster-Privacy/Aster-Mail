@@ -1141,6 +1141,9 @@ export const ko = {
       "이 첨부 파일의 암호화 키를 이 기기에서 사용할 수 없어 열 수 없습니다.",
     attachment_content_mismatch:
       "이 첨부 파일이 함께 도착한 메시지와 일치하지 않아 열지 않았습니다.",
+    attach_public_key: "공개 키 첨부",
+    no_public_key_for_address: "이 주소의 공개 키가 없습니다",
+    scheduled_no_public_key: "예약 메일에는 공개 키가 포함되지 않습니다",
     scheduled_no_attachments:
       "예약 메일에는 아직 첨부 파일을 포함할 수 없습니다. 지금 보내거나 파일을 제거한 후 예약하세요.",
     scheduled_connected_account:
@@ -10223,6 +10226,8 @@ export const ko = {
     send_read_receipts_description:
       "보낸 사람에게 메시지를 언제 열었는지 알립니다.",
     alias_captcha_required: "별칭을 만들려면 캡차를 완료하세요.",
+    attach_public_key_title: "모든 메일에 공개 키 첨부",
+    attach_public_key_description: "보내는 주소의 키가 있으면 PGP 공개 키를 .asc 파일로 추가합니다. 예약 메일에는 포함되지 않습니다.",
     obscure_subject_title: "암호화 메일의 제목 숨기기",
     obscure_subject_description:
       "메시지가 암호화되면 보이는 제목을 점 세 개로 바꾸고, 실제 제목은 암호화된 부분에 담습니다",
@@ -14548,6 +14553,7 @@ export const ko = {
     rotate_keys_now: "지금 키 교체, 암호화 키 교체, 키 순환, 새 키, 키 재생성",
     feature_recovery_codes_encryption: "복구 코드, 코드 재생성, 백업 코드",
     storage_format_title: "저장 형식, 스토리지 형식, ipfs, 탈중앙화",
+    attach_public_key_title: "공개 키 첨부, 내 키 공유, PGP 키 파일, asc",
     obscure_subject_title:
       "제목 숨기기, 암호화된 제목, 보호된 헤더, 암호화 메일 제목 숨김",
     trusted_devices: "신뢰할 수 있는 기기, 신뢰 기기, 기억된 기기, 기기 목록",
