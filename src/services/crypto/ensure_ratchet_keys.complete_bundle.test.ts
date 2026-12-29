@@ -25,6 +25,10 @@ import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 import { encrypt_vault, decrypt_vault } from "./key_manager";
+import {
+  open_recovery_lane,
+  seal_recovery_lane,
+} from "./ratchet_recovery_lane";
 
 const h = vi.hoisted(() => ({
   state: {
@@ -217,6 +221,69 @@ describe("vault without a complete post-quantum identity", () => {
       keys.pq_identity_public,
     );
     expect_message_to_open(h.uploaded[0], await saved_vault());
+  });
+
+  it("publishes nothing when the vault cannot be saved", async () => {
+    await sign_in(await classical_vault());
+    h.put_fails = true;
+
+    expect(await ensure_ratchet_keys()).toBe(false);
+    expect(h.put_calls).toBeGreaterThan(0);
+    expect(h.uploaded).toHaveLength(0);
+  });
+
+  it("still opens a message sealed to a replaced private key", async () => {
+    const actual =
+      await vi.importActual<typeof import("./ratchet_keys")>("./ratchet_keys");
+    const sender = await actual.generate_ratchet_keys();
+    const older = ml_kem768.keygen(crypto.getRandomValues(new Uint8Array(64)));
+    const older_public = btoa(String.fromCharCode(...older.publicKey));
+    const vault = {
+      ...(await classical_vault()),
+      ratchet_pq_identity_key: btoa(String.fromCharCode(...older.secretKey)),
+    };
+    const transcript = {
+      dh_public: sender!.signed_prekey_public,
+      previous_chain_length: 0,
+      message_number: 0,
+      nonce: "bm9uY2Vub25jZW5vbmNl",
+      sent_at: 1_700_000_000_000,
+    };
+    const sealed = await seal_recovery_lane(
+      "a later message",
+      "conversation",
+      sender!.identity_public,
+      {
+        identity_public: vault.ratchet_identity_public!,
+        pq_identity_public: older_public,
+      },
+      sender!.identity_jwk,
+      transcript,
+    );
+
+    await sign_in(vault);
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+
+    const kept = (await saved_vault()).ratchet_previous_keys!.find(
+      (set) => set.ratchet_pq_identity_key === vault.ratchet_pq_identity_key,
+    )!;
+
+    expect(kept.ratchet_pq_identity_public).toBe(older_public);
+    expect(
+      await open_recovery_lane(
+        sealed,
+        "conversation",
+        sender!.identity_public,
+        {
+          identity_jwk: kept.ratchet_identity_key,
+          identity_public: kept.ratchet_identity_public,
+          pq_identity_secret: kept.ratchet_pq_identity_key,
+        },
+        kept.ratchet_pq_identity_public!,
+        transcript,
+      ),
+    ).toBe("a later message");
   });
 
   it("keeps a private key it replaces", async () => {

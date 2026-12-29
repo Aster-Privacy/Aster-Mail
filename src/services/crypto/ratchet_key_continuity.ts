@@ -64,6 +64,33 @@ function key_set_id(set: {
   ].join("|");
 }
 
+const PQ_SECRET_BYTES = 2400;
+const PQ_PUBLIC_OFFSET = 1152;
+const PQ_PUBLIC_BYTES = 1184;
+
+function with_pq_public(set: RatchetKeySet): RatchetKeySet {
+  if (set.ratchet_pq_identity_public || !set.ratchet_pq_identity_key) {
+    return set;
+  }
+
+  let secret: string;
+
+  try {
+    secret = atob(set.ratchet_pq_identity_key);
+  } catch {
+    return set;
+  }
+
+  if (secret.length !== PQ_SECRET_BYTES) return set;
+
+  return {
+    ...set,
+    ratchet_pq_identity_public: btoa(
+      secret.slice(PQ_PUBLIC_OFFSET, PQ_PUBLIC_OFFSET + PQ_PUBLIC_BYTES),
+    ),
+  };
+}
+
 function holds_pq_secret(set: RatchetKeySet): boolean {
   return Boolean(set.ratchet_pq_identity_key || set.ratchet_pq_identity_seed);
 }
@@ -97,8 +124,11 @@ export function merge_ratchet_key_history(
   const current_id = current ? key_set_id(current) : null;
   const by_id = new Map<string, RatchetKeySet>();
 
-  for (const set of groups.flatMap((group) => group ?? [])) {
-    if (!set) continue;
+  for (const stored of groups.flatMap((group) => group ?? [])) {
+    if (!stored) continue;
+
+    const set = with_pq_public(stored);
+
     if (!set.ratchet_identity_public && !holds_pq_secret(set)) continue;
 
     const id = key_set_id(set);
