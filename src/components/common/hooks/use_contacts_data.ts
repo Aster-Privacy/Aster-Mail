@@ -68,6 +68,7 @@ export function use_contacts_data() {
   const cached_view = use_cached_view<{
     contacts: DecryptedContact[];
     trashed: DecryptedContact[];
+    selected_id: string | null;
   }>("contacts");
   const [contacts, set_contacts] = useState<DecryptedContact[]>(
     () => cached_view?.contacts ?? [],
@@ -80,7 +81,11 @@ export function use_contacts_data() {
   const [editing_contact, set_editing_contact] =
     useState<DecryptedContact | null>(null);
   const [selected_contact, set_selected_contact] =
-    useState<DecryptedContact | null>(null);
+    useState<DecryptedContact | null>(
+      () =>
+        cached_view?.contacts.find((c) => c.id === cached_view.selected_id) ??
+        null,
+    );
   const [contact_to_delete, set_contact_to_delete] =
     useState<DecryptedContact | null>(null);
   const [is_submitting, set_is_submitting] = useState(false);
@@ -105,8 +110,12 @@ export function use_contacts_data() {
   const contact_refs = useRef<Map<string, HTMLDivElement>>(new Map());
 
   const view_snapshot = useMemo(
-    () => ({ contacts, trashed: trashed_contacts }),
-    [contacts, trashed_contacts],
+    () => ({
+      contacts,
+      trashed: trashed_contacts,
+      selected_id: selected_contact?.id ?? null,
+    }),
+    [contacts, trashed_contacts, selected_contact?.id],
   );
 
   use_remember_view("contacts", view_snapshot, !is_loading && !error);

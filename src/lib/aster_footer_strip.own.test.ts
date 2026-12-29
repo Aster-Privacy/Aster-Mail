@@ -20,12 +20,28 @@
 //
 import { describe, it, expect } from "vitest";
 
-import { strip_own_aster_footer_html } from "./aster_footer_strip";
+import {
+  strip_aster_footers_html,
+  strip_own_aster_footer_html,
+} from "./aster_footer_strip";
 
 const FOOTER =
   '<br><br>Secured by <a href="https://astermail.org" target="_blank" rel="noopener noreferrer">Aster Mail</a>';
 
 describe("strip_own_aster_footer_html", () => {
+  it("keeps escaped text and safe links while removing active attributes", () => {
+    const body =
+      '<a href="https://example.org" target="_blank" onclick="unused">&lt;Hi&gt;</a>';
+
+    for (const strip of [strip_aster_footers_html, strip_own_aster_footer_html]) {
+      for (const html of [body, body + FOOTER]) {
+        expect(strip(html)).toBe(
+          '<a href="https://example.org" target="_blank">&lt;Hi&gt;</a>',
+        );
+      }
+    }
+  });
+
   it("removes the watermark from the message body", () => {
     const result = strip_own_aster_footer_html(`<div>Hello</div>${FOOTER}`);
 

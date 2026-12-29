@@ -80,10 +80,8 @@ import { user_facing_error } from "@/utils/user_facing_error";
 import { use_primary_identity } from "@/lib/primary_identity";
 import { format_date } from "@/utils/date_format";
 import { is_reauth_required } from "@/services/api/step_up";
-import {
-  is_address_change_resumable,
-  read_pending_address_change,
-} from "@/lib/pending_address_change";
+import { resume_pending_address_change } from "@/lib/pending_address_change";
+import { use_address_change_resumable } from "@/hooks/use_address_change_resumable";
 import { ChangePrimaryAddressModal } from "@/components/settings/change_primary_address_modal";
 import {
   can_open_address_change,
@@ -233,14 +231,18 @@ export function AccountSection({
 
   const pending_change_address = address_eligibility?.current_address;
 
-  useEffect(() => {
-    if (
-      pending_change_address &&
-      read_pending_address_change(pending_change_address)
-    ) {
-      set_show_address_change(true);
-    }
-  }, [pending_change_address]);
+  const is_resumable_change = use_address_change_resumable(
+    address_eligibility?.current_address,
+    show_address_change,
+  );
+
+  useEffect(
+    () =>
+      resume_pending_address_change(pending_change_address, () =>
+        set_show_address_change(true),
+      ),
+    [pending_change_address],
+  );
 
   const retry_address_eligibility = useCallback(async () => {
     set_address_eligibility_failed(false);
@@ -759,10 +761,7 @@ export function AccountSection({
                   : undefined
             }
           />
-          {is_address_change_resumable(
-            address_eligibility?.current_address,
-            show_address_change,
-          ) && (
+          {is_resumable_change && (
             <SettingsRow
               label={t("settings.address_change_resume")}
               on_press={() => set_show_address_change(true)}

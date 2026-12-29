@@ -22,6 +22,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   prepare_outgoing_html,
+  trim_outgoing_leading_blanks,
   trim_outgoing_trailing_blanks,
 } from "./outgoing_trailing_blanks";
 import { assemble_reply_with_placement } from "./signature_placement";
@@ -108,6 +109,17 @@ describe("trim_outgoing_trailing_blanks", () => {
 });
 
 describe("prepare_outgoing_html", () => {
+  it("keeps encoded text and inline images safe with or without blank lines", () => {
+    const source =
+      '<div>&lt;Hello&gt;<img src="cid:one" onload="unused"></div>';
+    const expected = '<div>&lt;Hello&gt;<img src="cid:one"></div>';
+
+    expect(prepare_outgoing_html(source)).toBe(expected);
+    expect(prepare_outgoing_html(`<br>${source}<br>`)).toBe(expected);
+    expect(trim_outgoing_leading_blanks(`<br>${source}`)).toBe(expected);
+    expect(trim_outgoing_trailing_blanks(`${source}<br>`)).toBe(expected);
+  });
+
   it("strips signature ids and trailing blanks together", () => {
     expect(
       prepare_outgoing_html(
