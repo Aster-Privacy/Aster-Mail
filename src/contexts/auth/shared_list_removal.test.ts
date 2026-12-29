@@ -342,8 +342,8 @@ async function open_page(): Promise<{ current: Hook }> {
   });
   unmount = () => act(() => root.unmount());
   await vi.waitFor(() => {
-    expect(result.current.state.is_authenticated).toBe(true);
-    expect(result.current.state.accounts).toHaveLength(2);
+    expect(result.current.context_value.is_authenticated).toBe(true);
+    expect(result.current.context_value.accounts).toHaveLength(2);
   });
 
   return result;
@@ -416,7 +416,7 @@ describe("an account that leaves the shared list", () => {
     const page = await open_page();
 
     await act(async () => {
-      await page.current.remove_account(SECOND);
+      await page.current.context_value.remove_account(SECOND);
     });
 
     for (const key of saved_keys(SECOND)) {
