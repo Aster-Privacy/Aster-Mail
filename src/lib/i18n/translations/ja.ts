@@ -1149,6 +1149,8 @@ export const ja = {
       "この添付ファイルは一緒に届いたメッセージと一致しないため、開かれませんでした。",
     attach_public_key: "公開鍵を添付",
     no_public_key_for_address: "このアドレスの公開鍵がありません",
+    public_key_not_attached:
+      "このアドレスでは公開鍵を利用できないため、添付されませんでした",
     scheduled_no_public_key: "送信予約したメールには公開鍵は含まれません",
     scheduled_no_attachments:
       "予約送信のメールにはまだ添付ファイルを含められません。今すぐ送信するか、ファイルを削除して予約してください。",

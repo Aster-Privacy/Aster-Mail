@@ -918,6 +918,8 @@ const common_id_additional = {
     "Lampiran ini tidak cocok dengan pesan yang menyertainya, jadi lampiran tidak dibuka.",
   attach_public_key: "Lampirkan kunci publik",
   no_public_key_for_address: "Tidak ada kunci publik untuk alamat ini",
+  public_key_not_attached:
+    "Kunci publik Anda tidak tersedia untuk alamat ini, jadi tidak dilampirkan",
   scheduled_no_public_key: "Email terjadwal tidak menyertakan kunci publik Anda",
   scheduled_no_attachments:
     "Email terjadwal belum dapat menyertakan lampiran. Kirim sekarang atau hapus file agar dapat menjadwalkannya.",

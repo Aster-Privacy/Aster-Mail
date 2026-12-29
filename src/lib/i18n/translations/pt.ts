@@ -995,6 +995,8 @@ export const pt = {
       "Este anexo não corresponde à mensagem com que chegou, pelo que não foi aberto.",
     attach_public_key: "Anexar chave pública",
     no_public_key_for_address: "Não existe uma chave pública para este endereço",
+    public_key_not_attached:
+      "A sua chave pública não está disponível para este endereço, pelo que não foi anexada",
     scheduled_no_public_key: "Os e-mails agendados não incluem a sua chave pública",
     scheduled_no_attachments:
       "Os e-mails agendados ainda não podem incluir anexos. Envie agora ou remova os ficheiros para agendar.",

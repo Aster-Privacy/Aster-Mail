@@ -1126,6 +1126,8 @@ export const it = {
       "Questo allegato non corrisponde al messaggio con cui è arrivato, quindi non è stato aperto.",
     attach_public_key: "Allega chiave pubblica",
     no_public_key_for_address: "Nessuna chiave pubblica per questo indirizzo",
+    public_key_not_attached:
+      "La tua chiave pubblica non è disponibile per questo indirizzo, quindi non è stata allegata",
     scheduled_no_public_key: "Le email programmate non includono la tua chiave pubblica",
     scheduled_no_attachments:
       "Le email programmate non possono ancora includere allegati. Invia ora oppure rimuovi i file per programmarla.",

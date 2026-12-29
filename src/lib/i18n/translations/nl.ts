@@ -1100,6 +1100,8 @@ export const nl = {
       "Deze bijlage komt niet overeen met het bericht waarmee ze is ontvangen en is daarom niet geopend.",
     attach_public_key: "Openbare sleutel bijvoegen",
     no_public_key_for_address: "Geen openbare sleutel voor dit adres",
+    public_key_not_attached:
+      "Je openbare sleutel is niet beschikbaar voor dit adres en is daarom niet bijgevoegd",
     scheduled_no_public_key: "Geplande e-mails bevatten je openbare sleutel niet",
     scheduled_no_attachments:
       "Geplande e-mails kunnen nog geen bijlagen bevatten. Verstuur nu of verwijder de bestanden om te plannen.",

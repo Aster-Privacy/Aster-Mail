@@ -1008,6 +1008,8 @@ export const de = {
       "Dieser Anhang stimmt nicht mit der Nachricht überein, mit der er gesendet wurde, und wurde deshalb nicht geöffnet.",
     attach_public_key: "Öffentlichen Schlüssel anhängen",
     no_public_key_for_address: "Kein öffentlicher Schlüssel für diese Adresse",
+    public_key_not_attached:
+      "Dein öffentlicher Schlüssel ist für diese Adresse nicht verfügbar und wurde nicht angehängt",
     scheduled_no_public_key: "Geplante E-Mails enthalten deinen öffentlichen Schlüssel nicht",
     scheduled_no_attachments:
       "Geplante E-Mails können noch keine Anhänge enthalten. Senden Sie jetzt oder entfernen Sie die Dateien, um zu planen.",

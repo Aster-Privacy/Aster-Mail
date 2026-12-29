@@ -953,6 +953,8 @@ export const zh_TW = {
     attachment_content_mismatch: "此附件與隨附的郵件不一致，因此未開啟。",
     attach_public_key: "附加公鑰",
     no_public_key_for_address: "此地址沒有公鑰",
+    public_key_not_attached:
+      "此地址無法使用你的公鑰，因此未附加",
     scheduled_no_public_key: "排程傳送的郵件不包含您的公鑰",
     scheduled_no_attachments:
       "定時郵件暫時無法包含附件。請立即傳送，或移除檔案後再定時。",

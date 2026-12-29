@@ -1143,6 +1143,8 @@ export const ko = {
       "이 첨부 파일이 함께 도착한 메시지와 일치하지 않아 열지 않았습니다.",
     attach_public_key: "공개 키 첨부",
     no_public_key_for_address: "이 주소의 공개 키가 없습니다",
+    public_key_not_attached:
+      "이 주소에서는 공개 키를 사용할 수 없어 첨부되지 않았습니다",
     scheduled_no_public_key: "예약 메일에는 공개 키가 포함되지 않습니다",
     scheduled_no_attachments:
       "예약 메일에는 아직 첨부 파일을 포함할 수 없습니다. 지금 보내거나 파일을 제거한 후 예약하세요.",

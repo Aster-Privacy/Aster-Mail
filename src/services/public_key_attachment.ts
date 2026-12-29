@@ -51,6 +51,22 @@ export async function assert_public_key_only(armored: string): Promise<void> {
   }
 }
 
+async function may_link_sender_to_key(sender_email: string): Promise<boolean> {
+  const { alias_pgp_allowed, is_primary_sender, is_tagged_primary_sender } =
+    await import("@/services/send_queue_signed_mime");
+  const { resolve_current_user } = await import("@/services/current_identity");
+  const primary_address = (await resolve_current_user())?.email;
+
+  if (
+    is_primary_sender(sender_email, primary_address) &&
+    !is_tagged_primary_sender(sender_email, primary_address)
+  ) {
+    return true;
+  }
+
+  return alias_pgp_allowed();
+}
+
 export async function build_public_key_attachment(
   sender_email: string,
 ): Promise<Attachment | null> {
@@ -74,6 +90,7 @@ export async function build_public_key_attachment(
     );
 
     if (public_key.users.length === 0) return null;
+    if (!(await may_link_sender_to_key(sender_email))) return null;
 
     await public_key.verifyPrimaryKey();
 
@@ -104,8 +121,14 @@ export async function resolve_attach_public_key(
   sender_email: string | undefined,
 ): Promise<boolean> {
   if ((choice ?? preference) !== true || !sender_email) return false;
+  if ((await build_public_key_attachment(sender_email)) !== null) return true;
 
-  return (await build_public_key_attachment(sender_email)) !== null;
+  const { show_toast } = await import("@/components/toast/simple_toast");
+  const { get_active_translations } = await import("@/lib/i18n/translations");
+
+  show_toast(get_active_translations().common.public_key_not_attached, "info");
+
+  return false;
 }
 
 export async function with_outgoing_public_key<

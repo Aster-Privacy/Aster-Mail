@@ -2406,6 +2406,7 @@ export interface CommonTranslations {
   attachment_content_mismatch: string;
   attach_public_key: string;
   no_public_key_for_address: string;
+  public_key_not_attached: string;
   scheduled_no_public_key: string;
   scheduled_no_attachments: string;
   scheduled_connected_account: string;

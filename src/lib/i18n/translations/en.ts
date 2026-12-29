@@ -1136,6 +1136,8 @@ export const en: Translations = {
       "This attachment doesn't match the message it came with, so it wasn't opened.",
     attach_public_key: "Attach public key",
     no_public_key_for_address: "No public key for this address",
+    public_key_not_attached:
+      "Your public key isn't available for this address, so it wasn't attached",
     scheduled_no_public_key: "Scheduled emails don't include your public key",
     scheduled_no_attachments:
       "Scheduled emails can't include attachments yet. Send now, or remove the files to schedule it.",

@@ -1099,6 +1099,8 @@ export const tr = {
       "Bu ek, birlikte geldiği iletiyle eşleşmediği için açılmadı.",
     attach_public_key: "Genel anahtarı ekle",
     no_public_key_for_address: "Bu adres için genel anahtar yok",
+    public_key_not_attached:
+      "Genel anahtarınız bu adres için kullanılamadığından eklenmedi",
     scheduled_no_public_key: "Zamanlanmış e-postalar genel anahtarınızı içermez",
     scheduled_no_attachments:
       "Zamanlanmış e-postalar henüz ek içeremez. Şimdi gönderin veya zamanlamak için dosyaları kaldırın.",

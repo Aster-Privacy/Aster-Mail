@@ -1123,6 +1123,8 @@ export const pl = {
       "Ten załącznik nie pasuje do wiadomości, z którą został dostarczony, dlatego nie został otwarty.",
     attach_public_key: "Dołącz klucz publiczny",
     no_public_key_for_address: "Brak klucza publicznego dla tego adresu",
+    public_key_not_attached:
+      "Klucz publiczny nie jest dostępny dla tego adresu, więc nie został dołączony",
     scheduled_no_public_key: "Zaplanowane wiadomości nie zawierają Twojego klucza publicznego",
     scheduled_no_attachments:
       "Zaplanowane wiadomości nie mogą jeszcze zawierać załączników. Wyślij teraz lub usuń pliki, aby zaplanować.",

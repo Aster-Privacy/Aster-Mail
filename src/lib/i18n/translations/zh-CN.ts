@@ -953,6 +953,8 @@ export const zh_CN = {
     attachment_content_mismatch: "此附件与随附的邮件不一致，因此未打开。",
     attach_public_key: "附加公钥",
     no_public_key_for_address: "此地址没有公钥",
+    public_key_not_attached:
+      "此地址无法使用你的公钥，因此未附加",
     scheduled_no_public_key: "定时发送的邮件不包含您的公钥",
     scheduled_no_attachments:
       "定时邮件暂时无法包含附件。请立即发送，或移除文件后再定时。",

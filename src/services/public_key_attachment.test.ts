@@ -23,11 +23,21 @@ import * as openpgp from "openpgp";
 
 const h = vi.hoisted(() => ({
   vault: null as { identity_key: string } | null,
+  toast: vi.fn(),
+  alias_pgp_enabled: true,
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_from_memory: () => h.vault,
 }));
+vi.mock("@/services/api/client", () => ({
+  api_client: {
+    get: vi.fn(async () => ({
+      data: { alias_pgp_enabled: h.alias_pgp_enabled },
+    })),
+  },
+}));
+vi.mock("@/components/toast/simple_toast", () => ({ show_toast: h.toast }));
 vi.mock("@/services/current_identity", () => ({
   resolve_current_user: vi.fn(async () => ({ email: "owner@astermail.org" })),
 }));
@@ -60,6 +70,8 @@ beforeAll(async () => {
 
 beforeEach(() => {
   h.vault = { identity_key: private_armored };
+  h.toast.mockClear();
+  h.alias_pgp_enabled = true;
 });
 
 type Outgoing = Parameters<typeof with_outgoing_public_key>[0] & {
@@ -161,6 +173,31 @@ describe("public key attachment", () => {
     });
 
     expect(result.attachments).toHaveLength(MAX_ATTACHMENTS_PER_SEND);
+  });
+
+  it("keeps the key off alias mail when PGP with aliases is off", async () => {
+    h.alias_pgp_enabled = false;
+
+    expect(await build_public_key_attachment("work@astermail.org")).toBeNull();
+    expect(
+      await build_public_key_attachment("owner+tag@astermail.org"),
+    ).toBeNull();
+    expect(
+      await build_public_key_attachment("owner@astermail.org"),
+    ).not.toBeNull();
+  });
+
+  it("says so when a wanted key can't be attached", async () => {
+    await resolve_attach_public_key(undefined, false, "ghost@aster.cx");
+    await resolve_attach_public_key(false, true, "ghost@aster.cx");
+    await resolve_attach_public_key(true, false, "owner@astermail.org");
+    expect(h.toast).not.toHaveBeenCalled();
+
+    await resolve_attach_public_key(undefined, true, "ghost@aster.cx");
+    expect(h.toast).toHaveBeenCalledWith(
+      "Your public key isn't available for this address, so it wasn't attached",
+      "info",
+    );
   });
 
   it("lets the message choice override the default setting", async () => {

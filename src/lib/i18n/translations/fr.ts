@@ -1132,6 +1132,8 @@ export const fr = {
       "Cette pièce jointe ne correspond pas au message avec lequel elle est arrivée. Elle n'a donc pas été ouverte.",
     attach_public_key: "Joindre la clé publique",
     no_public_key_for_address: "Aucune clé publique pour cette adresse",
+    public_key_not_attached:
+      "Votre clé publique n'est pas disponible pour cette adresse et n'a donc pas été jointe",
     scheduled_no_public_key: "Les e-mails programmés n’incluent pas votre clé publique",
     scheduled_no_attachments:
       "Les e-mails programmés ne peuvent pas encore inclure de pièces jointes. Envoyez maintenant, ou retirez les fichiers pour programmer.",

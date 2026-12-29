@@ -1128,6 +1128,8 @@ export const es = {
       "Este archivo adjunto no coincide con el mensaje con el que llegó, por lo que no se abrió.",
     attach_public_key: "Adjuntar clave pública",
     no_public_key_for_address: "No hay ninguna clave pública para esta dirección",
+    public_key_not_attached:
+      "Tu clave pública no está disponible para esta dirección, así que no se adjuntó",
     scheduled_no_public_key: "Los correos programados no incluyen tu clave pública",
     scheduled_no_attachments:
       "Los correos programados aún no pueden incluir archivos adjuntos. Envíalo ahora o quita los archivos para programarlo.",
