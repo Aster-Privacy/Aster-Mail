@@ -48,6 +48,7 @@ const h = vi.hoisted(() => ({
   refused_puts: 0,
   record_fails: false,
   failed_records: 0,
+  opening_unreadable: false,
 }));
 
 vi.mock(
@@ -144,6 +145,26 @@ vi.mock("@/services/crypto/weak_bootstrap_floor", async (import_original) => {
     ),
   };
 });
+
+vi.mock(
+  "@/services/crypto/ratchet_plaintext_cache",
+  async (import_original) => {
+    const original =
+      await import_original<
+        typeof import("@/services/crypto/ratchet_plaintext_cache")
+      >();
+
+    return {
+      ...original,
+      read_cached_opening: vi.fn(
+        async (
+          ...args: Parameters<typeof original.read_cached_opening>
+        ): ReturnType<typeof original.read_cached_opening> =>
+          h.opening_unreadable ? null : original.read_cached_opening(...args),
+      ),
+    };
+  },
+);
 
 vi.mock("@/services/crypto/message_escrow", () => ({
   upload_to_escrow: vi.fn(async () => {}),
@@ -492,6 +513,7 @@ describe("reopening a saved message after the sender changed account key", () =>
     h.one_time_secrets.clear();
     h.before_put = null;
     h.record_fails = false;
+    h.opening_unreadable = false;
     localStorage.clear();
     clear_prekey_consumed_memory();
     reload_page();
@@ -550,6 +572,35 @@ describe("reopening a saved message after the sender changed account key", () =>
     await expect_unconfirmed(served_with({ ephemeral_key: "" }));
   });
 
+  it.each([
+    ["as it was sent", {}],
+    ["with an older handshake version", { x3dh_v: 3 }],
+    ["without the start key", { ephemeral_key: "" }],
+  ])(
+    "does not confirm the sender when the saved opening cannot be read, served %s",
+    async (_, changes) => {
+      const envelope = served_with(changes);
+
+      message_ids.set(envelope, message_id_of(first.envelope));
+      h.opening_unreadable = true;
+
+      const body = await open(replier_device, writer, envelope).catch(
+        () => null,
+      );
+      const shown_confirmed =
+        body !== null &&
+        !is_unconfirmed_sender_plaintext(
+          body,
+          build_dedupe_key(
+            message_id_of(envelope),
+            parse_ratchet_envelope(envelope)!.recipients[replier.email],
+          ),
+        );
+
+      expect(shown_confirmed).toBe(false);
+    },
+  );
+
   it("refuses it when served as matching the new account key", async () => {
     const renewed = fingerprint_to_hex(
       await on_device(writer_device, () => own_owner_fingerprint(writer.vault)),
@@ -580,6 +631,7 @@ describe("a later message in a session that is already open", () => {
     h.one_time_secrets.clear();
     h.before_put = null;
     h.record_fails = false;
+    h.opening_unreadable = false;
     localStorage.clear();
     clear_prekey_consumed_memory();
     reload_page();

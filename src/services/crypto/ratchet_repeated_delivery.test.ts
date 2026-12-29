@@ -327,10 +327,14 @@ import {
   clear_held_openings,
   open_as_one_item,
 } from "@/services/crypto/session_opening_record";
-import { upload_to_escrow } from "@/services/crypto/message_escrow";
+import {
+  fetch_verified_from_escrow,
+  upload_to_escrow,
+} from "@/services/crypto/message_escrow";
 import {
   forget_deleted_plaintext,
   get_authenticated_ratchet_plaintext,
+  set_cached_ratchet_plaintext,
 } from "@/services/crypto/ratchet_plaintext_cache";
 import { api_client } from "@/services/api/client";
 import {
