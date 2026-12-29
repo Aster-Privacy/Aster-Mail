@@ -5695,7 +5695,7 @@ export const tr = {
       "Aster dışına çıkan bir bağlantıya tıklamadan önce uyarı gösterir. Tıklamadan önce kimlik avı girişimlerini fark etmenize yardımcı olur.",
     info_auto_discover_keys_title: "Anahtarları Otomatik Keşfet",
     info_auto_discover_keys_description:
-      "Bir ileti yazarken alıcılarınızın açık anahtarlarını WKD, DANE, Autocrypt ve herkese açık anahtar sunucularında arar.",
+      "Bir ileti yazarken alıcılarınızın açık anahtarlarını WKD, DANE, Autocrypt ve herkese açık anahtar sunucularında arar. Aster dışından gelen imzalı bir e-postayı açtığınızda, imzayı doğrulamak için gönderenin anahtarı da aranır. Kilitleme Modunda aranmaz.",
     info_encrypt_by_default_title: "Varsayılan Olarak Şifrele",
     info_encrypt_by_default_description:
       "Alıcının anahtarı WKD veya DANE ile kendi alan adından ya da Autocrypt'ten geldiğinde giden e-postaları otomatik şifreler. Aster, yalnızca herkese açık bir anahtar sunucusunda bulunan bir anahtarı doğrulayamaz. Böyle bir anahtarı kullanmak için iletideki kilide tıklayın.",

@@ -6900,7 +6900,7 @@ export const en: Translations = {
       "Shows a warning before opening any link that goes outside Aster. Helps you spot phishing attempts before you click through.",
     info_auto_discover_keys_title: "Auto-discover keys",
     info_auto_discover_keys_description:
-      "Looks up your recipients' public keys through WKD, DANE, Autocrypt, and public keyservers while you write a message.",
+      "Looks up your recipients' public keys through WKD, DANE, Autocrypt, and public keyservers while you write a message. When you open signed mail from outside Aster, the sender's key is also looked up to check the signature, except in Lockdown Mode.",
     info_encrypt_by_default_title: "Encrypt by default",
     info_encrypt_by_default_description:
       "Encrypts outgoing mail automatically when a recipient's key comes from their own domain through WKD or DANE, or from Autocrypt. Aster can't verify a key that's only on a public keyserver, so to use one, click the padlock in the message.",

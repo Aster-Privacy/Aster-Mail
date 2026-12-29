@@ -682,6 +682,28 @@ export function RecipientField({
     }
 
     const run_discovery = (pending: string[]) => {
+      if (
+        preferences.auto_discover_keys === false &&
+        !encrypt_by_default_ref.current &&
+        preferences.require_encryption !== true &&
+        pgp_override !== true
+      ) {
+        for (const email of pending) {
+          in_flight_ref.current.delete(email);
+        }
+        set_encryption_map((prev) => {
+          const next = new Map(prev);
+
+          for (const email of pending) {
+            next.set(email, "transit");
+          }
+
+          return next;
+        });
+
+        return;
+      }
+
       discover_external_keys_batch(pending)
         .then(async (result) => {
           if (generation !== generation_ref.current) return;
@@ -828,7 +850,15 @@ export function RecipientField({
         })
         .catch(() => run_discovery(to_discover));
     }
-  }, [recipients, show_locks, discovery_tick]);
+  }, [
+    recipients,
+    show_locks,
+    discovery_tick,
+    preferences.auto_discover_keys,
+    preferences.encrypt_emails,
+    preferences.require_encryption,
+    pgp_override,
+  ]);
 
   const contact_avatar_map = useMemo(() => {
     const map = new Map<string, string>();

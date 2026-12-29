@@ -5698,7 +5698,7 @@ export const de = {
       "Zeigt eine Warnung, bevor ein Link außerhalb von Aster geöffnet wird. Hilft, Phishing-Versuche zu erkennen, bevor Sie durchklicken.",
     info_auto_discover_keys_title: "Schlüssel automatisch entdecken",
     info_auto_discover_keys_description:
-      "Sucht beim Schreiben einer Nachricht über WKD, DANE, Autocrypt und öffentliche Keyserver nach den öffentlichen Schlüsseln Ihrer Empfänger.",
+      "Sucht beim Schreiben einer Nachricht über WKD, DANE, Autocrypt und öffentliche Keyserver nach den öffentlichen Schlüsseln Ihrer Empfänger. Wenn du signierte E-Mails von außerhalb von Aster öffnest, wird auch der Schlüssel des Absenders gesucht, um die Signatur zu prüfen, außer im Blockierungsmodus.",
     info_encrypt_by_default_title: "Standardmäßig verschlüsseln",
     info_encrypt_by_default_description:
       "Verschlüsselt ausgehende E-Mails automatisch, wenn der Schlüssel eines Empfängers über WKD oder DANE von dessen eigener Domain oder über Autocrypt stammt. Einen Schlüssel, der nur auf einem öffentlichen Keyserver liegt, kann Aster nicht verifizieren. Um ihn zu verwenden, klicken Sie in der Nachricht auf das Schloss.",

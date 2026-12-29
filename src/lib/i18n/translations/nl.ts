@@ -5691,7 +5691,7 @@ export const nl = {
       "Toont een waarschuwing voordat een link buiten Aster wordt geopend. Helpt phishingpogingen te herkennen voordat je doorklikt.",
     info_auto_discover_keys_title: "Sleutels automatisch ontdekken",
     info_auto_discover_keys_description:
-      "Zoekt tijdens het schrijven van een bericht de openbare sleutels van je ontvangers via WKD, DANE, Autocrypt en openbare keyservers.",
+      "Zoekt tijdens het schrijven van een bericht de openbare sleutels van je ontvangers via WKD, DANE, Autocrypt en openbare keyservers. Als je ondertekende e-mail van buiten Aster opent, wordt ook de sleutel van de afzender opgezocht om de handtekening te controleren, behalve in de vergrendelingsmodus.",
     info_encrypt_by_default_title: "Standaard versleutelen",
     info_encrypt_by_default_description:
       "Versleutelt uitgaande e-mails automatisch wanneer de sleutel van een ontvanger via WKD of DANE van diens eigen domein komt, of via Autocrypt. Aster kan een sleutel die alleen op een openbare keyserver staat niet verifiëren. Klik op het hangslot in het bericht om zo'n sleutel te gebruiken.",

@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { wait_for_lockdown_release } from "@/services/lockdown_pending";
+import { is_any_lockdown_active } from "@/services/lockdown_store";
 import { drop_expired_entries, trim_map_to_size } from "@/lib/bounded_map";
 import {
   discover_external_key,
@@ -229,6 +231,10 @@ export async function resolve_inline_pgp_sender_keys(
   if (is_internal_email(sender_email)) {
     return resolve_sender_verification_keys(sender_email);
   }
+
+  await wait_for_lockdown_release();
+
+  if (is_any_lockdown_active()) return [];
 
   try {
     const response = await discover_external_key(sender_email);

@@ -5952,7 +5952,7 @@ export const pl = {
       "Wyświetla ostrzeżenie przed otwarciem linku prowadzącego poza Aster. Pomaga wykryć próby phishingu zanim klikniesz.",
     info_auto_discover_keys_title: "Automatyczne odkrywanie kluczy",
     info_auto_discover_keys_description:
-      "Podczas pisania wiadomości wyszukuje klucze publiczne odbiorców przez WKD, DANE, Autocrypt i publiczne serwery kluczy.",
+      "Podczas pisania wiadomości wyszukuje klucze publiczne odbiorców przez WKD, DANE, Autocrypt i publiczne serwery kluczy. Gdy otwierasz podpisaną wiadomość spoza Aster, klucz nadawcy jest również wyszukiwany w celu sprawdzenia podpisu, z wyjątkiem trybu blokady.",
     info_encrypt_by_default_title: "Szyfruj domyślnie",
     info_encrypt_by_default_description:
       "Automatycznie szyfruje wychodzące e-maile, gdy klucz odbiorcy pochodzi z jego własnej domeny przez WKD lub DANE albo z Autocrypt. Aster nie może zweryfikować klucza, który jest tylko na publicznym serwerze kluczy. Aby go użyć, kliknij kłódkę w wiadomości.",

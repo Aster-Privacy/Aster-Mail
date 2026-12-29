@@ -3247,7 +3247,7 @@ const settings_id_additional = {
     "Menampilkan peringatan sebelum membuka tautan apa pun di luar Aster. Membantu Anda mengenali upaya phishing sebelum mengeklik tautan.",
   info_auto_discover_keys_title: "Temukan kunci secara otomatis",
   info_auto_discover_keys_description:
-    "Mencari kunci publik penerima melalui WKD, DANE, Autocrypt, dan server kunci publik saat Anda menulis pesan.",
+    "Mencari kunci publik penerima melalui WKD, DANE, Autocrypt, dan server kunci publik saat Anda menulis pesan. Saat Anda membuka email bertanda tangan dari luar Aster, kunci pengirim juga dicari untuk memeriksa tanda tangan, kecuali dalam Mode Penguncian.",
   info_encrypt_by_default_title: "Enkripsi secara default",
   info_encrypt_by_default_description:
     "Secara otomatis mengenkripsi email keluar saat kunci penerima berasal dari domainnya sendiri melalui WKD atau DANE, atau dari Autocrypt. Aster tidak dapat memverifikasi kunci yang hanya tersedia di server kunci publik, jadi untuk menggunakannya, klik ikon gembok pada pesan.",

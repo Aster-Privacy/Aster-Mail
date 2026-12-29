@@ -5848,7 +5848,7 @@ export const fr = {
       "Affiche un avertissement avant d'ouvrir un lien qui sort d'Aster. Aide à repérer les tentatives d'hameçonnage avant de cliquer.",
     info_auto_discover_keys_title: "Découverte automatique des clés",
     info_auto_discover_keys_description:
-      "Recherche les clés publiques de vos destinataires via WKD, DANE, Autocrypt et les serveurs de clés publics pendant que vous rédigez un message.",
+      "Recherche les clés publiques de vos destinataires via WKD, DANE, Autocrypt et les serveurs de clés publics pendant que vous rédigez un message. Lorsque vous ouvrez un e-mail signé provenant de l'extérieur d'Aster, la clé de l'expéditeur est aussi recherchée pour vérifier la signature, sauf en mode Isolement.",
     info_encrypt_by_default_title: "Chiffrer par défaut",
     info_encrypt_by_default_description:
       "Chiffre automatiquement les e-mails sortants quand la clé d'un destinataire provient de son propre domaine via WKD ou DANE, ou d'Autocrypt. Aster ne peut pas vérifier une clé présente uniquement sur un serveur de clés public. Pour l'utiliser, cliquez sur le cadenas dans le message.",
