@@ -30,12 +30,14 @@ export const nl = {
     safety_number_description:
       "Om zeker te weten dat alleen {{name}} je versleutelde mail kan lezen, vergelijk je deze cijfers met die op het apparaat van {{name}}, persoonlijk of tijdens een gesprek.",
     safety_number_changed_description:
-      "De accountsleutel van {{name}} is gewijzigd. Je mail is nog steeds versleuteld. Om zeker te weten dat niemand anders de sleutels van {{name}} heeft, vergelijk je de veiligheidsnummers opnieuw.",
+      "De versleutelingssleutels van {{name}} zijn gewijzigd. Je mail is nog steeds versleuteld. Om zeker te weten dat niemand anders de sleutels van {{name}} heeft, vergelijk je de veiligheidsnummers opnieuw.",
     safety_number_unavailable:
       "Het veiligheidsnummer is nu niet beschikbaar. Probeer het later opnieuw.",
     safety_number_copy: "Nummer kopiëren",
     safety_number_mark_verified: "Markeren als geverifieerd",
     safety_number_clear: "Verificatie verwijderen",
+    safety_number_record_unreadable:
+      "De opgeslagen verificatie voor dit contact kan niet worden gelezen op dit apparaat. Verwijder deze en vergelijk het veiligheidsnummer opnieuw.",
     safety_number_save_failed:
       "De verificatie is niet opgeslagen. Probeer het opnieuw.",
     safety_number_unbound:
@@ -13457,6 +13459,8 @@ export const nl = {
       "Je account heeft geen gepubliceerde versleutelingssleutels, dus de kopie van dit bericht in Verzonden opent mogelijk niet op je andere apparaten.",
     recipient_lane_key_refused:
       "De gepubliceerde versleutelingssleutel van een ontvanger is niet door de controle gekomen, dus het bericht is niet verzonden. Opnieuw verzenden werkt pas als diegene Aster opent en nieuwe sleutels publiceert. Je concept is opgeslagen.",
+    recipient_verification_unreadable:
+      "De opgeslagen verificatie van het veiligheidsnummer van een ontvanger kan niet worden gelezen op dit apparaat, dus het bericht is niet verzonden. Open het contact, kies het veiligheidsnummer en verwijder de verificatie. Je concept is opgeslagen.",
     recipient_key_unreadable:
       "De opgeslagen versleutelingssleutel van een ontvanger kan op dit apparaat niet worden gelezen, dus het bericht is niet verstuurd. Bevestig de sleutel op een andere manier en kies daarna Nieuwe sleutel vertrouwen.",
     conversation_state_unconfirmed:

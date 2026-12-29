@@ -30,12 +30,14 @@ export const fr = {
     safety_number_description:
       "Pour vous assurer que seul {{name}} peut lire vos e-mails chiffrés, comparez ces chiffres avec ceux affichés sur l’appareil de {{name}}, en personne ou lors d’un appel.",
     safety_number_changed_description:
-      "La clé de compte de {{name}} a changé. Vos e-mails restent chiffrés. Pour vous assurer que personne d’autre ne détient les clés de {{name}}, comparez à nouveau les numéros de sécurité.",
+      "Les clés de chiffrement de {{name}} ont changé. Vos e-mails restent chiffrés. Pour vous assurer que personne d’autre ne détient les clés de {{name}}, comparez à nouveau les numéros de sécurité.",
     safety_number_unavailable:
       "Le numéro de sécurité n’est pas disponible pour le moment. Réessayez plus tard.",
     safety_number_copy: "Copier le numéro",
     safety_number_mark_verified: "Marquer comme vérifié",
     safety_number_clear: "Retirer la vérification",
+    safety_number_record_unreadable:
+      "La vérification enregistrée pour ce contact ne peut pas être lue sur cet appareil. Supprimez-la, puis comparez à nouveau le numéro de sécurité.",
     safety_number_save_failed:
       "La vérification n’a pas été enregistrée. Réessayez.",
     safety_number_unbound:
@@ -13598,6 +13600,8 @@ export const fr = {
       "Votre compte n'a pas de clés de chiffrement publiées. La copie de ce message dans Envoyés risque donc de ne pas s'ouvrir sur vos autres appareils.",
     recipient_lane_key_refused:
       "La clé de chiffrement publiée d'un destinataire n'a pas passé la vérification, le message n'a donc pas été envoyé. Le renvoyer ne fonctionnera pas tant qu'il n'aura pas ouvert Aster pour publier de nouvelles clés. Votre brouillon est enregistré.",
+    recipient_verification_unreadable:
+      "La vérification enregistrée du numéro de sécurité d'un destinataire ne peut pas être lue sur cet appareil. Le message n'a donc pas été envoyé. Ouvrez sa fiche, sélectionnez le numéro de sécurité, puis supprimez la vérification. Votre brouillon est enregistré.",
     recipient_key_unreadable:
       "La clé de chiffrement enregistrée d'un destinataire est illisible sur cet appareil, le message n'a donc pas été envoyé. Pour l'envoyer, confirmez la clé avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
     conversation_state_unconfirmed:

@@ -48,6 +48,7 @@ import {
 import {
   KeyPinUnavailableError,
   RecipientPinUnreadableError,
+  RecipientVerificationUnreadableError,
   RecipientKeyUntrustedError,
   RecoveryLaneUnavailableError,
   build_ratchet_envelope,
@@ -144,6 +145,13 @@ function map_ratchet_error(err: unknown): unknown {
     return create_error(
       "encryption_failed",
       get_active_translations().errors.recipient_key_untrusted,
+    );
+  }
+
+  if (err instanceof RecipientVerificationUnreadableError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_verification_unreadable,
     );
   }
 

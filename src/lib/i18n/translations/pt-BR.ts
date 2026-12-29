@@ -30,12 +30,14 @@ export const pt_br = {
     safety_number_description:
       "Para garantir que só {{name}} possa ler seus e-mails criptografados, compare estes números com os que aparecem no dispositivo de {{name}}, pessoalmente ou em uma ligação.",
     safety_number_changed_description:
-      "A chave da conta de {{name}} mudou. Seus e-mails continuam criptografados. Para garantir que ninguém mais tenha as chaves de {{name}}, compare os números de segurança de novo.",
+      "As chaves de criptografia de {{name}} mudaram. Seus e-mails continuam criptografados. Para garantir que ninguém mais tenha as chaves de {{name}}, compare os números de segurança de novo.",
     safety_number_unavailable:
       "O número de segurança não está disponível agora. Tente novamente mais tarde.",
     safety_number_copy: "Copiar número",
     safety_number_mark_verified: "Marcar como verificado",
     safety_number_clear: "Remover verificação",
+    safety_number_record_unreadable:
+      "Não é possível ler neste dispositivo a verificação salva deste contato. Remova-a e compare novamente o número de segurança.",
     safety_number_save_failed: "A verificação não foi salva. Tente novamente.",
     safety_number_unbound:
       "Você ainda não pode verificar este número de segurança porque as chaves de criptografia deste contato não correspondem à conta dele. Envie uma mensagem e tente novamente.",
@@ -13489,6 +13491,8 @@ export const pt_br = {
       "Sua conta não tem chaves de criptografia publicadas, então a cópia desta mensagem em Enviados pode não abrir nos seus outros dispositivos.",
     recipient_lane_key_refused:
       "A chave de criptografia publicada de um destinatário não passou na verificação, então a mensagem não foi enviada. Enviar de novo não vai funcionar até que ele abra o Aster e publique novas chaves. Seu rascunho está salvo.",
+    recipient_verification_unreadable:
+      "Não é possível ler neste dispositivo a verificação salva do número de segurança de um destinatário, por isso a mensagem não foi enviada. Abra o contato, selecione o número de segurança e remova a verificação. Seu rascunho está salvo.",
     recipient_key_unreadable:
       "A chave de criptografia salva de um destinatário não pode ser lida neste dispositivo, então a mensagem não foi enviada. Para enviá-la, confirme a chave com essa pessoa por outro meio e escolha Confiar na nova chave.",
     conversation_state_unconfirmed:

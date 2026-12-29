@@ -77,7 +77,9 @@ export function SafetyNumberSection({
       ? t("common.safety_number_verified")
       : state === "changed"
         ? t("common.safety_number_status_changed")
-        : t("common.safety_number_not_verified");
+        : state === "unreadable"
+          ? t("common.safety_number_unavailable")
+          : t("common.safety_number_not_verified");
 
   return (
     <>

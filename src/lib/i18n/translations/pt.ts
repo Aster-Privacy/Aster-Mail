@@ -30,12 +30,14 @@ export const pt = {
     safety_number_description:
       "Para garantir que só {{name}} consegue ler o seu correio encriptado, compare estes números com os que aparecem no dispositivo de {{name}}, pessoalmente ou numa chamada.",
     safety_number_changed_description:
-      "A chave da conta de {{name}} mudou. O seu correio continua encriptado. Para garantir que mais ninguém tem as chaves de {{name}}, compare novamente os números de segurança.",
+      "As chaves de encriptação de {{name}} mudaram. O seu correio continua encriptado. Para garantir que mais ninguém tem as chaves de {{name}}, compare novamente os números de segurança.",
     safety_number_unavailable:
       "O número de segurança não está disponível de momento. Tente novamente mais tarde.",
     safety_number_copy: "Copiar número",
     safety_number_mark_verified: "Marcar como verificado",
     safety_number_clear: "Remover verificação",
+    safety_number_record_unreadable:
+      "Não é possível ler neste dispositivo a verificação guardada deste contacto. Remova-a e compare novamente o número de segurança.",
     safety_number_save_failed:
       "A verificação não foi guardada. Tente novamente.",
     safety_number_unbound:
@@ -13567,6 +13569,8 @@ export const pt = {
       "A sua conta não tem chaves de encriptação publicadas, por isso a cópia desta mensagem em Enviados pode não abrir nos seus outros dispositivos.",
     recipient_lane_key_refused:
       "A chave de encriptação publicada de um destinatário não passou na verificação, por isso a mensagem não foi enviada. Enviar novamente não funcionará até que abra o Aster e publique novas chaves. O seu rascunho está guardado.",
+    recipient_verification_unreadable:
+      "Não é possível ler neste dispositivo a verificação guardada do número de segurança de um destinatário, por isso a mensagem não foi enviada. Abra o contacto, selecione o número de segurança e remova a verificação. O rascunho está guardado.",
     recipient_key_unreadable:
       "A chave de encriptação guardada de um destinatário não pode ser lida neste dispositivo, por isso a mensagem não foi enviada. Para a enviar, confirme a chave com essa pessoa por outro meio e escolha Confiar na nova chave.",
     conversation_state_unconfirmed:

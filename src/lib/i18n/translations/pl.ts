@@ -30,12 +30,14 @@ export const pl = {
     safety_number_description:
       "Aby mieć pewność, że tylko {{name}} może czytać Twoją zaszyfrowaną pocztę, porównaj te cyfry z cyframi na urządzeniu {{name}}, osobiście lub podczas rozmowy.",
     safety_number_changed_description:
-      "Klucz konta {{name}} się zmienił. Twoja poczta nadal jest zaszyfrowana. Aby mieć pewność, że nikt inny nie ma kluczy {{name}}, ponownie porównaj numery bezpieczeństwa.",
+      "Klucze szyfrowania {{name}} się zmieniły. Twoja poczta nadal jest zaszyfrowana. Aby mieć pewność, że nikt inny nie ma kluczy {{name}}, ponownie porównaj numery bezpieczeństwa.",
     safety_number_unavailable:
       "Numer bezpieczeństwa jest teraz niedostępny. Spróbuj ponownie później.",
     safety_number_copy: "Kopiuj numer",
     safety_number_mark_verified: "Oznacz jako zweryfikowany",
     safety_number_clear: "Usuń weryfikację",
+    safety_number_record_unreadable:
+      "Nie można odczytać zapisanej weryfikacji tego kontaktu na tym urządzeniu. Usuń ją, a potem ponownie porównaj numer bezpieczeństwa.",
     safety_number_save_failed:
       "Weryfikacja nie została zapisana. Spróbuj ponownie.",
     safety_number_unbound:
@@ -13678,6 +13680,8 @@ export const pl = {
       "Twoje konto nie ma opublikowanych kluczy szyfrowania, więc kopia tej wiadomości w folderze Wysłane może nie otworzyć się na innych urządzeniach.",
     recipient_lane_key_refused:
       "Opublikowany klucz szyfrowania odbiorcy nie przeszedł weryfikacji, więc wiadomość nie została wysłana. Ponowne wysłanie nie zadziała, dopóki odbiorca nie otworzy Aster i nie opublikuje nowych kluczy. Wersja robocza została zapisana.",
+    recipient_verification_unreadable:
+      "Nie można odczytać zapisanej weryfikacji numeru bezpieczeństwa odbiorcy na tym urządzeniu, więc wiadomość nie została wysłana. Otwórz kontakt, wybierz numer bezpieczeństwa, a potem usuń weryfikację. Wersja robocza została zapisana.",
     recipient_key_unreadable:
       "Zapisanego klucza szyfrowania odbiorcy nie można odczytać na tym urządzeniu, więc wiadomość nie została wysłana. Aby ją wysłać, potwierdź klucz z tą osobą w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
     conversation_state_unconfirmed:

@@ -79,6 +79,13 @@ export class RecipientPinUnreadableError extends KeyPinUnavailableError {
   }
 }
 
+export class RecipientVerificationUnreadableError extends RecipientPinUnreadableError {
+  constructor(pin_id: string) {
+    super(pin_id);
+    this.name = "RecipientVerificationUnreadableError";
+  }
+}
+
 export class PublishedEntryMissingError extends KeyPinUnavailableError {
   constructor(pin_id: string) {
     super(pin_id);

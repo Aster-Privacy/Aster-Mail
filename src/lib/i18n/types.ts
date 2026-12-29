@@ -1354,6 +1354,7 @@ export interface CommonTranslations {
   safety_number_copy: string;
   safety_number_mark_verified: string;
   safety_number_clear: string;
+  safety_number_record_unreadable: string;
   safety_number_save_failed: string;
   safety_number_unbound: string;
   couldnt_load: string;
@@ -11617,6 +11618,7 @@ export interface ErrorTranslations {
   recipient_key_untrusted: string;
   recipient_key_unconfirmed: string;
   recipient_handshake_weaker: string;
+  recipient_verification_unreadable: string;
   recipient_key_unreadable: string;
   sent_copy_keys_missing: string;
   sent_copy_files_pending: string;

@@ -22,6 +22,7 @@
 export {
   KeyPinUnavailableError,
   RecipientPinUnreadableError,
+  RecipientVerificationUnreadableError,
   RecipientKeyUntrustedError,
   RecoveryLaneUnavailableError,
   build_ratchet_envelope,

@@ -30,12 +30,14 @@ export const ja = {
     safety_number_description:
       "暗号化されたメールを {{name}} だけが読めることを確認するには、対面または通話で、{{name}} のデバイスに表示される数字とこの数字を比べてください。",
     safety_number_changed_description:
-      "{{name}} のアカウントキーが変更されました。メールは引き続き暗号化されています。{{name}} の鍵をほかの誰も持っていないことを確認するには、安全番号をもう一度比べてください。",
+      "{{name}} の暗号鍵が変更されました。メールは引き続き暗号化されています。{{name}} の鍵をほかの誰も持っていないことを確認するには、安全番号をもう一度比べてください。",
     safety_number_unavailable:
       "現在、安全番号を表示できません。しばらくしてからもう一度お試しください。",
     safety_number_copy: "番号をコピー",
     safety_number_mark_verified: "確認済みにする",
     safety_number_clear: "確認を解除",
+    safety_number_record_unreadable:
+      "この連絡先の保存済みの確認情報は、このデバイスで読み取れません。削除してから、安全番号をもう一度比較してください。",
     safety_number_save_failed:
       "確認を保存できませんでした。もう一度お試しください。",
     safety_number_unbound:
@@ -13195,6 +13197,8 @@ export const ja = {
       "アカウントの暗号化キーが公開されていないため、送信済みにあるこのメッセージのコピーは他のデバイスで開けない場合があります。",
     recipient_lane_key_refused:
       "受信者が公開している暗号鍵が検証に失敗したため、メッセージは送信されませんでした。相手が Aster を開いて新しい鍵を公開するまで、再送信はできません。下書きは保存されています。",
+    recipient_verification_unreadable:
+      "受信者の安全番号の確認情報をこのデバイスで読み取れないため、メッセージは送信されませんでした。連絡先を開き、安全番号を選択して、確認を削除してください。下書きは保存されています。",
     recipient_key_unreadable:
       "このデバイスで受信者の保存済み暗号鍵を読み取れないため、メッセージは送信されませんでした。送信するには、別の方法で相手に鍵を確認してから、「新しい鍵を信頼」を選択してください。",
     conversation_state_unconfirmed:

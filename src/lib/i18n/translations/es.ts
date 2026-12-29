@@ -30,12 +30,14 @@ export const es = {
     safety_number_description:
       "Para asegurarte de que solo {{name}} pueda leer tu correo cifrado, compara estos números con los que ve {{name}} en su dispositivo, en persona o en una llamada.",
     safety_number_changed_description:
-      "La clave de cuenta de {{name}} cambió. Tu correo sigue cifrado. Para asegurarte de que nadie más tenga las claves de {{name}}, vuelve a comparar los números de seguridad.",
+      "Las claves de cifrado de {{name}} cambiaron. Tu correo sigue cifrado. Para asegurarte de que nadie más tenga las claves de {{name}}, vuelve a comparar los números de seguridad.",
     safety_number_unavailable:
       "El número de seguridad no está disponible ahora. Inténtalo más tarde.",
     safety_number_copy: "Copiar número",
     safety_number_mark_verified: "Marcar como verificado",
     safety_number_clear: "Quitar verificación",
+    safety_number_record_unreadable:
+      "La verificación guardada de este contacto no se puede leer en este dispositivo. Quítala y vuelve a comparar el número de seguridad.",
     safety_number_save_failed:
       "No se guardó la verificación. Inténtalo de nuevo.",
     safety_number_unbound:
@@ -13462,6 +13464,8 @@ export const es = {
       "Tu cuenta no tiene claves de cifrado publicadas, por lo que es posible que la copia de este mensaje en Enviados no se abra en tus otros dispositivos.",
     recipient_lane_key_refused:
       "La clave de cifrado publicada de un destinatario no superó la verificación, así que el mensaje no se envió. Volver a enviarlo no funcionará hasta que abra Aster y publique claves nuevas. Tu borrador está guardado.",
+    recipient_verification_unreadable:
+      "La verificación guardada del número de seguridad de un destinatario no se puede leer en este dispositivo, por lo que el mensaje no se envió. Abre su contacto, selecciona el número de seguridad y quita la verificación. Tu borrador está guardado.",
     recipient_key_unreadable:
       "La clave de cifrado guardada de un destinatario no se puede leer en este dispositivo, así que el mensaje no se envió. Para enviarlo, confirma la clave con esa persona por otro medio y elige Confiar en la nueva clave.",
     conversation_state_unconfirmed:

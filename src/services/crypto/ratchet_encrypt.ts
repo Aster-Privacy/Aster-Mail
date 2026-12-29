@@ -94,6 +94,7 @@ import {
   KeyPinUnavailableError,
   PublishedEntryMissingError,
   RecipientPinUnreadableError,
+  RecipientVerificationUnreadableError,
   RecipientKeyUntrustedError,
   mark_authenticated_post_quantum,
   type RatchetRecipientData,
@@ -134,11 +135,15 @@ import {
   commit_owner_pin_on_reuse,
   session_contradicts_pin,
 } from "./ratchet_owner_pin_reuse";
-import { null_unless_unavailable } from "./ratchet_lookup_outcome";
+import {
+  null_unless_unavailable,
+  RatchetLookupUnavailableError,
+} from "./ratchet_lookup_outcome";
 import {
   uncovered_status,
   type SessionPostQuantumStatus,
 } from "./post_quantum_floor_status";
+import { verified_send_standing } from "./safety_number_status";
 
 import { ignore_error } from "@/lib/ignore_error";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
@@ -558,6 +563,28 @@ async function start_session_with_fresh_bundle(
   return { started: outcome.started, bundle: outcome.bundle };
 }
 
+async function require_signed_verified_identity(
+  peer: string,
+  recipient_email: string,
+  used_identity_key?: string,
+): Promise<boolean> {
+  const standing = await verified_send_standing(peer, used_identity_key);
+
+  if (standing === "unavailable") throw new RatchetLookupUnavailableError();
+  if (standing === "open") return false;
+  if (standing === "unreadable") {
+    throw new RecipientVerificationUnreadableError(peer);
+  }
+  if (standing === "superseded") {
+    if (used_identity_key) throw new RatchetLookupUnavailableError();
+
+    return true;
+  }
+
+  await flag_recipient_untrusted(peer);
+  throw new RecipientKeyUntrustedError(recipient_email);
+}
+
 async function encrypt_for_ratchet_recipient_unlocked(
   conversation_id: string,
   recipient_email: string,
@@ -583,8 +610,13 @@ async function encrypt_for_ratchet_recipient_unlocked(
       return null;
     }
 
+    const identity_superseded = await require_signed_verified_identity(
+      (recipient_email ?? recipient_username).toLowerCase(),
+      recipient_email,
+    );
+
     const stored_ratchet = await load_ratchet_state(conversation_id);
-    let ratchet = stored_ratchet;
+    let ratchet = identity_superseded ? null : stored_ratchet;
 
     if (
       ratchet &&
@@ -939,6 +971,16 @@ async function encrypt_for_ratchet_recipient_unlocked(
 
       return null;
     }
+
+    const used_identity_key = ratchet.get_bootstrap()?.recipient_identity_key;
+
+    if (!used_identity_key) throw new RatchetLookupUnavailableError();
+
+    await require_signed_verified_identity(
+      (recipient_email ?? recipient_username).toLowerCase(),
+      recipient_email,
+      used_identity_key,
+    );
 
     const { message: encrypted, message_key } =
       await ratchet.encrypt_returning_message_key(body);

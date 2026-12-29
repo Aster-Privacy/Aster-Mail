@@ -199,3 +199,84 @@ export async function check_pinned_identity(
     received_fingerprint: received[0],
   };
 }
+
+export type IdentitySignature =
+  "signed" | "unsigned" | "superseded" | "unavailable";
+
+export async function check_identity_signature(
+  raw_email: string,
+  contact_fingerprint: string,
+  unpinned_key: string | null,
+  pin_fingerprint: string,
+): Promise<IdentitySignature> {
+  const email = raw_email.trim().toLowerCase();
+  const username = extract_username_from_email(email);
+
+  if (!username) return "unavailable";
+
+  let unfetched = false;
+  const published = async (scoped: boolean) => {
+    try {
+      const identity = (await fetch_ratchet_identity(
+        username,
+        email,
+        scoped,
+      )) as DirectoryEntry | null;
+
+      if (!identity || (identity.address_scoped === true) !== scoped) {
+        return null;
+      }
+
+      return (await identity_fingerprint(identity.kem_identity_key)) ===
+        pin_fingerprint
+        ? identity
+        : null;
+    } catch {
+      unfetched = true;
+
+      return null;
+    }
+  };
+  const entry = await published(true);
+  const account = await published(false);
+
+  if (!entry && !account) return unfetched ? "unavailable" : "superseded";
+  if (entry && !entry.owner_signature && !account && !unfetched) {
+    return "unsigned";
+  }
+
+  try {
+    const owner_public_key = await confirmed_owner_key(
+      email,
+      username,
+      contact_fingerprint,
+      unpinned_key,
+    );
+
+    if (!owner_public_key) return "unavailable";
+
+    if (
+      entry &&
+      verify_address_entry(email, entry).valid &&
+      (await is_entry_signed_by_owner(email, entry, owner_public_key))
+    ) {
+      return "signed";
+    }
+
+    if (account) {
+      const verification = await verify_ratchet_prekey_bundle_detailed(
+        account.signed_prekey_signature,
+        account.kem_identity_key,
+        account.signed_prekey,
+        owner_public_key,
+        account.pq_kem_public_key ?? null,
+      );
+
+      if (verification.verdict === "verified") return "signed";
+    }
+  } catch {
+    return "unavailable";
+  }
+
+  return unfetched ? "unavailable" : "unsigned";
+}

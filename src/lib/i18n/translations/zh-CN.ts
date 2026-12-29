@@ -30,11 +30,13 @@ export const zh_CN = {
     safety_number_description:
       "为确保只有 {{name}} 能读取你的加密邮件，请当面或通过通话，将这些数字与 {{name}} 设备上显示的数字进行比对。",
     safety_number_changed_description:
-      "{{name}} 的账户密钥已更改。你的邮件仍然是加密的。为确保没有其他人持有 {{name}} 的密钥，请重新比对安全码。",
+      "{{name}} 的加密密钥已更改。你的邮件仍然是加密的。为确保没有其他人持有 {{name}} 的密钥，请重新比对安全码。",
     safety_number_unavailable: "安全码暂时不可用。请稍后再试。",
     safety_number_copy: "复制号码",
     safety_number_mark_verified: "标记为已验证",
     safety_number_clear: "移除验证",
+    safety_number_record_unreadable:
+      "无法在此设备上读取该联系人已保存的验证信息。请将其移除，然后重新比对安全码。",
     safety_number_save_failed: "验证未保存。请重试。",
     safety_number_unbound:
       "此联系人的加密密钥与其帐户不匹配，因此你暂时无法验证此安全码。请先给对方发送一封邮件，然后重试。",
@@ -11889,6 +11891,8 @@ export const zh_CN = {
       "你的账户没有已发布的加密密钥，因此“已发送”中此邮件的副本可能无法在你的其他设备上打开。",
     recipient_lane_key_refused:
       "某位收件人发布的加密密钥未通过验证，因此邮件未发送。在对方打开 Aster 并发布新密钥之前，重新发送不会成功。你的草稿已保存。",
+    recipient_verification_unreadable:
+      "无法在此设备上读取某位收件人已保存的安全码验证信息，因此邮件未发送。请打开其联系人资料，选择安全码，然后移除验证。草稿已保存。",
     recipient_key_unreadable:
       "此设备无法读取某位收件人的已保存加密密钥，因此未发送邮件。要发送，请通过其他方式与对方确认密钥，然后选择“信任新密钥”。",
     conversation_state_unconfirmed:

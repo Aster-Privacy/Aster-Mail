@@ -22,7 +22,6 @@ import { SAFETY_NUMBER_VERIFIED_PREFIX } from "./storage_key_names";
 import {
   delete_contact_entry,
   open_contact,
-  read_contact_entry,
   with_contact_lock,
   write_contact_entry,
   type ContactSlot,
@@ -37,9 +36,18 @@ import { compute_safety_number, hex_fingerprint_bytes } from "./safety_number";
 import { get_vault_from_memory } from "./memory_key_store";
 import { held_public_key_armored } from "./ensure_pgp_key_published";
 import {
+  check_identity_signature,
   check_pinned_identity,
+  type IdentitySignature,
   type PinnedIdentityCheck,
 } from "./safety_number_binding";
+import { base64_to_array } from "./base64";
+import { compute_hash } from "./key_manager_core";
+import {
+  read_verification,
+  same_verification,
+  type StoredVerification,
+} from "./safety_number_record";
 import {
   received_key_fingerprints,
   reopen_first_contact_in_lock,
@@ -57,7 +65,8 @@ import {
   get_recipient_public_key,
 } from "@/services/api/keys";
 
-export type SafetyNumberState = "unverified" | "verified" | "changed";
+export type SafetyNumberState =
+  "unverified" | "verified" | "changed" | "unreadable";
 
 export interface SafetyNumberView {
   email: string;
@@ -68,27 +77,10 @@ export interface SafetyNumberView {
   unpinned_key: string | null;
 }
 
-interface StoredVerification {
-  own_fingerprint: string;
-  contact_fingerprint: string;
-  verified_at: number;
-  pin_fingerprint?: string;
-}
-
 export { subscribe_safety_number };
 
 function normalize(email: string): string {
   return email.trim().toLowerCase();
-}
-
-function same_verification(
-  left: StoredVerification,
-  right: StoredVerification,
-): boolean {
-  return (
-    left.own_fingerprint === right.own_fingerprint &&
-    left.contact_fingerprint === right.contact_fingerprint
-  );
 }
 
 let own_cache: { source: string; fingerprint: string } | null = null;
@@ -125,21 +117,6 @@ function cached_own_fingerprint(): string | null {
   return source && own_cache?.source === source ? own_cache.fingerprint : null;
 }
 
-async function read_verification(
-  slot: ContactSlot,
-): Promise<StoredVerification | null | "unreadable"> {
-  const read = await read_contact_entry<StoredVerification>(
-    SAFETY_NUMBER_VERIFIED_PREFIX,
-    slot,
-    same_verification,
-  );
-
-  if (read.state === "absent") return null;
-  if (read.state !== "found" || read.conflict) return "unreadable";
-
-  return read.value;
-}
-
 async function pinned_contact_fingerprint(
   email: string,
 ): Promise<string | null | "unreadable"> {
@@ -164,6 +141,146 @@ function state_of(
     : "changed";
 }
 
+async function remember_pin_check(
+  slot: ContactSlot,
+  record: StoredVerification,
+  found: Pick<
+    StoredVerification,
+    "signed_pin_fingerprint" | "unsigned_pin_fingerprint"
+  >,
+): Promise<void> {
+  await with_contact_lock(slot, async () => {
+    const latest = await read_verification(slot);
+
+    if (latest === "unreadable" || !latest) return;
+    if (!same_verification(latest, record)) return;
+
+    await write_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot, {
+      ...latest,
+      ...found,
+    } satisfies StoredVerification);
+  }).catch(() => undefined);
+}
+
+async function settle_pin_signature(
+  email: string,
+  slot: ContactSlot,
+  record: StoredVerification,
+  pin_fingerprint: string,
+  unpinned_key: string | null,
+): Promise<IdentitySignature> {
+  if (record.signed_pin_fingerprint === pin_fingerprint) return "signed";
+  if (record.unsigned_pin_fingerprint === pin_fingerprint) return "unsigned";
+
+  const signature = await check_identity_signature(
+    email,
+    record.contact_fingerprint,
+    unpinned_key,
+    pin_fingerprint,
+  );
+
+  if (signature === "signed" || signature === "unsigned") {
+    await remember_pin_check(slot, record, {
+      [signature === "signed"
+        ? "signed_pin_fingerprint"
+        : "unsigned_pin_fingerprint"]: pin_fingerprint,
+    });
+  }
+
+  return signature;
+}
+
+async function pinned_state_of(
+  email: string,
+  slot: ContactSlot,
+  record: StoredVerification | null,
+  own_fingerprint: string,
+  contact_fingerprint: string,
+  unpinned_key: string | null,
+): Promise<SafetyNumberState | null> {
+  const state = state_of(record, own_fingerprint, contact_fingerprint);
+
+  if (!record || state !== "verified") return state;
+
+  const pin = await lookup_identity_pin_record(email);
+
+  if (pin === "unreadable" || pin?.conflict) return null;
+  if (!pin) return state;
+
+  const signature = await settle_pin_signature(
+    email,
+    slot,
+    record,
+    pin.fingerprint,
+    unpinned_key,
+  );
+
+  if (signature === "signed") return state;
+
+  return signature === "unsigned" ? "changed" : null;
+}
+
+export type VerifiedSendStanding =
+  "open" | "stop" | "superseded" | "unavailable" | "unreadable";
+
+export async function verified_send_standing(
+  raw_email: string,
+  used_identity_key?: string,
+): Promise<VerifiedSendStanding> {
+  return saved_verification_standing(raw_email, used_identity_key).catch(
+    (error: unknown) =>
+      error instanceof Error && error.name === "StorageNamesUnavailableError"
+        ? "open"
+        : "unavailable",
+  );
+}
+
+async function saved_verification_standing(
+  raw_email: string,
+  used_identity_key?: string,
+): Promise<VerifiedSendStanding> {
+  const email = normalize(raw_email);
+  const slot = await open_contact(email);
+
+  if (!slot) return "open";
+
+  const record = await read_verification(slot);
+
+  if (record === "unreadable") return "unreadable";
+  if (!record) return "open";
+
+  const owner = await pinned_contact_fingerprint(email);
+
+  if (owner === "unreadable") return "unreadable";
+
+  let identity = used_identity_key
+    ? await compute_hash(base64_to_array(used_identity_key))
+    : null;
+
+  if (!identity) {
+    const pin = await lookup_identity_pin_record(email);
+
+    if (pin === "unreadable" || !pin) return "open";
+    identity = pin.fingerprint;
+  }
+
+  if (record.accepted_pin_fingerprint === identity) return "open";
+
+  if (owner !== record.contact_fingerprint) return "open";
+
+  const signature = await settle_pin_signature(
+    email,
+    slot,
+    record,
+    identity,
+    null,
+  );
+
+  if (signature === "signed") return "open";
+
+  return signature === "unsigned" ? "stop" : signature;
+}
+
 export async function read_safety_number_state(
   raw_email: string,
 ): Promise<SafetyNumberState | null> {
@@ -176,19 +293,19 @@ export async function read_safety_number_state(
 
     const record = await read_verification(slot);
 
-    if (record === "unreadable") return null;
+    if (record === "unreadable") return "unreadable";
     if (!record) return "unverified";
 
     const pinned = await pinned_contact_fingerprint(email);
 
-    if (pinned === "unreadable") return null;
+    if (pinned === "unreadable") return "unreadable";
     if (!pinned) return "unverified";
 
     const own = cached_own_fingerprint() ?? (await own_account_fingerprint());
 
     if (!own) return null;
 
-    return state_of(record, own, pinned);
+    return await pinned_state_of(email, slot, record, own, pinned, null);
   } catch {
     return null;
   }
@@ -227,13 +344,25 @@ export async function load_safety_number(
 
     if (record === "unreadable") return null;
 
+    const unpinned_key = pinned ? null : published.public_key;
+    const state = await pinned_state_of(
+      email,
+      slot,
+      record,
+      own,
+      contact_fingerprint,
+      unpinned_key,
+    );
+
+    if (!state) return null;
+
     return {
       email,
       groups: await compute_safety_number(own_bytes, contact_bytes),
-      state: state_of(record, own, contact_fingerprint),
+      state,
       own_fingerprint: own,
       contact_fingerprint,
-      unpinned_key: pinned ? null : published.public_key,
+      unpinned_key,
     };
   } catch {
     return null;
@@ -272,7 +401,12 @@ async function save_verification_in_lock(
     own_fingerprint: view.own_fingerprint,
     contact_fingerprint: view.contact_fingerprint,
     verified_at: Date.now(),
-    ...(compared_fingerprint ? { pin_fingerprint: compared_fingerprint } : {}),
+    ...(compared_fingerprint
+      ? {
+          pin_fingerprint: compared_fingerprint,
+          signed_pin_fingerprint: compared_fingerprint,
+        }
+      : {}),
   } satisfies StoredVerification);
 
   try {

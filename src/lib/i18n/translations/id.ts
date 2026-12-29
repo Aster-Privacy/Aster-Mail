@@ -7371,12 +7371,14 @@ export const id: Translations = {
     safety_number_description:
       "Agar hanya {{name}} yang dapat membaca email terenkripsi Anda, bandingkan nomor ini dengan nomor di perangkat {{name}}, secara langsung atau melalui panggilan.",
     safety_number_changed_description:
-      "Kunci akun {{name}} berubah. Email Anda tetap terenkripsi. Agar tidak ada orang lain yang memegang kunci {{name}}, bandingkan nomor keamanan lagi.",
+      "Kunci enkripsi {{name}} berubah. Email Anda tetap terenkripsi. Agar tidak ada orang lain yang memegang kunci {{name}}, bandingkan nomor keamanan lagi.",
     safety_number_unavailable:
       "Nomor keamanan belum tersedia saat ini. Coba lagi nanti.",
     safety_number_copy: "Salin nomor",
     safety_number_mark_verified: "Tandai sebagai terverifikasi",
     safety_number_clear: "Hapus verifikasi",
+    safety_number_record_unreadable:
+      "Verifikasi tersimpan untuk kontak ini tidak dapat dibaca di perangkat ini. Hapus, lalu bandingkan lagi nomor keamanannya.",
     safety_number_save_failed: "Verifikasi tidak tersimpan. Coba lagi.",
     safety_number_unbound:
       "Anda belum dapat memverifikasi nomor keamanan ini karena kunci enkripsi kontak ini tidak cocok dengan akunnya. Kirim pesan kepadanya, lalu coba lagi.",
@@ -8643,6 +8645,8 @@ export const id: Translations = {
       "Perangkat ini belum mengonfirmasi kunci enkripsi penerima, jadi pesan tidak dikirim. Untuk mengirimnya, coba lagi, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain, lalu pilih Percayai kunci.",
     recipient_handshake_weaker:
       "Kunci enkripsi penerima kini memberikan perlindungan yang lebih lemah daripada sebelumnya, sehingga pesan tidak dikirim. Minta penerima membuka Aster atau memperbarui aplikasinya, lalu coba lagi.",
+    recipient_verification_unreadable:
+      "Verifikasi nomor keamanan tersimpan milik penerima tidak dapat dibaca di perangkat ini, sehingga pesan tidak dikirim. Buka kontaknya, pilih nomor keamanan, lalu hapus verifikasi. Draf Anda tersimpan.",
     recipient_key_unreadable:
       "Kunci enkripsi penerima yang tersimpan tidak dapat dibaca di perangkat ini, sehingga pesan tidak dikirim. Untuk mengirimnya, konfirmasikan kunci tersebut dengan penerima melalui cara lain, lalu pilih Percayai kunci baru.",
     conversation_state_unconfirmed:

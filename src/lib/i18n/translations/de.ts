@@ -30,12 +30,14 @@ export const de = {
     safety_number_description:
       "Um sicherzustellen, dass nur {{name}} Ihre verschlüsselten E-Mails lesen kann, vergleichen Sie diese Zahlen mit denen auf dem Gerät von {{name}}, persönlich oder in einem Anruf.",
     safety_number_changed_description:
-      "Der Kontoschlüssel von {{name}} hat sich geändert. Ihre E-Mails bleiben verschlüsselt. Um sicherzustellen, dass niemand sonst die Schlüssel von {{name}} besitzt, vergleichen Sie die Sicherheitsnummern erneut.",
+      "Die Verschlüsselungsschlüssel von {{name}} haben sich geändert. Ihre E-Mails bleiben verschlüsselt. Um sicherzustellen, dass niemand sonst die Schlüssel von {{name}} besitzt, vergleichen Sie die Sicherheitsnummern erneut.",
     safety_number_unavailable:
       "Die Sicherheitsnummer ist gerade nicht verfügbar. Versuchen Sie es später erneut.",
     safety_number_copy: "Nummer kopieren",
     safety_number_mark_verified: "Als verifiziert markieren",
     safety_number_clear: "Verifizierung entfernen",
+    safety_number_record_unreadable:
+      "Die gespeicherte Bestätigung für diesen Kontakt kann auf diesem Gerät nicht gelesen werden. Entferne sie und vergleiche dann die Sicherheitsnummer erneut.",
     safety_number_save_failed:
       "Die Verifizierung wurde nicht gespeichert. Versuchen Sie es erneut.",
     safety_number_unbound:
@@ -13620,6 +13622,8 @@ export const de = {
       "Für dein Konto sind keine Verschlüsselungsschlüssel veröffentlicht. Daher lässt sich die Kopie dieser Nachricht in „Gesendet“ auf deinen anderen Geräten möglicherweise nicht öffnen.",
     recipient_lane_key_refused:
       "Der veröffentlichte Verschlüsselungsschlüssel eines Empfängers hat die Prüfung nicht bestanden, daher wurde die Nachricht nicht gesendet. Erneutes Senden funktioniert erst, wenn die Person Aster öffnet und neue Schlüssel veröffentlicht. Dein Entwurf ist gespeichert.",
+    recipient_verification_unreadable:
+      "Die gespeicherte Bestätigung der Sicherheitsnummer eines Empfängers kann auf diesem Gerät nicht gelesen werden, daher wurde die Nachricht nicht gesendet. Öffne den Kontakt, wähle die Sicherheitsnummer und entferne die Bestätigung. Dein Entwurf ist gespeichert.",
     recipient_key_unreadable:
       "Der gespeicherte Verschlüsselungsschlüssel eines Empfängers kann auf diesem Gerät nicht gelesen werden, daher wurde die Nachricht nicht gesendet. Bestätigen Sie den Schlüssel auf anderem Weg und wählen Sie dann „Neuem Schlüssel vertrauen“.",
     conversation_state_unconfirmed:
