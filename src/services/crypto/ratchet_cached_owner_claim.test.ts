@@ -564,3 +564,56 @@ describe("reopening a saved message after the sender changed account key", () =>
     ).rejects.toThrow();
   });
 });
+
+describe("a later message in a session that is already open", () => {
+  let writer: Person;
+  let replier: Person;
+  let writer_device: Device;
+  let replier_device: Device;
+  let first: Awaited<ReturnType<typeof send>>;
+
+  beforeEach(async () => {
+    h.current = null;
+    h.people.clear();
+    h.store.clear();
+    h.server.clear();
+    h.one_time_secrets.clear();
+    h.before_put = null;
+    h.record_fails = false;
+    localStorage.clear();
+    clear_prekey_consumed_memory();
+    reload_page();
+
+    writer = await make_person("writer");
+    replier = await make_person("replier");
+    writer_device = new_device(writer);
+    replier_device = new_device(replier);
+
+    first = await send(writer_device, replier, "first");
+    reload_page();
+    expect(await open(replier_device, writer, first.envelope)).toBe("first");
+  });
+
+  it("opens again after a wrong account key claim is corrected", async () => {
+    const second = await send(writer_device, replier, "second");
+
+    expect(second.data.ephemeral_key).toBeTruthy();
+
+    const altered = build_ratchet_envelope(
+      writer.vault.ratchet_identity_public!,
+      {
+        [replier.email]: {
+          ...second.data,
+          ifp: await account_key_of(replier),
+        },
+      },
+    );
+
+    message_ids.set(altered, message_id_of(second.envelope));
+    reload_page();
+    expect(await open(replier_device, writer, altered)).toBe("second");
+
+    reload_page();
+    expect(await open(replier_device, writer, second.envelope)).toBe("second");
+  });
+});

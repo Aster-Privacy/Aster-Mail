@@ -201,7 +201,10 @@ import {
   X3DH_VERSION_ONE_TIME_BOUND,
   type HandshakeBinding,
 } from "./x3dh";
-import { fingerprint_from_hex } from "./handshake_keys/bundle_signing";
+import {
+  fingerprint_from_hex,
+  fingerprint_to_hex,
+} from "./handshake_keys/bundle_signing";
 import { opened_below_handshake_floor } from "./handshake_version_memory";
 import { note_persistent_downgrade } from "./handshake_keys/downgrade_marker";
 import {
@@ -298,6 +301,13 @@ const MAX_ESCROW_UPGRADE_MISSES = 2048;
 const escrow_upgrade_misses = new Set<string>();
 const stripped_ratchets = new WeakSet<DoubleRatchet>();
 const pq_stripped = new WeakSet<RatchetRecipientData>();
+const checked_owners = new WeakMap<DoubleRatchet, string>();
+
+function checked_owner(ratchet: DoubleRatchet) {
+  const owner_fingerprint = checked_owners.get(ratchet);
+
+  return owner_fingerprint ? { owner_fingerprint } : {};
+}
 
 function note_escrow_upgrade_miss(dedupe_key: string): void {
   escrow_upgrade_misses.add(dedupe_key);
@@ -834,9 +844,8 @@ async function attempt_ratchet_decrypt(
         server_sent_at,
         ...(!lane_plaintext &&
         !decrypted.account_unbound &&
-        claims_owner(data) &&
-        data.ifp
-          ? { owner_fingerprint: data.ifp }
+        decrypted.owner_fingerprint
+          ? { owner_fingerprint: decrypted.owner_fingerprint }
           : {}),
         ...(await marked(decrypted, sender_email, attributed && first_contact)),
       };
@@ -1497,6 +1506,12 @@ async function init_receiver_from_bootstrap(
     own_keypair?.secret_key.fill(0);
   }
 
+  if (account_binding) {
+    checked_owners.set(
+      ratchet,
+      fingerprint_to_hex(account_binding.initiator_fingerprint),
+    );
+  }
   if (weak_bootstrap) ratchet.mark_weak_bootstrap();
   if (pq_missing) stripped_ratchets.add(ratchet);
 
@@ -2260,6 +2275,7 @@ async function open_ratchet_for_recipient(
 
     return {
       ...session_opening(ratchet, plaintext),
+      ...checked_owner(ratchet),
       first_contact,
       key_standing,
       below_floor:
@@ -2306,7 +2322,10 @@ async function open_ratchet_for_recipient(
     await archive_ratchet_state(loaded_snapshot, { owner });
   }
 
-  const opening = session_opening(ratchet, plaintext);
+  const opening = {
+    ...session_opening(ratchet, plaintext),
+    ...checked_owner(ratchet),
+  };
 
   if (ratchet_origin === "bootstrap" && retired_key) {
     ratchet.mark_unconfirmed_start();
