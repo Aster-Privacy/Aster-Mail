@@ -107,7 +107,6 @@ import {
   claim_lane_nonce,
   lookup_lane_sender_pin,
 } from "./ratchet_lane_sender_pin";
-import { escrow_and_strip_lanes } from "./ratchet_lane_strip";
 import { note_escrow_sender, settle_escrow_marks } from "./escrow_marks";
 import { held_escrow, opening_undecided } from "./undecided_openings";
 import {
@@ -871,8 +870,7 @@ async function attempt_ratchet_decrypt(
           opening,
         );
         if (!decrypted.sender_unchecked) {
-          void escrow_and_strip_lanes(
-            decrypted.unsettled ? undefined : message_id,
+          void upload_to_escrow(
             dedupe_key,
             plaintext,
             binding,

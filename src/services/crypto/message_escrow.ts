@@ -57,6 +57,7 @@ const MAX_TRACKED_ESCROW_MISSES = 5000;
 const ESCROW_MISS_STORAGE_KEY = "astermail_escrow_misses";
 
 const escrow_misses = new Map<string, number>();
+const escrow_uploads = new Map<string, number>();
 
 let escrow_misses_loaded = false;
 let escrow_miss_flush_handle: ReturnType<typeof setTimeout> | null = null;
@@ -469,7 +470,7 @@ async function post_escrow_entry(
   row_key: string,
   payload: Uint8Array,
   additional_data: Uint8Array,
-): Promise<boolean> {
+): Promise<{ durable: boolean; kept: boolean }> {
   const nonce = crypto.getRandomValues(new Uint8Array(12));
 
   const ciphertext = await crypto.subtle.encrypt(
@@ -478,7 +479,10 @@ async function post_escrow_entry(
     payload,
   );
 
-  const response = await api_client.post<{ durable?: boolean }>(
+  const response = await api_client.post<{
+    durable?: boolean;
+    stored_permanently?: boolean;
+  }>(
     `${API_BASE}/plaintext`,
     {
       message_id: row_key,
@@ -488,10 +492,16 @@ async function post_escrow_entry(
     },
   );
 
+  escrow_uploads.set(row_key, (escrow_uploads.get(row_key) ?? 0) + 1);
   escrow_misses.delete(row_key);
   flush_escrow_misses();
 
-  return !response?.error && response?.data?.durable === true;
+  const durable = !response?.error && response?.data?.durable === true;
+  const kept =
+    durable ||
+    (!response?.error && response?.data?.stored_permanently === true);
+
+  return { durable, kept };
 }
 
 export async function upload_to_escrow(
@@ -518,7 +528,7 @@ export async function upload_to_escrow(
   const verifying_key = await get_verifying_escrow_key();
 
   if (!copies.current()) return false;
-  const bound_durable = verifying_key
+  const bound = verifying_key
     ? await post_escrow_entry(
         verifying_key,
         bound_escrow_key(dedupe_key),
@@ -533,7 +543,9 @@ export async function upload_to_escrow(
       )
     : null;
 
-  if (bound_durable) await copies.remember(dedupe_key);
+  const bound_durable = bound ? bound.durable : null;
+
+  if (bound?.kept) await copies.remember(dedupe_key);
   if (!copies.current()) return false;
 
   if (
@@ -544,14 +556,14 @@ export async function upload_to_escrow(
   }
 
   if (!copies.current()) return false;
-  const unbound_durable = await post_escrow_entry(
+  const unbound = await post_escrow_entry(
     escrow_key,
     dedupe_key,
     new TextEncoder().encode(plaintext),
     escrow_aad_v2(dedupe_key),
   );
 
-  return unbound_durable && bound_durable !== false;
+  return unbound.durable && bound_durable !== false;
 }
 
 async function unbound_escrow_writes_retired(): Promise<boolean> {
@@ -573,11 +585,16 @@ type EscrowRowLookup =
 async function lookup_escrow_row(row_key: string): Promise<EscrowRowLookup> {
   if (has_recent_escrow_miss(row_key)) return { state: "absent" };
 
+  const uploads_before = escrow_uploads.get(row_key);
   const response = await api_client.get<EscrowEntry>(
     `${API_BASE}/plaintext/${encodeURIComponent(row_key)}`,
   );
 
   if (response.code === "NOT_FOUND") {
+    if (escrow_uploads.get(row_key) !== uploads_before) {
+      return { state: "unavailable" };
+    }
+
     record_escrow_miss(row_key);
 
     return { state: "absent" };
