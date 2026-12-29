@@ -40,21 +40,29 @@ import {
 } from "@/lib/sender_signature";
 import { get_signature_for_alias } from "@/services/api/signatures";
 
-const work = {
+interface Sig {
+  id: string;
+  name: string;
+  alias_id: string | null;
+  address_ids: string[];
+  is_default: boolean;
+}
+
+const work: Sig = {
   id: "work",
   name: "Work",
   alias_id: "a1",
   address_ids: ["primary", "a1", "d1"],
   is_default: false,
 };
-const fallback = {
+const fallback: Sig = {
   id: "fallback",
   name: "Fallback",
   alias_id: null,
   address_ids: ["a2"],
   is_default: true,
 };
-const loose = {
+const loose: Sig = {
   id: "loose",
   name: "Loose",
   alias_id: null,
@@ -64,7 +72,7 @@ const loose = {
 const list = [work, fallback, loose];
 
 const resolve = (id: string | null) =>
-  get_signature_for_alias(id, list as never) as unknown as typeof work | null;
+  get_signature_for_alias(id, list as never) as unknown as Sig | null;
 const pick = (id: string, type: string) =>
   signature_for_sender({ id, type: type as never }, resolve, fallback)?.id ??
   null;
