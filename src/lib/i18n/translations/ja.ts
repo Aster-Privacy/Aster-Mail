@@ -6066,7 +6066,7 @@ export const ja = {
     feature_daily_send_limit: "1日の送信制限",
     feature_email_retention: "メール保持期間",
     feature_e2e_encryption: "エンドツーエンド暗号化",
-    feature_zero_knowledge: "ゼロ知識アーキテクチャ",
+    feature_zero_knowledge: "ゼロアクセスアーキテクチャ",
     feature_email_aliases: "メールエイリアス",
     feature_custom_domains: "カスタムドメイン",
     feature_scheduled_sending: "予約送信",

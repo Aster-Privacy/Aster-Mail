@@ -6058,7 +6058,7 @@ export const ko = {
     feature_daily_send_limit: "일일 전송 제한",
     feature_email_retention: "이메일 보존 기간",
     feature_e2e_encryption: "종단간 암호화",
-    feature_zero_knowledge: "제로 지식 아키텍처",
+    feature_zero_knowledge: "제로 액세스 아키텍처",
     feature_email_aliases: "이메일 별칭",
     feature_custom_domains: "사용자 정의 도메인",
     feature_scheduled_sending: "예약 전송",

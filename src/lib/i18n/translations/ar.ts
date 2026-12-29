@@ -6127,7 +6127,7 @@ export const ar = {
     feature_daily_send_limit: "حد الإرسال اليومي",
     feature_email_retention: "الاحتفاظ بالبريد",
     feature_e2e_encryption: "تشفير من طرف إلى طرف",
-    feature_zero_knowledge: "بنية صفرية المعرفة",
+    feature_zero_knowledge: "بنية معدومة الوصول",
     feature_email_aliases: "أسماء بريد مستعارة",
     feature_custom_domains: "نطاقات مخصصة",
     feature_scheduled_sending: "إرسال مجدول",
