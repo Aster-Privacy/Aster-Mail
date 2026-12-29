@@ -1,0 +1,237 @@
+// @vitest-environment happy-dom
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import type { EncryptedVault } from "./key_manager_core";
+
+import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+
+import { encrypt_vault, decrypt_vault } from "./key_manager";
+
+const h = vi.hoisted(() => ({
+  state: {
+    vault: null as EncryptedVault | null,
+    passphrase: null as string | null,
+  },
+  server: null as { encrypted_vault: string; vault_nonce: string } | null,
+  get_failure: null as { error: string; code: string } | null,
+  put_fails: false,
+  put_calls: 0,
+  identity_regenerations: 0,
+  uploaded: [] as EncryptedVault[],
+}));
+
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "owner-user",
+  publish_owner_is_current: async () => true,
+}));
+
+vi.mock("./memory_key_store", () => ({
+  get_vault_account_epoch: () => 0,
+  is_vault_owned_by: () => true,
+  get_vault_owner_id: () => null,
+  get_vault_from_memory: () => h.state.vault,
+  get_passphrase_from_memory: () => h.state.passphrase,
+  store_vault_in_memory: async (vault: EncryptedVault) => {
+    h.state.vault = vault;
+  },
+}));
+
+vi.mock("./ratchet_manager", async () => {
+  const keys =
+    await vi.importActual<typeof import("./ratchet_keys")>("./ratchet_keys");
+
+  return {
+    generate_ratchet_keys: keys.generate_ratchet_keys,
+    generate_pq_identity_keys: keys.generate_pq_identity_keys,
+    derive_pq_identity_from_seed: keys.derive_pq_identity_from_seed,
+  };
+});
+
+vi.mock("../account_manager", () => ({
+  get_current_account: async () => ({
+    user: { id: "user-A", email: "user-a@example.test" },
+  }),
+}));
+
+vi.mock("./ratchet_prekey_bundle", () => ({
+  upload_prekey_bundle_result: async (vault: EncryptedVault) => {
+    h.uploaded.push(vault);
+
+    return { ok: true };
+  },
+}));
+
+vi.mock("../api/client", () => ({
+  api_client: {
+    put: async (
+      url: string,
+      body: { encrypted_vault: string; vault_nonce: string },
+    ) => {
+      if (!url.includes("/keys/vault")) return {};
+
+      h.put_calls++;
+
+      if (h.put_fails) return { error: "Conflict", code: "CONFLICT" };
+
+      h.server = {
+        encrypted_vault: body.encrypted_vault,
+        vault_nonce: body.vault_nonce,
+      };
+
+      return {};
+    },
+    post: async () => ({ data: {} }),
+    get: async (url: string) => {
+      if (!url.includes("/keys/vault")) {
+        return { error: "Resource not found", code: "NOT_FOUND" };
+      }
+
+      if (h.get_failure) return h.get_failure;
+
+      if (!h.server) return { error: "Resource not found", code: "NOT_FOUND" };
+
+      return { data: h.server };
+    },
+  },
+}));
+
+import { ensure_ratchet_keys } from "./ensure_ratchet_keys";
+
+const PASSWORD = "account-password";
+
+const bytes = (value: string) =>
+  Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
+
+async function classical_vault(): Promise<EncryptedVault> {
+  const keys = await (
+    await vi.importActual<typeof import("./ratchet_keys")>("./ratchet_keys")
+  ).generate_ratchet_keys();
+
+  return {
+    identity_key: "identity-A",
+    signed_prekey: "signed-prekey",
+    signed_prekey_private: "signed-prekey-private",
+    recovery_codes: ["code-one"],
+    ratchet_identity_key: keys!.identity_jwk,
+    ratchet_identity_public: keys!.identity_public,
+    ratchet_signed_prekey: keys!.signed_prekey_jwk,
+    ratchet_signed_prekey_public: keys!.signed_prekey_public,
+    ratchet_previous_keys: [],
+  };
+}
+
+async function sign_in(vault: EncryptedVault): Promise<void> {
+  const cached = await encrypt_vault(vault, PASSWORD);
+
+  localStorage.setItem(
+    "astermail_encrypted_vault_user-A",
+    cached.encrypted_vault,
+  );
+  localStorage.setItem("astermail_vault_nonce_user-A", cached.vault_nonce);
+  h.server = await encrypt_vault(vault, PASSWORD);
+  h.state.vault = vault;
+  h.state.passphrase = PASSWORD;
+}
+
+async function saved_vault(): Promise<EncryptedVault> {
+  return decrypt_vault(
+    h.server!.encrypted_vault,
+    h.server!.vault_nonce,
+    PASSWORD,
+  );
+}
+
+function expect_message_to_open(
+  published: EncryptedVault,
+  saved: EncryptedVault,
+): void {
+  const sent = ml_kem768.encapsulate(
+    bytes(published.ratchet_pq_identity_public!),
+  );
+
+  expect(
+    ml_kem768.decapsulate(
+      sent.cipherText,
+      bytes(saved.ratchet_pq_identity_key!),
+    ),
+  ).toEqual(sent.sharedSecret);
+}
+
+beforeEach(() => {
+  h.server = null;
+  h.get_failure = null;
+  h.put_fails = false;
+  h.put_calls = 0;
+  h.uploaded.length = 0;
+  h.state.vault = null;
+  h.state.passphrase = null;
+  localStorage.clear();
+});
+
+describe("vault without a complete post-quantum identity", () => {
+  it("saves a new one before publishing a bundle that covers it", async () => {
+    const vault = await classical_vault();
+
+    await sign_in(vault);
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+    expect(h.uploaded).toHaveLength(1);
+    expect(h.uploaded[0].ratchet_identity_public).toBe(
+      vault.ratchet_identity_public,
+    );
+    expect_message_to_open(h.uploaded[0], await saved_vault());
+  });
+
+  it("publishes the public key derived from a stored seed", async () => {
+    const keys = await (
+      await vi.importActual<typeof import("./ratchet_keys")>("./ratchet_keys")
+    ).generate_pq_identity_keys();
+
+    await sign_in({
+      ...(await classical_vault()),
+      ratchet_pq_identity_seed: keys.pq_identity_seed,
+    });
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+    expect(h.uploaded).toHaveLength(1);
+    expect(h.uploaded[0].ratchet_pq_identity_public).toBe(
+      keys.pq_identity_public,
+    );
+    expect_message_to_open(h.uploaded[0], await saved_vault());
+  });
+
+  it("keeps a private key it replaces", async () => {
+    await sign_in({
+      ...(await classical_vault()),
+      ratchet_pq_identity_key: "older-private-key",
+    });
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+
+    const saved = await saved_vault();
+
+    expect(
+      saved.ratchet_previous_keys?.map((set) => set.ratchet_pq_identity_key),
+    ).toContain("older-private-key");
+    expect_message_to_open(h.uploaded[0], saved);
+  });
+});
