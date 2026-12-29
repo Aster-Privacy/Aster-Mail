@@ -92,7 +92,7 @@ function AddressRow({
         onCheckedChange={on_toggle}
       />
       <span className="flex min-w-0 flex-col">
-        <span className="break-all text-sm text-txt-primary" dir="auto">
+        <span className="self-start break-all text-sm text-txt-primary" dir="auto">
           {label}
         </span>
         {notes.map((note) => (
