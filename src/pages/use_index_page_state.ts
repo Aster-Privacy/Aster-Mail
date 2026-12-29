@@ -18,6 +18,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  capture_sent_state,
+  moves_out_of_sent,
+  restore_sent_state,
+  sent_move_scope,
+} from "@/services/sent_moves";
 import type { MessageChipKind } from "@/components/email/message_chip_tip";
 import type {
   ReplyData,
@@ -1090,8 +1096,9 @@ export function use_index_page_state() {
 
         return;
       }
+      const leaves_sent = moves_out_of_sent(current_view);
       const is_protected_view =
-        current_view === "sent" ||
+        (current_view === "sent" && !leaves_sent) ||
         current_view === "drafts" ||
         current_view === "scheduled" ||
         current_view === "trash" ||
@@ -1114,24 +1121,25 @@ export function use_index_page_state() {
         (current_view.startsWith("folder-") &&
           current_view.replace("folder-", "") !== folder_token);
 
-      if (is_inbox_like_view || is_source_folder_view) {
+      if (is_inbox_like_view || is_source_folder_view || leaves_sent) {
         emit_mail_items_removed({ ids: email_ids });
       }
 
       const scope = {
         include_thread: preferences.conversation_grouping !== false,
       };
-      const result = await batched_bulk_add_folder(
-        email_ids,
-        folder_token,
-        scope,
-      );
+      const sent_state = capture_sent_state(email_ids, current_view);
+      const sent_scope = sent_move_scope(current_view);
+      const result = await batched_bulk_add_folder(email_ids, folder_token, {
+        ...scope,
+        ...sent_scope,
+      });
       const moved_ids = email_ids.filter(
         (id) => !result.failed_ids.includes(id),
       );
 
       if (moved_ids.length === 0) {
-        if (is_inbox_like_view || is_source_folder_view) {
+        if (is_inbox_like_view || is_source_folder_view || leaves_sent) {
           emit_mail_soft_refresh();
         }
         show_toast(t("common.failed_to_update_emails"), "error");
@@ -1158,7 +1166,7 @@ export function use_index_page_state() {
       const new_folders = [{ folder_token, name: folder_name }];
 
       for (const id of moved_ids) {
-        emit_mail_item_updated({ id, folders: new_folders });
+        emit_mail_item_updated({ id, folders: new_folders, ...sent_scope });
       }
 
       emit_mail_stats_stale();
@@ -1194,13 +1202,19 @@ export function use_index_page_state() {
           let undo_incomplete = undo_result.failed_ids.length > 0;
 
           for (const previous of restored_folders) {
-            const restore_result = await batched_bulk_add_folder(
+            const restore_results = await restore_sent_state(
+              sent_state,
               moved_ids,
-              previous.folder_token,
-              scope,
+              (ids, restore) =>
+                batched_bulk_add_folder(ids, previous.folder_token, {
+                  ...scope,
+                  ...restore,
+                }),
             );
 
-            if (restore_result.failed_ids.length > 0) undo_incomplete = true;
+            if (restore_results.some((r) => r.failed_ids.length > 0)) {
+              undo_incomplete = true;
+            }
           }
           for (const id of moved_ids) {
             emit_mail_item_updated({ id, folders: restored_folders });

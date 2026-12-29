@@ -11418,6 +11418,7 @@ export const it = {
     show_plain_text: "Mostra come testo semplice",
     show_original: "Mostra originale",
     share: "Condividi",
+    removing_returns_to_sent: "Se lo rimuovi dalla cartella, torna in Inviati.",
     move_to_folder: "Sposta in cartella",
     apply_label: "Applica etichetta",
     select: "Seleziona",

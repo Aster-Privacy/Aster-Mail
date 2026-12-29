@@ -11512,6 +11512,7 @@ export const fr = {
     show_plain_text: "Afficher en texte brut",
     show_original: "Afficher l'original",
     share: "Partager",
+    removing_returns_to_sent: "Si vous le retirez du dossier, il revient dans les messages envoyés.",
     move_to_folder: "Déplacer vers un dossier",
     apply_label: "Appliquer un libellé",
     select: "Sélectionner",

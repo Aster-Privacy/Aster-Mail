@@ -11073,6 +11073,7 @@ export const en: Translations = {
     forwarded_via: "via {{ address }}",
     forwarded_by_label: "Forwarded by",
     new_reaction: "New reaction",
+    removing_returns_to_sent: "Removing it from the folder returns it to Sent.",
     move_to_folder: "Move to folder",
     apply_label: "Apply label",
     select: "Select",

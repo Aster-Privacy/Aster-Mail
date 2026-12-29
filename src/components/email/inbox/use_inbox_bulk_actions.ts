@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { sent_move_scope } from "@/services/sent_moves";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { ActionToastConfig } from "@/components/toast/action_toast";
 import type { CategoryBulkOutcome } from "@/components/email/inbox/category_bulk_actions";
@@ -482,6 +483,9 @@ export function use_inbox_bulk_actions({
               ? batched_bulk_remove_tag
               : batched_bulk_add_tag;
         const result = await apply(ids, token, {
+          ...(kind === "folder" && !should_remove
+            ? sent_move_scope(current_view)
+            : {}),
           on_progress: (completed) => {
             applied = completed;
             report(completed, ids.length);
@@ -734,9 +738,7 @@ export function use_inbox_bulk_actions({
       const snapshots = new Map(
         get_index_entries(scoped_ids).map((entry) => [entry.id, { ...entry }]),
       );
-      const ids = scoped_ids.filter(
-        (id) => !snapshots.get(id)?.system_locked,
-      );
+      const ids = scoped_ids.filter((id) => !snapshots.get(id)?.system_locked);
 
       if (ids.length === 0 || category === categories.active_category) {
         return;

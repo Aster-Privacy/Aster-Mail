@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { is_moved_out_of_sent } from "@/services/sent_moves";
 import type { MailItem } from "@/services/api/mail";
 import type { MailListGroupBy } from "@/lib/mail_date_groups";
 
@@ -98,7 +99,12 @@ export function item_in_sortable_view(item: MailItem, view: string): boolean {
         !is_snoozed_in_future(item.snoozed_until)
       );
     case "sent":
-      return item.item_type === "sent" && !trashed && !spam;
+      return (
+        item.item_type === "sent" &&
+        !trashed &&
+        !spam &&
+        !is_moved_out_of_sent(item)
+      );
     case "starred":
       return item.is_starred === true && !trashed && !spam;
     case "archive":

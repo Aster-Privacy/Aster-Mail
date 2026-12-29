@@ -11156,6 +11156,7 @@ export const ja = {
     show_plain_text: "プレーンテキストで表示",
     show_original: "元の形式で表示",
     share: "共有",
+    removing_returns_to_sent: "フォルダから削除すると、送信済みに戻ります。",
     move_to_folder: "フォルダに移動",
     apply_label: "ラベルを適用",
     select: "選択",

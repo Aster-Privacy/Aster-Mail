@@ -10059,6 +10059,7 @@ export const zh_TW = {
     show_plain_text: "以純文字顯示",
     show_original: "顯示原始格式",
     share: "分享",
+    removing_returns_to_sent: "從資料夾移除後，郵件會回到「寄件備份」。",
     move_to_folder: "移至資料夾",
     apply_label: "套用標籤",
     select: "選擇",

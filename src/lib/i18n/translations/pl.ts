@@ -11599,6 +11599,7 @@ export const pl = {
     show_plain_text: "Pokaż jako zwykły tekst",
     show_original: "Pokaż oryginał",
     share: "Udostępnij",
+    removing_returns_to_sent: "Po usunięciu z folderu wiadomość wróci do Wysłanych.",
     move_to_folder: "Przenieś do folderu",
     apply_label: "Zastosuj etykietę",
     select: "Zaznacz",

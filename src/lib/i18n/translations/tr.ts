@@ -11225,6 +11225,7 @@ export const tr = {
     show_plain_text: "Düz metin olarak göster",
     show_original: "Orijinali göster",
     share: "Paylaş",
+    removing_returns_to_sent: "Klasörden kaldırırsanız Gönderilenler'e geri döner.",
     move_to_folder: "Klasöre taşı",
     apply_label: "Etiket uygula",
     select: "Seç",

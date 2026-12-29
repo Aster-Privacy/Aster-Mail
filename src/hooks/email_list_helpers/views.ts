@@ -25,6 +25,7 @@ import {
   subscribe_aliases,
 } from "@/hooks/use_sidebar_aliases";
 import { parse_alias_view } from "@/hooks/email_list_helpers/alias_view";
+import { moves_out_of_sent } from "@/services/sent_moves";
 
 export const DEFAULT_PAGE_SIZE = 50;
 
@@ -79,6 +80,8 @@ export const VIEW_PARAMS: Record<MailView, Partial<ListMailItemsParams>> = {
 
 export function build_view_list_params(view: string): ListMailItemsParams {
   const params: ListMailItemsParams = { ...VIEW_PARAMS[view as MailView] };
+
+  if (moves_out_of_sent(view)) params.exclude_moved_sent = true;
 
   if (view.startsWith("folder-")) {
     params.label_token = view.replace("folder-", "");

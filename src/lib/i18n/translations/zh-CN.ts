@@ -10035,6 +10035,7 @@ export const zh_CN = {
     show_plain_text: "以纯文本显示",
     show_original: "显示原始格式",
     share: "分享",
+    removing_returns_to_sent: "从文件夹中移除后，邮件会返回“已发送”。",
     move_to_folder: "移至文件夹",
     apply_label: "应用标签",
     select: "选择",

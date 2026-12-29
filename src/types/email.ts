@@ -133,6 +133,7 @@ export type InboxEmailLabel = InboxEmailFolder;
 export interface InboxEmail {
   id: string;
   item_type: MailItemType;
+  moved_from_sent?: boolean;
   sender_name: string;
   sender_email: string;
   sender_sort_text?: string;

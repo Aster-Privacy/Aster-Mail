@@ -10906,6 +10906,7 @@ export const ko = {
     show_plain_text: "일반 텍스트로 보기",
     show_original: "원본 보기",
     share: "공유",
+    removing_returns_to_sent: "폴더에서 삭제하면 보낸편지함으로 돌아갑니다.",
     move_to_folder: "폴더로 이동",
     apply_label: "라벨 적용",
     select: "선택",
