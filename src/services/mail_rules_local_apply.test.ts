@@ -34,8 +34,12 @@ const events = vi.hoisted(() => ({ emit_refresh_requested: vi.fn() }));
 
 vi.mock("@/services/api/mail_rules", () => api);
 vi.mock("@/stores/mail_rules_store", () => store);
-vi.mock("@/hooks/mail_events", () => events);
-vi.mock("@/lib/scheduling", () => ({
+vi.mock("@/hooks/mail_events", async (original) => ({
+  ...(await original<object>()),
+  ...events,
+}));
+vi.mock("@/lib/scheduling", async (original) => ({
+  ...(await original<object>()),
   yield_to_browser: () => Promise.resolve(),
 }));
 vi.mock("@/components/email/shared/decrypt_envelope", () => ({
