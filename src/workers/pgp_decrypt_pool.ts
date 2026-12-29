@@ -49,6 +49,7 @@ const POOL_SIZE = Math.min(
 );
 
 const REQUEST_TIMEOUT_MS = 60_000;
+export const IDLE_RELEASE_MS = 60_000;
 
 class worker_decrypt_error extends Error {
   constructor(message: string) {
@@ -87,6 +88,14 @@ let next_worker_index = 0;
 let next_request_id = 0;
 const pending_requests = new Map<number, pending_request>();
 let pool_init_failed = false;
+let idle_timer: ReturnType<typeof setTimeout> | undefined;
+
+function release_when_idle(): void {
+  clearTimeout(idle_timer);
+
+  if (pending_requests.size > 0) return;
+  idle_timer = setTimeout(terminate_workers, IDLE_RELEASE_MS);
+}
 
 function handle_worker_message(
   event: MessageEvent<pgp_decrypt_worker_response>,
@@ -98,6 +107,7 @@ function handle_worker_message(
 
   pending_requests.delete(response.id);
   clearTimeout(pending.timer);
+  release_when_idle();
 
   if (response.error_name) {
     pending.reject(
@@ -129,6 +139,7 @@ function terminate_workers(): void {
 
   workers = null;
   next_worker_index = 0;
+  clearTimeout(idle_timer);
 
   if (!active) return;
 
@@ -181,6 +192,7 @@ function fail_request(id: number, reason: string): void {
 
   pending_requests.delete(id);
   clearTimeout(pending.timer);
+  release_when_idle();
   pending.reject(new Error(reason));
 }
 
@@ -277,6 +289,7 @@ function send_request(
     );
 
     pending_requests.set(id, { resolve, reject, timer });
+    clearTimeout(idle_timer);
 
     try {
       worker.postMessage(build(id));
