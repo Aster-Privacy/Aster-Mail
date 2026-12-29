@@ -652,7 +652,7 @@ class DraftManager {
           settle_options();
           context.last_content_hash = content_hash;
           emit_draft_updated({
-            id: context.id,
+            id: draft_id,
             version: response.data.version,
             to_recipients: content.to_recipients,
             cc_recipients: content.cc_recipients,
