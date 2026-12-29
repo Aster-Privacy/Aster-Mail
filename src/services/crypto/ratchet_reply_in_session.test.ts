@@ -55,6 +55,8 @@ const h = vi.hoisted(() => ({
   pin_contradicts: false,
   bundle_fetches: 0,
   bundle_unavailable: false,
+  heal_blocked: false,
+  lane_seals_left: null as null | number,
 }));
 
 vi.mock(
@@ -202,6 +204,38 @@ vi.mock("@/services/crypto/ratchet_recovery_lane", async (import_original) => {
     recovery_lane_is_post_quantum: (
       ...args: Parameters<typeof original.recovery_lane_is_post_quantum>
     ) => !h.classical_lane && original.recovery_lane_is_post_quantum(...args),
+  };
+});
+
+vi.mock("@/services/crypto/ensure_ratchet_keys", async (import_original) => {
+  const original =
+    await import_original<
+      typeof import("@/services/crypto/ensure_ratchet_keys")
+    >();
+
+  return {
+    ...original,
+    ensure_ratchet_keys: async () =>
+      h.heal_blocked ? false : original.ensure_ratchet_keys(),
+  };
+});
+
+vi.mock("@/services/crypto/ratchet_send_io", async (import_original) => {
+  const original =
+    await import_original<
+      typeof import("@/services/crypto/ratchet_send_io")
+    >();
+
+  return {
+    ...original,
+    seal_lane_with_heal: async (
+      ...args: Parameters<typeof original.seal_lane_with_heal>
+    ) => {
+      if (h.lane_seals_left === 0) return undefined;
+      if (h.lane_seals_left !== null) h.lane_seals_left -= 1;
+
+      return original.seal_lane_with_heal(...args);
+    },
   };
 });
 
@@ -359,6 +393,7 @@ import { issue_post_quantum_grant } from "@/services/crypto/post_quantum_grant";
 import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 import { PostQuantumUnavailableError } from "@/services/send_queue_types";
 import { load_ratchet_state } from "@/services/crypto/ratchet_state_store";
+import { pin_lane_key } from "@/services/crypto/ratchet_lane_sender_pin";
 import { check_and_pin_identity } from "@/services/crypto/ratchet_identity_pin";
 import { merge_ratchet_states } from "@/services/crypto/ratchet_state_merge";
 import { build_dedupe_key } from "@/services/crypto/ratchet_recipient_data";
@@ -599,6 +634,26 @@ async function publish_keys(person: Person, rotate_identity: boolean) {
   };
 }
 
+async function publish_without_post_quantum(person: Person): Promise<void> {
+  const vault = {
+    ...person.vault,
+    ratchet_pq_identity_public: undefined,
+  } as unknown as EncryptedVault;
+  const { signature, account_fields } = await sign_prekey_bundle_upload(
+    vault,
+    PASSPHRASE,
+    vault.ratchet_identity_public!,
+    vault.ratchet_signed_prekey_public!,
+  );
+
+  person.bundle = {
+    ...person.bundle,
+    signed_prekey_signature: signature,
+    pq_kem_public_key: null,
+    ...account_fields,
+  };
+}
+
 async function label(device: Device, from: Person, sent: Sent) {
   const body = await open(device, from, sent.envelope);
   const id = message_id_of(sent.envelope);
@@ -676,6 +731,8 @@ describe("replying inside a received session", () => {
     h.pin_contradicts = false;
     h.bundle_fetches = 0;
     h.bundle_unavailable = false;
+    h.heal_blocked = false;
+    h.lane_seals_left = null;
     localStorage.clear();
     clear_prekey_consumed_memory();
     reload_page();
@@ -769,7 +826,7 @@ describe("replying inside a received session", () => {
   });
 
   it("asks before replying when the peer has no post-quantum key", async () => {
-    writer.bundle = { ...writer.bundle, pq_kem_public_key: null };
+    await publish_without_post_quantum(writer);
     await opened_first();
 
     await expect(
@@ -786,6 +843,28 @@ describe("replying inside a received session", () => {
     );
 
     await deliver(writer_device, replier, reply as Sent, "reply");
+  });
+
+  it("sends nothing when the post-quantum key is removed from a signed bundle", async () => {
+    writer.bundle = { ...writer.bundle, pq_kem_public_key: null };
+    await opened_first();
+
+    const before = await session_of(replier_device, writer);
+
+    for (const grant of [
+      undefined,
+      issue_post_quantum_grant([writer.email], {
+        [writer.email]: writer.vault.ratchet_identity_public!,
+      }),
+    ]) {
+      await expect(
+        queue_send(replier_device, writer, "reply", grant),
+      ).rejects.toThrow();
+    }
+
+    const after = await session_of(replier_device, writer);
+
+    expect(after.send_message_number).toBe(before.send_message_number);
   });
 
   it("starts over when the verified bundle offers a newer handshake", async () => {
@@ -926,8 +1005,91 @@ describe("replying inside a received session", () => {
 
     const seen = await label(new_device(writer), replier, reply);
 
-    console.log("lost session label", in_session(reply), JSON.stringify(seen));
     expect(seen.body).toBe("reply");
+  });
+
+  it("opens both replies when two devices send from the same saved state", async () => {
+    await opened_first();
+
+    const second_device = new_device(replier, copy_store(replier_device.store));
+    const before = new Map(h.server);
+    const one = await send(replier_device, writer, "from one");
+
+    h.server.clear();
+    for (const [key, value] of before) h.server.set(key, value);
+    reload_page();
+
+    const other = await send(second_device, writer, "from the other");
+
+    await deliver(writer_device, replier, one, "from one");
+    await deliver(writer_device, replier, other, "from the other");
+  });
+
+  it.each([
+    ["lost", true],
+    ["kept", false],
+  ])(
+    "starts over with a handshake without a lane and the peer who %s the session opens all four",
+    async (_, lost) => {
+      await opened_first();
+      await on_device(replier_device, () => pin_lane_key(writer.email));
+
+      if (lost) clear_server_states(writer);
+
+      const target = lost ? new_device(writer) : writer_device;
+      const replies: Sent[] = [];
+
+      for (let turn = 1; turn <= 4; turn++) {
+        replies.push(await send(replier_device, writer, `reply ${turn}`));
+      }
+
+      for (const [index, reply] of replies.entries()) {
+        expect(reply.data.ephemeral_key).toBeTruthy();
+        expect(reply.data.recovery).toBeUndefined();
+        await deliver(target, replier, reply, `reply ${index + 1}`);
+      }
+    },
+  );
+
+  it("leaves the received session alone when the sender key cannot seal a lane", async () => {
+    await opened_first();
+
+    const before = await session_of(replier_device, writer);
+
+    h.heal_blocked = true;
+
+    const data = await on_device(replier_device, () =>
+      encrypt_for_ratchet_recipient(
+        replier.email,
+        writer.email,
+        writer.username,
+        "reply",
+        replier.vault,
+        {
+          identity_jwk: "damaged",
+          identity_public: replier.vault.ratchet_identity_public!,
+        },
+      ),
+    );
+
+    expect(data).toBeNull();
+    expect((await session_of(replier_device, writer)).send_message_number).toBe(
+      before.send_message_number,
+    );
+  });
+
+  it("starts over and keeps the old session when the lane cannot be sealed after the reply is encrypted", async () => {
+    const first = await opened_first();
+    const held = await send(writer_device, replier, "held");
+
+    h.lane_seals_left = 1;
+
+    const reply = await send(replier_device, writer, "reply");
+
+    expect(reply.data.ephemeral_key).toBeTruthy();
+    expect(reply.data.header.sb).not.toBe(first.data.header.sb);
+    await deliver(replier_device, writer, held, "held");
+    await deliver(writer_device, replier, reply, "reply");
   });
 
   it("records the labels a normal exchange shows", async () => {
@@ -944,7 +1106,10 @@ describe("replying inside a received session", () => {
 
     const at_replier = await label(replier_device, writer, answer);
 
-    console.log("exchange labels", JSON.stringify({ at_writer, at_replier }));
+    for (const seen of [at_writer, at_replier]) {
+      expect(seen.status).toBe("first_contact");
+      expect(seen.unauthenticated).toBe(false);
+    }
     expect(at_writer.body).toBe("reply");
     expect(at_replier.body).toBe("answer");
   });

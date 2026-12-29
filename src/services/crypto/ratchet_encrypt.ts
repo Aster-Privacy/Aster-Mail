@@ -453,7 +453,36 @@ async function newer_handshake_offer(
   return "none";
 }
 
+async function can_seal_reply_lane(
+  entry: PrekeyBundle,
+  conversation_id: string,
+  sender_identity: SenderIdentity,
+  recipient_email: string,
+): Promise<boolean> {
+  const keys = resolve_recovery_lane_keys(entry, null);
+
+  if (!keys || !can_seal_recovery_lane(keys)) return false;
+
+  const sealed = await seal_lane_with_heal(
+    array_to_base64_bytes(new Uint8Array(32)),
+    conversation_id,
+    sender_identity,
+    recipient_email,
+    keys,
+    {
+      dh_public: sender_identity.identity_public,
+      previous_chain_length: 0,
+      message_number: 0,
+      nonce: "AAAAAAAAAAAAAAAA",
+      sent_at: Date.now(),
+    },
+  );
+
+  return sealed !== undefined;
+}
+
 async function reply_session_route(
+  conversation_id: string,
   ratchet: DoubleRatchet,
   reply: ReplyBinding,
   sender_identity: SenderIdentity,
@@ -507,6 +536,12 @@ async function reply_session_route(
       verification.verdict !== "verified" ||
       (verification.owner_pin !== "ok" && verification.owner_pin !== "first") ||
       !signs_pq ||
+      !(await can_seal_reply_lane(
+        entry,
+        conversation_id,
+        sender_identity,
+        recipient_email,
+      )) ||
       !(await received_session_floor_allows(
         reply.x3dh_version,
         pin_id,
@@ -731,6 +766,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
   required_recipient_identity?: string,
   local_bundle?: PrekeyBundle,
   owner: string | null = null,
+  reuse_reply_session = true,
 ): Promise<RatchetRecipientData | null> {
   const refuse_fallback = () =>
     refuse_classical_fallback(
@@ -775,12 +811,13 @@ async function encrypt_for_ratchet_recipient_unlocked(
     let resolved_bundle: ResolvedDirectoryEntry<PrekeyBundle> | null = null;
 
     const reply =
-      !local_bundle && !ratchet?.get_bootstrap()
+      reuse_reply_session && !local_bundle && !ratchet?.get_bootstrap()
         ? ratchet?.get_reply_binding()
         : null;
     const reply_route =
       ratchet && reply
         ? await reply_session_route(
+            conversation_id,
             ratchet,
             reply,
             sender_identity,
@@ -1133,6 +1170,44 @@ async function encrypt_for_ratchet_recipient_unlocked(
     const { message: encrypted, message_key } =
       await ratchet.encrypt_returning_message_key(body);
 
+    let recovery: RecoveryLaneData | undefined;
+    const seal_lane = async () => {
+      const lane_message_key = array_to_base64_bytes(message_key);
+
+      try {
+        return await seal_lane_with_heal(
+          lane_message_key,
+          conversation_id,
+          sender_identity,
+          recipient_email,
+          recovery_keys,
+          recovery_lane_transcript(encrypted, Date.now()),
+        );
+      } finally {
+        zero_uint8_array(message_key);
+        zero_uint8_array(lane_message_key);
+      }
+    };
+
+    if (reuses_reply) {
+      recovery = await seal_lane().catch(() => undefined);
+
+      if (!recovery) {
+        return encrypt_for_ratchet_recipient_unlocked(
+          conversation_id,
+          recipient_email,
+          recipient_username,
+          body,
+          vault,
+          sender_identity,
+          required_recipient_identity,
+          local_bundle,
+          owner,
+          false,
+        );
+      }
+    }
+
     state_committed = true;
 
     if (stored_ratchet && stored_ratchet !== ratchet) {
@@ -1142,22 +1217,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
     bind_session_owner(ratchet, owner);
     await save_ratchet_state(ratchet, null, owner);
 
-    let recovery: RecoveryLaneData | undefined;
-    const lane_message_key = array_to_base64_bytes(message_key);
-
-    try {
-      recovery = await seal_lane_with_heal(
-        lane_message_key,
-        conversation_id,
-        sender_identity,
-        recipient_email,
-        recovery_keys,
-        recovery_lane_transcript(encrypted, Date.now()),
-      );
-    } finally {
-      zero_uint8_array(message_key);
-      zero_uint8_array(lane_message_key);
-    }
+    if (!reuses_reply) recovery = await seal_lane();
 
     const sync_key_send = await get_sync_encryption_key();
 
