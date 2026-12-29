@@ -22,6 +22,7 @@ const SUPPORT_STORAGE_KEY = "aster_sent_moves_supported";
 
 export interface SentMoveScope {
   moved_from_sent?: boolean;
+  include_thread?: boolean;
 }
 
 interface SentMoveSubject {
@@ -67,6 +68,16 @@ export function set_active_mail_view(view: string): void {
 
 export function get_active_mail_view(): string {
   return active_view;
+}
+
+export function enter_search_view(): () => void {
+  const previous = active_view;
+
+  active_view = "search";
+
+  return () => {
+    if (active_view === "search") active_view = previous;
+  };
 }
 
 export function moves_out_of_sent(view: string = active_view): boolean {
@@ -140,11 +151,21 @@ export async function restore_sent_state<T>(
 ): Promise<T[]> {
   const wanted = new Set(ids);
   const results: T[] = [];
+  const exact = groups.some((group) => group.scope.moved_from_sent === true);
+
+  if (exact) results.push(await add([...ids], {}));
 
   for (const group of groups) {
     const subset = group.ids.filter((id) => wanted.has(id));
 
-    if (subset.length > 0) results.push(await add(subset, group.scope));
+    if (subset.length === 0) continue;
+    if (!exact) {
+      results.push(await add(subset, group.scope));
+    } else if (group.scope.moved_from_sent !== undefined) {
+      results.push(
+        await add(subset, { ...group.scope, include_thread: false }),
+      );
+    }
   }
 
   return results;

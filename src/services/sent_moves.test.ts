@@ -37,6 +37,7 @@ import {
   capture_sent_state,
   note_sent_move,
   reset_sent_moves_for_test,
+  restore_sent_state,
   set_sent_moves_supported,
 } from "@/services/sent_moves";
 
@@ -146,6 +147,25 @@ describe("moving sent mail out of Sent", () => {
       expect(destination_views_for_update({ id: "s1", folders: [] })).toContain(
         "sent",
       );
+    });
+
+    it("never widens the moved flag to the whole conversation on undo", async () => {
+      note_sent_move(["moved"], true);
+
+      const calls: unknown[] = [];
+
+      await restore_sent_state(
+        capture_sent_state(["moved", "older"], "folder-work"),
+        ["moved", "older"],
+        async (ids, restore) => {
+          calls.push([ids, { include_thread: true, ...restore }]);
+        },
+      );
+
+      expect(calls).toEqual([
+        [["moved", "older"], { include_thread: true }],
+        [["moved"], { include_thread: false, moved_from_sent: true }],
+      ]);
     });
 
     it("restores the earlier Sent state on undo", () => {
