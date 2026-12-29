@@ -49,6 +49,7 @@ const POOL_SIZE = Math.min(
 );
 
 const REQUEST_TIMEOUT_MS = 60_000;
+const RECENT_REPLY_MS = 15_000;
 export const IDLE_RELEASE_MS = 60_000;
 
 class worker_decrypt_error extends Error {
@@ -78,16 +79,18 @@ class vault_cleared_error extends Error {
 }
 
 interface pending_request {
+  worker: Worker;
   resolve: (response: pgp_decrypt_worker_response) => void;
   reject: (error: Error) => void;
   timer: ReturnType<typeof setTimeout>;
 }
 
 let workers: Worker[] | null = null;
-let next_worker_index = 0;
 let next_request_id = 0;
 const pending_requests = new Map<number, pending_request>();
 let pool_init_failed = false;
+let pool_can_grow = true;
+const last_reply_at = new WeakMap<Worker, number>();
 let idle_timer: ReturnType<typeof setTimeout> | undefined;
 
 function release_when_idle(): void {
@@ -134,27 +137,23 @@ function reject_all_pending(error: Error): void {
   }
 }
 
+function stop_worker(worker: Worker): void {
+  worker.onmessage = null;
+  worker.onerror = null;
+  worker.onmessageerror = null;
+  worker.terminate();
+}
+
 function terminate_workers(): void {
   const active = workers;
 
   workers = null;
-  next_worker_index = 0;
+  pool_can_grow = true;
   clearTimeout(idle_timer);
 
   if (!active) return;
 
-  for (const worker of active) {
-    worker.onmessage = null;
-    worker.onerror = null;
-    worker.onmessageerror = null;
-    worker.terminate();
-  }
-}
-
-function shutdown_pool(reason: string): void {
-  pool_init_failed = true;
-  terminate_workers();
-  reject_all_pending(new Error(reason));
+  active.forEach(stop_worker);
 }
 
 export function reset_pgp_decrypt_pool(): void {
@@ -170,7 +169,10 @@ function arm_vault_reset(): void {
   vault_reset_armed = true;
 }
 
-function handle_worker_failure(event: Event | ErrorEvent | MessageEvent): void {
+function handle_worker_failure(
+  worker: Worker,
+  event: Event | ErrorEvent | MessageEvent,
+): void {
   const message =
     "message" in event && typeof event.message === "string"
       ? event.message
@@ -182,7 +184,9 @@ function handle_worker_failure(event: Event | ErrorEvent | MessageEvent): void {
     error_code: "decrypt_worker_failed",
     severity: "warn",
   });
-  shutdown_pool(message);
+  retire_worker(worker, message);
+  if (workers?.length) pool_can_grow = false;
+  else pool_init_failed = true;
 }
 
 function fail_request(id: number, reason: string): void {
@@ -196,9 +200,75 @@ function fail_request(id: number, reason: string): void {
   pending.reject(new Error(reason));
 }
 
-function get_pool(): Worker[] | null {
+function retire_worker(worker: Worker, reason: string): void {
+  workers = workers?.filter((other) => other !== worker) ?? null;
+  stop_worker(worker);
+
+  for (const [id, pending] of Array.from(pending_requests)) {
+    if (pending.worker === worker) fail_request(id, reason);
+  }
+}
+
+function expire_request(id: number, worker: Worker): void {
+  const reason = "pgp decrypt worker timed out";
+  const replied_at = last_reply_at.get(worker) ?? -Infinity;
+
+  if (performance.now() - replied_at < RECENT_REPLY_MS) {
+    fail_request(id, reason);
+  } else {
+    retire_worker(worker, reason);
+  }
+}
+
+function start_worker(): Worker {
+  const worker = new Worker(
+    new URL("./pgp_decrypt_worker.ts", import.meta.url),
+    { type: "module" },
+  );
+
+  worker.onmessage = (event) => {
+    last_reply_at.set(worker, performance.now());
+    handle_worker_message(event);
+  };
+  worker.onerror = (event) => handle_worker_failure(worker, event);
+  worker.onmessageerror = (event) => handle_worker_failure(worker, event);
+
+  return worker;
+}
+
+function queued_on(worker: Worker): number {
+  let count = 0;
+
+  for (const pending of pending_requests.values()) {
+    if (pending.worker === worker) count++;
+  }
+
+  return count;
+}
+
+function pick_worker(): Worker | null {
   if (pool_init_failed) return null;
-  if (workers) return workers;
+
+  let least_busy: Worker | null = null;
+  let least_queued = Infinity;
+
+  for (const worker of workers ?? []) {
+    const queued = queued_on(worker);
+
+    if (queued < least_queued) {
+      least_busy = worker;
+      least_queued = queued;
+    }
+  }
+
+  const running = workers?.length ?? 0;
+
+  if (
+    least_busy &&
+    (least_queued === 0 || running >= POOL_SIZE || !pool_can_grow)
+  ) {
+    return least_busy;
+  }
 
   if (typeof Worker === "undefined") {
     pool_init_failed = true;
@@ -208,25 +278,16 @@ function get_pool(): Worker[] | null {
 
   try {
     arm_vault_reset();
-    workers = Array.from({ length: POOL_SIZE }, () => {
-      const worker = new Worker(
-        new URL("./pgp_decrypt_worker.ts", import.meta.url),
-        { type: "module" },
-      );
+    const worker = start_worker();
 
-      worker.onmessage = handle_worker_message;
-      worker.onerror = handle_worker_failure;
-      worker.onmessageerror = handle_worker_failure;
+    workers = [...(workers ?? []), worker];
 
-      return worker;
-    });
-
-    return workers;
+    return worker;
   } catch {
-    pool_init_failed = true;
-    workers = null;
+    if (least_busy) pool_can_grow = false;
+    else pool_init_failed = true;
 
-    return null;
+    return least_busy;
   }
 }
 
@@ -237,7 +298,7 @@ export async function decrypt_pgp_message_parallel(
 ): Promise<string> {
   if (is_external_pgp_key_loading()) await settle_external_pgp_key_load();
 
-  const pool = get_pool();
+  const worker = pick_worker();
   const run_in_thread = () =>
     decrypt_message_with_any_key(
       ciphertext,
@@ -246,13 +307,11 @@ export async function decrypt_pgp_message_parallel(
       get_external_decryption_keys(),
     );
 
-  if (!pool || pool.length === 0) {
-    return run_in_thread();
-  }
+  if (!worker) return run_in_thread();
 
   const unlocked_armored_keys = get_external_unlocked_armored_keys();
 
-  return send_request(pick_worker(pool), (id) => ({
+  return send_request(worker, (id) => ({
     id,
     ciphertext,
     secret_keys,
@@ -268,14 +327,6 @@ export async function decrypt_pgp_message_parallel(
     });
 }
 
-function pick_worker(pool: Worker[]): Worker {
-  const worker = pool[next_worker_index % pool.length];
-
-  next_worker_index++;
-
-  return worker;
-}
-
 function send_request(
   worker: Worker,
   build: (id: number) => pgp_decrypt_worker_request,
@@ -284,11 +335,11 @@ function send_request(
 
   return new Promise<pgp_decrypt_worker_response>((resolve, reject) => {
     const timer = setTimeout(
-      () => fail_request(id, "pgp decrypt worker timed out"),
+      () => expire_request(id, worker),
       REQUEST_TIMEOUT_MS,
     );
 
-    pending_requests.set(id, { resolve, reject, timer });
+    pending_requests.set(id, { worker, resolve, reject, timer });
     clearTimeout(idle_timer);
 
     try {
@@ -350,14 +401,13 @@ export async function decrypt_pgp_verifiable_parallel(
     return in_thread;
   };
 
-  const pool = get_pool();
+  const worker = pick_worker();
 
-  if (!pool || pool.length === 0) return with_release(await run_in_thread());
+  if (!worker) return with_release(await run_in_thread());
 
   const unlocked_armored_keys = use_external_keys
     ? get_external_unlocked_armored_keys()
     : [];
-  const worker = pick_worker(pool);
 
   let response: pgp_decrypt_worker_response;
 
