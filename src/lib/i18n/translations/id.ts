@@ -3372,6 +3372,9 @@ const settings_id_additional = {
   address_change_password_body: "Untuk melanjutkan, masukkan kata sandi Anda.",
   address_change_code_resent: "Kode baru telah dikirim.",
   address_change_code_title: "Masukkan kode konfirmasi",
+  address_change_code_inbox_tab:
+    "Buka kotak masuk akan membukanya di tab baru dan jendela ini tetap terbuka.",
+  address_change_resume: "Selesaikan penggantian alamat Anda",
   address_change_code_body:
     "Periksa {{email}} untuk mendapatkan kode 6 digit. Kode akan kedaluwarsa dalam 15 menit.",
   address_change_code_label: "Kode konfirmasi",
@@ -3432,6 +3435,9 @@ const settings_id_additional = {
     "Domain ini milik anggota lain dalam paket keluarga Anda. Hanya pemilik yang dapat mengubah pengaturannya.",
   domain_shared_label: "Dibagikan",
   alias_reserved: "Dicadangkan",
+  alias_original_label: "Alamat asli",
+  alias_original_hint:
+    "Alamat ini tidak dihitung dalam batas alias Anda dan tetap aktif agar Anda terus menerima email.",
   alias_grace_upgrade_hint:
     "Tingkatkan paket untuk mempertahankan alias ini tetap aktif",
   alias_reserved_upgrade_hint:
@@ -11381,6 +11387,7 @@ export const id: Translations = {
       "font switcher, typeface, font family, starplan",
       "pilih font, jenis huruf, keluarga font, tipe huruf",
     ),
+    writing_font_title: "font editor, menulis, compose font",
     email_font_choice_title: with_id_keywords(
       "monospace, mono, message font, reading font, email typeface, courier",
       "monospace, font monospasi, font pesan, font baca, jenis huruf email",
@@ -13441,6 +13448,9 @@ export const id: Translations = {
     font_choice_description: "Pilih font yang digunakan di seluruh aplikasi",
     font_option_default: "Default Aster",
     font_option_system: "Antarmuka sistem",
+    writing_font_title: "Font penulisan",
+    writing_font_description:
+      "Font yang Anda lihat saat menulis email. Tampilan bagi penerima tidak berubah.",
     email_font_choice_title: "Font email",
     email_font_choice_description: "Font yang digunakan saat membaca email",
     email_font_option_match_app: "Samakan dengan font aplikasi",

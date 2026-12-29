@@ -4083,6 +4083,9 @@ export const zh_CN = {
     font_choice_description: "选择整个应用使用的字体",
     font_option_default: "Aster 默认字体",
     font_option_system: "系统界面字体",
+    writing_font_title: "撰写字体",
+    writing_font_description:
+      "撰写邮件时看到的字体，不会改变收件人看到的内容。",
     email_font_choice_title: "邮件字体",
     email_font_choice_description: "阅读邮件时使用的字体",
     email_font_option_match_app: "与应用一致",
@@ -5310,6 +5313,9 @@ export const zh_CN = {
     address_change_password_body: "若要继续，请输入密码。",
     address_change_code_resent: "已发送新的验证码。",
     address_change_code_title: "输入确认码",
+    address_change_code_inbox_tab:
+      "“前往收件箱”会在新标签页中打开，此窗口保持打开。",
+    address_change_resume: "完成地址更改",
     address_change_code_body:
       "请在 {{email}} 中查看 6 位数确认码。它将在 15 分钟后失效。",
     address_change_code_label: "确认码",
@@ -5357,6 +5363,8 @@ export const zh_CN = {
       "该域名属于您家庭方案中的其他成员。只有所有者可以更改其设置。",
     domain_shared_label: "已共享",
     alias_reserved: "已保留",
+    alias_original_label: "原始地址",
+    alias_original_hint: "它不计入别名数量上限，并保持启用，让您继续收到邮件。",
     alias_grace_upgrade_hint: "升级以保持此别名活跃",
     alias_reserved_upgrade_hint: "升级以重新激活此别名",
     invalid_address: "请输入有效的电子邮件地址。",
@@ -13386,6 +13394,7 @@ export const zh_CN = {
     custom_theme_title:
       "自定义主题, 自定义颜色, 调色板, 种子颜色, 高级主题, starplan",
     font_choice_title: "字体, 切换字体, 字型, 字体系列, starplan",
+    writing_font_title: "撰写字体, 编辑器字体",
     email_font_choice_title: "邮件字体, 等宽字体, 阅读字体, 正文字体, courier",
     density: "密度, 布局密度, 紧凑, 舒适, 宽松",
     settings_search_language: "语言, 区域, 地区, 语言设置",

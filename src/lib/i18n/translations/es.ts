@@ -4546,6 +4546,9 @@ export const es = {
     font_choice_description: "Elige la fuente usada en toda la app",
     font_option_default: "Predeterminada de Aster",
     font_option_system: "Fuente del sistema",
+    writing_font_title: "Fuente de escritura",
+    writing_font_description:
+      "Fuente que ves al escribir un correo. No cambia lo que ven los destinatarios.",
     email_font_choice_title: "Fuente de los correos",
     email_font_choice_description: "Fuente usada al leer correos",
     email_font_option_match_app: "Igual que la app",
@@ -5935,6 +5938,9 @@ export const es = {
     address_change_password_body: "Para continuar, introduce tu contraseña.",
     address_change_code_resent: "Código nuevo enviado.",
     address_change_code_title: "Introduce tu código de confirmación",
+    address_change_code_inbox_tab:
+      "Ir a la bandeja de entrada la abre en una pestaña nueva y mantiene esta ventana abierta.",
+    address_change_resume: "Termina de cambiar tu dirección",
     address_change_code_body:
       "Busca un código de 6 dígitos en {{email}}. Caduca en 15 minutos.",
     address_change_code_label: "Código de confirmación",
@@ -5996,6 +6002,9 @@ export const es = {
       "Este dominio pertenece a otro miembro de tu plan Familiar. Solo el propietario puede cambiar su configuración.",
     domain_shared_label: "Compartido",
     alias_reserved: "Reservado",
+    alias_original_label: "Dirección original",
+    alias_original_hint:
+      "No cuenta para tu límite de alias y permanece activa para que sigas recibiendo correo.",
     alias_grace_upgrade_hint: "Mejora tu plan para mantener este alias activo",
     alias_reserved_upgrade_hint: "Mejora tu plan para reactivar este alias",
     invalid_address: "Introduce una dirección de correo válida.",
@@ -15141,6 +15150,7 @@ export const es = {
       "Tema personalizado, color personalizado, paleta, color base, paleta personalizada, Starplan, tema premium",
     font_choice_title:
       "Fuente, tipo de letra, cambiar fuente, familia tipográfica, tipografía, Starplan",
+    writing_font_title: "fuente del editor, redactar",
     email_font_choice_title:
       "Fuente del correo, monoespaciada, mono, fuente del mensaje, fuente de lectura, Courier",
     density: "Densidad, densidad del diseño, compacto, cómodo, espaciado",

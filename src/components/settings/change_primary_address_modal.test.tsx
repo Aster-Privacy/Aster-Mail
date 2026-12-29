@@ -99,8 +99,20 @@ vi.mock("@/contexts/auth_context", () => ({
 }));
 
 vi.mock("@/components/ui/modal", () => ({
-  Modal: ({ is_open, children }: { is_open: boolean; children?: unknown }) =>
-    is_open ? <div data-testid="modal">{children as never}</div> : null,
+  Modal: ({
+    is_open,
+    children,
+    close_on_overlay,
+  }: {
+    is_open: boolean;
+    children?: unknown;
+    close_on_overlay?: boolean;
+  }) =>
+    is_open ? (
+      <div data-overlay={String(close_on_overlay)} data-testid="modal">
+        {children as never}
+      </div>
+    ) : null,
   ModalHeader: ({ children }: { children?: unknown }) => (
     <div>{children as never}</div>
   ),
@@ -1194,6 +1206,22 @@ describe("ChangePrimaryAddressModal", () => {
       await remount();
 
       expect(code_input()).toBeNull();
+    });
+
+    it("stays open on an outside tap while the code is awaited", async () => {
+      start_with_live_code();
+      await render_with(true, eligibility_fixture, vi.fn());
+      const modal = () =>
+        container.querySelector('[data-testid="modal"]') as HTMLElement;
+
+      expect(modal().dataset.overlay).toBe("true");
+      await go_to_code();
+      await render_with(true, eligibility_fixture, vi.fn());
+
+      expect(modal().dataset.overlay).toBe("false");
+      expect(container.textContent).toContain(
+        "settings.address_change_code_inbox_tab",
+      );
     });
 
     it("opens the inbox in a new tab and keeps the code step open", async () => {

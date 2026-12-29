@@ -4099,6 +4099,9 @@ export const zh_TW = {
     font_choice_description: "選擇整個應用程式使用的字型",
     font_option_default: "Aster 預設字型",
     font_option_system: "系統介面字型",
+    writing_font_title: "撰寫字型",
+    writing_font_description:
+      "撰寫郵件時看到的字型，不會改變收件人看到的內容。",
     email_font_choice_title: "郵件字型",
     email_font_choice_description: "閱讀郵件時使用的字型",
     email_font_option_match_app: "與應用程式一致",
@@ -5324,6 +5327,9 @@ export const zh_TW = {
     address_change_password_body: "若要繼續，請輸入密碼。",
     address_change_code_resent: "已傳送新的驗證碼。",
     address_change_code_title: "輸入確認碼",
+    address_change_code_inbox_tab:
+      "「前往收件匣」會在新分頁中開啟，此視窗保持開啟。",
+    address_change_resume: "完成地址變更",
     address_change_code_body:
       "請在 {{email}} 中檢視 6 位數確認碼。它將在 15 分鐘後失效。",
     address_change_code_label: "確認碼",
@@ -5372,6 +5378,8 @@ export const zh_TW = {
       "該網域屬於您家庭方案中的其他成員。只有所有者可以更改其設定。",
     domain_shared_label: "已共享",
     alias_reserved: "已保留",
+    alias_original_label: "原始地址",
+    alias_original_hint: "它不計入別名數量上限，並保持啟用，讓您繼續收到郵件。",
     alias_grace_upgrade_hint: "升級以保持此別名可用",
     alias_reserved_upgrade_hint: "升級以重新啟用此別名",
     invalid_address: "請輸入有效的電子郵件地址。",
@@ -13437,6 +13445,7 @@ export const zh_TW = {
     custom_theme_title:
       "自訂主題, 自訂顏色, 調色盤, 種子顏色, 進階主題, starplan",
     font_choice_title: "字型, 切換字型, 字型, 字型系列, starplan",
+    writing_font_title: "撰寫字型, 編輯器字型",
     email_font_choice_title: "郵件字型, 等寬字型, 閱讀字型, 內文字型, courier",
     density: "密度, 佈局密度, 緊湊, 舒適, 寬鬆",
     settings_search_language: "語言, 區域, 地區, 語言設定",

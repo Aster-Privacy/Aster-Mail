@@ -70,7 +70,9 @@ const UNSUPPORTED_RESULT: TranslateBodyResult = {
   unsupported: true,
 };
 
-const MAX_TRANSLATION_CHARS = 24000;
+const MAX_TRANSLATION_CHARS = 100000;
+const MAX_BATCH_CHARS = 4000;
+const MAX_FAILURES_IN_A_ROW = 3;
 
 function translatable_prefix(originals: string[]): number {
   let used = 0;
@@ -155,6 +157,43 @@ function unmasked_acceptable(
   );
 }
 
+async function translate_batch(
+  engine: TranslationEngine,
+  batch: string[],
+  from: LanguageCode,
+  to: LanguageCode,
+  signal: AbortSignal,
+): Promise<string[] | null> {
+  try {
+    const translated = await engine.translate(batch, from, to, signal);
+
+    return translated.length === batch.length ? translated : null;
+  } catch {
+    return null;
+  }
+}
+
+function batch_segments(segments: string[]): string[][] {
+  const batches: string[][] = [];
+  let current: string[] = [];
+  let used = 0;
+
+  for (const segment of segments) {
+    if (current.length > 0 && used + segment.length > MAX_BATCH_CHARS) {
+      batches.push(current);
+      current = [];
+      used = 0;
+    }
+
+    current.push(segment);
+    used += segment.length;
+  }
+
+  if (current.length > 0) batches.push(current);
+
+  return batches;
+}
+
 async function translate_segments(
   engine: TranslationEngine,
   segments: string[],
@@ -164,16 +203,45 @@ async function translate_segments(
 ): Promise<string[] | null> {
   if (segments.length === 0) return [];
 
-  try {
-    const translated = await engine.translate(segments, from, to, signal);
+  const output: string[] = [];
+  let succeeded = 0;
+  let failed_in_a_row = 0;
 
-    if (translated.length !== segments.length) return null;
+  for (const batch of batch_segments(segments)) {
+    if (signal.aborted) return null;
 
-    return translated;
-  } catch {
-    return null;
+    const translated = await translate_batch(engine, batch, from, to, signal);
+
+    if (translated) {
+      output.push(...translated);
+      succeeded += 1;
+      failed_in_a_row = 0;
+      continue;
+    }
+
+    for (const segment of batch) {
+      if (signal.aborted) return null;
+
+      const single =
+        failed_in_a_row < MAX_FAILURES_IN_A_ROW
+          ? await translate_batch(engine, [segment], from, to, signal)
+          : null;
+
+      output.push(single ? single[0] : segment);
+
+      if (single) {
+        succeeded += 1;
+        failed_in_a_row = 0;
+      } else {
+        failed_in_a_row += 1;
+      }
+    }
   }
+
+  return succeeded > 0 ? output : null;
 }
+
+const SURROUNDING_SPACE = /^(\s*)([\s\S]*?)(\s*)$/;
 
 async function translate_texts(
   engine: TranslationEngine,
@@ -185,9 +253,10 @@ async function translate_texts(
   const segmented = segment_nodes(texts, from);
   const flat = flatten_segments(segmented).map((segment) => segment.text);
   const kept = kept_segments(flat, from);
+  const parts = flat.map((text) => SURROUNDING_SPACE.exec(text)!);
   const translated = await translate_segments(
     engine,
-    flat.filter((_, index) => !kept[index]),
+    parts.filter((_, index) => !kept[index]).map((part) => part[2]),
     from,
     to,
     signal,
@@ -199,7 +268,11 @@ async function translate_texts(
 
   return regroup_segments(
     segmented,
-    flat.map((text, index) => (kept[index] ? text : translated[cursor++])),
+    flat.map((text, index) =>
+      kept[index]
+        ? text
+        : `${parts[index][1]}${translated[cursor++].trim()}${parts[index][3]}`,
+    ),
   );
 }
 

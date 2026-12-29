@@ -237,8 +237,17 @@ export function segment_sentences(
 
   const parts: string[] = [];
 
+  let leading = "";
+
   for (const entry of segmenter.segment(text)) {
-    if (entry.segment.trim()) parts.push(entry.segment);
+    if (entry.segment.trim()) {
+      parts.push(leading + entry.segment);
+      leading = "";
+    } else if (parts.length > 0) {
+      parts[parts.length - 1] += entry.segment;
+    } else {
+      leading += entry.segment;
+    }
   }
 
   return parts.length > 0 ? parts : [text];

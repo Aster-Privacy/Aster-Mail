@@ -75,6 +75,37 @@ describe("csrf cookie resync", () => {
     api_client.set_authenticated(false);
   });
 
+  it("keeps a stored token that no cookie can replace", async () => {
+    const sent_tokens: string[] = [];
+    const recover = vi
+      .spyOn(api_client, "recover_session")
+      .mockImplementation(async () => true);
+
+    set_csrf_token("session-a:1000.stored");
+
+    vi.mocked(routed_fetch).mockImplementation(async (_url, init) => {
+      sent_tokens.push(
+        (init?.headers as Record<string, string>)["X-CSRF-Token"],
+      );
+
+      return sent_tokens.length === 1
+        ? csrf_invalid()
+        : json_response(200, { ok: true });
+    });
+
+    try {
+      const result = await api_client.post<{ ok: boolean }>("/contacts/v1", {});
+
+      expect(result.data).toEqual({ ok: true });
+      expect(sent_tokens).toEqual([
+        "session-a:1000.stored",
+        "session-a:1000.stored",
+      ]);
+    } finally {
+      recover.mockRestore();
+    }
+  });
+
   it("retries with the current cookie before refreshing the session", async () => {
     const sent_tokens: string[] = [];
 

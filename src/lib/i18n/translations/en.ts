@@ -2906,6 +2906,9 @@ export const en: Translations = {
     font_choice_description: "Choose the font used across the app",
     font_option_default: "Aster default",
     font_option_system: "System UI",
+    writing_font_title: "Writing font",
+    writing_font_description:
+      "Font you see while writing an email. It does not change what recipients see.",
     email_font_choice_title: "Email font",
     email_font_choice_description: "Font used when reading emails",
     email_font_option_match_app: "Match app font",
@@ -7018,6 +7021,9 @@ export const en: Translations = {
     address_change_password_body: "To continue, enter your password.",
     address_change_code_resent: "New code sent.",
     address_change_code_title: "Enter your confirmation code",
+    address_change_code_inbox_tab:
+      "Go to inbox opens it in a new tab and keeps this window open.",
+    address_change_resume: "Finish changing your address",
     address_change_code_body:
       "Check {{email}} for a 6-digit code. It expires in 15 minutes.",
     address_change_code_label: "Confirmation code",
@@ -7078,6 +7084,9 @@ export const en: Translations = {
       "This domain belongs to another member of your family plan. Only the owner can change its settings.",
     domain_shared_label: "Shared",
     alias_reserved: "Reserved",
+    alias_original_label: "Original address",
+    alias_original_hint:
+      "It doesn't count toward your alias limit, and it stays on so you keep receiving mail.",
     alias_grace_upgrade_hint: "Upgrade to keep this alias active",
     alias_reserved_upgrade_hint: "Upgrade to reactivate this alias",
     create_alias_display_name_label: "Display name (optional)",
@@ -14665,6 +14674,7 @@ export const en: Translations = {
     custom_theme_title:
       "custom color, palette, seed color, custom palette, starplan, premium theme",
     font_choice_title: "font switcher, typeface, font family, starplan",
+    writing_font_title: "compose font, typing font, editor font",
     email_font_choice_title:
       "monospace, mono, message font, reading font, email typeface, courier",
     density: "layout density, compact, comfortable, cozy",

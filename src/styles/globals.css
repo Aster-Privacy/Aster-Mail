@@ -2404,6 +2404,10 @@ button.press_scale:active {
   display: none;
 }
 
+[data-compose-editor] {
+  font-family: var(--writing-font, inherit);
+}
+
 [contenteditable="true"],
 [contenteditable="true"]
   :where(div, p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, td, th):not(

@@ -220,6 +220,10 @@ export function AppearanceSection() {
     update_preference("font_choice", value, true);
   };
 
+  const handle_writing_font_change = (value: string) => {
+    update_preference("writing_font_choice", value, true);
+  };
+
   const handle_email_font_change = (value: string) => {
     update_preference("email_font_choice", value, true);
   };
@@ -542,6 +546,34 @@ export function AppearanceSection() {
             <Select
               value={preferences.email_font_choice ?? EMAIL_FONT_MATCH_APP_ID}
               onValueChange={handle_email_font_change}
+            >
+              <SelectTrigger className="w-[200px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={EMAIL_FONT_MATCH_APP_ID}>
+                  {t("settings.email_font_option_match_app")}
+                </SelectItem>
+                {FONT_OPTIONS.map((font) => (
+                  <SelectItem key={font.id} value={font.id}>
+                    {font.id === "default"
+                      ? t("settings.font_option_default")
+                      : font.id === "system"
+                        ? t("settings.font_option_system")
+                        : font.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </SettingRow>
+
+          <SettingRow
+            description={t("settings.writing_font_description")}
+            label={t("settings.writing_font_title")}
+          >
+            <Select
+              value={preferences.writing_font_choice ?? EMAIL_FONT_MATCH_APP_ID}
+              onValueChange={handle_writing_font_change}
             >
               <SelectTrigger className="w-[200px]">
                 <SelectValue />

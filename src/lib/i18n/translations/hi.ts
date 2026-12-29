@@ -2929,6 +2929,9 @@ export const hi = {
     font_choice_description: "पूरे ऐप में इस्तेमाल होने वाला फ़ॉन्ट चुनें",
     font_option_default: "Aster डिफ़ॉल्ट",
     font_option_system: "System UI",
+    writing_font_title: "लिखने का फ़ॉन्ट",
+    writing_font_description:
+      "ईमेल लिखते समय दिखने वाला फ़ॉन्ट। इससे पाने वाले को दिखने वाली चीज़ नहीं बदलती।",
     email_font_choice_title: "ईमेल फ़ॉन्ट",
     email_font_choice_description: "ईमेल पढ़ते समय इस्तेमाल होने वाला फ़ॉन्ट",
     email_font_option_match_app: "ऐप के फ़ॉन्ट जैसा रखें",
@@ -6918,6 +6921,9 @@ export const hi = {
     address_change_password_body: "जारी रखने के लिए, अपना पासवर्ड डालें।",
     address_change_code_resent: "नया कोड भेज दिया गया।",
     address_change_code_title: "अपना पुष्टिकरण कोड डालें",
+    address_change_code_inbox_tab:
+      "इनबॉक्स पर जाने से वह नए टैब में खुलता है और यह विंडो खुली रहती है।",
+    address_change_resume: "अपना पता बदलना पूरा करें",
     address_change_code_body:
       "{{email}} में 6 अंकों का कोड देखें। यह 15 मिनट में समाप्त हो जाता है।",
     address_change_code_label: "पुष्टिकरण कोड",
@@ -6972,6 +6978,9 @@ export const hi = {
       "यह डोमेन आपके फ़ैमिली प्लान के किसी अन्य सदस्य का है। केवल मालिक ही इसकी सेटिंग बदल सकता है।",
     domain_shared_label: "साझा किया गया",
     alias_reserved: "आरक्षित",
+    alias_original_label: "मूल पता",
+    alias_original_hint:
+      "यह आपकी उपनाम सीमा में नहीं गिना जाता और चालू रहता है, ताकि आपको ईमेल मिलती रहे।",
     alias_grace_upgrade_hint: "यह एलियास चालू रखने के लिए प्लान बढ़ाएं",
     alias_reserved_upgrade_hint: "यह एलियास दोबारा चालू करने के लिए प्लान बढ़ाएं",
     create_alias_display_name_label: "दिखने वाला नाम (वैकल्पिक)",
@@ -14337,6 +14346,7 @@ export const hi = {
       "थीम रंग, बैंगनी, हरा, गुलाबी, नारंगी, नीला, काला, गहरा, एक्सेंट रंग",
     custom_theme_title: "कस्टम थीम, कस्टम रंग, रंग पैलेट, प्रीमियम थीम, starplan",
     font_choice_title: "फ़ॉन्ट, फ़ॉन्ट बदलें, टाइपफ़ेस, फ़ॉन्ट परिवार",
+    writing_font_title: "लिखने का फ़ॉन्ट, एडिटर",
     email_font_choice_title: "ईमेल फ़ॉन्ट, मोनोस्पेस, संदेश का फ़ॉन्ट, पढ़ने का फ़ॉन्ट",
     density: "घनत्व, लेआउट घनत्व, कॉम्पैक्ट, आरामदायक",
     settings_search_language: "भाषा, लोकेल, क्षेत्र",

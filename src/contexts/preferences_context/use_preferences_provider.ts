@@ -74,6 +74,7 @@ import {
 import { take_onboarding_preferences } from "@/lib/onboarding_preferences";
 import { stop_version_check } from "@/lib/version_check";
 import { get_font_stack } from "@/lib/font_options";
+import { apply_writing_font } from "@/lib/writing_font";
 import {
   get_primary_font_family,
   is_font_family_loaded,
@@ -649,6 +650,13 @@ export function use_preferences_provider() {
       get_font_stack(preferences.font_choice),
     );
   }, [preferences.font_choice]);
+
+  useEffect(() => {
+    apply_writing_font(
+      document.documentElement,
+      preferences.writing_font_choice,
+    );
+  }, [preferences.writing_font_choice]);
 
   useEffect(() => {
     document.documentElement.classList.toggle(

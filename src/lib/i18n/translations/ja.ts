@@ -4473,6 +4473,9 @@ export const ja = {
     font_choice_description: "アプリ全体で使用するフォントを選択してください",
     font_option_default: "Asterデフォルト",
     font_option_system: "システムUI",
+    writing_font_title: "作成時のフォント",
+    writing_font_description:
+      "メールを作成するときに表示されるフォントです。受信者の表示は変わりません。",
     email_font_choice_title: "メールのフォント",
     email_font_choice_description: "メールの表示に使うフォント",
     email_font_option_match_app: "アプリと同じ",
@@ -5828,6 +5831,9 @@ export const ja = {
     address_change_password_body: "続けるには、パスワードを入力してください。",
     address_change_code_resent: "新しいコードを送信しました。",
     address_change_code_title: "確認コードを入力",
+    address_change_code_inbox_tab:
+      "受信トレイは新しいタブで開き、このウィンドウは開いたままになります。",
+    address_change_resume: "アドレスの変更を完了する",
     address_change_code_body:
       "{{email}} に届いた 6 桁のコードを確認してください。15 分で期限が切れます。",
     address_change_code_label: "確認コード",
@@ -5887,6 +5893,9 @@ export const ja = {
       "このドメインはファミリープランの他のメンバーのものです。設定を変更できるのは所有者だけです。",
     domain_shared_label: "共有",
     alias_reserved: "予約済み",
+    alias_original_label: "元のアドレス",
+    alias_original_hint:
+      "エイリアスの上限には含まれません。引き続きメールを受信できるように、常に有効です。",
     alias_grace_upgrade_hint:
       "このエイリアスを維持するにはアップグレードしてください",
     alias_reserved_upgrade_hint:
@@ -14848,6 +14857,7 @@ export const ja = {
       "カスタムテーマ, カスタムカラー, パレット, ベースカラー, プレミアムテーマ, starplan",
     font_choice_title:
       "フォント, フォント切り替え, 書体, フォントファミリー, starplan",
+    writing_font_title: "作成フォント, 入力フォント",
     email_font_choice_title:
       "メールのフォント, 等幅フォント, 本文フォント, 閲覧用フォント, courier",
     density: "表示密度, レイアウト密度, コンパクト, 標準, ゆったり",

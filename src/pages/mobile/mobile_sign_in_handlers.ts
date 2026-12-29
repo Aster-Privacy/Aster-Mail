@@ -21,6 +21,7 @@
 
 import type { use_mobile_sign_in } from "./use_mobile_sign_in";
 
+import { initial_second_factor } from "@/lib/initial_second_factor";
 import {
   hash_email,
   decrypt_vault,
@@ -408,17 +409,9 @@ export function build_mobile_sign_in_handlers(
         const methods = response.data.available_methods || ["totp"];
 
         set_available_2fa_methods(methods);
-        if (methods.length === 1) {
-          set_active_2fa_method(
-            methods[0] === "webauthn" && is_webauthn_supported()
-              ? "webauthn"
-              : "totp",
-          );
-        } else if (methods.includes("webauthn") && is_webauthn_supported()) {
-          set_active_2fa_method("webauthn");
-        } else {
-          set_active_2fa_method("totp");
-        }
+        set_active_2fa_method(
+          initial_second_factor(methods, is_webauthn_supported()),
+        );
         if (signed_in_password !== password) set_password(signed_in_password);
         set_totp_required(true);
         set_is_loading(false);

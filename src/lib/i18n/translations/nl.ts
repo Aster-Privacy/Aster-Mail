@@ -4522,6 +4522,9 @@ export const nl = {
       "Kies het lettertype dat in de hele app wordt gebruikt",
     font_option_default: "Aster-standaard",
     font_option_system: "Systeeminterface",
+    writing_font_title: "Schrijflettertype",
+    writing_font_description:
+      "Lettertype dat je ziet tijdens het schrijven. Het verandert niet wat ontvangers zien.",
     email_font_choice_title: "Lettertype voor e-mails",
     email_font_choice_description: "Lettertype voor het lezen van e-mails",
     email_font_option_match_app: "Zelfde als app",
@@ -5808,6 +5811,9 @@ export const nl = {
     address_change_password_body: "Voer je wachtwoord in om door te gaan.",
     address_change_code_resent: "Nieuwe code verzonden.",
     address_change_code_title: "Voer je bevestigingscode in",
+    address_change_code_inbox_tab:
+      "Ga naar inbox opent je inbox in een nieuw tabblad en houdt dit venster open.",
+    address_change_resume: "Adreswijziging afronden",
     address_change_code_body:
       "Zoek in {{email}} naar een code van 6 cijfers. Die verloopt over 15 minuten.",
     address_change_code_label: "Bevestigingscode",
@@ -5868,6 +5874,9 @@ export const nl = {
       "Dit domein hoort bij een ander lid van je Familie-abonnement. Alleen de eigenaar kan de instellingen wijzigen.",
     domain_shared_label: "Gedeeld",
     alias_reserved: "Gereserveerd",
+    alias_original_label: "Oorspronkelijk adres",
+    alias_original_hint:
+      "Het telt niet mee voor je aliaslimiet en blijft aan, zodat je e-mail blijft ontvangen.",
     alias_grace_upgrade_hint: "Upgrade om deze alias actief te houden",
     alias_reserved_upgrade_hint: "Upgrade om deze alias te heractiveren",
     invalid_address: "Voer een geldig e-mailadres in.",
@@ -15113,6 +15122,7 @@ export const nl = {
       "eigen kleur, kleurenpalet, basiskleur, eigen palet, starplan, premium thema",
     font_choice_title:
       "lettertype wisselen, lettertype, letterfamilie, starplan",
+    writing_font_title: "lettertype editor, opstellen",
     email_font_choice_title:
       "monospace, mono, berichtlettertype, leeslettertype, lettertype e-mail, courier",
     density: "weergavedichtheid, compact, comfortabel, ruim",

@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { OptionSelect } from "@/components/ui/option_select";
+import { count_toward_alias_limit } from "@/lib/alias_limit_count";
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ChevronRightIcon, ChevronDownIcon } from "@heroicons/react/16/solid";
@@ -365,7 +366,8 @@ export function AliasesSection({
     [expanded_domain, domain_dns_records, t],
   );
 
-  const total_count = hook.alias_counts?.count ?? hook.aliases.length;
+  const total_count =
+    hook.alias_counts?.count ?? count_toward_alias_limit(hook.aliases);
   const max_count = hook.alias_counts?.max ?? hook.max_aliases;
 
   const close_purchase = () => {
@@ -645,6 +647,14 @@ export function AliasesSection({
                     />
                   </>
                 )}
+                {alias.is_retained_primary && (
+                  <p className="mt-1 text-[12px] text-[var(--mobile-text-muted)]">
+                    <span className="font-semibold">
+                      {t("settings.alias_original_label")}
+                    </span>{" "}
+                    {t("settings.alias_original_hint")}
+                  </p>
+                )}
                 <p
                   className="mt-1 text-[12px] text-[var(--mobile-text-muted)]"
                   data-testid="alias_last_received"
@@ -676,7 +686,8 @@ export function AliasesSection({
                       checked={alias.is_enabled}
                       disabled={
                         hook.toggling_id === alias.id ||
-                        !!alias.downgrade_grace_expires_at
+                        !!alias.downgrade_grace_expires_at ||
+                        !!alias.is_retained_primary
                       }
                       onCheckedChange={(v) =>
                         hook.handle_alias_toggle(alias.id, v)
@@ -689,17 +700,19 @@ export function AliasesSection({
                         ? t("common.enabled")
                         : t("common.disabled")}
                     </span>
-                    <button
-                      className="ms-auto text-[13px] text-[var(--mobile-danger)]"
-                      disabled={hook.alias_deleting_id === alias.id}
-                      type="button"
-                      onClick={() => hook.handle_alias_delete(alias.id)}
-                    >
-                      {t("common.delete")}
-                      {hook.alias_deleting_id === alias.id && (
-                        <ButtonSpinner size="xs" />
-                      )}
-                    </button>
+                    {!alias.is_retained_primary && (
+                      <button
+                        className="ms-auto text-[13px] text-[var(--mobile-danger)]"
+                        disabled={hook.alias_deleting_id === alias.id}
+                        type="button"
+                        onClick={() => hook.handle_alias_delete(alias.id)}
+                      >
+                        {t("common.delete")}
+                        {hook.alias_deleting_id === alias.id && (
+                          <ButtonSpinner size="xs" />
+                        )}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

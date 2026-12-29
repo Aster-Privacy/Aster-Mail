@@ -98,3 +98,12 @@ export function extend_pending_address_change(
 
   if (pending) save_pending_address_change({ ...pending, expires_at });
 }
+
+export function is_address_change_resumable(
+  current_address: string | undefined,
+  is_dialog_open: boolean,
+): boolean {
+  if (is_dialog_open || !current_address) return false;
+
+  return read_pending_address_change(current_address) !== null;
+}

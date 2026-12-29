@@ -84,6 +84,7 @@ export interface SettingsKeywordsTranslations {
   custom_theme_colors_title: string;
   custom_theme_title: string;
   font_choice_title: string;
+  writing_font_title: string;
   email_font_choice_title: string;
   density: string;
   settings_search_language: string;
@@ -3723,6 +3724,8 @@ export interface SettingsTranslations {
   font_choice_description: string;
   font_option_default: string;
   font_option_system: string;
+  writing_font_title: string;
+  writing_font_description: string;
   email_font_choice_title: string;
   email_font_choice_description: string;
   email_font_option_match_app: string;
@@ -6811,6 +6814,8 @@ export interface SettingsTranslations {
   address_change_password_body: string;
   address_change_code_resent: string;
   address_change_code_title: string;
+  address_change_code_inbox_tab: string;
+  address_change_resume: string;
   address_change_code_body: string;
   address_change_code_label: string;
   address_change_done_title: string;
@@ -6845,6 +6850,8 @@ export interface SettingsTranslations {
   also_receives_at: string;
   alias_grace_days: string;
   alias_reserved: string;
+  alias_original_label: string;
+  alias_original_hint: string;
   alias_grace_upgrade_hint: string;
   domain_grace_days: string;
   domain_grace_upgrade_hint: string;

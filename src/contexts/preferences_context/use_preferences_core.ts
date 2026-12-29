@@ -59,6 +59,7 @@ import {
   set_preload_email_font_stack,
 } from "@/components/email/hooks/preload_cache_store";
 import { get_font_stack, get_email_font_stack } from "@/lib/font_options";
+import { apply_writing_font } from "@/lib/writing_font";
 import { get_effective_theme_fields } from "@/lib/theme_sync";
 import { ignore_error } from "@/lib/ignore_error";
 import { set_error_report_choice } from "@/services/error_report_consent";
@@ -774,6 +775,7 @@ export function use_preferences_core() {
 
       const root = document.documentElement;
 
+      apply_writing_font(root, prefs.writing_font_choice);
       root.classList.toggle("reduce-motion", prefs.reduce_motion ?? false);
       root.classList.toggle("compact-mode", prefs.compact_mode ?? false);
 

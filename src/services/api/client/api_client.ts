@@ -35,6 +35,7 @@ import {
   get_csrf_token_from_cookie,
   set_csrf_token,
   clear_csrf_cache,
+  drop_csrf_cache_for_cookie,
   csrf_cookie_went_missing,
   is_state_changing_method,
   wait_for_csrf_token,
@@ -2331,7 +2332,7 @@ export class ApiClient {
               has_attempted_cookie_resync = true;
               const sent_csrf = headers["X-CSRF-Token"];
 
-              clear_csrf_cache();
+              drop_csrf_cache_for_cookie();
               const cookie_csrf = get_csrf_token_from_cookie();
 
               if (cookie_csrf && cookie_csrf !== sent_csrf) {
@@ -2342,7 +2343,7 @@ export class ApiClient {
             }
             if (!has_attempted_refresh && !skip_session_refresh) {
               has_attempted_refresh = true;
-              clear_csrf_cache();
+              drop_csrf_cache_for_cookie();
               await this.recover_session();
               if (this.is_authenticated_flag) {
                 if (this.dev_access_token) {
@@ -2520,7 +2521,8 @@ export class ApiClient {
             }
 
             const device_max = error_data.details?.effective_max as
-              number | undefined;
+              | number
+              | undefined;
 
             return {
               error:

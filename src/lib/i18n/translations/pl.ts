@@ -4692,6 +4692,9 @@ export const pl = {
     font_choice_description: "Wybierz czcionkę używaną w całej aplikacji",
     font_option_default: "Domyślna Aster",
     font_option_system: "Czcionka systemowa",
+    writing_font_title: "Czcionka pisania",
+    writing_font_description:
+      "Czcionka widoczna podczas pisania wiadomości. Nie zmienia tego, co widzą odbiorcy.",
     email_font_choice_title: "Czcionka wiadomości",
     email_font_choice_description:
       "Czcionka używana podczas czytania wiadomości",
@@ -6070,6 +6073,9 @@ export const pl = {
     address_change_password_body: "Aby kontynuować, wprowadź hasło.",
     address_change_code_resent: "Wysłano nowy kod.",
     address_change_code_title: "Wprowadź kod potwierdzający",
+    address_change_code_inbox_tab:
+      "Przejście do skrzynki otwiera ją w nowej karcie, a to okno pozostaje otwarte.",
+    address_change_resume: "Dokończ zmianę adresu",
     address_change_code_body:
       "Sprawdź {{email}} i znajdź 6-cyfrowy kod. Wygasa po 15 minutach.",
     address_change_code_label: "Kod potwierdzający",
@@ -6127,6 +6133,9 @@ export const pl = {
       "Ta domena należy do innego członka Twojego planu Rodzinnego. Tylko właściciel może zmienić jej ustawienia.",
     domain_shared_label: "Udostępniona",
     alias_reserved: "Zarezerwowany",
+    alias_original_label: "Pierwotny adres",
+    alias_original_hint:
+      "Nie wlicza się do limitu aliasów i pozostaje włączony, aby nadal docierała do niego poczta.",
     alias_grace_upgrade_hint: "Ulepsz plan, aby zachować ten alias aktywnym",
     alias_reserved_upgrade_hint:
       "Ulepsz plan, aby ponownie aktywować ten alias",
@@ -15334,6 +15343,7 @@ export const pl = {
       "własny kolor, paleta, kolor bazowy, własna paleta, starplan, motyw premium",
     font_choice_title:
       "zmiana czcionki, krój pisma, rodzina czcionek, czcionka, starplan",
+    writing_font_title: "czcionka edytora, pisanie",
     email_font_choice_title:
       "monospace, mono, czcionka wiadomości, czcionka do czytania, czcionka e-maili, courier",
     density: "gęstość układu, kompaktowy, wygodny, przestronny",
