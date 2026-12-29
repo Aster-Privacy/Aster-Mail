@@ -414,13 +414,13 @@ export const ko = {
     cancel_scheduled: "예약 취소",
     unlock_folder: "폴더 잠금 해제",
     lock_folder: "폴더 잠금",
-    extra_protection_layer: "추가 보호 계층",
+    extra_protection_layer: "폴더 비밀번호",
     lock_folder_description:
-      "데이터는 이미 암호화되어 있습니다. 이 폴더를 잠그면 암호화 계층이 하나 더 추가되어, 폴더를 열 때 추가 인증이 필요합니다.",
+      "폴더를 열려면 이 비밀번호가 필요합니다. 폴더 안의 메일은 다른 메일과 같은 방식으로 암호화됩니다.",
     unlock_folder_description:
-      "폴더 잠금을 해제하면 추가 보호 계층이 제거됩니다. 데이터는 표준 암호화로 계속 보호됩니다.",
+      "폴더 비밀번호가 제거됩니다. 안의 메일은 같은 방식으로 암호화된 상태를 유지합니다.",
     lock_extra_security:
-      "잠금은 기존 암호화 위에 추가 보안을 더합니다. 언제든지 잠금을 해제할 수 있습니다.",
+      "비밀번호는 언제든지 제거할 수 있습니다.",
     rename_folder: "폴더 이름 바꾸기",
     rename_folder_description: "이 폴더의 새 이름을 입력하세요",
     folder_name: "폴더 이름",
@@ -5941,6 +5941,8 @@ export const ko = {
     security_manual: "수동",
     security_auto: "자동",
     security_implicit: "암묵적",
+    security_none_warning:
+      "암호화하지 않으면 비밀번호와 메일이 Aster와 다른 제공업체 사이에서 보호 없이 전송될 수 있습니다.",
     security_none: "없음",
     email_required: "이메일 주소를 입력하세요.",
     valid_email_required:
@@ -6012,7 +6014,7 @@ export const ko = {
       "모든 암호화는 데이터가 기기를 떠나기 전에 브라우저에서 수행됩니다",
     zero_knowledge_storage: "제로 액세스 저장소",
     zero_knowledge_storage_description:
-      "우리는 저장된 당신의 데이터를 읽을 수 없습니다. 키는 오직 당신만 보유합니다.",
+      "저장된 메일은 본인만 가진 키로 암호화됩니다.",
     email_content_attachments: "이메일 내용 및 첨부 파일",
     folder_names_structure: "폴더 이름 및 구조",
     drafts_signatures: "임시 저장 및 서명",
@@ -6216,7 +6218,7 @@ export const ko = {
     regenerate_codes_warning:
       "새 코드를 생성하는 즉시 현재 복구 코드는 작동하지 않습니다. 이 창을 닫기 전에 새 코드를 안전한 곳에 저장하세요. 입력란에",
     end_to_end_encrypted: "종단간 암호화됨",
-    all_data_protected: "모든 데이터는 제로 액세스 암호화로 보호됩니다",
+    all_data_protected: "저장된 메일은 본인만 가진 키로 암호화됩니다. Aster는 주소와 시간 같은 전송 정보를 볼 수 있습니다.",
     pgp_compatible: "PGP 호환",
     pgp_compatible_description:
       "PGP를 사용하는 누구에게나 암호화된 이메일을 보내세요.",

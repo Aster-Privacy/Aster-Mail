@@ -6901,6 +6901,7 @@ export interface SettingsTranslations {
   security_manual: string;
   security_auto: string;
   security_implicit: string;
+  security_none_warning: string;
   security_none: string;
   email_required: string;
   valid_email_required: string;

@@ -370,13 +370,13 @@ export const nl = {
     cancel_scheduled: "Geplande verzending annuleren",
     unlock_folder: "Map ontgrendelen",
     lock_folder: "Map vergrendelen",
-    extra_protection_layer: "Extra beveiligingslaag",
+    extra_protection_layer: "Mapwachtwoord",
     lock_folder_description:
-      "Je gegevens zijn al versleuteld. Als je deze map vergrendelt, wordt er nog een versleutelingslaag toegevoegd, zodat je extra verificatie nodig hebt om de map te openen.",
+      "Je hebt dit wachtwoord nodig om de map te openen. De e-mail erin heeft dezelfde versleuteling als je overige e-mail.",
     unlock_folder_description:
-      "Hiermee ontgrendel je de map en verwijder je de extra beveiligingslaag. Je gegevens blijven versleuteld met standaardversleuteling.",
+      "Hiermee verwijder je het mapwachtwoord. De e-mail erin houdt dezelfde versleuteling.",
     lock_extra_security:
-      "Vergrendelen voegt extra beveiliging toe boven op de bestaande versleuteling. Je kunt het altijd ontgrendelen.",
+      "Je kunt het wachtwoord op elk moment verwijderen.",
     rename_folder: "Map hernoemen",
     rename_folder_description: "Voer een nieuwe naam in voor deze map",
     folder_name: "Mapnaam",
@@ -5912,6 +5912,8 @@ export const nl = {
     security_manual: "Handmatig",
     security_auto: "Automatisch",
     security_implicit: "Impliciet",
+    security_none_warning:
+      "Zonder versleuteling kunnen je wachtwoord en e-mail onbeschermd tussen Aster en je andere provider worden verzonden.",
     security_none: "Geen",
     email_required: "Voer een e-mailadres in.",
     valid_email_required:
@@ -5987,7 +5989,7 @@ export const nl = {
       "Alle versleuteling vindt plaats in je browser voordat gegevens je apparaat verlaten",
     zero_knowledge_storage: "Zero-access-opslag",
     zero_knowledge_storage_description:
-      "Wij kunnen je opgeslagen gegevens niet lezen. Alleen jij hebt de sleutels.",
+      "Je opgeslagen e-mail is versleuteld met sleutels die alleen jij hebt.",
     email_content_attachments: "E-mailinhoud & bijlagen",
     folder_names_structure: "Mapnamen & structuur",
     drafts_signatures: "Concepten & handtekeningen",
@@ -6178,7 +6180,7 @@ export const nl = {
       "Je huidige herstelcodes werken niet meer zodra je nieuwe genereert. Bewaar de nieuwe set op een veilige plek voordat je dit venster sluit. Typ",
     end_to_end_encrypted: "End-to-end versleuteld",
     all_data_protected:
-      "Al je gegevens zijn beschermd met zero-access-versleuteling",
+      "Je opgeslagen e-mail is versleuteld met sleutels die alleen jij hebt. Aster kan bezorggegevens zoals adressen en tijden zien.",
     pgp_compatible: "PGP-compatibel",
     emails_decrypted: "E-mails ontsleuteld",
     last_decryption: "Laatste ontsleuteling",

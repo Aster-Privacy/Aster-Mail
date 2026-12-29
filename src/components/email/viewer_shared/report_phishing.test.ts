@@ -208,7 +208,7 @@ describe("report_phishing_with_undo outside spam", () => {
     expect(is_phishing_reported("m1")).toBe(true);
     expect(show_action_toast).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: "common.reported_as_phishing",
+        message: "common.reported_as_phishing - mail.not_spam_reports_domains",
         email_ids: ["m1"],
       }),
     );
@@ -280,7 +280,9 @@ describe("report_phishing_with_undo in spam", () => {
     expect(report_spam_sender).toHaveBeenCalledWith("sender@example.com");
     expect(is_phishing_reported("m1")).toBe(true);
     expect(show_action_toast).toHaveBeenCalledWith(
-      expect.objectContaining({ message: "common.reported_as_phishing" }),
+      expect.objectContaining({
+        message: "common.reported_as_phishing - mail.not_spam_reports_domains",
+      }),
     );
   });
 

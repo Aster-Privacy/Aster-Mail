@@ -29,6 +29,7 @@ import {
 import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
 import { Button } from "@/components/ui/button";
 import { copy_text_or_throw } from "@/utils/copy_text";
+import { clear_copied_secret } from "@/utils/clear_copied_secret";
 import { apply_input_transform } from "@/utils/input_transform";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
@@ -851,6 +852,7 @@ function ProfileRecoveryCodes({
   const handle_copy = async () => {
     try {
       await copy_text_or_throw(plain_codes.join("\n"));
+      clear_copied_secret(plain_codes.join("\n"));
       show_toast(t("auth.codes_copied"), "success");
     } catch (err) {
       if (import.meta.env.DEV) console.error(err);

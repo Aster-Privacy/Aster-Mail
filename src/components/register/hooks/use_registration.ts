@@ -41,6 +41,7 @@ import {
   safe_session_set,
 } from "@/lib/safe_storage";
 import { copy_text_or_throw } from "@/utils/copy_text";
+import { clear_copied_secret } from "@/utils/clear_copied_secret";
 import {
   derive_step_up_credentials,
   STEP_UP_REQUIRED_CODE,
@@ -1240,6 +1241,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
 
     try {
       await copy_text_or_throw(codes_text);
+      clear_copied_secret(codes_text);
       set_has_copied_key(true);
       show_toast(t("auth.recovery_codes_copied"), "success");
     } catch {
@@ -1250,6 +1252,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
   const handle_copy_single_code = async (code: string) => {
     try {
       await copy_text_or_throw(code);
+      clear_copied_secret(code);
       show_toast(t("auth.recovery_code_copied"), "success");
     } catch {
       show_toast(t("common.failed_to_copy"), "error");

@@ -423,12 +423,12 @@ export const fr = {
     folders_sorted_a_to_z: "Dossiers triés de A à Z",
     move_to: "Déplacer vers",
     lock_extra_security:
-      "Le verrouillage ajoute une sécurité supplémentaire au chiffrement existant. Vous pouvez le déverrouiller à tout moment.",
+      "Vous pouvez supprimer le mot de passe à tout moment.",
     unlock_folder_description:
-      "Le dossier sera déverrouillé et la couche de protection supplémentaire retirée. Vos données restent chiffrées avec le chiffrement standard.",
+      "Cette action supprime le mot de passe du dossier. Les e-mails qu'il contient gardent le même chiffrement.",
     lock_folder_description:
-      "Vos données sont déjà chiffrées. Verrouiller ce dossier ajoute une couche de chiffrement supplémentaire, et son ouverture exige une authentification en plus.",
-    extra_protection_layer: "Couche de protection supplémentaire",
+      "Vous aurez besoin de ce mot de passe pour ouvrir le dossier. Ses e-mails gardent le même chiffrement que le reste de vos e-mails.",
+    extra_protection_layer: "Mot de passe du dossier",
     lock_folder: "Verrouiller le dossier",
     unlock_folder: "Déverrouiller le dossier",
     cancel_scheduled: "Annuler la planification",
@@ -6086,6 +6086,8 @@ export const fr = {
     security_manual: "Manuel",
     security_auto: "Automatique",
     security_implicit: "Implicite",
+    security_none_warning:
+      "Sans chiffrement, votre mot de passe et vos e-mails peuvent circuler sans protection entre Aster et votre autre fournisseur.",
     security_none: "Aucun",
     email_required: "Saisissez une adresse e-mail.",
     valid_email_required:
@@ -6163,7 +6165,7 @@ export const fr = {
       "Tout le chiffrement se fait dans votre navigateur avant que les données ne quittent votre appareil",
     zero_knowledge_storage: "Stockage à accès zéro",
     zero_knowledge_storage_description:
-      "Nous ne pouvons pas lire vos données stockées. Seul vous détenez les clés.",
+      "Vos e-mails stockés sont chiffrés avec des clés que vous seul détenez.",
     email_content_attachments: "Contenu des e-mails et pièces jointes",
     folder_names_structure: "Noms et structure des dossiers",
     drafts_signatures: "Brouillons et signatures",
@@ -6376,7 +6378,7 @@ export const fr = {
       "Vos codes de récupération actuels cessent de fonctionner dès que vous en générez de nouveaux. Enregistrez le nouvel ensemble en lieu sûr avant de fermer cette fenêtre. Tapez",
     end_to_end_encrypted: "Chiffré de bout en bout",
     all_data_protected:
-      "Toutes vos données sont protégées par un chiffrement à accès zéro",
+      "Vos e-mails stockés sont chiffrés avec des clés que vous seul détenez. Aster peut voir les détails de distribution, comme les adresses et les heures.",
     pgp_compatible: "Compatible PGP",
     pgp_compatible_description:
       "Envoyez des e-mails chiffrés à quiconque utilisant PGP.",

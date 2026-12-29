@@ -30,6 +30,7 @@ import {
 import { canonical_recovery_code } from "./recovery_code_input";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
+import { clear_copied_secret } from "@/utils/clear_copied_secret";
 import { show_toast } from "@/components/toast/simple_toast";
 import { useTheme } from "@/contexts/theme_context";
 import { use_should_reduce_motion } from "@/provider";
@@ -1207,6 +1208,7 @@ export function use_recovery_flow() {
 
     try {
       await copy_text_or_throw(codes_text);
+      clear_copied_secret(codes_text);
       show_toast(t("common.copied"), "success");
     } catch {
       show_toast(t("common.failed_to_copy"), "error");

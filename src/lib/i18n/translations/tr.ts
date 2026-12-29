@@ -368,13 +368,13 @@ export const tr = {
     cancel_scheduled: "Planlamayı iptal et",
     unlock_folder: "Klasörün kilidini aç",
     lock_folder: "Klasörü kilitle",
-    extra_protection_layer: "Ek koruma katmanı",
+    extra_protection_layer: "Klasör parolası",
     lock_folder_description:
-      "Verileriniz zaten şifreli. Bu klasörü kilitlemek ek bir şifreleme katmanı ekler, bu nedenle klasörü açmak için ek doğrulama gerekir.",
+      "Klasörü açmak için bu parolaya ihtiyacınız olacak. İçindeki postalar diğer postalarınızla aynı şekilde şifrelenir.",
     unlock_folder_description:
-      "Bu işlem klasörün kilidini açar ve ek koruma katmanını kaldırır. Verileriniz standart şifrelemeyle şifreli kalır.",
+      "Bu işlem klasör parolasını kaldırır. İçindeki postalar aynı şekilde şifreli kalır.",
     lock_extra_security:
-      "Kilitleme, mevcut şifrelemenin üzerine ek güvenlik ekler. Dilediğiniz zaman kilidi açabilirsiniz.",
+      "Parolayı istediğiniz zaman kaldırabilirsiniz.",
     rename_folder: "Klasörü yeniden adlandır",
     rename_folder_description: "Bu klasör için yeni bir ad girin",
     folder_name: "Klasör adı",
@@ -5924,6 +5924,8 @@ export const tr = {
     security_manual: "Elle",
     security_auto: "Otomatik",
     security_implicit: "Örtük",
+    security_none_warning:
+      "Şifreleme olmadan parolanız ve e-postalarınız Aster ile diğer sağlayıcınız arasında korumasız iletilebilir.",
     security_none: "Yok",
     email_required: "Bir e-posta adresi girin.",
     valid_email_required:
@@ -5998,7 +6000,7 @@ export const tr = {
       "Tüm şifreleme, veriler cihazınızdan ayrılmadan önce tarayıcınızda gerçekleşir",
     zero_knowledge_storage: "Sıfır Erişimli Depolama",
     zero_knowledge_storage_description:
-      "Saklanan verilerinizi okuyamayız. Anahtarları yalnızca siz tutarsınız.",
+      "Saklanan postalarınız yalnızca sizde bulunan anahtarlarla şifrelenir.",
     email_content_attachments: "E-posta içeriği ve ekler",
     folder_names_structure: "Klasör adları ve yapısı",
     drafts_signatures: "Taslaklar ve imzalar",
@@ -6206,7 +6208,7 @@ export const tr = {
       "Mevcut kurtarma kodlarınız, yenilerini oluşturduğunuz anda çalışmayı bırakır. Bu pencereyi kapatmadan önce yeni seti güvenli bir yere kaydedin. Yazın",
     end_to_end_encrypted: "Uçtan Uca Şifreli",
     all_data_protected:
-      "Tüm verileriniz sıfır erişimli şifrelemeyle korunmaktadır",
+      "Saklanan postalarınız yalnızca sizde bulunan anahtarlarla şifrelenir. Aster adresler ve saatler gibi teslim bilgilerini görebilir.",
     pgp_compatible: "PGP Uyumlu",
     pgp_compatible_description:
       "PGP kullanan herkese şifreli e-posta gönderin.",

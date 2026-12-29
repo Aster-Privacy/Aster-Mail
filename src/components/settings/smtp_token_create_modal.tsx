@@ -62,6 +62,7 @@ import {
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
 import { copy_text } from "@/utils/copy_text";
+import { clear_copied_secret } from "@/utils/clear_copied_secret";
 import { format_guard_time } from "@/components/guard/guard_waiting_screen";
 
 interface SmtpTokenCreateModalProps {
@@ -192,6 +193,7 @@ export function SmtpTokenCreateModal({
 
   const copy_value = async (value: string) => {
     if (await copy_text(value)) {
+      if (value === created?.token) clear_copied_secret(value);
       show_toast(t("common.copied_to_clipboard"), "success");
     } else {
       show_toast(t("common.failed_to_copy"), "error");
@@ -215,6 +217,7 @@ export function SmtpTokenCreateModal({
     if (!created) return;
 
     if (await copy_text(smtp_settings_rows_to_text(reveal_rows()))) {
+      clear_copied_secret(smtp_settings_rows_to_text(reveal_rows()));
       show_toast(t("common.copied_to_clipboard"), "success");
     } else {
       show_toast(t("common.failed_to_copy"), "error");

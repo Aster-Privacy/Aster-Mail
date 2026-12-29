@@ -28,7 +28,10 @@ import { get_favicon_url } from "@/lib/favicon_url";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 import { get_root_domain } from "@/lib/utils";
 import { saved_contact_name } from "@/lib/sender_trust_store";
-import { sender_trust_for } from "@/hooks/use_sender_trust";
+import {
+  sender_trust_for,
+  trusted_sender_name,
+} from "@/hooks/use_sender_trust";
 import {
   ensure_contact_email_index,
   has_contact_index,
@@ -45,6 +48,7 @@ export interface NotificationSenderPreview {
   email?: string;
   domain: string | null;
   logo_allowed?: boolean;
+  marks_hidden?: boolean;
 }
 
 export interface NotificationContent {
@@ -93,16 +97,12 @@ async function wait_for_contacts(): Promise<void> {
   clearTimeout(timer);
 }
 
-function saved_sender_name(
+function judge_sender(
   envelope: DecryptedEnvelope,
   sender: { name: string; email: string },
   item: PreviewItem,
-): string {
-  const saved_name = saved_contact_name(sender.email);
-
-  if (!saved_name) return "";
-
-  const trust = sender_trust_for({
+) {
+  return sender_trust_for({
     ...item,
     sender_name: envelope.from?.name,
     sender_email: envelope.from?.email,
@@ -110,8 +110,6 @@ function saved_sender_name(
     display_sender_email: sender.email,
     sender_verification: envelope.sender_verification,
   });
-
-  return trust.show_identity_marks ? saved_name : "";
 }
 
 function sender_domain(email: string): string | null {
@@ -154,7 +152,11 @@ export async function load_notification_preview(
 
   await wait_for_contacts();
 
-  const name = saved_sender_name(envelope, sender, item) || sender.name;
+  const trust = judge_sender(envelope, sender, item);
+  const name = envelope.from?.name?.trim()
+    ? trusted_sender_name(trust, sender.name, "")
+    : (trust.show_identity_marks && saved_contact_name(trust.address)) ||
+      sender.name;
 
   if (!email && !name.trim()) return null;
 
@@ -166,7 +168,7 @@ export async function load_notification_preview(
   );
 
   if (!preview.sender) return null;
-  if (email) request_contact_photo(email);
+  if (email && trust.show_identity_marks) request_contact_photo(email);
 
   return {
     sender: preview.sender,
@@ -174,6 +176,7 @@ export async function load_notification_preview(
     ...(email ? { email } : {}),
     domain: sender_domain(email),
     logo_allowed: sender_logo_auth_ok(item),
+    ...(trust.show_identity_marks ? {} : { marks_hidden: true }),
   };
 }
 
@@ -186,7 +189,7 @@ function sender_icon(
 ): string | undefined {
   const { domain } = preview;
 
-  if (preferences.low_network_mode) return undefined;
+  if (preferences.low_network_mode || preview.marks_hidden) return undefined;
 
   const contact_photo = preview.email
     ? get_contact_photo_src(preview.email)

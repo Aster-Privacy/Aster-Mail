@@ -381,13 +381,13 @@ export const pl = {
     cancel_scheduled: "Anuluj zaplanowane",
     unlock_folder: "Odblokuj folder",
     lock_folder: "Zablokuj folder",
-    extra_protection_layer: "Dodatkowa warstwa ochrony",
+    extra_protection_layer: "Hasło folderu",
     lock_folder_description:
-      "Twoje dane są już zaszyfrowane. Zablokowanie tego folderu dodaje kolejną warstwę szyfrowania, więc jego otwarcie wymaga dodatkowego uwierzytelnienia.",
+      "Do otwarcia folderu potrzebne będzie to hasło. Wiadomości w nim są szyfrowane tak samo jak reszta poczty.",
     unlock_folder_description:
-      "Spowoduje to odblokowanie folderu i usunięcie dodatkowej warstwy ochrony. Twoje dane pozostaną zaszyfrowane standardowym szyfrowaniem.",
+      "Spowoduje to usunięcie hasła folderu. Wiadomości w nim zachowają to samo szyfrowanie.",
     lock_extra_security:
-      "Blokada dodaje dodatkowe zabezpieczenie poza istniejącym szyfrowaniem. Możesz ją w każdej chwili zdjąć.",
+      "Hasło możesz usunąć w dowolnej chwili.",
     rename_folder: "Zmień nazwę folderu",
     rename_folder_description: "Wprowadź nową nazwę tego folderu",
     folder_name: "Nazwa folderu",
@@ -6176,6 +6176,8 @@ export const pl = {
     security_manual: "Ręczne",
     security_auto: "Automatyczne",
     security_implicit: "Niejawne",
+    security_none_warning:
+      "Bez szyfrowania Twoje hasło i poczta mogą być przesyłane bez ochrony między Aster a innym dostawcą.",
     security_none: "Brak",
     email_required: "Wpisz adres e-mail.",
     valid_email_required:
@@ -6251,7 +6253,7 @@ export const pl = {
       "Całe szyfrowanie odbywa się w Twojej przeglądarce, zanim dane opuszczą urządzenie",
     zero_knowledge_storage: "Magazyn zero-access",
     zero_knowledge_storage_description:
-      "Nie możemy odczytać Twoich przechowywanych danych. Tylko Ty posiadasz klucze.",
+      "Przechowywana poczta jest szyfrowana kluczami, które masz tylko Ty.",
     email_content_attachments: "Treść e-maili i załączniki",
     folder_names_structure: "Nazwy folderów i struktura",
     drafts_signatures: "Szkice i podpisy",
@@ -6460,7 +6462,7 @@ export const pl = {
       "Obecne kody odzyskiwania przestają działać w chwili wygenerowania nowych. Zapisz nowy zestaw w bezpiecznym miejscu, zanim zamkniesz to okno. Wpisz",
     end_to_end_encrypted: "Szyfrowane end-to-end",
     all_data_protected:
-      "Wszystkie Twoje dane są chronione szyfrowaniem zero-access",
+      "Przechowywana poczta jest szyfrowana kluczami, które masz tylko Ty. Aster widzi dane o dostarczaniu, takie jak adresy i godziny.",
     pgp_compatible: "Kompatybilne z PGP",
     pgp_compatible_description:
       "Wysyłaj szyfrowane e-maile do każdego, kto używa PGP.",
