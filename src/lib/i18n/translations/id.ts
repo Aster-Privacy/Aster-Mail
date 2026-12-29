@@ -55,6 +55,11 @@ const common_id_additional = {
   draft_files_send_title: "Kirim tanpa file yang hilang?",
   draft_files_options_send_title: "Kirim tanpa opsi dan file ini?",
   draft_files_send_confirm: "Kirim tanpa semua itu",
+  draft_origin_notice: "Aster Mail tidak dapat memastikan bahwa Anda yang menulis draf ini. Sebelum mengirimnya, periksa penerima, pesan, dan file apa pun.",
+  draft_origin_send_title: "Kirim draf ini?",
+  draft_origin_send_message: "Aster Mail tidak dapat memastikan bahwa Anda yang menulis draf ini. Kirim hanya jika Anda mengenali pesan dan setiap alamat yang tercantum di sini.",
+  draft_origin_send_confirm: "Kirim draf",
+  draft_origin_label: "Belum dikonfirmasi",
   aster_domains: "Aster Domains",
   image_processing_failed:
     "Gambar ini tidak dapat diproses. Coba gunakan file lain.",

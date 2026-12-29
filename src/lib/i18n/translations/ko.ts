@@ -1197,6 +1197,11 @@ export const ko = {
     draft_files_send_title: "누락된 파일 없이 보내시겠습니까?",
     draft_files_options_send_title: "이 옵션과 파일 없이 보내시겠습니까?",
     draft_files_send_confirm: "제외하고 보내기",
+    draft_origin_notice: "Aster Mail은 이 임시보관 메일을 직접 작성하셨는지 확인할 수 없습니다. 보내기 전에 받는 사람, 내용, 파일을 확인하세요.",
+    draft_origin_send_title: "이 임시보관 메일을 보낼까요?",
+    draft_origin_send_message: "Aster Mail은 이 임시보관 메일을 직접 작성하셨는지 확인할 수 없습니다. 내용과 여기에 표시된 모든 주소를 알고 있는 경우에만 보내세요.",
+    draft_origin_send_confirm: "임시보관 메일 보내기",
+    draft_origin_label: "확인되지 않음",
     scheduled_no_expiry:
       "예약 메일은 아직 만료를 사용할 수 없습니다. 지금 보내거나 만료를 지우고 예약하세요.",
     scheduled_too_far_ahead:

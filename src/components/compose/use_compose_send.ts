@@ -140,6 +140,7 @@ import {
 } from "@/services/recipient_lock_state";
 import { collect_settled_pgp_recipients } from "@/services/settled_recipient_locks";
 import { resolve_attach_public_key } from "@/services/public_key_attachment";
+import { is_unconfirmed_draft } from "@/services/draft_origin";
 
 export interface UseComposeSendOptions {
   recipients: RecipientsState;
@@ -368,9 +369,21 @@ export function use_compose_send({
   const find_options_check = useCallback(
     (owner: string | null | undefined): DraftOptionsSend | null => {
       const context = saved_draft_context();
-      const unresolved = unresolved_draft_options(current_draft_fields?.());
+      const fields = current_draft_fields?.();
+      const unresolved = unresolved_draft_options(fields);
+      const unconfirmed_origin = is_unconfirmed_draft(fields)
+        ? {
+            from: selected_sender?.email ?? user?.email,
+            to: recipients.to,
+            cc: recipients.cc,
+            bcc: recipients.bcc,
+            files: attachments.map((attachment) => attachment.name),
+          }
+        : undefined;
 
-      if (!context?.id && unresolved.length === 0) return null;
+      if (!context?.id && unresolved.length === 0 && !unconfirmed_origin) {
+        return null;
+      }
 
       const files = missing_files?.();
       const check = {
@@ -387,6 +400,7 @@ export function use_compose_send({
         owner,
         unresolved,
         ...(files ? { missing_files: files } : {}),
+        ...(unconfirmed_origin ? { unconfirmed_origin } : {}),
       };
 
       return needs_draft_options_check(check) ? check : null;
@@ -397,6 +411,10 @@ export function use_compose_send({
       expiry_password,
       current_draft_fields,
       missing_files,
+      recipients,
+      attachments,
+      selected_sender,
+      user,
     ],
   );
 

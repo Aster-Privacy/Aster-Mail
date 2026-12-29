@@ -55,6 +55,7 @@ import {
   ComposeFileInputSimple,
   AttachmentListSimple,
 } from "@/components/compose/compose_shared";
+import { DraftOriginNotice } from "@/components/compose/draft_origin_notice";
 
 interface ReplyBodyProps {
   selected_sender: SenderOption | null;
@@ -88,6 +89,7 @@ interface ReplyBodyProps {
   error_message: string | null;
   set_error_message: (val: string | null) => void;
   attachment_error: string | null;
+  is_draft_unconfirmed?: boolean;
   set_attachment_error: (val: string | null) => void;
   file_input_ref: React.RefObject<HTMLInputElement>;
   handle_file_select: (event: React.ChangeEvent<HTMLInputElement>) => void;
@@ -151,6 +153,7 @@ export function ReplyBody({
   error_message,
   set_error_message,
   attachment_error,
+  is_draft_unconfirmed,
   set_attachment_error,
   file_input_ref,
   handle_file_select,
@@ -394,6 +397,8 @@ export function ReplyBody({
           trigger_file_select={trigger_file_select}
         />
       )}
+
+      {!is_minimized && is_draft_unconfirmed && <DraftOriginNotice />}
 
       {!is_minimized && error_message && (
         <ComposeNotice

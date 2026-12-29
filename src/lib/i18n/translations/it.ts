@@ -1182,6 +1182,11 @@ export const it = {
     draft_files_options_send_title:
       "Inviare senza queste opzioni e questi file?",
     draft_files_send_confirm: "Invia senza questi elementi",
+    draft_origin_notice: "Aster Mail non può confermare che tu abbia scritto questa bozza. Prima di inviarla, controlla i destinatari, il messaggio e gli eventuali file.",
+    draft_origin_send_title: "Inviare questa bozza?",
+    draft_origin_send_message: "Aster Mail non può confermare che tu abbia scritto questa bozza. Inviala solo se riconosci il messaggio e tutti gli indirizzi elencati qui.",
+    draft_origin_send_confirm: "Invia bozza",
+    draft_origin_label: "Non confermata",
     scheduled_no_expiry:
       "Le email programmate non supportano ancora la scadenza. Invia ora oppure rimuovi la scadenza per programmarla.",
     scheduled_too_far_ahead:

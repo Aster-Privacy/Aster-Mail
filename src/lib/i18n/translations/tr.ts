@@ -1155,6 +1155,11 @@ export const tr = {
     draft_files_options_send_title:
       "Bu seçenekler ve dosyalar olmadan gönderilsin mi?",
     draft_files_send_confirm: "Bunlar olmadan gönder",
+    draft_origin_notice: "Aster Mail bu taslağı sizin yazdığınızı doğrulayamıyor. Göndermeden önce alıcıları, iletiyi ve dosyaları kontrol edin.",
+    draft_origin_send_title: "Bu taslak gönderilsin mi?",
+    draft_origin_send_message: "Aster Mail bu taslağı sizin yazdığınızı doğrulayamıyor. Yalnızca iletiyi ve burada listelenen her adresi tanıyorsanız gönderin.",
+    draft_origin_send_confirm: "Taslağı gönder",
+    draft_origin_label: "Doğrulanmadı",
     scheduled_no_expiry:
       "Zamanlanmış e-postalar henüz süre sonu kullanamaz. Şimdi gönder ya da zamanlamak için süre sonunu kaldır.",
     scheduled_too_far_ahead:

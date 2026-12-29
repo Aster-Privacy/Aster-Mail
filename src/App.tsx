@@ -72,6 +72,7 @@ import { SessionPasswordPrompt } from "@/components/crypto/session_password_prom
 import { GuardApprovalHost } from "@/components/guard/guard_approval_sheet";
 import { TotpRequirementWarmup } from "@/hooks/use_totp_required";
 import { DraftOptionsSendPrompt } from "@/components/compose/draft_options_send_prompt";
+import { DraftOriginSendPrompt } from "@/components/compose/draft_origin_send_prompt";
 import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_prompt";
 import { KeyCheckSendPrompt } from "@/components/compose/key_check_send_prompt";
 import { CreationTokenPrompt } from "@/components/auth/creation_token_prompt";
@@ -828,6 +829,7 @@ function App() {
       <PostQuantumSendPrompt />
       <KeyCheckSendPrompt />
       <DraftOptionsSendPrompt />
+      <DraftOriginSendPrompt />
       <CreationTokenPrompt />
       <ErrorBoundary fallback={null}>
         <GuardApprovalHost />

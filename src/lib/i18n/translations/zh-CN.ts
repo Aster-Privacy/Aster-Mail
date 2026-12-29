@@ -1007,6 +1007,11 @@ export const zh_CN = {
     draft_files_send_title: "要在缺少这些文件的情况下发送吗？",
     draft_files_options_send_title: "要在没有这些选项和文件的情况下发送吗？",
     draft_files_send_confirm: "不带这些内容发送",
+    draft_origin_notice: "Aster Mail 无法确认这封草稿是由您撰写的。发送前，请检查收件人、邮件内容和文件。",
+    draft_origin_send_title: "发送这封草稿吗？",
+    draft_origin_send_message: "Aster Mail 无法确认这封草稿是由您撰写的。仅当您认得邮件内容和此处列出的每个地址时，才发送。",
+    draft_origin_send_confirm: "发送草稿",
+    draft_origin_label: "未确认",
     scheduled_no_expiry:
       "定时邮件暂时不支持设置有效期。请立即发送，或删除有效期后再定时发送。",
     scheduled_too_far_ahead:

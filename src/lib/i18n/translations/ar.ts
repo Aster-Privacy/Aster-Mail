@@ -1127,6 +1127,11 @@ export const ar = {
     draft_files_options_send_title:
       "هل تريد الإرسال بدون هذه الخيارات والملفات؟",
     draft_files_send_confirm: "إرسال بدونها",
+    draft_origin_notice: "لا يستطيع Aster Mail تأكيد أنك كتبت هذه المسودة. قبل إرسالها، تحقّق من المستلمين والرسالة وأي ملفات.",
+    draft_origin_send_title: "هل تريد إرسال هذه المسودة؟",
+    draft_origin_send_message: "لا يستطيع Aster Mail تأكيد أنك كتبت هذه المسودة. لا ترسلها إلا إذا تعرّفت على الرسالة وعلى كل عنوان مدرج هنا.",
+    draft_origin_send_confirm: "إرسال المسودة",
+    draft_origin_label: "غير مؤكدة",
     scheduled_no_expiry:
       "لا تدعم الرسائل المجدولة انتهاء الصلاحية بعد. أرسل الآن أو أزل انتهاء الصلاحية لجدولة الرسالة.",
     scheduled_too_far_ahead:

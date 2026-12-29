@@ -315,7 +315,15 @@ vi.mock("@/services/forward_store", () => ({
   get_forward_from_candidates: () => [],
   clear_forward_mail_id: vi.fn(),
 }));
+const origin = vi.hoisted(() => ({ is_flagged: false }));
+
+vi.mock("@/services/draft_origin", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/draft_origin")>()),
+  is_unconfirmed_draft: () => origin.is_flagged,
+}));
 const { use_forward_modal } = await import("./use_forward_modal/hook");
+const { set_draft_origin_prompt_handler } =
+  await import("@/services/draft_origin");
 const { set_draft_options_prompt_handler } =
   await import("@/services/draft_options_consent");
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -564,6 +572,41 @@ describe("forwarding a message with images pasted into the body", () => {
       expect(prompt.mock.calls[0][0].attachments).toBe(true);
       expect(mocks.send_forward).not.toHaveBeenCalled();
     });
+
+    it.each([[false], [true]])(
+      "holds a forward that is not confirmed as yours, scheduled: %s",
+      async (is_scheduled) => {
+        const origin_prompt = vi.fn(async () => false);
+        const sent = is_scheduled ? mocks.schedule : mocks.send_forward;
+        const press = () =>
+          act(async () => {
+            await (is_scheduled
+              ? latest.handle_scheduled_send()
+              : latest.handle_forward());
+          });
+
+        origin.is_flagged = true;
+        set_draft_origin_prompt_handler(origin_prompt);
+        mocks.schedule.mockResolvedValue({ data: { id: "scheduled_1" } });
+        await open_with_recipient();
+        if (is_scheduled) {
+          await act(async () =>
+            latest.set_scheduled_time(new Date(Date.now() + 86_400_000)),
+          );
+        }
+        await press();
+
+        expect(origin_prompt).toHaveBeenCalledTimes(1);
+        expect(sent).not.toHaveBeenCalled();
+
+        origin_prompt.mockResolvedValue(true);
+        await press();
+
+        expect(sent).toHaveBeenCalledTimes(1);
+        origin.is_flagged = false;
+        set_draft_origin_prompt_handler(null);
+      },
+    );
 
     it("does not ask when every file loads", async () => {
       await open_with_recipient();

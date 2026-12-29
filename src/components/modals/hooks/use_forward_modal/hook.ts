@@ -214,6 +214,7 @@ import {
   with_outgoing_public_key,
 } from "@/services/public_key_attachment";
 import { use_public_key_option } from "@/components/compose/use_public_key_option";
+import { is_unconfirmed_draft } from "@/services/draft_origin";
 
 export function use_forward_modal({
   is_open,
@@ -1142,10 +1143,16 @@ export function use_forward_modal({
     priority,
   ];
 
-  const confirm_missing_files = useCallback(async (): Promise<boolean> => {
-    const unresolved = unresolved_draft_options(current_draft_fields());
+  const confirm_missing_files = useCallback(async (to_send: {
+    to: string[];
+    cc: string[];
+    bcc: string[];
+  }): Promise<boolean> => {
+    const fields = current_draft_fields();
+    const unresolved = unresolved_draft_options(fields);
+    const is_unconfirmed = is_unconfirmed_draft(fields);
 
-    if (unresolved.length === 0) return true;
+    if (unresolved.length === 0 && !is_unconfirmed) return true;
 
     const open_token = open_token_ref.current;
     const content_now = () => [
@@ -1165,6 +1172,17 @@ export function use_forward_modal({
         unresolved,
         missing_files: missing_files(),
         owner,
+        ...(is_unconfirmed
+          ? {
+              unconfirmed_origin: {
+                from: selected_sender?.email ?? user?.email,
+                ...to_send,
+                files: attachments_ref.current.map(
+                  (attachment) => attachment.name,
+                ),
+              },
+            }
+          : {}),
       });
 
       if (!is_confirmed || open_token_ref.current !== open_token) return false;
@@ -1187,7 +1205,14 @@ export function use_forward_modal({
     }
 
     return true;
-  }, [current_draft_fields, missing_files, send_owner, t]);
+  }, [
+    current_draft_fields,
+    missing_files,
+    send_owner,
+    selected_sender,
+    user,
+    t,
+  ]);
 
   const handle_forward = useCallback(async () => {
     if (missing_files_pending_ref.current) return;
@@ -1316,7 +1341,7 @@ export function use_forward_modal({
       return;
     }
 
-    if (!(await confirm_missing_files())) return;
+    if (!(await confirm_missing_files(send_recipients))) return;
 
     const kept_fields = current_draft_fields();
 
@@ -1808,7 +1833,7 @@ export function use_forward_modal({
       return;
     }
 
-    if (!(await confirm_missing_files())) return;
+    if (!(await confirm_missing_files(send_recipients))) return;
 
     const kept_fields = current_draft_fields();
 

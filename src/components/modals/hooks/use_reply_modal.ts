@@ -176,6 +176,7 @@ import {
   with_outgoing_public_key,
 } from "@/services/public_key_attachment";
 import { use_public_key_option } from "@/components/compose/use_public_key_option";
+import { is_unconfirmed_draft } from "@/services/draft_origin";
 
 export function use_reply_modal(props: UseReplyModalProps) {
   const lane_viewer = useId();
@@ -496,9 +497,21 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
   const find_options_check = useCallback((): DraftOptionsSend | null => {
     const draft_id = recorded_draft_id();
-    const unresolved = unresolved_draft_options(current_draft_fields());
+    const fields = current_draft_fields();
+    const unresolved = unresolved_draft_options(fields);
+    const unconfirmed_origin = is_unconfirmed_draft(fields)
+      ? {
+          from: selected_sender?.email ?? user?.email,
+          to: [],
+          cc: [],
+          bcc: [],
+          files: attachments.map((attachment) => attachment.name),
+        }
+      : undefined;
 
-    if (!draft_id && unresolved.length === 0) return null;
+    if (!draft_id && unresolved.length === 0 && !unconfirmed_origin) {
+      return null;
+    }
 
     const check = {
       draft_id: draft_id ?? "",
@@ -513,6 +526,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
         : undefined,
       owner: send_owner(),
       unresolved,
+      ...(unconfirmed_origin ? { unconfirmed_origin } : {}),
     };
 
     return needs_draft_options_check(check) ? check : null;
@@ -523,6 +537,9 @@ export function use_reply_modal(props: UseReplyModalProps) {
     expires_at,
     expiry_password,
     current_draft_fields,
+    attachments,
+    selected_sender,
+    user,
   ]);
 
   const open_token_ref = useRef(0);
@@ -611,6 +628,11 @@ export function use_reply_modal(props: UseReplyModalProps) {
       try {
         const is_confirmed = await confirm_missing_draft_options({
           ...check,
+          ...(check.unconfirmed_origin
+            ? {
+                unconfirmed_origin: { ...check.unconfirmed_origin, ...to_send },
+              }
+            : {}),
           on_checking,
           on_agreed: (kinds) => {
             agreed = { draft_id: check.draft_id, kinds };
@@ -2301,6 +2323,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     set_scheduled_time,
     is_scheduling,
     draft_status,
+    is_draft_unconfirmed: is_unconfirmed_draft(current_draft_fields()),
     last_saved_time,
     show_delete_confirm,
     set_show_delete_confirm,

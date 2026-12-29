@@ -63,6 +63,7 @@ import {
   type EditDraftData,
 } from "@/components/compose/compose_shared";
 import { use_mail_drop_attach } from "@/components/compose/use_forward_as_attachment";
+import { DraftOriginNotice } from "@/components/compose/draft_origin_notice";
 
 interface ComposeModalProps {
   is_open: boolean;
@@ -307,6 +308,7 @@ export function ComposeModal({
 
               <ComposeQuoteCheck compose={compose} />
 
+              {compose.is_draft_unconfirmed && <DraftOriginNotice />}
               <ComposeErrors compose={compose} />
 
               <ComposeFileInput compose={compose} />
