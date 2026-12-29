@@ -160,7 +160,12 @@ export function mark_legacy_unverified_plaintext(
   }
 
   return new TextEncoder().encode(
-    JSON.stringify({ ...parsed, [LEGACY_UNVERIFIED_FIELD]: true }),
+    JSON.stringify(
+      drop_sent_encryption_evidence({
+        ...parsed,
+        [LEGACY_UNVERIFIED_FIELD]: true,
+      }),
+    ),
   );
 }
 

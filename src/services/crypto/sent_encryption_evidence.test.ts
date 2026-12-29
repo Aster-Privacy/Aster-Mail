@@ -29,6 +29,7 @@ import {
   sent_copy_encryption_scope,
   sent_copy_pgp_verified,
   shows_end_to_end,
+  mark_legacy_unverified_plaintext,
 } from "./sent_encryption_evidence";
 
 describe("build_sent_encryption_evidence", () => {
@@ -388,5 +389,27 @@ describe("drop_sent_encryption_evidence", () => {
   it("passes non-objects through", () => {
     expect(drop_sent_encryption_evidence(null)).toBeNull();
     expect(drop_sent_encryption_evidence("text")).toBe("text");
+  });
+});
+
+describe("marking a converted envelope", () => {
+  it("removes the sent encryption record and keeps the rest", () => {
+    const marked = mark_legacy_unverified_plaintext(
+      new TextEncoder().encode(
+        JSON.stringify({
+          subject: "Notes",
+          sent_encryption: {
+            outside: 0,
+            outside_pgp: 0,
+            internal_readable: 0,
+          },
+        }),
+      ),
+    );
+
+    expect(JSON.parse(new TextDecoder().decode(marked!))).toEqual({
+      subject: "Notes",
+      legacy_unverified: true,
+    });
   });
 });
