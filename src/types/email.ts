@@ -190,7 +190,9 @@ export interface InboxEmail {
   phishing_level?: "safe" | "suspicious" | "dangerous";
   list_unsubscribe?: string;
   list_unsubscribe_post?: string;
+  spf_result?: string;
   dkim_result?: string;
+  dmarc_result?: string;
 }
 
 export interface MailItemMetadata {
