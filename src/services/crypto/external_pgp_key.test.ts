@@ -362,6 +362,49 @@ describe("replacing an external key", () => {
     expect(reset_pgp_decrypt_pool).toHaveBeenCalledTimes(1);
   });
 
+  it("asks for the password and sends it when the server requires it", async () => {
+    expect((await upload_external_key(await prepare(first_armored))).ok).toBe(
+      true,
+    );
+    vi.mocked(api_client.put).mockClear();
+
+    h.put_results = [
+      { error: "failed", status: 403, server_code: "STEP_UP_REQUIRED" },
+    ];
+
+    const result = await replace_external_key(await prepare(second_armored));
+
+    expect(result.ok).toBe(true);
+    expect(h.prompts).toEqual(["protection_change"]);
+    expect(api_client.put).toHaveBeenCalledTimes(2);
+    expect(put_body(0)).not.toHaveProperty("password_hash");
+    expect(put_body(1)).toHaveProperty("password_hash", "hash-1");
+    expect(put_body(1).replaces_fingerprint).toBe(
+      await fingerprint_of(first_armored),
+    );
+  });
+
+  it("keeps the previous key when the password prompt is declined", async () => {
+    const first_fingerprint = await fingerprint_of(first_armored);
+
+    expect((await upload_external_key(await prepare(first_armored))).ok).toBe(
+      true,
+    );
+
+    h.declines = true;
+    h.put_results = [
+      { error: "failed", status: 403, server_code: "STEP_UP_REQUIRED" },
+    ];
+
+    const result = await replace_external_key(await prepare(second_armored));
+
+    expect(result).toMatchObject({ ok: false, code: "STEP_UP_REQUIRED" });
+    expect(get_external_key_state().record?.fingerprint.toLowerCase()).toBe(
+      first_fingerprint,
+    );
+    expect(reset_pgp_decrypt_pool).not.toHaveBeenCalled();
+  });
+
   it("does not send a replacement fingerprint for the first upload", async () => {
     expect((await upload_external_key(await prepare(first_armored))).ok).toBe(
       true,
