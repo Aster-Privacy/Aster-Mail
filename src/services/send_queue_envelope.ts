@@ -33,7 +33,10 @@ import {
   get_passphrase_from_memory,
   get_vault_from_memory,
 } from "./crypto/memory_key_store";
-import { seal_sent_envelope_when_enabled } from "./crypto/sent_copy_seal";
+import {
+  seal_sent_envelope_when_enabled,
+  with_own_signature,
+} from "./crypto/sent_copy_seal";
 import type { SentEncryptionEvidence } from "./crypto/sent_encryption_evidence";
 import { zero_uint8_array } from "./crypto/secure_memory";
 import {
@@ -171,7 +174,15 @@ export async function create_sent_envelope(
           encrypted: sealed.encrypted_envelope,
           nonce: sealed.envelope_nonce,
         }
-      : await encrypt_stored_envelope(envelope, vault, passphrase_bytes);
+      : await encrypt_stored_envelope(
+          await with_own_signature(
+            envelope,
+            vault.identity_key,
+            get_passphrase_from_memory(),
+          ),
+          vault,
+          passphrase_bytes,
+        );
 
     zero_uint8_array(passphrase_bytes);
 
