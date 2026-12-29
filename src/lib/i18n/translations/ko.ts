@@ -930,6 +930,8 @@ export const ko = {
     email_sent: "이메일 전송됨.",
     undo_send_already_sent: "실행 취소하지 못했습니다. 이미 전송되었습니다.",
     undo_send_failed: "실행 취소하지 못했습니다. 다시 시도하세요.",
+    draft_saved_as_copy:
+      "이 임시 보관 메일이 다른 곳에서 변경되어, 작성한 내용을 새 임시 보관 메일로 저장했습니다.",
     draft_held_for_account:
       "이 임시 보관 메일은 다른 계정에 속합니다. 저장하려면 해당 계정으로 다시 전환하세요.",
     undo_send_other_account:

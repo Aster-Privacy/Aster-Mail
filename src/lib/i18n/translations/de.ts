@@ -798,6 +798,8 @@ export const de = {
     email_sent: "E-Mail gesendet.",
     undo_send_already_sent: "Rückgängig fehlgeschlagen. Bereits gesendet.",
     undo_send_failed: "Rückgängig fehlgeschlagen. Versuchen Sie es erneut.",
+    draft_saved_as_copy:
+      "Dieser Entwurf wurde an anderer Stelle geändert. Dein Text wurde daher als neuer Entwurf gespeichert.",
     draft_held_for_account:
       "Dieser Entwurf gehört zu einem anderen Konto. Wechseln Sie zurück zu diesem Konto, um ihn zu speichern.",
     undo_send_other_account:

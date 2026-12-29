@@ -793,6 +793,8 @@ export const pt = {
     email_sent: "E-mail enviado.",
     undo_send_already_sent: "Não foi possível desfazer. Já enviado.",
     undo_send_failed: "Não foi possível desfazer. Tente novamente.",
+    draft_saved_as_copy:
+      "Este rascunho foi alterado noutro local, pelo que o seu texto foi guardado como um novo rascunho.",
     draft_held_for_account:
       "Este rascunho pertence a outra conta. Volte a essa conta para o guardar.",
     undo_send_other_account:

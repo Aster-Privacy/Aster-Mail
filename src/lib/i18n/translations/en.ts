@@ -899,6 +899,8 @@ export const en: Translations = {
     email_sent: "Email sent.",
     undo_send_already_sent: "Undo failed. Already sent.",
     undo_send_failed: "Undo failed. Try again.",
+    draft_saved_as_copy:
+      "This draft changed somewhere else, so your text was saved as a new draft.",
     draft_held_for_account:
       "This draft belongs to another account. Switch back to that account to save it.",
     undo_send_other_account:

@@ -963,8 +963,10 @@ export function use_compose_send({
           ? draft_manager.get_context(pending_draft_id)
           : undefined;
 
-        if (open_context?.id && !open_context.is_deleted) {
-          kept_draft = { id: open_context.id, version: open_context.version };
+        if (open_context && !open_context.is_deleted) {
+          kept_draft = open_context.id
+            ? { id: open_context.id, version: open_context.version }
+            : null;
         }
       };
 

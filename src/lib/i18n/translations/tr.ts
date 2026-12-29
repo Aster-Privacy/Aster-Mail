@@ -886,6 +886,8 @@ export const tr = {
     email_sent: "E-posta gönderildi.",
     undo_send_already_sent: "Geri alınamadı. Zaten gönderildi.",
     undo_send_failed: "Geri alınamadı. Tekrar deneyin.",
+    draft_saved_as_copy:
+      "Bu taslak başka bir yerde değiştirildi, bu yüzden metniniz yeni bir taslak olarak kaydedildi.",
     draft_held_for_account:
       "Bu taslak başka bir hesaba ait. Kaydetmek için o hesaba geri geçin.",
     undo_send_other_account:

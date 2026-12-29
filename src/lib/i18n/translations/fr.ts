@@ -910,6 +910,8 @@ export const fr = {
     email_sent: "E-mail envoyé.",
     undo_send_already_sent: "Impossible d’annuler. Déjà envoyé.",
     undo_send_failed: "Impossible d’annuler. Réessayez.",
+    draft_saved_as_copy:
+      "Ce brouillon a été modifié ailleurs. Votre texte a donc été enregistré dans un nouveau brouillon.",
     draft_held_for_account:
       "Ce brouillon appartient à un autre compte. Revenez à ce compte pour l’enregistrer.",
     undo_send_other_account:

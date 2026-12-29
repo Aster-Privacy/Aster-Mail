@@ -871,6 +871,8 @@ export const ar = {
     email_sent: "تم إرسال البريد.",
     undo_send_already_sent: "تعذّر التراجع. تم الإرسال بالفعل.",
     undo_send_failed: "تعذّر التراجع. حاول مرة أخرى.",
+    draft_saved_as_copy:
+      "تغيّرت هذه المسودة في مكان آخر، لذا حُفظ نصك في مسودة جديدة.",
     draft_held_for_account:
       "تنتمي هذه المسودة إلى حساب آخر. عُد إلى ذلك الحساب لحفظها.",
     undo_send_other_account:

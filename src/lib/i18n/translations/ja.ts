@@ -939,6 +939,8 @@ export const ja = {
     email_sent: "メールを送信しました。",
     undo_send_already_sent: "元に戻せませんでした。送信済みです。",
     undo_send_failed: "元に戻せませんでした。もう一度お試しください。",
+    draft_saved_as_copy:
+      "この下書きは別の場所で変更されたため、入力した内容は新しい下書きとして保存されました。",
     draft_held_for_account:
       "この下書きは別のアカウントのものです。保存するには、そのアカウントに切り替えてください。",
     undo_send_other_account:

@@ -2158,6 +2158,7 @@ export interface CommonTranslations {
   undo_send_already_sent: string;
   undo_send_failed: string;
   draft_held_for_account: string;
+  draft_saved_as_copy: string;
   undo_send_other_account: string;
   scheduled_edit_other_account: string;
   undo_send_held_for_account: string;
