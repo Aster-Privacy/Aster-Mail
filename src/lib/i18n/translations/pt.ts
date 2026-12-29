@@ -994,6 +994,11 @@ export const pt = {
       "Não é possível abrir este anexo porque a respetiva chave de encriptação não está disponível neste dispositivo.",
     attachment_content_mismatch:
       "Este anexo não corresponde à mensagem com que chegou, pelo que não foi aberto.",
+    attach_public_key: "Anexar chave pública",
+    no_public_key_for_address: "Não existe uma chave pública para este endereço",
+    public_key_not_attached:
+      "A sua chave pública não está disponível para este endereço, pelo que não foi anexada",
+    scheduled_no_public_key: "Os e-mails agendados não incluem a sua chave pública",
     scheduled_no_attachments:
       "Os e-mails agendados ainda não podem incluir anexos. Envie agora ou remova os ficheiros para agendar.",
     scheduled_connected_account:
@@ -10763,6 +10768,8 @@ export const pt = {
     send_read_receipts_description:
       "Permite que os remetentes saibam quando abre as mensagens deles.",
     alias_captcha_required: "Para criar um alias, conclua o captcha.",
+    attach_public_key_title: "Anexar a chave pública a todos os e-mails",
+    attach_public_key_description: "Adiciona a sua chave pública PGP como ficheiro .asc quando tem uma chave para o endereço de envio. Os e-mails agendados não a incluem.",
     obscure_subject_title: "Ocultar o assunto em e-mails encriptados",
     obscure_subject_description:
       "Substitui o assunto visível por três pontos quando a mensagem é encriptada e leva o assunto real dentro da parte encriptada",
@@ -15325,6 +15332,7 @@ export const pt = {
     feature_recovery_codes_encryption:
       "códigos de recuperação, gerar novos códigos, códigos de cópia de segurança",
     storage_format_title: "formato de armazenamento, IPFS, descentralizado",
+    attach_public_key_title: "anexar chave pública, partilhar a minha chave, ficheiro de chave pgp, asc",
     obscure_subject_title:
       "ocultar assunto, assunto encriptado, cabeçalhos protegidos, esconder assunto",
     trusted_devices:

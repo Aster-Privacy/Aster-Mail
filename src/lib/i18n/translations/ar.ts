@@ -1071,6 +1071,11 @@ export const ar = {
       "لا يمكن فتح هذا المرفق لأن مفتاح التشفير الخاص به غير متوفر على هذا الجهاز.",
     attachment_content_mismatch:
       "هذا المرفق لا يطابق الرسالة التي وصل معها، لذلك لم يتم فتحه.",
+    attach_public_key: "إرفاق المفتاح العام",
+    no_public_key_for_address: "لا يوجد مفتاح عام لهذا العنوان",
+    public_key_not_attached:
+      "مفتاحك العام غير متاح لهذا العنوان، لذلك لم يتم إرفاقه",
+    scheduled_no_public_key: "رسائل البريد المجدولة لا تتضمن مفتاحك العام",
     scheduled_no_attachments:
       "لا يمكن للرسائل المجدولة أن تتضمن مرفقات بعد. أرسلها الآن، أو أزل الملفات لجدولتها.",
     scheduled_connected_account:
@@ -10267,6 +10272,8 @@ export const ar = {
     send_read_receipts_label: "إرسال إشعارات القراءة",
     send_read_receipts_description: "أخبر المرسلين بوقت فتحك لرسائلهم.",
     alias_captcha_required: "لإنشاء اسم مستعار، أكمل رمز التحقق.",
+    attach_public_key_title: "إرفاق المفتاح العام بكل رسالة",
+    attach_public_key_description: "يضيف مفتاح PGP العام كملف .asc عندما يكون لديك مفتاح لعنوان الإرسال. لا تتضمنه رسائل البريد المجدولة.",
     obscure_subject_title: "إخفاء الموضوع في البريد المشفَّر",
     obscure_subject_description:
       "يستبدل الموضوع الظاهر بثلاث نقاط عندما تكون الرسالة مشفَّرة، ويحمل الموضوع الحقيقي داخل الجزء المشفَّر",
@@ -14692,6 +14699,7 @@ export const ar = {
     feature_recovery_codes_encryption:
       "رموز الاسترداد, إعادة إنشاء الرموز, رموز احتياطية",
     storage_format_title: "تنسيق التخزين, ipfs, لامركزي",
+    attach_public_key_title: "إرفاق المفتاح العام, مشاركة مفتاحي, ملف مفتاح pgp, asc",
     obscure_subject_title:
       "إخفاء الموضوع, موضوع مشفر, ترويسات محمية, البريد المشفر",
     trusted_devices: "الأجهزة الموثوقة, الأجهزة المحفوظة, قائمة الأجهزة",

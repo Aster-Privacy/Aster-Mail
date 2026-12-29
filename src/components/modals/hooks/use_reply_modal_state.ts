@@ -355,6 +355,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     current: current_draft_fields,
     restore: restore_draft_fields,
     clear_unresolved,
+    choose_public_key,
   } = use_carried_draft_fields();
   const pgp_override = carried_fields.draft_options?.force_pgp === true || null;
   const toggle_pgp = useCallback(() => {
@@ -1839,6 +1840,8 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     expiry_password,
     set_expiry_password: choose_expiry_password,
     current_draft_fields,
+    carried_fields,
+    choose_public_key,
     pgp_override,
     toggle_pgp,
     clear_unresolved,

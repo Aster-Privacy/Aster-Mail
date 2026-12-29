@@ -112,6 +112,7 @@ export interface SettingsKeywordsTranslations {
   rotate_keys_now: string;
   feature_recovery_codes_encryption: string;
   storage_format_title: string;
+  attach_public_key_title: string;
   obscure_subject_title: string;
   trusted_devices: string;
   trusted_devices_revoke: string;
@@ -2404,6 +2405,10 @@ export interface CommonTranslations {
   download_reveal_failed: string;
   attachment_locked: string;
   attachment_content_mismatch: string;
+  attach_public_key: string;
+  no_public_key_for_address: string;
+  public_key_not_attached: string;
+  scheduled_no_public_key: string;
   scheduled_no_attachments: string;
   scheduled_connected_account: string;
   connected_account_no_protection: string;
@@ -6225,6 +6230,8 @@ export interface SettingsTranslations {
   encrypt_by_default_description: string;
   require_encryption_title: string;
   require_encryption_description: string;
+  attach_public_key_title: string;
+  attach_public_key_description: string;
   obscure_subject_title: string;
   obscure_subject_description: string;
   show_encryption_indicators_title: string;

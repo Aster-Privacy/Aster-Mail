@@ -1007,6 +1007,11 @@ export const de = {
       "Dieser Anhang kann nicht geöffnet werden, weil sein Verschlüsselungsschlüssel auf diesem Gerät nicht verfügbar ist.",
     attachment_content_mismatch:
       "Dieser Anhang stimmt nicht mit der Nachricht überein, mit der er gesendet wurde, und wurde deshalb nicht geöffnet.",
+    attach_public_key: "Öffentlichen Schlüssel anhängen",
+    no_public_key_for_address: "Kein öffentlicher Schlüssel für diese Adresse",
+    public_key_not_attached:
+      "Dein öffentlicher Schlüssel ist für diese Adresse nicht verfügbar und wurde nicht angehängt",
+    scheduled_no_public_key: "Geplante E-Mails enthalten deinen öffentlichen Schlüssel nicht",
     scheduled_no_attachments:
       "Geplante E-Mails können noch keine Anhänge enthalten. Senden Sie jetzt oder entfernen Sie die Dateien, um zu planen.",
     scheduled_connected_account:
@@ -10618,6 +10623,8 @@ export const de = {
       "Absender erfahren, wann Sie ihre Nachrichten öffnen.",
     alias_captcha_required:
       "Lösen Sie das Captcha, um einen Alias zu erstellen.",
+    attach_public_key_title: "Öffentlichen Schlüssel an jede E-Mail anhängen",
+    attach_public_key_description: "Fügt deinen öffentlichen PGP-Schlüssel als .asc-Datei hinzu, wenn du einen Schlüssel für die Absenderadresse hast. Geplante E-Mails enthalten ihn nicht.",
     obscure_subject_title: "Betreff bei verschlüsselter Mail ausblenden",
     obscure_subject_description:
       "Ersetzt den sichtbaren Betreff durch drei Punkte, wenn eine Nachricht verschlüsselt ist, und überträgt den echten Betreff im verschlüsselten Teil",
@@ -15414,6 +15421,7 @@ export const de = {
     feature_recovery_codes_encryption:
       "Wiederherstellungscodes, Codes neu erzeugen, Backup-Codes",
     storage_format_title: "Speicherformat, IPFS, dezentral, dezentralisiert",
+    attach_public_key_title: "öffentlichen Schlüssel anhängen, Schlüssel teilen, PGP-Schlüsseldatei, asc",
     obscure_subject_title:
       "Betreff verbergen, verschlüsselter Betreff, geschützte Header, Betreff ausblenden",
     trusted_devices: "Vertrauenswürdige Geräte, gemerkte Geräte, Geräteliste",

@@ -1131,6 +1131,11 @@ export const fr = {
       "Cette pièce jointe ne peut pas être ouverte, car sa clé de chiffrement n'est pas disponible sur cet appareil.",
     attachment_content_mismatch:
       "Cette pièce jointe ne correspond pas au message avec lequel elle est arrivée. Elle n'a donc pas été ouverte.",
+    attach_public_key: "Joindre la clé publique",
+    no_public_key_for_address: "Aucune clé publique pour cette adresse",
+    public_key_not_attached:
+      "Votre clé publique n'est pas disponible pour cette adresse et n'a donc pas été jointe",
+    scheduled_no_public_key: "Les e-mails programmés n’incluent pas votre clé publique",
     scheduled_no_attachments:
       "Les e-mails programmés ne peuvent pas encore inclure de pièces jointes. Envoyez maintenant, ou retirez les fichiers pour programmer.",
     scheduled_connected_account:
@@ -10776,6 +10781,8 @@ export const fr = {
     send_read_receipts_description:
       "Indiquez aux expéditeurs quand vous ouvrez leurs messages.",
     alias_captcha_required: "Complétez le captcha pour créer un alias.",
+    attach_public_key_title: "Joindre la clé publique à chaque e-mail",
+    attach_public_key_description: "Ajoute votre clé publique PGP sous forme de fichier .asc quand vous avez une clé pour l’adresse d’envoi. Les e-mails programmés ne l’incluent pas.",
     obscure_subject_title: "Masquer l’objet des e-mails chiffrés",
     obscure_subject_description:
       "Remplace l’objet visible par trois points lorsqu’un message est chiffré et transporte l’objet réel dans la partie chiffrée",
@@ -15367,6 +15374,7 @@ export const fr = {
     feature_recovery_codes_encryption:
       "Codes de récupération, régénérer les codes, codes de secours",
     storage_format_title: "Format de stockage, IPFS, décentralisé",
+    attach_public_key_title: "joindre la clé publique, partager ma clé, fichier de clé pgp, asc",
     obscure_subject_title:
       "Masquer l'objet des e-mails chiffrés, objet chiffré, en-têtes protégés, masquer l'objet",
     trusted_devices:

@@ -1099,6 +1099,11 @@ export const nl = {
       "Deze bijlage kan niet worden geopend omdat de versleutelingssleutel niet beschikbaar is op dit apparaat.",
     attachment_content_mismatch:
       "Deze bijlage komt niet overeen met het bericht waarmee ze is ontvangen en is daarom niet geopend.",
+    attach_public_key: "Openbare sleutel bijvoegen",
+    no_public_key_for_address: "Geen openbare sleutel voor dit adres",
+    public_key_not_attached:
+      "Je openbare sleutel is niet beschikbaar voor dit adres en is daarom niet bijgevoegd",
+    scheduled_no_public_key: "Geplande e-mails bevatten je openbare sleutel niet",
     scheduled_no_attachments:
       "Geplande e-mails kunnen nog geen bijlagen bevatten. Verstuur nu of verwijder de bestanden om te plannen.",
     scheduled_connected_account:
@@ -10640,6 +10645,8 @@ export const nl = {
     send_read_receipts_description:
       "Laat afzenders weten wanneer je hun berichten opent.",
     alias_captcha_required: "Voltooi de captcha om een alias te maken.",
+    attach_public_key_title: "Openbare sleutel bij elke e-mail voegen",
+    attach_public_key_description: "Voegt je openbare PGP-sleutel toe als .asc-bestand wanneer je een sleutel hebt voor het afzenderadres. Geplande e-mails bevatten de sleutel niet.",
     obscure_subject_title: "Onderwerp verbergen bij versleutelde e-mail",
     obscure_subject_description:
       "Vervangt het zichtbare onderwerp door drie puntjes als een bericht versleuteld is en draagt het echte onderwerp in het versleutelde deel",
@@ -15189,6 +15196,7 @@ export const nl = {
     feature_recovery_codes_encryption:
       "codes opnieuw genereren, back-upcodes, herstelcodes",
     storage_format_title: "opslagformaat, ipfs, gedecentraliseerd",
+    attach_public_key_title: "openbare sleutel bijvoegen, mijn sleutel delen, pgp-sleutelbestand, asc",
     obscure_subject_title:
       "onderwerp verbergen, beschermde headers, versleuteld onderwerp, onderwerp versleutelen",
     trusted_devices:

@@ -1127,6 +1127,11 @@ export const es = {
       "Este archivo adjunto no se puede abrir porque su clave de cifrado no está disponible en este dispositivo.",
     attachment_content_mismatch:
       "Este archivo adjunto no coincide con el mensaje con el que llegó, por lo que no se abrió.",
+    attach_public_key: "Adjuntar clave pública",
+    no_public_key_for_address: "No hay ninguna clave pública para esta dirección",
+    public_key_not_attached:
+      "Tu clave pública no está disponible para esta dirección, así que no se adjuntó",
+    scheduled_no_public_key: "Los correos programados no incluyen tu clave pública",
     scheduled_no_attachments:
       "Los correos programados aún no pueden incluir archivos adjuntos. Envíalo ahora o quita los archivos para programarlo.",
     scheduled_connected_account:
@@ -10692,6 +10697,8 @@ export const es = {
     send_read_receipts_description:
       "Permite que los remitentes sepan cuándo abres sus mensajes.",
     alias_captcha_required: "Para crear un alias, completa el captcha.",
+    attach_public_key_title: "Adjuntar la clave pública a todos los correos",
+    attach_public_key_description: "Añade tu clave pública PGP como archivo .asc cuando tienes una clave para la dirección de envío. Los correos programados no la incluyen.",
     obscure_subject_title: "Ocultar el asunto en el correo cifrado",
     obscure_subject_description:
       "Sustituye el asunto visible por tres puntos cuando un mensaje está cifrado y lleva el asunto real dentro de la parte cifrada",
@@ -15219,6 +15226,7 @@ export const es = {
     feature_recovery_codes_encryption:
       "Códigos de recuperación, regenerar códigos, códigos de respaldo",
     storage_format_title: "Formato de almacenamiento, IPFS, descentralizado",
+    attach_public_key_title: "adjuntar clave pública, compartir mi clave, archivo de clave pgp, asc",
     obscure_subject_title:
       "Ocultar asunto en correo cifrado, asunto cifrado, encabezados protegidos, ocultar asunto",
     trusted_devices:

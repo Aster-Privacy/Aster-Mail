@@ -101,6 +101,7 @@ export interface ReplyParams {
   require_encryption?: boolean;
   is_plain_text?: boolean;
   priority?: OutgoingPriority;
+  attach_public_key?: boolean;
   lock_scope?: RecipientLockScope | null;
   shown_locked?: string[];
   owner_account_id?: string | null;
@@ -123,6 +124,7 @@ export interface ForwardParams {
   require_encryption?: boolean;
   is_plain_text?: boolean;
   priority?: OutgoingPriority;
+  attach_public_key?: boolean;
   lock_scope?: RecipientLockScope | null;
   owner_account_id?: string | null;
 }
@@ -501,6 +503,7 @@ async function dispatch_reply(
       has_attachments: carries_files({
         body: params.message,
         attachments: params.attachments,
+        attach_public_key: params.attach_public_key,
       }),
     },
   );
@@ -576,6 +579,7 @@ async function dispatch_reply(
         sender_alias_hash: params.sender_alias_hash,
         sender_display_name: params.sender_display_name,
         attachments: params.attachments,
+        attach_public_key: params.attach_public_key,
         encryption_options: reply_encryption_options(params.require_encryption),
         pgp_recipients,
         is_plain_text: params.is_plain_text,
@@ -621,6 +625,7 @@ async function dispatch_reply(
       sender_alias_hash: params.sender_alias_hash,
       sender_display_name: params.sender_display_name,
       attachments: params.attachments,
+      attach_public_key: params.attach_public_key,
       encryption_options: reply_encryption_options(params.require_encryption),
       pgp_recipients,
       is_plain_text: params.is_plain_text,
@@ -765,6 +770,7 @@ async function dispatch_forward(
       has_attachments: carries_files({
         body: full_body,
         attachments: params.attachments,
+        attach_public_key: params.attach_public_key,
       }),
     },
   );
@@ -838,6 +844,7 @@ async function dispatch_forward(
         sender_alias_hash: params.sender_alias_hash,
         sender_display_name: params.sender_display_name,
         attachments: params.attachments,
+        attach_public_key: params.attach_public_key,
         forward_original_mail_id: params.forward_original_mail_id,
         encryption_options: reply_encryption_options(params.require_encryption),
         pgp_recipients,
@@ -880,6 +887,7 @@ async function dispatch_forward(
       sender_alias_hash: params.sender_alias_hash,
       sender_display_name: params.sender_display_name,
       attachments: params.attachments,
+      attach_public_key: params.attach_public_key,
       forward_original_mail_id: params.forward_original_mail_id,
       encryption_options: reply_encryption_options(params.require_encryption),
       pgp_recipients,

@@ -196,6 +196,7 @@ import {
   prompt_expiry_upgrade,
 } from "@/components/compose/expiry_plan_gate";
 import {
+  draft_public_key_choice,
   has_expiry_passed,
   unresolved_draft_options,
 } from "@/services/draft_send_options";
@@ -208,6 +209,11 @@ import {
   linked_sender_awaits_settings,
   linked_sender_lacks_protection,
 } from "@/components/compose/linked_sender_gate";
+import {
+  resolve_attach_public_key,
+  with_outgoing_public_key,
+} from "@/services/public_key_attachment";
+import { use_public_key_option } from "@/components/compose/use_public_key_option";
 
 export function use_forward_modal({
   is_open,
@@ -338,11 +344,19 @@ export function use_forward_modal({
   const open_token_ref = useRef(0);
   const missing_files_pending_ref = useRef(false);
   const {
+    fields: carried_fields,
     current: current_draft_fields,
     restore: restore_draft_fields,
+    choose_public_key,
     add_missing_files,
     missing_files,
   } = use_carried_draft_fields();
+  const public_key_option = use_public_key_option({
+    sender_email: selected_sender?.email || user?.email,
+    fields: carried_fields,
+    preference: preferences.attach_public_key,
+    choose: choose_public_key,
+  });
 
   useEffect(() => {
     if (!is_sending) return;
@@ -1347,7 +1361,20 @@ export function use_forward_modal({
       );
     }
 
+    const attach_public_key = await resolve_attach_public_key(
+      draft_public_key_choice(kept_fields),
+      preferences.attach_public_key,
+      selected_sender?.email || user?.email,
+    );
+
     if (selected_sender?.type === "external" && selected_sender.address_hash) {
+      const outgoing = await with_outgoing_public_key({
+        attach_public_key,
+        attachments: attachments_ref.current.filter(
+          (att) => !embedded_attachment_ids.has(att.id),
+        ),
+        sender_email: selected_sender.email,
+      });
       const subject = forward_subject_for(
         email_subject,
         t("mail.forward_subject_prefix"),
@@ -1361,9 +1388,7 @@ export function use_forward_modal({
       const { body: external_body, attachments: external_attachments } =
         prepare_external_account_send(
           ext_body,
-          attachments_ref.current.filter(
-            (att) => !embedded_attachment_ids.has(att.id),
-          ),
+          outgoing.attachments ?? [],
           is_plain_text_ref.current,
         );
       const ext_result = await send_via_external_account(
@@ -1516,6 +1541,7 @@ export function use_forward_modal({
         require_encryption: preferences.require_encryption === true,
         is_plain_text: is_plain_text_mode,
         priority: outgoing_priority(priority),
+        ...(attach_public_key ? { attach_public_key: true } : {}),
         lock_scope,
         owner_account_id: send_owner(),
       },
@@ -1664,6 +1690,7 @@ export function use_forward_modal({
     expires_at,
     expiry_password,
     preferences.require_encryption,
+    preferences.attach_public_key,
     plan_limits,
     is_feature_locked,
     selected_sender,
@@ -1918,6 +1945,16 @@ export function use_forward_modal({
 
       on_close();
 
+      if (
+        await resolve_attach_public_key(
+          draft_public_key_choice(current_draft_fields()),
+          preferences.attach_public_key,
+          scheduled_sender_email,
+        )
+      ) {
+        show_toast(t("common.scheduled_no_public_key"), "info");
+      }
+
       setTimeout(() => {
         emit_scheduled_changed({ action: "created" });
       }, EVENT_DISPATCH_DELAY_MS);
@@ -1948,6 +1985,7 @@ export function use_forward_modal({
     get_forward_content,
     preferences.show_aster_branding,
     preferences.require_encryption,
+    preferences.attach_public_key,
     preferences.show_encryption_indicators,
     selected_sender,
     expires_at,
@@ -2213,6 +2251,7 @@ export function use_forward_modal({
     lock_scope,
     priority,
     set_priority,
+    ...public_key_option,
     t,
     reduce_motion,
     user,

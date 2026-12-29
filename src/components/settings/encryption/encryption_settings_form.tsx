@@ -107,6 +107,7 @@ interface EncryptionSettingsFormProps {
   preferences: {
     auto_discover_keys: boolean;
     encrypt_emails: boolean;
+    attach_public_key: boolean;
     require_encryption: boolean;
     obscure_subject_when_encrypted: boolean;
     show_encryption_indicators: boolean;
@@ -248,6 +249,18 @@ export function EncryptionSettingsForm({
           }}
           on_toggle={handle_encrypt_emails_toggle}
           title={t("settings.encrypt_by_default_title")}
+        />
+        <ToggleSetting
+          description={t("settings.attach_public_key_description")}
+          enabled={preferences.attach_public_key}
+          on_toggle={() =>
+            update_preference(
+              "attach_public_key",
+              !preferences.attach_public_key,
+              true,
+            )
+          }
+          title={t("settings.attach_public_key_title")}
         />
         <ToggleSetting
           description={t("settings.obscure_subject_description")}

@@ -154,6 +154,7 @@ import {
   with_draft_controls,
 } from "@/services/draft_send_options";
 import { open_draft_options } from "@/services/draft_options_record";
+import { use_public_key_option } from "@/components/compose/use_public_key_option";
 
 export interface UseComposeOptions {
   on_close: () => void;
@@ -212,6 +213,9 @@ export interface UseComposeReturn {
   toggle_plain_text_mode: () => void;
   priority: MailPriority;
   set_priority: (priority: MailPriority) => void;
+  attach_public_key: boolean;
+  public_key_available: boolean;
+  toggle_attach_public_key: () => void;
   show_plain_text_confirm: boolean;
   confirm_plain_text_mode: () => void;
   cancel_plain_text_confirm: () => void;
@@ -764,6 +768,13 @@ export function use_compose({
     () => commit_typed_recipients_ref.current(),
     [],
   );
+
+  const public_key_option = use_public_key_option({
+    sender_email: selected_sender?.email || user?.email,
+    fields: carried_fields.fields,
+    preference: preferences.attach_public_key,
+    choose: carried_fields.choose_public_key,
+  });
 
   const send_hook = use_compose_send({
     flush_input: flush_editor_input_now,
@@ -1921,6 +1932,7 @@ export function use_compose({
     toggle_plain_text_mode: editor_hook.toggle_plain_text_mode,
     priority,
     set_priority,
+    ...public_key_option,
     show_plain_text_confirm: editor_hook.show_plain_text_confirm,
     confirm_plain_text_mode: editor_hook.confirm_plain_text_mode,
     cancel_plain_text_confirm: editor_hook.cancel_plain_text_confirm,

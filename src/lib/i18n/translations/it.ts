@@ -1125,6 +1125,11 @@ export const it = {
       "Questo allegato non può essere aperto perché la sua chiave di crittografia non è disponibile su questo dispositivo.",
     attachment_content_mismatch:
       "Questo allegato non corrisponde al messaggio con cui è arrivato, quindi non è stato aperto.",
+    attach_public_key: "Allega chiave pubblica",
+    no_public_key_for_address: "Nessuna chiave pubblica per questo indirizzo",
+    public_key_not_attached:
+      "La tua chiave pubblica non è disponibile per questo indirizzo, quindi non è stata allegata",
+    scheduled_no_public_key: "Le email programmate non includono la tua chiave pubblica",
     scheduled_no_attachments:
       "Le email programmate non possono ancora includere allegati. Invia ora oppure rimuovi i file per programmarla.",
     scheduled_connected_account:
@@ -10683,6 +10688,8 @@ export const it = {
     send_read_receipts_description:
       "Fai sapere ai mittenti quando apri i loro messaggi.",
     alias_captcha_required: "Per creare un alias, completa il captcha.",
+    attach_public_key_title: "Allega la chiave pubblica a ogni email",
+    attach_public_key_description: "Aggiunge la tua chiave pubblica PGP come file .asc quando hai una chiave per l’indirizzo del mittente. Le email programmate non la includono.",
     obscure_subject_title: "Nascondi l’oggetto nella posta cifrata",
     obscure_subject_description:
       "Sostituisce l’oggetto visibile con tre puntini quando un messaggio è cifrato e porta l’oggetto reale nella parte cifrata",
@@ -15241,6 +15248,7 @@ export const it = {
     feature_recovery_codes_encryption:
       "codici di recupero, rigenera codici, codici di backup",
     storage_format_title: "formato di archiviazione, IPFS, decentralizzato",
+    attach_public_key_title: "allega chiave pubblica, condividi la mia chiave, file chiave pgp, asc",
     obscure_subject_title:
       "nascondi oggetto, oggetto crittografato, intestazioni protette, oggetto cifrato",
     trusted_devices:
