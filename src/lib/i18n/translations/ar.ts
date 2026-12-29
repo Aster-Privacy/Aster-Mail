@@ -11039,6 +11039,7 @@ export const ar = {
     show_plain_text: "عرض كنص عادي",
     show_original: "عرض الأصل",
     share: "مشاركة",
+    removing_returns_to_sent: "تؤدي إزالته من المجلد إلى إعادته إلى المرسل.",
     move_to_folder: "نقل إلى مجلد",
     apply_label: "تطبيق تصنيف",
     select: "تحديد",

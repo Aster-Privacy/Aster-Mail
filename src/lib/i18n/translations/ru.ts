@@ -11564,6 +11564,7 @@ export const ru = {
     show_plain_text: "Показать как обычный текст",
     show_original: "Показать оригинал",
     share: "Поделиться",
+    removing_returns_to_sent: "Если убрать письмо из папки, оно вернется в «Отправленные».",
     move_to_folder: "Переместить в папку",
     apply_label: "Применить метку",
     select: "Выбрать",

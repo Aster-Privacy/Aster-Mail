@@ -11425,6 +11425,7 @@ export const es = {
     show_plain_text: "Mostrar como texto sin formato",
     show_original: "Mostrar original",
     share: "Compartir",
+    removing_returns_to_sent: "Si lo quitas de la carpeta, vuelve a Enviados.",
     move_to_folder: "Mover a carpeta",
     apply_label: "Aplicar etiqueta",
     select: "Seleccionar",

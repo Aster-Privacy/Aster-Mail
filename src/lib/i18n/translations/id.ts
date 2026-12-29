@@ -10293,6 +10293,7 @@ export const id: Translations = {
     forwarded_via: "melalui {{ address }}",
     forwarded_by_label: "Diteruskan oleh",
     new_reaction: "Reaksi baru",
+    removing_returns_to_sent: "Menghapusnya dari folder akan mengembalikannya ke Terkirim.",
     move_to_folder: "Pindahkan ke folder",
     apply_label: "Terapkan label",
     select: "Pilih",

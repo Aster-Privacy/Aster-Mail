@@ -11385,6 +11385,7 @@ export const nl = {
     show_plain_text: "Tonen als platte tekst",
     show_original: "Origineel tonen",
     share: "Delen",
+    removing_returns_to_sent: "Als je het uit de map verwijdert, komt het terug in Verzonden.",
     move_to_folder: "Naar map verplaatsen",
     apply_label: "Label toepassen",
     select: "Selecteren",

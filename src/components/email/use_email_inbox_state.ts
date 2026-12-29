@@ -52,6 +52,7 @@ import { removed_within } from "@/services/removed_items";
 import { has_passphrase_in_memory } from "@/services/crypto/memory_key_store";
 import { builtin_category_def } from "@/data/category_catalog";
 import { type BulkScopeFilter } from "@/services/api/mail";
+import { moves_out_of_sent } from "@/services/sent_moves";
 import { list_group_by_in_view } from "@/services/mail_sort/view_membership";
 import {
   filter_emails_by_view,
@@ -653,7 +654,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
         : Math.max(
             0,
             (!email_state.has_load_error || current_page > 0) &&
-                email_state.total_messages > 0
+              email_state.total_messages > 0
               ? email_state.total_messages
               : stats_total_for_view || 0,
           );
@@ -917,7 +918,14 @@ export function use_email_inbox_state(props: EmailInboxProps) {
       case "snoozed":
         return { is_snoozed: true, is_trashed: false, is_spam: false };
       case "sent":
-        return { item_type: "sent", is_trashed: false, is_spam: false };
+        return {
+          item_type: "sent",
+          is_trashed: false,
+          is_spam: false,
+          ...(moves_out_of_sent(current_view)
+            ? { exclude_moved_sent: true }
+            : {}),
+        };
       case "all":
         return { is_trashed: false, is_spam: false };
       case "":
@@ -1084,19 +1092,20 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     settled_pager_total_ref.current.total = unfiltered_total_for_pages;
   }
 
-  const pager_total = list_load_failed && current_page === 0
-    ? 0
-    : is_server_filtered
-      ? resolve_filtered_pager_total(
-          server_filtered_total,
-          total_pages,
-          page_size,
-        )
-      : category_total_pending
-        ? settled_pager_total_ref.current.total
-        : is_client_filtered
-          ? unfiltered_total_for_pages
-          : effective_total_for_pages;
+  const pager_total =
+    list_load_failed && current_page === 0
+      ? 0
+      : is_server_filtered
+        ? resolve_filtered_pager_total(
+            server_filtered_total,
+            total_pages,
+            page_size,
+          )
+        : category_total_pending
+          ? settled_pager_total_ref.current.total
+          : is_client_filtered
+            ? unfiltered_total_for_pages
+            : effective_total_for_pages;
 
   const nav = use_inbox_navigation({
     current_page,

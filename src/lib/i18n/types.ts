@@ -10118,6 +10118,7 @@ export interface MailTranslations {
   forwarded_via: string;
   forwarded_by_label: string;
   new_reaction: string;
+  removing_returns_to_sent: string;
   move_to_folder: string;
   apply_label: string;
   select: string;

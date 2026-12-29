@@ -11445,6 +11445,7 @@ export const pt_br = {
     show_plain_text: "Mostrar como texto simples",
     show_original: "Mostrar original",
     share: "Compartilhar",
+    removing_returns_to_sent: "Ao remover da pasta, a mensagem volta para Enviados.",
     move_to_folder: "Mover para pasta",
     apply_label: "Aplicar etiqueta",
     select: "Selecionar",

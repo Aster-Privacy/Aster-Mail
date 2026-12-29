@@ -10835,6 +10835,7 @@ export const hi = {
     forwarded_via: "{{ address }} के माध्यम से",
     forwarded_by_label: "द्वारा अग्रेषित",
     new_reaction: "नई प्रतिक्रिया",
+    removing_returns_to_sent: "इसे फ़ोल्डर से हटाने पर यह भेजे गए में वापस आ जाता है।",
     move_to_folder: "फ़ोल्डर में ले जाएं",
     apply_label: "लेबल लगाएं",
     select: "चुनें",

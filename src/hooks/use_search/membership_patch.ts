@@ -26,6 +26,7 @@ export interface MembershipPatch {
   remove_tag_tokens?: string[];
   folders?: { folder_token: string; name: string }[];
   remove_folder_tokens?: string[];
+  moved_from_sent?: boolean;
 }
 
 function same_tokens(a: string[], b: string[]): boolean {

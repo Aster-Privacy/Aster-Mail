@@ -11535,6 +11535,7 @@ export const de = {
     show_plain_text: "Als reinen Text anzeigen",
     show_original: "Original anzeigen",
     share: "Teilen",
+    removing_returns_to_sent: "Wenn du sie aus dem Ordner entfernst, erscheint sie wieder unter „Gesendet“.",
     move_to_folder: "In Ordner verschieben",
     apply_label: "Label anwenden",
     select: "Auswählen",
