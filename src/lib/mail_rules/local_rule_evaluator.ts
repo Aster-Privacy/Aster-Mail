@@ -50,7 +50,9 @@ import {
 } from "@/lib/mail_rules/rule_regex";
 import { SOURCE_ASTER_VALUE } from "@/services/external_sources";
 import { strip_html_tags } from "@/lib/html_sanitizer";
-import { parse_ratchet_envelope } from "@/services/crypto/ratchet_types";
+import { is_ratchet_body_text } from "@/services/crypto/ratchet_types";
+import { ASTER_SUBJECT_BUNDLE_MARKER } from "@/utils/email_crypto";
+import { is_unreadable_body } from "@/utils/undecryptable_body";
 
 const SECONDS_PER_DAY = 86_400;
 
@@ -76,6 +78,30 @@ const FORWARD_SUBJECT_PREFIXES = [
 
 const CALENDAR_EXTENSIONS = [".ics", ".ical", ".ifb"];
 
+type ConditionTypes = ReadonlySet<Condition["type"]>;
+
+const ATTACHMENT_NAME_CONDITIONS: ConditionTypes = new Set([
+  "attachment_name",
+  "has_calendar_invite",
+]);
+
+const PGP_CONDITIONS: ConditionTypes = new Set([
+  "body",
+  "reply_to",
+  "to",
+  "cc",
+  "any_recipient",
+  "recipient_count",
+]);
+
+const SEALED_CONDITIONS: ConditionTypes = new Set([
+  ...PGP_CONDITIONS,
+  "subject",
+  "is_forward",
+]);
+
+const PGP_MESSAGE_START = /(?:^[ \t]*|>)-----BEGIN PGP MESSAGE-----/m;
+
 export type LocalAuthResult = Exclude<AuthResultValue, "missing">;
 
 export interface LocalRuleInput {
@@ -97,6 +123,7 @@ export interface LocalRuleInput {
   spf_result: LocalAuthResult | null;
   dmarc_result: LocalAuthResult | null;
   source_id: string | null;
+  unread_conditions?: ConditionTypes;
 }
 
 export interface LocalRuleShape {
@@ -161,18 +188,20 @@ export function condition_supports_local_evaluation(
   }
 }
 
-function condition_uses_attachment_names(condition: Condition): boolean {
+function condition_uses(condition: Condition, types: ConditionTypes): boolean {
   switch (condition.type) {
     case "and":
     case "or":
-      return condition.conditions.some(condition_uses_attachment_names);
+      return condition.conditions.some((c) => condition_uses(c, types));
     case "not":
-      return condition_uses_attachment_names(condition.condition);
-    case "attachment_name":
-    case "has_calendar_invite":
-      return true;
+      return condition_uses(condition.condition, types);
+    case "header":
+      return (
+        types.has("reply_to") &&
+        condition.name.trim().toLowerCase() === "reply-to"
+      );
     default:
-      return false;
+      return types.has(condition.type);
   }
 }
 
@@ -180,10 +209,12 @@ export function local_input_is_complete(
   rule: LocalRuleShape,
   input: LocalRuleInput,
 ): boolean {
-  return (
-    input.attachment_names !== null ||
-    !rule.conditions.some(condition_uses_attachment_names)
-  );
+  const uses = (types: ConditionTypes) =>
+    rule.conditions.some((c) => condition_uses(c, types));
+
+  if (input.unread_conditions && uses(input.unread_conditions)) return false;
+
+  return input.attachment_names !== null || !uses(ATTACHMENT_NAME_CONDITIONS);
 }
 
 export function rule_supports_local_evaluation(rule: LocalRuleShape): boolean {
@@ -479,9 +510,31 @@ function envelope_html_text(envelope: Record<string, unknown>): string {
   const html =
     envelope_string(envelope.body_html) || envelope_string(envelope.html_body);
 
-  return html && parse_ratchet_envelope(html) === null
-    ? strip_html_tags(html)
-    : "";
+  return html && !is_ratchet_body_text(html) ? strip_html_tags(html) : "";
+}
+
+export function is_sealed_body(body: string): boolean {
+  return (
+    is_ratchet_body_text(body) ||
+    is_unreadable_body(body) ||
+    body.includes(ASTER_SUBJECT_BUNDLE_MARKER)
+  );
+}
+
+function unread_conditions(
+  envelope: Record<string, unknown>,
+): ConditionTypes | undefined {
+  const bodies = [
+    envelope.body_text,
+    envelope.text_body,
+    envelope.body_html,
+    envelope.html_body,
+  ].map(envelope_string);
+
+  if (bodies.some(is_sealed_body)) return SEALED_CONDITIONS;
+  if (!bodies.some((body) => PGP_MESSAGE_START.test(body))) return undefined;
+
+  return envelope.subject ? PGP_CONDITIONS : SEALED_CONDITIONS;
 }
 
 function recipient_addresses(value: unknown): string[] {
@@ -627,5 +680,6 @@ export function local_input_from_envelope(
     spf_result: parse_auth_result(item.spf_result),
     dmarc_result: parse_auth_result(item.dmarc_result),
     source_id: item.source_id ?? null,
+    unread_conditions: unread_conditions(envelope),
   };
 }
