@@ -316,10 +316,12 @@ async function prefer_escrowed_plaintext(
   dedupe_key: string,
   message_id: string | undefined,
   binding: PlaintextBinding,
-): Promise<string> {
-  if (!is_unauthenticated_plaintext(plaintext, dedupe_key)) return plaintext;
-  if (escrow_upgrade_misses.has(dedupe_key)) return plaintext;
-  if (await opening_undecided(dedupe_key, binding)) return plaintext;
+): Promise<{ plaintext: string; from_escrow: boolean }> {
+  const kept = { plaintext, from_escrow: false };
+
+  if (!is_unauthenticated_plaintext(plaintext, dedupe_key)) return kept;
+  if (escrow_upgrade_misses.has(dedupe_key)) return kept;
+  if (await opening_undecided(dedupe_key, binding)) return kept;
 
   let escrowed: string | null;
 
@@ -330,13 +332,13 @@ async function prefer_escrowed_plaintext(
       note_escrow_upgrade_miss(dedupe_key);
     }
 
-    return plaintext;
+    return kept;
   }
 
   if (escrowed === null) {
     note_escrow_upgrade_miss(dedupe_key);
 
-    return plaintext;
+    return kept;
   }
 
   clear_unauthenticated_plaintext(escrowed, dedupe_key);
@@ -347,7 +349,7 @@ async function prefer_escrowed_plaintext(
     note_message_sender_identity(message_id ?? dedupe_key);
   }
 
-  return escrowed;
+  return { plaintext: escrowed, from_escrow: true };
 }
 
 async function sender_continuity(
@@ -423,13 +425,26 @@ async function is_first_contact(
 type OwnerClaimStanding =
   "none" | "matched" | "outdated" | "refused" | "unknown";
 
+function claims_owner(
+  data: RatchetRecipientData | null,
+): data is RatchetRecipientData {
+  return !!data?.ephemeral_key && (data.x3dh_v ?? 0) >= X3DH_VERSION_ACCOUNT_BOUND;
+}
+
 async function owner_claim_standing(
   data: RatchetRecipientData | null,
   sender_email: string,
+  opened_fingerprint?: string,
 ): Promise<OwnerClaimStanding> {
-  if (!data?.ephemeral_key) return "none";
-  if ((data.x3dh_v ?? 0) < X3DH_VERSION_ACCOUNT_BOUND) return "none";
-  if (!data.ifp || !fingerprint_from_hex(data.ifp)) return "refused";
+  if (opened_fingerprint) {
+    if (data?.ifp && data.ifp !== opened_fingerprint) return "refused";
+  } else if (!claims_owner(data)) {
+    return "none";
+  }
+
+  const ifp = opened_fingerprint ?? data?.ifp;
+
+  if (!ifp || !fingerprint_from_hex(ifp)) return "refused";
 
   const peer = sender_email.trim().toLowerCase();
 
@@ -437,14 +452,14 @@ async function owner_claim_standing(
     const pin = await lookup_owner_key_pin(peer);
 
     if (pin === "unreadable" || pin?.conflict) return "unknown";
-    if (is_replaced_key(pin, data.ifp)) return "outdated";
-    if (pin) return pin.fingerprint === data.ifp ? "matched" : "refused";
+    if (is_replaced_key(pin, ifp)) return "outdated";
+    if (pin) return pin.fingerprint === ifp ? "matched" : "refused";
 
     const published = await published_owner_fingerprint(peer);
 
     if (published === null) return "unknown";
 
-    return published === data.ifp ? "matched" : "outdated";
+    return published === ifp ? "matched" : "outdated";
   } catch {
     return "unknown";
   }
@@ -471,7 +486,14 @@ async function settle_cached_plaintext(
   binding: PlaintextBinding,
   sent_at?: number,
 ): Promise<RatchetDecryptAttempt> {
-  const claim = await owner_claim_standing(data, sender_email);
+  const was_unproven = is_unauthenticated_plaintext(cached, dedupe_key);
+  const opened_fingerprint = (await read_cached_opening(dedupe_key, binding))
+    ?.owner_fingerprint;
+  const claim = await owner_claim_standing(
+    data,
+    sender_email,
+    opened_fingerprint,
+  );
   const uncommitted = is_shown_unverified_without_commitment(data);
 
   if (
@@ -487,12 +509,15 @@ async function settle_cached_plaintext(
     };
   }
 
-  const plaintext = await prefer_escrowed_plaintext(
+  const { plaintext, from_escrow } = await prefer_escrowed_plaintext(
     cached,
     dedupe_key,
     message_id,
     binding,
   );
+  const still_unproven = was_unproven && !from_escrow;
+
+  if (still_unproven) mark_unauthenticated_plaintext(plaintext, dedupe_key);
   const opening = await read_cached_opening(dedupe_key, binding);
   const standing: OpeningStanding = opening?.downgraded
     ? "downgraded"
@@ -525,6 +550,7 @@ async function settle_cached_plaintext(
   await reopen_cleared_sender(...saved, sender_email);
   if (
     is_unconfirmed_sender_plaintext(plaintext, dedupe_key) &&
+    !still_unproven &&
     !is_unauthenticated_plaintext(plaintext, dedupe_key) &&
     (await settles_opening(opening, data, ...saved))
   ) {
@@ -757,22 +783,28 @@ async function attempt_ratchet_decrypt(
       if (continuity === "unreadable")
         record_peer_identity_event(sender_email, "unreadable");
 
+      let from_escrow = false;
+
       if (dedupe_key && lane_plaintext) {
         const kept = await from_cache("kept");
 
         if (kept) return kept;
 
-        plaintext = await prefer_escrowed_plaintext(
+        ({ plaintext, from_escrow } = await prefer_escrowed_plaintext(
           plaintext,
           dedupe_key,
           message_id,
           binding,
-        );
+        ));
       }
 
-      const unauthenticated =
-        unproven(plaintext) || (lane_plaintext && plaintext === "");
-      const from_escrow = lane_plaintext && !unauthenticated;
+      const unauthenticated = lane_plaintext
+        ? !from_escrow || unproven(plaintext) || plaintext === ""
+        : unproven(plaintext);
+
+      if (lane_plaintext && unauthenticated) {
+        mark_unauthenticated_plaintext(plaintext, dedupe_key ?? "");
+      }
       const opened_at = Date.now();
       const { standing, saved_sent_at: server_sent_at } =
         await judge_first_opening(
@@ -800,6 +832,12 @@ async function attempt_ratchet_decrypt(
         account_unbound: decrypted.account_unbound,
         sent_at: opened_at,
         server_sent_at,
+        ...(!lane_plaintext &&
+        !decrypted.account_unbound &&
+        claims_owner(data) &&
+        data.ifp
+          ? { owner_fingerprint: data.ifp }
+          : {}),
         ...(await marked(decrypted, sender_email, attributed && first_contact)),
       };
 
@@ -2043,7 +2081,13 @@ async function open_ratchet_for_recipient(
       !repeated &&
       (plaintext === null || !ratchet) &&
       (identity_status === "verified" ||
-        (sender_unchecked && !account_binding_refused))
+        (sender_unchecked &&
+          !account_binding_refused &&
+          !first_contact &&
+          (await check_sender_identity_continuity(
+            sender_email,
+            sender_identity_key,
+          )) === "known"))
     ) {
       const peer_session = await decrypt_with_peer_session(
         conversation_id,

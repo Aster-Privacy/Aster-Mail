@@ -81,6 +81,7 @@ interface CachedPlaintext {
   session_bound?: boolean;
   weak_session?: number;
   sender_unchecked?: boolean;
+  owner_fingerprint?: string;
   item_id?: string;
 }
 
@@ -100,6 +101,7 @@ export interface CachedOpening {
   sender_unchecked?: boolean;
   sender_confirmed?: boolean;
   sender_checked?: boolean;
+  owner_fingerprint?: string;
 }
 
 export interface CachedOpeningState {
@@ -112,6 +114,7 @@ export interface CachedOpeningState {
   session_bound?: boolean;
   weak_session?: number;
   sender_unchecked?: boolean;
+  owner_fingerprint?: string;
 }
 
 function valid_sent_at(value: unknown): number | undefined {
@@ -137,6 +140,9 @@ function opening_fields(opening: CachedOpening): CachedOpening {
       ? { weak_session: opening.weak_session }
       : {}),
     ...(opening.sender_unchecked ? { sender_unchecked: true } : {}),
+    ...(opening.owner_fingerprint
+      ? { owner_fingerprint: opening.owner_fingerprint }
+      : {}),
     ...(sent_at !== undefined ? { sent_at } : {}),
     ...(server_sent_at !== undefined ? { server_sent_at } : {}),
   };
@@ -619,6 +625,7 @@ function next_written_entry(
             }
           : {}),
         weak_session: heir.weak_session ?? opening.weak_session,
+        owner_fingerprint: heir.owner_fingerprint ?? opening.owner_fingerprint,
         sender_unchecked:
           opening.sender_unchecked ||
           (heir.sender_unchecked === true &&
@@ -756,6 +763,9 @@ export async function read_cached_opening(
         : {}),
       ...(found.entry.sender_unchecked === true
         ? { sender_unchecked: true }
+        : {}),
+      ...(is_heritable_entry(found.entry) && found.entry.owner_fingerprint
+        ? { owner_fingerprint: found.entry.owner_fingerprint }
         : {}),
       sent_at,
       server_sent_at:
