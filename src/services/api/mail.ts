@@ -767,7 +767,9 @@ export async function bulk_permanent_delete(
   settle_own_mail_mutation(own, !result.error);
   if (!result.error) {
     note_purged_mail({ ids });
-    await forget_deleted_mail(ids);
+    if ((result.data?.deleted_count ?? 0) >= new Set(ids).size) {
+      await forget_deleted_mail(ids);
+    }
   }
 
   return result;
