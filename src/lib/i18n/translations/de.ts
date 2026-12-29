@@ -13598,6 +13598,10 @@ export const de = {
       "Dieses Gerät hat den Verschlüsselungsschlüssel eines Empfängers nicht bestätigt, daher wurde die Nachricht nicht gesendet. Um sie zu senden, versuchen Sie es erneut, vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person und wählen Sie dann „Schlüssel vertrauen“.",
     recipient_handshake_weaker:
       "Die Verschlüsselungsschlüssel eines Empfängers bieten jetzt weniger Schutz als zuvor, daher wurde die Nachricht nicht gesendet. Bitten Sie die Person, Aster zu öffnen oder ihre App zu aktualisieren, und versuchen Sie es dann erneut.",
+    sent_copy_files_pending:
+      "Deine Nachricht wurde gesendet, aber die Anhänge sind noch nicht in „Gesendet“. Öffne Aster Mail später erneut, um das Speichern abzuschließen.",
+    sent_copy_files_failed:
+      "Deine Nachricht wurde gesendet, aber die Anhänge konnten nicht in „Gesendet“ gespeichert werden.",
     sent_copy_keys_missing:
       "Für dein Konto sind keine Verschlüsselungsschlüssel veröffentlicht. Daher lässt sich die Kopie dieser Nachricht in „Gesendet“ auf deinen anderen Geräten möglicherweise nicht öffnen.",
     recipient_lane_key_refused:

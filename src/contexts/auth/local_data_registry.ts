@@ -56,6 +56,7 @@ export const INDEXED_DB_NAMES: readonly string[] = [
   "astermail_offline_cache",
   "astermail_image_cache",
   "astermail_session_db",
+  "astermail_sent_copy_uploads",
 ];
 
 const DATABASE_DELETE_TIMEOUT_MS = 3000;

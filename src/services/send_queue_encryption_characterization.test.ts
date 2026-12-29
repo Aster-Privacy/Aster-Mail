@@ -1109,6 +1109,48 @@ describe("execute_external_send", () => {
     );
   });
 
+  it("retries a sent copy upload that the server answers with an error", async () => {
+    vi.mocked(send_external_email).mockResolvedValueOnce({
+      data: { success: true, mail_item_id: "mail-retry" },
+    } as never);
+    vi.mocked(encrypt_attachments_for_send).mockResolvedValueOnce([
+      {
+        encrypted_data: "ct",
+        data_nonce: "n",
+        sender_encrypted_meta: "m",
+        sender_meta_nonce: "mn",
+      },
+    ] as never);
+    vi.mocked(create_attachment).mockResolvedValueOnce({
+      error: "bad gateway",
+      code: "SERVER_ERROR",
+    });
+
+    await execute_external_send({
+      to: ["outsider@example.com"],
+      subject: "s",
+      body: "b",
+      attachments: [
+        {
+          id: "a1",
+          name: "report.pdf",
+          size: "1 KB",
+          size_bytes: 1024,
+          mime_type: "application/pdf",
+          data: new ArrayBuffer(1024),
+        },
+      ],
+    } as never);
+
+    await vi.waitFor(() =>
+      expect(
+        vi
+          .mocked(create_attachment)
+          .mock.calls.filter(([mail_item_id]) => mail_item_id === "mail-retry"),
+      ).toHaveLength(2),
+    );
+  });
+
   it("honours the acknowledge flag", async () => {
     await execute_external_send(
       { to: ["outsider@example.com"], subject: "s", body: "b" },

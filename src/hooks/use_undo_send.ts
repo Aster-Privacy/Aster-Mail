@@ -54,6 +54,7 @@ import {
   settle_switch_send,
   take_lost_switch_sends,
 } from "@/services/held_compose_store";
+import { forget_sent_copy_uploads } from "@/services/sent_copy_uploads";
 import { show_toast } from "@/components/toast/simple_toast";
 import { clear_account_mobile_compose_stash } from "@/components/toast/undone_send_draft";
 import { get_active_translations } from "@/lib/i18n/translations";
@@ -683,6 +684,7 @@ export function drop_account_undo_state(account_id: string): Promise<void> {
   }
 
   clear_account_mobile_compose_stash(account_id);
+  void forget_sent_copy_uploads(account_id);
 
   return forget_account_held_compose(account_id);
 }

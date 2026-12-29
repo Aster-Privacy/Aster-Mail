@@ -13007,6 +13007,10 @@ export const en: Translations = {
       "This device hasn't confirmed a recipient's encryption key, so the message wasn't sent. To send it, try again, compare the fingerprint with them another way, and then choose Trust key.",
     recipient_handshake_weaker:
       "A recipient's encryption keys now offer less protection than before, so the message wasn't sent. Ask them to open Aster or update their app, then try again.",
+    sent_copy_files_pending:
+      "Your message was sent, but its attachments aren't in Sent yet. Open Aster Mail again later to finish saving them.",
+    sent_copy_files_failed:
+      "Your message was sent, but its attachments couldn't be saved in Sent.",
     sent_copy_keys_missing:
       "Your account has no published encryption keys, so the copy of this message in Sent might not open on your other devices.",
     recipient_lane_key_refused:

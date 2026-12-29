@@ -11906,6 +11906,10 @@ export const zh_TW = {
       "此裝置尚未確認收件者的加密金鑰，因此郵件未傳送。要傳送郵件，請重試，透過其他方式與對方核對指紋，然後選擇「信任金鑰」。",
     recipient_handshake_weaker:
       "某位收件者的加密金鑰現在提供的保護比以前弱，因此未傳送郵件。請對方開啟 Aster 或更新應用程式，然後重試。",
+    sent_copy_files_pending:
+      "郵件已傳送，但附件尚未出現在「已寄出」中。請稍後重新開啟 Aster Mail 以完成儲存。",
+    sent_copy_files_failed:
+      "郵件已傳送，但無法將附件儲存到「已寄出」。",
     sent_copy_keys_missing:
       "你的帳戶沒有已發布的加密金鑰，因此「已寄出」中此郵件的副本可能無法在你的其他裝置上開啟。",
     recipient_lane_key_refused:

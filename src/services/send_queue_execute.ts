@@ -20,12 +20,11 @@
 //
 import { priority_request_field } from "@/services/mail_priority";
 import { resolve_current_user } from "./current_identity";
-import { create_attachment } from "./api/attachments";
+import { prepare_sent_copy, save_sent_copy } from "./sent_copy_uploads";
 import { mark_thread_read } from "./api/mail";
 import { send_external_email, send_simple_email } from "./api/send";
 import { describe_send_refusal } from "./send_refusal";
 import {
-  encrypt_attachments_for_send,
   plan_sealed_attachments,
   prepare_external_attachments,
   wipe_sealed_attachment_plan,
@@ -428,61 +427,6 @@ async function execute_send_with_plans(
   }
 
   return result.data.mail_item_id;
-}
-
-const SENT_COPY_ATTACHMENT_ATTEMPTS = 3;
-const SENT_COPY_ATTACHMENT_RETRY_MS = 200;
-
-async function create_attachment_with_retry(
-  mail_item_id: string,
-  payload: Parameters<typeof create_attachment>[1],
-): Promise<void> {
-  let last_error: unknown = null;
-
-  for (let attempt = 0; attempt < SENT_COPY_ATTACHMENT_ATTEMPTS; attempt++) {
-    try {
-      await create_attachment(mail_item_id, payload);
-
-      return;
-    } catch (caught) {
-      last_error = caught;
-
-      if (attempt < SENT_COPY_ATTACHMENT_ATTEMPTS - 1) {
-        await new Promise((resolve) =>
-          setTimeout(resolve, SENT_COPY_ATTACHMENT_RETRY_MS * (attempt + 1)),
-        );
-      }
-    }
-  }
-
-  throw last_error;
-}
-
-async function store_sent_copy_attachments(
-  sent_copy_mail_item_id: string,
-  attachments: Attachment[],
-): Promise<void> {
-  try {
-    const encrypted_sender_attachments =
-      await encrypt_attachments_for_send(attachments);
-
-    for (let i = 0; i < encrypted_sender_attachments.length; i++) {
-      const att = encrypted_sender_attachments[i];
-
-      await create_attachment_with_retry(sent_copy_mail_item_id, {
-        encrypted_data: att.encrypted_data,
-        data_nonce: att.data_nonce,
-        encrypted_meta: att.sender_encrypted_meta,
-        meta_nonce: att.sender_meta_nonce,
-        seq_num: i,
-      });
-    }
-  } catch (caught) {
-    ignore_error(
-      "services/send_queue_execute:store_sent_copy_attachments",
-      caught,
-    );
-  }
 }
 
 const SECURE_FOOTER_LINK = 'href="https://astermail.org"';
@@ -954,6 +898,11 @@ export async function execute_external_send(
 
   external_request.thread_token = effective_thread_id;
 
+  const sent_copy_files =
+    smtp_attachments.length > 0
+      ? await prepare_sent_copy(smtp_attachments)
+      : null;
+
   assert_send_owner(email);
   assert_expiry_not_passed(email);
 
@@ -973,10 +922,7 @@ export async function execute_external_send(
   }
 
   if (result.data.mail_item_id && smtp_attachments.length > 0) {
-    void store_sent_copy_attachments(
-      result.data.mail_item_id,
-      smtp_attachments,
-    );
+    void save_sent_copy(result.data.mail_item_id, sent_copy_files);
   }
 
   if (effective_thread_id) {

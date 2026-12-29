@@ -57,6 +57,7 @@ import { Family2faDialog } from "@/components/common/family_2fa_dialog";
 import { PendingDeletionDialog } from "@/components/common/pending_deletion_dialog";
 import { PasskeyWindowHost } from "@/components/common/passkey_window_host";
 import { SendingLimitedHost } from "@/components/common/sending_limited_host";
+import { SentCopyUploadHost } from "@/components/common/sent_copy_upload_host";
 import { DesktopPairGate } from "@/components/common/desktop_pair_gate";
 import { UpdateBanner } from "@/components/updates/update_banner";
 import { WebSandboxNotice } from "@/components/common/web_sandbox_notice";
@@ -506,6 +507,7 @@ function App() {
       <SuspensionStatusWatcher />
       <PendingDeletionDialog />
       <SendingLimitedHost />
+      <SentCopyUploadHost />
       <PasskeyWindowHost />
       <Family2faDialog />
       <OverlayBoundary reset_key={pathname}>

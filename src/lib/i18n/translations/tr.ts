@@ -13241,6 +13241,10 @@ export const tr = {
       "Bu cihaz bir alıcının şifreleme anahtarını doğrulamadığı için mesaj gönderilmedi. Göndermek için yeniden deneyin, parmak izini bu kişiyle başka bir yoldan karşılaştırın ve ardından Anahtara güven seçeneğini belirleyin.",
     recipient_handshake_weaker:
       "Bir alıcının şifreleme anahtarları artık eskisinden daha az koruma sağlıyor, bu yüzden ileti gönderilmedi. Bu kişiden Aster'ı açmasını veya uygulamasını güncellemesini isteyin, ardından tekrar deneyin.",
+    sent_copy_files_pending:
+      "İletiniz gönderildi ancak ekleri henüz Gönderilenler'de değil. Kaydetmeyi tamamlamak için Aster Mail'i daha sonra tekrar açın.",
+    sent_copy_files_failed:
+      "İletiniz gönderildi ancak ekleri Gönderilenler'e kaydedilemedi.",
     sent_copy_keys_missing:
       "Hesabınızın yayımlanmış şifreleme anahtarı yok. Bu nedenle Gönderilenler'deki bu iletinin kopyası diğer cihazlarınızda açılmayabilir.",
     recipient_lane_key_refused:
