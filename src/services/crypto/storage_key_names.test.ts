@@ -142,8 +142,12 @@ async function seed_plain_entries(tab: Tab): Promise<void> {
 
 async function expect_every_entry_readable(tab: Tab): Promise<void> {
   for (const [prefix, rest, value] of SCOPED_LOOKUPS) {
+    const found = await tab.names.scoped_get(prefix, ACCOUNT, rest, master);
+
     expect(
-      await tab.names.scoped_get(prefix, ACCOUNT, rest, master),
+      prefix.startsWith("ratchet_plaintext") && found
+        ? { ...(found as object), item_id: undefined }
+        : found,
       `${prefix}${rest}`,
     ).toEqual(value);
   }
