@@ -55,12 +55,10 @@ function key_set_id(set: {
   return [
     set.ratchet_identity_public ?? "",
     set.ratchet_signed_prekey_public ?? "",
-    set.ratchet_identity_public
-      ? (set.ratchet_pq_identity_public ?? "")
-      : set.ratchet_pq_identity_public ||
-        set.ratchet_pq_identity_key ||
-        set.ratchet_pq_identity_seed ||
-        "",
+    set.ratchet_pq_identity_public ||
+      set.ratchet_pq_identity_key ||
+      set.ratchet_pq_identity_seed ||
+      "",
   ].join("|");
 }
 

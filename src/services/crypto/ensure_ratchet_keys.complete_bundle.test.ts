@@ -29,6 +29,7 @@ import {
   open_recovery_lane,
   seal_recovery_lane,
 } from "./ratchet_recovery_lane";
+import { merge_ratchet_key_history } from "./ratchet_key_continuity";
 
 const h = vi.hoisted(() => ({
   state: {
@@ -300,5 +301,26 @@ describe("vault without a complete post-quantum identity", () => {
       saved.ratchet_previous_keys?.map((set) => set.ratchet_pq_identity_key),
     ).toContain("older-private-key");
     expect_message_to_open(h.uploaded[0], saved);
+  });
+
+  it("never merges two stored seeds that have no public key", async () => {
+    const vault = await classical_vault();
+    const stored = (seed: string) => ({
+      ratchet_identity_key: vault.ratchet_identity_key!,
+      ratchet_identity_public: vault.ratchet_identity_public!,
+      ratchet_signed_prekey: vault.ratchet_signed_prekey!,
+      ratchet_signed_prekey_public: vault.ratchet_signed_prekey_public!,
+      ratchet_pq_identity_seed: seed,
+    });
+
+    const merged = merge_ratchet_key_history(null, [
+      stored("first-seed"),
+      stored("second-seed"),
+    ]);
+
+    expect(merged.map((set) => set.ratchet_pq_identity_seed)).toEqual([
+      "first-seed",
+      "second-seed",
+    ]);
   });
 });
