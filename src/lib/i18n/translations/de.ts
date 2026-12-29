@@ -11338,6 +11338,7 @@ export const de = {
       "Der gespeicherte Verschlüsselungsschlüssel dieses Absenders kann auf diesem Gerät nicht gelesen werden, daher lässt sich diese Nachricht nicht verifizieren. Bestätigen Sie den Schlüssel auf anderem Weg mit dieser Person und wählen Sie dann „Neuem Schlüssel vertrauen“.",
     repeated_delivery:
       "Diese Nachricht ist mehr als einmal eingegangen. Wenn Sie keine zweite Kopie erwartet haben, lassen Sie sie sich vom Absender auf anderem Weg bestätigen.",
+    sender_identity_first_contact_title: "Erstkontakt",
     sender_identity_first_contact:
       "Sie haben die Sicherheitsnummern mit diesem Absender noch nicht verglichen. Um zu bestätigen, wer diese Nachricht gesendet hat, vergleichen Sie die Sicherheitsnummern mit dieser Person.",
     sender_identity_unverified:

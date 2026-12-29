@@ -11227,6 +11227,7 @@ export const es = {
       "La clave de cifrado guardada de este remitente no se puede leer en este dispositivo, así que este mensaje no se puede verificar. Para volver a verificar sus mensajes, confirma la clave con esa persona por otro medio y elige Confiar en la nueva clave.",
     repeated_delivery:
       "Este mensaje llegó más de una vez. Si no esperabas una segunda copia, confírmalo con el remitente por otro medio.",
+    sender_identity_first_contact_title: "Primer contacto",
     sender_identity_first_contact:
       "Aún no has comparado los números de seguridad con este remitente. Para confirmar quién envió este mensaje, compara los números de seguridad con esa persona.",
     sender_identity_unverified:

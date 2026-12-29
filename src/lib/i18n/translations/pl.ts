@@ -11414,6 +11414,7 @@ export const pl = {
       "Zapisanego klucza szyfrowania tego nadawcy nie można odczytać na tym urządzeniu, więc tej wiadomości nie można zweryfikować. Aby ponownie weryfikować wiadomości od tej osoby, potwierdź z nią klucz w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
     repeated_delivery:
       "Ta wiadomość dotarła więcej niż raz. Jeśli nie spodziewasz się drugiej kopii, potwierdź ją u nadawcy w inny sposób.",
+    sender_identity_first_contact_title: "Pierwszy kontakt",
     sender_identity_first_contact:
       "Numery bezpieczeństwa z tym nadawcą nie zostały jeszcze porównane. Aby potwierdzić, kto wysłał tę wiadomość, porównaj z tą osobą numery bezpieczeństwa.",
     sender_identity_unverified:

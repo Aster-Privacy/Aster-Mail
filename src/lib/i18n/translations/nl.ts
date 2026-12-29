@@ -11188,6 +11188,7 @@ export const nl = {
       "De opgeslagen versleutelingssleutel van deze afzender kan op dit apparaat niet worden gelezen, dus dit bericht kan niet worden geverifieerd. Bevestig de sleutel op een andere manier bij deze persoon en kies daarna Nieuwe sleutel vertrouwen.",
     repeated_delivery:
       "Dit bericht is meer dan één keer aangekomen. Als je geen tweede exemplaar verwachtte, vraag de afzender dan op een andere manier om bevestiging.",
+    sender_identity_first_contact_title: "Eerste contact",
     sender_identity_first_contact:
       "Je hebt de veiligheidsnummers nog niet met deze afzender vergeleken. Vergelijk de veiligheidsnummers met deze persoon om te bevestigen wie dit bericht heeft gestuurd.",
     sender_identity_unverified:
