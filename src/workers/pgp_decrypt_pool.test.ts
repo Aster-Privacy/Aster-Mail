@@ -228,3 +228,75 @@ describe("decrypt_pgp_message_parallel", () => {
     await expect(promise).resolves.toBe("hello");
   });
 });
+
+describe("idle worker release", () => {
+  beforeEach(() => {
+    fake_worker.instances = [];
+    vi.stubGlobal("Worker", fake_worker);
+    vi.stubGlobal("navigator", { hardwareConcurrency: 2 });
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  const reply = (worker: fake_worker, index: number) => {
+    const request = worker.posted[index] as { id: number };
+
+    worker.onmessage?.({
+      data: { id: request.id, plaintext: "hello" },
+    } as MessageEvent);
+  };
+
+  it("terminates the workers once they have been idle", async () => {
+    const { decrypt_pgp_message_parallel, IDLE_RELEASE_MS } = await load_pool();
+    const promise = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+
+    await vi.advanceTimersByTimeAsync(0);
+    reply(fake_worker.instances[0], 0);
+    await promise;
+
+    await vi.advanceTimersByTimeAsync(IDLE_RELEASE_MS - 1);
+    expect(fake_worker.instances.some((w) => w.terminated)).toBe(false);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fake_worker.instances.every((w) => w.terminated)).toBe(true);
+  });
+
+  it("keeps the workers while a request is still running", async () => {
+    const { decrypt_pgp_message_parallel, IDLE_RELEASE_MS } = await load_pool();
+    const first = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+
+    await vi.advanceTimersByTimeAsync(0);
+
+    const second = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+
+    await vi.advanceTimersByTimeAsync(0);
+    reply(fake_worker.instances[0], 0);
+    await first;
+    await vi.advanceTimersByTimeAsync(IDLE_RELEASE_MS - 1);
+    expect(fake_worker.instances.some((w) => w.terminated)).toBe(false);
+
+    reply(fake_worker.instances[1], 0);
+    await second;
+  });
+
+  it("starts new workers for the next message", async () => {
+    const { decrypt_pgp_message_parallel, IDLE_RELEASE_MS } = await load_pool();
+    const first = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+
+    await vi.advanceTimersByTimeAsync(0);
+    reply(fake_worker.instances[0], 0);
+    await first;
+    await vi.advanceTimersByTimeAsync(IDLE_RELEASE_MS);
+
+    const next = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fake_worker.instances).toHaveLength(4);
+    reply(fake_worker.instances[2], 0);
+    await expect(next).resolves.toBe("hello");
+  });
+});
