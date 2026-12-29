@@ -31,7 +31,7 @@ import {
 import { use_i18n } from "@/lib/i18n/context";
 import domains_mark from "@/assets/nav_domains_mark.svg?inline";
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
-import mail_icon from "@/assets/app_icons/mail.png?inline";
+import mail_icon from "@/assets/app_icons/mail.svg?inline";
 import { DatedCalendarImage } from "@/components/icons/dated_calendar_image";
 import { calendar_web_origin } from "@/lib/site_hosts";
 import { open_external } from "@/utils/open_link";

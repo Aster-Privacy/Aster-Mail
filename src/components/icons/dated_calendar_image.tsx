@@ -21,12 +21,13 @@
 import {
   DATED_ICON_FONT_STACK,
   DATED_ICON_FONT_WEIGHT,
-  DATED_ICON_PANEL_FILL,
   DATED_ICON_TEXT_FILL,
   dated_icon_box,
   use_dated_calendar_layout,
   type DatedCalendarIcon,
 } from "@/lib/dated_calendar_icon";
+
+const GRAYSCALE_TEXT_OPACITY = 0.99;
 
 interface DatedCalendarImageProps {
   kind: DatedCalendarIcon;
@@ -69,29 +70,20 @@ export function DatedCalendarImage({
         width={box.width}
       />
       {layout && (
-        <>
-          {layout.erase && (
-            <rect
-              fill={DATED_ICON_PANEL_FILL}
-              height={layout.erase[3]}
-              width={layout.erase[2]}
-              x={layout.erase[0]}
-              y={layout.erase[1]}
-            />
-          )}
-          <text
-            fill={DATED_ICON_TEXT_FILL}
-            fontFamily={DATED_ICON_FONT_STACK}
-            fontSize={layout.font_px}
-            fontWeight={DATED_ICON_FONT_WEIGHT}
-            style={{ fontKerning: "none" }}
-            textAnchor="middle"
-            x={layout.x}
-            y={layout.y}
-          >
-            {layout.label}
-          </text>
-        </>
+        <text
+          fill={DATED_ICON_TEXT_FILL}
+          fontFamily={DATED_ICON_FONT_STACK}
+          fontSize={layout.font_px}
+          fontWeight={DATED_ICON_FONT_WEIGHT}
+          opacity={GRAYSCALE_TEXT_OPACITY}
+          style={{ fontKerning: "none" }}
+          textAnchor="middle"
+          textRendering="geometricPrecision"
+          x={layout.x}
+          y={layout.y}
+        >
+          {layout.label}
+        </text>
       )}
     </svg>
   );

@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import mail_logo from "@/assets/app_icons/mail.png?inline";
+import mail_logo from "@/assets/app_icons/mail.svg?inline";
 import { useState, useEffect, useCallback } from "react";
 import {
   ClipboardDocumentIcon,

@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { SectionSpinner } from "@/components/ui/section_spinner";
-import mail_logo from "@/assets/app_icons/mail.png?inline";
+import mail_logo from "@/assets/app_icons/mail.svg?inline";
 import { SettingControlRow } from "@aster/ui";
 import { useEffect, useMemo, useState } from "react";
 

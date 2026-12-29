@@ -21,7 +21,7 @@
 import { Tooltip } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
-import mail_icon from "@/assets/app_icons/mail.png?inline";
+import mail_icon from "@/assets/app_icons/mail.svg?inline";
 import { DatedCalendarImage } from "@/components/icons/dated_calendar_image";
 import { calendar_web_origin, mail_web_origin } from "@/lib/site_hosts";
 
