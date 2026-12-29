@@ -1646,8 +1646,9 @@ export function use_auth_account_state() {
   );
 
   const remove_account_handler = useCallback(
-    async (account_id: string) => {
+    async (account_id: string, options?: { keeps_keys: boolean }) => {
       const is_current = account_id === state.current_account_id;
+      const keeps_keys = options?.keeps_keys === true;
 
       if (has_tauri_runtime()) {
         const stored = (await get_all_accounts()).find(
@@ -1694,7 +1695,7 @@ export function use_auth_account_state() {
       }
 
       const result = await storage_remove_account(account_id, {
-        erase_contact_keys: true,
+        erase_contact_keys: !keeps_keys,
       });
 
       if (result.removed) {
@@ -1721,7 +1722,7 @@ export function use_auth_account_state() {
         stop_session_timeout();
         clear_vault_from_memory();
         await clear_signed_out_account_caches(account_id, {
-          erase_contact_keys: true,
+          erase_contact_keys: !keeps_keys,
         });
 
         if (result.switched_to) {
