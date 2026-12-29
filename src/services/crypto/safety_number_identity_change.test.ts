@@ -85,13 +85,14 @@ vi.mock("@/services/api/client", () => ({
       h.offline && !url.includes("/encryption/pgp-key")
         ? { code: "NETWORK_ERROR" }
         : url.includes("/encryption/pgp-key")
-        ? { data: { public_key_armored: h.own_public_key } }
-        : url.includes("prekey-bundle") || url.includes("/identity/")
-        ? {
-            data:
-              (url.includes("scope=address") && h.address_bundle) || h.bundle,
-          }
-        : { code: "NOT_FOUND" },
+          ? { data: { public_key_armored: h.own_public_key } }
+          : url.includes("prekey-bundle") || url.includes("/identity/")
+            ? {
+                data:
+                  (url.includes("scope=address") && h.address_bundle) ||
+                  h.bundle,
+              }
+            : { code: "NOT_FOUND" },
     ),
     put: vi.fn(async () => ({ data: { state_version: 1 } })),
     post: vi.fn(async () => ({ data: { state_version: 1 } })),
@@ -101,6 +102,7 @@ vi.mock("@/services/api/client", () => ({
 
 import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
 import { address_owner_binding_text } from "@/services/crypto/address_entry_owner_binding";
+import { resolve_recipient_bundle } from "@/services/crypto/address_identity_directory";
 import { sign_address_entry } from "@/services/crypto/address_identity_entry";
 import { compute_hash } from "@/services/crypto/key_manager_core";
 import { base64_to_array } from "@/services/crypto/base64";
@@ -111,6 +113,7 @@ import {
 import {
   check_and_pin_identity,
   lookup_identity_pin_record,
+  lookup_owner_key_pin,
   trust_recipient_keys,
 } from "@/services/crypto/ratchet_identity_pin";
 import {
@@ -612,7 +615,10 @@ describe("contact verified before any identity key was saved", () => {
   });
 
   it("reads as changed when an unsigned key is saved later", async () => {
-    await check_and_pin_identity(CONTACT, later_keys.identity_public);
+    await check_and_pin_identity(
+      CONTACT,
+      await publish_unsigned_entry(later_keys),
+    );
 
     sign_in();
     expect(await read_safety_number_state(CONTACT)).toBe("changed");

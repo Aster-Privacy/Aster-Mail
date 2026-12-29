@@ -84,7 +84,12 @@ const on_close = vi.fn();
 async function render(name: string): Promise<void> {
   await act(async () => {
     root.render(
-      <SafetyNumberDialog is_open email={EMAIL} name={name} on_close={on_close} />,
+      <SafetyNumberDialog
+        is_open
+        email={EMAIL}
+        name={name}
+        on_close={on_close}
+      />,
     );
   });
 }

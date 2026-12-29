@@ -197,6 +197,7 @@ const {
   mark_safety_number_verified,
   read_safety_number_state,
   subscribe_safety_number,
+  verified_send_standing,
 } = await import("./safety_number_status");
 
 const SASHA = "sasha@astermail.org";
@@ -506,6 +507,10 @@ describe("safety number status", () => {
     async (_name, identity_pin) => {
       const view = await load_safety_number(SASHA);
 
+      vi.mocked(check_pinned_identity).mockResolvedValueOnce({
+        bound: true,
+        pin_fingerprint: "checked-pin",
+      });
       state.identity_pin = identity_pin;
 
       expect(await mark_safety_number_verified(view!)).toBe("failed");

@@ -24,7 +24,6 @@ import {
   describe,
   it,
   expect,
-  onTestFinished,
   afterEach,
   beforeAll,
   beforeEach,
@@ -47,6 +46,13 @@ vi.mock("@/services/api/keys", async (import_original) => ({
   ...(await import_original<typeof import("@/services/api/keys")>()),
   get_recipient_public_key: async () => ({
     data: { public_key: h.owner, internal: true },
+  }),
+}));
+
+vi.mock("@/services/account_manager", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/account_manager")>()),
+  get_current_account: async () => ({
+    user: { email: "sender@astermail.org", username: "sender" },
   }),
 }));
 
@@ -89,13 +95,14 @@ vi.mock("@/services/api/client", () => ({
       h.offline && !url.includes("/encryption/pgp-key")
         ? { code: "NETWORK_ERROR" }
         : url.includes("/encryption/pgp-key")
-        ? { data: { public_key_armored: h.own_public_key } }
-        : url.includes("prekey-bundle") || url.includes("/identity/")
-        ? {
-            data:
-              (url.includes("scope=address") && h.address_bundle) || h.bundle,
-          }
-        : { code: "NOT_FOUND" },
+          ? { data: { public_key_armored: h.own_public_key } }
+          : url.includes("prekey-bundle") || url.includes("/identity/")
+            ? {
+                data:
+                  (url.includes("scope=address") && h.address_bundle) ||
+                  h.bundle,
+              }
+            : { code: "NOT_FOUND" },
     ),
     put: vi.fn(async () => ({ data: { state_version: 1 } })),
     post: vi.fn(async () => ({ data: { state_version: 1 } })),
@@ -106,39 +113,26 @@ vi.mock("@/services/api/client", () => ({
 import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
 import { address_owner_binding_text } from "@/services/crypto/address_entry_owner_binding";
 import { sign_address_entry } from "@/services/crypto/address_identity_entry";
-import { compute_hash } from "@/services/crypto/key_manager_core";
-import { base64_to_array } from "@/services/crypto/base64";
 import {
   sign_cleartext,
   sign_ratchet_prekey_bundle,
 } from "@/services/crypto/key_manager_pgp_signing";
 import {
-  check_and_pin_identity,
-  lookup_identity_pin_record,
-  trust_recipient_keys,
-} from "@/services/crypto/ratchet_identity_pin";
-import {
-  describe_recipient_identity_change,
-  trust_recipient_identity,
-} from "@/services/crypto/recipient_identity_check";
-import {
   encrypt_for_ratchet_recipient,
   generate_ratchet_keys,
 } from "@/services/crypto/ratchet_manager";
 import {
-  clear_safety_number_verification,
   load_safety_number,
   mark_safety_number_verified,
   read_safety_number_state,
 } from "@/services/crypto/safety_number_status";
-import { RecipientKeyUntrustedError } from "@/services/crypto/ratchet_types";
-import { encrypted_get } from "@/services/crypto/encrypted_storage";
-import { RatchetLookupUnavailableError } from "@/services/crypto/ratchet_lookup_outcome";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
 import {
   RATCHET_STATE_PREFIX,
   reset_storage_name_state,
 } from "@/services/crypto/storage_key_names";
+import { PostQuantumUnavailableError } from "@/services/send_queue_types";
+import { encrypt_for_recipients } from "@/services/send_queue_body_encryption";
 
 const EXPECTED = "not sealed";
 const SENDER = "sender@astermail.org";
@@ -150,10 +144,7 @@ type OwnerKey = { privateKey: string; publicKey: string };
 
 let sender_vault: EncryptedVault;
 let first_owner: OwnerKey;
-let later_owner: OwnerKey;
 let first_keys: Keys;
-let later_keys: Keys;
-let third_keys: Keys;
 let own_owner: OwnerKey;
 
 async function make_owner(): Promise<OwnerKey> {
@@ -199,10 +190,6 @@ async function send(text: string) {
   );
 }
 
-async function expect_refused(text: string): Promise<void> {
-  await expect(send(text)).rejects.toBeInstanceOf(RecipientKeyUntrustedError);
-}
-
 beforeAll(async () => {
   const keys = (await generate_ratchet_keys())!;
 
@@ -217,10 +204,7 @@ beforeAll(async () => {
     ratchet_pq_identity_seed: keys.pq_identity_seed,
   } as unknown as EncryptedVault;
   first_keys = (await generate_ratchet_keys())!;
-  later_keys = (await generate_ratchet_keys())!;
-  third_keys = (await generate_ratchet_keys())!;
   first_owner = await make_owner();
-  later_owner = await make_owner();
   own_owner = await make_owner();
 }, 30000);
 
@@ -287,16 +271,6 @@ async function publish_address_entry(
   return entry.kem_identity_key;
 }
 
-async function saved_identity(): Promise<string | null> {
-  const pin = await lookup_identity_pin_record(CONTACT);
-
-  return pin && pin !== "unreadable" ? pin.fingerprint : null;
-}
-
-async function fingerprint_of(identity_key: string): Promise<string> {
-  return compute_hash(base64_to_array(identity_key));
-}
-
 function sign_in(): void {
   h.vault = { ...sender_vault, identity_key: own_owner.privateKey };
 }
@@ -344,6 +318,18 @@ describe("sending while saved contact keys cannot be opened", () => {
     reset_without_recovery();
 
     expect(await outcome_of("two")).toBe(EXPECTED);
+  });
+
+  it("sends nothing for a never verified contact without approval", async () => {
+    reset_without_recovery();
+
+    const error = await encrypt_for_recipients(
+      "two",
+      [CONTACT],
+      SENDER,
+    ).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(PostQuantumUnavailableError);
   });
 
   it("does not send on a kept session to a verified contact", async () => {
