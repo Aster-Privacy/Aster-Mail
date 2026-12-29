@@ -580,7 +580,7 @@ export function use_auth_provider_state() {
 
   const logout_in_flight = useRef(false);
 
-  const logout = useCallback(async () => {
+  const logout = useCallback(async (options?: { keeps_keys: boolean }) => {
     if (logout_in_flight.current) return;
     logout_in_flight.current = true;
 
@@ -593,14 +593,20 @@ export function use_auth_provider_state() {
       !other && current_id && accounts_storage_unreadable(),
     );
 
+    const keeps_keys = options?.keeps_keys === true;
+    const kept = keeps_keys ? { keep_contact_keys: true as const } : {};
+    const only_current = current_id ? [current_id] : undefined;
+    const erase_account_ids = keeps_keys ? [] : only_current;
+
     mark_sign_out_pending(
       current_id && (other || keeps_saved_list)
         ? {
             kind: "account",
             account_id: current_id,
             survivor_id: other?.id ?? null,
+            ...kept,
           }
-        : { kind: "all" },
+        : { kind: "all", erase_account_ids },
     );
     begin_sign_out();
     const fallback_timer = window.setTimeout(() => {
@@ -698,6 +704,7 @@ export function use_auth_provider_state() {
           kind: "account",
           account_id: current_id,
           survivor_id: other.id,
+          ...kept,
         });
 
         if (await resume_surviving_account(other)) {
@@ -726,6 +733,7 @@ export function use_auth_provider_state() {
           kind: "account",
           account_id: current_id,
           survivor_id: null,
+          ...kept,
         });
         api_client.clear_auth_data();
         set_state((prev) => ({
@@ -740,7 +748,10 @@ export function use_auth_provider_state() {
         nav_target = "/sign-in";
       } else {
         await with_timeout(
-          clear_local_auth_data({ erase_contact_keys: true }),
+          clear_local_auth_data({
+            erase_contact_keys: true,
+            erase_account_ids,
+          }),
           SIGN_OUT_WIPE_BUDGET_MS,
         );
         nav_target = "/sign-in";
@@ -1389,11 +1400,13 @@ export function use_auth_provider_state() {
 
       for (const id of removed) {
         if (!local_ids.has(id) || id === current_id) continue;
-        await remove_account_handler(id).catch(safe_log_error);
+        await remove_account_handler(id, { keeps_keys: true }).catch(
+          safe_log_error,
+        );
       }
 
       if (removed.includes(current_id)) {
-        await logout();
+        await logout({ keeps_keys: true });
 
         return;
       }
