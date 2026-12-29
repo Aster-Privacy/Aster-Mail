@@ -9862,6 +9862,7 @@ export const zh_CN = {
       "此设备无法读取此发件人的已保存加密密钥，因此无法验证此邮件。要重新验证对方的邮件，请通过其他方式与对方确认密钥，然后选择“信任新密钥”。",
     repeated_delivery:
       "这封邮件已送达多次。如果你没有预料到会收到第二份，请通过其他方式向发件人确认。",
+    sender_identity_first_contact_title: "首次联系",
     sender_identity_first_contact:
       "你尚未与该发件人比对安全码。要确认这封邮件是谁发送的，请与对方比对安全码。",
     sender_identity_unverified:

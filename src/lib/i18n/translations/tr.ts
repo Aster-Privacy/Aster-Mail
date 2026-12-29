@@ -11039,6 +11039,7 @@ export const tr = {
       "Bu gönderenin kayıtlı şifreleme anahtarı bu cihazda okunamıyor, bu yüzden bu ileti doğrulanamıyor. İletilerini yeniden doğrulamak için anahtarı bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
     repeated_delivery:
       "Bu ileti birden fazla kez ulaştı. İkinci bir kopya beklemiyorsanız göndericiyle başka bir yoldan doğrulayın.",
+    sender_identity_first_contact_title: "İlk temas",
     sender_identity_first_contact:
       "Bu göndericiyle güvenlik numaralarını henüz karşılaştırmadınız. Bu iletiyi kimin gönderdiğini doğrulamak için bu kişiyle güvenlik numaralarını karşılaştırın.",
     sender_identity_unverified:

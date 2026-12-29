@@ -10848,6 +10848,7 @@ export const en: Translations = {
       "The saved encryption key for this sender can't be read on this device, so this message can't be verified. To verify their messages again, confirm their key with them another way, then choose Trust new key.",
     repeated_delivery:
       "This message arrived more than once. If you did not expect a second copy, confirm it with the sender another way.",
+    sender_identity_first_contact_title: "First contact",
     sender_identity_first_contact:
       "You haven't compared safety numbers with this sender yet. To confirm who sent this message, compare safety numbers with them.",
     sender_identity_unverified:

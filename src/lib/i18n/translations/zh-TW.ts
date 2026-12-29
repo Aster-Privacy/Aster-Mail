@@ -9887,6 +9887,7 @@ export const zh_TW = {
       "此裝置無法讀取此寄件者的已儲存加密金鑰，因此無法驗證此郵件。要重新驗證對方的郵件，請透過其他方式與對方確認金鑰，然後選擇「信任新金鑰」。",
     repeated_delivery:
       "這封郵件已送達多次。如果你沒有預料到會收到第二份，請透過其他方式向寄件者確認。",
+    sender_identity_first_contact_title: "首次聯絡",
     sender_identity_first_contact:
       "你尚未與該寄件者比對安全碼。要確認這封郵件是誰傳送的，請與對方比對安全碼。",
     sender_identity_unverified:
