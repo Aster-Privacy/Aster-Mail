@@ -92,6 +92,11 @@ vi.mock("@/services/crypto/secure_storage", () => ({
   secure_retrieve: vi.fn(async () => null),
   secure_remove: vi.fn(),
 }));
+vi.mock("@/services/contact_email_index", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/contact_email_index")>()),
+  ensure_contact_email_index: async () => new Map(),
+  subscribe_contact_index: () => () => {},
+}));
 vi.mock("@/contexts/auth_context", () => ({
   use_auth: () => ({ user: { email: "user@example.com" } }),
 }));

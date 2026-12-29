@@ -64,7 +64,7 @@ describe("mail_to_email recipient_names", () => {
     expect(email.recipient_addresses).toEqual(["jf@example.com"]);
   });
 
-  it("falls back to the address username when there is no display name", () => {
+  it("falls back to the full address when there is no display name", () => {
     const email = mail_to_email(
       make_item(),
       make_envelope([{ name: "", email: "jesper@example.com" }]),
@@ -72,7 +72,7 @@ describe("mail_to_email recipient_names", () => {
       FORMAT,
     );
 
-    expect(email.recipient_names).toEqual(["jesper"]);
+    expect(email.recipient_names).toEqual(["jesper@example.com"]);
   });
 
   it("lists every recipient in order", () => {
@@ -86,7 +86,7 @@ describe("mail_to_email recipient_names", () => {
       FORMAT,
     );
 
-    expect(email.recipient_names).toEqual(["Alice", "bob"]);
+    expect(email.recipient_names).toEqual(["Alice", "bob@example.com"]);
   });
 
   it("leaves recipient_names empty when there are no recipients", () => {
@@ -119,7 +119,10 @@ describe("mail_to_email recipient_names", () => {
       "imported@example.com",
       "second@example.com",
     ]);
-    expect(email.recipient_names).toEqual(["imported", "Second Person"]);
+    expect(email.recipient_names).toEqual([
+      "imported@example.com",
+      "Second Person",
+    ]);
   });
 
   it("tolerates recipient entries without an email field", () => {

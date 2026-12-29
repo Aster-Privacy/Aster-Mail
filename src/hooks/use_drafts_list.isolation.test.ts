@@ -98,4 +98,30 @@ describe("transform_draft_isolated", () => {
     expect(row.id).toBe("d1");
     expect(row.subject).toBe("Hi");
   });
+
+  it("lists every recipient in full so a row can name each one", () => {
+    const row = transform_draft_isolated(
+      build(
+        {
+          to_recipients: ["hello@astermail.org", "someone.long@example.com"],
+          cc_recipients: [],
+          bcc_recipients: [],
+          subject: "Hi",
+          message: "body",
+        },
+        "2026-11-10T10:00:00.000Z",
+      ),
+      options,
+      "none",
+      "no subject",
+      "draft",
+      "cannot open",
+    );
+
+    expect(row.recipient_names).toEqual([
+      "hello@astermail.org",
+      "someone.long@example.com",
+    ]);
+    expect(row.recipient_addresses).toEqual(row.recipient_names);
+  });
 });

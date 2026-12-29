@@ -25,6 +25,7 @@ import type {
 } from "@/types/email";
 
 import { format_timestamp } from "./display";
+import { recipient_list_fields } from "./recipient_labels";
 
 import {
   RATCHET_UNDECRYPTABLE_SENTINEL,
@@ -38,7 +39,6 @@ import { get_email_username } from "@/lib/utils";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import { extract_reply_to } from "@/utils/reply_to";
 import { type MailItem } from "@/services/api/mail";
-import { normalize_envelope_recipients } from "@/services/crypto/envelope";
 import { extract_metadata_from_server } from "@/services/crypto/mail_metadata";
 import { type FormatOptions } from "@/utils/date_format";
 import { get_cached_profile } from "@/services/api/sender_profiles";
@@ -190,15 +190,9 @@ export function mail_to_email(
     };
   }
 
-  const to_recipients = envelope.to
-    ? normalize_envelope_recipients(envelope.to)
+  const recipient_fields = envelope.to
+    ? recipient_list_fields(envelope.to)
     : undefined;
-  const recipient_addresses = to_recipients
-    ?.map((r) => r.email)
-    .filter(Boolean);
-  const recipient_names = to_recipients
-    ?.map((r) => r.name || get_email_username(r.email))
-    .filter(Boolean);
 
   const {
     preview: preview_text,
@@ -269,8 +263,8 @@ export function mail_to_email(
     metadata_version: item.metadata_version,
     expires_at: item.expires_at,
     expiry_type: item.expiry_type,
-    recipient_addresses,
-    recipient_names,
+    recipient_addresses: recipient_fields?.recipient_addresses,
+    recipient_names: recipient_fields?.recipient_names,
     reply_to: extract_reply_to(envelope.raw_headers),
     send_status: effective_metadata.send_status,
     send_error: item.send_error,

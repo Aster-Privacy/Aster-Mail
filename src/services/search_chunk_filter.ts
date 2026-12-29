@@ -34,6 +34,7 @@ import {
   normalize_envelope_from,
   normalize_envelope_recipients,
 } from "@/services/crypto/envelope_normalize";
+import { saved_name_addresses } from "@/lib/saved_contact_search";
 
 export const GRAM_SIZE = 4;
 export const SUMMARY_GROUP_SIZE = 64;
@@ -715,6 +716,16 @@ function filter_summary_tests(filters: ChunkSkipFilters): SummaryTest[] {
 
 const ANY_OF_GRAM_OPERATOR_TYPES = new Set(["from", "to", "contact"]);
 
+function name_or_address_grams(value: string): string[][] {
+  return [value, ...saved_name_addresses(value)].map((text) => {
+    const grams = new Set<string>();
+
+    collect_grams(text, grams);
+
+    return [...grams];
+  });
+}
+
 export function build_chunk_skip_plan(input: ChunkSkipInput): ChunkSkipPlan {
   const tests: SummaryTest[] = [];
   const in_tests: SummaryTest[] = [];
@@ -723,7 +734,11 @@ export function build_chunk_skip_plan(input: ChunkSkipInput): ChunkSkipPlan {
 
   if (input.probe_terms) {
     for (const term of input.terms) {
-      collect_grams(term, required);
+      if (saved_name_addresses(term).length > 0) {
+        alternatives.set(`term:${term}`, name_or_address_grams(term));
+      } else {
+        collect_grams(term, required);
+      }
     }
   }
 
@@ -736,14 +751,11 @@ export function build_chunk_skip_plan(input: ChunkSkipInput): ChunkSkipPlan {
     }
 
     if (ANY_OF_GRAM_OPERATOR_TYPES.has(op.type)) {
-      const grams = new Set<string>();
-
-      collect_grams(op.value, grams);
-
+      const grams = name_or_address_grams(op.value);
       const group = alternatives.get(op.type);
 
-      if (group) group.push([...grams]);
-      else alternatives.set(op.type, [[...grams]]);
+      if (group) group.push(...grams);
+      else alternatives.set(op.type, grams);
       continue;
     }
 

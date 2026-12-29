@@ -48,7 +48,7 @@ describe("build_recipient_summary_labels", () => {
       "me",
     );
 
-    expect(labels).toEqual(["me", "Bea", "Cal", "dee"]);
+    expect(labels).toEqual(["me", "Bea", "Cal", "dee@example.net"]);
   });
 
   it("names a recipient the way their saved contact does", () => {
@@ -95,7 +95,7 @@ describe("build_recipient_summary_labels", () => {
       "me",
     );
 
-    expect(labels).toEqual(["me", "Bea", "alias", "Cal"]);
+    expect(labels).toEqual(["me", "Bea", "alias@aster.cx", "Cal"]);
   });
 
   it("shows all four addresses of a message received on an alias", () => {
@@ -112,7 +112,12 @@ describe("build_recipient_summary_labels", () => {
       "me",
     );
 
-    expect(labels).toEqual(["shop", "Ben Ode", "Cal, Ray", "dea"]);
+    expect(labels).toEqual([
+      "shop@aster.cx",
+      "Ben Ode",
+      "Cal, Ray",
+      "dea@example.net",
+    ]);
   });
 
   it("returns an empty list without recipients", () => {

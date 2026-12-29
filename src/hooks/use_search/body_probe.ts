@@ -32,6 +32,7 @@ import {
   split_search_words,
 } from "@/services/search_body_terms";
 import { fold_search_text } from "@/utils/search_fold";
+import { saved_name_addresses } from "@/lib/saved_contact_search";
 
 export type BodyChunkVerdict = "skip" | "scan";
 
@@ -99,15 +100,13 @@ export function create_body_probe(
   const header_may_hold = (filter: GramFilter | null, term: string) => {
     if (!filter) return true;
 
-    const grams = new Set<string>();
+    return [term, ...saved_name_addresses(term)].some((text) => {
+      const grams = new Set<string>();
 
-    collect_grams(term, grams);
+      collect_grams(text, grams);
 
-    for (const gram of grams) {
-      if (!gram_present(filter, gram)) return false;
-    }
-
-    return true;
+      return [...grams].every((gram) => gram_present(filter, gram));
+    });
   };
 
   return {

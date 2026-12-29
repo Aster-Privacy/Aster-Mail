@@ -51,13 +51,12 @@ export function is_full_address(value: string): boolean {
   return is_email_shape(value.trim());
 }
 
-export function address_list_includes(field: string, address: string): boolean {
-  const target = address.trim().toLowerCase();
+export function split_address_list(field: string): string[] {
+  return field.toLowerCase().split(/[\s<>]+/);
+}
 
-  return field
-    .toLowerCase()
-    .split(/[\s<>]+/)
-    .some((candidate) => candidate === target);
+export function address_list_includes(field: string, address: string): boolean {
+  return split_address_list(field).includes(address.trim().toLowerCase());
 }
 
 export function build_sender_mail_query(

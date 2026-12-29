@@ -72,6 +72,11 @@ vi.mock("@/services/crypto/mail_metadata", () => ({
 vi.mock("@/workers/pgp_decrypt_pool", () => ({
   decrypt_pgp_message_parallel: vi.fn(),
 }));
+vi.mock("@/services/contact_email_index", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/contact_email_index")>()),
+  ensure_contact_email_index: async () => new Map(),
+  subscribe_contact_index: () => () => {},
+}));
 vi.mock("@/contexts/auth_context", () => ({
   use_auth: () => ({ user: { email: "user@example.com" } }),
 }));

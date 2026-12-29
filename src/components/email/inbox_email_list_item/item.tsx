@@ -114,8 +114,10 @@ import {
   outgoing_profile_email,
   outgoing_recipient_names,
   resolve_list_display_name,
+  saved_recipient_names,
   sent_conversation_participants,
 } from "@/hooks/email_list_helpers";
+import { saved_contact_name } from "@/lib/sender_trust_store";
 import { empty_selection_snapshot } from "@/components/email/inbox/selection_snapshot";
 import {
   begin_category_drag,
@@ -192,9 +194,13 @@ export const InboxEmailListItem = memo(
         (current_view ?? "").startsWith("folder-") ||
         (current_view ?? "").startsWith("tag-");
       const outgoing_row = is_outgoing_row(current_view, email.item_type);
+      const recipient_names = saved_recipient_names(
+        email.recipient_names,
+        email.recipient_addresses,
+      );
       const outgoing_names = outgoing_recipient_names(
         current_view,
-        email.recipient_names,
+        recipient_names,
         email.item_type,
       );
       const profile_target_email = outgoing_profile_email(
@@ -212,7 +218,12 @@ export const InboxEmailListItem = memo(
       const show_sender_name = outgoing_names
         ? outgoing_names[0]
         : (email.display_sender_name ?? email.sender_name);
-      const raw_list_name = peer_profile?.display_name ?? show_sender_name;
+      const saved_outgoing_name =
+        outgoing_names || email.is_outgoing
+          ? saved_contact_name(show_sender_email)
+          : "";
+      const raw_list_name =
+        saved_outgoing_name || (peer_profile?.display_name ?? show_sender_name);
       const evaluated_trust = use_sender_trust(
         { ...email, reply_to: email.reply_to?.email },
         {
@@ -237,9 +248,13 @@ export const InboxEmailListItem = memo(
         ? undefined
         : email.thread_participant_names;
       const sent_participants = sent_conversation_participants(
-        email,
+        { ...email, recipient_names },
         t("common.me"),
       );
+      const full_addresses =
+        outgoing_names || sent_participants
+          ? email.recipient_addresses?.join(", ")
+          : show_sender_email;
       const via_domain =
         outgoing_names || (list_participant_names?.length ?? 0) > 1
           ? null
@@ -703,6 +718,7 @@ export const InboxEmailListItem = memo(
                       : "font-semibold text-txt-primary",
                   )}
                   dir="auto"
+                  title={full_addresses || undefined}
                 >
                   {text_state.is_unreadable && !email.sender_email
                     ? t("common.unknown_sender")
@@ -1110,102 +1126,101 @@ export const InboxEmailListItem = memo(
             >
               {email.sending_limited ? <SendingLimitedMark /> : email.timestamp}
             </span>
-
           </div>
 
-            {show_hover_actions && (
-              <RowActions
-                trailing={email.sending_limited && <SendingLimitedMark />}
-              >
-                {show_unsubscribe_chip && <RowUnsubscribeChip email={email} />}
+          {show_hover_actions && (
+            <RowActions
+              trailing={email.sending_limited && <SendingLimitedMark />}
+            >
+              {show_unsubscribe_chip && <RowUnsubscribeChip email={email} />}
 
-                {on_toggle_read && (
-                  <RowActionButton
-                    label={
-                      email.is_read
-                        ? t("mail.mark_as_unread")
-                        : t("mail.mark_as_read")
-                    }
-                    on_click={() => on_toggle_read(email)}
-                  >
-                    <ReadToggleIcon
-                      className="size-[18px] text-txt-secondary"
-                      is_read={email.is_read}
-                    />
-                  </RowActionButton>
-                )}
-
-                {on_toggle_star && (
-                  <StarToggleButton
-                    email={email}
-                    on_toggle_star={on_toggle_star}
+              {on_toggle_read && (
+                <RowActionButton
+                  label={
+                    email.is_read
+                      ? t("mail.mark_as_unread")
+                      : t("mail.mark_as_read")
+                  }
+                  on_click={() => on_toggle_read(email)}
+                >
+                  <ReadToggleIcon
+                    className="size-[18px] text-txt-secondary"
+                    is_read={email.is_read}
                   />
-                )}
+                </RowActionButton>
+              )}
 
-                {is_trash_view && on_restore && (
+              {on_toggle_star && (
+                <StarToggleButton
+                  email={email}
+                  on_toggle_star={on_toggle_star}
+                />
+              )}
+
+              {is_trash_view && on_restore && (
+                <RowActionButton
+                  label={t("mail.restore")}
+                  on_click={() => on_restore(email)}
+                >
+                  <ArrowUturnLeftIcon className="size-[18px] text-txt-secondary rtl:-scale-x-100" />
+                </RowActionButton>
+              )}
+
+              {is_archive_view && on_move_to_inbox && (
+                <RowActionButton
+                  label={t("mail.move_to_inbox")}
+                  on_click={() => on_move_to_inbox(email)}
+                >
+                  <InboxIcon className="size-[18px] text-txt-secondary" />
+                </RowActionButton>
+              )}
+
+              {is_spam_view && on_mark_not_spam && (
+                <RowActionButton
+                  label={t("mail.not_spam")}
+                  on_click={() => on_mark_not_spam(email)}
+                  tip={`${t("mail.not_spam")} - ${t("mail.not_spam_reports_domains")}`}
+                >
+                  <NotSpamIcon className="size-[18px] text-txt-secondary" />
+                </RowActionButton>
+              )}
+
+              {!is_trash_view && !is_archive_view && on_archive && (
+                <RowActionButton
+                  label={t("mail.archive_action")}
+                  on_click={() => on_archive(email)}
+                >
+                  <ArchiveBoxArrowDownIcon className="size-[18px] text-txt-secondary" />
+                </RowActionButton>
+              )}
+
+              {!is_trash_view &&
+                !is_spam_view &&
+                !is_outgoing &&
+                on_spam &&
+                is_spam_reportable(email) && (
                   <RowActionButton
-                    label={t("mail.restore")}
-                    on_click={() => on_restore(email)}
+                    label={t("mail.report_spam")}
+                    on_click={() => on_spam(email)}
                   >
-                    <ArrowUturnLeftIcon className="size-[18px] text-txt-secondary rtl:-scale-x-100" />
+                    <ReportSpamIcon className="size-[18px] text-txt-secondary" />
                   </RowActionButton>
                 )}
 
-                {is_archive_view && on_move_to_inbox && (
-                  <RowActionButton
-                    label={t("mail.move_to_inbox")}
-                    on_click={() => on_move_to_inbox(email)}
-                  >
-                    <InboxIcon className="size-[18px] text-txt-secondary" />
-                  </RowActionButton>
-                )}
-
-                {is_spam_view && on_mark_not_spam && (
-                  <RowActionButton
-                    label={t("mail.not_spam")}
-                    on_click={() => on_mark_not_spam(email)}
-                    tip={`${t("mail.not_spam")} - ${t("mail.not_spam_reports_domains")}`}
-                  >
-                    <NotSpamIcon className="size-[18px] text-txt-secondary" />
-                  </RowActionButton>
-                )}
-
-                {!is_trash_view && !is_archive_view && on_archive && (
-                  <RowActionButton
-                    label={t("mail.archive_action")}
-                    on_click={() => on_archive(email)}
-                  >
-                    <ArchiveBoxArrowDownIcon className="size-[18px] text-txt-secondary" />
-                  </RowActionButton>
-                )}
-
-                {!is_trash_view &&
-                  !is_spam_view &&
-                  !is_outgoing &&
-                  on_spam &&
-                  is_spam_reportable(email) && (
-                    <RowActionButton
-                      label={t("mail.report_spam")}
-                      on_click={() => on_spam(email)}
-                    >
-                      <ReportSpamIcon className="size-[18px] text-txt-secondary" />
-                    </RowActionButton>
-                  )}
-
-                {on_delete && (
-                  <RowActionButton
-                    label={
-                      is_list_email_in_trash(email, current_view)
-                        ? t("mail.delete_permanently")
-                        : t("mail.move_to_trash")
-                    }
-                    on_click={() => on_delete(email)}
-                  >
-                    <TrashIcon className="size-[18px] text-txt-secondary" />
-                  </RowActionButton>
-                )}
-              </RowActions>
-            )}
+              {on_delete && (
+                <RowActionButton
+                  label={
+                    is_list_email_in_trash(email, current_view)
+                      ? t("mail.delete_permanently")
+                      : t("mail.move_to_trash")
+                  }
+                  on_click={() => on_delete(email)}
+                >
+                  <TrashIcon className="size-[18px] text-txt-secondary" />
+                </RowActionButton>
+              )}
+            </RowActions>
+          )}
         </div>
       );
     },

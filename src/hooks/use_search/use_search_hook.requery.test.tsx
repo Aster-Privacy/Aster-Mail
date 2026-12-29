@@ -66,7 +66,27 @@ vi.mock("./scan", () => ({
     }),
 }));
 
+const ensure_index = vi.hoisted(() => vi.fn(async () => new Map()));
+const contact_index = vi.hoisted(() => ({
+  loaded: true,
+  fresh: true,
+  listeners: new Set<() => void>(),
+}));
+
+vi.mock("@/services/contact_email_index", () => ({
+  ensure_contact_email_index: ensure_index,
+  has_contact_index: () => contact_index.loaded,
+  is_contact_index_fresh: () => contact_index.fresh,
+  subscribe_contact_index: (listener: () => void) => {
+    contact_index.listeners.add(listener);
+
+    return () => contact_index.listeners.delete(listener);
+  },
+}));
+
 const { use_search } = await import("./use_search_hook");
+const { clear_sender_trust_context, set_trust_contacts } =
+  await import("@/lib/sender_trust_store");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -113,6 +133,8 @@ async function release_scans() {
 
 beforeEach(() => {
   scan_gates.pending = [];
+  contact_index.loaded = true;
+  contact_index.fresh = true;
   api = null;
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -161,5 +183,48 @@ describe("use_search repeated queries", () => {
 
     expect(api!.state.is_searching).toBe(false);
     expect(api!.state.results_query).toBe("morning news");
+  });
+
+  it("searches again when saved contact names change", async () => {
+    await render_query("robin");
+    await release_scans();
+
+    expect(ensure_index).toHaveBeenCalled();
+    expect(scan_gates.pending).toHaveLength(0);
+
+    await act(async () => {
+      set_trust_contacts([
+        { name: "Robin Vale", emails: ["info@example.com"] },
+      ]);
+    });
+
+    expect(scan_gates.pending).toHaveLength(1);
+    await release_scans();
+    expect(api!.state.results_query).toBe("robin");
+    await act(async () => clear_sender_trust_context());
+    await release_scans();
+  });
+
+  it("does not search again when contacts are cleared with the vault", async () => {
+    set_trust_contacts([{ name: "Robin Vale", emails: ["info@example.com"] }]);
+    await render_query("robin");
+    await release_scans();
+
+    contact_index.loaded = false;
+    await act(async () => set_trust_contacts([]));
+
+    expect(scan_gates.pending).toHaveLength(0);
+    expect(api!.state.results_query).toBe("robin");
+  });
+
+  it("loads contacts again when they go stale", async () => {
+    await render_query("robin");
+    await release_scans();
+    ensure_index.mockClear();
+
+    contact_index.fresh = false;
+    contact_index.listeners.forEach((listener) => listener());
+
+    expect(ensure_index).toHaveBeenCalledTimes(1);
   });
 });

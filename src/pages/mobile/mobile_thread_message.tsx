@@ -91,6 +91,7 @@ import {
   trusted_sender_name,
   use_sender_trust,
 } from "@/hooks/use_sender_trust";
+import { saved_contact_name } from "@/lib/sender_trust_store";
 import { use_image_domain_trust } from "@/hooks/use_image_domain_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -816,7 +817,9 @@ function MobileThreadMessageContent({
                     ...(message.to_recipients ?? []),
                     ...(message.cc_recipients ?? []),
                   ]
-                    .map((r) => r.name || r.email)
+                    .map(
+                      (r) => saved_contact_name(r.email) || r.name || r.email,
+                    )
                     .join(", ")
                 : t("mail.unknown_recipient")}
             </p>
