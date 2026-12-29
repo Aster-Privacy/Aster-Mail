@@ -489,6 +489,21 @@ export function server_reports_new_recovery(
   return reported > read_recovery_seen(user_id);
 }
 
+function is_reported_reset(
+  user_id: string,
+  facts: VaultFacts,
+  server_recovered_write_count: unknown,
+): boolean {
+  const lineage = read_lineage_strictly(user_id);
+
+  return (
+    !!facts.identity &&
+    !!lineage?.length &&
+    !lineage.includes(facts.identity) &&
+    server_reports_new_recovery(user_id, server_recovered_write_count)
+  );
+}
+
 export function accept_recovered_vault(
   user_id: string | null | undefined,
   vault: GenerationVault,
@@ -499,10 +514,17 @@ export function accept_recovered_vault(
 
   const facts = facts_of(vault);
 
-  if (
-    facts.generation < read_vault_generation_pin(user_id) ||
-    is_retired_identity(user_id, facts)
-  ) return false;
+  if (is_retired_identity(user_id, facts)) return false;
+
+  if (facts.generation < read_vault_generation_pin(user_id)) {
+    if (!is_reported_reset(user_id, facts, server_recovered_write_count)) {
+      return false;
+    }
+    write_store({
+      [pin_key(user_id)]:
+        facts.generation > 0 ? String(facts.generation) : null,
+    });
+  }
 
   if (!note_ownership(user_id, facts)) {
     if (!server_reports_new_recovery(user_id, server_recovered_write_count)) {

@@ -202,3 +202,39 @@ describe("vault generation pin", () => {
     expect(read_vault_generation_pin(USER_ID)).toBe(0);
   });
 });
+
+describe("account reset with a lower generation", () => {
+  const reset = () => at(1, "identity-reset");
+
+  it("opens the vault written after a reported reset", () => {
+    pin_vault_generation(USER_ID, at(7));
+    accept_recovered_vault(USER_ID, reset(), 9);
+
+    expect(is_rolled_back_vault(USER_ID, reset())).toBe(false);
+    expect(read_vault_generation_pin(USER_ID)).toBe(1);
+  });
+
+  it("stays refused without a reported reset", () => {
+    pin_vault_generation(USER_ID, at(7));
+    accept_recovered_vault(USER_ID, reset(), 0);
+    accept_recovered_vault(USER_ID, reset(), undefined);
+
+    expect(is_rolled_back_vault(USER_ID, reset())).toBe(true);
+    expect(read_vault_generation_pin(USER_ID)).toBe(7);
+  });
+
+  it("stays refused when the reset was already recorded", () => {
+    accept_recovered_vault(USER_ID, at(2), 9);
+    pin_vault_generation(USER_ID, at(12));
+    accept_recovered_vault(USER_ID, reset(), 9);
+
+    expect(is_rolled_back_vault(USER_ID, reset())).toBe(true);
+  });
+
+  it("stays refused for an earlier key of the same account", () => {
+    pin_vault_generation(USER_ID, at(7, "identity-b", ["identity-a"]));
+    accept_recovered_vault(USER_ID, at(1, "identity-a"), 9);
+
+    expect(is_rolled_back_vault(USER_ID, at(1, "identity-a"))).toBe(true);
+  });
+});
