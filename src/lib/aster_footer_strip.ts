@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { purify_editor_body } from "./editor_html";
+
 const FOOTER_HREF_SELECTOR = 'a[href^="https://astermail.org"]';
 const FOOTER_LINK_TEXT = "Aster Mail";
 const FOOTER_LABEL_MAX_LENGTH = 40;
@@ -84,17 +86,12 @@ export function remove_aster_footers(
 }
 
 export function strip_aster_footers_html(html: string): string {
-  if (!html || !html.includes("astermail.org")) return html;
-  if (typeof DOMParser === "undefined") return html;
-  const doc = new DOMParser().parseFromString(
-    `<!DOCTYPE html><html><body>${html}</body></html>`,
-    "text/html",
-  );
+  if (!html || typeof DOMParser === "undefined") return html;
+  const body = purify_editor_body(html);
 
-  if (!doc.body) return html;
-  remove_aster_footers(doc.body, false);
+  remove_aster_footers(body, false);
 
-  return doc.body.innerHTML;
+  return body.innerHTML;
 }
 
 function escape_pattern(value: string): string {
@@ -118,15 +115,11 @@ export function strip_own_aster_footer_html(
 ): string {
   let result = html;
 
-  if (typeof DOMParser !== "undefined") {
-    const doc = new DOMParser().parseFromString(
-      `<!DOCTYPE html><html><body>${result}</body></html>`,
-      "text/html",
-    );
+  if (html && typeof DOMParser !== "undefined") {
+    const body = purify_editor_body(html);
 
-    if (doc.body && remove_own_aster_footer(doc.body)) {
-      result = doc.body.innerHTML;
-    }
+    remove_own_aster_footer(body);
+    result = body.innerHTML;
   }
 
   const label = plain_footer?.trim();
