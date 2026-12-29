@@ -64,10 +64,18 @@ describe("app scroll surfaces", () => {
       "components/email/split_email_viewer.tsx",
       "components/email/full_email_viewer.tsx",
       "components/scheduled/split_scheduled_viewer.tsx",
-      "components/settings/settings_shell_parts.ts",
     ].forEach((path) => {
-      expect(read(path)).toContain("stable both-edges");
+      expect(read(path)).toContain("viewer_scroll");
+      expect(read(path)).not.toContain("stable both-edges");
     });
+
+    const css = read("styles/scrollbars.css");
+
+    expect(css).toContain("width: 8px");
+    expect(css).toContain("margin-inline-end: -8px");
+    expect(read("components/settings/settings_shell_parts.ts")).toContain(
+      "stable both-edges",
+    );
   });
 
   it("gives the search field a theme color in dark themes", () => {

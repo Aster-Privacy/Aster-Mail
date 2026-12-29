@@ -66,6 +66,32 @@
   }
 }
 
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  @supports selector(::-webkit-scrollbar) {
+    .viewer_scroll {
+      overflow-x: hidden;
+      scrollbar-gutter: stable;
+    }
+
+    .viewer_scroll > * {
+      margin-inline-end: -8px;
+    }
+
+    .viewer_scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .viewer_scroll::-webkit-scrollbar-thumb {
+      border-width: 2px;
+    }
+
+    .viewer_scroll::-webkit-scrollbar-thumb:hover,
+    .viewer_scroll::-webkit-scrollbar-thumb:active {
+      border-width: 1px;
+    }
+  }
+}
+
 .mail_list_scrollbar {
   display: none;
 }

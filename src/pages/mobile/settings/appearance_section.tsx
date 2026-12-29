@@ -60,6 +60,7 @@ import {
 } from "@/lib/i18n/languages";
 import { useTheme } from "@/contexts/theme_context";
 import { explicit_language_preference } from "@/services/api/preferences";
+import { can_hide_scrollbars } from "@/lib/scrollbar_preference";
 
 type LanguageCode = _LanguageCode;
 
@@ -176,18 +177,20 @@ export function AppearanceSection({
               </button>
             ))}
           </div>
-          <SettingsRow
-            description={t("settings.hide_scrollbars_description")}
-            label={t("settings.hide_scrollbars")}
-            trailing={
-              <Switch
-                checked={preferences.hide_scrollbars === true}
-                onCheckedChange={(v) =>
-                  update_preference("hide_scrollbars", v, true)
-                }
-              />
-            }
-          />
+          {can_hide_scrollbars() && (
+            <SettingsRow
+              description={t("settings.hide_scrollbars_description")}
+              label={t("settings.hide_scrollbars")}
+              trailing={
+                <Switch
+                  checked={preferences.hide_scrollbars === true}
+                  onCheckedChange={(v) =>
+                    update_preference("hide_scrollbars", v, true)
+                  }
+                />
+              }
+            />
+          )}
         </SettingsGroup>
 
         <SettingsGroup title={t("settings.language")}>

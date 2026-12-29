@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type {} from "@/lib/i18n/types";
+import { hides_scrollbars } from "@/lib/scrollbar_preference";
 
 import { useState, useCallback, useRef } from "react";
 
@@ -801,7 +802,10 @@ export function use_preferences_core() {
         prefs.reduce_transparency ?? false,
       );
       root.classList.toggle("link-underlines", prefs.link_underlines ?? false);
-      root.classList.toggle("hide-scrollbars", prefs.hide_scrollbars === true);
+      root.classList.toggle(
+        "hide-scrollbars",
+        hides_scrollbars(prefs.hide_scrollbars),
+      );
       root.classList.toggle("dyslexia-font", prefs.dyslexia_font ?? false);
       root.classList.toggle("text-spacing", prefs.text_spacing ?? false);
     },

@@ -34,6 +34,7 @@ import {
 } from "@/components/settings/settings_search_index";
 import { is_searchable_query } from "@/components/settings/settings_search_match";
 import { use_i18n } from "@/lib/i18n/context";
+import { can_hide_scrollbars } from "@/lib/scrollbar_preference";
 import {
   get_cached_translations,
   get_translations_async,
@@ -93,7 +94,9 @@ export function use_settings_search(
     }
     const entries = SETTINGS_SEARCH_REGISTRY.filter(
       (entry) =>
-        (!entry.platform || entry.platform === platform) && is_available(entry),
+        (!entry.platform || entry.platform === platform) &&
+        (entry.id !== "hide_scrollbars" || can_hide_scrollbars()) &&
+        is_available(entry),
     );
 
     return build_settings_index(entries, lookups, (entry) => {

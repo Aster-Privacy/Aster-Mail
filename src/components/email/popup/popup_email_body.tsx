@@ -263,7 +263,7 @@ export function PopupEmailBody({
 
   if (error) {
     return (
-      <div className="flex-1 overflow-y-auto">
+      <div data-key-scroll="message" className="flex-1 overflow-y-auto">
         <div className="flex flex-col items-center justify-center h-full gap-3 p-6">
           <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
             <XMarkIcon className="w-6 h-6 text-red-500" />
@@ -308,7 +308,10 @@ export function PopupEmailBody({
   return (
     <>
       {is_offline_copy && <OfflineCopyNotice />}
-      <div className="flex-1 overflow-y-auto px-3 sm:px-4 md:px-6 pt-3 sm:pt-4 pb-6">
+      <div
+        data-key-scroll="message"
+        className="flex-1 overflow-y-auto px-3 sm:px-4 md:px-6 pt-3 sm:pt-4 pb-6"
+      >
         <div className="w-full min-w-0">
           <VerificationCodeCard
             body_html={email.html_content}

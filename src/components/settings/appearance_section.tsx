@@ -75,6 +75,7 @@ import { app_locale } from "@/utils/date_format";
 import { resolve_list_density } from "@/lib/list_density";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { prompt_upgrade } from "@/components/settings/aliases/feature_lock";
+import { can_hide_scrollbars } from "@/lib/scrollbar_preference";
 import {
   FONT_OPTIONS,
   DEFAULT_FONT_ID,
@@ -496,12 +497,14 @@ export function AppearanceSection() {
               update_preference("fill_all_icons", value, true)
             }
           />
-          <SettingToggleRow
-            checked={preferences.hide_scrollbars === true}
-            description={t("settings.hide_scrollbars_description")}
-            label={t("settings.hide_scrollbars")}
-            on_change={(v) => update_preference("hide_scrollbars", v, true)}
-          />
+          {can_hide_scrollbars() && (
+            <SettingToggleRow
+              checked={preferences.hide_scrollbars === true}
+              description={t("settings.hide_scrollbars_description")}
+              label={t("settings.hide_scrollbars")}
+              on_change={(v) => update_preference("hide_scrollbars", v, true)}
+            />
+          )}
         </Island>
       </IslandSection>
 
