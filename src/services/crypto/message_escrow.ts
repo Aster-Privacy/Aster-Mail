@@ -31,6 +31,7 @@ import { ESCROW_COPY_PREFIX, scoped_storage_name } from "./storage_key_names";
 import { array_to_base64, base64_to_array } from "./base64";
 import {
   IDENTITY_ESCROW_KEY_PREFIX,
+  IDENTITY_ESCROW_KEY_PREFIX,
   identity_escrow_aad,
   identity_escrow_keys,
   identity_escrow_row_id,
@@ -584,7 +585,9 @@ async function lookup_escrow_row(row_key: string): Promise<EscrowRowLookup> {
   );
 
   if (response.code === "NOT_FOUND") {
-    record_escrow_miss(row_key);
+    if (!row_key.startsWith(IDENTITY_ESCROW_KEY_PREFIX)) {
+      record_escrow_miss(row_key);
+    }
 
     return { state: "absent" };
   }

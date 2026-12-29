@@ -36,15 +36,28 @@ export function identity_escrow_aad(dedupe_key: string): Uint8Array {
   return new TextEncoder().encode(IDENTITY_ESCROW_AAD_PREFIX + dedupe_key);
 }
 
+function pad_scalar(bytes: Uint8Array): Uint8Array | null {
+  if (bytes.length === 0 || bytes.length > P256_SCALAR_LEN) return null;
+
+  const padded = new Uint8Array(P256_SCALAR_LEN);
+
+  padded.set(bytes, P256_SCALAR_LEN - bytes.length);
+  bytes.fill(0);
+
+  return padded;
+}
+
 async function identity_escrow_key(
   identity_jwk: string,
 ): Promise<CryptoKey | null> {
   let scalar: Uint8Array | null = null;
 
   try {
-    scalar = base64url_decode((JSON.parse(identity_jwk) as JsonWebKey).d ?? "");
+    scalar = pad_scalar(
+      base64url_decode((JSON.parse(identity_jwk) as JsonWebKey).d ?? ""),
+    );
 
-    if (scalar.length !== P256_SCALAR_LEN) return null;
+    if (!scalar) return null;
 
     const base = await crypto.subtle.importKey("raw", scalar, "HKDF", false, [
       "deriveKey",

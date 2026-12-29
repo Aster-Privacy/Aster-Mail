@@ -124,7 +124,13 @@ import {
   upload_to_escrow,
 } from "./message_escrow";
 import { is_unconfirmed_sender_plaintext } from "./ratchet_verification_status";
-import { array_to_base64 } from "./base64";
+import { array_to_base64, base64_to_array } from "./base64";
+import vector from "./__fixtures__/identity_escrow_vector.json";
+import {
+  identity_escrow_aad,
+  identity_escrow_keys,
+  identity_escrow_row_id,
+} from "./identity_escrow";
 
 const DEDUPE = "m1:pub:0";
 const BINDING = {
@@ -281,6 +287,14 @@ describe("a saved copy under the identity key", () => {
     ).toBeNull();
   });
 
+  it("finds a copy that another device saves later", async () => {
+    expect(await fetch_from_escrow(DEDUPE, BINDING)).toBeNull();
+
+    await serve_identity_row(current.scalar, "hello");
+
+    expect((await fetch_from_escrow(DEDUPE, BINDING))?.plaintext).toBe("hello");
+  });
+
   it("stops at a row no held key opens", async () => {
     await serve_identity_row((await new_identity()).scalar, "hello");
     await serve_weak_row("planted");
@@ -317,4 +331,28 @@ describe("a saved copy under the identity key", () => {
 
     expect(cached.get(DEDUPE)).toBe("hello");
   });
+});
+
+describe("the shared key vector", () => {
+  it.each([["jwk_d"], ["jwk_d_without_leading_zero"]] as const)(
+    "opens from %s",
+    async (field) => {
+      identity.current = JSON.stringify({ d: vector[field] });
+      identity.previous = [];
+
+      const [key] = await identity_escrow_keys();
+      const opened = await crypto.subtle.decrypt(
+        {
+          name: "AES-GCM",
+          iv: base64_to_array(vector.nonce),
+          additionalData: identity_escrow_aad(vector.dedupe_key),
+        },
+        key,
+        base64_to_array(vector.ciphertext),
+      );
+
+      expect(new TextDecoder().decode(opened)).toBe(vector.payload);
+      expect(identity_escrow_row_id(vector.dedupe_key)).toBe(vector.row_id);
+    },
+  );
 });
