@@ -4543,6 +4543,9 @@ export const it = {
     font_choice_description: "Scegli il carattere utilizzato in tutta l'app",
     font_option_default: "Predefinito di Aster",
     font_option_system: "Carattere di sistema",
+    writing_font_title: "Carattere di scrittura",
+    writing_font_description:
+      "Carattere che vedi mentre scrivi un'email. Non cambia ciò che vedono i destinatari.",
     email_font_choice_title: "Carattere delle email",
     email_font_choice_description: "Carattere usato per leggere le email",
     email_font_option_match_app: "Come l'app",
@@ -7666,6 +7669,9 @@ export const it = {
     address_change_password_body: "Per continuare, inserisci la tua password.",
     address_change_code_resent: "Nuovo codice inviato.",
     address_change_code_title: "Inserisci il codice di conferma",
+    address_change_code_inbox_tab:
+      "Il pulsante per la posta in arrivo la apre in una nuova scheda e lascia aperta questa finestra.",
+    address_change_resume: "Completa il cambio di indirizzo",
     address_change_code_body:
       "Cerca un codice di 6 cifre in {{email}}. Scade tra 15 minuti.",
     address_change_code_label: "Codice di conferma",
@@ -7729,6 +7735,9 @@ export const it = {
       "Questo dominio appartiene a un altro membro del tuo piano Famiglia. Solo il proprietario può modificarne le impostazioni.",
     domain_shared_label: "Condiviso",
     alias_reserved: "Riservato",
+    alias_original_label: "Indirizzo originale",
+    alias_original_hint:
+      "Non conta nel limite di alias e resta attivo per continuare a ricevere la posta.",
     alias_grace_upgrade_hint:
       "Esegui l'upgrade per mantenere attivo questo alias",
     alias_reserved_upgrade_hint: "Esegui l'upgrade per riattivare questo alias",
@@ -15165,6 +15174,7 @@ export const it = {
       "colore personalizzato, tavolozza, palette, colore base, tema premium, starplan",
     font_choice_title:
       "carattere, tipo di carattere, font, famiglia di caratteri, starplan",
+    writing_font_title: "carattere dell'editor, scrittura",
     email_font_choice_title:
       "monospazio, carattere dei messaggi, carattere di lettura, font email, courier",
     density: "densità, compatto, comodo, spaziatura layout",

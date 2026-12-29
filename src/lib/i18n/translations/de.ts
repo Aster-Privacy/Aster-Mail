@@ -4553,6 +4553,9 @@ export const de = {
       "Wählen Sie die Schriftart, die in der gesamten App verwendet wird",
     font_option_default: "Aster Standard",
     font_option_system: "System-UI",
+    writing_font_title: "Schriftart beim Schreiben",
+    writing_font_description:
+      "Schriftart, die du beim Schreiben siehst. Sie ändert nicht, was Empfänger sehen.",
     email_font_choice_title: "Schriftart für E-Mails",
     email_font_choice_description: "Schriftart zum Lesen von E-Mails",
     email_font_option_match_app: "Wie App-Schriftart",
@@ -5815,6 +5818,9 @@ export const de = {
     address_change_password_body: "Geben Sie zum Fortfahren Ihr Passwort ein.",
     address_change_code_resent: "Neuer Code gesendet.",
     address_change_code_title: "Bestätigungscode eingeben",
+    address_change_code_inbox_tab:
+      "„Zum Posteingang“ öffnet ihn in einem neuen Tab und lässt dieses Fenster offen.",
+    address_change_resume: "Adressänderung abschließen",
     address_change_code_body:
       "Prüfen Sie {{email}} auf einen 6-stelligen Code. Er läuft in 15 Minuten ab.",
     address_change_code_label: "Bestätigungscode",
@@ -5878,6 +5884,9 @@ export const de = {
       "Diese Domain gehört einem anderen Mitglied Ihres Familientarifs. Nur der Eigentümer kann ihre Einstellungen ändern.",
     domain_shared_label: "Geteilt",
     alias_reserved: "Reserviert",
+    alias_original_label: "Ursprüngliche Adresse",
+    alias_original_hint:
+      "Sie zählt nicht zu deinem Alias-Limit und bleibt aktiv, damit du weiterhin E-Mails erhältst.",
     alias_grace_upgrade_hint: "Upgraden Sie, um diesen Alias aktiv zu halten",
     alias_reserved_upgrade_hint:
       "Upgraden Sie, um diesen Alias zu reaktivieren",
@@ -15337,6 +15346,7 @@ export const de = {
       "eigenes Design, eigene Farbe, Farbpalette, Grundfarbe, eigene Palette, Starplan, Premium Design",
     font_choice_title:
       "Schriftart, Schrift ändern, Schriftfamilie, Typografie, Starplan",
+    writing_font_title: "Schreibschriftart, Editor, Verfassen",
     email_font_choice_title:
       "E-Mail-Schriftart, Monospace, Festbreitenschrift, Nachrichtenschrift, Leseschrift, Courier",
     density: "Dichte, Layoutdichte, kompakt, komfortabel, gemütlich",

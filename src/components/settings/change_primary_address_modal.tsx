@@ -589,8 +589,7 @@ export function ChangePrimaryAddressModal({
     local_part.length > 0 &&
     validation.valid &&
     !is_same_as_current &&
-    (is_picked_alias ||
-      (!checking && (is_available === true || check_failed)));
+    (is_picked_alias || (!checking && (is_available === true || check_failed)));
 
   const can_continue_from_review = matches_confirm_phrase(confirm_text, [
     new_address,
@@ -916,7 +915,7 @@ export function ChangePrimaryAddressModal({
       on_close={request_close}
       size="lg"
       show_close_button={!busy && !retrying}
-      close_on_overlay={!busy && !retrying}
+      close_on_overlay={!busy && !retrying && step !== "code"}
       close_on_escape={!busy && !retrying}
     >
       <ModalHeader>
@@ -1351,6 +1350,10 @@ export function ChangePrimaryAddressModal({
               {t("settings.address_change_code_body", {
                 email: current_address,
               })}
+              {on_go_to_inbox &&
+                !is_tauri_env() &&
+                !Capacitor.isNativePlatform() &&
+                ` ${t("settings.address_change_code_inbox_tab")}`}
             </p>
             <OtpInput
               aria_label={t("settings.address_change_code_label")}

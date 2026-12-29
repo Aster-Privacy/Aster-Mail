@@ -154,6 +154,12 @@ export function clear_csrf_cache(): void {
   cached_for_account = null;
 }
 
+export function drop_csrf_cache_for_cookie(): void {
+  if (!tab_shares_session_cookies() || read_csrf_cookie() === null) return;
+
+  clear_csrf_cache();
+}
+
 export function has_csrf_token(): boolean {
   return get_csrf_token_from_cookie() !== null;
 }

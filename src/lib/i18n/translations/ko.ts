@@ -4522,6 +4522,9 @@ export const ko = {
     font_choice_description: "앱 전체에서 사용할 글꼴을 선택하세요",
     font_option_default: "Aster 기본 글꼴",
     font_option_system: "시스템 UI",
+    writing_font_title: "작성 글꼴",
+    writing_font_description:
+      "메일을 작성할 때 보이는 글꼴입니다. 받는 사람에게 보이는 모습은 바뀌지 않습니다.",
     email_font_choice_title: "메일 글꼴",
     email_font_choice_description: "메일을 읽을 때 사용하는 글꼴",
     email_font_option_match_app: "앱과 동일",
@@ -5837,6 +5840,9 @@ export const ko = {
     address_change_password_body: "계속하려면 비밀번호를 입력하세요.",
     address_change_code_resent: "새 코드를 보냈습니다.",
     address_change_code_title: "확인 코드 입력",
+    address_change_code_inbox_tab:
+      "받은편지함은 새 탭에서 열리고 이 창은 열린 상태로 유지됩니다.",
+    address_change_resume: "주소 변경 마치기",
     address_change_code_body:
       "{{email}}에서 6자리 코드를 확인하세요. 15분 후에 만료됩니다.",
     address_change_code_label: "확인 코드",
@@ -5895,6 +5901,9 @@ export const ko = {
       "이 도메인은 가족 요금제의 다른 구성원 소유입니다. 소유자만 설정을 변경할 수 있습니다.",
     domain_shared_label: "공유됨",
     alias_reserved: "예약됨",
+    alias_original_label: "원래 주소",
+    alias_original_hint:
+      "별칭 한도에 포함되지 않으며, 메일을 계속 받을 수 있도록 항상 켜져 있습니다.",
     alias_grace_upgrade_hint: "이 별칭을 유지하려면 업그레이드하세요",
     alias_reserved_upgrade_hint: "이 별칭을 다시 활성화하려면 업그레이드하세요",
     invalid_address: "유효한 이메일 주소를 입력하세요.",
@@ -14496,6 +14505,7 @@ export const ko = {
     custom_theme_title:
       "사용자 지정 테마, 맞춤 색상, 팔레트, 기본 색상, 프리미엄 테마, starplan",
     font_choice_title: "글꼴, 폰트, 글꼴 변경, 서체, 글꼴 패밀리, starplan",
+    writing_font_title: "작성 글꼴, 편집기 글꼴",
     email_font_choice_title:
       "이메일 글꼴, 고정폭 글꼴, 본문 글꼴, 읽기 글꼴, courier",
     density: "밀도, 레이아웃 밀도, 좁게, 보통, 넓게",

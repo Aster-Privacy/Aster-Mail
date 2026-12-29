@@ -4544,6 +4544,9 @@ export const pt_br = {
     font_choice_description: "Escolha a fonte usada em todo o app",
     font_option_default: "Padrão do Aster",
     font_option_system: "Fonte do sistema",
+    writing_font_title: "Fonte de escrita",
+    writing_font_description:
+      "Fonte que você vê ao escrever um e-mail. Ela não muda o que os destinatários veem.",
     email_font_choice_title: "Fonte dos e-mails",
     email_font_choice_description: "Fonte usada ao ler e-mails",
     email_font_option_match_app: "Igual à do app",
@@ -5860,6 +5863,9 @@ export const pt_br = {
     address_change_password_body: "Para continuar, digite sua senha.",
     address_change_code_resent: "Novo código enviado.",
     address_change_code_title: "Digite seu código de confirmação",
+    address_change_code_inbox_tab:
+      "Ir para a caixa de entrada abre uma nova guia e mantém esta janela aberta.",
+    address_change_resume: "Concluir a troca de endereço",
     address_change_code_body:
       "Procure um código de 6 dígitos em {{email}}. Ele expira em 15 minutos.",
     address_change_code_label: "Código de confirmação",
@@ -5922,6 +5928,9 @@ export const pt_br = {
       "Este domínio pertence a outro membro do seu plano família. Somente o proprietário pode alterar as configurações dele.",
     domain_shared_label: "Compartilhado",
     alias_reserved: "Reservado",
+    alias_original_label: "Endereço original",
+    alias_original_hint:
+      "Ele não conta no seu limite de aliases e continua ativo para você seguir recebendo e-mails.",
     alias_grace_upgrade_hint: "Faça upgrade para manter este alias ativo",
     alias_reserved_upgrade_hint: "Faça upgrade para reativar este alias",
     invalid_address: "Digite um endereço de e-mail válido.",
@@ -15166,6 +15175,7 @@ export const pt_br = {
       "cor personalizada, paleta, cor base, paleta personalizada, tema premium, starplan",
     font_choice_title:
       "fonte, tipo de fonte, família de fontes, trocar fonte, starplan",
+    writing_font_title: "fonte do editor, escrever",
     email_font_choice_title:
       "monoespaçada, fonte das mensagens, fonte de leitura, fonte do email, courier",
     density: "densidade, compacto, confortável, espaçamento do layout",

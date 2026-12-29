@@ -21,6 +21,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { count_toward_alias_limit } from "@/lib/alias_limit_count";
 import { app_pathname } from "@/lib/account_index_url";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -149,9 +150,7 @@ export async function ensure_aliases_and_domains_loaded(): Promise<void> {
         aliases_cache.aliases = decrypted;
         aliases_cache.max_aliases = max_aliases;
         aliases_cache.loaded = true;
-        const counted = decrypted.filter(
-          (alias) => !alias.is_retained_primary && !alias.is_random,
-        ).length;
+        const counted = count_toward_alias_limit(decrypted);
 
         aliases_cache.alias_counts = {
           count: counted,
@@ -355,9 +354,7 @@ export function use_aliases() {
         aliases_cache.aliases = decrypted;
         aliases_cache.loaded = true;
 
-        const counted = decrypted.filter(
-          (alias) => !alias.is_retained_primary && !alias.is_random,
-        ).length;
+        const counted = count_toward_alias_limit(decrypted);
         const derived_counts: AliasCountsResponse = {
           count: counted,
           max: max_aliases,

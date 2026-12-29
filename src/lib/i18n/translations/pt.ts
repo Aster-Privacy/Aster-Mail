@@ -4589,6 +4589,9 @@ export const pt = {
       "Escolha o tipo de letra utilizado em toda a aplicação",
     font_option_default: "Predefinido do Aster",
     font_option_system: "Tipo de letra do sistema",
+    writing_font_title: "Tipo de letra de escrita",
+    writing_font_description:
+      "Tipo de letra que vê ao escrever um e-mail. Não altera o que os destinatários veem.",
     email_font_choice_title: "Tipo de letra dos e-mails",
     email_font_choice_description: "Tipo de letra utilizado ao ler e-mails",
     email_font_option_match_app: "Igual ao da aplicação",
@@ -5976,6 +5979,9 @@ export const pt = {
       "Para continuar, introduza a sua palavra-passe.",
     address_change_code_resent: "Novo código enviado.",
     address_change_code_title: "Introduza o seu código de confirmação",
+    address_change_code_inbox_tab:
+      "Ir para a caixa de entrada abre um novo separador e mantém esta janela aberta.",
+    address_change_resume: "Concluir a alteração do endereço",
     address_change_code_body:
       "Procure um código de 6 dígitos em {{email}}. O código expira dentro de 15 minutos.",
     address_change_code_label: "Código de confirmação",
@@ -6040,6 +6046,9 @@ export const pt = {
       "Este domínio pertence a outro membro do seu plano familiar. Apenas o proprietário pode alterar as respetivas definições.",
     domain_shared_label: "Partilhado",
     alias_reserved: "Reservado",
+    alias_original_label: "Endereço original",
+    alias_original_hint:
+      "Não conta para o limite de aliases e permanece ativo para continuar a receber correio.",
     alias_grace_upgrade_hint:
       "Atualize o seu plano para manter este alias ativo",
     alias_reserved_upgrade_hint:
@@ -15248,6 +15257,7 @@ export const pt = {
       "cor personalizada, paleta, cor base, paleta personalizada, tema premium, starplan",
     font_choice_title:
       "tipo de letra, fonte, família tipográfica, mudar tipo de letra, starplan",
+    writing_font_title: "letra do editor, escrever",
     email_font_choice_title:
       "monoespaçado, tipo de letra das mensagens, tipo de letra de leitura, fonte do email, courier",
     density: "densidade, compacto, confortável, espaçamento do esquema",

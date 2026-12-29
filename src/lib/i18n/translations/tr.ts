@@ -4450,6 +4450,9 @@ export const tr = {
     font_choice_description: "Uygulama genelinde kullanılan yazı tipini seçin",
     font_option_default: "Aster varsayılanı",
     font_option_system: "Sistem arayüzü",
+    writing_font_title: "Yazma yazı tipi",
+    writing_font_description:
+      "E-posta yazarken gördüğünüz yazı tipi. Alıcıların gördüğünü değiştirmez.",
     email_font_choice_title: "E-posta yazı tipi",
     email_font_choice_description: "E-postaları okurken kullanılan yazı tipi",
     email_font_option_match_app: "Uygulamayla aynı",
@@ -5813,6 +5816,9 @@ export const tr = {
     address_change_password_body: "Devam etmek için parolanızı girin.",
     address_change_code_resent: "Yeni kod gönderildi.",
     address_change_code_title: "Onay kodunu girin",
+    address_change_code_inbox_tab:
+      "Gelen kutusuna git, onu yeni sekmede açar ve bu pencere açık kalır.",
+    address_change_resume: "Adres değişikliğini tamamlayın",
     address_change_code_body:
       "{{email}} adresinde 6 haneli bir kod var. Kod 15 dakika içinde geçerliliğini yitirir.",
     address_change_code_label: "Onay kodu",
@@ -5873,6 +5879,9 @@ export const tr = {
       "Bu alan adı Aile planınızdaki başka bir üyeye ait. Ayarlarını yalnızca sahibi değiştirebilir.",
     domain_shared_label: "Paylaşıldı",
     alias_reserved: "Ayrılmış",
+    alias_original_label: "Asıl adres",
+    alias_original_hint:
+      "Takma ad sınırınıza dahil edilmez ve posta almaya devam etmeniz için açık kalır.",
     alias_grace_upgrade_hint: "Bu takma adı aktif tutmak için yükseltin",
     alias_reserved_upgrade_hint:
       "Bu takma adı yeniden etkinleştirmek için yükseltin",
@@ -14881,6 +14890,7 @@ export const tr = {
     custom_theme_title:
       "özel tema, özel renk, renk paleti, premium tema, starplan",
     font_choice_title: "yazı tipi, font, yazı tipi ailesi, font değiştir",
+    writing_font_title: "düzenleyici yazı tipi, yazma",
     email_font_choice_title:
       "e-posta yazı tipi, eş aralıklı, mono, mesaj yazı tipi, okuma fontu",
     density: "yoğunluk, düzen yoğunluğu, sıkışık, rahat",

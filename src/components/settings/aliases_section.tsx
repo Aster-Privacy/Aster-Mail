@@ -28,6 +28,7 @@ import {
 import { Button, IslandSection, IslandSections, PillButton } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { count_toward_alias_limit } from "@/lib/alias_limit_count";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import {
   prompt_alias_limit_upgrade,
@@ -241,7 +242,7 @@ export function AliasesSection() {
   }, []);
 
   const alias_used =
-    (hook.alias_counts?.count ?? hook.aliases.length) +
+    (hook.alias_counts?.count ?? count_toward_alias_limit(hook.aliases)) +
     hook.domain_addresses.length;
   const alias_limit = hook.alias_counts?.max ?? hook.max_aliases;
   const usage_snapshot = limits?.limits?.["max_email_aliases"];

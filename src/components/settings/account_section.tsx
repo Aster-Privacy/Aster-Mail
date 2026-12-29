@@ -37,7 +37,10 @@ import { Island, IslandRow, IslandSection, IslandSections } from "@aster/ui";
 import { StepUpModal } from "./step_up_modal";
 
 import { Button } from "@/components/ui/button";
-import { read_pending_address_change } from "@/lib/pending_address_change";
+import {
+  is_address_change_resumable,
+  read_pending_address_change,
+} from "@/lib/pending_address_change";
 import { ChangePrimaryAddressModal } from "@/components/settings/change_primary_address_modal";
 import { DisplayAddressSetting } from "@/components/settings/display_address_setting";
 import {
@@ -932,6 +935,24 @@ export function AccountSection({ on_go_to_inbox }: AccountSectionProps = {}) {
             </DropdownMenu>
           }
         />
+
+        {is_address_change_resumable(
+          address_eligibility?.current_address,
+          show_address_change,
+        ) && (
+          <IslandRow
+            label={t("settings.address_change_resume")}
+            trailing={
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => set_show_address_change(true)}
+              >
+                {t("common.continue")}
+              </Button>
+            }
+          />
+        )}
 
         <DisplayAddressSetting account_email={account_email} />
 

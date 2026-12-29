@@ -452,6 +452,11 @@ export function AliasItem({
                   {t("common.random")}
                 </Badge>
               )}
+              {alias.is_retained_primary && (
+                <Badge className="flex-shrink-0" color="gray">
+                  {t("settings.alias_original_label")}
+                </Badge>
+              )}
               {alias.sidebar_hidden && <SidebarHiddenBadge />}
               {in_grace_period && (
                 <span
@@ -477,6 +482,11 @@ export function AliasItem({
                 on_open={on_open_editor}
                 websites={alias.websites}
               />
+            )}
+            {alias.is_retained_primary && (
+              <p className="mt-0.5 text-xs text-txt-muted">
+                {t("settings.alias_original_hint")}
+              </p>
             )}
             <p
               className="mt-0.5 truncate text-xs text-txt-muted"

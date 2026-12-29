@@ -4566,6 +4566,9 @@ export const fr = {
     font_choice_description: "Choisissez la police utilisée dans toute l'app",
     font_option_default: "Police par défaut d'Aster",
     font_option_system: "Police système",
+    writing_font_title: "Police d'écriture",
+    writing_font_description:
+      "Police affichée pendant la rédaction. Elle ne change pas ce que voient les destinataires.",
     email_font_choice_title: "Police des e-mails",
     email_font_choice_description: "Police utilisée pour lire les e-mails",
     email_font_option_match_app: "Identique à l'application",
@@ -5970,6 +5973,9 @@ export const fr = {
       "Pour continuer, saisissez votre mot de passe.",
     address_change_code_resent: "Nouveau code envoyé.",
     address_change_code_title: "Saisissez votre code de confirmation",
+    address_change_code_inbox_tab:
+      "Le bouton d'accès à la boîte de réception l'ouvre dans un nouvel onglet et garde cette fenêtre ouverte.",
+    address_change_resume: "Terminer le changement d'adresse",
     address_change_code_body:
       "Cherchez un code à 6 chiffres dans {{email}}. Il expire dans 15 minutes.",
     address_change_code_label: "Code de confirmation",
@@ -6033,6 +6039,9 @@ export const fr = {
       "Ce domaine appartient à un autre membre de votre forfait Famille. Seul le propriétaire peut modifier ses réglages.",
     domain_shared_label: "Partagé",
     alias_reserved: "Réservé",
+    alias_original_label: "Adresse d'origine",
+    alias_original_hint:
+      "Elle ne compte pas dans votre limite d'alias et reste active pour que vous continuiez à recevoir vos e-mails.",
     alias_grace_upgrade_hint:
       "Passez à un plan supérieur pour garder cet alias actif",
     alias_reserved_upgrade_hint:
@@ -15290,6 +15299,7 @@ export const fr = {
       "Thème personnalisé, couleur personnalisée, palette, couleur de base, palette personnalisée, Starplan, thème premium",
     font_choice_title:
       "Police, changer de police, police de caractères, famille de polices, typographie, Starplan",
+    writing_font_title: "police de rédaction, éditeur",
     email_font_choice_title:
       "Police des e-mails, monospace, chasse fixe, police des messages, police de lecture, Courier",
     density: "Densité, densité d'affichage, compact, confortable, aéré",

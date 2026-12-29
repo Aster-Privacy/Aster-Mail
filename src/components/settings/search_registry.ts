@@ -110,6 +110,13 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.email_font_choice_description",
   },
   {
+    id: "writing_font_title",
+    label_key: "settings.writing_font_title",
+    section: "appearance",
+    crumb_key: "settings_search.theme",
+    description_key: "settings.writing_font_description",
+  },
+  {
     id: "density",
     label_key: "settings.density",
     section: "appearance",

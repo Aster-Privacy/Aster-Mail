@@ -75,6 +75,7 @@ const NOT_SETTINGS = new Set([
   "common.remove",
   "common.resend",
   "common.recovery_email_delivery_allow",
+  "settings.address_change_resume",
   "settings.reset",
   "settings.billing_see_all_features",
   "settings.crypto_renew_link",

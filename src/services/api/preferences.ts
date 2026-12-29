@@ -256,6 +256,7 @@ export interface UserPreferences {
   custom_theme_seed_android?: string;
   font_choice: string;
   email_font_choice: string;
+  writing_font_choice?: string;
   reduce_motion: boolean;
   compact_mode: boolean;
   font_size_scale: number;
@@ -269,7 +270,11 @@ export interface UserPreferences {
   dyslexia_font: boolean;
   text_spacing: boolean;
   color_vision_mode:
-    "none" | "protanopia" | "deuteranopia" | "tritanopia" | "achromatopsia";
+    | "none"
+    | "protanopia"
+    | "deuteranopia"
+    | "tritanopia"
+    | "achromatopsia";
   external_link_warning_dismissed: boolean;
   unsubscribe_confirm_dismissed: boolean;
   notification_banner_dismissed: boolean;
@@ -1188,6 +1193,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   custom_theme_seed_web: "",
   font_choice: "default",
   email_font_choice: "match_app",
+  writing_font_choice: "match_app",
   reduce_motion: false,
   compact_mode: false,
   font_size_scale: 15,
@@ -1300,7 +1306,11 @@ export function registration_preferences(): UserPreferences {
 }
 
 type GetPreferencesViaHttpResult =
-  UserPreferences | "not_found" | "decrypt_failed" | "unchanged" | null;
+  | UserPreferences
+  | "not_found"
+  | "decrypt_failed"
+  | "unchanged"
+  | null;
 
 export function preferences_blob_marker(
   encrypted: string,
@@ -1971,9 +1981,7 @@ export async function prepare_preferences_payload(
       mode === "register"
         ? 0
         : (accepted_preferences_version(account) ??
-          (bound && may_initialize_preferences(account)
-            ? 0
-            : undefined));
+          (bound && may_initialize_preferences(account) ? 0 : undefined));
     const sealed = await encrypt_preferences(
       preferences,
       vault,

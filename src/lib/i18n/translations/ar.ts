@@ -4619,6 +4619,9 @@ export const ar = {
     font_choice_description: "اختر الخط المستخدم في التطبيق بالكامل",
     font_option_default: "خط Aster الافتراضي",
     font_option_system: "خط النظام",
+    writing_font_title: "خط الكتابة",
+    writing_font_description:
+      "الخط الظاهر أثناء كتابة الرسالة على هذا الحساب. لا يغيّر ما يراه المستلمون.",
     email_font_choice_title: "خط الرسائل",
     email_font_choice_description: "الخط المستخدم عند قراءة الرسائل",
     email_font_option_match_app: "مطابق لخط التطبيق",
@@ -5916,6 +5919,9 @@ export const ar = {
     address_change_password_body: "للمتابعة، أدخل كلمة المرور.",
     address_change_code_resent: "تم إرسال رمز جديد.",
     address_change_code_title: "أدخل رمز التأكيد",
+    address_change_code_inbox_tab:
+      "«الانتقال إلى البريد الوارد» يفتحه في علامة تبويب جديدة ويُبقي هذه النافذة مفتوحة.",
+    address_change_resume: "إكمال تغيير عنوانك",
     address_change_code_body:
       "ابحث في {{email}} عن رمز من 6 أرقام. تنتهي صلاحيته خلال 15 دقيقة.",
     address_change_code_label: "رمز التأكيد",
@@ -5970,6 +5976,9 @@ export const ar = {
       "هذا النطاق يخص عضواً آخر في خطة العائلة. المالك وحده يمكنه تغيير إعداداته.",
     domain_shared_label: "مُشارَك",
     alias_reserved: "محجوز",
+    alias_original_label: "العنوان الأصلي",
+    alias_original_hint:
+      "لا يُحتسب ضمن حد الأسماء المستعارة، ويظل مفعّلاً لتستمر في استلام البريد.",
     alias_grace_upgrade_hint: "قم بالترقية للحفاظ على هذا الاسم المستعار نشطاً",
     alias_reserved_upgrade_hint: "قم بالترقية لإعادة تفعيل هذا الاسم المستعار",
     invalid_address: "أدخل عنوان بريد إلكتروني صالحًا.",
@@ -14617,6 +14626,7 @@ export const ar = {
       "ألوان السمة, بنفسجي, أخضر, وردي, برتقالي, أزرق, أسود, داكن, لون التمييز",
     custom_theme_title: "لون مخصص, لوحة ألوان, سمة مخصصة, سمة مميزة, starplan",
     font_choice_title: "الخط, نوع الخط, عائلة الخط, تغيير الخط",
+    writing_font_title: "خط الكتابة، خط الإنشاء",
     email_font_choice_title:
       "خط أحادي المسافة, خط الرسائل, خط القراءة, خط البريد",
     density: "كثافة العرض, مضغوط, مريح, تخطيط",

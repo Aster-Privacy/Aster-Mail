@@ -135,3 +135,20 @@ describe("alias removed for safety", () => {
     ).toBeGreaterThan(0);
   });
 });
+
+describe("original address kept after an address change", () => {
+  it("is labeled and explains the locked switch", () => {
+    render({ ...make_alias(), is_retained_primary: true });
+
+    expect(container.textContent).toContain("Original address");
+    expect(container.textContent).toContain(
+      "It doesn't count toward your alias limit, and it stays on so you keep receiving mail.",
+    );
+  });
+
+  it("is not shown on other aliases", () => {
+    render(make_alias());
+
+    expect(container.textContent).not.toContain("Original address");
+  });
+});

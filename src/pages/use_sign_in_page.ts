@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { initial_second_factor } from "@/lib/initial_second_factor";
 import { default_sign_in_domain } from "@/lib/sign_in_default_domain";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
@@ -85,9 +86,7 @@ import {
   clear_pending_login_enrollment,
   derive_sign_in_proof,
 } from "@/services/crypto/login_proof";
-import {
-  is_account_domain,
-} from "@/lib/mail_domains";
+import { is_account_domain } from "@/lib/mail_domains";
 
 const HUB_AUTO_SIGN_IN_KEY = "aster_hub_auto_sign_in_attempted";
 
@@ -478,11 +477,7 @@ export function use_sign_in_page() {
     const hash = window.location.hash;
     const tk_match = hash.match(/tk=([A-Za-z0-9_-]+)/);
 
-    if (
-      (!handoff_code && (!ep || !en)) ||
-      !tk_match ||
-      !checkout_username
-    ) {
+    if ((!handoff_code && (!ep || !en)) || !tk_match || !checkout_username) {
       set_is_checkout_login(false);
 
       return;
@@ -581,11 +576,9 @@ export function use_sign_in_page() {
           const methods = response.data.available_methods || ["totp"];
 
           set_available_2fa_methods(methods);
-          if (methods.includes("webauthn") && is_webauthn_supported()) {
-            set_active_2fa_method("webauthn");
-          } else {
-            set_active_2fa_method("totp");
-          }
+          set_active_2fa_method(
+            initial_second_factor(methods, is_webauthn_supported()),
+          );
           set_totp_required(true);
           scrub_checkout_params();
 
@@ -1010,9 +1003,7 @@ export function use_sign_in_page() {
 
         set_available_2fa_methods(methods);
         set_active_2fa_method(
-          methods.includes("webauthn") && is_webauthn_supported()
-            ? "webauthn"
-            : "totp",
+          initial_second_factor(methods, is_webauthn_supported()),
         );
         set_totp_required(true);
         set_is_loading(false);

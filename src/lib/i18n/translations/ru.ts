@@ -4653,6 +4653,9 @@ export const ru = {
     font_choice_description: "Выберите шрифт, используемый во всём приложении",
     font_option_default: "Стандартный Aster",
     font_option_system: "Системный шрифт",
+    writing_font_title: "Шрифт при написании",
+    writing_font_description:
+      "Шрифт, который вы видите при написании письма. Получатели видят письмо без изменений.",
     email_font_choice_title: "Шрифт писем",
     email_font_choice_description: "Шрифт для чтения писем",
     email_font_option_match_app: "Как в приложении",
@@ -6030,6 +6033,9 @@ export const ru = {
     address_change_password_body: "Чтобы продолжить, введите пароль.",
     address_change_code_resent: "Новый код отправлен.",
     address_change_code_title: "Введите код подтверждения",
+    address_change_code_inbox_tab:
+      "Переход во входящие открывает новую вкладку, а это окно остаётся открытым.",
+    address_change_resume: "Завершите смену адреса",
     address_change_code_body:
       "Найдите 6-значный код в {{email}}. Он действует 15 минут.",
     address_change_code_label: "Код подтверждения",
@@ -6087,6 +6093,9 @@ export const ru = {
       "Этот домен принадлежит другому участнику вашего семейного тарифа. Изменять его настройки может только владелец.",
     domain_shared_label: "Общий доступ",
     alias_reserved: "Зарезервировано",
+    alias_original_label: "Исходный адрес",
+    alias_original_hint:
+      "Он не входит в лимит псевдонимов и остаётся включённым, чтобы вы продолжали получать почту.",
     alias_grace_upgrade_hint:
       "Обновите план, чтобы сохранить этот алиас активным",
     alias_reserved_upgrade_hint:
@@ -15294,6 +15303,7 @@ export const ru = {
       "свой цвет, палитра, базовый цвет, своя палитра, starplan, премиум тема",
     font_choice_title:
       "смена шрифта, гарнитура, семейство шрифтов, шрифт, starplan",
+    writing_font_title: "шрифт редактора, набор",
     email_font_choice_title:
       "моноширинный, mono, шрифт писем, шрифт для чтения, шрифт сообщений, courier",
     density: "плотность, компактный, удобный, просторный",
