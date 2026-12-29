@@ -77,6 +77,7 @@ interface VaultFacts {
 interface PendingRecovery {
   vault: VaultFacts;
   count: number;
+  is_reset?: boolean;
 }
 
 const proven_owners = new Map<string, string>();
@@ -215,7 +216,11 @@ function facts_ownership(user_id: string, facts: VaultFacts): VaultOwnership {
   if (lineage === null) return "unproven";
   const retired = read_retired(user_id);
 
-  if (facts.fingerprints.some((id) => lineage.includes(id) && !retired.includes(id))) {
+  if (
+    facts.fingerprints.some(
+      (id) => lineage.includes(id) && !retired.includes(id),
+    )
+  ) {
     return "lineage";
   }
   if (lineage.length === 0 && !has_kept_contact_keys(user_id)) return "fresh";
@@ -294,9 +299,7 @@ function is_untracked_same_lineage(
   try {
     const current = localStorage.getItem(current_key(user_id));
 
-    return (
-      current === null || (!!facts.identity && current === facts.identity)
-    );
+    return current === null || (!!facts.identity && current === facts.identity);
   } catch {
     return false;
   }
@@ -346,7 +349,9 @@ function pin_facts(user_id: string, facts: VaultFacts): void {
     write_store({
       ...store,
       [lineage_key(user_id)]: JSON.stringify(fingerprints),
-      [retired_key(user_id)]: JSON.stringify([...new Set([...retired, ...replaced])]),
+      [retired_key(user_id)]: JSON.stringify([
+        ...new Set([...retired, ...replaced]),
+      ]),
     });
 
     return;
@@ -361,9 +366,21 @@ function pin_facts(user_id: string, facts: VaultFacts): void {
     ...store,
     [pin_key(user_id)]: generation > 0 ? String(generation) : null,
     [lineage_key(user_id)]: JSON.stringify(
-      union(read_lineage(user_id), fingerprints).filter((id) => !retired.includes(id)),
+      union(read_lineage(user_id), fingerprints).filter(
+        (id) => !retired.includes(id),
+      ),
     ),
   });
+}
+
+function is_pending_reset(user_id: string, facts: VaultFacts): boolean {
+  const pending = pending_recoveries.get(user_id);
+
+  return (
+    !!pending?.is_reset &&
+    pending.vault.identity === facts.identity &&
+    facts.generation >= pending.vault.generation
+  );
 }
 
 export function is_rolled_back_vault(
@@ -373,6 +390,7 @@ export function is_rolled_back_vault(
   const facts = facts_of(vault);
 
   if (is_retired_identity(user_id, facts)) return true;
+  if (is_pending_reset(user_id, facts)) return false;
 
   if (facts.generation >= read_vault_generation_pin(user_id)) {
     return false;
@@ -406,11 +424,15 @@ export function apply_generation_markers(
   merged: EncryptedVault,
   ...sources: GenerationVault[]
 ): void {
-  const retired = [...new Set([
-    ...read_retired(user_id),
-    ...string_list(merged.retired_identity_fingerprints),
-    ...sources.flatMap((source) => string_list(source.retired_identity_fingerprints)),
-  ])];
+  const retired = [
+    ...new Set([
+      ...read_retired(user_id),
+      ...string_list(merged.retired_identity_fingerprints),
+      ...sources.flatMap((source) =>
+        string_list(source.retired_identity_fingerprints),
+      ),
+    ]),
+  ];
 
   if (retired.length > 0) {
     merged.retired_identity_fingerprints = retired;
@@ -499,7 +521,7 @@ function is_reported_reset(
   return (
     !!facts.identity &&
     !!lineage?.length &&
-    !lineage.includes(facts.identity) &&
+    !facts.fingerprints.some((id) => lineage.includes(id)) &&
     server_reports_new_recovery(user_id, server_recovered_write_count)
   );
 }
@@ -520,10 +542,14 @@ export function accept_recovered_vault(
     if (!is_reported_reset(user_id, facts, server_recovered_write_count)) {
       return false;
     }
-    write_store({
-      [pin_key(user_id)]:
-        facts.generation > 0 ? String(facts.generation) : null,
+    pending_recoveries.set(user_id, {
+      vault: facts,
+      count: trusted_generation_floor(server_recovered_write_count),
+      is_reset: true,
     });
+    note_ownership(user_id, facts);
+
+    return false;
   }
 
   if (!note_ownership(user_id, facts)) {
@@ -597,16 +623,28 @@ export function recovered_vault_generation(
   );
 }
 
+function retire_replaced_lineage(user_id: string, facts: VaultFacts): void {
+  const replaced = union(read_retired(user_id), read_lineage(user_id));
+
+  write_store({
+    [retired_key(user_id)]: JSON.stringify(replaced),
+    [lineage_key(user_id)]: JSON.stringify(facts.fingerprints),
+    [pin_key(user_id)]: facts.generation > 0 ? String(facts.generation) : null,
+  });
+}
+
 export function apply_pending_recovery(user_id: string): boolean {
   const pending = pending_recoveries.get(user_id);
 
   if (!pending) return false;
 
   pending_recoveries.delete(user_id);
-  if (
-    pending.vault.generation < read_vault_generation_pin(user_id) ||
-    is_retired_identity(user_id, pending.vault)
-  ) return false;
+  if (is_retired_identity(user_id, pending.vault)) return false;
+  if (pending.is_reset) {
+    retire_replaced_lineage(user_id, pending.vault);
+  } else if (pending.vault.generation < read_vault_generation_pin(user_id)) {
+    return false;
+  }
 
   const marker = Math.max(pending.count, read_recovery_seen(user_id));
 
