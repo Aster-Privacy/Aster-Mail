@@ -9412,6 +9412,9 @@ export const id: Translations = {
       "{{sender}} mengirim undangan ini, tetapi {{organizer}} tercantum sebagai penyelenggara. Jika Anda tidak mengharapkan undangan ini, konfirmasikan kepada penyelenggara sebelum merespons.",
     invite_card_reply_confirm:
       "Respons Anda akan dikirim kepada {{organizer}}, bukan kepada pengirim, {{sender}}. Kirim hanya jika Anda mempercayai penyelenggara ini.",
+    invite_card_reply_from: "Anda membalas dari {{address}}.",
+    invite_card_reply_from_confirm:
+      "Aster tidak dapat mengetahui alamat Anda yang mana yang menerima undangan ini. {{organizer}} akan melihat bahwa respons Anda berasal dari {{address}}.",
     invite_card_reply_confirm_send: "Kirim respons",
     panel_previous_day: "Hari sebelumnya",
     panel_next_day: "Hari berikutnya",

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { received_reply_source } from "@/components/email/delivery_reply_address";
 import type { plain_quote_proof } from "@/services/quote_basis_store";
 import type { DecryptedThreadMessage } from "@/types/thread";
 
@@ -146,7 +147,14 @@ export function sender_identity_field(
 export function invite_sender_proof(
   messages: readonly Pick<
     DecryptedThreadMessage,
-    "id" | "sender_identity" | "sent_encryption_scope" | "e2e_sender_bound"
+    | "id"
+    | "sender_identity"
+    | "sent_encryption_scope"
+    | "e2e_sender_bound"
+    | "routing_token"
+    | "raw_headers"
+    | "to_recipients"
+    | "cc_recipients"
   >[],
   email: {
     id: string;
@@ -157,6 +165,7 @@ export function invite_sender_proof(
   sender_identity?: string;
   sent_encryption_scope?: string;
   e2e_sender_bound?: boolean;
+  delivery?: received_reply_source;
 } {
   const entry = messages.find((message) => message.id === email.id);
 
@@ -166,5 +175,11 @@ export function invite_sender_proof(
       ? entry.sent_encryption_scope
       : email.sent_encryption_scope,
     e2e_sender_bound: (entry ?? email).e2e_sender_bound,
+    delivery: entry && {
+      routing_token: entry.routing_token,
+      raw_headers: entry.raw_headers,
+      to_emails: entry.to_recipients?.map((recipient) => recipient.email),
+      cc_emails: entry.cc_recipients?.map((recipient) => recipient.email),
+    },
   };
 }

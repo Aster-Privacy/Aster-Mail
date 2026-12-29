@@ -14230,6 +14230,9 @@ export const ja = {
       "この招待は {{sender}} から送信されましたが、主催者は {{organizer}} と記載されています。心当たりがない場合は、返答する前に主催者に確認してください。",
     invite_card_reply_confirm:
       "返答は送信者の {{sender}} ではなく、{{organizer}} に送信されます。この主催者を信頼できる場合にのみ送信してください。",
+    invite_card_reply_from: "{{address}} から返信します。",
+    invite_card_reply_from_confirm:
+      "この招待をどのアドレスで受け取ったかを Aster は判別できません。{{organizer}} には、返答が {{address}} から届いたことが表示されます。",
     invite_card_reply_confirm_send: "返答を送信",
   },
   settings_search: {

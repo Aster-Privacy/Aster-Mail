@@ -80,6 +80,10 @@ import {
   send_reply,
 } from "@/services/calendar/invite_mail";
 import { reply_identity } from "@/services/calendar/invite_sender";
+import {
+  resolve_received_reply_from,
+  type received_reply_source,
+} from "@/components/email/delivery_reply_address";
 import { is_own_address } from "@/services/calendar/own_addresses";
 import { use_invite_senders } from "@/components/calendar/use_invite_senders";
 import { use_invite_auto_add } from "@/components/email/banners/use_invite_auto_add";
@@ -131,6 +135,7 @@ interface CalendarInviteCardProps {
   sender_identity?: string;
   sent_encryption_scope?: string;
   e2e_sender_bound?: boolean;
+  delivery?: received_reply_source;
   className?: string;
 }
 
@@ -300,6 +305,7 @@ export function CalendarInviteCard({
   sender_identity,
   sent_encryption_scope,
   e2e_sender_bound,
+  delivery,
   className,
 }: CalendarInviteCardProps) {
   const { t, language } = use_i18n();
@@ -565,6 +571,13 @@ export function CalendarInviteCard({
     [message],
   );
 
+  const delivered_address = delivery
+    ? resolve_received_reply_from(delivery, [
+        self_email,
+        ...invite_senders.all_options.map((option) => option.email),
+      ])
+    : undefined;
+
   use_invite_auto_add({
     account_id,
     self_email,
@@ -575,6 +588,7 @@ export function CalendarInviteCard({
         .map((attendee) => attendee.email),
       self_email,
       self_name,
+      delivered_address,
     ).attendee_email,
     sender_email,
     trusted_sender: proven_sender,
@@ -662,10 +676,19 @@ export function CalendarInviteCard({
     organizer !== null &&
     organizer_differs_from_sender(message, sender_email, self_email);
   const show_organizer_mismatch = organizer_mismatch && !show_unverified;
+  const answering = reply_identity(
+    invite_senders.all_options,
+    [...(event?.attendees ?? []), ...message.attendees]
+      .filter((attendee) => !attendee.is_organizer)
+      .map((attendee) => attendee.email),
+    self_email,
+    self_name,
+    delivered_address,
+  );
+  const reply_goes_out =
+    organizer !== null && !is_own_address(organizer.email, self_email);
   const confirm_before_answer =
-    organizer_mismatch &&
-    organizer !== null &&
-    !is_own_address(organizer.email, self_email);
+    reply_goes_out && (organizer_mismatch || !answering.certain);
   const instance_cancelled =
     !event &&
     series !== null &&
@@ -733,14 +756,7 @@ export function CalendarInviteCard({
       recurrence_id: message.recurrence_id,
       organizer: message.organizer?.email ?? null,
     };
-    const identity = reply_identity(
-      invite_senders.all_options,
-      [...(event?.attendees ?? []), ...message.attendees]
-        .filter((attendee) => !attendee.is_organizer)
-        .map((attendee) => attendee.email),
-      self_email,
-      self_name,
-    );
+    const identity = answering;
     const roll_back = () => {
       if (is_current()) {
         set_optimistic(null);
@@ -1209,6 +1225,16 @@ export function CalendarInviteCard({
               </button>
             )}
           </div>
+          {reply_goes_out && !answering.blocked && (
+            <div
+              className="px-4 pb-3 text-[12px] text-txt-muted break-all"
+              data-testid="calendar-invite-reply-from"
+            >
+              {t("calendar.invite_card_reply_from", {
+                address: answering.reply_email,
+              })}
+            </div>
+          )}
           {pending_answer !== null && (
             <div
               className="flex flex-col gap-2 px-4 pb-3"
@@ -1227,8 +1253,11 @@ export function CalendarInviteCard({
                   {t(
                     pending_answer.response === null
                       ? "calendar.invite_card_organizer_mismatch"
-                      : "calendar.invite_card_reply_confirm",
+                      : organizer_mismatch
+                        ? "calendar.invite_card_reply_confirm"
+                        : "calendar.invite_card_reply_from_confirm",
                     {
+                      address: answering.reply_email,
                       sender: sender_email ?? "",
                       organizer: organizer?.email ?? "",
                     },

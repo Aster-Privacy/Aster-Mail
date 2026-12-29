@@ -12883,6 +12883,9 @@ export const zh_TW = {
       "此邀請由 {{sender}} 傳送，但其中列出的組織者是 {{organizer}}。如果這出乎您的意料，請在回覆前先與組織者確認。",
     invite_card_reply_confirm:
       "您的回覆將傳送給 {{organizer}}，而不是寄件者 {{sender}}。請僅在您信任此組織者時傳送。",
+    invite_card_reply_from: "你將使用 {{address}} 回覆。",
+    invite_card_reply_from_confirm:
+      "Aster 無法判斷是你的哪個地址收到此邀請。{{organizer}} 會看到你的回覆來自 {{address}}。",
     invite_card_reply_confirm_send: "傳送回覆",
   },
   settings_search: {

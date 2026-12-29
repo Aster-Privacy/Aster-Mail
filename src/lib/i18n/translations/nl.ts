@@ -14497,6 +14497,9 @@ export const nl = {
       "{{sender}} heeft deze uitnodiging verstuurd, maar {{organizer}} staat vermeld als organisator. Als je dat niet verwacht, vraag het dan na bij de organisator voordat je reageert.",
     invite_card_reply_confirm:
       "Je antwoord gaat naar {{organizer}}, niet naar de afzender, {{sender}}. Verstuur het alleen als je deze organisator vertrouwt.",
+    invite_card_reply_from: "Je antwoordt vanaf {{address}}.",
+    invite_card_reply_from_confirm:
+      "Aster kan niet vaststellen welk van je adressen deze uitnodiging heeft ontvangen. {{organizer}} ziet dat je reactie van {{address}} komt.",
     invite_card_reply_confirm_send: "Antwoord versturen",
   },
   settings_search: {
