@@ -566,29 +566,16 @@ describe("synced conversation states in the storage key sweep", () => {
     notices.stop();
   }, 60000);
 
-  it("sets the earlier key aside after the waiting period", async () => {
-    const row = store_row(await sealed_copy(other_raw(), 3, "root"));
-    const before = { ...row };
+  it("keeps the earlier key however long a state stays unopened", async () => {
+    store_row(await sealed_copy(other_raw(), 3, "root"));
     const clock = vi.spyOn(Date, "now").mockReturnValue(START);
 
     await start_legacy_key_sweep(PASSWORD);
-    clock.mockReturnValue(START + 6 * DAY);
+    clock.mockReturnValue(START + 30 * DAY);
     await start_legacy_key_sweep(PASSWORD);
 
     expect(kept_keys()).toEqual([array_to_base64(old_raw())]);
     expect(set_aside_keys()).toEqual([]);
-
-    clock.mockReturnValue(START + 7 * DAY);
-    await start_legacy_key_sweep(PASSWORD);
-
-    expect(kept_keys()).toEqual([]);
-    expect(set_aside_keys()).toEqual([array_to_base64(old_raw())]);
-    expect(state.rows).toEqual([before]);
-    expect(state.rekeys).toBe(0);
-
-    await start_legacy_key_sweep(PASSWORD);
-
-    expect(legacy_sweep_done(USER_ID, await current_marker())).toBe(true);
     clock.mockRestore();
   }, 60000);
 
@@ -612,25 +599,12 @@ describe("synced conversation states in the storage key sweep", () => {
     await start_legacy_key_sweep(PASSWORD);
 
     expect(kept_keys()).toEqual([]);
-    expect(set_aside_keys()).toEqual([]);
+    expect(set_aside_keys()).toEqual([array_to_base64(old_raw())]);
     expect(row.state_version).toBe(5);
     clock.mockRestore();
   }, 60000);
 
-  it("does not restart the waiting period for keys the service reports", async () => {
-    store_row(await sealed_copy(other_raw(), 3, "root"));
-    const clock = vi.spyOn(Date, "now").mockReturnValue(START);
-
-    await start_legacy_key_sweep(PASSWORD);
-    note_server_known_raws([new Uint8Array(32).fill(9)]);
-    clock.mockReturnValue(START + 7 * DAY);
-    await start_legacy_key_sweep(PASSWORD);
-
-    expect(kept_keys()).toEqual([]);
-    clock.mockRestore();
-  }, 60000);
-
-  it("retires the earlier key without setting it aside once a state opens", async () => {
+  it("retires and sets aside the earlier key once a state opens", async () => {
     const readable = await sealed_copy(old_raw(), 3, "root");
     const row = store_row(await sealed_copy(other_raw(), 3, "root"));
     const clock = vi.spyOn(Date, "now").mockReturnValue(START);
@@ -641,7 +615,7 @@ describe("synced conversation states in the storage key sweep", () => {
     await start_legacy_key_sweep(PASSWORD);
 
     expect(kept_keys()).toEqual([]);
-    expect(set_aside_keys()).toEqual([]);
+    expect(set_aside_keys()).toEqual([array_to_base64(old_raw())]);
     clock.mockRestore();
   }, 60000);
 
@@ -681,31 +655,6 @@ describe("synced conversation states in the storage key sweep", () => {
     expect(kept_keys()).toEqual([array_to_base64(old_raw())]);
     expect(notices.seen).toEqual([{ pending: true, reason: "saved_chats" }]);
     notices.stop();
-    clock.mockRestore();
-  }, 60000);
-
-  it("restarts the waiting period while a state still opens", async () => {
-    store_row(await sealed_copy(old_raw(), 3, "root"));
-    const clock = vi.spyOn(Date, "now").mockReturnValue(START);
-
-    state.refuse_rekey = true;
-    await start_legacy_key_sweep(PASSWORD);
-    clock.mockReturnValue(START + 30 * DAY);
-    await start_legacy_key_sweep(PASSWORD);
-
-    state.rows = [];
-    store_row(await sealed_copy(other_raw(), 3, "root"));
-    clock.mockReturnValue(START + 31 * DAY);
-    await start_legacy_key_sweep(PASSWORD);
-
-    expect(kept_keys()).toEqual([array_to_base64(old_raw())]);
-    expect(set_aside_keys()).toEqual([]);
-
-    clock.mockReturnValue(START + 37 * DAY);
-    await start_legacy_key_sweep(PASSWORD);
-
-    expect(kept_keys()).toEqual([]);
-    expect(set_aside_keys()).toEqual([array_to_base64(old_raw())]);
     clock.mockRestore();
   }, 60000);
 });

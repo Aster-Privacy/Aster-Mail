@@ -74,7 +74,13 @@ vi.mock("@/services/crypto/storage_write_key", async (import_original) => ({
 
 vi.mock("./legacy_sweep", async (import_original) => ({
   ...(await import_original<typeof import("./legacy_sweep")>()),
-  run_legacy_key_sweep: async () => ({ status: "done", held_rows: 0 }),
+  run_legacy_key_sweep: async () => ({
+    status: "done",
+    held_rows: 0,
+    refused_writes: 0,
+    unreadable_rows: 0,
+    unsettled_ratchet_rows: 0,
+  }),
 }));
 
 import { array_to_base64 } from "../base64";
