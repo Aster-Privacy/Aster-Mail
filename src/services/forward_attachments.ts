@@ -54,6 +54,7 @@ import {
   get_decrypted_mime_attachments,
   mime_attachment_bytes,
 } from "@/services/decrypted_mime_attachments";
+import { is_opened_pgp_wrapper } from "@/services/original_attachment_names";
 
 export type ForwardDropReason = "undecryptable" | "unavailable";
 
@@ -335,6 +336,7 @@ export async function load_forward_attachments(
         meta.data_version,
       );
 
+      if (is_opened_pgp_wrapper(mail_item_id, meta, data)) continue;
       if (is_embedded_in_body(meta, data, body_html)) continue;
 
       if (data.byteLength > get_max_attachment_size()) {
