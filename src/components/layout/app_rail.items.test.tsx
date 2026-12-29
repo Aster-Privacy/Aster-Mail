@@ -190,7 +190,7 @@ describe("app rail items", () => {
       icon?.getAttribute("data-app-rail-icon") ??
         icon?.getAttribute("data-dated-calendar-icon"),
     ).toBe(marker);
-    expect(href?.startsWith("data:image/png;base64,")).toBe(true);
+    expect(href?.startsWith("data:image/svg+xml")).toBe(true);
     expect(button?.querySelector("img")).toBeNull();
     expect(button?.querySelector("svg[stroke]")).toBeNull();
   });

@@ -68,7 +68,6 @@ describe("dated calendar icon layout", () => {
     const layout = compute_dated_icon_layout("app", 7, () => null);
 
     expect(dated_icon_box("app")).toMatchObject({ width: 132, height: 132 });
-    expect(layout.erase).toEqual([55, 60, 63, 54]);
     expect(layout.label).toBe("7");
     expect(layout.x).toBeGreaterThan(45);
     expect(layout.x).toBeLessThan(132);
@@ -76,10 +75,10 @@ describe("dated calendar icon layout", () => {
     expect(layout.y).toBeLessThanOrEqual(127);
   });
 
-  it("scales the rail icon to its output height without an erase box", () => {
+  it("scales the rail icon to its output height", () => {
     const layout = compute_dated_icon_layout("rail", 31, () => null);
 
-    expect(layout).toMatchObject({ width: 72, height: 72, erase: null });
+    expect(layout).toMatchObject({ width: 72, height: 72 });
     expect(layout.font_px).toBeGreaterThan(6);
   });
 

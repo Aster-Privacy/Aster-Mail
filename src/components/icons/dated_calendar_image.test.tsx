@@ -83,7 +83,8 @@ describe("dated calendar image", () => {
     expect(svg?.getAttribute("class")).toBe("h-6 w-6");
     expect(svg?.getAttribute("aria-hidden")).toBe("true");
     expect(svg?.querySelector("image")?.getAttribute("href")).toBeTruthy();
-    expect(svg?.querySelector("rect")?.getAttribute("fill")).toBe("#1d58ee");
+    expect(Number(text?.getAttribute("opacity"))).toBeLessThan(1);
+    expect(text?.getAttribute("text-rendering")).toBe("geometricPrecision");
     expect(text?.textContent).toBe("3");
     expect(text?.getAttribute("text-anchor")).toBe("middle");
     expect(text?.getAttribute("fill")).toBe("#ffffff");
@@ -102,7 +103,6 @@ describe("dated calendar image", () => {
     expect(svg?.getAttribute("role")).toBe("img");
     expect(svg?.getAttribute("aria-label")).toBe("Calendar");
     expect(svg?.hasAttribute("aria-hidden")).toBe(false);
-    expect(svg?.querySelector("rect")).toBeNull();
     expect(svg?.querySelector("text")?.textContent).toBe("3");
   });
 
@@ -125,7 +125,7 @@ describe("dated calendar image", () => {
         container.querySelector("image")?.dispatchEvent(new Event("error"));
       });
 
-      expect(href?.startsWith("data:image/png;base64,")).toBe(true);
+      expect(href?.startsWith("data:image/svg+xml")).toBe(true);
       expect(container.querySelector("svg image")?.getAttribute("href")).toBe(
         href,
       );

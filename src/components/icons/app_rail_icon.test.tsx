@@ -60,7 +60,7 @@ describe("app rail icon", () => {
   });
 
   it.each(["contacts", "security"] as const)(
-    "draws the %s brand artwork from the bundle",
+    "draws the %s brand artwork as vectors that stay sharp at any scale",
     (name) => {
       act(() => root.render(<AppRailIcon name={name} />));
 
@@ -70,19 +70,19 @@ describe("app rail icon", () => {
       expect(icon?.getAttribute("data-app-rail-icon")).toBe(name);
       expect(icon?.getAttribute("aria-hidden")).toBe("true");
       expect(icon?.getAttribute("viewBox")).toBe("0 0 24 24");
-      expect(href?.startsWith("data:image/png;base64,")).toBe(true);
+      expect(href?.startsWith("data:image/svg+xml")).toBe(true);
       expect_no_outline_icon(container);
     },
   );
 
-  it("draws the dated calendar from the bundled rail artwork", () => {
+  it("draws the dated calendar over bundled vector artwork", () => {
     act(() => root.render(<AppRailIcon name="calendar" />));
 
     const icon = container.querySelector("svg.app_rail_icon");
     const href = icon?.querySelector("image")?.getAttribute("href");
 
     expect(icon?.getAttribute("data-dated-calendar-icon")).toBe("rail");
-    expect(href?.startsWith("data:image/png;base64,")).toBe(true);
+    expect(href?.startsWith("data:image/svg+xml")).toBe(true);
     expect_no_outline_icon(container);
   });
 

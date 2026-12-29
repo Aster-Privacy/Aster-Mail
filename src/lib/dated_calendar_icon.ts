@@ -20,8 +20,8 @@
 //
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import app_icon_src from "@/assets/app_icons/calendar.png?inline";
-import rail_icon_src from "@/assets/app_rail/calendar.png?inline";
+import app_icon_src from "@/assets/app_icons/calendar.svg?inline";
+import rail_icon_src from "@/assets/app_rail/calendar.svg?inline";
 
 type Rect = readonly [number, number, number, number];
 
@@ -29,7 +29,6 @@ interface DatedIconSpec {
   src: string;
   natural_size: readonly [number, number];
   panel: Rect;
-  erase: Rect | null;
   output_height: number;
 }
 
@@ -67,17 +66,13 @@ export interface DatedIconBox {
   height: number;
 }
 
-export interface DatedIconLayout extends DatedIconBox, DatedLabelLayout {
-  erase: Rect | null;
-}
+export interface DatedIconLayout extends DatedIconBox, DatedLabelLayout {}
 
 export const DATED_ICON_FONT_STACK =
   '"Google Sans Flex", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 export const DATED_ICON_FONT_WEIGHT = 560;
-export const DATED_ICON_PANEL_FILL = "#1d58ee";
 export const DATED_ICON_TEXT_FILL = "#ffffff";
 
-const ERASE_MARGIN = 3;
 const LABEL_WIDTH_RATIO = 0.78;
 const LABEL_HEIGHT_RATIO = 0.62;
 const MIN_FONT_PX = 6;
@@ -87,14 +82,12 @@ const SPECS: Record<DatedCalendarIcon, DatedIconSpec> = {
     src: app_icon_src,
     natural_size: [132, 132],
     panel: [45, 48, 132, 127],
-    erase: [58, 63, 115, 111],
     output_height: 132,
   },
   rail: {
     src: rail_icon_src,
     natural_size: [256, 256],
     panel: [95, 100, 231, 223],
-    erase: null,
     output_height: 72,
   },
 };
@@ -231,14 +224,6 @@ export function compute_dated_icon_layout(
   const spec = SPECS[kind];
   const scale = spec_scale(spec);
   const box = dated_icon_box(kind);
-  const erase: Rect | null = spec.erase
-    ? [
-        Math.floor(spec.erase[0] * scale) - ERASE_MARGIN,
-        Math.floor(spec.erase[1] * scale) - ERASE_MARGIN,
-        Math.ceil((spec.erase[2] - spec.erase[0]) * scale) + ERASE_MARGIN * 2,
-        Math.ceil((spec.erase[3] - spec.erase[1]) * scale) + ERASE_MARGIN * 2,
-      ]
-    : null;
   const [px0, py0, px1, py1] = spec.panel;
   const label = fit_dated_label(
     String(day),
@@ -253,7 +238,7 @@ export function compute_dated_icon_layout(
     measure,
   );
 
-  return { ...box, ...label, erase };
+  return { ...box, ...label };
 }
 
 function wait_for_fonts(): Promise<unknown> {

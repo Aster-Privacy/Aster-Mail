@@ -22,7 +22,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@aster/ui";
 
 import { ScrollablePage } from "@/components/common/scrollable_page";
-import mail_icon from "@/assets/app_icons/mail.png?inline";
+import mail_icon from "@/assets/app_icons/mail.svg?inline";
 import { use_i18n } from "@/lib/i18n/context";
 
 export default function NotFoundPage() {

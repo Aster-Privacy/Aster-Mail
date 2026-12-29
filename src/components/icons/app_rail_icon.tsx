@@ -18,8 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import contacts_icon_src from "@/assets/app_rail/contacts.png?inline";
-import security_icon_src from "@/assets/app_rail/security.png?inline";
+import contacts_icon_src from "@/assets/app_rail/contacts.svg?inline";
+import security_icon_src from "@/assets/app_rail/security.svg?inline";
 import { DatedCalendarImage } from "@/components/icons/dated_calendar_image";
 
 export type AppRailIconName = "calendar" | "contacts" | "security";
