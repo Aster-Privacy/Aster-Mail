@@ -68,12 +68,10 @@ import {
   first_contact_standing,
   is_first_contact_unconfirmed,
   is_identity_confirmed_by_user,
-  lookup_owner_key_pin,
   note_first_contact_identity,
   read_peer_downgrade_floor,
 } from "./ratchet_identity_pin";
 import { is_owner_pin_satisfied } from "./owner_pin_gate";
-import { is_replaced_key } from "./retired_identity_keys";
 import { delivered, track_delivery } from "./ratchet_repeated_delivery";
 import { bind_delivery, bind_position } from "./delivery_log";
 import { open_as_one_item } from "./session_opening_record";
@@ -195,6 +193,16 @@ import {
   AccountBindingRefusedError,
 } from "./sender_identity_authentication";
 import {
+  checked_owner,
+  checked_owners,
+  is_sender_owner_fingerprint,
+  owner_claim_standing,
+} from "./opening_owner_claim";
+import {
+  has_escrow_upgrade_miss,
+  note_escrow_upgrade_miss,
+} from "./escrow_upgrade_misses";
+import {
   compute_signed_prekey_id,
   receive_handshake,
   X3DH_VERSION_ACCOUNT_BOUND,
@@ -216,7 +224,6 @@ import {
 } from "./first_contact_notice";
 import { discard_opening_one_time_prekey } from "./opening_prekey";
 import {
-  published_owner_fingerprint,
   responder_binding,
 } from "./ratchet_receive_io";
 import {
@@ -297,29 +304,8 @@ export function reset_skip_limited_messages(): void {
   skip_limited_messages.clear();
 }
 
-const MAX_ESCROW_UPGRADE_MISSES = 2048;
-const escrow_upgrade_misses = new Set<string>();
 const stripped_ratchets = new WeakSet<DoubleRatchet>();
 const pq_stripped = new WeakSet<RatchetRecipientData>();
-const checked_owners = new WeakMap<DoubleRatchet, string>();
-
-function checked_owner(ratchet: DoubleRatchet) {
-  const owner_fingerprint = checked_owners.get(ratchet);
-
-  return owner_fingerprint ? { owner_fingerprint } : {};
-}
-
-function note_escrow_upgrade_miss(dedupe_key: string): void {
-  escrow_upgrade_misses.add(dedupe_key);
-
-  while (escrow_upgrade_misses.size > MAX_ESCROW_UPGRADE_MISSES) {
-    const oldest = escrow_upgrade_misses.values().next();
-
-    if (oldest.done) return;
-
-    escrow_upgrade_misses.delete(oldest.value);
-  }
-}
 
 async function prefer_escrowed_plaintext(
   plaintext: string,
@@ -330,7 +316,7 @@ async function prefer_escrowed_plaintext(
   const kept = { plaintext, from_escrow: false };
 
   if (!is_unauthenticated_plaintext(plaintext, dedupe_key)) return kept;
-  if (escrow_upgrade_misses.has(dedupe_key)) return kept;
+  if (has_escrow_upgrade_miss(dedupe_key)) return kept;
   if (await opening_undecided(dedupe_key, binding)) return kept;
 
   let escrowed: string | null;
@@ -430,49 +416,6 @@ async function is_first_contact(
     sender_email,
     sender_identity_key,
   ).catch(() => false));
-}
-
-type OwnerClaimStanding =
-  "none" | "matched" | "outdated" | "refused" | "unknown";
-
-function claims_owner(
-  data: RatchetRecipientData | null,
-): data is RatchetRecipientData {
-  return !!data?.ephemeral_key && (data.x3dh_v ?? 0) >= X3DH_VERSION_ACCOUNT_BOUND;
-}
-
-async function owner_claim_standing(
-  data: RatchetRecipientData | null,
-  sender_email: string,
-  opened_fingerprint?: string,
-): Promise<OwnerClaimStanding> {
-  if (opened_fingerprint) {
-    if (data?.ifp && data.ifp !== opened_fingerprint) return "refused";
-  } else if (!claims_owner(data)) {
-    return "none";
-  }
-
-  const ifp = opened_fingerprint ?? data?.ifp;
-
-  if (!ifp || !fingerprint_from_hex(ifp)) return "refused";
-
-  const peer = sender_email.trim().toLowerCase();
-
-  try {
-    const pin = await lookup_owner_key_pin(peer);
-
-    if (pin === "unreadable" || pin?.conflict) return "unknown";
-    if (is_replaced_key(pin, ifp)) return "outdated";
-    if (pin) return pin.fingerprint === ifp ? "matched" : "refused";
-
-    const published = await published_owner_fingerprint(peer);
-
-    if (published === null) return "unknown";
-
-    return published === ifp ? "matched" : "outdated";
-  } catch {
-    return "unknown";
-  }
 }
 
 async function is_account_bound_opening(
@@ -1371,18 +1314,6 @@ async function open_recovery_lane_message_key(
   }
 
   return opened;
-}
-
-async function is_sender_owner_fingerprint(
-  peer: string,
-  fingerprint: string,
-): Promise<boolean> {
-  const pin = await lookup_owner_key_pin(peer);
-
-  if (pin === "unreadable" || pin?.conflict) return false;
-  if (pin) return pin.fingerprint === fingerprint;
-
-  return (await published_owner_fingerprint(peer)) === fingerprint;
 }
 
 export async function sender_account_binding(
