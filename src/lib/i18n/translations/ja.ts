@@ -5712,7 +5712,7 @@ export const ja = {
       "Aster外部のリンクを開く前に警告を表示します。クリック前にフィッシングの試みを特定するのに役立ちます。",
     info_auto_discover_keys_title: "鍵の自動検出",
     info_auto_discover_keys_description:
-      "メッセージの作成中に、WKD、DANE、Autocrypt、公開鍵サーバーで受信者の公開鍵を検索します。",
+      "メッセージの作成中に、WKD、DANE、Autocrypt、公開鍵サーバーで受信者の公開鍵を検索します。 Aster 外からの署名付きメールを開くと、署名を確認するために送信者の鍵も検索されます。ロックダウンモードでは検索されません。",
     info_encrypt_by_default_title: "デフォルトで暗号化",
     info_encrypt_by_default_description:
       "受信者の鍵が WKD または DANE を通じて本人のドメインから、または Autocrypt から取得された場合、送信メールを自動で暗号化します。公開鍵サーバーにしかない鍵は Aster では検証できません。その鍵を使うには、メッセージの鍵アイコンをクリックしてください。",

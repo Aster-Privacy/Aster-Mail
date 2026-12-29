@@ -5857,7 +5857,7 @@ export const pt = {
       "Mostra um aviso antes de abrir qualquer link que saia do Aster. Ajuda a identificar tentativas de phishing antes de clicar.",
     info_auto_discover_keys_title: "Descoberta automática de chaves",
     info_auto_discover_keys_description:
-      "Procura as chaves públicas dos seus destinatários através de WKD, DANE, Autocrypt e servidores de chaves públicos enquanto escreve uma mensagem.",
+      "Procura as chaves públicas dos seus destinatários através de WKD, DANE, Autocrypt e servidores de chaves públicos enquanto escreve uma mensagem. Quando abre um e-mail assinado de fora do Aster, a chave do remetente também é procurada para verificar a assinatura, exceto no Modo de Isolamento.",
     info_encrypt_by_default_title: "Encriptar por predefinição",
     info_encrypt_by_default_description:
       "Encripta automaticamente os e-mails enviados quando a chave de um destinatário vem do próprio domínio através de WKD ou DANE, ou do Autocrypt. O Aster não consegue verificar uma chave que está apenas num servidor de chaves público. Para a usar, clique no cadeado na mensagem.",

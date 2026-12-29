@@ -5201,7 +5201,7 @@ export const zh_CN = {
       "在打开Aster以外的链接前显示警告。帮助您在点击前识别钓鱼攻击。",
     info_auto_discover_keys_title: "自动发现密钥",
     info_auto_discover_keys_description:
-      "在你撰写邮件时，通过 WKD、DANE、Autocrypt 和公共密钥服务器查找收件人的公钥。",
+      "在你撰写邮件时，通过 WKD、DANE、Autocrypt 和公共密钥服务器查找收件人的公钥。 打开来自 Aster 以外的签名邮件时，也会查询发件人的密钥以验证签名（锁定模式下除外）。",
     info_encrypt_by_default_title: "默认加密",
     info_encrypt_by_default_description:
       "当收件人的密钥通过 WKD 或 DANE 来自其自己的域名，或来自 Autocrypt 时，自动加密外发邮件。Aster 无法验证仅存在于公共密钥服务器上的密钥，如需使用此类密钥，请点击邮件中的锁形图标。",

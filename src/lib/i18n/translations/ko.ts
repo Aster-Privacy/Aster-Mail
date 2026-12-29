@@ -5721,7 +5721,7 @@ export const ko = {
       "Aster 외부로 이동하는 링크를 열기 전에 경고를 표시합니다. 클릭 전에 피싱 시도를 파악하는 데 도움이 됩니다.",
     info_auto_discover_keys_title: "키 자동 검색",
     info_auto_discover_keys_description:
-      "메시지를 작성하는 동안 WKD, DANE, Autocrypt 및 공개 키 서버에서 수신자의 공개 키를 검색합니다.",
+      "메시지를 작성하는 동안 WKD, DANE, Autocrypt 및 공개 키 서버에서 수신자의 공개 키를 검색합니다. Aster 외부에서 온 서명된 메일을 열면 서명 확인을 위해 보낸 사람의 키도 조회합니다. 잠금 모드에서는 조회하지 않습니다.",
     info_encrypt_by_default_title: "기본 암호화",
     info_encrypt_by_default_description:
       "수신자의 키가 WKD 또는 DANE를 통해 수신자 자신의 도메인에서 오거나 Autocrypt에서 오면 보내는 메일을 자동으로 암호화합니다. 공개 키 서버에만 있는 키는 Aster가 검증할 수 없으므로, 그런 키를 사용하려면 메시지에서 자물쇠를 클릭하세요.",

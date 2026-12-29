@@ -5816,7 +5816,7 @@ export const es = {
       "Muestra una advertencia antes de abrir cualquier enlace que va fuera de Aster. Ayuda a detectar intentos de phishing antes de hacer clic.",
     info_auto_discover_keys_title: "Descubrimiento automático de claves",
     info_auto_discover_keys_description:
-      "Busca las claves públicas de tus destinatarios mediante WKD, DANE, Autocrypt y servidores de claves públicos mientras escribes un mensaje.",
+      "Busca las claves públicas de tus destinatarios mediante WKD, DANE, Autocrypt y servidores de claves públicos mientras escribes un mensaje. Al abrir correo firmado de fuera de Aster, también se busca la clave del remitente para comprobar la firma, salvo en el modo de aislamiento.",
     info_encrypt_by_default_title: "Cifrar por defecto",
     info_encrypt_by_default_description:
       "Cifra automáticamente el correo saliente cuando la clave de un destinatario procede de su propio dominio mediante WKD o DANE, o de Autocrypt. Aster no puede verificar una clave que solo está en un servidor de claves público, así que para usarla, haz clic en el candado del mensaje.",

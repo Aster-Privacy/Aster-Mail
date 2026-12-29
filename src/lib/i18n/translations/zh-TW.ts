@@ -5215,7 +5215,7 @@ export const zh_TW = {
       "在開啟Aster以外的連結前顯示警告。協助您在點選前識別釣魚攻擊。",
     info_auto_discover_keys_title: "自動發現金鑰",
     info_auto_discover_keys_description:
-      "在你撰寫郵件時，透過 WKD、DANE、Autocrypt 和公開金鑰伺服器查詢收件者的公鑰。",
+      "在你撰寫郵件時，透過 WKD、DANE、Autocrypt 和公開金鑰伺服器查詢收件者的公鑰。 開啟來自 Aster 以外的簽章郵件時，也會查詢寄件者的金鑰以驗證簽章（封閉模式下除外）。",
     info_encrypt_by_default_title: "預設加密",
     info_encrypt_by_default_description:
       "當收件者的金鑰透過 WKD 或 DANE 來自其自己的網域，或來自 Autocrypt 時，自動加密外發郵件。Aster 無法驗證僅存在於公開金鑰伺服器上的金鑰，如需使用此類金鑰，請點選郵件中的鎖形圖示。",
