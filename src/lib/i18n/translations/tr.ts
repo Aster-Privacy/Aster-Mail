@@ -2690,6 +2690,8 @@ export const tr = {
       "Kurtarma kodlarınız eski ve daha kısa bir biçimde. Hâlâ çalışıyorlar. Daha güçlü koruma için size uygun bir zamanda yeni kod alın.",
     recovery_codes_mismatch_notice:
       "Kayıtlı kurtarma kodlarınız bu hesapla eşleşmediği için kurtarma yedeğiniz güncellenemiyor. Sorunu gidermek için yeni kodlar alın. Siz bunu yapana kadar hiçbir şey değişmez.",
+    recovery_codes_unconfirmed_notice:
+      "Yeni kurtarma kodlarınız onaylanmadı, bu nedenle kaydettiğiniz hiçbir kopyaya güvenmeyin. Yeni kodlar alın ve işlemi tamamlamak için parolanızı girin.",
     recovery_codes_low:
       "Kurtarma kodlarınız azalıyor. Hesabınızdan kilitlenmemek için yeni kod alın.",
     recovery_codes_used: "Kullanıldı",
@@ -2712,7 +2714,7 @@ export const tr = {
     recovery_codes_save_failed:
       "Kurtarma kodlarınız sunucuya kaydedilemedi. Yeniden deneyin.",
     recovery_codes_required_save_desc:
-      "Bu yeni kodları güvenli bir yere kaydedin. Sonraki adımda onaylayana kadar mevcut kodlarınız çalışmaya devam eder.",
+      "Bu yeni kodları güvenli bir yere kaydedin. Sonraki adımda parolanızı onaylayana kadar çalışmazlar. O zamana kadar mevcut kodlarınız çalışmaya devam eder.",
     recovery_codes_required_verify_desc:
       "Yeni kodlarınızı kullanmaya başlamak için parolanızı girin. Bundan sonra önceki kodlarınız çalışmaz.",
     recovery_codes_required_action: "Kodları değiştir",
@@ -12564,7 +12566,7 @@ export const tr = {
     recovery_backup_older:
       "Bu kurtarma kodu, hesap anahtarlarınızdan daha eski bir yedeği açıyor. En yeni setinizdeki bir kodu girin.",
     recovery_codes_start_with_aster:
-      "Kurtarma kodları ASTER-XXXX-XXXX-XXXX-XXXX biçimindedir. Kodu kontrol edip yeniden girin.",
+      "Kurtarma kodları ASTER-XXXX-XXXX-XXXX-XXXX biçimindedir. Eski kodlar ASTER-XXXX-XXXX-XXXX biçimindedir. Kodu kontrol edip yeniden girin.",
     verifying_recovery_code: "Kurtarma kodu doğrulanıyor...",
     recovery_session_expired:
       "Bu kurtarma oturumu sona erdi. Kurtarmayı yeniden başlatın. Hesabınız değişmedi.",
@@ -12646,7 +12648,7 @@ export const tr = {
     recovery_domain_hint: "Hesabınıza ait alan adını seçin.",
     recovery_code_label: "Kurtarma kodu",
     recovery_code_hint:
-      "Her kod bir kez çalışır. Kodlar şöyle görünür: ASTER-XXXX-XXXX-XXXX-XXXX.",
+      "Her kod bir kez çalışır. Kodlar şöyle görünür: ASTER-XXXX-XXXX-XXXX-XXXX. Eski kodlar ASTER-XXXX-XXXX-XXXX biçimindedir.",
     change_account: "Başka bir adres kullan",
     change_account_desc: "Başka bir Aster hesabını kurtarın.",
     support_step_title: "Destek ile iletişime geçin",

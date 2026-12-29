@@ -8186,7 +8186,7 @@ export const id: Translations = {
     recovery_backup_older:
       "Kode pemulihan ini membuka cadangan yang lebih lama dari kunci akun Anda. Masukkan kode dari set terbaru Anda.",
     recovery_codes_start_with_aster:
-      "Kode pemulihan memiliki format ASTER-XXXX-XXXX-XXXX-XXXX. Periksa kode, lalu masukkan kembali.",
+      "Kode pemulihan memiliki format ASTER-XXXX-XXXX-XXXX-XXXX. Kode lama berbentuk ASTER-XXXX-XXXX-XXXX. Periksa kode, lalu masukkan kembali.",
     verifying_recovery_code: "Memverifikasi kode pemulihan...",
     recovery_session_expired:
       "Sesi pemulihan ini sudah berakhir. Mulai proses pemulihan lagi. Akun Anda tidak berubah.",
@@ -8264,7 +8264,7 @@ export const id: Translations = {
     recovery_domain_hint: "Pilih domain yang sesuai dengan akun Anda.",
     recovery_code_label: "Kode pemulihan",
     recovery_code_hint:
-      "Setiap kode hanya dapat digunakan sekali. Format kode: ASTER-XXXX-XXXX-XXXX-XXXX.",
+      "Setiap kode hanya dapat digunakan sekali. Format kode: ASTER-XXXX-XXXX-XXXX-XXXX. Kode lama berbentuk ASTER-XXXX-XXXX-XXXX.",
     change_account: "Gunakan alamat lain",
     change_account_desc: "Pulihkan akun Aster yang berbeda.",
     support_step_title: "Hubungi dukungan",
@@ -13155,6 +13155,8 @@ export const id: Translations = {
       "Kode pemulihan Anda memakai format lama yang lebih pendek. Kode tersebut masih berfungsi. Untuk perlindungan yang lebih kuat, dapatkan kode baru kapan pun Anda sempat.",
     recovery_codes_mismatch_notice:
       "Kode pemulihan yang tersimpan tidak cocok dengan akun ini, sehingga cadangan pemulihan tidak dapat diperbarui. Untuk memperbaikinya, dapatkan kode baru. Tidak ada yang berubah sebelum Anda melakukannya.",
+    recovery_codes_unconfirmed_notice:
+      "Kode pemulihan baru Anda belum dikonfirmasi, jadi jangan andalkan salinan yang Anda simpan. Dapatkan kode baru dan masukkan kata sandi untuk menyelesaikannya.",
     recovery_codes_low:
       "Kode pemulihan Anda hampir habis. Dapatkan kode baru agar Anda tidak kehilangan akses.",
     recovery_codes_used: "Digunakan",
@@ -13175,7 +13177,7 @@ export const id: Translations = {
     recovery_codes_save_failed:
       "Kode pemulihan Anda tidak dapat disimpan ke server. Coba lagi.",
     recovery_codes_required_save_desc:
-      "Simpan kode baru ini di tempat yang aman. Kode saat ini tetap berfungsi sampai Anda mengonfirmasi pada langkah berikutnya.",
+      "Simpan kode baru ini di tempat yang aman. Kode ini belum berfungsi sampai Anda mengonfirmasi kata sandi di langkah berikutnya. Sampai saat itu, kode Anda saat ini tetap berfungsi.",
     recovery_codes_required_verify_desc:
       "Untuk mulai menggunakan kode baru, masukkan kata sandi Anda. Setelah itu, kode sebelumnya tidak lagi berfungsi.",
     recovery_codes_required_action: "Ganti kode",

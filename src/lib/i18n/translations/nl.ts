@@ -4424,6 +4424,8 @@ export const nl = {
       "Je herstelcodes hebben een ouder, korter formaat. Ze werken nog steeds. Haal voor betere bescherming nieuwe codes op wanneer het jou uitkomt.",
     recovery_codes_mismatch_notice:
       "Je opgeslagen herstelcodes komen niet overeen met dit account, waardoor je herstelback-up niet kan worden bijgewerkt. Haal nieuwe codes op om dit te verhelpen. Tot die tijd verandert er niets.",
+    recovery_codes_unconfirmed_notice:
+      "Je nieuwe herstelcodes zijn niet bevestigd, dus vertrouw niet op een opgeslagen kopie. Vraag nieuwe codes aan en voer je wachtwoord in om af te ronden.",
     recovery_codes_low:
       "Je hebt nog maar weinig herstelcodes. Haal nieuwe codes op zodat je niet buitengesloten raakt.",
     recovery_codes_used: "Gebruikt",
@@ -4446,7 +4448,7 @@ export const nl = {
     recovery_codes_save_failed:
       "Je herstelcodes konden niet op de server worden opgeslagen. Probeer het opnieuw.",
     recovery_codes_required_save_desc:
-      "Bewaar deze nieuwe codes op een veilige plek. Je huidige codes blijven werken totdat je in de volgende stap bevestigt.",
+      "Bewaar deze nieuwe codes op een veilige plek. Ze werken pas nadat je in de volgende stap je wachtwoord hebt bevestigd. Tot die tijd blijven je huidige codes werken.",
     recovery_codes_required_verify_desc:
       "Voer je wachtwoord in om je nieuwe codes te gaan gebruiken. Daarna werken je vorige codes niet meer.",
     recovery_codes_required_action: "Codes vervangen",
@@ -12736,7 +12738,7 @@ export const nl = {
     recovery_backup_older:
       "Deze herstelcode opent een back-up die ouder is dan je accountsleutels. Voer een code uit je nieuwste set in.",
     recovery_codes_start_with_aster:
-      "Een herstelcode ziet er zo uit: ASTER-XXXX-XXXX-XXXX-XXXX. Controleer de code en voer hem opnieuw in.",
+      "Een herstelcode ziet er zo uit: ASTER-XXXX-XXXX-XXXX-XXXX. Oudere codes zien eruit als ASTER-XXXX-XXXX-XXXX. Controleer de code en voer hem opnieuw in.",
     verifying_recovery_code: "Herstelcode verifiëren...",
     recovery_session_expired:
       "Deze herstelsessie is beëindigd. Start het herstel opnieuw. Je account is ongewijzigd.",
@@ -12813,7 +12815,7 @@ export const nl = {
     recovery_domain_hint: "Kies het domein dat bij je account hoort.",
     recovery_code_label: "Herstelcode",
     recovery_code_hint:
-      "Elke code werkt één keer. Codes zien er zo uit: ASTER-XXXX-XXXX-XXXX-XXXX.",
+      "Elke code werkt één keer. Codes zien er zo uit: ASTER-XXXX-XXXX-XXXX-XXXX. Oudere codes zien eruit als ASTER-XXXX-XXXX-XXXX.",
     change_account: "Een ander adres gebruiken",
     change_account_desc: "Herstel een ander Aster-account.",
     support_step_title: "Contact opnemen met support",

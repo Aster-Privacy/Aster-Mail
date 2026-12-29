@@ -45,6 +45,7 @@ import {
   raise_recovery_backup_floor,
   read_recovery_backup_floor,
 } from "@/services/crypto/recovery_backup_floor";
+import { has_unconfirmed_recovery_codes } from "@/services/crypto/recovery_unconfirmed_codes";
 import { store_encrypted_vault } from "@/contexts/auth/session_passphrase";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
@@ -840,6 +841,67 @@ describe("RecoveryCodesModal", () => {
     expect(container.querySelectorAll("button")).toHaveLength(2);
     expect(has_button("common.not_now")).toBe(true);
     expect(has_button("common.continue")).toBe(true);
+  });
+
+  it("warns before you leave a required replacement with unconfirmed codes", async () => {
+    vi.useRealTimers();
+    mocked_save.mockResolvedValue({
+      error: "client upgrade required",
+      status: 409,
+      server_code: "CLIENT_UPGRADE_REQUIRED",
+    } as never);
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => has_button("common.not_now"));
+    await click("common.not_now");
+
+    expect(container.textContent).toContain(
+      "settings.recovery_codes_unconfirmed_notice",
+    );
+    expect(on_close).not.toHaveBeenCalled();
+
+    await click("common.done");
+
+    expect(on_close).toHaveBeenCalledTimes(1);
+  });
+
+  it("warns on return after leaving before the password step", async () => {
+    vi.useRealTimers();
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+    const leave = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(leave);
+
+    expect(leave.defaultPrevented).toBe(true);
+    expect(has_unconfirmed_recovery_codes("user-1")).toBe(true);
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    render_modal({ has_codes: true, is_required: true });
+
+    expect(container.textContent).toContain(
+      "settings.recovery_codes_unconfirmed_notice",
+    );
+  });
+
+  it("forgets unconfirmed codes once they are saved", async () => {
+    vi.useRealTimers();
+
+    await open_required_codes();
+
+    expect(has_unconfirmed_recovery_codes("user-1")).toBe(true);
+
+    await confirm_codes_saved();
+    await wait_for_password_step();
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => on_close.mock.calls.length === 1);
+
+    expect(has_unconfirmed_recovery_codes("user-1")).toBe(false);
   });
 
   it("saves the displayed codes once the password is confirmed", async () => {
@@ -1822,6 +1884,8 @@ describe("RecoveryCodesModal", () => {
     await submit_password(REQUIRED_ACTION, "wrong");
     await wait_until(() => mocked_step_up.mock.calls.length === 4);
     await click("common.not_now");
+
+    await click("common.done");
 
     expect(on_close).toHaveBeenCalledTimes(1);
     expect(on_saved).not.toHaveBeenCalled();

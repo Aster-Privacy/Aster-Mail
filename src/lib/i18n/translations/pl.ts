@@ -2884,6 +2884,8 @@ export const pl = {
       "Twoje kody odzyskiwania mają starszy, krótszy format. Nadal działają. Aby zwiększyć ochronę, pobierz nowe kody w dogodnym dla Ciebie momencie.",
     recovery_codes_mismatch_notice:
       "Zapisane kody odzyskiwania nie pasują do tego konta, więc nie można zaktualizować kopii zapasowej do odzyskiwania. Aby to naprawić, uzyskaj nowe kody. Do tego czasu nic się nie zmieni.",
+    recovery_codes_unconfirmed_notice:
+      "Nowe kody odzyskiwania nie zostały potwierdzone, więc nie polegaj na żadnej zapisanej kopii. Wygeneruj nowe kody i wpisz hasło, aby dokończyć.",
     recovery_codes_low:
       "Zostało Ci mało kodów odzyskiwania. Pobierz nowe kody, aby nie stracić dostępu.",
     recovery_codes_used: "Użyty",
@@ -2906,7 +2908,7 @@ export const pl = {
     recovery_codes_save_failed:
       "Nie udało się zapisać kodów odzyskiwania na serwerze. Spróbuj ponownie.",
     recovery_codes_required_save_desc:
-      "Zapisz te nowe kody w bezpiecznym miejscu. Obecne kody działają, dopóki nie potwierdzisz w następnym kroku.",
+      "Zapisz te nowe kody w bezpiecznym miejscu. Nie działają, dopóki nie potwierdzisz hasła w następnym kroku. Do tego czasu obecne kody nadal działają.",
     recovery_codes_required_verify_desc:
       "Aby zacząć korzystać z nowych kodów, wpisz hasło. Potem poprzednie kody przestają działać.",
     recovery_codes_required_action: "Zastąp kody",
@@ -12971,7 +12973,7 @@ export const pl = {
     recovery_backup_older:
       "Ten kod odzyskiwania otwiera kopię zapasową starszą niż klucze Twojego konta. Wpisz kod z najnowszego zestawu.",
     recovery_codes_start_with_aster:
-      "Kod odzyskiwania wygląda tak: ASTER-XXXX-XXXX-XXXX-XXXX. Sprawdź kod i wpisz go ponownie.",
+      "Kod odzyskiwania wygląda tak: ASTER-XXXX-XXXX-XXXX-XXXX. Starsze kody mają format ASTER-XXXX-XXXX-XXXX. Sprawdź kod i wpisz go ponownie.",
     verifying_recovery_code: "Weryfikowanie kodu odzyskiwania...",
     recovery_session_expired:
       "Ta sesja odzyskiwania się zakończyła. Rozpocznij odzyskiwanie od nowa. Konto pozostaje bez zmian.",
@@ -13049,7 +13051,7 @@ export const pl = {
     recovery_domain_hint: "Wybierz domenę pasującą do Twojego konta.",
     recovery_code_label: "Kod odzyskiwania",
     recovery_code_hint:
-      "Każdy kod działa raz. Kody wyglądają tak: ASTER-XXXX-XXXX-XXXX-XXXX.",
+      "Każdy kod działa raz. Kody wyglądają tak: ASTER-XXXX-XXXX-XXXX-XXXX. Starsze kody mają format ASTER-XXXX-XXXX-XXXX.",
     change_account: "Użyj innego adresu",
     change_account_desc: "Odzyskaj inne konto Aster.",
     support_step_title: "Skontaktuj się z pomocą",

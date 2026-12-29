@@ -104,6 +104,11 @@ import {
 } from "@/services/crypto/recovery_backup_refresh";
 import { clear_backup_refusal } from "@/services/crypto/recovery_backup_refusal";
 import {
+  clear_unconfirmed_recovery_codes,
+  has_unconfirmed_recovery_codes,
+  remember_unconfirmed_recovery_codes,
+} from "@/services/crypto/recovery_unconfirmed_codes";
+import {
   is_backup_ahead,
   raise_recovery_backup_floor,
 } from "@/services/crypto/recovery_backup_floor";
@@ -204,7 +209,9 @@ function ProfileRecoveryCodes({
     if (!current()) throw new Error("Account changed");
   };
 
-  const [step, set_step] = useState<"confirm" | "verify" | "codes">("verify");
+  const [step, set_step] = useState<
+    "confirm" | "verify" | "codes" | "unconfirmed"
+  >("verify");
   const [password, set_password] = useState("");
   const [totp_code, set_totp_code] = useState("");
   const [totp_required, set_totp_required] = useState(false);
@@ -250,6 +257,21 @@ function ProfileRecoveryCodes({
   }, [is_open, step]);
 
   const plain_codes = codes.map((entry) => entry.code);
+  const has_pending_codes = is_required && plain_codes.length > 0;
+
+  useEffect(() => {
+    if (!is_open || !has_pending_codes) return;
+
+    const warn_before_leaving = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", warn_before_leaving);
+
+    return () =>
+      window.removeEventListener("beforeunload", warn_before_leaving);
+  }, [is_open, has_pending_codes]);
 
   const run_step_up = async (): Promise<{
     token: string;
@@ -377,6 +399,9 @@ function ProfileRecoveryCodes({
         })),
       );
       set_saved_checkbox(false);
+      if (is_required && user?.id) {
+        remember_unconfirmed_recovery_codes(user.id);
+      }
     }
     set_codes_unavailable(false);
     set_error("");
@@ -704,7 +729,10 @@ function ProfileRecoveryCodes({
         );
 
         if (!current()) return;
-        if (user?.id) clear_backup_refusal(user.id);
+        if (user?.id) {
+          clear_backup_refusal(user.id);
+          clear_unconfirmed_recovery_codes(user.id);
+        }
         if (adopted && saved.encrypted_vault && saved.vault_nonce) {
           vault_gate.persist(
             {
@@ -753,7 +781,10 @@ function ProfileRecoveryCodes({
       }
 
       if (!current()) return;
-      if (user?.id) clear_backup_refusal(user.id);
+      if (user?.id) {
+        clear_backup_refusal(user.id);
+        clear_unconfirmed_recovery_codes(user.id);
+      }
       if (archived_kept) {
         show_toast(t("settings.recovery_codes_archived_kept"), "warning");
       }
@@ -856,6 +887,11 @@ function ProfileRecoveryCodes({
 
   const handle_defer = () => {
     if (working_ref.current) return;
+    if (has_pending_codes) {
+      set_step("unconfirmed");
+
+      return;
+    }
     on_close();
   };
 
@@ -885,6 +921,13 @@ function ProfileRecoveryCodes({
               {t("common.recovery_codes_refresh_body")}
             </ModalDescription>
           </ModalHeader>
+          {user?.id && has_unconfirmed_recovery_codes(user.id) && (
+            <ModalBody>
+              <p className="text-sm text-txt-secondary">
+                {t("settings.recovery_codes_unconfirmed_notice")}
+              </p>
+            </ModalBody>
+          )}
           <ModalFooter>
             <Button variant="ghost" onClick={handle_defer}>
               {t("common.not_now")}
@@ -911,6 +954,21 @@ function ProfileRecoveryCodes({
             </Button>
             <Button variant="depth" onClick={() => set_step("verify")}>
               {t("settings.recovery_codes_regenerate")}
+            </Button>
+          </ModalFooter>
+        </>
+      )}
+      {step === "unconfirmed" && (
+        <>
+          <ModalHeader>
+            <ModalTitle>{t("settings.recovery_codes_title")}</ModalTitle>
+            <ModalDescription>
+              {t("settings.recovery_codes_unconfirmed_notice")}
+            </ModalDescription>
+          </ModalHeader>
+          <ModalFooter>
+            <Button variant="depth" onClick={on_close}>
+              {t("common.done")}
             </Button>
           </ModalFooter>
         </>
