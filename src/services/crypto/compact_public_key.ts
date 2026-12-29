@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { PrivateKey } from "openpgp";
+import type { Key, PrivateKey } from "openpgp";
 
 import {
   list_compact_public_keys,
@@ -54,6 +54,22 @@ const COPIED_TERMS = [
   "features",
 ] as const;
 
+function is_revoked(key: Key): boolean {
+  if (key.revocationSignatures.length > 0) return true;
+
+  const flagged = key.users.filter((user) =>
+    user.selfCertifications.some(
+      (signature) =>
+        (signature as unknown as { isPrimaryUserID?: boolean | null })
+          .isPrimaryUserID === true,
+    ),
+  );
+
+  return (flagged.length > 0 ? flagged : key.users).some(
+    (user) => user.revocationSignatures.length > 0,
+  );
+}
+
 type CopyableSignature = Record<(typeof COPIED_TERMS)[number], unknown> & {
   created: Date | null;
   signatureType: number;
@@ -78,6 +94,7 @@ export async function build_compact_public_key(
   if (copy.getFingerprint() !== private_key.getFingerprint()) {
     throw new Error("compact key source mismatch");
   }
+  if (is_revoked(copy)) throw new Error("compact key source is revoked");
 
   const primary = await copy.getPrimaryUser(null as unknown as Date);
   const source = primary.selfCertification as unknown as CopyableSignature;
@@ -113,7 +130,6 @@ export async function build_compact_public_key(
   user.otherCertifications = [];
   user.revocationSignatures = [];
   copy.users = [user];
-  copy.revocationSignatures = [];
   copy.directSignatures = [];
 
   return copy.armor();

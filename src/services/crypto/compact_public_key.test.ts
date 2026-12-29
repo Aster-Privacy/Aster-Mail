@@ -216,6 +216,50 @@ describe("uploading compact copies", () => {
     expect(h.put).not.toHaveBeenCalled();
   });
 
+  function list_only(fingerprint: string, public_key: string) {
+    h.list.mockResolvedValue({
+      data: { keys: [{ fingerprint, public_key, has_copy: false }] },
+    });
+  }
+
+  it("uploads nothing for a revoked key", async () => {
+    const { current } = await seeded();
+    const { publicKey } = await openpgp.revokeKey({
+      key: current.private_key,
+      format: "object",
+    });
+
+    list_only(current.fingerprint, publicKey.armor());
+    await upload_compact_public_keys();
+    expect(h.put).not.toHaveBeenCalled();
+  });
+
+  it("uploads nothing when the primary user id is revoked", async () => {
+    const { current } = await seeded();
+    const source = current.private_key.toPublic();
+    const revocation = new openpgp.SignaturePacket();
+
+    Object.assign(revocation, {
+      signatureType: openpgp.enums.signature.certRevocation,
+      publicKeyAlgorithm: current.private_key.keyPacket.algorithm,
+      hashAlgorithm: openpgp.enums.hash.sha256,
+    });
+    await (
+      revocation as unknown as { sign: (...args: unknown[]) => Promise<void> }
+    ).sign(
+      current.private_key.keyPacket,
+      { userID: source.users[0].userID, key: current.private_key.keyPacket },
+      SIGNED_AT,
+      false,
+      openpgp.config,
+    );
+    source.users[0].revocationSignatures = [revocation];
+
+    list_only(current.fingerprint, source.armor());
+    await upload_compact_public_keys();
+    expect(h.put).not.toHaveBeenCalled();
+  });
+
   it("reports unfinished work without throwing", async () => {
     await seeded();
     h.put.mockRejectedValue(new Error("offline"));
