@@ -589,10 +589,15 @@ async function return_send_to_drafts(
         attachments,
         expires_at: payload.expires_at,
         expiry_password: payload.expiry_password,
-        ...with_draft_controls(null, {
-          force_pgp: payload.force_pgp === true,
-          scheduled_at: null,
-        }),
+        ...with_draft_controls(
+          payload.attach_public_key
+            ? { draft_options: { attach_public_key: true } }
+            : null,
+          {
+            force_pgp: payload.force_pgp === true,
+            scheduled_at: null,
+          },
+        ),
       },
       null,
       null,
@@ -836,6 +841,7 @@ export interface SendEmailPayload {
   force_pgp?: boolean;
   pgp_recipients?: string[];
   attachments?: { name: string; data: string; type: string }[];
+  attach_public_key?: boolean;
 }
 
 interface EmailActionPayload {
@@ -924,6 +930,7 @@ async function process_send_email(
       (r) => !is_internal_recipient(r),
     ),
     attachments: attachments.length > 0 ? attachments : undefined,
+    attach_public_key: payload.attach_public_key,
     client_send_id,
     owner_account_id: owner ?? undefined,
   };

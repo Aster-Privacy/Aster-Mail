@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { enter_search_view } from "@/services/sent_moves";
 import type { InboxEmail, InboxFilterType } from "@/types/email";
 
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
@@ -67,6 +68,8 @@ import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
 import { spam_reportable_only } from "@/lib/utils";
 
 export function use_search_results_page(props: SearchResultsPageProps) {
+  useEffect(() => enter_search_view(), []);
+
   const {
     query,
     search_nonce,

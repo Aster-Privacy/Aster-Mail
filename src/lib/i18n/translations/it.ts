@@ -904,6 +904,8 @@ export const it = {
     email_sent: "Email inviata.",
     undo_send_already_sent: "Annullamento non riuscito. Già inviato.",
     undo_send_failed: "Annullamento non riuscito. Riprova.",
+    draft_saved_as_copy:
+      "Questa bozza è stata modificata altrove, quindi il tuo testo è stato salvato come nuova bozza.",
     draft_held_for_account:
       "Questa bozza appartiene a un altro account. Torna a quell’account per salvarla.",
     undo_send_other_account:
@@ -1125,6 +1127,11 @@ export const it = {
       "Questo allegato non può essere aperto perché la sua chiave di crittografia non è disponibile su questo dispositivo.",
     attachment_content_mismatch:
       "Questo allegato non corrisponde al messaggio con cui è arrivato, quindi non è stato aperto.",
+    attach_public_key: "Allega chiave pubblica",
+    no_public_key_for_address: "Nessuna chiave pubblica per questo indirizzo",
+    public_key_not_attached:
+      "La tua chiave pubblica non è disponibile per questo indirizzo, quindi non è stata allegata",
+    scheduled_no_public_key: "Le email programmate non includono la tua chiave pubblica",
     scheduled_no_attachments:
       "Le email programmate non possono ancora includere allegati. Invia ora oppure rimuovi i file per programmarla.",
     scheduled_connected_account:
@@ -10238,10 +10245,21 @@ export const it = {
       "Mostra 'Protetto da Aster Mail' in fondo alle email in uscita.",
     show_aster_branding_free_note:
       "Passa a un piano a pagamento per rimuovere la filigrana.",
+    signature_other_addresses: "Tutti gli altri indirizzi",
+    signature_used_for_other: "Usata per tutti gli altri indirizzi",
+    signature_used_by: "Usata da {{addresses}}",
+    signature_used_by_name: "Usata da {{name}}",
+    signature_not_used: "Non usata automaticamente",
+    signature_default_help: "Per cambiare questa impostazione, attivala per un’altra firma",
+    signature_primary_address: "Indirizzo principale",
+    signature_address_off: "Disattivato",
+    signature_moves_from: "Verrà spostato qui da {{name}} quando salvi",
+    signature_duplicate: "Duplica",
+    signature_copy_name: "{{name}} (copia)",
+    signature_stays_in_list: "La sua firma resta nel tuo elenco.",
+    signatures_stay_with_addresses: "Le firme restano sugli stessi indirizzi email.",
+    address_change_effect_alias_body_keeps_signatures: "Le regole, gli inoltri e gli alias inversi che hai impostato per questo alias vengono rimossi. I messaggi inviati a questo indirizzo continuano ad arrivare, ora come indirizzo principale.",
     signature_alias: "Applica a",
-    signature_alias_default: "Tutti gli alias (predefinito)",
-    signature_alias_in_use:
-      "Un'altra firma usa già questo alias. Scegli un alias diverso.",
     signature_placement_inherit: "Usa impostazione globale",
     signature_alias_conflict_error:
       "Un'altra firma usa già questo alias. Scegli un alias diverso.",
@@ -10672,6 +10690,8 @@ export const it = {
     send_read_receipts_description:
       "Fai sapere ai mittenti quando apri i loro messaggi.",
     alias_captcha_required: "Per creare un alias, completa il captcha.",
+    attach_public_key_title: "Allega la chiave pubblica a ogni email",
+    attach_public_key_description: "Aggiunge la tua chiave pubblica PGP come file .asc quando hai una chiave per l’indirizzo del mittente. Le email programmate non la includono.",
     obscure_subject_title: "Nascondi l’oggetto nella posta cifrata",
     obscure_subject_description:
       "Sostituisce l’oggetto visibile con tre puntini quando un messaggio è cifrato e porta l’oggetto reale nella parte cifrata",
@@ -11418,6 +11438,7 @@ export const it = {
     show_plain_text: "Mostra come testo semplice",
     show_original: "Mostra originale",
     share: "Condividi",
+    removing_returns_to_sent: "Se lo rimuovi dalla cartella, torna in Inviati.",
     move_to_folder: "Sposta in cartella",
     apply_label: "Applica etichetta",
     select: "Seleziona",
@@ -15229,6 +15250,7 @@ export const it = {
     feature_recovery_codes_encryption:
       "codici di recupero, rigenera codici, codici di backup",
     storage_format_title: "formato di archiviazione, IPFS, decentralizzato",
+    attach_public_key_title: "allega chiave pubblica, condividi la mia chiave, file chiave pgp, asc",
     obscure_subject_title:
       "nascondi oggetto, oggetto crittografato, intestazioni protette, oggetto cifrato",
     trusted_devices:

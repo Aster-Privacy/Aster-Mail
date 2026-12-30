@@ -798,6 +798,8 @@ export const de = {
     email_sent: "E-Mail gesendet.",
     undo_send_already_sent: "Rückgängig fehlgeschlagen. Bereits gesendet.",
     undo_send_failed: "Rückgängig fehlgeschlagen. Versuchen Sie es erneut.",
+    draft_saved_as_copy:
+      "Dieser Entwurf wurde an anderer Stelle geändert. Dein Text wurde daher als neuer Entwurf gespeichert.",
     draft_held_for_account:
       "Dieser Entwurf gehört zu einem anderen Konto. Wechseln Sie zurück zu diesem Konto, um ihn zu speichern.",
     undo_send_other_account:
@@ -1007,6 +1009,11 @@ export const de = {
       "Dieser Anhang kann nicht geöffnet werden, weil sein Verschlüsselungsschlüssel auf diesem Gerät nicht verfügbar ist.",
     attachment_content_mismatch:
       "Dieser Anhang stimmt nicht mit der Nachricht überein, mit der er gesendet wurde, und wurde deshalb nicht geöffnet.",
+    attach_public_key: "Öffentlichen Schlüssel anhängen",
+    no_public_key_for_address: "Kein öffentlicher Schlüssel für diese Adresse",
+    public_key_not_attached:
+      "Dein öffentlicher Schlüssel ist für diese Adresse nicht verfügbar und wurde nicht angehängt",
+    scheduled_no_public_key: "Geplante E-Mails enthalten deinen öffentlichen Schlüssel nicht",
     scheduled_no_attachments:
       "Geplante E-Mails können noch keine Anhänge enthalten. Senden Sie jetzt oder entfernen Sie die Dateien, um zu planen.",
     scheduled_connected_account:
@@ -7408,10 +7415,21 @@ export const de = {
     below_quoted_description: "Signatur erscheint nach der zitierten Nachricht",
     above_quoted_text: "Über dem zitierten Text",
     above_quoted_description: "Signatur erscheint vor der zitierten Nachricht",
+    signature_other_addresses: "Alle anderen Adressen",
+    signature_used_for_other: "Wird für alle anderen Adressen verwendet",
+    signature_used_by: "Verwendet von {{addresses}}",
+    signature_used_by_name: "Verwendet von {{name}}",
+    signature_not_used: "Wird nicht automatisch verwendet",
+    signature_default_help: "Um dies zu ändern, aktivieren Sie es für eine andere Signatur",
+    signature_primary_address: "Primäre Adresse",
+    signature_address_off: "Deaktiviert",
+    signature_moves_from: "Wird beim Speichern von {{name}} hierher verschoben",
+    signature_duplicate: "Duplizieren",
+    signature_copy_name: "{{name}} (Kopie)",
+    signature_stays_in_list: "Die zugehörige Signatur bleibt in Ihrer Liste.",
+    signatures_stay_with_addresses: "Signaturen bleiben bei denselben E-Mail-Adressen.",
+    address_change_effect_alias_body_keeps_signatures: "Regeln, Weiterleitungen und Reverse-Aliase, die Sie für diesen Alias eingerichtet haben, werden entfernt. Nachrichten an diese Adresse kommen weiterhin an, jetzt als Ihre primäre Adresse.",
     signature_alias: "Anwenden auf",
-    signature_alias_default: "Alle Aliase (Standard)",
-    signature_alias_in_use:
-      "Eine andere Signatur verwendet bereits diesen Alias. Wählen Sie einen anderen Alias.",
     signature_placement_inherit: "Globale Einstellung verwenden",
     signature_alias_conflict_error:
       "Eine andere Signatur verwendet bereits diesen Alias. Wählen Sie einen anderen Alias.",
@@ -10607,6 +10625,8 @@ export const de = {
       "Absender erfahren, wann Sie ihre Nachrichten öffnen.",
     alias_captcha_required:
       "Lösen Sie das Captcha, um einen Alias zu erstellen.",
+    attach_public_key_title: "Öffentlichen Schlüssel an jede E-Mail anhängen",
+    attach_public_key_description: "Fügt deinen öffentlichen PGP-Schlüssel als .asc-Datei hinzu, wenn du einen Schlüssel für die Absenderadresse hast. Geplante E-Mails enthalten ihn nicht.",
     obscure_subject_title: "Betreff bei verschlüsselter Mail ausblenden",
     obscure_subject_description:
       "Ersetzt den sichtbaren Betreff durch drei Punkte, wenn eine Nachricht verschlüsselt ist, und überträgt den echten Betreff im verschlüsselten Teil",
@@ -11524,6 +11544,7 @@ export const de = {
     show_plain_text: "Als reinen Text anzeigen",
     show_original: "Original anzeigen",
     share: "Teilen",
+    removing_returns_to_sent: "Wenn du sie aus dem Ordner entfernst, erscheint sie wieder unter „Gesendet“.",
     move_to_folder: "In Ordner verschieben",
     apply_label: "Label anwenden",
     select: "Auswählen",
@@ -15402,6 +15423,7 @@ export const de = {
     feature_recovery_codes_encryption:
       "Wiederherstellungscodes, Codes neu erzeugen, Backup-Codes",
     storage_format_title: "Speicherformat, IPFS, dezentral, dezentralisiert",
+    attach_public_key_title: "öffentlichen Schlüssel anhängen, Schlüssel teilen, PGP-Schlüsseldatei, asc",
     obscure_subject_title:
       "Betreff verbergen, verschlüsselter Betreff, geschützte Header, Betreff ausblenden",
     trusted_devices: "Vertrauenswürdige Geräte, gemerkte Geräte, Geräteliste",

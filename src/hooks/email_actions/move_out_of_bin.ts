@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { capture_sent_state, restore_sent_state } from "@/services/sent_moves";
 import type { InboxEmail } from "@/types/email";
 
 import {
@@ -197,6 +198,7 @@ export async function move_out_of_bin(
   const archived_ids = moved
     .filter((e) => e.is_archived)
     .flatMap(expand_email_ids);
+  const sent_state = capture_sent_state(moved_ids);
   let filing_failed = false;
   let destination_folder_token: string | null = target_folder_token;
 
@@ -256,7 +258,9 @@ export async function move_out_of_bin(
     }
 
     for (const [folder_token, ids] of previous_folders) {
-      await batched_bulk_add_folder(ids, folder_token, scope);
+      await restore_sent_state(sent_state, ids, (subset, restore) =>
+        batched_bulk_add_folder(subset, folder_token, { ...scope, ...restore }),
+      );
     }
 
     const rebinned = source === "spam" ? spam_reportable_only(moved) : moved;

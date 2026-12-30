@@ -257,6 +257,7 @@ export function mail_to_email(
     snoozed_until: effective_metadata.snoozed_until,
     thread_token: item.thread_token,
     routing_token: item.routing_token,
+    moved_from_sent: item.moved_from_sent,
     thread_message_count: item.thread_message_count,
     encrypted_metadata: item.encrypted_metadata,
     metadata_nonce: item.metadata_nonce,

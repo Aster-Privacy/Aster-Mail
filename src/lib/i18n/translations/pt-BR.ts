@@ -788,6 +788,8 @@ export const pt_br = {
     email_sent: "E-mail enviado.",
     undo_send_already_sent: "Não foi possível desfazer. Já enviado.",
     undo_send_failed: "Não foi possível desfazer. Tente novamente.",
+    draft_saved_as_copy:
+      "Este rascunho foi alterado em outro lugar, então seu texto foi salvo como um novo rascunho.",
     draft_held_for_account:
       "Este rascunho pertence a outra conta. Volte para essa conta para salvá-lo.",
     undo_send_other_account:
@@ -984,6 +986,11 @@ export const pt_br = {
       "Este anexo não pode ser aberto porque a chave de criptografia dele não está disponível neste dispositivo.",
     attachment_content_mismatch:
       "Este anexo não corresponde à mensagem com a qual chegou, por isso não foi aberto.",
+    attach_public_key: "Anexar chave pública",
+    no_public_key_for_address: "Não há chave pública para este endereço",
+    public_key_not_attached:
+      "Sua chave pública não está disponível para este endereço, por isso não foi anexada",
+    scheduled_no_public_key: "Os e-mails programados não incluem sua chave pública",
     scheduled_no_attachments:
       "E-mails agendados ainda não podem incluir anexos. Envie agora ou remova os arquivos para agendar.",
     scheduled_connected_account:
@@ -7484,10 +7491,21 @@ export const pt_br = {
     below_quoted_description: "A assinatura aparece após a mensagem citada",
     above_quoted_text: "Acima do texto citado",
     above_quoted_description: "A assinatura aparece antes da mensagem citada",
+    signature_other_addresses: "Todos os outros endereços",
+    signature_used_for_other: "Usada em todos os outros endereços",
+    signature_used_by: "Usada por {{addresses}}",
+    signature_used_by_name: "Usada por {{name}}",
+    signature_not_used: "Não é usada automaticamente",
+    signature_default_help: "Para mudar isso, ative esta opção em outra assinatura",
+    signature_primary_address: "Endereço principal",
+    signature_address_off: "Desativado",
+    signature_moves_from: "Será movido de {{name}} para cá quando você salvar",
+    signature_duplicate: "Duplicar",
+    signature_copy_name: "{{name}} (cópia)",
+    signature_stays_in_list: "A assinatura dele continua na sua lista.",
+    signatures_stay_with_addresses: "As assinaturas continuam nos mesmos endereços de e-mail.",
+    address_change_effect_alias_body_keeps_signatures: "As regras, os encaminhamentos e os aliases reversos que você configurou para esse alias são removidos. As mensagens enviadas para esse endereço continuam chegando, agora como seu endereço principal.",
     signature_alias: "Aplicar a",
-    signature_alias_default: "Todos os aliases (padrão)",
-    signature_alias_in_use:
-      "Outra assinatura já usa este alias. Escolha outro alias.",
     signature_placement_inherit: "Usar configuração global",
     signature_alias_conflict_error:
       "Outra assinatura já usa este alias. Escolha outro alias.",
@@ -10587,6 +10605,8 @@ export const pt_br = {
     send_read_receipts_description:
       "Permite que os remetentes saibam quando você abre as mensagens deles.",
     alias_captcha_required: "Conclua o captcha para criar um alias.",
+    attach_public_key_title: "Anexar a chave pública a todos os e-mails",
+    attach_public_key_description: "Adiciona sua chave pública PGP como um arquivo .asc quando você tem uma chave para o endereço de envio. Os e-mails programados não a incluem.",
     obscure_subject_title: "Ocultar o assunto em e-mails criptografados",
     obscure_subject_description:
       "Substitui o assunto visível por três pontos quando a mensagem é criptografada e leva o assunto real dentro da parte criptografada",
@@ -11434,6 +11454,7 @@ export const pt_br = {
     show_plain_text: "Mostrar como texto simples",
     show_original: "Mostrar original",
     share: "Compartilhar",
+    removing_returns_to_sent: "Ao remover da pasta, a mensagem volta para Enviados.",
     move_to_folder: "Mover para pasta",
     apply_label: "Aplicar etiqueta",
     select: "Selecionar",
@@ -15231,6 +15252,7 @@ export const pt_br = {
     feature_recovery_codes_encryption:
       "códigos de recuperação, gerar novos códigos, códigos de backup",
     storage_format_title: "formato de armazenamento, IPFS, descentralizado",
+    attach_public_key_title: "anexar chave pública, compartilhar minha chave, arquivo de chave pgp, asc",
     obscure_subject_title:
       "ocultar assunto, assunto criptografado, cabeçalhos protegidos, esconder assunto",
     trusted_devices:

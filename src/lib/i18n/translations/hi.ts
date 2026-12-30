@@ -884,6 +884,8 @@ export const hi = {
     email_sent: "ईमेल भेज दिया गया।",
     undo_send_already_sent: "पूर्ववत नहीं हो सका। पहले ही भेजा जा चुका है।",
     undo_send_failed: "पूर्ववत नहीं हो सका। फिर से कोशिश करें।",
+    draft_saved_as_copy:
+      "यह ड्राफ़्ट कहीं और बदल गया, इसलिए आपका टेक्स्ट नए ड्राफ़्ट के रूप में सहेजा गया।",
     draft_held_for_account:
       "यह ड्राफ़्ट किसी दूसरे खाते का है। इसे सहेजने के लिए उस खाते पर वापस जाएं।",
     undo_send_other_account:
@@ -1107,6 +1109,11 @@ export const hi = {
       "यह अटैचमेंट नहीं खुल सकता, क्योंकि इसकी एन्क्रिप्शन कुंजी इस डिवाइस पर उपलब्ध नहीं है।",
     attachment_content_mismatch:
       "यह अटैचमेंट उस संदेश से मेल नहीं खाता जिसके साथ यह आया था, इसलिए इसे खोला नहीं गया।",
+    attach_public_key: "सार्वजनिक कुंजी अटैच करें",
+    no_public_key_for_address: "इस पते के लिए कोई सार्वजनिक कुंजी नहीं है",
+    public_key_not_attached:
+      "इस पते के लिए आपकी सार्वजनिक कुंजी उपलब्ध नहीं है, इसलिए इसे संलग्न नहीं किया गया",
+    scheduled_no_public_key: "शेड्यूल किए गए ईमेल में आपकी सार्वजनिक कुंजी शामिल नहीं होती",
     scheduled_no_attachments:
       "शेड्यूल किए गए ईमेल में अभी अटैचमेंट नहीं जोड़े जा सकते। अभी भेजें, या शेड्यूल करने के लिए फ़ाइलें हटा दें।",
     scheduled_connected_account:
@@ -6689,6 +6696,8 @@ export const hi = {
     require_encryption_title: "एन्क्रिप्शन ज़रूरी करें",
     require_encryption_description:
       "जिन प्राप्तकर्ताओं की कुंजी पता है, उन्हें बिना एन्क्रिप्शन भेजने से रोकें",
+    attach_public_key_title: "हर ईमेल में सार्वजनिक कुंजी अटैच करें",
+    attach_public_key_description: "भेजने वाले पते की कुंजी होने पर आपकी सार्वजनिक PGP कुंजी .asc फ़ाइल के रूप में जोड़ी जाती है। शेड्यूल किए गए ईमेल में यह शामिल नहीं होती।",
     obscure_subject_title: "एन्क्रिप्टेड मेल पर विषय छिपाएं",
     obscure_subject_description:
       "संदेश एन्क्रिप्टेड होने पर दिखने वाले विषय की जगह तीन बिंदु रखें, और असली विषय एन्क्रिप्टेड हिस्से के भीतर भेजें",
@@ -9119,10 +9128,21 @@ export const hi = {
     below_quoted_description: "हस्ताक्षर उद्धृत संदेश के बाद दिखता है",
     above_quoted_text: "उद्धृत पाठ के ऊपर",
     above_quoted_description: "हस्ताक्षर उद्धृत संदेश से पहले दिखता है",
+    signature_other_addresses: "बाकी सभी पते",
+    signature_used_for_other: "बाकी सभी पतों के लिए उपयोग होता है",
+    signature_used_by: "{{addresses}} इसका उपयोग करता है",
+    signature_used_by_name: "{{name}} इसका उपयोग करता है",
+    signature_not_used: "अपने आप उपयोग नहीं होता",
+    signature_default_help: "इसे बदलने के लिए, किसी दूसरे हस्ताक्षर के लिए इसे चालू करें",
+    signature_primary_address: "मुख्य पता",
+    signature_address_off: "बंद है",
+    signature_moves_from: "सहेजने पर यह {{name}} से यहाँ आ जाएगा",
+    signature_duplicate: "डुप्लिकेट बनाएँ",
+    signature_copy_name: "{{name}} (कॉपी)",
+    signature_stays_in_list: "इसका हस्ताक्षर आपकी सूची में बना रहता है।",
+    signatures_stay_with_addresses: "हस्ताक्षर उन्हीं ईमेल पतों के साथ बने रहते हैं।",
+    address_change_effect_alias_body_keeps_signatures: "इस उपनाम के लिए बनाए गए सभी नियम, अग्रेषण और रिवर्स एलियास हटा दिए जाते हैं। इस पते पर भेजे गए संदेश आते रहते हैं, अब आपके मुख्य पते के रूप में।",
     signature_alias: "इन पर लागू करें",
-    signature_alias_default: "सभी एलियास (डिफ़ॉल्ट)",
-    signature_alias_in_use:
-      "यह एलियास पहले से किसी दूसरे हस्ताक्षर में इस्तेमाल हो रहा है। कोई दूसरा एलियास चुनें।",
     signature_placement_inherit: "सामान्य सेटिंग इस्तेमाल करें",
     signature_alias_conflict_error:
       "यह एलियास पहले से किसी दूसरे हस्ताक्षर में इस्तेमाल हो रहा है। कोई दूसरा एलियास चुनें।",
@@ -10824,6 +10844,7 @@ export const hi = {
     forwarded_via: "{{ address }} के माध्यम से",
     forwarded_by_label: "द्वारा अग्रेषित",
     new_reaction: "नई प्रतिक्रिया",
+    removing_returns_to_sent: "इसे फ़ोल्डर से हटाने पर यह भेजे गए में वापस आ जाता है।",
     move_to_folder: "फ़ोल्डर में ले जाएं",
     apply_label: "लेबल लगाएं",
     select: "चुनें",
@@ -14395,6 +14416,7 @@ export const hi = {
     rotate_keys_now: "कुंजियाँ बदलें, एन्क्रिप्शन कुंजी रोटेट, नई कुंजी, कुंजी दोबारा बनाएं",
     feature_recovery_codes_encryption: "रिकवरी कोड, कोड दोबारा बनाएं, बैकअप कोड",
     storage_format_title: "स्टोरेज फ़ॉर्मेट, ipfs, विकेंद्रीकृत",
+    attach_public_key_title: "सार्वजनिक कुंजी अटैच करें, मेरी कुंजी साझा करें, pgp कुंजी फ़ाइल, asc",
     obscure_subject_title: "विषय छिपाएं, एन्क्रिप्टेड विषय, सुरक्षित हेडर, एन्क्रिप्टेड मेल",
     trusted_devices: "भरोसेमंद डिवाइस, याद रखे गए डिवाइस, डिवाइस सूची",
     trusted_devices_revoke: "डिवाइस हटाएं, डिवाइस रद्द करें, भरोसा हटाएं",

@@ -61,6 +61,7 @@ import {
 } from "@/components/ui/select";
 import { PrimaryAddressAliasPicker } from "@/components/settings/primary_address_alias_picker";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_optional_signatures } from "@/contexts/signatures_context";
 import { matches_confirm_phrase } from "@/lib/confirm_phrase";
 import type { TranslationKey } from "@/lib/i18n/types";
 import { use_auth } from "@/contexts/auth_context";
@@ -329,6 +330,7 @@ export function ChangePrimaryAddressModal({
   on_go_to_inbox,
 }: ChangePrimaryAddressModalProps) {
   const { t } = use_i18n();
+  const signature_context = use_optional_signatures();
   const { user } = use_auth();
 
   const current_address = eligibility.current_address;
@@ -567,6 +569,7 @@ export function ChangePrimaryAddressModal({
     };
   }, [is_open, local_part, domain, check_availability]);
 
+  const signatures_stay = !!signature_context?.supports_address_lists;
   const new_address_is_existing_alias =
     consumes_alias ||
     alias_addresses.some(
@@ -1202,7 +1205,11 @@ export function ChangePrimaryAddressModal({
               />
               {new_address_is_existing_alias && (
                 <IntroPoint
-                  body={t("settings.address_change_effect_alias_body")}
+                  body={
+                    signatures_stay
+                      ? `${t("settings.address_change_effect_alias_body_keeps_signatures")} ${t("settings.signatures_stay_with_addresses")}`
+                      : t("settings.address_change_effect_alias_body")
+                  }
                   icon={<AtSymbolIcon className="w-5 h-5" />}
                   title={t("settings.address_change_effect_alias_title", {
                     email: new_address,

@@ -102,6 +102,7 @@ import {
   table_lookup,
 } from "@/lib/html_text";
 import { is_js_whitespace } from "@/lib/linear_trim";
+import { with_outgoing_public_key } from "@/services/public_key_attachment";
 
 const CLIENT_SEND_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -127,7 +128,9 @@ function assert_send_owner(email: Pick<EmailParams, "owner_account_id">): void {
 export async function execute_send(
   raw_email: QueuedEmailInternal,
 ): Promise<string | undefined> {
-  const email = with_sendable_subject(raw_email);
+  const email = await with_outgoing_public_key(
+    with_sendable_subject(raw_email),
+  );
   const attachment_plans: SealedAttachmentPlan[] = [];
 
   try {
@@ -584,7 +587,9 @@ export async function execute_external_send(
   raw_email: EmailParams,
   acknowledge_server_readable: boolean = true,
 ): Promise<string | undefined> {
-  const email = with_sendable_subject(raw_email);
+  const email = await with_outgoing_public_key(
+    with_sendable_subject(raw_email),
+  );
   const readiness = check_send_readiness_internal();
 
   if (readiness.ready === false) {

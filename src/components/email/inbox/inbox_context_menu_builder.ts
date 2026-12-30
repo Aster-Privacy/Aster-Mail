@@ -18,6 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  capture_sent_state,
+  restore_sent_state,
+  sent_move_scope,
+} from "@/services/sent_moves";
 import type { InboxEmail } from "@/types/email";
 import {
   move_destination_message,
@@ -287,6 +292,8 @@ export function build_context_menu_actions(
         (f) => f.folder_token !== folder_token,
       );
 
+      const sent_state = capture_sent_state(all_ids, current_view);
+
       update_email(email.id, { folders: remaining_folders });
       const result = await bulk_remove_folder(all_ids, folder_token, scope);
 
@@ -297,13 +304,16 @@ export function build_context_menu_actions(
           action_type: "folder",
           email_ids: all_ids,
           on_undo: async () => {
-            const undo_result = await bulk_add_folder(
+            const undo_results = await restore_sent_state(
+              sent_state,
               all_ids,
-              folder_token,
-              scope,
+              (ids, restore) =>
+                bulk_add_folder(ids, folder_token, { ...scope, ...restore }),
             );
 
-            if (undo_result.error) throw new Error("undo folder failed");
+            if (undo_results.some((undone) => undone.error)) {
+              throw new Error("undo folder failed");
+            }
             for (const id of all_ids) {
               emit_mail_item_updated({ id, folders: previous_folders });
             }
@@ -336,10 +346,19 @@ export function build_context_menu_actions(
     } else {
       update_email(email.id, { folders: next_folders });
     }
-    const result = await bulk_add_folder(all_ids, folder_token, scope);
+    const sent_state = capture_sent_state(all_ids, current_view);
+    const sent_scope = sent_move_scope(current_view);
+    const result = await bulk_add_folder(all_ids, folder_token, {
+      ...scope,
+      ...sent_scope,
+    });
 
     if (!result.error) {
-      emit_mail_item_updated({ id: email.id, folders: next_folders });
+      emit_mail_item_updated({
+        id: email.id,
+        folders: next_folders,
+        ...sent_scope,
+      });
       show_action_toast({
         message: t("common.moved_to_folder", { folder: folder_name }),
         action_type: "folder",
@@ -353,7 +372,12 @@ export function build_context_menu_actions(
 
           if (undo_result.error) throw new Error("undo folder failed");
           for (const previous of previous_folders) {
-            await bulk_add_folder(all_ids, previous.folder_token, scope);
+            await restore_sent_state(sent_state, all_ids, (ids, restore) =>
+              bulk_add_folder(ids, previous.folder_token, {
+                ...scope,
+                ...restore,
+              }),
+            );
           }
           reindex_ids(all_ids);
           for (const id of all_ids) {

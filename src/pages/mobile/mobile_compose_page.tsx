@@ -33,6 +33,7 @@ import {
   TrashIcon,
   ClockIcon,
   FireIcon,
+  KeyIcon,
 } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
@@ -700,6 +701,24 @@ function MobileComposePage({
           }}
         >
           <PhotoIcon className="h-5 w-5" />
+        </button>
+        <button
+          aria-label={
+            compose.public_key_available
+              ? t("common.attach_public_key")
+              : t("common.no_public_key_for_address")
+          }
+          aria-pressed={compose.attach_public_key}
+          className={`flex h-9 w-9 items-center justify-center rounded-full active:bg-[var(--bg-tertiary)] disabled:opacity-40 ${
+            compose.attach_public_key
+              ? "text-brand"
+              : "text-[var(--text-secondary)]"
+          }`}
+          disabled={!compose.public_key_available}
+          type="button"
+          onClick={compose.toggle_attach_public_key}
+        >
+          <KeyIcon className="h-5 w-5" />
         </button>
         <button
           className={`flex h-9 w-9 items-center justify-center rounded-full active:bg-[var(--bg-tertiary)] ${

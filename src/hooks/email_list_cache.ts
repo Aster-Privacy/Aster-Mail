@@ -157,6 +157,9 @@ function build_row_patch(
     patch.snoozed_until = detail.snoozed_until ?? undefined;
   }
   if (detail.folders !== undefined) patch.folders = detail.folders;
+  if (detail.moved_from_sent !== undefined) {
+    patch.moved_from_sent = detail.moved_from_sent;
+  }
   if (detail.tags !== undefined) patch.tags = detail.tags;
   if (detail.encrypted_metadata !== undefined) {
     patch.encrypted_metadata = detail.encrypted_metadata;

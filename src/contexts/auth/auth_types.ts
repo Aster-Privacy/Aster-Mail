@@ -42,7 +42,7 @@ export interface AuthContextType extends AuthState {
     remember_on_device?: boolean,
     vault_recovered_write_count?: number,
   ) => Promise<void>;
-  logout: () => Promise<void>;
+  logout: (options?: { keeps_keys: boolean }) => Promise<void>;
   logout_all: () => Promise<void>;
   set_vault: (vault: EncryptedVault, passphrase: string) => Promise<void>;
   add_account: (

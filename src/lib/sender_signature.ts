@@ -21,39 +21,53 @@
 import type { SenderOption } from "@/hooks/use_sender_aliases";
 
 import { is_signature_bindable_sender_type } from "@/hooks/use_sender_aliases";
+import {
+  PRIMARY_ADDRESS_ID,
+  signature_addresses,
+  signature_has_address,
+  type AddressedSignature,
+} from "@/lib/signature_addresses";
 
-interface bound_signature {
-  alias_id: string | null;
+export function sender_address_key(
+  sender: Pick<SenderOption, "id" | "type"> | null | undefined,
+): string | null {
+  if (!sender) return null;
+  if (sender.type === PRIMARY_ADDRESS_ID) return PRIMARY_ADDRESS_ID;
+
+  return is_signature_bindable_sender_type(sender.type) ? sender.id : null;
 }
 
-export function signature_for_sender<T extends bound_signature>(
+export function signature_for_sender<T extends AddressedSignature>(
   sender: Pick<SenderOption, "id" | "type"> | null | undefined,
   resolve: (alias_id: string | null) => T | null,
   fallback: T | null,
 ): T | null {
-  const alias_id =
-    sender && is_signature_bindable_sender_type(sender.type) ? sender.id : null;
-  const resolved = resolve(alias_id);
+  const key = sender_address_key(sender);
+  const resolved = resolve(key);
 
   if (sender?.type === "ghost") {
-    return resolved && resolved.alias_id === sender.id ? resolved : null;
+    return resolved && signature_has_address(resolved, sender.id)
+      ? resolved
+      : null;
   }
 
   return resolved ?? fallback;
 }
 
-export function signatures_for_sender<T extends bound_signature>(
+export function signatures_for_sender<T extends AddressedSignature>(
   sender: Pick<SenderOption, "id" | "type"> | null | undefined,
   signatures: T[],
 ): T[] {
   if (sender?.type === "ghost") {
-    return signatures.filter((s) => s.alias_id === sender.id);
+    return signatures.filter((s) => signature_has_address(s, sender.id));
   }
 
-  const alias_id =
-    sender && is_signature_bindable_sender_type(sender.type) ? sender.id : null;
+  const key = sender_address_key(sender);
 
   return signatures.filter(
-    (s) => !s.alias_id || (alias_id !== null && s.alias_id === alias_id),
+    (s) =>
+      s.is_default ||
+      signature_addresses(s).length === 0 ||
+      (key !== null && signature_has_address(s, key)),
   );
 }

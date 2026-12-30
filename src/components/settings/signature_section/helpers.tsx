@@ -46,8 +46,8 @@ export function has_editor_content(html: string): boolean {
     if (doc.querySelector("img, hr, table")) return true;
 
     return (
-      (doc.documentElement.textContent || "").replace(/​/g, "").trim()
-        .length > 0
+      (doc.documentElement.textContent || "").replace(/​/g, "").trim().length >
+      0
     );
   });
 }
@@ -60,7 +60,8 @@ export interface EditorState {
   name: string;
   content: string;
   is_saving: boolean;
-  alias_id: string | null;
+  address_ids: string[];
+  make_default: boolean;
   placement: SignaturePlacement | null;
   show_validation: boolean;
 }
@@ -71,7 +72,8 @@ export const initial_editor_state: EditorState = {
   name: "",
   content: "",
   is_saving: false,
-  alias_id: null,
+  address_ids: [],
+  make_default: false,
   placement: null,
   show_validation: false,
 };
