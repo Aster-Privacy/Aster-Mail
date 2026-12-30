@@ -32,6 +32,7 @@ import {
   array_to_base64_bytes,
   base64_to_array,
 } from "./base64";
+import { compute_hash } from "./key_manager_core";
 import { DoubleRatchet, type BootstrapData } from "./double_ratchet";
 import { type EncryptedVault } from "./key_manager";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";

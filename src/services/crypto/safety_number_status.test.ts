@@ -510,6 +510,8 @@ describe("safety number status", () => {
     "saves nothing when the pinned identity %s after the check",
     async (_name, identity_pin) => {
       const view = await load_safety_number(SASHA);
+      const { check_pinned_identity } =
+        await import("./safety_number_binding");
 
       vi.mocked(check_pinned_identity).mockResolvedValueOnce({
         bound: true,
