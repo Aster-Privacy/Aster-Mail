@@ -15246,6 +15246,8 @@ export const tr = {
     alias_apply_existing:
       "mevcut postalara uygula, mevcut posta, eski postaları sırala, eski iletiler",
     alias_note_label: "not, açıklama, yorum, hatırlatma",
+    alias_watch_label:
+      "uyarı, bildirim, beklenmeyen gönderen, sızdırılmış adres, satılmış adres, spam",
     common_websites: "web siteleri, siteler, kayıtlar, kullanılan alan adları",
     alias_sent_mail_label: "gönderilen posta, takma addan gönderilen, giden",
     alias_rules_title:

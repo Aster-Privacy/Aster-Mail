@@ -275,6 +275,7 @@ export interface SettingsKeywordsTranslations {
   alias_delivery_label: string;
   alias_apply_existing: string;
   alias_note_label: string;
+  alias_watch_label: string;
   common_websites: string;
   alias_sent_mail_label: string;
   alias_rules_title: string;

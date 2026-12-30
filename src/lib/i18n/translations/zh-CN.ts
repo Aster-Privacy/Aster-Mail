@@ -13671,6 +13671,7 @@ export const zh_CN = {
     alias_delivery_label: "标签, 标记, 别名标签",
     alias_apply_existing: "应用到现有邮件, 现有邮件, 整理旧邮件, 应用到旧邮件",
     alias_note_label: "备注, 备忘, 注释, 说明",
+    alias_watch_label: "警告, 提醒, 意外发件人, 地址泄露, 垃圾邮件",
     common_websites: "网站, 站点, 注册网站, 使用的域名",
     alias_sent_mail_label: "已发送邮件, 从别名发送, 发出的邮件",
     alias_rules_title: "规则, 别名规则, 过滤器, 别名过滤",

@@ -15206,6 +15206,7 @@ export const ja = {
     alias_apply_existing:
       "既存のメールに適用, 既存のメール, 過去のメールを整理, 古いメッセージに適用",
     alias_note_label: "メモ, 備考, コメント, 説明",
+    alias_watch_label: "警告, 通知, 予期しない送信者, 流出したアドレス, 迷惑メール",
     common_websites: "ウェブサイト, サイト, 登録したサイト, 使用ドメイン",
     alias_sent_mail_label: "送信済みメール, エイリアスから送信, 送信",
     alias_rules_title:

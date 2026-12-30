@@ -14972,6 +14972,8 @@ export const en: Translations = {
     alias_delivery_label: "label, tag, alias label",
     alias_apply_existing: "existing mail, sort old mail, apply to old messages",
     alias_note_label: "note, memo, comment, description",
+    alias_watch_label:
+      "warning, alert, unexpected sender, leaked address, sold address, spam",
     common_websites: "websites, sites, signups, domains used",
     alias_sent_mail_label: "sent mail, sent from alias, outgoing",
     alias_rules_title: "alias rules, filters, alias filter",

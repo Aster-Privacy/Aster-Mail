@@ -1352,6 +1352,12 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.alias_websites_desc",
   },
   {
+    id: "alias_watch_label",
+    label_key: "settings.alias_watch_label",
+    section: "aliases",
+    description_key: "settings.alias_watch_desc",
+  },
+  {
     id: "alias_sent_mail_label",
     label_key: "settings.alias_sent_mail_label",
     section: "aliases",

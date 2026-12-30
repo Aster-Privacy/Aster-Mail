@@ -15481,6 +15481,8 @@ export const nl = {
     alias_apply_existing:
       "bestaande mail, oude mail sorteren, toepassen op oude berichten",
     alias_note_label: "notitie, memo, opmerking, beschrijving",
+    alias_watch_label:
+      "waarschuwing, melding, onverwachte afzender, gelekt adres, verkocht adres, spam",
     common_websites: "websites, sites, aanmeldingen, gebruikte domeinen",
     alias_sent_mail_label: "verzonden mail, verzonden vanaf alias, uitgaand",
     alias_rules_title: "aliasregels, filters, aliasfilter, regels",

@@ -14818,6 +14818,7 @@ export const ko = {
     alias_apply_existing:
       "기존 메일에 적용, 기존 메일, 이전 메일 정리, 이전 메시지에 적용",
     alias_note_label: "메모, 비고, 코멘트, 설명",
+    alias_watch_label: "경고, 알림, 예상치 못한 발신자, 유출된 주소, 스팸",
     common_websites: "웹사이트, 사이트, 가입한 사이트, 사용한 도메인",
     alias_sent_mail_label: "보낸 메일, 별칭으로 보낸 메일, 발신",
     alias_rules_title: "규칙, 별칭 규칙, 필터, 별칭 필터",

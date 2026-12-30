@@ -13726,6 +13726,7 @@ export const zh_TW = {
     alias_delivery_label: "標籤, 標記, 別名標籤",
     alias_apply_existing: "套用到現有郵件, 現有郵件, 整理舊郵件, 套用到舊郵件",
     alias_note_label: "備註, 備忘, 註釋, 說明",
+    alias_watch_label: "警告, 提醒, 非預期寄件者, 地址外洩, 垃圾郵件",
     common_websites: "網站, 站點, 註冊網站, 使用的網域",
     alias_sent_mail_label: "已寄出郵件, 從別名傳送, 發出的郵件",
     alias_rules_title: "規則, 別名規則, 篩選器, 別名篩選",

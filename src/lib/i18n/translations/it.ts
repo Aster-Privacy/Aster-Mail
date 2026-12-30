@@ -15546,6 +15546,8 @@ export const it = {
     alias_apply_existing:
       "applica alla posta esistente, posta esistente, ordina posta vecchia, applica ai messaggi precedenti",
     alias_note_label: "nota, promemoria, commento, descrizione",
+    alias_watch_label:
+      "avviso, allerta, mittente inatteso, indirizzo divulgato, indirizzo venduto, spam",
     common_websites: "siti web, siti, registrazioni, domini usati",
     alias_sent_mail_label: "posta inviata, inviato da alias, in uscita",
     alias_rules_title: "regole, regole alias, filtri, filtro alias",

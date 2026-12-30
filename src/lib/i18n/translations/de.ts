@@ -15723,6 +15723,8 @@ export const de = {
     alias_apply_existing:
       "Auf vorhandene Mails anwenden, vorhandene Mails, alte Mails sortieren, auf alte Nachrichten anwenden",
     alias_note_label: "Notiz, Memo, Kommentar, Beschreibung",
+    alias_watch_label:
+      "warnung, hinweis, unerwarteter absender, geleakte adresse, verkaufte adresse, spam",
     common_websites:
       "Websites, Webseiten, Seiten, Anmeldungen, verwendete Domains",
     alias_sent_mail_label: "Gesendete Mails, vom Alias gesendet, ausgehend",

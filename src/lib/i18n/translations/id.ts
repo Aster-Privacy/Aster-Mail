@@ -12180,6 +12180,10 @@ export const id: Translations = {
       "note, memo, comment, description",
       "catatan, memo, komentar, deskripsi",
     ),
+    alias_watch_label: with_id_keywords(
+      "warning, alert, unexpected sender, leaked address, sold address, spam",
+      "peringatan, pengirim tak terduga, alamat bocor, alamat dijual, spam",
+    ),
     common_websites: with_id_keywords(
       "websites, sites, signups, domains used",
       "situs web, situs, pendaftaran, domain yang digunakan",

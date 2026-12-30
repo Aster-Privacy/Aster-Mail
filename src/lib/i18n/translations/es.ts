@@ -15542,6 +15542,8 @@ export const es = {
     alias_apply_existing:
       "Aplicar al correo existente, correo existente, ordenar correo antiguo, aplicar a mensajes antiguos",
     alias_note_label: "Nota, apunte, comentario, descripción",
+    alias_watch_label:
+      "aviso, alerta, remitente inesperado, dirección filtrada, dirección vendida, spam",
     common_websites: "Sitios web, sitios, registros, dominios usados",
     alias_sent_mail_label: "Correo enviado, enviado desde el alias, saliente",
     alias_rules_title: "Reglas, reglas del alias, filtros, filtro del alias",
