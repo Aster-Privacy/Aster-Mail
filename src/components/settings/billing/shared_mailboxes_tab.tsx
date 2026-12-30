@@ -76,6 +76,7 @@ import {
   delete_shared_mailbox,
   type SharedMailboxInfo,
 } from "@/services/api/shared_mailboxes";
+import { send_with_protection_proof } from "@/services/crypto/key_publish_step_up";
 import {
   generate_shared_mailbox_material,
   seal_grant,
@@ -260,11 +261,14 @@ export function SharedMailboxesTab({
         get_grant_signing_keys(),
       );
 
-      const response = await add_shared_mailbox_grant(
-        mailbox.id,
-        member_user_id,
-        wrapped,
-        mailbox.credential_epoch,
+      const response = await send_with_protection_proof((proof) =>
+        add_shared_mailbox_grant(
+          mailbox.id,
+          member_user_id,
+          wrapped,
+          mailbox.credential_epoch,
+          proof,
+        ),
       );
 
       if (response.error) {
@@ -496,18 +500,21 @@ export function SharedMailboxesTab({
 
         const { response } = await rotated.vault_write.write(
           (sealed, kdf_field) =>
-            rotate_shared_mailbox(mailbox.id, {
-              password_hash: rotated.password_hash,
-              password_hash_v2: rotated.password_hash_v2,
-              password_salt: rotated.password_salt,
-              argon2_params: { memory: 65536, iterations: 3, parallelism: 4 },
-              encrypted_vault: sealed.encrypted_vault,
-              vault_nonce: sealed.vault_nonce,
-              vault_format: 2,
-              expected_vault_updated_at,
-              grants,
-              ...kdf_field,
-            }),
+            send_with_protection_proof((proof) =>
+              rotate_shared_mailbox(mailbox.id, {
+                password_hash: rotated.password_hash,
+                password_hash_v2: rotated.password_hash_v2,
+                password_salt: rotated.password_salt,
+                argon2_params: { memory: 65536, iterations: 3, parallelism: 4 },
+                encrypted_vault: sealed.encrypted_vault,
+                vault_nonce: sealed.vault_nonce,
+                vault_format: 2,
+                expected_vault_updated_at,
+                grants,
+                ...kdf_field,
+                ...(proof ? { owner_proof: proof } : {}),
+              }),
+            ),
         );
 
         if (response.error) {
@@ -661,7 +668,9 @@ export function SharedMailboxesTab({
     set_pending_delete(null);
     set_busy_mailbox(mailbox.id);
     try {
-      const response = await delete_shared_mailbox(mailbox.id);
+      const response = await send_with_protection_proof((proof) =>
+        delete_shared_mailbox(mailbox.id, proof),
+      );
 
       if (response.error) {
         show_toast(t("settings.fam_org_action_failed"), "error");
