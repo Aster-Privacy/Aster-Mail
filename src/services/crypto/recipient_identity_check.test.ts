@@ -59,10 +59,7 @@ vi.mock("@/services/crypto/key_manager_pgp", () => ({
   }),
 }));
 
-vi.mock("@/services/crypto/key_manager_core", async (import_original) => ({
-  ...(await import_original<
-    typeof import("@/services/crypto/key_manager_core")
-  >()),
+vi.mock("@/services/crypto/key_manager_core", () => ({
   base64_to_array: (value: string) => new TextEncoder().encode(value),
   compute_hash: async (bytes: Uint8Array) => new TextDecoder().decode(bytes),
 }));

@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { get_vault_from_memory, on_vault_cleared } from "./memory_key_store";
-import { read_prekey_seal_key } from "./prekey_seal";
+import { read_prekey_seal_key } from "./prekey_seal_key";
 import {
   capture_publish_owner,
   publish_owner_is_current,
