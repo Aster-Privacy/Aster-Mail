@@ -7411,6 +7411,8 @@ export const id: Translations = {
     safety_number_unchecked_send_description:
       "Aster tidak dapat mengonfirmasi kunci enkripsi {{name}} dari pemeriksaan Anda sebelumnya. Jika Anda mengirim pesan ini tanpa membandingkan, {{name}} tetap belum terverifikasi dan Aster akan bertanya lagi lain kali.",
     safety_number_send_once: "Kirim pesan ini",
+    safety_number_unbound_remove:
+      "Aster tidak dapat mencocokkan kunci enkripsi {{name}} saat ini dengan akunnya, sehingga Anda tidak dapat memverifikasinya. Agar tidak diminta membandingkan lagi, hapus verifikasi.",
     safety_number_unbound:
       "Anda belum dapat memverifikasi nomor keamanan ini karena kunci enkripsi kontak ini tidak cocok dengan akunnya. Kirim pesan kepadanya, lalu coba lagi.",
     app_you_are_here: "Anda di sini",

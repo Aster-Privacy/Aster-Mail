@@ -48,6 +48,8 @@ export const fr = {
     safety_number_unchecked_send_description:
       "Aster ne peut pas confirmer la clé de chiffrement de {{name}} à partir de votre vérification précédente. Si vous envoyez ce message sans comparer, {{name}} reste non vérifié et Aster vous redemandera la prochaine fois.",
     safety_number_send_once: "Envoyer ce message",
+    safety_number_unbound_remove:
+      "Aster ne peut pas associer la clé de chiffrement actuelle de {{name}} à son compte, vous ne pouvez donc pas la vérifier. Pour ne plus être invité à comparer, supprimez la vérification.",
     safety_number_unbound:
       "Vous ne pouvez pas encore vérifier ce numéro de sécurité, car les clés de chiffrement de ce contact ne correspondent pas à son compte. Envoyez-lui un message, puis réessayez.",
     couldnt_load: "Échec du chargement.",

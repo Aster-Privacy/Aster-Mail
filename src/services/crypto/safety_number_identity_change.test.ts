@@ -531,7 +531,7 @@ describe("verified contact whose identity key is replaced", () => {
     expect(await send("two")).not.toBeNull();
   });
 
-  it("sends again once a key first seen unsigned arrives signed", async () => {
+  it("sends after one confirmation when an unsigned key arrives signed", async () => {
     await publish_address_entry(first_owner, first_keys);
     expect(await send("one")).not.toBeNull();
     await verify_contact();
@@ -546,6 +546,11 @@ describe("verified contact whose identity key is replaced", () => {
     sign_in();
     expect(await read_safety_number_state(CONTACT)).toBe("verified");
     h.vault = sender_vault;
+    await expect_refused("two");
+    await trust_recipient_identity(
+      CONTACT,
+      (await describe_recipient_identity_change(CONTACT)).keys,
+    );
     expect(await send("two")).not.toBeNull();
   });
 

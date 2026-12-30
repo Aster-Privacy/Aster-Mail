@@ -48,6 +48,8 @@ export const es = {
     safety_number_unchecked_send_description:
       "Aster no puede confirmar la clave de cifrado de {{name}} a partir de tu comprobación anterior. Si envías este mensaje sin comparar, {{name}} queda sin verificar y Aster volverá a preguntar la próxima vez.",
     safety_number_send_once: "Enviar este mensaje",
+    safety_number_unbound_remove:
+      "Aster no puede asociar la clave de cifrado actual de {{name}} con su cuenta, así que no puedes verificarla. Para que no se te vuelva a pedir que compares, quita la verificación.",
     safety_number_unbound:
       "Aún no puedes verificar este número de seguridad porque las claves de cifrado de este contacto no coinciden con su cuenta. Envíale un mensaje y vuelve a intentarlo.",
     couldnt_load: "No se pudo cargar.",

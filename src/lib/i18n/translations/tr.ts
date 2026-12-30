@@ -47,6 +47,8 @@ export const tr = {
     safety_number_unchecked_send_description:
       "Aster, önceki kontrolünüze dayanarak {{name}} kişisinin şifreleme anahtarını doğrulayamıyor. Bu iletiyi karşılaştırmadan gönderirseniz {{name}} doğrulanmamış kalır ve Aster bir dahaki sefere tekrar sorar.",
     safety_number_send_once: "Bu iletiyi gönder",
+    safety_number_unbound_remove:
+      "Aster, {{name}} için geçerli şifreleme anahtarını hesabıyla eşleştiremiyor, bu nedenle doğrulayamazsınız. Karşılaştırma istenmesini durdurmak için doğrulamayı kaldırın.",
     safety_number_unbound:
       "Bu kişinin şifreleme anahtarları hesabıyla eşleşmediği için bu güvenlik numarasını henüz doğrulayamazsınız. Kişiye bir mesaj gönderin, ardından yeniden deneyin.",
     couldnt_load: "Yüklenemedi.",

@@ -48,6 +48,8 @@ export const pl = {
     safety_number_unchecked_send_description:
       "Aster nie może potwierdzić klucza szyfrowania użytkownika {{name}} na podstawie wcześniejszego sprawdzenia. Jeśli wyślesz tę wiadomość bez porównania, {{name}} pozostanie niezweryfikowany, a Aster zapyta ponownie następnym razem.",
     safety_number_send_once: "Wyślij tę wiadomość",
+    safety_number_unbound_remove:
+      "Aster nie może powiązać obecnego klucza szyfrowania {{name}} z kontem, więc nie możesz go zweryfikować. Aby nie pojawiała się prośba o porównanie, usuń weryfikację.",
     safety_number_unbound:
       "Nie możesz jeszcze zweryfikować tego numeru bezpieczeństwa, ponieważ klucze szyfrowania tego kontaktu nie pasują do jego konta. Wyślij mu wiadomość, a potem spróbuj ponownie.",
     couldnt_load: "Nie udało się wczytać.",

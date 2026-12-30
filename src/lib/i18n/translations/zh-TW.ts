@@ -45,6 +45,8 @@ export const zh_TW = {
     safety_number_unchecked_send_description:
       "Aster 無法根據你先前的核對確認 {{name}} 的加密金鑰。如果未比對就傳送這封郵件，{{name}} 會維持未驗證狀態，下次 Aster 會再次詢問。",
     safety_number_send_once: "傳送這封郵件",
+    safety_number_unbound_remove:
+      "Aster 無法將 {{name}} 目前的加密金鑰與其帳戶配對，因此你無法驗證。如果不想再收到比較提示，請移除驗證。",
     safety_number_unbound:
       "此聯絡人的加密金鑰與其帳戶不符，因此你暫時無法驗證此安全碼。請先給對方傳送一封郵件，然後重試。",
     couldnt_load: "無法載入。",

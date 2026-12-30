@@ -47,6 +47,8 @@ export const ko = {
     safety_number_unchecked_send_description:
       "Aster가 이전 확인 내용으로는 {{name}}님의 암호화 키를 확인할 수 없습니다. 비교하지 않고 이 메시지를 보내면 {{name}}님은 확인되지 않은 상태로 남고 다음에 다시 묻습니다.",
     safety_number_send_once: "이 메시지 보내기",
+    safety_number_unbound_remove:
+      "{{name}}님의 현재 암호화 키가 계정과 일치하는지 확인할 수 없어 검증할 수 없습니다. 비교 요청을 중단하려면 검증을 삭제하세요.",
     safety_number_unbound:
       "이 연락처의 암호화 키가 계정과 일치하지 않아 아직 이 안전 번호를 확인할 수 없습니다. 메시지를 보낸 후 다시 시도하세요.",
     couldnt_load: "불러오지 못했습니다.",

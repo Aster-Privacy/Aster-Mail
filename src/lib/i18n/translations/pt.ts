@@ -48,6 +48,8 @@ export const pt = {
     safety_number_unchecked_send_description:
       "O Aster não consegue confirmar a chave de encriptação de {{name}} a partir da sua verificação anterior. Se enviar esta mensagem sem comparar, {{name}} continua por verificar e o Aster volta a perguntar da próxima vez.",
     safety_number_send_once: "Enviar esta mensagem",
+    safety_number_unbound_remove:
+      "O Aster não consegue associar a chave de encriptação atual de {{name}} à conta, por isso não a pode verificar. Para deixar de lhe ser pedido que compare, remova a verificação.",
     safety_number_unbound:
       "Ainda não pode verificar este número de segurança porque as chaves de encriptação deste contacto não correspondem à conta. Envie-lhe uma mensagem e tente novamente.",
     couldnt_load: "Não foi possível carregar.",

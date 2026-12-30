@@ -47,6 +47,8 @@ export const ja = {
     safety_number_unchecked_send_description:
       "Aster は、以前の確認内容から {{name}} の暗号化キーを確認できません。比べずにこのメッセージを送信すると、{{name}} は未確認のままになり、次回も確認を求められます。",
     safety_number_send_once: "このメッセージを送信",
+    safety_number_unbound_remove:
+      "{{name}}の現在の暗号化キーをアカウントと照合できないため、確認できません。比較を求められないようにするには、確認を削除してください。",
     safety_number_unbound:
       "この連絡先の暗号化キーがアカウントと一致しないため、この安全番号はまだ確認できません。メッセージを送信してから、もう一度お試しください。",
     couldnt_load: "読み込めませんでした。",

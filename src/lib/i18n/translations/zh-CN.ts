@@ -45,6 +45,8 @@ export const zh_CN = {
     safety_number_unchecked_send_description:
       "Aster 无法根据你之前的核对确认 {{name}} 的加密密钥。如果不比较就发送此邮件，{{name}} 将保持未验证状态，下次 Aster 会再次询问。",
     safety_number_send_once: "发送此邮件",
+    safety_number_unbound_remove:
+      "Aster 无法将 {{name}} 当前的加密密钥与其帐户匹配，因此你无法验证它。如果不想再收到比较提示，请移除验证。",
     safety_number_unbound:
       "此联系人的加密密钥与其帐户不匹配，因此你暂时无法验证此安全码。请先给对方发送一封邮件，然后重试。",
     couldnt_load: "无法加载。",

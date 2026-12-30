@@ -48,9 +48,7 @@ import {
 import {
   KeyPinUnavailableError,
   RecipientPinUnreadableError,
-  RecipientVerificationUnreadableError,
   RecipientKeyUntrustedError,
-  RecipientKeyUncheckedError,
   RecoveryLaneUnavailableError,
   build_ratchet_envelope,
   encrypt_for_ratchet_recipient,
@@ -85,7 +83,11 @@ import {
   unchecked_allowance,
   type PostQuantumGrant,
 } from "./crypto/post_quantum_grant";
-import { read_unchecked_identity } from "./crypto/safety_number_status";
+import {
+  RecipientKeyUncheckedError,
+  RecipientVerificationUnreadableError,
+} from "./crypto/ratchet_types";
+import { read_unchecked_identity } from "./crypto/safety_number_standing";
 import {
   find_unregistered_aster_addresses,
   missing_recipient_key_error,
@@ -346,7 +348,6 @@ export async function check_post_quantum_status(
     untrusted: [],
     unreadable: [],
     identities: {},
-    unchecked: {},
   };
 
   if (!sender_email) return coverage;
@@ -379,8 +380,11 @@ export async function check_post_quantum_status(
 
     const unchecked = await read_unchecked_identity(recipient);
 
-    if (unchecked && coverage.unchecked) {
-      coverage.unchecked[recipient.toLowerCase()] = unchecked;
+    if (unchecked) {
+      coverage.unchecked = {
+        ...coverage.unchecked,
+        [recipient.toLowerCase()]: unchecked,
+      };
     }
 
     try {

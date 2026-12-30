@@ -128,6 +128,7 @@ import {
 } from "@/services/crypto/key_manager_pgp_signing";
 import { generate_ratchet_keys } from "@/services/crypto/ratchet_manager";
 import {
+  clear_safety_number_verification,
   load_safety_number,
   mark_safety_number_verified,
   read_safety_number_state,
@@ -142,6 +143,7 @@ import {
   set_key_check_prompt_handler,
   type KeyCheckAnswer,
 } from "@/services/post_quantum_consent";
+import { check_and_pin_identity } from "@/services/crypto/ratchet_identity_pin";
 import { get_recipient_identity_status } from "@/services/crypto/recipient_identity_check";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { encrypt_for_recipients } from "@/services/send_queue_body_encryption";
@@ -157,6 +159,8 @@ let sender_vault: EncryptedVault;
 let first_owner: OwnerKey;
 let first_keys: Keys;
 let later_keys: Keys;
+let account_keys: Keys;
+let later_owner: OwnerKey;
 let own_owner: OwnerKey;
 
 async function make_owner(): Promise<OwnerKey> {
@@ -207,7 +211,9 @@ beforeAll(async () => {
   } as unknown as EncryptedVault;
   first_keys = (await generate_ratchet_keys())!;
   later_keys = (await generate_ratchet_keys())!;
+  account_keys = (await generate_ratchet_keys())!;
   first_owner = await make_owner();
+  later_owner = await make_owner();
   own_owner = await make_owner();
 }, 30000);
 
@@ -290,8 +296,15 @@ async function verify_contact(): Promise<void> {
   h.vault = sender_vault;
 }
 
-async function publish_unsigned_entry(keys: Keys): Promise<void> {
-  await publish_address_entry(first_owner, keys);
+async function unbind_account(): Promise<void> {
+  await publish(first_owner, account_keys);
+}
+
+async function publish_unsigned_entry(
+  keys: Keys,
+  owner: OwnerKey = first_owner,
+): Promise<void> {
+  await publish_address_entry(owner, keys);
   const { owner_signature: _signature, ...unsigned } =
     h.address_bundle as Record<string, unknown>;
 
@@ -330,7 +343,10 @@ function errors() {
 
 function answer_with(answer: KeyCheckAnswer) {
   const handler = vi.fn(async (): Promise<KeyCheckAnswer> => {
-    if (answer === "compared") await verify_contact();
+    if (answer === "compared") {
+      await publish(first_owner, first_keys);
+      await verify_contact();
+    }
 
     return answer;
   });
@@ -345,6 +361,7 @@ async function verified_without_checked_key(): Promise<void> {
   expect(await send("one")).toBe("sealed");
   await verify_contact();
   h.store.forEach(forget_signature_check);
+  await unbind_account();
 }
 
 describe("verified contact whose saved key was never checked", () => {
@@ -359,7 +376,7 @@ describe("verified contact whose saved key was never checked", () => {
 
   it("warns about a key change when the served key differs", async () => {
     await verified_without_checked_key();
-    await publish_unsigned_entry(later_keys);
+    await publish_unsigned_entry(later_keys, later_owner);
 
     expect(await send("two")).toBe(errors().recipient_key_untrusted);
     expect(await state()).not.toBe("unchecked");
@@ -368,7 +385,7 @@ describe("verified contact whose saved key was never checked", () => {
   it("warns about a key change when the key is swapped after a prompt", async () => {
     await verified_without_checked_key();
     expect(await send("two")).toBe(errors().recipient_key_unchecked);
-    await publish_unsigned_entry(later_keys);
+    await publish_unsigned_entry(later_keys, later_owner);
 
     expect(await send("two")).toBe(errors().recipient_key_untrusted);
   });
@@ -377,8 +394,25 @@ describe("verified contact whose saved key was never checked", () => {
     await publish_unsigned_entry(first_keys);
     await verify_contact();
     h.store.forEach(forget_signature_check);
+    await unbind_account();
+    await check_and_pin_identity(CONTACT, first_keys.identity_public);
 
     expect(await send("one")).toBe(errors().recipient_key_untrusted);
+  });
+
+  it("cannot verify an unbound key and sends after the mark is removed", async () => {
+    await verified_without_checked_key();
+    sign_in();
+    const view = (await load_safety_number(CONTACT))!;
+
+    expect(view.state).toBe("unchecked");
+    expect(await mark_safety_number_verified(view)).toBe("unbound");
+    expect(await read_safety_number_state(CONTACT)).toBe("unchecked");
+    expect(await clear_safety_number_verification(CONTACT)).toBe(true);
+    expect(await read_safety_number_state(CONTACT)).toBe("unverified");
+    h.vault = sender_vault;
+
+    expect(await send("two")).toBe("sealed");
   });
 
   it("stops the send when the saved key cannot be read", async () => {

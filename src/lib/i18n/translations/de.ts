@@ -48,6 +48,8 @@ export const de = {
     safety_number_unchecked_send_description:
       "Aster kann den Verschlüsselungsschlüssel von {{name}} anhand Ihrer früheren Prüfung nicht bestätigen. Wenn Sie diese Nachricht ohne Vergleich senden, bleibt {{name}} nicht verifiziert und Aster fragt beim nächsten Mal erneut.",
     safety_number_send_once: "Diese Nachricht senden",
+    safety_number_unbound_remove:
+      "Aster kann den aktuellen Verschlüsselungsschlüssel von {{name}} nicht dem Konto zuordnen, daher können Sie ihn nicht verifizieren. Entfernen Sie die Verifizierung, um nicht mehr zum Vergleichen aufgefordert zu werden.",
     safety_number_unbound:
       "Sie können diese Sicherheitsnummer noch nicht verifizieren, weil die Verschlüsselungsschlüssel dieses Kontakts nicht zu seinem Konto passen. Senden Sie ihm eine Nachricht und versuchen Sie es dann erneut.",
     couldnt_load: "Laden fehlgeschlagen.",

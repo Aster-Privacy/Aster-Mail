@@ -33,7 +33,7 @@ import {
   type PostQuantumShortfall,
 } from "./send_queue_types";
 import { find_unconfirmed_recipients } from "./unconfirmed_recipient_keys";
-import { read_unchecked_identity } from "./crypto/safety_number_status";
+import { read_unchecked_identity } from "./crypto/safety_number_standing";
 import {
   issue_post_quantum_grant,
   type PostQuantumGrant,

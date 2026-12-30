@@ -1362,6 +1362,7 @@ export interface CommonTranslations {
   safety_number_unchecked_send_title: string;
   safety_number_unchecked_send_description: string;
   safety_number_send_once: string;
+  safety_number_unbound_remove: string;
   safety_number_unbound: string;
   couldnt_load: string;
   try_again_action: string;

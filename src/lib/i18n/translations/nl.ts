@@ -47,6 +47,8 @@ export const nl = {
     safety_number_unchecked_send_description:
       "Aster kan de versleutelingssleutel van {{name}} niet bevestigen op basis van je eerdere controle. Als je dit bericht verstuurt zonder te vergelijken, blijft {{name}} niet geverifieerd en vraagt Aster het de volgende keer opnieuw.",
     safety_number_send_once: "Dit bericht versturen",
+    safety_number_unbound_remove:
+      "Aster kan de huidige versleutelingssleutel van {{name}} niet aan het account koppelen, dus je kunt hem niet verifiëren. Verwijder de verificatie om niet meer te worden gevraagd om te vergelijken.",
     safety_number_unbound:
       "Je kunt dit veiligheidsnummer nog niet verifiëren, omdat de versleutelingssleutels van dit contact niet overeenkomen met zijn account. Stuur een bericht en probeer het daarna opnieuw.",
     couldnt_load: "Laden mislukt.",

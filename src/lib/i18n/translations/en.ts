@@ -48,6 +48,8 @@ export const en: Translations = {
     safety_number_unchecked_send_description:
       "Aster can’t confirm the encryption key for {{name}} from your earlier check. If you send this message without comparing, {{name}} stays unverified and Aster asks again next time.",
     safety_number_send_once: "Send this message",
+    safety_number_unbound_remove:
+      "Aster can’t match {{name}}’s current encryption key to their account, so you can’t verify it. To stop being asked to compare, remove the verification.",
     safety_number_unbound:
       "You can’t verify this safety number yet because this contact’s encryption keys don’t match their account. Send them a message, then try again.",
     couldnt_load: "Couldn't load.",

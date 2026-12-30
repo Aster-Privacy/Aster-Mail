@@ -148,25 +148,28 @@ describe("safety number dialog", () => {
     expect(confirm_button().disabled).toBe(false);
   });
 
-  it("says why comparing again does not verify a changed number", async () => {
-    const loaded = await h.load();
+  it.each(["changed", "unchecked"])(
+    "offers removal when a %s number cannot be verified",
+    async (state) => {
+      h.load.mockResolvedValue({ ...VIEW, state });
+      h.mark.mockResolvedValue("unbound");
+      h.clear.mockResolvedValue(true);
+      await render("Bob");
 
-    h.load.mockResolvedValue({ ...loaded, state: "changed" });
-    h.mark.mockResolvedValue("unbound");
-    await render("Bob");
+      await act(async () => confirm_button().click());
 
-    expect(confirm_button().textContent).toBe("common.safety_number_compare");
+      expect(query("safety_number_unbound")).not.toBeNull();
+      expect(h.clear).not.toHaveBeenCalled();
+      expect(on_close).not.toHaveBeenCalled();
+      expect(confirm_button().textContent).toBe("common.safety_number_clear");
 
-    await act(async () => confirm_button().click());
+      await act(async () => confirm_button().click());
 
-    expect(h.toast).toHaveBeenCalledWith(
-      "common.safety_number_unbound",
-      "error",
-    );
-    expect(h.clear).not.toHaveBeenCalled();
-    expect(on_close).not.toHaveBeenCalled();
-    expect(confirm_button().textContent).toBe("common.safety_number_compare");
-  });
+      expect(h.clear).toHaveBeenCalledWith(EMAIL);
+      expect(h.mark).toHaveBeenCalledTimes(1);
+      expect(on_close).toHaveBeenCalled();
+    },
+  );
 
   it("shows the address next to the display name", async () => {
     await render("Bob");
