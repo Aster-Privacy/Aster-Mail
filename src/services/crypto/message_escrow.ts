@@ -30,6 +30,12 @@ import {
 import { ESCROW_COPY_PREFIX, scoped_storage_name } from "./storage_key_names";
 import { array_to_base64, base64_to_array } from "./base64";
 import {
+  IDENTITY_ESCROW_KEY_PREFIX,
+  identity_escrow_aad,
+  identity_escrow_keys,
+  identity_escrow_row_id,
+} from "./identity_escrow";
+import {
   load_storage_write_key_bytes,
   load_verifying_storage_key_bytes,
 } from "./storage_write_key";
@@ -619,7 +625,9 @@ async function lookup_escrow_row(row_key: string): Promise<EscrowRowLookup> {
       return { state: "unavailable" };
     }
 
-    record_escrow_miss(row_key);
+    if (!row_key.startsWith(IDENTITY_ESCROW_KEY_PREFIX)) {
+      record_escrow_miss(row_key);
+    }
 
     return { state: "absent" };
   }
@@ -641,12 +649,11 @@ async function get_escrow_row(row_key: string): Promise<EscrowEntry | null> {
 async function open_bound_row(
   escrow_key: CryptoKey,
   row: EscrowEntry,
-  dedupe_key: string,
+  additional_data: Uint8Array,
 ): Promise<BoundEscrowPayload | null> {
   try {
     const ciphertext = base64_to_array(row.encrypted_plaintext);
     const nonce = base64_to_array(row.plaintext_nonce);
-    const additional_data = escrow_aad_v3(dedupe_key);
     const opened = await open_escrow(
       escrow_key,
       ciphertext,
@@ -658,6 +665,24 @@ async function open_bound_row(
   } catch {
     return null;
   }
+}
+
+async function open_identity_row(
+  keys: CryptoKey[],
+  row: EscrowEntry,
+  dedupe_key: string,
+): Promise<BoundEscrowPayload | null> {
+  for (const key of keys) {
+    const payload = await open_bound_row(
+      key,
+      row,
+      identity_escrow_aad(dedupe_key),
+    );
+
+    if (payload) return payload;
+  }
+
+  return null;
 }
 
 export class EscrowUnavailableError extends Error {
@@ -674,19 +699,51 @@ type BoundEscrowLookup =
   | { state: "refused" }
   | { state: "opened"; payload: BoundEscrowPayload };
 
-async function lookup_bound_escrow(
-  escrow_key: CryptoKey,
+async function lookup_escrow_row_with_retry(
+  row_key: string,
+): Promise<EscrowRowLookup> {
+  const first = await lookup_escrow_row(row_key);
+
+  return first.state === "unavailable" ? lookup_escrow_row(row_key) : first;
+}
+
+async function lookup_identity_escrow(
   dedupe_key: string,
 ): Promise<BoundEscrowLookup> {
-  const row_key = bound_escrow_key(dedupe_key);
-  const first = await lookup_escrow_row(row_key);
-  const lookup =
-    first.state === "unavailable" ? await lookup_escrow_row(row_key) : first;
+  const keys = await identity_escrow_keys();
+
+  if (keys.length === 0) return { state: "absent" };
+
+  const lookup = await lookup_escrow_row_with_retry(
+    identity_escrow_row_id(dedupe_key),
+  );
 
   if (lookup.state === "absent") return { state: "absent" };
   if (lookup.state === "unavailable") return { state: "unavailable" };
 
-  const payload = await open_bound_row(escrow_key, lookup.row, dedupe_key);
+  const payload = await open_identity_row(keys, lookup.row, dedupe_key);
+
+  return payload ? { state: "opened", payload } : { state: "refused" };
+}
+
+async function lookup_bound_escrow(
+  escrow_key: CryptoKey | null,
+  dedupe_key: string,
+): Promise<BoundEscrowLookup> {
+  if (!escrow_key) return lookup_identity_escrow(dedupe_key);
+
+  const lookup = await lookup_escrow_row_with_retry(
+    bound_escrow_key(dedupe_key),
+  );
+
+  if (lookup.state === "absent") return lookup_identity_escrow(dedupe_key);
+  if (lookup.state === "unavailable") return { state: "unavailable" };
+
+  const payload = await open_bound_row(
+    escrow_key,
+    lookup.row,
+    escrow_aad_v3(dedupe_key),
+  );
 
   return payload ? { state: "opened", payload } : { state: "refused" };
 }
@@ -740,8 +797,6 @@ export async function fetch_verified_from_escrow(
 
   const verifying_key = await get_verifying_escrow_key();
 
-  if (!verifying_key) return null;
-
   const lookup = await lookup_bound_escrow(verifying_key, dedupe_key);
 
   if (lookup.state === "unavailable") throw new EscrowUnavailableError();
@@ -772,9 +827,7 @@ export async function fetch_from_escrow(
   if (!escrow_key) return null;
 
   const verifying_key = await get_verifying_escrow_key();
-  const lookup: BoundEscrowLookup = verifying_key
-    ? await lookup_bound_escrow(verifying_key, dedupe_key)
-    : { state: "absent" };
+  const lookup = await lookup_bound_escrow(verifying_key, dedupe_key);
 
   if (lookup.state === "unavailable") throw new EscrowUnavailableError();
   if (lookup.state === "refused") return null;
@@ -830,12 +883,41 @@ export async function fetch_from_escrow(
   }
 }
 
+async function open_listed_row(
+  entry: EscrowEntry,
+  escrow_key: CryptoKey | null,
+  identity_keys: CryptoKey[],
+): Promise<{ dedupe_key: string; payload: BoundEscrowPayload } | null> {
+  if (escrow_key && entry.message_id.startsWith(BOUND_ESCROW_KEY_PREFIX)) {
+    const dedupe_key = entry.message_id.slice(BOUND_ESCROW_KEY_PREFIX.length);
+    const payload = dedupe_key
+      ? await open_bound_row(escrow_key, entry, escrow_aad_v3(dedupe_key))
+      : null;
+
+    return payload ? { dedupe_key, payload } : null;
+  }
+
+  if (entry.message_id.startsWith(IDENTITY_ESCROW_KEY_PREFIX)) {
+    const dedupe_key = entry.message_id.slice(
+      IDENTITY_ESCROW_KEY_PREFIX.length,
+    );
+    const payload = dedupe_key
+      ? await open_identity_row(identity_keys, entry, dedupe_key)
+      : null;
+
+    return payload ? { dedupe_key, payload } : null;
+  }
+
+  return null;
+}
+
 export async function sync_escrow_to_cache(): Promise<void> {
   const copies = copy_scope();
   const owner_id = get_vault_owner_id();
   const escrow_key = await get_verifying_escrow_key();
+  const identity_keys = await identity_escrow_keys();
 
-  if (!escrow_key) return;
+  if (!escrow_key && identity_keys.length === 0) return;
 
   const response = await api_client.get<EscrowEntry[]>(
     `${API_BASE}/plaintexts`,
@@ -844,15 +926,11 @@ export async function sync_escrow_to_cache(): Promise<void> {
   if (response.error || !response.data) return;
 
   for (const entry of response.data) {
-    if (!entry.message_id.startsWith(BOUND_ESCROW_KEY_PREFIX)) continue;
+    const opened = await open_listed_row(entry, escrow_key, identity_keys);
 
-    const dedupe_key = entry.message_id.slice(BOUND_ESCROW_KEY_PREFIX.length);
+    if (!opened) continue;
+    const { dedupe_key, payload } = opened;
 
-    if (!dedupe_key) continue;
-
-    const payload = await open_bound_row(escrow_key, entry, dedupe_key);
-
-    if (!payload) continue;
     await copies.remember(dedupe_key);
 
     await set_cached_ratchet_plaintext(
