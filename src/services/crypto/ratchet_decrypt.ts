@@ -210,10 +210,6 @@ import {
   owner_claim_standing,
 } from "./opening_owner_claim";
 import {
-  has_escrow_upgrade_miss,
-  note_escrow_upgrade_miss,
-} from "./escrow_upgrade_misses";
-import {
   compute_signed_prekey_id,
   receive_handshake,
   X3DH_VERSION_ACCOUNT_BOUND,
