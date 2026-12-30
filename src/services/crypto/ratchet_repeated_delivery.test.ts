@@ -227,8 +227,9 @@ vi.mock(
     return Object.fromEntries(
       Object.entries(fake).map(([name, fake_fn]) => [
         name,
-        (...args: never[]) =>
+        vi.fn((...args: never[]) =>
           h.real_cache ? real[name](...args) : fake_fn(...args),
+        ),
       ]),
     );
   },
@@ -814,23 +815,23 @@ describe("repeated deliveries of one message", () => {
   ])(
     "keeps deleted recovery text unverified when the envelope returns as %s",
     async (_name, message_id, evicts) => {
-      const { envelopes, receiver_vault } = await mailbox([
+      const { envelopes, receiver_vault, sender_vault } = await mailbox([
         "first note",
         "pay the invoice",
       ]);
-      const changed_body: Reshape = (envelope) => {
-        const entry = envelope.recipients[RECIPIENT];
-        const bytes = Uint8Array.from(atob(entry.ciphertext), (char) =>
-          char.charCodeAt(0),
-        );
-
-        bytes[0] ^= 1;
-        entry.ciphertext = btoa(String.fromCharCode(...bytes));
+      const forged = await forge_lane(
+        envelopes[1],
+        receiver_vault,
+        sender_vault,
+        "pay the invoice",
+      );
+      const unproven_only: Reshape = (envelope) => {
+        forged(envelope);
+        without_ephemeral(envelope);
       };
 
       h.real_cache = true;
-      await view(envelopes[0], receiver_vault, "item-0");
-      await view(envelopes[1], receiver_vault, "item-2", changed_body);
+      await view(envelopes[1], receiver_vault, "item-2", unproven_only);
       expect(clean(["item-2"])).toEqual([]);
 
       await forget_deleted_plaintext(["item-2"]);
@@ -850,7 +851,7 @@ describe("repeated deliveries of one message", () => {
         });
       }
 
-      await view(envelopes[1], receiver_vault, message_id, changed_body);
+      await view(envelopes[1], receiver_vault, message_id, unproven_only);
 
       expect(shown.get(message_id)).toBe("pay the invoice");
       expect(clean([message_id])).toEqual([]);
@@ -1441,23 +1442,27 @@ describe("repeated deliveries of one message", () => {
   });
 
   it("keeps recovery text unverified when its mark is evicted during the escrow lookup", async () => {
-    const { envelopes, receiver_vault } = await mailbox([
+    const { envelopes, receiver_vault, sender_vault } = await mailbox([
       "first note",
       "pay the invoice",
     ]);
-    const changed_body: Reshape = (envelope) => {
-      const entry = envelope.recipients[RECIPIENT];
-      const bytes = Uint8Array.from(atob(entry.ciphertext), (char) =>
-        char.charCodeAt(0),
-      );
-
-      bytes[0] ^= 1;
-      entry.ciphertext = btoa(String.fromCharCode(...bytes));
+    const forged = await forge_lane(
+      envelopes[1],
+      receiver_vault,
+      sender_vault,
+      "pay the invoice",
+    );
+    const unproven_only: Reshape = (envelope) => {
+      forged(envelope);
+      without_ephemeral(envelope);
     };
 
-    await view(envelopes[0], receiver_vault, "item-0");
-    await view(envelopes[1], receiver_vault, "item-1");
     h.cache_on = true;
+    vi.mocked(fetch_verified_from_escrow).mockRejectedValueOnce(
+      Object.assign(new Error("offline"), { name: "EscrowUnavailableError" }),
+    );
+    await view(envelopes[1], receiver_vault, "item-1", unproven_only);
+    vi.mocked(fetch_verified_from_escrow).mockClear();
     vi.mocked(set_cached_ratchet_plaintext).mockClear();
     let release = () => {};
     const held = new Promise<void>((resolve) => {
@@ -1470,7 +1475,7 @@ describe("repeated deliveries of one message", () => {
       return null;
     });
 
-    const opening = view(envelopes[1], receiver_vault, "item-2", changed_body);
+    const opening = view(envelopes[1], receiver_vault, "item-2", unproven_only);
 
     await vi.waitFor(() =>
       expect(fetch_verified_from_escrow).toHaveBeenCalled(),
@@ -1485,33 +1490,33 @@ describe("repeated deliveries of one message", () => {
     ).toEqual([true]);
 
     clear_ratchet_verification_status();
-    await view(envelopes[1], receiver_vault, "item-2", changed_body);
+    await view(envelopes[1], receiver_vault, "item-2", unproven_only);
 
     expect(clean(["item-2"])).toEqual([]);
   });
 
   it("keeps kept recovery text unverified when its mark is evicted before it is settled", async () => {
-    const { envelopes, receiver_vault } = await mailbox([
+    const { envelopes, receiver_vault, sender_vault } = await mailbox([
       "first note",
       "pay the invoice",
     ]);
-    const changed_body: Reshape = (envelope) => {
-      const entry = envelope.recipients[RECIPIENT];
-      const bytes = Uint8Array.from(atob(entry.ciphertext), (char) =>
-        char.charCodeAt(0),
-      );
-
-      bytes[0] ^= 1;
-      entry.ciphertext = btoa(String.fromCharCode(...bytes));
+    const forged = await forge_lane(
+      envelopes[1],
+      receiver_vault,
+      sender_vault,
+      "pay the invoice",
+    );
+    const unproven_only: Reshape = (envelope) => {
+      forged(envelope);
+      without_ephemeral(envelope);
     };
     const unavailable = Object.assign(new Error("offline"), {
       name: "EscrowUnavailableError",
     });
 
     h.cache_on = true;
-    await view(envelopes[0], receiver_vault, "item-0");
     vi.mocked(fetch_verified_from_escrow).mockRejectedValueOnce(unavailable);
-    await view(envelopes[1], receiver_vault, "item-2", changed_body);
+    await view(envelopes[1], receiver_vault, "item-2", unproven_only);
 
     const [key, entry] = [...h.cache.entries()].find(
       ([, kept]) => kept.unauthenticated,
@@ -1532,7 +1537,7 @@ describe("repeated deliveries of one message", () => {
       return null;
     });
 
-    await view(envelopes[1], {} as EncryptedVault, "item-2", changed_body);
+    await view(envelopes[1], {} as EncryptedVault, "item-2", unproven_only);
 
     expect(clean(["item-2"])).toEqual([]);
     expect(

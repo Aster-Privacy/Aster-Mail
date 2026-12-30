@@ -219,7 +219,11 @@ async function is_only_unproven(
     }
   }
 
-  const claim = await owner_claim_standing(candidate.data, peer);
+  const claim = await owner_claim_standing(
+    candidate.data,
+    peer,
+    opening.owner_fingerprint,
+  );
 
   if (claim !== "none" && claim !== "matched") return false;
 
