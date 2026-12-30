@@ -30,13 +30,25 @@ export const tr = {
     safety_number_description:
       "Şifreli e-postalarınızı yalnızca {{name}} kişisinin okuyabildiğinden emin olmak için bu rakamları yüz yüze veya bir arama sırasında {{name}} kişisinin cihazındaki rakamlarla karşılaştırın.",
     safety_number_changed_description:
-      "{{name}} kişisinin hesap anahtarı değişti. E-postalarınız hâlâ şifreli. {{name}} kişisinin anahtarlarının başka kimsede olmadığından emin olmak için güvenlik numaralarını yeniden karşılaştırın.",
+      "{{name}} kişisinin şifreleme anahtarları değişti. E-postalarınız hâlâ şifreli. {{name}} kişisinin anahtarlarının başka kimsede olmadığından emin olmak için güvenlik numaralarını yeniden karşılaştırın.",
     safety_number_unavailable:
       "Güvenlik numarası şu anda kullanılamıyor. Daha sonra yeniden deneyin.",
     safety_number_copy: "Numarayı kopyala",
     safety_number_mark_verified: "Doğrulandı olarak işaretle",
     safety_number_clear: "Doğrulamayı kaldır",
+    safety_number_record_unreadable:
+      "Bu kişi için kayıtlı doğrulama bu cihazda okunamıyor. Kaldırın, ardından güvenlik numarasını yeniden karşılaştırın.",
     safety_number_save_failed: "Doğrulama kaydedilmedi. Yeniden deneyin.",
+    safety_number_check_again: "Tekrar kontrol edin",
+    safety_number_unchecked_description:
+      "Aster, önceki kontrolünüze dayanarak {{name}} kişisinin şifreleme anahtarını doğrulayamıyor. {{name}} kişisinin doğrulanmış kalması için güvenlik numaralarını tekrar karşılaştırın.",
+    safety_number_unchecked_send_title:
+      "Önce güvenlik numaraları karşılaştırılsın mı?",
+    safety_number_unchecked_send_description:
+      "Aster, önceki kontrolünüze dayanarak {{name}} kişisinin şifreleme anahtarını doğrulayamıyor. Bu iletiyi karşılaştırmadan gönderirseniz {{name}} doğrulanmamış kalır ve Aster bir dahaki sefere tekrar sorar.",
+    safety_number_send_once: "Bu iletiyi gönder",
+    safety_number_unbound_remove:
+      "Aster, {{name}} için geçerli şifreleme anahtarını hesabıyla eşleştiremiyor, bu nedenle doğrulayamazsınız. Karşılaştırma istenmesini durdurmak için doğrulamayı kaldırın.",
     safety_number_unbound:
       "Bu kişinin şifreleme anahtarları hesabıyla eşleşmediği için bu güvenlik numarasını henüz doğrulayamazsınız. Kişiye bir mesaj gönderin, ardından yeniden deneyin.",
     couldnt_load: "Yüklenemedi.",
@@ -13285,6 +13297,10 @@ export const tr = {
       "Hesabınızın yayımlanmış şifreleme anahtarı yok. Bu nedenle Gönderilenler'deki bu iletinin kopyası diğer cihazlarınızda açılmayabilir.",
     recipient_lane_key_refused:
       "Bir alıcının yayımladığı şifreleme anahtarı doğrulamayı geçemedi, bu yüzden ileti gönderilmedi. Alıcı Aster'ı açıp yeni anahtarlar yayımlayana kadar yeniden göndermek işe yaramaz. Taslağınız kaydedildi.",
+    recipient_key_unchecked:
+      "Bir alıcının güvenlik numarasının tekrar karşılaştırılması gerektiği için ileti gönderilmedi. Kişiyi açın, güvenlik numarasını seçin ve numaraları karşılaştırın. Taslağınız kaydedildi.",
+    recipient_verification_unreadable:
+      "Bir alıcının kayıtlı güvenlik numarası doğrulaması bu cihazda okunamadığı için ileti gönderilmedi. Kişiyi açın, güvenlik numarasını seçin ve doğrulamayı kaldırın. Taslağınız kaydedildi.",
     recipient_key_unreadable:
       "Bir alıcının kayıtlı şifreleme anahtarı bu cihazda okunamıyor, bu yüzden ileti gönderilmedi. Göndermek için anahtarı bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
     conversation_state_unconfirmed:

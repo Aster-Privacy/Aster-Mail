@@ -32,13 +32,24 @@ export const en: Translations = {
     safety_number_description:
       "To make sure only {{name}} can read your encrypted mail, compare these numbers with the ones on {{name}}’s device, in person or on a call.",
     safety_number_changed_description:
-      "{{name}}’s account key changed. Your mail is still encrypted. To make sure no one else holds {{name}}’s keys, compare safety numbers again.",
+      "{{name}}’s encryption keys changed. Your mail is still encrypted. To make sure no one else holds {{name}}’s keys, compare safety numbers again.",
     safety_number_unavailable:
       "The safety number isn’t available right now. Try again later.",
     safety_number_copy: "Copy number",
     safety_number_mark_verified: "Mark as verified",
     safety_number_clear: "Remove verification",
+    safety_number_record_unreadable:
+      "The saved verification for this contact can’t be read on this device. Remove it, then compare the safety number again.",
     safety_number_save_failed: "The verification wasn’t saved. Try again.",
+    safety_number_check_again: "Check again",
+    safety_number_unchecked_description:
+      "Aster can’t confirm {{name}}’s encryption key from your earlier check. To keep {{name}} marked as verified, compare safety numbers again.",
+    safety_number_unchecked_send_title: "Compare safety numbers first?",
+    safety_number_unchecked_send_description:
+      "Aster can’t confirm the encryption key for {{name}} from your earlier check. If you send this message without comparing, {{name}} stays unverified and Aster asks again next time.",
+    safety_number_send_once: "Send this message",
+    safety_number_unbound_remove:
+      "Aster can’t match {{name}}’s current encryption key to their account, so you can’t verify it. To stop being asked to compare, remove the verification.",
     safety_number_unbound:
       "You can’t verify this safety number yet because this contact’s encryption keys don’t match their account. Send them a message, then try again.",
     couldnt_load: "Couldn't load.",
@@ -13051,6 +13062,10 @@ export const en: Translations = {
       "Your account has no published encryption keys, so the copy of this message in Sent might not open on your other devices.",
     recipient_lane_key_refused:
       "A recipient's published encryption key didn't pass verification, so the message wasn't sent. Sending again won't work until they open Aster and publish new keys. Your draft is saved.",
+    recipient_key_unchecked:
+      "A recipient’s safety number needs to be compared again, so the message wasn’t sent. Open their contact, select Safety number, and then compare the numbers. Your draft is saved.",
+    recipient_verification_unreadable:
+      "The saved safety number verification for a recipient can't be read on this device, so the message wasn't sent. Open their contact, select Safety number, then select Remove verification. Your draft is saved.",
     recipient_key_unreadable:
       "A recipient's saved encryption key can't be read on this device, so the message wasn't sent. To send it, confirm their key with them another way, then choose Trust new key.",
     conversation_state_unconfirmed:

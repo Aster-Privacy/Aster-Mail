@@ -30,12 +30,23 @@ export const zh_TW = {
     safety_number_description:
       "為確保只有 {{name}} 能讀取你的加密郵件，請當面或透過通話，將這些數字與 {{name}} 裝置上顯示的數字進行比對。",
     safety_number_changed_description:
-      "{{name}} 的帳戶金鑰已更改。你的郵件仍然是加密的。為確保沒有其他人持有 {{name}} 的金鑰，請重新比對安全碼。",
+      "{{name}} 的加密金鑰已更改。你的郵件仍然是加密的。為確保沒有其他人持有 {{name}} 的金鑰，請重新比對安全碼。",
     safety_number_unavailable: "安全碼暫時不可用。請稍後再試。",
     safety_number_copy: "複製號碼",
     safety_number_mark_verified: "標示為已驗證",
     safety_number_clear: "移除驗證",
+    safety_number_record_unreadable:
+      "無法在此裝置上讀取此聯絡人已儲存的驗證資訊。請將其移除，然後重新比對安全碼。",
     safety_number_save_failed: "驗證未儲存。請重試。",
+    safety_number_check_again: "請重新核對",
+    safety_number_unchecked_description:
+      "Aster 無法根據你先前的核對確認 {{name}} 的加密金鑰。要讓 {{name}} 維持已驗證狀態，請重新比對安全碼。",
+    safety_number_unchecked_send_title: "要先比對安全碼嗎？",
+    safety_number_unchecked_send_description:
+      "Aster 無法根據你先前的核對確認 {{name}} 的加密金鑰。如果未比對就傳送這封郵件，{{name}} 會維持未驗證狀態，下次 Aster 會再次詢問。",
+    safety_number_send_once: "傳送這封郵件",
+    safety_number_unbound_remove:
+      "Aster 無法將 {{name}} 目前的加密金鑰與其帳戶配對，因此你無法驗證。如果不想再收到比較提示，請移除驗證。",
     safety_number_unbound:
       "此聯絡人的加密金鑰與其帳戶不符，因此你暫時無法驗證此安全碼。請先給對方傳送一封郵件，然後重試。",
     couldnt_load: "無法載入。",
@@ -11950,6 +11961,10 @@ export const zh_TW = {
       "你的帳戶沒有已發布的加密金鑰，因此「已寄出」中此郵件的副本可能無法在你的其他裝置上開啟。",
     recipient_lane_key_refused:
       "某位收件者發布的加密金鑰未通過驗證，因此郵件未傳送。在對方開啟 Aster 並發布新金鑰之前，重新傳送不會成功。你的草稿已儲存。",
+    recipient_key_unchecked:
+      "需要重新比對某位收件人的安全碼，因此郵件未傳送。請開啟該聯絡人，選取安全碼，然後比對號碼。草稿已儲存。",
+    recipient_verification_unreadable:
+      "無法在此裝置上讀取某位收件者已儲存的安全碼驗證資訊，因此郵件未傳送。請開啟其聯絡人資料，選取安全碼，然後移除驗證。草稿已儲存。",
     recipient_key_unreadable:
       "此裝置無法讀取某位收件者的已儲存加密金鑰，因此未傳送郵件。要傳送，請透過其他方式與對方確認金鑰，然後選擇「信任新金鑰」。",
     conversation_state_unconfirmed:

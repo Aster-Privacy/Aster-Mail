@@ -30,14 +30,26 @@ export const fr = {
     safety_number_description:
       "Pour vous assurer que seul {{name}} peut lire vos e-mails chiffrés, comparez ces chiffres avec ceux affichés sur l’appareil de {{name}}, en personne ou lors d’un appel.",
     safety_number_changed_description:
-      "La clé de compte de {{name}} a changé. Vos e-mails restent chiffrés. Pour vous assurer que personne d’autre ne détient les clés de {{name}}, comparez à nouveau les numéros de sécurité.",
+      "Les clés de chiffrement de {{name}} ont changé. Vos e-mails restent chiffrés. Pour vous assurer que personne d’autre ne détient les clés de {{name}}, comparez à nouveau les numéros de sécurité.",
     safety_number_unavailable:
       "Le numéro de sécurité n’est pas disponible pour le moment. Réessayez plus tard.",
     safety_number_copy: "Copier le numéro",
     safety_number_mark_verified: "Marquer comme vérifié",
     safety_number_clear: "Retirer la vérification",
+    safety_number_record_unreadable:
+      "La vérification enregistrée pour ce contact ne peut pas être lue sur cet appareil. Supprimez-la, puis comparez à nouveau le numéro de sécurité.",
     safety_number_save_failed:
       "La vérification n’a pas été enregistrée. Réessayez.",
+    safety_number_check_again: "Vérifier à nouveau",
+    safety_number_unchecked_description:
+      "Aster ne peut pas confirmer la clé de chiffrement de {{name}} à partir de votre vérification précédente. Pour que {{name}} reste vérifié, comparez à nouveau les numéros de sécurité.",
+    safety_number_unchecked_send_title:
+      "Comparer d’abord les numéros de sécurité ?",
+    safety_number_unchecked_send_description:
+      "Aster ne peut pas confirmer la clé de chiffrement de {{name}} à partir de votre vérification précédente. Si vous envoyez ce message sans comparer, {{name}} reste non vérifié et Aster vous redemandera la prochaine fois.",
+    safety_number_send_once: "Envoyer ce message",
+    safety_number_unbound_remove:
+      "Aster ne peut pas associer la clé de chiffrement actuelle de {{name}} à son compte, vous ne pouvez donc pas la vérifier. Pour ne plus être invité à comparer, supprimez la vérification.",
     safety_number_unbound:
       "Vous ne pouvez pas encore vérifier ce numéro de sécurité, car les clés de chiffrement de ce contact ne correspondent pas à son compte. Envoyez-lui un message, puis réessayez.",
     couldnt_load: "Échec du chargement.",
@@ -13620,6 +13632,10 @@ export const fr = {
       "Votre compte n'a pas de clés de chiffrement publiées. La copie de ce message dans Envoyés risque donc de ne pas s'ouvrir sur vos autres appareils.",
     recipient_lane_key_refused:
       "La clé de chiffrement publiée d'un destinataire n'a pas passé la vérification, le message n'a donc pas été envoyé. Le renvoyer ne fonctionnera pas tant qu'il n'aura pas ouvert Aster pour publier de nouvelles clés. Votre brouillon est enregistré.",
+    recipient_key_unchecked:
+      "Le numéro de sécurité d’un destinataire doit être comparé à nouveau. Le message n’a donc pas été envoyé. Ouvrez sa fiche, sélectionnez le numéro de sécurité, puis comparez les numéros. Votre brouillon est enregistré.",
+    recipient_verification_unreadable:
+      "La vérification enregistrée du numéro de sécurité d'un destinataire ne peut pas être lue sur cet appareil. Le message n'a donc pas été envoyé. Ouvrez sa fiche, sélectionnez le numéro de sécurité, puis supprimez la vérification. Votre brouillon est enregistré.",
     recipient_key_unreadable:
       "La clé de chiffrement enregistrée d'un destinataire est illisible sur cet appareil, le message n'a donc pas été envoyé. Pour l'envoyer, confirmez la clé avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
     conversation_state_unconfirmed:

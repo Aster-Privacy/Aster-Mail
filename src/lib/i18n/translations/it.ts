@@ -31,13 +31,25 @@ export const it = {
     safety_number_description:
       "Per assicurarti che solo {{name}} possa leggere la tua posta crittografata, confronta questi numeri con quelli sul dispositivo di {{name}}, di persona o durante una chiamata.",
     safety_number_changed_description:
-      "La chiave dell’account di {{name}} è cambiata. La tua posta è ancora crittografata. Per assicurarti che nessun altro abbia le chiavi di {{name}}, confronta di nuovo i numeri di sicurezza.",
+      "Le chiavi di crittografia di {{name}} sono cambiate. La tua posta è ancora crittografata. Per assicurarti che nessun altro abbia le chiavi di {{name}}, confronta di nuovo i numeri di sicurezza.",
     safety_number_unavailable:
       "Il numero di sicurezza non è disponibile al momento. Riprova più tardi.",
     safety_number_copy: "Copia numero",
     safety_number_mark_verified: "Segna come verificato",
     safety_number_clear: "Rimuovi verifica",
+    safety_number_record_unreadable:
+      "La verifica salvata per questo contatto non può essere letta su questo dispositivo. Rimuovila, poi confronta di nuovo il numero di sicurezza.",
     safety_number_save_failed: "La verifica non è stata salvata. Riprova.",
+    safety_number_check_again: "Controlla di nuovo",
+    safety_number_unchecked_description:
+      "Aster non può confermare la chiave di crittografia di {{name}} in base al controllo precedente. Per mantenere {{name}} come verificato, confronta di nuovo i numeri di sicurezza.",
+    safety_number_unchecked_send_title:
+      "Confrontare prima i numeri di sicurezza?",
+    safety_number_unchecked_send_description:
+      "Aster non può confermare la chiave di crittografia di {{name}} in base al controllo precedente. Se invii questo messaggio senza confrontare, {{name}} resta non verificato e Aster te lo chiederà di nuovo la prossima volta.",
+    safety_number_send_once: "Invia questo messaggio",
+    safety_number_unbound_remove:
+      "Aster non riesce ad associare l’attuale chiave di crittografia di {{name}} al suo account, quindi non puoi verificarla. Per non ricevere più la richiesta di confronto, rimuovi la verifica.",
     safety_number_unbound:
       "Non puoi ancora verificare questo numero di sicurezza perché le chiavi di crittografia di questo contatto non corrispondono al suo account. Inviagli un messaggio, poi riprova.",
     couldnt_load: "Impossibile caricare.",
@@ -13497,6 +13509,10 @@ export const it = {
       "Il tuo account non ha chiavi di crittografia pubblicate, quindi la copia di questo messaggio in Inviati potrebbe non aprirsi sugli altri dispositivi.",
     recipient_lane_key_refused:
       "La chiave di crittografia pubblicata da un destinatario non ha superato la verifica, quindi il messaggio non è stato inviato. Il nuovo invio non funzionerà finché non apre Aster e pubblica nuove chiavi. La bozza è salvata.",
+    recipient_key_unchecked:
+      "Il numero di sicurezza di un destinatario deve essere confrontato di nuovo, quindi il messaggio non è stato inviato. Apri il contatto, seleziona il numero di sicurezza e confronta i numeri. La bozza è salvata.",
+    recipient_verification_unreadable:
+      "La verifica salvata del numero di sicurezza di un destinatario non può essere letta su questo dispositivo, quindi il messaggio non è stato inviato. Apri il contatto, seleziona il numero di sicurezza, poi rimuovi la verifica. La bozza è salvata.",
     recipient_key_unreadable:
       "La chiave di crittografia salvata di un destinatario non può essere letta su questo dispositivo, quindi il messaggio non è stato inviato. Per inviarlo, conferma la chiave con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
     conversation_state_unconfirmed:

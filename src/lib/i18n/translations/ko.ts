@@ -30,14 +30,25 @@ export const ko = {
     safety_number_description:
       "{{name}}님만 암호화된 메일을 읽을 수 있는지 확인하려면 직접 만나거나 통화하면서 이 숫자를 {{name}}님의 기기에 표시된 숫자와 비교하세요.",
     safety_number_changed_description:
-      "{{name}}님의 계정 키가 변경되었습니다. 메일은 계속 암호화됩니다. 다른 사람이 {{name}}님의 키를 갖고 있지 않은지 확인하려면 안전 번호를 다시 비교하세요.",
+      "{{name}}님의 암호화 키가 변경되었습니다. 메일은 계속 암호화됩니다. 다른 사람이 {{name}}님의 키를 갖고 있지 않은지 확인하려면 안전 번호를 다시 비교하세요.",
     safety_number_unavailable:
       "지금은 안전 번호를 사용할 수 없습니다. 나중에 다시 시도하세요.",
     safety_number_copy: "번호 복사",
     safety_number_mark_verified: "확인됨으로 표시",
     safety_number_clear: "확인 해제",
+    safety_number_record_unreadable:
+      "이 연락처의 저장된 확인 정보를 이 기기에서 읽을 수 없습니다. 삭제한 다음 안전 번호를 다시 비교하세요.",
     safety_number_save_failed:
       "확인 상태가 저장되지 않았습니다. 다시 시도하세요.",
+    safety_number_check_again: "다시 확인",
+    safety_number_unchecked_description:
+      "Aster가 이전 확인 내용으로는 {{name}}님의 암호화 키를 확인할 수 없습니다. {{name}}님을 확인됨 상태로 유지하려면 안전 번호를 다시 비교하세요.",
+    safety_number_unchecked_send_title: "먼저 안전 번호를 비교할까요?",
+    safety_number_unchecked_send_description:
+      "Aster가 이전 확인 내용으로는 {{name}}님의 암호화 키를 확인할 수 없습니다. 비교하지 않고 이 메시지를 보내면 {{name}}님은 확인되지 않은 상태로 남고 다음에 다시 묻습니다.",
+    safety_number_send_once: "이 메시지 보내기",
+    safety_number_unbound_remove:
+      "{{name}}님의 현재 암호화 키가 계정과 일치하는지 확인할 수 없어 검증할 수 없습니다. 비교 요청을 중단하려면 검증을 삭제하세요.",
     safety_number_unbound:
       "이 연락처의 암호화 키가 계정과 일치하지 않아 아직 이 안전 번호를 확인할 수 없습니다. 메시지를 보낸 후 다시 시도하세요.",
     couldnt_load: "불러오지 못했습니다.",
@@ -12908,6 +12919,10 @@ export const ko = {
       "계정에 게시된 암호화 키가 없어서 보낸편지함에 있는 이 메시지의 사본이 다른 기기에서 열리지 않을 수 있습니다.",
     recipient_lane_key_refused:
       "수신자가 게시한 암호화 키가 검증을 통과하지 못해 메시지를 보내지 않았습니다. 상대방이 Aster를 열어 새 키를 게시하기 전까지는 다시 보내도 전송되지 않습니다. 임시 저장본은 보관되어 있습니다.",
+    recipient_key_unchecked:
+      "수신자의 안전 번호를 다시 비교해야 해서 메시지를 보내지 않았습니다. 연락처를 열고 안전 번호를 선택한 다음 번호를 비교하세요. 임시 보관함에 저장되었습니다.",
+    recipient_verification_unreadable:
+      "받는 사람의 저장된 안전 번호 확인 정보를 이 기기에서 읽을 수 없어 메시지를 보내지 않았습니다. 연락처를 열고 안전 번호를 선택한 다음 확인을 삭제하세요. 임시보관 메일은 저장되었습니다.",
     recipient_key_unreadable:
       "이 기기에서 수신자의 저장된 암호화 키를 읽을 수 없어 메시지를 보내지 않았습니다. 보내려면 다른 방법으로 상대방에게 키를 확인한 다음 새 키 신뢰를 선택하세요.",
     conversation_state_unconfirmed:
