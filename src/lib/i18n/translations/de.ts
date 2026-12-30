@@ -1241,6 +1241,8 @@ export const de = {
       "Eine Änderung, die Sie offline vorgenommen haben, konnte nicht gespeichert werden.",
     storage_key_saved_chats_pending:
       "Einige gespeicherte Chatdaten konnten nicht auf deinen neuen Schlüssel umgestellt werden, deshalb akzeptiert Aster Mail weiterhin deinen älteren Schlüssel. Aster Mail versucht es weiter.",
+    storage_key_saved_items_pending:
+      "Einige gespeicherte Elemente konnten noch nicht aktualisiert werden, daher bleibt ein älterer Schlüssel in Gebrauch. Es wird täglich erneut versucht.",
     storage_key_update_pending:
       "Aster Mail konnte den Schlüssel, der Ihre gespeicherten Daten schützt, nicht vollständig aktualisieren. Ihre Änderungen werden weiterhin gespeichert, und Aster Mail versucht es im Hintergrund weiter.",
     offline_send_failed:

@@ -1352,6 +1352,8 @@ export const nl = {
       "Een wijziging die je offline hebt gemaakt, kon niet worden opgeslagen.",
     storage_key_saved_chats_pending:
       "Sommige opgeslagen chatgegevens konden niet naar je nieuwe sleutel worden overgezet, dus Aster Mail accepteert je oudere sleutel nog. Aster Mail blijft het proberen.",
+    storage_key_saved_items_pending:
+      "Sommige opgeslagen items konden nog niet worden bijgewerkt, dus blijft een oudere sleutel in gebruik. Er wordt dagelijks opnieuw geprobeerd.",
     storage_key_update_pending:
       "Aster Mail kon het bijwerken van de sleutel die je opgeslagen gegevens beschermt niet voltooien. Je wijzigingen worden nog steeds opgeslagen en Aster Mail blijft het op de achtergrond proberen.",
     offline_send_failed:

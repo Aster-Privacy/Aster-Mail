@@ -1183,6 +1183,8 @@ export const zh_CN = {
     offline_change_failed: "无法保存您在离线时所做的更改。",
     storage_key_saved_chats_pending:
       "部分已保存的聊天数据无法转移到您的新密钥，因此 Aster Mail 仍接受您的旧密钥。Aster Mail 会继续尝试。",
+    storage_key_saved_items_pending:
+      "部分已保存的项目尚无法更新，因此仍在使用旧密钥。系统每天会重试。",
     storage_key_update_pending:
       "Aster Mail 无法完成更新用于保护你已存数据的密钥。你的更改仍会保存，Aster Mail 会在后台继续重试。",
     offline_send_failed: "无法发送您在离线时撰写的邮件。",

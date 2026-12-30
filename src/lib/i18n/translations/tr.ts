@@ -1364,6 +1364,8 @@ export const tr = {
       "Çevrimdışıyken yaptığınız bir değişiklik kaydedilemedi.",
     storage_key_saved_chats_pending:
       "Kayıtlı sohbet verilerinin bir kısmı yeni anahtarınıza taşınamadığı için Aster Mail eski anahtarınızı hâlâ kabul ediyor. Aster Mail denemeye devam eder.",
+    storage_key_saved_items_pending:
+      "Kaydedilen bazı öğeler henüz güncellenemedi, bu nedenle eski bir anahtar kullanılmaya devam ediyor. Her gün yeniden denenir.",
     storage_key_update_pending:
       "Aster Mail, kayıtlı verilerinizi koruyan anahtarı güncellemeyi tamamlayamadı. Değişiklikleriniz kaydedilmeye devam ediyor ve Aster Mail arka planda denemeyi sürdürüyor.",
     offline_send_failed: "Çevrimdışıyken yazdığınız bir e-posta gönderilemedi.",

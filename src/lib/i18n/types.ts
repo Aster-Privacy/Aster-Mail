@@ -2630,6 +2630,7 @@ export interface CommonTranslations {
   offline_change_failed: string;
   storage_key_update_pending: string;
   storage_key_saved_chats_pending: string;
+  storage_key_saved_items_pending: string;
   offline_send_failed: string;
   offline_send_in_drafts: string;
   offline_send_expired_in_drafts: string;
