@@ -26,7 +26,6 @@ import {
   type OwnedEntryKeys,
 } from "./address_entry_owner_binding";
 import { verify_address_entry } from "./address_identity_entry";
-import { base64_to_array, compute_hash } from "./key_manager_core";
 import {
   lookup_identity_pin_record,
   lookup_owner_key_pin,
@@ -118,20 +117,21 @@ export async function is_saved_owner_address_key(
     const pinned = await lookup_identity_pin_record(address);
 
     if (!pinned || pinned === "unreadable") return false;
-    if (pinned.rotated || pinned.address_rooted) return false;
+    if (pinned.rotated || pinned.address_rooted || pinned.verified) {
+      return false;
+    }
 
     const owner = await lookup_owner_key_pin(address);
 
     if (!owner || owner === "unreadable") return false;
     if (owner.conflict || owner.late) return false;
 
-    const fingerprint = await compute_hash(base64_to_array(identity_key));
     const saved = await read_recipient_pins(address);
 
     if (saved.health !== "settled" || saved.flagged || saved.change) {
       return false;
     }
-    if (saved.retired?.includes(fingerprint)) return false;
+    if (saved.retired?.length) return false;
 
     const signed = await signed_address_key(address, username);
 

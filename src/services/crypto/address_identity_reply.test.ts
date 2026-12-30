@@ -137,6 +137,7 @@ import {
   clear_sender_identity_authentication_cache,
 } from "@/services/crypto/sender_identity_authentication";
 import {
+  trust_recipient_keys,
   lookup_identity_pin_record,
   lookup_owner_key_pin,
   read_recipient_pins,
@@ -427,5 +428,26 @@ describe("a reply from an address that also has its own key", () => {
     expect(await continuity()).toBe("changed");
     expect(await status()).not.toBe("verified");
     await expect_account_pin();
+  });
+
+  it("keeps the warning once the saved key has ever changed", async () => {
+    await serve_entry(ALIAS_EMAIL, alias_vault);
+
+    const next = await make_vault(owner);
+
+    await as_party(peer_store, () =>
+      trust_recipient_keys(
+        ALIAS_EMAIL,
+        next.ratchet_identity_public!,
+        owner.public_key,
+        null,
+        false,
+        true,
+      ),
+    );
+    clear_sender_identity_authentication_cache();
+
+    expect(await continuity()).toBe("changed");
+    expect(await status()).not.toBe("verified");
   });
 });
