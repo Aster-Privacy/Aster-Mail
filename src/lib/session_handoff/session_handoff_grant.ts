@@ -20,6 +20,7 @@
 //
 import {
   is_handoff_grant_id,
+  is_csrf_token,
   is_handoff_user_id,
 } from "./session_handoff_protocol";
 
@@ -54,6 +55,7 @@ export interface HandoffGrant {
   expires_at: number;
   state: HandoffGrantState;
   access_token?: string;
+  csrf_token?: string;
 }
 
 export type HandoffGrantStatus =
@@ -123,6 +125,7 @@ function parse_grant(raw: string | null): HandoffGrant | null {
 
     if (is_grant_access_token(value.access_token)) {
       grant.access_token = value.access_token;
+      if (is_csrf_token(value.csrf_token)) grant.csrf_token = value.csrf_token;
     }
 
     return grant;
@@ -251,6 +254,7 @@ export function attach_grant_token(
   user_id: string,
   access_token: string,
   now: number,
+  csrf_token: string | null = null,
 ): boolean {
   if (!is_handoff_grant_id(grant_id)) return false;
   if (!is_grant_access_token(access_token)) return false;
@@ -263,7 +267,11 @@ export function attach_grant_token(
   try {
     storage.set(
       HANDOFF_GRANT_KEY_PREFIX + grant_id,
-      JSON.stringify({ ...grant, access_token }),
+      JSON.stringify({
+        ...grant,
+        access_token,
+        csrf_token: is_csrf_token(csrf_token) ? csrf_token : undefined,
+      }),
     );
 
     return true;
@@ -274,6 +282,7 @@ export function attach_grant_token(
 
 export interface ConsumedGrant {
   access_token: string | null;
+  csrf_token?: string;
 }
 
 export function take_grant(
@@ -298,7 +307,13 @@ export function take_grant(
 
   if (status.state !== "approved" || status.user_id !== user_id) return null;
 
-  return { access_token: grant?.access_token ?? null };
+  const consumed: ConsumedGrant = {
+    access_token: grant?.access_token ?? null,
+  };
+
+  if (grant?.csrf_token) consumed.csrf_token = grant.csrf_token;
+
+  return consumed;
 }
 
 export function consume_grant(

@@ -1398,6 +1398,8 @@ export const fr = {
       "Une modification que vous avez faite hors ligne n’a pas pu être enregistrée.",
     storage_key_saved_chats_pending:
       "Certaines données de discussion enregistrées n'ont pas pu être transférées vers votre nouvelle clé. Aster Mail accepte donc toujours votre ancienne clé. Aster Mail continue d'essayer.",
+    storage_key_saved_items_pending:
+      "Certains éléments enregistrés n'ont pas encore pu être mis à jour, une ancienne clé reste donc utilisée. Une nouvelle tentative a lieu chaque jour.",
     storage_key_update_pending:
       "Aster Mail n'a pas pu terminer la mise à jour de la clé qui protège vos données enregistrées. Vos modifications sont toujours enregistrées, et Aster Mail continue d'essayer en arrière-plan.",
     offline_send_failed:
@@ -1665,6 +1667,7 @@ export const fr = {
       "Vos modifications n'ont pas été enregistrées. Vérifiez votre connexion et réessayez. La version précédente est toujours là.",
     block: "Bloquer",
     state_province: "État / Province",
+    message_end_to_end_encrypted: "Ce message est chiffré de bout en bout.",
     files_end_to_end_encrypted: "Ces fichiers sont chiffrés de bout en bout.",
     duplicate_send_blocked:
       "Ce message vient de partir. Vérifiez votre dossier Envoyés avant de le renvoyer.",
@@ -11347,9 +11350,6 @@ export const fr = {
       "La clé de chiffrement enregistrée de cet expéditeur est illisible sur cet appareil, ce message ne peut donc pas être vérifié. Pour vérifier de nouveau ses messages, confirmez la clé avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
     repeated_delivery:
       "Ce message est arrivé plus d'une fois. Si vous n'attendiez pas de seconde copie, confirmez-le avec l'expéditeur par un autre moyen.",
-    sender_identity_first_contact_title: "Premier contact",
-    sender_identity_first_contact:
-      "Vous n'avez pas encore comparé les numéros de sécurité avec cet expéditeur. Pour confirmer qui a envoyé ce message, comparez les numéros de sécurité avec cette personne.",
     sender_identity_unverified:
       "Impossible de vérifier que ce message provient de cet expéditeur. Si vous ne l'attendiez pas, confirmez-le auprès de cette personne par un autre moyen.",
     sender_identity_mismatch:

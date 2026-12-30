@@ -1413,6 +1413,8 @@ export const ja = {
     offline_change_failed: "オフライン中に行った変更を保存できませんでした。",
     storage_key_saved_chats_pending:
       "保存されたチャットデータの一部を新しい鍵に移行できなかったため、Aster Mail は以前の鍵も引き続き受け付けます。Aster Mail は移行を再試行し続けます。",
+    storage_key_saved_items_pending:
+      "保存済みの一部の項目をまだ更新できないため、古い鍵が引き続き使用されています。毎日再試行します。",
     storage_key_update_pending:
       "Aster Mail は保存済みデータを保護するキーの更新を完了できませんでした。変更は引き続き保存され、Aster Mail はバックグラウンドで再試行を続けます。",
     offline_send_failed: "オフライン中に作成したメールを送信できませんでした。",
@@ -1666,6 +1668,7 @@ export const ja = {
       "変更が保存されませんでした。接続を確認して、もう一度お試しください。以前の状態はそのまま残っています。",
     block: "ブロック",
     state_province: "都道府県",
+    message_end_to_end_encrypted: "このメッセージはエンドツーエンドで暗号化されています。",
     files_end_to_end_encrypted:
       "これらのファイルはエンドツーエンドで暗号化されています。",
     files_protected_in_transit:
@@ -10996,9 +10999,6 @@ export const ja = {
       "このデバイスでこの送信者の保存済み暗号鍵を読み取れないため、このメッセージを検証できません。再び検証できるようにするには、別の方法で相手に鍵を確認してから、「新しい鍵を信頼」を選択してください。",
     repeated_delivery:
       "このメッセージは複数回届きました。2 通目に心当たりがない場合は、別の方法で差出人に確認してください。",
-    sender_identity_first_contact_title: "初めての連絡",
-    sender_identity_first_contact:
-      "この送信者とはまだ安全番号を比べていません。このメッセージを誰が送信したかを確認するには、相手と安全番号を比べてください。",
     sender_identity_unverified:
       "このメッセージがこの送信者から送られたことを検証できません。心当たりがない場合は、別の方法で相手に確認してください。",
     sender_identity_mismatch:

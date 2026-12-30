@@ -1241,6 +1241,8 @@ export const de = {
       "Eine Änderung, die Sie offline vorgenommen haben, konnte nicht gespeichert werden.",
     storage_key_saved_chats_pending:
       "Einige gespeicherte Chatdaten konnten nicht auf deinen neuen Schlüssel umgestellt werden, deshalb akzeptiert Aster Mail weiterhin deinen älteren Schlüssel. Aster Mail versucht es weiter.",
+    storage_key_saved_items_pending:
+      "Einige gespeicherte Elemente konnten noch nicht aktualisiert werden, daher bleibt ein älterer Schlüssel in Gebrauch. Es wird täglich erneut versucht.",
     storage_key_update_pending:
       "Aster Mail konnte den Schlüssel, der Ihre gespeicherten Daten schützt, nicht vollständig aktualisieren. Ihre Änderungen werden weiterhin gespeichert, und Aster Mail versucht es im Hintergrund weiter.",
     offline_send_failed:
@@ -1532,6 +1534,7 @@ export const de = {
       "Während der Übertragung verschlüsselt und verschlüsselt gespeichert.",
     encrypted_in_transit_from_aster:
       "Diese Nachricht stammt von Aster, daher kannte Aster beim Senden ihren Inhalt. Sie ist bei der Übertragung geschützt, aber nicht Ende-zu-Ende-verschlüsselt.",
+    message_end_to_end_encrypted: "Diese Nachricht ist Ende-zu-Ende-verschlüsselt.",
     files_end_to_end_encrypted:
       "Diese Dateien sind Ende-zu-Ende-verschlüsselt.",
     files_protected_in_transit:
@@ -11359,9 +11362,6 @@ export const de = {
       "Der gespeicherte Verschlüsselungsschlüssel dieses Absenders kann auf diesem Gerät nicht gelesen werden, daher lässt sich diese Nachricht nicht verifizieren. Bestätigen Sie den Schlüssel auf anderem Weg mit dieser Person und wählen Sie dann „Neuem Schlüssel vertrauen“.",
     repeated_delivery:
       "Diese Nachricht ist mehr als einmal eingegangen. Wenn Sie keine zweite Kopie erwartet haben, lassen Sie sie sich vom Absender auf anderem Weg bestätigen.",
-    sender_identity_first_contact_title: "Erstkontakt",
-    sender_identity_first_contact:
-      "Sie haben die Sicherheitsnummern mit diesem Absender noch nicht verglichen. Um zu bestätigen, wer diese Nachricht gesendet hat, vergleichen Sie die Sicherheitsnummern mit dieser Person.",
     sender_identity_unverified:
       "Es lässt sich nicht verifizieren, dass diese Nachricht von diesem Absender stammt. Wenn Sie sie nicht erwartet haben, bestätigen Sie sie auf anderem Weg mit dieser Person.",
     sender_identity_mismatch:

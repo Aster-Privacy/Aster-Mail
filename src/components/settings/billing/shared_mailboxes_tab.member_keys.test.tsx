@@ -288,6 +288,8 @@ vi.mock("@/contexts/auth/session_passphrase", () => ({
 }));
 
 const { SharedMailboxesTab } = await import("./shared_mailboxes_tab");
+const { register_key_publish_prompt } =
+  await import("@/services/crypto/key_publish_step_up");
 const {
   add_shared_mailbox_grant,
   revoke_shared_mailbox_grant,
@@ -853,5 +855,58 @@ describe("rotating a mailbox", () => {
     await settled();
 
     expect(renewed_for()).toEqual([OWNER_ID]);
+  });
+});
+
+describe("confirming the password before a mailbox change", () => {
+  let asked: string[] = [];
+  let unregister: (() => void) | null = null;
+
+  beforeEach(() => {
+    asked = [];
+    unregister = register_key_publish_prompt(async (purpose, submit) => {
+      asked.push(purpose);
+      await submit({ password_hash: "owner-proof" });
+    });
+  });
+
+  afterEach(() => unregister?.());
+
+  it("asks once and sends the renewal again with the proof", async () => {
+    listed.mailboxes = [await listed_mailbox(["owner"])];
+    vi.mocked(rotate_shared_mailbox).mockResolvedValueOnce({
+      server_code: "STEP_UP_REQUIRED",
+      error: "confirm",
+    });
+    await open_mailbox();
+
+    await press_rotate();
+    await vi.waitFor(() =>
+      expect(rotate_shared_mailbox).toHaveBeenCalledTimes(2),
+    );
+
+    const [first, second] = vi.mocked(rotate_shared_mailbox).mock.calls;
+
+    expect(first![1].owner_proof).toBeUndefined();
+    expect(second![1].owner_proof).toEqual({ password_hash: "owner-proof" });
+    expect(asked).toEqual(["protection_change"]);
+  });
+
+  it("asks once when a member is removed and the login is renewed", async () => {
+    listed.mailboxes = [await listed_mailbox(["owner", "alice"])];
+    drop_grant_on_revoke();
+    vi.mocked(rotate_shared_mailbox).mockResolvedValueOnce({
+      server_code: "STEP_UP_REQUIRED",
+      error: "confirm",
+    });
+    await open_mailbox();
+
+    await press_access(ALICE);
+    await vi.waitFor(() =>
+      expect(rotate_shared_mailbox).toHaveBeenCalledTimes(2),
+    );
+
+    expect(revoke_shared_mailbox_grant).toHaveBeenCalledTimes(1);
+    expect(asked).toEqual(["protection_change"]);
   });
 });

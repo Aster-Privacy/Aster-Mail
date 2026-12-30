@@ -1183,6 +1183,8 @@ export const zh_CN = {
     offline_change_failed: "无法保存您在离线时所做的更改。",
     storage_key_saved_chats_pending:
       "部分已保存的聊天数据无法转移到您的新密钥，因此 Aster Mail 仍接受您的旧密钥。Aster Mail 会继续尝试。",
+    storage_key_saved_items_pending:
+      "部分已保存的项目尚无法更新，因此仍在使用旧密钥。系统每天会重试。",
     storage_key_update_pending:
       "Aster Mail 无法完成更新用于保护你已存数据的密钥。你的更改仍会保存，Aster Mail 会在后台继续重试。",
     offline_send_failed: "无法发送您在离线时撰写的邮件。",
@@ -1489,6 +1491,7 @@ export const zh_CN = {
     save_failed: "您的更改未能保存。请检查网络连接后重试。之前的版本仍然保留。",
     block: "屏蔽",
     state_province: "省/州",
+    message_end_to_end_encrypted: "这封邮件已端到端加密。",
     files_end_to_end_encrypted: "这些文件已端到端加密。",
     files_protected_in_transit: "这些文件在传输过程中受到保护和加密。",
     file_unverified_desc:
@@ -9886,9 +9889,6 @@ export const zh_CN = {
       "此设备无法读取此发件人的已保存加密密钥，因此无法验证此邮件。要重新验证对方的邮件，请通过其他方式与对方确认密钥，然后选择“信任新密钥”。",
     repeated_delivery:
       "这封邮件已送达多次。如果你没有预料到会收到第二份，请通过其他方式向发件人确认。",
-    sender_identity_first_contact_title: "首次联系",
-    sender_identity_first_contact:
-      "你尚未与该发件人比对安全码。要确认这封邮件是谁发送的，请与对方比对安全码。",
     sender_identity_unverified:
       "无法验证此邮件是否来自该发件人。如果你没有预料到这封邮件，请通过其他方式与对方确认。",
     sender_identity_mismatch:

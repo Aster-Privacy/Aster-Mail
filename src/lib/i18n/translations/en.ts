@@ -1398,6 +1398,7 @@ export const en: Translations = {
       "Only you can read your contacts. Aster cannot see this data.",
     wkd_encrypted_description:
       "Encrypted with the recipient's published public key.",
+    message_end_to_end_encrypted: "This message is end-to-end encrypted.",
     files_end_to_end_encrypted: "These files are end-to-end encrypted.",
     files_protected_in_transit:
       "These files were protected and encrypted in transit.",
@@ -1433,6 +1434,8 @@ export const en: Translations = {
     offline_change_failed: "A change you made while offline couldn't be saved.",
     storage_key_saved_chats_pending:
       "Some saved chat data couldn't be moved to your new key, so Aster Mail still accepts your older key. Aster Mail keeps trying.",
+    storage_key_saved_items_pending:
+      "Some saved items couldn't be updated yet, so an older key stays in use. Aster tries again daily.",
     storage_key_update_pending:
       "Aster Mail couldn't finish updating the key that protects your saved data. Your changes still save, and Aster Mail keeps trying in the background.",
     offline_send_failed: "An email you wrote while offline couldn't be sent.",
@@ -10871,9 +10874,6 @@ export const en: Translations = {
       "The saved encryption key for this sender can't be read on this device, so this message can't be verified. To verify their messages again, confirm their key with them another way, then choose Trust new key.",
     repeated_delivery:
       "This message arrived more than once. If you did not expect a second copy, confirm it with the sender another way.",
-    sender_identity_first_contact_title: "First contact",
-    sender_identity_first_contact:
-      "You haven't compared safety numbers with this sender yet. To confirm who sent this message, compare safety numbers with them.",
     sender_identity_unverified:
       "This message can't be verified as coming from this sender. If you did not expect it, confirm it with them another way.",
     sender_identity_mismatch:

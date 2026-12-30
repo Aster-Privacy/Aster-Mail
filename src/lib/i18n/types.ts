@@ -2606,6 +2606,7 @@ export interface CommonTranslations {
   encrypted_to_you_unconfirmed_sender: string;
   only_you_can_read_contacts: string;
   wkd_encrypted_description: string;
+  message_end_to_end_encrypted: string;
   files_end_to_end_encrypted: string;
   files_protected_in_transit: string;
   file_unverified_desc: string;
@@ -2629,6 +2630,7 @@ export interface CommonTranslations {
   offline_change_failed: string;
   storage_key_update_pending: string;
   storage_key_saved_chats_pending: string;
+  storage_key_saved_items_pending: string;
   offline_send_failed: string;
   offline_send_in_drafts: string;
   offline_send_expired_in_drafts: string;
@@ -9933,8 +9935,6 @@ export interface MailTranslations {
   recipient_identity_downgraded: string;
   sender_identity_unreadable: string;
   repeated_delivery: string;
-  sender_identity_first_contact_title: string;
-  sender_identity_first_contact: string;
   sender_identity_unverified: string;
   sender_identity_mismatch: string;
   recipient_identity_changed: string;

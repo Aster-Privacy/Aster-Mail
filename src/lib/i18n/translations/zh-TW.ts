@@ -1182,6 +1182,8 @@ export const zh_TW = {
     offline_change_failed: "無法儲存您在離線時所做的更改。",
     storage_key_saved_chats_pending:
       "部分已儲存的聊天資料無法轉移到您的新金鑰，因此 Aster Mail 仍接受您的舊金鑰。Aster Mail 會繼續嘗試。",
+    storage_key_saved_items_pending:
+      "部分已儲存的項目尚無法更新，因此仍在使用舊金鑰。系統每天會重試。",
     storage_key_update_pending:
       "Aster Mail 無法完成更新用於保護你已存資料的金鑰。你的更改仍會儲存，Aster Mail 會在後台繼續重試。",
     offline_send_failed: "無法傳送您在離線時撰寫的郵件。",
@@ -1488,6 +1490,7 @@ export const zh_TW = {
     save_failed: "您的更改未能儲存。請檢查網路連線後重試。之前的版本仍然保留。",
     block: "封鎖",
     state_province: "省/州",
+    message_end_to_end_encrypted: "這封郵件已端對端加密。",
     files_end_to_end_encrypted: "這些檔案已端對端加密。",
     files_protected_in_transit: "這些檔案在傳輸過程中受到保護和加密。",
     file_unverified_desc: "Aster 無法確認此檔案自匯入後未被更改。",
@@ -9911,9 +9914,6 @@ export const zh_TW = {
       "此裝置無法讀取此寄件者的已儲存加密金鑰，因此無法驗證此郵件。要重新驗證對方的郵件，請透過其他方式與對方確認金鑰，然後選擇「信任新金鑰」。",
     repeated_delivery:
       "這封郵件已送達多次。如果你沒有預料到會收到第二份，請透過其他方式向寄件者確認。",
-    sender_identity_first_contact_title: "首次聯絡",
-    sender_identity_first_contact:
-      "你尚未與該寄件者比對安全碼。要確認這封郵件是誰傳送的，請與對方比對安全碼。",
     sender_identity_unverified:
       "無法驗證此郵件是否來自該寄件者。如果你沒有預料到這封郵件，請透過其他方式與對方確認。",
     sender_identity_mismatch:

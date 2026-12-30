@@ -1352,6 +1352,8 @@ export const nl = {
       "Een wijziging die je offline hebt gemaakt, kon niet worden opgeslagen.",
     storage_key_saved_chats_pending:
       "Sommige opgeslagen chatgegevens konden niet naar je nieuwe sleutel worden overgezet, dus Aster Mail accepteert je oudere sleutel nog. Aster Mail blijft het proberen.",
+    storage_key_saved_items_pending:
+      "Sommige opgeslagen items konden nog niet worden bijgewerkt, dus blijft een oudere sleutel in gebruik. Er wordt dagelijks opnieuw geprobeerd.",
     storage_key_update_pending:
       "Aster Mail kon het bijwerken van de sleutel die je opgeslagen gegevens beschermt niet voltooien. Je wijzigingen worden nog steeds opgeslagen en Aster Mail blijft het op de achtergrond proberen.",
     offline_send_failed:
@@ -1627,6 +1629,7 @@ export const nl = {
       "Versleuteld tijdens verzending en opgeslagen als versleuteld.",
     encrypted_in_transit_from_aster:
       "Dit bericht komt van Aster, dus Aster kende de inhoud bij het verzenden. Het is beschermd tijdens verzending, maar niet end-to-end versleuteld.",
+    message_end_to_end_encrypted: "Dit bericht is end-to-end versleuteld.",
     files_end_to_end_encrypted: "Deze bestanden zijn end-to-end versleuteld.",
     files_protected_in_transit:
       "Deze bestanden waren beveiligd en versleuteld tijdens het transport.",
@@ -11209,9 +11212,6 @@ export const nl = {
       "De opgeslagen versleutelingssleutel van deze afzender kan op dit apparaat niet worden gelezen, dus dit bericht kan niet worden geverifieerd. Bevestig de sleutel op een andere manier bij deze persoon en kies daarna Nieuwe sleutel vertrouwen.",
     repeated_delivery:
       "Dit bericht is meer dan één keer aangekomen. Als je geen tweede exemplaar verwachtte, vraag de afzender dan op een andere manier om bevestiging.",
-    sender_identity_first_contact_title: "Eerste contact",
-    sender_identity_first_contact:
-      "Je hebt de veiligheidsnummers nog niet met deze afzender vergeleken. Vergelijk de veiligheidsnummers met deze persoon om te bevestigen wie dit bericht heeft gestuurd.",
     sender_identity_unverified:
       "Er kan niet worden geverifieerd dat dit bericht van deze afzender komt. Als je het niet verwachtte, bevestig het dan op een andere manier met deze persoon.",
     sender_identity_mismatch:

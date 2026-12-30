@@ -1151,6 +1151,7 @@ const common_id_additional = {
     "Hanya Anda yang dapat membaca kontak Anda. Aster tidak dapat melihat data ini.",
   wkd_encrypted_description:
     "Dienkripsi dengan kunci publik penerima yang dipublikasikan.",
+  message_end_to_end_encrypted: "Pesan ini dienkripsi ujung ke ujung.",
   files_end_to_end_encrypted: "File ini dienkripsi ujung ke ujung.",
   files_protected_in_transit:
     "File ini dilindungi dan dienkripsi selama transit.",
@@ -1187,6 +1188,8 @@ const common_id_additional = {
     "Perubahan yang Anda buat saat offline tidak dapat disimpan.",
   storage_key_saved_chats_pending:
     "Sebagian data chat tersimpan tidak dapat dipindahkan ke kunci baru Anda, sehingga Aster Mail masih menerima kunci lama Anda. Aster Mail terus mencoba.",
+  storage_key_saved_items_pending:
+    "Beberapa item tersimpan belum dapat diperbarui, sehingga kunci lama masih digunakan. Percobaan diulang setiap hari.",
   storage_key_update_pending:
     "Aster Mail tidak dapat menyelesaikan pembaruan kunci yang melindungi data tersimpan Anda. Perubahan Anda tetap tersimpan, dan Aster Mail akan terus mencoba di latar belakang.",
   offline_send_failed:
@@ -11295,9 +11298,6 @@ export const id: Translations = {
       "Pesan ke {{email}} tidak lagi memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
     repeated_delivery:
       "Pesan ini tiba lebih dari satu kali. Jika Anda tidak mengharapkan salinan kedua, konfirmasikan dengan pengirim melalui cara lain.",
-    sender_identity_first_contact_title: "Kontak pertama",
-    sender_identity_first_contact:
-      "Anda belum membandingkan nomor keamanan dengan pengirim ini. Untuk memastikan siapa yang mengirim pesan ini, bandingkan nomor keamanan dengan mereka.",
     sender_identity_unverified:
       "Pesan ini tidak dapat diverifikasi berasal dari pengirim ini. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
     sender_identity_mismatch:

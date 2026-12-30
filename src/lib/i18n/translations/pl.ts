@@ -1389,6 +1389,8 @@ export const pl = {
       "Nie udało się zapisać zmiany wprowadzonej w trybie offline.",
     storage_key_saved_chats_pending:
       "Nie udało się przenieść części zapisanych danych czatu na nowy klucz, dlatego Aster Mail nadal akceptuje starszy klucz. Aster Mail ponawia próby.",
+    storage_key_saved_items_pending:
+      "Niektórych zapisanych elementów nie udało się jeszcze zaktualizować, więc starszy klucz pozostaje w użyciu. Kolejne próby są podejmowane codziennie.",
     storage_key_update_pending:
       "Aster Mail nie mógł dokończyć aktualizacji klucza, który chroni zapisane dane. Zmiany nadal są zapisywane, a Aster Mail ponawia próby w tle.",
     offline_send_failed:
@@ -1661,6 +1663,7 @@ export const pl = {
       "Zmiany nie zostały zapisane. Sprawdź połączenie i spróbuj ponownie. Wcześniejsza wersja jest nadal dostępna.",
     block: "Zablokuj",
     state_province: "Województwo / Region",
+    message_end_to_end_encrypted: "Ta wiadomość jest szyfrowana end-to-end.",
     files_end_to_end_encrypted: "Te pliki są szyfrowane end-to-end.",
     files_protected_in_transit:
       "Te pliki były chronione i szyfrowane podczas przesyłania.",
@@ -11435,9 +11438,6 @@ export const pl = {
       "Zapisanego klucza szyfrowania tego nadawcy nie można odczytać na tym urządzeniu, więc tej wiadomości nie można zweryfikować. Aby ponownie weryfikować wiadomości od tej osoby, potwierdź z nią klucz w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
     repeated_delivery:
       "Ta wiadomość dotarła więcej niż raz. Jeśli nie spodziewasz się drugiej kopii, potwierdź ją u nadawcy w inny sposób.",
-    sender_identity_first_contact_title: "Pierwszy kontakt",
-    sender_identity_first_contact:
-      "Numery bezpieczeństwa z tym nadawcą nie zostały jeszcze porównane. Aby potwierdzić, kto wysłał tę wiadomość, porównaj z tą osobą numery bezpieczeństwa.",
     sender_identity_unverified:
       "Nie można zweryfikować, że ta wiadomość pochodzi od tego nadawcy. Jeśli się jej nie spodziewałeś, potwierdź ją z tą osobą w inny sposób.",
     sender_identity_mismatch:

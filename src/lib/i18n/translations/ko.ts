@@ -1404,6 +1404,8 @@ export const ko = {
       "오프라인 상태에서 변경한 내용을 저장하지 못했습니다.",
     storage_key_saved_chats_pending:
       "저장된 일부 채팅 데이터를 새 키로 옮길 수 없어 Aster Mail에서 이전 키를 계속 허용합니다. Aster Mail은 계속 시도합니다.",
+    storage_key_saved_items_pending:
+      "저장된 일부 항목을 아직 업데이트할 수 없어 이전 키가 계속 사용됩니다. 매일 다시 시도합니다.",
     storage_key_update_pending:
       "Aster Mail에서 저장된 데이터를 보호하는 키의 업데이트를 완료하지 못했습니다. 변경 사항은 계속 저장되며, Aster Mail은 백그라운드에서 계속 재시도합니다.",
     offline_send_failed: "오프라인 상태에서 작성한 이메일을 보내지 못했습니다.",
@@ -1658,6 +1660,7 @@ export const ko = {
       "변경 사항이 저장되지 않았습니다. 연결을 확인하고 다시 시도하세요. 이전 버전은 그대로 있습니다.",
     block: "차단",
     state_province: "시/도",
+    message_end_to_end_encrypted: "이 메시지는 종단간 암호화되어 있습니다.",
     files_end_to_end_encrypted: "이 파일은 종단간 암호화되어 있습니다.",
     files_protected_in_transit:
       "이 파일은 전송 중에 보호되고 암호화되었습니다.",
@@ -10746,9 +10749,6 @@ export const ko = {
       "이 기기에서 이 발신자의 저장된 암호화 키를 읽을 수 없어 이 메시지를 확인할 수 없습니다. 메시지를 다시 확인하려면 다른 방법으로 상대방에게 키를 확인한 다음 새 키 신뢰를 선택하세요.",
     repeated_delivery:
       "이 메시지가 두 번 이상 도착했습니다. 두 번째 사본을 예상하지 못했다면 다른 방법으로 발신자에게 확인하세요.",
-    sender_identity_first_contact_title: "첫 연락",
-    sender_identity_first_contact:
-      "아직 이 발신자와 안전 번호를 비교하지 않았습니다. 이 메시지를 보낸 사람을 확인하려면 상대방과 안전 번호를 비교하세요.",
     sender_identity_unverified:
       "이 메시지가 이 발신자에게서 왔는지 확인할 수 없습니다. 예상하지 못한 메시지라면 다른 방법으로 상대방에게 확인하세요.",
     sender_identity_mismatch:

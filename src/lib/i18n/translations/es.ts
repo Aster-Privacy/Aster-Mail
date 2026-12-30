@@ -1391,6 +1391,8 @@ export const es = {
       "No se pudo guardar un cambio que hiciste sin conexión.",
     storage_key_saved_chats_pending:
       "Algunos datos de chat guardados no se pudieron pasar a tu nueva clave, por lo que Aster Mail sigue aceptando tu clave anterior. Aster Mail lo sigue intentando.",
+    storage_key_saved_items_pending:
+      "Todavía no se pudieron actualizar algunos elementos guardados, por lo que una clave anterior sigue en uso. Se volverá a intentar cada día.",
     storage_key_update_pending:
       "Aster Mail no pudo terminar de actualizar la clave que protege tus datos guardados. Tus cambios se siguen guardando y Aster Mail sigue intentándolo en segundo plano.",
     offline_send_failed:
@@ -1655,6 +1657,7 @@ export const es = {
       "Tus cambios no se guardaron. Revisa tu conexión e inténtalo de nuevo. La versión anterior sigue ahí.",
     block: "Bloquear",
     state_province: "Estado / Provincia",
+    message_end_to_end_encrypted: "Este mensaje está cifrado de extremo a extremo.",
     files_end_to_end_encrypted:
       "Estos archivos están cifrados de extremo a extremo.",
     duplicate_send_blocked:
@@ -11249,9 +11252,6 @@ export const es = {
       "La clave de cifrado guardada de este remitente no se puede leer en este dispositivo, así que este mensaje no se puede verificar. Para volver a verificar sus mensajes, confirma la clave con esa persona por otro medio y elige Confiar en la nueva clave.",
     repeated_delivery:
       "Este mensaje llegó más de una vez. Si no esperabas una segunda copia, confírmalo con el remitente por otro medio.",
-    sender_identity_first_contact_title: "Primer contacto",
-    sender_identity_first_contact:
-      "Aún no has comparado los números de seguridad con este remitente. Para confirmar quién envió este mensaje, compara los números de seguridad con esa persona.",
     sender_identity_unverified:
       "No se puede verificar que este mensaje proceda de este remitente. Si no lo esperabas, confírmalo con esa persona por otro medio.",
     sender_identity_mismatch:
