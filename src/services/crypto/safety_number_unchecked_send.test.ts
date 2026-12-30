@@ -159,7 +159,6 @@ let sender_vault: EncryptedVault;
 let first_owner: OwnerKey;
 let first_keys: Keys;
 let later_keys: Keys;
-let account_keys: Keys;
 let later_owner: OwnerKey;
 let own_owner: OwnerKey;
 
@@ -211,7 +210,6 @@ beforeAll(async () => {
   } as unknown as EncryptedVault;
   first_keys = (await generate_ratchet_keys())!;
   later_keys = (await generate_ratchet_keys())!;
-  account_keys = (await generate_ratchet_keys())!;
   first_owner = await make_owner();
   later_owner = await make_owner();
   own_owner = await make_owner();
@@ -296,19 +294,17 @@ async function verify_contact(): Promise<void> {
   h.vault = sender_vault;
 }
 
-async function unbind_account(): Promise<void> {
-  await publish(first_owner, account_keys);
-}
-
 async function publish_unsigned_entry(
   keys: Keys,
   owner: OwnerKey = first_owner,
-): Promise<void> {
-  await publish_address_entry(owner, keys);
+): Promise<string> {
+  const identity = await publish_address_entry(owner, keys);
   const { owner_signature: _signature, ...unsigned } =
     h.address_bundle as Record<string, unknown>;
 
   h.address_bundle = unsigned;
+
+  return identity;
 }
 
 function forget_signature_check(value: unknown): void {
@@ -344,7 +340,7 @@ function errors() {
 function answer_with(answer: KeyCheckAnswer) {
   const handler = vi.fn(async (): Promise<KeyCheckAnswer> => {
     if (answer === "compared") {
-      await publish(first_owner, first_keys);
+      await publish_address_entry(first_owner, first_keys);
       await verify_contact();
     }
 
@@ -357,11 +353,11 @@ function answer_with(answer: KeyCheckAnswer) {
 }
 
 async function verified_without_checked_key(): Promise<void> {
-  await publish_unsigned_entry(first_keys);
+  await publish_address_entry(first_owner, first_keys);
   expect(await send("one")).toBe("sealed");
   await verify_contact();
   h.store.forEach(forget_signature_check);
-  await unbind_account();
+  await publish_unsigned_entry(first_keys);
 }
 
 describe("verified contact whose saved key was never checked", () => {
@@ -391,11 +387,11 @@ describe("verified contact whose saved key was never checked", () => {
   });
 
   it("needs a comparison when no key is saved", async () => {
-    await publish_unsigned_entry(first_keys);
+    const identity = await publish_unsigned_entry(first_keys);
+
     await verify_contact();
     h.store.forEach(forget_signature_check);
-    await unbind_account();
-    await check_and_pin_identity(CONTACT, first_keys.identity_public);
+    await check_and_pin_identity(CONTACT, identity);
 
     expect(await send("one")).toBe(errors().recipient_key_untrusted);
   });
