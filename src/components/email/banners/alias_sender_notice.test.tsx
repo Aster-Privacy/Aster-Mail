@@ -41,7 +41,8 @@ const probe = vi.hoisted(() => ({
 
 vi.mock("@/hooks/use_sidebar_aliases", () => ({
   find_message_alias: () => probe.alias,
-  is_own_ghost_address: () => probe.own_ghost,
+  get_cached_ghost_aliases: () =>
+    probe.own_ghost ? [{ full_address: GHOST }] : [],
   patch_cached_alias: (_id: string, change: object) => {
     probe.alias = { ...(probe.alias as object), ...change };
     probe.listeners.forEach((listener) => listener());

@@ -31,7 +31,7 @@ import { use_preferences } from "@/contexts/preferences_context";
 import { emit_alias_patched, emit_aliases_changed } from "@/hooks/mail_events";
 import {
   find_message_alias,
-  is_own_ghost_address,
+  get_cached_ghost_aliases,
   patch_cached_alias,
   subscribe_aliases,
 } from "@/hooks/use_sidebar_aliases";
@@ -39,7 +39,7 @@ import { find_unexpected_sender } from "@/lib/alias_sender_match";
 import { use_i18n } from "@/lib/i18n/context";
 import { saved_contact_name } from "@/lib/sender_trust_store";
 import { is_system_email } from "@/lib/utils";
-import { is_ghost_address } from "@/stores/ghost_alias_store";
+import { is_ghost_address, is_ghost_email } from "@/stores/ghost_alias_store";
 import { is_alias_watched } from "@/utils/watched_aliases";
 import {
   MAX_ALIAS_WEBSITES,
@@ -60,6 +60,18 @@ interface AliasSenderNoticeProps {
   auth_warning_shown?: boolean;
   is_unsolicited?: boolean;
   className?: string;
+}
+
+function is_own_ghost_address(address: string): boolean {
+  const wanted = address.trim().toLowerCase();
+
+  return (
+    !!wanted &&
+    (is_ghost_email(wanted) ||
+      (get_cached_ghost_aliases() ?? []).some(
+        (ghost) => ghost.full_address.trim().toLowerCase() === wanted,
+      ))
+  );
 }
 
 function received_ghost_address(
