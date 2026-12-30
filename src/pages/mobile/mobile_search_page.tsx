@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { enter_search_view } from "@/services/sent_moves";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { InboxEmail } from "@/types/email";
 
@@ -93,6 +94,7 @@ function MobileSearchPage() {
   );
   const scope_label_key = search_placeholder_label_key(search_view);
   const { t } = use_i18n();
+  useEffect(() => enter_search_view(), []);
   const reduce_motion = use_should_reduce_motion();
   const search = use_search();
   const { preferences } = use_preferences();

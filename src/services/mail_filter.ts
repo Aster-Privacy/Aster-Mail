@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { is_moved_out_of_sent } from "@/services/sent_moves";
 import type { MailItem } from "./api/mail";
 import type { MailItemMetadata } from "@/types/email";
 
@@ -108,7 +109,11 @@ function matches_folder(
         !metadata.is_spam
       );
     case "sent":
-      return item.item_type === "sent" && !metadata.is_trashed;
+      return (
+        item.item_type === "sent" &&
+        !metadata.is_trashed &&
+        !is_moved_out_of_sent(item)
+      );
     case "drafts":
       return item.item_type === "draft" && !metadata.is_trashed;
     case "scheduled":
@@ -229,7 +234,7 @@ export function compute_stats_from_metadata(
       }
     }
 
-    if (item.item_type === "sent") {
+    if (item.item_type === "sent" && !is_moved_out_of_sent(item)) {
       stats.sent++;
     }
 

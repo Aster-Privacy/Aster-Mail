@@ -225,6 +225,7 @@ export function EmailDetailBody({
                     style={{ verticalAlign: "-0.15em" }}
                   >
                     <EncryptionInfoDropdown
+                      message={header_email}
                       e2e_verified={!!header_email.e2e_verified}
                       sender_bound={!!header_email.e2e_sender_bound}
                       details_sealed={!!header_email.e2e_details_sealed}

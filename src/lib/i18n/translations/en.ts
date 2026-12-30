@@ -895,9 +895,12 @@ export const en: Translations = {
     post: "Post",
     link_copied: "Link copied to clipboard",
     invite_sent: "Invite sent",
+    sent_copy_missing: "Email sent, but a copy couldn't be saved to your Sent folder.",
     email_sent: "Email sent.",
     undo_send_already_sent: "Undo failed. Already sent.",
     undo_send_failed: "Undo failed. Try again.",
+    draft_saved_as_copy:
+      "This draft changed somewhere else, so your text was saved as a new draft.",
     draft_held_for_account:
       "This draft belongs to another account. Switch back to that account to save it.",
     undo_send_other_account:
@@ -1134,6 +1137,11 @@ export const en: Translations = {
       "This attachment can't be opened because its encryption key isn't available on this device.",
     attachment_content_mismatch:
       "This attachment doesn't match the message it came with, so it wasn't opened.",
+    attach_public_key: "Attach public key",
+    no_public_key_for_address: "No public key for this address",
+    public_key_not_attached:
+      "Your public key isn't available for this address, so it wasn't attached",
+    scheduled_no_public_key: "Scheduled emails don't include your public key",
     scheduled_no_attachments:
       "Scheduled emails can't include attachments yet. Send now, or remove the files to schedule it.",
     scheduled_connected_account:
@@ -1390,6 +1398,7 @@ export const en: Translations = {
       "Only you can read your contacts. Aster cannot see this data.",
     wkd_encrypted_description:
       "Encrypted with the recipient's published public key.",
+    message_end_to_end_encrypted: "This message is end-to-end encrypted.",
     files_end_to_end_encrypted: "These files are end-to-end encrypted.",
     files_protected_in_transit:
       "These files were protected and encrypted in transit.",
@@ -6784,6 +6793,8 @@ export const en: Translations = {
     require_encryption_title: "Require encryption",
     require_encryption_description:
       "Prevent sending unencrypted to recipients with known keys",
+    attach_public_key_title: "Attach public key to every email",
+    attach_public_key_description: "Adds your public PGP key as an .asc file when you have a key for the sending address. Scheduled emails don't include it.",
     obscure_subject_title: "Hide subject on encrypted mail",
     obscure_subject_description:
       "Replace the visible subject with three dots when a message is encrypted, and carry the real subject inside the encrypted part",
@@ -9301,10 +9312,21 @@ export const en: Translations = {
     below_quoted_description: "Signature appears after the quoted message",
     above_quoted_text: "Above quoted text",
     above_quoted_description: "Signature appears before the quoted message",
+    signature_other_addresses: "All other addresses",
+    signature_used_for_other: "Used for all other addresses",
+    signature_used_by: "Used by {{addresses}}",
+    signature_used_by_name: "Used by {{name}}",
+    signature_not_used: "Not used automatically",
+    signature_default_help: "To change this, turn it on for another signature",
+    signature_primary_address: "Primary address",
+    signature_address_off: "Turned off",
+    signature_moves_from: "Moves here from {{name}} when you save",
+    signature_duplicate: "Duplicate",
+    signature_copy_name: "{{name}} (copy)",
+    signature_stays_in_list: "Its signature stays in your list.",
+    signatures_stay_with_addresses: "Signatures stay with the same email addresses.",
+    address_change_effect_alias_body_keeps_signatures: "Any rules, forwarding, and reverse aliases you set up for this alias are removed. Mail sent to the address keeps arriving, now as your primary address.",
     signature_alias: "Apply to",
-    signature_alias_default: "All aliases (default)",
-    signature_alias_in_use:
-      "Another signature already uses this alias. Choose a different alias.",
     signature_placement_inherit: "Use global setting",
     signature_alias_conflict_error:
       "Another signature already uses this alias. Choose a different alias.",
@@ -10850,9 +10872,6 @@ export const en: Translations = {
       "The saved encryption key for this sender can't be read on this device, so this message can't be verified. To verify their messages again, confirm their key with them another way, then choose Trust new key.",
     repeated_delivery:
       "This message arrived more than once. If you did not expect a second copy, confirm it with the sender another way.",
-    sender_identity_first_contact_title: "First contact",
-    sender_identity_first_contact:
-      "You haven't compared safety numbers with this sender yet. To confirm who sent this message, compare safety numbers with them.",
     sender_identity_unverified:
       "This message can't be verified as coming from this sender. If you did not expect it, confirm it with them another way.",
     sender_identity_mismatch:
@@ -11072,6 +11091,7 @@ export const en: Translations = {
     forwarded_via: "via {{ address }}",
     forwarded_by_label: "Forwarded by",
     new_reaction: "New reaction",
+    removing_returns_to_sent: "Removing it from the folder returns it to Sent.",
     move_to_folder: "Move to folder",
     apply_label: "Apply label",
     select: "Select",
@@ -14725,6 +14745,7 @@ export const en: Translations = {
       "rotate encryption key, key rotation, new key, regenerate key",
     feature_recovery_codes_encryption: "regenerate codes, backup codes",
     storage_format_title: "ipfs, decentralized",
+    attach_public_key_title: "attach public key, share my key, pgp key file, asc",
     obscure_subject_title:
       "obscure subject, protected headers, encrypted subject, hide subject",
     trusted_devices: "trusted devices, remembered devices, device list",

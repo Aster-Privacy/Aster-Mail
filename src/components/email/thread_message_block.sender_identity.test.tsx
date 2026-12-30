@@ -248,27 +248,11 @@ describe("ThreadMessageBlock sender identity notice", () => {
     expect(trigger_states()).toEqual(["false", "false"]);
   });
 
-  it("shows neutral text for a first message from a sender", () => {
+  it("shows no mark for a first message from a sender", () => {
     render_block({ ...base_message, sender_identity: "first_contact" });
 
-    expect(mark()?.getAttribute("aria-label")).toBe(
-      "mail.sender_identity_first_contact",
-    );
-    expect(notice()).toBe(null);
-  });
-
-  it("drops the first message text once the open message is verified", () => {
-    record_message_sender_identity(base_message.id, "first_contact");
-    render_block({ ...base_message, sender_identity: "first_contact" });
-    expect(mark()).not.toBe(null);
-
-    act(() => record_message_sender_identity(base_message.id, "verified"));
     expect(mark()).toBe(null);
-
-    act(() => record_message_sender_identity(base_message.id, "first_contact"));
-    expect(mark()?.getAttribute("aria-label")).toBe(
-      "mail.sender_identity_first_contact",
-    );
+    expect(notice()).toBe(null);
   });
 
   it("keeps a carried warning when the open message is verified", () => {

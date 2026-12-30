@@ -39,6 +39,8 @@ import {
   is_cached_plaintext_foreign,
   set_cached_ratchet_plaintext,
   type PlaintextBinding,
+  get_cached_ratchet_sender_key,
+  read_cached_opening,
 } from "./ratchet_plaintext_cache";
 import {
   mark_downgraded_plaintext,
@@ -301,6 +303,8 @@ interface BoundEscrowPayload {
   unconfirmed_sender: boolean;
   downgraded: boolean;
   account_unbound: boolean;
+  sender_identity_key?: string;
+  opening_gap?: boolean;
   sent_at?: number;
   server_sent_at?: number;
 }
@@ -316,6 +320,8 @@ export interface EscrowedPlaintext {
 }
 
 export interface EscrowOpening {
+  sender_identity_key?: string;
+  opening_gap?: boolean;
   account_unbound?: boolean;
   account_bound?: boolean;
   sent_at?: number;
@@ -351,6 +357,10 @@ function encode_bound_payload(
     ...(opening.account_bound === true ? { b: 1 } : {}),
     ...(sent_at !== undefined ? { t: sent_at } : {}),
     ...(server_sent_at !== undefined ? { r: server_sent_at } : {}),
+    ...(opening.sender_identity_key ? { k: opening.sender_identity_key } : {}),
+    ...(opening.opening_gap !== undefined
+      ? { g: opening.opening_gap ? 1 : 0 }
+      : {}),
   });
 
   return new TextEncoder().encode(`${header}\n${plaintext}`);
@@ -372,6 +382,8 @@ function decode_bound_payload(bytes: ArrayBuffer): BoundEscrowPayload | null {
       b?: unknown;
       t?: unknown;
       r?: unknown;
+      k?: unknown;
+      g?: unknown;
     };
 
     if (typeof header.s !== "string" || typeof header.c !== "string") {
@@ -385,6 +397,12 @@ function decode_bound_payload(bytes: ArrayBuffer): BoundEscrowPayload | null {
       unconfirmed_sender: header.u === 1 || header.m === 1,
       downgraded: header.m === 1,
       account_unbound: header.a === 1 || header.b !== 1,
+      ...(typeof header.k === "string"
+        ? { sender_identity_key: header.k }
+        : {}),
+      ...(header.g === 0 || header.g === 1
+        ? { opening_gap: header.g === 1 }
+        : {}),
       sent_at: escrow_sent_at(header.t),
       server_sent_at:
         escrow_sent_at(header.t) !== undefined
@@ -515,6 +533,9 @@ export async function upload_to_escrow(
 
   if (!escrow_key) return false;
 
+  const saved_key = await get_cached_ratchet_sender_key(dedupe_key, binding);
+  const saved = await read_cached_opening(dedupe_key, binding);
+
   const verifying_key = await get_verifying_escrow_key();
 
   if (!copies.current()) return false;
@@ -527,7 +548,13 @@ export async function upload_to_escrow(
           plaintext,
           unconfirmed_sender,
           downgraded,
-          opening,
+          {
+            ...(saved_key ? { sender_identity_key: saved_key } : {}),
+            ...(saved?.opening_gap !== undefined
+              ? { opening_gap: saved.opening_gap }
+              : {}),
+            ...opening,
+          },
         ),
         escrow_aad_v3(dedupe_key),
       )
@@ -676,10 +703,11 @@ async function adopt_bound_payload(
     false,
     binding,
     bound.unconfirmed_sender,
-    undefined,
+    bound.sender_identity_key,
     {
       downgraded: bound.downgraded,
       account_unbound: bound.account_unbound,
+      opening_gap: bound.opening_gap,
       sent_at: bound.sent_at,
       server_sent_at: bound.server_sent_at,
     },
@@ -823,10 +851,11 @@ export async function sync_escrow_to_cache(): Promise<void> {
         owner_id,
       },
       payload.unconfirmed_sender,
-      undefined,
+      payload.sender_identity_key,
       {
         downgraded: payload.downgraded,
         account_unbound: payload.account_unbound,
+        opening_gap: payload.opening_gap,
         sent_at: payload.sent_at,
         server_sent_at: payload.server_sent_at,
       },

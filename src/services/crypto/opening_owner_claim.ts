@@ -41,7 +41,9 @@ type OwnerClaimStanding =
 function claims_owner(
   data: RatchetRecipientData | null,
 ): data is RatchetRecipientData {
-  return !!data?.ephemeral_key && (data.x3dh_v ?? 0) >= X3DH_VERSION_ACCOUNT_BOUND;
+  return (
+    !!data?.ephemeral_key && (data.x3dh_v ?? 0) >= X3DH_VERSION_ACCOUNT_BOUND
+  );
 }
 
 export async function owner_claim_standing(

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { set_active_mail_view } from "@/services/sent_moves";
 import type { InboxEmail, EmailListState } from "@/types/email";
 import type { FormatOptions } from "@/utils/date_format";
 import type {
@@ -296,6 +297,10 @@ export function use_email_list(
   } = use_auth();
   const { preferences } = use_preferences();
   const { is_online } = use_online_status();
+
+  useEffect(() => {
+    if (enabled) set_active_mail_view(current_view);
+  }, [current_view, enabled]);
   const list_key =
     read_filter === "all" ? current_view : `${current_view}#${read_filter}`;
   const is_read_param =

@@ -789,9 +789,12 @@ export const pt = {
     post: "Publicar",
     link_copied: "Ligação copiada para a área de transferência",
     invite_sent: "Convite enviado",
+    sent_copy_missing: "E-mail enviado, mas não foi possível guardar uma cópia na pasta Enviados.",
     email_sent: "E-mail enviado.",
     undo_send_already_sent: "Não foi possível desfazer. Já enviado.",
     undo_send_failed: "Não foi possível desfazer. Tente novamente.",
+    draft_saved_as_copy:
+      "Este rascunho foi alterado noutro local, pelo que o seu texto foi guardado como um novo rascunho.",
     draft_held_for_account:
       "Este rascunho pertence a outra conta. Volte a essa conta para o guardar.",
     undo_send_other_account:
@@ -993,6 +996,11 @@ export const pt = {
       "Não é possível abrir este anexo porque a respetiva chave de encriptação não está disponível neste dispositivo.",
     attachment_content_mismatch:
       "Este anexo não corresponde à mensagem com que chegou, pelo que não foi aberto.",
+    attach_public_key: "Anexar chave pública",
+    no_public_key_for_address: "Não existe uma chave pública para este endereço",
+    public_key_not_attached:
+      "A sua chave pública não está disponível para este endereço, pelo que não foi anexada",
+    scheduled_no_public_key: "Os e-mails agendados não incluem a sua chave pública",
     scheduled_no_attachments:
       "Os e-mails agendados ainda não podem incluir anexos. Envie agora ou remova os ficheiros para agendar.",
     scheduled_connected_account:
@@ -1521,6 +1529,7 @@ export const pt = {
       "As suas alterações não foram guardadas. Verifique a ligação e tente novamente. A versão anterior continua disponível.",
     block: "Bloquear",
     state_province: "Estado / Província",
+    message_end_to_end_encrypted: "Esta mensagem está encriptada de ponta a ponta.",
     files_end_to_end_encrypted:
       "Estes ficheiros estão encriptados de ponta a ponta.",
     duplicate_send_blocked:
@@ -7618,10 +7627,21 @@ export const pt = {
     below_quoted_description: "A assinatura aparece após a mensagem citada",
     above_quoted_text: "Acima do texto citado",
     above_quoted_description: "A assinatura aparece antes da mensagem citada",
+    signature_other_addresses: "Todos os outros endereços",
+    signature_used_for_other: "Utilizada em todos os outros endereços",
+    signature_used_by: "Utilizada por {{addresses}}",
+    signature_used_by_name: "Utilizada por {{name}}",
+    signature_not_used: "Não é utilizada automaticamente",
+    signature_default_help: "Para alterar isto, ative esta opção noutra assinatura",
+    signature_primary_address: "Endereço principal",
+    signature_address_off: "Desativado",
+    signature_moves_from: "Passa de {{name}} para aqui quando guardar",
+    signature_duplicate: "Duplicar",
+    signature_copy_name: "{{name}} (cópia)",
+    signature_stays_in_list: "A assinatura deste endereço continua na sua lista.",
+    signatures_stay_with_addresses: "As assinaturas continuam nos mesmos endereços de email.",
+    address_change_effect_alias_body_keeps_signatures: "As regras, os reencaminhamentos e os aliases inversos que configurou para este alias são removidos. O correio enviado para esse endereço continua a chegar, agora como o seu endereço principal.",
     signature_alias: "Aplicar a",
-    signature_alias_default: "Todos os aliases (predefinição)",
-    signature_alias_in_use:
-      "Outra assinatura já utiliza este alias. Escolha outro alias.",
     signature_placement_inherit: "Usar definição global",
     signature_alias_conflict_error:
       "Outra assinatura já utiliza este alias. Escolha outro alias.",
@@ -10751,6 +10771,8 @@ export const pt = {
     send_read_receipts_description:
       "Permite que os remetentes saibam quando abre as mensagens deles.",
     alias_captcha_required: "Para criar um alias, conclua o captcha.",
+    attach_public_key_title: "Anexar a chave pública a todos os e-mails",
+    attach_public_key_description: "Adiciona a sua chave pública PGP como ficheiro .asc quando tem uma chave para o endereço de envio. Os e-mails agendados não a incluem.",
     obscure_subject_title: "Ocultar o assunto em e-mails encriptados",
     obscure_subject_description:
       "Substitui o assunto visível por três pontos quando a mensagem é encriptada e leva o assunto real dentro da parte encriptada",
@@ -11306,9 +11328,6 @@ export const pt = {
       "A chave de encriptação guardada deste remetente não pode ser lida neste dispositivo, por isso esta mensagem não pode ser verificada. Para voltar a verificar as mensagens dessa pessoa, confirme a chave com ela por outro meio e escolha Confiar na nova chave.",
     repeated_delivery:
       "Esta mensagem chegou mais de uma vez. Se não esperava uma segunda cópia, confirme com o remetente de outra forma.",
-    sender_identity_first_contact_title: "Primeiro contacto",
-    sender_identity_first_contact:
-      "Ainda não comparou os números de segurança com este remetente. Para confirmar quem enviou esta mensagem, compare os números de segurança com essa pessoa.",
     sender_identity_unverified:
       "Não é possível verificar que esta mensagem veio deste remetente. Se não estava à espera dela, confirme-a com essa pessoa por outro meio.",
     sender_identity_mismatch:
@@ -11492,6 +11511,7 @@ export const pt = {
     show_plain_text: "Mostrar como texto simples",
     show_original: "Mostrar original",
     share: "Partilhar",
+    removing_returns_to_sent: "Se a remover da pasta, a mensagem volta para Enviados.",
     move_to_folder: "Mover para pasta",
     apply_label: "Aplicar etiqueta",
     select: "Selecionar",
@@ -15312,6 +15332,7 @@ export const pt = {
     feature_recovery_codes_encryption:
       "códigos de recuperação, gerar novos códigos, códigos de cópia de segurança",
     storage_format_title: "formato de armazenamento, IPFS, descentralizado",
+    attach_public_key_title: "anexar chave pública, partilhar a minha chave, ficheiro de chave pgp, asc",
     obscure_subject_title:
       "ocultar assunto, assunto encriptado, cabeçalhos protegidos, esconder assunto",
     trusted_devices:

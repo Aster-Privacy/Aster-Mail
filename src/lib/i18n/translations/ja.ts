@@ -935,9 +935,12 @@ export const ja = {
     post: "投稿",
     link_copied: "リンクをクリップボードにコピーしました",
     invite_sent: "招待を送信しました",
+    sent_copy_missing: "メールは送信されましたが、送信済みフォルダにコピーを保存できませんでした。",
     email_sent: "メールを送信しました。",
     undo_send_already_sent: "元に戻せませんでした。送信済みです。",
     undo_send_failed: "元に戻せませんでした。もう一度お試しください。",
+    draft_saved_as_copy:
+      "この下書きは別の場所で変更されたため、入力した内容は新しい下書きとして保存されました。",
     draft_held_for_account:
       "この下書きは別のアカウントのものです。保存するには、そのアカウントに切り替えてください。",
     undo_send_other_account:
@@ -1147,6 +1150,11 @@ export const ja = {
       "この添付ファイルは、暗号化キーがこのデバイスで利用できないため開けません。",
     attachment_content_mismatch:
       "この添付ファイルは一緒に届いたメッセージと一致しないため、開かれませんでした。",
+    attach_public_key: "公開鍵を添付",
+    no_public_key_for_address: "このアドレスの公開鍵がありません",
+    public_key_not_attached:
+      "このアドレスでは公開鍵を利用できないため、添付されませんでした",
+    scheduled_no_public_key: "送信予約したメールには公開鍵は含まれません",
     scheduled_no_attachments:
       "予約送信のメールにはまだ添付ファイルを含められません。今すぐ送信するか、ファイルを削除して予約してください。",
     scheduled_connected_account:
@@ -1658,6 +1666,7 @@ export const ja = {
       "変更が保存されませんでした。接続を確認して、もう一度お試しください。以前の状態はそのまま残っています。",
     block: "ブロック",
     state_province: "都道府県",
+    message_end_to_end_encrypted: "このメッセージはエンドツーエンドで暗号化されています。",
     files_end_to_end_encrypted:
       "これらのファイルはエンドツーエンドで暗号化されています。",
     files_protected_in_transit:
@@ -7429,10 +7438,21 @@ export const ja = {
     below_quoted_description: "署名は引用メッセージの後に表示されます",
     above_quoted_text: "引用テキストの上",
     above_quoted_description: "署名は引用メッセージの前に表示されます",
+    signature_other_addresses: "その他のすべてのアドレス",
+    signature_used_for_other: "その他のすべてのアドレスで使用",
+    signature_used_by: "{{addresses}} で使用",
+    signature_used_by_name: "{{name}} で使用",
+    signature_not_used: "自動では使用されません",
+    signature_default_help: "変更するには、別の署名でこの項目をオンにしてください",
+    signature_primary_address: "メインアドレス",
+    signature_address_off: "オフ",
+    signature_moves_from: "保存すると {{name}} からここに移動します",
+    signature_duplicate: "複製",
+    signature_copy_name: "{{name}}（コピー）",
+    signature_stays_in_list: "このアドレスの署名は一覧に残ります。",
+    signatures_stay_with_addresses: "署名は同じメールアドレスに残ります。",
+    address_change_effect_alias_body_keeps_signatures: "このエイリアスに設定したルール、転送、リバースエイリアスはすべて削除されます。このアドレス宛のメールは、メインアドレスとして引き続き届きます。",
     signature_alias: "適用先",
-    signature_alias_default: "すべてのエイリアス（デフォルト）",
-    signature_alias_in_use:
-      "このエイリアスはすでに別の署名で使われています。別のエイリアスを選択してください。",
     signature_placement_inherit: "グローバル設定を使用",
     signature_alias_conflict_error:
       "このエイリアスはすでに別の署名で使われています。別のエイリアスを選択してください。",
@@ -10461,6 +10481,8 @@ export const ja = {
       "送信者に、メッセージを開いた時点を知らせます。",
     alias_captcha_required:
       "エイリアスを作成するには CAPTCHA を完了してください。",
+    attach_public_key_title: "すべてのメールに公開鍵を添付",
+    attach_public_key_description: "送信元アドレスの鍵がある場合に、PGP公開鍵を.ascファイルとして追加します。送信予約したメールには含まれません。",
     obscure_subject_title: "暗号化メールの件名を隠す",
     obscure_subject_description:
       "メールが暗号化されているとき、表示される件名を三点に置き換え、本当の件名は暗号化部分に含めます",
@@ -10975,9 +10997,6 @@ export const ja = {
       "このデバイスでこの送信者の保存済み暗号鍵を読み取れないため、このメッセージを検証できません。再び検証できるようにするには、別の方法で相手に鍵を確認してから、「新しい鍵を信頼」を選択してください。",
     repeated_delivery:
       "このメッセージは複数回届きました。2 通目に心当たりがない場合は、別の方法で差出人に確認してください。",
-    sender_identity_first_contact_title: "初めての連絡",
-    sender_identity_first_contact:
-      "この送信者とはまだ安全番号を比べていません。このメッセージを誰が送信したかを確認するには、相手と安全番号を比べてください。",
     sender_identity_unverified:
       "このメッセージがこの送信者から送られたことを検証できません。心当たりがない場合は、別の方法で相手に確認してください。",
     sender_identity_mismatch:
@@ -11155,6 +11174,7 @@ export const ja = {
     show_plain_text: "プレーンテキストで表示",
     show_original: "元の形式で表示",
     share: "共有",
+    removing_returns_to_sent: "フォルダから削除すると、送信済みに戻ります。",
     move_to_folder: "フォルダに移動",
     apply_label: "ラベルを適用",
     select: "選択",
@@ -14909,6 +14929,7 @@ export const ja = {
     feature_recovery_codes_encryption:
       "リカバリーコード, コードの再生成, バックアップコード",
     storage_format_title: "保存形式, ストレージ形式, ipfs, 分散型",
+    attach_public_key_title: "公開鍵を添付, 鍵を共有, PGP鍵ファイル, asc",
     obscure_subject_title:
       "件名を隠す, 暗号化された件名, 保護ヘッダー, 暗号化メールの件名非表示",
     trusted_devices:

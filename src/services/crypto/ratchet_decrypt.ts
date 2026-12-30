@@ -29,7 +29,6 @@ import { base64_to_array, canonical_base64_to_array } from "./base64";
 import {
   DoubleRatchet,
   InvalidRatchetStateError,
-  is_skip_limit_error,
   SkipLimitError,
   type EncryptedMessage,
   type RatchetKeyPair,
@@ -113,6 +112,18 @@ import {
   sender_check_answered,
 } from "./settled_sender_check";
 import { escrow_settled, settles_opening } from "./unsettled_openings";
+import { keeps_handshake_strength, labelled_attempt } from "./unproven_sender";
+import {
+  forget_skip_limited_conversation,
+  is_skip_limited,
+  note_session_decrypt_failure,
+  remember_skip_limited_message,
+  take_skip_limit_hit,
+} from "./skip_limited_messages";
+import {
+  has_escrow_upgrade_miss,
+  note_escrow_upgrade_miss,
+} from "./escrow_upgrade_misses";
 import { note_opening_claim } from "./opening_claims";
 import { recovery_lane_verdict } from "./recovery_lane_trust";
 import { lane_commitment, settle_lane_pin } from "./ratchet_lane_commitment";
@@ -213,7 +224,10 @@ import {
   fingerprint_from_hex,
   fingerprint_to_hex,
 } from "./handshake_keys/bundle_signing";
-import { opened_below_handshake_floor } from "./handshake_version_memory";
+import {
+  is_below_remembered_x3dh,
+  opened_below_handshake_floor,
+} from "./handshake_version_memory";
 import { note_persistent_downgrade } from "./handshake_keys/downgrade_marker";
 import {
   is_weak_bootstrap_session,
@@ -223,9 +237,7 @@ import {
   type ReopenedSender,
 } from "./first_contact_notice";
 import { discard_opening_one_time_prekey } from "./opening_prekey";
-import {
-  responder_binding,
-} from "./ratchet_receive_io";
+import { responder_binding } from "./ratchet_receive_io";
 import {
   escrow_account_bound,
   opening_key_standing,
@@ -262,47 +274,7 @@ interface RatchetDecryptAttempt {
   error: unknown;
 }
 
-const MAX_SKIP_LIMITED_MESSAGES = 1024;
-const skip_limit_hits = new Set<string>();
-const skip_limited_messages = new Map<string, string>();
-
-function note_session_decrypt_failure(
-  message_key: string,
-  error: unknown,
-): void {
-  if (message_key && is_skip_limit_error(error)) {
-    skip_limit_hits.add(message_key);
-  }
-}
-
-function remember_skip_limited_message(
-  skip_key: string,
-  conversation_id: string,
-): void {
-  skip_limited_messages.delete(skip_key);
-  skip_limited_messages.set(skip_key, conversation_id);
-
-  while (skip_limited_messages.size > MAX_SKIP_LIMITED_MESSAGES) {
-    const oldest = skip_limited_messages.keys().next();
-
-    if (oldest.done) return;
-
-    skip_limited_messages.delete(oldest.value);
-  }
-}
-
-function forget_skip_limited_conversation(conversation_id: string): void {
-  for (const [key, conversation] of skip_limited_messages) {
-    if (conversation === conversation_id) {
-      skip_limited_messages.delete(key);
-    }
-  }
-}
-
-export function reset_skip_limited_messages(): void {
-  skip_limit_hits.clear();
-  skip_limited_messages.clear();
-}
+export { reset_skip_limited_messages } from "./skip_limited_messages";
 
 const stripped_ratchets = new WeakSet<DoubleRatchet>();
 const pq_stripped = new WeakSet<RatchetRecipientData>();
@@ -621,11 +593,10 @@ async function attempt_ratchet_decrypt(
     let decrypted: RatchetSessionPlaintext | null = null;
     let decrypt_error: unknown = null;
     const skip_key = attempt_digest([dedupe_key, data?.header, data?.kc]);
-    const skip_limited =
-      dedupe_key !== undefined && skip_limited_messages.has(skip_key);
+    const skip_limited = dedupe_key !== undefined && is_skip_limited(skip_key);
 
     if (dedupe_key) {
-      skip_limit_hits.delete(dedupe_key);
+      take_skip_limit_hit(dedupe_key);
     }
 
     if (data && skip_limited) {
@@ -653,7 +624,7 @@ async function attempt_ratchet_decrypt(
       }
     }
 
-    if (dedupe_key && skip_limit_hits.delete(dedupe_key) && !decrypted) {
+    if (dedupe_key && take_skip_limit_hit(dedupe_key) && !decrypted) {
       remember_skip_limited_message(skip_key, conversation_id);
     }
 
@@ -780,8 +751,17 @@ async function attempt_ratchet_decrypt(
           : continuity !== "known" ||
             decrypted.weak_bootstrap ||
             first_contact);
+      const opening_gap = from_escrow
+        ? undefined
+        : !uncommitted &&
+          !downgraded &&
+          !unauthenticated &&
+          decrypted.strict_weak !== true &&
+          !pq_stripped.has(data!) &&
+          (await keeps_handshake_strength(data!, vault, sender_email));
       const opening = {
         downgraded,
+        ...(opening_gap !== undefined ? { opening_gap } : {}),
         account_unbound: decrypted.account_unbound,
         sent_at: opened_at,
         server_sent_at,
@@ -971,7 +951,13 @@ export async function decrypt_ratchet_message(
 
   const our_match = resolve_recipient_data(our_email, envelope);
   const our_data = our_match?.data ?? null;
-  const attempt = track_delivery(attempt_ratchet_decrypt);
+  const attempt = track_delivery(
+    labelled_attempt(attempt_ratchet_decrypt, {
+      build_dedupe_key,
+      derive_conversation_id,
+      sender_continuity,
+    }),
+  );
 
   const primary = await attempt(
     our_match?.address ?? our_email,
@@ -1443,7 +1429,13 @@ async function init_receiver_from_bootstrap(
       fingerprint_to_hex(account_binding.initiator_fingerprint),
     );
   }
-  if (weak_bootstrap) ratchet.mark_weak_bootstrap();
+  if (weak_bootstrap) {
+    ratchet.mark_weak_bootstrap(
+      !floor_unreadable &&
+        !pq_absent &&
+        !is_below_remembered_x3dh(data.x3dh_v, floor.x3dh_version),
+    );
+  }
   if (pq_missing) stripped_ratchets.add(ratchet);
 
   return ratchet;
@@ -2396,6 +2388,7 @@ async function trusted_lane_plaintext(
     sender_identity_key: confirmed ? sender_identity_key : null,
     archived: false,
     weak_bootstrap: session?.is_weak_bootstrap() === true,
+    ...(session?.is_strict_weak() ? { strict_weak: true } : {}),
     account_unbound,
     first_contact: false,
     lane: true,

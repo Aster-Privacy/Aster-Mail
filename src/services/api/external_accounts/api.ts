@@ -742,7 +742,9 @@ export async function send_via_external_account(
   in_reply_to?: string,
   plain_text?: boolean,
   from_name?: string,
-): Promise<ApiResponse<{ success: boolean; message: string }>> {
+): Promise<
+  ApiResponse<{ success: boolean; message: string; notice?: string }>
+> {
   const token_error = validate_account_token(account_token);
 
   if (token_error) {
@@ -786,6 +788,7 @@ export async function send_via_external_account(
     const response = await api_client.post<{
       success: boolean;
       message: string;
+      notice?: string;
     }>("/mail/v1/external_accounts/send", payload, {
       timeout: EXTERNAL_SEND_TIMEOUT_MS,
     });
@@ -1116,6 +1119,7 @@ export async function test_smtp_connection(credentials: {
     const response = await api_client.post<{
       success: boolean;
       message: string;
+      notice?: string;
     }>("/mail/v1/external_accounts/test_smtp", credentials);
 
     if (response.error || !response.data) {

@@ -26,19 +26,13 @@ import { change_rank } from "./handshake_change_rank";
 import { canonical_peer_address } from "./peer_address";
 
 export type SenderIdentityStatus =
-  "verified" | "first_contact" | "unverified" | "mismatch";
+  "verified" | "first_contact" | "unproven" | "unverified" | "mismatch";
 
 export type PeerIdentityEvent =
-  | "rotated"
-  | "downgraded"
-  | "untrusted"
-  | "unreadable";
+  "rotated" | "downgraded" | "untrusted" | "unreadable";
 
 export type HandshakeChangeKind =
-  | "older_opening"
-  | "lowered"
-  | "unsigned"
-  | "pq_stripped";
+  "older_opening" | "lowered" | "unsigned" | "pq_stripped";
 
 export interface PeerIdentityEventRecord {
   peer: string;

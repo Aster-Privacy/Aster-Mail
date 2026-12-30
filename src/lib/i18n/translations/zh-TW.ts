@@ -790,9 +790,12 @@ export const zh_TW = {
     post: "發布",
     link_copied: "連結已複製到剪貼簿",
     invite_sent: "邀請已寄出",
+    sent_copy_missing: "郵件已寄出，但無法在「寄件備份」資料夾中儲存副本。",
     email_sent: "郵件已傳送。",
     undo_send_already_sent: "撤銷失敗。郵件已傳送。",
     undo_send_failed: "撤銷失敗。請重試。",
+    draft_saved_as_copy:
+      "此草稿已在其他位置變更，因此你的文字已另存為新草稿。",
     draft_held_for_account: "此草稿屬於另一個帳戶。請切換回該帳戶以儲存它。",
     undo_send_other_account: "要撤銷此郵件，請切換回傳送它的帳戶。",
     scheduled_edit_other_account: "要編輯這封定時郵件，請切換回安排它的帳戶。",
@@ -951,6 +954,11 @@ export const zh_TW = {
     download_reveal_failed: "無法顯示此檔案。它可能已被移動或刪除。",
     attachment_locked: "此附件的加密金鑰在此裝置上不可用，因此無法開啟。",
     attachment_content_mismatch: "此附件與隨附的郵件不一致，因此未開啟。",
+    attach_public_key: "附加公鑰",
+    no_public_key_for_address: "此地址沒有公鑰",
+    public_key_not_attached:
+      "此地址無法使用你的公鑰，因此未附加",
+    scheduled_no_public_key: "排程傳送的郵件不包含您的公鑰",
     scheduled_no_attachments:
       "定時郵件暫時無法包含附件。請立即傳送，或移除檔案後再定時。",
     scheduled_connected_account:
@@ -1480,6 +1488,7 @@ export const zh_TW = {
     save_failed: "您的更改未能儲存。請檢查網路連線後重試。之前的版本仍然保留。",
     block: "封鎖",
     state_province: "省/州",
+    message_end_to_end_encrypted: "這封郵件已端對端加密。",
     files_end_to_end_encrypted: "這些檔案已端對端加密。",
     files_protected_in_transit: "這些檔案在傳輸過程中受到保護和加密。",
     file_unverified_desc: "Aster 無法確認此檔案自匯入後未被更改。",
@@ -8972,9 +8981,21 @@ export const zh_TW = {
     sidebar_width: "側邊欄寬度",
     sidebar_width_description: "調整導航側邊欄的寬度。",
     navigation_panel: "導航面板",
+    signature_other_addresses: "所有其他地址",
+    signature_used_for_other: "用於所有其他地址",
+    signature_used_by: "{{addresses}} 正在使用",
+    signature_used_by_name: "{{name}} 正在使用",
+    signature_not_used: "不會自動使用",
+    signature_default_help: "如需變更，請在另一個簽名檔中開啟此項目",
+    signature_primary_address: "主要地址",
+    signature_address_off: "已關閉",
+    signature_moves_from: "儲存後會從「{{name}}」移到這裡",
+    signature_duplicate: "複製",
+    signature_copy_name: "{{name}}（副本）",
+    signature_stays_in_list: "其簽名檔仍保留在您的清單中。",
+    signatures_stay_with_addresses: "簽名檔仍保留在相同的電子郵件地址上。",
+    address_change_effect_alias_body_keeps_signatures: "您為該別名設定的規則、轉寄和反向別名都會被移除。傳送到該地址的郵件仍會送達，現在作為您的主要地址。",
     signature_alias: "別名簽名檔",
-    signature_alias_default: "預設",
-    signature_alias_in_use: "另一個簽名檔已在使用此別名。請選擇其他別名。",
     signature_alias_conflict_error:
       "另一個簽名檔已在使用此別名。請選擇其他別名。",
     signature_placement_inherit: "繼承預設",
@@ -9427,6 +9448,8 @@ export const zh_TW = {
     send_read_receipts_label: "傳送讀取回條",
     send_read_receipts_description: "讓寄件者知道您何時開啟了他們的郵件。",
     alias_captcha_required: "要建立別名，請完成人機驗證。",
+    attach_public_key_title: "每封郵件都附加公鑰",
+    attach_public_key_description: "寄件地址有對應金鑰時，將您的 PGP 公鑰以 .asc 檔案加入。排程傳送的郵件不包含公鑰。",
     obscure_subject_title: "隱藏加密郵件的主旨",
     obscure_subject_description:
       "當郵件加密時，用三個點替換可見主旨，並把真實主旨放在加密部分中",
@@ -9889,9 +9912,6 @@ export const zh_TW = {
       "此裝置無法讀取此寄件者的已儲存加密金鑰，因此無法驗證此郵件。要重新驗證對方的郵件，請透過其他方式與對方確認金鑰，然後選擇「信任新金鑰」。",
     repeated_delivery:
       "這封郵件已送達多次。如果你沒有預料到會收到第二份，請透過其他方式向寄件者確認。",
-    sender_identity_first_contact_title: "首次聯絡",
-    sender_identity_first_contact:
-      "你尚未與該寄件者比對安全碼。要確認這封郵件是誰傳送的，請與對方比對安全碼。",
     sender_identity_unverified:
       "無法驗證此郵件是否來自該寄件者。如果你沒有預料到這封郵件，請透過其他方式與對方確認。",
     sender_identity_mismatch:
@@ -10058,6 +10078,7 @@ export const zh_TW = {
     show_plain_text: "以純文字顯示",
     show_original: "顯示原始格式",
     share: "分享",
+    removing_returns_to_sent: "從資料夾移除後，郵件會回到「寄件備份」。",
     move_to_folder: "移至資料夾",
     apply_label: "套用標籤",
     select: "選擇",
@@ -13487,6 +13508,7 @@ export const zh_TW = {
       "立即輪換金鑰, 輪換加密金鑰, 金鑰輪換, 新金鑰, 重新產生金鑰",
     feature_recovery_codes_encryption: "復原碼, 重新產生復原碼, 備用碼",
     storage_format_title: "儲存格式, ipfs, 去中心化, 分散式儲存",
+    attach_public_key_title: "附加公鑰, 分享我的金鑰, pgp 金鑰檔案, asc",
     obscure_subject_title:
       "隱藏主旨, 加密主旨, 受保護的郵件頭, 隱藏加密郵件主旨",
     trusted_devices: "受信任的裝置, 信任裝置, 已記住的裝置, 裝置列表",

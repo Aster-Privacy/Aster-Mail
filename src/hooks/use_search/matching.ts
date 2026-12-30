@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
+import { is_moved_out_of_sent } from "@/services/sent_moves";
 import type { DecryptedEnvelope, MailItemMetadata } from "@/types/email";
 import type { TranslationKey } from "@/lib/i18n/types";
 
@@ -264,7 +265,7 @@ export function matches_operator(
         case "archived":
           return !!item.is_archived && !item.is_trashed;
         case "sent":
-          return item.item_type === "sent";
+          return item.item_type === "sent" && !is_moved_out_of_sent(item);
         case "drafts":
         case "draft":
           return item.item_type === "draft";

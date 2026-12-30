@@ -20,6 +20,8 @@
 //
 import type { MailItemUpdatedEventDetail } from "./mail_events";
 
+import { moves_out_of_sent } from "@/services/sent_moves";
+
 function is_future_snooze(value: string | null | undefined): boolean {
   if (!value) return false;
 
@@ -93,6 +95,12 @@ export function compute_should_remove_from_view(
   }
 
   switch (current_view) {
+    case "sent":
+      return (
+        detail.moved_from_sent === true &&
+        (detail.folders?.length ?? 0) > 0 &&
+        moves_out_of_sent(current_view)
+      );
     case "starred":
       return detail.is_starred === false;
     case "trash":
@@ -156,6 +164,9 @@ export function destination_views_for_update(
     for (const folder of detail.folders) {
       views.push(`folder-${folder.folder_token}`);
     }
+    if (detail.folders.length === 0 || detail.moved_from_sent === false) {
+      views.push("sent");
+    }
   }
   if (detail.tags !== undefined) {
     for (const tag of detail.tags) {
@@ -180,6 +191,7 @@ export function leaves_view_on_folder_move(
   folder_token: string,
 ): boolean {
   if (VIEWS_LEFT_BY_FOLDER_MOVE.has(current_view)) return true;
+  if (moves_out_of_sent(current_view)) return true;
 
   return (
     current_view.startsWith("folder-") &&

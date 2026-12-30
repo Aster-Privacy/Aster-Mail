@@ -906,9 +906,12 @@ export const fr = {
     post: "Publier",
     link_copied: "Lien copié dans le presse-papiers",
     invite_sent: "Invitation envoyée",
+    sent_copy_missing: "E-mail envoyé, mais aucune copie n'a pu être enregistrée dans le dossier Envoyés.",
     email_sent: "E-mail envoyé.",
     undo_send_already_sent: "Impossible d’annuler. Déjà envoyé.",
     undo_send_failed: "Impossible d’annuler. Réessayez.",
+    draft_saved_as_copy:
+      "Ce brouillon a été modifié ailleurs. Votre texte a donc été enregistré dans un nouveau brouillon.",
     draft_held_for_account:
       "Ce brouillon appartient à un autre compte. Revenez à ce compte pour l’enregistrer.",
     undo_send_other_account:
@@ -1130,6 +1133,11 @@ export const fr = {
       "Cette pièce jointe ne peut pas être ouverte, car sa clé de chiffrement n'est pas disponible sur cet appareil.",
     attachment_content_mismatch:
       "Cette pièce jointe ne correspond pas au message avec lequel elle est arrivée. Elle n'a donc pas été ouverte.",
+    attach_public_key: "Joindre la clé publique",
+    no_public_key_for_address: "Aucune clé publique pour cette adresse",
+    public_key_not_attached:
+      "Votre clé publique n'est pas disponible pour cette adresse et n'a donc pas été jointe",
+    scheduled_no_public_key: "Les e-mails programmés n’incluent pas votre clé publique",
     scheduled_no_attachments:
       "Les e-mails programmés ne peuvent pas encore inclure de pièces jointes. Envoyez maintenant, ou retirez les fichiers pour programmer.",
     scheduled_connected_account:
@@ -1657,6 +1665,7 @@ export const fr = {
       "Vos modifications n'ont pas été enregistrées. Vérifiez votre connexion et réessayez. La version précédente est toujours là.",
     block: "Bloquer",
     state_province: "État / Province",
+    message_end_to_end_encrypted: "Ce message est chiffré de bout en bout.",
     files_end_to_end_encrypted: "Ces fichiers sont chiffrés de bout en bout.",
     duplicate_send_blocked:
       "Ce message vient de partir. Vérifiez votre dossier Envoyés avant de le renvoyer.",
@@ -10549,12 +10558,23 @@ export const fr = {
       "La marque Aster est requise avec le forfait gratuit.",
     sidebar_width: "Largeur de la barre latérale",
     sidebar_width_description: "Ajustez la largeur de la barre latérale.",
+    signature_other_addresses: "Toutes les autres adresses",
+    signature_used_for_other: "Utilisée pour toutes les autres adresses",
+    signature_used_by: "Utilisée par {{addresses}}",
+    signature_used_by_name: "Utilisée par {{name}}",
+    signature_not_used: "Non utilisée automatiquement",
+    signature_default_help: "Pour modifier ce réglage, activez-le pour une autre signature",
+    signature_primary_address: "Adresse principale",
+    signature_address_off: "Désactivée",
+    signature_moves_from: "Sera déplacée ici depuis {{name}} à l’enregistrement",
+    signature_duplicate: "Dupliquer",
+    signature_copy_name: "{{name}} (copie)",
+    signature_stays_in_list: "Sa signature reste dans votre liste.",
+    signatures_stay_with_addresses: "Les signatures restent associées aux mêmes adresses e-mail.",
+    address_change_effect_alias_body_keeps_signatures: "Les règles, les redirections et les alias inversés que vous avez définis pour cet alias sont supprimés. Les messages envoyés à cette adresse continuent d’arriver, désormais comme votre adresse principale.",
     signature_alias: "Alias de signature",
     signature_alias_conflict_error:
       "Une autre signature utilise déjà cet alias. Choisissez un autre alias.",
-    signature_alias_default: "Alias par défaut",
-    signature_alias_in_use:
-      "Une autre signature utilise déjà cet alias. Choisissez-en un autre.",
     signature_placement_inherit: "Hériter",
     smtp_host_placeholder: "smtp.exemple.com",
     spam_filter_enabled: "Activer le filtrage anti-spam",
@@ -10764,6 +10784,8 @@ export const fr = {
     send_read_receipts_description:
       "Indiquez aux expéditeurs quand vous ouvrez leurs messages.",
     alias_captcha_required: "Complétez le captcha pour créer un alias.",
+    attach_public_key_title: "Joindre la clé publique à chaque e-mail",
+    attach_public_key_description: "Ajoute votre clé publique PGP sous forme de fichier .asc quand vous avez une clé pour l’adresse d’envoi. Les e-mails programmés ne l’incluent pas.",
     obscure_subject_title: "Masquer l’objet des e-mails chiffrés",
     obscure_subject_description:
       "Remplace l’objet visible par trois points lorsqu’un message est chiffré et transporte l’objet réel dans la partie chiffrée",
@@ -11326,9 +11348,6 @@ export const fr = {
       "La clé de chiffrement enregistrée de cet expéditeur est illisible sur cet appareil, ce message ne peut donc pas être vérifié. Pour vérifier de nouveau ses messages, confirmez la clé avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
     repeated_delivery:
       "Ce message est arrivé plus d'une fois. Si vous n'attendiez pas de seconde copie, confirmez-le avec l'expéditeur par un autre moyen.",
-    sender_identity_first_contact_title: "Premier contact",
-    sender_identity_first_contact:
-      "Vous n'avez pas encore comparé les numéros de sécurité avec cet expéditeur. Pour confirmer qui a envoyé ce message, comparez les numéros de sécurité avec cette personne.",
     sender_identity_unverified:
       "Impossible de vérifier que ce message provient de cet expéditeur. Si vous ne l'attendiez pas, confirmez-le auprès de cette personne par un autre moyen.",
     sender_identity_mismatch:
@@ -11511,6 +11530,7 @@ export const fr = {
     show_plain_text: "Afficher en texte brut",
     show_original: "Afficher l'original",
     share: "Partager",
+    removing_returns_to_sent: "Si vous le retirez du dossier, il revient dans les messages envoyés.",
     move_to_folder: "Déplacer vers un dossier",
     apply_label: "Appliquer un libellé",
     select: "Sélectionner",
@@ -15354,6 +15374,7 @@ export const fr = {
     feature_recovery_codes_encryption:
       "Codes de récupération, régénérer les codes, codes de secours",
     storage_format_title: "Format de stockage, IPFS, décentralisé",
+    attach_public_key_title: "joindre la clé publique, partager ma clé, fichier de clé pgp, asc",
     obscure_subject_title:
       "Masquer l'objet des e-mails chiffrés, objet chiffré, en-têtes protégés, masquer l'objet",
     trusted_devices:
