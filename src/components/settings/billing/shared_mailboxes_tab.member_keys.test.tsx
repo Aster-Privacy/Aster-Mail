@@ -875,7 +875,7 @@ describe("confirming the password before a mailbox change", () => {
   it("asks once and sends the renewal again with the proof", async () => {
     listed.mailboxes = [await listed_mailbox(["owner"])];
     vi.mocked(rotate_shared_mailbox).mockResolvedValueOnce({
-      code: "STEP_UP_REQUIRED",
+      server_code: "STEP_UP_REQUIRED",
       error: "confirm",
     });
     await open_mailbox();
@@ -896,7 +896,7 @@ describe("confirming the password before a mailbox change", () => {
     listed.mailboxes = [await listed_mailbox(["owner", "alice"])];
     drop_grant_on_revoke();
     vi.mocked(rotate_shared_mailbox).mockResolvedValueOnce({
-      code: "STEP_UP_REQUIRED",
+      server_code: "STEP_UP_REQUIRED",
       error: "confirm",
     });
     await open_mailbox();
