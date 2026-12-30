@@ -457,6 +457,11 @@ describe("verified contact whose saved key was never checked", () => {
     await verified_without_checked_key();
     answer_with("cancel");
 
+    const { check_post_quantum_status } =
+      await import("@/services/send_queue_body_encryption");
+
+    expect(await check_post_quantum_status([CONTACT], SENDER)).toEqual({});
+
     const consent = await ensure_post_quantum_consent([CONTACT], SENDER);
 
     expect(consent).toEqual({
