@@ -72,9 +72,7 @@ import {
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { HASH_ALG } from "@/services/crypto/constants";
 import { ratchet_unbound_policy } from "@/services/format_retirement/policies";
-import {
-  is_ratchet_key_commitment_required,
-} from "@/services/crypto/crypto_enforcement_policy";
+import { is_ratchet_key_commitment_required } from "@/services/crypto/crypto_enforcement_policy";
 
 export type {
   BootstrapData,
@@ -995,8 +993,13 @@ export class DoubleRatchet {
     return this.state.weak_bootstrap === true && !this.state.peer_answered;
   }
 
-  mark_weak_bootstrap(): void {
+  is_strict_weak(): boolean {
+    return this.is_weak_bootstrap() && !this.state.weak_gap_only;
+  }
+
+  mark_weak_bootstrap(gap_only = false): void {
     this.state.weak_bootstrap = true;
+    if (gap_only) this.state.weak_gap_only = true;
     this.state.dirty_since_sync = true;
   }
 

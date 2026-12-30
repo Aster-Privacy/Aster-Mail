@@ -412,6 +412,7 @@ describe("ratchet plaintext cache sender binding", () => {
     expect(await read_cached_opening("k1", ALICE)).toEqual({
       downgraded: true,
       account_unbound: true,
+      unconfirmed_sender: true,
       sent_at: 2000,
     });
     expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("older start");

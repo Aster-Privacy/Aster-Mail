@@ -33,6 +33,7 @@ export interface RatchetSessionPlaintext {
   sender_identity_key: string | null;
   archived: boolean;
   weak_bootstrap: boolean;
+  strict_weak?: boolean;
   account_unbound: boolean;
   first_contact: boolean;
   key_standing?: SenderKeyStanding;
@@ -65,6 +66,7 @@ export function session_opening(ratchet: DoubleRatchet, plaintext: string) {
     sender_identity_key: ratchet.get_remote_identity_key(),
     archived: false,
     weak_bootstrap: ratchet.is_weak_bootstrap(),
+    ...(ratchet.is_strict_weak() ? { strict_weak: true } : {}),
     account_unbound: ratchet.is_account_unbound(),
     session_created_at: ratchet.get_created_at(),
     session_bound: ratchet.is_session_bound(),
@@ -97,6 +99,7 @@ export function without_proof(
     sender_identity_key: null,
     archived: opened.archived,
     weak_bootstrap: opened.weak_bootstrap,
+    ...(opened.strict_weak ? { strict_weak: true } : {}),
     account_unbound: opened.account_unbound,
     session_created_at: opened.session_created_at,
     first_contact: false,
