@@ -1398,6 +1398,8 @@ export const fr = {
       "Une modification que vous avez faite hors ligne n’a pas pu être enregistrée.",
     storage_key_saved_chats_pending:
       "Certaines données de discussion enregistrées n'ont pas pu être transférées vers votre nouvelle clé. Aster Mail accepte donc toujours votre ancienne clé. Aster Mail continue d'essayer.",
+    storage_key_saved_items_pending:
+      "Certains éléments enregistrés n'ont pas encore pu être mis à jour, une ancienne clé reste donc utilisée. Une nouvelle tentative a lieu chaque jour.",
     storage_key_update_pending:
       "Aster Mail n'a pas pu terminer la mise à jour de la clé qui protège vos données enregistrées. Vos modifications sont toujours enregistrées, et Aster Mail continue d'essayer en arrière-plan.",
     offline_send_failed:

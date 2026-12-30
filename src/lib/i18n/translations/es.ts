@@ -1391,6 +1391,8 @@ export const es = {
       "No se pudo guardar un cambio que hiciste sin conexión.",
     storage_key_saved_chats_pending:
       "Algunos datos de chat guardados no se pudieron pasar a tu nueva clave, por lo que Aster Mail sigue aceptando tu clave anterior. Aster Mail lo sigue intentando.",
+    storage_key_saved_items_pending:
+      "Todavía no se pudieron actualizar algunos elementos guardados, por lo que una clave anterior sigue en uso. Se volverá a intentar cada día.",
     storage_key_update_pending:
       "Aster Mail no pudo terminar de actualizar la clave que protege tus datos guardados. Tus cambios se siguen guardando y Aster Mail sigue intentándolo en segundo plano.",
     offline_send_failed:

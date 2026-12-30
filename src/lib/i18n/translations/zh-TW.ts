@@ -1182,6 +1182,8 @@ export const zh_TW = {
     offline_change_failed: "無法儲存您在離線時所做的更改。",
     storage_key_saved_chats_pending:
       "部分已儲存的聊天資料無法轉移到您的新金鑰，因此 Aster Mail 仍接受您的舊金鑰。Aster Mail 會繼續嘗試。",
+    storage_key_saved_items_pending:
+      "部分已儲存的項目尚無法更新，因此仍在使用舊金鑰。系統每天會重試。",
     storage_key_update_pending:
       "Aster Mail 無法完成更新用於保護你已存資料的金鑰。你的更改仍會儲存，Aster Mail 會在後台繼續重試。",
     offline_send_failed: "無法傳送您在離線時撰寫的郵件。",
