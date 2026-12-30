@@ -2015,13 +2015,7 @@ async function open_ratchet_for_recipient(
       !repeated &&
       (plaintext === null || !ratchet) &&
       (identity_status === "verified" ||
-        (sender_unchecked &&
-          !account_binding_refused &&
-          !first_contact &&
-          (await check_sender_identity_continuity(
-            sender_email,
-            sender_identity_key,
-          )) === "known"))
+        (sender_unchecked && !account_binding_refused))
     ) {
       const peer_session = await decrypt_with_peer_session(
         conversation_id,

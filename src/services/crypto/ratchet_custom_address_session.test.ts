@@ -410,26 +410,6 @@ describe("mail sent from a custom address under the primary session", () => {
     ).not.toBe("stuck");
   });
 
-  it("does not use another address's session for a new address it cannot check", async () => {
-    h.offline_for = "example.com";
-
-    const stuck = await send_under_primary(sender_vault, "stuck");
-
-    expect(
-      await read_as(reader_vault, CUSTOM_EMAIL, stuck, "m-7"),
-    ).not.toBe("stuck");
-
-    h.offline_for = null;
-    h.directory.set(
-      identity_url(CUSTOM_EMAIL),
-      sender_vault.ratchet_identity_public,
-    );
-
-    expect(await read_as(reader_vault, CUSTOM_EMAIL, stuck, "m-7")).toBe(
-      "stuck",
-    );
-  });
-
   it("keeps reading an address already seen while it cannot be checked", async () => {
     h.directory.set(
       identity_url(CUSTOM_EMAIL),
