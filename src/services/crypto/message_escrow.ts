@@ -487,7 +487,7 @@ async function post_escrow_entry(
   row_key: string,
   payload: Uint8Array,
   additional_data: Uint8Array,
-): Promise<boolean> {
+): Promise<{ stored: boolean; durable: boolean }> {
   const nonce = crypto.getRandomValues(new Uint8Array(12));
 
   const ciphertext = await crypto.subtle.encrypt(
@@ -496,20 +496,25 @@ async function post_escrow_entry(
     payload,
   );
 
-  const response = await api_client.post<{ durable?: boolean }>(
-    `${API_BASE}/plaintext`,
-    {
-      message_id: row_key,
-      encrypted_plaintext: array_to_base64(new Uint8Array(ciphertext)),
-      plaintext_nonce: array_to_base64(nonce),
-      durable: true,
-    },
-  );
+  const response = await api_client.post<{
+    durable?: boolean;
+    stored_permanently?: boolean;
+  }>(`${API_BASE}/plaintext`, {
+    message_id: row_key,
+    encrypted_plaintext: array_to_base64(new Uint8Array(ciphertext)),
+    plaintext_nonce: array_to_base64(nonce),
+    durable: true,
+  });
 
   escrow_misses.delete(row_key);
   flush_escrow_misses();
 
-  return !response?.error && response?.data?.durable === true;
+  const durable = !response?.error && response?.data?.durable === true;
+
+  return {
+    stored: durable || response?.data?.stored_permanently === true,
+    durable,
+  };
 }
 
 export async function upload_to_escrow(
@@ -539,7 +544,7 @@ export async function upload_to_escrow(
   const verifying_key = await get_verifying_escrow_key();
 
   if (!copies.current()) return false;
-  const bound_durable = verifying_key
+  const bound_copy = verifying_key
     ? await post_escrow_entry(
         verifying_key,
         bound_escrow_key(dedupe_key),
@@ -560,7 +565,9 @@ export async function upload_to_escrow(
       )
     : null;
 
-  if (bound_durable) await copies.remember(dedupe_key);
+  const bound_durable = bound_copy ? bound_copy.durable : null;
+
+  if (bound_copy?.stored) await copies.remember(dedupe_key);
   if (!copies.current()) return false;
 
   if (
@@ -578,7 +585,7 @@ export async function upload_to_escrow(
     escrow_aad_v2(dedupe_key),
   );
 
-  return unbound_durable && bound_durable !== false;
+  return unbound_durable.durable && bound_durable !== false;
 }
 
 async function unbound_escrow_writes_retired(): Promise<boolean> {
