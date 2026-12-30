@@ -31,38 +31,40 @@ vi.mock("@/lib/i18n/context", () => ({
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
-const TITLE = "mail.sender_identity_first_contact_title";
-
 afterEach(() => {
   document.body.innerHTML = "";
 });
 
-async function open_mark(sender_identity: "first_contact" | "unverified") {
+async function render_mark(
+  sender_identity: "first_contact" | "unproven" | "unverified",
+) {
   const host = document.body.appendChild(document.createElement("div"));
   const root = createRoot(host);
 
   await act(async () => {
     root.render(<SenderIdentityMark message={{ id: "m", sender_identity }} />);
   });
-  await act(async () => {
-    host.querySelector("button")!.click();
-  });
 
-  return root;
+  return { host, root };
 }
 
 describe("sender identity mark", () => {
-  it("names first contact in its explanation", async () => {
-    const root = await open_mark("first_contact");
+  it.each(["first_contact", "unproven"] as const)(
+    "shows nothing for %s",
+    async (sender_identity) => {
+      const { host, root } = await render_mark(sender_identity);
 
-    expect(document.body.textContent).toContain(TITLE);
-    await act(async () => root.unmount());
-  });
+      expect(host.querySelector("button")).toBe(null);
+      await act(async () => root.unmount());
+    },
+  );
 
-  it("does not call an unverified sender a first contact", async () => {
-    const root = await open_mark("unverified");
+  it("shows the mark for an unverified sender", async () => {
+    const { host, root } = await render_mark("unverified");
 
-    expect(document.body.textContent).not.toContain(TITLE);
+    expect(host.querySelector("button")?.getAttribute("aria-label")).toBe(
+      "mail.sender_identity_unverified",
+    );
     await act(async () => root.unmount());
   });
 });

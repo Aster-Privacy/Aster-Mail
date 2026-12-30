@@ -73,6 +73,8 @@ vi.mock("./legacy_keks", () => ({
 }));
 
 vi.mock("./ratchet_plaintext_cache", () => ({
+  get_cached_ratchet_sender_key: async () => null,
+  read_cached_opening: async () => null,
   set_cached_ratchet_plaintext: async (
     key: string,
     value: string,

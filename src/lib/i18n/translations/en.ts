@@ -1398,6 +1398,7 @@ export const en: Translations = {
       "Only you can read your contacts. Aster cannot see this data.",
     wkd_encrypted_description:
       "Encrypted with the recipient's published public key.",
+    message_end_to_end_encrypted: "This message is end-to-end encrypted.",
     files_end_to_end_encrypted: "These files are end-to-end encrypted.",
     files_protected_in_transit:
       "These files were protected and encrypted in transit.",
@@ -10871,9 +10872,6 @@ export const en: Translations = {
       "The saved encryption key for this sender can't be read on this device, so this message can't be verified. To verify their messages again, confirm their key with them another way, then choose Trust new key.",
     repeated_delivery:
       "This message arrived more than once. If you did not expect a second copy, confirm it with the sender another way.",
-    sender_identity_first_contact_title: "First contact",
-    sender_identity_first_contact:
-      "You haven't compared safety numbers with this sender yet. To confirm who sent this message, compare safety numbers with them.",
     sender_identity_unverified:
       "This message can't be verified as coming from this sender. If you did not expect it, confirm it with them another way.",
     sender_identity_mismatch:

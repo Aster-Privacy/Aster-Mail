@@ -68,12 +68,10 @@ import {
   first_contact_standing,
   is_first_contact_unconfirmed,
   is_identity_confirmed_by_user,
-  lookup_owner_key_pin,
   note_first_contact_identity,
   read_peer_downgrade_floor,
 } from "./ratchet_identity_pin";
 import { is_owner_pin_satisfied } from "./owner_pin_gate";
-import { is_replaced_key } from "./retired_identity_keys";
 import { delivered, track_delivery } from "./ratchet_repeated_delivery";
 import { bind_delivery, bind_position } from "./delivery_log";
 import { open_as_one_item } from "./session_opening_record";
@@ -115,6 +113,15 @@ import {
   sender_check_answered,
 } from "./settled_sender_check";
 import { escrow_settled, settles_opening } from "./unsettled_openings";
+import { keeps_handshake_strength, labelled_attempt } from "./unproven_sender";
+import {
+  is_sender_owner_fingerprint,
+  owner_claim_standing,
+} from "./opening_owner_claim";
+import {
+  has_escrow_upgrade_miss,
+  note_escrow_upgrade_miss,
+} from "./escrow_upgrade_misses";
 import { note_opening_claim } from "./opening_claims";
 import { recovery_lane_verdict } from "./recovery_lane_trust";
 import { lane_commitment, settle_lane_pin } from "./ratchet_lane_commitment";
@@ -202,7 +209,10 @@ import {
   type HandshakeBinding,
 } from "./x3dh";
 import { fingerprint_from_hex } from "./handshake_keys/bundle_signing";
-import { opened_below_handshake_floor } from "./handshake_version_memory";
+import {
+  is_below_remembered_x3dh,
+  opened_below_handshake_floor,
+} from "./handshake_version_memory";
 import { note_persistent_downgrade } from "./handshake_keys/downgrade_marker";
 import {
   is_weak_bootstrap_session,
@@ -212,10 +222,7 @@ import {
   type ReopenedSender,
 } from "./first_contact_notice";
 import { discard_opening_one_time_prekey } from "./opening_prekey";
-import {
-  published_owner_fingerprint,
-  responder_binding,
-} from "./ratchet_receive_io";
+import { responder_binding } from "./ratchet_receive_io";
 import {
   escrow_account_bound,
   opening_key_standing,
@@ -294,22 +301,8 @@ export function reset_skip_limited_messages(): void {
   skip_limited_messages.clear();
 }
 
-const MAX_ESCROW_UPGRADE_MISSES = 2048;
-const escrow_upgrade_misses = new Set<string>();
 const stripped_ratchets = new WeakSet<DoubleRatchet>();
 const pq_stripped = new WeakSet<RatchetRecipientData>();
-
-function note_escrow_upgrade_miss(dedupe_key: string): void {
-  escrow_upgrade_misses.add(dedupe_key);
-
-  while (escrow_upgrade_misses.size > MAX_ESCROW_UPGRADE_MISSES) {
-    const oldest = escrow_upgrade_misses.values().next();
-
-    if (oldest.done) return;
-
-    escrow_upgrade_misses.delete(oldest.value);
-  }
-}
 
 async function prefer_escrowed_plaintext(
   plaintext: string,
@@ -318,7 +311,7 @@ async function prefer_escrowed_plaintext(
   binding: PlaintextBinding,
 ): Promise<string> {
   if (!is_unauthenticated_plaintext(plaintext, dedupe_key)) return plaintext;
-  if (escrow_upgrade_misses.has(dedupe_key)) return plaintext;
+  if (has_escrow_upgrade_miss(dedupe_key)) return plaintext;
   if (await opening_undecided(dedupe_key, binding)) return plaintext;
 
   let escrowed: string | null;
@@ -418,36 +411,6 @@ async function is_first_contact(
     sender_email,
     sender_identity_key,
   ).catch(() => false));
-}
-
-type OwnerClaimStanding =
-  "none" | "matched" | "outdated" | "refused" | "unknown";
-
-async function owner_claim_standing(
-  data: RatchetRecipientData | null,
-  sender_email: string,
-): Promise<OwnerClaimStanding> {
-  if (!data?.ephemeral_key) return "none";
-  if ((data.x3dh_v ?? 0) < X3DH_VERSION_ACCOUNT_BOUND) return "none";
-  if (!data.ifp || !fingerprint_from_hex(data.ifp)) return "refused";
-
-  const peer = sender_email.trim().toLowerCase();
-
-  try {
-    const pin = await lookup_owner_key_pin(peer);
-
-    if (pin === "unreadable" || pin?.conflict) return "unknown";
-    if (is_replaced_key(pin, data.ifp)) return "outdated";
-    if (pin) return pin.fingerprint === data.ifp ? "matched" : "refused";
-
-    const published = await published_owner_fingerprint(peer);
-
-    if (published === null) return "unknown";
-
-    return published === data.ifp ? "matched" : "outdated";
-  } catch {
-    return "unknown";
-  }
 }
 
 async function is_account_bound_opening(
@@ -795,8 +758,17 @@ async function attempt_ratchet_decrypt(
           : continuity !== "known" ||
             decrypted.weak_bootstrap ||
             first_contact);
+      const opening_gap = from_escrow
+        ? undefined
+        : !uncommitted &&
+          !downgraded &&
+          !unauthenticated &&
+          decrypted.strict_weak !== true &&
+          !pq_stripped.has(data!) &&
+          (await keeps_handshake_strength(data!, vault, sender_email));
       const opening = {
         downgraded,
+        ...(opening_gap !== undefined ? { opening_gap } : {}),
         account_unbound: decrypted.account_unbound,
         sent_at: opened_at,
         server_sent_at,
@@ -981,7 +953,13 @@ export async function decrypt_ratchet_message(
 
   const our_match = resolve_recipient_data(our_email, envelope);
   const our_data = our_match?.data ?? null;
-  const attempt = track_delivery(attempt_ratchet_decrypt);
+  const attempt = track_delivery(
+    labelled_attempt(attempt_ratchet_decrypt, {
+      build_dedupe_key,
+      derive_conversation_id,
+      sender_continuity,
+    }),
+  );
 
   const primary = await attempt(
     our_match?.address ?? our_email,
@@ -1326,18 +1304,6 @@ async function open_recovery_lane_message_key(
   return opened;
 }
 
-async function is_sender_owner_fingerprint(
-  peer: string,
-  fingerprint: string,
-): Promise<boolean> {
-  const pin = await lookup_owner_key_pin(peer);
-
-  if (pin === "unreadable" || pin?.conflict) return false;
-  if (pin) return pin.fingerprint === fingerprint;
-
-  return (await published_owner_fingerprint(peer)) === fingerprint;
-}
-
 export async function sender_account_binding(
   data: RatchetRecipientData,
   sender_email: string,
@@ -1459,7 +1425,13 @@ async function init_receiver_from_bootstrap(
     own_keypair?.secret_key.fill(0);
   }
 
-  if (weak_bootstrap) ratchet.mark_weak_bootstrap();
+  if (weak_bootstrap) {
+    ratchet.mark_weak_bootstrap(
+      !floor_unreadable &&
+        !pq_absent &&
+        !is_below_remembered_x3dh(data.x3dh_v, floor.x3dh_version),
+    );
+  }
   if (pq_missing) stripped_ratchets.add(ratchet);
 
   return ratchet;
@@ -2402,6 +2374,7 @@ async function trusted_lane_plaintext(
     sender_identity_key: confirmed ? sender_identity_key : null,
     archived: false,
     weak_bootstrap: session?.is_weak_bootstrap() === true,
+    ...(session?.is_strict_weak() ? { strict_weak: true } : {}),
     account_unbound,
     first_contact: false,
     lane: true,
