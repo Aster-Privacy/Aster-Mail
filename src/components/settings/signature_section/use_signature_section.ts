@@ -107,6 +107,7 @@ export function use_signature_section() {
   const editor_baseline_ref = useRef<string>("");
 
   const rich_editor = use_editor({
+    keep_pasted_styles: true,
     editor_ref: editor_div_ref,
     on_change: (html: string) => {
       set_editor((prev) => ({ ...prev, content: html }));

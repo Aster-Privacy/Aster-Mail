@@ -34,6 +34,8 @@ import { normalize_url_value } from "./url_value";
 import { index_of_ascii_ci } from "./html_sanitizer_constants";
 import { trim_edges_while } from "./linear_trim";
 import { apply_text_direction } from "@/lib/text_direction";
+import { has_spacer_style } from "@/lib/spacer_style";
+import { normalize_clipboard_styles } from "@/lib/clipboard_styles";
 
 function is_semicolon_code(code: number): boolean {
   return code === 0x3b;
@@ -127,9 +129,7 @@ function is_removable_trailing_node(node: Node): boolean {
     return false;
   }
 
-  return !/background|height|border|padding/i.test(
-    el.getAttribute("style") || "",
-  );
+  return !has_spacer_style(el.getAttribute("style") || "");
 }
 
 export function trim_trailing_empty_nodes(body: HTMLElement): void {
@@ -216,6 +216,7 @@ export interface ComposePasteOptions {
   keep_signature_marker?: boolean;
   collapse_source_whitespace?: boolean;
   plain_text?: string;
+  from_clipboard?: boolean;
 }
 
 const SIGNATURE_MARKER_ATTRS = [
@@ -457,6 +458,8 @@ export function apply_compose_paste_dom_rules(
 
     tag.parentNode?.removeChild(tag);
   }
+
+  if (options.from_clipboard) normalize_clipboard_styles(doc.body);
 
   const style_tags = doc.body.querySelectorAll("style");
 

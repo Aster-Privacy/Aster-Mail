@@ -21,6 +21,7 @@
 import { purify_editor_body } from "./editor_html";
 import { is_quote_without_content } from "./empty_quote";
 import { strip_outgoing_markers } from "./outgoing_markers";
+import { has_spacer_style } from "./spacer_style";
 
 const DESCEND_TAGS = new Set(["DIV", "P", "SECTION", "SPAN", "FONT"]);
 
@@ -39,8 +40,6 @@ const BLANK_TAGS = new Set([
 
 const MEDIA_SELECTOR =
   "img,video,picture,audio,table,hr,iframe,svg,object,embed,input,button";
-
-const SPACER_STYLE_RE = /background|height|border|padding/i;
 
 const QUOTE_SELECTOR =
   ".aster_quote, .gmail_quote, .protonmail_quote, .yahoo_quoted, blockquote";
@@ -74,7 +73,7 @@ function is_blank_node(node: Node): boolean {
   if (is_empty_quote(el)) return true;
   if (!BLANK_TAGS.has(el.tagName)) return false;
   if (el.matches(QUOTE_SELECTOR)) return false;
-  if (SPACER_STYLE_RE.test(el.getAttribute("style") || "")) return false;
+  if (has_spacer_style(el.getAttribute("style") || "")) return false;
 
   return is_empty_fragment(el);
 }
