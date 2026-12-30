@@ -29,7 +29,6 @@ import {
 import {
   check_owner_key_pin,
   lookup_identity_pin_record,
-  lookup_owner_key_pin,
   owner_key_fingerprint,
 } from "./ratchet_identity_pin";
 import { compute_safety_number, hex_fingerprint_bytes } from "./safety_number";
@@ -47,7 +46,6 @@ import {
 } from "./safety_number_standing";
 import {
   read_verification,
-  same_verification,
   type StoredVerification,
 } from "./safety_number_record";
 import {

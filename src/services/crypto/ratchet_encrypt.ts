@@ -64,7 +64,6 @@ import {
   is_recipient_bundle_accepted,
   is_recipient_flagged_untrusted,
   identity_pin_presence,
-  type OwnerKeyPinStatus,
 } from "./ratchet_identity_pin";
 import { get_vault_from_memory } from "./memory_key_store";
 import {
