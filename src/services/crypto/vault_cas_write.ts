@@ -69,6 +69,7 @@ import { merge_folder_key_pins } from "./folder_kdf_pin";
 import {
   current_ratchet_key_set,
   merge_ratchet_key_history,
+  retain_overwritten_ratchet_keys,
 } from "./ratchet_key_continuity";
 import {
   CONFIRMED_OWN_ADDRESS_FIELD,
@@ -552,7 +553,12 @@ export function merge_vault_for_write(
     merged.prekey_seal_migrated = true;
   }
 
-  return strip_retired_storage_keks(merged as unknown as EncryptedVault);
+  return strip_retired_storage_keks(
+    retain_overwritten_ratchet_keys(
+      server,
+      merged as unknown as EncryptedVault,
+    ),
+  );
 }
 
 export function is_vault_conflict(response: {

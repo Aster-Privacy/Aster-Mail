@@ -44,6 +44,7 @@ const h = vi.hoisted(() => ({
   identity_regenerations: 0,
   uploaded: [] as EncryptedVault[],
   reports: [] as Promise<unknown>[],
+  concurrent_save: null as { encrypted_vault: string; vault_nonce: string } | null,
 }));
 
 vi.mock("./handshake_keys/own_version_report", () => ({
@@ -104,6 +105,13 @@ vi.mock("../api/client", () => ({
       h.put_calls++;
 
       if (h.put_fails) return { error: "Conflict", code: "CONFLICT" };
+
+      if (h.concurrent_save) {
+        h.server = h.concurrent_save;
+        h.concurrent_save = null;
+
+        return { error: "Conflict", code: "CONFLICT" };
+      }
 
       h.server = {
         encrypted_vault: body.encrypted_vault,
@@ -194,6 +202,7 @@ beforeEach(() => {
   h.get_failure = null;
   h.put_fails = false;
   h.put_calls = 0;
+  h.concurrent_save = null;
   h.uploaded.length = 0;
   h.state.vault = null;
   h.state.passphrase = null;
@@ -354,6 +363,72 @@ describe("vault without a complete post-quantum identity", () => {
     );
 
     expect(merged.ratchet_previous_keys).toEqual([elsewhere, local]);
+  });
+
+  it("keeps the key another device published while this one was saving", async () => {
+    const actual =
+      await vi.importActual<typeof import("./ratchet_keys")>("./ratchet_keys");
+    const other = await actual.generate_pq_identity_keys();
+    const vault = await classical_vault();
+    const other_vault = {
+      ...vault,
+      ratchet_pq_identity_key: other.pq_identity_secret,
+      ratchet_pq_identity_public: other.pq_identity_public,
+      ratchet_pq_identity_seed: other.pq_identity_seed,
+    };
+
+    await sign_in(vault);
+    h.concurrent_save = await encrypt_vault(other_vault, PASSWORD);
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+    expect(h.put_calls).toBe(2);
+
+    const saved = await saved_vault();
+
+    expect(saved.ratchet_pq_identity_key).not.toBe(other.pq_identity_secret);
+    expect(
+      saved.ratchet_previous_keys?.map((set) => set.ratchet_pq_identity_key),
+    ).toEqual([other.pq_identity_secret]);
+  });
+
+  it("keeps an overwritten signed prekey once without making it current", async () => {
+    const vault = await classical_vault();
+    const theirs = await stored_set("theirs");
+    const server = {
+      ...vault,
+      ratchet_signed_prekey: theirs.ratchet_signed_prekey,
+      ratchet_signed_prekey_public: theirs.ratchet_signed_prekey_public,
+    };
+    const mine = await stored_set("mine");
+    const next = {
+      ...vault,
+      ratchet_signed_prekey: mine.ratchet_signed_prekey,
+      ratchet_signed_prekey_public: mine.ratchet_signed_prekey_public,
+    };
+
+    const merged = merge_vault_for_write(server, vault, next);
+    const again = merge_vault_for_write(merged, vault, next);
+
+    expect(again.ratchet_signed_prekey).toBe(next.ratchet_signed_prekey);
+    expect(
+      again.ratchet_previous_keys?.map((set) => set.ratchet_signed_prekey),
+    ).toEqual([server.ratchet_signed_prekey]);
+  });
+
+  it("keeps a set without a signed prekey that holds its own private key", async () => {
+    const full = await stored_set("full");
+    const lone = {
+      ...full,
+      ratchet_signed_prekey: "",
+      ratchet_signed_prekey_public: "",
+      ratchet_pq_identity_seed: "lone",
+    };
+    const repeated = { ...lone, ratchet_pq_identity_seed: "full" };
+
+    expect(merge_ratchet_key_history(null, [full, lone, repeated])).toEqual([
+      full,
+      lone,
+    ]);
   });
 
   it("never merges two stored seeds that have no public key", async () => {
