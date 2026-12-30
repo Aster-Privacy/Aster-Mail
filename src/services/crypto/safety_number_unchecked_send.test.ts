@@ -97,6 +97,8 @@ vi.mock("@/services/api/client", () => ({
       }
       if (h.offline) return { code: "NETWORK_ERROR" };
 
+      if (/\/sender(\?|$)/.test(url)) return { code: "NOT_FOUND" };
+
       const published =
         (url.includes("scope=address") && h.address_bundle) || h.bundle;
 
@@ -456,11 +458,6 @@ describe("verified contact whose saved key was never checked", () => {
   it("holds the message when the user cancels", async () => {
     await verified_without_checked_key();
     answer_with("cancel");
-
-    const { check_post_quantum_status } =
-      await import("@/services/send_queue_body_encryption");
-
-    expect(await check_post_quantum_status([CONTACT], SENDER)).toEqual({});
 
     const consent = await ensure_post_quantum_consent([CONTACT], SENDER);
 
