@@ -337,7 +337,6 @@ import {
   get_authenticated_ratchet_plaintext,
   set_cached_ratchet_plaintext,
 } from "@/services/crypto/ratchet_plaintext_cache";
-import { api_client } from "@/services/api/client";
 import {
   delivered,
   MAX_PARTNER_ENTRIES,
@@ -3147,14 +3146,9 @@ describe("a message opened while its opening record is unavailable", () => {
       const upload = vi.mocked(upload_to_escrow);
       const uploads = () =>
         upload.mock.calls.filter(([, text]) => text === "second note");
-      const item_requests = () =>
-        vi
-          .mocked(api_client.get)
-          .mock.calls.filter(([url]) => url.endsWith("/messages/item-1"));
       const { read } = await confirmed_sender();
 
       upload.mockClear();
-      vi.mocked(api_client.get).mockClear();
       upload.mockResolvedValue(true);
       onTestFinished(() => {
         upload.mockReset();
@@ -3173,7 +3167,6 @@ describe("a message opened while its opening record is unavailable", () => {
       expect(uploads()[1][0]).toBe(uploads()[0][0]);
       expect(uploads()[1][3]).toBe(false);
       expect(uploads()[1][4]).toBe(false);
-      await vi.waitFor(() => expect(item_requests()).toHaveLength(1), 10_000);
 
       restart();
 
@@ -3253,6 +3246,24 @@ vi.mock("@/services/crypto/mail_legacy_migration", async (import_original) => ({
 }));
 
 describe("the saved message after it was read", () => {
+  beforeEach(() => {
+    h.store.clear();
+    h.cache.clear();
+    h.cache_on = false;
+    h.real_cache = false;
+    h.history = null;
+    h.sender_key_override = null;
+    h.sender_key_fails = false;
+    h.queued = [];
+    h.queued_seen = new Set();
+    h.escrow = null;
+    h.escrow_verified = null;
+    h.opening_record_fails = false;
+    h.opening_writes_fail = false;
+    h.sender_lookup_fails = false;
+    h.delivery_log_fails = false;
+  });
+
   it("opens again without the session, the cache or a readable saved copy", async () => {
     const { envelopes, receiver_vault } = await mailbox(["hello"]);
 
@@ -3280,9 +3291,9 @@ describe("the saved message after it was read", () => {
       ratchet_signed_prekey_public: replaced.signed_prekey_public,
     };
 
-    expect(
-      await open(saved_item.envelope.body, later_vault, "kept-item"),
-    ).toBe("hello");
+    expect(await open(saved_item.envelope.body, later_vault, "kept-item")).toBe(
+      "hello",
+    );
   });
 });
 

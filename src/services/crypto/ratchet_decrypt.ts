@@ -39,6 +39,7 @@ import { type RatchetKeySet } from "./key_manager_core";
 import {
   fetch_from_escrow,
   fetch_verified_from_escrow,
+  upload_to_escrow,
 } from "./message_escrow";
 import {
   derive_conversation_id,
@@ -528,9 +529,15 @@ async function settle_cached_plaintext(
         judged_key,
         { sender_confirmed: true },
       );
-      escrow_settled(opening, ...saved);
+      escrow_settled(opening, plaintext, dedupe_key, binding);
     } else if (checked) {
-      await save_checked_sender(opening, judged_key, ...saved);
+      await save_checked_sender(
+        opening,
+        judged_key,
+        plaintext,
+        dedupe_key,
+        binding,
+      );
     }
   }
 

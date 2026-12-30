@@ -867,10 +867,10 @@ describe("a lookup that started before the copy was saved", () => {
   it("does not hide the copy afterwards", async () => {
     escrow_switch.before_answer = async () => {
       await upload_to_escrow(KEY, "real body", ALICE);
+      serve_posted();
     };
 
     await fetch_from_escrow(KEY, ALICE);
-    serve_posted();
 
     expect((await fetch_from_escrow(KEY, ALICE))?.plaintext).toBe("real body");
   });
