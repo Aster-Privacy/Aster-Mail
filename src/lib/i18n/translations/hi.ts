@@ -9669,6 +9669,9 @@ export const hi = {
       "जब आप इस एलियास से लिखते हैं तो यही प्रेषक के नाम के तौर पर दिखता है।",
     alias_note_desc: "एक निजी याद कि यह एलियास किस लिए है।",
     alias_websites_desc: "वे साइट जिन पर आपने इस एलियास से साइन अप किया।",
+    alias_watch_label: "अनपेक्षित भेजने वालों की चेतावनी दें",
+    alias_watch_desc:
+      "जब भेजने वाला ऊपर दी गई वेबसाइटों से मेल न खाए, तो एक नोट दिखाता है। ऐसे एलियास के लिए सबसे अच्छा जिसे आप केवल कुछ साइटों पर इस्तेमाल करते हैं।",
     alias_usage_used_of: "{{ max }} में से {{ used }} एलियास इस्तेमाल हुए",
     alias_usage_unlock: "असीमित पाएं",
     alias_usage_nudge:
@@ -10839,6 +10842,13 @@ export const hi = {
     to_recipients_prefix: "{{ recipients }} को",
     received_on_prefix: "{{ address }} पर मिला",
     received_via_alias: "आपके एलियास {{ address }} पर पहुंचाया गया",
+    alias_sender_leaked_title: "हो सकता है कि यह पता लीक हुआ हो या बेचा गया हो",
+    alias_sender_unexpected:
+      "{{ domain }} उन वेबसाइटों में से नहीं है जिन्हें आपने {{ address }} के लिए सहेजा है।",
+    alias_sender_ghost:
+      "{{ domain }} ने आपके घोस्ट एलियास {{ address }} पर लिखा है, लेकिन आपने इस बातचीत में कुछ नहीं लिखा है।",
+    alias_sender_disable: "यह पता बंद करें",
+    alias_sender_approve: "यह प्रेषक ठीक है",
     exact_sent: "भेजा गया: {{ date }}",
     exact_received: "प्राप्त हुआ: {{ date }}",
     forwarded_via: "{{ address }} के माध्यम से",

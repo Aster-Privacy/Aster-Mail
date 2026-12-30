@@ -91,6 +91,10 @@ import {
 import { locale_date_format, locale_time_format } from "@/utils/date_format";
 import { sanitize_kept_senders } from "@/utils/kept_unsubscribe_senders";
 import {
+  reconcile_watched_aliases,
+  sanitize_watched_aliases,
+} from "@/utils/watched_aliases";
+import {
   reconcile_trusted_image_domains,
   sanitize_trusted_image_domains,
 } from "@/lib/trusted_image_domains";
@@ -357,6 +361,7 @@ export interface UserPreferences {
   translate_never_languages: string[];
   muted_folder_tokens: string[];
   kept_unsubscribe_senders: string[];
+  watched_aliases: string[];
   trusted_image_domains: string[];
   muted_notification_categories: string[];
   inbox_page_size: number;
@@ -1290,6 +1295,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   translate_never_languages: [],
   muted_folder_tokens: [],
   kept_unsubscribe_senders: [],
+  watched_aliases: [],
   trusted_image_domains: [],
   muted_notification_categories: [],
   inbox_page_size: DEFAULT_INBOX_PAGE_SIZE,
@@ -1548,6 +1554,7 @@ export function build_merged_preferences(
   merged.kept_unsubscribe_senders = sanitize_kept_senders(
     merged.kept_unsubscribe_senders,
   );
+  merged.watched_aliases = sanitize_watched_aliases(merged.watched_aliases);
   merged.trusted_image_domains = sanitize_trusted_image_domains(
     merged.trusted_image_domains,
   );
@@ -1961,6 +1968,11 @@ export function reconcile_preferences(
     base.trusted_image_domains,
     current.trusted_image_domains,
     server.trusted_image_domains,
+  );
+  reconciled.watched_aliases = reconcile_watched_aliases(
+    base.watched_aliases,
+    current.watched_aliases,
+    server.watched_aliases,
   );
 
   return reconciled;

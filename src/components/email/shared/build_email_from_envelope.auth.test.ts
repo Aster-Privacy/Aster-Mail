@@ -33,6 +33,7 @@ describe("build_single_thread_message", () => {
         item_type: "received",
         created_at: "2026-09-30T10:00:00Z",
         is_external: true,
+        is_spam: true,
         spf_result: "pass",
         dkim_result: "fail",
         dmarc_result: "none",
@@ -55,6 +56,7 @@ describe("build_single_thread_message", () => {
       message.dkim_result,
       message.dmarc_result,
     ]).toEqual(["pass", "fail", "none"]);
+    expect(message.is_spam).toBe(true);
   });
 
   it.each([

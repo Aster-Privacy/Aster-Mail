@@ -31,6 +31,7 @@ import {
   TextFieldRow,
 } from "./shared";
 
+import { AliasWatchSwitch } from "@/components/settings/aliases/alias_watch_switch";
 import { AliasWebsitesEditor } from "@/components/settings/aliases/alias_websites_editor";
 import { use_i18n } from "@/lib/i18n/context";
 
@@ -105,6 +106,12 @@ export function AliasDetailsPanel({
             websites={websites}
           />
         </div>
+      </PanelRow>
+      <PanelRow
+        description={t("settings.alias_watch_desc")}
+        label={t("settings.alias_watch_label")}
+      >
+        <AliasWatchSwitch alias_address={alias_address} />
       </PanelRow>
       <PanelRow
         description={t("settings.alias_sent_mail_desc")}

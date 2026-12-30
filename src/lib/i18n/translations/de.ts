@@ -3446,6 +3446,9 @@ export const de = {
     alias_note_desc: "Eine private Notiz, wofür dieser Alias gedacht ist.",
     alias_websites_desc:
       "Websites, bei denen Sie sich mit diesem Alias angemeldet haben.",
+    alias_watch_label: "Vor unerwarteten Absendern warnen",
+    alias_watch_desc:
+      "Zeigt einen Hinweis, wenn ein Absender nicht zu den Websites oben passt. Am besten für einen Alias, den Sie nur für wenige Websites verwenden.",
     alias_stats_description: "Wie viel Post dieser Alias verarbeitet hat.",
     alias_usage_used_of: "{{ used }} von {{ max }} Aliassen belegt",
     alias_usage_unlock: "Unbegrenzt holen",
@@ -12475,6 +12478,14 @@ export const de = {
     to_recipients_prefix: "an {{ recipients }}",
     received_on_prefix: "empfangen an {{ address }}",
     received_via_alias: "zugestellt an Ihren Alias {{ address }}",
+    alias_sender_leaked_title:
+      "Diese Adresse wurde möglicherweise weitergegeben oder verkauft",
+    alias_sender_unexpected:
+      "{{ domain }} gehört nicht zu den Websites, die Sie für {{ address }} gespeichert haben.",
+    alias_sender_ghost:
+      "{{ domain }} hat an Ihren Ghost-Alias {{ address }} geschrieben, aber Sie haben in dieser Unterhaltung nichts geschrieben.",
+    alias_sender_disable: "Diese Adresse deaktivieren",
+    alias_sender_approve: "Dieser Absender ist in Ordnung",
     exact_sent: "Gesendet: {{ date }}",
     exact_received: "Empfangen: {{ date }}",
     forwarded_via: "über {{ address }}",

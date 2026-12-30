@@ -73,6 +73,8 @@ import { domain_receives_mail } from "@/components/settings/aliases/domain_verif
 import { update_alias } from "@/services/api/aliases";
 import { AliasNoteEditor } from "@/components/settings/aliases/alias_note_editor";
 import { get_grace_days_remaining } from "@/components/settings/aliases/grace_period";
+import { MobileAliasWatchRow } from "@/components/settings/aliases/alias_watch_switch";
+import { DomainAddressSwitch } from "@/components/settings/aliases/domain_address_switch";
 import { AliasWebsitesEditor } from "@/components/settings/aliases/alias_websites_editor";
 import { ignore_error } from "@/lib/ignore_error";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
@@ -647,6 +649,7 @@ export function AliasesSection({
                       variant="mobile"
                       websites={alias.websites}
                     />
+                    <MobileAliasWatchRow alias_address={alias.full_address} />
                   </>
                 )}
                 {alias.is_retained_primary && (
@@ -773,7 +776,21 @@ export function AliasesSection({
                   variant="mobile"
                   websites={addr.websites}
                 />
+                <MobileAliasWatchRow
+                  alias_address={`${addr.local_part}@${addr.domain_name}`}
+                />
                 <div className="mt-2 flex items-center gap-3">
+                  <DomainAddressSwitch
+                    address={addr}
+                    domain_name={addr.domain_name}
+                    on_toggled={(enabled) =>
+                      hook.handle_domain_address_toggle(
+                        addr.id,
+                        addr.domain_id,
+                        enabled,
+                      )
+                    }
+                  />
                   <span className="rounded bg-[var(--mobile-bg-card-hover)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
                     {addr.domain_name}
                   </span>

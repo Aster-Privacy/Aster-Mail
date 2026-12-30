@@ -614,6 +614,7 @@ export function FullEmailViewer({
               </div>
 
               <ViewerThreadContent
+                conversation_size={viewer.conversation_size}
                 current_user_email={viewer.current_user_email}
                 current_user_name={viewer.current_user_name}
                 email={email}

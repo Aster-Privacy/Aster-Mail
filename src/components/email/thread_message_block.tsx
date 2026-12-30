@@ -96,6 +96,7 @@ import {
   SenderIdentityMark,
   SenderIdentityNotice,
 } from "@/components/email/banners/sender_identity_notice";
+import { AliasSenderNotice } from "@/components/email/banners/alias_sender_notice";
 import { SenderTrustBanner } from "@/components/email/banners/sender_trust_banner";
 import { RepeatedDeliveryNotice } from "@/components/email/banners/repeated_delivery_notice";
 import { summarize_email_authentication } from "@/utils/email_authentication";
@@ -168,6 +169,7 @@ export function ThreadMessageBlock(
     is_own_message,
     is_expanded,
     is_single_message = false,
+    is_unsolicited = false,
     is_last_in_thread = false,
     is_last_displayed = true,
     on_toggle,
@@ -978,6 +980,13 @@ export function ThreadMessageBlock(
       <SenderTrustBanner trust={sender_trust} />
       <RepeatedDeliveryNotice message_id={message.id} />
       <SenderIdentityNotice message={message} />
+      <AliasSenderNotice
+        auth_warning_shown={!!auth_failed_checks}
+        is_unsolicited={is_unsolicited}
+        message={message}
+        received_on_address={received_on_address}
+        trust={sender_trust}
+      />
 
       <MessageNoticeRow
         external_action={external_action}

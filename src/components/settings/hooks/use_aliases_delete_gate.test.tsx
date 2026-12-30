@@ -53,6 +53,10 @@ vi.mock("@/hooks/mail_events", async (import_original) => {
   return { ...actual, emit_aliases_changed: vi.fn() };
 });
 
+vi.mock("@/hooks/use_sidebar_aliases", () => ({
+  patch_cached_alias: vi.fn(),
+}));
+
 vi.mock("@/services/crypto/memory_key_store", () => ({
   has_passphrase_in_memory: () => true,
   get_derived_encryption_key: () => "key",

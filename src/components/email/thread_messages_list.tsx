@@ -45,6 +45,7 @@ import { ChevronDownIcon } from "@heroicons/react/20/solid";
 import { Island, IslandDivider } from "@aster/ui";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { is_unsolicited_conversation } from "@/lib/alias_sender_match";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_email_dark_mode } from "@/components/email/use_email_dark_mode";
@@ -181,6 +182,7 @@ interface ThreadMessagesListProps {
   hide_counter?: boolean;
   hide_expand_collapse?: boolean;
   thread_message_count?: number;
+  conversation_size?: number;
   external_content_mode?: ImageLoadMode;
   on_external_content_detected?: (report: ExternalContentReport) => void;
   force_all_dark_mode?: boolean;
@@ -261,6 +263,7 @@ export const ThreadMessagesList = forwardRef<
     hide_counter = false,
     hide_expand_collapse: _hide_expand_collapse = false,
     thread_message_count,
+    conversation_size,
     external_content_mode,
     on_external_content_detected,
     force_all_dark_mode = false,
@@ -1296,6 +1299,11 @@ export const ThreadMessagesList = forwardRef<
     }
   }, [hidden_ids, expanded_ids]);
 
+  const is_unsolicited = is_unsolicited_conversation(
+    regular_messages,
+    conversation_size,
+    preferences.conversation_grouping,
+  );
   const render_message = (msg: DecryptedThreadMessage, display_idx: number) => {
     const is_last =
       msg.id === regular_messages[regular_messages.length - 1]?.id;
@@ -1325,6 +1333,7 @@ export const ThreadMessagesList = forwardRef<
             : display_idx > 0
         }
         is_single_message={regular_messages.length === 1}
+        is_unsolicited={is_unsolicited}
         is_starred={starred_ids.has(msg.id)}
         island_ref={
           msg.id === scroll_target_id || msg.id === main_email_id

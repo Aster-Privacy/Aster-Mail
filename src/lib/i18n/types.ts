@@ -9301,6 +9301,8 @@ export interface SettingsTranslations {
   alias_display_name_desc: string;
   alias_note_desc: string;
   alias_websites_desc: string;
+  alias_watch_label: string;
+  alias_watch_desc: string;
   alias_stats_description: string;
   alias_usage_used_of: string;
   alias_usage_unlock: string;
@@ -10121,6 +10123,11 @@ export interface MailTranslations {
   to_recipients_prefix: string;
   received_on_prefix: string;
   received_via_alias: string;
+  alias_sender_leaked_title: string;
+  alias_sender_unexpected: string;
+  alias_sender_ghost: string;
+  alias_sender_disable: string;
+  alias_sender_approve: string;
   exact_sent: string;
   exact_received: string;
   forwarded_via: string;

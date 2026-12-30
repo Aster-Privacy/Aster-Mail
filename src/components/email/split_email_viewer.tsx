@@ -682,6 +682,7 @@ export function SplitEmailViewer({
               </div>
 
               <ViewerThreadContent
+                conversation_size={viewer.conversation_size}
                 current_user_email={viewer.current_user_email}
                 email={email}
                 external_content_mode={external_content_mode}

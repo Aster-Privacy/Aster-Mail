@@ -3131,6 +3131,9 @@ export const zh_TW = {
     alias_display_name_desc: "從該別名發信時顯示的寄件者名稱。",
     alias_note_desc: "記錄該別名用途的私密備註。",
     alias_websites_desc: "使用該別名註冊過的網站。",
+    alias_watch_label: "提醒我注意非預期的寄件者",
+    alias_watch_desc:
+      "當寄件者與上述網站不符時顯示提示。最適合只在少數網站使用的別名。",
     alias_stats_description: "該別名處理過的郵件量。",
     alias_usage_used_of: "已使用 {{ max }} 個別名中的 {{ used }} 個",
     alias_usage_unlock: "獲取無限量",
@@ -10706,6 +10709,13 @@ export const zh_TW = {
     to_recipients_prefix: "給 {{ recipients }}",
     received_on_prefix: "透過 {{ address }} 接收",
     received_via_alias: "已送達別名 {{ address }}",
+    alias_sender_leaked_title: "此地址可能已外洩或遭出售",
+    alias_sender_unexpected:
+      "{{ domain }} 不在您為 {{ address }} 儲存的網站中。",
+    alias_sender_ghost:
+      "{{ domain }} 寄信到您的幽靈別名 {{ address }}，但您尚未在此對話中寫過郵件。",
+    alias_sender_disable: "停用此地址",
+    alias_sender_approve: "此寄件者沒問題",
     exact_sent: "傳送時間：{{ date }}",
     exact_received: "接收時間：{{ date }}",
     forwarded_via: "透過 {{ address }}",

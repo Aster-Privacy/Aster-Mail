@@ -3448,6 +3448,9 @@ export const pt_br = {
       "Exibido como nome do remetente quando você escreve a partir deste alias.",
     alias_note_desc: "Um lembrete particular sobre a finalidade deste alias.",
     alias_websites_desc: "Sites em que você se cadastrou com este alias.",
+    alias_watch_label: "Avisar sobre remetentes inesperados",
+    alias_watch_desc:
+      "Mostra um aviso quando um remetente não corresponde aos sites acima. Ideal para um alias que você só usa em poucos sites.",
     alias_stats_description: "Quantos e-mails este alias já processou.",
     alias_usage_used_of: "{{ used }} de {{ max }} aliases usados",
     alias_usage_unlock: "Obter ilimitado",
@@ -12119,6 +12122,13 @@ export const pt_br = {
     to_recipients_prefix: "para {{ recipients }}",
     received_on_prefix: "recebido em {{ address }}",
     received_via_alias: "entregue no seu alias {{ address }}",
+    alias_sender_leaked_title: "Este endereço pode ter sido vazado ou vendido",
+    alias_sender_unexpected:
+      "{{ domain }} não é um dos sites que você salvou para {{ address }}.",
+    alias_sender_ghost:
+      "{{ domain }} escreveu para o seu alias ghost {{ address }}, mas você não escreveu nesta conversa.",
+    alias_sender_disable: "Desativar este endereço",
+    alias_sender_approve: "Este remetente é confiável",
     exact_sent: "Enviado: {{ date }}",
     exact_received: "Recebido: {{ date }}",
     forwarded_via: "via {{ address }}",

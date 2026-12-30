@@ -244,6 +244,7 @@ export interface DecryptedDomainAddress {
   profile_picture?: string;
   note?: string;
   websites?: string[];
+  websites_unreadable?: boolean;
   is_enabled: boolean;
   is_primary: boolean;
   sidebar_order?: number | null;
@@ -490,6 +491,7 @@ export async function decrypt_domain_address(
   }
 
   let websites: string[] | undefined;
+  let websites_unreadable: true | undefined;
 
   if (address.encrypted_websites && address.websites_nonce) {
     try {
@@ -502,7 +504,7 @@ export async function decrypt_domain_address(
 
       if (parsed.length > 0) websites = parsed;
     } catch {
-      websites = undefined;
+      websites_unreadable = true;
     }
   }
 
@@ -515,6 +517,7 @@ export async function decrypt_domain_address(
     profile_picture: address.profile_picture,
     note: note || undefined,
     websites,
+    websites_unreadable,
     is_enabled: address.is_enabled,
     is_primary: address.is_primary,
     sidebar_order: address.sidebar_order ?? null,

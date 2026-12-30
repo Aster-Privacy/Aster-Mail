@@ -25,6 +25,7 @@ import type { UndoSendEvent } from "@/hooks/use_undo_send";
 
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 
+import { expected_conversation_size } from "@/lib/alias_sender_match";
 import { use_guarded_trash_actions } from "@/components/email/use_permanent_delete_confirm";
 import { use_popup_drag_resize } from "@/components/email/hooks/popup_viewer_drag";
 import { REPLY_ARRIVAL_POLL_DELAYS_MS } from "@/components/email/use_email_viewer";
@@ -1619,6 +1620,7 @@ export function use_popup_viewer({
     popup_ref: drag.popup_ref,
     timestamp_date,
     thread_messages,
+    conversation_size: expected_conversation_size(mail_item, grouped_email_ids),
     pending_thread_count,
     thread_draft,
     handle_draft_saved,

@@ -85,6 +85,7 @@ import {
   SenderIdentityMark,
   SenderIdentityNotice,
 } from "@/components/email/banners/sender_identity_notice";
+import { AliasSenderNotice } from "@/components/email/banners/alias_sender_notice";
 import { SenderTrustBanner } from "@/components/email/banners/sender_trust_banner";
 import { RepeatedDeliveryNotice } from "@/components/email/banners/repeated_delivery_notice";
 import {
@@ -195,6 +196,7 @@ function MobileThreadMessageContent({
   format_detail,
   t,
   force_dark_mode,
+  is_unsolicited = false,
   disable_auto_dark_mode,
 }: {
   message: DecryptedThreadMessage;
@@ -213,6 +215,7 @@ function MobileThreadMessageContent({
   format_detail: (date: Date) => string;
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
   force_dark_mode?: boolean;
+  is_unsolicited?: boolean;
   disable_auto_dark_mode?: boolean;
 }) {
   const { preferences } = use_preferences();
@@ -858,6 +861,13 @@ function MobileThreadMessageContent({
       <SenderTrustBanner className="mx-4 mb-3" trust={sender_trust} />
       <RepeatedDeliveryNotice className="mx-4 mb-3" message_id={message.id} />
       <SenderIdentityNotice className="mx-4 mb-3" message={message} />
+      <AliasSenderNotice
+        className="mx-4 mb-3"
+        is_unsolicited={is_unsolicited}
+        message={message}
+        received_on_address={received_on_address}
+        trust={sender_trust}
+      />
 
       <div className={`overflow-hidden ${is_system ? "pt-2 pb-1" : ""}`}>
         {message.payload_unavailable || message.decrypt_failed ? (

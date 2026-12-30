@@ -30,6 +30,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { use_guarded_trash_actions } from "@/components/email/use_permanent_delete_confirm";
 import { UNDO_SEND_PREVIEW_ID } from "@/components/email/email_viewer_types";
 import { get_mail_item, type MailItem } from "@/services/api/mail";
+import { expected_conversation_size } from "@/lib/alias_sender_match";
 import { is_missing_mail_item } from "@/lib/stale_open_email";
 import { request_cache } from "@/services/api/request_cache";
 import { has_passphrase_in_memory } from "@/services/crypto/memory_key_store";
@@ -1997,6 +1998,7 @@ export function use_email_viewer({
     is_loading_older: older_pages.is_loading_older,
     load_older_messages: older_pages.load_older_messages,
     is_content_current: committed_email_id === email_id,
+    conversation_size: expected_conversation_size(mail_item, grouped_email_ids),
     pending_thread_count,
     was_preloaded: was_preloaded_ref.current,
     thread_sanitized: thread_sanitized_ref.current,

@@ -398,6 +398,7 @@ export function build_single_thread_message(
     envelope_nonce?: string;
     is_external: boolean;
     is_trashed?: boolean;
+    is_spam?: boolean;
     system_origin?: boolean;
     sender_verified?: boolean;
     sender_verified_domain?: string;
@@ -458,6 +459,7 @@ export function build_single_thread_message(
     is_deleted: false,
     is_trashed: item.is_trashed,
     is_external: item.is_external,
+    is_spam: item.is_spam,
     system_origin: item.system_origin,
     e2e_verified,
     e2e_sender_bound,

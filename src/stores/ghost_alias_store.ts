@@ -20,7 +20,10 @@
 //
 import type { SenderOption } from "@/hooks/use_sender_aliases";
 
-import { ALL_GHOST_DOMAINS } from "@/services/api/ghost_aliases";
+import {
+  ALL_GHOST_DOMAINS,
+  is_ghost_local_part,
+} from "@/services/api/ghost_aliases";
 
 const GHOST_SHAPE_PATTERN = /^[a-z]+\.[a-z0-9]+@/;
 const GHOST_DOMAIN_SUFFIXES = ALL_GHOST_DOMAINS.map(
@@ -62,5 +65,15 @@ export function looks_like_unregistered_ghost_email(email: string): boolean {
   return (
     GHOST_DOMAIN_SUFFIXES.some((suffix) => normalized.endsWith(suffix)) &&
     GHOST_SHAPE_PATTERN.test(normalized)
+  );
+}
+
+export function is_ghost_address(email: string): boolean {
+  const normalized = email.trim().toLowerCase();
+
+  return (
+    is_ghost_email(normalized) ||
+    (GHOST_DOMAIN_SUFFIXES.some((suffix) => normalized.endsWith(suffix)) &&
+      is_ghost_local_part(normalized.slice(0, normalized.lastIndexOf("@"))))
   );
 }

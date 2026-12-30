@@ -3576,6 +3576,9 @@ export const ru = {
       "Показывается как имя отправителя, когда вы пишете с этого псевдонима.",
     alias_note_desc: "Личная заметка о назначении этого псевдонима.",
     alias_websites_desc: "Сайты, где вы регистрировались с этим псевдонимом.",
+    alias_watch_label: "Предупреждать о неожиданных отправителях",
+    alias_watch_desc:
+      "Показывает заметку, если отправитель не соответствует сайтам выше. Лучше всего для псевдонима, который вы используете лишь на нескольких сайтах.",
     alias_stats_description: "Сколько почты обработал этот псевдоним.",
     alias_usage_used_of: "Использовано {{ used }} из {{ max }} псевдонимов",
     alias_usage_unlock: "Снять ограничение",
@@ -12493,6 +12496,13 @@ export const ru = {
     to_recipients_prefix: "кому {{ recipients }}",
     received_on_prefix: "получено на {{ address }}",
     received_via_alias: "доставлено на псевдоним {{ address }}",
+    alias_sender_leaked_title: "Возможно, этот адрес утёк или был продан",
+    alias_sender_unexpected:
+      "{{ domain }} нет среди сайтов, сохранённых для {{ address }}.",
+    alias_sender_ghost:
+      "{{ domain }} пишет на ваш Ghost-псевдоним {{ address }}, но вы ничего не писали в этой переписке.",
+    alias_sender_disable: "Отключить этот адрес",
+    alias_sender_approve: "Этому отправителю можно доверять",
     exact_sent: "Отправлено: {{ date }}",
     exact_received: "Получено: {{ date }}",
     forwarded_via: "через {{ address }}",

@@ -64,6 +64,7 @@ import { emit_aliases_changed, MAIL_EVENTS } from "@/hooks/mail_events";
 import { use_auth_safe } from "@/contexts/auth_context";
 import { ignore_error } from "@/lib/ignore_error";
 import { subscribe_page_resume } from "@/lib/page_resume";
+import { is_ghost_email } from "@/stores/ghost_alias_store";
 
 let repair_attempted = false;
 
@@ -134,6 +135,18 @@ let ghost_generation = 0;
 
 export function get_cached_ghost_aliases() {
   return cached_ghost_aliases;
+}
+
+export function is_own_ghost_address(address: string): boolean {
+  const wanted = normalize_address(address);
+
+  return (
+    !!wanted &&
+    (is_ghost_email(wanted) ||
+      (cached_ghost_aliases ?? []).some(
+        (ghost) => normalize_address(ghost.full_address) === wanted,
+      ))
+  );
 }
 
 export function begin_ghost_snapshot() {
@@ -323,6 +336,31 @@ export function resolve_alias_delivery(
   return resolve_alias_delivery_in(alias_index, routing_token, addresses);
 }
 
+export function find_message_alias(
+  routing_token: string | undefined,
+  addresses: (string | null | undefined)[],
+): DecryptedEmailAlias | null {
+  const aliases = cached_aliases.data;
+  const by_token = routing_token
+    ? aliases.find((alias) => alias.alias_address_hash === routing_token)
+    : undefined;
+
+  if (by_token) return by_token;
+
+  for (const address of addresses) {
+    if (!address) continue;
+
+    const wanted = normalize_address(address);
+    const match = aliases.find(
+      (alias) => normalize_address(alias.full_address) === wanted,
+    );
+
+    if (match) return match;
+  }
+
+  return null;
+}
+
 interface UseSidebarAliasesReturn {
   aliases: DecryptedEmailAlias[];
   enabled_aliases: DecryptedEmailAlias[];
@@ -375,6 +413,17 @@ function replace_cached_aliases(next: DecryptedEmailAlias[]): void {
   cached_aliases.data = next;
   rebuild_alias_index();
   notify_alias_subscribers();
+}
+
+export function patch_cached_alias(
+  alias_id: string,
+  change: Partial<DecryptedEmailAlias>,
+): void {
+  replace_cached_aliases(
+    cached_aliases.data.map((alias) =>
+      alias.id === alias_id ? { ...alias, ...change } : alias,
+    ),
+  );
 }
 
 async function apply_sidebar_plan(
@@ -442,6 +491,9 @@ async function load_domain_aliases(): Promise<DecryptedEmailAlias[]> {
               display_name: addr.display_name,
               alias_address_hash,
               domain: domain.domain_name,
+              domain_id: domain.id,
+              websites: addr.websites,
+              websites_unreadable: addr.websites_unreadable,
               full_address,
               is_enabled: addr.is_enabled,
               is_random: false,
