@@ -22,7 +22,9 @@
 export {
   KeyPinUnavailableError,
   RecipientPinUnreadableError,
+  RecipientVerificationUnreadableError,
   RecipientKeyUntrustedError,
+  RecipientKeyUncheckedError,
   RecoveryLaneUnavailableError,
   build_ratchet_envelope,
   is_authenticated_post_quantum_recipient_data,

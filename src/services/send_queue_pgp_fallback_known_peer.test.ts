@@ -92,6 +92,7 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
 vi.mock("@/services/crypto/ratchet_manager", () => ({
   KeyPinUnavailableError: class extends Error {},
   RecipientPinUnreadableError: class extends Error {},
+  RecipientVerificationUnreadableError: class extends Error {},
   RecipientKeyUntrustedError: class extends Error {},
   RecoveryLaneUnavailableError: class extends Error {},
   build_ratchet_envelope: vi.fn(),

@@ -75,6 +75,8 @@ vi.mock("./legacy_keks", () => ({
 }));
 
 vi.mock("./ratchet_plaintext_cache", () => ({
+  get_cached_ratchet_sender_key: async () => null,
+  read_cached_opening: async () => null,
   set_cached_ratchet_plaintext: async (
     key: string,
     value: string,
@@ -805,6 +807,27 @@ describe("escrow reports whether the server keeps the copy", () => {
         (entry) => (entry as unknown as { durable: boolean }).durable,
       ),
     ).toBe(true);
+  });
+
+  it("refuses an older copy once the server says a bound one is kept", async () => {
+    escrow_switch.server_durable = false;
+    escrow_switch.server_stored_permanently = true;
+    escrow_switch.bound_only = false;
+
+    try {
+      expect(await upload_to_escrow(KEY, "real body", ALICE)).toBe(false);
+
+      const older = posted.find((entry) => entry.message_id === KEY)!;
+
+      served.clear();
+      served.set(KEY, older as never);
+
+      expect(await fetch_from_escrow(KEY, ALICE)).toBeNull();
+    } finally {
+      escrow_switch.bound_only = true;
+      escrow_switch.server_stored_permanently = false;
+      served.clear();
+    }
   });
 
   it("reports true once the server confirms a durable copy", async () => {

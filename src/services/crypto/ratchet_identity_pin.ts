@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { note_accepted_pin_in_lock } from "./safety_number_record";
 import {
   ACCEPTED_BUNDLE_PREFIX,
   FIRST_CONTACT_PREFIX,
@@ -1277,6 +1278,10 @@ export async function trust_recipient_keys(
 
     if (confirmed_by_user && kem_identity_key) {
       await confirm_first_contact_in_lock(slot, kem_identity_key);
+    }
+
+    if (confirmed_by_user && fingerprint) {
+      await note_accepted_pin_in_lock(slot, fingerprint);
     }
 
     if (kem_identity_key) {

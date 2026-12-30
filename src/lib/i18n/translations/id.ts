@@ -674,6 +674,8 @@ const common_id_additional = {
   email_sent: "Email terkirim.",
   undo_send_already_sent: "Gagal membatalkan pengiriman. Email sudah terkirim.",
   undo_send_failed: "Gagal membatalkan pengiriman. Coba lagi.",
+  draft_saved_as_copy:
+    "Draf ini diubah di tempat lain, jadi teks Anda disimpan sebagai draf baru.",
   draft_held_for_account:
     "Draf ini milik akun lain. Beralih kembali ke akun tersebut untuk menyimpannya.",
   undo_send_other_account:
@@ -1149,6 +1151,7 @@ const common_id_additional = {
     "Hanya Anda yang dapat membaca kontak Anda. Aster tidak dapat melihat data ini.",
   wkd_encrypted_description:
     "Dienkripsi dengan kunci publik penerima yang dipublikasikan.",
+  message_end_to_end_encrypted: "Pesan ini dienkripsi ujung ke ujung.",
   files_end_to_end_encrypted: "File ini dienkripsi ujung ke ujung.",
   files_protected_in_transit:
     "File ini dilindungi dan dienkripsi selama transit.",
@@ -1185,6 +1188,8 @@ const common_id_additional = {
     "Perubahan yang Anda buat saat offline tidak dapat disimpan.",
   storage_key_saved_chats_pending:
     "Sebagian data chat tersimpan tidak dapat dipindahkan ke kunci baru Anda, sehingga Aster Mail masih menerima kunci lama Anda. Aster Mail terus mencoba.",
+  storage_key_saved_items_pending:
+    "Beberapa item tersimpan belum dapat diperbarui, sehingga kunci lama masih digunakan. Percobaan diulang setiap hari.",
   storage_key_update_pending:
     "Aster Mail tidak dapat menyelesaikan pembaruan kunci yang melindungi data tersimpan Anda. Perubahan Anda tetap tersimpan, dan Aster Mail akan terus mencoba di latar belakang.",
   offline_send_failed:
@@ -7390,13 +7395,24 @@ export const id: Translations = {
     safety_number_description:
       "Agar hanya {{name}} yang dapat membaca email terenkripsi Anda, bandingkan nomor ini dengan nomor di perangkat {{name}}, secara langsung atau melalui panggilan.",
     safety_number_changed_description:
-      "Kunci akun {{name}} berubah. Email Anda tetap terenkripsi. Agar tidak ada orang lain yang memegang kunci {{name}}, bandingkan nomor keamanan lagi.",
+      "Kunci enkripsi {{name}} berubah. Email Anda tetap terenkripsi. Agar tidak ada orang lain yang memegang kunci {{name}}, bandingkan nomor keamanan lagi.",
     safety_number_unavailable:
       "Nomor keamanan belum tersedia saat ini. Coba lagi nanti.",
     safety_number_copy: "Salin nomor",
     safety_number_mark_verified: "Tandai sebagai terverifikasi",
     safety_number_clear: "Hapus verifikasi",
+    safety_number_record_unreadable:
+      "Verifikasi tersimpan untuk kontak ini tidak dapat dibaca di perangkat ini. Hapus, lalu bandingkan lagi nomor keamanannya.",
     safety_number_save_failed: "Verifikasi tidak tersimpan. Coba lagi.",
+    safety_number_check_again: "Periksa lagi",
+    safety_number_unchecked_description:
+      "Aster tidak dapat mengonfirmasi kunci enkripsi {{name}} dari pemeriksaan Anda sebelumnya. Agar {{name}} tetap terverifikasi, bandingkan nomor keamanan lagi.",
+    safety_number_unchecked_send_title: "Bandingkan nomor keamanan dulu?",
+    safety_number_unchecked_send_description:
+      "Aster tidak dapat mengonfirmasi kunci enkripsi {{name}} dari pemeriksaan Anda sebelumnya. Jika Anda mengirim pesan ini tanpa membandingkan, {{name}} tetap belum terverifikasi dan Aster akan bertanya lagi lain kali.",
+    safety_number_send_once: "Kirim pesan ini",
+    safety_number_unbound_remove:
+      "Aster tidak dapat mencocokkan kunci enkripsi {{name}} saat ini dengan akunnya, sehingga Anda tidak dapat memverifikasinya. Agar tidak diminta membandingkan lagi, hapus verifikasi.",
     safety_number_unbound:
       "Anda belum dapat memverifikasi nomor keamanan ini karena kunci enkripsi kontak ini tidak cocok dengan akunnya. Kirim pesan kepadanya, lalu coba lagi.",
     app_you_are_here: "Anda di sini",
@@ -8662,6 +8678,10 @@ export const id: Translations = {
       "Perangkat ini belum mengonfirmasi kunci enkripsi penerima, jadi pesan tidak dikirim. Untuk mengirimnya, coba lagi, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain, lalu pilih Percayai kunci.",
     recipient_handshake_weaker:
       "Kunci enkripsi penerima kini memberikan perlindungan yang lebih lemah daripada sebelumnya, sehingga pesan tidak dikirim. Minta penerima membuka Aster atau memperbarui aplikasinya, lalu coba lagi.",
+    recipient_key_unchecked:
+      "Nomor keamanan penerima perlu dibandingkan lagi, sehingga pesan tidak dikirim. Buka kontaknya, pilih nomor keamanan, lalu bandingkan nomornya. Draf Anda tersimpan.",
+    recipient_verification_unreadable:
+      "Verifikasi nomor keamanan tersimpan milik penerima tidak dapat dibaca di perangkat ini, sehingga pesan tidak dikirim. Buka kontaknya, pilih nomor keamanan, lalu hapus verifikasi. Draf Anda tersimpan.",
     recipient_key_unreadable:
       "Kunci enkripsi penerima yang tersimpan tidak dapat dibaca di perangkat ini, sehingga pesan tidak dikirim. Untuk mengirimnya, konfirmasikan kunci tersebut dengan penerima melalui cara lain, lalu pilih Percayai kunci baru.",
     conversation_state_unconfirmed:
@@ -11293,9 +11313,6 @@ export const id: Translations = {
       "Pesan ke {{email}} tidak lagi memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
     repeated_delivery:
       "Pesan ini tiba lebih dari satu kali. Jika Anda tidak mengharapkan salinan kedua, konfirmasikan dengan pengirim melalui cara lain.",
-    sender_identity_first_contact_title: "Kontak pertama",
-    sender_identity_first_contact:
-      "Anda belum membandingkan nomor keamanan dengan pengirim ini. Untuk memastikan siapa yang mengirim pesan ini, bandingkan nomor keamanan dengan mereka.",
     sender_identity_unverified:
       "Pesan ini tidak dapat diverifikasi berasal dari pengirim ini. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
     sender_identity_mismatch:

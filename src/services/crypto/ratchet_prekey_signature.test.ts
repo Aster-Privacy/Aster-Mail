@@ -115,6 +115,36 @@ describe("ratchet prekey bundle signature", () => {
     expect(verdict).toBe("verified");
   });
 
+  it.each([
+    ["a signer whose clock runs half an hour ahead", 1_800_000, "verified"],
+    ["a signature dated days ahead", 3 * 86_400_000, "tampered"],
+  ])("judges %s", async (_name, ahead, verdict) => {
+    const identity_key = await openpgp.decryptKey({
+      privateKey: await openpgp.readPrivateKey({ armoredKey: owner_private }),
+      passphrase: PASSPHRASE,
+    });
+    const text =
+      "aster-ratchet-prekey-v2:" +
+      [KEM_IDENTITY, SIGNED_PREKEY, PQ_IDENTITY].join(".");
+    const signed = await openpgp.sign({
+      message: await openpgp.createCleartextMessage({ text }),
+      signingKeys: identity_key,
+      date: new Date(Date.now() + ahead),
+      format: "armored",
+    });
+    const field = array_to_base64(new TextEncoder().encode(String(signed)));
+
+    expect(
+      await verify_ratchet_prekey_bundle(
+        field,
+        KEM_IDENTITY,
+        SIGNED_PREKEY,
+        owner_public,
+        PQ_IDENTITY,
+      ),
+    ).toBe(verdict);
+  });
+
   it("rejects an expired owner even when the bundle was signed during its lifetime", async () => {
     const created = Date.now() - 86_400_000;
     const owner = await openpgp.generateKey({

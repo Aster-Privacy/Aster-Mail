@@ -1355,7 +1355,14 @@ export interface CommonTranslations {
   safety_number_copy: string;
   safety_number_mark_verified: string;
   safety_number_clear: string;
+  safety_number_record_unreadable: string;
   safety_number_save_failed: string;
+  safety_number_check_again: string;
+  safety_number_unchecked_description: string;
+  safety_number_unchecked_send_title: string;
+  safety_number_unchecked_send_description: string;
+  safety_number_send_once: string;
+  safety_number_unbound_remove: string;
   safety_number_unbound: string;
   couldnt_load: string;
   try_again_action: string;
@@ -2158,6 +2165,7 @@ export interface CommonTranslations {
   undo_send_already_sent: string;
   undo_send_failed: string;
   draft_held_for_account: string;
+  draft_saved_as_copy: string;
   undo_send_other_account: string;
   scheduled_edit_other_account: string;
   undo_send_held_for_account: string;
@@ -2605,6 +2613,7 @@ export interface CommonTranslations {
   encrypted_to_you_unconfirmed_sender: string;
   only_you_can_read_contacts: string;
   wkd_encrypted_description: string;
+  message_end_to_end_encrypted: string;
   files_end_to_end_encrypted: string;
   files_protected_in_transit: string;
   file_unverified_desc: string;
@@ -2628,6 +2637,7 @@ export interface CommonTranslations {
   offline_change_failed: string;
   storage_key_update_pending: string;
   storage_key_saved_chats_pending: string;
+  storage_key_saved_items_pending: string;
   offline_send_failed: string;
   offline_send_in_drafts: string;
   offline_send_expired_in_drafts: string;
@@ -9932,8 +9942,6 @@ export interface MailTranslations {
   recipient_identity_downgraded: string;
   sender_identity_unreadable: string;
   repeated_delivery: string;
-  sender_identity_first_contact_title: string;
-  sender_identity_first_contact: string;
   sender_identity_unverified: string;
   sender_identity_mismatch: string;
   recipient_identity_changed: string;
@@ -11638,6 +11646,8 @@ export interface ErrorTranslations {
   recipient_key_untrusted: string;
   recipient_key_unconfirmed: string;
   recipient_handshake_weaker: string;
+  recipient_key_unchecked: string;
+  recipient_verification_unreadable: string;
   recipient_key_unreadable: string;
   sent_copy_keys_missing: string;
   sent_copy_files_pending: string;
