@@ -110,6 +110,9 @@ vi.mock("@/components/guard/guard_approval_sheet", () => ({
 vi.mock("@/hooks/use_totp_required", () => ({
   TotpRequirementWarmup: stubs.empty,
 }));
+vi.mock("@/components/compose/key_check_send_prompt", () => ({
+  KeyCheckSendPrompt: () => null,
+}));
 vi.mock("@/components/compose/post_quantum_send_prompt", () => ({
   PostQuantumSendPrompt: stubs.empty,
 }));

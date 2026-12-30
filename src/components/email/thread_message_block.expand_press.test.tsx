@@ -89,7 +89,10 @@ vi.mock("@/lib/i18n/context", () => ({
 }));
 
 vi.mock("@/hooks/use_date_format", () => ({
-  use_date_format: () => ({ format_email_detail: () => "Oct 5, 2026" }),
+  use_date_format: () => ({
+    format_email_detail: () => "Oct 5, 2026",
+    format_exact_datetime: () => "Oct 5, 2026",
+  }),
 }));
 
 const settings = vi.hoisted(() => ({
@@ -123,9 +126,8 @@ const message: DecryptedThreadMessage = {
   is_external: false,
 };
 
-const { start_press_feedback, PRESS_ATTRIBUTE } = await import(
-  "@/lib/press_feedback"
-);
+const { start_press_feedback, PRESS_ATTRIBUTE } =
+  await import("@/lib/press_feedback");
 
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;

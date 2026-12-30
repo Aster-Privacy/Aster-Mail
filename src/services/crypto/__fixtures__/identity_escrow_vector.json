@@ -1,0 +1,10 @@
+{
+  "private_scalar_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "jwk_d": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "jwk_d_without_leading_zero": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+  "dedupe_key": "vector-message",
+  "row_id": "v4:vector-message",
+  "nonce": "oKGio6Slpqeoqaqr",
+  "payload": "a saved copy",
+  "ciphertext": "pYyU6o6Xn9OknG6Z7R/ftQx+AAaqczt2nbyHVA=="
+}

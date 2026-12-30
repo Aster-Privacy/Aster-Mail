@@ -30,14 +30,26 @@ export const es = {
     safety_number_description:
       "Para asegurarte de que solo {{name}} pueda leer tu correo cifrado, compara estos números con los que ve {{name}} en su dispositivo, en persona o en una llamada.",
     safety_number_changed_description:
-      "La clave de cuenta de {{name}} cambió. Tu correo sigue cifrado. Para asegurarte de que nadie más tenga las claves de {{name}}, vuelve a comparar los números de seguridad.",
+      "Las claves de cifrado de {{name}} cambiaron. Tu correo sigue cifrado. Para asegurarte de que nadie más tenga las claves de {{name}}, vuelve a comparar los números de seguridad.",
     safety_number_unavailable:
       "El número de seguridad no está disponible ahora. Inténtalo más tarde.",
     safety_number_copy: "Copiar número",
     safety_number_mark_verified: "Marcar como verificado",
     safety_number_clear: "Quitar verificación",
+    safety_number_record_unreadable:
+      "La verificación guardada de este contacto no se puede leer en este dispositivo. Quítala y vuelve a comparar el número de seguridad.",
     safety_number_save_failed:
       "No se guardó la verificación. Inténtalo de nuevo.",
+    safety_number_check_again: "Comprobar de nuevo",
+    safety_number_unchecked_description:
+      "Aster no puede confirmar la clave de cifrado de {{name}} a partir de tu comprobación anterior. Para que {{name}} siga como verificado, compara de nuevo los números de seguridad.",
+    safety_number_unchecked_send_title:
+      "¿Comparar primero los números de seguridad?",
+    safety_number_unchecked_send_description:
+      "Aster no puede confirmar la clave de cifrado de {{name}} a partir de tu comprobación anterior. Si envías este mensaje sin comparar, {{name}} queda sin verificar y Aster volverá a preguntar la próxima vez.",
+    safety_number_send_once: "Enviar este mensaje",
+    safety_number_unbound_remove:
+      "Aster no puede asociar la clave de cifrado actual de {{name}} con su cuenta, así que no puedes verificarla. Para que no se te vuelva a pedir que compares, quita la verificación.",
     safety_number_unbound:
       "Aún no puedes verificar este número de seguridad porque las claves de cifrado de este contacto no coinciden con su cuenta. Envíale un mensaje y vuelve a intentarlo.",
     couldnt_load: "No se pudo cargar.",
@@ -906,9 +918,12 @@ export const es = {
     post: "Publicar",
     link_copied: "Enlace copiado al portapapeles",
     invite_sent: "Invitación enviada",
+    sent_copy_missing: "Correo enviado, pero no se pudo guardar una copia en la carpeta Enviados.",
     email_sent: "Correo enviado.",
     undo_send_already_sent: "No se pudo deshacer. Ya se envió.",
     undo_send_failed: "No se pudo deshacer. Inténtalo de nuevo.",
+    draft_saved_as_copy:
+      "Este borrador cambió en otro lugar, así que tu texto se guardó como un borrador nuevo.",
     draft_held_for_account:
       "Este borrador pertenece a otra cuenta. Vuelve a esa cuenta para guardarlo.",
     undo_send_other_account:
@@ -1126,6 +1141,11 @@ export const es = {
       "Este archivo adjunto no se puede abrir porque su clave de cifrado no está disponible en este dispositivo.",
     attachment_content_mismatch:
       "Este archivo adjunto no coincide con el mensaje con el que llegó, por lo que no se abrió.",
+    attach_public_key: "Adjuntar clave pública",
+    no_public_key_for_address: "No hay ninguna clave pública para esta dirección",
+    public_key_not_attached:
+      "Tu clave pública no está disponible para esta dirección, así que no se adjuntó",
+    scheduled_no_public_key: "Los correos programados no incluyen tu clave pública",
     scheduled_no_attachments:
       "Los correos programados aún no pueden incluir archivos adjuntos. Envíalo ahora o quita los archivos para programarlo.",
     scheduled_connected_account:
@@ -1383,6 +1403,8 @@ export const es = {
       "No se pudo guardar un cambio que hiciste sin conexión.",
     storage_key_saved_chats_pending:
       "Algunos datos de chat guardados no se pudieron pasar a tu nueva clave, por lo que Aster Mail sigue aceptando tu clave anterior. Aster Mail lo sigue intentando.",
+    storage_key_saved_items_pending:
+      "Todavía no se pudieron actualizar algunos elementos guardados, por lo que una clave anterior sigue en uso. Se volverá a intentar cada día.",
     storage_key_update_pending:
       "Aster Mail no pudo terminar de actualizar la clave que protege tus datos guardados. Tus cambios se siguen guardando y Aster Mail sigue intentándolo en segundo plano.",
     offline_send_failed:
@@ -1647,6 +1669,7 @@ export const es = {
       "Tus cambios no se guardaron. Revisa tu conexión e inténtalo de nuevo. La versión anterior sigue ahí.",
     block: "Bloquear",
     state_province: "Estado / Provincia",
+    message_end_to_end_encrypted: "Este mensaje está cifrado de extremo a extremo.",
     files_end_to_end_encrypted:
       "Estos archivos están cifrados de extremo a extremo.",
     duplicate_send_blocked:
@@ -7570,9 +7593,21 @@ export const es = {
     below_quoted_description: "La firma aparece después del mensaje citado",
     above_quoted_text: "Encima del texto citado",
     above_quoted_description: "La firma aparece antes del mensaje citado",
+    signature_other_addresses: "Todas las demás direcciones",
+    signature_used_for_other: "Se usa para todas las demás direcciones",
+    signature_used_by: "La usa {{addresses}}",
+    signature_used_by_name: "La usa {{name}}",
+    signature_not_used: "No se usa automáticamente",
+    signature_default_help: "Para cambiar esto, actívalo en otra firma",
+    signature_primary_address: "Dirección principal",
+    signature_address_off: "Desactivada",
+    signature_moves_from: "Se moverá aquí desde {{name}} al guardar",
+    signature_duplicate: "Duplicar",
+    signature_copy_name: "{{name}} (copia)",
+    signature_stays_in_list: "Su firma sigue en tu lista.",
+    signatures_stay_with_addresses: "Las firmas siguen en las mismas direcciones de correo.",
+    address_change_effect_alias_body_keeps_signatures: "Se eliminan las reglas, los reenvíos y los alias inversos que configuraste para este alias. Los mensajes enviados a esa dirección siguen llegando, ahora como tu dirección principal.",
     signature_alias: "Aplicar a",
-    signature_alias_default: "Todos los alias (predeterminado)",
-    signature_alias_in_use: "Otra firma ya usa este alias. Elige otro alias.",
     signature_placement_inherit: "Usar ajuste global",
     signature_alias_conflict_error:
       "Otra firma ya usa este alias. Elige otro alias.",
@@ -10679,6 +10714,8 @@ export const es = {
     send_read_receipts_description:
       "Permite que los remitentes sepan cuándo abres sus mensajes.",
     alias_captcha_required: "Para crear un alias, completa el captcha.",
+    attach_public_key_title: "Adjuntar la clave pública a todos los correos",
+    attach_public_key_description: "Añade tu clave pública PGP como archivo .asc cuando tienes una clave para la dirección de envío. Los correos programados no la incluyen.",
     obscure_subject_title: "Ocultar el asunto en el correo cifrado",
     obscure_subject_description:
       "Sustituye el asunto visible por tres puntos cuando un mensaje está cifrado y lleva el asunto real dentro de la parte cifrada",
@@ -11227,9 +11264,6 @@ export const es = {
       "La clave de cifrado guardada de este remitente no se puede leer en este dispositivo, así que este mensaje no se puede verificar. Para volver a verificar sus mensajes, confirma la clave con esa persona por otro medio y elige Confiar en la nueva clave.",
     repeated_delivery:
       "Este mensaje llegó más de una vez. Si no esperabas una segunda copia, confírmalo con el remitente por otro medio.",
-    sender_identity_first_contact_title: "Primer contacto",
-    sender_identity_first_contact:
-      "Aún no has comparado los números de seguridad con este remitente. Para confirmar quién envió este mensaje, compara los números de seguridad con esa persona.",
     sender_identity_unverified:
       "No se puede verificar que este mensaje proceda de este remitente. Si no lo esperabas, confírmalo con esa persona por otro medio.",
     sender_identity_mismatch:
@@ -11412,6 +11446,7 @@ export const es = {
     show_plain_text: "Mostrar como texto sin formato",
     show_original: "Mostrar original",
     share: "Compartir",
+    removing_returns_to_sent: "Si lo quitas de la carpeta, vuelve a Enviados.",
     move_to_folder: "Mover a carpeta",
     apply_label: "Aplicar etiqueta",
     select: "Seleccionar",
@@ -13462,6 +13497,10 @@ export const es = {
       "Tu cuenta no tiene claves de cifrado publicadas, por lo que es posible que la copia de este mensaje en Enviados no se abra en tus otros dispositivos.",
     recipient_lane_key_refused:
       "La clave de cifrado publicada de un destinatario no superó la verificación, así que el mensaje no se envió. Volver a enviarlo no funcionará hasta que abra Aster y publique claves nuevas. Tu borrador está guardado.",
+    recipient_key_unchecked:
+      "Hay que comparar de nuevo el número de seguridad de un destinatario, así que el mensaje no se envió. Abre su contacto, selecciona el número de seguridad y compara los números. Tu borrador está guardado.",
+    recipient_verification_unreadable:
+      "La verificación guardada del número de seguridad de un destinatario no se puede leer en este dispositivo, por lo que el mensaje no se envió. Abre su contacto, selecciona el número de seguridad y quita la verificación. Tu borrador está guardado.",
     recipient_key_unreadable:
       "La clave de cifrado guardada de un destinatario no se puede leer en este dispositivo, así que el mensaje no se envió. Para enviarlo, confirma la clave con esa persona por otro medio y elige Confiar en la nueva clave.",
     conversation_state_unconfirmed:
@@ -15205,6 +15244,7 @@ export const es = {
     feature_recovery_codes_encryption:
       "Códigos de recuperación, regenerar códigos, códigos de respaldo",
     storage_format_title: "Formato de almacenamiento, IPFS, descentralizado",
+    attach_public_key_title: "adjuntar clave pública, compartir mi clave, archivo de clave pgp, asc",
     obscure_subject_title:
       "Ocultar asunto en correo cifrado, asunto cifrado, encabezados protegidos, ocultar asunto",
     trusted_devices:

@@ -29,6 +29,7 @@ import {
   is_primary_address,
 } from "@/utils/recipient_summary";
 import { use_auth_safe } from "@/contexts/auth_context";
+import { use_date_format } from "@/hooks/use_date_format";
 import type { TranslationKey } from "@/lib/i18n";
 import type { MailItem } from "@/services/api/mail";
 import type { DecryptedEmail } from "@/components/email/hooks/use_popup_viewer";
@@ -95,7 +96,6 @@ interface PopupEmailHeaderProps {
   pending_thread_count?: number;
   timestamp_date: React.MutableRefObject<Date | null>;
   snoozed_until?: string;
-  format_email_popup: (date: Date) => string;
   on_close: () => void;
   on_compose?: (email: string) => void;
   tracking_report?: ExternalContentReport | null;
@@ -120,7 +120,6 @@ export function PopupEmailHeader({
   pending_thread_count = 0,
   timestamp_date,
   snoozed_until,
-  format_email_popup,
   on_close,
   on_compose,
   tracking_report,
@@ -128,6 +127,7 @@ export function PopupEmailHeader({
   label_tokens,
   is_hint_visible,
 }: PopupEmailHeaderProps) {
+  const { format_exact_datetime } = use_date_format();
   const source_email = displayed_header(opened_email, thread_messages);
   const live_identity = useSyncExternalStore(
     subscribe_message_sender_identity,
@@ -294,6 +294,7 @@ export function PopupEmailHeader({
       <div className="flex items-center gap-2 mb-4">
         <div className="flex items-center gap-1 flex-shrink-0">
           <EncryptionInfoDropdown
+            message={email}
             e2e_verified={!!email.e2e_verified}
             sender_bound={!!email.e2e_sender_bound}
             details_sealed={!!email.e2e_details_sealed}
@@ -514,7 +515,7 @@ export function PopupEmailHeader({
                     </span>
                     <span className="min-w-0 text-txt-secondary">
                       {timestamp_date.current
-                        ? format_email_popup(timestamp_date.current)
+                        ? format_exact_datetime(timestamp_date.current)
                         : email.timestamp}
                     </span>
                   </div>

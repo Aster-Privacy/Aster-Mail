@@ -25,6 +25,7 @@ import {
   carried_draft_fields,
   has_missing_attachments,
   unresolved_draft_options,
+  with_public_key_choice,
   with_unresolved_entry,
   without_unresolved_options,
   type CarriedDraftFields,
@@ -38,6 +39,7 @@ export interface CarriedDraftFieldsState {
   current: () => CarriedDraftFields;
   restore: (source: CarriedDraftFields | null | undefined) => void;
   clear_unresolved: (cleared?: string) => void;
+  choose_public_key: (attach: boolean) => void;
   add_missing_files: (files?: MissingFiles) => void;
   missing_files: () => MissingFiles | undefined;
 }
@@ -81,6 +83,10 @@ export function use_carried_draft_fields(
       missing_files_ref.current = undefined;
     set_fields(fields_ref.current);
   }, []);
+  const choose_public_key = useCallback((attach: boolean) => {
+    fields_ref.current = with_public_key_choice(fields_ref.current, attach);
+    set_fields(fields_ref.current);
+  }, []);
   const add_missing_files = useCallback((files?: MissingFiles) => {
     const next = with_unresolved_entry(fields_ref.current, ATTACHMENTS_MISSING);
 
@@ -105,6 +111,7 @@ export function use_carried_draft_fields(
       current,
       restore,
       clear_unresolved,
+      choose_public_key,
       add_missing_files,
       missing_files,
     }),
@@ -113,6 +120,7 @@ export function use_carried_draft_fields(
       current,
       restore,
       clear_unresolved,
+      choose_public_key,
       add_missing_files,
       missing_files,
     ],

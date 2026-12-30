@@ -196,6 +196,7 @@ vi.mock("@/lib/i18n/context", () => ({
 vi.mock("@/hooks/use_date_format", () => ({
   use_date_format: () => ({
     format_email_detail: () => "",
+    format_exact_datetime: () => "",
     format_email_list: () => "",
   }),
 }));
@@ -317,10 +318,7 @@ describe("opening a message in a conversation", () => {
     expect(ids()).toEqual([OPENED]);
   });
 
-  it.each([
-    MAIL_EVENTS.REFRESH_REQUESTED,
-    MAIL_EVENTS.REACTIONS_CHANGED,
-  ])(
+  it.each([MAIL_EVENTS.REFRESH_REQUESTED, MAIL_EVENTS.REACTIONS_CHANGED])(
     "keeps the message on screen when %s arrives while the conversation loads",
     async (event) => {
       hold_thread();

@@ -83,7 +83,10 @@ vi.mock("@/hooks/use_alias_delivery", () => ({
   use_alias_delivery: () => null,
 }));
 vi.mock("@/hooks/use_date_format", () => ({
-  use_date_format: () => ({ format_email_detail: () => "Oct 5, 2026" }),
+  use_date_format: () => ({
+    format_email_detail: () => "Oct 5, 2026",
+    format_exact_datetime: () => "Oct 5, 2026",
+  }),
 }));
 
 const { ThreadMessageBlock } = await import("./thread_message_block");

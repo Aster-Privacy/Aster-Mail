@@ -24,6 +24,7 @@ import {
   lookup_identity_pin_record,
   lookup_owner_key_pin,
 } from "./ratchet_identity_pin";
+import { is_saved_owner_address_key } from "./owner_address_key";
 import { is_identity_bound_by_current_bundle } from "./ratchet_encrypt";
 import {
   is_admitted_history_key,
@@ -108,7 +109,10 @@ export async function owner_pin_admits(
     return false;
   }
 
-  if (await is_identity_bound_by_current_bundle(peer_email, identity_key)) {
+  if (
+    (await is_identity_bound_by_current_bundle(peer_email, identity_key)) ||
+    (await is_saved_owner_address_key(address, identity_key))
+  ) {
     if (slot) await note_owner_pinned_key(slot, identity_key);
 
     return true;

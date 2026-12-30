@@ -62,6 +62,9 @@ export interface ComposeToolbarState {
   toggle_plain_text_mode?: () => void;
   priority?: MailPriority;
   set_priority?: (priority: MailPriority) => void;
+  attach_public_key?: boolean;
+  public_key_available?: boolean;
+  toggle_attach_public_key?: () => void;
   has_external_recipients?: boolean;
   pgp_enabled?: boolean;
   pgp_override?: boolean | null;

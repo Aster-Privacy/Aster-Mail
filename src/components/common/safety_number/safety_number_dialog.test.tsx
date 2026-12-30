@@ -26,6 +26,7 @@ const h = vi.hoisted(() => ({
   load: vi.fn(),
   mark: vi.fn(),
   clear: vi.fn(),
+  state: vi.fn(),
   toast: vi.fn(),
 }));
 
@@ -61,6 +62,7 @@ vi.mock("@/services/crypto/safety_number_status", () => ({
   load_safety_number: h.load,
   mark_safety_number_verified: h.mark,
   clear_safety_number_verification: h.clear,
+  read_safety_number_state: h.state,
 }));
 
 import { SafetyNumberDialog } from "./safety_number_dialog";
@@ -82,7 +84,12 @@ const on_close = vi.fn();
 async function render(name: string): Promise<void> {
   await act(async () => {
     root.render(
-      <SafetyNumberDialog is_open email={EMAIL} name={name} on_close={on_close} />,
+      <SafetyNumberDialog
+        is_open
+        email={EMAIL}
+        name={name}
+        on_close={on_close}
+      />,
     );
   });
 }
@@ -105,6 +112,8 @@ beforeEach(() => {
   h.load.mockResolvedValue(VIEW);
   h.mark.mockReset();
   h.clear.mockReset();
+  h.state.mockReset();
+  h.state.mockResolvedValue(null);
   h.toast.mockReset();
   on_close.mockReset();
   container = document.createElement("div");
@@ -138,6 +147,29 @@ describe("safety number dialog", () => {
     expect(on_close).not.toHaveBeenCalled();
     expect(confirm_button().disabled).toBe(false);
   });
+
+  it.each(["changed", "unchecked"])(
+    "offers removal when a %s number cannot be verified",
+    async (state) => {
+      h.load.mockResolvedValue({ ...VIEW, state });
+      h.mark.mockResolvedValue("unbound");
+      h.clear.mockResolvedValue(true);
+      await render("Bob");
+
+      await act(async () => confirm_button().click());
+
+      expect(query("safety_number_unbound")).not.toBeNull();
+      expect(h.clear).not.toHaveBeenCalled();
+      expect(on_close).not.toHaveBeenCalled();
+      expect(confirm_button().textContent).toBe("common.safety_number_clear");
+
+      await act(async () => confirm_button().click());
+
+      expect(h.clear).toHaveBeenCalledWith(EMAIL);
+      expect(h.mark).toHaveBeenCalledTimes(1);
+      expect(on_close).toHaveBeenCalled();
+    },
+  );
 
   it("shows the address next to the display name", async () => {
     await render("Bob");

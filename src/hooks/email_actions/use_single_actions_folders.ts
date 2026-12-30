@@ -18,6 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  capture_sent_state,
+  restore_sent_state,
+  sent_move_scope,
+} from "@/services/sent_moves";
 import type { InboxEmail } from "@/types/email";
 import type { use_single_actions_core } from "./use_single_actions_core";
 
@@ -246,16 +251,21 @@ export function use_single_actions_folders(params: SingleActionsFolderParams) {
       };
 
       try {
+        const sent_state = capture_sent_state([email.id]);
+        const sent_scope = sent_move_scope();
         const result = await add_mail_item_folder(
           email.id,
           { folder_token },
-          scope,
+          { ...scope, ...sent_scope },
         );
 
         if (result.error) {
           set_action_error("label", result.error);
 
           return false;
+        }
+        if (sent_scope.moved_from_sent) {
+          config.on_remove_from_list?.(email.id);
         }
 
         clear_action_state("label");
@@ -285,10 +295,12 @@ export function use_single_actions_folders(params: SingleActionsFolderParams) {
               ).filter((folder) => folder.folder_token !== folder_token);
 
               for (const previous of previous_folders) {
-                await add_mail_item_folder(
-                  email.id,
-                  { folder_token: previous.folder_token },
-                  scope,
+                await restore_sent_state(sent_state, [email.id], (_, restore) =>
+                  add_mail_item_folder(
+                    email.id,
+                    { folder_token: previous.folder_token },
+                    { ...scope, ...restore },
+                  ),
                 );
               }
             }
@@ -330,6 +342,7 @@ export function use_single_actions_folders(params: SingleActionsFolderParams) {
       };
 
       try {
+        const sent_state = capture_sent_state([email.id]);
         const result = await remove_mail_item_folder(
           email.id,
           folder_token,
@@ -354,13 +367,20 @@ export function use_single_actions_folders(params: SingleActionsFolderParams) {
           action_type: "folder",
           email_ids: [email.id],
           on_undo: async () => {
-            const undo_result = await add_mail_item_folder(
-              email.id,
-              { folder_token },
-              scope,
+            const undo_results = await restore_sent_state(
+              sent_state,
+              [email.id],
+              (_, restore) =>
+                add_mail_item_folder(
+                  email.id,
+                  { folder_token },
+                  { ...scope, ...restore },
+                ),
             );
 
-            if (undo_result.error) throw new Error("undo remove label failed");
+            if (undo_results.some((undone) => undone.error)) {
+              throw new Error("undo remove label failed");
+            }
             emit_mail_changed();
           },
         });
@@ -404,10 +424,11 @@ export function use_single_actions_folders(params: SingleActionsFolderParams) {
           current_folders.length === 1
             ? current_folders[0].folder_token
             : undefined;
+        const sent_state = capture_sent_state([email.id]);
         const result = await move_mail_item(
           email.id,
           { folder_token, from_folder_token },
-          scope,
+          { ...scope, ...sent_move_scope() },
         );
 
         if (result.error) {
@@ -445,13 +466,21 @@ export function use_single_actions_folders(params: SingleActionsFolderParams) {
               if (removed.error) throw new Error("undo folder move failed");
             }
             if (undo_plan.restore_token) {
-              const restored = await add_mail_item_folder(
-                email.id,
-                { folder_token: undo_plan.restore_token },
-                scope,
+              const restore_token = undo_plan.restore_token;
+              const restored = await restore_sent_state(
+                sent_state,
+                [email.id],
+                (_, restore) =>
+                  add_mail_item_folder(
+                    email.id,
+                    { folder_token: restore_token },
+                    { ...scope, ...restore },
+                  ),
               );
 
-              if (restored.error) throw new Error("undo folder move failed");
+              if (restored.some((undone) => undone.error)) {
+                throw new Error("undo folder move failed");
+              }
             }
             emit_mail_item_updated({
               id: email.id,

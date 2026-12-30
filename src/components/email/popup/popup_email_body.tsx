@@ -88,7 +88,6 @@ interface PopupEmailBodyProps {
   };
   external_content_mode: "always" | undefined;
   snoozed_until?: string;
-  format_email_popup: (date: Date) => string;
   current_user_email: string;
   on_close: () => void;
   on_compose?: (email: string) => void;
@@ -154,7 +153,6 @@ export function PopupEmailBody({
   external_content_state,
   external_content_mode,
   snoozed_until,
-  format_email_popup,
   current_user_email,
   on_close,
   on_compose,
@@ -355,7 +353,6 @@ export function PopupEmailBody({
 
           <PopupEmailHeader
             email={email}
-            format_email_popup={format_email_popup}
             is_fullscreen={is_fullscreen}
             is_hint_visible={is_hint_visible}
             label_hints={label_hints}

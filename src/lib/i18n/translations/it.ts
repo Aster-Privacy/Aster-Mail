@@ -31,13 +31,25 @@ export const it = {
     safety_number_description:
       "Per assicurarti che solo {{name}} possa leggere la tua posta crittografata, confronta questi numeri con quelli sul dispositivo di {{name}}, di persona o durante una chiamata.",
     safety_number_changed_description:
-      "La chiave dell’account di {{name}} è cambiata. La tua posta è ancora crittografata. Per assicurarti che nessun altro abbia le chiavi di {{name}}, confronta di nuovo i numeri di sicurezza.",
+      "Le chiavi di crittografia di {{name}} sono cambiate. La tua posta è ancora crittografata. Per assicurarti che nessun altro abbia le chiavi di {{name}}, confronta di nuovo i numeri di sicurezza.",
     safety_number_unavailable:
       "Il numero di sicurezza non è disponibile al momento. Riprova più tardi.",
     safety_number_copy: "Copia numero",
     safety_number_mark_verified: "Segna come verificato",
     safety_number_clear: "Rimuovi verifica",
+    safety_number_record_unreadable:
+      "La verifica salvata per questo contatto non può essere letta su questo dispositivo. Rimuovila, poi confronta di nuovo il numero di sicurezza.",
     safety_number_save_failed: "La verifica non è stata salvata. Riprova.",
+    safety_number_check_again: "Controlla di nuovo",
+    safety_number_unchecked_description:
+      "Aster non può confermare la chiave di crittografia di {{name}} in base al controllo precedente. Per mantenere {{name}} come verificato, confronta di nuovo i numeri di sicurezza.",
+    safety_number_unchecked_send_title:
+      "Confrontare prima i numeri di sicurezza?",
+    safety_number_unchecked_send_description:
+      "Aster non può confermare la chiave di crittografia di {{name}} in base al controllo precedente. Se invii questo messaggio senza confrontare, {{name}} resta non verificato e Aster te lo chiederà di nuovo la prossima volta.",
+    safety_number_send_once: "Invia questo messaggio",
+    safety_number_unbound_remove:
+      "Aster non riesce ad associare l’attuale chiave di crittografia di {{name}} al suo account, quindi non puoi verificarla. Per non ricevere più la richiesta di confronto, rimuovi la verifica.",
     safety_number_unbound:
       "Non puoi ancora verificare questo numero di sicurezza perché le chiavi di crittografia di questo contatto non corrispondono al suo account. Inviagli un messaggio, poi riprova.",
     couldnt_load: "Impossibile caricare.",
@@ -900,9 +912,12 @@ export const it = {
     post: "Pubblica",
     link_copied: "Link copiato negli appunti",
     invite_sent: "Invito inviato",
+    sent_copy_missing: "Email inviata, ma non è stato possibile salvarne una copia nella cartella Posta inviata.",
     email_sent: "Email inviata.",
     undo_send_already_sent: "Annullamento non riuscito. Già inviato.",
     undo_send_failed: "Annullamento non riuscito. Riprova.",
+    draft_saved_as_copy:
+      "Questa bozza è stata modificata altrove, quindi il tuo testo è stato salvato come nuova bozza.",
     draft_held_for_account:
       "Questa bozza appartiene a un altro account. Torna a quell’account per salvarla.",
     undo_send_other_account:
@@ -1124,6 +1139,11 @@ export const it = {
       "Questo allegato non può essere aperto perché la sua chiave di crittografia non è disponibile su questo dispositivo.",
     attachment_content_mismatch:
       "Questo allegato non corrisponde al messaggio con cui è arrivato, quindi non è stato aperto.",
+    attach_public_key: "Allega chiave pubblica",
+    no_public_key_for_address: "Nessuna chiave pubblica per questo indirizzo",
+    public_key_not_attached:
+      "La tua chiave pubblica non è disponibile per questo indirizzo, quindi non è stata allegata",
+    scheduled_no_public_key: "Le email programmate non includono la tua chiave pubblica",
     scheduled_no_attachments:
       "Le email programmate non possono ancora includere allegati. Invia ora oppure rimuovi i file per programmarla.",
     scheduled_connected_account:
@@ -1382,6 +1402,8 @@ export const it = {
       "Non è stato possibile salvare una modifica che ha fatto offline.",
     storage_key_saved_chats_pending:
       "Non è stato possibile spostare alcuni dati delle chat salvate sulla tua nuova chiave, quindi Aster Mail accetta ancora la chiave precedente. Aster Mail continua a provare.",
+    storage_key_saved_items_pending:
+      "Non è stato ancora possibile aggiornare alcuni elementi salvati, quindi una chiave precedente resta in uso. Verrà effettuato un nuovo tentativo ogni giorno.",
     storage_key_update_pending:
       "Aster Mail non è riuscito a completare l'aggiornamento della chiave che protegge i tuoi dati salvati. Le modifiche vengono comunque salvate e Aster Mail continua a riprovare in background.",
     offline_send_failed:
@@ -1956,6 +1978,7 @@ export const it = {
       "Impossibile aprire questo messaggio su questo dispositivo. Questo accade spesso quando la sessione è terminata. Il suo messaggio e le sue chiavi sul server sono invariati.",
     decrypt_try_sign_out:
       "Per ricaricare le sue chiavi, esca e acceda di nuovo. Se il messaggio continua a non aprirsi, contatti hello@astermail.org.",
+    message_end_to_end_encrypted: "Questo messaggio è crittografato end-to-end.",
     files_end_to_end_encrypted: "Questi file sono crittografati end-to-end.",
     files_protected_in_transit:
       "Questi file sono stati protetti e crittografati durante il transito.",
@@ -10237,10 +10260,21 @@ export const it = {
       "Mostra 'Protetto da Aster Mail' in fondo alle email in uscita.",
     show_aster_branding_free_note:
       "Passa a un piano a pagamento per rimuovere la filigrana.",
+    signature_other_addresses: "Tutti gli altri indirizzi",
+    signature_used_for_other: "Usata per tutti gli altri indirizzi",
+    signature_used_by: "Usata da {{addresses}}",
+    signature_used_by_name: "Usata da {{name}}",
+    signature_not_used: "Non usata automaticamente",
+    signature_default_help: "Per cambiare questa impostazione, attivala per un’altra firma",
+    signature_primary_address: "Indirizzo principale",
+    signature_address_off: "Disattivato",
+    signature_moves_from: "Verrà spostato qui da {{name}} quando salvi",
+    signature_duplicate: "Duplica",
+    signature_copy_name: "{{name}} (copia)",
+    signature_stays_in_list: "La sua firma resta nel tuo elenco.",
+    signatures_stay_with_addresses: "Le firme restano sugli stessi indirizzi email.",
+    address_change_effect_alias_body_keeps_signatures: "Le regole, gli inoltri e gli alias inversi che hai impostato per questo alias vengono rimossi. I messaggi inviati a questo indirizzo continuano ad arrivare, ora come indirizzo principale.",
     signature_alias: "Applica a",
-    signature_alias_default: "Tutti gli alias (predefinito)",
-    signature_alias_in_use:
-      "Un'altra firma usa già questo alias. Scegli un alias diverso.",
     signature_placement_inherit: "Usa impostazione globale",
     signature_alias_conflict_error:
       "Un'altra firma usa già questo alias. Scegli un alias diverso.",
@@ -10671,6 +10705,8 @@ export const it = {
     send_read_receipts_description:
       "Fai sapere ai mittenti quando apri i loro messaggi.",
     alias_captcha_required: "Per creare un alias, completa il captcha.",
+    attach_public_key_title: "Allega la chiave pubblica a ogni email",
+    attach_public_key_description: "Aggiunge la tua chiave pubblica PGP come file .asc quando hai una chiave per l’indirizzo del mittente. Le email programmate non la includono.",
     obscure_subject_title: "Nascondi l’oggetto nella posta cifrata",
     obscure_subject_description:
       "Sostituisce l’oggetto visibile con tre puntini quando un messaggio è cifrato e porta l’oggetto reale nella parte cifrata",
@@ -11231,9 +11267,6 @@ export const it = {
       "La chiave di crittografia salvata di questo mittente non può essere letta su questo dispositivo, quindi questo messaggio non può essere verificato. Per verificare di nuovo i suoi messaggi, conferma la chiave con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
     repeated_delivery:
       "Questo messaggio è arrivato più di una volta. Se non ti aspettavi una seconda copia, chiedi conferma al mittente in un altro modo.",
-    sender_identity_first_contact_title: "Primo contatto",
-    sender_identity_first_contact:
-      "Non hai ancora confrontato i numeri di sicurezza con questo mittente. Per confermare chi ha inviato questo messaggio, confronta i numeri di sicurezza con questa persona.",
     sender_identity_unverified:
       "Non è possibile verificare che questo messaggio provenga da questo mittente. Se non te lo aspettavi, confermalo con questa persona in un altro modo.",
     sender_identity_mismatch:
@@ -11417,6 +11450,7 @@ export const it = {
     show_plain_text: "Mostra come testo semplice",
     show_original: "Mostra originale",
     share: "Condividi",
+    removing_returns_to_sent: "Se lo rimuovi dalla cartella, torna in Inviati.",
     move_to_folder: "Sposta in cartella",
     apply_label: "Applica etichetta",
     select: "Seleziona",
@@ -13475,6 +13509,10 @@ export const it = {
       "Il tuo account non ha chiavi di crittografia pubblicate, quindi la copia di questo messaggio in Inviati potrebbe non aprirsi sugli altri dispositivi.",
     recipient_lane_key_refused:
       "La chiave di crittografia pubblicata da un destinatario non ha superato la verifica, quindi il messaggio non è stato inviato. Il nuovo invio non funzionerà finché non apre Aster e pubblica nuove chiavi. La bozza è salvata.",
+    recipient_key_unchecked:
+      "Il numero di sicurezza di un destinatario deve essere confrontato di nuovo, quindi il messaggio non è stato inviato. Apri il contatto, seleziona il numero di sicurezza e confronta i numeri. La bozza è salvata.",
+    recipient_verification_unreadable:
+      "La verifica salvata del numero di sicurezza di un destinatario non può essere letta su questo dispositivo, quindi il messaggio non è stato inviato. Apri il contatto, seleziona il numero di sicurezza, poi rimuovi la verifica. La bozza è salvata.",
     recipient_key_unreadable:
       "La chiave di crittografia salvata di un destinatario non può essere letta su questo dispositivo, quindi il messaggio non è stato inviato. Per inviarlo, conferma la chiave con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
     conversation_state_unconfirmed:
@@ -15228,6 +15266,7 @@ export const it = {
     feature_recovery_codes_encryption:
       "codici di recupero, rigenera codici, codici di backup",
     storage_format_title: "formato di archiviazione, IPFS, decentralizzato",
+    attach_public_key_title: "allega chiave pubblica, condividi la mia chiave, file chiave pgp, asc",
     obscure_subject_title:
       "nascondi oggetto, oggetto crittografato, intestazioni protette, oggetto cifrato",
     trusted_devices:

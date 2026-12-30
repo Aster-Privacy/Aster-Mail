@@ -192,7 +192,7 @@ export function use_popup_viewer({
   account_id_ref.current = user?.id ?? null;
   const { t } = use_i18n();
   const { preferences } = use_preferences();
-  const { format_email_detail, format_email_popup } = use_date_format();
+  const { format_email_detail } = use_date_format();
   const [loaded_email, set_email] = useState<DecryptedEmail | null>(null);
   const email = loaded_email?.id === email_id ? loaded_email : null;
   const shown_email_ref = useRef<DecryptedEmail | null>(null);
@@ -1627,7 +1627,6 @@ export function use_popup_viewer({
     external_content_state,
     external_content_mode,
     snoozed_until,
-    format_email_popup,
     format_snooze_target: (date: Date) => format_snooze_target(date, t),
     format_snooze_remaining: (date: Date) => format_snooze_remaining(date, t),
     handle_drag_start: drag.handle_drag_start,

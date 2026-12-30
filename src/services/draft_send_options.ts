@@ -31,6 +31,7 @@ export interface MissingFiles {
 export interface DraftOptionsBlock {
   force_pgp?: true;
   scheduled_at?: string;
+  attach_public_key?: boolean;
   unresolved?: unknown[];
   [key: string]: unknown;
 }
@@ -233,6 +234,24 @@ export function with_draft_controls(
       block?.unresolved ?? [],
     ),
     unknown_fields: carried?.unknown_fields,
+  });
+}
+
+export function draft_public_key_choice(
+  source: CarriedDraftFields | null | undefined,
+): boolean | undefined {
+  const choice = source?.draft_options?.attach_public_key;
+
+  return typeof choice === "boolean" ? choice : undefined;
+}
+
+export function with_public_key_choice(
+  source: CarriedDraftFields,
+  attach_public_key: boolean,
+): CarriedDraftFields {
+  return carried_draft_fields({
+    draft_options: { ...source.draft_options, attach_public_key },
+    unknown_fields: source.unknown_fields,
   });
 }
 

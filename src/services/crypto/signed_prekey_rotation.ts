@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { EncryptedVault } from "./key_manager_core";
+import type { EncryptedVault, RatchetKeySet } from "./key_manager_core";
 
 import { array_to_base64 } from "./base64";
 import { RATCHET_PREVIOUS_KEYS_LIMIT } from "./key_manager_core";
@@ -112,12 +112,26 @@ export function apply_signed_prekey_rotation(
       : undefined,
   };
 
-  next.ratchet_previous_keys = retain_replaced_ratchet_keys(vault, next)?.slice(
-    0,
-    SIGNED_PREKEY_RETAINED_LIMIT,
-  );
+  const retained = retain_replaced_ratchet_keys(vault, next);
+
+  next.ratchet_previous_keys = retained && keep_every_identity(retained);
 
   return next;
+}
+
+function keep_every_identity(sets: RatchetKeySet[]): RatchetKeySet[] {
+  const kept = sets.slice(0, SIGNED_PREKEY_RETAINED_LIMIT);
+  const held = new Set(kept.map((set) => set.ratchet_identity_public));
+
+  for (const set of sets.slice(SIGNED_PREKEY_RETAINED_LIMIT)) {
+    if (!set.ratchet_identity_public) continue;
+    if (held.has(set.ratchet_identity_public)) continue;
+
+    held.add(set.ratchet_identity_public);
+    kept.push(set);
+  }
+
+  return kept;
 }
 
 export async function rotate_signed_prekey_if_due(

@@ -309,6 +309,13 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.storage_format_description",
   },
   {
+    id: "attach_public_key_title",
+    label_key: "settings.attach_public_key_title",
+    section: "encryption",
+    crumb_key: "settings_search.control",
+    description_key: "settings.attach_public_key_description",
+  },
+  {
     id: "obscure_subject_title",
     label_key: "settings.obscure_subject_title",
     section: "encryption",

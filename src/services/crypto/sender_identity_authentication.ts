@@ -28,10 +28,6 @@ import {
 import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
 import { verify_address_entry } from "./address_identity_entry";
 import {
-  owned_entry_keys,
-  type OwnedEntryKeys,
-} from "./address_entry_owner_binding";
-import {
   history_standing,
   received_at_us,
   standing_confirms,
@@ -56,11 +52,18 @@ import { base64_to_array, compute_hash } from "./key_manager_core";
 import { is_address_identity_mode_enabled } from "./crypto_enforcement_policy";
 import { owner_pin_admits, owner_pin_keeps } from "./owner_pin_gate";
 import {
+  address_entry_keys,
+  clear_address_key_lookups,
+  forget_address_key_lookups,
+  is_saved_owner_address_key,
+  resolve_address_entry_keys,
+} from "./owner_address_key";
+import {
   with_contact_lock,
   write_contact_entry,
   type ContactSlot,
 } from "./contact_entries";
-import { type LookupResult, PeerLookupCache } from "./sender_lookup_cache";
+import { PeerLookupCache } from "./sender_lookup_cache";
 
 import { trim_map_to_size } from "@/lib/bounded_map";
 import { extract_username_from_email } from "@/services/api/keys";
@@ -76,10 +79,6 @@ interface SenderPeer {
 const MAX_PEER_CACHE = 2000;
 const refresh_cache = new Map<string, number>();
 
-interface AddressEntryKeys extends OwnedEntryKeys {
-  failed?: boolean;
-}
-
 interface DirectoryAnswer<T> {
   answer: T | null;
   unfinished: boolean;
@@ -93,11 +92,6 @@ const published_lookups = new PeerLookupCache<DirectoryAnswer<string>>(
 const history_lookups = new PeerLookupCache<
   DirectoryAnswer<PublishedIdentityHistory>
 >(PUBLISHED_CACHE_TTL_MS, FAILED_LOOKUP_TTL_MS, MAX_PEER_CACHE);
-const address_entry_lookups = new PeerLookupCache<AddressEntryKeys>(
-  PUBLISHED_CACHE_TTL_MS,
-  FAILED_LOOKUP_TTL_MS,
-  MAX_PEER_CACHE,
-);
 
 export class SenderIdentityUnverifiedError extends Error {
   readonly sender_email: string;
@@ -228,59 +222,6 @@ async function resolve_published_history(
   return (await resolve_history_answer(peer)).answer;
 }
 
-async function resolve_address_entry_keys(
-  peer: string,
-): Promise<AddressEntryKeys> {
-  const none: AddressEntryKeys = { current: null, entries: [] };
-  const username = extract_username_from_email(peer);
-
-  if (!username) return none;
-
-  return address_entry_lookups.get(
-    peer,
-    async (): Promise<LookupResult<AddressEntryKeys>> => {
-      try {
-        const entry = await fetch_ratchet_identity(username, peer, true);
-
-        if (entry?.address_scoped !== true)
-          return { value: none, failed: false };
-
-        const { valid, endorsers } = verify_address_entry(peer, entry);
-
-        if (!valid) return { value: none, failed: false };
-
-        const history = await fetch_published_identity_history(
-          username,
-          peer,
-          true,
-        ).catch(() => undefined);
-        const listed = history?.address_scoped === true ? history.entries : [];
-        const keys = await owned_entry_keys(
-          peer,
-          username,
-          entry,
-          endorsers,
-          listed,
-        );
-        const failed = history === undefined;
-
-        return { value: { ...keys, failed }, failed };
-      } catch {
-        return { value: { ...none, failed: true }, failed: true };
-      }
-    },
-  );
-}
-
-function address_entry_keys(keys: AddressEntryKeys): string[] {
-  return [
-    ...(keys.current ? [keys.current] : []),
-    ...keys.entries.flatMap((entry) =>
-      entry.kem_identity_key ? [entry.kem_identity_key] : [],
-    ),
-  ];
-}
-
 async function key_standing(
   peer: string,
   identity_key: string,
@@ -403,6 +344,9 @@ async function resolve_continuity(
       );
 
       if (pinned.fingerprint === fingerprint) return "known";
+      if (await is_saved_owner_address_key(peer.address, sender_identity_key)) {
+        return "known";
+      }
 
       return remembered.includes(sender_identity_key)
         ? "superseded"
@@ -667,12 +611,12 @@ export function note_message_sender_identity(message_key: string): void {
 function forget_peer_lookups(peer: string): void {
   published_lookups.forget(peer);
   history_lookups.forget(peer);
-  address_entry_lookups.forget(peer);
+  forget_address_key_lookups(peer);
 }
 
 export function clear_sender_identity_authentication_cache(): void {
   published_lookups.clear();
   history_lookups.clear();
-  address_entry_lookups.clear();
+  clear_address_key_lookups();
   refresh_cache.clear();
 }

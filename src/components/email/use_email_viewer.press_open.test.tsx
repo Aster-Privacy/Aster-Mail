@@ -191,6 +191,7 @@ vi.mock("@/lib/i18n/context", () => ({
 vi.mock("@/hooks/use_date_format", () => ({
   use_date_format: () => ({
     format_email_detail: () => "",
+    format_exact_datetime: () => "",
     format_email_list: () => "",
   }),
 }));
@@ -298,12 +299,7 @@ describe("opening a message whose press already started loading it", () => {
     const thread = deferred<unknown>();
 
     h.thread_response = thread.promise;
-    const task = preload_email_detail(
-      OPENED,
-      "me@astermail.org",
-      false,
-      true,
-    );
+    const task = preload_email_detail(OPENED, "me@astermail.org", false, true);
     const view = render_viewer();
 
     await settle();
@@ -332,12 +328,7 @@ describe("opening a message whose press already started loading it", () => {
     h.thread_response = new Promise((resolve) =>
       setTimeout(() => resolve(thread_payload()), THREAD_DELAY_MS),
     );
-    void preload_email_detail(
-      OPENED,
-      "me@astermail.org",
-      false,
-      true,
-    );
+    void preload_email_detail(OPENED, "me@astermail.org", false, true);
     const view = render_viewer();
 
     while (view().is_loading && performance.now() - started_at < 3000) {

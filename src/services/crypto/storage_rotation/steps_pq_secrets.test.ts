@@ -218,13 +218,13 @@ describe("pq_secrets_step", () => {
     expect(server.rows.has(9)).toBe(false);
   });
 
-  it("treats a server without the secret list as nothing to reseal", async () => {
+  it("does not finish while the secret list is missing", async () => {
     const server = new PqServer();
 
     server.rows.set(1, await seal_secret(old_raw, secret_of(1)));
     server.ids_status = 404;
 
-    expect((await reseal(server)).status).toBe("done");
+    expect((await reseal(server)).status).toBe("interrupted");
     expect(server.bulk_sizes).toEqual([]);
   });
 

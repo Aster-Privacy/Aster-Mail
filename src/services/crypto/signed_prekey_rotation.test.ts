@@ -191,12 +191,43 @@ describe("signed prekey replacement", () => {
     }
 
     expect(
-      vault.ratchet_previous_keys!.map((set) => set.ratchet_signed_prekey_public),
+      vault.ratchet_previous_keys!.map(
+        (set) => set.ratchet_signed_prekey_public,
+      ),
     ).toEqual([
       "signed-prekey-public-2",
       "signed-prekey-public-1",
       "signed-prekey-public-0",
     ]);
+  });
+
+  it("keeps an older identity key when the limit is reached", () => {
+    let vault: EncryptedVault = {
+      ...make_vault(0),
+      ratchet_previous_keys: [
+        {
+          ratchet_identity_key: "older-identity-private",
+          ratchet_identity_public: "older-identity-public",
+          ratchet_signed_prekey: "older-signed-prekey-private",
+          ratchet_signed_prekey_public: "older-signed-prekey-public",
+        },
+      ],
+    };
+
+    for (let index = 1; index <= SIGNED_PREKEY_RETAINED_LIMIT + 8; index++) {
+      vault = apply_signed_prekey_rotation(vault, fresh(index))!;
+    }
+
+    const older = vault.ratchet_previous_keys!.filter(
+      (set) => set.ratchet_identity_public === "older-identity-public",
+    );
+
+    expect(older.map((set) => set.ratchet_identity_key)).toEqual([
+      "older-identity-private",
+    ]);
+    expect(vault.ratchet_previous_keys).toHaveLength(
+      SIGNED_PREKEY_RETAINED_LIMIT + 1,
+    );
   });
 
   it("bounds how many replaced keys are kept", () => {

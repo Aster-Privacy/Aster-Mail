@@ -661,9 +661,7 @@ async function sign_out_one(
     }
   }
 
-  const result = await remove_account(account.id, {
-    erase_contact_keys: true,
-  });
+  const result = await remove_account(account.id);
 
   if (!result.removed) return false;
   await clear_account_material(account.id).catch(() => undefined);

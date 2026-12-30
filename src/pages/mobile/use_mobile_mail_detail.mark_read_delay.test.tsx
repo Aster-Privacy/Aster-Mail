@@ -32,7 +32,10 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const preferences = vi.hoisted(() => ({
   force_dark_mode_emails: false,
   mark_as_read_delay: "immediate" as
-    "immediate" | "1_second" | "3_seconds" | "never",
+    | "immediate"
+    | "1_second"
+    | "3_seconds"
+    | "never",
 }));
 
 function message(id: string, is_read = false): DecryptedThreadMessage {
@@ -95,7 +98,10 @@ vi.mock("@/hooks/use_email_list", () => ({
   remove_email_from_view_cache: vi.fn(),
 }));
 vi.mock("@/hooks/use_date_format", () => ({
-  use_date_format: () => ({ format_email_detail: () => "" }),
+  use_date_format: () => ({
+    format_email_detail: () => "",
+    format_exact_datetime: () => "",
+  }),
 }));
 vi.mock("@/provider", () => ({ use_should_reduce_motion: () => true }));
 vi.mock("@/hooks/use_snooze", () => ({ use_snooze: () => ({}) }));

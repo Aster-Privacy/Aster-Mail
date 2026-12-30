@@ -65,6 +65,7 @@ vi.mock("@/lib/i18n/context", () => ({
 vi.mock("@/hooks/use_date_format", () => ({
   use_date_format: () => ({
     format_email_detail: () => "",
+    format_exact_datetime: () => "",
     format_email_list: () => "",
   }),
 }));
@@ -105,7 +106,10 @@ async function open_message(): Promise<{
   const errors: (string | null)[] = [];
 
   function Harness() {
-    const view = use_email_viewer({ email_id: "imported-1", on_dismiss: () => {} });
+    const view = use_email_viewer({
+      email_id: "imported-1",
+      on_dismiss: () => {},
+    });
 
     errors.push(view.error);
 
