@@ -122,6 +122,8 @@ vi.mock("./crypto/ratchet_manager", async () => {
   return {
     KeyPinUnavailableError: types.KeyPinUnavailableError,
     RecipientPinUnreadableError: types.RecipientPinUnreadableError,
+    RecipientVerificationUnreadableError:
+      types.RecipientVerificationUnreadableError,
     RecipientKeyUntrustedError: types.RecipientKeyUntrustedError,
     RecoveryLaneUnavailableError: class extends Error {},
     build_ratchet_envelope: (_identity: string, results: object) =>

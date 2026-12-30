@@ -80,8 +80,14 @@ import { retry_on_ratchet_lock_timeout } from "./send_queue_ratchet_lock_retry";
 import { find_consent_mismatches } from "./crypto/post_quantum_consent_binding";
 import {
   grant_covers,
+  unchecked_allowance,
   type PostQuantumGrant,
 } from "./crypto/post_quantum_grant";
+import {
+  RecipientKeyUncheckedError,
+  RecipientVerificationUnreadableError,
+} from "./crypto/ratchet_types";
+import { read_unchecked_identity } from "./crypto/safety_number_standing";
 import {
   find_unregistered_aster_addresses,
   missing_recipient_key_error,
@@ -140,10 +146,24 @@ function map_ratchet_error(err: unknown): unknown {
     );
   }
 
+  if (err instanceof RecipientKeyUncheckedError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_key_unchecked,
+    );
+  }
+
   if (err instanceof RecipientKeyUntrustedError) {
     return create_error(
       "encryption_failed",
       get_active_translations().errors.recipient_key_untrusted,
+    );
+  }
+
+  if (err instanceof RecipientVerificationUnreadableError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_verification_unreadable,
     );
   }
 
@@ -294,6 +314,7 @@ export interface PostQuantumCoverage {
   untrusted: string[];
   unreadable: string[];
   identities?: Record<string, string>;
+  unchecked?: Record<string, string>;
 }
 
 async function without_own_addresses(
@@ -301,9 +322,8 @@ async function without_own_addresses(
   sender_email: string,
 ): Promise<string[]> {
   try {
-    const { learn_own_addresses, own_address_forms } = await import(
-      "./send_private_bcc"
-    );
+    const { learn_own_addresses, own_address_forms } =
+      await import("./send_private_bcc");
 
     await learn_own_addresses(recipients, sender_email);
 
@@ -356,6 +376,15 @@ export async function check_post_quantum_status(
       }
 
       continue;
+    }
+
+    const unchecked = await read_unchecked_identity(recipient);
+
+    if (unchecked) {
+      coverage.unchecked = {
+        ...coverage.unchecked,
+        [recipient.toLowerCase()]: unchecked,
+      };
     }
 
     try {
@@ -668,6 +697,7 @@ export async function encrypt_for_recipients(
               : undefined,
             recipient.toLowerCase() === own_address ? own_bundle : undefined,
             owner,
+            unchecked_allowance(post_quantum_grant, recipient),
           ),
         );
       } catch (err) {

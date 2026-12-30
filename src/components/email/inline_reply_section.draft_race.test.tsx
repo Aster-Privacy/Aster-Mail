@@ -28,6 +28,7 @@ import { InlineReplySection } from "./inline_reply_section";
 
 import {
   create_draft,
+  update_draft,
   delete_draft,
   type Draft,
 } from "@/services/api/multi_drafts";
@@ -39,6 +40,7 @@ vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
 vi.mock("@/services/api/multi_drafts", () => ({
   create_draft: vi.fn(),
   update_draft: vi.fn(),
+  get_draft: vi.fn(),
   delete_draft: vi.fn(() => Promise.resolve({ data: true })),
 }));
 
@@ -287,6 +289,56 @@ describe("InlineReplySection draft race on send", () => {
     });
 
     expect(mocked_delete).toHaveBeenCalledWith("draft_inflight");
+  });
+
+  it("saves a new draft when the stored one changed elsewhere", async () => {
+    vi.mocked(update_draft).mockResolvedValue({
+      error: "conflict",
+      code: "CONFLICT",
+    });
+    mocked_create.mockResolvedValue({ data: make_draft("draft_copy") });
+
+    await act(async () => {
+      root.render(
+        <InlineReplySection
+          body="original body"
+          email_id="email_1"
+          existing_draft={{
+            id: "draft_shared",
+            version: 1,
+            content: {
+              to_recipients: ["them@example.com"],
+              cc_recipients: [],
+              bcc_recipients: [],
+              subject: "Subject",
+              message: "shared text",
+            },
+          }}
+          is_visible={true}
+          on_close={vi.fn()}
+          on_reply_sent={vi.fn()}
+          sender_email="them@example.com"
+          sender_name="Them"
+          subject="Subject"
+          thread_token="thread_1"
+          timestamp={new Date().toISOString()}
+        />,
+      );
+    });
+    await type_text("text from this device");
+
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    expect(mocked_create.mock.calls[0][0].message).toBe(
+      "text from this device",
+    );
+
+    await click_send();
+
+    expect(mocked_delete.mock.calls.flat()).toContain("draft_copy");
+    expect(mocked_delete.mock.calls.flat()).not.toContain("draft_shared");
   });
 
   it("closes the reply when the cancel request fails", async () => {

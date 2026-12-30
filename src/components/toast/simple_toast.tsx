@@ -149,6 +149,16 @@ export function SimpleToast({ position }: SimpleToastProps) {
         return;
       }
 
+      if (detail.reason === "saved_items") {
+        show_toast(
+          t("common.storage_key_saved_items_pending"),
+          "warning",
+          STORAGE_KEY_PENDING_TOAST_MS,
+        );
+
+        return;
+      }
+
       show_toast(
         t("common.storage_key_update_pending"),
         "warning",

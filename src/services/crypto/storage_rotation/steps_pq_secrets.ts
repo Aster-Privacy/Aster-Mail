@@ -143,32 +143,36 @@ export const pq_secrets_step: ResealStep = {
       STEP_NAME,
     );
 
-    if (listing) {
-      const key_ids = parse_key_ids(listing.key_ids);
+    if (!listing) {
+      mark_incomplete(ctx, STEP_NAME);
 
-      if (!key_ids) {
-        mark_incomplete(ctx, STEP_NAME);
-
-        return "incomplete";
-      }
-
-      let batch: PqSecretUpload[] = [];
-
-      for (const key_id of key_ids) {
-        const state = await reseal_pq_secret(ctx, key_id);
-
-        if (state === "current") ctx.counts.current += 1;
-        else if (state === "unreadable") ctx.counts.unreadable += 1;
-        else if (state === "missing") ctx.counts.skipped += 1;
-        else batch.push(state);
-
-        if (batch.length >= PQ_SECRET_BATCH_SIZE) {
-          await upload_batch(ctx, batch);
-          batch = [];
-        }
-      }
-      await upload_batch(ctx, batch);
+      return "incomplete";
     }
+
+    const key_ids = parse_key_ids(listing.key_ids);
+
+    if (!key_ids) {
+      mark_incomplete(ctx, STEP_NAME);
+
+      return "incomplete";
+    }
+
+    let batch: PqSecretUpload[] = [];
+
+    for (const key_id of key_ids) {
+      const state = await reseal_pq_secret(ctx, key_id);
+
+      if (state === "current") ctx.counts.current += 1;
+      else if (state === "unreadable") ctx.counts.unreadable += 1;
+      else if (state === "missing") ctx.counts.skipped += 1;
+      else batch.push(state);
+
+      if (batch.length >= PQ_SECRET_BATCH_SIZE) {
+        await upload_batch(ctx, batch);
+        batch = [];
+      }
+    }
+    await upload_batch(ctx, batch);
 
     progress.done = true;
     ctx.persist();

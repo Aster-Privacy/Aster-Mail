@@ -35,6 +35,7 @@ import {
   reaches_outside_recipients,
   shows_end_to_end,
 } from "@/services/crypto/sent_encryption_evidence";
+import { use_sender_identity_kind } from "@/components/email/banners/sender_identity_notice";
 import { marketing_url } from "@/lib/site_hosts";
 
 const ENCRYPTION_ARTICLE_URL = marketing_url(
@@ -58,6 +59,7 @@ interface EncryptionInfoDropdownProps {
   sender_verification?: SenderVerificationStatus;
   is_received?: boolean;
   system_origin?: boolean;
+  message?: Parameters<typeof use_sender_identity_kind>[0];
 }
 
 export function EncryptionInfoDropdown({
@@ -77,12 +79,17 @@ export function EncryptionInfoDropdown({
   sender_verification: reported_sender_verification,
   is_received,
   system_origin = false,
+  message,
 }: EncryptionInfoDropdownProps) {
   const { t } = use_i18n();
   const { preferences } = use_preferences();
   const reduce_motion = use_should_reduce_motion();
   const [is_open, set_is_open] = useState(false);
   const close_dropdown = useCallback(() => set_is_open(false), []);
+
+  const identity_kind = use_sender_identity_kind(message ?? { id: "" });
+  const awaits_history =
+    identity_kind === "first_contact" || identity_kind === "unproven";
 
   use_escape_layer(is_open, close_dropdown, "encryption_info_dropdown");
 
@@ -115,15 +122,17 @@ export function EncryptionInfoDropdown({
       : is_encrypted
         ? reaches_outside_recipients(flags)
           ? t("common.wkd_encrypted_description")
-          : names_sender_as_reader({
-                sent_encryption_scope,
-                e2e_sender_bound: sender_bound,
-                sender_verification,
-              })
-            ? details_sealed || sent_encryption_scope !== undefined
-              ? t("common.only_you_and_sender")
-              : t("common.only_you_and_sender_details_from_server")
-            : t("common.encrypted_to_you_unconfirmed_sender")
+          : awaits_history
+            ? t("common.message_end_to_end_encrypted")
+            : names_sender_as_reader({
+                  sent_encryption_scope,
+                  e2e_sender_bound: sender_bound,
+                  sender_verification,
+                })
+              ? details_sealed || sent_encryption_scope !== undefined
+                ? t("common.only_you_and_sender")
+                : t("common.only_you_and_sender_details_from_server")
+              : t("common.encrypted_to_you_unconfirmed_sender")
         : system_origin && !is_external
           ? t("common.encrypted_in_transit_from_aster")
           : t("common.encrypted_in_transit_stored");

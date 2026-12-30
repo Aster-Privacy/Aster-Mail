@@ -30,14 +30,25 @@ export const ja = {
     safety_number_description:
       "暗号化されたメールを {{name}} だけが読めることを確認するには、対面または通話で、{{name}} のデバイスに表示される数字とこの数字を比べてください。",
     safety_number_changed_description:
-      "{{name}} のアカウントキーが変更されました。メールは引き続き暗号化されています。{{name}} の鍵をほかの誰も持っていないことを確認するには、安全番号をもう一度比べてください。",
+      "{{name}} の暗号鍵が変更されました。メールは引き続き暗号化されています。{{name}} の鍵をほかの誰も持っていないことを確認するには、安全番号をもう一度比べてください。",
     safety_number_unavailable:
       "現在、安全番号を表示できません。しばらくしてからもう一度お試しください。",
     safety_number_copy: "番号をコピー",
     safety_number_mark_verified: "確認済みにする",
     safety_number_clear: "確認を解除",
+    safety_number_record_unreadable:
+      "この連絡先の保存済みの確認情報は、このデバイスで読み取れません。削除してから、安全番号をもう一度比較してください。",
     safety_number_save_failed:
       "確認を保存できませんでした。もう一度お試しください。",
+    safety_number_check_again: "もう一度確認",
+    safety_number_unchecked_description:
+      "Aster は、以前の確認内容から {{name}} の暗号化キーを確認できません。{{name}} を確認済みのままにするには、安全番号をもう一度比べてください。",
+    safety_number_unchecked_send_title: "先に安全番号を比べますか？",
+    safety_number_unchecked_send_description:
+      "Aster は、以前の確認内容から {{name}} の暗号化キーを確認できません。比べずにこのメッセージを送信すると、{{name}} は未確認のままになり、次回も確認を求められます。",
+    safety_number_send_once: "このメッセージを送信",
+    safety_number_unbound_remove:
+      "{{name}}の現在の暗号化キーをアカウントと照合できないため、確認できません。比較を求められないようにするには、確認を削除してください。",
     safety_number_unbound:
       "この連絡先の暗号化キーがアカウントと一致しないため、この安全番号はまだ確認できません。メッセージを送信してから、もう一度お試しください。",
     couldnt_load: "読み込めませんでした。",
@@ -939,6 +950,8 @@ export const ja = {
     email_sent: "メールを送信しました。",
     undo_send_already_sent: "元に戻せませんでした。送信済みです。",
     undo_send_failed: "元に戻せませんでした。もう一度お試しください。",
+    draft_saved_as_copy:
+      "この下書きは別の場所で変更されたため、入力した内容は新しい下書きとして保存されました。",
     draft_held_for_account:
       "この下書きは別のアカウントのものです。保存するには、そのアカウントに切り替えてください。",
     undo_send_other_account:
@@ -1411,6 +1424,8 @@ export const ja = {
     offline_change_failed: "オフライン中に行った変更を保存できませんでした。",
     storage_key_saved_chats_pending:
       "保存されたチャットデータの一部を新しい鍵に移行できなかったため、Aster Mail は以前の鍵も引き続き受け付けます。Aster Mail は移行を再試行し続けます。",
+    storage_key_saved_items_pending:
+      "保存済みの一部の項目をまだ更新できないため、古い鍵が引き続き使用されています。毎日再試行します。",
     storage_key_update_pending:
       "Aster Mail は保存済みデータを保護するキーの更新を完了できませんでした。変更は引き続き保存され、Aster Mail はバックグラウンドで再試行を続けます。",
     offline_send_failed: "オフライン中に作成したメールを送信できませんでした。",
@@ -1664,6 +1679,7 @@ export const ja = {
       "変更が保存されませんでした。接続を確認して、もう一度お試しください。以前の状態はそのまま残っています。",
     block: "ブロック",
     state_province: "都道府県",
+    message_end_to_end_encrypted: "このメッセージはエンドツーエンドで暗号化されています。",
     files_end_to_end_encrypted:
       "これらのファイルはエンドツーエンドで暗号化されています。",
     files_protected_in_transit:
@@ -10994,9 +11010,6 @@ export const ja = {
       "このデバイスでこの送信者の保存済み暗号鍵を読み取れないため、このメッセージを検証できません。再び検証できるようにするには、別の方法で相手に鍵を確認してから、「新しい鍵を信頼」を選択してください。",
     repeated_delivery:
       "このメッセージは複数回届きました。2 通目に心当たりがない場合は、別の方法で差出人に確認してください。",
-    sender_identity_first_contact_title: "初めての連絡",
-    sender_identity_first_contact:
-      "この送信者とはまだ安全番号を比べていません。このメッセージを誰が送信したかを確認するには、相手と安全番号を比べてください。",
     sender_identity_unverified:
       "このメッセージがこの送信者から送られたことを検証できません。心当たりがない場合は、別の方法で相手に確認してください。",
     sender_identity_mismatch:
@@ -13215,6 +13228,10 @@ export const ja = {
       "アカウントの暗号化キーが公開されていないため、送信済みにあるこのメッセージのコピーは他のデバイスで開けない場合があります。",
     recipient_lane_key_refused:
       "受信者が公開している暗号鍵が検証に失敗したため、メッセージは送信されませんでした。相手が Aster を開いて新しい鍵を公開するまで、再送信はできません。下書きは保存されています。",
+    recipient_key_unchecked:
+      "受信者の安全番号をもう一度比べる必要があるため、メッセージは送信されませんでした。連絡先を開き、安全番号を選択して、番号を比べてください。下書きは保存されています。",
+    recipient_verification_unreadable:
+      "受信者の安全番号の確認情報をこのデバイスで読み取れないため、メッセージは送信されませんでした。連絡先を開き、安全番号を選択して、確認を削除してください。下書きは保存されています。",
     recipient_key_unreadable:
       "このデバイスで受信者の保存済み暗号鍵を読み取れないため、メッセージは送信されませんでした。送信するには、別の方法で相手に鍵を確認してから、「新しい鍵を信頼」を選択してください。",
     conversation_state_unconfirmed:

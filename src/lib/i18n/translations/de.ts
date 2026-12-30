@@ -30,14 +30,26 @@ export const de = {
     safety_number_description:
       "Um sicherzustellen, dass nur {{name}} Ihre verschlüsselten E-Mails lesen kann, vergleichen Sie diese Zahlen mit denen auf dem Gerät von {{name}}, persönlich oder in einem Anruf.",
     safety_number_changed_description:
-      "Der Kontoschlüssel von {{name}} hat sich geändert. Ihre E-Mails bleiben verschlüsselt. Um sicherzustellen, dass niemand sonst die Schlüssel von {{name}} besitzt, vergleichen Sie die Sicherheitsnummern erneut.",
+      "Die Verschlüsselungsschlüssel von {{name}} haben sich geändert. Ihre E-Mails bleiben verschlüsselt. Um sicherzustellen, dass niemand sonst die Schlüssel von {{name}} besitzt, vergleichen Sie die Sicherheitsnummern erneut.",
     safety_number_unavailable:
       "Die Sicherheitsnummer ist gerade nicht verfügbar. Versuchen Sie es später erneut.",
     safety_number_copy: "Nummer kopieren",
     safety_number_mark_verified: "Als verifiziert markieren",
     safety_number_clear: "Verifizierung entfernen",
+    safety_number_record_unreadable:
+      "Die gespeicherte Bestätigung für diesen Kontakt kann auf diesem Gerät nicht gelesen werden. Entferne sie und vergleiche dann die Sicherheitsnummer erneut.",
     safety_number_save_failed:
       "Die Verifizierung wurde nicht gespeichert. Versuchen Sie es erneut.",
+    safety_number_check_again: "Erneut prüfen",
+    safety_number_unchecked_description:
+      "Aster kann den Verschlüsselungsschlüssel von {{name}} anhand Ihrer früheren Prüfung nicht bestätigen. Damit {{name}} als verifiziert markiert bleibt, vergleichen Sie die Sicherheitsnummern erneut.",
+    safety_number_unchecked_send_title:
+      "Zuerst Sicherheitsnummern vergleichen?",
+    safety_number_unchecked_send_description:
+      "Aster kann den Verschlüsselungsschlüssel von {{name}} anhand Ihrer früheren Prüfung nicht bestätigen. Wenn Sie diese Nachricht ohne Vergleich senden, bleibt {{name}} nicht verifiziert und Aster fragt beim nächsten Mal erneut.",
+    safety_number_send_once: "Diese Nachricht senden",
+    safety_number_unbound_remove:
+      "Aster kann den aktuellen Verschlüsselungsschlüssel von {{name}} nicht dem Konto zuordnen, daher können Sie ihn nicht verifizieren. Entfernen Sie die Verifizierung, um nicht mehr zum Vergleichen aufgefordert zu werden.",
     safety_number_unbound:
       "Sie können diese Sicherheitsnummer noch nicht verifizieren, weil die Verschlüsselungsschlüssel dieses Kontakts nicht zu seinem Konto passen. Senden Sie ihm eine Nachricht und versuchen Sie es dann erneut.",
     couldnt_load: "Laden fehlgeschlagen.",
@@ -798,6 +810,8 @@ export const de = {
     email_sent: "E-Mail gesendet.",
     undo_send_already_sent: "Rückgängig fehlgeschlagen. Bereits gesendet.",
     undo_send_failed: "Rückgängig fehlgeschlagen. Versuchen Sie es erneut.",
+    draft_saved_as_copy:
+      "Dieser Entwurf wurde an anderer Stelle geändert. Dein Text wurde daher als neuer Entwurf gespeichert.",
     draft_held_for_account:
       "Dieser Entwurf gehört zu einem anderen Konto. Wechseln Sie zurück zu diesem Konto, um ihn zu speichern.",
     undo_send_other_account:
@@ -1239,6 +1253,8 @@ export const de = {
       "Eine Änderung, die Sie offline vorgenommen haben, konnte nicht gespeichert werden.",
     storage_key_saved_chats_pending:
       "Einige gespeicherte Chatdaten konnten nicht auf deinen neuen Schlüssel umgestellt werden, deshalb akzeptiert Aster Mail weiterhin deinen älteren Schlüssel. Aster Mail versucht es weiter.",
+    storage_key_saved_items_pending:
+      "Einige gespeicherte Elemente konnten noch nicht aktualisiert werden, daher bleibt ein älterer Schlüssel in Gebrauch. Es wird täglich erneut versucht.",
     storage_key_update_pending:
       "Aster Mail konnte den Schlüssel, der Ihre gespeicherten Daten schützt, nicht vollständig aktualisieren. Ihre Änderungen werden weiterhin gespeichert, und Aster Mail versucht es im Hintergrund weiter.",
     offline_send_failed:
@@ -1530,6 +1546,7 @@ export const de = {
       "Während der Übertragung verschlüsselt und verschlüsselt gespeichert.",
     encrypted_in_transit_from_aster:
       "Diese Nachricht stammt von Aster, daher kannte Aster beim Senden ihren Inhalt. Sie ist bei der Übertragung geschützt, aber nicht Ende-zu-Ende-verschlüsselt.",
+    message_end_to_end_encrypted: "Diese Nachricht ist Ende-zu-Ende-verschlüsselt.",
     files_end_to_end_encrypted:
       "Diese Dateien sind Ende-zu-Ende-verschlüsselt.",
     files_protected_in_transit:
@@ -11357,9 +11374,6 @@ export const de = {
       "Der gespeicherte Verschlüsselungsschlüssel dieses Absenders kann auf diesem Gerät nicht gelesen werden, daher lässt sich diese Nachricht nicht verifizieren. Bestätigen Sie den Schlüssel auf anderem Weg mit dieser Person und wählen Sie dann „Neuem Schlüssel vertrauen“.",
     repeated_delivery:
       "Diese Nachricht ist mehr als einmal eingegangen. Wenn Sie keine zweite Kopie erwartet haben, lassen Sie sie sich vom Absender auf anderem Weg bestätigen.",
-    sender_identity_first_contact_title: "Erstkontakt",
-    sender_identity_first_contact:
-      "Sie haben die Sicherheitsnummern mit diesem Absender noch nicht verglichen. Um zu bestätigen, wer diese Nachricht gesendet hat, vergleichen Sie die Sicherheitsnummern mit dieser Person.",
     sender_identity_unverified:
       "Es lässt sich nicht verifizieren, dass diese Nachricht von diesem Absender stammt. Wenn Sie sie nicht erwartet haben, bestätigen Sie sie auf anderem Weg mit dieser Person.",
     sender_identity_mismatch:
@@ -13640,6 +13654,10 @@ export const de = {
       "Für dein Konto sind keine Verschlüsselungsschlüssel veröffentlicht. Daher lässt sich die Kopie dieser Nachricht in „Gesendet“ auf deinen anderen Geräten möglicherweise nicht öffnen.",
     recipient_lane_key_refused:
       "Der veröffentlichte Verschlüsselungsschlüssel eines Empfängers hat die Prüfung nicht bestanden, daher wurde die Nachricht nicht gesendet. Erneutes Senden funktioniert erst, wenn die Person Aster öffnet und neue Schlüssel veröffentlicht. Dein Entwurf ist gespeichert.",
+    recipient_key_unchecked:
+      "Die Sicherheitsnummer eines Empfängers muss erneut verglichen werden, daher wurde die Nachricht nicht gesendet. Öffnen Sie den Kontakt, wählen Sie die Sicherheitsnummer und vergleichen Sie die Nummern. Ihr Entwurf ist gespeichert.",
+    recipient_verification_unreadable:
+      "Die gespeicherte Bestätigung der Sicherheitsnummer eines Empfängers kann auf diesem Gerät nicht gelesen werden, daher wurde die Nachricht nicht gesendet. Öffne den Kontakt, wähle die Sicherheitsnummer und entferne die Bestätigung. Dein Entwurf ist gespeichert.",
     recipient_key_unreadable:
       "Der gespeicherte Verschlüsselungsschlüssel eines Empfängers kann auf diesem Gerät nicht gelesen werden, daher wurde die Nachricht nicht gesendet. Bestätigen Sie den Schlüssel auf anderem Weg und wählen Sie dann „Neuem Schlüssel vertrauen“.",
     conversation_state_unconfirmed:

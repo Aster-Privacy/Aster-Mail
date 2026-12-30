@@ -39,6 +39,8 @@ import {
   is_cached_plaintext_foreign,
   set_cached_ratchet_plaintext,
   type PlaintextBinding,
+  get_cached_ratchet_sender_key,
+  read_cached_opening,
 } from "./ratchet_plaintext_cache";
 import {
   mark_downgraded_plaintext,
@@ -57,6 +59,7 @@ const MAX_TRACKED_ESCROW_MISSES = 5000;
 const ESCROW_MISS_STORAGE_KEY = "astermail_escrow_misses";
 
 const escrow_misses = new Map<string, number>();
+const escrow_uploads = new Map<string, number>();
 
 let escrow_misses_loaded = false;
 let escrow_miss_flush_handle: ReturnType<typeof setTimeout> | null = null;
@@ -301,6 +304,8 @@ interface BoundEscrowPayload {
   unconfirmed_sender: boolean;
   downgraded: boolean;
   account_unbound: boolean;
+  sender_identity_key?: string;
+  opening_gap?: boolean;
   sent_at?: number;
   server_sent_at?: number;
 }
@@ -316,6 +321,8 @@ export interface EscrowedPlaintext {
 }
 
 export interface EscrowOpening {
+  sender_identity_key?: string;
+  opening_gap?: boolean;
   account_unbound?: boolean;
   account_bound?: boolean;
   sent_at?: number;
@@ -351,6 +358,10 @@ function encode_bound_payload(
     ...(opening.account_bound === true ? { b: 1 } : {}),
     ...(sent_at !== undefined ? { t: sent_at } : {}),
     ...(server_sent_at !== undefined ? { r: server_sent_at } : {}),
+    ...(opening.sender_identity_key ? { k: opening.sender_identity_key } : {}),
+    ...(opening.opening_gap !== undefined
+      ? { g: opening.opening_gap ? 1 : 0 }
+      : {}),
   });
 
   return new TextEncoder().encode(`${header}\n${plaintext}`);
@@ -372,6 +383,8 @@ function decode_bound_payload(bytes: ArrayBuffer): BoundEscrowPayload | null {
       b?: unknown;
       t?: unknown;
       r?: unknown;
+      k?: unknown;
+      g?: unknown;
     };
 
     if (typeof header.s !== "string" || typeof header.c !== "string") {
@@ -385,6 +398,12 @@ function decode_bound_payload(bytes: ArrayBuffer): BoundEscrowPayload | null {
       unconfirmed_sender: header.u === 1 || header.m === 1,
       downgraded: header.m === 1,
       account_unbound: header.a === 1 || header.b !== 1,
+      ...(typeof header.k === "string"
+        ? { sender_identity_key: header.k }
+        : {}),
+      ...(header.g === 0 || header.g === 1
+        ? { opening_gap: header.g === 1 }
+        : {}),
       sent_at: escrow_sent_at(header.t),
       server_sent_at:
         escrow_sent_at(header.t) !== undefined
@@ -469,7 +488,7 @@ async function post_escrow_entry(
   row_key: string,
   payload: Uint8Array,
   additional_data: Uint8Array,
-): Promise<boolean> {
+): Promise<{ stored: boolean; durable: boolean }> {
   const nonce = crypto.getRandomValues(new Uint8Array(12));
 
   const ciphertext = await crypto.subtle.encrypt(
@@ -478,20 +497,26 @@ async function post_escrow_entry(
     payload,
   );
 
-  const response = await api_client.post<{ durable?: boolean }>(
-    `${API_BASE}/plaintext`,
-    {
-      message_id: row_key,
-      encrypted_plaintext: array_to_base64(new Uint8Array(ciphertext)),
-      plaintext_nonce: array_to_base64(nonce),
-      durable: true,
-    },
-  );
+  const response = await api_client.post<{
+    durable?: boolean;
+    stored_permanently?: boolean;
+  }>(`${API_BASE}/plaintext`, {
+    message_id: row_key,
+    encrypted_plaintext: array_to_base64(new Uint8Array(ciphertext)),
+    plaintext_nonce: array_to_base64(nonce),
+    durable: true,
+  });
 
+  escrow_uploads.set(row_key, (escrow_uploads.get(row_key) ?? 0) + 1);
   escrow_misses.delete(row_key);
   flush_escrow_misses();
 
-  return !response?.error && response?.data?.durable === true;
+  const durable = !response?.error && response?.data?.durable === true;
+
+  return {
+    stored: durable || response?.data?.stored_permanently === true,
+    durable,
+  };
 }
 
 export async function upload_to_escrow(
@@ -515,10 +540,13 @@ export async function upload_to_escrow(
 
   if (!escrow_key) return false;
 
+  const saved_key = await get_cached_ratchet_sender_key(dedupe_key, binding);
+  const saved = await read_cached_opening(dedupe_key, binding);
+
   const verifying_key = await get_verifying_escrow_key();
 
   if (!copies.current()) return false;
-  const bound_durable = verifying_key
+  const bound_copy = verifying_key
     ? await post_escrow_entry(
         verifying_key,
         bound_escrow_key(dedupe_key),
@@ -527,13 +555,21 @@ export async function upload_to_escrow(
           plaintext,
           unconfirmed_sender,
           downgraded,
-          opening,
+          {
+            ...(saved_key ? { sender_identity_key: saved_key } : {}),
+            ...(saved?.opening_gap !== undefined
+              ? { opening_gap: saved.opening_gap }
+              : {}),
+            ...opening,
+          },
         ),
         escrow_aad_v3(dedupe_key),
       )
     : null;
 
-  if (bound_durable) await copies.remember(dedupe_key);
+  const bound_durable = bound_copy ? bound_copy.durable : null;
+
+  if (bound_copy?.stored) await copies.remember(dedupe_key);
   if (!copies.current()) return false;
 
   if (
@@ -551,7 +587,7 @@ export async function upload_to_escrow(
     escrow_aad_v2(dedupe_key),
   );
 
-  return unbound_durable && bound_durable !== false;
+  return unbound_durable.durable && bound_durable !== false;
 }
 
 async function unbound_escrow_writes_retired(): Promise<boolean> {
@@ -573,11 +609,16 @@ type EscrowRowLookup =
 async function lookup_escrow_row(row_key: string): Promise<EscrowRowLookup> {
   if (has_recent_escrow_miss(row_key)) return { state: "absent" };
 
+  const uploads_before = escrow_uploads.get(row_key);
   const response = await api_client.get<EscrowEntry>(
     `${API_BASE}/plaintext/${encodeURIComponent(row_key)}`,
   );
 
   if (response.code === "NOT_FOUND") {
+    if (escrow_uploads.get(row_key) !== uploads_before) {
+      return { state: "unavailable" };
+    }
+
     record_escrow_miss(row_key);
 
     return { state: "absent" };
@@ -676,10 +717,11 @@ async function adopt_bound_payload(
     false,
     binding,
     bound.unconfirmed_sender,
-    undefined,
+    bound.sender_identity_key,
     {
       downgraded: bound.downgraded,
       account_unbound: bound.account_unbound,
+      opening_gap: bound.opening_gap,
       sent_at: bound.sent_at,
       server_sent_at: bound.server_sent_at,
     },
@@ -823,10 +865,11 @@ export async function sync_escrow_to_cache(): Promise<void> {
         owner_id,
       },
       payload.unconfirmed_sender,
-      undefined,
+      payload.sender_identity_key,
       {
         downgraded: payload.downgraded,
         account_unbound: payload.account_unbound,
+        opening_gap: payload.opening_gap,
         sent_at: payload.sent_at,
         server_sent_at: payload.server_sent_at,
       },

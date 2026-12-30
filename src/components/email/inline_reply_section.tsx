@@ -67,6 +67,10 @@ import {
   type DraftType,
 } from "@/services/api/multi_drafts";
 import {
+  announce_draft_copy,
+  update_draft_keeping_both,
+} from "@/services/draft_copy";
+import {
   compose_options_from_draft,
   draft_option_kinds,
   draft_schedule_time,
@@ -260,7 +264,10 @@ export const InlineReplySection = forwardRef<
   useEffect(() => {
     if (!matching_draft) return;
     if (draft_id === matching_draft.id) {
-      if (matching_draft.version > draft_version) {
+      if (
+        matching_draft.version > draft_version &&
+        (matching_draft.content.message ?? "") === last_saved_text.current
+      ) {
         set_draft_version(matching_draft.version);
       }
 
@@ -370,33 +377,36 @@ export const InlineReplySection = forwardRef<
       };
 
       let is_draft_missing = false;
+      let is_conflict = false;
 
       if (draft_id) {
-        const push_update = (version: number) =>
-          update_draft(
-            draft_id,
-            content,
-            version,
-            vault,
-            "reply",
-            email_id,
-            undefined,
-            thread_token,
-            draft_owner,
-          );
-
-        let result = await push_update(draft_version);
-
-        if (result.code === "CONFLICT" && result.data) {
-          set_draft_version(result.data.version);
-          result = await push_update(result.data.version);
-        }
+        const result = await update_draft_keeping_both(
+          draft_id,
+          content,
+          draft_version,
+          vault,
+          (version) =>
+            update_draft(
+              draft_id,
+              content,
+              version,
+              vault,
+              "reply",
+              email_id,
+              undefined,
+              thread_token,
+              draft_owner,
+            ),
+        );
 
         if (result.owner_refused) return;
 
         is_draft_missing = result.code === "NOT_FOUND";
+        is_conflict = result.code === "CONFLICT";
 
-        if (is_draft_missing) {
+        if (is_conflict) {
+          draft_id_ref.current = null;
+        } else if (is_draft_missing) {
           missing_draft_id_ref.current = draft_id;
           draft_id_ref.current = null;
           set_draft_id(null);
@@ -416,7 +426,7 @@ export const InlineReplySection = forwardRef<
         }
       }
 
-      if (!draft_id || is_draft_missing) {
+      if (!draft_id || is_draft_missing || is_conflict) {
         const result = await create_draft(
           content,
           vault,
@@ -450,6 +460,7 @@ export const InlineReplySection = forwardRef<
           set_draft_id(result.data.id);
           set_draft_version(result.data.version);
           last_saved_text.current = text;
+          if (is_conflict) announce_draft_copy();
           on_draft_saved?.({
             id: result.data.id,
             version: result.data.version,

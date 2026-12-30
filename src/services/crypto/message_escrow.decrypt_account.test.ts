@@ -309,8 +309,7 @@ describe("saved copies of a message opened while accounts switch", () => {
   it.each<[string, () => () => unknown]>([
     [
       "a settled sender",
-      () => () =>
-        save_checked_sender(OPENING, "key", TEXT, "copy-1", "item-1", BINDING),
+      () => () => save_checked_sender(OPENING, "key", TEXT, "copy-1", BINDING),
     ],
     [
       "a settled opening",
@@ -319,7 +318,6 @@ describe("saved copies of a message opened while accounts switch", () => {
           { ...OPENING, unsettled: true },
           TEXT,
           "copy-1",
-          "item-1",
           BINDING,
         ),
     ],
@@ -332,8 +330,7 @@ describe("saved copies of a message opened while accounts switch", () => {
           return { plaintext: TEXT, error: null };
         });
 
-        return () =>
-          attempt(...([] as unknown as Parameters<typeof attempt>));
+        return () => attempt(...([] as unknown as Parameters<typeof attempt>));
       },
     ],
   ])("uploads after %s only for the starting account", async (_name, begin) => {

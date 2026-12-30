@@ -64,7 +64,6 @@ import {
   is_recipient_bundle_accepted,
   is_recipient_flagged_untrusted,
   identity_pin_presence,
-  type OwnerKeyPinStatus,
 } from "./ratchet_identity_pin";
 import { get_vault_from_memory } from "./memory_key_store";
 import {
@@ -134,7 +133,12 @@ import {
   commit_owner_pin_on_reuse,
   session_contradicts_pin,
 } from "./ratchet_owner_pin_reuse";
-import { null_unless_unavailable } from "./ratchet_lookup_outcome";
+import {
+  null_unless_unavailable,
+  RatchetLookupUnavailableError,
+} from "./ratchet_lookup_outcome";
+import { require_signed_verified_identity } from "./verified_identity_gate";
+import { verify_address_entry_bundle } from "./address_entry_verification";
 import {
   uncovered_status,
   type SessionPostQuantumStatus,
@@ -153,6 +157,7 @@ export async function encrypt_for_ratchet_recipient(
   required_recipient_identity?: string,
   local_bundle?: PrekeyBundle,
   captured_owner?: string | null,
+  allowed_unchecked_identity?: string,
 ): Promise<RatchetRecipientData | null> {
   const owner = await resolve_session_owner(captured_owner);
   const conversation_id = await derive_conversation_id(
@@ -173,51 +178,9 @@ export async function encrypt_for_ratchet_recipient(
       required_recipient_identity,
       local_bundle,
       owner,
+      allowed_unchecked_identity,
     ),
   );
-}
-
-function address_entry_owner_pin({
-  trust,
-  owner_pin,
-}: DirectoryVerdict): OwnerKeyPinStatus {
-  if (trust === "replaced") return "changed";
-
-  return owner_pin ?? (trust === "endorsed" ? "ok" : "first");
-}
-
-async function verify_address_entry_bundle(
-  bundle: PrekeyBundle,
-  pin_id: string,
-  directory: DirectoryVerdict,
-): Promise<BundleVerification> {
-  const flagged_untrusted = await is_recipient_flagged_untrusted(pin_id);
-
-  if (directory.trust === "invalid") {
-    return {
-      verdict: "tampered",
-      format: "v2",
-      strict: true,
-      owner_pin: "unknown",
-      flagged_untrusted,
-      accepted_by_user: await is_recipient_bundle_accepted(pin_id, bundle),
-      owner_public_key: null,
-    };
-  }
-
-  const owner_pin = address_entry_owner_pin(directory);
-
-  return {
-    verdict: "verified",
-    format: "v2",
-    strict: directory.trust !== "entry" || directory.owner_pin !== undefined,
-    owner_pin,
-    flagged_untrusted,
-    accepted_by_user: false,
-    owner_public_key: directory.owner_public_key ?? null,
-    self_bound: true,
-    signed_at: directory.signed_at ?? null,
-  };
 }
 
 async function verify_recipient_bundle(
@@ -376,7 +339,10 @@ async function signed_session_keys(
     return (
       !is_bundle_verification_rejected(verification) &&
       ((classical_session && !published.pq_kem_public_key) ||
-        bundle_has_signed_pq_identity(published, signature_covers_pq_identity(verification)))
+        bundle_has_signed_pq_identity(
+          published,
+          signature_covers_pq_identity(verification),
+        ))
     );
   } catch {
     return false;
@@ -568,6 +534,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
   required_recipient_identity?: string,
   local_bundle?: PrekeyBundle,
   owner: string | null = null,
+  allowed_unchecked_identity?: string,
 ): Promise<RatchetRecipientData | null> {
   const refuse_fallback = () =>
     refuse_classical_fallback(
@@ -583,8 +550,15 @@ async function encrypt_for_ratchet_recipient_unlocked(
       return null;
     }
 
+    const identity_superseded = await require_signed_verified_identity(
+      (recipient_email ?? recipient_username).toLowerCase(),
+      recipient_email,
+      undefined,
+      allowed_unchecked_identity,
+    );
+
     const stored_ratchet = await load_ratchet_state(conversation_id);
-    let ratchet = stored_ratchet;
+    let ratchet = identity_superseded ? null : stored_ratchet;
 
     if (
       ratchet &&
@@ -681,7 +655,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
                 recipient_username,
                 recipient_email,
                 identity ?? resolved_bundle ?? undefined,
-                !bootstrap?.pq_ciphertext && !bootstrap?.recipient_pq_identity_key,
+                !bootstrap?.pq_ciphertext &&
+                  !bootstrap?.recipient_pq_identity_key,
               ));
           }
 
@@ -908,7 +883,10 @@ async function encrypt_for_ratchet_recipient_unlocked(
     const session_bootstrap = ratchet.get_bootstrap();
 
     if (pq_authenticated && session_bootstrap) {
-      ratchet.set_bootstrap({ ...session_bootstrap, recipient_pq_signed: true });
+      ratchet.set_bootstrap({
+        ...session_bootstrap,
+        recipient_pq_signed: true,
+      });
     }
 
     const recovery_keys = resolve_recovery_lane_keys(
@@ -939,6 +917,17 @@ async function encrypt_for_ratchet_recipient_unlocked(
 
       return null;
     }
+
+    const used_identity_key = ratchet.get_bootstrap()?.recipient_identity_key;
+
+    if (!used_identity_key) throw new RatchetLookupUnavailableError();
+
+    await require_signed_verified_identity(
+      (recipient_email ?? recipient_username).toLowerCase(),
+      recipient_email,
+      used_identity_key,
+      allowed_unchecked_identity,
+    );
 
     const { message: encrypted, message_key } =
       await ratchet.encrypt_returning_message_key(body);
@@ -1041,11 +1030,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
 }
 
 export type PostQuantumRecipientStatus =
-  | "supported"
-  | "unsupported"
-  | "unverified"
-  | "downgraded"
-  | "untrusted";
+  "supported" | "unsupported" | "unverified" | "downgraded" | "untrusted";
 
 async function session_post_quantum_status(
   bootstrap: BootstrapData,
