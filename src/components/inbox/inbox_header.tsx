@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { moves_out_of_sent } from "@/services/sent_moves";
 import { FolderIcon as MenuFolderIcon } from "@heroicons/react/24/solid";
 import { LabelMenuIcon } from "@/components/ui/email_tag";
 import type { EmailCategory, InboxFilterType } from "@/types/email";
@@ -34,6 +35,7 @@ import {
   InboxIcon,
   ClockIcon,
   FolderIcon,
+  FolderArrowDownIcon,
   TagIcon,
   PlusIcon,
   StarIcon,
@@ -264,6 +266,10 @@ export function InboxHeader({
   select_all_disabled,
 }: InboxHeaderProps) {
   const { t } = use_i18n();
+  const moves_sent = moves_out_of_sent(current_view);
+  const folder_action_label = moves_sent
+    ? t("mail.move_to_folder")
+    : t("common.add_to_folders");
   const { preferences } = use_preferences();
   const navigate = useNavigate();
   const is_native = Capacitor.isNativePlatform();
@@ -273,7 +279,9 @@ export function InboxHeader({
   );
   const show_profile_pictures = preferences.show_profile_pictures !== false;
   const offer_unread = selection_is_read && !!on_mark_unread;
-  const read_label = offer_unread ? t("mail.mark_as_unread") : t("mail.mark_as_read");
+  const read_label = offer_unread
+    ? t("mail.mark_as_unread")
+    : t("mail.mark_as_read");
   const ReadActionIcon = offer_unread ? MarkUnreadIcon : MarkReadIcon;
   const has_selection = all_selected || some_selected;
   const bulk_move_handlers: Partial<
@@ -724,13 +732,17 @@ export function InboxHeader({
                 folders.length > 0 &&
                 on_folder_toggle && (
                   <DropdownMenu>
-                    <Tooltip tip={t("common.add_to_folders")}>
+                    <Tooltip tip={folder_action_label}>
                       <DropdownMenuTrigger asChild>
                         <button
-                          aria-label={t("common.add_to_folders")}
+                          aria-label={folder_action_label}
                           className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                         >
-                          <FolderIcon className="w-5 h-5" />
+                          {moves_sent ? (
+                            <FolderArrowDownIcon className="w-5 h-5" />
+                          ) : (
+                            <FolderIcon className="w-5 h-5" />
+                          )}
                         </button>
                       </DropdownMenuTrigger>
                     </Tooltip>
@@ -740,8 +752,13 @@ export function InboxHeader({
                       sideOffset={8}
                     >
                       <DropdownMenuLabel>
-                        {t("common.add_to_folders")}
+                        {folder_action_label}
                       </DropdownMenuLabel>
+                      {moves_sent && (
+                        <p className="max-w-60 px-2 pb-1.5 text-xs text-txt-muted">
+                          {t("mail.removing_returns_to_sent")}
+                        </p>
+                      )}
                       {folders.map((folder) => (
                         <DropdownMenuItem
                           key={folder.folder_token}
@@ -961,8 +978,13 @@ export function InboxHeader({
                         <>
                           <DropdownMenuSeparator />
                           <DropdownMenuLabel>
-                            {t("common.add_to_folders")}
+                            {folder_action_label}
                           </DropdownMenuLabel>
+                          {moves_sent && (
+                            <p className="max-w-60 px-2 pb-1.5 text-xs text-txt-muted">
+                              {t("mail.removing_returns_to_sent")}
+                            </p>
+                          )}
                           {folders.map((folder) => (
                             <DropdownMenuItem
                               key={folder.folder_token}

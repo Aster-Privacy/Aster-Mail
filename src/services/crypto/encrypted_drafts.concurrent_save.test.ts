@@ -23,11 +23,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const create_draft = vi.fn();
 const update_draft = vi.fn();
 const delete_draft = vi.fn();
+const get_draft = vi.fn();
 
 vi.mock("@/services/api/multi_drafts", () => ({
   create_draft: (...args: unknown[]) => create_draft(...args),
   update_draft: (...args: unknown[]) => update_draft(...args),
   delete_draft: (...args: unknown[]) => delete_draft(...args),
+  get_draft: (...args: unknown[]) => get_draft(...args),
 }));
 
 vi.mock("@/hooks/mail_events", () => ({
@@ -247,12 +249,15 @@ describe("draft_manager update event", () => {
 
   it("carries the saved attachments after a retried update", async () => {
     update_draft
-      .mockResolvedValueOnce({
-        error: "conflict",
-        code: "CONFLICT",
-        data: { id: "d1", version: 5 },
-      })
+      .mockResolvedValueOnce({ error: "conflict", code: "CONFLICT" })
       .mockResolvedValueOnce({ data: { id: "d1", version: 6 } });
+    get_draft.mockResolvedValue({
+      data: {
+        id: "d1",
+        version: 5,
+        content: { ...draft("two"), attachments: [file] },
+      },
+    });
     const context_id = draft_manager.create_context();
 
     await draft_manager.save_draft(context_id, draft("one"), vault);

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { is_moved_out_of_sent } from "@/services/sent_moves";
 import {
   adjust_stats_unread,
   adjust_stats_inbox,
@@ -36,6 +37,8 @@ export interface StatDeltas {
 
 interface StatSubject {
   item_type: string;
+  moved_from_sent?: boolean;
+  folders?: readonly unknown[];
   is_read: boolean;
   is_archived?: boolean;
 }
@@ -49,7 +52,10 @@ export function compute_stat_deltas(
   return {
     unread: in_inbox && !email.is_read ? direction : 0,
     inbox: in_inbox ? direction : 0,
-    sent: email.item_type === "sent" ? direction : 0,
+    sent:
+      email.item_type === "sent" && !is_moved_out_of_sent(email)
+        ? direction
+        : 0,
     trash: 0,
     archived: email.is_archived ? direction : 0,
   };

@@ -154,6 +154,7 @@ import {
   with_draft_controls,
 } from "@/services/draft_send_options";
 import { open_draft_options } from "@/services/draft_options_record";
+import { use_public_key_option } from "@/components/compose/use_public_key_option";
 
 export interface UseComposeOptions {
   on_close: () => void;
@@ -212,6 +213,9 @@ export interface UseComposeReturn {
   toggle_plain_text_mode: () => void;
   priority: MailPriority;
   set_priority: (priority: MailPriority) => void;
+  attach_public_key: boolean;
+  public_key_available: boolean;
+  toggle_attach_public_key: () => void;
   show_plain_text_confirm: boolean;
   confirm_plain_text_mode: () => void;
   cancel_plain_text_confirm: () => void;
@@ -460,7 +464,10 @@ export function use_compose({
   const sender_manually_selected_ref = useRef(false);
   const preferred_sender_ready = use_preferred_sender_ready();
 
+  const before_sender_change_ref = useRef<() => void>(() => {});
+
   const set_selected_sender = useCallback((value: SenderOption | null) => {
+    if (value !== null) before_sender_change_ref.current();
     sender_manually_selected_ref.current = value !== null;
     set_selected_sender_state(value);
   }, []);
@@ -761,6 +768,13 @@ export function use_compose({
     () => commit_typed_recipients_ref.current(),
     [],
   );
+
+  const public_key_option = use_public_key_option({
+    sender_email: selected_sender?.email || user?.email,
+    fields: carried_fields.fields,
+    preference: preferences.attach_public_key,
+    choose: carried_fields.choose_public_key,
+  });
 
   const send_hook = use_compose_send({
     flush_input: flush_editor_input_now,
@@ -1626,6 +1640,31 @@ export function use_compose({
 
   const last_signature_id_ref = useRef<string | null>(null);
 
+  before_sender_change_ref.current = () => {
+    const editor = message_textarea_ref.current;
+
+    if (content_initialized_ref.current || !edit_draft || !editor) return;
+    if (
+      edit_draft.id === "" &&
+      edit_draft.draft_type !== "new" &&
+      !edit_draft.is_restored_send
+    ) {
+      return;
+    }
+
+    const previous = signature_for_sender(
+      selected_sender,
+      resolve_signature,
+      default_signature,
+    );
+
+    content_initialized_ref.current = true;
+    last_signature_id_ref.current =
+      find_own_signature(editor)?.getAttribute("data-aster-signature-id") ??
+      previous?.id ??
+      null;
+  };
+
   useLayoutEffect(() => {
     if (!content_initialized_ref.current) return;
     if (preferences.signature_mode !== "auto") return;
@@ -1640,8 +1679,11 @@ export function use_compose({
     );
 
     if (!target) {
-      const stale =
-        selected_sender?.type === "ghost" ? find_own_signature(editor) : null;
+      const had_signature =
+        !!selected_sender &&
+        (selected_sender.type === "ghost" ||
+          last_signature_id_ref.current !== null);
+      const stale = had_signature ? find_own_signature(editor) : null;
 
       if (stale) {
         stale.remove();
@@ -1650,8 +1692,8 @@ export function use_compose({
             ? editor_plain_text(editor)
             : read_compose_editor_html(editor.innerHTML),
         );
+        last_signature_id_ref.current = null;
       }
-      last_signature_id_ref.current = null;
 
       return;
     }
@@ -1890,6 +1932,7 @@ export function use_compose({
     toggle_plain_text_mode: editor_hook.toggle_plain_text_mode,
     priority,
     set_priority,
+    ...public_key_option,
     show_plain_text_confirm: editor_hook.show_plain_text_confirm,
     confirm_plain_text_mode: editor_hook.confirm_plain_text_mode,
     cancel_plain_text_confirm: editor_hook.cancel_plain_text_confirm,

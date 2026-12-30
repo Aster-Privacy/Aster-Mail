@@ -886,9 +886,12 @@ export const ru = {
     post: "Опубликовать",
     link_copied: "Ссылка скопирована в буфер обмена",
     invite_sent: "Приглашение отправлено",
+    sent_copy_missing: "Письмо отправлено, но сохранить копию в папке «Отправленные» не удалось.",
     email_sent: "Письмо отправлено.",
     undo_send_already_sent: "Не удалось отменить. Письмо уже отправлено.",
     undo_send_failed: "Не удалось отменить. Попробуйте ещё раз.",
+    draft_saved_as_copy:
+      "Этот черновик изменился в другом месте, поэтому ваш текст сохранен в новом черновике.",
     draft_held_for_account:
       "Этот черновик принадлежит другому аккаунту. Вернитесь в этот аккаунт, чтобы сохранить его.",
     undo_send_other_account:
@@ -1106,6 +1109,11 @@ export const ru = {
       "Это вложение нельзя открыть, потому что ключ шифрования недоступен на этом устройстве.",
     attachment_content_mismatch:
       "Это вложение не соответствует сообщению, с которым оно пришло, поэтому оно не было открыто.",
+    attach_public_key: "Прикрепить открытый ключ",
+    no_public_key_for_address: "Для этого адреса нет открытого ключа",
+    public_key_not_attached:
+      "Открытый ключ недоступен для этого адреса, поэтому он не прикреплён",
+    scheduled_no_public_key: "Запланированные письма не содержат ваш открытый ключ",
     scheduled_no_attachments:
       "Запланированные письма пока не могут содержать вложения. Отправьте сейчас или удалите файлы, чтобы запланировать.",
     scheduled_connected_account:
@@ -7647,10 +7655,21 @@ export const ru = {
     below_quoted_description: "Подпись появляется после цитируемого сообщения",
     above_quoted_text: "Над цитируемым текстом",
     above_quoted_description: "Подпись появляется перед цитируемым сообщением",
+    signature_other_addresses: "Все остальные адреса",
+    signature_used_for_other: "Используется для всех остальных адресов",
+    signature_used_by: "Используется: {{addresses}}",
+    signature_used_by_name: "Используется: {{name}}",
+    signature_not_used: "Не используется автоматически",
+    signature_default_help: "Чтобы изменить это, включите параметр для другой подписи",
+    signature_primary_address: "Основной адрес",
+    signature_address_off: "Отключен",
+    signature_moves_from: "При сохранении переместится сюда из «{{name}}»",
+    signature_duplicate: "Дублировать",
+    signature_copy_name: "{{name}} (копия)",
+    signature_stays_in_list: "Подпись останется в вашем списке.",
+    signatures_stay_with_addresses: "Подписи остаются на тех же адресах эл. почты.",
+    address_change_effect_alias_body_keeps_signatures: "Правила, пересылка и обратные псевдонимы, настроенные для этого псевдонима, будут удалены. Письма на этот адрес продолжат приходить, теперь как на основной адрес.",
     signature_alias: "Применить к",
-    signature_alias_default: "Все псевдонимы (по умолчанию)",
-    signature_alias_in_use:
-      "Этот псевдоним уже используется другой подписью. Выберите другой псевдоним.",
     signature_placement_inherit: "Использовать общую настройку",
     signature_alias_conflict_error:
       "Этот псевдоним уже используется другой подписью. Выберите другой псевдоним.",
@@ -10760,6 +10779,8 @@ export const ru = {
     send_read_receipts_description:
       "Отправители узнают, когда вы открыли их письма.",
     alias_captcha_required: "Пройдите проверку, чтобы создать псевдоним.",
+    attach_public_key_title: "Прикреплять открытый ключ к каждому письму",
+    attach_public_key_description: "Добавляет ваш открытый PGP-ключ в виде файла .asc, если у вас есть ключ для адреса отправителя. Запланированные письма его не содержат.",
     obscure_subject_title: "Скрывать тему в зашифрованных письмах",
     obscure_subject_description:
       "Заменяет видимую тему тремя точками, когда письмо зашифровано, а настоящую тему передаёт внутри зашифрованной части",
@@ -11552,6 +11573,7 @@ export const ru = {
     show_plain_text: "Показать как обычный текст",
     show_original: "Показать оригинал",
     share: "Поделиться",
+    removing_returns_to_sent: "Если убрать письмо из папки, оно вернется в «Отправленные».",
     move_to_folder: "Переместить в папку",
     apply_label: "Применить метку",
     select: "Выбрать",
@@ -15358,6 +15380,7 @@ export const ru = {
     feature_recovery_codes_encryption:
       "создать коды заново, резервные коды, коды восстановления",
     storage_format_title: "формат хранения, ipfs, децентрализованный",
+    attach_public_key_title: "прикрепить открытый ключ, поделиться ключом, файл ключа pgp, asc",
     obscure_subject_title:
       "скрыть тему, защищенные заголовки, зашифрованная тема, шифрование темы",
     trusted_devices:

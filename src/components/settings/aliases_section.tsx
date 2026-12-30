@@ -28,6 +28,7 @@ import {
 import { Button, IslandSection, IslandSections, PillButton } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { use_kept_signature_note } from "@/hooks/use_kept_signature_note";
 import { count_toward_alias_limit } from "@/lib/alias_limit_count";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import {
@@ -106,6 +107,7 @@ function read_initial_tab(): AliasTab {
 export function AliasesSection() {
   const { t } = use_i18n();
   const { is_feature_locked, plan_code, limits } = use_plan_limits();
+  const with_signature_note = use_kept_signature_note();
   const alias_csv_locked = is_feature_locked("has_advanced_aliases");
   const hook = use_aliases();
 
@@ -514,13 +516,14 @@ export function AliasesSection() {
       <ConfirmationModal
         confirm_text={t("common.delete")}
         is_open={hook.alias_delete_confirm.is_open}
-        message={
+        message={with_signature_note(
           alias_pending_delete
             ? t("settings.delete_alias_confirmation_named", {
                 address: alias_pending_delete.full_address,
               })
-            : t("settings.delete_alias_confirmation")
-        }
+            : t("settings.delete_alias_confirmation"),
+          [hook.alias_delete_confirm.id],
+        )}
         on_cancel={() =>
           hook.set_alias_delete_confirm({ is_open: false, id: null })
         }
@@ -532,13 +535,14 @@ export function AliasesSection() {
       <ConfirmationModal
         confirm_text={t("common.delete")}
         is_open={hook.domain_addr_delete_confirm.is_open}
-        message={
+        message={with_signature_note(
           domain_addr_pending_delete
             ? t("settings.delete_address_confirmation_named", {
                 address: `${domain_addr_pending_delete.local_part}@${domain_addr_pending_delete.domain_name}`,
               })
-            : t("settings.delete_address_confirmation")
-        }
+            : t("settings.delete_address_confirmation"),
+          [hook.domain_addr_delete_confirm.id],
+        )}
         on_cancel={() =>
           hook.set_domain_addr_delete_confirm({
             is_open: false,

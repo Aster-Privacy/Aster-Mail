@@ -132,6 +132,10 @@ vi.mock("@/services/crypto/mail_metadata", () => ({
 
 vi.mock("@/services/crypto/attachment_crypto", () => ({
   encrypt_attachments_for_send: vi.fn(async () => []),
+  plan_sealed_attachments: vi.fn(async () => ({
+    session_keys: [],
+    manifest: [],
+  })),
   prepare_external_attachments: vi.fn(() => []),
   wipe_sealed_attachment_plan: vi.fn(),
 }));
@@ -1491,5 +1495,45 @@ describe("reencrypt_all_sent_mail", () => {
       failed: 0,
       locked_attachments: 0,
     });
+  });
+});
+
+describe("public key attachment on the send paths", () => {
+  async function load_identity_key(): Promise<void> {
+    const pair = await openpgp.generateKey({
+      userIDs: [{ name: "Owner", email: "owner@astermail.org" }],
+      format: "armored",
+    });
+
+    h.vault = {
+      identity_key: pair.privateKey,
+      ratchet_identity_key: "",
+      ratchet_identity_public: "",
+    };
+  }
+
+  it("attaches the key on an immediate send", async () => {
+    await load_identity_key();
+    await execute_send(queued({ attach_public_key: true }));
+
+    const [files] = vi.mocked(encrypt_attachments_for_send).mock.calls[0];
+
+    expect(files.map((file) => file.mime_type)).toEqual([
+      "application/pgp-keys",
+    ]);
+  });
+
+  it("attaches the key on an outside recipient send", async () => {
+    const { prepare_external_attachments } =
+      await import("./crypto/attachment_crypto");
+
+    await load_identity_key();
+    await execute_external_send(queued({ attach_public_key: true }));
+
+    const [files] = vi.mocked(prepare_external_attachments).mock.calls[0];
+
+    expect(files.map((file) => file.mime_type)).toEqual([
+      "application/pgp-keys",
+    ]);
   });
 });

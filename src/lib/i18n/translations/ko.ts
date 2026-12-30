@@ -926,9 +926,12 @@ export const ko = {
     post: "게시",
     link_copied: "링크가 클립보드에 복사됨",
     invite_sent: "초대를 보냈습니다",
+    sent_copy_missing: "이메일을 보냈지만 보낸편지함에 사본을 저장하지 못했습니다.",
     email_sent: "이메일 전송됨.",
     undo_send_already_sent: "실행 취소하지 못했습니다. 이미 전송되었습니다.",
     undo_send_failed: "실행 취소하지 못했습니다. 다시 시도하세요.",
+    draft_saved_as_copy:
+      "이 임시 보관 메일이 다른 곳에서 변경되어, 작성한 내용을 새 임시 보관 메일로 저장했습니다.",
     draft_held_for_account:
       "이 임시 보관 메일은 다른 계정에 속합니다. 저장하려면 해당 계정으로 다시 전환하세요.",
     undo_send_other_account:
@@ -1141,6 +1144,11 @@ export const ko = {
       "이 첨부 파일의 암호화 키를 이 기기에서 사용할 수 없어 열 수 없습니다.",
     attachment_content_mismatch:
       "이 첨부 파일이 함께 도착한 메시지와 일치하지 않아 열지 않았습니다.",
+    attach_public_key: "공개 키 첨부",
+    no_public_key_for_address: "이 주소의 공개 키가 없습니다",
+    public_key_not_attached:
+      "이 주소에서는 공개 키를 사용할 수 없어 첨부되지 않았습니다",
+    scheduled_no_public_key: "예약 메일에는 공개 키가 포함되지 않습니다",
     scheduled_no_attachments:
       "예약 메일에는 아직 첨부 파일을 포함할 수 없습니다. 지금 보내거나 파일을 제거한 후 예약하세요.",
     scheduled_connected_account:
@@ -7381,10 +7389,21 @@ export const ko = {
     below_quoted_description: "인용된 메시지 뒤에 서명이 표시됩니다",
     above_quoted_text: "인용문 위",
     above_quoted_description: "인용된 메시지 앞에 서명이 표시됩니다",
+    signature_other_addresses: "기타 모든 주소",
+    signature_used_for_other: "기타 모든 주소에 사용",
+    signature_used_by: "{{addresses}}에서 사용",
+    signature_used_by_name: "{{name}}에서 사용",
+    signature_not_used: "자동으로 사용되지 않음",
+    signature_default_help: "변경하려면 다른 서명에서 이 항목을 켜세요",
+    signature_primary_address: "기본 주소",
+    signature_address_off: "꺼짐",
+    signature_moves_from: "저장하면 {{name}}에서 여기로 이동합니다",
+    signature_duplicate: "복제",
+    signature_copy_name: "{{name}} (사본)",
+    signature_stays_in_list: "이 주소의 서명은 목록에 남습니다.",
+    signatures_stay_with_addresses: "서명은 같은 이메일 주소에 유지됩니다.",
+    address_change_effect_alias_body_keeps_signatures: "이 별칭에 설정한 규칙, 전달, 역방향 별칭이 모두 삭제됩니다. 이 주소로 보낸 메일은 이제 기본 주소로 계속 도착합니다.",
     signature_alias: "적용 대상",
-    signature_alias_default: "모든 별칭 (기본값)",
-    signature_alias_in_use:
-      "이 별칭은 이미 다른 서명에 사용되고 있습니다. 다른 별칭을 선택하세요.",
     signature_placement_inherit: "전역 설정 사용",
     signature_alias_conflict_error:
       "이 별칭은 이미 다른 서명에 사용되고 있습니다. 다른 별칭을 선택하세요.",
@@ -10225,6 +10244,8 @@ export const ko = {
     send_read_receipts_description:
       "보낸 사람에게 메시지를 언제 열었는지 알립니다.",
     alias_captcha_required: "별칭을 만들려면 캡차를 완료하세요.",
+    attach_public_key_title: "모든 메일에 공개 키 첨부",
+    attach_public_key_description: "보내는 주소의 키가 있으면 PGP 공개 키를 .asc 파일로 추가합니다. 예약 메일에는 포함되지 않습니다.",
     obscure_subject_title: "암호화 메일의 제목 숨기기",
     obscure_subject_description:
       "메시지가 암호화되면 보이는 제목을 점 세 개로 바꾸고, 실제 제목은 암호화된 부분에 담습니다",
@@ -10905,6 +10926,7 @@ export const ko = {
     show_plain_text: "일반 텍스트로 보기",
     show_original: "원본 보기",
     share: "공유",
+    removing_returns_to_sent: "폴더에서 삭제하면 보낸편지함으로 돌아갑니다.",
     move_to_folder: "폴더로 이동",
     apply_label: "라벨 적용",
     select: "선택",
@@ -14551,6 +14573,7 @@ export const ko = {
     rotate_keys_now: "지금 키 교체, 암호화 키 교체, 키 순환, 새 키, 키 재생성",
     feature_recovery_codes_encryption: "복구 코드, 코드 재생성, 백업 코드",
     storage_format_title: "저장 형식, 스토리지 형식, ipfs, 탈중앙화",
+    attach_public_key_title: "공개 키 첨부, 내 키 공유, PGP 키 파일, asc",
     obscure_subject_title:
       "제목 숨기기, 암호화된 제목, 보호된 헤더, 암호화 메일 제목 숨김",
     trusted_devices: "신뢰할 수 있는 기기, 신뢰 기기, 기억된 기기, 기기 목록",

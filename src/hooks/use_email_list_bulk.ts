@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { is_moved_out_of_sent } from "@/services/sent_moves";
 import type { EmailListState, InboxEmail } from "@/types/email";
 import type { BulkActionResult } from "@/hooks/bulk_action_result";
 import type {
@@ -110,7 +111,7 @@ function count_deltas(
       .filter((e) => e.item_type === "received")
       .reduce((sum, e) => sum + size(e), 0),
     sent: emails
-      .filter((e) => e.item_type === "sent")
+      .filter((e) => e.item_type === "sent" && !is_moved_out_of_sent(e))
       .reduce((sum, e) => sum + size(e), 0),
     message_count: emails.reduce((sum, e) => sum + size(e), 0),
   };

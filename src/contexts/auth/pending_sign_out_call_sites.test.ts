@@ -207,9 +207,7 @@ describe("contact key call sites", () => {
     ).toContain(
       "clear_signed_out_account_caches(account_id, { erase_contact_keys })",
     );
-    expect(bridge).toContain(
-      "await remove_account(account.id, {\n    erase_contact_keys: true,\n  })",
-    );
+    expect(bridge).toContain("await remove_account(account.id);");
     expect(bridge).toContain(
       "await purge_all_local_data({ erase_contact_keys: true })",
     );
@@ -221,11 +219,18 @@ describe("contact key call sites", () => {
   it("keeps them everywhere else", () => {
     expect(count_in(provider)).toBe(2);
     expect(count_in(pending)).toBe(1);
-    expect(count_in(bridge)).toBe(2);
-    expect(count_in(account_state)).toBe(2);
+    expect(count_in(bridge)).toBe(1);
+    expect(count_in(account_state)).toBe(0);
     expect(
-      account_state.indexOf("const result = await storage_remove_account("),
-    ).toBeLessThan(account_state.indexOf(erases));
+      account_state.split("erase_contact_keys: !keeps_keys").length - 1,
+    ).toBe(2);
+  });
+
+  it("keeps them when an account only leaves the shared list", () => {
+    expect(provider).toContain(
+      "await remove_account_handler(id, { keeps_keys: true })",
+    );
+    expect(provider).toContain("await logout({ keeps_keys: true });");
   });
 });
 

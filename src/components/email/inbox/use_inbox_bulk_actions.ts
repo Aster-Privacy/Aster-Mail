@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { sent_move_scope } from "@/services/sent_moves";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { ActionToastConfig } from "@/components/toast/action_toast";
 import type { CategoryBulkOutcome } from "@/components/email/inbox/category_bulk_actions";
@@ -138,6 +139,15 @@ const DROP_PROTECTED_VIEWS = new Set([
   "archive",
 ]);
 
+function toast_conversation_count(
+  message_count: number,
+  selection_total: number,
+): number {
+  if (selection_total <= 0) return message_count;
+
+  return Math.min(message_count, selection_total);
+}
+
 export type PendingSelectAllAction = {
   label_key: TranslationKey;
   run: () => void;
@@ -149,6 +159,7 @@ export type InboxBulkActionsParams = {
   toolbar: ReturnType<typeof use_inbox_toolbar_actions>;
   current_view: string;
   page_size: number;
+  selection_total: number;
   scope_for_view: BulkScopeFilter | null;
   folders_lookup: Map<string, { name: string; color?: string }>;
   tags_lookup: Map<string, { name: string; color?: string; icon?: string }>;
@@ -167,6 +178,7 @@ export function use_inbox_bulk_actions({
   toolbar,
   current_view,
   page_size,
+  selection_total,
   scope_for_view,
   folders_lookup,
   tags_lookup,
@@ -339,7 +351,9 @@ export function use_inbox_bulk_actions({
         const toast_info = BULK_SCOPE_TOAST[action];
 
         show_action_toast({
-          message: t(toast_info.message_key, { count: affected_count }),
+          message: t(toast_info.message_key, {
+            count: toast_conversation_count(affected_count, selection_total),
+          }),
           action_type: toast_info.action_type,
           email_ids: [],
         });
@@ -368,6 +382,7 @@ export function use_inbox_bulk_actions({
       fetch_page,
       set_current_page,
       page_size,
+      selection_total,
       t,
     ],
   );
@@ -468,6 +483,9 @@ export function use_inbox_bulk_actions({
               ? batched_bulk_remove_tag
               : batched_bulk_add_tag;
         const result = await apply(ids, token, {
+          ...(kind === "folder" && !should_remove
+            ? sent_move_scope(current_view)
+            : {}),
           on_progress: (completed) => {
             applied = completed;
             report(completed, ids.length);
@@ -505,25 +523,30 @@ export function use_inbox_bulk_actions({
           return;
         }
 
+        const conversations = toast_conversation_count(
+          succeeded,
+          selection_total,
+        );
+
         show_action_toast({
           message:
             kind === "folder"
               ? should_remove
                 ? t("common.conversations_removed_from_folder", {
-                    count: succeeded,
+                    count: conversations,
                     folder: name,
                   })
                 : t("common.conversations_moved_to_folder", {
-                    count: succeeded,
+                    count: conversations,
                     folder: name,
                   })
               : should_remove
                 ? t("common.conversations_removed_label", {
-                    count: succeeded,
+                    count: conversations,
                     label: name,
                   })
                 : t("common.conversations_added_label", {
-                    count: succeeded,
+                    count: conversations,
                     label: name,
                   }),
           action_type: "folder",
@@ -554,6 +577,7 @@ export function use_inbox_bulk_actions({
       fetch_page,
       set_current_page,
       page_size,
+      selection_total,
       t,
     ],
   );
@@ -660,7 +684,9 @@ export function use_inbox_bulk_actions({
         }
 
         show_action_toast({
-          message: t("common.conversations_snoozed_bulk", { count: snoozed }),
+          message: t("common.conversations_snoozed_bulk", {
+            count: toast_conversation_count(snoozed, selection_total),
+          }),
           action_type: "snooze",
           email_ids: [],
         });
@@ -685,6 +711,7 @@ export function use_inbox_bulk_actions({
       fetch_page,
       set_current_page,
       page_size,
+      selection_total,
       t,
     ],
   );
@@ -711,9 +738,7 @@ export function use_inbox_bulk_actions({
       const snapshots = new Map(
         get_index_entries(scoped_ids).map((entry) => [entry.id, { ...entry }]),
       );
-      const ids = scoped_ids.filter(
-        (id) => !snapshots.get(id)?.system_locked,
-      );
+      const ids = scoped_ids.filter((id) => !snapshots.get(id)?.system_locked);
 
       if (ids.length === 0 || category === categories.active_category) {
         return;
