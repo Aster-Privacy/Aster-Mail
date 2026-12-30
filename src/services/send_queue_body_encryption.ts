@@ -25,6 +25,7 @@ import {
   type SenderIdentity,
 } from "./crypto/address_sender_identity";
 import { resolve_address_send_state } from "./crypto/address_identity_directory";
+import { confirm_internal_key_trust } from "./key_trust_consent";
 import {
   canonical_address_form,
   is_primary_address,
@@ -584,6 +585,35 @@ async function ratchet_send_failure(
     : map_ratchet_error(err);
 }
 
+async function with_key_review<T>(
+  recipient: string,
+  sender_email: string,
+  encrypt: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await encrypt();
+  } catch (err) {
+    const unreadable =
+      err instanceof RecipientPinUnreadableError &&
+      !(err instanceof RecipientVerificationUnreadableError);
+    const changed =
+      err instanceof RecipientKeyUntrustedError &&
+      !(err instanceof RecipientKeyUncheckedError);
+
+    if (!changed && !unreadable) throw err;
+
+    const answer = await confirm_internal_key_trust(
+      changed ? [recipient] : [],
+      unreadable ? [recipient] : [],
+      sender_email,
+    );
+
+    if (answer !== "trusted") throw err;
+
+    return encrypt();
+  }
+}
+
 export async function encrypt_for_recipients(
   body: string,
   recipients: string[],
@@ -684,20 +714,22 @@ export async function encrypt_for_recipients(
       let result: Awaited<ReturnType<typeof encrypt_for_ratchet_recipient>>;
 
       try {
-        result = await retry_on_ratchet_lock_timeout(() =>
-          encrypt_for_ratchet_recipient(
-            ratchet_sender,
-            recipient,
-            username,
-            body,
-            vault,
-            sender_identity,
-            recipient.toLowerCase() === own_address
-              ? own_address_identity
-              : undefined,
-            recipient.toLowerCase() === own_address ? own_bundle : undefined,
-            owner,
-            unchecked_allowance(post_quantum_grant, recipient),
+        result = await with_key_review(recipient, ratchet_sender, () =>
+          retry_on_ratchet_lock_timeout(() =>
+            encrypt_for_ratchet_recipient(
+              ratchet_sender,
+              recipient,
+              username,
+              body,
+              vault,
+              sender_identity,
+              recipient.toLowerCase() === own_address
+                ? own_address_identity
+                : undefined,
+              recipient.toLowerCase() === own_address ? own_bundle : undefined,
+              owner,
+              unchecked_allowance(post_quantum_grant, recipient),
+            ),
           ),
         );
       } catch (err) {
@@ -724,18 +756,23 @@ export async function encrypt_for_recipients(
           >;
 
           try {
-            self_result = await retry_on_ratchet_lock_timeout(() =>
-              encrypt_for_ratchet_recipient(
-                ratchet_sender,
-                ratchet_sender,
-                sender_username,
-                body,
-                vault,
-                sender_identity,
-                own_address_identity,
-                own_bundle,
-                owner,
-              ),
+            self_result = await with_key_review(
+              ratchet_sender,
+              ratchet_sender,
+              () =>
+                retry_on_ratchet_lock_timeout(() =>
+                  encrypt_for_ratchet_recipient(
+                    ratchet_sender,
+                    ratchet_sender,
+                    sender_username,
+                    body,
+                    vault,
+                    sender_identity,
+                    own_address_identity,
+                    own_bundle,
+                    owner,
+                  ),
+                ),
             );
           } catch (err) {
             if (!(err instanceof PublishedEntryMissingError)) {

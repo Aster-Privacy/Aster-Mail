@@ -1030,7 +1030,11 @@ async function encrypt_for_ratchet_recipient_unlocked(
 }
 
 export type PostQuantumRecipientStatus =
-  "supported" | "unsupported" | "unverified" | "downgraded" | "untrusted";
+  | "supported"
+  | "unsupported"
+  | "unverified"
+  | "downgraded"
+  | "untrusted";
 
 async function session_post_quantum_status(
   bootstrap: BootstrapData,
@@ -1073,6 +1077,46 @@ async function session_post_quantum_status(
   ))
     ? "supported"
     : uncovered_status(identity.pq_kem_public_key);
+}
+
+async function send_would_refuse_pin(
+  peer: string,
+  resolved: ResolvedDirectoryEntry<PrekeyBundle>,
+  verification: BundleVerification,
+  covers_pq: boolean,
+): Promise<boolean> {
+  const bundle = resolved.entry;
+
+  if (
+    is_bundle_verification_rejected(verification) ||
+    bundle_is_downgraded(bundle)
+  ) {
+    return false;
+  }
+
+  const advertises_pq = Boolean(bundle.pq_kem_public_key);
+  const signs_pq = bundle_has_signed_pq_identity(bundle, covers_pq);
+  const floor = await read_peer_downgrade_floor(peer);
+
+  if (floor === "unreadable") return false;
+  if (!signs_pq && floor.pq_signed_seen) return false;
+  if (!advertises_pq && floor.pq_seen) return false;
+
+  const status = await check_and_pin_identity(
+    peer,
+    bundle.kem_identity_key,
+    covers_pq && verification.owner_pin === "ok",
+    advertises_pq,
+    resolved.scoped,
+    remembered_x3dh_from_bundle(bundle, covers_pq),
+    signs_pq,
+    verification.signed_at ?? null,
+    resolved.trust === "endorsed",
+    bundle,
+    false,
+  );
+
+  return status === "drift";
 }
 
 export async function recipient_post_quantum_status(
@@ -1140,6 +1184,15 @@ export async function recipient_post_quantum_status(
   }
 
   const covers_pq = signature_covers_pq_identity(verification);
+
+  if (
+    peer !== sender_email.toLowerCase() &&
+    (await send_would_refuse_pin(peer, resolved, verification, covers_pq))
+  ) {
+    if (flag_untrusted) await flag_recipient_untrusted(peer);
+
+    return "untrusted";
+  }
 
   if (
     !is_bundle_verification_rejected(verification) &&
