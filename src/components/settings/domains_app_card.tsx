@@ -18,7 +18,7 @@
 // AGPLv3 for more details.
 //
 import { useEffect, useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import {
   ArrowsRightLeftIcon,
   AtSymbolIcon,
@@ -73,7 +73,6 @@ export function DomainsAppCard() {
       cancelled = true;
     };
   }, []);
-  const base = window.location.pathname.match(/^\/u\/\d+/)?.[0] ?? "";
   const steps = [
     {
       key: "choose",
@@ -185,12 +184,12 @@ export function DomainsAppCard() {
               <p className="max-w-[52ch] text-[14px] font-medium leading-5 text-txt-primary">
                 {t("settings.domains_app_moved_note")}
               </p>
-              <a
+              <Link
                 className="aster_btn aster_btn_lg aster_btn_depth inline-flex items-center"
-                href={`${base}/domains/manage`}
+                to="/domains/manage"
               >
                 {t("settings.domains_app_manage_cta")}
-              </a>
+              </Link>
             </div>
           )}
           <p className="pt-2 text-[16px] font-semibold text-txt-primary">
@@ -203,14 +202,14 @@ export function DomainsAppCard() {
                 t("settings.domains_app_path_own_title"),
                 t("settings.domains_app_path_own_desc"),
                 t("settings.domains_app_path_own_cta"),
-                `${base}/domains/manage?add=1`,
+                "/domains/manage?add=1",
               ],
               [
                 "buy",
                 t("settings.domains_app_path_buy_title"),
                 t("settings.domains_app_path_buy_desc"),
                 t("settings.domains_app_path_buy_cta"),
-                `${base}/domains`,
+                "/domains",
               ],
             ].map(([key, title, description, cta, href]) => (
               <div
@@ -225,12 +224,12 @@ export function DomainsAppCard() {
                     {description}
                   </p>
                 </div>
-                <a
+                <Link
                   className="aster_btn aster_btn_lg aster_btn_depth mt-auto inline-flex items-center"
-                  href={href}
+                  to={href}
                 >
                   {cta}
-                </a>
+                </Link>
               </div>
             ))}
           </div>
