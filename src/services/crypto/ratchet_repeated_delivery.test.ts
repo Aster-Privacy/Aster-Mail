@@ -337,7 +337,6 @@ import {
   get_authenticated_ratchet_plaintext,
   set_cached_ratchet_plaintext,
 } from "@/services/crypto/ratchet_plaintext_cache";
-import { api_client } from "@/services/api/client";
 import {
   delivered,
   MAX_PARTNER_ENTRIES,
@@ -3147,14 +3146,9 @@ describe("a message opened while its opening record is unavailable", () => {
       const upload = vi.mocked(upload_to_escrow);
       const uploads = () =>
         upload.mock.calls.filter(([, text]) => text === "second note");
-      const item_requests = () =>
-        vi
-          .mocked(api_client.get)
-          .mock.calls.filter(([url]) => url.endsWith("/messages/item-1"));
       const { read } = await confirmed_sender();
 
       upload.mockClear();
-      vi.mocked(api_client.get).mockClear();
       upload.mockResolvedValue(true);
       onTestFinished(() => {
         upload.mockReset();
@@ -3173,7 +3167,6 @@ describe("a message opened while its opening record is unavailable", () => {
       expect(uploads()[1][0]).toBe(uploads()[0][0]);
       expect(uploads()[1][3]).toBe(false);
       expect(uploads()[1][4]).toBe(false);
-      await vi.waitFor(() => expect(item_requests()).toHaveLength(1), 10_000);
 
       restart();
 
@@ -3222,3 +3215,88 @@ describe("a message opened while its opening record is unavailable", () => {
     },
   );
 });
+
+vi.mock("@/services/api/mail", async (import_original) => ({
+  ...(await import_original<Record<string, unknown>>()),
+  get_mail_item: vi.fn(async () => ({
+    data: {
+      encrypted_envelope: JSON.stringify(saved_item.envelope),
+      envelope_nonce: "",
+    },
+  })),
+  rewrap_mail_item_envelope: vi.fn(
+    async (_id: string, data: { encrypted_envelope: string }) => {
+      saved_item.envelope = JSON.parse(data.encrypted_envelope);
+
+      return {};
+    },
+  ),
+}));
+
+vi.mock("@/services/crypto/mail_legacy_migration", async (import_original) => ({
+  ...(await import_original<Record<string, unknown>>()),
+  open_resealed_text: vi.fn(async (sealed: { encrypted: string }) => {
+    return sealed.encrypted;
+  }),
+  reseal_stored_envelope: vi.fn(async (data: unknown) => ({
+    encrypted: JSON.stringify(data),
+    nonce: "",
+  })),
+  safe_sha256_hex: vi.fn(async () => "hash"),
+}));
+
+describe("the saved message after it was read", () => {
+  beforeEach(() => {
+    h.store.clear();
+    h.cache.clear();
+    h.cache_on = false;
+    h.real_cache = false;
+    h.history = null;
+    h.sender_key_override = null;
+    h.sender_key_fails = false;
+    h.queued = [];
+    h.queued_seen = new Set();
+    h.escrow = null;
+    h.escrow_verified = null;
+    h.opening_record_fails = false;
+    h.opening_writes_fail = false;
+    h.sender_lookup_fails = false;
+    h.delivery_log_fails = false;
+  });
+
+  it("opens again without the session, the cache or a readable saved copy", async () => {
+    const { envelopes, receiver_vault } = await mailbox(["hello"]);
+
+    saved_item.envelope = { body: envelopes[0] };
+    vi.mocked(upload_to_escrow).mockResolvedValue(true);
+
+    expect(
+      await open(saved_item.envelope.body, receiver_vault, "kept-item"),
+    ).toBe("hello");
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(upload_to_escrow).toHaveBeenCalled();
+
+    h.store.clear();
+    h.cache.clear();
+    h.escrow = null;
+    localStorage.clear();
+    clear_prekey_consumed_memory();
+    clear_ratchet_verification_status();
+    reset_contact_entry_state();
+
+    const replaced = (await generate_ratchet_keys())!;
+    const later_vault = {
+      ...receiver_vault,
+      ratchet_signed_prekey: replaced.signed_prekey_jwk,
+      ratchet_signed_prekey_public: replaced.signed_prekey_public,
+    };
+
+    expect(await open(saved_item.envelope.body, later_vault, "kept-item")).toBe(
+      "hello",
+    );
+  });
+});
+
+const saved_item = vi.hoisted(() => ({
+  envelope: { body: "" },
+}));

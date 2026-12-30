@@ -39,6 +39,7 @@ import { type RatchetKeySet } from "./key_manager_core";
 import {
   fetch_from_escrow,
   fetch_verified_from_escrow,
+  upload_to_escrow,
 } from "./message_escrow";
 import {
   derive_conversation_id,
@@ -104,7 +105,6 @@ import {
   claim_lane_nonce,
   lookup_lane_sender_pin,
 } from "./ratchet_lane_sender_pin";
-import { escrow_and_strip_lanes } from "./ratchet_lane_strip";
 import { note_escrow_sender, settle_escrow_marks } from "./escrow_marks";
 import { held_escrow, opening_undecided } from "./undecided_openings";
 import {
@@ -529,9 +529,15 @@ async function settle_cached_plaintext(
         judged_key,
         { sender_confirmed: true },
       );
-      escrow_settled(opening, ...saved);
+      escrow_settled(opening, plaintext, dedupe_key, binding);
     } else if (checked) {
-      await save_checked_sender(opening, judged_key, ...saved);
+      await save_checked_sender(
+        opening,
+        judged_key,
+        plaintext,
+        dedupe_key,
+        binding,
+      );
     }
   }
 
@@ -837,8 +843,7 @@ async function attempt_ratchet_decrypt(
           opening,
         );
         if (!decrypted.sender_unchecked) {
-          void escrow_and_strip_lanes(
-            decrypted.unsettled ? undefined : message_id,
+          void upload_to_escrow(
             dedupe_key,
             plaintext,
             binding,

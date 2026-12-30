@@ -59,6 +59,7 @@ const MAX_TRACKED_ESCROW_MISSES = 5000;
 const ESCROW_MISS_STORAGE_KEY = "astermail_escrow_misses";
 
 const escrow_misses = new Map<string, number>();
+const escrow_uploads = new Map<string, number>();
 
 let escrow_misses_loaded = false;
 let escrow_miss_flush_handle: ReturnType<typeof setTimeout> | null = null;
@@ -506,6 +507,7 @@ async function post_escrow_entry(
     durable: true,
   });
 
+  escrow_uploads.set(row_key, (escrow_uploads.get(row_key) ?? 0) + 1);
   escrow_misses.delete(row_key);
   flush_escrow_misses();
 
@@ -607,11 +609,16 @@ type EscrowRowLookup =
 async function lookup_escrow_row(row_key: string): Promise<EscrowRowLookup> {
   if (has_recent_escrow_miss(row_key)) return { state: "absent" };
 
+  const uploads_before = escrow_uploads.get(row_key);
   const response = await api_client.get<EscrowEntry>(
     `${API_BASE}/plaintext/${encodeURIComponent(row_key)}`,
   );
 
   if (response.code === "NOT_FOUND") {
+    if (escrow_uploads.get(row_key) !== uploads_before) {
+      return { state: "unavailable" };
+    }
+
     record_escrow_miss(row_key);
 
     return { state: "absent" };

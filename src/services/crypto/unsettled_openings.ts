@@ -22,7 +22,7 @@ import type { RatchetRecipientData } from "./ratchet_types";
 
 import { ignore_error } from "@/lib/ignore_error";
 
-import { escrow_and_strip_lanes } from "./ratchet_lane_strip";
+import { upload_to_escrow } from "./message_escrow";
 import {
   mark_cached_unproven,
   type CachedOpeningState,
@@ -66,13 +66,11 @@ export function escrow_settled(
   opening: CachedOpeningState | null,
   plaintext: string,
   dedupe_key: string,
-  message_id: string | undefined,
   binding: PlaintextBinding,
 ): void {
   if (!opening?.unsettled && !opening?.sender_unchecked) return;
 
-  void escrow_and_strip_lanes(
-    message_id,
+  void upload_to_escrow(
     dedupe_key,
     plaintext,
     binding,

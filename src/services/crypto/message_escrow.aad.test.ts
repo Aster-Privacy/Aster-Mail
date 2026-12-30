@@ -60,7 +60,8 @@ vi.mock("./memory_key_store", () => ({
 const escrow_switch = vi.hoisted(() => ({
   bound_only: true,
   server_durable: false,
-  stored_permanently: false,
+  server_stored_permanently: false,
+  before_answer: null as null | (() => Promise<void>),
 }));
 
 vi.mock("@/services/api/account_key", () => ({
@@ -99,7 +100,7 @@ vi.mock("@/services/api/client", () => ({
       return {
         data: escrow_switch.server_durable
           ? { durable: body.durable }
-          : escrow_switch.stored_permanently
+          : escrow_switch.server_stored_permanently
             ? { durable: false, stored_permanently: true }
             : {},
       };
@@ -110,6 +111,10 @@ vi.mock("@/services/api/client", () => ({
       }
       const key = decodeURIComponent(url.split("/plaintext/")[1]);
       const entry = served.get(key);
+      const before_answer = escrow_switch.before_answer;
+
+      escrow_switch.before_answer = null;
+      await before_answer?.();
 
       return entry ? { data: entry } : { code: "NOT_FOUND" };
     },
@@ -806,7 +811,7 @@ describe("escrow reports whether the server keeps the copy", () => {
 
   it("refuses an older copy once the server says a bound one is kept", async () => {
     escrow_switch.server_durable = false;
-    escrow_switch.stored_permanently = true;
+    escrow_switch.server_stored_permanently = true;
     escrow_switch.bound_only = false;
 
     try {
@@ -820,7 +825,7 @@ describe("escrow reports whether the server keeps the copy", () => {
       expect(await fetch_from_escrow(KEY, ALICE)).toBeNull();
     } finally {
       escrow_switch.bound_only = true;
-      escrow_switch.stored_permanently = false;
+      escrow_switch.server_stored_permanently = false;
       served.clear();
     }
   });
@@ -844,5 +849,52 @@ describe("escrow reports whether the server keeps the copy", () => {
     } finally {
       escrow_switch.server_durable = false;
     }
+  });
+});
+
+describe("a lookup that started before the copy was saved", () => {
+  beforeEach(() => {
+    history.store.clear();
+    posted.length = 0;
+    served.clear();
+    cached.clear();
+    clear_escrow_miss_cache();
+    vault_state.data_kek_random = true;
+    vault_state.server_known_kek_ids = undefined;
+    escrow_switch.bound_only = true;
+  });
+
+  it("does not hide the copy afterwards", async () => {
+    escrow_switch.before_answer = async () => {
+      await upload_to_escrow(KEY, "real body", ALICE);
+      serve_posted();
+    };
+
+    await fetch_from_escrow(KEY, ALICE);
+
+    expect((await fetch_from_escrow(KEY, ALICE))?.plaintext).toBe("real body");
+  });
+});
+
+describe("a copy the server keeps without calling it durable", () => {
+  beforeEach(() => {
+    history.store.clear();
+    escrow_switch.server_durable = false;
+    escrow_switch.server_stored_permanently = false;
+    escrow_switch.bound_only = true;
+    vault_state.data_kek_random = true;
+    vault_state.server_known_kek_ids = undefined;
+  });
+
+  it("is remembered when the server says it is kept", async () => {
+    escrow_switch.server_stored_permanently = true;
+
+    expect(await upload_to_escrow(KEY, "real body", ALICE)).toBe(false);
+    expect(history.store.size).toBeGreaterThan(0);
+  });
+
+  it("is not remembered when the server says nothing", async () => {
+    expect(await upload_to_escrow(KEY, "real body", ALICE)).toBe(false);
+    expect(history.store.size).toBe(0);
   });
 });
