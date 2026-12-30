@@ -98,6 +98,7 @@ import {
   has_expiry_passed,
   to_draft_send_options,
   unresolved_draft_options,
+  draft_public_key_choice,
   with_draft_controls,
   type CarriedDraftFields,
   type MissingFiles,
@@ -138,6 +139,7 @@ import {
   type RecipientLockScope,
 } from "@/services/recipient_lock_state";
 import { collect_settled_pgp_recipients } from "@/services/settled_recipient_locks";
+import { resolve_attach_public_key } from "@/services/public_key_attachment";
 
 export interface UseComposeSendOptions {
   recipients: RecipientsState;
@@ -717,6 +719,15 @@ export function use_compose_send({
     last_send_time_ref.current = now;
     record_send(send_fingerprint, now);
 
+    const attach_public_key = await resolve_attach_public_key(
+      draft_public_key_choice(saved_fields),
+      preferences.attach_public_key,
+      selected_sender?.email || user.email,
+    );
+    const public_key_flag = attach_public_key
+      ? { attach_public_key: true }
+      : {};
+
     const all_recipients = [
       ...recipients.to,
       ...recipients.cc,
@@ -814,6 +825,7 @@ export function use_compose_send({
               : undefined;
 
           await enqueue_action("send_email", {
+            ...public_key_flag,
             ...(pgp_override !== null ? { force_pgp: pgp_override } : {}),
             ...(offline_pgp_recipients.length > 0
               ? { pgp_recipients: offline_pgp_recipients }
@@ -951,8 +963,10 @@ export function use_compose_send({
           ? draft_manager.get_context(pending_draft_id)
           : undefined;
 
-        if (open_context?.id && !open_context.is_deleted) {
-          kept_draft = { id: open_context.id, version: open_context.version };
+        if (open_context && !open_context.is_deleted) {
+          kept_draft = open_context.id
+            ? { id: open_context.id, version: open_context.version }
+            : null;
         }
       };
 
@@ -1033,6 +1047,7 @@ export function use_compose_send({
       }
 
       const email_data = {
+        ...public_key_flag,
         to: recipients.to,
         cc: recipients.cc.length > 0 ? recipients.cc : undefined,
         bcc: recipients.bcc.length > 0 ? recipients.bcc : undefined,
@@ -1702,6 +1717,16 @@ export function use_compose_send({
         on_draft_cleared();
       }
 
+      if (
+        await resolve_attach_public_key(
+          draft_public_key_choice(current_draft_fields?.()),
+          preferences.attach_public_key,
+          scheduled_sender_email,
+        )
+      ) {
+        show_toast(t("common.scheduled_no_public_key"), "info");
+      }
+
       setTimeout(() => {
         emit_scheduled_changed({ action: "created" });
       }, EVENT_DISPATCH_DELAY_MS);
@@ -1737,6 +1762,7 @@ export function use_compose_send({
     auto_save_contacts,
     preferences.require_encryption,
     preferences.show_encryption_indicators,
+    preferences.attach_public_key,
     pgp_override,
     lock_scope,
     selected_sender,

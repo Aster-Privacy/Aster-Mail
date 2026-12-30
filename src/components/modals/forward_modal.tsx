@@ -232,6 +232,9 @@ export function ForwardModal({
               set_expiry_password={modal.set_expiry_password}
               set_is_forward_visible={modal.set_is_forward_visible}
               set_priority={modal.set_priority}
+              attach_public_key={modal.attach_public_key}
+              public_key_available={modal.public_key_available}
+              toggle_attach_public_key={modal.toggle_attach_public_key}
               set_scheduled_time={modal.set_scheduled_time}
               confirm_quote={modal.confirm_quote}
               include_quote={modal.include_quote}

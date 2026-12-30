@@ -18,6 +18,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  capture_sent_state,
+  restore_sent_state,
+  sent_move_scope,
+} from "@/services/sent_moves";
 import type { DecryptedThreadMessage } from "@/types/thread";
 import type {
   ExternalContentReport,
@@ -378,6 +383,9 @@ export const ThreadMessagesList = forwardRef<
             ? "is_spam"
             : null;
       const leaves_bin = !was_applied && bin_flag !== null;
+      const sent_state = capture_sent_state([msg.id]);
+      const sent_scope =
+        msg.item_type === "sent" && !leaves_bin ? sent_move_scope() : {};
 
       try {
         if (leaves_bin) {
@@ -392,7 +400,9 @@ export const ThreadMessagesList = forwardRef<
 
         result = was_applied
           ? await bulk_remove_folder([msg.id], folder_token)
-          : await bulk_add_folder([msg.id], folder_token);
+          : sent_scope.moved_from_sent
+            ? await bulk_add_folder([msg.id], folder_token, sent_scope)
+            : await bulk_add_folder([msg.id], folder_token);
       } catch {
         result = { error: t("common.failed_to_move_email") };
       } finally {
@@ -424,6 +434,8 @@ export const ThreadMessagesList = forwardRef<
         return next;
       });
 
+      if (sent_scope.moved_from_sent) emit_mail_soft_refresh();
+
       show_action_toast({
         message: was_applied
           ? t("common.removed_from_folder", { folder: folder_name })
@@ -432,19 +444,26 @@ export const ThreadMessagesList = forwardRef<
         email_ids: [msg.id],
         conversation_ids: [],
         on_undo: async () => {
-          const undo_result = was_applied
-            ? await bulk_add_folder([msg.id], folder_token)
-            : await bulk_remove_folder([msg.id], folder_token);
+          const restore_folder = (token: string) =>
+            restore_sent_state(sent_state, [msg.id], (ids, restore) =>
+              restore.moved_from_sent === undefined
+                ? bulk_add_folder(ids, token)
+                : bulk_add_folder(ids, token, restore),
+            );
+          const undo_results = was_applied
+            ? await restore_folder(folder_token)
+            : [await bulk_remove_folder([msg.id], folder_token)];
 
-          if (undo_result.error) {
+          if (undo_results.some((undone) => undone.error)) {
             throw new Error("undo folder failed");
           }
 
           if (!was_applied) {
             for (const token of previous_tokens) {
-              await bulk_add_folder([msg.id], token);
+              await restore_folder(token);
             }
           }
+          if (sent_scope.moved_from_sent) emit_mail_soft_refresh();
 
           if (leaves_bin) {
             await bulk_update_metadata_by_ids([msg.id], { [bin_flag]: true });

@@ -93,6 +93,8 @@ vi.mock("./ratchet_plaintext_cache", () => ({
     cached_unconfirmed.set(key, !!unconfirmed_sender);
   },
   is_cached_plaintext_foreign: async (key: string) => foreign_keys.has(key),
+  get_cached_ratchet_sender_key: async () => null,
+  read_cached_opening: async () => null,
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -316,6 +318,7 @@ describe("a saved copy under the identity key", () => {
     "is never written, unconfirmed sender: %s",
     async (unconfirmed_sender) => {
       posted.length = 0;
+      vault_state.data_kek_random = true;
       await upload_to_escrow(DEDUPE, "hello", BINDING, unconfirmed_sender);
 
       expect(posted.length).toBeGreaterThan(0);

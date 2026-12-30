@@ -39,6 +39,7 @@ const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   directory: new Map<string, unknown>(),
   adopted_on_sync: null as null | Record<string, unknown>,
+  offline_for: null as string | null,
 }));
 
 vi.mock("@/services/crypto/ratchet_sync", async (import_original) => {
@@ -134,6 +135,13 @@ vi.mock("@/services/crypto/message_escrow", () => ({
 vi.mock("@/services/api/client", () => ({
   api_client: {
     get: vi.fn(async (url: string) => {
+      if (
+        h.offline_for &&
+        (url.includes(h.offline_for) ||
+          url.includes(encodeURIComponent(h.offline_for)))
+      ) {
+        return { code: "NETWORK_ERROR" };
+      }
       if (url.includes("prekey-bundle") && url.includes("support")) {
         return { data: h.bundle };
       }
@@ -280,6 +288,7 @@ describe("mail sent from a custom address under the primary session", () => {
   beforeEach(async () => {
     h.vault = null;
     h.adopted_on_sync = null;
+    h.offline_for = null;
     h.store.clear();
     h.directory.clear();
     sender_store.clear();
@@ -399,6 +408,28 @@ describe("mail sent from a custom address under the primary session", () => {
     expect(
       await read_as(reader_vault, CUSTOM_EMAIL, stuck, "m-6"),
     ).not.toBe("stuck");
+  });
+
+  it("keeps reading an address already seen while it cannot be checked", async () => {
+    h.directory.set(
+      identity_url(CUSTOM_EMAIL),
+      sender_vault.ratchet_identity_public,
+    );
+
+    const first = await send_under_primary(sender_vault, "first");
+
+    expect(await read_as(reader_vault, CUSTOM_EMAIL, first, "m-8")).toBe(
+      "first",
+    );
+
+    clear_sender_identity_authentication_cache();
+    h.offline_for = "example.com";
+
+    const second = await send_under_primary(sender_vault, "second");
+
+    expect(await read_as(reader_vault, CUSTOM_EMAIL, second, "m-9")).toBe(
+      "second",
+    );
   });
 
   it("refuses when the directory does not confirm the sender identity", async () => {

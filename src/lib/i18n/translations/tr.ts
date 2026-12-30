@@ -30,13 +30,25 @@ export const tr = {
     safety_number_description:
       "Şifreli e-postalarınızı yalnızca {{name}} kişisinin okuyabildiğinden emin olmak için bu rakamları yüz yüze veya bir arama sırasında {{name}} kişisinin cihazındaki rakamlarla karşılaştırın.",
     safety_number_changed_description:
-      "{{name}} kişisinin hesap anahtarı değişti. E-postalarınız hâlâ şifreli. {{name}} kişisinin anahtarlarının başka kimsede olmadığından emin olmak için güvenlik numaralarını yeniden karşılaştırın.",
+      "{{name}} kişisinin şifreleme anahtarları değişti. E-postalarınız hâlâ şifreli. {{name}} kişisinin anahtarlarının başka kimsede olmadığından emin olmak için güvenlik numaralarını yeniden karşılaştırın.",
     safety_number_unavailable:
       "Güvenlik numarası şu anda kullanılamıyor. Daha sonra yeniden deneyin.",
     safety_number_copy: "Numarayı kopyala",
     safety_number_mark_verified: "Doğrulandı olarak işaretle",
     safety_number_clear: "Doğrulamayı kaldır",
+    safety_number_record_unreadable:
+      "Bu kişi için kayıtlı doğrulama bu cihazda okunamıyor. Kaldırın, ardından güvenlik numarasını yeniden karşılaştırın.",
     safety_number_save_failed: "Doğrulama kaydedilmedi. Yeniden deneyin.",
+    safety_number_check_again: "Tekrar kontrol edin",
+    safety_number_unchecked_description:
+      "Aster, önceki kontrolünüze dayanarak {{name}} kişisinin şifreleme anahtarını doğrulayamıyor. {{name}} kişisinin doğrulanmış kalması için güvenlik numaralarını tekrar karşılaştırın.",
+    safety_number_unchecked_send_title:
+      "Önce güvenlik numaraları karşılaştırılsın mı?",
+    safety_number_unchecked_send_description:
+      "Aster, önceki kontrolünüze dayanarak {{name}} kişisinin şifreleme anahtarını doğrulayamıyor. Bu iletiyi karşılaştırmadan gönderirseniz {{name}} doğrulanmamış kalır ve Aster bir dahaki sefere tekrar sorar.",
+    safety_number_send_once: "Bu iletiyi gönder",
+    safety_number_unbound_remove:
+      "Aster, {{name}} için geçerli şifreleme anahtarını hesabıyla eşleştiremiyor, bu nedenle doğrulayamazsınız. Karşılaştırma istenmesini durdurmak için doğrulamayı kaldırın.",
     safety_number_unbound:
       "Bu kişinin şifreleme anahtarları hesabıyla eşleşmediği için bu güvenlik numarasını henüz doğrulayamazsınız. Kişiye bir mesaj gönderin, ardından yeniden deneyin.",
     couldnt_load: "Yüklenemedi.",
@@ -882,9 +894,12 @@ export const tr = {
     post: "Gönder",
     link_copied: "Bağlantı panoya kopyalandı",
     invite_sent: "Davet gönderildi",
+    sent_copy_missing: "E-posta gönderildi ancak Gönderilenler klasörüne bir kopyası kaydedilemedi.",
     email_sent: "E-posta gönderildi.",
     undo_send_already_sent: "Geri alınamadı. Zaten gönderildi.",
     undo_send_failed: "Geri alınamadı. Tekrar deneyin.",
+    draft_saved_as_copy:
+      "Bu taslak başka bir yerde değiştirildi, bu yüzden metniniz yeni bir taslak olarak kaydedildi.",
     draft_held_for_account:
       "Bu taslak başka bir hesaba ait. Kaydetmek için o hesaba geri geçin.",
     undo_send_other_account:
@@ -1097,6 +1112,11 @@ export const tr = {
       "Bu ek, şifreleme anahtarı bu cihazda kullanılamadığı için açılamıyor.",
     attachment_content_mismatch:
       "Bu ek, birlikte geldiği iletiyle eşleşmediği için açılmadı.",
+    attach_public_key: "Genel anahtarı ekle",
+    no_public_key_for_address: "Bu adres için genel anahtar yok",
+    public_key_not_attached:
+      "Genel anahtarınız bu adres için kullanılamadığından eklenmedi",
+    scheduled_no_public_key: "Zamanlanmış e-postalar genel anahtarınızı içermez",
     scheduled_no_attachments:
       "Zamanlanmış e-postalar henüz ek içeremez. Şimdi gönderin veya zamanlamak için dosyaları kaldırın.",
     scheduled_connected_account:
@@ -1356,6 +1376,8 @@ export const tr = {
       "Çevrimdışıyken yaptığınız bir değişiklik kaydedilemedi.",
     storage_key_saved_chats_pending:
       "Kayıtlı sohbet verilerinin bir kısmı yeni anahtarınıza taşınamadığı için Aster Mail eski anahtarınızı hâlâ kabul ediyor. Aster Mail denemeye devam eder.",
+    storage_key_saved_items_pending:
+      "Kaydedilen bazı öğeler henüz güncellenemedi, bu nedenle eski bir anahtar kullanılmaya devam ediyor. Her gün yeniden denenir.",
     storage_key_update_pending:
       "Aster Mail, kayıtlı verilerinizi koruyan anahtarı güncellemeyi tamamlayamadı. Değişiklikleriniz kaydedilmeye devam ediyor ve Aster Mail arka planda denemeyi sürdürüyor.",
     offline_send_failed: "Çevrimdışıyken yazdığınız bir e-posta gönderilemedi.",
@@ -1615,6 +1637,7 @@ export const tr = {
       "Değişiklikleriniz kaydedilmedi. Bağlantınızı kontrol edip tekrar deneyin. Önceki sürüm hâlâ duruyor.",
     block: "Engelle",
     state_province: "Eyalet / İl",
+    message_end_to_end_encrypted: "Bu ileti uçtan uca şifrelidir.",
     files_end_to_end_encrypted: "Bu dosyalar uçtan uca şifrelidir.",
     duplicate_send_blocked:
       "Bu ileti az önce gönderildi. Yeniden göndermeden önce Gönderilenler klasörünü kontrol edin.",
@@ -7416,10 +7439,21 @@ export const tr = {
     below_quoted_description: "İmza alıntılanan mesajdan sonra görünür",
     above_quoted_text: "Alıntılanan metnin üstünde",
     above_quoted_description: "İmza alıntılanan mesajdan önce görünür",
+    signature_other_addresses: "Diğer tüm adresler",
+    signature_used_for_other: "Diğer tüm adresler için kullanılır",
+    signature_used_by: "{{addresses}} tarafından kullanılıyor",
+    signature_used_by_name: "{{name}} tarafından kullanılıyor",
+    signature_not_used: "Otomatik olarak kullanılmaz",
+    signature_default_help: "Bunu değiştirmek için başka bir imzada açın",
+    signature_primary_address: "Birincil adres",
+    signature_address_off: "Kapalı",
+    signature_moves_from: "Kaydettiğinizde {{name}} imzasından buraya taşınır",
+    signature_duplicate: "Çoğalt",
+    signature_copy_name: "{{name}} (kopya)",
+    signature_stays_in_list: "İmzası listenizde kalır.",
+    signatures_stay_with_addresses: "İmzalar aynı e-posta adreslerinde kalır.",
+    address_change_effect_alias_body_keeps_signatures: "Bu takma ad için ayarladığınız kurallar, yönlendirmeler ve ters rumuzlar kaldırılır. Bu adrese gönderilen iletiler, artık birincil adresiniz olarak gelmeye devam eder.",
     signature_alias: "Şuna uygula",
-    signature_alias_default: "Tüm takma adlar (varsayılan)",
-    signature_alias_in_use:
-      "Başka bir imza bu takma adı zaten kullanıyor. Farklı bir takma ad seçin.",
     signature_placement_inherit: "Genel ayarı kullan",
     signature_alias_conflict_error:
       "Başka bir imza bu takma adı zaten kullanıyor. Farklı bir takma ad seçin.",
@@ -10498,6 +10532,8 @@ export const tr = {
     send_read_receipts_description:
       "Gönderenler mesajlarını ne zaman açtığınızı görür.",
     alias_captcha_required: "Takma ad oluşturmak için captcha'yı tamamlayın.",
+    attach_public_key_title: "Genel anahtarı her e-postaya ekle",
+    attach_public_key_description: "Gönderen adresi için bir anahtarınız olduğunda genel PGP anahtarınızı .asc dosyası olarak ekler. Zamanlanmış e-postalar bunu içermez.",
     obscure_subject_title: "Şifreli postada konuyu gizle",
     obscure_subject_description:
       "İleti şifreliyken görünen konuyu üç noktayla değiştirir ve gerçek konuyu şifreli bölümde taşır",
@@ -11041,9 +11077,6 @@ export const tr = {
       "Bu gönderenin kayıtlı şifreleme anahtarı bu cihazda okunamıyor, bu yüzden bu ileti doğrulanamıyor. İletilerini yeniden doğrulamak için anahtarı bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
     repeated_delivery:
       "Bu ileti birden fazla kez ulaştı. İkinci bir kopya beklemiyorsanız göndericiyle başka bir yoldan doğrulayın.",
-    sender_identity_first_contact_title: "İlk temas",
-    sender_identity_first_contact:
-      "Bu göndericiyle güvenlik numaralarını henüz karşılaştırmadınız. Bu iletiyi kimin gönderdiğini doğrulamak için bu kişiyle güvenlik numaralarını karşılaştırın.",
     sender_identity_unverified:
       "Bu iletinin bu göndericiden geldiği doğrulanamıyor. Beklemiyorsanız bunu kişiyle başka bir yoldan teyit edin.",
     sender_identity_mismatch:
@@ -11224,6 +11257,7 @@ export const tr = {
     show_plain_text: "Düz metin olarak göster",
     show_original: "Orijinali göster",
     share: "Paylaş",
+    removing_returns_to_sent: "Klasörden kaldırırsanız Gönderilenler'e geri döner.",
     move_to_folder: "Klasöre taşı",
     apply_label: "Etiket uygula",
     select: "Seç",
@@ -13263,6 +13297,10 @@ export const tr = {
       "Hesabınızın yayımlanmış şifreleme anahtarı yok. Bu nedenle Gönderilenler'deki bu iletinin kopyası diğer cihazlarınızda açılmayabilir.",
     recipient_lane_key_refused:
       "Bir alıcının yayımladığı şifreleme anahtarı doğrulamayı geçemedi, bu yüzden ileti gönderilmedi. Alıcı Aster'ı açıp yeni anahtarlar yayımlayana kadar yeniden göndermek işe yaramaz. Taslağınız kaydedildi.",
+    recipient_key_unchecked:
+      "Bir alıcının güvenlik numarasının tekrar karşılaştırılması gerektiği için ileti gönderilmedi. Kişiyi açın, güvenlik numarasını seçin ve numaraları karşılaştırın. Taslağınız kaydedildi.",
+    recipient_verification_unreadable:
+      "Bir alıcının kayıtlı güvenlik numarası doğrulaması bu cihazda okunamadığı için ileti gönderilmedi. Kişiyi açın, güvenlik numarasını seçin ve doğrulamayı kaldırın. Taslağınız kaydedildi.",
     recipient_key_unreadable:
       "Bir alıcının kayıtlı şifreleme anahtarı bu cihazda okunamıyor, bu yüzden ileti gönderilmedi. Göndermek için anahtarı bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
     conversation_state_unconfirmed:
@@ -14942,6 +14980,7 @@ export const tr = {
     feature_recovery_codes_encryption:
       "kurtarma kodları, kodları yeniden oluştur, yedek kodlar",
     storage_format_title: "depolama biçimi, ipfs, merkezi olmayan",
+    attach_public_key_title: "genel anahtarı ekle, anahtarımı paylaş, pgp anahtar dosyası, asc",
     obscure_subject_title:
       "konuyu gizle, şifreli konu, korumalı başlıklar, şifreli posta",
     trusted_devices: "güvenilir cihazlar, hatırlanan cihazlar, cihaz listesi",

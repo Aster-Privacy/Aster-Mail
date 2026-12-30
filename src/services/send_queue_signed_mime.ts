@@ -141,7 +141,7 @@ export function is_tagged_primary_sender(
   return plus_tag(sender_address(from)) !== plus_tag(primary_address ?? "");
 }
 
-async function alias_pgp_allowed(): Promise<boolean> {
+export async function alias_pgp_allowed(): Promise<boolean> {
   try {
     const { api_client } = await import("@/services/api/client");
     const response = await api_client.get<{ alias_pgp_enabled?: boolean }>(

@@ -30,14 +30,25 @@ export const ko = {
     safety_number_description:
       "{{name}}님만 암호화된 메일을 읽을 수 있는지 확인하려면 직접 만나거나 통화하면서 이 숫자를 {{name}}님의 기기에 표시된 숫자와 비교하세요.",
     safety_number_changed_description:
-      "{{name}}님의 계정 키가 변경되었습니다. 메일은 계속 암호화됩니다. 다른 사람이 {{name}}님의 키를 갖고 있지 않은지 확인하려면 안전 번호를 다시 비교하세요.",
+      "{{name}}님의 암호화 키가 변경되었습니다. 메일은 계속 암호화됩니다. 다른 사람이 {{name}}님의 키를 갖고 있지 않은지 확인하려면 안전 번호를 다시 비교하세요.",
     safety_number_unavailable:
       "지금은 안전 번호를 사용할 수 없습니다. 나중에 다시 시도하세요.",
     safety_number_copy: "번호 복사",
     safety_number_mark_verified: "확인됨으로 표시",
     safety_number_clear: "확인 해제",
+    safety_number_record_unreadable:
+      "이 연락처의 저장된 확인 정보를 이 기기에서 읽을 수 없습니다. 삭제한 다음 안전 번호를 다시 비교하세요.",
     safety_number_save_failed:
       "확인 상태가 저장되지 않았습니다. 다시 시도하세요.",
+    safety_number_check_again: "다시 확인",
+    safety_number_unchecked_description:
+      "Aster가 이전 확인 내용으로는 {{name}}님의 암호화 키를 확인할 수 없습니다. {{name}}님을 확인됨 상태로 유지하려면 안전 번호를 다시 비교하세요.",
+    safety_number_unchecked_send_title: "먼저 안전 번호를 비교할까요?",
+    safety_number_unchecked_send_description:
+      "Aster가 이전 확인 내용으로는 {{name}}님의 암호화 키를 확인할 수 없습니다. 비교하지 않고 이 메시지를 보내면 {{name}}님은 확인되지 않은 상태로 남고 다음에 다시 묻습니다.",
+    safety_number_send_once: "이 메시지 보내기",
+    safety_number_unbound_remove:
+      "{{name}}님의 현재 암호화 키가 계정과 일치하는지 확인할 수 없어 검증할 수 없습니다. 비교 요청을 중단하려면 검증을 삭제하세요.",
     safety_number_unbound:
       "이 연락처의 암호화 키가 계정과 일치하지 않아 아직 이 안전 번호를 확인할 수 없습니다. 메시지를 보낸 후 다시 시도하세요.",
     couldnt_load: "불러오지 못했습니다.",
@@ -926,9 +937,12 @@ export const ko = {
     post: "게시",
     link_copied: "링크가 클립보드에 복사됨",
     invite_sent: "초대를 보냈습니다",
+    sent_copy_missing: "이메일을 보냈지만 보낸편지함에 사본을 저장하지 못했습니다.",
     email_sent: "이메일 전송됨.",
     undo_send_already_sent: "실행 취소하지 못했습니다. 이미 전송되었습니다.",
     undo_send_failed: "실행 취소하지 못했습니다. 다시 시도하세요.",
+    draft_saved_as_copy:
+      "이 임시 보관 메일이 다른 곳에서 변경되어, 작성한 내용을 새 임시 보관 메일로 저장했습니다.",
     draft_held_for_account:
       "이 임시 보관 메일은 다른 계정에 속합니다. 저장하려면 해당 계정으로 다시 전환하세요.",
     undo_send_other_account:
@@ -1141,6 +1155,11 @@ export const ko = {
       "이 첨부 파일의 암호화 키를 이 기기에서 사용할 수 없어 열 수 없습니다.",
     attachment_content_mismatch:
       "이 첨부 파일이 함께 도착한 메시지와 일치하지 않아 열지 않았습니다.",
+    attach_public_key: "공개 키 첨부",
+    no_public_key_for_address: "이 주소의 공개 키가 없습니다",
+    public_key_not_attached:
+      "이 주소에서는 공개 키를 사용할 수 없어 첨부되지 않았습니다",
+    scheduled_no_public_key: "예약 메일에는 공개 키가 포함되지 않습니다",
     scheduled_no_attachments:
       "예약 메일에는 아직 첨부 파일을 포함할 수 없습니다. 지금 보내거나 파일을 제거한 후 예약하세요.",
     scheduled_connected_account:
@@ -1396,6 +1415,8 @@ export const ko = {
       "오프라인 상태에서 변경한 내용을 저장하지 못했습니다.",
     storage_key_saved_chats_pending:
       "저장된 일부 채팅 데이터를 새 키로 옮길 수 없어 Aster Mail에서 이전 키를 계속 허용합니다. Aster Mail은 계속 시도합니다.",
+    storage_key_saved_items_pending:
+      "저장된 일부 항목을 아직 업데이트할 수 없어 이전 키가 계속 사용됩니다. 매일 다시 시도합니다.",
     storage_key_update_pending:
       "Aster Mail에서 저장된 데이터를 보호하는 키의 업데이트를 완료하지 못했습니다. 변경 사항은 계속 저장되며, Aster Mail은 백그라운드에서 계속 재시도합니다.",
     offline_send_failed: "오프라인 상태에서 작성한 이메일을 보내지 못했습니다.",
@@ -1650,6 +1671,7 @@ export const ko = {
       "변경 사항이 저장되지 않았습니다. 연결을 확인하고 다시 시도하세요. 이전 버전은 그대로 있습니다.",
     block: "차단",
     state_province: "시/도",
+    message_end_to_end_encrypted: "이 메시지는 종단간 암호화되어 있습니다.",
     files_end_to_end_encrypted: "이 파일은 종단간 암호화되어 있습니다.",
     files_protected_in_transit:
       "이 파일은 전송 중에 보호되고 암호화되었습니다.",
@@ -7381,10 +7403,21 @@ export const ko = {
     below_quoted_description: "인용된 메시지 뒤에 서명이 표시됩니다",
     above_quoted_text: "인용문 위",
     above_quoted_description: "인용된 메시지 앞에 서명이 표시됩니다",
+    signature_other_addresses: "기타 모든 주소",
+    signature_used_for_other: "기타 모든 주소에 사용",
+    signature_used_by: "{{addresses}}에서 사용",
+    signature_used_by_name: "{{name}}에서 사용",
+    signature_not_used: "자동으로 사용되지 않음",
+    signature_default_help: "변경하려면 다른 서명에서 이 항목을 켜세요",
+    signature_primary_address: "기본 주소",
+    signature_address_off: "꺼짐",
+    signature_moves_from: "저장하면 {{name}}에서 여기로 이동합니다",
+    signature_duplicate: "복제",
+    signature_copy_name: "{{name}} (사본)",
+    signature_stays_in_list: "이 주소의 서명은 목록에 남습니다.",
+    signatures_stay_with_addresses: "서명은 같은 이메일 주소에 유지됩니다.",
+    address_change_effect_alias_body_keeps_signatures: "이 별칭에 설정한 규칙, 전달, 역방향 별칭이 모두 삭제됩니다. 이 주소로 보낸 메일은 이제 기본 주소로 계속 도착합니다.",
     signature_alias: "적용 대상",
-    signature_alias_default: "모든 별칭 (기본값)",
-    signature_alias_in_use:
-      "이 별칭은 이미 다른 서명에 사용되고 있습니다. 다른 별칭을 선택하세요.",
     signature_placement_inherit: "전역 설정 사용",
     signature_alias_conflict_error:
       "이 별칭은 이미 다른 서명에 사용되고 있습니다. 다른 별칭을 선택하세요.",
@@ -10225,6 +10258,8 @@ export const ko = {
     send_read_receipts_description:
       "보낸 사람에게 메시지를 언제 열었는지 알립니다.",
     alias_captcha_required: "별칭을 만들려면 캡차를 완료하세요.",
+    attach_public_key_title: "모든 메일에 공개 키 첨부",
+    attach_public_key_description: "보내는 주소의 키가 있으면 PGP 공개 키를 .asc 파일로 추가합니다. 예약 메일에는 포함되지 않습니다.",
     obscure_subject_title: "암호화 메일의 제목 숨기기",
     obscure_subject_description:
       "메시지가 암호화되면 보이는 제목을 점 세 개로 바꾸고, 실제 제목은 암호화된 부분에 담습니다",
@@ -10725,9 +10760,6 @@ export const ko = {
       "이 기기에서 이 발신자의 저장된 암호화 키를 읽을 수 없어 이 메시지를 확인할 수 없습니다. 메시지를 다시 확인하려면 다른 방법으로 상대방에게 키를 확인한 다음 새 키 신뢰를 선택하세요.",
     repeated_delivery:
       "이 메시지가 두 번 이상 도착했습니다. 두 번째 사본을 예상하지 못했다면 다른 방법으로 발신자에게 확인하세요.",
-    sender_identity_first_contact_title: "첫 연락",
-    sender_identity_first_contact:
-      "아직 이 발신자와 안전 번호를 비교하지 않았습니다. 이 메시지를 보낸 사람을 확인하려면 상대방과 안전 번호를 비교하세요.",
     sender_identity_unverified:
       "이 메시지가 이 발신자에게서 왔는지 확인할 수 없습니다. 예상하지 못한 메시지라면 다른 방법으로 상대방에게 확인하세요.",
     sender_identity_mismatch:
@@ -10905,6 +10937,7 @@ export const ko = {
     show_plain_text: "일반 텍스트로 보기",
     show_original: "원본 보기",
     share: "공유",
+    removing_returns_to_sent: "폴더에서 삭제하면 보낸편지함으로 돌아갑니다.",
     move_to_folder: "폴더로 이동",
     apply_label: "라벨 적용",
     select: "선택",
@@ -12886,6 +12919,10 @@ export const ko = {
       "계정에 게시된 암호화 키가 없어서 보낸편지함에 있는 이 메시지의 사본이 다른 기기에서 열리지 않을 수 있습니다.",
     recipient_lane_key_refused:
       "수신자가 게시한 암호화 키가 검증을 통과하지 못해 메시지를 보내지 않았습니다. 상대방이 Aster를 열어 새 키를 게시하기 전까지는 다시 보내도 전송되지 않습니다. 임시 저장본은 보관되어 있습니다.",
+    recipient_key_unchecked:
+      "수신자의 안전 번호를 다시 비교해야 해서 메시지를 보내지 않았습니다. 연락처를 열고 안전 번호를 선택한 다음 번호를 비교하세요. 임시 보관함에 저장되었습니다.",
+    recipient_verification_unreadable:
+      "받는 사람의 저장된 안전 번호 확인 정보를 이 기기에서 읽을 수 없어 메시지를 보내지 않았습니다. 연락처를 열고 안전 번호를 선택한 다음 확인을 삭제하세요. 임시보관 메일은 저장되었습니다.",
     recipient_key_unreadable:
       "이 기기에서 수신자의 저장된 암호화 키를 읽을 수 없어 메시지를 보내지 않았습니다. 보내려면 다른 방법으로 상대방에게 키를 확인한 다음 새 키 신뢰를 선택하세요.",
     conversation_state_unconfirmed:
@@ -14551,6 +14588,7 @@ export const ko = {
     rotate_keys_now: "지금 키 교체, 암호화 키 교체, 키 순환, 새 키, 키 재생성",
     feature_recovery_codes_encryption: "복구 코드, 코드 재생성, 백업 코드",
     storage_format_title: "저장 형식, 스토리지 형식, ipfs, 탈중앙화",
+    attach_public_key_title: "공개 키 첨부, 내 키 공유, PGP 키 파일, asc",
     obscure_subject_title:
       "제목 숨기기, 암호화된 제목, 보호된 헤더, 암호화 메일 제목 숨김",
     trusted_devices: "신뢰할 수 있는 기기, 신뢰 기기, 기억된 기기, 기기 목록",

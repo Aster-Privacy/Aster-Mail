@@ -29,6 +29,7 @@ import { DraftStatusIndicator } from "./draft_status";
 import { FormatBar } from "./format_bar";
 import { InsertTools } from "./insert_tools";
 import { PriorityPicker, PriorityTag } from "./priority_picker";
+import { PublicKeyButton } from "./public_key_button";
 import {
   ToolbarButton,
   read_format_bar_preference,
@@ -226,6 +227,8 @@ export function ComposeToolbar({
           <InsertTools compose={compose} />
 
           <PriorityPicker compose={compose} />
+
+          <PublicKeyButton compose={compose} />
 
           {compose.schedule_picker_element}
 

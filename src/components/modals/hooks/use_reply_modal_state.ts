@@ -74,6 +74,10 @@ import {
   type DraftContent,
 } from "@/services/api/multi_drafts";
 import {
+  announce_draft_copy,
+  update_draft_keeping_both,
+} from "@/services/draft_copy";
+import {
   get_vault_from_memory,
   wait_for_keys_ready,
   are_keys_ready,
@@ -269,7 +273,9 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   const sender_manually_selected_ref = useRef(false);
   const preferred_sender_ready = use_preferred_sender_ready();
 
+  const before_sender_change_ref = useRef<() => void>(() => {});
   const set_selected_sender = useCallback((value: SenderOption | null) => {
+    if (value !== null) before_sender_change_ref.current();
     sender_manually_selected_ref.current = value !== null;
     set_selected_sender_state(value);
   }, []);
@@ -353,6 +359,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     current: current_draft_fields,
     restore: restore_draft_fields,
     clear_unresolved,
+    choose_public_key,
   } = use_carried_draft_fields();
   const pgp_override = carried_fields.draft_options?.force_pgp === true || null;
   const toggle_pgp = useCallback(() => {
@@ -1023,15 +1030,23 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
   use_escape_layer(is_open, on_close, "reply_modal");
 
-  const { signature_ref, mark_signature_applied, reset_signature } =
-    use_sender_signature({
-      editor_ref: message_editor_ref,
-      selected_sender,
-      enabled:
-        is_open && preferences.signature_mode === "auto" && !is_plain_text_mode,
-      on_swapped: (editor) =>
-        set_reply_message(read_compose_editor_html(editor.innerHTML)),
-    });
+  const {
+    signature_ref,
+    mark_signature_applied,
+    reset_signature,
+    adopt_existing_signature,
+  } = use_sender_signature({
+    editor_ref: message_editor_ref,
+    selected_sender,
+    enabled:
+      is_open && preferences.signature_mode === "auto" && !is_plain_text_mode,
+    on_swapped: (editor) =>
+      set_reply_message(read_compose_editor_html(editor.innerHTML)),
+  });
+
+  before_sender_change_ref.current = () => {
+    if (content_initialized_ref.current) adopt_existing_signature();
+  };
 
   const existing_draft_ref = useRef(existing_draft);
 
@@ -1476,11 +1491,11 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
           last_saved_fields.current = JSON.stringify(draft_fields);
         };
 
-        const push_update = (id: string) =>
+        const push_update = (id: string, version: number) =>
           update_draft(
             id,
             content,
-            draft_version_ref.current,
+            version,
             draft_vault,
             "reply",
             target_email_id,
@@ -1490,18 +1505,22 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
           );
 
         let is_draft_missing = false;
+        let is_conflict = false;
 
         if (existing_id) {
-          let result = await push_update(existing_id);
+          const result = await update_draft_keeping_both(
+            existing_id,
+            content,
+            draft_version_ref.current,
+            draft_vault,
+            (version) => push_update(existing_id, version),
+          );
+
+          is_conflict = result.code === "CONFLICT";
+
+          if (is_conflict) draft_id_ref.current = null;
 
           if (has_sent_ref.current) return;
-
-          if (result.code === "CONFLICT" && result.data) {
-            set_draft_version(result.data.version);
-            result = await push_update(existing_id);
-
-            if (has_sent_ref.current) return;
-          }
 
           if (result.owner_refused) {
             set_draft_status("idle");
@@ -1511,7 +1530,9 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
           is_draft_missing = result.code === "NOT_FOUND";
 
-          if (is_draft_missing) {
+          if (is_conflict) {
+            set_draft_version(1);
+          } else if (is_draft_missing) {
             missing_draft_id_ref.current = existing_id;
             missing_draft.id = existing_id;
             set_draft_id(null);
@@ -1540,7 +1561,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             set_draft_status("error");
           }
 
-          if (!is_draft_missing) return;
+          if (!is_draft_missing && !is_conflict) return;
         }
 
         const result = await create_draft(
@@ -1583,6 +1604,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
         set_draft_id(result.data.id);
         set_draft_version(result.data.version);
+        if (is_conflict) announce_draft_copy();
         last_saved_text.current = text;
         last_saved_plain.current = is_plain_text_mode;
         last_saved_from.current = selected_sender?.email;
@@ -1829,6 +1851,8 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     expiry_password,
     set_expiry_password: choose_expiry_password,
     current_draft_fields,
+    carried_fields,
+    choose_public_key,
     pgp_override,
     toggle_pgp,
     clear_unresolved,

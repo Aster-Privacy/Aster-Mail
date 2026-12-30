@@ -30,13 +30,25 @@ export const pt_br = {
     safety_number_description:
       "Para garantir que só {{name}} possa ler seus e-mails criptografados, compare estes números com os que aparecem no dispositivo de {{name}}, pessoalmente ou em uma ligação.",
     safety_number_changed_description:
-      "A chave da conta de {{name}} mudou. Seus e-mails continuam criptografados. Para garantir que ninguém mais tenha as chaves de {{name}}, compare os números de segurança de novo.",
+      "As chaves de criptografia de {{name}} mudaram. Seus e-mails continuam criptografados. Para garantir que ninguém mais tenha as chaves de {{name}}, compare os números de segurança de novo.",
     safety_number_unavailable:
       "O número de segurança não está disponível agora. Tente novamente mais tarde.",
     safety_number_copy: "Copiar número",
     safety_number_mark_verified: "Marcar como verificado",
     safety_number_clear: "Remover verificação",
+    safety_number_record_unreadable:
+      "Não é possível ler neste dispositivo a verificação salva deste contato. Remova-a e compare novamente o número de segurança.",
     safety_number_save_failed: "A verificação não foi salva. Tente novamente.",
+    safety_number_check_again: "Verificar novamente",
+    safety_number_unchecked_description:
+      "O Aster não consegue confirmar a chave de criptografia de {{name}} com base na sua verificação anterior. Para manter {{name}} como verificado, compare os números de segurança novamente.",
+    safety_number_unchecked_send_title:
+      "Comparar os números de segurança primeiro?",
+    safety_number_unchecked_send_description:
+      "O Aster não consegue confirmar a chave de criptografia de {{name}} com base na sua verificação anterior. Se você enviar esta mensagem sem comparar, {{name}} continua sem verificação e o Aster vai perguntar de novo na próxima vez.",
+    safety_number_send_once: "Enviar esta mensagem",
+    safety_number_unbound_remove:
+      "O Aster não consegue associar a chave de criptografia atual de {{name}} à conta, então você não pode verificá-la. Para não receber mais o pedido de comparação, remova a verificação.",
     safety_number_unbound:
       "Você ainda não pode verificar este número de segurança porque as chaves de criptografia deste contato não correspondem à conta dele. Envie uma mensagem e tente novamente.",
     couldnt_load: "Não foi possível carregar.",
@@ -784,9 +796,12 @@ export const pt_br = {
     post: "Publicar",
     link_copied: "Link copiado para a área de transferência",
     invite_sent: "Convite enviado",
+    sent_copy_missing: "E-mail enviado, mas não foi possível salvar uma cópia na pasta Enviados.",
     email_sent: "E-mail enviado.",
     undo_send_already_sent: "Não foi possível desfazer. Já enviado.",
     undo_send_failed: "Não foi possível desfazer. Tente novamente.",
+    draft_saved_as_copy:
+      "Este rascunho foi alterado em outro lugar, então seu texto foi salvo como um novo rascunho.",
     draft_held_for_account:
       "Este rascunho pertence a outra conta. Volte para essa conta para salvá-lo.",
     undo_send_other_account:
@@ -983,6 +998,11 @@ export const pt_br = {
       "Este anexo não pode ser aberto porque a chave de criptografia dele não está disponível neste dispositivo.",
     attachment_content_mismatch:
       "Este anexo não corresponde à mensagem com a qual chegou, por isso não foi aberto.",
+    attach_public_key: "Anexar chave pública",
+    no_public_key_for_address: "Não há chave pública para este endereço",
+    public_key_not_attached:
+      "Sua chave pública não está disponível para este endereço, por isso não foi anexada",
+    scheduled_no_public_key: "Os e-mails programados não incluem sua chave pública",
     scheduled_no_attachments:
       "E-mails agendados ainda não podem incluir anexos. Envie agora ou remova os arquivos para agendar.",
     scheduled_connected_account:
@@ -1241,6 +1261,8 @@ export const pt_br = {
       "Não foi possível salvar uma alteração que você fez offline.",
     storage_key_saved_chats_pending:
       "Não foi possível mover alguns dados de chat salvos para sua nova chave, por isso o Aster Mail ainda aceita sua chave anterior. O Aster Mail continua tentando.",
+    storage_key_saved_items_pending:
+      "Ainda não foi possível atualizar alguns itens salvos, por isso uma chave antiga continua em uso. Uma nova tentativa é feita todos os dias.",
     storage_key_update_pending:
       "O Aster Mail não conseguiu concluir a atualização da chave que protege seus dados salvos. Suas alterações continuam sendo salvas, e o Aster Mail continua tentando em segundo plano.",
     offline_send_failed:
@@ -1510,6 +1532,7 @@ export const pt_br = {
       "Suas alterações não foram salvas. Verifique sua conexão e tente novamente. A versão anterior continua lá.",
     block: "Bloquear",
     state_province: "Estado / Província",
+    message_end_to_end_encrypted: "Esta mensagem possui criptografia de ponta a ponta.",
     files_end_to_end_encrypted:
       "Estes arquivos possuem criptografia de ponta a ponta.",
     duplicate_send_blocked:
@@ -7483,10 +7506,21 @@ export const pt_br = {
     below_quoted_description: "A assinatura aparece após a mensagem citada",
     above_quoted_text: "Acima do texto citado",
     above_quoted_description: "A assinatura aparece antes da mensagem citada",
+    signature_other_addresses: "Todos os outros endereços",
+    signature_used_for_other: "Usada em todos os outros endereços",
+    signature_used_by: "Usada por {{addresses}}",
+    signature_used_by_name: "Usada por {{name}}",
+    signature_not_used: "Não é usada automaticamente",
+    signature_default_help: "Para mudar isso, ative esta opção em outra assinatura",
+    signature_primary_address: "Endereço principal",
+    signature_address_off: "Desativado",
+    signature_moves_from: "Será movido de {{name}} para cá quando você salvar",
+    signature_duplicate: "Duplicar",
+    signature_copy_name: "{{name}} (cópia)",
+    signature_stays_in_list: "A assinatura dele continua na sua lista.",
+    signatures_stay_with_addresses: "As assinaturas continuam nos mesmos endereços de e-mail.",
+    address_change_effect_alias_body_keeps_signatures: "As regras, os encaminhamentos e os aliases reversos que você configurou para esse alias são removidos. As mensagens enviadas para esse endereço continuam chegando, agora como seu endereço principal.",
     signature_alias: "Aplicar a",
-    signature_alias_default: "Todos os aliases (padrão)",
-    signature_alias_in_use:
-      "Outra assinatura já usa este alias. Escolha outro alias.",
     signature_placement_inherit: "Usar configuração global",
     signature_alias_conflict_error:
       "Outra assinatura já usa este alias. Escolha outro alias.",
@@ -10586,6 +10620,8 @@ export const pt_br = {
     send_read_receipts_description:
       "Permite que os remetentes saibam quando você abre as mensagens deles.",
     alias_captcha_required: "Conclua o captcha para criar um alias.",
+    attach_public_key_title: "Anexar a chave pública a todos os e-mails",
+    attach_public_key_description: "Adiciona sua chave pública PGP como um arquivo .asc quando você tem uma chave para o endereço de envio. Os e-mails programados não a incluem.",
     obscure_subject_title: "Ocultar o assunto em e-mails criptografados",
     obscure_subject_description:
       "Substitui o assunto visível por três pontos quando a mensagem é criptografada e leva o assunto real dentro da parte criptografada",
@@ -11247,9 +11283,6 @@ export const pt_br = {
       "A chave de criptografia salva deste remetente não pode ser lida neste dispositivo, então esta mensagem não pode ser verificada. Para voltar a verificar as mensagens dessa pessoa, confirme a chave com ela por outro meio e escolha Confiar na nova chave.",
     repeated_delivery:
       "Esta mensagem chegou mais de uma vez. Se você não esperava uma segunda cópia, confirme com o remetente de outra forma.",
-    sender_identity_first_contact_title: "Primeiro contato",
-    sender_identity_first_contact:
-      "Você ainda não comparou os números de segurança com este remetente. Para confirmar quem enviou esta mensagem, compare os números de segurança com essa pessoa.",
     sender_identity_unverified:
       "Não é possível verificar se esta mensagem veio deste remetente. Se você não a esperava, confirme com essa pessoa por outro meio.",
     sender_identity_mismatch:
@@ -11433,6 +11466,7 @@ export const pt_br = {
     show_plain_text: "Mostrar como texto simples",
     show_original: "Mostrar original",
     share: "Compartilhar",
+    removing_returns_to_sent: "Ao remover da pasta, a mensagem volta para Enviados.",
     move_to_folder: "Mover para pasta",
     apply_label: "Aplicar etiqueta",
     select: "Selecionar",
@@ -13489,6 +13523,10 @@ export const pt_br = {
       "Sua conta não tem chaves de criptografia publicadas, então a cópia desta mensagem em Enviados pode não abrir nos seus outros dispositivos.",
     recipient_lane_key_refused:
       "A chave de criptografia publicada de um destinatário não passou na verificação, então a mensagem não foi enviada. Enviar de novo não vai funcionar até que ele abra o Aster e publique novas chaves. Seu rascunho está salvo.",
+    recipient_key_unchecked:
+      "O número de segurança de um destinatário precisa ser comparado novamente, por isso a mensagem não foi enviada. Abra o contato, selecione o número de segurança e compare os números. Seu rascunho foi salvo.",
+    recipient_verification_unreadable:
+      "Não é possível ler neste dispositivo a verificação salva do número de segurança de um destinatário, por isso a mensagem não foi enviada. Abra o contato, selecione o número de segurança e remova a verificação. Seu rascunho está salvo.",
     recipient_key_unreadable:
       "A chave de criptografia salva de um destinatário não pode ser lida neste dispositivo, então a mensagem não foi enviada. Para enviá-la, confirme a chave com essa pessoa por outro meio e escolha Confiar na nova chave.",
     conversation_state_unconfirmed:
@@ -15230,6 +15268,7 @@ export const pt_br = {
     feature_recovery_codes_encryption:
       "códigos de recuperação, gerar novos códigos, códigos de backup",
     storage_format_title: "formato de armazenamento, IPFS, descentralizado",
+    attach_public_key_title: "anexar chave pública, compartilhar minha chave, arquivo de chave pgp, asc",
     obscure_subject_title:
       "ocultar assunto, assunto criptografado, cabeçalhos protegidos, esconder assunto",
     trusted_devices:

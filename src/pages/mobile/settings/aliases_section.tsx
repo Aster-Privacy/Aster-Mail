@@ -42,6 +42,7 @@ import { emit_aliases_changed } from "@/hooks/mail_events";
 import { DkimShortKeyAction } from "@/components/settings/aliases/dkim_short_key_action";
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_kept_signature_note } from "@/hooks/use_kept_signature_note";
 import { format_number } from "@/lib/utils";
 import { SearchField } from "@/components/ui/search_field";
 import { AliasRemovedMark } from "@/components/common/alias_removed_mark";
@@ -97,6 +98,7 @@ export function AliasesSection({
   on_close: () => void;
 }) {
   const { t } = use_i18n();
+  const with_signature_note = use_kept_signature_note();
   const hook = use_aliases();
   const [expanded_domain, set_expanded_domain] = useState<string | null>(null);
   const [purchase_open, set_purchase_open] = useState(false);
@@ -1286,7 +1288,9 @@ export function AliasesSection({
       <ConfirmationModal
         confirm_text={t("common.delete")}
         is_open={hook.alias_delete_confirm.is_open}
-        message={t("settings.delete_alias_confirmation")}
+        message={with_signature_note(t("settings.delete_alias_confirmation"), [
+          hook.alias_delete_confirm.id,
+        ])}
         on_cancel={() =>
           hook.set_alias_delete_confirm({ is_open: false, id: null })
         }
@@ -1310,7 +1314,10 @@ export function AliasesSection({
       <ConfirmationModal
         confirm_text={t("common.delete")}
         is_open={hook.domain_addr_delete_confirm.is_open}
-        message={t("settings.delete_address_confirmation")}
+        message={with_signature_note(
+          t("settings.delete_address_confirmation"),
+          [hook.domain_addr_delete_confirm.id],
+        )}
         on_cancel={() =>
           hook.set_domain_addr_delete_confirm({
             is_open: false,

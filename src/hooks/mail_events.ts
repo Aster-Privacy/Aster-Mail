@@ -162,6 +162,7 @@ export interface MailItemUpdatedEventDetail {
   is_spam?: boolean;
   snoozed_until?: string | null;
   folders?: { folder_token: string; name: string; color?: string }[];
+  moved_from_sent?: boolean;
   tags?: { id: string; name: string; color?: string; icon?: string }[];
   encrypted_metadata?: string;
   metadata_nonce?: string;

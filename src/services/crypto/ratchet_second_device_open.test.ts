@@ -135,6 +135,7 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
   get_cached_ratchet_sender_key: vi.fn(async () => null),
   read_cached_opening: vi.fn(async () => null),
   set_cached_ratchet_plaintext: vi.fn(async () => {}),
+  is_cached_plaintext_foreign: vi.fn(async () => false),
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -306,6 +307,16 @@ async function send(body: string, sender_vault: EncryptedVault) {
   });
 }
 
+function without_recovery_lane(envelope_json: string): string {
+  const envelope = JSON.parse(envelope_json) as {
+    recipients: Record<string, { recovery?: unknown }>;
+  };
+
+  delete envelope.recipients[RECIPIENT].recovery;
+
+  return JSON.stringify(envelope);
+}
+
 async function receive(
   envelope_json: string,
   receiver_vault: EncryptedVault,
@@ -351,7 +362,7 @@ describe("a message without a recovery lane bound to a one-time prekey", () => {
     });
     await publish("davidw", sender_vault);
 
-    const first = await send("first", sender_vault);
+    const first = without_recovery_lane(await send("first", sender_vault));
     const data = parse_ratchet_envelope(first)!.recipients[RECIPIENT];
 
     expect(data.opk_id).toBe(ONE_TIME_KEY_ID);

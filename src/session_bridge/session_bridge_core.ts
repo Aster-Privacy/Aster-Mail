@@ -418,6 +418,7 @@ export async function handle_request(
 
   if (grant.access_token) {
     session.access_token = grant.access_token;
+    if (grant.csrf_token) session.csrf_token = grant.csrf_token;
     await record_issued_token(
       deps,
       audience,

@@ -199,6 +199,31 @@ describe("pending sign-out", () => {
     );
   });
 
+  it("keeps contact keys for an account that only left the shared list", async () => {
+    owners.proven.add("acct-a");
+    mark_sign_out_pending({
+      kind: "account",
+      account_id: "acct-a",
+      survivor_id: null,
+      keep_contact_keys: true,
+    });
+
+    expect(await finish_pending_sign_out()).toBe(true);
+    expect(calls).toContain("remove:acct-a");
+    expect(calls).not.toContain("remove_keys:acct-a");
+    expect(calls).not.toContain("erase_keys:acct-a");
+  });
+
+  it("erases only the named account's keys after it signs out", async () => {
+    mark_sign_out_pending({ kind: "all", erase_account_ids: ["acct-b"] });
+
+    expect(await finish_pending_sign_out()).toBe(true);
+    expect(purge_all_local_data).toHaveBeenCalledWith({
+      erase_contact_keys: true,
+      erase_account_ids: ["acct-b"],
+    });
+  });
+
   it("treats an unreadable marker as a full wipe", () => {
     localStorage.setItem(PENDING_SIGN_OUT_KEY, "{not json");
     expect(read_pending_sign_out()).toEqual({ kind: "all" });

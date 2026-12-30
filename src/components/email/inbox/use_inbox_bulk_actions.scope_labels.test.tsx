@@ -31,6 +31,7 @@ const {
   show_action_toast,
   show_toast,
   emit_mail_items_removed,
+  bulk_action_by_scope,
 } = vi.hoisted(() => ({
   list_mail_items: vi.fn(),
   batched_bulk_add_folder: vi.fn(),
@@ -40,6 +41,7 @@ const {
   show_action_toast: vi.fn(),
   show_toast: vi.fn(),
   emit_mail_items_removed: vi.fn(),
+  bulk_action_by_scope: vi.fn(),
 }));
 
 vi.mock("@/hooks/mail_events", async (import_original) => ({
@@ -51,7 +53,7 @@ vi.mock("@/services/api/mail", () => ({
   list_mail_items,
   batched_bulk_add_folder,
   batched_bulk_remove_folder,
-  bulk_action_by_scope: vi.fn(),
+  bulk_action_by_scope,
 }));
 
 vi.mock("@/services/api/tags", () => ({
@@ -128,6 +130,7 @@ function make_params(overrides: Record<string, unknown> = {}) {
       },
       current_view: "inbox",
       page_size: 50,
+      selection_total: 0,
       scope_for_view: { item_type: "received" },
       folders_lookup: new Map([["folder-token", { name: "Old" }]]),
       tags_lookup: new Map([["tag-token", { name: "Later" }]]),
@@ -354,5 +357,59 @@ describe("select-all folder and tag actions", () => {
     await run_pending_select_all();
 
     expect(emit_mail_items_removed).not.toHaveBeenCalled();
+  });
+});
+
+describe("select-all toast counts", () => {
+  const last_toast = (): string =>
+    show_action_toast.mock.calls.at(-1)?.[0]?.message ?? "";
+
+  const answer_with = (affected_count: number): void => {
+    bulk_action_by_scope.mockResolvedValue({
+      data: { affected_count, completed: true },
+    });
+  };
+
+  const archive_all = async (selection_total: number): Promise<void> => {
+    const { params } = make_params({ selection_total });
+
+    render_hook(params);
+    act(() => {
+      hook.handle_archive_wrapped();
+    });
+    await run_pending_select_all();
+  };
+
+  it("counts the selected conversations, not the messages inside them", async () => {
+    answer_with(604);
+    await archive_all(565);
+
+    expect(last_toast()).toBe('common.n_conversations_archived:{"count":565}');
+  });
+
+  it("does not claim more than the server changed", async () => {
+    answer_with(3);
+    await archive_all(565);
+
+    expect(last_toast()).toBe('common.n_conversations_archived:{"count":3}');
+  });
+
+  it("falls back to the server count when the total is unknown", async () => {
+    answer_with(604);
+    await archive_all(0);
+
+    expect(last_toast()).toBe('common.n_conversations_archived:{"count":604}');
+  });
+
+  it("uses the conversation total for folder moves too", async () => {
+    const { params } = make_params({ selection_total: 900 });
+
+    render_hook(params);
+    act(() => {
+      hook.handle_folder_toggle_wrapped("folder-token", false);
+    });
+    await run_pending_select_all();
+
+    expect(last_toast()).toContain('"count":900');
   });
 });

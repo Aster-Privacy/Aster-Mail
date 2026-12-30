@@ -30,14 +30,26 @@ export const pl = {
     safety_number_description:
       "Aby mieć pewność, że tylko {{name}} może czytać Twoją zaszyfrowaną pocztę, porównaj te cyfry z cyframi na urządzeniu {{name}}, osobiście lub podczas rozmowy.",
     safety_number_changed_description:
-      "Klucz konta {{name}} się zmienił. Twoja poczta nadal jest zaszyfrowana. Aby mieć pewność, że nikt inny nie ma kluczy {{name}}, ponownie porównaj numery bezpieczeństwa.",
+      "Klucze szyfrowania {{name}} się zmieniły. Twoja poczta nadal jest zaszyfrowana. Aby mieć pewność, że nikt inny nie ma kluczy {{name}}, ponownie porównaj numery bezpieczeństwa.",
     safety_number_unavailable:
       "Numer bezpieczeństwa jest teraz niedostępny. Spróbuj ponownie później.",
     safety_number_copy: "Kopiuj numer",
     safety_number_mark_verified: "Oznacz jako zweryfikowany",
     safety_number_clear: "Usuń weryfikację",
+    safety_number_record_unreadable:
+      "Nie można odczytać zapisanej weryfikacji tego kontaktu na tym urządzeniu. Usuń ją, a potem ponownie porównaj numer bezpieczeństwa.",
     safety_number_save_failed:
       "Weryfikacja nie została zapisana. Spróbuj ponownie.",
+    safety_number_check_again: "Sprawdź ponownie",
+    safety_number_unchecked_description:
+      "Aster nie może potwierdzić klucza szyfrowania użytkownika {{name}} na podstawie wcześniejszego sprawdzenia. Aby {{name}} pozostał zweryfikowany, porównaj ponownie numery bezpieczeństwa.",
+    safety_number_unchecked_send_title:
+      "Najpierw porównać numery bezpieczeństwa?",
+    safety_number_unchecked_send_description:
+      "Aster nie może potwierdzić klucza szyfrowania użytkownika {{name}} na podstawie wcześniejszego sprawdzenia. Jeśli wyślesz tę wiadomość bez porównania, {{name}} pozostanie niezweryfikowany, a Aster zapyta ponownie następnym razem.",
+    safety_number_send_once: "Wyślij tę wiadomość",
+    safety_number_unbound_remove:
+      "Aster nie może powiązać obecnego klucza szyfrowania {{name}} z kontem, więc nie możesz go zweryfikować. Aby nie pojawiała się prośba o porównanie, usuń weryfikację.",
     safety_number_unbound:
       "Nie możesz jeszcze zweryfikować tego numeru bezpieczeństwa, ponieważ klucze szyfrowania tego kontaktu nie pasują do jego konta. Wyślij mu wiadomość, a potem spróbuj ponownie.",
     couldnt_load: "Nie udało się wczytać.",
@@ -899,9 +911,12 @@ export const pl = {
     post: "Opublikuj",
     link_copied: "Link skopiowany do schowka",
     invite_sent: "Zaproszenie wysłane",
+    sent_copy_missing: "E-mail wysłany, ale nie udało się zapisać kopii w folderze Wysłane.",
     email_sent: "E-mail wysłany.",
     undo_send_already_sent: "Nie udało się cofnąć. Już wysłano.",
     undo_send_failed: "Nie udało się cofnąć. Spróbuj ponownie.",
+    draft_saved_as_copy:
+      "Ta wersja robocza zmieniła się w innym miejscu, więc Twój tekst zapisano jako nową wersję roboczą.",
     draft_held_for_account:
       "Ta wersja robocza należy do innego konta. Przełącz się z powrotem na to konto, aby ją zapisać.",
     undo_send_other_account:
@@ -1121,6 +1136,11 @@ export const pl = {
       "Nie można otworzyć tego załącznika, ponieważ jego klucz szyfrowania nie jest dostępny na tym urządzeniu.",
     attachment_content_mismatch:
       "Ten załącznik nie pasuje do wiadomości, z którą został dostarczony, dlatego nie został otwarty.",
+    attach_public_key: "Dołącz klucz publiczny",
+    no_public_key_for_address: "Brak klucza publicznego dla tego adresu",
+    public_key_not_attached:
+      "Klucz publiczny nie jest dostępny dla tego adresu, więc nie został dołączony",
+    scheduled_no_public_key: "Zaplanowane wiadomości nie zawierają Twojego klucza publicznego",
     scheduled_no_attachments:
       "Zaplanowane wiadomości nie mogą jeszcze zawierać załączników. Wyślij teraz lub usuń pliki, aby zaplanować.",
     scheduled_connected_account:
@@ -1381,6 +1401,8 @@ export const pl = {
       "Nie udało się zapisać zmiany wprowadzonej w trybie offline.",
     storage_key_saved_chats_pending:
       "Nie udało się przenieść części zapisanych danych czatu na nowy klucz, dlatego Aster Mail nadal akceptuje starszy klucz. Aster Mail ponawia próby.",
+    storage_key_saved_items_pending:
+      "Niektórych zapisanych elementów nie udało się jeszcze zaktualizować, więc starszy klucz pozostaje w użyciu. Kolejne próby są podejmowane codziennie.",
     storage_key_update_pending:
       "Aster Mail nie mógł dokończyć aktualizacji klucza, który chroni zapisane dane. Zmiany nadal są zapisywane, a Aster Mail ponawia próby w tle.",
     offline_send_failed:
@@ -1653,6 +1675,7 @@ export const pl = {
       "Zmiany nie zostały zapisane. Sprawdź połączenie i spróbuj ponownie. Wcześniejsza wersja jest nadal dostępna.",
     block: "Zablokuj",
     state_province: "Województwo / Region",
+    message_end_to_end_encrypted: "Ta wiadomość jest szyfrowana end-to-end.",
     files_end_to_end_encrypted: "Te pliki są szyfrowane end-to-end.",
     files_protected_in_transit:
       "Te pliki były chronione i szyfrowane podczas przesyłania.",
@@ -7692,10 +7715,21 @@ export const pl = {
     below_quoted_description: "Podpis pojawia się po cytowanej wiadomości",
     above_quoted_text: "Nad cytowanym tekstem",
     above_quoted_description: "Podpis pojawia się przed cytowaną wiadomością",
+    signature_other_addresses: "Wszystkie pozostałe adresy",
+    signature_used_for_other: "Używany dla wszystkich pozostałych adresów",
+    signature_used_by: "Używany przez {{addresses}}",
+    signature_used_by_name: "Używany przez {{name}}",
+    signature_not_used: "Nie jest używany automatycznie",
+    signature_default_help: "Aby to zmienić, włącz tę opcję w innym podpisie",
+    signature_primary_address: "Adres główny",
+    signature_address_off: "Wyłączony",
+    signature_moves_from: "Po zapisaniu zostanie przeniesiony tutaj z podpisu {{name}}",
+    signature_duplicate: "Duplikuj",
+    signature_copy_name: "{{name}} (kopia)",
+    signature_stays_in_list: "Jego podpis pozostaje na Twojej liście.",
+    signatures_stay_with_addresses: "Podpisy pozostają przy tych samych adresach e-mail.",
+    address_change_effect_alias_body_keeps_signatures: "Reguły, przekierowania i aliasy odwrotne ustawione dla tego aliasu zostają usunięte. Wiadomości wysyłane na ten adres nadal docierają, teraz jako Twój adres główny.",
     signature_alias: "Zastosuj do",
-    signature_alias_default: "Wszystkie aliasy (domyślnie)",
-    signature_alias_in_use:
-      "Inny podpis już używa tego aliasu. Wybierz inny alias.",
     signature_placement_inherit: "Użyj ustawienia globalnego",
     signature_alias_conflict_error:
       "Inny podpis już używa tego aliasu. Wybierz inny alias.",
@@ -10800,6 +10834,8 @@ export const pl = {
     send_read_receipts_description:
       "Nadawcy dowiedzą się, kiedy otwierasz ich wiadomości.",
     alias_captcha_required: "Aby utworzyć alias, rozwiąż captcha.",
+    attach_public_key_title: "Dołączaj klucz publiczny do każdej wiadomości",
+    attach_public_key_description: "Dodaje Twój klucz publiczny PGP jako plik .asc, gdy masz klucz dla adresu nadawcy. Zaplanowane wiadomości go nie zawierają.",
     obscure_subject_title: "Ukryj temat w zaszyfrowanej poczcie",
     obscure_subject_description:
       "Zastępuje widoczny temat trzema kropkami, gdy wiadomość jest zaszyfrowana, a prawdziwy temat przenosi w zaszyfrowanej części",
@@ -11414,9 +11450,6 @@ export const pl = {
       "Zapisanego klucza szyfrowania tego nadawcy nie można odczytać na tym urządzeniu, więc tej wiadomości nie można zweryfikować. Aby ponownie weryfikować wiadomości od tej osoby, potwierdź z nią klucz w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
     repeated_delivery:
       "Ta wiadomość dotarła więcej niż raz. Jeśli nie spodziewasz się drugiej kopii, potwierdź ją u nadawcy w inny sposób.",
-    sender_identity_first_contact_title: "Pierwszy kontakt",
-    sender_identity_first_contact:
-      "Numery bezpieczeństwa z tym nadawcą nie zostały jeszcze porównane. Aby potwierdzić, kto wysłał tę wiadomość, porównaj z tą osobą numery bezpieczeństwa.",
     sender_identity_unverified:
       "Nie można zweryfikować, że ta wiadomość pochodzi od tego nadawcy. Jeśli się jej nie spodziewałeś, potwierdź ją z tą osobą w inny sposób.",
     sender_identity_mismatch:
@@ -11598,6 +11631,7 @@ export const pl = {
     show_plain_text: "Pokaż jako zwykły tekst",
     show_original: "Pokaż oryginał",
     share: "Udostępnij",
+    removing_returns_to_sent: "Po usunięciu z folderu wiadomość wróci do Wysłanych.",
     move_to_folder: "Przenieś do folderu",
     apply_label: "Zastosuj etykietę",
     select: "Zaznacz",
@@ -13678,6 +13712,10 @@ export const pl = {
       "Twoje konto nie ma opublikowanych kluczy szyfrowania, więc kopia tej wiadomości w folderze Wysłane może nie otworzyć się na innych urządzeniach.",
     recipient_lane_key_refused:
       "Opublikowany klucz szyfrowania odbiorcy nie przeszedł weryfikacji, więc wiadomość nie została wysłana. Ponowne wysłanie nie zadziała, dopóki odbiorca nie otworzy Aster i nie opublikuje nowych kluczy. Wersja robocza została zapisana.",
+    recipient_key_unchecked:
+      "Numer bezpieczeństwa odbiorcy trzeba porównać ponownie, więc wiadomość nie została wysłana. Otwórz kontakt, wybierz numer bezpieczeństwa i porównaj numery. Wersja robocza jest zapisana.",
+    recipient_verification_unreadable:
+      "Nie można odczytać zapisanej weryfikacji numeru bezpieczeństwa odbiorcy na tym urządzeniu, więc wiadomość nie została wysłana. Otwórz kontakt, wybierz numer bezpieczeństwa, a potem usuń weryfikację. Wersja robocza została zapisana.",
     recipient_key_unreadable:
       "Zapisanego klucza szyfrowania odbiorcy nie można odczytać na tym urządzeniu, więc wiadomość nie została wysłana. Aby ją wysłać, potwierdź klucz z tą osobą w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
     conversation_state_unconfirmed:
@@ -15396,6 +15434,7 @@ export const pl = {
     feature_recovery_codes_encryption:
       "wygeneruj kody ponownie, kody zapasowe, kody odzyskiwania",
     storage_format_title: "format przechowywania, ipfs, zdecentralizowany",
+    attach_public_key_title: "dołącz klucz publiczny, udostępnij mój klucz, plik klucza pgp, asc",
     obscure_subject_title:
       "ukryj temat, chronione nagłówki, zaszyfrowany temat, szyfrowanie tematu",
     trusted_devices:

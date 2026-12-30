@@ -44,7 +44,12 @@ function is_same_file(
   return opened instanceof Uint8Array && same_bytes(opened, part.data);
 }
 
-function is_pgp_wrapper(attachment: ExportAttachment): boolean {
+export function is_pgp_wrapper(
+  attachment: Pick<
+    ExportAttachment,
+    "filename" | "mime_type" | "size" | "open"
+  >,
+): boolean {
   const content_type = attachment.mime_type.trim().toLowerCase();
 
   if (

@@ -60,6 +60,7 @@ import {
 } from "@/services/draft_send_options";
 import { DraftOptionsSendPrompt } from "@/components/compose/draft_options_send_prompt";
 import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_prompt";
+import { KeyCheckSendPrompt } from "@/components/compose/key_check_send_prompt";
 import { CreationTokenPrompt } from "@/components/auth/creation_token_prompt";
 import { ActionToast } from "@/components/toast/action_toast";
 import { UndoSendContainer } from "@/components/toast/undo_send_container";
@@ -1029,6 +1030,7 @@ function MobileApp() {
           <TotpRequirementWarmup />
         </ErrorBoundary>
         <PostQuantumSendPrompt />
+        <KeyCheckSendPrompt />
         <DraftOptionsSendPrompt />
         <CreationTokenPrompt />
         <ErrorBoundary fallback={null}>

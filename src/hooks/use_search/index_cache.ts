@@ -441,7 +441,9 @@ function entry_from_persisted(
     meta_fp: entry.meta_fp,
     has_body: entry.has_body,
     ...(entry.body_deferred ? { body_deferred: true } : {}),
-    haystack: entry.envelope ? build_search_haystack(entry.envelope) : undefined,
+    haystack: entry.envelope
+      ? build_search_haystack(entry.envelope)
+      : undefined,
   };
 }
 
@@ -491,10 +493,7 @@ async function find_front_boundary(
 
     const has_next = i < keep_ids.length - 1;
 
-    if (
-      has_next &&
-      absorbed_count + chunk.items.length < SNAPSHOT_CHUNK_SIZE
-    ) {
+    if (has_next && absorbed_count + chunk.items.length < SNAPSHOT_CHUNK_SIZE) {
       for (const entry of chunk.entries) {
         absorbed.set(entry.id, entry_from_persisted(entry));
       }
@@ -1278,6 +1277,7 @@ export interface IndexedMembershipPatch {
   remove_tag_tokens?: string[];
   folders?: { folder_token: string; name: string; color?: string }[];
   remove_folder_tokens?: string[];
+  moved_from_sent?: boolean;
 }
 
 export function patch_indexed_membership(
@@ -1306,6 +1306,9 @@ export function patch_indexed_membership(
         if (!tokens.includes(token)) tokens.push(token);
       }
       item.tag_tokens = tokens;
+    }
+    if (patch.moved_from_sent !== undefined) {
+      item.moved_from_sent = patch.moved_from_sent;
     }
     if (patch.folders !== undefined) {
       item.labels = patch.folders.map((folder) => ({

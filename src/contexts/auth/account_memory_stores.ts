@@ -64,6 +64,7 @@ import { reset_image_proxy_grant_state } from "@/lib/image_proxy_grant";
 import { clear_domain_orders_cache } from "@/components/settings/aliases/domain_orders_cache";
 import { clear_view_cache } from "@/lib/view_cache";
 import { ignore_error } from "@/lib/ignore_error";
+import { reset_one_time_prekey_watch } from "@/services/crypto/one_time_prekey_watch";
 
 const ACCOUNT_MEMORY_CLEARERS: ReadonlyArray<() => void> = [
   () => clear_contact_groups_cache(),
@@ -109,6 +110,7 @@ const ACCOUNT_MEMORY_CLEARERS: ReadonlyArray<() => void> = [
   () => reset_image_proxy_grant_state(),
   () => clear_domain_orders_cache(),
   () => clear_view_cache(),
+  () => reset_one_time_prekey_watch(),
 ];
 
 export function clear_account_memory_stores(): void {

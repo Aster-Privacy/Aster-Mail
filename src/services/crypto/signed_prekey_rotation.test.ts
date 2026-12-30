@@ -191,7 +191,9 @@ describe("signed prekey replacement", () => {
     }
 
     expect(
-      vault.ratchet_previous_keys!.map((set) => set.ratchet_signed_prekey_public),
+      vault.ratchet_previous_keys!.map(
+        (set) => set.ratchet_signed_prekey_public,
+      ),
     ).toEqual([
       "signed-prekey-public-2",
       "signed-prekey-public-1",

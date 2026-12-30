@@ -23,7 +23,7 @@ import {
   type CachedOpeningState,
   type PlaintextBinding,
 } from "./ratchet_plaintext_cache";
-import { escrow_and_strip_lanes } from "./ratchet_lane_strip";
+import { upload_to_escrow } from "./message_escrow";
 import { recheck_new_sender } from "./ratchet_opening_verdict";
 import { type SenderIdentityContinuity } from "./sender_identity_authentication";
 
@@ -47,7 +47,6 @@ export async function save_checked_sender(
   judged_key: string | null,
   plaintext: string,
   dedupe_key: string,
-  message_id: string | undefined,
   binding: PlaintextBinding,
 ): Promise<void> {
   if (!opening || !judged_key) return;
@@ -61,8 +60,7 @@ export async function save_checked_sender(
     judged_key,
     { sender_checked: true },
   );
-  void escrow_and_strip_lanes(
-    opening.unsettled ? undefined : message_id,
+  void upload_to_escrow(
     dedupe_key,
     plaintext,
     binding,

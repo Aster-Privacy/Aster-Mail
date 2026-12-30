@@ -253,6 +253,7 @@ describe("account bridge", () => {
 
     expect(reply).toMatchObject({ ok: true, removed: 2 });
     expect(state.purge).toHaveBeenCalledTimes(1);
+    expect(state.purge).toHaveBeenCalledWith({ erase_contact_keys: true });
   });
 
   it("refuses a support site sign-out of one account", async () => {
@@ -294,6 +295,6 @@ describe("account bridge", () => {
     });
 
     expect(reply).toMatchObject({ ok: true, removed: 1 });
-    expect(state.remove.mock.calls.map((call) => call[0])).toEqual(["acct_b"]);
+    expect(state.remove.mock.calls).toEqual([["acct_b"]]);
   });
 });
