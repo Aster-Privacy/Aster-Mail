@@ -192,6 +192,18 @@ function derive_pq_identity(
   }
 }
 
+function key_set_cache_key(source: RatchetKeySet, form: string): string {
+  const material = [
+    source.ratchet_identity_key,
+    source.ratchet_signed_prekey,
+    source.ratchet_pq_identity_key ?? "",
+    source.ratchet_pq_identity_seed ?? "",
+  ].join("\u0000");
+  const digest = sha256(new TextEncoder().encode(material));
+
+  return `${array_to_base64(digest)}|${form}`;
+}
+
 export function derive_address_key_set(
   source: RatchetKeySet,
   address_form: string,
@@ -200,12 +212,7 @@ export function derive_address_key_set(
 
   if (!form) return null;
 
-  const cache_key = [
-    source.ratchet_identity_public,
-    source.ratchet_signed_prekey_public,
-    source.ratchet_pq_identity_public ?? "",
-    form,
-  ].join("|");
+  const cache_key = key_set_cache_key(source, form);
 
   if (key_set_cache.has(cache_key)) {
     return key_set_cache.get(cache_key) ?? null;
