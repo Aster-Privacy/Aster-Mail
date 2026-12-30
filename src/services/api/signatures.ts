@@ -25,6 +25,10 @@ import { clean_signature_images } from "@/lib/signature_image";
 import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
 import { get_storage_write_crypto_key } from "@/services/crypto/storage_write_key";
 import { get_active_translations } from "@/lib/i18n/translations";
+import {
+  signature_addresses,
+  signature_has_address,
+} from "@/lib/signature_addresses";
 
 export type SignaturePlacement = "above" | "below";
 
@@ -33,6 +37,8 @@ export interface SignatureFormData {
   content: string;
   is_html?: boolean;
   alias_id?: string | null;
+  address_ids?: string[];
+  is_default?: boolean;
   placement?: SignaturePlacement | null;
 }
 
@@ -45,6 +51,7 @@ export interface Signature {
   is_default: boolean;
   is_html: boolean;
   alias_id: string | null;
+  address_ids?: string[];
   placement: number | null;
   created_at: string;
   updated_at: string;
@@ -57,6 +64,7 @@ export interface DecryptedSignature {
   is_default: boolean;
   is_html: boolean;
   alias_id: string | null;
+  address_ids?: string[];
   placement: SignaturePlacement | null;
   created_at: string;
   updated_at: string;
@@ -86,17 +94,18 @@ export function get_signature_for_alias(
   signatures: DecryptedSignature[],
 ): DecryptedSignature | null {
   if (alias_id) {
-    const bound = signatures.find((s) => s.alias_id === alias_id);
+    const bound = signatures.find((s) => signature_has_address(s, alias_id));
 
     if (bound) return bound;
   }
 
-  return signatures.find((s) => s.alias_id === null && s.is_default) || null;
+  return signatures.find((s) => s.is_default) || null;
 }
 
 export interface ListSignaturesResponse {
   signatures: Signature[];
   total: number;
+  supports_address_lists?: boolean;
 }
 
 export interface CreateSignatureRequest {
@@ -107,6 +116,7 @@ export interface CreateSignatureRequest {
   is_default: boolean;
   is_html: boolean;
   alias_id?: string | null;
+  address_ids?: string[];
   placement?: number | null;
 }
 
@@ -123,6 +133,8 @@ export interface UpdateSignatureRequest {
   content_nonce?: string;
   is_html?: boolean;
   alias_id?: string | null;
+  address_ids?: string[];
+  is_default?: boolean;
   placement?: number | null;
 }
 
@@ -219,9 +231,12 @@ export async function decrypt_signature(
     id: signature.id,
     name,
     content: images.html,
-    is_default: signature.is_default,
+    is_default:
+      signature.is_default &&
+      (signature.address_ids !== undefined || !signature.alias_id),
     is_html: signature.is_html,
     alias_id: signature.alias_id ?? null,
+    address_ids: signature_addresses(signature),
     placement: placement_from_int(signature.placement),
     created_at: signature.created_at,
     updated_at: signature.updated_at,
@@ -243,7 +258,11 @@ export async function decrypt_signatures(
 }
 
 export async function list_signatures(): Promise<
-  ApiResponse<{ signatures: DecryptedSignature[]; total: number }>
+  ApiResponse<{
+    signatures: DecryptedSignature[];
+    total: number;
+    supports_address_lists: boolean;
+  }>
 > {
   const response = await api_client.get<ListSignaturesResponse>(
     "/mail/v1/signatures",
@@ -258,7 +277,13 @@ export async function list_signatures(): Promise<
   try {
     const decrypted = await decrypt_signatures(response.data.signatures);
 
-    return { data: { signatures: decrypted, total: response.data.total } };
+    return {
+      data: {
+        signatures: decrypted,
+        total: response.data.total,
+        supports_address_lists: response.data.supports_address_lists === true,
+      },
+    };
   } catch (err) {
     return {
       error: user_facing_error(
@@ -344,6 +369,7 @@ export async function create_signature(
       is_html: data.is_html ?? false,
       alias_id: data.alias_id ?? null,
       placement: placement_to_int(data.placement),
+      ...(data.address_ids ? { address_ids: data.address_ids } : {}),
     };
 
     return api_client.post<CreateSignatureResponse>(
@@ -387,6 +413,14 @@ export async function update_signature(
 
     if (data.alias_id !== undefined) {
       request.alias_id = data.alias_id;
+    }
+
+    if (data.address_ids !== undefined) {
+      request.address_ids = data.address_ids;
+    }
+
+    if (data.is_default) {
+      request.is_default = true;
     }
 
     if (data.placement !== undefined) {

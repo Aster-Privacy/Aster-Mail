@@ -91,6 +91,9 @@ interface ForwardBodyProps {
   toggle_plain_text_mode: () => void;
   priority?: MailPriority;
   set_priority?: (priority: MailPriority) => void;
+  attach_public_key?: boolean;
+  public_key_available?: boolean;
+  toggle_attach_public_key?: () => void;
   handle_template_select: (content: string) => void;
   on_discard?: () => void;
   source_email_id?: string;
@@ -145,6 +148,9 @@ export function ForwardBody({
   toggle_plain_text_mode,
   priority,
   set_priority,
+  attach_public_key,
+  public_key_available,
+  toggle_attach_public_key,
   handle_template_select,
   on_discard,
   source_email_id,
@@ -401,6 +407,9 @@ export function ForwardBody({
             toggle_plain_text_mode,
             priority,
             set_priority,
+            attach_public_key,
+            public_key_available,
+            toggle_attach_public_key,
           }}
           extra_toolbar_items={
             <SignaturePicker

@@ -18,6 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  capture_sent_state,
+  restore_sent_state,
+  sent_move_scope,
+} from "@/services/sent_moves";
 import type { InboxEmail } from "@/types/email";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { StatDeltas } from "@/hooks/use_stat_helpers";
@@ -291,9 +296,14 @@ export function use_folder_tag_actions({
         }
       }
       const scope = { include_thread: conversation_grouping !== false };
+      const sent_state = capture_sent_state(all_ids, current_view);
+      const sent_scope = should_remove ? {} : sent_move_scope(current_view);
       const batch_result = should_remove
         ? await batched_bulk_remove_folder(all_ids, folder_token, scope)
-        : await batched_bulk_add_folder(all_ids, folder_token, scope);
+        : await batched_bulk_add_folder(all_ids, folder_token, {
+            ...scope,
+            ...sent_scope,
+          });
 
       const failed_message_ids = new Set(batch_result.failed_ids);
       const failed_emails = selected.filter((e) =>
@@ -326,6 +336,7 @@ export function use_folder_tag_actions({
         emit_mail_item_updated({
           id: email.id,
           folders: compute_next_folders(email.id),
+          ...sent_scope,
         });
       }
       show_bulk_result_toast({
@@ -348,7 +359,15 @@ export function use_folder_tag_actions({
         email_ids: succeeded_ids,
         on_undo: async () => {
           if (should_remove) {
-            await batched_bulk_add_folder(succeeded_ids, folder_token, scope);
+            await restore_sent_state(
+              sent_state,
+              succeeded_ids,
+              (ids, restore) =>
+                batched_bulk_add_folder(ids, folder_token, {
+                  ...scope,
+                  ...restore,
+                }),
+            );
             remove_index_ids(succeeded_ids);
           } else {
             await batched_bulk_remove_folder(
@@ -359,7 +378,12 @@ export function use_folder_tag_actions({
             for (const [previous_token, ids] of group_ids_by_folder(
               succeeded_emails,
             )) {
-              await batched_bulk_add_folder(ids, previous_token, scope);
+              await restore_sent_state(sent_state, ids, (subset, restore) =>
+                batched_bulk_add_folder(subset, previous_token, {
+                  ...scope,
+                  ...restore,
+                }),
+              );
             }
             reindex_ids(succeeded_ids);
           }

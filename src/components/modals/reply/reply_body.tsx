@@ -111,6 +111,9 @@ interface ReplyBodyProps {
   toggle_plain_text_mode: () => void;
   priority?: MailPriority;
   set_priority?: (priority: MailPriority) => void;
+  attach_public_key?: boolean;
+  public_key_available?: boolean;
+  toggle_attach_public_key?: () => void;
   handle_template_select: (content: string) => void;
   is_mac: boolean;
   from_mismatch?: ReplyFromMismatchState;
@@ -171,6 +174,9 @@ export function ReplyBody({
   toggle_plain_text_mode,
   priority,
   set_priority,
+  attach_public_key,
+  public_key_available,
+  toggle_attach_public_key,
   handle_template_select,
   is_mac,
   from_mismatch,
@@ -466,6 +472,9 @@ export function ReplyBody({
             toggle_plain_text_mode,
             priority,
             set_priority,
+            attach_public_key,
+            public_key_available,
+            toggle_attach_public_key,
           }}
           extra_toolbar_items={
             <SignaturePicker

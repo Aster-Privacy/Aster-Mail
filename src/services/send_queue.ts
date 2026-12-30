@@ -114,6 +114,7 @@ import {
   sealed_sender_name,
 } from "@/utils/sealed_message_details";
 import { get_active_translations } from "@/lib/i18n/translations";
+import { with_outgoing_public_key } from "@/services/public_key_attachment";
 
 export type {
   SendErrorType,
@@ -575,7 +576,7 @@ async function prepare_email_for_server_queue(
 
   try {
     return await prepare_email_with_plans(
-      with_sendable_subject(email),
+      await with_outgoing_public_key(with_sendable_subject(email)),
       attachment_plans,
     );
   } finally {

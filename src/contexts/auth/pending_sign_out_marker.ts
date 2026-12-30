@@ -28,8 +28,13 @@ export const PENDING_SIGN_OUT_KEY = "aster_pending_sign_out";
 export const PENDING_SIGN_OUT_ATTEMPTS = 3;
 
 export type PendingSignOut = { attempts?: number } & (
-  | { kind: "all" }
-  | { kind: "account"; account_id: string; survivor_id: string | null }
+  | { kind: "all"; erase_account_ids?: string[] }
+  | {
+      kind: "account";
+      account_id: string;
+      survivor_id: string | null;
+      keep_contact_keys?: true;
+    }
 );
 
 export function clear_pending_sign_out(): void {
@@ -66,11 +71,22 @@ export function read_pending_sign_out(): PendingSignOut | null {
         kind: "account",
         account_id: record.account_id,
         survivor_id: record.survivor_id,
+        ...(record.keep_contact_keys === true
+          ? { keep_contact_keys: true as const }
+          : {}),
         ...(attempts ? { attempts } : {}),
       };
     }
 
-    return { kind: "all", ...(attempts ? { attempts } : {}) };
+    return {
+      kind: "all",
+      ...(record.kind === "all" &&
+      Array.isArray(record.erase_account_ids) &&
+      record.erase_account_ids.every(is_id)
+        ? { erase_account_ids: record.erase_account_ids }
+        : {}),
+      ...(attempts ? { attempts } : {}),
+    };
   } catch {
     return { kind: "all" };
   }

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { sent_move_scope } from "@/services/sent_moves";
 import type { InboxEmail } from "@/types/email";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { ActionStateContext } from "./use_action_state";
@@ -978,6 +979,7 @@ export function use_bulk_actions(
       try {
         const result = await batched_bulk_add_folder(ids, folder_token, {
           include_thread: preferences.conversation_grouping !== false,
+          ...sent_move_scope(),
           signal: abort_controller.signal,
           on_progress: (completed, total) => {
             if (show_progress) update_progress_toast(completed, total, t);

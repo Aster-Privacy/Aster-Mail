@@ -1006,14 +1006,12 @@ async function encrypt_for_ratchet_recipient_unlocked(
     const { message: encrypted, message_key } =
       await ratchet.encrypt_returning_message_key(body);
 
+    state_committed = true;
+
     if (stored_ratchet && stored_ratchet !== ratchet) {
-      await stored_ratchet
-        .serialize()
-        .then((state) => archive_ratchet_state(state, { owner }))
-        .catch(() => undefined);
+      await archive_ratchet_state(await stored_ratchet.serialize(), { owner });
     }
 
-    state_committed = true;
     bind_session_owner(ratchet, owner);
     await save_ratchet_state(ratchet, null, owner);
 

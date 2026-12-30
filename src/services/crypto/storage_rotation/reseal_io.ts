@@ -53,6 +53,8 @@ export interface ResealProgress {
   steps: Record<string, StepProgress>;
   hash_moves: HashMove[];
   held_rows?: number;
+  refused_writes?: number;
+  unreadable_rows?: number;
 }
 
 export interface ProgressStore {
@@ -196,12 +198,19 @@ export function read_reseal_progress(
   if (typeof saved?.key_id !== "string") return null;
 
   const held = saved.held_rows;
+  const steps =
+    saved.steps && typeof saved.steps === "object" ? saved.steps : {};
+  const unknown = Object.keys(steps).length > 0 ? 1 : 0;
+  const tally = (count: number | undefined) =>
+    Number.isSafeInteger(count) && count! >= 0 ? count! : unknown;
 
   return {
     key_id: saved.key_id,
-    steps: saved.steps && typeof saved.steps === "object" ? saved.steps : {},
+    steps,
     hash_moves: Array.isArray(saved.hash_moves) ? saved.hash_moves : [],
     held_rows: Number.isSafeInteger(held) && held! > 0 ? held : 0,
+    refused_writes: tally(saved.refused_writes),
+    unreadable_rows: tally(saved.unreadable_rows),
   };
 }
 

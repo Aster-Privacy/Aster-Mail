@@ -338,6 +338,7 @@ export async function attach_panel_grant_token(
       user_id,
       token,
       Date.now(),
+      get_csrf_token_from_cookie(),
     );
   } catch {
     return false;

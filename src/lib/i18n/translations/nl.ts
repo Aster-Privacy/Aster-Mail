@@ -889,9 +889,12 @@ export const nl = {
     post: "Plaatsen",
     link_copied: "Link naar klembord gekopieerd",
     invite_sent: "Uitnodiging verzonden",
+    sent_copy_missing: "E-mail verzonden, maar er kon geen kopie in de map Verzonden worden opgeslagen.",
     email_sent: "E-mail verzonden.",
     undo_send_already_sent: "Ongedaan maken mislukt. Al verzonden.",
     undo_send_failed: "Ongedaan maken mislukt. Probeer het opnieuw.",
+    draft_saved_as_copy:
+      "Dit concept is ergens anders gewijzigd, dus je tekst is als nieuw concept opgeslagen.",
     draft_held_for_account:
       "Dit concept hoort bij een ander account. Schakel terug naar dat account om het op te slaan.",
     undo_send_other_account:
@@ -1107,6 +1110,11 @@ export const nl = {
       "Deze bijlage kan niet worden geopend omdat de versleutelingssleutel niet beschikbaar is op dit apparaat.",
     attachment_content_mismatch:
       "Deze bijlage komt niet overeen met het bericht waarmee ze is ontvangen en is daarom niet geopend.",
+    attach_public_key: "Openbare sleutel bijvoegen",
+    no_public_key_for_address: "Geen openbare sleutel voor dit adres",
+    public_key_not_attached:
+      "Je openbare sleutel is niet beschikbaar voor dit adres en is daarom niet bijgevoegd",
+    scheduled_no_public_key: "Geplande e-mails bevatten je openbare sleutel niet",
     scheduled_no_attachments:
       "Geplande e-mails kunnen nog geen bijlagen bevatten. Verstuur nu of verwijder de bestanden om te plannen.",
     scheduled_connected_account:
@@ -1353,6 +1361,8 @@ export const nl = {
       "Een wijziging die je offline hebt gemaakt, kon niet worden opgeslagen.",
     storage_key_saved_chats_pending:
       "Sommige opgeslagen chatgegevens konden niet naar je nieuwe sleutel worden overgezet, dus Aster Mail accepteert je oudere sleutel nog. Aster Mail blijft het proberen.",
+    storage_key_saved_items_pending:
+      "Sommige opgeslagen items konden nog niet worden bijgewerkt, dus blijft een oudere sleutel in gebruik. Er wordt dagelijks opnieuw geprobeerd.",
     storage_key_update_pending:
       "Aster Mail kon het bijwerken van de sleutel die je opgeslagen gegevens beschermt niet voltooien. Je wijzigingen worden nog steeds opgeslagen en Aster Mail blijft het op de achtergrond proberen.",
     offline_send_failed:
@@ -1628,6 +1638,7 @@ export const nl = {
       "Versleuteld tijdens verzending en opgeslagen als versleuteld.",
     encrypted_in_transit_from_aster:
       "Dit bericht komt van Aster, dus Aster kende de inhoud bij het verzenden. Het is beschermd tijdens verzending, maar niet end-to-end versleuteld.",
+    message_end_to_end_encrypted: "Dit bericht is end-to-end versleuteld.",
     files_end_to_end_encrypted: "Deze bestanden zijn end-to-end versleuteld.",
     files_protected_in_transit:
       "Deze bestanden waren beveiligd en versleuteld tijdens het transport.",
@@ -9302,10 +9313,21 @@ export const nl = {
       "Handtekening verschijnt na het geciteerde bericht",
     above_quoted_description:
       "Handtekening verschijnt voor het geciteerde bericht",
+    signature_other_addresses: "Alle andere adressen",
+    signature_used_for_other: "Gebruikt voor alle andere adressen",
+    signature_used_by: "Gebruikt door {{addresses}}",
+    signature_used_by_name: "Gebruikt door {{name}}",
+    signature_not_used: "Wordt niet automatisch gebruikt",
+    signature_default_help: "Zet dit aan bij een andere handtekening om het te wijzigen",
+    signature_primary_address: "Primair adres",
+    signature_address_off: "Uitgeschakeld",
+    signature_moves_from: "Wordt bij opslaan hierheen verplaatst vanuit {{name}}",
+    signature_duplicate: "Dupliceren",
+    signature_copy_name: "{{name}} (kopie)",
+    signature_stays_in_list: "De handtekening blijft in je lijst staan.",
+    signatures_stay_with_addresses: "Handtekeningen blijven bij dezelfde e-mailadressen.",
+    address_change_effect_alias_body_keeps_signatures: "Regels, doorsturen en omgekeerde aliassen die je voor dit alias hebt ingesteld, worden verwijderd. Berichten aan dit adres blijven binnenkomen, nu als je primaire adres.",
     signature_alias: "Toepassen op",
-    signature_alias_default: "Alle aliassen (standaard)",
-    signature_alias_in_use:
-      "Een andere handtekening gebruikt deze alias al. Kies een andere alias.",
     signature_placement_inherit: "Globale instelling gebruiken",
     signature_alias_conflict_error:
       "Een andere handtekening gebruikt deze alias al. Kies een andere alias.",
@@ -10637,6 +10659,8 @@ export const nl = {
     send_read_receipts_description:
       "Laat afzenders weten wanneer je hun berichten opent.",
     alias_captcha_required: "Voltooi de captcha om een alias te maken.",
+    attach_public_key_title: "Openbare sleutel bij elke e-mail voegen",
+    attach_public_key_description: "Voegt je openbare PGP-sleutel toe als .asc-bestand wanneer je een sleutel hebt voor het afzenderadres. Geplande e-mails bevatten de sleutel niet.",
     obscure_subject_title: "Onderwerp verbergen bij versleutelde e-mail",
     obscure_subject_description:
       "Vervangt het zichtbare onderwerp door drie puntjes als een bericht versleuteld is en draagt het echte onderwerp in het versleutelde deel",
@@ -11197,9 +11221,6 @@ export const nl = {
       "De opgeslagen versleutelingssleutel van deze afzender kan op dit apparaat niet worden gelezen, dus dit bericht kan niet worden geverifieerd. Bevestig de sleutel op een andere manier bij deze persoon en kies daarna Nieuwe sleutel vertrouwen.",
     repeated_delivery:
       "Dit bericht is meer dan één keer aangekomen. Als je geen tweede exemplaar verwachtte, vraag de afzender dan op een andere manier om bevestiging.",
-    sender_identity_first_contact_title: "Eerste contact",
-    sender_identity_first_contact:
-      "Je hebt de veiligheidsnummers nog niet met deze afzender vergeleken. Vergelijk de veiligheidsnummers met deze persoon om te bevestigen wie dit bericht heeft gestuurd.",
     sender_identity_unverified:
       "Er kan niet worden geverifieerd dat dit bericht van deze afzender komt. Als je het niet verwachtte, bevestig het dan op een andere manier met deze persoon.",
     sender_identity_mismatch:
@@ -11382,6 +11403,7 @@ export const nl = {
     show_plain_text: "Tonen als platte tekst",
     show_original: "Origineel tonen",
     share: "Delen",
+    removing_returns_to_sent: "Als je het uit de map verwijdert, komt het terug in Verzonden.",
     move_to_folder: "Naar map verplaatsen",
     apply_label: "Label toepassen",
     select: "Selecteren",
@@ -15189,6 +15211,7 @@ export const nl = {
     feature_recovery_codes_encryption:
       "codes opnieuw genereren, back-upcodes, herstelcodes",
     storage_format_title: "opslagformaat, ipfs, gedecentraliseerd",
+    attach_public_key_title: "openbare sleutel bijvoegen, mijn sleutel delen, pgp-sleutelbestand, asc",
     obscure_subject_title:
       "onderwerp verbergen, beschermde headers, versleuteld onderwerp, onderwerp versleutelen",
     trusted_devices:

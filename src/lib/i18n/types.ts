@@ -112,6 +112,7 @@ export interface SettingsKeywordsTranslations {
   rotate_keys_now: string;
   feature_recovery_codes_encryption: string;
   storage_format_title: string;
+  attach_public_key_title: string;
   obscure_subject_title: string;
   trusted_devices: string;
   trusted_devices_revoke: string;
@@ -2158,10 +2159,12 @@ export interface CommonTranslations {
   post: string;
   link_copied: string;
   invite_sent: string;
+  sent_copy_missing: string;
   email_sent: string;
   undo_send_already_sent: string;
   undo_send_failed: string;
   draft_held_for_account: string;
+  draft_saved_as_copy: string;
   undo_send_other_account: string;
   scheduled_edit_other_account: string;
   undo_send_held_for_account: string;
@@ -2409,6 +2412,10 @@ export interface CommonTranslations {
   download_reveal_failed: string;
   attachment_locked: string;
   attachment_content_mismatch: string;
+  attach_public_key: string;
+  no_public_key_for_address: string;
+  public_key_not_attached: string;
+  scheduled_no_public_key: string;
   scheduled_no_attachments: string;
   scheduled_connected_account: string;
   connected_account_no_protection: string;
@@ -2605,6 +2612,7 @@ export interface CommonTranslations {
   encrypted_to_you_unconfirmed_sender: string;
   only_you_can_read_contacts: string;
   wkd_encrypted_description: string;
+  message_end_to_end_encrypted: string;
   files_end_to_end_encrypted: string;
   files_protected_in_transit: string;
   file_unverified_desc: string;
@@ -2628,6 +2636,7 @@ export interface CommonTranslations {
   offline_change_failed: string;
   storage_key_update_pending: string;
   storage_key_saved_chats_pending: string;
+  storage_key_saved_items_pending: string;
   offline_send_failed: string;
   offline_send_in_drafts: string;
   offline_send_expired_in_drafts: string;
@@ -3506,7 +3515,7 @@ export interface SettingsTranslations {
   recovery_codes_title: string;
   recovery_codes_status: string;
   recovery_codes_short_notice: string;
-    recovery_codes_mismatch_notice: string;
+  recovery_codes_mismatch_notice: string;
   recovery_codes_unconfirmed_notice: string;
   recovery_codes_low: string;
   recovery_codes_used: string;
@@ -6230,6 +6239,8 @@ export interface SettingsTranslations {
   encrypt_by_default_description: string;
   require_encryption_title: string;
   require_encryption_description: string;
+  attach_public_key_title: string;
+  attach_public_key_description: string;
   obscure_subject_title: string;
   obscure_subject_description: string;
   show_encryption_indicators_title: string;
@@ -8152,9 +8163,21 @@ export interface SettingsTranslations {
   below_quoted_description: string;
   above_quoted_text: string;
   above_quoted_description: string;
+  signature_other_addresses: string;
+  signature_used_for_other: string;
+  signature_used_by: string;
+  signature_used_by_name: string;
+  signature_not_used: string;
+  signature_default_help: string;
+  signature_primary_address: string;
+  signature_address_off: string;
+  signature_moves_from: string;
+  signature_duplicate: string;
+  signature_copy_name: string;
+  signature_stays_in_list: string;
+  signatures_stay_with_addresses: string;
+  address_change_effect_alias_body_keeps_signatures: string;
   signature_alias: string;
-  signature_alias_default: string;
-  signature_alias_in_use: string;
   signature_placement_inherit: string;
   signature_alias_conflict_error: string;
   email_templates_title: string;
@@ -9918,8 +9941,6 @@ export interface MailTranslations {
   recipient_identity_downgraded: string;
   sender_identity_unreadable: string;
   repeated_delivery: string;
-  sender_identity_first_contact_title: string;
-  sender_identity_first_contact: string;
   sender_identity_unverified: string;
   sender_identity_mismatch: string;
   recipient_identity_changed: string;
@@ -10111,6 +10132,7 @@ export interface MailTranslations {
   forwarded_via: string;
   forwarded_by_label: string;
   new_reaction: string;
+  removing_returns_to_sent: string;
   move_to_folder: string;
   apply_label: string;
   select: string;
@@ -10333,7 +10355,7 @@ export interface MailTranslations {
   align_center: string;
   align_right: string;
   add_file: string;
-    drop_to_attach: string;
+  drop_to_attach: string;
   attaching_original_files: string;
   compose_total_size: string;
   display_text_placeholder: string;

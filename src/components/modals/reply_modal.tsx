@@ -295,6 +295,9 @@ export function ReplyModal({
               set_expiry_password={modal.set_expiry_password}
               set_include_quoted={modal.set_include_quoted}
               set_priority={modal.set_priority}
+              attach_public_key={modal.attach_public_key}
+              public_key_available={modal.public_key_available}
+              toggle_attach_public_key={modal.toggle_attach_public_key}
               set_scheduled_time={modal.set_scheduled_time}
               set_show_delete_confirm={modal.set_show_delete_confirm}
               set_show_quoted={modal.set_show_quoted}

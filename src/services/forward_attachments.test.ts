@@ -51,6 +51,7 @@ vi.mock("@/services/attachment_limits", () => ({
 }));
 
 import { load_forward_attachments } from "./forward_attachments";
+import { clear_quote_basis, record_quote_basis } from "./quote_basis_store";
 
 import {
   clear_attachment_keys,
@@ -354,6 +355,35 @@ describe("load_forward_attachments", () => {
     const carried = await load_forward_attachments("mail-1");
 
     expect(carried.map((a) => a.name)).toEqual(["small.txt"]);
+  });
+
+  it("leaves out PGP wrapper parts only once the message is decrypted", async () => {
+    stub_source_attachments([
+      {
+        filename: "version.txt",
+        content_type: "application/pgp-encrypted",
+        bytes: 11,
+      },
+      {
+        filename: "encrypted.asc",
+        content_type: "application/octet-stream",
+        bytes: 27,
+      },
+    ]);
+    decrypt_attachment_data.mockResolvedValue(
+      new TextEncoder().encode("-----BEGIN PGP MESSAGE-----").buffer,
+    );
+
+    const locked = await load_forward_attachments("mail-1");
+
+    record_quote_basis("mail-1", { kind: "pgp", signed_by: null });
+
+    const opened = await load_forward_attachments("mail-1");
+
+    clear_quote_basis();
+
+    expect(locked.map((a) => a.name)).toEqual(["version.txt", "encrypted.asc"]);
+    expect(opened).toEqual([]);
   });
 
   it("returns nothing when the source message has no attachments", async () => {
