@@ -119,7 +119,7 @@ export function merge_ratchet_key_history(
   current: RatchetKeySet | null,
   ...groups: Array<RatchetKeySet[] | undefined>
 ): RatchetKeySet[] {
-  const current_id = current ? key_set_id(current) : null;
+  const current_id = current ? key_set_id(with_pq_public(current)) : null;
   const by_id = new Map<string, RatchetKeySet>();
 
   for (const stored of groups.flatMap((group) => group ?? [])) {

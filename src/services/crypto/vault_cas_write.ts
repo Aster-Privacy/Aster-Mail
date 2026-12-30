@@ -67,6 +67,10 @@ import {
 import { merge_mail_legacy_retired_marker } from "./mail_legacy_retirement";
 import { merge_folder_key_pins } from "./folder_kdf_pin";
 import {
+  current_ratchet_key_set,
+  merge_ratchet_key_history,
+} from "./ratchet_key_continuity";
+import {
   CONFIRMED_OWN_ADDRESS_FIELD,
   merge_confirmed_own_address_record,
   merge_own_address_record,
@@ -363,6 +367,26 @@ export function merge_vault_for_write(
 
     if (added.length > 0) {
       merged.previous_keys = [...added, ...(next.previous_keys ?? [])];
+    }
+  }
+
+  if (base && !same(next.ratchet_previous_keys, base.ratchet_previous_keys)) {
+    const known = new Set(
+      [
+        ...(base.ratchet_previous_keys ?? []),
+        ...(next.ratchet_previous_keys ?? []),
+      ].map((set) => JSON.stringify(set)),
+    );
+    const added = (server.ratchet_previous_keys ?? []).filter(
+      (set) => !known.has(JSON.stringify(set)),
+    );
+
+    if (added.length > 0) {
+      merged.ratchet_previous_keys = merge_ratchet_key_history(
+        current_ratchet_key_set(merged as unknown as EncryptedVault),
+        added,
+        next.ratchet_previous_keys,
+      );
     }
   }
 

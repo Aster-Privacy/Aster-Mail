@@ -1079,7 +1079,7 @@ async function run_locked_with_vault(
       user_id,
       next_vault.vault_format,
       next_vault,
-      vault,
+      { ...vault, ratchet_previous_keys: undefined },
     );
 
     if (!pushed) return false;

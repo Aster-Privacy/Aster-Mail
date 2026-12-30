@@ -22,7 +22,7 @@
 import type { EncryptedVault } from "./key_manager_core";
 
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 import { encrypt_vault, decrypt_vault } from "./key_manager";
 import {
@@ -30,6 +30,7 @@ import {
   seal_recovery_lane,
 } from "./ratchet_recovery_lane";
 import { merge_ratchet_key_history } from "./ratchet_key_continuity";
+import { merge_vault_for_write } from "./vault_cas_write";
 
 const h = vi.hoisted(() => ({
   state: {
@@ -42,6 +43,13 @@ const h = vi.hoisted(() => ({
   put_calls: 0,
   identity_regenerations: 0,
   uploaded: [] as EncryptedVault[],
+  reports: [] as Promise<unknown>[],
+}));
+
+vi.mock("./handshake_keys/own_version_report", () => ({
+  track_own_report: (report: Promise<unknown>) => {
+    h.reports.push(report);
+  },
 }));
 
 vi.mock("@/services/crypto/publish_owner", () => ({
@@ -192,6 +200,10 @@ beforeEach(() => {
   localStorage.clear();
 });
 
+afterEach(async () => {
+  await Promise.allSettled(h.reports.splice(0));
+});
+
 describe("vault without a complete post-quantum identity", () => {
   it("saves a new one before publishing a bundle that covers it", async () => {
     const vault = await classical_vault();
@@ -301,6 +313,47 @@ describe("vault without a complete post-quantum identity", () => {
       saved.ratchet_previous_keys?.map((set) => set.ratchet_pq_identity_key),
     ).toContain("older-private-key");
     expect_message_to_open(h.uploaded[0], saved);
+  });
+
+  const stored_set = async (
+    label: string,
+  ): Promise<NonNullable<EncryptedVault["ratchet_previous_keys"]>[number]> => {
+    const vault = await classical_vault();
+
+    return {
+      ratchet_identity_key: vault.ratchet_identity_key!,
+      ratchet_identity_public: vault.ratchet_identity_public!,
+      ratchet_signed_prekey: vault.ratchet_signed_prekey!,
+      ratchet_signed_prekey_public: vault.ratchet_signed_prekey_public!,
+      ratchet_pq_identity_seed: label,
+    };
+  };
+
+  it("saves replaced keys that only this device held", async () => {
+    const vault = await classical_vault();
+    const local_only = await stored_set("local-only");
+
+    await sign_in(vault);
+    h.state.vault = { ...vault, ratchet_previous_keys: [local_only] };
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+    expect((await saved_vault()).ratchet_previous_keys).toContainEqual(
+      local_only,
+    );
+  });
+
+  it("keeps replaced keys that another device saved during a write", async () => {
+    const vault = await classical_vault();
+    const elsewhere = await stored_set("elsewhere");
+    const local = await stored_set("local");
+
+    const merged = merge_vault_for_write(
+      { ...vault, ratchet_previous_keys: [elsewhere] },
+      vault,
+      { ...vault, ratchet_previous_keys: [local] },
+    );
+
+    expect(merged.ratchet_previous_keys).toEqual([elsewhere, local]);
   });
 
   it("never merges two stored seeds that have no public key", async () => {
