@@ -1655,6 +1655,7 @@ export const es = {
       "Tus cambios no se guardaron. Revisa tu conexión e inténtalo de nuevo. La versión anterior sigue ahí.",
     block: "Bloquear",
     state_province: "Estado / Provincia",
+    message_end_to_end_encrypted: "Este mensaje está cifrado de extremo a extremo.",
     files_end_to_end_encrypted:
       "Estos archivos están cifrados de extremo a extremo.",
     duplicate_send_blocked:
@@ -11249,9 +11250,6 @@ export const es = {
       "La clave de cifrado guardada de este remitente no se puede leer en este dispositivo, así que este mensaje no se puede verificar. Para volver a verificar sus mensajes, confirma la clave con esa persona por otro medio y elige Confiar en la nueva clave.",
     repeated_delivery:
       "Este mensaje llegó más de una vez. Si no esperabas una segunda copia, confírmalo con el remitente por otro medio.",
-    sender_identity_first_contact_title: "Primer contacto",
-    sender_identity_first_contact:
-      "Aún no has comparado los números de seguridad con este remitente. Para confirmar quién envió este mensaje, compara los números de seguridad con esa persona.",
     sender_identity_unverified:
       "No se puede verificar que este mensaje proceda de este remitente. Si no lo esperabas, confírmalo con esa persona por otro medio.",
     sender_identity_mismatch:

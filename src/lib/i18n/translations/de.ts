@@ -1532,6 +1532,7 @@ export const de = {
       "Während der Übertragung verschlüsselt und verschlüsselt gespeichert.",
     encrypted_in_transit_from_aster:
       "Diese Nachricht stammt von Aster, daher kannte Aster beim Senden ihren Inhalt. Sie ist bei der Übertragung geschützt, aber nicht Ende-zu-Ende-verschlüsselt.",
+    message_end_to_end_encrypted: "Diese Nachricht ist Ende-zu-Ende-verschlüsselt.",
     files_end_to_end_encrypted:
       "Diese Dateien sind Ende-zu-Ende-verschlüsselt.",
     files_protected_in_transit:
@@ -11359,9 +11360,6 @@ export const de = {
       "Der gespeicherte Verschlüsselungsschlüssel dieses Absenders kann auf diesem Gerät nicht gelesen werden, daher lässt sich diese Nachricht nicht verifizieren. Bestätigen Sie den Schlüssel auf anderem Weg mit dieser Person und wählen Sie dann „Neuem Schlüssel vertrauen“.",
     repeated_delivery:
       "Diese Nachricht ist mehr als einmal eingegangen. Wenn Sie keine zweite Kopie erwartet haben, lassen Sie sie sich vom Absender auf anderem Weg bestätigen.",
-    sender_identity_first_contact_title: "Erstkontakt",
-    sender_identity_first_contact:
-      "Sie haben die Sicherheitsnummern mit diesem Absender noch nicht verglichen. Um zu bestätigen, wer diese Nachricht gesendet hat, vergleichen Sie die Sicherheitsnummern mit dieser Person.",
     sender_identity_unverified:
       "Es lässt sich nicht verifizieren, dass diese Nachricht von diesem Absender stammt. Wenn Sie sie nicht erwartet haben, bestätigen Sie sie auf anderem Weg mit dieser Person.",
     sender_identity_mismatch:
