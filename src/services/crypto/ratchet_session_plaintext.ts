@@ -28,6 +28,7 @@ import {
 } from "./ratchet_verification_status";
 
 export interface RatchetSessionPlaintext {
+  owner_fingerprint?: string;
   plaintext: string;
   unauthenticated?: boolean;
   sender_identity_key: string | null;

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { DoubleRatchet } from "./double_ratchet";
 import type { RatchetRecipientData } from "./ratchet_types";
 
 import { fingerprint_from_hex } from "./handshake_keys/bundle_signing";
@@ -26,16 +27,39 @@ import { is_replaced_key } from "./retired_identity_keys";
 import { lookup_owner_key_pin } from "./ratchet_identity_pin";
 import { X3DH_VERSION_ACCOUNT_BOUND } from "./x3dh";
 
+export const checked_owners = new WeakMap<DoubleRatchet, string>();
+
+export function checked_owner(ratchet: DoubleRatchet) {
+  const owner_fingerprint = checked_owners.get(ratchet);
+
+  return owner_fingerprint ? { owner_fingerprint } : {};
+}
+
 type OwnerClaimStanding =
   "none" | "matched" | "outdated" | "refused" | "unknown";
+
+function claims_owner(
+  data: RatchetRecipientData | null,
+): data is RatchetRecipientData {
+  return (
+    !!data?.ephemeral_key && (data.x3dh_v ?? 0) >= X3DH_VERSION_ACCOUNT_BOUND
+  );
+}
 
 export async function owner_claim_standing(
   data: RatchetRecipientData | null,
   sender_email: string,
+  opened_fingerprint?: string,
 ): Promise<OwnerClaimStanding> {
-  if (!data?.ephemeral_key) return "none";
-  if ((data.x3dh_v ?? 0) < X3DH_VERSION_ACCOUNT_BOUND) return "none";
-  if (!data.ifp || !fingerprint_from_hex(data.ifp)) return "refused";
+  if (opened_fingerprint) {
+    if (data?.ifp && data.ifp !== opened_fingerprint) return "refused";
+  } else if (!claims_owner(data)) {
+    return "none";
+  }
+
+  const ifp = opened_fingerprint ?? data?.ifp;
+
+  if (!ifp || !fingerprint_from_hex(ifp)) return "refused";
 
   const peer = sender_email.trim().toLowerCase();
 
@@ -43,14 +67,15 @@ export async function owner_claim_standing(
     const pin = await lookup_owner_key_pin(peer);
 
     if (pin === "unreadable" || pin?.conflict) return "unknown";
-    if (is_replaced_key(pin, data.ifp)) return "outdated";
-    if (pin) return pin.fingerprint === data.ifp ? "matched" : "refused";
+    if (is_replaced_key(pin, ifp)) return "outdated";
+    if (pin?.fingerprint === ifp) return "matched";
+    if (pin) return opened_fingerprint ? "outdated" : "refused";
 
     const published = await published_owner_fingerprint(peer);
 
     if (published === null) return "unknown";
 
-    return published === data.ifp ? "matched" : "outdated";
+    return published === ifp ? "matched" : "outdated";
   } catch {
     return "unknown";
   }

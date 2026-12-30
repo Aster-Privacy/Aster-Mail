@@ -51,6 +51,7 @@ const h = vi.hoisted(() => ({
   failed_records: 0,
   owner_key_unavailable: false,
   owner_claim: null as null | "outdated",
+  claimed_with: [] as (string | undefined)[],
   owner_key_override: null as null | string,
   no_one_time_prekey: false,
   grants: null as null | Set<string>,
@@ -72,7 +73,11 @@ vi.mock("@/services/crypto/opening_owner_claim", async (importOriginal) => {
     ...original,
     owner_claim_standing: async (
       ...args: Parameters<typeof original.owner_claim_standing>
-    ) => h.owner_claim ?? original.owner_claim_standing(...args),
+    ) => {
+      h.claimed_with.push(args[2]);
+
+      return h.owner_claim ?? original.owner_claim_standing(...args);
+    },
   };
 });
 vi.mock(
@@ -788,6 +793,18 @@ describe("ordinary mail shows the lock without a mark", () => {
     clear_unproven_sender_cache();
     h.owner_key_unavailable = false;
     await expect_lock_only(items);
+  });
+
+  it("checks a saved message against the key it was opened with", async () => {
+    h.no_one_time_prekey = true;
+    const items = await conversation(1);
+
+    open_again();
+    h.claimed_with = [];
+    await mark_of(items[0]);
+
+    expect(h.claimed_with.length).toBeGreaterThan(0);
+    expect(h.claimed_with.every((value) => !!value)).toBe(true);
   });
 
   it("keeps the mark when a message names a key the sender replaced", async () => {

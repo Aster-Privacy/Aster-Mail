@@ -81,6 +81,7 @@ interface CachedPlaintext {
   session_bound?: boolean;
   weak_session?: number;
   sender_unchecked?: boolean;
+  owner_fingerprint?: string;
   item_id?: string;
   opening_gap?: boolean;
 }
@@ -101,6 +102,7 @@ export interface CachedOpening {
   sender_unchecked?: boolean;
   sender_confirmed?: boolean;
   sender_checked?: boolean;
+  owner_fingerprint?: string;
   opening_gap?: boolean;
 }
 
@@ -114,6 +116,7 @@ export interface CachedOpeningState {
   session_bound?: boolean;
   weak_session?: number;
   sender_unchecked?: boolean;
+  owner_fingerprint?: string;
   opening_gap?: boolean;
   unconfirmed_sender?: boolean;
 }
@@ -141,6 +144,9 @@ function opening_fields(opening: CachedOpening): CachedOpening {
       ? { weak_session: opening.weak_session }
       : {}),
     ...(opening.sender_unchecked ? { sender_unchecked: true } : {}),
+    ...(opening.owner_fingerprint
+      ? { owner_fingerprint: opening.owner_fingerprint }
+      : {}),
     ...(typeof opening.opening_gap === "boolean"
       ? { opening_gap: opening.opening_gap }
       : {}),
@@ -626,6 +632,7 @@ function next_written_entry(
             }
           : {}),
         weak_session: heir.weak_session ?? opening.weak_session,
+        owner_fingerprint: heir.owner_fingerprint ?? opening.owner_fingerprint,
         opening_gap:
           opening.opening_gap === false || heir.opening_gap === false
             ? false
@@ -770,6 +777,9 @@ export async function read_cached_opening(
         : {}),
       ...(found.entry.sender_unchecked === true
         ? { sender_unchecked: true }
+        : {}),
+      ...(is_heritable_entry(found.entry) && found.entry.owner_fingerprint
+        ? { owner_fingerprint: found.entry.owner_fingerprint }
         : {}),
       ...(typeof found.entry.opening_gap === "boolean"
         ? { opening_gap: found.entry.opening_gap }
