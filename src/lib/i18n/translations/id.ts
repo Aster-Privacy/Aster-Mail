@@ -1188,6 +1188,8 @@ const common_id_additional = {
     "Perubahan yang Anda buat saat offline tidak dapat disimpan.",
   storage_key_saved_chats_pending:
     "Sebagian data chat tersimpan tidak dapat dipindahkan ke kunci baru Anda, sehingga Aster Mail masih menerima kunci lama Anda. Aster Mail terus mencoba.",
+  storage_key_saved_items_pending:
+    "Beberapa item tersimpan belum dapat diperbarui, sehingga kunci lama masih digunakan. Percobaan diulang setiap hari.",
   storage_key_update_pending:
     "Aster Mail tidak dapat menyelesaikan pembaruan kunci yang melindungi data tersimpan Anda. Perubahan Anda tetap tersimpan, dan Aster Mail akan terus mencoba di latar belakang.",
   offline_send_failed:

@@ -1434,6 +1434,8 @@ export const en: Translations = {
     offline_change_failed: "A change you made while offline couldn't be saved.",
     storage_key_saved_chats_pending:
       "Some saved chat data couldn't be moved to your new key, so Aster Mail still accepts your older key. Aster Mail keeps trying.",
+    storage_key_saved_items_pending:
+      "Some saved items couldn't be updated yet, so an older key stays in use. Aster tries again daily.",
     storage_key_update_pending:
       "Aster Mail couldn't finish updating the key that protects your saved data. Your changes still save, and Aster Mail keeps trying in the background.",
     offline_send_failed: "An email you wrote while offline couldn't be sent.",

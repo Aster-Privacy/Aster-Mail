@@ -1404,6 +1404,8 @@ export const ko = {
       "오프라인 상태에서 변경한 내용을 저장하지 못했습니다.",
     storage_key_saved_chats_pending:
       "저장된 일부 채팅 데이터를 새 키로 옮길 수 없어 Aster Mail에서 이전 키를 계속 허용합니다. Aster Mail은 계속 시도합니다.",
+    storage_key_saved_items_pending:
+      "저장된 일부 항목을 아직 업데이트할 수 없어 이전 키가 계속 사용됩니다. 매일 다시 시도합니다.",
     storage_key_update_pending:
       "Aster Mail에서 저장된 데이터를 보호하는 키의 업데이트를 완료하지 못했습니다. 변경 사항은 계속 저장되며, Aster Mail은 백그라운드에서 계속 재시도합니다.",
     offline_send_failed: "오프라인 상태에서 작성한 이메일을 보내지 못했습니다.",

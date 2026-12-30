@@ -1389,6 +1389,8 @@ export const pl = {
       "Nie udało się zapisać zmiany wprowadzonej w trybie offline.",
     storage_key_saved_chats_pending:
       "Nie udało się przenieść części zapisanych danych czatu na nowy klucz, dlatego Aster Mail nadal akceptuje starszy klucz. Aster Mail ponawia próby.",
+    storage_key_saved_items_pending:
+      "Niektórych zapisanych elementów nie udało się jeszcze zaktualizować, więc starszy klucz pozostaje w użyciu. Kolejne próby są podejmowane codziennie.",
     storage_key_update_pending:
       "Aster Mail nie mógł dokończyć aktualizacji klucza, który chroni zapisane dane. Zmiany nadal są zapisywane, a Aster Mail ponawia próby w tle.",
     offline_send_failed:
