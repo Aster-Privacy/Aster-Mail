@@ -606,13 +606,9 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       return null;
     }
 
-    const to = adopted_draft.content.to_recipients ?? [];
-
-    if (to.length === 0) return null;
-
     return {
       id: adopted_draft.id,
-      to,
+      to: adopted_draft.content.to_recipients ?? [],
       cc: adopted_draft.content.cc_recipients ?? [],
       bcc: adopted_draft.content.bcc_recipients ?? [],
     };
@@ -1443,8 +1439,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
       const opened_draft = existing_draft_ref.current;
       const content: DraftContent = {
-        to_recipients:
-          recipients.to.length > 0 ? recipients.to : [recipient_email],
+        to_recipients: recipients.to,
         cc_recipients: recipients.cc,
         bcc_recipients: recipients.bcc,
         subject: reply_subject,
@@ -1643,7 +1638,6 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       target_email_id,
       reply_subject,
       subject_override,
-      recipient_email,
       selected_sender?.email,
       recipients.to,
       recipients.cc,
