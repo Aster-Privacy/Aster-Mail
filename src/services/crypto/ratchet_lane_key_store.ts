@@ -20,7 +20,10 @@
 //
 import { get_vault_from_memory, on_vault_cleared } from "./memory_key_store";
 import { read_prekey_seal_key } from "./prekey_seal";
-import { capture_publish_owner, publish_owner_is_current } from "./publish_owner";
+import {
+  capture_publish_owner,
+  publish_owner_is_current,
+} from "./publish_owner";
 import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
 import { LaneKeyRecordRefusedError } from "./ratchet_types";
 import {
