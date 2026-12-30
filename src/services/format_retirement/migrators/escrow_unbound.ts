@@ -28,6 +28,7 @@ import {
 import { array_to_base64 } from "@/services/crypto/base64";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { escrow_aad_v2 } from "@/services/crypto/message_escrow";
+import { IDENTITY_ESCROW_KEY_PREFIX } from "@/services/crypto/identity_escrow";
 
 export interface EscrowPage {
   entries: EscrowRow[];
@@ -60,7 +61,12 @@ export async function classify_escrow_row(
   row: EscrowRow,
   deps: Pick<EscrowUnboundDeps, "open_legacy_unbound">,
 ): Promise<RowState> {
-  if (row.message_id.startsWith(BOUND_PREFIX)) return { kind: "bound" };
+  if (
+    row.message_id.startsWith(BOUND_PREFIX) ||
+    row.message_id.startsWith(IDENTITY_ESCROW_KEY_PREFIX)
+  ) {
+    return { kind: "bound" };
+  }
 
   const ciphertext = decode_b64(row.encrypted_plaintext);
   const nonce = decode_b64(row.plaintext_nonce);
