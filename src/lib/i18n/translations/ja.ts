@@ -1209,6 +1209,11 @@ export const ja = {
     draft_files_options_send_title:
       "これらのオプションとファイルなしで送信しますか？",
     draft_files_send_confirm: "含めずに送信",
+    draft_origin_notice: "この下書きをあなたが作成したことを Aster Mail は確認できません。送信する前に、宛先、本文、ファイルを確認してください。",
+    draft_origin_send_title: "この下書きを送信しますか？",
+    draft_origin_send_message: "この下書きをあなたが作成したことを Aster Mail は確認できません。本文とここに表示されているすべてのアドレスに心当たりがある場合にのみ送信してください。",
+    draft_origin_send_confirm: "下書きを送信",
+    draft_origin_label: "未確認",
     scheduled_no_expiry:
       "予約送信のメールはまだ有効期限を設定できません。すぐに送信するか、有効期限を削除して予約してください。",
     scheduled_too_far_ahead:

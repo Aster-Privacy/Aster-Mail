@@ -111,6 +111,8 @@ import { plan_reply_cancel } from "@/components/email/reply_cancel_outcome";
 import { play_iconic_sound } from "@/services/iconic_sounds";
 import { safe_sender_name } from "@/lib/sender_trust_store";
 import { use_compose_spellcheck } from "@/hooks/use_compose_spellcheck";
+import { is_unconfirmed_draft } from "@/services/draft_origin";
+import { DraftOriginNotice } from "@/components/compose/draft_origin_notice";
 
 type SendState = "idle" | "queued" | "sending" | "sent" | "error";
 
@@ -214,6 +216,7 @@ export const InlineReplySection = forwardRef<
   const missing_draft_id_ref = useRef<string | null>(null);
   const opened_options_key_ref = useRef<string | null>(null);
   const {
+    fields: carried_fields,
     current: current_draft_fields,
     restore: restore_draft_fields,
     clear_unresolved,
@@ -622,7 +625,11 @@ export const InlineReplySection = forwardRef<
 
     const unresolved = unresolved_draft_options(current_draft_fields());
 
-    const options_check = (recorded_draft_id || unresolved.length > 0) && {
+    const is_unconfirmed = is_unconfirmed_draft(current_draft_fields());
+
+    const options_check = (recorded_draft_id ||
+      unresolved.length > 0 ||
+      is_unconfirmed) && {
       draft_id: recorded_draft_id ?? "",
       expires_at: undefined,
       expiry_password: undefined,
@@ -635,6 +642,19 @@ export const InlineReplySection = forwardRef<
         : undefined,
       owner: send_owner(),
       unresolved,
+      ...(is_unconfirmed
+        ? {
+            unconfirmed_origin: {
+              from: user?.email,
+              to: [sender_email],
+              cc: [],
+              bcc: [],
+              files: (carried_attachments_ref.current ?? []).map(
+                (attachment) => attachment.name,
+              ),
+            },
+          }
+        : {}),
     };
 
     if (options_check && needs_draft_options_check(options_check)) {
@@ -1024,6 +1044,8 @@ export const InlineReplySection = forwardRef<
             </div>
 
             <div className="p-4 space-y-3">
+              {is_unconfirmed_draft(carried_fields) && <DraftOriginNotice />}
+
               {error_message && (
                 <StatusAlert tone="error">{error_message}</StatusAlert>
               )}

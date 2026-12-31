@@ -1183,6 +1183,11 @@ export const pl = {
     draft_files_send_title: "Wysłać bez brakujących plików?",
     draft_files_options_send_title: "Wysłać bez tych opcji i plików?",
     draft_files_send_confirm: "Wyślij bez nich",
+    draft_origin_notice: "Aster Mail nie może potwierdzić, że ta wersja robocza została napisana przez Ciebie. Przed wysłaniem sprawdź odbiorców, treść i pliki.",
+    draft_origin_send_title: "Wysłać tę wersję roboczą?",
+    draft_origin_send_message: "Aster Mail nie może potwierdzić, że ta wersja robocza została napisana przez Ciebie. Wyślij ją tylko wtedy, gdy rozpoznajesz treść i każdy adres na tej liście.",
+    draft_origin_send_confirm: "Wyślij wersję roboczą",
+    draft_origin_label: "Niepotwierdzone",
     scheduled_no_expiry:
       "Zaplanowane wiadomości nie obsługują jeszcze wygasania. Wyślij teraz albo usuń wygasanie, aby zaplanować wiadomość.",
     scheduled_too_far_ahead:

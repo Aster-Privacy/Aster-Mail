@@ -1188,6 +1188,11 @@ export const es = {
     draft_files_send_title: "¿Enviar sin los archivos que faltan?",
     draft_files_options_send_title: "¿Enviar sin estas opciones y archivos?",
     draft_files_send_confirm: "Enviar sin ellos",
+    draft_origin_notice: "Aster Mail no puede confirmar que hayas escrito este borrador. Antes de enviarlo, revisa los destinatarios, el mensaje y los archivos.",
+    draft_origin_send_title: "¿Enviar este borrador?",
+    draft_origin_send_message: "Aster Mail no puede confirmar que hayas escrito este borrador. Envíalo solo si reconoces el mensaje y todas las direcciones que aparecen aquí.",
+    draft_origin_send_confirm: "Enviar borrador",
+    draft_origin_label: "Sin confirmar",
     scheduled_no_expiry:
       "Los correos programados aún no admiten caducidad. Envíalo ahora o quita la caducidad para programarlo.",
     scheduled_too_far_ahead:

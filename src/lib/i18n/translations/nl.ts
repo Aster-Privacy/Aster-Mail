@@ -1160,6 +1160,11 @@ export const nl = {
     draft_files_options_send_title:
       "Verzenden zonder deze opties en bestanden?",
     draft_files_send_confirm: "Zonder deze verzenden",
+    draft_origin_notice: "Aster Mail kan niet bevestigen dat jij dit concept hebt geschreven. Controleer de ontvangers, het bericht en eventuele bestanden voordat je het verstuurt.",
+    draft_origin_send_title: "Dit concept versturen?",
+    draft_origin_send_message: "Aster Mail kan niet bevestigen dat jij dit concept hebt geschreven. Verstuur het alleen als je het bericht en elk adres hier herkent.",
+    draft_origin_send_confirm: "Concept versturen",
+    draft_origin_label: "Niet bevestigd",
     scheduled_no_expiry:
       "Geplande e-mails kunnen nog geen vervaldatum hebben. Verstuur nu of verwijder de vervaldatum om te plannen.",
     scheduled_too_far_ahead:

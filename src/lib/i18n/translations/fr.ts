@@ -1193,6 +1193,11 @@ export const fr = {
     draft_files_options_send_title:
       "Envoyer sans ces options et ces fichiers ?",
     draft_files_send_confirm: "Envoyer sans ces éléments",
+    draft_origin_notice: "Aster Mail ne peut pas confirmer que vous avez écrit ce brouillon. Avant de l'envoyer, vérifiez les destinataires, le message et les fichiers.",
+    draft_origin_send_title: "Envoyer ce brouillon ?",
+    draft_origin_send_message: "Aster Mail ne peut pas confirmer que vous avez écrit ce brouillon. Envoyez-le uniquement si vous reconnaissez le message et toutes les adresses indiquées ici.",
+    draft_origin_send_confirm: "Envoyer le brouillon",
+    draft_origin_label: "Non confirmé",
     scheduled_no_expiry:
       "Les messages programmés ne prennent pas encore en charge l’expiration. Envoyez-le maintenant ou retirez l’expiration pour le programmer.",
     scheduled_too_far_ahead:

@@ -765,6 +765,7 @@ export const InlineReplyComposer = forwardRef<
     <ReplyBody
       active_formats={reply_modal.active_formats}
       attachment_error={reply_modal.attachment_error}
+      is_draft_unconfirmed={reply_modal.is_draft_unconfirmed}
       attachments={reply_modal.attachments}
       attachments_scroll_ref={reply_modal.attachments_scroll_ref}
       build_quoted_content={reply_modal.build_quoted_content}

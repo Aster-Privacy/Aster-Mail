@@ -1195,6 +1195,11 @@ export const en: Translations = {
     draft_files_send_title: "Send without the missing files?",
     draft_files_options_send_title: "Send without these options and files?",
     draft_files_send_confirm: "Send without them",
+    draft_origin_notice: "Aster Mail can't confirm that you wrote this draft. Before you send it, check the recipients, the message, and any files.",
+    draft_origin_send_title: "Send this draft?",
+    draft_origin_send_message: "Aster Mail can't confirm that you wrote this draft. Send it only if you recognize the message and every address listed here.",
+    draft_origin_send_confirm: "Send draft",
+    draft_origin_label: "Not confirmed",
     scheduled_no_expiry:
       "Scheduled emails can't use an expiry yet. Send now, or remove the expiry to schedule it.",
     scheduled_too_far_ahead:

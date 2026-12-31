@@ -297,6 +297,19 @@ describe("an address typed while the recorded options are looked up", () => {
     expect(compose.inputs.cc).toBe("");
   });
 
+  it("is a recipient by the time the send starts", async () => {
+    const at_send: string[][] = [];
+
+    mocks.handle_send.mockImplementation(async () => {
+      at_send.push(mocks.send_options!.recipients.cc);
+    });
+    await open(saved_draft({ id: "flow-typed-send" }));
+    await act(async () => compose.update_input("cc", "bob@example.com"));
+    await act(async () => compose.handle_send());
+
+    expect(at_send).toEqual([["bob@example.com"]]);
+  });
+
   it("stops the send when it is not valid", async () => {
     expect(await flush_typed("bob@exam")).toBe(true);
     expect(mocks.send_options?.recipients.cc).toEqual([]);

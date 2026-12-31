@@ -60,6 +60,7 @@ import {
   type CarriedDraftFields,
 } from "@/services/draft_send_options";
 import { DraftOptionsSendPrompt } from "@/components/compose/draft_options_send_prompt";
+import { DraftOriginSendPrompt } from "@/components/compose/draft_origin_send_prompt";
 import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_prompt";
 import { KeyCheckSendPrompt } from "@/components/compose/key_check_send_prompt";
 import { CreationTokenPrompt } from "@/components/auth/creation_token_prompt";
@@ -1034,6 +1035,7 @@ function MobileApp() {
         <PostQuantumSendPrompt />
         <KeyCheckSendPrompt />
         <DraftOptionsSendPrompt />
+        <DraftOriginSendPrompt />
         <CreationTokenPrompt />
         <ErrorBoundary fallback={null}>
           <UpgradeModalHost />

@@ -1012,6 +1012,11 @@ export const zh_TW = {
     draft_files_send_title: "要在缺少這些檔案的情況下傳送嗎？",
     draft_files_options_send_title: "要在沒有這些選項和檔案的情況下傳送嗎？",
     draft_files_send_confirm: "不帶這些內容傳送",
+    draft_origin_notice: "Aster Mail 無法確認這封草稿是由您撰寫的。傳送前，請檢查收件人、郵件內容和檔案。",
+    draft_origin_send_title: "要傳送這封草稿嗎？",
+    draft_origin_send_message: "Aster Mail 無法確認這封草稿是由您撰寫的。只有當您認得郵件內容和此處列出的每個地址時，才傳送。",
+    draft_origin_send_confirm: "傳送草稿",
+    draft_origin_label: "未確認",
     scheduled_no_expiry:
       "定時郵件暫時不支援設定有效期。請立即傳送，或刪除有效期後再定時傳送。",
     scheduled_too_far_ahead:

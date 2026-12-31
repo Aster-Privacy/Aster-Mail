@@ -1045,6 +1045,11 @@ export const pt_br = {
     draft_files_send_title: "Enviar sem os arquivos ausentes?",
     draft_files_options_send_title: "Enviar sem essas opções e arquivos?",
     draft_files_send_confirm: "Enviar sem eles",
+    draft_origin_notice: "O Aster Mail não pode confirmar que você escreveu este rascunho. Antes de enviar, confira os destinatários, a mensagem e os arquivos.",
+    draft_origin_send_title: "Enviar este rascunho?",
+    draft_origin_send_message: "O Aster Mail não pode confirmar que você escreveu este rascunho. Envie somente se você reconhecer a mensagem e todos os endereços listados aqui.",
+    draft_origin_send_confirm: "Enviar rascunho",
+    draft_origin_label: "Não confirmado",
     scheduled_no_expiry:
       "E-mails agendados ainda não podem ter prazo de expiração. Envie agora ou remova a expiração para agendar.",
     scheduled_too_far_ahead:

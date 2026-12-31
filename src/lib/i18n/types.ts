@@ -2443,6 +2443,11 @@ export interface CommonTranslations {
   draft_files_send_title: string;
   draft_files_options_send_title: string;
   draft_files_send_confirm: string;
+  draft_origin_notice: string;
+  draft_origin_send_title: string;
+  draft_origin_send_message: string;
+  draft_origin_send_confirm: string;
+  draft_origin_label: string;
   scheduled_no_expiry: string;
   scheduled_too_far_ahead: string;
   scheduled_requires_encryption: string;

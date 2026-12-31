@@ -1068,6 +1068,11 @@ export const de = {
     draft_files_send_title: "Ohne die fehlenden Dateien senden?",
     draft_files_options_send_title: "Ohne diese Optionen und Dateien senden?",
     draft_files_send_confirm: "Ohne sie senden",
+    draft_origin_notice: "Aster Mail kann nicht bestätigen, dass Sie diesen Entwurf geschrieben haben. Prüfen Sie vor dem Senden die Empfänger, die Nachricht und alle Dateien.",
+    draft_origin_send_title: "Diesen Entwurf senden?",
+    draft_origin_send_message: "Aster Mail kann nicht bestätigen, dass Sie diesen Entwurf geschrieben haben. Senden Sie ihn nur, wenn Sie die Nachricht und jede hier aufgeführte Adresse kennen.",
+    draft_origin_send_confirm: "Entwurf senden",
+    draft_origin_label: "Nicht bestätigt",
     scheduled_no_expiry:
       "Geplante E-Mails können noch kein Ablaufdatum haben. Senden Sie jetzt oder entfernen Sie das Ablaufdatum, um sie zu planen.",
     scheduled_too_far_ahead:

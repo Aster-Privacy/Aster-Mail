@@ -85,6 +85,7 @@ import {
   haptic_error,
 } from "@/native/haptic_feedback";
 import { find_angle_content, has_angle_content } from "@/lib/email_shape";
+import { DraftOriginNotice } from "@/components/compose/draft_origin_notice";
 
 function extract_recipient_address(text: string): string {
   const angle_match = find_angle_content(text);
@@ -546,6 +547,8 @@ function MobileComposePage({
             onChange={(e) => compose.set_subject(e.target.value)}
           />
         </div>
+
+        {compose.is_draft_unconfirmed && <DraftOriginNotice />}
 
         {(compose.scheduled_time ||
           compose.expires_at ||

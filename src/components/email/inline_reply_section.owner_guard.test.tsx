@@ -33,6 +33,7 @@ import {
   update_draft,
 } from "@/services/api/multi_drafts";
 import { set_draft_options_prompt_handler } from "@/services/draft_options_consent";
+import { set_draft_origin_prompt_handler } from "@/services/draft_origin";
 import { send_reply } from "@/services/mail_actions";
 import { show_toast } from "@/components/toast/simple_toast";
 import { api_client } from "@/services/api/client";
@@ -354,6 +355,36 @@ describe("inline replies stay with the account that opened them", () => {
 
     expect(open_options).toHaveBeenCalledTimes(1);
     expect(open_options).toHaveBeenCalledWith("draft_1", present, "account-a");
+  });
+
+  it("holds a quick reply from a draft that is not confirmed as yours", async () => {
+    const origin_prompt = vi.fn(async () => false);
+
+    set_draft_origin_prompt_handler(origin_prompt);
+    await render_section(vi.fn(), {
+      id: "draft_1",
+      version: 1,
+      reply_to_id: "email_1",
+      content: {
+        to_recipients: ["them@example.com"],
+        cc_recipients: [],
+        bcc_recipients: [],
+        subject: "Subject",
+        message: "saved reply",
+        unknown_fields: { legacy_unverified: true },
+      },
+    });
+    await type_text("a quick reply");
+    await click_send();
+
+    expect(origin_prompt).toHaveBeenCalledTimes(1);
+    expect(mocked_send).not.toHaveBeenCalled();
+
+    origin_prompt.mockResolvedValue(true);
+    await click_send();
+
+    expect(mocked_send).toHaveBeenCalledTimes(1);
+    set_draft_origin_prompt_handler(null);
   });
 
   it("asks before a quick reply is sent without its recorded options", async () => {

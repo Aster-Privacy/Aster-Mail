@@ -1167,6 +1167,11 @@ export const hi = {
     draft_files_send_title: "गायब फ़ाइलों के बिना भेजें?",
     draft_files_options_send_title: "इन विकल्पों और फ़ाइलों के बिना भेजें?",
     draft_files_send_confirm: "इनके बिना भेजें",
+    draft_origin_notice: "Aster Mail यह पुष्टि नहीं कर सकता कि यह ड्राफ़्ट आपने लिखा है। भेजने से पहले प्राप्तकर्ता, संदेश और फ़ाइलें जाँच लें।",
+    draft_origin_send_title: "क्या यह ड्राफ़्ट भेजें?",
+    draft_origin_send_message: "Aster Mail यह पुष्टि नहीं कर सकता कि यह ड्राफ़्ट आपने लिखा है। इसे तभी भेजें जब आप संदेश और यहाँ दिए गए हर पते को पहचानते हों।",
+    draft_origin_send_confirm: "ड्राफ़्ट भेजें",
+    draft_origin_label: "पुष्टि नहीं हुई",
     scheduled_no_expiry:
       "शेड्यूल किए गए ईमेल में अभी समाप्ति नहीं लगाई जा सकती। अभी भेजें, या शेड्यूल करने के लिए समाप्ति हटा दें।",
     scheduled_too_far_ahead:

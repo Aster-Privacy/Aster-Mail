@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { CarriedDraftFields } from "@/services/draft_send_options";
 import {
   message_chip_tip,
   system_folder_chip_tip,
@@ -86,6 +87,7 @@ import {
   hex_to_variant,
   type TagIconName,
 } from "@/components/ui/email_tag";
+import { is_unconfirmed_draft } from "@/services/draft_origin";
 import { SnoozeBadge } from "@/components/ui/snooze_badge";
 import { ExpirationCountdown } from "@/components/email/expiration_countdown";
 import { AttachmentChip } from "@/components/email/attachment_chip";
@@ -830,6 +832,16 @@ export const InboxEmailListItem = memo(
                   variant="draft"
                 />
               )}
+
+              {email.item_type === "draft" &&
+                is_unconfirmed_draft(email as CarriedDraftFields) && (
+                  <EmailTag
+                    className="flex-shrink-0 text-xs"
+                    label={t("common.draft_origin_label")}
+                    muted={email.is_read}
+                    variant="draft"
+                  />
+                )}
 
               {email.item_type === "sent" && current_view !== "sent" && (
                 <EmailTag
