@@ -146,6 +146,16 @@ describe("fetch_mail_from_api read filter", () => {
     expect(result?.total).toBe(23);
   });
 
+  it("keeps a matched row marked when its own metadata shows no file", async () => {
+    h.pages = [
+      { items: [make_item("a", { has_attachments: true })], has_more: false },
+    ];
+
+    const result = await fetch_page({ has_attachments: true });
+
+    expect(result?.emails.map((e) => e.has_attachment)).toEqual([true]);
+  });
+
   it("asks the server for unread mail only", async () => {
     const result = await fetch_page({ is_read: false });
 
