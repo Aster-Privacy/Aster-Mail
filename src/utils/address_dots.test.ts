@@ -83,9 +83,9 @@ describe("registration username input", () => {
 
 describe("identity_addresses_for", () => {
   it("adds the dot-free form of a dotted Aster address", () => {
-    expect(identity_addresses_for("murati.balazs@astermail.org")).toEqual([
-      "murati.balazs@astermail.org",
-      "muratibalazs@astermail.org",
+    expect(identity_addresses_for("alice.example@astermail.org")).toEqual([
+      "alice.example@astermail.org",
+      "aliceexample@astermail.org",
     ]);
     expect(identity_addresses_for("a.b.c@Aster.CX")).toEqual([
       "a.b.c@Aster.CX",
@@ -94,8 +94,8 @@ describe("identity_addresses_for", () => {
   });
 
   it("keeps a single address when dots do not matter or are absent", () => {
-    expect(identity_addresses_for("muratibalazs@astermail.org")).toEqual([
-      "muratibalazs@astermail.org",
+    expect(identity_addresses_for("aliceexample@astermail.org")).toEqual([
+      "aliceexample@astermail.org",
     ]);
     expect(identity_addresses_for("first.last@example.com")).toEqual([
       "first.last@example.com",

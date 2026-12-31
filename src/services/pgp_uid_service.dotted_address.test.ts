@@ -54,7 +54,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 
 vi.mock("@/services/account_manager", () => ({
   get_current_account: async () => ({
-    user: { id: "user-1", email: "murati.balazs@astermail.org" },
+    user: { id: "user-1", email: "alice.example@astermail.org" },
   }),
 }));
 
@@ -100,7 +100,7 @@ async function make_identity(emails: string[]) {
   const { privateKey, publicKey } = await openpgp.generateKey({
     type: "ecc",
     curve: "ed25519Legacy",
-    userIDs: emails.map((email) => ({ name: "muratibalazs", email })),
+    userIDs: emails.map((email) => ({ name: "aliceexample", email })),
     passphrase: PASSPHRASE,
     format: "armored",
   });
@@ -132,13 +132,13 @@ describe("ensure_published_key_has_account_addresses", () => {
   });
 
   it("adds the dotted address to a key published under the dot-free form", async () => {
-    const identity = await make_identity(["muratibalazs@astermail.org"]);
+    const identity = await make_identity(["aliceexample@astermail.org"]);
 
     state.vault = vault_for(identity.privateKey);
 
     const result = await ensure_published_key_has_account_addresses(
       identity.publicKey,
-      "murati.balazs@astermail.org",
+      "alice.example@astermail.org",
       "",
     );
 
@@ -152,13 +152,13 @@ describe("ensure_published_key_has_account_addresses", () => {
 
     expect(after.getFingerprint()).toBe(before.getFingerprint());
     expect(await user_emails(published)).toEqual([
-      "murati.balazs@astermail.org",
-      "muratibalazs@astermail.org",
+      "alice.example@astermail.org",
+      "aliceexample@astermail.org",
     ]);
 
     const primary = await after.getPrimaryUser();
 
-    expect(primary.user.userID?.email).toBe("murati.balazs@astermail.org");
+    expect(primary.user.userID?.email).toBe("alice.example@astermail.org");
     await expect(after.verifyPrimaryKey()).resolves.toBeUndefined();
 
     const sealed = await openpgp.encrypt({
@@ -193,8 +193,8 @@ describe("ensure_published_key_has_account_addresses", () => {
 
   it("does nothing once the published key carries both forms", async () => {
     const identity = await make_identity([
-      "murati.balazs@astermail.org",
-      "muratibalazs@astermail.org",
+      "alice.example@astermail.org",
+      "aliceexample@astermail.org",
     ]);
 
     state.vault = vault_for(identity.privateKey);
@@ -202,7 +202,7 @@ describe("ensure_published_key_has_account_addresses", () => {
     expect(
       await ensure_published_key_has_account_addresses(
         identity.publicKey,
-        "murati.balazs@astermail.org",
+        "alice.example@astermail.org",
         "",
       ),
     ).toBe("unchanged");
@@ -259,15 +259,15 @@ describe("ensure_published_key_has_account_addresses", () => {
   });
 
   it("never republishes when the vault holds a different key", async () => {
-    const published = await make_identity(["muratibalazs@astermail.org"]);
-    const other = await make_identity(["muratibalazs@astermail.org"]);
+    const published = await make_identity(["aliceexample@astermail.org"]);
+    const other = await make_identity(["aliceexample@astermail.org"]);
 
     state.vault = vault_for(other.privateKey);
 
     expect(
       await ensure_published_key_has_account_addresses(
         published.publicKey,
-        "murati.balazs@astermail.org",
+        "alice.example@astermail.org",
         "",
       ),
     ).toBe("unchanged");
@@ -344,15 +344,15 @@ describe("ensure_published_key_has_account_addresses", () => {
 
 describe("identity_addresses_missing_from_key", () => {
   it("reports the dotted form missing from a dot-free key", async () => {
-    const identity = await make_identity(["muratibalazs@astermail.org"]);
+    const identity = await make_identity(["aliceexample@astermail.org"]);
     const key = await openpgp.readKey({ armoredKey: identity.publicKey });
 
     expect(
       identity_addresses_missing_from_key(
         key,
-        "murati.balazs@astermail.org",
-        "Balazs",
+        "alice.example@astermail.org",
+        "Example",
       ),
-    ).toEqual([{ email: "murati.balazs@astermail.org", name: "Balazs" }]);
+    ).toEqual([{ email: "alice.example@astermail.org", name: "Example" }]);
   });
 });
