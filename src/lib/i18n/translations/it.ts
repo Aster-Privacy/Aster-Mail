@@ -2842,7 +2842,17 @@ export const it = {
       "Le email inviate con questo token risulteranno provenire da questo indirizzo.",
     smtp_token_create_failed: "Impossibile creare il token. Riprova.",
     smtp_token_error_forbidden:
-      "I token SMTP richiedono un piano a pagamento oppure hai raggiunto il limite di token. Aggiorna il piano o revoca un token esistente per continuare.",
+      "Impossibile creare un token per questo indirizzo. Verifica che il tuo piano includa i token SMTP, che tu non abbia raggiunto il limite di token, che l'indirizzo sia attivo e che il suo dominio sia verificato.",
+    smtp_token_error_plan_required:
+      "I token SMTP richiedono un piano a pagamento. Per creare un token, passa a un piano superiore.",
+    smtp_token_error_limit_reached:
+      "Hai raggiunto il limite di token. Per crearne un altro, revoca un token che non usi più.",
+    smtp_token_error_unavailable:
+      "I token SMTP non sono disponibili per questo account. Se hai bisogno di aiuto, contatta l'assistenza.",
+    smtp_token_error_address_disabled:
+      "Questo indirizzo è disattivato. Per creare un token per questo indirizzo, prima attivalo.",
+    smtp_token_error_address_unverified:
+      "Questo indirizzo non può essere usato con i token SMTP. Verifica che appartenga a un dominio personalizzato attivo e verificato.",
     smtp_token_error_conflict:
       "Esiste già un token attivo per questo indirizzo. Revocalo prima per generarne uno nuovo.",
     smtp_token_ready_title: "Token creato",

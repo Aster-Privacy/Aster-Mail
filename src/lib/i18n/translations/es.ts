@@ -2833,7 +2833,17 @@ export const es = {
       "El correo enviado con este token parecerá provenir de esta dirección.",
     smtp_token_create_failed: "No se pudo crear el token. Inténtalo de nuevo.",
     smtp_token_error_forbidden:
-      "Los tokens SMTP requieren un plan de pago, o has alcanzado tu límite de tokens. Mejora tu plan o revoca un token existente para continuar.",
+      "No se pudo crear un token para esta dirección. Comprueba que tu plan incluya tokens SMTP, que no hayas alcanzado tu límite de tokens, que la dirección esté activada y que su dominio esté verificado.",
+    smtp_token_error_plan_required:
+      "Los tokens SMTP requieren un plan de pago. Para crear un token, mejora tu plan.",
+    smtp_token_error_limit_reached:
+      "Has alcanzado tu límite de tokens. Para crear otro, revoca uno que ya no uses.",
+    smtp_token_error_unavailable:
+      "Los tokens SMTP no están disponibles para esta cuenta. Si necesitas ayuda, contacta con el equipo de soporte.",
+    smtp_token_error_address_disabled:
+      "Esta dirección está desactivada. Para crear un token para ella, primero activa la dirección.",
+    smtp_token_error_address_unverified:
+      "Esta dirección no se puede usar con tokens SMTP. Comprueba que pertenezca a un dominio personalizado activo y verificado.",
     smtp_token_error_conflict:
       "Ya existe un token activo para esta dirección. Revócalo primero para generar uno nuevo.",
     smtp_token_ready_title: "Token creado",

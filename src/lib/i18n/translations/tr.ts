@@ -2792,7 +2792,17 @@ export const tr = {
       "Bu jetonla gönderilen e-postalar bu adresten geliyormuş gibi görünür.",
     smtp_token_create_failed: "Jeton oluşturulamadı. Tekrar deneyin.",
     smtp_token_error_forbidden:
-      "SMTP jetonları ücretli bir plan gerektirir veya jeton sınırınıza ulaştınız. Devam etmek için yükseltin ya da mevcut bir jetonu iptal edin.",
+      "Bu adres için jeton oluşturulamadı. Planınızın SMTP jetonlarını içerdiğinden, jeton sınırınıza ulaşmadığınızdan, adresin açık ve alan adının doğrulanmış olduğundan emin olun.",
+    smtp_token_error_plan_required:
+      "SMTP jetonları ücretli bir plan gerektirir. Jeton oluşturmak için planınızı yükseltin.",
+    smtp_token_error_limit_reached:
+      "Jeton sınırınıza ulaştınız. Başka bir jeton oluşturmak için artık kullanmadığınız bir jetonu iptal edin.",
+    smtp_token_error_unavailable:
+      "SMTP jetonları bu hesapta kullanılamıyor. Yardıma ihtiyacınız varsa destek ekibiyle iletişime geçin.",
+    smtp_token_error_address_disabled:
+      "Bu adres kapalı. Bu adres için jeton oluşturmak üzere önce adresi açın.",
+    smtp_token_error_address_unverified:
+      "Bu adres SMTP jetonları için kullanılamaz. Etkin ve doğrulanmış bir özel alan adına ait olduğundan emin olun.",
     smtp_token_error_conflict:
       "Bu adres için zaten etkin bir jeton var. Yenisini oluşturmak için önce onu iptal edin.",
     smtp_token_ready_title: "Jeton oluşturuldu",

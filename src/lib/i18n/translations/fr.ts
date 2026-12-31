@@ -2846,7 +2846,17 @@ export const fr = {
       "Les messages envoyés avec ce jeton sembleront provenir de cette adresse.",
     smtp_token_create_failed: "Impossible de créer le jeton. Réessayez.",
     smtp_token_error_forbidden:
-      "Les jetons SMTP nécessitent un forfait payant, ou vous avez atteint votre limite de jetons. Mettez à niveau votre forfait ou révoquez un jeton existant pour continuer.",
+      "Impossible de créer un jeton pour cette adresse. Vérifiez que votre forfait inclut les jetons SMTP, que vous n'avez pas atteint votre limite de jetons, que l'adresse est activée et que son domaine est vérifié.",
+    smtp_token_error_plan_required:
+      "Les jetons SMTP nécessitent un forfait payant. Pour créer un jeton, mettez à niveau votre forfait.",
+    smtp_token_error_limit_reached:
+      "Vous avez atteint votre limite de jetons. Pour en créer un autre, révoquez un jeton que vous n'utilisez plus.",
+    smtp_token_error_unavailable:
+      "Les jetons SMTP ne sont pas disponibles pour ce compte. Si vous avez besoin d'aide, contactez l'assistance.",
+    smtp_token_error_address_disabled:
+      "Cette adresse est désactivée. Pour créer un jeton pour cette adresse, activez-la d'abord.",
+    smtp_token_error_address_unverified:
+      "Cette adresse ne peut pas être utilisée avec des jetons SMTP. Vérifiez qu'elle appartient à un domaine personnalisé actif et vérifié.",
     smtp_token_error_conflict:
       "Un jeton actif existe déjà pour cette adresse. Révoquez-le d'abord pour en générer un nouveau.",
     smtp_token_ready_title: "Jeton créé",

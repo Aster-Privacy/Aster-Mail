@@ -2817,7 +2817,17 @@ export const de = {
     smtp_token_create_failed:
       "Der Token konnte nicht erstellt werden. Versuchen Sie es erneut.",
     smtp_token_error_forbidden:
-      "SMTP-Token erfordern einen kostenpflichtigen Tarif, oder Sie haben Ihr Token-Limit erreicht. Erweitern Sie Ihren Tarif oder widerrufen Sie einen vorhandenen Token, um fortzufahren.",
+      "Für diese Adresse konnte kein Token erstellt werden. Prüfen Sie, ob Ihr Tarif SMTP-Token umfasst, ob Sie Ihr Token-Limit noch nicht erreicht haben, ob die Adresse aktiviert ist und ob ihre Domain verifiziert ist.",
+    smtp_token_error_plan_required:
+      "SMTP-Token erfordern einen kostenpflichtigen Tarif. Um einen Token zu erstellen, erweitern Sie Ihren Tarif.",
+    smtp_token_error_limit_reached:
+      "Sie haben Ihr Token-Limit erreicht. Um einen weiteren Token zu erstellen, widerrufen Sie einen, den Sie nicht mehr verwenden.",
+    smtp_token_error_unavailable:
+      "SMTP-Token sind für dieses Konto nicht verfügbar. Wenn Sie Hilfe benötigen, wenden Sie sich an den Support.",
+    smtp_token_error_address_disabled:
+      "Diese Adresse ist deaktiviert. Um einen Token für sie zu erstellen, aktivieren Sie zuerst die Adresse.",
+    smtp_token_error_address_unverified:
+      "Diese Adresse kann nicht für SMTP-Token verwendet werden. Prüfen Sie, ob sie zu einer aktiven und verifizierten eigenen Domain gehört.",
     smtp_token_error_conflict:
       "Für diese Adresse besteht bereits ein aktiver Token. Widerrufen Sie ihn zuerst, um einen neuen zu erstellen.",
     smtp_token_ready_title: "Token erstellt",

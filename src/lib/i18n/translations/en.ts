@@ -2843,7 +2843,17 @@ export const en: Translations = {
       "Mail sent with this token will appear to come from this address.",
     smtp_token_create_failed: "Couldn't create the token. Try again.",
     smtp_token_error_forbidden:
-      "SMTP tokens require a paid plan, or you have reached your token limit. Upgrade or revoke an existing token to continue.",
+      "Couldn't create a token for this address. Make sure that your plan includes SMTP tokens, that you haven't reached your token limit, and that the address is turned on and its domain is verified.",
+    smtp_token_error_plan_required:
+      "SMTP tokens require a paid plan. To create a token, upgrade your plan.",
+    smtp_token_error_limit_reached:
+      "You've reached your token limit. To create another token, revoke one that you no longer use.",
+    smtp_token_error_unavailable:
+      "SMTP tokens aren't available for this account. If you need help, contact support.",
+    smtp_token_error_address_disabled:
+      "This address is turned off. To create a token for it, turn on the address first.",
+    smtp_token_error_address_unverified:
+      "This address can't be used for SMTP tokens. Make sure that it belongs to a custom domain that is active and verified.",
     smtp_token_error_conflict:
       "An active token already exists for this address. Revoke it first to generate a new one.",
     smtp_token_ready_title: "Token created",

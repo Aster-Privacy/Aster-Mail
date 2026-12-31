@@ -13424,7 +13424,17 @@ export const id: Translations = {
       "Email yang dikirim dengan token ini akan terlihat berasal dari alamat tersebut.",
     smtp_token_create_failed: "Token tidak dapat dibuat. Coba lagi.",
     smtp_token_error_forbidden:
-      "Token SMTP memerlukan paket berbayar, atau batas jumlah token Anda sudah tercapai. Tingkatkan paket atau cabut token yang sudah ada untuk melanjutkan.",
+      "Token untuk alamat ini tidak dapat dibuat. Pastikan paket Anda mencakup token SMTP, batas jumlah token Anda belum tercapai, alamat ini aktif, dan domainnya telah diverifikasi.",
+    smtp_token_error_plan_required:
+      "Token SMTP memerlukan paket berbayar. Untuk membuat token, tingkatkan paket Anda.",
+    smtp_token_error_limit_reached:
+      "Batas jumlah token Anda sudah tercapai. Untuk membuat token lain, cabut token yang tidak lagi Anda gunakan.",
+    smtp_token_error_unavailable:
+      "Token SMTP tidak tersedia untuk akun ini. Jika Anda memerlukan bantuan, hubungi dukungan.",
+    smtp_token_error_address_disabled:
+      "Alamat ini dinonaktifkan. Untuk membuat token bagi alamat ini, aktifkan alamatnya terlebih dahulu.",
+    smtp_token_error_address_unverified:
+      "Alamat ini tidak dapat digunakan untuk token SMTP. Pastikan alamat ini termasuk dalam domain kustom yang aktif dan terverifikasi.",
     smtp_token_error_conflict:
       "Sudah ada token aktif untuk alamat ini. Cabut token tersebut terlebih dahulu untuk membuat yang baru.",
     smtp_token_ready_title: "Token dibuat",

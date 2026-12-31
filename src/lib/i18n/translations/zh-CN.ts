@@ -2590,7 +2590,17 @@ export const zh_CN = {
     smtp_token_address_hint: "使用此令牌发送的邮件将显示为来自该地址。",
     smtp_token_create_failed: "无法创建令牌。请重试。",
     smtp_token_error_forbidden:
-      "SMTP 令牌需要付费套餐，或者您已达到令牌数量上限。请升级套餐或撤销一个现有令牌后继续。",
+      "无法为该地址创建令牌。请确认您的套餐包含 SMTP 令牌、尚未达到令牌数量上限、该地址已启用且其域名已验证。",
+    smtp_token_error_plan_required:
+      "SMTP 令牌需要付费套餐。如需创建令牌，请升级套餐。",
+    smtp_token_error_limit_reached:
+      "您已达到令牌数量上限。如需创建新的令牌，请撤销一个不再使用的令牌。",
+    smtp_token_error_unavailable:
+      "此账户无法使用 SMTP 令牌。如需帮助，请联系支持团队。",
+    smtp_token_error_address_disabled:
+      "该地址已停用。如需为其创建令牌，请先启用该地址。",
+    smtp_token_error_address_unverified:
+      "该地址无法用于 SMTP 令牌。请确认它属于已启用且已验证的自定义域名。",
     smtp_token_error_conflict:
       "该地址已存在一个有效令牌。请先撤销它，再生成新的令牌。",
     smtp_token_ready_title: "令牌已创建",

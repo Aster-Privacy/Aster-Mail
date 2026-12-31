@@ -2988,7 +2988,17 @@ export const pl = {
     smtp_token_create_failed:
       "Nie udało się utworzyć tokenu. Spróbuj ponownie.",
     smtp_token_error_forbidden:
-      "Tokeny SMTP wymagają planu płatnego lub osiągnięto limit tokenów. Ulepsz plan lub unieważnij istniejący token, aby kontynuować.",
+      "Nie udało się utworzyć tokenu dla tego adresu. Sprawdź, czy Twój plan obejmuje tokeny SMTP, czy limit tokenów nie został osiągnięty, czy adres jest włączony i czy jego domena jest zweryfikowana.",
+    smtp_token_error_plan_required:
+      "Tokeny SMTP wymagają planu płatnego. Aby utworzyć token, ulepsz plan.",
+    smtp_token_error_limit_reached:
+      "Osiągnięto limit tokenów. Aby utworzyć kolejny, unieważnij token, którego już nie używasz.",
+    smtp_token_error_unavailable:
+      "Tokeny SMTP nie są dostępne dla tego konta. Jeśli potrzebujesz pomocy, skontaktuj się z pomocą techniczną.",
+    smtp_token_error_address_disabled:
+      "Ten adres jest wyłączony. Aby utworzyć dla niego token, najpierw włącz adres.",
+    smtp_token_error_address_unverified:
+      "Tego adresu nie można użyć z tokenami SMTP. Sprawdź, czy należy do aktywnej i zweryfikowanej domeny własnej.",
     smtp_token_error_conflict:
       "Dla tego adresu istnieje już aktywny token. Najpierw go unieważnij, aby wygenerować nowy.",
     smtp_token_ready_title: "Token utworzony",

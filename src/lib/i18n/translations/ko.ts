@@ -2732,7 +2732,17 @@ export const ko = {
       "이 토큰으로 보낸 메일은 이 주소에서 온 것으로 표시됩니다.",
     smtp_token_create_failed: "토큰을 만들 수 없었습니다. 다시 시도하세요.",
     smtp_token_error_forbidden:
-      "SMTP 토큰에는 유료 요금제가 필요하거나, 토큰 한도에 도달했습니다. 계속하려면 업그레이드하거나 기존 토큰을 폐기하세요.",
+      "이 주소에 대한 토큰을 생성할 수 없습니다. 요금제에 SMTP 토큰이 포함되어 있는지, 토큰 한도에 도달하지 않았는지, 주소가 켜져 있고 도메인이 인증되었는지 확인하세요.",
+    smtp_token_error_plan_required:
+      "SMTP 토큰에는 유료 요금제가 필요합니다. 토큰을 생성하려면 요금제를 업그레이드하세요.",
+    smtp_token_error_limit_reached:
+      "토큰 한도에 도달했습니다. 다른 토큰을 생성하려면 더 이상 사용하지 않는 토큰을 폐기하세요.",
+    smtp_token_error_unavailable:
+      "이 계정에서는 SMTP 토큰을 사용할 수 없습니다. 도움이 필요하면 지원팀에 문의하세요.",
+    smtp_token_error_address_disabled:
+      "이 주소는 꺼져 있습니다. 이 주소의 토큰을 생성하려면 먼저 주소를 켜세요.",
+    smtp_token_error_address_unverified:
+      "이 주소는 SMTP 토큰에 사용할 수 없습니다. 활성 상태이고 인증된 사용자 지정 도메인의 주소인지 확인하세요.",
     smtp_token_error_conflict:
       "이 주소에 대한 활성 토큰이 이미 존재합니다. 새 토큰을 생성하려면 먼저 폐기하세요.",
     smtp_token_ready_title: "토큰이 생성되었습니다",
