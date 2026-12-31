@@ -35,6 +35,7 @@ import {
   re_trigger_keys_ready,
   wait_for_account_key_load,
 } from "./memory_key_store";
+import { settle_pending_contact_cleanup } from "./pending_contact_cleanup";
 import {
   contact_key_state,
   delete_account_storage,
@@ -192,6 +193,9 @@ export function watch_kept_contact_keys(): () => void {
 }
 
 export function keep_saved_contact_keys(): void {
+  const uid = get_vault_owner_id();
+
+  if (uid) settle_pending_contact_cleanup(uid, true);
   is_dismissed = true;
   set_waiting(false);
 }
