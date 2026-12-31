@@ -35,11 +35,11 @@ export function clear_ratchet_lookup_cooldowns(): void {
   lookups_in_flight.clear();
 }
 
-function ask<T>(path: string) {
+function request<T>(path: string) {
   return api_client.get<T>(path);
 }
 
-type LookupReply<T> = Awaited<ReturnType<typeof ask<T>>>;
+type LookupReply<T> = Awaited<ReturnType<typeof request<T>>>;
 
 export function get_lookup<T>(
   kind: RatchetLookupKind,
@@ -72,7 +72,7 @@ async function run_lookup<T>(
   }
 
   const generation = lookup_generation;
-  const response = await ask<T>(path);
+  const response = await request<T>(path);
 
   if (response.status === 429 && generation === lookup_generation) {
     const secs = response.retry_after_secs ?? DEFAULT_COOLDOWN_SECS;
@@ -83,12 +83,18 @@ async function run_lookup<T>(
   return response;
 }
 
-export async function get_urgent_lookup<T>(
+export function ask<T>(
+  kind: RatchetLookupKind,
   path: string,
+  is_background: boolean,
 ): Promise<LookupReply<T>> {
+  return is_background ? get_lookup<T>(kind, path) : get_urgent_lookup<T>(path);
+}
+
+async function get_urgent_lookup<T>(path: string): Promise<LookupReply<T>> {
   const generation = lookup_generation;
   const deadline = Date.now() + URGENT_RETRY_WINDOW_MS;
-  let response = await ask<T>(path);
+  let response = await request<T>(path);
 
   while (response.status === 429 && Date.now() < deadline) {
     const wait_ms = Math.min(
@@ -98,7 +104,7 @@ export async function get_urgent_lookup<T>(
 
     await new Promise((resolve) => setTimeout(resolve, wait_ms));
     if (generation !== lookup_generation) return response;
-    response = await ask<T>(path);
+    response = await request<T>(path);
   }
 
   return response;

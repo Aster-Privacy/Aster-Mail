@@ -33,7 +33,7 @@ import {
   on_keys_ready,
 } from "./memory_key_store";
 import { request_bundle_step_up } from "./prekey_bundle_step_up";
-import { get_lookup, get_urgent_lookup } from "./ratchet_lookup_cooldown";
+import { get_lookup, ask } from "./ratchet_lookup_cooldown";
 import {
   capture_publish_owner,
   publish_owner_is_current,
@@ -100,9 +100,7 @@ export async function fetch_ratchet_identity(
 
   if (is_recent_ratchet_miss(path)) return null;
 
-  const response = await (is_background
-    ? get_lookup<RatchetIdentity>("identity", path)
-    : get_urgent_lookup<RatchetIdentity>(path));
+  const response = await ask<RatchetIdentity>("identity", path, is_background);
 
   note_ratchet_lookup(path, response.status);
 
@@ -148,10 +146,7 @@ export async function fetch_prekey_bundle(
 
   if (is_recent_ratchet_miss(path)) return null;
 
-  const request_bundle = () =>
-    is_background
-      ? get_lookup<PrekeyBundle>("bundle", path)
-      : get_urgent_lookup<PrekeyBundle>(path);
+  const request_bundle = () => ask<PrekeyBundle>("bundle", path, is_background);
   let response = await request_bundle();
 
   if (

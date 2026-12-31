@@ -112,6 +112,7 @@ import {
   clear_envelope_cache,
   decrypt_envelope,
 } from "@/hooks/email_list_helpers/decrypt";
+import { on_pending_decrypt_retry } from "@/services/crypto/decrypt_readiness";
 import {
   array_to_base64,
   encrypt_envelope_with_identity_key,
@@ -176,6 +177,21 @@ async function sealed_to_account_key(account_key: Uint8Array) {
   };
 }
 
+async function run_retry_rounds(attempt: () => Promise<unknown>) {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const stop = on_pending_decrypt_retry(() => void attempt());
+
+  await attempt();
+  for (let round = 0; round < 12; round += 1) {
+    await vi.advanceTimersByTimeAsync(20_000);
+    for (let turn = 0; turn < 20; turn += 1) {
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+  }
+  stop();
+  vi.useRealTimers();
+}
+
 describe("email list envelopes that fail to decrypt", () => {
   beforeEach(() => {
     h.vault = STALE_VAULT;
@@ -201,9 +217,12 @@ describe("email list envelopes that fail to decrypt", () => {
       null,
     );
 
-    const first_refresh = attempts();
+    expect(attempts()).toBe(4);
 
-    expect(first_refresh).toBe(4);
+    await run_retry_rounds(() =>
+      decrypt_envelope(sealed.encrypted, sealed.nonce, "m1"),
+    );
+    const first_refresh = attempts();
 
     expect(await decrypt_envelope(sealed.encrypted, sealed.nonce, "m1")).toBe(
       null,
@@ -277,6 +296,9 @@ describe("email list envelopes that fail to decrypt", () => {
       null,
     );
 
+    await run_retry_rounds(() =>
+      decrypt_envelope(sealed.encrypted, sealed.nonce, "m1"),
+    );
     const first_refresh = attempts();
 
     expect(await decrypt_envelope(sealed.encrypted, sealed.nonce, "m1")).toBe(

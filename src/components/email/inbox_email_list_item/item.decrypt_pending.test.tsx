@@ -79,6 +79,8 @@ const { InboxEmailListItem } =
 const { mail_to_email } = await import("@/hooks/email_list_helpers/mapping");
 const { settle_pending_rows } =
   await import("@/hooks/email_list_helpers/row_store");
+const { forget_decrypt_attempts, note_decrypt_failed } =
+  await import("@/services/crypto/decrypt_readiness");
 const { reset_unavailable_retries } =
   await import("@/components/email/use_unavailable_retry");
 
@@ -124,6 +126,7 @@ function render(email: InboxEmail): void {
 beforeEach(() => {
   vi.useFakeTimers();
   reset_unavailable_retries();
+  forget_decrypt_attempts();
   h.emit_refresh_requested.mockReset();
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -215,6 +218,7 @@ describe("list rows that are still being decrypted", () => {
         sender_email: "sender@example.com",
       };
 
+      if (!is_waiting) note_decrypt_failed("old-1");
       render(settle_pending_rows([pending], () => is_waiting)[0]);
       act(() => {
         vi.advanceTimersByTime(30_000);
@@ -233,7 +237,17 @@ describe("list rows that are still being decrypted", () => {
     },
   );
 
+  it("does not call a message unreadable before its failure is confirmed", () => {
+    render(sealed_row({ decrypt_pending: false }));
+
+    const text = container!.textContent ?? "";
+
+    expect(text).toContain("common.message_temporarily_unavailable");
+    expect(text).not.toContain("mail.encrypted_message_unavailable");
+  });
+
   it("says so when a message can't be decrypted", () => {
+    note_decrypt_failed("old-1");
     render(sealed_row({ decrypt_pending: false }));
 
     const text = container!.textContent ?? "";
