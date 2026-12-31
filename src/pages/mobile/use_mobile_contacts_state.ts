@@ -24,6 +24,8 @@ import type { ContactEntryPatch, CreateTab } from "./mobile_contact_form_view";
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
 
+import { contact_to_form } from "./mobile_contact_to_form";
+
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { contact_date_from_parts } from "@/utils/date_utils";
 import {
@@ -59,7 +61,6 @@ import {
 import { ignore_error } from "@/lib/ignore_error";
 import { is_contact_trashed } from "@/lib/contact_trash";
 import { contact_index_letter } from "@/lib/contact_index_letter";
-import { contact_to_form } from "./mobile_contact_to_form";
 
 const MASS_EMAIL_LIMIT = 10;
 
