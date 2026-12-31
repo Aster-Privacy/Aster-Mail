@@ -3389,6 +3389,9 @@ export const nl = {
       "Wordt getoond als afzendernaam wanneer je vanaf deze alias schrijft.",
     alias_note_desc: "Een privénotitie waarvoor deze alias bedoeld is.",
     alias_websites_desc: "Sites waarvoor je je met deze alias hebt aangemeld.",
+    alias_watch_label: "Waarschuw me voor onverwachte afzenders",
+    alias_watch_desc:
+      "Toont een melding als een afzender niet bij de websites hierboven hoort. Het meest geschikt voor een alias die je maar voor een paar sites gebruikt.",
     alias_stats_description: "Hoeveel post deze alias heeft verwerkt.",
     alias_usage_used_of: "{{ used }} van {{ max }} aliassen gebruikt",
     alias_usage_unlock: "Onbeperkt krijgen",
@@ -12125,6 +12128,13 @@ export const nl = {
     to_recipients_prefix: "aan {{ recipients }}",
     received_on_prefix: "ontvangen op {{ address }}",
     received_via_alias: "bezorgd op je alias {{ address }}",
+    alias_sender_leaked_title: "Dit adres is mogelijk gelekt of verkocht",
+    alias_sender_unexpected:
+      "{{ domain }} is niet een van de websites die je hebt opgeslagen voor {{ address }}.",
+    alias_sender_ghost:
+      "{{ domain }} heeft naar je ghost-alias {{ address }} geschreven, maar jij hebt niets geschreven in dit gesprek.",
+    alias_sender_disable: "Dit adres uitschakelen",
+    alias_sender_approve: "Deze afzender is in orde",
     exact_sent: "Verzonden: {{ date }}",
     exact_received: "Ontvangen: {{ date }}",
     forwarded_via: "via {{ address }}",
@@ -15503,6 +15513,8 @@ export const nl = {
     alias_apply_existing:
       "bestaande mail, oude mail sorteren, toepassen op oude berichten",
     alias_note_label: "notitie, memo, opmerking, beschrijving",
+    alias_watch_label:
+      "waarschuwing, melding, onverwachte afzender, gelekt adres, verkocht adres, spam",
     common_websites: "websites, sites, aanmeldingen, gebruikte domeinen",
     alias_sent_mail_label: "verzonden mail, verzonden vanaf alias, uitgaand",
     alias_rules_title: "aliasregels, filters, aliasfilter, regels",

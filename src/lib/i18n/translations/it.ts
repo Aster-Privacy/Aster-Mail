@@ -3473,6 +3473,9 @@ export const it = {
       "Mostrato come nome del mittente quando scrivi da questo alias.",
     alias_note_desc: "Un promemoria privato sull'uso di questo alias.",
     alias_websites_desc: "Siti su cui ti sei registrato con questo alias.",
+    alias_watch_label: "Avvisami dei mittenti inattesi",
+    alias_watch_desc:
+      "Mostra una nota quando un mittente non corrisponde ai siti web qui sopra. Ideale per un alias che usi solo con pochi siti.",
     alias_stats_description: "Quanta posta ha gestito questo alias.",
     alias_usage_used_of: "{{ used }} di {{ max }} alias usati",
     alias_usage_unlock: "Passa a illimitati",
@@ -12179,6 +12182,14 @@ export const it = {
     to_recipients_prefix: "a {{ recipients }}",
     received_on_prefix: "ricevuto su {{ address }}",
     received_via_alias: "consegnato al tuo alias {{ address }}",
+    alias_sender_leaked_title:
+      "Questo indirizzo potrebbe essere stato divulgato o venduto",
+    alias_sender_unexpected:
+      "{{ domain }} non è tra i siti web che hai salvato per {{ address }}.",
+    alias_sender_ghost:
+      "{{ domain }} ha scritto al tuo alias ghost {{ address }}, ma tu non hai scritto in questa conversazione.",
+    alias_sender_disable: "Disattiva questo indirizzo",
+    alias_sender_approve: "Questo mittente va bene",
     exact_sent: "Inviato: {{ date }}",
     exact_received: "Ricevuto: {{ date }}",
     forwarded_via: "tramite {{ address }}",
@@ -15568,6 +15579,8 @@ export const it = {
     alias_apply_existing:
       "applica alla posta esistente, posta esistente, ordina posta vecchia, applica ai messaggi precedenti",
     alias_note_label: "nota, promemoria, commento, descrizione",
+    alias_watch_label:
+      "avviso, allerta, mittente inatteso, indirizzo divulgato, indirizzo venduto, spam",
     common_websites: "siti web, siti, registrazioni, domini usati",
     alias_sent_mail_label: "posta inviata, inviato da alias, in uscita",
     alias_rules_title: "regole, regole alias, filtri, filtro alias",

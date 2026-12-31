@@ -65,7 +65,11 @@ vi.mock("@/contexts/auth_context", () => ({
   use_auth_safe: () => null,
 }));
 
-const { build_alias_delivery_index, resolve_alias_delivery_in } = await import(
+const {
+  build_alias_delivery_index,
+  find_message_alias_in,
+  resolve_alias_delivery_in,
+} = await import(
   "@/hooks/use_sidebar_aliases"
 );
 
@@ -97,6 +101,26 @@ function make_ghost(local_part: string): DecryptedGhostAlias {
     full_address: `${local_part}@realiased.me`,
   };
 }
+
+describe("find_message_alias_in", () => {
+  const shop = make_alias({ id: "a1", local_part: "shop" });
+
+  it("finds the alias by its routing token", () => {
+    expect(find_message_alias_in([shop], "hash-a1", [])).toBe(shop);
+  });
+
+  it("ignores a listed address when the message arrived elsewhere", () => {
+    expect(
+      find_message_alias_in([shop], "hash-other", ["shop@aster.cx"]),
+    ).toBeNull();
+  });
+
+  it("uses the listed address when there is no routing token", () => {
+    expect(find_message_alias_in([shop], undefined, ["shop@aster.cx"])).toBe(
+      shop,
+    );
+  });
+});
 
 describe("build_alias_delivery_index", () => {
   it("resolves a user alias by routing token", () => {

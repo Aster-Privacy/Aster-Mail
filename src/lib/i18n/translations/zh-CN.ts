@@ -3137,6 +3137,9 @@ export const zh_CN = {
     alias_display_name_desc: "从该别名发信时显示的发件人名称。",
     alias_note_desc: "记录该别名用途的私密备注。",
     alias_websites_desc: "使用该别名注册过的网站。",
+    alias_watch_label: "提醒我注意意外的发件人",
+    alias_watch_desc:
+      "当发件人与上述网站不符时显示提示。最适合只在少数网站使用的别名。",
     alias_stats_description: "该别名处理过的邮件量。",
     alias_usage_used_of: "已使用 {{ max }} 个别名中的 {{ used }} 个",
     alias_usage_unlock: "获取无限量",
@@ -10702,6 +10705,13 @@ export const zh_CN = {
     to_recipients_prefix: "给 {{ recipients }}",
     received_on_prefix: "通过 {{ address }} 接收",
     received_via_alias: "已送达别名 {{ address }}",
+    alias_sender_leaked_title: "此地址可能已被泄露或出售",
+    alias_sender_unexpected:
+      "{{ domain }} 不在您为 {{ address }} 保存的网站中。",
+    alias_sender_ghost:
+      "{{ domain }} 向您的幽灵别名 {{ address }} 发送了邮件，但您尚未在此对话中写过邮件。",
+    alias_sender_disable: "停用此地址",
+    alias_sender_approve: "此发件人没问题",
     exact_sent: "发送时间：{{ date }}",
     exact_received: "接收时间：{{ date }}",
     forwarded_via: "通过 {{ address }}",
@@ -13693,6 +13703,7 @@ export const zh_CN = {
     alias_delivery_label: "标签, 标记, 别名标签",
     alias_apply_existing: "应用到现有邮件, 现有邮件, 整理旧邮件, 应用到旧邮件",
     alias_note_label: "备注, 备忘, 注释, 说明",
+    alias_watch_label: "警告, 提醒, 意外发件人, 地址泄露, 垃圾邮件",
     common_websites: "网站, 站点, 注册网站, 使用的域名",
     alias_sent_mail_label: "已发送邮件, 从别名发送, 发出的邮件",
     alias_rules_title: "规则, 别名规则, 过滤器, 别名过滤",

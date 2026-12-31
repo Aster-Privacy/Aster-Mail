@@ -3409,6 +3409,9 @@ export const tr = {
       "Bu takma addan yazdığınızda gönderen adı olarak görünür.",
     alias_note_desc: "Bu takma adın ne için olduğuna dair özel bir not.",
     alias_websites_desc: "Bu takma adla kaydolduğunuz siteler.",
+    alias_watch_label: "Beklenmeyen gönderenler için beni uyar",
+    alias_watch_desc:
+      "Gönderen yukarıdaki web siteleriyle eşleşmediğinde bir not gösterir. Yalnızca birkaç sitede kullandığınız takma adlar için uygundur.",
     alias_stats_description: "Bu takma adın işlediği posta miktarı.",
     alias_usage_used_of: "{{ max }} takma addan {{ used }} tanesi kullanıldı",
     alias_usage_unlock: "Sınırsıza geç",
@@ -11963,6 +11966,13 @@ export const tr = {
     to_recipients_prefix: "{{ recipients }} kişisine",
     received_on_prefix: "{{ address }} adresinde alındı",
     received_via_alias: "{{ address }} takma adresine teslim edildi",
+    alias_sender_leaked_title: "Bu adres sızdırılmış veya satılmış olabilir",
+    alias_sender_unexpected:
+      "{{ domain }}, {{ address }} için kaydettiğiniz web sitelerinden biri değil.",
+    alias_sender_ghost:
+      "{{ domain }}, {{ address }} hayalet takma adınıza yazdı ancak siz bu konuşmada hiç yazmadınız.",
+    alias_sender_disable: "Bu adresi kapat",
+    alias_sender_approve: "Bu gönderen güvenilir",
     exact_sent: "Gönderildi: {{ date }}",
     exact_received: "Alındı: {{ date }}",
     forwarded_via: "{{ address }} üzerinden",
@@ -15269,6 +15279,8 @@ export const tr = {
     alias_apply_existing:
       "mevcut postalara uygula, mevcut posta, eski postaları sırala, eski iletiler",
     alias_note_label: "not, açıklama, yorum, hatırlatma",
+    alias_watch_label:
+      "uyarı, bildirim, beklenmeyen gönderen, sızdırılmış adres, satılmış adres, spam",
     common_websites: "web siteleri, siteler, kayıtlar, kullanılan alan adları",
     alias_sent_mail_label: "gönderilen posta, takma addan gönderilen, giden",
     alias_rules_title:

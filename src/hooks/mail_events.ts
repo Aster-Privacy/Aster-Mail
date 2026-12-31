@@ -45,6 +45,7 @@ export const MAIL_EVENTS = {
   FAMILY_CHANGED: "astermail:family-changed",
   DEFINITIONS_STALE: "astermail:definitions-stale",
   ALIASES_CHANGED: "astermail:aliases-changed",
+  ALIAS_PATCHED: "astermail:alias-patched",
   THREAD_REPLY_SENT: "astermail:thread-reply-sent",
   THREAD_REPLY_OPTIMISTIC: "astermail:thread-reply-optimistic",
   THREAD_REPLY_CANCELLED: "astermail:thread-reply-cancelled",
@@ -64,6 +65,11 @@ export const MAIL_EVENTS = {
 } as const;
 
 export type MailEventType = (typeof MAIL_EVENTS)[keyof typeof MAIL_EVENTS];
+
+export interface AliasPatchedDetail {
+  id: string;
+  change: { is_enabled?: boolean; websites?: string[] };
+}
 
 export type MailActionName =
   | "star"
@@ -220,6 +226,7 @@ type EventDetailMap = {
   [MAIL_EVENTS.FAMILY_CHANGED]: undefined;
   [MAIL_EVENTS.DEFINITIONS_STALE]: undefined;
   [MAIL_EVENTS.ALIASES_CHANGED]: undefined;
+  [MAIL_EVENTS.ALIAS_PATCHED]: AliasPatchedDetail;
   [MAIL_EVENTS.THREAD_REPLY_SENT]: ThreadReplySentEventDetail;
   [MAIL_EVENTS.THREAD_REPLY_OPTIMISTIC]: ThreadReplyOptimisticEventDetail;
   [MAIL_EVENTS.THREAD_REPLY_CANCELLED]: ThreadReplyCancelledEventDetail;
@@ -393,6 +400,10 @@ export function emit_tags_changed(): void {
 
 export function emit_definitions_stale(): void {
   mail_event_bus.emit(MAIL_EVENTS.DEFINITIONS_STALE);
+}
+
+export function emit_alias_patched(detail: AliasPatchedDetail): void {
+  mail_event_bus.emit(MAIL_EVENTS.ALIAS_PATCHED, detail);
 }
 
 export function emit_aliases_changed(): void {

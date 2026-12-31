@@ -555,6 +555,21 @@ describe("kept_unsubscribe_senders", () => {
   });
 });
 
+describe("watched_aliases", () => {
+  it("is off for every alias by default and repairs a malformed list", () => {
+    expect(DEFAULT_PREFERENCES.watched_aliases).toEqual([]);
+
+    const merged = (watched_aliases: unknown) =>
+      build_merged_preferences(
+        { ...DEFAULT_PREFERENCES, watched_aliases },
+        DEFAULT_PREFERENCES,
+      ).watched_aliases;
+
+    expect(merged(["A@b.org", "a@b.org"])).toEqual(["a@b.org"]);
+    expect(merged("oops")).toEqual([]);
+  });
+});
+
 describe("trusted_image_domains", () => {
   const with_domains = (trusted_image_domains: unknown) =>
     ({ ...DEFAULT_PREFERENCES, trusted_image_domains }) as UserPreferences;

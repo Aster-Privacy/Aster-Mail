@@ -3476,6 +3476,9 @@ export const es = {
       "Se muestra como nombre del remitente cuando escribes desde este alias.",
     alias_note_desc: "Un recordatorio privado de para qué sirve este alias.",
     alias_websites_desc: "Sitios en los que te registraste con este alias.",
+    alias_watch_label: "Avisarme de remitentes inesperados",
+    alias_watch_desc:
+      "Muestra una nota cuando un remitente no coincide con los sitios web de arriba. Ideal para un alias que solo usas en unos pocos sitios.",
     alias_stats_description: "Cuánto correo ha gestionado este alias.",
     alias_usage_used_of: "{{ used }} de {{ max }} alias usados",
     alias_usage_unlock: "Consigue ilimitados",
@@ -12387,6 +12390,14 @@ export const es = {
     to_recipients_prefix: "para {{ recipients }}",
     received_on_prefix: "recibido en {{ address }}",
     received_via_alias: "entregado a tu alias {{ address }}",
+    alias_sender_leaked_title:
+      "Es posible que esta dirección se haya filtrado o vendido",
+    alias_sender_unexpected:
+      "{{ domain }} no es uno de los sitios web que guardaste para {{ address }}.",
+    alias_sender_ghost:
+      "{{ domain }} escribió a tu alias fantasma {{ address }}, pero tú no has escrito en esta conversación.",
+    alias_sender_disable: "Desactivar esta dirección",
+    alias_sender_approve: "Este remitente es de confianza",
     exact_sent: "Enviado: {{ date }}",
     exact_received: "Recibido: {{ date }}",
     forwarded_via: "a través de {{ address }}",
@@ -15564,6 +15575,8 @@ export const es = {
     alias_apply_existing:
       "Aplicar al correo existente, correo existente, ordenar correo antiguo, aplicar a mensajes antiguos",
     alias_note_label: "Nota, apunte, comentario, descripción",
+    alias_watch_label:
+      "aviso, alerta, remitente inesperado, dirección filtrada, dirección vendida, spam",
     common_websites: "Sitios web, sitios, registros, dominios usados",
     alias_sent_mail_label: "Correo enviado, enviado desde el alias, saliente",
     alias_rules_title: "Reglas, reglas del alias, filtros, filtro del alias",

@@ -9891,6 +9891,9 @@ export const en: Translations = {
       "Shown as the sender name when you write from this alias.",
     alias_note_desc: "A private reminder of what this alias is for.",
     alias_websites_desc: "Sites you signed up to with this alias.",
+    alias_watch_label: "Warn me about unexpected senders",
+    alias_watch_desc:
+      "Shows a note when a sender doesn't match the websites above. Best for an alias you only use with a few sites.",
     alias_usage_used_of: "{{ used }} of {{ max }} aliases used",
     alias_usage_unlock: "Get unlimited",
     alias_usage_nudge:
@@ -11113,6 +11116,13 @@ export const en: Translations = {
     to_recipients_prefix: "to {{ recipients }}",
     received_on_prefix: "received on {{ address }}",
     received_via_alias: "delivered to your alias {{ address }}",
+    alias_sender_leaked_title: "This address may have been leaked or sold",
+    alias_sender_unexpected:
+      "{{ domain }} isn't one of the websites you saved for {{ address }}.",
+    alias_sender_ghost:
+      "{{ domain }} wrote to your ghost alias {{ address }}, but you haven't written in this conversation.",
+    alias_sender_disable: "Turn off this address",
+    alias_sender_approve: "This sender is fine",
     exact_sent: "Sent: {{ date }}",
     exact_received: "Received: {{ date }}",
     forwarded_via: "via {{ address }}",
@@ -14994,6 +15004,8 @@ export const en: Translations = {
     alias_delivery_label: "label, tag, alias label",
     alias_apply_existing: "existing mail, sort old mail, apply to old messages",
     alias_note_label: "note, memo, comment, description",
+    alias_watch_label:
+      "warning, alert, unexpected sender, leaked address, sold address, spam",
     common_websites: "websites, sites, signups, domains used",
     alias_sent_mail_label: "sent mail, sent from alias, outgoing",
     alias_rules_title: "alias rules, filters, alias filter",

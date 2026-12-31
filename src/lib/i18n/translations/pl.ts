@@ -3633,6 +3633,9 @@ export const pl = {
       "Wyświetlana jako nazwa nadawcy, gdy piszesz z tego aliasu.",
     alias_note_desc: "Prywatna notatka o przeznaczeniu tego aliasu.",
     alias_websites_desc: "Witryny, na których zarejestrowano ten alias.",
+    alias_watch_label: "Ostrzegaj o nieoczekiwanych nadawcach",
+    alias_watch_desc:
+      "Pokazuje informację, gdy nadawca nie pasuje do powyższych witryn. Najlepsze dla aliasu używanego tylko w kilku witrynach.",
     alias_stats_description: "Ile poczty obsłużył ten alias.",
     alias_usage_used_of: "Użyto {{ used }} z {{ max }} aliasów",
     alias_usage_unlock: "Zdobądź bez limitu",
@@ -12353,6 +12356,13 @@ export const pl = {
     to_recipients_prefix: "do {{ recipients }}",
     received_on_prefix: "odebrano na {{ address }}",
     received_via_alias: "dostarczono na alias {{ address }}",
+    alias_sender_leaked_title: "Ten adres mógł wyciec lub zostać sprzedany",
+    alias_sender_unexpected:
+      "{{ domain }} nie należy do witryn zapisanych dla {{ address }}.",
+    alias_sender_ghost:
+      "{{ domain }} pisze na Twój alias-duch {{ address }}, ale w tej rozmowie nic nie wysłano z Twojej strony.",
+    alias_sender_disable: "Wyłącz ten adres",
+    alias_sender_approve: "Ten nadawca jest w porządku",
     exact_sent: "Wysłano: {{ date }}",
     exact_received: "Odebrano: {{ date }}",
     forwarded_via: "przez {{ address }}",
@@ -15719,6 +15729,8 @@ export const pl = {
     alias_apply_existing:
       "istniejąca poczta, sortuj starą pocztę, zastosuj do starych wiadomości",
     alias_note_label: "notatka, memo, komentarz, opis",
+    alias_watch_label:
+      "ostrzeżenie, alert, nieoczekiwany nadawca, wyciek adresu, sprzedany adres, spam",
     common_websites: "strony internetowe, witryny, rejestracje, używane domeny",
     alias_sent_mail_label: "wysłana poczta, wysłane z aliasu, wychodzące",
     alias_rules_title: "reguły aliasu, filtry, filtr aliasu, reguły",

@@ -6671,6 +6671,9 @@ const settings_id_additional = {
     "Ditampilkan sebagai nama pengirim saat Anda menulis email dari alias ini.",
   alias_note_desc: "Pengingat pribadi tentang kegunaan alias ini.",
   alias_websites_desc: "Situs tempat Anda mendaftar menggunakan alias ini.",
+  alias_watch_label: "Peringatkan saya tentang pengirim tak terduga",
+  alias_watch_desc:
+    "Menampilkan catatan saat pengirim tidak cocok dengan situs web di atas. Paling cocok untuk alias yang hanya Anda gunakan di beberapa situs.",
   alias_usage_used_of: "{{ used }} dari {{ max }} alias digunakan",
   alias_usage_unlock: "Dapatkan alias tanpa batas",
   alias_usage_nudge:
@@ -10326,6 +10329,13 @@ export const id: Translations = {
     to_recipients_prefix: "kepada {{ recipients }}",
     received_on_prefix: "diterima di {{ address }}",
     received_via_alias: "dikirim ke alias Anda {{ address }}",
+    alias_sender_leaked_title: "Alamat ini mungkin telah bocor atau dijual",
+    alias_sender_unexpected:
+      "{{ domain }} bukan salah satu situs web yang Anda simpan untuk {{ address }}.",
+    alias_sender_ghost:
+      "{{ domain }} menulis ke alias ghost Anda {{ address }}, tetapi Anda belum menulis dalam percakapan ini.",
+    alias_sender_disable: "Nonaktifkan alamat ini",
+    alias_sender_approve: "Pengirim ini aman",
     exact_sent: "Dikirim: {{ date }}",
     exact_received: "Diterima: {{ date }}",
     forwarded_via: "melalui {{ address }}",
@@ -12199,6 +12209,10 @@ export const id: Translations = {
     alias_note_label: with_id_keywords(
       "note, memo, comment, description",
       "catatan, memo, komentar, deskripsi",
+    ),
+    alias_watch_label: with_id_keywords(
+      "warning, alert, unexpected sender, leaked address, sold address, spam",
+      "peringatan, pengirim tak terduga, alamat bocor, alamat dijual, spam",
     ),
     common_websites: with_id_keywords(
       "websites, sites, signups, domains used",

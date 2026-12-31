@@ -3330,6 +3330,9 @@ export const ko = {
       "이 별칭으로 메일을 보낼 때 보내는 사람 이름으로 표시됩니다.",
     alias_note_desc: "이 별칭의 용도를 적어 두는 비공개 메모입니다.",
     alias_websites_desc: "이 별칭으로 가입한 사이트입니다.",
+    alias_watch_label: "예상치 못한 발신자 알림",
+    alias_watch_desc:
+      "발신자가 위 웹사이트와 일치하지 않으면 메모를 표시합니다. 몇몇 사이트에서만 사용하는 별칭에 적합합니다.",
     alias_stats_description: "이 별칭이 처리한 메일 양입니다.",
     alias_usage_used_of: "별칭 {{ max }}개 중 {{ used }}개 사용",
     alias_usage_unlock: "무제한으로 전환",
@@ -11615,6 +11618,13 @@ export const ko = {
     to_recipients_prefix: "{{ recipients }}에게",
     received_on_prefix: "{{ address }}(으)로 수신",
     received_via_alias: "별칭 {{ address }}(으)로 전달됨",
+    alias_sender_leaked_title: "이 주소가 유출되었거나 판매되었을 수 있습니다",
+    alias_sender_unexpected:
+      "{{ domain }}은(는) {{ address }}에 저장한 웹사이트가 아닙니다.",
+    alias_sender_ghost:
+      "{{ domain }}에서 고스트 별칭 {{ address }}(으)로 메일을 보냈지만, 이 대화에서 보낸 메일이 없습니다.",
+    alias_sender_disable: "이 주소 끄기",
+    alias_sender_approve: "이 발신자는 괜찮음",
     exact_sent: "보냄: {{ date }}",
     exact_received: "받음: {{ date }}",
     forwarded_via: "{{ address }} 경유",
@@ -14840,6 +14850,7 @@ export const ko = {
     alias_apply_existing:
       "기존 메일에 적용, 기존 메일, 이전 메일 정리, 이전 메시지에 적용",
     alias_note_label: "메모, 비고, 코멘트, 설명",
+    alias_watch_label: "경고, 알림, 예상치 못한 발신자, 유출된 주소, 스팸",
     common_websites: "웹사이트, 사이트, 가입한 사이트, 사용한 도메인",
     alias_sent_mail_label: "보낸 메일, 별칭으로 보낸 메일, 발신",
     alias_rules_title: "규칙, 별칭 규칙, 필터, 별칭 필터",

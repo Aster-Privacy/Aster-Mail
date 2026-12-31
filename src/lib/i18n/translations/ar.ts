@@ -3497,6 +3497,9 @@ export const ar = {
       "يظهر كاسم المرسل عند الكتابة من هذا الاسم المستعار.",
     alias_note_desc: "تذكير خاص بالغرض من هذا الاسم المستعار.",
     alias_websites_desc: "المواقع التي سجّلت فيها بهذا الاسم المستعار.",
+    alias_watch_label: "تنبيهي عند وصول رسائل من مرسلين غير متوقعين",
+    alias_watch_desc:
+      "يعرض ملاحظة عندما لا يطابق المرسل المواقع أعلاه. يناسب الاسم المستعار الذي تستخدمه مع مواقع قليلة فقط.",
     alias_stats_description: "حجم البريد الذي عالجه هذا الاسم المستعار.",
     alias_usage_used_of: "تم استخدام {{ used }} من {{ max }} اسمًا مستعارًا",
     alias_usage_unlock: "احصل على عدد غير محدود",
@@ -11746,6 +11749,13 @@ export const ar = {
     to_recipients_prefix: "إلى {{ recipients }}",
     received_on_prefix: "تم الاستلام على {{ address }}",
     received_via_alias: "تم التسليم إلى الاسم المستعار {{ address }}",
+    alias_sender_leaked_title: "ربما تم تسريب هذا العنوان أو بيعه",
+    alias_sender_unexpected:
+      "{{ domain }} ليس من المواقع التي حفظتها للعنوان {{ address }}.",
+    alias_sender_ghost:
+      "راسل {{ domain }} اسمك المستعار الشبحي {{ address }}، لكنك لم تكتب في هذه المحادثة.",
+    alias_sender_disable: "إيقاف هذا العنوان",
+    alias_sender_approve: "هذا المرسل موثوق",
     exact_sent: "أُرسلت: {{ date }}",
     exact_received: "استُلمت: {{ date }}",
     forwarded_via: "عبر {{ address }}",
@@ -14982,6 +14992,7 @@ export const ar = {
     alias_apply_existing:
       "تطبيق على البريد الحالي, البريد الحالي, فرز البريد القديم, الرسائل القديمة",
     alias_note_label: "ملاحظة, مذكرة, تعليق, وصف",
+    alias_watch_label: "تنبيه, تحذير, مرسل غير متوقع, عنوان مسرب, بريد مزعج",
     common_websites: "المواقع, مواقع الويب, التسجيلات, النطاقات المستخدمة",
     alias_sent_mail_label: "البريد المرسل, مرسل من الاسم المستعار, صادر",
     alias_rules_title:

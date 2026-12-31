@@ -55,6 +55,7 @@ import { use_email_extraction } from "@/components/email/hooks/use_email_extract
 import { Skeleton } from "@/components/ui/skeleton";
 import { open_block_sender_dialog } from "@/components/modals/block_sender_dialog_host";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
+import { is_unsolicited_conversation } from "@/lib/alias_sender_match";
 import { safe_sender_name } from "@/lib/sender_trust_store";
 import { has_remote_content_grant } from "@/lib/remote_content_grants";
 import { allows_remote_image_grant } from "@/lib/remote_content_policy";
@@ -298,6 +299,11 @@ function MobileMailDetail() {
   const pinned = is_pinned ?? email.is_pinned ?? false;
   const thread_count = display_messages.length + pending_thread_count;
   const is_desc = preferences.conversation_order === "desc";
+  const is_unsolicited = is_unsolicited_conversation(
+    display_messages,
+    detail.conversation_size,
+    preferences.conversation_grouping,
+  );
   const image_grant_allowed = allows_remote_image_grant(preferences);
   const pending_rows = Array.from({ length: pending_row_count }, (_, idx) => (
     <MobilePendingMessageRow key={`pending_${idx}`} />
@@ -462,6 +468,7 @@ function MobileMailDetail() {
                 force_dark_mode={is_dark_mode_message(msg.id)}
                 format_detail={format_email_detail}
                 is_expanded={expanded_ids.has(msg.id)}
+                is_unsolicited={is_unsolicited}
                 is_own_message={
                   (msg.item_type === "sent" || msg.is_external === false) &&
                   !has_sender_identity_doubt(msg) &&

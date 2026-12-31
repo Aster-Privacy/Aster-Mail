@@ -3514,6 +3514,9 @@ export const pt = {
       "Mostrado como nome do remetente quando escreve a partir deste alias.",
     alias_note_desc: "Um lembrete privado sobre a utilidade deste alias.",
     alias_websites_desc: "Sites onde se registou com este alias.",
+    alias_watch_label: "Avisar sobre remetentes inesperados",
+    alias_watch_desc:
+      "Mostra uma nota quando um remetente não corresponde aos sites acima. Ideal para um alias que só usa em poucos sites.",
     alias_stats_description: "Quanto correio este alias já processou.",
     alias_usage_used_of: "{{ used }} de {{ max }} aliases utilizados",
     alias_usage_unlock: "Obter ilimitado",
@@ -12216,6 +12219,14 @@ export const pt = {
     to_recipients_prefix: "para {{ recipients }}",
     received_on_prefix: "recebido em {{ address }}",
     received_via_alias: "entregue no seu alias {{ address }}",
+    alias_sender_leaked_title:
+      "Este endereço pode ter sido divulgado ou vendido",
+    alias_sender_unexpected:
+      "{{ domain }} não é um dos sites que guardou para {{ address }}.",
+    alias_sender_ghost:
+      "Recebeu uma mensagem de {{ domain }} no seu alias ghost {{ address }}, mas não escreveu nada nesta conversa.",
+    alias_sender_disable: "Desativar este endereço",
+    alias_sender_approve: "Este remetente é de confiança",
     exact_sent: "Enviado: {{ date }}",
     exact_received: "Recebido: {{ date }}",
     forwarded_via: "via {{ address }}",
@@ -15661,6 +15672,8 @@ export const pt = {
     alias_apply_existing:
       "aplicar ao correio existente, correio existente, organizar correio antigo, aplicar a mensagens antigas",
     alias_note_label: "nota, lembrete, comentário, descrição",
+    alias_watch_label:
+      "aviso, alerta, remetente inesperado, endereço divulgado, endereço vendido, spam",
     common_websites: "sites, websites, registos, domínios usados",
     alias_sent_mail_label: "correio enviado, enviado pelo alias, saída",
     alias_rules_title: "regras, regras do alias, filtros, filtro do alias",

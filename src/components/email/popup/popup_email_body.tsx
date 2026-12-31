@@ -73,6 +73,7 @@ interface PopupEmailBodyProps {
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
   email: DecryptedEmail | null;
   mail_item: MailItem | null;
+  conversation_size?: number;
   error: string | null;
   decrypt_failed?: boolean;
   decrypt_failed_created_at?: string | null;
@@ -141,6 +142,7 @@ export function PopupEmailBody({
   t,
   email,
   mail_item,
+  conversation_size,
   error,
   decrypt_failed = false,
   decrypt_failed_created_at = null,
@@ -379,6 +381,7 @@ export function PopupEmailBody({
           <div className="mt-4">
             <ThreadMessagesList
               key={email.id}
+              conversation_size={conversation_size}
               hide_counter
               bin_source={is_trashed ? "trash" : is_spam ? "spam" : undefined}
               current_user_email={current_user_email}

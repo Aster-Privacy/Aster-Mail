@@ -47,6 +47,18 @@ vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
 }));
 
+const watch = vi.hoisted(() => ({
+  watched_aliases: [] as string[],
+  update_preference: vi.fn(),
+}));
+
+vi.mock("@/contexts/preferences_context", () => ({
+  use_preferences: () => ({
+    preferences: { watched_aliases: watch.watched_aliases },
+    update_preference: watch.update_preference,
+  }),
+}));
+
 vi.mock("./shared", () => ({
   SettingsHeader: () => null,
 }));
@@ -327,5 +339,28 @@ describe("mobile AliasesSection alias removed for safety", () => {
     expect(
       host.querySelector('input[aria-label="billing@example.com"]'),
     ).toBeNull();
+  });
+});
+
+describe("mobile AliasesSection unexpected sender switch", () => {
+  it("switches one alias on and explains the notice only while it is on", async () => {
+    mock_state.aliases = [
+      { id: "1", full_address: "shopping@astermail.org", is_enabled: true },
+    ];
+    watch.watched_aliases = [];
+    await render(<AliasesSection on_back={() => {}} on_close={() => {}} />);
+
+    const toggle = host.querySelector<HTMLInputElement>(
+      "input[aria-label='settings.alias_watch_label']",
+    )!;
+
+    expect(toggle.checked).toBe(false);
+    expect(host.textContent).not.toContain("settings.alias_watch_desc");
+    act(() => toggle.click());
+    expect(watch.update_preference).toHaveBeenCalledWith(
+      "watched_aliases",
+      ["shopping@astermail.org"],
+      true,
+    );
   });
 });

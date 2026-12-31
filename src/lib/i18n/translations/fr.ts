@@ -3489,6 +3489,9 @@ export const fr = {
     alias_note_desc: "Un rappel privé de l'usage de cet alias.",
     alias_websites_desc:
       "Sites sur lesquels vous vous êtes inscrit avec cet alias.",
+    alias_watch_label: "M'avertir des expéditeurs inattendus",
+    alias_watch_desc:
+      "Affiche une note lorsqu'un expéditeur ne correspond pas aux sites web ci-dessus. Idéal pour un alias utilisé sur quelques sites seulement.",
     alias_stats_description: "Le volume de courrier traité par cet alias.",
     alias_usage_used_of: "{{ used }} alias sur {{ max }} utilisés",
     alias_usage_unlock: "Passer en illimité",
@@ -12502,6 +12505,14 @@ export const fr = {
     to_recipients_prefix: "à {{ recipients }}",
     received_on_prefix: "reçu sur {{ address }}",
     received_via_alias: "remis à votre alias {{ address }}",
+    alias_sender_leaked_title:
+      "Cette adresse a peut-être été divulguée ou vendue",
+    alias_sender_unexpected:
+      "{{ domain }} ne fait pas partie des sites web enregistrés pour {{ address }}.",
+    alias_sender_ghost:
+      "{{ domain }} a écrit à votre alias fantôme {{ address }}, mais vous n'avez rien écrit dans cette conversation.",
+    alias_sender_disable: "Désactiver cette adresse",
+    alias_sender_approve: "Cet expéditeur est fiable",
     exact_sent: "Envoyé : {{ date }}",
     exact_received: "Reçu : {{ date }}",
     forwarded_via: "via {{ address }}",
@@ -15713,6 +15724,8 @@ export const fr = {
     alias_apply_existing:
       "Appliquer aux e-mails existants, e-mails existants, trier les anciens e-mails, appliquer aux anciens messages",
     alias_note_label: "Note, mémo, commentaire, description",
+    alias_watch_label:
+      "avertissement, alerte, expéditeur inattendu, adresse divulguée, adresse vendue, spam",
     common_websites: "Sites web, sites, inscriptions, domaines utilisés",
     alias_sent_mail_label: "E-mails envoyés, envoyé depuis l'alias, sortant",
     alias_rules_title: "Règles, règles de l'alias, filtres, filtre d'alias",

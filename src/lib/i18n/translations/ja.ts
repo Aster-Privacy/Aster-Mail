@@ -3431,6 +3431,9 @@ export const ja = {
       "このエイリアスから送信するときに差出人名として表示されます。",
     alias_note_desc: "このエイリアスの用途を記す非公開のメモです。",
     alias_websites_desc: "このエイリアスで登録したサイトです。",
+    alias_watch_label: "予期しない送信者を知らせる",
+    alias_watch_desc:
+      "送信者が上のウェブサイトと一致しないときにメモを表示します。少数のサイトだけで使うエイリアスに向いています。",
     alias_stats_description: "このエイリアスが扱ったメールの量です。",
     alias_usage_used_of: "エイリアス {{ max }} 件中 {{ used }} 件を使用中",
     alias_usage_unlock: "無制限にする",
@@ -11877,6 +11880,14 @@ export const ja = {
     to_recipients_prefix: "{{ recipients }} 宛て",
     received_on_prefix: "{{ address }} で受信",
     received_via_alias: "エイリアス {{ address }} に配信",
+    alias_sender_leaked_title:
+      "このアドレスは漏洩または販売された可能性があります",
+    alias_sender_unexpected:
+      "{{ domain }} は、{{ address }} に保存したウェブサイトに含まれていません。",
+    alias_sender_ghost:
+      "{{ domain }} があなたのゴーストエイリアス {{ address }} にメールを送りましたが、あなたはこの会話でまだ何も送信していません。",
+    alias_sender_disable: "このアドレスを無効にする",
+    alias_sender_approve: "この送信者は問題ない",
     exact_sent: "送信: {{ date }}",
     exact_received: "受信: {{ date }}",
     forwarded_via: "{{ address }} 経由",
@@ -15227,6 +15238,7 @@ export const ja = {
     alias_apply_existing:
       "既存のメールに適用, 既存のメール, 過去のメールを整理, 古いメッセージに適用",
     alias_note_label: "メモ, 備考, コメント, 説明",
+    alias_watch_label: "警告, 通知, 予期しない送信者, 流出したアドレス, 迷惑メール",
     common_websites: "ウェブサイト, サイト, 登録したサイト, 使用ドメイン",
     alias_sent_mail_label: "送信済みメール, エイリアスから送信, 送信",
     alias_rules_title:
