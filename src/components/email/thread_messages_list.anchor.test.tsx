@@ -335,6 +335,53 @@ describe("thread list when the rest of the thread arrives", () => {
     expect(top_of(opened.id)).toBe(before);
   });
 
+  it("shows that the other message of a pair is loading, then puts it there", async () => {
+    make_unscrollable();
+    const [opened, reply] = [message(0), message(1)];
+
+    render_list([opened], opened.id, 1);
+    await flush_frames();
+    const before = top_of(opened.id);
+    const waiting = scroller.querySelectorAll('div[aria-hidden="true"]');
+
+    expect(waiting).toHaveLength(1);
+    const waiting_top = waiting[0].getBoundingClientRect().top;
+
+    expect(waiting_top).toBeGreaterThan(before);
+
+    render_list([opened, reply], opened.id);
+    await flush_frames();
+
+    expect(scroller.querySelectorAll('div[aria-hidden="true"]')).toHaveLength(
+      0,
+    );
+    expect(top_of(opened.id)).toBe(before);
+    expect(top_of(reply.id)).toBe(waiting_top);
+  });
+
+  it("keeps the opened message in place when the other one is earlier", async () => {
+    const [earlier, opened] = [message(0), message(1)];
+
+    render_list([opened], opened.id, 1);
+    await flush_frames();
+    const before = top_of(opened.id);
+
+    render_list([earlier, opened], opened.id);
+    await flush_frames();
+
+    expect(top_of(opened.id)).toBe(before);
+  });
+
+  it("does not wait for a second copy of a message you sent to yourself", () => {
+    const opened = { ...message(0), sender_email: "Me@astermail.org" };
+
+    render_list([opened], opened.id, 1);
+
+    expect(scroller.querySelectorAll('div[aria-hidden="true"]')).toHaveLength(
+      0,
+    );
+  });
+
   it("leaves the subject in view when a lone message opens", async () => {
     const opened = message(0);
 

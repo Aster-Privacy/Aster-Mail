@@ -1452,7 +1452,14 @@ export const ThreadMessagesList = forwardRef<
     pending_earlier_count === 1 &&
     (thread_message_count ?? 1) <= 1;
 
-  if (pending_earlier_count > 0 && !lone_pending_sibling) {
+  const is_own_received_copy =
+    lone_pending_sibling &&
+    regular_messages[0].item_type === "received" &&
+    !!current_user_email &&
+    regular_messages[0].sender_email.toLowerCase() ===
+      current_user_email.toLowerCase();
+
+  if (pending_earlier_count > 0 && !is_own_received_copy) {
     const is_desc = preferences.conversation_order === "desc";
     const kinds: ("message" | "group")[] =
       regular_messages.length > 1
@@ -1482,7 +1489,7 @@ export const ThreadMessagesList = forwardRef<
       ),
     }));
 
-    if (is_desc) rows.push(...placeholders);
+    if (is_desc || lone_pending_sibling) rows.push(...placeholders);
     else rows.unshift(...placeholders);
   }
 
