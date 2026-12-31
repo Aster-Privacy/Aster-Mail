@@ -121,6 +121,34 @@ describe("storage key ids", () => {
     });
   });
 
+  it("reports a replaced key held only as a prior key", () => {
+    const current = random_key();
+    const previous = random_key();
+    const ids = collect_storage_key_ids(
+      make_vault({
+        data_kek: current,
+        storage_rekey: { state: "pending", prior_keys: [previous] },
+      }),
+      make_vault({ data_kek: previous }),
+    );
+
+    expect(ids?.retained).toEqual([storage_key_id(base64_to_array(previous))]);
+  });
+
+  it("does not report a replaced key the vault no longer holds", () => {
+    const current = random_key();
+    const previous = random_key();
+    const ids = collect_storage_key_ids(
+      make_vault({
+        data_kek: current,
+        legacy_keks: [{ k: random_key(), added_at: NOW }],
+      }),
+      make_vault({ data_kek: previous }),
+    );
+
+    expect(ids?.retained).toEqual([]);
+  });
+
   it("reports no id for a kept key or a replaced key that is not random", () => {
     const current = random_key();
     const derived = random_key();

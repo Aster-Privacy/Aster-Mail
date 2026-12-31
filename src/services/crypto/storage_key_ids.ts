@@ -52,18 +52,16 @@ export function storage_key_id(raw: Uint8Array): string {
 
 type StorageKeyVault = Pick<EncryptedVault, "data_kek" | "data_kek_random">;
 
+type HoldingStorageKeyVault = StorageKeyVault &
+  Pick<EncryptedVault, "legacy_keks" | "storage_rekey">;
+
 export interface StorageKeyFields {
   storage_key_ids_version: number;
   storage_key_ids?: StorageKeyIds;
 }
 
-function random_storage_key_id(vault: StorageKeyVault): string | null {
-  if (vault.data_kek_random !== true) return null;
-
-  const raw = collect_storage_lookup_keys(
-    { data_kek: vault.data_kek },
-    "pending",
-  )[0];
+function encoded_storage_key_id(encoded: string | undefined): string | null {
+  const raw = collect_storage_lookup_keys({ data_kek: encoded }, "pending")[0];
 
   if (!raw) return null;
 
@@ -74,8 +72,21 @@ function random_storage_key_id(vault: StorageKeyVault): string | null {
   return id;
 }
 
+function random_storage_key_id(vault: StorageKeyVault): string | null {
+  if (vault.data_kek_random !== true) return null;
+
+  return encoded_storage_key_id(vault.data_kek);
+}
+
+function holds_storage_key(vault: HoldingStorageKeyVault, id: string): boolean {
+  return [
+    ...(vault.storage_rekey?.prior_keys ?? []),
+    ...(vault.legacy_keks ?? []).map((entry) => entry.k),
+  ].some((encoded) => encoded_storage_key_id(encoded) === id);
+}
+
 export function collect_storage_key_ids(
-  vault: StorageKeyVault,
+  vault: HoldingStorageKeyVault,
   replaced?: StorageKeyVault | null,
 ): StorageKeyIds | null {
   const current = random_storage_key_id(vault);
@@ -86,12 +97,15 @@ export function collect_storage_key_ids(
 
   return {
     current,
-    retained: previous && previous !== current ? [previous] : [],
+    retained:
+      previous && previous !== current && holds_storage_key(vault, previous)
+        ? [previous]
+        : [],
   };
 }
 
 export function storage_key_fields(
-  vault: StorageKeyVault,
+  vault: HoldingStorageKeyVault,
   replaced?: StorageKeyVault | null,
 ): StorageKeyFields {
   const storage_key_ids = collect_storage_key_ids(vault, replaced);
