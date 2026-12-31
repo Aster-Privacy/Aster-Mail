@@ -200,12 +200,16 @@ export async function adopt_server_state_before_send(
   conversation_id: string,
   ratchet: DoubleRatchet,
 ): Promise<void> {
+  let found_server_copy = false;
+
   try {
     const server = await server_state_for_send(conversation_id, ratchet);
 
     if (!server) {
       return;
     }
+
+    found_server_copy = true;
 
     const local = await ratchet.serialize();
 
@@ -222,6 +226,7 @@ export async function adopt_server_state_before_send(
     );
   } catch (error) {
     if (error instanceof RatchetLookupUnavailableError) throw error;
+    if (found_server_copy) throw new RatchetStateUnconfirmedError();
   }
 }
 
