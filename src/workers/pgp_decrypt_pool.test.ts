@@ -171,14 +171,18 @@ describe("decrypt_pgp_message_parallel", () => {
     const { decrypt_pgp_message_parallel } = await load_pool();
     const { clear_vault_from_memory } =
       await import("@/services/crypto/memory_key_store");
-    const pending = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+    const pending = [1, 2].map(() =>
+      decrypt_pgp_message_parallel("cipher", ["key"], "pass"),
+    );
     const before = [...fake_worker.instances];
 
     expect(before.length).toBe(2);
 
     clear_vault_from_memory();
 
-    await expect(pending).rejects.toThrow("vault was cleared");
+    for (const request of pending) {
+      await expect(request).rejects.toThrow("vault was cleared");
+    }
     expect(before.every((w) => w.terminated)).toBe(true);
     expect(before.every((w) => w.onmessage === null)).toBe(true);
     expect(decrypt_message_with_any_key).not.toHaveBeenCalled();
@@ -216,7 +220,7 @@ describe("decrypt_pgp_message_parallel", () => {
     const promise = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
     const fresh = fake_worker.instances.filter((w) => !before.includes(w));
 
-    expect(fresh.length).toBe(2);
+    expect(fresh.length).toBe(1);
     expect(fresh.every((w) => !w.terminated)).toBe(true);
 
     const request = fresh[0].posted[0] as { id: number };
@@ -295,8 +299,151 @@ describe("idle worker release", () => {
     const next = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
 
     await vi.advanceTimersByTimeAsync(0);
-    expect(fake_worker.instances).toHaveLength(4);
-    reply(fake_worker.instances[2], 0);
+    expect(fake_worker.instances).toHaveLength(2);
+    reply(fake_worker.instances[1], 0);
     await expect(next).resolves.toBe("hello");
+  });
+});
+
+describe("starting workers on demand", () => {
+  beforeEach(() => {
+    fake_worker.instances = [];
+    vi.stubGlobal("Worker", fake_worker);
+    vi.stubGlobal("navigator", { hardwareConcurrency: 4 });
+    vi.useFakeTimers();
+    vi.mocked(decrypt_message_with_any_key).mockReset();
+    vi.mocked(decrypt_message_with_any_key).mockResolvedValue("fallback");
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  const reply = (worker: fake_worker, index: number) => {
+    const request = worker.posted[index] as { id: number };
+
+    worker.onmessage?.({
+      data: { id: request.id, plaintext: "hello" },
+    } as MessageEvent);
+  };
+
+  it("starts one worker for one message and reuses it for the next", async () => {
+    const { decrypt_pgp_message_parallel } = await load_pool();
+
+    for (let index = 0; index < 3; index++) {
+      const promise = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+
+      expect(fake_worker.instances).toHaveLength(1);
+      reply(fake_worker.instances[0], index);
+      await expect(promise).resolves.toBe("hello");
+    }
+  });
+
+  it("adds a worker for each waiting message and stops at the limit", async () => {
+    const { decrypt_pgp_message_parallel } = await load_pool();
+    const counts = Array.from({ length: 12 }, () => {
+      void decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+
+      return fake_worker.instances.length;
+    });
+
+    expect(counts).toEqual([1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4]);
+    expect(fake_worker.instances.map((w) => w.posted.length)).toEqual([
+      3, 3, 3, 3,
+    ]);
+  });
+
+  it("stops using a worker that never replied", async () => {
+    const { decrypt_pgp_message_parallel } = await load_pool();
+    const stuck = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+    const other = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+
+    reply(fake_worker.instances[1], 0);
+    await expect(other).resolves.toBe("hello");
+    await vi.advanceTimersByTimeAsync(60_000);
+    await expect(stuck).resolves.toBe("fallback");
+    expect(fake_worker.instances.map((w) => w.terminated)).toEqual([
+      true,
+      false,
+    ]);
+
+    const next = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+
+    expect(fake_worker.instances).toHaveLength(2);
+    reply(fake_worker.instances[1], 1);
+    await expect(next).resolves.toBe("hello");
+  });
+
+  it("stops using a worker that hung after an earlier reply", async () => {
+    vi.stubGlobal("navigator", { hardwareConcurrency: 2 });
+
+    const { decrypt_pgp_message_parallel } = await load_pool();
+    const pending = Array.from({ length: 3 }, () =>
+      decrypt_pgp_message_parallel("cipher", ["key"], "pass"),
+    );
+    const worker = fake_worker.instances[0];
+
+    await vi.advanceTimersByTimeAsync(5_000);
+    reply(worker, 0);
+    await vi.advanceTimersByTimeAsync(55_000);
+    await expect(pending[2]).resolves.toBe("fallback");
+    expect(worker.terminated).toBe(true);
+  });
+
+  it("keeps a busy worker that is still replying", async () => {
+    const { decrypt_pgp_message_parallel } = await load_pool();
+    const pending = Array.from({ length: 5 }, () =>
+      decrypt_pgp_message_parallel("cipher", ["key"], "pass"),
+    );
+    const worker = fake_worker.instances[0];
+
+    expect(worker.posted).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(50_000);
+    fake_worker.instances.forEach((w) => reply(w, 0));
+    await vi.advanceTimersByTimeAsync(10_000);
+    await expect(pending[4]).resolves.toBe("fallback");
+    expect(worker.terminated).toBe(false);
+  });
+
+  it("keeps the working workers when an added one fails to load", async () => {
+    const { decrypt_pgp_message_parallel } = await load_pool();
+    const first = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+    const second = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+    const [working, broken] = fake_worker.instances;
+
+    broken.onerror?.(new ErrorEvent("error", { message: "load failed" }));
+    await expect(second).resolves.toBe("fallback");
+    expect(broken.terminated).toBe(true);
+    expect(working.terminated).toBe(false);
+
+    const third = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+
+    expect(fake_worker.instances).toHaveLength(2);
+    reply(working, 0);
+    reply(working, 1);
+    await expect(first).resolves.toBe("hello");
+    await expect(third).resolves.toBe("hello");
+  });
+
+  it("keeps working with the workers it has when another cannot start", async () => {
+    const { decrypt_pgp_message_parallel } = await load_pool();
+    const pending = [decrypt_pgp_message_parallel("cipher", ["key"], "pass")];
+
+    vi.stubGlobal(
+      "Worker",
+      class {
+        constructor() {
+          throw new Error("no more workers");
+        }
+      },
+    );
+    pending.push(decrypt_pgp_message_parallel("cipher", ["key"], "pass"));
+
+    const worker = fake_worker.instances[0];
+
+    expect(worker.posted).toHaveLength(2);
+    [0, 1].forEach((index) => reply(worker, index));
+    await expect(Promise.all(pending)).resolves.toEqual(["hello", "hello"]);
   });
 });
