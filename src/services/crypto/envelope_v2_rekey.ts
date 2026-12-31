@@ -49,6 +49,7 @@ import {
 import { zero_uint8_array } from "./secure_memory";
 import { stored_envelope_write_binding } from "./stored_envelope_write";
 
+import { create_background_slicer } from "@/lib/background_yield";
 import { run_after_list_painted } from "@/services/list_paint_gate";
 
 export const ENVELOPE_V2_REKEY_RUN_LIMIT = 200;
@@ -377,6 +378,7 @@ export async function run_envelope_v2_rekey(
   }
 
   let attempted = 0;
+  const slicer = create_background_slicer();
 
   try {
     while (state.type_index < ENVELOPE_V2_REKEY_ITEM_TYPES.length) {
@@ -411,6 +413,7 @@ export async function run_envelope_v2_rekey(
         if (attempted >= ENVELOPE_V2_REKEY_RUN_LIMIT) return "more";
 
         attempted += 1;
+        if (slicer.should_yield()) await slicer.yield();
 
         const outcome = await rekey_envelope_item(item, passphrase, kek, deps);
 

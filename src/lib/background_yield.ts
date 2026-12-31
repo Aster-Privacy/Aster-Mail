@@ -18,6 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  is_message_opening,
+  wait_for_message_open,
+} from "@/lib/message_open_gate";
 import { DEFAULT_SLICE_BUDGET_MS, type TimeSlicer } from "@/lib/scheduling";
 
 export const INPUT_QUIET_MS = 300;
@@ -102,6 +106,8 @@ export async function yield_to_background(
   await post_background_task();
 
   for (;;) {
+    await wait_for_message_open(deadline - background_clock());
+
     const quiet_for = ms_since_user_input();
 
     if (quiet_for >= INPUT_QUIET_MS) return;
@@ -126,7 +132,8 @@ export function create_background_slicer(
   return {
     should_yield: () =>
       background_clock() - slice_started_at >= budget_ms ||
-      is_user_interacting(),
+      is_user_interacting() ||
+      is_message_opening(),
     yield: async () => {
       await yield_to_background(max_wait_ms());
       slice_started_at = background_clock();

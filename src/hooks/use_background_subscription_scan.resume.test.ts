@@ -150,6 +150,8 @@ import {
   type BackgroundScanOptions,
 } from "@/hooks/use_background_subscription_scan";
 import { SUBSCRIPTION_CACHE_VERSION } from "@/services/subscription_cache";
+import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
+import { begin_message_open } from "@/lib/message_open_gate";
 
 type ScanVault = Parameters<typeof run_background_scan>[0];
 
@@ -952,5 +954,34 @@ describe("background subscription scan hook", () => {
 
     expect(state.requests).toHaveLength(3);
     expect(state.saved).toHaveLength(0);
+  });
+});
+
+describe("background subscription scan while a message opens", () => {
+  it("stops decrypting, then finishes the mailbox", async () => {
+    fill_mailbox(400);
+    const decrypt = vi.mocked(decrypt_mail_envelope);
+    let end_open = (): void => undefined;
+    let decrypted_at_open = 0;
+
+    decrypt.mockClear();
+    state.on_request = (index) => {
+      if (index !== 1) return;
+      decrypted_at_open = decrypt.mock.calls.length;
+      end_open = begin_message_open();
+    };
+
+    const pending = run_background_scan(vault);
+
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(state.requests).toHaveLength(2);
+    expect(decrypted_at_open).toBe(200);
+    expect(decrypt).toHaveBeenCalledTimes(200);
+
+    end_open();
+    await vi.runAllTimersAsync();
+    await pending;
+    expect(decrypt).toHaveBeenCalledTimes(400);
+    expect(total_count(state.saved.at(-1))).toBe(400);
   });
 });

@@ -142,4 +142,51 @@ describe("a thread with one message whose decrypt never finishes", () => {
         .every((m) => m.body.includes(`Body of ${m.id}`)),
     ).toBe(true);
   });
+
+  it("keeps waiting for a slow message while the page is busy", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    const fake_now = performance.now.bind(performance);
+    const busy_clock = vi
+      .spyOn(performance, "now")
+      .mockImplementation(() => fake_now() * 3);
+    let finish_slow = (): void => undefined;
+    const slow = new Promise<void>((resolve) => {
+      finish_slow = resolve;
+    });
+
+    envelope_mocks.decrypt_mail_envelope.mockImplementation(
+      async (_cipher: string, _nonce: string, id: string) => {
+        if (id === STUCK_ID) await slow;
+
+        return {
+          subject: "Re: Having Issues",
+          body_text: `Body of ${id}`,
+          from: { name: "Support", email: "support@example.com" },
+          to: [],
+          sent_at: sent_at(Number(id.slice(1)) - 1),
+        };
+      },
+    );
+
+    try {
+      const pending = fetch_and_decrypt_thread_messages(
+        "thread-1",
+        "me@example.com",
+      );
+
+      await vi.advanceTimersByTimeAsync(
+        THREAD_MESSAGE_DECRYPT_DEADLINE_MS + 1_000,
+      );
+      finish_slow();
+      await vi.advanceTimersByTimeAsync(1_000);
+
+      const settled = await pending;
+      const late = settled.messages.find((m) => m.id === STUCK_ID)!;
+
+      expect(late.payload_unavailable).not.toBe(true);
+      expect(late.body).toContain(`Body of ${STUCK_ID}`);
+    } finally {
+      busy_clock.mockRestore();
+    }
+  });
 });

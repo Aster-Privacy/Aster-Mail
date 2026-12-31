@@ -19,6 +19,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
+import {
+  is_message_opening,
+  MESSAGE_OPEN_MAX_HOLD_MS,
+  wait_for_message_open,
+} from "@/lib/message_open_gate";
 import { is_page_hidden, yield_to_visible_page } from "@/lib/scheduling";
 
 export const INPUT_QUIET_MS = 450;
@@ -83,6 +88,7 @@ export function input_quiet_remaining_ms(now = performance.now()): number {
 
 export async function wait_for_input_idle(): Promise<void> {
   ensure_input_listeners();
+  if (config.enabled) await wait_for_message_open(MESSAGE_OPEN_MAX_HOLD_MS);
 
   const deadline = performance.now() + config.max_wait_ms;
   let remaining = input_quiet_remaining_ms();
@@ -119,7 +125,8 @@ export function create_index_pacer(budget_ms: number): IndexPacer {
 
     if (
       now - slice_started_at < budget_ms &&
-      input_quiet_remaining_ms(now) === 0
+      input_quiet_remaining_ms(now) === 0 &&
+      !is_message_opening()
     ) {
       return;
     }

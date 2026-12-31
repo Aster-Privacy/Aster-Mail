@@ -298,7 +298,11 @@ export function PopupEmailBody({
   if (!email) {
     return (
       <div className="relative flex-1 min-h-0">
-        <EmailOpenSkeleton variant="popup" />
+        <EmailOpenSkeleton
+          on_retry={on_retry}
+          open_id={email_id}
+          variant="popup"
+        />
       </div>
     );
   }
