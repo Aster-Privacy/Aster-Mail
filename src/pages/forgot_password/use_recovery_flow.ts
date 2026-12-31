@@ -78,7 +78,10 @@ import {
   encode_escrow_seed,
   generate_escrow_seed,
 } from "@/services/crypto/recovery_key_escrow";
-import { rescue_account_key_from_escrow } from "@/services/crypto/recovery_escrow_rescue";
+import {
+  ESCROW_RESCUE_DEFERRED,
+  rescue_account_key_from_escrow,
+} from "@/services/crypto/recovery_escrow_rescue";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { backup_key_fingerprints_of } from "@/services/crypto/recovery_backup_coverage";
 import {
@@ -911,11 +914,22 @@ export function use_recovery_flow() {
       hash_v2: password_hash_v2,
     } = await derive_password_hash(password, salt);
 
-    const fresh_escrow_seed = generate_escrow_seed();
+    const rescue = await rescue_account_key_from_escrow(
+      session.token,
+      old_escrow,
+      vault.identity_key,
+      password,
+    );
+    const rescued_account_key =
+      rescue === ESCROW_RESCUE_DEFERRED ? null : rescue;
 
-    vault.escrow_seed = encode_escrow_seed(fresh_escrow_seed);
-    vault.escrow_format = ESCROW_FORMAT;
-    zero_uint8_array(fresh_escrow_seed);
+    if (rescue !== ESCROW_RESCUE_DEFERRED) {
+      const fresh_escrow_seed = generate_escrow_seed();
+
+      vault.escrow_seed = encode_escrow_seed(fresh_escrow_seed);
+      vault.escrow_format = ESCROW_FORMAT;
+      zero_uint8_array(fresh_escrow_seed);
+    }
 
     set_processing_status(t("auth.creating_new_recovery_codes"));
     const new_codes = generate_recovery_codes(RECOVERY_CODE_SET_SIZE);
@@ -949,13 +963,6 @@ export function use_recovery_flow() {
     );
 
     clear_recovery_key(new_recovery_key);
-
-    const rescued_account_key = await rescue_account_key_from_escrow(
-      session.token,
-      old_escrow,
-      vault.identity_key,
-      password,
-    );
 
     let new_recovery_email: RecoveryEmailReencryption | undefined;
 
@@ -997,6 +1004,7 @@ export function use_recovery_flow() {
           vault.vault_generation,
           kdf_field.vault_kdf_iterations,
           backup_key_fingerprints,
+          rescued_account_key?.history,
         ),
     );
 

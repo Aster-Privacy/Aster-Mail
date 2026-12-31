@@ -256,7 +256,43 @@ describe("rescue_account_key_from_escrow", () => {
     expect(seal_account_key_token).not.toHaveBeenCalled();
   });
 
-  it("opens legacy entries for an account that has not moved on", async () => {
+  it("keeps legacy entries as history under a fresh account key", async () => {
+    const seed = generate_escrow_seed();
+
+    fetch_recovery_escrow_keys.mockResolvedValue({
+      data: {
+        ...(await make_legacy_escrow(seed, [1, 2])),
+        account_key_history_limit: 16,
+      },
+    });
+
+    const result = await rescue_account_key_from_escrow(
+      "token",
+      legacy_source(seed),
+      "new-identity",
+      "new-password",
+    );
+
+    expect(result).toEqual({
+      token: TOKEN,
+      fingerprint: FINGERPRINT,
+      history: [
+        { token: TOKEN, key_fingerprint: FINGERPRINT },
+        { token: TOKEN, key_fingerprint: FINGERPRINT },
+      ],
+    });
+    expect(sealed_account_keys.slice(0, 2)).toEqual([
+      Array.from(make_account_key(2)),
+      Array.from(make_account_key(1)),
+    ]);
+    expect(sealed_account_keys[2]).not.toEqual(sealed_account_keys[0]);
+    expect(sealed_account_keys[2]).not.toEqual(sealed_account_keys[1]);
+    expect(seal_account_key_token.mock.calls.map((call) => call[3])).toEqual([
+      3, 2, 4,
+    ]);
+  });
+
+  it("defers legacy entries when the server cannot store history", async () => {
     const seed = generate_escrow_seed();
 
     fetch_recovery_escrow_keys.mockResolvedValue({
@@ -270,9 +306,28 @@ describe("rescue_account_key_from_escrow", () => {
       "new-password",
     );
 
-    expect(result).toEqual({ token: TOKEN, fingerprint: FINGERPRINT });
-    expect(sealed_account_keys[0]).toEqual(Array.from(make_account_key(2)));
-    expect(seal_account_key_token.mock.calls[0][3]).toBe(3);
+    expect(result).toBe("deferred");
+    expect(seal_account_key_token).not.toHaveBeenCalled();
+  });
+
+  it("defers rather than leave a legacy entry out", async () => {
+    const seed = generate_escrow_seed();
+
+    fetch_recovery_escrow_keys.mockResolvedValue({
+      data: {
+        ...(await make_legacy_escrow(seed, [1, 2])),
+        account_key_history_limit: 1,
+      },
+    });
+
+    const result = await rescue_account_key_from_escrow(
+      "token",
+      legacy_source(seed),
+      "new-identity",
+      "new-password",
+    );
+
+    expect(result).toBe("deferred");
   });
 
   it("opens current entries for an account that is not marked yet", async () => {

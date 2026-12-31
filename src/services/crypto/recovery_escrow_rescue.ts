@@ -18,11 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { EscrowEntry } from "../api/recovery";
+import type { EscrowEntry, RecoveredAccountKey } from "../api/recovery";
 import type { EncryptedVault } from "./key_manager_core";
 
 import { fetch_recovery_escrow_keys } from "../api/recovery";
 
+import { ACCOUNT_KEY_LENGTH } from "./account_data_key";
 import { seal_account_key_token } from "./account_key_token";
 import { array_to_base64 } from "./base64";
 import {
@@ -43,7 +44,13 @@ import { load_openpgp } from "@/services/crypto/openpgp_loader";
 export interface RescuedAccountKeyToken {
   token: string;
   fingerprint: string;
+  history?: RecoveredAccountKey[];
 }
+
+export const ESCROW_RESCUE_DEFERRED = "deferred";
+
+export type EscrowRescue =
+  RescuedAccountKeyToken | typeof ESCROW_RESCUE_DEFERRED | null;
 
 export type EscrowRescueSource = Pick<
   EncryptedVault,
@@ -82,28 +89,89 @@ function select_opener(
   user_id: string,
   keys: EscrowKeys,
   legacy: EscrowKeypair | null,
-): EntryOpener | null {
+): { open: EntryOpener; authenticated: boolean } | null {
   if (array_to_base64(keys.public_key) === escrow_public_key) {
-    return (entry) =>
-      open_account_key_from_escrow(
-        entry.sealed,
-        keys,
-        user_id,
-        entry.token_version,
-      );
+    return {
+      authenticated: true,
+      open: (entry) =>
+        open_account_key_from_escrow(
+          entry.sealed,
+          keys,
+          user_id,
+          entry.token_version,
+        ),
+    };
   }
 
   if (legacy && array_to_base64(legacy.public_key) === escrow_public_key) {
-    return (entry) =>
-      open_legacy_account_key_from_escrow(
-        entry.sealed,
-        legacy.private_key,
-        user_id,
-        entry.token_version,
-      );
+    return {
+      authenticated: false,
+      open: (entry) =>
+        open_legacy_account_key_from_escrow(
+          entry.sealed,
+          legacy.private_key,
+          user_id,
+          entry.token_version,
+        ),
+    };
   }
 
   return null;
+}
+
+async function carry_as_history(
+  ordered: EscrowEntry[],
+  open_entry: EntryOpener,
+  history_limit: number,
+  new_identity_private_key: string,
+  new_password: string,
+): Promise<EscrowRescue> {
+  const history: RecoveredAccountKey[] = [];
+  let highest_version = 0;
+
+  for (const entry of ordered) {
+    const account_key = await open_entry(entry);
+
+    if (!account_key) continue;
+
+    try {
+      const resealed = await reseal(
+        account_key,
+        new_identity_private_key,
+        new_password,
+        entry.token_version + 1,
+      );
+
+      if (!resealed || history.length >= history_limit) {
+        return ESCROW_RESCUE_DEFERRED;
+      }
+
+      history.push({
+        token: resealed.token,
+        key_fingerprint: resealed.fingerprint,
+      });
+      highest_version = Math.max(highest_version, entry.token_version);
+    } finally {
+      zero_uint8_array(account_key);
+    }
+  }
+
+  if (history.length === 0) return null;
+
+  const fresh_key = crypto.getRandomValues(new Uint8Array(ACCOUNT_KEY_LENGTH));
+
+  try {
+    const current = await reseal(
+      fresh_key,
+      new_identity_private_key,
+      new_password,
+      highest_version + 2,
+    );
+
+    return current ? { ...current, history } : ESCROW_RESCUE_DEFERRED;
+  } finally {
+    zero_uint8_array(fresh_key);
+  }
 }
 
 export async function rescue_account_key_from_escrow(
@@ -111,7 +179,7 @@ export async function rescue_account_key_from_escrow(
   source: EscrowRescueSource,
   new_identity_private_key: string,
   new_password: string,
-): Promise<RescuedAccountKeyToken | null> {
+): Promise<EscrowRescue> {
   if (!source.escrow_seed) return null;
 
   const seed = decode_escrow_seed(source.escrow_seed);
@@ -136,16 +204,30 @@ export async function rescue_account_key_from_escrow(
         ? null
         : derive_legacy_escrow_keypair(seed, user_id);
 
-    const open_entry = select_opener(escrow_public_key, user_id, keys, legacy);
+    const opener = select_opener(escrow_public_key, user_id, keys, legacy);
 
-    if (!open_entry) return null;
+    if (!opener) return null;
 
     const ordered = [...entries].sort(
       (a, b) => b.token_version - a.token_version,
     );
 
+    if (!opener.authenticated) {
+      const { account_key_history_limit } = response.data;
+
+      if (!account_key_history_limit) return ESCROW_RESCUE_DEFERRED;
+
+      return await carry_as_history(
+        ordered,
+        opener.open,
+        account_key_history_limit,
+        new_identity_private_key,
+        new_password,
+      );
+    }
+
     for (const entry of ordered) {
-      const account_key = await open_entry(entry);
+      const account_key = await opener.open(entry);
 
       if (!account_key) continue;
 
