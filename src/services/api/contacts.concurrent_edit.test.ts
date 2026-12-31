@@ -46,13 +46,25 @@ vi.mock("@/services/crypto/account_row_field", () => ({
     ciphertext,
 }));
 
-vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
-  ...(await import_original<
-    typeof import("@/services/crypto/memory_key_store")
-  >()),
-  get_passphrase_from_memory: () => "passphrase",
-  get_vault_from_memory: () => ({ identity_key: "identity" }),
-}));
+vi.mock("@/services/crypto/memory_key_store", () => {
+  const raw = new Uint8Array(32).fill(9);
+
+  return {
+    get_vault_owner_id: () => "contact-owner",
+    get_derived_encryption_key: () => raw.slice(),
+    get_vault_from_memory: () => ({
+      data_kek: btoa(String.fromCharCode(...raw)),
+    }),
+    get_or_create_derived_encryption_crypto_key: () =>
+      crypto.subtle.importKey("raw", raw, "AES-GCM", false, [
+        "encrypt",
+        "decrypt",
+      ]),
+    on_vault_cleared: () => () => undefined,
+    on_vault_stored: () => () => undefined,
+    get_vault_account_epoch: () => 0,
+  };
+});
 
 const { update_contact_encrypted } = await import("./contacts");
 const { merge_contact_forms } = await import("./contacts_merge");
