@@ -223,6 +223,7 @@ export interface DeviceSnapshotPayload {
   storage_keys: string[];
   ratchet_keys: RatchetKeySet[];
   set_aside_keks?: LegacyDerivedKek[];
+  unswept_keks?: string[];
 }
 
 function snapshot_aad(
@@ -337,6 +338,8 @@ function is_payload(value: unknown): value is DeviceSnapshotPayload {
             entry !== null &&
             typeof (entry as LegacyDerivedKek).k === "string",
         ))) &&
+    (payload.unswept_keks === undefined ||
+      is_string_array(payload.unswept_keks)) &&
     Array.isArray(payload.ratchet_keys) &&
     payload.ratchet_keys.every(
       (set) =>
@@ -435,6 +438,7 @@ async function build_payload(
     storage_keys,
     ratchet_keys: retain_previous_ratchet_keys(vault),
     set_aside_keks: [...(vault.set_aside_storage_keks ?? [])],
+    unswept_keks: [...(vault.unswept_server_known_keks ?? [])],
   };
 }
 
@@ -708,6 +712,7 @@ async function recover_from_snapshots(
       set_aside_keks: merge_set_aside_keks(
         ...opened.map(({ payload }) => payload.set_aside_keks),
       ),
+      unswept_keks: opened.map(({ payload }) => payload.unswept_keks),
     });
 
     if (committed.roundtrip_failed) {

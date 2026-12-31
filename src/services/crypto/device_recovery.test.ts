@@ -733,6 +733,26 @@ describe("device recovery", () => {
     return old;
   }
 
+  it("carries storage keys that still have items to move", async () => {
+    const old_key = await make_key("old-pw");
+    const old = install_vault("old", old_key.armored, "old-pw");
+    const unswept = "dW5zd2VwdC1rZXktdW5zd2VwdC1rZXktdW5zd2VwdCE=";
+
+    old.vault.unswept_server_known_keks = [unswept];
+    memory_vault!.unswept_server_known_keks = [unswept];
+    await refresh_device_snapshot(USER);
+
+    const new_key = await make_key("new-pw");
+
+    install_vault("new", new_key.armored, "new-pw");
+    inactive_sets.set("set-1", old.blob);
+    await run_device_recovery(USER);
+
+    expect(commit_recovered_keys.mock.calls[0][0]).toMatchObject({
+      unswept_keks: [[unswept]],
+    });
+  });
+
   it("keeps the archive when recovered ratchet keys would be dropped", async () => {
     await reset_with_snapshot();
     commit_recovered_keys.mockResolvedValue({
