@@ -30,6 +30,7 @@ export const FIRST_CONTACT_PREFIX = "ratchet_first_contact_";
 export const LANE_SENDER_PIN_PREFIX = "ratchet_lane_sender_pin_";
 export const LANE_KEY_PIN_PREFIX = "ratchet_lane_key_pin_";
 export const LANE_SEEN_PREFIX = "ratchet_lane_seen_";
+export const LANE_REPLAY_QUEUE_PREFIX = "lane_replay_queue_";
 export const BOOTSTRAP_SEEN_PREFIX = "ratchet_bootstrap_seen_";
 export const SESSION_OPENED_PREFIX = "ratchet_session_opened_";
 export const DELIVERY_LOG_PREFIX = "ratchet_delivery_log_";

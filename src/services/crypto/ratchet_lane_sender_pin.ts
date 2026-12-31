@@ -40,9 +40,11 @@ import {
 import {
   lane_replay_other_owner,
   queue_lane_replay,
+  restore_lane_replay,
   vault_lane_replay,
 } from "./lane_replay_sync";
 import { get_vault_from_memory } from "./memory_key_store";
+import { RatchetSessionOwnerError } from "./ratchet_session_owner";
 
 export type LaneSenderPin = "pinned" | "unpinned" | "unreadable";
 
@@ -189,6 +191,15 @@ export function pin_lane_key(recipient_email: string): Promise<void> {
   return write_pin(LANE_KEY_PIN_PREFIX, recipient_email);
 }
 
+function vault_still_belongs_to(owner: string | undefined): boolean {
+  const vault = get_vault_from_memory();
+
+  return (
+    vault?.identity_key === owner ||
+    (owner !== undefined && (vault?.previous_keys ?? []).includes(owner))
+  );
+}
+
 export async function claim_lane_nonce(
   sender_email: string,
   conversation_id: string,
@@ -205,6 +216,8 @@ export async function claim_lane_nonce(
   const owner = get_vault_from_memory()?.identity_key;
 
   try {
+    await restore_lane_replay();
+
     const slot = await open_contact(sender);
 
     if (!slot) return "unknown";
@@ -223,6 +236,10 @@ export async function claim_lane_nonce(
       );
 
       if (read === "unreadable") return "unknown";
+
+      if (!vault_still_belongs_to(owner)) {
+        throw new RatchetSessionOwnerError();
+      }
 
       const account = vault_lane_replay(sender);
       const claim = claim_lane_replay(
@@ -253,7 +270,9 @@ export async function claim_lane_nonce(
 
       return claim.freshness;
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof RatchetSessionOwnerError) throw error;
+
     return "unknown";
   }
 }
