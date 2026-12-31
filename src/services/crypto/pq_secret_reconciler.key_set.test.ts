@@ -200,6 +200,10 @@ describe("reconciler compares key id sets", () => {
 });
 
 describe("self-heal mints once per missing key", () => {
+  beforeEach(() => {
+    server_ids_mock.mockResolvedValue(new Set([1, 2, 5, 77, 78]));
+  });
+
   it("does not mint again for the same key after the cooldown", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-10-07T00:00:00Z"));
