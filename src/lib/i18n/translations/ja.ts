@@ -982,6 +982,9 @@ export const ja = {
     scheduled_email_cancelled: "予約メールをキャンセルしました",
     scheduled_cancel_draft_failed:
       "下書きを保存できなかったため、このメールは予約されたままです。もう一度お試しください。",
+    scheduled_discard_warning:
+      "このメールの下書きは保存できません。保存せずに取り消すと、本文は元に戻せません。",
+    scheduled_cancel_without_saving: "保存せずに取り消す",
     scheduled_cancel_failed:
       "この予約メールはキャンセルされませんでした。もう一度お試しください。",
     scheduled_cancel_partial:

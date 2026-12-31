@@ -99,7 +99,6 @@ export interface ScheduledEmail {
 export interface ScheduledEmailWithContent extends ScheduledEmail {
   content: ScheduledEmailContent;
   content_verified?: boolean;
-  server_keyed?: boolean;
 }
 
 export interface ScheduledEmailResponse
@@ -717,7 +716,6 @@ export async function get_scheduled_email(
         updated_at: response.data.updated_at,
         content: { ...content, scheduled_at: response.data.scheduled_at },
         content_verified,
-        server_keyed: Boolean(response.data.ephemeral_key),
       },
     };
   } catch (error) {

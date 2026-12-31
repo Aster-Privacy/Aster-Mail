@@ -973,6 +973,9 @@ export const ko = {
     scheduled_email_cancelled: "예약된 이메일이 취소되었습니다",
     scheduled_cancel_draft_failed:
       "임시보관함에 저장할 수 없어 이 이메일은 계속 예약되어 있습니다. 다시 시도하세요.",
+    scheduled_discard_warning:
+      "이 이메일의 임시보관본을 저장할 수 없습니다. 저장하지 않고 취소하면 내용을 복구할 수 없습니다.",
+    scheduled_cancel_without_saving: "저장하지 않고 취소",
     scheduled_cancel_failed:
       "이 예약 이메일이 취소되지 않았습니다. 다시 시도하세요.",
     scheduled_cancel_partial:

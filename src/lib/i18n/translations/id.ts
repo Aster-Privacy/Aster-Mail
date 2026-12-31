@@ -708,6 +708,9 @@ const common_id_additional = {
   scheduled_email_cancelled: "Pengiriman email terjadwal dibatalkan",
   scheduled_cancel_draft_failed:
     "Draf tidak dapat disimpan, jadi email ini masih terjadwal. Coba lagi.",
+  scheduled_discard_warning:
+    "Draf email ini tidak dapat disimpan. Jika Anda membatalkannya tanpa menyimpan, teksnya tidak dapat dipulihkan.",
+  scheduled_cancel_without_saving: "Batalkan tanpa menyimpan",
   scheduled_cancel_failed:
     "Pengiriman email terjadwal ini tidak dibatalkan. Coba lagi.",
   scheduled_cancel_partial:

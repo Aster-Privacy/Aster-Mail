@@ -69,15 +69,18 @@ vi.mock("@/hooks/use_mail_stats", () => ({
 }));
 
 const { cancel_scheduled_email } = await import("@/services/api/scheduled");
+const { set_scheduled_discard_handler } =
+  await import("./scheduled_discard_prompt");
+const { scheduled_to_draft } =
+  await import("@/components/scheduled/scheduled_to_draft");
 const { cancel_scheduled_keeping_draft } =
   await import("./scheduled_draft_copy");
 
-function loaded(server_keyed: boolean) {
+function loaded() {
   return {
     data: {
       id: "sched-1",
       content_verified: true,
-      server_keyed,
       content: {
         to_recipients: ["a@example.com"],
         cc_recipients: [],
@@ -102,7 +105,7 @@ beforeEach(() => {
   api_patch.mockResolvedValue({
     data: { id: "sched-1", status: "cancelled" },
   });
-  get_scheduled_email.mockResolvedValue(loaded(true));
+  get_scheduled_email.mockResolvedValue(loaded());
   create_draft.mockResolvedValue({ data: { id: "draft-1", version: 1 } });
   delete_draft.mockResolvedValue({ data: { success: true } });
 });
@@ -133,8 +136,8 @@ describe("cancel_scheduled_keeping_draft", () => {
     );
   });
 
-  it("stays scheduled when the only readable copy cannot be saved", async () => {
-    create_draft.mockResolvedValue({ error: "offline" });
+  it("never cancels readable mail by itself when the draft is not saved", async () => {
+    create_draft.mockResolvedValue({ error: "quota" });
 
     const result = await cancel_scheduled_keeping_draft("sched-1");
 
@@ -142,14 +145,73 @@ describe("cancel_scheduled_keeping_draft", () => {
     expect(api_patch).not.toHaveBeenCalled();
   });
 
-  it("cancels when the stored email stays readable without a draft", async () => {
-    get_scheduled_email.mockResolvedValue(loaded(false));
-    create_draft.mockResolvedValue({ error: "offline" });
+  it("asks before canceling without a draft", async () => {
+    create_draft.mockResolvedValue({ error: "quota" });
+    const declined = vi.fn(async () => false);
+    const remove = set_scheduled_discard_handler(declined);
 
+    await cancel_scheduled_keeping_draft("sched-1");
+
+    expect(declined).toHaveBeenCalledTimes(1);
+    expect(api_patch).not.toHaveBeenCalled();
+
+    remove();
+    const remove_accepted = set_scheduled_discard_handler(async () => true);
     const result = await cancel_scheduled_keeping_draft("sched-1");
 
     expect(result.data).toEqual({ success: true });
     expect(api_patch).toHaveBeenCalledTimes(1);
+    remove_accepted();
+  });
+
+  it.each([
+    ["unverified", { data: { ...loaded().data, content_verified: false } }],
+    ["unreadable", { data: null, unreadable: true }],
+  ])("warns before canceling %s mail", async (_name, response) => {
+    get_scheduled_email.mockResolvedValue(response);
+    const declined = vi.fn(async () => false);
+    const remove = set_scheduled_discard_handler(declined);
+
+    await cancel_scheduled_keeping_draft("sched-1");
+
+    expect(declined).toHaveBeenCalledTimes(1);
+    expect(create_draft).not.toHaveBeenCalled();
+    expect(api_patch).not.toHaveBeenCalled();
+    remove();
+  });
+
+  it("asks again after a lost response and keeps the draft", async () => {
+    api_patch
+      .mockResolvedValueOnce({ error: "timeout", code: "TIMEOUT" })
+      .mockResolvedValueOnce({ data: { id: "sched-1", status: "cancelled" } });
+
+    const result = await cancel_scheduled_keeping_draft("sched-1");
+
+    expect(result.data).toEqual({ success: true });
+    expect(api_patch).toHaveBeenCalledTimes(2);
+    expect(delete_draft).not.toHaveBeenCalled();
+  });
+
+  it("keeps the draft when the outcome is unknown", async () => {
+    api_patch.mockResolvedValue({ error: "server", code: "SERVER_ERROR" });
+
+    const result = await cancel_scheduled_keeping_draft("sched-1");
+
+    expect(result.error).toBeTruthy();
+    expect(delete_draft).not.toHaveBeenCalled();
+  });
+
+  it("keeps the draft when editing and the outcome is unknown", async () => {
+    api_patch.mockResolvedValue({ error: "offline", code: "NETWORK_ERROR" });
+
+    const result = await scheduled_to_draft(
+      loaded().data as never,
+      { identity_key: "identity" } as never,
+      "account-1",
+    );
+
+    expect("error" in result).toBe(true);
+    expect(delete_draft).not.toHaveBeenCalled();
   });
 
   it("stays scheduled when the email cannot be fetched", async () => {

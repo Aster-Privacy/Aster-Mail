@@ -28,6 +28,7 @@ import {
   type ScheduledEmailWithContent,
 } from "@/services/api/scheduled";
 import { create_draft, delete_draft } from "@/services/api/multi_drafts";
+import { confirm_scheduled_discard } from "@/services/scheduled_discard_prompt";
 import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { live_account_id } from "@/services/compose_owner";
 import { get_active_translations } from "@/lib/i18n/translations";
@@ -73,6 +74,25 @@ export function create_scheduled_draft(
   );
 }
 
+const DEFINITE_REFUSALS = new Set(["CONFLICT", "NOT_FOUND"]);
+
+export async function cancel_after_draft(
+  email_id: string,
+  draft_id: string | null,
+): Promise<ApiResponse<CancelScheduledResult>> {
+  let cancelled = await cancel_scheduled_email(email_id);
+
+  if (cancelled.error && !DEFINITE_REFUSALS.has(cancelled.code ?? "")) {
+    cancelled = await cancel_scheduled_email(email_id);
+  }
+
+  if (draft_id && DEFINITE_REFUSALS.has(cancelled.code ?? "")) {
+    await delete_draft(draft_id).catch(() => undefined);
+  }
+
+  return cancelled;
+}
+
 export async function cancel_scheduled_keeping_draft(
   email_id: string,
 ): Promise<ApiResponse<CancelScheduledResult>> {
@@ -99,15 +119,13 @@ export async function cancel_scheduled_keeping_draft(
     );
 
     draft_id = created?.data?.id ?? null;
-
-    if (!draft_id && email.server_keyed) return not_saved;
   }
 
-  const cancelled = await cancel_scheduled_email(email_id);
+  const has_text = Boolean(email) || Boolean(loaded.unreadable);
 
-  if (draft_id && (cancelled.error || !cancelled.data?.success)) {
-    await delete_draft(draft_id).catch(() => undefined);
+  if (has_text && !draft_id && !(await confirm_scheduled_discard())) {
+    return not_saved;
   }
 
-  return cancelled;
+  return cancel_after_draft(email_id, draft_id);
 }

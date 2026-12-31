@@ -948,6 +948,9 @@ export const pl = {
     scheduled_email_cancelled: "Zaplanowany e-mail anulowany",
     scheduled_cancel_draft_failed:
       "Nie udało się zapisać wersji roboczej, więc ten e-mail nadal jest zaplanowany. Spróbuj ponownie.",
+    scheduled_discard_warning:
+      "Nie można zapisać wersji roboczej tego e-maila. Jeśli anulujesz go bez zapisywania, nie odzyskasz jego treści.",
+    scheduled_cancel_without_saving: "Anuluj bez zapisywania",
     scheduled_cancel_failed:
       "Nie anulowano tej zaplanowanej wiadomości. Spróbuj ponownie.",
     scheduled_cancel_partial:

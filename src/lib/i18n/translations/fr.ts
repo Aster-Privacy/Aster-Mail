@@ -955,6 +955,9 @@ export const fr = {
     scheduled_email_cancelled: "E-mail programmé annulé",
     scheduled_cancel_draft_failed:
       "Impossible d’enregistrer un brouillon. Cet e-mail reste programmé. Réessayez.",
+    scheduled_discard_warning:
+      "Impossible d’enregistrer un brouillon de cet e-mail. Si vous l’annulez sans l’enregistrer, vous ne pourrez pas récupérer son texte.",
+    scheduled_cancel_without_saving: "Annuler sans enregistrer",
     scheduled_cancel_failed:
       "Cet e-mail programmé n'a pas été annulé. Réessayez.",
     scheduled_cancel_partial:

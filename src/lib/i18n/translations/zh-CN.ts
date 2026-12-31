@@ -832,6 +832,9 @@ export const zh_CN = {
     scheduled_email_cancelled: "定时邮件已取消",
     scheduled_cancel_draft_failed:
       "无法保存草稿，因此这封邮件仍处于定时发送状态。请重试。",
+    scheduled_discard_warning:
+      "无法保存此邮件的草稿。如果不保存就取消，将无法找回正文。",
+    scheduled_cancel_without_saving: "不保存并取消",
     scheduled_cancel_failed: "此定时邮件未取消。请重试。",
     scheduled_cancel_partial: "部分定时邮件未取消。请重试。",
     email_snoozed: "邮件已暂停提醒",

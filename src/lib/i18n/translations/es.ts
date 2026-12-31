@@ -954,6 +954,9 @@ export const es = {
     scheduled_email_cancelled: "Correo programado cancelado",
     scheduled_cancel_draft_failed:
       "No se pudo guardar un borrador, así que este correo sigue programado. Inténtalo de nuevo.",
+    scheduled_discard_warning:
+      "No se puede guardar un borrador de este correo. Si lo cancelas sin guardar, no podrás recuperar el texto.",
+    scheduled_cancel_without_saving: "Cancelar sin guardar",
     scheduled_cancel_failed:
       "No se canceló este correo programado. Inténtalo de nuevo.",
     scheduled_cancel_partial:

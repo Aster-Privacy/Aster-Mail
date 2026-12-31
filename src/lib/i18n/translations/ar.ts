@@ -914,6 +914,9 @@ export const ar = {
     scheduled_email_cancelled: "تم إلغاء البريد المجدول",
     scheduled_cancel_draft_failed:
       "تعذّر حفظ مسودة، لذا لا تزال هذه الرسالة مجدولة. حاول مرة أخرى.",
+    scheduled_discard_warning:
+      "تعذّر حفظ مسودة لهذه الرسالة. إذا ألغيتها دون حفظ، فلن تتمكن من استعادة نصها.",
+    scheduled_cancel_without_saving: "إلغاء دون حفظ",
     scheduled_cancel_failed:
       "لم يتم إلغاء هذه الرسالة المجدولة. حاول مرة أخرى.",
     scheduled_cancel_partial:

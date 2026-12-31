@@ -21,12 +21,9 @@
 import type { DraftClickData } from "@/components/email/inbox/inbox_types";
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 
+import { type ScheduledEmailWithContent } from "@/services/api/scheduled";
 import {
-  cancel_scheduled_email,
-  type ScheduledEmailWithContent,
-} from "@/services/api/scheduled";
-import { delete_draft } from "@/services/api/multi_drafts";
-import {
+  cancel_after_draft,
   create_scheduled_draft,
   draft_from_scheduled,
 } from "@/services/scheduled_draft_copy";
@@ -66,11 +63,9 @@ export async function scheduled_to_draft(
     return { error: created.error };
   }
 
-  const cancelled = await cancel_scheduled_email(email.id);
+  const cancelled = await cancel_after_draft(email.id, created.data.id);
 
   if (cancelled.error || !cancelled.data?.success) {
-    await delete_draft(created.data.id).catch(() => undefined);
-
     return { error: cancelled.error };
   }
 

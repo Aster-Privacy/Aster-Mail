@@ -832,6 +832,9 @@ export const zh_TW = {
     scheduled_email_cancelled: "定時郵件已取消",
     scheduled_cancel_draft_failed:
       "無法儲存草稿，因此這封郵件仍在排程中。請再試一次。",
+    scheduled_discard_warning:
+      "無法儲存此郵件的草稿。如果不儲存就取消，將無法找回內文。",
+    scheduled_cancel_without_saving: "不儲存並取消",
     scheduled_cancel_failed: "此定時郵件未取消。請重試。",
     scheduled_cancel_partial: "部分定時郵件未取消。請重試。",
     email_snoozed: "郵件已暫停提醒",

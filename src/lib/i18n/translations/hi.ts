@@ -927,6 +927,9 @@ export const hi = {
     scheduled_email_cancelled: "शेड्यूल किया गया ईमेल रद्द हो गया",
     scheduled_cancel_draft_failed:
       "ड्राफ़्ट सेव नहीं हो सका, इसलिए यह ईमेल अब भी शेड्यूल है। फिर से कोशिश करें।",
+    scheduled_discard_warning:
+      "इस ईमेल का ड्राफ़्ट सेव नहीं हो सकता। अगर आप इसे सेव किए बिना रद्द करते हैं, तो इसका टेक्स्ट वापस नहीं मिलेगा।",
+    scheduled_cancel_without_saving: "सेव किए बिना रद्द करें",
     scheduled_cancel_failed: "यह शेड्यूल किया गया ईमेल रद्द नहीं हुआ। फिर से कोशिश करें।",
     scheduled_cancel_partial: "कुछ शेड्यूल किए गए ईमेल रद्द नहीं हुए। फिर से कोशिश करें।",
     email_snoozed: "ईमेल स्नूज़ हो गया",

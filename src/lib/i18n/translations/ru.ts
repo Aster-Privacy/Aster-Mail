@@ -933,6 +933,9 @@ export const ru = {
     scheduled_email_cancelled: "Запланированное письмо отменено",
     scheduled_cancel_draft_failed:
       "Не удалось сохранить черновик, поэтому письмо по-прежнему запланировано. Повторите попытку.",
+    scheduled_discard_warning:
+      "Не удаётся сохранить черновик этого письма. Если отменить его без сохранения, текст восстановить не получится.",
+    scheduled_cancel_without_saving: "Отменить без сохранения",
     scheduled_cancel_failed:
       "Это запланированное письмо не отменено. Повторите попытку.",
     scheduled_cancel_partial:

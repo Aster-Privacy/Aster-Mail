@@ -834,6 +834,9 @@ export const pt_br = {
     scheduled_email_cancelled: "E-mail agendado cancelado",
     scheduled_cancel_draft_failed:
       "Não foi possível salvar um rascunho, então este e-mail continua agendado. Tente novamente.",
+    scheduled_discard_warning:
+      "Não é possível salvar um rascunho deste e-mail. Se você cancelar sem salvar, não poderá recuperar o texto.",
+    scheduled_cancel_without_saving: "Cancelar sem salvar",
     scheduled_cancel_failed:
       "Este e-mail agendado não foi cancelado. Tente novamente.",
     scheduled_cancel_partial:

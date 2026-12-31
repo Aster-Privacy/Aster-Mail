@@ -930,6 +930,9 @@ export const tr = {
     scheduled_email_cancelled: "Zamanlanmış e-posta iptal edildi",
     scheduled_cancel_draft_failed:
       "Taslak kaydedilemediği için bu e-posta hâlâ zamanlanmış durumda. Tekrar deneyin.",
+    scheduled_discard_warning:
+      "Bu e-postanın taslağı kaydedilemiyor. Kaydetmeden iptal ederseniz metni geri alamazsınız.",
+    scheduled_cancel_without_saving: "Kaydetmeden iptal et",
     scheduled_cancel_failed:
       "Bu zamanlanmış e-posta iptal edilmedi. Yeniden deneyin.",
     scheduled_cancel_partial:
