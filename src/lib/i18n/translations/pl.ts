@@ -8220,7 +8220,11 @@ export const pl = {
     storage_capacity_title: "Pojemność",
     storage_included_with_plan: "W ramach planu",
     storage_from_addons: "Z dodatków",
-    storage_family_allocation: "Przydział rodzinny",
+    storage_family_allocation: "Twój przydział rodzinny",
+    storage_member_allocation_title: "Przydział miejsca w rodzinie",
+    storage_manage_family: "Zarządzaj rodziną",
+    storage_unassigned: "{{size}} nieprzydzielone",
+    storage_family_plan_shared: "Twój plan obejmuje {{size}}, współdzielone z całą rodziną.",
     storage_total_capacity: "Łączna pojemność",
     storage_available: "Dostępne",
     storage_folders_title: "Largest folders",
@@ -15528,6 +15532,8 @@ export const pl = {
     settings_search_auto_update:
       "automatyczne aktualizacje, aktualizuj automatycznie",
     updates_release_notes: "informacje o wersji, lista zmian, co nowego",
+    storage_member_allocation_title:
+      "pamięć rodzinna, przydziel miejsce, miejsce dla członka",
     family_invite_member: "zaproś członka rodziny, dodaj członka, zaproś osobę",
     fam_org_tab_members:
       "zarządzaj członkami rodziny, członkowie rodziny, członkowie",

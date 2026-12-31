@@ -20,7 +20,7 @@
 //
 
 import type { InboxEmail } from "@/types/email";
-import type { ListReadFilter } from "@/hooks/email_list_types";
+import type { ListFilter } from "@/hooks/email_list_types";
 
 import { fill_pending_rows } from "./row_store";
 
@@ -102,10 +102,11 @@ export interface RetainedLeftRows {
 export function retain_left_filter_rows(
   previous: InboxEmail[],
   refreshed: InboxEmail[],
-  read_filter: ListReadFilter,
+  read_filter: ListFilter,
   only_ids?: Set<string>,
 ): RetainedLeftRows {
-  if (read_filter === "all") return { emails: refreshed, retained: 0 };
+  if (read_filter !== "read" && read_filter !== "unread")
+    return { emails: refreshed, retained: 0 };
   if (only_ids && only_ids.size === 0)
     return { emails: refreshed, retained: 0 };
 

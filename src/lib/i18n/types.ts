@@ -169,6 +169,7 @@ export interface SettingsKeywordsTranslations {
   updates_check_now: string;
   settings_search_auto_update: string;
   updates_release_notes: string;
+  storage_member_allocation_title: string;
   family_invite_member: string;
   fam_org_tab_members: string;
   fam_kids_tab: string;
@@ -5981,6 +5982,10 @@ export interface SettingsTranslations {
   storage_included_with_plan: string;
   storage_from_addons: string;
   storage_family_allocation: string;
+  storage_member_allocation_title: string;
+  storage_manage_family: string;
+  storage_unassigned: string;
+  storage_family_plan_shared: string;
   storage_total_capacity: string;
   storage_available: string;
   storage_folders_title: string;

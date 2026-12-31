@@ -309,6 +309,11 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.storage_format_description",
   },
   {
+    id: "storage_member_allocation_title",
+    label_key: "settings.storage_member_allocation_title",
+    section: "storage",
+  },
+  {
     id: "attach_public_key_title",
     label_key: "settings.attach_public_key_title",
     section: "encryption",

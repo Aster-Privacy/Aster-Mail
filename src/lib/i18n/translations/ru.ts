@@ -8071,7 +8071,11 @@ export const ru = {
     storage_capacity_title: "Объем",
     storage_included_with_plan: "Включено в тариф",
     storage_from_addons: "От дополнений",
-    storage_family_allocation: "Семейная квота",
+    storage_family_allocation: "Ваша доля в семье",
+    storage_member_allocation_title: "Распределение хранилища семьи",
+    storage_manage_family: "Управление семьей",
+    storage_unassigned: "Не распределено: {{size}}",
+    storage_family_plan_shared: "Ваш тариф включает {{size}} на всю семью.",
     storage_total_capacity: "Общий объем",
     storage_available: "Доступно",
     storage_folders_title: "Largest folders",
@@ -15490,6 +15494,8 @@ export const ru = {
     settings_search_auto_update:
       "автоматические обновления, автообновление, обновлять автоматически",
     updates_release_notes: "примечания к выпуску, список изменений, что нового",
+    storage_member_allocation_title:
+      "семейное хранилище, распределить место, место для участника",
     family_invite_member:
       "пригласить члена семьи, добавить участника, пригласить участника",
     fam_org_tab_members: "управление членами семьи, члены семьи, участники",

@@ -59,8 +59,8 @@ export function MemberRow({
   is_owner_view: boolean;
   compliance?: MemberComplianceInfo;
   pool_remaining_bytes?: number;
-  on_remove: (m: FamilyMemberInfo) => void;
-  on_transfer: (m: FamilyMemberInfo) => void;
+  on_remove?: (m: FamilyMemberInfo) => void;
+  on_transfer?: (m: FamilyMemberInfo) => void;
   on_reload: () => Promise<void>;
 }) {
   const { t } = use_i18n();
@@ -239,7 +239,7 @@ export function MemberRow({
           >
             <PencilIcon className="h-[18px] w-[18px]" />
           </button>
-          {member.role !== "owner" && (
+          {member.role !== "owner" && on_remove && on_transfer && (
             <>
               <button
                 aria-label={t("settings.family_transfer_admin")}

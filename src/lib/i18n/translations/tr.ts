@@ -7842,7 +7842,11 @@ export const tr = {
     storage_capacity_title: "Kapasite",
     storage_included_with_plan: "Planınıza dahil",
     storage_from_addons: "Eklentilerden",
-    storage_family_allocation: "Aile tahsisi",
+    storage_family_allocation: "Aile payınız",
+    storage_member_allocation_title: "Aile depolama dağılımı",
+    storage_manage_family: "Aileyi yönet",
+    storage_unassigned: "{{size}} atanmadı",
+    storage_family_plan_shared: "Planınız, tüm ailenizle paylaşılan {{size}} içerir.",
     storage_total_capacity: "Toplam kapasite",
     storage_available: "Kullanılabilir",
     storage_folders_title: "Largest folders",
@@ -15076,6 +15080,8 @@ export const tr = {
     settings_search_auto_update:
       "otomatik güncelleme, otomatik güncellemeler, kendiliğinden güncelle",
     updates_release_notes: "sürüm notları, değişiklik günlüğü, yenilikler",
+    storage_member_allocation_title:
+      "aile depolama alanı, depolama ayır, üye depolama alanı",
     family_invite_member: "üye davet et, aile üyesi davet et, üye ekle",
     fam_org_tab_members: "üyeler, aile üyeleri, aile üyelerini yönet",
     fam_kids_tab: "çocuklar, çocuk hesapları, çocuk hesabı",

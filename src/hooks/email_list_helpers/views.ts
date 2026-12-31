@@ -117,7 +117,7 @@ export function build_list_page_params(
   view_params: ListMailItemsParams,
   page: ListPageShape,
 ): ListMailItemsParams {
-  const { limit, cursor, offset, is_read } = page;
+  const { limit, cursor, offset, is_read, has_attachments } = page;
   const should_group =
     page.conversation_grouping && view !== "scheduled" && view !== "snoozed";
   const order = page.sort_order === "oldest_first" ? "asc" : "desc";
@@ -134,6 +134,7 @@ export function build_list_page_params(
       ? { skip_total: true }
       : {}),
     ...(is_read !== undefined ? { is_read } : {}),
+    ...(has_attachments ? { has_attachments: true } : {}),
   };
 }
 
@@ -144,6 +145,7 @@ export interface ListPageShape {
   conversation_grouping: boolean;
   sort_order: "newest_first" | "oldest_first";
   is_read?: boolean;
+  has_attachments?: boolean;
 }
 
 export const ALIAS_RESOLVE_TIMEOUT_MS = 10_000;

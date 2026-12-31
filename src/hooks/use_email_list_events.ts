@@ -20,10 +20,7 @@
 //
 import { report_refresh } from "@/services/inbox_refresh";
 import type { EmailListState, InboxEmail } from "@/types/email";
-import type {
-  FetchPageOptions,
-  ListReadFilter,
-} from "@/hooks/email_list_types";
+import type { FetchPageOptions, ListFilter } from "@/hooks/email_list_types";
 
 import { useEffect, type MutableRefObject } from "react";
 
@@ -77,7 +74,7 @@ interface UseEmailListEventsParams {
     | null
   >;
   silent_fetch_ref: MutableRefObject<(() => Promise<void>) | null>;
-  read_filter_ref?: MutableRefObject<ListReadFilter>;
+  read_filter_ref?: MutableRefObject<ListFilter>;
   last_fetch_ref: MutableRefObject<{
     view: string;
     page: number;
@@ -454,7 +451,7 @@ export function use_email_list_events({
 
         const read_filter = read_filter_ref?.current ?? "all";
         const entered_read_filter =
-          read_filter !== "all" &&
+          (read_filter === "read" || read_filter === "unread") &&
           detail.is_read === (read_filter === "read") &&
           !prev.emails.some((e) => e.id === detail.id);
 
