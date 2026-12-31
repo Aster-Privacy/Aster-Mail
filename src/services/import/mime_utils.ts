@@ -259,9 +259,9 @@ export function extract_email_address(value: string): string {
 }
 
 export function extract_boundary(content_type: string): string | null {
-  const quoted = content_type.match(/boundary=["']([^"']+)["']/i);
+  const quoted = content_type.match(/boundary=(?:"([^"]+)"|'([^']+)')/i);
 
-  if (quoted) return bounded_mime_boundary(quoted[1]);
+  if (quoted) return bounded_mime_boundary(quoted[1] ?? quoted[2]);
 
   const unquoted = content_type.match(/boundary=([^;\s]+)/i);
 
@@ -704,8 +704,20 @@ function first_bodies(bodies: MessageBody[]): MessageBody {
   };
 }
 
+const MAX_JOINED_BODIES = 1000;
+
+function without_blank(value: string | null): string | null {
+  return value?.trim() ? value : null;
+}
+
 function join_bodies(bodies: MessageBody[]): MessageBody {
-  const filled = bodies.filter(({ html, text }) => (html || text)?.trim());
+  const filled = bodies
+    .map(({ html, text }) => ({
+      html: without_blank(html),
+      text: without_blank(text),
+    }))
+    .filter(({ html, text }) => html || text)
+    .slice(0, MAX_JOINED_BODIES);
 
   if (filled.length < 2) {
     return filled[0] ?? bodies[0] ?? { html: null, text: null };
@@ -749,6 +761,14 @@ export function parse_multipart(
   const is_alternative = /^\s*multipart\/alternative\b/i.test(container_type);
   const is_related = /^\s*multipart\/related\b/i.test(container_type);
   let part_count = 0;
+  let has_html = false;
+  let has_text = false;
+
+  const add_body = (added: MessageBody) => {
+    bodies.push(added);
+    has_html ||= !!added.html;
+    has_text ||= !!added.text;
+  };
 
   for (const part of split_multipart_body(body, boundary)) {
     if (part.trim() === "") continue;
@@ -772,8 +792,8 @@ export function parse_multipart(
 
     const is_named_body =
       may_be_body &&
-      ((mime_type === "text/html" && !bodies.some(({ html }) => html)) ||
-        (mime_type === "text/plain" && !bodies.some(({ text }) => text)));
+      ((mime_type === "text/html" && !has_html) ||
+        (mime_type === "text/plain" && !has_text));
 
     if (!is_body_part(disposition) || (has_name && !is_named_body)) {
       attachments.push(
@@ -800,16 +820,16 @@ export function parse_multipart(
           may_be_body,
         );
 
-        bodies.push(nested);
+        add_body(nested);
         attachments.push(...nested.attachments);
       }
     } else if (mime_type === "text/html") {
-      bodies.push({
+      add_body({
         html: decode_body(part_body, encoding, extract_charset(content_type)),
         text: null,
       });
     } else if (mime_type === "text/plain") {
-      bodies.push({
+      add_body({
         html: null,
         text: decode_text_part(part_body, encoding, content_type),
       });

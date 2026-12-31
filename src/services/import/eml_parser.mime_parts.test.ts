@@ -283,6 +283,50 @@ describe("attachment bytes", () => {
     expect(email.text_body).toBe("Café");
   });
 
+  it("reads a boundary that contains an apostrophe", () => {
+    const email = parse(`multipart/mixed; boundary="a'b"`, [
+      "--a'b",
+      ...FIRST_TEXT,
+      "--a'b",
+      ...PDF,
+      "--a'b--",
+    ]);
+
+    expect(email.text_body).toBe("Before.");
+    expect(email.attachments).toHaveLength(1);
+  });
+
+  it("keeps the text when its styled copy is blank", () => {
+    const email = parse('multipart/mixed; boundary="outer"', [
+      "--outer",
+      'Content-Type: multipart/alternative; boundary="inner"',
+      "",
+      "--inner",
+      ...FIRST_TEXT,
+      "--inner",
+      "Content-Type: text/html; charset=utf-8",
+      "",
+      "  ",
+      "--inner--",
+      "--outer",
+      ...LAST_TEXT,
+      "--outer--",
+    ]);
+
+    expect(email.text_body).toContain("Before.");
+    expect(email.text_body).toContain("After.");
+  });
+
+  it("reads thousands of blank parts quickly", () => {
+    const blank = ["--many", "Content-Type: text/html; name=a.html", "", " "];
+    const lines = Array.from({ length: 20_000 }, () => blank).flat();
+    const started = performance.now();
+
+    parse('multipart/alternative; boundary="many"', [...lines, "--many--"]);
+
+    expect(performance.now() - started).toBeLessThan(5_000);
+  });
+
   it("keeps the last line break of an unencoded file", () => {
     const email = parse_parts("mixed", FIRST_TEXT, [
       "Content-Type: text/csv; name=data.csv",
