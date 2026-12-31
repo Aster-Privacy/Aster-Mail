@@ -129,6 +129,36 @@ describe("merge_contact_forms", () => {
     expect(merged.date_entries).toEqual([wedding, graduation]);
   });
 
+  it("keeps custom labels that share one handle", () => {
+    const shared = { value: "sam", type: "other" as const };
+    const forum = { ...shared, label: "Forum" };
+    const game = { ...shared, label: "Game" };
+    const club = { ...shared, label: "Club" };
+    const work = { ...shared, label: "Work" };
+    const coach = { value: "Alex", type: "other", label: "Coach" };
+    const tutor = { value: "Alex", type: "other", label: "Tutor" };
+    const mother = { value: "Kim", type: "parent", relation: "mother" };
+    const sister = { value: "Kim", type: "sibling", relation: "sister" };
+    const merged = merge_contact_forms(
+      { ...form, emails: [], social_networks: [forum, game] },
+      {
+        ...form,
+        emails: [],
+        social_networks: [forum, game, club],
+        related_people: [coach, mother],
+      },
+      {
+        ...form,
+        emails: [],
+        social_networks: [forum, game, work],
+        related_people: [tutor, sister],
+      },
+    );
+
+    expect(merged.social_networks).toEqual([forum, game, club, work]);
+    expect(merged.related_people).toEqual([coach, mother, tutor, sister]);
+  });
+
   it("keeps your replacement for the primary email first", () => {
     const merged = merge_contact_forms(
       { ...form, emails: ["old@x.org", "b@x.org"] },

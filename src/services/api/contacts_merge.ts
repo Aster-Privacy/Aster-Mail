@@ -28,6 +28,10 @@ import {
   CONTACT_REVISION_LIMIT,
   contact_revision_snapshot,
 } from "@/lib/contact_history";
+import {
+  decode_relation,
+  relation_dedupe_key,
+} from "@/utils/contact_relations";
 import { sync_legacy_fields } from "@/components/common/hooks/contacts_state_helpers";
 import {
   DEFAULT_BANNER,
@@ -53,8 +57,6 @@ const COUPLED_UNITS = [
 ];
 
 const ENTRY_UNITS = ["email_entries", "phone_entries", "address_entries"];
-
-const TYPED_LISTS = ["social_networks", "instant_messengers", "date_entries"];
 
 function canonical(value: unknown): unknown {
   if (value === "" || value === false || value === null) return undefined;
@@ -126,9 +128,28 @@ function item_key(item: unknown): string {
 
 function typed_item_key(item: unknown): string {
   const type = is_record(item) ? String(item.type ?? "") : "";
+  const label =
+    is_record(item) && type === "other"
+      ? String(item.label ?? "")
+          .trim()
+          .toLowerCase()
+      : "";
 
-  return `${type}\u0000${item_key(item)}`;
+  return `${type}\u0000${label}\u0000${item_key(item)}`;
 }
+
+function relation_key(item: unknown): string {
+  const decoded = decode_relation(item);
+
+  return decoded ? relation_dedupe_key(decoded) : item_key(item);
+}
+
+const LIST_KEYS: Record<string, (item: unknown) => string> = {
+  social_networks: typed_item_key,
+  instant_messengers: typed_item_key,
+  date_entries: typed_item_key,
+  related_people: relation_key,
+};
 
 function phone_key(item: unknown): string {
   return item_key(item).replace(/[\s().-]/g, "");
@@ -216,7 +237,7 @@ function merge_record(
       mine[key],
       theirs[key],
       state,
-      TYPED_LISTS.includes(key) ? typed_item_key : item_key,
+      LIST_KEYS[key] ?? item_key,
     );
 
     if (value !== undefined) merged[key] = value;
