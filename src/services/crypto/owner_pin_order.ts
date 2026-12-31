@@ -75,6 +75,19 @@ async function is_owner_verified_by_hand(
   );
 }
 
+export async function is_user_confirmed_owner_pin(
+  slot: ContactSlot,
+): Promise<boolean> {
+  const owner = await load_owner_pin(slot).catch(() => null);
+
+  if (owner?.state !== "found" || owner.conflict) return false;
+
+  return (
+    owner.value.confirmed === true ||
+    is_owner_verified_by_hand(slot, owner.value.fingerprint)
+  );
+}
+
 export async function is_identity_pin_absent(
   slot: ContactSlot,
 ): Promise<boolean> {

@@ -83,6 +83,7 @@ import {
 import {
   contradicts_identity_pin,
   is_identity_pin_absent,
+  is_user_confirmed_owner_pin,
   known_owner_pin_status,
   is_late_owner_pin,
   settle_owner_pin_order_in_lock,
@@ -470,7 +471,7 @@ async function pin_identity_in_lock(
     const refusal = await unpinned_history_refusal(
       await read_sender_history(slot),
       fingerprint,
-      verified || endorsed,
+      endorsed || (verified && (await is_user_confirmed_owner_pin(slot))),
       endorsers,
     );
 

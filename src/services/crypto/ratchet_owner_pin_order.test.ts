@@ -144,6 +144,7 @@ import {
   IDENTITY_PIN_PREFIX,
   OWNER_KEY_PIN_PREFIX,
   SAFETY_NUMBER_VERIFIED_PREFIX,
+  SENDER_HISTORY_PREFIX,
   canonical_storage_name,
   reset_storage_name_state,
 } from "@/services/crypto/storage_key_names";
@@ -318,6 +319,73 @@ describe("contact whose identity was saved before any owner key", () => {
     expect(
       await is_owner_pin_satisfied(CONTACT, later_keys.identity_public),
     ).toBe(false);
+  });
+});
+
+describe("contact known only from received mail", () => {
+  beforeEach(async () => {
+    await write_contact_entry(
+      SENDER_HISTORY_PREFIX,
+      (await open_pin_contact(CONTACT))!,
+      [first_keys.identity_public],
+    );
+  });
+
+  it("refuses a different identity after mail signed by its owner key", async () => {
+    await settle_mail_signed_by(later_owner);
+    await publish(later_owner, later_keys);
+
+    await expect_refused("one");
+    expect(await lookup_identity_pin_record(CONTACT)).toBeNull();
+  });
+
+  it("refuses a different identity after the safety number view saved the owner key", async () => {
+    await check_owner_key_pin(CONTACT, later_owner.publicKey);
+    await publish(later_owner, later_keys);
+
+    await expect_refused("one");
+  });
+
+  it("sends to the received identity and follows the owner key later", async () => {
+    expect(await settle_mail_signed_by(first_owner)).toBe("verified");
+    await publish(first_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+
+    await publish(first_owner, later_keys);
+    expect(await send("two")).not.toBeNull();
+  });
+
+  it("follows an owner key the user confirmed", async () => {
+    await replace_owner_key_pin(CONTACT, later_owner.publicKey);
+    await publish(later_owner, later_keys);
+
+    expect(await send("one")).not.toBeNull();
+  });
+
+  it("follows an owner key the user compared by hand", async () => {
+    await settle_mail_signed_by(later_owner);
+    await write_contact_entry(
+      SAFETY_NUMBER_VERIFIED_PREFIX,
+      (await open_pin_contact(CONTACT))!,
+      {
+        contact_fingerprint: await owner_key_fingerprint(later_owner.publicKey),
+      },
+    );
+    await publish(later_owner, later_keys);
+
+    expect(await send("one")).not.toBeNull();
+  });
+
+  it("sends after the changed identity is accepted", async () => {
+    await settle_mail_signed_by(later_owner);
+    await publish(later_owner, later_keys);
+    await expect_refused("one");
+    await trust_recipient_identity(
+      CONTACT,
+      (await describe_recipient_identity_change(CONTACT)).keys,
+    );
+
+    expect(await send("one")).not.toBeNull();
   });
 });
 
