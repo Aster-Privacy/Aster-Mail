@@ -99,6 +99,46 @@ describe("merge_contact_forms", () => {
     expect(merged.emails).toEqual(["b@x.org", "mine@x.org", "theirs@x.org"]);
   });
 
+  it("keeps entries that share a value but differ in type", () => {
+    const twitter = { value: "sam", type: "twitter" as const };
+    const github = { value: "sam", type: "github" as const };
+    const signal = { value: "sam", type: "signal" as const };
+    const matrix = { value: "sam", type: "matrix" as const };
+    const wedding = { value: "2020-01-01", type: "wedding" as const };
+    const graduation = { value: "2020-01-01", type: "graduation" as const };
+    const merged = merge_contact_forms(
+      { ...form, emails: [] },
+      {
+        ...form,
+        emails: [],
+        social_networks: [twitter],
+        instant_messengers: [signal],
+        date_entries: [wedding],
+      },
+      {
+        ...form,
+        emails: [],
+        social_networks: [github],
+        instant_messengers: [matrix],
+        date_entries: [graduation],
+      },
+    );
+
+    expect(merged.social_networks).toEqual([twitter, github]);
+    expect(merged.instant_messengers).toEqual([signal, matrix]);
+    expect(merged.date_entries).toEqual([wedding, graduation]);
+  });
+
+  it("keeps your replacement for the primary email first", () => {
+    const merged = merge_contact_forms(
+      { ...form, emails: ["old@x.org", "b@x.org"] },
+      { ...form, emails: ["mine@x.org", "b@x.org"] },
+      { ...form, emails: ["old@x.org", "b@x.org", "theirs@x.org"] },
+    );
+
+    expect(merged.emails).toEqual(["mine@x.org", "b@x.org", "theirs@x.org"]);
+  });
+
   it("keeps the other version in history when both changed a value", () => {
     const merged = merge_contact_forms(
       { ...form, emails: [], notes: "old" },

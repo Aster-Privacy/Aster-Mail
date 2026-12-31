@@ -54,6 +54,8 @@ const COUPLED_UNITS = [
 
 const ENTRY_UNITS = ["email_entries", "phone_entries", "address_entries"];
 
+const TYPED_LISTS = ["social_networks", "instant_messengers", "date_entries"];
+
 function canonical(value: unknown): unknown {
   if (value === "" || value === false || value === null) return undefined;
 
@@ -122,6 +124,12 @@ function item_key(item: unknown): string {
   return signature(rest).toLowerCase();
 }
 
+function typed_item_key(item: unknown): string {
+  const type = is_record(item) ? String(item.type ?? "") : "";
+
+  return `${type}\u0000${item_key(item)}`;
+}
+
 function phone_key(item: unknown): string {
   return item_key(item).replace(/[\s().-]/g, "");
 }
@@ -165,6 +173,7 @@ function merge_value(
   mine: unknown,
   theirs: unknown,
   state: MergeState,
+  key_of: (item: unknown) => string = item_key,
 ): unknown {
   if (signature(mine) === signature(base)) return theirs;
   if (
@@ -179,7 +188,7 @@ function merge_value(
       Array.isArray(base) ? base : [],
       mine,
       theirs,
-      item_key,
+      key_of,
       state,
     );
   }
@@ -202,7 +211,13 @@ function merge_record(
   const merged: Fields = {};
 
   for (const key of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
-    const value = merge_value(base[key], mine[key], theirs[key], state);
+    const value = merge_value(
+      base[key],
+      mine[key],
+      theirs[key],
+      state,
+      TYPED_LISTS.includes(key) ? typed_item_key : item_key,
+    );
 
     if (value !== undefined) merged[key] = value;
   }
