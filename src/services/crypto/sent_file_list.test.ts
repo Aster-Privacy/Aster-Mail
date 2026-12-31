@@ -136,7 +136,22 @@ describe("the label on files of a sent message", () => {
     expect(label_of([0])).toBe("end_to_end");
   });
 
-  it("goes away when another stored file takes the place of a sent one", async () => {
+  it("forgets opened file keys when the vault is cleared", async () => {
+    vi.resetModules();
+    const list = await import("./sent_file_list");
+    const { clear_vault_from_memory } = await import("./memory_key_store");
+
+    list.note_row_file_key(MAIL_ITEM_ID, 0, "opened_key");
+    clear_vault_from_memory();
+    list.record_sent_file_list(MAIL_ITEM_ID, {
+      sent_encryption: { outside: 0, outside_pgp: 0, internal_readable: 0 },
+      attachment_manifest: [{ seq: 0, key: "opened_key" }],
+    });
+
+    expect(list.are_rows_on_sent_file_list(MAIL_ITEM_ID, [0])).toBe(false);
+  });
+
+  it("shows no label when a file is not on the list", async () => {
     await send_and_open([make_file("photo.png")]);
     const [other] = await encrypt_attachments_for_send(
       [make_file("photo.png")],

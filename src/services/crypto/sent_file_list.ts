@@ -104,6 +104,7 @@ export function note_row_file_key(
 ): void {
   const keys = row_keys.get(mail_item_id) ?? new Map<number, string>();
 
+  arm_vault_listener();
   keys.set(seq, key);
   remember(row_keys, mail_item_id, keys);
 }
