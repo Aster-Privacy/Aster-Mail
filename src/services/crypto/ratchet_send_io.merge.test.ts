@@ -24,9 +24,15 @@ vi.mock("./ratchet_conversation", () => ({
   get_sync_encryption_key: vi.fn(),
 }));
 
-vi.mock("./ratchet_sync", () => ({
-  confirm_server_state_for_send: vi.fn(),
-}));
+vi.mock("./ratchet_sync", async () => {
+  const { RatchetLookupUnavailableError } =
+    await import("./ratchet_lookup_outcome");
+
+  return {
+    confirm_server_state_for_send: vi.fn(),
+    RatchetStateUnconfirmedError: class extends RatchetLookupUnavailableError {},
+  };
+});
 
 vi.mock("./ratchet_state_store", () => ({
   load_archived_ratchet_states: vi.fn(async () => []),
@@ -78,5 +84,23 @@ describe("adopt_server_state_before_send", () => {
     await expect(
       adopt_server_state_before_send("conv", fake_ratchet),
     ).resolves.toBeUndefined();
+  });
+
+  it("fails the send when the synced copy cannot be merged", async () => {
+    vi.mocked(confirm_server_state_for_send).mockResolvedValue({
+      state: { conversation_id: "conv" },
+      versioned: true,
+    } as unknown as Awaited<ReturnType<typeof confirm_server_state_for_send>>);
+    const ratchet = {
+      serialize: vi.fn(async () => {
+        throw new Error("state cannot be read");
+      }),
+      adopt_state: vi.fn(),
+    } as unknown as DoubleRatchet;
+
+    await expect(
+      adopt_server_state_before_send("conv", ratchet),
+    ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+    expect(ratchet.adopt_state).not.toHaveBeenCalled();
   });
 });
