@@ -40,6 +40,7 @@ import {
   settle_own_bundle,
   type BundleVerification,
 } from "./ratchet_own_bundle";
+import { send_would_refuse_pin } from "./ratchet_send_pin_check";
 import {
   is_signed_ratchet_keys_required,
   is_strict_recipient_bundle_enforced,
@@ -1079,46 +1080,6 @@ async function session_post_quantum_status(
     : uncovered_status(identity.pq_kem_public_key);
 }
 
-async function send_would_refuse_pin(
-  peer: string,
-  resolved: ResolvedDirectoryEntry<PrekeyBundle>,
-  verification: BundleVerification,
-  covers_pq: boolean,
-): Promise<boolean> {
-  const bundle = resolved.entry;
-
-  if (
-    is_bundle_verification_rejected(verification) ||
-    bundle_is_downgraded(bundle)
-  ) {
-    return false;
-  }
-
-  const advertises_pq = Boolean(bundle.pq_kem_public_key);
-  const signs_pq = bundle_has_signed_pq_identity(bundle, covers_pq);
-  const floor = await read_peer_downgrade_floor(peer);
-
-  if (floor === "unreadable") return false;
-  if (!signs_pq && floor.pq_signed_seen) return false;
-  if (!advertises_pq && floor.pq_seen) return false;
-
-  const status = await check_and_pin_identity(
-    peer,
-    bundle.kem_identity_key,
-    covers_pq && verification.owner_pin === "ok",
-    advertises_pq,
-    resolved.scoped,
-    remembered_x3dh_from_bundle(bundle, covers_pq),
-    signs_pq,
-    verification.signed_at ?? null,
-    resolved.trust === "endorsed",
-    bundle,
-    false,
-  );
-
-  return status === "drift";
-}
-
 export async function recipient_post_quantum_status(
   sender_email: string,
   recipient_email: string,
@@ -1187,6 +1148,7 @@ export async function recipient_post_quantum_status(
 
   if (
     peer !== sender_email.toLowerCase() &&
+    !is_bundle_verification_rejected(verification) &&
     (await send_would_refuse_pin(peer, resolved, verification, covers_pq))
   ) {
     if (flag_untrusted) await flag_recipient_untrusted(peer);
