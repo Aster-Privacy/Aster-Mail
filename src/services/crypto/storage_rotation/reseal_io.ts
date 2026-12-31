@@ -150,6 +150,7 @@ export async function request_with_backoff<T>(
     if (!is_transient(response)) return response;
     if (ctx.is_cancelled()) return response;
     await ctx.sleep(backoff_delay(response, attempt - 1));
+    if (ctx.is_cancelled()) throw new ResealInterrupted("cancelled");
     response = await send();
   }
 
