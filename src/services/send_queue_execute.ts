@@ -820,6 +820,11 @@ export async function execute_external_send(
     },
   };
 
+  const sent_copy_plan =
+    client_copies && smtp_attachments.length > 0
+      ? await plan_sealed_attachments(smtp_attachments)
+      : null;
+
   const envelope_data = await create_sent_envelope(
     internal_email,
     sender_email,
@@ -831,6 +836,7 @@ export async function execute_external_send(
           internal_copy_is_encrypted: true,
         })
       : undefined,
+    sent_copy_plan?.manifest,
   );
 
   let external_attachments;
@@ -906,8 +912,10 @@ export async function execute_external_send(
 
   const sent_copy_files =
     smtp_attachments.length > 0
-      ? await prepare_sent_copy(smtp_attachments)
+      ? await prepare_sent_copy(smtp_attachments, sent_copy_plan?.session_keys)
       : null;
+
+  if (sent_copy_plan) wipe_sealed_attachment_plan(sent_copy_plan);
 
   assert_send_owner(email);
   assert_expiry_not_passed(email);

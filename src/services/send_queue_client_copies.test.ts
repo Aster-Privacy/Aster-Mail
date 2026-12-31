@@ -26,6 +26,21 @@ const h = vi.hoisted(() => ({
   build_copies: vi.fn(),
   seal_attachments: vi.fn(),
   signed_payload: vi.fn(),
+  send_external: vi.fn(),
+  prepared_keys: [] as string[],
+}));
+
+vi.mock("./sent_copy_uploads", () => ({
+  prepare_sent_copy: vi.fn(
+    async (_files: unknown, session_keys?: Uint8Array[]) => {
+      for (const key of session_keys ?? []) {
+        h.prepared_keys.push(btoa(String.fromCharCode(...key)));
+      }
+
+      return [];
+    },
+  ),
+  save_sent_copy: vi.fn(async () => {}),
 }));
 
 vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
@@ -86,7 +101,7 @@ vi.mock("./client_pgp_copies", () => ({
 
 vi.mock("./api/send", () => ({
   send_simple_email: h.send_simple,
-  send_external_email: vi.fn(),
+  send_external_email: h.send_external,
 }));
 
 vi.mock("./api/mail", () => ({
@@ -98,7 +113,7 @@ vi.mock("./undo_send_manager", () => ({
 }));
 
 import { queue_email_to_server, send_email_with_undo } from "./send_queue";
-import { execute_send } from "./send_queue_execute";
+import { execute_external_send, execute_send } from "./send_queue_execute";
 import { create_sent_envelope } from "./send_queue_envelope";
 import { encrypt_with_private_bcc } from "./send_private_bcc";
 import { create_sent_envelope as create_queued_sent_envelope } from "./send_queue_encryption";
@@ -913,6 +928,26 @@ describe("the stored copy of a message with files", () => {
     expect(vi.mocked(create_queued_sent_envelope).mock.calls[0]![3]).toEqual(
       listed,
     );
+  });
+
+  it("names the files of a direct outside send with the stored keys", async () => {
+    h.build_copies.mockResolvedValue({ "pal@example.com": "armored" });
+    h.send_external.mockResolvedValue({
+      data: { success: true, mail_item_id: "m1" },
+    });
+    h.prepared_keys.length = 0;
+
+    await execute_external_send({
+      to: ["pal@example.com"],
+      subject: "Hello",
+      body: "Body",
+      attachments: [file],
+    });
+
+    const manifest = vi.mocked(create_sent_envelope).mock.calls[0]![3];
+
+    expect(manifest).toEqual(listed);
+    expect(h.prepared_keys).toEqual(manifest!.map((entry) => entry.key));
   });
 
   it("names the files of a direct send", async () => {
