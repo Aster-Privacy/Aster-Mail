@@ -25,6 +25,7 @@ import {
   check_owner_key_pin,
   flag_recipient_untrusted,
   lookup_identity_pin_record,
+  lookup_owner_key_pin,
 } from "./ratchet_identity_pin";
 import type { BundleVerification } from "./ratchet_own_bundle";
 import {
@@ -46,6 +47,16 @@ export async function session_contradicts_pin(
   return (
     pinned.conflict === true ||
     pinned.fingerprint !== (await compute_hash(base64_to_array(identity_key)))
+  );
+}
+
+export async function is_owner_key_unconfirmed(
+  pin_id: string,
+): Promise<boolean> {
+  const pin = await lookup_owner_key_pin(pin_id);
+
+  return (
+    pin === null || pin === "unreadable" || pin.conflict || pin.late === true
   );
 }
 

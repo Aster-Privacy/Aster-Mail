@@ -72,6 +72,7 @@ import {
 import {
   LaneKeyRecordRefusedError,
   PublishedEntryMissingError,
+  is_post_quantum_owner_pending_recipient_data,
 } from "./crypto/ratchet_types";
 import { HandshakeFloorRefusedError } from "./crypto/handshake_version_memory";
 import { CrossTabLockTimeoutError } from "./crypto/ratchet_cross_tab_lock";
@@ -808,7 +809,8 @@ export async function encrypt_for_recipients(
         .filter(
           ([recipient, data]) =>
             recipient !== own_address &&
-            !is_authenticated_post_quantum_recipient_data(data),
+            !is_authenticated_post_quantum_recipient_data(data) &&
+            !is_post_quantum_owner_pending_recipient_data(data),
         )
         .map(([recipient]) => recipient);
       const refused = await find_consent_mismatches(

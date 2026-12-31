@@ -33,6 +33,7 @@ const h = vi.hoisted(() => ({
   shown_identity: "kem-shown" as string | null,
   session_identity: "kem-shown",
   prompts: 0,
+  owner_pending: false,
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -109,7 +110,15 @@ vi.mock("./crypto/ratchet_manager", async () => {
     encrypt_for_ratchet_recipient: async (
       _sender: string,
       recipient: string,
-    ) => ({ recipient }),
+    ) => {
+      const data = { recipient };
+
+      if (h.owner_pending) {
+        types.mark_post_quantum_owner_pending(data as never);
+      }
+
+      return data;
+    },
     is_post_quantum_recipient_data: () => false,
     is_authenticated_post_quantum_recipient_data: () => false,
     recipient_post_quantum_status: async (
@@ -176,11 +185,21 @@ describe("consent to send without post-quantum protection", () => {
     h.shown_identity = "kem-shown";
     h.session_identity = "kem-shown";
     h.prompts = 0;
+    h.owner_pending = false;
     set_post_quantum_prompt_handler(async () => {
       h.prompts += 1;
 
       return true;
     });
+  });
+
+  it("sends without a new prompt while the owner key is unconfirmed", async () => {
+    h.owner_pending = true;
+
+    await expect(
+      encrypt_for_recipients("body", [FRIEND], "me@astermail.org"),
+    ).resolves.toMatchObject({ is_encrypted: true });
+    expect(h.prompts).toBe(0);
   });
 
   it("sends to the identity the prompt showed", async () => {

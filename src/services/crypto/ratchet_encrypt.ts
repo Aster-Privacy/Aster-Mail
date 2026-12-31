@@ -82,6 +82,7 @@ import {
   RecipientKeyUntrustedError,
   mark_authenticated_post_quantum,
   mark_authenticated_post_quantum_reply,
+  mark_post_quantum_owner_pending,
   type RatchetRecipientData,
 } from "./ratchet_types";
 import {
@@ -116,6 +117,7 @@ import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
 import {
   commit_bundle_owner_pin,
   commit_owner_pin_on_reuse,
+  is_owner_key_unconfirmed,
   session_contradicts_pin,
 } from "./ratchet_owner_pin_reuse";
 import {
@@ -933,8 +935,16 @@ async function encrypt_for_ratchet_recipient_unlocked(
     }
 
     if (pq_authenticated) {
-      if (reuses_reply) mark_authenticated_post_quantum_reply(recipient_data);
-      else mark_authenticated_post_quantum(recipient_data);
+      const owner_pending =
+        !local_bundle &&
+        (await is_owner_key_unconfirmed(
+          (recipient_email ?? recipient_username).toLowerCase(),
+        ));
+
+      if (owner_pending) mark_post_quantum_owner_pending(recipient_data);
+      else if (reuses_reply) {
+        mark_authenticated_post_quantum_reply(recipient_data);
+      } else mark_authenticated_post_quantum(recipient_data);
     }
 
     if (x3dh_version_value !== undefined) {

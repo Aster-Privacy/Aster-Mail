@@ -170,6 +170,20 @@ export function mark_authenticated_post_quantum_reply(
   authenticated_post_quantum_replies.add(data);
 }
 
+const owner_pending_post_quantum = new WeakSet<RatchetRecipientData>();
+
+export function mark_post_quantum_owner_pending(
+  data: RatchetRecipientData,
+): void {
+  owner_pending_post_quantum.add(data);
+}
+
+export function is_post_quantum_owner_pending_recipient_data(
+  data: RatchetRecipientData | null | undefined,
+): boolean {
+  return !!data && owner_pending_post_quantum.has(data);
+}
+
 export function is_authenticated_post_quantum_recipient_data(
   data: RatchetRecipientData | null | undefined,
 ): boolean {

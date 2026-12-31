@@ -137,7 +137,11 @@ import {
   encrypt_for_ratchet_recipient,
   generate_ratchet_keys,
 } from "@/services/crypto/ratchet_manager";
-import { RecipientKeyUntrustedError } from "@/services/crypto/ratchet_types";
+import {
+  RecipientKeyUntrustedError,
+  is_authenticated_post_quantum_recipient_data,
+  is_post_quantum_owner_pending_recipient_data,
+} from "@/services/crypto/ratchet_types";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
 import { settle_sender_verification } from "@/services/crypto/sender_verification";
 import {
@@ -255,6 +259,17 @@ beforeEach(() => {
 });
 
 describe("contact with both keys saved in one first send", () => {
+  it("authenticates the post-quantum key on first contact", async () => {
+    await publish(first_owner, first_keys);
+
+    for (const text of ["one", "two"]) {
+      const data = await send(text);
+
+      expect(is_authenticated_post_quantum_recipient_data(data)).toBe(true);
+      expect(is_post_quantum_owner_pending_recipient_data(data)).toBe(false);
+    }
+  });
+
   it("follows a new identity signed by the saved owner key", async () => {
     await publish(first_owner, first_keys);
     expect(await send("one")).not.toBeNull();
@@ -310,6 +325,32 @@ describe("contact whose identity was saved before any owner key", () => {
 
     await publish(later_owner, later_keys);
     await expect_refused("two");
+  });
+
+  it("does not authenticate a post-quantum key signed by an owner key nothing here confirms", async () => {
+    await publish(later_owner, {
+      ...first_keys,
+      pq_identity_public: later_keys.pq_identity_public,
+    });
+
+    for (const text of ["one", "two"]) {
+      const data = await send(text);
+
+      expect(data).not.toBeNull();
+      expect(is_authenticated_post_quantum_recipient_data(data)).toBe(false);
+      expect(is_post_quantum_owner_pending_recipient_data(data)).toBe(true);
+    }
+  });
+
+  it("authenticates the post-quantum key once the owner key is confirmed", async () => {
+    await publish(first_owner, first_keys);
+    await send("one");
+    await replace_owner_key_pin(CONTACT, first_owner.publicKey);
+
+    const data = await send("two");
+
+    expect(is_authenticated_post_quantum_recipient_data(data)).toBe(true);
+    expect(is_post_quantum_owner_pending_recipient_data(data)).toBe(false);
   });
 
   it("does not admit a sender identity other than the saved one", async () => {

@@ -101,6 +101,10 @@ vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
     typeof import("@/services/crypto/ratchet_identity_pin")
   >()),
   check_owner_key_pin: async () => "ok" as const,
+  lookup_owner_key_pin: async () => ({
+    fingerprint: "owner-fingerprint",
+    conflict: false,
+  }),
 }));
 
 vi.mock(
