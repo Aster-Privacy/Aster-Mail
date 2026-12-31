@@ -13811,6 +13811,7 @@ export const ko = {
       "감사합니다. 보내주신 의견은 Aster Mail 개선에 도움이 되며, 모든 답변을 꼼꼼히 읽습니다.",
   },
   calendar: {
+    change_not_saved: "이 변경사항이 저장되지 않았습니다.",
     panel_open_calendar: "캘린더 열기",
     panel_load_failed: "캘린더를 불러오지 못했습니다.",
     panel_try_again: "다시 시도",

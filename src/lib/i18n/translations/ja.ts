@@ -14133,6 +14133,7 @@ export const ja = {
       "ありがとうございます。いただいたフィードバックは Aster Mail の改善に役立てています。すべての回答に目を通しています。",
   },
   calendar: {
+    change_not_saved: "この変更は保存されませんでした。",
     panel_open_calendar: "カレンダーを開く",
     panel_load_failed: "カレンダーを読み込めませんでした。",
     panel_try_again: "再試行",

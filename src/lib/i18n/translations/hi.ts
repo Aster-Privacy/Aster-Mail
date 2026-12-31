@@ -13655,6 +13655,7 @@ export const hi = {
       "धन्यवाद। आपकी प्रतिक्रिया से Aster Mail बेहतर होता है, और हम हर जवाब पढ़ते हैं।",
   },
   calendar: {
+    change_not_saved: "यह बदलाव सहेजा नहीं गया।",
     panel_open_calendar: "कैलेंडर खोलें",
     panel_load_failed: "आपका कैलेंडर लोड नहीं हुआ।",
     panel_try_again: "फिर से कोशिश करें",

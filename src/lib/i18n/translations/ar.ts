@@ -13947,6 +13947,7 @@ export const ar = {
       "شكرًا لك. تساعد ملاحظاتك في تحسين Aster Mail، ونحن نقرأ كل إجابة.",
   },
   calendar: {
+    change_not_saved: "لم يُحفظ هذا التغيير.",
     panel_open_calendar: "فتح التقويم",
     panel_load_failed: "تعذّر تحميل التقويم.",
     panel_try_again: "حاول مرة أخرى",

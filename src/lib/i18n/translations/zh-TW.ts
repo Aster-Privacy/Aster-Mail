@@ -12798,6 +12798,7 @@ export const zh_TW = {
       "謝謝。您的回饋有助於改進 Aster Mail，我們會閱讀每一條回答。",
   },
   calendar: {
+    change_not_saved: "此變更未儲存。",
     panel_open_calendar: "開啟日曆",
     panel_load_failed: "無法載入日曆。",
     panel_try_again: "重試",

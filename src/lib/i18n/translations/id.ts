@@ -9326,6 +9326,7 @@ export const id: Translations = {
   },
 
   calendar: {
+    change_not_saved: "Perubahan ini tidak tersimpan.",
     panel_open_calendar: "Buka Kalender",
     panel_load_failed: "Kalender Anda tidak dapat dimuat.",
     panel_try_again: "Coba lagi",

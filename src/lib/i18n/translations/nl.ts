@@ -14402,6 +14402,7 @@ export const nl = {
       "Bedankt. Je feedback helpt Aster Mail te verbeteren, en we lezen elk antwoord.",
   },
   calendar: {
+    change_not_saved: "Deze wijziging is niet opgeslagen.",
     panel_open_calendar: "Agenda openen",
     panel_load_failed: "Kan je agenda niet laden.",
     panel_try_again: "Opnieuw proberen",

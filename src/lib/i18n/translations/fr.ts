@@ -14578,6 +14578,7 @@ export const fr = {
       "Merci. Vos retours nous aident à améliorer Aster Mail, et nous lisons chaque réponse.",
   },
   calendar: {
+    change_not_saved: "Cette modification n’a pas été enregistrée.",
     panel_open_calendar: "Ouvrir Calendrier",
     panel_load_failed: "Impossible de charger votre agenda.",
     panel_try_again: "Réessayer",

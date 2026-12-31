@@ -14630,6 +14630,7 @@ export const pl = {
       "Dziękujemy. Twoja opinia pomaga ulepszać Aster Mail, a my czytamy każdą odpowiedź.",
   },
   calendar: {
+    change_not_saved: "Ta zmiana nie została zapisana.",
     panel_open_calendar: "Otwórz Kalendarz",
     panel_load_failed: "Nie udało się wczytać kalendarza.",
     panel_try_again: "Spróbuj ponownie",
