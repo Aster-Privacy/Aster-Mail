@@ -36,6 +36,8 @@ import {
   vault_ownership,
 } from "./vault_generation";
 
+import { refuse_rolled_back_vault_with_notice } from "@/contexts/auth/rolled_back_vault_notice";
+
 const USER_ID = "user-generation";
 
 function at(
@@ -200,5 +202,89 @@ describe("vault generation pin", () => {
     pin_vault_generation(USER_ID, at());
 
     expect(read_vault_generation_pin(USER_ID)).toBe(0);
+  });
+});
+
+describe("account reset with a lower generation", () => {
+  const reset = () => at(1, "identity-reset");
+
+  it("opens the reset vault without lowering the pin before confirmation", () => {
+    pin_vault_generation(USER_ID, at(7));
+    accept_recovered_vault(USER_ID, reset(), 9);
+
+    expect(is_rolled_back_vault(USER_ID, reset())).toBe(false);
+    expect(read_vault_generation_pin(USER_ID)).toBe(7);
+  });
+
+  it("lowers the pin and retires the old account keys on confirmation", () => {
+    pin_vault_generation(USER_ID, at(7));
+    accept_recovered_vault(USER_ID, reset(), 9);
+
+    expect(apply_pending_recovery(USER_ID)).toBe(true);
+    expect(read_vault_generation_pin(USER_ID)).toBe(1);
+    expect(is_rolled_back_vault(USER_ID, reset())).toBe(false);
+    expect(is_rolled_back_vault(USER_ID, at(9, "identity-a"))).toBe(true);
+  });
+
+  it("keeps the reset vault open when two tabs both confirm it", () => {
+    pin_vault_generation(USER_ID, at(7));
+    const before = { ...localStorage };
+
+    accept_recovered_vault(USER_ID, reset(), 9);
+    expect(apply_pending_recovery(USER_ID)).toBe(true);
+    const after_first_tab = { ...localStorage };
+
+    forget_vault_ownership();
+    localStorage.clear();
+    Object.entries(before).forEach(([k, v]) => localStorage.setItem(k, v));
+    accept_recovered_vault(USER_ID, reset(), 9);
+
+    Object.entries(after_first_tab).forEach(([k, v]) =>
+      localStorage.setItem(k, v),
+    );
+    apply_pending_recovery(USER_ID);
+    forget_vault_ownership();
+
+    expect(is_rolled_back_vault(USER_ID, reset())).toBe(false);
+    expect(is_rolled_back_vault(USER_ID, at(9, "identity-a"))).toBe(true);
+  });
+
+  it("opens the reset vault at sign-in after an earlier empty report", () => {
+    accept_recovered_vault(USER_ID, at(7), 0);
+    pin_vault_generation(USER_ID, at(7));
+
+    expect(() =>
+      refuse_rolled_back_vault_with_notice(USER_ID, reset(), () => {}, 9),
+    ).not.toThrow();
+  });
+
+  it("stays refused without a reported reset", () => {
+    pin_vault_generation(USER_ID, at(7));
+    accept_recovered_vault(USER_ID, reset(), 0);
+    accept_recovered_vault(USER_ID, reset(), undefined);
+
+    expect(is_rolled_back_vault(USER_ID, reset())).toBe(true);
+    expect(read_vault_generation_pin(USER_ID)).toBe(7);
+  });
+
+  it("stays refused when the reset was already recorded", () => {
+    accept_recovered_vault(USER_ID, at(2), 9);
+    pin_vault_generation(USER_ID, at(12));
+    accept_recovered_vault(USER_ID, reset(), 9);
+
+    expect(is_rolled_back_vault(USER_ID, reset())).toBe(true);
+  });
+
+  it("stays refused when the vault still holds a key of the same account", () => {
+    pin_vault_generation(USER_ID, at(7, "identity-b", ["identity-a"]));
+
+    for (const older of [
+      at(1, "identity-a"),
+      at(1, "identity-new", ["identity-a"]),
+    ]) {
+      accept_recovered_vault(USER_ID, older, 9);
+
+      expect(is_rolled_back_vault(USER_ID, older)).toBe(true);
+    }
   });
 });

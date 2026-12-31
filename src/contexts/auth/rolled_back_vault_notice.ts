@@ -22,8 +22,10 @@ import type { EncryptedVault } from "@/services/crypto/key_manager_core";
 
 import {
   accept_recovered_vault,
+  read_vault_generation_pin,
   rebaseline_recovery_seen,
   refuse_rolled_back_vault,
+  vault_generation,
   VaultRolledBackError,
 } from "@/services/crypto/vault_generation";
 import { hold_vault_open_floor } from "@/services/crypto/vault_open_floor_check";
@@ -34,12 +36,13 @@ export function refuse_rolled_back_vault_with_notice(
   notify: () => void,
   server_recovered_write_count?: unknown,
 ): void {
-  rebaseline_recovery_seen(user_id, server_recovered_write_count);
-  accept_recovered_vault(
-    user_id,
-    vault,
-    server_recovered_write_count,
-  );
+  if (
+    !user_id ||
+    vault_generation(vault) >= read_vault_generation_pin(user_id)
+  ) {
+    rebaseline_recovery_seen(user_id, server_recovered_write_count);
+  }
+  accept_recovered_vault(user_id, vault, server_recovered_write_count);
 
   try {
     refuse_rolled_back_vault(user_id, vault);
