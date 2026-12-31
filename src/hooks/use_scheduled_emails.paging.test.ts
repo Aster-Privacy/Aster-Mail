@@ -114,6 +114,15 @@ vi.mock("@/services/api/scheduled", () => ({
   }),
 }));
 
+vi.mock("@/services/api/multi_drafts", () => ({
+  create_draft: vi.fn(async () => ({ data: { id: "draft-1", version: 1 } })),
+  delete_draft: vi.fn(async () => ({ data: { success: true } })),
+}));
+
+vi.mock("@/services/scheduled_discard_prompt", () => ({
+  confirm_scheduled_discard: vi.fn(async () => true),
+}));
+
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_from_memory: () => ({ identity_key: "k" }),
 }));
