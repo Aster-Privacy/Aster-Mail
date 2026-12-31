@@ -32,20 +32,20 @@ async function user_emails(armored: string): Promise<(string | undefined)[]> {
 describe("generate_identity_keypair user IDs", () => {
   it("puts the dotted address first and keeps the dot-free form", async () => {
     const keypair = await generate_identity_keypair(
-      "murati.balazs",
-      "murati.balazs@astermail.org",
+      "alice.example",
+      "alice.example@astermail.org",
       "a long test password",
     );
 
     expect(await user_emails(keypair.public_key)).toEqual([
-      "murati.balazs@astermail.org",
-      "muratibalazs@astermail.org",
+      "alice.example@astermail.org",
+      "aliceexample@astermail.org",
     ]);
 
     const key = await openpgp.readKey({ armoredKey: keypair.public_key });
     const primary = await key.getPrimaryUser();
 
-    expect(primary.user.userID?.email).toBe("murati.balazs@astermail.org");
+    expect(primary.user.userID?.email).toBe("alice.example@astermail.org");
   });
 
   it("keeps one user ID for an address without dots", async () => {
