@@ -530,9 +530,7 @@ async function restore_inactive_key_sets_with_code_now(
     if (!committed.written) return { restored: 0, incomplete: opened.length };
 
     const absorbed = commit_allows_consume(committed)
-      ? opened.filter(
-          (_, i) => identity_keys.absorbed[i] && !password_bound[i],
-        )
+      ? opened.filter((_, i) => identity_keys.absorbed[i] && !password_bound[i])
       : [];
 
     for (const id of absorbed) {

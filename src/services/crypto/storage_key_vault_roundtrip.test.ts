@@ -216,6 +216,7 @@ describe("storage key fields survive every vault rewrite", () => {
       },
       ratchet_groups: [],
       storage_keys: [crypto.getRandomValues(new Uint8Array(32))],
+      set_aside_keks: [],
     });
 
     expect(result.written).toBe(true);

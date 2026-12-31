@@ -371,10 +371,7 @@ export function merge_vault_for_write(
     }
   }
 
-  if (
-    base &&
-    !same(next.legacy_identity_keys, base.legacy_identity_keys)
-  ) {
+  if (base && !same(next.legacy_identity_keys, base.legacy_identity_keys)) {
     const known = new Set([
       ...(base.legacy_identity_keys ?? []),
       ...(next.legacy_identity_keys ?? []),
