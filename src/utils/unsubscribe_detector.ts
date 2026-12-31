@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { lift_data_images } from "@/lib/data_image_lift";
 import type { UnsubscribeInfo } from "@/types/email";
 import type { TranslationKey } from "@/lib/i18n/types";
 
@@ -30,7 +31,9 @@ import { is_js_whitespace, trim_start_index } from "@/lib/linear_trim";
 import { unquoted_html, unquoted_text } from "@/lib/strip_reply_quotes";
 
 export type UnsubscribeErrorCode =
-  "no_method" | "invalid_address" | "cancelled";
+  | "no_method"
+  | "invalid_address"
+  | "cancelled";
 
 export class UnsubscribeError extends Error {
   code: UnsubscribeErrorCode;
@@ -398,7 +401,10 @@ export function detect_unsubscribe_info(
 
   const resolve_body_link = (): string | null => {
     if (!body_link_resolved) {
-      body_link = find_body_unsubscribe_link(html_content, text_content);
+      body_link = find_body_unsubscribe_link(
+        html_content && lift_data_images(html_content).html,
+        text_content && lift_data_images(text_content).html,
+      );
       body_link_resolved = true;
     }
 

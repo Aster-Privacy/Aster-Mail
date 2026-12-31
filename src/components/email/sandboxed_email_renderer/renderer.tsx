@@ -110,6 +110,8 @@ import {
   revoke_cid_blob_urls,
   strip_unresolved_cid_references,
 } from "@/lib/cid_resolver";
+import { apply_cid_image_patch } from "@/lib/cid_image_patch";
+import { use_patched_document } from "./use_patched_document";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
 import {
   use_preferences,
@@ -331,13 +333,17 @@ export function SandboxedEmailRenderer({
     !!email_id &&
     internal_cid_html === null &&
     extract_cid_references(sanitized_html).length > 0;
-  const resolved_html =
-    internal_cid_html ??
-    (has_pending_cids && stable_cid_html_ref.current
-      ? stable_cid_html_ref.current
-      : has_pending_cids
-        ? strip_unresolved_cid_references(sanitized_html, true)
-        : sanitized_html);
+  const stable_html = has_pending_cids ? stable_cid_html_ref.current : null;
+  const document_state = use_patched_document(
+    internal_cid_html ?? stable_html ?? sanitized_html,
+    email_id,
+    has_pending_cids && !stable_html,
+  );
+  const resolved_html = document_state.html;
+  const image_plan_ref = useRef(document_state.plan);
+
+  image_plan_ref.current = document_state.plan;
+  const prev_document_ref = useRef(resolved_html);
   const defer_images = should_defer_proxied_images();
   const display_html = useMemo(
     () =>
@@ -481,7 +487,11 @@ export function SandboxedEmailRenderer({
     set_contrast_ready(!contrast_repair_active);
   }
 
-  if (prev_html_ref.current !== sanitized_html) {
+  const document_changed = prev_document_ref.current !== resolved_html;
+
+  prev_document_ref.current = resolved_html;
+
+  if (document_changed && prev_html_ref.current !== sanitized_html) {
     prev_html_ref.current = sanitized_html;
     const new_cached = email_id
       ? get_cached_iframe_height(email_id)
@@ -668,6 +678,23 @@ ${hides_scrollbars(preferences.hide_scrollbars) ? `<style>html, body { scrollbar
     [defer_images],
   );
 
+  const remeasure_after_image = useCallback(() => {
+    remeasure_ref.current?.();
+  }, []);
+
+  useLayoutEffect(() => {
+    const doc = iframe_ref.current?.contentDocument;
+
+    if (
+      !document_state.plan ||
+      !doc?.body?.hasAttribute("data-aster-processed")
+    ) {
+      return;
+    }
+    apply_cid_image_patch(doc, document_state.plan, remeasure_after_image);
+    remeasure_after_image();
+  }, [document_state.plan, remeasure_after_image]);
+
   const handle_load = useCallback(() => {
     const iframe = iframe_ref.current;
 
@@ -694,6 +721,13 @@ ${hides_scrollbars(preferences.hide_scrollbars) ? `<style>html, body { scrollbar
     }
 
     image_session_ref.current?.hydrate(iframe.contentDocument);
+    if (image_plan_ref.current) {
+      apply_cid_image_patch(
+        iframe.contentDocument,
+        image_plan_ref.current,
+        remeasure_after_image,
+      );
+    }
     placeholder_cleanup_ref.current?.();
     placeholder_cleanup_ref.current = paint_blocked_images(
       iframe.contentDocument,
@@ -890,6 +924,7 @@ ${hides_scrollbars(preferences.hide_scrollbars) ? `<style>html, body { scrollbar
     defer_images,
     preserve_formatting,
     is_plain_text,
+    remeasure_after_image,
   ]);
 
   useEffect(() => {
