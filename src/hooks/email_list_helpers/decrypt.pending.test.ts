@@ -77,6 +77,10 @@ import {
   clear_envelope_cache,
   decrypt_envelope,
 } from "@/hooks/email_list_helpers/decrypt";
+import {
+  is_decrypt_failed,
+  on_pending_decrypt_retry,
+} from "@/services/crypto/decrypt_readiness";
 import { array_to_base64 } from "@/services/crypto/envelope";
 
 const ARMORED = array_to_base64(
@@ -119,12 +123,23 @@ describe("list envelopes whose decrypt hits a transient failure", () => {
   });
 
   it("still remembers a failure when every key was tried with ready keys", async () => {
+    vi.useFakeTimers();
     h.recovery.mockResolvedValue(null);
 
-    expect(await decrypt_envelope(ARMORED, "", "pgp-3")).toBe(null);
-    const after_first = h.pgp_attempts;
+    const stop = on_pending_decrypt_retry(() => {
+      void decrypt_envelope(ARMORED, "", "pgp-3");
+    });
 
     expect(await decrypt_envelope(ARMORED, "", "pgp-3")).toBe(null);
-    expect(h.pgp_attempts).toBe(after_first);
+    expect(is_decrypt_failed("pgp-3")).toBe(false);
+    await vi.advanceTimersByTimeAsync(60_000);
+    stop();
+    vi.useRealTimers();
+
+    expect(is_decrypt_failed("pgp-3")).toBe(true);
+    const after_confirmed = h.pgp_attempts;
+
+    expect(await decrypt_envelope(ARMORED, "", "pgp-3")).toBe(null);
+    expect(h.pgp_attempts).toBe(after_confirmed);
   });
 });

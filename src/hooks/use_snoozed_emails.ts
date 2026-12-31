@@ -48,6 +48,7 @@ import { use_preferences } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
 import {
+  is_decrypt_failed,
   is_decrypt_pending,
   keep_decrypt_pending,
   on_pending_decrypt_retry,
@@ -361,7 +362,7 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
             t("mail.no_subject"),
             t("common.unknown_sender"),
             snooze_time,
-            body_pending || (!envelope && is_decrypt_pending(item.id)),
+            body_pending || (!envelope && !is_decrypt_failed(item.id)),
           );
         }),
       );

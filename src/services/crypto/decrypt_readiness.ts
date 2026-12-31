@@ -39,6 +39,11 @@ const TRANSIENT_ERROR_NAMES = new Set([
   "PrekeyConsumedLogUnreadableError",
   "vault_cleared_error",
   "RatchetSessionOwnerError",
+  "RatchetLookupUnavailableError",
+  "RatchetStateLookupUnavailableError",
+  "LaneKeyLookupUnavailableError",
+  "KeyPinUnavailableError",
+  "StorageNamesUnavailableError",
 ]);
 
 const MESSAGE_SCOPED_ERROR_NAMES = new Set([
@@ -56,6 +61,10 @@ const NETWORK_ERROR_PATTERN =
 
 const ANONYMOUS_PENDING_ID = "";
 
+const FAILED_ID_LIMIT = 5000;
+
+const CONFIRMED_FAILURE_ATTEMPTS = 3;
+
 let keys_settled_probe: (() => boolean) | null = null;
 let key_epoch = 0;
 let transient_epoch = 0;
@@ -64,10 +73,12 @@ let retry_timer: ReturnType<typeof setTimeout> | null = null;
 let exhausted_timer: ReturnType<typeof setTimeout> | null = null;
 let retry_round = 0;
 const pending_ids = new Set<string>();
+const failed_ids = new Set<string>();
 type AttemptCounts = Map<string, { round: number; count: number }>;
 
 const message_scoped_attempts: AttemptCounts = new Map();
 const transient_attempts: AttemptCounts = new Map();
+const unconfirmed_failures: AttemptCounts = new Map();
 const retry_listeners = new Set<RetryListener>();
 
 export function register_keys_settled_probe(probe: () => boolean): void {
@@ -100,6 +111,8 @@ export function note_decrypt_key_change(): void {
   key_epoch += 1;
   backoff_step = 0;
   transient_attempts.clear();
+  unconfirmed_failures.clear();
+  failed_ids.clear();
   cancel_retry_timer();
   cancel_exhausted_timer();
   if (pending_ids.size > 0 && are_keys_settled()) schedule_retry(0);
@@ -171,6 +184,7 @@ function settle_message_scoped_failure(
   if (attempts >= MESSAGE_SCOPED_RETRY_LIMIT) {
     message_scoped_attempts.delete(pending_id);
     pending_ids.delete(pending_id);
+    remember_failed_id(pending_id);
     settle_retry_state();
 
     return "failed";
@@ -200,11 +214,13 @@ export function settle_decrypt_failure(
     message_scoped_attempts.delete(pending_id);
     transient_attempts.delete(pending_id);
     pending_ids.delete(pending_id);
+    remember_failed_id(pending_id);
     settle_retry_state();
 
     return "failed";
   }
 
+  failed_ids.delete(pending_id);
   pending_ids.add(pending_id);
   if (after.keys_settled) {
     count_attempt(transient_attempts, pending_id);
@@ -214,7 +230,51 @@ export function settle_decrypt_failure(
   return "pending";
 }
 
+export function settle_unconfirmed_failure(
+  id: string | undefined,
+  before: DecryptReadiness,
+): DecryptFailureKind {
+  const was_failed = !!id && failed_ids.has(id);
+  const outcome = settle_decrypt_failure(id, before);
+
+  if (outcome === "pending" || was_failed || !id) return outcome;
+
+  if (count_attempt(unconfirmed_failures, id) >= CONFIRMED_FAILURE_ATTEMPTS) {
+    unconfirmed_failures.delete(id);
+
+    return "failed";
+  }
+
+  failed_ids.delete(id);
+  pending_ids.add(id);
+  if (are_keys_settled()) schedule_backoff_retry();
+
+  return "pending";
+}
+
+function remember_failed_id(id: string): void {
+  if (id === ANONYMOUS_PENDING_ID) return;
+
+  failed_ids.delete(id);
+  failed_ids.add(id);
+  if (failed_ids.size <= FAILED_ID_LIMIT) return;
+
+  const [oldest] = failed_ids;
+
+  failed_ids.delete(oldest);
+}
+
+export function note_decrypt_failed(id: string | undefined): void {
+  if (id) remember_failed_id(id);
+}
+
+export function is_decrypt_failed(id: string): boolean {
+  return failed_ids.has(id);
+}
+
 export function settle_decrypt_success(id: string | undefined): void {
+  unconfirmed_failures.delete(id ?? ANONYMOUS_PENDING_ID);
+  failed_ids.delete(id ?? ANONYMOUS_PENDING_ID);
   message_scoped_attempts.delete(id ?? ANONYMOUS_PENDING_ID);
   transient_attempts.delete(id ?? ANONYMOUS_PENDING_ID);
   pending_ids.delete(id ?? ANONYMOUS_PENDING_ID);
@@ -222,6 +282,8 @@ export function settle_decrypt_success(id: string | undefined): void {
 }
 
 export function forget_decrypt_attempts(): void {
+  unconfirmed_failures.clear();
+  failed_ids.clear();
   message_scoped_attempts.clear();
   transient_attempts.clear();
 }
@@ -244,6 +306,7 @@ export function note_decrypt_ready(ids: readonly string[]): void {
 
   ids.forEach((id) => {
     transient_attempts.delete(id);
+    failed_ids.delete(id);
     pending_ids.add(id);
   });
   cancel_retry_timer();

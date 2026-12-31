@@ -39,6 +39,7 @@ vi.mock("@/services/api/mail", () => ({
 vi.mock("./decrypt", () => ({
   decrypt_envelope: vi.fn(async (_encrypted: string, _nonce: string, id) => {
     if (id === "bad") throw new Error("envelope decrypt failed");
+    if (id === "locked") return null;
 
     return { subject: "readable", from: { email: "s@x.test" } };
   }),
@@ -59,6 +60,9 @@ vi.mock("./mapping", () => ({
   mail_to_email_safe: (
     item: { id: string; item_type: string },
     envelope: { subject?: string } | null,
+    _metadata: unknown,
+    _format_options: unknown,
+    options: { decrypt_pending?: boolean },
   ) => ({
     id: item.id,
     subject: envelope?.subject ?? "",
@@ -67,6 +71,7 @@ vi.mock("./mapping", () => ({
     is_spam: false,
     is_archived: false,
     snoozed_until: null,
+    is_decrypt_pending: options.decrypt_pending || undefined,
   }),
 }));
 
@@ -81,6 +86,8 @@ vi.mock("@/services/locked_folders", () => ({
 }));
 
 const { fetch_mail_from_api } = await import("./fetch_api");
+const { note_decrypt_failed, settle_decrypt_success } =
+  await import("@/services/crypto/decrypt_readiness");
 
 function make_item(id: string) {
   return {
@@ -115,5 +122,28 @@ describe("fetch_mail_from_api with an undecryptable message", () => {
 
     expect(result).not.toBeNull();
     expect(result!.emails.map((e) => e.id).sort()).toEqual(["bad", "good"]);
+  });
+
+  it("marks a row unreadable only after its failure is confirmed", async () => {
+    h.items = [make_item("locked")];
+    settle_decrypt_success("locked");
+
+    const load = async () =>
+      (await fetch_mail_from_api(
+        "sent",
+        new AbortController().signal,
+        {} as never,
+        "me@x.test",
+        50,
+        undefined,
+        0,
+        false,
+      ))!.emails[0].is_decrypt_pending;
+
+    expect(await load()).toBe(true);
+
+    note_decrypt_failed("locked");
+
+    expect(await load()).toBeUndefined();
   });
 });

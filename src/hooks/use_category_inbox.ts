@@ -117,7 +117,7 @@ import { with_rate_limit_retry } from "@/services/api/rate_limit_retry";
 import { batch_archive as api_batch_archive } from "@/services/api/archive";
 import { bulk_update_metadata_by_ids } from "@/services/crypto/mail_metadata";
 import {
-  is_decrypt_pending,
+  is_decrypt_failed,
   on_pending_decrypt_retry,
 } from "@/services/crypto/decrypt_readiness";
 import { emit_mail_soft_refresh } from "@/hooks/email_action_types";
@@ -395,10 +395,14 @@ function wait_ms(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function is_still_opening(id: string): boolean {
+  return !is_decrypt_failed(id);
+}
+
 function build_load_failed_state(prev: EmailListState): EmailListState {
   return {
     ...prev,
-    emails: settle_pending_rows(prev.emails, is_decrypt_pending),
+    emails: settle_pending_rows(prev.emails, is_still_opening),
     is_loading: false,
     has_initial_load: true,
     has_load_error: prev.emails.length === 0,
@@ -1392,7 +1396,7 @@ export function use_category_inbox(
             grouped.filter((email) => !is_pending_row(email)),
           );
           if (schedule_pending_retry(page_ids) >= VISIBLE_PENDING_ROW_RETRIES) {
-            shown = settle_pending_rows(grouped, is_decrypt_pending);
+            shown = settle_pending_rows(grouped, is_still_opening);
           }
         } else {
           clear_pending_retry();

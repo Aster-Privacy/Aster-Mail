@@ -98,6 +98,7 @@ let archived_vault: SavedVault;
 describe("recover_ratchet_keys_from_history", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     reset_ratchet_key_recovery_state();
 
     memory_vault = vault_with("current", ["older"]);
@@ -174,5 +175,55 @@ describe("recover_ratchet_keys_from_history", () => {
     await recover_ratchet_keys_from_history();
 
     expect(get_vault_history).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not download the history again after a scan found nothing", async () => {
+    archived_vault = vault_with("older", []);
+
+    await recover_ratchet_keys_from_history();
+    reset_ratchet_key_recovery_state();
+    await recover_ratchet_keys_from_history();
+
+    expect(get_vault_history).toHaveBeenCalledTimes(1);
+  });
+
+  it("downloads the history again when the vault lost a key", async () => {
+    archived_vault = vault_with("older", []);
+    await recover_ratchet_keys_from_history();
+
+    memory_vault = vault_with("current", []);
+    reset_ratchet_key_recovery_state();
+    const recovered = await recover_ratchet_keys_from_history();
+
+    expect(get_vault_history).toHaveBeenCalledTimes(2);
+    expect(
+      recovered?.ratchet_previous_keys?.map(
+        (set) => set.ratchet_identity_public,
+      ),
+    ).toContain("older");
+  });
+
+  it("downloads the history again a day after the last scan", async () => {
+    archived_vault = vault_with("older", []);
+    await recover_ratchet_keys_from_history();
+    reset_ratchet_key_recovery_state();
+
+    const now = vi
+      .spyOn(Date, "now")
+      .mockReturnValue(Date.now() + 25 * 60 * 60 * 1000);
+
+    await recover_ratchet_keys_from_history();
+    now.mockRestore();
+
+    expect(get_vault_history).toHaveBeenCalledTimes(2);
+  });
+
+  it("scans again when the last download failed", async () => {
+    get_vault_history.mockResolvedValueOnce({ error: "offline" });
+    await recover_ratchet_keys_from_history();
+    reset_ratchet_key_recovery_state();
+
+    expect(await recover_ratchet_keys_from_history()).not.toBeNull();
+    expect(get_vault_history).toHaveBeenCalledTimes(2);
   });
 });

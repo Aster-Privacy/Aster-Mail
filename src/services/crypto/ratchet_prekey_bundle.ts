@@ -33,7 +33,7 @@ import {
   on_keys_ready,
 } from "./memory_key_store";
 import { request_bundle_step_up } from "./prekey_bundle_step_up";
-import { get_lookup } from "./ratchet_lookup_cooldown";
+import { get_lookup, get_urgent_lookup } from "./ratchet_lookup_cooldown";
 import {
   capture_publish_owner,
   publish_owner_is_current,
@@ -138,20 +138,25 @@ export async function fetch_prekey_bundle(
   username: string,
   email?: string,
   address_scope = false,
+  is_background = false,
 ): Promise<PrekeyBundle | null> {
   const params = lookup_params(email, address_scope);
   const path = `/crypto/v1/ratchet/prekey-bundle/${encodeURIComponent(username)}${params}`;
 
   if (is_recent_ratchet_miss(path)) return null;
 
-  let response = await get_lookup<PrekeyBundle>("bundle", path);
+  const request_bundle = () =>
+    is_background
+      ? get_lookup<PrekeyBundle>("background_bundle", path)
+      : get_urgent_lookup<PrekeyBundle>(path);
+  let response = await request_bundle();
 
   if (
     (response.error || !response.data) &&
     response.code !== "NOT_FOUND" &&
     response.status !== 429
   ) {
-    response = await get_lookup<PrekeyBundle>("bundle", path);
+    response = await request_bundle();
   }
 
   note_ratchet_lookup(path, response.status);
