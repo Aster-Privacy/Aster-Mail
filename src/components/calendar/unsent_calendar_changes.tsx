@@ -24,6 +24,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { ignore_error } from "@/lib/ignore_error";
 import {
   calendar_mutation_queue,
   subscribe_calendar_queue,
@@ -47,9 +48,9 @@ export function UnsentCalendarChanges() {
     calendar_mutation_queue
       .ensure_loaded()
       .then(refresh)
-      .catch((error: unknown) => {
-        if (import.meta.env.DEV) console.error(error);
-      });
+      .catch((error: unknown) =>
+        ignore_error("components/calendar/unsent_calendar_changes", error),
+      );
 
     return unsubscribe;
   }, []);

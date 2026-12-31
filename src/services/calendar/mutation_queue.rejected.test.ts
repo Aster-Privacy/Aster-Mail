@@ -99,7 +99,13 @@ describe("a refused calendar change made offline", () => {
   it("can be sent again", async () => {
     await queue_offline_create();
     post.mockClear();
-    post.mockReturnValue(new Promise(() => undefined));
+    let answer: (value: unknown) => void = () => undefined;
+
+    post.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
 
     await calendar_mutation_queue.retry_rejected(
       calendar_mutation_queue.get_rejected()[0].id,
@@ -108,6 +114,9 @@ describe("a refused calendar change made offline", () => {
     await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post.mock.calls[0][1]).toMatchObject({ encrypted_blob: "sealed" });
     expect(calendar_mutation_queue.get_rejected()).toHaveLength(0);
+
+    answer({ error: "no", status: 400 });
+    await calendar_mutation_queue.flush();
   });
 
   it("goes away only when discarded", async () => {
