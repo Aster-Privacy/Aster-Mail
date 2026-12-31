@@ -98,7 +98,10 @@ function make_item(id: string, extra: Record<string, unknown> = {}) {
   };
 }
 
-function fetch_page(options?: { is_read?: boolean }) {
+function fetch_page(options?: {
+  is_read?: boolean;
+  has_attachments?: boolean;
+}) {
   return fetch_mail_from_api(
     "starred",
     new AbortController().signal,
@@ -125,6 +128,22 @@ describe("fetch_mail_from_api read filter", () => {
     expect(vi.mocked(list_mail_items).mock.calls[0][0]).not.toHaveProperty(
       "is_read",
     );
+    expect(vi.mocked(list_mail_items).mock.calls[0][0]).not.toHaveProperty(
+      "has_attachments",
+    );
+  });
+
+  it("asks the server for mail with attachments only", async () => {
+    const result = await fetch_page({ has_attachments: true });
+
+    expect(vi.mocked(list_mail_items).mock.calls[0][0]).toMatchObject({
+      has_attachments: true,
+      offset: 0,
+    });
+    expect(vi.mocked(list_mail_items).mock.calls[0][0]).not.toHaveProperty(
+      "is_read",
+    );
+    expect(result?.total).toBe(23);
   });
 
   it("asks the server for unread mail only", async () => {
@@ -162,5 +181,23 @@ describe("fetch_mail_from_api read filter", () => {
       offset: 2,
     });
     expect(result?.emails.map((e) => e.id).sort()).toEqual(["a", "b"]);
+  });
+
+  it("keeps the attachment filter on the requests that top a short page up", async () => {
+    h.pages = [
+      {
+        items: [make_item("a"), make_item("hidden", { locked: true })],
+        has_more: true,
+      },
+      { items: [make_item("b")], has_more: false },
+    ];
+
+    await fetch_page({ has_attachments: true, is_read: false });
+
+    expect(vi.mocked(list_mail_items).mock.calls[1][0]).toMatchObject({
+      has_attachments: true,
+      is_read: false,
+      offset: 2,
+    });
   });
 });

@@ -32,7 +32,13 @@ const {
   show_toast,
   emit_mail_items_removed,
   bulk_action_by_scope,
+  run_ids_scope_action,
+  handle_empty_trash,
+  batched_bulk_permanent_delete,
 } = vi.hoisted(() => ({
+  run_ids_scope_action: vi.fn(),
+  handle_empty_trash: vi.fn(),
+  batched_bulk_permanent_delete: vi.fn(),
   list_mail_items: vi.fn(),
   batched_bulk_add_folder: vi.fn(),
   batched_bulk_remove_folder: vi.fn(),
@@ -54,6 +60,7 @@ vi.mock("@/services/api/mail", () => ({
   batched_bulk_add_folder,
   batched_bulk_remove_folder,
   bulk_action_by_scope,
+  batched_bulk_permanent_delete,
 }));
 
 vi.mock("@/services/api/tags", () => ({
@@ -76,6 +83,7 @@ vi.mock("@/services/category_index", () => ({
 
 vi.mock("@/components/email/inbox/category_bulk_actions", () => ({
   run_category_scope_action: vi.fn(),
+  run_ids_scope_action,
   supports_category_scope: vi.fn(() => false),
 }));
 
@@ -411,5 +419,63 @@ describe("select-all toast counts", () => {
     await run_pending_select_all();
 
     expect(last_toast()).toContain('"count":900');
+  });
+});
+
+describe("select-all under a list filter", () => {
+  beforeEach(() => {
+    list_mail_items.mockImplementation(({ offset }) =>
+      Promise.resolve({
+        data: {
+          items:
+            offset === 0
+              ? [
+                  { id: "with-file", has_attachments: true },
+                  { id: "plain", has_attachments: false },
+                ]
+              : [],
+          has_more: false,
+        },
+      }),
+    );
+    run_ids_scope_action.mockResolvedValue("done");
+  });
+
+  it("asks only for matching mail and labels only the matches", async () => {
+    const { params } = make_params({ active_filter: "attachments" });
+
+    render_hook(params);
+
+    act(() => {
+      hook.handle_folder_toggle_wrapped("folder-token", false);
+    });
+    await run_pending_select_all();
+
+    expect(list_mail_items.mock.calls[0][0]).toMatchObject({
+      has_attachments: true,
+    });
+    expect(batched_bulk_add_folder.mock.calls[0][0]).toEqual(["with-file"]);
+  });
+
+  it("never empties the whole trash", async () => {
+    const { params } = make_params({
+      active_filter: "attachments",
+      current_view: "trash",
+      scope_for_view: { is_trashed: true },
+      toolbar: { handle_empty_trash },
+    });
+
+    render_hook(params);
+
+    act(() => {
+      hook.handle_delete_wrapped();
+    });
+    await run_pending_select_all();
+
+    expect(handle_empty_trash).not.toHaveBeenCalled();
+    expect(bulk_action_by_scope).not.toHaveBeenCalled();
+    expect(batched_bulk_permanent_delete.mock.calls[0][0]).toEqual([
+      "with-file",
+    ]);
   });
 });

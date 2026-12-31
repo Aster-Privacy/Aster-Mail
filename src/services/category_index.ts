@@ -150,6 +150,7 @@ export interface CategoryIndexEntry {
   thread_token?: string;
   message_ts: string;
   is_read: boolean;
+  has_files?: boolean;
   category: EmailCategory;
   category_pinned?: boolean;
   is_pinned?: boolean;
@@ -171,7 +172,7 @@ export interface CategoryCount {
 
 export type CategoryCounts = Partial<Record<EmailCategory, CategoryCount>>;
 
-export type CategoryReadFilter = "all" | "unread" | "read";
+export type CategoryReadFilter = "all" | "unread" | "read" | "attachments";
 
 interface PersistedIndex {
   entries: CategoryIndexEntry[];
@@ -221,8 +222,8 @@ function parse_build_checkpoint(value: unknown): BuildCheckpoint | null {
 }
 
 const PERSIST_CHUNK_COUNT = 32;
-const ENTRY_SCHEMA_VERSION = 3;
-const COMPATIBLE_ENTRY_SCHEMAS = new Set([2, ENTRY_SCHEMA_VERSION]);
+const ENTRY_SCHEMA_VERSION = 4;
+const COMPATIBLE_ENTRY_SCHEMAS = new Set([2, 3, ENTRY_SCHEMA_VERSION]);
 
 const dirty_chunks = new Set<number>();
 let previews_dirty = false;
@@ -1150,6 +1151,7 @@ function apply_upsert(
       (existing.category_pinned ?? false) !==
         (entry.category_pinned ?? false) ||
       (existing.is_pinned ?? false) !== (entry.is_pinned ?? false) ||
+      existing.has_files !== entry.has_files ||
       (existing.snoozed_until ?? "") !== (entry.snoozed_until ?? "") ||
       (existing.needs_reclassify ?? false) !==
         (entry.needs_reclassify ?? false) ||
@@ -1623,9 +1625,14 @@ function drop_ids_from_derived(removed: ReadonlySet<string>): void {
     pages.set(tab, kept);
   }
 
-  for (const id of removed) unread_reps.delete(id);
+  const file_reps = new Set(current.file_reps);
 
-  derived = { ...current, counts, pages, unread_reps };
+  for (const id of removed) {
+    unread_reps.delete(id);
+    file_reps.delete(id);
+  }
+
+  derived = { ...current, counts, pages, unread_reps, file_reps };
 }
 
 export function remove_ids(ids: string[]): void {
@@ -1675,6 +1682,7 @@ interface DerivedData {
   counts: CategoryCounts;
   pages: Map<EmailCategory, string[]>;
   unread_reps: Set<string>;
+  file_reps: Set<string>;
   thread_reps: Map<string, string>;
   new_heads: Map<EmailCategory, string>;
   new_head_ids: Map<EmailCategory, string[]>;
@@ -1772,6 +1780,7 @@ function* derive_steps(): Generator<void, DerivedData, void> {
       entry: CategoryIndexEntry;
       ts: number;
       any_unread: boolean;
+      any_files: boolean;
       pinned_category?: EmailCategory;
       pinned_ts: number;
       system_locked: boolean;
@@ -1804,6 +1813,7 @@ function* derive_steps(): Generator<void, DerivedData, void> {
         entry,
         ts,
         any_unread: !entry.is_read,
+        any_files: entry.has_files === true,
         pinned_category: entry.category_pinned ? entry.category : undefined,
         pinned_ts: entry.category_pinned ? ts : 0,
         system_locked: entry.system_locked === true,
@@ -1813,6 +1823,7 @@ function* derive_steps(): Generator<void, DerivedData, void> {
     }
 
     current.any_unread = current.any_unread || !entry.is_read;
+    current.any_files = current.any_files || entry.has_files === true;
     current.system_locked =
       current.system_locked || entry.system_locked === true;
     if (entry.category_pinned && ts >= current.pinned_ts) {
@@ -1831,6 +1842,7 @@ function* derive_steps(): Generator<void, DerivedData, void> {
     { id: string; ts: number; pinned: boolean }[]
   >();
   const unread_reps = new Set<string>();
+  const file_reps = new Set<string>();
   const thread_reps = new Map<string, string>();
   const new_heads = new Map<EmailCategory, string>();
   const new_head_ts = new Map<EmailCategory, number>();
@@ -1852,6 +1864,7 @@ function* derive_steps(): Generator<void, DerivedData, void> {
     if (!bucket || !list) continue;
     thread_reps.set(key, rep.entry.id);
     bucket.total += 1;
+    if (rep.any_files) file_reps.add(rep.entry.id);
     if (rep.any_unread) {
       bucket.unread += 1;
       unread_reps.add(rep.entry.id);
@@ -1921,6 +1934,7 @@ function* derive_steps(): Generator<void, DerivedData, void> {
     counts,
     pages,
     unread_reps,
+    file_reps,
     thread_reps,
     new_heads,
     new_head_ids,
@@ -2037,6 +2051,14 @@ export async function wait_for_derived(): Promise<void> {
 
 export function get_counts(): CategoryCounts {
   return ensure_derived().counts;
+}
+
+export function has_unknown_file_flags(): boolean {
+  for (const entry of entries_map.values()) {
+    if (entry.has_files === undefined) return true;
+  }
+
+  return false;
 }
 
 export function is_index_reconciled(): boolean {
@@ -2256,6 +2278,9 @@ function listed_category_total(
   read_filter: CategoryReadFilter,
   kept_ids?: ReadonlySet<string>,
 ): number {
+  if (read_filter === "attachments") {
+    return filter_category_ids(category, read_filter).length;
+  }
   if (read_filter !== "all" && kept_ids && kept_ids.size > 0) {
     return filter_category_ids(category, read_filter, kept_ids).length;
   }
@@ -2278,6 +2303,9 @@ function filter_category_ids(
   const all_ids = current.pages.get(category) ?? [];
 
   if (read_filter === "all") return all_ids;
+  if (read_filter === "attachments") {
+    return all_ids.filter((id) => current.file_reps.has(id));
+  }
   const wants_unread = read_filter === "unread";
 
   return all_ids.filter(
@@ -2682,6 +2710,7 @@ function refresh_item_fields(
     message_ts: item.message_ts || item.created_at,
     is_read: item.is_read ?? base.is_read,
     is_pinned: item.is_pinned ?? base.is_pinned,
+    has_files: item.has_attachments ?? base.has_files,
   };
 
   if (snoozed_until) entry.snoozed_until = snoozed_until;
@@ -3020,6 +3049,7 @@ async function item_to_entry(
       ...(system_locked ? { system_locked: true } : {}),
       ...(is_spam_reportable(item) ? {} : { spam_exempt: true }),
       is_pinned: item.is_pinned ?? metadata?.is_pinned ?? false,
+      has_files: item.has_attachments === true,
       ...(snoozed_until ? { snoozed_until } : {}),
       ...(envelope
         ? { source, light_source: light_source(item, custom_categories_hash) }

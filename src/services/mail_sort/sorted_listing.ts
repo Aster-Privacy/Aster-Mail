@@ -63,6 +63,7 @@ export interface ListingRow {
 export interface ListingBuildOptions {
   yield_to_main?: () => Promise<void>;
   yield_every_ms?: number;
+  with_attachments?: boolean;
 }
 
 const YIELD_EVERY_MS = 8;
@@ -146,6 +147,15 @@ function with_stored_flags(
   };
 }
 
+function has_stored_attachment(
+  item: MailItem,
+  entry: DecryptedIndexEntry,
+): boolean {
+  return (
+    item.has_attachments === true || entry.metadata?.has_attachments === true
+  );
+}
+
 function shown_size(item: MailItem, entry: DecryptedIndexEntry): number {
   return Math.max(entry.metadata?.size_bytes ?? 0, item.size_bytes ?? 0);
 }
@@ -171,7 +181,10 @@ export async function build_sorted_listing(
 ): Promise<SortedListing | null> {
   track_mail_changes();
 
-  const key = request_key(view, field, order, grouped);
+  const with_attachments = options.with_attachments === true;
+  const key = `${request_key(view, field, order, grouped)}${
+    with_attachments ? "|a" : ""
+  }`;
   const cached = cached_listings.get(key);
 
   if (cached && cached.index === index) {
@@ -207,7 +220,8 @@ export async function build_sorted_listing(
         !seen.has(item.id) &&
         !is_reaction_entry(entry) &&
         !is_expired_mail(item, now) &&
-        item_in_sortable_view(item, view)
+        item_in_sortable_view(item, view) &&
+        (!with_attachments || has_stored_attachment(item, entry))
       ) {
         seen.add(item.id);
         records.push({

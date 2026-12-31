@@ -69,6 +69,25 @@ export function slice_client_page<T>(
   return items.slice(start, start + page_size);
 }
 
+export function local_filtered_page(
+  items: InboxEmail[],
+  filter: InboxFilterType,
+  current_page: number,
+  page_size: number,
+  open_email_id?: string | null,
+): { emails: InboxEmail[]; matching_total: number } {
+  const matching = apply_active_filter(
+    items,
+    filter,
+    kept_open_email_id(items, filter, open_email_id),
+  );
+
+  return {
+    emails: slice_client_page(matching, current_page, page_size),
+    matching_total: matching.length,
+  };
+}
+
 export function compute_total_pages(params: {
   effective_total: number;
   page_size: number;
@@ -240,12 +259,36 @@ export function remember_inbox_filter(
   remembered_filter = { key, filter };
 }
 
+export const INBOX_FILTER_REQUEST_EVENT = "astermail:inbox-filter-request";
+
+let requested_filter: { view: string; filter: InboxFilterType } | null = null;
+
+export function request_inbox_filter(
+  view: string,
+  filter: InboxFilterType,
+): void {
+  requested_filter = { view, filter };
+  window.dispatchEvent(new CustomEvent(INBOX_FILTER_REQUEST_EVENT));
+}
+
+export function take_requested_inbox_filter(
+  view: string,
+): InboxFilterType | null {
+  if (requested_filter?.view !== view) return null;
+
+  const { filter } = requested_filter;
+
+  requested_filter = null;
+
+  return filter;
+}
+
 export function kept_open_email_id(
   emails: InboxEmail[],
   filter: InboxFilterType,
   open_email_id: string | null | undefined,
 ): string | null {
-  if (!open_email_id) return null;
+  if (!open_email_id || filter === "attachments") return null;
 
   const open_email = emails.find((e) => e.id === open_email_id);
 

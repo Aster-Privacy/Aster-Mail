@@ -21,6 +21,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
 
 import { StorageSection } from "./storage_section";
 
@@ -111,7 +112,11 @@ describe("StorageSection spam cleanup", () => {
     document.body.appendChild(container);
     root = createRoot(container);
     await act(async () => {
-      root.render(<StorageSection />);
+      root.render(
+      <MemoryRouter>
+        <StorageSection />
+      </MemoryRouter>,
+    );
     });
   });
 

@@ -94,6 +94,7 @@ export interface ScheduledEmail {
   failure_reason?: string;
   created_at: string;
   updated_at: string;
+  has_attachments?: boolean;
 }
 
 export interface ScheduledEmailWithContent extends ScheduledEmail {
@@ -582,6 +583,7 @@ export async function list_scheduled_emails(
         failure_reason: item.failure_reason ?? undefined,
         created_at: item.created_at,
         updated_at: item.created_at,
+        has_attachments: item.has_attachments,
       })),
       total: response.data.total,
       has_more:
