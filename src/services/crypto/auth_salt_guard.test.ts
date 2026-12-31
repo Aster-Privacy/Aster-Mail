@@ -208,6 +208,63 @@ describe("auth salt guard flow", () => {
   });
 });
 
+describe("vault salts against saved login salts", () => {
+  beforeEach(() => {
+    h.store.clear();
+    localStorage.clear();
+    clear_auth_salt_session_state();
+  });
+
+  it("refuses an unseen vault salt that an earlier session used to sign in", async () => {
+    await require_usable_auth_salt(bytes(21, 16));
+    clear_auth_salt_session_state();
+
+    const vault = vault_with_salt(bytes(21, 16));
+
+    await expect(assert_vault_salt_not_auth_salt(vault)).rejects.toBeInstanceOf(
+      AuthSaltCollisionError,
+    );
+    await expect(assert_vault_salt_not_auth_salt(vault)).rejects.toBeInstanceOf(
+      AuthSaltCollisionError,
+    );
+  });
+
+  it("refuses an unseen vault salt held in a login salt record", async () => {
+    localStorage.setItem(
+      LOGIN_SALT_RECORDS_KEY,
+      JSON.stringify([{ key: "h:a", salt: array_to_base64(bytes(22, 16)) }]),
+    );
+
+    await expect(
+      assert_vault_salt_not_auth_salt(vault_with_salt(bytes(22, 16))),
+    ).rejects.toBeInstanceOf(AuthSaltCollisionError);
+  });
+
+  it("opens a vault salt this device already opened even if a login salt matches", async () => {
+    const vault = vault_with_salt(bytes(23, 16));
+
+    await assert_vault_salt_not_auth_salt(vault);
+    localStorage.setItem(
+      LOGIN_SALT_RECORDS_KEY,
+      JSON.stringify([{ key: "h:a", salt: array_to_base64(bytes(23, 16)) }]),
+    );
+
+    await expect(
+      assert_vault_salt_not_auth_salt(vault),
+    ).resolves.toBeUndefined();
+  });
+
+  it("opens a new vault salt after earlier sign-ins and password changes", async () => {
+    await require_usable_auth_salt(bytes(24, 16));
+    await require_usable_auth_salt(bytes(25, 32));
+    clear_auth_salt_session_state();
+
+    await expect(
+      assert_vault_salt_not_auth_salt(vault_with_salt(bytes(26, 16))),
+    ).resolves.toBeUndefined();
+  });
+});
+
 describe("known login salt lookups", () => {
   beforeEach(() => {
     localStorage.clear();

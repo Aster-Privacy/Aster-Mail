@@ -386,6 +386,14 @@ export async function assert_vault_salt_not_auth_salt(
   }
 
   const remembered = await load_remembered_vault_salts();
+
+  if (
+    !collides_with_remembered_salts(prefix, remembered) &&
+    is_known_login_salt(prefix)
+  ) {
+    throw new AuthSaltCollisionError();
+  }
+
   const updated = remember_salt_entry(remembered, prefix);
 
   if (
