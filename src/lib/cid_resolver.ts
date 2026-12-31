@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { with_lifted_images } from "./data_image_lift";
 import type { AttachmentMeta } from "@/services/crypto/attachment_crypto";
 
 import {
@@ -183,12 +184,12 @@ const CID_SRCSET_ATTRIBUTE_NAMES = CID_SRCSET_ATTRIBUTES.split("|");
 
 const FULL_DOCUMENT_TAG = /<(?:html|head|body)[\s>/]/i;
 
-interface ParsedMarkup {
+export interface ParsedMarkup {
   elements: Element[];
   serialize: () => string;
 }
 
-function parse_markup(html: string): ParsedMarkup {
+export function parse_markup(html: string): ParsedMarkup {
   if (FULL_DOCUMENT_TAG.test(html) && typeof DOMParser !== "undefined") {
     const parsed = new DOMParser().parseFromString(html, "text/html");
 
@@ -320,6 +321,15 @@ export function strip_unresolved_cid_references(
 ): string {
   if (!html || typeof document === "undefined") return html;
 
+  return with_lifted_images(html, (lifted) =>
+    strip_unresolved_lifted_references(lifted, pending),
+  );
+}
+
+function strip_unresolved_lifted_references(
+  html: string,
+  pending: boolean,
+): string {
   const css_pattern = cid_css_url_pattern(`[^"')\\s]+`);
   const pending_elements: Element[] = [];
 
@@ -553,16 +563,14 @@ export function is_generated_inline_cid(content_id: string): boolean {
   return GENERATED_INLINE_CID_PATTERN.test(normalize_cid(content_id));
 }
 
-const EMBEDDED_DATA_IMAGE_TAG =
-  /<img\b[^>]*?\ssrc\s*=\s*["']?\s*data:image\//i;
+const EMBEDDED_DATA_IMAGE_TAG = /<img\b[^>]*?\ssrc\s*=\s*["']?\s*data:image\//i;
 
 export function extract_body_inline_refs(
   html: string,
   own_message = false,
 ): BodyInlineRefs | undefined {
   const refs = extract_cid_references(html);
-  const embeds_data_images =
-    own_message && EMBEDDED_DATA_IMAGE_TAG.test(html);
+  const embeds_data_images = own_message && EMBEDDED_DATA_IMAGE_TAG.test(html);
 
   if (refs.length === 0) {
     return embeds_data_images
@@ -912,11 +920,7 @@ async function with_related_replacements(
 
   if (missing.size === 0) return plan;
 
-  const extra = await plan_related_cid_replacements(
-    missing,
-    related,
-    url_mode,
-  );
+  const extra = await plan_related_cid_replacements(missing, related, url_mode);
 
   if (extra.length === 0) return plan;
 
@@ -1194,7 +1198,8 @@ function plan_local_cid_resolution(
 
   for (const [key, original_cid] of distinct_refs) {
     const part = images.find(
-      (candidate) => !consumed.has(candidate) && keys_for(candidate).includes(key),
+      (candidate) =>
+        !consumed.has(candidate) && keys_for(candidate).includes(key),
     );
 
     if (!part) continue;

@@ -51,6 +51,8 @@ vi.mock("./key_manager", () => ({
 }));
 
 vi.mock("./ensure_ratchet_keys", () => ({
+  read_server_vault: async () =>
+    (await import("./memory_key_store")).get_vault_from_memory(),
   push_vault_to_server: async (
     _encrypted: string,
     _nonce: string,

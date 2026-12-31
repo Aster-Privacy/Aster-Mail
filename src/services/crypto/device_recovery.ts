@@ -18,7 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { EncryptedVault, RatchetKeySet } from "./key_manager_core";
+import type {
+  EncryptedVault,
+  LegacyDerivedKek,
+  RatchetKeySet,
+} from "./key_manager_core";
 import type { DeviceSnapshotRecord } from "./device_recovery_store";
 
 import { get_account_key_capabilities } from "../api/account_key";
@@ -45,6 +49,7 @@ import { merge_identity_keys_with } from "./identity_key_materials";
 import { decrypt_vault } from "./key_manager";
 import { retain_previous_ratchet_keys } from "./key_manager_core";
 import { lock_unlocked_pgp_key } from "./key_manager_pgp_keygen";
+import { merge_set_aside_keks } from "./retired_storage_keks";
 import { unlock_private_key } from "./key_manager_pgp_unlocked_cache";
 import {
   get_passphrase_from_memory,
@@ -52,7 +57,7 @@ import {
   is_vault_owned_by,
 } from "./memory_key_store";
 import {
-  commit_dropped_keys,
+  commit_allows_consume,
   commit_recovered_keys,
   harvest_storage_keys,
   latest_vault_for_commit,
@@ -217,6 +222,7 @@ export interface DeviceSnapshotPayload {
   unlocked_keys: [string, string][];
   storage_keys: string[];
   ratchet_keys: RatchetKeySet[];
+  set_aside_keks?: LegacyDerivedKek[];
 }
 
 function snapshot_aad(
@@ -323,6 +329,14 @@ function is_payload(value: unknown): value is DeviceSnapshotPayload {
         typeof pair[1] === "string",
     ) &&
     is_string_array(payload.storage_keys) &&
+    (payload.set_aside_keks === undefined ||
+      (Array.isArray(payload.set_aside_keks) &&
+        payload.set_aside_keks.every(
+          (entry) =>
+            typeof entry === "object" &&
+            entry !== null &&
+            typeof (entry as LegacyDerivedKek).k === "string",
+        ))) &&
     Array.isArray(payload.ratchet_keys) &&
     payload.ratchet_keys.every(
       (set) =>
@@ -420,6 +434,7 @@ async function build_payload(
     unlocked_keys,
     storage_keys,
     ratchet_keys: retain_previous_ratchet_keys(vault),
+    set_aside_keks: [...(vault.set_aside_storage_keks ?? [])],
   };
 }
 
@@ -688,6 +703,9 @@ async function recover_from_snapshots(
       identity_keys,
       ratchet_groups: opened.map(({ payload }) => payload.ratchet_keys),
       storage_keys,
+      set_aside_keks: merge_set_aside_keks(
+        ...opened.map(({ payload }) => payload.set_aside_keks),
+      ),
     });
 
     if (committed.roundtrip_failed) {
@@ -695,23 +713,26 @@ async function recover_from_snapshots(
 
       return absorbed_hashes;
     }
-    if (!committed.written) return absorbed_hashes;
-    if (commit_dropped_keys(committed)) {
+    if (!committed.written || committed.unreadable) return absorbed_hashes;
+    if (!commit_allows_consume(committed)) {
       record_attempts(user_id, opened_ids);
 
       return absorbed_hashes;
     }
 
+    const complete = opened.map(
+      ({ payload }, index) =>
+        identity_keys.absorbed[index] && payload.set_aside_keks !== undefined,
+    );
+
     opened.forEach(({ record }, index) => {
-      if (identity_keys.absorbed[index]) {
-        absorbed_hashes.add(record.source_hash);
-      }
+      if (complete[index]) absorbed_hashes.add(record.source_hash);
     });
 
     record_attempts(
       user_id,
       opened
-        .filter((_, index) => !identity_keys.absorbed[index])
+        .filter((_, index) => !complete[index])
         .map(({ record }) => record.snapshot_id),
     );
 
