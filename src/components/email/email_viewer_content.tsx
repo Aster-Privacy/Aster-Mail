@@ -39,6 +39,10 @@ import {
   subscribe_peer_identity_events,
 } from "@/services/crypto/ratchet_verification_status";
 import { confirm_internal_key_trust } from "@/services/key_trust_consent";
+import {
+  dismiss_sender_notice,
+  shown_identity_fingerprint,
+} from "@/services/crypto/dismiss_sender_notice";
 import { show_toast } from "@/components/toast/simple_toast";
 import { should_retry_cid, cid_retry_delay_ms } from "@/lib/cid_retry";
 import { resolve_content_blocking } from "@/components/email/resolve_content_blocking";
@@ -128,6 +132,23 @@ export function EmailViewerContent({
     () => get_peer_identity_event(email.sender.email),
     () => null,
   );
+  const shown_identity = useRef<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    let active = true;
+
+    shown_identity.current = undefined;
+
+    if (peer_identity_event) {
+      shown_identity_fingerprint(email.sender.email).then((fingerprint) => {
+        if (active) shown_identity.current = fingerprint;
+      });
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [email.sender.email, peer_identity_event]);
   const sender_key_standing = use_sender_key_standing(
     email.sender.email,
     peer_identity_event?.event === "unreadable",
@@ -735,6 +756,20 @@ export function EmailViewerContent({
                     {t("mail.trust_new_key")}
                   </button>
                 )}
+              <button
+                className="ml-2 font-medium text-txt-secondary hover:text-txt-primary"
+                data-testid="sender-identity-dismiss"
+                type="button"
+                onClick={() => {
+                  dismiss_sender_notice(
+                    email.sender.email,
+                    peer_identity_event.event,
+                    shown_identity.current,
+                  );
+                }}
+              >
+                {t("common.dismiss")}
+              </button>
             </p>
           )}
           {!peer_identity_event && message_sender_identity === "mismatch" && (

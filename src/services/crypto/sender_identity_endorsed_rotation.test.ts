@@ -124,6 +124,7 @@ import {
   get_peer_identity_event,
   record_peer_identity_event,
 } from "@/services/crypto/ratchet_verification_status";
+import { dismiss_sender_notice } from "@/services/crypto/dismiss_sender_notice";
 import {
   IDENTITY_PIN_PREFIX,
   SENDER_HISTORY_PREFIX,
@@ -213,6 +214,23 @@ describe("endorsed sender key rotation", () => {
     expect(await accept_endorsed_sender_rotation(SENDER, NEW_KEY, true)).toBe(
       true,
     );
+    expect(get_peer_identity_event(SENDER)?.event).toBe("rotated");
+  });
+
+  it("lets you dismiss a warning when no key was saved before", async () => {
+    record_peer_identity_event(SENDER, "rotated");
+
+    await dismiss_sender_notice(SENDER, "rotated", null);
+
+    expect(get_peer_identity_event(SENDER)).toBeNull();
+  });
+
+  it("keeps a warning about a saved key you have not seen", async () => {
+    await seed_pin(OLD_KEY);
+    record_peer_identity_event(SENDER, "rotated");
+
+    await dismiss_sender_notice(SENDER, "rotated", null);
+
     expect(get_peer_identity_event(SENDER)?.event).toBe("rotated");
   });
 
