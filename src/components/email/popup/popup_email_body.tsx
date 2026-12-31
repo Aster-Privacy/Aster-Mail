@@ -324,6 +324,7 @@ export function PopupEmailBody({
               is_read: email.is_read,
               thread_token: mail_item?.thread_token,
               thread_messages,
+              pending_count: pending_thread_count,
             })}
             sender_email={email.sender_email}
             sender_name={email.sender}

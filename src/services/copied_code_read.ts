@@ -70,6 +70,7 @@ interface OpenedMessage {
   is_read?: boolean;
   thread_token?: string | null;
   thread_messages?: readonly DecryptedThreadMessage[];
+  pending_count?: number;
 }
 
 type Translate = (key: TranslationKey) => string;
@@ -99,12 +100,14 @@ export function copied_code_message_from_reader({
   is_read,
   thread_token,
   thread_messages = [],
+  pending_count = 0,
 }: OpenedMessage): CopiedCodeMessage {
   const message = thread_messages.find((entry) => entry.id === id);
+  const known_read = message?.is_read ?? (is_read || undefined);
 
   return {
     id,
-    is_read: message?.is_read ?? (is_read || undefined),
+    is_read: !known_read && pending_count > 0 ? undefined : known_read,
     item_type: message?.item_type,
     thread_token,
     sibling_unread: thread_messages.some(
@@ -113,6 +116,7 @@ export function copied_code_message_from_reader({
     ),
     encrypted_metadata: message?.encrypted_metadata,
     metadata_nonce: message?.metadata_nonce,
+    metadata_version: message?.metadata_version,
   };
 }
 
@@ -120,15 +124,16 @@ async function with_server_state(
   message: CopiedCodeMessage,
 ): Promise<CopiedCodeMessage> {
   if (message.is_read !== undefined) return message;
+  const unknown_state = { ...message, sibling_unread: true };
   const status = await get_network_status();
 
-  if (!status.connected) return message;
+  if (!status.connected) return unknown_state;
   const response = await list_mail_items({ ids: [message.id] }).catch(
     () => null,
   );
   const item = response?.data?.items.find((entry) => entry.id === message.id);
 
-  if (!item) return message;
+  if (!item) return unknown_state;
 
   return {
     id: message.id,

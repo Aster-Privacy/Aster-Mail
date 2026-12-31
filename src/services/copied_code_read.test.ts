@@ -276,13 +276,66 @@ describe("marking a message read after its code is copied", () => {
     expect(get_read_intent("m2")).toBe(false);
   });
 
-  it("queues the change while offline", async () => {
+  it("keeps a conversation row unread when its state is unknown offline", async () => {
+    hoisted.connected.value = false;
+    const conversation = row({
+      thread_message_count: 2,
+      grouped_email_ids: ["m2", "m1"],
+    });
+
+    await mark_copied_code_read(copied_code_message_from_row(conversation), t);
+
+    expect(hoisted.enqueue_action).toHaveBeenCalledWith("mark_read", {
+      email_ids: ["m2"],
+      read: true,
+    });
+    expect(hoisted.adjust_stats_unread).not.toHaveBeenCalled();
+    const updated = apply_item_update_to_rows([conversation as never], {
+      id: "m2",
+      is_read: true,
+    });
+
+    expect(updated.emails[0].is_read).toBe(false);
+  });
+
+  it.each([
+    ["rejects", () => Promise.reject(new Error("offline"))],
+    ["finds nothing", () => Promise.resolve({ data: { items: [] } })],
+  ])(
+    "keeps a conversation row unread when the lookup %s",
+    async (_name, lookup) => {
+      hoisted.list_mail_items.mockImplementation(lookup);
+      const conversation = row({ thread_message_count: 2 });
+
+      await mark_copied_code_read(
+        copied_code_message_from_row(conversation),
+        t,
+      );
+
+      expect(
+        hoisted.update_item_metadata.mock.calls.map((call) => call[0]),
+      ).toEqual(["m2"]);
+      expect(hoisted.adjust_stats_unread).not.toHaveBeenCalled();
+      const updated = apply_item_update_to_rows([conversation as never], {
+        id: "m2",
+        is_read: true,
+      });
+
+      expect(updated.emails[0].is_read).toBe(false);
+    },
+  );
+
+  it("marks a single message row read and counts it while offline", async () => {
     hoisted.connected.value = false;
 
-    await mark_copied_code_read(
-      copied_code_message_from_row(row({ thread_message_count: 2 })),
-      t,
-    );
+    await mark_copied_code_read(copied_code_message_from_row(row()), t);
+
+    const updated = apply_item_update_to_rows([row() as never], {
+      id: "m2",
+      is_read: true,
+    });
+
+    expect(updated.emails[0].is_read).toBe(true);
 
     expect(hoisted.enqueue_action).toHaveBeenCalledWith("mark_read", {
       email_ids: ["m2"],
@@ -337,6 +390,24 @@ describe("marking a message read after its code is copied", () => {
     expect(hoisted.update_item_metadata).not.toHaveBeenCalled();
   });
 
+  it("checks the conversation while its other messages are loading", async () => {
+    server_item({ thread_unread_count: 2 });
+    const target = copied_code_message_from_reader({
+      id: "m2",
+      thread_token: "t1",
+      pending_count: 1,
+      thread_messages: [
+        { id: "m2", item_type: "received", is_read: false },
+      ] as DecryptedThreadMessage[],
+    });
+
+    await mark_copied_code_read(target, t);
+
+    expect(hoisted.list_mail_items).toHaveBeenCalledTimes(1);
+    expect(hoisted.update_item_metadata).toHaveBeenCalledTimes(1);
+    expect(hoisted.adjust_stats_unread).not.toHaveBeenCalled();
+  });
+
   it("reads the state of the shown message in the reader", async () => {
     const thread_messages = [
       { id: "m1", item_type: "received", is_read: false },
@@ -346,6 +417,7 @@ describe("marking a message read after its code is copied", () => {
         is_read: false,
         encrypted_metadata: "own",
         metadata_nonce: "own-nonce",
+        metadata_version: 4,
       },
     ] as DecryptedThreadMessage[];
     const target = copied_code_message_from_reader({
@@ -359,6 +431,7 @@ describe("marking a message read after its code is copied", () => {
       is_read: false,
       sibling_unread: true,
       encrypted_metadata: "own",
+      metadata_version: 4,
     });
 
     await mark_copied_code_read(target, t);
