@@ -3843,10 +3843,8 @@ button.mail_row_actions:hover {
   background-clip: border-box;
 }
 
-.mail_row:is(.mail_row_selected, .bg-surf-hover, :hover),
-[data-row-email-id]:has(
-    > .mail_row:is(.mail_row_selected, .bg-surf-hover, :hover)
-  )
+.mail_row.mail_row_selected,
+[data-row-email-id]:has(> .mail_row.mail_row_selected)
   + [data-row-email-id]
   > .mail_row {
   --mail_row_divider: color-mix(
