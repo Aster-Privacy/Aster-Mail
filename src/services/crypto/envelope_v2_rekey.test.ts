@@ -49,6 +49,7 @@ import {
   reset_level2_state,
 } from "./vault_level2";
 
+import { begin_message_open } from "@/lib/message_open_gate";
 import {
   mark_list_painted,
   reset_list_paint_gate,
@@ -388,6 +389,47 @@ describe("run_envelope_v2_rekey", () => {
       "d1",
       "d2",
     ]);
+  });
+
+  it("leaves a draft alone when it was opened during a pause", async () => {
+    const { deps, list, update } = make_deps({
+      draft: [{ items: [item("d1", "good-d1")] }],
+    });
+    const busy = new Set<string>();
+    const end_open = begin_message_open();
+
+    deps.is_draft_busy = (id) => busy.has(id);
+    const pending = run_envelope_v2_rekey(USER_ID, deps);
+
+    await vi.waitFor(() =>
+      expect(list.mock.calls.at(-1)?.[0].item_type).toBe("draft"),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    busy.add("d1");
+    end_open();
+
+    expect(await pending).toBe("incomplete");
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("stops when the account changed during a pause", async () => {
+    const { deps, list, update } = make_deps({
+      draft: [{ items: [item("d1", "good-d1")] }],
+    });
+    let vault = { identity_key: "first", data_kek: DATA_KEK };
+    const end_open = begin_message_open();
+
+    deps.get_vault = () => vault as EncryptedVault;
+    const pending = run_envelope_v2_rekey(USER_ID, deps);
+
+    await vi.waitFor(() =>
+      expect(list.mock.calls.at(-1)?.[0].item_type).toBe("draft"),
+    );
+    vault = { identity_key: "second", data_kek: DATA_KEK };
+    end_open();
+
+    expect(await pending).toBe("paused");
+    expect(update).not.toHaveBeenCalled();
   });
 
   it("keeps a held draft open across bounded runs", async () => {

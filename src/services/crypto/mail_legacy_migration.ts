@@ -71,6 +71,7 @@ import {
 import { open_vouched_login_salted_envelope } from "./vouched_login_salt_envelope";
 import { is_legacy_unverified } from "./sent_encryption_evidence";
 import { zero_uint8_array } from "./secure_memory";
+import { has_same_storage_keys } from "./storage_key_identity";
 
 import { create_background_slicer } from "@/lib/background_yield";
 import { run_after_list_painted } from "@/services/list_paint_gate";
@@ -607,7 +608,7 @@ type MetadataOutcome = RewrapOutcome | "unsealable";
 export async function migrate_item_metadata(
   item: Pick<MailItem, "id"> & MetadataFields,
   metadata_key: Uint8Array,
-  deps: Pick<MailLegacyMigrationDeps, "update_metadata">,
+  deps: Pick<MailLegacyMigrationDeps, "update_metadata" | "get_item">,
   prior_keys: Uint8Array[] = [],
 ): Promise<RewrapOutcome> {
   const outcome = await migrate_item_metadata_detail(
@@ -648,7 +649,7 @@ async function seal_verified_metadata(
 async function migrate_item_metadata_detail(
   item: Pick<MailItem, "id"> & MetadataFields,
   metadata_key: Uint8Array,
-  deps: Pick<MailLegacyMigrationDeps, "update_metadata">,
+  deps: Pick<MailLegacyMigrationDeps, "update_metadata" | "get_item">,
   prior_keys: Uint8Array[],
 ): Promise<MetadataOutcome> {
   const state = await classify_stored_metadata(item, metadata_key, prior_keys);
@@ -664,6 +665,20 @@ async function migrate_item_metadata_detail(
   }
 
   try {
+    if (deps.get_item) {
+      const latest = await deps.get_item(item.id);
+
+      if (!latest.data) {
+        return latest.error ? classify_rewrap_response(latest) : "paused";
+      }
+      if (
+        latest.data.encrypted_metadata !== item.encrypted_metadata ||
+        latest.data.metadata_nonce !== item.metadata_nonce
+      ) {
+        return "changed";
+      }
+    }
+
     return classify_rewrap_response(
       await deps.update_metadata(item.id, {
         encrypted_metadata: blob.encrypted_data,
@@ -1030,9 +1045,7 @@ async function process_item(
   }
   if (scan_slicer.should_yield()) {
     await scan_slicer.yield();
-    if (deps.get_vault()?.identity_key !== keys.vault.identity_key) {
-      return "paused";
-    }
+    if (!has_same_storage_keys(deps.get_vault(), keys.vault)) return "paused";
   }
   if (deps.is_draft_busy?.(item.id)) {
     note_retry(state, item.id, false);

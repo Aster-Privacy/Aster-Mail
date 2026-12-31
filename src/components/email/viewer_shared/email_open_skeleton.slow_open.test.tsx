@@ -24,7 +24,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EmailOpenSkeleton } from "./email_open_skeleton";
 
-import { VIEWER_LOAD_DEADLINE_MS } from "@/services/load_deadline";
+import { SLOW_OPEN_RETRY_MS } from "@/services/load_deadline";
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
@@ -68,7 +68,7 @@ describe("EmailOpenSkeleton during a long load", () => {
 
   it("keeps the loading state and offers a retry", async () => {
     show("first");
-    await advance(VIEWER_LOAD_DEADLINE_MS - 100);
+    await advance(SLOW_OPEN_RETRY_MS - 100);
     expect(retry_button()).toBeNull();
 
     await advance(200);
@@ -81,7 +81,7 @@ describe("EmailOpenSkeleton during a long load", () => {
 
   it("starts over when another message opens", async () => {
     show("first");
-    await advance(VIEWER_LOAD_DEADLINE_MS + 100);
+    await advance(SLOW_OPEN_RETRY_MS + 100);
     expect(retry_button()).not.toBeNull();
 
     show("second");

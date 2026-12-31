@@ -22,6 +22,7 @@ export const THREAD_MESSAGE_DECRYPT_DEADLINE_MS = 12_000;
 
 export const REACTION_PAINT_WAIT_MS = 800;
 export const VIEWER_LOAD_DEADLINE_MS = 15_000;
+export const SLOW_OPEN_RETRY_MS = 6_000;
 export const DEADLINE_TICK_MS = 250;
 export const DEADLINE_TICK_GRACE_MS = 50;
 export const DEADLINE_MAX_STRETCH = 4;

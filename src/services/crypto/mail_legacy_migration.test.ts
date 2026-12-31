@@ -714,6 +714,56 @@ describe("run_mail_legacy_migration", () => {
     }
   });
 
+  it("keeps details that changed while the pass was paused", async () => {
+    const metadata_key = new Uint8Array(32).fill(3);
+    const current = await encrypt_envelope_with_identity_key(
+      { subject: "new" },
+      IDENTITY,
+    );
+    const before = await encrypt_metadata(
+      { is_read: false },
+      PUBLIC_RAW,
+      METADATA_CONTEXT,
+    );
+    const after = await encrypt_metadata(
+      { is_read: true, category: "social" },
+      metadata_key,
+      METADATA_CONTEXT,
+    );
+    let stored = item("a", current, before!);
+    const end_open = begin_message_open();
+    const h = harness(
+      [stored],
+      { get_item: vi.fn(async () => ({ data: stored })) },
+      metadata_key,
+    );
+    const pending = run_mail_legacy_migration(OWNER, h.deps);
+
+    await vi.waitFor(() => expect(h.deps.list).toHaveBeenCalled());
+    stored = item("a", current, after!);
+    end_open();
+    await pending;
+
+    expect(h.update_metadata).not.toHaveBeenCalled();
+  });
+
+  it("stops when the storage key changed while the pass was paused", async () => {
+    const legacy = await seal_identity_under(PUBLIC_RAW, { subject: "old" });
+    let vault = { identity_key: IDENTITY, data_kek: "before" };
+    const end_open = begin_message_open();
+    const h = harness([item("a", legacy)], {
+      get_vault: () => vault as EncryptedVault,
+    });
+    const pending = run_mail_legacy_migration(OWNER, h.deps);
+
+    await vi.waitFor(() => expect(h.deps.list).toHaveBeenCalled());
+    vault = { identity_key: IDENTITY, data_kek: "after" };
+    end_open();
+
+    expect(await pending).toBe("paused");
+    expect(h.rewrap).not.toHaveBeenCalled();
+  });
+
   it("pauses for an opening message and finishes after the app is killed", async () => {
     const total = 120;
     const kill_after = 70;

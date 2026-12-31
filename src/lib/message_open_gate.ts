@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-export const MESSAGE_OPEN_MAX_HOLD_MS = 30_000;
+export const MESSAGE_OPEN_MAX_HOLD_MS = 60_000;
 
 const held_opens = new Set<symbol>();
 const idle_waiters = new Set<() => void>();

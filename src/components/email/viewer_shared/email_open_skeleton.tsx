@@ -24,7 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import { use_i18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
-import { VIEWER_LOAD_DEADLINE_MS } from "@/services/load_deadline";
+import { SLOW_OPEN_RETRY_MS } from "@/services/load_deadline";
 
 const REVEAL_DELAY_MS = 80;
 
@@ -40,7 +40,7 @@ interface EmailOpenSkeletonProps {
 
 function SlowOpenRetry({ on_retry }: { on_retry: () => void }) {
   const { t } = use_i18n();
-  const is_slow = use_delayed_flag(true, VIEWER_LOAD_DEADLINE_MS, 0);
+  const is_slow = use_delayed_flag(true, SLOW_OPEN_RETRY_MS, 0);
 
   if (!is_slow) return null;
 
