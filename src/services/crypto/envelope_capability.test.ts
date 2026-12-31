@@ -456,3 +456,65 @@ describe("report_envelope_capability_if_due", () => {
     expect(helper.posts[0].stored_key_version).toBe(1);
   });
 });
+
+describe("held identity report", () => {
+  const held = { identity_key_sha256: "key-hash", vault_sha256: "vault-hash" };
+
+  function setup(overrides: Partial<EnvelopeCapabilityDeps> = {}) {
+    let marker = "nonce-a";
+    const sent: unknown[] = [];
+    const base = make_deps();
+    const post: EnvelopeCapabilityDeps["post"] = async (...args) => {
+      sent.push(args[10]);
+
+      return base.deps.post(...args);
+    };
+
+    return {
+      sent,
+      deps: {
+        ...base.deps,
+        post,
+        vault_marker: () => marker,
+        held_identity: async () => held,
+        ...overrides,
+      },
+      change_vault: () => {
+        marker = "nonce-b";
+      },
+    };
+  }
+
+  it("sends the proof with the report", async () => {
+    const { deps, sent } = setup();
+
+    await report_envelope_capability_if_due(user_id, false, deps);
+
+    expect(sent).toEqual([held]);
+  });
+
+  it("reports again only after the vault changes", async () => {
+    const { deps, sent, change_vault } = setup();
+
+    await report_envelope_capability_if_due(user_id, false, deps);
+    await report_envelope_capability_if_due(user_id, false, deps);
+    expect(sent).toHaveLength(1);
+
+    change_vault();
+    await report_envelope_capability_if_due(user_id, false, deps);
+    expect(sent).toHaveLength(2);
+  });
+
+  it("sends the rest of the report and retries when the proof fails", async () => {
+    const { deps, sent } = setup({
+      held_identity: async () => {
+        throw new Error("offline");
+      },
+    });
+
+    await report_envelope_capability_if_due(user_id, false, deps);
+    await report_envelope_capability_if_due(user_id, false, deps);
+
+    expect(sent).toEqual([null, null]);
+  });
+});
