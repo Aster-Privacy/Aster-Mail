@@ -49,6 +49,7 @@ import {
 import {
   check_and_pin_identity,
   flag_recipient_untrusted,
+  is_recipient_flagged_untrusted,
   read_peer_downgrade_floor,
   identity_pin_presence,
 } from "./ratchet_identity_pin";
@@ -603,7 +604,14 @@ async function encrypt_for_ratchet_recipient_unlocked(
         }
       }
 
-      if (sender_changed || recipient_changed) {
+      if (
+        sender_changed ||
+        recipient_changed ||
+        (!local_bundle &&
+          (await is_recipient_flagged_untrusted(
+            (recipient_email ?? recipient_username).toLowerCase(),
+          )))
+      ) {
         ratchet = null;
       }
     }
@@ -1044,8 +1052,9 @@ export async function recipient_post_quantum_status(
 
   const existing = await load_ratchet_state(conversation_id);
   const bootstrap = existing?.get_bootstrap();
+  const peer = (recipient_email ?? recipient_username).toLowerCase();
 
-  if (bootstrap) {
+  if (bootstrap && !(await is_recipient_flagged_untrusted(peer))) {
     const session_status = await session_post_quantum_status(
       bootstrap,
       recipient_username,
@@ -1069,7 +1078,6 @@ export async function recipient_post_quantum_status(
 
   note_identity(bundle.kem_identity_key);
 
-  const peer = (recipient_email ?? recipient_username).toLowerCase();
   const verification = await settle_own_bundle(
     peer,
     bundle,
