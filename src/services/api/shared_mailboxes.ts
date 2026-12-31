@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { ReauthProof } from "@/services/api/step_up";
 import type { PgpKeyData } from "@/services/crypto/key_manager_core";
 
 import { api_client, type ApiResponse } from "@/services/api/client";
@@ -98,6 +99,7 @@ export interface RotateSharedMailboxParams {
   vault_kdf_iterations?: number;
   expected_vault_updated_at: string;
   grants: { member_user_id: string; wrapped_grant: string }[];
+  owner_proof?: ReauthProof;
 }
 
 export function list_shared_mailboxes(): Promise<
@@ -132,10 +134,16 @@ export function add_shared_mailbox_grant(
   member_user_id: string,
   wrapped_grant: string,
   credential_epoch: number,
+  owner_proof?: ReauthProof,
 ): Promise<ApiResponse<{ success: boolean }>> {
   return api_client.post<{ success: boolean }>(
     `/payments/v1/family/shared-mailboxes/${mailbox_id}/grants`,
-    { member_user_id, wrapped_grant, credential_epoch },
+    {
+      member_user_id,
+      wrapped_grant,
+      credential_epoch,
+      ...(owner_proof ? { owner_proof } : {}),
+    },
   );
 }
 
@@ -160,8 +168,10 @@ export function rotate_shared_mailbox(
 
 export function delete_shared_mailbox(
   mailbox_id: string,
+  proof?: ReauthProof,
 ): Promise<ApiResponse<{ success: boolean }>> {
   return api_client.delete<{ success: boolean }>(
     `/payments/v1/family/shared-mailboxes/${mailbox_id}`,
+    proof ? { data: proof } : undefined,
   );
 }

@@ -20,16 +20,12 @@
 //
 import type { RatchetEnvelope, RatchetRecipientData } from "./ratchet_types";
 
-import {
-  account_key_set,
-  address_receiver_key_sets,
-} from "./address_identity_entry";
+import { address_receiver_key_sets } from "./address_identity_entry";
 import { is_own_address_identity_key } from "./address_sender_identity";
 import { base64_to_array, canonical_base64_to_array } from "./base64";
 import {
   DoubleRatchet,
   InvalidRatchetStateError,
-  is_skip_limit_error,
   SkipLimitError,
   type EncryptedMessage,
   type RatchetKeyPair,
@@ -40,6 +36,7 @@ import { type RatchetKeySet } from "./key_manager_core";
 import {
   fetch_from_escrow,
   fetch_verified_from_escrow,
+  upload_to_escrow,
 } from "./message_escrow";
 import {
   derive_conversation_id,
@@ -68,21 +65,19 @@ import {
   first_contact_standing,
   is_first_contact_unconfirmed,
   is_identity_confirmed_by_user,
-  lookup_owner_key_pin,
   note_first_contact_identity,
   read_peer_downgrade_floor,
 } from "./ratchet_identity_pin";
 import { is_owner_pin_satisfied } from "./owner_pin_gate";
-import { is_replaced_key } from "./retired_identity_keys";
 import { delivered, track_delivery } from "./ratchet_repeated_delivery";
 import { bind_delivery, bind_position } from "./delivery_log";
 import { open_as_one_item } from "./session_opening_record";
 import {
-  session_opening,
   unproven_opening,
   without_proof,
   type RatchetSessionPlaintext,
   type RecoveredLanePlaintext,
+  session_opening,
 } from "./ratchet_session_plaintext";
 import {
   record_bound_opening,
@@ -107,7 +102,6 @@ import {
   claim_lane_nonce,
   lookup_lane_sender_pin,
 } from "./ratchet_lane_sender_pin";
-import { escrow_and_strip_lanes } from "./ratchet_lane_strip";
 import { note_escrow_sender, settle_escrow_marks } from "./escrow_marks";
 import { held_escrow, opening_undecided } from "./undecided_openings";
 import {
@@ -115,6 +109,18 @@ import {
   sender_check_answered,
 } from "./settled_sender_check";
 import { escrow_settled, settles_opening } from "./unsettled_openings";
+import { keeps_handshake_strength, labelled_attempt } from "./unproven_sender";
+import {
+  forget_skip_limited_conversation,
+  is_skip_limited,
+  note_session_decrypt_failure,
+  remember_skip_limited_message,
+  take_skip_limit_hit,
+} from "./skip_limited_messages";
+import {
+  has_escrow_upgrade_miss,
+  note_escrow_upgrade_miss,
+} from "./escrow_upgrade_misses";
 import { note_opening_claim } from "./opening_claims";
 import { recovery_lane_verdict } from "./recovery_lane_trust";
 import { lane_commitment, settle_lane_pin } from "./ratchet_lane_commitment";
@@ -195,21 +201,24 @@ import {
   AccountBindingRefusedError,
 } from "./sender_identity_authentication";
 import {
-  compute_signed_prekey_id,
+  checked_owners,
+  is_sender_owner_fingerprint,
+  owner_claim_standing,
+  checked_owner,
+} from "./opening_owner_claim";
+import {
   receive_handshake,
   X3DH_VERSION_ACCOUNT_BOUND,
-  X3DH_VERSION_LEGACY,
-  X3DH_VERSION_ONE_TIME_BOUND,
   type HandshakeBinding,
 } from "./x3dh";
-import { fingerprint_from_hex } from "./handshake_keys/bundle_signing";
+import {
+  fingerprint_from_hex,
+  fingerprint_to_hex,
+} from "./handshake_keys/bundle_signing";
 import {
   is_below_remembered_x3dh,
   opened_below_handshake_floor,
-  received_session_floor_allows,
 } from "./handshake_version_memory";
-import { session_contradicts_pin } from "./ratchet_owner_pin_reuse";
-import type { ReplyBinding } from "./ratchet_state_types";
 import { note_persistent_downgrade } from "./handshake_keys/downgrade_marker";
 import {
   is_weak_bootstrap_session,
@@ -219,10 +228,7 @@ import {
   type ReopenedSender,
 } from "./first_contact_notice";
 import { discard_opening_one_time_prekey } from "./opening_prekey";
-import {
-  published_owner_fingerprint,
-  responder_binding,
-} from "./ratchet_receive_io";
+import { responder_binding } from "./ratchet_receive_io";
 import {
   escrow_account_bound,
   opening_key_standing,
@@ -239,6 +245,17 @@ import {
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { ignore_error } from "@/lib/ignore_error";
+import {
+  is_newer_or_crossed_start,
+  may_promote_archived,
+  opened_by_skipped_key,
+  remember_reply_candidate,
+  reply_candidates,
+} from "./ratchet_reply_promotion";
+import {
+  order_key_sets_for_signed_prekey,
+  receiver_key_sets,
+} from "./ratchet_receiver_key_sets";
 
 export class AmbiguousRatchetMessageError extends Error {
   constructor() {
@@ -259,74 +276,22 @@ interface RatchetDecryptAttempt {
   error: unknown;
 }
 
-const MAX_SKIP_LIMITED_MESSAGES = 1024;
-const skip_limit_hits = new Set<string>();
-const skip_limited_messages = new Map<string, string>();
+export { reset_skip_limited_messages } from "./skip_limited_messages";
 
-function note_session_decrypt_failure(
-  message_key: string,
-  error: unknown,
-): void {
-  if (message_key && is_skip_limit_error(error)) {
-    skip_limit_hits.add(message_key);
-  }
-}
-
-function remember_skip_limited_message(
-  skip_key: string,
-  conversation_id: string,
-): void {
-  skip_limited_messages.delete(skip_key);
-  skip_limited_messages.set(skip_key, conversation_id);
-
-  while (skip_limited_messages.size > MAX_SKIP_LIMITED_MESSAGES) {
-    const oldest = skip_limited_messages.keys().next();
-
-    if (oldest.done) return;
-
-    skip_limited_messages.delete(oldest.value);
-  }
-}
-
-function forget_skip_limited_conversation(conversation_id: string): void {
-  for (const [key, conversation] of skip_limited_messages) {
-    if (conversation === conversation_id) {
-      skip_limited_messages.delete(key);
-    }
-  }
-}
-
-export function reset_skip_limited_messages(): void {
-  skip_limit_hits.clear();
-  skip_limited_messages.clear();
-}
-
-const MAX_ESCROW_UPGRADE_MISSES = 2048;
-const escrow_upgrade_misses = new Set<string>();
 const stripped_ratchets = new WeakSet<DoubleRatchet>();
 const pq_stripped = new WeakSet<RatchetRecipientData>();
-
-function note_escrow_upgrade_miss(dedupe_key: string): void {
-  escrow_upgrade_misses.add(dedupe_key);
-
-  while (escrow_upgrade_misses.size > MAX_ESCROW_UPGRADE_MISSES) {
-    const oldest = escrow_upgrade_misses.values().next();
-
-    if (oldest.done) return;
-
-    escrow_upgrade_misses.delete(oldest.value);
-  }
-}
 
 async function prefer_escrowed_plaintext(
   plaintext: string,
   dedupe_key: string,
   message_id: string | undefined,
   binding: PlaintextBinding,
-): Promise<string> {
-  if (!is_unauthenticated_plaintext(plaintext, dedupe_key)) return plaintext;
-  if (escrow_upgrade_misses.has(dedupe_key)) return plaintext;
-  if (await opening_undecided(dedupe_key, binding)) return plaintext;
+): Promise<{ plaintext: string; from_escrow: boolean }> {
+  const kept = { plaintext, from_escrow: false };
+
+  if (!is_unauthenticated_plaintext(plaintext, dedupe_key)) return kept;
+  if (has_escrow_upgrade_miss(dedupe_key)) return kept;
+  if (await opening_undecided(dedupe_key, binding)) return kept;
 
   let escrowed: string | null;
 
@@ -337,13 +302,13 @@ async function prefer_escrowed_plaintext(
       note_escrow_upgrade_miss(dedupe_key);
     }
 
-    return plaintext;
+    return kept;
   }
 
   if (escrowed === null) {
     note_escrow_upgrade_miss(dedupe_key);
 
-    return plaintext;
+    return kept;
   }
 
   clear_unauthenticated_plaintext(escrowed, dedupe_key);
@@ -354,7 +319,7 @@ async function prefer_escrowed_plaintext(
     note_message_sender_identity(message_id ?? dedupe_key);
   }
 
-  return escrowed;
+  return { plaintext: escrowed, from_escrow: true };
 }
 
 async function sender_continuity(
@@ -427,36 +392,6 @@ async function is_first_contact(
   ).catch(() => false));
 }
 
-type OwnerClaimStanding =
-  "none" | "matched" | "outdated" | "refused" | "unknown";
-
-async function owner_claim_standing(
-  data: RatchetRecipientData | null,
-  sender_email: string,
-): Promise<OwnerClaimStanding> {
-  if (!data?.ephemeral_key) return "none";
-  if ((data.x3dh_v ?? 0) < X3DH_VERSION_ACCOUNT_BOUND) return "none";
-  if (!data.ifp || !fingerprint_from_hex(data.ifp)) return "refused";
-
-  const peer = sender_email.trim().toLowerCase();
-
-  try {
-    const pin = await lookup_owner_key_pin(peer);
-
-    if (pin === "unreadable" || pin?.conflict) return "unknown";
-    if (is_replaced_key(pin, data.ifp)) return "outdated";
-    if (pin) return pin.fingerprint === data.ifp ? "matched" : "refused";
-
-    const published = await published_owner_fingerprint(peer);
-
-    if (published === null) return "unknown";
-
-    return published === data.ifp ? "matched" : "outdated";
-  } catch {
-    return "unknown";
-  }
-}
-
 async function is_account_bound_opening(
   dedupe_key: string,
   binding: PlaintextBinding,
@@ -478,7 +413,14 @@ async function settle_cached_plaintext(
   binding: PlaintextBinding,
   sent_at?: number,
 ): Promise<RatchetDecryptAttempt> {
-  const claim = await owner_claim_standing(data, sender_email);
+  const was_unproven = is_unauthenticated_plaintext(cached, dedupe_key);
+  const opened_fingerprint = (await read_cached_opening(dedupe_key, binding))
+    ?.owner_fingerprint;
+  const claim = await owner_claim_standing(
+    data,
+    sender_email,
+    opened_fingerprint,
+  );
   const uncommitted = is_shown_unverified_without_commitment(data);
 
   if (
@@ -494,12 +436,15 @@ async function settle_cached_plaintext(
     };
   }
 
-  const plaintext = await prefer_escrowed_plaintext(
+  const { plaintext, from_escrow } = await prefer_escrowed_plaintext(
     cached,
     dedupe_key,
     message_id,
     binding,
   );
+  const still_unproven = was_unproven && !from_escrow;
+
+  if (still_unproven) mark_unauthenticated_plaintext(plaintext, dedupe_key);
   const opening = await read_cached_opening(dedupe_key, binding);
   const standing: OpeningStanding = opening?.downgraded
     ? "downgraded"
@@ -532,6 +477,7 @@ async function settle_cached_plaintext(
   await reopen_cleared_sender(...saved, sender_email);
   if (
     is_unconfirmed_sender_plaintext(plaintext, dedupe_key) &&
+    !still_unproven &&
     !is_unauthenticated_plaintext(plaintext, dedupe_key) &&
     (await settles_opening(opening, data, ...saved))
   ) {
@@ -589,9 +535,15 @@ async function settle_cached_plaintext(
         judged_key,
         { sender_confirmed: true },
       );
-      escrow_settled(opening, ...saved);
+      escrow_settled(opening, plaintext, dedupe_key, binding);
     } else if (checked) {
-      await save_checked_sender(opening, judged_key, ...saved);
+      await save_checked_sender(
+        opening,
+        judged_key,
+        plaintext,
+        dedupe_key,
+        binding,
+      );
     }
   }
 
@@ -649,11 +601,10 @@ async function attempt_ratchet_decrypt(
     let decrypted: RatchetSessionPlaintext | null = null;
     let decrypt_error: unknown = null;
     const skip_key = attempt_digest([dedupe_key, data?.header, data?.kc]);
-    const skip_limited =
-      dedupe_key !== undefined && skip_limited_messages.has(skip_key);
+    const skip_limited = dedupe_key !== undefined && is_skip_limited(skip_key);
 
     if (dedupe_key) {
-      skip_limit_hits.delete(dedupe_key);
+      take_skip_limit_hit(dedupe_key);
     }
 
     if (data && skip_limited) {
@@ -681,7 +632,7 @@ async function attempt_ratchet_decrypt(
       }
     }
 
-    if (dedupe_key && skip_limit_hits.delete(dedupe_key) && !decrypted) {
+    if (dedupe_key && take_skip_limit_hit(dedupe_key) && !decrypted) {
       remember_skip_limited_message(skip_key, conversation_id);
     }
 
@@ -764,22 +715,28 @@ async function attempt_ratchet_decrypt(
       if (continuity === "unreadable")
         record_peer_identity_event(sender_email, "unreadable");
 
+      let from_escrow = false;
+
       if (dedupe_key && lane_plaintext) {
         const kept = await from_cache("kept");
 
         if (kept) return kept;
 
-        plaintext = await prefer_escrowed_plaintext(
+        ({ plaintext, from_escrow } = await prefer_escrowed_plaintext(
           plaintext,
           dedupe_key,
           message_id,
           binding,
-        );
+        ));
       }
 
-      const unauthenticated =
-        unproven(plaintext) || (lane_plaintext && plaintext === "");
-      const from_escrow = lane_plaintext && !unauthenticated;
+      const unauthenticated = lane_plaintext
+        ? !from_escrow || unproven(plaintext) || plaintext === ""
+        : unproven(plaintext);
+
+      if (lane_plaintext && unauthenticated) {
+        mark_unauthenticated_plaintext(plaintext, dedupe_key ?? "");
+      }
       const opened_at = Date.now();
       const { standing, saved_sent_at: server_sent_at } =
         await judge_first_opening(
@@ -802,11 +759,25 @@ async function attempt_ratchet_decrypt(
           : continuity !== "known" ||
             decrypted.weak_bootstrap ||
             first_contact);
+      const opening_gap = from_escrow
+        ? undefined
+        : !uncommitted &&
+          !downgraded &&
+          !unauthenticated &&
+          decrypted.strict_weak !== true &&
+          !pq_stripped.has(data!) &&
+          (await keeps_handshake_strength(data!, vault, sender_email));
       const opening = {
         downgraded,
+        ...(opening_gap !== undefined ? { opening_gap } : {}),
         account_unbound: decrypted.account_unbound,
         sent_at: opened_at,
         server_sent_at,
+        ...(!lane_plaintext &&
+        !decrypted.account_unbound &&
+        decrypted.owner_fingerprint
+          ? { owner_fingerprint: decrypted.owner_fingerprint }
+          : {}),
         ...(await marked(decrypted, sender_email, attributed && first_contact)),
       };
 
@@ -878,8 +849,7 @@ async function attempt_ratchet_decrypt(
           opening,
         );
         if (!decrypted.sender_unchecked) {
-          void escrow_and_strip_lanes(
-            decrypted.unsettled ? undefined : message_id,
+          void upload_to_escrow(
             dedupe_key,
             plaintext,
             binding,
@@ -988,7 +958,13 @@ export async function decrypt_ratchet_message(
 
   const our_match = resolve_recipient_data(our_email, envelope);
   const our_data = our_match?.data ?? null;
-  const attempt = track_delivery(attempt_ratchet_decrypt);
+  const attempt = track_delivery(
+    labelled_attempt(attempt_ratchet_decrypt, {
+      build_dedupe_key,
+      derive_conversation_id,
+      sender_continuity,
+    }),
+  );
 
   const primary = await attempt(
     our_match?.address ?? our_email,
@@ -1070,65 +1046,6 @@ export async function decrypt_ratchet_message(
   }
 
   return null;
-}
-
-function receiver_key_sets(
-  vault: EncryptedVault,
-  address = "",
-): RatchetKeySet[] {
-  const current = account_key_set(vault);
-  const sets: RatchetKeySet[] = current ? [current] : [];
-
-  for (const previous of vault.ratchet_previous_keys ?? []) {
-    if (
-      previous.ratchet_identity_key &&
-      previous.ratchet_identity_public &&
-      previous.ratchet_signed_prekey &&
-      previous.ratchet_signed_prekey_public
-    ) {
-      sets.push(previous);
-    }
-  }
-
-  if (sets.length > 0 && address) {
-    sets.push(...address_receiver_key_sets(vault, address));
-  }
-
-  return sets;
-}
-
-async function order_key_sets_for_signed_prekey(
-  key_sets: RatchetKeySet[],
-  data: RatchetRecipientData,
-): Promise<RatchetKeySet[]> {
-  if (
-    (data.x3dh_v ?? 0) < X3DH_VERSION_ONE_TIME_BOUND ||
-    typeof data.spk_id !== "string" ||
-    key_sets.length < 2
-  ) {
-    return key_sets;
-  }
-
-  const matching: RatchetKeySet[] = [];
-  const others: RatchetKeySet[] = [];
-
-  for (const keys of key_sets) {
-    let matches = false;
-
-    try {
-      matches =
-        !!keys.ratchet_signed_prekey_public &&
-        (await compute_signed_prekey_id(
-          base64_to_array(keys.ratchet_signed_prekey_public),
-        )) === data.spk_id;
-    } catch {
-      matches = false;
-    }
-
-    (matches ? matching : others).push(keys);
-  }
-
-  return [...matching, ...others];
 }
 
 interface RecoveryLaneCandidate {
@@ -1333,18 +1250,6 @@ async function open_recovery_lane_message_key(
   return opened;
 }
 
-async function is_sender_owner_fingerprint(
-  peer: string,
-  fingerprint: string,
-): Promise<boolean> {
-  const pin = await lookup_owner_key_pin(peer);
-
-  if (pin === "unreadable" || pin?.conflict) return false;
-  if (pin) return pin.fingerprint === fingerprint;
-
-  return (await published_owner_fingerprint(peer)) === fingerprint;
-}
-
 export async function sender_account_binding(
   data: RatchetRecipientData,
   sender_email: string,
@@ -1364,76 +1269,6 @@ export async function sender_account_binding(
   }
 
   return responder_binding(initiator, keys);
-}
-
-const reply_candidates = new WeakMap<DoubleRatchet, ReplyBinding>();
-
-async function may_promote_archived(
-  session: SerializedState,
-  our_email: string,
-  sender_email: string,
-  sender_identity_key: string,
-  identity_status: SenderIdentityStatus,
-  vault: EncryptedVault,
-): Promise<boolean> {
-  const { reply_binding, bootstrap, unconfirmed_start } = session.state;
-  const own =
-    reply_binding?.own_identity_key ?? bootstrap?.sender_identity_key ?? "";
-  const peer =
-    reply_binding?.peer_identity_key ?? bootstrap?.recipient_identity_key;
-  const post_quantum = reply_binding
-    ? reply_binding.pq_used
-    : !!bootstrap?.pq_ciphertext;
-
-  if (
-    unconfirmed_start ||
-    !post_quantum ||
-    identity_status !== "verified" ||
-    peer !== sender_identity_key ||
-    !is_current_identity(vault, our_email, own)
-  ) {
-    return false;
-  }
-
-  const pin_id = sender_email.trim().toLowerCase();
-
-  try {
-    return (
-      (await received_session_floor_allows(
-        reply_binding?.x3dh_version ??
-          bootstrap?.x3dh_version ??
-          X3DH_VERSION_LEGACY,
-        pin_id,
-      )) && !(await session_contradicts_pin(pin_id, peer))
-    );
-  } catch {
-    return false;
-  }
-}
-
-function is_newer_or_crossed_start(
-  archived: SerializedState,
-  loaded: SerializedState | null,
-): boolean {
-  if (!loaded) return true;
-  if (archived.state.created_at > loaded.state.created_at) return true;
-
-  return (
-    !!archived.state.bootstrap &&
-    archived.state.chain_key_recv === null &&
-    !loaded.state.bootstrap &&
-    (loaded.state.epoch ?? 0) <= 1
-  );
-}
-
-function opened_by_skipped_key(
-  before: SerializedState,
-  after: SerializedState,
-): boolean {
-  return (
-    before.state.dh_remote_public === after.state.dh_remote_public &&
-    before.state.recv_message_number === after.state.recv_message_number
-  );
 }
 
 async function init_receiver_from_bootstrap(
@@ -1536,19 +1371,25 @@ async function init_receiver_from_bootstrap(
     own_keypair?.secret_key.fill(0);
   }
 
-  if (weak_bootstrap) ratchet.mark_weak_bootstrap();
+  if (account_binding) {
+    checked_owners.set(
+      ratchet,
+      fingerprint_to_hex(account_binding.initiator_fingerprint),
+    );
+  }
+  if (weak_bootstrap) {
+    ratchet.mark_weak_bootstrap(
+      !floor_unreadable &&
+        !pq_absent &&
+        !is_below_remembered_x3dh(data.x3dh_v, floor.x3dh_version),
+    );
+  }
   if (pq_missing) stripped_ratchets.add(ratchet);
 
-  if (
-    pq_input &&
-    !floor_unreadable &&
-    !is_below_remembered_x3dh(data.x3dh_v, floor.x3dh_version)
-  ) {
-    reply_candidates.set(ratchet, {
+  if (pq_input) {
+    remember_reply_candidate(ratchet, data, floor, {
       own_identity_key: keys.ratchet_identity_public ?? "",
       peer_identity_key: sender_identity_key,
-      x3dh_version: data.x3dh_v ?? X3DH_VERSION_LEGACY,
-      pq_used: true,
     });
   }
 
@@ -2333,6 +2174,7 @@ async function open_ratchet_for_recipient(
 
     return {
       ...session_opening(ratchet, plaintext),
+      ...checked_owner(ratchet),
       first_contact,
       key_standing,
       below_floor:
@@ -2379,7 +2221,10 @@ async function open_ratchet_for_recipient(
     await archive_ratchet_state(loaded_snapshot, { owner });
   }
 
-  const opening = session_opening(ratchet, plaintext);
+  const opening = {
+    ...session_opening(ratchet, plaintext),
+    ...checked_owner(ratchet),
+  };
 
   if (ratchet_origin === "bootstrap" && retired_key) {
     ratchet.mark_unconfirmed_start();
@@ -2539,6 +2384,7 @@ async function trusted_lane_plaintext(
     sender_identity_key: confirmed ? sender_identity_key : null,
     archived: false,
     weak_bootstrap: session?.is_weak_bootstrap() === true,
+    ...(session?.is_strict_weak() ? { strict_weak: true } : {}),
     account_unbound,
     first_contact: false,
     lane: true,

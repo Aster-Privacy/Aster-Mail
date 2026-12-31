@@ -58,7 +58,7 @@ const h = vi.hoisted(() => ({
   heal_blocked: false,
   lane_seals_left: null as null | number,
   lane_keys: new Map<string, { record: string; sealed_private: string }[]>(),
-  vault_cleared: new Set<() => void>(),
+  vault_cleared: new Set<(event: { same_owner: boolean }) => void>(),
 }));
 
 vi.mock(
@@ -69,7 +69,7 @@ vi.mock(
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_owner_id: () => (h.current as Person | null)?.user_id ?? null,
   is_vault_owned_by: () => true,
-  on_vault_cleared: (listener: () => void) => {
+  on_vault_cleared: (listener: (event: { same_owner: boolean }) => void) => {
     h.vault_cleared.add(listener);
 
     return () => {};
@@ -228,9 +228,7 @@ vi.mock("@/services/crypto/ensure_ratchet_keys", async (import_original) => {
 
 vi.mock("@/services/crypto/ratchet_send_io", async (import_original) => {
   const original =
-    await import_original<
-      typeof import("@/services/crypto/ratchet_send_io")
-    >();
+    await import_original<typeof import("@/services/crypto/ratchet_send_io")>();
 
   return {
     ...original,
@@ -301,7 +299,9 @@ vi.mock("@/services/api/client", () => ({
         return record ? { data: { ...record } } : { code: "NOT_FOUND" };
       }
 
-      const lane_key = url.match(/\/ratchet\/lane-key(\/own)?\?identity=([^&]+)/);
+      const lane_key = url.match(
+        /\/ratchet\/lane-key(\/own)?\?identity=([^&]+)/,
+      );
 
       if (lane_key) {
         const rows = h.lane_keys.get(decodeURIComponent(lane_key[2])) ?? [];
@@ -327,12 +327,17 @@ vi.mock("@/services/api/client", () => ({
           data: {
             user_id: person.user_id,
             entries: [
-              {
-                kem_identity_key: person.vault.ratchet_identity_public,
+              person.vault.ratchet_identity_public,
+              ...(person.vault.ratchet_previous_keys ?? []).map(
+                (previous) => previous.ratchet_identity_public,
+              ),
+            ]
+              .filter((key, index, keys) => keys.indexOf(key) === index)
+              .map((key) => ({
+                kem_identity_key: key,
                 first_published_at: "2026-09-04T00:00:00Z",
                 last_published_at: "2026-09-04T00:00:00Z",
-              },
-            ],
+              })),
             history_complete: true,
           },
         };
@@ -774,7 +779,12 @@ describe("replying inside a received session", () => {
     replier_device = new_device(replier);
   });
 
-  async function deliver(device: Device, from: Person, sent: Sent, body: string) {
+  async function deliver(
+    device: Device,
+    from: Person,
+    sent: Sent,
+    body: string,
+  ) {
     reload_page();
     expect(await open(device, from, sent.envelope)).toBe(body);
   }
@@ -971,9 +981,7 @@ describe("replying inside a received session", () => {
     restore_replier();
     h.bundle_unavailable = true;
 
-    await expect(
-      queue_send(replier_device, writer, "reply"),
-    ).rejects.toThrow();
+    await expect(queue_send(replier_device, writer, "reply")).rejects.toThrow();
 
     expect(
       (await session_of(replier_device, writer)).reply_bundle_checked_at,
@@ -1174,7 +1182,7 @@ describe("replying inside a received session", () => {
   }
 
   function forget_device_memory(): void {
-    for (const listener of h.vault_cleared) listener();
+    for (const listener of h.vault_cleared) listener({ same_owner: false });
     reload_page();
   }
 
@@ -1288,7 +1296,7 @@ describe("replying inside a received session", () => {
     reload_page();
 
     const outcome = await open(target, replier, stripped).then(
-      (body) => ({ body }),
+      (body) => (body === null ? { refused: true } : { body }),
       () => ({ refused: true }),
     );
 
@@ -1530,7 +1538,11 @@ describe("replying inside a received session", () => {
   function stored_sessions(device: Device) {
     const found: {
       current: boolean;
-      state: { session_binding?: string; created_at: number; [key: string]: unknown };
+      state: {
+        session_binding?: string;
+        created_at: number;
+        [key: string]: unknown;
+      };
     }[] = [];
 
     for (const value of device.store.values()) {
@@ -1583,9 +1595,12 @@ describe("replying inside a received session", () => {
   it("lets the real peer read a reply to a replayed opening without a one-time key", async () => {
     h.no_one_time_prekey = true;
 
+    const vault_without_history = structuredClone(replier.vault);
     const first = await opened_first();
 
+    replier.vault = vault_without_history;
     clear_server_states(replier);
+    localStorage.clear();
     clear_prekey_consumed_memory();
     reload_page();
 
@@ -1753,9 +1768,9 @@ describe("replying inside a received session", () => {
     };
 
     for (const versioned of [true, false]) {
-      expect(
-        merge_ratchet_states(left, right, versioned).state.root_key,
-      ).toBe(merge_ratchet_states(right, left, versioned).state.root_key);
+      expect(merge_ratchet_states(left, right, versioned).state.root_key).toBe(
+        merge_ratchet_states(right, left, versioned).state.root_key,
+      );
     }
   });
 });

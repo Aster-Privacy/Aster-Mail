@@ -38,9 +38,9 @@ import { record_received_chain } from "./ratchet_received_chains";
 import {
   join_reached_chains,
   reached_by_opening,
-  reached_field,
   read_reached_chains,
   type ReachedChain,
+  reached_field,
 } from "./ratchet_reached_chains";
 import {
   MAX_HEADER_COUNTER,
@@ -73,9 +73,8 @@ import {
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { HASH_ALG } from "@/services/crypto/constants";
 import { ratchet_unbound_policy } from "@/services/format_retirement/policies";
-import {
-  is_ratchet_key_commitment_required,
-} from "@/services/crypto/crypto_enforcement_policy";
+import { is_ratchet_key_commitment_required } from "@/services/crypto/crypto_enforcement_policy";
+import { split_raw_public_key, to_base64url } from "./ratchet_point_codec";
 
 export type {
   BootstrapData,
@@ -232,27 +231,6 @@ async function import_public_key(public_key: Uint8Array): Promise<CryptoKey> {
     true,
     [],
   );
-}
-
-function to_base64url(bytes: Uint8Array): string {
-  return array_to_base64(bytes)
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=/g, "");
-}
-
-function split_raw_public_key(public_key: Uint8Array): {
-  x: Uint8Array;
-  y: Uint8Array;
-} {
-  if (public_key.length !== RAW_P256_PUBLIC_KEY_LEN || public_key[0] !== 0x04) {
-    throw new Error("Invalid uncompressed P-256 public key");
-  }
-
-  return {
-    x: public_key.slice(1, 33),
-    y: public_key.slice(33, RAW_P256_PUBLIC_KEY_LEN),
-  };
 }
 
 async function import_secret_key(
@@ -1021,8 +999,13 @@ export class DoubleRatchet {
     return this.state.weak_bootstrap === true && !this.state.peer_answered;
   }
 
-  mark_weak_bootstrap(): void {
+  is_strict_weak(): boolean {
+    return this.is_weak_bootstrap() && !this.state.weak_gap_only;
+  }
+
+  mark_weak_bootstrap(gap_only = false): void {
     this.state.weak_bootstrap = true;
+    if (gap_only) this.state.weak_gap_only = true;
     this.state.dirty_since_sync = true;
   }
 

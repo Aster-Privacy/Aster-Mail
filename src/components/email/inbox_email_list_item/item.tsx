@@ -138,6 +138,10 @@ import { SkeletonLine } from "@/components/email/inbox_email_list_item/row_skele
 import { Skeleton } from "@/components/ui/skeleton";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
+import {
+  copied_code_message_from_row,
+  mark_copied_code_read,
+} from "@/services/copied_code_read";
 
 export const InboxEmailListItem = memo(
   forwardRef<HTMLDivElement, InboxEmailListItemProps>(
@@ -786,7 +790,15 @@ export const InboxEmailListItem = memo(
             <div className={MAIL_ROW_LAYOUT.subject}>
               {verification_code && (
                 <span className="relative z-20 hidden sm:inline-flex flex-shrink-0">
-                  <RowCodeCopyButton code={verification_code} />
+                  <RowCodeCopyButton
+                    code={verification_code}
+                    on_copied={() =>
+                      void mark_copied_code_read(
+                        copied_code_message_from_row(email),
+                        t,
+                      )
+                    }
+                  />
                 </span>
               )}
 

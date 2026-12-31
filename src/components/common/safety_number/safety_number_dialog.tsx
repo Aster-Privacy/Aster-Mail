@@ -36,6 +36,7 @@ import {
   clear_safety_number_verification,
   load_safety_number,
   mark_safety_number_verified,
+  read_safety_number_state,
   type SafetyNumberConfirmation,
   type SafetyNumberView,
 } from "@/services/crypto/safety_number_status";
@@ -47,7 +48,17 @@ interface SafetyNumberDialogProps {
   on_close: () => void;
 }
 
-type Loaded = SafetyNumberView | "unavailable" | null;
+type Loaded = SafetyNumberView | "unavailable" | "unreadable" | null;
+
+async function load_dialog(email: string): Promise<Loaded> {
+  const view = await load_safety_number(email).catch(() => null);
+
+  if (view) return view;
+
+  const state = await read_safety_number_state(email).catch(() => null);
+
+  return state === "unreadable" ? "unreadable" : "unavailable";
+}
 
 export function SafetyNumberDialog({
   is_open,
@@ -58,6 +69,7 @@ export function SafetyNumberDialog({
   const { t } = use_i18n();
   const [loaded, set_loaded] = useState<Loaded>(null);
   const [is_saving, set_is_saving] = useState(false);
+  const [is_unbound, set_is_unbound] = useState(false);
   const label = name.trim() || email;
 
   useEffect(() => {
@@ -66,18 +78,20 @@ export function SafetyNumberDialog({
     let live = true;
 
     set_loaded(null);
-    void load_safety_number(email)
-      .catch(() => null)
-      .then((view) => {
-        if (live) set_loaded(view ?? "unavailable");
-      });
+    set_is_unbound(false);
+    void load_dialog(email).then((next) => {
+      if (live) set_loaded(next);
+    });
 
     return () => {
       live = false;
     };
   }, [is_open, email]);
 
-  const view = loaded && loaded !== "unavailable" ? loaded : null;
+  const view = typeof loaded === "object" ? loaded : null;
+  const can_only_remove =
+    is_unbound && (view?.state === "changed" || view?.state === "unchecked");
+  const is_removing = can_only_remove || view?.state === "verified";
 
   const copy_number = async () => {
     if (!view) return;
@@ -98,7 +112,7 @@ export function SafetyNumberDialog({
     let outcome: SafetyNumberConfirmation = "failed";
 
     try {
-      if (view.state !== "verified") {
+      if (!is_removing) {
         outcome = await mark_safety_number_verified(view);
       } else if (await clear_safety_number_verification(view.email)) {
         outcome = "verified";
@@ -107,6 +121,12 @@ export function SafetyNumberDialog({
       outcome = "failed";
     } finally {
       set_is_saving(false);
+    }
+
+    if (outcome === "unbound" && view.state !== "unverified") {
+      set_is_unbound(true);
+
+      return;
     }
 
     if (outcome !== "verified") {
@@ -119,14 +139,29 @@ export function SafetyNumberDialog({
         "error",
       );
       set_loaded(null);
-      set_loaded(
-        (await load_safety_number(email).catch(() => null)) ?? "unavailable",
-      );
+      set_loaded(await load_dialog(email));
 
       return;
     }
 
     on_close();
+  };
+
+  const remove_unreadable = async () => {
+    if (is_saving) return;
+
+    set_is_saving(true);
+    await clear_safety_number_verification(email).catch(() => false);
+    set_loaded(null);
+
+    const next = await load_dialog(email);
+
+    set_loaded(next);
+    set_is_saving(false);
+
+    if (next === "unreadable") {
+      show_toast(t("common.safety_number_save_failed"), "error");
+    }
   };
 
   return (
@@ -136,7 +171,12 @@ export function SafetyNumberDialog({
       </ModalHeader>
       <ModalBody>
         <p className="text-[14px] leading-relaxed text-txt-secondary [overflow-wrap:anywhere]">
-          {t("common.safety_number_description", { name: label })}
+          {t(
+            view?.state === "unchecked"
+              ? "common.safety_number_unchecked_description"
+              : "common.safety_number_description",
+            { name: label },
+          )}
         </p>
         <div className="mt-5 flex items-center gap-3">
           <ContactAvatar email={email} name={name} size_px={40} />
@@ -161,6 +201,11 @@ export function SafetyNumberDialog({
                 {t("common.safety_number_verified")}
               </p>
             )}
+            {view?.state === "unchecked" && (
+              <p className="text-[13px] text-txt-muted">
+                {t("common.safety_number_check_again")}
+              </p>
+            )}
             {view?.state === "changed" && (
               <p className="text-[13px] text-txt-muted">
                 {t("common.safety_number_changed")}
@@ -179,6 +224,22 @@ export function SafetyNumberDialog({
             data-testid="safety_number_unavailable"
           >
             {t("common.safety_number_unavailable")}
+          </p>
+        )}
+        {loaded === "unreadable" && (
+          <p
+            className="mt-5 text-[14px] text-txt-secondary"
+            data-testid="safety_number_unreadable"
+          >
+            {t("common.safety_number_record_unreadable")}
+          </p>
+        )}
+        {can_only_remove && (
+          <p
+            className="mt-5 text-[14px] text-txt-secondary [overflow-wrap:anywhere]"
+            data-testid="safety_number_unbound"
+          >
+            {t("common.safety_number_unbound_remove", { name: label })}
           </p>
         )}
         {view && (
@@ -215,6 +276,16 @@ export function SafetyNumberDialog({
         >
           {t("common.cancel")}
         </button>
+        {loaded === "unreadable" && (
+          <button
+            className="aster_btn aster_btn_primary aster_btn_sm"
+            disabled={is_saving}
+            type="button"
+            onClick={() => void remove_unreadable()}
+          >
+            {t("common.safety_number_clear")}
+          </button>
+        )}
         {view && (
           <button
             className="aster_btn aster_btn_primary aster_btn_sm"
@@ -222,9 +293,11 @@ export function SafetyNumberDialog({
             type="button"
             onClick={() => void confirm()}
           >
-            {view.state === "verified"
+            {is_removing
               ? t("common.safety_number_clear")
-              : t("common.safety_number_mark_verified")}
+              : view.state === "changed"
+                ? t("common.safety_number_compare")
+                : t("common.safety_number_mark_verified")}
           </button>
         )}
       </ModalFooter>

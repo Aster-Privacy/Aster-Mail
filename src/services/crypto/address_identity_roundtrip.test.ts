@@ -33,7 +33,7 @@ vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
     typeof import("@/services/crypto/key_manager_pgp")
   >()),
   verify_ratchet_prekey_bundle_detailed: async () => ({
-    verdict: "verified" as const,
+    verdict: h.account_verdict,
     format: "v2" as const,
     strict: true,
   }),
@@ -47,6 +47,7 @@ const h = vi.hoisted(() => ({
   upload_status: 200,
   owner_pin: null as "ok" | "first" | "changed" | null,
   owner_key: "",
+  account_verdict: "verified" as "verified" | "tampered",
   served_owner: null as string | null,
   entry_signers: new Map<string, string>(),
   entry_signed_at: new Map<string, number>(),
@@ -440,6 +441,7 @@ describe("per-address key directory entries", () => {
     h.uploads.length = 0;
     h.upload_status = 200;
     h.owner_pin = null;
+    h.account_verdict = "verified";
     h.owner_key = genuine_owner;
     h.served_owner = null;
     h.entry_signers.clear();
@@ -973,6 +975,125 @@ describe("per-address key directory entries", () => {
       await read(reader_vault, HELP_EMAIL, PRIMARY_EMAIL, after, "b-1"),
     ).toBe("after");
   });
+
+  async function pin_account_then_publish_entry(): Promise<SignedAddressEntry> {
+    h.served_owner = genuine_owner;
+    h.routes.set(
+      `/crypto/v1/keys/public/help?email=${encodeURIComponent(HELP_EMAIL)}`,
+      { public_key: genuine_owner },
+    );
+
+    const opener = await send(
+      sender_vault,
+      PRIMARY_EMAIL,
+      HELP_EMAIL,
+      "before",
+      true,
+    );
+
+    expect(
+      await read(reader_vault, HELP_EMAIL, PRIMARY_EMAIL, opener, "m-0"),
+    ).toBe("before");
+
+    return serve_owner_signed_entry(reader_vault, genuine_owner);
+  }
+
+  async function help_pin_state() {
+    return {
+      record: await as_party(sender_store, () =>
+        lookup_identity_pin_record(HELP_EMAIL),
+      ),
+      change: (
+        await as_party(sender_store, () => read_recipient_pins(HELP_EMAIL))
+      ).change,
+    };
+  }
+
+  it("keeps the pinned account key once the address also gets an entry", async () => {
+    await pin_account_then_publish_entry();
+
+    const resolved = await resolve_help();
+
+    expect(resolved?.trust).toBe("account");
+    expect(resolved?.scoped).toBe(false);
+    expect(resolved?.entry.kem_identity_key).toBe(
+      reader_vault.ratchet_identity_public,
+    );
+
+    sender_store.forEach((_, key) => {
+      if (key.includes("ratchet_state")) sender_store.delete(key);
+    });
+
+    const after = await send(
+      sender_vault,
+      PRIMARY_EMAIL,
+      HELP_EMAIL,
+      "after",
+      true,
+    );
+
+    expect(
+      await read(reader_vault, HELP_EMAIL, PRIMARY_EMAIL, after, "m-1"),
+    ).toBe("after");
+
+    const { record, change } = await help_pin_state();
+
+    expect(record).toMatchObject({
+      fingerprint: await identity_fingerprint(
+        reader_vault.ratchet_identity_public!,
+      ),
+    });
+    expect(change).toBeFalsy();
+  });
+
+  it.each([
+    [
+      "the account key was replaced too",
+      async () => {
+        serve_account_lookup(make_vault((await generate_ratchet_keys())!));
+      },
+    ],
+    [
+      "the account lookup returns an entry",
+      async (entry: SignedAddressEntry) => {
+        for (const kind of ["prekey-bundle", "identity"]) {
+          h.routes.set(lookup(kind, HELP_EMAIL), scoped_bundle(entry, true));
+        }
+      },
+    ],
+    [
+      "the account lookup finds nothing",
+      async () => {
+        for (const kind of ["prekey-bundle", "identity"]) {
+          h.routes.delete(lookup(kind, HELP_EMAIL));
+        }
+      },
+    ],
+    [
+      "the pinned owner key does not sign the account keys",
+      async () => {
+        h.account_verdict = "tampered";
+      },
+    ],
+  ])("reports the entry key when %s", async (_, arrange) => {
+    const entry = await pin_account_then_publish_entry();
+
+    await arrange(entry);
+    clear_ratchet_lookup_misses();
+
+    const resolved = await resolve_help();
+
+    expect(resolved?.scoped).toBe(true);
+    expect(resolved?.trust).toBe("entry");
+    expect(resolved?.owner_pin).toBe("ok");
+    expect(resolved?.entry.kem_identity_key).toBe(entry.kem_identity_key);
+  });
+
+  function serve_account_lookup(vault: EncryptedVault): void {
+    for (const kind of ["prekey-bundle", "identity"]) {
+      h.routes.set(lookup(kind, HELP_EMAIL), account_bundle(vault));
+    }
+  }
 
   it("keeps a bound entry that matches the open session", async () => {
     h.served_owner = genuine_owner;

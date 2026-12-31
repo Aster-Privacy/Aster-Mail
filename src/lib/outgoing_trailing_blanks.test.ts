@@ -39,6 +39,21 @@ describe("trim_outgoing_trailing_blanks", () => {
     ).toBe(`<div>Hi,</div><div><br></div>${SIGNATURE}`);
   });
 
+  it("removes empty blocks that only carry text styles", () => {
+    expect(
+      trim_outgoing_trailing_blanks(
+        '<div>Hi</div><div style="line-height: 1.5"><br></div><div style="padding: 0px; border: 0px none; background-color: transparent"><br></div><p style="margin: 0; line-height: 20px"><br></p>',
+      ),
+    ).toBe("<div>Hi</div>");
+  });
+
+  it("keeps empty blocks that draw something", () => {
+    const spacer =
+      '<div>Hi</div><div style="height: 24px"></div><div style="border-top: 1px solid red"></div>';
+
+    expect(trim_outgoing_trailing_blanks(spacer)).toBe(spacer);
+  });
+
   it("removes empty blocks inside the last block", () => {
     expect(
       trim_outgoing_trailing_blanks(

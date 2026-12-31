@@ -90,6 +90,22 @@ export type {
 const INPUT_SERIALIZE_DELAY_MS = 150;
 const handled_shortcut_events = new WeakSet<KeyboardEvent>();
 const PLAIN_PASTE_WINDOW_MS = 1000;
+const INLINE_IMAGE_STYLE =
+  "max-width: 100%; height: auto; display: inline-block; vertical-align: bottom;";
+
+function inline_image_html(data_url: string, name: string): string {
+  return `<img src="${data_url}" data-filename="${escape_html(name)}" draggable="true" style="${INLINE_IMAGE_STYLE}" />`;
+}
+
+function editor_selection_range(editor: HTMLElement): Range | null {
+  const selection = window.getSelection();
+
+  return selection &&
+    selection.rangeCount > 0 &&
+    editor.contains(selection.anchorNode)
+    ? selection.getRangeAt(0).cloneRange()
+    : null;
+}
 
 function indent_list_item(editor: HTMLElement, outdent: boolean): boolean {
   const anchor = window.getSelection()?.anchorNode;
@@ -118,6 +134,7 @@ export function use_editor({
   on_files_drop,
   strip_exif_on_compose = false,
   get_inline_image_budget,
+  keep_pasted_styles = false,
 }: UseEditorOptions): UseEditorReturn {
   const { t } = use_i18n();
 
@@ -363,13 +380,7 @@ export function use_editor({
       const file = clipboard_image_file(e.clipboardData, html_data);
 
       if (file) {
-        const paste_selection = window.getSelection();
-        const paste_range =
-          paste_selection &&
-          paste_selection.rangeCount > 0 &&
-          editor.contains(paste_selection.anchorNode)
-            ? paste_selection.getRangeAt(0).cloneRange()
-            : null;
+        const paste_range = editor_selection_range(editor);
         let inserted = file;
         const reader = new FileReader();
 
@@ -403,15 +414,9 @@ export function use_editor({
               }
             }
 
-            const escaped_name = inserted.name
-              .replace(/&/g, "&amp;")
-              .replace(/"/g, "&quot;")
-              .replace(/</g, "&lt;")
-              .replace(/>/g, "&gt;");
-
             if (!editor.isConnected || editor_ref.current !== editor) return;
 
-            const image_html = `<div><img src="${data_url}" data-filename="${escaped_name}" draggable="true" style="max-width: 100%; height: auto; display: block; margin: 8px 0;" /></div><div><br></div>`;
+            const image_html = inline_image_html(data_url, inserted.name);
             const selection = window.getSelection();
 
             if (
@@ -490,6 +495,7 @@ export function use_editor({
           proxy_compose_image_sources(
             sanitize_compose_paste(restore_deferred_compose_images(html_data), {
               collapse_source_whitespace: true,
+              from_clipboard: !keep_pasted_styles,
               plain_text: e.clipboardData.getData("text/plain"),
             }),
           ),
@@ -513,6 +519,7 @@ export function use_editor({
       on_files_drop,
       t,
       inline_image_room,
+      keep_pasted_styles,
     ],
   );
 
@@ -548,9 +555,8 @@ export function use_editor({
         reader.onload = () => resolve(reader.result as string);
         reader.readAsDataURL(file);
       });
-      const bytes = Uint8Array.from(
-        atob(data_url.split(",")[1] || ""),
-        (c) => c.charCodeAt(0),
+      const bytes = Uint8Array.from(atob(data_url.split(",")[1] || ""), (c) =>
+        c.charCodeAt(0),
       ).buffer;
 
       if (!validate_image_magic_bytes(bytes, file.type)) {
@@ -566,8 +572,7 @@ export function use_editor({
       image.setAttribute("src", data_url);
       image.setAttribute("data-filename", drag.file.name);
       image.setAttribute("draggable", "true");
-      image.style.cssText =
-        "max-width: 100%; height: auto; display: block; margin: 8px 0;";
+      image.style.cssText = INLINE_IMAGE_STYLE;
 
       if (range && editor.contains(range.startContainer)) {
         range.insertNode(image);
@@ -583,6 +588,129 @@ export function use_editor({
   const handle_drag_over = useCallback((e: React.DragEvent) => {
     e.preventDefault();
   }, []);
+
+  const insert_files = useCallback(
+    (files: ArrayLike<File>, drop_range: Range | null = null) => {
+      const drop_editor = editor_ref.current;
+      const target =
+        drop_range && drop_editor?.contains(drop_range.startContainer)
+          ? drop_range
+          : drop_editor
+            ? editor_selection_range(drop_editor)
+            : null;
+      const image_files: File[] = [];
+      const non_image_files: File[] = [];
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+
+        if (
+          file.type.startsWith("image/") &&
+          file.type !== "image/svg+xml" &&
+          file.size <= MAX_PASTE_IMAGE_SIZE
+        ) {
+          image_files.push(file);
+        } else {
+          non_image_files.push(file);
+        }
+      }
+
+      const inline_files: File[] = [];
+      const oversized_files: File[] = [];
+      const can_place_inline =
+        !!drop_editor && !is_plain_text_mode && enable_rich_paste;
+      let room = can_place_inline ? inline_image_room() : 0;
+
+      for (const file of image_files) {
+        if (can_place_inline && file.size <= room) {
+          inline_files.push(file);
+          room -= file.size;
+        } else {
+          oversized_files.push(file);
+        }
+      }
+
+      if (drop_editor && inline_files.length > 0) {
+        const read_image_html = async (file: File): Promise<string | null> => {
+          try {
+            let data_url = await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+
+              reader.onerror = () => reject(reader.error);
+              reader.onload = () => resolve(reader.result as string);
+              reader.readAsDataURL(file);
+            });
+            const arr_buf = Uint8Array.from(
+              atob(data_url.split(",")[1] || ""),
+              (c) => c.charCodeAt(0),
+            ).buffer;
+
+            if (!validate_image_magic_bytes(arr_buf, file.type)) {
+              show_toast(t("common.valid_image_error"), "error");
+
+              return null;
+            }
+
+            if (strip_exif_on_compose) {
+              const cleaned = await strip_image_metadata_data_url(data_url);
+
+              data_url = cleaned.data_url;
+              if (!cleaned.stripped) {
+                show_toast(
+                  t("common.metadata_not_removed", { names: file.name }),
+                  "warning",
+                  5000,
+                );
+              }
+            }
+
+            return inline_image_html(data_url, file.name);
+          } catch {
+            show_toast(t("common.valid_image_error"), "error");
+
+            return null;
+          }
+        };
+
+        void Promise.all(inline_files.map(read_image_html)).then((images) => {
+          const image_html = images.filter(Boolean).join(" ");
+
+          if (!image_html) return;
+          if (!drop_editor.isConnected || editor_ref.current !== drop_editor)
+            return;
+
+          drop_editor.focus();
+          if (target && drop_editor.contains(target.startContainer)) {
+            place_caret(target);
+          }
+          document.execCommand("insertHTML", false, image_html);
+          handle_input();
+        });
+      }
+
+      const all_non_inline = [...non_image_files, ...oversized_files];
+
+      if (all_non_inline.length > 0) {
+        if (on_files_drop) {
+          on_files_drop(all_non_inline);
+        } else if (non_image_files.length > 0) {
+          show_toast(t("common.valid_image_error"), "error");
+        } else {
+          show_toast(t("common.image_size_error"), "error");
+        }
+      }
+    },
+    [
+      editor_ref,
+      is_plain_text_mode,
+      enable_rich_paste,
+      handle_input,
+      on_files_drop,
+      strip_exif_on_compose,
+      t,
+      inline_image_room,
+    ],
+  );
 
   const handle_drop = useCallback(
     (e: React.DragEvent) => {
@@ -608,9 +736,7 @@ export function use_editor({
             drag,
             editor,
             caret_range_from_point(e.clientX, e.clientY),
-          ).catch(() =>
-            show_toast(t("common.valid_image_error"), "error"),
-          );
+          ).catch(() => show_toast(t("common.valid_image_error"), "error"));
         }
 
         return;
@@ -680,6 +806,7 @@ export function use_editor({
                   restore_deferred_compose_images(dropped_html),
                   {
                     collapse_source_whitespace: true,
+                    from_clipboard: !keep_pasted_styles,
                     plain_text: dropped_text,
                   },
                 ),
@@ -703,127 +830,18 @@ export function use_editor({
       e.preventDefault();
       e.stopPropagation();
 
-      const drop_editor = editor_ref.current;
-      const image_files: File[] = [];
-      const non_image_files: File[] = [];
-
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-
-        if (
-          file.type.startsWith("image/") &&
-          file.type !== "image/svg+xml" &&
-          file.size <= MAX_PASTE_IMAGE_SIZE
-        ) {
-          image_files.push(file);
-        } else {
-          non_image_files.push(file);
-        }
-      }
-
-      const inline_files: File[] = [];
-      const oversized_files: File[] = [];
-      const can_place_inline =
-        !!drop_editor && !is_plain_text_mode && enable_rich_paste;
-      let room = can_place_inline ? inline_image_room() : 0;
-
-      for (const file of image_files) {
-        if (can_place_inline && file.size <= room) {
-          inline_files.push(file);
-          room -= file.size;
-        } else {
-          oversized_files.push(file);
-        }
-      }
-
-      if (drop_editor && inline_files.length > 0) {
-        const read_image_html = async (file: File): Promise<string | null> => {
-          try {
-            let data_url = await new Promise<string>((resolve, reject) => {
-              const reader = new FileReader();
-
-              reader.onerror = () => reject(reader.error);
-              reader.onload = () => resolve(reader.result as string);
-              reader.readAsDataURL(file);
-            });
-            const arr_buf = Uint8Array.from(
-              atob(data_url.split(",")[1] || ""),
-              (c) => c.charCodeAt(0),
-            ).buffer;
-
-            if (!validate_image_magic_bytes(arr_buf, file.type)) {
-              show_toast(t("common.valid_image_error"), "error");
-
-              return null;
-            }
-
-            if (strip_exif_on_compose) {
-              const cleaned = await strip_image_metadata_data_url(data_url);
-
-              data_url = cleaned.data_url;
-              if (!cleaned.stripped) {
-                show_toast(
-                  t("common.metadata_not_removed", { names: file.name }),
-                  "warning",
-                  5000,
-                );
-              }
-            }
-
-            const escaped_name = file.name
-              .replace(/&/g, "&amp;")
-              .replace(/"/g, "&quot;")
-              .replace(/</g, "&lt;")
-              .replace(/>/g, "&gt;");
-
-            return `<div><img src="${data_url}" data-filename="${escaped_name}" draggable="true" style="max-width: 100%; height: auto; display: block; margin: 8px 0;" /></div>`;
-          } catch {
-            show_toast(t("common.valid_image_error"), "error");
-
-            return null;
-          }
-        };
-
-        void Promise.all(inline_files.map(read_image_html)).then((images) => {
-          const image_html = images.filter(Boolean).join("");
-
-          if (!image_html) return;
-          if (!drop_editor.isConnected || editor_ref.current !== drop_editor)
-            return;
-
-          drop_editor.focus();
-          document.execCommand(
-            "insertHTML",
-            false,
-            `${image_html}<div><br></div>`,
-          );
-          handle_input();
-        });
-      }
-
-      const all_non_inline = [...non_image_files, ...oversized_files];
-
-      if (all_non_inline.length > 0) {
-        if (on_files_drop) {
-          on_files_drop(all_non_inline);
-        } else if (non_image_files.length > 0) {
-          show_toast(t("common.valid_image_error"), "error");
-        } else {
-          show_toast(t("common.image_size_error"), "error");
-        }
-      }
+      insert_files(files, caret_range_from_point(e.clientX, e.clientY));
     },
     [
       editor_ref,
       is_plain_text_mode,
       enable_rich_paste,
       handle_input,
-      on_files_drop,
       update_image_rect,
-      strip_exif_on_compose,
       t,
-      inline_image_room,
       move_attachment_inline,
+      insert_files,
+      keep_pasted_styles,
     ],
   );
 
@@ -1060,6 +1078,7 @@ export function use_editor({
     set_font_size: fmt.set_font_size,
     set_font_family: fmt.set_font_family,
     handle_paste,
+    insert_files,
     handle_drop,
     handle_drag_over,
     handle_input,

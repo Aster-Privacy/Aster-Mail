@@ -20,9 +20,11 @@
 //
 import type * as React from "react";
 import type { TranslationKey } from "@/lib/i18n";
+import type { InboxFilterType } from "@/types/email";
 
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   CircleStackIcon,
   EnvelopeIcon,
@@ -99,6 +101,8 @@ import { use_sticky_value } from "@/hooks/use_sticky_value";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { use_auth } from "@/contexts/auth_context";
+import { FamilyStorageAllocation } from "@/components/settings/storage/family_storage_allocation";
+import { request_inbox_filter } from "@/components/email/inbox/inbox_view_helpers";
 import { use_preferences } from "@/contexts/preferences_context";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
 
@@ -136,6 +140,17 @@ const CATEGORY_STYLES: Record<string, CategoryStyle> = {
     icon: TrashIcon,
     label_key: "mail.trash",
   },
+};
+
+const CATEGORY_DESTINATIONS: Record<
+  string,
+  { path: string; view: string; filter?: InboxFilterType }
+> = {
+  emails: { path: "/all", view: "all", filter: "all" },
+  attachments: { path: "/all", view: "all", filter: "attachments" },
+  drafts: { path: "/drafts", view: "drafts" },
+  spam: { path: "/spam", view: "spam" },
+  trash: { path: "/trash", view: "trash" },
 };
 
 const FALLBACK_STYLE: CategoryStyle = {
@@ -288,6 +303,7 @@ interface StorageViewSnapshot {
 
 export function StorageSection() {
   const { t } = use_i18n();
+  const navigate = useNavigate();
   const storage_palette = use_storage_palette();
   const { storage_format, handle_storage_format_change } = use_storage_format();
   const on_onion = is_onion_host();
@@ -350,6 +366,7 @@ export function StorageSection() {
   );
 
   const cleanup_view = use_sticky_value(cleanup_target);
+  const family_allocation = overview?.family_allocation_bytes ?? 0;
   const capacity_sources = useMemo(() => {
     const all_sources: {
       key: string;
@@ -359,7 +376,9 @@ export function StorageSection() {
     }[] = [
       {
         key: "plan",
-        bytes: overview?.plan_limit_bytes ?? 0,
+        bytes: overview?.family_allocation_bytes
+          ? 0
+          : (overview?.plan_limit_bytes ?? 0),
         label_key: "settings.storage_included_with_plan",
         slot: 0,
       },
@@ -585,6 +604,16 @@ export function StorageSection() {
     set_cleanup_target(null);
   };
 
+  const open_category = (name: string) => {
+    const destination = CATEGORY_DESTINATIONS[name];
+
+    if (!destination) return;
+    navigate(destination.path);
+    if (destination.filter) {
+      request_inbox_filter(destination.view, destination.filter);
+    }
+  };
+
   const { user } = use_auth();
   const { preferences } = use_preferences();
 
@@ -774,11 +803,24 @@ export function StorageSection() {
           return (
             <IslandRow
               key={entry.name}
+              className="aster_island_row_pressable cursor-pointer"
               description={t("settings.storage_items_count", {
                 count: entry.item_count,
               })}
               icon={<CategoryGlyph name={entry.name} />}
-              label={t(style_of(entry.name).label_key)}
+              label={
+                <button
+                  className="text-start"
+                  type="button"
+                  onClick={() => open_category(entry.name)}
+                >
+                  {t(style_of(entry.name).label_key)}
+                </button>
+              }
+              onClick={(event) => {
+                if ((event.target as HTMLElement).closest("button")) return;
+                open_category(entry.name);
+              }}
               trailing={
                 <div className="flex items-center gap-4">
                   {is_cleanable && (
@@ -814,7 +856,7 @@ export function StorageSection() {
         })}
       </IslandSection>
 
-      {capacity_sources.length > 1 && (
+      {(capacity_sources.length > 1 || family_allocation > 0) && (
         <IslandSection
           icon={<CircleStackIcon />}
           padding="lg"
@@ -868,8 +910,20 @@ export function StorageSection() {
                 </span>
               ))}
             </div>
+            {family_allocation > 0 &&
+              (overview?.plan_limit_bytes ?? 0) > family_allocation && (
+                <p className="mt-3 text-[13px] text-txt-secondary">
+                  {t("settings.storage_family_plan_shared", {
+                    size: format_bytes(overview?.plan_limit_bytes ?? 0),
+                  })}
+                </p>
+              )}
           </div>
         </IslandSection>
+      )}
+
+      {family_allocation > 0 && user?.id && (
+        <FamilyStorageAllocation on_changed={load_data} user_id={user.id} />
       )}
 
       <StorageFormatPicker

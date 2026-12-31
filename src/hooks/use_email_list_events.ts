@@ -20,10 +20,7 @@
 //
 import { report_refresh } from "@/services/inbox_refresh";
 import type { EmailListState, InboxEmail } from "@/types/email";
-import type {
-  FetchPageOptions,
-  ListReadFilter,
-} from "@/hooks/email_list_types";
+import type { FetchPageOptions, ListFilter } from "@/hooks/email_list_types";
 
 import { useEffect, type MutableRefObject } from "react";
 
@@ -46,6 +43,7 @@ import { add_app_state_listener } from "@/native/capacitor_bridge";
 import { has_passphrase_in_memory } from "@/services/crypto/memory_key_store";
 import { request_cache } from "@/services/api/request_cache";
 import { forget_removed_ids } from "@/services/removed_items";
+import { is_message_only_read } from "@/services/read_intent";
 import { sync_client } from "@/services/sync_client";
 import { is_resume_settling, subscribe_page_resume } from "@/lib/page_resume";
 import { filter_locked_folder_emails } from "@/services/locked_folders";
@@ -76,7 +74,7 @@ interface UseEmailListEventsParams {
     | null
   >;
   silent_fetch_ref: MutableRefObject<(() => Promise<void>) | null>;
-  read_filter_ref?: MutableRefObject<ListReadFilter>;
+  read_filter_ref?: MutableRefObject<ListFilter>;
   last_fetch_ref: MutableRefObject<{
     view: string;
     page: number;
@@ -95,6 +93,10 @@ export function apply_item_update_to_rows(
       return {
         ...e,
         ...detail,
+        is_read:
+          detail.is_read === true && is_message_only_read(e.id)
+            ? e.is_read
+            : (detail.is_read ?? e.is_read),
         snoozed_until:
           detail.snoozed_until === undefined
             ? e.snoozed_until
@@ -449,7 +451,7 @@ export function use_email_list_events({
 
         const read_filter = read_filter_ref?.current ?? "all";
         const entered_read_filter =
-          read_filter !== "all" &&
+          (read_filter === "read" || read_filter === "unread") &&
           detail.is_read === (read_filter === "read") &&
           !prev.emails.some((e) => e.id === detail.id);
 

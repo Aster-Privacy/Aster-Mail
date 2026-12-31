@@ -294,6 +294,7 @@ export function PopupEmailHeader({
       <div className="flex items-center gap-2 mb-4">
         <div className="flex items-center gap-1 flex-shrink-0">
           <EncryptionInfoDropdown
+            message={email}
             e2e_verified={!!email.e2e_verified}
             sender_bound={!!email.e2e_sender_bound}
             details_sealed={!!email.e2e_details_sealed}

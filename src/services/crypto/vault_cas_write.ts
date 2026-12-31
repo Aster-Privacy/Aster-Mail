@@ -67,6 +67,11 @@ import {
 import { merge_mail_legacy_retired_marker } from "./mail_legacy_retirement";
 import { merge_folder_key_pins } from "./folder_kdf_pin";
 import {
+  current_ratchet_key_set,
+  merge_ratchet_key_history,
+  retain_overwritten_ratchet_keys,
+} from "./ratchet_key_continuity";
+import {
   CONFIRMED_OWN_ADDRESS_FIELD,
   merge_confirmed_own_address_record,
   merge_own_address_record,
@@ -366,6 +371,26 @@ export function merge_vault_for_write(
     }
   }
 
+  if (base && !same(next.ratchet_previous_keys, base.ratchet_previous_keys)) {
+    const known = new Set(
+      [
+        ...(base.ratchet_previous_keys ?? []),
+        ...(next.ratchet_previous_keys ?? []),
+      ].map((set) => JSON.stringify(set)),
+    );
+    const added = (server.ratchet_previous_keys ?? []).filter(
+      (set) => !known.has(JSON.stringify(set)),
+    );
+
+    if (added.length > 0) {
+      merged.ratchet_previous_keys = merge_ratchet_key_history(
+        current_ratchet_key_set(merged as unknown as EncryptedVault),
+        added,
+        next.ratchet_previous_keys,
+      );
+    }
+  }
+
   const legacy_keks = merge_legacy_keks(
     server.legacy_keks,
     base ? base.legacy_keks : null,
@@ -528,7 +553,12 @@ export function merge_vault_for_write(
     merged.prekey_seal_migrated = true;
   }
 
-  return strip_retired_storage_keks(merged as unknown as EncryptedVault);
+  return strip_retired_storage_keks(
+    retain_overwritten_ratchet_keys(
+      server,
+      merged as unknown as EncryptedVault,
+    ),
+  );
 }
 
 export function is_vault_conflict(response: {

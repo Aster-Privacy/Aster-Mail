@@ -74,6 +74,7 @@ export interface RatchetState {
   header_bound?: boolean;
   key_committed?: boolean;
   weak_bootstrap?: boolean;
+  weak_gap_only?: boolean;
   peer_answered?: boolean;
   account_unbound?: boolean;
   unconfirmed_start?: boolean;

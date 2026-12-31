@@ -31,13 +31,25 @@ export const it = {
     safety_number_description:
       "Per assicurarti che solo {{name}} possa leggere la tua posta crittografata, confronta questi numeri con quelli sul dispositivo di {{name}}, di persona o durante una chiamata.",
     safety_number_changed_description:
-      "La chiave dell’account di {{name}} è cambiata. La tua posta è ancora crittografata. Per assicurarti che nessun altro abbia le chiavi di {{name}}, confronta di nuovo i numeri di sicurezza.",
+      "Le chiavi di crittografia di {{name}} sono cambiate. La tua posta è ancora crittografata. Per assicurarti che nessun altro abbia le chiavi di {{name}}, confronta di nuovo i numeri di sicurezza.",
     safety_number_unavailable:
       "Il numero di sicurezza non è disponibile al momento. Riprova più tardi.",
     safety_number_copy: "Copia numero",
     safety_number_mark_verified: "Segna come verificato",
     safety_number_clear: "Rimuovi verifica",
+    safety_number_record_unreadable:
+      "La verifica salvata per questo contatto non può essere letta su questo dispositivo. Rimuovila, poi confronta di nuovo il numero di sicurezza.",
     safety_number_save_failed: "La verifica non è stata salvata. Riprova.",
+    safety_number_check_again: "Controlla di nuovo",
+    safety_number_unchecked_description:
+      "Aster non può confermare la chiave di crittografia di {{name}} in base al controllo precedente. Per mantenere {{name}} come verificato, confronta di nuovo i numeri di sicurezza.",
+    safety_number_unchecked_send_title:
+      "Confrontare prima i numeri di sicurezza?",
+    safety_number_unchecked_send_description:
+      "Aster non può confermare la chiave di crittografia di {{name}} in base al controllo precedente. Se invii questo messaggio senza confrontare, {{name}} resta non verificato e Aster te lo chiederà di nuovo la prossima volta.",
+    safety_number_send_once: "Invia questo messaggio",
+    safety_number_unbound_remove:
+      "Aster non riesce ad associare l’attuale chiave di crittografia di {{name}} al suo account, quindi non puoi verificarla. Per non ricevere più la richiesta di confronto, rimuovi la verifica.",
     safety_number_unbound:
       "Non puoi ancora verificare questo numero di sicurezza perché le chiavi di crittografia di questo contatto non corrispondono al suo account. Inviagli un messaggio, poi riprova.",
     couldnt_load: "Impossibile caricare.",
@@ -904,6 +916,8 @@ export const it = {
     email_sent: "Email inviata.",
     undo_send_already_sent: "Annullamento non riuscito. Già inviato.",
     undo_send_failed: "Annullamento non riuscito. Riprova.",
+    draft_saved_as_copy:
+      "Questa bozza è stata modificata altrove, quindi il tuo testo è stato salvato come nuova bozza.",
     draft_held_for_account:
       "Questa bozza appartiene a un altro account. Torna a quell’account per salvarla.",
     undo_send_other_account:
@@ -1388,6 +1402,8 @@ export const it = {
       "Non è stato possibile salvare una modifica che ha fatto offline.",
     storage_key_saved_chats_pending:
       "Non è stato possibile spostare alcuni dati delle chat salvate sulla tua nuova chiave, quindi Aster Mail accetta ancora la chiave precedente. Aster Mail continua a provare.",
+    storage_key_saved_items_pending:
+      "Non è stato ancora possibile aggiornare alcuni elementi salvati, quindi una chiave precedente resta in uso. Verrà effettuato un nuovo tentativo ogni giorno.",
     storage_key_update_pending:
       "Aster Mail non è riuscito a completare l'aggiornamento della chiave che protegge i tuoi dati salvati. Le modifiche vengono comunque salvate e Aster Mail continua a riprovare in background.",
     offline_send_failed:
@@ -1962,6 +1978,7 @@ export const it = {
       "Impossibile aprire questo messaggio su questo dispositivo. Questo accade spesso quando la sessione è terminata. Il suo messaggio e le sue chiavi sul server sono invariati.",
     decrypt_try_sign_out:
       "Per ricaricare le sue chiavi, esca e acceda di nuovo. Se il messaggio continua a non aprirsi, contatti hello@astermail.org.",
+    message_end_to_end_encrypted: "Questo messaggio è crittografato end-to-end.",
     files_end_to_end_encrypted: "Questi file sono crittografati end-to-end.",
     files_protected_in_transit:
       "Questi file sono stati protetti e crittografati durante il transito.",
@@ -5670,7 +5687,11 @@ export const it = {
     storage_capacity_title: "Capacità",
     storage_included_with_plan: "Incluso nel tuo piano",
     storage_from_addons: "Dai componenti aggiuntivi",
-    storage_family_allocation: "Assegnazione famiglia",
+    storage_family_allocation: "La tua quota familiare",
+    storage_member_allocation_title: "Ripartizione dello spazio familiare",
+    storage_manage_family: "Gestisci famiglia",
+    storage_unassigned: "{{size}} non assegnati",
+    storage_family_plan_shared: "Il tuo piano include {{size}}, condivisi con la tua famiglia.",
     storage_total_capacity: "Capacità totale",
     storage_available: "Disponibile",
     storage_folders_title: "Largest folders",
@@ -11250,9 +11271,6 @@ export const it = {
       "La chiave di crittografia salvata di questo mittente non può essere letta su questo dispositivo, quindi questo messaggio non può essere verificato. Per verificare di nuovo i suoi messaggi, conferma la chiave con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
     repeated_delivery:
       "Questo messaggio è arrivato più di una volta. Se non ti aspettavi una seconda copia, chiedi conferma al mittente in un altro modo.",
-    sender_identity_first_contact_title: "Primo contatto",
-    sender_identity_first_contact:
-      "Non hai ancora confrontato i numeri di sicurezza con questo mittente. Per confermare chi ha inviato questo messaggio, confronta i numeri di sicurezza con questa persona.",
     sender_identity_unverified:
       "Non è possibile verificare che questo messaggio provenga da questo mittente. Se non te lo aspettavi, confermalo con questa persona in un altro modo.",
     sender_identity_mismatch:
@@ -13495,6 +13513,10 @@ export const it = {
       "Il tuo account non ha chiavi di crittografia pubblicate, quindi la copia di questo messaggio in Inviati potrebbe non aprirsi sugli altri dispositivi.",
     recipient_lane_key_refused:
       "La chiave di crittografia pubblicata da un destinatario non ha superato la verifica, quindi il messaggio non è stato inviato. Il nuovo invio non funzionerà finché non apre Aster e pubblica nuove chiavi. La bozza è salvata.",
+    recipient_key_unchecked:
+      "Il numero di sicurezza di un destinatario deve essere confrontato di nuovo, quindi il messaggio non è stato inviato. Apri il contatto, seleziona il numero di sicurezza e confronta i numeri. La bozza è salvata.",
+    recipient_verification_unreadable:
+      "La verifica salvata del numero di sicurezza di un destinatario non può essere letta su questo dispositivo, quindi il messaggio non è stato inviato. Apri il contatto, seleziona il numero di sicurezza, poi rimuovi la verifica. La bozza è salvata.",
     recipient_key_unreadable:
       "La chiave di crittografia salvata di un destinatario non può essere letta su questo dispositivo, quindi il messaggio non è stato inviato. Per inviarlo, conferma la chiave con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
     conversation_state_unconfirmed:
@@ -15347,6 +15369,8 @@ export const it = {
       "aggiornamento automatico, aggiornamenti automatici, aggiorna automaticamente",
     updates_release_notes:
       "note di rilascio, registro modifiche, novità, changelog",
+    storage_member_allocation_title:
+      "spazio della famiglia, assegna spazio, spazio per membro",
     family_invite_member: "invita membro, invita familiare, aggiungi membro",
     fam_org_tab_members:
       "membri, gestisci membri famiglia, membri della famiglia",

@@ -32,11 +32,16 @@ vi.mock("@/lib/i18n/context", () => ({
 
 const copy_text = vi.fn<(value: string) => Promise<boolean>>();
 const show_toast = vi.fn();
+const mark_copied_code_read = vi.fn();
 let phishing_level: "safe" | "suspicious" | "dangerous" = "safe";
 let own_addresses: string[] = [];
 
 vi.mock("@/utils/copy_text", () => ({
   copy_text: (value: string) => copy_text(value),
+}));
+
+vi.mock("@/services/copied_code_read", () => ({
+  mark_copied_code_read: (...args: unknown[]) => mark_copied_code_read(...args),
 }));
 
 vi.mock("@/components/toast/simple_toast", () => ({
@@ -73,6 +78,7 @@ function props(overrides: Partial<CardProps> = {}): CardProps {
     body_html: undefined,
     sender_email: "no-reply@service.example",
     sender_name: "Service",
+    read_target: { id: "mail_1", is_read: false },
     ...overrides,
   };
 }
@@ -98,6 +104,7 @@ beforeEach(() => {
   copy_text.mockReset();
   copy_text.mockResolvedValue(true);
   show_toast.mockReset();
+  mark_copied_code_read.mockReset();
   phishing_level = "safe";
   own_addresses = [];
 });
@@ -185,6 +192,26 @@ describe("VerificationCodeCard", () => {
 
     expect(show_toast).toHaveBeenCalledWith("common.failed_to_copy", "error");
     expect(show_toast).not.toHaveBeenCalledWith("mail.code_copied", "success");
+    expect(mark_copied_code_read).not.toHaveBeenCalled();
+  });
+
+  it("marks the message it belongs to read after a copy", async () => {
+    const view = await render(props());
+
+    expect(mark_copied_code_read).not.toHaveBeenCalled();
+    await act(async () => {
+      view
+        .querySelector<HTMLButtonElement>(
+          '[data-testid="verification_code_copy"]',
+        )!
+        .click();
+    });
+
+    expect(mark_copied_code_read).toHaveBeenCalledTimes(1);
+    expect(mark_copied_code_read.mock.calls[0][0]).toEqual({
+      id: "mail_1",
+      is_read: false,
+    });
   });
 
   it("renders nothing without a code", async () => {

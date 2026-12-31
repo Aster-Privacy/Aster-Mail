@@ -63,10 +63,9 @@ function merge_skipped_keys(
     }
   }
 
-  const merged = carry_replayed_marks(
-    [...by_id.values()],
-    [...a, ...b],
-  ).sort((x, y) => x.timestamp - y.timestamp);
+  const merged = carry_replayed_marks([...by_id.values()], [...a, ...b]).sort(
+    (x, y) => x.timestamp - y.timestamp,
+  );
 
   return merged.slice(Math.max(0, merged.length - MAX_MERGED_SKIPPED_KEYS));
 }
@@ -511,6 +510,10 @@ export function merge_ratchet_states(
       session_binding: same_session_binding(local.state, remote.state),
       reply_binding: carried_reply_binding(local.state, remote.state),
       weak_bootstrap: local.state.weak_bootstrap || remote.state.weak_bootstrap,
+      weak_gap_only:
+        [local.state, remote.state].every(
+          (state) => !state.weak_bootstrap || state.weak_gap_only,
+        ) || undefined,
       peer_answered:
         local.state.peer_answered || remote.state.peer_answered || undefined,
       account_unbound:

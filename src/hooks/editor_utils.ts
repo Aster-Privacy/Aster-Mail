@@ -742,6 +742,7 @@ export interface UseEditorOptions {
   on_files_drop?: (files: File[]) => void;
   strip_exif_on_compose?: boolean;
   get_inline_image_budget?: () => number;
+  keep_pasted_styles?: boolean;
 }
 
 export interface ImageResizeState {
@@ -789,6 +790,7 @@ export interface UseEditorReturn {
   set_font_family: (family: string) => void;
 
   handle_paste: (e: React.ClipboardEvent) => void;
+  insert_files: (files: ArrayLike<File>, drop_range?: Range | null) => void;
   handle_drop: (e: React.DragEvent) => void;
   handle_drag_over: (e: React.DragEvent) => void;
   handle_input: () => void;

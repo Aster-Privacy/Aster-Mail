@@ -32,6 +32,7 @@ import { load_openpgp } from "@/services/crypto/openpgp_loader";
 
 const ALLOWED_SIGNATURE_TYPES = [0, 1];
 const ALLOWED_HASH_ALGORITHMS = [8, 9, 10, 12, 14];
+const MAX_SIGNER_CLOCK_SKEW_MS = 60 * 60 * 1000;
 
 export async function verify_prekey_signature(
   prekey_public: string,
@@ -70,7 +71,7 @@ export async function verify_prekey_signature_time(
     const verification = await openpgp.verify({
       message: signed_message,
       verificationKeys: identity_key,
-      date: now,
+      date: new Date(now.getTime() + MAX_SIGNER_CLOCK_SKEW_MS),
     });
 
     if (verification.signatures.length === 0) {
@@ -89,12 +90,12 @@ export async function verify_prekey_signature_time(
         if (
           !Number.isFinite(created) ||
           created <= 0 ||
-          created > now.getTime()
+          created > now.getTime() + MAX_SIGNER_CLOCK_SKEW_MS
         ) {
           return null;
         }
         if (
-          packet.isExpired(now) ||
+          packet.isExpired(new Date(Math.max(now.getTime(), created))) ||
           !ALLOWED_SIGNATURE_TYPES.includes(Number(packet.signatureType)) ||
           !ALLOWED_HASH_ALGORITHMS.includes(Number(packet.hashAlgorithm))
         ) {
@@ -163,10 +164,7 @@ export async function sign_cleartext(
 }
 
 export type RatchetPrekeyVerdict =
-  | "verified"
-  | "tampered"
-  | "legacy"
-  | "unknown";
+  "verified" | "tampered" | "legacy" | "unknown";
 
 export type RatchetPrekeySignatureFormat = SignedFormat | "hash" | "unreadable";
 

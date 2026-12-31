@@ -94,6 +94,10 @@ import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
 import { use_has_unseen_reaction } from "@/services/unseen_reactions";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
+import {
+  copied_code_message_from_row,
+  mark_copied_code_read,
+} from "@/services/copied_code_read";
 import { saved_contact_name } from "@/lib/sender_trust_store";
 import { FORWARDED_VIA_LABEL_CLASS } from "@/components/email/inbox_email_list_item/helpers";
 
@@ -218,12 +222,17 @@ export const MobileEmailRow = memo(function MobileEmailRow(
       items.push({
         icon: ClipboardDocumentIcon,
         label: t("mail.copy_code"),
-        on_action: () =>
-          copy_with_toast(
+        on_action: async () => {
+          const copied = await copy_with_toast(
             code,
             t("mail.code_copied"),
             t("common.failed_to_copy"),
-          ),
+          );
+
+          if (copied) {
+            void mark_copied_code_read(copied_code_message_from_row(email), t);
+          }
+        },
       });
     }
     if (email.subject) {
@@ -242,17 +251,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
     }
 
     return items;
-  }, [
-    has_subject_sheet,
-    current_view,
-    email.is_spam,
-    email.phishing_level,
-    email.preview,
-    email.subject,
-    email.sender_email,
-    show_preview,
-    t,
-  ]);
+  }, [has_subject_sheet, current_view, email, show_preview, t]);
 
   const handle_touch_move = useCallback((e: React.TouchEvent) => {
     if (!long_press_timer.current || !touch_start_pos.current) return;

@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { EmailCategory, InboxEmail, InboxFilterType } from "@/types/email";
-import type { ListReadFilter } from "@/hooks/email_list_types";
+import type { ListFilter, ListReadFilter } from "@/hooks/email_list_types";
 import type { DecryptedFolder } from "@/hooks/use_folders/tree";
 
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
@@ -98,6 +98,10 @@ import { use_settled_not_found } from "@/components/email/inbox/use_settled_not_
 import { use_spam_confirm } from "@/components/email/use_spam_confirm";
 import { use_permanent_delete_confirm } from "@/components/email/use_permanent_delete_confirm";
 import { empty_trash } from "@/services/api/mail";
+import {
+  INBOX_FILTER_REQUEST_EVENT,
+  take_requested_inbox_filter,
+} from "@/components/email/inbox/inbox_view_helpers";
 import { is_list_email_in_trash } from "@/components/email/viewer_shared/trash_placement";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -215,13 +219,34 @@ function MobileInbox({
       set_filter_selection({ view: current_view, filter }),
     [current_view],
   );
+
+  useEffect(() => {
+    const apply_requested_filter = () => {
+      const requested = take_requested_inbox_filter(current_view);
+
+      if (requested) set_active_filter(requested);
+    };
+
+    apply_requested_filter();
+    window.addEventListener(INBOX_FILTER_REQUEST_EVENT, apply_requested_filter);
+
+    return () =>
+      window.removeEventListener(
+        INBOX_FILTER_REQUEST_EVENT,
+        apply_requested_filter,
+      );
+  }, [current_view, set_active_filter]);
   const read_filter: ListReadFilter =
     !is_drafts_view &&
     !is_scheduled_view &&
     (active_filter === "unread" || active_filter === "read")
       ? active_filter
       : "all";
-  const category_scope = `${categories.active_category}|${read_filter}`;
+  const list_filter: ListFilter =
+    !is_drafts_view && !is_scheduled_view && active_filter === "attachments"
+      ? "attachments"
+      : read_filter;
+  const category_scope = `${categories.active_category}|${list_filter}`;
   const [category_pages, set_category_pages] = useState<{
     view: string;
     pages: Record<string, number>;
@@ -245,13 +270,13 @@ function MobileInbox({
   const default_list = use_email_list(
     current_view,
     !categories.enabled,
-    read_filter,
+    list_filter,
   );
   const category_list = use_category_inbox(
     categories.active_category,
     category_page,
     categories.enabled && categories.restored,
-    read_filter,
+    list_filter,
   );
   const {
     state: mail_state,

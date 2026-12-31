@@ -18,15 +18,20 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { copy_text_or_throw } from "@/utils/copy_text";
+import { copy_text } from "@/utils/copy_text";
 import { show_toast } from "@/components/toast/simple_toast";
 
 export function copy_with_toast(
   value: string,
   success_message: string,
   failure_message: string,
-): void {
-  copy_text_or_throw(value)
-    .then(() => show_toast(success_message, "success"))
-    .catch(() => show_toast(failure_message, "error"));
+): Promise<boolean> {
+  return copy_text(value).then((copied) => {
+    show_toast(
+      copied ? success_message : failure_message,
+      copied ? "success" : "error",
+    );
+
+    return copied;
+  });
 }
