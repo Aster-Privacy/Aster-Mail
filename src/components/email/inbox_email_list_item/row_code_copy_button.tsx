@@ -29,14 +29,25 @@ import { email_tag_variants } from "@/components/ui/email_tag";
 
 interface RowCodeCopyButtonProps {
   code: string;
+  on_copied?: () => void;
 }
 
 function stop_row_event(event: SyntheticEvent) {
   event.stopPropagation();
 }
 
-export function RowCodeCopyButton({ code }: RowCodeCopyButtonProps) {
+export function RowCodeCopyButton({ code, on_copied }: RowCodeCopyButtonProps) {
   const { t } = use_i18n();
+
+  const handle_copy = async () => {
+    const copied = await copy_with_toast(
+      code,
+      t("mail.code_copied"),
+      t("common.failed_to_copy"),
+    );
+
+    if (copied) on_copied?.();
+  };
 
   return (
     <button
@@ -52,11 +63,7 @@ export function RowCodeCopyButton({ code }: RowCodeCopyButtonProps) {
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        copy_with_toast(
-          code,
-          t("mail.code_copied"),
-          t("common.failed_to_copy"),
-        );
+        void handle_copy();
       }}
       onContextMenu={stop_row_event}
       onDoubleClick={stop_row_event}

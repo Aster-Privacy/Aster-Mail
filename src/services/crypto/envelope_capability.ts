@@ -32,6 +32,11 @@ import {
   derive_pq_identity_from_seed,
   resolve_pq_identity_secret,
 } from "./ratchet_keys";
+import {
+  local_vault_marker,
+  prove_held_identity,
+  type HeldIdentity,
+} from "./held_identity_proof";
 
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
 
@@ -75,12 +80,15 @@ export interface EnvelopeCapabilityDeps {
     address_identity_version: number,
     bound_envelope_version: number,
     stored_key_version: number,
+    held_identity?: HeldIdentity | null,
   ) => Promise<EnvelopeCapabilityResult | null>;
   platform: () => string;
   identity_fingerprint: () => Promise<string | null>;
   pq_identity_fingerprint: () => Promise<string | null>;
   one_time_prekeys_readable?: () => Promise<boolean>;
   account_bound_published?: () => Promise<boolean>;
+  vault_marker?: (user_id: string) => string;
+  held_identity?: (user_id: string) => Promise<HeldIdentity | null>;
 }
 
 function browser_read(key: string): string | null {
@@ -126,6 +134,7 @@ async function post_capability(
   address_identity_version: number,
   bound_envelope_version: number,
   stored_key_version: number,
+  held_identity?: HeldIdentity | null,
 ): Promise<EnvelopeCapabilityResult | null> {
   const response = await api_client.post<EnvelopeCapabilityResult>(
     "/crypto/v1/ratchet/envelope-capability",
@@ -144,6 +153,12 @@ async function post_capability(
       ratchet_sync_version: RATCHET_SYNC_VERSION_BOUND,
       recovery_backup_version: RECOVERY_BACKUP_VERSION_BOUND,
       recovery_lane_version: RECOVERY_LANE_CAPABILITY_VERSION,
+      ...(held_identity
+        ? {
+            held_identity_key_sha256: held_identity.identity_key_sha256,
+            held_vault_sha256: held_identity.vault_sha256,
+          }
+        : {}),
     },
   );
 
@@ -243,6 +258,8 @@ const default_deps: EnvelopeCapabilityDeps = {
   pq_identity_fingerprint: current_pq_identity_fingerprint,
   one_time_prekeys_readable: current_one_time_prekeys_readable,
   account_bound_published: current_account_bound_published,
+  vault_marker: local_vault_marker,
+  held_identity: prove_held_identity,
 };
 
 let forgotten_reports = 0;
@@ -304,6 +321,7 @@ export async function report_envelope_capability_if_due(
     reported_x3dh_version >= ENVELOPE_CAPABILITY_X3DH_ACCOUNT_VERSION
       ? String(reported_x3dh_version)
       : "";
+  const vault_marker = deps.vault_marker?.(user_id) ?? "";
   const [
     last_at,
     last_fingerprint = "",
@@ -314,6 +332,7 @@ export async function report_envelope_capability_if_due(
     last_stored_key = "",
     last_lane = "",
     last_x3dh = "",
+    last_vault = "",
   ] = (deps.read(LAST_REPORTED_PREFIX + user_id) ?? "").split("|");
   const last = Number(last_at);
   const elapsed = now - last;
@@ -328,6 +347,7 @@ export async function report_envelope_capability_if_due(
     stored_key_marker === last_stored_key &&
     lane_marker === last_lane &&
     x3dh_marker === last_x3dh &&
+    vault_marker === last_vault &&
     Number.isFinite(last) &&
     last > 0 &&
     elapsed >= 0 &&
@@ -345,6 +365,14 @@ export async function report_envelope_capability_if_due(
 
   if (x3dh_marker) note_account_bound_start(user_id);
 
+  let proof_settled = true;
+  const held_identity =
+    (await deps.held_identity?.(user_id).catch(() => {
+      proof_settled = false;
+
+      return null;
+    })) ?? null;
+
   const result = await deps
     .post(
       client_id,
@@ -357,13 +385,20 @@ export async function report_envelope_capability_if_due(
       ENVELOPE_CAPABILITY_ADDRESS_IDENTITY_VERSION,
       ENVELOPE_CAPABILITY_BOUND_VERSION,
       ENVELOPE_CAPABILITY_STORED_KEY_VERSION,
+      held_identity,
     )
     .catch(() => null);
 
   if (result?.success && forgotten_before === forgotten_reports) {
     write(
       LAST_REPORTED_PREFIX + user_id,
-      `${now}|${fingerprint}|${pq_fingerprint}|${pgp_external_marker}|${address_identity_marker}|${bound_marker}|${stored_key_marker}|${lane_marker}${x3dh_marker ? `|${x3dh_marker}` : ""}`,
+      `${now}|${fingerprint}|${pq_fingerprint}|${pgp_external_marker}|${address_identity_marker}|${bound_marker}|${stored_key_marker}|${lane_marker}${
+        vault_marker
+          ? `|${x3dh_marker}|${proof_settled ? vault_marker : ""}`
+          : x3dh_marker
+            ? `|${x3dh_marker}`
+            : ""
+      }`,
     );
   }
 

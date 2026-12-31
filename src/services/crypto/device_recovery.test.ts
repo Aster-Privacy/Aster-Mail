@@ -1,3 +1,4 @@
+import { base64_to_array } from "./base64";
 import type { DeviceSnapshotRecord } from "./device_recovery_store";
 
 import * as openpgp from "openpgp";
@@ -95,10 +96,14 @@ vi.mock("./memory_key_store", () => ({
 vi.mock("./restore_inactive_keys", () => ({
   harvest_storage_keys: async () => [new Uint8Array(32).fill(7)],
   commit_recovered_keys: (commit: unknown) => commit_recovered_keys(commit),
-  commit_dropped_keys: (committed: {
+  commit_allows_consume: (committed: {
+    verified: boolean;
     dropped_keks: number;
     dropped_ratchet_keys: number;
-  }) => committed.dropped_keks > 0 || committed.dropped_ratchet_keys > 0,
+  }) =>
+    committed.verified &&
+    committed.dropped_keks === 0 &&
+    committed.dropped_ratchet_keys === 0,
   latest_vault_for_commit: async () => memory_vault,
 }));
 
@@ -234,6 +239,7 @@ describe("device recovery", () => {
     consume_inactive_key_set.mockResolvedValue({ data: { success: true } });
     commit_recovered_keys.mockResolvedValue({
       written: true,
+      verified: true,
       dropped_keks: 0,
       dropped_ratchet_keys: 0,
     });
@@ -429,7 +435,7 @@ describe("device recovery", () => {
     install_vault("a", key.armored, "pw");
     inactive_sets.set("set-1", "Zm9v");
 
-    expect(await run_device_recovery(USER)).toBe(0);
+    expect((await run_device_recovery(USER)).consumed).toBe(0);
     expect(put_device_recovery_secret).not.toHaveBeenCalled();
     expect(commit_recovered_keys).not.toHaveBeenCalled();
     expect(consume_inactive_key_set).not.toHaveBeenCalled();
@@ -488,7 +494,7 @@ describe("device recovery", () => {
     install_vault("new", new_key.armored, "new-pw");
     inactive_sets.set("set-1", old.blob);
 
-    expect(await run_device_recovery(USER)).toBe(1);
+    expect((await run_device_recovery(USER)).consumed).toBe(1);
     expect(consume_inactive_key_set).toHaveBeenCalledWith("set-1");
 
     const commit = commit_recovered_keys.mock.calls[0][0] as {
@@ -539,12 +545,18 @@ describe("device recovery", () => {
     memory_passphrase = null;
     session_needed = true;
 
-    expect(await run_device_recovery(USER)).toBe(0);
-    expect(await run_device_recovery(USER)).toBe(0);
+    const on_restored = vi.fn();
+
+    expect((await run_device_recovery(USER, on_restored)).consumed).toBe(0);
+    expect((await run_device_recovery(USER, on_restored)).consumed).toBe(0);
+    expect(on_restored).not.toHaveBeenCalled();
     expect(consume_inactive_key_set).not.toHaveBeenCalled();
     expect([...session_deferred.keys()]).toEqual([`device_recovery:${USER}`]);
 
-    expect(await run_deferred_with_password("new-pw")).toEqual([1]);
+    expect(await run_deferred_with_password("new-pw")).toEqual([
+      { restored: 1, consumed: 1 },
+    ]);
+    expect(on_restored).toHaveBeenCalledTimes(1);
     expect(consume_inactive_key_set).toHaveBeenCalledWith("set-1");
     expect(
       (commit_recovered_keys.mock.calls[0][0] as { passphrase: string })
@@ -564,7 +576,7 @@ describe("device recovery", () => {
     install_vault("new", new_key.armored, "new-pw");
     inactive_sets.set("set-1", btoa("a-different-archive"));
 
-    expect(await run_device_recovery(USER)).toBe(0);
+    expect((await run_device_recovery(USER)).consumed).toBe(0);
     expect(fetch_device_recovery_secrets).not.toHaveBeenCalled();
     expect(commit_recovered_keys).not.toHaveBeenCalled();
     expect(consume_inactive_key_set).not.toHaveBeenCalled();
@@ -587,7 +599,7 @@ describe("device recovery", () => {
       dropped_ratchet_keys: 0,
     });
 
-    expect(await run_device_recovery(USER)).toBe(0);
+    expect((await run_device_recovery(USER)).consumed).toBe(0);
     expect(consume_inactive_key_set).not.toHaveBeenCalled();
 
     const old_hash = await vault_ciphertext_hash(old.blob);
@@ -623,7 +635,7 @@ describe("device recovery", () => {
     install_vault("new", new_key.armored, "new-pw");
     inactive_sets.set("set-1", old.blob);
 
-    expect(await run_device_recovery(USER)).toBe(0);
+    expect((await run_device_recovery(USER)).consumed).toBe(0);
     expect(commit_recovered_keys).not.toHaveBeenCalled();
     expect(consume_inactive_key_set).not.toHaveBeenCalled();
   });
@@ -700,7 +712,7 @@ describe("device recovery", () => {
       inactive_sets.set("set-1", blob);
     }
 
-    expect(await run_device_recovery(USER)).toBe(1);
+    expect((await run_device_recovery(USER)).consumed).toBe(1);
     expect(fetch_device_recovery_secrets.mock.calls.length).toBeGreaterThan(0);
     for (const call of fetch_device_recovery_secrets.mock.calls) {
       expect(call[0].length).toBeLessThanOrEqual(16);
@@ -725,11 +737,12 @@ describe("device recovery", () => {
     await reset_with_snapshot();
     commit_recovered_keys.mockResolvedValue({
       written: true,
+      verified: true,
       dropped_keks: 0,
       dropped_ratchet_keys: 2,
     });
 
-    expect(await run_device_recovery(USER)).toBe(0);
+    expect((await run_device_recovery(USER)).consumed).toBe(0);
     expect(consume_inactive_key_set).not.toHaveBeenCalled();
   });
 
@@ -788,6 +801,7 @@ describe("device recovery", () => {
       await reset_with_snapshot();
       commit_recovered_keys.mockResolvedValue({
         written: true,
+        verified: true,
         dropped_keks: 1,
         dropped_ratchet_keys: 0,
       });
@@ -830,14 +844,65 @@ describe("device recovery", () => {
 
       commit_recovered_keys.mockResolvedValue({
         written: true,
+        verified: true,
         dropped_keks: 0,
         dropped_ratchet_keys: 0,
       });
 
-      expect(await run_device_recovery(USER)).toBe(1);
+      expect((await run_device_recovery(USER)).consumed).toBe(1);
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("keeps the archive when the snapshot has no set aside key list", async () => {
+    const old_key = await make_key("old-pw");
+    const old = install_vault("old", old_key.armored, "old-pw");
+
+    await refresh_device_snapshot(USER);
+
+    const [record] = [...snapshots.values()];
+    const device = device_key!;
+    const secret = base64_to_array(server_secrets.get(record.snapshot_id)!);
+    const payload = (await open_device_snapshot(record, secret, device))!;
+
+    delete payload.set_aside_keks;
+    snapshots.set(record.snapshot_id, {
+      ...record,
+      ...(await seal_device_snapshot(payload, secret, device, record)),
+    });
+
+    const new_key = await make_key("new-pw");
+
+    install_vault("new", new_key.armored, "new-pw");
+    inactive_sets.set("set-1", old.blob);
+
+    expect(await run_device_recovery(USER)).toEqual({
+      restored: 1,
+      consumed: 0,
+    });
+    expect(commit_recovered_keys).toHaveBeenCalled();
+    expect(consume_inactive_key_set).not.toHaveBeenCalled();
+  });
+
+  it("does not spend an attempt when the saved vault cannot be read", async () => {
+    await reset_with_snapshot();
+    commit_recovered_keys.mockResolvedValue({
+      written: true,
+      verified: false,
+      unreadable: true,
+      dropped_keks: 0,
+      dropped_ratchet_keys: 0,
+    });
+
+    expect(await run_device_recovery(USER)).toEqual({
+      restored: 1,
+      consumed: 0,
+    });
+    expect(consume_inactive_key_set).not.toHaveBeenCalled();
+    expect(
+      localStorage.getItem(`astermail_device_recovery_attempts_${USER}`),
+    ).toBeNull();
   });
 
   it("renews the snapshot of an unchanged vault every three days", async () => {
@@ -869,7 +934,7 @@ describe("device recovery", () => {
   it("clears the retry record once a snapshot is absorbed", async () => {
     await reset_with_snapshot();
 
-    expect(await run_device_recovery(USER)).toBe(1);
+    expect((await run_device_recovery(USER)).consumed).toBe(1);
     expect(
       localStorage.getItem(`astermail_device_recovery_attempts_${USER}`),
     ).toBeNull();

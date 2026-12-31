@@ -48,6 +48,8 @@ vi.mock("./ensure_ratchet_keys", async (import_original) => {
   return {
     verify_vault_roundtrip: original.verify_vault_roundtrip,
     push_vault_to_server: (...args: unknown[]) => push_vault_to_server(...args),
+    read_server_vault: async () =>
+      push_vault_to_server.mock.results.at(-1)?.value,
     server_vault_matches_stored: async () => true,
     sync_vault_with_server: async () => ({ status: "current" }),
   };
@@ -119,23 +121,25 @@ function expect_storage_fields(
 describe("storage key fields survive every vault rewrite", () => {
   beforeEach(() => {
     push_vault_to_server.mockReset();
-    push_vault_to_server.mockImplementation(async (
-      _encrypted: string,
-      _nonce: string,
-      user_id: string,
-      _format: number,
-      vault: EncryptedVault,
-    ) => {
-      const store = await import("./memory_key_store");
-  
-      await store.store_vault_in_memory(
-        vault,
-        store.get_passphrase_from_memory() ?? "",
-        user_id,
-      );
-  
-      return vault;
-    });
+    push_vault_to_server.mockImplementation(
+      async (
+        _encrypted: string,
+        _nonce: string,
+        user_id: string,
+        _format: number,
+        vault: EncryptedVault,
+      ) => {
+        const store = await import("./memory_key_store");
+
+        await store.store_vault_in_memory(
+          vault,
+          store.get_passphrase_from_memory() ?? "",
+          user_id,
+        );
+
+        return vault;
+      },
+    );
     save_recovery_backup.mockReset();
     save_recovery_backup.mockResolvedValue({ data: { success: true } });
     clear_vault_from_memory();
@@ -212,6 +216,7 @@ describe("storage key fields survive every vault rewrite", () => {
       },
       ratchet_groups: [],
       storage_keys: [crypto.getRandomValues(new Uint8Array(32))],
+      set_aside_keks: [],
     });
 
     expect(result.written).toBe(true);

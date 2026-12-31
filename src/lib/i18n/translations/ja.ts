@@ -7951,7 +7951,11 @@ export const ja = {
     storage_capacity_title: "容量",
     storage_included_with_plan: "プランに含まれる容量",
     storage_from_addons: "アドオン分",
-    storage_family_allocation: "ファミリー割り当て",
+    storage_family_allocation: "あなたのファミリー割り当て",
+    storage_member_allocation_title: "ファミリーのストレージ割り当て",
+    storage_manage_family: "ファミリーを管理",
+    storage_unassigned: "未割り当て: {{size}}",
+    storage_family_plan_shared: "プランには {{size}} が含まれ、ファミリー全体で共有されます。",
     storage_total_capacity: "合計容量",
     storage_available: "空き容量",
     storage_folders_title: "Largest folders",
@@ -14134,6 +14138,7 @@ export const ja = {
       "ありがとうございます。いただいたフィードバックは Aster Mail の改善に役立てています。すべての回答に目を通しています。",
   },
   calendar: {
+    change_not_saved: "この変更は保存されませんでした。",
     panel_open_calendar: "カレンダーを開く",
     panel_load_failed: "カレンダーを読み込めませんでした。",
     panel_try_again: "再試行",
@@ -15044,6 +15049,8 @@ export const ja = {
     updates_check_now: "アップデートを確認, 今すぐ更新, 新しいバージョン",
     settings_search_auto_update: "自動アップデート, 自動更新, 自動的に更新",
     updates_release_notes: "リリースノート, 更新履歴, 新機能, 変更点",
+    storage_member_allocation_title:
+      "家族のストレージ, メンバーの容量, 容量の割り当て",
     family_invite_member: "メンバーを招待, 家族を招待, メンバー追加",
     fam_org_tab_members: "メンバー, 家族メンバー, メンバーの管理",
     fam_kids_tab:

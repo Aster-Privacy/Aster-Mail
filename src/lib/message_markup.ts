@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { lift_data_images } from "./data_image_lift";
 import {
   ascii_lower,
   html_to_readable_plain_text,
@@ -68,9 +69,12 @@ function has_visible_image(html: string): boolean {
 
 export function html_has_renderable_content(html: string | undefined): boolean {
   if (!html || typeof html !== "string") return false;
-  if (MEDIA_TAG_RE.test(html) || has_visible_image(html)) return true;
 
-  return strip_html_tags_bounded(html, 1).length > 0;
+  const markup = lift_data_images(html).html;
+
+  if (MEDIA_TAG_RE.test(markup) || has_visible_image(markup)) return true;
+
+  return strip_html_tags_bounded(markup, 1).length > 0;
 }
 
 export function renderable_html_part(

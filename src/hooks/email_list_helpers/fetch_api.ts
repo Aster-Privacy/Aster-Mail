@@ -85,6 +85,7 @@ const ENVELOPE_BATCH_SIZE = 100;
 export interface FetchMailOptions {
   reuse_known_envelopes?: boolean;
   is_read?: boolean;
+  has_attachments?: boolean;
   sort_field?: InboxSortField;
   categories_enabled?: boolean;
 }
@@ -193,6 +194,7 @@ export async function fetch_mail_from_api(
       should_group,
       sort_field,
       sort_order,
+      options.has_attachments === true,
     );
 
     if (sorted !== "unavailable") return sorted;
@@ -218,6 +220,7 @@ export async function fetch_mail_from_api(
     conversation_grouping,
     sort_order,
     is_read: options.is_read,
+    has_attachments: options.has_attachments,
   });
 
   const reused = new Map<string, ReusedListItem>();
@@ -382,6 +385,14 @@ export async function fetch_mail_from_api(
 
     if (signal.aborted) return null;
 
+    if (options.has_attachments) {
+      mapped.forEach((email, index) => {
+        if (email && successful[index].item.has_attachments === true) {
+          email.has_attachment = true;
+        }
+      });
+    }
+
     let emails = apply_flag_intents(
       mapped.filter((email): email is InboxEmail => email !== null),
       fetched_at,
@@ -420,6 +431,7 @@ export async function fetch_mail_from_api(
                   metadata?.category_pinned === true &&
                   !!metadata?.category,
                 is_pinned: item.is_pinned ?? metadata?.is_pinned ?? false,
+                has_files: item.has_attachments === true,
                 ...(system_locked ? { system_locked: true } : {}),
               },
             ];

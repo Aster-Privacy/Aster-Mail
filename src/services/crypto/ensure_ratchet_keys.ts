@@ -153,7 +153,11 @@ export async function push_vault_to_server(
 
   if (current_account?.user?.id !== expected_user_id) return null;
 
-  const opened = await open_vault_for_write(encrypted_vault, vault_nonce, vault);
+  const opened = await open_vault_for_write(
+    encrypted_vault,
+    vault_nonce,
+    vault,
+  );
 
   if (!opened) return null;
 
@@ -601,6 +605,24 @@ async function fetch_server_vault(): Promise<ServerVaultFetch> {
     };
   } catch {
     return { kind: "error" };
+  }
+}
+
+export async function read_server_vault(
+  passphrase: string,
+): Promise<EncryptedVault | null> {
+  const server_vault = await fetch_server_vault();
+
+  if (server_vault.kind !== "ok") return null;
+
+  try {
+    return await decrypt_vault(
+      server_vault.encrypted_vault,
+      server_vault.vault_nonce,
+      passphrase,
+    );
+  } catch {
+    return null;
   }
 }
 

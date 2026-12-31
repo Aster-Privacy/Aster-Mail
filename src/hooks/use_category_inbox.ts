@@ -24,7 +24,7 @@ import type {
   BulkDeleteOptions,
   UseEmailListReturn,
   FetchPageOptions,
-  ListReadFilter,
+  ListFilter,
 } from "./email_list_types";
 import type { BulkActionResult } from "./bulk_action_result";
 
@@ -504,7 +504,7 @@ export function use_category_inbox(
   active_category: EmailCategory,
   requested_page: number,
   enabled: boolean,
-  read_filter: ListReadFilter = "all",
+  list_filter: ListFilter = "all",
   window_batches = 0,
 ): UseEmailListReturn {
   const { has_keys, user } = use_auth();
@@ -562,7 +562,7 @@ export function use_category_inbox(
     if (!enabled || !user?.email) return EMPTY_STATE;
     if (category_row_cache.owner !== user.email) return EMPTY_STATE;
 
-    const ids = get_page_ids(active_category, page, page_size, read_filter);
+    const ids = get_page_ids(active_category, page, page_size, list_filter);
     const rows = assemble_switch_rows(
       category_row_cache.pages,
       category_row_cache.rows,
@@ -574,7 +574,7 @@ export function use_category_inbox(
 
     if (!rows) return EMPTY_STATE;
 
-    const total = get_category_total(active_category, read_filter);
+    const total = get_category_total(active_category, list_filter);
 
     return build_list_state(
       EMPTY_STATE,
@@ -588,7 +588,7 @@ export function use_category_inbox(
     user?.id,
     user?.email,
     active_category,
-    read_filter,
+    list_filter,
   ]);
   const kept_ids_ref = useRef<Set<string>>(new Set());
   const prev_category_ref = useRef(scope_key);
@@ -754,7 +754,7 @@ export function use_category_inbox(
       active_category,
       page,
       page_size,
-      read_filter,
+      list_filter,
     );
     const switch_rows =
       category_row_cache.owner === (user?.email ?? null) &&
@@ -768,7 +768,7 @@ export function use_category_inbox(
       );
 
     if (switch_rows) {
-      const switch_total = get_category_total(active_category, read_filter);
+      const switch_total = get_category_total(active_category, list_filter);
 
       set_state((prev) =>
         build_list_state(
@@ -886,7 +886,7 @@ export function use_category_inbox(
         active_category,
         target_page,
         limit,
-        read_filter,
+        list_filter,
         kept_ids_ref.current,
       );
 
@@ -902,7 +902,7 @@ export function use_category_inbox(
           ) !== null)
       );
     },
-    [active_category, page_cache_key, read_filter, user?.email],
+    [active_category, page_cache_key, list_filter, user?.email],
   );
 
   const load_page = useCallback(
@@ -995,18 +995,18 @@ export function use_category_inbox(
         active_category,
         target_page,
         limit,
-        read_filter,
+        list_filter,
         kept_ids_ref.current,
         is_leaving,
       );
 
-      if (read_filter !== "all") {
+      if (list_filter !== "all") {
         for (const id of ids) kept_ids_ref.current.add(id);
       }
 
       const total = get_category_total(
         active_category,
-        read_filter,
+        list_filter,
         kept_ids_ref.current,
         is_leaving,
       );
@@ -1115,7 +1115,7 @@ export function use_category_inbox(
         !force &&
         target_page === 0 &&
         owner &&
-        read_filter === "all"
+        list_filter === "all"
       ) {
         void read_list_snapshot(
           `category:${active_category}`,
@@ -1267,7 +1267,7 @@ export function use_category_inbox(
                 active_category,
                 target_page,
                 limit,
-                read_filter,
+                list_filter,
                 kept_ids_ref.current,
                 (id) => absent.has(id) || is_leaving(id),
               ),
@@ -1277,7 +1277,7 @@ export function use_category_inbox(
           LIST_LOAD_DEADLINE_MS,
         );
 
-        if (read_filter !== "all") {
+        if (list_filter !== "all") {
           for (const id of page_ids) kept_ids_ref.current.add(id);
         }
 
@@ -1353,7 +1353,7 @@ export function use_category_inbox(
         const effective_total = pruned
           ? get_category_total(
               active_category,
-              read_filter,
+              list_filter,
               kept_ids_ref.current,
               (id) =>
                 missing_ids.includes(id) ||
@@ -1370,7 +1370,7 @@ export function use_category_inbox(
               active_category,
               target_page,
               limit,
-              read_filter,
+              list_filter,
               kept_ids_ref.current,
               (id) => was_removed_after(id, Date.now() - REMOVAL_SETTLE_MS),
             )
@@ -1407,7 +1407,7 @@ export function use_category_inbox(
           !short_page &&
           target_page === 0 &&
           owner &&
-          read_filter === "all"
+          list_filter === "all"
         ) {
           schedule_list_snapshot(
             `category:${active_category}`,
@@ -1464,7 +1464,7 @@ export function use_category_inbox(
       enabled,
       active_category,
       scope_key,
-      read_filter,
+      list_filter,
       format_options,
       user?.email,
       preferences.conversation_grouping,
@@ -1505,7 +1505,7 @@ export function use_category_inbox(
   // settled, so switching tabs renders from cache instead of a skeleton.
   useEffect(() => {
     if (!enabled) return;
-    if (read_filter !== "all") return;
+    if (list_filter !== "all") return;
     if (!state.has_initial_load || state.is_loading) return;
     if (!is_index_readable()) return;
     if (!has_passphrase_in_memory()) return;
@@ -1606,7 +1606,7 @@ export function use_category_inbox(
   }, [
     enabled,
     active_category,
-    read_filter,
+    list_filter,
     page,
     page_size,
     batch_size,
@@ -1632,7 +1632,7 @@ export function use_category_inbox(
       active_category,
       page,
       page_size,
-      read_filter,
+      list_filter,
       kept_ids_ref.current,
     );
     const built = is_index_settled() ? "b1" : "b0";
@@ -1681,7 +1681,7 @@ export function use_category_inbox(
     enabled,
     active_category,
     scope_key,
-    read_filter,
+    list_filter,
     page,
     page_size,
     index_version,
@@ -1717,7 +1717,7 @@ export function use_category_inbox(
             active_category,
             page,
             page_size,
-            read_filter,
+            list_filter,
             kept_ids_ref.current,
           ),
         );
@@ -1917,7 +1917,7 @@ export function use_category_inbox(
     page,
     page_size,
     page_cache_key,
-    read_filter,
+    list_filter,
     fetch_page,
   ]);
 
@@ -2285,8 +2285,21 @@ export function use_category_inbox(
     [raw_bulk, state.emails, begin_thread_action],
   );
 
+  const shown_state = useMemo(
+    () =>
+      list_filter === "attachments"
+        ? {
+            ...state,
+            emails: state.emails.map((email) =>
+              email.has_attachment ? email : { ...email, has_attachment: true },
+            ),
+          }
+        : state,
+    [state, list_filter],
+  );
+
   return {
-    state,
+    state: shown_state,
     fetch_page,
     is_page_cached,
     load_more,

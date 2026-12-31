@@ -163,7 +163,7 @@ function transform_scheduled(
     is_trashed: false,
     is_archived: false,
     is_spam: false,
-    has_attachment: false,
+    has_attachment: scheduled.has_attachments === true,
     category: t("common.scheduled_category"),
     category_color: SCHEDULED_CATEGORY_STYLE,
     avatar_url: "",
@@ -322,7 +322,7 @@ async function fetch_scheduled_from_api(
 
         if (detail.data) {
           return transform_scheduled(
-            detail.data,
+            { ...detail.data, has_attachments: email.has_attachments },
             format_options,
             labels,
             t,

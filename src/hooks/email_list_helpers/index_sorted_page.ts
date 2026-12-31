@@ -58,6 +58,7 @@ export async function fetch_index_sorted_page(
   conversation_grouping: boolean,
   field: Exclude<InboxSortField, "date">,
   order: SortOrder,
+  with_attachments = false,
 ): Promise<IndexSortedPage | null | "unavailable"> {
   if (!user_email) return "unavailable";
 
@@ -80,6 +81,7 @@ export async function fetch_index_sorted_page(
     order,
     conversation_grouping,
     () => signal.aborted,
+    { with_attachments },
   );
 
   if (signal.aborted) return null;

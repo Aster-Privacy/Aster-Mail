@@ -202,7 +202,6 @@ describe("quick contacts panel loading and saving", () => {
     vi.spyOn(contacts_api, "list_contact_groups").mockResolvedValue({
       data: { groups: [] },
     } as never);
-    vi.spyOn(contacts_api, "is_contact_in_trash").mockResolvedValue(false);
     vi.spyOn(keys_api, "discover_contact_keys_batch").mockResolvedValue({
       data: [],
     } as never);

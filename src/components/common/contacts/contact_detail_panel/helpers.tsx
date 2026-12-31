@@ -40,6 +40,10 @@ import type {
 } from "@/types/contacts";
 import type { TranslationKey } from "@/lib/i18n";
 
+import { normalize_related_people } from "@/utils/contact_relations";
+import { normalize_social_networks } from "@/utils/contact_socials";
+import { sync_legacy_fields } from "@/components/common/hooks/contacts_state_helpers";
+
 export const COLOR_SWATCHES: { key: string; value: string }[] = [
   { key: "red", value: "#e5484d" },
   { key: "orange", value: "#f5683a" },
@@ -186,6 +190,60 @@ export function to_edit_state(contact: DecryptedContact): EditState {
     websites: contact.websites || [],
     instant_messengers: contact.instant_messengers || [],
   };
+}
+
+export function edit_state_to_form(
+  draft: EditState,
+  contact: DecryptedContact | null,
+  is_new: boolean,
+): ContactFormData {
+  const date_entries = draft.date_entries.filter((d) => d.value.trim());
+  const related_people = normalize_related_people(draft.related_people) ?? [];
+  const social_networks =
+    normalize_social_networks(draft.social_networks) ?? [];
+  const websites = draft.websites.filter((w) => w.value.trim());
+  const instant_messengers = draft.instant_messengers.filter((m) =>
+    m.value.trim(),
+  );
+
+  return sync_legacy_fields(
+    {
+      first_name: draft.first_name.trim(),
+      last_name: draft.last_name.trim(),
+      emails: [],
+      birthday: draft.birthday.trim() || undefined,
+      notes: draft.notes.trim() || undefined,
+      profile_color: draft.profile_color,
+      avatar_url: draft.avatar_url,
+      is_favorite: contact?.is_favorite ?? false,
+      company: draft.company.trim() || undefined,
+      job_title: draft.role.trim() || undefined,
+      social_links: contact?.social_links,
+      relationship: contact?.relationship,
+      groups: contact?.groups,
+      middle_name: draft.middle_name.trim() || undefined,
+      title: draft.title.trim() || undefined,
+      name_suffix: draft.name_suffix.trim() || undefined,
+      phonetic_first_name: draft.phonetic_first_name.trim() || undefined,
+      phonetic_middle_name: draft.phonetic_middle_name.trim() || undefined,
+      phonetic_last_name: draft.phonetic_last_name.trim() || undefined,
+      nickname: draft.nickname.trim() || undefined,
+      role: draft.role.trim() || undefined,
+      department: draft.department.trim() || undefined,
+      comment: draft.comment.trim() || undefined,
+      pronouns: draft.pronouns,
+      email_entries: draft.email_entries,
+      phone_entries: draft.phone_entries,
+      address_entries: draft.address_entries,
+      date_entries,
+      related_people,
+      social_networks,
+      websites,
+      instant_messengers,
+      extra_fields: contact?.extra_fields,
+    },
+    is_new ? undefined : contact,
+  );
 }
 
 export function empty_edit_state(): EditState {

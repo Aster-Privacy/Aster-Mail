@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { InboxEmail, EmailCategory, InboxFilterType } from "@/types/email";
-import type { ListReadFilter } from "@/hooks/email_list_types";
+import type { ListFilter, ListReadFilter } from "@/hooks/email_list_types";
 import type { DraftWithContent } from "@/services/api/multi_drafts";
 import type { EmailInboxProps } from "@/components/email/inbox/inbox_types";
 import type { MemberRetentionPolicy } from "@/services/api/family_org";
@@ -48,7 +48,7 @@ import { use_settled_not_found } from "@/components/email/inbox/use_settled_not_
 import {
   remember_inbox_filter,
   remembered_inbox_filter,
-  slice_client_page,
+  local_filtered_page,
 } from "@/components/email/inbox/inbox_view_helpers";
 import { move_items_to_category } from "@/components/email/inbox/category_move";
 import { is_folder_unlocked } from "@/hooks/use_protected_folder";
@@ -292,17 +292,24 @@ export function use_inbox_view_state(props: EmailInboxProps) {
         ? active_filter
         : "all";
 
+  const with_attachments =
+    active_filter === "attachments" &&
+    !(is_drafts_view || is_scheduled_view || is_snoozed_view);
+  const list_filter: ListFilter = with_attachments
+    ? "attachments"
+    : read_filter;
+
   const default_list = use_email_list(
     current_view,
     !categories.enabled,
-    read_filter,
+    list_filter,
   );
   const [window_batches, set_window_batches] = useState(1);
   const category_list = use_category_inbox(
     categories.active_category,
     category_page,
     categories.enabled && categories.restored,
-    read_filter,
+    list_filter,
     continuous_enabled && categories.enabled ? window_batches : 0,
   );
 
@@ -587,17 +594,45 @@ export function use_inbox_view_state(props: EmailInboxProps) {
     [update_email, t, preferences.custom_categories],
   );
 
+  const local_page = useMemo(() => {
+    const source: InboxEmail[] = is_drafts_view
+      ? (drafts_state.drafts as InboxEmail[])
+      : is_scheduled_view
+        ? (scheduled_state.emails as InboxEmail[])
+        : is_snoozed_view
+          ? snoozed_state.emails
+          : [];
+
+    return local_filtered_page(
+      source,
+      active_filter,
+      current_page,
+      page_size,
+      props.active_email_id,
+    );
+  }, [
+    is_drafts_view,
+    is_scheduled_view,
+    is_snoozed_view,
+    drafts_state.drafts,
+    scheduled_state.emails,
+    snoozed_state.emails,
+    active_filter,
+    current_page,
+    page_size,
+    props.active_email_id,
+  ]);
+
   const raw_email_state = useMemo(() => {
     if (is_drafts_view) {
       return {
-        emails: slice_client_page(
-          drafts_state.drafts as InboxEmail[],
-          current_page,
-          page_size,
-        ),
+        emails: local_page.emails,
         is_loading: drafts_state.is_loading,
         is_loading_more: false,
-        total_messages: drafts_state.total_count,
+        total_messages:
+          active_filter === "all"
+            ? drafts_state.total_count
+            : local_page.matching_total,
         has_more: false,
         has_initial_load: !drafts_state.is_loading,
         has_load_error:
@@ -606,14 +641,13 @@ export function use_inbox_view_state(props: EmailInboxProps) {
     }
     if (is_scheduled_view) {
       return {
-        emails: slice_client_page(
-          scheduled_state.emails as InboxEmail[],
-          current_page,
-          page_size,
-        ),
+        emails: local_page.emails,
         is_loading: scheduled_state.is_loading,
         is_loading_more: false,
-        total_messages: scheduled_state.total_count,
+        total_messages:
+          active_filter === "all"
+            ? scheduled_state.total_count
+            : local_page.matching_total,
         has_more: false,
         has_initial_load: !scheduled_state.is_loading,
         has_load_error:
@@ -622,14 +656,13 @@ export function use_inbox_view_state(props: EmailInboxProps) {
     }
     if (is_snoozed_view) {
       return {
-        emails: slice_client_page(
-          snoozed_state.emails,
-          current_page,
-          page_size,
-        ),
+        emails: local_page.emails,
         is_loading: snoozed_state.is_loading,
         is_loading_more: false,
-        total_messages: snoozed_state.total,
+        total_messages:
+          active_filter === "all"
+            ? snoozed_state.total
+            : local_page.matching_total,
         has_more: false,
         has_initial_load: snoozed_state.has_loaded,
         has_load_error:
@@ -648,6 +681,8 @@ export function use_inbox_view_state(props: EmailInboxProps) {
     mail_state,
     current_page,
     page_size,
+    active_filter,
+    local_page,
   ]);
 
   const email_state = raw_email_state;
@@ -836,6 +871,7 @@ export function use_inbox_view_state(props: EmailInboxProps) {
     active_filter,
     set_active_filter,
     read_filter,
+    with_attachments,
     fetch_page,
     is_page_cached,
     update_email,

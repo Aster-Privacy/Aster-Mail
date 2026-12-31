@@ -40,6 +40,8 @@ import {
   is_index_reconciled,
   is_index_settled,
   is_serving_previous_build,
+  get_category_total,
+  has_unknown_file_flags,
 } from "@/services/category_index";
 import { use_category_drop } from "@/components/email/inbox/use_category_drop";
 import { use_settled_empty_state } from "@/components/email/inbox/use_settled_empty_state";
@@ -55,6 +57,8 @@ import { type BulkScopeFilter } from "@/services/api/mail";
 import { moves_out_of_sent } from "@/services/sent_moves";
 import { list_group_by_in_view } from "@/services/mail_sort/view_membership";
 import {
+  INBOX_FILTER_REQUEST_EVENT,
+  take_requested_inbox_filter,
   filter_emails_by_view,
   apply_active_filter,
   kept_open_email_id,
@@ -146,6 +150,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     active_filter,
     set_active_filter,
     read_filter,
+    with_attachments,
     fetch_page,
     is_page_cached,
     update_email,
@@ -185,6 +190,25 @@ export function use_email_inbox_state(props: EmailInboxProps) {
       set_current_page(0);
     }
   }, [current_view, set_current_page]);
+
+  useEffect(() => {
+    const apply_requested_filter = () => {
+      const requested = take_requested_inbox_filter(current_view);
+
+      if (!requested) return;
+      set_active_filter(requested);
+      set_current_page(0);
+    };
+
+    apply_requested_filter();
+    window.addEventListener(INBOX_FILTER_REQUEST_EVENT, apply_requested_filter);
+
+    return () =>
+      window.removeEventListener(
+        INBOX_FILTER_REQUEST_EVENT,
+        apply_requested_filter,
+      );
+  }, [current_view, set_active_filter, set_current_page]);
 
   const prev_category_ref = useRef(categories.active_category);
 
@@ -411,7 +435,8 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     !is_paginating &&
     !folders_loading_for_view &&
     !manual_refresh_active &&
-    (!categories.enabled || is_index_settled());
+    (!categories.enabled ||
+      (is_index_settled() && !(with_attachments && has_unknown_file_flags())));
   const filter_fill_key = `${current_view}|${active_filter}|${categories.active_category}`;
   const filter_fill_ref = useRef({ key: filter_fill_key, attempts: 0 });
   const [filter_fill_stopped, set_filter_fill_stopped] = useState<
@@ -658,8 +683,11 @@ export function use_email_inbox_state(props: EmailInboxProps) {
               ? email_state.total_messages
               : stats_total_for_view || 0,
           );
+  const is_locally_paged =
+    is_drafts_view || is_scheduled_view || is_snoozed_view;
   const is_server_filtered =
-    read_filter !== "all" && (!is_alias_view || alias_scoped_by_server);
+    (read_filter !== "all" || !!with_attachments) &&
+    (!is_alias_view || alias_scoped_by_server);
   const left_filter_count = is_server_filtered
     ? count_left_read_filter(view_filtered_emails, read_filter)
     : 0;
@@ -672,13 +700,15 @@ export function use_email_inbox_state(props: EmailInboxProps) {
   const server_filtered_total = !is_server_filtered
     ? 0
     : categories.enabled && is_category_index_built()
-      ? read_filter === "unread"
-        ? (active_category_counts?.unread ?? 0)
-        : Math.max(
-            0,
-            (active_category_counts?.total ?? 0) -
-              (active_category_counts?.unread ?? 0),
-          )
+      ? with_attachments
+        ? get_category_total(categories.active_category, "attachments")
+        : read_filter === "unread"
+          ? (active_category_counts?.unread ?? 0)
+          : Math.max(
+              0,
+              (active_category_counts?.total ?? 0) -
+                (active_category_counts?.unread ?? 0),
+            )
       : loaded_matching_total;
   const server_filtered_slots = !is_server_filtered
     ? 0
@@ -687,14 +717,18 @@ export function use_email_inbox_state(props: EmailInboxProps) {
       : email_state.has_initial_load
         ? Math.max(0, email_state.total_messages)
         : 0;
-  const total_for_pages = is_server_filtered
-    ? server_filtered_slots
-    : unfiltered_total_for_pages;
+  const local_matching_total =
+    is_locally_paged && is_client_filtered ? email_state.total_messages : null;
+  const total_for_pages =
+    local_matching_total ??
+    (is_server_filtered ? server_filtered_slots : unfiltered_total_for_pages);
   const effective_total_for_pages = is_server_filtered
     ? server_filtered_total
-    : is_client_filtered
-      ? all_primary_emails.filter((e) => e.id !== kept_open_id).length
-      : unfiltered_total_for_pages;
+    : local_matching_total !== null
+      ? local_matching_total
+      : is_client_filtered
+        ? all_primary_emails.filter((e) => e.id !== kept_open_id).length
+        : unfiltered_total_for_pages;
   const total_pages = compute_total_pages({
     effective_total: total_for_pages,
     page_size,
@@ -977,6 +1011,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
       0,
     ),
     scope_for_view,
+    active_filter,
     folders_lookup,
     tags_lookup,
     fetch_page,

@@ -9331,6 +9331,7 @@ export const id: Translations = {
   },
 
   calendar: {
+    change_not_saved: "Perubahan ini tidak tersimpan.",
     panel_open_calendar: "Buka Kalender",
     panel_load_failed: "Kalender Anda tidak dapat dimuat.",
     panel_try_again: "Coba lagi",
@@ -11777,6 +11778,10 @@ export const id: Translations = {
     updates_release_notes: with_id_keywords(
       "changelog, what's new",
       "catatan perubahan, apa yang baru, catatan rilis",
+    ),
+    storage_member_allocation_title: with_id_keywords(
+      "family storage, member storage, share storage, allocate storage",
+      "penyimpanan keluarga, bagi penyimpanan, penyimpanan anggota",
     ),
     family_invite_member: with_id_keywords(
       "invite family member, add member",
@@ -16454,7 +16459,11 @@ export const id: Translations = {
     storage_capacity_title: "Kapasitas",
     storage_included_with_plan: "Termasuk dalam paket",
     storage_from_addons: "Dari add-on",
-    storage_family_allocation: "Alokasi keluarga",
+    storage_family_allocation: "Alokasi keluarga Anda",
+    storage_member_allocation_title: "Alokasi penyimpanan keluarga",
+    storage_manage_family: "Kelola keluarga",
+    storage_unassigned: "{{size}} belum dialokasikan",
+    storage_family_plan_shared: "Paket Anda mencakup {{size}} yang dibagi dengan keluarga Anda.",
     storage_total_capacity: "Total kapasitas",
     storage_available: "Tersedia",
     storage_folders_title: "Largest folders",

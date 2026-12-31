@@ -8046,7 +8046,11 @@ export const de = {
     storage_capacity_title: "Kapazität",
     storage_included_with_plan: "In Ihrem Tarif enthalten",
     storage_from_addons: "Aus Add-ons",
-    storage_family_allocation: "Familienkontingent",
+    storage_family_allocation: "Dein Familienanteil",
+    storage_member_allocation_title: "Speicherzuteilung der Familie",
+    storage_manage_family: "Familie verwalten",
+    storage_unassigned: "{{size}} nicht zugeteilt",
+    storage_family_plan_shared: "Dein Tarif umfasst {{size}} für deine gesamte Familie.",
     storage_total_capacity: "Gesamtkapazität",
     storage_available: "Verfügbar",
     storage_folders_title: "Largest folders",
@@ -14621,6 +14625,7 @@ export const de = {
       "Vielen Dank. Ihr Feedback hilft, Aster Mail zu verbessern, und wir lesen jede Antwort.",
   },
   calendar: {
+    change_not_saved: "Diese Änderung wurde nicht gespeichert.",
     panel_open_calendar: "Kalender öffnen",
     panel_load_failed: "Dein Kalender konnte nicht geladen werden.",
     panel_try_again: "Erneut versuchen",
@@ -15544,6 +15549,8 @@ export const de = {
       "Automatische Updates, automatisch aktualisieren, Auto-Update",
     updates_release_notes:
       "Versionshinweise, Änderungsprotokoll, Changelog, Neuigkeiten",
+    storage_member_allocation_title:
+      "Familienspeicher, Speicher zuteilen, Speicher pro Mitglied",
     family_invite_member:
       "Mitglied einladen, Familienmitglied einladen, Mitglied hinzufügen",
     fam_org_tab_members:

@@ -18,7 +18,13 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { list_mail_items } from "@/services/api/mail";
+import type { InboxFilterType } from "@/types/email";
+
+import {
+  list_mail_items,
+  type ListMailItemsParams,
+  type MailItem,
+} from "@/services/api/mail";
 import { filter_locked_mail_items } from "@/services/locked_folders";
 import { resolve_view_list_params } from "@/hooks/email_list_helpers/views";
 
@@ -29,6 +35,7 @@ export const SCOPE_ID_MAX = 50_000;
 export interface CollectScopeIdsOptions {
   view: string;
   exclude_ids?: string[];
+  filter?: InboxFilterType;
   signal?: AbortSignal;
   on_progress?: (collected: number) => void;
 }
@@ -38,9 +45,26 @@ export interface CollectedScopeIds {
   capped: boolean;
 }
 
+function filter_list_params(filter: InboxFilterType): ListMailItemsParams {
+  if (filter === "attachments") return { has_attachments: true };
+  if (filter === "read") return { is_read: true };
+  if (filter === "unread") return { is_read: false };
+
+  return {};
+}
+
+function item_matches_filter(item: MailItem, filter: InboxFilterType): boolean {
+  if (filter === "attachments") return item.has_attachments === true;
+  if (filter === "read") return item.is_read === true;
+  if (filter === "unread") return item.is_read === false;
+
+  return true;
+}
+
 export async function collect_scope_ids({
   view,
   exclude_ids = [],
+  filter = "all",
   signal,
   on_progress,
 }: CollectScopeIdsOptions): Promise<CollectedScopeIds> {
@@ -62,6 +86,7 @@ export async function collect_scope_ids({
 
     const response = await list_mail_items({
       ...base_params,
+      ...filter_list_params(filter),
       limit: SCOPE_ID_PAGE_SIZE,
       offset,
       order: "desc",
@@ -82,6 +107,7 @@ export async function collect_scope_ids({
 
     for (const item of filter_locked_mail_items(items)) {
       if (item.is_reaction === true) continue;
+      if (!item_matches_filter(item, filter)) continue;
       if (excluded.has(item.id) || seen.has(item.id)) continue;
 
       seen.add(item.id);
