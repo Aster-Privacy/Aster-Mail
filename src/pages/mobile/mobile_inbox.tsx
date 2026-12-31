@@ -19,10 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { EmailCategory, InboxEmail, InboxFilterType } from "@/types/email";
-import type {
-  ListFilter,
-  ListReadFilter,
-} from "@/hooks/email_list_types";
+import type { ListFilter, ListReadFilter } from "@/hooks/email_list_types";
 import type { DecryptedFolder } from "@/hooks/use_folders/tree";
 
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";

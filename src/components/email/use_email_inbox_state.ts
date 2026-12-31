@@ -436,8 +436,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     !folders_loading_for_view &&
     !manual_refresh_active &&
     (!categories.enabled ||
-      (is_index_settled() &&
-        !(with_attachments && has_unknown_file_flags())));
+      (is_index_settled() && !(with_attachments && has_unknown_file_flags())));
   const filter_fill_key = `${current_view}|${active_filter}|${categories.active_category}`;
   const filter_fill_ref = useRef({ key: filter_fill_key, attempts: 0 });
   const [filter_fill_stopped, set_filter_fill_stopped] = useState<
@@ -704,12 +703,12 @@ export function use_email_inbox_state(props: EmailInboxProps) {
       ? with_attachments
         ? get_category_total(categories.active_category, "attachments")
         : read_filter === "unread"
-        ? (active_category_counts?.unread ?? 0)
-        : Math.max(
-            0,
-            (active_category_counts?.total ?? 0) -
-              (active_category_counts?.unread ?? 0),
-          )
+          ? (active_category_counts?.unread ?? 0)
+          : Math.max(
+              0,
+              (active_category_counts?.total ?? 0) -
+                (active_category_counts?.unread ?? 0),
+            )
       : loaded_matching_total;
   const server_filtered_slots = !is_server_filtered
     ? 0
@@ -719,9 +718,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
         ? Math.max(0, email_state.total_messages)
         : 0;
   const local_matching_total =
-    is_locally_paged && is_client_filtered
-      ? email_state.total_messages
-      : null;
+    is_locally_paged && is_client_filtered ? email_state.total_messages : null;
   const total_for_pages =
     local_matching_total ??
     (is_server_filtered ? server_filtered_slots : unfiltered_total_for_pages);
@@ -730,8 +727,8 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     : local_matching_total !== null
       ? local_matching_total
       : is_client_filtered
-      ? all_primary_emails.filter((e) => e.id !== kept_open_id).length
-      : unfiltered_total_for_pages;
+        ? all_primary_emails.filter((e) => e.id !== kept_open_id).length
+        : unfiltered_total_for_pages;
   const total_pages = compute_total_pages({
     effective_total: total_for_pages,
     page_size,

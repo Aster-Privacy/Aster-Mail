@@ -113,10 +113,10 @@ describe("StorageSection spam cleanup", () => {
     root = createRoot(container);
     await act(async () => {
       root.render(
-      <MemoryRouter>
-        <StorageSection />
-      </MemoryRouter>,
-    );
+        <MemoryRouter>
+          <StorageSection />
+        </MemoryRouter>,
+      );
     });
   });
 

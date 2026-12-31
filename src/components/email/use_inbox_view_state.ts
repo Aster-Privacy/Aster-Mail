@@ -19,10 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { InboxEmail, EmailCategory, InboxFilterType } from "@/types/email";
-import type {
-  ListFilter,
-  ListReadFilter,
-} from "@/hooks/email_list_types";
+import type { ListFilter, ListReadFilter } from "@/hooks/email_list_types";
 import type { DraftWithContent } from "@/services/api/multi_drafts";
 import type { EmailInboxProps } from "@/components/email/inbox/inbox_types";
 import type { MemberRetentionPolicy } from "@/services/api/family_org";

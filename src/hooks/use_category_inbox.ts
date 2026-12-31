@@ -2291,9 +2291,7 @@ export function use_category_inbox(
         ? {
             ...state,
             emails: state.emails.map((email) =>
-              email.has_attachment
-                ? email
-                : { ...email, has_attachment: true },
+              email.has_attachment ? email : { ...email, has_attachment: true },
             ),
           }
         : state,

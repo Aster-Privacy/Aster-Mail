@@ -206,8 +206,7 @@ export async function run_ids_scope_action(
 
   if (!intent) return "unsupported";
 
-  const target_ids =
-    action === "mark_spam" ? without_spam_exempt(ids) : ids;
+  const target_ids = action === "mark_spam" ? without_spam_exempt(ids) : ids;
 
   if (target_ids.length === 0) return "noop";
 

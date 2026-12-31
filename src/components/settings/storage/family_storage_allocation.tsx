@@ -23,7 +23,10 @@ import { UserGroupIcon } from "@heroicons/react/24/solid";
 import { IslandDivider, IslandSection, PillButton } from "@aster/ui";
 
 import { MemberRow } from "@/components/settings/billing/family_section/member_row";
-import { get_family_group, type FamilyGroupResponse } from "@/services/api/family";
+import {
+  get_family_group,
+  type FamilyGroupResponse,
+} from "@/services/api/family";
 import { use_i18n } from "@/lib/i18n/context";
 import { format_bytes } from "@/lib/utils";
 import { ignore_error } from "@/lib/ignore_error";
@@ -44,7 +47,10 @@ export function FamilyStorageAllocation({
 
       if (!response.error) set_group(response.data ?? null);
     } catch (error) {
-      ignore_error(error);
+      ignore_error(
+        "components/settings/storage/family_storage_allocation:load_group",
+        error,
+      );
     }
   }, []);
 

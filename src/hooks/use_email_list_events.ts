@@ -20,10 +20,7 @@
 //
 import { report_refresh } from "@/services/inbox_refresh";
 import type { EmailListState, InboxEmail } from "@/types/email";
-import type {
-  FetchPageOptions,
-  ListFilter,
-} from "@/hooks/email_list_types";
+import type { FetchPageOptions, ListFilter } from "@/hooks/email_list_types";
 
 import { useEffect, type MutableRefObject } from "react";
 

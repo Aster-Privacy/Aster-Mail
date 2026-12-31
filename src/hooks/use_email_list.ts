@@ -610,8 +610,12 @@ export function use_email_list(
             offset,
             preferences.conversation_grouping ?? true,
             preferences.inbox_sort_order ?? "newest_first",
-            { is_read: is_read_param,
-          has_attachments: has_attachments_param, sort_field, categories_enabled },
+            {
+              is_read: is_read_param,
+              has_attachments: has_attachments_param,
+              sort_field,
+              categories_enabled,
+            },
           );
 
         const load_page_in_time = () =>
@@ -789,8 +793,12 @@ export function use_email_list(
                   next_offset,
                   preferences.conversation_grouping ?? true,
                   preferences.inbox_sort_order ?? "newest_first",
-                  { is_read: is_read_param,
-          has_attachments: has_attachments_param, sort_field, categories_enabled },
+                  {
+                    is_read: is_read_param,
+                    has_attachments: has_attachments_param,
+                    sort_field,
+                    categories_enabled,
+                  },
                 ),
             }).then((prefetched) => {
               if (
@@ -1082,8 +1090,12 @@ export function use_email_list(
         offset,
         preferences.conversation_grouping ?? true,
         preferences.inbox_sort_order ?? "newest_first",
-        { is_read: is_read_param,
-          has_attachments: has_attachments_param, sort_field, categories_enabled },
+        {
+          is_read: is_read_param,
+          has_attachments: has_attachments_param,
+          sort_field,
+          categories_enabled,
+        },
       );
 
       if (

@@ -102,8 +102,7 @@ export interface ScheduledEmailWithContent extends ScheduledEmail {
   content_verified?: boolean;
 }
 
-export interface ScheduledEmailResponse
-  extends ApiResponse<ScheduledEmailWithContent | null> {
+export interface ScheduledEmailResponse extends ApiResponse<ScheduledEmailWithContent | null> {
   unreadable?: boolean;
 }
 

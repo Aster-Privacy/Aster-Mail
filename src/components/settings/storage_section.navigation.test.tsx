@@ -141,10 +141,7 @@ describe("StorageSection", () => {
       data: {
         storage_pool_bytes: 1024 * GIB,
         pending_invites: [],
-        members: [
-          member("owner", "owner", 974),
-          member("child", "member", 50),
-        ],
+        members: [member("owner", "owner", 974), member("child", "member", 50)],
       },
     } as never);
     container = document.createElement("div");
@@ -199,9 +196,7 @@ describe("StorageSection", () => {
   it("lets the owner edit each member allocation", () => {
     expect(container.textContent).toContain("child@aster.me");
     expect(
-      container.querySelectorAll(
-        '[aria-label="settings.family_storage_edit"]',
-      ),
+      container.querySelectorAll('[aria-label="settings.family_storage_edit"]'),
     ).toHaveLength(2);
   });
 });
