@@ -84,6 +84,8 @@ type CopyableSignature = Record<(typeof COPIED_TERMS)[number], unknown> & {
   ) => Promise<void>;
 };
 
+type Writable<T> = { -readonly [K in keyof T]: T[K] };
+
 export async function build_compact_public_key(
   published_armored: string,
   private_key: PrivateKey,
@@ -120,7 +122,9 @@ export async function build_compact_public_key(
     openpgp.config,
   );
 
-  const user = copy.users[0];
+  const user = copy.users[0] as unknown as Writable<
+    (typeof copy.users)[number]
+  >;
 
   user.userID = user_id;
   user.userAttribute = null;
@@ -129,7 +133,7 @@ export async function build_compact_public_key(
   ];
   user.otherCertifications = [];
   user.revocationSignatures = [];
-  copy.users = [user];
+  copy.users = [user as unknown as (typeof copy.users)[number]];
   copy.directSignatures = [];
 
   return copy.armor();
