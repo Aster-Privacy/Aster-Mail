@@ -842,6 +842,11 @@ export const de = {
       "Diese Nachricht wurde bereits gesendet und kann nicht zurückgerufen werden.",
     email_sent_successfully: "E-Mail erfolgreich gesendet",
     scheduled_email_cancelled: "Geplante E-Mail abgebrochen",
+    scheduled_cancel_draft_failed:
+      "Der Entwurf konnte nicht gespeichert werden. Die E-Mail ist weiterhin geplant. Versuche es noch einmal.",
+    scheduled_discard_warning:
+      "Für diese E-Mail kann kein Entwurf gespeichert werden. Wenn du sie ohne Speichern abbrichst, kannst du den Text nicht wiederherstellen.",
+    scheduled_cancel_without_saving: "Ohne Speichern abbrechen",
     scheduled_cancel_failed:
       "Diese geplante E-Mail wurde nicht abgebrochen. Versuchen Sie es erneut.",
     scheduled_cancel_partial:

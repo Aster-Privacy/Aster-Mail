@@ -177,8 +177,8 @@ interface UseInboxToolbarActionsOptions {
     options?: BulkDeleteOptions,
   ) => Promise<BulkActionResult>;
   schedule_delete_drafts: (ids: string[]) => () => void;
-  cancel_scheduled: (id: string) => Promise<boolean>;
-  bulk_cancel_scheduled: (ids: string[]) => Promise<boolean>;
+  cancel_scheduled: (id: string) => Promise<boolean | null>;
+  bulk_cancel_scheduled: (ids: string[]) => Promise<boolean | null>;
   bulk_archive: (ids: string[]) => Promise<BulkActionResult>;
   bulk_unarchive: (ids: string[]) => Promise<BulkActionResult>;
   bulk_snooze_action: (

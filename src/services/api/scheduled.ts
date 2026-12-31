@@ -748,11 +748,12 @@ export async function get_scheduled_email_for_edit(
 export async function cancel_scheduled_email(
   email_id: string,
 ): Promise<ApiResponse<CancelScheduledResult>> {
-  const response = await api_client.delete<{ success: boolean }>(
+  const response = await api_client.patch<{ id: string; status: string }>(
     `/mail/v1/scheduled/${email_id}`,
+    { cancel: true },
   );
 
-  if (response.code === "NOT_FOUND") {
+  if (response.code === "NOT_FOUND" || response.code === "CONFLICT") {
     invalidate_mail_stats();
 
     return create_error_response(

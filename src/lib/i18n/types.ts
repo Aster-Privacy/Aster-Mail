@@ -2183,6 +2183,9 @@ export interface CommonTranslations {
   undo_send_too_late: string;
   email_sent_successfully: string;
   scheduled_email_cancelled: string;
+  scheduled_cancel_draft_failed: string;
+  scheduled_discard_warning: string;
+  scheduled_cancel_without_saving: string;
   scheduled_cancel_failed: string;
   scheduled_cancel_partial: string;
   email_snoozed: string;

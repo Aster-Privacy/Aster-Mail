@@ -927,6 +927,11 @@ export const nl = {
       "Dit bericht is al verzonden en kan niet worden teruggehaald.",
     email_sent_successfully: "E-mail succesvol verzonden",
     scheduled_email_cancelled: "Geplande e-mail geannuleerd",
+    scheduled_cancel_draft_failed:
+      "Er kon geen concept worden opgeslagen, dus deze e-mail is nog gepland. Probeer het opnieuw.",
+    scheduled_discard_warning:
+      "Er kan geen concept van deze e-mail worden opgeslagen. Als je zonder opslaan annuleert, kun je de tekst niet terughalen.",
+    scheduled_cancel_without_saving: "Annuleren zonder opslaan",
     scheduled_cancel_failed:
       "Deze ingeplande e-mail is niet geannuleerd. Probeer het opnieuw.",
     scheduled_cancel_partial:

@@ -940,6 +940,11 @@ export const en: Translations = {
     undo_send_too_late: "This message was already sent and can’t be recalled.",
     email_sent_successfully: "Email sent successfully",
     scheduled_email_cancelled: "Scheduled email canceled",
+    scheduled_cancel_draft_failed:
+      "Couldn't save a draft, so this email is still scheduled. Try again.",
+    scheduled_discard_warning:
+      "A draft of this email can't be saved. If you cancel it without saving, you can't get its text back.",
+    scheduled_cancel_without_saving: "Cancel without saving",
     scheduled_cancel_failed: "This scheduled email wasn't canceled. Try again.",
     scheduled_cancel_partial:
       "Some scheduled emails weren't canceled. Try again.",

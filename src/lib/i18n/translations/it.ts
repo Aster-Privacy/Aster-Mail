@@ -948,6 +948,11 @@ export const it = {
       "Questo messaggio è già stato inviato e non può essere richiamato.",
     email_sent_successfully: "Email inviata con successo",
     scheduled_email_cancelled: "Email programmata annullata",
+    scheduled_cancel_draft_failed:
+      "Impossibile salvare una bozza, quindi questa email è ancora programmata. Riprova.",
+    scheduled_discard_warning:
+      "Impossibile salvare una bozza di questa email. Se la annulli senza salvarla, non potrai recuperarne il testo.",
+    scheduled_cancel_without_saving: "Annulla senza salvare",
     scheduled_cancel_failed:
       "Questa email programmata non è stata annullata. Riprova.",
     scheduled_cancel_partial:

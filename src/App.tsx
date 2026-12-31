@@ -68,6 +68,7 @@ import { DesktopDownloadNotifier } from "@/native/desktop_download_bridge";
 import { KeyTrustChangePrompt } from "@/components/compose/key_trust_change_prompt";
 import { SharedGrantPrompt } from "@/components/settings/billing/shared_grant_prompt";
 import { KeyPublishPrompt } from "@/components/crypto/key_publish_prompt";
+import { ScheduledDiscardPrompt } from "@/components/scheduled/scheduled_discard_prompt";
 import { SessionPasswordPrompt } from "@/components/crypto/session_password_prompt";
 import { GuardApprovalHost } from "@/components/guard/guard_approval_sheet";
 import { TotpRequirementWarmup } from "@/hooks/use_totp_required";
@@ -825,6 +826,7 @@ function App() {
       <SharedGrantPrompt />
       <SessionPasswordPrompt />
       <KeyPublishPrompt />
+      <ScheduledDiscardPrompt />
       <PostQuantumSendPrompt />
       <KeyCheckSendPrompt />
       <DraftOptionsSendPrompt />
