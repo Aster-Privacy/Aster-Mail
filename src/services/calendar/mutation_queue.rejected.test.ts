@@ -18,9 +18,22 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { CalendarEventDraft } from "@/types/calendar";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const post = vi.fn();
+const data_key = crypto.subtle.generateKey(
+  { name: "AES-GCM", length: 256 },
+  false,
+  ["encrypt", "decrypt"],
+);
+let read_keys: CryptoKey[] = [];
+
+vi.mock("@/services/crypto/legacy_keks", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/crypto/legacy_keks")>()),
+  get_account_data_crypto_keys: () => read_keys,
+}));
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
@@ -51,7 +64,11 @@ const { calendar_sync_engine } =
   await import("@/services/calendar/sync_engine");
 const { CalendarMutationQueue, calendar_mutation_queue, generate_temp_id } =
   await import("@/services/calendar/mutation_queue");
-const { MemorySyncStore, set_sync_store_adapter } =
+const { encrypt_event_draft } =
+  await import("@/services/calendar/calendar_codec");
+const { CALENDAR_BLOB_FORMAT_V2 } =
+  await import("@/services/calendar/calendar_crypto");
+const { MemorySyncStore, clear_calendar_sync_cache, set_sync_store_adapter } =
   await import("@/services/calendar/sync_store");
 
 function set_online(value: boolean): void {
@@ -170,7 +187,7 @@ describe("a refused change and what stays on this device", () => {
 
       if (payload.rejected || payload.rejected_title !== undefined) {
         calendar_mutation_queue.reset();
-        await store.clear_all();
+        await clear_calendar_sync_cache();
       }
       await write(account_id, record);
     };
@@ -235,5 +252,72 @@ describe("a refused change and what stays on this device", () => {
 
     expect(post.mock.calls[0][1]).toMatchObject({ calendar_id: "cal-real" });
     await reloaded.flush();
+  });
+});
+
+describe("a refused create after a reload", () => {
+  beforeEach(async () => {
+    read_keys = [await data_key];
+  });
+
+  it("opens its title under the chosen server id", async () => {
+    const server_id = "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d";
+    const sealed = await encrypt_event_draft(
+      {
+        calendar_id: "cal-1",
+        title: "Dentist",
+        description: "",
+        location: "",
+        starts_at: "2026-10-09T09:00:00.000Z",
+        ends_at: "2026-10-09T10:00:00.000Z",
+        is_all_day: false,
+        status: "confirmed",
+        attendees: [],
+        reminder_minutes: null,
+      } as unknown as CalendarEventDraft,
+      { identity_key: "test-identity" } as never,
+      server_id,
+      { format: CALENDAR_BLOB_FORMAT_V2, key: await data_key },
+    );
+
+    const queue = new CalendarMutationQueue();
+
+    set_online(false);
+    await queue.submit({
+      kind: "event_create",
+      temp_id: generate_temp_id(),
+      server_id,
+      client_ref: "ref-2",
+      calendar_id: "cal-1",
+      encrypted_blob: sealed.encrypted_blob,
+      blob_nonce: sealed.blob_nonce,
+    });
+    set_online(true);
+    await queue.flush();
+    queue.reset();
+
+    const reloaded = new CalendarMutationQueue();
+
+    await reloaded.ensure_loaded();
+
+    expect(reloaded.get_rejected()[0].title).toBe("Dentist");
+  });
+
+  it("keeps the record when you switch accounts while it is saved", async () => {
+    const store = new MemorySyncStore();
+    const write = store.put_queue.bind(store);
+
+    set_sync_store_adapter(store);
+    store.put_queue = async (account_id, record) => {
+      await write(account_id, record);
+      if ((record.payload as Record<string, unknown>).rejected) {
+        calendar_mutation_queue.reset();
+      }
+    };
+
+    await queue_offline_create();
+
+    expect(await store.get_queue("acct-1")).toHaveLength(1);
+    expect(calendar_mutation_queue.get_rejected()).toHaveLength(0);
   });
 });

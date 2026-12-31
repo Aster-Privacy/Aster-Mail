@@ -480,7 +480,19 @@ export function remove_queue_record(
   });
 }
 
+let cleared_all_count = 0;
+const cleared_account_counts = new Map<string, number>();
+
+export function sync_account_clear_count(account_id: string): number {
+  return cleared_all_count + (cleared_account_counts.get(account_id) ?? 0);
+}
+
 export function clear_sync_account(account_id: string): Promise<boolean> {
+  cleared_account_counts.set(
+    account_id,
+    (cleared_account_counts.get(account_id) ?? 0) + 1,
+  );
+
   return guarded(false, async () => {
     await get_sync_store().clear_account(account_id);
 
@@ -489,6 +501,8 @@ export function clear_sync_account(account_id: string): Promise<boolean> {
 }
 
 export function clear_calendar_sync_cache(): Promise<boolean> {
+  cleared_all_count += 1;
+
   return guarded(false, async () => {
     await get_sync_store().clear_all();
 

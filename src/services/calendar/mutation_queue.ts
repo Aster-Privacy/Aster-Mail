@@ -36,6 +36,7 @@ import {
   type QueueRecord,
   read_queue,
   remove_queue_record,
+  sync_account_clear_count,
   write_queue_record,
 } from "@/services/calendar/sync_store";
 import { confirm_calendar_identity } from "@/services/calendar/identity_guard";
@@ -746,10 +747,11 @@ export class CalendarMutationQueue {
       };
 
       if (stored.rejected === true) {
-        const title = await this.read_title(entry);
+        const item = { entry, title: "" };
 
+        this.rejected.push(item);
+        item.title = await this.read_title(entry);
         if (this.account_id !== account_id) return;
-        this.rejected.push({ entry, title });
       } else {
         this.entries.push(entry);
       }
@@ -772,6 +774,7 @@ export class CalendarMutationQueue {
     const ops = [
       ...this.applying_ops,
       ...this.entries.map((entry) => entry.op),
+      ...this.rejected.map(({ entry }) => entry.op),
     ];
 
     for (const op of ops) {
@@ -999,12 +1002,15 @@ export class CalendarMutationQueue {
 
   private async set_aside(entry: QueueEntry, title: string): Promise<void> {
     if (!this.owns(entry)) return;
+    const cleared = sync_account_clear_count(entry.account_id);
+
     await this.persist(entry, true);
-    if (!this.owns(entry)) {
+    if (sync_account_clear_count(entry.account_id) !== cleared) {
       await remove_queue_record(entry.account_id, entry.id);
 
       return;
     }
+    if (!this.owns(entry)) return;
 
     const index = this.entries.indexOf(entry);
 
