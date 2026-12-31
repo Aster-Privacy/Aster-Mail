@@ -623,6 +623,7 @@ export interface SettingsSearchTranslations {
 }
 
 export interface CalendarTranslations {
+  change_not_saved: string;
   panel_open_calendar: string;
   panel_load_failed: string;
   panel_try_again: string;

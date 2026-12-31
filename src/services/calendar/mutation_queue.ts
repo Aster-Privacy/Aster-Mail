@@ -175,6 +175,12 @@ interface StoredEntry {
   op: QueuedOperation;
   maybe_sent: boolean;
   queued_offline: boolean;
+  rejected_title?: string;
+}
+
+export interface RejectedChange {
+  id: string;
+  title: string;
 }
 
 export interface AckRecord {
@@ -217,6 +223,7 @@ export type QueueEvent =
       reason: "not_found" | "rejected" | "plan_limit";
     }
   | { type: "conflicts_changed" }
+  | { type: "rejected_changed" }
   | { type: "pending_changed"; count: number };
 
 type QueueListener = (event: QueueEvent) => void;
@@ -363,6 +370,19 @@ function classify_failure(
   }
 
   return { kind: "drop", reason: "rejected" };
+}
+
+function carries_content(op: QueuedOperation): boolean {
+  if (op.kind === "event_batch") {
+    return op.operations.some((item) => item.op !== "delete");
+  }
+
+  return (
+    op.kind === "event_create" ||
+    op.kind === "event_update" ||
+    op.kind === "calendar_create" ||
+    op.kind === "calendar_update"
+  );
 }
 
 function operation_ids(op: QueuedOperation): string[] {
@@ -597,6 +617,7 @@ export class CalendarMutationQueue {
   private listeners_attached = false;
   private readonly listeners = new Set<QueueListener>();
   private readonly conflicts: SyncConflict[] = [];
+  private rejected: Array<{ entry: QueueEntry; title: string }> = [];
   private readonly applying_ops = new Set<QueuedOperation>();
   private readonly server_rows = new Map<string, Record<string, unknown>>();
   private readonly unreadable_attempts = new Map<string, number>();
@@ -628,6 +649,44 @@ export class CalendarMutationQueue {
     return [...this.conflicts];
   }
 
+  get_rejected(): RejectedChange[] {
+    return this.rejected.map(({ entry, title }) => ({ id: entry.id, title }));
+  }
+
+  async retry_rejected(change_id: string): Promise<void> {
+    const item = this.rejected.find(({ entry }) => entry.id === change_id);
+
+    if (!item || !this.owns(item.entry)) return;
+
+    this.rejected = this.rejected.filter((other) => other !== item);
+
+    const entry: QueueEntry = {
+      ...item.entry,
+      seq: this.next_seq,
+      op: this.resolve_acked(item.entry.op),
+      maybe_sent: false,
+      queued_offline: true,
+    };
+
+    this.next_seq += 1;
+    this.entries.push(entry);
+    await this.persist(entry);
+    await this.apply_optimistic(entry.op);
+    this.emit({ type: "rejected_changed" });
+    this.emit({ type: "pending_changed", count: this.entries.length });
+    this.schedule_flush(0);
+  }
+
+  async discard_rejected(change_id: string): Promise<void> {
+    const item = this.rejected.find(({ entry }) => entry.id === change_id);
+
+    if (!item) return;
+
+    this.rejected = this.rejected.filter((other) => other !== item);
+    await remove_queue_record(item.entry.account_id, item.entry.id);
+    this.emit({ type: "rejected_changed" });
+  }
+
   is_pending(id: string): boolean {
     return this.entries.some(
       (entry) =>
@@ -648,6 +707,7 @@ export class CalendarMutationQueue {
 
     this.account_id = account_id;
     this.entries = [];
+    this.rejected = [];
     this.conflicts.length = 0;
     this.next_seq = 1;
 
@@ -674,14 +734,21 @@ export class CalendarMutationQueue {
       const stored = record.payload as StoredEntry | undefined;
 
       if (!stored || typeof stored !== "object" || !stored.op) continue;
-      this.entries.push({
+
+      const entry: QueueEntry = {
         id: record.id,
         account_id,
         seq: record.seq,
         op: stored.op,
         maybe_sent: stored.maybe_sent === true,
         queued_offline: stored.queued_offline === true,
-      });
+      };
+
+      if (typeof stored.rejected_title === "string") {
+        this.rejected.push({ entry, title: stored.rejected_title });
+      } else {
+        this.entries.push(entry);
+      }
       this.next_seq = Math.max(this.next_seq, record.seq + 1);
     }
 
@@ -850,6 +917,7 @@ export class CalendarMutationQueue {
     this.account_id = null;
     this.load_promise = null;
     this.entries = [];
+    this.rejected = [];
     this.conflicts.length = 0;
     this.server_rows.clear();
     this.unreadable_attempts.clear();
@@ -902,7 +970,10 @@ export class CalendarMutationQueue {
     );
   }
 
-  private async persist(entry: QueueEntry): Promise<void> {
+  private async persist(
+    entry: QueueEntry,
+    rejected_title?: string,
+  ): Promise<void> {
     const record: QueueRecord = {
       id: entry.id,
       seq: entry.seq,
@@ -910,6 +981,7 @@ export class CalendarMutationQueue {
         op: entry.op,
         maybe_sent: entry.maybe_sent,
         queued_offline: entry.queued_offline,
+        rejected_title,
       } satisfies StoredEntry,
     };
 
@@ -921,6 +993,16 @@ export class CalendarMutationQueue {
 
     if (index !== -1) this.entries.splice(index, 1);
     await remove_queue_record(entry.account_id, entry.id);
+    this.emit({ type: "pending_changed", count: this.entries.length });
+  }
+
+  private async set_aside(entry: QueueEntry, title: string): Promise<void> {
+    const index = this.entries.indexOf(entry);
+
+    await this.persist(entry, title);
+    if (index !== -1) this.entries.splice(index, 1);
+    this.rejected.push({ entry, title });
+    this.emit({ type: "rejected_changed" });
     this.emit({ type: "pending_changed", count: this.entries.length });
   }
 
@@ -1831,6 +1913,10 @@ export class CalendarMutationQueue {
   ): Promise<void> {
     const target = conflict_target(entry.op);
     const ids = operation_ids(entry.op);
+    const kept_title =
+      !this.waiters.has(entry.id) && carries_content(entry.op)
+        ? this.describe_local(entry, ids[0]).title
+        : null;
 
     this.finish_revisions(entry, true);
 
@@ -1843,7 +1929,11 @@ export class CalendarMutationQueue {
     }
     this.unreadable_attempts.delete(entry.id);
     this.foreign_conflict_attempts.delete(entry.id);
-    await this.drop_entry(entry);
+    if (kept_title === null) {
+      await this.drop_entry(entry);
+    } else {
+      await this.set_aside(entry, kept_title);
+    }
     this.settle(entry, { ok: false, queued: false, id_map: {}, acks: {} });
     this.emit({ type: "dropped", target, reason });
     if (ids.some((id) => !is_temp_id(id))) {

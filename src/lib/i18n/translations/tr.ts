@@ -14185,6 +14185,7 @@ export const tr = {
       "Teşekkürler. Geri bildiriminiz Aster Mail'i geliştirmemize yardımcı oluyor ve her yanıtı okuyoruz.",
   },
   calendar: {
+    change_not_saved: "Bu değişiklik kaydedilmedi.",
     panel_open_calendar: "Takvimi aç",
     panel_load_failed: "Takviminiz yüklenemedi.",
     panel_try_again: "Tekrar dene",

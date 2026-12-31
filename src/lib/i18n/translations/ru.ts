@@ -14578,6 +14578,7 @@ export const ru = {
       "Спасибо. Ваш отзыв помогает улучшать Aster Mail, и мы читаем каждый ответ.",
   },
   calendar: {
+    change_not_saved: "Это изменение не сохранено.",
     panel_open_calendar: "Открыть Календарь",
     panel_load_failed: "Не удалось загрузить календарь.",
     panel_try_again: "Повторить",

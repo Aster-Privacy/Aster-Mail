@@ -12743,6 +12743,7 @@ export const zh_CN = {
       "谢谢。您的反馈有助于改进 Aster Mail，我们会阅读每一条回答。",
   },
   calendar: {
+    change_not_saved: "此更改未保存。",
     panel_open_calendar: "打开日历",
     panel_load_failed: "无法加载日历。",
     panel_try_again: "重试",

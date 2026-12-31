@@ -14430,6 +14430,7 @@ export const es = {
       "Gracias. Tus comentarios ayudan a mejorar Aster Mail, y leemos cada respuesta.",
   },
   calendar: {
+    change_not_saved: "Este cambio no se guardó.",
     panel_open_calendar: "Abrir Calendario",
     panel_load_failed: "No se pudo cargar tu calendario.",
     panel_try_again: "Reintentar",

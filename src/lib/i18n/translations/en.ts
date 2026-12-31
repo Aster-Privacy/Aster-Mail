@@ -13973,6 +13973,7 @@ export const en: Translations = {
       "Thank you. Your feedback helps improve Aster Mail, and we read every answer.",
   },
   calendar: {
+    change_not_saved: "This change wasn't saved.",
     panel_open_calendar: "Open Calendar",
     panel_load_failed: "Couldn't load your calendar.",
     panel_try_again: "Try again",
