@@ -51,7 +51,11 @@ import {
   STORAGE_STEP_UNSUPPORTED,
   VAULT_LOCK_WAIT_MS,
 } from "./vault_step";
-import { get_vault_from_memory } from "../memory_key_store";
+import {
+  get_vault_account_epoch,
+  get_vault_from_memory,
+  is_vault_owned_by,
+} from "../memory_key_store";
 import { fetch_storage_rekey_status } from "../storage_rekey_status";
 import { vault_passphrase, write_vault_merged } from "../vault_cas_write";
 import { with_vault_write_lock_bounded } from "../vault_write_lock";
@@ -263,13 +267,26 @@ export function prepare_storage_key_gate(): void {
   set_storage_key_runner(kick_vault_step);
 }
 
-const reseal_api: ResealApi = {
-  get: (path) => api_client.get(path, { skip_cache: true, skip_dedup: true }),
-  post: (path, body) => api_client.post(path, body),
-  put: (path, body) => api_client.put(path, body),
-};
+function reseal_api_for(user_id: string, account_epoch: number): ResealApi {
+  const request_owner = {
+    user_id,
+    current: () =>
+      is_vault_owned_by(user_id) && get_vault_account_epoch() === account_epoch,
+  };
 
-async function server_holds_rekey(): Promise<boolean> {
+  return {
+    get: (path) =>
+      api_client.get(path, {
+        skip_cache: true,
+        skip_dedup: true,
+        request_owner,
+      }),
+    post: (path, body) => api_client.post(path, body, { request_owner }),
+    put: (path, body) => api_client.put(path, body, { request_owner }),
+  };
+}
+
+async function server_holds_rekey(reseal_api: ResealApi): Promise<boolean> {
   const status = await fetch_storage_rekey_status(reseal_api);
 
   return status !== null && !status.may_start;
@@ -357,6 +374,7 @@ async function retire_swept_storage_keks(
 }
 
 async function run_once(passphrase: string): Promise<ResealRunResult | null> {
+  const account_epoch = get_vault_account_epoch();
   const vault = get_vault_from_memory();
   const account = await get_current_account();
   const user_id = account?.user?.id;
@@ -366,7 +384,10 @@ async function run_once(passphrase: string): Promise<ResealRunResult | null> {
   const data_kek = vault.data_kek;
 
   if (!data_kek) return null;
-  if (await server_holds_rekey()) return null;
+
+  const reseal_api = reseal_api_for(user_id, account_epoch);
+
+  if (await server_holds_rekey(reseal_api)) return null;
 
   const untrusted = get_unswept_untrusted_raws(vault);
   const untrusted_old_raws = untrusted.raws;
@@ -472,6 +493,7 @@ async function reseal_local_entries(data_kek: string): Promise<LocalReseal> {
 let sweep_in_flight: Promise<ResealRunResult | null> | null = null;
 
 async function sweep_once(passphrase: string): Promise<ResealRunResult | null> {
+  const account_epoch = get_vault_account_epoch();
   const vault = get_vault_from_memory();
   const account = await get_current_account();
   const user_id = account?.user?.id;
@@ -497,7 +519,9 @@ async function sweep_once(passphrase: string): Promise<ResealRunResult | null> {
 
     return null;
   }
-  if (await server_holds_rekey()) {
+  const reseal_api = reseal_api_for(user_id, account_epoch);
+
+  if (await server_holds_rekey(reseal_api)) {
     untrusted_old_raws.forEach(zero_uint8_array);
 
     return null;

@@ -2150,6 +2150,7 @@ export class ApiClient {
       folder_unlock_token,
       request_priority,
       silent_statuses,
+      request_owner,
       ...options
     } = config;
 
@@ -2187,6 +2188,19 @@ export class ApiClient {
     const request_credentials: RequestCredentials = tab_shares_session_cookies()
       ? "include"
       : "omit";
+    const owner_changed = (): boolean =>
+      !!request_owner &&
+      (!request_owner.current() ||
+        (this.expected_user_id !== null &&
+          this.expected_user_id !== request_owner.user_id));
+    const owner_refusal = (): ApiResponse<T> => ({
+      error: this.get_generic_error_message("FORBIDDEN"),
+      code: "FORBIDDEN",
+      status: 403,
+    });
+
+    if (owner_changed()) return owner_refusal();
+
     let renewed_before_send = false;
 
     const method = options.method || "GET";
@@ -2267,6 +2281,8 @@ export class ApiClient {
           await wait_for_foreground_idle();
           background = track_background_request();
         }
+
+        if (owner_changed()) return owner_refusal();
 
         const started_at = Date.now();
         const timed = await this.request_with_timeout(

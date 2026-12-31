@@ -174,19 +174,24 @@ export async function run_reseal_steps(
       earlier_refused + counts.conflicts + counts.rejected + counts.skipped;
     const earlier_unreadable = progress.unreadable_rows ?? 0;
     const unreadable_rows = () => earlier_unreadable + counts.unreadable;
+    const is_cancelled = options.is_cancelled ?? (() => false);
+    const stop_if_cancelled = () => {
+      if (is_cancelled()) throw new ResealInterrupted("cancelled");
+    };
     const ctx: ResealStepContext = {
       keys,
       api: options.api,
       owner_id: options.owner_id,
       progress,
       persist: () => {
+        stop_if_cancelled();
         progress.held_rows = held_rows();
         progress.refused_writes = refused_writes();
         progress.unreadable_rows = unreadable_rows();
         options.store.save(progress);
       },
       sleep: options.sleep ?? default_sleep,
-      is_cancelled: options.is_cancelled ?? (() => false),
+      is_cancelled,
       still_current: options.still_current,
       counts,
       incomplete: [],
@@ -222,6 +227,8 @@ export async function run_reseal_steps(
         incomplete: incomplete_steps,
       };
     }
+
+    stop_if_cancelled();
 
     const finish = await options.finish(options.vault.data_kek);
 

@@ -388,6 +388,11 @@ export function get_error_code_from_status(status: number): ApiErrorCode {
   }
 }
 
+export interface RequestOwner {
+  user_id: string;
+  current: () => boolean;
+}
+
 export interface RequestConfig extends RequestInit {
   timeout?: number;
   retry?: number;
@@ -403,6 +408,7 @@ export interface RequestConfig extends RequestInit {
   request_priority?: "foreground" | "background";
   silent_statuses?: number[];
   finishes_sign_out?: boolean;
+  request_owner?: RequestOwner;
 }
 
 export const FOLDER_UNLOCK_HEADER = "X-Folder-Unlock";
