@@ -380,6 +380,8 @@ vi.mock("@/services/forward_as_attachment", async (import_original) => ({
 }));
 
 const { use_reply_modal } = await import("./use_reply_modal");
+const { set_draft_origin_prompt_handler } =
+  await import("@/services/draft_origin");
 const { set_draft_options_prompt_handler } =
   await import("@/services/draft_options_consent");
 const { find_draft_replacement } =
@@ -995,6 +997,57 @@ describe("reply modal drafts around a send", () => {
     expect(stable.editor.flush_input).not.toHaveBeenCalled();
     expect(mocks.send_reply).toHaveBeenCalledTimes(1);
   });
+
+  it.each([[false], [true]])(
+    "holds a reply draft that is not confirmed as yours, scheduled: %s",
+    async (is_scheduled) => {
+      const { create_scheduled_email } =
+        await import("@/services/api/scheduled");
+      const origin_prompt = vi.fn(async () => false);
+      const sent = is_scheduled
+        ? vi.mocked(create_scheduled_email)
+        : mocks.send_reply;
+
+      vi.mocked(create_scheduled_email).mockReset();
+      vi.mocked(create_scheduled_email).mockResolvedValue({
+        data: { id: "scheduled_origin" },
+      } as never);
+      mocks.send_reply.mockResolvedValue(queued_send_result());
+      set_draft_origin_prompt_handler(origin_prompt);
+      await render_hook(
+        options_draft_props({ unknown_fields: { legacy_unverified: true } }),
+      );
+      await type_reply("<p>See you</p>");
+      if (is_scheduled) {
+        await act(async () =>
+          latest!.set_scheduled_time(new Date(Date.now() + 86_400_000)),
+        );
+      }
+      const press = () =>
+        act(async () => {
+          await (is_scheduled
+            ? latest!.handle_scheduled_send()
+            : latest!.handle_send());
+        });
+
+      await press();
+
+      expect(origin_prompt).toHaveBeenCalledWith({
+        to: ["sam@example.com"],
+        cc: [],
+        bcc: ["archive@example.com"],
+        from: expect.any(String),
+        files: [],
+      });
+      expect(sent).not.toHaveBeenCalled();
+
+      origin_prompt.mockResolvedValue(true);
+      await press();
+
+      expect(sent).toHaveBeenCalledTimes(1);
+      set_draft_origin_prompt_handler(null);
+    },
+  );
 
   it("asks before a reply is scheduled without its recorded password", async () => {
     const { create_scheduled_email } = await import("@/services/api/scheduled");
@@ -2171,6 +2224,11 @@ describe("reply modal drafts around a send", () => {
     await render_hook(props);
     await type_reply("<p>See you on Friday</p>");
     await advance(1_600);
+    await act(async () => {
+      await vi.waitFor(() =>
+        expect(mocks.create_draft).toHaveBeenCalledTimes(1),
+      );
+    });
 
     expect(mocks.update_draft).toHaveBeenCalledTimes(1);
     expect(mocks.create_draft).toHaveBeenCalledTimes(1);

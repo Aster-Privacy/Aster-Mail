@@ -948,6 +948,11 @@ export const it = {
       "Questo messaggio è già stato inviato e non può essere richiamato.",
     email_sent_successfully: "Email inviata con successo",
     scheduled_email_cancelled: "Email programmata annullata",
+    scheduled_cancel_draft_failed:
+      "Impossibile salvare una bozza, quindi questa email è ancora programmata. Riprova.",
+    scheduled_discard_warning:
+      "Impossibile salvare una bozza di questa email. Se la annulli senza salvarla, non potrai recuperarne il testo.",
+    scheduled_cancel_without_saving: "Annulla senza salvare",
     scheduled_cancel_failed:
       "Questa email programmata non è stata annullata. Riprova.",
     scheduled_cancel_partial:
@@ -1182,6 +1187,11 @@ export const it = {
     draft_files_options_send_title:
       "Inviare senza queste opzioni e questi file?",
     draft_files_send_confirm: "Invia senza questi elementi",
+    draft_origin_notice: "Aster Mail non può confermare che tu abbia scritto questa bozza. Prima di inviarla, controlla i destinatari, il messaggio e gli eventuali file.",
+    draft_origin_send_title: "Inviare questa bozza?",
+    draft_origin_send_message: "Aster Mail non può confermare che tu abbia scritto questa bozza. Inviala solo se riconosci il messaggio e tutti gli indirizzi elencati qui.",
+    draft_origin_send_confirm: "Invia bozza",
+    draft_origin_label: "Non confermata",
     scheduled_no_expiry:
       "Le email programmate non supportano ancora la scadenza. Invia ora oppure rimuovi la scadenza per programmarla.",
     scheduled_too_far_ahead:
@@ -14452,6 +14462,7 @@ export const it = {
       "Grazie. Il tuo feedback ci aiuta a migliorare Aster Mail e leggiamo ogni risposta.",
   },
   calendar: {
+    change_not_saved: "Questa modifica non è stata salvata.",
     panel_open_calendar: "Apri Calendario",
     panel_load_failed: "Impossibile caricare il tuo calendario.",
     panel_try_again: "Riprova",

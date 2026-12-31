@@ -830,6 +830,11 @@ export const zh_TW = {
     undo_send_too_late: "此郵件已寄出，無法取消傳送。",
     email_sent_successfully: "郵件傳送成功",
     scheduled_email_cancelled: "定時郵件已取消",
+    scheduled_cancel_draft_failed:
+      "無法儲存草稿，因此這封郵件仍在排程中。請再試一次。",
+    scheduled_discard_warning:
+      "無法儲存此郵件的草稿。如果不儲存就取消，將無法找回內文。",
+    scheduled_cancel_without_saving: "不儲存並取消",
     scheduled_cancel_failed: "此定時郵件未取消。請重試。",
     scheduled_cancel_partial: "部分定時郵件未取消。請重試。",
     email_snoozed: "郵件已暫停提醒",
@@ -1007,6 +1012,11 @@ export const zh_TW = {
     draft_files_send_title: "要在缺少這些檔案的情況下傳送嗎？",
     draft_files_options_send_title: "要在沒有這些選項和檔案的情況下傳送嗎？",
     draft_files_send_confirm: "不帶這些內容傳送",
+    draft_origin_notice: "Aster Mail 無法確認這封草稿是由您撰寫的。傳送前，請檢查收件人、郵件內容和檔案。",
+    draft_origin_send_title: "要傳送這封草稿嗎？",
+    draft_origin_send_message: "Aster Mail 無法確認這封草稿是由您撰寫的。只有當您認得郵件內容和此處列出的每個地址時，才傳送。",
+    draft_origin_send_confirm: "傳送草稿",
+    draft_origin_label: "未確認",
     scheduled_no_expiry:
       "定時郵件暫時不支援設定有效期。請立即傳送，或刪除有效期後再定時傳送。",
     scheduled_too_far_ahead:
@@ -12798,6 +12808,7 @@ export const zh_TW = {
       "謝謝。您的回饋有助於改進 Aster Mail，我們會閱讀每一條回答。",
   },
   calendar: {
+    change_not_saved: "此變更未儲存。",
     panel_open_calendar: "開啟日曆",
     panel_load_failed: "無法載入日曆。",
     panel_try_again: "重試",

@@ -58,6 +58,7 @@ import {
 } from "@/services/app_lock_store";
 import { open_external } from "@/utils/open_link";
 import { open_calendar_externally } from "@/components/layout/open_calendar_externally";
+import { UnsentCalendarChanges } from "@/components/calendar/unsent_calendar_changes";
 import { use_desktop_birthdays } from "@/components/layout/use_desktop_birthdays";
 import { use_desktop_subscriptions } from "@/components/layout/use_desktop_subscriptions";
 import {
@@ -1154,6 +1155,7 @@ function AgendaBody({
           </Button>
         </div>
       )}
+      <UnsentCalendarChanges />
       <DayNavigator
         formatters={formatters}
         is_month_open={is_month_open}

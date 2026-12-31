@@ -82,7 +82,12 @@ async function identity_escrow_key(
   }
 }
 
-export async function identity_escrow_keys(): Promise<CryptoKey[]> {
+export interface IdentityEscrowKey {
+  key: CryptoKey;
+  retired: boolean;
+}
+
+export async function identity_escrow_keys(): Promise<IdentityEscrowKey[]> {
   const vault = get_vault_from_memory();
 
   if (!vault) return [];
@@ -94,10 +99,12 @@ export async function identity_escrow_keys(): Promise<CryptoKey[]> {
     ),
   ];
   const keys = await Promise.all(
-    identities
-      .filter((identity): identity is string => !!identity)
-      .map(identity_escrow_key),
+    identities.map(async (identity, index) => {
+      const key = identity ? await identity_escrow_key(identity) : null;
+
+      return key ? { key, retired: index > 0 } : null;
+    }),
   );
 
-  return keys.filter((key): key is CryptoKey => key !== null);
+  return keys.filter((entry): entry is IdentityEscrowKey => entry !== null);
 }

@@ -832,6 +832,11 @@ export const pt_br = {
       "Esta mensagem já foi enviada e não pode ser recuperada.",
     email_sent_successfully: "E-mail enviado com sucesso",
     scheduled_email_cancelled: "E-mail agendado cancelado",
+    scheduled_cancel_draft_failed:
+      "Não foi possível salvar um rascunho, então este e-mail continua agendado. Tente novamente.",
+    scheduled_discard_warning:
+      "Não é possível salvar um rascunho deste e-mail. Se você cancelar sem salvar, não poderá recuperar o texto.",
+    scheduled_cancel_without_saving: "Cancelar sem salvar",
     scheduled_cancel_failed:
       "Este e-mail agendado não foi cancelado. Tente novamente.",
     scheduled_cancel_partial:
@@ -1040,6 +1045,11 @@ export const pt_br = {
     draft_files_send_title: "Enviar sem os arquivos ausentes?",
     draft_files_options_send_title: "Enviar sem essas opções e arquivos?",
     draft_files_send_confirm: "Enviar sem eles",
+    draft_origin_notice: "O Aster Mail não pode confirmar que você escreveu este rascunho. Antes de enviar, confira os destinatários, a mensagem e os arquivos.",
+    draft_origin_send_title: "Enviar este rascunho?",
+    draft_origin_send_message: "O Aster Mail não pode confirmar que você escreveu este rascunho. Envie somente se você reconhecer a mensagem e todos os endereços listados aqui.",
+    draft_origin_send_confirm: "Enviar rascunho",
+    draft_origin_label: "Não confirmado",
     scheduled_no_expiry:
       "E-mails agendados ainda não podem ter prazo de expiração. Envie agora ou remova a expiração para agendar.",
     scheduled_too_far_ahead:
@@ -14459,6 +14469,7 @@ export const pt_br = {
       "Obrigado. Seu feedback ajuda a melhorar o Aster Mail, e lemos todas as respostas.",
   },
   calendar: {
+    change_not_saved: "Esta alteração não foi salva.",
     panel_open_calendar: "Abrir Calendário",
     panel_load_failed: "Não foi possível carregar sua agenda.",
     panel_try_again: "Tentar novamente",

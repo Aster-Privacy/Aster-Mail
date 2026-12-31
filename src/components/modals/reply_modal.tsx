@@ -248,6 +248,7 @@ export function ReplyModal({
             <ReplyBody
               active_formats={modal.active_formats}
               attachment_error={modal.attachment_error}
+              is_draft_unconfirmed={modal.is_draft_unconfirmed}
               attachments={modal.attachments}
               attachments_scroll_ref={modal.attachments_scroll_ref}
               build_quoted_content={modal.build_quoted_content}

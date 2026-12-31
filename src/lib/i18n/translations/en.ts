@@ -940,6 +940,11 @@ export const en: Translations = {
     undo_send_too_late: "This message was already sent and can’t be recalled.",
     email_sent_successfully: "Email sent successfully",
     scheduled_email_cancelled: "Scheduled email canceled",
+    scheduled_cancel_draft_failed:
+      "Couldn't save a draft, so this email is still scheduled. Try again.",
+    scheduled_discard_warning:
+      "A draft of this email can't be saved. If you cancel it without saving, you can't get its text back.",
+    scheduled_cancel_without_saving: "Cancel without saving",
     scheduled_cancel_failed: "This scheduled email wasn't canceled. Try again.",
     scheduled_cancel_partial:
       "Some scheduled emails weren't canceled. Try again.",
@@ -1190,6 +1195,11 @@ export const en: Translations = {
     draft_files_send_title: "Send without the missing files?",
     draft_files_options_send_title: "Send without these options and files?",
     draft_files_send_confirm: "Send without them",
+    draft_origin_notice: "Aster Mail can't confirm that you wrote this draft. Before you send it, check the recipients, the message, and any files.",
+    draft_origin_send_title: "Send this draft?",
+    draft_origin_send_message: "Aster Mail can't confirm that you wrote this draft. Send it only if you recognize the message and every address listed here.",
+    draft_origin_send_confirm: "Send draft",
+    draft_origin_label: "Not confirmed",
     scheduled_no_expiry:
       "Scheduled emails can't use an expiry yet. Send now, or remove the expiry to schedule it.",
     scheduled_too_far_ahead:
@@ -13977,6 +13987,7 @@ export const en: Translations = {
       "Thank you. Your feedback helps improve Aster Mail, and we read every answer.",
   },
   calendar: {
+    change_not_saved: "This change wasn't saved.",
     panel_open_calendar: "Open Calendar",
     panel_load_failed: "Couldn't load your calendar.",
     panel_try_again: "Try again",

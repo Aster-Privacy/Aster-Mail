@@ -927,6 +927,11 @@ export const nl = {
       "Dit bericht is al verzonden en kan niet worden teruggehaald.",
     email_sent_successfully: "E-mail succesvol verzonden",
     scheduled_email_cancelled: "Geplande e-mail geannuleerd",
+    scheduled_cancel_draft_failed:
+      "Er kon geen concept worden opgeslagen, dus deze e-mail is nog gepland. Probeer het opnieuw.",
+    scheduled_discard_warning:
+      "Er kan geen concept van deze e-mail worden opgeslagen. Als je zonder opslaan annuleert, kun je de tekst niet terughalen.",
+    scheduled_cancel_without_saving: "Annuleren zonder opslaan",
     scheduled_cancel_failed:
       "Deze ingeplande e-mail is niet geannuleerd. Probeer het opnieuw.",
     scheduled_cancel_partial:
@@ -1155,6 +1160,11 @@ export const nl = {
     draft_files_options_send_title:
       "Verzenden zonder deze opties en bestanden?",
     draft_files_send_confirm: "Zonder deze verzenden",
+    draft_origin_notice: "Aster Mail kan niet bevestigen dat jij dit concept hebt geschreven. Controleer de ontvangers, het bericht en eventuele bestanden voordat je het verstuurt.",
+    draft_origin_send_title: "Dit concept versturen?",
+    draft_origin_send_message: "Aster Mail kan niet bevestigen dat jij dit concept hebt geschreven. Verstuur het alleen als je het bericht en elk adres hier herkent.",
+    draft_origin_send_confirm: "Concept versturen",
+    draft_origin_label: "Niet bevestigd",
     scheduled_no_expiry:
       "Geplande e-mails kunnen nog geen vervaldatum hebben. Verstuur nu of verwijder de vervaldatum om te plannen.",
     scheduled_too_far_ahead:
@@ -14402,6 +14412,7 @@ export const nl = {
       "Bedankt. Je feedback helpt Aster Mail te verbeteren, en we lezen elk antwoord.",
   },
   calendar: {
+    change_not_saved: "Deze wijziging is niet opgeslagen.",
     panel_open_calendar: "Agenda openen",
     panel_load_failed: "Kan je agenda niet laden.",
     panel_try_again: "Opnieuw proberen",

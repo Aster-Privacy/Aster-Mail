@@ -931,6 +931,11 @@ export const ru = {
     undo_send_too_late: "Это письмо уже отправлено, его нельзя отозвать.",
     email_sent_successfully: "Письмо успешно отправлено",
     scheduled_email_cancelled: "Запланированное письмо отменено",
+    scheduled_cancel_draft_failed:
+      "Не удалось сохранить черновик, поэтому письмо по-прежнему запланировано. Повторите попытку.",
+    scheduled_discard_warning:
+      "Не удаётся сохранить черновик этого письма. Если отменить его без сохранения, текст восстановить не получится.",
+    scheduled_cancel_without_saving: "Отменить без сохранения",
     scheduled_cancel_failed:
       "Это запланированное письмо не отменено. Повторите попытку.",
     scheduled_cancel_partial:
@@ -1162,6 +1167,11 @@ export const ru = {
     draft_files_send_title: "Отправить без недостающих файлов?",
     draft_files_options_send_title: "Отправить без этих параметров и файлов?",
     draft_files_send_confirm: "Отправить без них",
+    draft_origin_notice: "Aster Mail не может подтвердить, что этот черновик написали вы. Перед отправкой проверьте получателей, текст письма и файлы.",
+    draft_origin_send_title: "Отправить этот черновик?",
+    draft_origin_send_message: "Aster Mail не может подтвердить, что этот черновик написали вы. Отправляйте его, только если узнаёте текст и каждый указанный здесь адрес.",
+    draft_origin_send_confirm: "Отправить черновик",
+    draft_origin_label: "Не подтверждён",
     scheduled_no_expiry:
       "Запланированные письма пока не поддерживают срок действия. Отправьте сейчас или уберите срок, чтобы запланировать отправку.",
     scheduled_too_far_ahead:
@@ -14582,6 +14592,7 @@ export const ru = {
       "Спасибо. Ваш отзыв помогает улучшать Aster Mail, и мы читаем каждый ответ.",
   },
   calendar: {
+    change_not_saved: "Это изменение не сохранено.",
     panel_open_calendar: "Открыть Календарь",
     panel_load_failed: "Не удалось загрузить календарь.",
     panel_try_again: "Повторить",

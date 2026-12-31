@@ -971,6 +971,11 @@ export const ko = {
     undo_send_too_late: "이 메시지는 이미 전송되어 취소할 수 없습니다.",
     email_sent_successfully: "이메일이 성공적으로 전송되었습니다",
     scheduled_email_cancelled: "예약된 이메일이 취소되었습니다",
+    scheduled_cancel_draft_failed:
+      "임시보관함에 저장할 수 없어 이 이메일은 계속 예약되어 있습니다. 다시 시도하세요.",
+    scheduled_discard_warning:
+      "이 이메일의 임시보관본을 저장할 수 없습니다. 저장하지 않고 취소하면 내용을 복구할 수 없습니다.",
+    scheduled_cancel_without_saving: "저장하지 않고 취소",
     scheduled_cancel_failed:
       "이 예약 이메일이 취소되지 않았습니다. 다시 시도하세요.",
     scheduled_cancel_partial:
@@ -1197,6 +1202,11 @@ export const ko = {
     draft_files_send_title: "누락된 파일 없이 보내시겠습니까?",
     draft_files_options_send_title: "이 옵션과 파일 없이 보내시겠습니까?",
     draft_files_send_confirm: "제외하고 보내기",
+    draft_origin_notice: "Aster Mail은 이 임시보관 메일을 직접 작성하셨는지 확인할 수 없습니다. 보내기 전에 받는 사람, 내용, 파일을 확인하세요.",
+    draft_origin_send_title: "이 임시보관 메일을 보낼까요?",
+    draft_origin_send_message: "Aster Mail은 이 임시보관 메일을 직접 작성하셨는지 확인할 수 없습니다. 내용과 여기에 표시된 모든 주소를 알고 있는 경우에만 보내세요.",
+    draft_origin_send_confirm: "임시보관 메일 보내기",
+    draft_origin_label: "확인되지 않음",
     scheduled_no_expiry:
       "예약 메일은 아직 만료를 사용할 수 없습니다. 지금 보내거나 만료를 지우고 예약하세요.",
     scheduled_too_far_ahead:
@@ -13811,6 +13821,7 @@ export const ko = {
       "감사합니다. 보내주신 의견은 Aster Mail 개선에 도움이 되며, 모든 답변을 꼼꼼히 읽습니다.",
   },
   calendar: {
+    change_not_saved: "이 변경사항이 저장되지 않았습니다.",
     panel_open_calendar: "캘린더 열기",
     panel_load_failed: "캘린더를 불러오지 못했습니다.",
     panel_try_again: "다시 시도",

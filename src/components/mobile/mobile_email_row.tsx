@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { InboxEmail } from "@/types/email";
+import type { CarriedDraftFields } from "@/services/draft_send_options";
 import type { TranslationKey } from "@/lib/i18n";
 import type { MobileActionSheetItem } from "@aster/ui";
 
@@ -75,6 +76,8 @@ import {
   use_alias_delivery,
 } from "@/hooks/use_alias_delivery";
 import { use_i18n } from "@/lib/i18n/context";
+import { EmailTag } from "@/components/ui/email_tag";
+import { is_unconfirmed_draft } from "@/services/draft_origin";
 import { use_preferences } from "@/contexts/preferences_context";
 import { list_select_slot_class } from "@/lib/list_density";
 import { custom_forward_via_domain } from "@/utils/forwarding_alias";
@@ -700,6 +703,16 @@ export const MobileEmailRow = memo(function MobileEmailRow(
           </span>
 
           <div className="flex shrink-0 items-center gap-1">
+            {email.item_type === "draft" &&
+              is_unconfirmed_draft(email as CarriedDraftFields) && (
+                <EmailTag
+                  className="flex-shrink-0 text-xs"
+                  label={t("common.draft_origin_label")}
+                  muted={email.is_read}
+                  variant="draft"
+                />
+              )}
+
             {email.phishing_level === "suspicious" && (
               <span className="bg-[#d97706] text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium">
                 {t("common.suspicious")}

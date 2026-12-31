@@ -202,3 +202,17 @@ describe("MobileEmailRow forwarded via label", () => {
     expect(row.querySelector('[data-testid="mobile-label-chips"]')).toBeNull();
   });
 });
+
+describe("mobile draft row", () => {
+  it.each([
+    [{ legacy_unverified: true }, true],
+    [{ other_field: 1 }, false],
+  ])("marks a draft with %j as not confirmed: %s", (unknown_fields, shown) => {
+    const row = render({
+      item_type: "draft",
+      unknown_fields,
+    } as Partial<InboxEmail>);
+
+    expect(row.textContent?.includes("common.draft_origin_label")).toBe(shown);
+  });
+});

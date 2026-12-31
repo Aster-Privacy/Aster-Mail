@@ -624,6 +624,7 @@ export interface SettingsSearchTranslations {
 }
 
 export interface CalendarTranslations {
+  change_not_saved: string;
   panel_open_calendar: string;
   panel_load_failed: string;
   panel_try_again: string;
@@ -2182,6 +2183,9 @@ export interface CommonTranslations {
   undo_send_too_late: string;
   email_sent_successfully: string;
   scheduled_email_cancelled: string;
+  scheduled_cancel_draft_failed: string;
+  scheduled_discard_warning: string;
+  scheduled_cancel_without_saving: string;
   scheduled_cancel_failed: string;
   scheduled_cancel_partial: string;
   email_snoozed: string;
@@ -2439,6 +2443,11 @@ export interface CommonTranslations {
   draft_files_send_title: string;
   draft_files_options_send_title: string;
   draft_files_send_confirm: string;
+  draft_origin_notice: string;
+  draft_origin_send_title: string;
+  draft_origin_send_message: string;
+  draft_origin_send_confirm: string;
+  draft_origin_label: string;
   scheduled_no_expiry: string;
   scheduled_too_far_ahead: string;
   scheduled_requires_encryption: string;

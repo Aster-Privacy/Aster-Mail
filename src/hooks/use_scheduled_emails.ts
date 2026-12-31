@@ -38,11 +38,11 @@ import { build_plain_preview } from "@/utils/preview_text";
 import {
   list_scheduled_emails,
   get_scheduled_email,
-  cancel_scheduled_email,
   type ScheduledEmail,
   type ScheduledEmailWithContent,
   type ScheduledEmailStatus,
 } from "@/services/api/scheduled";
+import { cancel_scheduled_keeping_draft } from "@/services/scheduled_draft_copy";
 import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { live_account_id } from "@/services/compose_owner";
 import { use_auth } from "@/contexts/auth_context";
@@ -90,8 +90,8 @@ interface UseScheduledEmailsReturn {
   state: ScheduledListState;
   refresh: () => void;
   update_scheduled: (id: string, updates: Partial<ScheduledListItem>) => void;
-  cancel_email: (id: string) => Promise<boolean>;
-  bulk_cancel: (ids: string[]) => Promise<boolean>;
+  cancel_email: (id: string) => Promise<boolean | null>;
+  bulk_cancel: (ids: string[]) => Promise<boolean | null>;
 }
 
 interface ScheduledTimestampLabels {
@@ -547,9 +547,9 @@ export function use_scheduled_emails(
   }, []);
 
   const cancel_single = useCallback(
-    async (id: string): Promise<boolean> => {
+    async (id: string): Promise<boolean | null> => {
       remove_from_state([id]);
-      const result = await cancel_scheduled_email(id);
+      const result = await cancel_scheduled_keeping_draft(id);
 
       if (result.data?.success) {
         invalidate_mail_stats();
@@ -560,18 +560,18 @@ export function use_scheduled_emails(
       }
       refresh();
 
-      return false;
+      return result.kept ? null : false;
     },
     [remove_from_state, refresh],
   );
 
   const bulk_cancel = useCallback(
-    async (ids: string[]): Promise<boolean> => {
+    async (ids: string[]): Promise<boolean | null> => {
       if (ids.length === 0) return true;
 
       remove_from_state(ids);
       const results = await Promise.allSettled(
-        ids.map((id) => cancel_scheduled_email(id)),
+        ids.map((id) => cancel_scheduled_keeping_draft(id)),
       );
       const succeeded_ids = ids.filter((_id, i) => {
         const r = results[i];
@@ -589,7 +589,15 @@ export function use_scheduled_emails(
 
       if (!success) refresh();
 
-      return success;
+      const only_kept =
+        !success &&
+        results.every(
+          (r) =>
+            r.status === "fulfilled" &&
+            (r.value.data?.success === true || r.value.kept === true),
+        );
+
+      return only_kept ? null : success;
     },
     [remove_from_state, refresh],
   );

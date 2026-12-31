@@ -55,6 +55,11 @@ const common_id_additional = {
   draft_files_send_title: "Kirim tanpa file yang hilang?",
   draft_files_options_send_title: "Kirim tanpa opsi dan file ini?",
   draft_files_send_confirm: "Kirim tanpa semua itu",
+  draft_origin_notice: "Aster Mail tidak dapat memastikan bahwa Anda yang menulis draf ini. Sebelum mengirimnya, periksa penerima, pesan, dan file apa pun.",
+  draft_origin_send_title: "Kirim draf ini?",
+  draft_origin_send_message: "Aster Mail tidak dapat memastikan bahwa Anda yang menulis draf ini. Kirim hanya jika Anda mengenali pesan dan setiap alamat yang tercantum di sini.",
+  draft_origin_send_confirm: "Kirim draf",
+  draft_origin_label: "Belum dikonfirmasi",
   aster_domains: "Aster Domains",
   image_processing_failed:
     "Gambar ini tidak dapat diproses. Coba gunakan file lain.",
@@ -706,6 +711,11 @@ const common_id_additional = {
     "Pesan ini sudah dikirim dan tidak dapat ditarik kembali.",
   email_sent_successfully: "Email berhasil dikirim",
   scheduled_email_cancelled: "Pengiriman email terjadwal dibatalkan",
+  scheduled_cancel_draft_failed:
+    "Draf tidak dapat disimpan, jadi email ini masih terjadwal. Coba lagi.",
+  scheduled_discard_warning:
+    "Draf email ini tidak dapat disimpan. Jika Anda membatalkannya tanpa menyimpan, teksnya tidak dapat dipulihkan.",
+  scheduled_cancel_without_saving: "Batalkan tanpa menyimpan",
   scheduled_cancel_failed:
     "Pengiriman email terjadwal ini tidak dibatalkan. Coba lagi.",
   scheduled_cancel_partial:
@@ -9326,6 +9336,7 @@ export const id: Translations = {
   },
 
   calendar: {
+    change_not_saved: "Perubahan ini tidak tersimpan.",
     panel_open_calendar: "Buka Kalender",
     panel_load_failed: "Kalender Anda tidak dapat dimuat.",
     panel_try_again: "Coba lagi",

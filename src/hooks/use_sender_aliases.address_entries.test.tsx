@@ -34,6 +34,7 @@ const h = vi.hoisted(() => ({
   vault: null as { ratchet_identity_key: string } | null,
   keys_ready: new Set<() => void>(),
   publish: vi.fn(async () => undefined),
+  refresh: vi.fn(async () => undefined),
 }));
 
 vi.mock("@/services/api/aliases", () => ({
@@ -81,6 +82,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 
 vi.mock("@/services/crypto/address_identity_directory", () => ({
   publish_address_entries: h.publish,
+  refresh_held_address_entry: h.refresh,
 }));
 
 vi.mock("@/services/api/external_accounts", () => ({
@@ -138,6 +140,7 @@ beforeEach(() => {
   h.vault = null;
   h.keys_ready.clear();
   h.publish.mockClear();
+  h.refresh.mockClear();
   clear_sender_aliases_cache();
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -170,6 +173,7 @@ describe("own address entries", () => {
       ALIAS_ADDRESS,
       DOMAIN_ADDRESS,
     ]);
+    expect(h.refresh).toHaveBeenCalledWith(h.vault, "real@astermail.org");
   });
 });
 

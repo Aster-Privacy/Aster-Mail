@@ -30,6 +30,7 @@ import {
 } from "@/components/guard/guard_error_text";
 
 import {
+  adopt_memory_storage_fields,
   load_password_change_vault,
   PASSWORD_CHANGE_VAULT_ERROR_KEYS,
 } from "./password_change_vault";
@@ -271,19 +272,7 @@ export async function run_password_change(
     const memory_vault = get_vault_from_memory();
 
     if (!is_master_key_vault(vault) && is_master_key_vault(memory_vault)) {
-      vault.data_kek = memory_vault?.data_kek;
-      vault.data_kek_random = memory_vault?.data_kek_random;
-      vault.storage_rekey = memory_vault?.storage_rekey;
-      vault.vault_format = memory_vault?.vault_format;
-      vault.mk_created_at = memory_vault?.mk_created_at;
-      vault.legacy_identity_keys = memory_vault?.legacy_identity_keys
-        ? [...memory_vault.legacy_identity_keys]
-        : vault.legacy_identity_keys;
-      vault.legacy_keks = memory_vault?.legacy_keks
-        ? [...memory_vault.legacy_keks]
-        : vault.legacy_keks;
-      vault.set_aside_storage_keks =
-        memory_vault?.set_aside_storage_keks ?? vault.set_aside_storage_keks;
+      adopt_memory_storage_fields(vault, memory_vault);
     }
 
     vault = carry_displaced_ratchet_keys(vault, memory_vault);

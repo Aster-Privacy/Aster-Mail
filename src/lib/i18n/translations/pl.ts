@@ -946,6 +946,11 @@ export const pl = {
       "Ta wiadomość została już wysłana i nie można jej wycofać.",
     email_sent_successfully: "E-mail wysłany pomyślnie",
     scheduled_email_cancelled: "Zaplanowany e-mail anulowany",
+    scheduled_cancel_draft_failed:
+      "Nie udało się zapisać wersji roboczej, więc ten e-mail nadal jest zaplanowany. Spróbuj ponownie.",
+    scheduled_discard_warning:
+      "Nie można zapisać wersji roboczej tego e-maila. Jeśli anulujesz go bez zapisywania, nie odzyskasz jego treści.",
+    scheduled_cancel_without_saving: "Anuluj bez zapisywania",
     scheduled_cancel_failed:
       "Nie anulowano tej zaplanowanej wiadomości. Spróbuj ponownie.",
     scheduled_cancel_partial:
@@ -1178,6 +1183,11 @@ export const pl = {
     draft_files_send_title: "Wysłać bez brakujących plików?",
     draft_files_options_send_title: "Wysłać bez tych opcji i plików?",
     draft_files_send_confirm: "Wyślij bez nich",
+    draft_origin_notice: "Aster Mail nie może potwierdzić, że ta wersja robocza została napisana przez Ciebie. Przed wysłaniem sprawdź odbiorców, treść i pliki.",
+    draft_origin_send_title: "Wysłać tę wersję roboczą?",
+    draft_origin_send_message: "Aster Mail nie może potwierdzić, że ta wersja robocza została napisana przez Ciebie. Wyślij ją tylko wtedy, gdy rozpoznajesz treść i każdy adres na tej liście.",
+    draft_origin_send_confirm: "Wyślij wersję roboczą",
+    draft_origin_label: "Niepotwierdzone",
     scheduled_no_expiry:
       "Zaplanowane wiadomości nie obsługują jeszcze wygasania. Wyślij teraz albo usuń wygasanie, aby zaplanować wiadomość.",
     scheduled_too_far_ahead:
@@ -14630,6 +14640,7 @@ export const pl = {
       "Dziękujemy. Twoja opinia pomaga ulepszać Aster Mail, a my czytamy każdą odpowiedź.",
   },
   calendar: {
+    change_not_saved: "Ta zmiana nie została zapisana.",
     panel_open_calendar: "Otwórz Kalendarz",
     panel_load_failed: "Nie udało się wczytać kalendarza.",
     panel_try_again: "Spróbuj ponownie",

@@ -258,7 +258,10 @@ import {
 } from "@/services/crypto/ratchet_manager";
 import { mail_item_provenance } from "@/services/calendar/invite_store";
 import { flush_bootstrap_replay } from "@/services/crypto/bootstrap_replay_sync";
-import { fetch_from_escrow } from "@/services/crypto/message_escrow";
+import {
+  fetch_from_escrow,
+  upload_to_escrow,
+} from "@/services/crypto/message_escrow";
 import {
   authenticate_sender_identity,
   clear_sender_identity_authentication_cache,
@@ -657,6 +660,125 @@ describe("sender trust for ratchet mail", () => {
     expect(plaintext).toBe("first");
     expect(get_message_sender_identity("m1")).toBe("verified");
     expect(is_trusted_ratchet_plaintext("first")).toBe(true);
+  });
+
+  async function receive_with_sender_status(status: "unverified" | "mismatch") {
+    const { receiver_vault, sender_vault, sender_store, receiver_store } =
+      await establish();
+
+    restore(sender_store);
+    const next = await send("second", sender_vault);
+
+    restore(receiver_store);
+    await confirm_sender(receiver_vault, sender_vault);
+
+    const checked = vi.mocked(authenticate_sender_identity);
+    const original = checked.getMockImplementation()!;
+
+    checked.mockImplementation(async () => status);
+    if (status === "mismatch") checked.mockImplementationOnce(original);
+    vi.mocked(upload_to_escrow).mockClear();
+
+    try {
+      expect(await receive(next, receiver_vault, "m2")).toBe("second");
+    } finally {
+      checked.mockImplementation(original);
+    }
+
+    const first_status = get_message_sender_identity("m2");
+    const reload = async () => {
+      clear_ratchet_verification_status();
+      clear_sender_identity_authentication_cache();
+      expect(await receive(next, receiver_vault, "m2")).toBe("second");
+
+      return get_message_sender_identity("m2");
+    };
+
+    const saved = () =>
+      [...h.cache.values()].find((entry) => entry.plaintext === "second");
+
+    return { first_status, reload, saved };
+  }
+
+  it("keeps an unfinished sender check on the saved copy until it succeeds", async () => {
+    const { first_status, reload, saved } =
+      await receive_with_sender_status("unverified");
+
+    expect(first_status).toBe("unverified");
+    expect(saved()?.unconfirmed).toBe(true);
+    expect(vi.mocked(upload_to_escrow).mock.calls[0][3]).toBe(false);
+
+    const published = new Map(h.directory);
+
+    h.directory.clear();
+    expect(await reload()).toBe("unverified");
+    expect(is_trusted_ratchet_plaintext("second")).toBe(false);
+
+    for (const [name, entry] of published) h.directory.set(name, entry);
+
+    expect(await reload()).toBe("verified");
+    expect(is_trusted_ratchet_plaintext("second")).toBe(true);
+    expect(await reload()).not.toBe("unverified");
+    expect(is_trusted_ratchet_plaintext("second")).toBe(true);
+  });
+
+  it("saves a mismatched sender on the saved copy and its backup", async () => {
+    const { first_status, reload, saved } =
+      await receive_with_sender_status("mismatch");
+
+    expect(first_status).toBe("mismatch");
+    expect(saved()?.unconfirmed).toBe(true);
+    expect(vi.mocked(upload_to_escrow).mock.calls[0][3]).toBe(true);
+
+    h.directory.delete("davidw");
+    expect(await reload()).toBe("unverified");
+    expect(is_trusted_ratchet_plaintext("second")).toBe(false);
+  });
+
+  it("does not mark your own message when its sender check is unfinished", async () => {
+    const vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("davidw", vault);
+    restore(new Map());
+    h.vault = vault;
+
+    const data = await encrypt_for_ratchet_recipient(
+      SENDER,
+      SENDER,
+      "davidw",
+      "note",
+      vault,
+    );
+    const envelope = build_ratchet_envelope(vault.ratchet_identity_public!, {
+      [SENDER]: data!,
+    });
+    const checked = vi.mocked(authenticate_sender_identity);
+    const original = checked.getMockImplementation()!;
+
+    restore(new Map());
+    checked.mockImplementation(async () => "unverified");
+
+    try {
+      expect(
+        await decrypt_ratchet_message(
+          SENDER,
+          SENDER,
+          parse_ratchet_envelope(envelope)!,
+          vault,
+          "s1",
+        ),
+      ).toBe("note");
+    } finally {
+      checked.mockImplementation(original);
+    }
+
+    await flush_bootstrap_replay();
+
+    expect(
+      [...h.cache.values()].find((entry) => entry.plaintext === "note")
+        ?.unconfirmed,
+    ).toBe(false);
+    expect(is_unconfirmed_sender_plaintext("note")).toBe(false);
   });
 
   it("shows a first contact as a new sender without trusting it", async () => {

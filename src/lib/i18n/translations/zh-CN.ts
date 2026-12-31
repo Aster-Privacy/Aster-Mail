@@ -830,6 +830,11 @@ export const zh_CN = {
     undo_send_too_late: "此邮件已发送，无法撤回。",
     email_sent_successfully: "邮件发送成功",
     scheduled_email_cancelled: "定时邮件已取消",
+    scheduled_cancel_draft_failed:
+      "无法保存草稿，因此这封邮件仍处于定时发送状态。请重试。",
+    scheduled_discard_warning:
+      "无法保存此邮件的草稿。如果不保存就取消，将无法找回正文。",
+    scheduled_cancel_without_saving: "不保存并取消",
     scheduled_cancel_failed: "此定时邮件未取消。请重试。",
     scheduled_cancel_partial: "部分定时邮件未取消。请重试。",
     email_snoozed: "邮件已暂停提醒",
@@ -1007,6 +1012,11 @@ export const zh_CN = {
     draft_files_send_title: "要在缺少这些文件的情况下发送吗？",
     draft_files_options_send_title: "要在没有这些选项和文件的情况下发送吗？",
     draft_files_send_confirm: "不带这些内容发送",
+    draft_origin_notice: "Aster Mail 无法确认这封草稿是由您撰写的。发送前，请检查收件人、邮件内容和文件。",
+    draft_origin_send_title: "发送这封草稿吗？",
+    draft_origin_send_message: "Aster Mail 无法确认这封草稿是由您撰写的。仅当您认得邮件内容和此处列出的每个地址时，才发送。",
+    draft_origin_send_confirm: "发送草稿",
+    draft_origin_label: "未确认",
     scheduled_no_expiry:
       "定时邮件暂时不支持设置有效期。请立即发送，或删除有效期后再定时发送。",
     scheduled_too_far_ahead:
@@ -12747,6 +12757,7 @@ export const zh_CN = {
       "谢谢。您的反馈有助于改进 Aster Mail，我们会阅读每一条回答。",
   },
   calendar: {
+    change_not_saved: "此更改未保存。",
     panel_open_calendar: "打开日历",
     panel_load_failed: "无法加载日历。",
     panel_try_again: "重试",

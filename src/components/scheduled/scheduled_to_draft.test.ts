@@ -187,7 +187,10 @@ describe("scheduled_to_draft", () => {
   });
 
   it("removes the new draft when the scheduled send cannot be canceled", async () => {
-    cancel_scheduled_email.mockResolvedValue({ error: "already sending" });
+    cancel_scheduled_email.mockResolvedValue({
+      error: "already sending",
+      code: "CONFLICT",
+    });
 
     const result = await scheduled_to_draft(make_email(), vault);
 

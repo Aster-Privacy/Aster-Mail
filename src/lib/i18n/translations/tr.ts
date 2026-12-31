@@ -928,6 +928,11 @@ export const tr = {
     undo_send_too_late: "Bu ileti zaten gönderildi ve geri alınamaz.",
     email_sent_successfully: "E-posta başarıyla gönderildi",
     scheduled_email_cancelled: "Zamanlanmış e-posta iptal edildi",
+    scheduled_cancel_draft_failed:
+      "Taslak kaydedilemediği için bu e-posta hâlâ zamanlanmış durumda. Tekrar deneyin.",
+    scheduled_discard_warning:
+      "Bu e-postanın taslağı kaydedilemiyor. Kaydetmeden iptal ederseniz metni geri alamazsınız.",
+    scheduled_cancel_without_saving: "Kaydetmeden iptal et",
     scheduled_cancel_failed:
       "Bu zamanlanmış e-posta iptal edilmedi. Yeniden deneyin.",
     scheduled_cancel_partial:
@@ -1155,6 +1160,11 @@ export const tr = {
     draft_files_options_send_title:
       "Bu seçenekler ve dosyalar olmadan gönderilsin mi?",
     draft_files_send_confirm: "Bunlar olmadan gönder",
+    draft_origin_notice: "Aster Mail bu taslağı sizin yazdığınızı doğrulayamıyor. Göndermeden önce alıcıları, iletiyi ve dosyaları kontrol edin.",
+    draft_origin_send_title: "Bu taslak gönderilsin mi?",
+    draft_origin_send_message: "Aster Mail bu taslağı sizin yazdığınızı doğrulayamıyor. Yalnızca iletiyi ve burada listelenen her adresi tanıyorsanız gönderin.",
+    draft_origin_send_confirm: "Taslağı gönder",
+    draft_origin_label: "Doğrulanmadı",
     scheduled_no_expiry:
       "Zamanlanmış e-postalar henüz süre sonu kullanamaz. Şimdi gönder ya da zamanlamak için süre sonunu kaldır.",
     scheduled_too_far_ahead:
@@ -14189,6 +14199,7 @@ export const tr = {
       "Teşekkürler. Geri bildiriminiz Aster Mail'i geliştirmemize yardımcı oluyor ve her yanıtı okuyoruz.",
   },
   calendar: {
+    change_not_saved: "Bu değişiklik kaydedilmedi.",
     panel_open_calendar: "Takvimi aç",
     panel_load_failed: "Takviminiz yüklenemedi.",
     panel_try_again: "Tekrar dene",

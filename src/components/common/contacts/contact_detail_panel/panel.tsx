@@ -19,7 +19,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type {
-  ContactFormData,
   EmailEntryType,
   PhoneEntryType,
   DateEntryType,
@@ -82,11 +81,11 @@ import {
   empty_edit_state,
   next_address_type,
   to_edit_state,
+  edit_state_to_form,
 } from "./helpers";
 import { ContactView } from "./contact_view";
 import { RelationList } from "./relation_list";
 
-import { sync_legacy_fields } from "@/components/common/hooks/contacts_state_helpers";
 import { build_contact_mail_query } from "@/utils/contact_mail_search";
 import { list_contact_groups } from "@/services/api/contacts";
 import { app_date_format, format_iso_date } from "@/utils/date_format";
@@ -122,12 +121,10 @@ import {
 } from "@/components/ui/dropdown_menu";
 import { compress_contact_avatar_file } from "@/utils/contact_avatar_image";
 import { MAX_PRONOUNS_LENGTH } from "@/utils/contact_pronouns";
-import { normalize_related_people } from "@/utils/contact_relations";
 import {
   MAX_SOCIAL_LABEL_LENGTH,
   MAX_SOCIAL_NETWORKS,
   MAX_SOCIAL_VALUE_LENGTH,
-  normalize_social_networks,
 } from "@/utils/contact_socials";
 import { format_full_datetime } from "@/utils/date_format";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
@@ -161,6 +158,8 @@ export function ContactDetailPanel({
   const [show_more, set_show_more] = useState(false);
   const [group_names, set_group_names] = useState<Record<string, string>>({});
   const file_input_ref = useRef<HTMLInputElement>(null);
+  const draft_id_ref = useRef<string | undefined>(undefined);
+  const edit_base_ref = useRef(selected_contact);
   const navigate = useNavigate();
   const contact_mail_query = build_contact_mail_query(
     selected_contact?.emails ?? [],
@@ -205,7 +204,14 @@ export function ContactDetailPanel({
     navigate("/", { state: { search_query: contact_mail_query } });
   };
 
+  const draft_id = is_creating_new ? "" : selected_contact?.id;
+
+  if (!is_editing) edit_base_ref.current = selected_contact;
+
   useEffect(() => {
+    if (is_editing && draft_id_ref.current === draft_id) return;
+    draft_id_ref.current = draft_id;
+
     if (is_creating_new) {
       set_draft(empty_edit_state());
       set_is_editing(true);
@@ -216,7 +222,13 @@ export function ContactDetailPanel({
     set_is_editing(false);
     set_show_more(false);
     set_draft(selected_contact ? to_edit_state(selected_contact) : null);
-  }, [selected_contact?.id, selected_contact?.updated_at, is_creating_new]);
+  }, [
+    selected_contact?.id,
+    selected_contact?.updated_at,
+    draft_id,
+    is_creating_new,
+    is_editing,
+  ]);
 
   const assigned_group_ids = (selected_contact?.groups ?? []).join(",");
 
@@ -247,53 +259,12 @@ export function ContactDetailPanel({
   const birthday_is_partial = is_partial_contact_date(draft.birthday);
 
   const handle_save = async () => {
-    const date_entries = draft.date_entries.filter((d) => d.value.trim());
-    const related_people = normalize_related_people(draft.related_people) ?? [];
-    const social_networks =
-      normalize_social_networks(draft.social_networks) ?? [];
-    const websites = draft.websites.filter((w) => w.value.trim());
-    const instant_messengers = draft.instant_messengers.filter((m) =>
-      m.value.trim(),
+    const base = edit_state_to_form(
+      draft,
+      selected_contact,
+      is_creating_new ?? false,
     );
-
-    const base: ContactFormData = sync_legacy_fields(
-      {
-        first_name: draft.first_name.trim(),
-        last_name: draft.last_name.trim(),
-        emails: [],
-        birthday: draft.birthday.trim() || undefined,
-        notes: draft.notes.trim() || undefined,
-        profile_color: draft.profile_color,
-        avatar_url: draft.avatar_url,
-        is_favorite: selected_contact?.is_favorite ?? false,
-        company: draft.company.trim() || undefined,
-        job_title: draft.role.trim() || undefined,
-        social_links: selected_contact?.social_links,
-        relationship: selected_contact?.relationship,
-        groups: selected_contact?.groups,
-        middle_name: draft.middle_name.trim() || undefined,
-        title: draft.title.trim() || undefined,
-        name_suffix: draft.name_suffix.trim() || undefined,
-        phonetic_first_name: draft.phonetic_first_name.trim() || undefined,
-        phonetic_middle_name: draft.phonetic_middle_name.trim() || undefined,
-        phonetic_last_name: draft.phonetic_last_name.trim() || undefined,
-        nickname: draft.nickname.trim() || undefined,
-        role: draft.role.trim() || undefined,
-        department: draft.department.trim() || undefined,
-        comment: draft.comment.trim() || undefined,
-        pronouns: draft.pronouns,
-        email_entries: draft.email_entries,
-        phone_entries: draft.phone_entries,
-        address_entries: draft.address_entries,
-        date_entries,
-        related_people,
-        social_networks,
-        websites,
-        instant_messengers,
-        extra_fields: selected_contact?.extra_fields,
-      },
-      is_creating_new ? undefined : selected_contact,
-    );
+    const original = edit_base_ref.current ?? selected_contact;
 
     if (
       has_invalid_contact_email(
@@ -324,8 +295,8 @@ export function ContactDetailPanel({
       return;
     }
 
-    if (!on_inline_save || !selected_contact) return;
-    const saved = await on_inline_save(selected_contact, base);
+    if (!on_inline_save || !original) return;
+    const saved = await on_inline_save(original, base);
 
     if (saved === false) return;
     set_is_editing(false);

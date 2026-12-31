@@ -953,6 +953,11 @@ export const fr = {
       "Ce message a déjà été envoyé et ne peut pas être rappelé.",
     email_sent_successfully: "E-mail envoyé avec succès",
     scheduled_email_cancelled: "E-mail programmé annulé",
+    scheduled_cancel_draft_failed:
+      "Impossible d’enregistrer un brouillon. Cet e-mail reste programmé. Réessayez.",
+    scheduled_discard_warning:
+      "Impossible d’enregistrer un brouillon de cet e-mail. Si vous l’annulez sans l’enregistrer, vous ne pourrez pas récupérer son texte.",
+    scheduled_cancel_without_saving: "Annuler sans enregistrer",
     scheduled_cancel_failed:
       "Cet e-mail programmé n'a pas été annulé. Réessayez.",
     scheduled_cancel_partial:
@@ -1188,6 +1193,11 @@ export const fr = {
     draft_files_options_send_title:
       "Envoyer sans ces options et ces fichiers ?",
     draft_files_send_confirm: "Envoyer sans ces éléments",
+    draft_origin_notice: "Aster Mail ne peut pas confirmer que vous avez écrit ce brouillon. Avant de l'envoyer, vérifiez les destinataires, le message et les fichiers.",
+    draft_origin_send_title: "Envoyer ce brouillon ?",
+    draft_origin_send_message: "Aster Mail ne peut pas confirmer que vous avez écrit ce brouillon. Envoyez-le uniquement si vous reconnaissez le message et toutes les adresses indiquées ici.",
+    draft_origin_send_confirm: "Envoyer le brouillon",
+    draft_origin_label: "Non confirmé",
     scheduled_no_expiry:
       "Les messages programmés ne prennent pas encore en charge l’expiration. Envoyez-le maintenant ou retirez l’expiration pour le programmer.",
     scheduled_too_far_ahead:
@@ -14578,6 +14588,7 @@ export const fr = {
       "Merci. Vos retours nous aident à améliorer Aster Mail, et nous lisons chaque réponse.",
   },
   calendar: {
+    change_not_saved: "Cette modification n’a pas été enregistrée.",
     panel_open_calendar: "Ouvrir Calendrier",
     panel_load_failed: "Impossible de charger votre agenda.",
     panel_try_again: "Réessayer",

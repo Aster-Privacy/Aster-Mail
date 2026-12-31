@@ -842,6 +842,11 @@ export const de = {
       "Diese Nachricht wurde bereits gesendet und kann nicht zurückgerufen werden.",
     email_sent_successfully: "E-Mail erfolgreich gesendet",
     scheduled_email_cancelled: "Geplante E-Mail abgebrochen",
+    scheduled_cancel_draft_failed:
+      "Der Entwurf konnte nicht gespeichert werden. Die E-Mail ist weiterhin geplant. Versuche es noch einmal.",
+    scheduled_discard_warning:
+      "Für diese E-Mail kann kein Entwurf gespeichert werden. Wenn du sie ohne Speichern abbrichst, kannst du den Text nicht wiederherstellen.",
+    scheduled_cancel_without_saving: "Ohne Speichern abbrechen",
     scheduled_cancel_failed:
       "Diese geplante E-Mail wurde nicht abgebrochen. Versuchen Sie es erneut.",
     scheduled_cancel_partial:
@@ -1063,6 +1068,11 @@ export const de = {
     draft_files_send_title: "Ohne die fehlenden Dateien senden?",
     draft_files_options_send_title: "Ohne diese Optionen und Dateien senden?",
     draft_files_send_confirm: "Ohne sie senden",
+    draft_origin_notice: "Aster Mail kann nicht bestätigen, dass Sie diesen Entwurf geschrieben haben. Prüfen Sie vor dem Senden die Empfänger, die Nachricht und alle Dateien.",
+    draft_origin_send_title: "Diesen Entwurf senden?",
+    draft_origin_send_message: "Aster Mail kann nicht bestätigen, dass Sie diesen Entwurf geschrieben haben. Senden Sie ihn nur, wenn Sie die Nachricht und jede hier aufgeführte Adresse kennen.",
+    draft_origin_send_confirm: "Entwurf senden",
+    draft_origin_label: "Nicht bestätigt",
     scheduled_no_expiry:
       "Geplante E-Mails können noch kein Ablaufdatum haben. Senden Sie jetzt oder entfernen Sie das Ablaufdatum, um sie zu planen.",
     scheduled_too_far_ahead:
@@ -14620,6 +14630,7 @@ export const de = {
       "Vielen Dank. Ihr Feedback hilft, Aster Mail zu verbessern, und wir lesen jede Antwort.",
   },
   calendar: {
+    change_not_saved: "Diese Änderung wurde nicht gespeichert.",
     panel_open_calendar: "Kalender öffnen",
     panel_load_failed: "Dein Kalender konnte nicht geladen werden.",
     panel_try_again: "Erneut versuchen",

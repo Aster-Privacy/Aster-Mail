@@ -124,7 +124,7 @@ export function build_core_context_menu_actions(
           action_type: "trash",
           email_ids: [email.id],
         });
-      } else {
+      } else if (cancelled === false) {
         show_toast(t("common.failed_to_delete_emails"), "error");
       }
 

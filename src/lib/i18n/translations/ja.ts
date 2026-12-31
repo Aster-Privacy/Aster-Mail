@@ -980,6 +980,11 @@ export const ja = {
     undo_send_too_late: "このメッセージは送信済みのため、取り消せません。",
     email_sent_successfully: "メールの送信に成功しました",
     scheduled_email_cancelled: "予約メールをキャンセルしました",
+    scheduled_cancel_draft_failed:
+      "下書きを保存できなかったため、このメールは予約されたままです。もう一度お試しください。",
+    scheduled_discard_warning:
+      "このメールの下書きは保存できません。保存せずに取り消すと、本文は元に戻せません。",
+    scheduled_cancel_without_saving: "保存せずに取り消す",
     scheduled_cancel_failed:
       "この予約メールはキャンセルされませんでした。もう一度お試しください。",
     scheduled_cancel_partial:
@@ -1204,6 +1209,11 @@ export const ja = {
     draft_files_options_send_title:
       "これらのオプションとファイルなしで送信しますか？",
     draft_files_send_confirm: "含めずに送信",
+    draft_origin_notice: "この下書きをあなたが作成したことを Aster Mail は確認できません。送信する前に、宛先、本文、ファイルを確認してください。",
+    draft_origin_send_title: "この下書きを送信しますか？",
+    draft_origin_send_message: "この下書きをあなたが作成したことを Aster Mail は確認できません。本文とここに表示されているすべてのアドレスに心当たりがある場合にのみ送信してください。",
+    draft_origin_send_confirm: "下書きを送信",
+    draft_origin_label: "未確認",
     scheduled_no_expiry:
       "予約送信のメールはまだ有効期限を設定できません。すぐに送信するか、有効期限を削除して予約してください。",
     scheduled_too_far_ahead:
@@ -14133,6 +14143,7 @@ export const ja = {
       "ありがとうございます。いただいたフィードバックは Aster Mail の改善に役立てています。すべての回答に目を通しています。",
   },
   calendar: {
+    change_not_saved: "この変更は保存されませんでした。",
     panel_open_calendar: "カレンダーを開く",
     panel_load_failed: "カレンダーを読み込めませんでした。",
     panel_try_again: "再試行",

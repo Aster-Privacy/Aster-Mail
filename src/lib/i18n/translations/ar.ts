@@ -912,6 +912,11 @@ export const ar = {
     undo_send_too_late: "تم إرسال هذه الرسالة بالفعل ولا يمكن استرجاعها.",
     email_sent_successfully: "تم إرسال البريد بنجاح",
     scheduled_email_cancelled: "تم إلغاء البريد المجدول",
+    scheduled_cancel_draft_failed:
+      "تعذّر حفظ مسودة، لذا لا تزال هذه الرسالة مجدولة. حاول مرة أخرى.",
+    scheduled_discard_warning:
+      "تعذّر حفظ مسودة لهذه الرسالة. إذا ألغيتها دون حفظ، فلن تتمكن من استعادة نصها.",
+    scheduled_cancel_without_saving: "إلغاء دون حفظ",
     scheduled_cancel_failed:
       "لم يتم إلغاء هذه الرسالة المجدولة. حاول مرة أخرى.",
     scheduled_cancel_partial:
@@ -1127,6 +1132,11 @@ export const ar = {
     draft_files_options_send_title:
       "هل تريد الإرسال بدون هذه الخيارات والملفات؟",
     draft_files_send_confirm: "إرسال بدونها",
+    draft_origin_notice: "لا يستطيع Aster Mail تأكيد أنك كتبت هذه المسودة. قبل إرسالها، تحقّق من المستلمين والرسالة وأي ملفات.",
+    draft_origin_send_title: "هل تريد إرسال هذه المسودة؟",
+    draft_origin_send_message: "لا يستطيع Aster Mail تأكيد أنك كتبت هذه المسودة. لا ترسلها إلا إذا تعرّفت على الرسالة وعلى كل عنوان مدرج هنا.",
+    draft_origin_send_confirm: "إرسال المسودة",
+    draft_origin_label: "غير مؤكدة",
     scheduled_no_expiry:
       "لا تدعم الرسائل المجدولة انتهاء الصلاحية بعد. أرسل الآن أو أزل انتهاء الصلاحية لجدولة الرسالة.",
     scheduled_too_far_ahead:
@@ -13947,6 +13957,7 @@ export const ar = {
       "شكرًا لك. تساعد ملاحظاتك في تحسين Aster Mail، ونحن نقرأ كل إجابة.",
   },
   calendar: {
+    change_not_saved: "لم يُحفظ هذا التغيير.",
     panel_open_calendar: "فتح التقويم",
     panel_load_failed: "تعذّر تحميل التقويم.",
     panel_try_again: "حاول مرة أخرى",

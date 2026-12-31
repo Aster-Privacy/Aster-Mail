@@ -925,6 +925,11 @@ export const hi = {
     undo_send_too_late: "यह संदेश पहले ही भेजा जा चुका है और वापस नहीं लिया जा सकता।",
     email_sent_successfully: "ईमेल सफलतापूर्वक भेज दिया गया",
     scheduled_email_cancelled: "शेड्यूल किया गया ईमेल रद्द हो गया",
+    scheduled_cancel_draft_failed:
+      "ड्राफ़्ट सेव नहीं हो सका, इसलिए यह ईमेल अब भी शेड्यूल है। फिर से कोशिश करें।",
+    scheduled_discard_warning:
+      "इस ईमेल का ड्राफ़्ट सेव नहीं हो सकता। अगर आप इसे सेव किए बिना रद्द करते हैं, तो इसका टेक्स्ट वापस नहीं मिलेगा।",
+    scheduled_cancel_without_saving: "सेव किए बिना रद्द करें",
     scheduled_cancel_failed: "यह शेड्यूल किया गया ईमेल रद्द नहीं हुआ। फिर से कोशिश करें।",
     scheduled_cancel_partial: "कुछ शेड्यूल किए गए ईमेल रद्द नहीं हुए। फिर से कोशिश करें।",
     email_snoozed: "ईमेल स्नूज़ हो गया",
@@ -1162,6 +1167,11 @@ export const hi = {
     draft_files_send_title: "गायब फ़ाइलों के बिना भेजें?",
     draft_files_options_send_title: "इन विकल्पों और फ़ाइलों के बिना भेजें?",
     draft_files_send_confirm: "इनके बिना भेजें",
+    draft_origin_notice: "Aster Mail यह पुष्टि नहीं कर सकता कि यह ड्राफ़्ट आपने लिखा है। भेजने से पहले प्राप्तकर्ता, संदेश और फ़ाइलें जाँच लें।",
+    draft_origin_send_title: "क्या यह ड्राफ़्ट भेजें?",
+    draft_origin_send_message: "Aster Mail यह पुष्टि नहीं कर सकता कि यह ड्राफ़्ट आपने लिखा है। इसे तभी भेजें जब आप संदेश और यहाँ दिए गए हर पते को पहचानते हों।",
+    draft_origin_send_confirm: "ड्राफ़्ट भेजें",
+    draft_origin_label: "पुष्टि नहीं हुई",
     scheduled_no_expiry:
       "शेड्यूल किए गए ईमेल में अभी समाप्ति नहीं लगाई जा सकती। अभी भेजें, या शेड्यूल करने के लिए समाप्ति हटा दें।",
     scheduled_too_far_ahead:
@@ -13655,6 +13665,7 @@ export const hi = {
       "धन्यवाद। आपकी प्रतिक्रिया से Aster Mail बेहतर होता है, और हम हर जवाब पढ़ते हैं।",
   },
   calendar: {
+    change_not_saved: "यह बदलाव सहेजा नहीं गया।",
     panel_open_calendar: "कैलेंडर खोलें",
     panel_load_failed: "आपका कैलेंडर लोड नहीं हुआ।",
     panel_try_again: "फिर से कोशिश करें",

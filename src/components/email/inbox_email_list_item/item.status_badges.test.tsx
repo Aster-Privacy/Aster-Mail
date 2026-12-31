@@ -192,3 +192,16 @@ describe("InboxEmailListItem status badges", () => {
     expect(has_badge("mail.sent_label")).toBe(true);
   });
 });
+
+describe("InboxEmailListItem draft badges", () => {
+  it.each([
+    [{ legacy_unverified: true }, true],
+    [{ other_field: 1 }, false],
+  ])("marks a draft with %j as not confirmed: %s", (unknown_fields, shown) => {
+    const draft = make_email({ item_type: "draft" });
+
+    render("drafts", { ...draft, unknown_fields } as InboxEmail);
+
+    expect(has_badge("common.draft_origin_label")).toBe(shown);
+  });
+});

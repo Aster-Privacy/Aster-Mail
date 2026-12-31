@@ -206,6 +206,7 @@ export interface EncryptedVault {
   pending_rekey_fingerprint?: string;
   server_known_kek_ids?: string[];
   server_known_swept_ids?: string[];
+  unswept_server_known_keks?: string[];
   pending_retire_kek_ids?: string[];
   retired_storage_kek_ids?: string[];
   set_aside_storage_keks?: LegacyDerivedKek[];

@@ -759,6 +759,14 @@ async function attempt_ratchet_decrypt(
           : continuity !== "known" ||
             decrypted.weak_bootstrap ||
             first_contact);
+      const status_unconfirmed =
+        !lane_plaintext &&
+        sender_status !== "verified" &&
+        !is_own_session_sender(our_email, sender_email, identity_key, vault);
+      const saved_unconfirmed = unconfirmed_sender || status_unconfirmed;
+      const backup_unconfirmed =
+        unconfirmed_sender ||
+        (status_unconfirmed && sender_status === "mismatch");
       const opening_gap = from_escrow
         ? undefined
         : !uncommitted &&
@@ -788,7 +796,7 @@ async function attempt_ratchet_decrypt(
       if (proven && pq_stripped.has(data!))
         await note_persistent_downgrade(sender_email);
 
-      if (unconfirmed_sender) {
+      if (saved_unconfirmed) {
         mark_unconfirmed_sender_plaintext(
           plaintext,
           dedupe_key ?? message_id ?? "",
@@ -844,7 +852,7 @@ async function attempt_ratchet_decrypt(
           decrypted.lane
             ? await bind_position(binding, decrypted.lane_sender, data)
             : bound,
-          unconfirmed_sender,
+          saved_unconfirmed,
           bound_identity_key ?? undefined,
           opening,
         );
@@ -853,13 +861,13 @@ async function attempt_ratchet_decrypt(
             dedupe_key,
             plaintext,
             binding,
-            unconfirmed_sender,
+            backup_unconfirmed,
             downgraded,
             {
               account_unbound: decrypted.account_unbound,
               account_bound: escrow_account_bound(
                 decrypted.session_bound,
-                unconfirmed_sender,
+                backup_unconfirmed,
                 downgraded,
               ),
               sent_at: opened_at,

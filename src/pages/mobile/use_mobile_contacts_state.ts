@@ -24,6 +24,8 @@ import type { ContactEntryPatch, CreateTab } from "./mobile_contact_form_view";
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
 
+import { contact_to_form } from "./mobile_contact_to_form";
+
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { contact_date_from_parts } from "@/utils/date_utils";
 import {
@@ -54,12 +56,8 @@ import {
 import {
   contact_to_form_data,
   sync_legacy_fields,
+  saved_contact,
 } from "@/components/common/hooks/contacts_state_helpers";
-import {
-  to_address_entries,
-  to_email_entries,
-  to_phone_entries,
-} from "@/components/common/contacts/contact_detail_panel/helpers";
 import { ignore_error } from "@/lib/ignore_error";
 import { is_contact_trashed } from "@/lib/contact_trash";
 import { contact_index_letter } from "@/lib/contact_index_letter";
@@ -89,38 +87,6 @@ function new_contact_form(): ContactFormData {
     email_entries: [{ value: "", type: "home" }],
     phone_entries: [],
     address_entries: [],
-  };
-}
-
-function contact_to_form(contact: DecryptedContact): ContactFormData {
-  const base = contact_to_form_data(contact);
-  const email_entries = to_email_entries(contact);
-
-  return {
-    ...base,
-    email_entries:
-      email_entries.length > 0 ? email_entries : [{ value: "", type: "home" }],
-    phone_entries: to_phone_entries(contact),
-    address_entries: to_address_entries(contact),
-    emails: base.emails.length > 0 ? [...base.emails] : [""],
-    phone: base.phone ?? "",
-    company: base.company ?? "",
-    job_title: base.job_title ?? "",
-    birthday: base.birthday ?? "",
-    notes: base.notes ?? "",
-    address: base.address ?? {
-      street: "",
-      city: "",
-      state: "",
-      postal_code: "",
-      country: "",
-    },
-    social_links: base.social_links ?? {
-      website: "",
-      linkedin: "",
-      twitter: "",
-      github: "",
-    },
   };
 }
 
@@ -483,6 +449,7 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
         const response = await update_contact_encrypted(
           contact.id,
           updated_form,
+          contact,
         );
 
         if (response.error) {
@@ -492,12 +459,17 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
         }
         set_contacts((prev) =>
           prev.map((c) =>
-            c.id === contact.id ? { ...c, is_favorite: !c.is_favorite } : c,
+            c.id === contact.id
+              ? saved_contact({ ...c, is_favorite: !c.is_favorite }, response)
+              : c,
           ),
         );
         set_selected_contact((prev) =>
           prev && prev.id === contact.id
-            ? { ...prev, is_favorite: !prev.is_favorite }
+            ? saved_contact(
+                { ...prev, is_favorite: !prev.is_favorite },
+                response,
+              )
             : prev,
         );
       } catch (caught) {
@@ -514,10 +486,14 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
   const handle_delete_contact = useCallback(
     async (contact: DecryptedContact) => {
       try {
-        const response = await update_contact_encrypted(contact.id, {
-          ...contact_to_form_data(contact),
-          deleted_at: new Date().toISOString(),
-        });
+        const response = await update_contact_encrypted(
+          contact.id,
+          {
+            ...contact_to_form_data(contact),
+            deleted_at: new Date().toISOString(),
+          },
+          contact,
+        );
 
         if (response.error) {
           show_toast(t("common.failed_to_move_to_trash"), "error");
@@ -618,10 +594,14 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
       if (!contact) continue;
 
       try {
-        const response = await update_contact_encrypted(id, {
-          ...contact_to_form_data(contact),
-          deleted_at,
-        });
+        const response = await update_contact_encrypted(
+          id,
+          {
+            ...contact_to_form_data(contact),
+            deleted_at,
+          },
+          contact,
+        );
 
         if (!response.error) {
           deleted_ids.add(id);
@@ -670,6 +650,7 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
     const all_favorited = selected.every((c) => c.is_favorite);
 
     const updated_ids = new Set<string>();
+    const saved = new Map<string, DecryptedContact>();
 
     for (const contact of selected) {
       const updated_form = contact_to_form(contact);
@@ -679,20 +660,24 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
         const response = await update_contact_encrypted(
           contact.id,
           updated_form,
+          contact,
         );
 
         if (!response.error) {
           updated_ids.add(contact.id);
+          saved.set(
+            contact.id,
+            saved_contact(
+              { ...contact, is_favorite: !all_favorited },
+              response,
+            ),
+          );
         }
       } catch {
         continue;
       }
     }
-    set_contacts((prev) =>
-      prev.map((c) =>
-        updated_ids.has(c.id) ? { ...c, is_favorite: !all_favorited } : c,
-      ),
-    );
+    set_contacts((prev) => prev.map((c) => saved.get(c.id) ?? c));
     exit_select_mode();
     if (updated_ids.size < selected.length) {
       show_toast(t("common.failed_to_update_favorites"), "error");
@@ -887,24 +872,27 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
         set_contacts((prev) =>
           prev.map((c) =>
             c.id === editing_contact.id
-              ? {
-                  ...c,
-                  ...saved_form,
-                  first_name: saved_form.first_name,
-                  last_name: saved_form.last_name,
-                  emails: saved_form.emails,
-                  phone: saved_form.phone || undefined,
-                  company: saved_form.company || undefined,
-                  job_title: saved_form.job_title || undefined,
-                  birthday: saved_form.birthday || undefined,
-                  notes: saved_form.notes || undefined,
-                  address: saved_form.address,
-                  social_links: saved_form.social_links,
-                  email_entries: saved_form.email_entries,
-                  phone_entries: saved_form.phone_entries,
-                  address_entries: saved_form.address_entries,
-                  is_favorite: saved_form.is_favorite ?? c.is_favorite,
-                }
+              ? saved_contact(
+                  {
+                    ...c,
+                    ...saved_form,
+                    first_name: saved_form.first_name,
+                    last_name: saved_form.last_name,
+                    emails: saved_form.emails,
+                    phone: saved_form.phone || undefined,
+                    company: saved_form.company || undefined,
+                    job_title: saved_form.job_title || undefined,
+                    birthday: saved_form.birthday || undefined,
+                    notes: saved_form.notes || undefined,
+                    address: saved_form.address,
+                    social_links: saved_form.social_links,
+                    email_entries: saved_form.email_entries,
+                    phone_entries: saved_form.phone_entries,
+                    address_entries: saved_form.address_entries,
+                    is_favorite: saved_form.is_favorite ?? c.is_favorite,
+                  },
+                  result,
+                )
               : c,
           ),
         );

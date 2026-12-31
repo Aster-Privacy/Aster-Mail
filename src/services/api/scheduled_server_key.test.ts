@@ -23,12 +23,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const post = vi.fn();
 const get = vi.fn();
 const del = vi.fn();
+const patch = vi.fn();
 
 vi.mock("./client", () => ({
   api_client: {
     post: (...args: unknown[]) => post(...args),
     get: (...args: unknown[]) => get(...args),
-    patch: vi.fn(),
+    patch: (...args: unknown[]) => patch(...args),
     delete: (...args: unknown[]) => del(...args),
   },
 }));
@@ -179,6 +180,8 @@ async function forged_tag(identity_key: string, value: object) {
 
 beforeEach(() => {
   del.mockReset();
+  patch.mockReset();
+  patch.mockResolvedValue({ data: { id: "s9", status: "cancelled" } });
   post.mockReset();
   post.mockResolvedValue({
     data: { id: "s1", scheduled_at: SOON, success: true },
@@ -238,7 +241,10 @@ describe("scheduled mail opened with the delivery key the server holds", () => {
 
     const response = await cancel_scheduled_email("s9");
 
-    expect(del).toHaveBeenCalledWith("/mail/v1/scheduled/s9");
+    expect(del).not.toHaveBeenCalled();
+    expect(patch).toHaveBeenCalledWith("/mail/v1/scheduled/s9", {
+      cancel: true,
+    });
     expect(response.error).toBeUndefined();
   });
 

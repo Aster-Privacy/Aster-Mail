@@ -275,7 +275,43 @@ describe("a saved copy under the identity key", () => {
     identity.previous = [{ ratchet_identity_key: older.jwk }];
     await serve_identity_row(older.scalar, "hello");
 
-    expect((await fetch_from_escrow(DEDUPE, BINDING))?.plaintext).toBe("hello");
+    const opened = await fetch_from_escrow(DEDUPE, BINDING);
+
+    expect(opened?.plaintext).toBe("hello");
+    expect(opened?.verified).toBe(false);
+    expect(cached_flags.get(DEDUPE)).toBe(true);
+  });
+
+  it("is not a verified upgrade under a previous identity key", async () => {
+    const older = await new_identity();
+
+    identity.previous = [{ ratchet_identity_key: older.jwk }];
+    await serve_identity_row(older.scalar, "hello");
+
+    expect(await fetch_verified_from_escrow(DEDUPE, BINDING)).toBeNull();
+    expect(cached.has(DEDUPE)).toBe(false);
+  });
+
+  it("is synced as unverified under a previous identity key", async () => {
+    const older = await new_identity();
+
+    identity.previous = [{ ratchet_identity_key: older.jwk }];
+    await serve_identity_row(older.scalar, "hello");
+    await sync_escrow_to_cache();
+
+    expect(cached_flags.get(DEDUPE)).toBe(true);
+  });
+
+  it("is not synced over a bound copy of the same message", async () => {
+    await serve_identity_row(current.scalar, "planted");
+    served.set(`v3:${DEDUPE}`, {
+      message_id: `v3:${DEDUPE}`,
+      encrypted_plaintext: "AAAA",
+      plaintext_nonce: "AAAAAAAAAAAAAAAA",
+    });
+    await sync_escrow_to_cache();
+
+    expect(cached.has(DEDUPE)).toBe(false);
   });
 
   it("is not used for another sender", async () => {
@@ -343,7 +379,7 @@ describe("the shared key vector", () => {
       identity.current = JSON.stringify({ d: vector[field] });
       identity.previous = [];
 
-      const [key] = await identity_escrow_keys();
+      const [{ key }] = await identity_escrow_keys();
       const opened = await crypto.subtle.decrypt(
         {
           name: "AES-GCM",
