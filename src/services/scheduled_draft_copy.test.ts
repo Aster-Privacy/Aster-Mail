@@ -37,9 +37,14 @@ vi.mock("@/services/api/client", async (import_original) => ({
   },
 }));
 
-vi.mock("@/services/api/scheduled", async (import_original) => ({
-  ...(await import_original<typeof import("@/services/api/scheduled")>()),
+vi.mock("@/services/api/scheduled", () => ({
   get_scheduled_email: (...args: unknown[]) => get_scheduled_email(...args),
+  cancel_scheduled_email: async (email_id: string) =>
+    (
+      await vi.importActual<typeof import("@/services/api/scheduled")>(
+        "@/services/api/scheduled",
+      )
+    ).cancel_scheduled_email(email_id),
 }));
 
 vi.mock("@/services/api/multi_drafts", () => ({
