@@ -40,6 +40,7 @@ import {
   settle_own_bundle,
   type BundleVerification,
 } from "./ratchet_own_bundle";
+import { send_would_refuse_pin } from "./ratchet_send_pin_check";
 import {
   is_signed_ratchet_keys_required,
   is_strict_recipient_bundle_enforced,
@@ -1030,7 +1031,11 @@ async function encrypt_for_ratchet_recipient_unlocked(
 }
 
 export type PostQuantumRecipientStatus =
-  "supported" | "unsupported" | "unverified" | "downgraded" | "untrusted";
+  | "supported"
+  | "unsupported"
+  | "unverified"
+  | "downgraded"
+  | "untrusted";
 
 async function session_post_quantum_status(
   bootstrap: BootstrapData,
@@ -1140,6 +1145,16 @@ export async function recipient_post_quantum_status(
   }
 
   const covers_pq = signature_covers_pq_identity(verification);
+
+  if (
+    peer !== sender_email.toLowerCase() &&
+    !is_bundle_verification_rejected(verification) &&
+    (await send_would_refuse_pin(peer, resolved, verification, covers_pq))
+  ) {
+    if (flag_untrusted) await flag_recipient_untrusted(peer);
+
+    return "untrusted";
+  }
 
   if (
     !is_bundle_verification_rejected(verification) &&
