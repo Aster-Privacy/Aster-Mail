@@ -47,6 +47,7 @@ import { invite_attachment_hints } from "@/services/calendar/invite_detect";
 import { SendFailureBanner } from "@/components/email/banners/send_failure_banner";
 import { use_email_extraction } from "@/components/email/hooks/use_email_extraction";
 import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
+import { copied_code_message_from_reader } from "@/services/copied_code_read";
 
 export interface ViewerThreadContentProps {
   email: DecryptedEmail;
@@ -238,6 +239,13 @@ export function ViewerThreadContent({
         is_spam={
           !!thread_messages.find((message) => message.id === email.id)?.is_spam
         }
+        read_target={copied_code_message_from_reader({
+          id: email.id,
+          is_read: email.is_read,
+          thread_token: email.thread_token,
+          thread_messages,
+          pending_count: pending_thread_count,
+        })}
         sender_email={email.sender_email}
         sender_name={email.sender}
       />

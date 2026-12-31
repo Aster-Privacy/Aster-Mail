@@ -38,9 +38,12 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let container: HTMLDivElement;
 let root: Root;
 const open_row = vi.fn();
+const on_copied = vi.fn();
 
 beforeEach(() => {
-  copy.mockClear();
+  copy.mockReset();
+  copy.mockResolvedValue(true);
+  on_copied.mockClear();
   open_row.mockClear();
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -48,7 +51,7 @@ beforeEach(() => {
   act(() =>
     root.render(
       <div onClick={open_row} onKeyDown={open_row}>
-        <RowCodeCopyButton code="008621" />
+        <RowCodeCopyButton code="008621" on_copied={on_copied} />
         <EmailTag icon="info" label="badge" variant="custom" />
       </div>,
     ),
@@ -87,4 +90,20 @@ describe("copy code chip in a mail row", () => {
     expect(copy.mock.calls[0][0]).toBe("008621");
     expect(open_row).not.toHaveBeenCalled();
   });
+
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])(
+    "when the copy result is %s, reports it %i times",
+    async (copied, times) => {
+      copy.mockResolvedValue(copied);
+
+      await act(async () => {
+        container.querySelector("button")!.click();
+      });
+
+      expect(on_copied).toHaveBeenCalledTimes(times);
+    },
+  );
 });

@@ -35,6 +35,7 @@ import {
 } from "@/services/offline_email_cache";
 import { request_cache } from "@/services/api/request_cache";
 import { clear_thread_decrypt_cache } from "@/services/thread_decrypt_cache";
+import { is_message_only_read } from "@/services/read_intent";
 import { ignore_error } from "@/lib/ignore_error";
 
 interface ViewCacheEntry {
@@ -198,7 +199,16 @@ export function patch_all_view_caches(
       if (cached.state.emails[index].id !== detail.id) continue;
 
       const emails = cached.state.emails.map((e, i) =>
-        i === index ? { ...e, ...patch } : e,
+        i === index
+          ? {
+              ...e,
+              ...patch,
+              is_read:
+                patch.is_read === true && is_message_only_read(e.id)
+                  ? e.is_read
+                  : (patch.is_read ?? e.is_read),
+            }
+          : e,
       );
 
       view_cache.set(view, {
