@@ -205,6 +205,17 @@ describe("endorsed sender key rotation", () => {
     );
   });
 
+  it("keeps an earlier warning until you dismiss it", async () => {
+    await seed_history([OLD_KEY]);
+    publish(NEW_KEY, [OLD_KEY]);
+    record_peer_identity_event(SENDER, "rotated");
+
+    expect(await accept_endorsed_sender_rotation(SENDER, NEW_KEY, true)).toBe(
+      true,
+    );
+    expect(get_peer_identity_event(SENDER)?.event).toBe("rotated");
+  });
+
   it("accepts a rotation endorsed by the pinned key and reports the change", async () => {
     await seed_pin(OLD_KEY);
     publish(NEW_KEY, [STRANGER_KEY, OLD_KEY]);

@@ -34,7 +34,6 @@ import {
   type SenderKeyStanding,
 } from "./sender_key_retirement";
 import {
-  dismiss_peer_identity_event,
   get_message_sender_identity,
   record_message_sender_identity,
   record_peer_identity_event,
@@ -481,8 +480,6 @@ export async function accept_endorsed_sender_rotation(
 
     if (accepted === "rotated") {
       record_peer_identity_event(peer.address, "rotated");
-    } else if (accepted && persist) {
-      dismiss_peer_identity_event(peer.address);
     }
 
     return accepted !== null;
