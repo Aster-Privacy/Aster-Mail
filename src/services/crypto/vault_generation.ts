@@ -624,7 +624,9 @@ export function recovered_vault_generation(
 }
 
 function retire_replaced_lineage(user_id: string, facts: VaultFacts): void {
-  const replaced = union(read_retired(user_id), read_lineage(user_id));
+  const replaced = union(read_retired(user_id), read_lineage(user_id)).filter(
+    (id) => !facts.fingerprints.includes(id),
+  );
 
   write_store({
     [retired_key(user_id)]: JSON.stringify(replaced),

@@ -226,6 +226,29 @@ describe("account reset with a lower generation", () => {
     expect(is_rolled_back_vault(USER_ID, at(9, "identity-a"))).toBe(true);
   });
 
+  it("keeps the reset vault open when two tabs both confirm it", () => {
+    pin_vault_generation(USER_ID, at(7));
+    const before = { ...localStorage };
+
+    accept_recovered_vault(USER_ID, reset(), 9);
+    expect(apply_pending_recovery(USER_ID)).toBe(true);
+    const after_first_tab = { ...localStorage };
+
+    forget_vault_ownership();
+    localStorage.clear();
+    Object.entries(before).forEach(([k, v]) => localStorage.setItem(k, v));
+    accept_recovered_vault(USER_ID, reset(), 9);
+
+    Object.entries(after_first_tab).forEach(([k, v]) =>
+      localStorage.setItem(k, v),
+    );
+    apply_pending_recovery(USER_ID);
+    forget_vault_ownership();
+
+    expect(is_rolled_back_vault(USER_ID, reset())).toBe(false);
+    expect(is_rolled_back_vault(USER_ID, at(9, "identity-a"))).toBe(true);
+  });
+
   it("opens the reset vault at sign-in after an earlier empty report", () => {
     accept_recovered_vault(USER_ID, at(7), 0);
     pin_vault_generation(USER_ID, at(7));
