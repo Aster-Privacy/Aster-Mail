@@ -112,6 +112,7 @@ import { contact_index_letter } from "@/lib/contact_index_letter";
 import {
   contact_to_form_data,
   reconcile_entry_fields,
+  saved_contact,
 } from "@/components/common/hooks/contacts_state_helpers";
 
 const RELOAD_INTERVAL_MS = 30000;
@@ -647,12 +648,15 @@ export function QuickContactsPanel({
 
             return;
           }
-          saved = {
-            ...editor_contact,
-            ...data,
-            is_favorite: data.is_favorite ?? editor_contact.is_favorite,
-            updated_at: saved_at,
-          };
+          saved = saved_contact(
+            {
+              ...editor_contact,
+              ...data,
+              is_favorite: data.is_favorite ?? editor_contact.is_favorite,
+              updated_at: saved_at,
+            },
+            response,
+          );
         } else {
           const response = await create_contact_encrypted(data);
 

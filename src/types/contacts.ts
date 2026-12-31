@@ -30,6 +30,7 @@ export interface Contact {
   created_at: string;
   updated_at: string;
   has_photo?: boolean;
+  revision?: number;
 }
 
 export interface SocialLinks {
@@ -181,6 +182,7 @@ export interface DecryptedContact extends ExtendedContactFields {
   email_count?: number;
   created_at: string;
   updated_at: string;
+  revision?: number;
 }
 
 export interface ContactFormData extends ExtendedContactFields {
@@ -282,10 +284,13 @@ export interface UpdateContactRequest {
   name_search_token?: string | null;
   email_search_token?: string | null;
   company_search_token?: string | null;
+  expected_revision?: number;
 }
 
 export interface UpdateContactResponse {
   success: boolean;
+  revision?: number;
+  saved?: ContactFormData;
 }
 
 export interface DeleteContactResponse {

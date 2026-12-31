@@ -172,7 +172,11 @@ export function ContactMergeModal({
     set_error(null);
     try {
       const [keeper, ...absorbed] = selected;
-      const response = await update_contact_encrypted(keeper.id, preview);
+      const response = await update_contact_encrypted(
+        keeper.id,
+        preview,
+        keeper,
+      );
 
       if (response.error) {
         set_error(response.error);
@@ -188,10 +192,14 @@ export function ContactMergeModal({
       for (let i = 0; i < absorbed.length; i += BATCH_SIZE) {
         const results = await Promise.allSettled(
           absorbed.slice(i, i + BATCH_SIZE).map((contact) =>
-            update_contact_encrypted(contact.id, {
-              ...contact_to_form_data(contact),
-              deleted_at,
-            }),
+            update_contact_encrypted(
+              contact.id,
+              {
+                ...contact_to_form_data(contact),
+                deleted_at,
+              },
+              contact,
+            ),
           ),
         );
 
