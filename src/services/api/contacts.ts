@@ -744,13 +744,13 @@ async function write_contact(
 export async function update_contact_encrypted(
   contact_id: string,
   form_data: ContactFormData,
-  previous?: DecryptedContact,
+  previous?: Partial<DecryptedContact>,
 ): Promise<ApiResponse<UpdateContactResponse>> {
   try {
-    const base = previous ? form_of(previous) : null;
+    const base = previous?.id ? form_of(previous as DecryptedContact) : null;
     let next = form_data;
     let expected_revision = previous?.revision;
-    let needs_current = expected_revision === undefined;
+    let needs_current = base !== null && expected_revision === undefined;
     let response: ApiResponse<UpdateContactResponse> = {
       error: get_active_translations().common.save_failed,
     };
