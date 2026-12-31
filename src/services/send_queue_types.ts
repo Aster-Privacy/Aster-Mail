@@ -22,6 +22,7 @@ import type {
   OutgoingPriority,
   PriorityHeader,
 } from "@/services/mail_priority";
+import type { SealedAttachmentManifestEntry } from "./crypto/attachment_crypto";
 import type { SentEncryptionEvidence } from "./crypto/sent_encryption_evidence";
 import type { RecipientKeyResult } from "@/utils/email_crypto";
 import type { PendingSend } from "./undo_send_manager";
@@ -259,6 +260,7 @@ export interface MailEnvelope {
   bcc: { name: string; email: string }[];
   sent_at: string;
   sent_encryption?: SentEncryptionEvidence;
+  attachment_manifest?: SealedAttachmentManifestEntry[];
   raw_headers?: PriorityHeader[];
 }
 

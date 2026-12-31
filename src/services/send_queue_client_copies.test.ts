@@ -868,3 +868,65 @@ describe("sent copy encryption evidence", () => {
     });
   });
 });
+
+describe("the stored copy of a message with files", () => {
+  const file = {
+    id: "a1",
+    name: "notes.txt",
+    size: "4 B",
+    size_bytes: 4,
+    mime_type: "text/plain",
+    data: new Uint8Array([1, 2, 3, 4]).buffer,
+  };
+  const listed = [
+    expect.objectContaining({
+      seq: 0,
+      filename: "notes.txt",
+      size: 4,
+      key: expect.any(String),
+    }),
+  ];
+
+  beforeEach(() => {
+    h.queue_email.mockReset();
+    h.queue_email.mockResolvedValue({ queue_id: "q1" });
+    h.build_copies.mockReset();
+    h.seal_attachments.mockReset();
+    h.seal_attachments.mockResolvedValue([]);
+    h.send_simple.mockReset();
+    h.send_simple.mockResolvedValue({ data: { success: true } });
+    vi.mocked(create_sent_envelope).mockClear();
+    vi.mocked(create_queued_sent_envelope).mockClear();
+  });
+
+  it("names the files of a queued send", async () => {
+    await queue_email_to_server(
+      {
+        to: ["friend@astermail.org"],
+        subject: "Hello",
+        body: "Body",
+        attachments: [file],
+      },
+      5,
+    );
+
+    expect(vi.mocked(create_queued_sent_envelope).mock.calls[0]![3]).toEqual(
+      listed,
+    );
+  });
+
+  it("names the files of a direct send", async () => {
+    await execute_send({
+      id: "local-1",
+      to: ["friend@astermail.org"],
+      subject: "Hello",
+      body: "Body",
+      attachments: [file],
+      scheduled_time: 0,
+      timeout_id: 0,
+      callbacks: { on_complete: () => {}, on_cancel: () => {} },
+    } as never);
+
+    expect(vi.mocked(create_sent_envelope).mock.calls[0]![3]).toEqual(listed);
+  });
+});

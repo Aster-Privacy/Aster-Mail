@@ -766,6 +766,7 @@ async function prepare_email_with_plans(
       client_copies,
       internal_copy_is_encrypted,
     }),
+    attachment_plan?.manifest,
   );
 
   let effective_thread_id = email.thread_id;
