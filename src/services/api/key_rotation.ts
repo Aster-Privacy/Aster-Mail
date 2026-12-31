@@ -213,3 +213,29 @@ export async function republish_identity_key(
 
   return { data: response.data ?? undefined };
 }
+
+export interface CompactKeyEntry {
+  fingerprint: string;
+  public_key: string;
+  has_copy: boolean;
+}
+
+export async function list_compact_public_keys(): Promise<{
+  data?: { keys: CompactKeyEntry[] };
+  error?: string;
+}> {
+  return api_client.get<{ keys: CompactKeyEntry[] }>(
+    "/crypto/v1/keys/pgp/compact-copies",
+    { skip_cache: true },
+  );
+}
+
+export async function put_compact_public_key(
+  fingerprint: string,
+  public_key: string,
+): Promise<{ data?: { stored: boolean }; error?: string }> {
+  return api_client.put<{ stored: boolean }>(
+    "/crypto/v1/keys/pgp/compact-copies",
+    { fingerprint, public_key },
+  );
+}
