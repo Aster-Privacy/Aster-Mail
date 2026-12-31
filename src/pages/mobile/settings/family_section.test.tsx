@@ -115,6 +115,23 @@ vi.mock("./shared", () => ({
   SettingsGroup: ({ children }: { children?: React.ReactNode }) => (
     <div>{children}</div>
   ),
+  SettingsRow: ({
+    label,
+    on_press,
+  }: {
+    label: string;
+    on_press?: () => void;
+  }) => (
+    <button type="button" onClick={on_press}>
+      {label}
+    </button>
+  ),
+}));
+
+vi.mock("@/components/settings/billing/family_section/domains", () => ({
+  DomainsContent: ({ members }: { members: unknown[] }) => (
+    <div data-testid="family-domains">{members.length}</div>
+  ),
 }));
 
 import { FamilySection } from "./family_section";
@@ -175,6 +192,12 @@ afterEach(() => {
   act(() => root.unmount());
   host.remove();
 });
+
+function button(label: string) {
+  return Array.from(host.querySelectorAll("button")).find(
+    (b) => b.textContent?.trim() === label,
+  );
+}
 
 describe("mobile FamilySection excludes grace-period (removed) members", () => {
   it("counts only active members, not grace-status ones, in the header ratio", async () => {
@@ -293,6 +316,10 @@ describe("mobile FamilySection invite link copy", () => {
     render(<FamilySection on_back={() => {}} on_close={() => {}} />);
     await act(async () => {});
 
+    act(() => {
+      button("settings.family_invite_link")?.click();
+    });
+
     const copy = Array.from(host.querySelectorAll("button")).find((b) =>
       b.textContent?.includes("settings.family_invite_copy_link"),
     );
@@ -340,5 +367,76 @@ describe("mobile FamilySection shows requested changes to members", () => {
     await act(async () => {});
 
     expect(panel()).toBeNull();
+  });
+});
+
+describe("mobile FamilySection pages", () => {
+  async function open_family(viewer_role: "owner" | "member") {
+    get_family_group.mockResolvedValue({
+      data: { ...group, viewer_role },
+      error: null,
+    });
+    render(<FamilySection on_back={() => {}} on_close={() => {}} />);
+    await act(async () => {});
+  }
+
+  it("lets an owner open the family domains", async () => {
+    await open_family("owner");
+
+    expect(button("settings.fam_org_tab_domains")).toBeDefined();
+    act(() => {
+      button("settings.fam_org_tab_domains")?.click();
+    });
+    await vi.waitFor(async () => {
+      await act(async () => {});
+      expect(
+        host.querySelector('[data-testid="family-domains"]')?.textContent,
+      ).toBe("1");
+    });
+  });
+
+  it("offers an owner every page the wide layout has", async () => {
+    await open_family("owner");
+
+    for (const label of [
+      "settings.fam_kids_tab",
+      "shared_mailboxes.tab_label",
+      "settings.fam_org_tab_groups",
+      "settings.fam_org_tab_domains",
+      "settings.fam_org_tab_security",
+      "settings.fam_org_tab_filters",
+      "settings.fam_org_tab_retention",
+      "settings.fam_org_tab_activity",
+    ]) {
+      expect(button(label), label).toBeDefined();
+    }
+  });
+
+  it("shows a member only the pages a member can use", async () => {
+    await open_family("member");
+
+    expect(button("settings.fam_org_tab_groups")).toBeDefined();
+    expect(button("settings.fam_org_tab_security")).toBeDefined();
+    expect(button("settings.fam_org_tab_domains")).toBeUndefined();
+    expect(button("settings.fam_org_tab_filters")).toBeUndefined();
+  });
+
+  it("shows one invite form at a time", async () => {
+    await open_family("owner");
+
+    const storage_fields = () =>
+      host.querySelectorAll('input[type="number"]').length;
+
+    expect(storage_fields()).toBe(0);
+    act(() => {
+      button("settings.family_invite_by_email")?.click();
+    });
+    expect(storage_fields()).toBe(1);
+    expect(host.querySelector('input[type="email"]')).not.toBeNull();
+    act(() => {
+      button("settings.family_invite_link")?.click();
+    });
+    expect(storage_fields()).toBe(1);
+    expect(host.querySelector('input[type="email"]')).toBeNull();
   });
 });

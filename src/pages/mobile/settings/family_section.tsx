@@ -32,9 +32,16 @@ import {
   TrashIcon,
   ArrowPathIcon,
   ClipboardDocumentIcon,
+  LinkIcon,
 } from "@heroicons/react/24/solid";
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/16/solid";
 
+import {
+  FamilyPageContent,
+  FamilyPageRows,
+  family_page_title,
+  type FamilyPage,
+} from "./family_pages";
 import { SettingsHeader, SettingsGroup } from "./shared";
 
 import {
@@ -117,7 +124,10 @@ export function FamilySection({
   const [group, set_group] = useState<FamilyGroupResponse | null>(null);
   const [loading, set_loading] = useState(true);
 
-  const [show_invite_form, set_show_invite_form] = useState(false);
+  const [page, set_page] = useState<FamilyPage | null>(null);
+  const [open_invite, set_open_invite] = useState<"email" | "link" | null>(
+    null,
+  );
   const [invite_email, set_invite_email] = useState("");
   const [invite_storage_gb, set_invite_storage_gb] = useState(
     String(DEFAULT_STORAGE_GB),
@@ -209,7 +219,7 @@ export function FamilySection({
       set_invite_email("");
       set_invite_captcha(null);
       turnstile_invite_ref.current?.reset();
-      set_show_invite_form(false);
+      set_open_invite(null);
       await load();
     } finally {
       set_invite_loading(false);
@@ -344,6 +354,12 @@ export function FamilySection({
     }
   }, [on_back, t]);
 
+  const toggle_invite = (kind: "email" | "link") => {
+    set_invite_captcha(null);
+    set_link_captcha(null);
+    set_open_invite((current) => (current === kind ? null : kind));
+  };
+
   if (loading) {
     return (
       <div className="flex h-full flex-col">
@@ -414,6 +430,21 @@ export function FamilySection({
     group.storage_used_bytes,
     group.storage_pool_bytes,
   );
+
+  if (page) {
+    return (
+      <div className="flex h-full flex-col">
+        <SettingsHeader
+          on_back={() => set_page(null)}
+          on_close={on_close}
+          title={t(family_page_title(page))}
+        />
+        <div className="flex-1 overflow-y-auto pb-12">
+          <FamilyPageContent group={group} page={page} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -568,22 +599,23 @@ export function FamilySection({
         {is_owner && (
           <SettingsGroup title={t("settings.family_invite_member")}>
             <button
-              className="flex w-full items-center gap-3 px-4 py-3.5 active:opacity-80"
+              aria-expanded={open_invite === "email"}
+              className="flex w-full items-center gap-3 px-4 py-3.5 text-start active:opacity-80"
               type="button"
-              onClick={() => set_show_invite_form((v) => !v)}
+              onClick={() => toggle_invite("email")}
             >
               <UserPlusIcon className="h-5 w-5 shrink-0 text-[var(--text-primary)]" />
               <span className="min-w-0 flex-1 text-[15px] text-[var(--text-primary)]">
                 {t("settings.family_invite_by_email")}
               </span>
-              {show_invite_form ? (
+              {open_invite === "email" ? (
                 <ChevronUpIcon className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
               ) : (
                 <ChevronDownIcon className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
               )}
             </button>
 
-            {show_invite_form && (
+            {open_invite === "email" && (
               <div className="border-t border-[var(--mobile-border,rgba(255,255,255,0.06))] px-4 pb-4 pt-3">
                 <input
                   className="mb-2 w-full rounded-xl border border-[var(--mobile-border,rgba(255,255,255,0.10))] bg-[var(--mobile-bg-card-hover)] px-3 py-2.5 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
@@ -635,8 +667,25 @@ export function FamilySection({
               </div>
             )}
 
-            <div className="border-t border-[var(--mobile-border,rgba(255,255,255,0.06))]">
-              <div className="px-4 pb-3 pt-3">
+            <button
+              aria-expanded={open_invite === "link"}
+              className="flex w-full items-center gap-3 border-t border-[var(--mobile-border,rgba(255,255,255,0.06))] px-4 py-3.5 text-start active:opacity-80"
+              type="button"
+              onClick={() => toggle_invite("link")}
+            >
+              <LinkIcon className="h-5 w-5 shrink-0 text-[var(--text-primary)]" />
+              <span className="min-w-0 flex-1 text-[15px] text-[var(--text-primary)]">
+                {t("settings.family_invite_link")}
+              </span>
+              {open_invite === "link" ? (
+                <ChevronUpIcon className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+              ) : (
+                <ChevronDownIcon className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+              )}
+            </button>
+
+            {open_invite === "link" && (
+              <div className="border-t border-[var(--mobile-border,rgba(255,255,255,0.06))] px-4 pb-4 pt-3">
                 <div className="mb-2 flex items-center gap-2">
                   <span className="text-[13px] text-[var(--mobile-text-secondary)]">
                     {t("settings.family_invite_storage")}
@@ -678,9 +727,11 @@ export function FamilySection({
                   {t("settings.family_invite_copy_link")}
                 </button>
               </div>
-            </div>
+            )}
           </SettingsGroup>
         )}
+
+        <FamilyPageRows is_owner={is_owner} on_open={set_page} />
 
         {!is_owner && (
           <div className="px-4 pt-2">
