@@ -139,10 +139,7 @@ import {
   read_latest_vault,
   write_vault_merged,
 } from "./vault_cas_write";
-import {
-  pin_vault_generation,
-  VAULT_ROLLED_BACK,
-} from "./vault_generation";
+import { pin_vault_generation, VAULT_ROLLED_BACK } from "./vault_generation";
 
 const PASSWORD = "Vault-Cas-Passw0rd-23";
 const USER_ID = "11111111-2222-4333-8444-555555555555";
@@ -424,15 +421,11 @@ describe("merge_vault_for_write", () => {
   it("keeps legacy keks, unknown fields and the highest vault format", () => {
     const server_copy = random_server_vault();
     const local = stale_local_vault();
-    const merged = merge_vault_for_write(
-      server_copy,
-      local,
-      {
-        ...local,
-        vault_format: 1,
-        legacy_keks: [{ k: "bmV3LWtlaw==", added_at: "2026-11-02" }],
-      },
-    );
+    const merged = merge_vault_for_write(server_copy, local, {
+      ...local,
+      vault_format: 1,
+      legacy_keks: [{ k: "bmV3LWtlaw==", added_at: "2026-11-02" }],
+    });
     const record = merged as unknown as Record<string, unknown>;
 
     expect(record.future_field).toBe("kept");
@@ -513,7 +506,10 @@ describe("merge_vault_for_write", () => {
     const local = stale_local_vault();
     const record = { f: 0, e: [{ k: "k1", m: "m1", t: 9 }] };
     const merged = merge_vault_for_write(
-      { ...random_server_vault(), bootstrap_replay: { "a@example.com": record } },
+      {
+        ...random_server_vault(),
+        bootstrap_replay: { "a@example.com": record },
+      },
       local,
       { ...local, identity_key: "identity-3" },
     );
@@ -732,31 +728,35 @@ describe("write_vault_merged", () => {
     clear_vault_from_memory();
   });
 
-  it("merges onto the server copy and sends the expected hash", LONG_TEST, async () => {
-    await put_server_vault(random_server_vault());
+  it(
+    "merges onto the server copy and sends the expected hash",
+    LONG_TEST,
+    async () => {
+      await put_server_vault(random_server_vault());
 
-    const sha_before = server.vault?.vault_sha256;
-    const local = stale_local_vault();
-    const result = await write_vault_merged({
-      next: { ...local, recovery_codes: ["c1"] },
-      base: local,
-      passphrase: PASSWORD,
-      user_id: USER_ID,
-    });
-    const stored = await read_server_vault();
+      const sha_before = server.vault?.vault_sha256;
+      const local = stale_local_vault();
+      const result = await write_vault_merged({
+        next: { ...local, recovery_codes: ["c1"] },
+        base: local,
+        passphrase: PASSWORD,
+        user_id: USER_ID,
+      });
+      const stored = await read_server_vault();
 
-    expect(result.status).toBe("written");
-    expect(server.bodies[0].expected_vault_sha256).toBe(sha_before);
-    expect(stored.data_kek).toBe(RANDOM_KEK);
-    expect(stored.data_kek_random).toBe(true);
-    expect(stored.recovery_codes).toEqual(["c1"]);
-    expect((stored as unknown as Record<string, unknown>).future_field).toBe(
-      "kept",
-    );
-    expect(get_vault_from_memory()?.data_kek).toBe(RANDOM_KEK);
-  });
+      expect(result.status).toBe("written");
+      expect(server.bodies[0].expected_vault_sha256).toBe(sha_before);
+      expect(stored.data_kek).toBe(RANDOM_KEK);
+      expect(stored.data_kek_random).toBe(true);
+      expect(stored.recovery_codes).toEqual(["c1"]);
+      expect((stored as unknown as Record<string, unknown>).future_field).toBe(
+        "kept",
+      );
+      expect(get_vault_from_memory()?.data_kek).toBe(RANDOM_KEK);
+    },
+  );
 
-  it("sends the ids of every storage key it keeps", LONG_TEST, async () => {
+  it("sends the id of the random storage key only", LONG_TEST, async () => {
     await put_server_vault(random_server_vault());
 
     const local = stale_local_vault();
@@ -766,30 +766,54 @@ describe("write_vault_merged", () => {
       passphrase: PASSWORD,
       user_id: USER_ID,
     });
-    const ids = server.bodies[0].storage_key_ids as
-      | { current: string; retained: string[] }
-      | undefined;
 
     expect(result.status).toBe("written");
-    expect(ids?.current).toBe(
-      storage_key_id(base64_to_array(RANDOM_KEK)),
-    );
-  });
-
-  it("never sends a lower format than the server stores", LONG_TEST, async () => {
-    await put_server_vault(base_vault());
-    server.stored_format = 2;
-
-    const result = await write_vault_merged({
-      next: { ...base_vault(), recovery_codes: ["c6"] },
-      base: base_vault(),
-      passphrase: PASSWORD,
-      user_id: USER_ID,
+    expect(server.bodies[0].storage_key_ids_version).toBe(2);
+    expect(server.bodies[0].storage_key_ids).toEqual({
+      current: storage_key_id(base64_to_array(RANDOM_KEK)),
+      retained: [],
     });
-
-    expect(result.status).toBe("written");
-    expect(server.bodies[0].vault_format).toBe(2);
   });
+
+  it(
+    "sends no storage key id before the key is random",
+    LONG_TEST,
+    async () => {
+      const weak = { ...stale_local_vault() };
+
+      await put_server_vault(weak);
+
+      const result = await write_vault_merged({
+        next: { ...weak, recovery_codes: ["c8"] },
+        base: weak,
+        passphrase: PASSWORD,
+        user_id: USER_ID,
+      });
+
+      expect(result.status).toBe("written");
+      expect(server.bodies[0].storage_key_ids_version).toBe(2);
+      expect(server.bodies[0]).not.toHaveProperty("storage_key_ids");
+    },
+  );
+
+  it(
+    "never sends a lower format than the server stores",
+    LONG_TEST,
+    async () => {
+      await put_server_vault(base_vault());
+      server.stored_format = 2;
+
+      const result = await write_vault_merged({
+        next: { ...base_vault(), recovery_codes: ["c6"] },
+        base: base_vault(),
+        passphrase: PASSWORD,
+        user_id: USER_ID,
+      });
+
+      expect(result.status).toBe("written");
+      expect(server.bodies[0].vault_format).toBe(2);
+    },
+  );
 
   it("reads the stored format with the latest vault", LONG_TEST, async () => {
     await put_server_vault(base_vault());
@@ -840,31 +864,37 @@ describe("write_vault_merged", () => {
     expect(stored.recovery_codes).toEqual(["c2"]);
   });
 
-  it("keeps no local copy when the account is removed during the upload", LONG_TEST, async () => {
-    await put_server_vault(stale_local_vault());
+  it(
+    "keeps no local copy when the account is removed during the upload",
+    LONG_TEST,
+    async () => {
+      await put_server_vault(stale_local_vault());
 
-    const local = stale_local_vault();
+      const local = stale_local_vault();
 
-    server.before_put = async () => {
-      begin_account_write_block(USER_ID);
-    };
+      server.before_put = async () => {
+        begin_account_write_block(USER_ID);
+      };
 
-    const result = await write_vault_merged({
-      next: { ...local, recovery_codes: ["c4"] },
-      base: local,
-      passphrase: PASSWORD,
-      user_id: USER_ID,
-    });
+      const result = await write_vault_merged({
+        next: { ...local, recovery_codes: ["c4"] },
+        base: local,
+        passphrase: PASSWORD,
+        user_id: USER_ID,
+      });
 
-    end_account_write_block(USER_ID);
+      end_account_write_block(USER_ID);
 
-    expect(result).toEqual({ status: "failed", error: "account_changed" });
-    expect(
-      localStorage.getItem(`astermail_encrypted_vault_${USER_ID}`),
-    ).toBeNull();
-    expect(localStorage.getItem(`astermail_vault_nonce_${USER_ID}`)).toBeNull();
-    expect(get_vault_from_memory()).toBeNull();
-  });
+      expect(result).toEqual({ status: "failed", error: "account_changed" });
+      expect(
+        localStorage.getItem(`astermail_encrypted_vault_${USER_ID}`),
+      ).toBeNull();
+      expect(
+        localStorage.getItem(`astermail_vault_nonce_${USER_ID}`),
+      ).toBeNull();
+      expect(get_vault_from_memory()).toBeNull();
+    },
+  );
 
   it(
     "keeps older identity keys added elsewhere when it retries",
@@ -916,62 +946,74 @@ describe("write_vault_merged", () => {
     expect(server.puts).toBe(0);
   });
 
-  it("writes without a hash to a server that sends none", LONG_TEST, async () => {
-    await put_server_vault(stale_local_vault());
-    server.legacy = true;
+  it(
+    "writes without a hash to a server that sends none",
+    LONG_TEST,
+    async () => {
+      await put_server_vault(stale_local_vault());
+      server.legacy = true;
 
-    const local = stale_local_vault();
-    const result = await write_vault_merged({
-      next: { ...local, recovery_codes: ["c4"] },
-      base: local,
-      passphrase: PASSWORD,
-      user_id: USER_ID,
-    });
+      const local = stale_local_vault();
+      const result = await write_vault_merged({
+        next: { ...local, recovery_codes: ["c4"] },
+        base: local,
+        passphrase: PASSWORD,
+        user_id: USER_ID,
+      });
 
-    expect(result.status).toBe("written");
-    expect("expected_vault_sha256" in server.bodies[0]).toBe(false);
-  });
+      expect(result.status).toBe("written");
+      expect("expected_vault_sha256" in server.bodies[0]).toBe(false);
+    },
+  );
 
-  it("refuses an older server copy with no recovery reported", LONG_TEST, async () => {
-    pin_vault_generation(USER_ID, {
-      ...stale_local_vault(),
-      vault_generation: 9,
-      vault_generation_ready: true,
-    });
-    await put_server_vault({ ...stale_local_vault(), vault_generation: 2 });
+  it(
+    "refuses an older server copy with no recovery reported",
+    LONG_TEST,
+    async () => {
+      pin_vault_generation(USER_ID, {
+        ...stale_local_vault(),
+        vault_generation: 9,
+        vault_generation_ready: true,
+      });
+      await put_server_vault({ ...stale_local_vault(), vault_generation: 2 });
 
-    const local = stale_local_vault();
-    const result = await write_vault_merged({
-      next: { ...local, recovery_codes: ["c5"] },
-      base: local,
-      passphrase: PASSWORD,
-      user_id: USER_ID,
-    });
+      const local = stale_local_vault();
+      const result = await write_vault_merged({
+        next: { ...local, recovery_codes: ["c5"] },
+        base: local,
+        passphrase: PASSWORD,
+        user_id: USER_ID,
+      });
 
-    expect(result).toEqual({ status: "failed", error: VAULT_ROLLED_BACK });
-    expect(server.puts).toBe(0);
-  });
+      expect(result).toEqual({ status: "failed", error: VAULT_ROLLED_BACK });
+      expect(server.puts).toBe(0);
+    },
+  );
 
-  it("refuses an older server copy even after a recovery report", LONG_TEST, async () => {
-    pin_vault_generation(USER_ID, {
-      ...stale_local_vault(),
-      vault_generation: 9,
-      vault_generation_ready: true,
-    });
-    await put_server_vault({ ...stale_local_vault(), vault_generation: 2 });
-    server.marker = 3;
+  it(
+    "refuses an older server copy even after a recovery report",
+    LONG_TEST,
+    async () => {
+      pin_vault_generation(USER_ID, {
+        ...stale_local_vault(),
+        vault_generation: 9,
+        vault_generation_ready: true,
+      });
+      await put_server_vault({ ...stale_local_vault(), vault_generation: 2 });
+      server.marker = 3;
 
-    const local = stale_local_vault();
-    const result = await write_vault_merged({
-      next: { ...local, recovery_codes: ["c6"] },
-      base: local,
-      passphrase: PASSWORD,
-      user_id: USER_ID,
-    });
+      const local = stale_local_vault();
+      const result = await write_vault_merged({
+        next: { ...local, recovery_codes: ["c6"] },
+        base: local,
+        passphrase: PASSWORD,
+        user_id: USER_ID,
+      });
 
-    expect(result).toEqual({ status: "failed", error: VAULT_ROLLED_BACK });
-    expect(server.puts).toBe(0);
-  });
+      expect(result).toEqual({ status: "failed", error: VAULT_ROLLED_BACK });
+      expect(server.puts).toBe(0);
+    },
+  );
 
   it("refuses a different account", async () => {
     const local = stale_local_vault();

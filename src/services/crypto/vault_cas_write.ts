@@ -37,7 +37,7 @@ import {
   store_vault_in_memory,
 } from "./memory_key_store";
 import { collect_vault_key_fingerprints } from "./vault_key_fingerprints";
-import { collect_storage_key_ids } from "./storage_key_ids";
+import { storage_key_fields } from "./storage_key_ids";
 import { notify_vault_written } from "./vault_write_events";
 import { merge_lane_replay_maps } from "./lane_replay";
 import { merge_bootstrap_seen_maps } from "./bootstrap_seen_map";
@@ -811,11 +811,7 @@ async function write_once(
   if (refused_before_markers) return refused_before_markers;
 
   if (server) {
-    accept_recovered_vault(
-      user_id,
-      server,
-      reported_recovery,
-    );
+    accept_recovered_vault(user_id, server, reported_recovery);
 
     if (is_rolled_back_vault(user_id, server)) {
       return { status: "failed", error: VAULT_ROLLED_BACK };
@@ -869,7 +865,7 @@ async function write_once(
     request.next,
   );
   const vault_key_fingerprints = await collect_vault_key_fingerprints(merged);
-  const storage_key_ids = collect_storage_key_ids(merged);
+  const storage_key_field = storage_key_fields(merged, server);
   const vault_format = Math.max(
     merged.vault_format ?? 1,
     request.vault_format ?? 1,
@@ -910,7 +906,7 @@ async function write_once(
       ...field,
       ...(expected_vault_sha256 ? { expected_vault_sha256 } : {}),
       ...(vault_key_fingerprints.length ? { vault_key_fingerprints } : {}),
-      ...(storage_key_ids ? { storage_key_ids } : {}),
+      ...storage_key_field,
     });
   };
   const written = await write_vault_at_level(

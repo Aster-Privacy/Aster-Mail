@@ -47,6 +47,7 @@ export interface RotateIdentityKeyRequest {
   vault_format?: number;
   vault_key_fingerprints?: string[];
   storage_key_ids?: { current: string; retained: string[] };
+  storage_key_ids_version?: number;
   vault_kdf_iterations?: number;
   expected_vault_sha256?: string;
 }

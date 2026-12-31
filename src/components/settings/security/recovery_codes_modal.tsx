@@ -94,7 +94,7 @@ import {
   type ArchivedKeySetUnlock,
 } from "@/services/crypto/archived_key_set_rewrap";
 import { carry_missing_storage_keys } from "@/services/crypto/storage_key_union";
-import { collect_storage_key_ids } from "@/services/crypto/storage_key_ids";
+import { storage_key_fields } from "@/services/crypto/storage_key_ids";
 import { collect_vault_key_fingerprints } from "@/services/crypto/vault_key_fingerprints";
 import {
   current_recovery_backup_binding,
@@ -517,7 +517,7 @@ function ProfileRecoveryCodes({
       );
       const vault_key_fingerprints =
         await collect_vault_key_fingerprints(updated_vault);
-      const storage_key_ids = collect_storage_key_ids(updated_vault);
+      const storage_key_field = storage_key_fields(updated_vault, latest.vault);
       const new_backup = await encrypt_vault_backup(
         await build_backup_vault(updated_vault, passphrase),
         recovery_key,
@@ -593,7 +593,7 @@ function ProfileRecoveryCodes({
             ...(vault_key_fingerprints.length
               ? { vault_key_fingerprints }
               : {}),
-            ...(storage_key_ids ? { storage_key_ids } : {}),
+            ...storage_key_field,
             ...(archived_move ?? {}),
             ...(latest.vault_sha256
               ? { expected_vault_sha256: latest.vault_sha256 }

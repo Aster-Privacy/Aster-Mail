@@ -109,6 +109,7 @@ import {
   decrypt_with_key_fallback,
   perform_key_rotation,
 } from "@/services/key_rotation_service";
+import { storage_key_id } from "@/services/crypto/storage_key_ids";
 
 const SECRET = "bWFpbGJveC1sb2dpbi1zZWNyZXQtMzItYnl0ZXM=";
 
@@ -311,6 +312,28 @@ describe("storage keys across scheduled rotations", () => {
     },
     60_000,
   );
+
+  it("never sends an id of a kept key with the rotated vault", async () => {
+    const current = storage_key();
+    const earlier = storage_key();
+    const vault: EncryptedVault = {
+      ...(await base_vault()),
+      vault_format: 2,
+      data_kek: array_to_base64(current),
+      data_kek_random: true,
+      legacy_keks: [serialize_kek_for_vault(earlier)],
+    };
+
+    await rotate(vault, 0);
+
+    const request = vi.mocked(rotate_identity_key).mock.calls[0][0];
+
+    expect(request.storage_key_ids_version).toBe(2);
+    expect(request.storage_key_ids).toEqual({
+      current: storage_key_id(current),
+      retained: [],
+    });
+  }, 60_000);
 
   it("adds a key that is already listed only once", async () => {
     const vault = await base_vault();

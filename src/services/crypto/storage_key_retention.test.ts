@@ -23,7 +23,7 @@ import type { MailItemMetadata } from "@/types/email";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { array_to_base64 } from "./base64";
+import { array_to_base64, base64_to_array } from "./base64";
 import {
   clear_vault_from_memory,
   store_vault_in_memory,
@@ -34,6 +34,7 @@ import {
 } from "./mail_metadata_core";
 import {
   collect_storage_key_ids,
+  storage_key_fields,
   is_storage_key_retention_conflict,
   storage_key_id,
   STORAGE_KEY_RETENTION_CODE,
@@ -102,19 +103,52 @@ describe("storage key ids", () => {
     );
   });
 
-  it("reports the current key and every retained key", () => {
+  it("reports the current key and the replaced one when both are random", () => {
     const current = random_key();
-    const prior = random_key();
-    const legacy = random_key();
-    const ids = collect_storage_key_ids({
-      data_kek: current,
-      legacy_keks: [{ k: legacy, added_at: NOW }],
-      storage_rekey: { state: "pending", prior_keys: [prior] },
-    } as EncryptedVault);
+    const previous = random_key();
+    const ids = collect_storage_key_ids(
+      make_vault({
+        data_kek: current,
+        data_kek_random: true,
+        legacy_keks: [{ k: previous, added_at: NOW }],
+      }),
+      make_vault({ data_kek: previous, data_kek_random: true }),
+    );
 
-    expect(ids).not.toBeNull();
-    expect(ids!.retained).not.toContain(ids!.current);
-    expect(ids!.retained).toHaveLength(2);
+    expect(ids).toEqual({
+      current: storage_key_id(base64_to_array(current)),
+      retained: [storage_key_id(base64_to_array(previous))],
+    });
+  });
+
+  it("reports no id for a kept key or a replaced key that is not random", () => {
+    const current = random_key();
+    const derived = random_key();
+    const vault = make_vault({
+      data_kek: current,
+      data_kek_random: true,
+      legacy_keks: [{ k: derived, added_at: NOW }],
+      storage_rekey: { state: "pending", prior_keys: [derived] },
+    });
+    const fields = storage_key_fields(
+      vault,
+      make_vault({ data_kek: derived, data_kek_random: undefined }),
+    );
+
+    expect(JSON.stringify(fields)).not.toContain(
+      storage_key_id(base64_to_array(derived)),
+    );
+    expect(fields.storage_key_ids?.retained).toEqual([]);
+  });
+
+  it("sends no ids while the current key is not random", () => {
+    const vault = make_vault({
+      data_kek: random_key(),
+      data_kek_random: undefined,
+    });
+
+    expect(collect_storage_key_ids(vault)).toBeNull();
+    expect(storage_key_fields(vault)).toEqual({ storage_key_ids_version: 2 });
   });
 
   it("recognizes the retention conflict code", () => {
