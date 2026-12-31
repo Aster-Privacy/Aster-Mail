@@ -32,8 +32,14 @@ vi.mock("./crypto/memory_key_store", async (import_original) => ({
   get_passphrase_from_memory: () => "passphrase",
 }));
 
+const sealed_envelopes = vi.hoisted(() => [] as object[]);
+
 vi.mock("./crypto/sent_copy_seal", () => ({
-  seal_sent_envelope_when_enabled: async () => null,
+  seal_sent_envelope_when_enabled: async (envelope: object) => {
+    sealed_envelopes.push(envelope);
+
+    return null;
+  },
 }));
 
 vi.mock("./crypto/mail_metadata", () => ({
@@ -87,5 +93,25 @@ describe("stored format of sent mail", () => {
     const sent = await create_sent_envelope(email, "me@example.test");
 
     expect(sent.envelope_nonce).toBe(ENVELOPE_V2_NONCE);
+  });
+
+  it("stores the file list it is given", async () => {
+    const manifest = [
+      {
+        seq: 0,
+        key: "key_one",
+        size: 4,
+        sha256: "a".repeat(64),
+        filename: "notes.txt",
+        content_type: "text/plain",
+        is_inline: false,
+      },
+    ];
+
+    await create_sent_envelope(email, "me@example.test", undefined, manifest);
+
+    expect(sealed_envelopes.at(-1)).toMatchObject({
+      attachment_manifest: manifest,
+    });
   });
 });

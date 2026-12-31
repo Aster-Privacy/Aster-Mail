@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { SealedAttachmentManifestEntry } from "./crypto/attachment_crypto";
+
 import { priority_headers } from "@/services/mail_priority";
 import DOMPurify from "dompurify";
 
@@ -107,6 +109,7 @@ export async function create_sent_envelope(
   email: QueuedEmailInternal,
   sender_email: string,
   sent_encryption?: SentEncryptionEvidence,
+  attachment_manifest?: SealedAttachmentManifestEntry[],
 ): Promise<EnvelopeData> {
   const vault = get_vault_from_memory();
   const passphrase_bytes = get_passphrase_bytes();
@@ -155,6 +158,7 @@ export async function create_sent_envelope(
     bcc: (email.bcc || []).map((e) => ({ name: "", email: e })),
     sent_at: new Date().toISOString(),
     ...(sent_encryption ? { sent_encryption } : {}),
+    ...(attachment_manifest?.length ? { attachment_manifest } : {}),
     ...(priority_header_list.length > 0
       ? { raw_headers: priority_header_list }
       : {}),
