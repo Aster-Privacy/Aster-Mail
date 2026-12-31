@@ -196,10 +196,12 @@ async function store_escrow_entry(
 
   if (state.error || !state.data) return false;
 
-  if (state.data.escrow_public_key !== public_key) {
-    const published = await put_recovery_escrow_public_key(public_key);
+  const replaces_key = state.data.escrow_public_key !== public_key;
 
-    if (published.error) return false;
+  if (replaces_key) {
+    if (state.data.token_versions.some((version) => version !== token.version)) {
+      return false;
+    }
   } else if (state.data.token_versions.includes(token.version)) {
     return true;
   }
@@ -219,6 +221,13 @@ async function store_escrow_entry(
       user_id,
       token.version,
     );
+
+    if (replaces_key) {
+      const published = await put_recovery_escrow_public_key(public_key);
+
+      if (published.error) return false;
+    }
+
     const stored = await put_recovery_escrow_key(token.version, sealed);
 
     return !stored.error;

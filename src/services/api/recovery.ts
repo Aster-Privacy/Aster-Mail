@@ -137,6 +137,11 @@ interface NewPgpKeyData {
   private_key_nonce: string;
 }
 
+export interface RecoveredAccountKey {
+  token: string;
+  key_fingerprint: string;
+}
+
 export async function initiate_recovery(
   code_hash: string,
   email: string,
@@ -175,6 +180,7 @@ export async function complete_recovery(
   vault_generation?: number,
   vault_kdf_iterations?: number,
   backup_key_fingerprints?: string[],
+  new_account_key_history?: RecoveredAccountKey[],
 ): Promise<ApiResponse<CompleteRecoveryResponse>> {
   return api_client.post<CompleteRecoveryResponse>(
     "/core/v1/recovery/complete",
@@ -200,6 +206,7 @@ export async function complete_recovery(
       vault_generation,
       vault_kdf_iterations,
       ...(backup_key_fingerprints?.length ? { backup_key_fingerprints } : {}),
+      ...(new_account_key_history?.length ? { new_account_key_history } : {}),
     },
     { public_endpoint: true },
   );
@@ -597,6 +604,7 @@ export interface FetchEscrowResponse {
   user_id: string;
   escrow_public_key: string | null;
   entries: EscrowEntry[];
+  account_key_history_limit?: number;
 }
 
 export async function get_recovery_escrow_state(): Promise<

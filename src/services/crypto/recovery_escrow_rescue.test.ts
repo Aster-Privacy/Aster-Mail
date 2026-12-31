@@ -205,7 +205,7 @@ describe("rescue_account_key_from_escrow", () => {
     expect(seal_account_key_token.mock.calls[0][3]).toBe(2);
   });
 
-  it("signs in nothing when every entry came from the server", async () => {
+  it("defers when every entry came from the server", async () => {
     const seed = generate_escrow_seed();
     const published = derive_escrow_keys(seed, USER_ID).public_key;
 
@@ -234,11 +234,11 @@ describe("rescue_account_key_from_escrow", () => {
       "new-password",
     );
 
-    expect(result).toBeNull();
+    expect(result).toBe("deferred");
     expect(seal_account_key_token).not.toHaveBeenCalled();
   });
 
-  it("refuses the legacy format once the account has moved on", async () => {
+  it("defers the legacy format once the account has moved on", async () => {
     const seed = generate_escrow_seed();
 
     fetch_recovery_escrow_keys.mockResolvedValue({
@@ -252,11 +252,47 @@ describe("rescue_account_key_from_escrow", () => {
       "new-password",
     );
 
-    expect(result).toBeNull();
+    expect(result).toBe("deferred");
     expect(seal_account_key_token).not.toHaveBeenCalled();
   });
 
-  it("opens legacy entries for an account that has not moved on", async () => {
+  it("keeps legacy entries as history under a fresh account key", async () => {
+    const seed = generate_escrow_seed();
+
+    fetch_recovery_escrow_keys.mockResolvedValue({
+      data: {
+        ...(await make_legacy_escrow(seed, [1, 2])),
+        account_key_history_limit: 16,
+      },
+    });
+
+    const result = await rescue_account_key_from_escrow(
+      "token",
+      legacy_source(seed),
+      "new-identity",
+      "new-password",
+    );
+
+    expect(result).toEqual({
+      token: TOKEN,
+      fingerprint: FINGERPRINT,
+      history: [
+        { token: TOKEN, key_fingerprint: FINGERPRINT },
+        { token: TOKEN, key_fingerprint: FINGERPRINT },
+      ],
+    });
+    expect(sealed_account_keys.slice(0, 2)).toEqual([
+      Array.from(make_account_key(2)),
+      Array.from(make_account_key(1)),
+    ]);
+    expect(sealed_account_keys[2]).not.toEqual(sealed_account_keys[0]);
+    expect(sealed_account_keys[2]).not.toEqual(sealed_account_keys[1]);
+    expect(seal_account_key_token.mock.calls.map((call) => call[3])).toEqual([
+      3, 2, 4,
+    ]);
+  });
+
+  it("defers legacy entries when the server cannot store history", async () => {
     const seed = generate_escrow_seed();
 
     fetch_recovery_escrow_keys.mockResolvedValue({
@@ -270,9 +306,28 @@ describe("rescue_account_key_from_escrow", () => {
       "new-password",
     );
 
-    expect(result).toEqual({ token: TOKEN, fingerprint: FINGERPRINT });
-    expect(sealed_account_keys[0]).toEqual(Array.from(make_account_key(2)));
-    expect(seal_account_key_token.mock.calls[0][3]).toBe(3);
+    expect(result).toBe("deferred");
+    expect(seal_account_key_token).not.toHaveBeenCalled();
+  });
+
+  it("defers rather than leave a legacy entry out", async () => {
+    const seed = generate_escrow_seed();
+
+    fetch_recovery_escrow_keys.mockResolvedValue({
+      data: {
+        ...(await make_legacy_escrow(seed, [1, 2])),
+        account_key_history_limit: 1,
+      },
+    });
+
+    const result = await rescue_account_key_from_escrow(
+      "token",
+      legacy_source(seed),
+      "new-identity",
+      "new-password",
+    );
+
+    expect(result).toBe("deferred");
   });
 
   it("opens current entries for an account that is not marked yet", async () => {
@@ -315,7 +370,7 @@ describe("rescue_account_key_from_escrow", () => {
     expect(seal_account_key_token.mock.calls[0][3]).toBe(3);
   });
 
-  it("returns null when the seed does not match the published public key", async () => {
+  it("defers when the seed does not match the published public key", async () => {
     fetch_recovery_escrow_keys.mockResolvedValue({
       data: await make_escrow(generate_escrow_seed(), [1]),
     });
@@ -327,11 +382,11 @@ describe("rescue_account_key_from_escrow", () => {
       "new-password",
     );
 
-    expect(result).toBeNull();
+    expect(result).toBe("deferred");
     expect(seal_account_key_token).not.toHaveBeenCalled();
   });
 
-  it("returns null when every entry fails to open", async () => {
+  it("defers when every entry fails to open", async () => {
     const seed = generate_escrow_seed();
     const escrow = await make_escrow(seed, [1]);
 
@@ -345,11 +400,11 @@ describe("rescue_account_key_from_escrow", () => {
       "new-password",
     );
 
-    expect(result).toBeNull();
+    expect(result).toBe("deferred");
     expect(seal_account_key_token).not.toHaveBeenCalled();
   });
 
-  it("returns null when the fetch fails", async () => {
+  it("defers when the fetch fails", async () => {
     fetch_recovery_escrow_keys.mockResolvedValue({ error: "unauthorized" });
 
     const result = await rescue_account_key_from_escrow(
@@ -359,7 +414,7 @@ describe("rescue_account_key_from_escrow", () => {
       "new-password",
     );
 
-    expect(result).toBeNull();
+    expect(result).toBe("deferred");
   });
 
   it("falls back to an older entry when the newest is tampered with", async () => {
