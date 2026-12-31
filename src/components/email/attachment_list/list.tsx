@@ -199,20 +199,6 @@ function ServerAttachmentList({
   const { t } = use_i18n();
 
   const keys_version = use_attachment_keys_version(mail_item_id);
-  const {
-    files_e2e_verified,
-    files_outside_encrypted,
-    label: files_label,
-  } = stored_attachment_encryption({
-    mail_item_id,
-    envelope_source,
-    is_external,
-    has_recipient_key,
-    is_received,
-    e2e_verified,
-    sent_encryption_scope,
-  });
-  const shows_end_to_end = files_label === "end_to_end";
   const { preferences } = use_preferences();
   const account_id = use_auth().user?.id ?? null;
   const account_id_ref = useRef(account_id);
@@ -1075,6 +1061,21 @@ function ServerAttachmentList({
     );
   }
 
+  const {
+    files_e2e_verified,
+    files_outside_encrypted,
+    label: files_label,
+  } = stored_attachment_encryption({
+    mail_item_id,
+    row_seqs: shown_attachments.map((att) => att.seq_num),
+    envelope_source,
+    is_external,
+    has_recipient_key,
+    is_received,
+    e2e_verified,
+    sent_encryption_scope,
+  });
+  const shows_end_to_end = files_label === "end_to_end";
   const has_unverified = shown_attachments.some((att) =>
     is_unverified_attachment(att, envelope_source),
   );
@@ -1122,45 +1123,46 @@ function ServerAttachmentList({
               </span>
             </>
           )}
-          {(files_outside_encrypted || !has_unverified) && (
-            <>
-              <span className="text-txt-muted/40">·</span>
-              <span
-                className="message_attachments_encryption inline-flex"
-                data-encrypted={shows_end_to_end}
-                data-outside-encrypted={files_outside_encrypted}
-              >
-                <EncryptionInfoDropdown
-                  context="attachments"
-                  description_key={
-                    files_outside_encrypted
-                      ? "common.files_outside_encrypted"
-                      : undefined
-                  }
-                  e2e_verified={files_e2e_verified}
-                  heading_key={
-                    files_outside_encrypted
-                      ? "common.files_outside_encrypted_label"
-                      : undefined
-                  }
-                  sent_encryption_scope={sent_encryption_scope}
-                  show_cipher={!files_outside_encrypted}
-                  has_pq_protection={false}
-                  has_recipient_key={has_recipient_key}
-                  is_external={is_external}
-                  is_received={is_received}
-                  label={
-                    files_outside_encrypted
-                      ? t("common.files_outside_encrypted_label")
-                      : shows_end_to_end
-                        ? t("common.end_to_end_encrypted_label")
-                        : t("common.protected_in_transit")
-                  }
-                  size={13}
-                />
-              </span>
-            </>
-          )}
+          {files_label !== "none" &&
+            (files_outside_encrypted || !has_unverified) && (
+              <>
+                <span className="text-txt-muted/40">·</span>
+                <span
+                  className="message_attachments_encryption inline-flex"
+                  data-encrypted={shows_end_to_end}
+                  data-outside-encrypted={files_outside_encrypted}
+                >
+                  <EncryptionInfoDropdown
+                    context="attachments"
+                    description_key={
+                      files_outside_encrypted
+                        ? "common.files_outside_encrypted"
+                        : undefined
+                    }
+                    e2e_verified={files_e2e_verified}
+                    heading_key={
+                      files_outside_encrypted
+                        ? "common.files_outside_encrypted_label"
+                        : undefined
+                    }
+                    sent_encryption_scope={sent_encryption_scope}
+                    show_cipher={!files_outside_encrypted}
+                    has_pq_protection={false}
+                    has_recipient_key={has_recipient_key}
+                    is_external={is_external}
+                    is_received={is_received}
+                    label={
+                      files_outside_encrypted
+                        ? t("common.files_outside_encrypted_label")
+                        : shows_end_to_end
+                          ? t("common.end_to_end_encrypted_label")
+                          : t("common.protected_in_transit")
+                    }
+                    size={13}
+                  />
+                </span>
+              </>
+            )}
         </div>
         <AttachmentGrid
           attachments={shown_attachments}

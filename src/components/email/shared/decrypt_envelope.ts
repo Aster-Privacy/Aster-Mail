@@ -35,6 +35,7 @@ import { settle_envelope_binding } from "./sender_identity_carry";
 import { vault_identity_key_materials } from "@/services/crypto/identity_key_materials";
 import { note_if_transient_error } from "@/services/crypto/decrypt_readiness";
 import { register_envelope_attachment_keys } from "@/services/crypto/inbound_attachment_keys";
+import { record_sent_file_list } from "@/services/crypto/sent_file_list";
 import { with_cached_envelope_key } from "@/services/crypto/envelope_key_cache";
 import { array_to_base64 } from "@/services/crypto/base64";
 import { derive_pq_identity_from_seed } from "@/services/crypto/ratchet_manager";
@@ -720,6 +721,8 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
     if (!settle_server_derivable_body(mail_item_id)) return null;
     binding.unbound ||= created_after_item_floor(mail_item_id);
   }
+
+  record_sent_file_list(mail_item_id, opened);
 
   return settle_envelope_binding(opened, binding.unbound);
 }

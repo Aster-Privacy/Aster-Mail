@@ -141,6 +141,8 @@ const { DEFAULT_PREFERENCES } = await import("@/services/api/preferences");
 const { MobileThreadMessage } = await import("./mobile_thread_message");
 const { ATTACHMENT_META_V2_NONCE } = await import("@/services/crypto/attachment_meta_v2");
 const { array_to_base64 } = await import("@/services/crypto/envelope");
+const { clear_sent_file_lists, record_sent_file_list } =
+  await import("@/services/crypto/sent_file_list");
 const { clear_attachment_meta_cache } = await import(
   "@/services/attachment_meta_cache"
 );
@@ -154,7 +156,9 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const MAIL_ITEM_ID = "3d2e0a55-0000-4000-8000-0000000052ef";
 
-function meta_payload() {
+const STORED_KEY = array_to_base64(new Uint8Array(32).fill(7));
+
+function meta_payload(session_key = "") {
   return {
     data: {
       items: {
@@ -170,7 +174,7 @@ function meta_payload() {
                 JSON.stringify({
                   filename: "outer_invoice.pdf",
                   content_type: "application/pdf",
-                  session_key: "",
+                  session_key,
                 }),
               ),
             ),
@@ -209,6 +213,7 @@ let container: HTMLDivElement | null = null;
 beforeEach(() => {
   vi.useFakeTimers();
   sealed.manifest = false;
+  clear_sent_file_lists();
   settings.preferences = { ...DEFAULT_PREFERENCES };
   clear_attachment_meta_cache();
   clear_decrypted_mime_attachments();
@@ -311,6 +316,11 @@ describe("MobileThreadMessage files next to a decrypted outside message", () => 
   });
 
   it("labels files you sent encrypted as end-to-end, like desktop", async () => {
+    batch_attachment_meta_mock.mockResolvedValue(meta_payload(STORED_KEY));
+    record_sent_file_list(MAIL_ITEM_ID, {
+      sent_encryption: { outside: 1, outside_pgp: 1, internal_readable: 0 },
+      attachment_manifest: [{ seq: 0, key: STORED_KEY }],
+    });
     await render_message(
       make_message({ item_type: "sent", sent_encryption_scope: "outside" }),
     );

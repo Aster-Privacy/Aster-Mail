@@ -162,6 +162,7 @@ function file_state(
     ),
     label: stored_attachment_encryption({
       mail_item_id,
+      row_seqs: [],
       envelope_source,
       is_external: false,
       is_received: true,

@@ -589,6 +589,7 @@ function MobileThreadMessageContent({
     !attachments.some((att) => att.data || is_unverified_row(att))
       ? stored_attachment_encryption({
           mail_item_id: message.id,
+          row_seqs: attachments.map((att) => att.seq_num ?? -1),
           envelope_source: message.envelope_source,
           is_external: message.is_external,
           has_recipient_key: message.has_recipient_key,

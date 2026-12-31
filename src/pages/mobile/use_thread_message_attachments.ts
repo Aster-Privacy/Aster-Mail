@@ -55,6 +55,7 @@ import { is_pgp_mime_placeholder } from "@/lib/pgp_mime_placeholders";
 export interface MobileThreadAttachment extends ThreadAttachment {
   data?: ArrayBuffer;
   is_unverified?: boolean;
+  seq_num?: number;
 }
 
 export function to_thread_attachments(
@@ -68,6 +69,7 @@ export function to_thread_attachments(
     .sort((a, b) => a.seq_num - b.seq_num)
     .map((item) => ({
       id: item.id,
+      seq_num: item.seq_num,
       filename: item.filename || fallback_filename,
       content_type: item.content_type || "application/octet-stream",
       size: item.size_bytes,

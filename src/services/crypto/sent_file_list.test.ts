@@ -1,0 +1,151 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("./memory_key_store", async (import_original) => ({
+  ...(await import_original<typeof import("./memory_key_store")>()),
+  get_passphrase_from_memory: () => "passphrase",
+  get_passphrase_bytes: () => new Uint8Array(32).fill(9),
+  get_vault_from_memory: () => null,
+}));
+
+import type { Attachment } from "@/components/compose/compose_shared";
+
+import {
+  encrypt_attachments_for_send,
+  plan_sealed_attachments,
+  resolve_attachment_meta,
+} from "./attachment_crypto";
+import { encrypt_envelope_with_bytes } from "./envelope";
+import { clear_sent_file_lists, record_sent_file_list } from "./sent_file_list";
+
+import { stored_attachment_encryption } from "@/components/email/attachment_list/encryption_state";
+import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
+
+const MAIL_ITEM_ID = "sent_message";
+
+const make_file = (name: string, content_id?: string): Attachment =>
+  ({
+    id: name,
+    name,
+    mime_type: "image/png",
+    size_bytes: 8,
+    data: crypto.getRandomValues(new Uint8Array(8)).buffer,
+    content_id,
+    is_inline: content_id !== undefined,
+  }) as unknown as Attachment;
+
+async function send_and_open(files: Attachment[]) {
+  const plan = await plan_sealed_attachments(files);
+  const rows = await encrypt_attachments_for_send(
+    files,
+    undefined,
+    false,
+    {},
+    null,
+    plan.session_keys,
+  );
+
+  record_sent_file_list(MAIL_ITEM_ID, {
+    sent_encryption: { outside: 0, outside_pgp: 0, internal_readable: 0 },
+    attachment_manifest: plan.manifest,
+  });
+
+  return rows;
+}
+
+async function open_row(
+  row: { sender_encrypted_meta: string; sender_meta_nonce: string },
+  seq_num: number,
+) {
+  await resolve_attachment_meta({
+    encrypted_meta: row.sender_encrypted_meta,
+    meta_nonce: row.sender_meta_nonce,
+    mail_item_id: MAIL_ITEM_ID,
+    seq_num,
+  });
+}
+
+const label_of = (row_seqs: number[]) =>
+  stored_attachment_encryption({
+    mail_item_id: MAIL_ITEM_ID,
+    row_seqs,
+    envelope_source: "envelope",
+    is_external: false,
+    e2e_verified: true,
+    sent_encryption_scope: "internal",
+  }).label;
+
+afterEach(() => clear_sent_file_lists());
+
+describe("the label on files of a sent message", () => {
+  it("stays end to end for the files that were sent, inline ones included", async () => {
+    const rows = await send_and_open([
+      make_file("photo.png"),
+      make_file("inline.png", "image_one"),
+    ]);
+
+    await open_row(rows[0]!, 0);
+    await open_row(rows[1]!, 1);
+
+    expect(label_of([0, 1])).toBe("end_to_end");
+    expect(label_of([0])).toBe("end_to_end");
+  });
+
+  it("reads the list when the stored sent copy is opened", async () => {
+    const files = [make_file("photo.png")];
+    const plan = await plan_sealed_attachments(files);
+    const [row] = await encrypt_attachments_for_send(
+      files,
+      undefined,
+      false,
+      {},
+      null,
+      plan.session_keys,
+    );
+    const stored = await encrypt_envelope_with_bytes(
+      {
+        subject: "Hello",
+        sent_encryption: { outside: 0, outside_pgp: 0, internal_readable: 0 },
+        attachment_manifest: plan.manifest,
+      },
+      new Uint8Array(32).fill(9),
+    );
+
+    await decrypt_mail_envelope(stored.encrypted, stored.nonce, MAIL_ITEM_ID);
+    await open_row(row!, 0);
+
+    expect(label_of([0])).toBe("end_to_end");
+  });
+
+  it("goes away when another stored file takes the place of a sent one", async () => {
+    await send_and_open([make_file("photo.png")]);
+    const [other] = await encrypt_attachments_for_send(
+      [make_file("photo.png")],
+      undefined,
+      false,
+    );
+
+    await open_row(other!, 0);
+
+    expect(label_of([0])).toBe("none");
+  });
+});
