@@ -60,7 +60,8 @@ vi.mock("./ensure_ratchet_keys", () => ({
   push_vault_to_server: (...args: unknown[]) => push_vault_to_server(...args),
   verify_vault_roundtrip: (...args: unknown[]) =>
     verify_vault_roundtrip(...args),
-  read_server_vault: async () => push_vault_to_server.mock.results.at(-1)?.value,
+  read_server_vault: async () =>
+    push_vault_to_server.mock.results.at(-1)?.value,
   server_vault_matches_stored: async () => true,
   sync_vault_with_server: async () => ({ status: "current" }),
 }));

@@ -342,15 +342,30 @@ describe("restore_inactive_key_sets", () => {
   it.each([
     ["cannot be read back", null],
     ["lacks the recovered keys", current_vault()],
-  ])("never consumes an archive when the stored vault %s", async (_, stored) => {
-    push_vault_to_server.mockImplementation(
-      async (...args: unknown[]) => args[4],
-    );
-    read_server_vault.mockResolvedValue(stored);
+  ])(
+    "never consumes an archive when the stored vault %s",
+    async (_, stored) => {
+      push_vault_to_server.mockImplementation(
+        async (...args: unknown[]) => args[4],
+      );
+      read_server_vault.mockResolvedValue(stored);
 
-    expect(await restore_inactive_key_sets("old-password")).toMatchObject({
-      restored: 0,
-    });
+      expect(await restore_inactive_key_sets("old-password")).toMatchObject({
+        restored: 0,
+      });
+      expect(push_vault_to_server).toHaveBeenCalled();
+      expect(consume_inactive_key_set).not.toHaveBeenCalled();
+    },
+  );
+
+  it("keeps the archive when the saved vault was trimmed on write", async () => {
+    push_vault_to_server.mockImplementation(async (...args: unknown[]) => ({
+      ...(args[4] as Record<string, unknown>),
+      ratchet_previous_keys: [],
+    }));
+
+    await restore_inactive_key_sets("old-password");
+
     expect(push_vault_to_server).toHaveBeenCalled();
     expect(consume_inactive_key_set).not.toHaveBeenCalled();
   });

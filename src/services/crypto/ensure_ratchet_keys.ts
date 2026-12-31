@@ -153,7 +153,11 @@ export async function push_vault_to_server(
 
   if (current_account?.user?.id !== expected_user_id) return null;
 
-  const opened = await open_vault_for_write(encrypted_vault, vault_nonce, vault);
+  const opened = await open_vault_for_write(
+    encrypted_vault,
+    vault_nonce,
+    vault,
+  );
 
   if (!opened) return null;
 

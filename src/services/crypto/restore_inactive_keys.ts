@@ -656,16 +656,21 @@ export async function commit_recovered_keys(
 
   if (!pushed) return COMMIT_NOT_WRITTEN;
 
-  if (!holds_recovered_keys(await read_server_vault(passphrase), pushed)) {
-    return COMMIT_NOT_WRITTEN;
-  }
+  const stored = await read_server_vault(passphrase);
+
+  if (!holds_recovered_keys(stored, pushed)) return COMMIT_NOT_WRITTEN;
+
+  const holds_every_recovered_key = holds_recovered_keys(stored, {
+    ...next_vault,
+    legacy_keks: pushed.legacy_keks,
+  });
 
   await refresh_recovery_backup(pushed, passphrase);
 
   return {
     written: true,
     dropped_keks: absorbed_keks.dropped,
-    dropped_ratchet_keys: 0,
+    dropped_ratchet_keys: holds_every_recovered_key ? 0 : 1,
   };
 }
 
@@ -674,11 +679,7 @@ const PRIVATE_KEY_HEADER = "-----BEGIN PGP PRIVATE KEY BLOCK-----";
 
 export interface KeyFileImportResult {
   status:
-    | "imported"
-    | "invalid"
-    | "wrong_password"
-    | "already_present"
-    | "failed";
+    "imported" | "invalid" | "wrong_password" | "already_present" | "failed";
   unlocked: boolean;
 }
 
