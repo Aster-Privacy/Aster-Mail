@@ -26,6 +26,7 @@ import {
   type LaneReplayRecord,
 } from "./lane_replay";
 import { get_vault_from_memory } from "./memory_key_store";
+import { lane_replay_store } from "./lane_replay_store";
 import { REPLAY_FLUSH_DELAY_MS, create_replay_sync } from "./replay_sync";
 
 export const LANE_REPLAY_FLUSH_DELAY_MS = REPLAY_FLUSH_DELAY_MS;
@@ -49,7 +50,12 @@ const sync = create_replay_sync<LaneReplayMap>(
     lane_replay: merge_lane_replay_maps(vault.lane_replay, batch),
   }),
   covers_lane_batch,
+  lane_replay_store,
 );
+
+export function restore_lane_replay(): Promise<void> {
+  return sync.restore();
+}
 
 export function vault_lane_replay(sender_email: string): LaneReplayRecord {
   return lane_replay_for_sender(

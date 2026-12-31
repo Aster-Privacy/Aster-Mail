@@ -30,12 +30,19 @@ export interface ReplaySync<T> {
   queue(batch: T): void;
   pending(): T | null;
   flush(): Promise<boolean>;
+  restore(): Promise<void>;
   reset(): void;
 }
 
-interface PendingReplay<T> {
+export interface PendingReplay<T> {
   owner: string;
   batch: T;
+}
+
+export interface ReplayStore<T> {
+  load(): Promise<PendingReplay<T> | null>;
+  save(pending: PendingReplay<T>): Promise<void>;
+  clear(): Promise<void>;
 }
 
 function vault_owner(vault: EncryptedVault): string {
@@ -53,11 +60,49 @@ export function create_replay_sync<T>(
   merge: (primary: T, secondary: T) => T,
   apply: (vault: EncryptedVault, batch: T) => EncryptedVault,
   covers: (held: T, batch: T) => boolean = () => false,
+  store?: ReplayStore<T>,
 ): ReplaySync<T> {
   let held: PendingReplay<T> | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let attempts = 0;
   let epoch = 0;
+  let stored = false;
+  let restoring: Promise<void> | null = null;
+
+  const keep = async (taken: PendingReplay<T>): Promise<void> => {
+    if (!store) return;
+
+    stored = true;
+
+    try {
+      const saved = await store.load();
+
+      await store.save(
+        saved && saved.owner === taken.owner
+          ? { owner: taken.owner, batch: merge(taken.batch, saved.batch) }
+          : taken,
+      );
+    } catch {
+      return;
+    }
+  };
+
+  const forget = async (written: PendingReplay<T>): Promise<void> => {
+    if (!store || !stored) return;
+
+    try {
+      const saved = await store.load();
+      const vault = get_vault_from_memory();
+
+      if (!saved || !vault || !is_owned_by(vault, saved.owner)) return;
+      if (!covers(written.batch, saved.batch)) return;
+
+      await store.clear();
+      stored = false;
+    } catch {
+      return;
+    }
+  };
 
   const schedule = (): void => {
     if (timer !== null) return;
@@ -80,6 +125,8 @@ export function create_replay_sync<T>(
     attempts += 1;
 
     if (attempts < MAX_REPLAY_FLUSH_ATTEMPTS) schedule();
+
+    void keep(taken);
   };
 
   const queue = (batch: T): void => {
@@ -111,6 +158,33 @@ export function create_replay_sync<T>(
     epoch += 1;
     held = null;
     attempts = 0;
+    stored = false;
+    restoring = null;
+  };
+
+  const load_kept = async (): Promise<void> => {
+    if (!store) return;
+
+    const started = epoch;
+
+    try {
+      const saved = await store.load();
+      const vault = get_vault_from_memory();
+
+      if (!saved || !vault || started !== epoch) return;
+      if (!is_owned_by(vault, saved.owner)) return;
+
+      stored = true;
+      queue(saved.batch);
+    } catch {
+      restoring = null;
+    }
+  };
+
+  const restore = (): Promise<void> => {
+    restoring ??= load_kept();
+
+    return restoring;
   };
 
   const flush = async (): Promise<boolean> => {
@@ -144,6 +218,7 @@ export function create_replay_sync<T>(
       if (started !== epoch) return outcome === "written";
       if (outcome === "written") attempts = 0;
       if (outcome === "retry") requeue(taken);
+      if (outcome === "written") await forget(taken);
 
       return outcome === "written";
     } catch {
@@ -164,5 +239,11 @@ export function create_replay_sync<T>(
     });
   }
 
-  return { queue, pending: () => (held ? held.batch : null), flush, reset };
+  return {
+    queue,
+    pending: () => (held ? held.batch : null),
+    flush,
+    reset,
+    restore,
+  };
 }

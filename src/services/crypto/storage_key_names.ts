@@ -44,6 +44,7 @@ import {
 } from "./account_write_gate";
 import { array_to_base64, base64_to_array } from "./base64";
 import {
+  LANE_REPLAY_QUEUE_PREFIX,
   RATCHET_PLAINTEXT_PREFIX,
   CONTACT_KEY_PREFIXES,
   SESSION_DATA_PREFIXES,
@@ -101,6 +102,7 @@ const ACCOUNT_EXACT_KEY_PREFIXES: readonly string[] = [
   "ratchet_conversation_index_",
   "unsubscribe_index_",
   "draft_options_index_",
+  LANE_REPLAY_QUEUE_PREFIX,
 ];
 
 const NAME_KEY_ENTRY = "storage_name_key";
