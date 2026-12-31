@@ -30,14 +30,14 @@ const item = source("components/email/inbox_email_list_item/item.tsx");
 const helpers = source("components/email/inbox_email_list_item/helpers.tsx");
 
 describe("message row hover layout", () => {
-  it("paints through the first transparent edge and tints active dividers", () => {
+  it("paints through the first transparent edge and tints selected dividers", () => {
     const css = source("styles/globals.css");
 
     expect(css).toMatch(
       /\.mail_row\.border-t-transparent,[^{]*\{\s*background-clip: border-box;/,
     );
     expect(css).toMatch(
-      /\.mail_row:is\(\.mail_row_selected, \.bg-surf-hover, :hover\)[^{]*\{\s*--mail_row_divider: color-mix\([^;]*--accent-color/,
+      /\.mail_row\.mail_row_selected,[^{]*\{\s*--mail_row_divider: color-mix\([^;]*--accent-color/,
     );
   });
 
