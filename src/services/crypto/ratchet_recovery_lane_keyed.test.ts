@@ -566,6 +566,8 @@ describe("a recipient seen with a lane key", () => {
 
 describe("lane key rotation", () => {
   it("publishes a new key when none is current", async () => {
+    vi.useFakeTimers({ now: NOW * 1000, toFake: ["Date"] });
+
     expect(
       await ensure_lane_key_current(
         inputs.recipient_identity_jwk,
