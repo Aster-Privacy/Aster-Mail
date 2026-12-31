@@ -1,3 +1,4 @@
+import { base64_to_array } from "./base64";
 import type { DeviceSnapshotRecord } from "./device_recovery_store";
 
 import * as openpgp from "openpgp";
@@ -95,10 +96,14 @@ vi.mock("./memory_key_store", () => ({
 vi.mock("./restore_inactive_keys", () => ({
   harvest_storage_keys: async () => [new Uint8Array(32).fill(7)],
   commit_recovered_keys: (commit: unknown) => commit_recovered_keys(commit),
-  commit_dropped_keys: (committed: {
+  commit_allows_consume: (committed: {
+    verified: boolean;
     dropped_keks: number;
     dropped_ratchet_keys: number;
-  }) => committed.dropped_keks > 0 || committed.dropped_ratchet_keys > 0,
+  }) =>
+    committed.verified &&
+    committed.dropped_keks === 0 &&
+    committed.dropped_ratchet_keys === 0,
   latest_vault_for_commit: async () => memory_vault,
 }));
 
@@ -234,6 +239,7 @@ describe("device recovery", () => {
     consume_inactive_key_set.mockResolvedValue({ data: { success: true } });
     commit_recovered_keys.mockResolvedValue({
       written: true,
+      verified: true,
       dropped_keks: 0,
       dropped_ratchet_keys: 0,
     });
@@ -725,6 +731,7 @@ describe("device recovery", () => {
     await reset_with_snapshot();
     commit_recovered_keys.mockResolvedValue({
       written: true,
+      verified: true,
       dropped_keks: 0,
       dropped_ratchet_keys: 2,
     });
@@ -788,6 +795,7 @@ describe("device recovery", () => {
       await reset_with_snapshot();
       commit_recovered_keys.mockResolvedValue({
         written: true,
+        verified: true,
         dropped_keks: 1,
         dropped_ratchet_keys: 0,
       });
@@ -830,6 +838,7 @@ describe("device recovery", () => {
 
       commit_recovered_keys.mockResolvedValue({
         written: true,
+        verified: true,
         dropped_keks: 0,
         dropped_ratchet_keys: 0,
       });
@@ -838,6 +847,50 @@ describe("device recovery", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("keeps the archive when the snapshot has no set aside key list", async () => {
+    const old_key = await make_key("old-pw");
+    const old = install_vault("old", old_key.armored, "old-pw");
+
+    await refresh_device_snapshot(USER);
+
+    const [record] = [...snapshots.values()];
+    const device = device_key!;
+    const secret = base64_to_array(server_secrets.get(record.snapshot_id)!);
+    const payload = (await open_device_snapshot(record, secret, device))!;
+
+    delete payload.set_aside_keks;
+    snapshots.set(record.snapshot_id, {
+      ...record,
+      ...(await seal_device_snapshot(payload, secret, device, record)),
+    });
+
+    const new_key = await make_key("new-pw");
+
+    install_vault("new", new_key.armored, "new-pw");
+    inactive_sets.set("set-1", old.blob);
+
+    expect(await run_device_recovery(USER)).toBe(0);
+    expect(commit_recovered_keys).toHaveBeenCalled();
+    expect(consume_inactive_key_set).not.toHaveBeenCalled();
+  });
+
+  it("does not spend an attempt when the saved vault cannot be read", async () => {
+    await reset_with_snapshot();
+    commit_recovered_keys.mockResolvedValue({
+      written: true,
+      verified: false,
+      unreadable: true,
+      dropped_keks: 0,
+      dropped_ratchet_keys: 0,
+    });
+
+    expect(await run_device_recovery(USER)).toBe(0);
+    expect(consume_inactive_key_set).not.toHaveBeenCalled();
+    expect(
+      localStorage.getItem(`astermail_device_recovery_attempts_${USER}`),
+    ).toBeNull();
   });
 
   it("renews the snapshot of an unchanged vault every three days", async () => {
