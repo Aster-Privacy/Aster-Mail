@@ -147,9 +147,8 @@ function render_hook(on_dismiss: () => void): {
   return { errors, loading, root };
 }
 
-const { DEADLINE_MAX_STRETCH, VIEWER_LOAD_DEADLINE_MS } = await import(
-  "@/services/load_deadline"
-);
+const { DEADLINE_MAX_STRETCH, VIEWER_LOAD_DEADLINE_MS } =
+  await import("@/services/load_deadline");
 const { is_message_opening } = await import("@/lib/message_open_gate");
 
 const BUSY_FACTOR = 3;
