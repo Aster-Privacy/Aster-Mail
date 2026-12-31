@@ -177,16 +177,20 @@ async function sealed_to_account_key(account_key: Uint8Array) {
   };
 }
 
-async function run_retry_rounds(attempt: () => Promise<unknown>) {
+function hold_retry_timers() {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  const stop = on_pending_decrypt_retry(() => void attempt());
+}
 
-  await attempt();
+async function run_retry_rounds(attempt: () => Promise<unknown>) {
+  let running: Promise<unknown> = attempt();
+  const stop = on_pending_decrypt_retry(() => {
+    running = attempt();
+  });
+
+  await running;
   for (let round = 0; round < 12; round += 1) {
     await vi.advanceTimersByTimeAsync(20_000);
-    for (let turn = 0; turn < 20; turn += 1) {
-      await new Promise((resolve) => setImmediate(resolve));
-    }
+    await running;
   }
   stop();
   vi.useRealTimers();
@@ -212,6 +216,8 @@ describe("email list envelopes that fail to decrypt", () => {
 
   it("does not retry every key on the next list refresh", async () => {
     const sealed = await sealed_to_missing_key();
+
+    hold_retry_timers();
 
     expect(await decrypt_envelope(sealed.encrypted, sealed.nonce, "m1")).toBe(
       null,
@@ -290,6 +296,7 @@ describe("email list envelopes that fail to decrypt", () => {
     const account_key = crypto.getRandomValues(new Uint8Array(32));
     const sealed = await sealed_to_account_key(account_key);
 
+    hold_retry_timers();
     h.keys_ready.forEach((callback) => callback());
 
     expect(await decrypt_envelope(sealed.encrypted, sealed.nonce, "m1")).toBe(

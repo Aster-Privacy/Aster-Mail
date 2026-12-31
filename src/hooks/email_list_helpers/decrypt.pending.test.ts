@@ -89,16 +89,20 @@ const ARMORED = array_to_base64(
   ),
 );
 
-async function run_retry_rounds(attempt: () => Promise<unknown>) {
+function hold_retry_timers() {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  const stop = on_pending_decrypt_retry(() => void attempt());
+}
 
-  await attempt();
+async function run_retry_rounds(attempt: () => Promise<unknown>) {
+  let running: Promise<unknown> = attempt();
+  const stop = on_pending_decrypt_retry(() => {
+    running = attempt();
+  });
+
+  await running;
   for (let round = 0; round < 12; round += 1) {
     await vi.advanceTimersByTimeAsync(20_000);
-    for (let turn = 0; turn < 20; turn += 1) {
-      await new Promise((resolve) => setImmediate(resolve));
-    }
+    await running;
   }
   stop();
   vi.useRealTimers();
@@ -139,6 +143,7 @@ describe("list envelopes whose decrypt hits a transient failure", () => {
 
   it("still remembers a failure when every key was tried with ready keys", async () => {
     h.recovery.mockResolvedValue(null);
+    hold_retry_timers();
 
     expect(await decrypt_envelope(ARMORED, "", "pgp-3")).toBe(null);
     expect(is_decrypt_failed("pgp-3")).toBe(false);
