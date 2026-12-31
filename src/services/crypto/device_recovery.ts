@@ -836,19 +836,27 @@ const NOTHING_RECOVERED: DeviceRecoveryResult = { restored: 0, consumed: 0 };
 
 export async function run_device_recovery(
   user_id: string,
+  on_restored?: () => void,
 ): Promise<DeviceRecoveryResult> {
   if (!(await device_recovery_enabled())) return NOTHING_RECOVERED;
 
   if (!get_raw_passphrase_from_memory() && session_password_needed()) {
-    void with_session_password(() => run_device_recovery(user_id), {
-      interactive: false,
-      defer_key: `device_recovery:${user_id}`,
-    });
+    void with_session_password(
+      () => run_device_recovery(user_id, on_restored),
+      {
+        interactive: false,
+        defer_key: `device_recovery:${user_id}`,
+      },
+    );
   }
 
-  return with_recovery_lock(user_id, NOTHING_RECOVERED, () =>
+  const result = await with_recovery_lock(user_id, NOTHING_RECOVERED, () =>
     run_locked(user_id),
   );
+
+  if (result.restored > 0) on_restored?.();
+
+  return result;
 }
 
 export async function maintain_device_snapshot(user_id: string): Promise<void> {

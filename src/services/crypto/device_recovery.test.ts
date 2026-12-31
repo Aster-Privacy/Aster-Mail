@@ -545,14 +545,18 @@ describe("device recovery", () => {
     memory_passphrase = null;
     session_needed = true;
 
-    expect((await run_device_recovery(USER)).consumed).toBe(0);
-    expect((await run_device_recovery(USER)).consumed).toBe(0);
+    const on_restored = vi.fn();
+
+    expect((await run_device_recovery(USER, on_restored)).consumed).toBe(0);
+    expect((await run_device_recovery(USER, on_restored)).consumed).toBe(0);
+    expect(on_restored).not.toHaveBeenCalled();
     expect(consume_inactive_key_set).not.toHaveBeenCalled();
     expect([...session_deferred.keys()]).toEqual([`device_recovery:${USER}`]);
 
     expect(await run_deferred_with_password("new-pw")).toEqual([
       { restored: 1, consumed: 1 },
     ]);
+    expect(on_restored).toHaveBeenCalledTimes(1);
     expect(consume_inactive_key_set).toHaveBeenCalledWith("set-1");
     expect(
       (commit_recovered_keys.mock.calls[0][0] as { passphrase: string })
