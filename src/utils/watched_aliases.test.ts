@@ -52,4 +52,10 @@ describe("reconcile_watched_aliases", () => {
       reconcile_watched_aliases(["a@x.org"], [], ["a@x.org", "c@x.org"]),
     ).toEqual(["c@x.org"]);
   });
+
+  it("keeps saved and new addresses when the earlier list is unknown", () => {
+    expect(
+      reconcile_watched_aliases(undefined, ["b@x.org"], ["a@x.org"]),
+    ).toEqual(["a@x.org", "b@x.org"]);
+  });
 });

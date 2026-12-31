@@ -327,7 +327,14 @@ export function find_message_alias(
   routing_token: string | undefined,
   addresses: (string | null | undefined)[],
 ): DecryptedEmailAlias | null {
-  const aliases = cached_aliases.data;
+  return find_message_alias_in(cached_aliases.data, routing_token, addresses);
+}
+
+export function find_message_alias_in(
+  aliases: readonly DecryptedEmailAlias[],
+  routing_token: string | undefined,
+  addresses: (string | null | undefined)[],
+): DecryptedEmailAlias | null {
   const by_token = routing_token
     ? aliases.find((alias) => alias.alias_address_hash === routing_token)
     : undefined;
@@ -339,7 +346,9 @@ export function find_message_alias(
 
     const wanted = normalize_address(address);
     const match = aliases.find(
-      (alias) => normalize_address(alias.full_address) === wanted,
+      (alias) =>
+        normalize_address(alias.full_address) === wanted &&
+        !(routing_token && alias.alias_address_hash),
     );
 
     if (match) return match;

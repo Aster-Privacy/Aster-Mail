@@ -786,6 +786,7 @@ export async function convert_preferences_to_account_key(
 const PREFS_CACHE_KEY = "aster_preferences_cache";
 const UNCACHED_PREFERENCE_KEYS: readonly string[] = [
   "learned_category_senders",
+  "watched_aliases",
 ];
 const TEXT_SIZE_CACHE_KEY = "aster_text_size";
 const MIGRATION_FLAGS_KEY = "aster_pref_migrations_done";
@@ -891,6 +892,7 @@ export function without_learned_base(prefs: UserPreferences): UserPreferences {
   const copy = { ...prefs } as Partial<UserPreferences>;
 
   delete copy.learned_category_senders;
+  delete copy.watched_aliases;
 
   return copy as UserPreferences;
 }

@@ -47,10 +47,11 @@ export function reconcile_watched_aliases(
 ): string[] {
   const saved = sanitize_watched_aliases(server);
 
-  if (!Array.isArray(base)) return saved;
+  const now = new Set(sanitize_watched_aliases(current));
+
+  if (!Array.isArray(base)) return sanitize_watched_aliases([...saved, ...now]);
 
   const before = new Set(sanitize_watched_aliases(base));
-  const now = new Set(sanitize_watched_aliases(current));
 
   return sanitize_watched_aliases([
     ...saved.filter((item) => now.has(item) || !before.has(item)),
