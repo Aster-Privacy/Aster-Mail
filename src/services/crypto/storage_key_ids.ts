@@ -27,7 +27,7 @@ import { zero_uint8_array } from "./secure_memory";
 import { collect_storage_lookup_keys } from "./storage_write_key";
 
 const STORAGE_KEY_ID_DOMAIN = "aster-storage-key-id-v1";
-const MAX_RETAINED_STORAGE_KEY_IDS = 64;
+const STORAGE_KEY_IDS_VERSION = 2;
 
 export const STORAGE_KEY_RETENTION_CODE = "STORAGE_KEY_RETENTION_REQUIRED";
 
@@ -50,32 +50,70 @@ export function storage_key_id(raw: Uint8Array): string {
   }
 }
 
+type StorageKeyVault = Pick<EncryptedVault, "data_kek" | "data_kek_random">;
+
+type HoldingStorageKeyVault = StorageKeyVault &
+  Pick<EncryptedVault, "legacy_keks" | "storage_rekey">;
+
+export interface StorageKeyFields {
+  storage_key_ids_version: number;
+  storage_key_ids?: StorageKeyIds;
+}
+
+function encoded_storage_key_id(encoded: string | undefined): string | null {
+  const raw = collect_storage_lookup_keys({ data_kek: encoded }, "pending")[0];
+
+  if (!raw) return null;
+
+  const id = storage_key_id(raw);
+
+  zero_uint8_array(raw);
+
+  return id;
+}
+
+function random_storage_key_id(vault: StorageKeyVault): string | null {
+  if (vault.data_kek_random !== true) return null;
+
+  return encoded_storage_key_id(vault.data_kek);
+}
+
+function holds_storage_key(vault: HoldingStorageKeyVault, id: string): boolean {
+  return [
+    ...(vault.storage_rekey?.prior_keys ?? []),
+    ...(vault.legacy_keks ?? []).map((entry) => entry.k),
+  ].some((encoded) => encoded_storage_key_id(encoded) === id);
+}
+
 export function collect_storage_key_ids(
-  vault: Pick<EncryptedVault, "data_kek" | "legacy_keks" | "storage_rekey">,
+  vault: HoldingStorageKeyVault,
+  replaced?: StorageKeyVault | null,
 ): StorageKeyIds | null {
-  const current_raw = collect_storage_lookup_keys(
-    { data_kek: vault.data_kek },
-    "pending",
-  )[0];
+  const current = random_storage_key_id(vault);
 
-  if (!current_raw) return null;
+  if (!current) return null;
 
-  const current = storage_key_id(current_raw);
+  const previous = replaced ? random_storage_key_id(replaced) : null;
 
-  zero_uint8_array(current_raw);
+  return {
+    current,
+    retained:
+      previous && previous !== current && holds_storage_key(vault, previous)
+        ? [previous]
+        : [],
+  };
+}
 
-  const retained: string[] = [];
+export function storage_key_fields(
+  vault: HoldingStorageKeyVault,
+  replaced?: StorageKeyVault | null,
+): StorageKeyFields {
+  const storage_key_ids = collect_storage_key_ids(vault, replaced);
 
-  for (const raw of collect_storage_lookup_keys(vault, "all")) {
-    const id = storage_key_id(raw);
-
-    zero_uint8_array(raw);
-    if (id === current || retained.includes(id)) continue;
-    if (retained.length >= MAX_RETAINED_STORAGE_KEY_IDS - 1) continue;
-    retained.push(id);
-  }
-
-  return { current, retained };
+  return {
+    storage_key_ids_version: STORAGE_KEY_IDS_VERSION,
+    ...(storage_key_ids ? { storage_key_ids } : {}),
+  };
 }
 
 export function is_storage_key_retention_conflict(response: {

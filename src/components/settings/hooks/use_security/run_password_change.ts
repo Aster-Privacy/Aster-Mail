@@ -38,7 +38,7 @@ import {
 import { begin_gated_vault_write } from "@/services/crypto/gated_vault_write";
 import { reprotect_vault_keys_for_password_change } from "@/services/crypto/identity_key_materials";
 import { collect_vault_key_fingerprints } from "@/services/crypto/vault_key_fingerprints";
-import { collect_storage_key_ids } from "@/services/crypto/storage_key_ids";
+import { storage_key_fields } from "@/services/crypto/storage_key_ids";
 import { change_password, get_user_salt } from "@/services/api/auth";
 import {
   perform_step_up_webauthn_assertion,
@@ -264,6 +264,10 @@ export async function run_password_change(
     }
 
     vault = loaded.vault;
+    const replaced_storage_key = {
+      data_kek: vault.data_kek,
+      data_kek_random: vault.data_kek_random,
+    };
     const cas_field: { expected_vault_sha256?: string } = loaded.server_blob
       ?.vault_sha256
       ? { expected_vault_sha256: loaded.server_blob.vault_sha256 }
@@ -354,8 +358,7 @@ export async function run_password_change(
     const fingerprint_field = vault_key_fingerprints.length
       ? { vault_key_fingerprints }
       : {};
-    const storage_key_ids = collect_storage_key_ids(vault);
-    const storage_key_field = storage_key_ids ? { storage_key_ids } : {};
+    const storage_key_field = storage_key_fields(vault, replaced_storage_key);
 
     const written = await write_vault_at_level(
       vault_write_iterations(),

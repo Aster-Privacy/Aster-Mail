@@ -33,13 +33,7 @@ import {
   type VaultKdfIterations,
 } from "./vault_level2";
 import { is_rolled_back_vault } from "./vault_generation";
-import { collect_storage_key_ids } from "./storage_key_ids";
-
-function storage_key_field(vault: EncryptedVault): Record<string, unknown> {
-  const storage_key_ids = collect_storage_key_ids(vault);
-
-  return storage_key_ids ? { storage_key_ids } : {};
-}
+import { storage_key_fields } from "./storage_key_ids";
 
 export const VAULT_CHANGED = "VAULT_CHANGED";
 
@@ -308,7 +302,7 @@ async function attempt_vault_work_factor(
       vault_kdf_iterations: VAULT_KDF_ITERATIONS_LEVEL2,
       expected_vault_sha256: view.vault_sha256,
       ...(fingerprints.length ? { vault_key_fingerprints: fingerprints } : {}),
-      ...storage_key_field(vault),
+      ...storage_key_fields(vault),
     });
 
     if (!response.error) {

@@ -299,6 +299,7 @@ export interface SaveRecoveryBackupOptions {
   backup_key_fingerprints?: string[];
   vault_key_fingerprints?: string[];
   storage_key_ids?: { current: string; retained: string[] };
+  storage_key_ids_version?: number;
   archived_key_set_rewraps?: {
     inactive_vault_id: string;
     recovery_shares: RecoveryShareData[];
