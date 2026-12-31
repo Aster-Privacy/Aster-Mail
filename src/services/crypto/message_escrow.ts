@@ -33,6 +33,7 @@ import {
   IDENTITY_ESCROW_KEY_PREFIX,
   identity_escrow_aad,
   identity_escrow_keys,
+  type IdentityEscrowKey,
   identity_escrow_row_id,
 } from "./identity_escrow";
 import {
@@ -304,6 +305,7 @@ export function bound_escrow_key(dedupe_key: string): string {
 }
 
 interface BoundEscrowPayload {
+  retired_key?: boolean;
   sender: string;
   conversation_id: string;
   plaintext: string;
@@ -668,18 +670,18 @@ async function open_bound_row(
 }
 
 async function open_identity_row(
-  keys: CryptoKey[],
+  keys: IdentityEscrowKey[],
   row: EscrowEntry,
   dedupe_key: string,
 ): Promise<BoundEscrowPayload | null> {
-  for (const key of keys) {
+  for (const { key, retired } of keys) {
     const payload = await open_bound_row(
       key,
       row,
       identity_escrow_aad(dedupe_key),
     );
 
-    if (payload) return payload;
+    if (payload) return retired ? { ...payload, retired_key: true } : payload;
   }
 
   return null;
@@ -771,7 +773,7 @@ async function adopt_bound_payload(
   await set_cached_ratchet_plaintext(
     dedupe_key,
     bound.plaintext,
-    false,
+    bound.retired_key === true,
     binding,
     bound.unconfirmed_sender,
     bound.sender_identity_key,
@@ -804,7 +806,9 @@ export async function fetch_verified_from_escrow(
 
   const bound = lookup.payload;
 
-  if (!payload_matches_binding(bound, binding)) return null;
+  if (bound.retired_key || !payload_matches_binding(bound, binding)) {
+    return null;
+  }
 
   await copies.remember(dedupe_key);
   await adopt_bound_payload(dedupe_key, bound, binding);
@@ -837,12 +841,12 @@ export async function fetch_from_escrow(
 
     if (!payload_matches_binding(bound, binding)) return null;
 
-    await copies.remember(dedupe_key);
+    if (!bound.retired_key) await copies.remember(dedupe_key);
     await adopt_bound_payload(dedupe_key, bound, binding);
 
     return {
       plaintext: bound.plaintext,
-      verified: true,
+      verified: !bound.retired_key,
       unconfirmed_sender: bound.unconfirmed_sender,
       downgraded: bound.downgraded,
       account_unbound: bound.account_unbound,
@@ -886,7 +890,7 @@ export async function fetch_from_escrow(
 async function open_listed_row(
   entry: EscrowEntry,
   escrow_key: CryptoKey | null,
-  identity_keys: CryptoKey[],
+  identity_keys: IdentityEscrowKey[],
 ): Promise<{ dedupe_key: string; payload: BoundEscrowPayload } | null> {
   if (escrow_key && entry.message_id.startsWith(BOUND_ESCROW_KEY_PREFIX)) {
     const dedupe_key = entry.message_id.slice(BOUND_ESCROW_KEY_PREFIX.length);
@@ -925,18 +929,31 @@ export async function sync_escrow_to_cache(): Promise<void> {
 
   if (response.error || !response.data) return;
 
+  const bound_rows = new Set(response.data.map((entry) => entry.message_id));
+
   for (const entry of response.data) {
+    if (
+      entry.message_id.startsWith(IDENTITY_ESCROW_KEY_PREFIX) &&
+      bound_rows.has(
+        bound_escrow_key(
+          entry.message_id.slice(IDENTITY_ESCROW_KEY_PREFIX.length),
+        ),
+      )
+    ) {
+      continue;
+    }
+
     const opened = await open_listed_row(entry, escrow_key, identity_keys);
 
     if (!opened) continue;
     const { dedupe_key, payload } = opened;
 
-    await copies.remember(dedupe_key);
+    if (!payload.retired_key) await copies.remember(dedupe_key);
 
     await set_cached_ratchet_plaintext(
       dedupe_key,
       payload.plaintext,
-      false,
+      payload.retired_key === true,
       {
         sender: payload.sender,
         conversation_id: payload.conversation_id,
