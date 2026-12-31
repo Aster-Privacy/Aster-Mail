@@ -830,6 +830,8 @@ export const zh_TW = {
     undo_send_too_late: "此郵件已寄出，無法取消傳送。",
     email_sent_successfully: "郵件傳送成功",
     scheduled_email_cancelled: "定時郵件已取消",
+    scheduled_cancel_draft_failed:
+      "無法儲存草稿，因此這封郵件仍在排程中。請再試一次。",
     scheduled_cancel_failed: "此定時郵件未取消。請重試。",
     scheduled_cancel_partial: "部分定時郵件未取消。請重試。",
     email_snoozed: "郵件已暫停提醒",

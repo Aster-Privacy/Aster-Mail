@@ -952,6 +952,8 @@ export const es = {
     undo_send_too_late: "Este mensaje ya se envió y no se puede recuperar.",
     email_sent_successfully: "Correo enviado exitosamente",
     scheduled_email_cancelled: "Correo programado cancelado",
+    scheduled_cancel_draft_failed:
+      "No se pudo guardar un borrador, así que este correo sigue programado. Inténtalo de nuevo.",
     scheduled_cancel_failed:
       "No se canceló este correo programado. Inténtalo de nuevo.",
     scheduled_cancel_partial:

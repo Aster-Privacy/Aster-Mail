@@ -925,6 +925,8 @@ export const hi = {
     undo_send_too_late: "यह संदेश पहले ही भेजा जा चुका है और वापस नहीं लिया जा सकता।",
     email_sent_successfully: "ईमेल सफलतापूर्वक भेज दिया गया",
     scheduled_email_cancelled: "शेड्यूल किया गया ईमेल रद्द हो गया",
+    scheduled_cancel_draft_failed:
+      "ड्राफ़्ट सेव नहीं हो सका, इसलिए यह ईमेल अब भी शेड्यूल है। फिर से कोशिश करें।",
     scheduled_cancel_failed: "यह शेड्यूल किया गया ईमेल रद्द नहीं हुआ। फिर से कोशिश करें।",
     scheduled_cancel_partial: "कुछ शेड्यूल किए गए ईमेल रद्द नहीं हुए। फिर से कोशिश करें।",
     email_snoozed: "ईमेल स्नूज़ हो गया",

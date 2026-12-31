@@ -928,6 +928,8 @@ export const tr = {
     undo_send_too_late: "Bu ileti zaten gönderildi ve geri alınamaz.",
     email_sent_successfully: "E-posta başarıyla gönderildi",
     scheduled_email_cancelled: "Zamanlanmış e-posta iptal edildi",
+    scheduled_cancel_draft_failed:
+      "Taslak kaydedilemediği için bu e-posta hâlâ zamanlanmış durumda. Tekrar deneyin.",
     scheduled_cancel_failed:
       "Bu zamanlanmış e-posta iptal edilmedi. Yeniden deneyin.",
     scheduled_cancel_partial:

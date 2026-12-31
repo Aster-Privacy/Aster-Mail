@@ -953,6 +953,8 @@ export const fr = {
       "Ce message a déjà été envoyé et ne peut pas être rappelé.",
     email_sent_successfully: "E-mail envoyé avec succès",
     scheduled_email_cancelled: "E-mail programmé annulé",
+    scheduled_cancel_draft_failed:
+      "Impossible d’enregistrer un brouillon. Cet e-mail reste programmé. Réessayez.",
     scheduled_cancel_failed:
       "Cet e-mail programmé n'a pas été annulé. Réessayez.",
     scheduled_cancel_partial:

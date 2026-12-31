@@ -38,11 +38,11 @@ import { build_plain_preview } from "@/utils/preview_text";
 import {
   list_scheduled_emails,
   get_scheduled_email,
-  cancel_scheduled_email,
   type ScheduledEmail,
   type ScheduledEmailWithContent,
   type ScheduledEmailStatus,
 } from "@/services/api/scheduled";
+import { cancel_scheduled_keeping_draft } from "@/services/scheduled_draft_copy";
 import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { live_account_id } from "@/services/compose_owner";
 import { use_auth } from "@/contexts/auth_context";
@@ -549,7 +549,7 @@ export function use_scheduled_emails(
   const cancel_single = useCallback(
     async (id: string): Promise<boolean> => {
       remove_from_state([id]);
-      const result = await cancel_scheduled_email(id);
+      const result = await cancel_scheduled_keeping_draft(id);
 
       if (result.data?.success) {
         invalidate_mail_stats();
@@ -571,7 +571,7 @@ export function use_scheduled_emails(
 
       remove_from_state(ids);
       const results = await Promise.allSettled(
-        ids.map((id) => cancel_scheduled_email(id)),
+        ids.map((id) => cancel_scheduled_keeping_draft(id)),
       );
       const succeeded_ids = ids.filter((_id, i) => {
         const r = results[i];

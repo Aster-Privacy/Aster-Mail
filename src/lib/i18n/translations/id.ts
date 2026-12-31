@@ -706,6 +706,8 @@ const common_id_additional = {
     "Pesan ini sudah dikirim dan tidak dapat ditarik kembali.",
   email_sent_successfully: "Email berhasil dikirim",
   scheduled_email_cancelled: "Pengiriman email terjadwal dibatalkan",
+  scheduled_cancel_draft_failed:
+    "Draf tidak dapat disimpan, jadi email ini masih terjadwal. Coba lagi.",
   scheduled_cancel_failed:
     "Pengiriman email terjadwal ini tidak dibatalkan. Coba lagi.",
   scheduled_cancel_partial:

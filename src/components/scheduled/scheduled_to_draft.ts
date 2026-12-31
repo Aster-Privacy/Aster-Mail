@@ -25,7 +25,11 @@ import {
   cancel_scheduled_email,
   type ScheduledEmailWithContent,
 } from "@/services/api/scheduled";
-import { create_draft, delete_draft } from "@/services/api/multi_drafts";
+import { delete_draft } from "@/services/api/multi_drafts";
+import {
+  create_scheduled_draft,
+  draft_from_scheduled,
+} from "@/services/scheduled_draft_copy";
 import {
   emit_scheduled_cancelled,
   emit_scheduled_changed,
@@ -53,32 +57,8 @@ export async function scheduled_to_draft(
   if (draft_save_refused(owner)) return { error: refused_error };
 
   const { content } = email;
-  const is_reply = Boolean(
-    content.in_reply_to || content.thread_id || content.reply_to_id,
-  );
-  const draft_type = is_reply ? "reply" : "new";
-  const draft_content = {
-    to_recipients: content.to_recipients,
-    cc_recipients: content.cc_recipients,
-    bcc_recipients: content.bcc_recipients,
-    subject: content.subject,
-    message:
-      content.is_plain_text && content.plain_body !== undefined
-        ? content.plain_body
-        : content.body,
-    from_email: content.from?.email,
-    ...(content.is_plain_text ? { is_plain_text: true } : {}),
-  };
-
-  const created = await create_draft(
-    draft_content,
-    vault,
-    draft_type,
-    content.reply_to_id,
-    undefined,
-    content.thread_id,
-    owner,
-  );
+  const { draft_type, draft_content } = draft_from_scheduled(email);
+  const created = await create_scheduled_draft(email, vault, owner);
 
   if (created.owner_refused) return { error: refused_error };
 

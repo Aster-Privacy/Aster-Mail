@@ -832,6 +832,8 @@ export const pt_br = {
       "Esta mensagem já foi enviada e não pode ser recuperada.",
     email_sent_successfully: "E-mail enviado com sucesso",
     scheduled_email_cancelled: "E-mail agendado cancelado",
+    scheduled_cancel_draft_failed:
+      "Não foi possível salvar um rascunho, então este e-mail continua agendado. Tente novamente.",
     scheduled_cancel_failed:
       "Este e-mail agendado não foi cancelado. Tente novamente.",
     scheduled_cancel_partial:

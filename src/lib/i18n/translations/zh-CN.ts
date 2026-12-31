@@ -830,6 +830,8 @@ export const zh_CN = {
     undo_send_too_late: "此邮件已发送，无法撤回。",
     email_sent_successfully: "邮件发送成功",
     scheduled_email_cancelled: "定时邮件已取消",
+    scheduled_cancel_draft_failed:
+      "无法保存草稿，因此这封邮件仍处于定时发送状态。请重试。",
     scheduled_cancel_failed: "此定时邮件未取消。请重试。",
     scheduled_cancel_partial: "部分定时邮件未取消。请重试。",
     email_snoozed: "邮件已暂停提醒",

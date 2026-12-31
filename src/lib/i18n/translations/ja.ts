@@ -980,6 +980,8 @@ export const ja = {
     undo_send_too_late: "このメッセージは送信済みのため、取り消せません。",
     email_sent_successfully: "メールの送信に成功しました",
     scheduled_email_cancelled: "予約メールをキャンセルしました",
+    scheduled_cancel_draft_failed:
+      "下書きを保存できなかったため、このメールは予約されたままです。もう一度お試しください。",
     scheduled_cancel_failed:
       "この予約メールはキャンセルされませんでした。もう一度お試しください。",
     scheduled_cancel_partial:

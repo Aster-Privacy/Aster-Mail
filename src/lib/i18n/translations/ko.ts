@@ -971,6 +971,8 @@ export const ko = {
     undo_send_too_late: "이 메시지는 이미 전송되어 취소할 수 없습니다.",
     email_sent_successfully: "이메일이 성공적으로 전송되었습니다",
     scheduled_email_cancelled: "예약된 이메일이 취소되었습니다",
+    scheduled_cancel_draft_failed:
+      "임시보관함에 저장할 수 없어 이 이메일은 계속 예약되어 있습니다. 다시 시도하세요.",
     scheduled_cancel_failed:
       "이 예약 이메일이 취소되지 않았습니다. 다시 시도하세요.",
     scheduled_cancel_partial:
