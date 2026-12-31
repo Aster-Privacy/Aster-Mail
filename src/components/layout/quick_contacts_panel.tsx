@@ -104,7 +104,6 @@ import {
   create_contact_encrypted,
   decrypt_contacts,
   list_contacts,
-  is_contact_in_trash,
   update_contact_encrypted,
 } from "@/services/api/contacts";
 import { is_contact_trashed } from "@/lib/contact_trash";
@@ -626,13 +625,6 @@ export function QuickContactsPanel({
 
       set_is_saving(true);
       try {
-        if (editor_contact && (await is_contact_in_trash(editor_contact.id))) {
-          close_editor();
-          show_toast(t("common.failed_to_save_contact"), "error");
-          emit_contacts_changed();
-
-          return;
-        }
         const saved_at = new Date().toISOString();
         let saved: DecryptedContact;
 

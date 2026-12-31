@@ -63,7 +63,7 @@ import {
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { get_key, store_key } from "@/services/crypto/crypto_key_cache";
 import { get_active_translations } from "@/lib/i18n/translations";
-import { is_contact_trashed } from "@/lib/contact_trash";
+import { apply_server_group_membership } from "@/utils/contact_group_membership";
 import { note_local_contact_write } from "@/services/contact_local_writes";
 import { normalize_related_people } from "@/utils/contact_relations";
 import { normalize_social_networks } from "@/utils/contact_socials";
@@ -621,20 +621,6 @@ export async function get_contact(
   return api_client.get<Contact>(`/contacts/v1/${contact_id}`, config);
 }
 
-export async function is_contact_in_trash(
-  contact_id: string,
-): Promise<boolean> {
-  const response = await get_contact(contact_id);
-
-  if (!response.data) return false;
-
-  try {
-    return is_contact_trashed(await decrypt_contact(response.data));
-  } catch {
-    return false;
-  }
-}
-
 export async function create_contact(
   data: CreateContactRequest,
 ): Promise<ApiResponse<CreateContactResponse>> {
@@ -715,7 +701,9 @@ async function fetch_contact_version(
 
   if (!response.data) return null;
 
-  const contact = await decrypt_contact(response.data);
+  const [contact] = await apply_server_group_membership([
+    await decrypt_contact(response.data),
+  ]);
 
   return { form: form_of(contact), revision: contact.revision };
 }

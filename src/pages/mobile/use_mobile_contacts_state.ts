@@ -56,14 +56,10 @@ import {
   sync_legacy_fields,
   saved_contact,
 } from "@/components/common/hooks/contacts_state_helpers";
-import {
-  to_address_entries,
-  to_email_entries,
-  to_phone_entries,
-} from "@/components/common/contacts/contact_detail_panel/helpers";
 import { ignore_error } from "@/lib/ignore_error";
 import { is_contact_trashed } from "@/lib/contact_trash";
 import { contact_index_letter } from "@/lib/contact_index_letter";
+import { contact_to_form } from "./mobile_contact_to_form";
 
 const MASS_EMAIL_LIMIT = 10;
 
@@ -90,38 +86,6 @@ function new_contact_form(): ContactFormData {
     email_entries: [{ value: "", type: "home" }],
     phone_entries: [],
     address_entries: [],
-  };
-}
-
-function contact_to_form(contact: DecryptedContact): ContactFormData {
-  const base = contact_to_form_data(contact);
-  const email_entries = to_email_entries(contact);
-
-  return {
-    ...base,
-    email_entries:
-      email_entries.length > 0 ? email_entries : [{ value: "", type: "home" }],
-    phone_entries: to_phone_entries(contact),
-    address_entries: to_address_entries(contact),
-    emails: base.emails.length > 0 ? [...base.emails] : [""],
-    phone: base.phone ?? "",
-    company: base.company ?? "",
-    job_title: base.job_title ?? "",
-    birthday: base.birthday ?? "",
-    notes: base.notes ?? "",
-    address: base.address ?? {
-      street: "",
-      city: "",
-      state: "",
-      postal_code: "",
-      country: "",
-    },
-    social_links: base.social_links ?? {
-      website: "",
-      linkedin: "",
-      twitter: "",
-      github: "",
-    },
   };
 }
 

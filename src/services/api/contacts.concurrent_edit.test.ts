@@ -68,8 +68,12 @@ vi.mock("@/services/crypto/memory_key_store", () => {
 
 const { update_contact_encrypted } = await import("./contacts");
 const { merge_contact_forms } = await import("./contacts_merge");
-const { contact_to_form_data, saved_contact } =
+const { contact_to_form_data, reconcile_entry_fields, saved_contact } =
   await import("@/components/common/hooks/contacts_state_helpers");
+const { edit_state_to_form, to_edit_state } =
+  await import("@/components/common/contacts/contact_detail_panel/helpers");
+const { contact_to_form } =
+  await import("@/pages/mobile/mobile_contact_to_form");
 
 const base = {
   id: "c1",
@@ -129,14 +133,18 @@ describe("update_contact_encrypted", () => {
     put
       .mockResolvedValueOnce({ error: "changed", code: "CONFLICT" })
       .mockResolvedValueOnce({ data: { success: true } });
-    get.mockResolvedValue({
-      data: {
-        id: "c1",
-        revision: 4,
-        encrypted_data: btoa(String.fromCharCode(...newer)),
-        data_nonce: btoa("nonce-nonce1"),
-      },
-    });
+    get.mockImplementation(async (path: string) =>
+      path.includes("memberships")
+        ? { data: { memberships: [] } }
+        : {
+            data: {
+              id: "c1",
+              revision: 4,
+              encrypted_data: btoa(String.fromCharCode(...newer)),
+              data_nonce: btoa("nonce-nonce1"),
+            },
+          },
+    );
 
     const result = await update_contact_encrypted(
       "c1",
@@ -165,6 +173,7 @@ describe("update_contact_encrypted", () => {
 describe("saving from a copy that is behind", () => {
   let stored: Record<string, unknown>;
   let revision: number;
+  let memberships: { contact_id: string; group_id: string }[];
 
   const encode = (value: unknown) =>
     btoa(
@@ -200,16 +209,21 @@ describe("saving from a copy that is behind", () => {
   beforeEach(() => {
     stored = { ...form, emails: ["sam@example.com"] };
     revision = 3;
+    memberships = [];
     get.mockReset();
     put.mockReset();
-    get.mockImplementation(async () => ({
-      data: {
-        id: "c1",
-        revision,
-        encrypted_data: encode(stored),
-        data_nonce: btoa("nonce-nonce1"),
-      },
-    }));
+    get.mockImplementation(async (path: string) =>
+      path.includes("memberships")
+        ? { data: { memberships } }
+        : {
+            data: {
+              id: "c1",
+              revision,
+              encrypted_data: encode(stored),
+              data_nonce: btoa("nonce-nonce1"),
+            },
+          },
+    );
     put.mockImplementation(async (_path, body) => {
       if (body.expected_revision !== revision) {
         return { error: "changed", code: "CONFLICT" };
@@ -303,5 +317,124 @@ describe("saving from a copy that is behind", () => {
       notes: "from the phone",
       emails: ["sam@example.com", "sam@work.example.com"],
     });
+  });
+
+  const submit = async (
+    form_data: Parameters<typeof update_contact_encrypted>[1],
+    local: DecryptedContact,
+  ) => {
+    const response = await update_contact_encrypted(local.id, form_data, local);
+
+    expect(response.error).toBeUndefined();
+  };
+
+  const two_emails = {
+    ...base,
+    emails: ["sam@example.com", "old@example.com"],
+  };
+
+  it("keeps an email removed on the mobile form removed", async () => {
+    remote_change({
+      emails: ["sam@example.com", "old@example.com", "phone@example.com"],
+    });
+
+    const edited = contact_to_form(two_emails);
+
+    edited.email_entries = edited.email_entries!.slice(0, 1);
+    await submit(
+      reconcile_entry_fields(
+        { ...edited, emails: ["sam@example.com"] },
+        contact_to_form_data(two_emails),
+      ),
+      two_emails,
+    );
+
+    expect(stored.emails).toEqual(["sam@example.com", "phone@example.com"]);
+  });
+
+  it("does not repeat an email whose type changed", async () => {
+    remote_change({ emails: ["sam@example.com", "phone@example.com"] });
+
+    const draft = to_edit_state(base);
+
+    draft.email_entries = [{ value: "sam@example.com", type: "work" }];
+    await submit(edit_state_to_form(draft, base, false), base);
+
+    expect(stored.email_entries).toEqual([
+      { value: "sam@example.com", type: "work" },
+      { value: "phone@example.com", type: "other" },
+    ]);
+  });
+
+  it("keeps a job title changed elsewhere when only notes changed", async () => {
+    const titled = { ...base, job_title: "Writer" };
+
+    remote_change({ job_title: "Editor" });
+    await submit(
+      edit_state_to_form(
+        { ...to_edit_state(titled), notes: "mine" },
+        titled,
+        false,
+      ),
+      titled,
+    );
+
+    expect(stored).toMatchObject({
+      job_title: "Editor",
+      role: "Editor",
+      notes: "mine",
+    });
+  });
+
+  it("keeps both phone numbers added on each side", async () => {
+    remote_change({ phone: "555 0100" });
+    await submit(
+      reconcile_entry_fields(
+        { ...contact_to_form_data(base), phone: "555 0199" },
+        contact_to_form_data(base),
+      ),
+      base,
+    );
+
+    expect(stored.phone_entries).toEqual([
+      { value: "555 0199", type: "mobile" },
+      { value: "555 0100", type: "mobile" },
+    ]);
+  });
+
+  it("caps the history and leaves the photo out of it", async () => {
+    const history = Array.from({ length: 5 }, (_, i) => ({
+      changed_at: `2026-01-0${i + 1}T00:00:00Z`,
+      data: { ...form, emails: [], notes: `n${i}` },
+    }));
+
+    remote_change({
+      notes: "theirs",
+      avatar_url: "data:image/png;base64,AA",
+      revisions: history,
+    });
+    await submit({ ...contact_to_form_data(base), notes: "mine" }, base);
+
+    const revisions = stored.revisions as { data: Record<string, unknown> }[];
+
+    expect(revisions).toHaveLength(5);
+    expect(revisions[0].data.notes).toBe("theirs");
+    expect(revisions[0].data.avatar_url).toBeUndefined();
+  });
+
+  it("keeps a group added on the server since you opened the contact", async () => {
+    memberships = [{ contact_id: "c1", group_id: "g2" }];
+    remote_change({});
+    await submit({ ...contact_to_form_data(base), notes: "mine" }, base);
+
+    expect(stored.groups).toEqual(["g2"]);
+  });
+
+  it("restores a contact moved to trash elsewhere while you edited it", async () => {
+    remote_change({ deleted_at: "2026-01-01T00:00:00.000Z" });
+    await submit({ ...contact_to_form_data(base), notes: "mine" }, base);
+
+    expect(stored.deleted_at).toBeUndefined();
+    expect(stored.notes).toBe("mine");
   });
 });
