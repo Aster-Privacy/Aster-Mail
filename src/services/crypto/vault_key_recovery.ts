@@ -56,6 +56,7 @@ import {
 } from "@/services/crypto/identity_key_materials";
 import { get_cached_preferences } from "@/services/api/preferences";
 import { carry_missing_storage_keys } from "@/services/crypto/storage_key_union";
+import { merge_unswept_server_known_keks } from "@/services/crypto/server_known_keys";
 import { array_to_base64, base64_to_array } from "@/services/crypto/base64";
 import { parse_vault_kdf_iterations } from "@/services/crypto/vault_level2";
 
@@ -644,6 +645,24 @@ async function decrypt_history_entries(
   return archived;
 }
 
+function carry_missing_unswept_keks(
+  vault: EncryptedVault,
+  archived: readonly EncryptedVault[],
+): EncryptedVault {
+  const merged = merge_unswept_server_known_keks(
+    [
+      ...archived.map((source) => source.unswept_server_known_keks),
+      vault.unswept_server_known_keks,
+    ],
+    vault.server_known_swept_ids,
+  );
+  const held = new Set(vault.unswept_server_known_keks);
+
+  if (merged.every((encoded) => held.has(encoded))) return vault;
+
+  return { ...vault, unswept_server_known_keks: merged };
+}
+
 export async function recover_storage_keys_from_history_locked(
   previous_password?: string,
   history?: readonly EncryptedVault[],
@@ -666,7 +685,10 @@ export async function recover_storage_keys_from_history_locked(
 
   if (!archived) return { recovered: 0, complete: false };
 
-  const next_vault = carry_missing_storage_keys(vault, [...archived]);
+  const next_vault = carry_missing_unswept_keks(
+    carry_missing_storage_keys(vault, [...archived]),
+    archived,
+  );
 
   if (next_vault === vault) return { recovered: 0, complete: true };
 
@@ -821,6 +843,8 @@ export async function history_covered_by(
   }
 
   if (carry_missing_storage_keys(vault, [...archived]) !== vault) return false;
+
+  if (carry_missing_unswept_keks(vault, archived) !== vault) return false;
 
   if ((await missing_same_key_texts(vault, [...archived])).length) return false;
 

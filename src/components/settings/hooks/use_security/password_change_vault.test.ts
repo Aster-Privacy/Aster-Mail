@@ -41,6 +41,7 @@ vi.mock("@/services/api/client", () => ({
 }));
 
 import {
+  adopt_memory_storage_fields,
   load_password_change_vault,
   PASSWORD_CHANGE_VAULT_ERROR_KEYS,
 } from "./password_change_vault";
@@ -248,5 +249,23 @@ describe("load_password_change_vault", () => {
 
       expect(bundle[namespace][name]).toBeTruthy();
     }
+  });
+});
+
+describe("adopt_memory_storage_fields", () => {
+  it("keeps the storage keys that still have items to move from both vaults", () => {
+    const first = btoa("a".repeat(32));
+    const second = btoa("b".repeat(32));
+    const vault = {
+      ...vault_with("server"),
+      unswept_server_known_keks: [first],
+    };
+
+    adopt_memory_storage_fields(vault, {
+      ...vault_with("memory"),
+      unswept_server_known_keks: [second],
+    });
+
+    expect(vault.unswept_server_known_keks).toEqual([first, second]);
   });
 });
