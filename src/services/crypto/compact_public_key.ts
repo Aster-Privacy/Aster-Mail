@@ -134,7 +134,7 @@ export async function build_compact_public_key(
   user.otherCertifications = [];
   user.revocationSignatures = [];
   copy.users = [user as unknown as (typeof copy.users)[number]];
-  copy.directSignatures = [];
+  (copy as unknown as { directSignatures: unknown[] }).directSignatures = [];
 
   return copy.armor();
 }
