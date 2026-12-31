@@ -30,7 +30,7 @@ import {
   useCallback,
 } from "react";
 import { createPortal } from "react-dom";
-import { PaperClipIcon } from "@heroicons/react/20/solid";
+import { PaperClipIcon, PhotoIcon } from "@heroicons/react/20/solid";
 import { FaceSmileIcon } from "@/components/icons/theme_icons";
 
 import { LinkTool } from "./link_tool";
@@ -48,6 +48,7 @@ import {
   preload_emoji_picker,
 } from "@/components/compose/lazy_emoji_picker";
 
+const INLINE_IMAGE_ACCEPT = "image/png,image/jpeg,image/gif,image/webp";
 const EMOJI_PICKER_WIDTH = 416;
 const EMOJI_PICKER_HEIGHT = 440;
 const VIEWPORT_MARGIN = 8;
@@ -77,6 +78,7 @@ export function InsertTools({ compose }: { compose: ComposeToolbarState }) {
   const emoji_btn_ref = useRef<HTMLButtonElement>(null);
   const emoji_picker_ref = useRef<HTMLDivElement>(null);
   const emoji_panel_id = useId();
+  const image_input_ref = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!show_emoji) return;
@@ -135,7 +137,35 @@ export function InsertTools({ compose }: { compose: ComposeToolbarState }) {
         <PaperClipIcon className="w-5 h-5" />
       </ToolbarButton>
 
-      {editor && !compose.is_plain_text_mode && <LinkTool editor={editor} />}
+      {editor && !compose.is_plain_text_mode && (
+        <>
+          <ToolbarButton
+            title={t("mail.insert_image")}
+            onClick={() => {
+              freeze_selection();
+              image_input_ref.current?.click();
+            }}
+          >
+            <PhotoIcon className="w-5 h-5" />
+          </ToolbarButton>
+          <input
+            ref={image_input_ref}
+            multiple
+            accept={INLINE_IMAGE_ACCEPT}
+            className="hidden"
+            data-testid="compose_inline_image_input"
+            type="file"
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? []);
+
+              e.target.value = "";
+              if (files.length === 0) return;
+              apply_with_frozen_selection(() => editor.insert_files(files));
+            }}
+          />
+          <LinkTool editor={editor} />
+        </>
+      )}
 
       {editor && (
         <div>
