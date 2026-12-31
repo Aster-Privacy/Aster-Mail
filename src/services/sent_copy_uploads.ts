@@ -317,9 +317,17 @@ async function run_upload(
 
 export async function prepare_sent_copy(
   attachments: Attachment[],
+  session_keys: Uint8Array[] | null = null,
 ): Promise<CreateAttachmentRequest[] | null> {
   try {
-    const encrypted = await encrypt_attachments_for_send(attachments);
+    const encrypted = await encrypt_attachments_for_send(
+      attachments,
+      undefined,
+      false,
+      {},
+      null,
+      session_keys,
+    );
 
     return encrypted.map((file, position) => ({
       encrypted_data: file.encrypted_data,
