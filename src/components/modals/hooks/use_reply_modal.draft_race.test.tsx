@@ -2171,6 +2171,11 @@ describe("reply modal drafts around a send", () => {
     await render_hook(props);
     await type_reply("<p>See you on Friday</p>");
     await advance(1_600);
+    await act(async () => {
+      await vi.waitFor(() =>
+        expect(mocks.create_draft).toHaveBeenCalledTimes(1),
+      );
+    });
 
     expect(mocks.update_draft).toHaveBeenCalledTimes(1);
     expect(mocks.create_draft).toHaveBeenCalledTimes(1);
