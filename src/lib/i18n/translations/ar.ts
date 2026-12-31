@@ -1832,6 +1832,12 @@ export const ar = {
     suspended_since_with_deletion:
       "أصبح هذا الحساب غير متاح في {date}. اعتبارًا من {deletion_date}، قد يُنظر في حذفه.",
     suspended_since: "أصبح هذا الحساب غير متاح في {date}.",
+    suspended_reason_bulk_email:
+      "أرسل هذا الحساب رسائل بريد إلكتروني جماعية غير مرغوب فيها.",
+    suspended_reason_impersonation:
+      "استُخدم هذا الحساب لانتحال شخصية فرد أو شركة أو لخداع الآخرين.",
+    suspended_reason_too_many_accounts:
+      "يتجاوز هذا الحساب عدد الحسابات المسموح به لكل شخص.",
     suspended_title: "هذا الحساب معلّق",
     suspended_appeal_hint:
       "إذا كنت تعتقد أن هذا خطأ، يمكنك تقديم طعن. تراجع Aster كل طعن وترد عبر البريد الإلكتروني.",
@@ -2898,7 +2904,17 @@ export const ar = {
       "سيظهر البريد المُرسَل بهذا الرمز وكأنه قادم من هذا العنوان.",
     smtp_token_create_failed: "تعذّر إنشاء الرمز. حاول مرة أخرى.",
     smtp_token_error_forbidden:
-      "تتطلب رموز SMTP خطة مدفوعة، أو أنك وصلت إلى حد الرموز لديك. قم بالترقية أو إلغاء رمز موجود للمتابعة.",
+      "تعذّر إنشاء رمز لهذا العنوان. تأكد من أن خطتك تتضمن رموز SMTP، ومن أنك لم تصل إلى حد الرموز لديك، ومن أن العنوان مفعّل ونطاقه موثّق.",
+    smtp_token_error_plan_required:
+      "تتطلب رموز SMTP خطة مدفوعة. لإنشاء رمز، قم بترقية خطتك.",
+    smtp_token_error_limit_reached:
+      "لقد وصلت إلى حد الرموز لديك. لإنشاء رمز آخر، قم بإلغاء رمز لم تعد تستخدمه.",
+    smtp_token_error_unavailable:
+      "رموز SMTP غير متاحة لهذا الحساب. إذا كنت بحاجة إلى مساعدة، فتواصل مع الدعم.",
+    smtp_token_error_address_disabled:
+      "هذا العنوان معطّل. لإنشاء رمز له، قم بتفعيل العنوان أولًا.",
+    smtp_token_error_address_unverified:
+      "لا يمكن استخدام هذا العنوان مع رموز SMTP. تأكد من أنه ينتمي إلى نطاق مخصص نشط وموثّق.",
     smtp_token_error_conflict:
       "يوجد رمز نشط بالفعل لهذا العنوان. قم بإلغائه أولًا لإنشاء رمز جديد.",
     smtp_token_ready_title: "تم إنشاء الرمز",
@@ -3497,6 +3513,9 @@ export const ar = {
       "يظهر كاسم المرسل عند الكتابة من هذا الاسم المستعار.",
     alias_note_desc: "تذكير خاص بالغرض من هذا الاسم المستعار.",
     alias_websites_desc: "المواقع التي سجّلت فيها بهذا الاسم المستعار.",
+    alias_watch_label: "تنبيهي عند وصول رسائل من مرسلين غير متوقعين",
+    alias_watch_desc:
+      "يعرض ملاحظة عندما لا يطابق المرسل المواقع أعلاه. يناسب الاسم المستعار الذي تستخدمه مع مواقع قليلة فقط.",
     alias_stats_description: "حجم البريد الذي عالجه هذا الاسم المستعار.",
     alias_usage_used_of: "تم استخدام {{ used }} من {{ max }} اسمًا مستعارًا",
     alias_usage_unlock: "احصل على عدد غير محدود",
@@ -11746,6 +11765,13 @@ export const ar = {
     to_recipients_prefix: "إلى {{ recipients }}",
     received_on_prefix: "تم الاستلام على {{ address }}",
     received_via_alias: "تم التسليم إلى الاسم المستعار {{ address }}",
+    alias_sender_leaked_title: "ربما تم تسريب هذا العنوان أو بيعه",
+    alias_sender_unexpected:
+      "{{ domain }} ليس من المواقع التي حفظتها للعنوان {{ address }}.",
+    alias_sender_ghost:
+      "راسل {{ domain }} اسمك المستعار الشبحي {{ address }}، لكنك لم تكتب في هذه المحادثة.",
+    alias_sender_disable: "إيقاف هذا العنوان",
+    alias_sender_approve: "هذا المرسل موثوق",
     exact_sent: "أُرسلت: {{ date }}",
     exact_received: "استُلمت: {{ date }}",
     forwarded_via: "عبر {{ address }}",
@@ -14982,6 +15008,7 @@ export const ar = {
     alias_apply_existing:
       "تطبيق على البريد الحالي, البريد الحالي, فرز البريد القديم, الرسائل القديمة",
     alias_note_label: "ملاحظة, مذكرة, تعليق, وصف",
+    alias_watch_label: "تنبيه, تحذير, مرسل غير متوقع, عنوان مسرب, بريد مزعج",
     common_websites: "المواقع, مواقع الويب, التسجيلات, النطاقات المستخدمة",
     alias_sent_mail_label: "البريد المرسل, مرسل من الاسم المستعار, صادر",
     alias_rules_title:

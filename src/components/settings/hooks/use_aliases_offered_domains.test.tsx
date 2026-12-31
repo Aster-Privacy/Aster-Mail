@@ -40,6 +40,10 @@ vi.mock("@/hooks/use_plan_limits", () => ({
 
 vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
 
+vi.mock("@/hooks/use_sidebar_aliases", () => ({
+  patch_cached_alias: vi.fn(),
+}));
+
 vi.mock("@/services/crypto/memory_key_store", () => ({
   has_passphrase_in_memory: () => true,
   get_derived_encryption_key: () => "key",

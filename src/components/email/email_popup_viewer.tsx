@@ -443,6 +443,7 @@ export function EmailPopupViewer({
       />
 
       <PopupEmailBody
+        conversation_size={viewer.conversation_size}
         current_user_email={viewer.user?.email || ""}
         decrypt_failed={viewer.decrypt_failed}
         decrypt_failed_created_at={viewer.decrypt_failed_created_at}

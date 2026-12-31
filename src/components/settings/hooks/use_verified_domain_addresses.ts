@@ -43,6 +43,7 @@ export interface VerifiedDomainAddress {
   value: string;
   domain_name: string;
   local_part: string;
+  local_part_hash?: string;
 }
 
 export function use_verified_domain_addresses() {
@@ -109,6 +110,7 @@ export function use_verified_domain_addresses() {
             value: `${addr.local_part}@${active[i].domain_name}`,
             domain_name: active[i].domain_name,
             local_part: addr.local_part,
+            local_part_hash: addr.local_part_hash,
           });
         }
       }

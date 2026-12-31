@@ -113,6 +113,10 @@ import {
   decrypt_envelope,
 } from "@/hooks/email_list_helpers/decrypt";
 import {
+  note_decrypt_key_change,
+  on_pending_decrypt_retry,
+} from "@/services/crypto/decrypt_readiness";
+import {
   array_to_base64,
   encrypt_envelope_with_identity_key,
 } from "@/services/crypto/envelope";
@@ -176,6 +180,27 @@ async function sealed_to_account_key(account_key: Uint8Array) {
   };
 }
 
+async function hold_retry_timers() {
+  note_decrypt_key_change();
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+}
+
+async function run_retry_rounds(attempt: () => Promise<unknown>) {
+  let running: Promise<unknown> = attempt();
+  const stop = on_pending_decrypt_retry(() => {
+    running = attempt();
+  });
+
+  await running;
+  for (let round = 0; round < 12; round += 1) {
+    await vi.advanceTimersByTimeAsync(20_000);
+    await running;
+  }
+  stop();
+  vi.useRealTimers();
+}
+
 describe("email list envelopes that fail to decrypt", () => {
   beforeEach(() => {
     h.vault = STALE_VAULT;
@@ -197,19 +222,25 @@ describe("email list envelopes that fail to decrypt", () => {
   it("does not retry every key on the next list refresh", async () => {
     const sealed = await sealed_to_missing_key();
 
+    await hold_retry_timers();
+
     expect(await decrypt_envelope(sealed.encrypted, sealed.nonce, "m1")).toBe(
       null,
     );
 
-    const first_refresh = attempts();
+    expect(attempts()).toBe(4);
 
-    expect(first_refresh).toBe(4);
+    await run_retry_rounds(() =>
+      decrypt_envelope(sealed.encrypted, sealed.nonce, "m1"),
+    );
+    const first_refresh = attempts();
+    const vault_fetches = h.vault_fetches;
 
     expect(await decrypt_envelope(sealed.encrypted, sealed.nonce, "m1")).toBe(
       null,
     );
     expect(attempts()).toBe(first_refresh);
-    expect(h.vault_fetches).toBe(1);
+    expect(h.vault_fetches).toBe(vault_fetches);
   });
 
   it("decrypts once the vault is reloaded with the missing key", async () => {
@@ -271,12 +302,16 @@ describe("email list envelopes that fail to decrypt", () => {
     const account_key = crypto.getRandomValues(new Uint8Array(32));
     const sealed = await sealed_to_account_key(account_key);
 
+    await hold_retry_timers();
     h.keys_ready.forEach((callback) => callback());
 
     expect(await decrypt_envelope(sealed.encrypted, sealed.nonce, "m1")).toBe(
       null,
     );
 
+    await run_retry_rounds(() =>
+      decrypt_envelope(sealed.encrypted, sealed.nonce, "m1"),
+    );
     const first_refresh = attempts();
 
     expect(await decrypt_envelope(sealed.encrypted, sealed.nonce, "m1")).toBe(

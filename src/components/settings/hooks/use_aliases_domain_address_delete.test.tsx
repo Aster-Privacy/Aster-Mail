@@ -46,6 +46,10 @@ vi.mock("@/hooks/mail_events", async (import_original) => {
   return { ...actual, emit_aliases_changed: vi.fn() };
 });
 
+vi.mock("@/hooks/use_sidebar_aliases", () => ({
+  patch_cached_alias: vi.fn(),
+}));
+
 vi.mock("@/services/crypto/memory_key_store", () => ({
   has_passphrase_in_memory: () => true,
   get_derived_encryption_key: () => "key",
@@ -101,6 +105,8 @@ vi.mock("@/services/api/domains", () => ({
 }));
 
 import { use_aliases, clear_aliases_cache } from "./use_aliases";
+
+import { emit_alias_patched } from "@/hooks/mail_events";
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -165,5 +171,19 @@ describe("confirm_domain_addr_delete", () => {
       "billing@example.com",
     );
     expect(latest.domain_addresses.some((a) => a.id === "addr-1")).toBe(false);
+  });
+
+  it("shows a change made from an open message", async () => {
+    await act(async () => {
+      emit_alias_patched({
+        id: "domain-addr-1",
+        change: { websites: ["https://shop.example"] },
+      });
+    });
+
+    const address = latest.domain_addresses.find((a) => a.id === "addr-1");
+
+    expect(address?.websites).toEqual(["https://shop.example"]);
+    expect(address?.domain_name).toBe("example.com");
   });
 });

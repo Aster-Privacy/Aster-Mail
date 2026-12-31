@@ -1913,6 +1913,12 @@ export const ko = {
     suspended_since_with_deletion:
       "이 계정은 {date}부터 사용할 수 없습니다. {deletion_date}부터 삭제 대상이 될 수 있습니다.",
     suspended_since: "이 계정은 {date}부터 사용할 수 없습니다.",
+    suspended_reason_bulk_email:
+      "이 계정에서 수신자가 요청하지 않은 대량 이메일을 보냈습니다.",
+    suspended_reason_impersonation:
+      "이 계정은 개인이나 기업을 사칭하거나 다른 사람을 속이는 데 사용되었습니다.",
+    suspended_reason_too_many_accounts:
+      "이 계정은 한 사람이 보유할 수 있는 계정 수를 초과합니다.",
     suspended_title: "이 계정은 정지되었습니다",
     suspended_appeal_hint:
       "오류라고 생각되면 이의 신청을 제출할 수 있습니다. Aster는 모든 이의 신청을 검토하고 이메일로 답변합니다.",
@@ -2726,7 +2732,17 @@ export const ko = {
       "이 토큰으로 보낸 메일은 이 주소에서 온 것으로 표시됩니다.",
     smtp_token_create_failed: "토큰을 만들 수 없었습니다. 다시 시도하세요.",
     smtp_token_error_forbidden:
-      "SMTP 토큰에는 유료 요금제가 필요하거나, 토큰 한도에 도달했습니다. 계속하려면 업그레이드하거나 기존 토큰을 폐기하세요.",
+      "이 주소에 대한 토큰을 생성할 수 없습니다. 요금제에 SMTP 토큰이 포함되어 있는지, 토큰 한도에 도달하지 않았는지, 주소가 켜져 있고 도메인이 인증되었는지 확인하세요.",
+    smtp_token_error_plan_required:
+      "SMTP 토큰에는 유료 요금제가 필요합니다. 토큰을 생성하려면 요금제를 업그레이드하세요.",
+    smtp_token_error_limit_reached:
+      "토큰 한도에 도달했습니다. 다른 토큰을 생성하려면 더 이상 사용하지 않는 토큰을 폐기하세요.",
+    smtp_token_error_unavailable:
+      "이 계정에서는 SMTP 토큰을 사용할 수 없습니다. 도움이 필요하면 지원팀에 문의하세요.",
+    smtp_token_error_address_disabled:
+      "이 주소는 꺼져 있습니다. 이 주소의 토큰을 생성하려면 먼저 주소를 켜세요.",
+    smtp_token_error_address_unverified:
+      "이 주소는 SMTP 토큰에 사용할 수 없습니다. 활성 상태이고 인증된 사용자 지정 도메인의 주소인지 확인하세요.",
     smtp_token_error_conflict:
       "이 주소에 대한 활성 토큰이 이미 존재합니다. 새 토큰을 생성하려면 먼저 폐기하세요.",
     smtp_token_ready_title: "토큰이 생성되었습니다",
@@ -3330,6 +3346,9 @@ export const ko = {
       "이 별칭으로 메일을 보낼 때 보내는 사람 이름으로 표시됩니다.",
     alias_note_desc: "이 별칭의 용도를 적어 두는 비공개 메모입니다.",
     alias_websites_desc: "이 별칭으로 가입한 사이트입니다.",
+    alias_watch_label: "예상치 못한 발신자 알림",
+    alias_watch_desc:
+      "발신자가 위 웹사이트와 일치하지 않으면 메모를 표시합니다. 몇몇 사이트에서만 사용하는 별칭에 적합합니다.",
     alias_stats_description: "이 별칭이 처리한 메일 양입니다.",
     alias_usage_used_of: "별칭 {{ max }}개 중 {{ used }}개 사용",
     alias_usage_unlock: "무제한으로 전환",
@@ -11615,6 +11634,13 @@ export const ko = {
     to_recipients_prefix: "{{ recipients }}에게",
     received_on_prefix: "{{ address }}(으)로 수신",
     received_via_alias: "별칭 {{ address }}(으)로 전달됨",
+    alias_sender_leaked_title: "이 주소가 유출되었거나 판매되었을 수 있습니다",
+    alias_sender_unexpected:
+      "{{ domain }}은(는) {{ address }}에 저장한 웹사이트가 아닙니다.",
+    alias_sender_ghost:
+      "{{ domain }}에서 고스트 별칭 {{ address }}(으)로 메일을 보냈지만, 이 대화에서 보낸 메일이 없습니다.",
+    alias_sender_disable: "이 주소 끄기",
+    alias_sender_approve: "이 발신자는 괜찮음",
     exact_sent: "보냄: {{ date }}",
     exact_received: "받음: {{ date }}",
     forwarded_via: "{{ address }} 경유",
@@ -14840,6 +14866,7 @@ export const ko = {
     alias_apply_existing:
       "기존 메일에 적용, 기존 메일, 이전 메일 정리, 이전 메시지에 적용",
     alias_note_label: "메모, 비고, 코멘트, 설명",
+    alias_watch_label: "경고, 알림, 예상치 못한 발신자, 유출된 주소, 스팸",
     common_websites: "웹사이트, 사이트, 가입한 사이트, 사용한 도메인",
     alias_sent_mail_label: "보낸 메일, 별칭으로 보낸 메일, 발신",
     alias_rules_title: "규칙, 별칭 규칙, 필터, 별칭 필터",

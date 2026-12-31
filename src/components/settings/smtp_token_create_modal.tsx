@@ -59,6 +59,7 @@ import {
   SmtpTokenSettingsRows,
   type SmtpTokenSettingsRow,
 } from "@/components/settings/smtp_token_settings_rows";
+import { smtp_token_refusal_key } from "@/components/settings/smtp_token_refusal";
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
 import { copy_text } from "@/utils/copy_text";
@@ -162,6 +163,7 @@ export function SmtpTokenCreateModal({
         from_address: selected.value,
         domain_name: selected.domain_name,
         local_part: selected.local_part,
+        local_part_hash: selected.local_part_hash,
       });
 
       if (held_of(response)) {
@@ -172,7 +174,13 @@ export function SmtpTokenCreateModal({
 
       if (response.error || !response.data) {
         if (response.code === "FORBIDDEN") {
-          set_error(t("settings.smtp_token_error_forbidden"));
+          const refusal_key = smtp_token_refusal_key(response.server_code);
+
+          set_error(
+            refusal_key
+              ? t(refusal_key)
+              : (response.error ?? t("settings.smtp_token_error_forbidden")),
+          );
         } else if (response.code === "CONFLICT") {
           set_error(t("settings.smtp_token_error_conflict"));
         } else {

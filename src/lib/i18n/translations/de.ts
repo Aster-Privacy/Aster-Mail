@@ -1827,6 +1827,12 @@ export const de = {
     suspended_since_with_deletion:
       "Dieses Konto ist seit dem {date} nicht mehr verfügbar. Ab dem {deletion_date} kann es zur Löschung vorgesehen werden.",
     suspended_since: "Dieses Konto ist seit dem {date} nicht mehr verfügbar.",
+    suspended_reason_bulk_email:
+      "Von diesem Konto wurden unerwünschte Massen-E-Mails gesendet.",
+    suspended_reason_impersonation:
+      "Dieses Konto wurde verwendet, um sich als eine andere Person oder ein Unternehmen auszugeben oder andere zu täuschen.",
+    suspended_reason_too_many_accounts:
+      "Dieses Konto überschreitet die Anzahl der Konten, die eine Person haben darf.",
     suspended_title: "Dieses Konto ist gesperrt",
     suspended_appeal_hint:
       "Wenn Sie glauben, dass es sich um einen Fehler handelt, können Sie Einspruch einlegen. Aster prüft jeden Einspruch und antwortet per E-Mail.",
@@ -2811,7 +2817,17 @@ export const de = {
     smtp_token_create_failed:
       "Der Token konnte nicht erstellt werden. Versuchen Sie es erneut.",
     smtp_token_error_forbidden:
-      "SMTP-Token erfordern einen kostenpflichtigen Tarif, oder Sie haben Ihr Token-Limit erreicht. Erweitern Sie Ihren Tarif oder widerrufen Sie einen vorhandenen Token, um fortzufahren.",
+      "Für diese Adresse konnte kein Token erstellt werden. Prüfen Sie, ob Ihr Tarif SMTP-Token umfasst, ob Sie Ihr Token-Limit noch nicht erreicht haben, ob die Adresse aktiviert ist und ob ihre Domain verifiziert ist.",
+    smtp_token_error_plan_required:
+      "SMTP-Token erfordern einen kostenpflichtigen Tarif. Um einen Token zu erstellen, erweitern Sie Ihren Tarif.",
+    smtp_token_error_limit_reached:
+      "Sie haben Ihr Token-Limit erreicht. Um einen weiteren Token zu erstellen, widerrufen Sie einen, den Sie nicht mehr verwenden.",
+    smtp_token_error_unavailable:
+      "SMTP-Token sind für dieses Konto nicht verfügbar. Wenn Sie Hilfe benötigen, wenden Sie sich an den Support.",
+    smtp_token_error_address_disabled:
+      "Diese Adresse ist deaktiviert. Um einen Token für sie zu erstellen, aktivieren Sie zuerst die Adresse.",
+    smtp_token_error_address_unverified:
+      "Diese Adresse kann nicht für SMTP-Token verwendet werden. Prüfen Sie, ob sie zu einer aktiven und verifizierten eigenen Domain gehört.",
     smtp_token_error_conflict:
       "Für diese Adresse besteht bereits ein aktiver Token. Widerrufen Sie ihn zuerst, um einen neuen zu erstellen.",
     smtp_token_ready_title: "Token erstellt",
@@ -3468,6 +3484,9 @@ export const de = {
     alias_note_desc: "Eine private Notiz, wofür dieser Alias gedacht ist.",
     alias_websites_desc:
       "Websites, bei denen Sie sich mit diesem Alias angemeldet haben.",
+    alias_watch_label: "Vor unerwarteten Absendern warnen",
+    alias_watch_desc:
+      "Zeigt einen Hinweis, wenn ein Absender nicht zu den Websites oben passt. Am besten für einen Alias, den Sie nur für wenige Websites verwenden.",
     alias_stats_description: "Wie viel Post dieser Alias verarbeitet hat.",
     alias_usage_used_of: "{{ used }} von {{ max }} Aliassen belegt",
     alias_usage_unlock: "Unbegrenzt holen",
@@ -12501,6 +12520,14 @@ export const de = {
     to_recipients_prefix: "an {{ recipients }}",
     received_on_prefix: "empfangen an {{ address }}",
     received_via_alias: "zugestellt an Ihren Alias {{ address }}",
+    alias_sender_leaked_title:
+      "Diese Adresse wurde möglicherweise weitergegeben oder verkauft",
+    alias_sender_unexpected:
+      "{{ domain }} gehört nicht zu den Websites, die Sie für {{ address }} gespeichert haben.",
+    alias_sender_ghost:
+      "{{ domain }} hat an Ihren Ghost-Alias {{ address }} geschrieben, aber Sie haben in dieser Unterhaltung nichts geschrieben.",
+    alias_sender_disable: "Diese Adresse deaktivieren",
+    alias_sender_approve: "Dieser Absender ist in Ordnung",
     exact_sent: "Gesendet: {{ date }}",
     exact_received: "Empfangen: {{ date }}",
     forwarded_via: "über {{ address }}",
@@ -15745,6 +15772,8 @@ export const de = {
     alias_apply_existing:
       "Auf vorhandene Mails anwenden, vorhandene Mails, alte Mails sortieren, auf alte Nachrichten anwenden",
     alias_note_label: "Notiz, Memo, Kommentar, Beschreibung",
+    alias_watch_label:
+      "warnung, hinweis, unerwarteter absender, geleakte adresse, verkaufte adresse, spam",
     common_websites:
       "Websites, Webseiten, Seiten, Anmeldungen, verwendete Domains",
     alias_sent_mail_label: "Gesendete Mails, vom Alias gesendet, ausgehend",

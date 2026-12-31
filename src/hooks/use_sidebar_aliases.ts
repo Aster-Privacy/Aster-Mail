@@ -323,6 +323,40 @@ export function resolve_alias_delivery(
   return resolve_alias_delivery_in(alias_index, routing_token, addresses);
 }
 
+export function find_message_alias(
+  routing_token: string | undefined,
+  addresses: (string | null | undefined)[],
+): DecryptedEmailAlias | null {
+  return find_message_alias_in(cached_aliases.data, routing_token, addresses);
+}
+
+export function find_message_alias_in(
+  aliases: readonly DecryptedEmailAlias[],
+  routing_token: string | undefined,
+  addresses: (string | null | undefined)[],
+): DecryptedEmailAlias | null {
+  const by_token = routing_token
+    ? aliases.find((alias) => alias.alias_address_hash === routing_token)
+    : undefined;
+
+  if (by_token) return by_token;
+
+  for (const address of addresses) {
+    if (!address) continue;
+
+    const wanted = normalize_address(address);
+    const match = aliases.find(
+      (alias) =>
+        normalize_address(alias.full_address) === wanted &&
+        !(routing_token && alias.alias_address_hash),
+    );
+
+    if (match) return match;
+  }
+
+  return null;
+}
+
 interface UseSidebarAliasesReturn {
   aliases: DecryptedEmailAlias[];
   enabled_aliases: DecryptedEmailAlias[];
@@ -375,6 +409,17 @@ function replace_cached_aliases(next: DecryptedEmailAlias[]): void {
   cached_aliases.data = next;
   rebuild_alias_index();
   notify_alias_subscribers();
+}
+
+export function patch_cached_alias(
+  alias_id: string,
+  change: Partial<DecryptedEmailAlias>,
+): void {
+  replace_cached_aliases(
+    cached_aliases.data.map((alias) =>
+      alias.id === alias_id ? { ...alias, ...change } : alias,
+    ),
+  );
 }
 
 async function apply_sidebar_plan(
@@ -442,6 +487,9 @@ async function load_domain_aliases(): Promise<DecryptedEmailAlias[]> {
               display_name: addr.display_name,
               alias_address_hash,
               domain: domain.domain_name,
+              domain_id: domain.id,
+              websites: addr.websites,
+              websites_unreadable: addr.websites_unreadable,
               full_address,
               is_enabled: addr.is_enabled,
               is_random: false,

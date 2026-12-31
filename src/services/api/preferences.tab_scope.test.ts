@@ -57,6 +57,18 @@ describe("preferences cache per tab account", () => {
     expect(localStorage.getItem("aster_preferences_cache:acct_b")).not.toBeNull();
   });
 
+  it("keeps watched addresses out of the local copy", () => {
+    cache_preferences_locally({
+      theme: "dark",
+      watched_aliases: ["shop@example.com"],
+    } as unknown as UserPreferences);
+
+    const stored = localStorage.getItem("aster_preferences_cache") ?? "";
+
+    expect(stored).toContain("dark");
+    expect(stored).not.toContain("shop@example.com");
+  });
+
   it("never reads another account's shared cache in a bound tab", () => {
     localStorage.setItem(
       "aster_preferences_cache",

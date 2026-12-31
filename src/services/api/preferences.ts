@@ -91,6 +91,10 @@ import {
 import { locale_date_format, locale_time_format } from "@/utils/date_format";
 import { sanitize_kept_senders } from "@/utils/kept_unsubscribe_senders";
 import {
+  reconcile_watched_aliases,
+  sanitize_watched_aliases,
+} from "@/utils/watched_aliases";
+import {
   reconcile_trusted_image_domains,
   sanitize_trusted_image_domains,
 } from "@/lib/trusted_image_domains";
@@ -357,6 +361,7 @@ export interface UserPreferences {
   translate_never_languages: string[];
   muted_folder_tokens: string[];
   kept_unsubscribe_senders: string[];
+  watched_aliases: string[];
   trusted_image_domains: string[];
   muted_notification_categories: string[];
   inbox_page_size: number;
@@ -781,6 +786,7 @@ export async function convert_preferences_to_account_key(
 const PREFS_CACHE_KEY = "aster_preferences_cache";
 const UNCACHED_PREFERENCE_KEYS: readonly string[] = [
   "learned_category_senders",
+  "watched_aliases",
 ];
 const TEXT_SIZE_CACHE_KEY = "aster_text_size";
 const MIGRATION_FLAGS_KEY = "aster_pref_migrations_done";
@@ -886,6 +892,7 @@ export function without_learned_base(prefs: UserPreferences): UserPreferences {
   const copy = { ...prefs } as Partial<UserPreferences>;
 
   delete copy.learned_category_senders;
+  delete copy.watched_aliases;
 
   return copy as UserPreferences;
 }
@@ -1290,6 +1297,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   translate_never_languages: [],
   muted_folder_tokens: [],
   kept_unsubscribe_senders: [],
+  watched_aliases: [],
   trusted_image_domains: [],
   muted_notification_categories: [],
   inbox_page_size: DEFAULT_INBOX_PAGE_SIZE,
@@ -1548,6 +1556,7 @@ export function build_merged_preferences(
   merged.kept_unsubscribe_senders = sanitize_kept_senders(
     merged.kept_unsubscribe_senders,
   );
+  merged.watched_aliases = sanitize_watched_aliases(merged.watched_aliases);
   merged.trusted_image_domains = sanitize_trusted_image_domains(
     merged.trusted_image_domains,
   );
@@ -1961,6 +1970,11 @@ export function reconcile_preferences(
     base.trusted_image_domains,
     current.trusted_image_domains,
     server.trusted_image_domains,
+  );
+  reconciled.watched_aliases = reconcile_watched_aliases(
+    base.watched_aliases,
+    current.watched_aliases,
+    server.watched_aliases,
   );
 
   return reconciled;

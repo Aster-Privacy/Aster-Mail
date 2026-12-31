@@ -52,6 +52,7 @@ import {
 } from "@/components/common/suspended_account_gate";
 import { SUSPENDED_PATH } from "@/lib/suspension_state";
 import { KeptContactKeysPrompt } from "@/components/common/kept_contact_keys_prompt";
+import { watch_compact_public_keys } from "@/services/crypto/compact_public_key";
 import { MailKeyUpgradeGate } from "@/components/common/mail_key_upgrade_gate";
 import { Family2faDialog } from "@/components/common/family_2fa_dialog";
 import { PendingDeletionDialog } from "@/components/common/pending_deletion_dialog";
@@ -481,6 +482,7 @@ function App() {
   const { pathname, search, hash } = useLocation();
 
   useEffect(() => install_global_autoscroll(), []);
+  useEffect(() => watch_compact_public_keys(), []);
 
   use_upgrade_prompt_events();
 

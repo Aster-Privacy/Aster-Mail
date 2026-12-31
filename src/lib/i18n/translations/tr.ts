@@ -1873,6 +1873,12 @@ export const tr = {
     suspended_since_with_deletion:
       "Bu hesap {date} tarihinden itibaren kullanılamıyor. {deletion_date} tarihinden itibaren silinmek üzere değerlendirilebilir.",
     suspended_since: "Bu hesap {date} tarihinden itibaren kullanılamıyor.",
+    suspended_reason_bulk_email:
+      "Bu hesap istenmeyen toplu e-postalar gönderdi.",
+    suspended_reason_impersonation:
+      "Bu hesap, bir kişinin veya işletmenin kimliğine bürünmek ya da başkalarını aldatmak için kullanıldı.",
+    suspended_reason_too_many_accounts:
+      "Bu hesap, bir kişinin sahip olabileceği hesap sayısını aşıyor.",
     suspended_title: "Bu hesap askıya alındı",
     suspended_appeal_hint:
       "Bunun bir hata olduğunu düşünüyorsanız itiraz gönderebilirsiniz. Aster her itirazı inceler ve e-postayla yanıt verir.",
@@ -2786,7 +2792,17 @@ export const tr = {
       "Bu jetonla gönderilen e-postalar bu adresten geliyormuş gibi görünür.",
     smtp_token_create_failed: "Jeton oluşturulamadı. Tekrar deneyin.",
     smtp_token_error_forbidden:
-      "SMTP jetonları ücretli bir plan gerektirir veya jeton sınırınıza ulaştınız. Devam etmek için yükseltin ya da mevcut bir jetonu iptal edin.",
+      "Bu adres için jeton oluşturulamadı. Planınızın SMTP jetonlarını içerdiğinden, jeton sınırınıza ulaşmadığınızdan, adresin açık ve alan adının doğrulanmış olduğundan emin olun.",
+    smtp_token_error_plan_required:
+      "SMTP jetonları ücretli bir plan gerektirir. Jeton oluşturmak için planınızı yükseltin.",
+    smtp_token_error_limit_reached:
+      "Jeton sınırınıza ulaştınız. Başka bir jeton oluşturmak için artık kullanmadığınız bir jetonu iptal edin.",
+    smtp_token_error_unavailable:
+      "SMTP jetonları bu hesapta kullanılamıyor. Yardıma ihtiyacınız varsa destek ekibiyle iletişime geçin.",
+    smtp_token_error_address_disabled:
+      "Bu adres kapalı. Bu adres için jeton oluşturmak üzere önce adresi açın.",
+    smtp_token_error_address_unverified:
+      "Bu adres SMTP jetonları için kullanılamaz. Etkin ve doğrulanmış bir özel alan adına ait olduğundan emin olun.",
     smtp_token_error_conflict:
       "Bu adres için zaten etkin bir jeton var. Yenisini oluşturmak için önce onu iptal edin.",
     smtp_token_ready_title: "Jeton oluşturuldu",
@@ -3409,6 +3425,9 @@ export const tr = {
       "Bu takma addan yazdığınızda gönderen adı olarak görünür.",
     alias_note_desc: "Bu takma adın ne için olduğuna dair özel bir not.",
     alias_websites_desc: "Bu takma adla kaydolduğunuz siteler.",
+    alias_watch_label: "Beklenmeyen gönderenler için beni uyar",
+    alias_watch_desc:
+      "Gönderen yukarıdaki web siteleriyle eşleşmediğinde bir not gösterir. Yalnızca birkaç sitede kullandığınız takma adlar için uygundur.",
     alias_stats_description: "Bu takma adın işlediği posta miktarı.",
     alias_usage_used_of: "{{ max }} takma addan {{ used }} tanesi kullanıldı",
     alias_usage_unlock: "Sınırsıza geç",
@@ -11963,6 +11982,13 @@ export const tr = {
     to_recipients_prefix: "{{ recipients }} kişisine",
     received_on_prefix: "{{ address }} adresinde alındı",
     received_via_alias: "{{ address }} takma adresine teslim edildi",
+    alias_sender_leaked_title: "Bu adres sızdırılmış veya satılmış olabilir",
+    alias_sender_unexpected:
+      "{{ domain }}, {{ address }} için kaydettiğiniz web sitelerinden biri değil.",
+    alias_sender_ghost:
+      "{{ domain }}, {{ address }} hayalet takma adınıza yazdı ancak siz bu konuşmada hiç yazmadınız.",
+    alias_sender_disable: "Bu adresi kapat",
+    alias_sender_approve: "Bu gönderen güvenilir",
     exact_sent: "Gönderildi: {{ date }}",
     exact_received: "Alındı: {{ date }}",
     forwarded_via: "{{ address }} üzerinden",
@@ -15269,6 +15295,8 @@ export const tr = {
     alias_apply_existing:
       "mevcut postalara uygula, mevcut posta, eski postaları sırala, eski iletiler",
     alias_note_label: "not, açıklama, yorum, hatırlatma",
+    alias_watch_label:
+      "uyarı, bildirim, beklenmeyen gönderen, sızdırılmış adres, satılmış adres, spam",
     common_websites: "web siteleri, siteler, kayıtlar, kullanılan alan adları",
     alias_sent_mail_label: "gönderilen posta, takma addan gönderilen, giden",
     alias_rules_title:

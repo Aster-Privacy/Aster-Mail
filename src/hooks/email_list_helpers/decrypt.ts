@@ -62,8 +62,10 @@ import { is_deadline_exceeded, within_deadline } from "@/lib/deadline";
 import {
   capture_decrypt_readiness,
   note_if_transient_error,
+  note_decrypt_failed,
   settle_decrypt_failure,
   settle_decrypt_success,
+  settle_unconfirmed_failure,
   type DecryptReadiness,
 } from "@/services/crypto/decrypt_readiness";
 
@@ -235,6 +237,7 @@ export async function decrypt_envelope(
 
         return null;
       }
+      settle_unconfirmed_failure(mail_item_id, before);
       throw caught;
     }
 
@@ -243,7 +246,7 @@ export async function decrypt_envelope(
     if (envelope) {
       settle_decrypt_success(mail_item_id);
     } else {
-      settle_decrypt_failure(mail_item_id, before);
+      settle_unconfirmed_failure(mail_item_id, before);
     }
     register_envelope_attachment_keys(mail_item_id, envelope);
 
@@ -251,7 +254,11 @@ export async function decrypt_envelope(
   }
 
   arm_envelope_cache();
-  if (failed_recently(key)) return null;
+  if (failed_recently(key)) {
+    note_decrypt_failed(mail_item_id);
+
+    return null;
+  }
 
   let pending = envelope_cache.get(key);
 
@@ -278,6 +285,10 @@ export async function decrypt_envelope(
 
       return null;
     }
+    settle_unconfirmed_failure(
+      mail_item_id,
+      pending_readiness.get(pending) ?? unsettled_readiness(),
+    );
     throw caught;
   }
 
@@ -285,7 +296,7 @@ export async function decrypt_envelope(
 
   if (!envelope) {
     if (envelope_cache.get(key) === pending) drop_cached_envelope(key);
-    const outcome = settle_decrypt_failure(
+    const outcome = settle_unconfirmed_failure(
       mail_item_id,
       pending_readiness.get(pending) ?? unsettled_readiness(),
     );

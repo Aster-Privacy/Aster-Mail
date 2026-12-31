@@ -202,6 +202,37 @@ describe("suspension page", () => {
     ).toBe("https://astermail.org/appeal?address=sam%40astermail.org");
   });
 
+  it.each([
+    ["bulk_email", "common.suspended_reason_bulk_email"],
+    ["impersonation", "common.suspended_reason_impersonation"],
+    ["too_many_accounts", "common.suspended_reason_too_many_accounts"],
+  ])("tells the account owner the %s reason", async (category, text) => {
+    get_mock.mockResolvedValue({
+      data: { ...SUSPENDED_STATUS, reason_category: category },
+    });
+
+    const element = await render_at("/suspended");
+
+    expect(
+      element.querySelector("[data-testid=suspended_reason]")?.textContent,
+    ).toBe(text);
+  });
+
+  it.each([null, undefined, "something_new"])(
+    "leaves the reason out when the server sends %s",
+    async (category) => {
+      get_mock.mockResolvedValue({
+        data: { ...SUSPENDED_STATUS, reason_category: category },
+      });
+
+      const element = await render_at("/suspended");
+
+      expect(
+        element.querySelector("[data-testid=suspended_reason]"),
+      ).toBeNull();
+    },
+  );
+
   it("sends the sign-in address to the appeal form when a display address is set", async () => {
     identity_state.display = "info@example.com";
     get_mock.mockResolvedValue({ data: SUSPENDED_STATUS });

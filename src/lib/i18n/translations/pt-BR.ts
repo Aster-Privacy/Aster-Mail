@@ -1833,6 +1833,12 @@ export const pt_br = {
     suspended_since_with_deletion:
       "Esta conta ficou indisponível em {date}. A partir de {deletion_date}, ela pode ser considerada para exclusão.",
     suspended_since: "Esta conta ficou indisponível em {date}.",
+    suspended_reason_bulk_email:
+      "Esta conta enviou e-mails em massa não solicitados.",
+    suspended_reason_impersonation:
+      "Esta conta foi usada para se passar por uma pessoa ou empresa, ou para enganar outras pessoas.",
+    suspended_reason_too_many_accounts:
+      "Esta conta ultrapassa o número de contas que uma pessoa pode ter.",
     suspended_title: "Esta conta está suspensa",
     suspended_appeal_hint:
       "Se você acha que isso é um engano, pode enviar um recurso. A Aster analisa todos os recursos e responde por e-mail.",
@@ -2819,7 +2825,17 @@ export const pt_br = {
     smtp_token_create_failed:
       "Não foi possível criar o token. Tente novamente.",
     smtp_token_error_forbidden:
-      "Tokens SMTP exigem um plano pago ou você atingiu seu limite de tokens. Atualize ou revogue um token existente para continuar.",
+      "Não foi possível criar um token para este endereço. Verifique se o seu plano inclui tokens SMTP, se você ainda não atingiu o limite de tokens, se o endereço está ativado e se o domínio dele está verificado.",
+    smtp_token_error_plan_required:
+      "Os tokens SMTP exigem um plano pago. Para criar um token, faça upgrade do seu plano.",
+    smtp_token_error_limit_reached:
+      "Você atingiu o limite de tokens. Para criar outro, revogue um token que você não usa mais.",
+    smtp_token_error_unavailable:
+      "Os tokens SMTP não estão disponíveis para esta conta. Se precisar de ajuda, entre em contato com o suporte.",
+    smtp_token_error_address_disabled:
+      "Este endereço está desativado. Para criar um token para ele, primeiro ative o endereço.",
+    smtp_token_error_address_unverified:
+      "Este endereço não pode ser usado com tokens SMTP. Verifique se ele pertence a um domínio personalizado ativo e verificado.",
     smtp_token_error_conflict:
       "Já existe um token ativo para este endereço. Revogue-o primeiro para gerar um novo.",
     smtp_token_ready_title: "Token criado",
@@ -3470,6 +3486,9 @@ export const pt_br = {
       "Exibido como nome do remetente quando você escreve a partir deste alias.",
     alias_note_desc: "Um lembrete particular sobre a finalidade deste alias.",
     alias_websites_desc: "Sites em que você se cadastrou com este alias.",
+    alias_watch_label: "Avisar sobre remetentes inesperados",
+    alias_watch_desc:
+      "Mostra um aviso quando um remetente não corresponde aos sites acima. Ideal para um alias que você só usa em poucos sites.",
     alias_stats_description: "Quantos e-mails este alias já processou.",
     alias_usage_used_of: "{{ used }} de {{ max }} aliases usados",
     alias_usage_unlock: "Obter ilimitado",
@@ -12145,6 +12164,13 @@ export const pt_br = {
     to_recipients_prefix: "para {{ recipients }}",
     received_on_prefix: "recebido em {{ address }}",
     received_via_alias: "entregue no seu alias {{ address }}",
+    alias_sender_leaked_title: "Este endereço pode ter sido vazado ou vendido",
+    alias_sender_unexpected:
+      "{{ domain }} não é um dos sites que você salvou para {{ address }}.",
+    alias_sender_ghost:
+      "{{ domain }} escreveu para o seu alias ghost {{ address }}, mas você não escreveu nesta conversa.",
+    alias_sender_disable: "Desativar este endereço",
+    alias_sender_approve: "Este remetente é confiável",
     exact_sent: "Enviado: {{ date }}",
     exact_received: "Recebido: {{ date }}",
     forwarded_via: "via {{ address }}",
@@ -15574,6 +15600,8 @@ export const pt_br = {
     alias_apply_existing:
       "aplicar aos emails existentes, emails existentes, organizar emails antigos, aplicar a mensagens antigas",
     alias_note_label: "nota, lembrete, comentário, descrição",
+    alias_watch_label:
+      "aviso, alerta, remetente inesperado, endereço vazado, endereço vendido, spam",
     common_websites: "sites, websites, cadastros, domínios usados",
     alias_sent_mail_label: "emails enviados, enviado pelo alias, saída",
     alias_rules_title: "regras, regras do alias, filtros, filtro do alias",

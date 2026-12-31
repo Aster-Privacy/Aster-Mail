@@ -268,6 +268,7 @@ export function use_mobile_mail_detail() {
         is_starred: detail.email.is_starred,
         is_deleted: false,
         is_trashed: is_mail_item_in_trash(detail.mail_item),
+        is_spam: detail.mail_item?.is_spam,
         is_external:
           detail.mail_item?.is_external ?? detail.email.is_external ?? true,
         system_origin:

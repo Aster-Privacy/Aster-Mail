@@ -24,6 +24,7 @@ import type { ExternalContentReport } from "@/lib/html_sanitizer";
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 
+import { expected_conversation_size } from "@/lib/alias_sender_match";
 import { get_email_username } from "@/lib/utils";
 import { extract_reply_to } from "@/utils/reply_to";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
@@ -1516,6 +1517,10 @@ export function use_email_detail_load() {
     set_thread_messages,
     thread_truncated,
     set_thread_truncated,
+    conversation_size: expected_conversation_size(
+      mail_item,
+      stored_grouped_email_ids,
+    ),
     pending_thread_count,
     thread_draft,
     set_thread_draft,

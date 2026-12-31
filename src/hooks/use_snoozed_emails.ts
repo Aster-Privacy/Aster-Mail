@@ -48,9 +48,13 @@ import { use_preferences } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
 import {
+  capture_decrypt_readiness,
+  is_decrypt_failed,
   is_decrypt_pending,
   keep_decrypt_pending,
   on_pending_decrypt_retry,
+  settle_decrypt_success,
+  settle_unconfirmed_failure,
 } from "@/services/crypto/decrypt_readiness";
 import {
   fill_pending_rows,
@@ -319,6 +323,7 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
             item.encrypted_metadata && item.metadata_nonce
           );
 
+          const readiness = capture_decrypt_readiness();
           const [envelope, metadata] = await Promise.all([
             decrypt_mail_envelope<DecryptedEnvelope>(
               item.encrypted_envelope,
@@ -333,6 +338,12 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
                 )
               : Promise.resolve(null),
           ]);
+
+          if (envelope) {
+            settle_decrypt_success(item.id);
+          } else {
+            settle_unconfirmed_failure(item.id, readiness);
+          }
 
           let body_pending = false;
 
@@ -361,7 +372,7 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
             t("mail.no_subject"),
             t("common.unknown_sender"),
             snooze_time,
-            body_pending || (!envelope && is_decrypt_pending(item.id)),
+            body_pending || (!envelope && !is_decrypt_failed(item.id)),
           );
         }),
       );

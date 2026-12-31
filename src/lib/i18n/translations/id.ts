@@ -1706,6 +1706,12 @@ const common_id_additional = {
   suspended_since_with_deletion:
     "Akun ini tidak tersedia sejak {date}. Mulai {deletion_date}, akun ini dapat dipertimbangkan untuk dihapus.",
   suspended_since: "Akun ini tidak tersedia sejak {date}.",
+  suspended_reason_bulk_email:
+    "Akun ini mengirim email massal yang tidak diminta.",
+  suspended_reason_impersonation:
+    "Akun ini digunakan untuk menyamar sebagai seseorang atau bisnis, atau untuk menipu orang lain.",
+  suspended_reason_too_many_accounts:
+    "Akun ini melebihi jumlah akun yang boleh dimiliki satu orang.",
   suspended_title: "Akun ini ditangguhkan",
   suspended_appeal_hint:
     "Jika menurut Anda ini adalah kesalahan, Anda dapat mengajukan banding. Aster meninjau setiap banding dan membalas melalui email.",
@@ -6671,6 +6677,9 @@ const settings_id_additional = {
     "Ditampilkan sebagai nama pengirim saat Anda menulis email dari alias ini.",
   alias_note_desc: "Pengingat pribadi tentang kegunaan alias ini.",
   alias_websites_desc: "Situs tempat Anda mendaftar menggunakan alias ini.",
+  alias_watch_label: "Peringatkan saya tentang pengirim tak terduga",
+  alias_watch_desc:
+    "Menampilkan catatan saat pengirim tidak cocok dengan situs web di atas. Paling cocok untuk alias yang hanya Anda gunakan di beberapa situs.",
   alias_usage_used_of: "{{ used }} dari {{ max }} alias digunakan",
   alias_usage_unlock: "Dapatkan alias tanpa batas",
   alias_usage_nudge:
@@ -10326,6 +10335,13 @@ export const id: Translations = {
     to_recipients_prefix: "kepada {{ recipients }}",
     received_on_prefix: "diterima di {{ address }}",
     received_via_alias: "dikirim ke alias Anda {{ address }}",
+    alias_sender_leaked_title: "Alamat ini mungkin telah bocor atau dijual",
+    alias_sender_unexpected:
+      "{{ domain }} bukan salah satu situs web yang Anda simpan untuk {{ address }}.",
+    alias_sender_ghost:
+      "{{ domain }} menulis ke alias ghost Anda {{ address }}, tetapi Anda belum menulis dalam percakapan ini.",
+    alias_sender_disable: "Nonaktifkan alamat ini",
+    alias_sender_approve: "Pengirim ini aman",
     exact_sent: "Dikirim: {{ date }}",
     exact_received: "Diterima: {{ date }}",
     forwarded_via: "melalui {{ address }}",
@@ -12200,6 +12216,10 @@ export const id: Translations = {
       "note, memo, comment, description",
       "catatan, memo, komentar, deskripsi",
     ),
+    alias_watch_label: with_id_keywords(
+      "warning, alert, unexpected sender, leaked address, sold address, spam",
+      "peringatan, pengirim tak terduga, alamat bocor, alamat dijual, spam",
+    ),
     common_websites: with_id_keywords(
       "websites, sites, signups, domains used",
       "situs web, situs, pendaftaran, domain yang digunakan",
@@ -13404,7 +13424,17 @@ export const id: Translations = {
       "Email yang dikirim dengan token ini akan terlihat berasal dari alamat tersebut.",
     smtp_token_create_failed: "Token tidak dapat dibuat. Coba lagi.",
     smtp_token_error_forbidden:
-      "Token SMTP memerlukan paket berbayar, atau batas jumlah token Anda sudah tercapai. Tingkatkan paket atau cabut token yang sudah ada untuk melanjutkan.",
+      "Token untuk alamat ini tidak dapat dibuat. Pastikan paket Anda mencakup token SMTP, batas jumlah token Anda belum tercapai, alamat ini aktif, dan domainnya telah diverifikasi.",
+    smtp_token_error_plan_required:
+      "Token SMTP memerlukan paket berbayar. Untuk membuat token, tingkatkan paket Anda.",
+    smtp_token_error_limit_reached:
+      "Batas jumlah token Anda sudah tercapai. Untuk membuat token lain, cabut token yang tidak lagi Anda gunakan.",
+    smtp_token_error_unavailable:
+      "Token SMTP tidak tersedia untuk akun ini. Jika Anda memerlukan bantuan, hubungi dukungan.",
+    smtp_token_error_address_disabled:
+      "Alamat ini dinonaktifkan. Untuk membuat token bagi alamat ini, aktifkan alamatnya terlebih dahulu.",
+    smtp_token_error_address_unverified:
+      "Alamat ini tidak dapat digunakan untuk token SMTP. Pastikan alamat ini termasuk dalam domain kustom yang aktif dan terverifikasi.",
     smtp_token_error_conflict:
       "Sudah ada token aktif untuk alamat ini. Cabut token tersebut terlebih dahulu untuk membuat yang baru.",
     smtp_token_ready_title: "Token dibuat",

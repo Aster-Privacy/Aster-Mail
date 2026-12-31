@@ -52,6 +52,7 @@ import { copied_code_message_from_reader } from "@/services/copied_code_read";
 export interface ViewerThreadContentProps {
   email: DecryptedEmail;
   thread_messages: DecryptedThreadMessage[];
+  conversation_size?: number;
   thread_list_ref: React.RefObject<ThreadMessagesListRef | null>;
   on_thread_expand_state_change?: (state: ThreadExpandState) => void;
   current_user_email: string;
@@ -97,6 +98,7 @@ export interface ViewerThreadContentProps {
 export function ViewerThreadContent({
   email,
   thread_messages,
+  conversation_size,
   thread_list_ref,
   on_thread_expand_state_change,
   current_user_email,
@@ -287,6 +289,7 @@ export function ViewerThreadContent({
           ref={thread_list_ref as React.Ref<ThreadMessagesListRef>}
           hide_counter
           hide_expand_collapse
+          conversation_size={conversation_size}
           current_user_email={current_user_email}
           default_expanded_id={email.id}
           existing_draft={memoized_draft}

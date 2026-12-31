@@ -58,9 +58,11 @@ export interface DecryptedEmailAlias {
   display_name?: string;
   note?: string;
   websites?: string[];
+  websites_unreadable?: boolean;
   alias_address_hash: string;
   routing_address_hash?: string;
   domain: string;
+  domain_id?: string;
   full_address: string;
   is_enabled: boolean;
   is_random: boolean;

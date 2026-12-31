@@ -213,6 +213,7 @@ export default function EmailDetailPage() {
             />
 
             <EmailDetailBody
+              conversation_size={detail.conversation_size}
               current_user_email={detail.current_user_email}
               email={detail.email}
               email_id={detail.email_id}

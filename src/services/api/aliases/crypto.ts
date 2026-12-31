@@ -273,6 +273,7 @@ export async function decrypt_alias(
     }
 
     let websites: string[] | undefined;
+    let websites_unreadable: true | undefined;
 
     if (alias.encrypted_websites && alias.websites_nonce) {
       try {
@@ -284,6 +285,7 @@ export async function decrypt_alias(
 
         if (parsed.length > 0) websites = parsed;
       } catch (caught) {
+        websites_unreadable = true;
         ignore_error("services/api/aliases/crypto:decrypt_alias", caught);
       }
     }
@@ -296,6 +298,7 @@ export async function decrypt_alias(
       display_name,
       note,
       websites,
+      websites_unreadable,
       alias_address_hash: alias.alias_address_hash,
       routing_address_hash: alias.routing_address_hash,
       domain: alias.domain,
@@ -354,6 +357,7 @@ export async function decrypt_alias(
     }
 
     let websites: string[] | undefined;
+    let websites_unreadable: true | undefined;
 
     if (alias.encrypted_websites && alias.websites_nonce) {
       try {
@@ -365,6 +369,7 @@ export async function decrypt_alias(
 
         if (parsed.length > 0) websites = parsed;
       } catch (caught) {
+        websites_unreadable = true;
         ignore_error("services/api/aliases/crypto:decrypt_alias", caught);
       }
     }
@@ -377,6 +382,7 @@ export async function decrypt_alias(
       display_name,
       note,
       websites,
+      websites_unreadable,
       alias_address_hash: alias.alias_address_hash,
       routing_address_hash: alias.routing_address_hash,
       domain: alias.domain,

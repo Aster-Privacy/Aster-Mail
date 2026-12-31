@@ -1750,6 +1750,9 @@ export const zh_TW = {
     suspended_since_with_deletion:
       "此帳戶自 {date} 起不可用。從 {deletion_date} 起，此帳戶可能會被刪除。",
     suspended_since: "此帳戶自 {date} 起不可用。",
+    suspended_reason_bulk_email: "此帳號傳送了未經要求的大量郵件。",
+    suspended_reason_impersonation: "此帳號被用於冒充個人或企業，或欺騙他人。",
+    suspended_reason_too_many_accounts: "此帳號超出每個人可擁有的帳號數量。",
     suspended_title: "此帳戶已被暫停",
     suspended_appeal_hint:
       "如果您認為這是誤判，可以提交申訴。Aster 會審核每一份申訴並透過電子郵件回覆。",
@@ -2588,7 +2591,17 @@ export const zh_TW = {
     smtp_token_address_hint: "使用此權杖傳送的郵件將顯示為來自該地址。",
     smtp_token_create_failed: "無法建立權杖。請重試。",
     smtp_token_error_forbidden:
-      "SMTP 權杖需要付費方案，或者您已達到權杖數量上限。請升級方案或撤銷一個現有權杖後繼續。",
+      "無法為該地址建立權杖。請確認您的方案包含 SMTP 權杖、尚未達到權杖數量上限、該地址已啟用且其網域已驗證。",
+    smtp_token_error_plan_required:
+      "SMTP 權杖需要付費方案。如要建立權杖，請升級方案。",
+    smtp_token_error_limit_reached:
+      "您已達到權杖數量上限。如要建立新的權杖，請撤銷一個不再使用的權杖。",
+    smtp_token_error_unavailable:
+      "此帳戶無法使用 SMTP 權杖。如需協助，請聯絡支援團隊。",
+    smtp_token_error_address_disabled:
+      "該地址已停用。如要為其建立權杖，請先啟用該地址。",
+    smtp_token_error_address_unverified:
+      "該地址無法用於 SMTP 權杖。請確認它屬於已啟用且已驗證的自訂網域。",
     smtp_token_error_conflict:
       "該地址已存在一個有效權杖。請先撤銷它，再產生新的權杖。",
     smtp_token_ready_title: "權杖已建立",
@@ -3152,6 +3165,9 @@ export const zh_TW = {
     alias_display_name_desc: "從該別名發信時顯示的寄件者名稱。",
     alias_note_desc: "記錄該別名用途的私密備註。",
     alias_websites_desc: "使用該別名註冊過的網站。",
+    alias_watch_label: "提醒我注意非預期的寄件者",
+    alias_watch_desc:
+      "當寄件者與上述網站不符時顯示提示。最適合只在少數網站使用的別名。",
     alias_stats_description: "該別名處理過的郵件量。",
     alias_usage_used_of: "已使用 {{ max }} 個別名中的 {{ used }} 個",
     alias_usage_unlock: "獲取無限量",
@@ -10731,6 +10747,13 @@ export const zh_TW = {
     to_recipients_prefix: "給 {{ recipients }}",
     received_on_prefix: "透過 {{ address }} 接收",
     received_via_alias: "已送達別名 {{ address }}",
+    alias_sender_leaked_title: "此地址可能已外洩或遭出售",
+    alias_sender_unexpected:
+      "{{ domain }} 不在您為 {{ address }} 儲存的網站中。",
+    alias_sender_ghost:
+      "{{ domain }} 寄信到您的幽靈別名 {{ address }}，但您尚未在此對話中寫過郵件。",
+    alias_sender_disable: "停用此地址",
+    alias_sender_approve: "此寄件者沒問題",
     exact_sent: "傳送時間：{{ date }}",
     exact_received: "接收時間：{{ date }}",
     forwarded_via: "透過 {{ address }}",
@@ -13748,6 +13771,7 @@ export const zh_TW = {
     alias_delivery_label: "標籤, 標記, 別名標籤",
     alias_apply_existing: "套用到現有郵件, 現有郵件, 整理舊郵件, 套用到舊郵件",
     alias_note_label: "備註, 備忘, 註釋, 說明",
+    alias_watch_label: "警告, 提醒, 非預期寄件者, 地址外洩, 垃圾郵件",
     common_websites: "網站, 站點, 註冊網站, 使用的網域",
     alias_sent_mail_label: "已寄出郵件, 從別名傳送, 發出的郵件",
     alias_rules_title: "規則, 別名規則, 篩選器, 別名篩選",

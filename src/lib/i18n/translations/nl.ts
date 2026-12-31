@@ -1899,6 +1899,12 @@ export const nl = {
     suspended_since_with_deletion:
       "Dit account is sinds {date} niet meer beschikbaar. Vanaf {deletion_date} kan het in aanmerking komen voor verwijdering.",
     suspended_since: "Dit account is sinds {date} niet meer beschikbaar.",
+    suspended_reason_bulk_email:
+      "Dit account heeft ongevraagde bulkmail verstuurd.",
+    suspended_reason_impersonation:
+      "Dit account is gebruikt om zich voor te doen als een persoon of bedrijf, of om anderen te misleiden.",
+    suspended_reason_too_many_accounts:
+      "Dit account overschrijdt het aantal accounts dat één persoon mag hebben.",
     suspended_title: "Dit account is opgeschort",
     suspended_appeal_hint:
       "Als je denkt dat dit een vergissing is, kun je bezwaar maken. Aster beoordeelt elk bezwaar en antwoordt per e-mail.",
@@ -2747,7 +2753,17 @@ export const nl = {
     smtp_token_create_failed:
       "De token kon niet worden aangemaakt. Probeer het opnieuw.",
     smtp_token_error_forbidden:
-      "SMTP-tokens vereisen een betaald abonnement, of je hebt je tokenlimiet bereikt. Upgrade of trek een bestaande token in om door te gaan.",
+      "Er kon geen token voor dit adres worden gemaakt. Controleer of je abonnement SMTP-tokens bevat, of je je tokenlimiet nog niet hebt bereikt, of het adres is ingeschakeld en of het domein is geverifieerd.",
+    smtp_token_error_plan_required:
+      "SMTP-tokens vereisen een betaald abonnement. Upgrade je abonnement om een token te maken.",
+    smtp_token_error_limit_reached:
+      "Je hebt je tokenlimiet bereikt. Trek een token in dat je niet meer gebruikt om een nieuw token te maken.",
+    smtp_token_error_unavailable:
+      "SMTP-tokens zijn niet beschikbaar voor dit account. Neem contact op met support als je hulp nodig hebt.",
+    smtp_token_error_address_disabled:
+      "Dit adres is uitgeschakeld. Schakel het adres eerst in om er een token voor te maken.",
+    smtp_token_error_address_unverified:
+      "Dit adres kan niet worden gebruikt voor SMTP-tokens. Controleer of het bij een actief en geverifieerd eigen domein hoort.",
     smtp_token_error_conflict:
       "Er bestaat al een actieve token voor dit adres. Trek deze eerst in om een nieuwe te genereren.",
     smtp_token_ready_title: "Token aangemaakt",
@@ -3389,6 +3405,9 @@ export const nl = {
       "Wordt getoond als afzendernaam wanneer je vanaf deze alias schrijft.",
     alias_note_desc: "Een privénotitie waarvoor deze alias bedoeld is.",
     alias_websites_desc: "Sites waarvoor je je met deze alias hebt aangemeld.",
+    alias_watch_label: "Waarschuw me voor onverwachte afzenders",
+    alias_watch_desc:
+      "Toont een melding als een afzender niet bij de websites hierboven hoort. Het meest geschikt voor een alias die je maar voor een paar sites gebruikt.",
     alias_stats_description: "Hoeveel post deze alias heeft verwerkt.",
     alias_usage_used_of: "{{ used }} van {{ max }} aliassen gebruikt",
     alias_usage_unlock: "Onbeperkt krijgen",
@@ -12125,6 +12144,13 @@ export const nl = {
     to_recipients_prefix: "aan {{ recipients }}",
     received_on_prefix: "ontvangen op {{ address }}",
     received_via_alias: "bezorgd op je alias {{ address }}",
+    alias_sender_leaked_title: "Dit adres is mogelijk gelekt of verkocht",
+    alias_sender_unexpected:
+      "{{ domain }} is niet een van de websites die je hebt opgeslagen voor {{ address }}.",
+    alias_sender_ghost:
+      "{{ domain }} heeft naar je ghost-alias {{ address }} geschreven, maar jij hebt niets geschreven in dit gesprek.",
+    alias_sender_disable: "Dit adres uitschakelen",
+    alias_sender_approve: "Deze afzender is in orde",
     exact_sent: "Verzonden: {{ date }}",
     exact_received: "Ontvangen: {{ date }}",
     forwarded_via: "via {{ address }}",
@@ -15503,6 +15529,8 @@ export const nl = {
     alias_apply_existing:
       "bestaande mail, oude mail sorteren, toepassen op oude berichten",
     alias_note_label: "notitie, memo, opmerking, beschrijving",
+    alias_watch_label:
+      "waarschuwing, melding, onverwachte afzender, gelekt adres, verkocht adres, spam",
     common_websites: "websites, sites, aanmeldingen, gebruikte domeinen",
     alias_sent_mail_label: "verzonden mail, verzonden vanaf alias, uitgaand",
     alias_rules_title: "aliasregels, filters, aliasfilter, regels",

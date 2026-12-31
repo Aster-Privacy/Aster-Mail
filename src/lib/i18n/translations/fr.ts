@@ -1921,6 +1921,12 @@ export const fr = {
     suspended_since_with_deletion:
       "Ce compte est indisponible depuis le {date}. À partir du {deletion_date}, il pourra être supprimé.",
     suspended_since: "Ce compte est indisponible depuis le {date}.",
+    suspended_reason_bulk_email:
+      "Ce compte a envoyé des e-mails en masse non sollicités.",
+    suspended_reason_impersonation:
+      "Ce compte a été utilisé pour usurper l’identité d’une personne ou d’une entreprise, ou pour tromper d’autres personnes.",
+    suspended_reason_too_many_accounts:
+      "Ce compte dépasse le nombre de comptes autorisé par personne.",
     suspended_title: "Ce compte est suspendu",
     suspended_appeal_hint:
       "Si vous pensez qu'il s'agit d'une erreur, vous pouvez faire appel. Aster examine chaque appel et répond par e-mail.",
@@ -2840,7 +2846,17 @@ export const fr = {
       "Les messages envoyés avec ce jeton sembleront provenir de cette adresse.",
     smtp_token_create_failed: "Impossible de créer le jeton. Réessayez.",
     smtp_token_error_forbidden:
-      "Les jetons SMTP nécessitent un forfait payant, ou vous avez atteint votre limite de jetons. Mettez à niveau votre forfait ou révoquez un jeton existant pour continuer.",
+      "Impossible de créer un jeton pour cette adresse. Vérifiez que votre forfait inclut les jetons SMTP, que vous n'avez pas atteint votre limite de jetons, que l'adresse est activée et que son domaine est vérifié.",
+    smtp_token_error_plan_required:
+      "Les jetons SMTP nécessitent un forfait payant. Pour créer un jeton, mettez à niveau votre forfait.",
+    smtp_token_error_limit_reached:
+      "Vous avez atteint votre limite de jetons. Pour en créer un autre, révoquez un jeton que vous n'utilisez plus.",
+    smtp_token_error_unavailable:
+      "Les jetons SMTP ne sont pas disponibles pour ce compte. Si vous avez besoin d'aide, contactez l'assistance.",
+    smtp_token_error_address_disabled:
+      "Cette adresse est désactivée. Pour créer un jeton pour cette adresse, activez-la d'abord.",
+    smtp_token_error_address_unverified:
+      "Cette adresse ne peut pas être utilisée avec des jetons SMTP. Vérifiez qu'elle appartient à un domaine personnalisé actif et vérifié.",
     smtp_token_error_conflict:
       "Un jeton actif existe déjà pour cette adresse. Révoquez-le d'abord pour en générer un nouveau.",
     smtp_token_ready_title: "Jeton créé",
@@ -3489,6 +3505,9 @@ export const fr = {
     alias_note_desc: "Un rappel privé de l'usage de cet alias.",
     alias_websites_desc:
       "Sites sur lesquels vous vous êtes inscrit avec cet alias.",
+    alias_watch_label: "M'avertir des expéditeurs inattendus",
+    alias_watch_desc:
+      "Affiche une note lorsqu'un expéditeur ne correspond pas aux sites web ci-dessus. Idéal pour un alias utilisé sur quelques sites seulement.",
     alias_stats_description: "Le volume de courrier traité par cet alias.",
     alias_usage_used_of: "{{ used }} alias sur {{ max }} utilisés",
     alias_usage_unlock: "Passer en illimité",
@@ -12502,6 +12521,14 @@ export const fr = {
     to_recipients_prefix: "à {{ recipients }}",
     received_on_prefix: "reçu sur {{ address }}",
     received_via_alias: "remis à votre alias {{ address }}",
+    alias_sender_leaked_title:
+      "Cette adresse a peut-être été divulguée ou vendue",
+    alias_sender_unexpected:
+      "{{ domain }} ne fait pas partie des sites web enregistrés pour {{ address }}.",
+    alias_sender_ghost:
+      "{{ domain }} a écrit à votre alias fantôme {{ address }}, mais vous n'avez rien écrit dans cette conversation.",
+    alias_sender_disable: "Désactiver cette adresse",
+    alias_sender_approve: "Cet expéditeur est fiable",
     exact_sent: "Envoyé : {{ date }}",
     exact_received: "Reçu : {{ date }}",
     forwarded_via: "via {{ address }}",
@@ -15713,6 +15740,8 @@ export const fr = {
     alias_apply_existing:
       "Appliquer aux e-mails existants, e-mails existants, trier les anciens e-mails, appliquer aux anciens messages",
     alias_note_label: "Note, mémo, commentaire, description",
+    alias_watch_label:
+      "avertissement, alerte, expéditeur inattendu, adresse divulguée, adresse vendue, spam",
     common_websites: "Sites web, sites, inscriptions, domaines utilisés",
     alias_sent_mail_label: "E-mails envoyés, envoyé depuis l'alias, sortant",
     alias_rules_title: "Règles, règles de l'alias, filtres, filtre d'alias",

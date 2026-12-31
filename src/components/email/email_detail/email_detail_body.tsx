@@ -68,6 +68,7 @@ interface EmailDetailBodyProps {
   user: { display_name?: string; email?: string } | null;
   email: DecryptedEmail | null;
   mail_item: MailItem | null;
+  conversation_size?: number;
   is_loading: boolean;
   error: string | null;
   on_go_back?: () => void;
@@ -101,6 +102,7 @@ export function EmailDetailBody({
   user,
   email,
   mail_item,
+  conversation_size,
   is_loading,
   error,
   on_go_back = () => navigate(-1),
@@ -359,6 +361,7 @@ export function EmailDetailBody({
           <div className="mt-4">
             <ThreadMessagesList
               key={email.id}
+              conversation_size={conversation_size}
               hide_counter
               bin_source={
                 mail_item?.is_trashed

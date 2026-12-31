@@ -25,7 +25,12 @@ import { count_toward_alias_limit } from "@/lib/alias_limit_count";
 import { app_pathname } from "@/lib/account_index_url";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { show_toast } from "@/components/toast/simple_toast";
-import { emit_aliases_changed, MAIL_EVENTS } from "@/hooks/mail_events";
+import {
+  emit_aliases_changed,
+  MAIL_EVENTS,
+  type AliasPatchedDetail,
+} from "@/hooks/mail_events";
+import { patch_cached_alias } from "@/hooks/use_sidebar_aliases";
 import {
   list_all_aliases,
   update_alias,
@@ -497,6 +502,42 @@ export function use_aliases() {
   }, [load_aliases, load_domains, load_alias_counts]);
 
   useEffect(() => {
+    const handle_address_patched = (event: Event) => {
+      const { id, change } = (event as CustomEvent<AliasPatchedDetail>).detail;
+      const apply = <T extends { id: string }>(items: T[], own_id: string) =>
+        items.map((item) =>
+          item.id === own_id ? { ...item, ...change } : item,
+        );
+
+      if (id.startsWith("domain-")) {
+        set_domain_addresses((prev) => {
+          const updated = apply(prev, id.slice("domain-".length));
+
+          aliases_cache.domain_addresses = updated;
+
+          return updated;
+        });
+      } else {
+        set_aliases((prev) => {
+          const updated = apply(prev, id);
+
+          aliases_cache.aliases = updated;
+
+          return updated;
+        });
+      }
+    };
+
+    window.addEventListener(MAIL_EVENTS.ALIAS_PATCHED, handle_address_patched);
+
+    return () =>
+      window.removeEventListener(
+        MAIL_EVENTS.ALIAS_PATCHED,
+        handle_address_patched,
+      );
+  }, []);
+
+  useEffect(() => {
     const handle_aliases_changed = () => {
       load_aliases();
       load_alias_counts();
@@ -891,13 +932,21 @@ export function use_aliases() {
     set_aliases((prev) => {
       const updated = prev.map((a) =>
         a.id === alias_id
-          ? { ...a, websites: websites.length > 0 ? websites : undefined }
+          ? {
+              ...a,
+              websites: websites.length > 0 ? websites : undefined,
+              websites_unreadable: undefined,
+            }
           : a,
       );
 
       aliases_cache.aliases = updated;
 
       return updated;
+    });
+    patch_cached_alias(alias_id, {
+      websites: websites.length > 0 ? websites : undefined,
+      websites_unreadable: undefined,
     });
   };
 
@@ -938,13 +987,21 @@ export function use_aliases() {
     set_domain_addresses((prev) => {
       const updated = prev.map((a) =>
         a.id === address_id
-          ? { ...a, websites: websites.length > 0 ? websites : undefined }
+          ? {
+              ...a,
+              websites: websites.length > 0 ? websites : undefined,
+              websites_unreadable: undefined,
+            }
           : a,
       );
 
       aliases_cache.domain_addresses = updated;
 
       return updated;
+    });
+    patch_cached_alias(`domain-${address_id}`, {
+      websites: websites.length > 0 ? websites : undefined,
+      websites_unreadable: undefined,
     });
   };
 

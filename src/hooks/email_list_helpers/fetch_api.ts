@@ -62,7 +62,7 @@ import { type FormatOptions } from "@/utils/date_format";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import {
-  is_decrypt_pending,
+  is_decrypt_failed,
   note_decrypt_ready,
 } from "@/services/crypto/decrypt_readiness";
 import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
@@ -323,7 +323,7 @@ export async function fetch_mail_from_api(
           envelope,
           metadata,
           body_summary,
-          decrypt_pending: !envelope && is_decrypt_pending(item.id),
+          decrypt_pending: !envelope && !is_decrypt_failed(item.id),
         };
       }),
       (index) => ({
@@ -347,7 +347,7 @@ export async function fetch_mail_from_api(
               envelope: null as DecryptedEnvelope | null,
               metadata: null as MailItemMetadata | null,
               body_summary: undefined as ListBodySummary | undefined,
-              decrypt_pending: is_decrypt_pending(batch[index].id),
+              decrypt_pending: !is_decrypt_failed(batch[index].id),
             },
       )
       .filter(({ envelope }) => {

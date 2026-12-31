@@ -139,6 +139,7 @@ export interface ThreadMessageBlockProps {
   is_expanded: boolean;
   is_reply?: boolean;
   is_single_message?: boolean;
+  is_unsolicited?: boolean;
   is_last_in_thread?: boolean;
   is_last_displayed?: boolean;
   on_toggle: () => void;

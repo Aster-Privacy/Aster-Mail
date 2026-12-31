@@ -276,6 +276,7 @@ export interface SettingsKeywordsTranslations {
   alias_delivery_label: string;
   alias_apply_existing: string;
   alias_note_label: string;
+  alias_watch_label: string;
   common_websites: string;
   alias_sent_mail_label: string;
   alias_rules_title: string;
@@ -3057,6 +3058,9 @@ export interface CommonTranslations {
   suspended_alert_terms: string;
   suspended_since_with_deletion: string;
   suspended_since: string;
+  suspended_reason_bulk_email: string;
+  suspended_reason_impersonation: string;
+  suspended_reason_too_many_accounts: string;
   suspended_title: string;
   suspended_appeal_hint: string;
   suspended_download_hint: string;
@@ -3656,6 +3660,11 @@ export interface SettingsTranslations {
   smtp_token_address_hint: string;
   smtp_token_create_failed: string;
   smtp_token_error_forbidden: string;
+  smtp_token_error_plan_required: string;
+  smtp_token_error_limit_reached: string;
+  smtp_token_error_unavailable: string;
+  smtp_token_error_address_disabled: string;
+  smtp_token_error_address_unverified: string;
   smtp_token_error_conflict: string;
   smtp_token_ready_title: string;
   smtp_token_ready_description: string;
@@ -9322,6 +9331,8 @@ export interface SettingsTranslations {
   alias_display_name_desc: string;
   alias_note_desc: string;
   alias_websites_desc: string;
+  alias_watch_label: string;
+  alias_watch_desc: string;
   alias_stats_description: string;
   alias_usage_used_of: string;
   alias_usage_unlock: string;
@@ -10142,6 +10153,11 @@ export interface MailTranslations {
   to_recipients_prefix: string;
   received_on_prefix: string;
   received_via_alias: string;
+  alias_sender_leaked_title: string;
+  alias_sender_unexpected: string;
+  alias_sender_ghost: string;
+  alias_sender_disable: string;
+  alias_sender_approve: string;
   exact_sent: string;
   exact_received: string;
   forwarded_via: string;

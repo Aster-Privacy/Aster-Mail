@@ -1918,6 +1918,12 @@ export const hi = {
     suspended_since_with_deletion:
       "यह खाता {date} से उपलब्ध नहीं है। {deletion_date} से इसे हटाने पर विचार किया जा सकता है।",
     suspended_since: "यह खाता {date} से उपलब्ध नहीं है।",
+    suspended_reason_bulk_email:
+      "इस खाते से बिना अनुमति के बड़ी संख्या में ईमेल भेजे गए।",
+    suspended_reason_impersonation:
+      "इस खाते का उपयोग किसी व्यक्ति या व्यवसाय का रूप धारण करने या लोगों को धोखा देने के लिए किया गया।",
+    suspended_reason_too_many_accounts:
+      "यह खाता एक व्यक्ति के लिए अनुमत खातों की संख्या से अधिक है।",
     suspended_title: "यह खाता निलंबित है",
     suspended_appeal_hint:
       "अगर आपको लगता है कि यह गलती है, तो आप अपील भेज सकते हैं। Aster हर अपील की समीक्षा करता है और ईमेल से जवाब देता है।",
@@ -2864,7 +2870,17 @@ export const hi = {
     smtp_token_address_hint: "इस टोकन से भेजी गई मेल इसी पते से आई हुई दिखेगी।",
     smtp_token_create_failed: "टोकन नहीं बन सका। फिर से कोशिश करें।",
     smtp_token_error_forbidden:
-      "SMTP टोकन के लिए भुगतान वाला प्लान चाहिए, या आपकी टोकन सीमा पूरी हो गई है। जारी रखने के लिए प्लान बढ़ाएं या कोई मौजूदा टोकन रद्द करें।",
+      "इस पते के लिए टोकन नहीं बनाया जा सका। पक्का करें कि आपके प्लान में SMTP टोकन शामिल हैं, आपकी टोकन सीमा पूरी नहीं हुई है, पता चालू है और उसका डोमेन सत्यापित है।",
+    smtp_token_error_plan_required:
+      "SMTP टोकन के लिए भुगतान वाला प्लान चाहिए। टोकन बनाने के लिए अपना प्लान अपग्रेड करें।",
+    smtp_token_error_limit_reached:
+      "आपकी टोकन सीमा पूरी हो गई है। दूसरा टोकन बनाने के लिए ऐसा टोकन रद्द करें जिसका आप अब इस्तेमाल नहीं करते।",
+    smtp_token_error_unavailable:
+      "इस खाते के लिए SMTP टोकन उपलब्ध नहीं हैं। मदद चाहिए तो सहायता टीम से संपर्क करें।",
+    smtp_token_error_address_disabled:
+      "यह पता बंद है। इसके लिए टोकन बनाने के लिए पहले पता चालू करें।",
+    smtp_token_error_address_unverified:
+      "इस पते का इस्तेमाल SMTP टोकन के लिए नहीं किया जा सकता। पक्का करें कि यह किसी सक्रिय और सत्यापित कस्टम डोमेन का पता है।",
     smtp_token_error_conflict:
       "इस पते के लिए एक सक्रिय टोकन पहले से है। नया बनाने के लिए पहले उसे रद्द करें।",
     smtp_token_ready_title: "टोकन बन गया",
@@ -9694,6 +9710,9 @@ export const hi = {
       "जब आप इस एलियास से लिखते हैं तो यही प्रेषक के नाम के तौर पर दिखता है।",
     alias_note_desc: "एक निजी याद कि यह एलियास किस लिए है।",
     alias_websites_desc: "वे साइट जिन पर आपने इस एलियास से साइन अप किया।",
+    alias_watch_label: "अनपेक्षित भेजने वालों की चेतावनी दें",
+    alias_watch_desc:
+      "जब भेजने वाला ऊपर दी गई वेबसाइटों से मेल न खाए, तो एक नोट दिखाता है। ऐसे एलियास के लिए सबसे अच्छा जिसे आप केवल कुछ साइटों पर इस्तेमाल करते हैं।",
     alias_usage_used_of: "{{ max }} में से {{ used }} एलियास इस्तेमाल हुए",
     alias_usage_unlock: "असीमित पाएं",
     alias_usage_nudge:
@@ -10864,6 +10883,13 @@ export const hi = {
     to_recipients_prefix: "{{ recipients }} को",
     received_on_prefix: "{{ address }} पर मिला",
     received_via_alias: "आपके एलियास {{ address }} पर पहुंचाया गया",
+    alias_sender_leaked_title: "हो सकता है कि यह पता लीक हुआ हो या बेचा गया हो",
+    alias_sender_unexpected:
+      "{{ domain }} उन वेबसाइटों में से नहीं है जिन्हें आपने {{ address }} के लिए सहेजा है।",
+    alias_sender_ghost:
+      "{{ domain }} ने आपके घोस्ट एलियास {{ address }} पर लिखा है, लेकिन आपने इस बातचीत में कुछ नहीं लिखा है।",
+    alias_sender_disable: "यह पता बंद करें",
+    alias_sender_approve: "यह प्रेषक ठीक है",
     exact_sent: "भेजा गया: {{ date }}",
     exact_received: "प्राप्त हुआ: {{ date }}",
     forwarded_via: "{{ address }} के माध्यम से",
@@ -14670,6 +14696,7 @@ export const hi = {
     alias_delivery_label: "लेबल, टैग, उपनाम लेबल",
     alias_apply_existing: "मौजूदा मेल पर लागू करें, मौजूदा मेल, पुराने मेल छांटें, पुराने संदेश",
     alias_note_label: "नोट, टिप्पणी, विवरण, मेमो",
+    alias_watch_label: "चेतावनी, अलर्ट, अनपेक्षित प्रेषक, लीक हुआ पता, स्पैम",
     common_websites: "वेबसाइटें, साइटें, साइनअप, इस्तेमाल हुए डोमेन",
     alias_sent_mail_label: "भेजे गए मेल, उपनाम से भेजा गया, आउटगोइंग",
     alias_rules_title: "नियम, उपनाम नियम, फ़िल्टर, उपनाम फ़िल्टर",

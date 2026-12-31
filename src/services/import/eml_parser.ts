@@ -30,6 +30,7 @@ import {
   decode_body,
   decode_text_part,
   parse_multipart,
+  build_attachment,
   generate_message_id,
   bytes_to_binary_string,
 } from "./mime_utils";
@@ -85,6 +86,7 @@ export function parse_eml(
   }
 
   const content_type = headers["content-type"] || "text/plain";
+  const mime_type = content_type.split(";")[0].trim().toLowerCase();
   const encoding = headers["content-transfer-encoding"];
 
   let html_body: string | null = null;
@@ -94,7 +96,7 @@ export function parse_eml(
   const charset_match = content_type.match(/charset=["']?([^"';\s]+)["']?/i);
   const charset = charset_match ? charset_match[1] : undefined;
 
-  if (content_type.includes("multipart/")) {
+  if (mime_type.startsWith("multipart/")) {
     const boundary = extract_boundary(content_type);
 
     if (boundary) {
@@ -110,8 +112,23 @@ export function parse_eml(
       text_body = parsed.text;
       attachments = parsed.attachments;
     }
-  } else if (content_type.includes("text/html")) {
+  } else if (mime_type === "text/html") {
     html_body = decode_body(body, encoding, charset);
+  } else if (
+    mime_type.includes("/") &&
+    !mime_type.startsWith("text/") &&
+    body.trim()
+  ) {
+    attachments = [
+      build_attachment(
+        headers,
+        content_type,
+        headers["content-disposition"] || "",
+        body,
+        encoding,
+        options,
+      ),
+    ];
   } else {
     text_body = decode_text_part(body, encoding, content_type);
   }

@@ -50,6 +50,10 @@ import {
 } from "@/services/crypto/publish_owner";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 import {
+  history_scan_is_current,
+  note_history_scan,
+} from "@/services/crypto/vault_history_scan";
+import {
   missing_same_key_texts,
   private_key_unlocks,
   with_legacy_identity_texts,
@@ -226,32 +230,49 @@ function known_ratchet_identities(vault: EncryptedVault): Set<string> {
   return known;
 }
 
+interface HistoryVaults {
+  vaults: EncryptedVault[];
+  is_complete: boolean;
+}
+
 export async function fetch_history_vaults(
   passphrase: string,
 ): Promise<EncryptedVault[] | null> {
+  return (await read_history_vaults(passphrase))?.vaults ?? null;
+}
+
+async function read_history_vaults(
+  passphrase: string,
+): Promise<HistoryVaults | null> {
   const response = await get_vault_history();
 
   if (response.error || !response.data) return null;
 
   const archived: EncryptedVault[] = [];
+  let is_complete = true;
 
   for (const entry of response.data.entries ?? []) {
     try {
       archived.push(
-        await decrypt_vault(entry.encrypted_vault, entry.vault_nonce, passphrase),
+        await decrypt_vault(
+          entry.encrypted_vault,
+          entry.vault_nonce,
+          passphrase,
+        ),
       );
     } catch {
-      continue;
+      is_complete = false;
     }
   }
 
-  return archived;
+  return { vaults: archived, is_complete };
 }
 
 export async function recover_ratchet_keys_from_history_locked(
   archived?: readonly EncryptedVault[],
+  ignore_last_scan = false,
 ): Promise<EncryptedVault | null> {
-  const recovered = await run_ratchet_key_recovery(archived);
+  const recovered = await run_ratchet_key_recovery(archived, ignore_last_scan);
   const attempted = ratchet_recovery_attempted_for;
 
   if (!recovered && attempted && !(await publish_owner_is_current(attempted))) {
@@ -262,7 +283,8 @@ export async function recover_ratchet_keys_from_history_locked(
 }
 
 async function run_ratchet_key_recovery(
-  archived?: readonly EncryptedVault[],
+  archived: readonly EncryptedVault[] | undefined,
+  ignore_last_scan: boolean,
 ): Promise<EncryptedVault | null> {
   const vault = get_vault_from_memory();
   const passphrase = get_passphrase_from_memory();
@@ -274,11 +296,22 @@ async function run_ratchet_key_recovery(
 
   ratchet_recovery_attempted_for = user_id;
 
-  const sources = archived ?? (await fetch_history_vaults(passphrase));
+  const known = known_ratchet_identities(vault);
+  const held = [...known];
+
+  if (
+    !archived &&
+    !ignore_last_scan &&
+    (await history_scan_is_current("ratchet", user_id, held))
+  ) {
+    return null;
+  }
+
+  const history = archived ? null : await read_history_vaults(passphrase);
+  const sources = archived ?? history?.vaults;
 
   if (!sources?.length) return null;
 
-  const known = known_ratchet_identities(vault);
   const recovered: RatchetKeySet[] = [];
 
   for (const source of sources) {
@@ -290,7 +323,13 @@ async function run_ratchet_key_recovery(
     }
   }
 
-  if (!recovered.length) return null;
+  if (!recovered.length) {
+    if (history?.is_complete) {
+      await note_history_scan("ratchet", user_id, held);
+    }
+
+    return null;
+  }
 
   const merged = merge_previous_ratchet_keys(
     recovered,
@@ -350,7 +389,9 @@ async function run_ratchet_key_recovery(
 }
 
 export function recover_ratchet_keys_from_history(): Promise<EncryptedVault | null> {
-  return with_vault_write_lock(() => recover_ratchet_keys_from_history_locked());
+  return with_vault_write_lock(() =>
+    recover_ratchet_keys_from_history_locked(),
+  );
 }
 
 let pgp_recovery_attempted_for: string | null = null;
@@ -411,9 +452,6 @@ async function run_pgp_key_recovery(
 
   pgp_recovery_attempted_for = user_id;
 
-  const sources =
-    archived ?? (await fetch_history_vaults(passphrase)) ?? [];
-
   const known = new Set<string>();
 
   for (const key of [vault.identity_key, ...(vault.previous_keys ?? [])]) {
@@ -421,6 +459,13 @@ async function run_pgp_key_recovery(
 
     if (fingerprint) known.add(fingerprint);
   }
+
+  const held = [...known];
+  const is_scanned =
+    !archived && (await history_scan_is_current("pgp", user_id, held));
+  const history =
+    archived || is_scanned ? null : await read_history_vaults(passphrase);
+  const sources = archived ?? history?.vaults ?? [];
 
   const candidates: string[] = [...(vault.legacy_identity_keys ?? [])];
 
@@ -440,7 +485,11 @@ async function run_pgp_key_recovery(
     recovered.push(key);
   }
 
-  if (!recovered.length) return null;
+  if (!recovered.length) {
+    if (history?.is_complete) await note_history_scan("pgp", user_id, held);
+
+    return null;
+  }
 
   const next_vault: EncryptedVault = {
     ...vault,
@@ -529,13 +578,29 @@ export async function recover_identity_texts_from_history_locked(
     return { texts: [], complete: false };
   }
 
-  const archived = history ?? (await fetch_history_vaults(passphrase));
+  const held = archived_pgp_keys(vault);
+
+  if (
+    !history &&
+    (await history_scan_is_current("identity_text", user_id, held))
+  ) {
+    return { texts: [], complete: true };
+  }
+
+  const opened = history ? null : await read_history_vaults(passphrase);
+  const archived = history ?? opened?.vaults;
 
   if (!archived) return { texts: [], complete: false };
 
   const texts = await missing_same_key_texts(vault, [...archived]);
 
-  if (!texts.length) return { texts: [], complete: true };
+  if (!texts.length) {
+    if (opened?.is_complete) {
+      await note_history_scan("identity_text", user_id, held);
+    }
+
+    return { texts: [], complete: true };
+  }
 
   const next_vault = with_legacy_identity_texts(vault, texts);
   const { encrypted_vault, vault_nonce } = await encrypt_vault(
