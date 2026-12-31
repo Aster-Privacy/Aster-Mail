@@ -269,6 +269,7 @@ let entries_map: Map<string, CategoryIndexEntry> = new Map();
 let fully_built = false;
 let serving_previous_build = false;
 let session_reconciled = false;
+let files_pass_done = false;
 let last_build_ms = 0;
 let seen_ts: Record<string, number> = {};
 let loaded_for_account: string | null = null;
@@ -1038,6 +1039,7 @@ async function ensure_loaded(): Promise<boolean> {
       dirty_chunks.clear();
       fully_built = false;
       serving_previous_build = false;
+      files_pass_done = false;
       session_reconciled = false;
       last_build_ms = 0;
       build_checkpoint = null;
@@ -1724,6 +1726,7 @@ function arm_wake_timer(deadline_ms: number): void {
     wake_timer = null;
     version += 1;
     notify();
+    refresh_woken_file_flags();
   }, delay);
 }
 
@@ -2054,6 +2057,8 @@ export function get_counts(): CategoryCounts {
 }
 
 export function has_unknown_file_flags(): boolean {
+  if (files_pass_done || is_stored_build_current()) return false;
+
   for (const entry of entries_map.values()) {
     if (entry.has_files === undefined) return true;
   }
@@ -3300,6 +3305,7 @@ export async function build_index(options?: {
       full_build_ms = last_build_ms;
     }
     if (fully_built) mark_all_dirty();
+    if (fully_built) files_pass_done = true;
     session_reconciled = true;
     build_in_progress = false;
     full_builds_completed += 1;
@@ -4369,6 +4375,19 @@ async function reclassify_many(ids: string[]): Promise<void> {
   }
 }
 
+function refresh_woken_file_flags(): void {
+  const wall = now_ms();
+  const woken: string[] = [];
+
+  for (const entry of entries_map.values()) {
+    if (woken.length >= REINDEX_FULL_REBUILD_CAP) break;
+    if (entry.has_files !== undefined || !entry.snoozed_until) continue;
+    if (safe_ts(entry.snoozed_until) <= wall) woken.push(entry.id);
+  }
+
+  reindex_ids(woken);
+}
+
 export function reindex_ids(ids: string[]): void {
   if (ids.length === 0) return;
 
@@ -4672,6 +4691,7 @@ export function clear_category_index_memory(): void {
   seen_ts = {};
   fully_built = false;
   serving_previous_build = false;
+  files_pass_done = false;
   session_reconciled = false;
   built_custom_categories_key = null;
   built_stamp = null;
@@ -4868,7 +4888,10 @@ export async function init_category_index(): Promise<void> {
   start_event_listeners();
 
   if (fully_built && entries_map.size > 0) {
-    void sync_recent().then(() => retry_unclassified_entries());
+    void sync_recent().then(() => {
+      retry_unclassified_entries();
+      refresh_woken_file_flags();
+    });
 
     return;
   }
@@ -5220,6 +5243,7 @@ export async function clear_category_index(): Promise<void> {
   dirty_chunks.clear();
   fully_built = false;
   serving_previous_build = false;
+  files_pass_done = false;
   session_reconciled = false;
   built_custom_categories_key = null;
   built_stamp = null;
