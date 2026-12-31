@@ -1706,6 +1706,12 @@ const common_id_additional = {
   suspended_since_with_deletion:
     "Akun ini tidak tersedia sejak {date}. Mulai {deletion_date}, akun ini dapat dipertimbangkan untuk dihapus.",
   suspended_since: "Akun ini tidak tersedia sejak {date}.",
+  suspended_reason_bulk_email:
+    "Akun ini mengirim email massal yang tidak diminta.",
+  suspended_reason_impersonation:
+    "Akun ini digunakan untuk menyamar sebagai seseorang atau bisnis, atau untuk menipu orang lain.",
+  suspended_reason_too_many_accounts:
+    "Akun ini melebihi jumlah akun yang boleh dimiliki satu orang.",
   suspended_title: "Akun ini ditangguhkan",
   suspended_appeal_hint:
     "Jika menurut Anda ini adalah kesalahan, Anda dapat mengajukan banding. Aster meninjau setiap banding dan membalas melalui email.",

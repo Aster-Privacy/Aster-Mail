@@ -1918,6 +1918,12 @@ export const hi = {
     suspended_since_with_deletion:
       "यह खाता {date} से उपलब्ध नहीं है। {deletion_date} से इसे हटाने पर विचार किया जा सकता है।",
     suspended_since: "यह खाता {date} से उपलब्ध नहीं है।",
+    suspended_reason_bulk_email:
+      "इस खाते से बिना अनुमति के बड़ी संख्या में ईमेल भेजे गए।",
+    suspended_reason_impersonation:
+      "इस खाते का उपयोग किसी व्यक्ति या व्यवसाय का रूप धारण करने या लोगों को धोखा देने के लिए किया गया।",
+    suspended_reason_too_many_accounts:
+      "यह खाता एक व्यक्ति के लिए अनुमत खातों की संख्या से अधिक है।",
     suspended_title: "यह खाता निलंबित है",
     suspended_appeal_hint:
       "अगर आपको लगता है कि यह गलती है, तो आप अपील भेज सकते हैं। Aster हर अपील की समीक्षा करता है और ईमेल से जवाब देता है।",

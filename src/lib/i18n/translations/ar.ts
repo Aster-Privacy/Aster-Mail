@@ -1832,6 +1832,12 @@ export const ar = {
     suspended_since_with_deletion:
       "أصبح هذا الحساب غير متاح في {date}. اعتبارًا من {deletion_date}، قد يُنظر في حذفه.",
     suspended_since: "أصبح هذا الحساب غير متاح في {date}.",
+    suspended_reason_bulk_email:
+      "أرسل هذا الحساب رسائل بريد إلكتروني جماعية غير مرغوب فيها.",
+    suspended_reason_impersonation:
+      "استُخدم هذا الحساب لانتحال شخصية فرد أو شركة أو لخداع الآخرين.",
+    suspended_reason_too_many_accounts:
+      "يتجاوز هذا الحساب عدد الحسابات المسموح به لكل شخص.",
     suspended_title: "هذا الحساب معلّق",
     suspended_appeal_hint:
       "إذا كنت تعتقد أن هذا خطأ، يمكنك تقديم طعن. تراجع Aster كل طعن وترد عبر البريد الإلكتروني.",

@@ -1959,6 +1959,11 @@ export const en: Translations = {
     suspended_since_with_deletion:
       "This account became unavailable on {date}. Starting on {deletion_date}, it may be considered for deletion.",
     suspended_since: "This account became unavailable on {date}.",
+    suspended_reason_bulk_email: "This account sent unsolicited bulk email.",
+    suspended_reason_impersonation:
+      "This account was used to impersonate a person or business, or to deceive people.",
+    suspended_reason_too_many_accounts:
+      "This account goes over the number of accounts one person can have.",
     suspended_title: "This account is suspended",
     suspended_appeal_hint:
       "If you think this is a mistake, you can submit an appeal. Aster reviews every appeal and replies by email.",

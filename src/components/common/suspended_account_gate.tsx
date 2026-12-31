@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { TranslationKey } from "@/lib/i18n/types";
+
 import {
   useState,
   useEffect,
@@ -61,12 +63,14 @@ const SUSPENSION_ENDPOINT = "/core/v1/account/suspension";
 
 interface SuspensionStatus {
   suspended: boolean;
+  reason_category?: string | null;
   suspended_at: string | null;
   deletion_eligible_at: string | null;
   appeal_url: string | null;
 }
 
 interface SuspensionDetails {
+  reason: TranslationKey | null;
   suspended_at: Date | null;
   deletion_eligible_at: Date | null;
   appeal_url: string;
@@ -76,7 +80,14 @@ const EMPTY_DETAILS: SuspensionDetails = {
   suspended_at: null,
   deletion_eligible_at: null,
   appeal_url: APPEAL_URL,
+  reason: null,
 };
+
+const REASON_TEXTS = new Map<string, TranslationKey>([
+  ["bulk_email", "common.suspended_reason_bulk_email"],
+  ["impersonation", "common.suspended_reason_impersonation"],
+  ["too_many_accounts", "common.suspended_reason_too_many_accounts"],
+]);
 
 function parse_date(value: string | null | undefined): Date | null {
   if (!value) return null;
@@ -223,6 +234,7 @@ export function SuspendedAccountScreen() {
       suspended_at: parse_date(status.suspended_at),
       deletion_eligible_at: parse_date(status.deletion_eligible_at),
       appeal_url: safe_appeal_base(status.appeal_url),
+      reason: REASON_TEXTS.get(status.reason_category ?? "") ?? null,
     });
   }, []);
 
@@ -368,6 +380,11 @@ export function SuspendedAccountScreen() {
                 {t("common.suspended_alert_terms")}
               </a>
               {alert_after}
+              {details.reason && (
+                <span className="mt-1 block" data-testid="suspended_reason">
+                  {t(details.reason)}
+                </span>
+              )}
             </p>
           </div>
 

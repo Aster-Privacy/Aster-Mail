@@ -1923,6 +1923,12 @@ export const ja = {
     suspended_since_with_deletion:
       "このアカウントは {date} に利用できなくなりました。{deletion_date} 以降、削除の対象になる場合があります。",
     suspended_since: "このアカウントは {date} に利用できなくなりました。",
+    suspended_reason_bulk_email:
+      "このアカウントから、受信者の同意のない大量のメールが送信されました。",
+    suspended_reason_impersonation:
+      "このアカウントは、個人や企業へのなりすまし、または他者を欺く目的で使用されました。",
+    suspended_reason_too_many_accounts:
+      "このアカウントは、1人が所有できるアカウント数を超えています。",
     suspended_title: "このアカウントは停止されています",
     suspended_appeal_hint:
       "誤りだと思われる場合は、異議申し立てを送信できます。Aster はすべての異議申し立てを確認し、メールで返信します。",

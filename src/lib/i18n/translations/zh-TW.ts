@@ -1750,6 +1750,9 @@ export const zh_TW = {
     suspended_since_with_deletion:
       "此帳戶自 {date} 起不可用。從 {deletion_date} 起，此帳戶可能會被刪除。",
     suspended_since: "此帳戶自 {date} 起不可用。",
+    suspended_reason_bulk_email: "此帳號傳送了未經要求的大量郵件。",
+    suspended_reason_impersonation: "此帳號被用於冒充個人或企業，或欺騙他人。",
+    suspended_reason_too_many_accounts: "此帳號超出每個人可擁有的帳號數量。",
     suspended_title: "此帳戶已被暫停",
     suspended_appeal_hint:
       "如果您認為這是誤判，可以提交申訴。Aster 會審核每一份申訴並透過電子郵件回覆。",

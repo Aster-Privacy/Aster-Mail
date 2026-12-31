@@ -1752,6 +1752,9 @@ export const zh_CN = {
     suspended_since_with_deletion:
       "此账户自 {date} 起不可用。从 {deletion_date} 起，此账户可能会被删除。",
     suspended_since: "此账户自 {date} 起不可用。",
+    suspended_reason_bulk_email: "此帐户发送了未经请求的群发邮件。",
+    suspended_reason_impersonation: "此帐户被用于冒充个人或企业，或欺骗他人。",
+    suspended_reason_too_many_accounts: "此帐户超出了每个人可拥有的帐户数量。",
     suspended_title: "此账户已被暂停",
     suspended_appeal_hint:
       "如果您认为这是误判，可以提交申诉。Aster 会审核每一份申诉并通过电子邮件回复。",

@@ -1913,6 +1913,12 @@ export const ko = {
     suspended_since_with_deletion:
       "이 계정은 {date}부터 사용할 수 없습니다. {deletion_date}부터 삭제 대상이 될 수 있습니다.",
     suspended_since: "이 계정은 {date}부터 사용할 수 없습니다.",
+    suspended_reason_bulk_email:
+      "이 계정에서 수신자가 요청하지 않은 대량 이메일을 보냈습니다.",
+    suspended_reason_impersonation:
+      "이 계정은 개인이나 기업을 사칭하거나 다른 사람을 속이는 데 사용되었습니다.",
+    suspended_reason_too_many_accounts:
+      "이 계정은 한 사람이 보유할 수 있는 계정 수를 초과합니다.",
     suspended_title: "이 계정은 정지되었습니다",
     suspended_appeal_hint:
       "오류라고 생각되면 이의 신청을 제출할 수 있습니다. Aster는 모든 이의 신청을 검토하고 이메일로 답변합니다.",
