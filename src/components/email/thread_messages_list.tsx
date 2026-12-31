@@ -639,9 +639,17 @@ export const ThreadMessagesList = forwardRef<
   );
 
   const prev_message_ids_key = useRef(message_ids_key);
+  const is_loading_earlier = pending_earlier_count > 0;
+  const prev_loading_earlier = useRef(is_loading_earlier);
 
   useLayoutEffect(() => {
-    if (prev_message_ids_key.current === message_ids_key) return;
+    const ids_changed = prev_message_ids_key.current !== message_ids_key;
+    const loading_changed =
+      prev_loading_earlier.current !== is_loading_earlier;
+
+    prev_loading_earlier.current = is_loading_earlier;
+
+    if (!ids_changed && !loading_changed) return;
 
     const prev_ids = new Set(
       prev_message_ids_key.current.split(",").filter(Boolean),
@@ -652,6 +660,7 @@ export const ThreadMessagesList = forwardRef<
     const current_ids = new Set(regular_messages.map((m) => m.id));
 
     if (
+      ids_changed &&
       main_email_id &&
       prev_ids.size === 1 &&
       prev_ids.has(main_email_id) &&
@@ -669,7 +678,7 @@ export const ThreadMessagesList = forwardRef<
       const next = new Set<string>();
       const last = regular_messages[regular_messages.length - 1];
 
-      if (last) next.add(last.id);
+      if (last && !is_loading_earlier) next.add(last.id);
       if (
         default_expanded_id &&
         current_ids.has(default_expanded_id) &&
@@ -698,6 +707,7 @@ export const ThreadMessagesList = forwardRef<
     );
   }, [
     message_ids_key,
+    is_loading_earlier,
     regular_messages,
     display_messages,
     main_email_id,

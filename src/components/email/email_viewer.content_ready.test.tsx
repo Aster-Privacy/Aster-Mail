@@ -114,7 +114,8 @@ vi.mock("@/components/email/viewer_shared", async () => {
     await import("@/components/email/sandboxed_email_renderer");
 
   return {
-    ViewerToolbarActions: () => null,
+    ViewerToolbarActions: () =>
+      React.createElement("button", { "data-testid": "toolbar_action" }),
     ViewerThreadContent: () =>
       viewer.is_loading
         ? null
@@ -212,6 +213,8 @@ const viewer = {
   thread_list_ref: { current: null },
 };
 
+const { BODY_COVER_HOLD_MS } = await import("./viewer_shared/use_steady_open");
+const { SKELETON_DELAY_MS } = await import("@/hooks/use_delayed_flag");
 const { SplitEmailViewer } = await import("./split_email_viewer");
 const { FullEmailViewer } = await import("./full_email_viewer");
 const { CONTENT_READY_FALLBACK_MS, clear_iframe_height_cache } =
@@ -386,5 +389,58 @@ describe.each(VIEWERS)("$name viewer loading skeleton", ({ render }) => {
     });
 
     expect(ready_events).toEqual([EMAIL_ID]);
+  });
+
+  const toolbar_action = () =>
+    container.querySelector('[data-testid="toolbar_action"]');
+  const placeholder_rows = () =>
+    container.querySelector('[data-testid="email_open_skeleton"]');
+  const switch_message = () => {
+    viewer.is_content_current = false;
+    act(() => root.render(render("email-2")));
+  };
+  const advance = (ms: number) => {
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  };
+
+  it("keeps an inert toolbar in place while the next message loads", () => {
+    show_body();
+    expect(toolbar_action()?.hasAttribute("inert")).toBe(false);
+
+    switch_message();
+
+    expect(toolbar_action()?.hasAttribute("inert")).toBe(true);
+    expect(
+      container.querySelector("[data-toolbar-persist]")?.hasAttribute("inert"),
+    ).toBe(false);
+
+    viewer.is_content_current = true;
+    act(() => root.render(render("email-2")));
+
+    expect(toolbar_action()?.hasAttribute("inert")).toBe(false);
+  });
+
+  it("covers the pane until the body shows", () => {
+    reveal_gate.hold = true;
+    show_body();
+
+    expect(skeleton()?.className).toContain("bg-surf-primary");
+
+    advance(BODY_COVER_HOLD_MS);
+
+    expect(skeleton()?.className).not.toContain("bg-surf-primary");
+  });
+
+  it("does not flash placeholder rows on a quick message switch", () => {
+    show_body();
+    switch_message();
+
+    advance(SKELETON_DELAY_MS - 1);
+    expect(placeholder_rows()).toBeNull();
+
+    advance(1);
+    expect(placeholder_rows()).not.toBeNull();
   });
 });
