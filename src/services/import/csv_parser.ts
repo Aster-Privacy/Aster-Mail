@@ -160,8 +160,7 @@ function parse_csv(raw_content: string): CsvRow[] {
 const UNRELATED_HEADER =
   /\b(id|type|size|format|name|reply|blind|b?cc recipients?)\b/;
 
-function find_column(row: CsvRow, ...candidates: string[]): string {
-  const keys = Object.keys(row);
+function match_columns(keys: string[], candidates: string[]): string[] {
   const matches: string[] = [];
 
   for (const candidate of candidates) {
@@ -176,10 +175,30 @@ function find_column(row: CsvRow, ...candidates: string[]): string {
     matches.push(...exact, ...(matches.length === 0 ? partial : []));
   }
 
-  return matches.map((key) => row[key]).find(Boolean) ?? "";
+  return matches;
 }
 
-function format_address(name: string, address: string): string {
+type ColumnFinder = (row: CsvRow, ...candidates: string[]) => string;
+
+function column_finder(keys: string[]): ColumnFinder {
+  const matched = new Map<string, string[]>();
+
+  return (row, ...candidates) => {
+    const slot = candidates.join("|");
+    let columns = matched.get(slot);
+
+    if (!columns) {
+      columns = match_columns(keys, candidates);
+      matched.set(slot, columns);
+    }
+
+    return columns.map((key) => row[key]).find(Boolean) ?? "";
+  };
+}
+
+function format_address(raw_name: string, address: string): string {
+  const name = raw_name.replace(/[<>\s]+/g, " ").trim();
+
   if (!address.includes("@")) return name || address;
   if (!name || name.includes("@") || address.includes("<")) return address;
 
@@ -199,13 +218,18 @@ function format_address_list(names: string, addresses: string): string[] {
     .filter(Boolean);
 }
 
-function csv_row_to_email(row: CsvRow, index: number): ParsedEmail | null {
+function csv_row_to_email(
+  row: CsvRow,
+  index: number,
+  find_column: ColumnFinder,
+): ParsedEmail | null {
   const from = format_address(
     find_column(row, "from name", "sender name").trim(),
     find_column(
       row,
       "from address",
       "from email",
+      "from email address",
       "email from",
       "from",
       "sender address",
@@ -219,6 +243,7 @@ function csv_row_to_email(row: CsvRow, index: number): ParsedEmail | null {
       row,
       "to address",
       "to email",
+      "to email address",
       "email to",
       "to",
       "recipient address",
@@ -228,7 +253,8 @@ function csv_row_to_email(row: CsvRow, index: number): ParsedEmail | null {
     ),
   );
   const subject =
-    find_column(row, "subject", "email subject", "title") || "(No Subject)";
+    find_column(row, "subject", "email subject", "subject line", "title") ||
+    "(No Subject)";
   const body = find_column(
     row,
     "body",
@@ -253,6 +279,8 @@ function csv_row_to_email(row: CsvRow, index: number): ParsedEmail | null {
     "sent date",
     "sent",
     "sent at",
+    "sent date time",
+    "mail date",
     "date received",
     "received date",
     "received",
@@ -374,12 +402,13 @@ export async function parse_csv_file(
       };
     }
 
+    const find_column = column_finder(Object.keys(rows[0]));
     const emails: ParsedEmail[] = [];
     const errors: string[] = [];
     const warnings: string[] = [];
 
     for (let i = 0; i < rows.length; i++) {
-      const email = csv_row_to_email(rows[i], i);
+      const email = csv_row_to_email(rows[i], i, find_column);
 
       if (email) {
         emails.push(email);

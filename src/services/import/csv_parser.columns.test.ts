@@ -328,4 +328,39 @@ describe("parse_csv_file generic columns", () => {
 
     expect(email.html_body).toBe("<p>Hello</p>");
   });
+
+  it("reads headers written as one lowercase word", async () => {
+    const email = await parse_row(
+      ["fromemailaddress", "toemailaddress", "subjectline", "maildate", "body"],
+      ["jane@x.com", "sam@x.com", "Plans", "2024-03-05T14:30:00Z", "Hello"],
+    );
+
+    expect(email.from).toBe("jane@x.com");
+    expect(email.to).toEqual(["sam@x.com"]);
+    expect(email.subject).toBe("Plans");
+    expect(email.date.toISOString()).toBe("2024-03-05T14:30:00.000Z");
+  });
+
+  it("keeps angle brackets in a name out of the address", async () => {
+    const email = await parse_row(
+      ["From Name", "From Address", "Body"],
+      ["Jane <Ops>", "jane@x.com", "Hello"],
+    );
+
+    expect(email.from).toBe("Jane Ops <jane@x.com>");
+  });
+
+  it("matches the columns once for a large file", async () => {
+    const headers = Array.from({ length: 16 }, (_, i) => `Extra ${i}`);
+    const row = headers.map(() => "x").join(",");
+    const content = [
+      ["From", "Body", ...headers].join(","),
+      ...Array.from({ length: 20_000 }, () => `jane@x.com,Hello,${row}`),
+    ].join("\n");
+    const started = performance.now();
+    const result = await parse_csv_file(new File([content], "export.csv"));
+
+    expect(result.emails).toHaveLength(20_000);
+    expect(performance.now() - started).toBeLessThan(4_000);
+  });
 });
