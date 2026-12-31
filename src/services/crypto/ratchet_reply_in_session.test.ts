@@ -1620,6 +1620,31 @@ describe("replying inside a received session", () => {
     await deliver(writer_device, replier, reply, "reply");
   });
 
+  it("starts a new session when synced history shows the opening was already read", async () => {
+    h.no_one_time_prekey = true;
+
+    const first = await opened_first();
+
+    expect(replier.vault.bootstrap_seen).toBeTruthy();
+
+    clear_server_states(replier);
+    localStorage.clear();
+    clear_prekey_consumed_memory();
+    reload_page();
+
+    const second_device = new_device(replier);
+
+    await deliver(second_device, writer, first, "first");
+
+    const reply = await send(second_device, writer, "reply");
+
+    expect(in_session(reply)).toBe(false);
+    expect(reply.data.header.sb).not.toBe(first.data.header.sb);
+    expect(reply.data.recovery).toBeTruthy();
+
+    await deliver(writer_device, replier, reply, "reply");
+  });
+
   it("does not reply in a session reached only through a skipped key", async () => {
     const { first, held } = await two_sessions();
 

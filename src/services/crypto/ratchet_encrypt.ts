@@ -81,6 +81,7 @@ import {
   RecipientPinUnreadableError,
   RecipientKeyUntrustedError,
   mark_authenticated_post_quantum,
+  mark_authenticated_post_quantum_reply,
   type RatchetRecipientData,
 } from "./ratchet_types";
 import {
@@ -926,8 +927,9 @@ async function encrypt_for_ratchet_recipient_unlocked(
       recipient_data.pq_key_id = pq_key_id_value;
     }
 
-    if (pq_authenticated && (reuses_reply || recipient_data.pq_ciphertext)) {
-      mark_authenticated_post_quantum(recipient_data);
+    if (pq_authenticated) {
+      if (reuses_reply) mark_authenticated_post_quantum_reply(recipient_data);
+      else mark_authenticated_post_quantum(recipient_data);
     }
 
     if (x3dh_version_value !== undefined) {

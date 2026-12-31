@@ -57,8 +57,7 @@ import {
 const REPLY_BUNDLE_RECHECK_MS = 24 * 60 * 60 * 1000;
 
 type ReplyRoute =
-  | { reuse: PrekeyBundle }
-  | { restart: ResolvedDirectoryEntry<PrekeyBundle> };
+  { reuse: PrekeyBundle } | { restart: ResolvedDirectoryEntry<PrekeyBundle> };
 
 function is_reply_bundle_check_due(ratchet: DoubleRatchet): boolean {
   const checked_at = ratchet.get_reply_bundle_checked_at();

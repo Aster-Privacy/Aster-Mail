@@ -156,14 +156,27 @@ export function is_post_quantum_recipient_data(
 
 const authenticated_post_quantum = new WeakSet<RatchetRecipientData>();
 
+const authenticated_post_quantum_replies = new WeakSet<RatchetRecipientData>();
+
 export function mark_authenticated_post_quantum(
   data: RatchetRecipientData,
 ): void {
   authenticated_post_quantum.add(data);
 }
 
+export function mark_authenticated_post_quantum_reply(
+  data: RatchetRecipientData,
+): void {
+  authenticated_post_quantum_replies.add(data);
+}
+
 export function is_authenticated_post_quantum_recipient_data(
   data: RatchetRecipientData | null | undefined,
 ): boolean {
-  return !!data && authenticated_post_quantum.has(data);
+  if (!data) return false;
+  if (authenticated_post_quantum_replies.has(data)) return true;
+
+  return (
+    is_post_quantum_recipient_data(data) && authenticated_post_quantum.has(data)
+  );
 }
