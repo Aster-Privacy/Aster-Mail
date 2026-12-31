@@ -23,6 +23,7 @@ import type { InboxEmail } from "@/types/email";
 import { useEffect, useState } from "react";
 
 import { row_text_state } from "@/hooks/email_list_helpers/row_store";
+import { is_decrypt_failed } from "@/services/crypto/decrypt_readiness";
 
 export const ROW_STALL_MS = 30_000;
 
@@ -44,7 +45,12 @@ export function use_row_text_state(email: InboxEmail) {
 
   const is_stalled = has_waited && is_pending;
 
-  if (!is_stalled) return { ...state, is_stalled };
+  if (!is_stalled) {
+    return {
+      ...state,
+      is_stalled: state.is_unreadable && !is_decrypt_failed(email.id),
+    };
+  }
 
   return {
     is_sender_pending: false,

@@ -46,6 +46,8 @@ const ROW_COMPONENTS = [
 const TITLE_ATTRIBUTES = ["title", "label", "heading"];
 
 const NOT_SETTINGS = new Set([
+  "settings.fam_org_section_controls",
+  "settings.fam_org_section_people",
   "settings.domain_purchase_settings_renewal_title",
   "settings.domain_purchase_settings_addresses_title",
   "settings.aliases_and_domains",

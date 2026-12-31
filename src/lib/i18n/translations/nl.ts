@@ -1899,6 +1899,12 @@ export const nl = {
     suspended_since_with_deletion:
       "Dit account is sinds {date} niet meer beschikbaar. Vanaf {deletion_date} kan het in aanmerking komen voor verwijdering.",
     suspended_since: "Dit account is sinds {date} niet meer beschikbaar.",
+    suspended_reason_bulk_email:
+      "Dit account heeft ongevraagde bulkmail verstuurd.",
+    suspended_reason_impersonation:
+      "Dit account is gebruikt om zich voor te doen als een persoon of bedrijf, of om anderen te misleiden.",
+    suspended_reason_too_many_accounts:
+      "Dit account overschrijdt het aantal accounts dat één persoon mag hebben.",
     suspended_title: "Dit account is opgeschort",
     suspended_appeal_hint:
       "Als je denkt dat dit een vergissing is, kun je bezwaar maken. Aster beoordeelt elk bezwaar en antwoordt per e-mail.",

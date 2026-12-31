@@ -32,11 +32,7 @@ import {
   derive_pq_identity_from_seed,
   resolve_pq_identity_secret,
 } from "./ratchet_keys";
-import {
-  local_vault_marker,
-  prove_held_identity,
-  type HeldIdentity,
-} from "./held_identity_proof";
+import type { HeldIdentity } from "./held_identity_proof";
 
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
 
@@ -258,8 +254,6 @@ const default_deps: EnvelopeCapabilityDeps = {
   pq_identity_fingerprint: current_pq_identity_fingerprint,
   one_time_prekeys_readable: current_one_time_prekeys_readable,
   account_bound_published: current_account_bound_published,
-  vault_marker: local_vault_marker,
-  held_identity: prove_held_identity,
 };
 
 let forgotten_reports = 0;

@@ -257,7 +257,12 @@ export async function is_identity_bound_by_current_bundle(
   if (!username || !identity_key) return false;
 
   try {
-    const resolved = await resolve_recipient_bundle(username, peer);
+    const resolved = await resolve_recipient_bundle(
+      username,
+      peer,
+      undefined,
+      true,
+    );
     const bundle = resolved?.entry ?? null;
 
     if (!resolved || !bundle || bundle.kem_identity_key !== identity_key) {
@@ -1031,11 +1036,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
 }
 
 export type PostQuantumRecipientStatus =
-  | "supported"
-  | "unsupported"
-  | "unverified"
-  | "downgraded"
-  | "untrusted";
+  "supported" | "unsupported" | "unverified" | "downgraded" | "untrusted";
 
 async function session_post_quantum_status(
   bootstrap: BootstrapData,

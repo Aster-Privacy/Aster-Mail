@@ -25,6 +25,7 @@ import {
   fetch_ratchet_identity,
   type PublishedIdentityHistory,
 } from "./ratchet_prekey_bundle";
+import { note_transient_failure } from "./decrypt_readiness";
 import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
 import { verify_address_entry } from "./address_identity_entry";
 import {
@@ -169,20 +170,37 @@ export async function resolve_published_answer(
 
   if (!username) return { answer: null, unfinished: false };
 
-  return published_lookups.get(peer, async () => {
-    try {
-      const identity = await fetch_ratchet_identity(username, peer);
-      const key = identity?.kem_identity_key ?? null;
-      const answer = key
-        ? key
-        : ((await fetch_prekey_bundle(username, peer))?.kem_identity_key ??
-          null);
+  return noting_unfinished(
+    published_lookups.get(peer, async () => {
+      try {
+        const identity = await fetch_ratchet_identity(
+          username,
+          peer,
+          false,
+          true,
+        );
+        const key = identity?.kem_identity_key ?? null;
+        const answer = key
+          ? key
+          : ((await fetch_prekey_bundle(username, peer, false, true))
+              ?.kem_identity_key ?? null);
 
-      return { value: { answer, unfinished: false }, failed: false };
-    } catch (error) {
-      return { value: unanswered(error), failed: true };
-    }
-  });
+        return { value: { answer, unfinished: false }, failed: false };
+      } catch (error) {
+        return { value: unanswered(error), failed: true };
+      }
+    }),
+  );
+}
+
+async function noting_unfinished<T>(
+  lookup: Promise<DirectoryAnswer<T>>,
+): Promise<DirectoryAnswer<T>> {
+  const result = await lookup;
+
+  if (result.unfinished) note_transient_failure();
+
+  return result;
 }
 
 function unanswered(error: unknown): { answer: null; unfinished: boolean } {
@@ -205,15 +223,20 @@ async function resolve_history_answer(
 
   if (!username) return { answer: null, unfinished: false };
 
-  return history_lookups.get(peer, async () => {
-    try {
-      const answer = await fetch_published_identity_history(username, peer);
+  return noting_unfinished(
+    history_lookups.get(peer, async () => {
+      try {
+        const answer = await fetch_published_identity_history(username, peer);
 
-      return { value: { answer, unfinished: false }, failed: answer === null };
-    } catch (error) {
-      return { value: unanswered(error), failed: true };
-    }
-  });
+        return {
+          value: { answer, unfinished: false },
+          failed: answer === null,
+        };
+      } catch (error) {
+        return { value: unanswered(error), failed: true };
+      }
+    }),
+  );
 }
 
 async function resolve_published_history(
@@ -428,7 +451,12 @@ export async function accept_endorsed_sender_rotation(
   if (!slot || !username) return false;
 
   try {
-    const entry = await fetch_ratchet_identity(username, peer.address, true);
+    const entry = await fetch_ratchet_identity(
+      username,
+      peer.address,
+      true,
+      true,
+    );
 
     if (
       !entry ||

@@ -129,6 +129,7 @@ let archived: Record<string, TestVault>;
 describe("recover_pgp_keys_from_history", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     reset_pgp_key_recovery_state();
 
     memory_vault = vault_with(pgp_key("new"), [pgp_key("old-identity")]);

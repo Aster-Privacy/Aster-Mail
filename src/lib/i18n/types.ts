@@ -3058,6 +3058,9 @@ export interface CommonTranslations {
   suspended_alert_terms: string;
   suspended_since_with_deletion: string;
   suspended_since: string;
+  suspended_reason_bulk_email: string;
+  suspended_reason_impersonation: string;
+  suspended_reason_too_many_accounts: string;
   suspended_title: string;
   suspended_appeal_hint: string;
   suspended_download_hint: string;

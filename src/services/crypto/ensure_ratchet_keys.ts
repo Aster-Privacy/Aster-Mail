@@ -841,7 +841,10 @@ async function upload_prekey_bundle_with_retry(
         return false;
       }
 
-      const recovered = await recover_ratchet_keys_from_history_locked();
+      const recovered = await recover_ratchet_keys_from_history_locked(
+        undefined,
+        true,
+      );
 
       if (!recovered) return false;
 

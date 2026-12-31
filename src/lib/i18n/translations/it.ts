@@ -1900,6 +1900,12 @@ export const it = {
     suspended_since_with_deletion:
       "Questo account non è più disponibile dal {date}. A partire dal {deletion_date}, potrebbe essere preso in considerazione per l'eliminazione.",
     suspended_since: "Questo account non è più disponibile dal {date}.",
+    suspended_reason_bulk_email:
+      "Questo account ha inviato email di massa non richieste.",
+    suspended_reason_impersonation:
+      "Questo account è stato usato per fingersi una persona o un'azienda, o per ingannare altre persone.",
+    suspended_reason_too_many_accounts:
+      "Questo account supera il numero di account che una persona può avere.",
     suspended_title: "Questo account è sospeso",
     suspended_appeal_hint:
       "Se pensi che si tratti di un errore, puoi presentare un ricorso. Aster esamina ogni ricorso e risponde via email.",

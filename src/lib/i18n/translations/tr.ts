@@ -1873,6 +1873,12 @@ export const tr = {
     suspended_since_with_deletion:
       "Bu hesap {date} tarihinden itibaren kullanılamıyor. {deletion_date} tarihinden itibaren silinmek üzere değerlendirilebilir.",
     suspended_since: "Bu hesap {date} tarihinden itibaren kullanılamıyor.",
+    suspended_reason_bulk_email:
+      "Bu hesap istenmeyen toplu e-postalar gönderdi.",
+    suspended_reason_impersonation:
+      "Bu hesap, bir kişinin veya işletmenin kimliğine bürünmek ya da başkalarını aldatmak için kullanıldı.",
+    suspended_reason_too_many_accounts:
+      "Bu hesap, bir kişinin sahip olabileceği hesap sayısını aşıyor.",
     suspended_title: "Bu hesap askıya alındı",
     suspended_appeal_hint:
       "Bunun bir hata olduğunu düşünüyorsanız itiraz gönderebilirsiniz. Aster her itirazı inceler ve e-postayla yanıt verir.",

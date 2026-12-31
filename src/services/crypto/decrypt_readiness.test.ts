@@ -329,3 +329,85 @@ describe("transient retry limit", () => {
     expect(readiness.is_decrypt_pending("m1")).toBe(false);
   });
 });
+
+describe("messages that could not be opened yet", () => {
+  function fail_with_ready_keys(id: string) {
+    return readiness.settle_unconfirmed_failure(
+      id,
+      readiness.capture_decrypt_readiness(),
+    );
+  }
+
+  it("does not report a message as failed while its retry runs", async () => {
+    let failed_during_retry: boolean | null = null;
+
+    readiness.on_pending_decrypt_retry(() => {
+      failed_during_retry = readiness.is_decrypt_failed("m1");
+    });
+    keys_settled = false;
+    readiness.settle_decrypt_failure(
+      "m1",
+      readiness.capture_decrypt_readiness(),
+    );
+    keys_settled = true;
+    readiness.note_decrypt_key_change();
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(failed_during_retry).toBe(false);
+  });
+
+  it("confirms a failure over three rounds before reporting it", async () => {
+    const outcomes = [fail_with_ready_keys("m1")];
+
+    readiness.on_pending_decrypt_retry(() => {
+      outcomes.push(fail_with_ready_keys("m1"));
+    });
+    expect(readiness.is_decrypt_failed("m1")).toBe(false);
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(outcomes).toEqual(["pending", "pending", "failed"]);
+    expect(readiness.is_decrypt_failed("m1")).toBe(true);
+    expect(readiness.is_decrypt_pending("m1")).toBe(false);
+  });
+
+  it("keeps a confirmed failure when a later check fails again", async () => {
+    readiness.note_decrypt_failed("m1");
+
+    expect(fail_with_ready_keys("m1")).toBe("failed");
+    expect(readiness.is_decrypt_failed("m1")).toBe(true);
+  });
+
+  it("clears a confirmed failure once the message opens", () => {
+    readiness.note_decrypt_failed("m1");
+    readiness.settle_decrypt_success("m1");
+
+    expect(readiness.is_decrypt_failed("m1")).toBe(false);
+  });
+
+  it("clears confirmed failures when the keys change", () => {
+    readiness.note_decrypt_failed("m1");
+    readiness.note_decrypt_key_change();
+
+    expect(readiness.is_decrypt_failed("m1")).toBe(false);
+  });
+
+  it.each([
+    "RatchetLookupUnavailableError",
+    "RatchetStateLookupUnavailableError",
+    "LaneKeyLookupUnavailableError",
+    "KeyPinUnavailableError",
+    "StorageNamesUnavailableError",
+  ])("retries after %s", (name) => {
+    const error = new Error("unavailable");
+
+    error.name = name;
+
+    expect(
+      readiness.settle_decrypt_failure(
+        "m1",
+        readiness.capture_decrypt_readiness(),
+        error,
+      ),
+    ).toBe("pending");
+  });
+});

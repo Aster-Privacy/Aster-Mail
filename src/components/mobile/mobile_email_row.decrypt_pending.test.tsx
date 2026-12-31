@@ -59,6 +59,8 @@ vi.mock("@aster/ui", async (import_original) => ({
   Tooltip: ({ children }: { children?: unknown }) => children as never,
 }));
 
+const { note_decrypt_failed } =
+  await import("@/services/crypto/decrypt_readiness");
 const { MobileEmailRow } = await import("@/components/mobile/mobile_email_row");
 
 declare global {
@@ -159,7 +161,15 @@ describe("MobileEmailRow while a message is being decrypted", () => {
     }
   });
 
+  it("does not call a message unreadable before its failure is confirmed", () => {
+    const row = render(SEALED);
+
+    expect(row.textContent).toContain("common.message_temporarily_unavailable");
+    expect(row.textContent).not.toContain("mail.encrypted_message_unavailable");
+  });
+
   it("says so when a message can't be decrypted", () => {
+    note_decrypt_failed("a");
     const row = render(SEALED);
 
     expect(row.textContent).toContain("mail.encrypted_message_unavailable");

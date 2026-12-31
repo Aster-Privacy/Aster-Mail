@@ -40,7 +40,7 @@ import {
   RATCHET_PENDING_SENTINEL,
 } from "@/utils/undecryptable_body";
 import {
-  is_decrypt_pending,
+  is_decrypt_failed,
   note_decrypt_ready,
 } from "@/services/crypto/decrypt_readiness";
 import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
@@ -170,7 +170,7 @@ export async function fetch_mail_by_ids_reconciled(
         envelope,
         metadata,
         body_summary,
-        decrypt_pending: !envelope && is_decrypt_pending(item.id),
+        decrypt_pending: !envelope && !is_decrypt_failed(item.id),
       };
     }),
     (index) => {
