@@ -27,6 +27,7 @@ import {
   type EncryptedVault,
 } from "@/services/crypto/key_manager";
 import { hold_vault_open_floor } from "@/services/crypto/vault_open_floor_check";
+import { merge_unswept_server_known_keks } from "@/services/crypto/server_known_keys";
 import {
   accept_recovered_vault,
   server_reports_new_recovery,
@@ -188,4 +189,36 @@ export async function load_password_change_vault(
 
     return cached;
   }
+}
+
+export function adopt_memory_storage_fields(
+  vault: EncryptedVault,
+  memory_vault: EncryptedVault | null,
+): void {
+  const unswept = merge_unswept_server_known_keks(
+    [
+      vault.unswept_server_known_keks,
+      memory_vault?.unswept_server_known_keks,
+    ],
+    [
+      ...(vault.server_known_swept_ids ?? []),
+      ...(memory_vault?.server_known_swept_ids ?? []),
+    ],
+  );
+
+  vault.data_kek = memory_vault?.data_kek;
+  vault.data_kek_random = memory_vault?.data_kek_random;
+  vault.storage_rekey = memory_vault?.storage_rekey;
+  vault.vault_format = memory_vault?.vault_format;
+  vault.mk_created_at = memory_vault?.mk_created_at;
+  vault.legacy_identity_keys = memory_vault?.legacy_identity_keys
+    ? [...memory_vault.legacy_identity_keys]
+    : vault.legacy_identity_keys;
+  vault.legacy_keks = memory_vault?.legacy_keks
+    ? [...memory_vault.legacy_keks]
+    : vault.legacy_keks;
+  vault.set_aside_storage_keks =
+    memory_vault?.set_aside_storage_keks ?? vault.set_aside_storage_keks;
+
+  if (unswept.length > 0) vault.unswept_server_known_keks = unswept;
 }

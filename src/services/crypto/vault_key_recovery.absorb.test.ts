@@ -240,6 +240,19 @@ describe("history_covered_by", () => {
     ).toBe(false);
   });
 
+  it("is not covered while a key with items to move exists only in history", async () => {
+    const current = random_key();
+
+    expect(
+      await history_covered_by(vault_with(current) as never, [
+        {
+          ...vault_with(current),
+          unswept_server_known_keks: [random_key()],
+        } as never,
+      ]),
+    ).toBe(false);
+  });
+
   it("is covered once the vault holds every storage key", async () => {
     const old_key = random_key();
     const current = random_key();
