@@ -58,6 +58,7 @@ import {
 import {
   get_session_server_known_ids,
   merge_server_known_ids,
+  merge_unswept_server_known_keks,
   strip_server_known_keks,
 } from "./server_known_keys";
 import {
@@ -429,6 +430,21 @@ export function merge_vault_for_write(
   ]);
 
   if (swept_ids.length > 0) merged.server_known_swept_ids = swept_ids;
+
+  const unswept = merge_unswept_server_known_keks(
+    [
+      server.unswept_server_known_keks,
+      base?.unswept_server_known_keks,
+      next.unswept_server_known_keks,
+    ],
+    swept_ids,
+  );
+
+  if (unswept.length > 0) {
+    merged.unswept_server_known_keks = unswept;
+  } else {
+    delete merged.unswept_server_known_keks;
+  }
 
   const retired_ids = merge_server_known_ids(server.retired_storage_kek_ids, [
     ...(base?.retired_storage_kek_ids ?? []),
