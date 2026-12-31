@@ -46,6 +46,7 @@ import { add_app_state_listener } from "@/native/capacitor_bridge";
 import { has_passphrase_in_memory } from "@/services/crypto/memory_key_store";
 import { request_cache } from "@/services/api/request_cache";
 import { forget_removed_ids } from "@/services/removed_items";
+import { is_message_only_read } from "@/services/read_intent";
 import { sync_client } from "@/services/sync_client";
 import { is_resume_settling, subscribe_page_resume } from "@/lib/page_resume";
 import { filter_locked_folder_emails } from "@/services/locked_folders";
@@ -95,6 +96,10 @@ export function apply_item_update_to_rows(
       return {
         ...e,
         ...detail,
+        is_read:
+          detail.is_read === true && is_message_only_read(e.id)
+            ? e.is_read
+            : (detail.is_read ?? e.is_read),
         snoozed_until:
           detail.snoozed_until === undefined
             ? e.snoozed_until

@@ -58,6 +58,7 @@ import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_c
 import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_details_banner";
 import { ShippingDetailsBanner } from "@/components/email/banners/shipping_details_banner";
 import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
+import { copied_code_message_from_reader } from "@/services/copied_code_read";
 import { SendFailureBanner } from "@/components/email/banners/send_failure_banner";
 import { extract_email_details } from "@/services/extraction/extractor";
 import { ExternalContentBanner } from "@/components/email/external_content_banner";
@@ -615,6 +616,10 @@ export function EmailViewerContent({
         className="mx-6 mt-4"
         code={extraction.verification_code}
         email_id={email.id}
+        read_target={copied_code_message_from_reader({
+          id: email.id,
+          is_read: email.is_read,
+        })}
         sender_email={email.sender.email}
         sender_name={email.sender.name ?? undefined}
       />

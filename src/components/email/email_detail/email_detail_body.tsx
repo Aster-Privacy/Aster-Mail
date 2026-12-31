@@ -49,6 +49,7 @@ import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_detai
 import { ShippingDetailsBanner } from "@/components/email/banners/shipping_details_banner";
 import { use_email_extraction } from "@/components/email/hooks/use_email_extraction";
 import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
+import { copied_code_message_from_reader } from "@/services/copied_code_read";
 import { ThreadMessagesList } from "@/components/email/thread_message_block";
 import { ThreadDraftBadge } from "@/components/email/thread_draft_badge";
 import { PriorityBadge } from "@/components/email/priority_badge";
@@ -294,6 +295,12 @@ export function EmailDetailBody({
             code={extraction?.verification_code}
             email_id={email.id}
             is_spam={!!mail_item?.is_spam}
+            read_target={copied_code_message_from_reader({
+              id: email.id,
+              is_read: email.is_read,
+              thread_token: mail_item?.thread_token,
+              thread_messages,
+            })}
             sender_email={email.sender_email}
             sender_name={email.sender}
           />
