@@ -549,7 +549,7 @@ describe("use_scheduled_emails paging", () => {
       latest().state.emails.find((e) => e.id === "s000")!.content_verified,
     ).toBe(true);
 
-    let cancelled = false;
+    let cancelled: boolean | null = false;
 
     await act(async () => {
       cancelled = await latest().cancel_email("s001");
