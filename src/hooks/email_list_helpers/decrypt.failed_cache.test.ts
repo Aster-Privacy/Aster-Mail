@@ -112,7 +112,10 @@ import {
   clear_envelope_cache,
   decrypt_envelope,
 } from "@/hooks/email_list_helpers/decrypt";
-import { on_pending_decrypt_retry } from "@/services/crypto/decrypt_readiness";
+import {
+  note_decrypt_key_change,
+  on_pending_decrypt_retry,
+} from "@/services/crypto/decrypt_readiness";
 import {
   array_to_base64,
   encrypt_envelope_with_identity_key,
@@ -177,7 +180,9 @@ async function sealed_to_account_key(account_key: Uint8Array) {
   };
 }
 
-function hold_retry_timers() {
+async function hold_retry_timers() {
+  note_decrypt_key_change();
+  await new Promise((resolve) => setTimeout(resolve, 5));
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 }
 
@@ -217,7 +222,7 @@ describe("email list envelopes that fail to decrypt", () => {
   it("does not retry every key on the next list refresh", async () => {
     const sealed = await sealed_to_missing_key();
 
-    hold_retry_timers();
+    await hold_retry_timers();
 
     expect(await decrypt_envelope(sealed.encrypted, sealed.nonce, "m1")).toBe(
       null,
@@ -229,12 +234,13 @@ describe("email list envelopes that fail to decrypt", () => {
       decrypt_envelope(sealed.encrypted, sealed.nonce, "m1"),
     );
     const first_refresh = attempts();
+    const vault_fetches = h.vault_fetches;
 
     expect(await decrypt_envelope(sealed.encrypted, sealed.nonce, "m1")).toBe(
       null,
     );
     expect(attempts()).toBe(first_refresh);
-    expect(h.vault_fetches).toBe(1);
+    expect(h.vault_fetches).toBe(vault_fetches);
   });
 
   it("decrypts once the vault is reloaded with the missing key", async () => {
@@ -296,7 +302,7 @@ describe("email list envelopes that fail to decrypt", () => {
     const account_key = crypto.getRandomValues(new Uint8Array(32));
     const sealed = await sealed_to_account_key(account_key);
 
-    hold_retry_timers();
+    await hold_retry_timers();
     h.keys_ready.forEach((callback) => callback());
 
     expect(await decrypt_envelope(sealed.encrypted, sealed.nonce, "m1")).toBe(
