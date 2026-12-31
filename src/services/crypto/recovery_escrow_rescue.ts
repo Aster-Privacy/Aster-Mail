@@ -156,7 +156,7 @@ async function carry_as_history(
     }
   }
 
-  if (history.length === 0) return null;
+  if (history.length === 0) return ESCROW_RESCUE_DEFERRED;
 
   const fresh_key = crypto.getRandomValues(new Uint8Array(ACCOUNT_KEY_LENGTH));
 
@@ -184,7 +184,7 @@ export async function rescue_account_key_from_escrow(
 
   const seed = decode_escrow_seed(source.escrow_seed);
 
-  if (!seed) return null;
+  if (!seed) return ESCROW_RESCUE_DEFERRED;
 
   let keys: EscrowKeys | null = null;
   let legacy: EscrowKeypair | null = null;
@@ -192,11 +192,12 @@ export async function rescue_account_key_from_escrow(
   try {
     const response = await fetch_recovery_escrow_keys(recovery_token);
 
-    if (response.error || !response.data) return null;
+    if (response.error || !response.data) return ESCROW_RESCUE_DEFERRED;
 
     const { user_id, escrow_public_key, entries } = response.data;
 
-    if (!user_id || !escrow_public_key || entries.length === 0) return null;
+    if (entries.length === 0) return null;
+    if (!user_id || !escrow_public_key) return ESCROW_RESCUE_DEFERRED;
 
     keys = derive_escrow_keys(seed, user_id);
     legacy =
@@ -206,7 +207,7 @@ export async function rescue_account_key_from_escrow(
 
     const opener = select_opener(escrow_public_key, user_id, keys, legacy);
 
-    if (!opener) return null;
+    if (!opener) return ESCROW_RESCUE_DEFERRED;
 
     const ordered = [...entries].sort(
       (a, b) => b.token_version - a.token_version,
@@ -245,9 +246,9 @@ export async function rescue_account_key_from_escrow(
       }
     }
 
-    return null;
+    return ESCROW_RESCUE_DEFERRED;
   } catch {
-    return null;
+    return ESCROW_RESCUE_DEFERRED;
   } finally {
     zero_uint8_array(seed);
     zero_escrow_keys(keys);

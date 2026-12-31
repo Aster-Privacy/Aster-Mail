@@ -283,7 +283,7 @@ async function recover_with(vault_kdf_iterations?: number) {
 
 const USER_ID = "1dd0b0f4-9b0d-4f0e-9e6a-1f3b4c5d6e7f";
 const GENUINE_KEY = new Uint8Array(32).fill(1);
-const PLANTED_KEY = new Uint8Array(32).fill(0xee);
+const OTHER_KEY = new Uint8Array(32).fill(0xee);
 
 async function legacy_escrow(seed: Uint8Array) {
   const { public_key } = derive_legacy_escrow_keypair(seed, USER_ID);
@@ -300,7 +300,7 @@ async function legacy_escrow(seed: Uint8Array) {
   return {
     user_id: USER_ID,
     escrow_public_key: array_to_base64(public_key),
-    entries: [await entry(PLANTED_KEY, 9), await entry(GENUINE_KEY, 1)],
+    entries: [await entry(OTHER_KEY, 9), await entry(GENUINE_KEY, 1)],
   };
 }
 
@@ -360,10 +360,10 @@ describe("account recovery with a key copy in the earlier format", () => {
       (args[21] as { token: string }[]).map((entry) => open_token(entry.token)),
     );
 
-    expect(current?.key).not.toEqual(PLANTED_KEY);
+    expect(current?.key).not.toEqual(OTHER_KEY);
     expect(current?.key).not.toEqual(GENUINE_KEY);
     expect(history.map((entry) => entry?.key)).toEqual([
-      PLANTED_KEY,
+      OTHER_KEY,
       GENUINE_KEY,
     ]);
 
@@ -385,6 +385,18 @@ describe("account recovery with a key copy in the earlier format", () => {
 
     expect(args[14]).toBeUndefined();
     expect(args[21]).toBeUndefined();
+    expect((prepare_calls[0][0] as EncryptedVault).escrow_seed).toBe(
+      fixture.escrow_seed,
+    );
+  }, 30000);
+
+  it("keeps the escrow seed when the key copies cannot be fetched", async () => {
+    fetch_recovery_escrow_keys_mock.mockResolvedValue({ error: "unavailable" });
+
+    await recover_with();
+
+    expect(flow().step).toBe("new_codes");
+    expect(complete_recovery_mock.mock.calls[0][14]).toBeUndefined();
     expect((prepare_calls[0][0] as EncryptedVault).escrow_seed).toBe(
       fixture.escrow_seed,
     );

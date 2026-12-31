@@ -322,6 +322,55 @@ describe("sync_recovery_escrow", () => {
     expect(push_vault).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps stored copies of other versions under the earlier public key", async () => {
+    const seed = generate_escrow_seed();
+    const legacy = derive_legacy_escrow_keypair(seed, USER_ID);
+
+    state.mockResolvedValue({
+      data: {
+        escrow_public_key: array_to_base64(legacy.public_key),
+        token_versions: [3, 2],
+      },
+    });
+
+    expect(
+      await sync_recovery_escrow(
+        USER_ID,
+        make_vault({ escrow_seed: encode_escrow_seed(seed) }),
+        "pass",
+        TOKEN,
+        [],
+      ),
+    ).toBe(false);
+    expect(put_public_key).not.toHaveBeenCalled();
+    expect(put_key).not.toHaveBeenCalled();
+    expect(push_vault).not.toHaveBeenCalled();
+  });
+
+  it("keeps the stored copy when the account key cannot be opened", async () => {
+    const seed = generate_escrow_seed();
+    const legacy = derive_legacy_escrow_keypair(seed, USER_ID);
+
+    state.mockResolvedValue({
+      data: {
+        escrow_public_key: array_to_base64(legacy.public_key),
+        token_versions: [3],
+      },
+    });
+    open_token.mockResolvedValue(null);
+
+    expect(
+      await sync_recovery_escrow(
+        USER_ID,
+        make_vault({ escrow_seed: encode_escrow_seed(seed) }),
+        "pass",
+        TOKEN,
+        [],
+      ),
+    ).toBe(false);
+    expect(put_public_key).not.toHaveBeenCalled();
+  });
+
   it("stops when the server refuses the public key", async () => {
     state.mockResolvedValue({
       data: { escrow_public_key: null, token_versions: [] },
