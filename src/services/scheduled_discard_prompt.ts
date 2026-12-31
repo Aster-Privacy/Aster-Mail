@@ -20,8 +20,6 @@
 //
 type DiscardHandler = (subject?: string) => Promise<boolean>;
 
-export const SCHEDULED_KEPT = "KEPT_SCHEDULED";
-
 let handler: DiscardHandler | null = null;
 let queue: Promise<unknown> = Promise.resolve();
 

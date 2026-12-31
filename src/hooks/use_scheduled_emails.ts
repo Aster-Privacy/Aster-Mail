@@ -43,7 +43,6 @@ import {
   type ScheduledEmailStatus,
 } from "@/services/api/scheduled";
 import { cancel_scheduled_keeping_draft } from "@/services/scheduled_draft_copy";
-import { SCHEDULED_KEPT } from "@/services/scheduled_discard_prompt";
 import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { live_account_id } from "@/services/compose_owner";
 import { use_auth } from "@/contexts/auth_context";
@@ -91,8 +90,8 @@ interface UseScheduledEmailsReturn {
   state: ScheduledListState;
   refresh: () => void;
   update_scheduled: (id: string, updates: Partial<ScheduledListItem>) => void;
-  cancel_email: (id: string) => Promise<boolean>;
-  bulk_cancel: (ids: string[]) => Promise<boolean>;
+  cancel_email: (id: string) => Promise<boolean | null>;
+  bulk_cancel: (ids: string[]) => Promise<boolean | null>;
 }
 
 interface ScheduledTimestampLabels {
@@ -561,7 +560,7 @@ export function use_scheduled_emails(
       }
       refresh();
 
-      return result.code === SCHEDULED_KEPT ? null : false;
+      return result.kept ? null : false;
     },
     [remove_from_state, refresh],
   );
@@ -595,7 +594,7 @@ export function use_scheduled_emails(
         results.every(
           (r) =>
             r.status === "fulfilled" &&
-            (r.value.data?.success === true || r.value.code === SCHEDULED_KEPT),
+            (r.value.data?.success === true || r.value.kept === true),
         );
 
       return only_kept ? null : success;

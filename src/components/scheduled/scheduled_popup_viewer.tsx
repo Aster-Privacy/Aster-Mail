@@ -55,7 +55,6 @@ import {
   type ScheduledEmailWithContent,
 } from "@/services/api/scheduled";
 import { cancel_scheduled_keeping_draft } from "@/services/scheduled_draft_copy";
-import { SCHEDULED_KEPT } from "@/services/scheduled_discard_prompt";
 import { SchedulePicker } from "@/components/compose/schedule_picker";
 import { use_auth } from "@/contexts/auth_context";
 import { use_should_reduce_motion } from "@/provider";
@@ -222,7 +221,7 @@ export function ScheduledPopupViewer({
       });
       emit_mail_changed();
       on_close();
-    } else if (response.code !== SCHEDULED_KEPT) {
+    } else if (!response.kept) {
       show_toast(response.error || t("common.something_went_wrong"), "error");
     }
   }, [scheduled_data.id, on_close, t]);

@@ -194,7 +194,7 @@ describe("cancel_scheduled_keeping_draft", () => {
     expect(asked).toHaveBeenCalledTimes(2);
     expect(asked).toHaveBeenCalledWith("Hello");
     expect(api_patch).toHaveBeenCalledTimes(1);
-    expect(results.filter((r) => r.code === "KEPT_SCHEDULED")).toHaveLength(1);
+    expect(results.filter((r) => r.kept)).toHaveLength(1);
     remove();
   });
 
