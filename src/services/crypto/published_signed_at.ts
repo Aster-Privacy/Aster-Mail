@@ -37,9 +37,12 @@ async function scoped_entry_signed_at(
   username: string,
   keys: PublishedKeys,
 ): Promise<number | null> {
-  const resolved = await resolve_recipient_bundle(username, keys.pin_id).catch(
-    () => null,
-  );
+  const resolved = await resolve_recipient_bundle(
+    username,
+    keys.pin_id,
+    undefined,
+    true,
+  ).catch(() => null);
 
   return resolved?.scoped &&
     resolved.entry.kem_identity_key === keys.binding?.kem_identity_key

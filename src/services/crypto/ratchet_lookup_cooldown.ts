@@ -20,11 +20,11 @@
 //
 import { api_client } from "../api/client";
 
-type RatchetLookupKind = "identity" | "background_bundle" | "history";
+type RatchetLookupKind = "identity" | "bundle" | "history";
 
 const DEFAULT_COOLDOWN_SECS = 60;
-const URGENT_LOOKUP_ATTEMPTS = 4;
-const URGENT_RETRY_CAP_MS = 20_000;
+const URGENT_RETRY_WINDOW_MS = 45_000;
+const URGENT_RETRY_WAIT_MS = 5_000;
 const lookup_cooldowns = new Map<RatchetLookupKind, number>();
 const lookups_in_flight = new Map<string, Promise<unknown>>();
 let lookup_generation = 0;
@@ -87,14 +87,13 @@ export async function get_urgent_lookup<T>(
   path: string,
 ): Promise<LookupReply<T>> {
   const generation = lookup_generation;
+  const deadline = Date.now() + URGENT_RETRY_WINDOW_MS;
   let response = await ask<T>(path);
 
-  for (let attempt = 1; attempt < URGENT_LOOKUP_ATTEMPTS; attempt += 1) {
-    if (response.status !== 429) return response;
-
+  while (response.status === 429 && Date.now() < deadline) {
     const wait_ms = Math.min(
       (response.retry_after_secs ?? DEFAULT_COOLDOWN_SECS) * 1000,
-      URGENT_RETRY_CAP_MS,
+      URGENT_RETRY_WAIT_MS,
     );
 
     await new Promise((resolve) => setTimeout(resolve, wait_ms));

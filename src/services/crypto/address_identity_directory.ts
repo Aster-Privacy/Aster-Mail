@@ -604,11 +604,13 @@ export function resolve_recipient_identity(
   username: string,
   email: string | undefined,
   session_identity?: string,
+  is_background = false,
 ) {
   return resolve_directory_entry(
     username,
     email,
-    (address_scope) => fetch_ratchet_identity(username, email, address_scope),
+    (address_scope) =>
+      fetch_ratchet_identity(username, email, address_scope, is_background),
     session_identity,
   );
 }
@@ -617,13 +619,15 @@ export async function resolve_recipient_bundle(
   username: string,
   email: string | undefined,
   session_identity?: string,
+  is_background = false,
 ): Promise<ResolvedDirectoryEntry<PrekeyBundle> | null> {
   await settle_own_report();
 
   return resolve_directory_entry(
     username,
     email,
-    (address_scope) => fetch_prekey_bundle(username, email, address_scope),
+    (address_scope) =>
+      fetch_prekey_bundle(username, email, address_scope, is_background),
     session_identity,
   );
 }

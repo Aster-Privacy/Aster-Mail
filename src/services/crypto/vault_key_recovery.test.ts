@@ -65,6 +65,7 @@ vi.mock("@/services/account_manager", () => ({
 
 import {
   recover_ratchet_keys_from_history,
+  recover_ratchet_keys_from_history_locked,
   reset_ratchet_key_recovery_state,
 } from "./vault_key_recovery";
 
@@ -214,6 +215,27 @@ describe("recover_ratchet_keys_from_history", () => {
 
     await recover_ratchet_keys_from_history();
     now.mockRestore();
+
+    expect(get_vault_history).toHaveBeenCalledTimes(2);
+  });
+
+  it("scans again when some of the history could not be opened", async () => {
+    archived_vault = vault_with("older", []);
+    decrypt_vault.mockRejectedValueOnce(new Error("wrong key"));
+
+    await recover_ratchet_keys_from_history();
+    reset_ratchet_key_recovery_state();
+    await recover_ratchet_keys_from_history();
+
+    expect(get_vault_history).toHaveBeenCalledTimes(2);
+  });
+
+  it("scans again when the caller asks for a fresh look", async () => {
+    archived_vault = vault_with("older", []);
+
+    await recover_ratchet_keys_from_history();
+    reset_ratchet_key_recovery_state();
+    await recover_ratchet_keys_from_history_locked(undefined, true);
 
     expect(get_vault_history).toHaveBeenCalledTimes(2);
   });

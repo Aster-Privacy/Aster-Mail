@@ -237,6 +237,7 @@ export async function decrypt_envelope(
 
         return null;
       }
+      settle_unconfirmed_failure(mail_item_id, before);
       throw caught;
     }
 
@@ -245,7 +246,7 @@ export async function decrypt_envelope(
     if (envelope) {
       settle_decrypt_success(mail_item_id);
     } else {
-      settle_decrypt_failure(mail_item_id, before);
+      settle_unconfirmed_failure(mail_item_id, before);
     }
     register_envelope_attachment_keys(mail_item_id, envelope);
 
@@ -284,6 +285,10 @@ export async function decrypt_envelope(
 
       return null;
     }
+    settle_unconfirmed_failure(
+      mail_item_id,
+      pending_readiness.get(pending) ?? unsettled_readiness(),
+    );
     throw caught;
   }
 

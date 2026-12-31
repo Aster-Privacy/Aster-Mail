@@ -157,7 +157,7 @@ export async function resolve_address_entry_keys(
     peer,
     async (): Promise<LookupResult<AddressEntryKeys>> => {
       try {
-        const entry = await fetch_ratchet_identity(username, peer, true);
+        const entry = await fetch_ratchet_identity(username, peer, true, true);
 
         if (entry?.address_scoped !== true)
           return { value: none, failed: false };

@@ -21,7 +21,7 @@
 import { safe_local_get, safe_local_set } from "@/lib/safe_storage";
 import { array_to_base64 } from "@/services/crypto/base64";
 
-type HistoryScanKind = "ratchet" | "pgp";
+type HistoryScanKind = "ratchet" | "pgp" | "identity_text";
 
 const SCAN_PREFIX = "aster_vault_history_scan_v1:";
 const SCAN_VALID_MS = 24 * 60 * 60 * 1000;

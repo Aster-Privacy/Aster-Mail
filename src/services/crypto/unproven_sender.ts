@@ -115,7 +115,12 @@ async function directory_answer(
 
   if (held && Date.now() - held.at < DIRECTORY_ANSWER_MS) return held;
 
-  const resolved = await resolve_recipient_identity(username, peer);
+  const resolved = await resolve_recipient_identity(
+    username,
+    peer,
+    undefined,
+    true,
+  );
   let owner_public_key: string | null = null;
 
   if (resolved && !resolved.scoped) {

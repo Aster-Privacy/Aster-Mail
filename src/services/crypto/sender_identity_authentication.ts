@@ -173,7 +173,12 @@ export async function resolve_published_answer(
   return noting_unfinished(
     published_lookups.get(peer, async () => {
       try {
-        const identity = await fetch_ratchet_identity(username, peer);
+        const identity = await fetch_ratchet_identity(
+          username,
+          peer,
+          false,
+          true,
+        );
         const key = identity?.kem_identity_key ?? null;
         const answer = key
           ? key
@@ -446,7 +451,12 @@ export async function accept_endorsed_sender_rotation(
   if (!slot || !username) return false;
 
   try {
-    const entry = await fetch_ratchet_identity(username, peer.address, true);
+    const entry = await fetch_ratchet_identity(
+      username,
+      peer.address,
+      true,
+      true,
+    );
 
     if (
       !entry ||

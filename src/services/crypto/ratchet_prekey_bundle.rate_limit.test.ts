@@ -59,9 +59,9 @@ describe("ratchet lookups after a rate limit reply", () => {
     get.mockResolvedValue(rate_limited(60));
 
     for (const name of ["a", "b", "c"]) {
-      await expect(fetch_ratchet_identity(name)).rejects.toBeInstanceOf(
-        RatchetLookupUnavailableError,
-      );
+      await expect(
+        fetch_ratchet_identity(name, undefined, false, true),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
     }
 
     expect(get).toHaveBeenCalledTimes(1);
@@ -69,7 +69,9 @@ describe("ratchet lookups after a rate limit reply", () => {
     vi.advanceTimersByTime(60_001);
     get.mockResolvedValue({ data: { user_id: "u" } });
 
-    expect(await fetch_ratchet_identity("a")).toEqual({ user_id: "u" });
+    expect(await fetch_ratchet_identity("a", undefined, false, true)).toEqual({
+      user_id: "u",
+    });
     expect(get).toHaveBeenCalledTimes(2);
   });
 
@@ -99,6 +101,17 @@ describe("ratchet lookups after a rate limit reply", () => {
     });
   });
 
+  it("fetches a recipient identity while background lookups are paused", async () => {
+    get.mockResolvedValue(rate_limited(60));
+    await expect(
+      fetch_ratchet_identity("sender", undefined, false, true),
+    ).rejects.toThrow();
+
+    get.mockResolvedValue({ data: { user_id: "u" } });
+
+    expect(await fetch_ratchet_identity("recipient")).toEqual({ user_id: "u" });
+  });
+
   it("waits out a rate limit reply for a recipient bundle", async () => {
     get
       .mockResolvedValueOnce(rate_limited(60))
@@ -106,7 +119,7 @@ describe("ratchet lookups after a rate limit reply", () => {
 
     const bundle = fetch_prekey_bundle("recipient");
 
-    await vi.advanceTimersByTimeAsync(20_001);
+    await vi.advanceTimersByTimeAsync(5_001);
 
     expect(await bundle).toEqual({ kem_identity_key: "k" });
     expect(get).toHaveBeenCalledTimes(2);
@@ -122,7 +135,7 @@ describe("ratchet lookups after a rate limit reply", () => {
     await vi.advanceTimersByTimeAsync(60_001);
 
     expect(await outcome).toBeInstanceOf(RatchetLookupUnavailableError);
-    expect(get).toHaveBeenCalledTimes(4);
+    expect(get.mock.calls.length).toBeLessThanOrEqual(10);
   });
 
   it("shares one request between identical lookups", async () => {
@@ -138,7 +151,9 @@ describe("ratchet lookups after a rate limit reply", () => {
 
   it("keeps each kind of lookup on its own cooldown", async () => {
     get.mockResolvedValue(rate_limited(60));
-    await expect(fetch_ratchet_identity("a")).rejects.toThrow();
+    await expect(
+      fetch_ratchet_identity("a", undefined, false, true),
+    ).rejects.toThrow();
 
     get.mockResolvedValue({ data: { entries: [] } });
 

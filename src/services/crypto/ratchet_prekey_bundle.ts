@@ -93,13 +93,16 @@ export async function fetch_ratchet_identity(
   username: string,
   email?: string,
   address_scope = false,
+  is_background = false,
 ): Promise<RatchetIdentity | null> {
   const params = lookup_params(email, address_scope);
   const path = `/crypto/v1/ratchet/identity/${encodeURIComponent(username)}${params}`;
 
   if (is_recent_ratchet_miss(path)) return null;
 
-  const response = await get_lookup<RatchetIdentity>("identity", path);
+  const response = await (is_background
+    ? get_lookup<RatchetIdentity>("identity", path)
+    : get_urgent_lookup<RatchetIdentity>(path));
 
   note_ratchet_lookup(path, response.status);
 
@@ -147,7 +150,7 @@ export async function fetch_prekey_bundle(
 
   const request_bundle = () =>
     is_background
-      ? get_lookup<PrekeyBundle>("background_bundle", path)
+      ? get_lookup<PrekeyBundle>("bundle", path)
       : get_urgent_lookup<PrekeyBundle>(path);
   let response = await request_bundle();
 
