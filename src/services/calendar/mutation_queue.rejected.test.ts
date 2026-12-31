@@ -49,7 +49,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 
 const { calendar_sync_engine } =
   await import("@/services/calendar/sync_engine");
-const { calendar_mutation_queue, generate_temp_id } =
+const { CalendarMutationQueue, calendar_mutation_queue, generate_temp_id } =
   await import("@/services/calendar/mutation_queue");
 const { MemorySyncStore, set_sync_store_adapter } =
   await import("@/services/calendar/sync_store");
@@ -129,5 +129,111 @@ describe("a refused calendar change made offline", () => {
     await calendar_mutation_queue.ensure_loaded();
 
     expect(calendar_mutation_queue.get_rejected()).toHaveLength(0);
+  });
+});
+
+describe("a refused change and what stays on this device", () => {
+  it("stores no title with the refused change", async () => {
+    const store = new MemorySyncStore();
+
+    set_sync_store_adapter(store);
+    const local = vi
+      .spyOn(calendar_sync_engine, "get_event")
+      .mockReturnValue({ title: "Dentist" } as never);
+
+    await queue_offline_create();
+
+    expect(calendar_mutation_queue.get_rejected()[0].title).toBe("Dentist");
+    expect(JSON.stringify(await store.get_queue("acct-1"))).not.toContain(
+      "Dentist",
+    );
+
+    local.mockRestore();
+    const stored = vi
+      .spyOn(calendar_sync_engine, "read_server_event")
+      .mockResolvedValue({ title: "Dentist" } as never);
+
+    calendar_mutation_queue.reset();
+    await calendar_mutation_queue.ensure_loaded();
+
+    expect(calendar_mutation_queue.get_rejected()[0].title).toBe("Dentist");
+    stored.mockRestore();
+  });
+
+  it("does not write a change back after sign-out clears it", async () => {
+    const store = new MemorySyncStore();
+    const write = store.put_queue.bind(store);
+
+    set_sync_store_adapter(store);
+    store.put_queue = async (account_id, record) => {
+      const payload = record.payload as Record<string, unknown>;
+
+      if (payload.rejected || payload.rejected_title !== undefined) {
+        calendar_mutation_queue.reset();
+        await store.clear_all();
+      }
+      await write(account_id, record);
+    };
+
+    await queue_offline_create();
+
+    expect(await store.get_queue("acct-1")).toHaveLength(0);
+    expect(calendar_mutation_queue.get_rejected()).toHaveLength(0);
+  });
+
+  it("does not list a change after the account is closed", async () => {
+    const remove = vi
+      .spyOn(calendar_sync_engine, "remove_event_local")
+      .mockImplementation(async () => calendar_mutation_queue.reset());
+
+    await queue_offline_create();
+
+    expect(calendar_mutation_queue.get_rejected()).toHaveLength(0);
+    remove.mockRestore();
+  });
+
+  it("keeps the new calendar id on a refused event across a reload", async () => {
+    const queue = new CalendarMutationQueue();
+    const calendar_temp = generate_temp_id();
+
+    set_online(false);
+    await queue.submit({
+      kind: "calendar_create",
+      temp_id: calendar_temp,
+      client_ref: "ref-cal",
+      encrypted_blob: "sealed-calendar",
+      blob_nonce: "nonce",
+      is_default: false,
+    });
+    await queue.submit({
+      kind: "event_create",
+      temp_id: generate_temp_id(),
+      client_ref: "ref-event",
+      calendar_id: calendar_temp,
+      encrypted_blob: "sealed",
+      blob_nonce: "nonce",
+    });
+    set_online(true);
+    await queue.flush();
+
+    expect(queue.get_rejected()).toHaveLength(2);
+
+    post.mockResolvedValue({
+      data: { id: "cal-real", version: 1, updated_at: "2026-12-30T00:00:00Z" },
+    });
+    await queue.retry_rejected(queue.get_rejected()[0].id);
+    await vi.waitFor(() => expect(queue.pending_count()).toBe(0));
+    queue.reset();
+
+    const reloaded = new CalendarMutationQueue();
+
+    await reloaded.ensure_loaded();
+    post.mockClear();
+    post.mockResolvedValue({ error: "no", status: 400 });
+    await reloaded.retry_rejected(reloaded.get_rejected()[0].id);
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+
+    expect(post.mock.calls[0][1]).toMatchObject({ calendar_id: "cal-real" });
+    await reloaded.flush();
   });
 });
