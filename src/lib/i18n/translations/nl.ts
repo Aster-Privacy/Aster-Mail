@@ -2747,7 +2747,17 @@ export const nl = {
     smtp_token_create_failed:
       "De token kon niet worden aangemaakt. Probeer het opnieuw.",
     smtp_token_error_forbidden:
-      "SMTP-tokens vereisen een betaald abonnement, of je hebt je tokenlimiet bereikt. Upgrade of trek een bestaande token in om door te gaan.",
+      "Er kon geen token voor dit adres worden gemaakt. Controleer of je abonnement SMTP-tokens bevat, of je je tokenlimiet nog niet hebt bereikt, of het adres is ingeschakeld en of het domein is geverifieerd.",
+    smtp_token_error_plan_required:
+      "SMTP-tokens vereisen een betaald abonnement. Upgrade je abonnement om een token te maken.",
+    smtp_token_error_limit_reached:
+      "Je hebt je tokenlimiet bereikt. Trek een token in dat je niet meer gebruikt om een nieuw token te maken.",
+    smtp_token_error_unavailable:
+      "SMTP-tokens zijn niet beschikbaar voor dit account. Neem contact op met support als je hulp nodig hebt.",
+    smtp_token_error_address_disabled:
+      "Dit adres is uitgeschakeld. Schakel het adres eerst in om er een token voor te maken.",
+    smtp_token_error_address_unverified:
+      "Dit adres kan niet worden gebruikt voor SMTP-tokens. Controleer of het bij een actief en geverifieerd eigen domein hoort.",
     smtp_token_error_conflict:
       "Er bestaat al een actieve token voor dit adres. Trek deze eerst in om een nieuwe te genereren.",
     smtp_token_ready_title: "Token aangemaakt",

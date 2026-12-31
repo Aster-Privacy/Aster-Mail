@@ -106,6 +106,7 @@ export interface CreateSmtpTokenRequest {
   from_address: string;
   domain_name: string;
   local_part: string;
+  local_part_hash?: string;
   expires_in_days?: number;
 }
 
@@ -192,10 +193,9 @@ export async function list_smtp_tokens(): Promise<
 export async function create_smtp_token(
   request: CreateSmtpTokenRequest,
 ): Promise<ApiResponse<CreateSmtpTokenResult>> {
-  const from_address_hash = await compute_address_hash(
-    request.local_part,
-    request.domain_name,
-  );
+  const from_address_hash =
+    request.local_part_hash ||
+    (await compute_address_hash(request.local_part, request.domain_name));
   const { encrypted: label_encrypted, nonce: label_nonce } =
     await encrypt_address_field(request.name);
 

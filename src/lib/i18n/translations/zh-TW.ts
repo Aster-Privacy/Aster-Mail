@@ -2588,7 +2588,17 @@ export const zh_TW = {
     smtp_token_address_hint: "使用此權杖傳送的郵件將顯示為來自該地址。",
     smtp_token_create_failed: "無法建立權杖。請重試。",
     smtp_token_error_forbidden:
-      "SMTP 權杖需要付費方案，或者您已達到權杖數量上限。請升級方案或撤銷一個現有權杖後繼續。",
+      "無法為該地址建立權杖。請確認您的方案包含 SMTP 權杖、尚未達到權杖數量上限、該地址已啟用且其網域已驗證。",
+    smtp_token_error_plan_required:
+      "SMTP 權杖需要付費方案。如要建立權杖，請升級方案。",
+    smtp_token_error_limit_reached:
+      "您已達到權杖數量上限。如要建立新的權杖，請撤銷一個不再使用的權杖。",
+    smtp_token_error_unavailable:
+      "此帳戶無法使用 SMTP 權杖。如需協助，請聯絡支援團隊。",
+    smtp_token_error_address_disabled:
+      "該地址已停用。如要為其建立權杖，請先啟用該地址。",
+    smtp_token_error_address_unverified:
+      "該地址無法用於 SMTP 權杖。請確認它屬於已啟用且已驗證的自訂網域。",
     smtp_token_error_conflict:
       "該地址已存在一個有效權杖。請先撤銷它，再產生新的權杖。",
     smtp_token_ready_title: "權杖已建立",

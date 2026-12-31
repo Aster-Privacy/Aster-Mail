@@ -3656,6 +3656,11 @@ export interface SettingsTranslations {
   smtp_token_address_hint: string;
   smtp_token_create_failed: string;
   smtp_token_error_forbidden: string;
+  smtp_token_error_plan_required: string;
+  smtp_token_error_limit_reached: string;
+  smtp_token_error_unavailable: string;
+  smtp_token_error_address_disabled: string;
+  smtp_token_error_address_unverified: string;
   smtp_token_error_conflict: string;
   smtp_token_ready_title: string;
   smtp_token_ready_description: string;
