@@ -376,9 +376,14 @@ function ImportModal({
       return;
     }
 
-    const key =
-      (result.reason ? REJECTION_KEYS[result.reason] : undefined) ??
-      SERVER_CODE_KEYS[result.code];
+    const needs_password =
+      replacing &&
+      (result.code === "STEP_UP_REQUIRED" ||
+        result.code === "INVALID_CREDENTIALS");
+    const key = needs_password
+      ? "settings.protection_change_step_up_description"
+      : ((result.reason ? REJECTION_KEYS[result.reason] : undefined) ??
+        SERVER_CODE_KEYS[result.code]);
 
     set_error(
       t(key ?? "settings.external_key_error_generic", {
