@@ -44,7 +44,10 @@ import { base64_to_array } from "./base64";
 import { merge_set_aside_keks } from "./retired_storage_keks";
 import { zero_uint8_array } from "./secure_memory";
 import { without_retired_keks } from "./retired_identity_keks";
-import { is_public_mail_kek } from "./server_known_keys";
+import {
+  is_public_mail_kek,
+  merge_unswept_server_known_keks,
+} from "./server_known_keys";
 import {
   derive_encryption_key_from_passphrase,
   get_passphrase_from_memory,
@@ -368,6 +371,7 @@ async function restore_archived_key_sets(
       set_aside_keks: merge_set_aside_keks(
         ...old_vaults.map((old) => old.set_aside_storage_keks),
       ),
+      unswept_keks: old_vaults.map((old) => old.unswept_server_known_keks),
     });
 
     if (!committed.written) {
@@ -525,6 +529,7 @@ async function restore_inactive_key_sets_with_code_now(
       set_aside_keks: merge_set_aside_keks(
         ...old_vaults.map((old) => old.set_aside_storage_keks),
       ),
+      unswept_keks: old_vaults.map((old) => old.unswept_server_known_keks),
     });
 
     if (!committed.written) return { restored: 0, incomplete: opened.length };
@@ -552,6 +557,7 @@ export interface RecoveredKeyCommit {
   ratchet_groups: RatchetKeySet[][];
   storage_keys: Uint8Array[];
   set_aside_keks: LegacyDerivedKek[];
+  unswept_keks?: (string[] | undefined)[];
 }
 
 export interface RecoveredKeyCommitResult {
@@ -634,6 +640,13 @@ export function holds_recovered_keys(
     holds_ratchet_sets(stored, written.ratchet_previous_keys ?? []) &&
     holds(set_aside, keks(written.set_aside_storage_keks)) &&
     holds(
+      stored.unswept_server_known_keks ?? [],
+      merge_unswept_server_known_keks(
+        [written.unswept_server_known_keks],
+        stored.server_known_swept_ids,
+      ),
+    ) &&
+    holds(
       [...keks(stored.legacy_keks), ...set_aside, stored.data_kek ?? ""],
       keks(written.legacy_keks),
     )
@@ -677,6 +690,13 @@ export async function commit_recovered_keys(
   );
 
   if (set_aside.length > 0) next_vault.set_aside_storage_keks = set_aside;
+
+  const unswept = merge_unswept_server_known_keks(
+    [vault.unswept_server_known_keks, ...(commit.unswept_keks ?? [])],
+    vault.server_known_swept_ids,
+  );
+
+  if (unswept.length > 0) next_vault.unswept_server_known_keks = unswept;
 
   const { encrypted_vault, vault_nonce } = await encrypt_vault(
     next_vault,

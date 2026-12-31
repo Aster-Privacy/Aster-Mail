@@ -412,6 +412,33 @@ describe("restore_inactive_key_sets", () => {
     expect(consume_inactive_key_set).toHaveBeenCalledWith("archived-1");
   });
 
+  it("carries storage keys that still have items to move", async () => {
+    const unswept = "dW5zd2VwdC1rZXktdW5zd2VwdC1rZXktdW5zd2VwdCE=";
+
+    decrypt_vault.mockResolvedValue({
+      ...key_set("archived-public"),
+      unswept_server_known_keks: [unswept],
+    });
+
+    await restore_inactive_key_sets("old-password");
+
+    expect(encrypt_vault.mock.calls[0][0]).toMatchObject({
+      unswept_server_known_keks: [unswept],
+    });
+  });
+
+  it("treats a missing key with items to move as not stored", () => {
+    const written = {
+      ...current_vault(),
+      unswept_server_known_keks: [
+        "dW5zd2VwdC1rZXktdW5zd2VwdC1rZXktdW5zd2VwdCE=",
+      ],
+    };
+
+    expect(holds_recovered_keys(written, written)).toBe(true);
+    expect(holds_recovered_keys(current_vault(), written)).toBe(false);
+  });
+
   it("completes a partial key set from the archive", async () => {
     const complete = {
       ...key_set("recent-public"),
