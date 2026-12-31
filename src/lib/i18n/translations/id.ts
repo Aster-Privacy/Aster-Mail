@@ -11773,6 +11773,10 @@ export const id: Translations = {
       "changelog, what's new",
       "catatan perubahan, apa yang baru, catatan rilis",
     ),
+    storage_member_allocation_title: with_id_keywords(
+      "family storage, member storage, share storage, allocate storage",
+      "penyimpanan keluarga, bagi penyimpanan, penyimpanan anggota",
+    ),
     family_invite_member: with_id_keywords(
       "invite family member, add member",
       "undang anggota keluarga, tambah anggota",

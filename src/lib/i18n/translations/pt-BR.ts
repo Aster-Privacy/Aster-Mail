@@ -15372,6 +15372,8 @@ export const pt_br = {
       "atualização automática, atualizações automáticas, atualizar automaticamente",
     updates_release_notes:
       "notas da versão, registro de alterações, novidades, changelog",
+    storage_member_allocation_title:
+      "armazenamento da família, alocar armazenamento, armazenamento por membro",
     family_invite_member:
       "convidar membro, convidar familiar, adicionar membro",
     fam_org_tab_members:

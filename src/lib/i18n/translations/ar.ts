@@ -14806,6 +14806,8 @@ export const ar = {
     settings_search_auto_update:
       "التحديث التلقائي, تحديثات تلقائية, تحديث تلقائيا",
     updates_release_notes: "ملاحظات الإصدار, سجل التغييرات, ما الجديد",
+    storage_member_allocation_title:
+      "تخصيص تخزين العائلة, مساحة الأعضاء, مشاركة التخزين",
     family_invite_member: "دعوة عضو, دعوة فرد من العائلة, إضافة عضو",
     fam_org_tab_members: "الأعضاء, أفراد العائلة, إدارة أفراد العائلة",
     fam_kids_tab: "الأطفال, حسابات الأطفال, حساب طفل",

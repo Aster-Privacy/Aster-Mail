@@ -15369,6 +15369,8 @@ export const it = {
       "aggiornamento automatico, aggiornamenti automatici, aggiorna automaticamente",
     updates_release_notes:
       "note di rilascio, registro modifiche, novità, changelog",
+    storage_member_allocation_title:
+      "spazio della famiglia, assegna spazio, spazio per membro",
     family_invite_member: "invita membro, invita familiare, aggiungi membro",
     fam_org_tab_members:
       "membri, gestisci membri famiglia, membri della famiglia",

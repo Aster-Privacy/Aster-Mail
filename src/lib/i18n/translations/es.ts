@@ -15349,6 +15349,8 @@ export const es = {
       "Actualización automática, actualizaciones automáticas, actualizar automáticamente",
     updates_release_notes:
       "Notas de la versión, registro de cambios, novedades",
+    storage_member_allocation_title:
+      "almacenamiento familiar, asignar almacenamiento, almacenamiento por miembro",
     family_invite_member:
       "Invitar miembro, invitar a un familiar, añadir miembro",
     fam_org_tab_members:

@@ -14839,6 +14839,8 @@ export const en: Translations = {
     updates_check_now: "check for updates, update now, new version",
     settings_search_auto_update: "automatic updates, update automatically",
     updates_release_notes: "changelog, what's new",
+    storage_member_allocation_title:
+      "family storage, member storage, share storage, allocate storage",
     family_invite_member: "invite family member, add member",
     fam_org_tab_members: "manage family members, family members",
     fam_kids_tab: "children's accounts, kids account, child account",

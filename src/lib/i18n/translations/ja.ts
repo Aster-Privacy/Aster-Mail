@@ -15043,6 +15043,8 @@ export const ja = {
     updates_check_now: "アップデートを確認, 今すぐ更新, 新しいバージョン",
     settings_search_auto_update: "自動アップデート, 自動更新, 自動的に更新",
     updates_release_notes: "リリースノート, 更新履歴, 新機能, 変更点",
+    storage_member_allocation_title:
+      "家族のストレージ, メンバーの容量, 容量の割り当て",
     family_invite_member: "メンバーを招待, 家族を招待, メンバー追加",
     fam_org_tab_members: "メンバー, 家族メンバー, メンバーの管理",
     fam_kids_tab:

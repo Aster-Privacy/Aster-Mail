@@ -15500,6 +15500,8 @@ export const fr = {
       "Mise à jour automatique, mises à jour automatiques, mettre à jour automatiquement",
     updates_release_notes:
       "Notes de version, journal des modifications, nouveautés",
+    storage_member_allocation_title:
+      "stockage familial, attribuer du stockage, stockage par membre",
     family_invite_member:
       "Inviter un membre, inviter un membre de la famille, ajouter un membre",
     fam_org_tab_members:

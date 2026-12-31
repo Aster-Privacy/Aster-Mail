@@ -15080,6 +15080,8 @@ export const tr = {
     settings_search_auto_update:
       "otomatik güncelleme, otomatik güncellemeler, kendiliğinden güncelle",
     updates_release_notes: "sürüm notları, değişiklik günlüğü, yenilikler",
+    storage_member_allocation_title:
+      "aile depolama alanı, depolama ayır, üye depolama alanı",
     family_invite_member: "üye davet et, aile üyesi davet et, üye ekle",
     fam_org_tab_members: "üyeler, aile üyeleri, aile üyelerini yönet",
     fam_kids_tab: "çocuklar, çocuk hesapları, çocuk hesabı",

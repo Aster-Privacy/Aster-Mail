@@ -169,6 +169,7 @@ export interface SettingsKeywordsTranslations {
   updates_check_now: string;
   settings_search_auto_update: string;
   updates_release_notes: string;
+  storage_member_allocation_title: string;
   family_invite_member: string;
   fam_org_tab_members: string;
   fam_kids_tab: string;

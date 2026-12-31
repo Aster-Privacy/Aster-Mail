@@ -13548,6 +13548,8 @@ export const zh_CN = {
     updates_check_now: "检查更新, 立即更新, 新版本",
     settings_search_auto_update: "自动更新, 自动升级, 后台更新",
     updates_release_notes: "版本说明, 更新日志, 新功能, 更新内容",
+    storage_member_allocation_title:
+      "家庭存储空间, 分配存储空间, 成员存储空间",
     family_invite_member: "邀请成员, 邀请家庭成员, 添加成员",
     fam_org_tab_members: "成员, 家庭成员, 管理家庭成员",
     fam_kids_tab: "儿童, 儿童账户, 孩子账户, 子女账户",

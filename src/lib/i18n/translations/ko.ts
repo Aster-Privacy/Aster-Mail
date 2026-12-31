@@ -14673,6 +14673,8 @@ export const ko = {
     updates_check_now: "업데이트 확인, 지금 업데이트, 새 버전",
     settings_search_auto_update: "자동 업데이트, 자동으로 업데이트",
     updates_release_notes: "릴리스 노트, 변경 사항, 새로운 기능, 업데이트 내역",
+    storage_member_allocation_title:
+      "가족 저장 공간, 구성원 저장 공간, 저장 공간 할당",
     family_invite_member: "구성원 초대, 가족 초대, 구성원 추가",
     fam_org_tab_members: "구성원, 가족 구성원, 구성원 관리",
     fam_kids_tab: "자녀, 자녀 계정, 어린이 계정, 아이 계정",

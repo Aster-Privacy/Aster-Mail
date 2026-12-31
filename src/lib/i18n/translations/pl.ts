@@ -15532,6 +15532,8 @@ export const pl = {
     settings_search_auto_update:
       "automatyczne aktualizacje, aktualizuj automatycznie",
     updates_release_notes: "informacje o wersji, lista zmian, co nowego",
+    storage_member_allocation_title:
+      "pamięć rodzinna, przydziel miejsce, miejsce dla członka",
     family_invite_member: "zaproś członka rodziny, dodaj członka, zaproś osobę",
     fam_org_tab_members:
       "zarządzaj członkami rodziny, członkowie rodziny, członkowie",

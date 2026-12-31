@@ -15543,6 +15543,8 @@ export const de = {
       "Automatische Updates, automatisch aktualisieren, Auto-Update",
     updates_release_notes:
       "Versionshinweise, Änderungsprotokoll, Changelog, Neuigkeiten",
+    storage_member_allocation_title:
+      "Familienspeicher, Speicher zuteilen, Speicher pro Mitglied",
     family_invite_member:
       "Mitglied einladen, Familienmitglied einladen, Mitglied hinzufügen",
     fam_org_tab_members:

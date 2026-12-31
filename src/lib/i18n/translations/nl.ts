@@ -15314,6 +15314,8 @@ export const nl = {
     updates_check_now: "controleren op updates, nu bijwerken, nieuwe versie",
     settings_search_auto_update: "automatische updates, automatisch bijwerken",
     updates_release_notes: "versie-informatie, wijzigingslog, wat is er nieuw",
+    storage_member_allocation_title:
+      "gezinsopslag, opslag toewijzen, opslag per lid",
     family_invite_member: "gezinslid uitnodigen, lid toevoegen, lid uitnodigen",
     fam_org_tab_members: "gezinsleden beheren, gezinsleden, leden",
     fam_kids_tab: "kinderaccounts, kinderaccount, account voor kind, kinderen",

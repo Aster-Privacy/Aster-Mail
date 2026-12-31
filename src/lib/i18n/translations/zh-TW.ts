@@ -13601,6 +13601,8 @@ export const zh_TW = {
     updates_check_now: "檢查更新, 立即更新, 新版本",
     settings_search_auto_update: "自動更新, 自動升級, 後台更新",
     updates_release_notes: "版本說明, 更新日誌, 新功能, 更新內容",
+    storage_member_allocation_title:
+      "家庭儲存空間, 分配儲存空間, 成員儲存空間",
     family_invite_member: "邀請成員, 邀請家庭成員, 新增成員",
     fam_org_tab_members: "成員, 家庭成員, 管理家庭成員",
     fam_kids_tab: "兒童, 兒童帳戶, 孩子帳戶, 子女帳戶",
