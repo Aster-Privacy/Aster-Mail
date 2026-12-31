@@ -371,6 +371,26 @@ export function merge_vault_for_write(
     }
   }
 
+  if (
+    base &&
+    !same(next.legacy_identity_keys, base.legacy_identity_keys)
+  ) {
+    const known = new Set([
+      ...(base.legacy_identity_keys ?? []),
+      ...(next.legacy_identity_keys ?? []),
+    ]);
+    const added = (server.legacy_identity_keys ?? []).filter(
+      (key) => !known.has(key),
+    );
+
+    if (added.length > 0) {
+      merged.legacy_identity_keys = [
+        ...(next.legacy_identity_keys ?? []),
+        ...added,
+      ];
+    }
+  }
+
   if (base && !same(next.ratchet_previous_keys, base.ratchet_previous_keys)) {
     const known = new Set(
       [

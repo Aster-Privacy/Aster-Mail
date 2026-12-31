@@ -351,7 +351,8 @@ describe("restore_inactive_key_sets", () => {
       read_server_vault.mockResolvedValue(stored);
 
       expect(await restore_inactive_key_sets("old-password")).toMatchObject({
-        restored: 0,
+        restored: 1,
+        incomplete: 1,
       });
       expect(push_vault_to_server).toHaveBeenCalled();
       expect(consume_inactive_key_set).not.toHaveBeenCalled();
@@ -390,6 +391,79 @@ describe("restore_inactive_key_sets", () => {
 
     expect(holds_recovered_keys(written, written)).toBe(true);
     expect(holds_recovered_keys(stored, written)).toBe(false);
+  });
+
+  it("carries set aside storage keys over before using up an archive", async () => {
+    const set_aside = {
+      k: "c2V0LWFzaWRlLWtleQ==",
+      added_at: "2026-01-01T00:00:00.000Z",
+    };
+
+    decrypt_vault.mockResolvedValue({
+      ...key_set("archived-public"),
+      set_aside_storage_keks: [set_aside],
+    });
+
+    await restore_inactive_key_sets("old-password");
+
+    expect(encrypt_vault.mock.calls[0][0]).toMatchObject({
+      set_aside_storage_keks: [set_aside],
+    });
+    expect(consume_inactive_key_set).toHaveBeenCalledWith("archived-1");
+  });
+
+  it("completes a partial key set from the archive", async () => {
+    const complete = {
+      ...key_set("recent-public"),
+      ratchet_pq_identity_key: "pq-private",
+      ratchet_pq_identity_public: "pq-public",
+    };
+    const { ratchet_pq_identity_key: _omitted, ...partial } = complete;
+
+    get_vault_from_memory.mockReturnValue({
+      ...current_vault(),
+      ratchet_previous_keys: [partial],
+    });
+    decrypt_vault.mockResolvedValue({
+      ...key_set("archived-public"),
+      ratchet_previous_keys: [complete],
+    });
+
+    await restore_inactive_key_sets("old-password");
+
+    expect(encrypt_vault.mock.calls[0][0]).toMatchObject({
+      ratchet_previous_keys: expect.arrayContaining([complete]),
+    });
+  });
+
+  it("keeps the archive when the saved key set lost a private field", async () => {
+    const complete = {
+      ...key_set("archived-previous"),
+      ratchet_pq_identity_key: "pq-private",
+      ratchet_pq_identity_public: "pq-public",
+    };
+
+    decrypt_vault.mockResolvedValue({
+      ...key_set("archived-public"),
+      ratchet_previous_keys: [complete],
+    });
+    push_vault_to_server.mockImplementation(async (...args: unknown[]) => {
+      const written = args[4] as {
+        ratchet_previous_keys: Array<Record<string, string>>;
+      };
+
+      return {
+        ...written,
+        ratchet_previous_keys: written.ratchet_previous_keys.map(
+          ({ ratchet_pq_identity_key: _omitted, ...rest }) => rest,
+        ),
+      };
+    });
+
+    await restore_inactive_key_sets("old-password");
+
+    expect(push_vault_to_server).toHaveBeenCalled();
+    expect(consume_inactive_key_set).not.toHaveBeenCalled();
   });
 
   it("never consumes an archive that fails the roundtrip check", async () => {
