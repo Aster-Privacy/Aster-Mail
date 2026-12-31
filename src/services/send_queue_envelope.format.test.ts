@@ -34,6 +34,7 @@ vi.mock("./crypto/memory_key_store", async (import_original) => ({
 
 vi.mock("./crypto/sent_copy_seal", () => ({
   seal_sent_envelope_when_enabled: async () => null,
+  with_own_signature: async (envelope: object) => envelope,
 }));
 
 vi.mock("./crypto/mail_metadata", () => ({

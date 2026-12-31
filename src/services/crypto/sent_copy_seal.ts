@@ -22,6 +22,7 @@ import {
   decrypt_message_verified,
   derive_public_keys_from_private,
   encrypt_message,
+  sign_detached,
 } from "./key_manager_pgp_messages";
 import { load_openpgp } from "./openpgp_loader";
 
@@ -30,6 +31,33 @@ import { get_account_key_capabilities } from "@/services/api/account_key";
 export interface SealedSentEnvelope {
   encrypted_envelope: string;
   envelope_nonce: string;
+}
+
+export const SENT_COPY_SIGNATURE_CONTEXT = "aster-sent-copy-v1\n";
+
+export async function with_own_signature<T extends object>(
+  envelope: T,
+  identity_key: string,
+  passphrase: string | null,
+): Promise<T & { own_signature?: string }> {
+  if (!passphrase || "own_signature" in envelope) return envelope;
+
+  try {
+    await load_openpgp();
+
+    const signed = await sign_detached(
+      new TextEncoder().encode(
+        SENT_COPY_SIGNATURE_CONTEXT + JSON.stringify(envelope),
+      ),
+      { armored_secret_key: identity_key, passphrase },
+    );
+
+    return signed
+      ? { ...envelope, own_signature: signed.signature }
+      : envelope;
+  } catch {
+    return envelope;
+  }
 }
 
 export async function seal_sent_envelope(
