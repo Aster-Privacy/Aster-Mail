@@ -51,10 +51,14 @@ export async function add_sender_contact(
 
   if (!trashed) return created;
 
-  const restored = await update_contact_encrypted(trashed.id, {
-    ...contact_to_form_data(trashed),
-    deleted_at: undefined,
-  });
+  const restored = await update_contact_encrypted(
+    trashed.id,
+    {
+      ...contact_to_form_data(trashed),
+      deleted_at: undefined,
+    },
+    trashed,
+  );
 
   if (restored.error) return { error: restored.error };
 

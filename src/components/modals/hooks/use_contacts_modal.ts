@@ -42,7 +42,10 @@ import { relation_kind_key } from "@/utils/contact_relations";
 import { export_contacts_with_groups } from "@/utils/contact_group_export";
 import { use_shift_key_ref } from "@/lib/use_shift_range_select";
 import { is_contact_trashed } from "@/lib/contact_trash";
-import { reconcile_entry_fields } from "@/components/common/hooks/contacts_state_helpers";
+import {
+  reconcile_entry_fields,
+  saved_contact,
+} from "@/components/common/hooks/contacts_state_helpers";
 
 const BATCH_SIZE = 10;
 
@@ -314,12 +317,15 @@ export function use_contacts_modal({
 
             return;
           }
-          const updated_contact: DecryptedContact = {
-            ...editing_contact,
-            ...data,
-            is_favorite: data.is_favorite ?? editing_contact.is_favorite,
-            updated_at: new Date().toISOString(),
-          };
+          const updated_contact = saved_contact(
+            {
+              ...editing_contact,
+              ...data,
+              is_favorite: data.is_favorite ?? editing_contact.is_favorite,
+              updated_at: new Date().toISOString(),
+            },
+            response,
+          );
 
           set_contacts((prev) =>
             prev.map((c) =>
@@ -554,30 +560,38 @@ export function use_contacts_modal({
       );
 
       const updated_ids = new Set<string>();
+      const saved = new Map<string, DecryptedContact>();
 
       for (let i = 0; i < contacts_to_update.length; i += BATCH_SIZE) {
         const batch = contacts_to_update.slice(i, i + BATCH_SIZE);
         const results = await Promise.allSettled(
           batch.map((contact) =>
-            update_contact_encrypted(contact.id, {
-              ...contact_to_form_data(contact),
-              is_favorite: new_favorite_state,
-            }),
+            update_contact_encrypted(
+              contact.id,
+              {
+                ...contact_to_form_data(contact),
+                is_favorite: new_favorite_state,
+              },
+              contact,
+            ),
           ),
         );
 
         results.forEach((result, index) => {
           if (result.status === "fulfilled" && !result.value?.error) {
             updated_ids.add(batch[index].id);
+            saved.set(
+              batch[index].id,
+              saved_contact(
+                { ...batch[index], is_favorite: new_favorite_state },
+                result.value,
+              ),
+            );
           }
         });
       }
 
-      set_contacts((prev) =>
-        prev.map((c) =>
-          updated_ids.has(c.id) ? { ...c, is_favorite: new_favorite_state } : c,
-        ),
-      );
+      set_contacts((prev) => prev.map((c) => saved.get(c.id) ?? c));
       if (updated_ids.size < contacts_to_update.length) {
         set_error(t("common.failed_to_update_favorites"));
       }

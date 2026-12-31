@@ -23,6 +23,7 @@ import type {
   AddressEntry,
   ContactFormData,
   DecryptedContact,
+  UpdateContactResponse,
   EmailEntry,
   PhoneEntry,
 } from "@/types/contacts";
@@ -300,6 +301,7 @@ export function contact_to_form_data(
     updated_at: _updated_at,
     last_contacted: _last_contacted,
     email_count: _email_count,
+    revision: _revision,
     ...rest
   } = contact;
 
@@ -308,6 +310,7 @@ export function contact_to_form_data(
   void _updated_at;
   void _last_contacted;
   void _email_count;
+  void _revision;
 
   return rest;
 }
@@ -317,7 +320,8 @@ export function contact_from_form_data(
   data: ContactFormData,
   updated_at: string,
 ): DecryptedContact {
-  const { id, created_at, last_contacted, email_count, is_favorite } = contact;
+  const { id, created_at, last_contacted, email_count, is_favorite, revision } =
+    contact;
 
   return {
     ...data,
@@ -327,5 +331,24 @@ export function contact_from_form_data(
     is_favorite: data.is_favorite ?? is_favorite,
     ...(last_contacted !== undefined ? { last_contacted } : {}),
     ...(email_count !== undefined ? { email_count } : {}),
+    ...(revision !== undefined ? { revision } : {}),
   };
+}
+
+export function saved_contact(
+  contact: DecryptedContact,
+  response: { data?: UpdateContactResponse },
+): DecryptedContact {
+  const saved = response.data?.saved;
+
+  if (!saved) return contact;
+
+  const next = contact_from_form_data(
+    contact,
+    { ...saved, is_favorite: saved.is_favorite ?? false },
+    new Date().toISOString(),
+  );
+  const revision = response.data?.revision;
+
+  return revision !== undefined ? { ...next, revision } : next;
 }
