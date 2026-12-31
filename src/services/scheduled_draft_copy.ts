@@ -28,7 +28,10 @@ import {
   type ScheduledEmailWithContent,
 } from "@/services/api/scheduled";
 import { create_draft, delete_draft } from "@/services/api/multi_drafts";
-import { confirm_scheduled_discard } from "@/services/scheduled_discard_prompt";
+import {
+  confirm_scheduled_discard,
+  SCHEDULED_KEPT,
+} from "@/services/scheduled_discard_prompt";
 import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { live_account_id } from "@/services/compose_owner";
 import { get_active_translations } from "@/lib/i18n/translations";
@@ -123,8 +126,12 @@ export async function cancel_scheduled_keeping_draft(
 
   const has_text = Boolean(email) || Boolean(loaded.unreadable);
 
-  if (has_text && !draft_id && !(await confirm_scheduled_discard())) {
-    return not_saved;
+  if (
+    has_text &&
+    !draft_id &&
+    !(await confirm_scheduled_discard(email?.content.subject))
+  ) {
+    return { ...not_saved, code: SCHEDULED_KEPT };
   }
 
   return cancel_after_draft(email_id, draft_id);

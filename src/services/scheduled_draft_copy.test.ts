@@ -180,6 +180,24 @@ describe("cancel_scheduled_keeping_draft", () => {
     remove();
   });
 
+  it("asks about each email and keeps the ones you keep", async () => {
+    create_draft.mockResolvedValue({ error: "quota" });
+    const answers = [true, false];
+    const asked = vi.fn(async () => answers.shift() ?? false);
+    const remove = set_scheduled_discard_handler(asked);
+
+    const results = await Promise.all([
+      cancel_scheduled_keeping_draft("sched-1"),
+      cancel_scheduled_keeping_draft("sched-2"),
+    ]);
+
+    expect(asked).toHaveBeenCalledTimes(2);
+    expect(asked).toHaveBeenCalledWith("Hello");
+    expect(api_patch).toHaveBeenCalledTimes(1);
+    expect(results.filter((r) => r.code === "KEPT_SCHEDULED")).toHaveLength(1);
+    remove();
+  });
+
   it("asks again after a lost response and keeps the draft", async () => {
     api_patch
       .mockResolvedValueOnce({ error: "timeout", code: "TIMEOUT" })

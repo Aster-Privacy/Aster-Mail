@@ -43,6 +43,7 @@ import {
   type ScheduledEmailStatus,
 } from "@/services/api/scheduled";
 import { cancel_scheduled_keeping_draft } from "@/services/scheduled_draft_copy";
+import { SCHEDULED_KEPT } from "@/services/scheduled_discard_prompt";
 import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { live_account_id } from "@/services/compose_owner";
 import { use_auth } from "@/contexts/auth_context";
@@ -547,7 +548,7 @@ export function use_scheduled_emails(
   }, []);
 
   const cancel_single = useCallback(
-    async (id: string): Promise<boolean> => {
+    async (id: string): Promise<boolean | null> => {
       remove_from_state([id]);
       const result = await cancel_scheduled_keeping_draft(id);
 
@@ -560,13 +561,13 @@ export function use_scheduled_emails(
       }
       refresh();
 
-      return false;
+      return result.code === SCHEDULED_KEPT ? null : false;
     },
     [remove_from_state, refresh],
   );
 
   const bulk_cancel = useCallback(
-    async (ids: string[]): Promise<boolean> => {
+    async (ids: string[]): Promise<boolean | null> => {
       if (ids.length === 0) return true;
 
       remove_from_state(ids);
@@ -589,7 +590,15 @@ export function use_scheduled_emails(
 
       if (!success) refresh();
 
-      return success;
+      const only_kept =
+        !success &&
+        results.every(
+          (r) =>
+            r.status === "fulfilled" &&
+            (r.value.data?.success === true || r.value.code === SCHEDULED_KEPT),
+        );
+
+      return only_kept ? null : success;
     },
     [remove_from_state, refresh],
   );

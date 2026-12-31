@@ -18,10 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-type DiscardHandler = () => Promise<boolean>;
+type DiscardHandler = (subject?: string) => Promise<boolean>;
+
+export const SCHEDULED_KEPT = "KEPT_SCHEDULED";
 
 let handler: DiscardHandler | null = null;
-let pending: Promise<boolean> | null = null;
+let queue: Promise<unknown> = Promise.resolve();
 
 export function set_scheduled_discard_handler(
   next: DiscardHandler,
@@ -33,13 +35,10 @@ export function set_scheduled_discard_handler(
   };
 }
 
-export function confirm_scheduled_discard(): Promise<boolean> {
-  if (pending) return pending;
-  if (!handler) return Promise.resolve(false);
+export function confirm_scheduled_discard(subject?: string): Promise<boolean> {
+  const answer = queue.then(() => (handler ? handler(subject) : false));
 
-  pending = handler().finally(() => {
-    pending = null;
-  });
+  queue = answer.catch(() => false);
 
-  return pending;
+  return answer;
 }

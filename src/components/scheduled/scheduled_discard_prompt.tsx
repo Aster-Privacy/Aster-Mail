@@ -27,13 +27,18 @@ import { set_scheduled_discard_handler } from "@/services/scheduled_discard_prom
 export function ScheduledDiscardPrompt() {
   const { t } = use_i18n();
   const [is_open, set_is_open] = useState(false);
+  const [request, set_request] = useState({ id: 0, subject: "" });
   const answer_ref = useRef<((confirmed: boolean) => void) | null>(null);
 
   useEffect(() => {
     const remove = set_scheduled_discard_handler(
-      () =>
+      (subject) =>
         new Promise<boolean>((resolve) => {
           answer_ref.current = resolve;
+          set_request((previous) => ({
+            id: previous.id + 1,
+            subject: subject ?? "",
+          }));
           set_is_open(true);
         }),
     );
@@ -53,8 +58,14 @@ export function ScheduledDiscardPrompt() {
 
   return (
     <ConfirmationModal
+      key={request.id}
       cancel_text={t("mail.keep_scheduled")}
       confirm_text={t("common.scheduled_cancel_without_saving")}
+      extra_content={
+        request.subject ? (
+          <p className="text-sm font-medium break-words">{request.subject}</p>
+        ) : null
+      }
       is_open={is_open}
       message={t("common.scheduled_discard_warning")}
       on_cancel={() => answer(false)}
