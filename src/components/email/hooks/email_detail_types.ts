@@ -62,7 +62,7 @@ export interface DecryptedEmail {
   body_was_encrypted?: boolean;
   sent_encryption_scope?: SentEncryptionScope;
   sender_verification?: SenderVerificationStatus;
-  sender_identity?: "first_contact" | "unverified" | "mismatch";
+  sender_identity?: "first_contact" | "unproven" | "unverified" | "mismatch";
   sender_verified_domain?: string;
   sender_aligned?: boolean;
   send_status?: string;

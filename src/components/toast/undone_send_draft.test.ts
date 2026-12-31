@@ -29,6 +29,8 @@ import {
   undone_send_has_content,
 } from "./undone_send_draft";
 
+import { is_unconfirmed_draft } from "@/services/draft_origin";
+
 const pending: PendingSend = {
   id: "queued-1",
   to: ["pending@example.com"],
@@ -214,5 +216,26 @@ describe("draft_from_mobile_undo", () => {
     expect(
       draft_from_mobile_undo(undefined, undefined, "{not json"),
     ).toBeNull();
+  });
+});
+
+describe("a restored send of a draft that is not confirmed as yours", () => {
+  const payload: PendingSendPayload = {
+    to: ["friend@example.com"],
+    subject: "Plans",
+    body: "<p>Hi</p>",
+    unknown_fields: { legacy_unverified: true },
+  };
+
+  it("stays held after Undo", () => {
+    expect(is_unconfirmed_draft(draft_from_undone_send(pending, payload))).toBe(
+      true,
+    );
+  });
+
+  it("stays held after Undo on mobile web", () => {
+    const draft = draft_from_mobile_undo(pending, payload, null);
+
+    expect(is_unconfirmed_draft(draft)).toBe(true);
   });
 });

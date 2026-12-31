@@ -36,8 +36,9 @@ import {
   open_prekey_secret as open_storage_bound_secret,
   seal_prekey_secret as seal_storage_bound_secret,
 } from "./prekey_secret_binding";
+import { PREKEY_SEAL_KEY_LEN, read_prekey_seal_key } from "./prekey_seal_key";
+export { read_prekey_seal_key };
 
-const PREKEY_SEAL_KEY_LEN = 32;
 const PREKEY_SEAL_NONCE_LEN = 12;
 const PREKEY_SEAL_LABEL = "aster-opk-seal-v1";
 
@@ -84,26 +85,6 @@ function current_vault(): EncryptedVault | null {
 
 function prekey_seal_aad(kind: PrekeySealKind, key_id: number): Uint8Array {
   return encoder.encode(`${PREKEY_SEAL_LABEL}:${kind}:${key_id}`);
-}
-
-function read_prekey_seal_key(
-  vault: EncryptedVault | null | undefined,
-): Uint8Array | null {
-  const encoded = vault?.prekey_seal_key;
-
-  if (typeof encoded !== "string") return null;
-
-  try {
-    const raw = base64_to_array(encoded);
-
-    if (raw.length === PREKEY_SEAL_KEY_LEN) return raw;
-
-    raw.fill(0);
-
-    return null;
-  } catch {
-    return null;
-  }
 }
 
 export function legacy_prekey_seals_retired(

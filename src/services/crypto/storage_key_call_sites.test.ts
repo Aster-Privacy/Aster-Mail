@@ -51,6 +51,7 @@ const ALLOWED_PASSPHRASE_KEY_SITES: Record<string, number> = {
   "services/crypto/envelope_v2_rekey.ts": 1,
   "services/crypto/folder_protection.ts": 1,
   "services/crypto/install_missing_identity_key.ts": 2,
+  "services/crypto/held_identity_proof.ts": 1,
   "services/crypto/key_manager_core.ts": 1,
   "services/crypto/key_manager_pgp_keygen.ts": 2,
   "services/crypto/key_manager_pgp_vault.ts": 3,

@@ -38,6 +38,10 @@ const api = vi.hoisted(() => ({
 
 vi.mock("@/services/api/scheduled", () => api);
 
+vi.mock("@/services/scheduled_draft_copy", () => ({
+  cancel_scheduled_keeping_draft: api.cancel_scheduled_email,
+}));
+
 vi.mock("@/lib/i18n/context", () => {
   const i18n = { t: (k: string) => k };
 

@@ -41,6 +41,7 @@ import { seed_known_preferences } from "@/tests/known_preferences";
 const mocks = vi.hoisted(() => ({
   create_draft: vi.fn(),
   update_draft: vi.fn(),
+  get_draft: vi.fn(),
   delete_thread_draft: vi.fn(),
   send_reply: vi.fn(),
   send_via_external_account: vi.fn(),
@@ -111,6 +112,7 @@ vi.mock("@/services/draft_options_record", () => ({
 vi.mock("@/services/api/multi_drafts", () => ({
   create_draft: mocks.create_draft,
   update_draft: mocks.update_draft,
+  get_draft: mocks.get_draft,
   delete_thread_draft: mocks.delete_thread_draft,
 }));
 
@@ -378,6 +380,8 @@ vi.mock("@/services/forward_as_attachment", async (import_original) => ({
 }));
 
 const { use_reply_modal } = await import("./use_reply_modal");
+const { set_draft_origin_prompt_handler } =
+  await import("@/services/draft_origin");
 const { set_draft_options_prompt_handler } =
   await import("@/services/draft_options_consent");
 const { find_draft_replacement } =
@@ -993,6 +997,57 @@ describe("reply modal drafts around a send", () => {
     expect(stable.editor.flush_input).not.toHaveBeenCalled();
     expect(mocks.send_reply).toHaveBeenCalledTimes(1);
   });
+
+  it.each([[false], [true]])(
+    "holds a reply draft that is not confirmed as yours, scheduled: %s",
+    async (is_scheduled) => {
+      const { create_scheduled_email } =
+        await import("@/services/api/scheduled");
+      const origin_prompt = vi.fn(async () => false);
+      const sent = is_scheduled
+        ? vi.mocked(create_scheduled_email)
+        : mocks.send_reply;
+
+      vi.mocked(create_scheduled_email).mockReset();
+      vi.mocked(create_scheduled_email).mockResolvedValue({
+        data: { id: "scheduled_origin" },
+      } as never);
+      mocks.send_reply.mockResolvedValue(queued_send_result());
+      set_draft_origin_prompt_handler(origin_prompt);
+      await render_hook(
+        options_draft_props({ unknown_fields: { legacy_unverified: true } }),
+      );
+      await type_reply("<p>See you</p>");
+      if (is_scheduled) {
+        await act(async () =>
+          latest!.set_scheduled_time(new Date(Date.now() + 86_400_000)),
+        );
+      }
+      const press = () =>
+        act(async () => {
+          await (is_scheduled
+            ? latest!.handle_scheduled_send()
+            : latest!.handle_send());
+        });
+
+      await press();
+
+      expect(origin_prompt).toHaveBeenCalledWith({
+        to: ["sam@example.com"],
+        cc: [],
+        bcc: ["archive@example.com"],
+        from: expect.any(String),
+        files: [],
+      });
+      expect(sent).not.toHaveBeenCalled();
+
+      origin_prompt.mockResolvedValue(true);
+      await press();
+
+      expect(sent).toHaveBeenCalledTimes(1);
+      set_draft_origin_prompt_handler(null);
+    },
+  );
 
   it("asks before a reply is scheduled without its recorded password", async () => {
     const { create_scheduled_email } = await import("@/services/api/scheduled");
@@ -2130,14 +2185,27 @@ describe("reply modal drafts around a send", () => {
     expect(find_draft_replacement("draft_left")).toBeUndefined();
   });
 
-  it("retries a draft update once with the server version", async () => {
-    mocks.update_draft
-      .mockResolvedValueOnce({
-        error: "conflict",
-        code: "CONFLICT",
-        data: { id: "draft_1", version: 5 },
-      })
-      .mockResolvedValueOnce({ data: { id: "draft_1", version: 6 } });
+  it("saves a new draft when the stored one changed elsewhere", async () => {
+    mocks.update_draft.mockResolvedValue({
+      error: "conflict",
+      code: "CONFLICT",
+    });
+    mocks.get_draft.mockResolvedValue({
+      data: {
+        id: "draft_1",
+        version: 5,
+        content: {
+          to_recipients: ["sam@example.com"],
+          cc_recipients: [],
+          bcc_recipients: [],
+          subject: "Re: Plans",
+          message: "<p>From the other device</p>",
+        },
+      },
+    });
+    mocks.create_draft.mockResolvedValue({
+      data: { id: "copy_1", version: 1 },
+    });
     const props = base_props({
       existing_draft: {
         id: "draft_1",
@@ -2156,10 +2224,15 @@ describe("reply modal drafts around a send", () => {
     await render_hook(props);
     await type_reply("<p>See you on Friday</p>");
     await advance(1_600);
+    await act(async () => {
+      await vi.waitFor(() =>
+        expect(mocks.create_draft).toHaveBeenCalledTimes(1),
+      );
+    });
 
-    expect(mocks.update_draft).toHaveBeenCalledTimes(2);
-    expect(mocks.update_draft.mock.calls[1][2]).toBe(5);
-    expect(mocks.create_draft).not.toHaveBeenCalled();
+    expect(mocks.update_draft).toHaveBeenCalledTimes(1);
+    expect(mocks.create_draft).toHaveBeenCalledTimes(1);
+    expect(latest!.draft_id).toBe("copy_1");
     expect(latest!.draft_status).toBe("saved");
   });
 

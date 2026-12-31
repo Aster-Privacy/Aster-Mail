@@ -44,6 +44,7 @@ import {
 } from "@/services/crypto/publish_owner";
 import { ignore_error } from "@/lib/ignore_error";
 import { identity_addresses_for } from "@/utils/address_dots";
+import { schedule_compact_public_keys } from "@/services/crypto/compact_public_key";
 
 interface UserId {
   name?: string;
@@ -556,6 +557,8 @@ async function run_identity_republish(
       );
 
       if (published.data?.success !== true) return "failed";
+
+      schedule_compact_public_keys();
 
       return next_vault ? "updated" : "unchanged";
     });

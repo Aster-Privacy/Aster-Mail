@@ -30,13 +30,25 @@ export const pt_br = {
     safety_number_description:
       "Para garantir que só {{name}} possa ler seus e-mails criptografados, compare estes números com os que aparecem no dispositivo de {{name}}, pessoalmente ou em uma ligação.",
     safety_number_changed_description:
-      "A chave da conta de {{name}} mudou. Seus e-mails continuam criptografados. Para garantir que ninguém mais tenha as chaves de {{name}}, compare os números de segurança de novo.",
+      "As chaves de criptografia de {{name}} mudaram. Seus e-mails continuam criptografados. Para garantir que ninguém mais tenha as chaves de {{name}}, compare os números de segurança de novo.",
     safety_number_unavailable:
       "O número de segurança não está disponível agora. Tente novamente mais tarde.",
     safety_number_copy: "Copiar número",
     safety_number_mark_verified: "Marcar como verificado",
     safety_number_clear: "Remover verificação",
+    safety_number_record_unreadable:
+      "Não é possível ler neste dispositivo a verificação salva deste contato. Remova-a e compare novamente o número de segurança.",
     safety_number_save_failed: "A verificação não foi salva. Tente novamente.",
+    safety_number_check_again: "Verificar novamente",
+    safety_number_unchecked_description:
+      "O Aster não consegue confirmar a chave de criptografia de {{name}} com base na sua verificação anterior. Para manter {{name}} como verificado, compare os números de segurança novamente.",
+    safety_number_unchecked_send_title:
+      "Comparar os números de segurança primeiro?",
+    safety_number_unchecked_send_description:
+      "O Aster não consegue confirmar a chave de criptografia de {{name}} com base na sua verificação anterior. Se você enviar esta mensagem sem comparar, {{name}} continua sem verificação e o Aster vai perguntar de novo na próxima vez.",
+    safety_number_send_once: "Enviar esta mensagem",
+    safety_number_unbound_remove:
+      "O Aster não consegue associar a chave de criptografia atual de {{name}} à conta, então você não pode verificá-la. Para não receber mais o pedido de comparação, remova a verificação.",
     safety_number_unbound:
       "Você ainda não pode verificar este número de segurança porque as chaves de criptografia deste contato não correspondem à conta dele. Envie uma mensagem e tente novamente.",
     couldnt_load: "Não foi possível carregar.",
@@ -788,6 +800,8 @@ export const pt_br = {
     email_sent: "E-mail enviado.",
     undo_send_already_sent: "Não foi possível desfazer. Já enviado.",
     undo_send_failed: "Não foi possível desfazer. Tente novamente.",
+    draft_saved_as_copy:
+      "Este rascunho foi alterado em outro lugar, então seu texto foi salvo como um novo rascunho.",
     draft_held_for_account:
       "Este rascunho pertence a outra conta. Volte para essa conta para salvá-lo.",
     undo_send_other_account:
@@ -818,6 +832,11 @@ export const pt_br = {
       "Esta mensagem já foi enviada e não pode ser recuperada.",
     email_sent_successfully: "E-mail enviado com sucesso",
     scheduled_email_cancelled: "E-mail agendado cancelado",
+    scheduled_cancel_draft_failed:
+      "Não foi possível salvar um rascunho, então este e-mail continua agendado. Tente novamente.",
+    scheduled_discard_warning:
+      "Não é possível salvar um rascunho deste e-mail. Se você cancelar sem salvar, não poderá recuperar o texto.",
+    scheduled_cancel_without_saving: "Cancelar sem salvar",
     scheduled_cancel_failed:
       "Este e-mail agendado não foi cancelado. Tente novamente.",
     scheduled_cancel_partial:
@@ -1026,6 +1045,11 @@ export const pt_br = {
     draft_files_send_title: "Enviar sem os arquivos ausentes?",
     draft_files_options_send_title: "Enviar sem essas opções e arquivos?",
     draft_files_send_confirm: "Enviar sem eles",
+    draft_origin_notice: "O Aster Mail não pode confirmar que você escreveu este rascunho. Antes de enviar, confira os destinatários, a mensagem e os arquivos.",
+    draft_origin_send_title: "Enviar este rascunho?",
+    draft_origin_send_message: "O Aster Mail não pode confirmar que você escreveu este rascunho. Envie somente se você reconhecer a mensagem e todos os endereços listados aqui.",
+    draft_origin_send_confirm: "Enviar rascunho",
+    draft_origin_label: "Não confirmado",
     scheduled_no_expiry:
       "E-mails agendados ainda não podem ter prazo de expiração. Envie agora ou remova a expiração para agendar.",
     scheduled_too_far_ahead:
@@ -1247,6 +1271,8 @@ export const pt_br = {
       "Não foi possível salvar uma alteração que você fez offline.",
     storage_key_saved_chats_pending:
       "Não foi possível mover alguns dados de chat salvos para sua nova chave, por isso o Aster Mail ainda aceita sua chave anterior. O Aster Mail continua tentando.",
+    storage_key_saved_items_pending:
+      "Ainda não foi possível atualizar alguns itens salvos, por isso uma chave antiga continua em uso. Uma nova tentativa é feita todos os dias.",
     storage_key_update_pending:
       "O Aster Mail não conseguiu concluir a atualização da chave que protege seus dados salvos. Suas alterações continuam sendo salvas, e o Aster Mail continua tentando em segundo plano.",
     offline_send_failed:
@@ -1516,6 +1542,7 @@ export const pt_br = {
       "Suas alterações não foram salvas. Verifique sua conexão e tente novamente. A versão anterior continua lá.",
     block: "Bloquear",
     state_province: "Estado / Província",
+    message_end_to_end_encrypted: "Esta mensagem possui criptografia de ponta a ponta.",
     files_end_to_end_encrypted:
       "Estes arquivos possuem criptografia de ponta a ponta.",
     duplicate_send_blocked:
@@ -7887,7 +7914,11 @@ export const pt_br = {
     storage_capacity_title: "Capacidade",
     storage_included_with_plan: "Incluído no seu plano",
     storage_from_addons: "De complementos",
-    storage_family_allocation: "Alocação da família",
+    storage_family_allocation: "Sua cota da família",
+    storage_member_allocation_title: "Distribuição de armazenamento da família",
+    storage_manage_family: "Gerenciar família",
+    storage_unassigned: "{{size}} não atribuídos",
+    storage_family_plan_shared: "Seu plano inclui {{size}}, compartilhados com toda a família.",
     storage_total_capacity: "Capacidade total",
     storage_available: "Disponível",
     storage_folders_title: "Largest folders",
@@ -11266,9 +11297,6 @@ export const pt_br = {
       "A chave de criptografia salva deste remetente não pode ser lida neste dispositivo, então esta mensagem não pode ser verificada. Para voltar a verificar as mensagens dessa pessoa, confirme a chave com ela por outro meio e escolha Confiar na nova chave.",
     repeated_delivery:
       "Esta mensagem chegou mais de uma vez. Se você não esperava uma segunda cópia, confirme com o remetente de outra forma.",
-    sender_identity_first_contact_title: "Primeiro contato",
-    sender_identity_first_contact:
-      "Você ainda não comparou os números de segurança com este remetente. Para confirmar quem enviou esta mensagem, compare os números de segurança com essa pessoa.",
     sender_identity_unverified:
       "Não é possível verificar se esta mensagem veio deste remetente. Se você não a esperava, confirme com essa pessoa por outro meio.",
     sender_identity_mismatch:
@@ -13509,6 +13537,10 @@ export const pt_br = {
       "Sua conta não tem chaves de criptografia publicadas, então a cópia desta mensagem em Enviados pode não abrir nos seus outros dispositivos.",
     recipient_lane_key_refused:
       "A chave de criptografia publicada de um destinatário não passou na verificação, então a mensagem não foi enviada. Enviar de novo não vai funcionar até que ele abra o Aster e publique novas chaves. Seu rascunho está salvo.",
+    recipient_key_unchecked:
+      "O número de segurança de um destinatário precisa ser comparado novamente, por isso a mensagem não foi enviada. Abra o contato, selecione o número de segurança e compare os números. Seu rascunho foi salvo.",
+    recipient_verification_unreadable:
+      "Não é possível ler neste dispositivo a verificação salva do número de segurança de um destinatário, por isso a mensagem não foi enviada. Abra o contato, selecione o número de segurança e remova a verificação. Seu rascunho está salvo.",
     recipient_key_unreadable:
       "A chave de criptografia salva de um destinatário não pode ser lida neste dispositivo, então a mensagem não foi enviada. Para enviá-la, confirme a chave com essa pessoa por outro meio e escolha Confiar na nova chave.",
     conversation_state_unconfirmed:
@@ -14437,6 +14469,7 @@ export const pt_br = {
       "Obrigado. Seu feedback ajuda a melhorar o Aster Mail, e lemos todas as respostas.",
   },
   calendar: {
+    change_not_saved: "Esta alteração não foi salva.",
     panel_open_calendar: "Abrir Calendário",
     panel_load_failed: "Não foi possível carregar sua agenda.",
     panel_try_again: "Tentar novamente",
@@ -15350,6 +15383,8 @@ export const pt_br = {
       "atualização automática, atualizações automáticas, atualizar automaticamente",
     updates_release_notes:
       "notas da versão, registro de alterações, novidades, changelog",
+    storage_member_allocation_title:
+      "armazenamento da família, alocar armazenamento, armazenamento por membro",
     family_invite_member:
       "convidar membro, convidar familiar, adicionar membro",
     fam_org_tab_members:

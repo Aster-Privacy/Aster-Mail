@@ -413,6 +413,7 @@ class BergamotEngine implements TranslationEngine {
       if (signal.aborted) throw error;
 
       this.reset_translator();
+      this.backing = null;
 
       return await this.run_translate(
         segments,

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { note_accepted_pin_in_lock } from "./safety_number_record";
 import {
   ACCEPTED_BUNDLE_PREFIX,
   FIRST_CONTACT_PREFIX,
@@ -160,7 +161,12 @@ type BundleKeys = Pick<
 > & { signed_prekey_signature?: string };
 
 export type IdentityPinStatus =
-  "first" | "ok" | "rotated" | "drift" | "unreadable" | "unknown";
+  | "first"
+  | "ok"
+  | "rotated"
+  | "drift"
+  | "unreadable"
+  | "unknown";
 
 export interface IdentityPinRecord {
   fingerprint: string;
@@ -173,7 +179,10 @@ export interface IdentityPinRecord {
 export type IdentityPinLookup = IdentityPinRecord | "unreadable" | null;
 
 export type IdentityPinPresence =
-  "absent" | "present" | "unreadable" | "unavailable";
+  | "absent"
+  | "present"
+  | "unreadable"
+  | "unavailable";
 
 export interface IdentityChangeRecord {
   previous_fingerprint: string;
@@ -319,7 +328,10 @@ export async function note_first_contact_identity(
 }
 
 export type FirstContactStanding =
-  "confirmed" | "pending" | "absent" | "unreadable";
+  | "confirmed"
+  | "pending"
+  | "absent"
+  | "unreadable";
 
 export async function first_contact_standing(
   pin_id: string,
@@ -450,6 +462,7 @@ async function pin_identity_in_lock(
   endorsed: boolean,
   keys_digest: string | null,
   endorsers: string[] = [],
+  commit = true,
 ): Promise<IdentityPinStatus> {
   let read = await load_identity_pin(slot);
 
@@ -462,6 +475,7 @@ async function pin_identity_in_lock(
     );
 
     if (refusal) return refusal;
+    if (!commit) return "first";
 
     const created = await create_contact_entry(IDENTITY_PIN_PREFIX, slot, {
       fingerprint,
@@ -505,6 +519,8 @@ async function pin_identity_in_lock(
       return "drift";
     }
 
+    if (!commit) return "rotated";
+
     await note_identity_change_in_lock(slot, existing.fingerprint, fingerprint);
     await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
       fingerprint,
@@ -527,6 +543,7 @@ async function pin_identity_in_lock(
   }
 
   if (is_rolled_back_bundle(existing, keys_digest, signed_at)) return "drift";
+  if (!commit) return "ok";
 
   const latest_keys = keys_digest_field(existing, keys_digest, signed_at);
 
@@ -566,6 +583,7 @@ export async function check_and_pin_identity(
   signed_at: number | null = null,
   endorsed: boolean = false,
   bundle_keys: BundleKeys | null = null,
+  commit = true,
 ): Promise<IdentityPinStatus> {
   try {
     if (!pin_id || !kem_identity_key) {
@@ -602,6 +620,7 @@ export async function check_and_pin_identity(
         endorsed,
         keys_digest,
         endorsers,
+        commit,
       ),
     );
   } catch {
@@ -1277,6 +1296,10 @@ export async function trust_recipient_keys(
 
     if (confirmed_by_user && kem_identity_key) {
       await confirm_first_contact_in_lock(slot, kem_identity_key);
+    }
+
+    if (confirmed_by_user && fingerprint) {
+      await note_accepted_pin_in_lock(slot, fingerprint);
     }
 
     if (kem_identity_key) {

@@ -50,6 +50,7 @@ import { displayed_header } from "@/components/email/shared/displayed_header";
 import { invite_sender_proof } from "@/components/email/shared/sender_identity_carry";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
 import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
+import { copied_code_message_from_reader } from "@/services/copied_code_read";
 import { use_email_extraction } from "@/components/email/hooks/use_email_extraction";
 import { Skeleton } from "@/components/ui/skeleton";
 import { open_block_sender_dialog } from "@/components/modals/block_sender_dialog_host";
@@ -388,6 +389,13 @@ function MobileMailDetail() {
           code={code_extraction?.verification_code}
           email_id={email.id}
           is_spam={!!detail.mail_item?.is_spam}
+          read_target={copied_code_message_from_reader({
+            id: email.id,
+            is_read: email.is_read,
+            thread_token: detail.mail_item?.thread_token,
+            thread_messages: detail.thread_messages,
+            pending_count: pending_thread_count,
+          })}
           sender_email={email.sender_email}
           sender_name={email.sender}
         />

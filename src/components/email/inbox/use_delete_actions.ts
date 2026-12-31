@@ -84,8 +84,8 @@ interface UseDeleteActionsOptions {
     options?: BulkDeleteOptions,
   ) => Promise<BulkActionResult>;
   schedule_delete_drafts: (ids: string[]) => () => void;
-  cancel_scheduled: (id: string) => Promise<boolean>;
-  bulk_cancel_scheduled: (ids: string[]) => Promise<boolean>;
+  cancel_scheduled: (id: string) => Promise<boolean | null>;
+  bulk_cancel_scheduled: (ids: string[]) => Promise<boolean | null>;
   preferences: {
     confirm_before_delete: boolean;
     confirm_before_permanent_delete?: boolean;
@@ -340,7 +340,7 @@ export function use_delete_actions({
           action_type: "trash",
           email_ids: ids,
         });
-      } else {
+      } else if (success === false) {
         show_toast(
           t(
             ids.length === 1

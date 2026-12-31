@@ -22,5 +22,5 @@ export const STORAGE_KEY_PENDING_EVENT = "astermail:storage-key-pending";
 
 export interface StorageKeyPendingDetail {
   pending: boolean;
-  reason?: "saved_chats";
+  reason?: "saved_chats" | "saved_items";
 }

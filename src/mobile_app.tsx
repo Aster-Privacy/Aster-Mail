@@ -51,6 +51,7 @@ import { KeyTrustChangePrompt } from "@/components/compose/key_trust_change_prom
 import { KeptContactKeysPrompt } from "@/components/common/kept_contact_keys_prompt";
 import { SharedGrantPrompt } from "@/components/settings/billing/shared_grant_prompt";
 import { KeyPublishPrompt } from "@/components/crypto/key_publish_prompt";
+import { ScheduledDiscardPrompt } from "@/components/scheduled/scheduled_discard_prompt";
 import { SessionPasswordPrompt } from "@/components/crypto/session_password_prompt";
 import { GuardApprovalHost } from "@/components/guard/guard_approval_sheet";
 import { TotpRequirementWarmup } from "@/hooks/use_totp_required";
@@ -59,7 +60,9 @@ import {
   type CarriedDraftFields,
 } from "@/services/draft_send_options";
 import { DraftOptionsSendPrompt } from "@/components/compose/draft_options_send_prompt";
+import { DraftOriginSendPrompt } from "@/components/compose/draft_origin_send_prompt";
 import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_prompt";
+import { KeyCheckSendPrompt } from "@/components/compose/key_check_send_prompt";
 import { CreationTokenPrompt } from "@/components/auth/creation_token_prompt";
 import { ActionToast } from "@/components/toast/action_toast";
 import { UndoSendContainer } from "@/components/toast/undo_send_container";
@@ -1024,12 +1027,15 @@ function MobileApp() {
         <SessionPasswordPrompt />
         <KeptContactKeysPrompt />
         <KeyPublishPrompt />
+        <ScheduledDiscardPrompt />
         <ErrorBoundary fallback={null}>
           <GuardApprovalHost show_rescue_banner />
           <TotpRequirementWarmup />
         </ErrorBoundary>
         <PostQuantumSendPrompt />
+        <KeyCheckSendPrompt />
         <DraftOptionsSendPrompt />
+        <DraftOriginSendPrompt />
         <CreationTokenPrompt />
         <ErrorBoundary fallback={null}>
           <UpgradeModalHost />

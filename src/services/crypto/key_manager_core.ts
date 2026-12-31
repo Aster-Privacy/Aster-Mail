@@ -102,30 +102,48 @@ export function merge_previous_ratchet_keys(
 export function dedupe_ratchet_keys(
   ...groups: Array<RatchetKeySet[] | undefined>
 ): RatchetKeySet[] {
-  const seen = new Set<string>();
+  const merged = new Map<string, RatchetKeySet>();
 
-  return groups
-    .flatMap((group) => group ?? [])
-    .filter((set) => {
-      const pq_id =
-        set.ratchet_pq_identity_public ||
-        set.ratchet_pq_identity_key ||
-        set.ratchet_pq_identity_seed ||
-        "";
+  for (const set of groups.flatMap((group) => group ?? [])) {
+    const id = ratchet_key_set_id(set);
 
-      if (!set.ratchet_identity_public && !pq_id) return false;
+    if (id === null) continue;
 
-      const id = [
-        set.ratchet_identity_public ?? "",
-        set.ratchet_signed_prekey_public ?? "",
-        pq_id,
-      ].join("|");
+    const held = merged.get(id);
 
-      if (seen.has(id)) return false;
-      seen.add(id);
+    merged.set(id, held ? fill_ratchet_key_set(held, set) : set);
+  }
 
-      return true;
-    });
+  return [...merged.values()];
+}
+
+export function ratchet_key_set_id(set: RatchetKeySet): string | null {
+  const pq_id =
+    set.ratchet_pq_identity_public ||
+    set.ratchet_pq_identity_key ||
+    set.ratchet_pq_identity_seed ||
+    "";
+
+  if (!set.ratchet_identity_public && !pq_id) return null;
+
+  return [
+    set.ratchet_identity_public ?? "",
+    set.ratchet_signed_prekey_public ?? "",
+    pq_id,
+  ].join("|");
+}
+
+function fill_ratchet_key_set(
+  held: RatchetKeySet,
+  other: RatchetKeySet,
+): RatchetKeySet {
+  const missing = Object.entries(other).filter(
+    ([field, value]) => value && !held[field as keyof RatchetKeySet],
+  );
+
+  if (missing.length === 0) return held;
+
+  return { ...held, ...Object.fromEntries(missing) };
 }
 
 export function retain_previous_ratchet_keys(
@@ -188,6 +206,7 @@ export interface EncryptedVault {
   pending_rekey_fingerprint?: string;
   server_known_kek_ids?: string[];
   server_known_swept_ids?: string[];
+  unswept_server_known_keks?: string[];
   pending_retire_kek_ids?: string[];
   retired_storage_kek_ids?: string[];
   set_aside_storage_keks?: LegacyDerivedKek[];

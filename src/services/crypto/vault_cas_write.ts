@@ -58,6 +58,7 @@ import {
 import {
   get_session_server_known_ids,
   merge_server_known_ids,
+  merge_unswept_server_known_keks,
   strip_server_known_keks,
 } from "./server_known_keys";
 import {
@@ -66,6 +67,11 @@ import {
 } from "./retired_storage_keks";
 import { merge_mail_legacy_retired_marker } from "./mail_legacy_retirement";
 import { merge_folder_key_pins } from "./folder_kdf_pin";
+import {
+  current_ratchet_key_set,
+  merge_ratchet_key_history,
+  retain_overwritten_ratchet_keys,
+} from "./ratchet_key_continuity";
 import {
   CONFIRMED_OWN_ADDRESS_FIELD,
   merge_confirmed_own_address_record,
@@ -366,6 +372,43 @@ export function merge_vault_for_write(
     }
   }
 
+  if (base && !same(next.legacy_identity_keys, base.legacy_identity_keys)) {
+    const known = new Set([
+      ...(base.legacy_identity_keys ?? []),
+      ...(next.legacy_identity_keys ?? []),
+    ]);
+    const added = (server.legacy_identity_keys ?? []).filter(
+      (key) => !known.has(key),
+    );
+
+    if (added.length > 0) {
+      merged.legacy_identity_keys = [
+        ...(next.legacy_identity_keys ?? []),
+        ...added,
+      ];
+    }
+  }
+
+  if (base && !same(next.ratchet_previous_keys, base.ratchet_previous_keys)) {
+    const known = new Set(
+      [
+        ...(base.ratchet_previous_keys ?? []),
+        ...(next.ratchet_previous_keys ?? []),
+      ].map((set) => JSON.stringify(set)),
+    );
+    const added = (server.ratchet_previous_keys ?? []).filter(
+      (set) => !known.has(JSON.stringify(set)),
+    );
+
+    if (added.length > 0) {
+      merged.ratchet_previous_keys = merge_ratchet_key_history(
+        current_ratchet_key_set(merged as unknown as EncryptedVault),
+        added,
+        next.ratchet_previous_keys,
+      );
+    }
+  }
+
   const legacy_keks = merge_legacy_keks(
     server.legacy_keks,
     base ? base.legacy_keks : null,
@@ -387,6 +430,21 @@ export function merge_vault_for_write(
   ]);
 
   if (swept_ids.length > 0) merged.server_known_swept_ids = swept_ids;
+
+  const unswept = merge_unswept_server_known_keks(
+    [
+      server.unswept_server_known_keks,
+      base?.unswept_server_known_keks,
+      next.unswept_server_known_keks,
+    ],
+    swept_ids,
+  );
+
+  if (unswept.length > 0) {
+    merged.unswept_server_known_keks = unswept;
+  } else {
+    delete merged.unswept_server_known_keks;
+  }
 
   const retired_ids = merge_server_known_ids(server.retired_storage_kek_ids, [
     ...(base?.retired_storage_kek_ids ?? []),
@@ -528,7 +586,12 @@ export function merge_vault_for_write(
     merged.prekey_seal_migrated = true;
   }
 
-  return strip_retired_storage_keks(merged as unknown as EncryptedVault);
+  return strip_retired_storage_keks(
+    retain_overwritten_ratchet_keys(
+      server,
+      merged as unknown as EncryptedVault,
+    ),
+  );
 }
 
 export function is_vault_conflict(response: {

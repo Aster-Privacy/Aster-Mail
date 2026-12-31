@@ -142,6 +142,7 @@ export function has_sender_identity_doubt(
 ): boolean {
   return (
     source?.sender_identity === "first_contact" ||
+    source?.sender_identity === "unproven" ||
     source?.sender_identity === "unverified" ||
     source?.sender_identity === "mismatch"
   );

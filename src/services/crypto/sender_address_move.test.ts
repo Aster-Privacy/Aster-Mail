@@ -933,7 +933,7 @@ describe("mail after a sender moves to a new primary address", () => {
       clock_offset = 2 * REOPEN_AFTER_MS;
       expect(await read_from_new(envelope, "m-1")).toBe("moved");
       expect(copies_of("moved")).toMatchObject([{ unconfirmed_sender: true }]);
-      await vi.waitFor(() => expect(lane_reads()).toHaveLength(1));
+      expect(lane_reads()).toHaveLength(0);
 
       drop_saved_messages();
       clear_ratchet_verification_status();

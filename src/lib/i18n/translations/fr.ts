@@ -30,14 +30,26 @@ export const fr = {
     safety_number_description:
       "Pour vous assurer que seul {{name}} peut lire vos e-mails chiffrés, comparez ces chiffres avec ceux affichés sur l’appareil de {{name}}, en personne ou lors d’un appel.",
     safety_number_changed_description:
-      "La clé de compte de {{name}} a changé. Vos e-mails restent chiffrés. Pour vous assurer que personne d’autre ne détient les clés de {{name}}, comparez à nouveau les numéros de sécurité.",
+      "Les clés de chiffrement de {{name}} ont changé. Vos e-mails restent chiffrés. Pour vous assurer que personne d’autre ne détient les clés de {{name}}, comparez à nouveau les numéros de sécurité.",
     safety_number_unavailable:
       "Le numéro de sécurité n’est pas disponible pour le moment. Réessayez plus tard.",
     safety_number_copy: "Copier le numéro",
     safety_number_mark_verified: "Marquer comme vérifié",
     safety_number_clear: "Retirer la vérification",
+    safety_number_record_unreadable:
+      "La vérification enregistrée pour ce contact ne peut pas être lue sur cet appareil. Supprimez-la, puis comparez à nouveau le numéro de sécurité.",
     safety_number_save_failed:
       "La vérification n’a pas été enregistrée. Réessayez.",
+    safety_number_check_again: "Vérifier à nouveau",
+    safety_number_unchecked_description:
+      "Aster ne peut pas confirmer la clé de chiffrement de {{name}} à partir de votre vérification précédente. Pour que {{name}} reste vérifié, comparez à nouveau les numéros de sécurité.",
+    safety_number_unchecked_send_title:
+      "Comparer d’abord les numéros de sécurité ?",
+    safety_number_unchecked_send_description:
+      "Aster ne peut pas confirmer la clé de chiffrement de {{name}} à partir de votre vérification précédente. Si vous envoyez ce message sans comparer, {{name}} reste non vérifié et Aster vous redemandera la prochaine fois.",
+    safety_number_send_once: "Envoyer ce message",
+    safety_number_unbound_remove:
+      "Aster ne peut pas associer la clé de chiffrement actuelle de {{name}} à son compte, vous ne pouvez donc pas la vérifier. Pour ne plus être invité à comparer, supprimez la vérification.",
     safety_number_unbound:
       "Vous ne pouvez pas encore vérifier ce numéro de sécurité, car les clés de chiffrement de ce contact ne correspondent pas à son compte. Envoyez-lui un message, puis réessayez.",
     couldnt_load: "Échec du chargement.",
@@ -910,6 +922,8 @@ export const fr = {
     email_sent: "E-mail envoyé.",
     undo_send_already_sent: "Impossible d’annuler. Déjà envoyé.",
     undo_send_failed: "Impossible d’annuler. Réessayez.",
+    draft_saved_as_copy:
+      "Ce brouillon a été modifié ailleurs. Votre texte a donc été enregistré dans un nouveau brouillon.",
     draft_held_for_account:
       "Ce brouillon appartient à un autre compte. Revenez à ce compte pour l’enregistrer.",
     undo_send_other_account:
@@ -939,6 +953,11 @@ export const fr = {
       "Ce message a déjà été envoyé et ne peut pas être rappelé.",
     email_sent_successfully: "E-mail envoyé avec succès",
     scheduled_email_cancelled: "E-mail programmé annulé",
+    scheduled_cancel_draft_failed:
+      "Impossible d’enregistrer un brouillon. Cet e-mail reste programmé. Réessayez.",
+    scheduled_discard_warning:
+      "Impossible d’enregistrer un brouillon de cet e-mail. Si vous l’annulez sans l’enregistrer, vous ne pourrez pas récupérer son texte.",
+    scheduled_cancel_without_saving: "Annuler sans enregistrer",
     scheduled_cancel_failed:
       "Cet e-mail programmé n'a pas été annulé. Réessayez.",
     scheduled_cancel_partial:
@@ -1174,6 +1193,11 @@ export const fr = {
     draft_files_options_send_title:
       "Envoyer sans ces options et ces fichiers ?",
     draft_files_send_confirm: "Envoyer sans ces éléments",
+    draft_origin_notice: "Aster Mail ne peut pas confirmer que vous avez écrit ce brouillon. Avant de l'envoyer, vérifiez les destinataires, le message et les fichiers.",
+    draft_origin_send_title: "Envoyer ce brouillon ?",
+    draft_origin_send_message: "Aster Mail ne peut pas confirmer que vous avez écrit ce brouillon. Envoyez-le uniquement si vous reconnaissez le message et toutes les adresses indiquées ici.",
+    draft_origin_send_confirm: "Envoyer le brouillon",
+    draft_origin_label: "Non confirmé",
     scheduled_no_expiry:
       "Les messages programmés ne prennent pas encore en charge l’expiration. Envoyez-le maintenant ou retirez l’expiration pour le programmer.",
     scheduled_too_far_ahead:
@@ -1396,6 +1420,8 @@ export const fr = {
       "Une modification que vous avez faite hors ligne n’a pas pu être enregistrée.",
     storage_key_saved_chats_pending:
       "Certaines données de discussion enregistrées n'ont pas pu être transférées vers votre nouvelle clé. Aster Mail accepte donc toujours votre ancienne clé. Aster Mail continue d'essayer.",
+    storage_key_saved_items_pending:
+      "Certains éléments enregistrés n'ont pas encore pu être mis à jour, une ancienne clé reste donc utilisée. Une nouvelle tentative a lieu chaque jour.",
     storage_key_update_pending:
       "Aster Mail n'a pas pu terminer la mise à jour de la clé qui protège vos données enregistrées. Vos modifications sont toujours enregistrées, et Aster Mail continue d'essayer en arrière-plan.",
     offline_send_failed:
@@ -1663,6 +1689,7 @@ export const fr = {
       "Vos modifications n'ont pas été enregistrées. Vérifiez votre connexion et réessayez. La version précédente est toujours là.",
     block: "Bloquer",
     state_province: "État / Province",
+    message_end_to_end_encrypted: "Ce message est chiffré de bout en bout.",
     files_end_to_end_encrypted: "Ces fichiers sont chiffrés de bout en bout.",
     duplicate_send_blocked:
       "Ce message vient de partir. Vérifiez votre dossier Envoyés avant de le renvoyer.",
@@ -8019,7 +8046,11 @@ export const fr = {
     storage_capacity_title: "Capacité",
     storage_included_with_plan: "Inclus dans votre offre",
     storage_from_addons: "Depuis les modules",
-    storage_family_allocation: "Allocation familiale",
+    storage_family_allocation: "Votre part familiale",
+    storage_member_allocation_title: "Répartition du stockage familial",
+    storage_manage_family: "Gérer la famille",
+    storage_unassigned: "{{size}} non attribués",
+    storage_family_plan_shared: "Votre forfait comprend {{size}}, partagés avec votre famille.",
     storage_total_capacity: "Capacité totale",
     storage_available: "Disponible",
     storage_folders_title: "Largest folders",
@@ -11345,9 +11376,6 @@ export const fr = {
       "La clé de chiffrement enregistrée de cet expéditeur est illisible sur cet appareil, ce message ne peut donc pas être vérifié. Pour vérifier de nouveau ses messages, confirmez la clé avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
     repeated_delivery:
       "Ce message est arrivé plus d'une fois. Si vous n'attendiez pas de seconde copie, confirmez-le avec l'expéditeur par un autre moyen.",
-    sender_identity_first_contact_title: "Premier contact",
-    sender_identity_first_contact:
-      "Vous n'avez pas encore comparé les numéros de sécurité avec cet expéditeur. Pour confirmer qui a envoyé ce message, comparez les numéros de sécurité avec cette personne.",
     sender_identity_unverified:
       "Impossible de vérifier que ce message provient de cet expéditeur. Si vous ne l'attendiez pas, confirmez-le auprès de cette personne par un autre moyen.",
     sender_identity_mismatch:
@@ -13618,6 +13646,10 @@ export const fr = {
       "Votre compte n'a pas de clés de chiffrement publiées. La copie de ce message dans Envoyés risque donc de ne pas s'ouvrir sur vos autres appareils.",
     recipient_lane_key_refused:
       "La clé de chiffrement publiée d'un destinataire n'a pas passé la vérification, le message n'a donc pas été envoyé. Le renvoyer ne fonctionnera pas tant qu'il n'aura pas ouvert Aster pour publier de nouvelles clés. Votre brouillon est enregistré.",
+    recipient_key_unchecked:
+      "Le numéro de sécurité d’un destinataire doit être comparé à nouveau. Le message n’a donc pas été envoyé. Ouvrez sa fiche, sélectionnez le numéro de sécurité, puis comparez les numéros. Votre brouillon est enregistré.",
+    recipient_verification_unreadable:
+      "La vérification enregistrée du numéro de sécurité d'un destinataire ne peut pas être lue sur cet appareil. Le message n'a donc pas été envoyé. Ouvrez sa fiche, sélectionnez le numéro de sécurité, puis supprimez la vérification. Votre brouillon est enregistré.",
     recipient_key_unreadable:
       "La clé de chiffrement enregistrée d'un destinataire est illisible sur cet appareil, le message n'a donc pas été envoyé. Pour l'envoyer, confirmez la clé avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
     conversation_state_unconfirmed:
@@ -14556,6 +14588,7 @@ export const fr = {
       "Merci. Vos retours nous aident à améliorer Aster Mail, et nous lisons chaque réponse.",
   },
   calendar: {
+    change_not_saved: "Cette modification n’a pas été enregistrée.",
     panel_open_calendar: "Ouvrir Calendrier",
     panel_load_failed: "Impossible de charger votre agenda.",
     panel_try_again: "Réessayer",
@@ -15478,6 +15511,8 @@ export const fr = {
       "Mise à jour automatique, mises à jour automatiques, mettre à jour automatiquement",
     updates_release_notes:
       "Notes de version, journal des modifications, nouveautés",
+    storage_member_allocation_title:
+      "stockage familial, attribuer du stockage, stockage par membre",
     family_invite_member:
       "Inviter un membre, inviter un membre de la famille, ajouter un membre",
     fam_org_tab_members:

@@ -641,7 +641,10 @@ export async function store_vault_in_memory(
   );
   const vault = stripped.vault;
 
-  retain_untrusted_raws(stripped.removed);
+  retain_untrusted_raws([
+    ...stripped.removed,
+    ...(vault.unswept_server_known_keks ?? []),
+  ]);
   vault_owner_id = next_owner_id;
   note_vault_owner(next_owner_id);
   note_vault_floor_owner(next_owner_id);

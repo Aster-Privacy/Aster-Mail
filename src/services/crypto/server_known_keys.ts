@@ -42,6 +42,7 @@ const PUBLIC_MAIL_KEKS: ReadonlySet<string> = new Set(
 );
 
 export const MAX_SERVER_KNOWN_KEK_IDS = 64;
+export const MAX_UNSWEPT_SERVER_KNOWN_KEKS = 32;
 
 export function is_public_mail_kek(encoded: string): boolean {
   if (PUBLIC_MAIL_KEKS.has(encoded)) return true;
@@ -55,7 +56,11 @@ export function is_public_mail_kek(encoded: string): boolean {
 
 type ServerKnownVault = Pick<
   EncryptedVault,
-  "legacy_keks" | "storage_rekey" | "server_known_kek_ids"
+  | "legacy_keks"
+  | "storage_rekey"
+  | "server_known_kek_ids"
+  | "server_known_swept_ids"
+  | "unswept_server_known_keks"
 >;
 
 export interface ServerKnownStrip<T extends ServerKnownVault> {
@@ -177,6 +182,46 @@ export function merge_server_known_ids(
   return merged.slice(Math.max(0, merged.length - MAX_SERVER_KNOWN_KEK_IDS));
 }
 
+export function merge_unswept_server_known_keks(
+  lists: readonly (readonly string[] | undefined)[],
+  swept_ids: readonly string[] | undefined,
+): string[] {
+  const swept = new Set(swept_ids ?? []);
+  const merged: string[] = [];
+
+  for (const list of lists) {
+    for (const encoded of list ?? []) {
+      const id = encoded_kek_id(encoded);
+
+      if (id === null || swept.has(id) || merged.includes(encoded)) continue;
+      merged.push(encoded);
+    }
+  }
+
+  return merged.slice(
+    Math.max(0, merged.length - MAX_UNSWEPT_SERVER_KNOWN_KEKS),
+  );
+}
+
+function with_unswept_keks<T extends ServerKnownVault>(
+  vault: T,
+  removed: readonly string[],
+): T {
+  const unswept = merge_unswept_server_known_keks(
+    [vault.unswept_server_known_keks, removed],
+    vault.server_known_swept_ids,
+  );
+  const next: T = { ...vault };
+
+  if (unswept.length > 0) {
+    next.unswept_server_known_keks = unswept;
+  } else {
+    delete next.unswept_server_known_keks;
+  }
+
+  return next;
+}
+
 export function strip_server_known_keks<T extends ServerKnownVault>(
   vault: T,
 ): ServerKnownStrip<T> {
@@ -184,7 +229,9 @@ export function strip_server_known_keks<T extends ServerKnownVault>(
   const removed: string[] = [];
   const removed_ids: string[] = [];
 
-  if (ids.size === 0) return { vault, removed, removed_ids };
+  if (ids.size === 0) {
+    return { vault: with_unswept_keks(vault, []), removed, removed_ids };
+  }
 
   const keep = (encoded: string): boolean => {
     const id = encoded_kek_id(encoded);
@@ -199,16 +246,21 @@ export function strip_server_known_keks<T extends ServerKnownVault>(
   const legacy_keks = vault.legacy_keks?.filter((entry) => keep(entry.k));
   const prior_keys = vault.storage_rekey?.prior_keys?.filter(keep);
 
-  if (removed.length === 0) return { vault, removed, removed_ids };
+  if (removed.length === 0) {
+    return { vault: with_unswept_keks(vault, []), removed, removed_ids };
+  }
 
   return {
-    vault: {
-      ...vault,
-      legacy_keks,
-      storage_rekey: vault.storage_rekey
-        ? { ...vault.storage_rekey, prior_keys }
-        : vault.storage_rekey,
-    },
+    vault: with_unswept_keks(
+      {
+        ...vault,
+        legacy_keks,
+        storage_rekey: vault.storage_rekey
+          ? { ...vault.storage_rekey, prior_keys }
+          : vault.storage_rekey,
+      },
+      removed,
+    ),
     removed,
     removed_ids,
   };

@@ -221,13 +221,15 @@ vi.mock(
       read_cached_opening: vi.fn(async () => null),
       mark_cached_downgraded: vi.fn(async () => {}),
       mark_cached_unproven: vi.fn(async () => {}),
+      forget_deleted_plaintext: async () => {},
     };
 
     return Object.fromEntries(
       Object.entries(fake).map(([name, fake_fn]) => [
         name,
-        (...args: never[]) =>
+        vi.fn((...args: never[]) =>
           h.real_cache ? real[name](...args) : fake_fn(...args),
+        ),
       ]),
     );
   },
@@ -326,9 +328,15 @@ import {
   clear_held_openings,
   open_as_one_item,
 } from "@/services/crypto/session_opening_record";
-import { upload_to_escrow } from "@/services/crypto/message_escrow";
-import { get_authenticated_ratchet_plaintext } from "@/services/crypto/ratchet_plaintext_cache";
-import { api_client } from "@/services/api/client";
+import {
+  fetch_verified_from_escrow,
+  upload_to_escrow,
+} from "@/services/crypto/message_escrow";
+import {
+  forget_deleted_plaintext,
+  get_authenticated_ratchet_plaintext,
+  set_cached_ratchet_plaintext,
+} from "@/services/crypto/ratchet_plaintext_cache";
 import {
   delivered,
   MAX_PARTNER_ENTRIES,
@@ -343,6 +351,7 @@ import {
   is_unauthenticated_plaintext,
   is_unconfirmed_sender_plaintext,
   mark_unauthenticated_plaintext,
+  mark_unconfirmed_sender_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
 import { set_trust_own_addresses } from "@/lib/sender_trust_store";
 import { encode_ratchet_header_ad } from "@/services/crypto/handshake_encoding";
@@ -523,6 +532,16 @@ async function forge_lane(
     target.kc = kc;
     target.recovery = recovery;
   };
+}
+
+function evict_unauthenticated_marks(): void {
+  for (let index = 0; index < 600; index++) {
+    mark_unauthenticated_plaintext(`other ${index}`, `other-${index}`);
+  }
+}
+
+function sender_identity_of(envelope_json: string): string {
+  return parse_ratchet_envelope(envelope_json)!.sender_identity_key;
 }
 
 function cached_deliveries(): (string | undefined)[] {
@@ -786,6 +805,58 @@ describe("repeated deliveries of one message", () => {
       },
     );
   }
+
+  it.each([
+    ["the same item", "item-2", false],
+    ["a new item", "item-3", false],
+    ["the same item while its mark is evicted", "item-2", true],
+    ["a new item while its mark is evicted", "item-3", true],
+  ])(
+    "keeps deleted recovery text unverified when the envelope returns as %s",
+    async (_name, message_id, evicts) => {
+      const { envelopes, receiver_vault, sender_vault } = await mailbox([
+        "first note",
+        "pay the invoice",
+      ]);
+      const forged = await forge_lane(
+        envelopes[1],
+        receiver_vault,
+        sender_vault,
+        "pay the invoice",
+      );
+      const unproven_only: Reshape = (envelope) => {
+        forged(envelope);
+        without_ephemeral(envelope);
+      };
+
+      h.real_cache = true;
+      await view(envelopes[1], receiver_vault, "item-2", unproven_only);
+      expect(clean(["item-2"])).toEqual([]);
+
+      await forget_deleted_plaintext(["item-2"]);
+      clear_ratchet_verification_status();
+      shown.clear();
+
+      if (evicts) {
+        onTestFinished(() => {
+          vi.mocked(fetch_verified_from_escrow).mockImplementation(
+            async () => h.escrow_verified,
+          );
+        });
+        vi.mocked(fetch_verified_from_escrow).mockImplementation(async () => {
+          evict_unauthenticated_marks();
+
+          return null;
+        });
+      }
+
+      await view(envelopes[1], receiver_vault, message_id, unproven_only);
+
+      expect(shown.get(message_id)).toBe("pay the invoice");
+      expect(clean([message_id])).toEqual([]);
+      expect(await saved_as_normal(envelopes[1], message_id)).toBeNull();
+    },
+  );
 
   it.each([
     ["the logged item", "item-1", false],
@@ -1367,6 +1438,112 @@ describe("repeated deliveries of one message", () => {
 
     expect(clean(["item-1"])).toEqual(["item-1"]);
     expect(clean(["item-2"])).toEqual([]);
+  });
+
+  it("keeps recovery text unverified when its mark is evicted during the escrow lookup", async () => {
+    const { envelopes, receiver_vault, sender_vault } = await mailbox([
+      "first note",
+      "pay the invoice",
+    ]);
+    const forged = await forge_lane(
+      envelopes[1],
+      receiver_vault,
+      sender_vault,
+      "pay the invoice",
+    );
+    const unproven_only: Reshape = (envelope) => {
+      forged(envelope);
+      without_ephemeral(envelope);
+    };
+
+    h.cache_on = true;
+    vi.mocked(fetch_verified_from_escrow).mockRejectedValueOnce(
+      Object.assign(new Error("offline"), { name: "EscrowUnavailableError" }),
+    );
+    await view(envelopes[1], receiver_vault, "item-1", unproven_only);
+    vi.mocked(fetch_verified_from_escrow).mockClear();
+    vi.mocked(set_cached_ratchet_plaintext).mockClear();
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+
+    vi.mocked(fetch_verified_from_escrow).mockImplementationOnce(async () => {
+      await held;
+
+      return null;
+    });
+
+    const opening = view(envelopes[1], receiver_vault, "item-2", unproven_only);
+
+    await vi.waitFor(() =>
+      expect(fetch_verified_from_escrow).toHaveBeenCalled(),
+    );
+    evict_unauthenticated_marks();
+    release();
+    await opening;
+
+    expect(clean(["item-2"])).toEqual([]);
+    expect(
+      vi.mocked(set_cached_ratchet_plaintext).mock.calls.map((call) => call[2]),
+    ).toEqual([true]);
+
+    clear_ratchet_verification_status();
+    await view(envelopes[1], receiver_vault, "item-2", unproven_only);
+
+    expect(clean(["item-2"])).toEqual([]);
+  });
+
+  it("keeps kept recovery text unverified when its mark is evicted before it is settled", async () => {
+    const { envelopes, receiver_vault, sender_vault } = await mailbox([
+      "first note",
+      "pay the invoice",
+    ]);
+    const forged = await forge_lane(
+      envelopes[1],
+      receiver_vault,
+      sender_vault,
+      "pay the invoice",
+    );
+    const unproven_only: Reshape = (envelope) => {
+      forged(envelope);
+      without_ephemeral(envelope);
+    };
+    const unavailable = Object.assign(new Error("offline"), {
+      name: "EscrowUnavailableError",
+    });
+
+    h.cache_on = true;
+    vi.mocked(fetch_verified_from_escrow).mockRejectedValueOnce(unavailable);
+    await view(envelopes[1], receiver_vault, "item-2", unproven_only);
+
+    const [key, entry] = [...h.cache.entries()].find(
+      ([, kept]) => kept.unauthenticated,
+    )!;
+
+    h.cache.set(key, { ...entry, sender_key: entry.sender_key ?? "kept-key" });
+    h.sender_key_override = sender_identity_of(envelopes[1]);
+    mark_unconfirmed_sender_plaintext(entry.plaintext, key);
+    vi.mocked(set_cached_ratchet_plaintext).mockClear();
+    onTestFinished(() => {
+      vi.mocked(fetch_verified_from_escrow).mockImplementation(
+        async () => h.escrow_verified,
+      );
+    });
+    vi.mocked(fetch_verified_from_escrow).mockImplementation(async () => {
+      evict_unauthenticated_marks();
+
+      return null;
+    });
+
+    await view(envelopes[1], {} as EncryptedVault, "item-2", unproven_only);
+
+    expect(clean(["item-2"])).toEqual([]);
+    expect(
+      vi
+        .mocked(set_cached_ratchet_plaintext)
+        .mock.calls.filter((call) => call[2] === false),
+    ).toEqual([]);
   });
 
   const without_ephemeral: Reshape = (envelope) => {
@@ -2969,14 +3146,9 @@ describe("a message opened while its opening record is unavailable", () => {
       const upload = vi.mocked(upload_to_escrow);
       const uploads = () =>
         upload.mock.calls.filter(([, text]) => text === "second note");
-      const item_requests = () =>
-        vi
-          .mocked(api_client.get)
-          .mock.calls.filter(([url]) => url.endsWith("/messages/item-1"));
       const { read } = await confirmed_sender();
 
       upload.mockClear();
-      vi.mocked(api_client.get).mockClear();
       upload.mockResolvedValue(true);
       onTestFinished(() => {
         upload.mockReset();
@@ -2995,7 +3167,6 @@ describe("a message opened while its opening record is unavailable", () => {
       expect(uploads()[1][0]).toBe(uploads()[0][0]);
       expect(uploads()[1][3]).toBe(false);
       expect(uploads()[1][4]).toBe(false);
-      await vi.waitFor(() => expect(item_requests()).toHaveLength(1), 10_000);
 
       restart();
 
@@ -3044,3 +3215,88 @@ describe("a message opened while its opening record is unavailable", () => {
     },
   );
 });
+
+vi.mock("@/services/api/mail", async (import_original) => ({
+  ...(await import_original<Record<string, unknown>>()),
+  get_mail_item: vi.fn(async () => ({
+    data: {
+      encrypted_envelope: JSON.stringify(saved_item.envelope),
+      envelope_nonce: "",
+    },
+  })),
+  rewrap_mail_item_envelope: vi.fn(
+    async (_id: string, data: { encrypted_envelope: string }) => {
+      saved_item.envelope = JSON.parse(data.encrypted_envelope);
+
+      return {};
+    },
+  ),
+}));
+
+vi.mock("@/services/crypto/mail_legacy_migration", async (import_original) => ({
+  ...(await import_original<Record<string, unknown>>()),
+  open_resealed_text: vi.fn(async (sealed: { encrypted: string }) => {
+    return sealed.encrypted;
+  }),
+  reseal_stored_envelope: vi.fn(async (data: unknown) => ({
+    encrypted: JSON.stringify(data),
+    nonce: "",
+  })),
+  safe_sha256_hex: vi.fn(async () => "hash"),
+}));
+
+describe("the saved message after it was read", () => {
+  beforeEach(() => {
+    h.store.clear();
+    h.cache.clear();
+    h.cache_on = false;
+    h.real_cache = false;
+    h.history = null;
+    h.sender_key_override = null;
+    h.sender_key_fails = false;
+    h.queued = [];
+    h.queued_seen = new Set();
+    h.escrow = null;
+    h.escrow_verified = null;
+    h.opening_record_fails = false;
+    h.opening_writes_fail = false;
+    h.sender_lookup_fails = false;
+    h.delivery_log_fails = false;
+  });
+
+  it("opens again without the session, the cache or a readable saved copy", async () => {
+    const { envelopes, receiver_vault } = await mailbox(["hello"]);
+
+    saved_item.envelope = { body: envelopes[0] };
+    vi.mocked(upload_to_escrow).mockResolvedValue(true);
+
+    expect(
+      await open(saved_item.envelope.body, receiver_vault, "kept-item"),
+    ).toBe("hello");
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(upload_to_escrow).toHaveBeenCalled();
+
+    h.store.clear();
+    h.cache.clear();
+    h.escrow = null;
+    localStorage.clear();
+    clear_prekey_consumed_memory();
+    clear_ratchet_verification_status();
+    reset_contact_entry_state();
+
+    const replaced = (await generate_ratchet_keys())!;
+    const later_vault = {
+      ...receiver_vault,
+      ratchet_signed_prekey: replaced.signed_prekey_jwk,
+      ratchet_signed_prekey_public: replaced.signed_prekey_public,
+    };
+
+    expect(await open(saved_item.envelope.body, later_vault, "kept-item")).toBe(
+      "hello",
+    );
+  });
+});
+
+const saved_item = vi.hoisted(() => ({
+  envelope: { body: "" },
+}));

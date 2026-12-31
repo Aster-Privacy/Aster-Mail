@@ -30,12 +30,23 @@ export const ar = {
     safety_number_description:
       "للتأكد من أن {{name}} وحده يمكنه قراءة بريدك المشفّر، قارن هذه الأرقام بالأرقام الظاهرة على جهاز {{name}}، وجهًا لوجه أو خلال مكالمة.",
     safety_number_changed_description:
-      "تغيّر مفتاح حساب {{name}}. لا يزال بريدك مشفّرًا. للتأكد من أن لا أحد غيره يملك مفاتيح {{name}}، قارن أرقام الأمان مرة أخرى.",
+      "تغيّرت مفاتيح تشفير {{name}}. لا يزال بريدك مشفّرًا. للتأكد من أن لا أحد غيره يملك مفاتيح {{name}}، قارن أرقام الأمان مرة أخرى.",
     safety_number_unavailable: "رقم الأمان غير متاح الآن. حاول مرة أخرى لاحقًا.",
     safety_number_copy: "نسخ الرقم",
     safety_number_mark_verified: "وضع علامة تم التحقق",
     safety_number_clear: "إزالة التحقق",
+    safety_number_record_unreadable:
+      "تعذرت قراءة التحقق المحفوظ لجهة الاتصال هذه على هذا الجهاز. أزله ثم قارن رقم الأمان مرة أخرى.",
     safety_number_save_failed: "لم يتم حفظ التحقق. حاول مرة أخرى.",
+    safety_number_check_again: "تحقّق مرة أخرى",
+    safety_number_unchecked_description:
+      "لا يستطيع Aster تأكيد مفتاح تشفير {{name}} من تحققك السابق. لإبقاء {{name}} بحالة «تم التحقق»، قارن أرقام الأمان مرة أخرى.",
+    safety_number_unchecked_send_title: "هل تريد مقارنة أرقام الأمان أولاً؟",
+    safety_number_unchecked_send_description:
+      "لا يستطيع Aster تأكيد مفتاح تشفير {{name}} من تحققك السابق. إذا أرسلت هذه الرسالة دون مقارنة، فسيبقى {{name}} غير متحقق منه وسيسألك Aster مجددًا في المرة القادمة.",
+    safety_number_send_once: "إرسال هذه الرسالة",
+    safety_number_unbound_remove:
+      "يتعذّر على Aster مطابقة مفتاح التشفير الحالي لـ {{name}} مع الحساب، لذا لا يمكنك التحقق منه. لإيقاف مطالبتك بالمقارنة، أزل التحقق.",
     safety_number_unbound:
       "لا يمكنك التحقق من رقم الأمان هذا بعد لأن مفاتيح التشفير لدى جهة الاتصال هذه لا تطابق حسابها. أرسل إليها رسالة، ثم حاول مرة أخرى.",
     couldnt_load: "تعذّر التحميل.",
@@ -871,6 +882,8 @@ export const ar = {
     email_sent: "تم إرسال البريد.",
     undo_send_already_sent: "تعذّر التراجع. تم الإرسال بالفعل.",
     undo_send_failed: "تعذّر التراجع. حاول مرة أخرى.",
+    draft_saved_as_copy:
+      "تغيّرت هذه المسودة في مكان آخر، لذا حُفظ نصك في مسودة جديدة.",
     draft_held_for_account:
       "تنتمي هذه المسودة إلى حساب آخر. عُد إلى ذلك الحساب لحفظها.",
     undo_send_other_account:
@@ -899,6 +912,11 @@ export const ar = {
     undo_send_too_late: "تم إرسال هذه الرسالة بالفعل ولا يمكن استرجاعها.",
     email_sent_successfully: "تم إرسال البريد بنجاح",
     scheduled_email_cancelled: "تم إلغاء البريد المجدول",
+    scheduled_cancel_draft_failed:
+      "تعذّر حفظ مسودة، لذا لا تزال هذه الرسالة مجدولة. حاول مرة أخرى.",
+    scheduled_discard_warning:
+      "تعذّر حفظ مسودة لهذه الرسالة. إذا ألغيتها دون حفظ، فلن تتمكن من استعادة نصها.",
+    scheduled_cancel_without_saving: "إلغاء دون حفظ",
     scheduled_cancel_failed:
       "لم يتم إلغاء هذه الرسالة المجدولة. حاول مرة أخرى.",
     scheduled_cancel_partial:
@@ -1114,6 +1132,11 @@ export const ar = {
     draft_files_options_send_title:
       "هل تريد الإرسال بدون هذه الخيارات والملفات؟",
     draft_files_send_confirm: "إرسال بدونها",
+    draft_origin_notice: "لا يستطيع Aster Mail تأكيد أنك كتبت هذه المسودة. قبل إرسالها، تحقّق من المستلمين والرسالة وأي ملفات.",
+    draft_origin_send_title: "هل تريد إرسال هذه المسودة؟",
+    draft_origin_send_message: "لا يستطيع Aster Mail تأكيد أنك كتبت هذه المسودة. لا ترسلها إلا إذا تعرّفت على الرسالة وعلى كل عنوان مدرج هنا.",
+    draft_origin_send_confirm: "إرسال المسودة",
+    draft_origin_label: "غير مؤكدة",
     scheduled_no_expiry:
       "لا تدعم الرسائل المجدولة انتهاء الصلاحية بعد. أرسل الآن أو أزل انتهاء الصلاحية لجدولة الرسالة.",
     scheduled_too_far_ahead:
@@ -1320,6 +1343,8 @@ export const ar = {
     offline_change_failed: "تعذّر حفظ تغيير أجريته أثناء عدم الاتصال.",
     storage_key_saved_chats_pending:
       "تعذر نقل بعض بيانات المحادثات المحفوظة إلى مفتاحك الجديد، لذلك لا يزال Aster Mail يقبل مفتاحك القديم. يواصل Aster Mail المحاولة.",
+    storage_key_saved_items_pending:
+      "تعذّر تحديث بعض العناصر المحفوظة بعد، لذلك يظل مفتاح أقدم مستخدمًا. ستتم إعادة المحاولة يوميًا.",
     storage_key_update_pending:
       "تعذّر على Aster Mail إكمال تحديث المفتاح الذي يحمي بياناتك المحفوظة. لا تزال تغييراتك تُحفظ، ويواصل Aster Mail المحاولة في الخلفية.",
     offline_send_failed: "تعذّر إرسال رسالة كتبتها أثناء عدم الاتصال.",
@@ -1579,6 +1604,7 @@ export const ar = {
       "لم تُحفظ تغييراتك. تحقق من اتصالك وحاول مرة أخرى. لا تزال النسخة السابقة موجودة.",
     block: "حظر",
     state_province: "الولاية / المقاطعة",
+    message_end_to_end_encrypted: "هذه الرسالة مشفرة من طرف إلى طرف.",
     files_end_to_end_encrypted: "هذه الملفات مشفرة من طرف إلى طرف.",
     files_protected_in_transit: "هذه الملفات كانت محمية ومشفرة أثناء النقل.",
     file_unverified_desc:
@@ -7909,7 +7935,11 @@ export const ar = {
     storage_capacity_title: "السعة",
     storage_included_with_plan: "المضمّنة في خطتك",
     storage_from_addons: "من الإضافات",
-    storage_family_allocation: "حصة العائلة",
+    storage_family_allocation: "حصتك من تخزين العائلة",
+    storage_member_allocation_title: "توزيع تخزين العائلة",
+    storage_manage_family: "إدارة العائلة",
+    storage_unassigned: "{{size}} غير مخصصة",
+    storage_family_plan_shared: "تتضمن خطتك {{size}} تتشاركها مع أفراد عائلتك.",
     storage_total_capacity: "السعة الإجمالية",
     storage_available: "المتاحة",
     storage_folders_title: "Largest folders",
@@ -10870,9 +10900,6 @@ export const ar = {
       "تعذرت قراءة مفتاح التشفير المحفوظ لهذا المرسل على هذا الجهاز، لذلك لا يمكن التحقق من هذه الرسالة. للتحقق من رسائله مجددًا، أكّد المفتاح معه بطريقة أخرى، ثم اختر الوثوق بالمفتاح الجديد.",
     repeated_delivery:
       "وصلت هذه الرسالة أكثر من مرة. إذا لم تكن تتوقع نسخة ثانية، فتأكد منها مع المرسل بطريقة أخرى.",
-    sender_identity_first_contact_title: "أول تواصل",
-    sender_identity_first_contact:
-      "لم تقارن أرقام الأمان مع هذا المرسل بعد. للتأكد من هوية من أرسل هذه الرسالة، قارن أرقام الأمان معه.",
     sender_identity_unverified:
       "لا يمكن التحقق من أن هذه الرسالة واردة من هذا المرسل. إذا لم تكن تتوقعها، فتأكد منها مع الشخص بطريقة أخرى.",
     sender_identity_mismatch:
@@ -13050,6 +13077,10 @@ export const ar = {
       "لا توجد مفاتيح تشفير منشورة لحسابك، لذلك قد لا تفتح نسخة هذه الرسالة في المرسلة على أجهزتك الأخرى.",
     recipient_lane_key_refused:
       "لم يجتز مفتاح التشفير المنشور لأحد المستلمين التحقق، لذلك لم تُرسل الرسالة. لن تنجح إعادة الإرسال حتى يفتح Aster وينشر مفاتيح جديدة. تم حفظ المسودة.",
+    recipient_key_unchecked:
+      "يجب مقارنة رقم أمان أحد المستلمين مرة أخرى، لذا لم تُرسل الرسالة. افتح جهة الاتصال، واختر رقم الأمان، ثم قارن الأرقام. تم حفظ مسودتك.",
+    recipient_verification_unreadable:
+      "تعذرت قراءة التحقق المحفوظ من رقم الأمان لأحد المستلمين على هذا الجهاز، لذا لم تُرسل الرسالة. افتح جهة الاتصال واختر رقم الأمان ثم أزل التحقق. تم حفظ مسودتك.",
     recipient_key_unreadable:
       "تعذرت قراءة مفتاح التشفير المحفوظ لأحد المستلمين على هذا الجهاز، لذلك لم تُرسل الرسالة. لإرسالها، أكّد المفتاح مع هذا الشخص بطريقة أخرى، ثم اختر الوثوق بالمفتاح الجديد.",
     conversation_state_unconfirmed:
@@ -13926,6 +13957,7 @@ export const ar = {
       "شكرًا لك. تساعد ملاحظاتك في تحسين Aster Mail، ونحن نقرأ كل إجابة.",
   },
   calendar: {
+    change_not_saved: "لم يُحفظ هذا التغيير.",
     panel_open_calendar: "فتح التقويم",
     panel_load_failed: "تعذّر تحميل التقويم.",
     panel_try_again: "حاول مرة أخرى",
@@ -14785,6 +14817,8 @@ export const ar = {
     settings_search_auto_update:
       "التحديث التلقائي, تحديثات تلقائية, تحديث تلقائيا",
     updates_release_notes: "ملاحظات الإصدار, سجل التغييرات, ما الجديد",
+    storage_member_allocation_title:
+      "تخصيص تخزين العائلة, مساحة الأعضاء, مشاركة التخزين",
     family_invite_member: "دعوة عضو, دعوة فرد من العائلة, إضافة عضو",
     fam_org_tab_members: "الأعضاء, أفراد العائلة, إدارة أفراد العائلة",
     fam_kids_tab: "الأطفال, حسابات الأطفال, حساب طفل",

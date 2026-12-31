@@ -18,7 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { EncryptedVault, RatchetKeySet } from "./key_manager_core";
+import type {
+  EncryptedVault,
+  LegacyDerivedKek,
+  RatchetKeySet,
+} from "./key_manager_core";
 import type { DeviceSnapshotRecord } from "./device_recovery_store";
 
 import { get_account_key_capabilities } from "../api/account_key";
@@ -45,6 +49,7 @@ import { merge_identity_keys_with } from "./identity_key_materials";
 import { decrypt_vault } from "./key_manager";
 import { retain_previous_ratchet_keys } from "./key_manager_core";
 import { lock_unlocked_pgp_key } from "./key_manager_pgp_keygen";
+import { merge_set_aside_keks } from "./retired_storage_keks";
 import { unlock_private_key } from "./key_manager_pgp_unlocked_cache";
 import {
   get_passphrase_from_memory,
@@ -52,7 +57,7 @@ import {
   is_vault_owned_by,
 } from "./memory_key_store";
 import {
-  commit_dropped_keys,
+  commit_allows_consume,
   commit_recovered_keys,
   harvest_storage_keys,
   latest_vault_for_commit,
@@ -217,6 +222,8 @@ export interface DeviceSnapshotPayload {
   unlocked_keys: [string, string][];
   storage_keys: string[];
   ratchet_keys: RatchetKeySet[];
+  set_aside_keks?: LegacyDerivedKek[];
+  unswept_keks?: string[];
 }
 
 function snapshot_aad(
@@ -323,6 +330,16 @@ function is_payload(value: unknown): value is DeviceSnapshotPayload {
         typeof pair[1] === "string",
     ) &&
     is_string_array(payload.storage_keys) &&
+    (payload.set_aside_keks === undefined ||
+      (Array.isArray(payload.set_aside_keks) &&
+        payload.set_aside_keks.every(
+          (entry) =>
+            typeof entry === "object" &&
+            entry !== null &&
+            typeof (entry as LegacyDerivedKek).k === "string",
+        ))) &&
+    (payload.unswept_keks === undefined ||
+      is_string_array(payload.unswept_keks)) &&
     Array.isArray(payload.ratchet_keys) &&
     payload.ratchet_keys.every(
       (set) =>
@@ -420,6 +437,8 @@ async function build_payload(
     unlocked_keys,
     storage_keys,
     ratchet_keys: retain_previous_ratchet_keys(vault),
+    set_aside_keks: [...(vault.set_aside_storage_keks ?? [])],
+    unswept_keks: [...(vault.unswept_server_known_keks ?? [])],
   };
 }
 
@@ -609,8 +628,10 @@ async function open_snapshots(
 async function recover_from_snapshots(
   user_id: string,
   archived_hashes: Set<string>,
-): Promise<Set<string>> {
+): Promise<{ absorbed: Set<string>; saved: Set<string> }> {
   const absorbed_hashes = new Set<string>();
+  const saved_hashes = new Set<string>();
+  const outcome = { absorbed: absorbed_hashes, saved: saved_hashes };
   const attempts = read_attempts(user_id);
   const matching = (await list_device_snapshots(user_id)).filter(
     (record) =>
@@ -620,17 +641,17 @@ async function recover_from_snapshots(
 
   const opened = await open_snapshots(matching);
 
-  if (opened.length === 0) return absorbed_hashes;
+  if (opened.length === 0) return outcome;
 
   const opened_ids = opened.map(({ record }) => record.snapshot_id);
 
   return with_vault_write_lock(async () => {
-    if (!is_vault_owned_by(user_id)) return absorbed_hashes;
+    if (!is_vault_owned_by(user_id)) return outcome;
 
     const vault = await latest_vault_for_commit();
     const passphrase = get_raw_passphrase_from_memory();
 
-    if (!vault || !passphrase) return absorbed_hashes;
+    if (!vault || !passphrase) return outcome;
 
     const unlocked = new Map<string, string>();
 
@@ -664,7 +685,7 @@ async function recover_from_snapshots(
       unlocked.clear();
       record_attempts(user_id, opened_ids);
 
-      return absorbed_hashes;
+      return outcome;
     }
 
     unlocked.clear();
@@ -688,34 +709,44 @@ async function recover_from_snapshots(
       identity_keys,
       ratchet_groups: opened.map(({ payload }) => payload.ratchet_keys),
       storage_keys,
+      set_aside_keks: merge_set_aside_keks(
+        ...opened.map(({ payload }) => payload.set_aside_keks),
+      ),
+      unswept_keks: opened.map(({ payload }) => payload.unswept_keks),
     });
 
     if (committed.roundtrip_failed) {
       record_attempts(user_id, opened_ids);
 
-      return absorbed_hashes;
+      return outcome;
     }
-    if (!committed.written) return absorbed_hashes;
-    if (commit_dropped_keys(committed)) {
+    if (!committed.written) return outcome;
+
+    for (const { record } of opened) saved_hashes.add(record.source_hash);
+    if (committed.unreadable) return outcome;
+    if (!commit_allows_consume(committed)) {
       record_attempts(user_id, opened_ids);
 
-      return absorbed_hashes;
+      return outcome;
     }
 
+    const complete = opened.map(
+      ({ payload }, index) =>
+        identity_keys.absorbed[index] && payload.set_aside_keks !== undefined,
+    );
+
     opened.forEach(({ record }, index) => {
-      if (identity_keys.absorbed[index]) {
-        absorbed_hashes.add(record.source_hash);
-      }
+      if (complete[index]) absorbed_hashes.add(record.source_hash);
     });
 
     record_attempts(
       user_id,
       opened
-        .filter((_, index) => !identity_keys.absorbed[index])
+        .filter((_, index) => !complete[index])
         .map(({ record }) => record.snapshot_id),
     );
 
-    return absorbed_hashes;
+    return outcome;
   });
 }
 
@@ -801,17 +832,36 @@ export async function device_recovery_enabled(): Promise<boolean> {
   return capabilities.device_recovery;
 }
 
-export async function run_device_recovery(user_id: string): Promise<number> {
-  if (!(await device_recovery_enabled())) return 0;
+export interface DeviceRecoveryResult {
+  restored: number;
+  consumed: number;
+}
+
+const NOTHING_RECOVERED: DeviceRecoveryResult = { restored: 0, consumed: 0 };
+
+export async function run_device_recovery(
+  user_id: string,
+  on_restored?: () => void,
+): Promise<DeviceRecoveryResult> {
+  if (!(await device_recovery_enabled())) return NOTHING_RECOVERED;
 
   if (!get_raw_passphrase_from_memory() && session_password_needed()) {
-    void with_session_password(() => run_device_recovery(user_id), {
-      interactive: false,
-      defer_key: `device_recovery:${user_id}`,
-    });
+    void with_session_password(
+      () => run_device_recovery(user_id, on_restored),
+      {
+        interactive: false,
+        defer_key: `device_recovery:${user_id}`,
+      },
+    );
   }
 
-  return with_recovery_lock(user_id, 0, () => run_locked(user_id));
+  const result = await with_recovery_lock(user_id, NOTHING_RECOVERED, () =>
+    run_locked(user_id),
+  );
+
+  if (result.restored > 0) on_restored?.();
+
+  return result;
 }
 
 export async function maintain_device_snapshot(user_id: string): Promise<void> {
@@ -827,24 +877,26 @@ export async function maintain_device_snapshot(user_id: string): Promise<void> {
   });
 }
 
-async function run_locked(user_id: string): Promise<number> {
+async function run_locked(user_id: string): Promise<DeviceRecoveryResult> {
   const inactive = await inactive_key_set_hashes();
-  let recovered = 0;
+  let restored = 0;
+  let consumed = 0;
 
   if (inactive && inactive.size > 0) {
-    const absorbed = await recover_from_snapshots(
+    const { absorbed, saved } = await recover_from_snapshots(
       user_id,
       new Set(inactive.values()),
     );
     const used = new Set<string>();
 
     for (const [id, hash] of inactive) {
+      if (saved.has(hash)) restored += 1;
       if (!absorbed.has(hash)) continue;
-      recovered += 1;
 
       const response = await consume_inactive_key_set(id);
 
       if (response.error) continue;
+      consumed += 1;
       inactive.delete(id);
       used.add(hash);
     }
@@ -869,5 +921,5 @@ async function run_locked(user_id: string): Promise<number> {
     await prune_snapshots(user_id, archived);
   }
 
-  return recovered;
+  return { restored, consumed };
 }

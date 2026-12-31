@@ -104,7 +104,6 @@ import {
   create_contact_encrypted,
   decrypt_contacts,
   list_contacts,
-  is_contact_in_trash,
   update_contact_encrypted,
 } from "@/services/api/contacts";
 import { is_contact_trashed } from "@/lib/contact_trash";
@@ -112,6 +111,7 @@ import { contact_index_letter } from "@/lib/contact_index_letter";
 import {
   contact_to_form_data,
   reconcile_entry_fields,
+  saved_contact,
 } from "@/components/common/hooks/contacts_state_helpers";
 
 const RELOAD_INTERVAL_MS = 30000;
@@ -625,13 +625,6 @@ export function QuickContactsPanel({
 
       set_is_saving(true);
       try {
-        if (editor_contact && (await is_contact_in_trash(editor_contact.id))) {
-          close_editor();
-          show_toast(t("common.failed_to_save_contact"), "error");
-          emit_contacts_changed();
-
-          return;
-        }
         const saved_at = new Date().toISOString();
         let saved: DecryptedContact;
 
@@ -647,12 +640,15 @@ export function QuickContactsPanel({
 
             return;
           }
-          saved = {
-            ...editor_contact,
-            ...data,
-            is_favorite: data.is_favorite ?? editor_contact.is_favorite,
-            updated_at: saved_at,
-          };
+          saved = saved_contact(
+            {
+              ...editor_contact,
+              ...data,
+              is_favorite: data.is_favorite ?? editor_contact.is_favorite,
+              updated_at: saved_at,
+            },
+            response,
+          );
         } else {
           const response = await create_contact_encrypted(data);
 

@@ -34,15 +34,20 @@ import {
 } from "./key_manager";
 import {
   dedupe_ratchet_keys,
+  ratchet_key_set_id,
   retain_previous_ratchet_keys,
   type LegacyDerivedKek,
   type RatchetKeySet,
 } from "./key_manager_core";
 import { append_keks_to_list, serialize_kek_for_vault } from "./legacy_keks";
 import { base64_to_array } from "./base64";
+import { merge_set_aside_keks } from "./retired_storage_keks";
 import { zero_uint8_array } from "./secure_memory";
 import { without_retired_keks } from "./retired_identity_keks";
-import { is_public_mail_kek } from "./server_known_keys";
+import {
+  is_public_mail_kek,
+  merge_unswept_server_known_keks,
+} from "./server_known_keys";
 import {
   derive_encryption_key_from_passphrase,
   get_passphrase_from_memory,
@@ -54,6 +59,7 @@ import {
 } from "./memory_key_store";
 import {
   push_vault_to_server,
+  read_server_vault,
   server_vault_matches_stored,
   sync_vault_with_server,
   verify_vault_roundtrip,
@@ -244,6 +250,7 @@ export async function repair_current_vault_pgp_keys(
       },
       ratchet_groups: [],
       storage_keys: await derive_key_file_storage_keys(old_password),
+      set_aside_keks: [],
     });
 
     if (!committed.written) {
@@ -361,6 +368,10 @@ async function restore_archived_key_sets(
       identity_keys,
       ratchet_groups: recovered,
       storage_keys: recovered_keks,
+      set_aside_keks: merge_set_aside_keks(
+        ...old_vaults.map((old) => old.set_aside_storage_keks),
+      ),
+      unswept_keks: old_vaults.map((old) => old.unswept_server_known_keks),
     });
 
     if (!committed.written) {
@@ -371,9 +382,9 @@ async function restore_archived_key_sets(
       };
     }
 
-    const absorbed = commit_dropped_keys(committed)
-      ? []
-      : unlocked.filter((_, i) => identity_keys.absorbed[i]);
+    const absorbed = commit_allows_consume(committed)
+      ? unlocked.filter((_, i) => identity_keys.absorbed[i])
+      : [];
 
     for (const id of absorbed) {
       await consume_inactive_key_set(id);
@@ -515,15 +526,17 @@ async function restore_inactive_key_sets_with_code_now(
       identity_keys,
       ratchet_groups: recovered,
       storage_keys: recovered_keks,
+      set_aside_keks: merge_set_aside_keks(
+        ...old_vaults.map((old) => old.set_aside_storage_keks),
+      ),
+      unswept_keks: old_vaults.map((old) => old.unswept_server_known_keks),
     });
 
     if (!committed.written) return { restored: 0, incomplete: opened.length };
 
-    const absorbed = commit_dropped_keys(committed)
-      ? []
-      : opened.filter(
-          (_, i) => identity_keys.absorbed[i] && !password_bound[i],
-        );
+    const absorbed = commit_allows_consume(committed)
+      ? opened.filter((_, i) => identity_keys.absorbed[i] && !password_bound[i])
+      : [];
 
     for (const id of absorbed) {
       await consume_inactive_key_set(id);
@@ -543,10 +556,14 @@ export interface RecoveredKeyCommit {
   identity_keys: RecoveredIdentityKeys;
   ratchet_groups: RatchetKeySet[][];
   storage_keys: Uint8Array[];
+  set_aside_keks: LegacyDerivedKek[];
+  unswept_keks?: (string[] | undefined)[];
 }
 
 export interface RecoveredKeyCommitResult {
   written: boolean;
+  verified: boolean;
+  unreadable?: boolean;
   dropped_keks: number;
   dropped_ratchet_keys: number;
   roundtrip_failed?: boolean;
@@ -554,6 +571,7 @@ export interface RecoveredKeyCommitResult {
 
 const COMMIT_NOT_WRITTEN: RecoveredKeyCommitResult = {
   written: false,
+  verified: false,
   dropped_keks: 0,
   dropped_ratchet_keys: 0,
 };
@@ -562,6 +580,77 @@ export function commit_dropped_keys(
   committed: RecoveredKeyCommitResult,
 ): boolean {
   return committed.dropped_keks > 0 || committed.dropped_ratchet_keys > 0;
+}
+
+export function commit_allows_consume(
+  committed: RecoveredKeyCommitResult,
+): boolean {
+  return committed.verified && !commit_dropped_keys(committed);
+}
+
+function holds_ratchet_sets(
+  stored: EncryptedVault,
+  needed: RatchetKeySet[],
+): boolean {
+  const held = new Map(
+    dedupe_ratchet_keys(
+      stored.ratchet_previous_keys,
+      retain_previous_ratchet_keys(stored),
+    ).map((set) => [ratchet_key_set_id(set), set]),
+  );
+
+  return needed.every((set) => {
+    const id = ratchet_key_set_id(set);
+
+    if (id === null) return true;
+
+    const match = held.get(id);
+
+    return (
+      !!match &&
+      Object.entries(set).every(
+        ([field, value]) =>
+          !value || match[field as keyof RatchetKeySet] === value,
+      )
+    );
+  });
+}
+
+export function holds_recovered_keys(
+  stored: EncryptedVault | null,
+  written: EncryptedVault,
+): boolean {
+  if (!stored) return false;
+
+  const holds = (held: string[], needed: string[]) => {
+    const set = new Set(held);
+
+    return needed.every((value) => set.has(value));
+  };
+  const keks = (entries?: { k: string }[]) =>
+    (entries ?? []).map((entry) => entry.k);
+  const set_aside = keks(stored.set_aside_storage_keks);
+
+  return (
+    holds(stored.previous_keys ?? [], written.previous_keys ?? []) &&
+    holds(
+      stored.legacy_identity_keys ?? [],
+      written.legacy_identity_keys ?? [],
+    ) &&
+    holds_ratchet_sets(stored, written.ratchet_previous_keys ?? []) &&
+    holds(set_aside, keks(written.set_aside_storage_keks)) &&
+    holds(
+      stored.unswept_server_known_keks ?? [],
+      merge_unswept_server_known_keks(
+        [written.unswept_server_known_keks],
+        stored.server_known_swept_ids,
+      ),
+    ) &&
+    holds(
+      [...keks(stored.legacy_keks), ...set_aside, stored.data_kek ?? ""],
+      keks(written.legacy_keks),
+    )
+  );
 }
 
 export async function commit_recovered_keys(
@@ -595,6 +684,19 @@ export async function commit_recovered_keys(
     ratchet_previous_keys,
     vault_generation: next_vault_generation(user_id, vault),
   };
+  const set_aside = merge_set_aside_keks(
+    vault.set_aside_storage_keks,
+    commit.set_aside_keks,
+  );
+
+  if (set_aside.length > 0) next_vault.set_aside_storage_keks = set_aside;
+
+  const unswept = merge_unswept_server_known_keks(
+    [vault.unswept_server_known_keks, ...(commit.unswept_keks ?? [])],
+    vault.server_known_swept_ids,
+  );
+
+  if (unswept.length > 0) next_vault.unswept_server_known_keks = unswept;
 
   const { encrypted_vault, vault_nonce } = await encrypt_vault(
     next_vault,
@@ -622,10 +724,22 @@ export async function commit_recovered_keys(
 
   if (!pushed) return COMMIT_NOT_WRITTEN;
 
+  const stored = await read_server_vault(passphrase);
+  const verified =
+    !!stored &&
+    holds_recovered_keys(stored, pushed) &&
+    holds_recovered_keys(stored, {
+      ...next_vault,
+      legacy_keks: pushed.legacy_keks,
+    }) &&
+    holds_ratchet_sets(stored, commit.ratchet_groups.flat());
+
   await refresh_recovery_backup(pushed, passphrase);
 
   return {
     written: true,
+    verified,
+    unreadable: !stored,
     dropped_keks: absorbed_keks.dropped,
     dropped_ratchet_keys: 0,
   };
@@ -636,11 +750,7 @@ const PRIVATE_KEY_HEADER = "-----BEGIN PGP PRIVATE KEY BLOCK-----";
 
 export interface KeyFileImportResult {
   status:
-    | "imported"
-    | "invalid"
-    | "wrong_password"
-    | "already_present"
-    | "failed";
+    "imported" | "invalid" | "wrong_password" | "already_present" | "failed";
   unlocked: boolean;
 }
 
@@ -796,6 +906,7 @@ async function import_identity_key_file_now(
       storage_keys: key_password
         ? await derive_key_file_storage_keys(key_password)
         : [],
+      set_aside_keks: [],
     });
 
     if (!committed.written) return { status: "failed", unlocked: false };

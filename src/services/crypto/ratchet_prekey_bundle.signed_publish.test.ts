@@ -22,6 +22,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const put = vi.fn();
 const sign = vi.fn();
+const ensure = vi.fn(async () => true);
+
+vi.mock("./ensure_ratchet_keys", () => ({
+  ensure_ratchet_keys: () => ensure(),
+}));
 
 vi.mock("@/services/crypto/publish_owner", () => ({
   capture_publish_owner: () => "owner-user",
@@ -63,6 +68,7 @@ describe("prekey bundle publish signing", () => {
   beforeEach(() => {
     put.mockReset();
     sign.mockReset();
+    ensure.mockClear();
     put.mockResolvedValue({ data: {} });
   });
 
@@ -74,6 +80,20 @@ describe("prekey bundle publish signing", () => {
     expect(put).not.toHaveBeenCalled();
     expect(result.ok).toBe(false);
     expect(result.code).toBe("signing_failed");
+  });
+
+  it("completes the vault instead of publishing without a post-quantum key", async () => {
+    sign.mockResolvedValue("c2lnbmVk");
+
+    const result = await upload_prekey_bundle_result({
+      ...vault,
+      ratchet_pq_identity_public: undefined,
+    });
+
+    expect(put).not.toHaveBeenCalled();
+    expect(result.ok).toBe(false);
+    expect(result.code).toBe("pq_identity_missing");
+    await vi.waitFor(() => expect(ensure).toHaveBeenCalledTimes(1));
   });
 
   it("publishes the signed binding when signing works", async () => {

@@ -155,6 +155,7 @@ import {
 } from "@/services/draft_send_options";
 import { open_draft_options } from "@/services/draft_options_record";
 import { use_public_key_option } from "@/components/compose/use_public_key_option";
+import { is_unconfirmed_draft } from "@/services/draft_origin";
 
 export interface UseComposeOptions {
   on_close: () => void;
@@ -185,6 +186,7 @@ export interface UseComposeReturn {
   is_loading_attachments: boolean;
   show_delete_confirm: boolean;
   draft_status: DraftStatus;
+  is_draft_unconfirmed: boolean;
   last_saved_time: Date | null;
   attachment_error: string | null;
   set_attachment_error: (val: string | null) => void;
@@ -1894,6 +1896,7 @@ export function use_compose({
   );
 
   return {
+    is_draft_unconfirmed: is_unconfirmed_draft(carried_fields.fields),
     select_typed_sender,
     recipients,
     inputs,

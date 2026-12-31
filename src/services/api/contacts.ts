@@ -40,6 +40,7 @@ import type {
   GroupMembership,
 } from "@/types/contacts";
 
+import { merge_contact_forms } from "./contacts_merge";
 import { api_client, type ApiResponse } from "./client";
 import { parse_contact_payload } from "./contact_payload";
 import { delete_contact_photo } from "./contact_photos";
@@ -62,7 +63,7 @@ import {
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { get_key, store_key } from "@/services/crypto/crypto_key_cache";
 import { get_active_translations } from "@/lib/i18n/translations";
-import { is_contact_trashed } from "@/lib/contact_trash";
+import { apply_server_group_membership } from "@/utils/contact_group_membership";
 import { note_local_contact_write } from "@/services/contact_local_writes";
 import { normalize_related_people } from "@/utils/contact_relations";
 import { normalize_social_networks } from "@/utils/contact_socials";
@@ -322,6 +323,7 @@ const KNOWN_CONTACT_KEYS = new Set<string>([
   "extra_fields",
   "created_at",
   "updated_at",
+  "revision",
   "last_contacted",
   "email_count",
   "_version",
@@ -487,6 +489,7 @@ export async function decrypt_contact(
     extra_fields: collect_extra_fields(data),
     created_at: contact.created_at,
     updated_at: contact.updated_at,
+    revision: contact.revision,
   };
 }
 
@@ -613,22 +616,9 @@ export async function list_all_contacts(
 
 export async function get_contact(
   contact_id: string,
+  config?: { skip_cache?: boolean; skip_dedup?: boolean },
 ): Promise<ApiResponse<Contact>> {
-  return api_client.get<Contact>(`/contacts/v1/${contact_id}`);
-}
-
-export async function is_contact_in_trash(
-  contact_id: string,
-): Promise<boolean> {
-  const response = await get_contact(contact_id);
-
-  if (!response.data) return false;
-
-  try {
-    return is_contact_trashed(await decrypt_contact(response.data));
-  } catch {
-    return false;
-  }
+  return api_client.get<Contact>(`/contacts/v1/${contact_id}`, config);
 }
 
 export async function create_contact(
@@ -680,31 +670,105 @@ export async function update_contact(
   );
 }
 
+const MAX_CONTACT_WRITE_ATTEMPTS = 4;
+
+interface ContactVersion {
+  form: ContactFormData;
+  revision?: number;
+}
+
+function form_of(contact: DecryptedContact): ContactFormData {
+  const {
+    id: _id,
+    created_at: _created_at,
+    updated_at: _updated_at,
+    last_contacted: _last_contacted,
+    email_count: _email_count,
+    revision: _revision,
+    ...form
+  } = contact;
+
+  return form;
+}
+
+async function fetch_contact_version(
+  contact_id: string,
+): Promise<ContactVersion | null> {
+  const response = await get_contact(contact_id, {
+    skip_cache: true,
+    skip_dedup: true,
+  });
+
+  if (!response.data) return null;
+
+  const [contact] = await apply_server_group_membership([
+    await decrypt_contact(response.data),
+  ]);
+
+  return { form: form_of(contact), revision: contact.revision };
+}
+
+async function write_contact(
+  contact_id: string,
+  form_data: ContactFormData,
+  expected_revision: number | undefined,
+): Promise<ApiResponse<UpdateContactResponse>> {
+  const { encrypted_data, data_nonce, integrity_hash } =
+    await encrypt_contact_data(form_data, contact_id);
+  const search_tokens = await generate_search_tokens(form_data);
+
+  return update_contact(contact_id, {
+    encrypted_data,
+    data_nonce,
+    integrity_hash,
+    data_version: CONTACT_DATA_VERSION,
+    name_search_token: search_tokens.name_token ?? null,
+    email_search_token: search_tokens.email_token ?? null,
+    company_search_token: search_tokens.company_token ?? null,
+    ...(expected_revision !== undefined && { expected_revision }),
+  });
+}
+
 export async function update_contact_encrypted(
   contact_id: string,
   form_data: ContactFormData,
-  previous?: { avatar_url?: string },
+  previous?: Partial<DecryptedContact>,
 ): Promise<ApiResponse<UpdateContactResponse>> {
   try {
-    const { encrypted_data, data_nonce, integrity_hash } =
-      await encrypt_contact_data(form_data, contact_id);
-    const search_tokens = await generate_search_tokens(form_data);
+    const base = previous?.id ? form_of(previous as DecryptedContact) : null;
+    let next = form_data;
+    let expected_revision = previous?.revision;
+    let needs_current = base !== null && expected_revision === undefined;
+    let response: ApiResponse<UpdateContactResponse> = {
+      error: get_active_translations().common.save_failed,
+    };
 
-    const response = await update_contact(contact_id, {
-      encrypted_data,
-      data_nonce,
-      integrity_hash,
-      data_version: CONTACT_DATA_VERSION,
-      name_search_token: search_tokens.name_token ?? null,
-      email_search_token: search_tokens.email_token ?? null,
-      company_search_token: search_tokens.company_token ?? null,
-    });
+    for (let attempt = 0; attempt < MAX_CONTACT_WRITE_ATTEMPTS; attempt++) {
+      if (needs_current) {
+        const current = await fetch_contact_version(contact_id);
 
-    if (!response.error && previous?.avatar_url && !form_data.avatar_url) {
+        if (!current) {
+          return { error: get_active_translations().common.save_failed };
+        }
+
+        next = merge_contact_forms(base, form_data, current.form);
+        expected_revision = current.revision;
+      }
+
+      response = await write_contact(contact_id, next, expected_revision);
+
+      if (response.code !== "CONFLICT") break;
+
+      needs_current = true;
+    }
+
+    if (!response.error && previous?.avatar_url && !next.avatar_url) {
       await delete_contact_photo(contact_id);
     }
 
-    return response;
+    return response.data
+      ? { ...response, data: { ...response.data, saved: next } }
+      : response;
   } catch (err) {
     return {
       error: user_facing_error(
@@ -1006,7 +1070,7 @@ export async function reencrypt_all_contacts(): Promise<void> {
           await encrypt_contact_data(decrypted, contact.id);
         const search_tokens = await generate_search_tokens(decrypted);
 
-        await update_contact(contact.id, {
+        const response = await update_contact(contact.id, {
           encrypted_data,
           data_nonce,
           integrity_hash,
@@ -1014,7 +1078,18 @@ export async function reencrypt_all_contacts(): Promise<void> {
           name_search_token: search_tokens.name_token,
           email_search_token: search_tokens.email_token,
           company_search_token: search_tokens.company_token,
+          ...(contact.revision !== undefined && {
+            expected_revision: contact.revision,
+          }),
         });
+
+        if (response.code === "CONFLICT") {
+          const current = await fetch_contact_version(contact.id);
+
+          if (current) {
+            await write_contact(contact.id, current.form, current.revision);
+          }
+        }
       } catch {
         continue;
       }

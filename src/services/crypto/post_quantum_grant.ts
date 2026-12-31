@@ -22,6 +22,7 @@ export interface PostQuantumGrant {
   readonly epoch: string;
   readonly recipients: readonly string[];
   readonly identities: Readonly<Record<string, string>>;
+  readonly unchecked: Readonly<Record<string, string>>;
 }
 
 function fresh_epoch(): string {
@@ -39,6 +40,7 @@ export function revoke_post_quantum_grants(): void {
 export function issue_post_quantum_grant(
   recipients: string[],
   identities: Record<string, string>,
+  unchecked: Record<string, string> = {},
 ): PostQuantumGrant {
   const peers = recipients.map((r) => r.toLowerCase());
   const bound: Record<string, string> = {};
@@ -51,6 +53,7 @@ export function issue_post_quantum_grant(
     epoch: current_epoch,
     recipients: Object.freeze(peers),
     identities: Object.freeze(bound),
+    unchecked: Object.freeze({ ...unchecked }),
   });
 }
 
@@ -68,4 +71,13 @@ export function grant_covers(
     is_grant_current(grant) &&
     grant.recipients.includes(recipient.toLowerCase())
   );
+}
+
+export function unchecked_allowance(
+  grant: PostQuantumGrant | undefined,
+  recipient: string,
+): string | undefined {
+  return is_grant_current(grant)
+    ? grant.unchecked[recipient.toLowerCase()]
+    : undefined;
 }

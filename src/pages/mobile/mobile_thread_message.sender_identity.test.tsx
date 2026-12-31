@@ -204,12 +204,10 @@ describe("MobileThreadMessage sender identity notice", () => {
     expect(on_toggle).not.toHaveBeenCalled();
   });
 
-  it("shows neutral text for a first message from a sender", async () => {
+  it("shows no mark for a first message from a sender", async () => {
     await render_message({ ...base_message, sender_identity: "first_contact" });
 
-    expect(mark()?.getAttribute("aria-label")).toBe(
-      "mail.sender_identity_first_contact",
-    );
+    expect(mark()).toBe(null);
     expect(notice()).toBe(null);
   });
 
@@ -245,7 +243,10 @@ describe("MobileThreadMessage sender identity notice", () => {
   });
   it("opens the explanation from the mark without folding the message", async () => {
     const on_toggle = vi.fn();
-    await render_message({ ...base_message, sender_identity: "unverified" }, on_toggle);
+    await render_message(
+      { ...base_message, sender_identity: "unverified" },
+      on_toggle,
+    );
 
     act(() => {
       mark()!.dispatchEvent(

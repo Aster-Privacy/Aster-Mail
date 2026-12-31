@@ -49,12 +49,12 @@ import {
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { use_i18n } from "@/lib/i18n/context";
 import {
-  cancel_scheduled_email,
   send_scheduled_now,
   get_scheduled_email_for_edit,
   reschedule_email,
   type ScheduledEmailWithContent,
 } from "@/services/api/scheduled";
+import { cancel_scheduled_keeping_draft } from "@/services/scheduled_draft_copy";
 import { SchedulePicker } from "@/components/compose/schedule_picker";
 import { use_auth } from "@/contexts/auth_context";
 import { use_should_reduce_motion } from "@/provider";
@@ -204,7 +204,7 @@ export function ScheduledPopupViewer({
   const handle_cancel = useCallback(async () => {
     set_is_cancelling(true);
 
-    const response = await cancel_scheduled_email(scheduled_data.id);
+    const response = await cancel_scheduled_keeping_draft(scheduled_data.id);
 
     set_is_cancelling(false);
     set_show_cancel_confirm(false);
@@ -221,7 +221,7 @@ export function ScheduledPopupViewer({
       });
       emit_mail_changed();
       on_close();
-    } else {
+    } else if (!response.kept) {
       show_toast(response.error || t("common.something_went_wrong"), "error");
     }
   }, [scheduled_data.id, on_close, t]);

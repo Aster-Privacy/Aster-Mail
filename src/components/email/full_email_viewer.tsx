@@ -62,6 +62,7 @@ import {
   ViewerErrorState,
   get_external_content_mode,
 } from "@/components/email/viewer_shared";
+import { use_steady_open } from "@/components/email/viewer_shared/use_steady_open";
 import { use_spam_confirm } from "@/components/email/use_spam_confirm";
 import { use_block_sender_confirm } from "@/components/email/use_block_sender_confirm";
 import {
@@ -435,6 +436,78 @@ export function FullEmailViewer({
     };
   }, [handle_keyboard_forward]);
 
+  const email = viewer.is_content_current ? viewer.email : null;
+  const header_email = email
+    ? displayed_header(email, viewer.thread_messages)
+    : email;
+  const show_content_skeleton =
+    (!content_ready || viewer.is_loading || !email) && !viewer.error;
+
+  const steady = use_steady_open(
+    !!email && !viewer.is_loading,
+    email ? (
+      <ViewerToolbarActions
+        labels={labels}
+        spread_layout
+        can_go_next={can_go_next}
+        can_go_prev={can_go_prev}
+        current_index={current_index}
+        dropdown_align="end"
+        email={email}
+        folders={folders}
+        is_archive_loading={viewer.is_archive_loading}
+        is_archived={email.is_archived === true}
+        is_pin_loading={viewer.is_pin_loading}
+        is_pinned={viewer.is_pinned}
+        is_read={viewer.is_read}
+        is_spam={viewer.mail_item?.is_spam === true}
+        is_spam_loading={viewer.is_spam_loading}
+        is_trash_loading={viewer.is_trash_loading}
+        mail_item={viewer.mail_item}
+        on_archive={viewer.handle_archive}
+        on_block_sender_on_alias={
+          viewer.show_block_sender_on_alias
+            ? viewer.handle_block_sender_on_alias
+            : undefined
+        }
+        on_folder_toggle={on_folder_toggle}
+        on_move_out_of_bin={on_move_out_of_bin}
+        on_navigate_next={on_navigate_next}
+        on_navigate_prev={on_navigate_prev}
+        on_not_spam={viewer.handle_not_spam}
+        on_report_phishing={
+          phishing_target
+            ? () =>
+                request_spam(
+                  () =>
+                    viewer.handle_per_message_report_phishing(phishing_target),
+                  phishing_target.is_spam === true,
+                )
+            : undefined
+        }
+        is_phishing_reported={phishing_target_reported}
+        on_pin_toggle={viewer.handle_pin_toggle}
+        on_print={viewer.handle_print}
+        on_read_toggle={viewer.handle_read_toggle}
+        on_snooze={on_snooze}
+        on_spam={
+          viewer.mail_item?.item_type === "sent" ||
+          !is_spam_reportable(viewer.mail_item ?? {})
+            ? undefined
+            : () => request_spam(viewer.handle_spam)
+        }
+        on_trash={viewer.handle_trash}
+        on_unarchive={viewer.handle_unarchive}
+        on_unsubscribe={viewer.handle_unsubscribe}
+        show_block_sender_on_alias={viewer.show_block_sender_on_alias}
+        thread_expand_state={viewer.thread_expand_state}
+        thread_list_ref={viewer.thread_list_ref}
+        thread_messages={viewer.thread_messages}
+        total_count={total_count}
+      />
+    ) : null,
+  );
+
   if (viewer.error || (!viewer.email && !viewer.is_loading)) {
     return (
       <div className="flex flex-col h-full bg-surf-primary">
@@ -461,89 +534,22 @@ export function FullEmailViewer({
     );
   }
 
-  const email = viewer.is_content_current ? viewer.email : null;
-  const header_email = email
-    ? displayed_header(email, viewer.thread_messages)
-    : email;
-  const show_content_skeleton =
-    (!content_ready || viewer.is_loading || !email) && !viewer.error;
-
   const viewer_content = (
     <div className="flex flex-col h-full bg-surf-primary" data-reading-pane="">
-      <div className="flex items-center gap-1 px-2 sm:px-3 py-2 border-b border-edge-primary flex-shrink-0">
+      <div
+        ref={steady.toolbar_ref}
+        className="flex items-center gap-1 px-2 sm:px-3 py-2 border-b border-edge-primary flex-shrink-0"
+      >
         <button
           className="flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-1.5 me-1 rounded-[var(--aster-radius-control)] text-sm font-medium transition-all hover:bg-surf-hover text-txt-secondary"
+          data-toolbar-persist
           onClick={on_back}
         >
           <ArrowLeftIcon className="w-4 h-4 rtl:-scale-x-100" />
           <span>{t("common.back")}</span>
         </button>
 
-        {email ? (
-          <>
-            <ViewerToolbarActions
-              labels={labels}
-              spread_layout
-              can_go_next={can_go_next}
-              can_go_prev={can_go_prev}
-              current_index={current_index}
-              dropdown_align="end"
-              email={email}
-              folders={folders}
-              is_archive_loading={viewer.is_archive_loading}
-              is_archived={email.is_archived === true}
-              is_pin_loading={viewer.is_pin_loading}
-              is_pinned={viewer.is_pinned}
-              is_read={viewer.is_read}
-              is_spam={viewer.mail_item?.is_spam === true}
-              is_spam_loading={viewer.is_spam_loading}
-              is_trash_loading={viewer.is_trash_loading}
-              mail_item={viewer.mail_item}
-              on_archive={viewer.handle_archive}
-              on_block_sender_on_alias={
-                viewer.show_block_sender_on_alias
-                  ? viewer.handle_block_sender_on_alias
-                  : undefined
-              }
-              on_folder_toggle={on_folder_toggle}
-              on_move_out_of_bin={on_move_out_of_bin}
-              on_navigate_next={on_navigate_next}
-              on_navigate_prev={on_navigate_prev}
-              on_not_spam={viewer.handle_not_spam}
-              on_report_phishing={
-                phishing_target
-                  ? () =>
-                      request_spam(
-                        () =>
-                          viewer.handle_per_message_report_phishing(
-                            phishing_target,
-                          ),
-                        phishing_target.is_spam === true,
-                      )
-                  : undefined
-              }
-              is_phishing_reported={phishing_target_reported}
-              on_pin_toggle={viewer.handle_pin_toggle}
-              on_print={viewer.handle_print}
-              on_read_toggle={viewer.handle_read_toggle}
-              on_snooze={on_snooze}
-              on_spam={
-                viewer.mail_item?.item_type === "sent" ||
-                !is_spam_reportable(viewer.mail_item ?? {})
-                  ? undefined
-                  : () => request_spam(viewer.handle_spam)
-              }
-              on_trash={viewer.handle_trash}
-              on_unarchive={viewer.handle_unarchive}
-              on_unsubscribe={viewer.handle_unsubscribe}
-              show_block_sender_on_alias={viewer.show_block_sender_on_alias}
-              thread_expand_state={viewer.thread_expand_state}
-              thread_list_ref={viewer.thread_list_ref}
-              thread_messages={viewer.thread_messages}
-              total_count={total_count}
-            />
-          </>
-        ) : (
+        {steady.toolbar ?? (
           <div className="flex items-center gap-1 flex-shrink-0"></div>
         )}
       </div>
@@ -551,7 +557,10 @@ export function FullEmailViewer({
 
       <div className="relative flex-1 min-h-0">
         {show_content_skeleton && (
-          <EmailOpenSkeleton is_message_shown={!!email && !viewer.is_loading} />
+          <EmailOpenSkeleton
+            is_message_shown={steady.is_message_uncovered}
+            reveal_delay_ms={steady.skeleton_delay_ms}
+          />
         )}
         <div
           className="isolate h-full overflow-y-auto viewer_scroll"

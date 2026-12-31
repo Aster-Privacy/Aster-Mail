@@ -30,14 +30,25 @@ export const ja = {
     safety_number_description:
       "暗号化されたメールを {{name}} だけが読めることを確認するには、対面または通話で、{{name}} のデバイスに表示される数字とこの数字を比べてください。",
     safety_number_changed_description:
-      "{{name}} のアカウントキーが変更されました。メールは引き続き暗号化されています。{{name}} の鍵をほかの誰も持っていないことを確認するには、安全番号をもう一度比べてください。",
+      "{{name}} の暗号鍵が変更されました。メールは引き続き暗号化されています。{{name}} の鍵をほかの誰も持っていないことを確認するには、安全番号をもう一度比べてください。",
     safety_number_unavailable:
       "現在、安全番号を表示できません。しばらくしてからもう一度お試しください。",
     safety_number_copy: "番号をコピー",
     safety_number_mark_verified: "確認済みにする",
     safety_number_clear: "確認を解除",
+    safety_number_record_unreadable:
+      "この連絡先の保存済みの確認情報は、このデバイスで読み取れません。削除してから、安全番号をもう一度比較してください。",
     safety_number_save_failed:
       "確認を保存できませんでした。もう一度お試しください。",
+    safety_number_check_again: "もう一度確認",
+    safety_number_unchecked_description:
+      "Aster は、以前の確認内容から {{name}} の暗号化キーを確認できません。{{name}} を確認済みのままにするには、安全番号をもう一度比べてください。",
+    safety_number_unchecked_send_title: "先に安全番号を比べますか？",
+    safety_number_unchecked_send_description:
+      "Aster は、以前の確認内容から {{name}} の暗号化キーを確認できません。比べずにこのメッセージを送信すると、{{name}} は未確認のままになり、次回も確認を求められます。",
+    safety_number_send_once: "このメッセージを送信",
+    safety_number_unbound_remove:
+      "{{name}}の現在の暗号化キーをアカウントと照合できないため、確認できません。比較を求められないようにするには、確認を削除してください。",
     safety_number_unbound:
       "この連絡先の暗号化キーがアカウントと一致しないため、この安全番号はまだ確認できません。メッセージを送信してから、もう一度お試しください。",
     couldnt_load: "読み込めませんでした。",
@@ -939,6 +950,8 @@ export const ja = {
     email_sent: "メールを送信しました。",
     undo_send_already_sent: "元に戻せませんでした。送信済みです。",
     undo_send_failed: "元に戻せませんでした。もう一度お試しください。",
+    draft_saved_as_copy:
+      "この下書きは別の場所で変更されたため、入力した内容は新しい下書きとして保存されました。",
     draft_held_for_account:
       "この下書きは別のアカウントのものです。保存するには、そのアカウントに切り替えてください。",
     undo_send_other_account:
@@ -967,6 +980,11 @@ export const ja = {
     undo_send_too_late: "このメッセージは送信済みのため、取り消せません。",
     email_sent_successfully: "メールの送信に成功しました",
     scheduled_email_cancelled: "予約メールをキャンセルしました",
+    scheduled_cancel_draft_failed:
+      "下書きを保存できなかったため、このメールは予約されたままです。もう一度お試しください。",
+    scheduled_discard_warning:
+      "このメールの下書きは保存できません。保存せずに取り消すと、本文は元に戻せません。",
+    scheduled_cancel_without_saving: "保存せずに取り消す",
     scheduled_cancel_failed:
       "この予約メールはキャンセルされませんでした。もう一度お試しください。",
     scheduled_cancel_partial:
@@ -1191,6 +1209,11 @@ export const ja = {
     draft_files_options_send_title:
       "これらのオプションとファイルなしで送信しますか？",
     draft_files_send_confirm: "含めずに送信",
+    draft_origin_notice: "この下書きをあなたが作成したことを Aster Mail は確認できません。送信する前に、宛先、本文、ファイルを確認してください。",
+    draft_origin_send_title: "この下書きを送信しますか？",
+    draft_origin_send_message: "この下書きをあなたが作成したことを Aster Mail は確認できません。本文とここに表示されているすべてのアドレスに心当たりがある場合にのみ送信してください。",
+    draft_origin_send_confirm: "下書きを送信",
+    draft_origin_label: "未確認",
     scheduled_no_expiry:
       "予約送信のメールはまだ有効期限を設定できません。すぐに送信するか、有効期限を削除して予約してください。",
     scheduled_too_far_ahead:
@@ -1411,6 +1434,8 @@ export const ja = {
     offline_change_failed: "オフライン中に行った変更を保存できませんでした。",
     storage_key_saved_chats_pending:
       "保存されたチャットデータの一部を新しい鍵に移行できなかったため、Aster Mail は以前の鍵も引き続き受け付けます。Aster Mail は移行を再試行し続けます。",
+    storage_key_saved_items_pending:
+      "保存済みの一部の項目をまだ更新できないため、古い鍵が引き続き使用されています。毎日再試行します。",
     storage_key_update_pending:
       "Aster Mail は保存済みデータを保護するキーの更新を完了できませんでした。変更は引き続き保存され、Aster Mail はバックグラウンドで再試行を続けます。",
     offline_send_failed: "オフライン中に作成したメールを送信できませんでした。",
@@ -1664,6 +1689,7 @@ export const ja = {
       "変更が保存されませんでした。接続を確認して、もう一度お試しください。以前の状態はそのまま残っています。",
     block: "ブロック",
     state_province: "都道府県",
+    message_end_to_end_encrypted: "このメッセージはエンドツーエンドで暗号化されています。",
     files_end_to_end_encrypted:
       "これらのファイルはエンドツーエンドで暗号化されています。",
     files_protected_in_transit:
@@ -7930,7 +7956,11 @@ export const ja = {
     storage_capacity_title: "容量",
     storage_included_with_plan: "プランに含まれる容量",
     storage_from_addons: "アドオン分",
-    storage_family_allocation: "ファミリー割り当て",
+    storage_family_allocation: "あなたのファミリー割り当て",
+    storage_member_allocation_title: "ファミリーのストレージ割り当て",
+    storage_manage_family: "ファミリーを管理",
+    storage_unassigned: "未割り当て: {{size}}",
+    storage_family_plan_shared: "プランには {{size}} が含まれ、ファミリー全体で共有されます。",
     storage_total_capacity: "合計容量",
     storage_available: "空き容量",
     storage_folders_title: "Largest folders",
@@ -10994,9 +11024,6 @@ export const ja = {
       "このデバイスでこの送信者の保存済み暗号鍵を読み取れないため、このメッセージを検証できません。再び検証できるようにするには、別の方法で相手に鍵を確認してから、「新しい鍵を信頼」を選択してください。",
     repeated_delivery:
       "このメッセージは複数回届きました。2 通目に心当たりがない場合は、別の方法で差出人に確認してください。",
-    sender_identity_first_contact_title: "初めての連絡",
-    sender_identity_first_contact:
-      "この送信者とはまだ安全番号を比べていません。このメッセージを誰が送信したかを確認するには、相手と安全番号を比べてください。",
     sender_identity_unverified:
       "このメッセージがこの送信者から送られたことを検証できません。心当たりがない場合は、別の方法で相手に確認してください。",
     sender_identity_mismatch:
@@ -13215,6 +13242,10 @@ export const ja = {
       "アカウントの暗号化キーが公開されていないため、送信済みにあるこのメッセージのコピーは他のデバイスで開けない場合があります。",
     recipient_lane_key_refused:
       "受信者が公開している暗号鍵が検証に失敗したため、メッセージは送信されませんでした。相手が Aster を開いて新しい鍵を公開するまで、再送信はできません。下書きは保存されています。",
+    recipient_key_unchecked:
+      "受信者の安全番号をもう一度比べる必要があるため、メッセージは送信されませんでした。連絡先を開き、安全番号を選択して、番号を比べてください。下書きは保存されています。",
+    recipient_verification_unreadable:
+      "受信者の安全番号の確認情報をこのデバイスで読み取れないため、メッセージは送信されませんでした。連絡先を開き、安全番号を選択して、確認を削除してください。下書きは保存されています。",
     recipient_key_unreadable:
       "このデバイスで受信者の保存済み暗号鍵を読み取れないため、メッセージは送信されませんでした。送信するには、別の方法で相手に鍵を確認してから、「新しい鍵を信頼」を選択してください。",
     conversation_state_unconfirmed:
@@ -14112,6 +14143,7 @@ export const ja = {
       "ありがとうございます。いただいたフィードバックは Aster Mail の改善に役立てています。すべての回答に目を通しています。",
   },
   calendar: {
+    change_not_saved: "この変更は保存されませんでした。",
     panel_open_calendar: "カレンダーを開く",
     panel_load_failed: "カレンダーを読み込めませんでした。",
     panel_try_again: "再試行",
@@ -15022,6 +15054,8 @@ export const ja = {
     updates_check_now: "アップデートを確認, 今すぐ更新, 新しいバージョン",
     settings_search_auto_update: "自動アップデート, 自動更新, 自動的に更新",
     updates_release_notes: "リリースノート, 更新履歴, 新機能, 変更点",
+    storage_member_allocation_title:
+      "家族のストレージ, メンバーの容量, 容量の割り当て",
     family_invite_member: "メンバーを招待, 家族を招待, メンバー追加",
     fam_org_tab_members: "メンバー, 家族メンバー, メンバーの管理",
     fam_kids_tab:

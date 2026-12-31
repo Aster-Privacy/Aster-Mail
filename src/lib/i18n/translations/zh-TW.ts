@@ -30,12 +30,23 @@ export const zh_TW = {
     safety_number_description:
       "為確保只有 {{name}} 能讀取你的加密郵件，請當面或透過通話，將這些數字與 {{name}} 裝置上顯示的數字進行比對。",
     safety_number_changed_description:
-      "{{name}} 的帳戶金鑰已更改。你的郵件仍然是加密的。為確保沒有其他人持有 {{name}} 的金鑰，請重新比對安全碼。",
+      "{{name}} 的加密金鑰已更改。你的郵件仍然是加密的。為確保沒有其他人持有 {{name}} 的金鑰，請重新比對安全碼。",
     safety_number_unavailable: "安全碼暫時不可用。請稍後再試。",
     safety_number_copy: "複製號碼",
     safety_number_mark_verified: "標示為已驗證",
     safety_number_clear: "移除驗證",
+    safety_number_record_unreadable:
+      "無法在此裝置上讀取此聯絡人已儲存的驗證資訊。請將其移除，然後重新比對安全碼。",
     safety_number_save_failed: "驗證未儲存。請重試。",
+    safety_number_check_again: "請重新核對",
+    safety_number_unchecked_description:
+      "Aster 無法根據你先前的核對確認 {{name}} 的加密金鑰。要讓 {{name}} 維持已驗證狀態，請重新比對安全碼。",
+    safety_number_unchecked_send_title: "要先比對安全碼嗎？",
+    safety_number_unchecked_send_description:
+      "Aster 無法根據你先前的核對確認 {{name}} 的加密金鑰。如果未比對就傳送這封郵件，{{name}} 會維持未驗證狀態，下次 Aster 會再次詢問。",
+    safety_number_send_once: "傳送這封郵件",
+    safety_number_unbound_remove:
+      "Aster 無法將 {{name}} 目前的加密金鑰與其帳戶配對，因此你無法驗證。如果不想再收到比較提示，請移除驗證。",
     safety_number_unbound:
       "此聯絡人的加密金鑰與其帳戶不符，因此你暫時無法驗證此安全碼。請先給對方傳送一封郵件，然後重試。",
     couldnt_load: "無法載入。",
@@ -794,6 +805,8 @@ export const zh_TW = {
     email_sent: "郵件已傳送。",
     undo_send_already_sent: "撤銷失敗。郵件已傳送。",
     undo_send_failed: "撤銷失敗。請重試。",
+    draft_saved_as_copy:
+      "此草稿已在其他位置變更，因此你的文字已另存為新草稿。",
     draft_held_for_account: "此草稿屬於另一個帳戶。請切換回該帳戶以儲存它。",
     undo_send_other_account: "要撤銷此郵件，請切換回傳送它的帳戶。",
     scheduled_edit_other_account: "要編輯這封定時郵件，請切換回安排它的帳戶。",
@@ -817,6 +830,11 @@ export const zh_TW = {
     undo_send_too_late: "此郵件已寄出，無法取消傳送。",
     email_sent_successfully: "郵件傳送成功",
     scheduled_email_cancelled: "定時郵件已取消",
+    scheduled_cancel_draft_failed:
+      "無法儲存草稿，因此這封郵件仍在排程中。請再試一次。",
+    scheduled_discard_warning:
+      "無法儲存此郵件的草稿。如果不儲存就取消，將無法找回內文。",
+    scheduled_cancel_without_saving: "不儲存並取消",
     scheduled_cancel_failed: "此定時郵件未取消。請重試。",
     scheduled_cancel_partial: "部分定時郵件未取消。請重試。",
     email_snoozed: "郵件已暫停提醒",
@@ -994,6 +1012,11 @@ export const zh_TW = {
     draft_files_send_title: "要在缺少這些檔案的情況下傳送嗎？",
     draft_files_options_send_title: "要在沒有這些選項和檔案的情況下傳送嗎？",
     draft_files_send_confirm: "不帶這些內容傳送",
+    draft_origin_notice: "Aster Mail 無法確認這封草稿是由您撰寫的。傳送前，請檢查收件人、郵件內容和檔案。",
+    draft_origin_send_title: "要傳送這封草稿嗎？",
+    draft_origin_send_message: "Aster Mail 無法確認這封草稿是由您撰寫的。只有當您認得郵件內容和此處列出的每個地址時，才傳送。",
+    draft_origin_send_confirm: "傳送草稿",
+    draft_origin_label: "未確認",
     scheduled_no_expiry:
       "定時郵件暫時不支援設定有效期。請立即傳送，或刪除有效期後再定時傳送。",
     scheduled_too_far_ahead:
@@ -1180,6 +1203,8 @@ export const zh_TW = {
     offline_change_failed: "無法儲存您在離線時所做的更改。",
     storage_key_saved_chats_pending:
       "部分已儲存的聊天資料無法轉移到您的新金鑰，因此 Aster Mail 仍接受您的舊金鑰。Aster Mail 會繼續嘗試。",
+    storage_key_saved_items_pending:
+      "部分已儲存的項目尚無法更新，因此仍在使用舊金鑰。系統每天會重試。",
     storage_key_update_pending:
       "Aster Mail 無法完成更新用於保護你已存資料的金鑰。你的更改仍會儲存，Aster Mail 會在後台繼續重試。",
     offline_send_failed: "無法傳送您在離線時撰寫的郵件。",
@@ -1486,6 +1511,7 @@ export const zh_TW = {
     save_failed: "您的更改未能儲存。請檢查網路連線後重試。之前的版本仍然保留。",
     block: "封鎖",
     state_province: "省/州",
+    message_end_to_end_encrypted: "這封郵件已端對端加密。",
     files_end_to_end_encrypted: "這些檔案已端對端加密。",
     files_protected_in_transit: "這些檔案在傳輸過程中受到保護和加密。",
     file_unverified_desc: "Aster 無法確認此檔案自匯入後未被更改。",
@@ -7148,7 +7174,11 @@ export const zh_TW = {
     storage_capacity_title: "容量",
     storage_included_with_plan: "方案包含",
     storage_from_addons: "來自擴容",
-    storage_family_allocation: "家庭分配",
+    storage_family_allocation: "您的家庭分配空間",
+    storage_member_allocation_title: "家庭儲存空間分配",
+    storage_manage_family: "管理家庭",
+    storage_unassigned: "{{size}} 尚未分配",
+    storage_family_plan_shared: "您的方案包含 {{size}}，由全家共用。",
     storage_total_capacity: "總容量",
     storage_available: "可用",
     storage_folders_title: "Largest folders",
@@ -9909,9 +9939,6 @@ export const zh_TW = {
       "此裝置無法讀取此寄件者的已儲存加密金鑰，因此無法驗證此郵件。要重新驗證對方的郵件，請透過其他方式與對方確認金鑰，然後選擇「信任新金鑰」。",
     repeated_delivery:
       "這封郵件已送達多次。如果你沒有預料到會收到第二份，請透過其他方式向寄件者確認。",
-    sender_identity_first_contact_title: "首次聯絡",
-    sender_identity_first_contact:
-      "你尚未與該寄件者比對安全碼。要確認這封郵件是誰傳送的，請與對方比對安全碼。",
     sender_identity_unverified:
       "無法驗證此郵件是否來自該寄件者。如果你沒有預料到這封郵件，請透過其他方式與對方確認。",
     sender_identity_mismatch:
@@ -11948,6 +11975,10 @@ export const zh_TW = {
       "你的帳戶沒有已發布的加密金鑰，因此「已寄出」中此郵件的副本可能無法在你的其他裝置上開啟。",
     recipient_lane_key_refused:
       "某位收件者發布的加密金鑰未通過驗證，因此郵件未傳送。在對方開啟 Aster 並發布新金鑰之前，重新傳送不會成功。你的草稿已儲存。",
+    recipient_key_unchecked:
+      "需要重新比對某位收件人的安全碼，因此郵件未傳送。請開啟該聯絡人，選取安全碼，然後比對號碼。草稿已儲存。",
+    recipient_verification_unreadable:
+      "無法在此裝置上讀取某位收件者已儲存的安全碼驗證資訊，因此郵件未傳送。請開啟其聯絡人資料，選取安全碼，然後移除驗證。草稿已儲存。",
     recipient_key_unreadable:
       "此裝置無法讀取某位收件者的已儲存加密金鑰，因此未傳送郵件。要傳送，請透過其他方式與對方確認金鑰，然後選擇「信任新金鑰」。",
     conversation_state_unconfirmed:
@@ -12777,6 +12808,7 @@ export const zh_TW = {
       "謝謝。您的回饋有助於改進 Aster Mail，我們會閱讀每一條回答。",
   },
   calendar: {
+    change_not_saved: "此變更未儲存。",
     panel_open_calendar: "開啟日曆",
     panel_load_failed: "無法載入日曆。",
     panel_try_again: "重試",
@@ -13580,6 +13612,8 @@ export const zh_TW = {
     updates_check_now: "檢查更新, 立即更新, 新版本",
     settings_search_auto_update: "自動更新, 自動升級, 後台更新",
     updates_release_notes: "版本說明, 更新日誌, 新功能, 更新內容",
+    storage_member_allocation_title:
+      "家庭儲存空間, 分配儲存空間, 成員儲存空間",
     family_invite_member: "邀請成員, 邀請家庭成員, 新增成員",
     fam_org_tab_members: "成員, 家庭成員, 管理家庭成員",
     fam_kids_tab: "兒童, 兒童帳戶, 孩子帳戶, 子女帳戶",

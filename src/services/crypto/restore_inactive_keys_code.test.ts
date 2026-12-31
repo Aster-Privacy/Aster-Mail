@@ -60,6 +60,8 @@ vi.mock("./ensure_ratchet_keys", () => ({
   push_vault_to_server: (...args: unknown[]) => push_vault_to_server(...args),
   verify_vault_roundtrip: (...args: unknown[]) =>
     verify_vault_roundtrip(...args),
+  read_server_vault: async () =>
+    push_vault_to_server.mock.results.at(-1)?.value,
   server_vault_matches_stored: async () => true,
   sync_vault_with_server: async () => ({ status: "current" }),
 }));
@@ -177,7 +179,7 @@ describe("restore_inactive_key_sets_with_code", () => {
       vault_nonce: "new-nonce",
     });
     verify_vault_roundtrip.mockResolvedValue(true);
-    push_vault_to_server.mockResolvedValue(true);
+    push_vault_to_server.mockImplementation(async (...args) => args[4]);
     get_vault_from_memory.mockReturnValue(current_vault());
     get_passphrase_from_memory.mockReturnValue("passphrase");
     get_current_account.mockResolvedValue({ user: { id: "user-1" } });

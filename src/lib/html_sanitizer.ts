@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { lift_data_images } from "./data_image_lift";
 import DOMPurify from "dompurify";
 
 import { html_nesting_exceeds_limits } from "@/lib/html_nesting";
@@ -242,6 +243,24 @@ export interface SanitizeOptions {
 export function sanitize_html(
   html: string,
   options: SanitizeOptions = {},
+): SanitizeResult {
+  const lifted = lift_data_images(html);
+  const result = sanitize_lifted_html(lifted.html, options);
+
+  if (lifted.html === html) return result;
+
+  return {
+    ...result,
+    html: lifted.restore(result.html),
+    ...(result.body_background
+      ? { body_background: lifted.restore(result.body_background) }
+      : {}),
+  };
+}
+
+function sanitize_lifted_html(
+  html: string,
+  options: SanitizeOptions,
 ): SanitizeResult {
   try {
     if (html_nesting_exceeds_limits(html)) {

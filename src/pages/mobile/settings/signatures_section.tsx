@@ -163,6 +163,7 @@ export function SignaturesSection({
   }>({ is_open: false, id: null });
 
   const rich_editor = use_editor({
+    keep_pasted_styles: true,
     editor_ref: editor_div_ref,
     on_change: (html: string) => set_editor_content(html),
     enable_rich_paste: true,
