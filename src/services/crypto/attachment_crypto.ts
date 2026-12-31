@@ -53,6 +53,7 @@ import {
   read_imported_meta,
   read_keyed_row_meta,
 } from "./imported_attachment";
+import { note_row_file_key } from "./sent_file_list";
 
 import { effective_content_type } from "@/lib/image_content_type";
 import { trigger_download } from "@/utils/download_blob";
@@ -736,6 +737,10 @@ export async function resolve_attachment_meta(
       mail_item_id,
     ),
   );
+
+  if (keyed) {
+    note_row_file_key(mail_item_id, seq_num, row_meta?.session_key ?? "");
+  }
 
   const filename = entry?.filename || row_meta?.filename || null;
   const resolved_content_type = entry?.content_type ?? row_meta?.content_type;

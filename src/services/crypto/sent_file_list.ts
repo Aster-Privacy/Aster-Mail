@@ -1,0 +1,126 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import { on_vault_cleared } from "@/services/crypto/memory_key_store";
+import { sent_copy_encryption_scope } from "@/services/crypto/sent_encryption_evidence";
+
+const MAX_TRACKED = 10000;
+
+const listed_keys = new Map<string, Map<number, string>>();
+
+const row_keys = new Map<string, Map<number, string>>();
+
+let vault_listener_armed = false;
+
+export function clear_sent_file_lists(): void {
+  listed_keys.clear();
+  row_keys.clear();
+}
+
+function arm_vault_listener(): void {
+  if (vault_listener_armed) return;
+  vault_listener_armed = true;
+  on_vault_cleared((event) => {
+    if (event?.same_owner) return;
+    clear_sent_file_lists();
+  });
+}
+
+function remember(
+  store: Map<string, Map<number, string>>,
+  mail_item_id: string,
+  keys: Map<number, string>,
+): void {
+  store.delete(mail_item_id);
+  store.set(mail_item_id, keys);
+
+  while (store.size > MAX_TRACKED) {
+    const oldest = store.keys().next();
+
+    if (oldest.done) return;
+
+    store.delete(oldest.value);
+  }
+}
+
+function read_list(value: unknown): Map<number, string> | null {
+  if (!Array.isArray(value)) return null;
+
+  const keys = new Map<number, string>();
+
+  for (const raw of value) {
+    const entry = raw as { seq?: unknown; key?: unknown } | null;
+
+    if (typeof entry?.seq !== "number" || typeof entry.key !== "string") {
+      return null;
+    }
+    keys.set(entry.seq, entry.key);
+  }
+
+  return keys;
+}
+
+export function record_sent_file_list(
+  mail_item_id: string | undefined,
+  envelope: unknown,
+): void {
+  if (!mail_item_id || !sent_copy_encryption_scope(envelope)) return;
+
+  const keys = read_list(
+    (envelope as { attachment_manifest?: unknown }).attachment_manifest,
+  );
+
+  if (!keys) {
+    listed_keys.delete(mail_item_id);
+
+    return;
+  }
+
+  arm_vault_listener();
+  remember(listed_keys, mail_item_id, keys);
+}
+
+export function note_row_file_key(
+  mail_item_id: string,
+  seq: number,
+  key: string,
+): void {
+  const keys = row_keys.get(mail_item_id) ?? new Map<number, string>();
+
+  arm_vault_listener();
+  keys.set(seq, key);
+  remember(row_keys, mail_item_id, keys);
+}
+
+export function are_rows_on_sent_file_list(
+  mail_item_id: string,
+  seqs: number[],
+): boolean {
+  const listed = listed_keys.get(mail_item_id);
+  const rows = row_keys.get(mail_item_id);
+
+  if (!listed || !rows || !seqs.length) return false;
+
+  return seqs.every((seq) => {
+    const key = listed.get(seq);
+
+    return !!key && rows.get(seq) === key;
+  });
+}

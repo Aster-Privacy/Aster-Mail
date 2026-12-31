@@ -104,6 +104,9 @@ vi.mock("@/services/crypto/inbound_attachment_keys", () => ({
 }));
 
 const { AttachmentList } = await import("./attachment_list");
+const { clear_sent_file_lists, record_sent_file_list } = await import(
+  "@/services/crypto/sent_file_list"
+);
 vi.mock("@/services/crypto/envelope", async (importOriginal) => {
   const envelope = await importOriginal<typeof import("@/services/crypto/envelope")>();
 
@@ -202,6 +205,7 @@ function badge(): HTMLElement {
 describe("attachments next to a decrypted outside message", () => {
   beforeEach(() => {
     sealed.manifest = false;
+    clear_sent_file_lists();
     clear_attachment_meta_cache();
     clear_decrypted_mime_attachments();
     list_attachments_mock.mockReset();
@@ -327,8 +331,18 @@ describe("attachments next to a decrypted outside message", () => {
     expect(badge().textContent).toBe("common.protected_in_transit");
   });
 
+  const send_details = {
+    outside: 1,
+    outside_pgp: 1,
+    internal_readable: 0,
+  };
+
   it("keeps the end-to-end label for files you sent encrypted", async () => {
     batch_attachment_meta_mock.mockResolvedValue(meta_payload(STORED_KEY));
+    record_sent_file_list(MAIL_ITEM_ID, {
+      sent_encryption: send_details,
+      attachment_manifest: [{ seq: 0, key: STORED_KEY }],
+    });
 
     await render_list({
       is_external: true,
@@ -339,5 +353,25 @@ describe("attachments next to a decrypted outside message", () => {
 
     expect(badge().textContent).toBe("common.end_to_end_encrypted_label");
     expect(badge().dataset.cipher).toBe("true");
+  });
+
+  it("adds no label to a sent file that the sent copy does not list", async () => {
+    batch_attachment_meta_mock.mockResolvedValue(meta_payload(STORED_KEY));
+    record_sent_file_list(MAIL_ITEM_ID, {
+      sent_encryption: send_details,
+      attachment_manifest: [{ seq: 0, key: "another_key" }],
+    });
+
+    await render_list({
+      is_external: true,
+      has_recipient_key: true,
+      e2e_verified: true,
+      sent_encryption_scope: "outside",
+    });
+
+    expect(container?.textContent).toContain("outer_invoice.pdf");
+    expect(
+      container?.querySelector('[data-testid="files_encryption"]'),
+    ).toBeNull();
   });
 });

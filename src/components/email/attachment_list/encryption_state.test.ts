@@ -26,6 +26,11 @@ import {
   clear_attachment_keys,
   settle_attachment_manifest,
 } from "@/services/crypto/inbound_attachment_keys";
+import {
+  clear_sent_file_lists,
+  note_row_file_key,
+  record_sent_file_list,
+} from "@/services/crypto/sent_file_list";
 
 const MAIL_ITEM_ID = "message_one";
 
@@ -42,6 +47,7 @@ const MANIFEST = [
 
 const RECEIVED = {
   mail_item_id: MAIL_ITEM_ID,
+  row_seqs: [0],
   is_external: false,
   is_received: true,
   e2e_verified: true,
@@ -108,20 +114,90 @@ describe("stored_attachment_encryption for a message you sent", () => {
     is_received: false,
     sent_encryption_scope: "internal" as const,
   };
+  const evidence = { outside: 0, outside_pgp: 0, internal_readable: 0 };
 
-  it.each([["envelope_a"], [undefined]])(
-    "shows end to end without a sealed list, envelope %s",
-    (envelope_source) => {
-      expect(
-        stored_attachment_encryption({ ...sent, envelope_source }).label,
-      ).toBe("end_to_end");
-    },
-  );
+  const open_copy = (seqs: number[]) =>
+    record_sent_file_list(MAIL_ITEM_ID, {
+      sent_encryption: evidence,
+      attachment_manifest: seqs.map((seq) => ({ seq, key: `key_${seq}` })),
+    });
+
+  afterEach(() => clear_sent_file_lists());
+
+  it("shows end to end for rows on the list of the sent copy", () => {
+    open_copy([0, 1]);
+    note_row_file_key(MAIL_ITEM_ID, 0, "key_0");
+    note_row_file_key(MAIL_ITEM_ID, 1, "key_1");
+
+    expect(
+      stored_attachment_encryption({
+        ...sent,
+        row_seqs: [0, 1],
+        envelope_source: "envelope_a",
+      }).label,
+    ).toBe("end_to_end");
+  });
+
+  it.each([
+    ["has another key", [[0, "other"]], [0]],
+    [
+      "was added",
+      [
+        [0, "key_0"],
+        [1, "key_1"],
+      ],
+      [0, 1],
+    ],
+    ["has not been opened", [], [0]],
+  ] as const)("shows no label when a row %s", (_case, rows, row_seqs) => {
+    open_copy([0]);
+    for (const [seq, key] of rows) note_row_file_key(MAIL_ITEM_ID, seq, key);
+
+    expect(
+      stored_attachment_encryption({
+        ...sent,
+        row_seqs: [...row_seqs],
+        envelope_source: "envelope_a",
+      }),
+    ).toEqual({
+      files_e2e_verified: false,
+      files_outside_encrypted: false,
+      label: "none",
+    });
+  });
+
+  it.each([
+    ["a copy without a list", undefined],
+    ["a list of another message", "message_two"],
+  ])("shows no label for %s", (_case, listed_id) => {
+    record_sent_file_list(listed_id ?? MAIL_ITEM_ID, {
+      sent_encryption: evidence,
+      ...(listed_id ? { attachment_manifest: [{ seq: 0, key: "key_0" }] } : {}),
+    });
+    note_row_file_key(MAIL_ITEM_ID, 0, "key_0");
+
+    expect(
+      stored_attachment_encryption({ ...sent, envelope_source: "envelope_a" })
+        .label,
+    ).toBe("none");
+  });
+
+  it("ignores a list on a copy without send details", () => {
+    record_sent_file_list(MAIL_ITEM_ID, {
+      attachment_manifest: [{ seq: 0, key: "key_0" }],
+    });
+    note_row_file_key(MAIL_ITEM_ID, 0, "key_0");
+
+    expect(
+      stored_attachment_encryption({ ...sent, envelope_source: "envelope_a" })
+        .label,
+    ).toBe("none");
+  });
 
   it.each([
     ["envelope_a", "end_to_end"],
-    ["envelope_b", "in_transit"],
-    [undefined, "in_transit"],
+    ["envelope_b", "none"],
+    [undefined, "none"],
   ])("compares envelope %s with the sealed list", (envelope_source, label) => {
     settle_attachment_manifest(MAIL_ITEM_ID, MANIFEST, "envelope_a");
 
