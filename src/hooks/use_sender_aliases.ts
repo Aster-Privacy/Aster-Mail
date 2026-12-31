@@ -472,12 +472,13 @@ function publish_own_address_entries(): void {
       Boolean(address) && !is_primary_address(address, primary),
   );
 
-  if (addresses.length === 0) return;
-
   void import("@/services/crypto/address_identity_directory")
-    .then(({ publish_address_entries }) =>
-      publish_address_entries(vault, addresses),
-    )
+    .then(async (directory) => {
+      if (addresses.length > 0) {
+        await directory.publish_address_entries(vault, addresses);
+      }
+      await directory.refresh_held_address_entry(vault, primary);
+    })
     .catch(() => undefined);
 }
 

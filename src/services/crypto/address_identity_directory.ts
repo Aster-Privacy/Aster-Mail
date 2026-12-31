@@ -417,6 +417,20 @@ export async function publish_address_entries(
   }
 }
 
+export async function refresh_held_address_entry(
+  vault: EncryptedVault,
+  address: string,
+): Promise<void> {
+  const exact = normalize_identity_address(address);
+  const [username] = exact.split("@");
+
+  if (!username) return;
+
+  const own = await lookup_own_address_entry(username, exact);
+
+  if (own.status === "active") await publish_address_entries(vault, [exact]);
+}
+
 async function fingerprint_of(public_key: string): Promise<string> {
   return compute_hash(base64_to_array(public_key));
 }
