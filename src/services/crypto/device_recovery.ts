@@ -624,8 +624,10 @@ async function open_snapshots(
 async function recover_from_snapshots(
   user_id: string,
   archived_hashes: Set<string>,
-): Promise<Set<string>> {
+): Promise<{ absorbed: Set<string>; saved: Set<string> }> {
   const absorbed_hashes = new Set<string>();
+  const saved_hashes = new Set<string>();
+  const outcome = { absorbed: absorbed_hashes, saved: saved_hashes };
   const attempts = read_attempts(user_id);
   const matching = (await list_device_snapshots(user_id)).filter(
     (record) =>
@@ -635,17 +637,17 @@ async function recover_from_snapshots(
 
   const opened = await open_snapshots(matching);
 
-  if (opened.length === 0) return absorbed_hashes;
+  if (opened.length === 0) return outcome;
 
   const opened_ids = opened.map(({ record }) => record.snapshot_id);
 
   return with_vault_write_lock(async () => {
-    if (!is_vault_owned_by(user_id)) return absorbed_hashes;
+    if (!is_vault_owned_by(user_id)) return outcome;
 
     const vault = await latest_vault_for_commit();
     const passphrase = get_raw_passphrase_from_memory();
 
-    if (!vault || !passphrase) return absorbed_hashes;
+    if (!vault || !passphrase) return outcome;
 
     const unlocked = new Map<string, string>();
 
@@ -679,7 +681,7 @@ async function recover_from_snapshots(
       unlocked.clear();
       record_attempts(user_id, opened_ids);
 
-      return absorbed_hashes;
+      return outcome;
     }
 
     unlocked.clear();
@@ -711,13 +713,16 @@ async function recover_from_snapshots(
     if (committed.roundtrip_failed) {
       record_attempts(user_id, opened_ids);
 
-      return absorbed_hashes;
+      return outcome;
     }
-    if (!committed.written || committed.unreadable) return absorbed_hashes;
+    if (!committed.written) return outcome;
+
+    for (const { record } of opened) saved_hashes.add(record.source_hash);
+    if (committed.unreadable) return outcome;
     if (!commit_allows_consume(committed)) {
       record_attempts(user_id, opened_ids);
 
-      return absorbed_hashes;
+      return outcome;
     }
 
     const complete = opened.map(
@@ -736,7 +741,7 @@ async function recover_from_snapshots(
         .map(({ record }) => record.snapshot_id),
     );
 
-    return absorbed_hashes;
+    return outcome;
   });
 }
 
@@ -822,17 +827,36 @@ export async function device_recovery_enabled(): Promise<boolean> {
   return capabilities.device_recovery;
 }
 
-export async function run_device_recovery(user_id: string): Promise<number> {
-  if (!(await device_recovery_enabled())) return 0;
+export interface DeviceRecoveryResult {
+  restored: number;
+  consumed: number;
+}
+
+const NOTHING_RECOVERED: DeviceRecoveryResult = { restored: 0, consumed: 0 };
+
+export async function run_device_recovery(
+  user_id: string,
+  on_restored?: () => void,
+): Promise<DeviceRecoveryResult> {
+  if (!(await device_recovery_enabled())) return NOTHING_RECOVERED;
 
   if (!get_raw_passphrase_from_memory() && session_password_needed()) {
-    void with_session_password(() => run_device_recovery(user_id), {
-      interactive: false,
-      defer_key: `device_recovery:${user_id}`,
-    });
+    void with_session_password(
+      () => run_device_recovery(user_id, on_restored),
+      {
+        interactive: false,
+        defer_key: `device_recovery:${user_id}`,
+      },
+    );
   }
 
-  return with_recovery_lock(user_id, 0, () => run_locked(user_id));
+  const result = await with_recovery_lock(user_id, NOTHING_RECOVERED, () =>
+    run_locked(user_id),
+  );
+
+  if (result.restored > 0) on_restored?.();
+
+  return result;
 }
 
 export async function maintain_device_snapshot(user_id: string): Promise<void> {
@@ -848,24 +872,26 @@ export async function maintain_device_snapshot(user_id: string): Promise<void> {
   });
 }
 
-async function run_locked(user_id: string): Promise<number> {
+async function run_locked(user_id: string): Promise<DeviceRecoveryResult> {
   const inactive = await inactive_key_set_hashes();
-  let recovered = 0;
+  let restored = 0;
+  let consumed = 0;
 
   if (inactive && inactive.size > 0) {
-    const absorbed = await recover_from_snapshots(
+    const { absorbed, saved } = await recover_from_snapshots(
       user_id,
       new Set(inactive.values()),
     );
     const used = new Set<string>();
 
     for (const [id, hash] of inactive) {
+      if (saved.has(hash)) restored += 1;
       if (!absorbed.has(hash)) continue;
-      recovered += 1;
 
       const response = await consume_inactive_key_set(id);
 
       if (response.error) continue;
+      consumed += 1;
       inactive.delete(id);
       used.add(hash);
     }
@@ -890,5 +916,5 @@ async function run_locked(user_id: string): Promise<number> {
     await prune_snapshots(user_id, archived);
   }
 
-  return recovered;
+  return { restored, consumed };
 }
