@@ -179,7 +179,7 @@ describe("restore_inactive_key_sets_with_code", () => {
       vault_nonce: "new-nonce",
     });
     verify_vault_roundtrip.mockResolvedValue(true);
-    push_vault_to_server.mockResolvedValue(true);
+    push_vault_to_server.mockImplementation(async (...args) => args[4]);
     get_vault_from_memory.mockReturnValue(current_vault());
     get_passphrase_from_memory.mockReturnValue("passphrase");
     get_current_account.mockResolvedValue({ user: { id: "user-1" } });

@@ -157,7 +157,7 @@ describe("restore_inactive_key_sets", () => {
       vault_nonce: "new-nonce",
     });
     verify_vault_roundtrip.mockResolvedValue(true);
-    push_vault_to_server.mockResolvedValue(true);
+    push_vault_to_server.mockImplementation(async (...args) => args[4]);
     server_vault_matches_stored.mockResolvedValue(true);
     read_server_vault.mockImplementation(
       async () => push_vault_to_server.mock.results.at(-1)?.value,
