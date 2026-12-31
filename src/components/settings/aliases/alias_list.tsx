@@ -47,6 +47,7 @@ import {
 } from "@/components/ui/select";
 import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_kept_signature_note } from "@/hooks/use_kept_signature_note";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import {
@@ -306,6 +307,7 @@ export function AliasList({
   on_open_domain_editor,
 }: AliasListProps) {
   const { t } = use_i18n();
+  const with_signature_note = use_kept_signature_note();
   const { is_feature_locked } = use_plan_limits();
   const is_avatar_locked = is_feature_locked("has_alias_avatars");
   const [search_query, set_search_query] = useState("");
@@ -910,15 +912,16 @@ export function AliasList({
       <ConfirmationModal
         confirm_text={t("common.delete")}
         is_open={show_bulk_delete_confirm}
-        message={
+        message={with_signature_note(
           bulk_delete_single
             ? t("settings.delete_alias_confirmation_named", {
                 address: bulk_delete_single.full_address,
               })
             : t("settings.delete_aliases_confirmation_count", {
                 count: selected_ids.size,
-              })
-        }
+              }),
+          selected_ids,
+        )}
         on_cancel={() => set_show_bulk_delete_confirm(false)}
         on_confirm={handle_bulk_delete_confirm}
         title={t("common.delete_alias")}

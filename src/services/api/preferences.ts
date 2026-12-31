@@ -174,6 +174,7 @@ export interface UserPreferences {
   send_read_receipts: boolean;
   block_external_images: boolean;
   encrypt_emails: boolean;
+  attach_public_key: boolean;
   warn_external_recipients: boolean;
   auto_discover_keys: boolean;
   require_encryption: boolean;
@@ -1139,6 +1140,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   send_read_receipts: false,
   block_external_images: false,
   encrypt_emails: false,
+  attach_public_key: false,
   warn_external_recipients: true,
   auto_discover_keys: false,
   require_encryption: false,

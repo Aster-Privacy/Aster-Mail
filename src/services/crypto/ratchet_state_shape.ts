@@ -55,6 +55,7 @@ export function clone_state(state: RatchetState): RatchetState {
     header_bound: state.header_bound,
     key_committed: state.key_committed,
     weak_bootstrap: state.weak_bootstrap,
+    weak_gap_only: state.weak_gap_only,
     peer_answered: state.peer_answered,
     account_unbound: state.account_unbound,
     unconfirmed_start: state.unconfirmed_start,
@@ -236,6 +237,7 @@ export function is_valid_serialized_state(
     is_optional(state.header_bound, is_boolean) &&
     is_optional(state.key_committed, is_boolean) &&
     is_optional(state.weak_bootstrap, is_boolean) &&
+    is_optional(state.weak_gap_only, is_boolean) &&
     is_optional(state.peer_answered, is_boolean) &&
     is_optional(state.account_unbound, is_boolean) &&
     is_optional(state.unconfirmed_start, is_boolean) &&

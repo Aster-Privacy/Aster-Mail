@@ -24,6 +24,9 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+vi.mock("@/hooks/use_date_format", () => ({
+  use_date_format: () => ({ format_exact_datetime: () => "Today" }),
+}));
 vi.mock("@/hooks/use_tags", () => ({
   use_tags: () => ({
     get_tag_by_token: (token: string) =>
@@ -93,7 +96,6 @@ function render(
             timestamp: "2026-10-01T09:16:00Z",
           } as never
         }
-        format_email_popup={() => "Today"}
         is_fullscreen={false}
         is_hint_visible={() => true}
         label_tokens={label_tokens}
@@ -145,10 +147,7 @@ describe("PopupEmailHeader chip tips", () => {
   });
 
   it("keeps the system message tip", () => {
-    render(
-      {},
-      { sender_email: "noreply@astermail.org", system_origin: true },
-    );
+    render({}, { sender_email: "noreply@astermail.org", system_origin: true });
 
     expect(tip_of("common.system")).toBe("common.system_email_tip");
   });

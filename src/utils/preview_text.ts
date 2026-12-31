@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { lift_data_images } from "@/lib/data_image_lift";
 import { html_nesting_exceeds_limits } from "@/lib/html_nesting";
 import {
   find_paired_elements,
@@ -76,7 +77,6 @@ const HIDDEN_STYLE_PATTERNS = [
 
 const HIDDEN_CLASS_PATTERN =
   /(^|[\s_-])(preheader|preview[-_]?text)([\s_-]|$)/i;
-
 
 type hidden_selectors = {
   classes: Set<string>;
@@ -422,11 +422,13 @@ export function build_body_preview(
   body_html: string,
   subject = "",
 ): string {
-  const preheader = extract_preheader_text(body_html);
+  const text = lift_data_images(body_text).html;
+  const markup = lift_data_images(body_html).html;
+  const preheader = extract_preheader_text(markup);
   const source =
     preheader ||
     html_to_preview_text(
-      preview_body_source(strip_plain_quote_markers(body_text), body_html),
+      preview_body_source(strip_plain_quote_markers(text), markup),
       PREVIEW_SOURCE_CHAR_CAP,
     );
 
@@ -509,7 +511,9 @@ export function truncate_with_ellipsis(value: string, cap: number): string {
 export function build_plain_preview(value: string | undefined): string {
   if (!value) return "";
 
-  return build_list_preview(html_to_preview_text(value, PREVIEW_SOURCE_CHAR_CAP));
+  return build_list_preview(
+    html_to_preview_text(value, PREVIEW_SOURCE_CHAR_CAP),
+  );
 }
 
 export function build_list_preview(value: string): string {

@@ -35,6 +35,7 @@ import {
   subscribe_message_sender_identity,
 } from "@/components/email/banners/sender_identity_notice";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_date_format } from "@/hooks/use_date_format";
 import {
   build_recipient_summary_labels,
   is_primary_address,
@@ -130,6 +131,7 @@ export function ViewerEmailHeader({
       ? source_email
       : { ...source_email, sender_identity: identity_kind };
   const { t } = use_i18n();
+  const { format_exact_datetime } = use_date_format();
   const auth = use_auth_safe();
   const recipient_labels = build_recipient_summary_labels(
     email.to,
@@ -187,6 +189,7 @@ export function ViewerEmailHeader({
         <div className="flex items-center gap-2 mb-6">
           <div className="flex items-center gap-1 flex-shrink-0">
             <EncryptionInfoDropdown
+              message={email}
               e2e_verified={!!email.e2e_verified}
               sender_bound={!!email.e2e_sender_bound}
               details_sealed={!!email.e2e_details_sealed}
@@ -419,7 +422,7 @@ export function ViewerEmailHeader({
                     {t("common.date_label")}
                   </span>
                   <span className="text-txt-secondary">
-                    {format_email_detail(new Date(email.timestamp))}
+                    {format_exact_datetime(new Date(email.timestamp))}
                   </span>
                 </div>
                 <div className="flex">

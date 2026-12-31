@@ -29,6 +29,10 @@ import {
   subscribe_sender_trust_context,
 } from "@/lib/sender_trust_store";
 import { cn } from "@/lib/utils";
+import {
+  mark_copied_code_read,
+  type CopiedCodeMessage,
+} from "@/services/copied_code_read";
 import { copy_text } from "@/utils/copy_text";
 
 const CODE_PATTERN = /^[A-Za-z0-9]{4,8}$/;
@@ -41,6 +45,7 @@ interface VerificationCodeCardProps {
   sender_email: string | undefined;
   sender_name: string | undefined;
   is_spam?: boolean;
+  read_target: CopiedCodeMessage;
   className?: string;
 }
 
@@ -56,7 +61,8 @@ function use_safe_code({
   sender_email,
   sender_name,
   is_spam,
-}: Omit<VerificationCodeCardProps, "className">): string | null {
+}: Omit<VerificationCodeCardProps, "className" | "read_target">):
+  string | null {
   const own_addresses = useSyncExternalStore(
     subscribe_sender_trust_context,
     read_own_addresses,
@@ -100,10 +106,12 @@ function use_safe_code({
 
 export function VerificationCodeCard({
   className,
+  read_target,
   ...source
 }: VerificationCodeCardProps) {
   const { t } = use_i18n();
   const code = use_safe_code(source);
+
   if (!code) return null;
 
   const handle_copy = async () => {
@@ -113,6 +121,7 @@ export function VerificationCodeCard({
       return;
     }
     show_toast(t("mail.code_copied"), "success");
+    void mark_copied_code_read(read_target, t);
   };
 
   return (

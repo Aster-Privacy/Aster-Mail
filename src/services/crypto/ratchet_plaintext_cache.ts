@@ -81,7 +81,9 @@ interface CachedPlaintext {
   session_bound?: boolean;
   weak_session?: number;
   sender_unchecked?: boolean;
+  owner_fingerprint?: string;
   item_id?: string;
+  opening_gap?: boolean;
 }
 
 function item_id_of(message_id: string): string {
@@ -100,6 +102,8 @@ export interface CachedOpening {
   sender_unchecked?: boolean;
   sender_confirmed?: boolean;
   sender_checked?: boolean;
+  owner_fingerprint?: string;
+  opening_gap?: boolean;
 }
 
 export interface CachedOpeningState {
@@ -112,6 +116,9 @@ export interface CachedOpeningState {
   session_bound?: boolean;
   weak_session?: number;
   sender_unchecked?: boolean;
+  owner_fingerprint?: string;
+  opening_gap?: boolean;
+  unconfirmed_sender?: boolean;
 }
 
 function valid_sent_at(value: unknown): number | undefined {
@@ -137,6 +144,12 @@ function opening_fields(opening: CachedOpening): CachedOpening {
       ? { weak_session: opening.weak_session }
       : {}),
     ...(opening.sender_unchecked ? { sender_unchecked: true } : {}),
+    ...(opening.owner_fingerprint
+      ? { owner_fingerprint: opening.owner_fingerprint }
+      : {}),
+    ...(typeof opening.opening_gap === "boolean"
+      ? { opening_gap: opening.opening_gap }
+      : {}),
     ...(sent_at !== undefined ? { sent_at } : {}),
     ...(server_sent_at !== undefined ? { server_sent_at } : {}),
   };
@@ -619,6 +632,11 @@ function next_written_entry(
             }
           : {}),
         weak_session: heir.weak_session ?? opening.weak_session,
+        owner_fingerprint: heir.owner_fingerprint ?? opening.owner_fingerprint,
+        opening_gap:
+          opening.opening_gap === false || heir.opening_gap === false
+            ? false
+            : (heir.opening_gap ?? opening.opening_gap),
         sender_unchecked:
           opening.sender_unchecked ||
           (heir.sender_unchecked === true &&
@@ -748,6 +766,9 @@ export async function read_cached_opening(
     return {
       downgraded: found.entry.downgraded === true,
       account_unbound: found.entry.account_unbound === true,
+      ...(found.entry.unconfirmed_sender === true
+        ? { unconfirmed_sender: true }
+        : {}),
       ...(found.entry.undecided === true ? { undecided: true } : {}),
       ...(found.entry.unsettled === true ? { unsettled: true } : {}),
       ...(found.entry.session_bound === true ? { session_bound: true } : {}),
@@ -756,6 +777,12 @@ export async function read_cached_opening(
         : {}),
       ...(found.entry.sender_unchecked === true
         ? { sender_unchecked: true }
+        : {}),
+      ...(is_heritable_entry(found.entry) && found.entry.owner_fingerprint
+        ? { owner_fingerprint: found.entry.owner_fingerprint }
+        : {}),
+      ...(typeof found.entry.opening_gap === "boolean"
+        ? { opening_gap: found.entry.opening_gap }
         : {}),
       sent_at,
       server_sent_at:

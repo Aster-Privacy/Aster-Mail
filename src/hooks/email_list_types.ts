@@ -35,6 +35,8 @@ export function is_settled_empty_list(state: EmailListState): boolean {
 
 export type ListReadFilter = "all" | "unread" | "read";
 
+export type ListFilter = ListReadFilter | "attachments";
+
 export interface FetchPageOptions {
   force?: boolean;
   silent?: boolean;

@@ -61,6 +61,7 @@ export interface HandoffSession {
   encrypted_vault: string;
   vault_nonce: string;
   access_token?: string;
+  csrf_token?: string;
 }
 
 export type HandoffPortRequest =
@@ -105,6 +106,12 @@ export function is_access_token(value: unknown): value is string {
     value.length <= MAX_ACCESS_TOKEN_LENGTH &&
     ACCESS_TOKEN_PATTERN.test(value)
   );
+}
+
+const CSRF_TOKEN_PATTERN = /^[0-9a-fA-F-]{36}:\d{1,12}\.[A-Za-z0-9_-]{43}$/;
+
+export function is_csrf_token(value: unknown): value is string {
+  return typeof value === "string" && CSRF_TOKEN_PATTERN.test(value);
 }
 
 function has_only_keys(
@@ -241,6 +248,7 @@ export function parse_handoff_session(value: unknown): HandoffSession | null {
       "encrypted_vault",
       "vault_nonce",
       "access_token",
+      "csrf_token",
     ])
   ) {
     return null;
@@ -270,6 +278,12 @@ export function parse_handoff_session(value: unknown): HandoffSession | null {
     }
     if (!ACCESS_TOKEN_PATTERN.test(value.access_token)) return null;
     session.access_token = value.access_token;
+  }
+
+  if (value.csrf_token !== undefined) {
+    if (session.access_token === undefined) return null;
+    if (!is_csrf_token(value.csrf_token)) return null;
+    session.csrf_token = value.csrf_token;
   }
 
   return session;

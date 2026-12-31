@@ -61,6 +61,7 @@ import {
 } from "@/components/ui/select";
 import { PrimaryAddressAliasPicker } from "@/components/settings/primary_address_alias_picker";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_optional_signatures } from "@/contexts/signatures_context";
 import { matches_confirm_phrase } from "@/lib/confirm_phrase";
 import type { TranslationKey } from "@/lib/i18n/types";
 import { use_auth } from "@/contexts/auth_context";
@@ -104,7 +105,7 @@ import {
 import {
   clear_pending_address_change,
   extend_pending_address_change,
-  read_pending_address_change,
+  resume_pending_address_change,
   save_pending_address_change,
 } from "@/lib/pending_address_change";
 
@@ -329,6 +330,7 @@ export function ChangePrimaryAddressModal({
   on_go_to_inbox,
 }: ChangePrimaryAddressModalProps) {
   const { t } = use_i18n();
+  const signature_context = use_optional_signatures();
   const { user } = use_auth();
 
   const current_address = eligibility.current_address;
@@ -507,14 +509,17 @@ export function ChangePrimaryAddressModal({
 
     if (!is_open) return;
 
-    const pending = read_pending_address_change(current_address_ref.current);
+    const address = current_address_ref.current;
 
-    if (!pending) return;
-
-    set_local_part(pending.local_part);
-    set_domain(pending.domain);
-    pending_code_ref.current = true;
-    set_step("code");
+    return resume_pending_address_change(address, (pending) => {
+      if (address !== current_address_ref.current || pending_code_ref.current) {
+        return;
+      }
+      set_local_part(pending.local_part);
+      set_domain(pending.domain);
+      pending_code_ref.current = true;
+      set_step("code");
+    });
   }, [is_open]);
 
   const check_availability = useCallback(async (lp: string, d: string) => {
@@ -564,6 +569,7 @@ export function ChangePrimaryAddressModal({
     };
   }, [is_open, local_part, domain, check_availability]);
 
+  const signatures_stay = !!signature_context?.supports_address_lists;
   const new_address_is_existing_alias =
     consumes_alias ||
     alias_addresses.some(
@@ -639,7 +645,7 @@ export function ChangePrimaryAddressModal({
       set_code_locked(false);
       set_resend_seconds(RESEND_COOLDOWN_SECONDS);
       pending_code_ref.current = true;
-      save_pending_address_change({
+      await save_pending_address_change({
         current_address,
         local_part,
         domain,
@@ -709,7 +715,7 @@ export function ChangePrimaryAddressModal({
       }
 
       if (response.data?.expires_at) {
-        extend_pending_address_change(
+        await extend_pending_address_change(
           current_address,
           response.data.expires_at,
         );
@@ -1199,7 +1205,11 @@ export function ChangePrimaryAddressModal({
               />
               {new_address_is_existing_alias && (
                 <IntroPoint
-                  body={t("settings.address_change_effect_alias_body")}
+                  body={
+                    signatures_stay
+                      ? `${t("settings.address_change_effect_alias_body_keeps_signatures")} ${t("settings.signatures_stay_with_addresses")}`
+                      : t("settings.address_change_effect_alias_body")
+                  }
                   icon={<AtSymbolIcon className="w-5 h-5" />}
                   title={t("settings.address_change_effect_alias_title", {
                     email: new_address,

@@ -395,6 +395,30 @@ export function is_read_ticket_current(id: string, ticket: number): boolean {
   return peek_read_ticket(id) === ticket;
 }
 
+const message_only_reads = new Map<string, number>();
+
+export function note_message_only_read(id: string, ticket: number): void {
+  message_only_reads.delete(id);
+  message_only_reads.set(id, ticket);
+
+  while (message_only_reads.size > MAX_INTENTS) {
+    const oldest = message_only_reads.keys().next().value;
+
+    if (oldest === undefined) break;
+    message_only_reads.delete(oldest);
+  }
+}
+
+export function is_message_only_read(id: string): boolean {
+  const ticket = message_only_reads.get(id);
+
+  if (ticket === undefined) return false;
+  if (is_read_ticket_current(id, ticket)) return true;
+  message_only_reads.delete(id);
+
+  return false;
+}
+
 export function claim_auto_read(
   id: string,
   armed_ticket: number,
@@ -431,6 +455,7 @@ export function has_any_read_intent(): boolean {
 
 export function clear_all_read_intents(): void {
   intents.clear();
+  message_only_reads.clear();
   scope_read_at = null;
   scope_read_acked_at = null;
 }
@@ -461,6 +486,7 @@ export function resolve_read_intent(
 ): boolean | undefined {
   const own = get_read_intent(row.id, fetched_at, row.is_read);
 
+  if (own === true && is_message_only_read(row.id)) return undefined;
   if (own !== undefined) return own;
   if (row.grouped_email_ids && row.grouped_email_ids.length >= 2) {
     for (const member_id of row.grouped_email_ids) {

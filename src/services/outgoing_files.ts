@@ -25,8 +25,10 @@ import { extract_inline_images } from "@/components/compose/compose_shared_core"
 export function carries_files(message: {
   body: string;
   attachments?: Attachment[];
+  attach_public_key?: boolean;
 }): boolean {
   return (
+    message.attach_public_key === true ||
     (message.attachments?.length ?? 0) > 0 ||
     extract_inline_images(message.body).images.length > 0
   );

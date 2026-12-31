@@ -69,7 +69,7 @@ interface SenderIdentityNoticeProps {
   className?: string;
 }
 
-function use_sender_identity_kind(
+export function use_sender_identity_kind(
   message: NoticeMessage,
 ): SenderIdentityNoticeKind | undefined {
   const live = useSyncExternalStore(
@@ -82,7 +82,6 @@ function use_sender_identity_kind(
 }
 
 const MARK_TEXT = {
-  first_contact: "mail.sender_identity_first_contact",
   unverified: "mail.sender_identity_unverified",
   mismatch: "mail.sender_identity_mismatch",
 } as const;
@@ -101,7 +100,8 @@ export function SenderIdentityMark({
   const { t } = use_i18n();
   const kind = use_sender_identity_kind(message);
 
-  if (!kind || (kind === "mismatch" && !show_mismatch)) return null;
+  if (kind !== "unverified" && kind !== "mismatch") return null;
+  if (kind === "mismatch" && !show_mismatch) return null;
 
   const explanation = t(MARK_TEXT[kind]);
 

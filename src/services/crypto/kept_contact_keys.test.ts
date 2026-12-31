@@ -396,6 +396,18 @@ describe.each(UNOPENED)("saved keys and %s", (_name, prepare, offered) => {
     expect(await saved_entries(FIRST)).toEqual(before);
   });
 
+  it("drops an unfinished erase once the person chooses to keep", async () => {
+    const cleanup = await import("./pending_contact_cleanup");
+
+    clear_vault_from_memory();
+    await second();
+    await expect_prompt();
+    cleanup.note_pending_contact_cleanup(session.account, true);
+    kept.keep_saved_contact_keys();
+
+    expect(cleanup.read_pending_contact_cleanup()).toEqual({});
+  });
+
   it("opens the saved entries again with the right vault", async () => {
     clear_vault_from_memory();
     await second();

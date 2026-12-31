@@ -367,6 +367,7 @@ export function use_search() {
             folder_token: folder.folder_token,
             name: folder.name,
           })),
+          moved_from_sent: detail.moved_from_sent,
         });
       }
     };

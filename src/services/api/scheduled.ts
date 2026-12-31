@@ -94,6 +94,7 @@ export interface ScheduledEmail {
   failure_reason?: string;
   created_at: string;
   updated_at: string;
+  has_attachments?: boolean;
 }
 
 export interface ScheduledEmailWithContent extends ScheduledEmail {
@@ -101,8 +102,7 @@ export interface ScheduledEmailWithContent extends ScheduledEmail {
   content_verified?: boolean;
 }
 
-export interface ScheduledEmailResponse
-  extends ApiResponse<ScheduledEmailWithContent | null> {
+export interface ScheduledEmailResponse extends ApiResponse<ScheduledEmailWithContent | null> {
   unreadable?: boolean;
 }
 
@@ -582,6 +582,7 @@ export async function list_scheduled_emails(
         failure_reason: item.failure_reason ?? undefined,
         created_at: item.created_at,
         updated_at: item.created_at,
+        has_attachments: item.has_attachments,
       })),
       total: response.data.total,
       has_more:
@@ -747,11 +748,12 @@ export async function get_scheduled_email_for_edit(
 export async function cancel_scheduled_email(
   email_id: string,
 ): Promise<ApiResponse<CancelScheduledResult>> {
-  const response = await api_client.delete<{ success: boolean }>(
+  const response = await api_client.patch<{ id: string; status: string }>(
     `/mail/v1/scheduled/${email_id}`,
+    { cancel: true },
   );
 
-  if (response.code === "NOT_FOUND") {
+  if (response.code === "NOT_FOUND" || response.code === "CONFLICT") {
     invalidate_mail_stats();
 
     return create_error_response(

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { moves_out_of_sent, sent_move_scope } from "@/services/sent_moves";
 import {
   move_destination_message,
   resolve_destination_folder_token,
@@ -34,6 +35,7 @@ import {
   mail_event_bus,
   MAIL_EVENTS,
   emit_mail_item_updated,
+  emit_mail_soft_refresh,
 } from "@/hooks/mail_events";
 import { emit_mail_changed } from "@/hooks/email_action_types";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
@@ -284,7 +286,10 @@ export function EmailPopupViewer({
         };
         const result = was_applied
           ? await bulk_remove_folder([email_id], folder_token, scope)
-          : await bulk_add_folder([email_id], folder_token, scope);
+          : await bulk_add_folder([email_id], folder_token, {
+              ...scope,
+              ...sent_move_scope(),
+            });
 
         failed = !!result.error;
       } catch {
@@ -302,6 +307,8 @@ export function EmailPopupViewer({
 
         return;
       }
+
+      if (!was_applied && moves_out_of_sent()) emit_mail_soft_refresh();
 
       set_folder_overrides((prev) => {
         if (was_applied) return { ...prev, [folder_token]: false };
@@ -446,7 +453,6 @@ export function EmailPopupViewer({
         external_content_mode={viewer.external_content_mode}
         external_content_state={viewer.external_content_state}
         extraction_result={viewer.extraction_result}
-        format_email_popup={viewer.format_email_popup}
         is_fullscreen={viewer.is_fullscreen}
         is_hint_visible={is_hint_visible}
         is_offline_copy={viewer.is_offline_copy}

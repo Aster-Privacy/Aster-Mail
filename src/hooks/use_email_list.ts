@@ -18,12 +18,13 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { set_active_mail_view } from "@/services/sent_moves";
 import type { InboxEmail, EmailListState } from "@/types/email";
 import type { FormatOptions } from "@/utils/date_format";
 import type {
   UseEmailListReturn,
   FetchPageOptions,
-  ListReadFilter,
+  ListFilter,
 } from "./email_list_types";
 
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
@@ -271,10 +272,10 @@ export function shift_page_offsets_after(
 
 export function count_left_read_filter(
   emails: InboxEmail[],
-  read_filter: ListReadFilter,
+  list_filter: ListFilter,
 ): number {
-  if (read_filter === "all") return 0;
-  const wants_read = read_filter === "read";
+  if (list_filter !== "read" && list_filter !== "unread") return 0;
+  const wants_read = list_filter === "read";
 
   return emails.reduce(
     (count, email) => (email.is_read === wants_read ? count : count + 1),
@@ -285,7 +286,7 @@ export function count_left_read_filter(
 export function use_email_list(
   current_view: string,
   enabled = true,
-  read_filter: ListReadFilter = "all",
+  list_filter: ListFilter = "all",
 ): UseEmailListReturn {
   const {
     has_keys,
@@ -296,15 +297,23 @@ export function use_email_list(
   } = use_auth();
   const { preferences } = use_preferences();
   const { is_online } = use_online_status();
+
+  useEffect(() => {
+    if (enabled) set_active_mail_view(current_view);
+  }, [current_view, enabled]);
   const list_key =
-    read_filter === "all" ? current_view : `${current_view}#${read_filter}`;
+    list_filter === "all" ? current_view : `${current_view}#${list_filter}`;
   const is_read_param =
-    read_filter === "all" ? undefined : read_filter === "read";
+    list_filter === "read" || list_filter === "unread"
+      ? list_filter === "read"
+      : undefined;
+  const has_attachments_param =
+    list_filter === "attachments" ? true : undefined;
   const sort_field = preferences.inbox_sort_field ?? "date";
   const categories_enabled = preferences.inbox_categories_enabled !== false;
-  const read_filter_ref = useRef(read_filter);
+  const read_filter_ref = useRef(list_filter);
 
-  read_filter_ref.current = read_filter;
+  read_filter_ref.current = list_filter;
   const page_size = resolve_effective_page_size(
     preferences.inbox_page_size,
     preferences.low_network_mode,
@@ -535,7 +544,7 @@ export function use_email_list(
             total_messages: Math.max(
               0,
               cached_page.state.total_messages -
-                count_left_read_filter(prev.emails, read_filter),
+                count_left_read_filter(prev.emails, list_filter),
             ),
           };
         });
@@ -575,7 +584,7 @@ export function use_email_list(
       try {
         const left_filter = count_left_read_filter(
           loaded_emails_ref.current,
-          read_filter,
+          list_filter,
         );
         const drift =
           left_filter - Math.min(drift_accounted_ref.current, left_filter);
@@ -601,7 +610,12 @@ export function use_email_list(
             offset,
             preferences.conversation_grouping ?? true,
             preferences.inbox_sort_order ?? "newest_first",
-            { is_read: is_read_param, sort_field, categories_enabled },
+            {
+              is_read: is_read_param,
+              has_attachments: has_attachments_param,
+              sort_field,
+              categories_enabled,
+            },
           );
 
         const load_page_in_time = () =>
@@ -662,8 +676,8 @@ export function use_email_list(
           state_view_ref.current !== list_key
             ? undefined
             : get_open_reader_ids();
-        const kept_filter: ListReadFilter =
-          keeps_left_rows || kept_only_ids ? read_filter : "all";
+        const kept_filter: ListFilter =
+          keeps_left_rows || kept_only_ids ? list_filter : "all";
 
         last_fetch_ref.current = { view: list_key, page, time: now };
         failed_page_ref.current = null;
@@ -712,7 +726,7 @@ export function use_email_list(
               retained,
               offset,
               prev.total_messages -
-                count_left_read_filter(prev.emails, read_filter),
+                count_left_read_filter(prev.emails, list_filter),
             ),
             has_more: result.has_more,
             has_initial_load: true,
@@ -740,7 +754,7 @@ export function use_email_list(
           Capacitor.isNativePlatform() &&
           result.emails.length > 0 &&
           !has_decrypting_rows(result.emails) &&
-          read_filter === "all"
+          list_filter === "all"
         ) {
           cache_email_list(current_view, result.emails).catch((caught) =>
             ignore_error("hooks/use_email_list:use_email_list", caught),
@@ -779,7 +793,12 @@ export function use_email_list(
                   next_offset,
                   preferences.conversation_grouping ?? true,
                   preferences.inbox_sort_order ?? "newest_first",
-                  { is_read: is_read_param, sort_field, categories_enabled },
+                  {
+                    is_read: is_read_param,
+                    has_attachments: has_attachments_param,
+                    sort_field,
+                    categories_enabled,
+                  },
                 ),
             }).then((prefetched) => {
               if (
@@ -819,8 +838,9 @@ export function use_email_list(
     [
       current_view,
       list_key,
-      read_filter,
+      list_filter,
       is_read_param,
+      has_attachments_param,
       is_mail_view,
       format_options,
       user?.email,
@@ -904,6 +924,7 @@ export function use_email_list(
         {
           reuse_known_envelopes: true,
           is_read: is_read_param,
+          has_attachments: has_attachments_param,
           sort_field,
           categories_enabled,
         },
@@ -923,7 +944,7 @@ export function use_email_list(
       page_ref.current = active_page;
       state_view_ref.current = list_key;
       unverified_snapshot_view_ref.current = null;
-      if (read_filter !== "all") {
+      if (list_filter !== "all") {
         page_offset_ref.current.set(
           active_page + 1,
           refresh_offset + result.raw_consumed,
@@ -931,7 +952,7 @@ export function use_email_list(
         drift_accounted_ref.current = retain_left_filter_rows(
           loaded_emails_ref.current,
           result.emails,
-          read_filter,
+          list_filter,
         ).retained;
       }
 
@@ -946,13 +967,13 @@ export function use_email_list(
         const { emails, retained } = retain_left_filter_rows(
           prev.emails,
           merged,
-          read_filter,
+          list_filter,
         );
 
         const dropped_left = Math.max(
           0,
-          count_left_read_filter(prev.emails, read_filter) -
-            count_left_read_filter(emails, read_filter),
+          count_left_read_filter(prev.emails, list_filter) -
+            count_left_read_filter(emails, list_filter),
         );
 
         return {
@@ -980,8 +1001,9 @@ export function use_email_list(
   }, [
     current_view,
     list_key,
-    read_filter,
+    list_filter,
     is_read_param,
+    has_attachments_param,
     is_mail_view,
     format_options,
     user?.email,
@@ -1039,7 +1061,7 @@ export function use_email_list(
     const next_page = page_ref.current + 1;
     const left_filter = count_left_read_filter(
       loaded_emails_ref.current,
-      read_filter,
+      list_filter,
     );
     const drift =
       left_filter - Math.min(drift_accounted_ref.current, left_filter);
@@ -1068,7 +1090,12 @@ export function use_email_list(
         offset,
         preferences.conversation_grouping ?? true,
         preferences.inbox_sort_order ?? "newest_first",
-        { is_read: is_read_param, sort_field, categories_enabled },
+        {
+          is_read: is_read_param,
+          has_attachments: has_attachments_param,
+          sort_field,
+          categories_enabled,
+        },
       );
 
       if (
@@ -1120,8 +1147,9 @@ export function use_email_list(
   }, [
     current_view,
     list_key,
-    read_filter,
+    list_filter,
     is_read_param,
+    has_attachments_param,
     is_mail_view,
     format_options,
     user?.email,
@@ -1219,7 +1247,7 @@ export function use_email_list(
 
   useEffect(() => {
     if (
-      read_filter === "all" &&
+      list_filter === "all" &&
       state.has_initial_load &&
       !state.is_loading &&
       !state.has_load_error &&
@@ -1254,7 +1282,7 @@ export function use_email_list(
     state,
     current_view,
     list_key,
-    read_filter,
+    list_filter,
     preferences.conversation_grouping,
   ]);
 
@@ -1460,7 +1488,7 @@ export function use_email_list(
         const snapshot_context = snapshot_context_ref.current;
 
         if (
-          read_filter === "all" &&
+          list_filter === "all" &&
           snapshot_context.owner &&
           SNAPSHOT_VIEWS.has(current_view)
         ) {
@@ -1571,7 +1599,7 @@ export function use_email_list(
     is_authenticated,
     current_view,
     list_key,
-    read_filter,
+    list_filter,
     is_mail_view,
     user?.id,
     is_completing_registration,

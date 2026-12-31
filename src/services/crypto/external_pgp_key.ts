@@ -624,6 +624,7 @@ async function put_external_key(
   public_key_armored: string,
   wrapped_private_key: string,
   replaces_fingerprint?: string,
+  proof?: ReauthProof,
 ): Promise<put_outcome> {
   if (!owner_unchanged(user_id, data_kek_b64)) {
     return { ok: false, result: { ok: false, code: "ACCOUNT_CHANGED" } };
@@ -655,6 +656,7 @@ async function put_external_key(
     challenge,
     challenge_signature,
     ...(replaces_fingerprint ? { replaces_fingerprint } : {}),
+    ...(proof ?? {}),
   });
 
   if (response.error) return { ok: false, result: failure(response) };
@@ -740,14 +742,22 @@ async function store_external_key(
     normalize_external_fingerprint(state.record.fingerprint) === fingerprint
       ? state.record.published
       : false;
-  const outcome = await put_external_key(
-    normalized.key,
-    user_id,
-    data_kek_b64,
-    public_key_armored,
-    wrapped,
-    replaces_fingerprint,
-  );
+  const { outcome } = await send_with_protection_proof(async (proof) => {
+    const attempt = await put_external_key(
+      normalized.key,
+      user_id,
+      data_kek_b64,
+      public_key_armored,
+      wrapped,
+      replaces_fingerprint,
+      proof,
+    );
+
+    return {
+      outcome: attempt,
+      code: attempt.ok || attempt.result.ok ? undefined : attempt.result.code,
+    };
+  });
 
   if (!outcome.ok) return outcome.result;
 

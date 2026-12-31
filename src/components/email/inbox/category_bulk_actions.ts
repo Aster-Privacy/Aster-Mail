@@ -22,7 +22,10 @@ import type { EmailCategory } from "@/types/email";
 import type { BulkScopeAction } from "@/services/api/mail";
 import type { FlagIntents } from "@/services/read_intent";
 
-import { bulk_action_by_scope } from "@/services/api/mail";
+import {
+  bulk_action_by_scope,
+  type BulkScopeFilter,
+} from "@/services/api/mail";
 import { with_rate_limit_retry } from "@/services/api/rate_limit_retry";
 import { clear_flag_intents, note_flag_intents } from "@/services/read_intent";
 import {
@@ -58,6 +61,13 @@ const CATEGORY_ACTION_INTENTS: ReadonlyMap<BulkScopeAction, FlagIntents> =
     ["mark_unread", { is_read: false }],
     ["star", { is_starred: true }],
     ["unstar", { is_starred: false }],
+  ]);
+
+const RETURNING_ACTION_INTENTS: ReadonlyMap<BulkScopeAction, FlagIntents> =
+  new Map<BulkScopeAction, FlagIntents>([
+    ["unarchive", { is_archived: false }],
+    ["restore_trash", { is_trashed: false }],
+    ["unmark_spam", { is_spam: false }],
   ]);
 
 export const CATEGORY_SCOPE_ACTIONS: ReadonlySet<BulkScopeAction> = new Set(
@@ -132,6 +142,7 @@ async function apply_chunk(
   action: BulkScopeAction,
   intent: FlagIntents,
   chunk: string[],
+  scope: BulkScopeFilter,
 ): Promise<boolean> {
   note_flag_intents(chunk, intent);
 
@@ -141,7 +152,7 @@ async function apply_chunk(
     const response = await with_rate_limit_retry(() =>
       bulk_action_by_scope({
         action,
-        scope: {},
+        scope,
         ids: chunk,
       }),
     );
@@ -181,6 +192,34 @@ export async function run_category_scope_action(
 
   if (target_ids.length === 0) return "noop";
 
+  return apply_in_chunks(action, intent, target_ids, {}, options);
+}
+
+export async function run_ids_scope_action(
+  action: BulkScopeAction,
+  ids: string[],
+  scope: BulkScopeFilter,
+  options?: CategoryBulkOptions,
+): Promise<CategoryBulkOutcome> {
+  const intent =
+    CATEGORY_ACTION_INTENTS.get(action) ?? RETURNING_ACTION_INTENTS.get(action);
+
+  if (!intent) return "unsupported";
+
+  const target_ids = action === "mark_spam" ? without_spam_exempt(ids) : ids;
+
+  if (target_ids.length === 0) return "noop";
+
+  return apply_in_chunks(action, intent, target_ids, scope, options);
+}
+
+async function apply_in_chunks(
+  action: BulkScopeAction,
+  intent: FlagIntents,
+  target_ids: string[],
+  scope: BulkScopeFilter,
+  options?: CategoryBulkOptions,
+): Promise<CategoryBulkOutcome> {
   const total = target_ids.length;
   let completed = 0;
   let finished = true;
@@ -193,7 +232,7 @@ export async function run_category_scope_action(
       let chunk_finished: boolean;
 
       try {
-        chunk_finished = await apply_chunk(action, intent, chunk);
+        chunk_finished = await apply_chunk(action, intent, chunk, scope);
       } catch {
         failed += chunk.length;
         continue;

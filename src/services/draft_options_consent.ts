@@ -18,8 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { DraftOriginSummary } from "./draft_origin";
 import type { DraftOptionKinds, MissingFiles } from "./draft_send_options";
 
+import { request_draft_origin_confirmation } from "./draft_origin";
 import {
   find_missing_draft_options,
   recall_draft_options,
@@ -52,6 +54,7 @@ export interface DraftOptionsSend {
   known?: DraftOptionKinds;
   unresolved?: readonly unknown[];
   missing_files?: MissingFiles;
+  unconfirmed_origin?: DraftOriginSummary;
   owner?: string | null;
   on_checking?: (is_checking: boolean) => void;
   on_agreed?: (agreed: DraftOptionKinds) => void;
@@ -102,7 +105,7 @@ export function clear_confirmed_entries(
 }
 
 export function needs_draft_options_check(send: DraftOptionsSend): boolean {
-  if (send.unresolved?.length) return true;
+  if (send.unconfirmed_origin || send.unresolved?.length) return true;
 
   const { missing, is_complete } = recall_draft_options(
     send.draft_id,
@@ -149,6 +152,13 @@ async function look_up_missing(
 export async function confirm_missing_draft_options(
   send: DraftOptionsSend,
 ): Promise<boolean> {
+  if (
+    send.unconfirmed_origin &&
+    !(await request_draft_origin_confirmation(send.unconfirmed_origin))
+  ) {
+    return false;
+  }
+
   const looked_up = send.draft_id ? await look_up_missing(send) : NO_KINDS;
   const unresolved = send.unresolved ?? [];
   const missing = join_option_kinds(

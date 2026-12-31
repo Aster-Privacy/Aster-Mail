@@ -32,6 +32,7 @@ import {
   contact_from_form_data,
   contact_to_form_data,
   reconcile_entry_fields,
+  saved_contact,
 } from "./contacts_state_helpers";
 import { use_contacts_data } from "./use_contacts_data";
 
@@ -39,7 +40,6 @@ import { copy_text_or_throw } from "@/utils/copy_text";
 import { type ContactExportFormat } from "@/utils/contact_export";
 import {
   create_contact_encrypted,
-  is_contact_in_trash,
   update_contact_encrypted,
   delete_contact as api_delete_contact,
   add_contact_to_group,
@@ -57,26 +57,9 @@ import { print_contacts } from "@/utils/contact_print";
 import { export_contacts_with_groups } from "@/utils/contact_group_export";
 import { emit_contacts_changed } from "@/hooks/mail_events";
 import { with_contact_revision } from "@/lib/contact_history";
+import { safe_session_remove } from "@/lib/safe_storage";
 
-const SELECTED_CONTACT_STORAGE_KEY = "aster_contacts_selected_id";
 const GROUP_MEMBERS_CHUNK = 500;
-
-function read_stored_selection(): string | null {
-  try {
-    return sessionStorage.getItem(SELECTED_CONTACT_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function write_stored_selection(id: string | null): void {
-  try {
-    if (id) sessionStorage.setItem(SELECTED_CONTACT_STORAGE_KEY, id);
-    else sessionStorage.removeItem(SELECTED_CONTACT_STORAGE_KEY);
-  } catch {
-    return;
-  }
-}
 
 export { contact_to_form_data };
 export type {
@@ -148,24 +131,9 @@ export function use_contacts_state() {
     set_is_creating_new,
   } = use_contacts_data();
 
-  const selection_restored_ref = useRef(false);
-
   useEffect(() => {
-    if (selection_restored_ref.current || contacts.length === 0) return;
-    selection_restored_ref.current = true;
-
-    const stored = read_stored_selection();
-
-    if (!stored) return;
-
-    const match = contacts.find((contact) => contact.id === stored);
-
-    if (match) set_selected_contact(match);
-  }, [contacts, set_selected_contact]);
-
-  useEffect(() => {
-    write_stored_selection(selected_contact?.id ?? null);
-  }, [selected_contact]);
+    safe_session_remove("aster_contacts_selected_id");
+  }, []);
 
   const handle_add_click = useCallback(() => {
     set_selected_contact(null);
@@ -270,16 +238,32 @@ export function use_contacts_state() {
     set_contact_to_delete(contact);
   }, []);
 
+  const apply_saved = useCallback(
+    (id: string, response: Parameters<typeof saved_contact>[1]) => {
+      set_contacts((prev) =>
+        prev.map((c) => (c.id === id ? saved_contact(c, response) : c)),
+      );
+      set_selected_contact((prev) =>
+        prev && prev.id === id ? saved_contact(prev, response) : prev,
+      );
+    },
+    [set_contacts, set_selected_contact],
+  );
+
   const handle_confirm_delete = useCallback(async () => {
     if (!contact_to_delete) return;
 
     const deleted_at = new Date().toISOString();
 
     try {
-      const response = await update_contact_encrypted(contact_to_delete.id, {
-        ...contact_to_form_data(contact_to_delete),
-        deleted_at,
-      });
+      const response = await update_contact_encrypted(
+        contact_to_delete.id,
+        {
+          ...contact_to_form_data(contact_to_delete),
+          deleted_at,
+        },
+        contact_to_delete,
+      );
 
       if (response.error) {
         set_error(response.error);
@@ -289,7 +273,7 @@ export function use_contacts_state() {
       }
       set_contacts((prev) => prev.filter((c) => c.id !== contact_to_delete.id));
       set_trashed_contacts((prev) => [
-        { ...contact_to_delete, deleted_at },
+        saved_contact({ ...contact_to_delete, deleted_at }, response),
         ...prev,
       ]);
       set_selected_ids((prev) => {
@@ -322,10 +306,14 @@ export function use_contacts_state() {
       set_contacts((prev) => [{ ...contact, deleted_at: undefined }, ...prev]);
 
       try {
-        const response = await update_contact_encrypted(contact.id, {
-          ...contact_to_form_data(contact),
-          deleted_at: undefined,
-        });
+        const response = await update_contact_encrypted(
+          contact.id,
+          {
+            ...contact_to_form_data(contact),
+            deleted_at: undefined,
+          },
+          contact,
+        );
 
         if (response.error) {
           show_toast(response.error, "error");
@@ -333,6 +321,7 @@ export function use_contacts_state() {
 
           return;
         }
+        apply_saved(contact.id, response);
         emit_contacts_changed();
         show_toast(t("common.contact_restored"), "success");
       } catch {
@@ -415,15 +404,6 @@ export function use_contacts_state() {
 
       try {
         if (editing_contact) {
-          if (await is_contact_in_trash(editing_contact.id)) {
-            show_toast(t("common.failed_to_save_contact"), "error");
-            set_is_submitting(false);
-            set_is_form_open(false);
-            set_editing_contact(null);
-            await fetch_contacts();
-
-            return;
-          }
           const data_with_history = with_contact_revision(
             data,
             contact_to_form_data(editing_contact),
@@ -441,12 +421,15 @@ export function use_contacts_state() {
 
             return;
           }
-          const updated_contact: DecryptedContact = {
-            ...editing_contact,
-            ...data_with_history,
-            is_favorite: data.is_favorite ?? editing_contact.is_favorite,
-            updated_at: new Date().toISOString(),
-          };
+          const updated_contact = saved_contact(
+            {
+              ...editing_contact,
+              ...data_with_history,
+              is_favorite: data.is_favorite ?? editing_contact.is_favorite,
+              updated_at: new Date().toISOString(),
+            },
+            response,
+          );
 
           set_contacts((prev) =>
             prev.map((c) =>
@@ -492,7 +475,7 @@ export function use_contacts_state() {
         set_is_submitting(false);
       }
     },
-    [editing_contact, selected_contact, fetch_contacts, t],
+    [editing_contact, selected_contact, t],
   );
 
   const handle_inline_save = useCallback(
@@ -518,12 +501,15 @@ export function use_contacts_state() {
 
           return false;
         }
-        const updated_contact: DecryptedContact = {
-          ...contact,
-          ...data_with_history,
-          is_favorite: data.is_favorite ?? contact.is_favorite,
-          updated_at: new Date().toISOString(),
-        };
+        const updated_contact = saved_contact(
+          {
+            ...contact,
+            ...data_with_history,
+            is_favorite: data.is_favorite ?? contact.is_favorite,
+            updated_at: new Date().toISOString(),
+          },
+          response,
+        );
 
         set_contacts((prev) =>
           prev.map((c) => (c.id === contact.id ? updated_contact : c)),
@@ -586,14 +572,19 @@ export function use_contacts_state() {
           (selected?.id === contact.id ? selected : undefined) ??
           contacts_ref.current.find((c) => c.id === contact.id) ??
           contact;
-        const response = await update_contact_encrypted(contact.id, {
-          ...contact_to_form_data(latest),
-          is_favorite: new_state,
-        });
+        const response = await update_contact_encrypted(
+          contact.id,
+          {
+            ...contact_to_form_data(latest),
+            is_favorite: new_state,
+          },
+          latest,
+        );
 
         if (response.error) {
           throw new Error(response.error);
         }
+        apply_saved(contact.id, response);
       } catch {
         set_contacts((prev) =>
           prev.map((c) =>
@@ -700,10 +691,14 @@ export function use_contacts_state() {
         const batch = contacts_to_trash.slice(i, i + BATCH_SIZE);
         const results = await Promise.allSettled(
           batch.map((contact) =>
-            update_contact_encrypted(contact.id, {
-              ...contact_to_form_data(contact),
-              deleted_at,
-            }),
+            update_contact_encrypted(
+              contact.id,
+              {
+                ...contact_to_form_data(contact),
+                deleted_at,
+              },
+              contact,
+            ),
           ),
         );
 
@@ -775,16 +770,22 @@ export function use_contacts_state() {
 
         const results = await Promise.allSettled(
           batch.map((contact) =>
-            update_contact_encrypted(contact.id, {
-              ...contact_to_form_data(contact),
-              is_favorite: new_favorite_state,
-            }),
+            update_contact_encrypted(
+              contact.id,
+              {
+                ...contact_to_form_data(contact),
+                is_favorite: new_favorite_state,
+              },
+              contact,
+            ),
           ),
         );
 
         results.forEach((result, batch_index) => {
           if (result.status === "rejected" || result.value?.error) {
             failed_ids.add(batch[batch_index].id);
+          } else {
+            apply_saved(batch[batch_index].id, result.value);
           }
         });
       }
@@ -846,17 +847,20 @@ export function use_contacts_state() {
       );
 
       try {
-        const response = await update_contact_encrypted(contact.id, restored);
+        const response = await update_contact_encrypted(
+          contact.id,
+          restored,
+          contact,
+        );
 
         if (response.error) {
           show_toast(t("common.failed_to_update_contact"), "error");
 
           return;
         }
-        const updated_contact = contact_from_form_data(
-          contact,
-          restored,
-          new Date().toISOString(),
+        const updated_contact = saved_contact(
+          contact_from_form_data(contact, restored, new Date().toISOString()),
+          response,
         );
 
         set_contacts((prev) =>
@@ -1072,12 +1076,22 @@ export function use_contacts_state() {
                 ? [...current, group_id]
                 : current.filter((id) => id !== group_id);
 
-              return update_contact_encrypted(contact.id, {
-                ...contact_to_form_data(contact),
-                groups: next_groups,
-              });
+              return update_contact_encrypted(
+                contact.id,
+                {
+                  ...contact_to_form_data(contact),
+                  groups: next_groups,
+                },
+                contact,
+              );
             }),
           );
+
+          results.forEach((result, batch_index) => {
+            if (result.status === "fulfilled" && !result.value?.error) {
+              apply_saved(batch[batch_index].id, result.value);
+            }
+          });
 
           if (
             results.some(
@@ -1163,14 +1177,19 @@ export function use_contacts_state() {
           throw new Error(membership.error);
         }
 
-        const response = await update_contact_encrypted(contact.id, {
-          ...contact_to_form_data(contact),
-          groups: next_groups,
-        });
+        const response = await update_contact_encrypted(
+          contact.id,
+          {
+            ...contact_to_form_data(contact),
+            groups: next_groups,
+          },
+          contact,
+        );
 
         if (response.error) {
           throw new Error(response.error);
         }
+        apply_saved(contact.id, response);
         emit_contact_groups_changed();
       } catch {
         apply_locally(current);

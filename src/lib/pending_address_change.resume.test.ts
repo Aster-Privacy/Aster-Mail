@@ -35,18 +35,12 @@ const pending = {
 describe("is_address_change_resumable", () => {
   beforeEach(() => sessionStorage.clear());
 
-  it("offers a resume only while the dialog is closed", () => {
-    expect(is_address_change_resumable(pending.current_address, false)).toBe(
-      false,
-    );
-    save_pending_address_change(pending);
+  it("offers a resume only while the dialog is closed", async () => {
+    expect(await is_address_change_resumable(pending.current_address, false)).toBe(false);
+    await save_pending_address_change(pending);
 
-    expect(is_address_change_resumable(pending.current_address, false)).toBe(
-      true,
-    );
-    expect(is_address_change_resumable(pending.current_address, true)).toBe(
-      false,
-    );
-    expect(is_address_change_resumable(undefined, false)).toBe(false);
+    expect(await is_address_change_resumable(pending.current_address, false)).toBe(true);
+    expect(await is_address_change_resumable(pending.current_address, true)).toBe(false);
+    expect(await is_address_change_resumable(undefined, false)).toBe(false);
   });
 });

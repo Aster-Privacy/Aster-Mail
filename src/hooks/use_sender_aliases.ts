@@ -163,6 +163,8 @@ let cached_catch_all_domains: CustomDomain[] = [];
 let cached_pending_domain_names: string[] = [];
 let cached_disabled_addresses: string[] = [];
 let cached_external_options: SenderOption[] = [];
+let cached_off_options: SenderOption[] = [];
+let cached_off_domain_options: SenderOption[] = [];
 let cached_ghost_options: SenderOption[] = [];
 let cached_user: User | null = null;
 let cached_domain_routing_tokens: Map<string, string> = new Map();
@@ -211,6 +213,8 @@ export function clear_sender_aliases_cache(): void {
   cached_pending_domain_names = [];
   cached_disabled_addresses = [];
   cached_external_options = [];
+  cached_off_options = [];
+  cached_off_domain_options = [];
   cached_ghost_options = [];
   cached_user = null;
   cached_domain_routing_tokens = new Map();
@@ -263,6 +267,14 @@ async function load_sender_alias_caches(
     const hashes = await build_alias_hash_map(enabled_aliases);
 
     cached_aliases = enabled_aliases;
+    cached_off_options = decrypted
+      .filter((a) => !a.is_enabled || a.removed_for_safety)
+      .map((a) => ({
+        id: a.id,
+        email: a.full_address,
+        type: "alias" as const,
+        is_enabled: false,
+      }));
     cached_alias_hashes = hashes;
     observer?.on_progress?.();
   }
@@ -283,6 +295,7 @@ async function load_sender_alias_caches(
 
   const domain_sender_options: SenderOption[] = [];
   const domain_routing_tokens = new Map<string, string>();
+  const off_domain_options: SenderOption[] = [];
 
   const address_results = await Promise.all(
     active_domains.map((domain) => list_domain_addresses(domain.id)),
@@ -301,6 +314,12 @@ async function load_sender_alias_caches(
     for (const addr of decrypted_addresses) {
       if (!addr.is_enabled) {
         disabled_addresses.push(`${addr.local_part}@${domain.domain_name}`);
+        off_domain_options.push({
+          id: `domain-${addr.id}`,
+          email: `${addr.local_part}@${domain.domain_name}`,
+          type: "domain",
+          is_enabled: false,
+        });
         continue;
       }
 
@@ -331,6 +350,7 @@ async function load_sender_alias_caches(
 
   if (!domain_fetch_failed || cached_domain_options.length === 0) {
     cached_domain_options = domain_sender_options;
+    cached_off_domain_options = off_domain_options;
     cached_domain_routing_tokens = domain_routing_tokens;
     cached_catch_all_domains = active_domains;
     cached_disabled_addresses = disabled_addresses;
@@ -452,12 +472,13 @@ function publish_own_address_entries(): void {
       Boolean(address) && !is_primary_address(address, primary),
   );
 
-  if (addresses.length === 0) return;
-
   void import("@/services/crypto/address_identity_directory")
-    .then(({ publish_address_entries }) =>
-      publish_address_entries(vault, addresses),
-    )
+    .then(async (directory) => {
+      if (addresses.length > 0) {
+        await directory.publish_address_entries(vault, addresses);
+      }
+      await directory.refresh_held_address_entry(vault, primary);
+    })
     .catch(() => undefined);
 }
 
@@ -521,6 +542,10 @@ export function use_sender_aliases(
   );
   const [ghost_options, set_ghost_options] =
     useState<SenderOption[]>(cached_ghost_options);
+  const [off_options, set_off_options] = useState<SenderOption[]>(() => [
+    ...cached_off_options,
+    ...cached_off_domain_options,
+  ]);
   const [loading, set_loading] = useState(!cache_populated);
   const [user, set_user] = useState<User | null>(cached_user);
 
@@ -534,6 +559,7 @@ export function use_sender_aliases(
     set_disabled_addresses(cached_disabled_addresses);
     set_ghost_options(cached_ghost_options);
     set_external_options(cached_external_options);
+    set_off_options([...cached_off_options, ...cached_off_domain_options]);
   }, []);
 
   const sending_blocks = use_sending_blocks();
@@ -621,6 +647,7 @@ export function use_sender_aliases(
         : []),
     ],
     pending_domain_names,
+    off_options,
     loading,
     refresh: load_aliases,
   };

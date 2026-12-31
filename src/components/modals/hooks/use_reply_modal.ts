@@ -125,6 +125,7 @@ import {
   prompt_attachment_upgrade,
 } from "@/services/attachment_rejection";
 import { send_via_external_account } from "@/services/api/external_accounts";
+import { external_sent_key } from "@/components/compose/external_sent_message";
 import { block_if_sending_limited } from "@/services/sending_state";
 import {
   draft_save_refused,
@@ -153,6 +154,7 @@ import {
   signature_option_kinds,
   to_draft_send_options,
   unresolved_draft_options,
+  draft_public_key_choice,
   with_draft_controls,
 } from "@/services/draft_send_options";
 import { with_draft_kind } from "@/services/draft_kind";
@@ -169,6 +171,12 @@ import {
   linked_sender_awaits_settings,
   linked_sender_lacks_protection,
 } from "@/components/compose/linked_sender_gate";
+import {
+  resolve_attach_public_key,
+  with_outgoing_public_key,
+} from "@/services/public_key_attachment";
+import { use_public_key_option } from "@/components/compose/use_public_key_option";
+import { is_unconfirmed_draft } from "@/services/draft_origin";
 
 export function use_reply_modal(props: UseReplyModalProps) {
   const lane_viewer = useId();
@@ -253,6 +261,8 @@ export function use_reply_modal(props: UseReplyModalProps) {
     expiry_password,
     set_expiry_password,
     current_draft_fields,
+    carried_fields,
+    choose_public_key,
     pgp_override,
     toggle_pgp,
     clear_unresolved,
@@ -487,9 +497,21 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
   const find_options_check = useCallback((): DraftOptionsSend | null => {
     const draft_id = recorded_draft_id();
-    const unresolved = unresolved_draft_options(current_draft_fields());
+    const fields = current_draft_fields();
+    const unresolved = unresolved_draft_options(fields);
+    const unconfirmed_origin = is_unconfirmed_draft(fields)
+      ? {
+          from: selected_sender?.email ?? user?.email,
+          to: [],
+          cc: [],
+          bcc: [],
+          files: attachments.map((attachment) => attachment.name),
+        }
+      : undefined;
 
-    if (!draft_id && unresolved.length === 0) return null;
+    if (!draft_id && unresolved.length === 0 && !unconfirmed_origin) {
+      return null;
+    }
 
     const check = {
       draft_id: draft_id ?? "",
@@ -504,6 +526,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
         : undefined,
       owner: send_owner(),
       unresolved,
+      ...(unconfirmed_origin ? { unconfirmed_origin } : {}),
     };
 
     return needs_draft_options_check(check) ? check : null;
@@ -514,6 +537,9 @@ export function use_reply_modal(props: UseReplyModalProps) {
     expires_at,
     expiry_password,
     current_draft_fields,
+    attachments,
+    selected_sender,
+    user,
   ]);
 
   const open_token_ref = useRef(0);
@@ -602,6 +628,11 @@ export function use_reply_modal(props: UseReplyModalProps) {
       try {
         const is_confirmed = await confirm_missing_draft_options({
           ...check,
+          ...(check.unconfirmed_origin
+            ? {
+                unconfirmed_origin: { ...check.unconfirmed_origin, ...to_send },
+              }
+            : {}),
           on_checking,
           on_agreed: (kinds) => {
             agreed = { draft_id: check.draft_id, kinds };
@@ -948,12 +979,23 @@ export function use_reply_modal(props: UseReplyModalProps) {
       return;
     }
 
+    const attach_public_key = await resolve_attach_public_key(
+      draft_public_key_choice(saved_fields),
+      preferences.attach_public_key,
+      selected_sender?.email || user?.email,
+    );
+
     if (selected_sender?.type === "external" && selected_sender.address_hash) {
       const subject = reply_subject;
+      const outgoing = await with_outgoing_public_key({
+        attach_public_key,
+        attachments,
+        sender_email: selected_sender.email,
+      });
       const { body: external_body, attachments: external_attachments } =
         prepare_external_account_send(
           message_with_signature,
-          attachments,
+          outgoing.attachments ?? attachments,
           is_plain_text_mode,
         );
       const ext_result = await send_via_external_account(
@@ -988,7 +1030,15 @@ export function use_reply_modal(props: UseReplyModalProps) {
       is_sending_ref.current = false;
       send_lock_started_at_ref.current = 0;
       play_email_sent_sound();
-      show_toast(t("common.email_sent_via_external"), "success");
+      show_toast(
+        t(
+          external_sent_key(
+            "data" in ext_result ? ext_result.data : undefined,
+            "common.email_sent_via_external",
+          ),
+        ),
+        "success",
+      );
       emit_email_sent();
 
       await discard_sent_draft();
@@ -1373,6 +1423,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
           require_encryption: preferences.require_encryption === true,
           is_plain_text: is_plain_text_mode,
           priority: outgoing_priority(priority),
+          ...(attach_public_key ? { attach_public_key: true } : {}),
           lock_scope,
           shown_locked,
           owner_account_id: send_owner(),
@@ -1444,6 +1495,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     expires_at,
     expiry_password,
     preferences.require_encryption,
+    preferences.attach_public_key,
     plan_limits,
     is_feature_locked,
     build_quoted_content,
@@ -1716,6 +1768,16 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
       on_close();
 
+      if (
+        await resolve_attach_public_key(
+          draft_public_key_choice(current_draft_fields()),
+          preferences.attach_public_key,
+          scheduled_sender_email,
+        )
+      ) {
+        show_toast(t("common.scheduled_no_public_key"), "info");
+      }
+
       setTimeout(() => {
         emit_scheduled_changed({ action: "created" });
       }, EVENT_DISPATCH_DELAY_MS);
@@ -1757,6 +1819,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     expires_at,
     expiry_password,
     preferences.require_encryption,
+    preferences.attach_public_key,
     preferences.show_encryption_indicators,
     thread_token,
     target_email_id,
@@ -2195,6 +2258,13 @@ export function use_reply_modal(props: UseReplyModalProps) {
   const is_valid = reply_message.trim().length > 0;
   const can_send = is_valid && !is_sending;
 
+  const public_key_option = use_public_key_option({
+    sender_email: selected_sender?.email || user?.email,
+    fields: carried_fields,
+    preference: preferences.attach_public_key,
+    choose: choose_public_key,
+  });
+
   return {
     lane_viewer,
     lock_scope,
@@ -2253,12 +2323,14 @@ export function use_reply_modal(props: UseReplyModalProps) {
     set_scheduled_time,
     is_scheduling,
     draft_status,
+    is_draft_unconfirmed: is_unconfirmed_draft(current_draft_fields()),
     last_saved_time,
     show_delete_confirm,
     set_show_delete_confirm,
     is_plain_text_mode,
     priority,
     set_priority,
+    ...public_key_option,
     message_editor_ref,
     file_input_ref,
     attachments_scroll_ref,

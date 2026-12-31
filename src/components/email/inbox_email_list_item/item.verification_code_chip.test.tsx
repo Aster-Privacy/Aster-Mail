@@ -24,6 +24,20 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+const hoisted = vi.hoisted(() => ({
+  copy_with_toast: vi.fn(),
+  mark_copied_code_read: vi.fn(),
+}));
+
+vi.mock("@/utils/copy_with_toast", () => ({
+  copy_with_toast: hoisted.copy_with_toast,
+}));
+
+vi.mock("@/services/copied_code_read", () => ({
+  copied_code_message_from_row: (row: { id: string }) => ({ id: row.id }),
+  mark_copied_code_read: hoisted.mark_copied_code_read,
+}));
+
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({
     t: (key: string) => key,
@@ -159,6 +173,27 @@ describe("InboxEmailListItem verification code chip", () => {
     expect(buttons.length).toBeGreaterThan(0);
     expect(row.textContent).toContain("482913");
   });
+
+  it.each([true, false])(
+    "marks the row's message read only after a copy (%s), without hover actions",
+    async (copied) => {
+      hoisted.copy_with_toast.mockResolvedValue(copied);
+      hoisted.mark_copied_code_read.mockClear();
+      const row = render_row({
+        sender_email: "no-reply@example.com",
+        subject: "Your sign-in code",
+        preview: "Your verification code is 482913. It expires in 10 minutes.",
+      });
+
+      await act(async () => {
+        copy_buttons(row)[0].click();
+      });
+
+      expect(
+        hoisted.mark_copied_code_read.mock.calls.map((call) => call[0]),
+      ).toEqual(copied ? [{ id: "email-1" }] : []);
+    },
+  );
 
   it.each(["comfortable", "compact"] as const)(
     "keeps one copy code chip clear of the hover actions in %s rows",

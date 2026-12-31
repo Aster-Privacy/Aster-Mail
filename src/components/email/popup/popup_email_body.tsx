@@ -38,6 +38,7 @@ import { Button } from "@aster/ui";
 
 import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_details_banner";
 import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
+import { copied_code_message_from_reader } from "@/services/copied_code_read";
 import { ShippingDetailsBanner } from "@/components/email/banners/shipping_details_banner";
 import { invite_sender_proof } from "@/components/email/shared/sender_identity_carry";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
@@ -88,7 +89,6 @@ interface PopupEmailBodyProps {
   };
   external_content_mode: "always" | undefined;
   snoozed_until?: string;
-  format_email_popup: (date: Date) => string;
   current_user_email: string;
   on_close: () => void;
   on_compose?: (email: string) => void;
@@ -154,7 +154,6 @@ export function PopupEmailBody({
   external_content_state,
   external_content_mode,
   snoozed_until,
-  format_email_popup,
   current_user_email,
   on_close,
   on_compose,
@@ -320,6 +319,13 @@ export function PopupEmailBody({
             code={extraction_result?.verification_code}
             email_id={email.id}
             is_spam={!!is_spam}
+            read_target={copied_code_message_from_reader({
+              id: email.id,
+              is_read: email.is_read,
+              thread_token: mail_item?.thread_token,
+              thread_messages,
+              pending_count: pending_thread_count,
+            })}
             sender_email={email.sender_email}
             sender_name={email.sender}
           />
@@ -355,7 +361,6 @@ export function PopupEmailBody({
 
           <PopupEmailHeader
             email={email}
-            format_email_popup={format_email_popup}
             is_fullscreen={is_fullscreen}
             is_hint_visible={is_hint_visible}
             label_hints={label_hints}

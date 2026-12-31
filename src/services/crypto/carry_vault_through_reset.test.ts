@@ -474,4 +474,29 @@ describe("carry_vault_through_reset", () => {
       "folder-c": { key: "digest-c", current: true },
     });
   });
+
+  it(
+    "keeps storage keys that still have items to move",
+    LONG_TEST,
+    async () => {
+      const unswept = array_to_base64(
+        crypto.getRandomValues(new Uint8Array(32)),
+      );
+      const carried = await carry_vault_through_reset(
+        {
+          identity_key: await identity_for(OLD_PASSWORD),
+          signed_prekey: "old-spk",
+          signed_prekey_private: "old-spk-private",
+          recovery_codes: [],
+          unswept_server_known_keks: [unswept],
+        },
+        OLD_PASSWORD,
+        await fresh_vault_for(NEW_PASSWORD),
+        NEW_PASSWORD,
+      );
+
+      expect(carried.unswept_server_known_keks).toEqual([unswept]);
+      expect(keks_of(carried)).not.toContain(unswept);
+    },
+  );
 });

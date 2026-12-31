@@ -153,7 +153,11 @@ export async function push_vault_to_server(
 
   if (current_account?.user?.id !== expected_user_id) return null;
 
-  const opened = await open_vault_for_write(encrypted_vault, vault_nonce, vault);
+  const opened = await open_vault_for_write(
+    encrypted_vault,
+    vault_nonce,
+    vault,
+  );
 
   if (!opened) return null;
 
@@ -370,7 +374,7 @@ function retain_replaced_pq_identity(
   vault: EncryptedVault,
   next_vault: EncryptedVault,
 ): EncryptedVault["ratchet_previous_keys"] {
-  if (!vault.ratchet_pq_identity_key || !vault.ratchet_pq_identity_public) {
+  if (!vault.ratchet_pq_identity_key) {
     return vault.ratchet_previous_keys;
   }
 
@@ -601,6 +605,24 @@ async function fetch_server_vault(): Promise<ServerVaultFetch> {
     };
   } catch {
     return { kind: "error" };
+  }
+}
+
+export async function read_server_vault(
+  passphrase: string,
+): Promise<EncryptedVault | null> {
+  const server_vault = await fetch_server_vault();
+
+  if (server_vault.kind !== "ok") return null;
+
+  try {
+    return await decrypt_vault(
+      server_vault.encrypted_vault,
+      server_vault.vault_nonce,
+      passphrase,
+    );
+  } catch {
+    return null;
   }
 }
 
@@ -859,13 +881,14 @@ async function run_locked_with_vault(
       !!vault.ratchet_signed_prekey_public;
 
     const pq_from_seed =
-      !vault.ratchet_pq_identity_key && vault.ratchet_pq_identity_seed
+      (!vault.ratchet_pq_identity_key || !vault.ratchet_pq_identity_public) &&
+      vault.ratchet_pq_identity_seed
         ? derive_pq_identity_from_seed(vault.ratchet_pq_identity_seed)
         : null;
 
     const has_pq =
-      (!!vault.ratchet_pq_identity_key || !!pq_from_seed) &&
-      (!!vault.ratchet_pq_identity_public || !!pq_from_seed) &&
+      !!vault.ratchet_pq_identity_key &&
+      !!vault.ratchet_pq_identity_public &&
       !!vault.ratchet_pq_identity_seed;
 
     if (
@@ -967,11 +990,14 @@ async function run_locked_with_vault(
     }
 
     if (has_ecdh && ecdh_consistent && !has_pq) {
-      const pq_keys = await generate_pq_identity_keys();
+      if (!pq_from_seed) {
+        const pq_keys = await generate_pq_identity_keys();
 
-      next_vault.ratchet_pq_identity_key = pq_keys.pq_identity_secret;
-      next_vault.ratchet_pq_identity_public = pq_keys.pq_identity_public;
-      next_vault.ratchet_pq_identity_seed = pq_keys.pq_identity_seed;
+        next_vault.ratchet_pq_identity_key = pq_keys.pq_identity_secret;
+        next_vault.ratchet_pq_identity_public = pq_keys.pq_identity_public;
+        next_vault.ratchet_pq_identity_seed = pq_keys.pq_identity_seed;
+      }
+
       next_vault.ratchet_previous_keys = retain_replaced_pq_identity(
         vault,
         next_vault,
@@ -1000,7 +1026,7 @@ async function run_locked_with_vault(
         next_vault.ratchet_pq_identity_key = restored_pq.pq_identity_secret;
         next_vault.ratchet_pq_identity_public = restored_pq.pq_identity_public;
         next_vault.ratchet_pq_identity_seed = kept_set.ratchet_pq_identity_seed;
-      } else if (!has_pq) {
+      } else if (!has_pq && !pq_from_seed) {
         const pq_keys = await generate_pq_identity_keys();
 
         next_vault.ratchet_pq_identity_key = pq_keys.pq_identity_secret;
@@ -1075,7 +1101,7 @@ async function run_locked_with_vault(
       user_id,
       next_vault.vault_format,
       next_vault,
-      vault,
+      { ...vault, ratchet_previous_keys: undefined },
     );
 
     if (!pushed) return false;

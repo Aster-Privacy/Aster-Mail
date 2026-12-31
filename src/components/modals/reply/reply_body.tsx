@@ -55,6 +55,7 @@ import {
   ComposeFileInputSimple,
   AttachmentListSimple,
 } from "@/components/compose/compose_shared";
+import { DraftOriginNotice } from "@/components/compose/draft_origin_notice";
 
 interface ReplyBodyProps {
   selected_sender: SenderOption | null;
@@ -88,6 +89,7 @@ interface ReplyBodyProps {
   error_message: string | null;
   set_error_message: (val: string | null) => void;
   attachment_error: string | null;
+  is_draft_unconfirmed?: boolean;
   set_attachment_error: (val: string | null) => void;
   file_input_ref: React.RefObject<HTMLInputElement>;
   handle_file_select: (event: React.ChangeEvent<HTMLInputElement>) => void;
@@ -111,6 +113,9 @@ interface ReplyBodyProps {
   toggle_plain_text_mode: () => void;
   priority?: MailPriority;
   set_priority?: (priority: MailPriority) => void;
+  attach_public_key?: boolean;
+  public_key_available?: boolean;
+  toggle_attach_public_key?: () => void;
   handle_template_select: (content: string) => void;
   is_mac: boolean;
   from_mismatch?: ReplyFromMismatchState;
@@ -148,6 +153,7 @@ export function ReplyBody({
   error_message,
   set_error_message,
   attachment_error,
+  is_draft_unconfirmed,
   set_attachment_error,
   file_input_ref,
   handle_file_select,
@@ -171,6 +177,9 @@ export function ReplyBody({
   toggle_plain_text_mode,
   priority,
   set_priority,
+  attach_public_key,
+  public_key_available,
+  toggle_attach_public_key,
   handle_template_select,
   is_mac,
   from_mismatch,
@@ -389,6 +398,8 @@ export function ReplyBody({
         />
       )}
 
+      {!is_minimized && is_draft_unconfirmed && <DraftOriginNotice />}
+
       {!is_minimized && error_message && (
         <ComposeNotice
           message={error_message}
@@ -466,6 +477,9 @@ export function ReplyBody({
             toggle_plain_text_mode,
             priority,
             set_priority,
+            attach_public_key,
+            public_key_available,
+            toggle_attach_public_key,
           }}
           extra_toolbar_items={
             <SignaturePicker

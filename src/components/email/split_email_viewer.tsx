@@ -65,6 +65,7 @@ import {
   ViewerErrorState,
   get_external_content_mode,
 } from "@/components/email/viewer_shared";
+import { use_steady_open } from "@/components/email/viewer_shared/use_steady_open";
 import { use_spam_confirm } from "@/components/email/use_spam_confirm";
 import { use_block_sender_confirm } from "@/components/email/use_block_sender_confirm";
 import {
@@ -480,6 +481,84 @@ export function SplitEmailViewer({
     preferences.default_reply_behavior,
   ]);
 
+  const email = viewer.is_content_current ? viewer.email : null;
+  const header_email = email
+    ? displayed_header(email, viewer.thread_messages)
+    : email;
+
+  const show_content_skeleton =
+    (!content_ready || viewer.is_loading || !email) && !viewer.error;
+
+  const steady = use_steady_open(
+    !!email && !viewer.is_loading,
+    email ? (
+      <ViewerToolbarActions
+        labels={labels}
+        show_nav
+        show_read_toggle
+        button_px={36}
+        button_size="h-9 w-9"
+        can_go_next={can_go_next}
+        can_go_prev={can_go_prev}
+        current_index={current_index}
+        dropdown_align="start"
+        email={email}
+        folders={folders}
+        icon_size="w-5 h-5"
+        is_archive_loading={viewer.is_archive_loading}
+        is_archived={email.is_archived === true}
+        is_pin_loading={viewer.is_pin_loading}
+        is_pinned={viewer.is_pinned}
+        is_read={viewer.is_read}
+        is_spam={viewer.mail_item?.is_spam === true}
+        is_spam_loading={viewer.is_spam_loading}
+        is_trash_loading={viewer.is_trash_loading}
+        mail_item={viewer.mail_item}
+        on_archive={viewer.handle_archive}
+        on_block_sender_on_alias={
+          viewer.show_block_sender_on_alias
+            ? viewer.handle_block_sender_on_alias
+            : undefined
+        }
+        on_folder_toggle={on_folder_toggle}
+        on_move_out_of_bin={on_move_out_of_bin}
+        on_navigate_next={on_navigate_next}
+        on_navigate_prev={on_navigate_prev}
+        on_not_spam={viewer.handle_not_spam}
+        on_report_phishing={
+          phishing_target
+            ? () =>
+                request_spam(
+                  () =>
+                    viewer.handle_per_message_report_phishing(phishing_target),
+                  phishing_target.is_spam === true,
+                )
+            : undefined
+        }
+        is_phishing_reported={phishing_target_reported}
+        on_pin_toggle={viewer.handle_pin_toggle}
+        on_print={viewer.handle_print}
+        on_read_toggle={viewer.handle_read_toggle}
+        on_snooze={on_snooze}
+        on_spam={
+          viewer.mail_item?.item_type === "sent" ||
+          !is_spam_reportable(viewer.mail_item ?? {})
+            ? undefined
+            : () => request_spam(viewer.handle_spam)
+        }
+        on_trash={viewer.handle_trash}
+        on_unarchive={viewer.handle_unarchive}
+        on_unsubscribe={viewer.handle_unsubscribe}
+        show_block_sender_on_alias={viewer.show_block_sender_on_alias}
+        show_pin={false}
+        thread_expand_state={viewer.thread_expand_state}
+        thread_list_ref={viewer.thread_list_ref}
+        thread_messages={viewer.thread_messages}
+        total_count={total_count}
+      />
+    ) : null,
+  );
+
   if (viewer.error || (!viewer.email && !viewer.is_loading)) {
     return (
       <div className="flex flex-col h-full bg-surf-primary">
@@ -508,94 +587,23 @@ export function SplitEmailViewer({
     );
   }
 
-  const email = viewer.is_content_current ? viewer.email : null;
-  const header_email = email
-    ? displayed_header(email, viewer.thread_messages)
-    : email;
-
-  const show_content_skeleton =
-    (!content_ready || viewer.is_loading || !email) && !viewer.error;
-
   const viewer_content = (
     <div className="flex flex-col h-full bg-surf-primary" data-reading-pane="">
-      <div className="flex items-center gap-1 px-2 @md:px-3 box-content min-h-[52px] border-b border-edge-primary flex-shrink-0">
-        {email ? (
-          <ViewerToolbarActions
-            labels={labels}
-            show_nav
-            show_read_toggle
-            button_px={36}
-            button_size="h-9 w-9"
-            can_go_next={can_go_next}
-            can_go_prev={can_go_prev}
-            current_index={current_index}
-            dropdown_align="start"
-            email={email}
-            folders={folders}
-            icon_size="w-5 h-5"
-            is_archive_loading={viewer.is_archive_loading}
-            is_archived={email.is_archived === true}
-            is_pin_loading={viewer.is_pin_loading}
-            is_pinned={viewer.is_pinned}
-            is_read={viewer.is_read}
-            is_spam={viewer.mail_item?.is_spam === true}
-            is_spam_loading={viewer.is_spam_loading}
-            is_trash_loading={viewer.is_trash_loading}
-            mail_item={viewer.mail_item}
-            on_archive={viewer.handle_archive}
-            on_block_sender_on_alias={
-              viewer.show_block_sender_on_alias
-                ? viewer.handle_block_sender_on_alias
-                : undefined
-            }
-            on_folder_toggle={on_folder_toggle}
-            on_move_out_of_bin={on_move_out_of_bin}
-            on_navigate_next={on_navigate_next}
-            on_navigate_prev={on_navigate_prev}
-            on_not_spam={viewer.handle_not_spam}
-            on_report_phishing={
-              phishing_target
-                ? () =>
-                    request_spam(
-                      () =>
-                        viewer.handle_per_message_report_phishing(
-                          phishing_target,
-                        ),
-                      phishing_target.is_spam === true,
-                    )
-                : undefined
-            }
-            is_phishing_reported={phishing_target_reported}
-            on_pin_toggle={viewer.handle_pin_toggle}
-            on_print={viewer.handle_print}
-            on_read_toggle={viewer.handle_read_toggle}
-            on_snooze={on_snooze}
-            on_spam={
-              viewer.mail_item?.item_type === "sent" ||
-              !is_spam_reportable(viewer.mail_item ?? {})
-                ? undefined
-                : () => request_spam(viewer.handle_spam)
-            }
-            on_trash={viewer.handle_trash}
-            on_unarchive={viewer.handle_unarchive}
-            on_unsubscribe={viewer.handle_unsubscribe}
-            show_block_sender_on_alias={viewer.show_block_sender_on_alias}
-            show_pin={false}
-            thread_expand_state={viewer.thread_expand_state}
-            thread_list_ref={viewer.thread_list_ref}
-            thread_messages={viewer.thread_messages}
-            total_count={total_count}
-          />
-        ) : (
+      <div
+        ref={steady.toolbar_ref}
+        className="flex items-center gap-1 px-2 @md:px-3 box-content min-h-[52px] border-b border-edge-primary flex-shrink-0"
+      >
+        {steady.toolbar ?? (
           <div className="flex items-center gap-1 flex-shrink-0"></div>
         )}
 
-        <div data-toolbar-space className="flex-1" />
+        <div data-toolbar-persist data-toolbar-space className="flex-1" />
 
         {on_expand && (
           <Tooltip tip={t("mail.open_full_view")}>
             <button
               aria-label={t("mail.open_full_view")}
+              data-toolbar-persist
               className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] hover:text-txt-primary"
               onClick={on_expand}
             >
@@ -606,6 +614,7 @@ export function SplitEmailViewer({
 
         <button
           aria-label={t("common.close")}
+          data-toolbar-persist
           className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] hover:text-txt-primary"
           onClick={on_close}
         >
@@ -617,7 +626,8 @@ export function SplitEmailViewer({
       <div className="relative flex-1 min-h-0">
         {show_content_skeleton && (
           <EmailOpenSkeleton
-            is_message_shown={!!email && !viewer.is_loading}
+            is_message_shown={steady.is_message_uncovered}
+            reveal_delay_ms={steady.skeleton_delay_ms}
             variant="split"
           />
         )}

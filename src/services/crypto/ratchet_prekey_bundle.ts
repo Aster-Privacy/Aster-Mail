@@ -43,6 +43,7 @@ import { type PrekeyBundle } from "./x3dh";
 import { type PublishedIdentityEntry } from "./sender_key_retirement";
 
 import { strip_plus_tag } from "@/utils/address_dots";
+import { ignore_error } from "@/lib/ignore_error";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 
 export { clear_ratchet_lookup_cooldowns } from "./ratchet_lookup_cooldown";
@@ -290,6 +291,14 @@ async function republish_with_proof(
   return upload_prekey_bundle_result(vault, owner_user_id, undefined, proof);
 }
 
+function complete_vault_then_publish(): void {
+  void import("./ensure_ratchet_keys")
+    .then(({ ensure_ratchet_keys }) => ensure_ratchet_keys())
+    .catch((caught) =>
+      ignore_error("services/crypto/ratchet_prekey_bundle:complete", caught),
+    );
+}
+
 export async function upload_prekey_bundle_result(
   vault: EncryptedVault,
   owner_user_id: string | null = capture_publish_owner(),
@@ -302,6 +311,12 @@ export async function upload_prekey_bundle_result(
   if (!identity_public || !signed_prekey_public) return { ok: false };
 
   if (!vault.identity_key) return { ok: false, code: "unsigned_refused" };
+
+  if (!vault.ratchet_pq_identity_public) {
+    complete_vault_then_publish();
+
+    return { ok: false, code: "pq_identity_missing" };
+  }
 
   const passphrase = get_passphrase_from_memory();
 
@@ -339,7 +354,7 @@ export async function upload_prekey_bundle_result(
     signed_prekey: signed_prekey_public,
     signed_prekey_signature: signature,
     one_time_prekeys: [],
-    pq_kem_public_key: vault.ratchet_pq_identity_public ?? null,
+    pq_kem_public_key: vault.ratchet_pq_identity_public,
     ...account_fields,
     ...proof,
   });

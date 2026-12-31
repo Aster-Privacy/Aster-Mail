@@ -45,6 +45,11 @@ import {
 import { ingest_unseen_reaction_flags } from "@/services/unseen_reactions";
 import { note_purged_mail } from "@/services/search/index_removals";
 import {
+  note_moved_from_sent,
+  note_sent_move,
+  set_sent_moves_supported,
+} from "@/services/sent_moves";
+import {
   note_own_mail_mutation,
   begin_bulk_mutation_hold,
   settle_own_mail_mutation,
@@ -103,6 +108,7 @@ export interface MailItem {
   routing_token?: string;
   created_at: string;
   labels?: MailItemLabel[];
+  moved_from_sent?: boolean;
   encrypted_metadata?: string;
   metadata_nonce?: string;
   metadata_version?: number;
@@ -157,6 +163,7 @@ export interface ListMailItemsParams {
   is_archived?: boolean;
   is_spam?: boolean;
   is_read?: boolean;
+  has_attachments?: boolean;
   include_spam?: boolean;
   include_trash?: boolean;
   ids?: string[];
@@ -171,6 +178,7 @@ export interface ListMailItemsParams {
   skip_total?: boolean;
   include_envelope?: boolean;
   pinned_first?: boolean;
+  exclude_moved_sent?: boolean;
   folder_unlock_token?: string;
 }
 
@@ -218,6 +226,7 @@ export interface BulkUpdateRequest {
 
 export interface MailItemFolderRequest {
   folder_token: string;
+  moved_from_sent?: boolean;
 }
 
 export interface MailItemFoldersResponse {
@@ -247,6 +256,7 @@ export interface MailUserStatsResponse {
   total_items_collapsed?: number;
   inbox: number;
   sent: number;
+  sent_not_moved?: number;
   drafts: number;
   scheduled: number;
   starred: number;
@@ -261,10 +271,28 @@ export interface MailUserStatsResponse {
 export async function get_mail_stats(
   fresh = false,
 ): Promise<ApiResponse<MailUserStatsResponse>> {
-  return api_client.get<MailUserStatsResponse>(
+  const response = await api_client.get<MailUserStatsResponse>(
     fresh ? "/mail/v1/messages/stats?fresh=1" : "/mail/v1/messages/stats",
     fresh ? { skip_cache: true } : undefined,
   );
+
+  return apply_sent_move_stats(response);
+}
+
+export function apply_sent_move_stats(
+  response: ApiResponse<MailUserStatsResponse>,
+): ApiResponse<MailUserStatsResponse> {
+  if (!response.data) return response;
+
+  const moved_sent = response.data.sent_not_moved;
+
+  if (set_sent_moves_supported(typeof moved_sent === "number")) {
+    window.dispatchEvent(new CustomEvent(MAIL_EVENTS.MAIL_SOFT_REFRESH));
+  }
+
+  return typeof moved_sent === "number"
+    ? { ...response, data: { ...response.data, sent: moved_sent } }
+    : response;
 }
 
 const MAIL_ITEM_FETCH_RETRIES = 2;
@@ -304,6 +332,7 @@ export async function list_mail_items(
     if (response.data?.items) {
       remember_items_folder_context(response.data.items, params.label_token);
       ingest_unseen_reaction_flags(response.data.items);
+      note_moved_from_sent(response.data.items);
     }
 
     return response;
@@ -340,6 +369,7 @@ export async function list_mail_items(
   if (response.data?.items) {
     remember_items_folder_context(response.data.items, params.label_token);
     ingest_unseen_reaction_flags(response.data.items);
+    note_moved_from_sent(response.data.items);
     if (unlock_token && params.label_token) {
       note_locked_folder_listing(params.label_token, response.data.items);
     }
@@ -447,10 +477,13 @@ export function build_mail_list_endpoint(params: ListMailItemsParams): string {
     query_params.set("is_spam", String(params.is_spam));
   if (params.is_read !== undefined)
     query_params.set("is_read", String(params.is_read));
+  if (params.has_attachments !== undefined)
+    query_params.set("has_attachments", String(params.has_attachments));
   if (params.include_spam !== undefined)
     query_params.set("include_spam", String(params.include_spam));
   if (params.include_trash !== undefined)
     query_params.set("include_trash", String(params.include_trash));
+  if (params.exclude_moved_sent) query_params.set("exclude_moved_sent", "true");
   if (params.label_token) query_params.set("label_token", params.label_token);
   if (params.tag_token) query_params.set("tag_token", params.tag_token);
   if (params.routing_token)
@@ -544,7 +577,10 @@ async function fetch_mail_item(
         }),
     );
 
-    if (response.data) remember_item_folder_context(response.data);
+    if (response.data) {
+      remember_item_folder_context(response.data);
+      note_moved_from_sent([response.data]);
+    }
 
     return response;
   } finally {
@@ -647,6 +683,7 @@ export async function bulk_update_mail_items(
 
 export interface FolderScopeOptions {
   include_thread?: boolean;
+  moved_from_sent?: boolean;
 }
 
 export interface FolderBulkResponse {
@@ -664,10 +701,16 @@ export async function add_mail_item_folder(
     return bulk_add_folder([item_id], data.folder_token, scope);
   }
 
-  return api_client.post<{ status: string }>(
+  const response = await api_client.post<{ status: string }>(
     `/mail/v1/messages/${item_id}/labels`,
-    data,
+    scope?.moved_from_sent === undefined
+      ? data
+      : { ...data, moved_from_sent: scope.moved_from_sent },
   );
+
+  if (!response.error) note_sent_move([item_id], scope?.moved_from_sent);
+
+  return response;
 }
 
 export async function remove_mail_item_folder(
@@ -767,7 +810,9 @@ export async function bulk_permanent_delete(
   settle_own_mail_mutation(own, !result.error);
   if (!result.error) {
     note_purged_mail({ ids });
-    await forget_deleted_mail(ids);
+    if ((result.data?.deleted_count ?? 0) >= new Set(ids).size) {
+      await forget_deleted_mail(ids);
+    }
   }
 
   return result;
@@ -865,6 +910,7 @@ export interface BulkScopeFilter {
   is_snoozed?: boolean;
   label_token?: string;
   tag_token?: string;
+  exclude_moved_sent?: boolean;
 }
 
 export interface BulkScopeRequest {
@@ -913,7 +959,7 @@ export async function bulk_add_folder(
   folder_token: string,
   scope?: FolderScopeOptions,
 ): Promise<ApiResponse<FolderBulkResponse>> {
-  return send_in_chunks(
+  const response = await send_in_chunks(
     ids,
     BULK_REQUEST_LIMIT,
     (chunk) =>
@@ -923,6 +969,10 @@ export async function bulk_add_folder(
       ),
     merge_folder_bulk,
   );
+
+  if (!response.error) note_sent_move(ids, scope?.moved_from_sent);
+
+  return response;
 }
 
 export async function bulk_remove_folder(
@@ -946,10 +996,20 @@ export function folder_bulk_body(
   ids: string[],
   folder_token: string,
   scope?: FolderScopeOptions,
-): { ids: string[]; label_token: string; include_thread?: boolean } {
-  return scope?.include_thread
-    ? { ids, label_token: folder_token, include_thread: true }
-    : { ids, label_token: folder_token };
+): {
+  ids: string[];
+  label_token: string;
+  include_thread?: boolean;
+  moved_from_sent?: boolean;
+} {
+  return {
+    ids,
+    label_token: folder_token,
+    ...(scope?.include_thread ? { include_thread: true } : {}),
+    ...(scope?.moved_from_sent === undefined
+      ? {}
+      : { moved_from_sent: scope.moved_from_sent }),
+  };
 }
 
 export function merge_folder_bulk(
@@ -1293,12 +1353,16 @@ export async function batched_bulk_add_folder(
   options?: BatchedBulkOptions & FolderScopeOptions,
 ): Promise<BatchedBulkResult> {
   const { BATCH_LIMITS } = await import("@/constants/batch_config");
-  const { include_thread, ...batch_options } = options ?? {};
+  const { include_thread, moved_from_sent, ...batch_options } = options ?? {};
 
   return run_batched_operation(
     ids,
     BATCH_LIMITS.LABELS,
-    (batch) => bulk_add_folder(batch, folder_token, { include_thread }),
+    (batch) =>
+      bulk_add_folder(batch, folder_token, {
+        include_thread,
+        moved_from_sent,
+      }),
     { ...batch_options, hold_remote_refresh: true },
   );
 }

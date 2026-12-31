@@ -48,6 +48,7 @@ import {
   LanguageIcon,
 } from "@heroicons/react/24/solid";
 
+import { message_date_label } from "@/components/email/message_header_date";
 import { format_safe_date } from "./mobile_thread_message";
 import {
   TOOLBAR_ACTION_MAP,
@@ -987,7 +988,7 @@ export function MobileMessageDetailsSheet({
 
             <div className="flex">
               <span className="min-w-20 flex-shrink-0 whitespace-nowrap pe-2 text-[12px] font-medium text-[var(--text-muted)]">
-                {t("common.date_label")}
+                {message_date_label(message, t)}
               </span>
               <span className="text-[12px] text-[var(--text-secondary)]">
                 {format_safe_date(message.timestamp, (date) =>

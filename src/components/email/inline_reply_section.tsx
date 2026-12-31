@@ -67,6 +67,10 @@ import {
   type DraftType,
 } from "@/services/api/multi_drafts";
 import {
+  announce_draft_copy,
+  update_draft_keeping_both,
+} from "@/services/draft_copy";
+import {
   compose_options_from_draft,
   draft_option_kinds,
   draft_schedule_time,
@@ -107,6 +111,8 @@ import { plan_reply_cancel } from "@/components/email/reply_cancel_outcome";
 import { play_iconic_sound } from "@/services/iconic_sounds";
 import { safe_sender_name } from "@/lib/sender_trust_store";
 import { use_compose_spellcheck } from "@/hooks/use_compose_spellcheck";
+import { is_unconfirmed_draft } from "@/services/draft_origin";
+import { DraftOriginNotice } from "@/components/compose/draft_origin_notice";
 
 type SendState = "idle" | "queued" | "sending" | "sent" | "error";
 
@@ -210,6 +216,7 @@ export const InlineReplySection = forwardRef<
   const missing_draft_id_ref = useRef<string | null>(null);
   const opened_options_key_ref = useRef<string | null>(null);
   const {
+    fields: carried_fields,
     current: current_draft_fields,
     restore: restore_draft_fields,
     clear_unresolved,
@@ -260,7 +267,10 @@ export const InlineReplySection = forwardRef<
   useEffect(() => {
     if (!matching_draft) return;
     if (draft_id === matching_draft.id) {
-      if (matching_draft.version > draft_version) {
+      if (
+        matching_draft.version > draft_version &&
+        (matching_draft.content.message ?? "") === last_saved_text.current
+      ) {
         set_draft_version(matching_draft.version);
       }
 
@@ -370,33 +380,36 @@ export const InlineReplySection = forwardRef<
       };
 
       let is_draft_missing = false;
+      let is_conflict = false;
 
       if (draft_id) {
-        const push_update = (version: number) =>
-          update_draft(
-            draft_id,
-            content,
-            version,
-            vault,
-            "reply",
-            email_id,
-            undefined,
-            thread_token,
-            draft_owner,
-          );
-
-        let result = await push_update(draft_version);
-
-        if (result.code === "CONFLICT" && result.data) {
-          set_draft_version(result.data.version);
-          result = await push_update(result.data.version);
-        }
+        const result = await update_draft_keeping_both(
+          draft_id,
+          content,
+          draft_version,
+          vault,
+          (version) =>
+            update_draft(
+              draft_id,
+              content,
+              version,
+              vault,
+              "reply",
+              email_id,
+              undefined,
+              thread_token,
+              draft_owner,
+            ),
+        );
 
         if (result.owner_refused) return;
 
         is_draft_missing = result.code === "NOT_FOUND";
+        is_conflict = result.code === "CONFLICT";
 
-        if (is_draft_missing) {
+        if (is_conflict) {
+          draft_id_ref.current = null;
+        } else if (is_draft_missing) {
           missing_draft_id_ref.current = draft_id;
           draft_id_ref.current = null;
           set_draft_id(null);
@@ -416,7 +429,7 @@ export const InlineReplySection = forwardRef<
         }
       }
 
-      if (!draft_id || is_draft_missing) {
+      if (!draft_id || is_draft_missing || is_conflict) {
         const result = await create_draft(
           content,
           vault,
@@ -450,6 +463,7 @@ export const InlineReplySection = forwardRef<
           set_draft_id(result.data.id);
           set_draft_version(result.data.version);
           last_saved_text.current = text;
+          if (is_conflict) announce_draft_copy();
           on_draft_saved?.({
             id: result.data.id,
             version: result.data.version,
@@ -611,7 +625,11 @@ export const InlineReplySection = forwardRef<
 
     const unresolved = unresolved_draft_options(current_draft_fields());
 
-    const options_check = (recorded_draft_id || unresolved.length > 0) && {
+    const is_unconfirmed = is_unconfirmed_draft(current_draft_fields());
+
+    const options_check = (recorded_draft_id ||
+      unresolved.length > 0 ||
+      is_unconfirmed) && {
       draft_id: recorded_draft_id ?? "",
       expires_at: undefined,
       expiry_password: undefined,
@@ -624,6 +642,19 @@ export const InlineReplySection = forwardRef<
         : undefined,
       owner: send_owner(),
       unresolved,
+      ...(is_unconfirmed
+        ? {
+            unconfirmed_origin: {
+              from: user?.email,
+              to: [sender_email],
+              cc: [],
+              bcc: [],
+              files: (carried_attachments_ref.current ?? []).map(
+                (attachment) => attachment.name,
+              ),
+            },
+          }
+        : {}),
     };
 
     if (options_check && needs_draft_options_check(options_check)) {
@@ -1013,6 +1044,8 @@ export const InlineReplySection = forwardRef<
             </div>
 
             <div className="p-4 space-y-3">
+              {is_unconfirmed_draft(carried_fields) && <DraftOriginNotice />}
+
               {error_message && (
                 <StatusAlert tone="error">{error_message}</StatusAlert>
               )}

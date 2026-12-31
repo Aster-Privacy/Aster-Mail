@@ -37,6 +37,7 @@ import {
 import { normalize_identity_address } from "./address_sender_identity";
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import { is_address_identity_mode_enabled } from "./crypto_enforcement_policy";
+import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
 import {
   lookup_identity_pin_record,
   type OwnerKeyPinStatus,
@@ -64,6 +65,10 @@ export type DirectoryTrust =
 export interface DirectoryEntry extends AddressEntryKeys {
   address_scoped?: boolean | null;
   owner_signature?: string | null;
+}
+
+interface ScopedVerdict extends DirectoryVerdict {
+  pinned_fingerprint?: string;
 }
 
 export interface DirectoryVerdict {
@@ -412,6 +417,20 @@ export async function publish_address_entries(
   }
 }
 
+export async function refresh_held_address_entry(
+  vault: EncryptedVault,
+  address: string,
+): Promise<void> {
+  const exact = normalize_identity_address(address);
+  const [username] = exact.split("@");
+
+  if (!username) return;
+
+  const own = await lookup_own_address_entry(username, exact);
+
+  if (own.status === "active") await publish_address_entries(vault, [exact]);
+}
+
 async function fingerprint_of(public_key: string): Promise<string> {
   return compute_hash(base64_to_array(public_key));
 }
@@ -431,7 +450,7 @@ async function classify_scoped_entry(
   username: string,
   entry: DirectoryEntry,
   session_identity: string | undefined,
-): Promise<DirectoryVerdict | "unreadable"> {
+): Promise<ScopedVerdict | "unreadable"> {
   const pin = await lookup_identity_pin_record(pin_id);
 
   if (pin === "unreadable") return "unreadable";
@@ -468,17 +487,55 @@ async function classify_scoped_entry(
     return verdict("entry");
   }
 
-  if (is_address_identity_mode_enabled()) {
-    for (const endorser of verification.endorsers) {
-      if ((await fingerprint_of(endorser)) === pin.fingerprint) {
-        return verdict("endorsed");
-      }
+  let endorsed_by_pinned = false;
+
+  for (const endorser of verification.endorsers) {
+    if ((await fingerprint_of(endorser)) === pin.fingerprint) {
+      endorsed_by_pinned = true;
     }
   }
 
-  if (owner_pin === "ok") return verdict("entry");
+  if (endorsed_by_pinned && is_address_identity_mode_enabled()) {
+    return verdict("endorsed");
+  }
+
+  if (owner_pin === "ok") {
+    return endorsed_by_pinned || pin.address_rooted
+      ? verdict("entry")
+      : { ...verdict("entry"), pinned_fingerprint: pin.fingerprint };
+  }
 
   return { trust: pin.address_rooted ? "replaced" : "account" };
+}
+
+async function pinned_account_entry<T extends DirectoryEntry>(
+  fetch_entry: (address_scope: boolean) => Promise<T | null>,
+  pinned_fingerprint: string,
+  owner_public_key: string,
+): Promise<T | null> {
+  try {
+    const account = await fetch_entry(false);
+
+    if (!account || account.address_scoped === true) return null;
+
+    if (
+      (await fingerprint_of(account.kem_identity_key)) !== pinned_fingerprint
+    ) {
+      return null;
+    }
+
+    const verification = await verify_ratchet_prekey_bundle_detailed(
+      account.signed_prekey_signature,
+      account.kem_identity_key,
+      account.signed_prekey,
+      owner_public_key,
+      account.pq_kem_public_key ?? null,
+    );
+
+    return verification.verdict === "verified" ? account : null;
+  } catch {
+    return null;
+  }
 }
 
 async function resolve_directory_entry<T extends DirectoryEntry>(
@@ -507,7 +564,7 @@ async function resolve_directory_entry<T extends DirectoryEntry>(
     };
   }
 
-  let verdict: DirectoryVerdict | "unreadable";
+  let verdict: ScopedVerdict | "unreadable";
 
   try {
     verdict = await classify_scoped_entry(
@@ -528,7 +585,19 @@ async function resolve_directory_entry<T extends DirectoryEntry>(
     return { entry: account, scoped: false, trust: "account" };
   }
 
-  return { entry: first, scoped: true, ...verdict };
+  const { pinned_fingerprint, ...scoped_verdict } = verdict;
+
+  if (pinned_fingerprint && scoped_verdict.owner_public_key) {
+    const account = await pinned_account_entry(
+      fetch_entry,
+      pinned_fingerprint,
+      scoped_verdict.owner_public_key,
+    );
+
+    if (account) return { entry: account, scoped: false, trust: "account" };
+  }
+
+  return { entry: first, scoped: true, ...scoped_verdict };
 }
 
 export function resolve_recipient_identity(

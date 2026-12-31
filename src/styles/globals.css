@@ -2408,6 +2408,29 @@ button.press_scale:active {
   font-family: var(--writing-font, inherit);
 }
 
+[data-compose-editor] img {
+  display: inline;
+  vertical-align: baseline;
+}
+
+[data-compose-editor][contenteditable="true"]
+  :where(p, h1, h2, h3, h4, h5, h6, ul, ol, li, blockquote, pre, figure, dl) {
+  margin: revert;
+}
+
+[data-compose-editor][contenteditable="true"] :where(ul, ol) {
+  padding-inline-start: revert;
+}
+
+[data-compose-editor][contenteditable="true"] :where(h1, h2, h3, h4, h5, h6) {
+  font-size: revert;
+  font-weight: revert;
+}
+
+[data-compose-editor][contenteditable="true"] > :where(:first-child) {
+  margin-block-start: 0;
+}
+
 [contenteditable="true"],
 [contenteditable="true"]
   :where(div, p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, td, th):not(

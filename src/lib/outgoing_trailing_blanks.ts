@@ -18,8 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { purify_editor_body } from "./editor_html";
 import { is_quote_without_content } from "./empty_quote";
 import { strip_outgoing_markers } from "./outgoing_markers";
+import { has_spacer_style } from "./spacer_style";
 
 const DESCEND_TAGS = new Set(["DIV", "P", "SECTION", "SPAN", "FONT"]);
 
@@ -38,8 +40,6 @@ const BLANK_TAGS = new Set([
 
 const MEDIA_SELECTOR =
   "img,video,picture,audio,table,hr,iframe,svg,object,embed,input,button";
-
-const SPACER_STYLE_RE = /background|height|border|padding/i;
 
 const QUOTE_SELECTOR =
   ".aster_quote, .gmail_quote, .protonmail_quote, .yahoo_quoted, blockquote";
@@ -73,13 +73,12 @@ function is_blank_node(node: Node): boolean {
   if (is_empty_quote(el)) return true;
   if (!BLANK_TAGS.has(el.tagName)) return false;
   if (el.matches(QUOTE_SELECTOR)) return false;
-  if (SPACER_STYLE_RE.test(el.getAttribute("style") || "")) return false;
+  if (has_spacer_style(el.getAttribute("style") || "")) return false;
 
   return is_empty_fragment(el);
 }
 
-function trim_trailing_nodes(root: Node): boolean {
-  let changed = false;
+function trim_trailing_nodes(root: Node): void {
   let container: Node = root;
 
   for (;;) {
@@ -89,7 +88,6 @@ function trim_trailing_nodes(root: Node): boolean {
       const previous: ChildNode | null = last.previousSibling;
 
       last.remove();
-      changed = true;
       last = previous;
     }
 
@@ -103,34 +101,24 @@ function trim_trailing_nodes(root: Node): boolean {
       continue;
     }
 
-    return changed;
+    return;
   }
 }
 
 function trim_body(
   html: string,
-  trims: ReadonlyArray<(root: Node) => boolean>,
+  trims: ReadonlyArray<(root: Node) => void>,
 ): string {
   if (!html || typeof DOMParser === "undefined") return html;
 
-  const doc = new DOMParser().parseFromString(
-    `<!DOCTYPE html><html><body>${html}</body></html>`,
-    "text/html",
-  );
+  const body = purify_editor_body(html);
 
-  if (!doc.body) return html;
+  for (const trim of trims) trim(body);
 
-  let changed = false;
-
-  for (const trim of trims) {
-    changed = trim(doc.body) || changed;
-  }
-
-  return changed ? doc.body.innerHTML : html;
+  return body.innerHTML;
 }
 
-function trim_leading_nodes(root: Node): boolean {
-  let changed = false;
+function trim_leading_nodes(root: Node): void {
   let container: Node = root;
 
   for (;;) {
@@ -140,7 +128,6 @@ function trim_leading_nodes(root: Node): boolean {
       const next: ChildNode | null = first.nextSibling;
 
       first.remove();
-      changed = true;
       first = next;
     }
 
@@ -154,7 +141,7 @@ function trim_leading_nodes(root: Node): boolean {
       continue;
     }
 
-    return changed;
+    return;
   }
 }
 

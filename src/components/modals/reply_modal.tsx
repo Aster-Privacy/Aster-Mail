@@ -248,6 +248,7 @@ export function ReplyModal({
             <ReplyBody
               active_formats={modal.active_formats}
               attachment_error={modal.attachment_error}
+              is_draft_unconfirmed={modal.is_draft_unconfirmed}
               attachments={modal.attachments}
               attachments_scroll_ref={modal.attachments_scroll_ref}
               build_quoted_content={modal.build_quoted_content}
@@ -295,6 +296,9 @@ export function ReplyModal({
               set_expiry_password={modal.set_expiry_password}
               set_include_quoted={modal.set_include_quoted}
               set_priority={modal.set_priority}
+              attach_public_key={modal.attach_public_key}
+              public_key_available={modal.public_key_available}
+              toggle_attach_public_key={modal.toggle_attach_public_key}
               set_scheduled_time={modal.set_scheduled_time}
               set_show_delete_confirm={modal.set_show_delete_confirm}
               set_show_quoted={modal.set_show_quoted}

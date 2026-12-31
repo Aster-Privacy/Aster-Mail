@@ -75,6 +75,8 @@ vi.mock("@/hooks/use_contact_groups", () => ({
 
 import { use_contacts_state } from "./use_contacts_state";
 
+import { set_view_cache_owner } from "@/lib/view_cache";
+
 function render_contacts_hook() {
   const result = {
     current: undefined as unknown as ReturnType<typeof use_contacts_state>,
@@ -163,6 +165,37 @@ describe("use_contacts_state handle_undo_contact_change", () => {
       },
     });
     update_contact_encrypted.mockResolvedValue({ data: { success: true } });
+  });
+
+  it("keeps the selection in the current account view only", async () => {
+    const key = "aster_contacts_selected_id";
+
+    set_view_cache_owner("first");
+    sessionStorage.setItem(key, "old-selection");
+    decrypt_contacts.mockResolvedValue([make_contact()]);
+    let hook = render_contacts_hook();
+
+    try {
+      await flush();
+      expect(sessionStorage.getItem(key)).toBeNull();
+      act(() => hook.result.current.set_selected_contact(make_contact()));
+      expect(sessionStorage.getItem(key)).toBeNull();
+      hook.unmount();
+
+      hook = render_contacts_hook();
+      await flush();
+      expect(hook.result.current.selected_contact?.id).toBe("contact-1");
+      hook.unmount();
+
+      set_view_cache_owner("second");
+      hook = render_contacts_hook();
+      await flush();
+      expect(hook.result.current.selected_contact).toBeNull();
+    } finally {
+      hook.unmount();
+      set_view_cache_owner(null);
+      sessionStorage.removeItem(key);
+    }
   });
 
   it("clears added optional fields on undo and keeps metadata", async () => {

@@ -394,7 +394,7 @@ describe("scheduled changes", () => {
   });
 
   it("does not report a cancel when the server no longer has the email", async () => {
-    remove.mockResolvedValue({
+    patch.mockResolvedValue({
       error: "Not found",
       code: "NOT_FOUND",
     });
@@ -408,7 +408,7 @@ describe("scheduled changes", () => {
 
   it("leaves the search index alone when a message is canceled", async () => {
     note_purged_mail.mockClear();
-    remove.mockResolvedValue({ data: { success: true } });
+    patch.mockResolvedValue({ data: { success: true } });
 
     const response = await cancel_scheduled_email("s7");
 

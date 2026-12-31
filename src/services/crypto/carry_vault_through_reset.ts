@@ -38,6 +38,7 @@ import {
 } from "./retired_storage_keks";
 import { with_retired_storage_hashes } from "./retired_storage_hashes";
 import { zero_uint8_array } from "./secure_memory";
+import { merge_unswept_server_known_keks } from "./server_known_keys";
 import {
   collect_prior_storage_keys,
   has_pending_storage_rekey,
@@ -94,6 +95,16 @@ export async function carry_vault_through_reset(
   );
 
   if (set_aside.length > 0) carried.set_aside_storage_keks = set_aside;
+
+  const unswept = merge_unswept_server_known_keks(
+    [
+      old_vault.unswept_server_known_keks,
+      fresh_vault.unswept_server_known_keks,
+    ],
+    old_vault.server_known_swept_ids,
+  );
+
+  if (unswept.length > 0) carried.unswept_server_known_keks = unswept;
 
   delete carried.storage_rekey;
 

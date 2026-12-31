@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { InboxEmail } from "@/types/email";
+import type { CarriedDraftFields } from "@/services/draft_send_options";
 import type { TranslationKey } from "@/lib/i18n";
 import type { MobileActionSheetItem } from "@aster/ui";
 
@@ -75,6 +76,8 @@ import {
   use_alias_delivery,
 } from "@/hooks/use_alias_delivery";
 import { use_i18n } from "@/lib/i18n/context";
+import { EmailTag } from "@/components/ui/email_tag";
+import { is_unconfirmed_draft } from "@/services/draft_origin";
 import { use_preferences } from "@/contexts/preferences_context";
 import { list_select_slot_class } from "@/lib/list_density";
 import { custom_forward_via_domain } from "@/utils/forwarding_alias";
@@ -94,6 +97,10 @@ import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
 import { use_has_unseen_reaction } from "@/services/unseen_reactions";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
+import {
+  copied_code_message_from_row,
+  mark_copied_code_read,
+} from "@/services/copied_code_read";
 import { saved_contact_name } from "@/lib/sender_trust_store";
 import { FORWARDED_VIA_LABEL_CLASS } from "@/components/email/inbox_email_list_item/helpers";
 
@@ -218,12 +225,17 @@ export const MobileEmailRow = memo(function MobileEmailRow(
       items.push({
         icon: ClipboardDocumentIcon,
         label: t("mail.copy_code"),
-        on_action: () =>
-          copy_with_toast(
+        on_action: async () => {
+          const copied = await copy_with_toast(
             code,
             t("mail.code_copied"),
             t("common.failed_to_copy"),
-          ),
+          );
+
+          if (copied) {
+            void mark_copied_code_read(copied_code_message_from_row(email), t);
+          }
+        },
       });
     }
     if (email.subject) {
@@ -242,17 +254,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
     }
 
     return items;
-  }, [
-    has_subject_sheet,
-    current_view,
-    email.is_spam,
-    email.phishing_level,
-    email.preview,
-    email.subject,
-    email.sender_email,
-    show_preview,
-    t,
-  ]);
+  }, [has_subject_sheet, current_view, email, show_preview, t]);
 
   const handle_touch_move = useCallback((e: React.TouchEvent) => {
     if (!long_press_timer.current || !touch_start_pos.current) return;
@@ -701,6 +703,16 @@ export const MobileEmailRow = memo(function MobileEmailRow(
           </span>
 
           <div className="flex shrink-0 items-center gap-1">
+            {email.item_type === "draft" &&
+              is_unconfirmed_draft(email as CarriedDraftFields) && (
+                <EmailTag
+                  className="flex-shrink-0 text-xs"
+                  label={t("common.draft_origin_label")}
+                  muted={email.is_read}
+                  variant="draft"
+                />
+              )}
+
             {email.phishing_level === "suspicious" && (
               <span className="bg-[#d97706] text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium">
                 {t("common.suspicious")}

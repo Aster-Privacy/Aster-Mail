@@ -130,6 +130,7 @@ import {
 import { reset_recent_sends } from "./send_lock";
 
 import { set_draft_options_prompt_handler } from "@/services/draft_options_consent";
+import { set_draft_origin_prompt_handler } from "@/services/draft_origin";
 import {
   without_unresolved_options,
   type CarriedDraftFields,
@@ -530,4 +531,192 @@ it("does not schedule a draft whose stored time passed", async () => {
     "mail_rules.snooze_needs_future",
     "error",
   );
+});
+
+describe("a draft that is not confirmed as yours", () => {
+  const origin_prompt = vi.fn();
+  const recipients = {
+    to: ["alice@example.com"],
+    cc: ["carol@example.com"],
+    bcc: ["dave@example.com"],
+  };
+
+  beforeEach(() => {
+    origin_prompt.mockReset();
+    origin_prompt.mockResolvedValue(false);
+    set_draft_origin_prompt_handler(origin_prompt);
+    fields = { unknown_fields: { legacy_unverified: true } };
+    options.recipients = recipients;
+  });
+
+  afterEach(() => set_draft_origin_prompt_handler(null));
+
+  it.each([[false], [true]])(
+    "is held until the person confirms every recipient, scheduled: %s",
+    async (is_scheduled) => {
+      const sent = is_scheduled ? mocks.schedule : mocks.send;
+      const press = () =>
+        act(async () =>
+          is_scheduled ? hook.handle_scheduled_send() : hook.handle_send(),
+        );
+
+      if (is_scheduled) options.scheduled_time = scheduled_time;
+      await render();
+      await press();
+
+      expect(origin_prompt).toHaveBeenCalledWith({
+        from: "me@astermail.org",
+        ...recipients,
+        files: [],
+      });
+      expect(sent).not.toHaveBeenCalled();
+
+      origin_prompt.mockResolvedValue(true);
+      await press();
+
+      expect(sent).toHaveBeenCalledTimes(1);
+      expect(fields.unknown_fields).toEqual({ legacy_unverified: true });
+    },
+  );
+
+  it("names the attached files", async () => {
+    options.attachments = [
+      {
+        id: "file-1",
+        name: "notes.txt",
+        size: "5 B",
+        size_bytes: 5,
+        mime_type: "text/plain",
+        data: new ArrayBuffer(5),
+      },
+    ];
+    await render();
+    await act(async () => hook.handle_send());
+
+    expect(origin_prompt.mock.calls[0][0].files).toEqual(["notes.txt"]);
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+
+  it.each([["recipients"], ["files"], ["sender"]])(
+    "asks again when the %s change while it is asking",
+    async (changed) => {
+      origin_prompt.mockImplementationOnce(async () => {
+        if (changed === "recipients") {
+          options.recipients = { ...recipients, bcc: ["erin@example.com"] };
+        }
+        if (changed === "files") {
+          options.attachments = [
+            {
+              id: "file-2",
+              name: "added.txt",
+              size: "5 B",
+              size_bytes: 5,
+              mime_type: "text/plain",
+              data: new ArrayBuffer(5),
+            },
+          ];
+        }
+        if (changed === "sender") {
+          options.selected_sender = {
+            id: "alias-1",
+            email: "other@astermail.org",
+            type: "alias",
+          } as UseComposeSendOptions["selected_sender"];
+        }
+        flushSync(() => root.render(<Probe />));
+
+        return true;
+      });
+      await render();
+      await act(async () => hook.handle_send());
+
+      expect(origin_prompt).toHaveBeenCalledTimes(2);
+      expect(origin_prompt.mock.calls[1][0]).not.toEqual(
+        origin_prompt.mock.calls[0][0],
+      );
+      expect(mocks.send).not.toHaveBeenCalled();
+    },
+  );
+
+  it("stops when an address is typed while it is asking", async () => {
+    origin_prompt.mockResolvedValue(true);
+    options.flush_recipients = () => origin_prompt.mock.calls.length > 0;
+    await render();
+    await act(async () => hook.handle_send());
+
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+
+  it("is held again from Retry after a failed send", async () => {
+    origin_prompt.mockResolvedValue(true);
+    mocks.send.mockRejectedValueOnce(new mocks.RecipientLookupError("lookup"));
+    await render();
+    await act(async () => hook.handle_send());
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+
+    origin_prompt.mockResolvedValue(false);
+    await act(async () => retry_action().on_click());
+
+    expect(origin_prompt).toHaveBeenCalledTimes(2);
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [false, true, 0],
+    [true, false, 1],
+    [true, true, 1],
+  ])(
+    "asks about the author first, then the options: %s then %s",
+    async (author, without_options, options_asked) => {
+      const order: string[] = [];
+
+      fields = {
+        draft_options: { unresolved: ["password_missing"] },
+        unknown_fields: { legacy_unverified: true },
+      };
+      origin_prompt.mockImplementation(async () => {
+        order.push("author");
+
+        return author;
+      });
+      prompt.mockImplementation(async () => {
+        order.push("options");
+
+        return without_options;
+      });
+      await render();
+      await act(async () => hook.handle_send());
+
+      expect(order).toEqual(["author", "options"].slice(0, 1 + options_asked));
+      expect(mocks.send).toHaveBeenCalledTimes(
+        author && without_options ? 1 : 0,
+      );
+    },
+  );
+
+  it("is held when it has no saved copy", async () => {
+    mocks.context = { id: null, version: 0, is_deleted: false };
+    await render();
+    await act(async () => hook.handle_send());
+
+    expect(origin_prompt).toHaveBeenCalledTimes(1);
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+
+  it("is held when nothing can ask", async () => {
+    set_draft_origin_prompt_handler(null);
+    await render();
+    await act(async () => hook.handle_send());
+
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+
+  it("does not ask about an ordinary draft", async () => {
+    fields = { unknown_fields: { other_field: "kept" } };
+    await render();
+    await act(async () => hook.handle_send());
+
+    expect(origin_prompt).not.toHaveBeenCalled();
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+  });
 });

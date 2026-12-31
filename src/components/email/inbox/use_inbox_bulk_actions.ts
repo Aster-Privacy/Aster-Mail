@@ -18,10 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { sent_move_scope } from "@/services/sent_moves";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { ActionToastConfig } from "@/components/toast/action_toast";
 import type { CategoryBulkOutcome } from "@/components/email/inbox/category_bulk_actions";
-import type { EmailCategory } from "@/types/email";
+import type { EmailCategory, InboxFilterType } from "@/types/email";
 import type { ScopeDropTarget } from "@/components/email/inbox/category_drag";
 
 import { useState, useCallback } from "react";
@@ -44,11 +45,15 @@ import {
   wait_for_index_ready,
 } from "@/services/category_index";
 import {
+  run_ids_scope_action,
   run_category_scope_action,
   scope_category_ids,
   supports_category_scope,
 } from "@/components/email/inbox/category_bulk_actions";
-import { collect_scope_ids } from "@/components/email/inbox/collect_scope_ids";
+import {
+  collect_scope_ids,
+  type CollectedScopeIds,
+} from "@/components/email/inbox/collect_scope_ids";
 import { batched_bulk_permanent_delete } from "@/services/api/mail";
 import { bulk_update_metadata_by_ids } from "@/services/crypto/mail_metadata";
 import { bin_source_of_view } from "@/hooks/email_actions/move_out_of_bin";
@@ -138,6 +143,15 @@ const DROP_PROTECTED_VIEWS = new Set([
   "archive",
 ]);
 
+function toast_conversation_count(
+  message_count: number,
+  selection_total: number,
+): number {
+  if (selection_total <= 0) return message_count;
+
+  return Math.min(message_count, selection_total);
+}
+
 export type PendingSelectAllAction = {
   label_key: TranslationKey;
   run: () => void;
@@ -149,7 +163,9 @@ export type InboxBulkActionsParams = {
   toolbar: ReturnType<typeof use_inbox_toolbar_actions>;
   current_view: string;
   page_size: number;
+  selection_total: number;
   scope_for_view: BulkScopeFilter | null;
+  active_filter?: InboxFilterType;
   folders_lookup: Map<string, { name: string; color?: string }>;
   tags_lookup: Map<string, { name: string; color?: string; icon?: string }>;
   fetch_page: (
@@ -167,7 +183,9 @@ export function use_inbox_bulk_actions({
   toolbar,
   current_view,
   page_size,
+  selection_total,
   scope_for_view,
+  active_filter = "all",
   folders_lookup,
   tags_lookup,
   fetch_page,
@@ -229,6 +247,91 @@ export function use_inbox_bulk_actions({
     [categories.active_category, t],
   );
 
+  const is_filtered = active_filter !== "all";
+
+  const resolve_filtered_scope = useCallback(
+    async (
+      exclude_ids: string[],
+      on_progress?: (collected: number) => void,
+    ): Promise<CollectedScopeIds | null> => {
+      if (current_view === "drafts" || current_view === "scheduled") {
+        show_toast(t("mail.bulk_action_index_not_ready"), "error");
+
+        return null;
+      }
+      if (categories.enabled && (!is_fully_built() || is_index_capped())) {
+        show_toast(
+          is_index_capped()
+            ? t("mail.bulk_action_index_capped")
+            : t("mail.bulk_action_index_not_ready"),
+          "error",
+        );
+
+        return null;
+      }
+
+      const collected = await collect_scope_ids({
+        view: current_view || "inbox",
+        exclude_ids,
+        filter: active_filter,
+        on_progress,
+      });
+
+      if (!categories.enabled) return collected;
+
+      const in_category = new Set(
+        scope_category_ids(categories.active_category, exclude_ids),
+      );
+
+      return {
+        ids: collected.ids.filter((id) => in_category.has(id)),
+        capped: collected.capped,
+      };
+    },
+    [
+      current_view,
+      active_filter,
+      categories.enabled,
+      categories.active_category,
+      t,
+    ],
+  );
+
+  const run_filtered_scope_action = useCallback(
+    async (
+      action: BulkScopeAction,
+      ids: string[],
+      progress: { completed: number; total: number },
+    ): Promise<CategoryBulkOutcome> => {
+      let progress_toast_shown = false;
+
+      try {
+        return await run_ids_scope_action(action, ids, scope_for_view ?? {}, {
+          on_progress: (completed, total) => {
+            progress.completed = completed;
+            progress.total = total;
+            if (total < PROGRESS_THRESHOLDS.SHOW_TOAST_PROGRESS) return;
+            if (!progress_toast_shown) {
+              progress_toast_shown = true;
+              show_action_toast({
+                message: t("common.processing_count", { completed, total }),
+                action_type: "progress",
+                email_ids: [],
+                progress: { completed, total },
+              });
+
+              return;
+            }
+            update_progress_toast(completed, total, t);
+          },
+        });
+      } finally {
+        if (progress_toast_shown) hide_action_toast();
+      }
+    },
+    [scope_for_view, t],
+  );
+
   const run_scope_action = useCallback(
     async (action: BulkScopeAction) => {
       const progress = { completed: 0, total: 0 };
@@ -247,7 +350,29 @@ export function use_inbox_bulk_actions({
         let completed = true;
         let handled_by_category = false;
 
-        if (categories.enabled && supports_category_scope(action)) {
+        if (is_filtered) {
+          const matching = await resolve_filtered_scope(exclude_ids);
+
+          if (!matching) return;
+
+          const outcome =
+            matching.ids.length === 0
+              ? "noop"
+              : await run_filtered_scope_action(action, matching.ids, progress);
+
+          if (outcome === "noop" || outcome === "unsupported") {
+            settle_view(false);
+            show_toast(t("common.no_emails_to_process"), "info");
+
+            return;
+          }
+          handled_by_category = true;
+          affected_count = progress.completed;
+          completed = outcome !== "continuing";
+          if (matching.capped) {
+            show_toast(t("mail.bulk_action_index_capped"), "info");
+          }
+        } else if (categories.enabled && supports_category_scope(action)) {
           let outcome = await run_category_bulk_action(
             action,
             progress,
@@ -339,7 +464,9 @@ export function use_inbox_bulk_actions({
         const toast_info = BULK_SCOPE_TOAST[action];
 
         show_action_toast({
-          message: t(toast_info.message_key, { count: affected_count }),
+          message: t(toast_info.message_key, {
+            count: toast_conversation_count(affected_count, selection_total),
+          }),
           action_type: toast_info.action_type,
           email_ids: [],
         });
@@ -363,11 +490,15 @@ export function use_inbox_bulk_actions({
     [
       categories.enabled,
       run_category_bulk_action,
+      is_filtered,
+      resolve_filtered_scope,
+      run_filtered_scope_action,
       scope_for_view,
       selection,
       fetch_page,
       set_current_page,
       page_size,
+      selection_total,
       t,
     ],
   );
@@ -409,7 +540,16 @@ export function use_inbox_bulk_actions({
         let ids: string[] = [];
         let capped = false;
 
-        if (categories.enabled) {
+        if (is_filtered) {
+          const matching = await resolve_filtered_scope(
+            selection.get_excluded_message_ids(),
+            (collected_count) => report(0, collected_count),
+          );
+
+          if (!matching) return;
+          ids = matching.ids;
+          capped = matching.capped;
+        } else if (categories.enabled) {
           if (!is_fully_built() || is_index_capped()) {
             show_toast(
               is_index_capped()
@@ -468,6 +608,9 @@ export function use_inbox_bulk_actions({
               ? batched_bulk_remove_tag
               : batched_bulk_add_tag;
         const result = await apply(ids, token, {
+          ...(kind === "folder" && !should_remove
+            ? sent_move_scope(current_view)
+            : {}),
           on_progress: (completed) => {
             applied = completed;
             report(completed, ids.length);
@@ -505,25 +648,30 @@ export function use_inbox_bulk_actions({
           return;
         }
 
+        const conversations = toast_conversation_count(
+          succeeded,
+          selection_total,
+        );
+
         show_action_toast({
           message:
             kind === "folder"
               ? should_remove
                 ? t("common.conversations_removed_from_folder", {
-                    count: succeeded,
+                    count: conversations,
                     folder: name,
                   })
                 : t("common.conversations_moved_to_folder", {
-                    count: succeeded,
+                    count: conversations,
                     folder: name,
                   })
               : should_remove
                 ? t("common.conversations_removed_label", {
-                    count: succeeded,
+                    count: conversations,
                     label: name,
                   })
                 : t("common.conversations_added_label", {
-                    count: succeeded,
+                    count: conversations,
                     label: name,
                   }),
           action_type: "folder",
@@ -545,6 +693,8 @@ export function use_inbox_bulk_actions({
       }
     },
     [
+      is_filtered,
+      resolve_filtered_scope,
       categories.enabled,
       categories.active_category,
       current_view,
@@ -554,6 +704,7 @@ export function use_inbox_bulk_actions({
       fetch_page,
       set_current_page,
       page_size,
+      selection_total,
       t,
     ],
   );
@@ -585,7 +736,16 @@ export function use_inbox_bulk_actions({
         let ids: string[] = [];
         let capped = false;
 
-        if (categories.enabled) {
+        if (is_filtered) {
+          const matching = await resolve_filtered_scope(
+            selection.get_excluded_message_ids(),
+            (collected_count) => report(0, collected_count),
+          );
+
+          if (!matching) return;
+          ids = matching.ids;
+          capped = matching.capped;
+        } else if (categories.enabled) {
           if (!is_fully_built() || is_index_capped()) {
             show_toast(
               is_index_capped()
@@ -660,7 +820,9 @@ export function use_inbox_bulk_actions({
         }
 
         show_action_toast({
-          message: t("common.conversations_snoozed_bulk", { count: snoozed }),
+          message: t("common.conversations_snoozed_bulk", {
+            count: toast_conversation_count(snoozed, selection_total),
+          }),
           action_type: "snooze",
           email_ids: [],
         });
@@ -678,6 +840,8 @@ export function use_inbox_bulk_actions({
       }
     },
     [
+      is_filtered,
+      resolve_filtered_scope,
       categories.enabled,
       categories.active_category,
       current_view,
@@ -685,6 +849,7 @@ export function use_inbox_bulk_actions({
       fetch_page,
       set_current_page,
       page_size,
+      selection_total,
       t,
     ],
   );
@@ -704,16 +869,24 @@ export function use_inbox_bulk_actions({
         return;
       }
 
-      const scoped_ids = scope_category_ids(
-        categories.active_category,
-        selection.get_excluded_message_ids(),
-      );
+      const exclude_ids = selection.get_excluded_message_ids();
+      let scoped_ids: string[];
+
+      if (is_filtered) {
+        const matching = await resolve_filtered_scope(exclude_ids);
+
+        if (!matching) return;
+        scoped_ids = matching.ids;
+      } else {
+        scoped_ids = scope_category_ids(
+          categories.active_category,
+          exclude_ids,
+        );
+      }
       const snapshots = new Map(
         get_index_entries(scoped_ids).map((entry) => [entry.id, { ...entry }]),
       );
-      const ids = scoped_ids.filter(
-        (id) => !snapshots.get(id)?.system_locked,
-      );
+      const ids = scoped_ids.filter((id) => !snapshots.get(id)?.system_locked);
 
       if (ids.length === 0 || category === categories.active_category) {
         return;
@@ -784,6 +957,8 @@ export function use_inbox_bulk_actions({
       }
     },
     [
+      is_filtered,
+      resolve_filtered_scope,
       categories.enabled,
       categories.active_category,
       selection,
@@ -912,6 +1087,7 @@ export function use_inbox_bulk_actions({
       const collected = await collect_scope_ids({
         view: "trash",
         exclude_ids: selection.get_excluded_message_ids(),
+        filter: active_filter,
       });
 
       selection.exit_select_all_mode();
@@ -956,7 +1132,7 @@ export function use_inbox_bulk_actions({
       if (import.meta.env.DEV) console.error(e);
       show_toast(t("common.failed_to_permanently_delete"), "error");
     }
-  }, [selection, fetch_page, set_current_page, page_size, t]);
+  }, [selection, active_filter, fetch_page, set_current_page, page_size, t]);
 
   const handle_delete_wrapped = useCallback(() => {
     if (selection.select_all_mode) {
@@ -966,7 +1142,10 @@ export function use_inbox_bulk_actions({
           : "mail.move_to_trash",
         () => {
           if (current_view === "trash") {
-            if (selection.get_excluded_message_ids().length > 0) {
+            if (
+              is_filtered ||
+              selection.get_excluded_message_ids().length > 0
+            ) {
               void run_trash_scope_permanent_delete();
 
               return;
@@ -988,6 +1167,7 @@ export function use_inbox_bulk_actions({
     selection,
     toolbar,
     current_view,
+    is_filtered,
     run_scope_action,
     run_trash_scope_permanent_delete,
     queue_select_all_action,

@@ -866,6 +866,39 @@ describe("write_vault_merged", () => {
     expect(get_vault_from_memory()).toBeNull();
   });
 
+  it(
+    "keeps older identity keys added elsewhere when it retries",
+    LONG_TEST,
+    async () => {
+      const base = {
+        ...random_server_vault(),
+        legacy_identity_keys: ["held"],
+      };
+
+      await put_server_vault(base);
+      server.before_put = async () => {
+        await put_server_vault({
+          ...base,
+          legacy_identity_keys: ["held", "added-elsewhere"],
+        });
+      };
+
+      const result = await write_vault_merged({
+        next: { ...base, legacy_identity_keys: ["held", "restored-here"] },
+        base,
+        passphrase: PASSWORD,
+        user_id: USER_ID,
+      });
+
+      expect(result.status).toBe("written");
+      expect((await read_server_vault()).legacy_identity_keys).toEqual([
+        "held",
+        "restored-here",
+        "added-elsewhere",
+      ]);
+    },
+  );
+
   it("gives up after a bounded number of conflicts", LONG_TEST, async () => {
     await put_server_vault(stale_local_vault());
     server.conflicts = 100;

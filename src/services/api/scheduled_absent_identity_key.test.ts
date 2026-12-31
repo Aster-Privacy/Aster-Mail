@@ -30,12 +30,13 @@ import {
 
 const get = vi.fn();
 const del = vi.fn();
+const patch = vi.fn();
 
 vi.mock("./client", () => ({
   api_client: {
     post: vi.fn(),
     get: (...args: unknown[]) => get(...args),
-    patch: vi.fn(),
+    patch: (...args: unknown[]) => patch(...args),
     delete: (...args: unknown[]) => del(...args),
   },
 }));
@@ -124,6 +125,8 @@ async function stored_under(raw_key: Uint8Array, subject: string) {
 beforeEach(async () => {
   get.mockReset();
   del.mockReset();
+  patch.mockReset();
+  patch.mockResolvedValue({ data: { id: "s1", status: "cancelled" } });
   del.mockResolvedValue({ data: { success: true } });
   await load_legacy_keks_into_memory([
     serialize_kek_for_vault(await scheduled_key_for("undefined")),
@@ -188,7 +191,10 @@ describe("scheduled mail sealed under the absent-identity key", () => {
     const cancelled = await cancel_scheduled_email("s1");
 
     expect(opened.data).toBeNull();
-    expect(del).toHaveBeenCalledWith("/mail/v1/scheduled/s1");
+    expect(del).not.toHaveBeenCalled();
+    expect(patch).toHaveBeenCalledWith("/mail/v1/scheduled/s1", {
+      cancel: true,
+    });
     expect(cancelled.error).toBeUndefined();
     expect(cancelled.data?.success).toBe(true);
   });

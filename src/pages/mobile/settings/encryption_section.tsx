@@ -475,6 +475,18 @@ export function EncryptionSection({
             }
           />
           <SettingsRow
+            description={t("settings.attach_public_key_description")}
+            label={t("settings.attach_public_key_title")}
+            trailing={
+              <Switch
+                checked={enc.preferences.attach_public_key}
+                onCheckedChange={(v) =>
+                  enc.update_preference("attach_public_key", v, true)
+                }
+              />
+            }
+          />
+          <SettingsRow
             label={t("settings.require_encryption_title")}
             trailing={
               <Switch

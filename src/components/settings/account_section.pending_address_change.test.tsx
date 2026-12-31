@@ -233,7 +233,7 @@ describe("AccountSection reopens an address change waiting for its code", () => 
   });
 
   it("opens the address change when a code was sent in this tab", async () => {
-    save_pending_address_change({
+    await save_pending_address_change({
       current_address: "robin@aster.cx",
       local_part: "robin",
       domain: "aster.me",
@@ -257,7 +257,7 @@ describe("AccountSection reopens an address change waiting for its code", () => 
   });
 
   it("stays closed when the waiting code belongs to another address", async () => {
-    save_pending_address_change({
+    await save_pending_address_change({
       current_address: "someone@aster.cx",
       local_part: "robin",
       domain: "aster.me",

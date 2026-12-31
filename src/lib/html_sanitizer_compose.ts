@@ -25,6 +25,7 @@ import {
   is_transparent_color_value,
 } from "./html_sanitizer_css";
 import { degraded_text_html } from "./degraded_text";
+import { EDITOR_HTML_OPTIONS } from "./editor_html";
 import { html_nesting_exceeds_limits } from "./html_nesting";
 import { restore_deferred_compose_images } from "./compose_deferred_markup";
 import { repair_comment_markup } from "./html_sanitizer_utils";
@@ -33,6 +34,8 @@ import { normalize_url_value } from "./url_value";
 import { index_of_ascii_ci } from "./html_sanitizer_constants";
 import { trim_edges_while } from "./linear_trim";
 import { apply_text_direction } from "@/lib/text_direction";
+import { has_spacer_style } from "@/lib/spacer_style";
+import { normalize_clipboard_styles } from "@/lib/clipboard_styles";
 
 function is_semicolon_code(code: number): boolean {
   return code === 0x3b;
@@ -107,9 +110,6 @@ export function strip_transparent_backgrounds(el: Element): void {
   }
 }
 
-const OUTGOING_URI_REGEXP =
-  /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|data|blob):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i;
-
 const OUTGOING_DANGEROUS_HREF = /^\s*(?:javascript|vbscript|data|blob|file):/i;
 
 function is_removable_trailing_node(node: Node): boolean {
@@ -129,9 +129,7 @@ function is_removable_trailing_node(node: Node): boolean {
     return false;
   }
 
-  return !/background|height|border|padding/i.test(
-    el.getAttribute("style") || "",
-  );
+  return !has_spacer_style(el.getAttribute("style") || "");
 }
 
 export function trim_trailing_empty_nodes(body: HTMLElement): void {
@@ -166,22 +164,13 @@ export function purify_outgoing_html(html: string): string {
 
   const restored = restore_deferred_compose_images(html);
 
-  return DOMPurify.sanitize(repair_comment_markup(restored), {
-    ADD_ATTR: ["target"],
-    ALLOW_DATA_ATTR: true,
-    ALLOWED_URI_REGEXP: OUTGOING_URI_REGEXP,
-  });
+  return DOMPurify.sanitize(repair_comment_markup(restored), EDITOR_HTML_OPTIONS);
 }
 
 export function purify_quoted_editor_html(html: string): string {
   if (!html || typeof html !== "string") return "";
 
-  return DOMPurify.sanitize(html, {
-    ADD_ATTR: ["target"],
-    ALLOW_DATA_ATTR: true,
-    ALLOWED_URI_REGEXP: OUTGOING_URI_REGEXP,
-    FORCE_BODY: true,
-  });
+  return DOMPurify.sanitize(html, { ...EDITOR_HTML_OPTIONS, FORCE_BODY: true });
 }
 
 export function sanitize_outgoing_html(html: string): string {
@@ -227,6 +216,7 @@ export interface ComposePasteOptions {
   keep_signature_marker?: boolean;
   collapse_source_whitespace?: boolean;
   plain_text?: string;
+  from_clipboard?: boolean;
 }
 
 const SIGNATURE_MARKER_ATTRS = [
@@ -468,6 +458,8 @@ export function apply_compose_paste_dom_rules(
 
     tag.parentNode?.removeChild(tag);
   }
+
+  if (options.from_clipboard) normalize_clipboard_styles(doc.body);
 
   const style_tags = doc.body.querySelectorAll("style");
 

@@ -57,17 +57,17 @@ import {
 } from "@/services/api/signatures";
 import { fetch_my_badges } from "@/services/api/user";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
-import {
-  use_sender_aliases,
-  is_signature_bindable_sender,
-} from "@/hooks/use_sender_aliases";
+import { use_sender_aliases } from "@/hooks/use_sender_aliases";
+import { signature_addresses } from "@/lib/signature_addresses";
+import { copy_of_signature, signature_address_changes } from "./save_payload";
 
 export function use_signature_section() {
   const { t } = use_i18n();
   const { preferences, update_preference } = use_preferences();
   const { reload_signatures: reload_context_signatures } = use_signatures();
-  const { sender_options } = use_sender_aliases();
-  const sender_aliases = sender_options.filter(is_signature_bindable_sender);
+  const { sender_options, off_options = [] } = use_sender_aliases();
+  const address_options = [...sender_options, ...off_options];
+  const [supports_address_lists, set_supports_address_lists] = useState(false);
   const { limits } = use_plan_limits();
   const is_paid_plan = !!limits && limits.plan_code !== "free";
   const [signatures, set_signatures] = useState<DecryptedSignature[]>([]);
@@ -107,6 +107,7 @@ export function use_signature_section() {
   const editor_baseline_ref = useRef<string>("");
 
   const rich_editor = use_editor({
+    keep_pasted_styles: true,
     editor_ref: editor_div_ref,
     on_change: (html: string) => {
       set_editor((prev) => ({ ...prev, content: html }));
@@ -200,6 +201,7 @@ export function use_signature_section() {
       set_error(response.error);
     } else if (response.data) {
       set_signatures(response.data.signatures);
+      set_supports_address_lists(response.data.supports_address_lists);
       set_has_unreadable(
         typeof response.data.total === "number" &&
           response.data.total > response.data.signatures.length,
@@ -223,57 +225,88 @@ export function use_signature_section() {
     update_preference("signature_placement", placement, true);
   };
 
-  const open_create_editor = () => {
-    set_editor_error(null);
-    editor_baseline_ref.current = "";
-    set_editor({
-      is_open: true,
-      editing_id: null,
-      name: "",
-      content: "",
-      is_saving: false,
-      alias_id: null,
-      placement: null,
-      show_validation: false,
+  const editor_snapshot = (
+    name: string,
+    address_ids: string[],
+    make_default: boolean,
+    placement: string | null,
+    content: string,
+  ) =>
+    JSON.stringify({
+      name,
+      address_ids: [...address_ids].sort(),
+      make_default,
+      placement,
+      content,
     });
-    requestAnimationFrame(() => {
-      editor_baseline_ref.current = JSON.stringify({
-        name: "",
-        alias_id: null,
-        placement: null,
-        content: rich_editor.get_html(),
-      });
-    });
-  };
 
-  const open_edit_editor = (signature: DecryptedSignature) => {
+  const open_prefilled_editor = (
+    editing_id: string | null,
+    draft: {
+      name: string;
+      content: string;
+      is_html: boolean;
+      placement: DecryptedSignature["placement"];
+    },
+    address_ids: string[],
+  ) => {
     set_editor_error(null);
     set_editor({
       is_open: true,
-      editing_id: signature.id,
-      name: signature.name,
-      content: signature.content,
+      editing_id,
+      name: draft.name,
+      content: draft.content,
       is_saving: false,
-      alias_id: signature.alias_id,
-      placement: signature.placement,
+      address_ids,
+      make_default: false,
+      placement: draft.placement,
       show_validation: false,
     });
     editor_baseline_ref.current = "";
     requestAnimationFrame(() => {
       if (editor_div_ref.current) {
-        const html = signature.is_html
-          ? signature.content
-          : plain_signature_to_html(signature.content);
-
-        rich_editor.set_html(html);
+        rich_editor.set_html(
+          draft.is_html
+            ? draft.content
+            : plain_signature_to_html(draft.content),
+        );
       }
-      editor_baseline_ref.current = JSON.stringify({
-        name: signature.name,
-        alias_id: signature.alias_id,
-        placement: signature.placement,
-        content: rich_editor.get_html(),
-      });
+      editor_baseline_ref.current = editor_snapshot(
+        draft.name,
+        address_ids,
+        false,
+        draft.placement,
+        rich_editor.get_html(),
+      );
     });
+  };
+
+  const open_create_editor = () => {
+    open_prefilled_editor(
+      null,
+      { name: "", content: "", is_html: true, placement: null },
+      [],
+    );
+  };
+
+  const open_edit_editor = (signature: DecryptedSignature) => {
+    open_prefilled_editor(
+      signature.id,
+      signature,
+      signature_addresses(signature),
+    );
+  };
+
+  const open_duplicate_editor = (signature: DecryptedSignature) => {
+    open_prefilled_editor(
+      null,
+      copy_of_signature(
+        signature,
+        t("settings.signature_copy_name", { name: signature.name }),
+      ),
+      [],
+    );
+    set_editor_error(null);
   };
 
   const close_editor = () => {
@@ -286,12 +319,13 @@ export function use_signature_section() {
   const request_close_editor = () => {
     if (editor.is_saving) return;
 
-    const current = JSON.stringify({
-      name: editor.name,
-      alias_id: editor.alias_id,
-      placement: editor.placement,
-      content: rich_editor.get_html(),
-    });
+    const current = editor_snapshot(
+      editor.name,
+      editor.address_ids,
+      editor.make_default,
+      editor.placement,
+      rich_editor.get_html(),
+    );
 
     if (
       editor_baseline_ref.current !== "" &&
@@ -320,12 +354,21 @@ export function use_signature_section() {
     const { content: signature_content, is_html: has_rich_content } =
       signature_from_editor_html(html_content);
 
+    const editing =
+      signatures.find((sig) => sig.id === editor.editing_id) ?? null;
+    const changes = signature_address_changes({
+      editing,
+      signatures,
+      selected: editor.address_ids,
+      make_default: editor.make_default,
+      multiple: supports_address_lists,
+    });
     const form_data: SignatureFormData = {
       name: editor.name.trim(),
       content: signature_content,
       is_html: has_rich_content,
-      alias_id: editor.alias_id,
       placement: editor.placement,
+      ...changes,
     };
 
     if (!signature_content_fits(form_data.content)) {
@@ -345,45 +388,26 @@ export function use_signature_section() {
         return;
       }
 
-      set_signatures((prev) =>
-        prev.map((sig) =>
-          sig.id === editor.editing_id
-            ? {
-                ...sig,
-                name: form_data.name,
-                content: form_data.content,
-                is_html: has_rich_content,
-                alias_id: form_data.alias_id ?? null,
-                placement: form_data.placement ?? null,
-              }
-            : sig,
-        ),
-      );
-      const edited = signatures.find((sig) => sig.id === editor.editing_id);
       const replacement = signatures.find(
-        (sig) => sig.id !== editor.editing_id && !sig.alias_id,
+        (sig) =>
+          sig.id !== editor.editing_id && signature_addresses(sig).length === 0,
       );
 
-      if (edited?.is_default && form_data.alias_id && replacement) {
+      if (
+        !supports_address_lists &&
+        editing?.is_default &&
+        form_data.alias_id &&
+        replacement
+      ) {
         const promote_response = await set_default_signature(replacement.id);
 
-        if (promote_response.error) {
-          set_error(promote_response.error);
-          load_signatures();
-        } else {
-          set_signatures((prev) =>
-            prev.map((sig) => ({
-              ...sig,
-              is_default: sig.id === replacement.id,
-            })),
-          );
-        }
+        if (promote_response.error) set_error(promote_response.error);
       }
-      reload_context_signatures();
     } else {
-      const is_first =
-        !form_data.alias_id && !signatures.some((sig) => sig.is_default);
-      const response = await create_signature(form_data, is_first);
+      const response = await create_signature(
+        form_data,
+        form_data.is_default ?? false,
+      );
 
       if (response.error) {
         set_editor_error(response.error);
@@ -391,26 +415,11 @@ export function use_signature_section() {
 
         return;
       }
-
-      if (response.data) {
-        const new_signature: DecryptedSignature = {
-          id: response.data.id,
-          name: form_data.name,
-          content: form_data.content,
-          is_default: is_first,
-          is_html: has_rich_content,
-          alias_id: form_data.alias_id ?? null,
-          placement: form_data.placement ?? null,
-          created_at: response.data.created_at,
-          updated_at: response.data.created_at,
-        };
-
-        set_signatures((prev) => [...prev, new_signature]);
-        reload_context_signatures();
-      }
     }
 
     close_editor();
+    await load_signatures();
+    reload_context_signatures();
   };
 
   const handle_delete = async (id: string) => {
@@ -425,9 +434,13 @@ export function use_signature_section() {
     }
 
     const remaining = signatures.filter((sig) => sig.id !== id);
-    const promoted = remaining.find((sig) => !sig.alias_id);
+    const promoted = remaining.find(
+      (sig) => signature_addresses(sig).length === 0,
+    );
     const needs_promotion =
-      promoted !== undefined && !remaining.some((sig) => sig.is_default);
+      !supports_address_lists &&
+      promoted !== undefined &&
+      !remaining.some((sig) => sig.is_default);
 
     if (needs_promotion && promoted) {
       const promote_response = await set_default_signature(promoted.id);
@@ -450,6 +463,7 @@ export function use_signature_section() {
       set_signatures(remaining);
     }
 
+    if (supports_address_lists) await load_signatures();
     reload_context_signatures();
     set_deleting_id(null);
   };
@@ -475,7 +489,9 @@ export function use_signature_section() {
     t,
     preferences,
     update_preference,
-    sender_aliases,
+    address_options,
+    supports_address_lists,
+    open_duplicate_editor,
     is_paid_plan,
     signatures,
     is_initial_load,

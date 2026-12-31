@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { with_lifted_images } from "./data_image_lift";
 import {
   find_paired_elements,
   is_html_content,
@@ -30,13 +31,15 @@ const QUOTE_ATTRIBUTION_RE =
 const QUOTED_LINE_RE = /^[ \t]*>/;
 
 export function strip_blockquote_elements(html: string): string {
-  return replace_matched_ranges(
-    html,
-    find_paired_elements(html, ["blockquote"], {
-      word_boundary: false,
-      open_tag: true,
-    }),
-    () => "",
+  return with_lifted_images(html, (lifted) =>
+    replace_matched_ranges(
+      lifted,
+      find_paired_elements(lifted, ["blockquote"], {
+        word_boundary: false,
+        open_tag: true,
+      }),
+      () => "",
+    ),
   );
 }
 
@@ -75,7 +78,9 @@ export function strip_reply_quotes(body: string): string {
     }
   }
 
-  return strip_blockquote_elements(processed.replace(/^>.*$/gm, "")).trim() || body;
+  return (
+    strip_blockquote_elements(processed.replace(/^>.*$/gm, "")).trim() || body
+  );
 }
 
 const QUOTE_CONTAINER_CLASSES = new Set([
@@ -91,8 +96,7 @@ const QUOTE_CONTAINER_CLASSES = new Set([
 
 const TAG_HEAD_RE = /(\/?)([a-z][a-z0-9:-]*)/iy;
 
-const CLASS_VALUE_RE =
-  /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i;
+const CLASS_VALUE_RE = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i;
 
 const QUOTED_TEXT_LINE_RE = /^[ \t]*>.*$/gm;
 

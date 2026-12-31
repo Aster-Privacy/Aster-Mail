@@ -31,7 +31,14 @@ const {
   show_action_toast,
   show_toast,
   emit_mail_items_removed,
+  bulk_action_by_scope,
+  run_ids_scope_action,
+  handle_empty_trash,
+  batched_bulk_permanent_delete,
 } = vi.hoisted(() => ({
+  run_ids_scope_action: vi.fn(),
+  handle_empty_trash: vi.fn(),
+  batched_bulk_permanent_delete: vi.fn(),
   list_mail_items: vi.fn(),
   batched_bulk_add_folder: vi.fn(),
   batched_bulk_remove_folder: vi.fn(),
@@ -40,6 +47,7 @@ const {
   show_action_toast: vi.fn(),
   show_toast: vi.fn(),
   emit_mail_items_removed: vi.fn(),
+  bulk_action_by_scope: vi.fn(),
 }));
 
 vi.mock("@/hooks/mail_events", async (import_original) => ({
@@ -51,7 +59,8 @@ vi.mock("@/services/api/mail", () => ({
   list_mail_items,
   batched_bulk_add_folder,
   batched_bulk_remove_folder,
-  bulk_action_by_scope: vi.fn(),
+  bulk_action_by_scope,
+  batched_bulk_permanent_delete,
 }));
 
 vi.mock("@/services/api/tags", () => ({
@@ -74,6 +83,7 @@ vi.mock("@/services/category_index", () => ({
 
 vi.mock("@/components/email/inbox/category_bulk_actions", () => ({
   run_category_scope_action: vi.fn(),
+  run_ids_scope_action,
   supports_category_scope: vi.fn(() => false),
 }));
 
@@ -128,6 +138,7 @@ function make_params(overrides: Record<string, unknown> = {}) {
       },
       current_view: "inbox",
       page_size: 50,
+      selection_total: 0,
       scope_for_view: { item_type: "received" },
       folders_lookup: new Map([["folder-token", { name: "Old" }]]),
       tags_lookup: new Map([["tag-token", { name: "Later" }]]),
@@ -354,5 +365,117 @@ describe("select-all folder and tag actions", () => {
     await run_pending_select_all();
 
     expect(emit_mail_items_removed).not.toHaveBeenCalled();
+  });
+});
+
+describe("select-all toast counts", () => {
+  const last_toast = (): string =>
+    show_action_toast.mock.calls.at(-1)?.[0]?.message ?? "";
+
+  const answer_with = (affected_count: number): void => {
+    bulk_action_by_scope.mockResolvedValue({
+      data: { affected_count, completed: true },
+    });
+  };
+
+  const archive_all = async (selection_total: number): Promise<void> => {
+    const { params } = make_params({ selection_total });
+
+    render_hook(params);
+    act(() => {
+      hook.handle_archive_wrapped();
+    });
+    await run_pending_select_all();
+  };
+
+  it("counts the selected conversations, not the messages inside them", async () => {
+    answer_with(604);
+    await archive_all(565);
+
+    expect(last_toast()).toBe('common.n_conversations_archived:{"count":565}');
+  });
+
+  it("does not claim more than the server changed", async () => {
+    answer_with(3);
+    await archive_all(565);
+
+    expect(last_toast()).toBe('common.n_conversations_archived:{"count":3}');
+  });
+
+  it("falls back to the server count when the total is unknown", async () => {
+    answer_with(604);
+    await archive_all(0);
+
+    expect(last_toast()).toBe('common.n_conversations_archived:{"count":604}');
+  });
+
+  it("uses the conversation total for folder moves too", async () => {
+    const { params } = make_params({ selection_total: 900 });
+
+    render_hook(params);
+    act(() => {
+      hook.handle_folder_toggle_wrapped("folder-token", false);
+    });
+    await run_pending_select_all();
+
+    expect(last_toast()).toContain('"count":900');
+  });
+});
+
+describe("select-all under a list filter", () => {
+  beforeEach(() => {
+    list_mail_items.mockImplementation(({ offset }) =>
+      Promise.resolve({
+        data: {
+          items:
+            offset === 0
+              ? [
+                  { id: "with-file", has_attachments: true },
+                  { id: "plain", has_attachments: false },
+                ]
+              : [],
+          has_more: false,
+        },
+      }),
+    );
+    run_ids_scope_action.mockResolvedValue("done");
+  });
+
+  it("asks only for matching mail and labels only the matches", async () => {
+    const { params } = make_params({ active_filter: "attachments" });
+
+    render_hook(params);
+
+    act(() => {
+      hook.handle_folder_toggle_wrapped("folder-token", false);
+    });
+    await run_pending_select_all();
+
+    expect(list_mail_items.mock.calls[0][0]).toMatchObject({
+      has_attachments: true,
+    });
+    expect(batched_bulk_add_folder.mock.calls[0][0]).toEqual(["with-file"]);
+  });
+
+  it("never empties the whole trash", async () => {
+    const { params } = make_params({
+      active_filter: "attachments",
+      current_view: "trash",
+      scope_for_view: { is_trashed: true },
+      toolbar: { handle_empty_trash },
+    });
+
+    render_hook(params);
+
+    act(() => {
+      hook.handle_delete_wrapped();
+    });
+    await run_pending_select_all();
+
+    expect(handle_empty_trash).not.toHaveBeenCalled();
+    expect(bulk_action_by_scope).not.toHaveBeenCalled();
+    expect(batched_bulk_permanent_delete.mock.calls[0][0]).toEqual([
+      "with-file",
+    ]);
   });
 });

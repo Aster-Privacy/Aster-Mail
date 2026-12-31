@@ -49,6 +49,7 @@ import {
   use_sender_trust,
 } from "@/hooks/use_sender_trust";
 import { show_toast } from "@/components/toast/simple_toast";
+import { message_date_label } from "@/components/email/message_header_date";
 import { resolve_received_on_address } from "@/utils/delivered_to";
 import {
   format_raw_headers,
@@ -220,7 +221,7 @@ export function MessageDetailsModal({
 
           <div className="flex">
             <span className="min-w-24 flex-shrink-0 whitespace-nowrap pe-2 font-medium text-txt-muted">
-              {t("common.date_label")}
+              {message_date_label(message, t)}
             </span>
             <span className="text-txt-secondary">
               {format_exact_datetime(new Date(message.timestamp))}

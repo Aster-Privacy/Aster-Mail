@@ -33,6 +33,7 @@ import {
   TrashIcon,
   ClockIcon,
   FireIcon,
+  KeyIcon,
 } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
@@ -84,6 +85,7 @@ import {
   haptic_error,
 } from "@/native/haptic_feedback";
 import { find_angle_content, has_angle_content } from "@/lib/email_shape";
+import { DraftOriginNotice } from "@/components/compose/draft_origin_notice";
 
 function extract_recipient_address(text: string): string {
   const angle_match = find_angle_content(text);
@@ -546,6 +548,8 @@ function MobileComposePage({
           />
         </div>
 
+        {compose.is_draft_unconfirmed && <DraftOriginNotice />}
+
         {(compose.scheduled_time ||
           compose.expires_at ||
           compose.expiry_password ||
@@ -700,6 +704,24 @@ function MobileComposePage({
           }}
         >
           <PhotoIcon className="h-5 w-5" />
+        </button>
+        <button
+          aria-label={
+            compose.public_key_available
+              ? t("common.attach_public_key")
+              : t("common.no_public_key_for_address")
+          }
+          aria-pressed={compose.attach_public_key}
+          className={`flex h-9 w-9 items-center justify-center rounded-full active:bg-[var(--bg-tertiary)] disabled:opacity-40 ${
+            compose.attach_public_key
+              ? "text-brand"
+              : "text-[var(--text-secondary)]"
+          }`}
+          disabled={!compose.public_key_available}
+          type="button"
+          onClick={compose.toggle_attach_public_key}
+        >
+          <KeyIcon className="h-5 w-5" />
         </button>
         <button
           className={`flex h-9 w-9 items-center justify-center rounded-full active:bg-[var(--bg-tertiary)] ${

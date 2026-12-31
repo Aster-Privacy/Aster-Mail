@@ -29,13 +29,15 @@ export type EmailOpenSkeletonVariant = "full" | "split" | "popup" | "detail";
 interface EmailOpenSkeletonProps {
   variant?: EmailOpenSkeletonVariant;
   is_message_shown?: boolean;
+  reveal_delay_ms?: number;
 }
 
 export function EmailOpenSkeleton({
   variant,
   is_message_shown = false,
+  reveal_delay_ms = REVEAL_DELAY_MS,
 }: EmailOpenSkeletonProps) {
-  const is_revealed = use_delayed_flag(!is_message_shown, REVEAL_DELAY_MS, 0);
+  const is_revealed = use_delayed_flag(!is_message_shown, reveal_delay_ms, 0);
 
   return (
     <div

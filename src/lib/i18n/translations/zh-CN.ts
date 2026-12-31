@@ -30,12 +30,23 @@ export const zh_CN = {
     safety_number_description:
       "为确保只有 {{name}} 能读取你的加密邮件，请当面或通过通话，将这些数字与 {{name}} 设备上显示的数字进行比对。",
     safety_number_changed_description:
-      "{{name}} 的账户密钥已更改。你的邮件仍然是加密的。为确保没有其他人持有 {{name}} 的密钥，请重新比对安全码。",
+      "{{name}} 的加密密钥已更改。你的邮件仍然是加密的。为确保没有其他人持有 {{name}} 的密钥，请重新比对安全码。",
     safety_number_unavailable: "安全码暂时不可用。请稍后再试。",
     safety_number_copy: "复制号码",
     safety_number_mark_verified: "标记为已验证",
     safety_number_clear: "移除验证",
+    safety_number_record_unreadable:
+      "无法在此设备上读取该联系人已保存的验证信息。请将其移除，然后重新比对安全码。",
     safety_number_save_failed: "验证未保存。请重试。",
+    safety_number_check_again: "请重新核对",
+    safety_number_unchecked_description:
+      "Aster 无法根据你之前的核对确认 {{name}} 的加密密钥。要让 {{name}} 保持已验证状态，请重新比较安全码。",
+    safety_number_unchecked_send_title: "要先比较安全码吗？",
+    safety_number_unchecked_send_description:
+      "Aster 无法根据你之前的核对确认 {{name}} 的加密密钥。如果不比较就发送此邮件，{{name}} 将保持未验证状态，下次 Aster 会再次询问。",
+    safety_number_send_once: "发送此邮件",
+    safety_number_unbound_remove:
+      "Aster 无法将 {{name}} 当前的加密密钥与其帐户匹配，因此你无法验证它。如果不想再收到比较提示，请移除验证。",
     safety_number_unbound:
       "此联系人的加密密钥与其帐户不匹配，因此你暂时无法验证此安全码。请先给对方发送一封邮件，然后重试。",
     couldnt_load: "无法加载。",
@@ -790,9 +801,12 @@ export const zh_CN = {
     post: "发布",
     link_copied: "链接已复制到剪贴板",
     invite_sent: "邀请已发送",
+    sent_copy_missing: "邮件已发送，但无法在“已发送”文件夹中保存副本。",
     email_sent: "邮件已发送。",
     undo_send_already_sent: "撤销失败。邮件已发送。",
     undo_send_failed: "撤销失败。请重试。",
+    draft_saved_as_copy:
+      "此草稿已在别处更改，因此你的文本已另存为新草稿。",
     draft_held_for_account: "此草稿属于另一个帐户。请切换回该帐户以保存它。",
     undo_send_other_account: "要撤销此邮件，请切换回发送它的帐户。",
     scheduled_edit_other_account: "要编辑这封定时邮件，请切换回安排它的账户。",
@@ -816,6 +830,11 @@ export const zh_CN = {
     undo_send_too_late: "此邮件已发送，无法撤回。",
     email_sent_successfully: "邮件发送成功",
     scheduled_email_cancelled: "定时邮件已取消",
+    scheduled_cancel_draft_failed:
+      "无法保存草稿，因此这封邮件仍处于定时发送状态。请重试。",
+    scheduled_discard_warning:
+      "无法保存此邮件的草稿。如果不保存就取消，将无法找回正文。",
+    scheduled_cancel_without_saving: "不保存并取消",
     scheduled_cancel_failed: "此定时邮件未取消。请重试。",
     scheduled_cancel_partial: "部分定时邮件未取消。请重试。",
     email_snoozed: "邮件已暂停提醒",
@@ -951,6 +970,11 @@ export const zh_CN = {
     download_reveal_failed: "无法显示此文件。它可能已被移动或删除。",
     attachment_locked: "此附件的加密密钥在此设备上不可用，因此无法打开。",
     attachment_content_mismatch: "此附件与随附的邮件不一致，因此未打开。",
+    attach_public_key: "附加公钥",
+    no_public_key_for_address: "此地址没有公钥",
+    public_key_not_attached:
+      "此地址无法使用你的公钥，因此未附加",
+    scheduled_no_public_key: "定时发送的邮件不包含您的公钥",
     scheduled_no_attachments:
       "定时邮件暂时无法包含附件。请立即发送，或移除文件后再定时。",
     scheduled_connected_account:
@@ -988,6 +1012,11 @@ export const zh_CN = {
     draft_files_send_title: "要在缺少这些文件的情况下发送吗？",
     draft_files_options_send_title: "要在没有这些选项和文件的情况下发送吗？",
     draft_files_send_confirm: "不带这些内容发送",
+    draft_origin_notice: "Aster Mail 无法确认这封草稿是由您撰写的。发送前，请检查收件人、邮件内容和文件。",
+    draft_origin_send_title: "发送这封草稿吗？",
+    draft_origin_send_message: "Aster Mail 无法确认这封草稿是由您撰写的。仅当您认得邮件内容和此处列出的每个地址时，才发送。",
+    draft_origin_send_confirm: "发送草稿",
+    draft_origin_label: "未确认",
     scheduled_no_expiry:
       "定时邮件暂时不支持设置有效期。请立即发送，或删除有效期后再定时发送。",
     scheduled_too_far_ahead:
@@ -1175,6 +1204,8 @@ export const zh_CN = {
     offline_change_failed: "无法保存您在离线时所做的更改。",
     storage_key_saved_chats_pending:
       "部分已保存的聊天数据无法转移到您的新密钥，因此 Aster Mail 仍接受您的旧密钥。Aster Mail 会继续尝试。",
+    storage_key_saved_items_pending:
+      "部分已保存的项目尚无法更新，因此仍在使用旧密钥。系统每天会重试。",
     storage_key_update_pending:
       "Aster Mail 无法完成更新用于保护你已存数据的密钥。你的更改仍会保存，Aster Mail 会在后台继续重试。",
     offline_send_failed: "无法发送您在离线时撰写的邮件。",
@@ -1481,6 +1512,7 @@ export const zh_CN = {
     save_failed: "您的更改未能保存。请检查网络连接后重试。之前的版本仍然保留。",
     block: "屏蔽",
     state_province: "省/州",
+    message_end_to_end_encrypted: "这封邮件已端到端加密。",
     files_end_to_end_encrypted: "这些文件已端到端加密。",
     files_protected_in_transit: "这些文件在传输过程中受到保护和加密。",
     file_unverified_desc:
@@ -7126,7 +7158,11 @@ export const zh_CN = {
     storage_capacity_title: "容量",
     storage_included_with_plan: "套餐包含",
     storage_from_addons: "来自扩容",
-    storage_family_allocation: "家庭分配",
+    storage_family_allocation: "您的家庭分配空间",
+    storage_member_allocation_title: "家庭存储分配",
+    storage_manage_family: "管理家庭",
+    storage_unassigned: "{{size}} 未分配",
+    storage_family_plan_shared: "您的套餐包含 {{size}}，由全家共享。",
     storage_total_capacity: "总容量",
     storage_available: "可用",
     storage_folders_title: "Largest folders",
@@ -8949,9 +8985,21 @@ export const zh_CN = {
     sidebar_width: "侧边栏宽度",
     sidebar_width_description: "调整导航侧边栏的宽度。",
     navigation_panel: "导航面板",
+    signature_other_addresses: "所有其他地址",
+    signature_used_for_other: "用于所有其他地址",
+    signature_used_by: "{{addresses}} 正在使用",
+    signature_used_by_name: "{{name}} 正在使用",
+    signature_not_used: "不会自动使用",
+    signature_default_help: "如需更改，请在另一个签名中开启此项",
+    signature_primary_address: "主要地址",
+    signature_address_off: "已关闭",
+    signature_moves_from: "保存后将从“{{name}}”移到这里",
+    signature_duplicate: "复制",
+    signature_copy_name: "{{name}}（副本）",
+    signature_stays_in_list: "其签名仍保留在您的列表中。",
+    signatures_stay_with_addresses: "签名仍保留在相同的邮箱地址上。",
+    address_change_effect_alias_body_keeps_signatures: "您为该别名设置的规则、转发和反向别名都会被移除。发送到该地址的邮件仍会送达，现在作为您的主要地址。",
     signature_alias: "别名签名",
-    signature_alias_default: "默认",
-    signature_alias_in_use: "另一个签名已在使用此别名。请选择其他别名。",
     signature_alias_conflict_error:
       "另一个签名已在使用此别名。请选择其他别名。",
     signature_placement_inherit: "继承默认",
@@ -9403,6 +9451,8 @@ export const zh_CN = {
     send_read_receipts_label: "发送已读回执",
     send_read_receipts_description: "让发件人知道您何时打开了他们的邮件。",
     alias_captcha_required: "要创建别名，请完成人机验证。",
+    attach_public_key_title: "每封邮件都附加公钥",
+    attach_public_key_description: "当发件地址有对应密钥时，将您的 PGP 公钥作为 .asc 文件添加。定时发送的邮件不包含公钥。",
     obscure_subject_title: "隐藏加密邮件的主题",
     obscure_subject_description:
       "当邮件加密时，用三个点替换可见主题，并把真实主题放在加密部分中",
@@ -9864,8 +9914,6 @@ export const zh_CN = {
       "此设备无法读取此发件人的已保存加密密钥，因此无法验证此邮件。要重新验证对方的邮件，请通过其他方式与对方确认密钥，然后选择“信任新密钥”。",
     repeated_delivery:
       "这封邮件已送达多次。如果你没有预料到会收到第二份，请通过其他方式向发件人确认。",
-    sender_identity_first_contact:
-      "你尚未与该发件人比对安全码。要确认这封邮件是谁发送的，请与对方比对安全码。",
     sender_identity_unverified:
       "无法验证此邮件是否来自该发件人。如果你没有预料到这封邮件，请通过其他方式与对方确认。",
     sender_identity_mismatch:
@@ -10033,6 +10081,7 @@ export const zh_CN = {
     show_plain_text: "以纯文本显示",
     show_original: "显示原始格式",
     share: "分享",
+    removing_returns_to_sent: "从文件夹中移除后，邮件会返回“已发送”。",
     move_to_folder: "移至文件夹",
     apply_label: "应用标签",
     select: "选择",
@@ -11888,6 +11937,10 @@ export const zh_CN = {
       "你的账户没有已发布的加密密钥，因此“已发送”中此邮件的副本可能无法在你的其他设备上打开。",
     recipient_lane_key_refused:
       "某位收件人发布的加密密钥未通过验证，因此邮件未发送。在对方打开 Aster 并发布新密钥之前，重新发送不会成功。你的草稿已保存。",
+    recipient_key_unchecked:
+      "需要重新比较某位收件人的安全码，因此邮件未发送。请打开该联系人，选择安全码，然后比较号码。草稿已保存。",
+    recipient_verification_unreadable:
+      "无法在此设备上读取某位收件人已保存的安全码验证信息，因此邮件未发送。请打开其联系人资料，选择安全码，然后移除验证。草稿已保存。",
     recipient_key_unreadable:
       "此设备无法读取某位收件人的已保存加密密钥，因此未发送邮件。要发送，请通过其他方式与对方确认密钥，然后选择“信任新密钥”。",
     conversation_state_unconfirmed:
@@ -12704,6 +12757,7 @@ export const zh_CN = {
       "谢谢。您的反馈有助于改进 Aster Mail，我们会阅读每一条回答。",
   },
   calendar: {
+    change_not_saved: "此更改未保存。",
     panel_open_calendar: "打开日历",
     panel_load_failed: "无法加载日历。",
     panel_try_again: "重试",
@@ -13435,6 +13489,7 @@ export const zh_CN = {
       "立即轮换密钥, 轮换加密密钥, 密钥轮换, 新密钥, 重新生成密钥",
     feature_recovery_codes_encryption: "恢复码, 重新生成恢复码, 备用码",
     storage_format_title: "存储格式, ipfs, 去中心化, 分布式存储",
+    attach_public_key_title: "附加公钥, 分享我的密钥, pgp 密钥文件, asc",
     obscure_subject_title:
       "隐藏主题, 加密主题, 受保护的邮件头, 隐藏加密邮件主题",
     trusted_devices: "受信任的设备, 信任设备, 已记住的设备, 设备列表",
@@ -13504,6 +13559,8 @@ export const zh_CN = {
     updates_check_now: "检查更新, 立即更新, 新版本",
     settings_search_auto_update: "自动更新, 自动升级, 后台更新",
     updates_release_notes: "版本说明, 更新日志, 新功能, 更新内容",
+    storage_member_allocation_title:
+      "家庭存储空间, 分配存储空间, 成员存储空间",
     family_invite_member: "邀请成员, 邀请家庭成员, 添加成员",
     fam_org_tab_members: "成员, 家庭成员, 管理家庭成员",
     fam_kids_tab: "儿童, 儿童账户, 孩子账户, 子女账户",

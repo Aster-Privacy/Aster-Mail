@@ -138,6 +138,25 @@ beforeEach(() => {
 });
 
 describe("recover_storage_keys_from_history", () => {
+  it("restores a storage key that still has items to move", async () => {
+    const current_key = random_key();
+    const unswept = random_key();
+
+    get_vault_from_memory.mockReturnValue(vault_with(current_key));
+    history_of({
+      vault: {
+        ...vault_with(current_key),
+        unswept_server_known_keks: [unswept],
+      },
+      password: PASSWORD,
+    });
+
+    expect((await recover_storage_keys_from_history()).complete).toBe(true);
+    expect(update_vault.mock.calls[0][5].unswept_server_known_keks).toEqual([
+      unswept,
+    ]);
+  });
+
   it("restores the storage key a stale vault write dropped", async () => {
     const stale_key = random_key();
     const current_key = random_key();

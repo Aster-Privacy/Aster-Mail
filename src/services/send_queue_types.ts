@@ -222,6 +222,7 @@ export interface EmailParams {
   client_send_id?: string;
   is_plain_text?: boolean;
   priority?: OutgoingPriority;
+  attach_public_key?: boolean;
   owner_account_id?: string | null;
 }
 

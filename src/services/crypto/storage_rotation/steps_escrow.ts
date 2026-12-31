@@ -31,6 +31,7 @@ import { request_with_backoff, require_ok, step_progress } from "./reseal_io";
 import { pause_between_batches, send_batch } from "./step_helpers";
 import { zero_uint8_array } from "../secure_memory";
 import { escrow_aad_v2, escrow_aad_v3 } from "../message_escrow";
+import { IDENTITY_ESCROW_KEY_PREFIX } from "../identity_escrow";
 
 export const ESCROW_LIST_PATH = "/crypto/v1/ratchet/plaintexts";
 export const ESCROW_UPSERT_PATH = "/crypto/v1/ratchet/plaintext";
@@ -71,6 +72,10 @@ export async function open_escrow_row(
   keys: ResealKeys,
   row: EscrowRow,
 ): Promise<EscrowOpen> {
+  if (row.message_id.startsWith(IDENTITY_ESCROW_KEY_PREFIX)) {
+    return { state: "current" };
+  }
+
   const ciphertext = decode_b64(row.encrypted_plaintext);
   const nonce = decode_b64(row.plaintext_nonce);
 

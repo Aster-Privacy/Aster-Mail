@@ -112,8 +112,15 @@ export async function run_pending_sign_out(
 ): Promise<boolean> {
   const done =
     pending.kind === "account"
-      ? await wipe_signed_out_account(pending.account_id, pending.survivor_id)
-      : await purge_all_local_data({ erase_contact_keys: true });
+      ? await wipe_signed_out_account(
+          pending.account_id,
+          pending.survivor_id,
+          !pending.keep_contact_keys,
+        )
+      : await purge_all_local_data({
+          erase_contact_keys: true,
+          erase_account_ids: pending.erase_account_ids,
+        });
 
   if (done) {
     clear_pending_sign_out();
