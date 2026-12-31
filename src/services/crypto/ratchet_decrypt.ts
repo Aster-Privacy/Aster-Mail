@@ -20,10 +20,7 @@
 //
 import type { RatchetEnvelope, RatchetRecipientData } from "./ratchet_types";
 
-import {
-  account_key_set,
-  address_receiver_key_sets,
-} from "./address_identity_entry";
+import { address_receiver_key_sets } from "./address_identity_entry";
 import { is_own_address_identity_key } from "./address_sender_identity";
 import { base64_to_array, canonical_base64_to_array } from "./base64";
 import {
@@ -76,11 +73,11 @@ import { delivered, track_delivery } from "./ratchet_repeated_delivery";
 import { bind_delivery, bind_position } from "./delivery_log";
 import { open_as_one_item } from "./session_opening_record";
 import {
-  session_opening,
   unproven_opening,
   without_proof,
   type RatchetSessionPlaintext,
   type RecoveredLanePlaintext,
+  session_opening,
 } from "./ratchet_session_plaintext";
 import {
   record_bound_opening,
@@ -204,16 +201,14 @@ import {
   AccountBindingRefusedError,
 } from "./sender_identity_authentication";
 import {
-  checked_owner,
   checked_owners,
   is_sender_owner_fingerprint,
   owner_claim_standing,
+  checked_owner,
 } from "./opening_owner_claim";
 import {
-  compute_signed_prekey_id,
   receive_handshake,
   X3DH_VERSION_ACCOUNT_BOUND,
-  X3DH_VERSION_ONE_TIME_BOUND,
   type HandshakeBinding,
 } from "./x3dh";
 import {
@@ -250,6 +245,17 @@ import {
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { ignore_error } from "@/lib/ignore_error";
+import {
+  is_newer_or_crossed_start,
+  may_promote_archived,
+  opened_by_skipped_key,
+  remember_reply_candidate,
+  reply_candidates,
+} from "./ratchet_reply_promotion";
+import {
+  order_key_sets_for_signed_prekey,
+  receiver_key_sets,
+} from "./ratchet_receiver_key_sets";
 
 export class AmbiguousRatchetMessageError extends Error {
   constructor() {
@@ -1050,65 +1056,6 @@ export async function decrypt_ratchet_message(
   return null;
 }
 
-function receiver_key_sets(
-  vault: EncryptedVault,
-  address = "",
-): RatchetKeySet[] {
-  const current = account_key_set(vault);
-  const sets: RatchetKeySet[] = current ? [current] : [];
-
-  for (const previous of vault.ratchet_previous_keys ?? []) {
-    if (
-      previous.ratchet_identity_key &&
-      previous.ratchet_identity_public &&
-      previous.ratchet_signed_prekey &&
-      previous.ratchet_signed_prekey_public
-    ) {
-      sets.push(previous);
-    }
-  }
-
-  if (sets.length > 0 && address) {
-    sets.push(...address_receiver_key_sets(vault, address));
-  }
-
-  return sets;
-}
-
-async function order_key_sets_for_signed_prekey(
-  key_sets: RatchetKeySet[],
-  data: RatchetRecipientData,
-): Promise<RatchetKeySet[]> {
-  if (
-    (data.x3dh_v ?? 0) < X3DH_VERSION_ONE_TIME_BOUND ||
-    typeof data.spk_id !== "string" ||
-    key_sets.length < 2
-  ) {
-    return key_sets;
-  }
-
-  const matching: RatchetKeySet[] = [];
-  const others: RatchetKeySet[] = [];
-
-  for (const keys of key_sets) {
-    let matches = false;
-
-    try {
-      matches =
-        !!keys.ratchet_signed_prekey_public &&
-        (await compute_signed_prekey_id(
-          base64_to_array(keys.ratchet_signed_prekey_public),
-        )) === data.spk_id;
-    } catch {
-      matches = false;
-    }
-
-    (matches ? matching : others).push(keys);
-  }
-
-  return [...matching, ...others];
-}
-
 interface RecoveryLaneCandidate {
   identity_jwk: string;
   identity_public: string;
@@ -1447,6 +1394,13 @@ async function init_receiver_from_bootstrap(
   }
   if (pq_missing) stripped_ratchets.add(ratchet);
 
+  if (pq_input) {
+    remember_reply_candidate(ratchet, data, floor, {
+      own_identity_key: keys.ratchet_identity_public ?? "",
+      peer_identity_key: sender_identity_key,
+    });
+  }
+
   return ratchet;
 }
 
@@ -1666,6 +1620,7 @@ async function open_ratchet_for_recipient(
   let plaintext: string | null = null;
   let bootstrap_primary = false;
   let bootstrap_retired = false;
+  let bootstrap_from_history = false;
   let bootstrap_prekey: string | undefined;
   const open_bootstrap = (
     candidate: DoubleRatchet,
@@ -1882,10 +1837,33 @@ async function open_ratchet_for_recipient(
     };
 
     if (plaintext !== null && ratchet_origin === "archived") {
-      const archived_snapshot = await snapshot_ratchet_state(ratchet!);
+      let archived_snapshot = await snapshot_ratchet_state(ratchet!);
+      const turned_ratchet =
+        archived_before!.state.dh_remote_public !==
+          archived_snapshot.state.dh_remote_public &&
+        is_newer_or_crossed_start(archived_before!, loaded_snapshot) &&
+        (await may_promote_archived(
+          archived_snapshot,
+          our_email,
+          sender_email,
+          sender_identity_key,
+          identity_status,
+          vault,
+        ));
 
-      if (archived_session_supersedes(archived_snapshot, loaded_snapshot)) {
+      if (
+        archived_session_supersedes(
+          archived_snapshot,
+          loaded_snapshot,
+          turned_ratchet,
+        )
+      ) {
         const promotion = fresh_write_token();
+
+        if (opened_by_skipped_key(archived_before!, archived_snapshot)) {
+          ratchet!.clear_reply_binding();
+          archived_snapshot = await snapshot_ratchet_state(ratchet!);
+        }
 
         await archive_ratchet_state(archived_before!, {
           replaces: loaded_snapshot,
@@ -2011,7 +1989,10 @@ async function open_ratchet_for_recipient(
             ),
         );
 
-        if (recovered_open) ratchet_origin = "bootstrap";
+        if (recovered_open) {
+          ratchet_origin = "bootstrap";
+          bootstrap_from_history = true;
+        }
       }
     }
 
@@ -2255,6 +2236,26 @@ async function open_ratchet_for_recipient(
 
   if (ratchet_origin === "bootstrap" && retired_key) {
     ratchet.mark_unconfirmed_start();
+  }
+
+  const reply_candidate = reply_candidates.get(ratchet);
+
+  if (
+    reply_candidate &&
+    ratchet_origin === "bootstrap" &&
+    !retired_opening &&
+    !retired_key &&
+    !bootstrap_from_history &&
+    bootstrap_seen.claim === "first" &&
+    identity_status === "verified" &&
+    standing_confirms(key_standing ?? null) &&
+    !is_below_receive_floor(loaded_snapshot, message.header) &&
+    (await is_owner_pin_satisfied(
+      sender_email,
+      reply_candidate.peer_identity_key,
+    ))
+  ) {
+    ratchet.set_reply_binding(reply_candidate);
   }
 
   bind_session_owner(ratchet, owner);

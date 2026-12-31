@@ -79,7 +79,13 @@ async function discard_used_pq_one_time_prekey(
 ): Promise<void> {
   const key_id: unknown = data.pq_key_id;
 
-  if (!data.pq_ciphertext || !is_valid_one_time_prekey_id(key_id)) return;
+  if (
+    !data.ephemeral_key ||
+    !data.pq_ciphertext ||
+    !is_valid_one_time_prekey_id(key_id)
+  ) {
+    return;
+  }
 
   try {
     const { consume_pq_prekey } = await import("./pq_prekey_store");
@@ -109,6 +115,7 @@ export async function discard_used_one_time_prekey(
   await discard_used_pq_one_time_prekey(data);
 
   if (
+    !data.ephemeral_key ||
     (data.x3dh_v ?? 0) < X3DH_VERSION_ONE_TIME_BOUND ||
     data.opk_id === undefined
   ) {
