@@ -25,7 +25,6 @@ import { base64_to_array, compute_hash } from "./key_manager_core";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
 import {
   is_directory_trust_rejected,
-  resolve_recipient_bundle,
   resolve_recipient_identity,
 } from "./address_identity_directory";
 import {
@@ -34,14 +33,15 @@ import {
   read_recipient_pins,
   trust_recipient_keys,
   type RecipientBundleBinding,
+  type RecipientPinSnapshot,
 } from "./ratchet_identity_pin";
+import { lacks_known_account_signature } from "./known_account_signature";
 import { KeyPinUnavailableError } from "./ratchet_types";
+import { lookup_parts, owner_unconfirmed } from "./recipient_lookup_parts";
 import {
-  lookup_parts,
-  owner_lookup_failed,
-  owner_unconfirmed,
-} from "./recipient_lookup_parts";
-import { null_unless_unavailable } from "./ratchet_lookup_outcome";
+  published_identity,
+  published_owner_keys,
+} from "./published_recipient_keys";
 import { is_offer_undated, published_signed_at } from "./published_signed_at";
 import {
   is_offered_key_retired,
@@ -192,6 +192,8 @@ export interface RecipientKeySnapshot {
   binding: RecipientBundleBinding | null;
   scoped: boolean;
   owner_public_key: string | null;
+  unsigned?: boolean;
+  undated?: boolean;
 }
 
 export interface RecipientIdentityChange {
@@ -202,6 +204,7 @@ export interface RecipientIdentityChange {
   keys: RecipientKeySnapshot;
   retired?: boolean;
   undated?: boolean;
+  unsigned?: boolean;
 }
 
 function base64_to_hex(value: string): string {
@@ -210,65 +213,27 @@ function base64_to_hex(value: string): string {
     .join("");
 }
 
-interface PublishedIdentity {
-  binding: RecipientBundleBinding;
-  scoped: boolean;
-}
-
-async function published_identity(
-  username: string,
-  pin_id: string,
-): Promise<PublishedIdentity | null> {
-  const resolved = await resolve_recipient_bundle(username, pin_id).catch(
-    () => null,
-  );
-
-  if (resolved?.entry) {
-    return { binding: resolved.entry, scoped: resolved.scoped };
-  }
-
-  const identity = await resolve_recipient_identity(username, pin_id).catch(
-    null_unless_unavailable,
-  );
-
-  return identity
-    ? {
-        binding: {
-          kem_identity_key: identity.entry.kem_identity_key,
-          signed_prekey: identity.entry.signed_prekey,
-          signed_prekey_signature: identity.entry.signed_prekey_signature,
-          pq_kem_public_key: identity.entry.pq_kem_public_key ?? null,
-        },
-        scoped: identity.scoped,
-      }
-    : null;
-}
-
-async function published_owner_key(
-  username: string,
-  pin_id: string,
-): Promise<string | null> {
-  const owner = await get_recipient_public_key(username, pin_id).catch(
-    () => null,
-  );
-
-  if (owner_lookup_failed(owner)) throw new KeyPinUnavailableError(pin_id);
-
-  return owner?.data?.public_key ?? null;
-}
-
 async function fetch_recipient_keys(
   pin_id: string,
   username: string,
+  pins: RecipientPinSnapshot,
 ): Promise<RecipientKeySnapshot> {
   const published = await published_identity(username, pin_id);
-  const owner_public_key = await published_owner_key(username, pin_id);
+  const account_keys = await published_owner_keys(username, pin_id);
+  const unsigned =
+    published !== null &&
+    (await lacks_known_account_signature(
+      pin_id,
+      { entry: published.entry, scoped: published.scoped, account_keys },
+      pins,
+    ));
 
   return {
     pin_id,
     binding: published?.binding ?? null,
     scoped: published?.scoped ?? false,
-    owner_public_key,
+    owner_public_key: account_keys[0] ?? null,
+    ...(unsigned ? { unsigned: true } : {}),
   };
 }
 
@@ -277,7 +242,7 @@ export async function describe_recipient_identity_change(
 ): Promise<RecipientIdentityChange> {
   const { pin_id, username } = lookup_parts(email);
   const pins = await read_recipient_pins(pin_id);
-  const keys = await fetch_recipient_keys(pin_id, username);
+  const keys = await fetch_recipient_keys(pin_id, username, pins);
   const current_owner = keys.owner_public_key
     ? await owner_key_fingerprint(keys.owner_public_key).catch(() => null)
     : null;
@@ -287,6 +252,8 @@ export async function describe_recipient_identity_change(
   const fingerprints: RecipientKeyFingerprint[] = [];
   const retired = is_offered_key_retired(pins, current_kem, current_owner);
   const undated = await is_offer_undated(username, keys);
+
+  if (undated) keys.undated = true;
 
   if (
     current_owner &&
@@ -328,6 +295,7 @@ export async function describe_recipient_identity_change(
       keys,
       ...(retired ? { retired: true } : {}),
       ...(undated ? { undated: true } : {}),
+      ...(keys.unsigned ? { unsigned: true } : {}),
     };
   }
 
@@ -338,6 +306,7 @@ export async function describe_recipient_identity_change(
       current_owner ?? (current_kem ? base64_to_hex(current_kem) : ""),
     fingerprints,
     keys,
+    ...(keys.unsigned ? { unsigned: true } : {}),
   };
 }
 
@@ -362,7 +331,8 @@ function same_published_keys(
     (shown.binding?.pq_kem_public_key ?? null) ===
       (fresh.binding?.pq_kem_public_key ?? null) &&
     shown.scoped === fresh.scoped &&
-    shown.owner_public_key === fresh.owner_public_key
+    shown.owner_public_key === fresh.owner_public_key &&
+    (shown.unsigned === true || fresh.unsigned !== true)
   );
 }
 
@@ -378,7 +348,11 @@ export async function trust_recipient_identity(
     throw new RecipientKeysChangedError(pin_id);
   }
 
-  const fresh = await fetch_recipient_keys(pin_id, username);
+  const fresh = await fetch_recipient_keys(
+    pin_id,
+    username,
+    await read_recipient_pins(pin_id),
+  );
 
   if (!same_published_keys(shown, fresh)) {
     throw new RecipientKeysChangedError(pin_id);
@@ -390,6 +364,12 @@ export async function trust_recipient_identity(
     throw new KeyPinUnavailableError(pin_id);
   }
 
+  const signed_at = await published_signed_at(username, keys);
+
+  if (!shown.undated && (await is_offer_undated(username, keys, signed_at))) {
+    throw new RecipientKeysChangedError(pin_id);
+  }
+
   return trust_recipient_keys(
     pin_id,
     keys.binding?.kem_identity_key ?? null,
@@ -397,6 +377,7 @@ export async function trust_recipient_identity(
     keys.binding,
     keys.scoped,
     true,
-    await published_signed_at(username, keys),
+    signed_at,
+    fresh.unsigned === true,
   );
 }

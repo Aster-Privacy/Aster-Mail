@@ -136,6 +136,7 @@ import {
 } from "@/services/crypto/ratchet_identity_pin";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
 import {
+  RecipientKeysChangedError,
   describe_recipient_identity_change,
   trust_recipient_identity,
 } from "@/services/crypto/recipient_identity_check";
@@ -311,6 +312,26 @@ describe("an offered key without a signing time", () => {
       "trusted",
     );
     expect((await record())?.fingerprint).toBe(await fingerprint_of(KEY_B));
+  });
+
+  it("is not trusted when the signing time disappears after the prompt", async () => {
+    await pin_a(Date.now() - DAY);
+    h.served = { kem: KEY_B, owner: OWNER, signed_at: FRESH };
+
+    const shown = await describe_recipient_identity_change(PLAIN);
+
+    h.served = { kem: KEY_B, owner: OWNER, signed_at: null };
+    await expect(
+      trust_recipient_identity(PLAIN, shown.keys),
+    ).rejects.toBeInstanceOf(RecipientKeysChangedError);
+    expect((await record())?.fingerprint).toBe(await fingerprint_of(KEY_A));
+
+    const next = await describe_recipient_identity_change(PLAIN);
+
+    expect(next.undated).toBe(true);
+    await expect(trust_recipient_identity(PLAIN, next.keys)).resolves.toBe(
+      "trusted",
+    );
   });
 
   it.each([

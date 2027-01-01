@@ -1509,6 +1509,8 @@ export const en: Translations = {
       "Current fingerprint for {{email}}: {{current}}.",
     key_trust_undated_detail:
       "The signing date of the new key for {{email}} can't be confirmed, but a key you saved earlier had one.",
+    key_trust_unsigned_detail:
+      "The known account key for {{email}} didn't sign this encryption key, so someone else might have published it. If you trust it, an earlier safety number check no longer counts.",
     key_trust_unconfirmed_confirm: "Trust key",
     post_quantum_downgrade_title:
       "Send without the expected post-quantum keys?",

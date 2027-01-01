@@ -110,11 +110,28 @@ export async function unsigned_key_standing(
 
   if (pin === "unreadable") return "unreadable";
   if (!pin || pin.conflict || pin.fingerprint !== identity) return "stop";
-  if (record.signed_pin_fingerprint || record.accepted_pin_fingerprint) {
+  if (
+    record.signed_pin_fingerprint ||
+    record.accepted_pin_fingerprint ||
+    record.unsigned_pin_fingerprint
+  ) {
     return "stop";
   }
 
   return compared_pin_fingerprint(record) === identity ? "unchecked" : "stop";
+}
+
+async function unsigned_send_standing(
+  email: string,
+  identity: string,
+): Promise<"unchecked" | "stop" | "unreadable"> {
+  const pin = await lookup_identity_pin_record(email);
+
+  if (pin === "unreadable") return "unreadable";
+
+  return pin && !pin.conflict && pin.fingerprint === identity
+    ? "unchecked"
+    : "stop";
 }
 
 export type VerifiedSendStanding =
@@ -164,7 +181,11 @@ async function saved_verification_standing(
 
   if (record.accepted_pin_fingerprint === identity) return "open";
 
-  if (owner !== record.contact_fingerprint) return "open";
+  const accepted_unsigned = record.unsigned_pin_fingerprint === identity;
+
+  if (owner !== record.contact_fingerprint) {
+    return accepted_unsigned ? unsigned_send_standing(email, identity) : "open";
+  }
 
   const signature = await settle_pin_signature(
     email,
@@ -175,6 +196,9 @@ async function saved_verification_standing(
   );
 
   if (signature === "signed") return "open";
+  if (accepted_unsigned && ["missing", "unsigned"].includes(signature)) {
+    return unsigned_send_standing(email, identity);
+  }
   if (signature === "missing") {
     return unsigned_key_standing(email, record, identity);
   }

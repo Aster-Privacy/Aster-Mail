@@ -153,4 +153,23 @@ describe("key_trust_change_details", () => {
         "The signing date of the new key for bob@astermail.org can't be confirmed, but a key you saved earlier had one.",
     );
   });
+
+  it("starts with the missing account signature", () => {
+    const shown = key_trust_change_details(
+      [
+        {
+          ...base,
+          prior_fingerprint: "aaaa1111",
+          new_fingerprint: "bbbb2222",
+          unsigned: true,
+        },
+      ],
+      t,
+    );
+
+    expect(shown).toMatch(
+      /^The known account key for bob@astermail\.org didn't sign this encryption key,/,
+    );
+    expect(shown).toContain("was AAAA 1111, now BBBB 2222.");
+  });
 });

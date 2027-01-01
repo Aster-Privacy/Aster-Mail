@@ -1158,6 +1158,7 @@ export async function trust_recipient_keys(
   address_rooted: boolean = false,
   confirmed_by_user: boolean = false,
   signed_at: number | null = null,
+  unsigned: boolean = false,
 ): Promise<TrustRecipientKeysResult> {
   const slot = await open_pins(pin_id);
 
@@ -1312,7 +1313,7 @@ export async function trust_recipient_keys(
     }
 
     if (confirmed_by_user && fingerprint) {
-      await note_accepted_pin_in_lock(slot, fingerprint);
+      await note_accepted_pin_in_lock(slot, fingerprint, unsigned);
     }
 
     if (kem_identity_key) {

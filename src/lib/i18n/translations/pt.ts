@@ -2394,6 +2394,8 @@ export const pt = {
       "Impressão digital atual de {{email}}: {{current}}.",
     key_trust_undated_detail:
       "Não é possível confirmar a data de assinatura da nova chave de {{email}}, mas uma chave que guardou antes tinha uma.",
+    key_trust_unsigned_detail:
+      "A chave da conta conhecida de {{email}} não assinou esta chave de encriptação, pelo que outra pessoa pode tê-la publicado. Se confiar nela, uma verificação anterior do número de segurança deixa de ser válida.",
     key_trust_unconfirmed_confirm: "Confiar na chave",
     post_quantum_downgrade_title:
       "Enviar sem as chaves pós-quânticas esperadas?",

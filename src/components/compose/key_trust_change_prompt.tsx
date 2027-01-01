@@ -56,6 +56,7 @@ function accepted_key(change: KeyFingerprintChange): string | null {
     Boolean(change.own),
     Boolean(change.unreadable),
     Boolean(change.retired),
+    Boolean(change.unsigned),
     shown_key,
   ]);
 }

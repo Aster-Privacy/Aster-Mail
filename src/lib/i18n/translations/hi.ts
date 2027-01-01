@@ -1475,6 +1475,8 @@ export const hi = {
     key_trust_unconfirmed_detail: "{{email}} का मौजूदा फिंगरप्रिंट: {{current}}।",
     key_trust_undated_detail:
       "{{email}} की नई कुंजी पर हस्ताक्षर की तारीख की पुष्टि नहीं हो सकती, लेकिन आपकी पहले सहेजी गई एक कुंजी में यह तारीख थी।",
+    key_trust_unsigned_detail:
+      "{{email}} की ज्ञात खाता कुंजी ने इस एन्क्रिप्शन कुंजी पर हस्ताक्षर नहीं किए हैं, इसलिए हो सकता है कि इसे किसी और ने प्रकाशित किया हो। अगर आप इस पर भरोसा करते हैं, तो सुरक्षा नंबर की पिछली जाँच मान्य नहीं रहेगी।",
     key_trust_unconfirmed_confirm: "कुंजी पर भरोसा करें",
     post_quantum_downgrade_title: "अपेक्षित पोस्ट-क्वांटम कुंजियों के बिना भेजें?",
     post_quantum_downgrade_message:

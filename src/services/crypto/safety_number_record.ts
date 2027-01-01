@@ -33,6 +33,7 @@ export interface StoredVerification {
   pin_fingerprint?: string;
   signed_pin_fingerprint?: string;
   accepted_pin_fingerprint?: string;
+  unsigned_pin_fingerprint?: string;
 }
 
 export function same_verification(
@@ -63,17 +64,25 @@ export async function read_verification(
 
 export async function note_accepted_pin_in_lock(
   slot: ContactSlot,
-  accepted_pin_fingerprint: string,
+  fingerprint: string,
+  unsigned: boolean,
 ): Promise<void> {
   const record = await read_verification(slot);
 
   if (record === "unreadable" || !record) return;
-  if (record.signed_pin_fingerprint === accepted_pin_fingerprint) return;
+  if (record.signed_pin_fingerprint === fingerprint) return;
 
-  const { signed_pin_fingerprint: _signed, ...kept } = record;
+  const {
+    signed_pin_fingerprint: _signed,
+    accepted_pin_fingerprint: _accepted,
+    unsigned_pin_fingerprint: _unsigned,
+    ...kept
+  } = record;
 
   await write_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot, {
     ...kept,
-    accepted_pin_fingerprint,
+    ...(unsigned
+      ? { unsigned_pin_fingerprint: fingerprint }
+      : { accepted_pin_fingerprint: fingerprint }),
   } satisfies StoredVerification);
 }

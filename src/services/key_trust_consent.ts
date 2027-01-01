@@ -68,6 +68,7 @@ export interface KeyFingerprintChange {
   unconfirmed?: boolean;
   retired?: boolean;
   undated?: boolean;
+  unsigned?: boolean;
   fingerprints?: RecipientKeyFingerprint[];
   keys?: RecipientKeySnapshot;
 }
@@ -553,6 +554,7 @@ async function internal_key_change(
     ...(own ? { own: true } : {}),
     ...(described?.retired ? { retired: true } : {}),
     ...(described?.undated ? { undated: true } : {}),
+    ...(described?.unsigned ? { unsigned: true } : {}),
     ...(described && described.fingerprints.length > 1
       ? { fingerprints: described.fingerprints }
       : {}),

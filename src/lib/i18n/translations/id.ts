@@ -1254,6 +1254,8 @@ const common_id_additional = {
     "Sidik jari kunci saat ini untuk {{email}}: {{current}}.",
   key_trust_undated_detail:
     "Tanggal penandatanganan kunci baru untuk {{email}} tidak dapat dikonfirmasi, tetapi kunci yang Anda simpan sebelumnya memilikinya.",
+  key_trust_unsigned_detail:
+    "Kunci akun yang dikenal untuk {{email}} tidak menandatangani kunci enkripsi ini, sehingga mungkin orang lain yang menerbitkannya. Jika Anda memercayainya, pemeriksaan nomor keamanan sebelumnya tidak berlaku lagi.",
   key_trust_unconfirmed_confirm: "Percayai kunci",
   post_quantum_downgrade_title:
     "Kirim tanpa kunci pascakuantum yang diharapkan?",

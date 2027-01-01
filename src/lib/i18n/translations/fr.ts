@@ -2395,6 +2395,8 @@ export const fr = {
       "Empreinte actuelle de {{email}} : {{current}}.",
     key_trust_undated_detail:
       "La date de signature de la nouvelle clé de {{email}} ne peut pas être confirmée, mais une clé que vous avez enregistrée auparavant en avait une.",
+    key_trust_unsigned_detail:
+      "La clé du compte connue de {{email}} n’a pas signé cette clé de chiffrement. Une autre personne l’a peut-être publiée. Si vous lui faites confiance, une vérification antérieure du numéro de sécurité n’est plus valable.",
     key_trust_unconfirmed_confirm: "Faire confiance à la clé",
     post_quantum_downgrade_title:
       "Envoyer sans les clés post-quantiques attendues ?",

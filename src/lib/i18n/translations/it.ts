@@ -2383,6 +2383,8 @@ export const it = {
     key_trust_unconfirmed_detail: "Impronta attuale di {{email}}: {{current}}.",
     key_trust_undated_detail:
       "Non è possibile confermare la data di firma della nuova chiave di {{email}}, ma una chiave che hai salvato in precedenza ne aveva una.",
+    key_trust_unsigned_detail:
+      "La chiave dell'account nota di {{email}} non ha firmato questa chiave di crittografia, quindi potrebbe averla pubblicata qualcun altro. Se la consideri attendibile, una verifica precedente del numero di sicurezza non è più valida.",
     key_trust_unconfirmed_confirm: "Considera attendibile la chiave",
     post_quantum_downgrade_title:
       "Inviare senza le chiavi post-quantistiche previste?",

@@ -2191,6 +2191,8 @@ export const zh_TW = {
     key_trust_unconfirmed_detail: "{{email}} 的目前指紋：{{current}}。",
     key_trust_undated_detail:
       "無法確認 {{email}} 的新金鑰的簽章日期，但你之前儲存的金鑰有簽章日期。",
+    key_trust_unsigned_detail:
+      "{{email}} 的已知帳戶金鑰未對此加密金鑰簽章，因此它可能是由其他人發布的。如果你信任它，先前的安全碼驗證將不再有效。",
     key_trust_unconfirmed_confirm: "信任金鑰",
     post_quantum_downgrade_title: "要在缺少預期的後量子金鑰的情況下傳送嗎？",
     post_quantum_downgrade_message:

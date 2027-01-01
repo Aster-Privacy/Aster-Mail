@@ -2277,6 +2277,8 @@ export const ar = {
     key_trust_unconfirmed_detail: "البصمة الحالية لـ {{email}}: {{current}}.",
     key_trust_undated_detail:
       "لا يمكن تأكيد تاريخ توقيع المفتاح الجديد لـ {{email}}، لكن مفتاحًا حفظته سابقًا له كان له تاريخ توقيع.",
+    key_trust_unsigned_detail:
+      "لم يوقّع مفتاح الحساب المعروف لـ {{email}} مفتاح التشفير هذا، لذا ربما نشره شخص آخر. إذا وثقت به، فلن يعود التحقق السابق من رقم الأمان ساريًا.",
     key_trust_unconfirmed_confirm: "الثقة بالمفتاح",
     post_quantum_downgrade_title:
       "هل تريد الإرسال بدون مفاتيح ما بعد الكم المتوقعة؟",
