@@ -39,6 +39,7 @@ import {
 import { is_session_binding } from "./ratchet_state_shape";
 
 const MAX_MERGED_SKIPPED_KEYS = 2000;
+const MAX_CREATED_AT_LEAD_MS = 24 * 60 * 60 * 1000;
 const MAX_RETIRED_SEND_CATCH_UP = 1000;
 
 export function merge_skipped_message_keys(
@@ -243,6 +244,20 @@ function created_at_or_zero(state: RatchetState): number {
     : 0;
 }
 
+function newer_session(a: RatchetState, b: RatchetState): RatchetState | null {
+  const first = created_at_or_zero(a);
+  const second = created_at_or_zero(b);
+
+  if (first === 0 || second === 0 || first === second) return null;
+  if (a.session_binding && a.session_binding === b.session_binding) return null;
+  if (Math.max(first, second) > Date.now() + MAX_CREATED_AT_LEAD_MS) return null;
+
+  const newer = first > second ? a : b;
+  const older = newer === a ? b : a;
+
+  return older.updated_at < newer.created_at ? newer : null;
+}
+
 function pick_winner(
   local: RatchetState,
   remote: RatchetState,
@@ -251,6 +266,10 @@ function pick_winner(
   const confirmed = sole_confirmed(local, remote);
 
   if (confirmed) return confirmed;
+
+  const newer = newer_session(local, remote);
+
+  if (newer) return newer;
 
   if (remote_versioned) return pick_newer_epoch(local, remote);
 
@@ -307,6 +326,10 @@ export function server_replacement_supersedes(
   if (confirmed) return confirmed === server.state;
 
   if (server_session_predates(server, loaded)) return false;
+
+  const newer = newer_session(server.state, loaded.state);
+
+  if (newer) return newer === server.state;
 
   return pick_newer_epoch(loaded.state, server.state) === server.state;
 }
@@ -386,7 +409,12 @@ export function session_dropped_by_merge(
   if (same_epoch(local.state, remote.state)) return null;
   if (sole_confirmed(local.state, remote.state) === local.state) return remote;
   if (!remote_versioned) return null;
-  if (shares_session_sender(local.state, remote.state)) return null;
+  if (
+    shares_session_sender(local.state, remote.state) &&
+    !newer_session(local.state, remote.state)
+  ) {
+    return null;
+  }
   if (merge_discards_local_epoch(local, remote, remote_versioned)) return null;
 
   const { dh_remote_public, recv_message_number, chain_key_recv } =
