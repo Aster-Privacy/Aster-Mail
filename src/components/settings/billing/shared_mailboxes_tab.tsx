@@ -102,9 +102,7 @@ import {
 } from "@/services/shared_mailbox_session";
 import {
   confirm_member_keys,
-  confirm_renewal_keys,
   fetch_confirmed_member_key,
-  fetch_saved_member_key,
 } from "@/services/shared_mailbox_member_keys";
 import { get_session_passphrase } from "@/contexts/auth/session_passphrase";
 import { ignore_error } from "@/lib/ignore_error";
@@ -247,9 +245,13 @@ export function SharedMailboxesTab({
 
       const email = `${username}@${email_domain}`;
 
-      if (!(await confirm_member_keys([email]))) return false;
+      const is_self = member_user_id === my_user_id;
 
-      const public_key = await fetch_confirmed_member_key(username, email);
+      if (!is_self && !(await confirm_member_keys([email]))) return false;
+
+      const public_key = is_self
+        ? await get_own_grant_public_key()
+        : await fetch_confirmed_member_key(username, email);
       const wrapped = await seal_grant(
         {
           v: SHARED_MAILBOX_GRANT_VERSION,
@@ -277,7 +279,7 @@ export function SharedMailboxesTab({
 
       return true;
     },
-    [t],
+    [my_user_id, t],
   );
 
   const handle_create = useCallback(async () => {
@@ -451,7 +453,7 @@ export function SharedMailboxesTab({
           (grantee) => grantee.email,
         );
 
-        if (!(await confirm_renewal_keys(other_emails))) {
+        if (!(await confirm_member_keys(other_emails))) {
           if (after_removal) show_removal_pending();
 
           return;
@@ -480,7 +482,10 @@ export function SharedMailboxesTab({
           const public_key =
             grantee.member_user_id === my_user_id
               ? await get_own_grant_public_key()
-              : await fetch_saved_member_key(grantee.username, grantee.email);
+              : await fetch_confirmed_member_key(
+                  grantee.username,
+                  grantee.email,
+                );
           const wrapped = await seal_grant(
             {
               v: SHARED_MAILBOX_GRANT_VERSION,
