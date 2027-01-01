@@ -20,7 +20,8 @@
 //
 import type { EncryptedVault, RatchetKeySet } from "./key_manager_core";
 
-import { cap_ratchet_history } from "./key_manager_core";
+import { add_ratchet_key_set, cap_ratchet_history } from "./key_manager_core";
+import { pq_secret_is_held_by } from "./pq_secret_copies";
 
 export function current_ratchet_key_set(
   vault: EncryptedVault | null | undefined,
@@ -170,11 +171,11 @@ export function merge_ratchet_key_history(
 
     const id = key_set_id(set);
 
-    if (id === current_id) continue;
+    if (current && id === current_id && pq_secret_is_held_by(set, [current])) {
+      continue;
+    }
 
-    const existing = by_id.get(id);
-
-    by_id.set(id, existing ? fill_missing_fields(existing, set) : set);
+    add_ratchet_key_set(by_id, id, set, fill_missing_fields);
   }
 
   return cap_ratchet_history(

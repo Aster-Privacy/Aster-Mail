@@ -21,6 +21,7 @@
 import { import_passphrase_material } from "@/services/crypto/session_secret";
 import { array_to_base64 } from "./base64";
 import { HASH_ALG } from "./constants";
+import { pq_secret_is_held_by } from "./pq_secret_copies";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
@@ -74,26 +75,11 @@ export function ratchet_history_bytes(sets: RatchetKeySet[]): number {
   return sets.reduce((total, set) => total + ratchet_key_set_bytes(set), 0);
 }
 
-function held_pq_id(set: RatchetKeySet): string {
-  if (!set.ratchet_pq_identity_key && !set.ratchet_pq_identity_seed) return "";
-
-  return (
-    set.ratchet_pq_identity_public ||
-    set.ratchet_pq_identity_key ||
-    set.ratchet_pq_identity_seed ||
-    ""
-  );
-}
-
 export function is_only_pq_copy(
   set: RatchetKeySet,
   others: RatchetKeySet[],
 ): boolean {
-  const pq_id = held_pq_id(set);
-
-  if (!pq_id || others.some((other) => held_pq_id(other) === pq_id)) {
-    return false;
-  }
+  if (pq_secret_is_held_by(set, others)) return false;
 
   return (
     !set.ratchet_identity_public ||
@@ -149,12 +135,41 @@ export function dedupe_ratchet_keys(
 
     if (id === null) continue;
 
-    const held = merged.get(id);
-
-    merged.set(id, held ? fill_ratchet_key_set(held, set) : set);
+    add_ratchet_key_set(merged, id, set, fill_ratchet_key_set);
   }
 
   return [...merged.values()];
+}
+
+export function add_ratchet_key_set(
+  merged: Map<string, RatchetKeySet>,
+  id: string,
+  set: RatchetKeySet,
+  fill: (held: RatchetKeySet, other: RatchetKeySet) => RatchetKeySet,
+): void {
+  const held = merged.get(id);
+
+  if (!held) {
+    merged.set(id, set);
+  } else if (pq_secret_is_held_by(set, [held])) {
+    merged.set(id, fill(held, set));
+  } else if (pq_secret_is_held_by(held, [set])) {
+    merged.set(
+      id,
+      fill(
+        {
+          ...held,
+          ratchet_pq_identity_key: set.ratchet_pq_identity_key,
+          ratchet_pq_identity_seed: set.ratchet_pq_identity_seed,
+        },
+        set,
+      ),
+    );
+  } else {
+    const own_id = `${id}|${set.ratchet_pq_identity_key ?? ""}|${set.ratchet_pq_identity_seed ?? ""}`;
+
+    merged.set(own_id, merged.get(own_id) ?? set);
+  }
 }
 
 export function ratchet_key_set_id(set: RatchetKeySet): string | null {
