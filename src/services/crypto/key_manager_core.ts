@@ -21,7 +21,11 @@
 import { import_passphrase_material } from "@/services/crypto/session_secret";
 import { array_to_base64 } from "./base64";
 import { HASH_ALG } from "./constants";
-import { pq_secret_is_held_by } from "./pq_secret_copies";
+import {
+  pq_copy_check,
+  pq_secret_match,
+  type PqCopyCheck,
+} from "./pq_secret_copies";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
@@ -78,15 +82,15 @@ export function ratchet_history_bytes(sets: RatchetKeySet[]): number {
 export function is_only_pq_copy(
   set: RatchetKeySet,
   others: RatchetKeySet[],
+  is_held: PqCopyCheck,
 ): boolean {
-  if (pq_secret_is_held_by(set, others)) return false;
-
-  return (
+  const identity_is_held =
     !set.ratchet_identity_public ||
     others.some(
       (other) => other.ratchet_identity_public === set.ratchet_identity_public,
-    )
-  );
+    );
+
+  return identity_is_held && !is_held(set, others);
 }
 
 export function cap_ratchet_history(
@@ -96,6 +100,7 @@ export function cap_ratchet_history(
 ): RatchetKeySet[] {
   const kept = [...sets];
   const limit = count_limit ?? sets.length;
+  const is_held = pq_copy_check();
   let bytes = ratchet_history_bytes(kept);
 
   for (let index = kept.length - 1; index >= 0; index--) {
@@ -108,7 +113,13 @@ export function cap_ratchet_history(
 
     const others = kept.filter((_, other) => other !== index);
 
-    if (is_only_pq_copy(kept[index], current ? [current, ...others] : others)) {
+    if (
+      is_only_pq_copy(
+        kept[index],
+        current ? [current, ...others] : others,
+        is_held,
+      )
+    ) {
       continue;
     }
 
@@ -128,48 +139,37 @@ export function merge_previous_ratchet_keys(
 export function dedupe_ratchet_keys(
   ...groups: Array<RatchetKeySet[] | undefined>
 ): RatchetKeySet[] {
-  const merged = new Map<string, RatchetKeySet>();
+  const sets = groups
+    .flatMap((group) => group ?? [])
+    .flatMap((set) => {
+      const id = ratchet_key_set_id(set);
 
-  for (const set of groups.flatMap((group) => group ?? [])) {
-    const id = ratchet_key_set_id(set);
+      return id === null ? [] : [{ id, set }];
+    });
 
-    if (id === null) continue;
-
-    add_ratchet_key_set(merged, id, set, fill_ratchet_key_set);
-  }
-
-  return [...merged.values()];
+  return merge_ratchet_key_sets(sets, fill_ratchet_key_set);
 }
 
-export function add_ratchet_key_set(
-  merged: Map<string, RatchetKeySet>,
-  id: string,
-  set: RatchetKeySet,
+export function merge_ratchet_key_sets(
+  sets: { id: string; set: RatchetKeySet }[],
   fill: (held: RatchetKeySet, other: RatchetKeySet) => RatchetKeySet,
-): void {
-  const held = merged.get(id);
+): RatchetKeySet[] {
+  const merged: RatchetKeySet[] = [];
+  const places = new Map<string, number[]>();
+  const same_secret = pq_secret_match();
 
-  if (!held) {
-    merged.set(id, set);
-  } else if (pq_secret_is_held_by(set, [held])) {
-    merged.set(id, fill(held, set));
-  } else if (pq_secret_is_held_by(held, [set])) {
-    merged.set(
-      id,
-      fill(
-        {
-          ...held,
-          ratchet_pq_identity_key: set.ratchet_pq_identity_key,
-          ratchet_pq_identity_seed: set.ratchet_pq_identity_seed,
-        },
-        set,
-      ),
-    );
-  } else {
-    const own_id = `${id}|${set.ratchet_pq_identity_key ?? ""}|${set.ratchet_pq_identity_seed ?? ""}`;
+  for (const { id, set } of sets) {
+    const held_at = places.get(id) ?? [];
+    const place = held_at.find((at) => same_secret(merged[at], set));
 
-    merged.set(own_id, merged.get(own_id) ?? set);
+    if (place === undefined) {
+      places.set(id, [...held_at, merged.push(set) - 1]);
+    } else {
+      merged[place] = fill(merged[place], set);
+    }
   }
+
+  return merged;
 }
 
 export function ratchet_key_set_id(set: RatchetKeySet): string | null {

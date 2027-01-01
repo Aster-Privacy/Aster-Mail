@@ -33,6 +33,8 @@ export interface PqHolder {
   ratchet_pq_identity_seed?: string;
 }
 
+export type PqCopyCheck = (entry: PqHolder, holders: PqHolder[]) => boolean;
+
 function secret_texts(holder: PqHolder): string[] {
   return [
     holder.ratchet_pq_identity_key,
@@ -40,11 +42,11 @@ function secret_texts(holder: PqHolder): string[] {
   ].filter((text): text is string => !!text);
 }
 
-function embedded_public(secret: string | undefined): string | null {
-  if (!secret) return null;
+function embedded_public(secret: string): string | null {
+  let bytes: Uint8Array | null = null;
 
   try {
-    const bytes = base64_to_array(secret);
+    bytes = base64_to_array(secret);
 
     return bytes.length === SECRET_BYTES
       ? array_to_base64(
@@ -53,98 +55,146 @@ function embedded_public(secret: string | undefined): string | null {
       : null;
   } catch {
     return null;
-  }
-}
-
-function opens_its_own_public(secret: string, public_key: string): boolean {
-  let bytes: Uint8Array | null = null;
-
-  try {
-    bytes = base64_to_array(secret);
-
-    const sealed = ml_kem768.encapsulate(base64_to_array(public_key));
-    const opened = ml_kem768.decapsulate(sealed.cipherText, bytes);
-
-    return opened.every((byte, index) => byte === sealed.sharedSecret[index]);
-  } catch {
-    return false;
   } finally {
     bytes?.fill(0);
   }
 }
 
-function named_publics(holder: PqHolder): string[] {
-  const derived = holder.ratchet_pq_identity_seed
-    ? derive_pq_identity_from_seed(holder.ratchet_pq_identity_seed)
-    : null;
+function opens_its_own_public(secret: string, public_key: string): boolean {
+  const wiped: Uint8Array[] = [];
 
-  return [
-    holder.ratchet_pq_identity_public,
-    embedded_public(holder.ratchet_pq_identity_key),
-    derived?.pq_identity_public,
-  ].filter((text): text is string => !!text);
+  try {
+    const bytes = base64_to_array(secret);
+
+    wiped.push(bytes);
+
+    const sealed = ml_kem768.encapsulate(base64_to_array(public_key));
+
+    wiped.push(sealed.sharedSecret);
+
+    const opened = ml_kem768.decapsulate(sealed.cipherText, bytes);
+
+    wiped.push(opened);
+
+    return opened.every((byte, index) => byte === sealed.sharedSecret[index]);
+  } catch {
+    return false;
+  } finally {
+    wiped.forEach((bytes) => bytes.fill(0));
+  }
 }
 
-export function valid_pq_secrets(holder: PqHolder): Map<string, string> {
-  const valid = new Map<string, string>();
-  const stored = holder.ratchet_pq_identity_key;
-  const stored_public = embedded_public(stored);
-  const derived = holder.ratchet_pq_identity_seed
-    ? derive_pq_identity_from_seed(holder.ratchet_pq_identity_seed)
-    : null;
+function remembered<T>(compute: (text: string) => T): (text: string) => T {
+  const known = new Map<string, T>();
 
-  if (
-    stored &&
-    stored_public &&
-    (stored === derived?.pq_identity_secret ||
-      opens_its_own_public(stored, stored_public))
-  ) {
-    valid.set(stored, stored_public);
-  }
+  return (text) => {
+    if (!known.has(text)) known.set(text, compute(text));
 
-  if (derived) {
-    valid.set(derived.pq_identity_secret, derived.pq_identity_public);
-  }
+    return known.get(text) as T;
+  };
+}
 
-  return valid;
+export function pq_secret_match(): (a: PqHolder, b: PqHolder) => boolean {
+  const expand = remembered(derive_pq_identity_from_seed);
+
+  return (a, b) => {
+    const keys = [a, b].map((holder) => holder.ratchet_pq_identity_key || "");
+    const seeds = [a, b].map((holder) => holder.ratchet_pq_identity_seed || "");
+    const holds_nothing = [0, 1].some((at) => !keys[at] && !seeds[at]);
+
+    if (holds_nothing || (keys[0] && keys[0] === keys[1])) {
+      return !seeds[0] || !seeds[1] || seeds[0] === seeds[1];
+    }
+    if (keys[0] && keys[1]) return false;
+    if (seeds[0] && seeds[1] && seeds[0] !== seeds[1]) return false;
+
+    const key = keys[0] || keys[1];
+    const derived = key ? expand(keys[0] ? seeds[1] : seeds[0]) : null;
+
+    return derived ? derived.pq_identity_secret === key : seeds[0] === seeds[1];
+  };
+}
+
+export function pq_texts_are_held(
+  entry: PqHolder,
+  holders: PqHolder[],
+): boolean {
+  return secret_texts(entry).every((text) =>
+    holders.some(
+      (holder) =>
+        holder.ratchet_pq_identity_key === text ||
+        holder.ratchet_pq_identity_seed === text,
+    ),
+  );
+}
+
+function pq_secret_reader() {
+  const public_of = remembered(embedded_public);
+  const expand = remembered(derive_pq_identity_from_seed);
+  const works = remembered((secret: string) => {
+    const public_key = public_of(secret);
+
+    return !!public_key && opens_its_own_public(secret, public_key);
+  });
+
+  const claims = (holder: PqHolder): string[] =>
+    [
+      holder.ratchet_pq_identity_public,
+      holder.ratchet_pq_identity_key &&
+        public_of(holder.ratchet_pq_identity_key),
+    ].filter((text): text is string => !!text);
+
+  const working_secrets = (holder: PqHolder): Map<string, string> => {
+    const working = new Map<string, string>();
+    const stored = holder.ratchet_pq_identity_key;
+    const derived = holder.ratchet_pq_identity_seed
+      ? expand(holder.ratchet_pq_identity_seed)
+      : null;
+
+    if (derived) {
+      working.set(derived.pq_identity_secret, derived.pq_identity_public);
+    }
+    if (stored && !working.has(stored) && works(stored)) {
+      working.set(stored, public_of(stored)!);
+    }
+
+    return working;
+  };
+
+  return { claims, working_secrets };
 }
 
 export function holds_valid_pq_secret(holder: PqHolder): boolean {
-  const publics = [...valid_pq_secrets(holder).values()];
+  const publics = [...pq_secret_reader().working_secrets(holder).values()];
   const stated = holder.ratchet_pq_identity_public;
 
   return stated ? publics.includes(stated) : publics.length > 0;
 }
 
-export function pq_secret_is_held_by(
-  entry: PqHolder,
-  holders: PqHolder[],
-): boolean {
-  const stated = entry.ratchet_pq_identity_public;
-  const held_texts = new Set(holders.flatMap(secret_texts));
+export function pq_copy_check(): PqCopyCheck {
+  const { claims, working_secrets } = pq_secret_reader();
 
-  if (
-    secret_texts(entry).every((text) => held_texts.has(text)) &&
-    (!stated ||
-      secret_texts(entry).length === 0 ||
-      holders.some((holder) => named_publics(holder).includes(stated)))
-  ) {
-    return true;
-  }
+  return (entry, holders) => {
+    if (secret_texts(entry).length === 0) return true;
 
-  const publics = new Set(named_publics(entry));
-  const named_alike = holders.filter((holder) =>
-    named_publics(holder).some((text) => publics.has(text)),
-  );
+    const named = claims(entry);
+    const alike = holders.filter(
+      (holder) =>
+        secret_texts(holder).length > 0 &&
+        claims(holder).some((text) => named.includes(text)),
+    );
 
-  if (named_alike.length === 0) return false;
+    if (named.length === 0) return pq_texts_are_held(entry, holders);
+    if (alike.length === 0) return false;
+    if (pq_texts_are_held(entry, alike)) return true;
 
-  const held = new Map(
-    named_alike.flatMap((holder) => [...valid_pq_secrets(holder)]),
-  );
-  const own = [...valid_pq_secrets(entry).keys()];
+    const own = [...working_secrets(entry).keys()];
+    const held = new Map(
+      alike.flatMap((holder) => [...working_secrets(holder)]),
+    );
 
-  if (own.length > 0) return own.every((secret) => held.has(secret));
-
-  return !!stated && [...held.values()].includes(stated);
+    return own.length > 0
+      ? own.every((secret) => held.has(secret))
+      : [...held.values()].some((text) => named.includes(text));
+  };
 }
