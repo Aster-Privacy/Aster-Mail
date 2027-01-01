@@ -30,6 +30,15 @@ pub const GENERIC_FAMILIES: &[(&str, &str)] = &[
     ("system-ui", "DejaVu Sans"),
 ];
 
+pub const HOST_WOFF_GLOBS: &[&str] = &[
+    "/run/host/fonts/*.woff",
+    "/run/host/fonts/*.woff2",
+    "/run/host/local-fonts/*.woff",
+    "/run/host/local-fonts/*.woff2",
+    "/run/host/user-fonts/*.woff",
+    "/run/host/user-fonts/*.woff2",
+];
+
 pub fn generic_families_conf() -> String {
     let mut conf = String::from(
         "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"urn:fontconfig:fonts.dtd\">\n<fontconfig>\n",
@@ -39,6 +48,11 @@ pub fn generic_families_conf() -> String {
             "  <match target=\"pattern\">\n    <test qual=\"any\" name=\"family\"><string>{generic}</string></test>\n    <edit name=\"family\" mode=\"append\" binding=\"strong\"><string>{family}</string></edit>\n  </match>\n"
         ));
     }
+    conf.push_str("  <selectfont>\n    <rejectfont>\n");
+    for glob in HOST_WOFF_GLOBS {
+        conf.push_str(&format!("      <glob>{glob}</glob>\n"));
+    }
+    conf.push_str("    </rejectfont>\n  </selectfont>\n");
     conf.push_str("</fontconfig>\n");
     conf
 }
@@ -105,6 +119,19 @@ mod tests {
         }
         assert!(conf.contains("<fontconfig>"));
         assert!(conf.trim_end().ends_with("</fontconfig>"));
+    }
+
+    #[test]
+    fn conf_rejects_host_woff_fonts() {
+        let conf = generic_families_conf();
+        assert!(conf.contains("<selectfont>"));
+        assert!(conf.contains("<rejectfont>"));
+        for glob in HOST_WOFF_GLOBS {
+            assert!(glob.starts_with("/run/host/"));
+            assert!(glob.ends_with(".woff") || glob.ends_with(".woff2"));
+            assert!(conf.contains(&format!("<glob>{glob}</glob>")));
+        }
+        assert!(!conf.contains("/usr/share/fonts"));
     }
 
     #[test]
