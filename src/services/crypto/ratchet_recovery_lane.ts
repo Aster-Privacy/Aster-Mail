@@ -114,6 +114,7 @@ export interface RecoveryLaneOwnKeys {
   identity_jwk: string;
   identity_public: string;
   pq_identity_secret?: string;
+  address_form?: string | null;
 }
 
 interface LaneSecrets {
@@ -572,6 +573,7 @@ async function open_keyed_lane(
     own_keys.identity_jwk,
     own_keys.identity_public,
     data.lk,
+    own_keys.address_form ?? null,
   );
 
   return lane_secret

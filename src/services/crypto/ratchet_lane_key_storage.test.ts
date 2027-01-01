@@ -69,6 +69,8 @@ const state = vi.hoisted(() => ({
   rows: [] as { record: string; sealed_private: string }[],
   puts: [] as unknown[],
   refreshes: 0,
+  refresh_fails: false,
+  derivations: 0,
   cleared: [] as (() => void)[],
 }));
 
@@ -92,10 +94,25 @@ vi.mock("./memory_key_store", async (import_original) => ({
 vi.mock("./vault_refresh", () => ({
   fetch_refreshed_vault: async () => {
     state.refreshes += 1;
+    if (state.refresh_fails) throw new Error("offline");
 
     return state.served ? { vault: state.served } : null;
   },
 }));
+
+vi.mock("./lane_storage_secret", async (import_original) => {
+  const original =
+    await import_original<typeof import("./lane_storage_secret")>();
+
+  return {
+    ...original,
+    derive_lane_storage_seal_key: (secret: Uint8Array, record: string) => {
+      state.derivations += 1;
+
+      return original.derive_lane_storage_seal_key(secret, record);
+    },
+  };
+});
 
 const { inputs, expected } = vectors;
 const seal_key = () => base64_to_array(inputs.prekey_seal_key);
@@ -116,6 +133,7 @@ function own_secret(seal_case: SealCase) {
     seal_case.identity_jwk,
     seal_case.identity_public,
     seal_case.lane_key_id,
+    seal_case.address_form,
   );
 }
 
@@ -168,6 +186,8 @@ beforeEach(() => {
   state.rows = [];
   state.puts = [];
   state.refreshes = 0;
+  state.refresh_fails = false;
+  state.derivations = 0;
 });
 
 describe("lane key storage sealed with the vault seal key", () => {
@@ -361,6 +381,109 @@ describe("own rows sealed with the account post-quantum secret", () => {
     expect(state.puts).toHaveLength(0);
 
     state.held = vault_of(account_case);
+
+    expect(await own_secret(account_case)).not.toBeNull();
+  });
+
+  it("skips a stored value it cannot read and tries the rest", async () => {
+    const vault = vault_of(account_case);
+
+    for (const seal_case of sealed_cases) {
+      state.cleared.forEach((wipe) => wipe());
+      serve(seal_case, {
+        ...vault,
+        ratchet_pq_identity_key: "%not-base64%",
+        ratchet_pq_identity_seed: undefined,
+        ratchet_previous_keys: [
+          {
+            ...account_key_set(vault)!,
+            ratchet_pq_identity_key: "AAAA",
+            ratchet_pq_identity_seed: "%not-base64%",
+          },
+          account_key_set(vault)!,
+        ],
+      });
+
+      expect(await own_secret(seal_case)).not.toBeNull();
+    }
+  });
+
+  it("reloads the vault when a held value cannot be read", async () => {
+    serve(
+      account_case,
+      vault_of(account_case, {
+        ratchet_pq_identity_key: "%not-base64%",
+        ratchet_pq_identity_seed: undefined,
+      }),
+    );
+    state.served = vault_of(account_case);
+
+    expect(await own_secret(account_case)).not.toBeNull();
+    expect(state.refreshes).toBe(1);
+  });
+
+  it("opens and keeps an address row after the derived keys were evicted", async () => {
+    const vault = vault_of(address_case);
+    const derived = address_set(vault)!;
+
+    clear_address_key_set_cache();
+    serve(address_case, vault);
+
+    expect(await own_secret(address_case)).not.toBeNull();
+
+    vi.useFakeTimers({
+      now: (address_case.not_after - 10 * 86400) * 1000,
+      toFake: ["Date"],
+    });
+    clear_address_key_set_cache();
+
+    try {
+      expect(
+        await ensure_lane_key_current(
+          derived.ratchet_identity_key,
+          derived.ratchet_identity_public,
+          address_case.address_form,
+        ),
+      ).toBe(false);
+      expect(state.puts).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not retry a row that every held secret failed on", async () => {
+    const lacking = vault_of(account_case, {
+      ratchet_pq_identity_key: account_case.lane_pq_secret,
+      ratchet_pq_identity_seed: undefined,
+    });
+
+    serve(account_case, lacking);
+    state.served = { ...lacking };
+
+    expect(await own_secret(account_case)).toBeNull();
+
+    const attempts = state.derivations;
+
+    expect(attempts).toBeGreaterThan(0);
+    expect(await own_secret(account_case)).toBeNull();
+    expect(state.derivations).toBe(attempts);
+
+    state.served = vault_of(account_case);
+
+    expect(await own_secret(account_case)).not.toBeNull();
+  });
+
+  it("tries the reloaded vault again after a reload that failed", async () => {
+    serve(
+      account_case,
+      vault_of(account_case, { ratchet_pq_identity_seed: undefined }),
+    );
+    state.refresh_fails = true;
+
+    expect(await own_secret(account_case)).toBeNull();
+
+    state.refresh_fails = false;
+    state.served = vault_of(account_case);
 
     expect(await own_secret(account_case)).not.toBeNull();
   });

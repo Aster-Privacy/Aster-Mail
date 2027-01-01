@@ -43,6 +43,7 @@ export async function ensure_address_lane_keys(
       await ensure_lane_key_current(
         derived.ratchet_identity_key,
         derived.ratchet_identity_public,
+        derived.address_form,
       );
     } catch {
       continue;

@@ -24,10 +24,10 @@ import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 
 import {
-  address_form_of_identity,
   derive_address_key_set,
   derive_address_pq_identity,
 } from "./address_identity_entry";
+import { array_to_base64 } from "./base64";
 import { type RatchetKeySet } from "./key_manager_core";
 import { parse_lane_key_record } from "./ratchet_lane_key";
 import { derive_pq_identity_from_seed } from "./ratchet_keys";
@@ -39,6 +39,27 @@ const SEAL_KEY_LEN = 32;
 const ML_KEM_SECRET_LEN = 2400;
 
 type PqSource = Partial<RatchetKeySet>;
+
+function lane_storage_sources(vault: EncryptedVault): PqSource[] {
+  return [vault, ...(vault.ratchet_previous_keys ?? [])];
+}
+
+export function lane_storage_attempt_id(
+  vault: EncryptedVault,
+  form: string | null,
+  sealed_private: string,
+): string {
+  const material = JSON.stringify([
+    form,
+    sealed_private,
+    lane_storage_sources(vault).map((source) => [
+      source.ratchet_pq_identity_key ?? null,
+      source.ratchet_pq_identity_seed ?? null,
+    ]),
+  ]);
+
+  return array_to_base64(sha256(new TextEncoder().encode(material)));
+}
 
 export function derive_lane_storage_seal_key(
   pq_identity_secret: Uint8Array,
@@ -96,11 +117,11 @@ function* account_pq_secrets(sources: PqSource[]): Generator<string> {
 export function* lane_storage_pq_secrets(
   vault: EncryptedVault | null | undefined,
   identity_public: string,
+  form: string | null,
 ): Generator<string> {
   if (!vault) return;
 
-  const form = address_form_of_identity(identity_public);
-  const sources: PqSource[] = [vault, ...(vault.ratchet_previous_keys ?? [])];
+  const sources = lane_storage_sources(vault);
   const paired = sources.filter((source) =>
     derives_identity(source, identity_public, form),
   );
