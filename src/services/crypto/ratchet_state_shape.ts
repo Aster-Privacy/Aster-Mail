@@ -49,6 +49,7 @@ export function clone_state(state: RatchetState): RatchetState {
     version: state.version,
     dirty_since_sync: state.dirty_since_sync,
     created_at: state.created_at,
+    built_at: state.built_at,
     updated_at: state.updated_at,
     bootstrap: state.bootstrap ? { ...state.bootstrap } : undefined,
     remote_identity_key: state.remote_identity_key,
@@ -243,6 +244,7 @@ export function is_valid_serialized_state(
     is_optional(state.version, is_finite_number) &&
     is_optional(state.dirty_since_sync, is_boolean) &&
     is_optional(state.created_at, is_finite_number) &&
+    is_optional(state.built_at, is_finite_number) &&
     is_optional(state.updated_at, is_finite_number) &&
     is_optional(state.bootstrap, is_bootstrap) &&
     is_optional(state.remote_identity_key, is_string) &&

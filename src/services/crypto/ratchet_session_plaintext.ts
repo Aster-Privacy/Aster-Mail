@@ -40,6 +40,7 @@ export interface RatchetSessionPlaintext {
   key_standing?: SenderKeyStanding;
   session_bound?: boolean;
   session_created_at?: number;
+  session_built_at?: number;
   current_session?: boolean;
   below_floor?: boolean;
   starts_session?: boolean;
@@ -70,6 +71,7 @@ export function session_opening(ratchet: DoubleRatchet, plaintext: string) {
     ...(ratchet.is_strict_weak() ? { strict_weak: true } : {}),
     account_unbound: ratchet.is_account_unbound(),
     session_created_at: ratchet.get_created_at(),
+    session_built_at: ratchet.get_built_at(),
     session_bound: ratchet.is_session_bound(),
     ...(ratchet.is_unconfirmed_start() ? { unconfirmed_start: true } : {}),
   };
@@ -103,6 +105,7 @@ export function without_proof(
     ...(opened.strict_weak ? { strict_weak: true } : {}),
     account_unbound: opened.account_unbound,
     session_created_at: opened.session_created_at,
+    session_built_at: opened.session_built_at,
     first_contact: false,
   };
 }

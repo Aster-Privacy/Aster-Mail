@@ -189,6 +189,17 @@ function header_skip_total(state: RatchetState, header: MessageHeader): number {
   return Math.max(0, header.message_number - state.recv_message_number);
 }
 
+function session_start_time(
+  opened_message_at: number | undefined,
+  now: number,
+): number {
+  return typeof opened_message_at === "number" &&
+    Number.isFinite(opened_message_at) &&
+    opened_message_at > 0
+    ? Math.min(opened_message_at, now)
+    : now;
+}
+
 function bound_session_field(session_binding: Uint8Array | null | undefined): {
   session_binding?: string;
   header_bound?: boolean;
@@ -546,7 +557,10 @@ export class DoubleRatchet {
     conversation_id: string,
     remote_identity_key?: string,
     session_binding?: Uint8Array | null,
+    opened_message_at?: number,
   ): Promise<DoubleRatchet> {
+    const now = Date.now();
+    const created_at = session_start_time(opened_message_at, now);
     const state: RatchetState = {
       dh_keypair: {
         public_key: array_to_base64(own_keypair.public_key),
@@ -563,8 +577,9 @@ export class DoubleRatchet {
       skipped_message_keys: [],
       version: 1,
       dirty_since_sync: false,
-      created_at: Date.now(),
-      updated_at: Date.now(),
+      created_at,
+      ...(created_at < now ? { built_at: now } : {}),
+      updated_at: now,
       remote_identity_key,
       ...bound_session_field(session_binding),
     };
@@ -932,6 +947,10 @@ export class DoubleRatchet {
 
   get_created_at(): number {
     return this.state.created_at;
+  }
+
+  get_built_at(): number {
+    return this.state.built_at ?? this.state.created_at;
   }
 
   get_state_version(): number {

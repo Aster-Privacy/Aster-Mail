@@ -978,6 +978,20 @@ describe("decrypting an older start after an account bound opening", () => {
     expect(is_downgraded_plaintext(plaintext, "floor-4")).toBe(true);
   });
 
+  it("dates a new session by the opening message time", async () => {
+    const { receiver_vault, envelope } = await pinned_first_message();
+    const init = vi.spyOn(DoubleRatchet, "init_receiver");
+
+    expect(await receive(envelope, receiver_vault, "start-1", 2000)).toBe(
+      "first",
+    );
+
+    expect(init.mock.calls[0][5]).toBe(2000);
+    expect((await init.mock.results[0].value).get_created_at()).toBe(2000);
+
+    init.mockRestore();
+  });
+
   it("marks a backdated message on a session made after the floor as downgraded", async () => {
     const { receiver_vault, sender_vault, envelope } =
       await pinned_first_message();

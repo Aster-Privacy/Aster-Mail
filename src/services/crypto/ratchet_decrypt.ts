@@ -744,7 +744,7 @@ async function attempt_ratchet_decrypt(
           sender_email,
           decrypted.account_unbound,
           opened_at,
-          decrypted.session_created_at,
+          decrypted.session_built_at,
         );
       const downgraded = standing === "downgraded";
       const proven = !lane_plaintext && continuity === "known";
@@ -1286,6 +1286,7 @@ async function init_receiver_from_bootstrap(
   vault: EncryptedVault,
   conversation_id: string,
   sender_email: string,
+  opened_message_at: number | undefined,
 ): Promise<DoubleRatchet | null> {
   if (
     !keys.ratchet_identity_key ||
@@ -1373,6 +1374,7 @@ async function init_receiver_from_bootstrap(
       conversation_id,
       sender_identity_key,
       handshake.session_binding,
+      opened_message_at,
     );
   } finally {
     shared_secret.fill(0);
@@ -1796,6 +1798,7 @@ async function open_ratchet_for_recipient(
             source,
             conversation_id,
             sender_email,
+            sent_at,
           );
         } catch (err) {
           if (opened === null) {

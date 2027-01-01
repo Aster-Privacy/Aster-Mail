@@ -68,6 +68,7 @@ export interface RatchetState {
   version: number;
   dirty_since_sync: boolean;
   created_at: number;
+  built_at?: number;
   updated_at: number;
   bootstrap?: BootstrapData;
   remote_identity_key?: string;
