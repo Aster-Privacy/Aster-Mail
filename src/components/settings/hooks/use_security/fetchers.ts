@@ -158,7 +158,7 @@ export function use_security_fetchers(ctx: security_fetchers_context) {
       const response = await get_login_events();
 
       if (response.data) {
-        set_login_events(response.data.events);
+        set_login_events(response.data.events ?? []);
         set_login_events_failed(false);
       } else {
         set_login_events_failed(true);
@@ -200,6 +200,8 @@ export function use_security_fetchers(ctx: security_fetchers_context) {
 
     try {
       const result = await get_recovery_email(vault);
+
+      if (result.load_failed) return;
 
       set_recovery_email_verified(result.data.verified ?? false);
       cache.set_entry("recovery_email_status", {
@@ -317,11 +319,16 @@ export function use_security_fetchers(ctx: security_fetchers_context) {
   }, [cache, fetch_login_alerts_status]);
 
   const hydrate_recovery_email_status = useCallback(async () => {
-    const cached = cache.get_entry<{ data: { verified: boolean } }>(
-      "recovery_email_status",
-    );
+    const cached = cache.get_entry<{
+      data: { verified: boolean };
+      load_failed?: boolean;
+    }>("recovery_email_status");
 
-    if (cache.is_fresh("recovery_email_status") && cached?.data) {
+    if (
+      cache.is_fresh("recovery_email_status") &&
+      cached?.data &&
+      !cached.data.load_failed
+    ) {
       set_recovery_email_verified(cached.data.data.verified ?? false);
 
       return;

@@ -26,24 +26,34 @@ import { act, useCallback, useMemo, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 
-const { preferences_mock, view_state, selection_stub, noop, bulk_unread } =
-  vi.hoisted(() => {
-    const noop = () => {};
+const {
+  preferences_mock,
+  view_state,
+  selection_stub,
+  noop,
+  bulk_unread,
+  split_layout,
+} = vi.hoisted(() => {
+  const noop = () => {};
 
-    return {
-      bulk_unread: { calls: 0 },
-      preferences_mock: { auto_advance: "Go to next message" },
-      view_state: { current: null as unknown },
-      selection_stub: {
-        handle_toggle_select: noop,
-        handle_toggle_select_all: noop,
-        select_all_mode: false,
-        excluded_ids: [] as string[],
-        get_excluded_message_ids: () => [] as string[],
-      },
-      noop,
-    };
-  });
+  return {
+    split_layout: {
+      is_too_narrow: false,
+      on_split_close: undefined as (() => void) | undefined,
+    },
+    bulk_unread: { calls: 0 },
+    preferences_mock: { auto_advance: "Go to next message" },
+    view_state: { current: null as unknown },
+    selection_stub: {
+      handle_toggle_select: noop,
+      handle_toggle_select_all: noop,
+      select_all_mode: false,
+      excluded_ids: [] as string[],
+      get_excluded_message_ids: () => [] as string[],
+    },
+    noop,
+  };
+});
 
 vi.mock("@/contexts/preferences_context", () => ({
   use_preferences: () => ({ preferences: preferences_mock }),
@@ -90,7 +100,11 @@ vi.mock("@/components/email/inbox/use_split_email_view", () => ({
 }));
 
 vi.mock("@/components/email/inbox/use_split_pane", () => ({
-  use_split_pane: () => ({}),
+  use_split_pane: (options: { on_split_close?: () => void }) => {
+    split_layout.on_split_close = options.on_split_close;
+
+    return { is_too_narrow: split_layout.is_too_narrow };
+  },
 }));
 
 vi.mock("@/components/email/inbox/use_inbox_list_scroll", () => ({
@@ -412,6 +426,72 @@ describe("use_email_inbox_state with an email open in the split reader", () => {
       root.unmount();
     });
     container.remove();
+  });
+
+  it("shows the message at full width when both panes no longer fit", () => {
+    const { preferences } = STABLE_VIEW_STATE;
+
+    vi.spyOn(window, "matchMedia").mockReturnValue({
+      matches: true,
+      addEventListener: noop,
+      removeEventListener: noop,
+    } as unknown as MediaQueryList);
+    Object.assign(preferences, { email_view_mode: "split" });
+
+    try {
+      split_layout.is_too_narrow = false;
+      render_with_open("b");
+      expect(inbox?.show_full_email_viewer).toBe(false);
+
+      split_layout.is_too_narrow = true;
+      act(() => page.open("c"));
+      expect(inbox?.show_full_email_viewer).toBe(true);
+    } finally {
+      split_layout.is_too_narrow = false;
+      Object.assign(preferences, { email_view_mode: undefined });
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("keeps the open email when the window gets too narrow for two panes", () => {
+    let is_wide = true;
+    const listeners = new Set<() => void>();
+    const notify = () => [...listeners].forEach((listener) => listener());
+
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      () =>
+        ({
+          get matches() {
+            return is_wide;
+          },
+          addEventListener: (_type: string, listener: () => void) => {
+            listeners.add(listener);
+          },
+          removeEventListener: (_type: string, listener: () => void) => {
+            listeners.delete(listener);
+          },
+        }) as unknown as MediaQueryList,
+    );
+
+    try {
+      render_with_open("b");
+      const close_before = split_layout.on_split_close;
+
+      is_wide = false;
+      act(() => notify());
+      act(() => split_layout.on_split_close?.());
+
+      expect(split_layout.on_split_close).toBe(close_before);
+      expect(page.split_email_id).toBe("b");
+
+      is_wide = true;
+      act(() => notify());
+      act(() => split_layout.on_split_close?.());
+
+      expect(page.split_email_id).toBeNull();
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it("opens the next email when e archives the one being read", () => {

@@ -18,13 +18,22 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  can_show_unasked_window,
+  claim_unasked_window,
+} from "@/lib/unasked_window";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDownIcon } from "@heroicons/react/16/solid";
-import { XMarkIcon } from "@heroicons/react/20/solid";
 import { InformationCircleIcon, GiftIcon } from "@heroicons/react/24/solid";
 
 import { Button } from "@/components/ui/button";
-import { Modal, ModalTitle } from "@/components/ui/modal";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_auth } from "@/contexts/auth_context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -320,6 +329,7 @@ export function SpecialOfferModal() {
     if (!can_auto_show) return;
 
     let timer = setTimeout(function attempt() {
+      if (!can_show_unasked_window("special_offer")) return;
       if (is_another_dialog_open() || !can_auto_show_special_offer()) {
         timer = setTimeout(attempt, AUTO_SHOW_RETRY_MS);
 
@@ -331,6 +341,7 @@ export function SpecialOfferModal() {
       void claim_special_offer_slot().then((granted) => {
         if (!granted) return;
         if (claim_generation !== get_special_offer_generation()) return;
+        if (!claim_unasked_window("special_offer")) return;
 
         show_special_offer("auto");
       });
@@ -613,9 +624,7 @@ export function SpecialOfferModal() {
         close_on_overlay={false}
         is_open={is_open}
         on_close={close_special_offer}
-        overlay_class_name="special_offer_overlay"
         panel_class_name="special_offer_panel"
-        show_close_button={false}
         size="sm"
       >
         {show_holiday_hero ? (
@@ -646,20 +655,7 @@ export function SpecialOfferModal() {
           </div>
         )}
 
-        <button
-          aria-label={t("common.close")}
-          className={
-            show_holiday_hero
-              ? "holiday_offer_close absolute end-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-sm transition-colors focus:outline-none"
-              : "absolute end-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus:outline-none"
-          }
-          type="button"
-          onClick={close_special_offer}
-        >
-          <XMarkIcon className="h-4 w-4" />
-        </button>
-
-        <div className="px-6 pb-6 pt-5">
+        <ModalBody className="!flex-none pt-5">
           {can_gift && !is_gift_only && (
             <div
               aria-label={t("settings.holiday_offer_mode_label")}
@@ -680,7 +676,7 @@ export function SpecialOfferModal() {
           )}
 
           <div className="flex items-center gap-1.5">
-            <ModalTitle className="text-[22px] font-semibold leading-[1.2] tracking-[-0.015em] text-txt-primary">
+            <ModalTitle>
               {is_gift_mode
                 ? t("settings.gift_modal_title")
                 : is_holiday
@@ -699,13 +695,7 @@ export function SpecialOfferModal() {
 
           {(is_seasonal || is_gift_mode) && (
             <>
-              <p
-                className={
-                  is_gift_mode
-                    ? "mt-1 text-[13px] leading-5 text-txt-secondary"
-                    : "mt-2 text-[13px] leading-relaxed text-txt-secondary"
-                }
-              >
+              <ModalDescription className="aster_modal_description mt-2">
                 {is_gift_mode
                   ? t("settings.gift_recipient_benefit")
                   : t(
@@ -717,7 +707,7 @@ export function SpecialOfferModal() {
                         months: String(duration_months),
                       },
                     )}
-              </p>
+              </ModalDescription>
               {!is_gift_mode && status?.ends_at && (
                 <OfferCountdown
                   class_name="mt-2 block text-[12px] font-medium text-txt-tertiary"
@@ -886,42 +876,9 @@ export function SpecialOfferModal() {
           )}
 
           {is_gift_mode && selected_gift_tier && selected_gift_labels && (
-            <>
-              <Button
-                className="mt-5 w-full !h-11 !text-[15px] !font-semibold"
-                disabled={!is_hero_loaded || is_starting_gift}
-                is_loading={!is_hero_loaded || is_starting_gift}
-                variant="depth"
-                onClick={() => void give_gift()}
-              >
-                <GiftIcon aria-hidden="true" className="h-[18px] w-[18px]" />
-                {t("settings.gift_cta_full", {
-                  plan: selected_gift_tier.name,
-                  term: gift_term_label,
-                  price: selected_gift_labels.offer,
-                })}
-              </Button>
-              <p className="mt-2 text-center text-[12px] leading-relaxed text-txt-tertiary">
-                {t("settings.gift_how_it_works")}
-              </p>
-            </>
-          )}
-
-          {!is_gift_mode && is_covered && (
-            <Button
-              className="mt-5 w-full !h-11 !text-[15px] !font-semibold"
-              disabled={!is_hero_loaded || is_accepting}
-              is_loading={!is_hero_loaded || is_accepting}
-              variant="depth"
-              onClick={() => void accept()}
-            >
-              {is_holiday && (
-                <GiftIcon aria-hidden="true" className="h-[18px] w-[18px]" />
-              )}
-              {t("settings.special_offer_cta", {
-                percent: String(percent_off),
-              })}
-            </Button>
+            <p className="mt-4 text-center text-[12px] leading-relaxed text-txt-tertiary">
+              {t("settings.gift_how_it_works")}
+            </p>
           )}
 
           {!is_gift_mode && is_covered && (
@@ -949,11 +906,11 @@ export function SpecialOfferModal() {
               {t("settings.special_offer_prices_in_usd")}
             </p>
           )}
-
-          <button
-            className={`${is_gift_mode ? "mt-4" : "mt-3.5"} w-full text-center text-[12px] text-txt-secondary underline underline-offset-2 transition-colors hover:text-txt-primary disabled:pointer-events-none disabled:opacity-50`}
+        </ModalBody>
+        <ModalFooter className="!flex-col-reverse !items-stretch">
+          <Button
             disabled={is_accepting}
-            type="button"
+            variant="outline"
             onClick={dismiss_forever}
           >
             {t(
@@ -961,8 +918,38 @@ export function SpecialOfferModal() {
                 ? "settings.gift_button_dont_show"
                 : "settings.special_offer_dismiss",
             )}
-          </button>
-        </div>
+          </Button>
+          {is_gift_mode && selected_gift_tier && selected_gift_labels && (
+            <Button
+              disabled={!is_hero_loaded || is_starting_gift}
+              is_loading={!is_hero_loaded || is_starting_gift}
+              variant="depth"
+              onClick={() => void give_gift()}
+            >
+              <GiftIcon aria-hidden="true" className="h-[18px] w-[18px]" />
+              {t("settings.gift_cta_full", {
+                plan: selected_gift_tier.name,
+                term: gift_term_label,
+                price: selected_gift_labels.offer,
+              })}
+            </Button>
+          )}
+          {!is_gift_mode && is_covered && (
+            <Button
+              disabled={!is_hero_loaded || is_accepting}
+              is_loading={!is_hero_loaded || is_accepting}
+              variant="depth"
+              onClick={() => void accept()}
+            >
+              {is_holiday && (
+                <GiftIcon aria-hidden="true" className="h-[18px] w-[18px]" />
+              )}
+              {t("settings.special_offer_cta", {
+                percent: String(percent_off),
+              })}
+            </Button>
+          )}
+        </ModalFooter>
       </Modal>
     </>
   );

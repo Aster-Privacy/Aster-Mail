@@ -30,14 +30,14 @@ import {
   OptionList,
   StepShell,
 } from "@/components/register/register_shared";
-import { marketing_url } from "@/lib/site_hosts";
+import { sign_up_page_url } from "@/lib/site_hosts";
 
 interface RegisterStepDownloadAppsProps {
   reg: UseRegistrationReturn;
 }
 
-const MOBILE_DOWNLOAD_URL = marketing_url("/download#mobile");
-const DESKTOP_DOWNLOAD_URL = marketing_url("/download");
+const MOBILE_DOWNLOAD_URL = sign_up_page_url("/download#mobile");
+const DESKTOP_DOWNLOAD_URL = sign_up_page_url("/download");
 
 export const RegisterStepDownloadApps = ({
   reg,

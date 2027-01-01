@@ -22,9 +22,7 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import type { MailItem } from "@/services/api/mail";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { CheckIcon } from "@heroicons/react/16/solid";
-import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
   FolderIcon,
   ArchiveBoxIcon,
@@ -63,10 +61,15 @@ import {
   emit_mail_soft_refresh,
 } from "@/hooks/mail_events";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
-import { use_should_reduce_motion } from "@/provider";
+import {
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { use_i18n } from "@/lib/i18n/context";
 import { map_in_chunks } from "@/lib/scheduling";
-import { use_escape_layer } from "@/lib/overlay_layer_stack";
 import { SearchField } from "@/components/ui/search_field";
 
 interface DecryptedEnvelope {
@@ -159,7 +162,6 @@ export function SenderActionModal({
   folders = [],
 }: SenderActionModalProps) {
   const { t } = use_i18n();
-  const reduce_motion = use_should_reduce_motion();
   const { vault } = use_auth();
   const [senders, set_senders] = useState<SenderInfo[]>([]);
   const [selected_senders, set_selected_senders] = useState<Set<string>>(
@@ -558,8 +560,6 @@ export function SenderActionModal({
   const can_execute =
     selected_senders.size > 0 && (action_type !== "move" || selected_folder);
 
-  use_escape_layer(is_open, on_close, "sender_action_modal");
-
   return (
     <>
       <ConfirmationModal
@@ -573,230 +573,183 @@ export function SenderActionModal({
         title={t("mail.delete_messages_title")}
         variant="danger"
       />
-      <AnimatePresence>
-        {is_open && (
-          <motion.div
-            animate={{ opacity: 1 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center p-4"
-            exit={{ opacity: 0 }}
-            initial={reduce_motion ? false : { opacity: 0 }}
-            transition={{ duration: reduce_motion ? 0 : 0.15 }}
-          >
-            <motion.div
-              className="absolute inset-0"
-              style={{ backgroundColor: "var(--modal-overlay)" }}
-              onClick={on_close}
-            />
-            <motion.div
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-[var(--aster-radius-floating)] bg-surf-primary shadow-[var(--aster-floating-shadow)]"
-              exit={{ opacity: 0, scale: 0.96, y: 0 }}
-              initial={
-                reduce_motion ? false : { opacity: 0, scale: 0.96, y: 0 }
-              }
-              transition={{
-                duration: reduce_motion ? 0 : 0.15,
-                ease: "easeOut",
-              }}
-            >
-              <div className="flex items-center justify-between px-6 py-5">
-                <div className="flex items-center gap-3">
-                  <Icon className="w-5 h-5 text-txt-secondary" />
-                  <h2 className="text-[16px] font-semibold text-txt-primary">
-                    {config.title}
-                  </h2>
+      <Modal is_open={is_open} on_close={on_close} size="sm">
+        <ModalHeader>
+          <div className="flex items-center gap-2.5">
+            <Icon className="h-5 w-5 shrink-0 text-txt-secondary" />
+            <ModalTitle className="!w-auto">{config.title}</ModalTitle>
+          </div>
+        </ModalHeader>
+        <ModalBody>
+          <SearchField
+            placeholder={t("common.search_senders")}
+            value={search_query}
+            wrapper_class_name="mb-3"
+            on_value_change={set_search_query}
+          />
+
+          <div className="overflow-hidden rounded-xl">
+            <div className="max-h-64 overflow-y-auto">
+              {is_loading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Spinner className="text-txt-muted" size="md" />
                 </div>
-                <button
-                  aria-label={t("common.close")}
-                  className="p-1.5 rounded-xl transition-colors hover:bg-[var(--aster-hover)] text-txt-muted"
-                  onClick={on_close}
-                >
-                  <XMarkIcon className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="min-h-0 overflow-y-auto px-5 pb-3">
-                <SearchField
-                  placeholder={t("common.search_senders")}
-                  value={search_query}
-                  wrapper_class_name="mb-3"
-                  on_value_change={set_search_query}
-                />
-
-                <div className="overflow-hidden rounded-xl">
-                  <div
-                    className="max-h-64 overflow-y-auto divide-y divide-edge-secondary"
-                  >
-                    {is_loading ? (
-                      <div className="flex items-center justify-center py-12">
-                        <Spinner className="text-txt-muted" size="md" />
-                      </div>
-                    ) : filtered_senders.length === 0 ? (
-                      <div className="py-8 text-center">
-                        <p className="text-[13px] text-txt-muted">
-                          {search_query
-                            ? t("common.no_senders_found")
-                            : scan_failed
-                              ? t("common.something_went_wrong_try_again")
-                              : t("common.no_emails_to_process")}
-                        </p>
-                        {scan_failed && !search_query && (
-                          <button
-                            className="mt-2 text-[12px] font-medium text-brand hover:underline"
-                            type="button"
-                            onClick={() => set_scan_attempt((n) => n + 1)}
-                          >
-                            {t("common.retry")}
-                          </button>
-                        )}
-                      </div>
-                    ) : (
-                      filtered_senders.map((sender) => {
-                        const is_selected = selected_senders.has(sender.email);
-
-                        return (
-                          <div
-                            key={sender.email}
-                            className="flex items-center gap-3 px-3 hover:bg-[var(--aster-hover)]"
-                          >
-                            <Checkbox
-                              aria-label={sender.email}
-                              checked={is_selected}
-                              onCheckedChange={() =>
-                                handle_select(sender.email)
-                              }
-                            />
-                            <button
-                              type="button"
-                              aria-pressed={is_selected}
-                              className="flex min-w-0 flex-1 items-center gap-3 py-3 text-start"
-                              onClick={() => handle_select(sender.email)}
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="grid size-8 shrink-0 place-items-center rounded-full bg-surf-secondary text-sm font-semibold text-txt-secondary"
-                              >
-                                {(sender.name || sender.email)
-                                  .trim()
-                                  .charAt(0)
-                                  .toUpperCase()}
-                              </span>
-                              <div className="flex-1 min-w-0 text-start">
-                                <p className="text-[13px] font-medium truncate text-txt-primary">
-                                  {sender.name}
-                                </p>
-                                <p className="text-xs truncate text-txt-secondary">
-                                  {sender.email}
-                                </p>
-                              </div>
-                              <span className="text-[11px] tabular-nums flex-shrink-0 text-txt-muted">
-                                {sender.count}
-                              </span>
-                            </button>
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
+              ) : filtered_senders.length === 0 ? (
+                <div className="py-8 text-center">
+                  <p className="text-[13px] text-txt-muted">
+                    {search_query
+                      ? t("common.no_senders_found")
+                      : scan_failed
+                        ? t("common.something_went_wrong_try_again")
+                        : t("common.no_emails_to_process")}
+                  </p>
+                  {scan_failed && !search_query && (
+                    <button
+                      className="mt-2 text-[12px] font-medium text-brand hover:underline"
+                      type="button"
+                      onClick={() => set_scan_attempt((n) => n + 1)}
+                    >
+                      {t("common.retry")}
+                    </button>
+                  )}
                 </div>
+              ) : (
+                filtered_senders.map((sender) => {
+                  const is_selected = selected_senders.has(sender.email);
 
-                {action_type === "move" && selected_senders.size > 0 && (
-                  <div className="mb-3">
-                    <p className="text-[12px] font-medium mb-2 text-txt-secondary">
-                      {t("common.select_destination_folder")}
-                    </p>
-                    <div className="rounded-lg overflow-hidden border border-edge-secondary">
-                      <div
-                        className="max-h-32 overflow-y-auto"
+                  return (
+                    <div
+                      key={sender.email}
+                      className="flex items-center gap-3 px-3 hover:bg-[var(--aster-hover)]"
+                    >
+                      <Checkbox
+                        aria-label={sender.email}
+                        checked={is_selected}
+                        onCheckedChange={() => handle_select(sender.email)}
+                      />
+                      <button
+                        type="button"
+                        aria-pressed={is_selected}
+                        className="flex min-w-0 flex-1 items-center gap-3 py-3 text-start"
+                        onClick={() => handle_select(sender.email)}
                       >
-                        {folders.length === 0 ? (
-                          <div className="py-4 text-center">
-                            <p className="text-[12px] text-txt-muted">
-                              {t("common.no_folders_available")}
-                            </p>
-                          </div>
-                        ) : (
-                          folders.map((folder) => {
-                            const is_selected =
-                              selected_folder === folder.token;
-
-                            return (
-                              <button
-                                key={folder.token}
-                                className={`w-full flex items-center gap-2.5 px-3 py-2 transition-colors ${is_selected ? "bg-surf-secondary" : ""}`}
-                                onClick={() =>
-                                  set_selected_folder(folder.token)
-                                }
-                              >
-                                {folder.depth ? (
-                                  <span
-                                    aria-hidden="true"
-                                    className="flex-shrink-0"
-                                    style={{
-                                      width: folder_option_indent(folder.depth),
-                                    }}
-                                  />
-                                ) : null}
-                                <FolderIcon
-                                  className="w-4 h-4 flex-shrink-0"
-                                  style={{ color: folder.color || "#3b82f6" }}
-                                />
-                                <span className="text-[13px] flex-1 text-start truncate text-txt-primary">
-                                  {folder.name}
-                                </span>
-                                {is_selected && (
-                                  <CheckIcon className="w-4 h-4 flex-shrink-0 text-brand" />
-                                )}
-                              </button>
-                            );
-                          })
-                        )}
-                      </div>
+                        <span
+                          aria-hidden="true"
+                          className="grid size-8 shrink-0 place-items-center rounded-full bg-surf-secondary text-sm font-semibold text-txt-secondary"
+                        >
+                          {(sender.name || sender.email)
+                            .trim()
+                            .charAt(0)
+                            .toUpperCase()}
+                        </span>
+                        <div className="flex-1 min-w-0 text-start">
+                          <p className="text-[13px] font-medium truncate text-txt-primary">
+                            {sender.name}
+                          </p>
+                          <p className="text-xs truncate text-txt-secondary">
+                            {sender.email}
+                          </p>
+                        </div>
+                        <span className="text-[11px] tabular-nums flex-shrink-0 text-txt-muted">
+                          {sender.count}
+                        </span>
+                      </button>
                     </div>
-                  </div>
-                )}
-              </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
 
-              <div className="flex items-center justify-between px-4 py-3 border-t border-edge-secondary">
-                <div className="flex items-center gap-3 ps-2 text-sm text-txt-secondary">
-                  <Checkbox
-                    aria-label={t("common.select_all")}
-                    disabled={!filtered_senders.length}
-                    checked={all_selected}
-                    indeterminate={
-                      !all_selected &&
-                      filtered_senders.some((sender) =>
-                        selected_senders.has(sender.email),
-                      )
-                    }
-                    onCheckedChange={handle_select_all}
-                  />
-                  <button
-                    type="button"
-                    disabled={!filtered_senders.length}
-                    onClick={handle_select_all}
-                    className="py-2 hover:text-txt-primary"
-                  >
-                    {t("common.select_all")}
-                  </button>
+          {action_type === "move" && selected_senders.size > 0 && (
+            <div className="mt-3">
+              <p className="text-[12px] font-medium mb-2 text-txt-secondary">
+                {t("common.select_destination_folder")}
+              </p>
+              <div className="rounded-lg overflow-hidden border border-edge-secondary">
+                <div className="max-h-32 overflow-y-auto">
+                  {folders.length === 0 ? (
+                    <div className="py-4 text-center">
+                      <p className="text-[12px] text-txt-muted">
+                        {t("common.no_folders_available")}
+                      </p>
+                    </div>
+                  ) : (
+                    folders.map((folder) => {
+                      const is_selected = selected_folder === folder.token;
+
+                      return (
+                        <button
+                          key={folder.token}
+                          className={`w-full flex items-center gap-2.5 px-3 py-2 transition-colors ${is_selected ? "bg-surf-secondary" : ""}`}
+                          onClick={() => set_selected_folder(folder.token)}
+                        >
+                          {folder.depth ? (
+                            <span
+                              aria-hidden="true"
+                              className="flex-shrink-0"
+                              style={{
+                                width: folder_option_indent(folder.depth),
+                              }}
+                            />
+                          ) : null}
+                          <FolderIcon
+                            className="w-4 h-4 flex-shrink-0"
+                            style={{ color: folder.color || "#3b82f6" }}
+                          />
+                          <span className="text-[13px] flex-1 text-start truncate text-txt-primary">
+                            {folder.name}
+                          </span>
+                          {is_selected && (
+                            <CheckIcon className="w-4 h-4 flex-shrink-0 text-brand" />
+                          )}
+                        </button>
+                      );
+                    })
+                  )}
                 </div>
-                <Button
-                  disabled={!can_execute}
-                  is_loading={is_executing}
-                  size="md"
-                  variant="depth"
-                  onClick={handle_execute}
-                >
-                  {config.button_text}
-                  {selected_senders.size > 0
-                    ? ` (${selected_senders.size})`
-                    : ""}
-                </Button>
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </div>
+          )}
+        </ModalBody>
+
+        <ModalFooter className="pt-4">
+          <div className="me-auto flex items-center gap-3 text-sm text-txt-secondary">
+            <Checkbox
+              aria-label={t("common.select_all")}
+              disabled={!filtered_senders.length}
+              checked={all_selected}
+              indeterminate={
+                !all_selected &&
+                filtered_senders.some((sender) =>
+                  selected_senders.has(sender.email),
+                )
+              }
+              onCheckedChange={handle_select_all}
+            />
+            <button
+              type="button"
+              disabled={!filtered_senders.length}
+              onClick={handle_select_all}
+              className="py-2 hover:text-txt-primary"
+            >
+              {t("common.select_all")}
+            </button>
+          </div>
+          <Button variant="outline" onClick={on_close}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            disabled={!can_execute}
+            is_loading={is_executing}
+            variant="depth"
+            onClick={handle_execute}
+          >
+            {config.button_text}
+            {selected_senders.size > 0 ? ` (${selected_senders.size})` : ""}
+          </Button>
+        </ModalFooter>
+      </Modal>
     </>
   );
 }

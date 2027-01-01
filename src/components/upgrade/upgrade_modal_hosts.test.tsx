@@ -19,6 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { reset_unasked_window } from "@/lib/unasked_window";
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
@@ -199,6 +201,7 @@ async function wait_for_modal(name: string) {
 
 describe("upgrade modal hosts", () => {
   beforeEach(() => {
+    reset_unasked_window();
     vi.clearAllMocks();
     close_upgrade_modal();
     close_alias_cap_upsell();

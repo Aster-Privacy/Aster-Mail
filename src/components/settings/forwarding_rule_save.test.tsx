@@ -46,8 +46,6 @@ vi.mock("@/services/api/client", async (original) => ({
 const { show_toast } = await import("@/components/toast/simple_toast");
 const { AutoForwardSection } =
   await import("@/components/settings/auto_forward_section");
-const { AutoForwardTab } =
-  await import("@/pages/mobile/settings/auto_forward_tab");
 const { ForwardingRuleBuilder } =
   await import("@/components/settings/forwarding_rule_builder");
 
@@ -111,96 +109,100 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe.each([
-  ["desktop", <AutoForwardSection key="desktop" />],
-  ["mobile", <AutoForwardTab key="mobile" />],
-])("saving a forwarding rule on %s", (_, view) => {
-  it.each([
-    [
-      "FORWARDING_DESTINATIONS_CHANGED",
-      "settings.forwarding_addresses_changed",
-    ],
-    ["FORWARDING_FILTER_NEWER", "settings.forwarding_conditions_newer"],
-    [
-      "FORWARDING_CONDITIONS_UNREADABLE",
-      "settings.forwarding_conditions_unreadable",
-    ],
-  ])("translates %s", async (server_code, message) => {
-    client.get.mockResolvedValue({ data: { rules: [make_rule()], total: 1 } });
-    client.put.mockResolvedValue({ error: "Server text", server_code });
-    await render(view);
-    await act(async () => find_button("common.edit")!.click());
-    await act(async () => find_button("settings.save_rule")!.click());
+describe.each([["desktop", <AutoForwardSection key="desktop" />]])(
+  "saving a forwarding rule on %s",
+  (_, view) => {
+    it.each([
+      [
+        "FORWARDING_DESTINATIONS_CHANGED",
+        "settings.forwarding_addresses_changed",
+      ],
+      ["FORWARDING_FILTER_NEWER", "settings.forwarding_conditions_newer"],
+      [
+        "FORWARDING_CONDITIONS_UNREADABLE",
+        "settings.forwarding_conditions_unreadable",
+      ],
+    ])("translates %s", async (server_code, message) => {
+      client.get.mockResolvedValue({
+        data: { rules: [make_rule()], total: 1 },
+      });
+      client.put.mockResolvedValue({ error: "Server text", server_code });
+      await render(view);
+      await act(async () => find_button("common.edit")!.click());
+      await act(async () => find_button("settings.save_rule")!.click());
 
-    expect(show_toast).toHaveBeenCalledWith(message, "error");
-  });
-
-  it("names the destinations a save removes", async () => {
-    client.get.mockResolvedValue({ data: { rules: [make_rule()], total: 1 } });
-    client.put.mockResolvedValue({ data: make_rule() });
-    await render(view);
-    await act(async () => find_button("common.edit")!.click());
-
-    const remove = Array.from(
-      document.body.querySelectorAll<HTMLButtonElement>("button"),
-    ).filter((button) =>
-      (button.getAttribute("aria-label") ?? "").startsWith("common.remove"),
-    );
-
-    await act(async () => remove.at(-2)!.click());
-    await act(async () => find_button("settings.save_rule")!.click());
-
-    expect(client.put).toHaveBeenCalledTimes(1);
-    const body = client.put.mock.calls[0][1];
-
-    expect(body.forward_to).toEqual(["b@example.com"]);
-    expect(body.removed_destinations).toEqual(["a@example.com"]);
-  });
-
-  it("explains conditions that cannot be read", async () => {
-    client.get.mockResolvedValue({
-      data: {
-        rules: [
-          make_rule({
-            conditions: placeholder,
-            conditions_readable: false,
-            filter: null,
-          }),
-        ],
-        total: 1,
-      },
+      expect(show_toast).toHaveBeenCalledWith(message, "error");
     });
-    await render(view);
 
-    expect(container.textContent).toContain(
-      "settings.forwarding_conditions_unreadable",
-    );
-    expect(container.textContent).not.toContain("settings.all_emails_filter");
-    expect(container.textContent).toContain(
-      "settings.forwarding_unreadable_badge",
-    );
-    expect(container.textContent).not.toContain("common.active");
-  });
+    it("names the destinations a save removes", async () => {
+      client.get.mockResolvedValue({
+        data: { rules: [make_rule()], total: 1 },
+      });
+      client.put.mockResolvedValue({ data: make_rule() });
+      await render(view);
+      await act(async () => find_button("common.edit")!.click());
 
-  it("still shows where a rule with unreadable conditions forwards", async () => {
-    client.get.mockResolvedValue({
-      data: {
-        rules: [
-          make_rule({
-            conditions: placeholder,
-            conditions_readable: false,
-            filter: null,
-          }),
-        ],
-        total: 1,
-      },
+      const remove = Array.from(
+        document.body.querySelectorAll<HTMLButtonElement>("button"),
+      ).filter((button) =>
+        (button.getAttribute("aria-label") ?? "").startsWith("common.remove"),
+      );
+
+      await act(async () => remove.at(-2)!.click());
+      await act(async () => find_button("settings.save_rule")!.click());
+
+      expect(client.put).toHaveBeenCalledTimes(1);
+      const body = client.put.mock.calls[0][1];
+
+      expect(body.forward_to).toEqual(["b@example.com"]);
+      expect(body.removed_destinations).toEqual(["a@example.com"]);
     });
-    await render(view);
 
-    expect(container.textContent).toContain("a@example.com");
-    expect(container.textContent).toContain("b@example.com");
-  });
-});
+    it("explains conditions that cannot be read", async () => {
+      client.get.mockResolvedValue({
+        data: {
+          rules: [
+            make_rule({
+              conditions: placeholder,
+              conditions_readable: false,
+              filter: null,
+            }),
+          ],
+          total: 1,
+        },
+      });
+      await render(view);
+
+      expect(container.textContent).toContain(
+        "settings.forwarding_conditions_unreadable",
+      );
+      expect(container.textContent).not.toContain("settings.all_emails_filter");
+      expect(container.textContent).toContain(
+        "settings.forwarding_unreadable_badge",
+      );
+      expect(container.textContent).not.toContain("common.active");
+    });
+
+    it("still shows where a rule with unreadable conditions forwards", async () => {
+      client.get.mockResolvedValue({
+        data: {
+          rules: [
+            make_rule({
+              conditions: placeholder,
+              conditions_readable: false,
+              filter: null,
+            }),
+          ],
+          total: 1,
+        },
+      });
+      await render(view);
+
+      expect(container.textContent).toContain("a@example.com");
+      expect(container.textContent).toContain("b@example.com");
+    });
+  },
+);
 
 describe("the forwarding editor with unreadable conditions", () => {
   it("saves other changes without touching the conditions", async () => {

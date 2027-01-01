@@ -384,6 +384,11 @@ export function ViewerToolbarActions({
         }
       >
         <Button
+          aria-label={
+            thread_expand_state.all_expanded
+              ? t("common.collapse_all")
+              : t("common.expand_all")
+          }
           className={btn_base}
           size="icon"
           style={muted_style}
@@ -404,6 +409,7 @@ export function ViewerToolbarActions({
       <div className="flex h-8 flex-shrink-0 select-none items-center rounded-full bg-[var(--aster-field-bg)]">
         <Tooltip tip={t("mail.shortcut_previous_email")}>
           <Button
+            aria-label={t("mail.shortcut_previous_email")}
             aria-disabled={!can_go_prev}
             className={`flex-shrink-0 h-8 w-8 rounded-full ${can_go_prev ? "hover:!text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]" : "opacity-40 cursor-default"}`}
             size="icon"
@@ -425,6 +431,7 @@ export function ViewerToolbarActions({
         )}
         <Tooltip tip={t("mail.shortcut_next_email")}>
           <Button
+            aria-label={t("mail.shortcut_next_email")}
             aria-disabled={!can_go_next}
             className={`flex-shrink-0 h-8 w-8 rounded-full ${can_go_next ? "hover:!text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]" : "opacity-40 cursor-default"}`}
             size="icon"
@@ -581,6 +588,7 @@ export function ViewerToolbarActions({
           {on_snooze && !hidden_actions.has("snooze") && (
             <Tooltip tip={t("mail.snooze")}>
               <Button
+                aria-label={t("mail.snooze")}
                 className={btn_base}
                 size="icon"
                 style={muted_style}
@@ -613,6 +621,7 @@ export function ViewerToolbarActions({
           ) : (
             <Tooltip tip={t("mail.move_to")}>
               <Button
+                aria-label={t("mail.move_to")}
                 disabled
                 className={btn_base}
                 size="icon"

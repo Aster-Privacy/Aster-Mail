@@ -117,6 +117,7 @@ import {
   start_local_apply,
   use_local_applies,
 } from "@/services/mail_rules_local_apply";
+import { StatusAlert } from "@/components/ui/status_alert";
 
 const MAX_RULE_CONDITIONS = 32;
 const TAB_CLASS =
@@ -611,7 +612,6 @@ export function RuleEditorModal({
 
         return;
       }
-      set_saving(false);
       if (!is_edit && apply_existing_on_save && "id" in result) {
         const created = result as Rule;
         const started = await run_on_existing(created.id);
@@ -622,7 +622,15 @@ export function RuleEditorModal({
         } else {
           show_toast(t("mail_rules.apply_to_existing_failed"), "error");
         }
+      } else {
+        show_toast(
+          is_edit
+            ? t("settings.alias_rule_updated")
+            : t("mail_rules.rule_created"),
+          "success",
+        );
       }
+      set_saving(false);
       on_close();
     } catch {
       show_toast(t("mail_rules.save_failed"), "error");
@@ -691,6 +699,7 @@ export function RuleEditorModal({
       return;
     }
 
+    show_toast(t("mail_rules.rule_deleted", { name: rule.name }), "success");
     on_close();
   };
 
@@ -1089,9 +1098,10 @@ export function RuleEditorModal({
             </p>
           )}
           {delivery_conflict && (
-            <div
-              className="mt-3 rounded-lg bg-amber-500/10 px-3 py-2 text-[13px] text-amber-600 dark:text-amber-400"
+            <StatusAlert
+              className="mt-3"
               data-testid="rule_alias_delivery_warning"
+              tone="warning"
             >
               {t("mail_rules.alias_delivery_conflict", {
                 alias: delivery_conflict.alias_address,
@@ -1102,12 +1112,13 @@ export function RuleEditorModal({
                   delivery_conflict.rule_folder_token,
                 ),
               })}
-            </div>
+            </StatusAlert>
           )}
           {label_conflict && (
-            <div
-              className="mt-3 rounded-lg bg-amber-500/10 px-3 py-2 text-[13px] text-amber-600 dark:text-amber-400"
+            <StatusAlert
+              className="mt-3"
               data-testid="rule_alias_label_warning"
+              tone="warning"
             >
               {t("mail_rules.alias_label_conflict", {
                 alias: label_conflict.alias_address,
@@ -1118,7 +1129,7 @@ export function RuleEditorModal({
                   .map(conflict_label_name)
                   .join(", "),
               })}
-            </div>
+            </StatusAlert>
           )}
         </div>
       </ModalBody>
@@ -1154,7 +1165,7 @@ export function RuleEditorModal({
                   <Button
                     className="w-full max-[399px]:order-last sm:w-auto"
                     disabled={saving || running_existing}
-                    variant="depth_destructive"
+                    variant="destructive"
                     onClick={() => set_confirm_delete_open(true)}
                   >
                     {t("mail_rules.delete")}
@@ -1163,7 +1174,7 @@ export function RuleEditorModal({
                     <Button
                       className="w-full sm:w-auto"
                       disabled={saving || running_existing}
-                      variant="secondary"
+                      variant="outline"
                       onClick={handle_cancel_run}
                     >
                       {t("mail_rules.apply_to_existing_cancel")}
@@ -1172,7 +1183,7 @@ export function RuleEditorModal({
                     <Button
                       className="w-full sm:w-auto"
                       disabled={saving || running_existing || is_dirty}
-                      variant="secondary"
+                      variant="outline"
                       onClick={handle_run_on_existing}
                     >
                       {t("mail_rules.apply_to_existing")}
@@ -1185,7 +1196,7 @@ export function RuleEditorModal({
               <Button
                 className="w-full sm:w-auto"
                 disabled={saving}
-                variant="ghost"
+                variant="outline"
                 onClick={request_close}
               >
                 {t("mail_rules.cancel")}

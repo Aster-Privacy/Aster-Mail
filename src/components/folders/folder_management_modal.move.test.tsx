@@ -213,6 +213,38 @@ describe("FolderManagementModal move", () => {
     );
   });
 
+  it("lists folders under their parents and marks the current place", () => {
+    const home = folder("home", "Home", { sort_order: 1 });
+    const work_year = folder("work_year", "2026", { parent_token: "work" });
+    const home_year = folder("home_year", "2026", { parent_token: "home" });
+    const notes = folder("notes", "Notes", {
+      parent_token: "work",
+      sort_order: 1,
+    });
+
+    hoisted.folders = [home_year, work_year, home, notes, work];
+    render_modal(notes, "move");
+
+    const options = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        '[data-testid^="folder-parent-option-"]',
+      ),
+    );
+
+    expect(options.map((option) => option.dataset.testid)).toEqual([
+      "folder-parent-option-id_work",
+      "folder-parent-option-id_work_year",
+      "folder-parent-option-id_home",
+      "folder-parent-option-id_home_year",
+    ]);
+    expect(
+      parseInt(options[1].style.paddingInlineStart, 10),
+    ).toBeGreaterThan(parseInt(options[0].style.paddingInlineStart, 10));
+    expect(options[0].className).toContain("text-brand");
+    expect(options[2].className).not.toContain("text-brand");
+    expect(find_button("common.move_folder").disabled).toBe(true);
+  });
+
   it("still renames a folder to a different case of its own name", async () => {
     render_modal(receipts, "rename");
 

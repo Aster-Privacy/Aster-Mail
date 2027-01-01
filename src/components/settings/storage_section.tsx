@@ -26,6 +26,7 @@ import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  ChartPieIcon,
   CircleStackIcon,
   EnvelopeIcon,
   PaperClipIcon,
@@ -429,8 +430,8 @@ export function StorageSection() {
       }
 
       if (addons_response?.data) {
-        set_available_addons(addons_response.data.available_addons);
-        set_active_addons(addons_response.data.active_addons);
+        set_available_addons(addons_response.data.available_addons ?? []);
+        set_active_addons(addons_response.data.active_addons ?? []);
         const percent_off = addons_response.data.promo_percent_off ?? 0;
         const duration_months = addons_response.data.promo_duration_months ?? 0;
 
@@ -455,6 +456,16 @@ export function StorageSection() {
   useEffect(() => {
     load_data();
   }, [load_data]);
+
+  useEffect(() => {
+    const handle_page_show = (e: PageTransitionEvent) => {
+      if (e.persisted) set_is_action_loading(false);
+    };
+
+    window.addEventListener("pageshow", handle_page_show);
+
+    return () => window.removeEventListener("pageshow", handle_page_show);
+  }, []);
 
   useEffect(() => {
     const status = new URLSearchParams(window.location.search).get(
@@ -500,10 +511,10 @@ export function StorageSection() {
       .sort((a, b) => b.bytes_used - a.bytes_used);
   }, [overview]);
 
-  const trash_category = overview?.categories.find(
+  const trash_category = overview?.categories?.find(
     (entry) => entry.name === "trash",
   );
-  const spam_category = overview?.categories.find(
+  const spam_category = overview?.categories?.find(
     (entry) => entry.name === "spam",
   );
 
@@ -536,6 +547,8 @@ export function StorageSection() {
         const core = await import("@tauri-apps/api/core");
 
         await core.invoke("open_external_url", { url });
+        set_show_addon_method_modal(false);
+        set_addon_method_target(null);
         set_is_action_loading(false);
       } else {
         window.location.assign(url);
@@ -698,7 +711,11 @@ export function StorageSection() {
           </Island>
         )}
 
-      <IslandSection padding="lg">
+      <IslandSection
+        icon={<CircleStackIcon />}
+        padding="lg"
+        title={t("common.storage_used")}
+      >
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
           <StorageRing
             segments={breakdown_rows.map((entry) => ({
@@ -785,7 +802,11 @@ export function StorageSection() {
         )}
       </IslandSection>
 
-      <IslandSection divided title={t("settings.storage_breakdown_title")}>
+      <IslandSection
+        divided
+        icon={<ChartPieIcon />}
+        title={t("settings.storage_breakdown_title")}
+      >
         {breakdown_rows.map((entry) => {
           const is_cleanable =
             (entry.name === "trash" || entry.name === "spam") &&
@@ -969,13 +990,7 @@ export function StorageSection() {
               ? promo.percent_off
               : undefined
           }
-          on_choose_card={() => {
-            const addon = addon_method_target;
-
-            set_show_addon_method_modal(false);
-            set_addon_method_target(null);
-            if (addon) handle_addon_pay_card(addon);
-          }}
+          on_choose_card={() => void handle_addon_pay_card(addon_method_target)}
           on_choose_crypto={() => {
             const addon = addon_method_target;
 
@@ -987,6 +1002,7 @@ export function StorageSection() {
             }
           }}
           on_close={() => {
+            if (is_action_loading) return;
             set_show_addon_method_modal(false);
             set_addon_method_target(null);
           }}
@@ -1041,17 +1057,17 @@ export function StorageSection() {
                     ),
                     preferred_currency,
                   )}
-                  {t("settings.per_month_short")}
+                  {addon_to_cancel.billing_period === "year"
+                    ? t("settings.per_year_short")
+                    : t("settings.per_month_short")}
                 </span>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="max-sm:flex-row max-sm:gap-3">
-            <AlertDialogCancel className="max-sm:flex-1">
-              {t("common.cancel")}
-            </AlertDialogCancel>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              className="aster_btn_destructive max-sm:flex-1"
+              variant="destructive"
               onClick={handle_cancel_addon}
             >
               {t("settings.confirm_cancel_addon")}
@@ -1098,15 +1114,12 @@ export function StorageSection() {
                 )}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="max-sm:flex-row max-sm:gap-3">
-            <AlertDialogCancel
-              className="max-sm:flex-1"
-              disabled={is_action_loading}
-            >
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={is_action_loading}>
               {t("common.cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
-              className="aster_btn_destructive max-sm:flex-1"
+              variant="destructive"
               disabled={is_action_loading}
               onClick={handle_cleanup}
             >

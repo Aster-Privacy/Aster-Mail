@@ -24,7 +24,10 @@ import type { CustomCategoryRule } from "@/data/category_catalog";
 
 import { useCallback, useRef } from "react";
 
-import { move_items_to_category } from "@/components/email/inbox/category_move";
+import {
+  can_move_to_category,
+  move_items_to_category,
+} from "@/components/email/inbox/category_move";
 
 type UpdateEmail = (id: string, updates: Partial<InboxEmail>) => void;
 
@@ -51,8 +54,8 @@ export function use_category_drop({
   return useCallback(
     (category: EmailCategory, email_ids: string[]): Promise<void> => {
       const id_set = new Set(email_ids);
-      const targets = emails_ref.current.filter((email) =>
-        id_set.has(email.id),
+      const targets = emails_ref.current.filter(
+        (email) => id_set.has(email.id) && can_move_to_category(email),
       );
 
       return move_items_to_category(targets, category, {

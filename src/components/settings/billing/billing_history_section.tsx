@@ -155,7 +155,11 @@ export function BillingHistorySection({
   }
 
   return (
-    <IslandSection bare title={t("settings.billing_history")}>
+    <IslandSection
+      bare
+      icon={<DocumentTextIcon />}
+      title={t("settings.billing_history")}
+    >
       {history.length === 0 && load_failed && on_retry ? (
         <LoadFailedNotice on_retry={on_retry} />
       ) : (

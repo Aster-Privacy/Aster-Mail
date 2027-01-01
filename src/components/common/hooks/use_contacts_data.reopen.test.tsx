@@ -59,11 +59,13 @@ vi.mock("@/lib/i18n/context", () => ({ use_i18n: () => i18n }));
 vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
 
 let latest = { count: 0, is_loading: true };
+let current: ReturnType<typeof use_contacts_data>;
 let root: Root | null = null;
 
 function Probe() {
   const data = use_contacts_data();
 
+  current = data;
   latest = { count: data.contacts.length, is_loading: data.is_loading };
 
   return null;
@@ -79,6 +81,14 @@ async function mount() {
       </MemoryRouter>,
     );
     await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
+
+function press(key: string) {
+  act(() => {
+    document.body.dispatchEvent(
+      new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+    );
   });
 }
 
@@ -110,5 +120,41 @@ describe("use_contacts_data reopening", () => {
     await mount();
 
     expect(latest).toEqual({ count: 1, is_loading: false });
+  });
+});
+
+describe("use_contacts_data keys with an edit in progress", () => {
+  it("keeps the open contact on Escape and Enter until the edit is done", async () => {
+    set_view_cache_owner("account");
+    list_contacts.mockResolvedValue({
+      data: { items: [{ id: "c1" }, { id: "c2" }], has_more: false },
+    });
+    decrypt_contacts.mockResolvedValue(
+      ["Ana", "Bruno"].map((first_name, index) => ({
+        id: `c${index + 1}`,
+        first_name,
+        last_name: "Example",
+        emails: [`c${index + 1}@example.test`],
+        created_at: "2026-01-01T00:00:00Z",
+      })),
+    );
+    await mount();
+    act(() => current.set_selected_contact(current.filtered_contacts[0]));
+    current.has_unsaved_edits_ref.current = true;
+
+    press("j");
+    press("j");
+    press("Enter");
+    expect(current.selected_contact?.id).toBe("c1");
+
+    press("Escape");
+    expect(current.selected_contact?.id).toBe("c1");
+
+    current.has_unsaved_edits_ref.current = false;
+    press("Enter");
+    expect(current.selected_contact?.id).toBe("c2");
+
+    press("Escape");
+    expect(current.selected_contact).toBeNull();
   });
 });

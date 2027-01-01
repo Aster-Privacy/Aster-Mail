@@ -95,17 +95,17 @@ export function ReplyFromMismatchModal({
       }}
     >
       <AlertDialogContent
-        className="gap-0 p-0 overflow-hidden max-w-[420px]"
+        className="gap-0 p-0"
         on_overlay_click={() => close_with_animation(on_cancel)}
       >
         <div className="px-6 pt-6 pb-5">
-          <AlertDialogHeader className="space-y-2">
-            <AlertDialogTitle className="text-[16px] font-semibold">
+          <AlertDialogHeader>
+            <AlertDialogTitle>
               {received
                 ? t("mail.reply_from_mismatch_title")
                 : t("mail.reply_from_unknown_title")}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-[14px] leading-normal break-words">
+            <AlertDialogDescription>
               {received
                 ? t("mail.reply_from_mismatch_message", {
                     received,
@@ -116,26 +116,22 @@ export function ReplyFromMismatchModal({
           </AlertDialogHeader>
         </div>
 
-        <AlertDialogFooter className="flex-row flex-wrap justify-end gap-1 px-4 pb-4 pt-0">
+        <AlertDialogFooter className="px-6 pb-6 pt-2">
           <Button
-            className="mt-0"
-            variant="ghost"
+            variant="outline"
             onClick={() => close_with_animation(on_cancel)}
           >
             {t("common.cancel")}
           </Button>
           <Button
-            className="mt-0"
-            variant="ghost"
+            variant="outline"
             onClick={() => close_with_animation(on_send_anyway)}
           >
             {t("mail.reply_from_mismatch_send_anyway")}
           </Button>
           {can_use_received && (
             <Button
-              className="mt-0 font-semibold"
-              style={{ color: "var(--accent-color)" }}
-              variant="ghost"
+              variant="depth"
               onClick={() => close_with_animation(on_use_received)}
             >
               {t("mail.reply_from_mismatch_use_received")}

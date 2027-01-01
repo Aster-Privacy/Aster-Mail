@@ -362,6 +362,19 @@ export function RecipientBadge({
   );
 }
 
+function focus_revealed_row(
+  compose_root: Element | null,
+  row: "cc" | "bcc",
+): void {
+  window.setTimeout(
+    () =>
+      compose_root
+        ?.querySelector<HTMLElement>(`[data-compose-tab="${row}"]`)
+        ?.focus(),
+    0,
+  );
+}
+
 interface RecipientFieldProps {
   label: string;
   recipients: string[];
@@ -1201,7 +1214,7 @@ export function RecipientField({
                 </div>
                 {edit_invalid && (
                   <span
-                    className="px-2.5 pt-0.5 text-xs text-red-500"
+                    className="px-2.5 pt-0.5 text-xs text-red-600 dark:text-red-400"
                     id={edit_error_id}
                     role="alert"
                   >
@@ -1295,7 +1308,14 @@ export function RecipientField({
               data-compose-action="show_cc"
               title={t("common.carbon_copy")}
               type="button"
-              onClick={on_show_cc}
+              onClick={(event) => {
+                const compose_root = event.currentTarget.closest(
+                  "[data-compose-root]",
+                );
+
+                on_show_cc?.();
+                focus_revealed_row(compose_root, "cc");
+              }}
             >
               {t("mail.cc")}
             </button>
@@ -1306,7 +1326,14 @@ export function RecipientField({
               data-compose-action="show_bcc"
               title={t("common.blind_carbon_copy")}
               type="button"
-              onClick={on_show_bcc}
+              onClick={(event) => {
+                const compose_root = event.currentTarget.closest(
+                  "[data-compose-root]",
+                );
+
+                on_show_bcc?.();
+                focus_revealed_row(compose_root, "bcc");
+              }}
             >
               {t("mail.bcc")}
             </button>
@@ -1463,6 +1490,7 @@ export function ComposeFormFields({
         </button>
         <input
           ref={subject_ref}
+          aria-label={t("mail.subject")}
           data-compose-tab="subject"
           className="flex-1 w-full bg-transparent border-none outline-none py-1.5 text-sm text-txt-primary placeholder:text-txt-muted"
           maxLength={998}

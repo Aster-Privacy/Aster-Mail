@@ -24,7 +24,6 @@ import {
   ArrowRightIcon,
   PencilIcon,
   ServerIcon,
-  ExclamationTriangleIcon,
   KeyIcon,
 } from "@heroicons/react/24/solid";
 import {
@@ -57,6 +56,7 @@ import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatusAlert } from "@/components/ui/status_alert";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { show_toast } from "@/components/toast/simple_toast";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
@@ -263,19 +263,12 @@ export function SmtpTokensSection() {
         </Button>
       }
     >
-      <div className="rounded-xl bg-amber-500 p-3.5">
-        <div className="flex items-start gap-2.5">
-          <ExclamationTriangleIcon className="w-5 h-5 flex-shrink-0 text-black mt-0.5" />
-          <div>
-            <p className="text-sm font-semibold text-black">
-              {t("settings.smtp_token_not_e2e_title")}
-            </p>
-            <p className="text-xs text-black/80 leading-relaxed mt-1">
-              {t("settings.smtp_token_not_e2e_body")}
-            </p>
-          </div>
-        </div>
-      </div>
+      <StatusAlert
+        title={t("settings.smtp_token_not_e2e_title")}
+        tone="warning"
+      >
+        <p className="mt-0.5">{t("settings.smtp_token_not_e2e_body")}</p>
+      </StatusAlert>
 
       {tokens_loading ? (
         <Island className="space-y-3" padding="md">
@@ -314,7 +307,7 @@ export function SmtpTokensSection() {
                   <span className="block mt-0.5">
                     {t("settings.trusted_devices_created")}{" "}
                     {format_date_short(token.created_at) ?? ""}
-                    {" · "}
+                    {". "}
                     {t("settings.smtp_token_last_used")}{" "}
                     {token.last_used_at
                       ? (format_date_short(token.last_used_at) ??

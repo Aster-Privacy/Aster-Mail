@@ -92,11 +92,11 @@ describe("settings anchor", () => {
 
     expect(container.scrollTo).toHaveBeenNthCalledWith(1, {
       top: 376,
-      behavior: "smooth",
+      behavior: "instant",
     });
     expect(container.scrollTo).toHaveBeenLastCalledWith({
       top: 1076,
-      behavior: "smooth",
+      behavior: "instant",
     });
   });
 
@@ -109,9 +109,12 @@ describe("settings anchor", () => {
     Object.defineProperty(container, "scrollHeight", { value: 5000 });
     Object.defineProperty(container, "clientHeight", { value: 600 });
     container.getBoundingClientRect = () => ({ top: 0 }) as DOMRect;
-    container.scrollTo = vi.fn() as unknown as typeof container.scrollTo;
+    container.scrollTo = vi.fn(({ top }: ScrollToOptions) => {
+      container.scrollTop = top ?? 0;
+    }) as unknown as typeof container.scrollTo;
     el.id = "sec-vanguard";
-    el.getBoundingClientRect = () => ({ top: el_top }) as DOMRect;
+    el.getBoundingClientRect = () =>
+      ({ top: el_top - container.scrollTop }) as DOMRect;
     container.appendChild(el);
     document.body.appendChild(container);
 
@@ -122,6 +125,21 @@ describe("settings anchor", () => {
     await new Promise((resolve) => setTimeout(resolve, 60));
 
     expect(container.scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it("never pulls the page back when the user scrolls before the setting loads", async () => {
+    scroll_to_settings_anchor("sec-late", true);
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    window.dispatchEvent(new Event("pointerdown"));
+
+    const el = document.createElement("div");
+
+    el.id = "sec-late";
+    el.scrollIntoView = vi.fn();
+    document.body.appendChild(el);
+    await new Promise((resolve) => setTimeout(resolve, 120));
+
+    expect(el.scrollIntoView).not.toHaveBeenCalled();
   });
 
   it("gives up quietly when the element never appears", async () => {

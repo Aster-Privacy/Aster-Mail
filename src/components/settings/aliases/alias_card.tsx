@@ -114,6 +114,7 @@ export function AliasAvatar({
           style={{ width: size, height: size }}
         >
           <img
+            draggable={false}
             alt=""
             className="w-full h-full object-cover"
             src={profile_picture}
@@ -500,7 +501,7 @@ export function AliasItem({
               {last_received_label}
             </p>
             {in_grace_period && (
-              <p className="text-xs mt-0.5 text-[var(--color-warning)]">
+              <p className="text-xs mt-0.5 text-amber-700 dark:text-[var(--color-warning)]">
                 {t("settings.alias_grace_upgrade_hint" as TranslationKey)}
               </p>
             )}

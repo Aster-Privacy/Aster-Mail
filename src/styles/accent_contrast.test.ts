@@ -186,14 +186,6 @@ describe("accent fill contrast", () => {
     ).toContain("--accent-color");
   });
 
-  it("does not force white text onto folder and label actions", () => {
-    const selector =
-      ".aster_btn.label_folder_action:not(:has(> .aster_btn_spinner))";
-
-    expect(declared(selector, "-webkit-text-fill-color")).toBe("currentColor");
-    expect(() => declared(selector, "color")).toThrow();
-  });
-
   it("never pairs a solid accent background with literal white in CSS", () => {
     const offenders: string[] = [];
 

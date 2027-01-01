@@ -383,7 +383,7 @@ export function StepUpModal({
           {error && (
             <p
               aria-live="polite"
-              className="text-sm text-center text-red-500"
+              className="text-sm text-center text-red-600 dark:text-red-400"
               data-testid="step_up_error"
               role="alert"
             >

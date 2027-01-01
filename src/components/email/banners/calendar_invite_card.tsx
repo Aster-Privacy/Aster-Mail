@@ -1034,7 +1034,7 @@ export function CalendarInviteCard({
             is_canceled && "opacity-60",
           )}
         >
-          <span className="text-[10px] font-semibold uppercase leading-3 tracking-[0.04em] text-[var(--accent-color)]">
+          <span className="text-[11px] font-semibold uppercase leading-3 tracking-[0.04em] text-[var(--accent-text)]">
             {badge?.month}
           </span>
           <span className="text-[18px] font-semibold leading-6 tabular-nums text-txt-primary">
@@ -1072,7 +1072,7 @@ export function CalendarInviteCard({
 
           {show_unverified && (
             <div
-              className="mt-2 flex items-start gap-1.5 text-[12px] leading-4 text-[var(--color-warning)]"
+              className="mt-2 flex items-start gap-1.5 text-[12px] leading-4 text-amber-700 dark:text-[var(--color-warning)]"
               data-testid="calendar-invite-unverified"
               role="note"
             >
@@ -1090,7 +1090,7 @@ export function CalendarInviteCard({
 
           {show_organizer_mismatch && (
             <div
-              className="mt-2 flex items-start gap-1.5 text-[12px] leading-4 text-[var(--color-warning)]"
+              className="mt-2 flex items-start gap-1.5 text-[12px] leading-4 text-amber-700 dark:text-[var(--color-warning)]"
               data-testid="calendar-invite-organizer-mismatch"
               role="note"
             >
@@ -1117,7 +1117,7 @@ export function CalendarInviteCard({
                   />
                   <ExternalLinkButton
                     className={cn(
-                      "flex-shrink-0 rounded-sm font-medium text-[var(--accent-color)] hover:underline",
+                      "flex-shrink-0 rounded-sm font-medium text-[var(--accent-text)] hover:underline",
                       FOCUS_RING,
                     )}
                     data-testid="calendar-invite-join"
@@ -1214,7 +1214,7 @@ export function CalendarInviteCard({
             {calendar_ok && !event && own_response === null && (
               <button
                 className={cn(
-                  "h-8 self-start rounded-[var(--aster-radius-control)] px-2 text-[13px] font-medium text-[var(--accent-color)] transition-colors duration-150 ease-out hover:underline disabled:opacity-60 sm:ml-auto sm:self-auto",
+                  "h-8 self-start rounded-[var(--aster-radius-control)] px-2 text-[13px] font-medium text-[var(--accent-text)] transition-colors duration-150 ease-out hover:underline disabled:opacity-60 sm:ml-auto sm:self-auto",
                   FOCUS_RING,
                 )}
                 disabled={is_busy}
@@ -1242,7 +1242,7 @@ export function CalendarInviteCard({
               role="group"
             >
               <div
-                className="flex items-start gap-1.5 text-[12px] leading-4 text-[var(--color-warning)]"
+                className="flex items-start gap-1.5 text-[12px] leading-4 text-amber-700 dark:text-[var(--color-warning)]"
                 role="alert"
               >
                 <ExclamationTriangleIcon
@@ -1334,7 +1334,7 @@ export function CalendarInviteCard({
                 type="button"
                 onClick={() => void handle_cancel_sync()}
               >
-                {t("calendar.invite_card_canceled_chip")}
+                {t("calendar.invite_card_mark_canceled")}
               </button>
             )}
             {event && (

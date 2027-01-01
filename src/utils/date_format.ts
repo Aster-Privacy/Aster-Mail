@@ -229,6 +229,18 @@ export function format_weekday_date(date: Date): string {
   }).format(date);
 }
 
+function leading_period_gap(parts: Intl.DateTimeFormatPart[]): string | null {
+  const period_at = parts.findIndex((p) => p.type === "dayPeriod");
+  const hour_at = parts.findIndex((p) => p.type === "hour");
+
+  if (period_at === -1 || hour_at < period_at) return null;
+
+  return parts
+    .slice(period_at + 1, hour_at)
+    .map((p) => p.value)
+    .join("");
+}
+
 export function format_hour_choice(
   hour: number,
   am: string,
@@ -238,7 +250,16 @@ export function format_hour_choice(
     return `${hour.toString().padStart(2, "0")}`;
   }
 
-  return `${hour % 12 || 12} ${hour >= 12 ? pm : am}`;
+  const period = hour >= 12 ? pm : am;
+  const hour_12 = hour % 12 || 12;
+  const gap = leading_period_gap(
+    date_formatter(active_locale(), {
+      hour: "numeric",
+      hour12: true,
+    }).formatToParts(new Date(0)),
+  );
+
+  return gap === null ? `${hour_12} ${period}` : `${period}${gap}${hour_12}`;
 }
 
 export function local_date_key(date: Date): string {
@@ -577,8 +598,11 @@ export function format_time(
     parts.find((p) => p.type === "dayPeriod")?.value ??
     (hours >= 12 ? "PM" : "AM");
   const hours_12 = hours % 12 || 12;
+  const gap = leading_period_gap(parts);
 
-  return `${hours_12}:${minutes} ${period}`;
+  return gap === null
+    ? `${hours_12}:${minutes} ${period}`
+    : `${period}${gap}${hours_12}:${minutes}`;
 }
 
 export function format_date_short(

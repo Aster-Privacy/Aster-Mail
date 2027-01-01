@@ -54,8 +54,20 @@ vi.mock("@/lib/i18n/context", () => ({
 
 vi.mock("@/components/ui/modal", () => ({
   Modal: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  ModalFooter: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  ModalHeader: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
   ModalBody: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
+  ),
+  ModalTitle: ({ children }: { children: React.ReactNode }) => (
+    <h2>{children}</h2>
+  ),
+  ModalDescription: ({ children }: { children: React.ReactNode }) => (
+    <p>{children}</p>
   ),
 }));
 

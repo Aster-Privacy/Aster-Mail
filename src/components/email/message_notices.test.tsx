@@ -137,11 +137,9 @@ function header(value?: string) {
           raw_headers: value ? [{ name: "X-Aster-Spam", value }] : [],
         } as never
       }
-      is_fullscreen={false}
       is_hint_visible={() => true}
       label_tokens={[]}
       mail_item={{ id: "1", is_spam: true } as never}
-      on_close={() => {}}
       t={((key: string) => (key === "mail.spam_label" ? "Spam" : key)) as never}
       thread_messages={[]}
       timestamp_date={{ current: null }}

@@ -104,6 +104,7 @@ export function ForwardModal({
           <motion.div
             key="forward-modal"
             animate={{ opacity: 1, y: 0 }}
+            data-toast-clear="card"
             className={`fixed z-50 flex flex-col shadow-[var(--aster-floating-shadow)] bg-[var(--aster-dialog-bg,var(--modal-bg))] ${
               compose_shell_mode(modal.is_minimized, modal.is_expanded) ===
               "minimized"
@@ -208,6 +209,7 @@ export function ForwardModal({
               handle_scheduled_send={modal.handle_scheduled_send}
               handle_template_select={modal.handle_template_select}
               is_forward_visible={modal.is_forward_visible}
+              is_loading_attachments={modal.is_loading_attachments}
               is_minimized={modal.is_minimized}
               is_plain_text_mode={modal.is_plain_text_mode}
               is_scheduling={modal.is_scheduling}

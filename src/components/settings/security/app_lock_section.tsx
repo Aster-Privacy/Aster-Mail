@@ -357,7 +357,9 @@ function VerifyPinModal({
             {(error_msg || verifying) && (
               <div className="flex items-center justify-center -mb-1">
                 {error_msg && (
-                  <p className="text-xs text-red-500">{error_msg}</p>
+                  <p className="text-xs text-red-600 dark:text-red-400">
+                    {error_msg}
+                  </p>
                 )}
                 {verifying && !error_msg && (
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -418,7 +420,9 @@ function VerifyPinModal({
               </div>
             </motion.div>
             {error_msg && (
-              <p className="text-sm text-red-500 -mt-1">{error_msg}</p>
+              <p className="text-sm text-red-600 dark:text-red-400 -mt-1">
+                {error_msg}
+              </p>
             )}
             <Button
               disabled={verifying || locked_out || input.length < 1}
@@ -876,7 +880,9 @@ function SetupPinModal({
             {(error_msg || saving) && (
               <div className="flex items-center justify-center -mb-1">
                 {error_msg && (
-                  <p className="text-xs text-red-500">{error_msg}</p>
+                  <p className="text-xs text-red-600 dark:text-red-400">
+                    {error_msg}
+                  </p>
                 )}
                 {saving && (
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -935,7 +941,9 @@ function SetupPinModal({
               </button>
             </motion.div>
             {error_msg && (
-              <p className="text-sm text-red-500 -mt-1">{error_msg}</p>
+              <p className="text-sm text-red-600 dark:text-red-400 -mt-1">
+                {error_msg}
+              </p>
             )}
             {saving && (
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />

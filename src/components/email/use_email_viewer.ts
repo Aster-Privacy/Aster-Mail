@@ -1938,9 +1938,14 @@ export function use_email_viewer({
     [],
   );
 
+  const requested_email_id_ref = useRef(email_id);
+
+  requested_email_id_ref.current = email_id;
+
   const handle_draft_saved = useCallback(
     (draft: SavedReplyDraft) => {
       if (!mail_item?.id) return;
+      if (mail_item.id !== requested_email_id_ref.current) return;
 
       set_thread_draft(saved_reply_draft(draft, mail_item.thread_token));
     },

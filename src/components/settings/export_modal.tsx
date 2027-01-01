@@ -30,9 +30,11 @@ import {
   UserGroupIcon,
   Cog6ToothIcon,
 } from "@heroicons/react/24/solid";
+import { StatusAlert } from "@/components/ui/status_alert";
 import { Button, Checkbox } from "@aster/ui";
 
 import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
+import { MovingProgressBar } from "@/components/ui/moving_progress_bar";
 import {
   Modal,
   ModalHeader,
@@ -455,7 +457,7 @@ export function ExportModal({ is_open, on_close }: ExportModalProps) {
           onKeyDown={(e) => e.key === "Enter" && handle_reauth_submit()}
         />
         {reauth_error && (
-          <p className="text-sm text-red-500">
+          <p className="text-sm text-red-600 dark:text-red-400">
             {t("settings.export_reauth_failed")}
           </p>
         )}
@@ -563,7 +565,7 @@ export function ExportModal({ is_open, on_close }: ExportModalProps) {
 
         {verify_requirements_error && (
           <div className="space-y-2 text-center">
-            <p className="text-sm text-red-500">
+            <p className="text-sm text-red-600 dark:text-red-400">
               {t("common.something_went_wrong_try_again")}
             </p>
             <Button
@@ -577,7 +579,9 @@ export function ExportModal({ is_open, on_close }: ExportModalProps) {
         )}
 
         {verify_error && (
-          <p className="text-sm text-center text-red-500">{verify_error}</p>
+          <p className="text-sm text-center text-red-600 dark:text-red-400">
+            {verify_error}
+          </p>
         )}
       </div>
     );
@@ -605,14 +609,9 @@ export function ExportModal({ is_open, on_close }: ExportModalProps) {
     title = t("settings.export_warning_title");
     body = (
       <div className="space-y-4">
-        <div className="rounded-xl bg-amber-500 p-3.5">
-          <div className="flex items-start gap-2.5">
-            <ExclamationTriangleIcon className="w-5 h-5 flex-shrink-0 text-amber-950 mt-[3px]" />
-            <p className="text-sm font-semibold text-amber-950 leading-relaxed">
-              {t("settings.export_warning_body")}
-            </p>
-          </div>
-        </div>
+        <StatusAlert tone="warning">
+          {t("settings.export_warning_body")}
+        </StatusAlert>
         <div className="flex items-center gap-2.5">
           <Checkbox
             checked={warning_ack}
@@ -842,18 +841,7 @@ export function ExportModal({ is_open, on_close }: ExportModalProps) {
                   })}
           </span>
         </div>
-        {include_mail && total_known && (
-          <div className="h-1.5 w-full rounded-full bg-surf-tertiary overflow-hidden">
-            <div
-              className="h-full rounded-full"
-              style={{
-                width: percent + "%",
-                background: "var(--color-brand)",
-                transition: "width 0.4s ease-out",
-              }}
-            />
-          </div>
-        )}
+        {include_mail && total_known && <MovingProgressBar percent={percent} />}
         <p className="text-xs text-txt-muted">
           {t("settings.export_progress_bytes_written", {
             bytes: format_bytes(progress?.bytes_written ?? 0),
@@ -920,21 +908,21 @@ export function ExportModal({ is_open, on_close }: ExportModalProps) {
             </p>
           )}
           {summary && summary.errors.length > 0 && (
-            <p className="text-xs text-red-500 mt-2">
+            <p className="text-xs text-red-600 dark:text-red-400 mt-2">
               {t("settings.export_complete_errors", {
                 count: summary.errors.length,
               })}
             </p>
           )}
           {undecryptable_count > 0 && (
-            <p className="text-xs text-red-500">
+            <p className="text-xs text-red-600 dark:text-red-400">
               {t("settings.export_complete_skipped_undecryptable", {
                 count: undecryptable_count,
               })}
             </p>
           )}
           {skipped_attachment_count > 0 && (
-            <p className="text-xs text-red-500">
+            <p className="text-xs text-red-600 dark:text-red-400">
               {t("settings.export_complete_skipped_attachments", {
                 count: skipped_attachment_count,
               })}

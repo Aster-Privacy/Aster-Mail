@@ -41,6 +41,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { ModalFooter } from "@/components/ui/modal";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
 import { is_composing } from "@/utils/ime";
@@ -307,15 +308,19 @@ export function ForwardingRuleBuilder({
         </label>
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-1">
-        <Button variant="ghost" onClick={on_cancel}>
+      <ModalFooter className="px-0 pb-0">
+        <Button variant="outline" onClick={on_cancel}>
           {t("common.cancel")}
         </Button>
-        <Button disabled={is_saving || !can_save} onClick={handle_save}>
+        <Button
+          disabled={is_saving || !can_save}
+          variant="depth"
+          onClick={handle_save}
+        >
           {t("settings.save_rule")}
           {is_saving && <ButtonSpinner />}
         </Button>
-      </div>
+      </ModalFooter>
     </div>
   );
 }

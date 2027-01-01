@@ -55,7 +55,6 @@ import { ExpandableName } from "@/components/common/contacts/contact_detail_pane
 import { ExternalLinkButton } from "@/components/common/external_link_button";
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
 import { SafetyNumberSection } from "@/components/common/safety_number/safety_number_section";
-import { show_toast } from "@/components/toast/simple_toast";
 import { cn } from "@/lib/utils";
 import { format_contact_date } from "@/utils/date_utils";
 import {
@@ -257,6 +256,8 @@ export function ContactView({
     });
   }
 
+  const copy_text = (text: string, field: string) => void on_copy(text, field);
+
   return (
     <div className="w-full">
       <div className="mb-6 flex items-center gap-6">
@@ -269,7 +270,12 @@ export function ContactView({
         />
         <div className="min-w-0 flex-1">
           <h2 className="text-[28px] font-normal leading-9 text-txt-primary">
-            <ExpandableName key={contact.id} name={display_name} />
+            <ExpandableName
+              key={contact.id}
+              copy_label={t("common.copy_value")}
+              name={display_name}
+              on_copy={() => copy_text(display_name, "display_name")}
+            />
           </h2>
           {draft.nickname.trim() && (
             <p className="mt-1 truncate text-[13px] text-txt-secondary">
@@ -278,7 +284,7 @@ export function ContactView({
           )}
           {subtitle_parts.length > 0 && (
             <p className="mt-1 truncate text-[13.5px] text-txt-secondary">
-              {subtitle_parts.join(" • ")}
+              {subtitle_parts.join(", ")}
             </p>
           )}
           {draft.pronouns.trim() && (
@@ -357,17 +363,7 @@ export function ContactView({
                           aria-label={t("common.copy_value")}
                           className="contact_view_copy"
                           type="button"
-                          onClick={() =>
-                            void Promise.resolve(
-                              on_copy(line.text, line.key),
-                            ).then((result) => {
-                              if (result === false) return;
-                              show_toast(
-                                t("common.copied_to_clipboard"),
-                                "success",
-                              );
-                            })
-                          }
+                          onClick={() => copy_text(line.text, line.key)}
                         >
                           <DocumentDuplicateIcon className="h-4 w-4" />
                         </button>

@@ -20,7 +20,10 @@
 //
 import type { SettingsSection } from "@/pages/mobile/settings/shared";
 
+import { SETTINGS_LIST_PAGES } from "@/pages/mobile/settings/settings_layout";
+
 const MOBILE_SETTINGS_SECTIONS: SettingsSection[] = [
+  ...SETTINGS_LIST_PAGES,
   "account",
   "appearance",
   "accessibility",
@@ -30,6 +33,8 @@ const MOBILE_SETTINGS_SECTIONS: SettingsSection[] = [
   "aliases",
   "domains",
   "alias_directories",
+  "alias_sending",
+  "alias_preferences",
   "ghost_aliases",
   "family",
   "billing",
@@ -37,13 +42,27 @@ const MOBILE_SETTINGS_SECTIONS: SettingsSection[] = [
   "referral",
   "notifications",
   "behavior",
+  "compose",
   "connection",
   "bridge",
   "signatures",
   "templates",
   "import",
+  "export",
   "external_accounts",
-  "sender_filters",
+  "conversations",
+  "categories",
+  "translation",
+  "swipe_actions",
+  "layout",
+  "protected_folders",
+  "spam",
+  "blocked",
+  "allowlist",
+  "screener",
+  "auto_forward",
+  "vacation_reply",
+  "advanced",
   "mail_rules",
   "feedback",
   "about",
@@ -51,11 +70,8 @@ const MOBILE_SETTINGS_SECTIONS: SettingsSection[] = [
 ];
 
 const SECTION_ALIASES: Record<string, SettingsSection> = {
-  domains: "aliases",
   signature: "signatures",
   smtp_tokens: "bridge",
-  categories: "behavior",
-  compose: "behavior",
   updates: "about",
   plans: "billing",
   subscription: "billing",
@@ -63,38 +79,9 @@ const SECTION_ALIASES: Record<string, SettingsSection> = {
   credits: "billing",
   filters: "mail_rules",
   rules: "mail_rules",
-  blocked: "sender_filters",
-  allowlist: "sender_filters",
-  screener: "sender_filters",
-  auto_forward: "sender_filters",
-  vacation_reply: "sender_filters",
-  export: "import",
-  help: "feedback",
+  sender_filters: "blocked",
+  reading_inbox: "behavior",
 };
-
-export type SenderFiltersTab =
-  | "blocked"
-  | "allowlist"
-  | "screener"
-  | "auto_forward"
-  | "vacation_reply"
-  | "export";
-
-const SECTION_TABS: Record<string, SenderFiltersTab> = {
-  blocked: "blocked",
-  allowlist: "allowlist",
-  screener: "screener",
-  auto_forward: "auto_forward",
-  vacation_reply: "vacation_reply",
-};
-
-export function resolve_mobile_section_tab(
-  candidate: string | null | undefined,
-): SenderFiltersTab | null {
-  if (!candidate) return null;
-
-  return SECTION_TABS[candidate.trim()] ?? null;
-}
 
 export function resolve_mobile_section(
   candidate: string | null | undefined,

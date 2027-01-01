@@ -77,6 +77,7 @@ vi.mock("@/services/api/primary_address", () => ({
   load_primary_address_eligibility: vi.fn(async () => ({ data: null })),
   primary_address_eligibility_failed: () => false,
   can_open_address_change: () => false,
+  has_free_address_move: () => false,
   PRIMARY_ADDRESS_FEATURE_KEY: "primary_address",
 }));
 
@@ -88,11 +89,14 @@ vi.mock("@/components/settings/change_primary_address_modal", () => ({
 }));
 
 vi.mock("@/services/api/recovery_email", async (import_original) => ({
-  ...(await import_original<
-    typeof import("@/services/api/recovery_email")
-  >()),
+  ...(await import_original<typeof import("@/services/api/recovery_email")>()),
   get_recovery_email: vi.fn(async () => ({
-    data: { email: null, verified: false, exists: false, step_up_required: false },
+    data: {
+      email: null,
+      verified: false,
+      exists: false,
+      step_up_required: false,
+    },
   })),
   save_recovery_email: (...args: unknown[]) => save_mock(...args),
   resend_recovery_verification: vi.fn(),
@@ -117,7 +121,7 @@ vi.mock("@/services/guard/sign_action", () => ({
 }));
 
 vi.mock("@/hooks/use_plan_limits", () => ({
-  use_plan_limits: () => ({ limits: null }),
+  use_plan_limits: () => ({ limits: null, is_feature_locked: () => true }),
 }));
 
 vi.mock("@/components/toast/simple_toast", () => ({
@@ -178,6 +182,8 @@ vi.mock("@aster/ui", async (import_original) => ({
 }));
 
 import { AccountSection } from "./account_section";
+
+import { get_recovery_email } from "@/services/api/recovery_email";
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -252,10 +258,12 @@ describe("AccountSection recovery email confirmation", () => {
     root = createRoot(container);
     save_mock.mockReset();
     derive_mock.mockReset();
-    derive_mock.mockImplementation(async (_password: string, code?: string) => ({
-      password_hash: "derived-hash",
-      totp_code: code,
-    }));
+    derive_mock.mockImplementation(
+      async (_password: string, code?: string) => ({
+        password_hash: "derived-hash",
+        totp_code: code,
+      }),
+    );
   });
 
   afterEach(() => {
@@ -352,5 +360,23 @@ describe("AccountSection recovery email confirmation", () => {
       ),
     );
     expect(password_input()).toBeNull();
+  });
+
+  it("offers a retry instead of Add when the recovery email fails to load", async () => {
+    vi.mocked(get_recovery_email).mockResolvedValueOnce({
+      data: {
+        email: null,
+        verified: false,
+        exists: false,
+        step_up_required: false,
+      },
+      load_failed: true,
+    });
+    await act(async () => {
+      root.render(<AccountSection />);
+    });
+    await wait_until(() => find_buttons("common.retry").length > 0);
+
+    expect(find_buttons("common.add")).toHaveLength(0);
   });
 });

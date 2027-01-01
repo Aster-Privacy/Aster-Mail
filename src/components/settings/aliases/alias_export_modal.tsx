@@ -699,7 +699,7 @@ export function AliasExportModal({
       <ModalFooter>
         {step === "select" ? (
           <>
-            <Button variant="ghost" onClick={on_close}>
+            <Button variant="outline" onClick={on_close}>
               {t("common.cancel")}
             </Button>
             <Button
@@ -714,7 +714,7 @@ export function AliasExportModal({
           <>
             <Button
               disabled={busy}
-              variant="ghost"
+              variant="outline"
               onClick={() => set_step("select")}
             >
               {t("common.back")}

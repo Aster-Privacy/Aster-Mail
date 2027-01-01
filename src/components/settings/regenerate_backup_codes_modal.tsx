@@ -217,7 +217,9 @@ export function RegenerateBackupCodesModal({
                 />
               </div>
               {error && (
-                <p className="text-sm text-center text-red-500">{error}</p>
+                <p className="text-sm text-center text-red-600 dark:text-red-400">
+                  {error}
+                </p>
               )}
             </div>
           </ModalBody>

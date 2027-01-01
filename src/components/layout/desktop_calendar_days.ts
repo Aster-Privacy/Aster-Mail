@@ -154,7 +154,10 @@ export function bucket_events_by_day(
   return buckets;
 }
 
-function is_declined_by(event: DecryptedCalendarEvent, self_email: string) {
+export function is_declined_by(
+  event: DecryptedCalendarEvent,
+  self_email: string,
+): boolean {
   if (self_email.length === 0) return false;
 
   return event.attendees.some(
@@ -243,6 +246,37 @@ export function pick_next_event(
   return timed ?? all_day;
 }
 
+export function is_settled_event(event: DecryptedCalendarEvent): boolean {
+  return (
+    event.status === "cancelled" ||
+    (event.event_kind === "task" && event.is_completed)
+  );
+}
+
+export function is_over_event(
+  event: DecryptedCalendarEvent,
+  now_ms: number,
+): boolean {
+  return (
+    event.event_kind !== "task" && new Date(event.ends_at).getTime() < now_ms
+  );
+}
+
+export function event_last_day(event: DecryptedCalendarEvent): Date {
+  const starts_at = new Date(event.starts_at);
+  const ends_at = new Date(event.ends_at);
+
+  if (!(ends_at.getTime() > starts_at.getTime())) return starts_at;
+
+  return start_of_day(new Date(ends_at.getTime() - 1));
+}
+
+const EVENT_KIND_COLORS: Record<string, string> = {
+  out_of_office: "#9aa0a6",
+  focus_time: "#14b8a6",
+  working_location: "#22c55e",
+};
+
 export function safe_color(value: string | null | undefined): string | null {
   return typeof value === "string" && SAFE_COLOR.test(value) ? value : null;
 }
@@ -253,6 +287,7 @@ export function resolve_event_color(
 ): string {
   return (
     safe_color(event.color) ??
+    EVENT_KIND_COLORS[event.event_kind] ??
     safe_color(calendars_by_id.get(event.calendar_id)?.color) ??
     "var(--accent-color)"
   );

@@ -168,6 +168,7 @@ export function PlanPrompt({
       {is_open && (
         <motion.div
           animate={{ opacity: 1, y: 0 }}
+          data-toast-clear="card"
           className="fixed bottom-5 end-5 z-30 w-[320px] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-[var(--aster-radius-floating)] p-4"
           exit={{ opacity: 0, y: 8 }}
           initial={{ opacity: 0, y: 8 }}
@@ -183,7 +184,7 @@ export function PlanPrompt({
             </div>
             <button
               aria-label={t("common.plan_prompt_dismiss")}
-              className="-me-1 -mt-1 rounded-md p-1 text-txt-muted transition-colors hover:bg-[var(--aster-hover)]"
+              className="aster_popup_close -me-1 -mt-1"
               type="button"
               onClick={close}
             >

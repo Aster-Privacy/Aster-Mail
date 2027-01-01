@@ -48,6 +48,15 @@ vi.mock("@/contexts/preferences_context", () => ({
   }),
 }));
 
+vi.mock("@/components/settings/sending_sections", () => ({
+  SentMailSection: () => null,
+  UndoSendSection: () => null,
+}));
+
+vi.mock("@/components/settings/settings_save_indicator", () => ({
+  SettingsSaveIndicatorInline: () => null,
+}));
+
 vi.mock("@/components/settings/default_sender_setting", () => ({
   DefaultSenderSetting: () => null,
 }));

@@ -22,6 +22,7 @@ import { useState, useCallback } from "react";
 
 import { emit_snoozed_changed } from "./mail_events";
 
+import { readable_error } from "@/lib/readable_error";
 import { user_facing_error } from "@/utils/user_facing_error";
 import {
   snooze_email,
@@ -80,10 +81,7 @@ export function use_snooze(): UseSnoozeReturn {
         );
         emit_snoozed_changed();
       } catch (err) {
-        const message =
-          err instanceof Error
-            ? err.message
-            : t("errors.failed_to_snooze_email");
+        const message = readable_error(err, t("errors.failed_to_snooze_email"));
 
         set_error(message);
         throw err;

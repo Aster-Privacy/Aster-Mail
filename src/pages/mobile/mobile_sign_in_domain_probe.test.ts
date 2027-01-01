@@ -212,6 +212,32 @@ describe("mobile sign-in with a username and no domain", () => {
     expect(page.set_error).toHaveBeenLastCalledWith("wrong credentials");
   });
 
+  it("marks both boxes when the details are refused", async () => {
+    const set_refused_field = vi.fn();
+
+    await build({ set_refused_field }).handlers.handle_login();
+
+    expect(set_refused_field.mock.calls).toEqual([[null], ["both"]]);
+  });
+
+  it("marks no box when the server cannot answer", async () => {
+    const set_refused_field = vi.fn();
+
+    state.answers["ada@astermail.org"] = { error: "offline", code: "NETWORK" };
+    await build({ set_refused_field }).handlers.handle_login();
+
+    expect(set_refused_field.mock.calls).toEqual([[null]]);
+  });
+
+  it("marks only the password box when it is empty", async () => {
+    const set_refused_field = vi.fn();
+
+    await build({ set_refused_field, password: "" }).handlers.handle_login();
+
+    expect(set_refused_field.mock.calls).toEqual([["password"]]);
+    expect(tried()).toEqual([]);
+  });
+
   it("starts with the address this device already has", async () => {
     state.answers["ada@aster.cx"] = signed_in("ada@aster.cx");
     const page = build({
@@ -275,6 +301,29 @@ describe("mobile sign-in with a username and no domain", () => {
 
     expect(tried()).toEqual(["ada@astermail.org"]);
     expect(page.set_error).toHaveBeenLastCalledWith(message);
+  });
+
+  it("offers a new link for the address that still needs its email link", async () => {
+    const set_pending_verification_hash = vi.fn();
+
+    state.answers["ada@aster.me"] = {
+      error: "pending",
+      code: "FORBIDDEN",
+      server_code: "PENDING_EMAIL_VERIFICATION",
+      status: 403,
+    };
+    const page = build({ set_pending_verification_hash });
+
+    await page.handlers.handle_login();
+
+    expect(tried()).toEqual(["ada@astermail.org", "ada@aster.me"]);
+    expect(page.set_error).toHaveBeenLastCalledWith(
+      "errors.pending_email_verification",
+    );
+    expect(set_pending_verification_hash.mock.calls).toEqual([
+      [null],
+      ["hash:ada@aster.me"],
+    ]);
   });
 
   it("stops when a later salt request fails", async () => {

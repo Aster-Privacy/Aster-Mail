@@ -77,7 +77,7 @@ export function AddActionChip({ options, on_pick }: AddActionChipProps) {
         {options.map((opt) => (
           <DropdownMenuItem
             key={opt.type}
-            className="justify-between text-[12.5px]"
+            className="justify-between text-sm"
             disabled={opt.disabled}
             onSelect={(e) => {
               if (opt.disabled) {
@@ -90,7 +90,7 @@ export function AddActionChip({ options, on_pick }: AddActionChipProps) {
           >
             <span>{t(opt.label_key)}</span>
             {opt.disabled_hint_key && (
-              <span className="text-[10.5px] text-txt-muted">
+              <span className="text-[11px] text-txt-muted">
                 {t(opt.disabled_hint_key)}
               </span>
             )}

@@ -18,11 +18,17 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useLayoutEffect, useState } from "react";
+import type { ReactNode } from "react";
+
+import { useContext, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AtSymbolIcon } from "@heroicons/react/24/outline";
 import { UpgradeBtn } from "@aster/ui";
 
+import {
+  AliasUsageTabContext,
+  AliasUsagePublishContext,
+} from "@/components/settings/aliases/alias_usage_context";
 import { HeadingRingButton } from "@/components/settings/heading_ring_button";
 import { use_i18n } from "@/lib/i18n/context";
 import { compute_alias_usage, type AliasUsageLevel } from "@/lib/alias_usage";
@@ -30,13 +36,17 @@ import { show_alias_cap_upsell } from "@/stores/alias_cap_upsell_store";
 
 export const ALIAS_USAGE_HEADING_ID = "settings-alias-usage";
 
-interface AliasUsageMeterProps {
+export interface AliasUsageMeterProps {
   used: number;
   limit: number;
   on_upgrade?: () => void;
   show_upgrade_action?: boolean;
   in_heading?: boolean;
   className?: string;
+  icon?: ReactNode;
+  label?: string;
+  tip?: string;
+  pending?: boolean;
 }
 
 const RING_COLOR: Record<AliasUsageLevel, string> = {
@@ -45,13 +55,58 @@ const RING_COLOR: Record<AliasUsageLevel, string> = {
   at_limit: "var(--destructive)",
 };
 
-export function AliasUsageMeter({
+export function AliasUsageMeter(props: AliasUsageMeterProps) {
+  const tab = useContext(AliasUsageTabContext);
+  const publish = useContext(AliasUsagePublishContext);
+
+  if (props.in_heading && tab && publish) {
+    return <PublishedUsage {...props} publish={publish} tab={tab} />;
+  }
+
+  return <UsageMeter {...props} />;
+}
+
+function PublishedUsage({
+  tab,
+  publish,
+  ...usage
+}: AliasUsageMeterProps & {
+  tab: string;
+  publish: (tab: string, usage: AliasUsageMeterProps | null) => void;
+}) {
+  const latest = useRef(usage);
+
+  latest.current = usage;
+
+  useLayoutEffect(() => {
+    publish(tab, latest.current);
+  }, [
+    publish,
+    tab,
+    usage.used,
+    usage.limit,
+    usage.label,
+    usage.tip,
+    usage.pending,
+    usage.show_upgrade_action,
+  ]);
+
+  useLayoutEffect(() => () => publish(tab, null), [publish, tab]);
+
+  return null;
+}
+
+function UsageMeter({
   used,
   limit,
   on_upgrade,
   show_upgrade_action = true,
   in_heading = false,
   className,
+  icon,
+  label,
+  tip,
+  pending = false,
 }: AliasUsageMeterProps) {
   const { t } = use_i18n();
   const usage = compute_alias_usage(used, limit);
@@ -67,10 +122,12 @@ export function AliasUsageMeter({
     on_upgrade ??
     (() => show_alias_cap_upsell({ used: usage.used, limit: usage.limit }));
 
-  const used_of = t("settings.alias_usage_used_of", {
-    used: usage.used,
-    max: usage.limit,
-  });
+  const used_of =
+    label ??
+    t("settings.alias_usage_used_of", {
+      used: usage.used,
+      max: usage.limit,
+    });
   const meter = usage.is_unlimited ? (
     <div
       className={[
@@ -96,10 +153,12 @@ export function AliasUsageMeter({
       <HeadingRingButton
         color={RING_COLOR[usage.level]}
         icon={
-          <AtSymbolIcon
-            className="size-3.5 text-txt-primary"
-            strokeWidth={2.2}
-          />
+          icon ?? (
+            <AtSymbolIcon
+              className="size-3.5 text-txt-primary"
+              strokeWidth={2.2}
+            />
+          )
         }
         label={used_of}
         action={
@@ -110,7 +169,10 @@ export function AliasUsageMeter({
           ) : undefined
         }
         percent={usage.percent}
-        tip={t("settings.alias_usage_remaining", { count: usage.remaining })}
+        pending={pending}
+        tip={
+          tip ?? t("settings.alias_usage_remaining", { count: usage.remaining })
+        }
         on_click={handle_upgrade}
       >
         {used_of}

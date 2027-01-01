@@ -37,18 +37,14 @@ import {
   exceeds_sealed_schedule_window,
   latest_schedule_instant,
 } from "@/lib/schedule_window";
+import { toolbar_button_class } from "@/components/compose/compose_toolbar/shared";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown_menu";
+import { TimeChoice } from "@/components/ui/time_choice";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   format_datetime_hint,
@@ -148,12 +144,20 @@ export function SchedulePicker({
         icon: <SunIcon className="w-4 h-4" />,
         get_date: get_tomorrow_afternoon,
       },
-      {
-        label: t("common.monday_morning"),
-        description: format_datetime_hint(get_next_monday_morning(), true),
-        icon: <CalendarIcon className="w-4 h-4" />,
-        get_date: get_next_monday_morning,
-      },
+      ...(get_next_monday_morning().getTime() !==
+      get_tomorrow_morning().getTime()
+        ? [
+            {
+              label: t("common.monday_morning"),
+              description: format_datetime_hint(
+                get_next_monday_morning(),
+                true,
+              ),
+              icon: <CalendarIcon className="w-4 h-4" />,
+              get_date: get_next_monday_morning,
+            },
+          ]
+        : []),
     ];
   }, [t, is_open]);
 
@@ -244,49 +248,59 @@ export function SchedulePicker({
     }
   };
 
-  if (scheduled_time && !force_picker) {
-    return (
-      <div className="flex items-center gap-1">
-        <div
-          className="flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium"
-          style={{
-            backgroundColor: "var(--cat-accent-solid)",
-            color: "var(--cat-accent-on-solid)",
-          }}
-        >
-          <ClockIcon className="w-3.5 h-3.5" />
-          <span>{format_datetime_hint(scheduled_time, false)}</span>
-          <button
-            aria-label={t("common.clear")}
-            className="ms-0.5 hover:bg-[color-mix(in_srgb,var(--color-info)_20%,transparent)] rounded p-0.5 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={disabled}
-            type="button"
-            onClick={handle_clear}
-          >
-            <XMarkIcon className="w-3 h-3" />
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <Popover open={is_open} onOpenChange={set_is_open}>
-      <Tooltip tip={t(tooltip_key)}>
-        <PopoverTrigger asChild>
-          {trigger ?? (
-            <button
-              aria-label={t(tooltip_key)}
-              data-compose-action="schedule"
-              className="press_scale w-9 h-9 p-0 inline-flex items-center justify-center flex-shrink-0 rounded-full transition-transform duration-150 hover:bg-[var(--aster-hover)] text-txt-tertiary hover:text-txt-primary disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={disabled}
-              type="button"
-            >
-              <ClockIcon className="size-[18px] shrink-0" />
-            </button>
-          )}
-        </PopoverTrigger>
-      </Tooltip>
+      {scheduled_time && !force_picker ? (
+        <div className="flex items-center gap-1">
+          <div
+            className="flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium"
+            style={{
+              backgroundColor: "var(--cat-accent-solid)",
+              color: "var(--cat-accent-on-solid)",
+            }}
+          >
+            <Tooltip tip={t(tooltip_key)}>
+              <PopoverTrigger asChild>
+                <button
+                  className="flex items-center gap-1.5 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  data-compose-action="schedule"
+                  disabled={disabled}
+                  type="button"
+                >
+                  <ClockIcon className="w-3.5 h-3.5" />
+                  <span>{format_datetime_hint(scheduled_time, false)}</span>
+                </button>
+              </PopoverTrigger>
+            </Tooltip>
+            <Tooltip tip={t("common.clear")}>
+              <button
+                aria-label={t("common.clear")}
+                className="-me-1 ms-0.5 rounded-full p-1 transition-colors hover:bg-[color-mix(in_srgb,currentColor_20%,transparent)]"
+                type="button"
+                onClick={handle_clear}
+              >
+                <XMarkIcon className="w-4 h-4" />
+              </button>
+            </Tooltip>
+          </div>
+        </div>
+      ) : (
+        <Tooltip tip={t(tooltip_key)}>
+          <PopoverTrigger asChild>
+            {trigger ?? (
+              <button
+                aria-label={t(tooltip_key)}
+                data-compose-action="schedule"
+                className={toolbar_button_class(is_open)}
+                disabled={disabled}
+                type="button"
+              >
+                <ClockIcon className="w-5 h-5" />
+              </button>
+            )}
+          </PopoverTrigger>
+        </Tooltip>
+      )}
       <PopoverContent align="end" className="w-auto p-1.5" side="top">
         {!show_custom ? (
           <div className="p-2 min-w-[280px]">
@@ -334,9 +348,9 @@ export function SchedulePicker({
           </div>
         ) : (
           <div className="p-3">
-            <div className="flex items-center justify-between mb-3">
+            <div className="mb-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
               <button
-                className="text-xs font-medium hover:underline text-txt-muted"
+                className="justify-self-start text-xs font-medium hover:underline text-txt-muted"
                 type="button"
                 onClick={() => set_show_custom(false)}
               >
@@ -345,7 +359,6 @@ export function SchedulePicker({
               <span className="text-xs font-medium text-txt-primary">
                 {t("mail.pick_date_time")}
               </span>
-              <div className="w-8" />
             </div>
             <Calendar
               initialFocus
@@ -358,47 +371,35 @@ export function SchedulePicker({
               onSelect={set_selected_date}
             />
             <div className="aster_floating_divider -mx-[18px]" />
-            <div className="flex items-center gap-2">
+            <div
+              aria-label={t("common.time_label")}
+              className="flex items-center justify-center gap-3"
+              role="group"
+            >
               <span className="text-xs font-medium text-txt-muted">
                 {t("common.time_label")}
               </span>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button className="h-8 w-16" size="md" variant="outline">
-                    {format_hour(selected_hour)}
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="max-h-60 overflow-y-auto">
-                  {hours.map((hour) => (
-                    <DropdownMenuItem
-                      key={hour}
-                      disabled={is_beyond_window(hour, 0)}
-                      onClick={() => handle_hour_select(hour)}
-                    >
-                      {format_hour(hour)}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <span className="text-txt-muted">:</span>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button className="h-8 w-14" size="md" variant="outline">
-                    {selected_minute.toString().padStart(2, "0")}
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="max-h-60 overflow-y-auto">
-                  {minutes.map((minute) => (
-                    <DropdownMenuItem
-                      key={minute}
-                      disabled={is_beyond_window(selected_hour, minute)}
-                      onClick={() => set_selected_minute(minute)}
-                    >
-                      {minute.toString().padStart(2, "0")}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <div className="flex items-center gap-2" dir="ltr">
+                <TimeChoice
+                  format={format_hour}
+                  is_option_disabled={(hour) => is_beyond_window(hour, 0)}
+                  on_change={handle_hour_select}
+                  options={hours}
+                  value={selected_hour}
+                />
+                <span aria-hidden="true" className="text-txt-muted">
+                  :
+                </span>
+                <TimeChoice
+                  format={(minute) => String(minute).padStart(2, "0")}
+                  is_option_disabled={(minute) =>
+                    is_beyond_window(selected_hour, minute)
+                  }
+                  on_change={set_selected_minute}
+                  options={minutes}
+                  value={selected_minute}
+                />
+              </div>
             </div>
             {is_custom_too_far_ahead && (
               <p
@@ -416,10 +417,10 @@ export function SchedulePicker({
                 {t("mail_rules.snooze_needs_future")}
               </p>
             )}
-            <div className="flex mt-4 gap-2">
+            <div className="mt-4 flex justify-end gap-2">
               <Button
                 size="md"
-                variant="ghost"
+                variant="outline"
                 onClick={() => {
                   set_show_custom(false);
                   set_is_open(false);
@@ -428,13 +429,12 @@ export function SchedulePicker({
                 {t("common.cancel")}
               </Button>
               <Button
-                className="flex-1"
                 disabled={!is_valid_custom_time}
                 size="md"
                 variant="depth"
                 onClick={handle_custom_confirm}
               >
-                {t("mail.schedule")}
+                {force_picker ? t("mail.schedule") : t("common.done")}
               </Button>
             </div>
           </div>

@@ -284,7 +284,7 @@ export function SenderProfileCard({
                 )}
               </DropdownMenuItem>
               <DropdownMenuItem
-                className={`gap-2 cursor-pointer ${is_blocked ? "" : "text-red-500 focus:text-red-500 focus:bg-red-500/10"}`}
+                className={`gap-2 cursor-pointer ${is_blocked ? "" : "text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400 focus:bg-red-500/10"}`}
                 data-testid="sender_card_block"
                 disabled={is_blocking}
                 onSelect={(e) => {

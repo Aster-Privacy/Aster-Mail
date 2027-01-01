@@ -29,7 +29,7 @@ const older_format = /ASTER-XXXX-XXXX-XXXX(?!-)/;
 const current_format = /ASTER-XXXX-XXXX-XXXX-XXXX/;
 
 describe("recovery code format guidance", () => {
-  it.each(locales)("names both code formats in %s", (locale) => {
+  it.each(locales)("shows only the current code format in %s", (locale) => {
     const source = readFileSync(join(directory, locale), "utf8");
 
     for (const key of [
@@ -41,7 +41,7 @@ describe("recovery code format guidance", () => {
       )?.[1];
 
       expect(value).toMatch(current_format);
-      expect(value).toMatch(older_format);
+      expect(value).not.toMatch(older_format);
     }
   });
 });

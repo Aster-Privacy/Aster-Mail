@@ -386,6 +386,9 @@ export function use_recovery_flow() {
   const [is_password_visible, set_is_password_visible] = useState(false);
   const [is_confirm_visible, set_is_confirm_visible] = useState(false);
   const [error, set_error] = useState("");
+  const [error_field, set_error_field] = useState<
+    "previous" | "new" | "confirm" | null
+  >(null);
   const [processing_status, set_processing_status] = useState("");
   const [new_recovery_codes, set_new_recovery_codes] = useState<string[]>([]);
   const [is_key_visible, set_is_key_visible] = useState(false);
@@ -660,14 +663,12 @@ export function use_recovery_flow() {
 
     const return_step = step_ref.current;
 
-    show_step("processing");
-    set_processing_status(t("auth.sending_reset_link"));
-
     const send_error = await request_reset_link(clean_username);
+
+    if (step_ref.current !== return_step) return;
 
     if (send_error) {
       set_error(send_error);
-      show_step(return_step);
 
       return;
     }
@@ -1106,6 +1107,7 @@ export function use_recovery_flow() {
         if (asks_previous && !previous_password) {
           if (needs_previous_password) {
             set_error(t("auth.recovery_previous_password_required"));
+            set_error_field("previous");
           }
 
           return "needs_previous";
@@ -1133,9 +1135,11 @@ export function use_recovery_flow() {
 
   const handle_password_submit = async () => {
     set_error("");
+    set_error_field(null);
 
     if (!/^[\x20-\x7E]*$/.test(password)) {
       set_error(t("auth.password_invalid_chars"));
+      set_error_field("new");
 
       return;
     }
@@ -1144,12 +1148,14 @@ export function use_recovery_flow() {
 
     if (!password_validation.valid) {
       set_error(t(PASSWORD_RULE_MESSAGE_KEYS[password_validation.errors[0]]));
+      set_error_field("new");
 
       return;
     }
 
     if (password !== confirm_password) {
       set_error(t("auth.passwords_do_not_match_register"));
+      set_error_field("confirm");
 
       return;
     }
@@ -1195,6 +1201,9 @@ export function use_recovery_flow() {
           : err instanceof RecoveryBackupStaleError
             ? t("auth.recovery_failed")
             : user_facing_error(err, t("auth.recovery_failed")),
+      );
+      set_error_field(
+        err instanceof RecoveryPreviousPasswordIncorrect ? "previous" : null,
       );
       show_step("password");
     }
@@ -1291,6 +1300,7 @@ export function use_recovery_flow() {
     is_confirm_visible,
     set_is_confirm_visible,
     error,
+    error_field,
     set_error,
     processing_status,
     new_recovery_codes,

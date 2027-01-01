@@ -19,7 +19,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useCallback } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@aster/ui";
 
 import { ButtonSpinner } from "@/components/ui/spinner";
@@ -29,10 +28,15 @@ import {
   check_alias_availability,
 } from "@/services/api/aliases";
 import { emit_aliases_changed } from "@/hooks/mail_events";
-import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
 import { is_composing } from "@/utils/ime";
-import { use_dialog_shell } from "@/lib/use_dialog_shell";
+import {
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 
 const ALIAS_DOMAIN = "astermail.org";
 
@@ -43,7 +47,6 @@ interface CreateAliasModalProps {
 
 export function CreateAliasModal({ is_open, on_close }: CreateAliasModalProps) {
   const { t } = use_i18n();
-  const reduce_motion = use_should_reduce_motion();
   const [local_part, set_local_part] = useState("");
   const [is_creating, set_is_creating] = useState(false);
   const [error, set_error] = useState("");
@@ -99,106 +102,75 @@ export function CreateAliasModal({ is_open, on_close }: CreateAliasModalProps) {
     on_close();
   };
 
-  const { dialog_ref, handle_backdrop_pointer_down } =
-    use_dialog_shell<HTMLDivElement>(
-      is_open,
-      handle_close,
-      "create_alias_modal",
-    );
-
   return (
-    <AnimatePresence>
-      {is_open && (
-        <motion.div
-          animate={{ opacity: 1 }}
-          className="fixed inset-0 z-[60] flex items-center justify-center"
-          exit={{ opacity: 0 }}
-          initial={reduce_motion ? false : { opacity: 0 }}
-          transition={{ duration: reduce_motion ? 0 : 0.15 }}
-        >
-          <div
-            className="absolute inset-0"
-            style={{ backgroundColor: "var(--modal-overlay)" }}
-            onPointerDown={handle_backdrop_pointer_down}
-          />
-          <motion.div
-            ref={dialog_ref}
-            animate={{ opacity: 1, scale: 1 }}
-            className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
-            exit={{ opacity: 0, scale: 0.96 }}
-            initial={reduce_motion ? false : { opacity: 0, scale: 0.96 }}
-            tabIndex={-1}
-            transition={{ duration: reduce_motion ? 0 : 0.15 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-6 pt-6 pb-4">
-              <h2 className="mb-5 text-[16px] font-semibold text-txt-primary">
-                {t("settings.create_alias")}
-              </h2>
-
-              <div className="space-y-4">
-                <div>
-                  <label
-                    className="block text-[13px] font-medium mb-2 text-txt-secondary"
-                    htmlFor="create-alias-local-part"
-                  >
-                    {t("settings.alias_address")}
-                  </label>
-                  <div className="flex items-center gap-0">
-                    <input
-                      autoFocus
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      className={`flex-1 h-10 px-3 rounded-s-lg bg-transparent border border-e-0 border-edge-secondary text-sm text-txt-primary placeholder:text-txt-muted outline-none ${error ? "border-red-500" : ""}`}
-                      disabled={is_creating}
-                      id="create-alias-local-part"
-                      placeholder={t("settings.alias_local_part_placeholder")}
-                      spellCheck={false}
-                      type="text"
-                      value={local_part}
-                      onChange={(e) => {
-                        set_local_part(e.target.value);
-                        set_error("");
-                      }}
-                      onKeyDown={(e) =>
-                        e.key === "Enter" && !is_composing(e) && handle_create()
-                      }
-                    />
-                    <span className="h-10 px-3 flex items-center rounded-e-lg text-[14px] bg-surf-secondary border border-s-0 border-edge-secondary text-txt-muted select-none">
-                      @{ALIAS_DOMAIN}
-                    </span>
-                  </div>
-                  {local_part.trim() && (
-                    <p className="mt-1.5 text-[13px] break-all text-txt-secondary">
-                      {local_part.trim().toLowerCase()}@{ALIAS_DOMAIN}
-                    </p>
-                  )}
-                </div>
-
-                {error && <p className="text-[13px] text-red-500">{error}</p>}
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-3 px-6 pb-6 pt-2">
-              <Button
+    <Modal is_open={is_open} on_close={handle_close} size="md">
+      <ModalHeader>
+        <ModalTitle>{t("settings.create_alias")}</ModalTitle>
+      </ModalHeader>
+      <ModalBody>
+        <div className="space-y-4">
+          <div>
+            <label
+              className="block text-[13px] font-medium mb-2 text-txt-secondary"
+              htmlFor="create-alias-local-part"
+            >
+              {t("settings.alias_address")}
+            </label>
+            <div
+              className={`aster_input flex w-full items-center !p-0 focus-within:!shadow-[inset_0_0_0_2px_var(--accent-color)] ${error ? "aster_input_error" : ""}`}
+            >
+              <input
+                autoFocus
+                aria-invalid={!!error}
+                autoCapitalize="none"
+                autoCorrect="off"
+                className="min-w-0 flex-1 self-stretch border-0 bg-transparent ps-3.5 text-txt-primary outline-none placeholder:text-txt-muted"
                 disabled={is_creating}
-                variant="outline"
-                onClick={handle_close}
-              >
-                {t("common.cancel")}
-              </Button>
-              <Button
-                disabled={!local_part.trim() || is_creating}
-                variant="depth"
-                onClick={handle_create}
-              >
-                {t("common.create")}
-                {is_creating && <ButtonSpinner />}
-              </Button>
+                id="create-alias-local-part"
+                placeholder={t("settings.alias_local_part_placeholder")}
+                spellCheck={false}
+                type="text"
+                value={local_part}
+                onChange={(e) => {
+                  set_local_part(e.target.value);
+                  set_error("");
+                }}
+                onKeyDown={(e) =>
+                  e.key === "Enter" && !is_composing(e) && handle_create()
+                }
+              />
+              <span className="flex-shrink-0 select-none pe-3.5 text-txt-muted">
+                @{ALIAS_DOMAIN}
+              </span>
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+            {local_part.trim() && (
+              <p className="mt-1.5 text-[13px] break-all text-txt-secondary">
+                {local_part.trim().toLowerCase()}@{ALIAS_DOMAIN}
+              </p>
+            )}
+          </div>
+
+          {error && (
+            <p className="text-[13px] text-red-600 dark:text-red-400">
+              {error}
+            </p>
+          )}
+        </div>
+      </ModalBody>
+
+      <ModalFooter>
+        <Button disabled={is_creating} variant="outline" onClick={handle_close}>
+          {t("common.cancel")}
+        </Button>
+        <Button
+          disabled={!local_part.trim() || is_creating}
+          variant="depth"
+          onClick={handle_create}
+        >
+          {t("common.create")}
+          {is_creating && <ButtonSpinner />}
+        </Button>
+      </ModalFooter>
+    </Modal>
   );
 }

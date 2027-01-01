@@ -538,13 +538,12 @@ function ProgressLine({
 
   return (
     <p
-      className={`flex max-w-full flex-wrap items-baseline justify-center gap-x-1.5 tabular-nums ${className}`}
+      className={`flex max-w-full flex-wrap items-baseline justify-center gap-x-3 tabular-nums ${className}`}
       data-testid={testid}
       style={{ color: "var(--text-muted)" }}
     >
       {shown.map((part, index) => (
         <span key={index} className="flex min-w-0 items-baseline gap-x-1.5">
-          {index > 0 && <span aria-hidden="true">·</span>}
           <span className="break-words">{part}</span>
         </span>
       ))}
@@ -771,7 +770,7 @@ export function SearchIndexingRow({
         {status.is_paused
           ? t("mail.search_index_paused_title")
           : t("mail.search_searching_more")}
-        {has_total ? ` · ${Math.floor(status.percent)}%` : ""}
+        {has_total ? `, ${Math.floor(status.percent)}%` : ""}
       </span>
       <IndexWhyButton
         search_content={search_content}

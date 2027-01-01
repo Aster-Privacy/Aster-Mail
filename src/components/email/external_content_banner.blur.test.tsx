@@ -44,23 +44,37 @@ vi.mock("@/contexts/external_link_context", () => ({
   use_external_link: () => ({ handle_external_link: vi.fn() }),
 }));
 
-vi.mock("framer-motion", () => ({
-  motion: {
-    div: ({
-      children,
-      initial: _initial,
-      animate: _animate,
-      exit: _exit,
-      transition: _transition,
-      ...props
-    }: React.HTMLAttributes<HTMLDivElement> & Record<string, unknown>) => (
-      <div {...props}>{children}</div>
+vi.mock("framer-motion", async () => {
+  const { forwardRef } = await import("react");
+
+  return {
+    motion: {
+      div: forwardRef<
+        HTMLDivElement,
+        React.HTMLAttributes<HTMLDivElement> & Record<string, unknown>
+      >(
+        (
+          {
+            children,
+            initial: _initial,
+            animate: _animate,
+            exit: _exit,
+            transition: _transition,
+            ...props
+          },
+          ref,
+        ) => (
+          <div ref={ref} {...props}>
+            {children}
+          </div>
+        ),
+      ),
+    },
+    AnimatePresence: ({ children }: { children: React.ReactNode }) => (
+      <>{children}</>
     ),
-  },
-  AnimatePresence: ({ children }: { children: React.ReactNode }) => (
-    <>{children}</>
-  ),
-}));
+  };
+});
 
 const blocked_content: ExternalContentReport = {
   has_remote_images: true,
@@ -154,5 +168,29 @@ describe("ExternalContentBanner blur dismissal", () => {
     });
 
     expect(details_button().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it.each([
+    ["under the button when there is room", 100, "142px"],
+    ["above the button near the bottom of the window", 700, "394px"],
+  ])("opens its details %s", (_, top, expected) => {
+    vi.stubGlobal("innerHeight", 800);
+    const height = vi
+      .spyOn(HTMLElement.prototype, "offsetHeight", "get")
+      .mockReturnValue(300);
+
+    render_banner();
+    const button = details_button();
+
+    button.getBoundingClientRect = () => new DOMRect(40, top, 120, 36);
+    open_details();
+
+    const card = document.querySelector<HTMLElement>(
+      '.aster_floating[class*="fixed"]',
+    )!;
+
+    expect(card.style.top).toBe(expected);
+    height.mockRestore();
+    vi.unstubAllGlobals();
   });
 });

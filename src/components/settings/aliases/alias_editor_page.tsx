@@ -452,7 +452,7 @@ export function AliasEditorPage({
                       : "",
                   ]
                     .filter(Boolean)
-                    .join(" · ")}
+                    .join(", ")}
                 </p>
               )}
             </div>

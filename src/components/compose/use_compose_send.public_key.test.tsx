@@ -96,6 +96,7 @@ import {
   type UseComposeSendOptions,
 } from "./use_compose_send";
 import { reset_recent_sends } from "./send_lock";
+import { format_datetime_hint } from "@/utils/date_format";
 
 import { seed_known_preferences } from "@/tests/known_preferences";
 let root: Root;
@@ -167,6 +168,45 @@ it("lets the message turn the default off", async () => {
   await render();
   await act(async () => hook.handle_send());
   expect(mocks.send.mock.calls[0][1].attach_public_key).toBeUndefined();
+});
+
+it("says when a scheduled email will be sent", async () => {
+  mocks.preferences.attach_public_key = false;
+  options.scheduled_time = new Date("2026-10-02T09:00:00Z");
+  await render();
+  await act(async () => hook.handle_scheduled_send());
+  expect(mocks.schedule).toHaveBeenCalledTimes(1);
+  expect(options.on_close).toHaveBeenCalledTimes(1);
+  expect(mocks.toast.mock.calls).toEqual([
+    [
+      `mail.scheduled_for ${format_datetime_hint(options.scheduled_time, true)}`,
+      "success",
+    ],
+  ]);
+});
+
+it("says that a scheduled email is sent without its priority", async () => {
+  mocks.preferences.attach_public_key = false;
+  options.scheduled_time = new Date("2026-10-02T09:00:00Z");
+  options.priority = "high";
+  await render();
+  await act(async () => hook.handle_scheduled_send());
+  expect(mocks.schedule).toHaveBeenCalledTimes(1);
+  expect(mocks.toast.mock.calls).toContainEqual([
+    "common.scheduled_no_priority",
+    "info",
+  ]);
+});
+
+it("does not say that a refused email is scheduled", async () => {
+  mocks.schedule.mockResolvedValue({ error: "refused" });
+  options.scheduled_time = new Date("2026-10-02T09:00:00Z");
+  await render();
+  await act(async () => hook.handle_scheduled_send());
+  expect(options.on_close).not.toHaveBeenCalled();
+  expect(
+    mocks.toast.mock.calls.filter((call) => call[1] === "success"),
+  ).toEqual([]);
 });
 
 it("sends without the flag when the sender has no key", async () => {

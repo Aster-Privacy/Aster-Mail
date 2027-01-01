@@ -54,7 +54,7 @@ function fake_device(): GuardDevice {
       x25519_pk: new Uint8Array(32).fill(3),
       action_pk: new Uint8Array(33).fill(4),
       device_type: "web",
-      name: "Chrome · Windows",
+      name: "Chrome, Windows",
     }),
     device_id: async () => null,
     set_device_id: async () => undefined,
@@ -73,7 +73,7 @@ function deps(patch: Partial<GuardEnrollDeps> = {}): GuardEnrollDeps {
     get_device: vi.fn(async () => fake_device()),
     rekey_device: vi.fn(async () => undefined),
     forget_device: vi.fn(async () => undefined),
-    device_name: () => "Chrome · Windows",
+    device_name: () => "Chrome, Windows",
     ...patch,
   };
 }

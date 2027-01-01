@@ -49,8 +49,8 @@ import { help_center_url, status_page_url } from "@/lib/site_hosts";
 
 const MAX_FEEDBACK_LENGTH = 2000;
 
-const SUPPORT_ADDRESS = "hello@astermail.org";
-const SECURITY_ADDRESS = "security@astermail.org";
+const SUPPORT_ADDRESS = "hello@aster.me";
+const SECURITY_ADDRESS = "security@aster.me";
 const HELP_CENTER_URL = help_center_url();
 const STATUS_PAGE_URL = status_page_url();
 

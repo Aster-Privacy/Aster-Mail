@@ -33,10 +33,17 @@ const h = vi.hoisted(() => ({
   preview_claim: vi.fn(),
   show_toast: vi.fn(),
   options: null as unknown,
+  navigate: vi.fn(),
+  is_authenticated: false,
 }));
 
 vi.mock("react-router-dom", () => ({
+  useNavigate: () => h.navigate,
   useParams: () => ({ token: "claim-token" }),
+}));
+
+vi.mock("@/components/auth/auth_styles", () => ({
+  Logo: () => <img alt="Aster" />,
 }));
 
 vi.mock("framer-motion", () => ({
@@ -93,7 +100,10 @@ vi.mock("@/lib/i18n/context", () => {
 });
 
 vi.mock("@/contexts/auth_context", () => ({
-  use_auth_safe: () => ({ is_loading: false, is_authenticated: false }),
+  use_auth_safe: () => ({
+    is_loading: false,
+    is_authenticated: h.is_authenticated,
+  }),
 }));
 
 vi.mock("@/components/toast/simple_toast", () => ({
@@ -148,18 +158,27 @@ async function open_page() {
   });
 }
 
-async function accept() {
-  const button = Array.from(container.querySelectorAll("button")).find(
-    (item) => item.textContent === "settings.family_rule_claim_accept",
+function find_button(label: string) {
+  return Array.from(container.querySelectorAll("button")).find(
+    (item) => item.textContent?.trim() === label,
   );
+}
+
+async function press(label: string) {
+  const button = find_button(label);
 
   expect(button).toBeDefined();
   await act(async () => button!.click());
 }
 
+async function accept() {
+  await press("settings.family_rule_claim_accept");
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   h.options = null;
+  h.is_authenticated = false;
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -214,5 +233,35 @@ describe("claiming a reserved address", () => {
 
     await accept();
     expect(options().accepted_rule_version).toBe(5);
+  });
+
+  it.each([
+    ["the inbox when you are signed in", true, "common.go_to_inbox", "/"],
+    ["sign-in when you are signed out", false, "auth.sign_in", "/sign-in"],
+  ])(
+    "leads from a used link to %s",
+    async (_name, is_authenticated, label, path) => {
+      h.is_authenticated = is_authenticated;
+      h.preview_claim.mockResolvedValue({ code: "NOT_FOUND" });
+      await open_page();
+
+      expect(text()).toContain("settings.fam_kids_claim_invalid_title");
+      expect(container.querySelector('img[alt="Aster"]')).not.toBeNull();
+
+      await press(label);
+      expect(h.navigate).toHaveBeenCalledWith(path, { replace: true });
+    },
+  );
+
+  it("offers the link and the way back to mail when you are signed in", async () => {
+    h.is_authenticated = true;
+    answer();
+    await open_page();
+
+    expect(container.querySelector('img[alt="Aster"]')).not.toBeNull();
+    expect(find_button("settings.fam_kids_copy_link")).toBeDefined();
+
+    await press("common.go_to_inbox");
+    expect(h.navigate).toHaveBeenCalledWith("/", { replace: true });
   });
 });

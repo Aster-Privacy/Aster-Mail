@@ -48,13 +48,13 @@ interface RecordStatusChipProps {
 const STATUS_STYLE = {
   verified: {
     icon: CheckCircleIcon,
-    color: "text-green-500",
+    color: "text-green-700 dark:text-green-500",
     title: "common.dns_status_verified",
     note: "common.dns_status_verified_note",
   },
   warning: {
     icon: ExclamationTriangleIcon,
-    color: "text-yellow-500",
+    color: "text-yellow-700 dark:text-yellow-500",
     title: "common.dns_status_warning",
     note: "common.dns_status_warning_note",
   },
@@ -78,10 +78,7 @@ export function RecordStatusChip({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
-          className={RECORD_STATUS_CHIP_CLASS}
-          type="button"
-        >
+        <button className={RECORD_STATUS_CHIP_CLASS} type="button">
           <Icon className={`size-4 shrink-0 ${style.color}`} />
           <span className="text-xs font-medium text-txt-primary">{label}</span>
         </button>

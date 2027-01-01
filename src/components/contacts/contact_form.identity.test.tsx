@@ -26,6 +26,8 @@ import { createRoot, type Root } from "react-dom/client";
 
 import { ContactForm } from "./contact_form";
 
+vi.mock("@/provider", () => ({ use_should_reduce_motion: () => true }));
+
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
 }));
@@ -74,7 +76,7 @@ describe("contact form without an email", () => {
       );
     });
     await edit?.();
-    const button = Array.from(container.querySelectorAll("button")).find(
+    const button = Array.from(document.body.querySelectorAll("button")).find(
       (element) => element.textContent?.includes("settings.save_changes"),
     )!;
 
@@ -112,7 +114,7 @@ describe("contact form without an email", () => {
         phone_entries: [{ value: "555 0100", type: "mobile" }],
       },
       async () => {
-        const tab = Array.from(container.querySelectorAll("button")).find(
+        const tab = Array.from(document.body.querySelectorAll("button")).find(
           (element) => element.textContent?.includes("common.details"),
         )!;
 
@@ -120,7 +122,7 @@ describe("contact form without an email", () => {
           tab.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         });
         const input =
-          container.querySelector<HTMLInputElement>('input[type="tel"]')!;
+          document.body.querySelector<HTMLInputElement>('input[type="tel"]')!;
 
         await act(async () => {
           Object.getOwnPropertyDescriptor(

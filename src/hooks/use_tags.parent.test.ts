@@ -257,6 +257,28 @@ describe("use_tags parent label mapping", () => {
     expect((created as DecryptedTag | null)?.parent_token).toBe("token-work");
   });
 
+  it("shows a new label to every open view at once", async () => {
+    let other_tags: DecryptedTag[] = [];
+
+    function OtherProbe() {
+      other_tags = use_tags().state.tags;
+
+      return null;
+    }
+
+    const other_root = createRoot(document.createElement("div"));
+
+    await act(async () => other_root.render(createElement(OtherProbe)));
+    await load([{ name: "work" }]);
+    await act(async () => {
+      await hook.create_new_tag("travel");
+    });
+
+    expect(tags.map((tag) => tag.name)).toEqual(["work", "travel"]);
+    expect(other_tags.map((tag) => tag.name)).toEqual(["work", "travel"]);
+    act(() => other_root.unmount());
+  });
+
   it("omits the parent when creating a top-level label", async () => {
     await load([{ name: "work" }]);
 

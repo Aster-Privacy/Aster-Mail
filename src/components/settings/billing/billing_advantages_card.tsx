@@ -20,7 +20,7 @@
 //
 import { useState } from "react";
 
-import { ListBulletIcon } from "@heroicons/react/24/solid";
+import { CheckBadgeIcon, ListBulletIcon } from "@heroicons/react/24/solid";
 import { Island, IslandRow, IslandSection } from "@aster/ui";
 
 import type { PlanFeature } from "@/components/settings/billing/plan_card";
@@ -56,7 +56,7 @@ export function BillingAdvantagesCard({
     : t("settings.billing_advantages_title_free", { name: plan_name });
 
   return (
-    <IslandSection bare title={title}>
+    <IslandSection bare icon={<CheckBadgeIcon />} title={title}>
       <Island className="billing_settings_rows" padding="none">
         {preview.map((feature, index) => {
           const Icon = feature.icon ? PLAN_FEATURE_ICONS[feature.icon] : null;

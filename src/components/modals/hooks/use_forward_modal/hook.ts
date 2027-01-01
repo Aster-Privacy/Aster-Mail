@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { readable_error } from "@/lib/readable_error";
 import { use_display_sender_id } from "@/lib/display_address_preference";
 import type { Badge } from "@/services/api/user";
 
@@ -178,6 +179,7 @@ import { use_quote_consent } from "@/components/modals/hooks/use_quote_consent";
 import {
   app_hour12,
   app_locale,
+  format_datetime_hint,
   get_display_time_zone,
 } from "@/utils/date_format";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
@@ -1437,10 +1439,7 @@ export function use_forward_modal({
         is_plain_text_ref.current,
         selected_sender.display_name,
       ).catch((error: unknown) => ({
-        error:
-          error instanceof Error
-            ? error.message
-            : t("common.failed_to_send_email"),
+        error: readable_error(error, t("common.failed_to_send_email")),
       }));
 
       if (ext_result.error) {
@@ -1625,10 +1624,7 @@ export function use_forward_modal({
       preferences.show_aster_branding,
     ).catch((error: unknown) => ({
       success: false as const,
-      error:
-        error instanceof Error
-          ? error.message
-          : t("common.failed_to_send_email"),
+      error: readable_error(error, t("common.failed_to_send_email")),
       queued_id: undefined,
     }));
 
@@ -1978,6 +1974,14 @@ export function use_forward_modal({
       }
 
       on_close();
+      show_toast(
+        `${t("mail.scheduled_for")} ${format_datetime_hint(scheduled_time, true)}`,
+        "success",
+      );
+
+      if (outgoing_priority(priority)) {
+        show_toast(t("common.scheduled_no_priority"), "info");
+      }
 
       if (
         await resolve_attach_public_key(
@@ -2030,6 +2034,7 @@ export function use_forward_modal({
     send_owner,
     confirm_missing_files,
     current_draft_fields,
+    priority,
   ]);
 
   forward_scheduled_ref.current = handle_scheduled_send;
@@ -2349,6 +2354,7 @@ export function use_forward_modal({
     handle_forward,
     handle_scheduled_send,
     handle_close,
+    has_unsaved_content,
     is_discard_open,
     confirm_discard,
     cancel_discard,

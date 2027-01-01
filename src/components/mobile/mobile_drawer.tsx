@@ -40,6 +40,7 @@ import { use_primary_identity } from "@/lib/primary_identity";
 import { use_i18n } from "@/lib/i18n/context";
 import { has_sibling_named, use_folders } from "@/hooks/use_folders";
 import { use_tags } from "@/hooks/use_tags";
+import { has_sibling_tag_named } from "@/hooks/tag_tree";
 import { use_mail_stats } from "@/hooks/use_mail_stats";
 import { use_spam_unread_count } from "@/hooks/use_spam_unread_count";
 import { DEFAULT_PICKER_COLOR } from "@/lib/color_wheel";
@@ -360,6 +361,11 @@ export const MobileDrawer = memo(function MobileDrawer({
     const name = new_label_name.trim();
 
     if (!name || is_creating_label) return;
+    if (has_sibling_tag_named(tags_state.tags ?? [], name, undefined)) {
+      show_toast(t("common.label_already_exists"), "error");
+
+      return;
+    }
     set_is_creating_label(true);
 
     const created = await create_new_tag(name, new_label_color, new_label_icon);
@@ -379,6 +385,7 @@ export const MobileDrawer = memo(function MobileDrawer({
     new_label_color,
     new_label_icon,
     is_creating_label,
+    tags_state.tags,
     create_new_tag,
     t,
   ]);
@@ -518,6 +525,20 @@ export const MobileDrawer = memo(function MobileDrawer({
       : edit_tag_name.trim();
 
     if (name === "") return;
+    if (
+      name !== undefined &&
+      name.toLowerCase() !== editing_tag.name.toLowerCase() &&
+      has_sibling_tag_named(
+        tags_state.tags ?? [],
+        name,
+        editing_tag.parent_token,
+        editing_tag.id,
+      )
+    ) {
+      show_toast(t("common.label_already_exists"), "error");
+
+      return;
+    }
     const success = await update_existing_tag(
       editing_tag.id,
       name,
@@ -536,6 +557,7 @@ export const MobileDrawer = memo(function MobileDrawer({
     edit_tag_name,
     edit_tag_color,
     edit_tag_icon,
+    tags_state.tags,
     update_existing_tag,
     t,
   ]);

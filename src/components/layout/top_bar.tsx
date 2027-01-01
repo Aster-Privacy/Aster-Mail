@@ -65,7 +65,7 @@ import { special_offer_copy } from "@/lib/special_offer_copy";
 import { help_center_url, marketing_url } from "@/lib/site_hosts";
 
 const HELP_CENTER_URL = help_center_url();
-const SUPPORT_ADDRESS = "hello@astermail.org";
+const SUPPORT_ADDRESS = "hello@aster.me";
 const PRIVACY_URL = marketing_url("/privacy");
 const TERMS_URL = marketing_url("/terms");
 
@@ -115,7 +115,7 @@ function IconButton({
     <Tooltip tip={label}>
       <button
         aria-label={label}
-        className="flex items-center justify-center w-9 h-9 rounded-full transition-colors text-[var(--text-primary)] hover:bg-[var(--bg-hover)] focus:outline-none"
+        className="flex items-center justify-center w-9 h-9 rounded-full transition-colors text-[var(--text-primary)] hover:bg-[var(--bg-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
         data-onboarding={onboarding_key}
         type="button"
         onClick={on_click}
@@ -260,10 +260,7 @@ function top_bar_base({
     360,
     Math.max(200, preferences.sidebar_width ?? 256),
   );
-  const is_rail_header =
-    !is_mobile &&
-    !is_settings_view &&
-    (is_tablet || (preferences.sidebar_minimized ?? false));
+  const is_rail_header = is_tablet && !is_mobile && !is_settings_view;
   const left_cluster_width = is_rail_header ? 64 : sidebar_expanded_width;
 
   const brand_label =
@@ -300,6 +297,7 @@ function top_bar_base({
 
   return (
     <header
+      data-toast-clear="controls"
       className="flex items-center h-14 pe-2 flex-shrink-0 select-none"
       style={{ backgroundColor: "var(--bg-secondary)" }}
     >
@@ -341,7 +339,7 @@ function top_bar_base({
           <div className="w-full" id="settings_search_slot" />
         ) : (
           <SearchBar
-            is_full_width={is_mobile || is_rail_header}
+            is_full_width={is_mobile}
             is_pill
             on_result_click={on_search_result_click}
             on_search_submit={on_search_submit}
@@ -352,32 +350,38 @@ function top_bar_base({
 
       <div className="flex items-center gap-0.5 sm:gap-1 flex-shrink-0 ms-auto ps-2">
         {is_free_plan && has_special_offer && (
-          <Tooltip tip={t(special_offer_tip.tip_key, special_offer_tip.params)}>
-            <Button
-              className="special_offer_pill hidden sm:inline-flex !h-9 !rounded-[var(--aster-radius-control)] !text-[14px] !font-medium !px-5 me-1 sm:me-2 gap-1.5"
-              size="sm"
-              variant="depth"
-              onClick={open_special_offer}
+          <span className="hidden sm:inline-flex">
+            <Tooltip
+              tip={t(special_offer_tip.tip_key, special_offer_tip.params)}
             >
-              <TagIcon className="w-4 h-4" />
-              {t("settings.special_offer_button")}
-            </Button>
-          </Tooltip>
+              <Button
+                className="special_offer_pill !h-9 !rounded-[var(--aster-radius-control)] !text-[14px] !font-medium !px-5 me-1 sm:me-2 gap-1.5"
+                size="sm"
+                variant="depth"
+                onClick={open_special_offer}
+              >
+                <TagIcon className="w-4 h-4" />
+                {t("settings.special_offer_button")}
+              </Button>
+            </Tooltip>
+          </span>
         )}
 
         {is_paid_plan && <GiftTopBarButton />}
 
         {is_free_plan && !has_special_offer && (
-          <Tooltip tip={t("common.upgrade_tooltip")}>
-            <Button
-              className="hidden sm:inline-flex !h-9 !rounded-[var(--aster-radius-control)] !text-[14px] !font-medium !px-5 me-1 sm:me-2"
-              size="sm"
-              variant="depth"
-              onClick={() => show_upgrade_plans()}
-            >
-              {t("common.upgrade")}
-            </Button>
-          </Tooltip>
+          <span className="hidden sm:inline-flex">
+            <Tooltip tip={t("common.upgrade_tooltip")}>
+              <Button
+                className="!h-9 !rounded-[var(--aster-radius-control)] !text-[14px] !font-medium !px-5 me-1 sm:me-2"
+                size="sm"
+                variant="depth"
+                onClick={() => show_upgrade_plans()}
+              >
+                {t("common.upgrade")}
+              </Button>
+            </Tooltip>
+          </span>
         )}
 
         <DropdownMenu>
@@ -385,7 +389,7 @@ function top_bar_base({
             <DropdownMenuTrigger asChild>
               <button
                 aria-label={t("common.help")}
-                className="flex items-center justify-center w-9 h-9 rounded-full transition-colors text-[var(--text-primary)] hover:bg-[var(--bg-hover)] aria-expanded:bg-[var(--bg-hover)] focus:outline-none"
+                className="flex items-center justify-center w-9 h-9 rounded-full transition-colors text-[var(--text-primary)] hover:bg-[var(--bg-hover)] aria-expanded:bg-[var(--bg-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
                 type="button"
               >
                 <QuestionMarkCircleIcon className="w-5 h-5" />

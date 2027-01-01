@@ -491,7 +491,7 @@ describe("search indexing row", () => {
     expect(
       by_testid("search-indexing-row")!.querySelector('[role="status"]')
         ?.textContent,
-    ).toBe("mail.search_searching_more · 34%");
+    ).toBe("mail.search_searching_more, 34%");
     expect(by_testid("search-indexing-row-resume")).toBeNull();
   });
 

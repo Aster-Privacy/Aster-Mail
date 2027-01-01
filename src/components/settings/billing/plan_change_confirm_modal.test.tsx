@@ -139,6 +139,19 @@ describe("PlanChangeConfirmModal", () => {
     expect(container.textContent).not.toContain("plan_change_due_today");
   });
 
+  it("speaks of a switch, since the new plan can be smaller", async () => {
+    mocked_preview.mockReturnValue(new Promise(() => {}));
+
+    await render_modal();
+
+    expect(container.textContent).toContain(
+      'settings.plan_change_confirm_switch_description:{"plan":"Family"}',
+    );
+    expect(container.textContent).not.toContain(
+      "settings.plan_change_confirm_description",
+    );
+  });
+
   it("shows credit and amount due, enabling confirm, when the preview loads", async () => {
     mocked_preview.mockResolvedValue({
       data: { credit_cents: 8000, amount_due_cents: 4399, currency: "usd" },
@@ -328,6 +341,28 @@ describe("PlanChangeConfirmModal", () => {
     expect(props.on_confirm).toHaveBeenCalledWith("ANDROID1K");
   });
 
+  it("keeps the price and the code in view while a code is checked", async () => {
+    mocked_preview.mockImplementation((_plan, _interval, promo) =>
+      promo
+        ? new Promise(() => {})
+        : Promise.resolve({
+            data: { credit_cents: 0, amount_due_cents: 600, currency: "usd" },
+          }),
+    );
+
+    await render_modal();
+    await set_input_value("HALF");
+    await click_button("settings.promo_apply");
+
+    expect(mocked_preview).toHaveBeenLastCalledWith("family", "year", "HALF");
+    expect(
+      container.querySelector<HTMLInputElement>("#plan_change_promo_code")
+        ?.value,
+    ).toBe("HALF");
+    expect(container.textContent).toContain("$6.00");
+    expect(confirm_button().disabled).toBe(true);
+  });
+
   it("explains a rejected code and confirms without it", async () => {
     mocked_preview.mockImplementation(async (_plan, _interval, promo) =>
       promo
@@ -354,6 +389,30 @@ describe("PlanChangeConfirmModal", () => {
 
     await click_button("settings.plan_change_confirm_button");
     expect(props.on_confirm).toHaveBeenCalledWith(undefined);
+  });
+
+  it("keeps the applied code after a failed attempt", async () => {
+    mocked_preview.mockImplementation(async (_plan, _interval, promo) => ({
+      data: {
+        credit_cents: 0,
+        amount_due_cents: promo ? 300 : 600,
+        currency: "usd",
+        discount_cents: promo ? 300 : 0,
+        promo_code_applied: Boolean(promo),
+        promo_code: promo || undefined,
+      },
+    }));
+
+    await render_modal();
+    await set_input_value("HALF");
+    await click_button("settings.promo_apply");
+    await render_modal({ is_confirming: true });
+
+    const props = await render_modal();
+
+    expect(container.textContent).toContain("$3.00");
+    await click_button("settings.plan_change_confirm_button");
+    expect(props.on_confirm).toHaveBeenCalledWith("HALF");
   });
 
   it("removes an applied code and returns to the full price", async () => {

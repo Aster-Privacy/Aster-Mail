@@ -18,13 +18,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowDownTrayIcon,
   ArrowUpTrayIcon,
   PlusIcon,
 } from "@heroicons/react/16/solid";
+import { GlobeAltIcon } from "@heroicons/react/24/outline";
 import { Button, IslandSection, IslandSections, PillButton } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -35,13 +38,30 @@ import {
   prompt_alias_limit_upgrade,
   prompt_upgrade,
 } from "@/components/settings/aliases/feature_lock";
-import { AliasUsageMeter } from "@/components/settings/aliases/alias_usage_meter";
+import {
+  AliasUsageMeter,
+  type AliasUsageMeterProps,
+} from "@/components/settings/aliases/alias_usage_meter";
+import {
+  AliasUsagePublishContext,
+  AliasUsageTabContext,
+} from "@/components/settings/aliases/alias_usage_context";
+import { SettingsPageBoundary } from "@/components/settings/settings_page_boundary";
 import { resolve_alias_limit } from "@/lib/alias_usage";
 import { plan_allows_premium_alias_domains } from "@/components/settings/billing/billing_constants";
 import { get_alias_preferences } from "@/services/api/aliases";
+import { DomainsAppCard } from "@/components/settings/domains_app_card";
+import {
+  FIRST_SETTINGS_TAB,
+  SETTINGS_TAB_EVENT,
+  consume_settings_tab,
+} from "@/components/settings/settings_content_helpers";
 import { SettingsTabBar } from "@/components/settings/settings_tab_bar";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
-import { show_upgrade_plans } from "@/stores/upgrade_store";
+import {
+  show_plan_limit_upgrade,
+  show_upgrade_plans,
+} from "@/stores/upgrade_store";
 import { use_aliases } from "@/components/settings/hooks/use_aliases";
 import {
   CreateAliasModal,
@@ -73,6 +93,7 @@ export { DomainSetupWizard } from "@/components/settings/aliases/domain_setup_wi
 
 const ALIAS_TABS = [
   "aliases",
+  "domains",
   "directories",
   "ghost",
   "sending",
@@ -86,6 +107,7 @@ function to_alias_tab(value: string | null): AliasTab | undefined {
 }
 
 const SESSION_TAB_KEY = "alias_tab";
+const PRELOAD_DELAY_MS = 250;
 
 function read_initial_tab(): AliasTab {
   try {
@@ -104,7 +126,7 @@ function read_initial_tab(): AliasTab {
   return "aliases";
 }
 
-export function AliasesSection() {
+export function AliasesSection({ page }: { page?: AliasTab } = {}) {
   const { t } = use_i18n();
   const { is_feature_locked, plan_code, limits } = use_plan_limits();
   const with_signature_note = use_kept_signature_note();
@@ -122,17 +144,45 @@ export function AliasesSection() {
   const navigate = useNavigate();
   const [active_tab, set_active_tab] = useState<AliasTab>(
     () =>
+      page ??
       to_alias_tab(new URLSearchParams(location.search).get("tab")) ??
       read_initial_tab(),
   );
-  const [ghost_visited, set_ghost_visited] = useState(active_tab === "ghost");
+  const [opened_tabs, set_opened_tabs] = useState<ReadonlySet<AliasTab>>(
+    () => new Set([active_tab]),
+  );
+  const [tab_usage, set_tab_usage] = useState<
+    Partial<Record<string, AliasUsageMeterProps>>
+  >({});
+  const publish_usage = useCallback(
+    (tab: string, usage: AliasUsageMeterProps | null) =>
+      set_tab_usage((previous) => ({ ...previous, [tab]: usage ?? undefined })),
+    [],
+  );
+
   useEffect(() => {
+    set_opened_tabs((previous) =>
+      previous.has(active_tab) ? previous : new Set(previous).add(active_tab),
+    );
+  }, [active_tab]);
+
+  useEffect(() => {
+    if (page || hook.aliases_loading) return;
+    const timer = window.setTimeout(
+      () => set_opened_tabs(new Set(ALIAS_TABS)),
+      PRELOAD_DELAY_MS,
+    );
+
+    return () => window.clearTimeout(timer);
+  }, [page, hook.aliases_loading]);
+
+  useEffect(() => {
+    if (page) return;
     const tab =
       to_alias_tab(new URLSearchParams(location.search).get("tab")) ??
       "aliases";
     set_active_tab(tab);
-    if (tab === "ghost") set_ghost_visited(true);
-  }, [location.search]);
+  }, [location.search, page]);
   const [editing_alias_id, set_editing_alias_id] = useState<string | null>(
     null,
   );
@@ -170,11 +220,11 @@ export function AliasesSection() {
   }, []);
 
   const handle_tab = (tab: AliasTab) => {
+    if (page) return;
     set_active_tab(tab);
     const stored_tab = to_alias_tab(tab);
 
     if (!stored_tab) return;
-    if (tab === "ghost") set_ghost_visited(true);
     const params = new URLSearchParams(location.search);
     if (params.get("tab") !== tab) {
       params.set("tab", tab);
@@ -256,6 +306,57 @@ export function AliasesSection() {
     ? alias_used
     : (usage_snapshot?.current ?? alias_used);
 
+  const domain_limit = resolve_alias_limit(hook.domain_usage?.limit, null);
+  const domains_used = hook.domains_loading
+    ? hook.domain_usage?.current
+    : hook.domains.filter((domain) => !domain.purchased && !domain.is_shared)
+        .length;
+  const domain_usage_label = t("settings.domain_usage_used_of", {
+    used: domains_used ?? 0,
+    max: domain_limit ?? 0,
+  });
+  const alias_usage: AliasUsageMeterProps | undefined =
+    usage_limit === null
+      ? undefined
+      : { in_heading: true, limit: usage_limit, used: display_used };
+  const domain_usage: AliasUsageMeterProps | undefined =
+    domain_limit === null || domain_limit === 0 || domains_used === undefined
+      ? undefined
+      : {
+          in_heading: true,
+          icon: (
+            <GlobeAltIcon
+              className="size-3.5 text-txt-primary"
+              strokeWidth={2.2}
+            />
+          ),
+          label: domain_usage_label,
+          limit: domain_limit,
+          tip: domain_usage_label,
+          used: domains_used,
+          on_upgrade: () => show_plan_limit_upgrade({ resource: "domains" }),
+        };
+  const heading_usage: Partial<
+    Record<AliasTab, AliasUsageMeterProps | undefined>
+  > = {
+    aliases: alias_usage,
+    domains: domain_usage,
+    ghost: tab_usage.ghost,
+  };
+  const shown_usage = heading_usage[active_tab];
+
+  const render_tab = (tab: AliasTab, content: ReactNode, shown = true) => {
+    if (tab !== active_tab && (page || !opened_tabs.has(tab))) return null;
+
+    return (
+      <div hidden={tab !== active_tab || !shown}>
+        <AliasUsageTabContext.Provider value={page ? null : tab}>
+          <SettingsPageBoundary page={tab}>{content}</SettingsPageBoundary>
+        </AliasUsageTabContext.Provider>
+      </div>
+    );
+  };
+
   const editing_alias = hook.aliases.find(
     (item) => item.id === editing_alias_id && !item.removed_for_safety,
   );
@@ -269,22 +370,50 @@ export function AliasesSection() {
     set_editing_address_id(null);
   };
 
+  const handle_tab_ref = useRef(handle_tab);
+
+  handle_tab_ref.current = handle_tab;
+
+  useEffect(() => {
+    const open_requested_tab = (event?: Event) => {
+      const is_first =
+        (event as CustomEvent<string> | undefined)?.detail ===
+        FIRST_SETTINGS_TAB;
+      const requested = is_first
+        ? "aliases"
+        : to_alias_tab(consume_settings_tab());
+
+      if (requested) handle_tab_ref.current(requested);
+    };
+
+    open_requested_tab();
+    window.addEventListener(SETTINGS_TAB_EVENT, open_requested_tab);
+
+    return () =>
+      window.removeEventListener(SETTINGS_TAB_EVENT, open_requested_tab);
+  }, []);
+
   const tab_labels: { key: AliasTab; label: string }[] = [
     { key: "aliases", label: t("settings.alias_tab_aliases") },
+    { key: "domains", label: t("settings.alias_tab_domains") },
     { key: "directories", label: t("settings.alias_tab_directories") },
     { key: "ghost", label: t("settings.alias_tab_ghost") },
     { key: "sending", label: t("settings.alias_tab_sending") },
     { key: "preferences", label: t("settings.alias_tab_preferences") },
   ];
 
-  return (
+  const content = (
     <div className="space-y-4">
-      <SettingsTabBar
-        active={active_tab}
-        layout_id="alias"
-        on_change={handle_tab}
-        tabs={tab_labels}
-      />
+      {!page && (
+        <SettingsTabBar
+          active={active_tab}
+          layout_id="alias"
+          on_change={handle_tab}
+          tabs={tab_labels}
+        />
+      )}
+
+      {!page && shown_usage && <AliasUsageMeter {...shown_usage} />}
 
       {active_tab === "aliases" && is_editing && (
         <AliasEditorPage
@@ -308,7 +437,8 @@ export function AliasesSection() {
         />
       )}
 
-      {active_tab === "aliases" && !is_editing && (
+      {render_tab(
+        "aliases",
         <IslandSections>
           <IslandSection
             bare
@@ -351,13 +481,7 @@ export function AliasesSection() {
               </div>
             }
           >
-            {usage_limit !== null && (
-              <AliasUsageMeter
-                in_heading
-                limit={usage_limit}
-                used={display_used}
-              />
-            )}
+            {page && alias_usage && <AliasUsageMeter {...alias_usage} />}
 
             <TwinAddressCard
               on_claim={(local_part, domain) => {
@@ -431,24 +555,30 @@ export function AliasesSection() {
               toggling_id={hook.toggling_id}
             />
           </IslandSection>
-        </IslandSections>
+        </IslandSections>,
+        !is_editing,
       )}
 
-      {active_tab === "directories" && <AliasDirectoriesSection />}
-
-      {ghost_visited && (
-        <div hidden={active_tab !== "ghost"}>
-          <GhostAliasesSection usage_active={active_tab === "ghost"} />
-        </div>
+      {render_tab(
+        "domains",
+        <>
+          {page && domain_usage && <AliasUsageMeter {...domain_usage} />}
+          <DomainsAppCard active={active_tab === "domains"} />
+        </>,
       )}
 
-      {active_tab === "sending" && <AliasSendingBlocksSection />}
+      {render_tab("directories", <AliasDirectoriesSection />)}
 
-      {active_tab === "preferences" && (
+      {render_tab("ghost", <GhostAliasesSection />)}
+
+      {render_tab("sending", <AliasSendingBlocksSection />)}
+
+      {render_tab(
+        "preferences",
         <AliasPreferencesPanel
           available_domains={hook.available_domains_for_aliases ?? []}
           on_default_domain_change={set_default_alias_domain}
-        />
+        />,
       )}
 
       <CreateAliasModal
@@ -555,5 +685,10 @@ export function AliasesSection() {
         variant="danger"
       />
     </div>
+  );
+  return (
+    <AliasUsagePublishContext.Provider value={publish_usage}>
+      {content}
+    </AliasUsagePublishContext.Provider>
   );
 }

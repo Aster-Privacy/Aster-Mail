@@ -27,7 +27,7 @@ import {
   PencilIcon,
   ArrowPathIcon,
 } from "@heroicons/react/24/solid";
-import { Button } from "@aster/ui";
+import { Badge, Button } from "@aster/ui";
 import { Switch } from "@aster/ui";
 import { Tooltip } from "@aster/ui";
 
@@ -136,9 +136,7 @@ export function AccountCard({
             </div>
             <div className="flex items-center gap-x-2 gap-y-1 flex-wrap">
               <Tooltip tip={protocol_tooltip(account.protocol, t)}>
-                <span className="account_menu_badge account_menu_badge_muted uppercase tracking-wide">
-                  {protocol_label(account.protocol)}
-                </span>
+                <Badge color="gray">{protocol_label(account.protocol)}</Badge>
               </Tooltip>
               {!plan_paused && (
                 <Tooltip
@@ -148,31 +146,25 @@ export function AccountCard({
                       : t("settings.account_paused_tooltip")
                   }
                 >
-                  <span
-                    className={
-                      account.is_enabled
-                        ? "account_menu_badge"
-                        : "account_menu_badge account_menu_badge_muted"
-                    }
-                  >
+                  <Badge color={account.is_enabled ? "green" : "gray"}>
                     {account.is_enabled
                       ? t("common.active")
                       : t("common.paused")}
-                  </span>
+                  </Badge>
                 </Tooltip>
               )}
               {send_only && (
                 <Tooltip tip={t("settings.ext_v2_send_only_tooltip")}>
-                  <span className="account_menu_badge">
+                  <Badge color="blue">
                     {t("settings.ext_v2_send_only_badge")}
-                  </span>
+                  </Badge>
                 </Tooltip>
               )}
               {plan_paused && (
                 <Tooltip tip={t("settings.ext_v2_plan_paused_tooltip")}>
-                  <span className="account_menu_badge account_menu_badge_muted">
+                  <Badge color="gray">
                     {t("settings.ext_v2_plan_paused_badge")}
-                  </span>
+                  </Badge>
                 </Tooltip>
               )}
               {account.email_count > 0 && (
@@ -202,9 +194,7 @@ export function AccountCard({
                 onClick={() => {
                   request_settings_tab("import");
                   window.dispatchEvent(
-                    new CustomEvent("astermail:navigate-settings-section", {
-                      detail: "import",
-                    }),
+                    new CustomEvent("navigate-settings", { detail: "import" }),
                   );
                 }}
               >

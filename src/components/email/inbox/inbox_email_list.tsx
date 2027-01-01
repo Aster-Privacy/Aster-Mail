@@ -22,7 +22,6 @@ import type { InboxEmail, EmailCategory } from "@/types/email";
 import type { MailDateGroup, MailListGroupKey } from "@/lib/mail_date_groups";
 
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
-import { StarIcon } from "@/components/icons/theme_icons";
 import {
   ArchiveBoxIcon,
   ArrowPathIcon,
@@ -36,6 +35,7 @@ import {
   InboxIcon,
   LockClosedIcon,
   PaperAirplaneIcon,
+  StarIcon,
   TagIcon,
   TrashIcon,
   WifiIcon,

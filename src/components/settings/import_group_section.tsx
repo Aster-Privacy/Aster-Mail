@@ -35,9 +35,14 @@ const TAB_KEYS: readonly ImportTab[] = [
 
 export function ImportGroupSection() {
   const { t } = use_i18n();
+  const tab_labels: Record<ImportTab, string> = {
+    import: t("common.import"),
+    external_accounts: t("settings.external_accounts_tab"),
+    export: t("settings.export_title"),
+  };
   const { active_tab, handle_tab_change, render_tab } = use_settings_tabs(
     TAB_KEYS,
-    "import",
+    TAB_KEYS[0],
   );
 
   return (
@@ -46,14 +51,7 @@ export function ImportGroupSection() {
         active={active_tab}
         layout_id="import-group"
         on_change={handle_tab_change}
-        tabs={[
-          { key: "import", label: t("common.import") },
-          {
-            key: "external_accounts",
-            label: t("settings.external_accounts_tab"),
-          },
-          { key: "export", label: t("settings.export_title") },
-        ]}
+        tabs={TAB_KEYS.map((key) => ({ key, label: tab_labels[key] }))}
       />
 
       {render_tab("import", <ImportSection />)}

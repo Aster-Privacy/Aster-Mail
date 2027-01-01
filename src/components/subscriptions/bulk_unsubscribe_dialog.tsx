@@ -298,20 +298,17 @@ export function BulkUnsubscribeDialog({
         if (!next_open) handle_dismiss();
       }}
     >
-      <AlertDialogContent className="gap-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-[420px]">
+      <AlertDialogContent className="gap-0 p-0">
         <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-6 pb-5">
             {phase === "confirm" && (
-              <AlertDialogHeader className="space-y-2 text-start">
-                <AlertDialogTitle className="text-[16px] font-semibold">
+              <AlertDialogHeader>
+                <AlertDialogTitle>
                   {t("mail.unsubscribe_senders_title", {
                     count: senders.length,
                   })}
                 </AlertDialogTitle>
-                <AlertDialogDescription
-                  className="text-[14px] leading-5"
-                  style={{ color: "var(--text-tertiary)" }}
-                >
+                <AlertDialogDescription>
                   {page_only_count > 0
                     ? `${t("mail.unsubscribe_bulk_body")} ${t("settings.bulk_unsubscribe_pages_note")}`
                     : t("mail.unsubscribe_bulk_body")}
@@ -321,14 +318,11 @@ export function BulkUnsubscribeDialog({
 
             {phase === "running" && (
               <>
-                <AlertDialogHeader className="space-y-2 text-start">
-                  <AlertDialogTitle className="text-[16px] font-semibold">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
                     {t("settings.unsubscribing")}
                   </AlertDialogTitle>
-                  <AlertDialogDescription
-                    className="text-[14px] leading-5 tabular-nums"
-                    style={{ color: "var(--text-tertiary)" }}
-                  >
+                  <AlertDialogDescription className="tabular-nums">
                     {position_label(done, total)}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
@@ -350,19 +344,16 @@ export function BulkUnsubscribeDialog({
 
             {phase === "pages" && current_sub && (
               <>
-                <AlertDialogHeader className="space-y-2 text-start">
+                <AlertDialogHeader>
                   {queue.length > 1 && (
                     <p className="text-[13px] leading-5 text-txt-muted tabular-nums">
                       {position_label(position + 1, queue.length)}
                     </p>
                   )}
-                  <AlertDialogTitle className="text-[16px] font-semibold">
+                  <AlertDialogTitle>
                     {t("settings.bulk_unsubscribe_pages_title")}
                   </AlertDialogTitle>
-                  <AlertDialogDescription
-                    className="text-[14px] leading-5"
-                    style={{ color: "var(--text-tertiary)" }}
-                  >
+                  <AlertDialogDescription>
                     {t("settings.bulk_unsubscribe_pages_body")}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
@@ -384,15 +375,12 @@ export function BulkUnsubscribeDialog({
 
             {phase === "summary" && (
               <>
-                <AlertDialogHeader className="space-y-2 text-start">
-                  <AlertDialogTitle className="text-[16px] font-semibold">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
                     {t("settings.bulk_unsubscribe_summary_title")}
                   </AlertDialogTitle>
                   {has_leftovers && (
-                    <AlertDialogDescription
-                      className="text-[14px] leading-5"
-                      style={{ color: "var(--text-tertiary)" }}
-                    >
+                    <AlertDialogDescription>
                       {t("settings.bulk_unsubscribe_summary_note")}
                     </AlertDialogDescription>
                   )}
@@ -414,19 +402,19 @@ export function BulkUnsubscribeDialog({
             )}
           </div>
 
-          <AlertDialogFooter className="flex-row flex-wrap gap-3 px-6 pb-6 pt-2 sm:justify-end max-sm:pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
+          <AlertDialogFooter className="px-6 pb-6 pt-2 max-sm:pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
             {phase === "confirm" && (
               <>
                 <Button
-                  className="mt-0 whitespace-nowrap max-sm:flex-1"
+                  className="whitespace-nowrap"
                   variant="outline"
                   onClick={finish}
                 >
                   {t("common.cancel")}
                 </Button>
                 <Button
-                  className="whitespace-nowrap max-sm:flex-1"
-                  variant="depth_destructive"
+                  className="whitespace-nowrap"
+                  variant="destructive"
                   onClick={() => void handle_start()}
                 >
                   {t("mail.unsubscribe")}
@@ -436,7 +424,7 @@ export function BulkUnsubscribeDialog({
 
             {phase === "running" && (
               <Button
-                className="mt-0 whitespace-nowrap max-sm:flex-1"
+                className="whitespace-nowrap"
                 variant="outline"
                 onClick={handle_stop_running}
               >
@@ -448,7 +436,7 @@ export function BulkUnsubscribeDialog({
               <>
                 {queue.length > 1 && (
                   <Button
-                    className="mt-0 whitespace-nowrap max-sm:flex-1 sm:me-auto"
+                    className="whitespace-nowrap sm:me-auto"
                     variant="ghost"
                     onClick={handle_stop_pages}
                   >
@@ -456,7 +444,7 @@ export function BulkUnsubscribeDialog({
                   </Button>
                 )}
                 <Button
-                  className="mt-0 whitespace-nowrap max-sm:flex-1"
+                  className="whitespace-nowrap"
                   variant="outline"
                   onClick={single_page_flow ? finish : handle_skip}
                 >
@@ -465,14 +453,14 @@ export function BulkUnsubscribeDialog({
                 {opened ? (
                   <>
                     <Button
-                      className="whitespace-nowrap max-sm:flex-1"
+                      className="whitespace-nowrap"
                       variant="outline"
                       onClick={handle_open_page}
                     >
                       {t("mail.open_page")}
                     </Button>
                     <Button
-                      className="whitespace-nowrap max-sm:flex-1"
+                      className="whitespace-nowrap"
                       disabled={is_marking}
                       variant="depth"
                       onClick={() => void handle_mark_done()}
@@ -483,7 +471,7 @@ export function BulkUnsubscribeDialog({
                 ) : (
                   <Button
                     ref={open_button_ref}
-                    className="whitespace-nowrap max-sm:flex-1"
+                    className="whitespace-nowrap"
                     disabled={!current_url}
                     variant="depth"
                     onClick={handle_open_page}
@@ -496,7 +484,7 @@ export function BulkUnsubscribeDialog({
 
             {phase === "summary" && (
               <Button
-                className="whitespace-nowrap max-sm:flex-1"
+                className="whitespace-nowrap"
                 variant="depth"
                 onClick={finish}
               >

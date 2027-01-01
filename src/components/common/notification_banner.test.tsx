@@ -158,6 +158,23 @@ describe("NotificationBanner on a browser that has not been asked", () => {
     expect(h.update_preference).not.toHaveBeenCalled();
   });
 
+  it("stays hidden when this browser blocked notifications", () => {
+    vi.stubGlobal(
+      "Notification",
+      Object.assign(function Notification() {}, {
+        permission: "denied",
+        requestPermission: request_permission,
+      }),
+    );
+    h.preferences = {
+      desktop_notifications: false,
+      notification_banner_dismissed: false,
+    };
+    render();
+
+    expect(host.querySelector("[data-testid=banner]")).toBeNull();
+  });
+
   it("stays hidden when notifications are off and the banner was dismissed", () => {
     h.preferences = {
       desktop_notifications: false,
@@ -166,6 +183,36 @@ describe("NotificationBanner on a browser that has not been asked", () => {
     render();
 
     expect(host.querySelector("[data-testid=banner]")).toBeNull();
+  });
+});
+
+describe("NotificationBanner next to other strips", () => {
+  it("stays hidden while another strip has the space", () => {
+    const on_visibility_change = vi.fn();
+
+    act(() => {
+      root.render(
+        <NotificationBanner
+          is_suppressed
+          on_visibility_change={on_visibility_change}
+        />,
+      );
+    });
+
+    expect(host.querySelector("[data-testid=banner]")).toBeNull();
+    expect(on_visibility_change).not.toHaveBeenCalledWith(true);
+  });
+
+  it("reports when it shows", () => {
+    const on_visibility_change = vi.fn();
+
+    act(() => {
+      root.render(
+        <NotificationBanner on_visibility_change={on_visibility_change} />,
+      );
+    });
+
+    expect(on_visibility_change).toHaveBeenLastCalledWith(true);
   });
 });
 

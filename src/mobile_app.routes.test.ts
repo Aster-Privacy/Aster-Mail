@@ -38,7 +38,10 @@ const PUBLIC_PATHS = [
   "/join/family",
   "/family/claim/:token",
   "/view/:token",
+  "/gift/:code",
 ];
+
+const SIGNED_IN_PATHS = ["/gifts"];
 
 function route_paths(file: string): Set<string> {
   const source = readFileSync(resolve(__dirname, file), "utf-8");
@@ -52,7 +55,7 @@ describe("mobile and desktop route parity", () => {
   const desktop = route_paths("App.tsx");
   const mobile = route_paths("mobile_app.tsx");
 
-  it.each(PUBLIC_PATHS)("both apps route %s", (path) => {
+  it.each([...PUBLIC_PATHS, ...SIGNED_IN_PATHS])("both apps route %s", (path) => {
     expect(desktop.has(path)).toBe(true);
     expect(mobile.has(path)).toBe(true);
   });

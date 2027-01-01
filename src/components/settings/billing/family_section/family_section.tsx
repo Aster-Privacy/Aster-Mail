@@ -126,6 +126,7 @@ import {
   ModalHeader,
   ModalTitle,
   ModalDescription,
+  ModalBody,
   ModalFooter,
 } from "@/components/ui/modal";
 import {
@@ -1465,7 +1466,7 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
                   : null,
               ]
                 .filter(Boolean)
-                .join(" · ");
+                .join(", ");
 
               return (
                 <IslandRow
@@ -1505,7 +1506,7 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
                         disabled={revoking_invite_id === inv.id}
                         size="sm"
                         type="button"
-                        className="!text-[var(--color-danger)]"
+                        className="!text-red-600 dark:!text-red-400"
                         variant="ghost"
                         onClick={() => handle_revoke_invite(inv.id)}
                       >
@@ -1599,28 +1600,17 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
           {wizard_step === 1 && (
             <>
               <ModalHeader>
-                <div className="flex flex-col items-center gap-3 pt-2 pb-1">
-                  <UserGroupIcon className="w-12 h-12 text-accent-blue" />
-                  <ModalTitle className="text-xl font-bold text-center">
-                    {t("settings.fam_org_wizard_welcome")}
-                  </ModalTitle>
-                </div>
-              </ModalHeader>
-              <div className="px-6 pb-4 space-y-4">
-                <ModalDescription className="sr-only">
-                  {t("settings.fam_org_wizard_setup_desc")}
+                <ModalTitle>{t("settings.fam_org_wizard_welcome")}</ModalTitle>
+                <ModalDescription>
+                  {group.plan_name}
+                  {", "}
+                  {t("settings.fam_org_wizard_storage_summary", {
+                    storage: format_bytes(group.storage_pool_bytes),
+                    count: group.max_members,
+                  })}
                 </ModalDescription>
-                <div className="text-center space-y-2">
-                  <span className="aster_badge aster_badge_blue">
-                    {group.plan_name}
-                  </span>
-                  <p className="text-sm text-txt-secondary">
-                    {t("settings.fam_org_wizard_storage_summary", {
-                      storage: format_bytes(group.storage_pool_bytes),
-                      count: group.max_members,
-                    })}
-                  </p>
-                </div>
+              </ModalHeader>
+              <ModalBody className="space-y-4 pb-4">
                 <Island divided className="overflow-hidden" padding="none">
                   {(
                     [
@@ -1666,9 +1656,9 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
                     />
                   ))}
                 </Island>
-              </div>
+              </ModalBody>
               <ModalFooter>
-                <Button variant="ghost" onClick={close_wizard}>
+                <Button variant="outline" onClick={close_wizard}>
                   {t("settings.fam_org_wizard_not_now")}
                 </Button>
                 <Button variant="depth" onClick={() => set_wizard_step(2)}>
@@ -1706,7 +1696,7 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
                       {t("settings.fam_org_wizard_invite_desc")}
                     </ModalDescription>
                   </ModalHeader>
-                  <div className="px-6 pb-4 space-y-4">
+                  <ModalBody className="space-y-4 pb-4">
                     <Input
                       autoFocus
                       placeholder={t(
@@ -1759,9 +1749,12 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
                         on_verify={set_wizard_captcha}
                       />
                     )}
-                  </div>
+                  </ModalBody>
                   <ModalFooter>
-                    <Button variant="ghost" onClick={() => set_wizard_step(1)}>
+                    <Button
+                      variant="outline"
+                      onClick={() => set_wizard_step(1)}
+                    >
                       {t("settings.fam_org_wizard_back")}
                     </Button>
                     <Button
@@ -1876,7 +1869,7 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
                 </Island>
               </div>
               <ModalFooter>
-                <Button variant="ghost" onClick={() => set_wizard_step(2)}>
+                <Button variant="outline" onClick={() => set_wizard_step(2)}>
                   {t("settings.fam_org_wizard_back")}
                 </Button>
                 <Button variant="depth" onClick={close_wizard}>
@@ -1937,7 +1930,7 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
           <AlertDialogFooter>
             <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              className="aster_btn_destructive"
+              variant="destructive"
               disabled={action_loading}
               onClick={handle_remove_confirm}
             >
@@ -1994,7 +1987,7 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
           <AlertDialogFooter>
             <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              className="aster_btn_destructive"
+              variant="destructive"
               disabled={action_loading}
               onClick={handle_leave_confirm}
             >

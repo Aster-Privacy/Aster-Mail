@@ -88,8 +88,6 @@ vi.mock("@/services/api/client", async (original) => ({
 
 const { AutoForwardSection } =
   await import("@/components/settings/auto_forward_section");
-const { AutoForwardTab } =
-  await import("@/pages/mobile/settings/auto_forward_tab");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -217,59 +215,62 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-describe.each([
-  ["desktop", <AutoForwardSection key="desktop" />],
-  ["mobile", <AutoForwardTab key="mobile" />],
-])("forwarding rule conditions on %s", (_, view) => {
-  it.each([
-    ["a filter", FILTERED],
-    ["all mail", ALL_MAIL],
-    ["conditions that cannot be read", UNREADABLE],
-    ["a blank older condition", OLD_BLANK],
-    ["an unknown older operator", OLD_UNKNOWN_OPERATOR],
-    ["an unknown older field", OLD_UNKNOWN_FIELD],
-  ])("renames a rule with %s without sending its scope", async (_label, rule) => {
-    await show(view, rule);
-    await click("common.edit");
-    await rename("Renamed");
-    await click("settings.save_rule");
+describe.each([["desktop", <AutoForwardSection key="desktop" />]])(
+  "forwarding rule conditions on %s",
+  (_, view) => {
+    it.each([
+      ["a filter", FILTERED],
+      ["all mail", ALL_MAIL],
+      ["conditions that cannot be read", UNREADABLE],
+      ["a blank older condition", OLD_BLANK],
+      ["an unknown older operator", OLD_UNKNOWN_OPERATOR],
+      ["an unknown older field", OLD_UNKNOWN_FIELD],
+    ])(
+      "renames a rule with %s without sending its scope",
+      async (_label, rule) => {
+        await show(view, rule);
+        await click("common.edit");
+        await rename("Renamed");
+        await click("settings.save_rule");
 
-    expect(client.put).toHaveBeenCalledTimes(1);
-    const body = client.put.mock.calls[0][1];
+        expect(client.put).toHaveBeenCalledTimes(1);
+        const body = client.put.mock.calls[0][1];
 
-    expect(body.name).toBe("Renamed");
-    expect_no_scope(body);
-  });
+        expect(body.name).toBe("Renamed");
+        expect_no_scope(body);
+      },
+    );
 
-  it.each([
-    ["conditions that cannot be read", UNREADABLE],
-    ["a blank older condition", OLD_BLANK],
-    ["an unknown older operator", OLD_UNKNOWN_OPERATOR],
-    ["an unknown older field", OLD_UNKNOWN_FIELD],
-  ])("does not show %s as all mail", async (_label, rule) => {
-    await show(view, rule);
+    it.each([
+      ["conditions that cannot be read", UNREADABLE],
+      ["a blank older condition", OLD_BLANK],
+      ["an unknown older operator", OLD_UNKNOWN_OPERATOR],
+      ["an unknown older field", OLD_UNKNOWN_FIELD],
+    ])("does not show %s as all mail", async (_label, rule) => {
+      await show(view, rule);
 
-    expect(container.textContent).not.toContain("settings.all_emails_filter");
-  });
+      expect(container.textContent).not.toContain("settings.all_emails_filter");
+    });
 
-  it("sends all mail only after it is chosen", async () => {
-    await show(view, FILTERED);
-    client.put.mockResolvedValue({ data: ALL_MAIL });
-    await click("common.edit");
-    await click("settings.all_emails_option");
-    await click("settings.save_rule");
+    it("sends all mail only after it is chosen", async () => {
+      await show(view, FILTERED);
+      client.put.mockResolvedValue({ data: ALL_MAIL });
+      await click("common.edit");
+      await click("settings.all_emails_option");
+      await click("settings.save_rule");
 
-    const body = client.put.mock.calls[0][1];
+      const body = client.put.mock.calls[0][1];
 
-    expect(body.forward_all).toBe(true);
-    expect(body).not.toHaveProperty("filter");
-  });
+      expect(body.forward_all).toBe(true);
+      expect(body).not.toHaveProperty("filter");
+    });
 
-  it("offers no way to clear conditions that cannot be read", async () => {
-    await show(view, UNREADABLE);
-    await click("common.edit");
+    it("offers no way to clear conditions that cannot be read", async () => {
+      await show(view, UNREADABLE);
+      await click("common.edit");
 
-    expect(find_button("settings.all_emails_option")).toBeUndefined();
-    expect(find_button("settings.save_rule")!.disabled).toBe(false);
-  });
-});
+      expect(find_button("settings.all_emails_option")).toBeUndefined();
+      expect(find_button("settings.save_rule")!.disabled).toBe(false);
+    });
+  },
+);

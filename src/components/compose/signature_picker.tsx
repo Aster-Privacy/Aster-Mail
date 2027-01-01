@@ -27,6 +27,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { toolbar_button_class } from "@/components/compose/compose_toolbar/shared";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_overlay_layer } from "@/lib/overlay_layer_stack";
 import { use_signatures } from "@/contexts/signatures_context";
@@ -82,14 +83,13 @@ export function SignaturePicker({
     <Popover open={is_open} onOpenChange={set_is_open}>
       <PopoverTrigger asChild>
         <button
-          className={`press_scale w-9 h-9 p-0 inline-flex items-center justify-center flex-shrink-0 rounded-full transition-transform duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${is_open ? "bg-black/10 text-txt-primary dark:bg-white/10 dark:text-white" : "hover:bg-[var(--aster-hover)] text-txt-tertiary hover:text-txt-primary"}`}
+          className={toolbar_button_class(is_open)}
           disabled={disabled}
-          style={is_open ? { color: "var(--color-info)" } : undefined}
           title={t("mail.insert_signature")}
           type="button"
           onMouseDown={(e) => e.preventDefault()}
         >
-          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z" />
           </svg>
         </button>

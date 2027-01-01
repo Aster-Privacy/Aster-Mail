@@ -18,8 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { motion, AnimatePresence } from "framer-motion";
-import { TrashIcon, ArrowPathIcon } from "@heroicons/react/24/solid";
+import { AnimatePresence } from "framer-motion";
 
 import { MobileContactList } from "./mobile_contact_list";
 import { ContactDetailView } from "./mobile_contact_detail_view";
@@ -77,63 +76,24 @@ function MobileContactsPage({
         toggle_select={s.toggle_select}
       />
 
-      <AnimatePresence>
-        {s.show_delete_confirm && (
-          <motion.div
-            animate={{ opacity: 1 }}
-            className="fixed inset-0 z-[9999] flex items-center justify-center"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-          >
-            <div
-              className="absolute inset-0 aster_scrim"
-              onClick={s.cancel_delete_confirm}
-            />
-            <motion.div
-              animate={{ scale: 1, opacity: 1 }}
-              className="relative mx-6 w-full max-w-sm rounded-2xl p-6 bg-[var(--bg-primary)] border border-[var(--border-primary)]"
-              exit={s.reduce_motion ? undefined : { scale: 0.95, opacity: 0 }}
-              initial={s.reduce_motion ? false : { scale: 0.95, opacity: 0 }}
-              style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.3)" }}
-              transition={{ duration: 0.15 }}
-            >
-              <div className="flex flex-col items-center text-center">
-                <TrashIcon className="mb-3 h-10 w-10 text-red-500" />
-                <h3 className="text-[17px] font-semibold text-[var(--text-primary)]">
-                  {s.pending_delete_contact
-                    ? `${s.t("common.delete")} ${
-                        contact_display_name(s.pending_delete_contact) ||
-                        s.t("mail.contact")
-                      }?`
-                    : `${s.t("common.delete")} ${s.selected_ids.size} ${s.t("common.contacts").toLowerCase()}?`}
-                </h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-muted)]">
-                  {s.t("common.action_cannot_be_undone")}
-                </p>
-              </div>
-              <div className="mt-5 flex gap-3">
-                <button
-                  className="flex-1 rounded-xl py-2.5 text-[15px] font-medium text-[var(--text-primary)] bg-[var(--bg-tertiary)] active:opacity-80"
-                  disabled={s.is_mass_deleting}
-                  type="button"
-                  onClick={s.cancel_delete_confirm}
-                >
-                  {s.t("common.cancel")}
-                </button>
-                <button
-                  className="aster_btn_depth_destructive flex-1 rounded-xl py-2.5 text-[15px] font-semibold text-white active:brightness-90"
-                  disabled={s.is_mass_deleting}
-                  type="button"
-                  onClick={s.confirm_delete}
-                >
-                  {s.t("common.delete")}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ConfirmModal
+        hide_dont_ask
+        confirm_disabled={s.is_mass_deleting}
+        confirm_text={s.t("common.delete")}
+        confirm_variant="destructive"
+        description={s.t("common.contacts_in_trash_notice")}
+        dont_ask={false}
+        on_cancel={s.cancel_delete_confirm}
+        on_confirm={() => void s.confirm_delete()}
+        on_dont_ask_change={() => {}}
+        show={s.show_delete_confirm}
+        title={s.t("settings.delete_domain_title", {
+          domain: s.pending_delete_contact
+            ? contact_display_name(s.pending_delete_contact) ||
+              s.t("mail.contact")
+            : s.t("common.contact_count", { count: s.selected_ids.size }),
+        })}
+      />
 
       <AnimatePresence mode="wait">
         {s.selected_contact && !s.show_create && (
@@ -172,59 +132,21 @@ function MobileContactsPage({
         )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {s.show_sync_confirm && (
-          <motion.div
-            animate={{ opacity: 1 }}
-            className="fixed inset-0 z-[9999] flex items-center justify-center"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-          >
-            <div
-              className="absolute inset-0 aster_scrim"
-              onClick={() => s.set_show_sync_confirm(false)}
-            />
-            <motion.div
-              animate={{ scale: 1, opacity: 1 }}
-              className="relative mx-6 w-full max-w-sm rounded-2xl p-6 bg-[var(--bg-primary)] border border-[var(--border-primary)]"
-              exit={s.reduce_motion ? undefined : { scale: 0.95, opacity: 0 }}
-              initial={s.reduce_motion ? false : { scale: 0.95, opacity: 0 }}
-              style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.3)" }}
-              transition={{ duration: 0.15 }}
-            >
-              <div className="flex flex-col items-center text-center">
-                <ArrowPathIcon className="mb-3 h-10 w-10 text-[var(--accent-color)]" />
-                <h3 className="text-[17px] font-semibold text-[var(--text-primary)]">
-                  {s.t("common.sync_confirm_title")}
-                </h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-muted)]">
-                  {s.t("common.sync_confirm_message")}
-                </p>
-              </div>
-              <div className="mt-5 flex gap-3">
-                <button
-                  className="flex-1 rounded-xl py-2.5 text-[15px] font-medium text-[var(--text-primary)] bg-[var(--bg-tertiary)] active:opacity-80"
-                  type="button"
-                  onClick={() => s.set_show_sync_confirm(false)}
-                >
-                  {s.t("common.cancel")}
-                </button>
-                <button
-                  className="aster_btn_depth flex-1 rounded-xl py-2.5 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] active:brightness-90"
-                  type="button"
-                  onClick={() => {
-                    s.set_show_sync_confirm(false);
-                    s.handle_sync_contacts();
-                  }}
-                >
-                  {s.t("common.sync_button")}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ConfirmModal
+        hide_dont_ask
+        confirm_text={s.t("common.sync_button")}
+        confirm_variant="default"
+        description={s.t("common.sync_confirm_message")}
+        dont_ask={false}
+        on_cancel={() => s.set_show_sync_confirm(false)}
+        on_confirm={() => {
+          s.set_show_sync_confirm(false);
+          s.handle_sync_contacts();
+        }}
+        on_dont_ask_change={() => {}}
+        show={s.show_sync_confirm}
+        title={s.t("common.sync_confirm_title")}
+      />
 
       <ConfirmModal
         hide_dont_ask

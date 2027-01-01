@@ -128,10 +128,9 @@ export function use_folder_retention(): UseFolderRetention {
       set_load_failed(false);
     } else {
       set_load_failed(true);
-      show_toast(t("folder_retention.load_failed"), "error");
     }
     set_loading(false);
-  }, [t]);
+  }, []);
 
   use_remember_view("folder_retention", policies, !loading && !load_failed);
 
@@ -266,7 +265,7 @@ export function RetentionPolicyCard({
         : t("folder_retention.summary_trash");
   const summary = `${t("folder_retention.summary_older_than", {
     days: policy.retention_days,
-  })} · ${mode_summary}`;
+  })}, ${mode_summary}`;
 
   return (
     <Island

@@ -28,14 +28,14 @@ import {
 
 describe("event_fill_color", () => {
   it("maps picker swatches to the calendar app fills", () => {
-    expect(event_fill_color("#22c55e")).toBe("#2e7d43");
-    expect(event_fill_color("#3b82f6")).toBe("#3c62d6");
-    expect(event_fill_color("#EAB308")).toBe("#f2c218");
+    expect(event_fill_color("#22c55e")).toBe("#2f7d54");
+    expect(event_fill_color("#3b82f6")).toBe("#3d63c9");
+    expect(event_fill_color("#EAB308")).toBe("#e9bd55");
   });
 
   it("maps legacy colors to their current fill", () => {
-    expect(event_fill_color("#10b981")).toBe("#2e7d43");
-    expect(event_fill_color("#0ea5e9")).toBe("#3c62d6");
+    expect(event_fill_color("#10b981")).toBe("#2f7d54");
+    expect(event_fill_color("#0ea5e9")).toBe("#3d63c9");
   });
 
   it("keeps custom colors and css variables", () => {
@@ -44,11 +44,19 @@ describe("event_fill_color", () => {
   });
 });
 
+describe("dark event colors", () => {
+  it("uses a brighter shade in dark mode and still reads older shades", () => {
+    expect(event_fill_color("#3b82f6", true)).toBe("#5b82f5");
+    expect(event_fill_color("#3c62d6")).toBe("#3d63c9");
+    expect(event_fill_color("#123456", true)).toBe("#123456");
+  });
+});
+
 describe("event_ink_color", () => {
   it("uses dark ink on light fills and white ink on dark fills", () => {
-    expect(event_ink_color("#f2c218")).toBe("#111827");
-    expect(event_ink_color("#f08a24")).toBe("#111827");
-    expect(event_ink_color("#2e7d43")).toBe("#ffffff");
-    expect(event_ink_color("#3c62d6")).toBe("#ffffff");
+    expect(event_ink_color("#e9bd55")).toBe("#111827");
+    expect(event_ink_color("#e8935a")).toBe("#111827");
+    expect(event_ink_color("#2f7d54")).toBe("#ffffff");
+    expect(event_ink_color("#3d63c9")).toBe("#ffffff");
   });
 });

@@ -343,7 +343,7 @@ export function DomainResultRow({
             >
               {tld_description(tld, t)}
               {has_whois_privacy(result) &&
-                ` · ${t("settings.domain_purchase_summary_whois")}`}
+                `, ${t("settings.domain_purchase_summary_whois")}`}
             </p>
           )}
         </div>

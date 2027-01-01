@@ -48,6 +48,7 @@ import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { AdvancedFilterModal } from "@/components/search/advanced_filter_modal";
 import { SearchContentBanner } from "@/components/search/search_content_banner";
+import { search_panel_span } from "@/components/search/search_panel_span";
 import {
   SEARCH_PREVIEW_ROW_LAYOUT,
   SearchPreviewSkeleton,
@@ -108,6 +109,19 @@ interface SearchBarProps {
   search_context?: string;
 }
 
+export function next_preview_index(
+  current: number,
+  step: 1 | -1,
+  count: number,
+): number {
+  const next = current + step;
+
+  if (next >= count) return -1;
+  if (next < -1) return count - 1;
+
+  return next;
+}
+
 interface AnchorRect {
   top: number;
   left: number;
@@ -160,14 +174,26 @@ export function SearchBar({
   const dropdown_ref = useRef<HTMLDivElement>(null);
   const debounce_ref = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panel_id = useId();
+  const [active_index, set_active_index] = useState(-1);
 
   const [query, set_query] = useState(search_context || "");
   const [is_open, set_is_open] = useState(false);
   const [rect, set_rect] = useState<AnchorRect | null>(null);
   const [is_advanced_open, set_is_advanced_open] = useState(false);
 
+  const last_search_context_ref = useRef(search_context);
+
   useEffect(() => {
-    if (search_context === undefined) return;
+    const had_search = !!last_search_context_ref.current;
+
+    last_search_context_ref.current = search_context;
+    if (search_context === undefined) {
+      if (!had_search) return;
+      if (debounce_ref.current) clearTimeout(debounce_ref.current);
+      set_query("");
+
+      return;
+    }
     set_query((prev) => (prev === search_context ? prev : search_context));
   }, [search_context]);
 
@@ -313,10 +339,28 @@ export function SearchBar({
 
       return;
     }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!is_panel_open || preview_results.length === 0) return;
+      e.preventDefault();
+      set_active_index(
+        next_preview_index(
+          active_index,
+          e.key === "ArrowDown" ? 1 : -1,
+          preview_results.length,
+        ),
+      );
+
+      return;
+    }
     if (e.key === "Enter") {
       e.preventDefault();
       if (is_page_filter) {
         input_ref.current?.blur();
+
+        return;
+      }
+      if (active_result) {
+        get_preview_click_handler(active_result.id)();
 
         return;
       }
@@ -486,6 +530,14 @@ export function SearchBar({
       search_state.is_searching ||
       search_state.index_building);
 
+  const active_result = is_preview_stale
+    ? undefined
+    : preview_results[active_index];
+
+  useEffect(() => {
+    set_active_index(-1);
+  }, [query, is_open]);
+
   const handle_preview_click = useCallback(
     (id: string) => {
       close();
@@ -521,8 +573,9 @@ export function SearchBar({
     ? {
         position: "fixed",
         top: rect.bottom + (is_pill ? 6 : -1),
-        left: rect.left,
-        width: rect.width,
+        ...(is_pill
+          ? search_panel_span(rect, window.innerWidth)
+          : { left: rect.left, width: rect.width }),
         zIndex: 60,
       }
     : undefined;
@@ -531,7 +584,7 @@ export function SearchBar({
     <>
       <div
         ref={wrapper_ref}
-        className={`flex-1 relative ${is_pill ? (is_full_width ? "min-w-0" : "min-w-0 max-w-[620px]") : "min-w-[200px] max-w-[640px]"}`}
+        className={`flex-1 relative ${is_pill ? (is_full_width ? "min-w-0" : "min-w-0 max-w-[clamp(400px,40vw,720px)]") : "min-w-[200px] max-w-[640px]"}`}
         data-onboarding="search-bar"
       >
         <div
@@ -560,12 +613,19 @@ export function SearchBar({
           }
         >
           <MagnifyingGlassIcon
-            className={`text-[var(--text-secondary)] flex-shrink-0 ${is_pill ? "w-5 h-5" : "w-4 h-4"}`}
+            className={`text-[var(--text-secondary)] flex-shrink-0 ${is_pill ? "w-5 h-5" : "w-4 h-4"} ${is_pill && (query || is_open) ? "max-[359px]:hidden" : ""}`}
           />
           <input
             ref={input_ref}
+            aria-activedescendant={
+              active_result ? `${panel_id}_${active_result.id}` : undefined
+            }
             aria-autocomplete={is_page_filter ? undefined : "list"}
-            aria-controls={is_panel_open ? panel_id : undefined}
+            aria-controls={
+              is_panel_open && preview_results.length > 0
+                ? `${panel_id}_results`
+                : undefined
+            }
             aria-expanded={is_page_filter ? undefined : is_panel_open}
             aria-haspopup={is_page_filter ? undefined : "listbox"}
             className={`flex-1 min-w-0 bg-transparent outline-none border-0 ring-0 focus:outline-none focus:ring-0 focus:border-0 text-sm ${
@@ -613,7 +673,7 @@ export function SearchBar({
             {is_pill && !is_page_filter && (
               <button
                 aria-label={t("mail.advanced_search")}
-                className="search_icon_btn p-1.5 rounded-full"
+                className={`search_icon_btn p-1.5 rounded-full ${query || is_open ? "max-sm:!hidden" : ""}`}
                 type="button"
                 onClick={() => {
                   close();
@@ -743,12 +803,19 @@ export function SearchBar({
                     correction={active_correction}
                     on_dismiss={dismiss_correction}
                   />
-                  <div className="p-1.5 max-h-[420px] overflow-y-auto">
+                  <div
+                    aria-label={t("common.search")}
+                    className="p-1.5 max-h-[min(420px,calc(100dvh-180px))] overflow-y-auto"
+                    id={`${panel_id}_results`}
+                    role="listbox"
+                  >
                     {preview_results.map((result) => (
                       <PreviewRow
                         key={result.id}
                         date_options={date_options}
+                        is_active={result === active_result}
                         on_click={get_preview_click_handler(result.id)}
+                        option_id={`${panel_id}_${result.id}`}
                         result={result}
                         terms={preview_terms}
                       />
@@ -834,11 +901,15 @@ const PreviewRow = memo(function PreviewRow({
   date_options,
   terms,
   on_click,
+  option_id,
+  is_active,
 }: {
   result: SearchResultItem;
   date_options: FormatOptions;
   terms: string[];
   on_click: () => void;
+  option_id: string;
+  is_active: boolean;
 }) {
   const { t } = use_i18n();
   const { preferences } = use_preferences();
@@ -847,13 +918,23 @@ const PreviewRow = memo(function PreviewRow({
     t("common.unknown_sender"),
   );
   const participants = shown_name;
+  const row_ref = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (is_active) row_ref.current?.scrollIntoView?.({ block: "nearest" });
+  }, [is_active]);
 
   return (
     <button
+      ref={row_ref}
+      aria-selected={is_active}
       className={cn(
         "search_list_row rounded-[var(--aster-radius-item)] text-start",
+        is_active && "bg-[var(--aster-hover)]",
         SEARCH_PREVIEW_ROW_LAYOUT,
       )}
+      id={option_id}
+      role="option"
       type="button"
       onClick={on_click}
     >

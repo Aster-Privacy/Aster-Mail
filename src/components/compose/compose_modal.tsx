@@ -147,6 +147,7 @@ export function ComposeModal({
           <motion.div
             key="compose-modal"
             animate={{ opacity: 1, y: 0 }}
+            data-toast-clear="card"
             className={`fixed z-50 flex flex-col shadow-[var(--aster-floating-shadow)] bg-[var(--aster-dialog-bg,var(--modal-bg))] ${
               compose_shell_mode(is_minimized, is_expanded) === "minimized"
                 ? "sm:w-[320px] sm:h-auto sm:rounded-t-[var(--aster-radius-floating)]"
@@ -320,10 +321,7 @@ export function ComposeModal({
                   has_recipients: true,
                   schedule_picker_element: (
                     <SchedulePicker
-                      disabled={
-                        !compose.has_sendable_recipients ||
-                        compose.attachments.length > 0
-                      }
+                      disabled={compose.attachments.length > 0}
                       on_schedule={compose.set_scheduled_time}
                       scheduled_time={compose.scheduled_time}
                       tooltip_key={
@@ -336,7 +334,6 @@ export function ComposeModal({
                   expiration_picker_element: (
                     <ExpirationPicker
                       show_password_option
-                      disabled={!compose.has_sendable_recipients}
                       expires_at={compose.expires_at}
                       on_expiration_change={compose.set_expires_at}
                       on_password_change={compose.set_expiry_password}

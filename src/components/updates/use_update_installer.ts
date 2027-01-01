@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 import {
   download_and_install_update,
@@ -65,104 +65,119 @@ export function estimate_seconds_left(
   return Math.max(0, (total - downloaded) / rate);
 }
 
+let current_state: UpdateInstallState = IDLE_STATE;
+let is_running = false;
+let started_at: number | null = null;
+let smoothed_seconds: number | null = null;
+let pending_progress: UpdateProgress | null = null;
+let flush_timer: number | null = null;
+let last_flush = 0;
+const listeners = new Set<() => void>();
+
+function set_state(next: UpdateInstallState): void {
+  current_state = next;
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function get_state(): UpdateInstallState {
+  return current_state;
+}
+
+function cancel_flush(): void {
+  if (flush_timer !== null) {
+    window.clearTimeout(flush_timer);
+    flush_timer = null;
+  }
+  pending_progress = null;
+}
+
+function apply_progress(p: UpdateProgress): void {
+  last_flush = Date.now();
+  if (started_at === null) started_at = Date.now();
+
+  const raw = estimate_seconds_left(
+    p.downloaded,
+    p.total,
+    Date.now() - started_at,
+  );
+
+  if (raw === null || smoothed_seconds === null) {
+    smoothed_seconds = raw;
+  } else {
+    smoothed_seconds += (raw - smoothed_seconds) * ETA_SMOOTHING;
+  }
+
+  set_state({
+    phase: "downloading",
+    percent: update_progress_percent(p),
+    downloaded: p.downloaded,
+    total: p.total,
+    seconds_left: smoothed_seconds,
+  });
+}
+
+function handle_progress(p: UpdateProgress): void {
+  if (p.phase === "installing") {
+    cancel_flush();
+    set_state({
+      phase: "installing",
+      percent: 100,
+      downloaded: p.downloaded,
+      total: p.total,
+      seconds_left: null,
+    });
+
+    return;
+  }
+
+  const since_last = Date.now() - last_flush;
+
+  if (started_at === null || since_last >= PROGRESS_FLUSH_MS) {
+    cancel_flush();
+    apply_progress(p);
+
+    return;
+  }
+
+  pending_progress = p;
+  if (flush_timer !== null) return;
+  flush_timer = window.setTimeout(() => {
+    flush_timer = null;
+    const latest = pending_progress;
+
+    pending_progress = null;
+    if (latest) apply_progress(latest);
+  }, PROGRESS_FLUSH_MS - since_last);
+}
+
+export function reset_update_installer(): void {
+  cancel_flush();
+  is_running = false;
+  set_state(IDLE_STATE);
+}
+
 export function use_update_installer(
   install: (
     on_progress: (p: UpdateProgress) => void,
   ) => Promise<void> = download_and_install_update,
 ) {
-  const [state, set_state] = useState<UpdateInstallState>(IDLE_STATE);
-  const running_ref = useRef(false);
-  const started_at_ref = useRef<number | null>(null);
-  const smoothed_ref = useRef<number | null>(null);
-
-  const pending_ref = useRef<UpdateProgress | null>(null);
-  const flush_timer_ref = useRef<number | null>(null);
-  const last_flush_ref = useRef(0);
-
-  const cancel_flush = useCallback(() => {
-    if (flush_timer_ref.current !== null) {
-      window.clearTimeout(flush_timer_ref.current);
-      flush_timer_ref.current = null;
-    }
-    pending_ref.current = null;
-  }, []);
-
-  useEffect(() => cancel_flush, [cancel_flush]);
-
-  const apply_progress = useCallback((p: UpdateProgress) => {
-    last_flush_ref.current = Date.now();
-    if (started_at_ref.current === null) {
-      started_at_ref.current = Date.now();
-    }
-
-    const raw = estimate_seconds_left(
-      p.downloaded,
-      p.total,
-      Date.now() - started_at_ref.current,
-    );
-    const previous = smoothed_ref.current;
-    const smoothed =
-      raw === null
-        ? null
-        : previous === null
-          ? raw
-          : previous + (raw - previous) * ETA_SMOOTHING;
-
-    smoothed_ref.current = smoothed;
-
-    set_state({
-      phase: "downloading",
-      percent: update_progress_percent(p),
-      downloaded: p.downloaded,
-      total: p.total,
-      seconds_left: smoothed,
-    });
-  }, []);
-
-  const handle_progress = useCallback(
-    (p: UpdateProgress) => {
-      if (p.phase === "installing") {
-        cancel_flush();
-        set_state({
-          phase: "installing",
-          percent: 100,
-          downloaded: p.downloaded,
-          total: p.total,
-          seconds_left: null,
-        });
-
-        return;
-      }
-
-      const since_last = Date.now() - last_flush_ref.current;
-
-      if (started_at_ref.current === null || since_last >= PROGRESS_FLUSH_MS) {
-        cancel_flush();
-        apply_progress(p);
-
-        return;
-      }
-
-      pending_ref.current = p;
-      if (flush_timer_ref.current !== null) return;
-      flush_timer_ref.current = window.setTimeout(() => {
-        flush_timer_ref.current = null;
-        const latest = pending_ref.current;
-
-        pending_ref.current = null;
-        if (latest) apply_progress(latest);
-      }, PROGRESS_FLUSH_MS - since_last);
-    },
-    [apply_progress, cancel_flush],
-  );
+  const state = useSyncExternalStore(subscribe, get_state);
 
   const start = useCallback(async () => {
-    if (running_ref.current) return;
-    running_ref.current = true;
+    if (is_running) return;
+    is_running = true;
     cancel_flush();
-    last_flush_ref.current = 0;
-    started_at_ref.current = null;
-    smoothed_ref.current = null;
+    last_flush = 0;
+    started_at = null;
+    smoothed_seconds = null;
     set_state({ ...IDLE_STATE, phase: "preparing" });
     try {
       await install(handle_progress);
@@ -171,12 +186,12 @@ export function use_update_installer(
       cancel_flush();
       set_state({ ...IDLE_STATE, phase: "failed" });
     } finally {
-      running_ref.current = false;
+      is_running = false;
     }
-  }, [install, handle_progress, cancel_flush]);
+  }, [install]);
 
   const reset = useCallback(() => {
-    if (running_ref.current) return;
+    if (is_running) return;
     set_state(IDLE_STATE);
   }, []);
 

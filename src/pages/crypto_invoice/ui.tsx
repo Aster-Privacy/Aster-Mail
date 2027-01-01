@@ -123,7 +123,9 @@ export function notice({
   return (
     <div
       className={`flex items-start gap-2.5 text-start text-[13px] leading-5 ${
-        is_warning ? "font-medium text-amber-500" : "text-txt-secondary"
+        is_warning
+          ? "font-medium text-amber-700 dark:text-[var(--color-warning)]"
+          : "text-txt-secondary"
       }`}
       role={role}
     >

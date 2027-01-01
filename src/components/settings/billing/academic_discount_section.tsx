@@ -318,6 +318,7 @@ export function AcademicDiscountSection({
     <IslandSection
       bare
       description={t("settings.academic_discount_description")}
+      icon={<AcademicCapIcon />}
       title={t("settings.academic_discount_title")}
     >
       {verified_panel && <Island padding="md">{verified_panel}</Island>}

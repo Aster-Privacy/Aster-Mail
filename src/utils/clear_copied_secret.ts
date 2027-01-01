@@ -17,12 +17,30 @@
 //
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+import { has_tauri_runtime } from "@/lib/tauri_runtime";
+
 const CLEAR_COPIED_SECRET_MS = 60_000;
+
+async function can_read_quietly(): Promise<boolean> {
+  if (has_tauri_runtime()) return true;
+
+  try {
+    const permission = await navigator.permissions?.query({
+      name: "clipboard-read" as PermissionName,
+    });
+
+    return permission?.state === "granted";
+  } catch {
+    return false;
+  }
+}
 
 export function clear_copied_secret(value: string): void {
   setTimeout(() => {
     void (async () => {
       try {
+        if (!(await can_read_quietly())) return;
+
         const current = await navigator.clipboard.readText();
 
         if (current === value) await navigator.clipboard.writeText("");

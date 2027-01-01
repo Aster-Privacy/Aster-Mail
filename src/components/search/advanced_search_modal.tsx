@@ -42,6 +42,7 @@ import { SearchResultRow } from "@/components/search/search_result_item";
 import { use_advanced_search_modal } from "@/components/search/use_advanced_search_modal";
 import { use_dialog_shell } from "@/lib/use_dialog_shell";
 import { format_decimal } from "@/lib/utils";
+import { StatusAlert } from "@/components/ui/status_alert";
 
 interface OperatorHint {
   op: string;
@@ -228,25 +229,9 @@ export function AdvancedSearchModal({
                     className="p-4"
                     initial={reduce_motion ? false : { opacity: 0, y: -10 }}
                   >
-                    <div
-                      className="p-4 rounded-lg text-sm flex items-start gap-3"
-                      style={{
-                        backgroundColor: "rgba(239, 68, 68, 0.1)",
-                        color: "var(--color-danger)",
-                      }}
-                    >
-                      <svg
-                        className="w-5 h-5 flex-shrink-0 mt-0.5"
-                        fill="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
-                      </svg>
-                      <div>
-                        <p className="font-medium">{t("mail.search_error")}</p>
-                        <p className="text-xs mt-1 opacity-80">{state.error}</p>
-                      </div>
-                    </div>
+                    <StatusAlert title={t("mail.search_error")} tone="error">
+                      {state.error}
+                    </StatusAlert>
                   </motion.div>
                 )}
 

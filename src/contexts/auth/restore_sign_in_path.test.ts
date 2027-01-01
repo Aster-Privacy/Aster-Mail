@@ -108,6 +108,20 @@ describe("build_restore_sign_in_path", () => {
     );
   });
 
+  it("keeps the full address so the form shows its real ending", () => {
+    expect(
+      build_restore_sign_in_path("ken@astermail.org", "/inbox", "", {
+        reason: "session_expired",
+      }),
+    ).toBe("/sign-in?u=ken%40astermail.org&reason=session_expired");
+  });
+
+  it("keeps the reason when no account is saved", () => {
+    expect(
+      build_restore_sign_in_path("", "/inbox", "", { reason: "inactivity" }),
+    ).toBe("/sign-in?reason=inactivity");
+  });
+
   it("returns the bare sign-in page when nothing is kept", () => {
     expect(build_restore_sign_in_path("", "/inbox", "")).toBe("/sign-in");
   });

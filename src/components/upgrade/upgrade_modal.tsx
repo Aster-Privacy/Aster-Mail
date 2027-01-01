@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { ChangeEvent, ComponentType, SVGProps } from "react";
+import type { ComponentType, SVGProps } from "react";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -58,6 +58,7 @@ import {
 } from "@/components/ui/modal";
 import { Progress } from "@/components/ui/progress";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
+import { OptionSelect } from "@/components/ui/option_select";
 import { Spinner } from "@/components/ui/spinner";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
@@ -90,7 +91,7 @@ import { PlanPaymentMethodModal } from "@/components/settings/billing/plan_payme
 import { CryptoTermModal } from "@/components/settings/billing/crypto_term_modal";
 import { PlanChangeConfirmModal } from "@/components/settings/billing/plan_change_confirm_modal";
 import { is_payment_navigation } from "@/lib/payment_navigation";
-import { cn, format_bytes } from "@/lib/utils";
+import { format_bytes } from "@/lib/utils";
 import { scroll_to_storage_addons } from "@/components/layout/storage_meter";
 import {
   close_upgrade_modal,
@@ -454,11 +455,16 @@ export function UpgradeModal() {
   const plan_name = limits?.plan_name ?? null;
   const plan_code = limits?.plan_code ?? null;
 
+  const family_plan_index = is_resume
+    ? -1
+    : FAMILY_PLAN_TIERS.findIndex((entry) => entry.id === plan_code);
+  const is_family_upgrade = family_plan_index !== -1;
+
   const individual_tiers = useMemo(() => upgrade_tiers(plan_code), [plan_code]);
 
   const family_tiers = useMemo<PlanTier[]>(
     () =>
-      FAMILY_PLAN_TIERS.map((entry) => ({
+      FAMILY_PLAN_TIERS.slice(family_plan_index + 1).map((entry) => ({
         id: entry.id,
         name: entry.name,
         description: entry.description,
@@ -475,10 +481,13 @@ export function UpgradeModal() {
         ),
         is_recommended: entry.is_recommended,
       })),
-    [],
+    [family_plan_index],
   );
 
-  const tiers = audience === "family" ? family_tiers : individual_tiers;
+  const tiers =
+    is_family_upgrade || audience === "family"
+      ? family_tiers
+      : individual_tiers;
 
   const yearly_save_percent = useMemo(() => {
     const best = tiers.reduce((acc, entry) => {
@@ -600,9 +609,7 @@ export function UpgradeModal() {
     close_upgrade_modal();
   };
 
-  const handle_currency_change = (event: ChangeEvent<HTMLSelectElement>) => {
-    const next = event.target.value;
-
+  const handle_currency_change = (next: string) => {
     set_currency(next);
     try {
       localStorage.setItem(CURRENCY_STORAGE_KEY, next);
@@ -610,40 +617,6 @@ export function UpgradeModal() {
       return;
     }
   };
-
-  const scroll_probe_ref = useRef<HTMLSpanElement | null>(null);
-  const [has_more_below, set_has_more_below] = useState(false);
-
-  const measure_scroll_edge = () => {
-    const body = scroll_probe_ref.current?.parentElement;
-
-    if (!body) return;
-
-    set_has_more_below(
-      body.scrollHeight - body.scrollTop - body.clientHeight > 1,
-    );
-  };
-
-  useEffect(() => {
-    if (!state.is_open) return;
-
-    const body = scroll_probe_ref.current?.parentElement;
-    const frame = requestAnimationFrame(measure_scroll_edge);
-
-    if (!body || typeof ResizeObserver === "undefined") {
-      return () => cancelAnimationFrame(frame);
-    }
-
-    const observer = new ResizeObserver(measure_scroll_edge);
-
-    observer.observe(body);
-    Array.from(body.children).forEach((child) => observer.observe(child));
-
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-    };
-  });
 
   useEffect(() => {
     if (state.is_open && state.preselect_interval) {
@@ -741,7 +714,11 @@ export function UpgradeModal() {
           REQUIRED_FOR_LIMIT[state.limit_key] ??
           null);
 
-  const required_plan_name = required_tier?.name ?? default_tier?.name ?? null;
+  const required_plan_name =
+    (is_family_upgrade ? default_tier?.name : null) ??
+    required_tier?.name ??
+    default_tier?.name ??
+    null;
 
   const required_for_text =
     required_for && required_plan_name
@@ -975,8 +952,7 @@ export function UpgradeModal() {
           )}
         </ModalHeader>
 
-        <ModalBody className="space-y-4" onScroll={measure_scroll_edge}>
-          <span ref={scroll_probe_ref} hidden />
+        <ModalBody className="space-y-4">
           {limit_note ? (
             <p className="text-[13px] leading-5 text-txt-muted">
               {limit_note}
@@ -1081,37 +1057,37 @@ export function UpgradeModal() {
                       </button>
                     ))}
                   </div>
-                  <select
+                  <OptionSelect
                     aria-label={t("settings.select_currency")}
-                    className="cursor-pointer appearance-none bg-transparent text-[12px] text-txt-muted underline-offset-4 outline-none transition-colors hover:text-txt-primary hover:underline focus-visible:underline"
+                    className="w-auto"
+                    options={SUPPORTED_CURRENCIES.map((entry) => ({
+                      value: entry.code,
+                      label: entry.label,
+                    }))}
                     value={currency}
-                    onChange={handle_currency_change}
-                  >
-                    {SUPPORTED_CURRENCIES.map((entry) => (
-                      <option key={entry.code} value={entry.code}>
-                        {entry.label}
-                      </option>
-                    ))}
-                  </select>
+                    on_value_change={handle_currency_change}
+                  />
                 </div>
-                <button
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium text-[var(--accent-color,#3b82f6)] underline-offset-4 transition-colors hover:bg-surf-hover active:bg-surf-tertiary focus-visible:underline focus-visible:outline-none"
-                  type="button"
-                  onClick={() =>
-                    set_audience(
-                      audience === "family" ? "individual" : "family",
-                    )
-                  }
-                >
-                  {audience === "individual" ? (
-                    <UsersIcon aria-hidden="true" className="h-4 w-4" />
-                  ) : (
-                    <UserIcon aria-hidden="true" className="h-4 w-4" />
-                  )}
-                  {audience === "family"
-                    ? t("settings.plan_picker_individual_link")
-                    : t("settings.plan_picker_family_link")}
-                </button>
+                {!is_family_upgrade && (
+                  <button
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium text-[var(--accent-color,#3b82f6)] underline-offset-4 transition-colors hover:bg-surf-hover active:bg-surf-tertiary focus-visible:underline focus-visible:outline-none"
+                    type="button"
+                    onClick={() =>
+                      set_audience(
+                        audience === "family" ? "individual" : "family",
+                      )
+                    }
+                  >
+                    {audience === "individual" ? (
+                      <UsersIcon aria-hidden="true" className="h-4 w-4" />
+                    ) : (
+                      <UserIcon aria-hidden="true" className="h-4 w-4" />
+                    )}
+                    {audience === "family"
+                      ? t("settings.plan_picker_individual_link")
+                      : t("settings.plan_picker_family_link")}
+                  </button>
+                )}
               </div>
 
               <div
@@ -1193,71 +1169,49 @@ export function UpgradeModal() {
           )}
 
           {!is_first_load && !limits_failed && tiers.length === 0 && (
-            <ul className="flex flex-col gap-2">
-              {[
-                t("settings.upgrade_perk_storage"),
-                t("settings.upgrade_perk_aliases"),
-                t("settings.upgrade_perk_domains"),
-                t("settings.upgrade_perk_features"),
-              ].map((perk) => (
-                <li
-                  key={perk}
-                  className="flex items-start gap-2 text-[13px] leading-5 text-txt-secondary"
-                >
-                  <CheckCircleIcon
-                    aria-hidden="true"
-                    className="mt-px size-[18px] shrink-0 text-[var(--accent-blue)]"
-                  />
-                  <span>{perk}</span>
-                </li>
-              ))}
-            </ul>
+            <p className="text-[13px] leading-5 text-txt-secondary">
+              {t("settings.plan_top_tier_title")}
+            </p>
           )}
 
-          <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center text-[12px] text-txt-muted">
-            <span>
-              {t("settings.money_back_guarantee")} ·{" "}
-              {t("settings.cancel_anytime")}
-            </span>
-          </p>
+          {tiers.length > 0 && (
+            <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center text-[12px] text-txt-muted">
+              <span>
+                {t("settings.money_back_guarantee")}.{" "}
+                {t("settings.cancel_anytime")}
+              </span>
+            </p>
+          )}
         </ModalBody>
 
-        <ModalFooter
-          className={cn(
-            "flex items-center justify-between gap-3 border-t transition-colors",
-            has_more_below ? "border-edge-secondary" : "border-transparent",
-          )}
-        >
+        <ModalFooter className="pt-4">
           {is_storage ? (
             <Button
+              className="me-auto"
               disabled={is_starting}
-              size="sm"
-              variant="secondary"
+              variant="outline"
               onClick={handle_buy_storage}
             >
               {t("settings.upgrade_buy_storage")}
             </Button>
           ) : (
             <Button
+              className="me-auto"
               disabled={is_starting}
-              size="sm"
-              variant="secondary"
+              variant="outline"
               onClick={handle_compare_plans}
             >
               {t("settings.compare_all_features")}
             </Button>
           )}
-          <span className="flex items-center gap-1">
-            {is_starting && <Spinner size="xs" />}
-            <Button
-              disabled={is_starting}
-              size="sm"
-              variant="secondary"
-              onClick={close_upgrade_modal}
-            >
-              {t("common.not_now")}
-            </Button>
-          </span>
+          {is_starting && <Spinner size="xs" />}
+          <Button
+            disabled={is_starting}
+            variant="outline"
+            onClick={close_upgrade_modal}
+          >
+            {t("common.not_now")}
+          </Button>
         </ModalFooter>
       </Modal>
 

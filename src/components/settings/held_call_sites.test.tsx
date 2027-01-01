@@ -38,20 +38,55 @@ const HELD_CALL_SITES: { endpoint: string; file: string }[] = [
     endpoint: "forwarding create, update",
     file: "src/components/settings/hooks/use_forwarding_rule_save.ts",
   },
-  { endpoint: "mail rule create, update", file: "src/stores/mail_rules_store.ts" },
-  { endpoint: "rule script save, delete", file: "src/hooks/use_rule_script.ts" },
-  { endpoint: "mail rule editor", file: "src/components/modals/rule_editor_modal.tsx" },
-  { endpoint: "sender rule from inbox", file: "src/components/email/inbox/category_sender_rule.ts" },
-  { endpoint: "recovery email save, remove", file: "src/services/api/recovery_email.ts" },
-  { endpoint: "recovery email settings", file: "src/components/settings/account_section.tsx" },
-  { endpoint: "recovery email mobile settings", file: "src/pages/mobile/settings/account_section.tsx" },
-  { endpoint: "password change, session revoke", file: "src/components/settings/hooks/use_security/hook.ts" },
-  { endpoint: "two-factor off", file: "src/components/settings/totp_disable_modal.tsx" },
-  { endpoint: "hardware key remove", file: "src/components/settings/security/hardware_keys_section.tsx" },
+  {
+    endpoint: "mail rule create, update",
+    file: "src/stores/mail_rules_store.ts",
+  },
+  {
+    endpoint: "rule script save, delete",
+    file: "src/hooks/use_rule_script.ts",
+  },
+  {
+    endpoint: "mail rule editor",
+    file: "src/components/modals/rule_editor_modal.tsx",
+  },
+  {
+    endpoint: "sender rule from inbox",
+    file: "src/components/email/inbox/category_sender_rule.ts",
+  },
+  {
+    endpoint: "recovery email save, remove",
+    file: "src/services/api/recovery_email.ts",
+  },
+  {
+    endpoint: "recovery email settings",
+    file: "src/components/settings/account_section.tsx",
+  },
+  {
+    endpoint: "password change, session revoke",
+    file: "src/components/settings/hooks/use_security/hook.ts",
+  },
+  {
+    endpoint: "two-factor off",
+    file: "src/components/settings/totp_disable_modal.tsx",
+  },
+  {
+    endpoint: "hardware key remove",
+    file: "src/components/settings/security/hardware_keys_section.tsx",
+  },
   { endpoint: "data export", file: "src/components/settings/export_modal.tsx" },
-  { endpoint: "PGP export", file: "src/components/settings/hooks/use_encryption.ts" },
-  { endpoint: "trusted device revoke, revoke all", file: "src/components/settings/trusted_devices_panel.tsx" },
-  { endpoint: "account recovery complete", file: "src/pages/forgot_password/use_recovery_flow.ts" },
+  {
+    endpoint: "PGP export",
+    file: "src/components/settings/hooks/use_encryption.ts",
+  },
+  {
+    endpoint: "trusted device revoke, revoke all",
+    file: "src/components/settings/trusted_devices_panel.tsx",
+  },
+  {
+    endpoint: "account recovery complete",
+    file: "src/pages/forgot_password/use_recovery_flow.ts",
+  },
 ];
 
 function source(file: string): string {
@@ -59,11 +94,14 @@ function source(file: string): string {
 }
 
 describe("held call sites", () => {
-  it.each(HELD_CALL_SITES)("$endpoint checks for a held response", ({ file }) => {
-    const text = source(file);
+  it.each(HELD_CALL_SITES)(
+    "$endpoint checks for a held response",
+    ({ file }) => {
+      const text = source(file);
 
-    expect(/held_of\(|\.held\b|get_last_save_held/.test(text)).toBe(true);
-  });
+      expect(/held_of\(|\.held\b|get_last_save_held/.test(text)).toBe(true);
+    },
+  );
 
   it("shows when a held mail app turns on", () => {
     const modal = source("src/components/settings/smtp_token_create_modal.tsx");

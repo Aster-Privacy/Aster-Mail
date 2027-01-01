@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { on_user_scroll } from "@/lib/settings_anchor";
+import { flash_settings_row } from "@/lib/settings_highlight";
 
 const FIRST_ATTEMPT_MS = 120;
 const RETRY_INTERVAL_MS = 150;
@@ -97,13 +99,20 @@ export function start_scroll_seek(
 ): () => void {
   let attempts = 0;
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let release: (() => void) | null = null;
+
+  const settle = (target: HTMLElement | null) => {
+    if (timer) clearTimeout(timer);
+    release?.();
+    on_settled(target);
+  };
 
   const attempt = () => {
     attempts += 1;
     const target = find_scroll_target(container, label);
 
     if (target || attempts >= MAX_ATTEMPTS) {
-      on_settled(target);
+      settle(target);
 
       return;
     }
@@ -111,16 +120,15 @@ export function start_scroll_seek(
   };
 
   timer = setTimeout(attempt, FIRST_ATTEMPT_MS);
+  release = on_user_scroll(() => settle(null));
 
   return () => {
+    release?.();
     if (timer) clearTimeout(timer);
   };
 }
 
 const HIGHLIGHT_ROW_SELECTOR = ".aster_island_row, [data-settings-row]";
-const HIGHLIGHT_DURATION_MS = 1600;
-const HIGHLIGHT_COLOR =
-  "color-mix(in srgb, var(--accent-color, #3b82f6) 18%, transparent)";
 
 export function find_highlight_row(target: HTMLElement): HTMLElement {
   const row = target.closest<HTMLElement>(HIGHLIGHT_ROW_SELECTOR);
@@ -129,15 +137,5 @@ export function find_highlight_row(target: HTMLElement): HTMLElement {
 }
 
 export function highlight_settings_target(target: HTMLElement): void {
-  const row = find_highlight_row(target);
-
-  if (typeof row.animate !== "function") return;
-  row.animate(
-    [
-      { backgroundColor: HIGHLIGHT_COLOR, offset: 0 },
-      { backgroundColor: HIGHLIGHT_COLOR, offset: 0.4 },
-      { backgroundColor: "transparent", offset: 1 },
-    ],
-    { duration: HIGHLIGHT_DURATION_MS, easing: "ease-out" },
-  );
+  flash_settings_row(find_highlight_row(target));
 }

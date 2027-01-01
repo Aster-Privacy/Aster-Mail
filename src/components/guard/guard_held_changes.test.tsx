@@ -186,9 +186,11 @@ vi.mock("@/services/guard/guard_changes", () => ({
 
 import * as toast from "@/components/toast/simple_toast";
 import {
+  format_time_left,
   GuardHeldChanges,
   hold_progress,
 } from "@/components/guard/guard_held_changes";
+import { set_display_locale } from "@/utils/date_format";
 import {
   GUARD_PANIC_OPEN_EVENT,
   GuardPanicDialog,
@@ -272,6 +274,20 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+});
+
+describe("format_time_left", () => {
+  afterEach(() => set_display_locale(undefined));
+
+  it("uses the app's language", () => {
+    const now = Date.parse("2026-11-20T10:00:00Z");
+
+    set_display_locale("de");
+
+    expect(format_time_left("2026-11-20T13:00:00Z", now)).toBe(
+      "in 3 Stunden",
+    );
+  });
 });
 
 describe("GuardHeldChanges", () => {

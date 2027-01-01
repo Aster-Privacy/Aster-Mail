@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useEffect, useState } from "react";
+import { AdjustmentsHorizontalIcon } from "@heroicons/react/24/solid";
 import {
   Button,
   InfoPopover,
@@ -214,7 +215,10 @@ export function GuardSection() {
         )}
       </IslandSection>
       {is_on && (
-        <IslandSection title={t("guard.section_protections_title")}>
+        <IslandSection
+          icon={<AdjustmentsHorizontalIcon />}
+          title={t("guard.section_protections_title")}
+        >
           <GuardSwitchesPanel
             device={device}
             status={status}

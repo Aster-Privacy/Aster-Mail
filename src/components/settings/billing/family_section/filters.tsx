@@ -259,11 +259,7 @@ export function ConsentGateDialog({
             {t("settings.fam_consent_body", { count: member_count })}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <div className="px-1 pb-2">
-          <div className="rounded-[var(--aster-radius-field)] bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-4 py-3 text-sm text-txt-secondary">
-            {description}
-          </div>
-        </div>
+        <p className="text-sm text-txt-secondary">{description}</p>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={on_close}>
             {t("settings.fam_consent_cancel")}

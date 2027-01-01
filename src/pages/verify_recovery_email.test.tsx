@@ -118,4 +118,23 @@ describe("VerifyRecoveryEmailPage", () => {
       null,
     );
   });
+
+  it("offers the same retry to a signed-in person", async () => {
+    link_status_mock.mockResolvedValue("unreachable");
+    auth_state.is_authenticated = true;
+
+    try {
+      await render_at("/verify-recovery-email#good_token");
+      expect(container.textContent).toContain("common.retry");
+
+      const retry = Array.from(container.querySelectorAll("button")).find(
+        (button) => button.textContent?.includes("common.retry"),
+      );
+
+      await act(async () => retry!.click());
+      expect(link_status_mock).toHaveBeenCalledTimes(2);
+    } finally {
+      auth_state.is_authenticated = false;
+    }
+  });
 });

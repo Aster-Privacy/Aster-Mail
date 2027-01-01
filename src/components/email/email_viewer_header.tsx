@@ -65,7 +65,7 @@ export function EmailViewerHeader({
       transition={{ duration: reduce_motion ? 0 : 0.3, delay: 0.1 }}
     >
       <motion.button
-        className="text-[var(--accent-color)] hover:text-[var(--accent-color-hover)] font-medium transition-all px-2 py-1 rounded-lg"
+        className="text-[var(--accent-text)] hover:text-[var(--accent-color-hover)] font-medium transition-all px-2 py-1 rounded-lg"
         whileHover={{
           x: -4,
           backgroundColor:
@@ -79,6 +79,7 @@ export function EmailViewerHeader({
         {show_unsubscribe && (
           <Tooltip tip={t("mail.unsubscribe")}>
             <Button
+              aria-label={t("mail.unsubscribe")}
               className="text-violet-500 hover:text-violet-600 hover:bg-violet-500/10"
               size="icon"
               variant="ghost"

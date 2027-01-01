@@ -240,7 +240,7 @@ export function FoundUsModal({
         {error_message && (
           <p
             ref={error_ref}
-            className="text-xs text-red-500"
+            className="text-xs text-red-600 dark:text-red-400"
             id={error_id}
             role="alert"
           >
@@ -265,7 +265,7 @@ export function FoundUsModal({
           {t("found_us.skip")}
         </button>
         <button
-          className="aster_btn aster_btn_primary aster_btn_lg"
+          className="aster_btn aster_btn_depth aster_btn_lg"
           disabled={is_sending}
           type="button"
           onClick={() => finish(true)}

@@ -66,7 +66,13 @@ import {
 } from "@/services/sign_in_attempts";
 import { declared_native_platform } from "@/services/api/client/helpers";
 
-type MobileSignInHandlerParams = Pick<
+export type RefusedField = "username" | "password" | "both" | null;
+
+type MobileSignInHandlerParams = {
+  set_refused_field?: (field: RefusedField) => void;
+  set_pending_verification_hash?: (user_hash: string | null) => void;
+  reset_resend_cooldown?: () => void;
+} & Pick<
   ReturnType<typeof use_mobile_sign_in>,
   | "navigate"
   | "login"
@@ -136,6 +142,9 @@ export function build_mobile_sign_in_handlers(
     set_available_2fa_methods,
     set_active_2fa_method,
     guard_gate,
+    set_refused_field,
+    set_pending_verification_hash,
+    reset_resend_cooldown,
   } = params;
 
   const cancel_return_path = get_safe_next_path();
@@ -166,7 +175,7 @@ export function build_mobile_sign_in_handlers(
   };
 
   const handle_login = async () => {
-    set_error("");
+    set_pending_verification_hash?.(null);
 
     const raw_local = username.includes("@")
       ? username.substring(0, username.indexOf("@"))
@@ -181,29 +190,28 @@ export function build_mobile_sign_in_handlers(
     const final_domain = to_account_domain(typed_domain) ?? email_domain;
 
     if (typed_domain && final_domain !== typed_domain) {
-      await timing_safe_delay();
+      set_refused_field?.("username");
       set_error(t(domain_copy_key("errors.sign_in_domain_unsupported")));
 
       return;
     }
 
-    if (
-      !clean_username ||
-      clean_username.length < 3 ||
-      clean_username.length > 40
-    ) {
-      await timing_safe_delay();
+    if (!clean_username || clean_username.length > 40) {
+      set_refused_field?.("username");
       set_error(t("errors.invalid_username"));
 
       return;
     }
 
     if (!password || password.length < 1) {
-      await timing_safe_delay();
+      set_refused_field?.("password");
       set_error(t("errors.enter_password"));
 
       return;
     }
+
+    set_refused_field?.(null);
+    set_error("");
 
     let candidates: SignupDomain[] = [final_domain];
 
@@ -266,6 +274,7 @@ export function build_mobile_sign_in_handlers(
       let response: Awaited<ReturnType<typeof login_user>> | null = null;
       let signed_in_password = password;
       let attempt_token = captcha_token;
+      let user_hash = "";
 
       for (const [index, candidate] of candidates.entries()) {
         if (index > 0 && TURNSTILE_SITE_KEY) {
@@ -282,7 +291,7 @@ export function build_mobile_sign_in_handlers(
           }
         }
 
-        const user_hash = await hash_email(`${clean_username}@${candidate}`);
+        user_hash = await hash_email(`${clean_username}@${candidate}`);
 
         guard_gate.set_guard_user_hash(user_hash);
 
@@ -382,10 +391,17 @@ export function build_mobile_sign_in_handlers(
           is_new_domain_only_rejection(response.server_code, candidates)
         ) {
           set_error(t("errors.invalid_credentials_new_domain"));
+        } else if (response.server_code === "PENDING_EMAIL_VERIFICATION") {
+          set_error(t("errors.pending_email_verification"));
+          set_pending_verification_hash?.(user_hash);
+          reset_resend_cooldown?.();
         } else if (response.server_code === "GUARD_REQUIRED") {
           if (signed_in_password !== password) set_password(signed_in_password);
         } else {
           set_error(response.error);
+        }
+        if (response.server_code === "INVALID_CREDENTIALS") {
+          set_refused_field?.("both");
         }
         set_is_loading(false);
         set_captcha_token("");
@@ -538,6 +554,7 @@ export function build_mobile_sign_in_handlers(
       } else if (is_crypto_module_load_error(err)) {
         set_error(t("errors.crypto_module_unavailable"));
       } else if (err instanceof Error && err.message.includes("decrypt")) {
+        set_refused_field?.("password");
         set_error(t("errors.wrong_vault_password"));
       } else {
         set_error(user_facing_error(err, t("errors.login_failed")));

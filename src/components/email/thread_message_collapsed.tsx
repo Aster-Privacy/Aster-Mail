@@ -133,7 +133,7 @@ export function render_collapsed_thread_message(
             {is_starred && (
               <StarIconSolid
                 aria-label={t("mail.starred")}
-                className="h-3.5 w-3.5 text-amber-400"
+                className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400"
               />
             )}
             <MessageHeaderDate

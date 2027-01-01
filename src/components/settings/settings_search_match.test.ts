@@ -184,7 +184,7 @@ describe("settings search matching", () => {
   });
 
   it("keeps mobile only rows out of the desktop index", () => {
-    expect(top_ids("two factor", 20)).not.toContain("two_factor_auth");
-    expect(top_ids("two factor", 20, full_index)).toContain("two_factor_auth");
+    expect(top_ids("swipe", 20)).not.toContain("swipe_actions");
+    expect(top_ids("swipe", 20, full_index)).toContain("swipe_actions");
   });
 });

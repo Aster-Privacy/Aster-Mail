@@ -26,6 +26,12 @@ import { use_i18n } from "@/lib/i18n/context";
 const CRITICAL_STORAGE_PERCENT = 90;
 const SCROLL_LAYOUT_TOLERANCE_PX = 24;
 
+function visible_storage_addons(): HTMLElement | undefined {
+  return Array.from(
+    document.querySelectorAll<HTMLElement>("#additional_storage_section"),
+  ).find((node) => node.getClientRects().length > 0);
+}
+
 export function scroll_to_storage_addons() {
   const prefers_reduced_motion =
     typeof window !== "undefined" &&
@@ -38,7 +44,7 @@ export function scroll_to_storage_addons() {
   let last_offset: number | null = null;
 
   const scroll = () => {
-    const el = document.getElementById("additional_storage_section");
+    const el = visible_storage_addons();
 
     if (!el) {
       attempts += 1;

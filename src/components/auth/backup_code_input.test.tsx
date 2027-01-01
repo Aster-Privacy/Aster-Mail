@@ -260,6 +260,68 @@ describe("BackupCodeInput", () => {
     expect(container.textContent).toContain("auth.sign_in_session_expired");
   });
 
+  it("offers only the way back once the sign-in has expired", async () => {
+    mocked_verify.mockResolvedValue({
+      data: undefined,
+      error: "Sign-in session expired. Please sign in again",
+      code: "VALIDATION_ERROR",
+      server_code: "PENDING_LOGIN_EXPIRED",
+    });
+    const p = await render();
+
+    await type_code("ABCD-EFGH-JKMN");
+    await act(async () => {
+      submit_button().click();
+    });
+
+    const back_button = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent === "auth.back_to_sign_in",
+    ) as HTMLButtonElement;
+
+    expect(submit_button()).toBeUndefined();
+    expect(container.textContent).not.toContain(
+      "auth.use_authenticator_instead",
+    );
+    expect(text_input().disabled).toBe(true);
+
+    await act(async () => {
+      back_button.click();
+    });
+
+    expect(p.on_cancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("selects the refused code so you can type the next one", async () => {
+    let answer: (value: unknown) => void = () => {};
+
+    mocked_verify.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }) as never,
+    );
+    await render();
+
+    await type_code("ABCD-EFGH-JKMN");
+    const disabled_on_focus: boolean[] = [];
+
+    text_input().blur();
+    text_input().addEventListener("focus", () =>
+      disabled_on_focus.push(text_input().disabled),
+    );
+    await act(async () => {
+      submit_button().click();
+    });
+    expect(text_input().disabled).toBe(true);
+    await act(async () => {
+      answer({ data: undefined, error: "x" });
+    });
+
+    expect(disabled_on_focus).toEqual([false]);
+    expect(document.activeElement).toBe(text_input());
+    expect(text_input().selectionStart).toBe(0);
+    expect(text_input().selectionEnd).toBe(text_input().value.length);
+  });
+
   it("disables cancel and method switch while a verify is in flight", async () => {
     mocked_verify.mockReturnValue(new Promise(() => {}));
     await render();

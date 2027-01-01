@@ -182,7 +182,7 @@ describe("ImportModal folder selection (integration)", () => {
       root.render(<ImportModal is_open on_close={() => {}} provider="mbox" />);
     });
 
-    const folder_input = container.querySelector(
+    const folder_input = document.body.querySelector(
       "input[webkitdirectory]",
     ) as HTMLInputElement | null;
 
@@ -206,7 +206,7 @@ describe("ImportModal folder selection (integration)", () => {
     await vi.waitFor(
       async () => {
         await flush();
-        expect(container.textContent).toContain(
+        expect(document.body.textContent).toContain(
           'settings.emails_imported_count {"count":300}',
         );
       },
@@ -222,7 +222,7 @@ describe("ImportModal folder selection (integration)", () => {
       root.render(<ImportModal is_open on_close={() => {}} provider="mbox" />);
     });
 
-    const folder_input = container.querySelector(
+    const folder_input = document.body.querySelector(
       "input[webkitdirectory]",
     ) as HTMLInputElement;
     const sidecar = (id: number, label_ids: string[]) =>
@@ -262,19 +262,19 @@ describe("ImportModal folder selection (integration)", () => {
     await vi.waitFor(
       async () => {
         await flush();
-        expect(container.textContent).toContain(
+        expect(document.body.textContent).toContain(
           "settings.import_review_start",
         );
       },
       { timeout: 20000, interval: 0 },
     );
 
-    expect(container.textContent).toContain(
+    expect(document.body.textContent).toContain(
       'settings.import_review_trash_found {"count":3}',
     );
     expect(stored_items).toEqual([]);
 
-    const start = Array.from(container.querySelectorAll("button")).find(
+    const start = Array.from(document.body.querySelectorAll("button")).find(
       (node) => node.textContent?.includes("settings.import_review_start"),
     )!;
 
@@ -285,7 +285,7 @@ describe("ImportModal folder selection (integration)", () => {
     await vi.waitFor(
       async () => {
         await flush();
-        expect(container.textContent).toContain(
+        expect(document.body.textContent).toContain(
           'settings.emails_imported_count {"count":6}',
         );
       },
@@ -303,7 +303,7 @@ describe("ImportModal folder selection (integration)", () => {
     expect(by_id.get("h-msg-0@example.com")?.is_archived).toBeFalsy();
     expect(by_id.get("h-msg-5@example.com")?.is_archived).toBe(true);
     expect(stored_items.some((item) => item.is_trashed)).toBe(false);
-    expect(container.textContent).toContain(
+    expect(document.body.textContent).toContain(
       'settings.import_trash_archived {"count":3}',
     );
   });

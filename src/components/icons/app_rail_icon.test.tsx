@@ -18,6 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -29,20 +32,12 @@ declare global {
 }
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-const OUTLINE_ICON_PATHS = [
-  "M6.75 3v2.25M17.25 3v2.25",
-  "M15 19.128a9.38 9.38 0 0 0 2.625.372",
-];
+const ICON_NAMES = ["contacts", "security"] as const;
 
-function expect_no_outline_icon(container: HTMLElement) {
-  const markup = container.innerHTML;
-
-  for (const path of OUTLINE_ICON_PATHS) {
-    expect(markup).not.toContain(path);
-  }
-  expect(container.querySelector("img")).toBeNull();
-  expect(container.querySelector("svg[stroke]")).toBeNull();
-}
+const globals_css = readFileSync(
+  resolve(process.cwd(), "src/styles/globals.css"),
+  "utf8",
+);
 
 describe("app rail icon", () => {
   let container: HTMLDivElement;
@@ -59,47 +54,98 @@ describe("app rail icon", () => {
     container.remove();
   });
 
-  it.each(["contacts", "security"] as const)(
-    "draws the %s brand artwork as vectors that stay sharp at any scale",
+  it.each(ICON_NAMES)(
+    "draws %s as inline vectors in the theme color",
     (name) => {
       act(() => root.render(<AppRailIcon name={name} />));
 
       const icon = container.querySelector("svg.app_rail_icon");
-      const href = icon?.querySelector("image")?.getAttribute("href");
 
       expect(icon?.getAttribute("data-app-rail-icon")).toBe(name);
       expect(icon?.getAttribute("aria-hidden")).toBe("true");
-      expect(icon?.getAttribute("viewBox")).toBe("0 0 24 24");
-      expect(href?.startsWith("data:image/svg+xml")).toBe(true);
-      expect_no_outline_icon(container);
+      expect(icon?.querySelector("image")).toBeNull();
+      expect(
+        icon?.querySelectorAll('[fill="var(--rail-icon-color)"]').length,
+      ).toBeGreaterThan(1);
+      expect(container.querySelector("svg[stroke]")).toBeNull();
     },
   );
 
-  it("draws the dated calendar over bundled vector artwork", () => {
+  it("draws the dated calendar as inline vectors in the theme color", () => {
     act(() => root.render(<AppRailIcon name="calendar" />));
 
     const icon = container.querySelector("svg.app_rail_icon");
-    const href = icon?.querySelector("image")?.getAttribute("href");
 
     expect(icon?.getAttribute("data-dated-calendar-icon")).toBe("rail");
-    expect(href?.startsWith("data:image/svg+xml")).toBe(true);
-    expect_no_outline_icon(container);
+    expect(icon?.querySelector("image")).toBeNull();
+    for (const part of ["back-start", "back-middle", "back-end"]) {
+      expect(icon?.innerHTML).toContain(`var(--rail-calendar-${part})`);
+    }
+    expect(icon?.innerHTML).toContain("var(--rail-calendar-edge)");
+    expect(icon?.innerHTML).toContain("var(--rail-calendar-page)");
   });
 
-  it.each(["calendar", "contacts", "security"] as const)(
-    "keeps the %s brand artwork when the image reports an error",
+  it.each(["calendar", ...ICON_NAMES] as const)(
+    "sizes %s with its view box alone so styles cannot crop it",
     (name) => {
       act(() => root.render(<AppRailIcon name={name} />));
 
-      const before = container.innerHTML;
+      const icon = container.querySelector("svg.app_rail_icon");
+      const size = Number(icon?.getAttribute("viewBox")?.split(" ")[2]);
+      const drawn = Array.from(icon?.querySelectorAll("path") ?? [])
+        .flatMap((path) => path.getAttribute("d")?.match(/\d+(\.\d+)?/g) ?? [])
+        .map(Number);
 
-      act(() => {
-        container.querySelector("image")?.dispatchEvent(new Event("error"));
-      });
-
-      expect(container.innerHTML).toBe(before);
-      expect(container.querySelector("svg.app_rail_icon image")).not.toBeNull();
-      expect_no_outline_icon(container);
+      expect(container.querySelector("[transform]")).toBeNull();
+      expect(drawn.length).toBeGreaterThan(0);
+      expect(Math.max(...drawn)).toBeLessThanOrEqual(size);
+      expect(Math.max(...drawn)).toBeGreaterThan(size * 0.85);
     },
   );
+
+  it("colors the calendar from the accent in color themes", () => {
+    expect(globals_css).toContain("--rail-calendar-edge: #1b5cfb;");
+    expect(globals_css).toContain("--rail-calendar-edge: var(--accent-color);");
+  });
+
+  it("gives every icon its own shading", () => {
+    act(() =>
+      root.render(
+        <>
+          {ICON_NAMES.map((name) => (
+            <AppRailIcon key={name} name={name} />
+          ))}
+          <AppRailIcon name="contacts" />
+        </>,
+      ),
+    );
+
+    const ids = Array.from(
+      container.querySelectorAll("linearGradient, radialGradient"),
+    ).map((node) => node.id);
+
+    expect(new Set(ids).size).toBe(3);
+    for (const id of ids) {
+      expect(container.innerHTML).toContain(`url(#${id})`);
+    }
+  });
+
+  it("follows the accent of every color theme", () => {
+    const themes = new Set(
+      Array.from(globals_css.matchAll(/^\.(theme-[a-z-]+) \{/gm)).map(
+        (match) => match[1],
+      ),
+    );
+    const at = globals_css.indexOf("--rail-icon-color: var(--accent-color)");
+    const selector = globals_css.slice(
+      globals_css.lastIndexOf("}", at),
+      globals_css.lastIndexOf("{", at),
+    );
+
+    expect(themes.size).toBeGreaterThan(12);
+    for (const theme of themes) {
+      if (theme === "theme-aster-blue") continue;
+      expect(selector).toContain(`.${theme}`);
+    }
+  });
 });

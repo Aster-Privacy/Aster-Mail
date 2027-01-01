@@ -129,7 +129,7 @@ describe("OAuthFolderPickerModal", () => {
     );
 
     expect(rows.map((row) => row.textContent)).toEqual([
-      "INBOX",
+      "mail.inbox",
       "Archive",
       "Work / Clients",
     ]);
@@ -218,5 +218,39 @@ describe("OAuthFolderPickerModal", () => {
     await render_picker();
 
     expect(container.textContent).not.toContain("raw upstream text");
+  });
+
+  it("does not dim or change while a quick start finishes", async () => {
+    list_oauth_folders.mockResolvedValue({ data: listed });
+    await render_picker();
+    const before = container.innerHTML;
+
+    await act(async () => {
+      root.render(
+        <OAuthFolderPickerModal
+          is_submitting
+          account_token="token-1"
+          on_cancel={vi.fn()}
+          on_confirm={vi.fn()}
+        />,
+      );
+    });
+
+    expect(container.innerHTML).toBe(before);
+  });
+
+  it("opens once the folders are there instead of opening empty", async () => {
+    let finish: (value: unknown) => void = () => {};
+
+    list_oauth_folders.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    await render_picker();
+    expect(container.textContent).toBe("");
+
+    await act(async () => finish({ data: listed }));
+    expect(switches().length).toBeGreaterThan(0);
   });
 });

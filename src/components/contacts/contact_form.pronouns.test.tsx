@@ -26,6 +26,8 @@ import { createRoot, type Root } from "react-dom/client";
 
 import { ContactForm } from "./contact_form";
 
+vi.mock("@/provider", () => ({ use_should_reduce_motion: () => true }));
+
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
 }));
@@ -86,13 +88,13 @@ describe("contact form pronouns", () => {
   };
 
   const field = () =>
-    container.querySelector<HTMLInputElement>("#contact-pronouns")!;
+    document.body.querySelector<HTMLInputElement>("#contact-pronouns")!;
 
   const submit = async () => {
-    const button = Array.from(container.querySelectorAll("button")).find(
+    const button = Array.from(document.body.querySelectorAll("button")).find(
       (element) =>
-        ["settings.save_changes", "common.add_contact"].some(
-          (key) => element.textContent?.includes(key),
+        ["settings.save_changes", "common.add_contact"].some((key) =>
+          element.textContent?.includes(key),
         ),
     )!;
 
@@ -121,7 +123,7 @@ describe("contact form pronouns", () => {
     expect(field().value).toBe("they/them");
     expect(field().maxLength).toBe(200);
     expect(
-      container.querySelector('label[for="contact-pronouns"]')?.textContent,
+      document.body.querySelector('label[for="contact-pronouns"]')?.textContent,
     ).toBe("common.pronouns");
   });
 

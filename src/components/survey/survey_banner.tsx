@@ -53,8 +53,10 @@ function cache_done() {
 }
 
 export function SurveyBanner({
+  is_suppressed = false,
   on_visibility_change,
 }: {
+  is_suppressed?: boolean;
   on_visibility_change?: (is_visible: boolean) => void;
 } = {}) {
   const reduce_motion = use_should_reduce_motion();
@@ -80,7 +82,7 @@ export function SurveyBanner({
     };
   }, []);
 
-  const should_hide = is_hidden || !status?.eligible;
+  const should_hide = is_hidden || is_suppressed || !status?.eligible;
 
   useEffect(() => {
     on_visibility_change?.(!should_hide);

@@ -36,6 +36,7 @@ import {
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import {
+  ArrowDownTrayIcon,
   LockClosedIcon,
   MagnifyingGlassMinusIcon,
   MagnifyingGlassPlusIcon,
@@ -76,24 +77,6 @@ interface PdfPreviewModalProps {
   reduce_motion: boolean;
   local_data?: ArrayBuffer;
   on_download?: () => void;
-}
-
-function DownloadIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      viewBox="0 0 24 24"
-    >
-      <path
-        d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
 }
 
 type PdfViewState = "loading" | "password" | "ready" | "error";
@@ -955,7 +938,11 @@ export function PdfPreviewModal({
         content_type: meta.content_type,
       };
 
-      await download_decrypted_attachment(data, meta.filename, meta.content_type);
+      await download_decrypted_attachment(
+        data,
+        meta.filename,
+        meta.content_type,
+      );
     } catch (caught) {
       ignore_error(
         "components/email/pdf_preview_modal:handle_download",
@@ -982,7 +969,8 @@ export function PdfPreviewModal({
       animate={{ opacity: 1 }}
       aria-label={filename}
       aria-modal="true"
-      className="pointer-events-auto fixed inset-0 z-[9999] flex flex-col items-center justify-center outline-none"
+      className="pointer-events-auto fixed inset-0 z-[90] flex flex-col items-center justify-center outline-none"
+      data-toast-clear="controls"
       exit={{ opacity: 0 }}
       initial={{ opacity: 0 }}
       role="dialog"
@@ -1135,108 +1123,106 @@ export function PdfPreviewModal({
           </p>
         )}
 
-        {view_state !== "loading" && (
-          <div
-            className="mt-2 flex max-w-[92vw] flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-lg bg-white/10 px-4 py-2 backdrop-blur-sm"
-            data-testid="pdf-toolbar"
+        <div
+          className="mt-2 flex max-w-[92vw] flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-lg bg-white/10 px-4 py-2 backdrop-blur-sm"
+          data-testid="pdf-toolbar"
+        >
+          <button
+            aria-controls={filename_id}
+            aria-expanded={name_expanded}
+            className={`min-w-0 rounded-md px-1 -mx-1 text-left text-sm text-white/80 hover:text-white ${FOCUS_RING} ${
+              name_expanded
+                ? "max-w-[min(640px,86vw)] whitespace-normal break-all"
+                : "max-w-[300px]"
+            }`}
+            data-testid="pdf-filename-toggle"
+            title={filename}
+            type="button"
+            onClick={() => set_name_expanded((value) => !value)}
           >
-            <button
-              aria-controls={filename_id}
-              aria-expanded={name_expanded}
-              className={`min-w-0 rounded-md px-1 -mx-1 text-left text-sm text-white/80 hover:text-white ${FOCUS_RING} ${
-                name_expanded
-                  ? "max-w-[min(640px,86vw)] whitespace-normal break-all"
-                  : "max-w-[300px]"
-              }`}
-              data-testid="pdf-filename-toggle"
-              title={filename}
-              type="button"
-              onClick={() => set_name_expanded((value) => !value)}
+            <span
+              className={name_expanded ? "block" : "block truncate"}
+              id={filename_id}
             >
-              <span
-                className={name_expanded ? "block" : "block truncate"}
-                id={filename_id}
-              >
-                {filename}
-              </span>
-            </button>
-            {total_pages > 0 && (
-              <>
-                <span aria-hidden="true" className="text-white/30">
-                  |
-                </span>
-                <span className="text-white/60 text-sm whitespace-nowrap">
-                  {t("mail.total_pages_label", {
-                    count: total_pages,
-                  })}
-                </span>
-              </>
-            )}
-            {view_state === "ready" && (
-              <>
-                <span aria-hidden="true" className="text-white/30">
-                  |
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    aria-label={t("common.zoom_out")}
-                    className={ZOOM_BUTTON_CLASS}
-                    data-testid="pdf-zoom-out"
-                    disabled={zoom_index === 0}
-                    title={t("common.zoom_out")}
-                    type="button"
-                    onClick={() => change_zoom(zoom_index - 1)}
-                  >
-                    <MagnifyingGlassMinusIcon className="h-4 w-4" />
-                  </button>
-                  <button
-                    aria-label={t("common.zoom_to_fit")}
-                    className={`h-7 min-w-[3.25rem] rounded-full bg-white/10 px-2 text-xs font-medium tabular-nums text-white/90 transition-colors hover:bg-white/20 ${FOCUS_RING}`}
-                    data-testid="pdf-zoom-reset"
-                    title={t("common.zoom_to_fit")}
-                    type="button"
-                    onClick={() => change_zoom(DEFAULT_ZOOM_INDEX)}
-                  >
-                    {`${Math.round(zoom * 100)}%`}
-                  </button>
-                  <button
-                    aria-label={t("common.zoom_in")}
-                    className={ZOOM_BUTTON_CLASS}
-                    data-testid="pdf-zoom-in"
-                    disabled={zoom_index === PDF_ZOOM_LEVELS.length - 1}
-                    title={t("common.zoom_in")}
-                    type="button"
-                    onClick={() => change_zoom(zoom_index + 1)}
-                  >
-                    <MagnifyingGlassPlusIcon className="h-4 w-4" />
-                  </button>
-                </div>
-              </>
-            )}
-            <span aria-hidden="true" className="text-white/30">
-              |
+              {filename}
             </span>
-            <div className="flex items-center gap-2">
-              <button
-                className={BAR_BUTTON_CLASS}
-                data-testid="pdf-download"
-                type="button"
-                onClick={handle_download}
-              >
-                <DownloadIcon className="w-3.5 h-3.5" />
-                {t("common.download")}
-              </button>
-              <button
-                className={BAR_BUTTON_CLASS}
-                data-testid="pdf-close"
-                type="button"
-                onClick={on_close}
-              >
-                {t("common.close")}
-              </button>
-            </div>
+          </button>
+          {total_pages > 0 && (
+            <>
+              <span aria-hidden="true" className="text-white/30">
+                |
+              </span>
+              <span className="text-white/60 text-sm whitespace-nowrap">
+                {t("mail.total_pages_label", {
+                  count: total_pages,
+                })}
+              </span>
+            </>
+          )}
+          {view_state === "ready" && (
+            <>
+              <span aria-hidden="true" className="text-white/30">
+                |
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  aria-label={t("common.zoom_out")}
+                  className={ZOOM_BUTTON_CLASS}
+                  data-testid="pdf-zoom-out"
+                  disabled={zoom_index === 0}
+                  title={t("common.zoom_out")}
+                  type="button"
+                  onClick={() => change_zoom(zoom_index - 1)}
+                >
+                  <MagnifyingGlassMinusIcon className="h-4 w-4" />
+                </button>
+                <button
+                  aria-label={t("common.zoom_to_fit")}
+                  className={`h-7 min-w-[3.25rem] rounded-full bg-white/10 px-2 text-xs font-medium tabular-nums text-white/90 transition-colors hover:bg-white/20 ${FOCUS_RING}`}
+                  data-testid="pdf-zoom-reset"
+                  title={t("common.zoom_to_fit")}
+                  type="button"
+                  onClick={() => change_zoom(DEFAULT_ZOOM_INDEX)}
+                >
+                  {`${Math.round(zoom * 100)}%`}
+                </button>
+                <button
+                  aria-label={t("common.zoom_in")}
+                  className={ZOOM_BUTTON_CLASS}
+                  data-testid="pdf-zoom-in"
+                  disabled={zoom_index === PDF_ZOOM_LEVELS.length - 1}
+                  title={t("common.zoom_in")}
+                  type="button"
+                  onClick={() => change_zoom(zoom_index + 1)}
+                >
+                  <MagnifyingGlassPlusIcon className="h-4 w-4" />
+                </button>
+              </div>
+            </>
+          )}
+          <span aria-hidden="true" className="text-white/30">
+            |
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              className={BAR_BUTTON_CLASS}
+              data-testid="pdf-download"
+              type="button"
+              onClick={handle_download}
+            >
+              <ArrowDownTrayIcon className="w-3.5 h-3.5" />
+              {t("common.download")}
+            </button>
+            <button
+              className={BAR_BUTTON_CLASS}
+              data-testid="pdf-close"
+              type="button"
+              onClick={on_close}
+            >
+              {t("common.close")}
+            </button>
           </div>
-        )}
+        </div>
       </motion.div>
     </motion.div>,
     document.body,

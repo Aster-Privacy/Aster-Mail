@@ -165,7 +165,7 @@ export function ContactHistoryPanel({
   if (error) {
     return (
       <div className="text-center py-12">
-        <p className="text-[13px] text-[var(--color-danger)]">{error}</p>
+        <p className="text-[13px] text-red-600 dark:text-red-400">{error}</p>
       </div>
     );
   }

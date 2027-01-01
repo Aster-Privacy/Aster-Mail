@@ -22,8 +22,10 @@ import { SectionSpinner } from "@/components/ui/section_spinner";
 import type { TranslationKey } from "@/lib/i18n";
 
 import { useState, useCallback, useEffect } from "react";
+import { Tooltip } from "@aster/ui";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  ChevronDownIcon,
   ArrowsPointingOutIcon,
   ArrowsPointingInIcon,
   ArrowTopRightOnSquareIcon,
@@ -321,6 +323,7 @@ export function ScheduledPopupViewer({
     <motion.div
       ref={popup_ref}
       animate={{ opacity: 1 }}
+      data-toast-clear="card"
       className="fixed z-50 flex flex-col shadow-2xl bg-modal-bg"
       exit={{ opacity: 0 }}
       initial={reduce_motion ? false : { opacity: 0 }}
@@ -350,54 +353,84 @@ export function ScheduledPopupViewer({
         }}
         onMouseDown={handle_drag_start}
       >
-        <Button
-          data-no-drag
-          aria-label={t("common.close")}
-          className="h-7 w-7 text-txt-muted hover:text-txt-primary"
-          size="icon"
-          variant="ghost"
-          onClick={on_close}
-        >
-          <XMarkIcon aria-hidden="true" className="w-4 h-4" />
-        </Button>
-
-        {!is_fullscreen && (
+        <Tooltip tip={t("common.close")}>
           <Button
             data-no-drag
-            aria-label={
+            aria-label={t("common.close")}
+            className="aster_popup_close"
+            size="icon"
+            variant="ghost"
+            onClick={on_close}
+          >
+            <XMarkIcon aria-hidden="true" className="size-5 shrink-0" />
+          </Button>
+        </Tooltip>
+
+        {!is_fullscreen && (
+          <Tooltip
+            tip={
               popup_size === "default"
                 ? t("common.expand")
                 : t("common.minimize")
             }
-            className="h-7 w-7 text-txt-muted hover:text-txt-primary"
-            size="icon"
-            variant="ghost"
-            onClick={toggle_size}
           >
-            {popup_size === "default" ? (
-              <ArrowsPointingOutIcon aria-hidden="true" className="w-4 h-4" />
-            ) : (
-              <ArrowsPointingInIcon aria-hidden="true" className="w-4 h-4" />
-            )}
-          </Button>
+            <Button
+              data-no-drag
+              aria-label={
+                popup_size === "default"
+                  ? t("common.expand")
+                  : t("common.minimize")
+              }
+              className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
+              size="icon"
+              variant="ghost"
+              onClick={toggle_size}
+            >
+              {popup_size === "default" ? (
+                <ArrowsPointingOutIcon
+                  aria-hidden="true"
+                  className="size-5 shrink-0"
+                />
+              ) : (
+                <ArrowsPointingInIcon
+                  aria-hidden="true"
+                  className="size-5 shrink-0"
+                />
+              )}
+            </Button>
+          </Tooltip>
         )}
 
-        <Button
-          data-no-drag
-          aria-label={
+        <Tooltip
+          tip={
             is_fullscreen ? t("common.exit_fullscreen") : t("common.fullscreen")
           }
-          className="h-7 w-7 text-txt-muted hover:text-txt-primary"
-          size="icon"
-          variant="ghost"
-          onClick={handle_fullscreen}
         >
-          {is_fullscreen ? (
-            <ArrowsPointingInIcon aria-hidden="true" className="w-4 h-4" />
-          ) : (
-            <ArrowTopRightOnSquareIcon aria-hidden="true" className="w-4 h-4" />
-          )}
-        </Button>
+          <Button
+            data-no-drag
+            aria-label={
+              is_fullscreen
+                ? t("common.exit_fullscreen")
+                : t("common.fullscreen")
+            }
+            className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
+            size="icon"
+            variant="ghost"
+            onClick={handle_fullscreen}
+          >
+            {is_fullscreen ? (
+              <ArrowsPointingInIcon
+                aria-hidden="true"
+                className="size-5 shrink-0"
+              />
+            ) : (
+              <ArrowTopRightOnSquareIcon
+                aria-hidden="true"
+                className="size-5 shrink-0"
+              />
+            )}
+          </Button>
+        </Tooltip>
 
         <div className="w-px h-4 mx-1 bg-edge-secondary" />
 
@@ -416,54 +449,62 @@ export function ScheduledPopupViewer({
                 <Button
                   data-no-drag
                   aria-label={t("common.reschedule")}
-                  className="h-7 w-7 text-txt-muted hover:text-txt-primary"
+                  className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
                   disabled={is_rescheduling}
                   size="icon"
                   variant="ghost"
                 >
-                  <ClockIcon aria-hidden="true" className="w-4 h-4" />
+                  <ClockIcon aria-hidden="true" className="size-5 shrink-0" />
                 </Button>
               }
             />
 
             {on_edit && (
-              <Button
-                data-no-drag
-                aria-label={t("common.edit")}
-                className="h-7 w-7 text-txt-muted hover:text-txt-primary"
-                disabled={is_loading_content}
-                size="icon"
-                variant="ghost"
-                onClick={handle_edit}
-              >
-                <PencilIcon aria-hidden="true" className="w-4 h-4" />
-              </Button>
+              <Tooltip tip={t("common.edit")}>
+                <Button
+                  data-no-drag
+                  aria-label={t("common.edit")}
+                  className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
+                  disabled={is_loading_content}
+                  size="icon"
+                  variant="ghost"
+                  onClick={handle_edit}
+                >
+                  <PencilIcon aria-hidden="true" className="size-5 shrink-0" />
+                </Button>
+              </Tooltip>
             )}
           </>
         )}
 
-        <Button
-          data-no-drag
-          aria-label={t("mail.cancel_scheduled_email")}
-          className="trash_btn h-7 w-7 text-txt-muted hover:text-txt-primary"
-          disabled={is_cancelling}
-          size="icon"
-          variant="ghost"
-          onClick={() => set_show_cancel_confirm(true)}
-        >
-          <TrashIcon aria-hidden="true" className="w-4 h-4" />
-        </Button>
+        <Tooltip tip={t("mail.cancel_scheduled_email")}>
+          <Button
+            data-no-drag
+            aria-label={t("mail.cancel_scheduled_email")}
+            className="trash_btn h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
+            disabled={is_cancelling}
+            size="icon"
+            variant="ghost"
+            onClick={() => set_show_cancel_confirm(true)}
+          >
+            <TrashIcon aria-hidden="true" className="size-5 shrink-0" />
+          </Button>
+        </Tooltip>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               data-no-drag
               aria-label={t("common.more")}
-              className="h-7 w-7 text-txt-muted hover:text-txt-primary"
+              title={t("common.more")}
+              className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
               size="icon"
               variant="ghost"
             >
-              <EllipsisHorizontalIcon aria-hidden="true" className="w-4 h-4" />
+              <EllipsisHorizontalIcon
+                aria-hidden="true"
+                className="size-5 shrink-0"
+              />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-48">
@@ -493,7 +534,7 @@ export function ScheduledPopupViewer({
               </>
             )}
             <DropdownMenuItem
-              className="text-red-500 focus:text-red-500"
+              className="text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400"
               onClick={() => set_show_cancel_confirm(true)}
             >
               <TrashIcon className="w-4 h-4 me-2" />
@@ -543,12 +584,18 @@ export function ScheduledPopupViewer({
               </div>
 
               <button
-                className="text-xs text-txt-muted hover:text-txt-secondary transition-colors text-start"
+                aria-expanded={show_details}
+                className="inline-flex items-center gap-1 text-xs text-txt-secondary hover:text-txt-primary transition-colors text-start"
+                type="button"
                 onClick={() => set_show_details(!show_details)}
               >
                 {show_details
-                  ? t("common.hide_details") + " ▲"
-                  : t("common.show_details") + " ▼"}
+                  ? t("common.hide_details")
+                  : t("common.show_details")}
+                <ChevronDownIcon
+                  aria-hidden="true"
+                  className={`h-4 w-4 ${show_details ? "rotate-180" : ""}`}
+                />
               </button>
 
               <AnimatePresence>
@@ -680,27 +727,28 @@ export function ScheduledPopupViewer({
           borderBottomRightRadius: is_fullscreen ? "16px" : "12px",
         }}
       >
-        <div className="flex items-center gap-2 p-3">
+        <div className="flex flex-wrap items-center gap-2 p-3">
           {is_unreadable ? (
-            <button
-              className="flex-1 h-10 flex items-center justify-center gap-2 rounded-[var(--aster-radius-control)] text-sm font-medium transition-colors duration-150 hover:bg-[var(--aster-selected)] disabled:opacity-50 disabled:cursor-not-allowed bg-[var(--aster-hover)] text-red-500"
+            <Button
+              className="flex-1 text-red-600 dark:text-red-400"
               disabled={is_cancelling}
               type="button"
+              variant="outline"
               onClick={() => set_show_cancel_confirm(true)}
             >
               <TrashIcon aria-hidden="true" className="w-4 h-4" />
               {t("common.cancel_scheduled")}
-            </button>
+            </Button>
           ) : (
             <>
               <Button
-                className="flex-1"
+                className="flex-auto whitespace-nowrap"
                 disabled={is_sending_now}
                 is_loading={is_sending_now}
                 variant="depth"
                 onClick={handle_send_now}
               >
-                <PaperAirplaneIcon className="w-4 h-4" />
+                <PaperAirplaneIcon className="hidden h-4 w-4 sm:block" />
                 {t("common.send_now")}
               </Button>
               <SchedulePicker
@@ -709,26 +757,29 @@ export function ScheduledPopupViewer({
                 scheduled_time={new Date(current_scheduled_at)}
                 tooltip_key="common.reschedule"
                 trigger={
-                  <button
-                    className="flex-1 h-10 flex items-center justify-center gap-2 rounded-[var(--aster-radius-control)] text-sm font-medium transition-colors duration-150 hover:bg-[var(--aster-selected)] disabled:opacity-50 disabled:cursor-not-allowed bg-[var(--aster-hover)] text-txt-primary"
+                  <Button
+                    className="flex-auto whitespace-nowrap"
                     disabled={is_rescheduling}
                     type="button"
+                    variant="outline"
                   >
-                    <ClockIcon className="w-4 h-4" />
+                    <ClockIcon className="hidden h-4 w-4 sm:block" />
                     {t("common.reschedule")}
-                  </button>
+                  </Button>
                 }
               />
               {on_edit && (
-                <button
-                  className="flex-1 h-10 flex items-center justify-center gap-2 rounded-[var(--aster-radius-control)] text-sm font-medium transition-colors duration-150 hover:bg-[var(--aster-selected)] disabled:opacity-50 disabled:cursor-not-allowed bg-[var(--aster-hover)] text-txt-primary"
+                <Button
+                  className="flex-auto whitespace-nowrap"
                   disabled={is_loading_content}
+                  type="button"
+                  variant="outline"
                   onClick={handle_edit}
                 >
-                  <PencilIcon className="w-4 h-4" />
+                  <PencilIcon className="hidden h-4 w-4 sm:block" />
                   {t("common.edit")}
                   {is_loading_content && <ButtonSpinner />}
-                </button>
+                </Button>
               )}
             </>
           )}

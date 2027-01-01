@@ -225,7 +225,7 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
           }}
         >
           <DropdownMenuItem
-            className="justify-between text-[12.5px]"
+            className="justify-between text-sm"
             onSelect={() =>
               props.on_commit({ type: "move_to", folder_token: null })
             }
@@ -238,7 +238,7 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
             !!folders_state.error && (
               <DropdownMenuItem
                 disabled
-                className="justify-center text-[12.5px] text-txt-muted"
+                className="justify-center text-sm text-txt-muted"
               >
                 {t("common.something_went_wrong_try_again")}
               </DropdownMenuItem>
@@ -250,7 +250,7 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
             return (
               <DropdownMenuItem
                 key={folder.folder_token}
-                className="justify-between text-[12.5px]"
+                className="justify-between text-sm"
                 onSelect={() =>
                   props.on_commit({
                     type: "move_to",
@@ -272,7 +272,7 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
           {folder_options.map(({ folder, depth }) => (
             <DropdownMenuItem
               key={folder.folder_token}
-              className="justify-between text-[12.5px]"
+              className="justify-between text-sm"
               onSelect={() =>
                 props.on_commit({
                   type: "move_to",
@@ -304,7 +304,7 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="gap-2 text-[12.5px]"
+                className="gap-2 text-sm"
                 data-testid="rule_create_folder"
                 onSelect={() => {
                   create_folder_chosen_ref.current = true;
@@ -336,7 +336,7 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
           {label_options.length === 0 && tags_state.is_loading && (
             <DropdownMenuItem
               disabled
-              className="justify-center text-[12.5px] text-txt-muted"
+              className="justify-center text-sm text-txt-muted"
             >
               <SectionSpinner className="py-0.5" />
             </DropdownMenuItem>
@@ -346,7 +346,7 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
             !!tags_state.error && (
               <DropdownMenuItem
                 disabled
-                className="justify-center text-[12.5px] text-txt-muted"
+                className="justify-center text-sm text-txt-muted"
               >
                 {t("common.something_went_wrong_try_again")}
               </DropdownMenuItem>
@@ -356,7 +356,7 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
             !tags_state.error && (
               <DropdownMenuItem
                 disabled
-                className="justify-center text-[12.5px] text-txt-muted"
+                className="justify-center text-sm text-txt-muted"
               >
                 {t("mail_rules.no_labels_create_hint")}
               </DropdownMenuItem>
@@ -367,7 +367,7 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
             return (
               <DropdownMenuItem
                 key={label.tag_token}
-                className="justify-between text-[12.5px]"
+                className="justify-between text-sm"
                 onSelect={(e) => {
                   e.preventDefault();
                   const live = labels_props.value.filter((tok) =>
@@ -417,14 +417,14 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
           sideOffset={6}
         >
           <DropdownMenuItem
-            className="justify-between text-[12.5px]"
+            className="justify-between text-sm"
             onSelect={() => props.on_commit({ type: "mark_as", state: "read" })}
           >
             <span>{t("mail_rules.read")}</span>
             {props.value === "read" && <CheckIcon className="w-3.5 h-3.5" />}
           </DropdownMenuItem>
           <DropdownMenuItem
-            className="justify-between text-[12.5px]"
+            className="justify-between text-sm"
             onSelect={() =>
               props.on_commit({ type: "mark_as", state: "unread" })
             }
@@ -450,7 +450,7 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
           {RULE_CATEGORY_OPTIONS.map((c) => (
             <DropdownMenuItem
               key={c.id}
-              className="justify-between text-[12.5px]"
+              className="justify-between text-sm"
               onSelect={() =>
                 props.on_commit({
                   type: "categorize",
@@ -478,14 +478,14 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
           sideOffset={6}
         >
           <DropdownMenuItem
-            className="justify-between text-[12.5px]"
+            className="justify-between text-sm"
             onSelect={() => props.on_commit({ type: "notify", enabled: true })}
           >
             <span>{t("mail_rules.notify_on")}</span>
             {props.value === true && <CheckIcon className="w-3.5 h-3.5" />}
           </DropdownMenuItem>
           <DropdownMenuItem
-            className="justify-between text-[12.5px]"
+            className="justify-between text-sm"
             onSelect={() => props.on_commit({ type: "notify", enabled: false })}
           >
             <span>{t("mail_rules.notify_off")}</span>
@@ -517,7 +517,7 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
             </div>
             <button
               disabled
-              className="w-full text-start px-2.5 py-1.5 rounded-[var(--aster-radius-control)] text-[12.5px] text-txt-muted cursor-not-allowed"
+              className="w-full text-start px-2.5 py-1.5 rounded-[var(--aster-radius-control)] text-sm text-txt-muted cursor-not-allowed"
               type="button"
             >
               {t("mail_rules.coming_soon")}
@@ -608,7 +608,7 @@ function SnoozePicker({
       {options.map((o) => (
         <button
           key={o.key}
-          className="w-full flex items-center px-2.5 py-1.5 rounded-[var(--aster-radius-item)] text-[12.5px] hover:bg-[var(--aster-floating-hover,var(--bg-hover))] text-start transition-colors"
+          className="w-full flex items-center px-2.5 py-1.5 rounded-[var(--aster-radius-item)] text-sm hover:bg-[var(--aster-floating-hover,var(--bg-hover))] text-start transition-colors"
           type="button"
           onClick={() => on_commit({ type: "snooze", until_iso8601: o.iso() })}
         >

@@ -25,7 +25,6 @@ import {
   GlobeAltIcon,
   TrashIcon,
   MagnifyingGlassIcon,
-  ArrowPathIcon,
 } from "@heroicons/react/24/solid";
 import { PlusIcon } from "@heroicons/react/16/solid";
 import { Button } from "@aster/ui";
@@ -285,7 +284,7 @@ export function BlockedSection() {
           <SearchField
             placeholder={t("common.search_blocked_senders")}
             value={search_query}
-            wrapper_class_name="max-w-xs flex-1"
+            wrapper_class_name="flex-1"
             on_value_change={set_search_query}
           />
           {selected_ids.size > 0 && (
@@ -308,15 +307,13 @@ export function BlockedSection() {
         <IslandEmpty
           action={
             <Button
-              className="mt-3 gap-2"
               size="md"
-              variant="ghost"
+              variant="outline"
               onClick={() => {
                 set_is_loading(true);
                 fetch_blocked_senders();
               }}
             >
-              <ArrowPathIcon className="w-4 h-4" />
               {t("common.retry")}
             </Button>
           }

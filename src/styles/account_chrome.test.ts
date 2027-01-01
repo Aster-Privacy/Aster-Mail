@@ -25,7 +25,7 @@ import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
 
 const SHARED_SHA256 =
-  "f175a2656604143c7484f85804b84e83ba73510741c7d0851e75ad631a50423d";
+  "aa64721f974cd71066eda77545163e1a97719d7e732236eaa9868392f2540afe";
 
 function read_source(path: string): string {
   return readFileSync(resolve(process.cwd(), path), "utf8").replace(

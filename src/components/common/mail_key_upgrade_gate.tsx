@@ -18,13 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import type { KeyboardEvent } from "react";
+
+import { useCallback, useState, useSyncExternalStore } from "react";
 import {
   ExclamationTriangleIcon,
   ShieldCheckIcon,
@@ -32,6 +28,14 @@ import {
 import { Button } from "@aster/ui";
 
 import { RecoverDataModal } from "@/components/common/recover_data_modal";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { InfoPopover } from "@/components/ui/info_popover";
 import { Spinner } from "@/components/ui/spinner";
 import { use_auth } from "@/contexts/auth_context";
@@ -73,125 +77,108 @@ export function MailKeyUpgradeDialog({
   on_recover,
 }: MailKeyUpgradeDialogProps) {
   const { t } = use_i18n();
-  const dialog_ref = useRef<HTMLDivElement>(null);
   const failed = progress.phase === "failed";
   const done = progress.phase === "done";
 
-  useEffect(() => {
-    dialog_ref.current?.focus();
-  }, [progress.phase]);
-
-  useEffect(() => {
-    const handle_key = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) on_dismiss();
-    };
-
-    document.addEventListener("keydown", handle_key);
-
-    return () => document.removeEventListener("keydown", handle_key);
-  }, [on_dismiss]);
+  const keep_open_for_handled_escape = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && event.defaultPrevented) {
+      event.stopPropagation();
+    }
+  };
 
   return (
-    <div
-      className="fixed inset-0 z-[90] flex items-center justify-center p-4"
-      data-testid="mail-key-upgrade-gate"
+    <Modal
+      is_open
+      close_on_overlay={false}
+      on_close={on_dismiss}
+      size="sm"
+      z_index={90}
     >
       <div
-        className="absolute inset-0"
-        style={{ backgroundColor: "var(--modal-overlay)" }}
-      />
-      <div
-        ref={dialog_ref}
-        aria-describedby="mail-key-upgrade-body"
-        aria-labelledby="mail-key-upgrade-title"
-        aria-modal="true"
-        className="relative w-full max-w-[420px] overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] px-6 pt-6 pb-5 shadow-[var(--aster-floating-shadow)] outline-none"
-        role="alertdialog"
-        tabIndex={-1}
+        className="contents"
+        data-testid="mail-key-upgrade-gate"
+        role="presentation"
+        onKeyDown={keep_open_for_handled_escape}
       >
-        <div className="flex items-center gap-3 mb-4">
-          {failed || done ? (
-            <ExclamationTriangleIcon
-              className="w-6 h-6 shrink-0"
-              data-testid="mail-key-upgrade-warning-icon"
-              style={{ color: "var(--color-warning)" }}
-            />
-          ) : (
-            <ShieldCheckIcon
-              className="w-6 h-6 shrink-0"
-              style={{ color: "var(--color-info)" }}
-            />
-          )}
-          <h2
-            className="text-base font-semibold"
-            id="mail-key-upgrade-title"
-            style={{ color: "var(--text-primary)" }}
-          >
-            {done
-              ? t("common.mail_key_upgrade_done_title")
-              : t("common.mail_key_upgrade_title")}
-          </h2>
-          {done && (
-            <InfoPopover
-              description={t("common.mail_key_upgrade_unreadable_info")}
-              title={t("common.mail_key_upgrade_unreadable_info_title")}
-            />
-          )}
-        </div>
-        <p
-          className="text-[13px] leading-5 mb-4"
-          id="mail-key-upgrade-body"
-          style={{ color: "var(--text-secondary)" }}
-        >
-          {done
-            ? t("common.mail_key_upgrade_unreadable", {
-                count: progress.unreadable,
-              })
-            : failed
-              ? t("common.mail_key_upgrade_failed")
-              : t("common.mail_key_upgrade_running")}
-        </p>
-        {done && (
-          <a
-            className="text-[13px] font-medium hover:underline"
-            href={marketing_url(LOCKED_MESSAGES_HELP_PATH)}
-            rel="noopener noreferrer"
-            style={{ color: "var(--accent-color)" }}
-            target="_blank"
-          >
-            {t("common.learn_more")}
-          </a>
-        )}
-        {!done && (
-          <div
-            aria-live="polite"
-            className="flex flex-col gap-1 p-3 rounded-lg"
-            style={{ backgroundColor: "var(--bg-tertiary)" }}
-          >
-            <div className="flex items-center gap-2">
-              {!failed && <Spinner size="sm" />}
-              <span
-                className="text-[12px] font-medium"
-                style={{ color: "var(--text-muted)" }}
-              >
-                {t("common.mail_key_upgrade_progress", {
-                  count: progress.processed,
-                })}
-              </span>
-            </div>
-            {failed && progress.skipped > 0 && (
-              <span
-                className="text-[12px] font-medium"
-                style={{ color: "var(--text-muted)" }}
-              >
-                {t("common.mail_key_upgrade_skipped", {
-                  count: progress.skipped,
-                })}
-              </span>
+        <ModalHeader>
+          <div className="flex items-center gap-2.5">
+            {failed || done ? (
+              <ExclamationTriangleIcon
+                className="w-6 h-6 shrink-0"
+                data-testid="mail-key-upgrade-warning-icon"
+                style={{ color: "var(--color-warning)" }}
+              />
+            ) : (
+              <ShieldCheckIcon
+                className="w-6 h-6 shrink-0"
+                style={{ color: "var(--color-info)" }}
+              />
+            )}
+            <ModalTitle className="!w-auto">
+              {done
+                ? t("common.mail_key_upgrade_done_title")
+                : t("common.mail_key_upgrade_title")}
+            </ModalTitle>
+            {done && (
+              <InfoPopover
+                description={t("common.mail_key_upgrade_unreadable_info")}
+                title={t("common.mail_key_upgrade_unreadable_info_title")}
+              />
             )}
           </div>
-        )}
-        <div className="flex justify-end gap-2 mt-5">
+          <ModalDescription>
+            {done
+              ? t("common.mail_key_upgrade_unreadable", {
+                  count: progress.unreadable,
+                })
+              : failed
+                ? t("common.mail_key_upgrade_failed")
+                : t("common.mail_key_upgrade_running")}
+          </ModalDescription>
+        </ModalHeader>
+        <ModalBody>
+          {done && (
+            <a
+              className="text-[14px] font-medium hover:underline"
+              href={marketing_url(LOCKED_MESSAGES_HELP_PATH)}
+              rel="noopener noreferrer"
+              style={{ color: "var(--accent-color)" }}
+              target="_blank"
+            >
+              {t("common.learn_more")}
+            </a>
+          )}
+          {!done && (
+            <div
+              aria-live="polite"
+              className="flex flex-col gap-1 p-3 rounded-lg"
+              style={{ backgroundColor: "var(--bg-tertiary)" }}
+            >
+              <div className="flex items-center gap-2">
+                {!failed && <Spinner size="sm" />}
+                <span
+                  className="text-[12px] font-medium"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {t("common.mail_key_upgrade_progress", {
+                    count: progress.processed,
+                  })}
+                </span>
+              </div>
+              {failed && progress.skipped > 0 && (
+                <span
+                  className="text-[12px] font-medium"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {t("common.mail_key_upgrade_skipped", {
+                    count: progress.skipped,
+                  })}
+                </span>
+              )}
+            </div>
+          )}
+        </ModalBody>
+        <ModalFooter className="pt-5">
           {done ? (
             on_recover ? (
               <>
@@ -219,9 +206,9 @@ export function MailKeyUpgradeDialog({
               )}
             </>
           )}
-        </div>
+        </ModalFooter>
       </div>
-    </div>
+    </Modal>
   );
 }
 

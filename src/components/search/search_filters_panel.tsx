@@ -29,7 +29,16 @@ import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Checkbox } from "@aster/ui";
 
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import {
   Select,
   SelectContent,
@@ -165,7 +174,7 @@ export function FolderResultsBadges({
         return (
           <span
             key={folder}
-            className="px-1.5 py-0.5 text-[10px] rounded font-medium flex items-center gap-1"
+            className="px-1.5 py-0.5 text-[11px] rounded font-medium flex items-center gap-1"
             style={{
               backgroundColor: `${config.color}15`,
               color: config.color,
@@ -369,7 +378,6 @@ export function SaveSearchDialog({
   on_close: () => void;
 }) {
   const { t } = use_i18n();
-  const reduce_motion = use_should_reduce_motion();
   const [name, set_name] = useState("");
   const [error, set_error] = useState("");
   const input_ref = useRef<HTMLInputElement>(null);
@@ -394,33 +402,19 @@ export function SaveSearchDialog({
     on_save(name.trim());
   }, [name, on_save, t]);
 
-  if (!is_open) return null;
-
   return (
-    <motion.div
-      animate={{ opacity: 1 }}
-      className="fixed inset-0 aster_scrim flex items-center justify-center z-[60]"
-      exit={{ opacity: 0 }}
-      initial={reduce_motion ? false : { opacity: 0 }}
-      onClick={on_close}
-    >
-      <motion.div
-        animate={{ scale: 1, opacity: 1 }}
-        className="rounded-[var(--aster-radius-floating)] p-5 w-full max-w-sm mx-4 bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
-        exit={{ scale: 0.95, opacity: 0 }}
-        initial={reduce_motion ? false : { scale: 0.95, opacity: 0 }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h3 className="text-base font-semibold mb-4 text-txt-primary">
-          {t("mail.save_search")}
-        </h3>
-        <div className="search_well text-xs mb-4 px-3 py-2 rounded-lg text-txt-muted">
-          <span className="font-medium">{t("mail.query")}:</span>{" "}
-          <span className="font-mono text-[11px]">{query}</span>
-        </div>
+    <Modal is_open={is_open} on_close={on_close} size="sm">
+      <ModalHeader>
+        <ModalTitle>{t("mail.save_search")}</ModalTitle>
+        <ModalDescription className="break-words">
+          {t("mail.query")}:{" "}
+          <span className="font-mono text-[13px]">{query}</span>
+        </ModalDescription>
+      </ModalHeader>
+      <ModalBody>
         <Input
           ref={input_ref}
-          className="w-full mb-3"
+          className="w-full"
           placeholder={t("mail.enter_search_name")}
           status={error ? "error" : "default"}
           value={name}
@@ -431,13 +425,11 @@ export function SaveSearchDialog({
           onKeyDown={(e) => {
             if (e["key"] === "Enter" && !is_composing(e)) {
               handle_save();
-            } else if (e["key"] === "Escape") {
-              on_close();
             }
           }}
         />
         {error && (
-          <p className="text-xs text-[var(--color-danger)] mb-3 flex items-center gap-1.5">
+          <p className="text-xs text-[var(--color-danger)] mt-2 flex items-center gap-1.5">
             <svg
               className="w-3.5 h-3.5"
               fill="currentColor"
@@ -452,22 +444,16 @@ export function SaveSearchDialog({
             {error}
           </p>
         )}
-        <div className="flex justify-end gap-2 pt-3">
-          <button
-            className="search_pill px-4 py-2 text-sm rounded-xl"
-            onClick={on_close}
-          >
-            {t("common.cancel")}
-          </button>
-          <button
-            className="px-4 py-2 text-sm rounded-xl font-medium hover:bg-[color-mix(in_srgb,var(--accent-color,#3b82f6)_92%,white)] bg-brand text-[var(--accent-fg,#ffffff)]"
-            onClick={handle_save}
-          >
-            {t("common.save")}
-          </button>
-        </div>
-      </motion.div>
-    </motion.div>
+      </ModalBody>
+      <ModalFooter className="pt-5">
+        <Button variant="outline" onClick={on_close}>
+          {t("common.cancel")}
+        </Button>
+        <Button variant="depth" onClick={handle_save}>
+          {t("common.save")}
+        </Button>
+      </ModalFooter>
+    </Modal>
   );
 }
 

@@ -278,7 +278,7 @@ export function ShareModal({
       </div>
 
       <ModalFooter>
-        <Button variant="ghost" onClick={handle_close}>
+        <Button variant="outline" onClick={handle_close}>
           {t("common.close")}
         </Button>
       </ModalFooter>

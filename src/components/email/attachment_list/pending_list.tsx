@@ -156,8 +156,11 @@ export function PendingAttachmentList({
       e.stopPropagation();
       e.preventDefault();
     }
-    void download_decrypted_attachment(file.data, file.filename, file.content_type)
-      .catch(() => show_toast(t("common.download_failed"), "error"));
+    void download_decrypted_attachment(
+      file.data,
+      file.filename,
+      file.content_type,
+    ).catch(() => show_toast(t("common.download_failed"), "error"));
   };
   const open = (file: PendingSendAttachment) => {
     const is_image =
@@ -201,9 +204,8 @@ export function PendingAttachmentList({
             : t("mail.attachments")}
           {total_size_bytes > 0 && (
             <>
-              <span className="text-txt-muted/40">·</span>
               <span
-                className="tabular-nums"
+                className="ms-1.5 tabular-nums"
                 data-testid="attachments_total_size"
               >
                 {format_bytes(total_size_bytes)}

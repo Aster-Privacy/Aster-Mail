@@ -18,14 +18,19 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { useState } from "react";
 import { Button, Checkbox } from "@aster/ui";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDownIcon, ChevronLeftIcon } from "@heroicons/react/20/solid";
 
-import { build_mobile_sign_in_handlers } from "./mobile_sign_in_handlers";
+import {
+  build_mobile_sign_in_handlers,
+  type RefusedField,
+} from "./mobile_sign_in_handlers";
 import { use_mobile_sign_in } from "./use_mobile_sign_in";
 
+import { FullPageLoader } from "@/components/common/full_page_loader";
 import { sanitize_username, clamp_password } from "@/services/sanitize";
 import { EyeIcon, EyeSlashIcon } from "@/components/auth/auth_styles";
 import {
@@ -38,6 +43,7 @@ import {
   TurnstileWidget,
   TURNSTILE_SITE_KEY,
 } from "@/components/auth/turnstile_widget";
+import { is_sign_out_reason_message } from "@/hooks/use_sign_out_reason";
 import { get_safe_next_path } from "@/pages/sign_in_helpers";
 import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
@@ -53,9 +59,9 @@ import {
   LABEL_CLASS,
   INNER_INPUT_CLASS,
 } from "@/components/auth/mobile_auth_motion";
-import { primary_address_domains } from "@/lib/mail_domains";
+import { sign_in_menu_domains } from "@/lib/mail_domains";
 
-const MOBILE_SIGN_IN_DOMAINS = primary_address_domains();
+const MOBILE_SIGN_IN_DOMAINS = sign_in_menu_domains();
 
 export default function MobileSignInPage() {
   const {
@@ -72,7 +78,6 @@ export default function MobileSignInPage() {
     accounts,
     t,
     reduce_motion,
-    is_dark,
     reauth_account_id,
     previous_account_id,
     has_existing_session,
@@ -108,11 +113,34 @@ export default function MobileSignInPage() {
     handle_totp_success,
     guard_gate,
     handle_guard_complete,
+    pending_verification_hash,
+    set_pending_verification_hash,
+    resend_cooldown,
+    reset_resend_cooldown,
+    is_resending,
+    handle_resend_pending,
   } = use_mobile_sign_in();
 
+  const [refused_field, set_refused_field] = useState<RefusedField>(null);
+
   if (auth_loading || has_existing_session) {
-    return null;
+    return <FullPageLoader />;
   }
+
+  const is_field_refused = (field: "username" | "password") =>
+    !!error && (refused_field === field || refused_field === "both");
+
+  const clear_field_error = () => {
+    if (
+      !error ||
+      pending_verification_hash ||
+      is_sign_out_reason_message(error, t)
+    ) {
+      return;
+    }
+    set_error("");
+    set_refused_field(null);
+  };
 
   const returns_to_link_device =
     get_safe_next_path()
@@ -153,6 +181,9 @@ export default function MobileSignInPage() {
       set_available_2fa_methods,
       set_active_2fa_method,
       guard_gate,
+      set_refused_field,
+      set_pending_verification_hash,
+      reset_resend_cooldown,
     });
 
   if (guard_gate.guard_start && !is_loading) {
@@ -360,24 +391,28 @@ export default function MobileSignInPage() {
               <h1 className="mt-5 text-base font-semibold text-[var(--text-primary)]">
                 {t("auth.sign_in_to_aster")}
               </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-tertiary)]">
-                {t("auth.enter_credentials")}
+              <p
+                className={`mt-1.5 text-sm leading-relaxed ${error ? "" : "text-[var(--text-tertiary)]"}`}
+                role={error ? "alert" : undefined}
+                style={error ? { color: "var(--color-danger)" } : undefined}
+              >
+                {error || t("auth.enter_credentials")}
               </p>
-            </motion.div>
-
-            <AnimatePresence>
-              {error && (
-                <motion.p
-                  animate={{ opacity: 1 }}
-                  className="mt-4 text-sm"
-                  exit={{ opacity: 0 }}
-                  initial={reduce_motion ? false : { opacity: 0 }}
-                  style={{ color: is_dark ? "#f87171" : "#dc2626" }}
+              {pending_verification_hash && (
+                <Button
+                  className="mt-4 !h-11 w-full"
+                  disabled={resend_cooldown > 0 || is_resending}
+                  is_loading={is_resending}
+                  type="button"
+                  variant="secondary"
+                  onClick={handle_resend_pending}
                 >
-                  {error}
-                </motion.p>
+                  {resend_cooldown > 0
+                    ? t("auth.resend_in_seconds", { seconds: resend_cooldown })
+                    : t("auth.resend_verification_email")}
+                </Button>
               )}
-            </AnimatePresence>
+            </motion.div>
 
             <motion.div
               className="mt-6"
@@ -399,11 +434,13 @@ export default function MobileSignInPage() {
                   name="username"
                   placeholder={t("common.yourname_placeholder")}
                   spellCheck={false}
-                  status={error ? "error" : "default"}
+                  status={is_field_refused("username") ? "error" : "default"}
                   translate="no"
                   type="text"
                   value={username}
                   onChange={(e) => {
+                    clear_field_error();
+
                     const raw = e.target.value;
                     const at_index = raw.indexOf("@");
 
@@ -484,7 +521,7 @@ export default function MobileSignInPage() {
                   {t("auth.password")}
                 </label>
                 <Link
-                  className="py-1 text-sm text-[var(--text-tertiary)]"
+                  className="py-1 text-sm text-[var(--text-tertiary)] underline-offset-4 hover:underline focus-visible:underline active:underline"
                   state={{ email_domain, username }}
                   to="/forgot-password"
                 >
@@ -500,10 +537,13 @@ export default function MobileSignInPage() {
                   maxLength={128}
                   name="password"
                   placeholder={t("auth.enter_password_placeholder")}
-                  status={error ? "error" : "default"}
+                  status={is_field_refused("password") ? "error" : "default"}
                   type={is_password_visible ? "text" : "password"}
                   value={password}
-                  onChange={(e) => set_password(clamp_password(e.target.value))}
+                  onChange={(e) => {
+                    clear_field_error();
+                    set_password(clamp_password(e.target.value));
+                  }}
                   onKeyDown={(e) =>
                     e["key"] === "Enter" && !is_loading && handle_login()
                   }
@@ -571,7 +611,7 @@ export default function MobileSignInPage() {
             >
               {t("auth.dont_have_account")}{" "}
               <button
-                className="py-2 font-medium text-[var(--accent-color)] disabled:opacity-50"
+                className="py-2 font-medium text-[var(--accent-text)] disabled:opacity-50"
                 disabled={is_loading}
                 type="button"
                 onClick={() => navigate("/register" + location.search)}

@@ -58,7 +58,7 @@ export function MobileDomainOrderReturn() {
     if (!pending) return;
 
     handled.current = true;
-    navigate("/settings/aliases");
+    navigate("/settings/domains");
   }, [is_authenticated, navigate]);
 
   return null;

@@ -18,7 +18,15 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { FolderIcon } from "@heroicons/react/24/solid";
+import {
+  ChatBubbleLeftRightIcon,
+  EnvelopeOpenIcon,
+  FaceSmileIcon,
+  FolderIcon,
+  InboxIcon,
+  RectangleGroupIcon,
+  UserGroupIcon,
+} from "@heroicons/react/24/solid";
 import type { SpamSettings } from "@/services/api/preferences";
 import type { MemberRetentionPolicy } from "@/services/api/family_org";
 
@@ -32,20 +40,14 @@ import {
   SettingToggleRow,
 } from "@aster/ui";
 import {
-  BookOpenIcon,
-  PencilSquareIcon,
   LockClosedIcon,
-  ClockIcon,
   QuestionMarkCircleIcon,
   Cog6ToothIcon,
   ShieldCheckIcon,
   TrashIcon,
   ViewColumnsIcon,
   LanguageIcon,
-  PaperAirplaneIcon,
 } from "@heroicons/react/24/solid";
-
-import { SettingsSaveIndicatorInline } from "../settings_save_indicator";
 
 import {
   LanguagePicker,
@@ -55,16 +57,11 @@ import {
   SIDEBAR_PRESET_WIDTHS,
   SelectSetting,
   ToggleSetting,
-  UNDO_DEFAULT_SECONDS,
-  UNDO_MAX_SECONDS,
-  UNDO_MIN_SECONDS,
-  UNDO_PRESET_SECONDS,
-  undo_send_is_active,
   clamp_sidebar_width,
-  clamp_undo_seconds,
 } from "./shared";
 import { TranslationPacks } from "./translation_packs";
 import { DownloadFolderSetting } from "./download_folder_setting";
+import { LiveRange } from "@/components/settings/live_range";
 import { SidebarLayoutSetting } from "./sidebar_layout_setting";
 import { apply_spam_settings_patch } from "./spam_settings_sync";
 
@@ -94,6 +91,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert_dialog";
+import { use_phone_settings } from "@/components/settings/phone_settings_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { type LanguageCode } from "@/services/translation/engine_types";
 import { derive_accepted_languages } from "@/services/translation/accepted_languages";
@@ -127,11 +125,6 @@ import {
 } from "@/native/desktop_default_mail";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
-  load_saves_sent_copies,
-  set_saves_sent_copies,
-  use_saves_sent_copies,
-} from "@/services/api/sent_copies";
-import {
   active_reading_pane,
   reading_pane_patch,
   type ReadingPanePosition,
@@ -147,10 +140,20 @@ import {
   remember_spam_settings,
 } from "@/components/settings/behavior_section/behavior_load_cache";
 
-export function BehaviorSection() {
+export type BehaviorPart =
+  | "inbox"
+  | "conversations"
+  | "translation"
+  | "layout"
+  | "protected_folders"
+  | "spam"
+  | "advanced";
+
+export function BehaviorSection({ part }: { part: BehaviorPart }) {
   const { preferences, update_preference, update_preferences } =
     use_preferences();
   const { t, language } = use_i18n();
+  const is_phone = use_phone_settings();
   const { is_feature_locked } = use_plan_limits();
   const { current_account_id } = use_auth();
 
@@ -199,18 +202,9 @@ export function BehaviorSection() {
   const [sidebar_width_input, set_sidebar_width_input] = useState<
     string | null
   >(null);
-  const [undo_input_value, set_undo_input_value] = useState<string | null>(
-    null,
-  );
-  const undo_send_active = undo_send_is_active(
-    preferences.undo_send_enabled,
-    preferences.undo_send_seconds,
-  );
   const [dev_mode_enabled, set_dev_mode_enabled] = useState(
     () => read_dev_mode_cache(current_account_id) ?? false,
   );
-  const [is_dragging_sidebar_width, set_is_dragging_sidebar_width] =
-    useState(false);
   const commit_sidebar_width = useCallback(() => {
     update_preference(
       "sidebar_width",
@@ -437,6 +431,8 @@ export function BehaviorSection() {
       set_dev_mode_enabled(result.data);
       write_dev_mode_cache(current_account_id, result.data);
     });
+    if (part !== "spam") return;
+
     get_spam_settings()
       .then((result) => {
         if (spam_generation !== spam_generation_ref.current) return;
@@ -473,32 +469,11 @@ export function BehaviorSection() {
         ),
       )
       .finally(() => set_family_policy_settled(true));
-  }, [current_account_id]);
+  }, [current_account_id, part]);
 
   useEffect(() => {
     if (spam_loaded_ref.current) remember_spam_settings(spam_settings);
   }, [spam_settings]);
-
-  const saves_sent_copies = use_saves_sent_copies();
-  const [sent_copies_busy, set_sent_copies_busy] = useState(false);
-
-  useEffect(() => {
-    void load_saves_sent_copies();
-  }, [current_account_id]);
-
-  const handle_sent_copies_toggle = async () => {
-    if (sent_copies_busy || saves_sent_copies === null) return;
-
-    set_sent_copies_busy(true);
-
-    try {
-      await set_saves_sent_copies(!saves_sent_copies);
-    } catch {
-      show_toast(t("settings.save_sent_copies_failed"), "error");
-    } finally {
-      set_sent_copies_busy(false);
-    }
-  };
 
   const handle_dev_mode_toggle = async () => {
     const vault = get_vault_from_memory();
@@ -654,1043 +629,917 @@ export function BehaviorSection() {
     }
   };
 
-  if (!behavior_section_ready({ spam_settled, family_policy_settled })) {
+  if (
+    part === "spam" &&
+    !behavior_section_ready({ spam_settled, family_policy_settled })
+  ) {
     return <SettingsSkeleton />;
   }
 
   return (
     <IslandSections>
-      <SettingsSaveIndicatorInline />
-
-      <IslandSection
-        icon={<BookOpenIcon />}
-        title={t("settings.reading_and_conversations")}
-      >
-        <SelectSetting
-          description={t("settings.mark_as_read_description")}
-          info={{
-            title: t("settings.mark_as_read"),
-            description: t("settings.mark_as_read_description"),
-          }}
-          on_change={(v) =>
-            update_preference(
-              "mark_as_read_delay",
-              v as "immediate" | "1_second" | "3_seconds" | "never",
-              true,
-            )
-          }
-          options={[
-            { value: "immediate", label: t("settings.immediately") },
-            { value: "1_second", label: t("settings.after_1_second") },
-            { value: "3_seconds", label: t("settings.after_3_seconds") },
-            { value: "never", label: t("settings.never_manual") },
-          ]}
-          title={t("settings.mark_as_read")}
-          value={preferences.mark_as_read_delay}
-        />
-
-        <SelectSetting
-          description={t("settings.calendar_invitations_description")}
-          on_change={(v) =>
-            update_preference(
-              "calendar_auto_add_invitations",
-              v as "always" | "when_responding",
-              true,
-            )
-          }
-          options={[
-            {
-              value: "when_responding",
-              label: t("settings.calendar_invitations_when_responding"),
-            },
-            {
-              value: "always",
-              label: t("settings.calendar_invitations_on_open"),
-            },
-          ]}
-          title={t("settings.calendar_invitations")}
-          value={preferences.calendar_auto_add_invitations}
-        />
-
-        <SelectSetting
-          description={t("settings.emails_per_page_description")}
-          info={{
-            title: t("settings.emails_per_page"),
-            description: t("settings.emails_per_page_description"),
-          }}
-          on_change={(v) =>
-            update_preference(
-              "inbox_page_size",
-              clamp_inbox_page_size(parseInt(v, 10)),
-              true,
-            )
-          }
-          options={INBOX_PAGE_SIZE_OPTIONS.map((size) => ({
-            value: String(size),
-            label: String(size),
-          }))}
-          title={t("settings.emails_per_page")}
-          value={String(clamp_inbox_page_size(preferences.inbox_page_size))}
-        />
-
-        <ToggleSetting
-          description={t("settings.continuous_scrolling_description")}
-          enabled={preferences.inbox_continuous_scroll === true}
-          info={{
-            title: t("settings.continuous_scrolling"),
-            description: t("settings.continuous_scrolling_description"),
-          }}
-          on_toggle={() =>
-            update_preference(
-              "inbox_continuous_scroll",
-              preferences.inbox_continuous_scroll !== true,
-              true,
-            )
-          }
-          title={t("settings.continuous_scrolling")}
-        />
-
-        <SelectSetting
-          description={t("settings.auto_advance_description")}
-          on_change={(v) => update_preference("auto_advance", v, true)}
-          options={[
-            {
-              value: "Go to next message",
-              label: t("settings.auto_advance_next"),
-            },
-            {
-              value: "Go to previous message",
-              label: t("settings.auto_advance_previous"),
-            },
-            {
-              value: "Go back to message list",
-              label: t("settings.auto_advance_back"),
-            },
-          ]}
-          title={t("settings.auto_advance")}
-          value={preferences.auto_advance}
-        />
-
-        <SelectSetting
-          description={t("settings.reading_pane_description")}
-          on_change={(v) =>
-            update_preferences(
-              reading_pane_patch(preferences, v as ReadingPanePosition),
-              true,
-            )
-          }
-          options={[
-            { value: "right", label: t("settings.right_side") },
-            { value: "bottom", label: t("settings.bottom") },
-            { value: "hidden", label: t("settings.hidden_click_to_open") },
-          ]}
-          title={t("settings.reading_pane_position")}
-          value={active_reading_pane(preferences)}
-        />
-
-        <SettingToggleRow
-          checked={preferences.keep_empty_reading_pane === true}
-          description="Keep the reading pane visible when no message is selected."
-          label="Keep reading pane open"
-          on_change={(value) =>
-            update_preference("keep_empty_reading_pane", value, true)
-          }
-        />
-
-        <SelectSetting
-          description={t("settings.thread_count_position_description")}
-          on_change={(v) =>
-            update_preference(
-              "thread_count_position",
-              v as "left" | "right",
-              true,
-            )
-          }
-          options={[
-            { value: "left", label: t("settings.thread_count_left") },
-            { value: "right", label: t("settings.thread_count_right") },
-          ]}
-          title={t("settings.thread_count_position")}
-          value={preferences.thread_count_position ?? "left"}
-        />
-
-        <SettingToggleRow
-          checked={preferences.conversation_grouping !== false}
-          description={t("settings.conversation_grouping_description")}
-          info={
-            <InfoPopover
-              description={t("settings.conversation_grouping_description")}
-              title={t("settings.conversation_grouping")}
-            />
-          }
-          label={t("settings.conversation_grouping")}
-          on_change={(checked) => {
-            if (!checked) {
-              set_show_grouping_dialog(true);
-
-              return;
-            }
-            update_preference("conversation_grouping", true, true);
-          }}
-        />
-
-        <SelectSetting
-          description={t("settings.conversation_order_description")}
-          on_change={(v) =>
-            update_preference("conversation_order", v as "asc" | "desc", true)
-          }
-          options={[
-            { value: "asc", label: t("settings.oldest_first") },
-            { value: "desc", label: t("settings.newest_first") },
-          ]}
-          title={t("settings.conversation_order")}
-          value={preferences.conversation_order ?? "asc"}
-        />
-
-        <ToggleSetting
-          description={t("settings.relative_dates_description")}
-          enabled={preferences.relative_dates !== false}
-          info={{
-            title: t("settings.info_relative_dates_title"),
-            description: t("settings.info_relative_dates_description"),
-          }}
-          on_toggle={() =>
-            update_preference(
-              "relative_dates",
-              preferences.relative_dates === false,
-              true,
-            )
-          }
-          title={t("settings.relative_dates")}
-        />
-
-        <ToggleSetting
-          description={t("settings.date_headers_description")}
-          enabled={preferences.show_date_headers === true}
-          info={{
-            title: t("settings.date_headers"),
-            description: t("settings.date_headers_description"),
-          }}
-          on_toggle={() =>
-            update_preference(
-              "show_date_headers",
-              preferences.show_date_headers !== true,
-              true,
-            )
-          }
-          title={t("settings.date_headers")}
-        />
-
-        <SettingControlRow
-          control={
-            <SkinToneSwatches
-              label={t("settings.emoji_skin_tone")}
-              value={normalize_skin_tone(preferences.emoji_skin_tone)}
-              on_change={(tone) =>
-                update_preference("emoji_skin_tone", tone, true)
-              }
-            />
-          }
-          control_width="auto"
-          description={t("settings.emoji_skin_tone_description")}
-          info={
-            <InfoPopover
-              description={t("settings.info_emoji_skin_tone_description")}
-              title={t("settings.info_emoji_skin_tone_title")}
-            />
-          }
-          label={t("settings.emoji_skin_tone")}
-        />
-
-        <ToggleSetting
-          description={t("settings.show_alias_indicators_description")}
-          enabled={preferences.show_alias_indicators !== false}
-          info={{
-            title: t("settings.show_alias_indicators"),
-            description: t("settings.show_alias_indicators_description"),
-          }}
-          on_toggle={() =>
-            update_preference(
-              "show_alias_indicators",
-              preferences.show_alias_indicators === false,
-              true,
-            )
-          }
-          title={t("settings.show_alias_indicators")}
-        />
-
-        <ToggleSetting
-          description={t("settings.sender_pictures_description")}
-          enabled={preferences.show_profile_pictures !== false}
-          info={{
-            title: t("settings.sender_pictures"),
-            description: t("settings.sender_pictures_description"),
-          }}
-          on_toggle={() =>
-            update_preference(
-              "show_profile_pictures",
-              preferences.show_profile_pictures === false,
-              true,
-            )
-          }
-          title={t("settings.sender_pictures")}
-        />
-
-        <ToggleSetting
-          description={t("settings.sender_logos_description")}
-          enabled={preferences.hide_sender_logos !== true}
-          info={{
-            title: t("settings.sender_logos"),
-            description: t("settings.sender_logos_description"),
-          }}
-          on_toggle={() =>
-            update_preference(
-              "hide_sender_logos",
-              preferences.hide_sender_logos !== true,
-              true,
-            )
-          }
-          title={t("settings.sender_logos")}
-        />
-
-        <ToggleSetting
-          description={t("settings.force_dark_mode_emails_description")}
-          enabled={preferences.force_dark_mode_emails}
-          info={{
-            title: t("settings.force_dark_mode_emails"),
-            description: t("settings.force_dark_mode_emails_description"),
-          }}
-          on_toggle={() =>
-            update_preference(
-              "force_dark_mode_emails",
-              !preferences.force_dark_mode_emails,
-              true,
-            )
-          }
-          title={t("settings.force_dark_mode_emails")}
-        />
-      </IslandSection>
-
-      <IslandSection icon={<LanguageIcon />} title={t("settings.translation")}>
-        <SelectSetting
-          description={t("settings.translate_incoming_description")}
-          info={{
-            title: t("settings.translate_incoming"),
-            description: t("settings.translate_incoming_info"),
-          }}
-          on_change={(v) => {
-            const mode = v as "off" | "ask" | "always";
-
-            if (mode !== "off" && preferences.translate_incoming === "off") {
-              set_pending_translate_mode(mode);
-
-              return;
-            }
-
-            update_preference("translate_incoming", mode, true);
-          }}
-          options={[
-            { value: "off", label: t("settings.translate_off") },
-            { value: "ask", label: t("settings.translate_ask") },
-            { value: "always", label: t("settings.translate_always") },
-          ]}
-          title={t("settings.translate_incoming")}
-          value={preferences.translate_incoming}
-        />
-
-        {preferences.translate_incoming !== "off" && (
-          <>
-            <LanguagePicker
-              add_label={t("settings.translate_add_language")}
-              auto_label={t("settings.translate_auto_detected")}
-              description={t("settings.translate_my_languages_description")}
-              is_auto={read_languages_auto}
-              on_add={add_read_language}
-              on_remove={remove_read_language}
-              selected={read_languages}
-              title={t("settings.translate_my_languages")}
-              ui_locale={language}
-            />
-
-            <LanguagePicker
-              add_label={t("settings.translate_add_language")}
-              auto_label={t("settings.translate_auto_detected")}
-              description={t("settings.translate_never_languages_description")}
-              is_auto={false}
-              on_add={add_never_language}
-              on_remove={remove_never_language}
-              selected={preferences.translate_never_languages}
-              title={t("settings.translate_never_languages")}
-              ui_locale={language}
-            />
-
-            <TranslationPacks />
-          </>
-        )}
-      </IslandSection>
-
-      <IslandSection
-        icon={<ViewColumnsIcon />}
-        title={t("settings.navigation_panel")}
-      >
-        <div className="settings_preset_row">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex-1 pe-4">
-              <p className="text-sm font-medium text-txt-primary">
-                {t("settings.sidebar_width")}
-              </p>
-              <p className="text-sm mt-0.5 text-txt-muted">
-                {t("settings.sidebar_width_description")
-                  .replace("{{min}}", String(SIDEBAR_MIN_WIDTH))
-                  .replace("{{max}}", String(SIDEBAR_MAX_WIDTH))}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Input
-                aria-label={t("settings.sidebar_width")}
-                className="w-20 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                max={SIDEBAR_MAX_WIDTH}
-                min={SIDEBAR_MIN_WIDTH}
-                size="md"
-                type="number"
-                value={
-                  sidebar_width_input ??
-                  clamp_sidebar_width(
-                    preferences.sidebar_width ?? SIDEBAR_DEFAULT_WIDTH,
+      {part === "inbox" && (
+        <>
+          <IslandSection
+            icon={<InboxIcon />}
+            title={t("settings.message_list")}
+          >
+            {!is_phone && (
+              <SelectSetting
+                description={t("settings.emails_per_page_description")}
+                info={{
+                  title: t("settings.emails_per_page"),
+                  description: t("settings.emails_per_page_description"),
+                }}
+                on_change={(v) =>
+                  update_preference(
+                    "inbox_page_size",
+                    clamp_inbox_page_size(parseInt(v, 10)),
+                    true,
                   )
                 }
-                onBlur={(e) => {
-                  const parsed = parseInt(e.target.value, 10);
-
-                  update_preference(
-                    "sidebar_width",
-                    clamp_sidebar_width(
-                      Number.isFinite(parsed) ? parsed : SIDEBAR_DEFAULT_WIDTH,
-                    ),
-                    true,
-                  );
-                  set_sidebar_width_input(null);
-                }}
-                onChange={(e) => set_sidebar_width_input(e.target.value)}
-                onFocus={(e) => set_sidebar_width_input(e.target.value)}
-                onKeyDown={commit_on_enter}
-              />
-              <span className="text-sm text-txt-secondary">px</span>
-            </div>
-          </div>
-
-          {(() => {
-            const current_width = clamp_sidebar_width(
-              preferences.sidebar_width ?? SIDEBAR_DEFAULT_WIDTH,
-            );
-            const percent =
-              ((current_width - SIDEBAR_MIN_WIDTH) /
-                (SIDEBAR_MAX_WIDTH - SIDEBAR_MIN_WIDTH)) *
-              100;
-
-            return (
-              <div className="relative py-2 group/slider">
-                <div
-                  aria-hidden="true"
-                  className="absolute start-0 end-0 top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-edge-secondary pointer-events-none"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute start-0 top-1/2 -translate-y-1/2 h-1.5 rounded-full pointer-events-none transition-[width] duration-100 ease-out"
-                  style={{
-                    width: `${percent}%`,
-                    background:
-                      "linear-gradient(90deg, var(--accent-alpha-75, rgba(59, 130, 246, 0.75)), var(--accent-blue))",
-                  }}
-                />
-                {is_dragging_sidebar_width && (
-                  <div
-                    className="absolute -top-8 -translate-x-1/2 px-2 py-1 rounded-md text-xs font-medium text-[var(--accent-fg,#ffffff)] bg-[var(--accent-blue)] shadow-lg pointer-events-none whitespace-nowrap transition-[left] duration-75 ease-out"
-                    style={{ left: `${percent}%` }}
-                  >
-                    {current_width}px
-                  </div>
+                options={INBOX_PAGE_SIZE_OPTIONS.map((size) => ({
+                  value: String(size),
+                  label: String(size),
+                }))}
+                title={t("settings.emails_per_page")}
+                value={String(
+                  clamp_inbox_page_size(preferences.inbox_page_size),
                 )}
-                <input
-                  aria-label={t("settings.sidebar_width")}
-                  className="relative z-10 w-full h-4 appearance-none bg-transparent outline-none cursor-pointer active:cursor-grabbing [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-transparent [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-transparent [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:-mt-[5px] [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-0 [&::-webkit-slider-thumb]:shadow-[0_1px_3px_rgba(0,0,0,0.4)] [&::-webkit-slider-thumb]:bg-[var(--accent-blue)] [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:transition-[transform,box-shadow] [&::-webkit-slider-thumb]:duration-150 [&::-webkit-slider-thumb]:hover:scale-125 [&::-webkit-slider-thumb]:hover:shadow-[0_2px_8px_rgba(0,0,0,0.45)] [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:shadow-[0_1px_3px_rgba(0,0,0,0.4)] [&::-moz-range-thumb]:bg-[var(--accent-blue)] [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:transition-[transform,box-shadow] [&::-moz-range-thumb]:duration-150 [&::-moz-range-thumb]:hover:scale-125 [&::-moz-range-thumb]:hover:shadow-[0_2px_8px_rgba(0,0,0,0.45)] focus-visible:[&::-webkit-slider-thumb]:ring-4 focus-visible:[&::-webkit-slider-thumb]:ring-[var(--accent-blue)]/30 focus-visible:[&::-moz-range-thumb]:ring-4 focus-visible:[&::-moz-range-thumb]:ring-[var(--accent-blue)]/30"
-                  max={SIDEBAR_MAX_WIDTH}
-                  min={SIDEBAR_MIN_WIDTH}
-                  step={4}
-                  type="range"
-                  value={current_width}
-                  onBlur={() => {
-                    set_is_dragging_sidebar_width(false);
-                    commit_sidebar_width();
-                  }}
-                  onChange={(e) => {
-                    update_preference(
-                      "sidebar_width",
-                      clamp_sidebar_width(parseInt(e.target.value, 10)),
-                    );
-                  }}
-                  onKeyUp={commit_sidebar_width}
-                  onLostPointerCapture={() => {
-                    set_is_dragging_sidebar_width(false);
-                    commit_sidebar_width();
-                  }}
-                  onPointerDown={() => set_is_dragging_sidebar_width(true)}
-                  onPointerUp={() => {
-                    set_is_dragging_sidebar_width(false);
-                    commit_sidebar_width();
-                  }}
-                />
-              </div>
-            );
-          })()}
+              />
+            )}
 
-          <div className="flex flex-wrap items-center gap-2 mt-3">
-            {SIDEBAR_PRESET_WIDTHS.map((width) => {
-              const current = clamp_sidebar_width(
-                preferences.sidebar_width ?? SIDEBAR_DEFAULT_WIDTH,
-              );
+            {!is_phone && (
+              <ToggleSetting
+                description={t("settings.continuous_scrolling_description")}
+                enabled={preferences.inbox_continuous_scroll === true}
+                info={{
+                  title: t("settings.continuous_scrolling"),
+                  description: t("settings.continuous_scrolling_description"),
+                }}
+                on_toggle={() =>
+                  update_preference(
+                    "inbox_continuous_scroll",
+                    preferences.inbox_continuous_scroll !== true,
+                    true,
+                  )
+                }
+                title={t("settings.continuous_scrolling")}
+              />
+            )}
 
-              return (
-                <button
-                  key={width}
-                  aria-pressed={current === width}
-                  className="settings_preset"
-                  type="button"
-                  onClick={() =>
-                    update_preference("sidebar_width", width, true)
-                  }
-                >
-                  {width}px
-                </button>
-              );
-            })}
-          </div>
-        </div>
+            <ToggleSetting
+              description={t("settings.date_headers_description")}
+              enabled={preferences.show_date_headers === true}
+              info={{
+                title: t("settings.date_headers"),
+                description: t("settings.date_headers_description"),
+              }}
+              on_toggle={() =>
+                update_preference(
+                  "show_date_headers",
+                  preferences.show_date_headers !== true,
+                  true,
+                )
+              }
+              title={t("settings.date_headers")}
+            />
 
-        <ToggleSetting
-          description={t("settings.minimize_sidebar_description")}
-          enabled={preferences.sidebar_minimized}
-          on_toggle={() =>
-            update_preference(
-              "sidebar_minimized",
-              !preferences.sidebar_minimized,
-              true,
-            )
-          }
-          title={t("settings.minimize_sidebar")}
-        />
+            <ToggleSetting
+              description={t("settings.relative_dates_description")}
+              enabled={preferences.relative_dates !== false}
+              info={{
+                title: t("settings.info_relative_dates_title"),
+                description: t("settings.info_relative_dates_description"),
+              }}
+              on_toggle={() =>
+                update_preference(
+                  "relative_dates",
+                  preferences.relative_dates === false,
+                  true,
+                )
+              }
+              title={t("settings.relative_dates")}
+            />
 
-        <ToggleSetting
-          description={t("settings.show_side_panel_description")}
-          enabled={preferences.show_side_panel}
-          on_toggle={() =>
-            update_preference(
-              "show_side_panel",
-              !preferences.show_side_panel,
-              true,
-            )
-          }
-          title={t("settings.show_side_panel")}
-        />
+            {!is_phone && (
+              <SelectSetting
+                description={t("settings.thread_count_position_description")}
+                on_change={(v) =>
+                  update_preference(
+                    "thread_count_position",
+                    v as "left" | "right",
+                    true,
+                  )
+                }
+                options={[
+                  { value: "left", label: t("settings.thread_count_left") },
+                  { value: "right", label: t("settings.thread_count_right") },
+                ]}
+                title={t("settings.thread_count_position")}
+                value={preferences.thread_count_position ?? "left"}
+              />
+            )}
+          </IslandSection>
 
-        <ToggleSetting
-          description={t("settings.show_inbox_footer_description")}
-          enabled={preferences.show_inbox_footer !== false}
-          on_toggle={() =>
-            update_preference(
-              "show_inbox_footer",
-              preferences.show_inbox_footer === false,
-              true,
-            )
-          }
-          title={t("settings.show_inbox_footer")}
-        />
+          <IslandSection
+            icon={<UserGroupIcon />}
+            title={t("settings.senders_title")}
+          >
+            <ToggleSetting
+              description={t("settings.sender_pictures_description")}
+              enabled={preferences.show_profile_pictures !== false}
+              info={{
+                title: t("settings.sender_pictures"),
+                description: t("settings.sender_pictures_description"),
+              }}
+              on_toggle={() =>
+                update_preference(
+                  "show_profile_pictures",
+                  preferences.show_profile_pictures === false,
+                  true,
+                )
+              }
+              title={t("settings.sender_pictures")}
+            />
 
-        <SidebarLayoutSetting />
-      </IslandSection>
+            <ToggleSetting
+              description={t("settings.sender_logos_description")}
+              enabled={preferences.hide_sender_logos !== true}
+              info={{
+                title: t("settings.sender_logos"),
+                description: t("settings.sender_logos_description"),
+              }}
+              on_toggle={() =>
+                update_preference(
+                  "hide_sender_logos",
+                  preferences.hide_sender_logos !== true,
+                  true,
+                )
+              }
+              title={t("settings.sender_logos")}
+            />
 
-      <IslandSection
-        icon={<PencilSquareIcon />}
-        title={t("settings.composing_and_replies")}
-      >
-        <SelectSetting
-          description={t("settings.default_reply_description")}
-          on_change={(v) =>
-            update_preference(
-              "default_reply_behavior",
-              v as "reply" | "reply_all",
-              true,
-            )
-          }
-          options={[
-            { value: "reply", label: t("settings.reply_to_sender") },
-            { value: "reply_all", label: t("settings.reply_to_all") },
-          ]}
-          title={t("settings.default_reply")}
-          value={preferences.default_reply_behavior}
-        />
+            <ToggleSetting
+              description={t("settings.show_alias_indicators_description")}
+              enabled={preferences.show_alias_indicators !== false}
+              info={{
+                title: t("settings.show_alias_indicators"),
+                description: t("settings.show_alias_indicators_description"),
+              }}
+              on_toggle={() =>
+                update_preference(
+                  "show_alias_indicators",
+                  preferences.show_alias_indicators === false,
+                  true,
+                )
+              }
+              title={t("settings.show_alias_indicators")}
+            />
+          </IslandSection>
 
-        <ToggleSetting
-          description={t("settings.compose_from_selected_alias_description")}
-          enabled={preferences.compose_from_selected_alias === true}
-          info={{
-            title: t("settings.info_compose_from_selected_alias_title"),
-            description: t(
-              "settings.info_compose_from_selected_alias_description",
-            ),
-          }}
-          on_toggle={() =>
-            update_preference(
-              "compose_from_selected_alias",
-              preferences.compose_from_selected_alias !== true,
-              true,
-            )
-          }
-          title={t("settings.compose_from_selected_alias")}
-        />
+          {!is_phone && (
+            <IslandSection
+              icon={<ViewColumnsIcon />}
+              title={t("settings_search.reading_pane")}
+            >
+              <SelectSetting
+                description={t("settings.reading_pane_description")}
+                on_change={(v) =>
+                  update_preferences(
+                    reading_pane_patch(preferences, v as ReadingPanePosition),
+                    true,
+                  )
+                }
+                options={[
+                  { value: "right", label: t("settings.right_side") },
+                  { value: "bottom", label: t("settings.bottom") },
+                  {
+                    value: "hidden",
+                    label: t("settings.hidden_click_to_open"),
+                  },
+                ]}
+                title={t("settings.reading_pane_position")}
+                value={active_reading_pane(preferences)}
+              />
 
-        <ToggleSetting
-          description={t(
-            "settings.auto_save_recipients_to_contacts_description",
+              <SettingToggleRow
+                checked={preferences.keep_empty_reading_pane === true}
+                description={t("settings.keep_reading_pane_open_description")}
+                label={t("settings.keep_reading_pane_open")}
+                on_change={(value) =>
+                  update_preference("keep_empty_reading_pane", value, true)
+                }
+              />
+            </IslandSection>
           )}
-          enabled={preferences.auto_save_recent_recipients}
-          on_toggle={() => {
-            update_preference(
-              "auto_save_recent_recipients",
-              !preferences.auto_save_recent_recipients,
-              true,
-            );
-          }}
-          title={t("settings.auto_save_recipients_to_contacts")}
-        />
-
-        <ToggleSetting
-          description={t("settings.show_reply_buttons_description")}
-          enabled={preferences.show_reply_buttons !== false}
-          on_toggle={() =>
-            update_preference(
-              "show_reply_buttons",
-              preferences.show_reply_buttons === false,
-              true,
-            )
-          }
-          title={t("settings.show_reply_buttons")}
-        />
-
-        <ToggleSetting
-          description={t("settings.reactions_enabled_description")}
-          enabled={preferences.reactions_enabled !== false}
-          on_toggle={() =>
-            update_preference(
-              "reactions_enabled",
-              preferences.reactions_enabled === false,
-              true,
-            )
-          }
-          title={t("settings.reactions_enabled")}
-        />
-
-        <ToggleSetting
-          description={t("settings.purge_locked_folder_on_delete_description")}
-          enabled={preferences.purge_locked_folder_on_delete === true}
-          on_toggle={() =>
-            update_preference(
-              "purge_locked_folder_on_delete",
-              preferences.purge_locked_folder_on_delete !== true,
-              true,
-            )
-          }
-          title={t("settings.purge_locked_folder_on_delete")}
-        />
-      </IslandSection>
-
-      <UpgradeGate
-        description={t("settings.protected_folders_description")}
-        feature_name={t("settings.feature_password_protected_folders")}
-        icon={FolderIcon}
-        is_locked={is_feature_locked("has_password_protected_folders")}
-        min_plan="Nova"
-      >
-        <IslandSection
-          icon={<LockClosedIcon />}
-          title={t("settings.protected_folders")}
-        >
-          <SelectSetting
-            description={t("settings.folder_lock_mode_description")}
-            info={{
-              title: t("settings.info_folder_lock_mode_title"),
-              description: t("settings.info_folder_lock_mode_description"),
-            }}
-            on_change={(v) =>
-              update_preference(
-                "protected_folder_lock_mode",
-                v as "session" | "on_leave",
-                true,
-              )
-            }
-            options={[
-              { value: "session", label: t("settings.lock_mode_session") },
-              { value: "on_leave", label: t("settings.lock_mode_on_leave") },
-            ]}
-            title={t("settings.folder_lock_mode")}
-            value={preferences.protected_folder_lock_mode ?? "session"}
-          />
-        </IslandSection>
-      </UpgradeGate>
-
-      <IslandSection icon={<ClockIcon />} title={t("settings.undo_send")}>
-        <ToggleSetting
-          description={t("settings.undo_send_delay_description")}
-          enabled={undo_send_active}
-          on_toggle={() => {
-            const undo_enabled = undo_send_active;
-
-            if (undo_enabled) {
-              update_preferences({ undo_send_enabled: false }, true);
-            } else {
-              const seconds = clamp_undo_seconds(
-                preferences.undo_send_seconds ?? UNDO_DEFAULT_SECONDS,
-              );
-
-              update_preferences(
-                {
-                  undo_send_enabled: true,
-                  undo_send_seconds: seconds,
-                  undo_send_period: `${seconds} seconds`,
-                },
-                true,
-              );
-            }
-          }}
-          title={t("settings.enable_undo_send")}
-        />
-
-        {undo_send_active && (
-          <div className="settings_preset_row">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0 flex-[1_1_240px] [overflow-wrap:anywhere]">
-                <p className="text-sm font-medium text-txt-primary">
-                  {t("settings.cancellation_period")}
-                </p>
-                <p className="text-sm mt-0.5 text-txt-muted">
-                  {t("settings.cancellation_period_description")
-                    .replace("{{min}}", String(UNDO_MIN_SECONDS))
-                    .replace("{{max}}", String(UNDO_MAX_SECONDS))}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <Input
-                  aria-label={t("settings.cancellation_period")}
-                  className="w-20 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                  max={UNDO_MAX_SECONDS}
-                  min={UNDO_MIN_SECONDS}
-                  size="md"
-                  type="number"
-                  value={
-                    undo_input_value ??
-                    clamp_undo_seconds(
-                      preferences.undo_send_seconds ?? UNDO_DEFAULT_SECONDS,
-                    )
-                  }
-                  onBlur={(e) => {
-                    const parsed = parseInt(e.target.value, 10);
-                    const clamped = clamp_undo_seconds(
-                      Number.isFinite(parsed) ? parsed : UNDO_DEFAULT_SECONDS,
-                    );
-
-                    update_preferences(
-                      {
-                        undo_send_seconds: clamped,
-                        undo_send_period: `${clamped} seconds`,
-                      },
-                      true,
-                    );
-                    set_undo_input_value(null);
-                  }}
-                  onChange={(e) => {
-                    set_undo_input_value(e.target.value);
-                  }}
-                  onFocus={(e) => set_undo_input_value(e.target.value)}
-                  onKeyDown={commit_on_enter}
-                />
-                <span className="text-sm text-txt-secondary">
-                  {t("common.seconds")}
-                </span>
-              </div>
-            </div>
-
-            <div className="settings_delay_presets">
-              {UNDO_PRESET_SECONDS.map((seconds) => {
-                const current = clamp_undo_seconds(
-                  preferences.undo_send_seconds ?? UNDO_DEFAULT_SECONDS,
-                );
-
-                return (
-                  <button
-                    key={seconds}
-                    aria-pressed={current === seconds}
-                    className="settings_preset"
-                    type="button"
-                    onClick={() => {
-                      set_undo_input_value(null);
-                      update_preferences(
-                        {
-                          undo_send_seconds: seconds,
-                          undo_send_period: `${seconds} seconds`,
-                        },
-                        true,
-                      );
-                    }}
-                  >
-                    {seconds}s
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </IslandSection>
-
-      {saves_sent_copies !== null && (
-        <IslandSection
-          icon={<PaperAirplaneIcon />}
-          title={t("settings.sent_mail")}
-        >
-          <ToggleSetting
-            description={t("settings.save_sent_copies_description")}
-            enabled={saves_sent_copies}
-            on_toggle={handle_sent_copies_toggle}
-            title={t("settings.save_sent_copies")}
-          />
-        </IslandSection>
+        </>
       )}
 
-      <IslandSection
-        icon={<QuestionMarkCircleIcon />}
-        title={t("settings.confirmations")}
-      >
-        <ToggleSetting
-          description={t("settings.confirm_delete_description")}
-          enabled={preferences.confirm_before_delete}
-          on_toggle={() =>
-            update_preference(
-              "confirm_before_delete",
-              !preferences.confirm_before_delete,
-              true,
-            )
-          }
-          title={t("settings.confirm_delete")}
-        />
+      {part === "conversations" && (
+        <>
+          <IslandSection
+            icon={<ChatBubbleLeftRightIcon />}
+            title={t("settings.conversations")}
+          >
+            <SettingToggleRow
+              checked={preferences.conversation_grouping !== false}
+              description={t("settings.conversation_grouping_description")}
+              label={t("settings.conversation_grouping")}
+              on_change={(checked) => {
+                if (!checked) {
+                  set_show_grouping_dialog(true);
 
-        <ToggleSetting
-          description={t("settings.confirm_permanent_delete_description")}
-          enabled={preferences.confirm_before_permanent_delete !== false}
-          on_toggle={() =>
-            update_preference(
-              "confirm_before_permanent_delete",
-              preferences.confirm_before_permanent_delete === false,
-              true,
-            )
-          }
-          title={t("settings.confirm_permanent_delete")}
-        />
-
-        <ToggleSetting
-          description={t("settings.confirm_archive_description")}
-          enabled={preferences.confirm_before_archive}
-          on_toggle={() =>
-            update_preference(
-              "confirm_before_archive",
-              !preferences.confirm_before_archive,
-              true,
-            )
-          }
-          title={t("settings.confirm_archive")}
-        />
-
-        <ToggleSetting
-          description={t("settings.confirm_spam_description")}
-          enabled={preferences.confirm_before_spam}
-          on_toggle={() =>
-            update_preference(
-              "confirm_before_spam",
-              !preferences.confirm_before_spam,
-              true,
-            )
-          }
-          title={t("settings.confirm_spam")}
-        />
-      </IslandSection>
-
-      <IslandSection
-        description={t("settings.spam_filtering_description")}
-        icon={<ShieldCheckIcon />}
-        title={t("settings.spam_filtering_title")}
-      >
-        {spam_load_failed && (
-          <div className="flex items-center justify-between gap-3 px-4 py-4">
-            <p className="text-xs text-txt-muted">
-              {t("settings.spam_settings_load_failed")}
-            </p>
-            <Button size="sm" variant="outline" onClick={reload_spam_settings}>
-              {t("common.retry")}
-            </Button>
-          </div>
-        )}
-
-        {!spam_load_failed && (
-          <>
-            <ToggleSetting
-              description={t("settings.spam_filter_enabled_description")}
-              enabled={spam_settings.spam_filter_enabled}
-              on_toggle={() => {
-                apply_spam_settings({
-                  spam_filter_enabled: !spam_settings.spam_filter_enabled,
-                });
+                  return;
+                }
+                update_preference("conversation_grouping", true, true);
               }}
-              title={t("settings.spam_filter_enabled")}
             />
 
             <SelectSetting
-              description={t("settings.spam_sensitivity_description")}
+              description={t("settings.conversation_order_description")}
+              on_change={(v) =>
+                update_preference(
+                  "conversation_order",
+                  v as "asc" | "desc",
+                  true,
+                )
+              }
+              options={[
+                { value: "asc", label: t("settings.oldest_first") },
+                { value: "desc", label: t("settings.newest_first") },
+              ]}
+              title={t("settings.conversation_order")}
+              value={preferences.conversation_order ?? "asc"}
+            />
+          </IslandSection>
+
+          <IslandSection
+            icon={<EnvelopeOpenIcon />}
+            title={t("settings.reading_messages_title")}
+          >
+            <SelectSetting
+              description={t("settings.mark_as_read_description")}
               info={{
-                title: t("settings.info_spam_sensitivity_title"),
-                description: t("settings.info_spam_sensitivity_description"),
+                title: t("settings.mark_as_read"),
+                description: t("settings.mark_as_read_description"),
               }}
-              on_change={(value) => {
-                apply_spam_settings({ spam_sensitivity: value });
+              on_change={(v) =>
+                update_preference(
+                  "mark_as_read_delay",
+                  v as "immediate" | "1_second" | "3_seconds" | "never",
+                  true,
+                )
+              }
+              options={[
+                { value: "immediate", label: t("settings.immediately") },
+                { value: "1_second", label: t("settings.after_1_second") },
+                { value: "3_seconds", label: t("settings.after_3_seconds") },
+                { value: "never", label: t("settings.never_manual") },
+              ]}
+              title={t("settings.mark_as_read")}
+              value={preferences.mark_as_read_delay}
+            />
+
+            <SelectSetting
+              description={t("settings.auto_advance_description")}
+              on_change={(v) => update_preference("auto_advance", v, true)}
+              options={[
+                {
+                  value: "Go to next message",
+                  label: t("settings.auto_advance_next"),
+                },
+                {
+                  value: "Go to previous message",
+                  label: t("settings.auto_advance_previous"),
+                },
+                {
+                  value: "Go back to message list",
+                  label: t("settings.auto_advance_back"),
+                },
+              ]}
+              title={t("settings.auto_advance")}
+              value={preferences.auto_advance}
+            />
+
+            <ToggleSetting
+              description={t("settings.show_reply_buttons_description")}
+              enabled={preferences.show_reply_buttons !== false}
+              on_toggle={() =>
+                update_preference(
+                  "show_reply_buttons",
+                  preferences.show_reply_buttons === false,
+                  true,
+                )
+              }
+              title={t("settings.show_reply_buttons")}
+            />
+
+            <ToggleSetting
+              description={t("settings.force_dark_mode_emails_description")}
+              enabled={preferences.force_dark_mode_emails}
+              info={{
+                title: t("settings.force_dark_mode_emails"),
+                description: t("settings.force_dark_mode_emails_description"),
+              }}
+              on_toggle={() =>
+                update_preference(
+                  "force_dark_mode_emails",
+                  !preferences.force_dark_mode_emails,
+                  true,
+                )
+              }
+              title={t("settings.force_dark_mode_emails")}
+            />
+
+            <SelectSetting
+              description={t("settings.calendar_invitations_description")}
+              on_change={(v) =>
+                update_preference(
+                  "calendar_auto_add_invitations",
+                  v as "always" | "when_responding",
+                  true,
+                )
+              }
+              options={[
+                {
+                  value: "when_responding",
+                  label: t("settings.calendar_invitations_when_responding"),
+                },
+                {
+                  value: "always",
+                  label: t("settings.calendar_invitations_on_open"),
+                },
+              ]}
+              title={t("settings.calendar_invitations")}
+              value={preferences.calendar_auto_add_invitations}
+            />
+          </IslandSection>
+
+          <IslandSection
+            icon={<FaceSmileIcon />}
+            title={t("settings.reactions")}
+          >
+            <ToggleSetting
+              description={t("settings.reactions_enabled_description")}
+              enabled={preferences.reactions_enabled !== false}
+              on_toggle={() =>
+                update_preference(
+                  "reactions_enabled",
+                  preferences.reactions_enabled === false,
+                  true,
+                )
+              }
+              title={t("settings.reactions_enabled")}
+            />
+
+            <SettingControlRow
+              control={
+                <SkinToneSwatches
+                  label={t("settings.emoji_skin_tone")}
+                  value={normalize_skin_tone(preferences.emoji_skin_tone)}
+                  on_change={(tone) =>
+                    update_preference("emoji_skin_tone", tone, true)
+                  }
+                />
+              }
+              control_width="auto"
+              description={t("settings.emoji_skin_tone_description")}
+              info={
+                <InfoPopover
+                  description={t("settings.info_emoji_skin_tone_description")}
+                  title={t("settings.info_emoji_skin_tone_title")}
+                />
+              }
+              label={t("settings.emoji_skin_tone")}
+            />
+          </IslandSection>
+
+          <IslandSection
+            icon={<QuestionMarkCircleIcon />}
+            title={t("settings.confirmations")}
+          >
+            <ToggleSetting
+              description={t("settings.confirm_delete_description")}
+              enabled={preferences.confirm_before_delete}
+              on_toggle={() =>
+                update_preference(
+                  "confirm_before_delete",
+                  !preferences.confirm_before_delete,
+                  true,
+                )
+              }
+              title={t("settings.confirm_delete")}
+            />
+
+            <ToggleSetting
+              description={t("settings.confirm_permanent_delete_description")}
+              enabled={preferences.confirm_before_permanent_delete !== false}
+              on_toggle={() =>
+                update_preference(
+                  "confirm_before_permanent_delete",
+                  preferences.confirm_before_permanent_delete === false,
+                  true,
+                )
+              }
+              title={t("settings.confirm_permanent_delete")}
+            />
+
+            <ToggleSetting
+              description={t("settings.confirm_archive_description")}
+              enabled={preferences.confirm_before_archive}
+              on_toggle={() =>
+                update_preference(
+                  "confirm_before_archive",
+                  !preferences.confirm_before_archive,
+                  true,
+                )
+              }
+              title={t("settings.confirm_archive")}
+            />
+
+            <ToggleSetting
+              description={t("settings.confirm_spam_description")}
+              enabled={preferences.confirm_before_spam}
+              on_toggle={() =>
+                update_preference(
+                  "confirm_before_spam",
+                  !preferences.confirm_before_spam,
+                  true,
+                )
+              }
+              title={t("settings.confirm_spam")}
+            />
+          </IslandSection>
+        </>
+      )}
+
+      {part === "translation" && (
+        <>
+          <IslandSection
+            icon={<LanguageIcon />}
+            title={t("settings.translation")}
+          >
+            <SelectSetting
+              description={t("settings.translate_incoming_description")}
+              info={{
+                title: t("settings.translate_incoming"),
+                description: t("settings.translate_incoming_info"),
+              }}
+              on_change={(v) => {
+                const mode = v as "off" | "ask" | "always";
+
+                if (
+                  mode !== "off" &&
+                  preferences.translate_incoming === "off"
+                ) {
+                  set_pending_translate_mode(mode);
+
+                  return;
+                }
+
+                update_preference("translate_incoming", mode, true);
               }}
               options={[
-                { value: "low", label: t("settings.spam_low") },
-                { value: "medium", label: t("settings.spam_medium") },
-                { value: "high", label: t("settings.spam_high") },
+                { value: "off", label: t("settings.translate_off") },
+                { value: "ask", label: t("settings.translate_ask") },
+                { value: "always", label: t("settings.translate_always") },
               ]}
-              title={t("settings.spam_sensitivity")}
-              value={spam_settings.spam_sensitivity}
+              title={t("settings.translate_incoming")}
+              value={preferences.translate_incoming}
             />
 
-            <SelectSetting
-              description={t("settings.auto_delete_spam_description")}
-              disabled={
-                !!family_policy?.enforce_on_members &&
-                family_policy.spam_retention_days != null
-              }
-              disabled_note={t("settings.controlled_by_family_admin")}
-              on_change={(value) => {
-                const days = value === "never" ? 0 : parseInt(value, 10);
+            {preferences.translate_incoming !== "off" && (
+              <>
+                <LanguagePicker
+                  add_label={t("settings.translate_add_language")}
+                  auto_label={t("settings.translate_auto_detected")}
+                  description={t("settings.translate_my_languages_description")}
+                  is_auto={read_languages_auto}
+                  on_add={add_read_language}
+                  on_remove={remove_read_language}
+                  selected={read_languages}
+                  title={t("settings.translate_my_languages")}
+                  ui_locale={language}
+                />
 
-                apply_spam_settings({
-                  spam_retention_days: days,
-                });
-              }}
-              options={build_retention_options(spam_retention_value)}
-              title={t("settings.auto_delete_spam_after")}
-              value={spam_retention_value}
-            />
-          </>
-        )}
-      </IslandSection>
+                <LanguagePicker
+                  add_label={t("settings.translate_add_language")}
+                  auto_label={t("settings.translate_auto_detected")}
+                  description={t(
+                    "settings.translate_never_languages_description",
+                  )}
+                  is_auto={false}
+                  on_add={add_never_language}
+                  on_remove={remove_never_language}
+                  selected={preferences.translate_never_languages}
+                  title={t("settings.translate_never_languages")}
+                  ui_locale={language}
+                />
 
-      {!spam_load_failed && (
-        <IslandSection icon={<TrashIcon />} title={t("mail.trash")}>
-          <SelectSetting
-            description={t("settings.auto_delete_trash_description")}
-            disabled={
-              !!family_policy?.enforce_on_members &&
-              family_policy.trash_retention_days != null
-            }
-            disabled_note={t("settings.controlled_by_family_admin")}
-            on_change={(value) => {
-              const days = value === "never" ? 0 : parseInt(value, 10);
-
-              apply_spam_settings({
-                trash_retention_days: days,
-              });
-            }}
-            options={build_retention_options(trash_retention_value)}
-            title={t("settings.auto_delete_trash_after")}
-            value={trash_retention_value}
-          />
-        </IslandSection>
+                <TranslationPacks />
+              </>
+            )}
+          </IslandSection>
+        </>
       )}
 
-      <IslandSection icon={<Cog6ToothIcon />} title={t("settings.advanced")}>
-        <SelectSetting
-          description={t("settings.settings_view_mode_description")}
-          on_change={(v) =>
-            update_preference(
-              "settings_view_mode",
-              v as "fullpage" | "popup",
-              true,
-            )
-          }
-          options={[
-            { value: "fullpage", label: t("settings.full_page") },
-            { value: "popup", label: t("settings.popup") },
-          ]}
-          title={t("settings.settings_view_mode")}
-          value={preferences.settings_view_mode ?? "fullpage"}
-        />
-        {is_web && (
-          <ToggleSetting
-            description={t("settings.default_email_app_description")}
-            enabled={mailto_registered}
-            on_toggle={handle_mailto_toggle}
-            title={t("settings.default_email_app")}
-          />
-        )}
-        {is_desktop_app && default_mail_status.supported && (
-          <ToggleSetting
-            description={t("settings.default_email_app_desktop_description")}
-            enabled={default_mail_status.is_default}
-            on_toggle={handle_default_mail_toggle}
-            title={t("settings.default_email_app")}
-          />
-        )}
-        {is_desktop_app && launch_status.supported && (
-          <ToggleSetting
-            description={t("settings.launch_at_login_description")}
-            enabled={launch_status.enabled}
-            on_toggle={handle_launch_at_login_toggle}
-            title={t("settings.launch_at_login")}
-          />
-        )}
-        {is_desktop_app && launch_status.supported && launch_status.enabled && (
-          <ToggleSetting
-            description={t("settings.start_minimized_description")}
-            enabled={launch_status.start_minimized}
-            on_toggle={handle_start_minimized_toggle}
-            title={t("settings.start_minimized")}
-          />
-        )}
-        {is_desktop_app && (
-          <ToggleSetting
-            description={t("settings.close_to_tray_description")}
-            enabled={close_to_tray}
-            info={{
-              title: t("settings.close_to_tray"),
-              description: t("settings.close_to_tray_description"),
-            }}
-            on_toggle={handle_close_to_tray_toggle}
-            title={t("settings.close_to_tray")}
-          />
-        )}
-        {is_desktop_app && hide_dock_supported && close_to_tray && (
-          <ToggleSetting
-            description={t("settings.hide_dock_on_close_description")}
-            enabled={hide_dock_on_close}
-            on_toggle={handle_hide_dock_on_close_toggle}
-            title={t("settings.hide_dock_on_close")}
-          />
-        )}
-        {is_desktop_app && <DownloadFolderSetting />}
-        <ToggleSetting
-          description={t("settings.developer_mode_description")}
-          enabled={dev_mode_enabled}
-          on_toggle={handle_dev_mode_toggle}
-          title={t("settings.developer_mode")}
-        />
-      </IslandSection>
+      {part === "layout" && (
+        <>
+          {!is_phone && (
+            <IslandSection
+              icon={<ViewColumnsIcon />}
+              title={t("settings.navigation_panel")}
+            >
+              <div className="settings_preset_row">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex-1 pe-4">
+                    <p className="text-sm font-medium text-txt-primary">
+                      {t("settings.sidebar_width")}
+                    </p>
+                    <p className="text-sm mt-0.5 text-txt-muted">
+                      {t("settings.sidebar_width_description")
+                        .replace("{{min}}", String(SIDEBAR_MIN_WIDTH))
+                        .replace("{{max}}", String(SIDEBAR_MAX_WIDTH))}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      aria-label={t("settings.sidebar_width")}
+                      className="w-20 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      max={SIDEBAR_MAX_WIDTH}
+                      min={SIDEBAR_MIN_WIDTH}
+                      size="md"
+                      type="number"
+                      value={
+                        sidebar_width_input ??
+                        clamp_sidebar_width(
+                          preferences.sidebar_width ?? SIDEBAR_DEFAULT_WIDTH,
+                        )
+                      }
+                      onBlur={(e) => {
+                        const parsed = parseInt(e.target.value, 10);
+
+                        update_preference(
+                          "sidebar_width",
+                          clamp_sidebar_width(
+                            Number.isFinite(parsed)
+                              ? parsed
+                              : SIDEBAR_DEFAULT_WIDTH,
+                          ),
+                          true,
+                        );
+                        set_sidebar_width_input(null);
+                      }}
+                      onChange={(e) => set_sidebar_width_input(e.target.value)}
+                      onFocus={(e) => set_sidebar_width_input(e.target.value)}
+                      onKeyDown={commit_on_enter}
+                    />
+                    <span className="text-sm text-txt-secondary">px</span>
+                  </div>
+                </div>
+
+                <LiveRange
+                  label={t("settings.sidebar_width")}
+                  max={SIDEBAR_MAX_WIDTH}
+                  min={SIDEBAR_MIN_WIDTH}
+                  on_change={(width) =>
+                    update_preference(
+                      "sidebar_width",
+                      clamp_sidebar_width(width),
+                    )
+                  }
+                  on_commit={commit_sidebar_width}
+                  step={4}
+                  value={clamp_sidebar_width(
+                    preferences.sidebar_width ?? SIDEBAR_DEFAULT_WIDTH,
+                  )}
+                  value_text={`${clamp_sidebar_width(
+                    preferences.sidebar_width ?? SIDEBAR_DEFAULT_WIDTH,
+                  )} px`}
+                />
+
+                <div className="flex flex-wrap items-center gap-2 mt-3">
+                  {SIDEBAR_PRESET_WIDTHS.map((width) => {
+                    const current = clamp_sidebar_width(
+                      preferences.sidebar_width ?? SIDEBAR_DEFAULT_WIDTH,
+                    );
+
+                    return (
+                      <button
+                        key={width}
+                        aria-pressed={current === width}
+                        className="settings_preset"
+                        type="button"
+                        onClick={() =>
+                          update_preference("sidebar_width", width, true)
+                        }
+                      >
+                        {width}px
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <ToggleSetting
+                description={t("settings.minimize_sidebar_description")}
+                enabled={preferences.sidebar_minimized}
+                on_toggle={() =>
+                  update_preference(
+                    "sidebar_minimized",
+                    !preferences.sidebar_minimized,
+                    true,
+                  )
+                }
+                title={t("settings.minimize_sidebar")}
+              />
+            </IslandSection>
+          )}
+
+          <SidebarLayoutSetting />
+
+          {!is_phone && (
+            <IslandSection
+              icon={<RectangleGroupIcon />}
+              title={t("settings_search.layout")}
+            >
+              <ToggleSetting
+                description={t("settings.show_side_panel_description")}
+                enabled={preferences.show_side_panel}
+                on_toggle={() =>
+                  update_preference(
+                    "show_side_panel",
+                    !preferences.show_side_panel,
+                    true,
+                  )
+                }
+                title={t("settings.show_side_panel")}
+              />
+
+              <ToggleSetting
+                description={t("settings.show_inbox_footer_description")}
+                enabled={preferences.show_inbox_footer !== false}
+                on_toggle={() =>
+                  update_preference(
+                    "show_inbox_footer",
+                    preferences.show_inbox_footer === false,
+                    true,
+                  )
+                }
+                title={t("settings.show_inbox_footer")}
+              />
+
+              <SelectSetting
+                description={t("settings.settings_view_mode_description")}
+                on_change={(v) =>
+                  update_preference(
+                    "settings_view_mode",
+                    v as "fullpage" | "popup",
+                    true,
+                  )
+                }
+                options={[
+                  { value: "fullpage", label: t("settings.full_page") },
+                  { value: "popup", label: t("settings.popup") },
+                ]}
+                title={t("settings.settings_view_mode")}
+                value={preferences.settings_view_mode ?? "fullpage"}
+              />
+            </IslandSection>
+          )}
+        </>
+      )}
+
+      {part === "protected_folders" && (
+        <>
+          <UpgradeGate
+            description={t("settings.protected_folders_description")}
+            feature_name={t("settings.feature_password_protected_folders")}
+            icon={FolderIcon}
+            is_locked={is_feature_locked("has_password_protected_folders")}
+            min_plan="Nova"
+          >
+            <IslandSection
+              icon={<LockClosedIcon />}
+              title={t("settings.protected_folders")}
+            >
+              <SelectSetting
+                description={t("settings.folder_lock_mode_description")}
+                info={{
+                  title: t("settings.info_folder_lock_mode_title"),
+                  description: t("settings.info_folder_lock_mode_description"),
+                }}
+                on_change={(v) =>
+                  update_preference(
+                    "protected_folder_lock_mode",
+                    v as "session" | "on_leave",
+                    true,
+                  )
+                }
+                options={[
+                  { value: "session", label: t("settings.lock_mode_session") },
+                  {
+                    value: "on_leave",
+                    label: t("settings.lock_mode_on_leave"),
+                  },
+                ]}
+                title={t("settings.folder_lock_mode")}
+                value={preferences.protected_folder_lock_mode ?? "session"}
+              />
+              <ToggleSetting
+                description={t(
+                  "settings.purge_locked_folder_on_delete_description",
+                )}
+                enabled={preferences.purge_locked_folder_on_delete === true}
+                on_toggle={() =>
+                  update_preference(
+                    "purge_locked_folder_on_delete",
+                    preferences.purge_locked_folder_on_delete !== true,
+                    true,
+                  )
+                }
+                title={t("settings.purge_locked_folder_on_delete")}
+              />
+            </IslandSection>
+          </UpgradeGate>
+        </>
+      )}
+
+      {part === "spam" && (
+        <>
+          <IslandSection
+            description={t("settings.spam_filtering_description")}
+            icon={<ShieldCheckIcon />}
+            title={t("settings.spam_filtering_title")}
+          >
+            {spam_load_failed && (
+              <div className="flex items-center justify-between gap-3 px-4 py-4">
+                <p className="text-xs text-txt-muted">
+                  {t("settings.spam_settings_load_failed")}
+                </p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={reload_spam_settings}
+                >
+                  {t("common.retry")}
+                </Button>
+              </div>
+            )}
+
+            {!spam_load_failed && (
+              <>
+                <ToggleSetting
+                  description={t("settings.spam_filter_enabled_description")}
+                  enabled={spam_settings.spam_filter_enabled}
+                  on_toggle={() => {
+                    apply_spam_settings({
+                      spam_filter_enabled: !spam_settings.spam_filter_enabled,
+                    });
+                  }}
+                  title={t("settings.spam_filter_enabled")}
+                />
+
+                <SelectSetting
+                  description={t("settings.spam_sensitivity_description")}
+                  info={{
+                    title: t("settings.info_spam_sensitivity_title"),
+                    description: t(
+                      "settings.info_spam_sensitivity_description",
+                    ),
+                  }}
+                  on_change={(value) => {
+                    apply_spam_settings({ spam_sensitivity: value });
+                  }}
+                  options={[
+                    { value: "low", label: t("settings.spam_low") },
+                    { value: "medium", label: t("settings.spam_medium") },
+                    { value: "high", label: t("settings.spam_high") },
+                  ]}
+                  title={t("settings.spam_sensitivity")}
+                  value={spam_settings.spam_sensitivity}
+                />
+
+                <SelectSetting
+                  description={t("settings.auto_delete_spam_description")}
+                  disabled={
+                    !!family_policy?.enforce_on_members &&
+                    family_policy.spam_retention_days != null
+                  }
+                  disabled_note={t("settings.controlled_by_family_admin")}
+                  on_change={(value) => {
+                    const days = value === "never" ? 0 : parseInt(value, 10);
+
+                    apply_spam_settings({
+                      spam_retention_days: days,
+                    });
+                  }}
+                  options={build_retention_options(spam_retention_value)}
+                  title={t("settings.auto_delete_spam_after")}
+                  value={spam_retention_value}
+                />
+              </>
+            )}
+          </IslandSection>
+
+          {!spam_load_failed && (
+            <IslandSection icon={<TrashIcon />} title={t("mail.trash")}>
+              <SelectSetting
+                description={t("settings.auto_delete_trash_description")}
+                disabled={
+                  !!family_policy?.enforce_on_members &&
+                  family_policy.trash_retention_days != null
+                }
+                disabled_note={t("settings.controlled_by_family_admin")}
+                on_change={(value) => {
+                  const days = value === "never" ? 0 : parseInt(value, 10);
+
+                  apply_spam_settings({
+                    trash_retention_days: days,
+                  });
+                }}
+                options={build_retention_options(trash_retention_value)}
+                title={t("settings.auto_delete_trash_after")}
+                value={trash_retention_value}
+              />
+            </IslandSection>
+          )}
+        </>
+      )}
+
+      {part === "advanced" && (
+        <>
+          <IslandSection
+            icon={<Cog6ToothIcon />}
+            title={t("settings.advanced")}
+          >
+            {is_web && (
+              <ToggleSetting
+                description={t("settings.default_email_app_description")}
+                enabled={mailto_registered}
+                on_toggle={handle_mailto_toggle}
+                title={t("settings.default_email_app")}
+              />
+            )}
+            {is_desktop_app && default_mail_status.supported && (
+              <ToggleSetting
+                description={t(
+                  "settings.default_email_app_desktop_description",
+                )}
+                enabled={default_mail_status.is_default}
+                on_toggle={handle_default_mail_toggle}
+                title={t("settings.default_email_app")}
+              />
+            )}
+            {is_desktop_app && launch_status.supported && (
+              <ToggleSetting
+                description={t("settings.launch_at_login_description")}
+                enabled={launch_status.enabled}
+                on_toggle={handle_launch_at_login_toggle}
+                title={t("settings.launch_at_login")}
+              />
+            )}
+            {is_desktop_app &&
+              launch_status.supported &&
+              launch_status.enabled && (
+                <ToggleSetting
+                  description={t("settings.start_minimized_description")}
+                  enabled={launch_status.start_minimized}
+                  on_toggle={handle_start_minimized_toggle}
+                  title={t("settings.start_minimized")}
+                />
+              )}
+            {is_desktop_app && (
+              <ToggleSetting
+                description={t("settings.close_to_tray_description")}
+                enabled={close_to_tray}
+                info={{
+                  title: t("settings.close_to_tray"),
+                  description: t("settings.close_to_tray_description"),
+                }}
+                on_toggle={handle_close_to_tray_toggle}
+                title={t("settings.close_to_tray")}
+              />
+            )}
+            {is_desktop_app && hide_dock_supported && close_to_tray && (
+              <ToggleSetting
+                description={t("settings.hide_dock_on_close_description")}
+                enabled={hide_dock_on_close}
+                on_toggle={handle_hide_dock_on_close_toggle}
+                title={t("settings.hide_dock_on_close")}
+              />
+            )}
+            {is_desktop_app && <DownloadFolderSetting />}
+            <ToggleSetting
+              description={t("settings.developer_mode_description")}
+              enabled={dev_mode_enabled}
+              on_toggle={handle_dev_mode_toggle}
+              title={t("settings.developer_mode")}
+            />
+          </IslandSection>
+        </>
+      )}
 
       <AlertDialog
         open={pending_translate_mode !== null}
@@ -1707,12 +1556,9 @@ export function BehaviorSection() {
               {t("settings.translate_confirm_description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="max-sm:flex-row max-sm:gap-3">
-            <AlertDialogCancel className="max-sm:flex-1">
-              {t("common.cancel")}
-            </AlertDialogCancel>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              className="max-sm:flex-1"
               onClick={() => {
                 if (pending_translate_mode) {
                   update_preference(
@@ -1744,12 +1590,9 @@ export function BehaviorSection() {
               {t("settings.conversation_grouping_confirm_description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="max-sm:flex-row max-sm:gap-3">
-            <AlertDialogCancel className="max-sm:flex-1">
-              {t("common.cancel")}
-            </AlertDialogCancel>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              className="max-sm:flex-1"
               onClick={() => {
                 update_preference("conversation_grouping", false, true);
                 set_show_grouping_dialog(false);

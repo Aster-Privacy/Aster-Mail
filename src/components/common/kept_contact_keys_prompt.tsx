@@ -94,7 +94,9 @@ export function KeptContactKeysPrompt(): React.ReactElement {
             <p>{t("common.saved_contact_keys_remove_note")}</p>
           )}
           {has_failed && (
-            <p className="text-red-500">{t("common.something_went_wrong")}</p>
+            <p className="text-red-600 dark:text-red-400">
+              {t("common.something_went_wrong")}
+            </p>
           )}
         </div>
       </ModalBody>

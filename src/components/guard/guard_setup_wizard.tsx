@@ -38,7 +38,7 @@ import {
   rescue_code_confirmed,
 } from "@/components/guard/guard_rescue_code_block";
 import type { GuardFeatureKind } from "@/components/guard/guard_visuals";
-import { GuardFeatureIcon, GuardLogo } from "@/components/guard/guard_visuals";
+import { GuardFeatureIcon } from "@/components/guard/guard_visuals";
 import { use_guard_step_up } from "@/components/guard/use_guard_step_up";
 import { Button } from "@/components/ui/button";
 import {
@@ -59,6 +59,7 @@ import type {
 } from "@/services/guard/guard_enroll";
 import { guard_error_text } from "@/components/guard/guard_error_text";
 import { enroll_guard } from "@/services/guard/guard_enroll";
+import { StatusAlert } from "@/components/ui/status_alert";
 
 type WizardStep = "intro" | "choose" | "rescue" | "confirm" | "done";
 
@@ -419,80 +420,73 @@ export function GuardSetupWizard({
       >
         <div data-testid="guard_setup_wizard">
           {step === "intro" && (
-            <div
-              className="mx-auto flex w-full max-w-[420px] flex-col items-center px-6 pb-6 pt-10 text-center"
-              data-testid="guard_setup_intro"
-            >
-              <GuardLogo className="mb-6" />
-              <ModalTitle className="!text-[26px] font-semibold !leading-8 tracking-[-0.2px] text-txt-primary">
-                {t("guard.intro_title")}
-              </ModalTitle>
-              <ModalDescription className="mx-2 mt-2 text-[15px] leading-[22px] text-txt-secondary">
-                {t("guard.intro_lead")}
-              </ModalDescription>
-              <p
-                className="mx-2 mt-3 text-sm leading-5 text-txt-muted"
-                data-testid="guard_setup_who_for"
-              >
-                {t("guard.setup_who_for")}
-              </p>
-              <ul className="mt-8 flex w-full flex-col gap-[22px] text-start">
-                {INTRO_FEATURES.map(([kind, title, body]) => (
-                  <li key={kind} className="flex items-start gap-4">
-                    <GuardFeatureIcon
-                      className="mt-px h-[22px] w-[22px] shrink-0 text-txt-secondary"
-                      kind={kind}
-                    />
-                    <div className="min-w-0">
-                      <p className="mb-[3px] text-[15px] font-semibold text-txt-primary">
-                        {t(title)}
-                      </p>
-                      <p className="text-sm leading-5 text-txt-secondary">
-                        {t(body)}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              {can_set_up_here ? (
-                <>
-                  <p className="mt-10 text-[12.5px] text-txt-muted">
+            <div data-testid="guard_setup_intro">
+              <ModalHeader>
+                <ModalTitle>{t("guard.intro_title")}</ModalTitle>
+                <ModalDescription>{t("guard.intro_lead")}</ModalDescription>
+              </ModalHeader>
+              <ModalBody>
+                <ul className="flex flex-col gap-5 pt-1">
+                  {INTRO_FEATURES.map(([kind, title, body]) => (
+                    <li key={kind} className="flex items-start gap-4">
+                      <GuardFeatureIcon
+                        className="mt-px h-[22px] w-[22px] shrink-0 text-txt-secondary"
+                        kind={kind}
+                      />
+                      <div className="min-w-0">
+                        <p className="mb-[3px] text-[15px] font-semibold text-txt-primary">
+                          {t(title)}
+                        </p>
+                        <p className="text-sm leading-5 text-txt-secondary">
+                          {t(body)}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <p
+                  className="mt-6 text-sm leading-5 text-txt-secondary"
+                  data-testid="guard_setup_who_for"
+                >
+                  {t("guard.setup_who_for")}
+                </p>
+                {can_set_up_here ? (
+                  <p className="mt-3 text-[12.5px] text-txt-muted">
                     {t("guard.intro_note")}
                   </p>
-                  <Button
-                    className="mt-3 h-[52px] w-full rounded-xl text-base"
-                    data-testid="guard_setup_start"
-                    variant="depth"
-                    onClick={() => set_step("choose")}
-                  >
-                    {t("guard.intro_start")}
-                  </Button>
-                  <Button
-                    className="mt-2.5 h-[52px] w-full rounded-xl text-base"
-                    variant="ghost"
-                    onClick={on_close}
-                  >
-                    {t("guard.intro_not_now")}
-                  </Button>
-                </>
-              ) : (
-                <>
+                ) : (
                   <p
-                    className="mt-10 text-sm leading-5 text-txt-secondary"
+                    className="mt-3 text-sm font-medium leading-5 text-txt-primary"
                     data-testid="guard_setup_on_phone"
                   >
                     {t("guard.setup_on_phone")}
                   </p>
+                )}
+              </ModalBody>
+              <ModalFooter>
+                {can_set_up_here ? (
+                  <>
+                    <Button variant="outline" onClick={on_close}>
+                      {t("guard.intro_not_now")}
+                    </Button>
+                    <Button
+                      data-testid="guard_setup_start"
+                      variant="depth"
+                      onClick={() => set_step("choose")}
+                    >
+                      {t("guard.intro_start")}
+                    </Button>
+                  </>
+                ) : (
                   <Button
-                    className="mt-4 h-[52px] w-full rounded-xl text-base"
                     data-testid="guard_setup_on_phone_done"
                     variant="depth"
                     onClick={on_close}
                   >
                     {t("guard.setup_on_phone_done")}
                   </Button>
-                </>
-              )}
+                )}
+              </ModalFooter>
             </div>
           )}
           {step === "choose" && (
@@ -588,13 +582,14 @@ export function GuardSetupWizard({
                     ))}
                   </Island>
                 </div>
-                <div
-                  className="mb-4 rounded-xl bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300"
+                <StatusAlert
+                  className="mb-4"
                   data-testid="guard_setup_only_device"
+                  tone="warning"
                 >
                   <p>{t("guard.setup_only_device_warning")}</p>
                   <p className="mt-1">{t("guard.setup_carry_device_tip")}</p>
-                </div>
+                </StatusAlert>
                 {busy && progress && (
                   <p
                     className="mb-4 text-sm text-txt-secondary"
@@ -605,14 +600,11 @@ export function GuardSetupWizard({
                   </p>
                 )}
                 {message && (
-                  <p
-                    className="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-400"
-                    role="alert"
-                  >
+                  <StatusAlert tone="error">
                     {message === "error"
                       ? guard_error_text(t, failure, MESSAGE_KEYS.error)
                       : t(MESSAGE_KEYS[message])}
-                  </p>
+                  </StatusAlert>
                 )}
               </ModalBody>
               <ModalFooter>
@@ -639,12 +631,9 @@ export function GuardSetupWizard({
           )}
           {step === "done" && (
             <>
-              <ModalHeader className="items-center pe-6 text-center">
-                <GuardLogo className="mb-5" />
-                <ModalTitle className="text-center">
-                  {t("guard.setup_done_title")}
-                </ModalTitle>
-                <ModalDescription className="text-center">
+              <ModalHeader>
+                <ModalTitle>{t("guard.setup_done_title")}</ModalTitle>
+                <ModalDescription>
                   {t("guard.setup_done_description")}
                 </ModalDescription>
               </ModalHeader>

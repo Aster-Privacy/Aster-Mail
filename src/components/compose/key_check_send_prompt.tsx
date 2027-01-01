@@ -99,14 +99,14 @@ export function KeyCheckSendPrompt(): React.ReactElement {
         </ModalBody>
         <ModalFooter className="flex-wrap">
           <button
-            className="aster_btn aster_btn_ghost aster_btn_sm"
+            className="aster_btn aster_btn_outline aster_btn_lg"
             type="button"
             onClick={() => settle("cancel")}
           >
             {t("common.cancel")}
           </button>
           <button
-            className="aster_btn aster_btn_secondary aster_btn_sm"
+            className="aster_btn aster_btn_outline aster_btn_lg"
             data-testid="key_check_send_once"
             type="button"
             onClick={() => settle("send_once")}
@@ -114,7 +114,7 @@ export function KeyCheckSendPrompt(): React.ReactElement {
             {t("common.safety_number_send_once")}
           </button>
           <button
-            className="aster_btn aster_btn_primary aster_btn_sm"
+            className="aster_btn aster_btn_depth aster_btn_lg"
             data-testid="key_check_compare"
             type="button"
             onClick={() => set_is_comparing(true)}

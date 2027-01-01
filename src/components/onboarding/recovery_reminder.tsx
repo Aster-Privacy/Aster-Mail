@@ -18,15 +18,21 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { claim_unasked_window } from "@/lib/unasked_window";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { SettingsTarget } from "@/lib/settings_links";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
-import { use_should_reduce_motion } from "@/provider";
+import {
+  Modal,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { use_preferences } from "@/contexts/preferences_context";
 import {
   is_recovery_nudge_hidden,
@@ -47,6 +53,8 @@ import {
 
 const ELIGIBLE_AFTER_MS = 24 * 60 * 60 * 1000;
 const SNOOZE_MS = 3 * 24 * 60 * 60 * 1000;
+const REPLACEMENT_SNOOZE_MS = 24 * 60 * 60 * 1000;
+const REPLACEMENT_SNOOZE_KEY = "codes_refresh";
 const PHRASE_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
 
 type NudgeKind = "phrase" | "codes" | "codes_low" | "email";
@@ -97,7 +105,6 @@ const NUDGE_COPY: Record<NudgeKind, NudgeCopy> = {
 
 export function RecoveryReminder(): JSX.Element | null {
   const { t } = use_i18n();
-  const reduce_motion = use_should_reduce_motion();
   const { preferences, has_loaded_from_server, update_preference } =
     use_preferences();
   const [nudge, set_nudge] = useState<NudgeKind | null>(null);
@@ -122,6 +129,8 @@ export function RecoveryReminder(): JSX.Element | null {
         if (cancelled) return;
 
         if (still_due) {
+          if (is_recovery_snoozed(REPLACEMENT_SNOOZE_KEY)) return;
+          claim_unasked_window("recovery");
           set_is_replacing(true);
 
           return;
@@ -133,6 +142,7 @@ export function RecoveryReminder(): JSX.Element | null {
       const kind = recovery_nudge(values);
 
       if (!kind || is_recovery_snoozed(kind)) return;
+      if (!claim_unasked_window("recovery")) return;
 
       set_codes_remaining(values.codes_remaining);
       set_nudge(kind);
@@ -168,6 +178,7 @@ export function RecoveryReminder(): JSX.Element | null {
 
   const close_replacement = () => {
     dismiss_recovery_code_refresh();
+    snooze_recovery(REPLACEMENT_SNOOZE_MS, REPLACEMENT_SNOOZE_KEY);
     set_is_replacing(false);
   };
 
@@ -177,8 +188,6 @@ export function RecoveryReminder(): JSX.Element | null {
     dismiss();
     open_settings_target(target);
   };
-
-  const duration = reduce_motion ? 0 : 0.25;
 
   return (
     <>
@@ -190,51 +199,33 @@ export function RecoveryReminder(): JSX.Element | null {
         on_close={close_replacement}
         on_saved={dismiss_recovery_code_refresh}
       />
-      <AnimatePresence>
-        {is_open && copy && (
-          <motion.div
-            animate={{ opacity: 1 }}
-            aria-modal="true"
-            className="fixed inset-0 z-[65] flex items-center justify-center p-5"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            role="dialog"
-            style={{ backgroundColor: "var(--modal-overlay)" }}
-            transition={{ duration }}
-          >
-            <motion.div
-              animate={{ opacity: 1, y: 0 }}
-              className="w-full max-w-[400px] rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)] p-6"
-              exit={{ opacity: 0, y: reduce_motion ? 0 : 8 }}
-              initial={{ opacity: 0, y: reduce_motion ? 0 : 12 }}
-              transition={{ duration, ease: "easeOut" }}
-            >
-              <h2 className="text-base font-semibold text-txt-primary">
-                {t(copy.title_key)}
-              </h2>
-
-              <p className="mt-2.5 text-sm leading-relaxed text-txt-secondary">
-                {t(copy.body_key, { count: codes_remaining })}
-              </p>
-
-              <div className="mt-5 flex items-center justify-end gap-2">
-                <Button variant="ghost" onClick={dismiss}>
-                  {t("common.recovery_reminder_later")}
-                </Button>
-                <Button onClick={handle_setup}>{t(copy.action_key)}</Button>
-              </div>
-
-              {is_email_nudge && (
-                <div className="mt-3 flex justify-end">
-                  <Button size="sm" variant="ghost" onClick={hide_permanently}>
-                    {t("common.recovery_reminder_dont_show_again")}
-                  </Button>
-                </div>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {copy && (
+        <Modal is_open={is_open} on_close={dismiss} size="md">
+          <ModalHeader>
+            <ModalTitle>{t(copy.title_key)}</ModalTitle>
+            <ModalDescription>
+              {t(copy.body_key, { count: codes_remaining })}
+            </ModalDescription>
+          </ModalHeader>
+          <ModalFooter>
+            {is_email_nudge && (
+              <Button
+                className="me-auto"
+                variant="ghost"
+                onClick={hide_permanently}
+              >
+                {t("common.recovery_reminder_dont_show_again")}
+              </Button>
+            )}
+            <Button variant="outline" onClick={dismiss}>
+              {t("common.recovery_reminder_later")}
+            </Button>
+            <Button variant="depth" onClick={handle_setup}>
+              {t(copy.action_key)}
+            </Button>
+          </ModalFooter>
+        </Modal>
+      )}
     </>
   );
 }

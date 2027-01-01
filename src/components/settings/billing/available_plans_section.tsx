@@ -19,11 +19,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { ReactNode } from "react";
+import { PlanTag } from "@/components/settings/billing/plan_tag";
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState } from "react";
 import { CheckCircleIcon, ShieldCheckIcon } from "@heroicons/react/24/solid";
-import { Badge, Button, IslandSection } from "@aster/ui";
+import { Button, IslandSection } from "@aster/ui";
 
 import { checkout_error_text } from "./checkout_error_text";
 
@@ -492,14 +493,11 @@ export function AvailablePlansSection({
                       {tier.name}
                     </h5>
                     {(action.is_current || is_recommended) && (
-                      <Badge
-                        className="flex-shrink-0"
-                        color={action.is_current ? "gray" : "blue"}
-                      >
+                      <PlanTag tone={action.is_current ? "neutral" : "accent"}>
                         {action.is_current
                           ? t("settings.current_plan")
                           : t("settings.plan_recommended")}
-                      </Badge>
+                      </PlanTag>
                     )}
                   </div>
                   <p className="text-[13px] leading-5 text-txt-muted">
@@ -581,8 +579,7 @@ export function AvailablePlansSection({
         <p className="flex items-center justify-center gap-1.5 text-center text-[12px] text-txt-muted">
           <ShieldCheckIcon className="h-3.5 w-3.5 flex-shrink-0" />
           <span>
-            {t("settings.money_back_guarantee")} ·{" "}
-            {t("settings.cancel_anytime")}
+            {t("settings.money_back_guarantee")}. {t("settings.cancel_anytime")}
           </span>
         </p>
       </div>

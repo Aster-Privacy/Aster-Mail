@@ -113,14 +113,6 @@ function VerifyRecoveryEmailPage() {
   };
 
   const render_content = () => {
-    if (view === "checking" || is_loading || is_authenticated) {
-      return (
-        <div className="flex w-full justify-center py-16">
-          <Spinner />
-        </div>
-      );
-    }
-
     if (view === "unreachable") {
       return (
         <div className="flex w-full flex-col items-start">
@@ -133,6 +125,14 @@ function VerifyRecoveryEmailPage() {
               }}
             />
           </div>
+        </div>
+      );
+    }
+
+    if (view === "checking" || is_loading || is_authenticated) {
+      return (
+        <div className="flex w-full justify-center py-16">
+          <Spinner />
         </div>
       );
     }

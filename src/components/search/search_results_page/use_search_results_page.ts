@@ -52,6 +52,7 @@ import { with_not_spam_notice } from "@/lib/not_spam_notice";
 import { use_shift_key_ref } from "@/lib/use_shift_range_select";
 import { type ListToggleOptions } from "@/lib/list_click_selection";
 import { use_split_pane } from "@/components/email/inbox/use_split_pane";
+import { use_min_width, WIDE_LAYOUT_MIN_WIDTH } from "@/hooks/use_min_width";
 import { filter_locked_folder_emails } from "@/services/locked_folders";
 import { show_toast } from "@/components/toast/simple_toast";
 import { on_user_opened_mail } from "@/services/user_opened_mail";
@@ -832,7 +833,10 @@ export function use_search_results_page(props: SearchResultsPageProps) {
     split_pane_ratio: preferences.split_pane_ratio ?? 0,
     update_preference,
   });
-  const is_fullpage_mode = preferences.email_view_mode === "fullpage";
+  const is_wide_layout = use_min_width(WIDE_LAYOUT_MIN_WIDTH);
+  const is_fullpage_mode =
+    preferences.email_view_mode === "fullpage" ||
+    (preferences.email_view_mode === "split" && !is_wide_layout);
 
   const selection_all_selected =
     paged_results.length > 0 &&

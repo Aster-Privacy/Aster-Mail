@@ -96,11 +96,9 @@ function render(
             timestamp: "2026-10-01T09:16:00Z",
           } as never
         }
-        is_fullscreen={false}
         is_hint_visible={() => true}
         label_tokens={label_tokens}
         mail_item={{ id: "1", ...mail_item } as never}
-        on_close={() => {}}
         t={(key, params) => [key, ...Object.values(params ?? {})].join("|")}
         thread_messages={[]}
         timestamp_date={{ current: null }}

@@ -47,7 +47,9 @@ describe("list title count", () => {
     );
 
     expect(title).not.toBeNull();
-    expect(header).toContain(`className="${title![1]} text-[var(--accent-color)]`);
+    expect(header).toContain(
+      `className="${title![1]} text-[var(--accent-text)]`,
+    );
   });
 });
 
@@ -96,15 +98,6 @@ describe("delete icon buttons", () => {
   it.each(TRASH_FILES)("is applied in %s", (file) => {
     expect(read(`src/components/${file}.tsx`)).toContain("trash_btn");
   });
-
-  it.each(["family_section", "import_section", "aliases_section"])(
-    "is applied in the narrow layout %s",
-    (file) => {
-      expect(read(`src/pages/mobile/settings/${file}.tsx`)).toContain(
-        "trash_btn",
-      );
-    },
-  );
 });
 
 describe("interface fonts", () => {

@@ -442,7 +442,7 @@ export function use_auth_account_state() {
 
         show_toast(t("errors.session_identity_mismatch"), "error");
 
-        const local = affected.user.email.split("@")[0] ?? "";
+        const local = affected.user.email;
 
         navigate(
           local
@@ -634,7 +634,7 @@ export function use_auth_account_state() {
               current_account_id: fallback.id,
             });
             navigate(
-              `/sign-in?u=${encodeURIComponent(fallback.user.email.split("@")[0] ?? "")}`,
+              `/sign-in?u=${encodeURIComponent(fallback.user.email)}`,
             );
           } else {
             set_state({
@@ -810,7 +810,7 @@ export function use_auth_account_state() {
           }
 
           const remaining = await get_all_accounts();
-          const prefill_local = current.user.email.split("@")[0] ?? "";
+          const prefill_local = current.user.email;
 
           set_state({
             user: null,
@@ -1055,7 +1055,7 @@ export function use_auth_account_state() {
             current_account_id: current.id,
           });
 
-          const local = current.user.email.split("@")[0] ?? "";
+          const local = current.user.email;
           const uses_hash = has_tauri_runtime();
           const path = uses_hash
             ? window.location.hash.slice(1).split("?")[0] || "/"
@@ -1727,7 +1727,7 @@ export function use_auth_account_state() {
 
         if (result.switched_to) {
           const survivor = result.switched_to;
-          const local = survivor.user.email.split("@")[0] ?? "";
+          const local = survivor.user.email;
 
           request_account_choice();
           set_state({

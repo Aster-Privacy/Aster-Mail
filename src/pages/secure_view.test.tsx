@@ -513,4 +513,59 @@ describe("secure view page actions", () => {
     expect(serialized_requests()).not.toContain(TYPED_SECRET);
     expect(serialized_requests()).not.toContain(SERVER_FIELD);
   });
+
+  function lose_connection_on_verify(view: SecureViewMetadata): void {
+    fetch_mock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (init?.method === "GET") return respond(view);
+      if (String(url).endsWith("/verify")) {
+        throw new TypeError("Failed to fetch");
+      }
+
+      return respond({ success: true });
+    });
+  }
+
+  it("asks to try again when the connection drops while unlocking", async () => {
+    lose_connection_on_verify(metadata({}));
+
+    await render_page();
+    await unlock();
+
+    expect(container.textContent).toContain(
+      "common.something_went_wrong_try_again",
+    );
+    expect(container.textContent).not.toContain("secure_view.decrypt_failed");
+  });
+
+  it("asks to try again when a message without a password cannot be reached", async () => {
+    lose_connection_on_verify(legacy_view({ requires_password: false }));
+
+    await render_page();
+
+    expect(container.textContent).toContain(
+      "common.something_went_wrong_try_again",
+    );
+
+    await click("secure_view.view_button");
+
+    expect(container.textContent).toContain(
+      "common.something_went_wrong_try_again",
+    );
+    expect(container.textContent).not.toContain("secure_view.decrypt_failed");
+  });
+
+  it("still says the message cannot be decrypted when decryption fails", async () => {
+    h.decrypt_secure_message.mockRejectedValue(new Error("bad message"));
+    route_requests(metadata({}), {
+      is_zero_knowledge: true,
+      kdf_salt: "c2FsdHNhbHRzYWx0c2FsdA",
+      encrypted_subject: { ciphertext: "a", nonce: "b" },
+      encrypted_body: { ciphertext: "c", nonce: "d" },
+    });
+
+    await render_page();
+    await unlock();
+
+    expect(container.textContent).toContain("secure_view.decrypt_failed");
+  });
 });

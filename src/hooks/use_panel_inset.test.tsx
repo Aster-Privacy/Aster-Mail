@@ -29,7 +29,17 @@ import {
   use_panel_inset,
 } from "./use_panel_inset";
 
-function Panel({ is_open, width }: { is_open: boolean; width: number }) {
+const RAIL_WIDTH = 52;
+
+function Panel({
+  is_open,
+  width,
+  is_rtl = false,
+}: {
+  is_open: boolean;
+  width: number;
+  is_rtl?: boolean;
+}) {
   const panel_ref = useRef<HTMLDivElement | null>(null);
 
   use_panel_inset(is_open, panel_ref);
@@ -38,10 +48,18 @@ function Panel({ is_open, width }: { is_open: boolean; width: number }) {
     <div
       ref={(node) => {
         if (node) {
-          node.getBoundingClientRect = () => ({ width }) as DOMRect;
+          node.getBoundingClientRect = () =>
+            (is_rtl
+              ? { width, left: RAIL_WIDTH, right: RAIL_WIDTH + width }
+              : {
+                  width,
+                  left: window.innerWidth - RAIL_WIDTH - width,
+                  right: window.innerWidth - RAIL_WIDTH,
+                }) as DOMRect;
         }
         panel_ref.current = node;
       }}
+      style={{ direction: is_rtl ? "rtl" : "ltr" }}
     />
   );
 }
@@ -102,29 +120,45 @@ describe("use_panel_inset", () => {
     expect(read_inset()).toBe(0);
   });
 
-  it("reports the width of the open panel", async () => {
+  it("reports how far the open panel reaches from the window edge", async () => {
     await render_rail(true, false);
 
-    expect(read_inset()).toBe(320);
+    expect(read_inset()).toBe(372);
   });
 
   it("hands the inset over when the later panel opens", async () => {
     await render_rail(true, false);
     await render_rail(false, true);
 
-    expect(read_inset()).toBe(272);
+    expect(read_inset()).toBe(324);
   });
 
   it("hands the inset back when the earlier panel opens", async () => {
     await render_rail(false, true);
     await render_rail(true, false);
 
-    expect(read_inset()).toBe(320);
+    expect(read_inset()).toBe(372);
   });
 
   it("clears the inset once every panel closes", async () => {
     await render_rail(false, true);
     await render_rail(false, false);
+
+    expect(read_inset()).toBe(0);
+  });
+
+  it("measures from the left edge in right-to-left layouts", async () => {
+    await act(async () => {
+      root.render(<Panel is_open is_rtl width={320} />);
+    });
+
+    expect(read_inset()).toBe(372);
+  });
+
+  it("reports nothing for a panel that is not displayed", async () => {
+    await act(async () => {
+      root.render(<Panel is_open width={0} />);
+    });
 
     expect(read_inset()).toBe(0);
   });
@@ -154,7 +188,7 @@ describe("use_panel_inset", () => {
     const handed_over_calls = listener.mock.calls.length;
 
     expect(handed_over_calls).toBeGreaterThan(1);
-    expect(read_inset()).toBe(272);
+    expect(read_inset()).toBe(324);
 
     unsubscribe();
     await render_rail(false, false);

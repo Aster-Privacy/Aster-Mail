@@ -21,11 +21,12 @@
 import type { RetentionRule } from "@/services/api/family";
 
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { LinkIcon } from "@heroicons/react/24/solid";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
+import { Logo } from "@/components/auth/auth_styles";
 import { ErrorBoundary } from "@/components/ui/error_boundary";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { Spinner } from "@/components/ui/spinner";
@@ -184,6 +185,7 @@ function ClaimFlow({
 
 function SignedInPanel() {
   const { t } = use_i18n();
+  const navigate = useNavigate();
 
   const handle_copy = async () => {
     try {
@@ -196,6 +198,9 @@ function SignedInPanel() {
 
   return (
     <div className="max-w-sm w-full space-y-5 text-center">
+      <div className="flex justify-center">
+        <Logo />
+      </div>
       <div>
         <h2 className="text-base font-semibold text-txt-primary">
           {t("settings.fam_kids_claim_signed_in_title")}
@@ -204,12 +209,22 @@ function SignedInPanel() {
           {t("settings.fam_kids_claim_signed_in_body")}
         </p>
       </div>
-      <button
-        className="aster_btn aster_btn_primary aster_btn_sm inline-flex items-center gap-2"
-        onClick={handle_copy}
-      >
-        <LinkIcon className="w-4 h-4" /> {t("settings.fam_kids_copy_link")}
-      </button>
+      <div className="space-y-3">
+        <button
+          className="aster_btn aster_btn_primary aster_btn_lg w-full inline-flex items-center justify-center gap-2"
+          type="button"
+          onClick={handle_copy}
+        >
+          <LinkIcon className="w-4 h-4" /> {t("settings.fam_kids_copy_link")}
+        </button>
+        <button
+          className="aster_btn aster_btn_secondary aster_btn_lg w-full"
+          type="button"
+          onClick={() => navigate("/", { replace: true })}
+        >
+          {t("common.go_to_inbox")}
+        </button>
+      </div>
     </div>
   );
 }
@@ -224,6 +239,7 @@ export default function FamilyClaimPage() {
 
 function BrowserFamilyClaimPage() {
   const { token } = useParams<{ token: string }>();
+  const navigate = useNavigate();
   const { t } = use_i18n();
   const auth = use_auth_safe();
   const auth_loading = auth?.is_loading ?? false;
@@ -309,17 +325,31 @@ function BrowserFamilyClaimPage() {
         <motion.div
           key="error"
           animate={{ opacity: 1 }}
-          className="max-w-md text-center"
+          className="max-w-sm w-full space-y-5 text-center"
           exit={{ opacity: 0 }}
           initial={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
         >
-          <h1 className="text-lg font-semibold text-txt-primary">
-            {t("settings.fam_kids_claim_invalid_title")}
-          </h1>
-          <p className="text-sm text-txt-muted mt-2">
-            {t("settings.fam_kids_claim_invalid_body")}
-          </p>
+          <div className="flex justify-center">
+            <Logo />
+          </div>
+          <div>
+            <h1 className="text-lg font-semibold text-txt-primary">
+              {t("settings.fam_kids_claim_invalid_title")}
+            </h1>
+            <p className="text-sm text-txt-muted mt-2">
+              {t("settings.fam_kids_claim_invalid_body")}
+            </p>
+          </div>
+          <button
+            className="aster_btn aster_btn_primary aster_btn_lg w-full"
+            type="button"
+            onClick={() =>
+              navigate(auth_signed_in ? "/" : "/sign-in", { replace: true })
+            }
+          >
+            {auth_signed_in ? t("common.go_to_inbox") : t("auth.sign_in")}
+          </button>
         </motion.div>
       );
     }

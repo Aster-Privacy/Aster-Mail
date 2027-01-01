@@ -17,19 +17,45 @@
 //
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import {
+  format_guard_wait_time,
   guard_error_message,
   guard_error_text,
   guard_error_text_or_null,
   guard_retry_at,
   step_up_rejection,
 } from "@/components/guard/guard_error_text";
+import {
+  set_display_locale,
+  set_display_time_format,
+  set_display_time_zone,
+} from "@/utils/date_format";
 
 const NOW = Date.parse("2026-11-20T10:00:00Z");
 const t = (key: string, params?: Record<string, string | number>) =>
   params ? `${key}:${Object.values(params).join(",")}` : key;
+
+describe("format_guard_wait_time", () => {
+  afterEach(() => {
+    set_display_locale(undefined);
+    set_display_time_format(undefined);
+    set_display_time_zone(undefined);
+  });
+
+  it("follows the app's language, clock, and time zone", () => {
+    set_display_locale("de");
+    set_display_time_format("24h");
+    set_display_time_zone("Asia/Tokyo");
+
+    const text = format_guard_wait_time("2026-10-20T10:05:00Z");
+
+    expect(text).toContain("20. Okt");
+    expect(text).toContain("19:05");
+    expect(text).not.toMatch(/AM|PM/i);
+  });
+});
 
 describe("guard_error_message", () => {
   it("names the time a pause ends", () => {

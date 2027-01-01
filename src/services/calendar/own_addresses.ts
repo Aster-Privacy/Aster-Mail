@@ -80,6 +80,14 @@ export function is_own_address(
   return domain.length > 0 && catch_all_domains.has(domain);
 }
 
+export function is_known_own_address(
+  email: string | null | undefined,
+): boolean {
+  const key = normalize(email);
+
+  return own_addresses.has(key) || is_catch_all_own_address(key);
+}
+
 export function is_catch_all_own_address(
   email: string | null | undefined,
 ): boolean {

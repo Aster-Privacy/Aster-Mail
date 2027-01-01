@@ -33,6 +33,13 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown_menu";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const MAX_CONDITION_VALUE_LENGTH = 4000;
 
@@ -154,16 +161,10 @@ export function ValueDropdown(props: ValueDropdownProps) {
           className="z-[200] min-w-32"
           sideOffset={6}
         >
-          <DropdownMenuItem
-            className="text-[12.5px]"
-            onSelect={() => on_commit(true)}
-          >
+          <DropdownMenuItem onSelect={() => on_commit(true)}>
             {t("mail_rules.op_yes")}
           </DropdownMenuItem>
-          <DropdownMenuItem
-            className="text-[12.5px]"
-            onSelect={() => on_commit(false)}
-          >
+          <DropdownMenuItem onSelect={() => on_commit(false)}>
             {t("mail_rules.op_no")}
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -191,11 +192,7 @@ export function ValueDropdown(props: ValueDropdownProps) {
           sideOffset={6}
         >
           {AUTH_OPTIONS.map((v) => (
-            <DropdownMenuItem
-              key={v}
-              className="text-[12.5px]"
-              onSelect={() => on_commit(v)}
-            >
+            <DropdownMenuItem key={v} onSelect={() => on_commit(v)}>
               {auth_label_map[v]}
             </DropdownMenuItem>
           ))}
@@ -209,7 +206,7 @@ export function ValueDropdown(props: ValueDropdownProps) {
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent
         align="start"
-        className="z-[200] p-1.5"
+        className="z-[200] w-auto p-2"
         sideOffset={6}
         onCloseAutoFocus={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.stopPropagation()}
@@ -442,38 +439,24 @@ function UnitDropdown({
   unit_label: Record<SizeUnit, string>;
   on_pick: (next: SizeUnit) => void;
 }) {
-  const [open, set_open] = React.useState(false);
+  const { t } = use_i18n();
 
   return (
-    <DropdownMenu open={open} onOpenChange={set_open}>
-      <DropdownMenuTrigger asChild>
-        <button
-          className="inline-flex items-center justify-between gap-1.5 h-8 min-w-[60px] rounded-[var(--aster-radius-control)] border-0 bg-[var(--aster-field-bg)] text-[12.5px] text-txt-primary px-2.5 hover:bg-[var(--aster-field-hover)] transition-colors"
-          type="button"
-        >
-          <span>{unit_label[unit]}</span>
-          <span className="text-txt-muted">▾</span>
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="start"
-        className="z-[200] min-w-32"
-        sideOffset={6}
+    <Select value={unit} onValueChange={(next) => on_pick(next as SizeUnit)}>
+      <SelectTrigger
+        aria-label={t("mail.search_size_unit")}
+        className="h-8 w-24"
       >
-        {(Object.keys(UNIT_MULTIPLIER) as SizeUnit[]).map((u) => (
-          <DropdownMenuItem
-            key={u}
-            className="text-[12.5px]"
-            onSelect={() => {
-              on_pick(u);
-              set_open(false);
-            }}
-          >
-            {unit_label[u]}
-          </DropdownMenuItem>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent className="z-[210]">
+        {(Object.keys(UNIT_MULTIPLIER) as SizeUnit[]).map((entry) => (
+          <SelectItem key={entry} value={entry}>
+            {unit_label[entry]}
+          </SelectItem>
         ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -523,7 +506,7 @@ function DateDaysInput({
           }
         }}
       />
-      <span className="text-[12.5px] text-txt-muted">
+      <span className="text-sm text-txt-muted">
         {t("mail_rules.value_unit_days")}
       </span>
     </div>

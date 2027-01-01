@@ -550,6 +550,7 @@ export function use_compose({
     set_inputs(INITIAL_INPUTS);
     set_visibility(INITIAL_VISIBILITY);
     set_subject("");
+    set_priority("normal");
     set_message("");
     attachment_hook.reset_attachment_session();
     set_scheduled_time(null);

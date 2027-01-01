@@ -25,7 +25,6 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ComputerDesktopIcon,
   EnvelopeIcon,
-  ShieldCheckIcon,
   TrashIcon,
 } from "@heroicons/react/24/solid";
 import {
@@ -187,7 +186,7 @@ export function TrustedDevicesPanel() {
     const response = await list_sessions();
 
     if (response.data) {
-      set_sessions(response.data.sessions);
+      set_sessions(response.data.sessions ?? []);
       set_sessions_error(null);
     } else {
       set_sessions_error(response.error || t("settings.failed_load_sessions"));
@@ -202,20 +201,20 @@ export function TrustedDevicesPanel() {
   const handle_revoke_session = async (session_id: string) => {
     const response = await revoke_session(session_id);
 
-    if (response.error) {
+    await load_sessions();
+    if (response.error && !held_of(response)) {
       set_sessions_error(response.error);
     }
-    await load_sessions();
   };
 
   const handle_revoke_all_sessions = async () => {
     set_sign_out_others_loading(true);
     const response = await revoke_all_sessions();
 
-    if (response.error) {
+    await load_sessions();
+    if (response.error && !held_of(response)) {
       set_sessions_error(response.error);
     }
-    await load_sessions();
     set_sign_out_others_loading(false);
   };
 
@@ -330,43 +329,11 @@ export function TrustedDevicesPanel() {
 
   return (
     <IslandSections>
-      {is_free_plan ? (
-        <BridgeUpgradeCard on_upgrade={open_billing_settings} />
-      ) : (
-        <IslandSection
-          divided
-          description={t("settings.desktop_bridge_description")}
-          footer={t("settings.desktop_bridge_install_hint")}
-          icon={<EnvelopeIcon />}
-          title={t("settings.desktop_bridge_title")}
-        >
-          {BRIDGE_CLIENTS.map(({ name, logo_src }) => (
-            <IslandRow
-              key={name}
-              icon={
-                logo_src ? (
-                  <img
-                    alt=""
-                    aria-hidden="true"
-                    className="w-5 h-5 object-contain"
-                    src={logo_src}
-                  />
-                ) : (
-                  get_provider_icon("imap", "")
-                )
-              }
-              label={t("settings.desktop_bridge_set_up", { client: name })}
-              on_press={() => handle_set_up(name)}
-            />
-          ))}
-        </IslandSection>
-      )}
-
       <IslandSection
         bare
         description={t("settings.trusted_devices_description")}
-        icon={<ShieldCheckIcon />}
-        title={t("settings.trusted_devices")}
+        icon={<ComputerDesktopIcon />}
+        title={t("settings.your_devices")}
         trailing={
           devices.length > 1 ? (
             <Button
@@ -418,7 +385,7 @@ export function TrustedDevicesPanel() {
                   <>
                     {t("settings.trusted_devices_created")}{" "}
                     {format_paired_date(device.created_at)}
-                    {" · "}
+                    {". "}
                     {t("settings.trusted_devices_last_seen")}{" "}
                     {format_last_seen(t, device.last_seen_at)}
                   </>
@@ -452,6 +419,39 @@ export function TrustedDevicesPanel() {
         sessions_loading={sessions_loading}
       />
 
+      {is_free_plan ? (
+        <BridgeUpgradeCard on_upgrade={open_billing_settings} />
+      ) : (
+        <IslandSection
+          divided
+          description={t("settings.desktop_bridge_description")}
+          footer={t("settings.desktop_bridge_install_hint")}
+          icon={<EnvelopeIcon />}
+          title={t("settings.desktop_bridge_title")}
+        >
+          {BRIDGE_CLIENTS.map(({ name, logo_src }) => (
+            <IslandRow
+              key={name}
+              icon={
+                logo_src ? (
+                  <img
+                    draggable={false}
+                    alt=""
+                    aria-hidden="true"
+                    className="w-6 h-6 object-contain"
+                    src={logo_src}
+                  />
+                ) : (
+                  get_provider_icon("imap", "")
+                )
+              }
+              label={t("settings.desktop_bridge_set_up", { client: name })}
+              on_press={() => handle_set_up(name)}
+            />
+          ))}
+        </IslandSection>
+      )}
+
       <ConfirmationModal
         cancel_text={t("auth.pair_device_cancel")}
         confirm_text={t("settings.desktop_bridge_upgrade_cta")}
@@ -477,7 +477,7 @@ export function TrustedDevicesPanel() {
         on_confirm={() => {
           if (pending_revoke) void handle_revoke(pending_revoke);
         }}
-        title={t("settings.trusted_devices")}
+        title={t("settings.your_devices")}
         variant="danger"
       />
 
@@ -488,7 +488,7 @@ export function TrustedDevicesPanel() {
         message={t("settings.trusted_devices_revoke_all_confirm")}
         on_cancel={() => set_pending_revoke_all(false)}
         on_confirm={() => void handle_revoke_all()}
-        title={t("settings.trusted_devices")}
+        title={t("settings.your_devices")}
         variant="danger"
       />
     </IslandSections>

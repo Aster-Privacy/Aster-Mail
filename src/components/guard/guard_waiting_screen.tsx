@@ -42,15 +42,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { use_i18n } from "@/lib/i18n/context";
 import { GuardRescueProgress } from "@/pages/guard/guard_rescue_form";
+import { StatusAlert } from "@/components/ui/status_alert";
+import {
+  app_hour12,
+  app_locale,
+  get_display_time_zone,
+} from "@/utils/date_format";
 
 export function format_guard_time(iso: string): string {
   const ms = Date.parse(iso);
 
   if (Number.isNaN(ms)) return "";
 
-  return new Date(ms).toLocaleString(undefined, {
+  return new Date(ms).toLocaleString(app_locale(), {
     dateStyle: "medium",
     timeStyle: "short",
+    hour12: app_hour12(),
+    timeZone: get_display_time_zone(),
   });
 }
 
@@ -59,11 +67,13 @@ export function format_guard_short_time(iso: string): string {
 
   if (Number.isNaN(ms)) return "";
 
-  return new Date(ms).toLocaleString(undefined, {
+  return new Date(ms).toLocaleString(app_locale(), {
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
+    hour12: app_hour12(),
+    timeZone: get_display_time_zone(),
   });
 }
 
@@ -356,14 +366,11 @@ export function GuardWaitingScreen({
           )}
         </p>
         {state.phase === "paused" && (
-          <p
-            className="rounded-xl bg-red-500/10 px-3 py-2 text-center text-sm text-red-600 dark:text-red-400"
-            role="alert"
-          >
+          <StatusAlert tone="error">
             {paused_until
               ? t("guard.sign_in_paused_until", { time: paused_until })
               : t("guard.sign_in_paused")}
-          </p>
+          </StatusAlert>
         )}
         {show_code && (
           <GuardCodeEntry
@@ -386,7 +393,7 @@ export function GuardWaitingScreen({
         <div className="flex flex-col items-center gap-2 pt-1">
           {show_code && can_rescue && (
             <button
-              className="text-sm font-medium text-txt-accent hover:underline"
+              className="text-sm font-medium text-brand hover:underline"
               data-testid="guard_switch_to_rescue"
               type="button"
               onClick={() => set_mode("rescue")}
@@ -396,7 +403,7 @@ export function GuardWaitingScreen({
           )}
           {show_rescue && can_use_code && (
             <button
-              className="text-sm font-medium text-txt-accent hover:underline"
+              className="text-sm font-medium text-brand hover:underline"
               data-testid="guard_switch_to_code"
               type="button"
               onClick={() => set_mode("code")}
@@ -436,14 +443,11 @@ export function GuardWaitingScreen({
           </div>
         )}
         {state.phase === "paused" && (
-          <p
-            className="rounded-xl bg-red-500/10 px-3 py-2 text-center text-sm text-red-600 dark:text-red-400"
-            role="alert"
-          >
+          <StatusAlert tone="error">
             {paused_until
               ? t("guard.sign_in_paused_until", { time: paused_until })
               : t("guard.sign_in_paused")}
-          </p>
+          </StatusAlert>
         )}
         {state.phase === "completing" && (
           <p className="text-sm text-center text-txt-muted" role="status">
@@ -466,7 +470,7 @@ export function GuardWaitingScreen({
         <div className="flex flex-col items-center gap-2 pt-1">
           {mode !== "code" && can_use_code && (
             <button
-              className="text-sm font-medium text-txt-accent hover:underline"
+              className="text-sm font-medium text-brand hover:underline"
               type="button"
               onClick={() => set_mode("code")}
             >

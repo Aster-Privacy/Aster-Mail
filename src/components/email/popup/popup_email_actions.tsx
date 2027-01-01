@@ -161,7 +161,7 @@ export function PopupEmailActions({
       <Tooltip tip={t("common.close")}>
         <Button
           data-no-drag
-          className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-txt-secondary hover:text-txt-primary"
+          className="aster_popup_close"
           size="icon"
           variant="ghost"
           aria-label={t("common.close")}
@@ -238,6 +238,8 @@ export function PopupEmailActions({
       <Tooltip tip={is_pinned ? t("mail.unpin") : t("mail.pin_to_top")}>
         <Button
           data-no-drag
+          aria-label={is_pinned ? t("mail.unpin") : t("mail.pin_to_top")}
+          aria-pressed={is_pinned}
           className={`h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] ${is_pinned ? "text-[var(--accent-color)]" : "text-txt-muted hover:text-[var(--accent-color)]"}`}
           disabled={is_pin_loading}
           size="icon"
@@ -261,6 +263,11 @@ export function PopupEmailActions({
         <Button
           data-no-drag
           className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
+          aria-label={
+            is_archived && on_unarchive
+              ? t("mail.move_to_inbox")
+              : t("mail.archive_action")
+          }
           disabled={is_archive_loading}
           size="icon"
           variant="ghost"
@@ -285,6 +292,11 @@ export function PopupEmailActions({
           <Button
             data-no-drag
             className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
+            aria-label={
+              is_spam && on_not_spam
+                ? t("mail.not_spam")
+                : t("mail.report_spam")
+            }
             disabled={is_spam_loading}
             size="icon"
             variant="ghost"
@@ -336,6 +348,7 @@ export function PopupEmailActions({
             ref={more_ref}
             data-no-drag
             className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
+            aria-label={t("common.more")}
             size="icon"
             title={t("common.more")}
             variant="ghost"

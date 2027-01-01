@@ -44,6 +44,10 @@ import {
   has_unknown_file_flags,
 } from "@/services/category_index";
 import { use_category_drop } from "@/components/email/inbox/use_category_drop";
+import {
+  can_move_to_category,
+  offers_category_move,
+} from "@/components/email/inbox/category_move";
 import { use_settled_empty_state } from "@/components/email/inbox/use_settled_empty_state";
 import { use_removal_emptied } from "@/components/email/inbox/use_removal_emptied";
 import { use_held_list } from "@/components/email/inbox/use_held_list";
@@ -490,10 +494,38 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     !tag_not_found &&
     !locked_folder &&
     (skeleton_pending || filtered_emails.length === 0);
+  const is_split_view =
+    !!split_email_id ||
+    !!split_scheduled_data ||
+    (preferences.keep_empty_reading_pane === true &&
+      preferences.email_view_mode === "split" &&
+      preferences.reading_pane_position !== "hidden");
+
+  const is_bottom_pane = preferences.reading_pane_position === "bottom";
   const is_wide_layout = use_min_width(WIDE_LAYOUT_MIN_WIDTH);
+  const resize_close_ref = useRef<(() => void) | undefined>(undefined);
+
+  resize_close_ref.current = is_wide_layout ? on_split_close : undefined;
+
+  const handle_resize_close = useCallback(
+    () => resize_close_ref.current?.(),
+    [],
+  );
+  const split_pane = use_split_pane({
+    is_split_view,
+    is_bottom_pane,
+    split_pane_width: preferences.split_pane_width,
+    split_pane_ratio: preferences.split_pane_ratio ?? 0,
+    split_pane_height: preferences.split_pane_height,
+    update_preference,
+    on_split_close: handle_resize_close,
+    on_split_scheduled_close,
+  });
+
   const is_full_view_mode =
     preferences.email_view_mode === "fullpage" ||
-    (preferences.email_view_mode === "split" && !is_wide_layout);
+    (preferences.email_view_mode === "split" &&
+      (!is_wide_layout || (split_pane.is_too_narrow && !split_scheduled_data)));
   const [expanded_email_id, set_expanded_email_id] = useState<string | null>(
     null,
   );
@@ -1096,8 +1128,19 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     [],
   );
 
+  const category_move_offered =
+    categories.enabled ||
+    (!selection.select_all_mode &&
+      offers_category_move(
+        current_view,
+        preferences.inbox_categories_enabled,
+      ) &&
+      email_state.emails.some(
+        (email) => email.is_selected && can_move_to_category(email),
+      ));
+
   const selection_menu = use_inbox_selection_menu({
-    categories,
+    category_move_offered,
     selection,
     toolbar,
     bulk_actions,
@@ -1386,13 +1429,6 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     [],
   );
 
-  const is_split_view =
-    !!split_email_id ||
-    !!split_scheduled_data ||
-    (preferences.keep_empty_reading_pane === true &&
-      preferences.email_view_mode === "split" &&
-      preferences.reading_pane_position !== "hidden");
-
   full_viewer_open_ref.current = show_full_email_viewer;
 
   useEffect(() => {
@@ -1441,18 +1477,6 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     tags_state,
     folders_state,
     context_menu_actions,
-  });
-
-  const is_bottom_pane = preferences.reading_pane_position === "bottom";
-  const split_pane = use_split_pane({
-    is_split_view,
-    is_bottom_pane,
-    split_pane_width: preferences.split_pane_width,
-    split_pane_ratio: preferences.split_pane_ratio ?? 0,
-    split_pane_height: preferences.split_pane_height,
-    update_preference,
-    on_split_close,
-    on_split_scheduled_close,
   });
 
   const {
@@ -1565,6 +1589,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     handle_tag_toggle_wrapped,
     handle_snooze_wrapped,
     handle_category_change_wrapped,
+    category_move_offered,
     selection_menu,
     nav,
     is_split_view,

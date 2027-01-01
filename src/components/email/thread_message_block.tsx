@@ -160,6 +160,7 @@ import {
   build_recipient_summary_labels,
   is_primary_address,
 } from "@/utils/recipient_summary";
+import { StatusAlert } from "@/components/ui/status_alert";
 
 export function ThreadMessageBlock(
   props: ThreadMessageBlockProps,
@@ -586,7 +587,7 @@ export function ThreadMessageBlock(
             }}
           >
             {is_starred ? (
-              <StarIconSolid className="text-amber-400" />
+              <StarIconSolid className="text-amber-600 dark:text-amber-400" />
             ) : (
               <StarIcon />
             )}
@@ -930,17 +931,13 @@ export function ThreadMessageBlock(
       />
 
       {message.item_type === "received" && auth_failed_checks && (
-        <div className="mx-4 mt-2 mb-3 rounded-xl bg-[#dc2626]">
-          <div className="flex items-center gap-2 px-3 py-2">
-            <ShieldExclamationIcon className="w-4 h-4 text-white flex-shrink-0" />
-            <p className="text-[13px] text-white leading-snug flex-1 min-w-0">
-              {t("common.auth_fail_banner_body")}
-            </p>
+        <StatusAlert
+          actions={
             <Popover>
               <PopoverTrigger asChild>
                 <button
                   aria-label={t("common.auth_fail_banner_title")}
-                  className="flex-shrink-0 text-white/80 hover:text-white transition-colors"
+                  className="-my-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white"
                   type="button"
                   onClick={(e) => e.stopPropagation()}
                 >
@@ -973,8 +970,13 @@ export function ThreadMessageBlock(
                 )}
               </PopoverContent>
             </Popover>
-          </div>
-        </div>
+          }
+          className="mx-4 mt-2 mb-3"
+          icon={ShieldExclamationIcon}
+          tone="error"
+        >
+          {t("common.auth_fail_banner_body")}
+        </StatusAlert>
       )}
 
       <SenderTrustBanner trust={sender_trust} />
@@ -1028,7 +1030,13 @@ export function ThreadMessageBlock(
           set_unsub_state("loading");
           const result = await on_unsubscribe();
 
-          set_unsub_state(result === "success" ? "done" : "manual");
+          set_unsub_state(
+            result === "success"
+              ? "done"
+              : unsubscribe_url && !lockdown_active
+                ? "manual"
+                : "idle",
+          );
         }}
         unsubscribe_state={unsubscribe_notice_state}
       />
@@ -1154,6 +1162,7 @@ export function ThreadMessageBlock(
 
       {!show_inline_reply && (is_single_message || is_last_in_thread) ? (
         <div
+          data-toast-clear="controls"
           className={`${is_single_message || (is_last_in_thread && is_last_displayed) ? "sticky bottom-0 z-10" : ""} bg-[var(--aster-island-fill)] pt-2 empty:hidden`}
           onClick={(e) => e.stopPropagation()}
         >

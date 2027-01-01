@@ -137,15 +137,21 @@ export function LockedFeature({
   locked,
   message,
   feature,
+  hide_preview = false,
   children,
 }: {
   locked: boolean;
   message: string;
   feature?: string;
+  hide_preview?: boolean;
   children: React.ReactNode;
 }) {
   if (!locked) {
     return <>{children}</>;
+  }
+
+  if (hide_preview) {
+    return <PlanLockedPanel description={message} feature={feature} />;
   }
 
   return (

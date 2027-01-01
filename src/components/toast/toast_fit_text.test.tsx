@@ -170,9 +170,18 @@ describe("simple toast", () => {
 
     expect(buttons).toHaveLength(1);
     expect(buttons[0].getAttribute("aria-label")).toBe("common.dismiss");
-    expect(GLOBALS_CSS).toContain(
-      `span:first-child:has(> svg > path[d="${leading_path}"])`,
+    const drawn_icons = Array.from(
+      GLOBALS_CSS.matchAll(
+        /span:first-child:has\(> svg > path\[d\^="([^"]+)"( i)?\]\)/g,
+      ),
+      (match) => match[1].toLowerCase(),
     );
+
+    expect(
+      drawn_icons.some((start) =>
+        leading_path?.toLowerCase().startsWith(start),
+      ),
+    ).toBe(true);
   });
 });
 

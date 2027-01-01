@@ -202,7 +202,7 @@ describe("FeedbackSection", () => {
 
     expect(listener).toHaveBeenCalledTimes(1);
     expect((listener.mock.calls[0][0] as CustomEvent).detail).toMatchObject({
-      to: ["hello@astermail.org"],
+      to: ["hello@aster.me"],
     });
   });
 
@@ -217,7 +217,7 @@ describe("FeedbackSection", () => {
     window.removeEventListener("aster:open-compose-prefilled", listener);
 
     expect((listener.mock.calls[0][0] as CustomEvent).detail).toMatchObject({
-      to: ["security@astermail.org"],
+      to: ["security@aster.me"],
     });
   });
 
@@ -230,8 +230,8 @@ describe("FeedbackSection", () => {
     });
 
     expect(h.open_external.mock.calls.map((c) => c[0])).toEqual([
-      "https://astermail.org/help",
-      "https://status.astermail.org",
+      "https://help.aster.me",
+      "https://status.aster.me",
     ]);
   });
 
@@ -244,9 +244,9 @@ describe("FeedbackSection", () => {
     const link = notice.querySelector("a") as HTMLAnchorElement;
 
     expect(notice.textContent).toBe(
-      "settings.feedback_support_notice[hello@astermail.org]",
+      "settings.feedback_support_notice[hello@aster.me]",
     );
-    expect(link.getAttribute("href")).toBe("mailto:hello@astermail.org");
+    expect(link.getAttribute("href")).toBe("mailto:hello@aster.me");
     expect(
       notice.compareDocumentPosition(
         container.querySelector("textarea") as HTMLTextAreaElement,
@@ -269,14 +269,14 @@ describe("FeedbackSection", () => {
 
     expect(listener).toHaveBeenCalledTimes(1);
     expect((listener.mock.calls[0][0] as CustomEvent).detail).toMatchObject({
-      to: ["hello@astermail.org"],
+      to: ["hello@aster.me"],
     });
   });
 
   it("shows both support addresses", async () => {
     await mount();
 
-    expect(container.textContent).toContain("hello@astermail.org");
-    expect(container.textContent).toContain("security@astermail.org");
+    expect(container.textContent).toContain("hello@aster.me");
+    expect(container.textContent).toContain("security@aster.me");
   });
 });

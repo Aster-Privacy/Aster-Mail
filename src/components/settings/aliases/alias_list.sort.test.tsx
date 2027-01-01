@@ -145,6 +145,24 @@ describe("alias list order", () => {
     ]);
   });
 
+  it("says when no alias matches the search", () => {
+    render();
+    const input = container.querySelector("input")!;
+
+    act(() => {
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )!.set!.call(input, "nothing like this");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    expect(rows()).toEqual([]);
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(
+      "No aliases match your search.",
+    );
+  });
+
   it("opens with the order chosen last time", () => {
     localStorage.setItem("aster_alias_list_sort", "az");
     render();

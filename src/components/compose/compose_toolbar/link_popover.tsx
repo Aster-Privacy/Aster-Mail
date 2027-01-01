@@ -32,6 +32,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
 import { normalize_link_url } from "@/utils/link_url";
 import { is_composing } from "@/utils/ime";
+import { top_when_cut_off_above } from "@/lib/tip_placement";
 
 export function LinkPopover({
   open,
@@ -52,7 +53,11 @@ export function LinkPopover({
   const [url, set_url] = useState("");
   const [text, set_text] = useState("");
   const [error, set_error] = useState("");
-  const [pos, set_pos] = useState({ top: 0, left: 0 });
+  const [pos, set_pos] = useState<{
+    top: number;
+    left: number;
+    flipped_top: number | null;
+  }>({ top: 0, left: 0, flipped_top: null });
   const card_ref = useRef<HTMLDivElement>(null);
   const url_input_ref = useRef<HTMLInputElement>(null);
 
@@ -65,6 +70,11 @@ export function LinkPopover({
       set_pos({
         top: rect.top,
         left: Math.max(8, Math.min(rect.left, window.innerWidth - 308)),
+        flipped_top: top_when_cut_off_above(
+          rect,
+          card_ref.current?.offsetHeight ?? 0,
+          window.innerHeight,
+        ),
       }),
     on_close,
   );
@@ -117,7 +127,9 @@ export function LinkPopover({
       style={{
         zIndex: 9999,
         left: pos.left,
-        bottom: window.innerHeight - pos.top + 8,
+        ...(pos.flipped_top === null
+          ? { bottom: window.innerHeight - pos.top + 8 }
+          : { top: pos.flipped_top }),
       }}
       onKeyDown={(e) => {
         if (e.key === "Enter" && !is_composing(e)) {

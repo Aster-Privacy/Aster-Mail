@@ -881,10 +881,7 @@ export function GroupsContent({ members }: { members: FamilyMemberInfo[] }) {
             <AlertDialogCancel>
               {t("settings.fam_org_groups_cancel")}
             </AlertDialogCancel>
-            <AlertDialogAction
-              className="aster_btn_destructive"
-              onClick={confirm_delete}
-            >
+            <AlertDialogAction variant="destructive" onClick={confirm_delete}>
               {t("settings.fam_org_groups_delete_confirm")}
             </AlertDialogAction>
           </AlertDialogFooter>

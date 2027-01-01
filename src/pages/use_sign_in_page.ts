@@ -64,6 +64,10 @@ import { get_session_passphrase } from "@/contexts/auth/session_passphrase";
 import { emit_auth_ready } from "@/hooks/mail_events";
 import { show_toast } from "@/components/toast/simple_toast";
 import { hard_redirect, get_app_query_param } from "@/lib/hard_redirect";
+import {
+  sign_out_reason_key,
+  use_sign_out_reason_change,
+} from "@/hooks/use_sign_out_reason";
 import { ignore_error } from "@/lib/ignore_error";
 import { safe_session_get, safe_session_set } from "@/lib/safe_storage";
 import {
@@ -172,11 +176,13 @@ export function use_sign_in_page() {
   );
   const [remember_me, set_remember_me] = useState(true);
   const [is_loading, set_is_loading] = useState(false);
-  const [error, set_error] = useState(() =>
-    get_app_query_param("reason") === "session_expired"
-      ? t("common.session_expired_sign_in")
-      : "",
-  );
+  const [error, set_error] = useState(() => {
+    const reason_key = sign_out_reason_key(get_app_query_param("reason"));
+
+    return reason_key ? t(reason_key) : "";
+  });
+
+  use_sign_out_reason_change(location.search, set_error);
   const [status, set_status] = useState("");
   const [is_checkout_login, set_is_checkout_login] = useState(() => {
     const params = new URLSearchParams(window.location.search);

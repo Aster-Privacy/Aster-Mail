@@ -20,7 +20,7 @@
 //
 import type { InboxEmail } from "@/types/email";
 
-import { useState, useMemo, useCallback, useRef } from "react";
+import { useState, useMemo, useCallback, useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import {
   ArrowLeftIcon,
@@ -211,6 +211,30 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
     is_awaiting_first_results,
   );
   const is_split_view = !!split_email_id;
+  const plain_list_ref = useRef<HTMLDivElement>(null);
+  const scroll_top_ref = useRef(0);
+
+  const handle_list_scroll = useCallback(
+    (e: React.UIEvent<HTMLDivElement>): void => {
+      if (e.target === e.currentTarget) {
+        scroll_top_ref.current = e.currentTarget.scrollTop;
+      }
+    },
+    [],
+  );
+
+  useLayoutEffect(() => {
+    scroll_top_ref.current = 0;
+    const container = plain_list_ref.current ?? list_panel_ref.current;
+
+    if (container) container.scrollTop = 0;
+  }, [query, list_panel_ref]);
+
+  useLayoutEffect(() => {
+    const container = plain_list_ref.current ?? list_panel_ref.current;
+
+    if (container) container.scrollTop = scroll_top_ref.current;
+  }, [is_split_view, show_full_email_viewer, list_panel_ref]);
 
   const sort_dropdown = (
     <Select
@@ -1077,6 +1101,7 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
               flexShrink: 0,
               flexGrow: 0,
             }}
+            onScroll={handle_list_scroll}
           >
             {email_list_content}
           </div>
@@ -1125,7 +1150,13 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
           )}
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto">{email_list_content}</div>
+        <div
+          ref={plain_list_ref}
+          className="flex-1 overflow-y-auto"
+          onScroll={handle_list_scroll}
+        >
+          {email_list_content}
+        </div>
       )}
 
       {on_search_submit && (

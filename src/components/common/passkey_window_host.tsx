@@ -51,27 +51,28 @@ export function PasskeyWindowHost() {
         if (!open) cancel_passkey_window();
       }}
     >
-      <AlertDialogContent className="gap-0 p-0 max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] overflow-y-auto overscroll-contain max-w-[380px]">
+      <AlertDialogContent className="gap-0 p-0">
         <div className="px-6 pt-6 pb-5">
-          <AlertDialogHeader className="space-y-2">
-            <AlertDialogTitle className="text-[16px] font-semibold">
+          <AlertDialogHeader>
+            <AlertDialogTitle>
               {t("passkeys.window_prompt_title")}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-[14px] leading-normal [overflow-wrap:anywhere]">
+            <AlertDialogDescription>
               {t("passkeys.window_prompt_message")}
             </AlertDialogDescription>
           </AlertDialogHeader>
         </div>
-        <AlertDialogFooter className="flex-row flex-wrap gap-3 px-6 pb-6 pt-2 sm:justify-end">
+        <AlertDialogFooter className="px-6 pb-6 pt-2">
           <Button
-            className="mt-0 whitespace-nowrap max-sm:flex-1"
+            className="whitespace-nowrap"
             variant="outline"
             onClick={cancel_passkey_window}
           >
             {t("common.cancel")}
           </Button>
           <Button
-            className="whitespace-nowrap max-sm:flex-1"
+            className="whitespace-nowrap"
+            variant="depth"
             onClick={open_passkey_window}
           >
             {t("common.continue")}

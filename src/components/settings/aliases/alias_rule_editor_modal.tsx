@@ -367,7 +367,7 @@ export function AliasRuleEditorModal({
       </ModalBody>
 
       <ModalFooter>
-        <Button disabled={saving} variant="ghost" onClick={on_close}>
+        <Button disabled={saving} variant="outline" onClick={on_close}>
           {t("settings.alias_rule_cancel")}
         </Button>
         <Button

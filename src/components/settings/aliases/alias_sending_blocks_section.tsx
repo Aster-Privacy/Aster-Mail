@@ -132,7 +132,7 @@ export function AliasSendingBlocksSection() {
               data-sending-disabled={option.sending_disabled ? "true" : "false"}
               description={
                 option.sending_disabled ? (
-                  <span className="text-[var(--color-danger)]">
+                  <span className="text-red-600 dark:text-red-400">
                     {t("mail.sending_disabled_badge")}
                   </span>
                 ) : option.type === "primary" ? (
@@ -207,14 +207,13 @@ export function AliasSendingBlocksSection() {
         icon={<PaperAirplaneIcon />}
         title={t("settings.sending_blocks_title")}
       >
-        <div className="flex items-center gap-3">
+        {all_options.length > 1 && (
           <SearchField
             placeholder={t("settings.sending_blocks_search_placeholder")}
             value={query}
-            wrapper_class_name="max-w-xs flex-1"
             on_value_change={set_query}
           />
-        </div>
+        )}
         {all_disabled && (
           <Island
             data-testid="sending-blocks-all-disabled"

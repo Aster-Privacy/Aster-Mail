@@ -21,8 +21,6 @@
 import { SpeakerWaveIcon } from "@heroicons/react/24/solid";
 import { IslandRow, IslandSection, IslandSections } from "@aster/ui";
 
-import { SettingsSaveIndicatorInline } from "./settings_save_indicator";
-
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { is_iconic_sounds_supported } from "@/services/iconic_sounds";
@@ -61,8 +59,6 @@ export function SoundSection() {
 
   return (
     <IslandSections>
-      <SettingsSaveIndicatorInline />
-
       <IslandSection icon={<SpeakerWaveIcon />} title={t("settings.sound")}>
         <SoundToggle
           description={t("settings.sound_new_notifications")}

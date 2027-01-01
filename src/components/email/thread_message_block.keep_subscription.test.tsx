@@ -138,6 +138,7 @@ const by_id = (id: string) =>
 function render_block(
   message: DecryptedThreadMessage = newsletter,
   on_unsubscribe: () => Promise<"success" | "manual"> = async () => "success",
+  has_page = true,
 ): void {
   act(() => {
     root.render(
@@ -150,7 +151,9 @@ function render_block(
         on_toggle={() => {}}
         on_unsubscribe={on_unsubscribe}
         unsubscribe_sender="Digest@Harbor-Weekly.example"
-        unsubscribe_url="https://harbor-weekly.example/leave"
+        unsubscribe_url={
+          has_page ? "https://harbor-weekly.example/leave" : undefined
+        }
       />,
     );
   });
@@ -185,6 +188,16 @@ describe("ThreadMessageBlock keep subscription", () => {
       ["other@example.com", "digest@harbor-weekly.example"],
       true,
     );
+  });
+
+  it("offers to unsubscribe again when it failed and there is no page", async () => {
+    render_block(newsletter, async () => "manual", false);
+    const label = by_id("message-unsubscribe")!.textContent;
+
+    await act(async () => by_id("message-unsubscribe")!.click());
+
+    expect(by_id("message-unsubscribe")?.textContent).toBe(label);
+    expect(by_id("message-unsubscribe")?.disabled).toBe(false);
   });
 
   it("can keep the sender when only the unsubscribe page is left", async () => {

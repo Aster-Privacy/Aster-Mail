@@ -65,6 +65,7 @@ import {
   skip_held_change,
 } from "@/services/guard/guard_changes";
 import { on_guard_event } from "@/services/guard/guard_events";
+import { app_locale } from "@/utils/date_format";
 
 export const HELD_KIND_KEYS = {
   forwarding_change: "guard.held_kind_forwarding_change",
@@ -146,7 +147,9 @@ export function format_time_left(apply_after: string, now: number): string {
 
   if (Number.isNaN(ms)) return "";
   const minutes = Math.max(1, Math.ceil(ms / 60_000));
-  const format = new Intl.RelativeTimeFormat(undefined, { numeric: "always" });
+  const format = new Intl.RelativeTimeFormat(app_locale(), {
+    numeric: "always",
+  });
 
   if (minutes < 60) return format.format(minutes, "minute");
   const hours = Math.round(minutes / 60);
@@ -172,7 +175,7 @@ export function use_guard_changes(enabled: boolean) {
     if (!response.error && response.data) {
       const { changes: list, ...rest } = response.data;
 
-      set_changes(list);
+      set_changes(list ?? []);
       set_context(rest);
     }
   }, [enabled]);

@@ -38,6 +38,7 @@ import {
   expiry_pill_style,
   use_expiry_state,
 } from "@/components/email/expiration_countdown";
+import { toolbar_button_class } from "@/components/compose/compose_toolbar/shared";
 import { submit_on_enter } from "@/lib/commit_on_enter";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
@@ -46,19 +47,15 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { TimeChoice } from "@/components/ui/time_choice";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown_menu";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogFooter,
-} from "@/components/ui/alert_dialog";
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { is_strong_message_password } from "@/services/password_strength_score";
@@ -79,6 +76,7 @@ interface ExpirationPickerProps {
   on_password_change: (password: string | null) => void;
   show_password_option?: boolean;
   disabled?: boolean;
+  clear_disabled?: boolean;
 }
 
 interface QuickOption {
@@ -111,6 +109,7 @@ export function ExpirationPicker({
   on_password_change,
   show_password_option = false,
   disabled = false,
+  clear_disabled = false,
 }: ExpirationPickerProps) {
   const { t } = use_i18n();
   const { is_feature_locked } = use_plan_limits();
@@ -316,25 +315,27 @@ export function ExpirationPicker({
               ) : (
                 <button
                   aria-label={t("mail.self_destruct")}
-                  className="press_scale w-9 h-9 p-0 inline-flex items-center justify-center flex-shrink-0 rounded-full transition-transform duration-150 hover:bg-[var(--aster-hover)] text-txt-tertiary hover:text-txt-primary disabled:cursor-not-allowed disabled:opacity-50"
+                  className={toolbar_button_class(is_open)}
                   disabled={is_disabled}
                   type="button"
                 >
-                  <FireIcon className="size-[18px] shrink-0" />
+                  <FireIcon className="w-5 h-5" />
                 </button>
               )}
             </PopoverTrigger>
           </Tooltip>
           {has_protection && (
-            <button
-              aria-label={t("common.clear")}
-              className="rounded-full p-1 text-txt-tertiary transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={disabled}
-              type="button"
-              onClick={handle_clear}
-            >
-              <XMarkIcon className="w-3 h-3" />
-            </button>
+            <Tooltip tip={t("common.clear")}>
+              <button
+                aria-label={t("common.clear")}
+                className="rounded-full p-1 text-txt-tertiary transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={clear_disabled}
+                type="button"
+                onClick={handle_clear}
+              >
+                <XMarkIcon className="w-4 h-4" />
+              </button>
+            </Tooltip>
           )}
         </div>
         <PopoverContent align="end" className="w-auto p-1.5" side="top">
@@ -417,9 +418,9 @@ export function ExpirationPicker({
             </div>
           ) : (
             <div className="p-3">
-              <div className="flex items-center justify-between mb-3">
+              <div className="mb-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                 <button
-                  className="text-xs font-medium hover:underline text-txt-muted"
+                  className="justify-self-start text-xs font-medium hover:underline text-txt-muted"
                   type="button"
                   onClick={() => set_show_custom(false)}
                 >
@@ -428,7 +429,6 @@ export function ExpirationPicker({
                 <span className="text-xs font-medium text-txt-primary">
                   {t("mail.pick_expiration")}
                 </span>
-                <div className="w-8" />
               </div>
               <Calendar
                 initialFocus
@@ -440,50 +440,44 @@ export function ExpirationPicker({
                 onSelect={set_selected_date}
               />
               <div className="aster_floating_divider -mx-[18px]" />
-              <div className="flex items-center gap-2">
+              <div
+                aria-label={t("common.time_label")}
+                className="flex items-center justify-center gap-3"
+                role="group"
+              >
                 <span className="text-xs font-medium text-txt-muted">
                   {t("common.time_label")}
                 </span>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button className="h-8 w-20" size="md" variant="outline">
-                      {format_hour(selected_hour)}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="max-h-60 overflow-y-auto">
-                    {hours.map((hour) => (
-                      <DropdownMenuItem
-                        key={hour}
-                        onClick={() => set_selected_hour(hour)}
-                      >
-                        {format_hour(hour)}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-                <span className="text-txt-muted">:</span>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button className="h-8 w-16" size="md" variant="outline">
-                      {selected_minute.toString().padStart(2, "0")}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="max-h-60 overflow-y-auto">
-                    {minutes.map((minute) => (
-                      <DropdownMenuItem
-                        key={minute}
-                        onClick={() => set_selected_minute(minute)}
-                      >
-                        {minute.toString().padStart(2, "0")}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <div className="flex items-center gap-2" dir="ltr">
+                  <TimeChoice
+                    format={format_hour}
+                    on_change={set_selected_hour}
+                    options={hours}
+                    value={selected_hour}
+                  />
+                  <span aria-hidden="true" className="text-txt-muted">
+                    :
+                  </span>
+                  <TimeChoice
+                    format={(minute) => String(minute).padStart(2, "0")}
+                    on_change={set_selected_minute}
+                    options={minutes}
+                    value={selected_minute}
+                  />
+                </div>
               </div>
+              {selected_date && !is_valid_custom_time && (
+                <p
+                  className="mt-2 max-w-[252px] text-xs text-txt-muted"
+                  role="status"
+                >
+                  {t("mail_rules.snooze_needs_future")}
+                </p>
+              )}
               <div className="flex justify-end mt-4 gap-2">
                 <Button
                   size="md"
-                  variant="ghost"
+                  variant="outline"
                   onClick={() => {
                     set_show_custom(false);
                     set_is_open(false);
@@ -505,83 +499,79 @@ export function ExpirationPicker({
         </PopoverContent>
       </Popover>
 
-      <AlertDialog
-        open={show_password_dialog}
-        onOpenChange={set_show_password_dialog}
+      <Modal
+        is_open={show_password_dialog}
+        on_close={() => set_show_password_dialog(false)}
+        size="sm"
       >
-        <AlertDialogContent className="p-0 gap-0">
-          <AlertDialogHeader className="p-4 pb-3">
-            <AlertDialogTitle>
-              {password
-                ? t("settings.change_password")
-                : t("settings.set_password")}
-            </AlertDialogTitle>
-          </AlertDialogHeader>
-          <div className="px-4 pb-4">
-            <p className="text-sm mb-3 text-txt-muted">
-              {t("mail.password_description")}
-            </p>
-            <div className="relative">
-              <Input
-                autoFocus
-                className="pe-10"
-                placeholder={t("mail.enter_password_placeholder")}
-                type={show_password ? "text" : "password"}
-                value={password_input}
-                onChange={(e) => set_password_input(e.target.value)}
-                onKeyDown={submit_on_enter(handle_password_save)}
-              />
-              <button
-                aria-label={
-                  show_password
-                    ? t("settings.hide_password_toggle")
-                    : t("settings.show_password_toggle")
-                }
-                className="absolute end-3 top-1/2 -translate-y-1/2 text-txt-muted hover:text-txt-primary"
-                tabIndex={-1}
-                type="button"
-                onClick={() => set_show_password((v) => !v)}
-              >
-                {show_password ? (
-                  <EyeSlashIcon className="w-4 h-4" />
-                ) : (
-                  <EyeIcon className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-            {password_too_weak && (
-              <p
-                className="mt-2 text-xs text-txt-muted"
-                data-testid="message-password-hint"
-                role="status"
-              >
-                {t("mail.message_password_requirements")}
-              </p>
-            )}
+        <ModalHeader>
+          <ModalTitle>
+            {password
+              ? t("settings.change_password")
+              : t("settings.set_password")}
+          </ModalTitle>
+          <ModalDescription>{t("mail.password_description")}</ModalDescription>
+        </ModalHeader>
+        <ModalBody>
+          <div className="relative">
+            <Input
+              autoFocus
+              className="pe-10"
+              placeholder={t("mail.enter_password_placeholder")}
+              type={show_password ? "text" : "password"}
+              value={password_input}
+              onChange={(e) => set_password_input(e.target.value)}
+              onKeyDown={submit_on_enter(handle_password_save)}
+            />
+            <button
+              aria-label={
+                show_password
+                  ? t("settings.hide_password_toggle")
+                  : t("settings.show_password_toggle")
+              }
+              className="absolute end-3 top-1/2 -translate-y-1/2 text-txt-muted hover:text-txt-primary"
+              tabIndex={-1}
+              type="button"
+              onClick={() => set_show_password((v) => !v)}
+            >
+              {show_password ? (
+                <EyeSlashIcon className="w-4 h-4" />
+              ) : (
+                <EyeIcon className="w-4 h-4" />
+              )}
+            </button>
           </div>
-          <AlertDialogFooter className="flex-row gap-3 px-4 pb-4 sm:justify-end">
-            <Button
-              className="max-sm:flex-1"
-              variant="ghost"
-              onClick={() => {
-                set_password_input(password || "");
-                set_show_password_dialog(false);
-              }}
+          {password_too_weak && (
+            <p
+              className="mt-2 text-xs text-txt-muted"
+              data-testid="message-password-hint"
+              role="status"
             >
-              {t("common.cancel")}
-            </Button>
-            <Button
-              className="max-sm:flex-1"
-              disabled={password_too_weak}
-              onClick={handle_password_save}
-            >
-              {password_input.trim()
-                ? t("settings.set_password")
-                : t("mail.no_password")}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+              {t("mail.message_password_requirements")}
+            </p>
+          )}
+        </ModalBody>
+        <ModalFooter>
+          <Button
+            variant="outline"
+            onClick={() => {
+              set_password_input(password || "");
+              set_show_password_dialog(false);
+            }}
+          >
+            {t("common.cancel")}
+          </Button>
+          <Button
+            disabled={password_too_weak}
+            variant="depth"
+            onClick={handle_password_save}
+          >
+            {password_input.trim()
+              ? t("settings.set_password")
+              : t("mail.no_password")}
+          </Button>
+        </ModalFooter>
+      </Modal>
     </>
   );
 }

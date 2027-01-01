@@ -45,6 +45,7 @@ import {
 } from "@/components/settings/billing/payment_brand_marks";
 import {
   Modal,
+  ModalDescription,
   ModalHeader,
   ModalTitle,
   ModalBody,
@@ -182,6 +183,7 @@ export function CreditsSection({
       if (res.data?.packages?.length) {
         set_packages(res.data.packages);
         set_selected_package(res.data.packages[0]);
+        opened_package_ref.current = res.data.packages[0].id;
 
         return;
       }
@@ -348,7 +350,7 @@ export function CreditsSection({
 
       return;
     }
-    set_credit_transactions_list(res.data.transactions);
+    set_credit_transactions_list(res.data.transactions ?? []);
     set_show_all_transactions(true);
   };
 
@@ -440,9 +442,7 @@ export function CreditsSection({
                     </p>
                     <p className="mt-0.5 text-xs text-txt-muted">
                       {format_date(tx.created_at)}
-                      <span aria-hidden="true" className="mx-1.5">
-                        ·
-                      </span>
+                      {", "}
                       {type_label}
                     </p>
                   </div>
@@ -461,17 +461,15 @@ export function CreditsSection({
 
   const top_up_modal = (
     <Modal
+      close_on_escape
       show_close_button
-      close_on_escape={false}
       close_on_overlay={false}
       is_open={show_picker}
       on_close={request_close}
       size="2xl"
     >
-      <ModalHeader className="pb-4">
-        <ModalTitle className="text-lg">
-          {t("settings.checkout_review_title")}
-        </ModalTitle>
+      <ModalHeader>
+        <ModalTitle>{t("settings.checkout_review_title")}</ModalTitle>
       </ModalHeader>
       <ModalBody className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_312px]">
         <div className="min-w-0 space-y-5">
@@ -698,25 +696,17 @@ export function CreditsSection({
         close_on_overlay={false}
         is_open={confirm_abandon}
         on_close={() => set_confirm_abandon(false)}
-        show_close_button={false}
         size="sm"
         z_index={90}
       >
-        <ModalHeader className="pb-2">
-          <ModalTitle className="text-base">
-            {t("settings.checkout_abandon_title")}
-          </ModalTitle>
-        </ModalHeader>
-        <ModalBody>
-          <p className="text-[13px] leading-relaxed text-txt-secondary">
+        <ModalHeader>
+          <ModalTitle>{t("settings.checkout_abandon_title")}</ModalTitle>
+          <ModalDescription>
             {t("settings.checkout_abandon_message")}
-          </p>
-        </ModalBody>
+          </ModalDescription>
+        </ModalHeader>
         <ModalFooter>
-          <Button
-            variant="secondary"
-            onClick={() => set_confirm_abandon(false)}
-          >
+          <Button variant="outline" onClick={() => set_confirm_abandon(false)}>
             {t("settings.checkout_abandon_keep")}
           </Button>
           <Button
@@ -793,7 +783,11 @@ export function CreditsSection({
 
   return (
     <div className="flex flex-col gap-7" id="credits_section">
-      <IslandSection bare title={t("settings.credits")}>
+      <IslandSection
+        bare
+        icon={<CurrencyDollarIcon />}
+        title={t("settings.credits")}
+      >
         <Island className="overflow-hidden" padding="none">
           {payment_cell}
           {payment_cell && <IslandDivider />}
@@ -805,6 +799,7 @@ export function CreditsSection({
 
       {show_renewals && (
         <IslandSection
+          icon={<ArrowPathIcon />}
           island_class_name="overflow-hidden"
           padding="none"
           title={t("settings.billing_renewals_heading")}

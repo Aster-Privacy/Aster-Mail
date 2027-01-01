@@ -371,6 +371,7 @@ export function EmailPopupViewer({
     <motion.div
       ref={viewer.popup_ref}
       animate={{ opacity: 1 }}
+      data-toast-clear="card"
       className="fixed z-50 flex flex-col shadow-[var(--aster-floating-shadow)] bg-modal-bg"
       data-reading-pane=""
       exit={{ opacity: 0 }}
@@ -454,7 +455,6 @@ export function EmailPopupViewer({
         external_content_mode={viewer.external_content_mode}
         external_content_state={viewer.external_content_state}
         extraction_result={viewer.extraction_result}
-        is_fullscreen={viewer.is_fullscreen}
         is_hint_visible={is_hint_visible}
         is_offline_copy={viewer.is_offline_copy}
         is_spam={viewer.mail_item?.is_spam === true}

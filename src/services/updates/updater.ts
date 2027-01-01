@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { MAIL_EVENTS } from "@/hooks/mail_events";
 import { ignore_error } from "@/lib/ignore_error";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
 
@@ -48,7 +49,6 @@ export function update_progress_percent(
 
 const AUTO_UPDATE_KEY = "aster_desktop_auto_update";
 const LAST_CHECK_KEY = "aster_desktop_last_check";
-const LAST_NOTIFIED_VERSION_KEY = "aster_desktop_last_notified_version";
 const RELEASES_URL =
   "https://github.com/Aster-Privacy/Aster-Mail/releases/tag/";
 const RELEASE_VERSION_PATTERN = /^\d{1,4}\.\d{1,4}\.\d{1,6}$/;
@@ -158,22 +158,6 @@ function record_check_now(): void {
   }
 }
 
-export function get_last_notified_version(): string | null {
-  try {
-    return localStorage.getItem(LAST_NOTIFIED_VERSION_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function mark_version_notified(version: string): void {
-  try {
-    localStorage.setItem(LAST_NOTIFIED_VERSION_KEY, version);
-  } catch {
-    // Storage unavailable.
-  }
-}
-
 interface TauriUpdate {
   version: string;
   currentVersion: string;
@@ -183,19 +167,34 @@ interface TauriUpdate {
       event: "Started" | "Progress" | "Finished";
       data?: { contentLength?: number; chunkLength?: number };
     }) => void,
-  ) => Promise<void>;
-  install: () => Promise<void>;
-  downloadAndInstall: (
-    on_event?: (event: {
-      event: "Started" | "Progress" | "Finished";
-      data?: { contentLength?: number; chunkLength?: number };
-    }) => void,
     options?: { timeout?: number },
   ) => Promise<void>;
+  install: () => Promise<void>;
   close?: () => Promise<void>;
 }
 
 const DOWNLOAD_TIMEOUT_MS = 30 * 60 * 1000;
+const DRAFT_SETTLE_MS = 1500;
+const DRAFT_SAVE_LIMIT_MS = 10_000;
+
+function wait(duration_ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, duration_ms));
+}
+
+async function save_open_drafts(): Promise<void> {
+  window.dispatchEvent(new CustomEvent(MAIL_EVENTS.FLUSH_DRAFTS));
+  await Promise.race([
+    Promise.all([
+      wait(DRAFT_SETTLE_MS),
+      import("@/services/crypto/encrypted_drafts")
+        .then(({ draft_manager }) => draft_manager.await_all_pending_saves())
+        .catch((caught: unknown) => {
+          ignore_error("services/updates/updater:save_open_drafts", caught);
+        }),
+    ]),
+    wait(DRAFT_SAVE_LIMIT_MS),
+  ]);
+}
 
 let pending_update: TauriUpdate | null = null;
 
@@ -265,7 +264,7 @@ export async function download_and_install_update(
   let total: number | null = null;
 
   try {
-    await update.downloadAndInstall(
+    await update.download(
       (event) => {
         if (event.event === "Started") {
           total = event.data?.contentLength ?? null;
@@ -284,6 +283,8 @@ export async function download_and_install_update(
       },
       { timeout: DOWNLOAD_TIMEOUT_MS },
     );
+    await save_open_drafts();
+    await update.install();
   } catch (caught) {
     remember_update(null);
     throw caught;

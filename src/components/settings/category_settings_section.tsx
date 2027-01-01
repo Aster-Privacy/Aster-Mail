@@ -37,6 +37,7 @@ import {
   BellIcon,
   BellSlashIcon,
   Squares2X2Icon,
+  TagIcon,
 } from "@heroicons/react/24/solid";
 
 import { CustomCategoryModal } from "./custom_category_modal";
@@ -57,6 +58,7 @@ import {
 } from "@/data/category_catalog";
 import { category_icon } from "@/data/category_icons";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_category_mute } from "@/components/settings/use_category_mute";
 import { sanitize_learned_senders } from "@/services/learned_category_senders";
 
 function MuteToggle({
@@ -70,7 +72,7 @@ function MuteToggle({
   label: string;
   is_enabled: boolean;
   is_muted: boolean;
-  on_toggle: (id: string) => void;
+  on_toggle: (id: string, label: string) => void;
 }) {
   const { t } = use_i18n();
   const title = `${label} - ${is_muted ? t("common.unmute_notifications") : t("common.mute_notifications")}`;
@@ -85,7 +87,7 @@ function MuteToggle({
       type="button"
       onClick={(event) => {
         event.stopPropagation();
-        on_toggle(id);
+        on_toggle(id, label);
       }}
     >
       {is_muted ? (
@@ -153,13 +155,7 @@ export function CategorySettingsSection({
     update_preference("enabled_categories", Array.from(next_ids), true);
   };
 
-  const toggle_muted = (id: string) => {
-    const next = muted_ids.has(id)
-      ? [...muted_ids].filter((value) => value !== id)
-      : [...muted_ids, id];
-
-    update_preference("muted_notification_categories", next, true);
-  };
+  const toggle_muted = use_category_mute();
 
   const toggle_custom = (rule: CustomCategoryRule) => {
     const next = custom_categories.map((r) =>
@@ -322,6 +318,7 @@ export function CategorySettingsSection({
       <IslandSection
         bare
         description={t("settings.custom_categories_tutorial")}
+        icon={<TagIcon />}
         title={
           <span className="inline-flex items-center gap-1.5">
             {t("settings.custom_categories_title")}

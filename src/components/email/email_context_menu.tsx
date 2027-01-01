@@ -657,7 +657,7 @@ function EmailContextMenuContentInner({
               </ContextMenuItem>
             ))}
             {tags.length > 0 && <ContextMenuSeparator />}
-            <ContextMenuItem onSelect={open_create_tag_modal}>
+            <ContextMenuItem onSelect={() => open_create_tag_modal()}>
               <PlusIcon className="me-2 h-4 w-4" />
               {t("common.create_new_label")}
             </ContextMenuItem>
@@ -782,9 +782,15 @@ function EmailContextMenuContentInner({
           onClick={() => handle_action("delete", on_delete)}
         >
           <TrashIcon className="me-2 h-4 w-4" />
-          {is_trash || is_drafts
-            ? t("mail.delete_permanently")
-            : t("mail.move_to_trash")}
+          {is_scheduled
+            ? t(
+                (selection?.count ?? 1) > 1
+                  ? "mail.cancel_scheduled_emails"
+                  : "mail.cancel_scheduled_email",
+              )
+            : is_trash || is_drafts
+              ? t("mail.delete_permanently")
+              : t("mail.move_to_trash")}
         </ContextMenuItem>
       )}
 

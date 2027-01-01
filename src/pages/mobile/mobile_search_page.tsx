@@ -60,6 +60,7 @@ import {
   search_list_scope_name,
   search_placeholder_label_key,
   search_scope_chips,
+  set_search_scope,
   type SearchViewScope,
 } from "@/utils/search_query";
 import {
@@ -175,6 +176,7 @@ function MobileSearchPage() {
             list_scope_name,
           ),
         );
+        input_ref.current?.blur();
       }
     },
     [query, search_view, list_scope, list_scope_name, run_search],
@@ -209,7 +211,12 @@ function MobileSearchPage() {
     apply_rewritten_query(clear_filter_operators(submitted_query));
   }, [submitted_query, apply_rewritten_query]);
 
+  const handle_include_spam_trash = useCallback(() => {
+    run_search(set_search_scope(submitted_query, search_view, "anywhere"));
+  }, [submitted_query, search_view, run_search]);
+
   const active_filter_count = count_filter_operators(submitted_query);
+  const has_hidden_matches = search.state.hidden_spam_trash > 0;
 
   const scope_chips = search_scope_chips(submitted_query, search_view);
 
@@ -232,9 +239,15 @@ function MobileSearchPage() {
 
   const handle_email_press = useCallback(
     (id: string) => {
+      if (submitted_query) {
+        navigate(location.pathname + location.search, {
+          replace: true,
+          state: { ...(location.state ?? {}), search_query: submitted_query },
+        });
+      }
       navigate(`/email/${id}`, { state: { from_view: "search" } });
     },
-    [navigate],
+    [navigate, location, submitted_query],
   );
 
   const handle_toggle_star = useCallback(
@@ -320,13 +333,17 @@ function MobileSearchPage() {
       <MobileHeader on_back={handle_back} title={t("common.search")} />
 
       <form
-        className="flex items-center gap-2 border-b border-[var(--border-primary)] px-4 py-2"
+        className="flex items-center gap-2 px-4 py-2"
         onSubmit={handle_search}
       >
         <MagnifyingGlassIcon className="h-5 w-5 shrink-0 text-[var(--text-muted)]" />
         <Input
           ref={input_ref}
+          autoCapitalize="none"
+          autoComplete="off"
+          autoCorrect="off"
           className="min-w-0 flex-1 bg-transparent"
+          enterKeyHint="search"
           placeholder={
             list_scope_name
               ? `${t("mail.search_in")} ${list_scope_name}`
@@ -349,7 +366,7 @@ function MobileSearchPage() {
       </form>
 
       {has_searched && (
-        <div className="flex gap-2 overflow-x-auto border-b border-[var(--border-primary)] px-4 py-2">
+        <div className="flex gap-2 overflow-x-auto px-4 py-2">
           {scope_chips.length > 0 && (
             <>
               {scope_chips.map((chip) => (
@@ -359,7 +376,7 @@ function MobileSearchPage() {
                   className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-medium transition-colors ${
                     chip.is_active
                       ? "bg-[var(--accent-color,#3b82f6)] text-[var(--accent-fg,#ffffff)]"
-                      : "border border-[var(--border-primary)] text-[var(--text-secondary)]"
+                      : "bg-[var(--mobile-bg-card)] text-[var(--text-secondary)]"
                   }`}
                   type="button"
                   onClick={() => {
@@ -371,7 +388,7 @@ function MobileSearchPage() {
                     : t(chip.label_key)}
                 </button>
               ))}
-              <span className="w-px shrink-0 self-stretch bg-[var(--border-primary)]" />
+              <span aria-hidden="true" className="w-1 shrink-0" />
             </>
           )}
           {FILTERS.map((filter) => (
@@ -381,7 +398,7 @@ function MobileSearchPage() {
               className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-medium transition-colors ${
                 is_mobile_filter_active(submitted_query, filter.id)
                   ? "bg-[var(--accent-color,#3b82f6)] text-[var(--accent-fg,#ffffff)]"
-                  : "border border-[var(--border-primary)] text-[var(--text-secondary)]"
+                  : "bg-[var(--mobile-bg-card)] text-[var(--text-secondary)]"
               }`}
               data-filter={filter.id}
               type="button"
@@ -414,6 +431,14 @@ function MobileSearchPage() {
 
         {!is_loading && search.state.error && !has_results && (
           <SearchEmptyState
+            actions={[
+              {
+                label: t("common.retry"),
+                on_click: () => run_search(submitted_query),
+                primary: true,
+                testid: "mobile-search-retry",
+              },
+            ]}
             icon={ExclamationTriangleIcon}
             testid="mobile-search-error"
             title={t("common.something_went_wrong_try_again")}
@@ -438,8 +463,18 @@ function MobileSearchPage() {
 
         {is_no_results && (
           <SearchEmptyState
-            actions={
-              active_filter_count > 0
+            actions={[
+              ...(has_hidden_matches
+                ? [
+                    {
+                      label: t("mail.view_spam_trash_messages"),
+                      on_click: handle_include_spam_trash,
+                      primary: true,
+                      testid: "mobile-search-include-spam-trash",
+                    },
+                  ]
+                : []),
+              ...(active_filter_count > 0
                 ? [
                     {
                       label: t("mail.clear_filters"),
@@ -447,12 +482,14 @@ function MobileSearchPage() {
                       testid: "mobile-search-clear-filters",
                     },
                   ]
-                : []
-            }
+                : []),
+            ]}
             body={
-              active_filter_count > 0
-                ? t("mail.search_filters_active")
-                : undefined
+              has_hidden_matches
+                ? t("mail.spam_trash_hidden_notice")
+                : active_filter_count > 0
+                  ? t("mail.search_filters_active")
+                  : undefined
             }
             icon={MagnifyingGlassIcon}
             testid="mobile-search-no-results"

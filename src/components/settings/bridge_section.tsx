@@ -18,7 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { ChevronRightIcon } from "@heroicons/react/24/outline";
 import type { TranslationKey } from "@/lib/i18n";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -535,6 +534,7 @@ export function BridgeUpgradeCard({ on_upgrade }: BridgeUpgradeCardProps) {
           ].map((client) => (
             <li key={client.name} className="flex flex-col items-center gap-2">
               <img
+                draggable={false}
                 alt=""
                 className="size-11 object-contain"
                 src={`/providers/${client.file}`}
@@ -592,20 +592,11 @@ export function BridgeUpgradeCard({ on_upgrade }: BridgeUpgradeCardProps) {
               icon: CommandLineIcon,
               text: t("settings.bridge_upgrade_benefit_cli"),
             },
-          ].map(({ icon: Icon, text }, index) => (
+          ].map(({ icon: Icon, text }) => (
             <li
               key={text}
-              className="relative flex flex-col items-center gap-3 px-4 text-center"
+              className="flex flex-col items-center gap-3 px-4 text-center"
             >
-              {index > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute right-[calc(50%+1.75rem)] top-0 hidden h-6 w-[calc(100%-3.5rem)] items-center text-txt-muted sm:flex"
-                >
-                  <span className="h-px flex-1 bg-current" />
-                  <ChevronRightIcon className="-ml-[11px] size-4 shrink-0" />
-                </span>
-              )}
               <Icon className="size-6 text-txt-primary" />
               <span className="text-balance text-sm font-medium leading-relaxed text-txt-primary">
                 {text}
@@ -1003,7 +994,7 @@ export function BridgeSection() {
         icon={<ArrowDownTrayIcon />}
         title={
           <span className="inline-flex items-center gap-1.5">
-            {t("settings.bridge_app_name")}
+            {t("common.download")}
             <InfoPopover
               description={t("settings.bridge_popover_description")}
               learn_more_label={t("settings.bridge_info_link")}
@@ -1064,7 +1055,7 @@ export function BridgeSection() {
                   <>
                     {t("settings.trusted_devices_created")}{" "}
                     {format_date_short(device.created_at)}
-                    {" · "}
+                    {". "}
                     {t("settings.trusted_devices_last_seen")}{" "}
                     {format_last_seen(t, device.last_seen_at)}
                   </>

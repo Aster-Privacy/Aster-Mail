@@ -19,6 +19,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import {
+  is_tentative_event,
+  is_unanswered_event,
+} from "@/services/calendar/event_state";
+import {
   event_fill_color,
   event_ink_color,
 } from "@/components/layout/desktop_calendar_colors";
@@ -45,7 +49,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  EventKindIcon,
+  EventChipIcon,
   NOW_COLOR,
 } from "@/components/layout/desktop_calendar_agenda_parts";
 import {
@@ -63,8 +67,13 @@ import {
   type DayLayout,
   type TimedPlacement,
 } from "@/components/layout/desktop_calendar_timeline_layout";
-import { safe_color } from "@/components/layout/desktop_calendar_days";
+import {
+  is_over_event,
+  is_settled_event,
+  safe_color,
+} from "@/components/layout/desktop_calendar_days";
 
+const CANCELED_COLOR = "#9aa0a6";
 const GUTTER_WIDTH = 84;
 const LABEL_CLEARANCE = 12;
 const VISIBLE_ALL_DAY = 2;
@@ -88,8 +97,34 @@ function event_color_style(color: string): CSSProperties {
 
   return {
     "--cal_color": fill,
+    "--cal_dark_color": event_fill_color(color, true),
     "--cal_ink": event_ink_color(fill),
   } as CSSProperties;
+}
+
+function is_past_event(
+  event: DecryptedCalendarEvent,
+  now: Date,
+  fades_past: boolean,
+): boolean {
+  return (
+    is_settled_event(event) ||
+    (fades_past && is_over_event(event, now.getTime()))
+  );
+}
+
+function event_state_class(
+  event: DecryptedCalendarEvent,
+  now: Date,
+  fades_past: boolean,
+): string {
+  return [
+    is_past_event(event, now, fades_past) && "calendar_panel_event_past",
+    is_tentative_event(event) && "calendar_panel_event_tentative",
+    is_unanswered_event(event) && "calendar_panel_event_unanswered",
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 function event_title(event: DecryptedCalendarEvent, fallback: string): string {
@@ -109,6 +144,8 @@ export function format_minute_range(
 
 interface AllDayStripProps {
   events: DecryptedCalendarEvent[];
+  now: Date;
+  fades_past?: boolean;
   color_of: (event: DecryptedCalendarEvent) => string;
   on_open: (event: DecryptedCalendarEvent) => void;
   is_embedded?: boolean;
@@ -116,6 +153,8 @@ interface AllDayStripProps {
 
 export function AllDayStrip({
   events,
+  now,
+  fades_past = true,
   color_of,
   on_open,
   is_embedded = false,
@@ -150,18 +189,20 @@ export function AllDayStrip({
       )}
       <ul className="flex min-w-0 flex-1 flex-col gap-1">
         {shown.map((event) => {
-          const color = color_of(event);
+          const color =
+            event.status === "cancelled" ? CANCELED_COLOR : color_of(event);
 
           return (
             <li key={`${event.id}-${event.starts_at}`}>
               <button
-                className="calendar_panel_event flex h-7 w-full min-w-0 items-center gap-1.5 px-2.5 text-start text-[13px] font-semibold"
+                className={`calendar_panel_event flex h-7 w-full min-w-0 items-center gap-1.5 px-2.5 text-start text-[13px] font-semibold ${event_state_class(event, now, fades_past)}`}
+                data-event-id={event.id}
                 style={event_color_style(color)}
                 title={event_title(event, t("calendar.untitled_event"))}
                 type="button"
                 onClick={() => on_open(event)}
               >
-                <EventKindIcon kind={event.event_kind} />
+                <EventChipIcon event={event} />
                 <span className="truncate">
                   {event_title(event, t("calendar.untitled_event"))}
                 </span>
@@ -190,8 +231,8 @@ export function AllDayStrip({
 
 interface TimelineChipProps {
   placement: TimedPlacement;
-  day: Date;
   now: Date;
+  fades_past: boolean;
   color: string;
   formatters: TimelineFormatters;
   on_open: (event: DecryptedCalendarEvent) => void;
@@ -199,8 +240,8 @@ interface TimelineChipProps {
 
 function TimelineChip({
   placement,
-  day,
   now,
+  fades_past,
   color,
   formatters,
   on_open,
@@ -215,15 +256,12 @@ function TimelineChip({
   const height = Math.max(18, minute_to_offset(visual_end - start_minute) - 3);
   const title = event_title(event, t("calendar.untitled_event"));
   const time = formatters.time.format(new Date(event.starts_at));
-  const range = format_minute_range(
-    day,
-    { start_minute, end_minute },
-    formatters,
-  );
+  const ends_at = new Date(event.ends_at);
+  const range = Number.isNaN(ends_at.getTime())
+    ? time
+    : `${time} - ${formatters.time.format(ends_at)}`;
   const location = (event.location ?? "").trim();
-  const is_past = new Date(event.ends_at).getTime() < now.getTime();
   const is_compact = height < COMPACT_HEIGHT;
-  const is_done = event.event_kind === "task" && event.is_completed;
   const width = 100 / column_count;
   const is_shared_row = column_count > 1;
   const meta = is_compact
@@ -248,7 +286,7 @@ function TimelineChip({
         aria-label={`${title}, ${range}`}
         className={`calendar_panel_event flex h-full w-full min-w-0 overflow-hidden ps-2 pe-[5px] text-start ${
           is_compact ? "items-center gap-1.5" : "flex-col gap-px py-1"
-        } ${is_past ? "calendar_panel_event_past" : ""}`}
+        } ${event_state_class(event, now, fades_past)}`}
         data-event-id={event.id}
         style={event_color_style(color)}
         title={
@@ -262,12 +300,8 @@ function TimelineChip({
             is_compact ? "flex-shrink" : ""
           }`}
         >
-          <EventKindIcon kind={event.event_kind} />
-          <span
-            className={`truncate${is_done ? " line-through opacity-70" : ""}`}
-          >
-            {title}
-          </span>
+          <EventChipIcon event={event} />
+          <span className="truncate">{title}</span>
         </span>
         {meta && (
           <span
@@ -292,6 +326,7 @@ function TimelineChip({
 interface DayTimelineProps {
   day: Date;
   now: Date;
+  fades_past?: boolean;
   is_today: boolean;
   layout: DayLayout;
   scroll_minute: number;
@@ -317,6 +352,7 @@ interface DragState {
 export function DayTimeline({
   day,
   now,
+  fades_past = true,
   is_today,
   layout,
   scroll_minute,
@@ -529,8 +565,12 @@ export function DayTimeline({
               {layout.timed.map((placement) => (
                 <TimelineChip
                   key={`${placement.event.id}-${placement.event.starts_at}`}
-                  color={color_of(placement.event)}
-                  day={day}
+                  color={
+                    placement.event.status === "cancelled"
+                      ? CANCELED_COLOR
+                      : color_of(placement.event)
+                  }
+                  fades_past={fades_past}
                   formatters={formatters}
                   now={now}
                   placement={placement}
@@ -703,9 +743,8 @@ export function QuickCreate({
             on_title_change?.(event.target.value);
           }}
         />
-        <p className="flex min-w-0 items-center gap-1.5 px-1 text-[12px] text-txt-secondary">
+        <p className="flex min-w-0 items-center gap-3 px-1 text-[12px] text-txt-secondary">
           <span className="truncate">{date_label}</span>
-          <span aria-hidden="true">·</span>
           <span className="flex-shrink-0 tabular-nums" dir="ltr">
             {format_minute_range(day, range, formatters)}
           </span>

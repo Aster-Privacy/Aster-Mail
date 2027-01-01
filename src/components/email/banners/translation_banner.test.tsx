@@ -138,6 +138,24 @@ describe("TranslationBanner", () => {
     expect(view.querySelector("button svg")).not.toBeNull();
   });
 
+  it("offers another try after a failed translation", async () => {
+    const on_translate = vi.fn();
+    const view = await render(
+      <TranslationBanner
+        {...base}
+        status="unavailable"
+        on_translate={on_translate}
+      />,
+    );
+    const retry = Array.from(view.querySelectorAll("button")).find(
+      (button) => button.textContent === "common.unavailable_try_again",
+    );
+
+    await act(async () => retry?.click());
+
+    expect(on_translate).toHaveBeenCalledTimes(1);
+  });
+
   it("discloses the download size before the first use of a pair", async () => {
     const view = await render(
       <TranslationBanner {...base} download_bytes={51380224} status="offer" />,

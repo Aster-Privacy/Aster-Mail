@@ -89,7 +89,6 @@ import {
   count_duplicate_contacts,
   find_duplicate_clusters,
 } from "@/lib/contact_duplicates";
-import { MobileMenuButton } from "@/components/layout/sidebar";
 import { use_preferences } from "@/contexts/preferences_context";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
@@ -131,11 +130,10 @@ interface ContactListProps {
   upcoming_birthdays_count: number;
   list_container_ref: RefObject<HTMLDivElement>;
   contact_refs: RefObject<Map<string, HTMLDivElement>>;
-  on_mobile_menu_toggle: () => void;
   on_add_click: () => void;
   on_import_modal_open: () => void;
   on_toggle_select: (id: string) => void;
-  on_toggle_select_all: () => void;
+  on_toggle_select_all: (ids: string[]) => void;
   on_clear_selection: () => void;
   on_compose_to_selected: () => void;
   on_toggle_favorite_selected: () => void;
@@ -199,7 +197,7 @@ function GroupDots({ groups, label }: GroupDotsProps) {
         />
       ))}
       {groups.length > shown.length && (
-        <span className="text-[10px] leading-none text-txt-muted">
+        <span className="text-[11px] leading-none text-txt-muted">
           +{groups.length - shown.length}
         </span>
       )}
@@ -259,7 +257,6 @@ export function ContactList({
   error,
   list_container_ref,
   contact_refs,
-  on_mobile_menu_toggle,
   on_add_click,
   on_import_modal_open,
   on_toggle_select,
@@ -320,6 +317,7 @@ export function ContactList({
 
   const select_tab = useCallback(
     (next: ContactTab) => {
+      if (next !== tab) on_clear_selection();
       set_tab(next);
       if (next === "groups") return;
       set_search_params(
@@ -334,7 +332,7 @@ export function ContactList({
         { replace: true },
       );
     },
-    [set_search_params],
+    [set_search_params, tab, on_clear_selection],
   );
   const contacts_status: ContactsLoadStatus = is_loading
     ? "loading"
@@ -386,6 +384,9 @@ export function ContactList({
         : filtered_contacts;
 
   const is_selecting = is_list_tab && has_selection;
+  const all_visible_selected =
+    visible_contacts.length > 0 &&
+    visible_contacts.every((contact) => selected_ids.has(contact.id));
   const show_letters =
     tab === "contacts" && !search_query.trim() && NAME_SORTS.has(sort_by);
 
@@ -446,9 +447,6 @@ export function ContactList({
         className="contact_list_title_row"
         data-testid="contact_list_title_row"
       >
-        <div className="md:hidden">
-          <MobileMenuButton on_click={on_mobile_menu_toggle} />
-        </div>
         <div className="contact_list_title">
           <h1 className="truncate text-[20px] font-semibold leading-7 text-txt-primary">
             {t("common.contacts")}
@@ -653,13 +651,17 @@ export function ContactList({
           <span className="contact_select_slot">
             <Checkbox
               aria-label={
-                selection_state.all_selected
+                all_visible_selected
                   ? t("common.deselect_all")
                   : t("common.select_all")
               }
-              checked={selection_state.all_selected}
-              indeterminate={selection_state.some_selected}
-              onCheckedChange={on_toggle_select_all}
+              checked={all_visible_selected}
+              indeterminate={!all_visible_selected}
+              onCheckedChange={() =>
+                on_toggle_select_all(
+                  visible_contacts.map((contact) => contact.id),
+                )
+              }
             />
           </span>
           <span aria-live="polite" className="contact_list_header_label">
@@ -687,7 +689,7 @@ export function ContactList({
                 onClick={on_toggle_favorite_selected}
               >
                 {selected_all_favorited ? (
-                  <StarIconSolid className="h-4 w-4 text-amber-400" />
+                  <StarIconSolid className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                 ) : (
                   <StarIcon className="h-4 w-4" />
                 )}
@@ -700,7 +702,12 @@ export function ContactList({
             <Tooltip tip={t("common.send_email")}>
               <button
                 aria-label={t("common.send_email")}
-                className="contact_list_icon_button"
+                className="contact_list_icon_button disabled:pointer-events-none disabled:opacity-40"
+                disabled={
+                  !selected_contacts.some((contact) =>
+                    contact.emails.some((email) => email),
+                  )
+                }
                 type="button"
                 onClick={on_compose_to_selected}
               >
@@ -755,14 +762,16 @@ export function ContactList({
               </button>
             </Tooltip>
           </div>
-          <button
-            aria-label={t("common.clear_selection")}
-            className="contact_list_icon_button"
-            type="button"
-            onClick={on_clear_selection}
-          >
-            <XMarkIcon className="h-4 w-4" />
-          </button>
+          <Tooltip tip={t("common.clear_selection")}>
+            <button
+              aria-label={t("common.clear_selection")}
+              className="contact_list_icon_button"
+              type="button"
+              onClick={on_clear_selection}
+            >
+              <XMarkIcon className="h-4 w-4" />
+            </button>
+          </Tooltip>
         </div>
       )}
 
@@ -880,7 +889,9 @@ export function ContactList({
         )}
         {error && (
           <div className="aster_island aster_island_tone_danger mx-4 mt-2 px-3.5 py-2">
-            <p className="text-[12px] text-[var(--color-danger)]">{error}</p>
+            <p className="text-[12px] text-red-600 dark:text-red-400">
+              {error}
+            </p>
             <button
               className="mt-1 text-[12px] font-medium text-txt-primary underline"
               type="button"

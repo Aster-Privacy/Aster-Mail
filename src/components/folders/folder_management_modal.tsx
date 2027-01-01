@@ -36,16 +36,16 @@ import {
 } from "@/components/ui/modal";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
-import { TAG_COLOR_PRESETS } from "@/components/ui/email_tag";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
-import { depth_fill_style } from "@/lib/color_wheel";
 import { has_sibling_named, use_folders } from "@/hooks/use_folders";
-import { MAX_FOLDER_DEPTH } from "@/hooks/use_folders/tree";
+import {
+  MAX_FOLDER_DEPTH,
+  folder_option_indent,
+  order_folders_as_tree,
+} from "@/hooks/use_folders/tree";
 import { use_i18n } from "@/lib/i18n/context";
 import { FolderDeleteDialog } from "@/components/folders/folder_delete_dialog";
 import { is_composing } from "@/utils/ime";
-
-const TAG_PRESET_HEXES = TAG_COLOR_PRESETS.map((preset) => preset.hex);
 
 const MAX_FOLDER_NAME_LENGTH = 100;
 
@@ -81,9 +81,7 @@ export function FolderManagementModal({
 
   const [new_name, set_new_name] = useState(folder_name);
   const [new_color, set_new_color] = useState(folder_color);
-  const [selected_parent_token, set_selected_parent_token] = useState<
-    string | null
-  >(null);
+  const [selected_parent_token, set_selected_parent_token] = useState("");
   const [is_loading, set_is_loading] = useState(false);
   const [error, set_error] = useState("");
 
@@ -117,8 +115,19 @@ export function FolderManagementModal({
 
   const can_rename = trimmed_name && !rename_validation_error;
 
+  const current_parent_token = useMemo(() => {
+    const parent_token = folders_state.folders.find(
+      (f) => f.id === folder_id,
+    )?.parent_token;
+
+    return parent_token &&
+      folders_state.folders.some((f) => f.folder_token === parent_token)
+      ? parent_token
+      : "";
+  }, [folder_id, folders_state.folders]);
+
   const move_validation_error = useMemo(() => {
-    if (selected_parent_token === null) return null;
+    if (selected_parent_token === current_parent_token) return null;
     const current_folder = folders_state.folders.find(
       (f) => f.id === folder_id,
     );
@@ -136,7 +145,13 @@ export function FolderManagementModal({
     }
 
     return null;
-  }, [selected_parent_token, folder_id, folders_state.folders, t]);
+  }, [
+    selected_parent_token,
+    current_parent_token,
+    folder_id,
+    folders_state.folders,
+    t,
+  ]);
 
   const move_targets = useMemo(() => {
     const descendants = new Set<string>();
@@ -204,15 +219,18 @@ export function FolderManagementModal({
     };
   }, [folder_id, folders_state.folders]);
 
-  const movable_folders = move_targets.folders;
+  const movable_folders = order_folders_as_tree(move_targets.folders);
   const inbox_token = move_targets.inbox_token;
 
   useEffect(() => {
     set_new_name(folder_name);
     set_new_color(folder_color);
-    set_selected_parent_token(null);
     set_error("");
   }, [folder_name, folder_color, is_open]);
+
+  useEffect(() => {
+    if (is_open) set_selected_parent_token(current_parent_token);
+  }, [is_open, folder_id, current_parent_token]);
 
   const handle_rename = async () => {
     if (is_loading) return;
@@ -298,7 +316,7 @@ export function FolderManagementModal({
       undefined,
       undefined,
       undefined,
-      selected_parent_token ?? "",
+      selected_parent_token,
     );
 
     set_is_loading(false);
@@ -370,13 +388,14 @@ export function FolderManagementModal({
               </p>
 
               {error && (
-                <p className="text-[13px] text-red-500 mt-4">{error}</p>
+                <p className="text-[13px] text-red-600 dark:text-red-400 mt-4">
+                  {error}
+                </p>
               )}
             </ModalBody>
 
             <ModalFooter>
               <Button
-                className="flex-1"
                 disabled={is_loading}
                 variant="outline"
                 onClick={on_close}
@@ -384,7 +403,6 @@ export function FolderManagementModal({
                 {t("common.cancel")}
               </Button>
               <Button
-                className="flex-1"
                 disabled={is_loading}
                 is_loading={is_loading}
                 variant={is_locked ? "destructive" : "depth"}
@@ -431,7 +449,7 @@ export function FolderManagementModal({
               />
 
               {(rename_validation_error || error) && (
-                <p className="text-[13px] text-red-500 mt-3">
+                <p className="text-[13px] text-red-600 dark:text-red-400 mt-3">
                   {rename_validation_error || error}
                 </p>
               )}
@@ -439,7 +457,6 @@ export function FolderManagementModal({
 
             <ModalFooter>
               <Button
-                className="flex-1"
                 disabled={is_loading}
                 variant="outline"
                 onClick={on_close}
@@ -447,7 +464,6 @@ export function FolderManagementModal({
                 {t("common.cancel")}
               </Button>
               <Button
-                className="flex-1 label_folder_action"
                 disabled={is_loading || !can_rename}
                 variant="depth"
                 onClick={handle_rename}
@@ -482,13 +498,14 @@ export function FolderManagementModal({
               />
 
               {error && (
-                <p className="text-[13px] text-red-500 mt-4">{error}</p>
+                <p className="text-[13px] text-red-600 dark:text-red-400 mt-4">
+                  {error}
+                </p>
               )}
             </ModalBody>
 
             <ModalFooter>
               <Button
-                className="flex-1"
                 disabled={is_loading}
                 variant="outline"
                 onClick={on_close}
@@ -496,9 +513,7 @@ export function FolderManagementModal({
                 {t("common.cancel")}
               </Button>
               <Button
-                className="flex-1 label_folder_action"
                 disabled={is_loading}
-                style={depth_fill_style(new_color, TAG_PRESET_HEXES)}
                 variant="depth"
                 onClick={handle_recolor}
               >
@@ -540,10 +555,14 @@ export function FolderManagementModal({
                     <span className="truncate">{t("mail.inbox")}</span>
                   </button>
                 )}
-                {movable_folders.map((f) => (
+                {movable_folders.map(({ folder: f, depth }) => (
                   <button
                     key={f.id}
                     className={`flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] text-start transition-colors ${selected_parent_token === f.folder_token ? "bg-brand/15 text-brand" : "hover:bg-surface-secondary"}`}
+                    data-testid={`folder-parent-option-${f.id}`}
+                    style={{
+                      paddingInlineStart: 12 + folder_option_indent(depth),
+                    }}
                     onClick={() => set_selected_parent_token(f.folder_token)}
                   >
                     <FolderIcon
@@ -556,7 +575,7 @@ export function FolderManagementModal({
               </div>
 
               {(move_validation_error || error) && (
-                <p className="text-[13px] text-red-500 mt-4">
+                <p className="text-[13px] text-red-600 dark:text-red-400 mt-4">
                   {move_validation_error || error}
                 </p>
               )}
@@ -564,7 +583,6 @@ export function FolderManagementModal({
 
             <ModalFooter>
               <Button
-                className="flex-1"
                 disabled={is_loading}
                 variant="outline"
                 onClick={on_close}
@@ -572,10 +590,9 @@ export function FolderManagementModal({
                 {t("common.cancel")}
               </Button>
               <Button
-                className="flex-1 label_folder_action"
                 disabled={
                   is_loading ||
-                  selected_parent_token === null ||
+                  selected_parent_token === current_parent_token ||
                   !!move_validation_error
                 }
                 variant="depth"

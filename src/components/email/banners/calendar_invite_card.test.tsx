@@ -575,6 +575,34 @@ describe("CalendarInviteCard", () => {
     ).toBeNull();
   });
 
+  it("names the action that cancels the saved event", async () => {
+    vi.mocked(find_message_event).mockResolvedValueOnce(saved_event as never);
+
+    const body = ics([
+      "METHOD:CANCEL",
+      "BEGIN:VEVENT",
+      "UID:uid-9b",
+      "DTSTAMP:20261010T140000Z",
+      "DTSTART:20261012T130000Z",
+      "DTEND:20261012T140000Z",
+      "SUMMARY:Planning review",
+      "SEQUENCE:1",
+      "STATUS:CANCELLED",
+      "ORGANIZER;CN=Olivia:mailto:olivia@example.com",
+      "ATTENDEE;CN=Me:mailto:me@example.com",
+      "END:VEVENT",
+    ]);
+    const view = await render(
+      <CalendarInviteCard {...attached(body)} email_id="mail-9b" />,
+    );
+    const labels = Array.from(view.querySelectorAll("button")).map(
+      (button) => button.textContent,
+    );
+
+    expect(labels).toContain("calendar.invite_card_mark_canceled");
+    expect(labels).not.toContain("calendar.invite_card_canceled_chip");
+  });
+
   it("reads an attached invite.ics through the encrypted attachment path", async () => {
     calendar_on = false;
     attached_ics = request("uid-10");

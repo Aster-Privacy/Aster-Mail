@@ -67,13 +67,14 @@ import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { ReplyFromMismatchModal } from "@/components/modals/reply_from_mismatch_modal";
 import { MobileHeader } from "@/components/mobile/mobile_header";
 import { SendingLimitedTip } from "@/components/common/sending_limited_tip";
-import { ButtonSpinner } from "@/components/ui/spinner";
+import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
 import { authenticate_biometric } from "@/native/biometric_auth";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { use_compose_readable_color } from "@/hooks/use_compose_readable_color";
 import { use_compose_image_hydration } from "@/hooks/use_compose_image_hydration";
+import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import {
   EXPIRATION_FEATURE,
   PASSWORD_FEATURE,
@@ -84,7 +85,7 @@ import {
   haptic_send_success,
   haptic_error,
 } from "@/native/haptic_feedback";
-import { find_angle_content, has_angle_content } from "@/lib/email_shape";
+import { find_angle_content } from "@/lib/email_shape";
 import { DraftOriginNotice } from "@/components/compose/draft_origin_notice";
 
 function extract_recipient_address(text: string): string {
@@ -124,6 +125,7 @@ function MobileComposePage({
     enable_offline_queue: true,
     enable_ctrl_enter_send: false,
   });
+  const show_reading_files = use_delayed_flag(compose.is_loading_attachments);
 
   use_compose_readable_color(compose.message_textarea_ref);
   use_compose_image_hydration(compose.message_textarea_ref);
@@ -251,22 +253,9 @@ function MobileComposePage({
 
   const make_recipient_handler = useCallback(
     (field: "to" | "cc" | "bcc") => ({
-      on_key_down: (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === "Enter" || e.key === ",") {
-          e.preventDefault();
-          compose.update_input(
-            field,
-            commit_recipients(field, compose.inputs[field]),
-          );
-        }
-      },
-      on_paste: (e: React.ClipboardEvent<HTMLInputElement>) => {
-        const pasted = e.clipboardData.getData("text/plain");
-
-        if (!/[,;\n\t]/.test(pasted) && !has_angle_content(pasted)) return;
-
-        e.preventDefault();
-        compose.update_input(field, commit_recipients(field, pasted));
+      on_select: (email: string) => {
+        compose.add_recipient(field, email);
+        compose.update_input(field, "");
       },
       on_blur: () => {
         compose.update_input(
@@ -450,6 +439,7 @@ function MobileComposePage({
           <div className="flex items-center gap-2">
             <MobileRecipientRow
               contact_avatar_map={contact_avatar_map}
+              contacts={compose.contacts}
               input_value={compose.inputs.to}
               is_expanded={to_expanded}
               label={t("mail.to")}
@@ -459,10 +449,10 @@ function MobileComposePage({
               }}
               on_expand={() => set_to_expanded(true)}
               on_input_change={(val) => compose.update_input("to", val)}
-              on_key_down={to_handlers.on_key_down}
-              on_paste={to_handlers.on_paste}
               on_remove={(email) => compose.remove_recipient("to", email)}
+              on_select={to_handlers.on_select}
               placeholder={t("common.add_recipient")}
+              recent_recipients={compose.recent_recipients}
               recipients={compose.recipients.to}
               tab_stop="to"
             />
@@ -484,6 +474,7 @@ function MobileComposePage({
           <div className="border-b border-[var(--border-primary)] px-4 py-2">
             <MobileRecipientRow
               contact_avatar_map={contact_avatar_map}
+              contacts={compose.contacts}
               input_value={compose.inputs.cc}
               is_expanded={cc_expanded}
               label={t("common.cc_label")}
@@ -493,9 +484,9 @@ function MobileComposePage({
               }}
               on_expand={() => set_cc_expanded(true)}
               on_input_change={(val) => compose.update_input("cc", val)}
-              on_key_down={cc_handlers.on_key_down}
-              on_paste={cc_handlers.on_paste}
               on_remove={(email) => compose.remove_recipient("cc", email)}
+              on_select={cc_handlers.on_select}
+              recent_recipients={compose.recent_recipients}
               recipients={compose.recipients.cc}
               tab_stop="cc"
             />
@@ -506,6 +497,7 @@ function MobileComposePage({
           <div className="border-b border-[var(--border-primary)] px-4 py-2">
             <MobileRecipientRow
               contact_avatar_map={contact_avatar_map}
+              contacts={compose.contacts}
               input_value={compose.inputs.bcc}
               is_expanded={bcc_expanded}
               label={t("common.bcc_label")}
@@ -515,9 +507,9 @@ function MobileComposePage({
               }}
               on_expand={() => set_bcc_expanded(true)}
               on_input_change={(val) => compose.update_input("bcc", val)}
-              on_key_down={bcc_handlers.on_key_down}
-              on_paste={bcc_handlers.on_paste}
               on_remove={(email) => compose.remove_recipient("bcc", email)}
+              on_select={bcc_handlers.on_select}
+              recent_recipients={compose.recent_recipients}
               recipients={compose.recipients.bcc}
               tab_stop="bcc"
             />
@@ -537,6 +529,7 @@ function MobileComposePage({
 
         <div className="border-b border-[var(--border-primary)] px-4 py-2">
           <Input
+            aria-label={t("mail.subject")}
             className="w-full bg-transparent"
             data-compose-tab="subject"
             maxLength={998}
@@ -561,16 +554,16 @@ function MobileComposePage({
                 {format_datetime_hint(compose.scheduled_time)}
                 <button
                   aria-label={t("common.clear")}
-                  className="ms-0.5"
+                  className="-my-1 -me-1.5 flex h-7 w-7 items-center justify-center rounded-full active:bg-[var(--bg-tertiary)]"
                   type="button"
                   onClick={handle_clear_schedule}
                 >
-                  <XMarkIcon className="h-3 w-3" />
+                  <XMarkIcon className="h-4 w-4" />
                 </button>
               </span>
             )}
             {(compose.expires_at || compose.expiry_password) && (
-              <span className="flex items-center gap-1.5 rounded-full bg-red-500/10 px-2.5 py-1 text-[12px] font-medium text-red-500">
+              <span className="flex items-center gap-1.5 rounded-full bg-red-500/10 px-2.5 py-1 text-[12px] font-medium text-red-600 dark:text-red-400">
                 {compose.expires_at ? (
                   <FireIcon className="h-3.5 w-3.5" />
                 ) : (
@@ -584,11 +577,11 @@ function MobileComposePage({
                 )}
                 <button
                   aria-label={t("common.clear")}
-                  className="ms-0.5"
+                  className="-my-1 -me-1.5 flex h-7 w-7 items-center justify-center rounded-full active:bg-[var(--bg-tertiary)]"
                   type="button"
                   onClick={handle_clear_expiration}
                 >
-                  <XMarkIcon className="h-3 w-3" />
+                  <XMarkIcon className="h-4 w-4" />
                 </button>
               </span>
             )}
@@ -598,11 +591,11 @@ function MobileComposePage({
                 {t("settings.encryption")}
                 <button
                   aria-label={t("common.clear")}
-                  className="ms-0.5"
+                  className="-my-1 -me-1.5 flex h-7 w-7 items-center justify-center rounded-full active:bg-[var(--bg-tertiary)]"
                   type="button"
                   onClick={compose.toggle_pgp}
                 >
-                  <XMarkIcon className="h-3 w-3" />
+                  <XMarkIcon className="h-4 w-4" />
                 </button>
               </span>
             )}
@@ -617,6 +610,8 @@ function MobileComposePage({
             ref={compose.message_textarea_ref}
             contentEditable
             suppressContentEditableWarning
+            aria-label={t("mail.write_message_placeholder")}
+            aria-multiline="true"
             className="min-h-[200px] w-full text-[15px] text-[var(--text-primary)] outline-none"
             data-compose-editor=""
             role="textbox"
@@ -633,14 +628,18 @@ function MobileComposePage({
         <ComposeQuoteCheck compose={compose} />
 
         {(compose.attachments.length > 0 ||
+          show_reading_files ||
           compose.is_loading_forward_attachments) && (
           <div
             ref={compose.attachments_scroll_ref}
             className="flex gap-2 overflow-x-auto border-t border-[var(--border-primary)] px-4 py-2"
           >
-            {compose.is_loading_forward_attachments && (
-              <span className="shrink-0 self-center text-[13px] text-[var(--text-muted)]">
-                {t("mail.attaching_original_files")}
+            {(compose.is_loading_forward_attachments || show_reading_files) && (
+              <span className="flex shrink-0 items-center gap-2 self-center py-1.5 text-[13px] text-[var(--text-muted)]">
+                <Spinner size="xs" />
+                {compose.is_loading_forward_attachments
+                  ? t("mail.attaching_original_files")
+                  : t("common.loading")}
               </span>
             )}
             {compose.attachments.map((att) => (
@@ -653,11 +652,12 @@ function MobileComposePage({
                   {att.name}
                 </span>
                 <button
-                  className="text-[var(--text-muted)]"
+                  aria-label={t("mail.remove_attachment")}
+                  className="-me-2 flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-muted)] active:bg-[var(--bg-secondary)]"
                   type="button"
                   onClick={() => compose.remove_attachment(att.id)}
                 >
-                  <XMarkIcon className="h-3.5 w-3.5" />
+                  <XMarkIcon className="h-4 w-4" />
                 </button>
               </div>
             ))}
@@ -669,6 +669,15 @@ function MobileComposePage({
           message_html={compose.message}
         />
       </div>
+
+      {compose.draft_status === "error" && (
+        <p
+          className="px-4 py-2 text-[12px] text-red-700 dark:text-red-400"
+          role="status"
+        >
+          {t("common.save_failed")}
+        </p>
+      )}
 
       <div className="flex items-center gap-1 border-t border-[var(--border-primary)] px-3 py-2 safe-area-pb">
         <input
@@ -687,6 +696,7 @@ function MobileComposePage({
           onChange={handle_image_select}
         />
         <button
+          aria-label={t("mail.attach_file")}
           className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)]"
           type="button"
           onClick={() => {
@@ -724,6 +734,7 @@ function MobileComposePage({
           <KeyIcon className="h-5 w-5" />
         </button>
         <button
+          aria-label={t("mail.schedule_send")}
           className={`flex h-9 w-9 items-center justify-center rounded-full active:bg-[var(--bg-tertiary)] ${
             compose.scheduled_time
               ? "text-brand"
@@ -754,9 +765,10 @@ function MobileComposePage({
           <FireIcon className="h-5 w-5" />
         </button>
         <button
+          aria-label={t("common.ghost_mode_title")}
           className={`flex h-9 w-9 items-center justify-center rounded-full active:bg-[var(--bg-tertiary)] ${
             compose.ghost_mode.is_ghost_enabled
-              ? "text-purple-500"
+              ? "text-brand"
               : "text-[var(--text-secondary)]"
           }`}
           disabled={compose.ghost_mode.is_creating}

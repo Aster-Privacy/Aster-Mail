@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { RuleEditorSeed } from "@/components/mail_rules/rule_templates";
+import type { Rule } from "@/services/api/mail_rules";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
@@ -155,7 +156,20 @@ vi.mock("@/components/ui/input", () => ({
 }));
 
 vi.mock("@/components/modals/confirmation_modal", () => ({
-  ConfirmationModal: () => null,
+  ConfirmationModal: ({
+    is_open,
+    title,
+    on_confirm,
+  }: {
+    is_open: boolean;
+    title: string;
+    on_confirm: () => void;
+  }) =>
+    is_open ? (
+      <button data-confirm={title} onClick={on_confirm}>
+        {title}
+      </button>
+    ) : null,
 }));
 
 vi.mock("@/components/mail_rules/condition_chip", async (import_original) => ({
@@ -362,5 +376,92 @@ describe("rule editor apply to existing mail", () => {
       "error",
     );
     expect(mocks.start_local_apply).not.toHaveBeenCalled();
+  });
+
+  it("creates the rule once while existing mail is still starting", async () => {
+    mocks.run_on_existing.mockReturnValueOnce(new Promise<unknown>(() => {}));
+    open_with_seed(READY_SEED);
+
+    act(() => {
+      (by_test_id("rule_apply_existing_on_save") as HTMLInputElement).click();
+    });
+    await act(async () => {
+      save_button().click();
+    });
+
+    expect(save_button().disabled).toBe(true);
+
+    await act(async () => {
+      save_button().click();
+    });
+
+    expect(mocks.create_rule).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("rule editor messages", () => {
+  const SAVED_RULE = {
+    id: "r1",
+    name: "Receipts",
+    color: "#6366f1",
+    enabled: true,
+    match_mode: "all",
+    conditions: READY_SEED.conditions,
+    actions: READY_SEED.actions,
+    sort_order: 0,
+    applied_count: 0,
+    expression: null,
+    created_at: "",
+    updated_at: "",
+  } as Rule;
+
+  function open_with_rule() {
+    act(() => {
+      root.render(
+        <RuleEditorModal is_open rule={SAVED_RULE} on_close={() => {}} />,
+      );
+    });
+  }
+
+  it("says a new rule was created", async () => {
+    open_with_seed(READY_SEED);
+    await act(async () => {
+      save_button().click();
+    });
+
+    expect(mocks.show_toast.mock.calls).toEqual([
+      ["mail_rules.rule_created", "success"],
+    ]);
+  });
+
+  it("says an edited rule was updated", async () => {
+    open_with_rule();
+    await act(async () => {
+      save_button().click();
+    });
+
+    expect(mocks.show_toast.mock.calls).toEqual([
+      ["settings.alias_rule_updated", "success"],
+    ]);
+  });
+
+  it("says a rule was deleted", async () => {
+    open_with_rule();
+    act(() => {
+      Array.from(container.querySelectorAll("button"))
+        .find((b) => b.textContent === "mail_rules.delete")!
+        .click();
+    });
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>(
+          '[data-confirm="mail_rules.delete_rule_title"]',
+        )!
+        .click();
+    });
+
+    expect(mocks.show_toast.mock.calls).toEqual([
+      ["mail_rules.rule_deleted", "success"],
+    ]);
   });
 });

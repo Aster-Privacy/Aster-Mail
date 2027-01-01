@@ -36,8 +36,16 @@ import {
   family_row_icon,
 } from "./family_ui";
 
-import { use_escape_layer } from "@/lib/overlay_layer_stack";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { InfoPopover } from "@/components/ui/info_popover";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
@@ -161,7 +169,6 @@ export function SecurityContent({
   const [consent_open, set_consent_open] = useState(false);
   const [reminding, set_reminding] = useState(false);
 
-  use_escape_layer(confirm_open, () => set_confirm_open(false));
   const [reminder_sent, set_reminder_sent] = useState(false);
   const [banner_dismissed, set_banner_dismissed] = useState(() => {
     try {
@@ -543,22 +550,20 @@ export function SecurityContent({
         </div>
       )}
       {confirm_open && draft && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center"
-          onClick={() => set_confirm_open(false)}
+        <Modal
+          is_open
+          on_close={() => set_confirm_open(false)}
+          size="sm"
+          z_index={70}
         >
-          <div className="absolute inset-0 aster_scrim" />
-          <div
-            className="relative w-full max-w-sm rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] p-6 shadow-[var(--aster-floating-shadow)]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="mb-2 text-base font-semibold text-txt-primary">
-              {t("settings.fam_org_sec_confirm_title")}
-            </h3>
-            <p className="mb-4 text-sm text-txt-secondary">
+          <ModalHeader>
+            <ModalTitle>{t("settings.fam_org_sec_confirm_title")}</ModalTitle>
+            <ModalDescription>
               {t("settings.fam_org_sec_confirm_desc")}
-            </p>
-            <div className="mb-5 flex flex-col gap-1.5 text-[12.5px] text-txt-muted">
+            </ModalDescription>
+          </ModalHeader>
+          <ModalBody>
+            <div className="flex flex-col gap-1.5 text-[14px] text-txt-secondary">
               {committed && draft.require_2fa !== committed.require_2fa && (
                 <p>
                   - {t("settings.fam_org_sec_require_2fa")}:{" "}
@@ -593,21 +598,16 @@ export function SecurityContent({
                   </p>
                 )}
             </div>
-            <div className="flex gap-2">
-              <PillButton
-                className="flex-1"
-                type="button"
-                variant="tonal"
-                onClick={() => set_confirm_open(false)}
-              >
-                {t("settings.fam_org_sec_confirm_cancel")}
-              </PillButton>
-              <PillButton className="flex-1" type="button" onClick={do_save}>
-                {t("settings.fam_org_sec_confirm_apply")}
-              </PillButton>
-            </div>
-          </div>
-        </div>
+          </ModalBody>
+          <ModalFooter className="pt-5">
+            <Button variant="outline" onClick={() => set_confirm_open(false)}>
+              {t("settings.fam_org_sec_confirm_cancel")}
+            </Button>
+            <Button variant="depth" onClick={do_save}>
+              {t("settings.fam_org_sec_confirm_apply")}
+            </Button>
+          </ModalFooter>
+        </Modal>
       )}
       {compliance.length > 0 && (
         <div className="flex flex-col">

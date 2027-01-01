@@ -779,9 +779,7 @@ export function CryptoInvoiceView({ id }: { id?: string }) {
               <div className="flex flex-col items-center">
                 {has_outstanding_balance && qr_value && (
                   <div className="mt-5 flex flex-col items-center gap-2">
-                    <div className="rounded-2xl bg-white p-2.5">
-                      <RoundedQrCode size={208} value={qr_value} />
-                    </div>
+                    <RoundedQrCode size={224} value={qr_value} />
                     <span className="inline-flex items-center gap-1.5 text-center text-xs text-txt-muted">
                       <QrCodeIcon className="w-3.5 h-3.5 shrink-0" />
                       {qr_is_address_only
@@ -846,7 +844,7 @@ export function CryptoInvoiceView({ id }: { id?: string }) {
             {(has_outstanding_balance || quote_lapsed) && (
               <div className="px-5 pb-5 pt-5 sm:px-6 sm:pb-6">
                 <div className="rounded-xl bg-surf-primary p-4" role="alert">
-                  <div className="flex items-start gap-2.5 text-amber-500">
+                  <div className="flex items-start gap-2.5 text-amber-700 dark:text-[var(--color-warning)]">
                     <ExclamationTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold leading-5">
@@ -888,7 +886,7 @@ export function CryptoInvoiceView({ id }: { id?: string }) {
               <p className="mt-2 text-sm font-medium tabular-nums text-txt-secondary">
                 {invoice.amount_decimal} {invoice.currency}
               </p>
-              <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-[var(--color-success)]">
+              <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-green-700 dark:text-green-400">
                 <LockClosedIcon className="h-3.5 w-3.5 shrink-0" />
                 {t("settings.crypto_native_rate_locked")}
               </p>
@@ -1109,7 +1107,7 @@ export function CryptoInvoiceView({ id }: { id?: string }) {
                 <span>{t("settings.crypto_native_refund_notice")}</span>
               </p>
 
-              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-txt-muted">
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-txt-muted">
                 {is_pending && (
                   <>
                     <button
@@ -1121,7 +1119,6 @@ export function CryptoInvoiceView({ id }: { id?: string }) {
                     >
                       {t("settings.crypto_native_cancel_invoice")}
                     </button>
-                    <span aria-hidden="true">·</span>
                   </>
                 )}
                 <span>

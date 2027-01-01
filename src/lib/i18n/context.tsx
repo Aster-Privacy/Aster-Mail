@@ -39,6 +39,7 @@ import {
   useMemo,
   type ReactNode,
 } from "react";
+import { DirectionProvider } from "@radix-ui/react-direction";
 
 import {
   get_cached_translations,
@@ -310,7 +311,9 @@ export function I18nProvider({
 
   return (
     <I18nContext.Provider value={context_value}>
-      {initial_language_pending ? null : children}
+      <DirectionProvider dir={is_rtl ? "rtl" : "ltr"}>
+        {initial_language_pending ? null : children}
+      </DirectionProvider>
     </I18nContext.Provider>
   );
 }

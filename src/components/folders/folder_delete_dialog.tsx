@@ -22,7 +22,6 @@ import type { KeyboardEvent } from "react";
 
 import { Checkbox } from "@aster/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ExclamationTriangleIcon } from "@heroicons/react/24/solid";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -35,6 +34,7 @@ import {
 } from "@/components/ui/modal";
 import { MobileBottomSheet } from "@/components/mobile/mobile_bottom_sheet";
 import { Input } from "@/components/ui/input";
+import { StatusAlert } from "@/components/ui/status_alert";
 import { use_folders } from "@/hooks/use_folders";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -319,20 +319,16 @@ export function FolderDeleteDialog({
 
   const confirm_body = (
     <>
-      <div className="rounded-lg p-4 mb-4 bg-red-600 dark:bg-red-700">
-        <div className="flex items-start gap-3">
-          <ExclamationTriangleIcon className="w-5 h-5 text-white flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="text-[13px] font-medium text-white mb-1">
-              {t("common.action_cannot_be_undone")}
-            </p>
-            <p className="text-[12px] text-red-100">
-              {t("common.delete_folder_warning")}
-              {has_children && t("common.delete_folder_subfolders")}
-            </p>
-          </div>
-        </div>
-      </div>
+      <StatusAlert
+        className="mb-4"
+        title={t("common.action_cannot_be_undone")}
+        tone="error"
+      >
+        <p>
+          {t("common.delete_folder_warning")}
+          {has_children && t("common.delete_folder_subfolders")}
+        </p>
+      </StatusAlert>
 
       <p className="text-[14px] text-txt-secondary">
         {t("common.delete_folder_confirm")}{" "}
@@ -417,16 +413,12 @@ export function FolderDeleteDialog({
           </label>
 
           {purge_contents && (
-            <div className="rounded-lg p-3 bg-red-600 dark:bg-red-700">
-              <p className="text-[12px] text-white mb-2">
+            <>
+              <StatusAlert tone="error">
                 {t("common.delete_folder_purge_warning")}
-              </p>
+              </StatusAlert>
               <label
-                className={
-                  is_sheet
-                    ? "flex min-h-[44px] items-start gap-3 py-1 text-[13px] text-white"
-                    : "flex items-start gap-2 text-[12px] text-white"
-                }
+                className={option_row_class}
                 htmlFor={`folder-delete-purge-ack-${variant}`}
               >
                 <Checkbox
@@ -437,12 +429,16 @@ export function FolderDeleteDialog({
                 />
                 <span>{t("common.delete_folder_purge_acknowledge")}</span>
               </label>
-            </div>
+            </>
           )}
         </div>
       )}
 
-      {error && <p className="text-[13px] text-red-500 mt-4">{error}</p>}
+      {error && (
+        <p className="text-[13px] text-red-600 dark:text-red-400 mt-4">
+          {error}
+        </p>
+      )}
     </>
   );
 
@@ -523,21 +519,15 @@ export function FolderDeleteDialog({
 
       <ModalFooter>
         {delete_outcome ? (
-          <Button className="flex-1" variant="depth" onClick={on_close}>
+          <Button variant="depth" onClick={on_close}>
             {t("common.done")}
           </Button>
         ) : (
           <>
-            <Button
-              className="flex-1"
-              disabled={is_loading}
-              variant="outline"
-              onClick={on_close}
-            >
+            <Button disabled={is_loading} variant="outline" onClick={on_close}>
               {t("common.cancel")}
             </Button>
             <Button
-              className="flex-1"
               disabled={confirm_disabled}
               is_loading={is_loading}
               variant="destructive"

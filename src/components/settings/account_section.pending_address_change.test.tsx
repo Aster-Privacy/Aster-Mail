@@ -78,7 +78,7 @@ vi.mock("@/services/api/primary_address", () => ({
     data: { current_address: "robin@aster.cx", eligible: true },
   })),
   primary_address_eligibility_failed: () => false,
-  can_open_address_change: () => true,
+  can_open_address_change: vi.fn(() => true),
   has_free_address_move: () => true,
   PRIMARY_ADDRESS_FEATURE_KEY: "primary_address",
 }));
@@ -87,16 +87,30 @@ vi.mock("@/components/settings/display_address_setting", () => ({
   DisplayAddressSetting: () => null,
 }));
 vi.mock("@/components/settings/change_primary_address_modal", () => ({
-  ChangePrimaryAddressModal: ({ is_open }: { is_open: boolean }) =>
-    is_open ? <div data-testid="address-change-modal" /> : null,
+  ChangePrimaryAddressModal: ({
+    is_open,
+    eligibility,
+  }: {
+    is_open: boolean;
+    eligibility: { current_address: string };
+  }) => {
+    const address = eligibility.current_address.toLowerCase();
+
+    return is_open ? (
+      <div data-address={address} data-testid="address-change-modal" />
+    ) : null;
+  },
 }));
 
 vi.mock("@/services/api/recovery_email", async (import_original) => ({
-  ...(await import_original<
-    typeof import("@/services/api/recovery_email")
-  >()),
+  ...(await import_original<typeof import("@/services/api/recovery_email")>()),
   get_recovery_email: vi.fn(async () => ({
-    data: { email: null, verified: false, exists: false, step_up_required: false },
+    data: {
+      email: null,
+      verified: false,
+      exists: false,
+      step_up_required: false,
+    },
   })),
   save_recovery_email: (...args: unknown[]) => save_mock(...args),
   resend_recovery_verification: vi.fn(),
@@ -121,7 +135,7 @@ vi.mock("@/services/guard/sign_action", () => ({
 }));
 
 vi.mock("@/hooks/use_plan_limits", () => ({
-  use_plan_limits: () => ({ limits: null }),
+  use_plan_limits: () => ({ limits: null, is_feature_locked: () => true }),
 }));
 
 vi.mock("@/components/toast/simple_toast", () => ({
@@ -182,6 +196,10 @@ vi.mock("@aster/ui", async (import_original) => ({
 }));
 
 import { AccountSection } from "./account_section";
+import {
+  can_open_address_change,
+  load_primary_address_eligibility,
+} from "@/services/api/primary_address";
 import { save_pending_address_change } from "@/lib/pending_address_change";
 
 declare global {
@@ -207,7 +225,9 @@ async function wait_until(predicate: () => boolean, timeout = 5000) {
 }
 
 function modal_open(): boolean {
-  return container.querySelector('[data-testid="address-change-modal"]') !== null;
+  return (
+    container.querySelector('[data-testid="address-change-modal"]') !== null
+  );
 }
 
 async function settle() {
@@ -270,5 +290,55 @@ describe("AccountSection reopens an address change waiting for its code", () => 
     await settle();
 
     expect(modal_open()).toBe(false);
+  });
+
+  it("shows the page when the server leaves out the current address", async () => {
+    vi.mocked(load_primary_address_eligibility).mockResolvedValueOnce({
+      data: {},
+    } as never);
+
+    await act(async () => {
+      root.render(<AccountSection />);
+    });
+    await settle();
+
+    expect(container.textContent).toContain("settings.display_name");
+    expect(modal_open()).toBe(false);
+  });
+
+  it("offers the change behind an upgrade when the check fails", async () => {
+    vi.mocked(load_primary_address_eligibility).mockResolvedValueOnce({
+      data: undefined,
+      code: "NETWORK_ERROR",
+    } as never);
+    vi.mocked(can_open_address_change).mockReturnValue(false);
+
+    await act(async () => {
+      root.render(<AccountSection />);
+    });
+    await settle();
+
+    const trigger = container.querySelector<HTMLButtonElement>(
+      'button[aria-haspopup="menu"]',
+    );
+
+    trigger?.focus();
+    await act(async () => {
+      trigger?.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+      );
+    });
+    await settle();
+
+    const option = Array.from(
+      document.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+    ).find((item) => item.textContent?.includes("settings.change_address"));
+
+    expect(option).toBeTruthy();
+    expect(option?.hasAttribute("data-disabled")).toBe(false);
+    expect(document.body.textContent).toContain(
+      "settings.address_change_locked_plan",
+    );
+    vi.mocked(can_open_address_change).mockReturnValue(true);
   });
 });

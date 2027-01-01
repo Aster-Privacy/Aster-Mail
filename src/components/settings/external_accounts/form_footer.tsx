@@ -24,6 +24,8 @@ import type { TranslationFn } from "@/components/settings/external_accounts/form
 import { ServerStackIcon, EnvelopeIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
+import { ModalFooter } from "@/components/ui/modal";
+
 interface FormFooterProps {
   editing_account: DecryptedExternalAccount | null;
   is_oauth_account: boolean;
@@ -52,52 +54,46 @@ export function FormFooter({
   t,
 }: FormFooterProps) {
   return (
-    <div className="sticky bottom-0 z-10 px-6 py-4 border-t rounded-b-[var(--aster-radius-floating)] flex items-center justify-between bg-modal-bg border-[var(--aster-floating-divider)]">
-      <div className="flex items-center gap-2">
-        {!is_oauth_account && (
-          <>
-            <Button
-              aria-label={t("settings.test_incoming_connection")}
-              className="gap-1.5"
-              disabled={is_form_busy}
-              is_loading={is_testing}
-              size="md"
-              variant="outline"
-              onClick={handle_test_connection}
-            >
-              <ServerStackIcon className="w-4 h-4" />
-              {t("settings.test_connection")}
-            </Button>
-            <Button
-              aria-label={t("settings.test_smtp_connection")}
-              className="gap-1.5"
-              disabled={is_form_busy}
-              is_loading={is_testing_smtp}
-              size="md"
-              variant="outline"
-              onClick={handle_test_smtp}
-            >
-              <EnvelopeIcon className="w-4 h-4" />
-              {t("settings.test_smtp")}
-            </Button>
-          </>
-        )}
-      </div>
-      <div className="flex items-center gap-3">
-        <Button disabled={is_submitting} variant="ghost" onClick={close_form}>
-          {t("common.cancel")}
-        </Button>
-        <Button
-          disabled={is_form_busy}
-          is_loading={is_submitting}
-          variant="depth"
-          onClick={handle_submit}
-        >
-          {editing_account
-            ? t("settings.update_account_button")
-            : t("settings.save_account")}
-        </Button>
-      </div>
-    </div>
+    <ModalFooter className="pt-4">
+      {!is_oauth_account && (
+        <div className="me-auto flex flex-wrap items-center gap-2">
+          <Button
+            aria-label={t("settings.test_incoming_connection")}
+            className="gap-1.5"
+            disabled={is_form_busy}
+            is_loading={is_testing}
+            variant="outline"
+            onClick={handle_test_connection}
+          >
+            <ServerStackIcon className="w-4 h-4" />
+            {t("settings.test_connection")}
+          </Button>
+          <Button
+            aria-label={t("settings.test_smtp_connection")}
+            className="gap-1.5"
+            disabled={is_form_busy}
+            is_loading={is_testing_smtp}
+            variant="outline"
+            onClick={handle_test_smtp}
+          >
+            <EnvelopeIcon className="w-4 h-4" />
+            {t("settings.test_smtp")}
+          </Button>
+        </div>
+      )}
+      <Button disabled={is_submitting} variant="outline" onClick={close_form}>
+        {t("common.cancel")}
+      </Button>
+      <Button
+        disabled={is_form_busy}
+        is_loading={is_submitting}
+        variant="depth"
+        onClick={handle_submit}
+      >
+        {editing_account
+          ? t("settings.update_account_button")
+          : t("settings.save_account")}
+      </Button>
+    </ModalFooter>
   );
 }

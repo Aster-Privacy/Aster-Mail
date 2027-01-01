@@ -286,7 +286,7 @@ export function ExternalLinkWarningModal({
       <AlertDialogContent
         aria-describedby={described_by}
         aria-modal="true"
-        className="gap-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-[420px] motion-reduce:data-[state=open]:zoom-in-100 motion-reduce:data-[state=closed]:zoom-out-100"
+        className="gap-0 p-0 motion-reduce:data-[state=open]:zoom-in-100 motion-reduce:data-[state=closed]:zoom-out-100"
         data-link-kind={destination.kind}
         data-request-kind={kind}
         on_overlay_click={handle_cancel}
@@ -302,10 +302,8 @@ export function ExternalLinkWarningModal({
       >
         <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-6 pb-5">
-            <AlertDialogHeader className="space-y-2 text-start">
-              <AlertDialogTitle className="text-[16px] font-semibold">
-                {title}
-              </AlertDialogTitle>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{title}</AlertDialogTitle>
               <p
                 className="text-[14px] leading-5"
                 id={description_id}
@@ -445,10 +443,10 @@ export function ExternalLinkWarningModal({
             )}
           </div>
 
-          <AlertDialogFooter className="flex-row flex-wrap gap-3 px-6 pb-6 pt-2 sm:justify-end max-sm:pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
+          <AlertDialogFooter className="px-6 pb-6 pt-2 max-sm:pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
             <Button
               ref={cancel_button_ref}
-              className="mt-0 whitespace-nowrap max-sm:flex-1"
+              className="whitespace-nowrap"
               data-action="cancel"
               variant="outline"
               onClick={handle_cancel}
@@ -457,7 +455,7 @@ export function ExternalLinkWarningModal({
             </Button>
             {can_open && (
               <Button
-                className="whitespace-nowrap max-sm:flex-1"
+                className="whitespace-nowrap"
                 data-action="open"
                 variant="depth"
                 onClick={handle_confirm}

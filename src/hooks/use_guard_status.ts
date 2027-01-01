@@ -69,7 +69,14 @@ export function use_guard_status(enabled = true): GuardStatusState {
     try {
       const response = await get_guard_status();
 
-      next = !response.error && response.data ? response.data : null;
+      next =
+        !response.error && response.data
+          ? {
+              ...response.data,
+              devices: response.data.devices ?? [],
+              pending_changes: response.data.pending_changes ?? [],
+            }
+          : null;
     } catch {
       next = null;
     }

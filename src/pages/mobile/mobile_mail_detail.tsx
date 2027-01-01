@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { OpenSpamTag } from "@/components/email/open_spam_tag";
 import { StarIcon } from "@/components/icons/theme_icons";
@@ -59,7 +59,7 @@ import { is_unsolicited_conversation } from "@/lib/alias_sender_match";
 import { safe_sender_name } from "@/lib/sender_trust_store";
 import { has_remote_content_grant } from "@/lib/remote_content_grants";
 import { allows_remote_image_grant } from "@/lib/remote_content_policy";
-import { open_settings_target } from "@/lib/settings_links";
+import { open_settings_target, SETTINGS_ANCHORS } from "@/lib/settings_links";
 import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
 import {
   can_move_to_category,
@@ -86,7 +86,10 @@ import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 import { use_can_translate } from "@/components/email/translation_request_store";
 
 function open_image_loading_settings() {
-  open_settings_target({ section: "behavior" });
+  open_settings_target({
+    section: "security",
+    anchor: SETTINGS_ANCHORS.images,
+  });
 }
 
 function MobilePendingMessageRow() {
@@ -184,6 +187,7 @@ function MobileMailDetail() {
     handle_menu_forward,
     handle_copy_message_id,
     handle_snooze,
+    handle_unsnooze,
     handle_load_external_content,
     handle_touch_start,
     handle_touch_move,
@@ -197,6 +201,10 @@ function MobileMailDetail() {
     email_id: detail.email?.id,
     mail_item: detail.mail_item,
   });
+  const labels_ref = useRef(labels);
+
+  labels_ref.current = labels;
+
   const label_chips = useMemo(
     () =>
       tags_from_tokens(
@@ -212,6 +220,11 @@ function MobileMailDetail() {
     category_options.length > 1 &&
     detail.mail_item &&
     can_move_to_category(detail.mail_item)
+      ? detail.mail_item
+      : null;
+  const snoozed_item =
+    detail.mail_item?.snoozed_until &&
+    Date.parse(detail.mail_item.snoozed_until) > Date.now()
       ? detail.mail_item
       : null;
   const open_mail_reportable = is_spam_reportable({
@@ -346,7 +359,7 @@ function MobileMailDetail() {
               onClick={handle_toggle_star}
             >
               {starred ? (
-                <StarSolidIcon className="h-5 w-5 text-amber-400" />
+                <StarSolidIcon className="h-5 w-5 text-amber-600 dark:text-amber-400" />
               ) : (
                 <StarIcon className="h-5 w-5" />
               )}
@@ -365,6 +378,7 @@ function MobileMailDetail() {
       >
         <div className="px-4 pt-2 pb-1" dir="auto">
           <button
+            aria-expanded={subject_expanded}
             className={`text-[18px] font-semibold leading-snug text-[var(--text-primary)] text-start w-full ${subject_expanded ? "" : "truncate"}`}
             type="button"
             onClick={() => set_subject_expanded((prev) => !prev)}
@@ -612,6 +626,9 @@ function MobileMailDetail() {
           set_menu_message(null);
           set_show_snooze_sheet(true);
         }}
+        on_unsnooze={
+          snoozed_item ? () => void handle_unsnooze(snoozed_item.id) : undefined
+        }
         on_spam={
           open_mail_reportable &&
           (!live_menu_message || is_spam_reportable(live_menu_message))
@@ -669,7 +686,15 @@ function MobileMailDetail() {
         on_close={() => set_show_label_sheet(false)}
         on_create={() => {
           set_show_label_sheet(false);
-          open_create_tag_modal();
+          const email_id = labels?.email_id;
+
+          open_create_tag_modal((tag) => {
+            const latest = labels_ref.current;
+
+            if (latest && latest.email_id === email_id) {
+              void latest.toggle(tag.tag_token, true);
+            }
+          });
         }}
         on_toggle={(tag_token, is_adding) =>
           void labels?.toggle(tag_token, is_adding)

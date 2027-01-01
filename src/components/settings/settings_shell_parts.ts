@@ -48,7 +48,7 @@ export const SETTINGS_NAV_INDICATOR_CLASS =
 export const SETTINGS_NAV_ICON_CLASS = "w-[17px] h-[17px] flex-shrink-0";
 
 export const SETTINGS_NAV_GROUP_LABEL_CLASS =
-  "text-[11px] font-semibold uppercase tracking-[0.06em] px-2.5 mb-1.5 text-txt-muted";
+  "px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-txt-muted";
 
 export const SETTINGS_MOBILE_NAV_CLASS = "md:hidden flex-1 overflow-y-auto";
 

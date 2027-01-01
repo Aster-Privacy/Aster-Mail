@@ -22,6 +22,7 @@ import type { ApiResponse } from "@/services/api/client/helpers";
 
 import { useState, useCallback, useEffect } from "react";
 
+import { readable_error } from "@/lib/readable_error";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import {
   set_folder_password,
@@ -517,9 +518,7 @@ export function use_protected_folder(
         return true;
       } catch (err) {
         set_error(
-          err instanceof Error
-            ? err.message
-            : t("common.failed_to_set_folder_password"),
+          readable_error(err, t("common.failed_to_set_folder_password")),
         );
 
         return false;
@@ -608,9 +607,7 @@ export function use_protected_folder(
         return true;
       } catch (err) {
         set_error(
-          err instanceof Error
-            ? err.message
-            : t("common.failed_to_change_folder_password"),
+          readable_error(err, t("common.failed_to_change_folder_password")),
         );
 
         return false;
@@ -671,9 +668,7 @@ export function use_protected_folder(
         return true;
       } catch (err) {
         set_error(
-          err instanceof Error
-            ? err.message
-            : t("common.failed_to_remove_folder_password"),
+          readable_error(err, t("common.failed_to_remove_folder_password")),
         );
 
         return false;

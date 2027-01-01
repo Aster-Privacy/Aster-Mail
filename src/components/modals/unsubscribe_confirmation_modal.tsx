@@ -181,21 +181,14 @@ export function UnsubscribeConfirmationModal() {
       }}
     >
       <AlertDialogContent
-        className="gap-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-[420px]"
+        className="gap-0 p-0"
         on_overlay_click={handle_cancel}
       >
         <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-6 pb-5">
-            <AlertDialogHeader className="space-y-2 text-start">
-              <AlertDialogTitle className="text-[16px] font-semibold [overflow-wrap:anywhere]">
-                {get_title()}
-              </AlertDialogTitle>
-              <AlertDialogDescription
-                className="text-[14px] leading-5"
-                style={{ color: "var(--text-tertiary)" }}
-              >
-                {get_body()}
-              </AlertDialogDescription>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{get_title()}</AlertDialogTitle>
+              <AlertDialogDescription>{get_body()}</AlertDialogDescription>
             </AlertDialogHeader>
 
             {!is_bulk && display_host && (
@@ -212,17 +205,17 @@ export function UnsubscribeConfirmationModal() {
             )}
           </div>
 
-          <AlertDialogFooter className="flex-row flex-wrap gap-3 px-6 pb-6 pt-2 sm:justify-end max-sm:pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
+          <AlertDialogFooter className="px-6 pb-6 pt-2 max-sm:pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
             <Button
-              className="mt-0 whitespace-nowrap max-sm:flex-1"
+              className="whitespace-nowrap"
               variant="outline"
               onClick={handle_cancel}
             >
               {t("common.cancel")}
             </Button>
             <Button
-              className="whitespace-nowrap max-sm:flex-1"
-              variant="depth_destructive"
+              className="whitespace-nowrap"
+              variant="destructive"
               onClick={handle_confirm}
             >
               {t("mail.unsubscribe")}

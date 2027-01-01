@@ -384,6 +384,8 @@ export const MobileEmailRow = memo(function MobileEmailRow(
       const is_mark_unread = definition.id === "toggle_read" && email.is_read;
       const is_unstar = definition.id === "star" && email.is_starred;
       const is_not_spam = definition.id === "spam" && current_view === "spam";
+      const is_unsnooze =
+        definition.id === "snooze" && current_view === "snoozed";
       const is_delete_forever =
         definition.id === "delete" &&
         current_view !== "drafts" &&
@@ -402,9 +404,11 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             ? "mail.unstar"
             : is_not_spam
               ? "mail.not_spam"
-              : is_delete_forever
-                ? "mail.delete_permanently"
-                : definition.label_key;
+              : is_unsnooze
+                ? "mail.unsnooze"
+                : is_delete_forever
+                  ? "mail.delete_permanently"
+                  : definition.label_key;
 
       return {
         icon: (
@@ -714,13 +718,13 @@ export const MobileEmailRow = memo(function MobileEmailRow(
               )}
 
             {email.phishing_level === "suspicious" && (
-              <span className="bg-[#d97706] text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium">
+              <span className="bg-[#b45309] text-white text-[11px] px-1.5 py-0.5 rounded-full font-medium">
                 {t("common.suspicious")}
               </span>
             )}
 
             {email.phishing_level === "dangerous" && (
-              <span className="bg-[#dc2626] text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium">
+              <span className="bg-[#dc2626] text-white text-[11px] px-1.5 py-0.5 rounded-full font-medium">
                 {t("common.dangerous")}
               </span>
             )}
@@ -773,7 +777,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             onTouchStart={handle_star_touch}
           >
             {email.is_starred ? (
-              <StarSolidIcon className="h-4.5 w-4.5 text-amber-400" />
+              <StarSolidIcon className="h-4.5 w-4.5 text-amber-600 dark:text-amber-400" />
             ) : (
               <StarOutlineIcon className="h-4.5 w-4.5 text-[var(--text-muted)]" />
             )}

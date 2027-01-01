@@ -340,7 +340,7 @@ export function ResultsAside({
                   </span>
                   <ChevronRightIcon
                     aria-hidden="true"
-                    className="h-4 w-4 flex-shrink-0"
+                    className="h-4 w-4 flex-shrink-0 rtl:-scale-x-100"
                     style={{ color: "var(--icon-muted)" }}
                   />
                 </button>

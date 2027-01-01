@@ -118,7 +118,7 @@ export function AliasDetailsPanel({
         label={t("settings.alias_sent_mail_label")}
       >
         <Link
-          className="text-sm font-medium text-[var(--accent-color)] hover:underline"
+          className="text-sm font-medium text-[var(--accent-text)] hover:underline"
           to={`/alias/${encodeURIComponent(alias_address)}?direction=sent`}
         >
           {t("mail.alias_view_sent")}

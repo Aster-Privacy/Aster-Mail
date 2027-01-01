@@ -292,7 +292,7 @@ export function ExternalAccountsSection() {
         }}
       >
         <AlertDialogContent
-          className="gap-0 p-0 overflow-hidden max-w-[380px]"
+          className="gap-0 p-0"
           on_overlay_click={() => {
             if (state.is_purging) return;
             state.set_purge_target(null);
@@ -300,11 +300,11 @@ export function ExternalAccountsSection() {
           }}
         >
           <div className="px-6 pt-6 pb-5">
-            <AlertDialogHeader className="space-y-2">
-              <AlertDialogTitle className="text-base font-semibold">
+            <AlertDialogHeader>
+              <AlertDialogTitle>
                 {state.t("settings.disconnect_title")}
               </AlertDialogTitle>
-              <AlertDialogDescription className="text-sm leading-normal">
+              <AlertDialogDescription>
                 {state.t("settings.disconnect_confirm")}
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -325,18 +325,13 @@ export function ExternalAccountsSection() {
               </label>
             </div>
           </div>
-          <AlertDialogFooter className="flex-row gap-3 px-6 pb-6 pt-2 sm:justify-end">
+          <AlertDialogFooter className="px-6 pb-6 pt-2">
             <AlertDialogCancel asChild>
-              <Button
-                className="mt-0 max-sm:flex-1"
-                disabled={state.is_purging}
-                variant="outline"
-              >
+              <Button disabled={state.is_purging} variant="outline">
                 {state.t("common.cancel")}
               </Button>
             </AlertDialogCancel>
             <Button
-              className="max-sm:flex-1"
               disabled={state.is_purging}
               is_loading={state.is_purging}
               variant="destructive"
@@ -400,33 +395,29 @@ export function ExternalAccountsSection() {
         open={state.show_quota_dialog}
         onOpenChange={state.set_show_quota_dialog}
       >
-        <AlertDialogContent className="max-w-md">
-          <AlertDialogHeader className="space-y-2">
-            <AlertDialogTitle className="text-[16px] font-semibold">
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
               {state.t("settings.storage_limit_reached")}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-[14px] leading-normal">
+            <AlertDialogDescription>
               {state.quota_sync_message ||
                 state.t("settings.storage_limit_description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex-row gap-3 px-6 pb-6 pt-2 sm:justify-end">
+          <AlertDialogFooter>
             <Button
-              className="max-sm:flex-1"
               variant="outline"
               onClick={() => state.set_show_quota_dialog(false)}
             >
               {state.t("common.close")}
             </Button>
             <Button
-              className="max-sm:flex-1"
               variant="depth"
               onClick={() => {
                 state.set_show_quota_dialog(false);
                 window.dispatchEvent(
-                  new CustomEvent("astermail:navigate-settings-section", {
-                    detail: "billing",
-                  }),
+                  new CustomEvent("navigate-settings", { detail: "billing" }),
                 );
               }}
             >

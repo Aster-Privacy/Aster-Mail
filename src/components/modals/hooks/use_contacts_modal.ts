@@ -22,6 +22,7 @@ import type { DecryptedContact, ContactFormData } from "@/types/contacts";
 
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 
+import { readable_error } from "@/lib/readable_error";
 import { show_toast } from "@/components/toast/simple_toast";
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { type ContactExportFormat } from "@/utils/contact_export";
@@ -48,6 +49,7 @@ import {
 } from "@/components/common/hooks/contacts_state_helpers";
 
 const BATCH_SIZE = 10;
+const MASS_EMAIL_LIMIT = 10;
 
 export function use_contacts_modal({
   is_open,
@@ -75,6 +77,7 @@ export function use_contacts_modal({
   const [copied_field] = useState<string | null>(null);
   const [selected_ids, set_selected_ids] = useState<Set<string>>(new Set());
   const [is_bulk_deleting, set_is_bulk_deleting] = useState(false);
+  const child_dialog_open_ref = useRef(false);
   const [sort_by, set_sort_by] = useState<
     "name_asc" | "name_desc" | "company" | "recent"
   >("name_asc");
@@ -219,8 +222,13 @@ export function use_contacts_modal({
 
   useEffect(() => {
     if (!is_open) return;
+    const track_child_dialog = (e: KeyboardEvent) => {
+      if (e["key"] !== "Escape") return;
+      child_dialog_open_ref.current =
+        is_form_open || !!contact_to_delete || is_bulk_deleting;
+    };
     const handle_keydown = (e: KeyboardEvent) => {
-      if (e["key"] === "Escape" && !is_form_open && !contact_to_delete) {
+      if (e["key"] === "Escape" && !child_dialog_open_ref.current) {
         if (selected_contact) {
           set_selected_contact(null);
         } else {
@@ -238,10 +246,21 @@ export function use_contacts_modal({
       }
     };
 
+    window.addEventListener("keydown", track_child_dialog, true);
     window.addEventListener("keydown", handle_keydown);
 
-    return () => window.removeEventListener("keydown", handle_keydown);
-  }, [is_open, is_form_open, contact_to_delete, selected_contact, on_close]);
+    return () => {
+      window.removeEventListener("keydown", track_child_dialog, true);
+      window.removeEventListener("keydown", handle_keydown);
+    };
+  }, [
+    is_open,
+    is_form_open,
+    contact_to_delete,
+    is_bulk_deleting,
+    selected_contact,
+    on_close,
+  ]);
 
   const handle_add_click = useCallback(() => {
     set_editing_contact(null);
@@ -282,11 +301,7 @@ export function use_contacts_modal({
       }
       emit_contacts_changed();
     } catch (err) {
-      set_error(
-        err instanceof Error
-          ? err.message
-          : t("common.failed_to_delete_contact"),
-      );
+      set_error(readable_error(err, t("common.failed_to_delete_contact")));
     } finally {
       set_contact_to_delete(null);
     }
@@ -372,11 +387,7 @@ export function use_contacts_modal({
         set_is_form_open(false);
         set_editing_contact(null);
       } catch (err) {
-        set_error(
-          err instanceof Error
-            ? err.message
-            : t("common.failed_to_save_contact"),
-        );
+        set_error(readable_error(err, t("common.failed_to_save_contact")));
       } finally {
         set_is_submitting(false);
       }
@@ -524,11 +535,7 @@ export function use_contacts_modal({
         set_error(t("common.failed_to_delete_contacts"));
       }
     } catch (err) {
-      set_error(
-        err instanceof Error
-          ? err.message
-          : t("common.failed_to_delete_contacts"),
-      );
+      set_error(readable_error(err, t("common.failed_to_delete_contacts")));
     } finally {
       set_is_bulk_deleting(false);
     }
@@ -536,16 +543,22 @@ export function use_contacts_modal({
 
   const handle_compose_to_selected = useCallback(() => {
     const selected_contacts = contacts.filter((c) => selected_ids.has(c.id));
-    const emails = selected_contacts
+    const all_emails = selected_contacts
       .flatMap((c) => c.emails)
-      .filter((e) => e)
-      .slice(0, 10);
+      .filter((e) => e);
+    const emails = all_emails.slice(0, MASS_EMAIL_LIMIT);
 
     if (emails.length > 0) {
+      if (all_emails.length > emails.length) {
+        show_toast(
+          t("common.mass_email_limited", { count: MASS_EMAIL_LIMIT }),
+          "info",
+        );
+      }
       on_compose_to?.(emails.join(", "));
       on_close();
     }
-  }, [contacts, selected_ids, on_compose_to, on_close]);
+  }, [contacts, selected_ids, on_compose_to, on_close, t]);
 
   const handle_toggle_favorite_selected = useCallback(async () => {
     if (selected_ids.size === 0) return;
@@ -596,11 +609,7 @@ export function use_contacts_modal({
         set_error(t("common.failed_to_update_favorites"));
       }
     } catch (err) {
-      set_error(
-        err instanceof Error
-          ? err.message
-          : t("common.failed_to_update_favorites"),
-      );
+      set_error(readable_error(err, t("common.failed_to_update_favorites")));
     }
   }, [contacts, selected_ids, t]);
 

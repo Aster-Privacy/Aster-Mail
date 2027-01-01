@@ -322,7 +322,7 @@ export function EncryptionSettingsForm({
         icon={<ServerStackIcon />}
         title={
           <span className="inline-flex items-center gap-1.5">
-            {t("settings.keyserver_urls_title")}
+            {t("settings.keyserver")}
             <InfoPopover
               description={t("settings.info_keyservers_description")}
               title={t("settings.info_keyservers_title")}
@@ -450,7 +450,7 @@ export function EncryptionSettingsForm({
           />
           <Button
             disabled={is_saving_keyservers || !keyserver_input.trim()}
-            size="sm"
+            size="md"
             variant="depth"
             onClick={handle_add_keyserver}
           >

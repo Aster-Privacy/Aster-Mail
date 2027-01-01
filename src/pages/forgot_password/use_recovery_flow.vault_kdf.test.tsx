@@ -45,6 +45,7 @@ interface CompleteResult {
 const initiate_recovery_mock = vi.fn();
 const complete_recovery_mock = vi.fn<(...args: unknown[]) => Promise<CompleteResult>>();
 const prepare_calls: unknown[][] = [];
+const previous_state = { needed: false };
 
 function source_vault(): EncryptedVault {
   return {
@@ -140,11 +141,14 @@ vi.mock("@/services/crypto/recovery_vault_reseal", async () => {
 
   return {
     ...actual,
-    recovery_needs_previous_password: async () => false,
-    reseal_recovery_vault: async () => ({
-      vault: source_vault(),
-      identity_locked: false,
-    }),
+    recovery_needs_previous_password: async () => previous_state.needed,
+    reseal_recovery_vault: async () => {
+      if (previous_state.needed) {
+        throw new actual.RecoveryPreviousPasswordIncorrect();
+      }
+
+      return { vault: source_vault(), identity_locked: false };
+    },
   };
 });
 
@@ -285,6 +289,7 @@ describe("account recovery keeps the stored vault work factor", () => {
     complete_recovery_mock.mockReset();
     complete_recovery_mock.mockResolvedValue({ data: { success: true } });
     prepare_calls.length = 0;
+    previous_state.needed = false;
   });
 
   afterEach(() => {
@@ -350,5 +355,42 @@ describe("account recovery keeps the stored vault work factor", () => {
       complete_recovery_mock.mock.calls[0][3],
     );
     expect(get_current_vault_iterations()).toBe(VAULT_KDF_ITERATIONS_LEGACY);
+  }, 30000);
+
+  it("points at the box each password message is about", async () => {
+    previous_state.needed = true;
+
+    await recover_with();
+
+    expect(flow().step).toBe("password");
+    expect(flow().needs_previous_password).toBe(true);
+    expect(flow().error_field).toBeNull();
+
+    await act(async () => {
+      await flow().handle_password_submit();
+    });
+
+    expect(flow().error).toBe("auth.recovery_previous_password_required");
+    expect(flow().error_field).toBe("previous");
+
+    await act(async () => {
+      flow().set_previous_password("Wrong-Passw0rd");
+    });
+    await act(async () => {
+      await flow().handle_password_submit();
+    });
+
+    expect(flow().error).toBe("auth.recovery_previous_password_incorrect");
+    expect(flow().error_field).toBe("previous");
+
+    await act(async () => {
+      flow().set_confirm_password("Different-Passw0rd");
+    });
+    await act(async () => {
+      await flow().handle_password_submit();
+    });
+
+    expect(flow().error).toBe("auth.passwords_do_not_match_register");
+    expect(flow().error_field).toBe("confirm");
   }, 30000);
 });

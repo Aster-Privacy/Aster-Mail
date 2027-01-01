@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   SimpleToast as SimpleToastView,
   show_toast as show_ui_toast,
@@ -41,6 +41,7 @@ import {
   use_toast_position,
   type ToastPosition,
 } from "@/components/toast/toast_position";
+import { use_clear_placement } from "@/components/toast/toast_clearance";
 import {
   stack_clear_of_action_toast,
   use_action_toast_box,
@@ -191,7 +192,28 @@ export function SimpleToast({ position }: SimpleToastProps) {
     };
   }, [t]);
 
-  const { layout: base_layout, y_offset } = use_toast_position(position);
+  const host_ref = useRef<HTMLDivElement | null>(null);
+  const [has_toasts, set_has_toasts] = useState(false);
+
+  useEffect(() => {
+    const host = host_ref.current;
+
+    if (!host || typeof MutationObserver === "undefined") return;
+
+    const update = () =>
+      set_has_toasts((host.firstElementChild?.childElementCount ?? 0) > 0);
+    const observer = new MutationObserver(update);
+
+    update();
+    observer.observe(host, { childList: true, subtree: true });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const { layout: base_layout, y_offset } = use_clear_placement(
+    use_toast_position(position),
+    has_toasts,
+  );
   const action_toast_box = use_action_toast_box();
   const loading_toast_box = use_loading_toast_box();
   const layout = stack_clear_of_action_toast(
@@ -200,7 +222,11 @@ export function SimpleToast({ position }: SimpleToastProps) {
   );
 
   return (
-    <div className="aster_simple_toast_host" data-popup-outside-ignore="">
+    <div
+      ref={host_ref}
+      className="aster_simple_toast_host"
+      data-popup-outside-ignore=""
+    >
       <SimpleToastView
         dismiss_label={t("common.dismiss")}
         layout={layout}

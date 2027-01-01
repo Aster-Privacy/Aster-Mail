@@ -29,7 +29,7 @@ import {
   ArrowPathIcon,
   CheckIcon,
 } from "@/components/icons/theme_icons";
-import { FieldLabel, Input, PillButton, SettingNote } from "@aster/ui";
+import { Button, FieldLabel, Input, SettingNote } from "@aster/ui";
 
 import {
   DnsChecklist,
@@ -174,6 +174,7 @@ interface DomainSetupWizardProps {
   on_close: () => void;
   on_domain_added: (response: AddDomainResponse) => void;
   on_domains_changed: () => void;
+  on_create_address?: () => void;
 }
 
 export function DomainSetupWizard({
@@ -187,10 +188,12 @@ export function DomainSetupWizard({
   on_close,
   on_domain_added,
   on_domains_changed,
+  on_create_address,
 }: DomainSetupWizardProps) {
   const { t } = use_i18n();
   const wizard_steps = useMemo(() => get_wizard_steps(t), [t]);
   const [domain_input, set_domain_input] = useState("");
+  const [show_input_error, set_show_input_error] = useState(false);
   const [saving, set_saving] = useState(false);
   const [error, set_error] = useState<string | null>(null);
   const [current_step, set_current_step] = useState(0);
@@ -228,6 +231,7 @@ export function DomainSetupWizard({
   useEffect(() => {
     if (is_open && mode === "input") {
       set_domain_input("");
+      set_show_input_error(false);
       set_error(null);
       set_detected_provider(null);
       set_captcha_token(null);
@@ -509,6 +513,7 @@ export function DomainSetupWizard({
     input_validation && !input_validation.valid
       ? t(input_validation.error_key ?? "settings.invalid_domain")
       : null;
+  const visible_error = show_input_error ? input_error : null;
 
   if (mode === "input") {
     return (
@@ -549,7 +554,7 @@ export function DomainSetupWizard({
                 </FieldLabel>
                 <Input
                   autoFocus
-                  aria-invalid={!!input_error}
+                  aria-invalid={!!visible_error}
                   autoCapitalize="none"
                   autoComplete="off"
                   id="domain-name"
@@ -557,41 +562,50 @@ export function DomainSetupWizard({
                   placeholder={t("settings.enter_domain_placeholder")}
                   size="lg"
                   spellCheck={false}
-                  status={input_error ? "error" : "default"}
+                  status={visible_error ? "error" : "default"}
                   value={domain_input}
-                  onChange={(e) =>
-                    set_domain_input(
-                      apply_input_transform(e.target, (v) => v.trimStart()),
-                    )
-                  }
-                  onKeyDown={(e) =>
-                    e["key"] === "Enter" && !is_composing(e) && handle_add()
-                  }
+                  onBlur={() => {
+                    if (domain_input) set_show_input_error(true);
+                  }}
+                  onChange={(e) => {
+                    const next = apply_input_transform(e.target, (v) =>
+                      v.trimStart(),
+                    );
+
+                    set_domain_input(next);
+                    if (!next) set_show_input_error(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e["key"] !== "Enter" || is_composing(e)) return;
+                    set_show_input_error(true);
+                    if (!input_error) void handle_add();
+                  }}
                 />
-                {!input_error &&
-                  normalized_input &&
-                  normalized_input !== domain_input.trim().toLowerCase() && (
-                    <p className="mt-1.5 text-[12px] text-txt-muted">
-                      {t("settings.domain_connect_using_domain", {
-                        domain: normalized_input,
-                      })}
+                <div className="mt-1.5 min-h-[18px] text-[12px]">
+                  {!visible_error &&
+                    normalized_input &&
+                    normalized_input !== domain_input.trim().toLowerCase() && (
+                      <p className="text-txt-muted">
+                        {t("settings.domain_connect_using_domain", {
+                          domain: normalized_input,
+                        })}
+                      </p>
+                    )}
+                  {visible_error && (
+                    <p
+                      role="alert"
+                      style={{ color: "var(--color-danger, #ef4444)" }}
+                    >
+                      {visible_error}
                     </p>
                   )}
-                {input_error && (
-                  <p
-                    className="mt-1.5 text-[12px]"
-                    role="alert"
-                    style={{ color: "var(--color-danger, #ef4444)" }}
-                  >
-                    {input_error}
-                  </p>
-                )}
+                </div>
               </div>
 
               <p className="text-[13px] text-txt-muted">
                 {t("settings.domain_connect_no_domain")}{" "}
                 <button
-                  className="font-medium text-[var(--accent-color)] hover:underline"
+                  className="font-medium text-[var(--accent-text)] hover:underline"
                   type="button"
                   onClick={() => {
                     on_close();
@@ -620,12 +634,12 @@ export function DomainSetupWizard({
         </ModalBody>
 
         <ModalFooter>
-          <PillButton variant="ghost" onClick={on_close}>
+          <Button variant="outline" onClick={on_close}>
             {t("common.cancel")}
-          </PillButton>
+          </Button>
           {at_limit ? (
-            <PillButton
-              variant="filled"
+            <Button
+              variant="depth"
               onClick={() => {
                 on_close();
                 window.dispatchEvent(
@@ -634,27 +648,25 @@ export function DomainSetupWizard({
               }}
             >
               {t("common.upgrade_plan")}
-            </PillButton>
+            </Button>
           ) : (
-            <PillButton
+            <Button
               disabled={
                 saving ||
                 !domain_input ||
                 !!input_error ||
                 (turnstile_required && !captcha_token)
               }
-              trailing={
-                saving ? (
-                  <ButtonSpinner size="xs" />
-                ) : (
-                  <ArrowRightIcon className="h-4 w-4 rtl:-scale-x-100" />
-                )
-              }
-              variant="filled"
+              variant="depth"
               onClick={handle_add}
             >
               {saving ? t("common.adding") : t("common.continue")}
-            </PillButton>
+              {saving ? (
+                <ButtonSpinner size="xs" />
+              ) : (
+                <ArrowRightIcon className="h-4 w-4 rtl:-scale-x-100" />
+              )}
+            </Button>
           )}
         </ModalFooter>
       </Modal>
@@ -721,6 +733,7 @@ export function DomainSetupWizard({
                   advancing={pending_advance?.from === current_step}
                   domain_id={domain_id}
                   domain_name={domain_name}
+                  is_loading={dns_records.length === 0}
                   on_record_replaced={handle_record_replaced}
                   provider={detected_provider}
                   records={step_records}
@@ -757,55 +770,61 @@ export function DomainSetupWizard({
       </ModalBody>
 
       {all_verified ? (
-        <ModalFooter className="justify-between gap-3">
-          <p className="min-w-0 flex-1 text-[12px] text-txt-muted">
+        <ModalFooter>
+          <p className="me-auto min-w-0 text-[12px] text-txt-muted">
             {t("settings.domain_connect_saved_note")}
           </p>
-          <PillButton variant="filled" onClick={on_close}>
+          <Button
+            variant={on_create_address ? "outline" : "depth"}
+            onClick={on_close}
+          >
             {t("common.done")}
-          </PillButton>
+          </Button>
+          {on_create_address && (
+            <Button variant="depth" onClick={on_create_address}>
+              {t("settings.domain_purchase_create_first_address")}
+            </Button>
+          )}
         </ModalFooter>
       ) : (
-        <ModalFooter className="justify-between gap-3 max-[480px]:flex-row! max-[480px]:flex-wrap! max-[480px]:gap-2!">
-          <PillButton
+        <ModalFooter className="max-[480px]:flex-row! max-[480px]:flex-wrap!">
+          <Button
             aria-hidden={is_first_step}
-            className={`max-[480px]:order-3 max-[480px]:basis-full ${is_first_step ? "pointer-events-none invisible" : ""}`}
+            className={`me-auto max-[480px]:me-0 max-[480px]:order-3 max-[480px]:basis-full ${is_first_step ? "pointer-events-none invisible" : ""}`}
             tabIndex={is_first_step ? -1 : undefined}
-            leading={<ArrowLeftIcon className="h-4 w-4 rtl:-scale-x-100" />}
-            variant="ghost"
+            variant="outline"
             onClick={() => set_current_step((s) => s - 1)}
           >
+            <ArrowLeftIcon className="h-4 w-4 rtl:-scale-x-100" />
             {t("common.back")}
-          </PillButton>
-          <PillButton
-            className="ms-auto max-[480px]:order-1 max-[480px]:ms-0 max-[480px]:flex-1"
-            leading={
-              <ArrowPathIcon
-                className={`h-4 w-4 ${is_verifying ? "animate-spin" : ""}`}
-              />
-            }
+          </Button>
+          <Button
+            className="max-[480px]:order-1 max-[480px]:flex-1"
             variant="outline"
             onClick={run_verification}
           >
+            <ArrowPathIcon
+              className={`h-4 w-4 ${is_verifying ? "animate-spin" : ""}`}
+            />
             {t("settings.domain_connect_check_now")}
-          </PillButton>
+          </Button>
           {is_last_step ? (
-            <PillButton
+            <Button
               className="max-[480px]:order-2 max-[480px]:flex-1"
-              variant="filled"
+              variant="depth"
               onClick={on_close}
             >
               {t("settings.domain_connect_finish_later")}
-            </PillButton>
+            </Button>
           ) : (
-            <PillButton
+            <Button
               className="max-[480px]:order-2 max-[480px]:flex-1"
-              trailing={<ArrowRightIcon className="h-4 w-4 rtl:-scale-x-100" />}
-              variant="filled"
+              variant="depth"
               onClick={handle_next}
             >
               {t("common.next")}
-            </PillButton>
+              <ArrowRightIcon className="h-4 w-4 rtl:-scale-x-100" />
+            </Button>
           )}
         </ModalFooter>
       )}

@@ -135,10 +135,11 @@ export function ContactBulkCreateModal({
       </ModalBody>
 
       <ModalFooter>
-        <Button variant="ghost" onClick={on_close}>
+        <Button variant="outline" onClick={on_close}>
           {t("common.cancel")}
         </Button>
         <Button
+          variant="depth"
           disabled={entries.length === 0 || is_saving}
           onClick={() => void submit()}
         >

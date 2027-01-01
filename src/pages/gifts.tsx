@@ -90,7 +90,7 @@ function GiftRow({ gift }: { gift: GiftSummary }) {
 
   return (
     <IslandRow
-      description={`${t(status_key)} · ${format_date(
+      description={`${t(status_key)}, ${format_date(
         gift.redeemed_at ?? gift.created_at,
       )}`}
       label={t("settings.gift_row_title", {
@@ -312,7 +312,10 @@ export default function GiftsPage() {
           className="inline-flex items-center gap-1.5 text-[13px] text-txt-secondary hover:text-txt-primary"
           to="/"
         >
-          <ArrowLeftIcon aria-hidden="true" className="h-4 w-4" />
+          <ArrowLeftIcon
+            aria-hidden="true"
+            className="h-4 w-4 rtl:-scale-x-100"
+          />
           {t("settings.gift_back_to_mail")}
         </Link>
         <div className="mt-6">

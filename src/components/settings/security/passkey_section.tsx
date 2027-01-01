@@ -170,8 +170,8 @@ function KeyRow({
           <>
             {t("passkeys.registered")} {format_date(key_info.registered_at)}
             {key_info.last_used
-              ? ` · ${t("passkeys.last_used")} ${format_date(key_info.last_used)}`
-              : ` · ${t("passkeys.never_used")}`}
+              ? `. ${t("passkeys.last_used")} ${format_date(key_info.last_used)}`
+              : `. ${t("passkeys.never_used")}`}
           </>
         )
       }
@@ -201,14 +201,14 @@ function KeyRow({
             />
             <Button
               disabled={saving}
-              size="sm"
+              size="md"
               variant="depth"
               onClick={save_name}
             >
               {t("common.save")}
               {saving && <ButtonSpinner size="xs" />}
             </Button>
-            <Button size="sm" variant="outline" onClick={cancel_edit}>
+            <Button size="md" variant="outline" onClick={cancel_edit}>
               {t("common.cancel")}
             </Button>
           </span>

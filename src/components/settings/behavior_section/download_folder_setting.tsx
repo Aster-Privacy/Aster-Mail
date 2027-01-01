@@ -142,7 +142,7 @@ export function DownloadFolderSetting() {
         <>
           {shown_path && <FolderPath path={shown_path} />}
           {unavailable && (
-            <span className="mt-1 block text-xs text-red-500">
+            <span className="mt-1 block text-xs text-red-600 dark:text-red-400">
               {t("settings.download_location_unavailable")}
             </span>
           )}

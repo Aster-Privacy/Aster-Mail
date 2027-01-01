@@ -388,7 +388,7 @@ export function ContactMergeModal({
       </ModalBody>
 
       <ModalFooter>
-        <Button disabled={is_merging} variant="ghost" onClick={handle_close}>
+        <Button disabled={is_merging} variant="outline" onClick={handle_close}>
           {t("common.cancel")}
         </Button>
         <Button

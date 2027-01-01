@@ -423,7 +423,6 @@ export function AutoForwardSection() {
           <SearchField
             placeholder={t("common.search_forwarding_rules")}
             value={search_query}
-            wrapper_class_name="max-w-xs"
             on_value_change={set_search_query}
           />
         </IslandSection>
@@ -432,17 +431,16 @@ export function AutoForwardSection() {
           close_on_overlay={false}
           is_open={show_builder}
           on_close={close_builder}
-          show_close_button={false}
           size="lg"
         >
-          <ModalHeader className="pe-6 pb-3">
-            <ModalTitle className="text-[15px]">
+          <ModalHeader>
+            <ModalTitle>
               {editing_rule
                 ? t("settings.edit_forwarding_rule")
                 : t("settings.create_forwarding_rule")}
             </ModalTitle>
           </ModalHeader>
-          <ModalBody className="px-6 pb-6">
+          <ModalBody className="pb-6">
             <ForwardingRuleBuilder
               key={editing_rule?.id ?? "new"}
               initial_forward_to={editing_rule?.forward_to}
@@ -605,7 +603,7 @@ export function AutoForwardSection() {
                           <p className="text-[11px] mt-0.5 text-txt-muted">
                             {format_count(rule.forwarded_count)}
                             {rule.last_forwarded_at &&
-                              ` · ${t("mail.last_forwarded", { date: format_date(rule.last_forwarded_at) })}`}
+                              `. ${t("mail.last_forwarded", { date: format_date(rule.last_forwarded_at) })}`}
                           </p>
                         )}
                       </div>

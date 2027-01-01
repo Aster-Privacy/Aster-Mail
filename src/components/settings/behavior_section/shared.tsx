@@ -21,14 +21,8 @@
 import type {} from "@/services/api/preferences";
 import type {} from "@/services/api/family_org";
 
-import {
-  IslandRow,
-  SettingControlRow,
-  SettingNote,
-  SettingToggleRow,
-} from "@aster/ui";
+import { SettingControlRow, SettingNote, SettingToggleRow } from "@aster/ui";
 import { LockClosedIcon } from "@heroicons/react/24/solid";
-import { PlusIcon } from "@heroicons/react/16/solid";
 import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import {
@@ -52,6 +46,7 @@ export interface ToggleSettingProps {
   enabled: boolean;
   on_toggle: () => void;
   info?: { title: string; description: string };
+  icon?: React.ReactNode;
 }
 
 export function is_redundant_info(
@@ -65,6 +60,7 @@ export function is_redundant_info(
 }
 
 export function ToggleSetting({
+  icon,
   title,
   description,
   enabled,
@@ -75,6 +71,7 @@ export function ToggleSetting({
 
   return (
     <SettingToggleRow
+      icon={icon}
       checked={enabled}
       description={description}
       info={
@@ -97,9 +94,11 @@ export interface SelectSettingProps {
   info?: { title: string; description: string };
   disabled?: boolean;
   disabled_note?: string;
+  icon?: React.ReactNode;
 }
 
 export function SelectSetting({
+  icon,
   title,
   description,
   value,
@@ -117,6 +116,7 @@ export function SelectSetting({
 
   return (
     <SettingControlRow
+      icon={icon}
       control={
         <Select disabled={disabled} value={selected} onValueChange={on_change}>
           <SelectTrigger aria-label={title} className="w-full">
@@ -179,51 +179,55 @@ export function LanguagePicker({
     language_display_name(code as LanguageCode, ui_locale);
 
   return (
-    <IslandRow
+    <SettingControlRow
+      control={
+        <Select
+          disabled={available.length === 0}
+          value=""
+          onValueChange={(v) => v && on_add(v)}
+        >
+          <SelectTrigger
+            aria-label={`${title}: ${add_label}`}
+            className="w-full"
+          >
+            <SelectValue placeholder={add_label} />
+          </SelectTrigger>
+          <SelectContent>
+            {available.map((code) => (
+              <SelectItem key={code} value={code}>
+                {display(code)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      }
       description={description}
       label={title}
-      layout="block"
-      trailing={
-        <div className="flex flex-wrap items-center gap-2">
-          {selected.map((code) => (
-            <span
-              key={code}
-              className="inline-flex items-center gap-1.5 rounded-full bg-surf-primary ps-3 pe-1.5 py-1 text-sm font-medium text-txt-primary"
-            >
-              {display(code)}
-              <button
-                aria-label={display(code)}
-                className="rounded-full p-0.5 text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-island-hover)] transition-colors"
-                type="button"
-                onClick={() => on_remove(code)}
+      note={
+        selected.length > 0 ? (
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            {selected.map((code) => (
+              <span
+                key={code}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--aster-hover)] ps-3 pe-1.5 py-1 text-sm font-medium text-txt-primary"
               >
-                <XMarkIcon className="w-3.5 h-3.5" />
-              </button>
-            </span>
-          ))}
+                {display(code)}
+                <button
+                  aria-label={display(code)}
+                  className="rounded-full p-0.5 text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-island-hover)] transition-colors"
+                  type="button"
+                  onClick={() => on_remove(code)}
+                >
+                  <XMarkIcon className="w-3.5 h-3.5" />
+                </button>
+              </span>
+            ))}
 
-          {available.length > 0 && (
-            <Select value="" onValueChange={(v) => v && on_add(v)}>
-              <SelectTrigger className="h-auto w-auto gap-1.5 rounded-full border-0 bg-[var(--aster-hover)] px-3 py-1 text-txt-secondary hover:text-txt-primary">
-                <span className="inline-flex items-center gap-1.5">
-                  <PlusIcon className="w-3.5 h-3.5" />
-                  {add_label}
-                </span>
-              </SelectTrigger>
-              <SelectContent>
-                {available.map((code) => (
-                  <SelectItem key={code} value={code}>
-                    {display(code)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-
-          {is_auto && selected.length > 0 && (
-            <span className="text-xs text-txt-muted">{auto_label}</span>
-          )}
-        </div>
+            {is_auto && (
+              <span className="text-xs text-txt-muted">{auto_label}</span>
+            )}
+          </div>
+        ) : undefined
       }
     />
   );

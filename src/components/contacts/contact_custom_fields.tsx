@@ -31,6 +31,7 @@ import { PlusIcon, CheckIcon } from "@heroicons/react/16/solid";
 import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
+import { readable_error } from "@/lib/readable_error";
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
@@ -215,11 +216,7 @@ export function ContactCustomFields({
           values.filter((v) => v.field_definition_id !== definition_id),
         );
       } catch (err) {
-        set_error(
-          err instanceof Error
-            ? err.message
-            : t("common.failed_to_delete_field"),
-        );
+        set_error(readable_error(err, t("common.failed_to_delete_field")));
       } finally {
         set_deleting_definition_id(null);
       }
@@ -368,7 +365,7 @@ export function ContactCustomFields({
         variant="danger"
       />
       <div className="flex items-center justify-between">
-        <label className="text-sm font-medium text-foreground-600">
+        <label className="text-sm font-medium text-txt-secondary">
           {t("common.custom_fields")}
         </label>
       </div>
@@ -404,7 +401,8 @@ export function ContactCustomFields({
                   </span>
                   <div className="flex-1" />
                   <Button
-                    className="trash_btn p-1 h-auto opacity-0 group-hover:opacity-100 transition-opacity text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
+                    aria-label={t("common.delete")}
+                    className="trash_btn p-1 h-auto opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
                     disabled={disabled || is_deleting}
                     size="md"
                     variant="ghost"
@@ -415,7 +413,7 @@ export function ContactCustomFields({
                     {is_deleting ? (
                       <Spinner size="xs" />
                     ) : (
-                      <TrashIcon className="w-3 h-3" />
+                      <TrashIcon className="w-4 h-4" />
                     )}
                   </Button>
                 </div>
@@ -441,6 +439,7 @@ export function ContactCustomFields({
                       }}
                     />
                     <Button
+                      aria-label={t("common.save")}
                       className="p-1.5 h-auto text-aster-success hover:bg-aster-success/10"
                       disabled={is_saving}
                       size="md"
@@ -454,6 +453,7 @@ export function ContactCustomFields({
                       )}
                     </Button>
                     <Button
+                      aria-label={t("common.cancel")}
                       className="p-1.5 h-auto text-txt-secondary hover:bg-[var(--aster-floating-hover)]"
                       disabled={is_saving}
                       size="md"
@@ -480,7 +480,7 @@ export function ContactCustomFields({
                         {t("common.click_to_add_value")}
                       </span>
                     )}
-                    <PencilIcon className="w-4 h-4 text-txt-muted opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <PencilIcon className="w-4 h-4 text-txt-muted opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity" />
                   </button>
                 )}
               </motion.div>

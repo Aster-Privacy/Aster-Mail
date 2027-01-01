@@ -57,7 +57,14 @@ import { PROFILE_PICTURE_ACCEPT } from "@/hooks/use_profile_picture_upload";
 import { compress_contact_avatar_file } from "@/utils/contact_avatar_image";
 import { edited_pronouns } from "@/utils/contact_pronouns";
 import { show_toast } from "@/components/toast/simple_toast";
-import { use_dialog_shell } from "@/lib/use_dialog_shell";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { ConfirmModal } from "@/components/email/inbox/inbox_confirmation_dialog";
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
@@ -299,14 +306,6 @@ export function ContactForm({
 
   const tabs = is_edit_mode ? [...base_tabs, ...edit_tabs] : base_tabs;
 
-  const { dialog_ref } = use_dialog_shell<HTMLDivElement>(
-    is_open,
-    handle_close,
-    "contact_form",
-  );
-
-  if (!is_open) return null;
-
   const pick_photo = async (file: File | null) => {
     if (!file) return;
 
@@ -332,20 +331,15 @@ export function ContactForm({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-modal-overlay"
-      role="presentation"
-    >
-      <div
-        ref={dialog_ref}
-        aria-labelledby="contact_form_title"
-        aria-modal="true"
-        className="relative w-full max-w-lg rounded-[var(--aster-radius-floating)] overflow-hidden bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
-        role="dialog"
-        tabIndex={-1}
+    <>
+      <Modal
+        close_on_overlay={false}
+        is_open={is_open}
+        on_close={handle_close}
+        size="md"
       >
-        <div className="flex items-start gap-4 px-6 pt-6 pb-4">
-          <div className="relative">
+        <ModalHeader className="!flex-row !items-center !gap-4">
+          <div className="relative flex-shrink-0">
             <input
               ref={photo_input_ref}
               accept={PROFILE_PICTURE_ACCEPT}
@@ -362,7 +356,7 @@ export function ContactForm({
                   ? t("common.change_photo")
                   : t("common.contact_photo")
               }
-              className="contact_photo_button group relative block rounded-full"
+              className="profile_avatar_edit relative block rounded-full"
               type="button"
               onClick={() => photo_input_ref.current?.click()}
             >
@@ -372,8 +366,8 @@ export function ContactForm({
                 name={preview_name}
                 size_px={72}
               />
-              <span className="contact_photo_overlay absolute inset-0 flex items-center justify-center rounded-full opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                <CameraIcon className="h-5 w-5" />
+              <span className="profile_avatar_edit_overlay absolute inset-0 flex items-center justify-center rounded-full bg-black/55">
+                <CameraIcon className="h-6 w-6 text-white" />
               </span>
             </button>
             {form_data.avatar_url && (
@@ -395,7 +389,7 @@ export function ContactForm({
               className={cn(
                 "absolute -bottom-1 -right-1 p-0.5 rounded transition-colors",
                 form_data.is_favorite
-                  ? "text-amber-400"
+                  ? "text-amber-600 dark:text-amber-400"
                   : "text-txt-muted hover:text-amber-400",
               )}
               type="button"
@@ -412,29 +406,18 @@ export function ContactForm({
             </button>
           </div>
           <div className="flex-1 min-w-0">
-            <h2
-              className="text-lg font-semibold text-txt-primary"
-              id="contact_form_title"
-            >
+            <ModalTitle>
               {is_edit_mode
                 ? t("common.edit_contact")
                 : t("common.new_contact")}
-            </h2>
-            <p className="text-[13px] mt-0.5 truncate text-txt-muted">
+            </ModalTitle>
+            <ModalDescription className="aster_modal_description mt-1 truncate">
               {preview_name !== t("common.new_contact")
                 ? preview_name
                 : t("common.enter_contact_details")}
-            </p>
+            </ModalDescription>
           </div>
-          <button
-            aria-label={t("common.close")}
-            className="p-2 -me-2 -mt-2 rounded-xl transition-colors hover:bg-[var(--aster-hover)]"
-            type="button"
-            onClick={handle_close}
-          >
-            <XMarkIcon className="w-5 h-5 text-txt-muted" />
-          </button>
-        </div>
+        </ModalHeader>
 
         <div className="px-6 pb-4">
           <div className="aster_segmented" role="group">
@@ -452,7 +435,7 @@ export function ContactForm({
           </div>
         </div>
 
-        <div className="px-6 pb-4 min-h-[280px]">
+        <ModalBody className="min-h-[280px] pb-4">
           {active_tab === "basic" && (
             <ContactFormBasic
               errors={errors}
@@ -502,30 +485,24 @@ export function ContactForm({
               />
             </div>
           )}
-        </div>
+        </ModalBody>
 
-        <div className="px-6 py-5 flex items-center justify-center gap-3">
+        <ModalFooter>
           <Button
-            className="flex-1 h-12 text-[15px]"
             disabled={is_loading}
             variant="outline"
             onClick={handle_close}
           >
             {t("common.cancel")}
           </Button>
-          <Button
-            className="flex-1 h-12 text-[15px]"
-            disabled={is_loading}
-            variant="depth"
-            onClick={handle_submit}
-          >
+          <Button disabled={is_loading} variant="depth" onClick={handle_submit}>
             {is_edit_mode
               ? t("settings.save_changes")
               : t("common.add_contact")}
             {is_loading && <ButtonSpinner />}
           </Button>
-        </div>
-      </div>
+        </ModalFooter>
+      </Modal>
 
       <ConfirmModal
         hide_dont_ask
@@ -542,6 +519,6 @@ export function ContactForm({
         show={show_discard_confirm}
         title={t("common.unsaved_changes_title")}
       />
-    </div>
+    </>
   );
 }

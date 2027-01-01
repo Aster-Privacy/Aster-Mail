@@ -66,7 +66,7 @@ describe("site hosts", () => {
     [
       "app.astermail.org",
       "https://astermail.org/pricing",
-      "https://astermail.org/help",
+      "https://help.aster.me",
     ],
   ])("resolves shared page links on %s", async (hostname, pricing, help) => {
     vi.resetModules();
@@ -88,8 +88,8 @@ describe("site hosts", () => {
       expect(marketing_url("/terms", host), host).toBe(
         "https://astermail.org/terms",
       );
-      expect(status_page_url(host), host).toBe("https://status.astermail.org");
-      expect(help_center_url(host), host).toBe("https://astermail.org/help");
+      expect(status_page_url(), host).toBe("https://status.aster.me");
+      expect(help_center_url(), host).toBe("https://help.aster.me");
     }
   });
 
@@ -100,8 +100,8 @@ describe("site hosts", () => {
       expect(marketing_url("/download#mobile", host), host).toBe(
         "https://aster.me/download#mobile",
       );
-      expect(status_page_url(host), host).toBe("https://status.aster.me");
-      expect(help_center_url(host), host).toBe("https://help.aster.me");
+      expect(status_page_url(), host).toBe("https://status.aster.me");
+      expect(help_center_url(), host).toBe("https://help.aster.me");
     }
   });
 
@@ -144,4 +144,12 @@ describe("site hosts", () => {
     );
     expect(theme_cookies_on("evilaster.me")).toEqual([]);
   });
+});
+it("sends sign-up links to the new site once it is live", async () => {
+  vi.resetModules();
+  vi.doMock("@/lib/mail_domains", () => ({ is_new_domain_live: () => true }));
+  const { sign_up_page_url } = await import("@/lib/site_hosts");
+
+  expect(sign_up_page_url("/pricing")).toBe("https://aster.me/pricing");
+  vi.doUnmock("@/lib/mail_domains");
 });

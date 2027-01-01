@@ -27,13 +27,11 @@ import { use_category_drop } from "@/components/email/inbox/use_category_drop";
 import { use_inbox_bulk_actions } from "@/components/email/inbox/use_inbox_bulk_actions";
 import { use_inbox_selection } from "@/components/email/inbox/use_inbox_selection";
 import { use_inbox_toolbar_actions } from "@/components/email/inbox/use_inbox_toolbar_actions";
-import { use_inbox_categories } from "@/hooks/use_inbox_categories";
 import { use_i18n } from "@/lib/i18n/context";
 import { report_phishing_for_emails } from "@/components/email/viewer_shared/report_phishing";
 import { is_spam_reportable } from "@/lib/utils";
 
 export type InboxSelectionMenuParams = {
-  categories: ReturnType<typeof use_inbox_categories>;
   selection: ReturnType<typeof use_inbox_selection>;
   toolbar: ReturnType<typeof use_inbox_toolbar_actions>;
   bulk_actions: ReturnType<typeof use_inbox_bulk_actions>;
@@ -42,10 +40,10 @@ export type InboxSelectionMenuParams = {
   handle_category_drop: ReturnType<typeof use_category_drop>;
   set_show_toolbar_custom_snooze: (value: boolean) => void;
   current_view?: string;
+  category_move_offered: boolean;
 };
 
 export function use_inbox_selection_menu({
-  categories,
   selection,
   toolbar,
   bulk_actions,
@@ -54,6 +52,7 @@ export function use_inbox_selection_menu({
   handle_category_drop,
   set_show_toolbar_custom_snooze,
   current_view,
+  category_move_offered,
 }: InboxSelectionMenuParams): SelectionMenuScope | null {
   const {
     handle_delete_wrapped,
@@ -125,7 +124,7 @@ export function use_inbox_selection_menu({
           selection.get_tag_status_for_selection(tag_token) === "all",
         );
       },
-      on_category_change: categories.enabled
+      on_category_change: category_move_offered
         ? (category: EmailCategory) => {
             if (handle_category_change_wrapped(category)) return;
             void handle_category_drop(
@@ -140,7 +139,7 @@ export function use_inbox_selection_menu({
     selected_emails,
     effective_total_for_pages,
     toolbar,
-    categories.enabled,
+    category_move_offered,
     current_view,
     t,
     handle_category_drop,

@@ -21,13 +21,14 @@
 import { initial_second_factor } from "@/lib/initial_second_factor";
 import { FullPageLoader } from "@/components/common/full_page_loader";
 import { SectionSpinner } from "@/components/ui/section_spinner";
-import { useRef } from "react";
+import type { TranslationKey } from "@/lib/i18n/types";
+
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button, Checkbox } from "@aster/ui";
+import { Badge, Button, Checkbox } from "@aster/ui";
 
 import {
-  Alert,
   consume_safe_next_path,
   get_safe_next_path,
   page_transition,
@@ -76,6 +77,7 @@ import { is_new_domain_only_rejection } from "@/pages/sign_in/new_domain_rejecti
 import { password_recovery_flow } from "@/pages/sign_in/password_recovery_flow";
 import { is_webauthn_supported } from "@/services/api/webauthn";
 import { emit_auth_ready } from "@/hooks/mail_events";
+import { is_sign_out_reason_message } from "@/hooks/use_sign_out_reason";
 import { is_tauri, forget_device_account } from "@/native/desktop_device_auth";
 import { declared_native_platform } from "@/services/api/client/helpers";
 import {
@@ -94,13 +96,17 @@ import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
 import { api_client } from "@/services/api/client";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
+import { use_submit_when_ready } from "@/hooks/use_submit_when_ready";
 import { SignInAppsRow } from "@/components/layout/sign_in_apps_row";
 import {
   clear_pending_login_enrollment,
   derive_sign_in_proof,
 } from "@/services/crypto/login_proof";
 import { domain_copy_key } from "@/lib/domain_copy";
-import { primary_address_domains } from "@/lib/mail_domains";
+import {
+  primary_address_domains,
+  sign_in_menu_domains,
+} from "@/lib/mail_domains";
 
 const SIGN_IN_DOMAINS: readonly SignInDomain[] = primary_address_domains();
 
@@ -119,7 +125,6 @@ export default function SignInPage() {
     auth_loading,
     accounts,
     t,
-    is_dark,
     reauth_account_id,
     previous_account_id,
     has_existing_session,
@@ -170,6 +175,53 @@ export default function SignInPage() {
     hub_signing_in_id,
     handle_hub_account,
   } = use_sign_in_page();
+
+  const [refused_field, set_refused_field] = useState<
+    "username" | "password" | "both" | null
+  >(null);
+  const refocus_password_ref = useRef(false);
+  const is_field_refused = (field: "username" | "password") =>
+    !!error && (refused_field === field || refused_field === "both");
+
+  const clear_field_error = () => {
+    if (
+      !error ||
+      (pending_verification_hash && refused_field === null) ||
+      is_sign_out_reason_message(error, t)
+    ) {
+      return;
+    }
+    set_error("");
+    set_refused_field(null);
+  };
+
+  useEffect(() => {
+    if (is_loading || !refocus_password_ref.current) return;
+    refocus_password_ref.current = false;
+
+    const password_input =
+      document.querySelector<HTMLInputElement>("#sign_in_password");
+
+    password_input?.focus();
+    password_input?.select();
+  }, [is_loading]);
+
+  const refuse_field = (
+    field: "username" | "password",
+    message: TranslationKey,
+  ) => {
+    set_refused_field(field);
+    set_error(t(message));
+    document.getElementById(`sign_in_${field}`)?.focus();
+  };
+
+  const login_ref = useRef<() => void>(() => undefined);
+  const { is_waiting: is_login_waiting, submit: submit_login } =
+    use_submit_when_ready({
+      is_ready: !TURNSTILE_SITE_KEY || !!captcha_token,
+      on_submit: () => login_ref.current(),
+      on_timeout: () => set_error(t("auth.captcha_load_failed")),
+    });
 
   if (auth_loading || has_existing_session) {
     return <FullPageLoader />;
@@ -334,9 +386,6 @@ export default function SignInPage() {
   };
 
   const handle_login = async () => {
-    set_error("");
-    set_pending_verification_hash(null);
-
     const raw_local = username.includes("@")
       ? username.substring(0, username.indexOf("@"))
       : username;
@@ -353,8 +402,10 @@ export default function SignInPage() {
     );
 
     if (typed_domain && !is_typed_domain_known) {
-      await timing_safe_delay();
-      set_error(t(domain_copy_key("errors.sign_in_domain_unsupported")));
+      refuse_field(
+        "username",
+        domain_copy_key("errors.sign_in_domain_unsupported"),
+      );
 
       return;
     }
@@ -368,23 +419,21 @@ export default function SignInPage() {
             ...known_domains.filter((domain) => domain !== email_domain),
           ];
 
-    if (
-      !clean_username ||
-      clean_username.length < 3 ||
-      clean_username.length > 40
-    ) {
-      await timing_safe_delay();
-      set_error(t("errors.invalid_username"));
+    if (!clean_username || clean_username.length > 40) {
+      refuse_field("username", "errors.invalid_username");
 
       return;
     }
 
     if (!password || password.length < 1) {
-      await timing_safe_delay();
-      set_error(t("errors.enter_password"));
+      refuse_field("password", "errors.enter_password");
 
       return;
     }
+
+    set_refused_field(null);
+    set_error("");
+    set_pending_verification_hash(null);
 
     let candidates = domain_candidates;
 
@@ -597,6 +646,10 @@ export default function SignInPage() {
         } else {
           set_error(response.error);
         }
+        if (response.server_code === "INVALID_CREDENTIALS") {
+          set_refused_field("both");
+          refocus_password_ref.current = true;
+        }
         set_is_loading(false);
         set_captcha_token("");
         turnstile_ref.current?.reset();
@@ -745,6 +798,7 @@ export default function SignInPage() {
       } else if (is_crypto_module_load_error(err)) {
         set_error(t("errors.crypto_module_unavailable"));
       } else if (err instanceof Error && err.message.includes("decrypt")) {
+        set_refused_field("password");
         set_error(t("errors.wrong_vault_password"));
       } else {
         set_error(user_facing_error(err, t("errors.login_failed")));
@@ -754,6 +808,8 @@ export default function SignInPage() {
       turnstile_ref.current?.reset();
     }
   };
+
+  login_ref.current = () => void handle_login();
 
   if (guard_gate.guard_start && !is_loading) {
     return (
@@ -874,8 +930,12 @@ export default function SignInPage() {
             <h1 className="mt-5 w-full text-center text-base font-semibold text-txt-primary">
               {t("auth.sign_in_to_aster")}
             </h1>
-            <p className="mt-1.5 w-full text-center text-sm leading-relaxed text-txt-tertiary">
-              {t("auth.enter_credentials")}
+            <p
+              className={`mt-1.5 w-full text-center text-sm leading-relaxed ${error ? "" : "text-txt-tertiary"}`}
+              role={error ? "alert" : undefined}
+              style={error ? { color: "var(--color-danger)" } : undefined}
+            >
+              {error || t("auth.enter_credentials")}
             </p>
 
             {(() => {
@@ -925,10 +985,6 @@ export default function SignInPage() {
             })()}
 
             <AnimatePresence>
-              {error && <Alert is_dark={is_dark} message={error} />}
-            </AnimatePresence>
-
-            <AnimatePresence>
               {pending_verification_hash && (
                 <motion.div
                   animate={{ opacity: 1 }}
@@ -976,7 +1032,10 @@ export default function SignInPage() {
                         className="account_menu_row group relative w-full h-[60px] flex-shrink-0 px-3.5 flex items-center gap-3.5 rounded-xl"
                         disabled={hub_signing_in_id !== null || is_loading}
                         type="button"
-                        onClick={() => handle_hub_account(acc)}
+                        onClick={() => {
+                          set_refused_field(null);
+                          handle_hub_account(acc);
+                        }}
                       >
                         <span className="inline-flex leading-none flex-shrink-0">
                           <ProfileAvatar
@@ -1002,9 +1061,9 @@ export default function SignInPage() {
                           </span>
                         </div>
                         {!acc.linkable ? (
-                          <span className="account_menu_badge account_menu_badge_muted">
+                          <Badge className="flex-shrink-0" color="gray">
                             {t("auth.hub_account_password_required")}
-                          </span>
+                          </Badge>
                         ) : null}
                         {hub_signing_in_id === acc.id && <ButtonSpinner />}
                       </button>
@@ -1025,13 +1084,17 @@ export default function SignInPage() {
               className="contents"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (is_loading || (!!TURNSTILE_SITE_KEY && !captcha_token)) {
+                if (is_loading) {
                   return;
                 }
-                handle_login();
+                if (!username.trim() || !password) {
+                  handle_login();
+                } else {
+                  submit_login();
+                }
               }}
             >
-              <div className={`w-full ${error ? "mt-4" : "mt-5"} space-y-4`}>
+              <div className="mt-5 w-full space-y-4">
                 <div>
                   <label
                     className="block text-sm font-medium mb-2 text-txt-primary"
@@ -1055,11 +1118,15 @@ export default function SignInPage() {
                       name="username"
                       placeholder={t("common.yourname_placeholder")}
                       spellCheck={false}
-                      status={error ? "error" : "default"}
+                      status={
+                        is_field_refused("username") ? "error" : "default"
+                      }
                       translate="no"
                       type="text"
                       value={username}
                       onChange={(e) => {
+                        clear_field_error();
+
                         const raw = e.target.value;
                         const at_index = raw.indexOf("@");
 
@@ -1123,7 +1190,7 @@ export default function SignInPage() {
                           username_input_ref.current?.focus();
                         }}
                       >
-                        {SIGN_IN_DOMAINS.map((domain) => (
+                        {sign_in_menu_domains().map((domain) => (
                           <DropdownMenuItem
                             key={domain}
                             className="notranslate"
@@ -1153,7 +1220,7 @@ export default function SignInPage() {
                       {t("auth.password")}
                     </label>
                     <Link
-                      className="text-xs transition-colors hover:opacity-80 text-txt-tertiary"
+                      className="text-xs text-txt-tertiary underline-offset-4 hover:underline focus-visible:underline"
                       state={{ email_domain, username }}
                       to="/forgot-password"
                     >
@@ -1169,12 +1236,15 @@ export default function SignInPage() {
                       maxLength={128}
                       name="password"
                       placeholder={t("auth.enter_password_placeholder")}
-                      status={error ? "error" : "default"}
+                      status={
+                        is_field_refused("password") ? "error" : "default"
+                      }
                       type={is_password_visible ? "text" : "password"}
                       value={password}
-                      onChange={(e) =>
-                        set_password(clamp_password(e.target.value))
-                      }
+                      onChange={(e) => {
+                        clear_field_error();
+                        set_password(clamp_password(e.target.value));
+                      }}
                     />
                     <button
                       aria-label={
@@ -1209,10 +1279,8 @@ export default function SignInPage() {
 
               <Button
                 className="w-full mt-6"
-                disabled={
-                  is_loading || (!!TURNSTILE_SITE_KEY && !captcha_token)
-                }
-                is_loading={is_loading}
+                disabled={is_loading || is_login_waiting}
+                is_loading={is_loading || is_login_waiting}
                 size="xl"
                 type="submit"
                 variant="depth"
@@ -1224,7 +1292,7 @@ export default function SignInPage() {
             <p className="mt-5 w-full text-center text-sm text-txt-tertiary">
               {t("auth.dont_have_account")}{" "}
               <button
-                className="font-medium text-[var(--accent-color)] hover:underline disabled:opacity-50"
+                className="font-medium text-[var(--accent-text)] hover:underline disabled:opacity-50"
                 disabled={is_loading}
                 type="button"
                 onClick={() => navigate("/register" + location.search)}

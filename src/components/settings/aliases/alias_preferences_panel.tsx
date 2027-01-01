@@ -53,6 +53,21 @@ import {
   update_alias_preferences,
 } from "@/services/api/aliases";
 
+const DEFAULT_PREFERENCES: AliasPreferences = {
+  alias_sender_format: "via",
+  readable_reverse_aliases: false,
+  alias_always_expand: false,
+  alias_unsubscribe_action: "disable_alias",
+  alias_disabled_response: "ignore",
+  alias_delete_action: "trash",
+};
+
+function with_defaults(saved: Partial<AliasPreferences>): AliasPreferences {
+  const known = Object.entries(saved).filter(([, value]) => value != null);
+
+  return { ...DEFAULT_PREFERENCES, ...Object.fromEntries(known) };
+}
+
 interface PrefRowProps {
   label: string;
   description: string;
@@ -102,14 +117,7 @@ export function AliasPreferencesPanel({
   }, [available_domains, limits?.plan_code]);
 
   const [loading, set_loading] = useState(true);
-  const [prefs, set_prefs] = useState<AliasPreferences>({
-    alias_sender_format: "via",
-    readable_reverse_aliases: false,
-    alias_always_expand: false,
-    alias_unsubscribe_action: "disable_alias",
-    alias_disabled_response: "ignore",
-    alias_delete_action: "trash",
-  });
+  const [prefs, set_prefs] = useState<AliasPreferences>(DEFAULT_PREFERENCES);
 
   const [load_failed, set_load_failed] = useState(false);
 
@@ -123,7 +131,7 @@ export function AliasPreferencesPanel({
     get_alias_preferences()
       .then((r) => {
         if (r.data) {
-          set_prefs(r.data);
+          set_prefs(with_defaults(r.data));
         } else {
           set_load_failed(true);
         }
@@ -229,7 +237,6 @@ export function AliasPreferencesPanel({
 
             <PrefRow
               description={t("settings.alias_pref_sender_format_desc")}
-              info={t("settings.alias_pref_sender_format_info")}
               label={t("settings.alias_pref_sender_format")}
             >
               <Select
@@ -255,7 +262,6 @@ export function AliasPreferencesPanel({
             <PrefRow
               control_width="auto"
               description={t("settings.alias_pref_readable_reverse_desc")}
-              info={t("settings.alias_pref_readable_reverse_info")}
               label={t("settings.alias_pref_readable_reverse")}
             >
               {readable_locked ? (
@@ -276,7 +282,6 @@ export function AliasPreferencesPanel({
 
             <PrefRow
               description={t("settings.alias_pref_unsubscribe_action_desc")}
-              info={t("settings.alias_pref_unsubscribe_action_info")}
               label={t("settings.alias_pref_unsubscribe_action")}
             >
               <Select
@@ -334,7 +339,6 @@ export function AliasPreferencesPanel({
 
             <PrefRow
               description={t("settings.alias_pref_delete_action_desc")}
-              info={t("settings.alias_pref_delete_action_info")}
               label={t("settings.alias_pref_delete_action")}
             >
               <Select

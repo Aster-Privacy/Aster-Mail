@@ -21,6 +21,8 @@
 import type { RecoveryStatusValues } from "@/hooks/use_recovery_status";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { reset_unasked_window } from "@/lib/unasked_window";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
@@ -117,13 +119,14 @@ function rerender(): void {
 }
 
 function find_button(label: string): HTMLButtonElement | undefined {
-  return Array.from(container.querySelectorAll("button")).find(
+  return Array.from(document.body.querySelectorAll("button")).find(
     (node) => node.textContent === label,
   );
 }
 
 describe("recovery email reminder opt out", () => {
   beforeEach(() => {
+    reset_unasked_window();
     localStorage.clear();
     localStorage.setItem(FIRST_RUN_AT_KEY, String(Date.now() - DAY_MS - 1000));
     state.values = { has_codes: true, recovery_email_set: false };
@@ -142,7 +145,9 @@ describe("recovery email reminder opt out", () => {
   it("offers a way to stop the recovery email reminder", async () => {
     await mount();
 
-    expect(container.textContent).toContain("common.recovery_reminder_title");
+    expect(document.body.textContent).toContain(
+      "common.recovery_reminder_title",
+    );
     expect(
       find_button("common.recovery_reminder_dont_show_again"),
     ).toBeDefined();
@@ -156,7 +161,7 @@ describe("recovery email reminder opt out", () => {
     });
 
     expect(state.updates).toEqual([["hide_recovery_email_reminder", true]]);
-    expect(container.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
   });
 
   it("stays away once the reminder is turned off", async () => {
@@ -164,7 +169,7 @@ describe("recovery email reminder opt out", () => {
 
     await mount();
 
-    expect(container.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
   });
 
   it("waits for synced preferences before showing the reminder", async () => {
@@ -172,12 +177,14 @@ describe("recovery email reminder opt out", () => {
 
     await mount();
 
-    expect(container.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
 
     state.loaded = true;
     rerender();
 
-    expect(container.textContent).toContain("common.recovery_reminder_title");
+    expect(document.body.textContent).toContain(
+      "common.recovery_reminder_title",
+    );
   });
 
   it("keeps the recovery code reminder without the opt out", async () => {
@@ -186,7 +193,7 @@ describe("recovery email reminder opt out", () => {
 
     await mount();
 
-    expect(container.textContent).toContain(
+    expect(document.body.textContent).toContain(
       "common.recovery_codes_reminder_title",
     );
     expect(

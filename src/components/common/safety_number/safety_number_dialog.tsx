@@ -270,7 +270,7 @@ export function SafetyNumberDialog({
       </ModalBody>
       <ModalFooter>
         <button
-          className="aster_btn aster_btn_secondary aster_btn_sm"
+          className="aster_btn aster_btn_outline aster_btn_lg"
           type="button"
           onClick={on_close}
         >
@@ -278,7 +278,7 @@ export function SafetyNumberDialog({
         </button>
         {loaded === "unreadable" && (
           <button
-            className="aster_btn aster_btn_primary aster_btn_sm"
+            className="aster_btn aster_btn_depth aster_btn_lg"
             disabled={is_saving}
             type="button"
             onClick={() => void remove_unreadable()}
@@ -288,7 +288,7 @@ export function SafetyNumberDialog({
         )}
         {view && (
           <button
-            className="aster_btn aster_btn_primary aster_btn_sm"
+            className="aster_btn aster_btn_depth aster_btn_lg"
             disabled={is_saving}
             type="button"
             onClick={() => void confirm()}

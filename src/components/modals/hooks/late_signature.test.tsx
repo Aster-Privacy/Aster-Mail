@@ -586,6 +586,51 @@ describe("reply body when the signatures load late", () => {
   });
 });
 
+describe("a reply that is closed right after typing", () => {
+  const saved = { data: { id: "draft_1", version: 1 } };
+
+  async function open_and_type() {
+    mocks.create_draft.mockResolvedValue(saved);
+    finish_signature_load(null);
+    await render_reply(reply_props());
+    await advance(0);
+    await type_into(body_editor(), "Hi Sam, Friday works");
+  }
+
+  async function close_now() {
+    await act(async () => root!.render(null));
+    await advance(2_000);
+  }
+
+  it("keeps the words as a draft", async () => {
+    await open_and_type();
+    expect(mocks.create_draft).not.toHaveBeenCalled();
+    await close_now();
+
+    expect(mocks.create_draft).toHaveBeenCalledTimes(1);
+    expect(mocks.create_draft.mock.calls[0][0].message).toContain(
+      "Hi Sam, Friday works",
+    );
+  });
+
+  it("saves nothing when the draft was sent or deleted first", async () => {
+    await open_and_type();
+    reply!.has_sent_ref.current = true;
+    await close_now();
+
+    expect(mocks.create_draft).not.toHaveBeenCalled();
+  });
+
+  it("saves nothing when nobody typed", async () => {
+    finish_signature_load(signature);
+    await render_reply(reply_props());
+    await advance(0);
+    await close_now();
+
+    expect(mocks.create_draft).not.toHaveBeenCalled();
+  });
+});
+
 describe("forward body when the signatures load late", () => {
   it("fills an untouched forward the same way as before", async () => {
     finish_signature_load(signature);

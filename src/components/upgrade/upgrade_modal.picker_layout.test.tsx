@@ -131,6 +131,52 @@ describe("upgrade modal plan picker", () => {
     });
     container.remove();
     close_upgrade_modal();
+    limits_value.plan_code = "free";
+    limits_value.plan_name = "Free";
+  });
+
+  it("offers only the larger family plan on Duo", async () => {
+    limits_value.plan_code = "duo";
+    limits_value.plan_name = "Duo";
+    show_plan_limit_upgrade({ resource: "aliases" });
+    await mount();
+
+    expect(plan_cards()).toEqual(["family"]);
+    expect(document.body.textContent).not.toContain(
+      "settings.plan_picker_individual_link",
+    );
+    expect(document.body.textContent).not.toContain(
+      "settings.plan_picker_family_link",
+    );
+  });
+
+  it("names the family plan it offers on Duo for a locked feature", async () => {
+    limits_value.plan_code = "duo";
+    limits_value.plan_name = "Duo";
+    show_plan_limit_upgrade({ feature: "has_display_address" });
+    await mount();
+
+    expect(plan_cards()).toEqual(["family"]);
+    expect(
+      document.querySelector('[data-testid="plan_required_for"]')?.textContent,
+    ).toBe('settings.plan_required_for_display_address:{"plan":"Family"}');
+  });
+
+  it.each([
+    ["supernova", "Supernova"],
+    ["family", "Family"],
+  ])("says that %s is the top plan and sells nothing", async (code, name) => {
+    limits_value.plan_code = code;
+    limits_value.plan_name = name;
+    show_plan_limit_upgrade({ resource: "aliases" });
+    await mount();
+
+    const text = document.body.textContent ?? "";
+
+    expect(plan_cards()).toEqual([]);
+    expect(text).toContain("settings.plan_top_tier_title");
+    expect(text).not.toContain("settings.upgrade_perk_");
+    expect(text).not.toContain("settings.money_back_guarantee");
   });
 
   it("names the plan that unlocks a feature only in the label", async () => {
@@ -153,7 +199,11 @@ describe("upgrade modal plan picker", () => {
     show_plan_limit_upgrade({ resource: "aliases" });
     await mount();
 
-    expect(document.querySelectorAll("select")).toHaveLength(1);
+    expect(
+      document.querySelectorAll(
+        '[role="combobox"][aria-label="settings.select_currency"]',
+      ),
+    ).toHaveLength(1);
     expect(document.querySelectorAll("[data-plan-card] button")).toHaveLength(
       plan_cards().length,
     );

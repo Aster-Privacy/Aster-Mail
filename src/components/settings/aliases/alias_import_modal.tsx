@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { Checkbox } from "@aster/ui";
+import { Checkbox, Radio } from "@aster/ui";
 import { useMemo, useRef, useState } from "react";
 import { MinusCircleIcon } from "@heroicons/react/16/solid";
 import {
@@ -26,10 +26,10 @@ import {
   CheckCircleIcon,
   ExclamationTriangleIcon,
   XCircleIcon,
-  ArrowUpTrayIcon,
 } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
+import { FilePickList } from "@/components/ui/file_pick_list";
 import { StatusAlert } from "@/components/ui/status_alert";
 import {
   Select,
@@ -550,10 +550,8 @@ export function AliasImportModal({
   }, [available_domains, limits?.plan_code]);
 
   const file_ref = useRef<HTMLInputElement>(null);
-  const drop_ref = useRef<HTMLDivElement>(null);
 
   const [step, set_step] = useState<ImportStep>("select");
-  const [drag_over, set_drag_over] = useState(false);
   const [parsed_rows, set_parsed_rows] = useState<ParsedRow[]>([]);
   const [preview_rows, set_preview_rows] = useState<PreviewRow[]>([]);
   const [target_domain, set_target_domain] = useState<string>(
@@ -592,7 +590,6 @@ export function AliasImportModal({
 
   const reset = () => {
     set_step("select");
-    set_drag_over(false);
     set_parsed_rows([]);
     set_preview_rows([]);
     set_target_domain(selectable_domains[0] ?? "");
@@ -681,7 +678,6 @@ export function AliasImportModal({
 
   const handle_drop = async (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
-    set_drag_over(false);
     const file = e.dataTransfer.files?.[0];
 
     if (!file) return;
@@ -1008,38 +1004,17 @@ export function AliasImportModal({
       <ModalBody>
         {step === "select" && (
           <div className="space-y-4">
-            <div
-              ref={drop_ref}
-              className={[
-                "flex flex-col items-center justify-center gap-2.5 rounded-[var(--aster-radius-control)] border-2 border-dashed p-6 transition-colors cursor-pointer",
-                drag_over
-                  ? "border-brand bg-brand/5"
-                  : "border-edge-secondary hover:border-brand/60 hover:bg-surf-secondary",
-              ].join(" ")}
-              onClick={() => file_ref.current?.click()}
-              onDragLeave={() => set_drag_over(false)}
-              onDragOver={(e) => {
-                e.preventDefault();
-                set_drag_over(true);
-              }}
-              onDrop={handle_drop}
-            >
-              <ArrowUpTrayIcon className="w-8 h-8 text-txt-muted" />
-              <p className="text-sm text-txt-muted text-center">
-                {t("settings.alias_import_drop_hint")}
-              </p>
-              <Button
-                size="sm"
-                type="button"
-                variant="outline"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  file_ref.current?.click();
-                }}
-              >
-                {t("settings.alias_import_choose_file")}
-              </Button>
-            </div>
+            <FilePickList
+              rows={[
+                {
+                  id: "file",
+                  label: t("settings.alias_import_choose_file"),
+                  description: "CSV, TXT, JSON",
+                  on_press: () => file_ref.current?.click(),
+                },
+              ]}
+              on_drop={handle_drop}
+            />
             <input
               ref={file_ref}
               accept=".csv,.txt,.json"
@@ -1047,9 +1022,7 @@ export function AliasImportModal({
               type="file"
               onChange={handle_file_change}
             />
-            {error_msg && (
-              <StatusAlert tone="error">{error_msg}</StatusAlert>
-            )}
+            {error_msg && <StatusAlert tone="error">{error_msg}</StatusAlert>}
           </div>
         )}
 
@@ -1199,30 +1172,18 @@ export function AliasImportModal({
             {exists_count > 0 && (
               <div className="flex items-center gap-3 p-3 rounded-lg bg-surf-secondary">
                 <div className="flex gap-4 text-sm">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      checked={conflict_mode === "skip"}
-                      className="accent-[var(--accent-color)]"
-                      name="conflict_mode"
-                      type="radio"
-                      onChange={() => choose_conflict_mode("skip")}
-                    />
-                    <span className="text-txt-primary">
-                      {t("settings.alias_import_skip_existing")}
-                    </span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      checked={conflict_mode === "update"}
-                      className="accent-[var(--accent-color)]"
-                      name="conflict_mode"
-                      type="radio"
-                      onChange={() => choose_conflict_mode("update")}
-                    />
-                    <span className="text-txt-primary">
-                      {t("settings.alias_import_update_existing")}
-                    </span>
-                  </label>
+                  <Radio
+                    checked={conflict_mode === "skip"}
+                    label={t("settings.alias_import_skip_existing")}
+                    name="conflict_mode"
+                    onChange={() => choose_conflict_mode("skip")}
+                  />
+                  <Radio
+                    checked={conflict_mode === "update"}
+                    label={t("settings.alias_import_update_existing")}
+                    name="conflict_mode"
+                    onChange={() => choose_conflict_mode("update")}
+                  />
                 </div>
               </div>
             )}
@@ -1306,7 +1267,7 @@ export function AliasImportModal({
                 </div>
               )}
               {result.failed > 0 && (
-                <div className="flex items-center gap-2 text-sm text-red-500">
+                <div className="flex items-center gap-2 text-sm text-red-600 dark:text-red-400">
                   <XCircleIcon className="w-4 h-4 shrink-0" />
                   {t("settings.alias_import_summary_failed", {
                     count: result.failed,
@@ -1323,54 +1284,50 @@ export function AliasImportModal({
         )}
       </ModalBody>
 
-      <ModalFooter>
-        {step === "select" && (
-          <Button variant="ghost" onClick={handle_close}>
-            {t("common.cancel")}
-          </Button>
-        )}
+      {step !== "select" && (
+        <ModalFooter>
+          {step === "preview" && (
+            <>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  set_step("select");
+                  set_parsed_rows([]);
+                  set_preview_rows([]);
+                  set_error_msg(null);
+                  store_captcha_token(null);
+                }}
+              >
+                {t("common.back")}
+              </Button>
+              <Button
+                disabled={
+                  import_action_count === 0 ||
+                  (turnstile_required && !captcha_token)
+                }
+                variant="depth"
+                onClick={handle_import}
+              >
+                {t("settings.alias_import_confirm", {
+                  count: import_action_count,
+                })}
+              </Button>
+            </>
+          )}
 
-        {step === "preview" && (
-          <>
+          {step === "done" && (
             <Button
-              variant="ghost"
+              variant="depth"
               onClick={() => {
-                set_step("select");
-                set_parsed_rows([]);
-                set_preview_rows([]);
-                set_error_msg(null);
-                store_captcha_token(null);
+                reset();
+                on_close();
               }}
             >
-              {t("common.back")}
+              {t("common.done")}
             </Button>
-            <Button
-              disabled={
-                import_action_count === 0 ||
-                (turnstile_required && !captcha_token)
-              }
-              variant="depth"
-              onClick={handle_import}
-            >
-              {t("settings.alias_import_confirm", {
-                count: import_action_count,
-              })}
-            </Button>
-          </>
-        )}
-
-        {step === "done" && (
-          <Button
-            variant="depth"
-            onClick={() => {
-              reset();
-              on_close();
-            }}
-          >
-            {t("common.done")}
-          </Button>
-        )}
-      </ModalFooter>
+          )}
+        </ModalFooter>
+      )}
     </Modal>
   );
 }

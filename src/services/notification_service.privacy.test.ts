@@ -180,6 +180,64 @@ describe("show_notification content modes on the web", () => {
   });
 });
 
+describe("show_notification where only the service worker may notify", () => {
+  const show_from_worker = vi.fn();
+  const get_registration = vi.fn();
+
+  class ThrowingNotification {
+    static permission = "granted";
+
+    constructor() {
+      throw new TypeError("Illegal constructor");
+    }
+  }
+
+  beforeEach(() => {
+    show_from_worker.mockReset();
+    show_from_worker.mockResolvedValue(undefined);
+    get_registration.mockReset();
+    get_registration.mockResolvedValue({ showNotification: show_from_worker });
+    vi.stubGlobal("Notification", ThrowingNotification);
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: { getRegistration: () => get_registration() },
+      configurable: true,
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete (navigator as unknown as Record<string, unknown>).serviceWorker;
+  });
+
+  it("shows the message through the service worker", async () => {
+    await expect(
+      show_notification("new_email", arrival(), preferences("sender_only")),
+    ).resolves.toBe("shown");
+
+    expect(show_from_worker).toHaveBeenCalledTimes(1);
+    expect(show_from_worker).toHaveBeenCalledWith("Ada Lovelace", {
+      body: "You have a new email",
+      icon: "/pwa-192x192.png",
+      tag: "email-4f0c2a8e",
+      data: { url: "/email/4f0c2a8e" },
+    });
+  });
+
+  it("reports that nothing was shown when both ways fail", async () => {
+    show_from_worker.mockRejectedValue(new TypeError("no active worker"));
+
+    await expect(
+      show_notification("new_email", arrival(), preferences("full")),
+    ).resolves.toBe("not_shown");
+
+    get_registration.mockResolvedValue(undefined);
+
+    await expect(
+      show_notification("new_email", arrival(), preferences("full")),
+    ).resolves.toBe("not_shown");
+  });
+});
+
 describe("show_notification content modes on the desktop app", () => {
   beforeEach(() => {
     invoke_mock.mockReset();

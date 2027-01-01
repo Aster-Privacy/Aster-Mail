@@ -58,6 +58,81 @@ afterEach(() => {
   container = null;
 });
 
+describe("account recovery password boxes", () => {
+  it("marks only the previous password when that one is wrong", async () => {
+    Object.assign(flow_state, {
+      reduce_motion: true,
+      step: "password",
+      email: "",
+      password: "",
+      confirm_password: "",
+      previous_password: "Wrong-Passw0rd",
+      needs_previous_password: true,
+      previous_password_skipped: false,
+      error: "auth.recovery_previous_password_incorrect",
+      error_field: "previous",
+    });
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root!.render(<MobileForgotPasswordPage />);
+    });
+
+    const ringed = Array.from(
+      container.querySelectorAll("input.aster_input_error"),
+    ).map((input) => input.getAttribute("placeholder"));
+
+    expect(ringed).toEqual(["auth.recovery_previous_password_placeholder"]);
+  });
+});
+
+describe("account recovery security review", () => {
+  function row_icon(label: string): string {
+    let node: Element | null =
+      Array.from(container!.querySelectorAll("*")).find(
+        (entry) => entry.children.length === 0 && entry.textContent === label,
+      ) ?? null;
+
+    while (node && !node.querySelector("svg")) node = node.parentElement;
+
+    return node?.querySelector("svg")?.innerHTML ?? "";
+  }
+
+  it.each([
+    [true, "auth.review_recovery_email_kept"],
+    [false, "auth.review_no_recovery_email"],
+  ])("with a recovery email: %s", async (recovery_email_kept, label) => {
+    Object.assign(flow_state, {
+      reduce_motion: true,
+      step: "review_security",
+      email: "",
+      error: "",
+      recovered_address: null,
+      review: {
+        second_factors_removed: false,
+        recovery_email_kept,
+        codes_remaining: 8,
+        keys_left_locked: false,
+      },
+    });
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root!.render(<MobileForgotPasswordPage />);
+    });
+
+    const check = row_icon("auth.review_devices_signed_out");
+
+    expect(check).not.toBe("");
+    expect(row_icon(label)).not.toBe("");
+    expect(row_icon(label) === check).toBe(recovery_email_kept);
+  });
+});
+
 describe("mobile account recovery with Aster Guard on", () => {
   it("shows the recovery wait when Guard holds the reset", async () => {
     const navigate = vi.fn();

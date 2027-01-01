@@ -32,10 +32,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const preferences = vi.hoisted(() => ({
   force_dark_mode_emails: false,
   mark_as_read_delay: "immediate" as
-    | "immediate"
-    | "1_second"
-    | "3_seconds"
-    | "never",
+    "immediate" | "1_second" | "3_seconds" | "never",
 }));
 
 function message(id: string, is_read = false): DecryptedThreadMessage {
@@ -69,8 +66,10 @@ const detail = vi.hoisted(() => ({
   preferences: { conversation_grouping: true, low_network_mode: false },
 }));
 
+const navigate = vi.hoisted(() => vi.fn());
+
 vi.mock("react-router-dom", () => ({
-  useNavigate: () => vi.fn(),
+  useNavigate: () => navigate,
   useLocation: () => ({ state: null }),
 }));
 vi.mock("@/components/email/hooks/use_email_detail", () => ({
@@ -104,7 +103,11 @@ vi.mock("@/hooks/use_date_format", () => ({
   }),
 }));
 vi.mock("@/provider", () => ({ use_should_reduce_motion: () => true }));
-vi.mock("@/hooks/use_snooze", () => ({ use_snooze: () => ({}) }));
+const unsnooze_mail = vi.hoisted(() => vi.fn());
+
+vi.mock("@/hooks/use_snooze", () => ({
+  use_snooze: () => ({ unsnooze_mail }),
+}));
 vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
 vi.mock("@/components/toast/action_toast", () => ({
   show_action_toast: vi.fn(),
@@ -307,6 +310,51 @@ describe("mobile mail detail honours the mark as read setting", () => {
     expect(marked_ids()).toEqual(["a"]);
     act(() => vi.advanceTimersByTime(3_000));
     expect(marked_ids().sort()).toEqual(["a", "c", "d", "e", "f", "g"]);
+  });
+});
+
+describe("mobile mail detail back arrow", () => {
+  beforeEach(() => navigate.mockClear());
+  afterEach(() => window.history.replaceState(null, ""));
+
+  it("opens the inbox when the message was the first page", () => {
+    window.history.replaceState({ idx: 0 }, "");
+    mount();
+    act(() => current.handle_back());
+    expect(navigate.mock.calls).toEqual([["/", { replace: true }]]);
+  });
+
+  it("goes back when there is a page to go back to", () => {
+    window.history.replaceState({ idx: 1 }, "");
+    mount();
+    act(() => current.handle_back());
+    expect(navigate.mock.calls).toEqual([[-1]]);
+  });
+});
+
+describe("mobile mail detail unsnooze", () => {
+  beforeEach(() => {
+    navigate.mockClear();
+    unsnooze_mail.mockReset();
+    window.history.replaceState({ idx: 1 }, "");
+  });
+  afterEach(() => window.history.replaceState(null, ""));
+
+  it("ends the snooze of the open message and goes back", async () => {
+    unsnooze_mail.mockResolvedValue(undefined);
+    mount();
+    await act(async () => current.handle_unsnooze("c"));
+
+    expect(unsnooze_mail).toHaveBeenCalledWith("c");
+    expect(navigate.mock.calls).toEqual([[-1]]);
+  });
+
+  it("stays on the message when the snooze could not be ended", async () => {
+    unsnooze_mail.mockRejectedValue(new Error("offline"));
+    mount();
+    await act(async () => current.handle_unsnooze("c"));
+
+    expect(navigate).not.toHaveBeenCalled();
   });
 });
 

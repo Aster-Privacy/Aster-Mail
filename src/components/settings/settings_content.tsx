@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { ALIAS_USAGE_HEADING_ID } from "@/components/settings/aliases/alias_usage_meter";
+import { SettingsPageBoundary } from "@/components/settings/settings_page_boundary";
 import { HeadingUsageSlot } from "@/components/settings/heading_usage";
 import type { SettingsSearchHit } from "@/components/settings/use_settings_search";
 import type {
@@ -28,14 +29,7 @@ import type {
   SettingsContentProps,
 } from "./settings_content_helpers";
 
-import {
-  useState,
-  useEffect,
-  useRef,
-  useCallback,
-  useMemo,
-  Suspense,
-} from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import {
   XMarkIcon,
@@ -44,12 +38,12 @@ import {
 } from "@heroicons/react/20/solid";
 import { ArrowLeftIcon, ChevronRightIcon } from "@heroicons/react/16/solid";
 import { Button, Input } from "@aster/ui";
-import { DomainsAppCard } from "./domains_app_card";
 
-import { StorageSection } from "./settings_lazy_sections";
 import {
   flatten_nav_items,
   request_settings_tab,
+  show_first_settings_tab,
+  request_settings_target,
   resolve_nav_target,
   set_persisted_section,
 } from "./settings_content_helpers";
@@ -102,17 +96,17 @@ import { prefetch_billing_data } from "@/components/settings/billing_section";
 import { prefetch_family_data } from "@/components/settings/billing/family_section/family_cache";
 import { nav_icon } from "@/lib/nav_icon_pairs";
 import { use_auth } from "@/contexts/auth_context";
-import { NotificationsSection } from "@/components/settings/notifications_section";
-import { SoundSection } from "@/components/settings/sound_section";
+import { NotificationsGroupSection } from "@/components/settings/notifications_group_section";
 import { ReadingGroupSection } from "@/components/settings/reading_group_section";
 import { ComposeGroupSection } from "@/components/settings/compose_group_section";
+import { BehaviorSection } from "@/components/settings/behavior_section";
+import { SpamGroupSection } from "@/components/settings/spam_group_section";
 import { RulesGroupSection } from "@/components/settings/rules_group_section";
+import { BridgeSection } from "@/components/settings/bridge_section";
+import { ReferralTab } from "@/components/settings/referral_tab";
 import { ImportGroupSection } from "@/components/settings/import_group_section";
 import { HelpGroupSection } from "@/components/settings/help_group_section";
 import { AliasesSection } from "@/components/settings/aliases_section";
-import { ReferralTab } from "@/components/settings/referral_tab";
-import { BridgeSection } from "@/components/settings/bridge_section";
-import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
 import { SettingsSaveIndicator } from "@/components/settings/settings_save_indicator";
 import { SettingsCacheProvider } from "@/contexts/settings_cache_context";
 import { is_onion_host } from "@/lib/onion_host";
@@ -189,37 +183,23 @@ function SettingsContentInner(props: SettingsContentProps) {
         );
       case "aliases":
         return <AliasesSection />;
-      case "domains":
-        return <DomainsAppCard />;
-      case "storage":
-        return (
-          <Suspense fallback={<SettingsSkeleton />}>
-            <StorageSection />
-          </Suspense>
-        );
       case "billing":
         return <BillingGroupSection is_family_plan={is_family_plan} />;
       case "referral":
-        if (is_onion_host()) {
-          return null;
-        }
-
         return <ReferralTab />;
       case "notifications":
-        return <NotificationsSection />;
-      case "sound":
-        return <SoundSection />;
+        return <NotificationsGroupSection />;
       case "behavior":
         return <ReadingGroupSection />;
       case "compose":
         return <ComposeGroupSection />;
       case "mail_rules":
         return <RulesGroupSection />;
+      case "sender_filters":
+        return <SpamGroupSection />;
+      case "advanced":
+        return <BehaviorSection part="advanced" />;
       case "import":
-        if (is_onion_host()) {
-          return null;
-        }
-
         return <ImportGroupSection />;
       case "bridge":
         return <BridgeSection />;
@@ -304,22 +284,31 @@ function SettingsContentInner(props: SettingsContentProps) {
   };
 
   const render_nav_group = (group: NavGroup, index: number) => (
-    <div key={group.id} className={index === 0 ? "" : "mt-5"}>
-      <div className={SETTINGS_NAV_GROUP_LABEL_CLASS}>{group.label}</div>
-      <div className="space-y-0.5">{group.items.map(render_nav_item)}</div>
+    <div
+      key={group.id}
+      aria-labelledby={group.label ? `settings_nav_${group.id}` : undefined}
+      className={`space-y-0.5 ${index === 0 ? "" : "mt-5"}`}
+      role="group"
+    >
+      {group.label && (
+        <p
+          className={SETTINGS_NAV_GROUP_LABEL_CLASS}
+          id={`settings_nav_${group.id}`}
+        >
+          {group.label}
+        </p>
+      )}
+      {group.items.map(render_nav_item)}
     </div>
   );
 
   const render_mobile_nav_group = (group: NavGroup, index: number) => (
-    <div key={group.id}>
-      <div
-        className={
-          "text-[12px] font-semibold px-4 py-3 text-txt-muted" +
-          (index === 0 ? "" : " mt-2")
-        }
-      >
-        {group.label}
-      </div>
+    <div key={group.id} className={index === 0 ? "" : "mt-5"}>
+      {group.label && (
+        <p className={`${SETTINGS_NAV_GROUP_LABEL_CLASS} px-4`}>
+          {group.label}
+        </p>
+      )}
       {group.items.map(render_mobile_nav_item)}
     </div>
   );
@@ -330,10 +319,11 @@ function SettingsContentInner(props: SettingsContentProps) {
     return item?.label || t("settings.title");
   };
 
-  const get_current_group = () =>
-    nav_items.find((candidate) =>
-      candidate.items.some((item) => item.id === section),
-    ) ?? null;
+  const open_storage = () => {
+    const target = request_settings_target("storage");
+
+    if (target) on_section_change(target);
+  };
 
   const [search_slot, set_search_slot] = useState<HTMLElement | null>(null);
   const [active_result_index, set_active_result_index] = useState(0);
@@ -380,6 +370,9 @@ function SettingsContentInner(props: SettingsContentProps) {
       const target = resolve_nav_target(hit.entry.section);
 
       if (target.tab) request_settings_tab(target.tab);
+      else if (target.section === section_ref.current) {
+        show_first_settings_tab();
+      }
       handle_desktop_nav_click(target.section);
       set_scroll_target(hit.label);
       set_search_query("");
@@ -431,74 +424,79 @@ function SettingsContentInner(props: SettingsContentProps) {
     }
   };
 
-  const search_field =
-    is_popup || !search_slot
-      ? null
-      : createPortal(
-          <div ref={search_field_ref} className="relative w-full max-w-[620px]">
-            <SearchField
-              className="aster_search_field"
-              placeholder={t("settings.search_placeholder")}
-              value={search_query}
-              on_value_change={set_search_query}
-              onClick={() => set_results_dismissed(false)}
-              onKeyDown={handle_search_keydown}
-            />
-            {is_searching && results_open && (
-              <div className="bg-[var(--aster-floating-bg)] absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 w-full max-w-[620px] rounded-2xl z-50 p-1.5 shadow-lg">
-                <div className="max-h-80 overflow-y-auto">
-                  {registry_results.length === 0 ? (
-                    <div
-                      className="px-4 py-3 text-[13px]"
-                      style={{ color: "var(--text-secondary)" }}
-                    >
-                      {t("common.no_results")}
-                    </div>
-                  ) : (
-                    registry_results.map((hit, idx) => {
-                      const target_section = resolve_nav_target(
-                        hit.entry.section,
-                      ).section;
-                      const nav_item = flatten_nav_items(nav_items).find(
-                        (n) => n.id === target_section,
-                      );
-                      const is_active = idx === active_result_index;
-
-                      return (
-                        <button
-                          key={hit.entry.id}
-                          className={`w-full flex items-center gap-2.5 px-3 py-2 text-start rounded-lg transition-colors duration-100 cursor-pointer ${is_active ? "bg-[var(--aster-floating-hover)]" : ""}`}
-                          type="button"
-                          onClick={() => open_search_result(hit)}
-                          onMouseMove={() => set_active_result_index(idx)}
-                        >
-                          {nav_item && (
-                            <nav_item.icon className="w-4 h-4 flex-shrink-0 text-txt-muted" />
-                          )}
-                          <div className="flex-1 min-w-0">
-                            <span className="block truncate text-[13px] font-medium text-txt-primary">
-                              {hit.label}
-                            </span>
-                          </div>
-                          <span className="text-[11px] flex-shrink-0 ms-2 text-txt-muted">
-                            {format_hit_crumb(hit)}
-                          </span>
-                        </button>
-                      );
-                    })
-                  )}
-                </div>
-                {registry_results.length > 0 && (
-                  <div className="mt-1 flex items-center justify-end gap-1.5 border-t border-edge-secondary px-3 pt-2 pb-1 text-[11px] text-txt-muted">
-                    <span>{t("common.press_enter")}</span>
-                    <ArrowUturnLeftIcon className="h-3 w-3 rtl:-scale-x-100" />
-                  </div>
-                )}
+  const search_box = (
+    <div ref={search_field_ref} className="relative w-full max-w-[clamp(400px,40vw,720px)]">
+      <SearchField
+        className="aster_search_field"
+        placeholder={t("settings.search_placeholder")}
+        value={search_query}
+        on_value_change={set_search_query}
+        onClick={() => set_results_dismissed(false)}
+        onKeyDown={handle_search_keydown}
+      />
+      {is_searching && results_open && (
+        <div className="bg-[var(--aster-floating-bg)] absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 w-full max-w-[clamp(400px,40vw,720px)] rounded-2xl z-50 p-1.5 shadow-lg">
+          <div className="max-h-80 overflow-y-auto">
+            {registry_results.length === 0 ? (
+              <div
+                className="px-4 py-3 text-[13px]"
+                style={{ color: "var(--text-secondary)" }}
+              >
+                {t("common.no_results")}
               </div>
+            ) : (
+              registry_results.map((hit, idx) => {
+                const target_section = resolve_nav_target(
+                  hit.entry.section,
+                ).section;
+                const nav_item = flatten_nav_items(nav_items).find(
+                  (n) => n.id === target_section,
+                );
+                const is_active = idx === active_result_index;
+
+                return (
+                  <button
+                    key={hit.entry.id}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 text-start rounded-lg transition-colors duration-100 cursor-pointer ${is_active ? "bg-[var(--aster-floating-hover)]" : ""}`}
+                    type="button"
+                    onClick={() => open_search_result(hit)}
+                    onMouseMove={() => set_active_result_index(idx)}
+                  >
+                    {nav_item && (
+                      <nav_item.icon className="w-4 h-4 flex-shrink-0 text-txt-muted" />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <span className="block truncate text-[13px] font-medium text-txt-primary">
+                        {hit.label}
+                      </span>
+                      {is_popup && (
+                        <span className="block truncate text-[11px] text-txt-muted">
+                          {format_hit_crumb(hit)}
+                        </span>
+                      )}
+                    </div>
+                    {!is_popup && (
+                      <span className="text-[11px] flex-shrink-0 ms-2 text-txt-muted">
+                        {format_hit_crumb(hit)}
+                      </span>
+                    )}
+                  </button>
+                );
+              })
             )}
-          </div>,
-          search_slot,
-        );
+          </div>
+          {registry_results.length > 0 && (
+            <div className="mt-1 flex items-center justify-end gap-1.5 border-t border-edge-secondary px-3 pt-2 pb-1 text-[11px] text-txt-muted">
+              <span>{t("common.press_enter")}</span>
+              <ArrowUturnLeftIcon className="h-3 w-3 rtl:-scale-x-100" />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+  const search_field =
+    is_popup || !search_slot ? null : createPortal(search_box, search_slot);
 
   return (
     <div className={SETTINGS_SHELL_ROOT_CLASS}>
@@ -542,7 +540,7 @@ function SettingsContentInner(props: SettingsContentProps) {
               style={{
                 top: indicator_style.top,
                 height: indicator_style.height,
-                opacity: is_searching ? 0 : indicator_style.opacity,
+                opacity: indicator_style.opacity,
                 backgroundColor: "var(--aster-selected)",
                 zIndex: 0,
                 transition: should_animate_indicator
@@ -550,13 +548,7 @@ function SettingsContentInner(props: SettingsContentProps) {
                   : "none",
               }}
             />
-            {is_searching ? (
-              <div className="space-y-0.5">
-                {search_results.map(render_nav_item)}
-              </div>
-            ) : (
-              nav_items.map(render_nav_group)
-            )}
+            {nav_items.map(render_nav_group)}
           </div>
         </nav>
         <div className="flex-shrink-0 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -565,11 +557,11 @@ function SettingsContentInner(props: SettingsContentProps) {
               is_onion_host()
                 ? undefined
                 : () => {
-                    on_section_change("storage");
+                    open_storage();
                     scroll_to_storage_addons();
                   }
             }
-            on_open={() => on_section_change("storage")}
+            on_open={open_storage}
             storage_percentage={storage_percentage}
             storage_total_bytes={
               mail_stats_ready ? mail_stats.storage_total_bytes : 0
@@ -613,9 +605,16 @@ function SettingsContentInner(props: SettingsContentProps) {
               <SettingsSaveIndicator />
             </div>
 
+            {is_popup && (
+              <div className="hidden md:block flex-1 max-w-[360px] mx-4">
+                {search_box}
+              </div>
+            )}
+
             <div className={SETTINGS_CARD_HEADER_TRAIL_CLASS}>
               <Button
                 aria-label={t("common.close")}
+                className="aster_popup_close"
                 size="icon"
                 variant="ghost"
                 onClick={on_close}
@@ -790,26 +789,6 @@ function SettingsContentInner(props: SettingsContentProps) {
                     <ChevronRightIcon
                       className={SETTINGS_CRUMB_CHEVRON_CLASS}
                     />
-                    {get_current_group() &&
-                      get_current_group()?.label !==
-                        get_current_section_label() && (
-                        <>
-                          <button
-                            className={SETTINGS_BREADCRUMB_LINK_CLASS}
-                            type="button"
-                            onClick={() => {
-                              const first = get_current_group()?.items[0];
-
-                              if (first) handle_desktop_nav_click(first.id);
-                            }}
-                          >
-                            {get_current_group()?.label}
-                          </button>
-                          <ChevronRightIcon
-                            className={SETTINGS_CRUMB_CHEVRON_CLASS}
-                          />
-                        </>
-                      )}
                     <span aria-current="page" className="text-txt-secondary">
                       {get_current_section_label()}
                     </span>
@@ -836,7 +815,9 @@ function SettingsContentInner(props: SettingsContentProps) {
                   </div>
                 </div>
               )}
-              {active_section_element}
+              <SettingsPageBoundary page={section}>
+                {active_section_element}
+              </SettingsPageBoundary>
             </div>
           </div>
         </div>

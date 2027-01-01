@@ -31,6 +31,7 @@ import {
   LightBulbIcon,
   ListBulletIcon,
   TrophyIcon,
+  UserPlusIcon,
 } from "@/components/icons/theme_icons";
 import {
   CheckCircleIcon,
@@ -227,7 +228,7 @@ export function ReferralTab() {
       window.dispatchEvent(
         new CustomEvent("aster:open-compose-prefilled", {
           detail: {
-            to: ["hello@astermail.org"],
+            to: ["hello@aster.me"],
             subject: t("settings.affiliate_payout_email_subject"),
             body: body_html,
           },
@@ -448,7 +449,7 @@ export function ReferralTab() {
       }
 
       if (history_res.data) {
-        set_referral_history(history_res.data.referrals);
+        set_referral_history(history_res.data.referrals ?? []);
         set_history_load_failed(false);
       } else {
         set_history_load_failed(true);
@@ -982,6 +983,7 @@ export function ReferralTab() {
           ? format_date(my_referral_status.claim_window_ends_at)
           : "",
       })}
+      icon={<UserPlusIcon />}
       padding="md"
       title={t("settings.referral_claim_title")}
     >
@@ -1150,8 +1152,7 @@ export function ReferralTab() {
               <div className="mt-5 flex flex-col items-center gap-2">
                 <RoundedQrCode
                   aria_label={t("settings.referral_qr_alt")}
-                  quiet_zone={12}
-                  size={204}
+                  size={220}
                   value={invite_url}
                 />
                 <p className="text-center text-[12.5px] text-txt-muted">
@@ -1196,7 +1197,11 @@ export function ReferralTab() {
 
       {my_discount_section}
 
-      <IslandSection padding="md">
+      <IslandSection
+        icon={<UserGroupIcon />}
+        padding="md"
+        title={t("settings.your_referrals_title")}
+      >
         <div className="grid grid-cols-3 gap-4">
           <div className="flex min-w-0 flex-col">
             <p className="flex flex-col gap-1 text-[12.5px] leading-4 text-txt-muted sm:flex-row sm:gap-1.5">
@@ -1392,7 +1397,7 @@ export function ReferralTab() {
             {t("common.cancel")}
           </Button>
           <Button
-            variant="primary"
+            variant="depth"
             onClick={() => {
               set_is_irs_confirm_open(false);
               open_external("https://www.irs.gov/instructions/i1099mec");

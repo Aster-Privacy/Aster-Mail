@@ -67,7 +67,7 @@ export function is_covered_by_free_move(
   if (domain.toLowerCase() !== move.domain) return false;
   if (!move.own_name_available) return true;
 
-  const current_name = eligibility?.current_address.split("@")[0] ?? "";
+  const current_name = eligibility?.current_address?.split("@")[0] ?? "";
 
   return comparable_name(local_part) === comparable_name(current_name);
 }

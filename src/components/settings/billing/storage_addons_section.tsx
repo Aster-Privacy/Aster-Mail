@@ -19,9 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { CircleStackIcon } from "@heroicons/react/24/solid";
+import { CircleStackIcon, PlusCircleIcon } from "@heroicons/react/24/solid";
 import {
-  Badge,
   Button,
   Island,
   IslandDivider,
@@ -30,6 +29,7 @@ import {
   PillButton,
 } from "@aster/ui";
 
+import { PlanTag } from "@/components/settings/billing/plan_tag";
 import {
   format_date,
   format_price,
@@ -246,22 +246,7 @@ export function StorageAddonsSection({
             <h5 className="text-[17px] font-semibold leading-6 tabular-nums text-txt-primary">
               {addon.name}
             </h5>
-            {badge &&
-              (is_featured ? (
-                <span
-                  className="inline-flex flex-shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-                  style={{
-                    backgroundColor: "var(--accent-color)",
-                    color: "var(--accent-fg, #ffffff)",
-                  }}
-                >
-                  {badge_label(badge)}
-                </span>
-              ) : (
-                <Badge className="flex-shrink-0 whitespace-nowrap" color="blue">
-                  {badge_label(badge)}
-                </Badge>
-              ))}
+            {badge && <PlanTag>{badge_label(badge)}</PlanTag>}
           </div>
           <p className="flex items-baseline gap-1">
             <span className="text-[26px] font-semibold tabular-nums leading-8 tracking-tight text-txt-primary">
@@ -325,20 +310,24 @@ export function StorageAddonsSection({
         </p>
         {period_switch}
       </div>
-      <div
-        aria-label={t("settings.add_storage")}
-        className={`grid items-start gap-3 sm:grid-cols-3 ${
-          purchasable_addons.length > 3 ? "grid-cols-2" : "grid-cols-1"
-        }`}
-        role="group"
-      >
-        {purchasable_addons.map(render_card)}
+      <div className="@container">
+        <div
+          aria-label={t("settings.add_storage")}
+          className={`grid items-start gap-3 ${
+            purchasable_addons.length > 3
+              ? "grid-cols-1 @[340px]:grid-cols-2 @[760px]:grid-cols-4"
+              : "grid-cols-1 sm:grid-cols-3"
+          }`}
+          role="group"
+        >
+          {purchasable_addons.map(render_card)}
+        </div>
       </div>
       {show_supernova_nudge && (
         <p className="text-[12.5px] leading-5 text-txt-muted">
           {t("settings.storage_addon_supernova_nudge")}{" "}
           <button
-            className="font-medium text-[var(--accent-color)] hover:underline focus:outline-none focus-visible:underline"
+            className="font-medium text-[var(--accent-text)] hover:underline focus:outline-none focus-visible:underline"
             type="button"
             onClick={() =>
               show_upgrade_plans({
@@ -439,8 +428,9 @@ export function StorageAddonsSection({
   return (
     <IslandSection
       bare
+      icon={<PlusCircleIcon />}
       id="additional_storage_section"
-      title={t("settings.storage")}
+      title={t("settings.storage_addons")}
       trailing={
         <PillButton
           aria-expanded={is_picker_open}

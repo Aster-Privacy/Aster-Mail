@@ -47,8 +47,6 @@ vi.mock("@/lib/i18n/context", () => ({
 
 const desktop =
   await import("@/components/settings/security/trusted_image_domain_rows");
-const mobile =
-  await import("@/pages/mobile/settings/trusted_image_domain_rows");
 const { use_trust_image_domain } = await import("./use_image_domain_trust");
 
 declare global {
@@ -74,7 +72,6 @@ afterEach(() => {
 
 describe.each<[string, ComponentType]>([
   ["desktop", desktop.TrustedImageDomainRows],
-  ["mobile", mobile.TrustedImageDomainRows],
 ])("trusted image domains in %s settings", (_name, Rows) => {
   it("explains how to add a domain when there are none", () => {
     settings.preferences = { trusted_image_domains: [] };

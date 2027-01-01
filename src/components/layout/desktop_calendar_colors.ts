@@ -31,19 +31,21 @@ export type EventColorName =
   | "brown"
   | "gray";
 
-const EVENT_COLOR_FILLS: Record<EventColorName, { hex: string; fill: string }> =
-  {
-    red: { hex: "#ef4444", fill: "#c62f2f" },
-    orange: { hex: "#f97316", fill: "#f08a24" },
-    yellow: { hex: "#eab308", fill: "#f2c218" },
-    green: { hex: "#22c55e", fill: "#2e7d43" },
-    teal: { hex: "#14b8a6", fill: "#0b7a8c" },
-    blue: { hex: "#3b82f6", fill: "#3c62d6" },
-    purple: { hex: "#a855f7", fill: "#8642ad" },
-    pink: { hex: "#ec4899", fill: "#b8237a" },
-    brown: { hex: "#8d5a3b", fill: "#86501f" },
-    gray: { hex: "#9aa0a6", fill: "#9aa0a6" },
-  };
+const EVENT_COLOR_FILLS: Record<
+  EventColorName,
+  { hex: string; fill: string; dark_fill: string }
+> = {
+  red: { hex: "#ef4444", fill: "#c9453c", dark_fill: "#ec5f55" },
+  orange: { hex: "#f97316", fill: "#e8935a", dark_fill: "#f58a4b" },
+  yellow: { hex: "#eab308", fill: "#e9bd55", dark_fill: "#edb93f" },
+  green: { hex: "#22c55e", fill: "#2f7d54", dark_fill: "#35a26c" },
+  teal: { hex: "#14b8a6", fill: "#2c7a80", dark_fill: "#27a0a8" },
+  blue: { hex: "#3b82f6", fill: "#3d63c9", dark_fill: "#5b82f5" },
+  purple: { hex: "#a855f7", fill: "#7b57b5", dark_fill: "#9b74ea" },
+  pink: { hex: "#ec4899", fill: "#b94a78", dark_fill: "#e0629a" },
+  brown: { hex: "#8d5a3b", fill: "#8d5e33", dark_fill: "#b5804e" },
+  gray: { hex: "#9aa0a6", fill: "#8e95a3", dark_fill: "#9aa1ae" },
+};
 
 const LEGACY_EVENT_COLORS: Record<string, EventColorName> = {
   rose: "red",
@@ -56,6 +58,15 @@ const LEGACY_EVENT_COLORS: Record<string, EventColorName> = {
   violet: "purple",
   fuchsia: "purple",
   slate: "gray",
+  "#c62f2f": "red",
+  "#f08a24": "orange",
+  "#f2c218": "yellow",
+  "#2e7d43": "green",
+  "#0b7a8c": "teal",
+  "#3c62d6": "blue",
+  "#8642ad": "purple",
+  "#b8237a": "pink",
+  "#86501f": "brown",
   grey: "gray",
   "#c4392f": "red",
   "#f43f5e": "red",
@@ -133,7 +144,7 @@ function color_name_of(value: string): EventColorName | null {
   return LEGACY_EVENT_COLORS[value] ?? null;
 }
 
-export function event_fill_color(color: string): string {
+export function event_fill_color(color: string, is_dark = false): string {
   if (color.startsWith("var(")) {
     return color;
   }
@@ -146,7 +157,11 @@ export function event_fill_color(color: string): string {
 
   const name = color_name_of(hex);
 
-  return name === null ? hex : EVENT_COLOR_FILLS[name].fill;
+  if (name === null) return hex;
+
+  return is_dark
+    ? EVENT_COLOR_FILLS[name].dark_fill
+    : EVENT_COLOR_FILLS[name].fill;
 }
 
 function relative_luminance(hex: string): number {

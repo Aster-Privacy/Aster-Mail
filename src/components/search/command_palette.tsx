@@ -260,7 +260,7 @@ export function CommandPalette({
 
         if (!result) {
           show_action_toast({
-            message: t("common.failed_to_load_emails"),
+            message: t("errors.connection_failed"),
             action_type: "read",
             email_ids: [],
           });
@@ -344,7 +344,7 @@ export function CommandPalette({
 
         if (!result) {
           show_action_toast({
-            message: t("common.failed_to_load_emails"),
+            message: t("errors.connection_failed"),
             action_type: "archive",
             email_ids: [],
           });
@@ -982,7 +982,7 @@ export function CommandPalette({
               <div className="overflow-hidden aster_search_open aster_search_open_panel rounded-b-[22px]">
                 <div
                   ref={list_ref}
-                  className="max-h-[420px] overflow-y-auto border-t border-[var(--aster-floating-divider,var(--border-secondary))] p-1.5"
+                  className="max-h-[min(420px,calc(85dvh-56px))] overflow-y-auto border-t border-[var(--aster-floating-divider,var(--border-secondary))] p-1.5"
                 >
                   {flat_commands.length === 0 ? (
                     <div className="px-6 py-8 flex flex-col items-center justify-center text-center">

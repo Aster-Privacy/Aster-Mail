@@ -69,7 +69,7 @@ export function ContactGroupsField({
             type="button"
             onClick={() => on_toggle_group(group.id, false)}
           >
-            <XMarkIcon className="w-3 h-3" />
+            <XMarkIcon className="w-4 h-4" />
           </button>
         </span>
       ))}

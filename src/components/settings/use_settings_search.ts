@@ -35,6 +35,7 @@ import {
 import { is_searchable_query } from "@/components/settings/settings_search_match";
 import { use_i18n } from "@/lib/i18n/context";
 import { can_hide_scrollbars } from "@/lib/scrollbar_preference";
+import { has_tauri_runtime } from "@/lib/tauri_runtime";
 import {
   get_cached_translations,
   get_translations_async,
@@ -55,6 +56,15 @@ export interface SettingsSearchHit {
 }
 
 const DEFAULT_LIMIT = 12;
+
+const DESKTOP_APP_ENTRY_IDS = new Set([
+  "interface_zoom",
+  "launch_at_login",
+  "start_minimized",
+  "close_to_tray",
+  "download_location",
+  "hide_dock_on_close",
+]);
 
 function use_english_table(language: string): Translations | undefined {
   const [table, set_table] = useState(() => get_cached_translations("en"));
@@ -96,6 +106,7 @@ export function use_settings_search(
       (entry) =>
         (!entry.platform || entry.platform === platform) &&
         (entry.id !== "hide_scrollbars" || can_hide_scrollbars()) &&
+        (!DESKTOP_APP_ENTRY_IDS.has(entry.id) || has_tauri_runtime()) &&
         is_available(entry),
     );
 

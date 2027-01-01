@@ -650,7 +650,7 @@ export function SieveScriptModal({
               <Button
                 className="w-full sm:w-auto"
                 disabled={busy}
-                variant="depth_destructive"
+                variant="destructive"
                 onClick={() => set_confirm("delete")}
               >
                 {t("common.delete")}

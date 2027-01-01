@@ -69,7 +69,7 @@ describe("contact import preview", () => {
     expect(details).toEqual({
       title: "Baker Street",
       subtitle: "",
-      details: "Front desk 5550100 · Billing 5550101",
+      details: "Front desk 5550100, Billing 5550101",
     });
   });
 });

@@ -27,6 +27,12 @@ import { DomainsSection } from "./domains_section";
 
 import { list_domain_orders } from "@/services/api/domains";
 
+const wizard = vi.hoisted(() => ({
+  domain_addresses: [] as { domain_id: string }[],
+  close: vi.fn(),
+  show_create: vi.fn(),
+}));
+
 vi.mock("@/services/api/domains", () => ({
   list_domain_orders: vi.fn(),
   cancel_domain_order: vi.fn(async () => ({ data: { success: true } })),
@@ -49,7 +55,10 @@ vi.mock("@/components/settings/hooks/use_aliases", () => {
     aliases: [],
     alias_counts: null,
     max_aliases: 5,
-    domain_addresses: [],
+    get domain_addresses() {
+      return wizard.domain_addresses;
+    },
+    wizard_domain_id: "domain-1",
     available_domains_for_aliases: [],
     domain_delete_confirm: { is_open: false, id: null },
     show_create_alias_modal: false,
@@ -61,11 +70,11 @@ vi.mock("@/components/settings/hooks/use_aliases", () => {
     handle_open_add_domain: () => {},
     handle_open_setup: () => {},
     handle_domain_delete: () => {},
-    handle_wizard_close: () => {},
+    handle_wizard_close: wizard.close,
     handle_domain_added: () => {},
     confirm_domain_delete: () => {},
     set_domain_delete_confirm: () => {},
-    set_show_create_alias_modal: () => {},
+    set_show_create_alias_modal: wizard.show_create,
   };
 
   return { use_aliases: () => hook };
@@ -75,7 +84,14 @@ vi.mock("@/components/settings/aliases/alias_form", () => ({
   CreateAliasModal: () => null,
 }));
 vi.mock("@/components/settings/aliases/domain_setup_wizard", () => ({
-  DomainSetupWizard: () => null,
+  DomainSetupWizard: ({
+    on_create_address,
+  }: {
+    on_create_address?: () => void;
+  }) =>
+    on_create_address ? (
+      <button data-testid="create-address" onClick={on_create_address} />
+    ) : null,
 }));
 vi.mock("@/components/settings/aliases/domain_purchase_flow/page", () => ({
   DomainPurchasePage: () => null,
@@ -157,10 +173,8 @@ describe("domains section manage route", () => {
   it("opens the domain's own page when its row is clicked", async () => {
     await render_section();
 
-    const row = Array.from(container.querySelectorAll("div")).find(
-      (node) =>
-        node.firstElementChild?.textContent === "renew-me.org" &&
-        node.className.includes("cursor-pointer"),
+    const row = Array.from(container.querySelectorAll("button")).find((node) =>
+      node.textContent?.includes("renew-me.org"),
     );
 
     expect(row).toBeDefined();
@@ -172,5 +186,27 @@ describe("domains section manage route", () => {
     expect(
       container.querySelector('[data-testid="manage-page"]')?.textContent,
     ).toBe("/domains/manage/order_r1");
+  });
+
+  it("goes from the finished setup to the create window", async () => {
+    wizard.domain_addresses = [{ domain_id: "another-domain" }];
+    await render_section();
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>('[data-testid="create-address"]')!
+        .click();
+    });
+
+    expect(wizard.close).toHaveBeenCalledTimes(1);
+    expect(wizard.show_create).toHaveBeenCalledWith(true);
+  });
+
+  it("offers no first address when the domain already has one", async () => {
+    wizard.domain_addresses = [{ domain_id: "domain-1" }];
+    await render_section();
+
+    expect(
+      container.querySelector('[data-testid="create-address"]'),
+    ).toBeNull();
   });
 });

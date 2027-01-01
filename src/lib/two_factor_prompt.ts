@@ -22,7 +22,7 @@ import { get_user_info } from "@/services/api/auth";
 import { get_totp_status } from "@/services/api/totp";
 import { list_hardware_keys } from "@/services/api/webauthn";
 
-export const TWO_FACTOR_PROMPT_ELIGIBLE_AFTER_MS = 24 * 60 * 60 * 1000;
+export const TWO_FACTOR_PROMPT_ELIGIBLE_AFTER_MS = 48 * 60 * 60 * 1000;
 export const TWO_FACTOR_PROMPT_SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 export const TWO_FACTOR_PROMPT_NEVER = 253402300799000;
 

@@ -37,12 +37,15 @@ import { useLocation } from "react-router-dom";
 
 import {
   compose_shell_mode,
+  docked_size_limits,
+  DOCKED_MIN_WIDTH,
   WINDOW_HEIGHT_NORMAL,
   WINDOW_WIDTH,
   WINDOW_WIDTH_MINIMIZED,
 } from "@/components/compose/compose_shell_mode";
 import { compose_fade } from "@/components/compose/compose_motion";
 import { use_should_reduce_motion } from "@/provider";
+import { use_min_width } from "@/hooks/use_min_width";
 import { use_quick_panel_inset } from "@/hooks/use_panel_inset";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_translation } from "@/lib/i18n/context";
@@ -89,7 +92,8 @@ function ComposeWindowFallback({
     is_minimized,
     (preferences.compose_window_mode ?? "default") === "fullscreen",
   );
-  const is_narrow = window.innerWidth < 640;
+  const is_dockable = use_min_width(DOCKED_MIN_WIDTH);
+  const panel_inset = use_quick_panel_inset();
 
   return (
     <div
@@ -106,11 +110,11 @@ function ComposeWindowFallback({
       style={
         shell_mode === "minimized"
           ? { width: WINDOW_WIDTH_MINIMIZED }
-          : shell_mode === "docked" && !is_narrow
+          : shell_mode === "docked" && is_dockable
             ? {
                 width: WINDOW_WIDTH,
                 height: WINDOW_HEIGHT_NORMAL,
-                maxWidth: window.innerWidth - 48,
+                ...docked_size_limits(panel_inset),
               }
             : undefined
       }
@@ -401,8 +405,7 @@ export function ComposeManager({
       <div
         ref={container_ref}
         className="flex flex-row-reverse items-end gap-2 px-4 pb-0 overflow-x-auto scrollbar-compose"
-        style={{
-        }}
+        style={{}}
       >
         <AnimatePresence>
           {instances.map((instance) => (

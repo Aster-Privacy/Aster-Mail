@@ -36,6 +36,8 @@ export function GmailWizardHost({ on_close }: GmailWizardHostProps) {
   const { open_add_form } = state;
   const has_opened = useRef(false);
   const was_visible = useRef(false);
+  const accounts_when_opened = useRef(0);
+  const account_count = state.accounts.length;
 
   const at_account_limit = external_caps(limits, state.accounts).fetching
     .at_limit;
@@ -58,13 +60,22 @@ export function GmailWizardHost({ on_close }: GmailWizardHostProps) {
 
   useEffect(() => {
     if (state.show_add_form) {
+      if (!was_visible.current) accounts_when_opened.current = account_count;
       was_visible.current = true;
 
       return;
     }
 
-    if (was_visible.current) on_close();
-  }, [state.show_add_form, on_close]);
+    if (!was_visible.current) return;
+
+    was_visible.current = false;
+    on_close();
+    if (account_count > accounts_when_opened.current) {
+      window.dispatchEvent(
+        new CustomEvent("navigate-settings", { detail: "external_accounts" }),
+      );
+    }
+  }, [state.show_add_form, account_count, on_close]);
 
   if (!state.show_add_form) return null;
 

@@ -188,6 +188,38 @@ describe("forward composer attachment list", () => {
     ]);
   });
 
+  it("says that the original files are on their way", async () => {
+    vi.useFakeTimers();
+    try {
+      await render_body(false, {
+        attachments: [],
+        is_loading_attachments: true,
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(300);
+      });
+
+      expect(
+        container.querySelector("[data-testid='attachments_loading']"),
+      ).not.toBeNull();
+      expect(container.textContent).toContain("mail.attaching_original_files");
+
+      await render_body(false, {
+        attachments: [],
+        is_loading_attachments: false,
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(500);
+      });
+
+      expect(
+        container.querySelector("[data-testid='attachments_loading']"),
+      ).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("offers the text and the named files together", async () => {
     const include_quote = vi.fn();
 

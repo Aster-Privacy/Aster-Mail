@@ -22,6 +22,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@aster/ui";
 import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/solid";
 
+import { FilePickList } from "@/components/ui/file_pick_list";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
   Modal,
@@ -414,7 +415,7 @@ export function RecoverDataModal({
           )
         ) : (
           <>
-            <div className="mt-4 flex items-center gap-3">
+            <div className="mt-4">
               <input
                 ref={file_ref}
                 accept=".asc,.txt,.key,.pgp,application/pgp-keys,text/plain"
@@ -427,18 +428,22 @@ export function RecoverDataModal({
                   e.target.value = "";
                 }}
               />
-              <Button
+              <FilePickList
                 disabled={recovering}
-                variant="outline"
-                onClick={() => file_ref.current?.click()}
-              >
-                {t("common.recover_data_choose_file")}
-              </Button>
-              {key_file && (
-                <span className="min-w-0 truncate text-sm text-txt-secondary">
-                  {key_file.name}
-                </span>
-              )}
+                rows={[
+                  {
+                    id: "key",
+                    label: t("common.recover_data_choose_file"),
+                    description: key_file?.name ?? "ASC, KEY, PGP, TXT",
+                    on_press: () => file_ref.current?.click(),
+                  },
+                ]}
+                on_drop={(event) => {
+                  const dropped = event.dataTransfer.files?.[0];
+
+                  if (dropped) set_key_file(dropped);
+                }}
+              />
             </div>
             {render_password_field(
               "recover_data_key_file_password",

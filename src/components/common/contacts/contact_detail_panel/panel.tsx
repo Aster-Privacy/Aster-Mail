@@ -37,6 +37,7 @@ import {
   EnvelopeIcon,
   MagnifyingGlassIcon,
   PencilSquareIcon,
+  ArrowLeftIcon,
   ArrowUpOnSquareIcon,
   ArrowDownTrayIcon,
   ChatBubbleBottomCenterTextIcon,
@@ -99,7 +100,10 @@ import { ContactBirthdayInput } from "@/components/contacts/contact_birthday_inp
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { ContactHistoryPanel } from "@/components/contacts/contact_history_panel";
 import { ContactGroupsField } from "@/components/contacts/contact_groups_field";
+import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { show_toast } from "@/components/toast/simple_toast";
+import { use_unsaved_changes_guard } from "@/hooks/use_unsaved_changes_guard";
+import { has_open_overlay_layer } from "@/lib/overlay_layer_stack";
 import {
   can_share_contact_file,
   contact_vcard_file,
@@ -150,12 +154,14 @@ export function ContactDetailPanel({
   on_toggle_favorite,
   on_undo_change,
   on_toggle_group,
+  on_dirty_change,
   is_creating_new,
   is_submitting,
 }: ContactDetailPanelProps) {
   const [is_editing, set_is_editing] = useState(false);
   const [draft, set_draft] = useState<EditState | null>(null);
   const [show_more, set_show_more] = useState(false);
+  const [is_discard_open, set_is_discard_open] = useState(false);
   const [group_names, set_group_names] = useState<Record<string, string>>({});
   const file_input_ref = useRef<HTMLInputElement>(null);
   const draft_id_ref = useRef<string | undefined>(undefined);
@@ -251,6 +257,52 @@ export function ContactDetailPanel({
     };
   }, [assigned_group_ids]);
 
+  const is_dirty =
+    is_editing &&
+    !is_creating_new &&
+    !!draft &&
+    !!selected_contact &&
+    JSON.stringify(draft) !== JSON.stringify(to_edit_state(selected_contact));
+
+  const has_new_details =
+    is_creating_new &&
+    !!draft &&
+    JSON.stringify(draft) !== JSON.stringify(empty_edit_state());
+
+  useEffect(() => {
+    on_dirty_change?.(is_dirty);
+
+    return () => on_dirty_change?.(false);
+  }, [is_dirty, on_dirty_change]);
+
+  use_unsaved_changes_guard(is_dirty);
+
+  useEffect(() => {
+    if (!is_dirty || is_discard_open) return;
+
+    const ask_on_escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (has_open_overlay_layer()) return;
+
+      const target = event.target as HTMLElement;
+
+      if (
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.isContentEditable
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      set_is_discard_open(true);
+    };
+
+    document.addEventListener("keydown", ask_on_escape);
+
+    return () => document.removeEventListener("keydown", ask_on_escape);
+  }, [is_dirty, is_discard_open]);
+
   if ((!selected_contact && !is_creating_new) || !draft) {
     return null;
   }
@@ -302,15 +354,34 @@ export function ContactDetailPanel({
     set_is_editing(false);
   };
 
-  const handle_cancel = () => {
+  const discard_edits = () => {
+    set_is_discard_open(false);
     if (is_creating_new) {
       on_cancel_create?.();
 
       return;
     }
+    set_draft(selected_contact ? to_edit_state(selected_contact) : null);
+    set_is_editing(false);
+  };
+
+  const handle_cancel = () => {
+    if (is_creating_new) {
+      if (has_new_details) {
+        set_is_discard_open(true);
+      } else {
+        on_cancel_create?.();
+      }
+
+      return;
+    }
+    if (is_dirty) {
+      set_is_discard_open(true);
+
+      return;
+    }
     if (is_editing) {
-      set_draft(selected_contact ? to_edit_state(selected_contact) : null);
-      set_is_editing(false);
+      discard_edits();
 
       return;
     }
@@ -375,6 +446,7 @@ export function ContactDetailPanel({
       className="flex flex-1 min-h-0 flex-col min-w-0 relative"
       role="presentation"
       onKeyDown={(e) => {
+        if (is_discard_open) return;
         if (e.key === "Escape" && is_editing) {
           e.preventDefault();
           handle_cancel();
@@ -388,7 +460,23 @@ export function ContactDetailPanel({
         }
       }}
     >
-      <div className="flex-1 overflow-y-auto px-3 md:px-6 pt-6 pb-6 w-full">
+      <div className="flex flex-shrink-0 items-center gap-2 px-2 pt-2 md:hidden">
+        <button
+          aria-label={t("common.back")}
+          className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-txt-primary outline-none hover:bg-[var(--aster-hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
+          data-testid="contact_detail_back"
+          type="button"
+          onClick={handle_cancel}
+        >
+          <ArrowLeftIcon className="h-5 w-5 rtl:-scale-x-100" />
+        </button>
+        {is_creating_new && (
+          <h2 className="min-w-0 truncate text-[17px] font-semibold text-txt-primary">
+            {t("common.new_contact")}
+          </h2>
+        )}
+      </div>
+      <div className="flex-1 overflow-y-auto px-3 md:px-6 pt-3 md:pt-6 pb-6 w-full">
         {is_editing && (
           <div className="relative mb-14">
             <div
@@ -396,22 +484,23 @@ export function ContactDetailPanel({
               style={{ backgroundColor: banner }}
             />
             <div className="absolute -bottom-10 start-4">
-              <div className="relative group">
-                <ContactAvatar
-                  avatar_url={draft.avatar_url}
-                  className="ring-4 ring-surf-primary"
-                  email={draft.email_entries?.[0]?.value}
-                  name={`${draft.first_name || ""} ${draft.last_name || ""}`.trim()}
-                  size_px={92}
-                />
+              <div className="relative">
                 <Tooltip tip={t("common.change_photo")}>
                   <button
                     aria-label={t("common.change_photo")}
-                    className="aster_scrim absolute inset-0 flex items-center justify-center rounded-full opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                    className="profile_avatar_edit relative -m-1 block h-[100px] w-[100px] rounded-full p-1"
                     type="button"
                     onClick={() => file_input_ref.current?.click()}
                   >
-                    <CameraIcon className="w-7 h-7 text-white" />
+                    <ContactAvatar
+                      avatar_url={draft.avatar_url}
+                      email={draft.email_entries?.[0]?.value}
+                      name={`${draft.first_name || ""} ${draft.last_name || ""}`.trim()}
+                      size_px={92}
+                    />
+                    <span className="profile_avatar_edit_overlay absolute inset-1 flex items-center justify-center rounded-full bg-black/55">
+                      <CameraIcon className="h-6 w-6 text-white" />
+                    </span>
                   </button>
                 </Tooltip>
                 {draft.avatar_url && (
@@ -435,7 +524,7 @@ export function ContactDetailPanel({
                 />
               </div>
             </div>
-            <div className="absolute end-4 -bottom-6 flex items-center px-1.5 py-1 rounded-full bg-[var(--aster-floating-bg,var(--bg-primary))] shadow-[var(--aster-floating-shadow)]">
+            <div className="absolute end-2 top-1.5 md:end-4 md:top-auto md:-bottom-6 flex items-center px-1.5 py-1 rounded-full bg-[var(--aster-floating-bg,var(--bg-primary))] shadow-[var(--aster-floating-shadow)]">
               <ColorSwatchRow
                 class_name=""
                 label={t("common.color")}
@@ -507,7 +596,7 @@ export function ContactDetailPanel({
                     onSelect={() => on_toggle_favorite(selected_contact)}
                   >
                     {selected_contact.is_favorite ? (
-                      <StarSolidIcon className="w-4 h-4 text-amber-400" />
+                      <StarSolidIcon className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                     ) : (
                       <StarIcon className="w-4 h-4" />
                     )}
@@ -1159,6 +1248,17 @@ export function ContactDetailPanel({
           </div>
         </div>
       )}
+
+      <ConfirmationModal
+        cancel_text={t("common.cancel")}
+        confirm_text={t("common.discard")}
+        is_open={is_discard_open}
+        message={t("common.unsaved_changes_body")}
+        on_cancel={() => set_is_discard_open(false)}
+        on_confirm={discard_edits}
+        title={t("common.discard_changes_title")}
+        variant="danger"
+      />
     </div>
   );
 }

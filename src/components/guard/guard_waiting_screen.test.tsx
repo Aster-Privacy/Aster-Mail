@@ -24,7 +24,16 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { GuardWaitingScreen } from "@/components/guard/guard_waiting_screen";
+import {
+  format_guard_short_time,
+  format_guard_time,
+  GuardWaitingScreen,
+} from "@/components/guard/guard_waiting_screen";
+import {
+  set_display_locale,
+  set_display_time_format,
+  set_display_time_zone,
+} from "@/utils/date_format";
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({
@@ -96,6 +105,27 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+});
+
+describe("Guard times", () => {
+  afterEach(() => {
+    set_display_locale(undefined);
+    set_display_time_format(undefined);
+    set_display_time_zone(undefined);
+  });
+
+  it("follow the app's language, clock, and time zone", () => {
+    set_display_locale("de");
+    set_display_time_format("24h");
+    set_display_time_zone("Asia/Tokyo");
+
+    const iso = "2026-10-20T10:05:00Z";
+
+    expect(format_guard_time(iso)).toContain("20.10.2026");
+    expect(format_guard_time(iso)).toContain("19:05");
+    expect(format_guard_short_time(iso)).toContain("20. Okt");
+    expect(format_guard_short_time(iso)).toContain("19:05");
+  });
 });
 
 describe("GuardWaitingScreen", () => {

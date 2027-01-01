@@ -23,10 +23,7 @@ import { resolve } from "node:path";
 
 import { describe, it, expect } from "vitest";
 
-import {
-  resolve_mobile_section,
-  resolve_mobile_section_tab,
-} from "@/pages/mobile/settings/section_routing";
+import { resolve_mobile_section } from "@/pages/mobile/settings/section_routing";
 
 function union_members(): string[] {
   const source = readFileSync(
@@ -54,14 +51,15 @@ describe("resolve_mobile_section", () => {
   it("maps desktop-only section ids onto their mobile equivalent", () => {
     expect(resolve_mobile_section("signature")).toBe("signatures");
     expect(resolve_mobile_section("smtp_tokens")).toBe("bridge");
+    expect(resolve_mobile_section("compose")).toBe("compose");
     expect(resolve_mobile_section("updates")).toBe("about");
     expect(resolve_mobile_section("storage_addons")).toBe("storage");
     expect(resolve_mobile_section("credits")).toBe("billing");
-    expect(resolve_mobile_section("blocked")).toBe("sender_filters");
+    expect(resolve_mobile_section("sender_filters")).toBe("blocked");
     expect(resolve_mobile_section("filters")).toBe("mail_rules");
-    expect(resolve_mobile_section("vacation_reply")).toBe("sender_filters");
-    expect(resolve_mobile_section("export")).toBe("import");
-    expect(resolve_mobile_section("help")).toBe("feedback");
+    expect(resolve_mobile_section("vacation_reply")).toBe("vacation_reply");
+    expect(resolve_mobile_section("export")).toBe("export");
+    expect(resolve_mobile_section("help")).toBe("help");
   });
 
   it("rejects an unknown section instead of opening a blank screen", () => {
@@ -69,23 +67,5 @@ describe("resolve_mobile_section", () => {
     expect(resolve_mobile_section("")).toBeNull();
     expect(resolve_mobile_section(null)).toBeNull();
     expect(resolve_mobile_section(undefined)).toBeNull();
-  });
-});
-
-describe("resolve_mobile_section_tab", () => {
-  it("opens the matching Mail Management tab for a tab deep link", () => {
-    expect(resolve_mobile_section("auto_forward")).toBe("sender_filters");
-    expect(resolve_mobile_section_tab("auto_forward")).toBe("auto_forward");
-    expect(resolve_mobile_section_tab("blocked")).toBe("blocked");
-    expect(resolve_mobile_section_tab("allowlist")).toBe("allowlist");
-    expect(resolve_mobile_section_tab("screener")).toBe("screener");
-    expect(resolve_mobile_section_tab("vacation_reply")).toBe("vacation_reply");
-  });
-
-  it("leaves the default tab for links that name a whole section", () => {
-    expect(resolve_mobile_section_tab("sender_filters")).toBeNull();
-    expect(resolve_mobile_section_tab("billing")).toBeNull();
-    expect(resolve_mobile_section_tab("")).toBeNull();
-    expect(resolve_mobile_section_tab(null)).toBeNull();
   });
 });

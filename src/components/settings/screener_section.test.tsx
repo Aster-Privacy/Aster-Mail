@@ -274,7 +274,7 @@ describe("ScreenerSection", () => {
     await render();
 
     expect(container.textContent).toContain(
-      "Checked on your device. Your contacts never leave it.",
+      "This is checked on your device. Your contacts never leave it.",
     );
   });
 

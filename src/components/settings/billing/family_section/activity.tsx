@@ -103,8 +103,8 @@ export function ActivityContent({ members }: { members: FamilyMemberInfo[] }) {
         const r = await get_activity_log(p, 20, ft);
 
         if (r.data) {
-          if (p === 1) set_entries(r.data.entries);
-          else set_entries((prev) => [...prev, ...r.data!.entries]);
+          if (p === 1) set_entries(r.data.entries ?? []);
+          else set_entries((prev) => [...prev, ...(r.data!.entries ?? [])]);
           set_total(r.data.total);
           set_page(p);
         } else {

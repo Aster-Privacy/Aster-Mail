@@ -18,12 +18,19 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import {
   ChevronDownIcon,
   MagnifyingGlassIcon,
 } from "@heroicons/react/16/solid";
 
+import { CheckIcon } from "@heroicons/react/24/solid";
 import {
   Popover,
   PopoverContent,
@@ -74,6 +81,7 @@ export function TimeZonePicker({
   const [is_open, set_is_open] = useState(false);
   const [query, set_query] = useState("");
   const [show_all, set_show_all] = useState(false);
+  const [active_id, set_active_id] = useState("");
   const list_ref = useRef<HTMLDivElement>(null);
 
   const all_options = useMemo(() => build_time_zone_options(), []);
@@ -116,7 +124,14 @@ export function TimeZonePicker({
     if (is_open) return;
     set_query("");
     set_show_all(false);
+    set_active_id("");
   }, [is_open]);
+
+  useEffect(() => {
+    list_ref.current
+      ?.querySelector('[data-active="true"]')
+      ?.scrollIntoView({ block: "nearest" });
+  }, [active_id]);
 
   useEffect(() => {
     const node = list_ref.current;
@@ -158,6 +173,35 @@ export function TimeZonePicker({
     set_is_open(false);
   };
 
+  const row_ids = [
+    ...(!normalized_query ? ["auto"] : []),
+    ...visible_options.map((option) => option.id),
+  ];
+  const highlighted_id = row_ids.includes(active_id)
+    ? active_id
+    : normalized_query
+      ? row_ids[0]
+      : undefined;
+
+  const handle_search_key = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter" && highlighted_id) {
+      event.preventDefault();
+      handle_select(highlighted_id);
+
+      return;
+    }
+    const move =
+      event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+
+    if (!move || row_ids.length === 0) return;
+    event.preventDefault();
+    const current = highlighted_id ? row_ids.indexOf(highlighted_id) : -1;
+
+    set_active_id(
+      row_ids[Math.min(row_ids.length - 1, Math.max(0, current + move))],
+    );
+  };
+
   const render_row = (
     id: string,
     primary: string,
@@ -167,7 +211,8 @@ export function TimeZonePicker({
     <button
       key={id}
       aria-pressed={value === id}
-      className="flex w-full items-center gap-3 rounded-[var(--aster-radius-item)] px-2.5 py-2 text-start transition-colors hover:bg-[var(--aster-floating-hover)]"
+      className={`flex w-full items-center gap-3 rounded-[var(--aster-radius-item)] px-2.5 py-2 text-start transition-colors hover:bg-[var(--aster-floating-hover)] ${highlighted_id === id ? "bg-[var(--aster-floating-hover)]" : ""}`}
+      data-active={highlighted_id === id}
       type="button"
       onClick={() => handle_select(id)}
     >
@@ -176,14 +221,20 @@ export function TimeZonePicker({
           {primary}
         </span>
         {secondary && (
-          <span className="block truncate text-[11px] text-txt-muted">
+          <span className="block truncate text-[12px] text-txt-secondary">
             {secondary}
           </span>
         )}
       </span>
-      <span className="flex-shrink-0 text-[11px] tabular-nums text-txt-muted">
+      <span className="flex-shrink-0 text-[12px] tabular-nums text-txt-secondary">
         {trailing}
       </span>
+      {value === id && (
+        <CheckIcon
+          aria-hidden="true"
+          className="h-4 w-4 flex-shrink-0 text-[var(--accent-color)]"
+        />
+      )}
     </button>
   );
 
@@ -195,14 +246,14 @@ export function TimeZonePicker({
           type="button"
         >
           <span className="min-w-0 truncate">{trigger_label}</span>
-          <ChevronDownIcon className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 group-data-[state=open]:rotate-180" />
+          <ChevronDownIcon className="h-4 w-4 shrink-0 text-txt-secondary transition-transform duration-200 group-data-[state=open]:rotate-180" />
         </button>
       </PopoverTrigger>
       <PopoverContent
         align="end"
         className="settings_zone_menu flex flex-col w-[340px] p-0"
       >
-        <div className="flex items-center gap-2 border-b border-[var(--aster-floating-divider)] px-3.5 py-2.5">
+        <div className="settings_zone_search flex shrink-0 items-center gap-2">
           <MagnifyingGlassIcon className="h-4 w-4 flex-shrink-0 text-txt-muted" />
           <input
             autoFocus
@@ -210,7 +261,11 @@ export function TimeZonePicker({
             className="min-w-0 w-full bg-transparent text-[14px] text-txt-primary placeholder:text-txt-muted focus:outline-none"
             placeholder={t("settings.time_zone_search_placeholder")}
             value={query}
-            onChange={(event) => set_query(event.target.value)}
+            onChange={(event) => {
+              set_query(event.target.value);
+              set_active_id("");
+            }}
+            onKeyDown={handle_search_key}
           />
         </div>
         <div
@@ -229,7 +284,7 @@ export function TimeZonePicker({
               option.id,
               option.city,
               option.region
-                ? `${option.region} · ${option.offset_label}`
+                ? `${option.region}, ${option.offset_label}`
                 : option.offset_label,
               format_time_in_zone(option.id, use_24h),
             ),
@@ -242,7 +297,7 @@ export function TimeZonePicker({
         </div>
         {!normalized_query && !show_all && (
           <button
-            className="w-full border-t border-[var(--aster-floating-divider)] px-3 py-2.5 text-[12px] font-medium text-txt-secondary transition-colors hover:text-txt-primary"
+            className="m-1.5 mt-0 shrink-0 rounded-[var(--aster-radius-item)] px-3 py-2 text-[13px] font-medium text-txt-secondary transition-colors hover:bg-[var(--aster-floating-hover)] hover:text-txt-primary"
             type="button"
             onClick={() => set_show_all(true)}
           >

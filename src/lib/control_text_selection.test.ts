@@ -233,10 +233,8 @@ describe("composer and chrome source", () => {
     const dropdown = source("src/components/ui/dropdown_menu.tsx");
     const context = source("src/components/ui/context_menu.tsx");
 
-    expect(line_with(dropdown, "cn(MENU_MAX_HEIGHT")).toContain("select-none");
-    expect(line_with(dropdown, "overflow-y-auto overflow-x-hidden")).toContain(
-      "select-none",
-    );
+    expect(line_with(dropdown, "const MENU_FRAME =")).toContain("select-none");
+    expect(line_with(dropdown, "cn(MENU_MAX_HEIGHT")).toContain("MENU_FRAME");
     expect(context.match(/"select-none[ "]/g)?.length).toBe(2);
   });
 

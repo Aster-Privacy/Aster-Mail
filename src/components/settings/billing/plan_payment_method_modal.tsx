@@ -21,9 +21,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CheckIcon } from "@heroicons/react/20/solid";
 import {
-  CreditCardIcon,
-  CurrencyDollarIcon,
-  ArrowPathIcon,
   ShieldCheckIcon,
   SparklesIcon,
   TagIcon,
@@ -35,6 +32,16 @@ import {
   CoinStack,
   SecurityMarks,
 } from "@/components/settings/billing/payment_brand_marks";
+import {
+  PlanHighlights,
+  plan_rows_for,
+} from "@/components/register/plan_pricing/plan_highlights";
+import {
+  choice_group,
+  choice_mark,
+  choice_row,
+  plan_title,
+} from "@/components/settings/billing/checkout_parts";
 import { PlanFeaturesModal } from "@/components/settings/billing/plan_features_modal";
 import {
   Modal,
@@ -52,7 +59,6 @@ import {
   special_offer_term_months,
   type SpecialOfferPlanPricing,
 } from "@/lib/special_offer";
-import text_logo_url from "@/assets/text_logo.webp";
 
 export interface plan_term_option {
   id: string;
@@ -95,6 +101,7 @@ interface plan_payment_method_modal_props {
   credits_apply_to_card?: boolean;
   discount_percent_off?: number;
   discount_duration_months?: number;
+  applied_discount_percent?: number | null;
   special_offer?: SpecialOfferPlanPricing;
   card_currency?: string;
   promo_slot?: ReactNode;
@@ -103,36 +110,11 @@ interface plan_payment_method_modal_props {
   on_choose_crypto: (term_id?: string) => void;
 }
 
-const selected_tint =
-  "color-mix(in srgb, var(--accent-color) 14%, transparent)";
-
 function section_heading(text: string) {
   return (
-    <p className="mb-2 text-[12px] font-semibold text-txt-muted">{text}</p>
-  );
-}
-
-const tile_base =
-  "relative rounded-[var(--aster-radius-control)] border-0 text-start transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] disabled:pointer-events-none disabled:opacity-50";
-
-function tile_style(active: boolean) {
-  return active ? { backgroundColor: selected_tint } : undefined;
-}
-
-function tile_check(active: boolean) {
-  if (!active) return null;
-
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute end-2 top-2 flex h-4 w-4 items-center justify-center rounded-full"
-      style={{ backgroundColor: "var(--accent-color)" }}
-    >
-      <CheckIcon
-        className="h-2.5 w-2.5"
-        style={{ color: "var(--accent-fg, #ffffff)" }}
-      />
-    </span>
+    <p className="mb-2 px-1 text-[13px] font-semibold text-txt-primary">
+      {text}
+    </p>
   );
 }
 
@@ -153,6 +135,7 @@ export function PlanPaymentMethodModal({
   credits_apply_to_card = true,
   discount_percent_off,
   discount_duration_months,
+  applied_discount_percent,
   special_offer,
   card_currency,
   promo_slot,
@@ -190,13 +173,6 @@ export function PlanPaymentMethodModal({
     (choice) => choice.id === selected_plan_id,
   );
   const summary_name = active_choice?.name ?? plan_name;
-  const best_value_id = (term_options ?? []).reduce<plan_term_option | null>(
-    (best, option) =>
-      option.save_cents > 0 && (!best || option.save_cents > best.save_cents)
-        ? option
-        : best,
-    null,
-  )?.id;
   const credit_amount =
     credits_apply_to_card && credit_balance_cents && credit_balance_cents > 0
       ? format_price(credit_balance_cents)
@@ -316,9 +292,27 @@ export function PlanPaymentMethodModal({
   const summary_per_month_cents =
     summary_quote?.offer_per_month_cents ??
     to_method_cents(effective_method, active_option?.per_month_cents ?? 0);
+  const summary_list_total_cents = to_method_cents(
+    effective_method,
+    active_option?.total_cents ?? 0,
+  );
+  const applied_discount_cents =
+    !summary_quote && applied_discount_percent && applied_discount_percent > 0
+      ? Math.min(
+          summary_list_total_cents,
+          Math.round(
+            (summary_list_total_cents * applied_discount_percent) / 100,
+          ),
+        )
+      : 0;
+  const summary_saved_cents =
+    summary_quote?.offer_save_cents ?? applied_discount_cents;
+  const highlight_rows = plan_rows_for(
+    comparison_plan_code ?? selected_plan_id,
+  );
   const summary_total_cents =
     summary_quote?.offer_total_cents ??
-    to_method_cents(effective_method, active_option?.total_cents ?? 0);
+    summary_list_total_cents - applied_discount_cents;
   const card_charged_in_usd =
     effective_method === "card" &&
     !!card_currency &&
@@ -327,7 +321,7 @@ export function PlanPaymentMethodModal({
     ? format_for(effective_method, summary_total_cents)
     : null;
   const save_badge = special_offer ? (
-    <span className="flex-shrink-0 text-[12px] font-semibold text-[var(--accent-color)]">
+    <span className="flex-shrink-0 text-[12px] font-semibold text-[var(--accent-text)]">
       {t("settings.special_offer_save_badge", {
         percent: String(special_offer.percent_off),
       })}
@@ -358,21 +352,18 @@ export function PlanPaymentMethodModal({
     id: pay_method;
     label: string;
     note: string;
-    icon: typeof CreditCardIcon;
     disabled: boolean;
   }[] = [
     {
       id: "card",
       label: t("settings.checkout_method_card"),
       note: t("settings.checkout_method_card_note"),
-      icon: CreditCardIcon,
       disabled: card_unavailable,
     },
     {
       id: "crypto",
       label: t("settings.checkout_method_crypto"),
       note: t("settings.crypto_no_renew_notice"),
-      icon: CurrencyDollarIcon,
       disabled: false,
     },
   ];
@@ -401,17 +392,15 @@ export function PlanPaymentMethodModal({
       on_close={request_close}
       size="2xl"
     >
-      <ModalHeader className="pb-4">
-        <ModalTitle className="text-lg">
-          {t("settings.checkout_review_title")}
-        </ModalTitle>
+      <ModalHeader>
+        <ModalTitle>{t("settings.checkout_review_title")}</ModalTitle>
       </ModalHeader>
-      <ModalBody className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_312px]">
-        <div className="min-w-0 space-y-5">
+      <ModalBody className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-6">
           {plan_choices && plan_choices.length > 1 && (
             <div>
               {section_heading(t("settings.change_plan"))}
-              <div className="grid gap-2 sm:grid-cols-3" role="radiogroup">
+              <div className={choice_group} role="radiogroup">
                 {plan_choices.map((choice) => {
                   const active = choice.id === selected_plan_id;
 
@@ -419,34 +408,26 @@ export function PlanPaymentMethodModal({
                     <button
                       key={choice.id}
                       aria-checked={active}
-                      className={`${tile_base} flex flex-col px-3 pb-3 pt-3 ${
-                        active
-                          ? ""
-                          : "bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)]"
-                      }`}
+                      className={`${choice_row} items-center`}
                       disabled={busy}
                       role="radio"
-                      style={tile_style(active)}
                       type="button"
                       onClick={() => on_select_plan?.(choice.id)}
                     >
-                      {tile_check(active)}
-                      <span className="block pe-5 text-[13px] font-semibold text-txt-primary">
-                        {choice.name}
+                      {choice_mark(active)}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[14px] font-medium text-txt-primary">
+                          {choice.name}
+                        </span>
+                        {choice.note && (
+                          <span className="mt-0.5 block text-[12px] text-txt-muted">
+                            {choice.note}
+                          </span>
+                        )}
                       </span>
-                      <span className="mt-1 block text-[15px] font-bold text-txt-primary">
+                      <span className="flex-shrink-0 text-[14px] font-semibold text-txt-primary">
                         {choice.price_label}
                       </span>
-                      {choice.is_recommended && (
-                        <span className="mt-1 block text-[12px] font-semibold text-[var(--accent-color)]">
-                          {t("settings.plan_recommended")}
-                        </span>
-                      )}
-                      {choice.note && (
-                        <span className="mt-1 block text-[11px] leading-snug text-txt-muted">
-                          {choice.note}
-                        </span>
-                      )}
                     </button>
                   );
                 })}
@@ -457,64 +438,43 @@ export function PlanPaymentMethodModal({
           {term_options && term_options.length > 1 && (
             <div>
               {section_heading(t("settings.checkout_term_title"))}
-              <div className="space-y-2" role="radiogroup">
+              <div className={choice_group} role="radiogroup">
                 {term_options.map((option) => {
                   const active = option.id === term_id;
                   const term_quote = option_offer_quote(
                     effective_method,
                     option,
                   );
+                  const save_cents =
+                    term_quote?.offer_save_cents ?? option.save_cents;
 
                   return (
                     <button
                       key={option.id}
                       aria-checked={active}
-                      className={`${tile_base} flex w-full items-center gap-3 py-3 pe-9 ps-4 ${
-                        active
-                          ? ""
-                          : "bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)]"
-                      }`}
+                      className={`${choice_row} items-center`}
                       disabled={busy}
                       role="radio"
-                      style={tile_style(active)}
                       type="button"
                       onClick={() => {
                         set_active_term(option.id);
                         on_select_term?.(option.id);
                       }}
                     >
-                      {tile_check(active)}
+                      {choice_mark(active)}
                       <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-2">
-                          <span className="text-[13px] font-semibold text-txt-primary">
-                            {option.label}
-                          </span>
-                          {term_quote
-                            ? save_badge
-                            : !special_offer &&
-                              option.id === best_value_id && (
-                                <span className="text-[12px] font-semibold text-[var(--accent-color)]">
-                                  {t("settings.best_value")}
-                                </span>
-                              )}
+                        <span className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-txt-primary">
+                          <span>{option.label}</span>
+                          {term_quote && save_badge}
                         </span>
-                        {term_quote ? (
-                          <span className="text-txt-secondary mt-0.5 block text-[11px] leading-snug">
+                        {save_cents > 0 && (
+                          <span className="mt-0.5 block text-[12px] font-medium text-[var(--accent-text)]">
                             {t("settings.checkout_term_save", {
-                              amount: format_for(
-                                effective_method,
-                                term_quote.offer_save_cents,
-                              ),
+                              amount: term_quote
+                                ? format_for(effective_method, save_cents)
+                                : format_price(save_cents),
                             })}
                           </span>
-                        ) : (
-                          option.save_cents > 0 && (
-                            <span className="text-txt-secondary mt-0.5 block text-[11px] leading-snug">
-                              {t("settings.checkout_term_save", {
-                                amount: format_price(option.save_cents),
-                              })}
-                            </span>
-                          )
                         )}
                       </span>
                       {term_quote ? (
@@ -522,14 +482,14 @@ export function PlanPaymentMethodModal({
                           className="flex-shrink-0 text-end"
                           data-special-offer-term={option.id}
                         >
-                          <span className="block text-[11px]">
+                          <span className="block text-[12px]">
                             {original_per_month(
                               effective_method,
                               term_quote.list_per_month_cents,
                               "text-txt-muted",
                             )}
                           </span>
-                          <span className="block text-[15px] font-bold text-txt-primary">
+                          <span className="block text-[14px] font-semibold text-txt-primary">
                             {t("settings.checkout_term_per_month", {
                               amount: format_for(
                                 effective_method,
@@ -537,7 +497,7 @@ export function PlanPaymentMethodModal({
                               ),
                             })}
                           </span>
-                          <span className="block text-[11px] text-txt-muted">
+                          <span className="block text-[12px] text-txt-muted">
                             {t("settings.checkout_term_total", {
                               amount: format_for(
                                 effective_method,
@@ -548,16 +508,18 @@ export function PlanPaymentMethodModal({
                         </span>
                       ) : (
                         <span className="flex-shrink-0 text-end">
-                          <span className="block text-[15px] font-bold text-txt-primary">
+                          <span className="block text-[14px] font-semibold text-txt-primary">
                             {t("settings.checkout_term_per_month", {
                               amount: format_price(option.per_month_cents),
                             })}
                           </span>
-                          <span className="block text-[11px] text-txt-muted">
-                            {t("settings.checkout_term_total", {
-                              amount: format_price(option.total_cents),
-                            })}
-                          </span>
+                          {option.total_cents !== option.per_month_cents && (
+                            <span className="mt-0.5 block text-[12px] text-txt-muted">
+                              {t("settings.checkout_term_total", {
+                                amount: format_price(option.total_cents),
+                              })}
+                            </span>
+                          )}
                         </span>
                       )}
                     </button>
@@ -569,44 +531,36 @@ export function PlanPaymentMethodModal({
 
           <div>
             {section_heading(t("settings.payment_details"))}
-            <div className="space-y-2" role="radiogroup">
+            <div className={choice_group} role="radiogroup">
               {methods.map((entry) => {
                 const active = entry.id === effective_method;
-                const MethodIcon = entry.icon;
                 const quote = offer_quote(entry.id);
 
                 return (
                   <button
                     key={entry.id}
                     aria-checked={active}
-                    className={`${tile_base} flex w-full items-start gap-3 py-3.5 pe-9 ps-4 ${
-                      active
-                        ? ""
-                        : "bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)]"
-                    }`}
+                    className={`${choice_row} items-start`}
                     disabled={busy || entry.disabled}
                     role="radio"
-                    style={tile_style(active)}
                     type="button"
                     onClick={() => set_method(entry.id)}
                   >
-                    {tile_check(active)}
-                    <MethodIcon className="mt-px h-5 w-5 flex-shrink-0 text-txt-primary" />
+                    {choice_mark(active)}
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[13px] font-semibold text-txt-primary">
+                      <span className="block text-[14px] font-medium leading-5 text-txt-primary">
                         {entry.label}
                       </span>
-                      <span className="mt-0.5 block text-[11px] leading-snug text-txt-muted">
+                      <span className="mt-0.5 block text-[12px] leading-snug text-txt-muted">
                         {entry.note}
                       </span>
-                      {entry.id === "card" && (
+                      {entry.id === "card" ? (
                         <CardBrandMarks class_name="mt-2.5" />
-                      )}
-                      {entry.id === "crypto" && (
+                      ) : (
                         <CoinStack class_name="mt-2.5" />
                       )}
                       {entry.id === "card" && discount_note && (
-                        <span className="text-txt-secondary mt-2 flex items-start gap-1.5 text-[11px] leading-snug">
+                        <span className="text-txt-secondary mt-2 flex items-start gap-1.5 text-[12px] leading-snug">
                           <TagIcon className="mt-px h-3.5 w-3.5 flex-shrink-0" />
                           <span>{discount_note}</span>
                         </span>
@@ -614,7 +568,7 @@ export function PlanPaymentMethodModal({
                       {entry.id === "card" &&
                         credit_amount &&
                         !offer_quote("card") && (
-                          <span className="text-txt-secondary mt-2 flex items-start gap-1.5 text-[11px] leading-snug">
+                          <span className="text-txt-secondary mt-2 flex items-start gap-1.5 text-[12px] leading-snug">
                             <SparklesIcon className="mt-px h-3.5 w-3.5 flex-shrink-0" />
                             <span>
                               {t("settings.credits_will_be_applied", {
@@ -629,14 +583,14 @@ export function PlanPaymentMethodModal({
                         className="flex flex-shrink-0 flex-col items-end gap-1 text-end"
                         data-special-offer-price={entry.id}
                       >
-                        <span className="text-[11px] leading-none">
+                        <span className="text-[12px] leading-none">
                           {original_per_month(
                             entry.id,
                             quote.list_per_month_cents,
                             "text-txt-muted",
                           )}
                         </span>
-                        <span className="text-[15px] font-bold leading-tight text-txt-primary">
+                        <span className="text-[14px] font-semibold leading-tight text-txt-primary">
                           {t("settings.checkout_term_per_month", {
                             amount: format_for(
                               entry.id,
@@ -652,79 +606,26 @@ export function PlanPaymentMethodModal({
               })}
             </div>
             {card_unavailable && (
-              <p className="mt-2 px-1 text-[11px] leading-relaxed text-txt-muted">
+              <p className="mt-2 px-1 text-[12px] leading-relaxed text-txt-muted">
                 {on_onion
                   ? t("settings.billing_onion_card_notice")
                   : t("settings.checkout_card_term_unavailable")}
               </p>
             )}
-            <ul className="mt-4 space-y-2.5 px-1">
-              {effective_method === "card" && (
-                <li>
-                  <SecurityMarks label={t("settings.stripe_secure_short")} />
-                </li>
-              )}
-              <li className="flex items-center gap-1.5 text-[11px] leading-snug text-txt-muted">
-                <ShieldCheckIcon
-                  aria-hidden="true"
-                  className="text-txt-tertiary h-[13px] w-[13px] flex-shrink-0"
-                />
-                <span>{t("settings.money_back_guarantee")}</span>
-              </li>
-              {effective_method === "card" && (
-                <li className="flex items-start gap-1.5 text-[11px] leading-snug text-txt-muted">
-                  <ArrowPathIcon
-                    aria-hidden="true"
-                    className="text-txt-tertiary mt-px h-[13px] w-[13px] flex-shrink-0"
-                  />
-                  <span>{t("settings.autorenew_notice_short")}</span>
-                </li>
-              )}
-            </ul>
           </div>
 
           {promo_slot && <div data-checkout-promo>{promo_slot}</div>}
         </div>
 
         <aside className="min-w-0">
-          <div className="plan_galaxy rounded-[var(--aster-radius-control)] p-4">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-[12px] font-semibold plan_galaxy_text_muted">
-                {t("settings.domain_purchase_order_summary")}
-              </p>
-              <img
-                alt="Aster"
-                className="h-4 w-auto flex-shrink-0 opacity-80"
-                decoding="async"
-                draggable={false}
-                {...{ fetchpriority: "high" }}
-                height={16}
-                src={text_logo_url}
-              />
-            </div>
-
-            <div className="mt-3 flex items-start justify-between gap-2">
-              <span className="text-[15px] font-bold plan_galaxy_text_primary">
-                {summary_name}
-              </span>
-              {summary_quote
-                ? save_badge
-                : !special_offer &&
-                  active_option &&
-                  active_option.id === best_value_id && (
-                    <span className="flex-shrink-0 text-[12px] font-semibold text-[var(--accent-color)]">
-                      {t("settings.best_value")}
-                    </span>
-                  )}
-            </div>
+          <div className="rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)] p-5">
+            {plan_title(summary_name)}
 
             {active_option && (
               <>
-                <div className="mt-3 space-y-1.5 text-[12px] plan_galaxy_text_body">
+                <div className="mt-3 space-y-2 text-[13px] text-txt-secondary">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="plan_galaxy_text_muted">
-                      {active_option.label}
-                    </span>
+                    <span>{active_option.label}</span>
                     <span
                       className="flex flex-wrap items-baseline justify-end gap-x-1.5"
                       data-special-offer-summary={
@@ -735,7 +636,7 @@ export function PlanPaymentMethodModal({
                         original_per_month(
                           effective_method,
                           summary_quote.list_per_month_cents,
-                          "plan_galaxy_text_muted",
+                          "text-txt-muted",
                         )}
                       <span>
                         {t("settings.checkout_term_per_month", {
@@ -747,76 +648,65 @@ export function PlanPaymentMethodModal({
                       </span>
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="plan_galaxy_text_muted">
-                      {t("common.subtotal")}
-                    </span>
-                    <span>
-                      {format_for(
-                        effective_method,
-                        summary_total_cents +
-                          (summary_quote?.offer_save_cents ?? 0),
-                      )}
-                    </span>
-                  </div>
-                  {summary_quote ? (
-                    <div className="flex items-center justify-between gap-2 font-semibold plan_galaxy_text_primary">
-                      <span>
-                        {t("settings.special_offer_save_badge", {
-                          percent: String(special_offer?.percent_off ?? 0),
-                        })}
-                      </span>
-                      <span>
-                        -
-                        {format_for(
-                          effective_method,
-                          summary_quote.offer_save_cents,
-                        )}
-                      </span>
-                    </div>
-                  ) : (
-                    active_option.save_cents > 0 && (
-                      <div
-                        className="flex justify-end text-[11px] font-semibold"
-                        style={{
-                          color:
-                            "var(--plan_galaxy_accent, var(--accent-color, #3b82f6))",
-                        }}
-                      >
-                        {t("settings.checkout_term_save", {
-                          amount: format_price(active_option.save_cents),
-                        })}
+                  {summary_saved_cents > 0 && (
+                    <>
+                      <div className="flex items-center justify-between gap-2">
+                        <span>{t("common.subtotal")}</span>
+                        <span>
+                          {format_for(
+                            effective_method,
+                            summary_total_cents + summary_saved_cents,
+                          )}
+                        </span>
                       </div>
-                    )
+                      <div
+                        className="flex items-center justify-between gap-2 font-medium text-[var(--accent-text)]"
+                        data-applied-discount={
+                          applied_discount_cents > 0 ? true : undefined
+                        }
+                      >
+                        <span>
+                          {t("settings.special_offer_save_badge", {
+                            percent: String(
+                              summary_quote
+                                ? (special_offer?.percent_off ?? 0)
+                                : applied_discount_percent,
+                            ),
+                          })}
+                        </span>
+                        <span>
+                          -{format_for(effective_method, summary_saved_cents)}
+                        </span>
+                      </div>
+                    </>
                   )}
                 </div>
 
-                <div className="plan_galaxy_divider mt-3 border-t pt-3">
-                  <div className="flex items-end justify-between gap-2">
-                    <span className="text-[12px] font-semibold plan_galaxy_text_muted">
-                      {t("settings.checkout_amount_due")}
-                    </span>
-                    <span className="text-[22px] font-bold leading-none plan_galaxy_text_primary">
-                      {amount_due}
-                    </span>
-                  </div>
-                  {offer_renewal_note && (
-                    <p className="mt-2 text-[11px] leading-snug plan_galaxy_text_muted">
-                      {offer_renewal_note}
-                    </p>
-                  )}
-                  {card_charged_in_usd && (
-                    <p className="mt-2 text-[11px] leading-snug plan_galaxy_text_muted">
-                      {t("settings.crypto_charged_in_usd")}
-                    </p>
-                  )}
+                <div className="mt-4 flex items-end justify-between gap-2">
+                  <span className="text-[14px] font-medium text-txt-primary">
+                    {t("settings.checkout_amount_due")}
+                  </span>
+                  <span className="text-[24px] font-semibold leading-none text-txt-primary">
+                    {amount_due}
+                  </span>
                 </div>
+                {offer_renewal_note && (
+                  <p className="mt-2 text-[12px] leading-snug text-txt-muted">
+                    {offer_renewal_note}
+                  </p>
+                )}
+                {card_charged_in_usd && (
+                  <p className="mt-2 text-[12px] leading-snug text-txt-muted">
+                    {t("settings.crypto_charged_in_usd")}
+                  </p>
+                )}
               </>
             )}
 
             <Button
               className="mt-4 w-full"
               disabled={busy}
+              size="lg"
               variant="depth"
               onClick={handle_continue}
             >
@@ -831,7 +721,7 @@ export function PlanPaymentMethodModal({
             {offer_switch_label && (
               <button
                 data-special-offer-switch
-                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded text-[12px] font-semibold plan_galaxy_text_primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
+                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded text-[12px] font-semibold text-txt-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
                 type="button"
                 onClick={apply_offer_switch}
               >
@@ -840,31 +730,56 @@ export function PlanPaymentMethodModal({
               </button>
             )}
 
-            {features && features.length > 0 && (
-              <div className="plan_galaxy_divider mt-3 border-t pt-3">
-                <p className="text-[12px] font-semibold plan_galaxy_text_primary">
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[12px] leading-snug text-txt-muted">
+              <span className="flex items-center gap-1.5">
+                <ShieldCheckIcon
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 flex-shrink-0"
+                />
+                {t("settings.money_back_guarantee")}
+              </span>
+              {effective_method === "card" && (
+                <SecurityMarks
+                  class_name="!text-[12px]"
+                  label={t("settings.stripe_secure_short")}
+                />
+              )}
+            </div>
+
+            {has_plan_features && (
+              <div className="mt-6">
+                <p className="text-[13px] font-semibold text-txt-primary">
                   {t("settings.checkout_what_you_get")}
                 </p>
-                <ul className="mt-2 space-y-1.5">
-                  {features.slice(0, 5).map((feature, index) => (
-                    <li
-                      key={index}
-                      className="flex items-start gap-2 text-[12px] leading-snug plan_galaxy_text_body"
-                    >
-                      <CheckIcon className="plan_galaxy_text_muted mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
-                      <span>{feature.label}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button
-                  className="mt-3 w-full"
-                  size="sm"
-                  variant="secondary"
+                {highlight_rows.length > 0 ? (
+                  <PlanHighlights class_name="mt-3" rows={highlight_rows} />
+                ) : (
+                  <ul className="mt-3 space-y-2.5">
+                    {features?.slice(0, 5).map((feature, index) => (
+                      <li
+                        key={index}
+                        className="flex items-start gap-3 text-[13px] leading-5 text-txt-secondary"
+                      >
+                        <CheckIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-txt-primary" />
+                        <span>{feature.label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <button
+                  className="mx-auto mt-5 block rounded text-center text-[13px] font-medium text-[var(--accent-text)] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
+                  type="button"
                   onClick={() => set_features_open(true)}
                 >
                   {t("auth.plan_view_full_features")}
-                </Button>
+                </button>
               </div>
+            )}
+
+            {effective_method === "card" && (
+              <p className="mt-5 text-[12px] leading-snug text-txt-muted">
+                {t("settings.autorenew_notice_short")}
+              </p>
             )}
           </div>
         </aside>

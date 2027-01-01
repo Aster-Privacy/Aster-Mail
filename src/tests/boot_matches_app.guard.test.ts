@@ -80,7 +80,7 @@ function normalize(value: string | undefined): string {
 const boot_retry = declarations(block_in(head_css, ".boot_retry"));
 
 describe("boot screen legal links match the app footer", () => {
-  it("lists Terms, then Privacy, with a faded dot between them", () => {
+  it("lists Terms, then Privacy, with only space between them", () => {
     const nav = shell.querySelector(".boot_footer .boot_legal")!;
     const links = [...nav.querySelectorAll("a")];
 
@@ -92,14 +92,10 @@ describe("boot screen legal links match the app footer", () => {
       "https://astermail.org/terms",
       "https://astermail.org/privacy",
     ]);
-    expect(nav.querySelector("span")?.textContent).toBe("·");
-    expect(nav.querySelector("span")?.getAttribute("aria-hidden")).toBe("true");
-    expect(declarations(block_in(head_css, ".boot_legal span")).opacity).toBe(
-      "0.6",
-    );
+    expect(nav.textContent).not.toContain("\u00b7");
   });
 
-  it("uses the footer's 12 px muted text and 8 px gap", () => {
+  it("uses the footer's 12 px muted text and 16 px gap", () => {
     const legal = declarations(block_in(head_css, ".boot_legal"));
 
     expect(shell.querySelector(".boot_apps")).toBeNull();
@@ -108,7 +104,7 @@ describe("boot screen legal links match the app footer", () => {
     expect(legal["grid-template-columns"]).toBeUndefined();
     expect(legal["font-size"]).toBe("12px");
     expect(legal["line-height"]).toBe("20px");
-    expect(legal.gap).toBe("8px");
+    expect(legal.gap).toBe("16px");
     expect(legal.color).toBe("var(--boot-muted)");
     expect(declarations(block_in(head_css, ".boot_legal a:hover")).color).toBe(
       "var(--boot-text)",
@@ -135,9 +131,9 @@ describe("boot screen legal links match the app footer", () => {
       "https://astermail.org/privacy",
     );
     expect(footer).toContain(
-      "flex items-center justify-center gap-2 text-txt-muted",
+      "flex items-center justify-center gap-4 text-txt-muted",
     );
-    expect(footer).toContain('className="opacity-60"');
+    expect(footer).not.toContain('className="opacity-60"');
     expect(footer).toContain(
       "rounded-sm text-txt-muted hover:text-txt-primary",
     );

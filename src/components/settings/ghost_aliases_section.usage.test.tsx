@@ -26,7 +26,9 @@ const state = vi.hoisted(() => ({
   list: vi.fn(),
 }));
 
-vi.mock("@/stores/ghost_alias_store", () => ({ register_ghost_email: vi.fn() }));
+vi.mock("@/stores/ghost_alias_store", () => ({
+  register_ghost_email: vi.fn(),
+}));
 vi.mock("@/services/crypto/own_address_release", () => ({}));
 vi.mock("@/stores/upgrade_store", () => ({}));
 vi.mock("@/components/toast/simple_toast", () => ({}));
@@ -43,15 +45,27 @@ vi.mock("@/components/settings/hooks/use_aliases", () => ({
 }));
 vi.mock("@/hooks/use_plan_limits", () => ({
   use_plan_limits: () => ({
-    limits: { plan_code: "free", limits: { max_ghost_aliases_monthly: { limit: 5, current: 0 } } },
+    limits: {
+      plan_code: "free",
+      limits: { max_ghost_aliases_monthly: { limit: 5, current: 0 } },
+    },
   }),
 }));
 vi.mock("@/lib/i18n/context", () => ({
-  use_i18n: () => ({ t: (key: string) => key }),
+  use_i18n: () => ({
+    t: (key: string, params?: Record<string, unknown>) =>
+      params ? `${key} ${Object.values(params).join(" / ")}` : key,
+  }),
 }));
-vi.mock("@/components/modals/confirmation_modal", () => ({ ConfirmationModal: () => null }));
-vi.mock("@/components/settings/aliases/info_hint", () => ({ InfoHint: () => null }));
-vi.mock("@/components/settings/settings_skeleton", () => ({ SettingsSkeleton: () => null }));
+vi.mock("@/components/modals/confirmation_modal", () => ({
+  ConfirmationModal: () => null,
+}));
+vi.mock("@/components/settings/aliases/info_hint", () => ({
+  InfoHint: () => null,
+}));
+vi.mock("@/components/settings/settings_skeleton", () => ({
+  SettingsSkeleton: () => null,
+}));
 
 import { GhostAliasesSection } from "./ghost_aliases_section";
 
@@ -63,9 +77,12 @@ describe("ghost usage on first paint", () => {
     const root = createRoot(host);
     let finish!: () => void;
 
-    state.list.mockImplementation(() => new Promise((resolve) => {
-      finish = () => resolve({ data: { aliases: [] } });
-    }));
+    state.list.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ data: { aliases: [] } });
+        }),
+    );
     try {
       act(() => root.render(<GhostAliasesSection />));
       const chip = host.querySelector("[data-percent]");
@@ -75,7 +92,9 @@ describe("ghost usage on first paint", () => {
       await act(async () => finish());
       expect(host.querySelector("[data-percent]")).toBe(chip);
       expect(chip?.textContent).toContain("0 / 5");
-      act(() => window.dispatchEvent(new Event("astermail:ghost-alias-created")));
+      act(() =>
+        window.dispatchEvent(new Event("astermail:ghost-alias-created")),
+      );
       expect(host.querySelector("[data-percent]")).toBe(chip);
       expect(chip?.textContent).toContain("0 / 5");
     } finally {

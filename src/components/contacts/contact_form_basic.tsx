@@ -92,7 +92,7 @@ export function ContactFormBasic({
         </div>
       </div>
       {errors.first_name && (
-        <p className="text-[11px] text-[var(--color-danger)]">
+        <p className="text-[11px] text-red-600 dark:text-red-400">
           {errors.first_name}
         </p>
       )}
@@ -145,7 +145,7 @@ export function ContactFormBasic({
         ))}
       </div>
       {errors.emails && (
-        <p className="text-[11px] text-[var(--color-danger)]">
+        <p className="text-[11px] text-red-600 dark:text-red-400">
           {errors.emails}
         </p>
       )}

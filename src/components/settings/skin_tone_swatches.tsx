@@ -22,11 +22,9 @@ import type { KeyboardEvent } from "react";
 
 import { useRef } from "react";
 
-import {
-  skin_tones,
-  skin_tone_swatches,
-  type SkinTone,
-} from "@/config/emoji/skin_tones";
+import { HandRaisedIcon } from "@heroicons/react/24/solid";
+
+import { skin_tones, type SkinTone } from "@/config/emoji/skin_tones";
 import { skin_tone_label_keys } from "@/config/emoji/skin_tone_labels";
 import { use_i18n } from "@/lib/i18n/context";
 
@@ -35,6 +33,15 @@ interface SkinToneSwatchesProps {
   on_change: (tone: SkinTone) => void;
   label: string;
 }
+
+const HAND_COLORS: Record<SkinTone, string> = {
+  default: "#ffcc4d",
+  light: "#f7dece",
+  medium_light: "#f3d2a2",
+  medium: "#d5ab88",
+  medium_dark: "#af7e57",
+  dark: "#7c533e",
+};
 
 const ARROW_STEPS: Record<string, number> = {
   ArrowRight: 1,
@@ -82,7 +89,7 @@ export function SkinToneSwatches({
             }}
             aria-checked={selected}
             aria-label={tone_label}
-            className={`flex h-9 w-9 cursor-pointer touch-manipulation items-center justify-center rounded-full text-[20px] leading-none outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] ${selected ? "bg-[var(--aster-selected)] shadow-[inset_0_0_0_2px_var(--accent-blue)]" : "hover:bg-[var(--aster-hover)]"}`}
+            className={`flex h-9 w-9 cursor-pointer touch-manipulation items-center justify-center rounded-full outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] ${selected ? "bg-[var(--aster-selected)] shadow-[inset_0_0_0_2px_var(--accent-blue)]" : "hover:bg-[var(--aster-hover)]"}`}
             data-skin-tone={tone}
             role="radio"
             tabIndex={selected ? 0 : -1}
@@ -90,7 +97,11 @@ export function SkinToneSwatches({
             type="button"
             onClick={() => on_change(tone)}
           >
-            <span aria-hidden="true">{skin_tone_swatches[tone]}</span>
+            <HandRaisedIcon
+              aria-hidden="true"
+              className="h-5 w-5 stroke-[color-mix(in_srgb,var(--text-primary)_30%,transparent)] [stroke-width:0.75]"
+              style={{ color: HAND_COLORS[tone] }}
+            />
           </button>
         );
       })}

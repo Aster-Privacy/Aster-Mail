@@ -24,7 +24,7 @@ import {
   ArrowPathRoundedSquareIcon,
   PaperAirplaneIcon,
 } from "@heroicons/react/24/solid";
-import { Island, IslandRow } from "@aster/ui";
+import { Badge, Island, IslandRow } from "@aster/ui";
 
 import {
   Modal,
@@ -91,9 +91,9 @@ export function AddModeChooser({
               layout="stacked"
               trailing={
                 option.full ? (
-                  <span className="account_menu_badge account_menu_badge_muted">
+                  <Badge className="flex-shrink-0" color="gray">
                     {t("settings.ext_v2_upgrade_badge")}
-                  </span>
+                  </Badge>
                 ) : undefined
               }
               on_press={() => on_choose(option.mode)}

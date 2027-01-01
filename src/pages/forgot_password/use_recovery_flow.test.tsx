@@ -242,6 +242,47 @@ describe("use_recovery_flow", () => {
     expect(flow().resend_cooldown).toBe(RESEND_COOLDOWN_SECONDS);
   });
 
+  it("stays on the same screen while the link is being sent", async () => {
+    let finish_request: (value: unknown) => void = () => {};
+
+    forgot_password_email_mock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish_request = resolve;
+        }) as never,
+    );
+    await mount();
+    await act(async () => {
+      flow().set_username("alice");
+    });
+    await act(async () => {
+      flow().handle_email_next();
+    });
+    await act(async () => {
+      flow().set_step("reset_email_confirm");
+    });
+
+    let sending: Promise<void> = Promise.resolve();
+
+    await act(async () => {
+      sending = flow().handle_email_reset_link();
+    });
+
+    expect(flow().step).toBe("reset_email_confirm");
+
+    await act(async () => {
+      finish_request({
+        error: "rate limited",
+        code: "RATE_LIMIT_EXCEEDED",
+        data: null,
+      });
+      await sending;
+    });
+
+    expect(flow().step).toBe("reset_email_confirm");
+    expect(flow().error).toBe("errors.rate_limit");
+  });
+
   it("shows the rate limit message on the same screen when a resend is refused", async () => {
     await mount();
 

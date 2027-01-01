@@ -105,7 +105,7 @@ export function FolderResultRow({
           </span>
         )}
       </div>
-      <span className="text-[10px] text-txt-muted">{t("mail.folder")}</span>
+      <span className="text-[11px] text-txt-muted">{t("mail.folder")}</span>
     </button>
   );
 }
@@ -185,11 +185,10 @@ const SearchResultRowBase = forwardRef<
             sender_logo_auth_ok(result)
           }
         />
-        <div className="flex-1 min-w-0 flex items-center gap-1.5">
+        <div className="flex-1 min-w-0 flex items-center gap-2.5">
           <span className="text-[13px] font-medium truncate text-txt-primary flex-shrink-0 max-w-[30%]">
             {shown_sender_name}
           </span>
-          <span className="text-[11px] text-txt-muted flex-shrink-0">·</span>
           <span
             className="text-[12px] truncate flex-shrink-0 max-w-[40%]"
             style={{
@@ -338,7 +337,7 @@ const SearchResultRowBase = forwardRef<
               <path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z" />
             </svg>
           )}
-          <span className="text-[10px] text-txt-muted">
+          <span className="text-[11px] text-txt-muted">
             {format_relative_time(result.timestamp, t)}
           </span>
         </div>

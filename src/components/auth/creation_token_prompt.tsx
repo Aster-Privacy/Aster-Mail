@@ -36,9 +36,7 @@ import { use_i18n } from "@/lib/i18n/context";
 export function CreationTokenPrompt(): React.ReactElement | null {
   const { t } = use_i18n();
   const [is_open, set_is_open] = useState(false);
-  const pending_resolve = useRef<((token: string | null) => void) | null>(
-    null,
-  );
+  const pending_resolve = useRef<((token: string | null) => void) | null>(null);
 
   useEffect(() => {
     if (!TURNSTILE_SITE_KEY) return;
@@ -81,7 +79,7 @@ export function CreationTokenPrompt(): React.ReactElement | null {
       </ModalBody>
       <ModalFooter>
         <button
-          className="aster_btn aster_btn_secondary aster_btn_sm"
+          className="aster_btn aster_btn_outline aster_btn_lg"
           type="button"
           onClick={() => settle(null)}
         >

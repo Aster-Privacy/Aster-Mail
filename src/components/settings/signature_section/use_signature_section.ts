@@ -200,11 +200,11 @@ export function use_signature_section() {
     if (response.error) {
       set_error(response.error);
     } else if (response.data) {
-      set_signatures(response.data.signatures);
+      set_signatures(response.data.signatures ?? []);
       set_supports_address_lists(response.data.supports_address_lists);
       set_has_unreadable(
         typeof response.data.total === "number" &&
-          response.data.total > response.data.signatures.length,
+          response.data.total > (response.data.signatures ?? []).length,
       );
     }
 

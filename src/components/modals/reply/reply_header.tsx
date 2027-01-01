@@ -117,7 +117,7 @@ export function ReplyHeader({
   return (
     <>
       <div
-        className="w-12 h-1.5 bg-default-300 rounded-full mx-auto mt-2 mb-1 sm:hidden"
+        className="w-12 h-1.5 bg-[color-mix(in_srgb,var(--text-primary)_24%,transparent)] rounded-full mx-auto mt-2 mb-1 sm:hidden"
         style={{ opacity: 0.5 }}
       />
       <div
@@ -239,7 +239,11 @@ export function ReplyHeader({
               contacts={contacts}
               input_value={inputs.to}
               label={t("mail.to")}
-              {...build_chip_menu_props("to", dispatch_recipients, reveal_reply_field)}
+              {...build_chip_menu_props(
+                "to",
+                dispatch_recipients,
+                reveal_reply_field,
+              )}
               on_add_recipient={(email) =>
                 dispatch_recipients({ type: "ADD", field: "to", email })
               }
@@ -274,7 +278,11 @@ export function ReplyHeader({
                 contacts={contacts}
                 input_value={inputs.cc}
                 label={t("mail.cc")}
-                {...build_chip_menu_props("cc", dispatch_recipients, reveal_reply_field)}
+                {...build_chip_menu_props(
+                  "cc",
+                  dispatch_recipients,
+                  reveal_reply_field,
+                )}
                 on_add_recipient={(email) =>
                   dispatch_recipients({ type: "ADD", field: "cc", email })
                 }
@@ -312,7 +320,11 @@ export function ReplyHeader({
                 contacts={contacts}
                 input_value={inputs.bcc}
                 label={t("mail.bcc")}
-                {...build_chip_menu_props("bcc", dispatch_recipients, reveal_reply_field)}
+                {...build_chip_menu_props(
+                  "bcc",
+                  dispatch_recipients,
+                  reveal_reply_field,
+                )}
                 on_add_recipient={(email) =>
                   dispatch_recipients({ type: "ADD", field: "bcc", email })
                 }

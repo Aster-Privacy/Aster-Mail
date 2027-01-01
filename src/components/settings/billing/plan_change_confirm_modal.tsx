@@ -72,6 +72,7 @@ export function PlanChangeConfirmModal({
   const [applied_promo_code, set_applied_promo_code] = useState("");
   const [promo_error, set_promo_error] = useState("");
   const fetch_gen = useRef(0);
+  const previewed_target_ref = useRef("");
   const t_ref = useRef(t);
 
   t_ref.current = t;
@@ -79,9 +80,13 @@ export function PlanChangeConfirmModal({
   useEffect(() => {
     if (open) {
       const gen = ++fetch_gen.current;
+      const target = `${plan_code}:${billing_interval}`;
 
+      if (previewed_target_ref.current !== target) {
+        previewed_target_ref.current = target;
+        set_preview(null);
+      }
       set_loading(true);
-      set_preview(null);
       set_preview_failed(false);
       preview_plan_change(plan_code, billing_interval, applied_promo_code)
         .then((res) => {
@@ -90,21 +95,26 @@ export function PlanChangeConfirmModal({
             if (applied_promo_code && !res.data.promo_code_applied) {
               set_promo_error(promo_code_error_text(t_ref.current, null));
               set_applied_promo_code("");
-            } else {
-              set_preview(res.data);
+
+              return;
             }
+            set_preview(res.data);
           } else if (applied_promo_code) {
             set_promo_error(
               promo_code_error_text(t_ref.current, res.server_code),
             );
             set_applied_promo_code("");
+
+            return;
           } else {
+            set_preview(null);
             set_preview_failed(true);
           }
           set_loading(false);
         })
         .catch(() => {
           if (fetch_gen.current !== gen) return;
+          set_preview(null);
           set_preview_failed(true);
           set_loading(false);
         });
@@ -161,11 +171,13 @@ export function PlanChangeConfirmModal({
       <ModalHeader>
         <ModalTitle>{t("settings.plan_change_confirm_title")}</ModalTitle>
         <ModalDescription>
-          {t("settings.plan_change_confirm_description", { plan: plan_name })}
+          {t("settings.plan_change_confirm_switch_description", {
+            plan: plan_name,
+          })}
         </ModalDescription>
       </ModalHeader>
       <ModalBody>
-        {loading ? (
+        {loading && !preview ? (
           <div className="flex justify-center py-6">
             <Spinner className="text-txt-muted" size="md" />
           </div>
@@ -219,7 +231,10 @@ export function PlanChangeConfirmModal({
               <span className="font-semibold text-txt-primary">
                 {t("settings.plan_change_due_today")}
               </span>
-              <span className="flex items-baseline gap-2">
+              <span
+                aria-busy={loading}
+                className={`flex items-baseline gap-2 ${loading ? "opacity-50" : ""}`}
+              >
                 {show_amount_before_discount && (
                   <span className="text-xs text-txt-muted line-through">
                     <span className="sr-only">
@@ -290,6 +305,7 @@ export function PlanChangeConfirmModal({
                         loading ||
                         promo_input.trim().length === 0
                       }
+                      is_loading={loading}
                       size="sm"
                       variant="outline"
                       onClick={apply_promo}
@@ -299,7 +315,7 @@ export function PlanChangeConfirmModal({
                   </div>
                   {promo_error && (
                     <p
-                      className="text-xs text-red-500"
+                      className="text-xs text-red-600 dark:text-red-400"
                       id="plan_change_promo_error"
                       role="alert"
                     >

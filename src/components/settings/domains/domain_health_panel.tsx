@@ -138,7 +138,7 @@ function CheckRow({
           </p>
           {failed && record && (
             <button
-              className="text-xs mt-1.5 text-[var(--accent-color)] hover:underline"
+              className="text-xs mt-1.5 text-[var(--accent-text)] hover:underline"
               type="button"
               onClick={() => set_showing_record((v) => !v)}
             >
@@ -225,7 +225,7 @@ export function DomainHealthPanel({
   useEffect(() => {
     get_dns_records(domain_id).then((response) => {
       if (mounted.current && response.data) {
-        set_records(response.data.records);
+        set_records(response.data.records ?? []);
       }
     });
   }, [domain_id]);
@@ -314,7 +314,7 @@ export function DomainHealthPanel({
           </span>
           {dashboard_url && (
             <a
-              className="inline-flex items-center gap-1 text-[var(--accent-color)] hover:underline"
+              className="inline-flex items-center gap-1 text-[var(--accent-text)] hover:underline"
               href={dashboard_url}
               rel="noreferrer noopener"
               target="_blank"

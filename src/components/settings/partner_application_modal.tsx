@@ -421,7 +421,6 @@ export function PartnerApplicationModal({
 
         <ModalFooter>
           <Button
-            className="w-full sm:w-auto"
             disabled={is_sending}
             type="button"
             variant="outline"
@@ -429,12 +428,7 @@ export function PartnerApplicationModal({
           >
             {t("common.cancel")}
           </Button>
-          <Button
-            className="w-full sm:w-auto"
-            disabled={is_sending}
-            type="submit"
-            variant="primary"
-          >
+          <Button disabled={is_sending} type="submit" variant="depth">
             {is_sending && <Spinner size="sm" />}
             {t("settings.partner_send")}
           </Button>

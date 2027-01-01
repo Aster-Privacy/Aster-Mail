@@ -28,6 +28,8 @@ declare global {
 }
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
+vi.mock("@/provider", () => ({ use_should_reduce_motion: () => true }));
+
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({
     t: (key: string) => key,

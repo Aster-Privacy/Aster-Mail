@@ -269,7 +269,9 @@ function LockdownSection({ account_id }: { account_id: string }) {
               />
             )}
             {creds_error && (
-              <p className="text-xs text-red-500">{creds_error}</p>
+              <p className="text-xs text-red-600 dark:text-red-400">
+                {creds_error}
+              </p>
             )}
           </div>
         </ModalBody>
@@ -323,9 +325,7 @@ export function VanguardSection() {
   const [enabled, set_enabled] = useState(() =>
     account_id ? is_vanguard_enabled(account_id) : false,
   );
-  const [server_eligible, set_server_eligible] = useState<boolean | null>(
-    null,
-  );
+  const [server_eligible, set_server_eligible] = useState<boolean | null>(null);
   const is_nova_plus = server_eligible ?? (plan_allows_vanguard || enabled);
   const [show_disable_confirm, set_show_disable_confirm] = useState(false);
   const [is_disabling, set_is_disabling] = useState(false);

@@ -40,6 +40,7 @@ import { LOCALIZED_SYSTEM_LABELS } from "./import_label_names";
 export interface ImportModalProps {
   is_open: boolean;
   on_close: () => void;
+  on_imported?: () => void;
   provider: ImportSource | null;
 }
 

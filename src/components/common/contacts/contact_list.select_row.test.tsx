@@ -77,22 +77,25 @@ const noop = () => {};
 describe("contact list selection bar and auto-save setting", () => {
   let container: HTMLDivElement;
   let root: Root;
-  let on_toggle_select_all: ReturnType<typeof vi.fn<() => void>>;
+  let on_toggle_select_all: ReturnType<typeof vi.fn<(ids: string[]) => void>>;
   let on_clear_selection: ReturnType<typeof vi.fn<() => void>>;
 
-  const render_list = async (selected: string[] = []) => {
+  const render_list = async (
+    selected: string[] = [],
+    listed: DecryptedContact[] = contacts,
+  ) => {
     await act(async () => {
       root.render(
         <MemoryRouter>
           <ContactList
             alphabetical_index={new Map()}
             contact_refs={{ current: new Map() }}
-            contacts={contacts}
+            contacts={listed}
             copied_field={null}
             error={null}
             filter_by={"all" as never}
             filter_label=""
-            filtered_contacts={contacts}
+            filtered_contacts={listed}
             focused_index={-1}
             group_filter={null}
             has_selection={selected.length > 0}
@@ -113,7 +116,6 @@ describe("contact list selection bar and auto-save setting", () => {
             on_empty_trash={noop}
             on_export_contacts={noop}
             on_import_modal_open={noop}
-            on_mobile_menu_toggle={noop}
             on_print_contacts={noop}
             on_restore_contact={noop}
             on_scroll_to_letter={noop}
@@ -125,13 +127,15 @@ describe("contact list selection bar and auto-save setting", () => {
             search_query=""
             selected_all_favorited={false}
             selected_contact={null}
-            selected_contacts={[]}
+            selected_contacts={listed.filter((contact) =>
+              selected.includes(contact.id),
+            )}
             selected_ids={new Set(selected)}
             selection_state={{
               selected_count: selected.length,
-              all_selected: selected.length === contacts.length,
+              all_selected: selected.length === listed.length,
               some_selected:
-                selected.length > 0 && selected.length < contacts.length,
+                selected.length > 0 && selected.length < listed.length,
             }}
             set_filter_by={noop}
             set_selected_contact={noop}
@@ -184,7 +188,7 @@ describe("contact list selection bar and auto-save setting", () => {
   beforeEach(() => {
     auto_save = false;
     update_preference.mockReset();
-    on_toggle_select_all = vi.fn<() => void>();
+    on_toggle_select_all = vi.fn<(ids: string[]) => void>();
     on_clear_selection = vi.fn<() => void>();
     vi.spyOn(contacts_api, "list_contact_groups").mockResolvedValue({
       data: { groups: [] },
@@ -227,6 +231,56 @@ describe("contact list selection bar and auto-save setting", () => {
       selection_bar()!.querySelector("input[aria-label='common.select_all']")!,
     );
     expect(on_toggle_select_all).toHaveBeenCalledTimes(1);
+  });
+
+  it("selects only the contacts the open tab shows", async () => {
+    const unnamed = {
+      ...contacts[0],
+      id: "c2",
+      first_name: "",
+      last_name: "",
+      emails: ["info@example.test"],
+    } as DecryptedContact;
+    const listed = [...contacts, unnamed];
+    const other_tab = () =>
+      Array.from(container.querySelectorAll("[role='tab']")).find((item) =>
+        item.textContent?.startsWith("common.other_contacts"),
+      )!;
+
+    await render_list([], listed);
+    await click(other_tab());
+    expect(on_clear_selection).toHaveBeenCalledTimes(1);
+
+    await render_list(["c2"], listed);
+
+    const box = selection_bar()!.querySelector<HTMLInputElement>(
+      "input[aria-label='common.deselect_all']",
+    );
+
+    expect(box).not.toBeNull();
+    expect(box!.checked).toBe(true);
+
+    await click(box!);
+    expect(on_toggle_select_all).toHaveBeenCalledExactlyOnceWith(["c2"]);
+  });
+
+  it("turns off the email button when no selected contact has an address", async () => {
+    const no_address = {
+      ...contacts[0],
+      id: "c2",
+      emails: [""],
+    } as DecryptedContact;
+    const listed = [...contacts, no_address];
+    const email_button = () =>
+      selection_bar()!.querySelector<HTMLButtonElement>(
+        "button[aria-label='common.send_email']",
+      )!;
+
+    await render_list(["c2"], listed);
+    expect(email_button().disabled).toBe(true);
+
+    await render_list(["c0", "c2"], listed);
+    expect(email_button().disabled).toBe(false);
   });
 
   it("clears the selection from the close button", async () => {

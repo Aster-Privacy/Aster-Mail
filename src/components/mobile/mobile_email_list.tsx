@@ -44,14 +44,17 @@ import {
   FolderIcon,
   TagIcon,
   EnvelopeIcon,
+  StarIcon,
+  ArrowPathIcon,
+  WifiIcon,
 } from "@heroicons/react/24/solid";
-import { StarIcon } from "@/components/icons/theme_icons";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { use_settled_empty_state } from "@/components/email/inbox/use_settled_empty_state";
 import { use_removal_emptied } from "@/components/email/inbox/use_removal_emptied";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import { Spinner } from "@/components/ui/spinner";
+import { ListEmptyState } from "@/components/common/list_empty_state";
 import { MobileEmailRow } from "@/components/mobile/mobile_email_row";
 import { MailDateGroupHeader } from "@/components/email/inbox/mail_date_group_header";
 import { use_preferences_optional } from "@/contexts/preferences_context";
@@ -68,6 +71,9 @@ import {
   type MobileListWindow,
   viewport_fill_wanted,
 } from "@/components/mobile/list_window";
+
+const DRAG_DIRECTION_PX = 10;
+const COMPOSE_BUTTON_CLEARANCE_PX = 96;
 
 interface MobileEmailListProps {
   emails: InboxEmail[];
@@ -104,6 +110,7 @@ interface MobileEmailListProps {
   collapsed_date_groups?: ReadonlySet<MailListGroupKey>;
   on_toggle_date_group?: (group: MailListGroupKey) => void;
   named_empty?: NamedViewEmpty;
+  footer?: React.ReactNode;
 }
 
 type HeroIcon = React.ForwardRefExoticComponent<
@@ -116,7 +123,7 @@ type HeroIcon = React.ForwardRefExoticComponent<
 const EMPTY_ICONS: Record<string, { icon: HeroIcon; color: string }> = {
   inbox: { icon: InboxIcon, color: "text-txt-muted" },
   all: { icon: EnvelopeIcon, color: "text-txt-muted" },
-  starred: { icon: StarIcon, color: "text-amber-400" },
+  starred: { icon: StarIcon, color: "text-txt-muted" },
   sent: { icon: PaperAirplaneIcon, color: "text-txt-muted" },
   drafts: { icon: PencilSquareIcon, color: "text-txt-muted" },
   scheduled: { icon: ClockIcon, color: "text-txt-muted" },
@@ -247,6 +254,7 @@ export const MobileEmailList = memo(function MobileEmailList({
   date_groups,
   collapsed_date_groups,
   on_toggle_date_group,
+  footer,
 }: MobileEmailListProps) {
   const { t } = use_i18n();
   const { safe_area_insets } = use_platform();
@@ -558,9 +566,35 @@ export const MobileEmailList = memo(function MobileEmailList({
 
     if (!el || !selection_mode) return;
 
+    let start: { x: number; y: number } | null = null;
+    let mode: "pending" | "select" | "scroll" = "pending";
+
+    const on_drag_start = (e: TouchEvent) => {
+      const touch = e.touches[0];
+
+      start = { x: touch.clientX, y: touch.clientY };
+      mode = "pending";
+    };
+
     const on_drag_move = (e: TouchEvent) => {
       if (!on_drag_select_ref.current) return;
       const touch = e.touches[0];
+
+      if (mode === "pending") {
+        if (!start) {
+          start = { x: touch.clientX, y: touch.clientY };
+
+          return;
+        }
+
+        const moved_x = Math.abs(touch.clientX - start.x);
+        const moved_y = Math.abs(touch.clientY - start.y);
+
+        if (Math.max(moved_x, moved_y) < DRAG_DIRECTION_PX) return;
+        mode = moved_x > moved_y ? "select" : "scroll";
+      }
+
+      if (mode === "scroll") return;
       const target = document.elementFromPoint(touch.clientX, touch.clientY);
 
       if (!target) return;
@@ -580,15 +614,21 @@ export const MobileEmailList = memo(function MobileEmailList({
     };
 
     const on_drag_end = () => {
+      start = null;
+      mode = "pending";
       last_drag_id.current = null;
     };
 
+    el.addEventListener("touchstart", on_drag_start, { passive: true });
     el.addEventListener("touchmove", on_drag_move, { passive: true });
     el.addEventListener("touchend", on_drag_end, { passive: true });
+    el.addEventListener("touchcancel", on_drag_end, { passive: true });
 
     return () => {
+      el.removeEventListener("touchstart", on_drag_start);
       el.removeEventListener("touchmove", on_drag_move);
       el.removeEventListener("touchend", on_drag_end);
+      el.removeEventListener("touchcancel", on_drag_end);
     };
   }, [selection_mode, is_loading]);
 
@@ -684,25 +724,24 @@ export const MobileEmailList = memo(function MobileEmailList({
 
   if (empty_state_visible && has_load_error) {
     return (
-      <div className="relative flex flex-1 flex-col items-center justify-center gap-3 px-8">
-        <ShieldExclamationIcon
-          className="h-12 w-12 text-[var(--text-muted)]"
-          strokeWidth={1}
+      <div className="relative flex flex-1 flex-col items-center justify-center">
+        <ListEmptyState
+          actions={
+            on_refresh
+              ? [
+                  {
+                    label: t("common.retry"),
+                    on_click: on_refresh,
+                    icon: ArrowPathIcon,
+                  },
+                ]
+              : []
+          }
+          description={t("errors.connection_failed")}
+          icon={WifiIcon}
+          testid="list-error-state"
+          title={t("mail.list_load_failed_title")}
         />
-        <div className="text-center">
-          <p className="text-[15px] font-medium text-[var(--text-primary)]">
-            {t("errors.connection_failed")}
-          </p>
-          {on_refresh && (
-            <button
-              className="mt-3 rounded-lg border border-[var(--border-primary)] px-4 py-1.5 text-[13px] font-medium text-[var(--text-primary)]"
-              type="button"
-              onClick={() => on_refresh()}
-            >
-              {t("common.retry")}
-            </button>
-          )}
-        </div>
       </div>
     );
   }
@@ -860,10 +899,22 @@ export const MobileEmailList = memo(function MobileEmailList({
           </div>
         )}
 
+        {footer}
+
+        {list_has_rows && !selection_mode && (
+          <div
+            aria-hidden="true"
+            style={{
+              height: COMPOSE_BUTTON_CLEARANCE_PX + safe_area_insets.bottom,
+            }}
+          />
+        )}
+
         <AnimatePresence>
           {show_jump_to_top && (
             <motion.button
               animate={{ opacity: 1 }}
+              data-toast-clear="bar"
               className="fixed end-4 z-30 flex h-16 w-16 items-center justify-center rounded-full active:opacity-70"
               exit={{ opacity: 0 }}
               initial={{ opacity: 0 }}

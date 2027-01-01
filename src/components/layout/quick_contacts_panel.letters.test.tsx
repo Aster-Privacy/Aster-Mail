@@ -150,4 +150,33 @@ describe("quick contacts panel letter headers", () => {
       "Ângela",
     ]);
   });
+
+  it("finds names without their accents", async () => {
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <QuickContactsPanel
+            is_open
+            on_close={() => {}}
+            on_compose={() => {}}
+          />
+        </MemoryRouter>,
+      );
+    });
+    const input = container.querySelector<HTMLInputElement>("input")!;
+    const set_value = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )!.set!;
+
+    await act(async () => {
+      set_value.call(input, "oscar");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    const rows = Array.from(container.querySelectorAll(".quick_contacts_row"));
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].textContent).toContain("Óscar");
+  });
 });

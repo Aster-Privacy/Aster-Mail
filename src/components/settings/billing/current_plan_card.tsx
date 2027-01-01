@@ -20,6 +20,7 @@
 //
 import type { PlanFeature } from "@/components/settings/billing/plan_card";
 
+import { CreditCardIcon } from "@heroicons/react/24/solid";
 import { IslandSection, PillButton } from "@aster/ui";
 
 import { Progress } from "@/components/ui/progress";
@@ -316,7 +317,11 @@ export function CurrentPlanCard({
         />
       )}
 
-      <IslandSection padding="lg" title={t("settings.billing_plan_heading")}>
+      <IslandSection
+        icon={<CreditCardIcon />}
+        padding="lg"
+        title={t("settings.billing_plan_heading")}
+      >
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -342,9 +347,7 @@ export function CurrentPlanCard({
               </span>
               {date_label && (
                 <>
-                  <span aria-hidden="true" className="mx-1.5">
-                    ·
-                  </span>
+                  {", "}
                   {date_label}
                 </>
               )}

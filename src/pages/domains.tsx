@@ -29,7 +29,6 @@ import {
   TableCellsIcon as SolidTableCellsIcon,
   Cog6ToothIcon as SolidCog6ToothIcon,
 } from "@heroicons/react/24/solid";
-import { ArrowsRightLeftIcon } from "@heroicons/react/24/solid";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeftIcon,
@@ -43,21 +42,13 @@ import {
   TableCellsIcon,
   XMarkIcon,
 } from "@/components/icons/theme_icons";
-import {
-  Button,
-  Island,
-  IslandEmpty,
-  IslandSection,
-  IslandSections,
-} from "@aster/ui";
-import { FLOATING_ROW_CLASS } from "@/components/settings/aliases/domain_purchase_flow/shared";
+import { Button, IslandEmpty } from "@aster/ui";
 
 import { TopBar } from "@/components/layout/top_bar";
-import { DomainFaq } from "@/components/settings/aliases/domain_purchase_flow/checkout_details";
+import { DomainHelp } from "@/components/settings/aliases/domain_list_parts";
 import { DomainPurchaseFlow } from "@/components/settings/aliases/domain_purchase_flow/flow";
 import { DomainPricingPanel } from "@/components/settings/aliases/domain_purchase_flow/pricing_panel";
 import {
-  DnsIncluded,
   PurchasedDnsPanel,
   PurchasedDomainSettingsPanel,
 } from "@/components/settings/aliases/purchased_domain_panels";
@@ -361,7 +352,7 @@ export default function DomainsPage() {
   const search_field = search_slot
     ? createPortal(
         <form
-          className="relative w-full max-w-[620px]"
+          className="relative w-full max-w-[clamp(400px,40vw,720px)]"
           data-testid="domain-nav-search"
           role="search"
           onSubmit={submit_nav_search}
@@ -512,6 +503,7 @@ export default function DomainsPage() {
                 <div className={SETTINGS_CARD_HEADER_TRAIL_CLASS}>
                   <Button
                     aria-label={t("common.close")}
+                    className="aster_popup_close"
                     size="icon"
                     variant="ghost"
                     onClick={close}
@@ -576,49 +568,10 @@ export default function DomainsPage() {
                         <>
                           <DomainsSection />
                           <div
-                            className="mt-7 flex flex-col gap-7"
+                            className="mt-7"
                             data-testid="domains-manage-extras"
                           >
-                            <DnsIncluded />
-                            <IslandSections>
-                              <IslandSection
-                                bare
-                                title={t(
-                                  "settings.domain_purchase_faq_heading",
-                                )}
-                              >
-                                <DomainFaq />
-                              </IslandSection>
-                            </IslandSections>
-                            <Island padding="none">
-                              <button
-                                className={`flex w-full items-center gap-4 px-5 py-4 text-start transition-colors hover:!bg-[var(--settings-hover)] ${FLOATING_ROW_CLASS} !rounded-[20px]`}
-                                data-testid="domain-transfer-in"
-                                type="button"
-                                onClick={() => {
-                                  set_pending_compose({
-                                    to: ["hello@astermail.org"],
-                                    subject: t(
-                                      "settings.domain_transfer_in_subject",
-                                    ),
-                                    body: "",
-                                  });
-                                  navigate("/");
-                                }}
-                              >
-                                <ArrowsRightLeftIcon
-                                  aria-hidden="true"
-                                  className="h-6 w-6 shrink-0 text-txt-primary"
-                                />
-                                <span className="min-w-0 flex-1 text-[15px] font-semibold text-txt-primary">
-                                  {t("settings.domain_transfer_in_support")}
-                                </span>
-                                <ChevronRightIcon
-                                  aria-hidden="true"
-                                  className="h-4 w-4 shrink-0 text-txt-muted"
-                                />
-                              </button>
-                            </Island>
+                            <DomainHelp />
                           </div>
                         </>
                       ) : active_path === DOMAINS_DNS_PATH ? (
@@ -755,7 +708,7 @@ function DomainManageScreen({
             </Button>
           }
           description={t("settings.domain_manage_missing_desc")}
-          icon={<GlobeAltIcon />}
+          icon={<SolidGlobeAltIcon />}
           title={t("settings.domain_manage_missing_title")}
         />
       ) : (

@@ -23,10 +23,15 @@ import { SettingsTabBar } from "@/components/settings/settings_tab_bar";
 import { use_settings_tabs } from "@/components/settings/use_settings_tabs";
 import { AppearanceSection } from "@/components/settings/appearance_section";
 import { AccessibilitySection } from "@/components/settings/accessibility_section";
+import { BehaviorSection } from "@/components/settings/behavior_section";
 
-type AppearanceTab = "appearance" | "accessibility";
+type AppearanceTab = "appearance" | "layout" | "accessibility";
 
-const TAB_KEYS: readonly AppearanceTab[] = ["appearance", "accessibility"];
+const TAB_KEYS: readonly AppearanceTab[] = [
+  "appearance",
+  "layout",
+  "accessibility",
+];
 
 export function AppearanceGroupSection() {
   const { t } = use_i18n();
@@ -42,12 +47,14 @@ export function AppearanceGroupSection() {
         layout_id="appearance-group"
         on_change={handle_tab_change}
         tabs={[
-          { key: "appearance", label: t("settings.appearance") },
+          { key: "appearance", label: t("settings.theme") },
+          { key: "layout", label: t("settings_search.layout") },
           { key: "accessibility", label: t("settings.accessibility") },
         ]}
       />
 
       {render_tab("appearance", <AppearanceSection />)}
+      {render_tab("layout", <BehaviorSection part="layout" />)}
       {render_tab("accessibility", <AccessibilitySection />)}
     </div>
   );

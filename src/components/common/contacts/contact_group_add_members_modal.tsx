@@ -189,7 +189,7 @@ export function ContactGroupAddMembersModal({
       </ModalBody>
 
       <ModalFooter>
-        <Button disabled={is_saving} variant="ghost" onClick={on_close}>
+        <Button disabled={is_saving} variant="outline" onClick={on_close}>
           {t("common.cancel")}
         </Button>
         <Button

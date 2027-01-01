@@ -22,7 +22,7 @@ import type { ReactNode } from "react";
 
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { expect, it, vi } from "vitest";
 
 (
@@ -33,8 +33,10 @@ const stubs = vi.hoisted(() => {
   const page_props: Record<string, unknown>[] = [];
 
   return {
+    auth: { is_authenticated: true },
     page_props,
     empty: () => null,
+    gifts: () => <div data-gifts-page />,
     pass: ({ children }: { children?: ReactNode }) => children ?? null,
     page: (props: Record<string, unknown>) => {
       page_props.push(props);
@@ -59,7 +61,7 @@ vi.mock("@/components/common/sent_copy_upload_host", () => ({
 vi.mock("framer-motion", () => ({ AnimatePresence: stubs.pass }));
 vi.mock("@/contexts/auth_context", () => ({
   use_auth: () => ({
-    is_authenticated: true,
+    is_authenticated: stubs.auth.is_authenticated,
     is_loading: false,
     is_completing_registration: false,
   }),
@@ -82,7 +84,9 @@ vi.mock("@/components/ui/skeleton", () => ({ Skeleton: stubs.empty }));
 vi.mock("@/components/mobile/mobile_drawer", () => ({
   MobileDrawer: stubs.empty,
 }));
-vi.mock("@/components/mobile/mobile_fab", () => ({ MobileFab: stubs.empty }));
+vi.mock("@/components/mobile/mobile_fab", () => ({
+  MobileFab: () => <button data-compose-button type="button" />,
+}));
 vi.mock("@/components/common/refresh_loading_notice", () => ({
   RefreshLoadingNotice: stubs.empty,
 }));
@@ -197,7 +201,8 @@ vi.mock("@/components/ui/error_boundary", () => ({
   ErrorBoundary: stubs.pass,
 }));
 vi.mock("@/utils/lazy_with_retry", () => ({
-  lazy_with_retry: () => stubs.page,
+  lazy_with_retry: (load: () => unknown) =>
+    load.toString().includes("pages/gifts") ? stubs.gifts : stubs.page,
 }));
 vi.mock("@/components/common/full_page_loader", () => ({
   FullPageLoader: stubs.empty,
@@ -230,6 +235,108 @@ vi.mock("@/pages/mobile/mobile_welcome", () => ({ default: stubs.empty }));
 vi.mock("@/pages/mobile/mobile_inbox", () => ({ default: stubs.empty }));
 
 const { default: MobileApp } = await import("./mobile_app");
+
+it.each([
+  ["/scheduled", true],
+  ["/scheduled?message=1", false],
+  ["/inbox?message=1", true],
+])("on %s the compose button shows: %s", async (path, is_shown) => {
+  const host = document.createElement("div");
+  const root = createRoot(host);
+
+  await act(async () =>
+    root.render(
+      <MemoryRouter initialEntries={[path]}>
+        <MobileApp />
+      </MemoryRouter>,
+    ),
+  );
+
+  expect(host.querySelector("[data-compose-button]") !== null).toBe(is_shown);
+  act(() => root.unmount());
+});
+
+it("opens the gifts page after a gift is bought on a phone", async () => {
+  const host = document.createElement("div");
+  const root = createRoot(host);
+
+  await act(async () =>
+    root.render(
+      <MemoryRouter initialEntries={["/gifts?session_id=x"]}>
+        <MobileApp />
+      </MemoryRouter>,
+    ),
+  );
+
+  expect(host.querySelector("[data-gifts-page]")).not.toBeNull();
+  expect(host.querySelector("[data-compose-button]")).toBeNull();
+  act(() => root.unmount());
+});
+
+it("asks a signed-out person to sign in before the gifts page", async () => {
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  let search = "";
+
+  function Watch() {
+    search = useLocation().search;
+
+    return null;
+  }
+
+  stubs.auth.is_authenticated = false;
+
+  try {
+    await act(async () =>
+      root.render(
+        <MemoryRouter initialEntries={["/gifts?session_id=x"]}>
+          <MobileApp />
+          <Watch />
+        </MemoryRouter>,
+      ),
+    );
+
+    expect(host.querySelector("[data-gifts-page]")).toBeNull();
+    expect(new URLSearchParams(search).get("next")).toBe("/gifts?session_id=x");
+  } finally {
+    stubs.auth.is_authenticated = true;
+    act(() => root.unmount());
+  }
+});
+
+it.each([
+  ["/settings/billing", "/settings/billing"],
+  ["/settings?section=security", "/settings?section=security"],
+  ["/", null],
+])("keeps %s for after sign-in on the welcome page", async (path, next) => {
+  const root = createRoot(document.createElement("div"));
+  let shown = { pathname: "", search: "" };
+
+  function Watch() {
+    shown = useLocation();
+
+    return null;
+  }
+
+  stubs.auth.is_authenticated = false;
+
+  try {
+    await act(async () =>
+      root.render(
+        <MemoryRouter initialEntries={[path]}>
+          <MobileApp />
+          <Watch />
+        </MemoryRouter>,
+      ),
+    );
+
+    expect(shown.pathname).toBe("/welcome");
+    expect(new URLSearchParams(shown.search).get("next")).toBe(next);
+  } finally {
+    stubs.auth.is_authenticated = true;
+    act(() => root.unmount());
+  }
+});
 
 it("hands the stored attachments of a tapped draft to compose", async () => {
   const draft_attachments = [

@@ -143,18 +143,42 @@ describe("checkout details", () => {
     }
   });
 
-  it("answers five common questions", async () => {
+  it("opens each of the five common questions on its own row", async () => {
     await act(async () => {
       root.render(<DomainFaq />);
     });
 
-    const questions = container.querySelectorAll(
-      '[data-testid="domain-faq"] details',
+    const items = container.querySelectorAll('[data-testid="domain-faq-item"]');
+    const refund = items[3].querySelector("button");
+
+    expect(items).toHaveLength(5);
+    expect(refund?.className).toContain("aster_island_row");
+    expect(refund?.getAttribute("aria-expanded")).toBe("false");
+    expect(container.textContent).not.toContain(
+      "settings.domain_purchase_faq_refund_a",
     );
 
-    expect(questions).toHaveLength(5);
-    expect(questions[3].textContent).toContain(
+    await act(async () => refund?.click());
+
+    expect(refund?.getAttribute("aria-expanded")).toBe("true");
+    expect(items[3].textContent).toContain(
       "settings.domain_purchase_faq_refund_a",
+    );
+    expect(
+      container.querySelector('[data-testid="domain-transfer-in"]'),
+    ).toBeNull();
+  });
+
+  it("leaves out the own-domain question where that choice is on the page", async () => {
+    await act(async () => {
+      root.render(<DomainFaq hide_own_domain />);
+    });
+
+    expect(
+      container.querySelectorAll('[data-testid="domain-faq-item"]'),
+    ).toHaveLength(4);
+    expect(container.textContent).not.toContain(
+      "settings.domain_purchase_faq_own_q",
     );
   });
 

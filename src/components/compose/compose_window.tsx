@@ -29,7 +29,10 @@ import { MinusIcon } from "@heroicons/react/16/solid";
 
 import {
   compose_shell_mode,
+  docked_size_limits,
+  DOCKED_MIN_WIDTH,
   shows_expanded_backdrop,
+  WINDOW_EDGE_GAP,
   WINDOW_HEIGHT_NORMAL,
   WINDOW_WIDTH,
   WINDOW_WIDTH_MINIMIZED,
@@ -45,6 +48,11 @@ import { SignaturePicker } from "@/components/compose/signature_picker";
 import { Spinner } from "@/components/ui/spinner";
 import { SenderSelector } from "@/components/compose/sender_selector";
 import { use_draggable_modal } from "@/hooks/use_draggable_modal";
+import { use_min_width } from "@/hooks/use_min_width";
+import {
+  get_panel_inset,
+  use_quick_panel_inset,
+} from "@/hooks/use_panel_inset";
 import {
   begin_drag_selection_guard,
   capture_drag_pointer,
@@ -109,6 +117,8 @@ export function ComposeWindow({
   initial_subject,
 }: ComposeWindowProps) {
   const reduce_motion = use_should_reduce_motion();
+  const panel_inset = use_quick_panel_inset();
+  const is_dockable = use_min_width(DOCKED_MIN_WIDTH);
   const fade = compose_fade(reduce_motion);
   const { t } = use_i18n();
   const attach_dropped_mail = use_mail_drop_attach();
@@ -184,7 +194,8 @@ export function ComposeWindow({
       const handle_move = (ev: PointerEvent) => {
         const dx = ev.clientX - start_x;
         const dy = ev.clientY - start_y;
-        const max_width = window.innerWidth - 48;
+        const max_width =
+          window.innerWidth - WINDOW_EDGE_GAP - get_panel_inset();
         const max_height = window.innerHeight - 48;
 
         const new_width = Math.min(
@@ -345,8 +356,7 @@ export function ComposeWindow({
       ? compose.recipients.to[0].split("@")[0]
       : t("mail.new_message"));
 
-  const is_mobile_fullscreen =
-    shell_mode === "docked" && window.innerWidth < 640;
+  const is_mobile_fullscreen = shell_mode === "docked" && !is_dockable;
 
   return (
     <>
@@ -376,10 +386,10 @@ export function ComposeWindow({
             ? "rounded-t-[var(--aster-radius-floating)]"
             : shell_mode === "expanded"
               ? "fixed inset-4 z-50 rounded-[var(--aster-radius-floating)]"
-              : has_been_moved || resize_state
+              : has_been_moved
                 ? "fixed inset-0 z-50 sm:relative sm:inset-auto sm:z-auto rounded-none sm:rounded-[var(--aster-radius-floating)]"
                 : "fixed inset-0 z-50 sm:relative sm:inset-auto sm:z-auto rounded-none sm:rounded-t-[var(--aster-radius-floating)]"
-        } ${(has_been_moved || resize_state) && shell_mode === "docked" ? "sm:!fixed sm:!z-50" : ""}`}
+        } ${has_been_moved && shell_mode === "docked" ? "sm:!fixed sm:!z-50" : ""}`}
         style={{
           ...(shell_mode === "minimized"
             ? {
@@ -390,27 +400,23 @@ export function ComposeWindow({
               }
             : shell_mode === "expanded"
               ? { width: "auto", height: "auto" }
-              : window.innerWidth < 640
+              : !is_dockable
                 ? {}
                 : {
                     width: effective_width,
                     height: effective_height,
                     minWidth: RESIZE_MIN_WIDTH,
-                    maxWidth: window.innerWidth - 48,
+                    ...docked_size_limits(panel_inset),
                   }),
-          ...(shell_mode === "docked" && window.innerWidth >= 640
-            ? has_been_moved
-              ? resize_state && resize_anchor_right_ref.current !== null
-                ? {
-                    left: "auto",
-                    top: `${position.y}px`,
-                    right: `${resize_anchor_right_ref.current}px`,
-                    bottom: "auto",
-                  }
-                : get_position_style()
-              : resize_state
-                ? { left: "auto", top: "auto", right: "1rem", bottom: "1rem" }
-                : {}
+          ...(shell_mode === "docked" && is_dockable && has_been_moved
+            ? resize_state && resize_anchor_right_ref.current !== null
+              ? {
+                  left: "auto",
+                  top: `${position.y}px`,
+                  right: `max(0px, min(${resize_anchor_right_ref.current}px, calc(100vw - ${effective_width}px)))`,
+                  bottom: "auto",
+                }
+              : get_position_style()
             : {}),
           ...(is_resizing ? { transition: "none", userSelect: "none" } : {}),
         }}

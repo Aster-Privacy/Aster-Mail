@@ -117,9 +117,7 @@ describe("InboxHeader select all banner", () => {
       ),
     );
 
-    const banner = Array.from(host.querySelectorAll("div")).find((node) =>
-      node.className.includes("bg-[var(--bg-secondary)] text-sm"),
-    );
+    const banner = host.querySelector('[data-testid="select_all_banner"]');
     const classes = banner!.className.split(" ");
 
     expect(classes).toContain("border-y");

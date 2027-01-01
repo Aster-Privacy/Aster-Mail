@@ -270,7 +270,10 @@ export function KeyRotationModal({
             </div>
 
             {error && (
-              <p className="text-sm text-center text-red-500" role="alert">
+              <p
+                className="text-sm text-center text-red-600 dark:text-red-400"
+                role="alert"
+              >
                 {error}
               </p>
             )}

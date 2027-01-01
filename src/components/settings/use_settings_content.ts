@@ -51,6 +51,8 @@ import {
   get_persisted_section,
   request_settings_target,
   set_persisted_section,
+  settings_tab_for,
+  show_first_settings_tab,
 } from "./settings_content_helpers";
 
 import { safe_local_set } from "@/lib/safe_storage";
@@ -58,6 +60,7 @@ import {
   consume_pending_settings_anchor,
   scroll_to_settings_anchor,
   set_pending_settings_anchor,
+  show_settings_element,
 } from "@/lib/settings_anchor";
 import { read_settings_navigation } from "@/lib/settings_links";
 import {
@@ -277,6 +280,7 @@ export function use_settings_content(props: SettingsContentProps) {
     feedback: null,
     developer: null,
     updates: null,
+    advanced: null,
     bridge: null,
     smtp_tokens: null,
   });
@@ -428,6 +432,7 @@ export function use_settings_content(props: SettingsContentProps) {
 
       if (value === section_ref.current) {
         consume_pending_settings_anchor();
+        if (!settings_tab_for(requested)) show_first_settings_tab();
         if (anchor) scroll_to_settings_anchor(anchor, true);
 
         return;
@@ -563,7 +568,7 @@ export function use_settings_content(props: SettingsContentProps) {
 
     return start_scroll_seek(container, scroll_target, (target) => {
       if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        show_settings_element(target);
         highlight_settings_target(target);
       }
       set_scroll_target(null);

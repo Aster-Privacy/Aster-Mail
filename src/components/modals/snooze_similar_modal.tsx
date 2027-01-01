@@ -22,9 +22,7 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import type { SnoozeTargetId } from "@/utils/snooze_targets";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { CheckIcon } from "@heroicons/react/16/solid";
-import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
   ClockIcon,
   CalendarIcon,
@@ -65,9 +63,14 @@ import {
   remove_ids as remove_index_ids,
   reindex_ids,
 } from "@/services/category_index";
-import { use_should_reduce_motion } from "@/provider";
+import {
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { use_i18n } from "@/lib/i18n/context";
-import { use_escape_layer } from "@/lib/overlay_layer_stack";
 import { SearchField } from "@/components/ui/search_field";
 
 interface DecryptedEnvelope {
@@ -132,7 +135,6 @@ export function SnoozeSimilarModal({
   const { t } = use_i18n();
 
   use_lockdown_held();
-  const reduce_motion = use_should_reduce_motion();
   const snooze_options = get_snooze_options(t);
   const [senders, set_senders] = useState<SenderGroup[]>([]);
   const [selected_senders, set_selected_senders] = useState<Set<string>>(
@@ -351,239 +353,92 @@ export function SnoozeSimilarModal({
 
   const can_execute = selected_senders.size > 0 && snooze_date !== null;
 
-  use_escape_layer(is_open, on_close, "snooze_similar_modal");
-
   return (
     <>
-      <AnimatePresence>
-        {is_open && (
-          <motion.div
-            animate={{ opacity: 1 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center p-4"
-            exit={{ opacity: 0 }}
-            initial={reduce_motion ? false : { opacity: 0 }}
-            transition={{ duration: reduce_motion ? 0 : 0.15 }}
-          >
-            <motion.div
-              className="absolute inset-0"
-              style={{ backgroundColor: "var(--modal-overlay)" }}
-              onClick={() => {
-                if (!is_executing) on_close();
-              }}
-            />
-            <motion.div
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
-              exit={{ opacity: 0, scale: 0.96, y: 0 }}
-              initial={
-                reduce_motion ? false : { opacity: 0, scale: 0.96, y: 0 }
-              }
-              transition={{
-                duration: reduce_motion ? 0 : 0.15,
-                ease: "easeOut",
-              }}
-            >
-              <div className="flex items-center justify-between px-6 py-5">
-                <h2 className="text-[16px] font-semibold text-txt-primary">
-                  {t("mail.snooze_similar_emails")}
-                </h2>
-                <button
-                  aria-label={t("common.close")}
-                  className="p-1.5 rounded-xl transition-colors hover:bg-[var(--aster-hover)] text-txt-muted"
-                  onClick={on_close}
-                >
-                  <XMarkIcon className="w-4 h-4" />
-                </button>
+      <Modal
+        close_on_overlay={!is_executing}
+        is_open={is_open}
+        on_close={on_close}
+        size="sm"
+      >
+        <ModalHeader>
+          <ModalTitle>{t("mail.snooze_similar_emails")}</ModalTitle>
+        </ModalHeader>
+        {show_success ? (
+          <>
+            <ModalBody className="flex flex-col items-center py-6 text-center">
+              <CheckCircleIcon className="mb-4 h-10 w-10 text-green-500" />
+              <p className="mb-1 text-[15px] font-medium text-txt-primary">
+                {t("common.emails_snoozed")}
+              </p>
+              <p className="text-[14px] text-txt-secondary">
+                {t("common.emails_will_reappear", {
+                  count: snoozed_count,
+                  time: snooze_time_text,
+                })}
+              </p>
+            </ModalBody>
+            <ModalFooter>
+              <Button variant="depth" onClick={on_close}>
+                {t("common.done")}
+              </Button>
+            </ModalFooter>
+          </>
+        ) : is_executing ? (
+          <ModalBody className="flex flex-col items-center justify-center py-16">
+            <Spinner className="mb-3 text-brand" size="lg" />
+            <p className="text-[13px] text-txt-muted">
+              {t("common.snoozing_emails")}
+            </p>
+          </ModalBody>
+        ) : (
+          <>
+            <ModalBody>
+              <div className="pb-3">
+                <SearchField
+                  placeholder={t("common.search_senders")}
+                  value={search_query}
+                  on_value_change={set_search_query}
+                />
               </div>
 
-              <AnimatePresence mode="wait">
-                {show_success ? (
-                  <motion.div
-                    key="success"
-                    animate={{ opacity: 1 }}
-                    className="flex flex-col items-center justify-center px-6 py-12"
-                    exit={{ opacity: 0 }}
-                    initial={reduce_motion ? false : { opacity: 0 }}
-                  >
-                    <div
-                      className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
-                      style={{ backgroundColor: "rgba(34, 197, 94, 0.1)" }}
-                    >
-                      <CheckCircleIcon className="w-8 h-8 text-green-500" />
-                    </div>
-                    <p className="text-[15px] font-medium mb-1 text-txt-primary">
-                      {t("common.emails_snoozed")}
-                    </p>
-                    <p className="text-[12px] text-center mb-6 text-txt-muted">
-                      {t("common.emails_will_reappear", {
-                        count: snoozed_count,
-                        time: snooze_time_text,
-                      })}
-                    </p>
-                    <Button variant="depth" onClick={on_close}>
-                      {t("common.done")}
-                    </Button>
-                  </motion.div>
-                ) : is_executing ? (
-                  <motion.div
-                    key="loading"
-                    animate={{ opacity: 1 }}
-                    className="flex flex-col items-center justify-center py-16"
-                    exit={{ opacity: 0 }}
-                    initial={reduce_motion ? false : { opacity: 0 }}
-                  >
-                    <Spinner className="mb-3 text-brand" size="lg" />
+              <div className="-mx-3 max-h-48 overflow-y-auto">
+                {is_loading ? (
+                  <div className="flex items-center justify-center py-12">
+                    <Spinner className="text-txt-muted" size="md" />
+                  </div>
+                ) : filtered_senders.length === 0 ? (
+                  <div className="py-8 text-center">
                     <p className="text-[13px] text-txt-muted">
-                      {t("common.snoozing_emails")}
+                      {search_query
+                        ? t("common.no_senders_found")
+                        : scan_failed
+                          ? t("common.something_went_wrong_try_again")
+                          : t("common.no_senders_with_multiple_emails")}
                     </p>
-                  </motion.div>
-                ) : (
-                  <div key="content" className="flex flex-col">
-                    <div className="px-4 pb-3">
-                      <SearchField
-                        placeholder={t("common.search_senders")}
-                        value={search_query}
-                        on_value_change={set_search_query}
-                      />
-                    </div>
-
-                    <div
-                      className="max-h-48 overflow-y-auto"
-                    >
-                      {is_loading ? (
-                        <div className="flex items-center justify-center py-12">
-                          <Spinner className="text-txt-muted" size="md" />
-                        </div>
-                      ) : filtered_senders.length === 0 ? (
-                        <div className="py-8 text-center">
-                          <p className="text-[13px] text-txt-muted">
-                            {search_query
-                              ? t("common.no_senders_found")
-                              : scan_failed
-                                ? t("common.something_went_wrong_try_again")
-                                : t("common.no_senders_with_multiple_emails")}
-                          </p>
-                          {scan_failed && !search_query && (
-                            <button
-                              className="mt-2 text-[12px] font-medium text-brand hover:underline"
-                              type="button"
-                              onClick={() => set_scan_attempt((n) => n + 1)}
-                            >
-                              {t("common.retry")}
-                            </button>
-                          )}
-                        </div>
-                      ) : (
-                        filtered_senders.map((sender) => {
-                          const is_selected = selected_senders.has(
-                            sender.email,
-                          );
-
-                          return (
-                            <button
-                              key={sender.email}
-                              className="w-full flex items-center gap-3 px-4 py-2.5 transition-colors"
-                              style={{ backgroundColor: "transparent" }}
-                              onClick={(e) => {
-                                if (take_checkbox_row_click(e))
-                                  handle_select_sender(sender.email);
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.backgroundColor =
-                                  "var(--bg-hover)";
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.backgroundColor =
-                                  "transparent";
-                              }}
-                            >
-                              <Checkbox
-                                checked={is_selected}
-                                onCheckedChange={() =>
-                                  handle_select_sender(sender.email)
-                                }
-                                onClick={(e) => e.stopPropagation()}
-                              />
-                              <div className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 overflow-hidden bg-black/[0.03] dark:bg-white/[0.04]">
-                                <FaviconOrInitial
-                                  initial={sender.name.charAt(0)}
-                                  initial_class_name="text-[11px] font-medium text-txt-muted"
-                                  src={get_favicon_url(
-                                    get_email_domain(
-                                      sender.email,
-                                    ).toLowerCase(),
-                                  )}
-                                />
-                              </div>
-                              <div className="flex-1 min-w-0 text-start">
-                                <p className="text-[13px] font-medium truncate text-txt-primary">
-                                  {sender.name}
-                                </p>
-                                <p className="text-[11px] truncate text-txt-muted">
-                                  {sender.email}
-                                </p>
-                              </div>
-                              <span className="text-[11px] tabular-nums flex-shrink-0 text-txt-muted">
-                                {sender.count === 1
-                                  ? t("common.one_email")
-                                  : t("common.count_emails", {
-                                      count: sender.count,
-                                    })}
-                              </span>
-                            </button>
-                          );
-                        })
-                      )}
-                    </div>
-
-                    <div className="px-1 py-1 border-t border-edge-secondary">
-                      <p className="text-[12px] font-medium px-3 pt-2 pb-1 text-txt-secondary">
-                        {t("common.snooze_until")}
-                      </p>
-                      {snooze_options.map((option) => {
-                        const is_selected = snooze_label === option.label;
-
-                        return (
-                          <button
-                            key={option.label}
-                            className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-[var(--aster-radius-control)] text-[13px] transition-colors ${is_selected ? "" : "text-txt-primary"}`}
-                            style={
-                              is_selected
-                                ? { color: "var(--accent-color)" }
-                                : undefined
-                            }
-                            onClick={() => handle_pick_preset(option)}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.backgroundColor =
-                                "var(--bg-hover)";
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.backgroundColor =
-                                "transparent";
-                            }}
-                          >
-                            <ClockIcon className="w-4 h-4 flex-shrink-0 text-txt-muted" />
-                            <span className="flex-1 text-start">
-                              {option.label}
-                            </span>
-                            {is_selected && (
-                              <CheckIcon
-                                className="w-4 h-4 flex-shrink-0"
-                                style={{ color: "var(--accent-color)" }}
-                              />
-                            )}
-                          </button>
-                        );
-                      })}
+                    {scan_failed && !search_query && (
                       <button
-                        className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-[var(--aster-radius-control)] text-[13px] transition-colors ${snooze_label && !snooze_options.some((o) => o.label === snooze_label) ? "" : "text-txt-primary"}`}
-                        style={
-                          snooze_label &&
-                          !snooze_options.some((o) => o.label === snooze_label)
-                            ? { color: "var(--accent-color)" }
-                            : undefined
-                        }
-                        onClick={() => set_show_custom_picker(true)}
+                        className="mt-2 text-[12px] font-medium text-brand hover:underline"
+                        type="button"
+                        onClick={() => set_scan_attempt((n) => n + 1)}
+                      >
+                        {t("common.retry")}
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  filtered_senders.map((sender) => {
+                    const is_selected = selected_senders.has(sender.email);
+
+                    return (
+                      <button
+                        key={sender.email}
+                        className="w-full flex items-center gap-3 rounded-[var(--aster-radius-control)] px-3 py-2.5 transition-colors"
+                        style={{ backgroundColor: "transparent" }}
+                        onClick={(e) => {
+                          if (take_checkbox_row_click(e))
+                            handle_select_sender(sender.email);
+                        }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.backgroundColor =
                             "var(--bg-hover)";
@@ -592,65 +447,149 @@ export function SnoozeSimilarModal({
                           e.currentTarget.style.backgroundColor = "transparent";
                         }}
                       >
-                        <CalendarIcon className="w-4 h-4 flex-shrink-0 text-txt-muted" />
-                        <span className="flex-1 text-start">
-                          {snooze_label &&
-                          !snooze_options.some((o) => o.label === snooze_label)
-                            ? snooze_label
-                            : t("mail.pick_date_time")}
-                        </span>
-                        {snooze_label &&
-                          !snooze_options.some(
-                            (o) => o.label === snooze_label,
-                          ) && (
-                            <CheckIcon
-                              className="w-4 h-4 flex-shrink-0"
-                              style={{ color: "var(--accent-color)" }}
-                            />
-                          )}
-                      </button>
-                    </div>
-
-                    <div className="flex items-center justify-between px-4 py-3 border-t border-edge-secondary">
-                      <button
-                        className="flex items-center gap-3 text-[12px] font-medium text-txt-muted"
-                        onClick={(e) => {
-                          if (take_checkbox_row_click(e)) handle_select_all();
-                        }}
-                      >
                         <Checkbox
-                          checked={all_selected}
-                          onCheckedChange={handle_select_all}
+                          checked={is_selected}
+                          onCheckedChange={() =>
+                            handle_select_sender(sender.email)
+                          }
+                          onClick={(e) => e.stopPropagation()}
                         />
-                        {selected_senders.size > 0
-                          ? t("common.senders_emails_count", {
-                              senders: t("common.sender_count", {
-                                count: selected_senders.size,
-                              }),
-                              emails: t("common.email_count", {
-                                count: total_selected_emails,
-                              }),
-                            })
-                          : t("common.select_all")}
+                        <div className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 overflow-hidden">
+                          <FaviconOrInitial
+                            initial={sender.name.charAt(0)}
+                            initial_class_name="text-[11px] font-medium text-txt-muted"
+                            src={get_favicon_url(
+                              get_email_domain(sender.email).toLowerCase(),
+                            )}
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0 text-start">
+                          <p className="text-[13px] font-medium truncate text-txt-primary">
+                            {sender.name}
+                          </p>
+                          <p className="text-[11px] truncate text-txt-muted">
+                            {sender.email}
+                          </p>
+                        </div>
+                        <span className="text-[11px] tabular-nums flex-shrink-0 text-txt-muted">
+                          {sender.count === 1
+                            ? t("common.one_email")
+                            : t("common.count_emails", {
+                                count: sender.count,
+                              })}
+                        </span>
                       </button>
-                      <Button
-                        disabled={!can_execute}
-                        variant="depth"
-                        onClick={handle_snooze}
-                      >
-                        {t("mail.snooze")}
-                        {total_selected_emails > 0
-                          ? ` (${total_selected_emails})`
-                          : ""}
-                      </Button>
-                    </div>
-                  </div>
+                    );
+                  })
                 )}
-              </AnimatePresence>
-            </motion.div>
-          </motion.div>
+              </div>
+
+              <div className="-mx-3 pt-3">
+                <p className="text-[12px] font-medium px-3 pt-2 pb-1 text-txt-secondary">
+                  {t("common.snooze_until")}
+                </p>
+                {snooze_options.map((option) => {
+                  const is_selected = snooze_label === option.label;
+
+                  return (
+                    <button
+                      key={option.label}
+                      className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-[var(--aster-radius-control)] text-[13px] transition-colors ${is_selected ? "" : "text-txt-primary"}`}
+                      style={
+                        is_selected
+                          ? { color: "var(--accent-color)" }
+                          : undefined
+                      }
+                      onClick={() => handle_pick_preset(option)}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor =
+                          "var(--bg-hover)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = "transparent";
+                      }}
+                    >
+                      <ClockIcon className="w-4 h-4 flex-shrink-0 text-txt-muted" />
+                      <span className="flex-1 text-start">{option.label}</span>
+                      {is_selected && (
+                        <CheckIcon
+                          className="w-4 h-4 flex-shrink-0"
+                          style={{ color: "var(--accent-color)" }}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+                <button
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-[var(--aster-radius-control)] text-[13px] transition-colors ${snooze_label && !snooze_options.some((o) => o.label === snooze_label) ? "" : "text-txt-primary"}`}
+                  style={
+                    snooze_label &&
+                    !snooze_options.some((o) => o.label === snooze_label)
+                      ? { color: "var(--accent-color)" }
+                      : undefined
+                  }
+                  onClick={() => set_show_custom_picker(true)}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = "var(--bg-hover)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = "transparent";
+                  }}
+                >
+                  <CalendarIcon className="w-4 h-4 flex-shrink-0 text-txt-muted" />
+                  <span className="flex-1 text-start">
+                    {snooze_label &&
+                    !snooze_options.some((o) => o.label === snooze_label)
+                      ? snooze_label
+                      : t("mail.pick_date_time")}
+                  </span>
+                  {snooze_label &&
+                    !snooze_options.some((o) => o.label === snooze_label) && (
+                      <CheckIcon
+                        className="w-4 h-4 flex-shrink-0"
+                        style={{ color: "var(--accent-color)" }}
+                      />
+                    )}
+                </button>
+              </div>
+            </ModalBody>
+            <ModalFooter className="pt-4">
+              <button
+                className="me-auto flex items-center gap-3 text-[12px] font-medium text-txt-muted"
+                onClick={(e) => {
+                  if (take_checkbox_row_click(e)) handle_select_all();
+                }}
+              >
+                <Checkbox
+                  checked={all_selected}
+                  onCheckedChange={handle_select_all}
+                />
+                {selected_senders.size > 0
+                  ? t("common.senders_emails_count", {
+                      senders: t("common.sender_count", {
+                        count: selected_senders.size,
+                      }),
+                      emails: t("common.email_count", {
+                        count: total_selected_emails,
+                      }),
+                    })
+                  : t("common.select_all")}
+              </button>
+              <Button variant="outline" onClick={on_close}>
+                {t("common.cancel")}
+              </Button>
+              <Button
+                disabled={!can_execute}
+                variant="depth"
+                onClick={handle_snooze}
+              >
+                {t("mail.snooze")}
+                {total_selected_emails > 0 ? ` (${total_selected_emails})` : ""}
+              </Button>
+            </ModalFooter>
+          </>
         )}
-      </AnimatePresence>
+      </Modal>
 
       <CustomSnoozeModal
         is_open={is_open && show_custom_picker}

@@ -111,7 +111,9 @@ export function SessionPasswordPrompt(): React.ReactElement {
     >
       <ModalHeader>
         <ModalTitle>{t("settings.password_required_title")}</ModalTitle>
-        <ModalDescription>{t("settings.enter_password_required")}</ModalDescription>
+        <ModalDescription>
+          {t("settings.enter_password_required")}
+        </ModalDescription>
       </ModalHeader>
       <ModalBody>
         <div className="space-y-2">
@@ -137,7 +139,7 @@ export function SessionPasswordPrompt(): React.ReactElement {
             onKeyDown={(event) => event["key"] === "Enter" && submit()}
           />
           {has_error && (
-            <p className="text-sm text-red-500">
+            <p className="text-sm text-red-600 dark:text-red-400">
               {t("common.app_lock_wrong_password")}
             </p>
           )}

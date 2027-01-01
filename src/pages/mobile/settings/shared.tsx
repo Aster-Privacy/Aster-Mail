@@ -19,16 +19,23 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useCallback, useId, useRef, type ReactNode } from "react";
+import type { SettingsListPage } from "./settings_layout";
+
 import { motion } from "framer-motion";
 import { ChevronRightIcon, ChevronLeftIcon } from "@heroicons/react/16/solid";
 import { CheckIcon, XMarkIcon } from "@heroicons/react/20/solid";
 
+import {
+  OptionSelect,
+  type OptionSelectItem,
+} from "@/components/ui/option_select";
 import { label_toggle_child } from "@/lib/labeled_control";
 import { use_i18n } from "@/lib/i18n";
 import { use_platform } from "@/hooks/use_platform";
 import { use_should_reduce_motion } from "@/provider";
 
 export type SettingsSection =
+  | SettingsListPage
   | "account"
   | "appearance"
   | "accessibility"
@@ -38,6 +45,8 @@ export type SettingsSection =
   | "aliases"
   | "domains"
   | "alias_directories"
+  | "alias_sending"
+  | "alias_preferences"
   | "ghost_aliases"
   | "family"
   | "billing"
@@ -45,13 +54,27 @@ export type SettingsSection =
   | "referral"
   | "notifications"
   | "behavior"
+  | "compose"
   | "connection"
   | "bridge"
   | "signatures"
   | "templates"
   | "import"
+  | "export"
   | "external_accounts"
-  | "sender_filters"
+  | "conversations"
+  | "categories"
+  | "translation"
+  | "swipe_actions"
+  | "layout"
+  | "protected_folders"
+  | "spam"
+  | "blocked"
+  | "allowlist"
+  | "screener"
+  | "auto_forward"
+  | "vacation_reply"
+  | "advanced"
   | "mail_rules"
   | "feedback"
   | "about"
@@ -71,7 +94,7 @@ export function SettingsGroup({
   return (
     <div className="px-4 py-1.5">
       {title && (
-        <p className="mb-1 px-1 pt-4 text-[12px] font-semibold text-[var(--text-muted)]">
+        <p className="mb-1 px-1 pt-4 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
           {title}
         </p>
       )}
@@ -203,13 +226,14 @@ export function SettingsHeader({
 
   return (
     <header
+      data-toast-clear="bar"
       className="sticky top-0 z-40 flex h-12 shrink-0 items-center bg-[var(--bg-primary)] px-2"
       style={{
         paddingTop: safe_area_insets.top,
         height: 48 + safe_area_insets.top,
       }}
     >
-      <div className="flex w-8 items-center justify-center">
+      <div className="flex w-9 items-center justify-center">
         {on_back && (
           <motion.button
             aria-label={t("common.back")}
@@ -226,13 +250,40 @@ export function SettingsHeader({
       </h1>
       <motion.button
         aria-label={t("common.close")}
-        className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-secondary)]"
+        className="aster_popup_close"
         type="button"
         onClick={on_close}
       >
         <XMarkIcon className="h-4 w-4" />
       </motion.button>
     </header>
+  );
+}
+
+export function SettingsSelectRow({
+  label,
+  options,
+  value,
+  on_change,
+}: {
+  label: string;
+  options: readonly OptionSelectItem[];
+  value: string;
+  on_change: (value: string) => void;
+}) {
+  return (
+    <SettingsRow
+      label={label}
+      trailing={
+        <OptionSelect
+          aria-label={label}
+          className="!h-9 !w-auto max-w-[60%] shrink-0"
+          options={options}
+          value={value}
+          on_value_change={on_change}
+        />
+      }
+    />
   );
 }
 

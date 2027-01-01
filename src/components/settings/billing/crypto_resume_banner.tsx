@@ -278,19 +278,17 @@ export function CryptoResumeBanner({
                 })
               : t("settings.crypto_native_pending_banner")}
           </p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-txt-muted">
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-txt-muted">
             {invoice.amount_decimal && (
               <>
                 <span className="font-mono tabular-nums">
                   {invoice.amount_decimal} {invoice.currency}
                 </span>
-                <span aria-hidden="true">·</span>
               </>
             )}
             <span>{format_price(invoice.usd_cents, "usd")}</span>
             {show_countdown && (
               <>
-                <span aria-hidden="true">·</span>
                 <span className="font-mono tabular-nums">
                   {format_countdown(expires_ms)}
                 </span>

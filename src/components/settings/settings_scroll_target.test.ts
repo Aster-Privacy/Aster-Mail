@@ -92,6 +92,19 @@ describe("start_scroll_seek", () => {
     expect(on_settled).toHaveBeenCalledWith(null);
   });
 
+  it("lets the user scroll away while the page is still loading", () => {
+    const container = document.createElement("div");
+    const on_settled = vi.fn();
+
+    start_scroll_seek(container, "Create rule", on_settled);
+    window.dispatchEvent(new Event("wheel"));
+    container.innerHTML = "<button>Create rule</button>";
+    vi.advanceTimersByTime(30000);
+
+    expect(on_settled).toHaveBeenCalledTimes(1);
+    expect(on_settled).toHaveBeenCalledWith(null);
+  });
+
   it("stops seeking once cancelled", () => {
     const container = document.createElement("div");
     const on_settled = vi.fn();

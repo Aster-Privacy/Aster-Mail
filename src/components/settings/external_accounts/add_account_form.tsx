@@ -32,7 +32,13 @@ import { AdvancedSettingsSection } from "@/components/settings/external_accounts
 import { AccountServerSections } from "@/components/settings/external_accounts/account_server_sections";
 import { TestResultBanner } from "@/components/settings/external_accounts/test_result_banner";
 import { FormFooter } from "@/components/settings/external_accounts/form_footer";
-import { Modal, ModalTitle } from "@/components/ui/modal";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 
 export type { AddAccountFormProps } from "@/components/settings/external_accounts/form_types";
 
@@ -119,23 +125,22 @@ export function AddAccountForm({
       close_on_overlay={false}
       is_open={form_visible}
       on_close={close_form}
-      show_close_button={false}
       size="xl"
     >
-      <div className="sticky top-0 z-10 px-6 pt-6 pb-4 border-b rounded-t-[var(--aster-radius-floating)] bg-modal-bg border-[var(--aster-floating-divider)]">
-        <ModalTitle className="text-[15px]">
+      <ModalHeader>
+        <ModalTitle>
           {editing_account
             ? t("settings.edit_account")
             : t("settings.add_external_account")}
         </ModalTitle>
-        <p className="text-[12px] mt-1 text-txt-muted">
+        <ModalDescription>
           {editing_account
             ? t("settings.edit_external_account_description")
             : t("settings.add_external_account_description")}
-        </p>
-      </div>
+        </ModalDescription>
+      </ModalHeader>
 
-      <div className="px-6 pt-5 pb-8">
+      <ModalBody>
         <IslandSections>
           {prefill_failed && (
             <Island tone="warning">
@@ -266,7 +271,7 @@ export function AddAccountForm({
             <TestResultBanner label="SMTP" result={smtp_test_result} />
           )}
         </IslandSections>
-      </div>
+      </ModalBody>
 
       <FormFooter
         close_form={close_form}

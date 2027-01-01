@@ -378,6 +378,48 @@ describe("opening a threaded message in the popup", () => {
     expect(frames.at(-1)).toEqual(["m8", "m8", "m8"]);
   });
 
+  it("keeps a reply saved late out of the next message", async () => {
+    let view!: ReturnType<typeof use_popup_viewer>;
+
+    function Harness({ id }: { id: string }) {
+      view = use_popup_viewer({
+        email_id: id,
+        on_close: () => {},
+      } as Parameters<typeof use_popup_viewer>[0]);
+
+      return null;
+    }
+
+    const draft = {
+      id: "draft_1",
+      version: 1,
+      reply_to_id: OPENED,
+      content: {
+        to_recipients: ["sam@example.com"],
+        cc_recipients: [],
+        bcc_recipients: [],
+        subject: "Re: Plans",
+        message: "<p>My reply</p>",
+      },
+    };
+
+    h.has_thread = false;
+    act(() => {
+      root = createRoot(document.createElement("div"));
+      root.render(createElement(Harness, { id: OPENED }));
+    });
+    await settle();
+    const save_late = view.handle_draft_saved;
+
+    act(() => root!.render(createElement(Harness, { id: "m8" })));
+    await settle();
+    act(() => save_late(draft));
+    expect(view.thread_draft).toBeNull();
+
+    act(() => view.handle_draft_saved({ ...draft, reply_to_id: "m8" }));
+    expect(view.thread_draft?.reply_to_id).toBe("m8");
+  });
+
   it("opens the selected older message in the popup", async () => {
     const { PopupEmailBody } = await import("../popup/popup_email_body");
     const host = document.createElement("div");

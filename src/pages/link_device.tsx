@@ -28,7 +28,7 @@ import {
   PuzzlePieceIcon,
 } from "@heroicons/react/24/solid";
 import { PlusIcon } from "@heroicons/react/20/solid";
-import { Button } from "@aster/ui";
+import { Badge, Button } from "@aster/ui";
 
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
@@ -105,7 +105,10 @@ const MAX_NOTICE_DEVICE_NAME = 40;
 
 function quoted_device_name(machine_name: string): string {
   const flat = machine_name
-    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069"\u201c\u201d]/g, "")
+    .replace(
+      /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069"\u201c\u201d]/g,
+      "",
+    )
     .replace(/\s+/g, " ")
     .trim();
   const shortened =
@@ -465,9 +468,9 @@ function AccountChooser({
                       </span>
                     </div>
                     {needs_sign_in ? (
-                      <span className="account_menu_badge account_menu_badge_muted">
+                      <Badge className="flex-shrink-0" color="gray">
                         {t("auth.session_expired_tag")}
-                      </span>
+                      </Badge>
                     ) : null}
                     {switching_id === acc.id && <ButtonSpinner />}
                   </button>

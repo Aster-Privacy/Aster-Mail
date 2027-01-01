@@ -146,6 +146,7 @@ export function HeaderPagination({
         <span className="inline-flex">
           <Button
             aria-disabled={prev_disabled}
+            aria-label={t("common.previous")}
             className={`h-8 w-8 rounded-full text-[var(--icon-secondary)] ${prev_disabled ? "opacity-40 pointer-events-none" : "hover:text-[var(--icon-active)]"}`}
             size="icon"
             tabIndex={prev_disabled ? -1 : undefined}
@@ -196,6 +197,7 @@ export function HeaderPagination({
         <span className="inline-flex">
           <Button
             aria-disabled={next_disabled}
+            aria-label={t("common.next")}
             className={`h-8 w-8 rounded-full text-[var(--icon-secondary)] ${next_disabled ? "opacity-40 pointer-events-none" : "hover:text-[var(--icon-active)]"}`}
             size="icon"
             tabIndex={next_disabled ? -1 : undefined}

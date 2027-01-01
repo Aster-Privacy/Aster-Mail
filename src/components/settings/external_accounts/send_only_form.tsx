@@ -32,7 +32,14 @@ import {
   SettingToggleRow,
 } from "@aster/ui";
 
-import { Modal, ModalTitle } from "@/components/ui/modal";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import {
   create_send_only_account,
@@ -215,184 +222,186 @@ export function SendOnlyForm({
       on_close={() => {
         if (!is_submitting) on_close();
       }}
-      show_close_button={false}
+      show_close_button={!is_submitting}
       size="lg"
     >
-      <div className="px-6 pt-6 pb-4 border-b border-[var(--aster-floating-divider)]">
-        <ModalTitle className="text-[15px]">
+      <ModalHeader>
+        <ModalTitle>
           {editing_account
             ? t("settings.ext_v2_send_only_edit_title")
             : t("settings.ext_v2_send_only_add_title")}
         </ModalTitle>
-        <p className="text-[12px] mt-1 text-txt-muted">
+        <ModalDescription>
           {t("settings.ext_v2_send_only_description")}
-        </p>
-      </div>
+        </ModalDescription>
+      </ModalHeader>
       <form
-        className="px-6 pt-5 pb-6"
+        className="flex min-h-0 flex-1 flex-col"
         onSubmit={(e) => {
           e.preventDefault();
           void handle_submit();
         }}
       >
-        <IslandSections>
-          <IslandSection
-            icon={<UserCircleIcon />}
-            title={t("settings.account_info")}
-          >
-            <FieldGroup>
-              <FormField
-                id="send-only-from-address"
-                label={t("settings.ext_v2_from_address")}
-                span={3}
-              >
-                <Input
-                  autoCapitalize="none"
-                  autoComplete="email"
-                  autoCorrect="off"
-                  className="aster_input_tonal w-full"
-                  disabled={busy}
+        <ModalBody>
+          <IslandSections>
+            <IslandSection
+              icon={<UserCircleIcon />}
+              title={t("settings.account_info")}
+            >
+              <FieldGroup>
+                <FormField
                   id="send-only-from-address"
-                  maxLength={254}
-                  placeholder={t("common.email_placeholder")}
-                  size="md"
-                  spellCheck={false}
-                  type="email"
-                  value={from_address}
-                  onChange={(e) => set_from_address(e.target.value)}
-                />
-              </FormField>
-              <FormField
-                id="send-only-from-name"
-                label={t("settings.ext_v2_from_name")}
-                span={3}
-              >
-                <Input
-                  autoComplete="name"
-                  className="aster_input_tonal w-full"
-                  disabled={busy}
+                  label={t("settings.ext_v2_from_address")}
+                  span={3}
+                >
+                  <Input
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    autoCorrect="off"
+                    className="aster_input_tonal w-full"
+                    disabled={busy}
+                    id="send-only-from-address"
+                    maxLength={254}
+                    placeholder={t("common.email_placeholder")}
+                    size="md"
+                    spellCheck={false}
+                    type="email"
+                    value={from_address}
+                    onChange={(e) => set_from_address(e.target.value)}
+                  />
+                </FormField>
+                <FormField
                   id="send-only-from-name"
-                  maxLength={128}
-                  placeholder={t("common.display_name_example")}
-                  size="md"
-                  type="text"
-                  value={from_name}
-                  onChange={(e) => set_from_name(e.target.value)}
-                />
-              </FormField>
-            </FieldGroup>
-          </IslandSection>
-          <IslandSection
-            description={t("settings.ext_v2_send_only_verify_note")}
-            icon={<PaperAirplaneIcon />}
-            title={t("settings.outgoing_mail_smtp")}
-          >
-            <FieldGroup>
-              <FormField
-                id="send-only-smtp-host"
-                label={t("settings.smtp_server_host")}
-                span={4}
-              >
-                <Input
-                  autoCapitalize="none"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  className="aster_input_tonal w-full"
-                  disabled={busy}
+                  label={t("settings.ext_v2_from_name")}
+                  span={3}
+                >
+                  <Input
+                    autoComplete="name"
+                    className="aster_input_tonal w-full"
+                    disabled={busy}
+                    id="send-only-from-name"
+                    maxLength={128}
+                    placeholder={t("common.display_name_example")}
+                    size="md"
+                    type="text"
+                    value={from_name}
+                    onChange={(e) => set_from_name(e.target.value)}
+                  />
+                </FormField>
+              </FieldGroup>
+            </IslandSection>
+            <IslandSection
+              description={t("settings.ext_v2_send_only_verify_note")}
+              icon={<PaperAirplaneIcon />}
+              title={t("settings.outgoing_mail_smtp")}
+            >
+              <FieldGroup>
+                <FormField
                   id="send-only-smtp-host"
-                  maxLength={253}
-                  placeholder={t("settings.smtp_host_placeholder")}
-                  size="md"
-                  spellCheck={false}
-                  type="text"
-                  value={smtp_host}
-                  onChange={(e) => set_smtp_host(e.target.value)}
-                />
-              </FormField>
-              <FormField
-                id="send-only-smtp-port"
-                label={t("settings.port")}
-                span={2}
-              >
-                <Input
-                  className="aster_input_tonal w-full"
-                  disabled={busy}
+                  label={t("settings.smtp_server_host")}
+                  span={4}
+                >
+                  <Input
+                    autoCapitalize="none"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    className="aster_input_tonal w-full"
+                    disabled={busy}
+                    id="send-only-smtp-host"
+                    maxLength={253}
+                    placeholder={t("settings.smtp_host_placeholder")}
+                    size="md"
+                    spellCheck={false}
+                    type="text"
+                    value={smtp_host}
+                    onChange={(e) => set_smtp_host(e.target.value)}
+                  />
+                </FormField>
+                <FormField
                   id="send-only-smtp-port"
-                  inputMode="numeric"
-                  max={65535}
-                  min={1}
-                  placeholder="587"
-                  size="md"
-                  type="number"
-                  value={smtp_port === 0 ? "" : smtp_port}
-                  onChange={(e) => {
-                    const parsed = Number.parseInt(e.target.value, 10);
+                  label={t("settings.port")}
+                  span={2}
+                >
+                  <Input
+                    className="aster_input_tonal w-full"
+                    disabled={busy}
+                    id="send-only-smtp-port"
+                    inputMode="numeric"
+                    max={65535}
+                    min={1}
+                    placeholder="587"
+                    size="md"
+                    type="number"
+                    value={smtp_port === 0 ? "" : smtp_port}
+                    onChange={(e) => {
+                      const parsed = Number.parseInt(e.target.value, 10);
 
-                    set_smtp_port(Number.isFinite(parsed) ? parsed : 0);
-                  }}
-                />
-              </FormField>
-              <FormField
-                id="send-only-smtp-username"
-                label={t("settings.smtp_username")}
-                span={3}
-              >
-                <Input
-                  autoCapitalize="none"
-                  autoComplete="username"
-                  autoCorrect="off"
-                  className="aster_input_tonal w-full"
-                  disabled={busy}
+                      set_smtp_port(Number.isFinite(parsed) ? parsed : 0);
+                    }}
+                  />
+                </FormField>
+                <FormField
                   id="send-only-smtp-username"
-                  maxLength={255}
-                  placeholder={t("settings.username_placeholder")}
-                  size="md"
-                  spellCheck={false}
-                  type="text"
-                  value={smtp_username}
-                  onChange={(e) => set_smtp_username(e.target.value)}
-                />
-              </FormField>
-              <FormField
-                hint={
-                  has_stored_password ? (
-                    <p>{t("settings.keep_saved_password")}</p>
-                  ) : undefined
-                }
-                id="send-only-smtp-password"
-                label={t("settings.smtp_password")}
-                span={3}
-              >
-                <PasswordInput
-                  auto_complete="new-password"
-                  disabled={busy}
-                  hide_label={t("settings.hide_smtp_password")}
+                  label={t("settings.smtp_username")}
+                  span={3}
+                >
+                  <Input
+                    autoCapitalize="none"
+                    autoComplete="username"
+                    autoCorrect="off"
+                    className="aster_input_tonal w-full"
+                    disabled={busy}
+                    id="send-only-smtp-username"
+                    maxLength={255}
+                    placeholder={t("settings.username_placeholder")}
+                    size="md"
+                    spellCheck={false}
+                    type="text"
+                    value={smtp_username}
+                    onChange={(e) => set_smtp_username(e.target.value)}
+                  />
+                </FormField>
+                <FormField
+                  hint={
+                    has_stored_password ? (
+                      <p>{t("settings.keep_saved_password")}</p>
+                    ) : undefined
+                  }
                   id="send-only-smtp-password"
-                  is_visible={show_password}
-                  on_change={set_smtp_password}
-                  on_toggle_visible={() => set_show_password(!show_password)}
-                  placeholder={t("settings.enter_your_password_placeholder")}
-                  show_label={t("settings.show_smtp_password")}
-                  value={smtp_password}
-                />
-              </FormField>
-            </FieldGroup>
-            <IslandDivider />
-            <SettingToggleRow
-              checked={use_tls}
-              description={t("settings.ext_v2_tls_description")}
-              disabled={busy}
-              label={t("settings.use_tls")}
-              on_change={set_use_tls}
-            />
-          </IslandSection>
-        </IslandSections>
-        {error && (
-          <p className="mt-4 text-[13px] text-red-500" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="flex justify-end gap-3 pt-5">
+                  label={t("settings.smtp_password")}
+                  span={3}
+                >
+                  <PasswordInput
+                    auto_complete="new-password"
+                    disabled={busy}
+                    hide_label={t("settings.hide_smtp_password")}
+                    id="send-only-smtp-password"
+                    is_visible={show_password}
+                    on_change={set_smtp_password}
+                    on_toggle_visible={() => set_show_password(!show_password)}
+                    placeholder={t("settings.enter_your_password_placeholder")}
+                    show_label={t("settings.show_smtp_password")}
+                    value={smtp_password}
+                  />
+                </FormField>
+              </FieldGroup>
+              <IslandDivider />
+              <SettingToggleRow
+                checked={use_tls}
+                description={t("settings.ext_v2_tls_description")}
+                disabled={busy}
+                label={t("settings.use_tls")}
+                on_change={set_use_tls}
+              />
+            </IslandSection>
+          </IslandSections>
+          {error && (
+            <p className="mt-4 text-[13px] text-red-500" role="alert">
+              {error}
+            </p>
+          )}
+        </ModalBody>
+        <ModalFooter>
           <Button
             disabled={is_submitting}
             type="button"
@@ -408,7 +417,7 @@ export function SendOnlyForm({
                 ? t("settings.update_account_button")
                 : t("settings.save_account")}
           </Button>
-        </div>
+        </ModalFooter>
       </form>
     </Modal>
   );

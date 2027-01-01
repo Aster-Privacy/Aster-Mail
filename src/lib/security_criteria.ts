@@ -57,7 +57,7 @@ export function guard_protection_state(
 ): GuardProtectionState | null {
   if (!status) return null;
   if (!(status.switches & GUARD_SWITCH.new_device_approval)) return "off";
-  const held_off = status.pending_changes.some(
+  const held_off = status.pending_changes?.some(
     (change) => change.kind === "guard_switches_off",
   );
 

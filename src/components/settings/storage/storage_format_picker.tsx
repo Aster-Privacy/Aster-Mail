@@ -144,7 +144,10 @@ export function StorageFormatPicker({
           </ModalDescription>
         </ModalHeader>
         <ModalFooter>
-          <Button variant="ghost" onClick={() => set_show_ipfs_confirm(false)}>
+          <Button
+            variant="outline"
+            onClick={() => set_show_ipfs_confirm(false)}
+          >
             {t("common.cancel")}
           </Button>
           <Button variant="depth" onClick={handle_confirm_ipfs}>

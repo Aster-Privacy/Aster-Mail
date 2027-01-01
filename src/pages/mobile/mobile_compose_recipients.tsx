@@ -18,12 +18,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { DecryptedContact } from "@/types/contacts";
+import type { DecryptedRecentRecipient } from "@/types/recent_recipients";
+
 import { useEffect, useRef } from "react";
 import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { EmailAutocomplete } from "@/components/common/email_autocomplete";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
-import { Input } from "@/components/ui/input";
 
 export function MobileRecipientRow({
   label,
@@ -31,10 +34,11 @@ export function MobileRecipientRow({
   input_value,
   is_expanded,
   contact_avatar_map,
+  contacts,
+  recent_recipients,
   on_remove,
   on_input_change,
-  on_key_down,
-  on_paste,
+  on_select,
   on_blur,
   on_expand,
   placeholder,
@@ -45,17 +49,18 @@ export function MobileRecipientRow({
   input_value: string;
   is_expanded: boolean;
   contact_avatar_map: Map<string, string>;
+  contacts: DecryptedContact[];
+  recent_recipients: DecryptedRecentRecipient[];
   on_remove: (email: string) => void;
   on_input_change: (value: string) => void;
-  on_key_down: (e: React.KeyboardEvent<HTMLInputElement>) => void;
-  on_paste: (e: React.ClipboardEvent<HTMLInputElement>) => void;
+  on_select: (email: string) => void;
   on_blur: () => void;
   on_expand: () => void;
   placeholder?: string;
   tab_stop?: string;
 }) {
   const { t } = use_i18n();
-  const input_ref = useRef<HTMLInputElement>(null);
+  const input_wrap_ref = useRef<HTMLDivElement>(null);
   const focus_pending_ref = useRef(false);
 
   const expand_and_focus = () => {
@@ -66,7 +71,7 @@ export function MobileRecipientRow({
   useEffect(() => {
     if (!is_expanded || !focus_pending_ref.current) return;
     focus_pending_ref.current = false;
-    input_ref.current?.focus();
+    input_wrap_ref.current?.querySelector("input")?.focus();
   }, [is_expanded]);
 
   return (
@@ -93,26 +98,30 @@ export function MobileRecipientRow({
               <span className="max-w-[140px] truncate">{email}</span>
               <button
                 aria-label={t("common.remove")}
-                className="text-[var(--text-muted)]"
+                className="-me-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] active:bg-[var(--bg-secondary)]"
                 type="button"
                 onClick={() => on_remove(email)}
               >
-                <XMarkIcon className="h-3 w-3" />
+                <XMarkIcon className="h-4 w-4" />
               </button>
             </span>
           ))}
-          <Input
-            ref={input_ref}
-            className="min-w-[40px] flex-1 bg-transparent"
-            data-compose-tab={tab_stop}
-            placeholder={recipients.length === 0 ? placeholder || "" : ""}
-            type="email"
-            value={input_value}
+          <div
+            ref={input_wrap_ref}
+            className="min-w-[40px] flex-1"
             onBlur={on_blur}
-            onChange={(e) => on_input_change(e.target.value)}
-            onKeyDown={on_key_down}
-            onPaste={on_paste}
-          />
+          >
+            <EmailAutocomplete
+              contacts={contacts}
+              existing_emails={recipients}
+              on_change={on_input_change}
+              on_select={on_select}
+              placeholder={recipients.length === 0 ? placeholder || "" : ""}
+              recent_recipients={recent_recipients}
+              tab_stop={tab_stop}
+              value={input_value}
+            />
+          </div>
         </div>
       ) : (
         <button

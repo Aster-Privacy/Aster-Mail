@@ -22,10 +22,16 @@ import { SectionSpinner } from "@/components/ui/section_spinner";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
-import { BanknotesIcon } from "@heroicons/react/24/solid";
+import { ChevronRightIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { checkout_error_text } from "./checkout_error_text";
+import {
+  checkout_summary,
+  choice_group,
+  choice_mark,
+  choice_row,
+} from "./checkout_parts";
 
 import {
   Modal,
@@ -52,7 +58,7 @@ import {
 } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
 import { prefetch_crypto_invoice_page } from "@/pages/crypto_invoice/prefetch";
-import { Notice, TicketDivider } from "@/pages/crypto_invoice/ui";
+import { Notice } from "@/pages/crypto_invoice/ui";
 import {
   FAMILY_PLAN_TIERS,
   PLAN_TIERS,
@@ -277,7 +283,7 @@ export function crypto_term_modal({
     if (!discount_percent_off || !is_discounted(term)) return null;
 
     return (
-      <span className="plan_galaxy_badge inline-flex flex-shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+      <span className="flex-shrink-0 text-[12px] font-semibold text-[var(--accent-text)]">
         {t("settings.special_offer_save_badge", {
           percent: String(discount_percent_off),
         })}
@@ -488,7 +494,7 @@ export function crypto_term_modal({
             <ModalBody>
               <div
                 aria-label={t("settings.crypto_modal_title")}
-                className="space-y-2"
+                className={choice_group}
                 role="radiogroup"
               >
                 {TERM_OPTIONS.map((term, index) => {
@@ -502,11 +508,7 @@ export function crypto_term_modal({
                         term_button_refs.current[index] = element;
                       }}
                       aria-checked={is_selected}
-                      className={`w-full flex items-center justify-between gap-3 rounded-[var(--aster-radius-control)] px-3.5 py-3 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] disabled:opacity-60 disabled:cursor-not-allowed ${
-                        is_selected
-                          ? "bg-surf-hover"
-                          : "bg-surf-secondary hover:bg-surf-hover"
-                      }`}
+                      className={`${choice_row} items-center justify-between`}
                       disabled={is_loading}
                       role="radio"
                       tabIndex={is_selected ? 0 : -1}
@@ -515,15 +517,7 @@ export function crypto_term_modal({
                       onKeyDown={(event) => handle_term_keydown(event, index)}
                     >
                       <span className="flex min-w-0 items-center gap-3">
-                        <span
-                          aria-hidden="true"
-                          className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full"
-                          style={{
-                            border: is_selected
-                              ? "5px solid var(--accent-color)"
-                              : "1.5px solid var(--border-secondary)",
-                          }}
-                        />
+                        {choice_mark(is_selected)}
                         <span className="flex min-w-0 flex-wrap items-center gap-2">
                           <span className="text-sm font-medium text-txt-primary">
                             {term_label(term)}
@@ -595,43 +589,24 @@ export function crypto_term_modal({
               </ModalTitle>
             </ModalHeader>
             <ModalBody>
-              <div className="relative mb-4 rounded-xl bg-surf-secondary">
-                <dl className="space-y-2 p-3.5">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-xs text-txt-muted">
-                      {t("settings.crypto_summary_plan")}
-                    </dt>
-                    <dd className="text-sm font-medium text-txt-primary">
-                      {plan_name}
-                    </dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-xs text-txt-muted">
-                      {t("settings.crypto_summary_length")}
-                    </dt>
-                    <dd className="text-sm font-medium text-txt-primary">
-                      {term_label(selected_term)}
-                    </dd>
-                  </div>
-                </dl>
-                <TicketDivider notch_color="var(--modal-bg)" />
-                <dl className="flex items-baseline justify-between gap-3 p-3.5">
-                  <dt className="text-xs text-txt-muted">
-                    {t("common.total")}
-                  </dt>
-                  <dd className="flex items-baseline gap-2 text-base font-semibold text-txt-primary">
+              {checkout_summary({
+                name: plan_name,
+                length: term_label(selected_term),
+                total_label: t("common.total"),
+                total: (
+                  <>
                     {original_price(selected_term)}
                     <span>{selected_price_label}</span>
-                  </dd>
-                </dl>
-              </div>
+                  </>
+                ),
+              })}
               {coins_status === "loading" ? (
                 <SectionSpinner />
               ) : (
-                <div className="space-y-2">
+                <div>
                   {coins_status === "failed" && (
                     <div
-                      className="flex flex-col gap-3 rounded-xl bg-surf-secondary p-3.5"
+                      className="mb-3 flex flex-col gap-3 rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)] p-4"
                       role="alert"
                     >
                       <span className="text-sm text-txt-secondary">
@@ -650,94 +625,102 @@ export function crypto_term_modal({
                     </div>
                   )}
 
-                  <p className="pb-1 text-xs leading-relaxed text-txt-muted">
+                  <p className="mb-3 px-1 text-[13px] leading-5 text-txt-secondary">
                     {t("settings.crypto_native_commit_notice")}
                   </p>
 
-                  {sorted_coins.map((coin) => {
-                    const key = `${coin.currency}:${coin.chain}`;
-                    const is_creating = creating_key === key;
-                    const is_restored = initial_coin_key === key;
-                    const is_highlighted = has_restored_coin
-                      ? is_restored
-                      : coin.recommended;
+                  <div className={choice_group}>
+                    {sorted_coins.map((coin) => {
+                      const key = `${coin.currency}:${coin.chain}`;
+                      const is_creating = creating_key === key;
+                      const is_restored = initial_coin_key === key;
+                      const is_highlighted = has_restored_coin
+                        ? is_restored
+                        : coin.recommended;
 
-                    return (
+                      return (
+                        <button
+                          key={key}
+                          aria-busy={is_creating}
+                          className={`${choice_row} items-center justify-between`}
+                          disabled={busy}
+                          type="button"
+                          onClick={() => handle_native(coin)}
+                        >
+                          <span className="flex items-center gap-3 min-w-0">
+                            <CoinIcon
+                              chain={coin.chain}
+                              currency={coin.currency}
+                              size={32}
+                            />
+                            <span className="flex flex-col min-w-0">
+                              <span className="text-sm font-medium text-txt-primary truncate">
+                                {coin_title(coin.display_name, coin.chain)} (
+                                {coin.currency})
+                              </span>
+                              <span className="text-xs text-txt-muted truncate">
+                                {t("settings.crypto_native_on_chain", {
+                                  chain: pretty_chain(coin.chain),
+                                })}
+                              </span>
+                            </span>
+                          </span>
+                          <span className="flex h-6 shrink-0 items-center justify-end">
+                            {is_creating ? (
+                              <Spinner size="sm" />
+                            ) : is_highlighted ? (
+                              <span className="flex-shrink-0 text-[12px] font-semibold text-[var(--accent-text)]">
+                                {is_restored
+                                  ? t("settings.crypto_native_resume_selected")
+                                  : t("settings.crypto_native_recommended")}
+                              </span>
+                            ) : (
+                              <ChevronRightIcon className="h-5 w-5 text-txt-muted rtl:rotate-180" />
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
+
+                    {card_checkout_available && (
                       <button
-                        key={key}
-                        aria-busy={is_creating}
-                        className="w-full flex items-center justify-between gap-3 rounded-[var(--aster-radius-control)] bg-surf-secondary px-3.5 py-3 text-start transition-colors hover:bg-surf-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] disabled:cursor-not-allowed"
+                        aria-busy={is_loading}
+                        className={`${choice_row} items-center justify-between`}
                         disabled={busy}
                         type="button"
-                        onClick={() => handle_native(coin)}
+                        onClick={handle_stripe}
                       >
                         <span className="flex items-center gap-3 min-w-0">
                           <CoinIcon
-                            chain={coin.chain}
-                            currency={coin.currency}
+                            chain="generic"
+                            currency="stable"
                             size={32}
                           />
                           <span className="flex flex-col min-w-0">
                             <span className="text-sm font-medium text-txt-primary truncate">
-                              {coin_title(coin.display_name, coin.chain)} (
-                              {coin.currency})
+                              {t("settings.crypto_native_stripe_option")}
                             </span>
-                            <span className="text-xs text-txt-muted truncate">
-                              {t("settings.crypto_native_on_chain", {
-                                chain: pretty_chain(coin.chain),
-                              })}
+                            <span className="text-xs text-txt-muted line-clamp-2">
+                              {t("settings.crypto_native_stripe_desc")}
                             </span>
                           </span>
                         </span>
-                        <span className="flex h-6 shrink-0 items-center justify-end">
-                          {is_creating ? (
+                        <span className="flex h-6 w-5 shrink-0 items-center justify-center">
+                          {is_loading ? (
                             <Spinner size="sm" />
-                          ) : is_highlighted ? (
-                            <span className="plan_galaxy_badge inline-flex flex-shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">
-                              {is_restored
-                                ? t("settings.crypto_native_resume_selected")
-                                : t("settings.crypto_native_recommended")}
-                            </span>
-                          ) : null}
+                          ) : (
+                            <ChevronRightIcon className="h-5 w-5 text-txt-muted rtl:rotate-180" />
+                          )}
                         </span>
                       </button>
-                    );
-                  })}
-
-                  {card_checkout_available && (
-                    <button
-                      aria-busy={is_loading}
-                      className="w-full flex items-center justify-between gap-3 rounded-[var(--aster-radius-control)] bg-surf-secondary px-3.5 py-3 text-start transition-colors hover:bg-surf-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] disabled:cursor-not-allowed"
-                      disabled={busy}
-                      type="button"
-                      onClick={handle_stripe}
-                    >
-                      <span className="flex items-center gap-3 min-w-0">
-                        <CoinIcon chain="generic" currency="stable" size={32} />
-                        <span className="flex flex-col min-w-0">
-                          <span className="text-sm font-medium text-txt-primary truncate">
-                            {t("settings.crypto_native_stripe_option")}
-                          </span>
-                          <span className="text-xs text-txt-muted line-clamp-2">
-                            {t("settings.crypto_native_stripe_desc")}
-                          </span>
-                        </span>
-                      </span>
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center">
-                        {is_loading ? (
-                          <Spinner size="sm" />
-                        ) : (
-                          <BanknotesIcon className="w-5 h-5 text-txt-muted" />
-                        )}
-                      </span>
-                    </button>
-                  )}
+                    )}
+                  </div>
                 </div>
               )}
             </ModalBody>
-            <ModalFooter className="justify-between">
+            <ModalFooter className="items-center justify-between">
               <button
-                className="text-xs font-medium text-txt-muted underline underline-offset-2 transition-colors hover:text-txt-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
+                className="me-auto rounded px-1 text-[13px] font-medium text-txt-secondary underline-offset-2 transition-colors hover:text-txt-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
                 type="button"
                 onClick={() => set_show_energy(true)}
               >

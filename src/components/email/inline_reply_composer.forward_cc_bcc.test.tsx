@@ -23,6 +23,7 @@ import type {
   RecipientsState,
   VisibilityState,
 } from "@/components/compose/compose_shared";
+import type { ReactNode } from "react";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, useReducer, useState } from "react";
@@ -31,6 +32,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { InlineReplyComposer } from "./inline_reply_composer";
 import { should_arm_outside_close } from "./hooks/use_popup_outside_close";
 
+import { use_escape_layer } from "@/lib/overlay_layer_stack";
 import { recipients_reducer } from "@/components/compose/compose_shared_core";
 import { merge_pending_recipients } from "@/components/modals/hooks/use_forward_modal/helpers";
 
@@ -45,7 +47,8 @@ vi.mock("@/components/modals/hooks/use_reply_modal", () => ({
 }));
 
 vi.mock("@/components/modals/hooks/use_forward_modal", () => ({
-  use_forward_modal: () => {
+  use_forward_modal: ({ on_close }: { on_close: () => void }) => {
+    const [is_discard_open, set_is_discard_open] = useState(false);
     const [recipients, dispatch_recipients] = useReducer(recipients_reducer, {
       to: [],
       cc: [],
@@ -60,6 +63,11 @@ vi.mock("@/components/modals/hooks/use_forward_modal", () => ({
       cc: false,
       bcc: false,
     });
+
+    const handle_close = () =>
+      recipients.to.length > 0 ? set_is_discard_open(true) : on_close();
+
+    use_escape_layer(true, handle_close, "forward_modal");
 
     return {
       recipients,
@@ -76,6 +84,12 @@ vi.mock("@/components/modals/hooks/use_forward_modal", () => ({
       handle_set_preferred: vi.fn(),
       preferred_sender_id: null,
       handle_files_drop: vi.fn(),
+      is_discard_open,
+      handle_close,
+      confirm_discard: on_close,
+      cancel_discard: () => set_is_discard_open(false),
+      request_discard: () => set_is_discard_open(true),
+      has_unsaved_content: () => recipients.to.length > 0,
       handle_forward: () => {
         h.sent.push(merge_pending_recipients(recipients, inputs));
       },
@@ -83,9 +97,39 @@ vi.mock("@/components/modals/hooks/use_forward_modal", () => ({
   },
 }));
 
+vi.mock("@/components/ui/dropdown_menu", () => ({
+  DropdownMenu: ({ children }: { children: ReactNode }) => <>{children}</>,
+  DropdownMenuTrigger: ({ children }: { children: ReactNode }) => (
+    <>{children}</>
+  ),
+  DropdownMenuContent: ({ children }: { children: ReactNode }) => (
+    <div data-testid="mode-menu">{children}</div>
+  ),
+  DropdownMenuItem: ({
+    children,
+    onClick,
+  }: {
+    children: ReactNode;
+    onClick?: () => void;
+  }) => (
+    <button type="button" onClick={onClick}>
+      {children}
+    </button>
+  ),
+}));
+
 vi.mock("@/components/modals/forward/forward_body", () => ({
-  ForwardBody: ({ handle_forward }: { handle_forward: () => void }) => (
-    <button data-testid="send" type="button" onClick={handle_forward} />
+  ForwardBody: ({
+    handle_forward,
+    on_discard,
+  }: {
+    handle_forward: () => void;
+    on_discard: () => void;
+  }) => (
+    <>
+      <button data-testid="send" type="button" onClick={handle_forward} />
+      <button data-testid="discard" type="button" onClick={on_discard} />
+    </>
   ),
 }));
 
@@ -174,7 +218,10 @@ const click = (test_id: string) => {
   });
 };
 
-const render_forward = () => {
+const render_forward = (
+  on_close: () => void = vi.fn(),
+  on_set_inline_mode: (mode: string) => void = vi.fn(),
+) => {
   act(() => {
     root.render(
       <InlineReplyComposer
@@ -187,10 +234,22 @@ const render_forward = () => {
         recipient_name="Sender"
         sender_email="sender@example.com"
         sender_name="Sender"
-        on_close={vi.fn()}
+        on_close={on_close}
+        on_set_inline_mode={on_set_inline_mode}
       />,
     );
   });
+};
+
+const question = () => document.querySelector('[role="alertdialog"]');
+
+const answer = (label: string) => {
+  const button = Array.from(
+    question()?.querySelectorAll<HTMLButtonElement>("button") ?? [],
+  ).find((item) => item.textContent === label);
+
+  expect(button).toBeDefined();
+  act(() => button!.click());
 };
 
 describe("inline forward composer cc and bcc", () => {
@@ -237,6 +296,124 @@ describe("inline forward composer cc and bcc", () => {
 
     toggle("exit");
     expect(container.querySelector("[data-compose-root]")).not.toBeNull();
+  });
+
+  it.each(["close", "discard"])(
+    "asks before %s throws away a started forward",
+    (control) => {
+      const on_close = vi.fn();
+      const press = () =>
+        control === "close"
+          ? act(() =>
+              container
+                .querySelector<HTMLButtonElement>(
+                  '[data-compose-action="close"] button',
+                )!
+                .click(),
+            )
+          : click("discard");
+
+      render_forward(on_close);
+      click("add-mail.to");
+      press();
+      expect(question()?.textContent).toContain("common.unsaved_changes_title");
+      expect(on_close).not.toHaveBeenCalled();
+
+      answer("common.cancel");
+      expect(question()).toBeNull();
+      expect(on_close).not.toHaveBeenCalled();
+
+      press();
+      answer("mail.discard");
+      expect(on_close).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  const pick_mode = (label: string) => {
+    const item = Array.from(
+      container.querySelectorAll<HTMLButtonElement>(
+        '[data-testid="mode-menu"] button',
+      ),
+    ).find((button) => button.textContent === label);
+
+    expect(item).toBeDefined();
+    act(() => item!.click());
+  };
+
+  it("asks before switching a started forward to a reply", () => {
+    const on_close = vi.fn();
+    const on_set_inline_mode = vi.fn();
+
+    render_forward(on_close, on_set_inline_mode);
+    click("add-mail.to");
+    pick_mode("mail.reply");
+    expect(question()?.textContent).toContain("common.unsaved_changes_title");
+    expect(on_set_inline_mode).not.toHaveBeenCalled();
+
+    answer("common.cancel");
+    expect(question()).toBeNull();
+    expect(on_set_inline_mode).not.toHaveBeenCalled();
+
+    pick_mode("mail.reply");
+    answer("mail.discard");
+    expect(on_set_inline_mode).toHaveBeenCalledExactlyOnceWith("reply");
+    expect(on_close).not.toHaveBeenCalled();
+  });
+
+  it("forgets the wanted mode once the question is canceled", () => {
+    const on_close = vi.fn();
+    const on_set_inline_mode = vi.fn();
+
+    render_forward(on_close, on_set_inline_mode);
+    click("add-mail.to");
+    pick_mode("mail.reply");
+    answer("common.cancel");
+    click("discard");
+    answer("mail.discard");
+    expect(on_close).toHaveBeenCalledTimes(1);
+    expect(on_set_inline_mode).not.toHaveBeenCalled();
+  });
+
+  it("puts the question away with escape and keeps the forward open", () => {
+    const on_close = vi.fn();
+    const on_set_inline_mode = vi.fn();
+
+    render_forward(on_close, on_set_inline_mode);
+    click("add-mail.to");
+    pick_mode("mail.reply");
+    expect(question()).not.toBeNull();
+
+    act(() => {
+      question()!.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+
+    expect(question()).toBeNull();
+    expect(on_close).not.toHaveBeenCalled();
+    expect(on_set_inline_mode).not.toHaveBeenCalled();
+  });
+
+  it("switches an untouched forward to a reply at once", () => {
+    const on_set_inline_mode = vi.fn();
+
+    render_forward(undefined, on_set_inline_mode);
+    pick_mode("mail.reply");
+    expect(question()).toBeNull();
+    expect(on_set_inline_mode).toHaveBeenCalledExactlyOnceWith("reply");
+  });
+
+  it("closes an untouched forward at once", () => {
+    const on_close = vi.fn();
+
+    render_forward(on_close);
+    click("discard");
+    expect(question()).toBeNull();
+    expect(on_close).toHaveBeenCalledTimes(1);
   });
 
   it("offers cc and bcc toggles on the to field", () => {

@@ -175,7 +175,11 @@ export function UpdatesSection() {
             </Island>
           )}
 
-          {error_msg && <p className="text-xs text-red-500">{error_msg}</p>}
+          {error_msg && (
+            <p className="text-xs text-red-600 dark:text-red-400">
+              {error_msg}
+            </p>
+          )}
 
           {status_msg && !available && (
             <p className="flex items-center gap-1.5 text-xs text-txt-muted">

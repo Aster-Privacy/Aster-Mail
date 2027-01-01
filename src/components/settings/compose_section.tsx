@@ -20,14 +20,18 @@
 //
 import { IslandRow, IslandSection, IslandSections } from "@aster/ui";
 import {
-  ArrowUturnLeftIcon,
   AtSymbolIcon,
   PaintBrushIcon,
+  PencilSquareIcon,
 } from "@heroicons/react/20/solid";
 
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { ColorSwatchPicker } from "@/components/settings/appearance/color_swatch_picker";
+import {
+  SentMailSection,
+  UndoSendSection,
+} from "@/components/settings/sending_sections";
 import { DefaultSenderSetting } from "@/components/settings/default_sender_setting";
 import {
   SelectSetting,
@@ -86,6 +90,87 @@ export function ComposeSection() {
         title={t("settings.default_sender_group")}
       >
         <DefaultSenderSetting />
+        <ToggleSetting
+          description={t("settings.compose_from_selected_alias_description")}
+          enabled={preferences.compose_from_selected_alias === true}
+          info={{
+            title: t("settings.info_compose_from_selected_alias_title"),
+            description: t(
+              "settings.info_compose_from_selected_alias_description",
+            ),
+          }}
+          on_toggle={() =>
+            update_preference(
+              "compose_from_selected_alias",
+              preferences.compose_from_selected_alias !== true,
+              true,
+            )
+          }
+          title={t("settings.compose_from_selected_alias")}
+        />
+      </IslandSection>
+
+      <UndoSendSection />
+
+      <IslandSection
+        icon={<PencilSquareIcon />}
+        title={t("settings.composing_and_replies")}
+      >
+        <ToggleSetting
+          description={t("settings.compose_spellcheck_description")}
+          enabled={preferences.compose_spellcheck !== false}
+          on_toggle={() =>
+            update_preference(
+              "compose_spellcheck",
+              preferences.compose_spellcheck === false,
+              true,
+            )
+          }
+          title={t("settings.compose_spellcheck")}
+        />
+
+        <SelectSetting
+          description={t("settings.default_reply_description")}
+          on_change={(v) =>
+            update_preference(
+              "default_reply_behavior",
+              v as "reply" | "reply_all",
+              true,
+            )
+          }
+          options={[
+            { value: "reply", label: t("settings.reply_to_sender") },
+            { value: "reply_all", label: t("settings.reply_to_all") },
+          ]}
+          title={t("settings.default_reply")}
+          value={preferences.default_reply_behavior}
+        />
+
+        <ToggleSetting
+          description={t("settings.reply_include_quoted_description")}
+          enabled={preferences.reply_include_quoted}
+          on_toggle={() =>
+            update_preference(
+              "reply_include_quoted",
+              !preferences.reply_include_quoted,
+              true,
+            )
+          }
+          title={t("settings.reply_include_quoted")}
+        />
+
+        <ToggleSetting
+          description={t("settings.reply_prefix_subject_description")}
+          enabled={preferences.reply_prefix_subject}
+          on_toggle={() =>
+            update_preference(
+              "reply_prefix_subject",
+              !preferences.reply_prefix_subject,
+              true,
+            )
+          }
+          title={t("settings.reply_prefix_subject")}
+        />
       </IslandSection>
 
       <IslandSection
@@ -148,52 +233,9 @@ export function ComposeSection() {
             </div>
           }
         />
-
-        <ToggleSetting
-          description={t("settings.compose_spellcheck_description")}
-          enabled={preferences.compose_spellcheck !== false}
-          on_toggle={() =>
-            update_preference(
-              "compose_spellcheck",
-              preferences.compose_spellcheck === false,
-              true,
-            )
-          }
-          title={t("settings.compose_spellcheck")}
-        />
       </IslandSection>
 
-      <IslandSection
-        description={t("settings.reply_defaults_description")}
-        icon={<ArrowUturnLeftIcon />}
-        title={t("settings.reply_defaults_title")}
-      >
-        <ToggleSetting
-          description={t("settings.reply_include_quoted_description")}
-          enabled={preferences.reply_include_quoted}
-          on_toggle={() =>
-            update_preference(
-              "reply_include_quoted",
-              !preferences.reply_include_quoted,
-              true,
-            )
-          }
-          title={t("settings.reply_include_quoted")}
-        />
-
-        <ToggleSetting
-          description={t("settings.reply_prefix_subject_description")}
-          enabled={preferences.reply_prefix_subject}
-          on_toggle={() =>
-            update_preference(
-              "reply_prefix_subject",
-              !preferences.reply_prefix_subject,
-              true,
-            )
-          }
-          title={t("settings.reply_prefix_subject")}
-        />
-      </IslandSection>
+      <SentMailSection />
     </IslandSections>
   );
 }

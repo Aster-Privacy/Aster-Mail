@@ -164,6 +164,64 @@ describe("TotpVerification", () => {
     expect(container.textContent).toContain("auth.too_many_2fa_attempts");
   });
 
+  it("selects the refused code so you can type the next one", async () => {
+    let answer: (value: unknown) => void = () => {};
+
+    mocked_verify.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }) as never,
+    );
+    await render();
+
+    await type_code("123456");
+    const disabled_on_focus: boolean[] = [];
+
+    code_input().blur();
+    code_input().addEventListener("focus", () =>
+      disabled_on_focus.push(code_input().disabled),
+    );
+    await act(async () => {
+      verify_button().click();
+    });
+    expect(code_input().disabled).toBe(true);
+    await act(async () => {
+      answer({ data: undefined, error: "x" });
+    });
+
+    expect(disabled_on_focus).toEqual([false]);
+    expect(document.activeElement).toBe(code_input());
+    expect(code_input().selectionStart).toBe(0);
+    expect(code_input().selectionEnd).toBe(6);
+  });
+
+  it("offers only the way back once the sign-in has expired", async () => {
+    mocked_verify.mockResolvedValue({
+      data: undefined,
+      error: "Sign-in session expired. Please sign in again",
+      code: "VALIDATION_ERROR",
+      server_code: "PENDING_LOGIN_EXPIRED",
+    });
+    const p = await render({ on_use_passkey: vi.fn() });
+
+    await type_code("123456");
+    await press_enter();
+
+    const buttons = Array.from(container.querySelectorAll("button"));
+
+    expect(container.textContent).toContain("auth.sign_in_session_expired");
+    expect(code_input().disabled).toBe(true);
+    expect(buttons.map((button) => button.textContent)).toEqual([
+      "auth.back_to_sign_in",
+    ]);
+
+    await act(async () => {
+      buttons[0].click();
+    });
+
+    expect(p.on_cancel).toHaveBeenCalledTimes(1);
+  });
+
   it("disables cancel and backup switch while a verify is in flight", async () => {
     mocked_verify.mockReturnValue(new Promise(() => {}));
     await render();

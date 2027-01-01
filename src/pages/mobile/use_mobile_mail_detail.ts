@@ -107,6 +107,17 @@ const ANCHOR_HOLD_MS = 1000;
 
 export function use_mobile_mail_detail() {
   const navigate = useNavigate();
+  const leave_message = useCallback(() => {
+    const history_index = (window.history.state as { idx?: number } | null)
+      ?.idx;
+
+    if (typeof history_index === "number" && history_index > 0) {
+      navigate(-1);
+
+      return;
+    }
+    navigate("/", { replace: true });
+  }, [navigate]);
   const location = useLocation();
   const from_view = (location.state as { from_view?: string } | null)
     ?.from_view;
@@ -633,8 +644,8 @@ export function use_mobile_mail_detail() {
   }, [first_unread_id]);
 
   const handle_back = useCallback(() => {
-    navigate(-1);
-  }, [navigate]);
+    leave_message();
+  }, [leave_message]);
 
   const handle_toggle_expand = useCallback(
     (msg: DecryptedThreadMessage) => {
@@ -701,11 +712,11 @@ export function use_mobile_mail_detail() {
     action_in_flight.current = false;
     if (open_email_id_ref.current !== detail.email_id) return;
     if (destination === "/") {
-      navigate(-1);
+      leave_message();
     } else {
       navigate(destination, { replace: true });
     }
-  }, [detail, navigate]);
+  }, [detail, leave_message, navigate]);
 
   const is_archived =
     detail.mail_item?.is_archived === true ||
@@ -834,8 +845,8 @@ export function use_mobile_mail_detail() {
     remove_email_from_view_cache(detail.email.id);
     action_in_flight.current = false;
     if (open_email_id_ref.current !== detail.email.id) return;
-    navigate(-1);
-  }, [detail.email, email_actions, navigate, t]);
+    leave_message();
+  }, [detail.email, email_actions, leave_message, t]);
 
   const handle_not_spam = useCallback(async () => {
     if (action_in_flight.current || !detail.email) return;
@@ -854,7 +865,7 @@ export function use_mobile_mail_detail() {
 
     remove_email_from_view_cache(target.id);
     action_in_flight.current = false;
-    if (open_email_id_ref.current === target.id) navigate(-1);
+    if (open_email_id_ref.current === target.id) leave_message();
     show_action_toast({
       message: with_not_spam_notice(t, t("common.marked_as_not_spam")),
       action_type: "not_spam",
@@ -866,7 +877,7 @@ export function use_mobile_mail_detail() {
             emit_mail_item_updated({ id: target.id, is_spam: true });
           },
     });
-  }, [detail.email, email_actions, navigate, t]);
+  }, [detail.email, email_actions, leave_message, t]);
 
   const handle_print = useCallback(() => {
     if (menu_message) {
@@ -1237,12 +1248,26 @@ export function use_mobile_mail_detail() {
       try {
         await snooze_actions.snooze(target, snoozed_until);
         show_toast(t("common.email_snoozed"), "success");
-        if (open_email_id_ref.current === target) navigate(-1);
+        if (open_email_id_ref.current === target) leave_message();
       } catch {
         show_toast(t("errors.failed_to_snooze"), "error");
       }
     },
-    [snooze_target_id, snooze_actions, navigate, t],
+    [snooze_target_id, snooze_actions, leave_message, t],
+  );
+
+  const handle_unsnooze = useCallback(
+    async (id: string) => {
+      set_menu_message(null);
+      try {
+        await snooze_actions.unsnooze_mail(id);
+        show_toast(t("common.email_unsnoozed"), "success");
+        if (open_email_id_ref.current === id) leave_message();
+      } catch {
+        show_toast(t("errors.failed_to_unsnooze_email"), "error");
+      }
+    },
+    [snooze_actions, leave_message, t],
   );
 
   const open_email_id = detail.email_id ?? null;
@@ -1508,6 +1533,7 @@ export function use_mobile_mail_detail() {
     handle_menu_forward,
     handle_copy_message_id,
     handle_snooze,
+    handle_unsnooze,
     handle_load_external_content,
     handle_touch_start,
     handle_touch_move,

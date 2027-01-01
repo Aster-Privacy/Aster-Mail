@@ -395,7 +395,7 @@ export function PurchasedDnsPanel({ on_buy }: { on_buy: () => void }) {
                   description={
                     lapsing && order.expires_at ? (
                       <span
-                        className="text-[var(--color-warning)]"
+                        className="text-amber-700 dark:text-[var(--color-warning)]"
                         data-testid="dns-hub-expires-soon"
                       >
                         {t("settings.domain_dns_expires_soon", {

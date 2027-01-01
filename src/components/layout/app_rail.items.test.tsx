@@ -19,16 +19,31 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, useState } from "react";
+import { act, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 
 import { AppRail } from "./app_rail";
 
-import { RailTipLayer } from "@/components/layout/sidebar/rail_tip_layer";
-
 vi.mock("@/contexts/preferences_context", () => ({
   use_preferences: () => ({ preferences: { show_side_panel: true } }),
+}));
+
+vi.mock("@aster/ui", async (original) => ({
+  ...(await original<typeof import("@aster/ui")>()),
+  Tooltip: ({
+    children,
+    position,
+    tip,
+  }: {
+    children?: ReactNode;
+    position?: string;
+    tip: ReactNode;
+  }) => (
+    <div data-tip={tip as string} data-tip-position={position}>
+      {children}
+    </div>
+  ),
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
@@ -114,7 +129,6 @@ describe("app rail items", () => {
       root.render(
         <>
           <StatefulRail />
-          <RailTipLayer />
         </>,
       );
     });
@@ -178,114 +192,39 @@ describe("app rail items", () => {
   });
 
   it.each([
-    ["common.app_name_calendar", "rail"],
     ["common.contacts", "contacts"],
     ["common.security_center", "security"],
   ])("draws %s with the bundled brand artwork", (label, marker) => {
     const button = rail_item(label);
     const icon = button?.querySelector("svg.app_rail_icon");
-    const href = icon?.querySelector("image")?.getAttribute("href");
 
-    expect(
-      icon?.getAttribute("data-app-rail-icon") ??
-        icon?.getAttribute("data-dated-calendar-icon"),
-    ).toBe(marker);
-    expect(href?.startsWith("data:image/svg+xml")).toBe(true);
+    expect(icon?.getAttribute("data-app-rail-icon")).toBe(marker);
+    expect(icon?.querySelector("image")).toBeNull();
     expect(button?.querySelector("img")).toBeNull();
     expect(button?.querySelector("svg[stroke]")).toBeNull();
   });
 
-  it("never swaps the rail to outline icons when artwork reports an error", () => {
-    const rail = container.querySelector(".app_rail_column");
-    const before = rail?.innerHTML;
-
-    act(() => {
-      rail
-        ?.querySelectorAll("image")
-        .forEach((image) => image.dispatchEvent(new Event("error")));
-    });
-
-    expect(rail?.innerHTML).toBe(before);
-    expect(rail?.querySelectorAll("svg.app_rail_icon image")).toHaveLength(3);
-    expect(rail?.innerHTML).not.toContain("M6.75 3v2.25M17.25 3v2.25");
-    expect(rail?.innerHTML).not.toContain(
-      "M15 19.128a9.38 9.38 0 0 0 2.625.372",
-    );
-  });
-
   describe("tooltips", () => {
-    const tip = () => document.getElementById("aster_rail_tip");
+    const position = (label: string) =>
+      container
+        .querySelector(`[data-tip="${label}"]`)
+        ?.getAttribute("data-tip-position");
 
-    const hover = async (label: string) => {
-      await act(async () => {
-        rail_item(label)?.dispatchEvent(
-          new PointerEvent("pointerover", { bubbles: true }),
-        );
-        vi.advanceTimersByTime(450);
-      });
-    };
-
-    beforeEach(() => {
-      vi.useFakeTimers();
+    it("names each closed item to the left of the rail", () => {
+      expect(position("common.app_name_calendar")).toBe("left");
+      expect(position("common.contacts")).toBe("left");
+      expect(position("common.security_center")).toBe("left");
     });
 
-    afterEach(() => {
-      vi.useRealTimers();
-    });
+    it("names the open item below it so the panel header stays clear", async () => {
+      await click("common.contacts");
 
-    it("shows each item's own label to the left of the rail", async () => {
-      const buttons = Array.from(
-        container.querySelectorAll<HTMLButtonElement>(
-          ".app_rail_column button[aria-expanded]",
-        ),
-      );
-
-      expect(buttons).toHaveLength(3);
-      for (const button of buttons) {
-        const label = button.getAttribute("aria-label") ?? "";
-
-        expect(button.getAttribute("data-rail-tip")).toBe(label);
-        await hover(label);
-        expect(tip()?.textContent).toBe(label);
-        expect(tip()?.getAttribute("data-tip-arrow")).toBe("left");
-        expect(button.getAttribute("aria-describedby")).toBe("aster_rail_tip");
-      }
-    });
-
-    it("follows the pointer between items in both directions", async () => {
-      const path = [
-        "common.security_center",
-        "common.contacts",
-        "common.app_name_calendar",
-        "common.contacts",
-        "common.security_center",
-      ];
-
-      for (const label of path) {
-        await hover(label);
-        expect(tip()?.textContent).toBe(label);
-        expect(
-          container.querySelectorAll('[aria-describedby="aster_rail_tip"]'),
-        ).toHaveLength(1);
-      }
-    });
-
-    it("drops the tip of an item once its panel is open", async () => {
-      await hover("common.contacts");
-      expect(tip()?.textContent).toBe("common.contacts");
+      expect(position("common.contacts")).toBe("bottom");
+      expect(position("common.security_center")).toBe("left");
 
       await click("common.contacts");
-      await act(async () => {
-        await Promise.resolve();
-      });
 
-      expect(tip()).toBeNull();
-      expect(rail_item("common.contacts")?.hasAttribute("data-rail-tip")).toBe(
-        false,
-      );
-
-      await hover("common.security_center");
-      expect(tip()?.textContent).toBe("common.security_center");
+      expect(position("common.contacts")).toBe("left");
     });
   });
 });

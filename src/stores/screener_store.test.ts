@@ -115,6 +115,27 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+describe("settings without an address list", () => {
+  const partial = { ...SETTINGS, address_ids: undefined };
+
+  it("loads them with an empty list", async () => {
+    api.get_screener_settings.mockResolvedValue(ok(partial));
+
+    await load_screener();
+
+    expect(get_screener_snapshot().settings?.address_ids).toEqual([]);
+  });
+
+  it("saves them with an empty list", async () => {
+    await load_screener();
+    api.save_screener_settings.mockResolvedValue(ok(partial));
+
+    await update_screener_settings({ notify: true });
+
+    expect(get_screener_snapshot().settings?.address_ids).toEqual([]);
+  });
+});
+
 describe("load_screener", () => {
   it("stays unsupported on 404", async () => {
     api.get_screener_settings.mockResolvedValue({ status: "unsupported" });

@@ -121,6 +121,8 @@ async function open(options: {
   expires_at?: Date;
   expiry_password?: string;
   pgp_override?: boolean;
+  draft_status?: string;
+  is_loading_attachments?: boolean;
 }) {
   mocks.compose = {
     recipients: { to: [], cc: [], bcc: [] },
@@ -128,12 +130,14 @@ async function open(options: {
     contacts: [],
     sender_options: [],
     attachments: [],
+    is_loading_attachments: options.is_loading_attachments ?? false,
     subject: "",
     message: "",
     scheduled_time: null,
     expires_at: options.expires_at ?? null,
     expiry_password: options.expiry_password ?? null,
     pgp_override: options.pgp_override ?? null,
+    draft_status: options.draft_status ?? "idle",
     toggle_pgp: vi.fn(),
     set_expires_at: vi.fn(),
     set_expiry_password: vi.fn(),
@@ -165,6 +169,46 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
+});
+
+describe("files that are still being read on the mobile compose page", () => {
+  it("says so until they are ready", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    try {
+      await open({ is_loading_attachments: true });
+      expect(container.textContent).not.toContain("common.loading");
+
+      await act(async () => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(container.textContent).toContain("common.loading");
+
+      await open({});
+      await act(async () => {
+        vi.advanceTimersByTime(500);
+      });
+      expect(container.textContent).not.toContain("common.loading");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("shows nothing for a file that is read right away", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    try {
+      await open({ is_loading_attachments: true });
+      await act(async () => {
+        vi.advanceTimersByTime(50);
+      });
+      await open({});
+      await act(async () => {
+        vi.advanceTimersByTime(500);
+      });
+      expect(container.textContent).not.toContain("common.loading");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("the message options chip on the mobile compose page", () => {
@@ -205,5 +249,22 @@ describe("the message options chip on the mobile compose page", () => {
     await open({});
 
     expect(clear_button()).toBeNull();
+  });
+});
+
+describe("the draft status on the mobile compose page", () => {
+  it("says when a draft didn't save", async () => {
+    await open({ draft_status: "error" });
+
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(
+      "common.save_failed",
+    );
+  });
+
+  it("shows no failure while the draft is saved", async () => {
+    await open({ draft_status: "saved" });
+
+    expect(container.textContent).toContain("mail.saved");
+    expect(container.textContent).not.toContain("common.save_failed");
   });
 });

@@ -162,6 +162,35 @@ describe("mobile contacts back navigation", () => {
     expect(window.location.pathname).toBe("/inbox");
   });
 
+  it("saving an edit shows the saved contact and keeps the way back", async () => {
+    vi.spyOn(contacts_api, "update_contact_encrypted").mockResolvedValue({
+      data: { success: true },
+    } as never);
+    await open_jarvis_from_search();
+
+    await act(async () => {
+      state.handle_open_edit(contacts[0]);
+    });
+    await act(async () => {
+      state.update_form("first_name", "Jarvisson");
+    });
+    await act(async () => {
+      await state.handle_save();
+    });
+
+    expect(state.show_create).toBe(false);
+    expect(state.selected_contact?.id).toBe("j1");
+    expect(state.selected_contact?.first_name).toBe("Jarvisson");
+    expect(state.contacts.find((c) => c.id === "j1")?.first_name).toBe(
+      "Jarvisson",
+    );
+
+    await go_back();
+
+    expect(window.location.pathname).toBe("/contacts");
+    expect(state.selected_contact).toBeNull();
+  });
+
   it("deleting the open contact returns to search results without it", async () => {
     vi.spyOn(contacts_api, "update_contact_encrypted").mockResolvedValue({
       data: {},

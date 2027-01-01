@@ -49,6 +49,11 @@ export interface RecoveryEmailData {
   needs_server_copy?: boolean;
 }
 
+export interface RecoveryEmailResult {
+  data: RecoveryEmailData;
+  load_failed?: boolean;
+}
+
 export const EMPTY_RECOVERY_EMAIL: RecoveryEmailData = {
   email: null,
   verified: false,
@@ -561,7 +566,7 @@ export async function reencrypt_recovery_email(
 
 export async function get_recovery_email(
   vault: EncryptedVault | null,
-): Promise<{ data: RecoveryEmailData }> {
+): Promise<RecoveryEmailResult> {
   if (!vault) {
     return { data: EMPTY_RECOVERY_EMAIL };
   }
@@ -578,7 +583,7 @@ export async function get_recovery_email(
     );
 
     if (response.error || !response.data) {
-      return { data: EMPTY_RECOVERY_EMAIL };
+      return { data: EMPTY_RECOVERY_EMAIL, load_failed: true };
     }
 
     const { encrypted_email, email_nonce, verified, has_server_enc } =
@@ -643,7 +648,7 @@ export async function get_recovery_email(
 
     return { data: recovery_data };
   } catch {
-    return { data: EMPTY_RECOVERY_EMAIL };
+    return { data: EMPTY_RECOVERY_EMAIL, load_failed: true };
   }
 }
 

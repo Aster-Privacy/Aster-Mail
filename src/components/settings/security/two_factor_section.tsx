@@ -33,9 +33,10 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import { useId, useState } from "react";
 import {
   ArrowPathIcon,
-  FingerPrintIcon,
-  ShieldCheckIcon,
-  LinkIcon,
+  ArrowPathRoundedSquareIcon,
+  ArrowTopRightOnSquareIcon,
+  BellAlertIcon,
+  ClockIcon,
   ComputerDesktopIcon,
 } from "@heroicons/react/24/solid";
 import {
@@ -259,7 +260,7 @@ export function LoginAlertsSessionsGroup({
   return (
     <>
       <IslandSection
-        icon={<ShieldCheckIcon />}
+        icon={<BellAlertIcon />}
         title={t("settings.login_alerts_sessions_title")}
       >
         <SecuritySetting
@@ -350,7 +351,7 @@ export function LoginAlertsSessionsGroup({
             </button>
           ) : undefined
         }
-        icon={<ComputerDesktopIcon />}
+        icon={<ClockIcon />}
         title={t("settings.recent_sign_ins")}
       >
         {login_events_loading ? (
@@ -416,8 +417,8 @@ export function ExternalLinkWarningsGroup({
 
   return (
     <IslandSection
-      icon={<LinkIcon />}
-      title={t("settings.external_link_warnings")}
+      icon={<ArrowTopRightOnSquareIcon />}
+      title={t("settings_search.links")}
     >
       <SecuritySetting
         description={
@@ -482,7 +483,7 @@ export function ForwardSecrecyGroup({
 
   return (
     <IslandSection
-      icon={<FingerPrintIcon />}
+      icon={<ArrowPathRoundedSquareIcon />}
       title={t("settings.forward_secrecy")}
     >
       <SecuritySetting

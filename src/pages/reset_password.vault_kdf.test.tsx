@@ -23,7 +23,7 @@ import type { EncryptedVault } from "@/services/crypto/key_manager_core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 
 import {
   VAULT_KDF_ITERATIONS_LEGACY,
@@ -51,6 +51,7 @@ interface ResetResult {
   };
 }
 
+const link_state = { expired: false };
 const reset_vault_state: { vault_kdf_iterations?: number } = {};
 const stored_copy: {
   sealed: { encrypted_vault: string; vault_nonce: string } | null;
@@ -146,18 +147,23 @@ vi.mock("@/services/sanitize", async () => {
 });
 
 vi.mock("@/services/api/recovery", () => ({
-  get_reset_second_factor_status: async () => ({
-    data: {
-      address: "alice@astermail.org",
-      required: false,
-      verified: true,
-      totp: false,
-      backup_codes: false,
-      hardware_key: false,
-    },
-  }),
+  get_reset_second_factor_status: async () =>
+    link_state.expired
+      ? { error: "expired", code: "UNAUTHORIZED" }
+      : {
+          data: {
+            address: "alice@astermail.org",
+            required: false,
+            verified: true,
+            totp: false,
+            backup_codes: false,
+            hardware_key: false,
+          },
+        },
   get_reset_vault: async (...args: unknown[]) => {
-    get_reset_vault_mock(...args);
+    const refusal = get_reset_vault_mock(...args);
+
+    if (refusal) return refusal;
 
     return {
       data: {
@@ -295,22 +301,35 @@ async function type_into(placeholder: string, value: string) {
   });
 }
 
-async function submit_reset_with_current_password() {
-  window.history.replaceState(
-    {},
-    "",
-    "/reset-password?token=reset-token&email=alice%40astermail.org",
-  );
+let last_location: ReturnType<typeof useLocation> | null = null;
+
+function LocationProbe() {
+  last_location = useLocation();
+
+  return null;
+}
+
+async function render_reset_page() {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
     root!.render(
       <MemoryRouter initialEntries={["/reset-password"]}>
+        <LocationProbe />
         <ResetPasswordPage />
       </MemoryRouter>,
     );
   });
+}
+
+async function submit_reset_with_current_password() {
+  window.history.replaceState(
+    {},
+    "",
+    "/reset-password?token=reset-token&email=alice%40astermail.org",
+  );
+  await render_reset_page();
 
   await vi.waitFor(() => input_with("auth.new_password_placeholder"));
 
@@ -318,7 +337,7 @@ async function submit_reset_with_current_password() {
   await type_into("auth.new_password_placeholder", NEW_PASSWORD);
   await type_into("auth.confirm_password_placeholder", NEW_PASSWORD);
 
-  const submit = Array.from(container.querySelectorAll("button")).find(
+  const submit = Array.from(container!.querySelectorAll("button")).find(
     (button) => button.textContent?.includes("auth.set_new_password"),
   );
 
@@ -508,6 +527,101 @@ describe("password reset refuses a login salt this device cannot vouch for", () 
     );
     expect(get_reset_vault_mock).not.toHaveBeenCalled();
     expect(reset_password_mock).not.toHaveBeenCalled();
+  }, 30000);
+});
+
+describe("password reset form feedback", () => {
+  beforeEach(() => {
+    reset_level2_state();
+    note_current_vault_iterations(VAULT_KDF_ITERATIONS_LEGACY);
+    delete reset_vault_state.vault_kdf_iterations;
+    stored_copy.sealed = null;
+    reset_password_mock.mockReset();
+    reset_password_mock.mockResolvedValue({ data: { success: true } });
+    prepare_calls.length = 0;
+    vault_proof_mock.mockReset();
+    vault_proof_mock.mockResolvedValue("vault-proof");
+    get_reset_vault_mock.mockReset();
+    link_state.expired = false;
+  });
+
+  afterEach(() => {
+    act(() => {
+      root?.unmount();
+    });
+    container?.remove();
+    root = null;
+    container = null;
+    link_state.expired = false;
+  });
+
+  function has_error_ring(placeholder: string) {
+    return input_with(placeholder).classList.contains("aster_input_error");
+  }
+
+  async function press(label: string) {
+    const target = Array.from(container!.querySelectorAll("button")).find(
+      (button) => button.textContent?.includes(label),
+    );
+
+    if (!target) throw new Error(`no button for ${label}`);
+
+    await act(async () => {
+      target.click();
+    });
+  }
+
+  it("marks only the current password when it is wrong", async () => {
+    get_reset_vault_mock.mockReturnValue({
+      error: "incorrect",
+      server_code: "CURRENT_PASSWORD_INCORRECT",
+    });
+
+    await submit_reset_with_current_password();
+    await vi.waitFor(
+      () =>
+        expect(container!.textContent).toContain(
+          "settings.current_password_incorrect",
+        ),
+      { timeout: 20000 },
+    );
+
+    expect(has_error_ring("auth.reset_current_password")).toBe(true);
+    expect(has_error_ring("auth.new_password_placeholder")).toBe(false);
+    expect(has_error_ring("auth.confirm_password_placeholder")).toBe(false);
+  }, 30000);
+
+  it("keeps the address when an expired link asks for a new one", async () => {
+    link_state.expired = true;
+    window.history.replaceState(
+      {},
+      "",
+      "/reset-password?token=reset-token&email=alice%40astermail.org",
+    );
+    await render_reset_page();
+    await vi.waitFor(() =>
+      expect(container!.textContent).toContain("auth.request_new_reset_link"),
+    );
+    await press("auth.request_new_reset_link");
+
+    expect(last_location?.pathname).toBe("/forgot-password");
+    expect(last_location?.state).toEqual({ username: "alice@astermail.org" });
+  });
+
+  it("opens sign-in with the address after a reset", async () => {
+    await reset_with_current_password();
+    await vi.waitFor(
+      () =>
+        expect(container!.textContent).toContain(
+          "auth.continue_without_download",
+        ),
+      { timeout: 20000 },
+    );
+    await press("auth.continue_without_download");
+    await press("auth.sign_in");
+
+    expect(last_location?.pathname).toBe("/sign-in");
+    expect(last_location?.search).toBe("?u=alice%40astermail.org");
   }, 30000);
 });
 

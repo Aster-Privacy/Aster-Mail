@@ -1520,7 +1520,7 @@ export function csv_mapping_rows(headers: string[], examples: string[][]) {
         context: linked
           .map((i) => row?.[i])
           .filter(Boolean)
-          .join(" · "),
+          .join(", "),
       },
     ];
   });

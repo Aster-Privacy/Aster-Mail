@@ -20,6 +20,9 @@
 //
 export const ru = {
   common: {
+    get_help: "Получить помощь",
+    error_page_body: "Попробуйте ещё раз. Если ошибка повторяется, проверьте страницу состояния сервиса.",
+    error_page_missing: "Страница не найдена",
     safety_number_compare: "Сравнить коды безопасности",
     safety_number_section_title: "Шифрование",
     safety_number: "Код безопасности",
@@ -276,7 +279,7 @@ export const ru = {
     app_description_mail: "Почта со сквозным шифрованием",
     app_you_are_here: "Вы здесь",
     app_description_calendar: "Календарь со сквозным шифрованием",
-    app_description_domains: "Buy and manage your domains",
+    app_description_domains: "Покупайте домены и управляйте ими",
     aster_account: "Мой аккаунт Aster",
     signs_in_as: "Адрес Aster: {{email}}",
     workspace_title: "Рабочая область {{name}} | Aster Mail",
@@ -387,8 +390,7 @@ export const ru = {
       "Для открытия папки понадобится этот пароль. Письма в ней зашифрованы так же, как и остальная почта.",
     unlock_folder_description:
       "Пароль папки будет удалён. Письма в ней останутся зашифрованы так же.",
-    lock_extra_security:
-      "Пароль можно удалить в любой момент.",
+    lock_extra_security: "Пароль можно удалить в любой момент.",
     rename_folder: "Переименовать папку",
     rename_folder_description: "Введите новое имя для этой папки",
     folder_name: "Имя папки",
@@ -464,7 +466,7 @@ export const ru = {
     main_navigation: "Основная навигация",
     enable_shortcuts: "Включить сочетания клавиш",
     shortcuts_disabled_message:
-      "Сочетания клавиш отключены. Чтобы пользоваться ими, включите их в разделе Настройки > Доступность.",
+      "Сочетания клавиш отключены. Чтобы пользоваться ими, включите их в разделе Настройки > Внешний вид > Доступность.",
     navigation: "Навигация",
     actions: "Действия",
     global: "Глобальные",
@@ -671,7 +673,7 @@ export const ru = {
     password_strength_strong: "Надёжный",
     password_strength_very_secure: "Очень надёжный",
     password_strength_very_secure_tip:
-      "Your password is long and unique enough to resist guessing.",
+      "Ваш пароль достаточно длинный и уникальный, чтобы его было трудно подобрать.",
     selected: "выбрано",
     are_you_sure: "Вы уверены?",
     go_back: "Вернуться",
@@ -853,27 +855,27 @@ export const ru = {
     dns_required: "Обязательно",
     dns_recommended: "Рекомендуется",
     dns_required_tip:
-      "Your domain needs this record for mail to work. Add it at your DNS provider, then verify.",
+      "Эта запись нужна, чтобы почта на вашем домене работала. Добавьте её у своего DNS-провайдера, а затем выполните проверку.",
     dns_recommended_tip:
-      "Optional. This record improves delivery and security, but mail works without it.",
+      "Необязательно. Эта запись улучшает доставку и безопасность, но почта работает и без неё.",
     dns_check_txt_tip:
-      "Proves you own the domain. Aster looks for this record to confirm it.",
+      "Подтверждает, что домен принадлежит вам. Aster ищет эту запись, чтобы убедиться в этом.",
     dns_check_mx_tip:
-      "Sends incoming mail for your domain to Aster. Without it, you can't receive mail.",
+      "Направляет входящую почту вашего домена в Aster. Без неё вы не сможете получать письма.",
     dns_check_spf_tip:
-      "Lists the servers allowed to send mail for your domain, so it's less likely to land in spam.",
+      "Перечисляет серверы, которым разрешено отправлять почту от имени вашего домена, чтобы письма реже попадали в спам.",
     dns_check_dkim_tip:
-      "Adds a signature to your outgoing mail so recipients can tell it wasn't altered.",
+      "Добавляет подпись к исходящим письмам, чтобы получатели могли убедиться, что их не изменили.",
     dns_check_dmarc_tip:
-      "Tells recipients what to do with mail that fails SPF or DKIM checks.",
-    dns_status_verified: "Verified",
-    dns_status_warning: "Not set up yet",
-    dns_status_failed: "Record missing",
-    dns_status_verified_note: "Aster found this record and it is correct.",
+      "Сообщает получателям, что делать с письмами, которые не прошли проверку SPF или DKIM.",
+    dns_status_verified: "Подтверждено",
+    dns_status_warning: "Ещё не настроено",
+    dns_status_failed: "Запись отсутствует",
+    dns_status_verified_note: "Aster нашёл эту запись, и она верна.",
     dns_status_warning_note:
-      "Aster hasn't found this record yet. Add it at your DNS provider, then verify.",
+      "Aster ещё не нашёл эту запись. Добавьте её у своего DNS-провайдера, а затем выполните проверку.",
     dns_status_failed_note:
-      "This record worked before, but Aster can't find it now. Add it again at your DNS provider.",
+      "Раньше эта запись работала, но сейчас Aster не может её найти. Добавьте её снова у своего DNS-провайдера.",
     dns_caveat_mx_replaces_existing:
       "Это заменит существующие записи MX. Удалите записи MX прежнего почтового провайдера, иначе новая почта не дойдёт до Aster.",
     dns_caveat_spf_single_record_other_senders:
@@ -897,7 +899,8 @@ export const ru = {
     post: "Опубликовать",
     link_copied: "Ссылка скопирована в буфер обмена",
     invite_sent: "Приглашение отправлено",
-    sent_copy_missing: "Письмо отправлено, но сохранить копию в папке «Отправленные» не удалось.",
+    sent_copy_missing:
+      "Письмо отправлено, но сохранить копию в папке «Отправленные» не удалось.",
     email_sent: "Письмо отправлено.",
     undo_send_already_sent: "Не удалось отменить. Письмо уже отправлено.",
     undo_send_failed: "Не удалось отменить. Попробуйте ещё раз.",
@@ -1129,7 +1132,9 @@ export const ru = {
     no_public_key_for_address: "Для этого адреса нет открытого ключа",
     public_key_not_attached:
       "Открытый ключ недоступен для этого адреса, поэтому он не прикреплён",
-    scheduled_no_public_key: "Запланированные письма не содержат ваш открытый ключ",
+    scheduled_no_public_key:
+      "Запланированные письма не содержат ваш открытый ключ",
+    scheduled_no_priority: "Запланированные письма не содержат приоритет",
     scheduled_no_attachments:
       "Запланированные письма пока не могут содержать вложения. Отправьте сейчас или удалите файлы, чтобы запланировать.",
     scheduled_connected_account:
@@ -1244,8 +1249,7 @@ export const ru = {
       "Это правило не сохранилось. Попробуйте снова. Прежняя версия по-прежнему действует.",
     failed_to_send_verification:
       "Не удалось отправить письмо для подтверждения. Попробуйте ещё раз через минуту.",
-    failed_to_load_email:
-      "Это письмо не загрузилось.",
+    failed_to_load_email: "Это письмо не загрузилось.",
     failed_to_decrypt_email:
       "Не удалось открыть это письмо на этом устройстве. Обновите страницу. Если ошибка повторяется, выйдите из учётной записи и войдите снова.",
     failed_to_disable_2fa:
@@ -1262,8 +1266,7 @@ export const ru = {
     sync_complete: "Синхронизация завершена",
     sync_timeout:
       "Синхронизация занимает дольше обычного и может ещё выполняться.",
-    session_expired_login:
-      "Сессия завершилась. Войдите снова, чтобы продолжить. Данные и черновики сохранены на сервере.",
+    session_expired_login: "Этот сеанс завершён. Войдите снова в целях безопасности.",
     session_expired_refresh:
       "Сессия завершилась. Обновите страницу, чтобы войти снова. Данные в безопасности.",
     email_in_locked_folder:
@@ -1327,7 +1330,7 @@ export const ru = {
     rotation_failed:
       "Обновление ключей не завершилось. Проверьте пароль и попробуйте снова. Старые ключи продолжают работать, данные в безопасности.",
     delete_account_error:
-      "Не удалось удалить учётную запись. Попробуйте снова через минуту. Если проблема сохраняется, напишите на hello@astermail.org.",
+      "Не удалось удалить учётную запись. Попробуйте снова через минуту. Если проблема сохраняется, напишите на hello@aster.me.",
     encryption_vault_not_available:
       "Приватные ключи на этом устройстве заблокированы. Чтобы разблокировать их, войдите снова. Ключи на сервере остаются без изменений.",
     email_data_missing:
@@ -1384,7 +1387,7 @@ export const ru = {
     failed_to_send_external_email:
       "Это письмо не отправлено через связанный внешний аккаунт. Попробуйте снова. Черновик сохранён.",
     external_account_token_missing:
-      "Чтобы отправлять письма через связанную внешнюю учётную запись, подключите её заново. Для этого откройте Настройки > Подключённые аккаунты.",
+      "Чтобы отправлять письма через связанную внешнюю учётную запись, подключите её заново. Для этого откройте Настройки > Импорт и экспорт > Внешние аккаунты.",
     failed_to_send_via_external:
       "Не удалось отправить письмо через связанный внешний аккаунт. Попробуйте снова. Черновик сохранён.",
     offline_change_failed:
@@ -1664,7 +1667,8 @@ export const ru = {
       "Изменения не сохранились. Проверьте подключение и попробуйте ещё раз. Прежняя версия остаётся на месте.",
     block: "Заблокировать",
     state_province: "Штат / Область",
-    message_end_to_end_encrypted: "Это сообщение зашифровано сквозным шифрованием.",
+    message_end_to_end_encrypted:
+      "Это сообщение зашифровано сквозным шифрованием.",
     files_end_to_end_encrypted: "Эти файлы зашифрованы сквозным шифрованием.",
     duplicate_send_blocked:
       "Это письмо только что отправлено. Проверьте папку «Отправленные», прежде чем отправлять его снова.",
@@ -1878,8 +1882,7 @@ export const ru = {
     cc_bcc_label: "Копия/СК",
     secured_by_aster_mail: "Защищено",
     press_shortcut_to_send: "Нажмите ⌘+Enter для отправки",
-    session_expired_sign_in:
-      "Сессия завершилась. Войдите снова, чтобы продолжить. Данные и черновики сохранены на сервере.",
+    session_expired_sign_in: "Этот сеанс завершён. Войдите снова в целях безопасности.",
     signed_out_inactivity:
       "Вы вышли из системы после периода бездействия для защиты учётной записи. Войдите снова, чтобы продолжить.",
     emails_snoozed: "Письма отложены",
@@ -1912,7 +1915,7 @@ export const ru = {
     suspended_limited_access:
       "Пока эта учетная запись заблокирована, вы можете подать апелляцию, скачать свои данные или выйти.",
     settings_disabled_suspended:
-      "Настройки отключены, пока учётная запись приостановлена. Чтобы подать апелляцию или узнать подробности, напишите на hello@astermail.org.",
+      "Настройки отключены, пока учётная запись приостановлена. Чтобы подать апелляцию или узнать подробности, напишите на hello@aster.me.",
     new_email_body: "У вас новое письмо",
     new_emails_body_one: "У вас {{count}} новое письмо",
     new_emails_body: "У вас {{count}} новых писем",
@@ -1992,7 +1995,7 @@ export const ru = {
     decrypt_session_expired_message:
       "Не удалось открыть это сообщение на этом устройстве. Обычно так бывает, когда сессия завершилась. Само сообщение и ключи на сервере остаются без изменений.",
     decrypt_try_sign_out:
-      "Чтобы перезагрузить ключи, выйдите из учётной записи и войдите снова. Если сообщение всё равно не открывается, напишите на hello@astermail.org.",
+      "Чтобы перезагрузить ключи, выйдите из учётной записи и войдите снова. Если сообщение всё равно не открывается, напишите на hello@aster.me.",
     files_protected_in_transit:
       "Эти файлы были защищены и зашифрованы при передаче.",
     file_unverified_desc:
@@ -2005,7 +2008,7 @@ export const ru = {
     failed_to_allow_sender:
       "Не удалось добавить отправителя в список разрешённых. Попробуйте снова.",
     account_limit_reached:
-      "Вы достигли лимита аккаунтов для этой сети. Если это ошибка, напишите на hello@astermail.org.",
+      "Вы достигли лимита аккаунтов для этой сети. Если это ошибка, напишите на hello@aster.me.",
     account_suspended: "Ваш аккаунт заблокирован.",
     action_undone: "Действие отменено",
     add_display_name_placeholder: "Добавить отображаемое имя",
@@ -2211,7 +2214,7 @@ export const ru = {
       "Не удалось включить письма для восстановления. Повторите попытку.",
     recovery_pdf_account: "Аккаунт:",
     recovery_pdf_code_used_once:
-      "Каждый код восстановления можно использовать только ОДИН РАЗ",
+      "Каждый код можно использовать только один раз.",
     recovery_pdf_footer: "Aster Mail - Сквозное шифрование",
     recovery_pdf_generated: "Создано:",
     recovery_pdf_important_warning: "Важно",
@@ -2220,7 +2223,7 @@ export const ru = {
       "НЕ храните в цифровом виде и не передавайте никому",
     recovery_pdf_store_secure:
       "Храните этот документ в безопасном месте (сейф, банковская ячейка)",
-    recovery_pdf_title: "Коды восстановления Aster Mail",
+    recovery_pdf_title: "Коды восстановления Aster",
     recovery_pdf_unrecoverable:
       "Без этих кодов никто не сможет восстановить доступ к вашему аккаунту, если вы забудете пароль, и ваша зашифрованная почта будет безвозвратно утеряна.",
     recovery_pdf_used: "Использован",
@@ -2230,7 +2233,7 @@ export const ru = {
     recovery_text_mark_used: "Отмечайте использованные коды:",
     recovery_text_no_share: "НЕ передавайте никому",
     recovery_text_store_secure: "Храните этот файл в безопасном месте",
-    recovery_text_title: "КОДЫ ВОССТАНОВЛЕНИЯ ASTER MAIL",
+    recovery_text_title: "КОДЫ ВОССТАНОВЛЕНИЯ Aster",
     recovery_text_unrecoverable:
       "Без этих кодов никто не сможет восстановить доступ к вашему аккаунту, если вы забудете пароль.",
     recovery_text_your_codes: "ВАШИ КОДЫ ВОССТАНОВЛЕНИЯ:",
@@ -2841,8 +2844,7 @@ export const ru = {
       "Каждый член вашей семьи получает собственный приватный зашифрованный ящик, отдельный от вашего.",
     fam_welcome_step1_point1:
       "Каждый участник получает собственный адрес @{{domain}}",
-    fam_welcome_step1_point2:
-      "Участники не видят письма друг друга",
+    fam_welcome_step1_point2: "Участники не видят письма друг друга",
     fam_welcome_step1_point3: "Постквантовое шифрование между аккаунтами Aster",
     fam_welcome_step2_title: "Общее хранилище под вашим контролем",
     fam_welcome_step2_desc:
@@ -2862,7 +2864,7 @@ export const ru = {
       "Задавайте тайм-ауты сессий и лимиты устройств для всех",
     fam_welcome_step3_point3:
       "Просматривайте журналы активности и соответствие в один взгляд",
-    fam_welcome_summary: "{{count}} участников · {{storage}}",
+    fam_welcome_summary: "{{count}} участников, {{storage}}",
     fam_welcome_setup: "Настроить семью",
     fam_welcome_step_aria: "Шаг {{number}}: {{title}}",
     account_recovery_title: "Восстановление аккаунта",
@@ -3620,6 +3622,10 @@ export const ru = {
       "Показывает заметку, если отправитель не соответствует сайтам выше. Лучше всего для псевдонима, который вы используете лишь на нескольких сайтах.",
     alias_stats_description: "Сколько почты обработал этот псевдоним.",
     alias_usage_used_of: "Использовано {{ used }} из {{ max }} псевдонимов",
+    domain_usage_used_of: "Использовано доменов: {{ used }} из {{ max }}",
+    directory_usage_used_of: "Использовано каталогов: {{ used }} из {{ max }}",
+    alias_directory_name_label: "Название каталога",
+    alias_format_characters: "Буквы и цифры",
     alias_usage_unlock: "Снять ограничение",
     alias_usage_nudge:
       "В платные планы входят безлимитные псевдонимы, свои домены, правила псевдонимов и закрепление отправителей.",
@@ -4507,9 +4513,9 @@ export const ru = {
     fam_org_status_expired: "Истёк",
     fam_org_status_cancelled: "Отменён",
     fam_org_members_count:
-      "Занято {{used}} из {{max}} мест · доступно {{count}} места",
+      "Занято {{used}} из {{max}} мест, доступно {{count}} места",
     fam_org_members_count_plural:
-      "занято мест: {{used}} из {{max}} · доступно: {{seats}}",
+      "занято мест: {{used}} из {{max}}, доступно: {{seats}}",
     fam_seats_breakdown:
       "{{members}} участников, {{invites}} приглашений, {{reserved}} зарезервированных адресов",
     fam_org_setting_up: "Настройка вашего семейного тарифа...",
@@ -4685,8 +4691,18 @@ export const ru = {
     color_theme_lime: "Лайм",
     color_theme_fuchsia: "Фуксия",
     custom_theme_title: "Своя тема",
-    custom_theme_description:
-      "Создайте свою цветовую палитру, которая хранится на вашем устройстве",
+    fonts_title: "Шрифты",
+    fonts_description: "Выберите шрифты для приложения, писем и набора текста",
+    fill_all_icons: "Заливка для всех значков",
+    fill_all_icons_description:
+      "Использовать значки с заливкой во всем приложении.",
+    senders_title: "Отправители",
+    addons_and_payments_title: "Дополнения и платежи",
+    your_referrals_title: "Ваши рефералы",
+    name_and_photo_title: "Имя и фото",
+    reading_messages_title: "Чтение писем",
+    export_contents_title: "Что входит в экспорт",
+    custom_theme_description: "Создайте свою цветовую палитру",
     custom_theme_colors_title: "Цвета темы",
     custom_theme_color_label: "Базовый цвет",
     language_format_title: "Язык и формат",
@@ -4975,6 +4991,38 @@ export const ru = {
     blocked_description: "Управление заблокированными отправителями",
     accessibility: "Доступность",
     encryption: "Шифрование",
+    privacy_and_security: "Конфиденциальность и безопасность",
+    addresses: "Псевдонимы и домены",
+    reading_page: "Чтение",
+    writing_page: "Написание писем",
+    nav_mail: "Почта",
+    nav_app: "Приложение",
+    conversations: "Переписки",
+    message_list: "Список писем",
+    reactions: "Реакции",
+    spam_and_blocking: "Спам и блокировка",
+    spam_and_trash: "Спам и корзина",
+    keep_reading_pane_open: "Не закрывать область чтения",
+    keep_reading_pane_open_description:
+      "Показывать область чтения, когда письмо не выбрано.",
+    organize_mail: "Порядок в почте",
+    plan_and_storage: "Тариф и хранилище",
+    import_and_export: "Импорт и экспорт",
+    hint_security: "Пароль, вход и устройства",
+    hint_addresses: "Дополнительные адреса для вашего аккаунта",
+    hint_plan: "Тариф, оплата и место в хранилище",
+    hint_reading: "Список писем, цепочки и жесты смахивания",
+    hint_writing: "Подпись, шаблоны и отмена отправки",
+    hint_organize: "Правила, пересылка и автоответ",
+    hint_spam: "Спам и заблокированные отправители",
+    hint_import_and_export: "Перенесите почту сюда или сохраните копию",
+    hint_notifications: "Оповещения и звуки",
+    hint_appearance: "Тема, язык и размер текста",
+    hint_help: "Связь с поддержкой и сведения о приложении",
+    more_options: "Дополнительные параметры",
+    more_options_hint: "Настройки, которые редко нужно менять",
+    your_devices: "Ваши устройства",
+    plan_tab: "Тариф",
     aliases_and_domains: "Псевдонимы и домены",
     ghost_aliases: "Призрачные псевдонимы",
     snooze: "Откладывание",
@@ -5114,6 +5162,8 @@ export const ru = {
     signed_in_date: "Вход выполнен {{date}}",
     sign_out: "Выйти",
     sign_out_all_other: "Завершить все остальные сессии",
+    sign_out_device_confirm:
+      "Выйти на устройстве {{device}}? Для повторного входа понадобится ваш пароль.",
     sign_out_session_confirm: "Завершить эту сессию?",
     no_active_sessions: "Активные сессии не найдены",
     failed_load_sessions: "Не удалось загрузить сессии. Попробуйте ещё раз.",
@@ -5126,7 +5176,7 @@ export const ru = {
     two_fa_enabled_one: "Включено (остался {{count}} резервный код)",
     two_fa_enabled_few: "Включено (осталось {{count}} резервных кода)",
     two_fa_add_security: "Добавьте дополнительный уровень безопасности с 2FA",
-    basics_section_title: "Основные",
+    basics_section_title: "Пароль и двухэтапная проверка",
     two_step_verification: "Двухэтапная проверка",
     two_step_verification_description:
       "Мы рекомендуем требовать код подтверждения в дополнение к паролю.",
@@ -5181,7 +5231,7 @@ export const ru = {
     toast_duration_long: "Долго (5 с)",
     toast_duration_longer: "Дольше (10 с)",
     toast_duration_longest: "Максимально (20 с)",
-    notification_content: "Показывать",
+    notification_content: "Содержимое уведомления",
     notification_content_description:
       "Выберите, что раскрывают уведомления о новых письмах",
     notification_content_full: "Отправитель и тема",
@@ -5377,10 +5427,10 @@ export const ru = {
     default_sender_description:
       "Новые письма отправляются с этого адреса. В ответах используется адрес, на который пришло письмо.",
     default_sender_no_addresses: "Других адресов нет",
-    default_sender_summary: "Used when you start a new message.",
-    default_sender_info_title: "How your sender address is chosen",
+    default_sender_summary: "Используется, когда вы начинаете новое сообщение.",
+    default_sender_info_title: "Как выбирается адрес отправителя",
     default_sender_info_description:
-      "New messages start from the address you pick here. You can still change it in the From field while you write. When you reply, Aster uses the address the message was sent to, so your reply comes from the address the sender wrote to.",
+      "Новые письма отправляются с адреса, который вы выберете здесь. При написании письма его можно изменить в поле «От». Когда вы отвечаете, Aster использует адрес, на который пришло письмо, поэтому ответ уходит с того адреса, на который писал отправитель.",
     display_address_title: "Отображаемый адрес",
     display_address_description:
       "Показывайте в аккаунте псевдоним или адрес на домене.",
@@ -5511,9 +5561,9 @@ export const ru = {
     billing_storage_status_near: "Почти заполнено",
     billing_storage_status_full: "Требуется действие",
     billing_storage_status_full_tip:
-      "You have reached the limit for your plan. Upgrade to add more.",
+      "Вы достигли лимита своего тарифа. Перейдите на более высокий тариф, чтобы добавить больше.",
     billing_storage_status_near_tip:
-      "You are close to the limit for your plan.",
+      "Вы приближаетесь к лимиту своего тарифа.",
     billing_upgrade_note: "Отмена в любой момент. Ваша почта остаётся с вами.",
     billing_thanks_title: "Спасибо за поддержку Aster",
     billing_thanks_body:
@@ -5691,7 +5741,7 @@ export const ru = {
     support_help_label: "Справочный центр",
     support_help_desc: "Руководства и ответы на частые вопросы.",
     support_status_label: "Состояние сервиса",
-    support_status_desc: "Проверьте, нет ли сбоя в работе Aster Mail.",
+    support_status_desc: "Проверьте, нет ли сбоя в работе Aster.",
     support_security_label: "Сообщить о проблеме безопасности",
     sending: "Отправка...",
     send_feedback_button: "Отправить отзыв",
@@ -5725,7 +5775,7 @@ export const ru = {
     failed_delete_account:
       "Не удалось удалить учётную запись. Проверьте пароль и попробуйте снова. Учётная запись не изменилась.",
     error_deleting_account:
-      "Не удалось удалить учётную запись. Попробуйте снова через минуту. Если проблема сохраняется, напишите на hello@astermail.org.",
+      "Не удалось удалить учётную запись. Попробуйте снова через минуту. Если проблема сохраняется, напишите на hello@aster.me.",
     "connection.title": "Подключение",
     "connection.description": "Выберите способ подключения к сервисам Aster",
     "connection.title_info":
@@ -5789,10 +5839,10 @@ export const ru = {
     folders_limit: "Папки",
     onboarding_compose_title: "Напишите первое письмо",
     onboarding_compose_description:
-      "Нажмите C во входящих, чтобы начать писать. Aster шифрует письмо на вашем устройстве перед отправкой.",
+      "Выберите «Написать», чтобы создать письмо, или нажмите C. Aster шифрует письмо на вашем устройстве перед отправкой.",
     onboarding_search_title: "Находите всё, приватно",
     onboarding_search_description:
-      "Нажмите /, чтобы сразу перейти к поиску. Сужайте результаты по отправителю, дате или вложениям, не отрываясь от клавиатуры.",
+      "Выберите поле поиска или нажмите /. Результаты можно сузить по отправителю, дате или вложениям.",
     delete_imported_emails_confirm: "Удалить импортированные письма?",
     import_delete_warning:
       "Письма, добавленные этим импортом, будут удалены навсегда. Отменить это действие нельзя.",
@@ -5844,6 +5894,10 @@ export const ru = {
     enable_undo_send_label: "Включить отмену отправки",
     cancellation_period_label: "Период отмены в секундах",
     delete_your_account: "Удалить ваш аккаунт",
+    delete_account_grace_note:
+      "После подтверждения ваш аккаунт будет удалён через 30 дней. Чтобы отменить удаление, войдите снова до этого срока.",
+    import_choose_file_step:
+      "Нажмите «{{button}}» рядом с вашим провайдером выше, чтобы загрузить файлы",
     auto_discover_keys_title: "Автоматический поиск ключей получателя",
     encrypt_by_default_title: "Шифровать по умолчанию",
     encrypt_by_default_description:
@@ -5896,13 +5950,13 @@ export const ru = {
     keyserver_status_awaiting: "Ожидает подтверждения",
     keyserver_status_failed: "Не удалось",
     keyserver_tip_published:
-      "Your public key is listed on keyservers. People who look up your address can find it and encrypt mail to you.",
+      "Ваш открытый ключ размещён на серверах ключей. Люди, которые ищут ваш адрес, могут найти его и шифровать письма для вас.",
     keyserver_tip_not_published:
-      "Your public key is not listed on any keyserver yet. Nobody can find it by searching, so publish it only if you want people to encrypt mail to you with a key lookup.",
+      "Вашего открытого ключа пока нет ни на одном сервере ключей. Найти его через поиск нельзя, поэтому публикуйте его, только если хотите, чтобы другие могли находить его и шифровать письма для вас.",
     keyserver_tip_awaiting:
-      "A keyserver sent a confirmation email. Open it and confirm to finish publishing your key.",
+      "Сервер ключей отправил письмо для подтверждения. Откройте его и подтвердите публикацию, чтобы завершить её.",
     keyserver_tip_failed:
-      "Publishing your key did not work. Try again in a few minutes.",
+      "Не удалось опубликовать ключ. Повторите попытку через несколько минут.",
     keyserver_awaiting_hint:
       "Ваш ключ загружен. Проверьте почту: письмо с подтверждением от keys.openpgp.org, перейдите по ссылке, чтобы завершить публикацию.",
     keyserver_failed_hint:
@@ -6527,87 +6581,87 @@ export const ru = {
       "Принимает почту. Чтобы отправлять с этого домена, завершите настройку.",
     used_count: "{{current}} / {{max}} использовано",
     domains_usage_tip:
-      "You have used {{current}} of {{max}} domains on your plan.",
-    domains_app_what_you_can_do: "What you can do",
-    domains_app_know_heading: "Good to know",
-    domains_app_know_middleman_title: "Aster handles the registrar for you",
+      "Использовано доменов по вашему тарифу: {{current}} из {{max}}.",
+    domains_app_what_you_can_do: "Что вы можете сделать",
+    domains_app_know_heading: "Полезно знать",
+    domains_app_know_middleman_title: "Aster берёт на себя работу с регистратором",
     domains_app_know_middleman_desc:
-      "Aster registers and manages your domain through NameSilo, an ICANN-accredited registrar. You work only with Aster, and you never need a separate registrar account.",
-    domains_app_know_privacy_title: "Your details stay private",
+      "Aster регистрирует ваш домен и управляет им через NameSilo, регистратора с аккредитацией ICANN. Вы работаете только с Aster, и отдельный аккаунт у регистратора вам не нужен.",
+    domains_app_know_privacy_title: "Ваши данные остаются конфиденциальными",
     domains_app_know_privacy_desc:
-      "Aster keeps your contact details out of public WHOIS where the registry allows. A few extensions require public data, and Aster cannot hide it there.",
-    domains_app_know_accurate_title: "Registration details must be accurate",
+      "Aster не публикует ваши контактные данные в открытом WHOIS, если это разрешает реестр. Некоторые доменные зоны требуют открытых данных, и там Aster не может их скрыть.",
+    domains_app_know_accurate_title: "Регистрационные данные должны быть точными",
     domains_app_know_accurate_desc:
-      "ICANN rules require accurate contact details for every domain. A domain with false details can be suspended.",
-    domains_app_know_transfer_title: "New domains are locked for 60 days",
+      "Правила ICANN требуют точных контактных данных для каждого домена. Домен с ложными данными могут заблокировать.",
+    domains_app_know_transfer_title: "Новые домены нельзя перенести в течение 60 дней",
     domains_app_know_transfer_desc:
-      "ICANN rules lock every new registration and transfer for 60 days. You can move the domain to another registrar after that.",
-    domains_app_know_renew_title: "Renewals keep your addresses working",
+      "По правилам ICANN после каждой новой регистрации и каждого переноса домен блокируется на 60 дней. После этого его можно перенести к другому регистратору.",
+    domains_app_know_renew_title: "Продление сохраняет работу ваших адресов",
     domains_app_know_renew_desc:
-      "You see the renewal price before you pay. If a domain expires, its website and email addresses stop working, so turn on automatic renewal or renew it yourself.",
-    domains_app_know_refund_title: "Registrations are final",
+      "Вы видите цену продления до оплаты. Если срок действия домена истечёт, его сайт и адреса электронной почты перестанут работать, поэтому включите автоматическое продление или продлевайте домен самостоятельно.",
+    domains_app_know_refund_title: "Регистрацию нельзя отменить",
     domains_app_know_refund_desc:
-      "Check the name before you pay. If the domain becomes unavailable before Aster registers it, you are refunded automatically.",
+      "Проверьте имя перед оплатой. Если домен станет недоступен до того, как Aster его зарегистрирует, деньги вернутся автоматически.",
     domains_app_info_dns:
-      "DNS records are public settings that tell the internet where to deliver your mail and how to check it came from you. MX records receive mail. SPF, DKIM, and DMARC help other servers trust mail from your domain.",
+      "Записи DNS - это открытые настройки, которые сообщают интернету, куда доставлять вашу почту и как проверить, что её отправили вы. Записи MX отвечают за получение почты. SPF, DKIM и DMARC помогают другим серверам доверять почте с вашего домена.",
     domains_app_info_whois:
-      "WHOIS is a public directory that lists who registered a domain. Aster keeps your details out of it where the registry allows.",
+      "WHOIS - это открытый каталог, в котором указано, кто зарегистрировал домен. Aster не публикует в нём ваши данные, если это разрешает реестр.",
     domains_app_info_icann:
-      "ICANN is the nonprofit that sets the rules for domain names. Every registrar must follow them.",
+      "ICANN - это некоммерческая организация, которая устанавливает правила для доменных имён. Их должны соблюдать все регистраторы.",
     domains_app_info_lock:
-      "A registrar lock stops a domain from moving to another registrar. ICANN requires it for the first 60 days after a new registration or transfer.",
-    domains_app_terms: "Terms of service",
+      "Блокировка регистратора не даёт перенести домен к другому регистратору. ICANN требует её в первые 60 дней после новой регистрации или переноса.",
+    domains_app_terms: "Условия использования",
     domains_app_moved_note:
-      "Your current domains have moved over to Aster Domains automatically. Nothing has changed, and this is a new interface for the same domains.",
-    domain_action_hide_records: "Hide DNS records",
-    domain_action_manage_dns: "Edit DNS records",
-    domain_action_registration: "Renewal and registration",
-    domains_app_process_heading: "How it works",
+      "Ваши текущие домены автоматически перенесены в Aster Domains. Ничего не изменилось, это новый интерфейс для тех же доменов.",
+    domain_action_hide_records: "Скрыть DNS-записи",
+    domain_action_manage_dns: "Изменить DNS-записи",
+    domain_action_registration: "Продление и регистрация",
+    domains_app_process_heading: "Как это работает",
     domains_app_step_choose_title: "Choose a domain",
     domains_app_step_choose_desc:
-      "Search for a name, transfer one in, or connect your own.",
-    domains_app_step_register_title: "Pay and register",
+      "Найдите имя, перенесите домен или подключите свой.",
+    domains_app_step_register_title: "Оплатите и зарегистрируйте",
     domains_app_step_register_desc:
       "Aster registers it for you, with no separate registrar account.",
-    domains_app_step_dns_title: "Set up DNS",
-    domains_app_step_dns_desc: "Aster adds and checks your mail records.",
-    domains_app_step_address_title: "Add addresses",
+    domains_app_step_dns_title: "Настройте DNS",
+    domains_app_step_dns_desc: "Aster добавляет и проверяет ваши почтовые записи.",
+    domains_app_step_address_title: "Добавьте адреса",
     domains_app_step_address_desc:
-      "Create addresses on the domain and use them in Aster Mail.",
+      "Создайте адреса на домене и используйте их в Aster Mail.",
     domains_app_step_renew_title: "Renew",
     domains_app_step_renew_desc:
-      "See the price first, then turn on automatic renewal.",
+      "Сначала посмотрите цену, а затем включите автоматическое продление.",
     domains_app_title: "Aster Domains",
     domains_app_intro:
-      "Register domains, manage your DNS, and run everything through Aster as your DNS provider.",
-    domains_app_register_title: "Register new domains",
+      "Регистрируйте домены, управляйте DNS и держите всё в Aster как у своего DNS-провайдера.",
+    domains_app_register_title: "Регистрируйте новые домены",
     domains_app_register_desc:
-      "Search for a domain and buy it. Aster sets up your mail DNS records for you.",
-    domains_app_transfer_title: "Transfer domains in",
+      "Найдите домен и купите его. Aster настроит почтовые записи DNS за вас.",
+    domains_app_transfer_title: "Переносите домены",
     domains_app_transfer_desc:
-      "Move a domain you already own to Aster and manage it in one place.",
-    domains_app_dns_title: "Manage your DNS",
+      "Перенесите в Aster домен, который у вас уже есть, и управляйте им в одном месте.",
+    domains_app_dns_title: "Управляйте DNS",
     domains_app_dns_desc:
-      "Edit records, check your email setup, and control renewals without leaving Aster.",
-    domains_app_connect_title: "Connect a domain you own",
+      "Изменяйте записи, проверяйте настройку почты и управляйте продлением, не покидая Aster.",
+    domains_app_connect_title: "Подключите свой домен",
     domains_app_connect_desc:
-      "Keep your registrar and use the domain with Aster Mail addresses.",
+      "Оставьте своего регистратора и используйте домен с адресами Aster Mail.",
     domains_app_more_note:
-      "We may add more services to Aster Domains, and some may be free with your Aster account.",
-    domains_app_open: "Open Aster Domains",
-    domains_app_path_heading: "Which one are you?",
-    domains_app_path_own_title: "I already have a domain",
+      "Мы можем добавить в Aster Domains новые сервисы, и некоторые из них могут быть бесплатными с аккаунтом Aster.",
+    domains_app_open: "Открыть Aster Domains",
+    domains_app_path_heading: "Какой вариант вам подходит?",
+    domains_app_path_own_title: "У меня уже есть домен",
     domains_app_path_own_desc:
-      "Keep it at your current registrar. Aster shows you the DNS records to add there, then checks them for you.",
-    domains_app_manage_cta: "Manage my domains",
-    domains_app_path_own_cta: "Add my domain",
+      "Оставьте его у текущего регистратора. Aster покажет записи DNS, которые нужно там добавить, а затем проверит их за вас.",
+    domains_app_manage_cta: "Управлять моими доменами",
+    domains_app_path_own_cta: "Добавить мой домен",
     domains_app_path_buy_title: "I need a domain",
     domains_app_path_buy_desc:
-      "Search for a name and buy it from Aster. We set up all DNS records for you, so there is nothing to copy.",
+      "Найдите имя и купите его в Aster. Мы настроим все записи DNS за вас, поэтому ничего не нужно копировать.",
     domains_app_path_buy_cta: "Buy a domain",
-    domains_app_learn_more: "Learn more",
+    domains_app_learn_more: "Подробнее",
     app_version_tip:
-      "This is your current version number. It tells you which release of {{product}} you are using. Include it when you contact support so we can match your report to the right release, and check Settings to see if an update is available.",
+      "Это номер вашей текущей версии. Он показывает, какой выпуск {{product}} вы используете. Указывайте его при обращении в поддержку, чтобы мы могли связать ваше сообщение с нужным выпуском, и проверяйте в настройках, доступно ли обновление.",
     alias_usage_remaining: "В вашем плане осталось {{count}} псевдонимов",
     alias_usage_remaining_one: "В вашем плане остался {{count}} псевдоним",
     alias_usage_remaining_other: "В вашем плане осталось {{count}} псевдонимов",
@@ -6759,6 +6813,23 @@ export const ru = {
       "Добавьте свой домен, чтобы создавать адреса и отправлять почту с вашего домена. Проверенные домены появляются в выборе домена для псевдонимов.",
     domains_page_description:
       "Используйте свой домен с Aster Mail. Добавьте домен, которым уже владеете, или купите новый, и Aster Mail настроит DNS за вас. Проверенные домены появляются в выборе домена для псевдонимов.",
+    domains_yours_title: "Ваши домены",
+    domains_empty_desc:
+      "С собственным доменом ваш адрес может выглядеть так: name@example.com.",
+    domains_choice_own_desc:
+      "Оставьте его там, где купили. Aster шаг за шагом покажет, что изменить.",
+    domains_choice_buy_desc:
+      "Найдите имя и купите его здесь. Aster настроит домен за вас.",
+    domains_add_title: "Добавить ещё один домен",
+    domains_status_ready: "Готов к использованию",
+    domains_status_setup: "Настройка не завершена",
+    domains_status_checking: "Проверяем настройку",
+    domains_status_attention:
+      "Требует внимания. Не хватает некоторых записей DNS.",
+    domains_status_suspended:
+      "Приостановлен. Чтобы восстановить его, обратитесь в поддержку.",
+    domains_load_failed:
+      "Не удалось загрузить ваши домены. Они по-прежнему в вашем аккаунте.",
     add_or_buy_domain: "Добавить или купить домен",
     add_domain_you_own: "Добавить свой домен",
     buy_new_domain: "Купить новый домен",
@@ -7556,6 +7627,8 @@ export const ru = {
     vacation_reply_end_date: "Дата окончания",
     vacation_reply_external_only: "Отвечать только внешним отправителям",
     vacation_reply_enabled: "Автоответ активен",
+    vacation_reply_starts_on: "Автоответ начнет работать {{date}}",
+    vacation_reply_ended_on: "Автоответ закончился {{date}}",
     vacation_reply_disabled: "Автоответ приостановлен",
     vacation_reply_save: "Сохранить",
     vacation_reply_delete: "Удалить",
@@ -7705,15 +7778,18 @@ export const ru = {
     signature_used_by: "Используется: {{addresses}}",
     signature_used_by_name: "Используется: {{name}}",
     signature_not_used: "Не используется автоматически",
-    signature_default_help: "Чтобы изменить это, включите параметр для другой подписи",
+    signature_default_help:
+      "Чтобы изменить это, включите параметр для другой подписи",
     signature_primary_address: "Основной адрес",
     signature_address_off: "Отключен",
     signature_moves_from: "При сохранении переместится сюда из «{{name}}»",
     signature_duplicate: "Дублировать",
     signature_copy_name: "{{name}} (копия)",
     signature_stays_in_list: "Подпись останется в вашем списке.",
-    signatures_stay_with_addresses: "Подписи остаются на тех же адресах эл. почты.",
-    address_change_effect_alias_body_keeps_signatures: "Правила, пересылка и обратные псевдонимы, настроенные для этого псевдонима, будут удалены. Письма на этот адрес продолжат приходить, теперь как на основной адрес.",
+    signatures_stay_with_addresses:
+      "Подписи остаются на тех же адресах эл. почты.",
+    address_change_effect_alias_body_keeps_signatures:
+      "Правила, пересылка и обратные псевдонимы, настроенные для этого псевдонима, будут удалены. Письма на этот адрес продолжат приходить, теперь как на основной адрес.",
     signature_alias: "Применить к",
     signature_placement_inherit: "Использовать общую настройку",
     signature_alias_conflict_error:
@@ -7775,19 +7851,19 @@ export const ru = {
     status_completed: "Завершено",
     status_failed: "Ошибка",
     status_active_attention_tip:
-      "Aster can't find some of this domain's DNS records. Check that they're still in place, then verify them again.",
+      "Aster не может найти некоторые записи DNS этого домена. Убедитесь, что они на месте, а затем проверьте их снова.",
     status_active_tip:
-      "Your domain is set up and ready to send and receive mail.",
+      "Ваш домен настроен и готов к отправке и получению почты.",
     status_pending_tip:
-      "Pending because Aster hasn't found your DNS records yet. Add them at your DNS provider, then verify.",
+      "Ожидание: Aster ещё не нашёл ваши записи DNS. Добавьте их у своего DNS-провайдера, а затем выполните проверку.",
     status_verifying_tip:
-      "Aster is checking your DNS records. This can take a few minutes after you add them.",
+      "Aster проверяет ваши записи DNS. После их добавления это может занять несколько минут.",
     status_dns_pending_tip:
-      "Pending because some DNS records are missing or haven't spread yet. DNS changes can take up to 48 hours.",
+      "Ожидание: некоторые записи DNS отсутствуют или ещё не распространились. Изменения DNS могут занять до 48 часов.",
     status_suspended_tip:
-      "This domain is suspended. Contact support to restore it.",
+      "Этот домен заблокирован. Обратитесь в поддержку, чтобы восстановить его.",
     status_failed_tip:
-      "Aster couldn't verify this domain. Check that your DNS records match, then verify again.",
+      "Aster не удалось подтвердить этот домен. Убедитесь, что записи DNS совпадают, а затем выполните проверку снова.",
     status_cancelled: "Отменено",
     status_interrupted: "Прервано",
     import_interrupted_hint:
@@ -7964,7 +8040,7 @@ export const ru = {
     billing_monthly: "Ежемесячно",
     billing_yearly: "Ежегодно",
     subscribe: "Подписаться",
-    free_plan_includes: "3 псевдонима \\u00b7 1 пользовательский домен",
+    free_plan_includes: "3 псевдонима, 1 пользовательский домен",
     upgrade_for_more:
       "Повысьте тариф, чтобы получить больше места, псевдонимов и функций",
     free_upgrade_title: "Больше возможностей с {{plan}}",
@@ -8071,7 +8147,7 @@ export const ru = {
       "Чтобы купить больше места, сначала выберите вариант.",
     storage_promo_cta: "Посмотреть дополнения",
     storage_used_of_total: "Использовано {{used}} из {{total}}",
-    storage_hero_title: "Aster storage",
+    storage_hero_title: "Хранилище Aster",
     inbox_footer_legal: "Правовая информация",
     inbox_footer_terms: "Условия",
     inbox_footer_privacy: "Конфиденциальность",
@@ -8109,29 +8185,29 @@ export const ru = {
     storage_family_plan_shared: "Ваш тариф включает {{size}} на всю семью.",
     storage_total_capacity: "Общий объем",
     storage_available: "Доступно",
-    storage_folders_title: "Largest folders",
+    storage_folders_title: "Самые большие папки",
     storage_folders_desc:
-      "Each block is sized by the space its folder uses. Select a block to see the details.",
-    storage_folders_empty: "No folder is using storage yet.",
-    storage_folder_share: "{{percent}} of used storage",
+      "Размер каждого блока соответствует месту, которое занимает папка. Выберите блок, чтобы посмотреть подробности.",
+    storage_folders_empty: "Папки пока не занимают места.",
+    storage_folder_share: "{{percent}} занятого места",
     storage_folder_emails: "{{count}} emails",
     storage_folder_emails_one: "{{count}} email",
     storage_folder_attachments: "{{count}} attachments",
     storage_folder_attachments_one: "{{count}} attachment",
-    storage_folder_average: "{{size}} average per email",
-    storage_other_folders: "Other folders",
+    storage_folder_average: "В среднем {{size}} на письмо",
+    storage_other_folders: "Другие папки",
     storage_insights_title: "At a glance",
-    storage_insight_reclaimable: "Can be cleared",
-    storage_insight_reclaimable_hint: "Trash and spam",
-    storage_insight_largest: "Largest category",
-    storage_insight_average: "Average item size",
-    storage_insight_items: "Total items",
-    storage_status_healthy: "Plenty of space",
-    storage_status_filling: "Getting full",
-    storage_status_critical: "Almost full",
-    storage_status_full: "Storage full",
+    storage_insight_reclaimable: "Можно очистить",
+    storage_insight_reclaimable_hint: "Корзина и спам",
+    storage_insight_largest: "Самая большая категория",
+    storage_insight_average: "Средний размер элемента",
+    storage_insight_items: "Всего элементов",
+    storage_status_healthy: "Места достаточно",
+    storage_status_filling: "Заполняется",
+    storage_status_critical: "Почти заполнено",
+    storage_status_full: "Хранилище заполнено",
     storage_meter_free: "Free",
-    storage_capacity_cell_note: "Each square is 1% of your storage.",
+    storage_capacity_cell_note: "Каждый квадрат соответствует 1% вашего хранилища.",
     storage_cleanup_done: "Место освобождено",
     storage_cleanup_failed: "Не удалось освободить место. Повторите попытку.",
     storage_cleanup_confirm:
@@ -8695,7 +8771,7 @@ export const ru = {
     partner_error_rate_limited:
       "Вы достигли лимита заявок на сегодня. Повторите попытку завтра.",
     partner_error_send:
-      "Заявка не отправлена. Повторите попытку или напишите на hello@astermail.org.",
+      "Заявка не отправлена. Повторите попытку или напишите на hello@aster.me.",
     affiliate_status_title: "Статус партнёра по программе",
     affiliate_status_description:
       "Вы участвуете в партнёрской программе Aster Mail и получаете {{ percent }}% комиссии с каждого платежа приглашённых вами подписчиков, пока они остаются подписчиками.",
@@ -8738,7 +8814,7 @@ export const ru = {
     affiliate_payout_email_subject:
       "Запрос на выплату по партнёрской программе",
     affiliate_payout_instructions:
-      "Запросите выплату ниже. Мы откроем для вас предзаполненное письмо на hello@astermail.org.",
+      "Запросите выплату ниже. Мы откроем для вас предзаполненное письмо на hello@aster.me.",
     affiliate_copy_template: "Запросить выплату",
     affiliate_template_copied: "Запрос на выплату создан",
     affiliate_payout_email_body:
@@ -8954,6 +9030,8 @@ export const ru = {
     plan_change_confirm_title: "Подтвердить смену тарифа",
     plan_change_confirm_description:
       "Переход на {{plan}}. Оставшееся время текущего тарифа будет зачтено в новый план.",
+    plan_change_confirm_switch_description:
+      "Переход на {{plan}}. Неиспользованное время текущего тарифа будет зачтено в счёт нового.",
     plan_change_credit: "Кредит с текущего тарифа",
     yearly_switch_description:
       "Ваш тариф сейчас переходит на годовую оплату. Сегодня вы платите годовую цену за вычетом кредита за неиспользованную часть этого месяца.",
@@ -9545,7 +9623,7 @@ export const ru = {
     domain_purchase_purchased_label: "Купленные домены",
     domain_purchase_purchased_empty: "Купленных доменов пока нет",
     domain_purchase_renewal_empty_desc:
-      "After you buy a domain, you can turn on automatic renewal here so it never lapses.",
+      "После покупки домена здесь можно включить автоматическое продление, чтобы срок его действия не истёк.",
     domain_purchase_purchased_expires: "Истекает {{date}}",
     domain_purchase_purchased_in_progress: "Настраивается...",
     domain_purchase_purchased_awaiting: "Ожидает оплаты",
@@ -9666,6 +9744,7 @@ export const ru = {
     account_security_hide_message:
       "Оценка безопасности больше не будет отображаться в настройках безопасности.",
     protection_breakdown_title: "Детали защиты",
+    protection_turned_on: "{{name}}: включено.",
     security_center_recommended: "Рекомендуемые действия",
     security_center_protected: "Защищено",
     security_center_all_clear: "Все средства защиты включены.",
@@ -9988,9 +10067,9 @@ export const ru = {
     desktop_bridge_description:
       "Используйте Aster с Thunderbird, Apple Mail, Outlook или любым IMAP/JMAP-клиентом. Aster Bridge работает на вашем компьютере, расшифровывает там почту и передаёт её вашему почтовому клиенту.",
     desktop_bridge_install_hint:
-      "Aster Bridge должен быть установлен и запущен. Скачайте его в разделе Настройки > Bridge.",
+      "Aster Bridge должен быть установлен и запущен. Скачайте его в разделе Настройки > Импорт и экспорт > Bridge.",
     desktop_bridge_not_opened:
-      "Aster Bridge не открылся. Убедитесь, что он установлен и запущен, или скачайте его в разделе Настройки > Bridge.",
+      "Aster Bridge не открылся. Убедитесь, что он установлен и запущен, или скачайте его в разделе Настройки > Импорт и экспорт > Bridge.",
     desktop_bridge_opening: "Открытие Aster Bridge...",
     desktop_bridge_set_up: "Настроить {{ client }}",
     bridge: "Bridge",
@@ -10440,7 +10519,7 @@ export const ru = {
     oauth_reason_wrong_account:
       "Подключение было начато из другой учётной записи Aster Mail. Войдите в эту учётную запись и повторите попытку.",
     oauth_reason_encryption_error:
-      "Не удалось защитить подключение. Попробуйте снова. Если проблема сохраняется, напишите на hello@astermail.org.",
+      "Не удалось защитить подключение. Попробуйте снова. Если проблема сохраняется, напишите на hello@aster.me.",
     oauth_reason_expired_state:
       "Срок действия ссылки для подключения истёк. Начните заново, чтобы подключиться снова.",
     oauth_reason_internal_error:
@@ -10456,7 +10535,7 @@ export const ru = {
     oauth_reason_provider_denied:
       "Другой провайдер не принял подключение. Попробуйте подключиться снова или проверьте учётную запись у этого провайдера.",
     oauth_reason_provider_not_configured:
-      "Этот провайдер ещё не настроен в Aster. Чтобы получить помощь, напишите на hello@astermail.org.",
+      "Этот провайдер ещё не настроен в Aster. Чтобы получить помощь, напишите на hello@aster.me.",
     oauth_reason_token_exchange_failed:
       "Подключение не завершилось. Попробуйте снова. Другие ваши аккаунты не изменились.",
     oauth_reason_unknown: "Что-то пошло не так. Попробуйте снова.",
@@ -10831,7 +10910,8 @@ export const ru = {
       "Отправители узнают, когда вы открыли их письма.",
     alias_captcha_required: "Пройдите проверку, чтобы создать псевдоним.",
     attach_public_key_title: "Прикреплять открытый ключ к каждому письму",
-    attach_public_key_description: "Добавляет ваш открытый PGP-ключ в виде файла .asc, если у вас есть ключ для адреса отправителя. Запланированные письма его не содержат.",
+    attach_public_key_description:
+      "Добавляет ваш открытый PGP-ключ в виде файла .asc, если у вас есть ключ для адреса отправителя. Запланированные письма его не содержат.",
     obscure_subject_title: "Скрывать тему в зашифрованных письмах",
     obscure_subject_description:
       "Заменяет видимую тему тремя точками, когда письмо зашифровано, а настоящую тему передаёт внутри зашифрованной части",
@@ -10929,7 +11009,7 @@ export const ru = {
     domain_connect_not_found_title: "Пока не найдено",
     domain_connect_not_found_body:
       "Изменения DNS могут появиться через несколько минут. Проверьте ещё раз чуть позже.",
-    domain_connect_progress: "{{verified}} of {{total}} records verified.",
+    domain_connect_progress: "Подтверждено записей: {{verified}} из {{total}}.",
     domain_connect_using_domain: "Aster будет использовать {{domain}}",
     domain_connect_howto_signin:
       "Войдите туда, где вы управляете DNS своего домена. Обычно это компания, у которой вы купили домен.",
@@ -11068,7 +11148,7 @@ export const ru = {
     fam_kids_create: "Зарезервировать",
     fam_kids_creating: "Резервирование...",
     fam_kids_cancel: "Отмена",
-    fam_kids_created: "Адрес зарезервирован · ссылка скопирована",
+    fam_kids_created: "Адрес зарезервирован, ссылка скопирована",
     fam_kids_address_reserved: "Адрес зарезервирован",
     fam_kids_create_failed:
       "Не удалось зарезервировать этот адрес. Попробуйте ещё раз.",
@@ -11272,13 +11352,13 @@ export const ru = {
     fam_org_stat_seats_available_many: "Доступно {{count}} мест",
     fam_org_stat_seats_available_other: "Доступно {{count}} места",
     fam_org_members_count_one:
-      "Занято {{used}} из {{max}} мест · доступно {{count}} место",
+      "Занято {{used}} из {{max}} мест, доступно {{count}} место",
     fam_org_members_count_few:
-      "Занято {{used}} из {{max}} мест · доступно {{count}} места",
+      "Занято {{used}} из {{max}} мест, доступно {{count}} места",
     fam_org_members_count_many:
-      "Занято {{used}} из {{max}} мест · доступно {{count}} мест",
+      "Занято {{used}} из {{max}} мест, доступно {{count}} мест",
     fam_org_members_count_other:
-      "Занято {{used}} из {{max}} мест · доступно {{count}} места",
+      "Занято {{used}} из {{max}} мест, доступно {{count}} места",
     category_info_newsletters:
       "Новости и списки рассылки, на которые вы подписаны.",
     category_info_transactions:
@@ -11326,19 +11406,29 @@ export const ru = {
     show_side_panel_description:
       "Держите контакты и другие инструменты на панели рядом с почтой.",
     sidebar_layout: "Макет боковой панели",
+    other_mail_apps: "Aster Bridge",
+    hint_invite_friends: "Поделитесь ссылкой и получайте награды",
+    hint_other_mail_apps:
+      "Используйте Aster Mail в приложениях, таких как Thunderbird и Apple Mail",
     sidebar_layout_description:
-      "Выберите порядок разделов боковой панели и то, какие из них показывать.",
+      "Перетаскивайте элементы в любом порядке. Отключите то, чем не пользуетесь.",
+    sidebar_more_description:
+      "Элементы в разделе «Ещё» скрыты, пока вы его не откроете.",
+    sidebar_moved: "{{name}}: перемещено на позицию {{position}} из {{total}}",
+    sidebar_drag_handle: "Перетащите, чтобы переместить: {{name}}",
+    category_muted_toast:
+      "{{name}}: уведомления отключены. Вы не будете их получать.",
+    category_unmuted_toast:
+      "{{name}}: уведомления включены. Вы снова будете их получать.",
     reset_sidebar_layout: "Сбросить макет",
     sidebar_mail_section_description:
       "Входящие всегда отображаются на боковой панели.",
-    sidebar_mail_items: "Элементы почты",
-    sidebar_mail_items_description:
-      "Выберите, какие почтовые ящики показывать в разделе «Почта».",
     sidebar_show_all_folders: "Показывать все папки",
     sidebar_show_all_folders_description:
       "Показывает все папки на боковой панели, а не только первые пять.",
     sidebar_spam_unread_count: "Показывать число непрочитанных в «Спаме»",
-    sidebar_spam_unread_count_description: "Показывает, сколько писем в «Спаме» не прочитано, чтобы не пропустить настоящие письма, попавшие туда.",
+    sidebar_spam_unread_count_description:
+      "Показывает, сколько писем в «Спаме» не прочитано, чтобы не пропустить настоящие письма, попавшие туда.",
     sidebar_label_unread_count: "Показывать число непрочитанных у меток",
     sidebar_label_unread_count_description:
       "Показывает, сколько бесед с каждой меткой не прочитано.",
@@ -11577,6 +11667,7 @@ export const ru = {
 
     no_subject: "(Без темы)",
     no_messages: "Нет сообщений",
+    select_message_to_read: "Выберите сообщение для чтения",
     unread: "Непрочитанные",
     mark_as_read: "Отметить как прочитанное",
     mark_as_unread: "Отметить как непрочитанное",
@@ -11629,7 +11720,8 @@ export const ru = {
     show_plain_text: "Показать как обычный текст",
     show_original: "Показать оригинал",
     share: "Поделиться",
-    removing_returns_to_sent: "Если убрать письмо из папки, оно вернется в «Отправленные».",
+    removing_returns_to_sent:
+      "Если убрать письмо из папки, оно вернется в «Отправленные».",
     move_to_folder: "Переместить в папку",
     apply_label: "Применить метку",
     select: "Выбрать",
@@ -11788,7 +11880,7 @@ export const ru = {
     self_destructs_in: "Самоуничтожение через {{time}}",
     expires_in_time: "Истекает через {{time}}",
     cancel_scheduled_confirmation:
-      "Запланированное письмо будет отменено. Это действие нельзя отменить, но черновик сохранится.",
+      "Запланированное письмо будет отменено, а его текст удалён. Чтобы сохранить его как черновик, откройте письмо и выберите «Редактировать».",
     shipping_label_created: "Этикетка создана",
     shipping_shipped: "Отправлено",
     shipping_in_transit: "В пути",
@@ -11880,6 +11972,10 @@ export const ru = {
     save_search: "Сохранить этот поиск",
     clear_search_data: "Очистить данные поиска",
     cancel_scheduled_email: "Отменить запланированное письмо",
+    cancel_scheduled_emails: "Отменить запланированные письма",
+    cancel_scheduled_emails_body:
+      "Запланированные письма будут отменены, а их текст удалён.",
+    older_emails: "Более ранние письма",
     email_content: "Содержимое письма",
     remove_attachment: "Удалить вложение",
     keep_scheduled: "Оставить запланированным",
@@ -12742,10 +12838,12 @@ export const ru = {
       "Aster не видит ваш пароль и не может читать вашу почту. Если вы забудете пароль, эти коды понадобятся для восстановления аккаунта.",
     password_requirements: "Требования к паролю",
     account_chooser_title: "Выберите аккаунт",
-    account_chooser_body: "Этот адрес не соответствует ни одному аккаунту, в который выполнен вход на этом устройстве. Выберите аккаунт, чтобы продолжить.",
+    account_chooser_body:
+      "Этот адрес не соответствует ни одному аккаунту, в который выполнен вход на этом устройстве. Выберите аккаунт, чтобы продолжить.",
     account_chooser_signed_out_body:
       "Чтобы продолжить, выберите аккаунт, сохраненный на этом устройстве.",
-    account_chooser_empty: "На этом устройстве нет аккаунтов, в которые выполнен вход.",
+    account_chooser_empty:
+      "На этом устройстве нет аккаунтов, в которые выполнен вход.",
     passkey_verification: "Подтверждение с помощью passkey",
     use_passkey_or_key:
       "Используйте ключ доступа на этом устройстве, в менеджере паролей или на ключе безопасности",
@@ -12853,7 +12951,7 @@ export const ru = {
     setting_up_account: "Настройка вашего аккаунта",
     save_recovery_codes: "Сохраните коды восстановления",
     store_codes_safely:
-      "Храните эти коды в надёжном месте. Это единственный способ восстановить аккаунт, если вы забудете пароль.",
+      "Храните их в надёжном месте, например в менеджере паролей или в распечатанном виде. Каждый код работает один раз.",
     download_key: "Скачать ключ",
     download_as_text: "Скачать как текст",
     recovery_download_failed: "Не удалось скачать файл. Попробуйте ещё раз.",
@@ -12872,7 +12970,7 @@ export const ru = {
       "Нажимая «Далее», вы подтверждаете, что прочитали и принимаете следующие документы Aster:",
     create_a_password: "Создайте пароль",
     recommend_strong_password:
-      "Используйте не менее 12 символов, включая заглавные и строчные буквы и цифру.",
+      "Используйте не менее 12 символов, включая заглавные и строчные буквы и цифру",
     downloading: "Скачивание...",
     copy_key: "Копировать ключ",
     copy_codes: "Копировать коды",
@@ -12917,7 +13015,7 @@ export const ru = {
     recovery_email_required_gate_title: "Требуется резервный email",
     recovery_email_required_gate_desc:
       "Для создания дополнительного аккаунта требуется резервный email. Это помогает защитить все ваши аккаунты.",
-    username_min_length: "Используйте не менее 3 символов.",
+    username_min_length: "Используйте не менее 3 символов",
     username_max_length: "Используйте менее 40 символов.",
     username_alphanumeric:
       "Используйте буквы, цифры и точки. Точка не может быть в начале, в конце или идти подряд.",
@@ -12937,6 +13035,11 @@ export const ru = {
     password_error_uppercase: "Добавьте хотя бы одну заглавную букву.",
     password_error_lowercase: "Добавьте хотя бы одну строчную букву.",
     password_error_number: "Добавьте хотя бы одну цифру.",
+    password_hint_length: "Используйте не менее 12 символов",
+    password_hint_case: "Добавьте строчные и прописные буквы",
+    password_hint_number: "Добавьте хотя бы одну цифру",
+    password_hint_confirm: "Введите пароль еще раз для подтверждения",
+    password_hint_good: "Пароль подходит",
     password_rule_length: "Не менее 12 символов",
     password_rule_case: "Заглавные и строчные буквы",
     password_rule_number: "Хотя бы одна цифра",
@@ -13024,7 +13127,7 @@ export const ru = {
     recovery_backup_older:
       "Этот код восстановления открывает резервную копию, которая старше ключей вашей учетной записи. Введите код из самого нового набора.",
     recovery_codes_start_with_aster:
-      "Код восстановления выглядит так: ASTER-XXXX-XXXX-XXXX-XXXX. Старые коды выглядят так: ASTER-XXXX-XXXX-XXXX. Проверьте код и введите его снова.",
+      "Код восстановления выглядит так: ASTER-XXXX-XXXX-XXXX-XXXX. Проверьте код и введите его снова.",
     verifying_recovery_code: "Проверка кода восстановления...",
     recovery_session_expired:
       "Эта сессия восстановления завершилась. Запустите восстановление заново. Учётная запись не изменилась.",
@@ -13104,7 +13207,7 @@ export const ru = {
     recovery_domain_hint: "Выберите домен вашего аккаунта.",
     recovery_code_label: "Код восстановления",
     recovery_code_hint:
-      "Каждый код работает один раз. Коды выглядят так: ASTER-XXXX-XXXX-XXXX-XXXX. Старые коды выглядят так: ASTER-XXXX-XXXX-XXXX.",
+      "Каждый код работает один раз. Коды выглядят так: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Указать другой адрес",
     change_account_desc: "Восстановите другой аккаунт Aster.",
     support_step_title: "Связаться с поддержкой",
@@ -13181,7 +13284,7 @@ export const ru = {
     display_name_optional: "Отображаемое имя (необязательно)",
     compare_all_features: "Сравнить все функции",
     encryption_keys_local:
-      "Ваши ключи шифрования хранятся локально на этом устройстве и никогда не передаются на наши серверы.",
+      "Ваши закрытые ключи шифруются вашим паролем на этом устройстве перед сохранением, поэтому Aster не может их прочитать.",
     optional_backup_email_desc:
       "Добавьте резервный адрес электронной почты от другого провайдера. Это необязательно, но рекомендуется для восстановления аккаунта.",
     verification_email_sent_to_desc:
@@ -13193,21 +13296,121 @@ export const ru = {
     recovery_email_required_notice:
       "Адрес для восстановления обязателен для защиты от спама.",
     abuse_flagged_message:
-      "Система безопасности пока приостановила новые регистрации из этой сети. Если вы считаете, что это ошибка, напишите на hello@astermail.org.",
+      "Система безопасности пока приостановила новые регистрации из этой сети. Если вы считаете, что это ошибка, напишите на hello@aster.me.",
     abuse_blocked_device:
-      "С этого устройства уже создано максимальное количество аккаунтов Aster. Если это ошибка, напишите на hello@astermail.org и укажите код обращения.",
+      "С этого устройства уже создано максимальное количество аккаунтов Aster. Если это ошибка, напишите на hello@aster.me и укажите код обращения.",
     abuse_blocked_network:
-      "Наша система безопасности временно приостановила новые регистрации из этой сети. Попробуйте позже, переключитесь на другую сеть или отключите VPN. Если вы считаете, что это ошибка, напишите на hello@astermail.org.",
+      "Наша система безопасности временно приостановила новые регистрации из этой сети. Попробуйте позже, переключитесь на другую сеть или отключите VPN. Если вы считаете, что это ошибка, напишите на hello@aster.me.",
     abuse_blocked_proof:
-      "Браузер не завершил проверку безопасности. Обновите приложение или перезагрузите страницу и попробуйте снова. Если это повторяется, напишите на hello@astermail.org.",
+      "Браузер не завершил проверку безопасности. Обновите приложение или перезагрузите страницу и попробуйте снова. Если это повторяется, напишите на hello@aster.me.",
     abuse_blocked_risk:
-      "Нашей системе безопасности не удалось проверить эту регистрацию. Чтобы её рассмотрели, напишите на hello@astermail.org и укажите код обращения.",
+      "Нашей системе безопасности не удалось проверить эту регистрацию. Чтобы её рассмотрели, напишите на hello@aster.me и укажите код обращения.",
     abuse_block_reference: "Код обращения: {{reference}}",
     install_limit_title: "Вы достигли лимита аккаунтов на этом устройстве",
     install_limit_body:
       "На каждом устройстве можно создать определенное число бесплатных аккаунтов, и на этом устройстве лимит исчерпан. Чтобы продолжить, войдите в существующий аккаунт или улучшите тариф одного из своих аккаунтов, чтобы добавить новые.",
     install_limit_sign_in: "Войти",
     install_limit_upgrade: "Улучшить",
+    setup_address_title: "Выберите адрес",
+    setup_address_available: "Этот адрес свободен",
+    setup_address_taken: "Этот адрес занят",
+    setup_alias_available: "Этот псевдоним свободен",
+    setup_alias_taken: "Этот псевдоним занят",
+    setup_name_label: "Отображаемое имя",
+    setup_source_title: "Импортировать старую почту?",
+    setup_source_question: "Вы можете перенести свою старую почту в Aster.",
+    setup_source_other: "Другое",
+    setup_source_new: "Хочу начать с чистого листа",
+    setup_source_old_placeholder: "name@example.com",
+    setup_source_old_address: "Ваш прежний адрес эл. почты",
+    setup_source_private: "Это проверяется на вашем устройстве.",
+    setup_guide_skip: "Я знаю, что делать",
+    setup_guide_show: "Показать, как это сделать",
+    setup_guide_open: "Открыть {{provider}}",
+    setup_guide_next: "Далее",
+    setup_guide_step: "Шаг {{current}} из {{total}}",
+    setup_guide_two_title: "Включите двухэтапную аутентификацию",
+    setup_guide_two_body: "Google требует её, прежде чем разрешить Aster скопировать вашу почту. Если она уже включена, выберите «Далее».",
+    setup_guide_sign_in: "Войдите в {{provider}}",
+    setup_guide_two_select: "Выберите «Включить двухэтапную аутентификацию»",
+    setup_guide_two_return: "Выполните указания и вернитесь сюда",
+    setup_guide_code_title: "Получите код в {{provider}}",
+    setup_guide_code_body: "Этот код называется паролем приложения. С ним Aster скопирует вашу почту без вашего настоящего пароля.",
+    setup_guide_gmail_create: "Введите Aster в качестве названия приложения и выберите «Создать»",
+    setup_guide_yahoo_create: "В разделе «Внешние подключения» выберите «Создать пароль приложения»",
+    setup_guide_yahoo_generate: "Введите Aster и выберите «Создать пароль»",
+    setup_guide_icloud_open: "Выберите «Пароли приложений»",
+    setup_guide_icloud_generate: "Выберите «Создать пароль приложения» и введите Aster",
+    setup_guide_copy: "Скопируйте код",
+    setup_guide_example: "Он выглядит так: «{{example}}»",
+    setup_guide_missing: "Не можете найти? Возможно, ваш аккаунт не поддерживает пароли приложений. Вместо этого можно использовать файл с почтой.",
+    setup_guide_export_title: "Скачайте почту из {{provider}}",
+    setup_guide_export_body: "Для этого шага нужен компьютер.",
+    setup_guide_proton_get: "Скачайте инструмент экспорта Proton Mail и откройте его",
+    setup_guide_proton_run: "Войдите, введите B и нажмите Enter, затем введите yes и нажмите Enter",
+    setup_guide_proton_files: "Когда экспорт завершится, импортируйте файлы EML в Aster на этом компьютере",
+    setup_guide_proton_button: "Скачать инструмент",
+    setup_guide_other_find: "В настройках старой почты найдите «Экспорт» или «Скачать»",
+    setup_guide_other_format: "Если можно выбрать формат, выберите MBOX или EML",
+    setup_guide_other_choose: "Когда загрузка завершится, выберите файл здесь",
+    setup_guide_outlook_body: "Войдите в Microsoft и выберите «Принять». Aster скопирует ваши старые письма.",
+    setup_bring_title: "Перенесите старую почту",
+    setup_bring_old_provider: "прежний провайдер",
+    setup_bring_sign_in: "Войти через {{provider}}",
+    setup_bring_sign_in_body: "Скопируйте старые письма из {{provider}} в Aster.",
+    setup_bring_file: "Выбрать файл с почтой",
+    setup_bring_file_body: "Загрузите экспорт почты (файл MBOX или EML) из {{provider}}.",
+    setup_bring_started: "Импорт начался. Он будет идти в фоновом режиме.",
+    setup_bring_storage: "У вас {{total}} ГБ почты. Сначала переносятся 10 ГБ самых новых писем. Перейдите на другой тариф, чтобы перенести остальные {{rest}} ГБ.",
+    setup_bring_see_plans: "Посмотреть тарифы",
+    setup_bring_not_now: "Не сейчас",
+    setup_bring_change: "Выбрать другого провайдера",
+    setup_import_progress: "Импортировано {{done}} из {{total}} писем",
+    setup_bring_email: "Ваш адрес {{provider}}",
+    setup_bring_password_hint: "Обычный пароль здесь не подойдет.",
+    setup_bring_connect: "Подключить {{provider}}",
+    setup_bring_limit:
+      "Ваш план не включает еще один подключенный аккаунт. Вместо этого можно выбрать файл с почтой.",
+    setup_bring_sign_in_failed: "Не удалось подключить аккаунт. Повторите попытку.",
+    setup_bring_password_refused:
+      "Этот пароль не принят. Создайте пароль приложения и вставьте его сюда.",
+    setup_bring_failed: "Не удалось подключиться. Проверьте адрес и пароль приложения и попробуйте еще раз.",
+    setup_bring_popup: "Браузер заблокировал окно входа. Разрешите всплывающие окна и попробуйте еще раз.",
+    setup_import_starting: "Импорт запускается",
+    setup_import_done: "Импорт завершён",
+    setup_mode_title: "Какую почту перенести из {{provider}}?",
+    setup_mode_all: "Всю почту",
+    setup_mode_all_tip: "Старые письма и все новые.",
+    setup_mode_new: "Только новую почту",
+    setup_mode_new_tip: "Письма, которые придут с этого момента.",
+    setup_mode_done: "{{provider}}: подключено",
+    setup_import_failed: "Импорт остановлен. Подключитесь снова, чтобы перезапустить его.",
+    setup_mail_title: "Настройте почту",
+    setup_stage_keys: "Создаём ключи шифрования",
+    setup_stage_lock: "Защищаем ваши ключи вашим паролем",
+    setup_stage_inbox: "Настраиваем почтовый ящик",
+    setup_mail_subtitle: "Это рекомендуемые настройки. Измените любые из них.",
+    setup_mail_images: "Блокировать внешние изображения",
+    setup_mail_images_tip: "Отправители не узнают, когда вы открываете письмо.",
+    setup_mail_notify: "Уведомления",
+    setup_mail_notify_tip: "Узнавайте о новых письмах.",
+    setup_mail_conversation: "Режим цепочек",
+    setup_mail_conversation_tip: "Ответы объединяются с первым письмом.",
+    setup_mail_undo: "Отмена отправки",
+    setup_mail_undo_tip: "Исправьте ошибку после отправки.",
+    setup_mail_seconds: "{{count}} с",
+    setup_mail_signature: "Подпись",
+    setup_mail_signature_tip: "Добавьте подпись в конце каждого отправляемого письма.",
+    setup_mail_two_factor: "Двухэтапный вход",
+    setup_mail_two_factor_tip: "Запрашивает код при входе.",
+    setup_mail_two_factor_now: "Настроить сейчас",
+    setup_alias_title: "Ваши псевдонимы",
+    setup_alias_count: "Использовано {{used}} из {{limit}}",
+    setup_alias_help: "Псевдоним — это отдельный адрес для магазинов и сайтов.",
+    setup_alias_own: "Создать свой",
+    setup_alias_remove_failed: "Не удалось удалить псевдоним. Удалите его позже в настройках.",
+    setup_mail_later: "Это можно изменить в настройках в любое время.",
+    setup_mail_continue: "Использовать эти настройки",
     onboarding_address_label: "Ваш адрес Aster",
     onboarding_address_subtitle:
       "Выберите адрес. Один аккаунт Aster для всех сервисов Aster.",
@@ -13352,7 +13555,7 @@ export const ru = {
     academic_offer_continue: "Продолжить",
     academic_offer_j_step1: "Завершите создание аккаунта",
     academic_offer_j_step2:
-      "Напишите на hello@astermail.org, приложив пресс-карту, страницу редакции или ссылки на публикации",
+      "Напишите на hello@aster.me, приложив пресс-карту, страницу редакции или ссылки на публикации",
     academic_offer_j_step3:
       "Ваш код на 30% появится в настройках, в разделе оплаты",
     plan_footer_reassurance:
@@ -13497,12 +13700,16 @@ export const ru = {
   },
   errors: {
     sending_limited: "Отправка ограничена",
-    sending_limited_body: "Мы ограничили отправку из этого аккаунта, пока проверяем необычную активность. Вы по-прежнему можете читать, искать и экспортировать всю свою почту.",
-    sending_limited_body_verify: "Мы ограничили отправку из этого аккаунта, пока проверяем необычную активность. Вы по-прежнему можете читать, искать и экспортировать всю свою почту. Переход на платный план подтверждает ваш аккаунт и снова включает отправку.",
+    sending_limited_body:
+      "Мы ограничили отправку из этого аккаунта, пока проверяем необычную активность. Вы по-прежнему можете читать, искать и экспортировать всю свою почту.",
+    sending_limited_body_verify:
+      "Мы ограничили отправку из этого аккаунта, пока проверяем необычную активность. Вы по-прежнему можете читать, искать и экспортировать всю свою почту. Переход на платный план подтверждает ваш аккаунт и снова включает отправку.",
     sending_limited_verify_action: "Улучшить план для подтверждения",
     alias_removed_for_safety: "Удалён в целях безопасности",
-    alias_removed_for_safety_body: "Этот псевдоним удалён, потому что его, судя по всему, можно было использовать, чтобы выдавать себя за другого человека.",
-    alias_sending_disabled: "Отправка с этого псевдонима отключена. Чтобы отправлять с него письма, сначала включите отправку.",
+    alias_removed_for_safety_body:
+      "Этот псевдоним удалён, потому что его, судя по всему, можно было использовать, чтобы выдавать себя за другого человека.",
+    alias_sending_disabled:
+      "Отправка с этого псевдонима отключена. Чтобы отправлять с него письма, сначала включите отправку.",
     auth_salt_collision:
       "Вход остановлен, потому что сервер отправил небезопасное значение, поэтому ничего не было разблокировано. Свяжитесь с поддержкой, прежде чем повторить попытку.",
     legacy_login_salt_new_device:
@@ -13550,8 +13757,7 @@ export const ru = {
       "Неверный адрес электронной почты или пароль. Попробуйте снова или сбросьте пароль на astermail.org/reset.",
     invalid_credentials_new_domain:
       "Неверный адрес эл. почты или пароль. Если вы ещё не перешли на @aster.me, войдите с адресом @astermail.org или @aster.cx.",
-    session_expired:
-      "Сессия завершилась. Войдите снова, чтобы продолжить. Данные и черновики сохранены на сервере.",
+    session_expired: "Этот сеанс завершён. Войдите снова в целях безопасности.",
     try_again: "Попробуйте снова.",
     sign_in_domain_unsupported:
       "Войдите с адресом astermail.org или aster.cx, с которым вы регистрировались. Адреса на вашем домене ведут в тот же аккаунт.",
@@ -13595,7 +13801,7 @@ export const ru = {
     wrong_vault_password:
       "Этот пароль не разблокировал ваши ключи на этом устройстве. Попробуйте снова. Если не получается, используйте код восстановления на astermail.org/reset. Ваши данные на сервере не изменились.",
     vault_tampered:
-      "Зашифрованные данные на этом устройстве не соответствуют ожиданиям Aster, что может указывать на вмешательство. Чтобы проверить их, откройте Настройки > Безопасность. Если предупреждение повторится, напишите на hello@astermail.org. Ваши данные на сервере не изменились.",
+      "Зашифрованные данные на этом устройстве не соответствуют ожиданиям Aster, что может указывать на вмешательство. Чтобы проверить их, откройте Настройки > Конфиденциальность и безопасность. Если предупреждение повторится, напишите на hello@aster.me. Ваши данные на сервере не изменились.",
     vault_version_drift:
       "Aster обновляет ваше зашифрованное хранилище с более ранней версии. Ваши данные в безопасности, и это происходит только один раз.",
     vault_missing_key:
@@ -13609,7 +13815,7 @@ export const ru = {
     decrypt_wrong_key:
       "На этом устройстве нет нужного ключа для чтения этого письма. Выйдите и снова войдите. Ваше письмо в безопасности на сервере.",
     decrypt_corrupt_ciphertext:
-      "Это письмо есть на сервере, но было повреждено при загрузке. Обновите страницу и попробуйте снова. Если ошибка повторяется, напишите на hello@astermail.org.",
+      "Это письмо есть на сервере, но было повреждено при загрузке. Обновите страницу и попробуйте снова. Если ошибка повторяется, напишите на hello@aster.me.",
     decrypt_sender_error:
       "Отправитель зашифровал это письмо в формате, который Aster не может прочитать. Попросите отправить его снова. Остальные письма не затронуты.",
     metadata_undecryptable_change:
@@ -13625,11 +13831,11 @@ export const ru = {
     tor_plugin_missing:
       "Tor недоступен в Aster Mail. Чтобы использовать Tor, откройте Aster Mail в Tor Browser.",
     cdn_relay_misconfigured:
-      "Ретранслятор CDN не настроен для этой сборки. Переключитесь на прямое подключение в настройках. Если нужна помощь, напишите на hello@astermail.org.",
+      "Ретранслятор CDN не настроен для этой сборки. Переключитесь на прямое подключение в настройках. Если нужна помощь, напишите на hello@aster.me.",
     device_repair_required:
       "Ключ этого устройства отсутствует. Привяжите устройство заново из настольного приложения. Учётная запись и данные не изменились.",
     device_challenge_mismatch:
-      "Проверка подлинности этого устройства не совпала, что может указывать на вмешательство. Повторно привяжите его из десктопного приложения, и если предупреждение появится снова, напишите на hello@astermail.org.",
+      "Проверка подлинности этого устройства не совпала, что может указывать на вмешательство. Повторно привяжите его из десктопного приложения, и если предупреждение появится снова, напишите на hello@aster.me.",
     metadata_migration_stalled:
       "Не удалось завершить обновление локального хранилища после нескольких попыток. Проверьте подключение и перезапустите Aster. Ваша почта на сервере в безопасности.",
     account_already_added:
@@ -13850,8 +14056,7 @@ export const ru = {
       "Запрос занял слишком много времени. Проверьте подключение и попробуйте снова.",
     row_skipped:
       "Строка {{number}} пропущена из-за отсутствия обязательных полей. Импорт продолжается.",
-    session_expired_login:
-      "Сессия завершилась. Войдите снова, чтобы продолжить. Данные и черновики сохранены на сервере.",
+    session_expired_login: "Этот сеанс завершён. Войдите снова в целях безопасности.",
     session_expired_reenter:
       "Ваша сессия завершилась. Чтобы продолжить, введите пароль. Ваша работа сохранена.",
     session_expired_send:
@@ -13859,7 +14064,7 @@ export const ru = {
     send_verification_required:
       "Пройдите проверку, чтобы отправить это письмо. Черновик сохранен.",
     storage_compromised:
-      "Зашифрованные данные на этом устройстве не соответствуют ожиданиям Aster, что может указывать на вмешательство. Выйдите и снова войдите. Если предупреждение повторится, немедленно напишите на hello@astermail.org. Ваши данные на сервере не изменились.",
+      "Зашифрованные данные на этом устройстве не соответствуют ожиданиям Aster, что может указывать на вмешательство. Выйдите и снова войдите. Если предупреждение повторится, немедленно напишите на hello@aster.me. Ваши данные на сервере не изменились.",
     unexpected_error: "Что-то пошло не так. Попробуйте снова.",
     unexpected_health_check_error:
       "При диагностике произошла ошибка. Попробуйте снова.",
@@ -14136,6 +14341,7 @@ export const ru = {
     copy_name: "{{name}} (копия)",
     rule_duplicated: "Правило скопировано",
     duplicate_failed: "Не удалось скопировать правило. Повторите попытку.",
+    rule_created: "Правило создано",
     rule_deleted: "Правило {{name}} удалено",
     delete_failed: "Не удалось удалить правило. Повторите попытку.",
     toggle_failed: "Не удалось обновить правило. Повторите попытку.",
@@ -14308,9 +14514,12 @@ export const ru = {
     tpl_auth_failures_desc:
       "Если письмо не проходит проверки SPF, DKIM или DMARC (частый признак подделки), не пускайте его во входящие и отмечайте прочитанным.",
     script_title: "Скрипт Sieve",
-    script_subtitle: "Фильтруйте новую почту с помощью скрипта Sieve, который вы напишете или импортируете.",
-    script_card_description: "Фильтрует новую почту с помощью вашего скрипта. Выберите, чтобы посмотреть или изменить его.",
-    script_load_failed: "Не удалось загрузить скрипт. Выберите, чтобы повторить попытку.",
+    script_subtitle:
+      "Фильтруйте новую почту с помощью скрипта Sieve, который вы напишете или импортируете.",
+    script_card_description:
+      "Фильтрует новую почту с помощью вашего скрипта. Выберите, чтобы посмотреть или изменить его.",
+    script_load_failed:
+      "Не удалось загрузить скрипт. Выберите, чтобы повторить попытку.",
     script_rule_name: "Скрипт Sieve {{number}}",
     script_turn_on: "Включить скрипт",
     script_import: "Импортировать файл",
@@ -14324,34 +14533,49 @@ export const ru = {
     script_effect_trash: "Перемещает отклонённые письма в корзину",
     script_effect_read: "Отмечает письма как прочитанные",
     script_effect_star: "Добавляет письмам звёздочку",
-    script_no_effect: "Этот скрипт оставляет всю почту во входящих, поэтому сохранять нечего.",
-    script_warning_late_flag: "Этот флаг указан после размещения письма в папке, поэтому не действует.",
+    script_no_effect:
+      "Этот скрипт оставляет всю почту во входящих, поэтому сохранять нечего.",
+    script_warning_late_flag:
+      "Этот флаг указан после размещения письма в папке, поэтому не действует.",
     script_warning_unreachable: "Эта часть никогда не выполняется.",
     script_warning_no_effect: "Эта часть ни на что не влияет.",
     script_notes_title: "О фильтрации с помощью скриптов",
-    script_note_aster: "Скрипты фильтруют новую почту, приходящую извне Aster. Письма с других адресов Aster не фильтруются.",
-    script_note_spam: "Почта, отмеченная как спам, остаётся в папке «Спам», даже если скрипт перемещает её в другую папку.",
+    script_note_aster:
+      "Скрипты фильтруют новую почту, приходящую извне Aster. Письма с других адресов Aster не фильтруются.",
+    script_note_spam:
+      "Почта, отмеченная как спам, остаётся в папке «Спам», даже если скрипт перемещает её в другую папку.",
     script_note_other_rules: "Остальные правила почты продолжают работать.",
-    script_over_limit: "Скрипту требуется правил почты: {{needed}}. В вашем тарифном плане осталось: {{available}}. Сократите скрипт или обновите тарифный план.",
-    script_out_of_date: "Активные фильтры не соответствуют этому скрипту. Чтобы обновить их, сохраните скрипт.",
-    script_unreadable: "Текст скрипта нельзя показать, но его фильтры продолжают работать. Чтобы заменить его, введите новый скрипт и сохраните. Чтобы убрать его, выберите «Удалить».",
+    script_over_limit:
+      "Скрипту требуется правил почты: {{needed}}. В вашем тарифном плане осталось: {{available}}. Сократите скрипт или обновите тарифный план.",
+    script_out_of_date:
+      "Активные фильтры не соответствуют этому скрипту. Чтобы обновить их, сохраните скрипт.",
+    script_unreadable:
+      "Текст скрипта нельзя показать, но его фильтры продолжают работать. Чтобы заменить его, введите новый скрипт и сохраните. Чтобы убрать его, выберите «Удалить».",
     script_saved: "Скрипт сохранён.",
     script_save_failed: "Не удалось сохранить скрипт. Повторите попытку.",
-    script_changed: "Этот скрипт изменён в другом месте. Чтобы заменить ту версию своей, сохраните ещё раз.",
-    script_changed_elsewhere: "Этот скрипт изменён в другом месте. Повторите попытку.",
-    script_too_many_saves: "Вы сохраняли слишком часто. Подождите минуту и повторите попытку.",
-    script_folder_failed: "Не удалось создать папку «{{name}}». Повторите попытку.",
+    script_changed:
+      "Этот скрипт изменён в другом месте. Чтобы заменить ту версию своей, сохраните ещё раз.",
+    script_changed_elsewhere:
+      "Этот скрипт изменён в другом месте. Повторите попытку.",
+    script_too_many_saves:
+      "Вы сохраняли слишком часто. Подождите минуту и повторите попытку.",
+    script_folder_failed:
+      "Не удалось создать папку «{{name}}». Повторите попытку.",
     script_deleted: "Скрипт удалён.",
     script_delete_failed: "Не удалось удалить скрипт. Повторите попытку.",
     script_delete_title: "Удалить скрипт?",
-    script_delete_message: "Этот скрипт больше не будет фильтровать новую почту. Это действие нельзя отменить.",
-    script_import_failed: "Не удалось прочитать файл. Выберите текстовый файл со скриптом Sieve.",
+    script_delete_message:
+      "Этот скрипт больше не будет фильтровать новую почту. Это действие нельзя отменить.",
+    script_import_failed:
+      "Не удалось прочитать файл. Выберите текстовый файл со скриптом Sieve.",
     script_replace_title: "Заменить скрипт?",
     script_replace_message: "Импортированный файл заменит текст в редакторе.",
     script_replace_confirm: "Заменить",
     script_skipped_title: "Некоторые правила нельзя экспортировать",
-    script_skipped_message: "Этих правил не будет в файле. Все остальные включены.",
-    script_skipped_all: "Ни одно из ваших правил нельзя экспортировать в формате Sieve.",
+    script_skipped_message:
+      "Этих правил не будет в файле. Все остальные включены.",
+    script_skipped_all:
+      "Ни одно из ваших правил нельзя экспортировать в формате Sieve.",
     script_skipped_off: "{{name}} (выключено)",
     script_skipped_unsupported: "{{name}} (нет аналога в Sieve)",
     script_folder_suggestion: "Возможно, вы имели в виду «{{name}}»?",
@@ -14368,24 +14592,33 @@ export const ru = {
     script_problem_number: "Недопустимое число.",
     script_problem_require_first: "Переместите «require» в начало скрипта.",
     script_problem_extension: "Расширение «{{name}}» не поддерживается.",
-    script_problem_not_required: "Чтобы использовать это, добавьте «{{name}}» в «require» в начале скрипта.",
+    script_problem_not_required:
+      "Чтобы использовать это, добавьте «{{name}}» в «require» в начале скрипта.",
     script_problem_command: "Команда «{{name}}» не поддерживается.",
     script_problem_test: "Проверка «{{name}}» не поддерживается.",
     script_problem_option: "Параметр «{{name}}» не поддерживается.",
     script_problem_arguments: "«{{name}}»: неправильная запись.",
     script_problem_comparison: "Сравнение «{{name}}» не поддерживается.",
     script_problem_header_name: "Недопустимое имя заголовка: «{{name}}».",
-    script_problem_address_header: "Заголовок «{{name}}» нельзя использовать с «address».",
+    script_problem_address_header:
+      "Заголовок «{{name}}» нельзя использовать с «address».",
     script_problem_flag: "Флаг «{{name}}» не поддерживается.",
     script_problem_wildcards: "В шаблоне слишком много подстановочных знаков.",
     script_problem_folder_missing: "Папка «{{name}}» не существует.",
-    script_problem_folder_ambiguous: "Имени «{{name}}» соответствует несколько папок. Переименуйте одну из них.",
-    script_problem_folder_label: "«{{name}}» является меткой. Скрипты могут перемещать почту только в папки.",
-    script_problem_folder_closed: "Скрипты не могут перемещать почту в «{{name}}».",
-    script_problem_two_folders: "Одно и то же письмо может попасть в два места. Добавьте «stop;» после первого.",
-    script_problem_discards_all: "Этот скрипт отклоняет всю почту. Добавьте условие перед «discard».",
-    script_problem_complex: "Скрипт слишком сложный. Сократите его или используйте меньше условий.",
-    script_problem_rule_count: "В скрипте слишком много действий. Сократите его.",
+    script_problem_folder_ambiguous:
+      "Имени «{{name}}» соответствует несколько папок. Переименуйте одну из них.",
+    script_problem_folder_label:
+      "«{{name}}» является меткой. Скрипты могут перемещать почту только в папки.",
+    script_problem_folder_closed:
+      "Скрипты не могут перемещать почту в «{{name}}».",
+    script_problem_two_folders:
+      "Одно и то же письмо может попасть в два места. Добавьте «stop;» после первого.",
+    script_problem_discards_all:
+      "Этот скрипт отклоняет всю почту. Добавьте условие перед «discard».",
+    script_problem_complex:
+      "Скрипт слишком сложный. Сократите его или используйте меньше условий.",
+    script_problem_rule_count:
+      "В скрипте слишком много действий. Сократите его.",
   },
   badges: {
     title: "Значки",
@@ -14740,6 +14973,7 @@ export const ru = {
     invite_card_add: "Добавить в календарь",
     invite_card_cancel: "Отменённое событие",
     invite_card_canceled_chip: "Отменено",
+    invite_card_mark_canceled: "Отметить как отменённое",
     invite_card_guests: "Гости",
     invite_card_in_calendar: "В вашем календаре",
     invite_card_loading: "Чтение приглашения...",
@@ -14987,11 +15221,11 @@ export const ru = {
       "Это устройство уже привязано к вашему аккаунту со старыми ключами. Чтобы привязать его снова, сначала отзовите старую привязку.",
     link_device_replace_button: "Отозвать старую привязку и продолжить",
     link_device_replace_failed:
-      "Не удалось отозвать старую привязку. Отзовите её в разделе Настройки > Безопасность > Доверенные устройства и повторите попытку.",
+      "Не удалось отозвать старую привязку. Отзовите её в разделе Настройки > Конфиденциальность и безопасность > Доверенные устройства и повторите попытку.",
     link_device_replace_held:
       "Aster Guard удерживает удаление старой привязки, чтобы защитить ваш аккаунт. Когда удержание закончится, привяжите это устройство снова.",
     link_device_not_allowed:
-      "Это устройство уже привязано к вашему аккаунту со старыми ключами. Отзовите его в разделе Настройки > Безопасность > Доверенные устройства, а затем привяжите снова.",
+      "Это устройство уже привязано к вашему аккаунту со старыми ключами. Отзовите его в разделе Настройки > Конфиденциальность и безопасность > Доверенные устройства, а затем привяжите снова.",
     mail_app_activates_at:
       "Ваш аккаунт подтвердил это устройство. Оно включится {{date}} и тогда выполнит вход. Не закрывайте Aster.",
     mail_app_activation_title: "Ожидание включения устройства",
@@ -15307,9 +15541,11 @@ export const ru = {
     error_backup_device_required:
       "Чтобы включить Aster Guard, сначала войдите в Aster на втором устройстве, например на телефоне или другом компьютере.",
     step_phone_title: "Включите на телефоне",
-    step_phone_body: "Откройте Aster Mail и перейдите в «Настройки» > Aster Guard.",
+    step_phone_body:
+      "Откройте Aster Mail и перейдите в «Настройки» > Aster Guard.",
     step_device_title: "Добавьте второе устройство",
-    step_device_body: "Войдите на другом телефоне или компьютере, чтобы иметь запасное устройство.",
+    step_device_body:
+      "Войдите на другом телефоне или компьютере, чтобы иметь запасное устройство.",
     error_device_pending:
       "Это устройство сможет подтверждать запросы с {{time}}.",
     error_device_pending_soon:
@@ -15394,6 +15630,8 @@ export const ru = {
       "цветовая тема, фиолетовый, зеленый, розовый, оранжевый, бирюзовый, индиго, янтарный, голубой, сланцевый, aster синий, синий, лаймовый, фуксия, пурпурный, изумрудный, черный, темный, oled, акцентный цвет",
     custom_theme_title:
       "свой цвет, палитра, базовый цвет, своя палитра, starplan, премиум тема",
+    fonts_title: "шрифты, гарнитура, типографика",
+    fill_all_icons: "значки с заливкой, стиль значков, иконки",
     font_choice_title:
       "смена шрифта, гарнитура, семейство шрифтов, шрифт, starplan",
     writing_font_title: "шрифт редактора, набор",
@@ -15448,7 +15686,8 @@ export const ru = {
     feature_recovery_codes_encryption:
       "создать коды заново, резервные коды, коды восстановления",
     storage_format_title: "формат хранения, ipfs, децентрализованный",
-    attach_public_key_title: "прикрепить открытый ключ, поделиться ключом, файл ключа pgp, asc",
+    attach_public_key_title:
+      "прикрепить открытый ключ, поделиться ключом, файл ключа pgp, asc",
     obscure_subject_title:
       "скрыть тему, защищенные заголовки, зашифрованная тема, шифрование темы",
     trusted_devices:
@@ -15493,8 +15732,6 @@ export const ru = {
       "настройка apple mail, mac mail, подключить apple mail",
     common_push_notifications:
       "push-уведомления, включить уведомления, отключить уведомления",
-    desktop_notifications:
-      "уведомления на рабочем столе, уведомления браузера, системные оповещения",
     ext_v2_notify_sources_title:
       "источники уведомлений, внешние аккаунты, подключенные аккаунты, уведомления аккаунта",
     notification_sound:
@@ -15612,6 +15849,8 @@ export const ru = {
       "нижняя панель, полоса хранилища, скрыть нижнюю панель, футер",
     show_side_panel:
       "панель контактов, боковая панель, отключить боковую панель",
+    reset_sidebar_layout:
+      "сбросить боковую панель, боковая панель по умолчанию, восстановить боковую панель",
     sidebar_layout:
       "порядок боковой панели, скрыть папки, скрыть метки, скрыть псевдонимы, скрыть элементы панели, сортировка панели, левая панель",
     default_reply: "ответить всем, ответить отправителю, ответ по умолчанию",
@@ -15717,8 +15956,6 @@ export const ru = {
       "резервная почта, почта для восстановления, почта для сброса, забыл пароль",
     recovery_email_reminder:
       "напоминание о резервной почте, напоминание о восстановлении, скрыть напоминание, больше не показывать",
-    auth_display_name_optional:
-      "имя, полное имя, ваше имя, имя отправителя, профиль",
     auth_profile_color: "цвет аватара, цвет профиля, цвет инициалов",
     alias_delivery_folder:
       "доставлять в, папка, место назначения, маршрут почты псевдонима",
@@ -15767,6 +16004,10 @@ export const ru = {
       "начало недели, понедельник, воскресенье, суббота, первый день, календарь",
     auto_forward_title:
       "пересылка, переслать письмо, перенаправление почты, автоматическая пересылка",
+    message_list: "список писем, входящие, список",
+    keep_reading_pane_open:
+      "область чтения всегда открыта, предпросмотр всегда виден",
+    reactions: "реакции, эмодзи, реагировать",
     reading_and_conversations: "чтение, переписка, цепочки, вид входящих",
     calendar_invitations:
       "календарь, приглашение, встреча, событие, добавлять автоматически",
@@ -15813,16 +16054,16 @@ export const ru = {
       "автозапуск, запуск при старте, запуск при загрузке, открывать при входе",
     start_minimized: "свернуто, в фоне, скрыто при запуске, трей",
     close_to_tray: "трей, системный трей, в фоне, продолжать работу, закрыть",
-    hide_dock_on_close: "dock, строка меню, переключатель приложений, скрыть приложение",
-    download_location: "загрузка, загрузки, скачивание, папка, место сохранения, сохранить в, путь загрузки, вложения",
-    sidebar_mail_items: "боковая панель, почтовые ящики, папки, показать папки, скрыть папки",
-    sidebar_show_all_folders: "папки, показать все папки, другие папки, развернуть папки, боковая панель",
-    sidebar_spam_unread_count: "спам, нежелательные, непрочитанные, счётчик, боковая панель",
+    hide_dock_on_close:
+      "dock, строка меню, переключатель приложений, скрыть приложение",
+    download_location:
+      "загрузка, загрузки, скачивание, папка, место сохранения, сохранить в, путь загрузки, вложения",
+    sidebar_show_all_folders:
+      "папки, показать все папки, другие папки, развернуть папки, боковая панель",
+    sidebar_spam_unread_count:
+      "спам, нежелательные, непрочитанные, счётчик, боковая панель",
     sidebar_label_unread_count:
       "метки, ярлыки, теги, непрочитанные, счётчик, боковая панель",
-    quick_preview_text: "предпросмотр, фрагмент, превью письма, строки превью",
-    signature: "подпись, завершение письма, нижний колонтитул",
-    haptic_feedback_title: "тактильный отклик, вибрация, вибрировать, отклик",
     haptic_feedback_label: "тактильный отклик, вибрация, вибрировать",
     customize_toolbar:
       "панель инструментов, действия, кнопки, быстрые действия, настроить панель",
@@ -15847,7 +16088,6 @@ export const ru = {
     family_leave:
       "покинуть семью, выйти из семьи, удалить меня, выйти из семейного тарифа",
     fam_org_add_member: "добавить участника, пригласить, член семьи, место",
-    family_members: "участники, члены семьи, люди, места",
     fam_org_filters_new: "семейный фильтр, фильтр организации, новый фильтр",
     fam_org_sec_require_2fa:
       "требовать 2FA, обязательная двухфакторная аутентификация, безопасность семьи",
@@ -15881,7 +16121,6 @@ export const ru = {
       "цвет шрифта, цвет текста, написание, цвет по умолчанию",
     compose_spellcheck:
       "орфография, проверка орфографии, красное подчеркивание, опечатки, spelling",
-    reply_defaults_title: "ответ, ответы, цитирование",
     reply_include_quoted: "цитата, цитируемый текст, исходное письмо, ответ",
     reply_prefix_subject: "re, префикс темы, тема ответа, добавить Re:",
     default_sender_title:
@@ -15907,8 +16146,6 @@ export const ru = {
       "WKD, web key directory, опубликовать ключ, открытый ключ",
     alias_pgp_title:
       "псевдоним, PGP, подпись, подписание, открытый ключ, передача ключа",
-    publish_to_keyservers_title:
-      "сервер ключей, keys.openpgp.org, опубликовать ключ",
     keyserver_addresses_title:
       "сервер ключей, публикуемые адреса, адреса открытого ключа",
     key_fingerprint: "отпечаток, код проверки, id ключа",
@@ -15920,11 +16157,8 @@ export const ru = {
     external_key_your_key: "импортированный ключ, ключ PGP, свой ключ",
     external_key_publish_label:
       "опубликовать ключ, внешние отправители, WKD, открытый ключ",
-    external_key_stop_publishing:
-      "снять ключ с публикации, прекратить публикацию, скрыть ключ",
     encryption_keys: "ключи, ключи шифрования, ключи PGP, пара ключей",
     your_encryption_key: "ключ PGP, OpenPGP, открытый ключ, отпечаток",
-    current_key_status: "статус ключа, возраст ключа, текущий ключ",
     export_step_scope_title:
       "объем экспорта, что экспортировать, выбрать данные",
     export_scope_settings_title:
@@ -15944,7 +16178,8 @@ export const ru = {
       "шаблоны правил, готовые правила, примеры, шаблоны",
     ghost_aliases_title:
       "режим призрака, одноразовый адрес, временная почта, одноразовый",
-    mail_rules_script: "sieve, скрипт фильтров, импорт фильтров, экспорт фильтров",
+    mail_rules_script:
+      "sieve, скрипт фильтров, импорт фильтров, экспорт фильтров",
     import_emails_title: "импорт, перенос, переместить почту, перенос писем",
     connected_accounts_title:
       "подключенные аккаунты, связанные аккаунты, внешний почтовый ящик",
@@ -15966,8 +16201,6 @@ export const ru = {
     special_offers: "предложения, акции, скидки, промо, маркетинг",
     quiet_hours: "не беспокоить, тихие часы, тишина, расписание, без звука",
     enable_quiet_hours: "не беспокоить, тихие часы, тишина, без звука",
-    channels: "каналы, каналы уведомлений, push, рабочий стол",
-    sound_new_notifications: "звук, сигнал, аудио, звук уведомления",
     referral_your_discount: "скидка, реферальная скидка, экономия",
     affiliate_program: "партнерская программа, партнер, комиссия, заработок",
     referral_claim_title:
@@ -15980,7 +16213,6 @@ export const ru = {
       "история рефералов, приглашенные друзья, прошлые приглашения",
     account_recovery_title:
       "восстановление, восстановить аккаунт, забыл пароль, способы восстановления",
-    recovery_codes_show: "показать коды, коды восстановления, резервные коды",
     common_recover_data_title:
       "восстановить данные, заблокированные данные, разблокировать старую почту",
     app_lock_pin:
@@ -15990,21 +16222,15 @@ export const ru = {
     security_keys:
       "YubiKey, FIDO, webauthn, ключ доступа, аппаратный ключ, ключ безопасности",
     password: "пароль, сменить пароль, сбросить пароль, парольная фраза",
-    change_password: "пароль, сменить пароль, сбросить пароль, парольная фраза",
     browsers_and_devices: "сеансы, устройства, браузеры, вход выполнен, выйти",
     trusted_2fa_title:
       "доверенные устройства, запомнить устройство, пропустить 2FA",
     authenticator_app: "2FA, двухфакторная, otp, totp, аутентификатор, mfa",
-    two_factor_auth:
-      "2FA, двухфакторная аутентификация, двухэтапная проверка, otp, totp, аутентификатор, mfa",
     login_alerts_sessions_title:
       "оповещения о входе, сеансы, уведомления о входе",
-    login_alerts: "оповещения о входе, новый вход, уведомление о входе",
-    session_security: "безопасность сеанса, тайм-аут сеанса, сеансы",
     recent_sign_ins: "история входов, недавние входы, журнал входов",
     forward_secrecy:
       "прямая секретность, forward secrecy, храповик, ротация ключей, pfs",
-    encryption: "шифрование, PGP, OpenPGP, ключи, e2ee",
     tracking_protection_title:
       "трекер, отслеживание, шпионский пиксель, конфиденциальность, защита от слежки",
     images_section_title:
@@ -16046,10 +16272,6 @@ export const ru = {
       "политика конфиденциальности, политика данных, юридическая информация",
     auth_terms_of_service:
       "условия, условия использования, пользовательское соглашение, юридическая информация",
-    mail_view_keyboard_shortcuts:
-      "сочетания клавиш, горячие клавиши, привязки клавиш",
-    trusted_devices_revoke_all:
-      "отозвать все, удалить устройства, убрать доверие со всех",
     screener_title:
       "фильтр отправителей, новые отправители, неизвестные отправители, первое письмо",
     screener_hold: "задерживать письма, карантин, одобрять отправителей",
@@ -16065,7 +16287,7 @@ export const ru = {
       "впустить, заблокированные отправители, изменить решение",
   },
   plan_pricing: {
-    title: "Один тариф для всего Aster.",
+    title: "Один тариф для всего Aster",
     subtitle:
       "Каждый тариф включает почту и календарь со сквозным шифрованием, а на каждый платный тариф действует 30-дневная гарантия возврата денег.",
     tabs_label: "Тип тарифа",

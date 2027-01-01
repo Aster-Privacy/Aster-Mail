@@ -38,6 +38,15 @@ describe("recovery_error_message", () => {
     ).toBe("auth.recovery_backup_older");
   });
 
+  it.each(["NETWORK_ERROR", "TIMEOUT_ERROR"])(
+    "asks to check the connection on %s",
+    (code) => {
+      expect(
+        recovery_error_message({ error: "offline", code } as never, t as never),
+      ).toBe("errors.network");
+    },
+  );
+
   it("keeps the general message for an unknown refusal", () => {
     expect(
       recovery_error_message(

@@ -130,6 +130,7 @@ export function EmailDetailHeader({
       <div className="hidden sm:flex items-center gap-1">
         <Tooltip tip={t("mail.archive_action")}>
           <Button
+            aria-label={t("mail.archive_action")}
             className="h-8 w-8"
             disabled={is_archive_loading}
             size="icon"
@@ -147,6 +148,7 @@ export function EmailDetailHeader({
         {handle_report_spam && (
           <Tooltip tip={t("mail.report_spam")}>
             <Button
+              aria-label={t("mail.report_spam")}
               className="h-8 w-8"
               size="icon"
               variant="ghost"
@@ -163,6 +165,11 @@ export function EmailDetailHeader({
           }
         >
           <Button
+            aria-label={
+              is_trashed
+                ? t("mail.delete_permanently")
+                : t("mail.move_to_trash")
+            }
             className="trash_btn h-8 w-8"
             disabled={is_trash_loading}
             size="icon"
@@ -183,6 +190,7 @@ export function EmailDetailHeader({
           {handle_view_source && (
             <Tooltip tip={t("mail.view_source")}>
               <Button
+                aria-label={t("mail.view_source")}
                 className="h-8 w-8"
                 size="icon"
                 variant="ghost"
@@ -195,6 +203,7 @@ export function EmailDetailHeader({
 
           <Tooltip tip={t("mail.print")}>
             <Button
+              aria-label={t("mail.print")}
               className="h-8 w-8"
               size="icon"
               variant="ghost"
@@ -285,6 +294,7 @@ export function EmailDetailHeader({
       )}
       <Tooltip tip={t("common.previous")}>
         <Button
+          aria-label={t("common.previous")}
           className="h-7 w-7"
           disabled={!can_go_newer}
           size="icon"
@@ -296,6 +306,7 @@ export function EmailDetailHeader({
       </Tooltip>
       <Tooltip tip={t("common.next")}>
         <Button
+          aria-label={t("common.next")}
           className="h-7 w-7"
           disabled={!can_go_older}
           size="icon"

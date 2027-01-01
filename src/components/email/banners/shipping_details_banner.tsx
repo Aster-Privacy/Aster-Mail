@@ -173,7 +173,7 @@ export function ShippingDetailsBanner({
           </span>
           {date_line && (
             <>
-              <span className="mx-1">·</span>
+              {", "}
               <span>{date_line}</span>
             </>
           )}

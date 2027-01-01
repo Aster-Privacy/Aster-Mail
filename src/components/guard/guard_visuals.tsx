@@ -262,6 +262,7 @@ export function GuardResultView({
   children,
   test_id,
   live = false,
+  in_dialog = false,
   className,
 }: {
   title: string;
@@ -271,17 +272,35 @@ export function GuardResultView({
   children?: ReactNode;
   test_id?: string;
   live?: boolean;
+  in_dialog?: boolean;
   className?: string;
 }) {
   return (
     <div
       aria-live={live ? "polite" : undefined}
-      className={cn("flex flex-col items-center text-center", className)}
+      className={cn(
+        "flex flex-col",
+        in_dialog ? "items-stretch text-start" : "items-center text-center",
+        className,
+      )}
       data-testid={test_id}
     >
-      <GuardLogo className="mb-5" />
-      <div className="flex items-center justify-center gap-1.5">
-        <h2 className="text-lg font-semibold text-txt-primary">{title}</h2>
+      {!in_dialog && <GuardLogo className="mb-5" />}
+      <div
+        className={cn(
+          "flex items-center gap-1.5",
+          in_dialog ? "pe-9" : "justify-center",
+        )}
+      >
+        <h2
+          className={
+            in_dialog
+              ? "aster_modal_title"
+              : "text-lg font-semibold text-txt-primary"
+          }
+        >
+          {title}
+        </h2>
         {title_info}
       </div>
       {body && (
@@ -290,7 +309,14 @@ export function GuardResultView({
         </p>
       )}
       {children}
-      <div className="mt-6 flex w-full flex-col gap-2">{actions}</div>
+      <div
+        className={cn(
+          "mt-6 flex w-full gap-2",
+          in_dialog ? "flex-wrap justify-end" : "flex-col",
+        )}
+      >
+        {actions}
+      </div>
     </div>
   );
 }

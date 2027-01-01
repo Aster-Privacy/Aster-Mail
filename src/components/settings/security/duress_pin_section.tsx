@@ -638,7 +638,9 @@ function SetupDuressPinModal({
               </div>
             )}
             {creds_error && (
-              <p className="text-sm text-red-500 -mt-1">{creds_error}</p>
+              <p className="text-sm text-red-600 dark:text-red-400 -mt-1">
+                {creds_error}
+              </p>
             )}
           </div>
         )}
@@ -661,7 +663,9 @@ function SetupDuressPinModal({
             {(error_msg || saving) && (
               <div className="flex items-center justify-center -mb-1">
                 {error_msg && (
-                  <p className="text-xs text-red-500">{error_msg}</p>
+                  <p className="text-xs text-red-600 dark:text-red-400">
+                    {error_msg}
+                  </p>
                 )}
                 {saving && (
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -682,7 +686,11 @@ function SetupDuressPinModal({
                 {t("settings.duress_pin_how_it_works_body")}
               </p>
             </Island>
-            {error_msg && <p className="text-sm text-red-500">{error_msg}</p>}
+            {error_msg && (
+              <p className="text-sm text-red-600 dark:text-red-400">
+                {error_msg}
+              </p>
+            )}
           </div>
         )}
         {(step === "set_text" || step === "confirm_text") && (
@@ -730,7 +738,9 @@ function SetupDuressPinModal({
               </button>
             </motion.div>
             {error_msg && (
-              <p className="text-sm text-red-500 -mt-1">{error_msg}</p>
+              <p className="text-sm text-red-600 dark:text-red-400 -mt-1">
+                {error_msg}
+              </p>
             )}
             {saving && (
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -929,7 +939,9 @@ function RemoveDuressPinModal({
             {(error_msg || verifying) && (
               <div className="flex items-center justify-center -mb-1">
                 {error_msg && (
-                  <p className="text-xs text-red-500">{error_msg}</p>
+                  <p className="text-xs text-red-600 dark:text-red-400">
+                    {error_msg}
+                  </p>
                 )}
                 {verifying && !error_msg && (
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -989,7 +1001,9 @@ function RemoveDuressPinModal({
               </div>
             </motion.div>
             {error_msg && (
-              <p className="text-sm text-red-500 -mt-1">{error_msg}</p>
+              <p className="text-sm text-red-600 dark:text-red-400 -mt-1">
+                {error_msg}
+              </p>
             )}
             <Button
               disabled={verifying || input.length < 1}

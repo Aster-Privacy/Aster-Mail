@@ -27,24 +27,50 @@ describe("clear_copied_secret", () => {
     vi.unstubAllGlobals();
   });
 
-  async function run(current: string) {
+  async function run(
+    current: string,
+    permissions: unknown = { query: async () => ({ state: "granted" }) },
+  ) {
+    const read = vi.fn(async () => current);
     const write = vi.fn(async () => undefined);
 
     vi.useFakeTimers();
     vi.stubGlobal("navigator", {
-      clipboard: { readText: async () => current, writeText: write },
+      clipboard: { readText: read, writeText: write },
+      permissions,
     });
     clear_copied_secret("secret");
     await vi.advanceTimersByTimeAsync(60_000);
 
-    return write;
+    return { read, write };
   }
 
   it("clears a copied secret after a minute", async () => {
-    expect(await run("secret")).toHaveBeenCalledWith("");
+    expect((await run("secret")).write).toHaveBeenCalledWith("");
   });
 
   it("leaves a clipboard that holds something else", async () => {
-    expect(await run("other")).not.toHaveBeenCalled();
+    expect((await run("other")).write).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the browser would ask", { query: async () => ({ state: "prompt" }) }],
+    ["the browser can't say", {}],
+    ["permissions are missing", null],
+    [
+      "the question isn't supported",
+      { query: () => Promise.reject(new TypeError("clipboard-read")) },
+    ],
+  ])("never reads the clipboard when %s", async (_label, permissions) => {
+    const { read, write } = await run("secret", permissions);
+
+    expect(read).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it("still clears in the desktop app without asking", async () => {
+    vi.stubGlobal("__TAURI_INTERNALS__", {});
+
+    expect((await run("secret", null)).write).toHaveBeenCalledWith("");
   });
 });

@@ -31,7 +31,10 @@ import { use_auth } from "@/contexts/auth_context";
 import { format_bytes } from "@/lib/utils";
 import { is_onion_host } from "@/lib/onion_host";
 import { ignore_error } from "@/lib/ignore_error";
-import { show_storage_full_upgrade } from "@/stores/upgrade_store";
+import {
+  show_storage_full_upgrade,
+  show_upgrade_plans,
+} from "@/stores/upgrade_store";
 import { scroll_to_storage_addons } from "@/components/layout/storage_meter";
 import { get_storage_addons, format_price } from "@/services/api/billing";
 import {
@@ -140,7 +143,11 @@ export function StorageBanner({
 
   const handle_get_storage = () => {
     if (!can_buy || !offer) {
-      show_storage_full_upgrade({});
+      if (tier === "full") {
+        show_storage_full_upgrade({});
+      } else {
+        show_upgrade_plans();
+      }
 
       return;
     }

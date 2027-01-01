@@ -112,6 +112,7 @@ function DetailRow({
   on_action,
   on_copy,
   action_icon,
+  action_label,
 }: {
   label: string;
   sublabel?: string;
@@ -119,6 +120,7 @@ function DetailRow({
   on_action?: () => void;
   on_copy?: () => void;
   action_icon?: React.ReactNode;
+  action_label?: string;
 }) {
   const { t } = use_i18n();
 
@@ -147,8 +149,9 @@ function DetailRow({
           <ClipboardIcon className="h-4 w-4" />
         </button>
       )}
-      {on_action && action_icon && (
+      {on_action && action_icon && action_label && (
         <button
+          aria-label={action_label}
           className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--accent-color,#3b82f6)] active:bg-[var(--bg-tertiary)]"
           type="button"
           onClick={on_action}
@@ -235,6 +238,7 @@ export function ContactDetailView({
     >
       <div className="flex items-center gap-2 border-b border-[var(--border-primary)] px-2 py-2 safe-area-pt">
         <motion.button
+          aria-label={t("common.back")}
           className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-secondary)]"
           type="button"
           onClick={on_back}
@@ -270,17 +274,23 @@ export function ContactDetailView({
           </DropdownMenuContent>
         </DropdownMenu>
         <motion.button
+          aria-label={
+            contact.is_favorite
+              ? t("common.remove_from_favorites")
+              : t("common.add_to_favorites")
+          }
           className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-secondary)]"
           type="button"
           onClick={() => on_toggle_favorite(contact)}
         >
           {contact.is_favorite ? (
-            <StarSolid className="h-4 w-4 text-amber-400" />
+            <StarSolid className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           ) : (
             <StarOutline className="h-4 w-4" />
           )}
         </motion.button>
         <motion.button
+          aria-label={t("common.edit")}
           className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-secondary)]"
           type="button"
           onClick={() => on_edit(contact)}
@@ -300,9 +310,14 @@ export function ContactDetailView({
             />
           </div>
           <div className="text-center">
-            <p className="text-[20px] font-bold text-[var(--text-primary)]">
+            <button
+              className="max-w-full break-words text-[20px] font-bold text-[var(--text-primary)] select-text"
+              title={t("common.copy_value")}
+              type="button"
+              onClick={() => on_copy(display_name)}
+            >
               {display_name}
-            </p>
+            </button>
             {contact.pronouns && (
               <p className="mt-0.5 break-words text-[14px] text-[var(--text-muted)]">
                 {contact.pronouns}
@@ -311,7 +326,7 @@ export function ContactDetailView({
             {contact.company && (
               <p className="mt-0.5 text-[14px] text-[var(--text-muted)]">
                 {contact.job_title
-                  ? `${contact.job_title} · ${contact.company}`
+                  ? `${contact.job_title}, ${contact.company}`
                   : contact.company}
               </p>
             )}
@@ -325,7 +340,7 @@ export function ContactDetailView({
               type="button"
               onClick={() => on_compose(primary_email)}
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--bg-tertiary)] text-[var(--text-primary)]">
                 <EnvelopeIcon className="h-5 w-5" />
               </div>
               <span className="text-[11px] font-medium text-[var(--text-muted)]">
@@ -341,13 +356,7 @@ export function ContactDetailView({
                 window.open(`tel:${primary_phone}`, "_self");
               }}
             >
-              <div
-                className="flex h-11 w-11 items-center justify-center rounded-full text-white"
-                style={{
-                  background:
-                    "linear-gradient(180deg, #34d399 0%, #10b981 100%)",
-                }}
-              >
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--bg-tertiary)] text-[var(--text-primary)]">
                 <PhoneIcon className="h-5 w-5" />
               </div>
               <span className="text-[11px] font-medium text-[var(--text-muted)]">
@@ -365,7 +374,7 @@ export function ContactDetailView({
                 })
               }
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--bg-tertiary)] text-[var(--text-primary)]">
                 <MagnifyingGlassIcon className="h-5 w-5" />
               </div>
               <span className="text-[11px] font-medium text-[var(--text-muted)]">
@@ -378,7 +387,7 @@ export function ContactDetailView({
             type="button"
             onClick={() => on_copy(primary_email || display_name)}
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--bg-tertiary)] text-[var(--text-primary)]">
               <ClipboardIcon className="h-5 w-5" />
             </div>
             <span className="text-[11px] font-medium text-[var(--text-muted)]">
@@ -397,8 +406,11 @@ export function ContactDetailView({
               {email_entries.map((entry, i) => (
                 <DetailRow
                   key={`${entry.value}-${i}`}
+                  action_icon={<EnvelopeIcon className="h-4 w-4" />}
+                  action_label={t("common.send_email")}
                   is_last={i === email_entries.length - 1}
                   label={entry.value}
+                  on_action={() => on_compose(entry.value)}
                   on_copy={() => on_copy(entry.value)}
                   sublabel={entry_type_text(t, entry, EMAIL_TYPE_OPTIONS)}
                 />
@@ -416,6 +428,7 @@ export function ContactDetailView({
                 <DetailRow
                   key={`${entry.value}-${i}`}
                   action_icon={<PhoneIcon className="h-4 w-4" />}
+                  action_label={t("common.call")}
                   is_last={i === phone_entries.length - 1}
                   label={entry.value}
                   on_action={() => window.open(`tel:${entry.value}`, "_self")}

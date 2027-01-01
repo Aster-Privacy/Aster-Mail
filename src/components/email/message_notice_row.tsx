@@ -179,22 +179,15 @@ export function MessageNoticeRow({
       data-testid="message-notice-row"
     >
       {external_parts.length > 0 && (
-        <div className="flex min-w-0 flex-wrap items-center gap-x-1.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4">
           {external_parts.map((part, index) => (
-            <Fragment key={index}>
-              {index > 0 && (
-                <span aria-hidden="true" className="text-txt-muted">
-                  ·
-                </span>
-              )}
-              {part}
-            </Fragment>
+            <Fragment key={index}>{part}</Fragment>
           ))}
         </div>
       )}
       {unsubscribe_state && (
         <div
-          className={`flex min-w-0 flex-wrap items-center gap-x-1.5 ${external_parts.length > 0 ? "sm:ms-auto" : ""}`}
+          className={`flex min-w-0 flex-wrap items-center gap-x-4 ${external_parts.length > 0 ? "sm:ms-auto" : ""}`}
         >
           <button
             aria-busy={unsubscribe_state === "loading" || undefined}
@@ -215,9 +208,6 @@ export function MessageNoticeRow({
               ? t("mail.open_unsubscribe_page")
               : t("mail.unsubscribe")}
           </button>
-          <span aria-hidden="true" className="text-txt-muted">
-            ·
-          </span>
           <button
             className={LINK_CLASS}
             data-testid="message-keep-subscription"

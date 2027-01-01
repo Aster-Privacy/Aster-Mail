@@ -48,7 +48,7 @@ export function AndOrPill({ mode, on_change, read_only }: AndOrPillProps) {
   const pill = (
     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--aster-field-bg)] text-txt-secondary text-[12px] font-medium select-none">
       {label}
-      {!read_only && <ChevronDownIcon className="h-3 w-3 text-txt-muted" />}
+      {!read_only && <ChevronDownIcon className="h-4 w-4 text-txt-secondary" />}
     </span>
   );
 
@@ -78,7 +78,6 @@ export function AndOrPill({ mode, on_change, read_only }: AndOrPillProps) {
         sideOffset={6}
       >
         <DropdownMenuItem
-          className="text-[12.5px]"
           onSelect={() => {
             on_change("all");
             set_open(false);
@@ -87,7 +86,6 @@ export function AndOrPill({ mode, on_change, read_only }: AndOrPillProps) {
           {t("mail_rules.and_label")}
         </DropdownMenuItem>
         <DropdownMenuItem
-          className="text-[12.5px]"
           onSelect={() => {
             on_change("any");
             set_open(false);

@@ -26,6 +26,7 @@ import {
   AlertDialog,
   AlertDialogContent,
   AlertDialogDescription,
+  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert_dialog";
@@ -78,27 +79,23 @@ export function ImageSizePromptLayer() {
       }}
     >
       <AlertDialogContent
-        className="max-w-[380px] gap-0 overflow-hidden p-0"
+        className="gap-0 p-0"
         data-testid="image_size_prompt"
         on_overlay_click={() => finish("cancel")}
       >
         <div className="px-6 pb-4 pt-6">
-          <AlertDialogHeader className="space-y-2">
-            <AlertDialogTitle className="text-[16px] font-semibold">
+          <AlertDialogHeader>
+            <AlertDialogTitle>
               {t("mail.image_size_prompt_title")}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-[14px] leading-normal">
+            <AlertDialogDescription>
               {t("mail.image_size_prompt_description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
         </div>
-        <div className="flex flex-col gap-2 px-6 pb-6">
-          <Button
-            data-testid="image_size_reduce"
-            variant="depth"
-            onClick={() => finish("reduce")}
-          >
-            {t("mail.image_size_reduce")}
+        <AlertDialogFooter className="px-6 pb-6 pt-2">
+          <Button variant="outline" onClick={() => finish("cancel")}>
+            {t("common.cancel")}
           </Button>
           <Button
             data-testid="image_size_original"
@@ -107,10 +104,14 @@ export function ImageSizePromptLayer() {
           >
             {t("mail.image_size_original")}
           </Button>
-          <Button variant="ghost" onClick={() => finish("cancel")}>
-            {t("common.cancel")}
+          <Button
+            data-testid="image_size_reduce"
+            variant="depth"
+            onClick={() => finish("reduce")}
+          >
+            {t("mail.image_size_reduce")}
           </Button>
-        </div>
+        </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   );

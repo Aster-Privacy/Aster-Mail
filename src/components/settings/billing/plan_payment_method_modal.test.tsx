@@ -92,6 +92,45 @@ function method_button(container: HTMLElement, key: string): HTMLButtonElement {
   return match as HTMLButtonElement;
 }
 
+describe("PlanPaymentMethodModal applied discount", () => {
+  it.each([
+    [25, "$22.49", "-$7.50"],
+    [100, "$0.00", "-$29.99"],
+    [null, "$29.99", null],
+  ])("takes %s percent off the amount due", (percent, due, saved) => {
+    const container = document.createElement("div");
+    const root = createRoot(container);
+
+    document.body.appendChild(container);
+    act(() => {
+      root.render(
+        <PlanPaymentMethodModal
+          open
+          applied_discount_percent={percent}
+          on_choose_card={vi.fn()}
+          on_choose_crypto={vi.fn()}
+          on_close={vi.fn()}
+          plan_name="Star"
+          selected_term="yearly"
+          term_options={TERMS}
+        />,
+      );
+    });
+    const amount = Array.from(
+      document.body.querySelectorAll("aside span, span"),
+    ).find(
+      (el) => el.textContent === "settings.checkout_amount_due",
+    )?.nextElementSibling;
+    const discount = document.body.querySelector("[data-applied-discount]");
+
+    expect(amount?.textContent).toBe(due);
+    if (saved) expect(discount?.textContent).toContain(saved);
+    else expect(discount).toBeNull();
+    act(() => root.unmount());
+    container.remove();
+  });
+});
+
 describe("PlanPaymentMethodModal crypto-only terms", () => {
   let container: HTMLDivElement;
   let root: Root;

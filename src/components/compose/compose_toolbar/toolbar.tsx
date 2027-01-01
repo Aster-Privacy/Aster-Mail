@@ -143,6 +143,7 @@ export function ComposeToolbar({
   return (
     <div
       ref={root_ref}
+      data-toast-clear="bar"
       className="relative flex-shrink-0 border-t border-[var(--aster-floating-divider)]"
     >
       {show_format_bar && !compose.is_plain_text_mode && (

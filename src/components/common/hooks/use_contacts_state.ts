@@ -36,6 +36,7 @@ import {
 } from "./contacts_state_helpers";
 import { use_contacts_data } from "./use_contacts_data";
 
+import { readable_error } from "@/lib/readable_error";
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { type ContactExportFormat } from "@/utils/contact_export";
 import {
@@ -60,6 +61,7 @@ import { with_contact_revision } from "@/lib/contact_history";
 import { safe_session_remove } from "@/lib/safe_storage";
 
 const GROUP_MEMBERS_CHUNK = 500;
+const MASS_EMAIL_LIMIT = 10;
 
 export { contact_to_form_data };
 export type {
@@ -115,6 +117,7 @@ export function use_contacts_state() {
     search_input_ref,
     list_container_ref,
     contact_refs,
+    has_unsaved_edits_ref,
     filtered_contacts,
     selection_state,
     has_selection,
@@ -172,11 +175,7 @@ export function use_contacts_state() {
         emit_contacts_changed();
         show_toast(t("common.contact_created"), "success");
       } catch (err) {
-        set_error(
-          err instanceof Error
-            ? err.message
-            : t("common.failed_to_create_contact"),
-        );
+        set_error(readable_error(err, t("common.failed_to_create_contact")));
         show_toast(t("common.failed_to_create_contact"), "error");
       } finally {
         set_is_submitting(false);
@@ -289,11 +288,7 @@ export function use_contacts_state() {
       emit_contacts_changed();
       show_toast(t("common.contact_moved_to_trash"), "success");
     } catch (err) {
-      set_error(
-        err instanceof Error
-          ? err.message
-          : t("common.failed_to_move_to_trash"),
-      );
+      set_error(readable_error(err, t("common.failed_to_move_to_trash")));
       show_toast(t("common.failed_to_move_to_trash"), "error");
     } finally {
       set_contact_to_delete(null);
@@ -465,11 +460,7 @@ export function use_contacts_state() {
         set_editing_contact(null);
         emit_contacts_changed();
       } catch (err) {
-        set_error(
-          err instanceof Error
-            ? err.message
-            : t("common.failed_to_save_contact"),
-        );
+        set_error(readable_error(err, t("common.failed_to_save_contact")));
         show_toast(t("common.failed_to_save_contact"), "error");
       } finally {
         set_is_submitting(false);
@@ -522,11 +513,7 @@ export function use_contacts_state() {
 
         return true;
       } catch (err) {
-        set_error(
-          err instanceof Error
-            ? err.message
-            : t("common.failed_to_save_contact"),
-        );
+        set_error(readable_error(err, t("common.failed_to_save_contact")));
         show_toast(t("common.failed_to_save_contact"), "error");
 
         return false;
@@ -628,34 +615,23 @@ export function use_contacts_state() {
     [is_compose_open],
   );
 
-  const handle_toggle_select_all = useCallback(() => {
-    const filtered_ids = filtered_contacts.map((c) => c.id);
-    const all_filtered_selected = filtered_ids.every((id) =>
-      selected_ids.has(id),
-    );
+  const handle_toggle_select_all = useCallback(
+    (ids: string[]) => {
+      const all_selected = ids.every((id) => selected_ids.has(id));
 
-    if (all_filtered_selected) {
       set_selected_ids((prev) => {
         const new_set = new Set(prev);
 
-        for (const id of filtered_ids) {
-          new_set.delete(id);
+        for (const id of ids) {
+          if (all_selected) new_set.delete(id);
+          else new_set.add(id);
         }
 
         return new_set;
       });
-    } else {
-      set_selected_ids((prev) => {
-        const new_set = new Set(prev);
-
-        for (const id of filtered_ids) {
-          new_set.add(id);
-        }
-
-        return new_set;
-      });
-    }
-  }, [filtered_contacts, selected_ids]);
+    },
+    [selected_ids, set_selected_ids],
+  );
 
   const handle_clear_selection = useCallback(() => {
     set_selected_ids(new Set());
@@ -719,9 +695,7 @@ export function use_contacts_state() {
       );
     } catch (err) {
       show_toast(
-        err instanceof Error
-          ? err.message
-          : t("common.failed_to_delete_contacts"),
+        readable_error(err, t("common.failed_to_delete_contacts")),
         "error",
       );
     }
@@ -729,16 +703,22 @@ export function use_contacts_state() {
 
   const handle_compose_to_selected = useCallback(() => {
     const selected_contacts = contacts.filter((c) => selected_ids.has(c.id));
-    const emails = selected_contacts
+    const all_emails = selected_contacts
       .flatMap((c) => c.emails)
-      .filter((e) => e)
-      .slice(0, 10);
+      .filter((e) => e);
+    const emails = all_emails.slice(0, MASS_EMAIL_LIMIT);
 
     if (emails.length > 0) {
+      if (all_emails.length > emails.length) {
+        show_toast(
+          t("common.mass_email_limited", { count: MASS_EMAIL_LIMIT }),
+          "info",
+        );
+      }
       set_compose_recipients(emails.join(", "));
       set_is_compose_open(true);
     }
-  }, [contacts, selected_ids]);
+  }, [contacts, selected_ids, t]);
 
   const handle_toggle_favorite_selected = useCallback(async () => {
     if (selected_ids.size === 0) return;
@@ -831,9 +811,7 @@ export function use_contacts_state() {
           : prev,
       );
       show_toast(
-        err instanceof Error
-          ? err.message
-          : t("common.failed_to_update_favorites"),
+        readable_error(err, t("common.failed_to_update_favorites")),
         "error",
       );
     }
@@ -1288,6 +1266,7 @@ export function use_contacts_state() {
     search_input_ref,
     list_container_ref,
     contact_refs,
+    has_unsaved_edits_ref,
     filtered_contacts,
     selection_state,
     has_selection,

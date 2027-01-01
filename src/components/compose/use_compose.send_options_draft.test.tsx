@@ -221,6 +221,16 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
+it("starts the next message with normal priority", async () => {
+  await open(null);
+  await act(async () => hook.set_priority("high"));
+  expect(hook.priority).toBe("high");
+
+  await act(async () => hook.reset_form());
+
+  expect(hook.priority).toBe("normal");
+});
+
 describe("message expiry and password in a reopened draft", () => {
   it("restores both and sends as usual", async () => {
     await open(saved_draft({ expires_at, expiry_password }));

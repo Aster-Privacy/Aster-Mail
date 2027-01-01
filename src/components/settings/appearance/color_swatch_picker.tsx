@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { ChevronDownIcon } from "@heroicons/react/20/solid";
 import { useEffect, useRef, useState } from "react";
 import { Button, Input } from "@aster/ui";
 
@@ -178,7 +179,7 @@ export function ColorSwatchPicker({
           aria-label={label}
           className={
             trigger_text
-              ? "settings_color_trigger inline-flex min-h-10 items-center gap-2 rounded-[var(--aster-radius-control)] px-3 text-sm text-txt-primary focus-visible:ring-2 focus-visible:ring-brand"
+              ? "aster_select_trigger settings_color_trigger flex h-10 w-full items-center gap-2 border-0 ps-3.5 pe-3 text-start text-sm text-txt-primary outline-none"
               : `${swatch_size} rounded-[var(--aster-radius-control)] border border-edge-secondary cursor-pointer flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand`
           }
           style={trigger_text ? undefined : { backgroundColor: safe_value }}
@@ -195,10 +196,11 @@ export function ColorSwatchPicker({
                     : safe_value,
                 }}
               />
-              {trigger_text}
-              <span aria-hidden="true" className="text-txt-muted">
-                &#8964;
-              </span>
+              <span className="min-w-0 flex-1 truncate">{trigger_text}</span>
+              <ChevronDownIcon
+                aria-hidden="true"
+                className="size-4 shrink-0 text-txt-secondary"
+              />
             </>
           )}
         </button>

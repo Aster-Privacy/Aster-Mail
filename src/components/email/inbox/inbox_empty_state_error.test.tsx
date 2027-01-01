@@ -79,6 +79,30 @@ afterEach(() => {
   container = null;
 });
 
+describe("EmptyState icons", () => {
+  it.each([
+    "inbox",
+    "sent",
+    "scheduled",
+    "drafts",
+    "starred",
+    "archive",
+    "spam",
+    "trash",
+    "snoozed",
+    "all",
+    "folder-a",
+    "tag-a",
+    "alias-a",
+  ])("draws a filled icon for %s", (view) => {
+    const el = render(
+      <EmptyState current_view={view} user_email="user@example.com" />,
+    );
+
+    expect(el.querySelector("svg")?.getAttribute("fill")).toBe("currentColor");
+  });
+});
+
 describe("EmptyState load error variant", () => {
   it("shows a connection error and retry button instead of no-messages", () => {
     const on_retry = vi.fn();

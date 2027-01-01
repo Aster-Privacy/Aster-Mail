@@ -45,6 +45,7 @@ import {
   RailPanelsProvider,
   use_any_rail_panel_open,
 } from "@/components/layout/rail_panels_context";
+import { SidePanelGuard } from "@/components/layout/side_panel_guard";
 import { TopBar } from "@/components/layout/top_bar";
 import { ComposeManager } from "@/components/compose/compose_manager";
 import { EmailInbox } from "@/components/email/email_inbox";
@@ -181,7 +182,9 @@ import {
   clear_first_run_tour,
   is_first_run_tour_pending,
 } from "@/lib/first_run";
+import { use_first_strip } from "@/hooks/use_first_strip";
 import { use_is_mobile } from "@/hooks/use_platform";
+import { use_popup_scheduled } from "@/components/scheduled/use_popup_scheduled";
 import { ignore_error } from "@/lib/ignore_error";
 import {
   use_compose_host,
@@ -210,6 +213,14 @@ function RailAwareOnboardingChecklist({
   );
 }
 
+const PROMPT_STRIPS = [
+  "notifications",
+  "survey",
+  "found_us",
+  "two_factor",
+  "review",
+] as const;
+
 function open_payment_methods_from_banner(): void {
   window.dispatchEvent(
     new CustomEvent("navigate-settings", { detail: "billing" }),
@@ -225,14 +236,16 @@ export default function IndexPage() {
     payment_past_due.is_past_due || payment_past_due.confirm_pay_url !== null;
   const navigate = useNavigate();
   const { section } = useParams<{ section?: string }>();
-  const [is_survey_visible, set_is_survey_visible] = useState(false);
-  const [is_found_us_visible, set_is_found_us_visible] = useState(false);
-  const [is_two_factor_visible, set_is_two_factor_visible] = useState(false);
+  const { is_held, reporters } = use_first_strip(PROMPT_STRIPS);
   const [checklist_complete, set_checklist_complete] = useState(false);
   const [checklist_visible, set_checklist_visible] = useState<boolean | null>(
     null,
   );
   const is_mobile = use_is_mobile();
+  const shown_scheduled = use_popup_scheduled({
+    popup: state.popup_scheduled,
+    split: state.split_scheduled_data,
+  });
   const handle_checklist_complete = useCallback(() => {
     set_checklist_complete(true);
   }, []);
@@ -275,6 +288,10 @@ export default function IndexPage() {
     set_is_open: set_is_quick_settings_open,
     toggle: toggle_quick_settings,
   } = use_quick_settings_toggle(open_full_settings);
+
+  const close_quick_settings = useCallback(() => {
+    set_is_quick_settings_open(false);
+  }, [set_is_quick_settings_open]);
 
   const handle_top_bar_settings_click = useCallback(() => {
     toggle_quick_settings();
@@ -493,26 +510,29 @@ export default function IndexPage() {
               state={payment_past_due}
             />
           ) : (
-            <NotificationBanner />
+            <NotificationBanner
+              is_suppressed={is_held("notifications")}
+              on_visibility_change={reporters.notifications}
+            />
           )}
           {!state.is_settings_route && <ExternalAccountHealthBanner />}
           <PlanChangeBanner is_suppressed={state.is_settings_route} />
           <GuardRescueTopBanner />
-          <SurveyBanner on_visibility_change={set_is_survey_visible} />
+          <SurveyBanner
+            is_suppressed={is_held("survey") || has_billing_banner}
+            on_visibility_change={reporters.survey}
+          />
           <FoundUsPrompt
-            is_suppressed={is_survey_visible || has_billing_banner}
-            on_visibility_change={set_is_found_us_visible}
+            is_suppressed={is_held("found_us") || has_billing_banner}
+            on_visibility_change={reporters.found_us}
           />
           <TwoFactorBanner
-            is_suppressed={
-              is_survey_visible || is_found_us_visible || has_billing_banner
-            }
-            on_visibility_change={set_is_two_factor_visible}
+            is_suppressed={is_held("two_factor") || has_billing_banner}
+            on_visibility_change={reporters.two_factor}
           />
-          {!is_survey_visible &&
-            !is_found_us_visible &&
-            !is_two_factor_visible &&
-            !has_billing_banner && <ReviewPromptBanner />}
+          {!is_held("review") && !has_billing_banner && (
+            <ReviewPromptBanner on_visibility_change={reporters.review} />
+          )}
           <TopBar
             is_settings_view={state.is_settings_route && !settings_popup_mode}
             on_mobile_menu_toggle={handle_mobile_menu_toggle}
@@ -541,6 +561,7 @@ export default function IndexPage() {
                 </div>
                 <QuickSettingsPanel
                   is_open={is_quick_settings_open}
+                  is_settings_view
                   on_close={() => set_is_quick_settings_open(false)}
                   on_open_full_settings={(quick_section) => {
                     set_is_quick_settings_open(false);
@@ -571,7 +592,7 @@ export default function IndexPage() {
                       className="flex items-center gap-2 px-3 py-1.5 mb-1 rounded-lg text-xs font-medium flex-shrink-0"
                       style={{
                         backgroundColor: "var(--bg-tertiary)",
-                        color: "var(--txt-muted)",
+                        color: "var(--text-muted)",
                       }}
                     >
                       <WifiIcon className="w-3.5 h-3.5 flex-shrink-0 opacity-60" />
@@ -628,9 +649,7 @@ export default function IndexPage() {
                         </Suspense>
                       ) : state.location.pathname === "/contacts" ? (
                         <Suspense fallback={<SettingsFallback />}>
-                          <ContactsContent
-                            on_mobile_menu_toggle={state.toggle_mobile_sidebar}
-                          />
+                          <ContactsContent />
                         </Suspense>
                       ) : state.active_search_query ? (
                         <div className="flex flex-col h-full">
@@ -775,7 +794,17 @@ export default function IndexPage() {
                 </div>
               </>
             )}
-            <ConnectedAppRail on_compose={handle_contacts_compose} />
+            <div className="contents max-md:hidden">
+              <ConnectedAppRail on_compose={handle_contacts_compose} />
+            </div>
+            <SidePanelGuard
+              is_quick_settings_open={is_quick_settings_open}
+              is_sidebar_collapsed={
+                !state.is_settings_route &&
+                (state.preferences.sidebar_minimized ?? false)
+              }
+              on_quick_settings_close={close_quick_settings}
+            />
           </div>
         </div>
         {state.is_settings_route && settings_popup_mode && (
@@ -898,11 +927,14 @@ export default function IndexPage() {
           )}
         </AnimatePresence>
         <AnimatePresence>
-          {state.popup_scheduled && (
+          {shown_scheduled && (
             <ScheduledPopupViewer
-              on_close={state.handle_scheduled_popup_close}
+              on_close={() => {
+                state.handle_scheduled_popup_close();
+                state.handle_split_scheduled_close();
+              }}
               on_edit={state.handle_scheduled_edit}
-              scheduled_data={state.popup_scheduled}
+              scheduled_data={shown_scheduled}
             />
           )}
         </AnimatePresence>
@@ -975,7 +1007,6 @@ export default function IndexPage() {
         {purchase_modal_mounted && (
           <Suspense fallback={null}>
             <PurchaseSuccessModal
-              billing={state.checkout_success?.billing || ""}
               is_open={!!state.checkout_success}
               on_close={() => state.set_checkout_success(null)}
               on_view_billing={() => {

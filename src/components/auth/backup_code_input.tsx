@@ -83,12 +83,21 @@ export function BackupCodeInput({
   const [trust_device, set_trust_device] = useState(false);
   const input_ref = useRef<HTMLInputElement>(null);
   const verifying_ref = useRef(false);
+  const refocus_ref = useRef(false);
+  const [is_expired, set_is_expired] = useState(false);
 
   const is_recovery_code = looks_like_recovery_code(code);
 
   useEffect(() => {
     input_ref.current?.focus();
   }, []);
+
+  useEffect(() => {
+    if (is_loading || !refocus_ref.current) return;
+    refocus_ref.current = false;
+    input_ref.current?.focus();
+    input_ref.current?.select();
+  }, [is_loading]);
 
   const handle_verify = async () => {
     if (verifying_ref.current) return;
@@ -128,6 +137,7 @@ export function BackupCodeInput({
         set_error(t("auth.too_many_2fa_attempts"));
       } else if (kind === "pending_expired") {
         set_error(t("auth.sign_in_session_expired"));
+        set_is_expired(true);
       } else if (kind === "invalid_backup_code") {
         set_error(t("auth.invalid_backup_code"));
       } else if (kind === "invalid_code") {
@@ -136,8 +146,8 @@ export function BackupCodeInput({
         set_error(response.error);
       }
       verifying_ref.current = false;
+      refocus_ref.current = true;
       set_is_loading(false);
-      input_ref.current?.focus();
 
       return;
     }
@@ -152,8 +162,8 @@ export function BackupCodeInput({
 
     set_error(t("common.something_went_wrong_try_again"));
     verifying_ref.current = false;
+    refocus_ref.current = true;
     set_is_loading(false);
-    input_ref.current?.focus();
   };
 
   const handle_input_change = (value: string) => {
@@ -248,7 +258,7 @@ export function BackupCodeInput({
             autoComplete="one-time-code"
             autoCorrect="off"
             className="text-center text-lg font-mono tracking-wider uppercase"
-            disabled={is_loading}
+            disabled={is_loading || is_expired}
             placeholder={t("auth.backup_code_placeholder")}
             spellCheck={false}
             status={error ? "error" : "default"}
@@ -262,16 +272,18 @@ export function BackupCodeInput({
           </p>
         </div>
 
-        <label className="flex items-center justify-center gap-2 text-sm text-txt-muted cursor-pointer select-none">
-          <Checkbox
-            checked={trust_device}
-            disabled={is_loading}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              set_trust_device(e.target.checked)
-            }
-          />
-          {t("auth.trust_this_device_30_days")}
-        </label>
+        {!is_expired && (
+          <label className="flex items-center justify-center gap-2 text-sm text-txt-muted cursor-pointer select-none">
+            <Checkbox
+              checked={trust_device}
+              disabled={is_loading}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                set_trust_device(e.target.checked)
+              }
+            />
+            {t("auth.trust_this_device_30_days")}
+          </label>
+        )}
 
         {error && <p className="text-sm text-center text-red-500">{error}</p>}
 
@@ -289,35 +301,39 @@ export function BackupCodeInput({
           <Button
             className="flex-1"
             disabled={is_loading}
-            variant="outline"
+            variant={is_expired ? "depth" : "outline"}
             onClick={on_cancel}
           >
-            {t("common.cancel")}
+            {is_expired ? t("auth.back_to_sign_in") : t("common.cancel")}
           </Button>
-          <Button
-            className="flex-1"
-            disabled={
-              is_loading ||
-              !is_valid_backup_code_length(
-                code.replace(/[^A-Z0-9]/gi, "").length,
-              )
-            }
-            is_loading={is_loading}
-            variant="depth"
-            onClick={handle_verify}
-          >
-            {t("common.continue")}
-          </Button>
+          {!is_expired && (
+            <Button
+              className="flex-1"
+              disabled={
+                is_loading ||
+                !is_valid_backup_code_length(
+                  code.replace(/[^A-Z0-9]/gi, "").length,
+                )
+              }
+              is_loading={is_loading}
+              variant="depth"
+              onClick={handle_verify}
+            >
+              {t("common.continue")}
+            </Button>
+          )}
         </div>
 
-        <button
-          className="w-full text-sm text-center transition-colors hover:opacity-80 text-txt-muted disabled:opacity-50"
-          disabled={is_loading}
-          type="button"
-          onClick={on_use_authenticator}
-        >
-          {t("auth.use_authenticator_instead")}
-        </button>
+        {!is_expired && (
+          <button
+            className="w-full text-sm text-center transition-colors hover:opacity-80 text-txt-muted disabled:opacity-50"
+            disabled={is_loading}
+            type="button"
+            onClick={on_use_authenticator}
+          >
+            {t("auth.use_authenticator_instead")}
+          </button>
+        )}
       </div>
     </div>
   );

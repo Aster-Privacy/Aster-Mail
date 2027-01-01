@@ -253,4 +253,24 @@ describe("quick panel swap", () => {
     }
     expect(styles).not.toContain("quick_panel_closing");
   });
+
+  it("draws the side icons at the same size in every place", () => {
+    const styles = readFileSync("src/styles/globals.css", "utf8");
+
+    expect(styles).not.toMatch(/\.app_rail_column\s+\.app_rail_btn/);
+    expect(styles).toMatch(/\.app_rail_icon_calendar \{\s*width: 28\.6px/);
+  });
+
+  it("keeps quick settings inside the settings page margins", () => {
+    const page = readFileSync("src/pages/index.tsx", "utf8");
+    const panel = readFileSync(
+      "src/components/settings/quick_settings_panel.tsx",
+      "utf8",
+    );
+
+    expect(page).toMatch(
+      /is_open=\{is_quick_settings_open\}\s+is_settings_view/,
+    );
+    expect(panel).toContain('is_settings_view ? "my-2 me-2"');
+  });
 });

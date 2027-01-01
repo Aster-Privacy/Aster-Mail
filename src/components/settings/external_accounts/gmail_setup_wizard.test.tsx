@@ -49,6 +49,18 @@ vi.mock("@/components/ui/modal", () => ({
   ModalTitle: ({ children }: { children: React.ReactNode }) => (
     <h2>{children}</h2>
   ),
+  ModalHeader: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  ModalBody: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  ModalDescription: ({ children }: { children: React.ReactNode }) => (
+    <p>{children}</p>
+  ),
+  ModalFooter: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
 }));
 
 vi.mock("@/components/ui/input", () => ({
@@ -281,38 +293,53 @@ describe("GmailSetupWizard", () => {
     expect(password_input().getAttribute("type")).toBe("text");
   });
 
-  it("only offers a connection test on the last step, and blocks it while empty", async () => {
+  it("blocks connecting while the app password is empty", async () => {
     await render_wizard({ form_email: "you@gmail.com" });
 
+    await click("common.next");
+    await click("common.next");
+    await click("common.next");
+    await click("common.next");
+
     expect(find_button("settings.test_connection")).toBeFalsy();
-
-    await click("common.next");
-    await click("common.next");
-    await click("common.next");
-    await click("common.next");
-
-    expect(find_button("settings.test_connection")?.disabled).toBe(true);
     expect(find_button("settings.gmail_wizard_connect")?.disabled).toBe(true);
   });
 
-  it("tests and submits once the app password is filled in", async () => {
-    const props = await render_wizard({
+  it("adds the account only after the password was accepted", async () => {
+    const filled = {
       form_email: "you@gmail.com",
       form_password: "abcdefghijklmnop",
-    });
+    };
+    const props = await render_wizard(filled);
 
     await click("common.next");
     await click("common.next");
     await click("common.next");
     await click("common.next");
-
-    await click("settings.test_connection");
-
-    expect(props.handle_test_connection).toHaveBeenCalled();
 
     await click("settings.gmail_wizard_connect");
 
-    expect(props.handle_submit).toHaveBeenCalled();
+    expect(props.handle_test_connection).toHaveBeenCalledTimes(1);
+    expect(props.handle_submit).not.toHaveBeenCalled();
+
+    await render_wizard({
+      ...filled,
+      test_result: { success: false, message: "auth failed" },
+    });
+
+    expect(container.textContent).toContain("auth failed");
+    expect(props.handle_submit).not.toHaveBeenCalled();
+
+    await render_wizard(filled);
+    await click("settings.gmail_wizard_connect");
+
+    const accepted = { success: true, message: "connected" };
+
+    await render_wizard({ ...filled, test_result: accepted });
+    await render_wizard({ ...filled, test_result: { ...accepted } });
+
+    expect(props.handle_test_connection).toHaveBeenCalledTimes(2);
+    expect(props.handle_submit).toHaveBeenCalledTimes(1);
   });
 
   it("shows the result of a connection test", async () => {
@@ -354,6 +381,36 @@ describe("GmailSetupWizard", () => {
     expect(props.handle_password_change).toHaveBeenCalledWith(
       "abcdefghijklmnop",
     );
+  });
+
+  it("locks the app password while the connection is tested", async () => {
+    const filled = {
+      form_email: "you@gmail.com",
+      form_password: "abcdefghijklmnop",
+    };
+
+    await render_wizard(filled);
+
+    await click("common.next");
+    await click("common.next");
+    await click("common.next");
+    await click("common.next");
+
+    const password_input = () =>
+      container.querySelector("#gmail-wizard-password") as HTMLInputElement;
+
+    expect(password_input().disabled).toBe(false);
+
+    await render_wizard({ ...filled, is_testing: true, is_form_busy: true });
+
+    expect(password_input().disabled).toBe(true);
+
+    await render_wizard({
+      ...filled,
+      test_result: { success: false, message: "auth failed" },
+    });
+
+    expect(password_input().disabled).toBe(false);
   });
 
   it("locks every action while the form is busy", async () => {

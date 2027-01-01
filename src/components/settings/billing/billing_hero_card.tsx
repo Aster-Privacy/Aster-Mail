@@ -29,6 +29,7 @@ import {
 } from "@heroicons/react/24/solid";
 import { Button, Island, IslandRow } from "@aster/ui";
 
+import { PlanTag } from "@/components/settings/billing/plan_tag";
 import { Spinner } from "@/components/ui/spinner";
 import {
   format_date,
@@ -240,9 +241,7 @@ export function BillingHeroCard({
               src="/text_logo_84.webp"
               width={800}
             />
-            <span className="aster_badge aster_badge_blue">
-              {t("settings.current_plan")}
-            </span>
+            <PlanTag tone="neutral">{t("settings.current_plan")}</PlanTag>
           </div>
         </div>
         <div className="flex flex-col gap-5 px-5 pb-5 pt-4">
@@ -342,7 +341,7 @@ export function BillingHeroCard({
                 </p>
                 {next_tier_highlights.length > 0 && (
                   <p className="mt-1 text-[13px] leading-5 text-txt-secondary">
-                    {next_tier_highlights.join(" · ")}
+                    {next_tier_highlights.join(", ")}
                   </p>
                 )}
                 <p className="mt-1 text-[12.5px] leading-5 text-txt-muted">

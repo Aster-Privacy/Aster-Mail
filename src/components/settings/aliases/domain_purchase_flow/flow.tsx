@@ -973,7 +973,7 @@ export function DomainPurchaseFlow({
         >
           <IslandSections>
             <Island padding="lg">
-              <p className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--color-success)]">
+              <p className="flex items-center gap-1.5 text-[13px] font-medium text-green-700 dark:text-green-400">
                 <CheckIcon aria-hidden="true" className="h-4 w-4" />
                 {t("settings.domain_purchase_done_eyebrow")}
               </p>
@@ -1065,7 +1065,7 @@ export function DomainPurchaseFlow({
             </div>
           ) : awaiting_payment ? (
             <div>
-              <p className="text-[13px] font-medium text-[var(--color-warning)]">
+              <p className="text-[13px] font-medium text-amber-700 dark:text-[var(--color-warning)]">
                 {t("settings.domain_purchase_purchased_awaiting")}
               </p>
               <h2 className="mt-2 break-all text-[24px] font-semibold leading-tight tracking-tight text-txt-primary">

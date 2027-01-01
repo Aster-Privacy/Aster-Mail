@@ -21,9 +21,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import {
+  enclosing_menu,
+  has_own_popup_open,
+  place_tip,
+  tip_covers_open_surface,
+} from "@/lib/tip_placement";
+
 const SHOW_DELAY_MS = 450;
-const GAP_PX = 6;
-const EDGE_PX = 8;
 
 interface TipTarget {
   element: HTMLElement;
@@ -47,6 +52,7 @@ function find_target(node: EventTarget | null): TipTarget | null {
 function has_own_tooltip(element: HTMLElement): boolean {
   return (
     element.hasAttribute("aria-describedby") ||
+    has_own_popup_open(element) ||
     !!document.querySelector(".aster_tip_portal:not([data-icon-tip])")
   );
 }
@@ -121,20 +127,19 @@ export function IconButtonTooltips() {
 
     if (!tip || !target) return;
 
-    const anchor = target.element.getBoundingClientRect();
-    const { offsetWidth: width, offsetHeight: height } = tip;
-    const below = anchor.bottom + GAP_PX;
-    const top =
-      below + height > window.innerHeight - EDGE_PX
-        ? anchor.top - GAP_PX - height
-        : below;
-    const left = Math.min(
-      Math.max(anchor.left + anchor.width / 2 - width / 2, EDGE_PX),
-      window.innerWidth - width - EDGE_PX,
+    const size = { width: tip.offsetWidth, height: tip.offsetHeight };
+    const place = place_tip(
+      target.element.getBoundingClientRect(),
+      size,
+      { width: window.innerWidth, height: window.innerHeight },
+      enclosing_menu(target.element),
     );
 
-    tip.style.top = `${top}px`;
-    tip.style.left = `${left}px`;
+    tip.style.top = `${place.top}px`;
+    tip.style.left = `${place.left}px`;
+    tip.style.visibility = tip_covers_open_surface(target.element, place, size)
+      ? "hidden"
+      : "visible";
   }, [target]);
 
   if (!target) return null;

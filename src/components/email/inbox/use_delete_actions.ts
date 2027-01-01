@@ -379,14 +379,13 @@ export function use_delete_actions({
     const asks_before_trash =
       untrashed.length > 0 && preferences.confirm_before_delete;
 
-    if (asks_before_permanent || asks_before_trash || is_drafts_view) {
+    if (
+      asks_before_permanent ||
+      asks_before_trash ||
+      is_drafts_view ||
+      is_scheduled_view
+    ) {
       set_confirmations((prev) => ({ ...prev, show_delete: true }));
-
-      return;
-    }
-
-    if (is_scheduled_view) {
-      await run_cancel_scheduled(ids);
 
       return;
     }
@@ -401,7 +400,6 @@ export function use_delete_actions({
     email_state.emails,
     run_move_to_trash,
     run_delete_drafts,
-    run_cancel_scheduled,
     is_drafts_view,
     is_scheduled_view,
     split_by_trash,

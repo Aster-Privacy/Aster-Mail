@@ -20,34 +20,54 @@
 //
 "use client";
 
-import type { ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 
 import { MotionModal, MotionModalBody, type MotionModalProps } from "@aster/ui";
 import { useDismissableLayerSurface } from "@radix-ui/react-dismissable-layer";
 
 import { use_should_reduce_motion } from "@/provider";
+import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import { use_i18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
 
 type ModalProps = Omit<MotionModalProps, "reduce_motion" | "close_label">;
 
+const CLOSE_BUTTON_HIDE_DELAY_MS = 600;
 const PLAIN_OVERLAY_CLASS = "backdrop-blur-none sm:backdrop-blur-none";
 
 export function Modal({
   children,
+  className,
   overlay_class_name,
   size = "md",
+  show_close_button = true,
   ...props
 }: ModalProps) {
+  const [had_close_button, set_had_close_button] = useState(false);
+  const hide_close_button = use_delayed_flag(
+    had_close_button && !show_close_button,
+    CLOSE_BUTTON_HIDE_DELAY_MS,
+    0,
+  );
+
+  useEffect(() => {
+    if (!props.is_open) set_had_close_button(false);
+    else if (show_close_button) set_had_close_button(true);
+  }, [props.is_open, show_close_button]);
+
   const reduce_motion = use_should_reduce_motion();
   const { t } = use_i18n();
   const register_dismissable_surface = useDismissableLayerSurface();
 
   return (
     <MotionModal
+      className={cn("rounded-[20px]", className)}
       close_label={t("common.close")}
       overlay_class_name={cn(PLAIN_OVERLAY_CLASS, overlay_class_name)}
       reduce_motion={reduce_motion}
+      show_close_button={
+        show_close_button || (had_close_button && !hide_close_button)
+      }
       size={size === "sm" ? "md" : size === "md" ? "lg" : size}
       {...props}
     >

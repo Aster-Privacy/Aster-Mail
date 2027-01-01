@@ -286,7 +286,7 @@ export function PurchaseDetailsBanner({
       })
     : null;
   const subtitle =
-    [number_label, details.order_date].filter(Boolean).join(" · ") || undefined;
+    [number_label, details.order_date].filter(Boolean).join(", ") || undefined;
 
   const amount_rows: { label: string; amount: string }[] = [];
 

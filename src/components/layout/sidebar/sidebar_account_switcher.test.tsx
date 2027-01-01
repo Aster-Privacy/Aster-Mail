@@ -163,4 +163,15 @@ describe("SidebarAccountSwitcher", () => {
       "common.expand_sidebar",
     );
   });
+
+  it("shows the collapse control as an icon", () => {
+    render({ on_toggle_collapse: vi.fn() });
+
+    const toggle = container!.querySelector(
+      'button[aria-label="common.collapse_sidebar"]',
+    );
+
+    expect(toggle?.textContent).toBe("");
+    expect(toggle?.querySelector("svg")).not.toBeNull();
+  });
 });

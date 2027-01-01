@@ -266,15 +266,41 @@ describe("CreditsSection top-up review and pay", () => {
     expect(text).toContain("$25.00");
   });
 
-  it("keeps the pop-up open when escape is pressed", async () => {
-    await open_picker();
-
-    await act(async () => {
+  const press_escape = () =>
+    act(async () => {
       document.dispatchEvent(
         new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
       );
     });
 
+  const asks_to_discard = () =>
+    Array.from(document.body.querySelectorAll('[role="dialog"]')).some((el) =>
+      el.textContent?.includes("settings.checkout_abandon_title"),
+    );
+
+  it("closes an untouched pop-up when escape is pressed", async () => {
+    await open_picker();
+    await press_escape();
+
+    await vi.waitFor(() =>
+      expect(document.body.querySelector('[role="dialog"]')).toBeNull(),
+    );
+  });
+
+  it("asks before escape discards a started payment", async () => {
+    await open_picker();
+    await act(async () => {
+      Array.from(document.body.querySelectorAll('[role="radio"]'))
+        .find((el) =>
+          el.textContent?.includes("settings.checkout_method_crypto"),
+        )!
+        .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    await press_escape();
+    expect(asks_to_discard()).toBe(true);
+
+    await press_escape();
+    await vi.waitFor(() => expect(asks_to_discard()).toBe(false));
     expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
   });
 

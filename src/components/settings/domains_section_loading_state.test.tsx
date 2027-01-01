@@ -25,6 +25,7 @@ import { MemoryRouter } from "react-router-dom";
 
 import { DomainsSection } from "./domains_section";
 
+import { clear_domain_orders_cache } from "@/components/settings/aliases/domain_orders_cache";
 import { list_domain_orders } from "@/services/api/domains";
 
 vi.mock("@/services/api/domains", () => ({
@@ -137,6 +138,7 @@ describe("domains section loading state", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     sessionStorage.clear();
+    clear_domain_orders_cache();
     hook_state.domains = [];
     hook_state.domains_loading = true;
     hook_state.domains_load_failed = false;
@@ -162,7 +164,9 @@ describe("domains section loading state", () => {
       );
     });
 
-    expect(container.querySelector("[data-percent]")?.textContent).toContain("2 / 5");
+    expect(container.querySelector("[data-percent]")?.textContent).toContain(
+      "2 / 5",
+    );
     expect(loading_boxes()).toHaveLength(1);
     expect(loading_boxes()[0].getAttribute("aria-busy")).toBe("true");
     expect(container.querySelector(".aster_island_empty")).toBeNull();
@@ -228,13 +232,17 @@ describe("domains section loading state", () => {
       (button) => button.textContent,
     );
 
-    expect(labels).toContain("common.search");
-    expect(labels).not.toContain("settings.domain_purchase_title");
-    expect(labels).toContain("settings.add_domain_you_own");
-    expect(labels).not.toContain("settings.buy_new_domain");
+    expect(
+      labels.filter((label) =>
+        label?.includes("settings.domain_purchase_title"),
+      ),
+    ).toHaveLength(1);
+    expect(
+      labels.filter((label) => label?.includes("settings.add_domain_you_own")),
+    ).toHaveLength(1);
   });
 
-  it("lists a bought domain once, under purchased domains", async () => {
+  it("lists a bought domain once, under your domains", async () => {
     mocked_list.mockResolvedValue({
       data: {
         orders: [
@@ -262,9 +270,7 @@ describe("domains section loading state", () => {
     });
 
     expect(visible_text().split("example.org").length - 1).toBe(1);
-    expect(visible_text()).toContain(
-      "settings.domain_purchase_purchased_label",
-    );
+    expect(visible_text()).toContain("settings.domains_yours_title");
     expect(visible_text()).not.toContain("settings.no_domains_yet");
   });
 
@@ -311,5 +317,67 @@ describe("domains section loading state", () => {
     expect(visible_text()).not.toContain(
       "settings.domain_purchase_purchased_empty",
     );
+  });
+
+  async function render_section(use_route = true) {
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={["/settings/domains"]}>
+          <DomainsSection use_route={use_route} />
+        </MemoryRouter>,
+      );
+    });
+  }
+
+  it("puts existing domains above the ways to add another", async () => {
+    mocked_list.mockResolvedValue({ data: { orders: [] } } as never);
+    hook_state.domains_loading = false;
+    hook_state.domains = [{ id: "d_1", domain_name: "example.org" }];
+
+    await render_section(false);
+
+    const text = visible_text();
+
+    expect(text.indexOf("example.org")).toBeGreaterThan(-1);
+    expect(text.indexOf("example.org")).toBeLessThan(
+      text.indexOf("settings.domains_add_title"),
+    );
+    expect(text.indexOf("settings.domains_add_title")).toBeLessThan(
+      text.indexOf("settings.domain_purchase_faq_heading"),
+    );
+  });
+
+  it("keeps showing domains when the plan no longer includes any", async () => {
+    mocked_list.mockResolvedValue({ data: { orders: [] } } as never);
+    hook_state.domains_loading = false;
+    hook_state.max_domains = 0;
+    hook_state.domains = [{ id: "d_1", domain_name: "example.org" }];
+
+    await render_section();
+
+    expect(visible_text()).toContain("example.org");
+    expect(visible_text()).not.toContain(
+      "settings.custom_domains_not_available",
+    );
+  });
+
+  it("offers a retry instead of the empty state when a list fails", async () => {
+    mocked_list.mockResolvedValue({ error: "offline" } as never);
+    hook_state.domains_loading = false;
+
+    await render_section();
+
+    expect(visible_text()).toContain("settings.domains_load_failed");
+    expect(visible_text()).not.toContain("settings.no_domains_yet");
+
+    const retry = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent === "common.try_again_action",
+    );
+
+    mocked_list.mockResolvedValue({ data: { orders: [] } } as never);
+    await act(async () => retry?.click());
+
+    expect(mocked_list).toHaveBeenCalledTimes(2);
+    expect(visible_text()).toContain("settings.no_domains_yet");
   });
 });

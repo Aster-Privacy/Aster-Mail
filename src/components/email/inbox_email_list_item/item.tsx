@@ -925,7 +925,7 @@ export const InboxEmailListItem = memo(
               )}
 
               {email.phishing_level === "suspicious" && (
-                <span className="flex-shrink-0 hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-semibold leading-none text-white bg-[#d97706]">
+                <span className="flex-shrink-0 hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-semibold leading-none text-white bg-[#b45309]">
                   {t("common.suspicious")}
                 </span>
               )}
@@ -1132,7 +1132,7 @@ export const InboxEmailListItem = memo(
             {email.is_starred && (
               <StarIconSolid
                 className={cn(
-                  "w-3.5 h-3.5 text-amber-400 flex-shrink-0",
+                  "w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0",
                   show_hover_actions &&
                     "group-[:hover:not([data-menu-used])]:invisible group-[:has(:focus-visible):not([data-menu-used])]:invisible",
                 )}
@@ -1234,9 +1234,11 @@ export const InboxEmailListItem = memo(
               {on_delete && (
                 <RowActionButton
                   label={
-                    is_list_email_in_trash(email, current_view)
-                      ? t("mail.delete_permanently")
-                      : t("mail.move_to_trash")
+                    current_view === "scheduled"
+                      ? t("mail.cancel_scheduled_email")
+                      : is_list_email_in_trash(email, current_view)
+                        ? t("mail.delete_permanently")
+                        : t("mail.move_to_trash")
                   }
                   on_click={() => on_delete(email)}
                 >

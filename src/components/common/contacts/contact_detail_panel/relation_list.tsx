@@ -103,7 +103,7 @@ export function RelationList({
             >
               <SelectTrigger
                 aria-label={t("common.relation_type")}
-                className="w-[120px] h-11 rounded-xl bg-black/[0.04] dark:bg-white/[0.04] border border-edge-secondary/60 dark:border-transparent text-[13px] text-txt-primary"
+                className="h-11 w-[120px]"
               >
                 <SelectValue />
               </SelectTrigger>

@@ -442,7 +442,11 @@ export function SenderSelector({
       const inside_anchor = dropdown_ref.current?.contains(target);
       const inside_panel = panel_ref.current?.contains(target);
 
-      if (!inside_anchor && !inside_panel && !expiry_menu_ref.current?.contains(target)) {
+      if (
+        !inside_anchor &&
+        !inside_panel &&
+        !expiry_menu_ref.current?.contains(target)
+      ) {
         set_is_open(false);
       }
     }
@@ -598,7 +602,7 @@ export function SenderSelector({
         {display_option.sending_disabled && <SendingDisabledBadge />}
         <ChevronDownIcon
           aria-hidden="true"
-          className="w-3.5 h-3.5 flex-shrink-0 text-txt-muted"
+          className="w-4 h-4 flex-shrink-0 text-txt-secondary"
         />
       </button>
 
@@ -789,63 +793,67 @@ export function SenderSelector({
                         </div>
                       )}
                       <div className="aster_menu_row w-full pe-2.5">
-                      <button
-                        className="aster_menu_row_main gap-2 ps-2.5 pe-2 py-2 disabled:opacity-50"
-                        disabled={is_creating_ghost}
-                        type="button"
-                        onClick={() => {
-                          awaiting_created_ghost_ref.current = true;
-                          on_create_ghost();
-                        }}
-                      >
-                        <AliasPlainMark size={24}>
-                          {is_creating_ghost ? (
-                            <ButtonSpinner size="xs" />
-                          ) : (
-                            <PlusIcon className="w-[18px] h-[18px]" />
-                          )}
-                        </AliasPlainMark>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm text-txt-primary">
-                            {is_creating_ghost
-                              ? t("common.creating")
-                              : t("common.create_ghost_alias")}
-                          </p>
-                          <p className="text-xs text-txt-muted">
-                            {t("common.hide_real_address_expiry", {
-                              days: ghost_expiry_days,
-                            })}
-                          </p>
-                        </div>
-                      </button>
-                      {on_set_ghost_expiry && (
-                        <Select
+                        <button
+                          className="aster_menu_row_main gap-2 ps-2.5 pe-2 py-2 disabled:opacity-50"
                           disabled={is_creating_ghost}
-                          value={String(ghost_expiry_days)}
-                          onValueChange={(value) => on_set_ghost_expiry(Number(value))}
+                          type="button"
+                          onClick={() => {
+                            awaiting_created_ghost_ref.current = true;
+                            on_create_ghost();
+                          }}
                         >
-                          <SelectTrigger
-                            aria-label={t("common.hide_real_address_expiry", {
-                              days: ghost_expiry_days,
-                            })}
-                            className="h-7 w-auto shrink-0 gap-2 px-3 text-xs"
+                          <AliasPlainMark size={24}>
+                            {is_creating_ghost ? (
+                              <ButtonSpinner size="xs" />
+                            ) : (
+                              <PlusIcon className="w-[18px] h-[18px]" />
+                            )}
+                          </AliasPlainMark>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm text-txt-primary">
+                              {is_creating_ghost
+                                ? t("common.creating")
+                                : t("common.create_ghost_alias")}
+                            </p>
+                            <p className="text-xs text-txt-muted">
+                              {t("common.hide_real_address_expiry", {
+                                days: ghost_expiry_days,
+                              })}
+                            </p>
+                          </div>
+                        </button>
+                        {on_set_ghost_expiry && (
+                          <Select
+                            disabled={is_creating_ghost}
+                            value={String(ghost_expiry_days)}
+                            onValueChange={(value) =>
+                              on_set_ghost_expiry(Number(value))
+                            }
                           >
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent
-                            ref={expiry_menu_ref}
-                            align="end"
-                            className="min-w-24"
-                            onEscapeKeyDown={(event) => event.stopPropagation()}
-                          >
-                            {GHOST_EXPIRY_OPTIONS.map((days) => (
-                              <SelectItem key={days} value={String(days)}>
-                                {`${format_number(days)}${t("common.time_days_short")}`}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
+                            <SelectTrigger
+                              aria-label={t("common.hide_real_address_expiry", {
+                                days: ghost_expiry_days,
+                              })}
+                              className="h-7 w-auto shrink-0 gap-2 px-3 text-xs"
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent
+                              ref={expiry_menu_ref}
+                              align="end"
+                              className="min-w-24"
+                              onEscapeKeyDown={(event) =>
+                                event.stopPropagation()
+                              }
+                            >
+                              {GHOST_EXPIRY_OPTIONS.map((days) => (
+                                <SelectItem key={days} value={String(days)}>
+                                  {`${format_number(days)}${t("common.time_days_short")}`}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
                       </div>
                       {ghost_error && (
                         <div className="px-3 py-1.5">

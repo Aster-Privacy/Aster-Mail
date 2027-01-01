@@ -161,7 +161,7 @@ export function FieldDropdown({
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
-        className="z-[200] min-w-64 max-h-[420px]"
+        className="z-[200] min-w-64 max-h-[min(420px,var(--radix-dropdown-menu-content-available-height))]"
         sideOffset={6}
       >
         {sections.map((section, i) => (
@@ -174,7 +174,6 @@ export function FieldDropdown({
             {section.options.map((opt) => (
               <DropdownMenuItem
                 key={opt.value}
-                className="text-[12.5px]"
                 onSelect={() => on_pick(opt.value)}
               >
                 {t(opt.label_key)}

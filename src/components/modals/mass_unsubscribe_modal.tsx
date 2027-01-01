@@ -27,14 +27,19 @@ import {
   MagnifyingGlassIcon,
   CheckCircleIcon,
 } from "@heroicons/react/24/solid";
-import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 import { Checkbox } from "@aster/ui";
 
 import { FaviconOrInitial } from "@/components/ui/favicon_or_initial";
 import { take_checkbox_row_click } from "@/lib/checkbox_row_click";
 import { use_shift_range_select } from "@/lib/use_shift_range_select";
-import { Modal, ModalBody } from "@/components/ui/modal";
+import {
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { Spinner } from "@/components/ui/spinner";
 import { batched_bulk_patch_metadata } from "@/services/api/mail";
 import {
@@ -522,26 +527,12 @@ export function MassUnsubscribeModal({
       close_on_overlay={!is_unsubscribing}
       is_open={is_open}
       on_close={on_close}
-      show_close_button={false}
       size="md"
     >
-      <div className="flex flex-col" style={{ height: "520px" }}>
-        <div className="flex items-center justify-between px-6 py-5 flex-shrink-0">
-          <h2
-            className="text-[16px] font-semibold"
-            style={{ color: "var(--text-primary)" }}
-          >
-            {t("settings.bulk_unsubscribe")}
-          </h2>
-          <button
-            aria-label={t("common.close")}
-            className="p-1.5 rounded-xl transition-colors hover:bg-[var(--aster-hover)]"
-            style={{ color: "var(--text-muted)" }}
-            onClick={on_close}
-          >
-            <XMarkIcon className="w-4 h-4" />
-          </button>
-        </div>
+      <div className="flex h-[520px] max-h-[calc(100dvh-2rem)] flex-col">
+        <ModalHeader className="flex-shrink-0">
+          <ModalTitle>{t("settings.bulk_unsubscribe")}</ModalTitle>
+        </ModalHeader>
 
         <ModalBody className="p-0 flex-1 overflow-hidden flex flex-col">
           <AnimatePresence mode="wait">
@@ -633,7 +624,7 @@ export function MassUnsubscribeModal({
                 key="content"
                 className="flex flex-col flex-1 overflow-hidden"
               >
-                <div className="px-3 py-2.5 flex-shrink-0">
+                <div className="px-6 pb-3 flex-shrink-0">
                   <div className="relative">
                     <MagnifyingGlassIcon
                       className="absolute start-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5"
@@ -707,7 +698,7 @@ export function MassUnsubscribeModal({
                       return (
                         <button
                           key={sub.id}
-                          className="w-full flex items-center gap-3 px-4 py-2 cursor-pointer select-none transition-colors"
+                          className="w-full flex items-center gap-3 px-6 py-2 cursor-pointer select-none transition-colors"
                           style={{ backgroundColor: "transparent" }}
                           onClick={(e) => {
                             if (take_checkbox_row_click(e))
@@ -727,7 +718,7 @@ export function MassUnsubscribeModal({
                             onCheckedChange={() => handle_select(index)}
                             onClick={(e) => e.stopPropagation()}
                           />
-                          <div className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 overflow-hidden bg-black/[0.03] dark:bg-white/[0.04]">
+                          <div className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 overflow-hidden">
                             <FaviconOrInitial
                               initial={sub.sender_name.charAt(0)}
                               initial_class_name="text-[11px] font-medium"
@@ -761,12 +752,10 @@ export function MassUnsubscribeModal({
                   )}
                 </div>
 
-                <div
-                  className="flex items-center justify-between px-4 py-3 flex-shrink-0"
-                  style={{ borderTop: "1px solid var(--border-secondary)" }}
-                >
+                <ModalFooter className="flex-shrink-0 pt-4">
                   <button
-                    className="flex items-center gap-3 text-[12px] font-medium"
+                    className="me-auto flex items-center gap-3 text-[12px] font-medium"
+                    type="button"
                     style={{ color: "var(--text-muted)" }}
                     onClick={(e) => {
                       if (take_checkbox_row_click(e)) handle_select_all();
@@ -780,6 +769,9 @@ export function MassUnsubscribeModal({
                       ? `${selected_ids.size} ${t("common.selected")}`
                       : t("common.select_all")}
                   </button>
+                  <Button variant="outline" onClick={on_close}>
+                    {t("common.cancel")}
+                  </Button>
                   <Button
                     disabled={selected_ids.size === 0}
                     variant="depth"
@@ -788,7 +780,7 @@ export function MassUnsubscribeModal({
                     {t("mail.unsubscribe")}
                     {selected_ids.size > 0 ? ` (${selected_ids.size})` : ""}
                   </Button>
-                </div>
+                </ModalFooter>
               </div>
             )}
           </AnimatePresence>

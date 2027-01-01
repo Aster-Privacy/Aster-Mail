@@ -39,6 +39,15 @@ export function AliasAtIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function AliasAtSolidIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...LINE_PROPS} strokeWidth={2.8} {...props}>
+      <path d="M15.375 12A3.375 3.375 0 1 1 8.625 12A3.375 3.375 0 1 1 15.375 12Z" />
+      <path d="M15.375 9V13.5A2.8125 2.8125 0 0 0 21 13.5V12A9 9 0 1 0 18.894 17.785" />
+    </svg>
+  );
+}
+
 export function GhostMaskIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...LINE_PROPS} {...props}>

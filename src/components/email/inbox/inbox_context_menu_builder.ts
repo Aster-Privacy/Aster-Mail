@@ -758,9 +758,11 @@ export function build_context_menu_actions(
       current_view !== "drafts" &&
       current_view !== "scheduled" &&
       is_list_email_in_trash(email, current_view);
-    const needs_confirm = is_permanent
-      ? preferences.confirm_before_permanent_delete !== false
-      : preferences.confirm_before_delete;
+    const needs_confirm =
+      current_view === "scheduled" ||
+      (is_permanent
+        ? preferences.confirm_before_permanent_delete !== false
+        : preferences.confirm_before_delete);
 
     if (needs_confirm) {
       set_pending_delete_email(email);

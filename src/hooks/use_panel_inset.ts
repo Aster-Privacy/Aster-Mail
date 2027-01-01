@@ -89,7 +89,18 @@ export function use_panel_inset(
     inset_owner = owner;
 
     const sync_inset = () => {
-      set_inset(Math.round(panel.getBoundingClientRect().width));
+      const rect = panel.getBoundingClientRect();
+
+      if (rect.width === 0) {
+        set_inset(0);
+
+        return;
+      }
+
+      const is_rtl = getComputedStyle(panel).direction === "rtl";
+      const covered = is_rtl ? rect.right : window.innerWidth - rect.left;
+
+      set_inset(Math.max(0, Math.round(covered)));
     };
 
     sync_inset();

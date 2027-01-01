@@ -504,7 +504,7 @@ export function ProfilePictureDialogView({
 
                   {error && (
                     <p
-                      className="pt-3 text-center text-xs font-medium text-[var(--color-danger)]"
+                      className="pt-3 text-center text-xs font-medium text-red-600 dark:text-red-400"
                       role="alert"
                     >
                       {error}
@@ -635,7 +635,7 @@ export function ProfilePictureDialogView({
                                 {credit && (
                                   <p
                                     aria-hidden="true"
-                                    className="profile_picture_credit break-words text-center text-[10px] leading-snug text-txt-muted"
+                                    className="profile_picture_credit break-words text-center text-[11px] leading-snug text-txt-muted"
                                     dir="auto"
                                   >
                                     {credit}
@@ -649,7 +649,7 @@ export function ProfilePictureDialogView({
                     </div>
                     {(gallery_error || error) && (
                       <p
-                        className="pt-3 text-center text-xs font-medium text-[var(--color-danger)]"
+                        className="pt-3 text-center text-xs font-medium text-red-600 dark:text-red-400"
                         role="alert"
                       >
                         {error || t("common.failed_upload_image")}

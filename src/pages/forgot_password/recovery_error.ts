@@ -54,6 +54,10 @@ export function recovery_error_message(
     return t("auth.invalid_recovery_code");
   }
 
+  if (response.code === "NETWORK_ERROR" || response.code === "TIMEOUT_ERROR") {
+    return t("errors.network");
+  }
+
   return t("auth.recovery_failed");
 }
 

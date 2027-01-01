@@ -373,6 +373,11 @@ export function SubscriptionsContent({
   const handle_open_unsubscribe_page = useCallback(
     (e: React.MouseEvent, sub: CachedSubscription) => {
       e.stopPropagation();
+      if (manual_page_url(sub)) {
+        set_unsubscribe_flow({ senders: [sub], start_phase: "pages" });
+
+        return;
+      }
       const link = get_manual_unsubscribe_url(sub);
 
       if (link) {
@@ -453,7 +458,7 @@ export function SubscriptionsContent({
       ) : (
         <div className="aster_scrollbar_thin flex-1 overflow-y-auto px-4 pb-4 pt-1">
           {current_list.length > 0 && (
-            <div className="mb-1 flex min-h-10 w-full items-stretch rounded-lg hover:bg-black/[0.02] dark:hover:bg-white/[0.02]">
+            <div className="mb-1 flex min-h-10 w-full items-stretch rounded-lg hover:bg-[var(--aster-hover)]">
               <Checkbox
                 checked={
                   visible_selected_count > 0 &&
@@ -629,9 +634,22 @@ function SubscriptionRow({
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-txt-primary truncate">
-            {shown_name}
-          </span>
+          {is_clickable ? (
+            <button
+              className="min-w-0 cursor-pointer truncate rounded-sm text-start text-sm font-medium text-txt-primary"
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                on_click(sub);
+              }}
+            >
+              {shown_name}
+            </button>
+          ) : (
+            <span className="text-sm font-medium text-txt-primary truncate">
+              {shown_name}
+            </span>
+          )}
           <Badge
             className="flex-shrink-0 whitespace-nowrap"
             color={get_category_badge_color(sub.category)}
@@ -645,11 +663,10 @@ function SubscriptionRow({
             />
           )}
         </div>
-        <div className="flex items-center gap-2 text-xs text-txt-muted">
+        <div className="flex items-center gap-3 text-xs text-txt-muted">
           <span className="truncate" data-selectable="">
             {sub.sender_email}
           </span>
-          <span>·</span>
           <span className="flex-shrink-0">
             {sub.email_count === 1
               ? t("common.one_email")
@@ -657,7 +674,6 @@ function SubscriptionRow({
                   count: sub.email_count,
                 })}
           </span>
-          <span>·</span>
           <span className="flex-shrink-0">
             {format_relative_date(sub.last_received, t)}
           </span>

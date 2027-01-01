@@ -869,33 +869,39 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
           return;
         }
 
+        const with_saved_form = (c: DecryptedContact): DecryptedContact =>
+          saved_contact(
+            {
+              ...c,
+              ...saved_form,
+              first_name: saved_form.first_name,
+              last_name: saved_form.last_name,
+              emails: saved_form.emails,
+              phone: saved_form.phone || undefined,
+              company: saved_form.company || undefined,
+              job_title: saved_form.job_title || undefined,
+              birthday: saved_form.birthday || undefined,
+              notes: saved_form.notes || undefined,
+              address: saved_form.address,
+              social_links: saved_form.social_links,
+              email_entries: saved_form.email_entries,
+              phone_entries: saved_form.phone_entries,
+              address_entries: saved_form.address_entries,
+              is_favorite: saved_form.is_favorite ?? c.is_favorite,
+            },
+            result,
+          );
+
         set_contacts((prev) =>
           prev.map((c) =>
-            c.id === editing_contact.id
-              ? saved_contact(
-                  {
-                    ...c,
-                    ...saved_form,
-                    first_name: saved_form.first_name,
-                    last_name: saved_form.last_name,
-                    emails: saved_form.emails,
-                    phone: saved_form.phone || undefined,
-                    company: saved_form.company || undefined,
-                    job_title: saved_form.job_title || undefined,
-                    birthday: saved_form.birthday || undefined,
-                    notes: saved_form.notes || undefined,
-                    address: saved_form.address,
-                    social_links: saved_form.social_links,
-                    email_entries: saved_form.email_entries,
-                    phone_entries: saved_form.phone_entries,
-                    address_entries: saved_form.address_entries,
-                    is_favorite: saved_form.is_favorite ?? c.is_favorite,
-                  },
-                  result,
-                )
-              : c,
+            c.id === editing_contact.id ? with_saved_form(c) : c,
           ),
         );
+        set_selected_contact((prev) =>
+          prev && prev.id === editing_contact.id ? with_saved_form(prev) : prev,
+        );
+        set_show_create(false);
+        show_toast(t("common.contact_saved"), "success");
       } else {
         const result = await create_contact_encrypted(saved_form);
 
@@ -929,11 +935,7 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
         set_contacts((prev) => [new_contact, ...prev]);
         set_show_create(false);
         open_contact_detail(new_contact);
-
-        return;
       }
-      set_show_create(false);
-      close_contact_detail();
     } catch (caught) {
       ignore_error(
         "pages/mobile/use_mobile_contacts_state:use_mobile_contacts_state",
@@ -950,13 +952,7 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
     } finally {
       set_is_saving(false);
     }
-  }, [
-    form_data,
-    editing_contact,
-    t,
-    open_contact_detail,
-    close_contact_detail,
-  ]);
+  }, [form_data, editing_contact, t, open_contact_detail]);
 
   const favorites_count = useMemo(
     () => contacts.filter((c) => c.is_favorite).length,

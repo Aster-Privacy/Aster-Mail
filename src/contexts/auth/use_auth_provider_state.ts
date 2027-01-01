@@ -107,6 +107,7 @@ import {
 import { ensure_default_labels } from "@/services/labels/ensure_defaults";
 import { ensure_pgp_key_published } from "@/services/crypto/ensure_pgp_key_published";
 import { preload_openpgp } from "@/services/crypto/openpgp_loader";
+import { show_session_ended_toast } from "@/components/toast/session_ended_toast";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
   pick_sign_out_survivor,
@@ -138,9 +139,7 @@ import {
   get_tab_account_id,
   set_account_choice_required,
 } from "@/lib/tab_account";
-import {
-  clear_session_unlock,
-} from "@/services/app_lock_store";
+import { clear_session_unlock } from "@/services/app_lock_store";
 import { release_app_lock } from "@/services/app_lock_unlock";
 import { delete_category_index_for_account } from "@/services/category_index";
 import { ignore_error } from "@/lib/ignore_error";
@@ -246,7 +245,7 @@ export function use_auth_provider_state() {
 
       if (return_path) params.set("next", return_path);
 
-      show_toast(t("common.session_expired_sign_in"), "error");
+      show_session_ended_toast(t);
       navigate(`/sign-in?${params.toString()}`);
     },
     [navigate, set_is_adding_account, t],
@@ -470,7 +469,7 @@ export function use_auth_provider_state() {
             if (fallback) {
               await storage_switch_account(fallback.id);
               navigate(
-                `/sign-in?u=${encodeURIComponent(fallback.user.email.split("@")[0] ?? "")}`,
+                `/sign-in?u=${encodeURIComponent(fallback.user.email)}`,
               );
             } else {
               navigate("/sign-in");
@@ -561,226 +560,229 @@ export function use_auth_provider_state() {
     ],
   );
 
-  const clear_local_auth_data = useCallback(
-    async (options?: PurgeOptions) => {
-      note_sign_out_attempt();
-      if (await purge_all_local_data(options)) clear_pending_sign_out();
+  const clear_local_auth_data = useCallback(async (options?: PurgeOptions) => {
+    note_sign_out_attempt();
+    if (await purge_all_local_data(options)) clear_pending_sign_out();
 
-      set_state({
-        user: null,
-        is_loading: false,
-        is_authenticated: false,
-        has_keys: false,
-        accounts: [],
-        current_account_id: null,
-      });
-    },
-    [],
-  );
+    set_state({
+      user: null,
+      is_loading: false,
+      is_authenticated: false,
+      has_keys: false,
+      accounts: [],
+      current_account_id: null,
+    });
+  }, []);
 
   const logout_in_flight = useRef(false);
 
-  const logout = useCallback(async (options?: { keeps_keys: boolean }) => {
-    if (logout_in_flight.current) return;
-    logout_in_flight.current = true;
+  const logout = useCallback(
+    async (options?: { keeps_keys: boolean }) => {
+      if (logout_in_flight.current) return;
+      logout_in_flight.current = true;
 
-    const current_id = state.current_account_id;
-    const other = pick_sign_out_survivor(state.accounts, current_id);
-    let nav_target = other ? "/" : "/sign-in";
-    let reload_into_survivor = false;
-    const keeps_survivor = Boolean(other && current_id);
-    const keeps_saved_list = Boolean(
-      !other && current_id && accounts_storage_unreadable(),
-    );
-
-    const keeps_keys = options?.keeps_keys === true;
-    const kept = keeps_keys ? { keep_contact_keys: true as const } : {};
-    const only_current = current_id ? [current_id] : undefined;
-    const erase_account_ids = keeps_keys ? [] : only_current;
-
-    mark_sign_out_pending(
-      current_id && (other || keeps_saved_list)
-        ? {
-            kind: "account",
-            account_id: current_id,
-            survivor_id: other?.id ?? null,
-            ...kept,
-          }
-        : { kind: "all", erase_account_ids },
-    );
-    begin_sign_out();
-    const fallback_timer = window.setTimeout(() => {
-      try {
-        if (has_tauri_runtime()) return;
-        hard_redirect(nav_target);
-      } catch (caught) {
-        ignore_error(
-          "contexts/auth/use_auth_provider_state:use_auth_provider_state",
-          caught,
-        );
-      }
-    }, SIGN_OUT_FALLBACK_MS);
-
-    if (!keeps_survivor && !keeps_saved_list) mark_explicit_sign_out();
-    pause_sibling_auto_sign_in();
-
-    try {
-      api_client.begin_intentional_logout();
-      try {
-        sync_client.disconnect();
-      } catch (e) {
-        safe_log_error(e);
-      }
-
-      const release_remote_session = async (): Promise<void> => {
-        if (current_id && (other || keeps_saved_list)) {
-          await with_timeout(
-            forget_device_account(
-              (await get_all_accounts()).find((a) => a.id === current_id)
-                ?.device_id,
-            ),
-            2000,
-          ).catch((caught) =>
-            ignore_error(
-              "contexts/auth/use_auth_provider_state:use_auth_provider_state",
-              caught,
-            ),
-          );
-        } else {
-          await with_timeout(clear_device_session(), 2000).catch((caught) =>
-            ignore_error(
-              "contexts/auth/use_auth_provider_state:use_auth_provider_state",
-              caught,
-            ),
-          );
-        }
-
-        if (current_id && uses_account_hub()) {
-          await with_timeout(sign_out_hub_accounts([current_id]), 2500).catch(
-            (caught) =>
-              ignore_error(
-                "contexts/auth/use_auth_provider_state:use_auth_provider_state",
-                caught,
-              ),
-          );
-        }
-
-        if (current_id) {
-          await with_timeout(release_app_lock(current_id), 4000).catch(
-            (caught) =>
-              ignore_error(
-                "contexts/auth/use_auth_provider_state:use_auth_provider_state",
-                caught,
-              ),
-          );
-        }
-
-        if (current_id) {
-          await with_timeout(leave_guard_on_sign_out(current_id), 3000).catch(
-            (caught) =>
-              ignore_error(
-                "contexts/auth/use_auth_provider_state:use_auth_provider_state",
-                caught,
-              ),
-          );
-        }
-
-        await with_timeout(
-          api_client
-            .post("/core/v1/auth/logout", {})
-            .then(note_sign_out_response),
-          3000,
-        );
-      };
-
-      await with_timeout(release_remote_session(), SIGN_OUT_NETWORK_BUDGET_MS);
-      await with_timeout(
-        announce_sign_out([current_id ?? state.user?.id]),
-        1000,
+      const current_id = state.current_account_id;
+      const other = pick_sign_out_survivor(state.accounts, current_id);
+      let nav_target = other ? "/" : "/sign-in";
+      let reload_into_survivor = false;
+      const keeps_survivor = Boolean(other && current_id);
+      const keeps_saved_list = Boolean(
+        !other && current_id && accounts_storage_unreadable(),
       );
 
-      if (other && current_id) {
-        await run_pending_sign_out({
-          kind: "account",
-          account_id: current_id,
-          survivor_id: other.id,
-          ...kept,
-        });
+      const keeps_keys = options?.keeps_keys === true;
+      const kept = keeps_keys ? { keep_contact_keys: true as const } : {};
+      const only_current = current_id ? [current_id] : undefined;
+      const erase_account_ids = keeps_keys ? [] : only_current;
 
-        if (await resume_surviving_account(other)) {
-          reload_into_survivor = true;
-          nav_target = await survivor_tab_path(other.id, "/");
-
-          return;
-        }
-
-        const survivor_local = other.user.email.split("@")[0] ?? "";
-
-        request_account_choice();
-        set_state((prev) => ({
-          ...prev,
-          user: null,
-          is_loading: false,
-          is_authenticated: false,
-          has_keys: false,
-          accounts: prev.accounts.filter((a) => a.id !== current_id),
-          current_account_id: other.id,
-        }));
-        set_is_adding_account(true);
-        nav_target = `${await survivor_tab_path(other.id, "/sign-in")}?u=${encodeURIComponent(survivor_local)}`;
-      } else if (keeps_saved_list && current_id) {
-        await run_pending_sign_out({
-          kind: "account",
-          account_id: current_id,
-          survivor_id: null,
-          ...kept,
-        });
-        api_client.clear_auth_data();
-        set_state((prev) => ({
-          ...prev,
-          user: null,
-          is_loading: false,
-          is_authenticated: false,
-          has_keys: false,
-          accounts: prev.accounts.filter((a) => a.id !== current_id),
-          current_account_id: null,
-        }));
-        nav_target = "/sign-in";
-      } else {
-        await with_timeout(
-          clear_local_auth_data({
-            erase_contact_keys: true,
-            erase_account_ids,
-          }),
-          SIGN_OUT_WIPE_BUDGET_MS,
-        );
-        nav_target = "/sign-in";
-      }
-    } catch (e) {
-      safe_log_error(e);
-    } finally {
-      clearTimeout(fallback_timer);
-      logout_in_flight.current = false;
-      try {
-        if (reload_into_survivor) {
+      mark_sign_out_pending(
+        current_id && (other || keeps_saved_list)
+          ? {
+              kind: "account",
+              account_id: current_id,
+              survivor_id: other?.id ?? null,
+              ...kept,
+            }
+          : { kind: "all", erase_account_ids },
+      );
+      begin_sign_out();
+      const fallback_timer = window.setTimeout(() => {
+        try {
+          if (has_tauri_runtime()) return;
           hard_redirect(nav_target);
-        } else if (!has_tauri_runtime()) {
-          navigate(nav_target);
+        } catch (caught) {
+          ignore_error(
+            "contexts/auth/use_auth_provider_state:use_auth_provider_state",
+            caught,
+          );
         }
-      } catch (caught) {
-        ignore_error(
-          "contexts/auth/use_auth_provider_state:use_auth_provider_state",
-          caught,
+      }, SIGN_OUT_FALLBACK_MS);
+
+      if (!keeps_survivor && !keeps_saved_list) mark_explicit_sign_out();
+      pause_sibling_auto_sign_in();
+
+      try {
+        api_client.begin_intentional_logout();
+        try {
+          sync_client.disconnect();
+        } catch (e) {
+          safe_log_error(e);
+        }
+
+        const release_remote_session = async (): Promise<void> => {
+          if (current_id && (other || keeps_saved_list)) {
+            await with_timeout(
+              forget_device_account(
+                (await get_all_accounts()).find((a) => a.id === current_id)
+                  ?.device_id,
+              ),
+              2000,
+            ).catch((caught) =>
+              ignore_error(
+                "contexts/auth/use_auth_provider_state:use_auth_provider_state",
+                caught,
+              ),
+            );
+          } else {
+            await with_timeout(clear_device_session(), 2000).catch((caught) =>
+              ignore_error(
+                "contexts/auth/use_auth_provider_state:use_auth_provider_state",
+                caught,
+              ),
+            );
+          }
+
+          if (current_id && uses_account_hub()) {
+            await with_timeout(sign_out_hub_accounts([current_id]), 2500).catch(
+              (caught) =>
+                ignore_error(
+                  "contexts/auth/use_auth_provider_state:use_auth_provider_state",
+                  caught,
+                ),
+            );
+          }
+
+          if (current_id) {
+            await with_timeout(release_app_lock(current_id), 4000).catch(
+              (caught) =>
+                ignore_error(
+                  "contexts/auth/use_auth_provider_state:use_auth_provider_state",
+                  caught,
+                ),
+            );
+          }
+
+          if (current_id) {
+            await with_timeout(leave_guard_on_sign_out(current_id), 3000).catch(
+              (caught) =>
+                ignore_error(
+                  "contexts/auth/use_auth_provider_state:use_auth_provider_state",
+                  caught,
+                ),
+            );
+          }
+
+          await with_timeout(
+            api_client
+              .post("/core/v1/auth/logout", {})
+              .then(note_sign_out_response),
+            3000,
+          );
+        };
+
+        await with_timeout(
+          release_remote_session(),
+          SIGN_OUT_NETWORK_BUDGET_MS,
         );
+        await with_timeout(
+          announce_sign_out([current_id ?? state.user?.id]),
+          1000,
+        );
+
+        if (other && current_id) {
+          await run_pending_sign_out({
+            kind: "account",
+            account_id: current_id,
+            survivor_id: other.id,
+            ...kept,
+          });
+
+          if (await resume_surviving_account(other)) {
+            reload_into_survivor = true;
+            nav_target = await survivor_tab_path(other.id, "/");
+
+            return;
+          }
+
+          const survivor_local = other.user.email;
+
+          request_account_choice();
+          set_state((prev) => ({
+            ...prev,
+            user: null,
+            is_loading: false,
+            is_authenticated: false,
+            has_keys: false,
+            accounts: prev.accounts.filter((a) => a.id !== current_id),
+            current_account_id: other.id,
+          }));
+          set_is_adding_account(true);
+          nav_target = `${await survivor_tab_path(other.id, "/sign-in")}?u=${encodeURIComponent(survivor_local)}`;
+        } else if (keeps_saved_list && current_id) {
+          await run_pending_sign_out({
+            kind: "account",
+            account_id: current_id,
+            survivor_id: null,
+            ...kept,
+          });
+          api_client.clear_auth_data();
+          set_state((prev) => ({
+            ...prev,
+            user: null,
+            is_loading: false,
+            is_authenticated: false,
+            has_keys: false,
+            accounts: prev.accounts.filter((a) => a.id !== current_id),
+            current_account_id: null,
+          }));
+          nav_target = "/sign-in";
+        } else {
+          await with_timeout(
+            clear_local_auth_data({
+              erase_contact_keys: true,
+              erase_account_ids,
+            }),
+            SIGN_OUT_WIPE_BUDGET_MS,
+          );
+          nav_target = "/sign-in";
+        }
+      } catch (e) {
+        safe_log_error(e);
+      } finally {
+        clearTimeout(fallback_timer);
+        logout_in_flight.current = false;
+        try {
+          if (reload_into_survivor) {
+            hard_redirect(nav_target);
+          } else if (!has_tauri_runtime()) {
+            navigate(nav_target);
+          }
+        } catch (caught) {
+          ignore_error(
+            "contexts/auth/use_auth_provider_state:use_auth_provider_state",
+            caught,
+          );
+        }
       }
-    }
-  }, [
-    clear_local_auth_data,
-    navigate,
-    state.accounts,
-    state.current_account_id,
-    state.user?.id,
-  ]);
+    },
+    [
+      clear_local_auth_data,
+      navigate,
+      state.accounts,
+      state.current_account_id,
+      state.user?.id,
+    ],
+  );
 
   const logout_all_handler = useCallback(async () => {
     mark_sign_out_pending({ kind: "all" });
@@ -817,11 +819,12 @@ export function use_auth_provider_state() {
         );
 
         if (uses_account_hub()) {
-          await with_timeout(sign_out_hub_accounts("all"), 2500).catch((caught) =>
-            ignore_error(
-              "contexts/auth/use_auth_provider_state:use_auth_provider_state",
-              caught,
-            ),
+          await with_timeout(sign_out_hub_accounts("all"), 2500).catch(
+            (caught) =>
+              ignore_error(
+                "contexts/auth/use_auth_provider_state:use_auth_provider_state",
+                caught,
+              ),
           );
         }
 
@@ -845,10 +848,7 @@ export function use_auth_provider_state() {
         );
       };
 
-      await with_timeout(
-        release_remote_sessions(),
-        SIGN_OUT_NETWORK_BUDGET_MS,
-      );
+      await with_timeout(release_remote_sessions(), SIGN_OUT_NETWORK_BUDGET_MS);
       await with_timeout(
         announce_sign_out([
           state.current_account_id,
@@ -886,6 +886,14 @@ export function use_auth_provider_state() {
   ]);
 
   useEffect(() => {
+    const show_sign_out_notice = (message_key: TranslationKey | null) => {
+      if (message_key === "common.session_expired_sign_in") {
+        show_session_ended_toast(t);
+      } else if (message_key) {
+        show_toast(t(message_key), "info");
+      }
+    };
+
     const sign_out_keeping_other_accounts = async (
       message_key: TranslationKey | null,
       reason?: string,
@@ -928,7 +936,7 @@ export function use_auth_provider_state() {
 
         if (path === "/sign-in" || keep_device_pairing) return;
 
-        if (message_key) show_toast(t(message_key), "info");
+        show_sign_out_notice(message_key);
         await api_client
           .clear_session_cookies()
           .catch((caught) =>
@@ -937,7 +945,7 @@ export function use_auth_provider_state() {
               caught,
             ),
           );
-        if (!stays_open_signed_out(path)) navigate(restore_path(""));
+        if (!stays_open_signed_out(path)) navigate(restore_path("", reason));
 
         return;
       }
@@ -975,9 +983,9 @@ export function use_auth_provider_state() {
 
       if (path === "/sign-in" || keep_device_pairing) return;
 
-      const local = target?.user.email.split("@")[0] ?? "";
+      const local = target?.user.email ?? "";
 
-      if (message_key) show_toast(t(message_key), "info");
+      show_sign_out_notice(message_key);
       if (!stays_open_signed_out(path)) navigate(restore_path(local, reason));
     };
 
@@ -1033,7 +1041,10 @@ export function use_auth_provider_state() {
         await api_client.clear_session_cookies();
       }
 
-      await sign_out_keeping_other_accounts("common.signed_out_inactivity");
+      await sign_out_keeping_other_accounts(
+        "common.signed_out_inactivity",
+        "inactivity",
+      );
     };
 
     const handle_signed_out_elsewhere = async () => {
@@ -1052,7 +1063,10 @@ export function use_auth_provider_state() {
     };
 
     const handle_session_revoked = async () => {
-      await sign_out_keeping_other_accounts("common.device_revoked");
+      await sign_out_keeping_other_accounts(
+        "common.device_revoked",
+        "device_revoked",
+      );
     };
 
     const handle_identity_mismatch_event = (event: Event) => {

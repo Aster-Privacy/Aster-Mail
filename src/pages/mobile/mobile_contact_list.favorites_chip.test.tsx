@@ -32,8 +32,12 @@ vi.mock("@/provider", () => ({
   use_should_reduce_motion: () => true,
 }));
 
+const contact_groups = vi.hoisted(() => ({
+  list: [] as { id: string; name: string; color: string }[],
+}));
+
 vi.mock("@/hooks/use_contact_groups", () => ({
-  use_contact_groups: () => ({ groups: [] }),
+  use_contact_groups: () => ({ groups: contact_groups.list }),
 }));
 
 vi.mock("@/components/mobile/mobile_header", () => ({
@@ -52,6 +56,7 @@ function render_list(
   filter: "all" | "favorites",
   favorites_count: number,
   set_filter: (v: "all" | "favorites") => void,
+  group_filter: string | null = null,
 ) {
   root.render(
     <MobileContactList
@@ -61,7 +66,7 @@ function render_list(
       favorites_count={favorites_count}
       filter={filter}
       filtered_contacts={[]}
-      group_filter={null}
+      group_filter={group_filter}
       grouped={[]}
       is_loading={false}
       is_select_mode={false}
@@ -136,5 +141,26 @@ describe("mobile contact list favorites chip", () => {
     expect(chip).not.toBeNull();
     expect(chip?.className).toContain("bg-[var(--accent-color)]");
     expect(chip?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("marks only the group chip as selected while a group is chosen", async () => {
+    contact_groups.list = [{ id: "g1", name: "Team", color: "#3b82f6" }];
+
+    await act(async () => {
+      render_list(root, "all", 0, noop, "g1");
+    });
+    contact_groups.list = [];
+
+    const chips = Array.from(
+      container.querySelectorAll<HTMLButtonElement>("button[aria-pressed]"),
+    );
+    const all_chip = chips.find((b) =>
+      b.textContent?.includes("common.contacts"),
+    );
+    const group_chip = chips.find((b) => b.textContent?.includes("Team"));
+
+    expect(all_chip?.getAttribute("aria-pressed")).toBe("false");
+    expect(all_chip?.className).not.toContain("bg-[var(--accent-color)]");
+    expect(group_chip?.getAttribute("aria-pressed")).toBe("true");
   });
 });

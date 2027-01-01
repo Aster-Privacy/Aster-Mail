@@ -182,7 +182,7 @@ function MenuItem({
 }: MenuItemProps) {
   return (
     <button
-      className={`w-full text-start px-2.5 py-1.5 text-[13px] rounded-[var(--aster-radius-item)] transition-colors hover:bg-[var(--aster-floating-hover)] disabled:opacity-40 disabled:pointer-events-none ${danger ? "text-red-500" : "text-txt-primary"}`}
+      className={`w-full text-start px-2.5 py-1.5 text-[13px] rounded-[var(--aster-radius-item)] transition-colors hover:bg-[var(--aster-floating-hover)] disabled:opacity-40 disabled:pointer-events-none ${danger ? "text-red-600 dark:text-red-400" : "text-txt-primary"}`}
       data-testid={test_id}
       disabled={disabled}
       role="menuitem"

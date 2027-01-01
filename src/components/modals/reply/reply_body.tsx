@@ -224,9 +224,12 @@ export function ReplyBody({
                 ref={message_editor_ref}
                 contentEditable
                 suppressContentEditableWarning
+                aria-label={t("common.write_your_reply")}
+                aria-multiline="true"
                 className="w-full h-full text-sm leading-relaxed border-none outline-none bg-transparent text-txt-primary"
                 data-compose-editor=""
                 data-placeholder={t("common.write_your_reply")}
+                role="textbox"
                 spellCheck={spellcheck}
                 style={{
                   minHeight: "150px",
@@ -439,6 +442,7 @@ export function ReplyBody({
             ),
             expiration_picker_element: (
               <ExpirationPicker
+                clear_disabled={is_sending}
                 disabled={is_sending}
                 expires_at={expires_at}
                 on_expiration_change={set_expires_at}

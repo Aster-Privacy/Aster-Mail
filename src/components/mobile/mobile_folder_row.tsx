@@ -20,9 +20,13 @@
 //
 import type { MobileDrawerFolderRowProps } from "@aster/ui";
 
-import { LockClosedIcon, LockOpenIcon } from "@heroicons/react/24/outline";
-import { FolderIcon } from "@heroicons/react/24/solid";
+import {
+  FolderIcon,
+  LockClosedIcon,
+  LockOpenIcon,
+} from "@heroicons/react/24/solid";
 
+import { use_i18n } from "@/lib/i18n/context";
 import { SidebarNavButton } from "@/components/mobile/sidebar_nav_button";
 
 const GUIDE_CLASS = "pointer-events-none absolute top-0 bottom-0 w-px";
@@ -42,6 +46,7 @@ export function MobileFolderRow({
   on_long_press,
   on_toggle_lock,
 }: Omit<MobileDrawerFolderRowProps, "locale">) {
+  const { t } = use_i18n();
   const guide_style = (level: number) => ({
     left: `${level * 16 + 10}px`,
     backgroundColor: "var(--border-primary)",
@@ -95,6 +100,11 @@ export function MobileFolderRow({
         trailing={
           show_lock_toggle && (
             <button
+              aria-label={
+                lock_closed
+                  ? t("common.unlock_folder")
+                  : t("common.lock_folder")
+              }
               className="flex h-7 w-7 items-center justify-center rounded-[8px] text-[var(--text-muted)] active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={(e) => {

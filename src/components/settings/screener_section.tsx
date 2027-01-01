@@ -34,7 +34,6 @@ import {
 } from "react";
 import {
   ClockIcon,
-  MagnifyingGlassIcon,
   ShieldCheckIcon,
   UserPlusIcon,
 } from "@/components/icons/theme_icons";
@@ -47,9 +46,9 @@ import {
   SettingToggleRow,
 } from "@aster/ui";
 
+import { SearchField } from "@/components/ui/search_field";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_auth } from "@/contexts/auth_context";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -429,19 +428,12 @@ function AccountScreenerSection() {
           </p>
         ) : (
           <>
-            <div className="relative mb-2 max-w-xs">
-              <MagnifyingGlassIcon className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-txt-muted" />
-              <Input
-                aria-label={t("settings.screener_decisions_search")}
-                className="aster_input_tonal"
-                placeholder={t("settings.screener_decisions_search")}
-                size="md"
-                style={{ paddingInlineStart: "38px" }}
-                type="search"
-                value={query}
-                onChange={(event) => set_query(event.target.value)}
-              />
-            </div>
+            <SearchField
+              placeholder={t("settings.screener_decisions_search")}
+              value={query}
+              wrapper_class_name="mb-3"
+              on_value_change={set_query}
+            />
             {shown.length === 0 ? (
               <p className="py-3 text-[14px] text-txt-secondary">
                 {t("settings.screener_decisions_no_match")}

@@ -103,6 +103,21 @@ async function render_sheet(is_open: boolean, on_schedule = vi.fn()) {
   return on_schedule;
 }
 
+describe("MobileScheduleSheet quick times", () => {
+  it.each([
+    ["Saturday", "2026-10-24T08:50:00Z", true],
+    ["Sunday", "2026-10-25T08:50:00Z", false],
+  ])("on a %s", async (_day, now, has_monday) => {
+    vi.setSystemTime(new Date(now));
+    await render_sheet(true);
+
+    expect(container.textContent).toContain("common.tomorrow_morning");
+    expect(container.textContent?.includes("common.monday_morning")).toBe(
+      has_monday,
+    );
+  });
+});
+
 describe("MobileScheduleSheet with time passing while open", () => {
   it("disables Confirm and explains why once the custom time passes", async () => {
     const on_schedule = await render_sheet(true);

@@ -752,18 +752,16 @@ export function use_tags({
           updated_at: new Date().toISOString(),
         };
 
-        set_state((prev) => {
-          const updated_tags = [...prev.tags, new_tag];
+        const updated_tags = [...cached_tags.data, new_tag];
 
-          cached_tags.data = updated_tags;
-          cached_tags.total = updated_tags.length;
-
-          return {
-            ...prev,
-            tags: updated_tags,
-            total: updated_tags.length,
-          };
-        });
+        cached_tags.data = updated_tags;
+        cached_tags.total = updated_tags.length;
+        set_state((prev) => ({
+          ...prev,
+          tags: updated_tags,
+          total: updated_tags.length,
+        }));
+        if (cached_tags.has_loaded) notify_tags_loaded();
 
         emit_tags_changed();
 

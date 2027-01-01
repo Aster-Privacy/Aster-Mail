@@ -95,6 +95,36 @@ afterEach(() => {
   container = null;
 });
 
+describe("MobileEmailList load error", () => {
+  it("names the problem and offers to try again", () => {
+    const on_refresh = vi.fn();
+
+    act(() => {
+      root!.render(
+        <MobileEmailList
+          has_load_error
+          current_view="inbox"
+          emails={[]}
+          has_more={false}
+          is_loading={false}
+          on_email_press={noop}
+          on_load_more={noop}
+          on_long_press={noop}
+          on_refresh={on_refresh}
+        />,
+      );
+    });
+
+    const error = container!.querySelector("[data-testid='list-error-state']")!;
+
+    expect(error.textContent).toContain("mail.list_load_failed_title");
+    expect(error.textContent).toContain("errors.connection_failed");
+
+    act(() => error.querySelector("button")!.click());
+    expect(on_refresh).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("MobileEmailList empty state", () => {
   it.each(["drafts", "inbox", "spam", "trash", "scheduled"])(
     "centers and balances the %s title and subtitle",

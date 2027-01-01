@@ -31,6 +31,8 @@ const state = vi.hoisted(() => ({
   plan_code: null as string | null,
   quota: null as { current: number; limit: number } | null,
   alias_counts: null as { count: number; max: number } | null,
+  domain_usage: undefined as { current: number; limit: number } | undefined,
+  directory_loads: 0,
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
@@ -82,7 +84,8 @@ vi.mock("@/components/settings/hooks/use_aliases", () => {
     use_aliases: () => ({
       aliases: [{ id: "a1" }, { id: "a2" }],
       domain_addresses: [{ id: "d1" }],
-      domains: [],
+      domains: [{ id: "x1" }, { id: "x2", is_shared: true }],
+      domain_usage: state.domain_usage,
       max_aliases: 3,
       alias_counts: state.alias_counts,
       set_show_create_alias_modal,
@@ -121,13 +124,34 @@ vi.mock("@/components/settings/aliases/alias_sending_blocks_section", () => ({
   AliasSendingBlocksSection: () => null,
 }));
 
-vi.mock("@/components/settings/alias_directories_section", () => ({
-  AliasDirectoriesSection: () => null,
+vi.mock("@/components/settings/alias_directories_section", async () => {
+  const { useEffect } = await import("react");
+
+  return {
+    AliasDirectoriesSection: () => {
+      useEffect(() => {
+        state.directory_loads += 1;
+      }, []);
+
+      return null;
+    },
+  };
+});
+
+vi.mock("@/components/settings/domains_app_card", () => ({
+  DomainsAppCard: () => null,
 }));
 
-vi.mock("@/components/settings/ghost_aliases_section", () => ({
-  GhostAliasesSection: () => null,
-}));
+vi.mock("@/components/settings/ghost_aliases_section", async () => {
+  const { AliasUsageMeter } =
+    await import("@/components/settings/aliases/alias_usage_meter");
+
+  return {
+    GhostAliasesSection: () => (
+      <AliasUsageMeter in_heading label="ghost 2/5" limit={5} used={2} />
+    ),
+  };
+});
 
 vi.mock("@/components/modals/confirmation_modal", () => ({
   ConfirmationModal: () => null,
@@ -139,6 +163,10 @@ import {
   dispatch_alias_settings_request,
   request_alias_settings,
 } from "@/components/settings/aliases/manage_alias_request";
+import {
+  request_settings_tab,
+  show_first_settings_tab,
+} from "@/components/settings/settings_content_helpers";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -158,6 +186,9 @@ beforeEach(() => {
   state.plan_code = null;
   state.quota = null;
   state.alias_counts = null;
+  state.domain_usage = undefined;
+  state.directory_loads = 0;
+  sessionStorage.clear();
 });
 
 async function render() {
@@ -211,6 +242,79 @@ describe("AliasesSection usage", () => {
     state.alias_counts = { count: 4, max: 15 };
     await render();
     expect(usage()).toContain("settings.alias_usage_used_of 5/15");
+  });
+});
+
+describe("AliasesSection domain usage", () => {
+  it("shows the domain limit on the domains tab", async () => {
+    state.domain_usage = { current: 1, limit: 3 };
+    await render();
+    await act(async () => request_settings_tab("domains"));
+    expect(usage()).toContain("settings.domain_usage_used_of 1/3");
+  });
+
+  it("shows no usage while the domain limit is unknown", async () => {
+    await render();
+    await act(async () => request_settings_tab("domains"));
+    expect(usage()).toBeNull();
+  });
+});
+
+describe("AliasesSection while switching tabs", () => {
+  it("shows each count only on the tab it belongs to", async () => {
+    state.plan_code = "star";
+    state.alias_counts = { count: 4, max: 15 };
+    state.domain_usage = { current: 1, limit: 3 };
+    await render();
+
+    for (const [tab, text] of [
+      ["domains", "settings.domain_usage_used_of 1/3"],
+      ["directories", null],
+      ["ghost", "ghost 2/5"],
+      ["sending", null],
+      ["preferences", null],
+      ["aliases", "settings.alias_usage_used_of 5/15"],
+    ] as const) {
+      await act(async () => request_settings_tab(tab));
+      if (text) expect(usage()).toContain(text);
+      else expect(usage()).toBeNull();
+    }
+  });
+
+  it("does not load a tab again when you come back to it", async () => {
+    await render();
+    await act(async () => request_settings_tab("directories"));
+    await act(async () => request_settings_tab("aliases"));
+    await act(async () => request_settings_tab("directories"));
+
+    expect(state.directory_loads).toBe(1);
+  });
+
+  it("gets the other tabs ready before you open them", async () => {
+    vi.useFakeTimers();
+    try {
+      await render();
+      expect(state.directory_loads).toBe(0);
+      await act(async () => vi.advanceTimersByTime(1000));
+      expect(state.directory_loads).toBe(1);
+      expect(usage()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("AliasesSection tab requests", () => {
+  const selected_tab = () =>
+    container.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
+
+  it("goes back to the first tab for a setting that lives there", async () => {
+    await render();
+    await act(async () => request_settings_tab("preferences"));
+    expect(selected_tab()).toBe("settings.alias_tab_preferences");
+
+    await act(async () => show_first_settings_tab());
+    expect(selected_tab()).toBe("settings.alias_tab_aliases");
   });
 });
 

@@ -1579,9 +1579,14 @@ export function use_popup_viewer({
     is_read,
   ]);
 
+  const draft_owner_id_ref = useRef(email_id);
+
+  draft_owner_id_ref.current = email_id;
+
   const handle_draft_saved = useCallback(
     (draft: SavedReplyDraft) => {
       if (!mail_item?.id) return;
+      if (mail_item.id !== draft_owner_id_ref.current) return;
 
       set_thread_draft(saved_reply_draft(draft, mail_item.thread_token));
     },

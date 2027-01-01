@@ -20,6 +20,11 @@
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { server_now } from "@/lib/server_clock";
+import {
+  app_hour12,
+  app_locale,
+  get_display_time_zone,
+} from "@/utils/date_format";
 
 export interface GuardErrorSource {
   server_code?: string | null;
@@ -55,11 +60,13 @@ export function format_guard_wait_time(iso: string): string {
 
   if (Number.isNaN(ms)) return "";
 
-  return new Date(ms).toLocaleString(undefined, {
+  return new Date(ms).toLocaleString(app_locale(), {
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
+    hour12: app_hour12(),
+    timeZone: get_display_time_zone(),
   });
 }
 

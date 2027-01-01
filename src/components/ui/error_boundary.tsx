@@ -18,14 +18,19 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { Component, ReactNode } from "react";
+import { Component, ReactNode, useState } from "react";
 import {
   ChunkRecoveryFallbackView,
   ComposeErrorFallbackView,
   EmailErrorFallbackView,
-  ErrorBoundaryView,
+  Button,
+  Island,
+  IslandRow,
 } from "@aster/ui";
+import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/solid";
 
+import { FullPageLoader } from "@/components/common/full_page_loader";
+import { MessagePage } from "@/components/common/message_page";
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { show_toast } from "@/components/toast/simple_toast";
 import { open_external } from "@/utils/open_link";
@@ -36,6 +41,7 @@ import {
   trigger_chunk_recovery,
 } from "@/lib/chunk_recovery";
 import { error_kind, report_client_error } from "@/services/error_reporter";
+import { hard_flush_and_reload } from "@/lib/version_check";
 import { status_page_url } from "@/lib/site_hosts";
 
 const RENDER_ERROR_FEATURE = "react_render";
@@ -101,40 +107,31 @@ export class ErrorBoundary extends Component<
 
       const error = this.state.error;
 
-      return (
-        <ErrorBoundaryFallback
-          error={error}
-          on_retry={() => {
-            if (is_chunk_load_error(error_message_of(error))) {
-              window.location.reload();
-
-              return;
-            }
-
-            this.setState({
-              has_error: false,
-              error: null,
-              is_recovering: false,
-            });
-          }}
-        />
-      );
+      return <ErrorBoundaryFallback error={error} />;
     }
 
     return this.props.children;
   }
 }
 
-function ErrorBoundaryFallback({
-  error,
-  on_retry,
-}: {
-  error: Error | null;
-  on_retry: () => void;
-}) {
-  const { t } = use_i18n();
+function load_fresh_copy(): void {
+  if (navigator.onLine === false) {
+    window.location.reload();
 
-  const handle_copy = async (error_text: string) => {
+    return;
+  }
+  void hard_flush_and_reload();
+}
+
+function ErrorBoundaryFallback({ error }: { error: Error | null }) {
+  const { t } = use_i18n();
+  const [is_open, set_is_open] = useState(false);
+  const [is_restarting, set_is_restarting] = useState(false);
+  const error_text = [error?.message, error?.stack]
+    .filter(Boolean)
+    .join("\n\n");
+
+  const handle_copy = async () => {
     try {
       await copy_text_or_throw(error_text);
       show_toast(t("common.error_copied_to_clipboard"), "success");
@@ -144,19 +141,61 @@ function ErrorBoundaryFallback({
     }
   };
 
+  const restart = () => {
+    set_is_restarting(true);
+    load_fresh_copy();
+  };
+
+  if (is_restarting) return <FullPageLoader />;
+
   return (
-    <ErrorBoundaryView
-      copy_label={t("common.copy")}
-      description={t("common.unexpected_error_refresh")}
-      details_title={t("common.error_details")}
-      error={error}
-      retry_label={t("common.try_again")}
-      status_label={t("common.view_status")}
+    <MessagePage
+      is_contained
+      description={t("common.error_page_body")}
       title={t("common.something_went_wrong")}
-      on_copy_error={handle_copy}
-      on_retry={on_retry}
-      on_view_status={() => open_external(status_page_url())}
-    />
+    >
+      <Button className="w-full" size="xl" variant="depth" onClick={restart}>
+        {t("common.try_again")}
+      </Button>
+      <Button
+        className="w-full"
+        size="xl"
+        variant="secondary"
+        onClick={() => open_external(status_page_url())}
+      >
+        {t("common.view_status")}
+      </Button>
+      {error_text && (
+        <Island className="mt-3 text-start">
+          <IslandRow
+            label={t("common.error_details")}
+            trailing={
+              is_open ? (
+                <ChevronUpIcon className="h-4 w-4 text-txt-muted" />
+              ) : (
+                <ChevronDownIcon className="h-4 w-4 text-txt-muted" />
+              )
+            }
+            on_press={() => set_is_open((open) => !open)}
+          />
+          {is_open && (
+            <div className="p-4">
+              <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-xs text-txt-secondary">
+                {error_text}
+              </pre>
+              <Button
+                className="mt-3 w-full"
+                size="md"
+                variant="secondary"
+                onClick={() => void handle_copy()}
+              >
+                {t("common.copy")}
+              </Button>
+            </div>
+          )}
+        </Island>
+      )}
+    </MessagePage>
   );
 }
 

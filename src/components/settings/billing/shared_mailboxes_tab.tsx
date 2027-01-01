@@ -172,16 +172,16 @@ export function SharedMailboxesTab({
     const response = await list_shared_mailboxes();
 
     if (response.data) {
-      set_mailboxes(response.data.mailboxes);
+      set_mailboxes(response.data.mailboxes ?? []);
       set_max_mailboxes(response.data.max_shared_mailboxes);
       mailbox_cache.set(group.id, {
-        mailboxes: response.data.mailboxes,
+        mailboxes: response.data.mailboxes ?? [],
         max_mailboxes: response.data.max_shared_mailboxes,
       });
       set_load_failed(false);
       set_loading(false);
 
-      return response.data.mailboxes;
+      return response.data.mailboxes ?? [];
     }
     set_load_failed(true);
     set_loading(false);

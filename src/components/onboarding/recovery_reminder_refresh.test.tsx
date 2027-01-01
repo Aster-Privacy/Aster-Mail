@@ -21,6 +21,8 @@
 import type { RecoveryStatusValues } from "@/hooks/use_recovery_status";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { reset_unasked_window } from "@/lib/unasked_window";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
@@ -146,6 +148,7 @@ function button(label: string): HTMLButtonElement {
 
 describe("recovery code refresh prompt", () => {
   beforeEach(() => {
+    reset_unasked_window();
     localStorage.clear();
     reset_recovery_code_refresh();
     state.codes = [];
@@ -219,7 +222,7 @@ describe("recovery code refresh prompt", () => {
     expect(modal()).toBeNull();
   });
 
-  it("asks again in a new session after the flow is put off", async () => {
+  it("stays away for a day after the flow is put off, then asks again", async () => {
     await mount();
 
     await act(async () => {
@@ -236,6 +239,16 @@ describe("recovery code refresh prompt", () => {
     unmount();
     reset_recovery_code_refresh();
     await mount();
+
+    expect(modal()).toBeNull();
+
+    unmount();
+    reset_recovery_code_refresh();
+    const later = Date.now() + 25 * 60 * 60 * 1000;
+    const clock = vi.spyOn(Date, "now").mockReturnValue(later);
+
+    await mount();
+    clock.mockRestore();
 
     expect(modal()).not.toBeNull();
   });

@@ -185,9 +185,10 @@ export function EmailDetailBody({
         </div>
       ) : error ? (
         <div className="flex flex-col items-center justify-center h-full gap-4 px-4">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-            <ExclamationCircleIcon className="w-7 h-7 sm:w-8 sm:h-8 text-red-500" />
-          </div>
+          <ExclamationCircleIcon
+            aria-hidden="true"
+            className="h-10 w-10 shrink-0 text-[var(--color-danger)]"
+          />
           <div className="text-center">
             {on_retry && (
               <h3 className="text-sm sm:text-base font-semibold mb-1 text-txt-primary">
@@ -271,8 +272,7 @@ export function EmailDetailBody({
                   priority={priority_from_headers(email.raw_headers)}
                 />
                 {thread_messages.length > 1 && (
-                  <span className="inline-flex items-center gap-x-1.5 whitespace-nowrap">
-                    <span aria-hidden="true">·</span>
+                  <span className="ms-1.5 inline-flex items-center whitespace-nowrap">
                     <span>
                       {t("common.n_messages_count" as TranslationKey, {
                         count: thread_messages.length,

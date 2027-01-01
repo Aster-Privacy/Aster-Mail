@@ -113,7 +113,7 @@ export function SieveScriptCard({
             </span>
             {has_script && !enabled && (
               <span className="text-[11px] text-txt-muted flex-shrink-0">
-                · {t("mail_rules.status_off")}
+                {t("mail_rules.status_off")}
               </span>
             )}
           </span>

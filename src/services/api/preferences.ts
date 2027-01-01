@@ -275,11 +275,7 @@ export interface UserPreferences {
   dyslexia_font: boolean;
   text_spacing: boolean;
   color_vision_mode:
-    | "none"
-    | "protanopia"
-    | "deuteranopia"
-    | "tritanopia"
-    | "achromatopsia";
+    "none" | "protanopia" | "deuteranopia" | "tritanopia" | "achromatopsia";
   external_link_warning_dismissed: boolean;
   unsubscribe_confirm_dismissed: boolean;
   notification_banner_dismissed: boolean;
@@ -316,6 +312,7 @@ export interface UserPreferences {
   sidebar_width: number;
   sidebar_section_order: string[];
   sidebar_hidden_items: string[];
+  sidebar_item_order: string[];
   notification_banner_snooze_until: string;
   storage_format: "aster" | "ipfs";
   force_dark_mode_emails: boolean;
@@ -1252,6 +1249,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   sidebar_width: 256,
   sidebar_section_order: [...DEFAULT_SIDEBAR_SECTION_ORDER],
   sidebar_hidden_items: [],
+  sidebar_item_order: [],
   notification_banner_snooze_until: "",
   storage_format: "aster",
   force_dark_mode_emails: false,
@@ -1316,11 +1314,7 @@ export function registration_preferences(): UserPreferences {
 }
 
 type GetPreferencesViaHttpResult =
-  | UserPreferences
-  | "not_found"
-  | "decrypt_failed"
-  | "unchanged"
-  | null;
+  UserPreferences | "not_found" | "decrypt_failed" | "unchanged" | null;
 
 export function preferences_blob_marker(
   encrypted: string,
@@ -1579,6 +1573,9 @@ export function build_merged_preferences(
   );
   merged.sidebar_hidden_items = sanitize_sidebar_hidden_items(
     merged.sidebar_hidden_items,
+  );
+  merged.sidebar_item_order = sanitize_sidebar_hidden_items(
+    merged.sidebar_item_order,
   );
   merged.iconic_sounds_enabled = merged.iconic_sounds_enabled === true;
   merged.notification_content = sanitize_notification_content(

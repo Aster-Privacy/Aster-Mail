@@ -780,7 +780,7 @@ fn persistent_failure_description(runtime: &str, closing: bool) -> String {
         "Quit Aster Mail now?"
     };
     format!(
-        "Aster Mail still cannot draw its window, even with hardware acceleration turned off.\n\nThe Microsoft WebView2 Runtime on this computer appears to be damaged, or other software on this computer is blocking it. To repair it:\n\n1. Open Windows Settings, then Apps, then Installed apps.\n2. Find \"Microsoft Edge WebView2 Runtime\", choose Modify, then Repair.\n3. If Repair is unavailable, reinstall it from https://developer.microsoft.com/microsoft-edge/webview2/\n4. Start Aster Mail again.\n\nDetected WebView2 runtime: {runtime}\n\nIf this keeps happening, email support@astermail.org, mention code WV2-BOOT, and attach this file:\n{log_hint}\n\n{ending}"
+        "Aster Mail still cannot draw its window, even with hardware acceleration turned off.\n\nThe Microsoft WebView2 Runtime on this computer appears to be damaged, or other software on this computer is blocking it. To repair it:\n\n1. Open Windows Settings, then Apps, then Installed apps.\n2. Find \"Microsoft Edge WebView2 Runtime\", choose Modify, then Repair.\n3. If Repair is unavailable, reinstall it from https://developer.microsoft.com/microsoft-edge/webview2/\n4. Start Aster Mail again.\n\nDetected WebView2 runtime: {runtime}\n\nIf this keeps happening, email support@aster.me, mention code WV2-BOOT, and attach this file:\n{log_hint}\n\n{ending}"
     )
 }
 
@@ -822,7 +822,7 @@ fn report_persistent_failure(app: &tauri::AppHandle) {
         .unwrap_or_else(|| BOOT_LOG_FILE.to_string());
     app.dialog()
         .message(&format!(
-            "Aster Mail is running but its window is not being drawn.\n\nThis is almost always a graphics driver or system webview problem, not a problem with your account or your mail.\n\nRestarting your computer resolves most cases. If it keeps happening, email support@astermail.org, mention code GFX-BOOT, and attach this file:\n{log_hint}"
+            "Aster Mail is running but its window is not being drawn.\n\nThis is almost always a graphics driver or system webview problem, not a problem with your account or your mail.\n\nRestarting your computer resolves most cases. If it keeps happening, email support@aster.me, mention code GFX-BOOT, and attach this file:\n{log_hint}"
         ))
         .title("Aster Mail - Display Problem")
         .kind(MessageDialogKind::Error)
@@ -1049,7 +1049,7 @@ pub fn show_fatal_webview_error(error: &str) {
         rfd::MessageDialog::new()
             .set_title("Aster Mail - Startup Error")
             .set_description(
-                "Aster Mail could not start because the Microsoft WebView2 Runtime failed to initialize.\n\nTo fix it, open Windows Settings > Apps > Installed apps, find \"Microsoft Edge WebView2 Runtime\", choose Modify, then Repair. If Repair is unavailable, reinstall it from https://developer.microsoft.com/microsoft-edge/webview2/\n\nThen start Aster Mail again. If the problem persists, contact support@astermail.org and mention code WV2-INIT.",
+                "Aster Mail could not start because the Microsoft WebView2 Runtime failed to initialize.\n\nTo fix it, open Windows Settings > Apps > Installed apps, find \"Microsoft Edge WebView2 Runtime\", choose Modify, then Repair. If Repair is unavailable, reinstall it from https://developer.microsoft.com/microsoft-edge/webview2/\n\nThen start Aster Mail again. If the problem persists, contact support@aster.me and mention code WV2-INIT.",
             )
             .set_level(rfd::MessageLevel::Error)
             .show();

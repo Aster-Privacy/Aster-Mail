@@ -154,9 +154,7 @@ export function BillingCompareModal({
   return (
     <Modal is_open={open} on_close={on_close} size="lg">
       <ModalHeader>
-        <ModalTitle className="text-center text-xl font-bold">
-          {t("settings.bill_compare_plans")}
-        </ModalTitle>
+        <ModalTitle>{t("settings.bill_compare_plans")}</ModalTitle>
       </ModalHeader>
       <ModalBody>
         <BillingSegmented

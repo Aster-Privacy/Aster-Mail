@@ -58,10 +58,10 @@ export function import_preview_details(contact: ContactFormData) {
     contact.birthday;
   const subtitle = [contact.job_title, contact.company]
     .filter((value) => value && value !== title)
-    .join(" · ");
+    .join(", ");
   const details = [...contact.emails, ...phones]
     .filter((value) => value && value !== title)
-    .join(" · ");
+    .join(", ");
 
   return { title, subtitle, details };
 }

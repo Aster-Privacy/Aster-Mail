@@ -192,7 +192,6 @@ describe("contact group member view", () => {
             on_empty_trash={noop}
             on_export_contacts={noop}
             on_import_modal_open={noop}
-            on_mobile_menu_toggle={noop}
             on_print_contacts={noop}
             on_restore_contact={noop}
             on_scroll_to_letter={noop}

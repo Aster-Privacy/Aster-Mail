@@ -27,7 +27,10 @@ declare global {
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 vi.mock("@/lib/i18n/context", () => ({
-  use_i18n: () => ({ t: (key: string) => key }),
+  use_i18n: () => ({
+    t: (key: string, params?: Record<string, unknown>) =>
+      params ? `${key} ${Object.values(params).join("/")}` : key,
+  }),
 }));
 vi.mock("@/hooks/use_plan_limits", () => ({
   use_plan_limits: () => ({
@@ -110,32 +113,70 @@ afterEach(() => {
   container = null;
 });
 
+function render_form(max_aliases: number | null | undefined, count = 0) {
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+  act(() => {
+    root!.render(
+      <CreateAliasModal
+        available_domains={["astermail.org"]}
+        current_count={count}
+        custom_domains={[]}
+        domain_addresses={[]}
+        is_open={true}
+        max_aliases={max_aliases}
+        on_close={() => {}}
+        on_created={() => {}}
+      />,
+    );
+  });
+
+  return container;
+}
+
+const remaining_text = (host: HTMLElement) =>
+  host.querySelector('[data-testid="alias-remaining"]')?.textContent ?? null;
+
 describe("create alias address row", () => {
-  it("gives the local part its own full-width row at phone widths", () => {
-    container = document.createElement("div");
-    document.body.appendChild(container);
-    root = createRoot(container);
-    act(() => {
-      root!.render(
-        <CreateAliasModal
-          available_domains={["astermail.org"]}
-          current_count={0}
-          custom_domains={[]}
-          domain_addresses={[]}
-          is_open={true}
-          max_aliases={10}
-          on_close={() => {}}
-          on_created={() => {}}
-        />,
-      );
-    });
+  it("puts the domain picker inside a full-width address field", () => {
+    const host = render_form(10);
+    const input = host.querySelector("#alias-address") as HTMLElement;
+    const picker = host.querySelector(
+      'button[aria-label="settings.address_change_domain_label: @astermail.org"]',
+    );
 
-    const input = container.querySelector("#alias-address") as HTMLElement;
-    const row = input.closest(".flex-wrap");
-    const classes = `${input.className} ${input.parentElement?.className ?? ""}`;
+    expect(input.className).toContain("w-full");
+    expect(picker).not.toBeNull();
+    expect(picker!.closest(".relative")?.contains(input)).toBe(true);
+  });
 
-    expect(row).not.toBeNull();
-    expect(classes).toContain("order-first");
-    expect(classes).toContain("w-full");
+  it("asks for the address before the optional details", () => {
+    const ids = [...render_form(10).querySelectorAll("input")].map((i) => i.id);
+
+    expect(ids).toEqual(["alias-address", "alias-display-name", "alias-note"]);
+  });
+});
+
+describe("aliases left on the plan", () => {
+  it("shows how many are left", () => {
+    expect(remaining_text(render_form(10, 4))).toBe(
+      "settings.alias_usage_remaining 6",
+    );
+  });
+
+  it.each([undefined, null, Number.NaN])(
+    "shows nothing when the limit is %s",
+    (max_aliases) => {
+      const host = render_form(max_aliases);
+
+      expect(remaining_text(host)).toBeNull();
+      expect(host.textContent).not.toContain("NaN");
+      expect(host.querySelector("#alias-address")).not.toBeNull();
+    },
+  );
+
+  it("shows unlimited for a plan without a cap", () => {
+    expect(remaining_text(render_form(-1, 40))).toBe("settings.unlimited");
   });
 });

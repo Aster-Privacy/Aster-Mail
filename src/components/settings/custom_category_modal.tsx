@@ -21,8 +21,6 @@
 import type { CustomCategoryRule } from "@/data/category_catalog";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
   ArrowsPointingOutIcon,
   ArrowsPointingInIcon,
@@ -45,9 +43,14 @@ import {
   category_color_key,
   category_color_style,
 } from "@/data/category_colors";
-import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
-import { use_dialog_shell } from "@/lib/use_dialog_shell";
+import {
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 
 interface CustomCategoryModalProps {
   is_open: boolean;
@@ -75,7 +78,6 @@ export function CustomCategoryModal({
   existing,
 }: CustomCategoryModalProps) {
   const { t } = use_i18n();
-  const reduce_motion = use_should_reduce_motion();
 
   const [name, set_name] = useState("");
   const [icon, set_icon] = useState(CUSTOM_CATEGORY_ICON_CHOICES[0]);
@@ -166,263 +168,209 @@ export function CustomCategoryModal({
   const Icon = category_icon(icon);
   const textarea_class = "aster_input w-full resize-none text-[14px]";
 
-  const { dialog_ref, handle_backdrop_pointer_down } =
-    use_dialog_shell<HTMLDivElement>(
-      is_open,
-      on_close,
-      "custom_category_modal",
-    );
-
   return (
-    <AnimatePresence>
-      {is_open && (
-        <motion.div
-          animate={{ opacity: 1 }}
-          className="fixed inset-0 z-[60] flex items-center justify-center"
-          exit={{ opacity: 0 }}
-          initial={reduce_motion ? false : { opacity: 0 }}
-          transition={{ duration: reduce_motion ? 0 : 0.15 }}
-        >
-          <div
-            className="absolute inset-0"
-            style={{ backgroundColor: "var(--modal-overlay)" }}
-            onPointerDown={handle_backdrop_pointer_down}
-          />
-          <motion.div
-            ref={dialog_ref}
-            animate={{ opacity: 1, scale: 1 }}
-            className={`relative w-full overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)] max-h-[90vh] overflow-y-auto transition-[max-width] duration-200 ${
-              expanded ? "max-w-2xl" : "max-w-md"
-            }`}
-            exit={{ opacity: 0, scale: 0.96 }}
-            initial={reduce_motion ? false : { opacity: 0, scale: 0.96 }}
-            tabIndex={-1}
-            transition={{ duration: reduce_motion ? 0 : 0.15 }}
-            onClick={(e) => e.stopPropagation()}
+    <Modal is_open={is_open} on_close={on_close} size={expanded ? "2xl" : "md"}>
+      <ModalHeader>
+        <div className="flex items-center gap-2 pe-6">
+          <ModalTitle>
+            {existing
+              ? t("settings.edit_custom_category")
+              : t("settings.new_custom_category")}
+          </ModalTitle>
+          <Button
+            size="icon"
+            title={
+              expanded
+                ? t("settings.category_collapse")
+                : t("settings.category_expand")
+            }
+            variant="ghost"
+            onClick={() => set_expanded((v) => !v)}
           >
-            <div className="px-6 pt-6 pb-4">
-              <div className="flex items-center justify-between mb-5">
-                <h2 className="text-[16px] font-semibold text-txt-primary">
-                  {existing
-                    ? t("settings.edit_custom_category")
-                    : t("settings.new_custom_category")}
-                </h2>
-                <div className="flex items-center gap-1">
-                  <Button
-                    size="icon"
-                    title={
-                      expanded
-                        ? t("settings.category_collapse")
-                        : t("settings.category_expand")
-                    }
-                    variant="ghost"
-                    onClick={() => set_expanded((v) => !v)}
-                  >
-                    {expanded ? (
-                      <ArrowsPointingInIcon className="w-4 h-4" />
-                    ) : (
-                      <ArrowsPointingOutIcon className="w-4 h-4" />
-                    )}
-                  </Button>
-                  <Button
-                    aria-label={t("common.close")}
-                    size="icon"
-                    variant="ghost"
-                    onClick={on_close}
-                  >
-                    <XMarkIcon className="w-5 h-5" />
-                  </Button>
-                </div>
-              </div>
+            {expanded ? (
+              <ArrowsPointingInIcon className="w-4 h-4" />
+            ) : (
+              <ArrowsPointingOutIcon className="w-4 h-4" />
+            )}
+          </Button>
+        </div>
+      </ModalHeader>
+      <ModalBody>
+        <div className="space-y-4">
+          <div>
+            <label
+              className="block text-[13px] font-medium mb-2 text-txt-secondary"
+              htmlFor="custom-category-name"
+            >
+              {t("settings.category_name")}
+            </label>
+            <Input
+              // eslint-disable-next-line jsx-a11y/no-autofocus
+              autoFocus
+              className="w-full"
+              id="custom-category-name"
+              maxLength={MAX_CUSTOM_CATEGORY_NAME}
+              placeholder={t("settings.category_name_placeholder")}
+              type="text"
+              value={name}
+              onChange={(e) => set_name(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter" || !trimmed_name) return;
+                e.preventDefault();
+                handle_save();
+              }}
+            />
+          </div>
 
-              <div className="space-y-4">
-                <div>
-                  <label
-                    className="block text-[13px] font-medium mb-2 text-txt-secondary"
-                    htmlFor="custom-category-name"
-                  >
-                    {t("settings.category_name")}
-                  </label>
-                  <Input
-                    // eslint-disable-next-line jsx-a11y/no-autofocus
-                    autoFocus
-                    className="w-full"
-                    id="custom-category-name"
-                    maxLength={MAX_CUSTOM_CATEGORY_NAME}
-                    placeholder={t("settings.category_name_placeholder")}
-                    type="text"
-                    value={name}
-                    onChange={(e) => set_name(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key !== "Enter" || !trimmed_name) return;
-                      e.preventDefault();
-                      handle_save();
+          <div>
+            <span className="block text-[13px] font-medium mb-2 text-txt-secondary">
+              {t("settings.category_icon")}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {CUSTOM_CATEGORY_ICON_CHOICES.map((key) => {
+                const ChoiceIcon = category_icon(key);
+                const is_selected = icon === key;
+
+                return (
+                  <button
+                    key={key}
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-black/[0.04] transition-colors hover:bg-[var(--aster-hover)] dark:bg-white/[0.06] dark:hover:bg-white/[0.1]"
+                    style={{
+                      boxShadow: is_selected
+                        ? "0 0 0 2px var(--modal-bg), 0 0 0 4px var(--accent-blue)"
+                        : "none",
                     }}
-                  />
-                </div>
-
-                <div>
-                  <span className="block text-[13px] font-medium mb-2 text-txt-secondary">
-                    {t("settings.category_icon")}
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    {CUSTOM_CATEGORY_ICON_CHOICES.map((key) => {
-                      const ChoiceIcon = category_icon(key);
-                      const is_selected = icon === key;
-
-                      return (
-                        <button
-                          key={key}
-                          className="flex h-9 w-9 items-center justify-center rounded-full bg-black/[0.04] transition-colors hover:bg-[var(--aster-hover)] dark:bg-white/[0.06] dark:hover:bg-white/[0.1]"
-                          style={{
-                            boxShadow: is_selected
-                              ? "0 0 0 2px var(--modal-bg), 0 0 0 4px var(--accent-blue)"
-                              : "none",
-                          }}
-                          type="button"
-                          onClick={() => set_icon(key)}
-                        >
-                          <ChoiceIcon className="h-4.5 w-4.5 text-txt-secondary" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <span className="block text-[13px] font-medium mb-2 text-txt-secondary">
-                    {t("settings.category_color")}
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    {CUSTOM_CATEGORY_COLOR_CHOICES.map((key) => {
-                      const is_selected = color === key;
-
-                      return (
-                        <button
-                          key={key}
-                          aria-label={t(CATEGORY_COLOR_LABEL_KEYS[key])}
-                          aria-pressed={is_selected}
-                          className="aster_cat_swatch flex h-9 w-9 items-center justify-center rounded-full transition-transform hover:scale-105"
-                          style={{
-                            ...category_color_style(key),
-                            boxShadow: is_selected
-                              ? "0 0 0 2px var(--modal-bg), 0 0 0 4px var(--cat-fg)"
-                              : "none",
-                          }}
-                          title={t(CATEGORY_COLOR_LABEL_KEYS[key])}
-                          type="button"
-                          onClick={() => set_color(key)}
-                        >
-                          <span className="aster_cat_swatch_dot h-3.5 w-3.5 rounded-full" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    className="block text-[13px] font-medium mb-2 text-txt-secondary"
-                    htmlFor="custom-category-domains"
+                    type="button"
+                    onClick={() => set_icon(key)}
                   >
-                    {t("settings.category_match_domains")}
-                  </label>
-                  {expanded ? (
-                    <textarea
-                      className={textarea_class}
-                      id="custom-category-domains"
-                      placeholder={t(
-                        "settings.category_match_domains_placeholder",
-                      )}
-                      rows={5}
-                      value={domains_text}
-                      onChange={(e) => set_domains_text(e.target.value)}
-                    />
-                  ) : (
-                    <Input
-                      className="w-full"
-                      id="custom-category-domains"
-                      placeholder={t(
-                        "settings.category_match_domains_placeholder",
-                      )}
-                      type="text"
-                      value={domains_text}
-                      onChange={(e) => set_domains_text(e.target.value)}
-                    />
-                  )}
-                  <p className="mt-1 text-[12px] text-txt-muted">
-                    {t("settings.category_match_domains_help")}
-                  </p>
-                </div>
+                    <ChoiceIcon className="h-4.5 w-4.5 text-txt-secondary" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-                <div>
-                  <label
-                    className="block text-[13px] font-medium mb-2 text-txt-secondary"
-                    htmlFor="custom-category-keywords"
+          <div>
+            <span className="block text-[13px] font-medium mb-2 text-txt-secondary">
+              {t("settings.category_color")}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {CUSTOM_CATEGORY_COLOR_CHOICES.map((key) => {
+                const is_selected = color === key;
+
+                return (
+                  <button
+                    key={key}
+                    aria-label={t(CATEGORY_COLOR_LABEL_KEYS[key])}
+                    aria-pressed={is_selected}
+                    className="aster_cat_swatch flex h-9 w-9 items-center justify-center rounded-full transition-transform hover:scale-105"
+                    style={{
+                      ...category_color_style(key),
+                      boxShadow: is_selected
+                        ? "0 0 0 2px var(--modal-bg), 0 0 0 4px var(--cat-fg)"
+                        : "none",
+                    }}
+                    title={t(CATEGORY_COLOR_LABEL_KEYS[key])}
+                    type="button"
+                    onClick={() => set_color(key)}
                   >
-                    {t("settings.category_match_keywords")}
-                  </label>
-                  {expanded ? (
-                    <textarea
-                      className={textarea_class}
-                      id="custom-category-keywords"
-                      placeholder={t(
-                        "settings.category_match_keywords_placeholder",
-                      )}
-                      rows={5}
-                      value={keywords_text}
-                      onChange={(e) => set_keywords_text(e.target.value)}
-                    />
-                  ) : (
-                    <Input
-                      className="w-full"
-                      id="custom-category-keywords"
-                      placeholder={t(
-                        "settings.category_match_keywords_placeholder",
-                      )}
-                      type="text"
-                      value={keywords_text}
-                      onChange={(e) => set_keywords_text(e.target.value)}
-                    />
-                  )}
-                  <p className="mt-1 text-[12px] text-txt-muted">
-                    {t("settings.category_match_keywords_help")}
-                  </p>
-                </div>
-
-                <div>
-                  <span className="block text-[13px] font-medium mb-2 text-txt-secondary">
-                    {t("common.preview")}
-                  </span>
-                  <div className="flex items-center gap-2.5 rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)] px-4 py-3.5">
-                    <Icon className="h-5 w-5 shrink-0 text-txt-muted" />
-                    <span className="text-[13.5px] font-medium text-txt-secondary">
-                      {trimmed_name || t("settings.category_name_placeholder")}
-                    </span>
-                  </div>
-                </div>
-
-                {error && (
-                  <p className="text-[13px] text-red-500 mt-2">{error}</p>
-                )}
-              </div>
+                    <span className="aster_cat_swatch_dot h-3.5 w-3.5 rounded-full" />
+                  </button>
+                );
+              })}
             </div>
+          </div>
 
-            <div className="flex justify-end gap-3 px-6 pb-6 pt-2">
-              <Button variant="outline" onClick={on_close}>
-                {t("common.cancel")}
-              </Button>
-              <Button
-                disabled={!trimmed_name}
-                variant="depth"
-                onClick={handle_save}
-              >
-                {existing ? t("common.save") : t("common.create")}
-              </Button>
+          <div>
+            <label
+              className="block text-[13px] font-medium mb-2 text-txt-secondary"
+              htmlFor="custom-category-domains"
+            >
+              {t("settings.category_match_domains")}
+            </label>
+            {expanded ? (
+              <textarea
+                className={textarea_class}
+                id="custom-category-domains"
+                placeholder={t("settings.category_match_domains_placeholder")}
+                rows={5}
+                value={domains_text}
+                onChange={(e) => set_domains_text(e.target.value)}
+              />
+            ) : (
+              <Input
+                className="w-full"
+                id="custom-category-domains"
+                placeholder={t("settings.category_match_domains_placeholder")}
+                type="text"
+                value={domains_text}
+                onChange={(e) => set_domains_text(e.target.value)}
+              />
+            )}
+            <p className="mt-1 text-[12px] text-txt-muted">
+              {t("settings.category_match_domains_help")}
+            </p>
+          </div>
+
+          <div>
+            <label
+              className="block text-[13px] font-medium mb-2 text-txt-secondary"
+              htmlFor="custom-category-keywords"
+            >
+              {t("settings.category_match_keywords")}
+            </label>
+            {expanded ? (
+              <textarea
+                className={textarea_class}
+                id="custom-category-keywords"
+                placeholder={t("settings.category_match_keywords_placeholder")}
+                rows={5}
+                value={keywords_text}
+                onChange={(e) => set_keywords_text(e.target.value)}
+              />
+            ) : (
+              <Input
+                className="w-full"
+                id="custom-category-keywords"
+                placeholder={t("settings.category_match_keywords_placeholder")}
+                type="text"
+                value={keywords_text}
+                onChange={(e) => set_keywords_text(e.target.value)}
+              />
+            )}
+            <p className="mt-1 text-[12px] text-txt-muted">
+              {t("settings.category_match_keywords_help")}
+            </p>
+          </div>
+
+          <div>
+            <span className="block text-[13px] font-medium mb-2 text-txt-secondary">
+              {t("common.preview")}
+            </span>
+            <div className="flex items-center gap-2.5 rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)] px-4 py-3.5">
+              <Icon className="h-5 w-5 shrink-0 text-txt-muted" />
+              <span className="text-[13.5px] font-medium text-txt-secondary">
+                {trimmed_name || t("settings.category_name_placeholder")}
+              </span>
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </div>
+
+          {error && (
+            <p className="text-[13px] text-red-600 dark:text-red-400 mt-2">
+              {error}
+            </p>
+          )}
+        </div>
+      </ModalBody>
+
+      <ModalFooter>
+        <Button variant="outline" onClick={on_close}>
+          {t("common.cancel")}
+        </Button>
+        <Button disabled={!trimmed_name} variant="depth" onClick={handle_save}>
+          {existing ? t("common.save") : t("common.create")}
+        </Button>
+      </ModalFooter>
+    </Modal>
   );
 }

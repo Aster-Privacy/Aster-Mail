@@ -159,7 +159,9 @@ export function BillingMeter({
 }: BillingMeterProps) {
   const { t } = use_i18n();
   const status = billing_meter_status(percent, over_limit);
-  const clamped = Math.max(0, Math.min(100, percent));
+  const clamped = Number.isFinite(percent)
+    ? Math.max(0, Math.min(100, percent))
+    : 0;
   const status_label = t(`settings.billing_storage_status_${status}`);
   const value = t("settings.storage_used_of_total", {
     used: format_bytes(used_bytes),
@@ -203,7 +205,9 @@ export function BillingUsageMeter({
   const status = unlimited
     ? "ok"
     : billing_meter_status(percent, current >= (limit as number));
-  const clamped = Math.max(0, Math.min(100, percent));
+  const clamped = Number.isFinite(percent)
+    ? Math.max(0, Math.min(100, percent))
+    : 0;
   const value_text = unlimited
     ? t("settings.usage_in_use", { current })
     : t("settings.usage_of", { current, limit: limit as number });

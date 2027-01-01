@@ -22,6 +22,8 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import {
   ChatBubbleLeftRightIcon,
+  CreditCardIcon,
+  RectangleStackIcon,
   Squares2X2Icon,
 } from "@heroicons/react/24/solid";
 import { Island, IslandSection, IslandSections } from "@aster/ui";
@@ -82,6 +84,7 @@ import {
   TOAST_DURATION_BILLING_MS,
 } from "@/components/toast/simple_toast";
 import { addon_return_url } from "@/lib/addon_return_url";
+import { ignore_error } from "@/lib/ignore_error";
 import { use_i18n } from "@/lib/i18n/context";
 import { payment_url_or_throw } from "@/lib/payment_url";
 import { use_auth } from "@/contexts/auth/use_auth_hook";
@@ -355,7 +358,6 @@ export function BillingSection() {
     SKELETON_MIN_VISIBLE_MS,
   );
   const [plans_load_failed, set_plans_load_failed] = useState(false);
-  const [stripe_load_failed, set_stripe_load_failed] = useState(false);
   const [subscription_load_failed, set_subscription_load_failed] =
     useState(false);
   const [show_crypto_modal, set_show_crypto_modal] = useState(false);
@@ -532,7 +534,6 @@ export function BillingSection() {
 
   const load_data = useCallback(async () => {
     try {
-      set_stripe_load_failed(false);
       get_stripe_config()
         .then((r) => {
           if (r.data?.publishable_key && r.data.is_enabled) {
@@ -541,7 +542,9 @@ export function BillingSection() {
 
           return null;
         })
-        .catch(() => set_stripe_load_failed(true));
+        .catch((caught) =>
+          ignore_error("settings/billing_section:load_stripe", caught),
+        );
 
       const responses = await take_billing_request();
       const [
@@ -577,15 +580,15 @@ export function BillingSection() {
         set_subscription_load_failed(true);
       }
       if (plans_response.data) {
-        next.plans = plans_response.data.plans;
-        set_plans(plans_response.data.plans);
+        next.plans = plans_response.data.plans ?? [];
+        set_plans(next.plans);
         set_plans_load_failed(false);
       } else {
         set_plans_load_failed(true);
       }
       if (history_response.data) {
-        next.history = history_response.data.items;
-        set_history(history_response.data.items);
+        next.history = history_response.data.items ?? [];
+        set_history(next.history);
         set_history_load_failed(false);
       } else {
         set_history_load_failed(true);
@@ -595,10 +598,10 @@ export function BillingSection() {
         set_plan_limits(limits_response.data);
       }
       if (addons_response.data) {
-        next.available_addons = addons_response.data.available_addons;
-        next.active_addons = addons_response.data.active_addons;
-        set_available_addons(addons_response.data.available_addons);
-        set_active_addons(addons_response.data.active_addons);
+        next.available_addons = addons_response.data.available_addons ?? [];
+        next.active_addons = addons_response.data.active_addons ?? [];
+        set_available_addons(addons_response.data.available_addons ?? []);
+        set_active_addons(addons_response.data.active_addons ?? []);
 
         const percent_off = addons_response.data.promo_percent_off ?? 0;
         const duration_months = addons_response.data.promo_duration_months ?? 0;
@@ -872,6 +875,7 @@ export function BillingSection() {
     const is_tauri = has_tauri_runtime();
 
     if (has_card_subscription) {
+      set_plan_method_target(null);
       set_plan_change_confirm_target({ plan, interval: checkout_interval });
       set_show_plan_change_confirm(true);
 
@@ -897,6 +901,7 @@ export function BillingSection() {
       } else if (is_tauri) {
         plan_before_checkout_ref.current = subscription?.plan.code ?? null;
         pending_tauri_checkout_ref.current = true;
+        set_plan_method_target(null);
         set_is_action_loading(false);
       }
     } catch {
@@ -996,6 +1001,7 @@ export function BillingSection() {
     const { plan, interval } = plan_change_confirm_target;
 
     const is_tauri = has_tauri_runtime();
+    let keeps_window_open = true;
 
     set_is_action_loading(true);
     try {
@@ -1028,6 +1034,8 @@ export function BillingSection() {
         return;
       }
 
+      keeps_window_open = false;
+
       if (result.requires_checkout) {
         if (is_tauri) {
           plan_before_checkout_ref.current = subscription?.plan.code ?? null;
@@ -1044,7 +1052,7 @@ export function BillingSection() {
 
       if (sub_response.data) set_subscription(sub_response.data);
       await load_data();
-      show_toast(t("settings.payment_success"), "success");
+      show_toast(t("settings.crypto_native_paid_body"), "success");
     } catch {
       show_toast(
         t("settings.payment_failed"),
@@ -1052,8 +1060,10 @@ export function BillingSection() {
         TOAST_DURATION_BILLING_MS,
       );
     } finally {
-      set_show_plan_change_confirm(false);
-      set_plan_change_confirm_target(null);
+      if (!keeps_window_open) {
+        set_show_plan_change_confirm(false);
+        set_plan_change_confirm_target(null);
+      }
       set_is_action_loading(false);
     }
   };
@@ -1096,6 +1106,8 @@ export function BillingSection() {
           await core.invoke("open_external_url", { url });
           plan_before_checkout_ref.current = subscription?.plan.code ?? null;
           pending_tauri_checkout_ref.current = true;
+          set_show_addon_method_modal(false);
+          set_addon_method_target(null);
           set_is_action_loading(false);
         } else {
           window.location.assign(url);
@@ -1455,7 +1467,11 @@ export function BillingSection() {
       />
 
       {!is_lifetime && (
-        <IslandSection bare title={t("settings.available_plans")}>
+        <IslandSection
+          bare
+          icon={<RectangleStackIcon />}
+          title={t("settings.available_plans")}
+        >
           <Island padding="none">
             <BillingMoreRow
               description={t("settings.billing_compare_all_plans_subtitle")}
@@ -1498,7 +1514,11 @@ export function BillingSection() {
         <PlanComparisonSection current_plan_code={subscription?.plan.code} />
       )}
 
-      <IslandSection bare title={t("common.more")}>
+      <IslandSection
+        bare
+        icon={<CreditCardIcon />}
+        title={t("settings.addons_and_payments_title")}
+      >
         <Island className="billing_settings_rows" padding="none">
           <StorageAddonsSection
             embedded
@@ -1548,16 +1568,6 @@ export function BillingSection() {
           />
         </Island>
       </IslandSection>
-
-      {stripe_load_failed && (
-        <p
-          className="text-sm"
-          role="alert"
-          style={{ color: "var(--color-danger)" }}
-        >
-          {t("settings.failed_checkout")}
-        </p>
-      )}
 
       {crypto_plan &&
         (() => {
@@ -1614,12 +1624,9 @@ export function BillingSection() {
           features={(plan_features[plan_method_target.code] ?? [])
             .filter((entry) => entry.on)
             .map((entry) => ({ label: entry.label }))}
-          on_choose_card={(term_id) => {
-            const plan = plan_method_target;
-
-            set_plan_method_target(null);
-            if (plan) void handle_pay_with_card(plan, term_id);
-          }}
+          on_choose_card={(term_id) =>
+            void handle_pay_with_card(plan_method_target, term_id)
+          }
           on_choose_crypto={(term_id) => {
             const plan = plan_method_target;
 
@@ -1678,13 +1685,7 @@ export function BillingSection() {
               ? addon_promo.percent_off
               : undefined
           }
-          on_choose_card={() => {
-            const addon = addon_method_target;
-
-            set_show_addon_method_modal(false);
-            set_addon_method_target(null);
-            if (addon) handle_addon_pay_card(addon);
-          }}
+          on_choose_card={() => void handle_addon_pay_card(addon_method_target)}
           on_choose_crypto={() => {
             const addon = addon_method_target;
 
@@ -1694,6 +1695,7 @@ export function BillingSection() {
             if (addon) handle_addon_pay_crypto(addon);
           }}
           on_close={() => {
+            if (is_action_loading) return;
             set_show_addon_method_modal(false);
             set_addon_method_target(null);
           }}

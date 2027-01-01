@@ -32,6 +32,8 @@ const h = vi.hoisted(() => ({
   detail: null as Record<string, unknown> | null,
   read_updates: [] as string[],
   mark_as_read_delay: "immediate" as string,
+  report_blocked_images: null as
+    ((report: unknown, message_id: string) => void) | null,
   tags: {
     state: { tags: [{ id: "1", tag_token: "t-1", name: "Receipts" }] },
     get_tag_by_token: (token: string) =>
@@ -78,23 +80,44 @@ vi.mock("./mobile_thread_message", async () => {
       message,
       is_expanded,
       on_toggle,
+      on_external_content_detected,
     }: {
       message: DecryptedThreadMessage;
       is_expanded: boolean;
       on_toggle: () => void;
-    }) =>
-      react.createElement("button", {
+      on_external_content_detected: (
+        report: unknown,
+        message_id: string,
+      ) => void;
+    }) => {
+      h.report_blocked_images = on_external_content_detected;
+
+      return react.createElement("button", {
         "data-row": message.id,
         "data-expanded": String(is_expanded),
         onClick: on_toggle,
         type: "button",
+      });
+    },
+  };
+});
+vi.mock("./mobile_detail_banners", async () => {
+  const react = await import("react");
+
+  return {
+    MobileUnsubscribeBanner: () => null,
+    MobileExternalContentBanner: ({
+      on_open_settings,
+    }: {
+      on_open_settings: () => void;
+    }) =>
+      react.createElement("button", {
+        "data-image-settings": true,
+        onClick: on_open_settings,
+        type: "button",
       }),
   };
 });
-vi.mock("./mobile_detail_banners", () => ({
-  MobileUnsubscribeBanner: () => null,
-  MobileExternalContentBanner: () => null,
-}));
 vi.mock("./mobile_detail_toolbar", () => ({ MobileToolbar: () => null }));
 vi.mock("@/components/email/banners/calendar_invite_card", () => ({
   CalendarInviteCard: () => null,
@@ -673,6 +696,27 @@ describe("mobile detail when the rest of the thread arrives", () => {
 
       expect(observers.some((o) => o.connected)).toBe(false);
     });
+  });
+
+  it("opens the image settings from the blocked images notice", async () => {
+    const targets: unknown[] = [];
+    const listener = (event: Event) =>
+      targets.push((event as CustomEvent<unknown>).detail);
+
+    window.addEventListener("navigate-settings", listener);
+
+    try {
+      show([message(0)], "m0");
+      await flush();
+      act(() => h.report_blocked_images?.({ has_remote_images: true }, "m0"));
+      act(() =>
+        host.querySelector<HTMLButtonElement>("[data-image-settings]")!.click(),
+      );
+
+      expect(targets).toEqual([{ section: "security", anchor: "sec-images" }]);
+    } finally {
+      window.removeEventListener("navigate-settings", listener);
+    }
   });
 
   it("shows the labels of the open message", () => {

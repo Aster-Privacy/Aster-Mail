@@ -601,7 +601,7 @@ export function BillingDialogs({
           set_show_cancel_dialog(open);
         }}
       >
-        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-[520px]">
+        <AlertDialogContent className="max-w-[520px]">
           <AlertDialogHeader>
             <AlertDialogTitle>{cancel_title}</AlertDialogTitle>
             <AlertDialogDescription>
@@ -611,9 +611,7 @@ export function BillingDialogs({
           {cancel_step === "reason" ? (
             <CancelReasonStep
               keep_plan_slot={
-                <AlertDialogCancel className="mt-0">
-                  {t("settings.keep_plan")}
-                </AlertDialogCancel>
+                <AlertDialogCancel>{t("settings.keep_plan")}</AlertDialogCancel>
               }
               on_cancel={() => go_to_confirm("reason")}
               on_see_options={
@@ -630,9 +628,7 @@ export function BillingDialogs({
             <CancelSaveOfferStep
               is_busy={is_action_loading}
               keep_plan_slot={
-                <AlertDialogCancel className="mt-0">
-                  {t("settings.keep_plan")}
-                </AlertDialogCancel>
+                <AlertDialogCancel>{t("settings.keep_plan")}</AlertDialogCancel>
               }
               offer={save_offer}
               plan_name={subscription?.plan.name ?? ""}
@@ -644,9 +640,7 @@ export function BillingDialogs({
             <CancelOfferStep
               is_busy={is_action_loading}
               keep_plan_slot={
-                <AlertDialogCancel className="mt-0">
-                  {t("settings.keep_plan")}
-                </AlertDialogCancel>
+                <AlertDialogCancel>{t("settings.keep_plan")}</AlertDialogCancel>
               }
               offer={downgrade_offer}
               on_back={() => set_cancel_step("reason")}
@@ -672,9 +666,7 @@ export function BillingDialogs({
             <CancelPauseStep
               is_busy={is_action_loading}
               keep_plan_slot={
-                <AlertDialogCancel className="mt-0">
-                  {t("settings.keep_plan")}
-                </AlertDialogCancel>
+                <AlertDialogCancel>{t("settings.keep_plan")}</AlertDialogCancel>
               }
               max_months={pause_status?.max_months ?? 3}
               pause_starts_at={
@@ -785,7 +777,7 @@ export function BillingDialogs({
               <CancelStepActions
                 cancel_slot={
                   <AlertDialogAction
-                    className="aster_btn_destructive"
+                    variant="destructive"
                     disabled={
                       !cancel_password.trim() ||
                       is_verifying_password ||
@@ -905,12 +897,9 @@ export function BillingDialogs({
               />
             )}
           </AlertDialogHeader>
-          <AlertDialogFooter className="max-sm:flex-row max-sm:gap-3">
-            <AlertDialogCancel className="max-sm:flex-1">
-              {t("common.cancel")}
-            </AlertDialogCancel>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              className="max-sm:flex-1"
               disabled={
                 is_action_loading ||
                 (target_billing_interval === "year" &&
@@ -952,17 +941,17 @@ export function BillingDialogs({
                     ),
                     preferred_currency,
                   )}
-                  {t("settings.per_month_short")}
+                  {addon_to_cancel.billing_period === "year"
+                    ? t("settings.per_year_short")
+                    : t("settings.per_month_short")}
                 </span>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="max-sm:flex-row max-sm:gap-3">
-            <AlertDialogCancel className="max-sm:flex-1">
-              {t("common.cancel")}
-            </AlertDialogCancel>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              className="aster_btn_destructive max-sm:flex-1"
+              variant="destructive"
               onClick={async () => {
                 if (!addon_to_cancel) return;
                 set_is_action_loading(true);

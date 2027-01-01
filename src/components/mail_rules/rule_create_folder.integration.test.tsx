@@ -298,7 +298,7 @@ function type_folder_name(value: string) {
 }
 
 function dialog_button(text: string): HTMLButtonElement {
-  const dialog = folder_name_input()?.closest(".relative.w-full.max-w-md");
+  const dialog = folder_name_input()?.closest('[role="dialog"]');
   const match = Array.from(
     dialog?.querySelectorAll<HTMLButtonElement>("button") ?? [],
   ).find((b) => b.textContent?.trim() === text);

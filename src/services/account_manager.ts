@@ -46,6 +46,7 @@ import {
   set_account_choice_required,
 } from "@/lib/tab_account";
 import { first_signed_in_account_id } from "@/lib/default_account";
+import { has_unfinished_setup } from "@/lib/registration_resume";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { ignore_error } from "@/lib/ignore_error";
 import { clear_expanded_folders } from "@/services/expanded_folders_store";
@@ -88,9 +89,8 @@ async function clear_offline_email_cache(
   removed_account_id?: string,
 ): Promise<void> {
   try {
-    const { clear_email_cache } = await import(
-      "@/services/offline_email_cache"
-    );
+    const { clear_email_cache } =
+      await import("@/services/offline_email_cache");
 
     await clear_email_cache(
       removed_account_id ? { account_id: removed_account_id } : "none",
@@ -110,9 +110,8 @@ async function clear_offline_email_cache(
   }
 
   try {
-    const { clear_search_snapshots } = await import(
-      "@/services/search_index_store"
-    );
+    const { clear_search_snapshots } =
+      await import("@/services/search_index_store");
 
     await clear_search_snapshots(
       removed_account_id ? { account_id: removed_account_id } : "none",
@@ -203,9 +202,7 @@ export class DesktopRefreshStoreUnavailableError extends Error {
   }
 }
 
-export function is_desktop_refresh_store_unavailable(
-  caught: unknown,
-): boolean {
+export function is_desktop_refresh_store_unavailable(caught: unknown): boolean {
   return caught instanceof DesktopRefreshStoreUnavailableError;
 }
 
@@ -432,17 +429,15 @@ export async function sweep_account_removed_elsewhere(
   try {
     if (!read_string_list(REMOVED_ACCOUNTS_KEY).includes(account_id)) return;
 
-    const { delete_account_storage } = await import(
-      "@/services/crypto/storage_key_names"
-    );
+    const { delete_account_storage } =
+      await import("@/services/crypto/storage_key_names");
 
     await delete_account_storage(account_id, {
       erase_contact_keys: notice.erase_contact_keys,
     });
 
-    const { clear_stored_encrypted_vault } = await import(
-      "@/contexts/auth/session_passphrase"
-    );
+    const { clear_stored_encrypted_vault } =
+      await import("@/contexts/auth/session_passphrase");
 
     clear_stored_encrypted_vault(account_id);
   } catch (caught) {
@@ -872,7 +867,9 @@ function resolve_tab_current_id(data: AccountsData): string | null {
   }
 
   const entry_path = app_pathname();
-  const resumes_session = sign_in_entry_resumes_session(entry_path);
+  const resumes_setup = setup_entry_resumes_session(entry_path);
+  const resumes_session =
+    resumes_setup || sign_in_entry_resumes_session(entry_path);
 
   if (
     is_public_entry_path(entry_path) &&
@@ -892,7 +889,7 @@ function resolve_tab_current_id(data: AccountsData): string | null {
     account_ids,
     last_used_index === -1 ? url_index : last_used_index,
     read_tab_account_binding(),
-    navigation_restores_tab(),
+    resumes_setup || navigation_restores_tab(),
   );
 
   if (choice.kind === "bound") {
@@ -917,6 +914,12 @@ function sign_in_entry_resumes_session(entry_path: string): boolean {
   const params = new URLSearchParams(window.location.search);
 
   return !SIGN_IN_INTENT_PARAMS.some((key) => params.has(key));
+}
+
+function setup_entry_resumes_session(entry_path: string): boolean {
+  if (entry_path !== "/register" && entry_path !== "/register/") return false;
+
+  return read_tab_account_binding() !== null && has_unfinished_setup();
 }
 
 function bind_tab_to(data: AccountsData, account_id: string): void {
@@ -956,9 +959,8 @@ export async function get_personal_account_count(): Promise<number> {
 
 async function load_plan_account_limit(): Promise<number | null> {
   try {
-    const { resolve_known_max_accounts } = await import(
-      "@/services/plan_limits"
-    );
+    const { resolve_known_max_accounts } =
+      await import("@/services/plan_limits");
 
     return await resolve_known_max_accounts();
   } catch {
@@ -1330,7 +1332,8 @@ async function clear_account_scoped_preferences_cache(
       await import("@/services/api/preferences");
 
     clear_preferences_cache();
-    if (removed_account_id) forget_account_preferences_cache(removed_account_id);
+    if (removed_account_id)
+      forget_account_preferences_cache(removed_account_id);
   } catch {
     return;
   }
@@ -1338,9 +1341,8 @@ async function clear_account_scoped_preferences_cache(
 
 async function clear_account_scoped_contact_index(): Promise<void> {
   try {
-    const { invalidate_contact_email_index } = await import(
-      "@/services/contact_email_index"
-    );
+    const { invalidate_contact_email_index } =
+      await import("@/services/contact_email_index");
 
     invalidate_contact_email_index();
   } catch {
@@ -1362,9 +1364,8 @@ async function forget_undecided_openings(all: boolean): Promise<void> {
 
 async function tab_vault_belongs_to(account_id: string): Promise<boolean> {
   try {
-    const { get_vault_owner_id } = await import(
-      "@/services/crypto/memory_key_store"
-    );
+    const { get_vault_owner_id } =
+      await import("@/services/crypto/memory_key_store");
 
     return get_vault_owner_id() === account_id;
   } catch {
@@ -1374,9 +1375,8 @@ async function tab_vault_belongs_to(account_id: string): Promise<boolean> {
 
 async function reset_bootstrap_seen_for_switch(): Promise<void> {
   try {
-    const { reset_bootstrap_seen_queue } = await import(
-      "@/services/crypto/bootstrap_replay_sync"
-    );
+    const { reset_bootstrap_seen_queue } =
+      await import("@/services/crypto/bootstrap_replay_sync");
 
     reset_bootstrap_seen_queue();
   } catch (caught) {
@@ -1432,9 +1432,8 @@ async function clear_account_key_storage(
 ): Promise<void> {
   if (forget_vault_open_floor) {
     try {
-      const { clear_vault_open_floor } = await import(
-        "@/services/crypto/vault_binding"
-      );
+      const { clear_vault_open_floor } =
+        await import("@/services/crypto/vault_binding");
 
       clear_vault_open_floor(account_id);
     } catch (caught) {
@@ -1446,9 +1445,8 @@ async function clear_account_key_storage(
   }
 
   try {
-    const { delete_account_storage } = await import(
-      "@/services/crypto/storage_key_names"
-    );
+    const { delete_account_storage } =
+      await import("@/services/crypto/storage_key_names");
 
     await delete_account_storage(account_id, { erase_contact_keys });
   } catch (caught) {
@@ -1469,9 +1467,8 @@ async function clear_account_key_storage(
   }
 
   try {
-    const { delete_guard_hints_for, delete_guard_record } = await import(
-      "@/services/crypto/guard_key_store"
-    );
+    const { delete_guard_hints_for, delete_guard_record } =
+      await import("@/services/crypto/guard_key_store");
 
     await delete_guard_record(account_id);
     await delete_guard_hints_for(account_id);
@@ -1480,9 +1477,8 @@ async function clear_account_key_storage(
   }
 
   try {
-    const { forget_account_decrypt_scopes } = await import(
-      "@/services/crypto/decrypt_scope_owners"
-    );
+    const { forget_account_decrypt_scopes } =
+      await import("@/services/crypto/decrypt_scope_owners");
     const data = await get_accounts_data_async();
 
     await forget_account_decrypt_scopes(
@@ -1703,7 +1699,10 @@ async function place_refresh_token(
   account: StoredAccount,
   refresh_token: string,
 ): Promise<boolean> {
-  if (is_tauri_env() && (await desktop_refresh_set(account.id, refresh_token))) {
+  if (
+    is_tauri_env() &&
+    (await desktop_refresh_set(account.id, refresh_token))
+  ) {
     delete account.refresh_token;
     account.refresh_in_device_store = true;
 

@@ -81,6 +81,8 @@ import {
   build_month_grid,
   day_key,
   end_of_day,
+  event_last_day,
+  is_declined_by,
   is_same_day,
   plain_text,
   resolve_event_color,
@@ -88,6 +90,7 @@ import {
   start_of_day,
   week_start_day_index,
 } from "@/components/layout/desktop_calendar_days";
+import { use_own_addresses_version } from "@/services/calendar/own_addresses";
 import { use_desktop_agenda } from "@/components/layout/use_desktop_agenda";
 import {
   DEFAULT_DRAFT_MINUTES,
@@ -170,8 +173,8 @@ function PanelHeader({ on_close, on_new_event }: PanelHeaderProps) {
   const { t } = use_i18n();
 
   return (
-    <div className="flex h-12 flex-shrink-0 items-center gap-1 ps-4 pe-2">
-      <h2 className="min-w-0 flex-1 truncate text-[15px] font-medium text-txt-primary">
+    <div className="flex h-14 flex-shrink-0 items-center gap-1 px-4">
+      <h2 className="min-w-0 flex-1 truncate text-[16px] font-medium text-txt-primary">
         {t("common.app_name_calendar")}
       </h2>
       {on_new_event && (
@@ -199,10 +202,10 @@ function PanelHeader({ on_close, on_new_event }: PanelHeaderProps) {
           <ArrowTopRightOnSquareIcon className="h-4 w-4" />
         </Button>
       </Tooltip>
-      <Tooltip position="bottom" tip={t("common.close")}>
+      <Tooltip position="left" tip={t("common.close")}>
         <Button
           aria-label={t("common.close")}
-          className="h-8 w-8 flex-shrink-0 text-txt-secondary"
+          className="aster_popup_close"
           size="icon"
           variant="ghost"
           onClick={on_close}
@@ -517,7 +520,7 @@ interface DetailRowProps {
 function DetailRow({ icon, children, test_id }: DetailRowProps) {
   return (
     <div
-      className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-x-4"
+      className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-x-3"
       data-testid={test_id}
     >
       <span
@@ -526,7 +529,7 @@ function DetailRow({ icon, children, test_id }: DetailRowProps) {
       >
         {icon}
       </span>
-      <div className="min-w-0 text-[13px] leading-5 text-txt-primary">
+      <div className="min-w-0 text-[14px] leading-5 text-txt-primary">
         {children}
       </div>
     </div>
@@ -550,9 +553,12 @@ function EventView({
   const location = (event.location ?? "").trim();
   const reminder = reminder_label(event.reminder_minutes, t);
   const guests = (event.attendees ?? []).filter((item) => item.email);
+  const last_day = event_last_day(event);
   const day_label = Number.isNaN(start.getTime())
     ? ""
-    : formatters.full_day.format(start);
+    : is_same_day(start, last_day)
+      ? formatters.full_day.format(start)
+      : `${formatters.full_day.format(start)} - ${formatters.full_day.format(last_day)}`;
   const time_label = event_time_label(event, formatters, t("calendar.all_day"));
   const is_subscription = is_subscription_event(event);
   const can_open = is_subscription || !is_birthday_event(event);
@@ -603,10 +609,10 @@ function EventView({
         )}
       </div>
       <div className="calendar_panel_scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-5 pt-1">
-        <div className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-x-4">
+        <div className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-x-3">
           <span
             aria-hidden="true"
-            className="flex h-7 items-center justify-center"
+            className="flex h-6 items-center justify-center"
           >
             <span
               className="h-3.5 w-3.5 rounded-[4px]"
@@ -614,14 +620,14 @@ function EventView({
             />
           </span>
           <div className="min-w-0">
-            <h3 className="break-words text-[20px] font-normal leading-7 text-txt-primary">
+            <h3 className="break-words text-[17px] font-semibold leading-6 text-txt-primary">
               {event.title.trim() || t("calendar.untitled_event")}
             </h3>
-            <p className="mt-1 text-[13px] leading-5 text-txt-secondary">
+            <p className="mt-1 text-[14px] leading-5 text-txt-secondary">
               {day_label}
             </p>
             {time_label && (
-              <p className="whitespace-nowrap text-[13px] leading-5 tabular-nums text-txt-secondary">
+              <p className="whitespace-nowrap text-[14px] leading-5 tabular-nums text-txt-secondary">
                 <span dir="ltr">{time_label}</span>
               </p>
             )}
@@ -794,6 +800,11 @@ function DayNavigator({
   );
 }
 
+interface SharedCalendarPreferences {
+  calendar_fade_past_events?: boolean;
+  calendar_show_declined_events?: boolean;
+}
+
 interface AgendaBodyProps {
   account_id: string;
   is_open: boolean;
@@ -813,6 +824,7 @@ function AgendaBody({
 }: AgendaBodyProps) {
   const { t, language } = use_i18n();
   const { preferences } = use_preferences();
+  const { user } = use_auth();
   const now = use_now(is_open);
   const today = useMemo(() => start_of_day(now), [now]);
   const [selected, set_selected] = useState(() => start_of_day(new Date()));
@@ -823,19 +835,34 @@ function AgendaBody({
   const [quick_create_height, set_quick_create_height] = useState(0);
   const [draft_title, set_draft_title] = useState("");
   const [scroll_token, set_scroll_token] = useState(0);
+  const followed_day_ref = useRef(today);
   const was_open_ref = useRef(is_open);
   const handled_request_ref = useRef(create_request);
   const return_focus_ref = useRef<string | null>(null);
   const week_start = week_start_day_index(preferences.calendar_week_starts_on);
   const formatters = use_formatters(language, preferences.time_format);
   const is_today = is_same_day(selected, today);
+  const shared_preferences: typeof preferences & SharedCalendarPreferences =
+    preferences;
+  const fades_past = shared_preferences.calendar_fade_past_events !== false;
+  const shows_declined =
+    shared_preferences.calendar_show_declined_events !== false;
+  const self_email = (user?.email ?? "").trim().toLowerCase();
+  const own_addresses_version = use_own_addresses_version();
+
+  const cancel_draft = useCallback(() => {
+    set_draft_title("");
+    set_draft(null);
+    set_is_composing(false);
+  }, []);
 
   useEffect(() => {
     if (is_open && !was_open_ref.current) {
       set_scroll_token((value) => value + 1);
     }
+    if (!is_open) cancel_draft();
     was_open_ref.current = is_open;
-  }, [is_open]);
+  }, [is_open, cancel_draft]);
 
   const grid = useMemo(
     () => build_month_grid(anchor, week_start),
@@ -904,12 +931,14 @@ function AgendaBody({
     }
 
     return [
-      ...agenda.events.filter((event) =>
-        is_event_shown(
-          event,
-          shown_ids,
-          birthdays_removed ? null : show_birthdays,
-        ),
+      ...agenda.events.filter(
+        (event) =>
+          is_event_shown(
+            event,
+            shown_ids,
+            birthdays_removed ? null : show_birthdays,
+          ) &&
+          (shows_declined || !is_declined_by(event, self_email)),
       ),
       ...birthdays.events,
       ...subscriptions.events,
@@ -921,6 +950,9 @@ function AgendaBody({
     subscriptions.events,
     birthdays_removed,
     show_birthdays,
+    shows_declined,
+    self_email,
+    own_addresses_version,
   ]);
   const selected_events = useMemo(
     () =>
@@ -952,19 +984,30 @@ function AgendaBody({
       resolve_event_color(event, calendars_by_id),
     [calendars_by_id],
   );
-  const select_day = useCallback((day: Date) => {
-    const next = start_of_day(day);
+  const select_day = useCallback(
+    (day: Date) => {
+      const next = start_of_day(day);
 
-    set_selected(next);
-    set_draft(null);
-    set_is_composing(false);
-    set_anchor((current) =>
-      current.getFullYear() === next.getFullYear() &&
-      current.getMonth() === next.getMonth()
-        ? current
-        : next,
-    );
-  }, []);
+      set_selected(next);
+      cancel_draft();
+      set_anchor((current) =>
+        current.getFullYear() === next.getFullYear() &&
+        current.getMonth() === next.getMonth()
+          ? current
+          : next,
+      );
+    },
+    [cancel_draft],
+  );
+  useEffect(() => {
+    if (is_composing || is_same_day(followed_day_ref.current, today)) return;
+
+    const was_showing_today = is_same_day(selected, followed_day_ref.current);
+
+    followed_day_ref.current = today;
+    if (was_showing_today) select_day(today);
+  }, [today, selected, is_composing, select_day]);
+
   const toggle_month = useCallback(() => {
     set_is_month_open((value) => {
       write_month_open(!value);
@@ -975,11 +1018,10 @@ function AgendaBody({
   const open_event = useCallback(
     (event: DecryptedCalendarEvent) => {
       return_focus_ref.current = event.id;
-      set_draft(null);
-      set_is_composing(false);
+      cancel_draft();
       on_select_event(event);
     },
-    [on_select_event],
+    [cancel_draft, on_select_event],
   );
   const start_draft = useCallback(
     (range: DraftRange) => {
@@ -997,11 +1039,6 @@ function AgendaBody({
     },
     [default_calendar_id],
   );
-  const cancel_draft = useCallback(() => {
-    set_draft_title("");
-    set_draft(null);
-    set_is_composing(false);
-  }, []);
   const save_draft = useCallback(
     async (input: {
       title: string;
@@ -1019,9 +1056,7 @@ function AgendaBody({
         );
 
         if (!result.data) return false;
-        set_draft_title("");
-        set_draft(null);
-        set_is_composing(false);
+        cancel_draft();
         agenda.retry();
 
         return true;
@@ -1029,7 +1064,7 @@ function AgendaBody({
         return false;
       }
     },
-    [selected, agenda.retry, t],
+    [selected, cancel_draft, agenda.retry, t],
   );
 
   const is_ready = agenda.status === "ready";
@@ -1189,6 +1224,8 @@ function AgendaBody({
         key={day_key(selected)}
         color_of={color_of}
         events={layout.all_day}
+        fades_past={fades_past}
+        now={now}
         on_open={open_event}
       />
       {is_empty_day && (
@@ -1212,6 +1249,7 @@ function AgendaBody({
           "var(--accent-color)"
         }
         draft_title={is_composing ? draft_title : ""}
+        fades_past={fades_past}
         formatters={formatters}
         is_today={is_today}
         layout={layout}

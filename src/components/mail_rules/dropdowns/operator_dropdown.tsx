@@ -166,11 +166,7 @@ export function OperatorDropdown({
         sideOffset={6}
       >
         {options.map((opt) => (
-          <DropdownMenuItem
-            key={opt.value}
-            className="text-[12.5px]"
-            onSelect={() => on_pick(opt.value)}
-          >
+          <DropdownMenuItem key={opt.value} onSelect={() => on_pick(opt.value)}>
             {t(opt.label_key)}
           </DropdownMenuItem>
         ))}

@@ -23,11 +23,11 @@ import type { DecryptedContact, GroupMembership } from "@/types/contacts";
 import { list_group_memberships } from "@/services/api/contacts";
 
 export function build_group_membership_map(
-  memberships: GroupMembership[],
+  memberships: GroupMembership[] | undefined,
 ): Map<string, string[]> {
   const map = new Map<string, string[]>();
 
-  for (const membership of memberships) {
+  for (const membership of memberships ?? []) {
     const existing = map.get(membership.contact_id);
 
     if (existing) {

@@ -170,7 +170,7 @@ export function ExtractionCardAction({
 }: ExtractionCardActionProps) {
   return (
     <button
-      className="inline-flex items-center gap-1.5 rounded-[var(--aster-radius-item)] px-2 py-1.5 text-sm font-medium text-[var(--accent-color)] hover:bg-[var(--aster-island-hover)] transition-colors"
+      className="inline-flex items-center gap-1.5 rounded-[var(--aster-radius-item)] px-2 py-1.5 text-sm font-medium text-[var(--accent-text)] hover:bg-[var(--aster-island-hover)] transition-colors"
       data-testid={test_id}
       type="button"
       onClick={on_click}

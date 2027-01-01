@@ -30,6 +30,8 @@ const index_state = vi.hoisted(() => ({
   indexed_count: 0,
   building: false,
   paused: false,
+  error: null as string | null,
+  hidden_spam_trash: 0,
 }));
 
 vi.mock("@/contexts/auth_context", () => ({
@@ -99,7 +101,8 @@ vi.mock("@/hooks/use_search", () => ({
       results: [],
       is_searching: false,
       index_building: false,
-      error: null,
+      error: index_state.error,
+      hidden_spam_trash: index_state.hidden_spam_trash,
       index_pending: index_state.index_pending,
       indexed_count: index_state.indexed_count,
     },
@@ -125,6 +128,8 @@ beforeEach(() => {
   index_state.indexed_count = 0;
   index_state.building = false;
   index_state.paused = false;
+  index_state.error = null;
+  index_state.hidden_spam_trash = 0;
 });
 
 afterEach(() => {
@@ -186,6 +191,20 @@ function press(filter: string) {
 }
 
 describe("MobileSearchPage filter chips", () => {
+  it("fills the filters that are off and draws no lines around them", () => {
+    const input = render_page("trash");
+
+    submit(input, "report");
+
+    const has_border = (element: Element) =>
+      Array.from(element.classList).some((name) => name.startsWith("border"));
+    const row = chip("unread").parentElement!;
+
+    expect(chip("unread").className).toContain("bg-[var(--mobile-bg-card)]");
+    expect([row, input.form!, ...row.children].filter(has_border)).toEqual([]);
+    expect(row.querySelector(".w-px")).toBeNull();
+  });
+
   it.each([
     ["unread", "report is:unread"],
     ["attachments", "report has:attachment"],
@@ -330,6 +349,63 @@ describe("MobileSearchPage filter chips", () => {
       document.querySelector('[data-testid="mobile-search-indexing"]'),
     ).toBeNull();
     expect(document.body.textContent).toContain("mail.no_emails_match_query");
+  });
+
+  it("uses the search keyboard and puts it away once a search runs", () => {
+    const input = render_page("inbox");
+
+    expect(input.getAttribute("enterkeyhint")).toBe("search");
+    expect(input.getAttribute("autocapitalize")).toBe("none");
+
+    act(() => input.focus());
+    expect(document.activeElement).toBe(input);
+
+    submit(input, "report");
+
+    expect(search_mock).toHaveBeenLastCalledWith("report");
+    expect(document.activeElement).not.toBe(input);
+  });
+
+  it("offers the matches that are only in Spam or Trash", () => {
+    index_state.hidden_spam_trash = 2;
+
+    const input = render_page("inbox");
+
+    submit(input, "report");
+
+    expect(document.body.textContent).toContain(
+      "mail.spam_trash_hidden_notice",
+    );
+
+    act(() => {
+      (
+        document.querySelector(
+          '[data-testid="mobile-search-include-spam-trash"]',
+        ) as HTMLButtonElement
+      ).click();
+    });
+
+    expect(search_mock).toHaveBeenLastCalledWith("report in:anywhere");
+  });
+
+  it("runs the same search again from the error state", () => {
+    index_state.error = "failed";
+
+    const input = render_page("inbox");
+
+    submit(input, "report");
+    search_mock.mockClear();
+
+    act(() => {
+      (
+        document.querySelector(
+          '[data-testid="mobile-search-retry"]',
+        ) as HTMLButtonElement
+      ).click();
+    });
+
+    expect(search_mock).toHaveBeenCalledTimes(1);
+    expect(search_mock).toHaveBeenLastCalledWith("report");
   });
 
   it("shows the empty result once the index is complete", () => {

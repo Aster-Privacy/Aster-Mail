@@ -32,8 +32,22 @@ vi.mock("@/hooks/use_tags", () => ({
   use_tags: () => ({ state: { tags: h.tags } }),
 }));
 vi.mock("@/components/tags/create_tag_modal", () => ({
-  CreateTagModal: ({ is_open }: { is_open: boolean }) =>
-    is_open ? <div data-testid="create-tag" /> : null,
+  CreateTagModal: ({
+    is_open,
+    initial_name,
+    on_created,
+  }: {
+    is_open: boolean;
+    initial_name?: string;
+    on_created?: (tag: { tag_token: string }) => void;
+  }) =>
+    is_open ? (
+      <button
+        data-name={initial_name}
+        data-testid="create-tag"
+        onClick={() => on_created?.({ tag_token: "t-new" })}
+      />
+    ) : null,
 }));
 
 import { TagPicker, place_tag_picker } from "./tag_picker";
@@ -160,6 +174,34 @@ describe("TagPicker", () => {
 
     act(() => create.click());
     expect(document.querySelector('[data-testid="create-tag"]')).not.toBeNull();
+  });
+
+  it("keeps the searched name and applies the label you create", () => {
+    mount();
+    const search = document.querySelector<HTMLInputElement>("input")!;
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )!.set!;
+
+    act(() => {
+      setter.call(search, "Taxes ");
+      search.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    const create = Array.from(document.querySelectorAll("button")).find(
+      (button) => button.textContent === "common.create_new_label",
+    )!;
+
+    act(() => create.click());
+
+    const modal = document.querySelector<HTMLElement>(
+      '[data-testid="create-tag"]',
+    )!;
+
+    expect(modal.dataset.name).toBe("Taxes");
+    act(() => modal.click());
+    expect(on_toggle.mock.calls).toEqual([["t-new", true]]);
   });
 
   it("keeps clicks away from the viewer behind it", () => {

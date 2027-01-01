@@ -35,7 +35,7 @@ export function guard_device_label(ua: string, desktop_app: boolean): string {
               : "";
 
   if (desktop_app) {
-    return os ? `Aster Mail desktop · ${os}` : "Aster Mail desktop";
+    return os ? `Aster Mail desktop, ${os}` : "Aster Mail desktop";
   }
 
   const browser = /Edg\//.test(ua)
@@ -50,7 +50,7 @@ export function guard_device_label(ua: string, desktop_app: boolean): string {
             ? "Safari"
             : "Browser";
 
-  return os ? `${browser} · ${os}` : browser;
+  return os ? `${browser}, ${os}` : browser;
 }
 
 export function default_guard_device_name(): string {

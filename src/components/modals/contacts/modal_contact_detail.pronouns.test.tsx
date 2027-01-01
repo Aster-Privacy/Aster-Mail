@@ -64,7 +64,6 @@ describe("contact modal pronouns", () => {
           copied_field={null}
           full_name="Sam Rivera"
           on_back={() => {}}
-          on_close={() => {}}
           on_compose_email={() => {}}
           on_copy={() => {}}
           on_delete={() => {}}
@@ -91,19 +90,32 @@ describe("contact modal pronouns", () => {
 
   it("shows the value as text under the name", async () => {
     await render_detail({ ...contact, pronouns: "<b>they</b>" });
-    const line = container.querySelector("h2")!.parentElement!
-      .nextElementSibling!;
+    const line =
+      container.querySelector("h3")!.parentElement!.nextElementSibling!;
 
     expect(line.tagName).toBe("P");
     expect(line.textContent).toBe("<b>they</b>");
     expect(line.children).toHaveLength(0);
   });
 
+  it("names the copy buttons and shows them on touch", async () => {
+    await render_detail({ ...contact, phone: "+1 555 0100" });
+    const buttons = container.querySelectorAll(
+      'button[aria-label="common.copy_value"]',
+    );
+
+    expect(buttons).toHaveLength(2);
+    buttons.forEach((button) => {
+      expect(button.getAttribute("type")).toBe("button");
+      expect(button.className).toContain("[@media(hover:none)]:opacity-100");
+    });
+  });
+
   it("shows nothing when the value is missing", async () => {
     await render_detail({ ...contact, pronouns: undefined });
 
     expect(
-      container.querySelector("h2")!.parentElement!.nextElementSibling!.tagName,
+      container.querySelector("h3")!.parentElement!.nextElementSibling!.tagName,
     ).not.toBe("P");
   });
 });

@@ -30,7 +30,6 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
 import { next_radio_index } from "@/lib/radiogroup_navigation";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
-import { use_panel_transition } from "@/components/layout/use_panel_transition";
 import { resolve_list_density } from "@/lib/list_density";
 import { useTheme } from "@/contexts/theme_context";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -46,6 +45,7 @@ import {
 
 interface QuickSettingsPanelProps {
   is_open: boolean;
+  is_settings_view?: boolean;
   on_close: () => void;
   on_open_full_settings: (section?: SettingsSection) => void;
 }
@@ -350,6 +350,7 @@ function QuickCategoriesToggle() {
 
 export function QuickSettingsPanel({
   is_open,
+  is_settings_view = false,
   on_close,
   on_open_full_settings,
 }: QuickSettingsPanelProps) {
@@ -372,16 +373,14 @@ export function QuickSettingsPanel({
   const is_default_color =
     get_effective_theme_fields(preferences).color_theme === "default";
 
-  const { is_visible, is_closing } = use_panel_transition(is_open);
-
   use_escape_layer(is_open, on_close, "quick_settings_panel", false);
 
-  if (!is_visible) return null;
+  if (!is_open) return null;
 
   return (
     <aside
-      className={`quick_settings_panel ms-1 hidden h-full w-[clamp(272px,26vw,352px)] flex-shrink-0 flex-col overflow-hidden rounded-lg bg-surf-primary md:ms-2 md:rounded-xl lg:flex ${
-        is_closing ? "quick_panel_closing" : ""
+      className={`quick_settings_panel hidden w-[clamp(272px,26vw,352px)] flex-shrink-0 flex-col overflow-hidden rounded-lg bg-surf-primary md:rounded-xl lg:flex ${
+        is_settings_view ? "my-2 me-2" : "ms-1 h-full md:ms-2"
       }`}
     >
       <div className="flex min-h-[56px] flex-shrink-0 items-center gap-3 px-4">
@@ -390,7 +389,7 @@ export function QuickSettingsPanel({
         </h2>
         <Button
           aria-label={t("common.close")}
-          className="h-7 w-7 text-[var(--icon-muted)]"
+          className="aster_popup_close"
           size="icon"
           variant="ghost"
           onClick={on_close}

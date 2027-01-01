@@ -36,7 +36,6 @@ import {
   type_label_key,
 } from "./helpers";
 
-import { show_toast } from "@/components/toast/simple_toast";
 import {
   ContactDateClearButton,
   contact_date_clear_padding,
@@ -181,7 +180,7 @@ export function ContactPgpKeyRow({
             </div>
           ) : key_info?.found ? (
             <div className="mt-0.5 space-y-0.5">
-              <p className="text-[12px] font-medium text-[var(--color-success)]">
+              <p className="text-[12px] font-medium text-green-700 dark:text-green-400">
                 {t("settings.pgp_key_found")}
               </p>
               {key_info.fingerprint && (
@@ -216,15 +215,9 @@ export function ContactPgpKeyRow({
           <Button
             size="sm"
             variant="ghost"
-            onClick={async () => {
-              const copied = await on_copy(
-                key_info.public_key as string,
-                field_key,
-              );
-
-              if (copied === false) return;
-              show_toast(t("common.copied"), "success");
-            }}
+            onClick={() =>
+              void on_copy(key_info.public_key as string, field_key)
+            }
           >
             {t("settings.copy_public_key")}
           </Button>
@@ -252,12 +245,9 @@ export function ContactPgpKeyRow({
             <Button
               size="sm"
               variant="ghost"
-              onClick={async () => {
+              onClick={() => {
                 if (!key_info?.public_key) return;
-                const copied = await on_copy(key_info.public_key, field_key);
-
-                if (copied === false) return;
-                show_toast(t("common.copied"), "success");
+                void on_copy(key_info.public_key, field_key);
               }}
             >
               {t("settings.copy_public_key")}
@@ -305,7 +295,7 @@ function TypeSelect({
 }) {
   return (
     <Select disabled={disabled} value={value} onValueChange={on_change}>
-      <SelectTrigger className="w-[120px] h-11 rounded-xl bg-black/[0.04] dark:bg-white/[0.04] border border-edge-secondary/60 dark:border-transparent text-[13px] text-txt-primary">
+      <SelectTrigger className="h-11 w-[120px]">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -492,6 +482,7 @@ export function AddressList({
             <div className="relative flex-1">
               <OptionSelect
                 aria-label={t("common.entry_type")}
+                className="h-11"
                 disabled={disabled}
                 options={[
                   ...ADDRESS_TYPE_OPTIONS.map((opt) => ({

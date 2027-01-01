@@ -23,13 +23,16 @@ import { Button } from "@aster/ui";
 
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
-import mail_logo_url from "@/assets/mail_logo.webp";
+import app_mark_url from "@/components/register/plan_pricing/icons/nav_mail_mark.png";
+import {
+  PlanHighlights,
+  plan_rows_for,
+} from "@/components/register/plan_pricing/plan_highlights";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
 
 interface PurchaseSuccessModalProps {
   is_open: boolean;
   plan: string;
-  billing: string;
   on_close: () => void;
   on_view_billing: () => void;
 }
@@ -45,7 +48,6 @@ const PLAN_DISPLAY_NAMES: Record<string, string> = {
 export function PurchaseSuccessModal({
   is_open,
   plan,
-  billing,
   on_close,
   on_view_billing,
 }: PurchaseSuccessModalProps) {
@@ -55,10 +57,7 @@ export function PurchaseSuccessModal({
   const plan_name =
     PLAN_DISPLAY_NAMES[plan] ||
     (plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : plan);
-  const billing_label =
-    billing === "year"
-      ? t("settings.billing_yearly")
-      : t("settings.billing_monthly");
+  const rows = plan_rows_for(plan);
 
   use_escape_layer(is_open, on_close, "purchase_success_modal");
 
@@ -79,51 +78,47 @@ export function PurchaseSuccessModal({
           />
           <motion.div
             animate={{ opacity: 1, scale: 1 }}
-            className="relative w-full max-w-sm overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
+            className="relative w-full mx-4 max-h-[calc(100dvh-32px)] max-w-[400px] overflow-y-auto rounded-[20px] bg-[var(--modal-bg)] shadow-[var(--aster-dialog-shadow)]"
             exit={{ opacity: 0, scale: 0.96 }}
             initial={reduce_motion ? false : { opacity: 0, scale: 0.96 }}
             transition={{ duration: reduce_motion ? 0 : 0.15 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-6 pt-8 pb-6 flex flex-col items-center text-center">
+            <div className="flex flex-col items-center px-6 pb-6 pt-8 text-center">
               <img
                 alt="Aster Mail"
-                className="w-14 h-14 rounded-2xl mb-5 select-none"
+                className="h-12 w-auto select-none"
                 draggable={false}
-                src={mail_logo_url}
+                src={app_mark_url}
               />
 
-              <h2 className="text-lg font-semibold text-txt-primary mb-2">
-                {t("common.purchase_congrats_title")}
+              <h2 className="mt-5 text-[22px] font-semibold leading-7 text-txt-primary">
+                {plan_name
+                  ? t("settings.plan_current_title", { plan: plan_name })
+                  : t("common.purchase_congrats_title")}
               </h2>
 
-              <p className="text-sm text-txt-secondary leading-relaxed mb-1">
+              <p className="mt-2 text-[14px] leading-relaxed text-txt-secondary">
                 {t("common.purchase_thank_you")}
               </p>
 
-              <div
-                className="inline-flex items-center gap-2 mt-3 px-3 py-1.5 rounded-lg text-sm font-medium"
-                style={{
-                  backgroundColor: "var(--surf-tertiary)",
-                  color: "var(--text-primary)",
-                }}
-              >
-                <span>{plan_name}</span>
-                <span
-                  className="w-1 h-1 rounded-full"
-                  style={{ backgroundColor: "var(--text-muted)" }}
-                />
-                <span className="text-txt-secondary">{billing_label}</span>
-              </div>
-            </div>
+              {rows.length > 0 && (
+                <div className="mt-6 w-full rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)] p-4">
+                  <PlanHighlights rows={rows} />
+                </div>
+              )}
 
-            <div className="flex flex-col gap-3 px-6 pb-6">
-              <Button className="w-full" variant="depth" onClick={on_close}>
+              <Button
+                className="mt-6 w-full"
+                size="lg"
+                variant="depth"
+                onClick={on_close}
+              >
                 {t("common.go_to_inbox")}
               </Button>
               <Button
-                className="w-full"
-                variant="secondary"
+                className="mt-2 w-full"
+                variant="ghost"
                 onClick={() => {
                   on_close();
                   on_view_billing();

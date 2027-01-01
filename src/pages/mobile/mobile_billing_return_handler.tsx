@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { set_checkout_confirming } from "@/lib/checkout_confirmation";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -93,6 +94,7 @@ export function MobileBillingReturnHandler() {
 
     return () => {
       disposed.current = true;
+      set_checkout_confirming(false);
     };
   }, []);
 
@@ -174,6 +176,7 @@ export function MobileBillingReturnHandler() {
       return;
     }
 
+    set_checkout_confirming(true);
     void (async () => {
       request_cache.invalidate("/payments/v1");
       invalidate_mail_stats();
@@ -215,6 +218,7 @@ export function MobileBillingReturnHandler() {
           response.data &&
           is_activated_plan(response.data.plan.code, target)
         ) {
+          set_checkout_confirming(false);
           welcome(true);
 
           return;
@@ -225,6 +229,7 @@ export function MobileBillingReturnHandler() {
       request_cache.invalidate("/sync/v1");
       invalidate_mail_stats();
       window.dispatchEvent(new CustomEvent("aster:plan-changed"));
+      set_checkout_confirming(false);
       show_toast(
         t("settings.payment_processing_delayed"),
         "info",
@@ -237,7 +242,7 @@ export function MobileBillingReturnHandler() {
       );
 
       if (late) welcome(false);
-    })();
+    })().finally(() => set_checkout_confirming(false));
   }, [is_authenticated, navigate, t]);
 
   return (

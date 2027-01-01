@@ -126,7 +126,7 @@ export function ReferralSection({
               </p>
             </Island>
             <Island className="px-3 py-3 text-center">
-              <p className="text-lg font-bold text-yellow-500">
+              <p className="text-lg font-bold text-amber-700 dark:text-[var(--color-warning)]">
                 {referral_info.pending_referrals}
               </p>
               <p className="text-xs text-txt-muted">
@@ -134,7 +134,7 @@ export function ReferralSection({
               </p>
             </Island>
             <Island className="px-3 py-3 text-center">
-              <p className="text-lg font-bold text-green-500">
+              <p className="text-lg font-bold text-green-700 dark:text-green-400">
                 {referral_info.completed_referrals}
               </p>
               <p className="text-xs text-txt-muted">
@@ -190,7 +190,7 @@ export function ReferralSection({
                           : t("settings.referral_status_pending")}
                       </span>
                       {ref_item.referrer_credit_cents > 0 && (
-                        <p className="text-sm font-medium text-green-500">
+                        <p className="text-sm font-medium text-green-700 dark:text-green-400">
                           +{format_price(ref_item.referrer_credit_cents)}
                         </p>
                       )}

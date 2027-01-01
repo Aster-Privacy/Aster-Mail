@@ -66,6 +66,31 @@ vi.mock("@/components/ui/profile_avatar", () => ({
     <span data-testid="avatar">{name}</span>
   ),
 }));
+vi.mock("@/components/ui/option_select", () => ({
+  OptionSelect: ({
+    options,
+    value,
+    on_value_change,
+    "aria-label": label,
+  }: {
+    options: { value: string; label: string }[];
+    value: string;
+    on_value_change: (next: string) => void;
+    "aria-label"?: string;
+  }) => (
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(event) => on_value_change(event.target.value)}
+    >
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  ),
+}));
 vi.mock("@/components/ui/dropdown_menu", async () => {
   const { createContext, useContext } = await import("react");
   const Choose = createContext<{
@@ -171,7 +196,10 @@ vi.mock("@/components/mobile/mobile_bottom_sheet", () => ({
     ) : null,
 }));
 
-import { NewSendersContent } from "./new_senders_content";
+import {
+  NewSendersContent,
+  SCREENER_SETTINGS_PATH,
+} from "./new_senders_content";
 
 import { reset_screener_store } from "@/stores/screener_store";
 
@@ -338,7 +366,7 @@ describe("NewSendersContent", () => {
     await render();
 
     expect(container.querySelector("article")).toBeNull();
-    act(() => button("Back to Inbox").click());
+    act(() => button("Back to inbox").click());
     expect(navigate_events).toContain("/");
   });
 
@@ -753,7 +781,7 @@ describe("NewSendersContent", () => {
     await render();
 
     expect(text()).toContain("Nobody's waiting");
-    act(() => button("Back to Inbox").click());
+    act(() => button("Back to inbox").click());
     expect(navigate_events).toContain("/");
   });
 
@@ -1013,5 +1041,11 @@ describe("NewSendersContent on phones", () => {
     });
 
     expect(paths).toEqual(["/settings/screener"]);
+  });
+});
+
+describe("screener settings link", () => {
+  it("opens the screener page", () => {
+    expect(SCREENER_SETTINGS_PATH).toBe("/settings/screener");
   });
 });

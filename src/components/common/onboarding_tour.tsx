@@ -26,6 +26,7 @@ import {
   useState,
   useCallback,
   useMemo,
+  useRef,
 } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { XMarkIcon } from "@heroicons/react/20/solid";
@@ -42,48 +43,48 @@ import {
 } from "@/lib/overlay_layer_stack";
 import { use_should_reduce_motion } from "@/provider";
 
+const DEFAULT_CARD_HEIGHT = 340;
+
 const pulse_style = `
   .tour-highlight-box {
     border: 2px solid var(--tour-color);
-    box-shadow: 0 0 20px 2px var(--tour-color-fade);
     border-radius: 10px;
     pointer-events: none;
   }
   .tour-arrow {
     position: absolute;
-    width: 12px;
-    height: 12px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-primary);
+    width: 14px;
+    height: 14px;
+    background: var(--aster-floating-bg, var(--modal-bg));
     transform: rotate(45deg);
   }
   .tour-arrow-left {
-    left: -7px;
+    left: -6px;
     top: 50%;
-    margin-top: -6px;
-    border-right: none;
-    border-top: none;
+    margin-top: -7px;
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+    border-bottom-left-radius: 3px;
   }
   .tour-arrow-right {
-    right: -7px;
+    right: -6px;
     top: 50%;
-    margin-top: -6px;
-    border-left: none;
-    border-bottom: none;
+    margin-top: -7px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    border-top-right-radius: 3px;
   }
   .tour-arrow-top {
-    top: -7px;
+    top: -6px;
     left: 50%;
-    margin-left: -6px;
-    border-bottom: none;
-    border-right: none;
+    margin-left: -7px;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    border-top-left-radius: 3px;
   }
   .tour-arrow-bottom {
-    bottom: -7px;
+    bottom: -6px;
     left: 50%;
-    margin-left: -6px;
-    border-top: none;
-    border-left: none;
+    margin-left: -7px;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    border-bottom-right-radius: 3px;
   }
 `;
 
@@ -153,6 +154,12 @@ export function OnboardingTour() {
   const [current_step, set_current_step] = useState(0);
   const [target_rect, set_target_rect] = useState<DOMRect | null>(null);
   const [is_transitioning, set_is_transitioning] = useState(false);
+  const [card_height, set_card_height] = useState(DEFAULT_CARD_HEIGHT);
+  const card_ref = useRef<HTMLDivElement | null>(null);
+  const measure_card = useCallback((node: HTMLDivElement | null) => {
+    card_ref.current = node;
+    if (node?.offsetHeight) set_card_height(node.offsetHeight);
+  }, []);
 
   useEffect(() => {
     if (state?.current_step !== undefined) {
@@ -327,8 +334,13 @@ export function OnboardingTour() {
   const progress = ((current_step + 1) / onboarding_steps.length) * 100;
   const is_final_step = current_step === onboarding_steps.length - 1;
 
+  const is_positioned = target_rect !== null && current.position !== "center";
+
+  useLayoutEffect(() => {
+    measure_card(card_ref.current);
+  }, [is_positioned, measure_card]);
+
   const TOOLTIP_WIDTH = 400;
-  const TOOLTIP_HEIGHT = 280;
 
   const get_tooltip_position = (): { top: number; left: number } | null => {
     if (!target_rect || current.position === "center") {
@@ -336,7 +348,7 @@ export function OnboardingTour() {
     }
 
     const tooltip_width = TOOLTIP_WIDTH;
-    const tooltip_height = TOOLTIP_HEIGHT;
+    const tooltip_height = card_height;
     const gap = 20;
 
     let top = 0;
@@ -391,7 +403,7 @@ export function OnboardingTour() {
       const center = target_rect.left + target_rect.width / 2 - position.left;
 
       return {
-        left: Math.max(inset, Math.min(center, TOOLTIP_WIDTH - inset)) - 6,
+        left: Math.max(inset, Math.min(center, TOOLTIP_WIDTH - inset)) - 7,
         marginLeft: 0,
       };
     }
@@ -399,7 +411,7 @@ export function OnboardingTour() {
     const center = target_rect.top + target_rect.height / 2 - position.top;
 
     return {
-      top: Math.max(inset, Math.min(center, TOOLTIP_HEIGHT - inset)) - 6,
+      top: Math.max(inset, Math.min(center, card_height - inset)) - 7,
       marginTop: 0,
     };
   };
@@ -419,8 +431,6 @@ export function OnboardingTour() {
         return "";
     }
   };
-
-  const is_positioned = target_rect && current.position !== "center";
 
   return (
     <>
@@ -446,9 +456,8 @@ export function OnboardingTour() {
                 {target_rect && (
                   <>
                     <svg
-                      className="absolute inset-0 cursor-pointer"
+                      className="absolute inset-0"
                       style={{ width: "100%", height: "100%" }}
-                      onClick={handle_skip}
                     >
                       <defs>
                         <mask id={`spotlight-mask-${current_step}`}>
@@ -493,9 +502,6 @@ export function OnboardingTour() {
                           "--tour-color": is_dark
                             ? "var(--accent-color-hover)"
                             : "var(--accent-color)",
-                          "--tour-color-fade": is_dark
-                            ? "color-mix(in srgb, var(--accent-color-hover) 30%, transparent)"
-                            : "color-mix(in srgb, var(--accent-color) 25%, transparent)",
                         } as React.CSSProperties
                       }
                     />
@@ -504,20 +510,11 @@ export function OnboardingTour() {
 
                 {!target_rect && (
                   <div
-                    className="absolute inset-0 cursor-pointer"
-                    role="button"
+                    className="absolute inset-0"
                     style={{
                       backgroundColor: is_dark
                         ? "rgba(0, 0, 0, 0.62)"
                         : "rgba(0, 0, 0, 0.45)",
-                    }}
-                    tabIndex={0}
-                    onClick={handle_skip}
-                    onKeyDown={(e) => {
-                      if (e["key"] === "Enter" || e["key"] === " ") {
-                        e.preventDefault();
-                        handle_skip();
-                      }
                     }}
                   />
                 )}
@@ -529,6 +526,7 @@ export function OnboardingTour() {
                   )}
                 >
                   <motion.div
+                    ref={measure_card}
                     animate={{ opacity: 1, scale: 1 }}
                     className={cn(
                       "relative rounded-[var(--aster-radius-floating)] shadow-[var(--aster-floating-shadow)] pointer-events-auto bg-[var(--aster-floating-bg,var(--modal-bg))]",
@@ -551,7 +549,7 @@ export function OnboardingTour() {
                     )}
                     <button
                       aria-label={t("common.skip_tour")}
-                      className="absolute top-4 end-4 z-10 p-2 rounded-xl transition-colors hover:bg-[var(--aster-hover)] disabled:opacity-50 text-txt-muted"
+                      className="aster_popup_close absolute top-4 end-4 z-10 disabled:opacity-50"
                       disabled={is_transitioning}
                       onClick={handle_skip}
                     >
@@ -575,12 +573,7 @@ export function OnboardingTour() {
                       </p>
                     </div>
 
-                    <div
-                      className="px-8 pb-8"
-                      style={{
-                        borderTop: `1px solid ${is_dark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)"}`,
-                      }}
-                    >
+                    <div className="px-8 pb-8">
                       <div className="pt-6">
                         <div className="w-full bg-[var(--border-secondary)] rounded-full h-1.5 mb-6 overflow-hidden">
                           <motion.div
@@ -600,13 +593,15 @@ export function OnboardingTour() {
                         </div>
 
                         <div className="flex items-center justify-between gap-4">
-                          <Button
-                            disabled={current_step === 0 || is_transitioning}
-                            variant="outline"
-                            onClick={handle_previous}
-                          >
-                            {t("common.previous")}
-                          </Button>
+                          {current_step > 0 && (
+                            <Button
+                              disabled={is_transitioning}
+                              variant="outline"
+                              onClick={handle_previous}
+                            >
+                              {t("common.previous")}
+                            </Button>
+                          )}
 
                           {!is_final_step && (
                             <Button

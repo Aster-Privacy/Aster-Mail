@@ -65,7 +65,6 @@ describe("floating surface motion", () => {
 
   it.each([
     "compose/sender_selector",
-    "compose/template_picker",
     "email/external_content_banner",
     "search/search_filters_panel",
     "tags/tag_picker",

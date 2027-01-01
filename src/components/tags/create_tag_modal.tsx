@@ -18,9 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { DecryptedTag } from "@/hooks/use_tags";
+
 import { LabelMenuIcon } from "@/components/ui/email_tag";
 import { useState, useMemo, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDownIcon } from "@heroicons/react/16/solid";
 
 import { Button } from "@/components/ui/button";
@@ -33,24 +34,26 @@ import {
 } from "@/components/ui/dropdown_menu";
 import {
   EmailTag,
-  TAG_COLOR_PRESETS,
   hex_to_variant,
   type TagIconName,
 } from "@/components/ui/email_tag";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
-import { DEFAULT_PICKER_COLOR, depth_fill_style } from "@/lib/color_wheel";
+import { DEFAULT_PICKER_COLOR } from "@/lib/color_wheel";
 import { TagIconPicker } from "@/components/tags/tag_icon_picker";
 import { use_tags } from "@/hooks/use_tags";
 import {
   get_eligible_parent_tags,
   has_sibling_tag_named,
 } from "@/hooks/tag_tree";
-import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
 import { is_composing } from "@/utils/ime";
-import { use_dialog_shell } from "@/lib/use_dialog_shell";
-
-const TAG_PRESET_HEXES = TAG_COLOR_PRESETS.map((preset) => preset.hex);
+import {
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 
 const MAX_TAG_NAME_LENGTH = 100;
 
@@ -58,15 +61,18 @@ interface CreateTagModalProps {
   is_open: boolean;
   on_close: () => void;
   initial_parent_token?: string;
+  initial_name?: string;
+  on_created?: (tag: DecryptedTag) => void;
 }
 
 export function CreateTagModal({
   is_open,
   on_close,
   initial_parent_token,
+  initial_name,
+  on_created,
 }: CreateTagModalProps) {
   const { t } = use_i18n();
-  const reduce_motion = use_should_reduce_motion();
   const { create_new_tag, state: tags_state } = use_tags();
   const [tag_name, set_tag_name] = useState("");
   const [selected_color, set_selected_color] =
@@ -80,6 +86,7 @@ export function CreateTagModal({
     string | undefined
   >(initial_parent_token);
   const [parent_menu_open, set_parent_menu_open] = useState(false);
+  const [created_tag, set_created_tag] = useState<DecryptedTag | null>(null);
 
   useEffect(() => {
     if (is_open) {
@@ -87,6 +94,17 @@ export function CreateTagModal({
       set_parent_menu_open(false);
     }
   }, [is_open, initial_parent_token]);
+
+  useEffect(() => {
+    if (is_open && initial_name) set_tag_name(initial_name);
+  }, [is_open, initial_name]);
+
+  useEffect(() => {
+    if (!created_tag) return;
+
+    set_created_tag(null);
+    on_created?.(created_tag);
+  }, [created_tag, on_created]);
 
   const parent_options = useMemo(
     () => get_eligible_parent_tags(tags_state.tags),
@@ -140,6 +158,7 @@ export function CreateTagModal({
       set_selected_color(DEFAULT_PICKER_COLOR);
       set_selected_icon(undefined);
       set_selected_parent_token(undefined);
+      set_created_tag(result);
     } else {
       set_error(t("common.failed_to_create_label"));
     }
@@ -155,190 +174,150 @@ export function CreateTagModal({
     on_close();
   };
 
-  const { dialog_ref, handle_backdrop_pointer_down } =
-    use_dialog_shell<HTMLDivElement>(is_open, handle_close, "create_tag_modal");
-
   return (
-    <AnimatePresence>
-      {is_open && (
-        <motion.div
-          animate={{ opacity: 1 }}
-          className="fixed inset-0 z-[60] flex items-center justify-center"
-          exit={{ opacity: 0 }}
-          initial={reduce_motion ? false : { opacity: 0 }}
-          transition={{ duration: reduce_motion ? 0 : 0.15 }}
-        >
-          <div
-            className="absolute inset-0"
-            style={{ backgroundColor: "var(--modal-overlay)" }}
-            onPointerDown={handle_backdrop_pointer_down}
-          />
-          <motion.div
-            ref={dialog_ref}
-            animate={{ opacity: 1, scale: 1 }}
-            className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
-            exit={{ opacity: 0, scale: 0.96 }}
-            initial={reduce_motion ? false : { opacity: 0, scale: 0.96 }}
-            tabIndex={-1}
-            transition={{ duration: reduce_motion ? 0 : 0.15 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-6 pt-6 pb-4">
-              <h2 className="mb-5 text-[16px] font-semibold text-txt-primary">
-                {t("common.create_label")}
-              </h2>
+    <Modal is_open={is_open} on_close={handle_close} size="md">
+      <ModalHeader>
+        <ModalTitle>{t("common.create_label")}</ModalTitle>
+      </ModalHeader>
+      <ModalBody>
+        <div className="space-y-4">
+          <div>
+            <label
+              className="block text-[13px] font-medium mb-2 text-txt-secondary"
+              htmlFor="create-tag-name"
+            >
+              {t("settings.label_name")}
+            </label>
+            <Input
+              autoFocus
+              className="w-full"
+              id="create-tag-name"
+              placeholder={t("common.enter_label_name")}
+              status={validation_error || error ? "error" : "default"}
+              type="text"
+              value={tag_name}
+              onChange={(e) => set_tag_name(e.target.value)}
+              onKeyDown={(e) =>
+                e["key"] === "Enter" && !is_composing(e) && handle_create()
+              }
+            />
+          </div>
 
-              <div className="space-y-4">
-                <div>
-                  <label
-                    className="block text-[13px] font-medium mb-2 text-txt-secondary"
-                    htmlFor="create-tag-name"
+          {parent_options.length > 0 && (
+            <div>
+              <span className="block text-[13px] font-medium mb-2 text-txt-secondary">
+                {t("common.parent_label")}
+              </span>
+              <DropdownMenu
+                open={parent_menu_open}
+                onOpenChange={set_parent_menu_open}
+              >
+                <DropdownMenuTrigger asChild>
+                  <button
+                    className="aster_input w-full items-center gap-2 px-3 py-2 text-[14px] text-start"
+                    data-testid="create-tag-parent-trigger"
+                    type="button"
                   >
-                    {t("settings.label_name")}
-                  </label>
-                  <Input
-                    autoFocus
-                    className="w-full"
-                    id="create-tag-name"
-                    placeholder={t("common.enter_label_name")}
-                    status={validation_error || error ? "error" : "default"}
-                    type="text"
-                    value={tag_name}
-                    onChange={(e) => set_tag_name(e.target.value)}
-                    onKeyDown={(e) =>
-                      e["key"] === "Enter" &&
-                      !is_composing(e) &&
-                      handle_create()
-                    }
-                  />
-                </div>
-
-                {parent_options.length > 0 && (
-                  <div>
-                    <span className="block text-[13px] font-medium mb-2 text-txt-secondary">
-                      {t("common.parent_label")}
+                    {selected_parent ? (
+                      <LabelMenuIcon
+                        icon={selected_parent.icon}
+                        color={selected_parent.color}
+                      />
+                    ) : null}
+                    <span className="flex-1 truncate">
+                      {selected_parent
+                        ? selected_parent.name
+                        : t("common.no_parent_label")}
                     </span>
-                    <DropdownMenu
-                      open={parent_menu_open}
-                      onOpenChange={set_parent_menu_open}
-                    >
-                      <DropdownMenuTrigger asChild>
-                        <button
-                          className="aster_input w-full items-center gap-2 px-3 py-2 text-[14px] text-start"
-                          data-testid="create-tag-parent-trigger"
-                          type="button"
-                        >
-                          {selected_parent ? (
-                            <LabelMenuIcon
-                              icon={selected_parent.icon}
-                              color={selected_parent.color}
-                            />
-                          ) : null}
-                          <span className="flex-1 truncate">
-                            {selected_parent
-                              ? selected_parent.name
-                              : t("common.no_parent_label")}
-                          </span>
-                          <ChevronDownIcon className="w-4 h-4 flex-shrink-0 text-txt-muted" />
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent
-                        align="start"
-                        className="max-h-56 w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto"
-                        sideOffset={4}
-                      >
-                        <DropdownMenuItem
-                          onClick={() => set_selected_parent_token(undefined)}
-                        >
-                          <span className="truncate">
-                            {t("common.no_parent_label")}
-                          </span>
-                        </DropdownMenuItem>
-                        {parent_options.map(({ tag, depth }) => (
-                          <DropdownMenuItem
-                            key={tag.id}
-                            style={{ paddingInlineStart: 8 + depth * 14 }}
-                            onClick={() =>
-                              set_selected_parent_token(tag.tag_token)
-                            }
-                          >
-                            <LabelMenuIcon icon={tag.icon} color={tag.color} />
-                            <span className="truncate">{tag.name}</span>
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                )}
-
-                <div>
-                  <span
-                    className="block text-[13px] font-medium mb-2 text-txt-secondary"
-                    id="create-tag-color-label"
+                    <ChevronDownIcon className="w-4 h-4 flex-shrink-0 text-txt-secondary" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="start"
+                  className="max-h-56 w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto"
+                  sideOffset={4}
+                >
+                  <DropdownMenuItem
+                    onClick={() => set_selected_parent_token(undefined)}
                   >
-                    {t("common.color_label")}
-                  </span>
-                  <ColorSwatchRow
-                    labelled_by="create-tag-color-label"
-                    max_swatch_size={36}
-                    value={selected_color}
-                    on_change={set_selected_color}
-                  />
-                </div>
-
-                <div>
-                  <span className="block text-[13px] font-medium mb-2 text-txt-secondary">
-                    {t("common.icon_optional")}
-                  </span>
-                  <TagIconPicker
-                    accent_color={selected_color}
-                    on_select={set_selected_icon}
-                    selected_icon={selected_icon}
-                  />
-                </div>
-
-                <div className="flex items-center gap-2.5 pt-2">
-                  <EmailTag
-                    icon={selected_icon}
-                    label={tag_name || t("common.label_preview")}
-                    show_icon={!!selected_icon}
-                    variant={hex_to_variant(selected_color)}
-                    {...(hex_to_variant(selected_color) === "custom"
-                      ? { custom_color: selected_color }
-                      : {})}
-                  />
-                </div>
-
-                {(validation_error || error) && (
-                  <p className="text-[13px] text-red-500 mt-2">
-                    {validation_error || error}
-                  </p>
-                )}
-              </div>
+                    <span className="truncate">
+                      {t("common.no_parent_label")}
+                    </span>
+                  </DropdownMenuItem>
+                  {parent_options.map(({ tag, depth }) => (
+                    <DropdownMenuItem
+                      key={tag.id}
+                      style={{ paddingInlineStart: 8 + depth * 14 }}
+                      onClick={() => set_selected_parent_token(tag.tag_token)}
+                    >
+                      <LabelMenuIcon icon={tag.icon} color={tag.color} />
+                      <span className="truncate">{tag.name}</span>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
+          )}
 
-            <div className="flex justify-end gap-3 px-6 pb-6 pt-2">
-              <Button
-                disabled={is_creating}
-                variant="outline"
-                onClick={handle_close}
-              >
-                {t("common.cancel")}
-              </Button>
-              <Button
-                className="label_folder_action"
-                disabled={!trimmed_name || is_creating || !!validation_error}
-                is_loading={is_creating}
-                style={depth_fill_style(selected_color, TAG_PRESET_HEXES)}
-                variant="depth"
-                onClick={handle_create}
-              >
-                {t("common.create_label")}
-              </Button>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          <div>
+            <span
+              className="block text-[13px] font-medium mb-2 text-txt-secondary"
+              id="create-tag-color-label"
+            >
+              {t("common.color_label")}
+            </span>
+            <ColorSwatchRow
+              labelled_by="create-tag-color-label"
+              max_swatch_size={36}
+              value={selected_color}
+              on_change={set_selected_color}
+            />
+          </div>
+
+          <div>
+            <span className="block text-[13px] font-medium mb-2 text-txt-secondary">
+              {t("common.icon_optional")}
+            </span>
+            <TagIconPicker
+              accent_color={selected_color}
+              on_select={set_selected_icon}
+              selected_icon={selected_icon}
+            />
+          </div>
+
+          <div className="flex items-center gap-2.5 pt-2">
+            <EmailTag
+              icon={selected_icon}
+              label={tag_name || t("common.label_preview")}
+              show_icon={!!selected_icon}
+              variant={hex_to_variant(selected_color)}
+              {...(hex_to_variant(selected_color) === "custom"
+                ? { custom_color: selected_color }
+                : {})}
+            />
+          </div>
+
+          {(validation_error || error) && (
+            <p className="text-[13px] text-red-600 dark:text-red-400 mt-2">
+              {validation_error || error}
+            </p>
+          )}
+        </div>
+      </ModalBody>
+
+      <ModalFooter>
+        <Button disabled={is_creating} variant="outline" onClick={handle_close}>
+          {t("common.cancel")}
+        </Button>
+        <Button
+          disabled={!trimmed_name || is_creating || !!validation_error}
+          is_loading={is_creating}
+          variant="depth"
+          onClick={handle_create}
+        >
+          {t("common.create_label")}
+        </Button>
+      </ModalFooter>
+    </Modal>
   );
 }

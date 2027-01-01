@@ -34,6 +34,15 @@ const fixtures = vi.hoisted(() => ({
   toggle_tag: vi.fn(async (_token: string, _is_removing: boolean) => {}),
   toggle_scope: [] as string[][],
   tags: [{ id: "1", tag_token: "t-1", name: "Alpha" }],
+  scheduled_ids: [] as string[],
+  trash_total: 0,
+  cancel_scheduled: vi.fn(async (_id: string) => true),
+  show_toast: vi.fn(),
+}));
+
+vi.mock("@/components/toast/simple_toast", async (original) => ({
+  ...(await original<object>()),
+  show_toast: fixtures.show_toast,
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
@@ -113,8 +122,12 @@ vi.mock("@/hooks/use_drafts_list", () => ({
 }));
 vi.mock("@/hooks/use_scheduled_emails", () => ({
   use_scheduled_emails: () => ({
-    state: { emails: [], is_loading: false },
+    state: {
+      emails: fixtures.scheduled_ids.map((id) => email(id)),
+      is_loading: false,
+    },
     refresh: vi.fn(),
+    cancel_email: fixtures.cancel_scheduled,
   }),
 }));
 vi.mock("@/hooks/use_email_actions", () => ({ use_email_actions: () => ({}) }));
@@ -164,7 +177,18 @@ vi.mock("@/components/email/use_spam_confirm", () => ({
 }));
 vi.mock("@/components/email/inbox/inbox_confirmation_dialog", () => ({
   ConfirmModal: () => null,
-  EmptyTrashModal: () => null,
+  EmptyTrashModal: (props: { show: boolean; trash_count: number }) =>
+    props.show ? <p data-trash-count={props.trash_count} /> : null,
+}));
+vi.mock("@/hooks/use_mail_stats", async (original) => ({
+  ...(await original<object>()),
+  use_mail_stats: () => ({
+    stats: {
+      trash: fixtures.trash_total,
+      storage_used_bytes: 0,
+      storage_total_bytes: 0,
+    },
+  }),
 }));
 vi.mock("@/components/mobile/mobile_bottom_sheet", () => ({
   MobileBottomSheet: () => null,
@@ -173,7 +197,12 @@ vi.mock("@/components/compose/schedule_picker", () => ({
   SchedulePicker: () => null,
 }));
 vi.mock("@/components/mobile/mobile_header", () => ({
-  MobileHeader: ({ title }: { title: string }) => <header>{title}</header>,
+  MobileHeader: (props: { title: string; right_actions?: React.ReactNode }) => (
+    <>
+      <header>{props.title}</header>
+      {props.right_actions}
+    </>
+  ),
 }));
 vi.mock("@/components/mobile/mobile_email_list", () => ({
   MobileEmailList: (props: {
@@ -182,8 +211,10 @@ vi.mock("@/components/mobile/mobile_email_list", () => ({
     on_email_press: (id: string) => void;
     on_long_press: (id: string) => void;
     on_refresh: () => void;
+    on_delete: (email: InboxEmail) => void;
     has_more: boolean;
     scroll_key?: string;
+    footer?: React.ReactNode;
   }) => (
     <div
       data-list-has-more={String(props.has_more)}
@@ -200,7 +231,15 @@ vi.mock("@/components/mobile/mobile_email_list", () => ({
           {e.subject}
         </button>
       ))}
+      {props.emails.map((e) => (
+        <button
+          key={e.id}
+          data-delete-id={e.id}
+          onClick={() => props.on_delete(e)}
+        />
+      ))}
       <button onClick={props.on_refresh}>Refresh</button>
+      {props.footer}
     </div>
   ),
 }));
@@ -211,7 +250,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root;
 let host: HTMLDivElement;
 
-function mount(mailbox: "inbox" | "sent" = "inbox") {
+function mount(mailbox: "inbox" | "sent" | "scheduled" | "trash" = "inbox") {
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -248,6 +287,9 @@ beforeEach(() => {
   fixtures.categories_enabled = true;
   vi.clearAllMocks();
   fixtures.toggle_scope = [];
+  fixtures.scheduled_ids = [];
+  fixtures.trash_total = 0;
+  fixtures.cancel_scheduled.mockResolvedValue(true);
 });
 afterEach(() => {
   act(() => root?.unmount());
@@ -357,12 +399,24 @@ describe("mobile inbox categories and selection", () => {
     ).toBe("inbox:primary:1");
   });
 
+  it("opens the next page from the button at the end of the list", () => {
+    mount();
+    click(button("mail.older_emails"));
+    expect(fixtures.category_calls).toHaveBeenLastCalledWith(
+      "primary",
+      1,
+      true,
+    );
+    expect(host.textContent).not.toContain("mail.older_emails");
+  });
+
   it("keeps the ordinary list when categories are disabled or viewing another mailbox", () => {
     fixtures.categories_enabled = false;
     mount("sent");
     expect(fixtures.default_calls).toHaveBeenLastCalledWith("sent", true);
     expect(host.querySelector('[role="navigation"]')).toBeNull();
     expect(host.textContent).toContain("default");
+    expect(host.textContent).not.toContain("mail.older_emails");
     click(checkbox());
     expect(selected_ids()).toEqual(["default"]);
   });
@@ -379,5 +433,105 @@ describe("mobile inbox categories and selection", () => {
     ]);
     expect(selected_ids()).toEqual(["primary-0-unread", "primary-0-read"]);
     expect(button("Pick label")).toBeTruthy();
+  });
+});
+
+describe("mobile inbox toolbar", () => {
+  it("uses the app checkbox and plain filter buttons", () => {
+    mount();
+
+    expect(checkbox().classList.contains("aster_checkbox_input")).toBe(true);
+
+    for (const label of ["mail.filter_unread", "mail.filter"]) {
+      expect(button(label).className).not.toMatch(/(^|\s)border/);
+    }
+
+    click(button("mail.filter_unread"));
+
+    const unread = button("mail.filter_unread");
+
+    expect(unread.getAttribute("aria-pressed")).toBe("true");
+    expect(unread.className).not.toMatch(/(^|\s)border/);
+    expect(unread.className).not.toContain("bg-brand");
+  });
+});
+
+describe("mobile empty trash", () => {
+  function shown_count() {
+    click(button("mail.empty_trash"));
+
+    return host
+      .querySelector("[data-trash-count]")
+      ?.getAttribute("data-trash-count");
+  }
+
+  it("counts everything in Trash, not only the loaded rows", () => {
+    fixtures.trash_total = 340;
+    mount("trash");
+
+    expect(shown_count()).toBe("340");
+  });
+
+  it("never counts fewer than the loaded rows", () => {
+    mount("trash");
+
+    expect(shown_count()).toBe("1");
+  });
+});
+
+describe("mobile scheduled list", () => {
+  function delete_row(id: string) {
+    return act(async () =>
+      host.querySelector<HTMLElement>(`[data-delete-id="${id}"]`)!.click(),
+    );
+  }
+
+  async function delete_all_selected() {
+    click(checkbox());
+    await act(async () => button("common.delete").click());
+  }
+
+  it("says that a scheduled email was canceled", async () => {
+    fixtures.scheduled_ids = ["s-1"];
+    mount("scheduled");
+    await delete_row("s-1");
+
+    expect(fixtures.cancel_scheduled).toHaveBeenCalledWith("s-1");
+    expect(fixtures.show_toast.mock.calls).toEqual([
+      ["common.scheduled_email_cancelled", "success"],
+    ]);
+  });
+
+  it("says that a scheduled email was not canceled", async () => {
+    fixtures.scheduled_ids = ["s-1"];
+    fixtures.cancel_scheduled.mockResolvedValue(false);
+    mount("scheduled");
+    await delete_row("s-1");
+
+    expect(fixtures.show_toast.mock.calls).toEqual([
+      ["common.scheduled_cancel_failed", "error"],
+    ]);
+  });
+
+  it("reports one result for several scheduled emails", async () => {
+    fixtures.scheduled_ids = ["s-1", "s-2"];
+    mount("scheduled");
+    await delete_all_selected();
+
+    expect(fixtures.cancel_scheduled).toHaveBeenCalledTimes(2);
+    expect(fixtures.show_toast.mock.calls).toEqual([
+      ["common.scheduled_email_cancelled", "success"],
+    ]);
+  });
+
+  it("says that some scheduled emails were not canceled", async () => {
+    fixtures.scheduled_ids = ["s-1", "s-2"];
+    fixtures.cancel_scheduled.mockImplementation(async (id) => id === "s-1");
+    mount("scheduled");
+    await delete_all_selected();
+
+    expect(fixtures.show_toast.mock.calls).toEqual([
+      ["common.scheduled_cancel_partial", "error"],
+    ]);
   });
 });

@@ -51,6 +51,7 @@ import {
   toggle_vacation_reply,
   type VacationReplyResponse,
 } from "@/services/api/vacation_reply";
+import { vacation_reply_status } from "@/components/settings/vacation_reply_status";
 import { UpgradeGate } from "@/components/common/upgrade_gate";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
@@ -169,6 +170,63 @@ function VacationDatePicker({
   );
 }
 
+function saved_day_instant(value: string | null): Date | null {
+  return value
+    ? zoned_instant_from_calendar_day(parse_calendar_date(value), 0, 0)
+    : null;
+}
+
+function form_snapshot(
+  subject: string,
+  body: string,
+  start_date: Date | null,
+  end_date: Date | null,
+  external_only: boolean,
+): string {
+  return JSON.stringify([
+    subject,
+    body,
+    start_date?.getTime() ?? null,
+    end_date?.getTime() ?? null,
+    external_only,
+  ]);
+}
+
+function format_saved_day(value: string | null): string {
+  return value
+    ? zoned_instant_from_calendar_day(
+        parse_calendar_date(value),
+        12,
+        0,
+      ).toLocaleDateString(app_locale(), {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: get_display_time_zone(),
+      })
+    : "";
+}
+
+function vacation_status_label(
+  vacation: VacationReplyResponse,
+  t: ReturnType<typeof use_i18n>["t"],
+): string {
+  switch (vacation_reply_status(vacation)) {
+    case "off":
+      return t("settings.vacation_reply_disabled");
+    case "scheduled":
+      return t("settings.vacation_reply_starts_on", {
+        date: format_saved_day(vacation.start_date),
+      });
+    case "ended":
+      return t("settings.vacation_reply_ended_on", {
+        date: format_saved_day(vacation.end_date),
+      });
+    case "active":
+      return t("settings.vacation_reply_enabled");
+  }
+}
+
 export function VacationReplySection() {
   const { t } = use_i18n();
   const { is_feature_locked } = use_plan_limits();
@@ -182,6 +240,8 @@ export function VacationReplySection() {
   const [is_saving, set_is_saving] = useState(false);
   const [is_deleting, set_is_deleting] = useState(false);
   const [is_editor_open, set_is_editor_open] = useState(false);
+  const [editor_baseline, set_editor_baseline] = useState("");
+  const [confirm_discard_open, set_confirm_discard_open] = useState(false);
   const [load_failed, set_load_failed] = useState(false);
 
   const [subject, set_subject] = useState("");
@@ -231,28 +291,8 @@ export function VacationReplySection() {
         set_subject(data.subject);
         set_body(data.body);
         set_is_enabled(data.is_enabled);
-        if (data.start_date) {
-          set_start_date(
-            zoned_instant_from_calendar_day(
-              parse_calendar_date(data.start_date),
-              0,
-              0,
-            ),
-          );
-        } else {
-          set_start_date(null);
-        }
-        if (data.end_date) {
-          set_end_date(
-            zoned_instant_from_calendar_day(
-              parse_calendar_date(data.end_date),
-              0,
-              0,
-            ),
-          );
-        } else {
-          set_end_date(null);
-        }
+        set_start_date(saved_day_instant(data.start_date));
+        set_end_date(saved_day_instant(data.end_date));
         set_external_only(data.external_only);
       } else {
         set_subject("");
@@ -268,8 +308,42 @@ export function VacationReplySection() {
 
   const open_editor = useCallback(() => {
     populate_form_from_vacation(vacation);
+    set_editor_baseline(
+      form_snapshot(
+        vacation?.subject ?? "",
+        vacation?.body ?? "",
+        saved_day_instant(vacation?.start_date ?? null),
+        saved_day_instant(vacation?.end_date ?? null),
+        vacation?.external_only ?? false,
+      ),
+    );
     set_is_editor_open(true);
   }, [vacation, populate_form_from_vacation]);
+
+  const close_editor = () => {
+    set_confirm_discard_open(false);
+    set_is_editor_open(false);
+  };
+
+  const request_close_editor = () => {
+    if (is_saving) return;
+
+    const current = form_snapshot(
+      subject,
+      body,
+      start_date,
+      end_date,
+      external_only,
+    );
+
+    if (current !== editor_baseline) {
+      set_confirm_discard_open(true);
+
+      return;
+    }
+
+    close_editor();
+  };
 
   const handle_save = useCallback(async () => {
     if (!subject.trim() || !body.trim()) return;
@@ -411,7 +485,7 @@ export function VacationReplySection() {
                       count: vacation.reply_count,
                     })}
                     {vacation.last_replied_at &&
-                      ` · ${t("settings.vacation_reply_last", { date: new Date(vacation.last_replied_at).toLocaleDateString(app_locale(), { timeZone: get_display_time_zone(), month: "short", day: "numeric", year: "numeric" }) })}`}
+                      `. ${t("settings.vacation_reply_last", { date: new Date(vacation.last_replied_at).toLocaleDateString(app_locale(), { timeZone: get_display_time_zone(), month: "short", day: "numeric", year: "numeric" }) })}`}
                   </>
                 ) : undefined
               }
@@ -419,17 +493,14 @@ export function VacationReplySection() {
                 <span
                   className="block h-2.5 w-2.5 rounded-full"
                   style={{
-                    backgroundColor: vacation.is_enabled
-                      ? "rgb(34, 197, 94)"
-                      : "rgb(245, 158, 11)",
+                    backgroundColor:
+                      vacation_reply_status(vacation) === "active"
+                        ? "rgb(34, 197, 94)"
+                        : "rgb(245, 158, 11)",
                   }}
                 />
               }
-              label={
-                vacation.is_enabled
-                  ? t("settings.vacation_reply_enabled")
-                  : t("settings.vacation_reply_disabled")
-              }
+              label={vacation_status_label(vacation, t)}
               trailing={
                 <Button
                   disabled={is_toggling}
@@ -457,7 +528,8 @@ export function VacationReplySection() {
         <Modal
           close_on_overlay={false}
           is_open={is_editor_open}
-          on_close={() => set_is_editor_open(false)}
+          on_close={request_close_editor}
+          show_close_button={!is_saving}
           size="lg"
         >
           <ModalHeader>
@@ -536,34 +608,45 @@ export function VacationReplySection() {
               </label>
             </div>
           </ModalBody>
-          <ModalFooter className="justify-between">
-            <div>
-              {vacation && (
-                <Button
-                  disabled={is_deleting}
-                  is_loading={is_deleting}
-                  variant="depth_destructive"
-                  onClick={() => set_confirm_delete_open(true)}
-                >
-                  {t("settings.vacation_reply_delete")}
-                </Button>
-              )}
-            </div>
-            <div className="flex items-center gap-3">
-              <Button variant="ghost" onClick={() => set_is_editor_open(false)}>
-                {t("common.cancel")}
-              </Button>
+          <ModalFooter>
+            {vacation && (
               <Button
-                disabled={is_saving || !subject.trim() || !body.trim()}
-                is_loading={is_saving}
-                variant="depth"
-                onClick={handle_save}
+                className="me-auto"
+                disabled={is_deleting}
+                is_loading={is_deleting}
+                variant="destructive"
+                onClick={() => set_confirm_delete_open(true)}
               >
-                {t("settings.vacation_reply_save")}
+                {t("settings.vacation_reply_delete")}
               </Button>
-            </div>
+            )}
+            <Button
+              disabled={is_saving}
+              variant="outline"
+              onClick={request_close_editor}
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button
+              disabled={is_saving || !subject.trim() || !body.trim()}
+              is_loading={is_saving}
+              variant="depth"
+              onClick={handle_save}
+            >
+              {t("settings.vacation_reply_save")}
+            </Button>
           </ModalFooter>
         </Modal>
+
+        <ConfirmationModal
+          confirm_text={t("mail.discard")}
+          is_open={confirm_discard_open}
+          message={t("common.discard_changes_message")}
+          on_cancel={() => set_confirm_discard_open(false)}
+          on_confirm={close_editor}
+          title={t("common.discard_changes_title")}
+          variant="danger"
+        />
 
         <ConfirmationModal
           confirm_text={t("common.delete")}

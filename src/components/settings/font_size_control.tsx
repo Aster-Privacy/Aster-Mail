@@ -18,9 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { useState } from "react";
 import { MinusIcon, PlusIcon } from "@heroicons/react/20/solid";
 
-import { Slider } from "@/components/ui/slider";
+import { LiveRange } from "@/components/settings/live_range";
 import {
   FONT_SIZE_DEFAULT,
   FONT_SIZE_MAX,
@@ -45,7 +46,14 @@ export function FontSizeControl({
   on_change: (value: number, immediate: boolean) => void;
 }) {
   const { t } = use_i18n();
-  const size = clamp_font_size(value);
+  const [draft, set_draft] = useState<number | null>(null);
+  const size = clamp_font_size(draft ?? value);
+
+  const commit = () => {
+    if (draft === null) return;
+    set_draft(null);
+    if (draft !== clamp_font_size(value)) on_change(draft, true);
+  };
   const is_default = size === FONT_SIZE_DEFAULT;
 
   return (
@@ -57,14 +65,15 @@ export function FontSizeControl({
         >
           A
         </span>
-        <Slider
-          ariaLabel={t("settings.font_size")}
+        <LiveRange
           className="flex-1"
-          format_tooltip={(v) => `${v} px`}
+          label={t("settings.font_size")}
           max={FONT_SIZE_MAX}
           min={FONT_SIZE_MIN}
+          on_change={(next) => set_draft(clamp_font_size(next))}
+          on_commit={commit}
           value={size}
-          onChange={(v) => on_change(clamp_font_size(v), false)}
+          value_text={`${size} px`}
         />
         <span
           aria-hidden="true"
@@ -74,7 +83,7 @@ export function FontSizeControl({
         </span>
       </div>
       <div className="flex items-center gap-3">
-        <div className="inline-flex items-center rounded-full border border-[var(--border-primary)] p-0.5">
+        <div className="inline-flex items-center rounded-full bg-[var(--aster-field-bg,var(--bg-hover))] p-0.5">
           <button
             aria-label={t("settings.font_size_decrease")}
             className={STEP_BUTTON}
@@ -102,7 +111,7 @@ export function FontSizeControl({
         </div>
         <button
           aria-hidden={is_default}
-          className={`text-[13px] font-medium text-brand transition-opacity hover:underline focus:outline-none focus-visible:underline ${is_default ? "pointer-events-none invisible" : ""}`}
+          className={`text-[13px] font-medium text-brand transition-opacity hover:underline focus:outline-none focus-visible:underline ${is_default ? "hidden" : ""}`}
           tabIndex={is_default ? -1 : 0}
           type="button"
           onClick={() => on_change(FONT_SIZE_DEFAULT, true)}

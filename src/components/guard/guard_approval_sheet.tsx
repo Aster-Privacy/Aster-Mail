@@ -56,7 +56,6 @@ import {
   GuardChip,
   GuardDetailRow,
   GuardFlag,
-  GuardLogo,
   GuardOsIcon,
   GuardResultView,
   use_guard_now,
@@ -72,6 +71,7 @@ import {
   Modal,
   ModalBody,
   ModalDescription,
+  ModalFooter,
   ModalHeader,
   ModalTitle,
 } from "@/components/ui/modal";
@@ -97,6 +97,7 @@ import {
   set_guard_event_account,
   start_guard_event_bridge,
 } from "@/services/guard/guard_events";
+import { StatusAlert } from "@/components/ui/status_alert";
 
 type SheetMessage =
   | "wrong_number"
@@ -280,35 +281,24 @@ function SheetResult({
 
   return (
     <GuardResultView
+      in_dialog
       live
       actions={
         approved ? (
-          <Button
-            className="w-full"
-            size="lg"
-            variant="depth"
-            onClick={on_close}
-          >
+          <Button variant="depth" onClick={on_close}>
             {t("common.done")}
           </Button>
         ) : (
           <>
+            <Button variant="outline" onClick={on_close}>
+              {t("common.done")}
+            </Button>
             <Button
-              className="w-full"
               data-testid="guard_approve_change_password"
-              size="lg"
               variant="depth"
               onClick={change_password}
             >
               {t("guard.panic_change_password")}
-            </Button>
-            <Button
-              className="w-full"
-              size="lg"
-              variant="outline"
-              onClick={on_close}
-            >
-              {t("common.done")}
             </Button>
           </>
         )
@@ -316,7 +306,7 @@ function SheetResult({
       body={t(
         approved ? "guard.approve_approved_body" : "guard.approve_denied_body",
       )}
-      className="px-6 pb-6 pt-8"
+      className="p-6"
       test_id={`guard_approve_result_${kind}`}
       title={t(approved ? "guard.approve_approved" : "guard.approve_denied")}
     />
@@ -485,7 +475,7 @@ export function GuardApprovalSheet({
         close_on_overlay={false}
         is_open
         on_close={() => on_done(request_id)}
-        show_close_button={false}
+        show_close_button={can_close}
         size="md"
       >
         <div data-testid="guard_approval_sheet">
@@ -493,15 +483,12 @@ export function GuardApprovalSheet({
             <SheetResult kind={result} on_close={() => on_done(request_id)} />
           ) : (
             <>
-              <ModalHeader className="items-center pe-6 text-center">
-                <GuardLogo className="mb-5" />
-                <ModalTitle className="text-center">
-                  {t("guard.approve_title")}
-                </ModalTitle>
-                <ModalDescription className="text-center">
+              <ModalHeader>
+                <ModalTitle>{t("guard.approve_title")}</ModalTitle>
+                <ModalDescription>
                   {t("guard.approve_description")}
                 </ModalDescription>
-                <div className="mt-3 flex justify-center">
+                <div className="mt-3 flex">
                   <ExpiryChip expires_at={view.summary.expires_at} now={now} />
                 </div>
               </ModalHeader>
@@ -510,7 +497,7 @@ export function GuardApprovalSheet({
                   <ContextDetails now={now} view={view} />
                   <div className="space-y-3">
                     <p
-                      className="text-center text-sm font-medium text-txt-primary"
+                      className="text-sm font-medium text-txt-primary"
                       id="guard_approve_number_label"
                     >
                       {t("guard.approve_number_label")}
@@ -557,7 +544,7 @@ export function GuardApprovalSheet({
                       aria-invalid={mismatch}
                       autoCapitalize="characters"
                       autoComplete="off"
-                      className="w-full rounded-lg border bg-transparent p-2 text-center font-mono"
+                      className="aster_input w-full px-3 text-center font-mono"
                       dir="ltr"
                       disabled={busy !== null || ended || expired}
                       id="guard_device_fingerprint"
@@ -588,18 +575,15 @@ export function GuardApprovalSheet({
                     </p>
                   )}
                   {message && (
-                    <p
-                      className="rounded-xl bg-red-500/10 px-3 py-2 text-center text-sm text-red-600 dark:text-red-400"
-                      role="alert"
-                    >
+                    <StatusAlert tone="error">
                       {message === "error"
                         ? guard_error_text(t, failure, MESSAGE_KEYS.error)
                         : t(MESSAGE_KEYS[message])}
-                    </p>
+                    </StatusAlert>
                   )}
                 </div>
               </ModalBody>
-              <div className="flex flex-col gap-2 px-6 pb-5 pt-2">
+              <ModalFooter className="!flex-col !items-stretch">
                 <Button
                   className="w-full"
                   disabled={
@@ -610,7 +594,6 @@ export function GuardApprovalSheet({
                     !matches
                   }
                   is_loading={busy === "approve"}
-                  size="lg"
                   variant="depth"
                   onClick={() => void approve()}
                 >
@@ -620,7 +603,6 @@ export function GuardApprovalSheet({
                   className="w-full"
                   disabled={busy !== null}
                   is_loading={busy === "deny"}
-                  size="lg"
                   variant="depth_destructive"
                   onClick={() => void deny()}
                 >
@@ -630,13 +612,12 @@ export function GuardApprovalSheet({
                   className="w-full"
                   data-testid="guard_approve_not_me"
                   disabled={busy !== null}
-                  size="lg"
                   variant="depth_destructive"
                   onClick={() => void deny(true)}
                 >
                   {t("guard.not_me")}
                 </Button>
-              </div>
+              </ModalFooter>
             </>
           )}
         </div>

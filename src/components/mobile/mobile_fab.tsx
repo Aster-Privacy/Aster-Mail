@@ -42,6 +42,7 @@ export const MobileFab = memo(function MobileFab({ on_press }: MobileFabProps) {
   return (
     <Button
       aria-label={t("common.compose_email_label")}
+      data-toast-clear="bar"
       className="fixed end-4 z-40 flex items-center justify-center"
       size="icon"
       style={{

@@ -36,6 +36,9 @@ const hoisted = vi.hoisted(() => ({
   show_toast: vi.fn(),
   nav_props: {} as Record<string, unknown>,
   sheet_props: {} as Record<string, unknown>,
+  create_props: {} as Record<string, unknown>,
+  create_new_tag: vi.fn(async () => null),
+  tags: [] as unknown[],
 }));
 
 vi.mock("@/components/toast/simple_toast", () => ({
@@ -88,9 +91,9 @@ vi.mock("@/hooks/use_folders", async (import_original) => {
 
 vi.mock("@/hooks/use_tags", () => ({
   use_tags: () => ({
-    state: { tags: [], is_loading: false },
+    state: { tags: hoisted.tags, is_loading: false },
     counts: {},
-    create_new_tag: vi.fn(),
+    create_new_tag: hoisted.create_new_tag,
     update_existing_tag: hoisted.update_existing_tag,
     delete_existing_tag: vi.fn(),
     refresh: vi.fn(async () => []),
@@ -144,7 +147,11 @@ vi.mock("@/components/auth/turnstile_widget", () => ({
 vi.mock("@/components/mobile/mobile_drawer_sheets", () => ({
   AccountMenuSheet: () => null,
   CreateFolderSheet: () => null,
-  CreateLabelSheet: () => null,
+  CreateLabelSheet: (props: Record<string, unknown>) => {
+    hoisted.create_props = props;
+
+    return null;
+  },
   EditFolderSheet: () => null,
   EditTagSheet: (props: Record<string, unknown>) => {
     hoisted.sheet_props = props;
@@ -193,6 +200,7 @@ describe("mobile drawer label edit", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    hoisted.tags.splice(0, hoisted.tags.length, readable, tag("Home"));
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -278,5 +286,42 @@ describe("mobile drawer label edit", () => {
     await save();
 
     expect(hoisted.update_existing_tag).not.toHaveBeenCalled();
+  });
+
+  it("says a new label's name is taken instead of asking to try again", async () => {
+    act(() => {
+      (hoisted.create_props.set_label_name as (n: string) => void)(" work ");
+    });
+    await act(async () => {
+      await (hoisted.create_props.handle_create as () => Promise<void>)();
+    });
+
+    expect(hoisted.create_new_tag).not.toHaveBeenCalled();
+    expect(hoisted.show_toast.mock.calls).toEqual([
+      ["common.label_already_exists", "error"],
+    ]);
+  });
+
+  it("does not rename a label to a name that is taken", async () => {
+    open_edit(tag("Home"));
+    act(() => {
+      (hoisted.sheet_props.set_edit_name as (n: string) => void)("work");
+    });
+    await save();
+
+    expect(hoisted.update_existing_tag).not.toHaveBeenCalled();
+    expect(hoisted.show_toast.mock.calls).toEqual([
+      ["common.label_already_exists", "error"],
+    ]);
+  });
+
+  it("lets a label change the case of its own name", async () => {
+    open_edit(readable);
+    act(() => {
+      (hoisted.sheet_props.set_edit_name as (n: string) => void)("WORK");
+    });
+    await save();
+
+    expect(hoisted.update_existing_tag).toHaveBeenCalledTimes(1);
   });
 });

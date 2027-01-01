@@ -21,7 +21,7 @@
 import type { SidebarFolderRowViewProps } from "@aster/ui";
 
 import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/16/solid";
-import { LockClosedIcon } from "@heroicons/react/24/outline";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
 import { FolderIcon } from "@heroicons/react/24/solid";
 
 import { CountBadge } from "@/components/common/count_badge";
@@ -178,10 +178,7 @@ export function SidebarFolderRow({
           </span>
         )}
         <div className="relative">
-          <FolderIcon
-            className="w-4 h-4"
-            style={{ color }}
-          />
+          <FolderIcon className="w-4 h-4" style={{ color }} />
           {lock_badge && (
             <LockClosedIcon className="absolute -bottom-0.5 -end-0.5 w-2.5 h-2.5 p-0.5 rounded-full text-icon-active bg-surf-secondary" />
           )}

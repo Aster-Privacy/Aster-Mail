@@ -250,7 +250,11 @@ export function TotpDisableModal({
             </div>
           </div>
 
-          {error && <p className="text-sm text-center text-red-500">{error}</p>}
+          {error && (
+            <p className="text-sm text-center text-red-600 dark:text-red-400">
+              {error}
+            </p>
+          )}
         </div>
       </ModalBody>
       <ModalFooter>

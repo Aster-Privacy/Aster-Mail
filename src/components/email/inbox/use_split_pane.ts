@@ -199,6 +199,11 @@ export function use_split_pane({
   const raw_pane_height = split_pane_height || default_height;
   const content_area_width =
     container_size?.width ?? window.innerWidth - SIDEBAR_WIDTH;
+  const is_too_narrow =
+    is_split_view &&
+    !is_bottom_pane &&
+    container_size !== null &&
+    container_size.width < MIN_LIST_WIDTH + MIN_EMAIL_VIEWER_WIDTH;
   const pane_width = resolve_list_width({
     container_width: content_area_width,
     saved_ratio: split_pane_ratio,
@@ -512,6 +517,7 @@ export function use_split_pane({
 
   return {
     is_dragging,
+    is_too_narrow,
     pane_width,
     pane_height,
     list_panel_ref,

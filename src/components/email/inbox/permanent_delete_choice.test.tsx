@@ -103,6 +103,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 type DeleteActions = ReturnType<typeof use_delete_actions>;
 
 interface ProbeProps {
+  is_scheduled?: boolean;
   emails: InboxEmail[];
   confirm_before_delete: boolean;
   confirm_before_permanent_delete: boolean;
@@ -113,6 +114,7 @@ interface ProbeProps {
 let actions: DeleteActions;
 const update_preference = vi.fn();
 const set_confirmations = vi.fn();
+const cancel_scheduled = vi.fn(async (_id: string) => true);
 const bulk_delete = vi.fn(async (ids: string[]) => ({
   success: true,
   failed_ids: [] as string[],
@@ -122,7 +124,7 @@ const bulk_delete = vi.fn(async (ids: string[]) => ({
 function Probe(props: ProbeProps) {
   actions = use_delete_actions({
     t: (key: string) => key,
-    current_view: "trash",
+    current_view: props.is_scheduled ? "scheduled" : "trash",
     email_state: { emails: props.emails, total_messages: props.emails.length },
     get_selected_ids: (list: InboxEmail[]) =>
       list.filter((e) => e.is_selected).map((e) => e.id),
@@ -130,6 +132,7 @@ function Probe(props: ProbeProps) {
     remove_emails: vi.fn(),
     restore_emails: vi.fn(),
     bulk_delete,
+    cancel_scheduled,
     preferences: {
       confirm_before_delete: props.confirm_before_delete,
       confirm_before_permanent_delete: props.confirm_before_permanent_delete,
@@ -138,7 +141,7 @@ function Probe(props: ProbeProps) {
     update_preference,
     save_now: vi.fn(),
     is_drafts_view: false,
-    is_scheduled_view: false,
+    is_scheduled_view: !!props.is_scheduled,
     set_confirmations,
     dont_ask_delete: props.dont_ask,
     set_dont_ask_delete: vi.fn(),
@@ -184,14 +187,17 @@ function render(props: Partial<ProbeProps>) {
   });
 }
 
-function build_menu(preferences: {
-  confirm_before_delete: boolean;
-  confirm_before_permanent_delete: boolean;
-}) {
+function build_menu(
+  preferences: {
+    confirm_before_delete: boolean;
+    confirm_before_permanent_delete: boolean;
+  },
+  current_view = "trash",
+) {
   const set_show_single_delete_confirm = vi.fn();
   const menu = build_context_menu_actions({
     t: (key: string) => key,
-    current_view: "trash",
+    current_view,
     get_emails: () => [trashed_message],
     update_email: vi.fn(),
     remove_email: vi.fn(),
@@ -221,18 +227,47 @@ function build_menu(preferences: {
   return { menu, set_show_single_delete_confirm };
 }
 
-describe("the permanent delete choice in trash", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    toast_mock.messages = [];
+beforeEach(() => {
+  vi.clearAllMocks();
+  toast_mock.messages = [];
+});
+
+afterEach(() => {
+  if (root) act(() => root!.unmount());
+  container?.remove();
+  root = null;
+  container = null;
+});
+
+describe("canceling scheduled mail with the delete prompts turned off", () => {
+  it("still asks from the toolbar", async () => {
+    render({ is_scheduled: true, confirm_before_permanent_delete: false });
+    await act(async () => {
+      await actions.handle_toolbar_delete();
+    });
+
+    expect(set_confirmations).toHaveBeenCalledTimes(1);
+    expect(cancel_scheduled).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await actions.confirm_delete();
+    });
+    expect(cancel_scheduled).toHaveBeenCalledWith("m1");
   });
 
-  afterEach(() => {
-    if (root) act(() => root!.unmount());
-    container?.remove();
-    root = null;
-    container = null;
+  it("still asks from the context menu", () => {
+    const { menu, set_show_single_delete_confirm } = build_menu(
+      { confirm_before_delete: false, confirm_before_permanent_delete: false },
+      "scheduled",
+    );
+
+    menu.handle_delete(trashed_message);
+
+    expect(set_show_single_delete_confirm).toHaveBeenCalledWith(true);
   });
+});
+
+describe("the permanent delete choice in trash", () => {
 
   it("stores the single dialog choice under the permanent delete preference", async () => {
     render({ dont_ask: true, pending_delete_email: trashed_message });

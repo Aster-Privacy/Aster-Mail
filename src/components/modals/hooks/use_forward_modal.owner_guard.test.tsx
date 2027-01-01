@@ -424,6 +424,23 @@ describe("forwards stay with the account that opened them", () => {
     expect(mocks.discard_failed).not.toHaveBeenCalled();
   });
 
+  it("says that a scheduled forward is sent without its priority", async () => {
+    await setup("FYI", false);
+    await act(async () => {
+      latest.set_priority("high");
+      latest.set_scheduled_time(new Date("2027-01-01T10:00:00Z"));
+    });
+    await act(async () => {
+      await latest.handle_scheduled_send();
+    });
+
+    expect(mocks.schedule).toHaveBeenCalledTimes(1);
+    expect(mocks.toast).toHaveBeenCalledWith(
+      "common.scheduled_no_priority",
+      "info",
+    );
+  });
+
   it("hands the opening account to the send and the undo hold", async () => {
     await setup("FYI", false);
     await act(async () => {

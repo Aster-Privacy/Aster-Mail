@@ -69,6 +69,9 @@ export function use_draggable_modal(
     y: 0,
   });
   const movement_occurred_ref = useRef(false);
+  const modal_size_ref = useRef(modal_size);
+
+  modal_size_ref.current = modal_size;
   const release_guard_ref = useRef<(() => void) | null>(null);
 
   const release_guard = useCallback(() => {
@@ -89,6 +92,33 @@ export function use_draggable_modal(
       });
     }
   }, [is_open]);
+
+  useEffect(() => {
+    if (!state.has_been_moved) return;
+
+    const keep_in_view = () => {
+      const { width, height } = modal_size_ref.current;
+
+      set_state((prev) => {
+        const x = Math.max(
+          0,
+          Math.min(prev.position.x, window.innerWidth - width),
+        );
+        const y = Math.max(
+          0,
+          Math.min(prev.position.y, window.innerHeight - height),
+        );
+
+        if (x === prev.position.x && y === prev.position.y) return prev;
+
+        return { ...prev, position: { x, y } };
+      });
+    };
+
+    window.addEventListener("resize", keep_in_view);
+
+    return () => window.removeEventListener("resize", keep_in_view);
+  }, [state.has_been_moved]);
 
   const handle_drag_start = useCallback(
     (e: React.PointerEvent | React.MouseEvent) => {

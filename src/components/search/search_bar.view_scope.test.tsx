@@ -154,6 +154,36 @@ function submit(path: string, value: string, search_context?: string) {
   return on_search_submit.mock.calls.at(-1)?.[0];
 }
 
+function rerender_bar(path: string, search_context?: string) {
+  act(() => {
+    root!.render(
+      <MemoryRouter initialEntries={[path]}>
+        <SearchBar on_search_submit={vi.fn()} search_context={search_context} />
+      </MemoryRouter>,
+    );
+  });
+}
+
+describe("SearchBar after the results close", () => {
+  it("empties the box when the search ends on the same page", () => {
+    const { input } = render_bar("/", "janedoe");
+
+    expect(input.value).toBe("janedoe");
+    rerender_bar("/");
+
+    expect(input.value).toBe("");
+  });
+
+  it("keeps text being typed when no search was open", () => {
+    const { input } = render_bar("/");
+
+    type_text(input, "jane");
+    rerender_bar("/");
+
+    expect(input.value).toBe("jane");
+  });
+});
+
 describe("SearchBar folder scope", () => {
   it("scopes a search from Trash to Trash", () => {
     expect(submit("/trash", "janedoe")).toBe("janedoe in:trash");
@@ -276,4 +306,61 @@ describe("SearchBar folder scope", () => {
       );
     },
   );
+
+  it.each([
+    [390, { left: "8px", width: "374px" }],
+    [1280, { left: "56px", width: "202px" }],
+  ])("sizes the open panel for a %i px wide window", (window_width, span) => {
+    vi.stubGlobal("innerWidth", window_width);
+    const bounds = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockReturnValue(new DOMRect(56, 8, 202, 40));
+
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    act(() => {
+      root!.render(
+        <MemoryRouter initialEntries={["/"]}>
+          <SearchBar is_pill />
+        </MemoryRouter>,
+      );
+    });
+    act(() => container!.querySelector("input")!.focus());
+
+    const panel = document.querySelector<HTMLElement>(".search_panel_top");
+
+    bounds.mockRestore();
+    vi.unstubAllGlobals();
+
+    expect(panel?.style.left).toBe(span.left);
+    expect(panel?.style.width).toBe(span.width);
+  });
+
+  it("leaves room for the typed text on phones", () => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    act(() => {
+      root!.render(
+        <MemoryRouter initialEntries={["/"]}>
+          <SearchBar is_pill />
+        </MemoryRouter>,
+      );
+    });
+    const input = container.querySelector("input")!;
+    const icon_class = () =>
+      input.previousElementSibling!.getAttribute("class");
+    const advanced_class = () =>
+      container!.querySelector('button[aria-label="mail.advanced_search"]')!
+        .className;
+
+    expect(icon_class()).not.toContain("max-[359px]:hidden");
+    expect(advanced_class()).not.toContain("max-sm:!hidden");
+
+    act(() => input.focus());
+
+    expect(icon_class()).toContain("max-[359px]:hidden");
+    expect(advanced_class()).toContain("max-sm:!hidden");
+  });
 });

@@ -19,17 +19,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useCallback, useEffect, useRef } from "react";
-import {
-  ClipboardDocumentIcon,
-  QuestionMarkCircleIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/solid";
+import { ExclamationTriangleIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { RoundedQrCode } from "@/components/ui/rounded_qr_code";
 import { spoken_secret } from "@/utils/spoken_secret";
 import { show_toast } from "@/components/toast/simple_toast";
-import { OtpInput } from "@/components/ui/otp_input";
+import { Input } from "@/components/ui/input";
 import { TotpBackupCodesModal } from "@/components/settings/security/totp_backup_codes_modal";
 import { StepUpModal } from "@/components/settings/step_up_modal";
 import {
@@ -44,7 +40,6 @@ import {
 } from "@/services/api/step_up";
 import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";
-import mail_logo_url from "@/assets/mail_logo.webp";
 import { copy_text } from "@/utils/copy_text";
 import { clear_copied_secret } from "@/utils/clear_copied_secret";
 import {
@@ -52,16 +47,20 @@ import {
   read_cached_totp_setup,
   store_totp_setup,
 } from "@/components/settings/security/totp_setup_cache";
-import { marketing_url } from "@/lib/site_hosts";
+import { sign_up_page_url } from "@/lib/site_hosts";
+
+const CODE_LENGTH = 6;
 
 interface TotpInlineSetupProps {
   on_success: () => void;
   on_cancel?: () => void;
+  on_busy_change?: (busy: boolean) => void;
 }
 
 export function TotpInlineSetup({
   on_success,
   on_cancel,
+  on_busy_change,
 }: TotpInlineSetupProps) {
   const { t } = use_i18n();
   const [setup_data, set_setup_data] =
@@ -113,11 +112,13 @@ export function TotpInlineSetup({
   }, [initiate_setup]);
 
   const handle_verify = async (code = verification_code) => {
-    if (!setup_data || code.length !== 6 || verifying_ref.current) return;
+    if (!setup_data || code.length !== CODE_LENGTH || verifying_ref.current)
+      return;
 
     verifying_ref.current = true;
     set_is_loading(true);
     set_error("");
+    on_busy_change?.(true);
 
     const response = await verify_totp_setup({
       code,
@@ -129,6 +130,7 @@ export function TotpInlineSetup({
       set_setup_data(null);
       verifying_ref.current = false;
       set_is_loading(false);
+      on_busy_change?.(false);
       void initiate_setup();
 
       return;
@@ -142,6 +144,7 @@ export function TotpInlineSetup({
       set_error(response.error);
       verifying_ref.current = false;
       set_is_loading(false);
+      on_busy_change?.(false);
 
       return;
     }
@@ -154,6 +157,7 @@ export function TotpInlineSetup({
 
     verifying_ref.current = false;
     set_is_loading(false);
+    on_busy_change?.(false);
   };
 
   const handle_step_up_confirm = async (credentials: StepUpCredentials) => {
@@ -175,8 +179,13 @@ export function TotpInlineSetup({
   };
 
   const handle_code_change = (value: string) => {
-    set_verification_code(value);
+    const code = value.replace(/\D/g, "").slice(0, CODE_LENGTH);
+
+    set_verification_code(code);
     if (error) set_error("");
+    if (code.length === CODE_LENGTH && code !== verification_code) {
+      void handle_verify(code);
+    }
   };
 
   const copy_secret = async () => {
@@ -192,23 +201,6 @@ export function TotpInlineSetup({
   return (
     <>
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-2.5">
-          <p className="text-sm font-semibold text-txt-primary">
-            {t("settings.enable_2fa")}
-          </p>
-          <a
-            className="flex items-center gap-1 text-xs font-medium text-txt-muted hover:text-txt-primary transition-colors flex-shrink-0"
-            href={marketing_url(
-              "/blog/how-to-set-up-two-factor-authentication",
-            )}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            <QuestionMarkCircleIcon className="w-4 h-4" />
-            {t("settings.view_guide")}
-          </a>
-        </div>
-
         {is_loading && !setup_data ? (
           <div className="flex items-center justify-center py-10">
             <Spinner className="text-txt-muted" size="lg" />
@@ -216,49 +208,99 @@ export function TotpInlineSetup({
         ) : error && !setup_data && !is_loading ? (
           <div className="flex flex-col items-center justify-center py-8 space-y-4">
             <ExclamationTriangleIcon className="w-10 h-10 text-red-500" />
-            <p className="text-sm text-center text-red-500">{error}</p>
+            <p className="text-sm text-center text-red-600 dark:text-red-400">
+              {error}
+            </p>
             <Button variant="secondary" onClick={() => void initiate_setup()}>
               {t("settings.try_again")}
             </Button>
           </div>
         ) : setup_data ? (
-          <div className="flex flex-col lg:flex-row gap-3 lg:items-start min-w-0">
-            <div
-              aria-hidden="true"
-              className="flex-shrink-0 flex justify-center"
-            >
-              <RoundedQrCode
-                logo_src={mail_logo_url}
-                size={210}
-                value={setup_data.otpauth_uri}
-              />
+          <div className="flex min-w-0 flex-col items-center gap-5 sm:flex-row sm:items-stretch">
+            <div aria-hidden="true" className="flex-shrink-0">
+              <RoundedQrCode size={184} value={setup_data.otpauth_uri} />
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm text-txt-secondary">
-                {t("settings.scan_qr_code_description")}
-              </p>
-              <button
-                aria-label={`${t("settings.cant_scan_enter_manually")} ${spoken_secret(setup_data.secret)}. ${t("common.copy")}`}
-                className="flex items-center gap-2 mt-1.5 group"
-                type="button"
-                onClick={copy_secret}
+            <div className="flex w-full min-w-0 flex-1 flex-col justify-between gap-4">
+              <div>
+                <p className="text-[15px] font-[550] leading-[1.4] text-txt-primary">
+                  {t("settings.scan_qr_code_description")}
+                </p>
+                <a
+                  className="text-sm font-medium text-brand underline-offset-2 hover:underline"
+                  href={sign_up_page_url(
+                    "/blog/how-to-set-up-two-factor-authentication",
+                  )}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {t("settings.view_guide")}
+                </a>
+              </div>
+              <div>
+                <p className="text-sm text-txt-secondary">
+                  {t("settings.cant_scan_enter_manually")}
+                </p>
+                <div className="mt-1 flex items-center justify-between gap-3">
+                  <code
+                    aria-label={spoken_secret(setup_data.secret)}
+                    className="notranslate min-w-0 break-words font-mono text-sm font-medium text-txt-primary"
+                    translate="no"
+                  >
+                    {setup_data.secret.replace(/(.{4})(?=.)/g, "$1 ")}
+                  </code>
+                  <button
+                    className="flex-shrink-0 text-sm font-medium text-brand underline-offset-2 hover:underline"
+                    type="button"
+                    onClick={copy_secret}
+                  >
+                    {t("common.copy")}
+                  </button>
+                </div>
+              </div>
+              <form
+                className="flex items-center gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void handle_verify();
+                }}
               >
-                <code className="px-2 py-1 rounded-md text-xs font-mono break-all bg-surf-tertiary text-txt-primary group-hover:bg-surf-quaternary transition-colors">
-                  {setup_data.secret}
-                </code>
-                <ClipboardDocumentIcon className="w-4 h-4 text-txt-muted flex-shrink-0 group-hover:text-txt-primary transition-colors" />
-              </button>
-              <div className="mt-2.5">
-                <OtpInput
-                  align="left"
-                  disabled={is_loading}
+                <Input
+                  // eslint-disable-next-line jsx-a11y/no-autofocus
+                  autoFocus
+                  aria-describedby={error ? "totp_setup_error" : undefined}
+                  aria-invalid={error ? true : undefined}
+                  aria-label={t("settings.authenticator_code")}
+                  autoComplete="one-time-code"
+                  className="min-w-0 flex-1 tabular-nums"
+                  inputMode="numeric"
+                  maxLength={CODE_LENGTH + 1}
+                  placeholder={t("settings.authenticator_code")}
+                  readOnly={is_loading}
                   status={error ? "error" : "default"}
                   value={verification_code}
-                  onChange={handle_code_change}
-                  onComplete={handle_verify}
+                  onChange={(e) => handle_code_change(e.target.value)}
                 />
-                {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
-              </div>
+                <Button
+                  className="flex-shrink-0"
+                  disabled={
+                    is_loading || verification_code.length !== CODE_LENGTH
+                  }
+                  size="md"
+                  type="submit"
+                  variant="primary"
+                >
+                  {t("common.verify")}
+                </Button>
+              </form>
+              {error && (
+                <p
+                  className="-mt-2 text-sm text-red-600 dark:text-red-400"
+                  id="totp_setup_error"
+                  role="alert"
+                >
+                  {error}
+                </p>
+              )}
             </div>
           </div>
         ) : null}

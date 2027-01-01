@@ -40,6 +40,7 @@ import {
   stack_clear_of_action_toast,
   use_action_toast_box,
 } from "@/components/toast/toast_offset";
+import { use_clear_placement } from "@/components/toast/toast_clearance";
 import { use_popup_placement } from "@/components/toast/toast_position";
 
 export const LOADING_TOAST_LINGER_MS = 500;
@@ -98,7 +99,7 @@ export function LoadingToastHost() {
 
   const visible = due !== undefined || open;
   const mounted = use_exit_presence(visible);
-  const placement = use_popup_placement();
+  const placement = use_clear_placement(use_popup_placement(), visible);
   const action_toast_box = use_action_toast_box();
   const { style } = stack_clear_of_action_toast(
     placement.layout,
@@ -135,6 +136,7 @@ export function LoadingToastHost() {
     >
       <div
         ref={box_ref}
+        data-toast-box=""
         data-position={placement.position}
         className={`app_loading_toast ${actions.length ? "pointer-events-auto" : ""}`}
         data-list-loading-indicator={

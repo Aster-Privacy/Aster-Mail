@@ -67,7 +67,13 @@ function cache_dismissed() {
   }
 }
 
-export function NotificationBanner() {
+export function NotificationBanner({
+  is_suppressed = false,
+  on_visibility_change,
+}: {
+  is_suppressed?: boolean;
+  on_visibility_change?: (is_visible: boolean) => void;
+} = {}) {
   const reduce_motion = use_should_reduce_motion();
   const contrast_text = use_accent_contrast_text();
   const { t } = use_i18n();
@@ -127,15 +133,21 @@ export function NotificationBanner() {
     preferences.desktop_notifications && browser_permission === "default";
 
   const should_hide =
+    is_suppressed ||
     is_loading ||
     !has_loaded_from_server ||
     browser_permission === "granted" ||
+    browser_permission === "denied" ||
     browser_permission === "unsupported" ||
     (needs_device_prompt
       ? device_prompt_dismissed
       : is_dismissed ||
         preferences.notification_banner_dismissed ||
         preferences.desktop_notifications);
+
+  useEffect(() => {
+    on_visibility_change?.(!should_hide);
+  }, [should_hide, on_visibility_change]);
 
   useEffect(() => {
     if (!is_loading && preferences.notification_banner_dismissed) {

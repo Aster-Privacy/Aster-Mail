@@ -159,6 +159,17 @@ describe("quick contacts panel detail view", () => {
     expect(line!.children).toHaveLength(0);
   });
 
+  it("turns the back arrow around in right-to-left languages", async () => {
+    await render_panel();
+    await click(container.querySelector(".quick_contacts_row_open")!);
+
+    expect(
+      container
+        .querySelector('[aria-label="common.back"] svg')
+        ?.getAttribute("class"),
+    ).toContain("rtl:-scale-x-100");
+  });
+
   it("closes from the header close action", async () => {
     const on_close = vi.fn();
 
@@ -208,6 +219,26 @@ describe("quick contacts panel detail view", () => {
     expect(
       container.querySelector('[aria-label="common.search_contacts"]'),
     ).not.toBeNull();
+  });
+
+  it("closes the details on Escape before the panel", async () => {
+    const on_close = vi.fn();
+    const press_escape = () =>
+      act(async () => {
+        document.body.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+        );
+      });
+
+    await render_panel(true, on_close);
+    await click(container.querySelector(".quick_contacts_row_open")!);
+    await press_escape();
+
+    expect(container.querySelector('[aria-label="common.back"]')).toBeNull();
+    expect(on_close).not.toHaveBeenCalled();
+
+    await press_escape();
+    expect(on_close).toHaveBeenCalledTimes(1);
   });
 
   it("lists a discovered encryption key without asking", async () => {
@@ -312,10 +343,16 @@ describe("quick contacts panel detail view", () => {
       ),
     );
 
-    expect(titled.length).toBe(3);
+    expect(titled.length).toBe(2);
     for (const element of titled) {
       expect(element.className).toContain("truncate");
     }
+    const copy_name_button = container.querySelector(
+      'button[title="common.copy_value"]',
+    );
+
+    expect(copy_name_button?.textContent).toBe("Test Person");
+    expect(copy_name_button?.querySelector(".truncate")).not.toBeNull();
   });
 
   it("opens the editor from the detail view edit action", async () => {

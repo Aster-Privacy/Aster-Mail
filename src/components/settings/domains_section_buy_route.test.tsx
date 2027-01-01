@@ -162,8 +162,8 @@ async function render_at(
 }
 
 function find_button(label: string) {
-  return Array.from(container.querySelectorAll("button")).find(
-    (node) => node.textContent === label,
+  return Array.from(container.querySelectorAll("button")).find((node) =>
+    node.textContent?.includes(label),
   );
 }
 
@@ -189,7 +189,7 @@ describe("domains section buy domain route", () => {
     await render_at("/settings/domains");
 
     await act(async () => {
-      find_button("common.search")!.click();
+      find_button("settings.domain_purchase_title")!.click();
     });
 
     expect(current_path).toBe("/domains");

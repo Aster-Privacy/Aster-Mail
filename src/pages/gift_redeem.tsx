@@ -23,6 +23,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { GiftIcon } from "@heroicons/react/24/solid";
 
+import { Logo } from "@/components/auth/auth_styles";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ScrollablePage } from "@/components/common/scrollable_page";
@@ -45,6 +46,7 @@ import {
   preview_gift,
   redeem_gift,
 } from "@/services/api/gifts";
+import { UNLIMITED_ACCOUNTS } from "@/services/plan_limits";
 
 const GIFT_CODE_PATTERN = /^[0-9A-Z -]{12,40}$/;
 const TRANSIENT_ERROR_CODES = new Set([
@@ -80,6 +82,8 @@ export default function GiftRedeemPage() {
   const [is_redeeming, set_is_redeeming] = useState(false);
   const [redeemed_plan, set_redeemed_plan] = useState<string | null>(null);
   const [redeemed_term, set_redeemed_term] = useState<number | null>(null);
+  const [redeem_error_key, set_redeem_error_key] =
+    useState<TranslationKey | null>(null);
   const redeeming_ref = useRef(false);
   const next_path = `/gift/${encodeURIComponent(code)}`;
 
@@ -123,6 +127,7 @@ export default function GiftRedeemPage() {
 
     redeeming_ref.current = true;
     set_is_redeeming(true);
+    set_redeem_error_key(null);
 
     try {
       const response = await redeem_gift(code);
@@ -134,11 +139,37 @@ export default function GiftRedeemPage() {
         return;
       }
 
-      show_toast(t(gift_error_key(gift_error_code(response))), "error", 5000);
+      set_redeem_error_key(gift_error_key(gift_error_code(response)));
     } finally {
       redeeming_ref.current = false;
       set_is_redeeming(false);
     }
+  };
+
+  const handle_use_another = () => {
+    if (!auth) return;
+
+    const { max_account_limit } = auth;
+    const personal_accounts = auth.accounts.filter(
+      (account) => account.kind !== "shared",
+    );
+
+    if (
+      max_account_limit !== null &&
+      max_account_limit !== UNLIMITED_ACCOUNTS &&
+      max_account_limit > 0 &&
+      personal_accounts.length >= max_account_limit
+    ) {
+      show_toast(
+        t("auth.account_limit_for_plan", { max: String(max_account_limit) }),
+        "info",
+      );
+
+      return;
+    }
+
+    auth.set_is_adding_account(true);
+    navigate(`/sign-in?next=${encodeURIComponent(next_path)}`);
   };
 
   const ready = preview.state === "ready" ? preview.preview : null;
@@ -149,10 +180,22 @@ export default function GiftRedeemPage() {
       : ready && ready.status === "void"
         ? "settings.gift_error_void"
         : null;
+  const open_mail_button = (
+    <Button
+      className="mt-6 w-full !h-11"
+      variant="depth"
+      onClick={() => navigate("/", { replace: true })}
+    >
+      {t("settings.gift_open_mail")}
+    </Button>
+  );
 
   return (
     <ScrollablePage class_name="bg-surf-primary" inner_class_name="px-4 py-8">
       <div className="w-full max-w-sm text-center">
+        <div className="mb-6 flex justify-center">
+          <Logo />
+        </div>
         <GiftIcon
           aria-hidden="true"
           className="mx-auto h-10 w-10 text-txt-secondary"
@@ -183,6 +226,7 @@ export default function GiftRedeemPage() {
             <p className="mt-2 text-[13px] leading-relaxed text-txt-secondary">
               {t(preview.error_key)}
             </p>
+            {open_mail_button}
           </>
         )}
 
@@ -202,22 +246,18 @@ export default function GiftRedeemPage() {
                 ),
               })}
             </p>
-            <Button
-              className="mt-6 w-full !h-11"
-              variant="depth"
-              onClick={() => navigate("/", { replace: true })}
-            >
-              {t("settings.gift_open_mail")}
-            </Button>
+            {open_mail_button}
           </>
         )}
 
         {ready && !redeemed_plan && (
           <>
             <h1 className="mt-4 text-[20px] font-semibold text-txt-primary">
-              {t("settings.gift_redeem_title", {
-                plan: plan_name(ready.plan_code),
-              })}
+              {status_error_key
+                ? t("settings.gift_redeem_unavailable_title")
+                : t("settings.gift_redeem_title", {
+                    plan: plan_name(ready.plan_code),
+                  })}
             </h1>
             <p className="mt-2 text-[13px] leading-relaxed text-txt-secondary">
               {status_error_key
@@ -232,6 +272,8 @@ export default function GiftRedeemPage() {
                   })}
             </p>
 
+            {status_error_key && open_mail_button}
+
             {is_ready_to_redeem && is_auth_loading && (
               <div className="mt-6 flex justify-center">
                 <Spinner />
@@ -240,6 +282,15 @@ export default function GiftRedeemPage() {
 
             {is_ready_to_redeem && !is_auth_loading && is_signed_in && (
               <>
+                {redeem_error_key && (
+                  <p
+                    className="mt-4 text-[13px] leading-relaxed"
+                    role="alert"
+                    style={{ color: "var(--color-danger)" }}
+                  >
+                    {t(redeem_error_key)}
+                  </p>
+                )}
                 <Button
                   className="mt-6 w-full !h-11 !text-[15px] !font-semibold"
                   disabled={is_redeeming}
@@ -249,8 +300,18 @@ export default function GiftRedeemPage() {
                 >
                   {t("settings.gift_redeem_cta")}
                 </Button>
-                <p className="mt-3 text-[12px] leading-relaxed text-txt-tertiary">
-                  {t("settings.gift_redeem_fine_print")}
+                <Button
+                  className="mt-2 w-full !h-11"
+                  disabled={is_redeeming}
+                  variant="secondary"
+                  onClick={handle_use_another}
+                >
+                  {t("settings.family_invitation_use_another")}
+                </Button>
+                <p className="mt-3 text-[12px] leading-relaxed text-txt-tertiary [overflow-wrap:anywhere]">
+                  {t("settings.family_join_signed_in_as", {
+                    email: auth?.user?.email ?? "",
+                  })}
                 </p>
               </>
             )}

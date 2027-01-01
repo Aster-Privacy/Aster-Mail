@@ -18,12 +18,14 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { flash_settings_row } from "@/lib/settings_highlight";
+
 const PENDING_ANCHOR_KEY = "aster_settings_anchor";
+const LINK_ANCHOR = /^#sec-[a-z0-9-]+$/;
 const ANCHOR_WAIT_MS = 3000;
 const ANCHOR_SETTLE_MS = 2500;
 const ANCHOR_OFFSET_PX = 24;
 const DRIFT_TOLERANCE_PX = 4;
-const SETTLED_FRAMES = 3;
 const USER_SCROLL_EVENTS = [
   "wheel",
   "touchstart",
@@ -31,7 +33,10 @@ const USER_SCROLL_EVENTS = [
   "keydown",
 ] as const;
 
+type SettingsAlign = "start" | "center";
+
 let active_seek = 0;
+let used_link_hash = "";
 
 export function set_pending_settings_anchor(anchor: string) {
   try {
@@ -41,15 +46,24 @@ export function set_pending_settings_anchor(anchor: string) {
   }
 }
 
+function take_link_anchor(): string | null {
+  const { hash } = window.location;
+
+  if (hash === used_link_hash || !LINK_ANCHOR.test(hash)) return null;
+  used_link_hash = hash;
+
+  return hash.slice(1);
+}
+
 export function consume_pending_settings_anchor(): string | null {
   try {
     const anchor = sessionStorage.getItem(PENDING_ANCHOR_KEY);
 
     if (anchor) sessionStorage.removeItem(PENDING_ANCHOR_KEY);
 
-    return anchor;
+    return anchor ?? take_link_anchor();
   } catch {
-    return null;
+    return take_link_anchor();
   }
 }
 
@@ -69,96 +83,99 @@ function find_scroll_container(el: HTMLElement): HTMLElement | null {
   return null;
 }
 
-function container_target_top(el: HTMLElement, container: HTMLElement) {
+function container_target_top(
+  el: HTMLElement,
+  container: HTMLElement,
+  align: SettingsAlign,
+) {
+  const rect = el.getBoundingClientRect();
+  const lead =
+    align === "center"
+      ? Math.max(ANCHOR_OFFSET_PX, (container.clientHeight - rect.height) / 2)
+      : ANCHOR_OFFSET_PX;
   const target =
     container.scrollTop +
-    (el.getBoundingClientRect().top - container.getBoundingClientRect().top) -
-    ANCHOR_OFFSET_PX;
+    (rect.top - container.getBoundingClientRect().top) -
+    lead;
   const max_top = container.scrollHeight - container.clientHeight;
 
   return Math.max(0, Math.min(target, max_top));
 }
 
-function current_scroll_top(container: HTMLElement | null) {
-  return container ? container.scrollTop : window.scrollY;
-}
-
-function window_target_top(el: HTMLElement) {
-  return Math.max(
-    0,
-    window.scrollY + el.getBoundingClientRect().top - ANCHOR_OFFSET_PX,
-  );
-}
-
-function scroll_to_element(el: HTMLElement): number {
+function scroll_to_element(el: HTMLElement, align: SettingsAlign) {
   const container = find_scroll_container(el);
 
   if (!container) {
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.scrollIntoView({ behavior: "instant", block: align });
 
-    return window_target_top(el);
+    return;
   }
 
-  const top = container_target_top(el, container);
+  const top = container_target_top(el, container, align);
 
-  container.scrollTo({ top, behavior: "smooth" });
-
-  return top;
+  if (Math.abs(top - container.scrollTop) <= DRIFT_TOLERANCE_PX) return;
+  container.scrollTo({ top, behavior: "instant" });
 }
 
-function hold_position(el: HTMLElement, seek: number, first_top: number) {
-  const deadline = Date.now() + ANCHOR_SETTLE_MS;
-  let last_top = first_top;
-  let stopped = false;
-
-  const stop = () => {
-    stopped = true;
+export function on_user_scroll(callback: () => void): () => void {
+  const remove = () => {
     for (const name of USER_SCROLL_EVENTS) {
-      window.removeEventListener(name, stop, true);
+      window.removeEventListener(name, handle, true);
     }
+  };
+  const handle = () => {
+    remove();
+    callback();
   };
 
   for (const name of USER_SCROLL_EVENTS) {
-    window.addEventListener(name, stop, { capture: true, passive: true });
+    window.addEventListener(name, handle, { capture: true, passive: true });
   }
 
-  let last_scroll_top = Number.NaN;
-  let still_frames = 0;
+  return remove;
+}
+
+function hold_position(
+  el: HTMLElement,
+  seek: number,
+  align: SettingsAlign,
+  on_stop: () => void,
+) {
+  const deadline = Date.now() + ANCHOR_SETTLE_MS;
 
   const check = () => {
-    if (stopped) return;
-    if (seek !== active_seek || !el.isConnected || Date.now() > deadline) {
-      stop();
+    if (seek !== active_seek) return;
+    if (!el.isConnected || Date.now() > deadline) {
+      on_stop();
 
       return;
     }
-
-    const container = find_scroll_container(el);
-    const scroll_top = current_scroll_top(container);
-
-    still_frames = scroll_top === last_scroll_top ? still_frames + 1 : 0;
-    last_scroll_top = scroll_top;
-
-    if (still_frames >= SETTLED_FRAMES) {
-      const top = container
-        ? container_target_top(el, container)
-        : window_target_top(el);
-
-      if (Math.abs(top - last_top) > DRIFT_TOLERANCE_PX) {
-        last_top = scroll_to_element(el);
-        still_frames = 0;
-      }
-    }
-
+    if (find_scroll_container(el)) scroll_to_element(el, align);
     requestAnimationFrame(check);
   };
 
+  scroll_to_element(el, align);
   requestAnimationFrame(check);
+}
+
+export function show_settings_element(
+  el: HTMLElement,
+  align: SettingsAlign = "center",
+) {
+  const seek = ++active_seek;
+  const release = on_user_scroll(() => {
+    if (seek === active_seek) active_seek += 1;
+  });
+
+  hold_position(el, seek, align, release);
 }
 
 export function scroll_to_settings_anchor(id: string, wait_for_mount = false) {
   const deadline = Date.now() + ANCHOR_WAIT_MS;
   const seek = ++active_seek;
+  const release = on_user_scroll(() => {
+    if (seek === active_seek) active_seek += 1;
+  });
 
   const run = () => {
     if (seek !== active_seek) return;
@@ -166,51 +183,21 @@ export function scroll_to_settings_anchor(id: string, wait_for_mount = false) {
     const el = document.getElementById(id);
 
     if (el) {
-      hold_position(el, seek, scroll_to_element(el));
+      hold_position(el, seek, "start", release);
       const highlight = el.matches(".aster_island_row")
         ? el
         : (el.querySelector<HTMLElement>(".aster_island_row") ?? el);
-      const can_animate =
-        typeof highlight.animate === "function" &&
-        typeof highlight.getAnimations === "function";
 
-      if (can_animate) {
-        highlight
-          .getAnimations()
-          .filter((animation) => animation.id === "settings-target-highlight")
-          .forEach((animation) => animation.cancel());
-      }
-      if (
-        can_animate &&
-        !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches &&
-        !document.documentElement.classList.contains("reduce-motion")
-      ) {
-        const animation = highlight.animate(
-          [
-            {
-              backgroundColor:
-                "color-mix(in srgb, var(--accent-color) 20%, var(--settings-surface, var(--bg-primary)))",
-              offset: 0,
-            },
-            {
-              backgroundColor:
-                "color-mix(in srgb, var(--accent-color) 20%, var(--settings-surface, var(--bg-primary)))",
-              offset: 0.6,
-            },
-            {
-              backgroundColor: "var(--settings-surface, var(--bg-primary))",
-              offset: 1,
-            },
-          ],
-          { duration: 1200, easing: "ease-out" },
-        );
-        animation.id = "settings-target-highlight";
-      }
+      flash_settings_row(highlight);
 
       return;
     }
 
-    if (!wait_for_mount || Date.now() > deadline) return;
+    if (!wait_for_mount || Date.now() > deadline) {
+      release();
+
+      return;
+    }
 
     requestAnimationFrame(run);
   };

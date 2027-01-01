@@ -124,7 +124,7 @@ export function SendToast({
                   className="flex-shrink-0 text-txt-muted hover:text-txt-primary transition-colors p-1.5 -m-1.5"
                   onClick={() => set_is_visible(false)}
                 >
-                  <XMarkIcon className="w-4 h-4" />
+                  <XMarkIcon className="h-5 w-5" />
                 </button>
               </div>
             </div>

@@ -44,7 +44,7 @@ export function SearchResultSkeleton() {
         <SkeletonLine className="text-[12px] w-28 max-w-[40%] flex-shrink-0" />
         <SkeletonLine className="text-[11px] flex-1" />
       </div>
-      <SkeletonLine className="text-[10px] w-10 flex-shrink-0" />
+      <SkeletonLine className="text-[11px] w-10 flex-shrink-0" />
     </div>
   );
 }

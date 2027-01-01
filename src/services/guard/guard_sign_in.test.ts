@@ -98,7 +98,7 @@ function fake_device(device_id: string | null = null): FakeDevice {
       x25519_pk: new Uint8Array(32).fill(3),
       action_pk: new Uint8Array(33).fill(4),
       device_type: "web" as const,
-      name: "Firefox · Windows",
+      name: "Firefox, Windows",
     })),
     device_id: vi.fn(async () => device_id),
     set_device_id: vi.fn(async () => undefined),
@@ -139,16 +139,13 @@ function make_deps(): GuardSignInDeps {
     write_hint: vi.fn(async (h: string, id: string) => {
       hints.set(h, id);
     }),
-    device_name: () => "Firefox · Windows",
+    device_name: () => "Firefox, Windows",
     storage: () => storage as unknown as Storage,
     now: () => Date.now(),
   };
 }
 
-function fresh(
-  user_hash: string | null = null,
-  user_id: string | null = null,
-) {
+function fresh(user_hash: string | null = null, user_id: string | null = null) {
   return {
     kind: "fresh" as const,
     info: {
@@ -260,7 +257,7 @@ describe("GuardSignInController begin", () => {
     expect(body.envelope_versions).toEqual([2]);
     expect(body.resume).toBeNull();
     expect(body.device.device_type).toBe("web");
-    expect(body.device.name).toBe("Firefox · Windows");
+    expect(body.device.name).toBe("Firefox, Windows");
     expect(body.number_hash).toBe(
       base64url_encode(number_hash(REQUEST_ID, number)),
     );
@@ -268,7 +265,7 @@ describe("GuardSignInController begin", () => {
     expect(number).toBeLessThanOrEqual(99);
     expect(deps.create_device).toHaveBeenCalledWith(
       `pending:${REQUEST_ID}`,
-      "Firefox · Windows",
+      "Firefox, Windows",
     );
     expect(controller.get_state().phase).toBe("waiting");
     controller.stop();
@@ -413,7 +410,9 @@ describe("GuardSignInController complete", () => {
       `pending:${REQUEST_ID}`,
       USER_ID,
     );
-    expect(device.set_device_id).toHaveBeenCalledWith("33333333-4444-4555-8666-777777777777");
+    expect(device.set_device_id).toHaveBeenCalledWith(
+      "33333333-4444-4555-8666-777777777777",
+    );
     expect(device.store_code_secret).toHaveBeenCalled();
     expect(device.open_envelope).toHaveBeenCalledWith(
       expect.any(Uint8Array),
@@ -549,7 +548,10 @@ describe("GuardSignInController resume", () => {
     hints.set(USER_HASH, USER_ID);
     devices.set(USER_ID, fake_device("44444444-5555-4666-8777-888888888888"));
     mock(api.guard_sign_in_resume_nonce).mockResolvedValueOnce({
-      data: { nonce: base64url_encode(new Uint8Array(32).fill(7)), expires_at: EXPIRES },
+      data: {
+        nonce: base64url_encode(new Uint8Array(32).fill(7)),
+        expires_at: EXPIRES,
+      },
     });
     const { controller } = make(fresh(USER_HASH));
 
@@ -584,7 +586,10 @@ describe("GuardSignInController resume", () => {
   it("resumes by the account id when there is no username hint", async () => {
     devices.set(USER_ID, fake_device("44444444-5555-4666-8777-888888888888"));
     mock(api.guard_sign_in_resume_nonce).mockResolvedValueOnce({
-      data: { nonce: base64url_encode(new Uint8Array(32).fill(7)), expires_at: EXPIRES },
+      data: {
+        nonce: base64url_encode(new Uint8Array(32).fill(7)),
+        expires_at: EXPIRES,
+      },
     });
     const { controller } = make(fresh(null, USER_ID));
 
@@ -593,7 +598,9 @@ describe("GuardSignInController resume", () => {
     expect(deps.read_hint).not.toHaveBeenCalled();
     expect(deps.create_device).not.toHaveBeenCalled();
     expect(mock(api.guard_sign_in_begin).mock.calls[0][1].resume).toEqual(
-      expect.objectContaining({ device_id: "44444444-5555-4666-8777-888888888888" }),
+      expect.objectContaining({
+        device_id: "44444444-5555-4666-8777-888888888888",
+      }),
     );
     controller.stop();
   });

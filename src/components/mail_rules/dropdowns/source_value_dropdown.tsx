@@ -113,7 +113,7 @@ export function SourceValueDropdown({
                 key={row.value}
                 aria-selected={checked}
                 className={cn(
-                  "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12.5px] text-txt-primary hover:bg-[var(--aster-field-hover)]",
+                  "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-txt-primary hover:bg-[var(--aster-field-hover)]",
                   disabled && "opacity-50",
                 )}
                 data-source-value={row.value}

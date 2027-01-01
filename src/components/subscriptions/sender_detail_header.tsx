@@ -100,9 +100,8 @@ export function SenderDetailHeader({
               <ShieldCheckIcon className="w-4 h-4 text-[var(--color-success)] flex-shrink-0" />
             )}
           </div>
-          <div className="flex items-center gap-2 text-xs text-txt-muted">
+          <div className="flex items-center gap-3 text-xs text-txt-muted">
             <span className="truncate">{sub.sender_email}</span>
-            <span>·</span>
             <span>
               {sub.email_count === 1
                 ? t("common.one_email")

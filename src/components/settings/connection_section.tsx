@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { readable_error } from "@/lib/readable_error";
 import { show_upgrade_plans } from "@/stores/upgrade_store";
 import type {
   ConnectionMethod,
@@ -120,10 +121,10 @@ export function ConnectionSection() {
           show_toast(t("settings.connection.status_disconnected"), "info");
         }
       } catch (error) {
-        const message =
-          error instanceof Error
-            ? error.message
-            : t("settings.connection.status_error");
+        const message = readable_error(
+          error,
+          t("settings.connection.status_error"),
+        );
 
         connection_store.set_status("error", message);
         show_toast(message, "error");

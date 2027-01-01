@@ -125,7 +125,7 @@ export function HardwareKeysSection() {
     const response = await list_hardware_keys();
 
     if (response.data) {
-      set_keys(response.data.keys);
+      set_keys(response.data.keys ?? []);
       set_load_failed(false);
     } else {
       set_load_failed(true);
@@ -355,6 +355,7 @@ export function HardwareKeysSection() {
       <IslandSection
         bare
         description={t("settings.security_keys_description")}
+        icon={<KeyIcon />}
         title={t("settings.security_keys")}
         trailing={
           webauthn_supported && !is_desktop() ? (
@@ -424,13 +425,13 @@ export function HardwareKeysSection() {
                       <Button
                         disabled={is_saving_rename}
                         is_loading={is_saving_rename}
-                        size="sm"
+                        size="md"
                         variant="depth"
                         onClick={() => save_rename(key)}
                       >
                         {t("common.save")}
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={cancel_rename}>
+                      <Button size="md" variant="ghost" onClick={cancel_rename}>
                         {t("common.cancel")}
                       </Button>
                     </span>
@@ -444,8 +445,8 @@ export function HardwareKeysSection() {
                       {t("settings.registered")}:{" "}
                       {format_date(key.registered_at)}
                       {key.last_used
-                        ? ` · ${t("settings.last_used")}: ${format_date(key.last_used)}`
-                        : ` · ${t("settings.never_used")}`}
+                        ? `. ${t("settings.last_used")}: ${format_date(key.last_used)}`
+                        : `. ${t("settings.never_used")}`}
                     </>
                   }
                   icon={<KeyIcon />}

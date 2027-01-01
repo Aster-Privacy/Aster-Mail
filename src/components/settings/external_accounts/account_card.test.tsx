@@ -159,9 +159,9 @@ describe("AccountCard", () => {
       make_account({ protocol: "oauth_imap", oauth_provider: "microsoft" }),
     );
 
-    const badges = Array.from(
-      container.querySelectorAll(".account_menu_badge"),
-    ).map((badge) => badge.textContent);
+    const badges = Array.from(container.querySelectorAll(".aster_badge")).map(
+      (badge) => badge.textContent,
+    );
 
     expect(badges).toContain("OAuth");
     expect(container.querySelector('[data-testid="avatar"]')!.textContent).toBe(
@@ -177,7 +177,7 @@ describe("AccountCard", () => {
       "Person Name",
     );
     expect(
-      Array.from(container.querySelectorAll(".account_menu_badge")).map(
+      Array.from(container.querySelectorAll(".aster_badge")).map(
         (badge) => badge.textContent,
       ),
     ).toContain("IMAP");
@@ -191,7 +191,7 @@ describe("AccountCard", () => {
       sections.push((event as CustomEvent).detail);
 
     window.addEventListener("astermail:settings-tab", on_tab);
-    window.addEventListener("astermail:navigate-settings-section", on_section);
+    window.addEventListener("navigate-settings", on_section);
 
     await render_card(
       make_account({
@@ -210,10 +210,7 @@ describe("AccountCard", () => {
     });
 
     window.removeEventListener("astermail:settings-tab", on_tab);
-    window.removeEventListener(
-      "astermail:navigate-settings-section",
-      on_section,
-    );
+    window.removeEventListener("navigate-settings", on_section);
 
     expect(tabs).toEqual(["import"]);
     expect(sections).toEqual(["import"]);

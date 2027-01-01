@@ -33,7 +33,7 @@ import type { DraftContent, DraftType } from "@/services/api/multi_drafts";
 import type { DecryptedEmail } from "@/components/email/hooks/use_popup_viewer";
 
 import { useState, useCallback, useMemo } from "react";
-import { XMarkIcon } from "@heroicons/react/20/solid";
+import { ExclamationCircleIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_details_banner";
@@ -79,7 +79,6 @@ interface PopupEmailBodyProps {
   decrypt_failed_created_at?: string | null;
   payload_unavailable?: boolean;
   on_retry?: () => void;
-  is_fullscreen: boolean;
   thread_messages: DecryptedThreadMessage[];
   pending_thread_count?: number;
   timestamp_date: React.MutableRefObject<Date | null>;
@@ -148,7 +147,6 @@ export function PopupEmailBody({
   decrypt_failed_created_at = null,
   payload_unavailable = false,
   on_retry,
-  is_fullscreen,
   thread_messages,
   pending_thread_count = 0,
   timestamp_date,
@@ -266,9 +264,10 @@ export function PopupEmailBody({
     return (
       <div data-key-scroll="message" className="flex-1 overflow-y-auto">
         <div className="flex flex-col items-center justify-center h-full gap-3 p-6">
-          <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-            <XMarkIcon className="w-6 h-6 text-red-500" />
-          </div>
+          <ExclamationCircleIcon
+            aria-hidden="true"
+            className="h-10 w-10 shrink-0 text-[var(--color-danger)]"
+          />
           {decrypt_failed && !payload_unavailable ? (
             <LockedMailNotice
               button_class_name="px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-brand text-[var(--accent-fg,#ffffff)]"
@@ -363,12 +362,10 @@ export function PopupEmailBody({
 
           <PopupEmailHeader
             email={email}
-            is_fullscreen={is_fullscreen}
             is_hint_visible={is_hint_visible}
             label_hints={label_hints}
             label_tokens={label_tokens}
             mail_item={mail_item}
-            on_close={on_close}
             on_compose={on_compose}
             pending_thread_count={pending_thread_count}
             snoozed_until={snoozed_until}

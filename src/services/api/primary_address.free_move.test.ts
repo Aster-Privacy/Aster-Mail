@@ -55,6 +55,16 @@ afterEach(() => {
 });
 
 describe("free move to the new domain", () => {
+  it("copes with a missing current address", () => {
+    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "true");
+    const offer = {
+      ...eligibility(true),
+      current_address: undefined,
+    } as unknown as PrimaryAddressEligibility;
+
+    expect(is_covered_by_free_move(offer, "janedoe", "aster.me")).toBe(false);
+  });
+
   it("stays off until the domain is live", () => {
     vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "false");
 

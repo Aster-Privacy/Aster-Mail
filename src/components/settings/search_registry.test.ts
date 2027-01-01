@@ -78,15 +78,15 @@ describe("settings search registry", () => {
     };
 
     expect(target_of("Hold mail from new senders")).toEqual({
-      section: "mail_rules",
+      section: "sender_filters",
       tab: "screener",
     });
     expect(target_of("Your decisions")).toEqual({
-      section: "mail_rules",
+      section: "sender_filters",
       tab: "screener",
     });
     expect(target_of("Allowlist")).toEqual({
-      section: "mail_rules",
+      section: "sender_filters",
       tab: "allowlist",
     });
     expect(target_of("Vacation reply")).toEqual({
@@ -113,7 +113,10 @@ describe("settings search registry", () => {
       "DNS records",
       "Catch-all",
     ]) {
-      expect(target_of(label)).toEqual({ section: "domains" });
+      expect(target_of(label)).toEqual({
+        section: "aliases",
+        tab: "domains",
+      });
     }
   });
 

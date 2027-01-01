@@ -64,10 +64,10 @@ export function InlineImageDropZone({
   return (
     <div
       ref={ref}
-      className={`mx-2 my-1.5 flex-shrink-0 rounded-[var(--aster-radius-item)] border border-dashed px-3 py-3 text-center text-xs ${
+      className={`mx-2 my-1.5 flex-shrink-0 rounded-[var(--aster-radius-item)] bg-[var(--aster-hover)] px-3 py-3 text-center text-xs ${
         is_over
-          ? "border-[var(--accent-color,#3b82f6)] bg-[var(--aster-hover)] text-txt-primary"
-          : "border-[var(--aster-floating-divider)] text-txt-tertiary"
+          ? "text-txt-primary shadow-[inset_0_0_0_2px_var(--accent-color)]"
+          : "text-txt-tertiary"
       }`}
       data-testid="inline_image_drop_zone"
       hidden={!visible}

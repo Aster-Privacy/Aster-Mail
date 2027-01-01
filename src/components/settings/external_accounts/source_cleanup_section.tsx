@@ -400,7 +400,7 @@ export function SourceCleanupSection({
                           skipped,
                         ]
                           .filter(Boolean)
-                          .join(" · ")
+                          .join(", ")
                       : t("settings.ext_v2_cleanup_run_in_progress")
                   }
                   label={format_stamp(run.started_at)}

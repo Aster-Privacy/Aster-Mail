@@ -50,7 +50,7 @@ export function TagIconPicker({
             <div className="mb-1.5 text-[12px] font-semibold text-txt-muted">
               {t(group.label_key)}
             </div>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(36px,1fr))] gap-1">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(38px,1fr))] gap-1">
               {group_index === 0 && (
                 <button
                   aria-pressed={!selected_icon}

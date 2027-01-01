@@ -419,7 +419,8 @@ export function ImagePreviewModal({
       aria-describedby={caption_text ? caption_id : undefined}
       aria-label={filename}
       aria-modal="true"
-      className="pointer-events-auto fixed inset-0 z-[9999] flex flex-col outline-none"
+      className="pointer-events-auto fixed inset-0 z-[90] flex flex-col outline-none"
+      data-toast-clear="controls"
       data-testid="image_preview_modal"
       exit={{ opacity: 0 }}
       initial={{ opacity: 0 }}

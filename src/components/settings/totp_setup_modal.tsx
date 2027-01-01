@@ -54,10 +54,9 @@ import { use_should_reduce_motion } from "@/provider";
 import { BackupCodesPanel } from "@/components/settings/security/backup_codes_panel";
 import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";
-import mail_logo_url from "@/assets/mail_logo.webp";
 import { copy_text } from "@/utils/copy_text";
 import { clear_copied_secret } from "@/utils/clear_copied_secret";
-import { marketing_url } from "@/lib/site_hosts";
+import { sign_up_page_url } from "@/lib/site_hosts";
 
 interface TotpSetupModalProps {
   is_open: boolean;
@@ -219,7 +218,7 @@ export function TotpSetupModal({
           <ModalTitle>{t("settings.setup_two_factor_auth")}</ModalTitle>
           <a
             className="flex items-center gap-1 text-xs font-medium text-txt-muted hover:text-txt-primary transition-colors flex-shrink-0"
-            href={marketing_url(
+            href={sign_up_page_url(
               "/blog/how-to-set-up-two-factor-authentication",
             )}
             rel="noopener noreferrer"
@@ -241,7 +240,9 @@ export function TotpSetupModal({
         ) : error && !setup_data ? (
           <div className="flex flex-col items-center justify-center py-8 space-y-4">
             <ExclamationTriangleIcon className="w-12 h-12 text-red-500" />
-            <p className="text-sm text-center text-red-500">{error}</p>
+            <p className="text-sm text-center text-red-600 dark:text-red-400">
+              {error}
+            </p>
             <Button variant="secondary" onClick={() => void initiate_setup()}>
               {t("settings.try_again")}
             </Button>
@@ -249,11 +250,7 @@ export function TotpSetupModal({
         ) : setup_data ? (
           <div className="space-y-5">
             <div aria-hidden="true" className="flex justify-center">
-              <RoundedQrCode
-                logo_src={mail_logo_url}
-                size={240}
-                value={setup_data.otpauth_uri}
-              />
+              <RoundedQrCode size={240} value={setup_data.otpauth_uri} />
             </div>
             <div className="text-center">
               <p className="text-xs mb-2 text-txt-muted">
@@ -289,7 +286,9 @@ export function TotpSetupModal({
                 onComplete={handle_verify}
               />
               {error && (
-                <p className="text-sm text-center text-red-500 mt-2">{error}</p>
+                <p className="text-sm text-center text-red-600 dark:text-red-400 mt-2">
+                  {error}
+                </p>
               )}
             </div>
           </div>

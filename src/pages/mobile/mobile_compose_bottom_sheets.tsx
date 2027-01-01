@@ -31,7 +31,7 @@ import {
 } from "@heroicons/react/24/solid";
 import { CheckIcon, XMarkIcon } from "@heroicons/react/20/solid";
 import { addDays, addHours } from "date-fns";
-import { Button } from "@aster/ui";
+import { Button, Switch } from "@aster/ui";
 
 import {
   MobileSenderIcon,
@@ -187,7 +187,7 @@ export function MobileSenderSheet({
                         </span>
                       )}
                       {sender.sending_disabled && (
-                        <span className="shrink-0 text-[12px] font-medium text-[var(--color-danger)]">
+                        <span className="shrink-0 text-[12px] font-medium text-red-600 dark:text-red-400">
                           {t("mail.sending_disabled_badge")}
                         </span>
                       )}
@@ -289,12 +289,16 @@ export function MobileScheduleSheet({
         date: tomorrow_afternoon,
         icon: <SunIcon className="h-5 w-5" />,
       },
-      {
-        label: t("common.monday_morning"),
-        description: format_datetime_hint(monday_morning, true),
-        date: monday_morning,
-        icon: <CalendarIcon className="h-5 w-5" />,
-      },
+      ...(monday_morning.getTime() !== tomorrow_morning.getTime()
+        ? [
+            {
+              label: t("common.monday_morning"),
+              description: format_datetime_hint(monday_morning, true),
+              date: monday_morning,
+              icon: <CalendarIcon className="h-5 w-5" />,
+            },
+          ]
+        : []),
     ];
   }, [t, is_open]);
 
@@ -379,7 +383,7 @@ export function MobileScheduleSheet({
             </button>
             {has_scheduled_time && (
               <button
-                className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-[14px] font-medium text-red-500 active:bg-[var(--bg-tertiary)]"
+                className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-[14px] font-medium text-red-600 dark:text-red-400 active:bg-[var(--bg-tertiary)]"
                 type="button"
                 onClick={() => {
                   on_clear();
@@ -610,7 +614,7 @@ export function MobileExpirationSheet({
             )}
             {has_expires_at && (
               <button
-                className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-[14px] font-medium text-red-500 active:bg-[var(--bg-tertiary)]"
+                className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-[14px] font-medium text-red-600 dark:text-red-400 active:bg-[var(--bg-tertiary)]"
                 type="button"
                 onClick={() => {
                   on_clear();
@@ -765,31 +769,27 @@ export function MobileGhostSheet({
               ? t("common.enabled")
               : t("common.disabled")}
           </span>
-          <button
-            className={`relative h-7 w-12 rounded-full transition-colors ${ghost_mode.is_ghost_enabled ? "bg-purple-500" : "bg-[var(--bg-tertiary)]"}`}
+          <Switch
+            aria-label={t("common.ghost_mode_title")}
+            checked={ghost_mode.is_ghost_enabled}
             disabled={ghost_mode.is_creating}
-            type="button"
-            onClick={() => {
+            onCheckedChange={() => {
               ghost_mode.toggle_ghost_mode();
               if (ghost_mode.is_ghost_enabled) {
                 on_close();
               }
             }}
-          >
-            <span
-              className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${ghost_mode.is_ghost_enabled ? "translate-x-5" : "translate-x-0.5"}`}
-            />
-          </button>
+          />
         </div>
         {ghost_mode.is_ghost_enabled && ghost_mode.ghost_sender && (
           <div
             className="mb-4 rounded-xl px-4 py-3"
-            style={{ backgroundColor: "rgba(168, 85, 247, 0.08)" }}
+            style={{ backgroundColor: "var(--bg-secondary)" }}
           >
-            <span className="text-[12px] text-purple-400">
+            <span className="text-[12px] text-[var(--text-muted)]">
               {t("common.sending_as")}
             </span>
-            <p className="text-[14px] font-medium text-purple-500">
+            <p className="break-words text-[14px] font-medium text-[var(--text-primary)]">
               {ghost_mode.ghost_sender.email}
             </p>
           </div>
@@ -809,13 +809,15 @@ export function MobileGhostSheet({
                 {t("common.n_days", { count: days })}
               </span>
               {ghost_mode.ghost_expiry_days === days && (
-                <CheckIcon className="h-5 w-5 text-purple-500" />
+                <CheckIcon className="h-5 w-5 text-brand" />
               )}
             </button>
           ))}
         </div>
         {ghost_mode.error && (
-          <p className="mt-3 text-[13px] text-red-400">{ghost_mode.error}</p>
+          <p className="mt-3 text-[13px] text-red-600 dark:text-red-400">
+            {ghost_mode.error}
+          </p>
         )}
       </div>
     </MobileBottomSheet>

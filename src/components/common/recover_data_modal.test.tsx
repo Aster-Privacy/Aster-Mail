@@ -40,6 +40,19 @@ vi.mock("@/components/toast/simple_toast", () => ({
 }));
 
 vi.mock("@aster/ui", () => ({
+  Island: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+  IslandRow: ({
+    label,
+    description,
+  }: {
+    label?: ReactNode;
+    description?: ReactNode;
+  }) => (
+    <div>
+      {label}
+      {description}
+    </div>
+  ),
   Button: ({
     children,
     variant: _variant,

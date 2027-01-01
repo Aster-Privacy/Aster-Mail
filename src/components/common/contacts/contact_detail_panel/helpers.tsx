@@ -84,6 +84,7 @@ export interface ContactDetailPanelProps {
     group_id: string,
     should_add: boolean,
   ) => Promise<void> | void;
+  on_dirty_change?: (is_dirty: boolean) => void;
   is_creating_new?: boolean;
   is_submitting?: boolean;
 }

@@ -30,6 +30,7 @@ import { PRESET_COLORS, use_anchored_layer } from "./shared";
 import { Input } from "@/components/ui/input";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
+import { top_when_cut_off_above } from "@/lib/tip_placement";
 
 function normalize_hex_color(value: string): string | null {
   const trimmed = value.trim().toLowerCase().replace(/^#/, "");
@@ -65,7 +66,11 @@ export function ColorPickerPopover({
   const { t } = use_i18n();
   const [open, set_open] = useState(false);
   const [mode, set_mode] = useState<"text" | "highlight">("text");
-  const [pos, set_pos] = useState({ top: 0, center_x: 0 });
+  const [pos, set_pos] = useState<{
+    top: number;
+    center_x: number;
+    flipped_top: number | null;
+  }>({ top: 0, center_x: 0, flipped_top: null });
   const [custom_hex, set_custom_hex] = useState("#000000");
   const button_ref = useRef<HTMLButtonElement>(null);
   const dropdown_ref = useRef<HTMLDivElement>(null);
@@ -104,7 +109,16 @@ export function ColorPickerPopover({
   const visible = use_anchored_layer(
     open,
     button_ref,
-    (rect) => set_pos({ top: rect.top, center_x: rect.left + rect.width / 2 }),
+    (rect) =>
+      set_pos({
+        top: rect.top,
+        center_x: rect.left + rect.width / 2,
+        flipped_top: top_when_cut_off_above(
+          rect,
+          dropdown_ref.current?.offsetHeight ?? 0,
+          window.innerHeight,
+        ),
+      }),
     close_popover,
   );
 
@@ -161,7 +175,9 @@ export function ColorPickerPopover({
                 Math.max(pos.center_x, 148),
                 Math.max(148, window.innerWidth - 148),
               ),
-              bottom: window.innerHeight - pos.top + 8,
+              ...(pos.flipped_top === null
+                ? { bottom: window.innerHeight - pos.top + 8 }
+                : { top: pos.flipped_top }),
             }}
           >
             <div className="p-2 pb-0">

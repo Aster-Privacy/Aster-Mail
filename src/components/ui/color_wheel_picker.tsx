@@ -311,7 +311,7 @@ export function ColorWheelPanel({ value, on_change }: ColorWheelPanelProps) {
         </div>
         {hex_error && (
           <p
-            className="mt-1.5 text-[12px] text-[var(--color-danger)]"
+            className="mt-1.5 text-[12px] text-red-600 dark:text-red-400"
             id={hex_error_id}
             role="alert"
           >
@@ -468,7 +468,7 @@ export function ColorSwatchRow({
     <div
       aria-label={labelled_by ? undefined : label}
       aria-labelledby={labelled_by}
-      className={`color_swatch_row grid items-center p-1 ${class_name}`}
+      className={`color_swatch_row grid items-center py-1 ${class_name}`}
       data-color-swatch-row=""
       role="group"
       style={{

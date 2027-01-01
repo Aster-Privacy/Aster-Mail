@@ -66,7 +66,7 @@ vi.mock("@aster/ui", () => {
   );
 
   return {
-    PillButton: ({
+    Button: ({
       children,
       onClick,
       disabled,

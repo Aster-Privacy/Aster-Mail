@@ -30,6 +30,7 @@ import {
 import { ChevronDownIcon } from "@heroicons/react/16/solid";
 import { Tooltip } from "@aster/ui";
 
+import { MovingProgressBar } from "@/components/ui/moving_progress_bar";
 import { Spinner } from "@/components/ui/spinner";
 import { needs_app_password_notice } from "@/lib/external_account_errors";
 import {
@@ -129,27 +130,10 @@ export function SyncStatusIndicator({
             <span className="flex-shrink-0 tabular-nums">{percent}%</span>
           )}
         </span>
-        <div className="w-full h-1 rounded-full overflow-hidden bg-[color-mix(in_srgb,var(--text-primary)_10%,transparent)]">
-          {has_progress ? (
-            <div
-              className="h-full rounded-full"
-              style={{
-                width: `${percent}%`,
-                background: "var(--accent-color)",
-                transition: "width 300ms ease-out",
-              }}
-            />
-          ) : (
-            <div
-              className="h-full rounded-full animate-pulse"
-              style={{
-                width: "40%",
-                background: "var(--accent-color)",
-                animation: "sync_bar_indeterminate 1.5s ease-in-out infinite",
-              }}
-            />
-          )}
-        </div>
+        <MovingProgressBar
+          label={label}
+          percent={has_progress ? percent : null}
+        />
       </div>
     );
   }

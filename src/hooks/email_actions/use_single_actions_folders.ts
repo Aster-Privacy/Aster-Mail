@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { readable_error } from "@/lib/readable_error";
 import {
   capture_sent_state,
   restore_sent_state,
@@ -387,10 +388,10 @@ export function use_single_actions_folders(params: SingleActionsFolderParams) {
 
         return true;
       } catch (err) {
-        const error_message =
-          err instanceof Error
-            ? err.message
-            : t("common.failed_to_remove_label");
+        const error_message = readable_error(
+          err,
+          t("common.failed_to_remove_label"),
+        );
 
         set_action_error("label", error_message);
 
@@ -599,10 +600,10 @@ export function use_single_actions_folders(params: SingleActionsFolderParams) {
 
         return true;
       } catch (err) {
-        const error_message =
-          err instanceof Error
-            ? err.message
-            : t("common.failed_to_permanently_delete");
+        const error_message = readable_error(
+          err,
+          t("common.failed_to_permanently_delete"),
+        );
 
         set_action_error("permanent_delete", error_message);
 

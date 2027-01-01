@@ -70,11 +70,15 @@ import { format_guard_time } from "@/components/guard/guard_waiting_screen";
 import { Spinner } from "@/components/ui/spinner";
 import { open_external } from "@/utils/open_link";
 import { help_center_url } from "@/lib/site_hosts";
-import { primary_address_domains, type SignupDomain } from "@/lib/mail_domains";
+import {
+  primary_address_domains,
+  sign_in_menu_domains,
+  type SignupDomain,
+} from "@/lib/mail_domains";
 
 export type RecoveryFlow = ReturnType<typeof use_recovery_flow>;
 
-const SUPPORT_MAIL_URL = "mailto:support@astermail.org";
+const SUPPORT_MAIL_URL = "mailto:support@aster.me";
 const HELP_CENTER_URL = help_center_url();
 const ASTER_DOMAINS = primary_address_domains();
 
@@ -292,7 +296,7 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-44">
-                  {ASTER_DOMAINS.map((domain) => (
+                  {sign_in_menu_domains().map((domain) => (
                     <DropdownMenuItem
                       key={domain}
                       className="notranslate"
@@ -524,7 +528,9 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
                 id="recovery_new_password"
                 maxLength={128}
                 placeholder={t("auth.enter_password_placeholder")}
-                status={flow.error ? "error" : "default"}
+                status={
+                  flow.error && flow.error_field === "new" ? "error" : "default"
+                }
                 type={flow.is_password_visible ? "text" : "password"}
                 value={flow.password}
                 onChange={(event) =>
@@ -545,7 +551,11 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
                 id="recovery_confirm_password"
                 maxLength={128}
                 placeholder={t("auth.confirm_password_placeholder")}
-                status={flow.error ? "error" : "default"}
+                status={
+                  flow.error && flow.error_field === "confirm"
+                    ? "error"
+                    : "default"
+                }
                 type={flow.is_confirm_visible ? "text" : "password"}
                 value={flow.confirm_password}
                 onChange={(event) =>
@@ -573,6 +583,11 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
                   )}
                   maxLength={128}
                   placeholder={t("auth.recovery_previous_password_placeholder")}
+                  status={
+                    flow.error && flow.error_field === "previous"
+                      ? "error"
+                      : "default"
+                  }
                   type={flow.is_previous_visible ? "text" : "password"}
                   value={flow.previous_password}
                   onChange={(event) =>
@@ -749,7 +764,13 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
               />
             )}
             <IslandRow
-              icon={<CheckIcon />}
+              icon={
+                flow.review.recovery_email_kept ? (
+                  <CheckIcon />
+                ) : (
+                  <ExclamationTriangleIcon />
+                )
+              }
               label={
                 flow.review.recovery_email_kept
                   ? t("auth.review_recovery_email_kept")

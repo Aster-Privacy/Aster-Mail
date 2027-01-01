@@ -138,7 +138,9 @@ export function FamilyMeter({
   trailing?: ReactNode;
   tone?: "accent" | "danger";
 }) {
-  const clamped = Math.max(0, Math.min(100, percent));
+  const clamped = Number.isFinite(percent)
+    ? Math.max(0, Math.min(100, percent))
+    : 0;
 
   return (
     <div className="flex flex-col gap-2">

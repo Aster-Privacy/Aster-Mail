@@ -164,7 +164,7 @@ export function EmailAuthCheckPill({
           >
             {CHECK_NAME[result.check]}
             <span className="font-normal text-txt-muted">
-              {" · "}
+              {" "}
               {t(CHECK_PURPOSE[result.check])}
             </span>
           </p>

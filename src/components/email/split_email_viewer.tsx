@@ -566,13 +566,16 @@ export function SplitEmailViewer({
           <span className="text-sm font-medium text-txt-primary">
             {t("common.error_label")}
           </span>
-          <button
-            aria-label={t("common.close")}
-            className="p-1.5 rounded-xl transition-colors text-txt-muted"
-            onClick={on_close}
-          >
-            <XMarkIcon className="w-5 h-5" />
-          </button>
+          <Tooltip tip={t("common.close")}>
+            <button
+              aria-label={t("common.close")}
+              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] hover:text-txt-primary"
+              type="button"
+              onClick={on_close}
+            >
+              <XMarkIcon className="w-5 h-5" />
+            </button>
+          </Tooltip>
         </div>
         <ViewerErrorState
           decrypt_failed={viewer.decrypt_failed}
@@ -612,14 +615,17 @@ export function SplitEmailViewer({
           </Tooltip>
         )}
 
-        <button
-          aria-label={t("common.close")}
-          data-toolbar-persist
-          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] hover:text-txt-primary"
-          onClick={on_close}
-        >
-          <XMarkIcon className="w-5 h-5" />
-        </button>
+        <Tooltip tip={t("common.close")}>
+          <button
+            aria-label={t("common.close")}
+            data-toolbar-persist
+            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] hover:text-txt-primary"
+            type="button"
+            onClick={on_close}
+          >
+            <XMarkIcon className="w-5 h-5" />
+          </button>
+        </Tooltip>
       </div>
       {viewer.is_offline_copy && <OfflineCopyNotice />}
 

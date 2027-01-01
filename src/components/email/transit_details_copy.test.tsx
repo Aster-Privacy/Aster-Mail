@@ -125,11 +125,9 @@ const SURFACES: Record<string, (source: Source) => ReactElement> = {
   "popup header": (source) => (
     <PopupEmailHeader
       email={message(source)}
-      is_fullscreen={false}
       is_hint_visible={() => true}
       label_tokens={[]}
       mail_item={message(source)}
-      on_close={() => {}}
       t={t}
       thread_messages={[]}
       timestamp_date={{ current: null }}

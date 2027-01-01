@@ -65,6 +65,7 @@ interface ForwardBodyProps {
   forward_content_ref: React.RefObject<string>;
   on_forward_content_change: (html: string) => void;
   attachments: Attachment[];
+  is_loading_attachments?: boolean;
   attachments_scroll_ref: React.RefObject<HTMLDivElement>;
   remove_attachment: (id: string) => void;
   handle_files_drop: (files: File[]) => Promise<number>;
@@ -122,6 +123,7 @@ export function ForwardBody({
   forward_content_ref,
   on_forward_content_change,
   attachments,
+  is_loading_attachments,
   attachments_scroll_ref,
   remove_attachment,
   handle_files_drop,
@@ -210,9 +212,12 @@ export function ForwardBody({
                 ref={message_editor_ref}
                 contentEditable
                 suppressContentEditableWarning
+                aria-label={t("mail.write_message")}
+                aria-multiline="true"
                 className="w-full text-sm leading-relaxed border-none outline-none bg-transparent text-txt-primary"
                 data-compose-editor=""
                 data-placeholder={t("mail.write_message")}
+                role="textbox"
                 spellCheck={spellcheck}
                 style={{
                   minHeight: "80px",
@@ -335,6 +340,7 @@ export function ForwardBody({
           add_label={t("mail.add_file")}
           attachments={attachments}
           attachments_scroll_ref={attachments_scroll_ref}
+          is_loading={is_loading_attachments}
           listed={listed_attachments}
           message_html={message_content}
           remove_attachment={remove_attachment}
@@ -381,6 +387,7 @@ export function ForwardBody({
             ),
             expiration_picker_element: (
               <ExpirationPicker
+                clear_disabled={is_sending}
                 disabled={is_sending}
                 expires_at={expires_at}
                 on_expiration_change={set_expires_at}

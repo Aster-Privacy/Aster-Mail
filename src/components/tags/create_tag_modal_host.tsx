@@ -18,22 +18,34 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useCallback, useEffect, useState } from "react";
+import type { DecryptedTag } from "@/hooks/use_tags";
+
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CreateTagModal } from "@/components/tags/create_tag_modal";
 
-let listeners: Array<() => void> = [];
+type TagCreatedCallback = (tag: DecryptedTag) => void;
 
-export function open_create_tag_modal(): void {
-  listeners[listeners.length - 1]?.();
+let listeners: Array<(on_created?: TagCreatedCallback) => void> = [];
+
+export function open_create_tag_modal(on_created?: TagCreatedCallback): void {
+  listeners[listeners.length - 1]?.(on_created);
 }
 
 export function CreateTagModalHost() {
   const [is_open, set_is_open] = useState(false);
+  const on_created_ref = useRef<TagCreatedCallback | undefined>(undefined);
   const close = useCallback(() => set_is_open(false), []);
+  const handle_created = useCallback(
+    (tag: DecryptedTag) => on_created_ref.current?.(tag),
+    [],
+  );
 
   useEffect(() => {
-    const listener = () => set_is_open(true);
+    const listener = (on_created?: TagCreatedCallback) => {
+      on_created_ref.current = on_created;
+      set_is_open(true);
+    };
 
     listeners.push(listener);
 
@@ -42,5 +54,11 @@ export function CreateTagModalHost() {
     };
   }, []);
 
-  return <CreateTagModal is_open={is_open} on_close={close} />;
+  return (
+    <CreateTagModal
+      is_open={is_open}
+      on_close={close}
+      on_created={handle_created}
+    />
+  );
 }

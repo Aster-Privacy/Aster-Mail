@@ -29,6 +29,7 @@ import {
   type MailItemsRemovedEventDetail,
 } from "./mail_events";
 
+import { readable_error } from "@/lib/readable_error";
 import { filter_protected_folder_emails } from "@/hooks/use_folders";
 import { build_body_preview } from "@/utils/preview_text";
 import { is_astermail_sender, get_email_username } from "@/lib/utils";
@@ -425,10 +426,7 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
           ...prev,
           is_loading: false,
           has_loaded: true,
-          error:
-            err instanceof Error
-              ? err.message
-              : t("common.failed_to_load_snoozed_emails"),
+          error: readable_error(err, t("common.failed_to_load_snoozed_emails")),
         }));
       }
 

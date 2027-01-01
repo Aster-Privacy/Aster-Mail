@@ -31,6 +31,7 @@ import { NEUTRAL_ALERT_CLASS } from "@/components/ui/status_alert";
 import { use_should_reduce_motion } from "@/provider";
 import { use_external_link } from "@/contexts/external_link_context";
 import { use_i18n } from "@/lib/i18n/context";
+import { top_below_or_above } from "@/lib/tip_placement";
 
 interface ExternalContentBannerProps {
   blocked_content: ExternalContentReport;
@@ -97,7 +98,6 @@ const get_type_label = (type: BlockedItem["type"], t: TFunc): string => {
 };
 
 const POPOVER_MAX_WIDTH_PX = 400;
-const POPOVER_GAP_PX = 8;
 const POPOVER_EDGE_PADDING_PX = 8;
 
 const truncate_url = (url: string, max_length: number = 60): string => {
@@ -207,7 +207,11 @@ export function ExternalContentBanner({
       const width = popover_ref.current?.offsetWidth ?? POPOVER_MAX_WIDTH_PX;
 
       set_popover_pos({
-        top: rect.bottom + POPOVER_GAP_PX,
+        top: top_below_or_above(
+          rect,
+          popover_ref.current?.offsetHeight ?? 0,
+          window.innerHeight,
+        ),
         left: Math.max(
           POPOVER_EDGE_PADDING_PX,
           Math.min(
@@ -271,7 +275,7 @@ export function ExternalContentBanner({
                     <motion.div
                       ref={popover_ref}
                       animate={{ opacity: 1, y: 0 }}
-                      className="aster_floating fixed z-50"
+                      className="aster_floating fixed z-50 max-h-[calc(100dvh-1rem)] overflow-y-auto"
                       exit={{ opacity: 0, y: -4 }}
                       id={popover_id}
                       initial={reduce_motion ? false : { opacity: 0, y: -4 }}
@@ -297,7 +301,7 @@ export function ExternalContentBanner({
                               key={index}
                               className="flex items-center gap-2 text-xs"
                             >
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded font-medium flex-shrink-0 bg-surf-tertiary text-txt-tertiary text-[10px] uppercase tracking-wide">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded font-medium flex-shrink-0 bg-surf-tertiary text-txt-tertiary text-[11px] uppercase tracking-wide">
                                 {get_type_label(item.type, t)}
                               </span>
                               <span
@@ -353,12 +357,13 @@ export function ExternalContentBanner({
               </button>
             )}
             <button
-              className="p-1 rounded-xl transition-colors text-txt-muted"
+              aria-label={t("common.dismiss")}
+              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary"
               title={t("common.dismiss")}
               type="button"
               onClick={on_dismiss}
             >
-              <XMarkIcon className="w-4 h-4" />
+              <XMarkIcon className="w-5 h-5" />
             </button>
           </div>
         </div>

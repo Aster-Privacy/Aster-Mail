@@ -25,13 +25,13 @@ import { Input } from "@/components/ui/input";
 import { use_i18n } from "@/lib/i18n/context";
 import { normalize_link_url } from "@/utils/link_url";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogFooter,
-  AlertDialogTitle,
-  AlertDialogDescription,
-} from "@/components/ui/alert_dialog";
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { is_composing } from "@/utils/ime";
 import { clip_with_ellipsis } from "@/utils/preview_text";
 
@@ -119,108 +119,84 @@ export function LinkDialog({
   }, [close_with_animation, on_close]);
 
   return (
-    <AlertDialog
-      open={internal_open}
-      onOpenChange={(o) => {
-        if (!o) handle_cancel();
-      }}
-    >
-      <AlertDialogContent
-        className="gap-0 p-0 overflow-hidden max-w-[380px]"
-        on_overlay_click={handle_cancel}
-      >
-        <div className="px-6 pt-6 pb-5">
-          <AlertDialogHeader className="space-y-2">
-            <AlertDialogTitle className="text-[16px] font-semibold">
-              {t("mail.insert_link_title")}
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-[14px] leading-normal">
-              {selected_text
-                ? t("mail.add_link_to_selection", {
-                    text: clip_with_ellipsis(selected_text, 40),
-                  })
-                : t("common.enter_url_display_text")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-
-          <div className="space-y-3 mt-4">
-            <div>
-              <label
-                className="block text-xs font-medium mb-1.5 text-txt-secondary"
-                htmlFor="link-dialog-url"
-              >
-                {t("mail.url_label")}
-              </label>
-              <Input
-                ref={url_input_ref}
-                className="w-full"
-                id="link-dialog-url"
-                placeholder={t("mail.url_placeholder")}
-                status={error ? "error" : "default"}
-                type="url"
-                value={url}
-                onChange={(e) => {
-                  set_url(e.target.value);
-                  set_error("");
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !is_composing(e)) {
-                    e.preventDefault();
-                    handle_submit();
-                  }
-                }}
-              />
-              {error && (
-                <p className="text-xs mt-1 text-red-700 dark:text-red-400">
-                  {error}
-                </p>
-              )}
-            </div>
-
-            {!selected_text && (
-              <div>
-                <label
-                  className="block text-xs font-medium mb-1.5 text-txt-secondary"
-                  htmlFor="link-dialog-text"
-                >
-                  {t("mail.link_text_optional")}
-                </label>
-                <Input
-                  className="w-full"
-                  id="link-dialog-text"
-                  placeholder={t("mail.display_text_placeholder")}
-                  type="text"
-                  value={text}
-                  onChange={(e) => set_text(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !is_composing(e)) {
-                      e.preventDefault();
-                      handle_submit();
-                    }
-                  }}
-                />
-              </div>
-            )}
-          </div>
+    <Modal is_open={internal_open} on_close={handle_cancel} size="sm">
+      <ModalHeader>
+        <ModalTitle>{t("mail.insert_link_title")}</ModalTitle>
+        <ModalDescription className="aster_modal_description">
+          {selected_text
+            ? t("mail.add_link_to_selection", {
+                text: clip_with_ellipsis(selected_text, 40),
+              })
+            : t("common.enter_url_display_text")}
+        </ModalDescription>
+      </ModalHeader>
+      <ModalBody className="space-y-3">
+        <div>
+          <label
+            className="block text-xs font-medium mb-1.5 text-txt-secondary"
+            htmlFor="link-dialog-url"
+          >
+            {t("mail.url_label")}
+          </label>
+          <Input
+            ref={url_input_ref}
+            className="w-full"
+            id="link-dialog-url"
+            placeholder={t("mail.url_placeholder")}
+            status={error ? "error" : "default"}
+            type="url"
+            value={url}
+            onChange={(e) => {
+              set_url(e.target.value);
+              set_error("");
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !is_composing(e)) {
+                e.preventDefault();
+                handle_submit();
+              }
+            }}
+          />
+          {error && (
+            <p className="text-xs mt-1 text-red-700 dark:text-red-400">
+              {error}
+            </p>
+          )}
         </div>
 
-        <AlertDialogFooter className="flex-row gap-3 px-6 pb-6 pt-2 sm:justify-end">
-          <Button
-            className="mt-0 max-sm:flex-1"
-            variant="outline"
-            onClick={handle_cancel}
-          >
-            {t("common.cancel")}
-          </Button>
-          <Button
-            className="max-sm:flex-1"
-            variant="depth"
-            onClick={handle_submit}
-          >
-            {t("mail.insert_link")}
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        {!selected_text && (
+          <div>
+            <label
+              className="block text-xs font-medium mb-1.5 text-txt-secondary"
+              htmlFor="link-dialog-text"
+            >
+              {t("mail.link_text_optional")}
+            </label>
+            <Input
+              className="w-full"
+              id="link-dialog-text"
+              placeholder={t("mail.display_text_placeholder")}
+              type="text"
+              value={text}
+              onChange={(e) => set_text(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !is_composing(e)) {
+                  e.preventDefault();
+                  handle_submit();
+                }
+              }}
+            />
+          </div>
+        )}
+      </ModalBody>
+      <ModalFooter>
+        <Button variant="outline" onClick={handle_cancel}>
+          {t("common.cancel")}
+        </Button>
+        <Button variant="depth" onClick={handle_submit}>
+          {t("mail.insert_link")}
+        </Button>
+      </ModalFooter>
+    </Modal>
   );
 }

@@ -75,9 +75,7 @@ export function get_density_classes(
   density: string,
   compact_mode: boolean,
 ): string {
-  return is_compact_density(density, compact_mode)
-    ? "h-10"
-    : "h-12";
+  return is_compact_density(density, compact_mode) ? "h-10" : "h-12";
 }
 
 export const MAIL_ROW_LAYOUT = {
@@ -150,7 +148,7 @@ export function StarToggleButton({
       onClick={handle_click}
     >
       {email.is_starred ? (
-        <StarIconSolid className="size-[18px] text-amber-400" />
+        <StarIconSolid className="size-[18px] text-amber-600 dark:text-amber-400" />
       ) : (
         <StarIcon className="size-[18px] text-txt-secondary" />
       )}

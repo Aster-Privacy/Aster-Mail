@@ -20,16 +20,12 @@
 //
 import type { TranslationKey } from "@/lib/i18n/types";
 
-import { useRef, useState, type DragEvent } from "react";
-import {
-  CheckCircleIcon,
-  ArrowUpTrayIcon,
-  PhotoIcon,
-} from "@heroicons/react/24/solid";
-import { Button } from "@aster/ui";
+import { useRef, type DragEvent } from "react";
+import { PhotoIcon } from "@heroicons/react/24/solid";
 
+import { FilePickList } from "@/components/ui/file_pick_list";
 import { use_i18n } from "@/lib/i18n/context";
-import { ButtonSpinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/spinner";
 import { BIMI_MAX_UPLOAD_BYTES } from "@/services/api/bimi";
 
 export type BimiFileResult =
@@ -66,43 +62,12 @@ export function BimiLogoPicker({
 }: BimiLogoPickerProps) {
   const { t } = use_i18n();
   const input_ref = useRef<HTMLInputElement>(null);
-  const [dragging, set_dragging] = useState(false);
 
   const handle_drop = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    set_dragging(false);
-    if (uploading) return;
-
     const file = event.dataTransfer.files?.[0];
 
     if (file) on_file(file);
   };
-
-  const drag_handlers = {
-    onDragLeave: () => set_dragging(false),
-    onDragOver: (event: DragEvent<HTMLDivElement>) => {
-      event.preventDefault();
-      if (!uploading) set_dragging(true);
-    },
-    onDrop: handle_drop,
-  };
-
-  const choose_button = (label: string) => (
-    <Button
-      className="disabled:opacity-50"
-      disabled={uploading}
-      size="md"
-      variant="outline"
-      onClick={() => input_ref.current?.click()}
-    >
-      {uploading ? (
-        <ButtonSpinner />
-      ) : (
-        <ArrowUpTrayIcon className="w-3.5 h-3.5" />
-      )}
-      {uploading ? t("settings.bimi_uploading") : label}
-    </Button>
-  );
 
   const file_input = (
     <input
@@ -120,48 +85,37 @@ export function BimiLogoPicker({
     />
   );
 
-  if (preview_png) {
-    return (
-      <div
-        className={`flex items-center gap-3 rounded-lg border px-3 py-3 transition-colors ${
-          dragging ? "border-brand" : "border-edge-secondary"
-        }`}
-        {...drag_handlers}
-      >
-        <img
-          alt={t("settings.bimi_preview_alt")}
-          className="h-11 w-11 flex-shrink-0 rounded-full border border-edge-secondary object-cover"
-          draggable={false}
-          src={`data:image/png;base64,${preview_png}`}
-        />
-        <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          <CheckCircleIcon
-            aria-hidden="true"
-            className="w-4 h-4 flex-shrink-0 text-green-500"
-          />
-          <p className="text-sm text-txt-primary">
-            {t("settings.bimi_logo_ready")}
-          </p>
-        </div>
-        {choose_button(t("settings.bimi_replace_logo"))}
-        {file_input}
-      </div>
-    );
-  }
-
   return (
-    <div
-      className={`flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-4 py-8 text-center transition-colors ${
-        dragging ? "border-brand" : "border-edge-secondary"
-      }`}
-      {...drag_handlers}
-    >
-      <PhotoIcon aria-hidden="true" className="w-8 h-8 text-txt-muted" />
-      <p className="text-sm text-txt-secondary">
-        {t("settings.bimi_drop_here")}
-      </p>
-      {choose_button(t("settings.bimi_choose_file"))}
+    <>
+      <FilePickList
+        disabled={uploading}
+        rows={[
+          {
+            id: "logo",
+            label: uploading
+              ? t("settings.bimi_uploading")
+              : preview_png
+                ? t("settings.bimi_logo_ready")
+                : t("settings.bimi_choose_file"),
+            description: preview_png ? t("settings.bimi_replace_logo") : "SVG",
+            icon: uploading ? (
+              <Spinner size="sm" />
+            ) : preview_png ? (
+              <img
+                alt={t("settings.bimi_preview_alt")}
+                className="h-8 w-8 rounded-full object-cover"
+                draggable={false}
+                src={`data:image/png;base64,${preview_png}`}
+              />
+            ) : (
+              <PhotoIcon aria-hidden="true" className="h-5 w-5" />
+            ),
+            on_press: () => input_ref.current?.click(),
+          },
+        ]}
+        on_drop={handle_drop}
+      />
       {file_input}
-    </div>
+    </>
   );
 }

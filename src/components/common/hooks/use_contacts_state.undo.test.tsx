@@ -286,6 +286,79 @@ describe("use_contacts_state handle_undo_contact_change", () => {
   });
 });
 
+describe("use_contacts_state handle_compose_to_selected", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sessionStorage.clear();
+  });
+
+  async function compose_to(count: number) {
+    const contacts = Array.from({ length: count }, (_, index) => ({
+      ...make_contact(),
+      id: `contact-${index}`,
+      emails: [`person${index}@astermail.org`],
+    }));
+
+    list_contacts.mockResolvedValue({
+      data: {
+        items: contacts.map(({ id }) => ({ id })),
+        has_more: false,
+        next_cursor: null,
+      },
+    });
+    decrypt_contacts.mockResolvedValue(contacts);
+
+    const hook = render_contacts_hook();
+
+    await flush();
+    act(() =>
+      hook.result.current.handle_toggle_select_all(contacts.map((c) => c.id)),
+    );
+    act(() => hook.result.current.handle_compose_to_selected());
+
+    return hook;
+  }
+
+  it("says that only the first 10 addresses were added", async () => {
+    const { result, unmount } = await compose_to(12);
+
+    expect(result.current.compose_recipients.split(", ")).toHaveLength(10);
+    expect(result.current.is_compose_open).toBe(true);
+    expect(show_toast).toHaveBeenCalledTimes(1);
+    expect(show_toast).toHaveBeenCalledWith(
+      "common.mass_email_limited",
+      "info",
+    );
+
+    unmount();
+  });
+
+  it("selects and clears only the contacts it is given", async () => {
+    const { result, unmount } = await compose_to(4);
+    const all_ids = ["contact-0", "contact-1", "contact-2", "contact-3"];
+
+    act(() => result.current.handle_toggle_select_all(all_ids));
+    expect(result.current.selected_ids.size).toBe(0);
+
+    act(() => result.current.handle_toggle_select_all(["contact-3"]));
+    expect([...result.current.selected_ids]).toEqual(["contact-3"]);
+
+    act(() => result.current.handle_toggle_select_all(["contact-3"]));
+    expect(result.current.selected_ids.size).toBe(0);
+
+    unmount();
+  });
+
+  it("stays quiet when every address fits", async () => {
+    const { result, unmount } = await compose_to(10);
+
+    expect(result.current.compose_recipients.split(", ")).toHaveLength(10);
+    expect(show_toast).not.toHaveBeenCalled();
+
+    unmount();
+  });
+});
+
 describe("use_contacts_state fetch_contacts", () => {
   it("refreshes the open contact and closes it once it is in trash", async () => {
     const contact = make_contact();

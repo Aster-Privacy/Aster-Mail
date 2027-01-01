@@ -75,7 +75,7 @@ export function SettingsSaveIndicator() {
   if (save_status !== "error") return null;
 
   return (
-    <span className="inline-flex items-center gap-1.5 text-[12px]">
+    <span className="inline-flex items-center gap-1.5 text-[12px]" role="alert">
       <ExclamationTriangleIcon
         className="w-3.5 h-3.5 flex-shrink-0"
         style={{ color: "var(--color-error, #ef4444)" }}

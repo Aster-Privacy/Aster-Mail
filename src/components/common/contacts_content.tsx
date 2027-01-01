@@ -22,7 +22,7 @@ import type { DecryptedContact } from "@/types/contacts";
 
 import type { CSSProperties } from "react";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ContactForm } from "@/components/contacts";
 import { ContactImportModal } from "@/components/contacts/contact_import_modal";
@@ -36,19 +36,14 @@ import { prewarm_search_index } from "@/hooks/use_search";
 import { use_page_search } from "@/hooks/use_page_search";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
+import { contact_display_name } from "@/utils/contact_identity";
 
-interface ContactsContentProps {
-  on_mobile_menu_toggle: () => void;
-}
-
-export function ContactsContent({
-  on_mobile_menu_toggle,
-}: ContactsContentProps) {
+export function ContactsContent() {
   const state = use_contacts_state();
   const { user } = use_auth();
   const { preferences } = use_preferences();
   const page_search = use_page_search();
-  const { set_search_query } = state;
+  const { set_search_query, has_unsaved_edits_ref } = state;
 
   useEffect(() => {
     set_search_query(page_search);
@@ -56,7 +51,18 @@ export function ContactsContent({
 
   const [pending_contact, set_pending_contact] =
     useState<DecryptedContact | null>(null);
+  const [is_new_pending, set_is_new_pending] = useState(false);
+  const [pending_forever_delete, set_pending_forever_delete] =
+    useState<DecryptedContact | null>(null);
+  const [is_empty_trash_open, set_is_empty_trash_open] = useState(false);
   const [compose_attachments, set_compose_attachments] = useState<File[]>([]);
+
+  const handle_dirty_change = useCallback(
+    (is_dirty: boolean) => {
+      has_unsaved_edits_ref.current = is_dirty;
+    },
+    [has_unsaved_edits_ref],
+  );
 
   const handle_select_contact = (contact: DecryptedContact | null) => {
     if (contact && state.is_creating_new) {
@@ -64,7 +70,24 @@ export function ContactsContent({
 
       return;
     }
+    if (
+      has_unsaved_edits_ref.current &&
+      contact?.id !== state.selected_contact?.id
+    ) {
+      if (contact) set_pending_contact(contact);
+
+      return;
+    }
     state.set_selected_contact(contact);
+  };
+
+  const handle_add_click = () => {
+    if (has_unsaved_edits_ref.current) {
+      set_is_new_pending(true);
+
+      return;
+    }
+    state.handle_add_click();
   };
 
   const handle_compose_to_recipients = (recipients: string) => {
@@ -115,7 +138,7 @@ export function ContactsContent({
           is_full={!state.selected_contact && !state.is_creating_new}
           is_loading={state.is_loading}
           list_container_ref={state.list_container_ref}
-          on_add_click={state.handle_add_click}
+          on_add_click={handle_add_click}
           on_clear_selection={state.handle_clear_selection}
           on_add_selected_to_group={state.handle_add_selected_to_group}
           on_bulk_create={state.handle_bulk_create}
@@ -125,12 +148,11 @@ export function ContactsContent({
           on_contacts_refresh={state.fetch_contacts}
           on_copy={state.handle_copy}
           on_copy_emails={state.handle_copy_emails}
-          on_delete_forever={state.handle_delete_forever}
+          on_delete_forever={set_pending_forever_delete}
           on_delete_selected={state.handle_delete_selected}
-          on_empty_trash={state.handle_empty_trash}
+          on_empty_trash={() => set_is_empty_trash_open(true)}
           on_export_contacts={state.handle_export_contacts}
           on_import_modal_open={() => state.set_is_import_modal_open(true)}
-          on_mobile_menu_toggle={on_mobile_menu_toggle}
           on_print_contacts={state.handle_print_contacts}
           on_restore_contact={state.handle_restore_contact}
           on_scroll_to_letter={state.scroll_to_letter}
@@ -182,6 +204,7 @@ export function ContactsContent({
             on_compose_email={state.handle_compose_email}
             on_copy={state.handle_copy}
             on_delete_request={state.handle_delete_request}
+            on_dirty_change={handle_dirty_change}
             on_dismiss={() => {
               state.set_selected_contact(null);
               state.handle_cancel_create();
@@ -213,37 +236,88 @@ export function ContactsContent({
         cancel_text={state.t("common.cancel")}
         confirm_text={state.t("common.delete")}
         is_open={!!state.contact_to_delete}
-        message={state.t("common.delete_contact_confirmation", {
-          name: state.contact_to_delete
-            ? `${state.contact_to_delete.first_name} ${state.contact_to_delete.last_name}`.trim()
-            : "this contact",
-        })}
+        message={state.t("common.contacts_in_trash_notice")}
         on_cancel={() => state.set_contact_to_delete(null)}
         on_confirm={state.handle_confirm_delete}
-        title={state.t("common.delete_contact")}
+        title={state.t("settings.delete_domain_title", {
+          domain:
+            (state.contact_to_delete &&
+              contact_display_name(state.contact_to_delete)) ||
+            state.t("common.unnamed"),
+        })}
         variant="danger"
       />
 
       <ConfirmationModal
         cancel_text={state.t("common.cancel")}
-        confirm_text={state.t("common.delete_selected_contacts")}
+        confirm_text={state.t("common.delete")}
         is_open={state.is_bulk_deleting}
-        message={state.t("common.delete_contacts_confirmation", {
-          count: state.selected_ids.size,
-        })}
+        message={state.t("common.contacts_in_trash_notice")}
         on_cancel={() => state.set_is_bulk_deleting(false)}
         on_confirm={state.handle_confirm_bulk_delete}
-        title={state.t("common.delete_selected_contacts")}
+        title={state.t("settings.delete_domain_title", {
+          domain: state.t("common.contact_count", {
+            count: state.selected_ids.size,
+          }),
+        })}
+        variant="danger"
+      />
+
+      <ConfirmationModal
+        cancel_text={state.t("common.cancel")}
+        confirm_text={state.t("mail.delete_permanently")}
+        is_open={!!pending_forever_delete}
+        message={state.t("common.delete_contact_confirm")}
+        on_cancel={() => set_pending_forever_delete(null)}
+        on_confirm={() => {
+          if (pending_forever_delete) {
+            void state.handle_delete_forever(pending_forever_delete);
+          }
+          set_pending_forever_delete(null);
+        }}
+        title={state.t("settings.delete_domain_title", {
+          domain:
+            (pending_forever_delete &&
+              contact_display_name(pending_forever_delete)) ||
+            state.t("common.unnamed"),
+        })}
+        variant="danger"
+      />
+
+      <ConfirmationModal
+        cancel_text={state.t("common.cancel")}
+        confirm_text={state.t("mail.empty_trash")}
+        is_open={is_empty_trash_open}
+        message={state.t("mail.empty_trash_confirmation")}
+        on_cancel={() => set_is_empty_trash_open(false)}
+        on_confirm={() => {
+          set_is_empty_trash_open(false);
+          void state.handle_empty_trash();
+        }}
+        title={state.t("mail.empty_trash_question")}
         variant="danger"
       />
 
       <ConfirmationModal
         cancel_text={state.t("common.cancel")}
         confirm_text={state.t("common.discard")}
-        is_open={!!pending_contact}
-        message={state.t("common.discard_new_contact_message")}
-        on_cancel={() => set_pending_contact(null)}
+        is_open={!!pending_contact || is_new_pending}
+        message={state.t(
+          state.is_creating_new
+            ? "common.discard_new_contact_message"
+            : "common.unsaved_changes_body",
+        )}
+        on_cancel={() => {
+          set_pending_contact(null);
+          set_is_new_pending(false);
+        }}
         on_confirm={() => {
+          if (is_new_pending) {
+            set_is_new_pending(false);
+            state.handle_add_click();
+
+            return;
+          }
           state.handle_cancel_create();
           state.set_selected_contact(pending_contact);
           set_pending_contact(null);

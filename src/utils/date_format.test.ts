@@ -26,6 +26,8 @@ import {
   format_email_list_timestamp,
   format_full_date,
   format_full_datetime,
+  format_hour_choice,
+  format_time,
   format_print_timestamp,
   format_timestamp_smart,
   locale_date_format,
@@ -348,6 +350,37 @@ describe("locale_time_format", () => {
   it("uses a 24 hour clock for French", () => {
     set_display_locale("fr-FR");
     expect(locale_time_format()).toBe("24h");
+  });
+});
+
+describe("12 hour clock order", () => {
+  beforeEach(() => set_display_time_zone("UTC"));
+
+  afterEach(() => {
+    set_display_time_zone(undefined);
+    set_display_locale(undefined);
+  });
+
+  it.each([
+    ["ko", "오후 3:05"],
+    ["zh-TW", "下午3:05"],
+    ["ja", "午後3:05"],
+    ["tr", "ÖS 3:05"],
+    ["en-US", "3:05 PM"],
+  ])("writes the time the way %s does", (locale, expected) => {
+    set_display_locale(locale);
+
+    const written = format_time(new Date("2026-08-03T15:05:00Z"), US);
+
+    expect(written.replace(/\s/g, " ")).toBe(expected);
+  });
+
+  it("writes hour choices in the same order", () => {
+    set_display_locale("ko");
+    expect(format_hour_choice(15, "오전", "오후")).toBe("오후 3");
+
+    set_display_locale("en-US");
+    expect(format_hour_choice(15, "AM", "PM")).toBe("3 PM");
   });
 });
 

@@ -49,11 +49,11 @@ export function ReplyFromMismatchBanner({
       actions={
         <button
           aria-label={t("common.dismiss")}
-          className="flex-shrink-0 rounded p-0.5 text-white transition-colors hover:bg-black/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="flex-shrink-0 rounded-full p-1.5 text-white transition-colors hover:bg-black/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           type="button"
           onClick={on_dismiss}
         >
-          <XMarkIcon className="h-4 w-4" />
+          <XMarkIcon className="h-5 w-5" />
         </button>
       }
       className="mx-4 mt-2"

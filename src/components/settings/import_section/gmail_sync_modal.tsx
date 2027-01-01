@@ -27,7 +27,14 @@ import {
 } from "@heroicons/react/24/solid";
 import { Button, Island } from "@aster/ui";
 
-import { Modal, ModalBody } from "@/components/ui/modal";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { use_i18n } from "@/lib/i18n/context";
 import { GmailWizardHost } from "@/components/settings/external_accounts/gmail_wizard_host";
 
@@ -66,73 +73,60 @@ export function GmailSyncModal({ is_open, on_close }: GmailSyncModalProps) {
 
   return (
     <Modal is_open={true} on_close={on_close} size="md">
-      <ModalBody className="p-0">
-        <div className="flex flex-col px-8 pt-10 pb-8">
-          <div className="flex items-center justify-center gap-5 mb-8">
-            <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-surf-secondary">
-              <img
-                alt=""
-                aria-hidden="true"
-                className="w-9 h-9 object-contain"
-                src="/providers/gmail_logo.svg"
-              />
-            </div>
-            <ArrowRightIcon className="w-5 h-5 text-txt-muted rtl:-scale-x-100" />
-            <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-surf-secondary overflow-hidden">
-              <img
-                alt="Aster"
-                className="w-10 h-10 object-contain"
-                src="/mail_logo.png"
-              />
-            </div>
-          </div>
-
-          <h2 className="text-xl font-semibold text-txt-primary text-center">
-            {t("settings.gmail_sync_title")}
-          </h2>
-          <p className="mt-2 text-sm text-txt-muted text-center leading-relaxed">
-            {t("settings.gmail_sync_intro")}
-          </p>
-
-          <Island className="mt-7" padding="md">
-            <ol className="space-y-4">
-              {STEP_KEYS.map((step_key, index) => (
-                <li key={step_key} className="flex gap-3">
-                  <span className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-xs font-semibold text-txt-secondary tabular-nums">
-                    {index + 1}
-                  </span>
-                  <p className="flex-1 text-sm text-txt-secondary leading-relaxed">
-                    {t(step_key)}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </Island>
-
-          <a
-            className="mt-6 inline-flex items-center justify-center gap-1.5 text-sm text-txt-secondary underline hover:text-txt-primary"
-            href={APP_PASSWORD_URL}
-            rel="noreferrer noopener"
-            target="_blank"
-          >
-            {t("settings.gmail_sync_open_google")}
-            <ArrowTopRightOnSquareIcon className="w-4 h-4" />
-          </a>
-
-          <p className="mt-4 text-xs text-txt-muted leading-relaxed">
-            {t("settings.gmail_sync_note_unavailable")}
-          </p>
-
-          <div className="mt-8 flex flex-col gap-2">
-            <Button size="md" variant="depth" onClick={handle_continue}>
-              {t("settings.gmail_sync_continue")}
-            </Button>
-            <Button size="md" variant="ghost" onClick={on_close}>
-              {t("common.cancel")}
-            </Button>
-          </div>
+      <ModalHeader>
+        <ModalTitle>{t("settings.gmail_sync_title")}</ModalTitle>
+        <ModalDescription>{t("settings.gmail_sync_intro")}</ModalDescription>
+      </ModalHeader>
+      <ModalBody>
+        <div className="flex items-center justify-center gap-5 pb-5 pt-3">
+          <img
+            alt=""
+            aria-hidden="true"
+            className="h-16 w-16 object-contain"
+            src="/providers/gmail_logo.svg"
+          />
+          <ArrowRightIcon className="w-5 h-5 text-txt-muted rtl:-scale-x-100" />
+          <img
+            alt="Aster"
+            className="h-16 w-16 object-contain"
+            src="/mail_logo.png"
+          />
         </div>
+        <Island padding="md">
+          <ol className="space-y-4">
+            {STEP_KEYS.map((step_key, index) => (
+              <li key={step_key} className="flex gap-3">
+                <span className="w-4 flex-shrink-0 text-sm font-semibold leading-relaxed text-txt-secondary tabular-nums">
+                  {index + 1}
+                </span>
+                <p className="flex-1 text-sm text-txt-secondary leading-relaxed">
+                  {t(step_key)}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </Island>
+        <a
+          className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
+          href={APP_PASSWORD_URL}
+          rel="noreferrer noopener"
+          target="_blank"
+        >
+          {t("settings.gmail_sync_open_google")}
+          <ArrowTopRightOnSquareIcon className="w-4 h-4" />
+        </a>
+        <p className="mt-3 text-xs text-txt-muted leading-relaxed">
+          {t("settings.gmail_sync_note_unavailable")}
+        </p>
       </ModalBody>
+      <ModalFooter>
+        <Button variant="outline" onClick={on_close}>
+          {t("common.cancel")}
+        </Button>
+        <Button variant="depth" onClick={handle_continue}>
+          {t("settings.gmail_sync_continue")}
+        </Button>
+      </ModalFooter>
     </Modal>
   );
 }

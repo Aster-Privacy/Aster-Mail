@@ -65,6 +65,10 @@ import {
   plan_allows_premium_alias_domains,
 } from "@/components/settings/billing/billing_constants";
 import { LockedFeature } from "@/components/settings/aliases/feature_lock";
+import {
+  AddressStatusLine,
+  type AddressLineTone,
+} from "@/components/settings/aliases/address_status_line";
 import { InfoHint } from "@/components/settings/aliases/info_hint";
 import {
   TurnstileWidget,
@@ -320,6 +324,23 @@ export function AliasDirectoriesSection() {
     }
   };
 
+  const has_key = !!directory_key.trim();
+  const key_status: { tone: AddressLineTone; text?: string } = !has_key
+    ? { tone: "muted" }
+    : checking_availability
+      ? { tone: "checking", text: t("settings.address_change_checking") }
+      : is_available === null
+        ? { tone: "muted" }
+        : is_available
+          ? {
+              tone: "available",
+              text: t("settings.alias_directory_available"),
+            }
+          : {
+              tone: "refused",
+              text: t("settings.alias_directory_not_available"),
+            };
+
   if (limits_loading || loading) {
     return <SettingsSkeleton variant="list" />;
   }
@@ -348,12 +369,25 @@ export function AliasDirectoriesSection() {
           message={t("settings.alias_feature_locked_directories")}
         >
           <div className="space-y-2">
-            <Island className="space-y-2" padding="md">
+            <Island padding="md">
+              <label
+                className="mb-2 block text-sm font-medium text-txt-primary"
+                htmlFor="alias-directory-name"
+              >
+                {t("settings.alias_directory_name_label")}
+              </label>
               <div className="flex flex-wrap items-center gap-2">
                 <Input
+                  aria-describedby="alias-directory-status"
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  autoCorrect="off"
                   className={INPUT_CLASS}
+                  id="alias-directory-name"
                   placeholder={t("settings.alias_directory_key_placeholder")}
                   size="md"
+                  spellCheck={false}
+                  status={key_status.tone === "refused" ? "error" : "default"}
                   value={directory_key}
                   onChange={(e) =>
                     set_directory_key(
@@ -367,7 +401,10 @@ export function AliasDirectoriesSection() {
                   }
                 />
                 <Select value={domain} onValueChange={set_domain}>
-                  <SelectTrigger className="h-9 w-44 shrink-0">
+                  <SelectTrigger
+                    aria-label={t("settings.address_change_domain_label")}
+                    className="h-9 w-44 shrink-0"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -404,41 +441,28 @@ export function AliasDirectoriesSection() {
                   {t("settings.alias_directory_create")}
                 </Button>
               </div>
-              {directory_key.trim() && (
-                <>
-                  <p className="text-xs text-txt-muted ps-1">
+              <AddressStatusLine
+                id="alias-directory-status"
+                tone={key_status.tone}
+              >
+                {key_status.text}
+              </AddressStatusLine>
+              {has_key && (
+                <p className="mt-1 px-1 text-[13px] leading-5 text-txt-muted [overflow-wrap:anywhere]">
+                  <span className="font-medium text-txt-secondary">
                     anything.{directory_key}@{domain}
-                  </p>
-                  <p className="text-xs text-txt-muted ps-1">
-                    {t("settings.alias_directory_separator_hint")}
-                  </p>
-                </>
-              )}
-              {directory_key.trim() && checking_availability && (
-                <p className="text-xs text-txt-muted ps-1">
-                  {t("settings.checking_availability")}
+                  </span>{" "}
+                  {t("settings.alias_directory_separator_hint")}
                 </p>
               )}
-              {directory_key.trim() &&
-                !checking_availability &&
-                is_available === true && (
-                  <p className="text-xs text-green-500 ps-1">
-                    {t("settings.alias_directory_available")}
-                  </p>
-                )}
-              {directory_key.trim() &&
-                !checking_availability &&
-                is_available === false && (
-                  <p className="text-xs text-red-500 ps-1">
-                    {t("settings.alias_directory_not_available")}
-                  </p>
-                )}
               {turnstile_required && directory_key.trim() && (
-                <TurnstileWidget
-                  ref={turnstile_ref}
-                  on_expire={() => set_captcha_token(null)}
-                  on_verify={set_captcha_token}
-                />
+                <div className="mt-3">
+                  <TurnstileWidget
+                    ref={turnstile_ref}
+                    on_expire={() => set_captcha_token(null)}
+                    on_verify={set_captcha_token}
+                  />
+                </div>
               )}
             </Island>
 
@@ -480,7 +504,7 @@ export function AliasDirectoriesSection() {
                         </span>
                         <Button
                           aria-label={t("common.delete")}
-                          className="trash_btn h-8 w-8 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
+                          className="trash_btn text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
                           size="icon"
                           variant="ghost"
                           onClick={() => set_confirm_delete_id(directory.id)}

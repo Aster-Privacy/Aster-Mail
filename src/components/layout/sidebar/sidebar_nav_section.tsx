@@ -44,7 +44,11 @@ import { SidebarRowTrailing } from "@/components/common/sidebar_row_trailing";
 import { RailUnreadDot } from "@/components/common/rail_unread_dot";
 import { NewTabTarget } from "@/components/layout/sidebar/new_tab_target";
 import { use_i18n } from "@/lib/i18n/context";
-import { is_sidebar_item_hidden } from "@/lib/sidebar_layout";
+import {
+  resolve_sidebar_order,
+  sidebar_segments,
+  type SidebarMailItemId,
+} from "@/lib/sidebar_order";
 import { EmptyFolderContextMenu } from "@/components/layout/sidebar/empty_folder_context_menu";
 import {
   request_empty_folder,
@@ -102,6 +106,8 @@ interface SidebarNavSectionProps {
   subscriptions_ref: RefObject<HTMLButtonElement>;
   inbox_children_slot?: ReactNode;
   hidden_items?: string[];
+  item_ids?: SidebarMailItemId[];
+  more_ids?: SidebarMailItemId[];
   is_first?: boolean;
   spam_unread?: number | null;
 }
@@ -145,6 +151,8 @@ export const SidebarNavSection = memo(function SidebarNavSection({
   subscriptions_ref,
   inbox_children_slot,
   hidden_items,
+  item_ids,
+  more_ids,
   is_first = true,
 }: SidebarNavSectionProps) {
   const { t } = use_i18n();
@@ -218,7 +226,7 @@ export const SidebarNavSection = memo(function SidebarNavSection({
     onDrop: clear_expand_timer,
   };
 
-  const primary_items: NavItem[] = [
+  const nav_items: NavItem[] = [
     {
       id: "inbox",
       label: t("mail.inbox"),
@@ -269,9 +277,6 @@ export const SidebarNavSection = memo(function SidebarNavSection({
       path: "/contacts",
       button_ref: contacts_ref,
     },
-  ];
-
-  const more_items: NavItem[] = [
     {
       id: "starred",
       label: t("mail.starred"),
@@ -322,10 +327,16 @@ export const SidebarNavSection = memo(function SidebarNavSection({
     },
   ];
 
-  const is_visible = (item: NavItem) =>
-    !is_sidebar_item_hidden(hidden_items, item.id);
-  const visible_primary_items = primary_items.filter(is_visible);
-  const visible_more_items = more_items.filter(is_visible);
+  const default_segment = sidebar_segments(
+    resolve_sidebar_order(undefined, undefined),
+    hidden_items,
+  ).find((segment) => segment.kind === "items");
+  const items_for = (ids: readonly SidebarMailItemId[]) =>
+    ids.flatMap((id) => nav_items.filter((item) => item.id === id));
+  const visible_primary_items = items_for(
+    item_ids ?? default_segment?.items ?? [],
+  );
+  const visible_more_items = items_for(more_ids ?? default_segment?.more ?? []);
 
   const render_item = (item: NavItem) => {
     const selected = effective_selected === item.id;
@@ -398,9 +409,7 @@ export const SidebarNavSection = memo(function SidebarNavSection({
 
   return (
     <>
-      {!is_first && (
-        <div aria-hidden="true" className="mt-5" />
-      )}
+      {!is_first && <div aria-hidden="true" className="mt-5" />}
       {visible_primary_items.map(render_item)}
 
       {visible_more_items.length > 0 && (
@@ -415,9 +424,7 @@ export const SidebarNavSection = memo(function SidebarNavSection({
             />
           </div>
 
-          {!section_collapsed && (
-            <>{visible_more_items.map(render_item)}</>
-          )}
+          {!section_collapsed && <>{visible_more_items.map(render_item)}</>}
         </>
       )}
     </>

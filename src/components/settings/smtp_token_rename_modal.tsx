@@ -168,7 +168,7 @@ export function SmtpTokenRenameModal({
         />
         {error && (
           <p
-            className="text-sm text-red-500"
+            className="text-sm text-red-600 dark:text-red-400"
             id="smtp-token-rename-error"
             role="alert"
           >

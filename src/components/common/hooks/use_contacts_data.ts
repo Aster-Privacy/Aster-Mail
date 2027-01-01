@@ -35,6 +35,7 @@ import {
 } from "react";
 import { useSearchParams } from "react-router-dom";
 
+import { readable_error } from "@/lib/readable_error";
 import {
   list_contacts,
   decrypt_contacts,
@@ -108,6 +109,7 @@ export function use_contacts_data() {
   const search_input_ref = useRef<HTMLInputElement>(null);
   const list_container_ref = useRef<HTMLDivElement>(null);
   const contact_refs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const has_unsaved_edits_ref = useRef(false);
 
   const view_snapshot = useMemo(
     () => ({
@@ -393,11 +395,7 @@ export function use_contacts_data() {
       );
     } catch (err) {
       if (!is_current()) return;
-      set_error(
-        err instanceof Error
-          ? err.message
-          : t("common.failed_to_fetch_contacts"),
-      );
+      set_error(readable_error(err, t("common.failed_to_fetch_contacts")));
     } finally {
       if (is_current()) set_is_loading(false);
     }
@@ -525,10 +523,12 @@ export function use_contacts_data() {
       }
 
       if (e["key"] === "Escape") {
+        if (e.defaultPrevented) return;
         if (search_query) {
           set_search_query("");
           search_input_ref.current?.blur();
         } else if (selected_contact) {
+          if (has_unsaved_edits_ref.current) return;
           set_selected_contact(null);
         } else if (selected_ids.size > 0) {
           set_selected_ids(new Set());
@@ -577,6 +577,7 @@ export function use_contacts_data() {
       }
 
       if (e["key"] === "Enter" && focused_index >= 0) {
+        if (has_unsaved_edits_ref.current) return;
         e.preventDefault();
         const contact = filtered_contacts[focused_index];
 
@@ -700,6 +701,7 @@ export function use_contacts_data() {
     search_input_ref,
     list_container_ref,
     contact_refs,
+    has_unsaved_edits_ref,
     filtered_contacts,
     selection_state,
     has_selection,

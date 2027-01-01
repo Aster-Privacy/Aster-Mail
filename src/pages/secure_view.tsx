@@ -306,7 +306,7 @@ export default function SecureViewPage() {
           } catch {
             if (cancelled) return;
 
-            set_error(sv("secure_view.decrypt_failed"));
+            set_error(sv("common.something_went_wrong_try_again"));
           }
         }
 
@@ -329,7 +329,13 @@ export default function SecureViewPage() {
   const sender_label = useMemo(() => {
     if (!metadata) return "";
 
-    return metadata.sender_display_name || metadata.sender_email;
+    const { sender_display_name, sender_email } = metadata;
+
+    if (!sender_display_name || sender_display_name === sender_email) {
+      return sender_email;
+    }
+
+    return `${sender_display_name} (${sender_email})`;
   }, [metadata]);
 
   const expires_label = useMemo(() => {
@@ -406,7 +412,7 @@ export default function SecureViewPage() {
 
       set_error(sv("secure_view.decrypt_failed"));
     } catch {
-      set_error(sv("secure_view.decrypt_failed"));
+      set_error(t("common.something_went_wrong_try_again"));
     } finally {
       set_is_unlocking(false);
     }
@@ -543,7 +549,7 @@ export default function SecureViewPage() {
         set_error(sv("secure_view.decrypt_failed"));
       }
     } catch {
-      set_error(sv("secure_view.decrypt_failed"));
+      set_error(t("common.something_went_wrong_try_again"));
     } finally {
       set_is_unlocking(false);
     }
@@ -636,7 +642,7 @@ export default function SecureViewPage() {
     return (
       <div className="w-full space-y-1 text-sm text-txt-tertiary">
         {sender_label ? (
-          <p>
+          <p className="break-words">
             {sv("secure_view.from")} {sender_label}
           </p>
         ) : null}
@@ -922,7 +928,7 @@ export default function SecureViewPage() {
           <p className="text-xs text-txt-muted">
             {sv("secure_view.powered_by_prefix")}{" "}
             <a
-              className="text-blue-400 hover:text-blue-300 underline"
+              className="text-blue-700 underline hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
               href={marketing_url("")}
               rel="noopener noreferrer"
               target="_blank"

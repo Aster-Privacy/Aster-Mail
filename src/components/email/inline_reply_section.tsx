@@ -24,7 +24,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useCallback, useEffect, useRef, forwardRef } from "react";
 import { flushSync } from "react-dom";
 import { XMarkIcon } from "@heroicons/react/20/solid";
-import { Button } from "@aster/ui";
+import { Button, Tooltip } from "@aster/ui";
 
 import { StatusAlert } from "@/components/ui/status_alert";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
@@ -1034,13 +1034,16 @@ export const InlineReplySection = forwardRef<
                   <p className="text-xs text-txt-tertiary">{sender_email}</p>
                 </div>
               </div>
-              <button
-                aria-label={t("common.close")}
-                className="p-1.5 rounded-xl transition-colors hover:bg-surf-hover text-txt-muted"
-                onClick={handle_cancel}
-              >
-                <XMarkIcon className="w-5 h-5" />
-              </button>
+              <Tooltip tip={t("common.close")}>
+                <button
+                  aria-label={t("common.close")}
+                  className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] hover:text-txt-primary"
+                  type="button"
+                  onClick={handle_cancel}
+                >
+                  <XMarkIcon className="w-5 h-5" />
+                </button>
+              </Tooltip>
             </div>
 
             <div className="p-4 space-y-3">

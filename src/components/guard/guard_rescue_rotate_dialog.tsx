@@ -48,6 +48,7 @@ import {
   type GuardErrorSource,
 } from "@/components/guard/guard_error_text";
 import { sign_guard_action } from "@/services/guard/sign_action";
+import { StatusAlert } from "@/components/ui/status_alert";
 
 type RotateResult =
   | { kind: "applied" }
@@ -177,16 +178,13 @@ export function GuardRescueRotateDialog({
                   on_typed_group_change={set_typed_group}
                 />
                 {result?.kind === "error" && (
-                  <p
-                    className="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-400"
-                    role="alert"
-                  >
+                  <StatusAlert tone="error">
                     {guard_error_text(
                       t,
                       result.source,
                       "guard.rescue_rotate_error",
                     )}
-                  </p>
+                  </StatusAlert>
                 )}
               </div>
             )}

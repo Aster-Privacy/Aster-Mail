@@ -70,7 +70,7 @@ export interface GuardHeldOff {
 }
 
 export function held_switch_off(status: GuardStatus): GuardHeldOff | null {
-  const change = status.pending_changes.find(
+  const change = status.pending_changes?.find(
     (item) => item.kind === "guard_switches_off",
   );
 

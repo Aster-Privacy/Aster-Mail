@@ -471,7 +471,7 @@ export function ContactPickModal({
       <ModalBody>{render_body()}</ModalBody>
 
       <ModalFooter>
-        <Button disabled={saving} variant="ghost" onClick={on_close}>
+        <Button disabled={saving} variant="outline" onClick={on_close}>
           {t("common.cancel")}
         </Button>
         <Button

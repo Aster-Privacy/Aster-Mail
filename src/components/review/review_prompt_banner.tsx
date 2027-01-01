@@ -32,7 +32,11 @@ import {
 } from "@/lib/review_prompt";
 import { open_external } from "@/utils/open_link";
 
-export function ReviewPromptBanner() {
+export function ReviewPromptBanner({
+  on_visibility_change,
+}: {
+  on_visibility_change?: (is_visible: boolean) => void;
+} = {}) {
   const reduce_motion = use_should_reduce_motion();
   const { t } = use_i18n();
   const { preferences, update_preference, has_loaded_from_server } =
@@ -57,6 +61,10 @@ export function ReviewPromptBanner() {
       cancelled = true;
     };
   }, [has_loaded_from_server, is_done]);
+
+  useEffect(() => {
+    on_visibility_change?.(is_visible);
+  }, [is_visible, on_visibility_change]);
 
   const close = () => {
     set_is_visible(false);

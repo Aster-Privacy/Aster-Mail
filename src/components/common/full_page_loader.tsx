@@ -218,7 +218,6 @@ export function FullPageLoader() {
           >
             {labels.terms}
           </a>
-          <span aria-hidden="true">{"\u00b7"}</span>
           <a
             href={marketing_url("/privacy")}
             rel="noopener noreferrer"

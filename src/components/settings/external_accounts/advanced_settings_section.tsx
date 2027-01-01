@@ -100,7 +100,7 @@ export function AdvancedSettingsSection({
       )}
       {show_advanced && form_tls_method === "none" && (
         <p
-          className="px-1 text-[12px] leading-relaxed text-[var(--color-warning)]"
+          className="px-1 text-[12px] leading-relaxed text-amber-700 dark:text-[var(--color-warning)]"
           role="alert"
         >
           {t("settings.security_none_warning")}

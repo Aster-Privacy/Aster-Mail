@@ -46,6 +46,7 @@ import {
   use_toast_position,
   type ToastPosition,
 } from "@/components/toast/toast_position";
+import { use_clear_placement } from "@/components/toast/toast_clearance";
 import { publish_action_toast_box } from "@/components/toast/toast_offset";
 
 export type UndoResultTone = "success" | "info" | "error";
@@ -453,8 +454,7 @@ function merge_toasts(
     has_not_spam_notice:
       previous.has_not_spam_notice || next.has_not_spam_notice,
     on_undo: async () => {
-      let result: Awaited<ReturnType<typeof next_undo>> | undefined =
-        undefined;
+      let result: Awaited<ReturnType<typeof next_undo>> | undefined = undefined;
       let failure: { reason: unknown } | null = null;
 
       for (const undo of [next_undo, previous_undo]) {
@@ -583,12 +583,7 @@ export function hide_action_toast() {
 }
 
 export type ActionToastIcon =
-  | "check"
-  | "error"
-  | "info"
-  | "warning"
-  | "refresh"
-  | "download";
+  "check" | "error" | "info" | "warning" | "refresh" | "download";
 
 export function resolve_toast_icon(toast: ActionToastState): ActionToastIcon {
   if (toast.result_tone === "error") return "error";
@@ -707,9 +702,9 @@ export function ActionToast({ position }: ActionToastProps) {
       ? Math.round((toast.progress.completed / toast.progress.total) * 100)
       : 0;
 
-  const { layout, y_offset, is_top } = use_toast_position(
-    position,
-    is_island_up,
+  const { layout, y_offset, is_top } = use_clear_placement(
+    use_toast_position(position, is_island_up),
+    toast !== null,
   );
   const box_ref = useRef<HTMLDivElement | null>(null);
   const edge = "top" in layout.style ? layout.style.top : layout.style.bottom;
@@ -757,6 +752,7 @@ export function ActionToast({ position }: ActionToastProps) {
         >
           <div
             ref={box_ref}
+            data-toast-box=""
             aria-live={toast.result_tone === "error" ? "assertive" : "polite"}
             className={`rounded-[var(--aster-radius-floating)] shadow-[var(--aster-floating-shadow)] flex flex-col bg-[var(--aster-floating-bg,var(--modal-bg))] ${
               toast.progress ? "gap-2.5 px-4 py-3" : "gap-2 px-4 py-2.5"
@@ -814,7 +810,7 @@ export function ActionToast({ position }: ActionToastProps) {
                   className="flex-shrink-0 text-txt-muted hover:text-txt-primary hover:bg-edge-primary/60 rounded-full p-1 transition-colors ms-1"
                   onClick={handle_cancel}
                 >
-                  <XMarkIcon className="w-3.5 h-3.5" />
+                  <XMarkIcon className="h-5 w-5" />
                 </button>
               )}
             </div>

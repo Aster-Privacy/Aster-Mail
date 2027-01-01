@@ -20,11 +20,17 @@
 //
 import type { TranslationKey } from "@/lib/i18n/types";
 
-import { motion } from "framer-motion";
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
 
 import { Button } from "@/components/ui/button";
-import { Modal, ModalTitle } from "@/components/ui/modal";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { use_plan_features } from "@/components/settings/billing/use_plan_features";
 import {
   FAMILY_PLAN_DUO_FEATURES,
@@ -33,7 +39,6 @@ import {
   PLAN_TIERS,
 } from "@/components/settings/billing/billing_constants";
 import { use_i18n } from "@/lib/i18n/context";
-import { use_should_reduce_motion } from "@/provider";
 
 const SPECIAL_OFFER_FEATURE_KEYS: [TranslationKey, TranslationKey][] = [
   [
@@ -126,7 +131,6 @@ export function SpecialOfferSuccessModal({
   plan_code,
 }: SpecialOfferSuccessModalProps) {
   const { t } = use_i18n();
-  const reduce_motion = use_should_reduce_motion();
   const purchased_tier = plan_code
     ? (PLAN_TIERS.find((tier) => tier.id === plan_code) ??
       FAMILY_PLAN_TIERS.find((tier) => tier.id === plan_code))
@@ -137,53 +141,33 @@ export function SpecialOfferSuccessModal({
     <Modal
       is_open={is_open}
       on_close={on_close}
-      overlay_class_name="special_offer_overlay"
       panel_class_name="special_offer_panel"
-      show_close_button={false}
       size="sm"
     >
-      <div className="flex flex-col items-center px-6 pb-6 pt-9 text-center">
-        <motion.div
-          animate={{ scale: 1, opacity: 1 }}
-          className="mb-4"
-          initial={reduce_motion ? false : { scale: 0.6, opacity: 0 }}
-          transition={
-            reduce_motion
-              ? { duration: 0 }
-              : { type: "spring", stiffness: 320, damping: 16 }
-          }
-        >
-          <CheckCircleIcon
-            aria-hidden="true"
-            className="h-12 w-12 text-[var(--color-success)]"
-            strokeWidth={1.75}
-          />
-        </motion.div>
-        <ModalTitle className="text-[22px] font-semibold leading-[1.2] tracking-[-0.015em] text-txt-primary">
+      <ModalHeader>
+        <ModalTitle>
           {show_plan_features && purchased_tier
             ? t("settings.special_offer_success_title_plan", {
                 plan: purchased_tier.name,
               })
             : t("settings.special_offer_success_title")}
         </ModalTitle>
-        <p className="mt-2 text-[14px] leading-relaxed text-txt-secondary">
+        <ModalDescription>
           {t("settings.special_offer_success_body")}
-        </p>
-      </div>
-      <div className="px-6 pb-6 text-start">
+        </ModalDescription>
+      </ModalHeader>
+      <ModalBody>
         {show_plan_features && plan_code ? (
           <PlanFeatureSummary plan_code={plan_code} />
         ) : (
           <SpecialOfferFeatureList />
         )}
-        <Button
-          className="mt-6 w-full !h-11 !text-[15px] !font-semibold"
-          variant="depth"
-          onClick={on_close}
-        >
+      </ModalBody>
+      <ModalFooter>
+        <Button variant="depth" onClick={on_close}>
           {t("common.done")}
         </Button>
-      </div>
+      </ModalFooter>
     </Modal>
   );
 }

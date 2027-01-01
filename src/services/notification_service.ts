@@ -39,6 +39,8 @@ import {
 
 export type NotificationType = "new_email" | "reply" | "reaction";
 
+export type NotificationOutcome = "shown" | "not_shown";
+
 interface NotificationOptions {
   title: string;
   body: string;
@@ -61,7 +63,7 @@ async function show_tauri_notification(
   title: string,
   body: string,
   email_id?: string,
-): Promise<void> {
+): Promise<NotificationOutcome> {
   try {
     const { isPermissionGranted, requestPermission } =
       await import("@tauri-apps/plugin-notification");
@@ -74,7 +76,7 @@ async function show_tauri_notification(
       permitted = result === "granted";
     }
 
-    if (!permitted) return;
+    if (!permitted) return "not_shown";
 
     const { invoke } = await import("@tauri-apps/api/core");
 
@@ -83,8 +85,39 @@ async function show_tauri_notification(
       body,
       emailId: email_id ?? null,
     });
+
+    return "shown";
   } catch {
-    return;
+    return "not_shown";
+  }
+}
+
+async function show_worker_notification(
+  title: string,
+  options: {
+    body: string;
+    icon: string;
+    tag?: string;
+    data: { url: string };
+    silent?: boolean;
+  },
+): Promise<NotificationOutcome> {
+  if (!navigator.serviceWorker) return "not_shown";
+
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+
+    if (!registration) return "not_shown";
+    await registration.showNotification(title, options);
+
+    return "shown";
+  } catch (caught) {
+    ignore_error(
+      "services/notification_service:show_worker_notification",
+      caught,
+    );
+
+    return "not_shown";
   }
 }
 
@@ -149,9 +182,9 @@ export async function show_notification(
   preferences: UserPreferences,
   lockdown_active: boolean = false,
   silent: boolean = false,
-): Promise<Notification | null> {
+): Promise<NotificationOutcome> {
   if (!should_notify(type, preferences)) {
-    return null;
+    return "not_shown";
   }
 
   const redacted =
@@ -171,46 +204,51 @@ export async function show_notification(
     play_notification_sound();
   }
 
-  if (is_tauri()) {
-    await show_tauri_notification(
-      display_title,
-      display_body,
-      typeof options.data?.email_id === "string"
-        ? options.data.email_id
-        : undefined,
-    );
+  const email_id =
+    typeof options.data?.email_id === "string"
+      ? options.data.email_id
+      : undefined;
 
-    return null;
+  if (is_tauri()) {
+    return show_tauri_notification(display_title, display_body, email_id);
   }
 
   if (!("Notification" in window)) {
-    return null;
+    return "not_shown";
   }
 
   if (Notification.permission !== "granted") {
-    return null;
+    return "not_shown";
   }
 
-  const notification = new Notification(display_title, {
+  const content = {
     body: display_body,
     icon: redacted.icon || "/pwa-192x192.png",
     tag: options.tag,
-    data: options.data,
     ...(silent ? { silent: true } : {}),
-  });
+  };
+  let notification: Notification;
+
+  try {
+    notification = new Notification(display_title, {
+      ...content,
+      data: options.data,
+    });
+  } catch {
+    return show_worker_notification(display_title, {
+      ...content,
+      data: { url: email_id ? `/email/${email_id}` : "/" },
+    });
+  }
 
   notification.onclick = () => {
     window.focus();
     notification.close();
 
-    const email_id = options.data?.email_id;
-
-    if (typeof email_id === "string" && email_id !== "") {
-      open_message_in_view_mode(email_id, "inbox");
-    }
+    if (email_id) open_message_in_view_mode(email_id, "inbox");
   };
 
-  return notification;
+  return "shown";
 }
 
 export function play_notification_sound(): void {
@@ -264,6 +302,10 @@ export async function request_notification_permission(): Promise<NotificationPer
   }
 
   return await Notification.requestPermission();
+}
+
+export function can_show_notifications(): boolean {
+  return is_tauri() || "Notification" in window;
 }
 
 export function get_notification_permission(): NotificationPermission {
@@ -334,7 +376,7 @@ export function notify_new_email(
   subject: string,
   email_id: string,
   preferences: UserPreferences,
-): Promise<Notification | null> {
+): Promise<NotificationOutcome> {
   return show_notification(
     "new_email",
     {
@@ -356,7 +398,7 @@ export function notify_reply(
   subject: string,
   email_id: string,
   preferences: UserPreferences,
-): Promise<Notification | null> {
+): Promise<NotificationOutcome> {
   return show_notification(
     "reply",
     {

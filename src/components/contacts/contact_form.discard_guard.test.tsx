@@ -26,6 +26,8 @@ import { createRoot, type Root } from "react-dom/client";
 
 import { ContactForm } from "./contact_form";
 
+vi.mock("@/provider", () => ({ use_should_reduce_motion: () => true }));
+
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
 }));
@@ -96,7 +98,7 @@ describe("contact form discard guard", () => {
 
   it("closes straight away when nothing was edited", async () => {
     await render_form();
-    await click(container.querySelector('[aria-label="common.close"]')!);
+    await click(document.body.querySelector('[aria-label="common.close"]')!);
 
     expect(closed).toBe(1);
   });
@@ -104,7 +106,7 @@ describe("contact form discard guard", () => {
   it("asks before discarding unsaved edits", async () => {
     await render_form();
 
-    const input = container.querySelector(
+    const input = document.body.querySelector(
       'input:not([type="file"])',
     ) as HTMLInputElement;
 
@@ -118,7 +120,7 @@ describe("contact form discard guard", () => {
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
 
-    await click(container.querySelector('[aria-label="common.close"]')!);
+    await click(document.body.querySelector('[aria-label="common.close"]')!);
 
     expect(closed).toBe(0);
     expect(document.body.textContent).toContain("common.unsaved_changes_title");

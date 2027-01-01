@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { FLOATING_ROW_CLASS } from "./domain_purchase_flow/shared";
 import {
   GlobeAltIcon,
@@ -35,19 +35,17 @@ import {
   ExclamationCircleIcon as StatusFailedIcon,
   ExclamationTriangleIcon as StatusWarningIcon,
 } from "@heroicons/react/16/solid";
-import { Button, Island, Switch, Tooltip } from "@aster/ui";
+import { Button, Island, Switch } from "@aster/ui";
 
 import { DnsRecordCard } from "./dns_record_card";
 import { RecordStatusChip } from "./record_status_chip";
 import { BimiRow } from "./bimi/bimi_row";
 import { MtaStsRow } from "./mta_sts/mta_sts_row";
 
-import type { TranslationKey } from "@/lib/i18n/types";
 import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";
 import {
   get_grace_days_remaining,
-  get_status_label,
   update_domain,
   rotate_dkim,
   get_dns_records,
@@ -55,6 +53,7 @@ import {
   type CustomDomain,
   type DnsRecord,
 } from "@/services/api/domains";
+import { domain_status_text } from "@/components/settings/aliases/domain_status_text";
 import {
   domain_receives_mail,
   domain_verification_outcome,
@@ -68,16 +67,9 @@ interface DomainCardV2Props {
   on_delete: (id: string) => void;
   on_domains_changed: () => void;
   deleting: boolean;
+  start_open?: boolean;
   on_manage?: (tab: "dns" | "registration") => void;
 }
-
-const STATUS_TIP_KEYS: Record<string, TranslationKey> = {
-  pending: "settings.status_pending_tip",
-  verifying: "settings.status_verifying_tip",
-  dns_pending: "settings.status_dns_pending_tip",
-  suspended: "settings.status_suspended_tip",
-  failed: "settings.status_failed_tip",
-};
 
 function get_status_text_class(status: string): string {
   switch (status) {
@@ -99,11 +91,13 @@ export function DomainCardV2({
   on_delete,
   on_domains_changed,
   deleting,
+  start_open = false,
   on_manage,
 }: DomainCardV2Props) {
   const { t } = use_i18n();
   const is_shared = domain.is_shared === true;
-  const [expanded, set_expanded] = useState(false);
+  const [expanded, set_expanded] = useState(start_open);
+  const row_ref = useRef<HTMLDivElement>(null);
   const [show_advanced, set_show_advanced] = useState(false);
   const [dkim_rotating, set_dkim_rotating] = useState(false);
   const [dkim_rotate_confirm_open, set_dkim_rotate_confirm_open] =
@@ -128,6 +122,10 @@ export function DomainCardV2({
     )
       set_catch_all_pending(null);
   }, [domain.catch_all_enabled, catch_all_pending]);
+
+  useEffect(() => {
+    if (start_open) row_ref.current?.scrollIntoView?.({ block: "center" });
+  }, [start_open]);
 
   const core_pending =
     !domain.txt_verified ||
@@ -288,7 +286,6 @@ export function DomainCardV2({
     class_name: string;
     style?: CSSProperties;
     icon?: "verified" | "warning" | "failed";
-    tip?: string;
   }[] = [];
 
   if (is_shared) {
@@ -303,31 +300,22 @@ export function DomainCardV2({
   if (domain.status === "active") {
     meta_items.push({
       key: "status",
-      label: get_status_label(domain.status, t),
+      label: domain_status_text(domain, t),
       class_name: core_pending
         ? `font-semibold ${get_status_text_class("pending")}`
         : "font-semibold text-green-600 dark:text-green-400",
       icon: core_pending ? "warning" : "verified",
-      tip: core_pending
-        ? t("settings.status_active_attention_tip")
-        : t("settings.status_active_tip"),
     });
   }
   if (domain.status !== "active") {
     meta_items.push({
       key: "status",
-      label: get_status_label(domain.status, t),
+      label: domain_status_text(domain, t),
       class_name: `font-semibold ${get_status_text_class(domain.status)}`,
       icon:
         domain.status === "suspended" || domain.status === "failed"
           ? "failed"
           : "warning",
-      tip: t(STATUS_TIP_KEYS[domain.status] ?? "settings.status_pending_tip"),
-    });
-    meta_items.push({
-      key: "count",
-      label: t("settings.verified_count", { count: verification_count }),
-      class_name: "text-txt-muted",
     });
   }
   if (domain.downgrade_grace_expires_at) {
@@ -349,7 +337,8 @@ export function DomainCardV2({
         className={`@container overflow-hidden !border-0 ${FLOATING_ROW_CLASS} !rounded-[4px] first:!rounded-t-[20px] last:!rounded-b-[20px]`}
       >
         <div
-          className={`relative grid grid-cols-[1.5rem_1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 p-4 transition-colors duration-150 hover:bg-[var(--aster-field-hover)] ${has_action ? "@lg:grid-cols-[1.5rem_1.25rem_minmax(0,1fr)_auto_auto]" : ""}`}
+          ref={row_ref}
+          className={`relative grid min-h-[var(--aster-island-row-min-height,60px)] grid-cols-[1.5rem_minmax(0,1fr)_auto_auto] items-center gap-x-3 px-[var(--aster-island-row-pad-x,16px)] py-[var(--aster-island-row-pad-y,14px)] transition-colors duration-150 hover:bg-[var(--settings-hover,var(--aster-field-hover))] ${has_action ? "@lg:grid-cols-[1.5rem_minmax(0,1fr)_auto_auto_auto]" : ""}`}
         >
           <button
             aria-expanded={expanded}
@@ -359,65 +348,34 @@ export function DomainCardV2({
             onClick={() => set_expanded(!expanded)}
           />
 
-          <span className="pointer-events-none relative flex size-6 items-center justify-center">
-            <ChevronRightIcon
-              className={`size-4 text-txt-muted transition-transform duration-150 ${expanded ? "rotate-90" : "rtl:-scale-x-100"}`}
-            />
-          </span>
-
-          <GlobeAltIcon className="pointer-events-none relative size-5 text-txt-muted" />
+          <GlobeAltIcon className="pointer-events-none relative size-[22px] justify-self-center text-txt-secondary" />
 
           <div className="pointer-events-none relative min-w-0">
-            <p className="text-sm font-medium truncate text-txt-primary">
+            <p className="break-words text-[length:calc(15px*var(--font-scale,1))] font-[550] leading-[1.4] text-txt-primary">
               {domain.domain_name}
             </p>
             {meta_items.length > 0 && (
-              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5 text-xs">
-                {meta_items.map((item, index) => (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5 text-[length:calc(14px*var(--font-scale,1))] leading-[1.45]">
+                {meta_items.map((item) => (
                   <span
                     key={item.key}
                     className="inline-flex items-center gap-x-1.5"
                   >
-                    {index > 0 && (
-                      <span aria-hidden="true" className="text-txt-muted">
-                        ·
-                      </span>
-                    )}
-                    {item.tip ? (
-                      <Tooltip tip={item.tip}>
-                        <span
-                          className={`pointer-events-auto cursor-default inline-flex items-center gap-1 whitespace-nowrap ${item.class_name}`}
-                          style={item.style}
-                        >
-                          {item.icon === "verified" && (
-                            <StatusCheckIcon className="size-3.5 shrink-0" />
-                          )}
-                          {item.icon === "warning" && (
-                            <StatusWarningIcon className="size-3.5 shrink-0" />
-                          )}
-                          {item.icon === "failed" && (
-                            <StatusFailedIcon className="size-3.5 shrink-0" />
-                          )}
-                          {item.label}
-                        </span>
-                      </Tooltip>
-                    ) : (
-                      <span
-                        className={`inline-flex items-center gap-1 whitespace-nowrap ${item.class_name}`}
-                        style={item.style}
-                      >
-                        {item.icon === "verified" && (
-                          <StatusCheckIcon className="size-3.5 shrink-0" />
-                        )}
-                        {item.icon === "warning" && (
-                          <StatusWarningIcon className="size-3.5 shrink-0" />
-                        )}
-                        {item.icon === "failed" && (
-                          <StatusFailedIcon className="size-3.5 shrink-0" />
-                        )}
-                        {item.label}
-                      </span>
-                    )}
+                    <span
+                      className={`inline-flex items-center gap-1 ${item.class_name}`}
+                      style={item.style}
+                    >
+                      {item.icon === "verified" && (
+                        <StatusCheckIcon className="size-3.5 shrink-0" />
+                      )}
+                      {item.icon === "warning" && (
+                        <StatusWarningIcon className="size-3.5 shrink-0" />
+                      )}
+                      {item.icon === "failed" && (
+                        <StatusFailedIcon className="size-3.5 shrink-0" />
+                      )}
+                      {item.label}
+                    </span>
                   </span>
                 ))}
               </div>
@@ -436,7 +394,7 @@ export function DomainCardV2({
           </div>
 
           {has_action && (
-            <div className="relative col-start-3 col-span-2 row-start-2 mt-2.5 flex @lg:col-start-4 @lg:col-span-1 @lg:row-start-1 @lg:mt-0">
+            <div className="relative col-start-2 col-span-3 row-start-2 mt-2.5 flex @lg:col-start-3 @lg:col-span-1 @lg:row-start-1 @lg:mt-0">
               {show_setup_action ? (
                 <Button
                   className="shrink-0 whitespace-nowrap"
@@ -467,7 +425,7 @@ export function DomainCardV2({
           {!is_shared && (
             <Button
               aria-label={t("common.delete")}
-              className={`trash_btn relative row-start-1 col-start-4 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)] ${has_action ? "@lg:col-start-5" : ""}`}
+              className={`trash_btn relative row-start-1 col-start-3 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)] ${has_action ? "@lg:col-start-4" : ""}`}
               disabled={deleting}
               size="icon"
               variant="ghost"
@@ -480,6 +438,20 @@ export function DomainCardV2({
               )}
             </Button>
           )}
+
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none relative col-start-4 row-start-1 flex items-center gap-2 text-[length:calc(14px*var(--font-scale,1))] text-txt-muted ${has_action ? "@lg:col-start-5" : ""}`}
+          >
+            {!has_action && !is_shared && (
+              <span className="hidden @sm:inline">
+                {t("settings.domain_purchase_manage")}
+              </span>
+            )}
+            <ChevronDownIcon
+              className={`size-[18px] ${expanded ? "rotate-180" : ""}`}
+            />
+          </span>
         </div>
       </Island>
 

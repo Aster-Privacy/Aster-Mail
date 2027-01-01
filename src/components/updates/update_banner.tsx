@@ -28,11 +28,13 @@ import { use_should_reduce_motion } from "@/provider";
 import {
   is_desktop_runtime,
   get_auto_update_enabled,
-  get_last_notified_version,
-  mark_version_notified,
   check_for_update,
   type DesktopUpdateInfo,
 } from "@/services/updates/updater";
+import {
+  UPDATE_CARD_RANK,
+  use_clear_placement,
+} from "@/components/toast/toast_clearance";
 import { use_popup_placement } from "@/components/toast/toast_position";
 
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -41,7 +43,6 @@ export const FIRST_CHECK_DELAY_MS = 8000;
 
 export function UpdateBanner() {
   const reduce_motion = use_should_reduce_motion();
-  const placement = use_popup_placement();
   const [info, set_info] = useState<DesktopUpdateInfo | null>(null);
   const [dismissed_version, set_dismissed_version] = useState<string | null>(
     null,
@@ -57,9 +58,7 @@ export function UpdateBanner() {
         const result = await check_for_update();
 
         if (cancelled) return;
-        if (result && get_last_notified_version() !== result.version) {
-          set_info(result);
-        }
+        if (result) set_info(result);
       } catch (caught) {
         ignore_error("components/updates/update_banner:run", caught);
       }
@@ -76,16 +75,21 @@ export function UpdateBanner() {
   }, []);
 
   const visible = Boolean(info) && dismissed_version !== info?.version;
+  const placement = use_clear_placement(
+    use_popup_placement(),
+    visible,
+    UPDATE_CARD_RANK,
+    "[data-update-card]",
+  );
 
   const handle_dismiss = () => {
     if (!info) return;
-    mark_version_notified(info.version);
     set_dismissed_version(info.version);
   };
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 z-[9999] flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 z-[58] flex justify-center px-4"
       data-popup-host=""
       style={placement.layout.style}
     >
@@ -95,6 +99,9 @@ export function UpdateBanner() {
             key={info.version}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             className="pointer-events-auto"
+            data-toast-clear="card"
+            data-toast-rank={UPDATE_CARD_RANK}
+            data-update-card=""
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             initial={
               reduce_motion

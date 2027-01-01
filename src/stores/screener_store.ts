@@ -190,6 +190,10 @@ function settings_unchanged_since(version: number): boolean {
   return version === settings_version && saves_in_flight === 0;
 }
 
+function with_address_ids(settings: ScreenerSettings): ScreenerSettings {
+  return settings.address_ids ? settings : { ...settings, address_ids: [] };
+}
+
 async function fetch_queue(with_items: boolean): Promise<void> {
   const started = session;
   const version = settings_version;
@@ -210,7 +214,10 @@ async function fetch_queue(with_items: boolean): Promise<void> {
   }
 
   if (settings_unchanged_since(version) || !snapshot.settings) {
-    set_snapshot({ availability: "available", settings: settings.data });
+    set_snapshot({
+      availability: "available",
+      settings: with_address_ids(settings.data),
+    });
   } else {
     set_snapshot({ availability: "available" });
   }
@@ -592,7 +599,9 @@ export async function update_screener_settings(
     return false;
   }
 
-  if (version === settings_version) set_snapshot({ settings: result.data });
+  if (version === settings_version) {
+    set_snapshot({ settings: with_address_ids(result.data) });
+  }
 
   if (result.data.enabled !== previous.enabled) {
     await load_screener({ force: true });

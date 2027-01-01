@@ -179,7 +179,7 @@ export function RulesPanel({
           ? t("settings.alias_rule_field_all")
           : `${field_label(t, c.field)} ${operator_label(t, c.operator)} "${c.value}"`,
       )
-      .join(" · ");
+      .join(", ");
 
   const describe_actions = (a: AliasRuleActions): string => {
     const parts: string[] = [];

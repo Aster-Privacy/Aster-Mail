@@ -84,7 +84,7 @@ export function TrustedDevicesSection() {
   const [confirm_revoke_all, set_confirm_revoke_all] = useState(false);
 
   const load = useCallback(async () => {
-    set_is_loading(peek_view_cache("trusted_devices") === undefined);
+    set_is_loading(peek_view_cache("signed_in_devices") === undefined);
     set_error(null);
     const res = await list_trusted_devices();
 
@@ -163,7 +163,7 @@ export function TrustedDevicesSection() {
                         {t("settings.trusted_2fa_last_used", {
                           when: format_last_used(t, d.last_used_at),
                         })}
-                        {" · "}
+                        {". "}
                         {t("settings.trusted_2fa_expires", {
                           when: format_expiry(d.expires_at),
                         })}

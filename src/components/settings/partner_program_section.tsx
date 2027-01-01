@@ -26,7 +26,7 @@ import { PartnerApplicationModal } from "@/components/settings/partner_applicati
 import { use_i18n } from "@/lib/i18n/context";
 import { format_date } from "@/services/api/billing";
 
-const PARTNER_CONTACT_ADDRESS = "hello@astermail.org";
+const PARTNER_CONTACT_ADDRESS = "hello@aster.me";
 
 interface PartnerProgramSectionProps {
   submitted_at: string | null;

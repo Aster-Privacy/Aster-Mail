@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { PlanTag } from "@/components/settings/billing/plan_tag";
 import { SectionSpinner } from "@/components/ui/section_spinner";
 import type { TranslationKey } from "@/lib/i18n";
 import type { AvailablePlan } from "@/services/api/billing";
@@ -394,7 +395,7 @@ export function PlanUpgradeSelection({
                     : t("settings.billing_monthly")}
                   {p === "yearly" && yearly_save_percent > 0 && (
                     <span
-                      className="ms-1.5 inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide"
+                      className="ms-1.5 inline-flex items-center rounded-full px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide"
                       style={{
                         backgroundColor: active
                           ? "rgba(255,255,255,0.22)"
@@ -561,12 +562,9 @@ export function PlanUpgradeSelection({
                   }}
                 >
                   {tier.is_recommended && (
-                    <span
-                      className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--accent-fg,#ffffff)]"
-                      style={{ backgroundColor: "var(--accent-blue)" }}
-                    >
+                    <PlanTag className="absolute -top-2.5 left-1/2 -translate-x-1/2">
                       {t("settings.plan_most_popular")}
-                    </span>
+                    </PlanTag>
                   )}
                   <div className="flex flex-col gap-2">
                     <h3 className="text-lg font-bold leading-tight text-txt-primary">

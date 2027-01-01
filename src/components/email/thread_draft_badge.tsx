@@ -78,13 +78,16 @@ export function ThreadDraftBadge({
     on_edit(draft);
   }, [draft, on_edit]);
 
-  const preview_text = html_to_preview_text(draft.content.message || "", 600).trim();
+  const preview_text = html_to_preview_text(
+    draft.content.message || "",
+    600,
+  ).trim();
   const summary =
     draft.content.subject?.trim() || preview_text || t("common.no_content");
   const truncated_summary = clip_with_ellipsis(summary, 60);
 
   const text_button_class =
-    "flex-shrink-0 text-xs font-medium text-[var(--accent-color)] rounded-md px-2 py-1 hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] transition-colors";
+    "flex-shrink-0 text-xs font-medium text-[var(--accent-text)] rounded-md px-2 py-1 hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] transition-colors";
 
   return (
     <div className="flex items-center gap-3 px-4 py-3">

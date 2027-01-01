@@ -20,16 +20,18 @@
 //
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  UserGroupIcon,
-  ShieldCheckIcon,
-  CircleStackIcon,
-  ArrowRightIcon,
-} from "@heroicons/react/24/solid";
-import { XMarkIcon } from "@heroicons/react/20/solid";
+import { ArrowRightIcon } from "@heroicons/react/24/solid";
 
 import { BenefitItem } from "@/components/common/benefit_item";
-import { Modal } from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { format_bytes } from "@/lib/utils";
 import { use_should_reduce_motion } from "@/provider";
 import { use_translation } from "@/lib/i18n/context";
@@ -46,7 +48,6 @@ interface FamilyWelcomeModalProps {
 
 const STEPS = [
   {
-    icon: UserGroupIcon,
     title: "settings.fam_welcome_step1_title",
     description: "settings.fam_welcome_step1_desc",
     points: [
@@ -56,7 +57,6 @@ const STEPS = [
     ],
   },
   {
-    icon: CircleStackIcon,
     title: "settings.fam_welcome_step2_title",
     description: "settings.fam_welcome_step2_desc",
     points: [
@@ -66,7 +66,6 @@ const STEPS = [
     ],
   },
   {
-    icon: ShieldCheckIcon,
     title: "settings.fam_welcome_step3_title",
     description: "settings.fam_welcome_step3_desc",
     points: [
@@ -90,7 +89,6 @@ export function FamilyWelcomeModal({
   const reduce_motion = use_should_reduce_motion();
   const { t } = use_translation();
   const current = STEPS[step];
-  const Icon = current.icon;
   const is_last = step === STEPS.length - 1;
 
   const handle_close = () => {
@@ -121,23 +119,18 @@ export function FamilyWelcomeModal({
       close_on_overlay={false}
       is_open={is_open}
       on_close={handle_close}
-      show_close_button={false}
       size="lg"
     >
-      <div className="relative flex flex-col overflow-hidden">
-        <button
-          aria-label={t("common.close")}
-          className="absolute end-4 top-4 z-20 w-7 h-7 flex items-center justify-center rounded-xl transition-colors hover:bg-[var(--aster-hover)] text-txt-secondary"
-          onClick={handle_close}
-        >
-          <XMarkIcon className="w-4 h-4" />
-        </button>
-
+      <ModalHeader>
+        <ModalTitle>{t(current.title)}</ModalTitle>
+        <ModalDescription>{t(current.description)}</ModalDescription>
+      </ModalHeader>
+      <ModalBody className="overflow-x-hidden">
         <AnimatePresence custom={dir} mode="wait">
           <motion.div
             key={step}
             animate="center"
-            className="px-8 pt-8 pb-6"
+            className="pb-5"
             custom={dir}
             exit="exit"
             initial="enter"
@@ -147,34 +140,21 @@ export function FamilyWelcomeModal({
             }}
             variants={variants}
           >
-            <div className="flex flex-col items-center gap-1 mb-6 w-full">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-accent-blue/10 text-accent-blue">
-                {plan_name}
-              </span>
-              <span className="text-xs text-txt-muted">
-                {t("settings.fam_welcome_summary", {
-                  count: max_members,
-                  storage: format_bytes(storage_pool_bytes),
-                })}
-              </span>
-            </div>
+            <p className="mb-4 text-[13px] text-txt-muted">
+              <span className="font-medium text-txt-primary">{plan_name}</span>
+              {", "}
+              {t("settings.fam_welcome_summary", {
+                count: max_members,
+                storage: format_bytes(storage_pool_bytes),
+              })}
+            </p>
 
-            <div className="flex justify-center mb-5 w-full">
-              <Icon className="w-12 h-12 text-accent-blue" strokeWidth={1.5} />
-            </div>
-
-            <div className="text-center mb-6">
-              <h2 className="text-lg font-semibold text-txt-primary mb-2">
-                {t(current.title)}
-              </h2>
-              <p className="text-sm text-txt-muted leading-relaxed max-w-xs mx-auto">
-                {t(current.description)}
-              </p>
-            </div>
-
-            <ul className="space-y-3 bg-surf-secondary rounded-xl p-4">
+            <ul className="space-y-3">
               {current.points.map((point) => (
-                <BenefitItem key={point} text={t(point, { domain: default_signup_domain() })} />
+                <BenefitItem
+                  key={point}
+                  text={t(point, { domain: default_signup_domain() })}
+                />
               ))}
             </ul>
           </motion.div>
@@ -190,48 +170,36 @@ export function FamilyWelcomeModal({
               })}
               className={`rounded-full transition-all duration-300 ${
                 i === step
-                  ? "w-6 h-2 bg-accent-blue"
+                  ? "w-6 h-2 bg-[var(--accent-color)]"
                   : i < step
-                    ? "w-1.5 h-2 bg-accent-blue opacity-40"
-                    : "w-1.5 h-2 bg-edge-secondary"
+                    ? "w-1.5 h-2 bg-[var(--accent-color)] opacity-40"
+                    : "w-1.5 h-2 bg-[color-mix(in_srgb,var(--text-primary)_24%,transparent)]"
               }`}
               onClick={() => go(i)}
             />
           ))}
         </div>
-
-        <div className="px-6 pb-6 pt-3 flex items-center justify-between border-t border-edge-secondary mt-2">
-          <button
-            className="aster_btn aster_btn_ghost aster_btn_sm"
-            onClick={handle_close}
-          >
-            {t("common.skip")}
-          </button>
-          <div className="flex items-center gap-3">
-            {step > 0 && (
-              <button
-                className="aster_btn aster_btn_depth aster_btn_sm"
-                onClick={() => go(step - 1)}
-              >
-                {t("common.back")}
-              </button>
-            )}
-            <button
-              className="aster_btn aster_btn_depth aster_btn_sm flex items-center gap-1.5"
-              onClick={handle_next}
-            >
-              {is_last ? (
-                <>
-                  {t("settings.fam_welcome_setup")}
-                  <ArrowRightIcon className="w-4 h-4 rtl:-scale-x-100" />
-                </>
-              ) : (
-                t("common.next")
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
+      </ModalBody>
+      <ModalFooter>
+        <Button className="me-auto" variant="outline" onClick={handle_close}>
+          {t("common.skip")}
+        </Button>
+        {step > 0 && (
+          <Button variant="outline" onClick={() => go(step - 1)}>
+            {t("common.back")}
+          </Button>
+        )}
+        <Button variant="depth" onClick={handle_next}>
+          {is_last ? (
+            <>
+              {t("settings.fam_welcome_setup")}
+              <ArrowRightIcon className="w-4 h-4 rtl:-scale-x-100" />
+            </>
+          ) : (
+            t("common.next")
+          )}
+        </Button>
+      </ModalFooter>
     </Modal>
   );
 }

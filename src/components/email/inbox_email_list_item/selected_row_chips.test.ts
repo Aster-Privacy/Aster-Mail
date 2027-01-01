@@ -80,7 +80,7 @@ describe("select all keyboard focus ring", () => {
 
   it("leaves room for the control inside the clipped toolbar group", () => {
     expect(header_source).toMatch(
-      /-ms-2 ps-2 flex items-center [^"]*min-w-0 shrink overflow-hidden/,
+      /-ms-2 ps-2 flex items-center [^\n]*min-w-0 shrink overflow-hidden/,
     );
   });
 });

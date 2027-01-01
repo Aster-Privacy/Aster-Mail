@@ -166,6 +166,7 @@ import { ImportModal } from "./import_modal";
 
 import {
   link_imported_routing,
+  store_imported_emails,
   update_import_job,
 } from "@/services/api/email_import";
 import { compute_message_id_hash } from "@/services/import/parser";
@@ -240,7 +241,7 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
       root.render(<ImportModal is_open on_close={() => {}} provider="mbox" />);
     });
 
-    const file_input = container.querySelector(
+    const file_input = document.body.querySelector(
       'input[type="file"]:not([webkitdirectory])',
     ) as HTMLInputElement | null;
 
@@ -257,7 +258,7 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
 
     for (
       let i = 0;
-      i < 200 && !container.textContent?.includes("common.import_complete");
+      i < 200 && !document.body.textContent?.includes("common.import_complete");
       i++
     ) {
       await flush();
@@ -289,7 +290,7 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
     ]);
     expect(stored_tag_tokens.get("plain@example.com")).toEqual([]);
 
-    const text = container.textContent ?? "";
+    const text = document.body.textContent ?? "";
 
     expect(text).toContain('settings.emails_imported_count {"count":4}');
     expect(text).toContain('settings.duplicates_skipped {"count":1}');
@@ -314,7 +315,7 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
       root.render(<ImportModal is_open on_close={() => {}} provider="mbox" />);
     });
 
-    const file_input = container.querySelector(
+    const file_input = document.body.querySelector(
       'input[type="file"]:not([webkitdirectory])',
     ) as HTMLInputElement;
 
@@ -329,13 +330,13 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
 
     for (
       let i = 0;
-      i < 200 && !container.textContent?.includes("common.import_complete");
+      i < 200 && !document.body.textContent?.includes("common.import_complete");
       i++
     ) {
       await flush();
     }
 
-    const text = container.textContent ?? "";
+    const text = document.body.textContent ?? "";
 
     expect(text).toContain('settings.import_drafts_chats_skipped {"count":2}');
     expect(text).not.toContain("settings.duplicates_skipped");
@@ -346,7 +347,7 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
       root.render(<ImportModal is_open on_close={() => {}} provider="mbox" />);
     });
 
-    const file_input = container.querySelector(
+    const file_input = document.body.querySelector(
       'input[type="file"]:not([webkitdirectory])',
     ) as HTMLInputElement;
 
@@ -361,7 +362,11 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
   }
 
   async function wait_for(text: string): Promise<void> {
-    for (let i = 0; i < 200 && !container.textContent?.includes(text); i++) {
+    for (
+      let i = 0;
+      i < 200 && !document.body.textContent?.includes(text);
+      i++
+    ) {
       await flush();
     }
   }
@@ -401,7 +406,7 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
 
   async function press(label: string, role = "button"): Promise<void> {
     const target = Array.from(
-      container.querySelectorAll<HTMLElement>(`[role="${role}"], button`),
+      document.body.querySelectorAll<HTMLElement>(`[role="${role}"], button`),
     ).find((node) => node.textContent?.includes(label));
 
     expect(target).toBeDefined();
@@ -420,7 +425,7 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
     await select_mbox(trash_mbox());
     await wait_for("settings.import_review_start");
 
-    const text = container.textContent ?? "";
+    const text = document.body.textContent ?? "";
 
     expect(stored_ids).toEqual([]);
     expect(text).toContain('settings.import_review_ready {"count":4}');
@@ -445,7 +450,7 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
     });
     expect(stored_flags.get("junk@example.com")?.is_spam).toBe(true);
     expect(stored_flags.get("kept@example.com")?.is_archived).toBeUndefined();
-    expect(container.textContent).toContain(
+    expect(document.body.textContent).toContain(
       'settings.import_trash_archived {"count":2}',
     );
   });
@@ -458,7 +463,7 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
     await wait_for("common.import_complete");
 
     expect(stored_flags.get("deleted-2@example.com")?.is_trashed).toBe(true);
-    expect(container.textContent).toContain(
+    expect(document.body.textContent).toContain(
       'settings.import_trash_kept {"count":2}',
     );
   });
@@ -473,7 +478,7 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
     expect(stored_ids.sort()).toEqual(
       ["junk@example.com", "kept@example.com"].sort(),
     );
-    expect(container.textContent).toContain(
+    expect(document.body.textContent).toContain(
       'settings.import_trash_skipped {"count":2}',
     );
     expect(update_import_job).toHaveBeenLastCalledWith("job-1", {
@@ -484,12 +489,100 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
     });
   });
 
+  const heading = () =>
+    Array.from(document.body.querySelectorAll("h3")).map(
+      (node) => node.textContent,
+    );
+
+  const has_success_icon = () =>
+    document.body.querySelector("svg.w-16") !== null;
+
+  it("marks a finished import as complete", async () => {
+    await select_mbox(mbox_message("one", "Inbox"));
+    await wait_for("common.import_complete");
+
+    expect(heading()).toContain("common.import_complete");
+    expect(has_success_icon()).toBe(true);
+  });
+
+  it("says that a canceled import was canceled", async () => {
+    const find_cancel = () =>
+      Array.from(document.body.querySelectorAll("button")).find(
+        (node) => node.textContent === "settings.cancel_import",
+      );
+
+    vi.mocked(store_imported_emails).mockImplementationOnce(async () => {
+      for (let i = 0; i < 100 && !find_cancel(); i++) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      find_cancel()!.click();
+
+      return {
+        data: {
+          stored_count: 1,
+          duplicate_count: 0,
+          skipped_quota_count: 0,
+          quota_exceeded: false,
+        },
+      } as never;
+    });
+
+    await select_mbox(mbox_message("one", "Inbox"));
+    await wait_for("settings.status_cancelled");
+
+    expect(heading()).toContain("settings.status_cancelled");
+    expect(heading()).not.toContain("common.import_complete");
+    expect(has_success_icon()).toBe(false);
+    expect(document.body.textContent).toContain(
+      'settings.emails_imported_count {"count":1}',
+    );
+  });
+
+  it("says that an import failed when no message was stored", async () => {
+    vi.mocked(store_imported_emails).mockResolvedValueOnce({
+      data: {
+        stored_count: 0,
+        duplicate_count: 0,
+        skipped_quota_count: 0,
+        too_large_count: 1,
+        quota_exceeded: false,
+      },
+    } as never);
+
+    await select_mbox(mbox_message("one", "Inbox"));
+    await wait_for("settings.status_failed");
+
+    expect(heading()).toContain("settings.status_failed");
+    expect(heading()).not.toContain("common.import_complete");
+    expect(has_success_icon()).toBe(false);
+  });
+
+  it("keeps the review step open when Escape is pressed", async () => {
+    const on_close = vi.fn();
+
+    await select_mbox(trash_mbox());
+    await wait_for("settings.import_review_start");
+    await act(async () => {
+      root.render(<ImportModal is_open on_close={on_close} provider="mbox" />);
+    });
+    await act(async () => {
+      document.body.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      );
+    });
+
+    expect(on_close).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain("settings.import_review_start");
+  });
+
   it("goes back to file selection without importing", async () => {
     await select_mbox(trash_mbox());
     await wait_for("settings.import_review_start");
     await press("common.back");
 
     expect(stored_ids).toEqual([]);
-    expect(container.textContent).not.toContain("settings.import_review_start");
+    expect(document.body.textContent).not.toContain(
+      "settings.import_review_start",
+    );
   });
 });

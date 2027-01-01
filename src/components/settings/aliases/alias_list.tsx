@@ -82,7 +82,7 @@ import {
   sort_alias_entries,
   store_alias_sort_mode,
 } from "@/components/settings/aliases/alias_sort";
-import { AliasAtIcon } from "@/components/icons/alias_icons";
+import { AliasAtSolidIcon } from "@/components/icons/alias_icons";
 import { SearchField } from "@/components/ui/search_field";
 
 type FilterMode = "all" | "enabled" | "disabled" | "hidden";
@@ -255,7 +255,7 @@ function UndecryptableAliasCard({
               </Button>
             </div>
             {restore_error && (
-              <p className="text-xs text-[var(--color-danger)]">
+              <p className="text-xs text-red-600 dark:text-red-400">
                 {restore_error}
               </p>
             )}
@@ -689,7 +689,7 @@ export function AliasList({
     return (
       <div className="space-y-2">
         <IslandEmpty
-          icon={<AliasAtIcon className="w-6 h-6" />}
+          icon={<AliasAtSolidIcon className="w-6 h-6" />}
           title={t("settings.no_aliases_yet")}
         />
         <RecentlyDeletedAliasesSection
@@ -708,7 +708,6 @@ export function AliasList({
       <div className="flex flex-wrap items-center gap-2 mb-2">
         <SearchField
           placeholder={t("settings.alias_search_placeholder")}
-          size="sm"
           value={search_query}
           wrapper_class_name="flex-1 basis-48"
           on_value_change={set_search_query}
@@ -717,7 +716,10 @@ export function AliasList({
           value={filter_mode}
           onValueChange={(v) => set_filter_mode(v as FilterMode)}
         >
-          <SelectTrigger className="h-9 w-28">
+          <SelectTrigger
+            aria-label={t("mail.filter")}
+            className="h-10 w-auto min-w-28"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -745,7 +747,7 @@ export function AliasList({
         >
           <SelectTrigger
             aria-label={t("settings.alias_sort_label")}
-            className="h-9 w-auto min-w-36"
+            className="h-10 w-auto min-w-36"
           >
             <SelectValue />
           </SelectTrigger>
@@ -764,8 +766,8 @@ export function AliasList({
           </SelectContent>
         </Select>
         <Button
-          className="h-9 shrink-0"
-          size="md"
+          className="h-10 shrink-0"
+          size="lg"
           variant={bulk_mode ? "outline" : "depth"}
           onClick={() => (bulk_mode ? exit_bulk_mode() : set_bulk_mode(true))}
         >
@@ -833,6 +835,15 @@ export function AliasList({
             </Button>
           </div>
         </Island>
+      )}
+
+      {filtered_entries.length === 0 && (
+        <p
+          className="px-4 py-8 text-center text-sm text-txt-muted"
+          role="status"
+        >
+          {t("settings.address_change_alias_no_results")}
+        </p>
       )}
 
       <IslandStack ref={list_top_ref}>

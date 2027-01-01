@@ -48,6 +48,7 @@ import {
   get_current_account,
   update_account_device_id,
 } from "@/services/account_manager";
+import { show_session_ended_toast } from "@/components/toast/session_ended_toast";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
@@ -324,7 +325,7 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
         );
         if (cancelled) return;
         if (current) {
-          show_toast(t_ref.current("common.session_expired_sign_in"), "error");
+          show_session_ended_toast(t_ref.current);
         }
         set_gate_state("pair");
       } catch (init_err) {

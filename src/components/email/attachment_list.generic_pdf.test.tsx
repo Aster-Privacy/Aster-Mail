@@ -22,10 +22,12 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 const list_attachments_mock = vi.fn();
+const get_attachment_mock = vi.fn();
 const show_toast_mock = vi.fn();
 
 vi.mock("@/services/api/attachments", () => ({
   list_attachments: (...args: unknown[]) => list_attachments_mock(...args),
+  get_attachment: (...args: unknown[]) => get_attachment_mock(...args),
 }));
 
 vi.mock("@/components/toast/simple_toast", () => ({
@@ -191,6 +193,7 @@ async function click_card(el: HTMLElement) {
 describe("AttachmentList with a PDF sent as a generic binary type", () => {
   beforeEach(() => {
     list_attachments_mock.mockReset();
+    get_attachment_mock.mockReset();
     show_toast_mock.mockReset();
     captured = { blob: null, filename: "" };
 
@@ -247,6 +250,46 @@ describe("AttachmentList with a PDF sent as a generic binary type", () => {
     expect(viewer!.getAttribute("data-filename")).toBe("INVOICE.PDF");
     expect(captured.filename).toBe("");
     expect(show_toast_mock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["opens", true],
+    ["fails", false],
+  ])("shows that a PDF is opening until it %s", async (_name, succeeds) => {
+    const payload = await generic_attachment_payload("INVOICE.PDF", PDF_BYTES);
+    const [stored] = payload.data.attachments;
+    let settle: (value: unknown) => void = () => {};
+
+    list_attachments_mock.mockResolvedValue({
+      data: { total: 1, attachments: [{ ...stored, encrypted_data: "" }] },
+    });
+    get_attachment_mock.mockReturnValue(
+      new Promise((resolve) => {
+        settle = resolve;
+      }),
+    );
+
+    const el = await render_list();
+    const download = () =>
+      el.querySelector<HTMLButtonElement>(".message_attachment_download")!;
+
+    expect(download().disabled).toBe(false);
+
+    await click_card(el);
+
+    expect(download().disabled).toBe(true);
+    expect(download().querySelector(".animate-spin")).not.toBeNull();
+
+    await act(async () => {
+      settle(succeeds ? { data: stored } : { data: null });
+    });
+
+    await vi.waitFor(() => expect(download().disabled).toBe(false));
+    expect(download().querySelector(".animate-spin")).toBeNull();
+    expect(
+      el.ownerDocument.querySelector('[data-testid="pdf-preview-open"]') !==
+        null,
+    ).toBe(succeeds);
   });
 
   it("downloads the file when the bytes are not a PDF", async () => {

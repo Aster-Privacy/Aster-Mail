@@ -269,7 +269,7 @@ export function ContactGroupModal({
       </ModalBody>
 
       <ModalFooter>
-        <Button disabled={is_saving} variant="ghost" onClick={handle_close}>
+        <Button disabled={is_saving} variant="outline" onClick={handle_close}>
           {t("common.cancel")}
         </Button>
         <Button

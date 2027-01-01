@@ -49,6 +49,7 @@ import { use_search_modal } from "@/components/search/use_search_modal";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
 import { queue_rule_seed } from "@/stores/mail_rules_store";
 import { search_filters_to_rule_seed } from "@/components/mail_rules/search_filter_seed";
+import { StatusAlert } from "@/components/ui/status_alert";
 
 export { AdvancedSearchModal } from "@/components/search/advanced_search_modal";
 
@@ -335,25 +336,9 @@ export function SearchModal({
       >
         {state.error && (
           <div className="p-4">
-            <div
-              className="p-3 rounded-lg text-sm flex items-start gap-3"
-              style={{
-                backgroundColor: "rgba(239, 68, 68, 0.1)",
-                color: "var(--color-danger)",
-              }}
-            >
-              <svg
-                className="w-5 h-5 flex-shrink-0 mt-0.5"
-                fill="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
-              </svg>
-              <div>
-                <p className="font-medium">{t("mail.search_error")}</p>
-                <p className="text-xs mt-1 opacity-80">{state.error}</p>
-              </div>
-            </div>
+            <StatusAlert title={t("mail.search_error")} tone="error">
+              {state.error}
+            </StatusAlert>
           </div>
         )}
 
@@ -416,7 +401,7 @@ export function SearchModal({
               </span>
               <span
                 aria-hidden={!state.index_building}
-                className="flex items-center gap-1 text-amber-500"
+                className="flex items-center gap-1 text-amber-700 dark:text-[var(--color-warning)]"
                 style={{
                   visibility: state.index_building ? "visible" : "hidden",
                 }}
@@ -526,8 +511,7 @@ export function SearchModal({
   const fallback_style: React.CSSProperties = {
     position: "fixed",
     top: 56,
-    left: "50%",
-    transform: "translateX(-50%)",
+    left: "max(16px, calc(50vw - 360px))",
     width: "min(720px, calc(100vw - 32px))",
     zIndex: 60,
   };

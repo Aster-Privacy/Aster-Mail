@@ -21,6 +21,8 @@
 import type { SpecialOfferStatus } from "@/services/api/offers";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { reset_unasked_window } from "@/lib/unasked_window";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
@@ -203,6 +205,7 @@ function dialog_title_shown(): boolean {
 
 describe("SpecialOfferModal mounted by a manual open", () => {
   beforeEach(() => {
+    reset_unasked_window();
     close_special_offer();
     window.history.pushState({}, "", "/");
   });
@@ -370,6 +373,7 @@ function hero_text(): string {
 
 describe("SpecialOfferModal under the Black Friday offer", () => {
   beforeEach(() => {
+    reset_unasked_window();
     close_special_offer();
     window.history.pushState({}, "", "/");
     vi.mocked(start_hosted_checkout).mockClear();
@@ -532,6 +536,8 @@ describe("SpecialOfferModal currency", () => {
   let language_spy: ReturnType<typeof vi.spyOn> | null = null;
 
   beforeEach(() => {
+
+    reset_unasked_window();
     close_special_offer();
     window.history.pushState({}, "", "/");
     vi.mocked(start_hosted_checkout).mockClear();
@@ -626,6 +632,7 @@ function gift_input(code: string): HTMLInputElement {
 
 describe("SpecialOfferModal gifts", () => {
   beforeEach(() => {
+    reset_unasked_window();
     close_special_offer();
     window.history.pushState({}, "", "/");
     h.update_preference.mockClear();

@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
@@ -114,5 +114,27 @@ describe("TopBarLogo", () => {
         expect(existsSync(resolve("public", src.slice(1))), src).toBe(true);
       }
     }
+  });
+});
+
+describe("search bar position", () => {
+  it("does not depend on whether the sidebar is collapsed", () => {
+    const source = readFileSync("src/components/layout/top_bar.tsx", "utf8");
+
+    expect(source).toContain(
+      "const is_rail_header = is_tablet && !is_mobile && !is_settings_view;",
+    );
+    expect(source).toContain("is_full_width={is_mobile}");
+  });
+});
+
+describe("top bar offers on a phone", () => {
+  it("leaves the whole width to search by hiding each button's wrapper", () => {
+    const source = readFileSync("src/components/layout/top_bar.tsx", "utf8");
+
+    expect(source).not.toMatch(/<Button\s+className="[^"]*\bhidden\b/);
+    expect(
+      source.match(/<span className="hidden sm:inline-flex">\s*<Tooltip/g),
+    ).toHaveLength(2);
   });
 });

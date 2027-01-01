@@ -29,7 +29,6 @@ function without_mask_ids(markup: string | undefined): string | undefined {
   return markup?.replace(/(not_spam|mark_unread)_[A-Za-z0-9_]+/g, "$1");
 }
 
-
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key, language: "en" }),
 }));
@@ -93,6 +92,7 @@ function icon_markup(Icon: Icon): string | undefined {
 function render_sheet(
   is_spam: boolean,
   on_labels?: () => void,
+  on_unsnooze?: () => void,
 ): HTMLDivElement {
   const container = document.createElement("div");
   const noop = () => {};
@@ -124,6 +124,7 @@ function render_sheet(
         on_reply_all={noop}
         on_report_phishing={noop}
         on_snooze={noop}
+        on_unsnooze={on_unsnooze}
         on_spam={noop}
         on_toggle_all_dark_mode={noop}
         on_toggle_dark_mode={noop}
@@ -181,5 +182,19 @@ describe("MobileActionMenuSheet spam icons", () => {
 
     act(() => root?.unmount());
     expect(render_sheet(false).textContent).not.toContain("common.labels");
+  });
+
+  it("ends a snooze only for a snoozed message", () => {
+    const on_unsnooze = vi.fn();
+    const container = render_sheet(false, undefined, on_unsnooze);
+    const row = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent === "mail.unsnooze",
+    );
+
+    act(() => row!.click());
+    expect(on_unsnooze).toHaveBeenCalledTimes(1);
+
+    act(() => root?.unmount());
+    expect(render_sheet(false).textContent).not.toContain("mail.unsnooze");
   });
 });

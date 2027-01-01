@@ -107,6 +107,7 @@ import {
   update_contact_encrypted,
 } from "@/services/api/contacts";
 import { is_contact_trashed } from "@/lib/contact_trash";
+import { fold_search_text } from "@/utils/search_fold";
 import { contact_index_letter } from "@/lib/contact_index_letter";
 import {
   contact_to_form_data,
@@ -162,9 +163,17 @@ function display_name(contact: DecryptedContact) {
 }
 
 function haystack(contact: DecryptedContact) {
-  return `${display_name(contact)} ${contact.emails.join(" ")} ${
-    contact.company || ""
-  }`.toLowerCase();
+  return fold_search_text(
+    [
+      display_name(contact),
+      contact.nickname,
+      contact.company,
+      contact.phone,
+      ...contact.emails,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
 }
 
 function format_address(contact: DecryptedContact) {
@@ -452,11 +461,10 @@ export function QuickContactsPanel({
     set_merge_targets([]);
   }, [is_open]);
 
-  use_escape_layer(is_open, on_close, "quick_contacts_panel", false);
   use_panel_inset(is_open, panel_ref);
 
   const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase();
+    const needle = fold_search_text(query.trim());
     const in_group = group_filter
       ? contacts.filter((c) => (c.groups ?? []).includes(group_filter))
       : contacts;
@@ -533,6 +541,18 @@ export function QuickContactsPanel({
   const close_detail = useCallback(() => {
     set_detail_id(null);
   }, []);
+
+  const handle_escape = useCallback(() => {
+    if (detail_contact) {
+      close_detail();
+
+      return;
+    }
+
+    on_close();
+  }, [detail_contact, close_detail, on_close]);
+
+  use_escape_layer(is_open, handle_escape, "quick_contacts_panel", false);
 
   const detail_emails_key = detail_contact
     ? detail_contact.emails.map((email) => email.toLowerCase()).join("\n")
@@ -704,6 +724,18 @@ export function QuickContactsPanel({
     [t],
   );
 
+  const copy_name = useCallback(
+    async (name: string) => {
+      try {
+        await navigator.clipboard.writeText(name);
+        show_toast(t("common.copied_to_clipboard"), "success");
+      } catch {
+        show_toast(t("common.failed_to_copy"), "error");
+      }
+    },
+    [t],
+  );
+
   const open_full = useCallback(() => {
     navigate("/contacts");
     on_close();
@@ -748,9 +780,15 @@ export function QuickContactsPanel({
 
   const select_all_visible = useCallback(() => {
     set_selected_ids((prev) => {
-      if (prev.size === visible.length) return new Set();
+      const next = new Set(prev);
+      const is_all_selected = visible.every((contact) => prev.has(contact.id));
 
-      return new Set(visible.map((contact) => contact.id));
+      for (const contact of visible) {
+        if (is_all_selected) next.delete(contact.id);
+        else next.add(contact.id);
+      }
+
+      return next;
     });
   }, [visible]);
 
@@ -936,7 +974,7 @@ export function QuickContactsPanel({
         } z-10`}
       >
         {detail_contact ? (
-          <div className="flex h-12 flex-shrink-0 items-center gap-1 ps-2 pe-2">
+          <div className="flex h-14 flex-shrink-0 items-center gap-1 ps-2 pe-4">
             <Tooltip position="bottom" tip={t("common.back")}>
               <Button
                 aria-label={t("common.back")}
@@ -945,11 +983,11 @@ export function QuickContactsPanel({
                 variant="ghost"
                 onClick={close_detail}
               >
-                <ArrowLeftIcon className="h-4 w-4" />
+                <ArrowLeftIcon className="h-4 w-4 rtl:-scale-x-100" />
               </Button>
             </Tooltip>
             <h2
-              className="min-w-0 flex-1 truncate text-[15px] font-medium text-txt-primary"
+              className="min-w-0 flex-1 truncate text-[16px] font-medium text-txt-primary"
               title={display_name(detail_contact)}
             >
               {display_name(detail_contact)}
@@ -965,10 +1003,10 @@ export function QuickContactsPanel({
                 <PencilIcon className="h-4 w-4" />
               </Button>
             </Tooltip>
-            <Tooltip position="bottom" tip={t("common.close")}>
+            <Tooltip position="left" tip={t("common.close")}>
               <Button
                 aria-label={t("common.close")}
-                className="h-8 w-8 flex-shrink-0 text-txt-secondary"
+                className="aster_popup_close"
                 size="icon"
                 variant="ghost"
                 onClick={on_close}
@@ -978,7 +1016,7 @@ export function QuickContactsPanel({
             </Tooltip>
           </div>
         ) : is_selecting ? (
-          <div className="flex h-12 flex-shrink-0 items-center gap-1 ps-2 pe-2">
+          <div className="flex h-14 flex-shrink-0 items-center gap-1 ps-2 pe-4">
             <Tooltip position="bottom" tip={t("common.clear_selection")}>
               <Button
                 aria-label={t("common.clear_selection")}
@@ -1087,7 +1125,7 @@ export function QuickContactsPanel({
                   {t("common.print_contacts")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  className="text-[var(--color-danger)]"
+                  className="text-red-600 dark:text-red-400"
                   disabled={is_bulk_busy}
                   onSelect={() => set_is_confirm_delete_open(true)}
                 >
@@ -1098,7 +1136,7 @@ export function QuickContactsPanel({
             </DropdownMenu>
           </div>
         ) : (
-          <div className="flex h-12 flex-shrink-0 items-center gap-1 ps-3 pe-2">
+          <div className="flex h-14 flex-shrink-0 items-center gap-1 ps-3 pe-4">
             <div className="quick_contacts_search flex h-8 min-w-0 flex-1 items-center gap-2 rounded-full px-3">
               <MagnifyingGlassIcon className="h-4 w-4 flex-shrink-0 text-txt-muted" />
               <input
@@ -1160,10 +1198,10 @@ export function QuickContactsPanel({
                 <PlusIcon className="h-4 w-4" />
               </Button>
             </Tooltip>
-            <Tooltip position="bottom" tip={t("common.close")}>
+            <Tooltip position="left" tip={t("common.close")}>
               <Button
                 aria-label={t("common.close")}
-                className="h-8 w-8 flex-shrink-0 text-txt-secondary"
+                className="aster_popup_close"
                 size="icon"
                 variant="ghost"
                 onClick={on_close}
@@ -1321,7 +1359,11 @@ export function QuickContactsPanel({
                   <p className="min-w-0 text-[15px] font-medium text-txt-primary">
                     <ExpandableName
                       key={detail_contact.id}
+                      copy_label={t("common.copy_value")}
                       name={display_name(detail_contact)}
+                      on_copy={() =>
+                        void copy_name(display_name(detail_contact))
+                      }
                     />
                   </p>
                   {detail_contact.is_favorite && (
@@ -1340,7 +1382,7 @@ export function QuickContactsPanel({
                   <p className="mt-0.5 max-w-full break-words text-[12.5px] text-txt-muted">
                     {[detail_contact.job_title, detail_contact.company]
                       .filter(Boolean)
-                      .join(" · ")}
+                      .join(", ")}
                   </p>
                 )}
                 {detail_contact.emails[0] && (
@@ -1403,7 +1445,7 @@ export function QuickContactsPanel({
                             t={t}
                           />
                         </span>
-                        <Square2StackIcon className="h-4 w-4 flex-shrink-0 text-txt-muted opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+                        <Square2StackIcon className="h-4 w-4 flex-shrink-0 text-txt-muted opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100" />
                       </button>
                     ))}
                   </div>
@@ -1605,7 +1647,7 @@ export function QuickContactsPanel({
                               )}
                           </span>
                         </button>
-                        <span className="relative z-[1] flex flex-shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                        <span className="relative z-[1] flex flex-shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
                           {contact.emails[0] && (
                             <>
                               <Tooltip
@@ -1693,7 +1735,7 @@ export function QuickContactsPanel({
         confirm_text={t("common.delete_contacts")}
         is_loading={is_bulk_busy}
         is_open={is_confirm_delete_open}
-        message={t("common.delete_contacts_confirm", {
+        message={t("common.delete_contacts_confirmation", {
           count: selection_count,
         })}
         on_cancel={() => set_is_confirm_delete_open(false)}

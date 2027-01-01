@@ -37,6 +37,7 @@ import { use_forward_modal } from "@/components/modals/hooks/use_forward_modal";
 import { ReplyBody } from "@/components/modals/reply/reply_body";
 import { ForwardBody } from "@/components/modals/forward/forward_body";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
+import { ConfirmModal } from "@/components/email/inbox/inbox_confirmation_dialog";
 import { use_should_reduce_motion } from "@/provider";
 import { handle_composer_key } from "@/lib/composer_keys";
 import { use_i18n } from "@/lib/i18n/context";
@@ -248,6 +249,37 @@ export const InlineReplyComposer = forwardRef<
     reply_target_id,
   });
 
+  const [mode_after_discard, set_mode_after_discard] = useState<
+    "reply" | "reply_all" | null
+  >(null);
+
+  const leave_forward_for = (mode: "reply" | "reply_all") => {
+    if (inline_mode === "forward" && forward_modal.has_unsaved_content()) {
+      set_mode_after_discard(mode);
+      forward_modal.request_discard();
+
+      return;
+    }
+
+    on_set_inline_mode?.(mode);
+  };
+
+  const cancel_forward_discard = () => {
+    set_mode_after_discard(null);
+    forward_modal.cancel_discard();
+  };
+
+  const confirm_forward_discard = () => {
+    if (!mode_after_discard) {
+      forward_modal.confirm_discard();
+
+      return;
+    }
+
+    cancel_forward_discard();
+    on_set_inline_mode?.(mode_after_discard);
+  };
+
   const reveal_reply_field = (target: "to" | "cc" | "bcc") => {
     if (target === "cc") reply_modal.set_show_cc(true);
     if (target === "bcc") reply_modal.set_show_bcc(true);
@@ -387,18 +419,16 @@ export const InlineReplyComposer = forwardRef<
                 inline_mode,
                 "w-4 h-4 flex-shrink-0 text-txt-muted",
               )}
-              <ChevronDownIcon className="w-3 h-3 text-txt-muted" />
+              <ChevronDownIcon className="w-4 h-4 text-txt-secondary" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="min-w-40">
-            <DropdownMenuItem onClick={() => on_set_inline_mode?.("reply")}>
+            <DropdownMenuItem onClick={() => leave_forward_for("reply")}>
               {render_mode_icon("reply", "w-4 h-4 me-2")}
               {t("mail.reply")}
             </DropdownMenuItem>
             {(original_to?.length ?? 0) + (original_cc?.length ?? 0) >= 2 && (
-              <DropdownMenuItem
-                onClick={() => on_set_inline_mode?.("reply_all")}
-              >
+              <DropdownMenuItem onClick={() => leave_forward_for("reply_all")}>
                 {render_mode_icon("reply_all", "w-4 h-4 me-2")}
                 {t("mail.reply_all")}
               </DropdownMenuItem>
@@ -460,7 +490,9 @@ export const InlineReplyComposer = forwardRef<
           <IslandIconButton
             label={t("common.close")}
             title={t("common.close")}
-            onClick={on_close}
+            onClick={
+              inline_mode === "forward" ? forward_modal.handle_close : on_close
+            }
           >
             <XMarkIcon className="w-5 h-5" />
           </IslandIconButton>
@@ -846,6 +878,7 @@ export const InlineReplyComposer = forwardRef<
       handle_scheduled_send={forward_modal.handle_scheduled_send}
       handle_template_select={forward_modal.handle_template_select}
       is_forward_visible={forward_modal.is_forward_visible}
+      is_loading_attachments={forward_modal.is_loading_attachments}
       is_minimized={false}
       is_plain_text_mode={forward_modal.is_plain_text_mode}
       is_scheduling={forward_modal.is_scheduling}
@@ -853,7 +886,7 @@ export const InlineReplyComposer = forwardRef<
       last_saved_time={forward_modal.last_saved_time}
       message_content={forward_modal.forward_message}
       message_editor_ref={forward_modal.message_editor_ref}
-      on_discard={on_close}
+      on_discard={forward_modal.handle_close}
       priority={forward_modal.priority}
       recipients_count={forward_modal.recipients.to.length}
       reduce_motion={reduce_motion}
@@ -883,6 +916,22 @@ export const InlineReplyComposer = forwardRef<
       withheld_attachment_names={forward_modal.withheld_attachment_names}
     />
   );
+
+  const discard_dialog =
+    inline_mode === "forward" ? (
+      <ConfirmModal
+        hide_dont_ask
+        confirm_text={t("mail.discard")}
+        confirm_variant="destructive"
+        description={t("common.unsaved_changes_body")}
+        dont_ask={false}
+        on_cancel={cancel_forward_discard}
+        on_confirm={confirm_forward_discard}
+        on_dont_ask_change={() => {}}
+        show={forward_modal.is_discard_open}
+        title={t("common.unsaved_changes_title")}
+      />
+    ) : null;
 
   const set_refs = useCallback(
     (node: HTMLDivElement | null) => {
@@ -934,12 +983,13 @@ export const InlineReplyComposer = forwardRef<
           {forward_fields}
           {body}
         </div>
+        {discard_dialog}
       </>,
       document.body,
     );
   }
 
-  return (
+  const composer = (
     <div
       ref={set_refs}
       className="overflow-hidden [&_[contenteditable]]:!min-h-[120px]"
@@ -971,5 +1021,12 @@ export const InlineReplyComposer = forwardRef<
       {forward_fields}
       {body}
     </div>
+  );
+
+  return (
+    <>
+      {composer}
+      {discard_dialog}
+    </>
   );
 });

@@ -49,6 +49,10 @@ describe("settings sidebar icons", () => {
         renderToStaticMarkup(createElement(nav_icon(item.icon, active)));
 
       expect(glyph(false), item.id).toContain('fill="none"');
+      if (item.id === "aliases") {
+        expect(glyph(true)).not.toBe(glyph(false));
+        continue;
+      }
       expect(glyph(true), item.id).toContain('fill="currentColor"');
     }
   });

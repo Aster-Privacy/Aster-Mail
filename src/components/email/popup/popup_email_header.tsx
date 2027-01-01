@@ -37,7 +37,6 @@ import type { ExternalContentReport } from "@/lib/html_sanitizer";
 
 import { useState, useMemo, useSyncExternalStore } from "react";
 import { ChevronDownIcon } from "@heroicons/react/16/solid";
-import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import {
   live_sender_identity_reader,
@@ -91,12 +90,10 @@ interface PopupEmailHeaderProps {
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
   email: DecryptedEmail;
   mail_item: MailItem | null;
-  is_fullscreen: boolean;
   thread_messages: DecryptedThreadMessage[];
   pending_thread_count?: number;
   timestamp_date: React.MutableRefObject<Date | null>;
   snoozed_until?: string;
-  on_close: () => void;
   on_compose?: (email: string) => void;
   tracking_report?: ExternalContentReport | null;
   label_hints?: {
@@ -115,12 +112,10 @@ export function PopupEmailHeader({
   t,
   email: opened_email,
   mail_item,
-  is_fullscreen,
   thread_messages,
   pending_thread_count = 0,
   timestamp_date,
   snoozed_until,
-  on_close,
   on_compose,
   tracking_report,
   label_hints,
@@ -340,15 +335,6 @@ export function PopupEmailHeader({
         </div>
         {email.expires_at && (
           <ExpirationCountdown expires_at={email.expires_at} size="sm" />
-        )}
-        {is_fullscreen && (
-          <button
-            aria-label={t("common.close")}
-            className="p-1 rounded hover:bg-[var(--aster-hover)] transition-colors flex-shrink-0"
-            onClick={on_close}
-          >
-            <XMarkIcon className="w-5 h-5 text-txt-muted" />
-          </button>
         )}
       </div>
 

@@ -69,3 +69,29 @@
 .aster_switch_lg .aster_switch_input:checked + .aster_switch_track .aster_switch_thumb {
   transform: translateX(20px);
 }
+
+:root .growing_text_area.aster_input:focus-within,
+:root :is(.aster_input.aster_input, .link_device_code_input):focus {
+  border-color: transparent;
+  box-shadow: none;
+  outline: 2px solid var(--accent-color, #3b82f6);
+  outline-offset: -2px;
+}
+
+:root .aster_input.aster_input_success:focus {
+  outline-color: var(--color-success, #22c55e);
+}
+
+:root .aster_input.aster_input.aster_input_error,
+:root .aster_input.aster_input.aster_input_error:focus {
+  border-color: transparent;
+  box-shadow: none;
+  outline: 2px solid var(--color-danger, #ef4444);
+  outline-offset: -2px;
+}
+
+.growing_text_area.aster_input {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+}

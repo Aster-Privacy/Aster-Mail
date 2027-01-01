@@ -998,6 +998,45 @@ describe("reply modal drafts around a send", () => {
     expect(mocks.send_reply).toHaveBeenCalledTimes(1);
   });
 
+  it("says that a scheduled reply is sent without its priority", async () => {
+    const { create_scheduled_email } = await import("@/services/api/scheduled");
+    const { show_toast } = await import("@/components/toast/simple_toast");
+
+    vi.mocked(create_scheduled_email).mockReset();
+    vi.mocked(create_scheduled_email).mockResolvedValue({
+      data: { id: "scheduled_priority" },
+    } as never);
+    vi.mocked(show_toast).mockClear();
+    recall.mockReturnValue({ missing: NO_KINDS, is_complete: true });
+    await render_hook(options_draft_props({}));
+    await type_reply("<p>See you</p>");
+    await act(async () => {
+      latest!.set_priority("high");
+      latest!.set_scheduled_time(new Date(Date.now() + 86_400_000));
+    });
+    await act(async () => {
+      await latest!.handle_scheduled_send();
+    });
+
+    expect(create_scheduled_email).toHaveBeenCalledTimes(1);
+    expect(show_toast).toHaveBeenCalledWith(
+      "common.scheduled_no_priority",
+      "info",
+    );
+  });
+
+  it("starts the next reply with normal priority", async () => {
+    const props = options_draft_props({});
+
+    await render_hook(props);
+    await act(async () => latest!.set_priority("high"));
+    expect(latest!.priority).toBe("high");
+
+    await render_hook({ ...props, is_open: false });
+
+    expect(latest!.priority).toBe("normal");
+  });
+
   it.each([[false], [true]])(
     "holds a reply draft that is not confirmed as yours, scheduled: %s",
     async (is_scheduled) => {

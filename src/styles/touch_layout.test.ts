@@ -24,6 +24,7 @@ import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
 
 const globals = readFileSync(resolve("src/styles/globals.css"), "utf8");
+const mobile = readFileSync(resolve("src/styles/mobile.css"), "utf8");
 
 function root_blocks(): string[] {
   return Array.from(globals.matchAll(/(^|\n):root\s*\{([^}]*)\}/g), (m) => m[2]);
@@ -51,6 +52,29 @@ describe("touch layout styles", () => {
     );
 
     expect(touch_block?.[1]).toMatch(/font-size:\s*16px/);
+  });
+
+  it("keeps every text box at 16px or larger on touch screens so focus does not zoom", () => {
+    const touch_block = mobile.match(
+      /@media \(hover: none\) and \(pointer: coarse\)\s*\{([^{}]*)\{([^{}]*)\}\s*\}/,
+    );
+    const selectors = (touch_block?.[1] ?? "")
+      .split(",")
+      .map((selector) => selector.trim());
+
+    for (const selector of [
+      "input.aster_input",
+      "textarea",
+      '[role="dialog"] .aster_modal_body .aster_input',
+      "[data-settings-page] .aster_island input.aster_input_md",
+      "input[data-compose-tab]",
+      "[data-compose-editor]",
+    ]) {
+      expect(selectors).toContain(selector);
+    }
+    expect(touch_block?.[2]).toMatch(
+      /font-size:\s*max\(\s*16px,[^;]*var\(--font-scale, 1\)/,
+    );
   });
 
   it("leaves the desktop search field size alone", () => {

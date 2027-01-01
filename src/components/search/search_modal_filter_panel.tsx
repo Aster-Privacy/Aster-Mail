@@ -66,7 +66,7 @@ const WITHIN_LABEL_KEYS: Record<
 
 const ANY_TIME = "any";
 
-const TRIGGER_CLASS = "h-9 text-[13px]";
+const TRIGGER_CLASS = "search_filter_select";
 
 const DATE_FIELD_CLASS =
   "aster_input aster_input_md h-9 w-full text-[13px] text-txt-primary";

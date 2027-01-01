@@ -478,7 +478,7 @@ export function UpdateCard({
 
   const subtitle =
     phase === "downloading"
-      ? [size_text, time_left].filter(Boolean).join(" · ") ||
+      ? [size_text, time_left].filter(Boolean).join(", ") ||
         t("settings.updates_card_preparing_detail")
       : phase === "preparing"
         ? t("settings.updates_card_preparing_detail")
@@ -557,7 +557,7 @@ export function UpdateCard({
         {can_dismiss && (
           <button
             aria-label={t("common.dismiss")}
-            className="-me-1 flex h-7 w-7 flex-shrink-0 items-center justify-center self-start rounded-lg text-txt-muted transition-colors hover:bg-surf-hover hover:text-txt-primary"
+            className="aster_popup_close self-start"
             type="button"
             onClick={on_dismiss}
           >

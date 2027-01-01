@@ -24,6 +24,7 @@ import { createRoot, type Root } from "react-dom/client";
 
 import { CommandPalette } from "@/components/search/command_palette";
 import { KEYBOARD_SHORTCUTS } from "@/constants/keyboard_shortcuts";
+import { scan_received_items } from "@/services/bulk_mail_scan";
 import { report_refresh } from "@/services/inbox_refresh";
 
 declare global {
@@ -242,6 +243,24 @@ describe("CommandPalette", () => {
     expect(mocks.show_toast).not.toHaveBeenCalled();
     expect(on_close).toHaveBeenCalledTimes(1);
   });
+
+  it.each(["mail.mark_all_read", "mail.archive_all_read_emails"])(
+    "says the server could not be reached when %s cannot load mail",
+    async (command) => {
+      vi.mocked(scan_received_items).mockResolvedValue({
+        items: [],
+        reached_cap: false,
+        failed: true,
+      });
+      render_palette();
+      await act(async () => row(command).click());
+
+      expect(mocks.show_action_toast).toHaveBeenCalledTimes(1);
+      expect(mocks.show_action_toast.mock.calls[0][0].message).toBe(
+        "errors.connection_failed",
+      );
+    },
+  );
 
   it("refreshes the mail list when Refresh inbox is clicked", () => {
     render_palette();

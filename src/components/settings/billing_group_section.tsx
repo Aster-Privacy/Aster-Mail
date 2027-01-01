@@ -24,6 +24,7 @@ import {
   BillingSection,
   OnionBillingSection,
   FamilySection,
+  StorageSection,
 } from "./settings_lazy_sections";
 
 import { FamilyInvitationCards } from "@/components/family/family_invitation_cards";
@@ -34,7 +35,7 @@ import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
 import { FamilySkeleton } from "@/components/settings/billing/family_section/family_ui";
 import { is_onion_host } from "@/lib/onion_host";
 
-type BillingTab = "billing" | "family";
+type BillingTab = "billing" | "storage" | "family";
 
 interface BillingGroupSectionProps {
   is_family_plan: boolean;
@@ -48,10 +49,16 @@ export function BillingGroupSection({
   const tab_keys = useMemo<readonly BillingTab[]>(() => {
     const keys: BillingTab[] = ["billing"];
 
+    if (!on_onion) keys.push("storage");
     if (is_family_plan) keys.push("family");
 
     return keys;
-  }, [is_family_plan]);
+  }, [is_family_plan, on_onion]);
+  const tab_labels: Record<BillingTab, string> = {
+    billing: t("settings.plan_tab"),
+    storage: t("settings.storage"),
+    family: t("settings.plan_type_family"),
+  };
   const { active_tab, handle_tab_change, render_tab } = use_settings_tabs(
     tab_keys,
     "billing",
@@ -67,10 +74,7 @@ export function BillingGroupSection({
           on_change={handle_tab_change}
           tabs={tab_keys.map((key) => ({
             key,
-            label:
-              key === "billing"
-                ? t("settings.billing")
-                : t("settings.plan_type_family"),
+            label: tab_labels[key],
           }))}
         />
       )}
@@ -81,6 +85,13 @@ export function BillingGroupSection({
           {on_onion ? <OnionBillingSection /> : <BillingSection />}
         </Suspense>,
       )}
+      {!on_onion &&
+        render_tab(
+          "storage",
+          <Suspense fallback={<SettingsSkeleton />}>
+            <StorageSection />
+          </Suspense>,
+        )}
       {is_family_plan &&
         render_tab(
           "family",

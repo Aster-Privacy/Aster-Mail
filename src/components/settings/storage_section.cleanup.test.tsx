@@ -127,6 +127,19 @@ describe("StorageSection spam cleanup", () => {
     container.remove();
   });
 
+  it("opens when the server sends no categories", async () => {
+    mocked_overview.mockResolvedValue({
+      data: { ...OVERVIEW, categories: undefined },
+    } as never);
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await act(async () => {
+      root.render(<StorageSection />);
+    });
+
+    expect(container.textContent).toContain("settings.");
+  });
+
   it("runs the purge and re-enables the button when confirmed", async () => {
     let resolve_purge: (value: unknown) => void = () => {};
 

@@ -99,9 +99,7 @@ function query(id: string): HTMLElement | null {
 }
 
 function confirm_button(): HTMLButtonElement {
-  return container.querySelector(
-    "button.aster_btn_primary",
-  ) as HTMLButtonElement;
+  return container.querySelector("button.aster_btn_depth") as HTMLButtonElement;
 }
 
 beforeEach(() => {

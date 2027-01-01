@@ -30,6 +30,7 @@ import {
 } from "@heroicons/react/24/solid";
 import { PlusIcon } from "@heroicons/react/16/solid";
 import {
+  Button,
   Island,
   IslandDivider,
   IslandEmpty,
@@ -180,12 +181,12 @@ export function KidsContent({ group }: { group: FamilyGroupResponse }) {
     const r = await list_reservations();
 
     if (r.data) {
-      set_reservations(r.data.reservations);
+      set_reservations(r.data.reservations ?? []);
       set_seats_used(r.data.seats_used);
       set_max_members(r.data.max_members);
       set_seat_breakdown(r.data.seats ?? null);
       kids_cache.set(group.id, {
-        reservations: r.data.reservations,
+        reservations: r.data.reservations ?? [],
         seats_used: r.data.seats_used,
         max_members: r.data.max_members,
         seat_breakdown: r.data.seats ?? null,
@@ -618,7 +619,7 @@ export function KidsContent({ group }: { group: FamilyGroupResponse }) {
                       r.status === "claimed"
                         ? t("settings.fam_kids_claimed_active")
                         : r.label
-                          ? `${r.label} · ${format_bytes(r.allocated_storage_bytes)}`
+                          ? `${r.label}, ${format_bytes(r.allocated_storage_bytes)}`
                           : format_bytes(r.allocated_storage_bytes)
                     }
                     icon={family_row_icon(UserIcon)}
@@ -712,23 +713,21 @@ export function KidsContent({ group }: { group: FamilyGroupResponse }) {
           </ModalDescription>
         </ModalHeader>
         <ModalFooter>
-          <PillButton
+          <Button
             disabled={releasing}
-            variant="ghost"
+            variant="outline"
             onClick={() => set_release_target(null)}
           >
             {t("settings.fam_kids_cancel")}
-          </PillButton>
-          <PillButton
+          </Button>
+          <Button
             disabled={releasing}
-            leading={
-              releasing ? <ButtonSpinner /> : <TrashIcon className="h-4 w-4" />
-            }
-            variant="danger"
+            variant="destructive"
             onClick={confirm_release}
           >
+            {releasing ? <ButtonSpinner /> : <TrashIcon className="h-4 w-4" />}
             {t("settings.fam_kids_release_btn")}
-          </PillButton>
+          </Button>
         </ModalFooter>
       </Modal>
     </div>

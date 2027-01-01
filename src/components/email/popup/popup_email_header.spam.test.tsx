@@ -72,11 +72,9 @@ function render(is_spam: boolean | undefined) {
             timestamp: "2026-10-01T09:16:00Z",
           } as never
         }
-        is_fullscreen={false}
         is_hint_visible={() => true}
         label_tokens={[]}
         mail_item={{ id: "1", is_spam } as never}
-        on_close={() => {}}
         t={(key) => key}
         thread_messages={[]}
         timestamp_date={{ current: null }}

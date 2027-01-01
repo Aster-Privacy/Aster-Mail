@@ -133,17 +133,15 @@ export function BlockSenderDialog({
       }}
     >
       <AlertDialogContent
-        className="gap-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-[460px]"
+        className="gap-0 p-0"
         on_overlay_click={() => {
           if (!is_submitting) on_cancel();
         }}
       >
         <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-6 pb-4">
-            <AlertDialogHeader className="space-y-2 text-start">
-              <AlertDialogTitle className="text-[16px] font-semibold [overflow-wrap:anywhere]">
-                {title}
-              </AlertDialogTitle>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{title}</AlertDialogTitle>
               <AlertDialogDescription className="sr-only">
                 {t("settings.block_mode_label")}
               </AlertDialogDescription>
@@ -214,9 +212,9 @@ export function BlockSenderDialog({
             </div>
           </div>
 
-          <AlertDialogFooter className="flex-row flex-wrap gap-3 px-6 pb-6 pt-2 sm:justify-end max-sm:pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
+          <AlertDialogFooter className="px-6 pb-6 pt-2 max-sm:pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
             <Button
-              className="mt-0 whitespace-nowrap max-sm:flex-1"
+              className="whitespace-nowrap"
               disabled={is_submitting}
               variant="outline"
               onClick={on_cancel}
@@ -224,10 +222,10 @@ export function BlockSenderDialog({
               {t("common.cancel")}
             </Button>
             <Button
-              className="whitespace-nowrap max-sm:flex-1"
+              className="whitespace-nowrap"
               disabled={!can_submit || is_submitting}
               is_loading={is_submitting}
-              variant="depth_destructive"
+              variant="destructive"
               onClick={on_confirm}
             >
               {t("common.block")}

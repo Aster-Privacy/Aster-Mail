@@ -97,7 +97,8 @@ function SecureFileModal({
       animate={{ opacity: 1 }}
       aria-label={filename}
       aria-modal="true"
-      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center p-4 outline-none"
+      className="fixed inset-0 z-[90] flex flex-col items-center justify-center p-4 outline-none"
+      data-toast-clear="controls"
       data-testid="secure-file-preview"
       exit={{ opacity: 0 }}
       initial={{ opacity: 0 }}

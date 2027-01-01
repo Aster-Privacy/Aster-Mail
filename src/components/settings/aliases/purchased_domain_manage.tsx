@@ -20,6 +20,7 @@
 //
 import type { DomainOrder } from "@/services/api/domains";
 
+import { readable_error } from "@/lib/readable_error";
 import {
   ArrowPathIcon,
   ArrowRightStartOnRectangleIcon,
@@ -64,7 +65,7 @@ import { FLOATING_ROW_CLASS } from "@/components/settings/aliases/domain_purchas
 import { format_registry_day } from "@/components/settings/aliases/registry_date";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 
-const SUPPORT_ADDRESS = "hello@astermail.org";
+const SUPPORT_ADDRESS = "hello@aster.me";
 const EXPIRING_SOON_DAYS = 30;
 const TRANSFER_LOCK_DAYS = 60;
 const MAIL_SETUP_PATH = "/domains/manage";
@@ -338,9 +339,7 @@ export function PurchasedDomainManageView({
     hint: string,
     control: React.ReactNode,
   ) => (
-    <div
-      className={`flex items-center justify-between gap-4 ${FLOATING_ROW}`}
-    >
+    <div className={`flex items-center justify-between gap-4 ${FLOATING_ROW}`}>
       <div className="min-w-0">
         <p className="text-[14px] font-medium leading-5 text-txt-primary">
           {title}
@@ -372,7 +371,7 @@ export function PurchasedDomainManageView({
               <dd
                 className={`mt-0.5 text-[13px] leading-5 ${
                   row.danger
-                    ? "text-[var(--color-danger)]"
+                    ? "text-red-600 dark:text-red-400"
                     : "text-txt-secondary"
                 }`}
               >
@@ -452,7 +451,7 @@ export function PurchasedDomainManageView({
         </div>
         {auto_renew_error && (
           <p
-            className="px-1 pt-2 text-xs text-[var(--color-danger)]"
+            className="px-1 pt-2 text-xs text-red-600 dark:text-red-400"
             role="alert"
           >
             {auto_renew_error}
@@ -466,7 +465,7 @@ export function PurchasedDomainManageView({
         )}
         {renew_error && (
           <p
-            className="px-1 pt-2 text-xs text-[var(--color-danger)]"
+            className="px-1 pt-2 text-xs text-red-600 dark:text-red-400"
             role="alert"
           >
             {renew_error}
@@ -709,9 +708,7 @@ export function PurchasedDomainManage({
       );
     } catch (err) {
       set_renew_error(
-        err instanceof Error
-          ? err.message
-          : t("common.something_went_wrong_try_again"),
+        readable_error(err, t("common.something_went_wrong_try_again")),
       );
     } finally {
       set_renewing(false);

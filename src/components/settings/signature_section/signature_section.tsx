@@ -188,6 +188,42 @@ export function SignatureSection() {
               }
             />
           )}
+
+          <IslandRow
+            description={
+              <>
+                {t("settings.show_aster_branding_description")}
+                {!is_paid_plan && (
+                  <span className="block text-xs text-txt-muted mt-1">
+                    {t("settings.show_aster_branding_free_note")}
+                  </span>
+                )}
+              </>
+            }
+            label={t("settings.show_aster_branding")}
+            toggle={
+              is_paid_plan
+                ? {
+                    checked: preferences.show_aster_branding,
+                    on_change: () =>
+                      update_preference(
+                        "show_aster_branding",
+                        !preferences.show_aster_branding,
+                        true,
+                      ),
+                    size: "lg",
+                  }
+                : undefined
+            }
+            trailing={
+              is_paid_plan ? undefined : (
+                <PlanUpgradeButton
+                  feature="has_remove_branding"
+                  message={t("settings.feature_requires_upgrade")}
+                />
+              )
+            }
+          />
         </Island>
 
         {has_unreadable && (
@@ -214,6 +250,7 @@ export function SignatureSection() {
 
       <IslandSection
         bare
+        icon={<DocumentDuplicateIcon />}
         title={t("settings.your_signatures", {
           count: signatures.length,
         })}
@@ -274,7 +311,7 @@ export function SignatureSection() {
               />
               {name_invalid && (
                 <p
-                  className="text-xs mt-1.5 text-red-500"
+                  className="text-xs mt-1.5 text-red-600 dark:text-red-400"
                   id="signature-name-error"
                 >
                   {t("settings.signature_name_required")}
@@ -414,7 +451,7 @@ export function SignatureSection() {
                 />
               </div>
               {content_invalid && (
-                <p className="text-xs mt-1.5 text-red-500">
+                <p className="text-xs mt-1.5 text-red-600 dark:text-red-400">
                   {t("settings.signature_content_required")}
                 </p>
               )}
@@ -423,7 +460,7 @@ export function SignatureSection() {
           <ModalFooter>
             <Button
               disabled={editor.is_saving}
-              variant="ghost"
+              variant="outline"
               onClick={request_close_editor}
             >
               {t("common.cancel")}
@@ -560,6 +597,7 @@ export function SignatureSection() {
       />
 
       <IslandSection
+        description={t("settings.signature_placement_description")}
         icon={<Bars3BottomLeftIcon />}
         title={t("settings.signature_placement")}
       >
@@ -590,11 +628,9 @@ export function SignatureSection() {
               ? t("settings.below_quoted_description")
               : t("settings.above_quoted_description")
           }
-          label={t("settings.signature_placement_description")}
+          label={t("settings_search.position")}
         />
-      </IslandSection>
 
-      <IslandSection>
         <SettingToggleRow
           checked={preferences.show_signature_separator !== false}
           description={t("settings.show_signature_separator_description")}
@@ -604,41 +640,6 @@ export function SignatureSection() {
               "show_signature_separator",
               preferences.show_signature_separator === false,
               true,
-            )
-          }
-        />
-        <IslandRow
-          description={
-            <>
-              {t("settings.show_aster_branding_description")}
-              {!is_paid_plan && (
-                <span className="block text-xs text-txt-muted mt-1">
-                  {t("settings.show_aster_branding_free_note")}
-                </span>
-              )}
-            </>
-          }
-          label={t("settings.show_aster_branding")}
-          toggle={
-            is_paid_plan
-              ? {
-                  checked: preferences.show_aster_branding,
-                  on_change: () =>
-                    update_preference(
-                      "show_aster_branding",
-                      !preferences.show_aster_branding,
-                      true,
-                    ),
-                  size: "lg",
-                }
-              : undefined
-          }
-          trailing={
-            is_paid_plan ? undefined : (
-              <PlanUpgradeButton
-                feature="has_remove_branding"
-                message={t("settings.feature_requires_upgrade")}
-              />
             )
           }
         />

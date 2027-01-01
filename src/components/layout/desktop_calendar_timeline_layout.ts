@@ -46,7 +46,16 @@ export interface DayLayout {
 }
 
 export function minutes_into_day(date: Date, day: Date): number {
-  return Math.round((date.getTime() - start_of_day(day).getTime()) / 60_000);
+  const day_offset = Math.round(
+    (start_of_day(date).getTime() - start_of_day(day).getTime()) / 86_400_000,
+  );
+  const seconds = date.getSeconds() + date.getMilliseconds() / 1000;
+
+  return (
+    day_offset * MINUTES_PER_DAY +
+    date.getHours() * 60 +
+    Math.round(date.getMinutes() + seconds / 60)
+  );
 }
 
 export function clamp_minute(value: number): number {

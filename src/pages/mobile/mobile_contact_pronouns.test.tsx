@@ -118,7 +118,7 @@ describe("mobile contact pronouns", () => {
         reduce_motion
         contact={value}
         on_back={() => {}}
-        on_compose={() => {}}
+        on_compose={on_compose}
         on_copy={() => {}}
         on_delete={() => {}}
         on_edit={() => {}}
@@ -126,10 +126,26 @@ describe("mobile contact pronouns", () => {
       />,
     );
 
+  const on_compose = vi.fn();
+
   const name_line = () =>
-    Array.from(container.querySelectorAll("p")).find(
+    Array.from(container.querySelectorAll("button")).find(
       (element) => element.textContent === "Sam Rivera",
     )!;
+
+  it("starts an email from the address row", async () => {
+    await render_detail({ ...contact, phone: "555 0100" });
+    const labels = Array.from(container.querySelectorAll("button"), (el) =>
+      el.getAttribute("aria-label"),
+    );
+    const send = container.querySelector<HTMLElement>(
+      'button[aria-label="common.send_email"].h-8',
+    );
+
+    expect(labels).toContain("common.call");
+    await act(async () => send!.click());
+    expect(on_compose).toHaveBeenCalledWith("sam@example.com");
+  });
 
   beforeEach(() => {
     vi.spyOn(contacts_api, "list_all_contacts").mockResolvedValue({

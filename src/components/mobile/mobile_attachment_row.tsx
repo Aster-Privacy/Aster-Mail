@@ -51,7 +51,7 @@ export const MobileAttachmentRow = memo(function MobileAttachmentRow({
       is_downloading={is_downloading}
       size_label={
         is_unverified
-          ? `${format_bytes(size)} · ${t("mail.email_auth_unverified")}`
+          ? `${format_bytes(size)}, ${t("mail.email_auth_unverified")}`
           : format_bytes(size)
       }
       on_download={on_download}

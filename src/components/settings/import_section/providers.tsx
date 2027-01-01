@@ -43,6 +43,7 @@ export const PROVIDERS: ProviderRow[] = [
     id: "gmail",
     icon: (
       <img
+        draggable={false}
         alt=""
         aria-hidden="true"
         className="w-6 h-6 object-contain"
@@ -55,6 +56,7 @@ export const PROVIDERS: ProviderRow[] = [
     id: "outlook",
     icon: (
       <img
+        draggable={false}
         alt=""
         aria-hidden="true"
         className="w-6 h-6 object-contain"
@@ -67,6 +69,7 @@ export const PROVIDERS: ProviderRow[] = [
     id: "yahoo",
     icon: (
       <img
+        draggable={false}
         alt=""
         aria-hidden="true"
         className="w-6 h-6 object-contain"

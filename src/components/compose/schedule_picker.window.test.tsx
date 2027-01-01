@@ -73,11 +73,15 @@ function button_with_text(text: string): HTMLButtonElement {
   return match as HTMLButtonElement;
 }
 
-async function open_custom_picker(scheduled_time: Date, on_schedule = vi.fn()) {
+async function open_custom_picker(
+  scheduled_time: Date | null,
+  on_schedule = vi.fn(),
+  force_picker = true,
+) {
   await act(async () => {
     root.render(
       <SchedulePicker
-        force_picker
+        force_picker={force_picker}
         on_schedule={on_schedule}
         scheduled_time={scheduled_time}
       />,
@@ -96,6 +100,84 @@ async function open_custom_picker(scheduled_time: Date, on_schedule = vi.fn()) {
 
   return on_schedule;
 }
+
+describe("SchedulePicker quick times", () => {
+  it.each([
+    ["Saturday", "2026-10-03T13:00:00Z", true],
+    ["Sunday", "2026-10-04T13:00:00Z", false],
+  ])("on a %s", async (_day, now, has_monday) => {
+    vi.setSystemTime(new Date(now));
+    await act(async () => {
+      root.render(
+        <SchedulePicker
+          force_picker
+          on_schedule={() => {}}
+          scheduled_time={null}
+        />,
+      );
+    });
+    await act(async () => {
+      container.querySelector("button")!.click();
+    });
+
+    expect(document.body.textContent).toContain("common.tomorrow_morning");
+    expect(document.body.textContent?.includes("common.monday_morning")).toBe(
+      has_monday,
+    );
+  });
+});
+
+describe("SchedulePicker set time", () => {
+  it("opens the picker from the time you already set", async () => {
+    const on_schedule = await open_custom_picker(
+      new Date("2026-10-04T09:00:00Z"),
+      vi.fn(),
+      false,
+    );
+
+    expect(button_with_text("common.done")).toBeTruthy();
+    expect(on_schedule).not.toHaveBeenCalled();
+  });
+});
+
+describe("SchedulePicker clear button", () => {
+  it("removes a set time while picking one is not allowed", async () => {
+    const on_schedule = vi.fn();
+
+    await act(async () => {
+      root.render(
+        <SchedulePicker
+          disabled
+          on_schedule={on_schedule}
+          scheduled_time={new Date("2026-10-04T09:00:00Z")}
+        />,
+      );
+    });
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>('button[aria-label="common.clear"]')!
+        .click();
+    });
+
+    expect(on_schedule).toHaveBeenCalledWith(null);
+  });
+});
+
+describe("SchedulePicker confirm button", () => {
+  it("reads Schedule where picking a time acts at once", async () => {
+    await open_custom_picker(new Date("2026-10-04T09:00:00Z"));
+
+    expect(button_with_text("mail.schedule").disabled).toBe(false);
+    expect(() => button_with_text("common.done")).toThrow();
+  });
+
+  it("reads Done where the time is only stored", async () => {
+    await open_custom_picker(null, vi.fn(), false);
+
+    expect(button_with_text("common.done")).toBeTruthy();
+    expect(() => button_with_text("mail.schedule")).toThrow();
+  });
+});
 
 describe("SchedulePicker custom time on the last day of the window", () => {
   it("disables Schedule and explains why past the 28-day cutoff", async () => {
@@ -152,7 +234,7 @@ describe("SchedulePicker custom time on the last day of the window", () => {
     });
 
     const items = Array.from(
-      document.querySelectorAll('[role="menuitem"]'),
+      document.querySelectorAll('[role="menuitemradio"]'),
     ) as HTMLElement[];
     const state_of = (label: string) =>
       items
@@ -179,7 +261,7 @@ describe("SchedulePicker custom time on the last day of the window", () => {
     });
 
     const one_pm = Array.from(
-      document.querySelectorAll('[role="menuitem"]'),
+      document.querySelectorAll('[role="menuitemradio"]'),
     ).find((item) => item.textContent?.trim() === "1 common.pm") as HTMLElement;
 
     await act(async () => {

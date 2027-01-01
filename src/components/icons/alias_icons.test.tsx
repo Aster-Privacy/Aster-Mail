@@ -22,7 +22,11 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-import { AliasAtIcon, GhostMaskIcon } from "@/components/icons/alias_icons";
+import {
+  AliasAtIcon,
+  AliasAtSolidIcon,
+  GhostMaskIcon,
+} from "@/components/icons/alias_icons";
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -79,5 +83,15 @@ describe("alias icons", () => {
     const [at, ghost] = container.querySelectorAll("svg");
 
     expect(at.innerHTML).not.toBe(ghost.innerHTML);
+  });
+
+  it("keeps the center of the bold at sign open", () => {
+    act(() => root.render(<AliasAtSolidIcon />));
+
+    const svg = container.querySelector("svg");
+
+    expect(svg?.getAttribute("fill")).toBe("none");
+    expect(svg?.querySelector("[fill]")).toBeNull();
+    expect(Number(svg?.getAttribute("stroke-width"))).toBeGreaterThan(2.2);
   });
 });

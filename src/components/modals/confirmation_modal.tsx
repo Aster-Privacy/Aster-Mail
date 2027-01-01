@@ -147,7 +147,7 @@ export function ConfirmationModal({
       }}
     >
       <AlertDialogContent
-        className="gap-0 p-0 max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] overflow-y-auto overscroll-contain max-w-[380px]"
+        className="gap-0 p-0"
         on_overlay_click={handle_cancel}
         onEscapeKeyDown={(e) => e.stopPropagation()}
         onOpenAutoFocus={(e) => {
@@ -156,13 +156,9 @@ export function ConfirmationModal({
         }}
       >
         <div className="px-6 pt-6 pb-5">
-          <AlertDialogHeader className="space-y-2">
-            <AlertDialogTitle className="text-[16px] font-semibold">
-              {title}
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-[14px] leading-normal [overflow-wrap:anywhere]">
-              {message}
-            </AlertDialogDescription>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{title}</AlertDialogTitle>
+            <AlertDialogDescription>{message}</AlertDialogDescription>
             {learn_more_url && (
               <a
                 className="inline-block text-[15px] font-medium text-brand hover:underline"
@@ -197,10 +193,10 @@ export function ConfirmationModal({
           )}
         </div>
 
-        <AlertDialogFooter className="flex-row flex-wrap gap-3 px-6 pb-6 pt-2 sm:justify-end">
+        <AlertDialogFooter className="px-6 pb-6 pt-2">
           {show_cancel && (
             <Button
-              className="mt-0 whitespace-nowrap max-sm:flex-1"
+              className="whitespace-nowrap"
               disabled={is_busy}
               variant="outline"
               onClick={handle_cancel}
@@ -210,7 +206,7 @@ export function ConfirmationModal({
           )}
           <Button
             ref={confirm_button_ref}
-            className="whitespace-nowrap max-sm:flex-1"
+            className="whitespace-nowrap"
             disabled={is_busy}
             is_loading={is_busy}
             variant={button_variant}

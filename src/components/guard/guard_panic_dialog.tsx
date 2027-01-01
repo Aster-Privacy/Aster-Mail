@@ -35,7 +35,7 @@ import {
   guard_error_text,
   type GuardErrorSource,
 } from "@/components/guard/guard_error_text";
-import { GuardLogo, GuardResultView } from "@/components/guard/guard_visuals";
+import { GuardResultView } from "@/components/guard/guard_visuals";
 import { use_guard_step_up } from "@/components/guard/use_guard_step_up";
 import { Button } from "@/components/ui/button";
 import { InfoPopover } from "@/components/ui/info_popover";
@@ -52,6 +52,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { SETTINGS_ANCHORS, open_settings_target } from "@/lib/settings_links";
 import { guard_panic } from "@/services/api/guard";
 import { sign_guard_action } from "@/services/guard/sign_action";
+import { StatusAlert } from "@/components/ui/status_alert";
 
 function PanicRow({
   icon: Icon,
@@ -189,20 +190,7 @@ export function GuardPanicDialog({
             <GuardResultView
               actions={
                 <>
-                  {result.can_reset_password_now && (
-                    <Button
-                      className="w-full"
-                      data-testid="guard_panic_change_password"
-                      size="lg"
-                      variant="depth"
-                      onClick={change_password}
-                    >
-                      {t("guard.panic_change_password")}
-                    </Button>
-                  )}
                   <Button
-                    className="w-full"
-                    size="lg"
                     variant={
                       result.can_reset_password_now ? "outline" : "depth"
                     }
@@ -210,10 +198,20 @@ export function GuardPanicDialog({
                   >
                     {t("common.done")}
                   </Button>
+                  {result.can_reset_password_now && (
+                    <Button
+                      data-testid="guard_panic_change_password"
+                      variant="depth"
+                      onClick={change_password}
+                    >
+                      {t("guard.panic_change_password")}
+                    </Button>
+                  )}
                 </>
               }
               body={t("guard.panic_done_description")}
-              className="px-6 pb-6 pt-8"
+              className="p-6"
+              in_dialog
               title={t("guard.panic_done_title")}
               title_info={
                 <InfoPopover
@@ -259,12 +257,9 @@ export function GuardPanicDialog({
             </GuardResultView>
           ) : (
             <>
-              <ModalHeader className="items-center pe-6 text-center">
-                <GuardLogo className="mb-5" />
-                <ModalTitle className="text-center">
-                  {t("guard.panic_title")}
-                </ModalTitle>
-                <ModalDescription className="text-center">
+              <ModalHeader>
+                <ModalTitle>{t("guard.panic_title")}</ModalTitle>
+                <ModalDescription>
                   {t("guard.panic_description")}
                 </ModalDescription>
               </ModalHeader>
@@ -287,12 +282,9 @@ export function GuardPanicDialog({
                   />
                 </ul>
                 {phase === "error" && (
-                  <p
-                    className="mb-2 rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-400"
-                    role="alert"
-                  >
+                  <StatusAlert className="mb-2" tone="error">
                     {guard_error_text(t, failure, "guard.panic_error")}
-                  </p>
+                  </StatusAlert>
                 )}
                 {!device && (
                   <p className="pb-2 text-sm text-txt-muted">

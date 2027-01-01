@@ -167,6 +167,58 @@ describe.each(["pt", "pt-BR"] as const)("%s archive labels", (language) => {
   });
 });
 
+describe("canceling scheduled mail", () => {
+  const title = () =>
+    document.body.querySelector("[role='alertdialog'] h2")?.textContent;
+
+  it("says what happens to one scheduled email", async () => {
+    await mount(
+      "en",
+      dialog_props({
+        current_view: "scheduled",
+        show_single_delete_confirm: true,
+      }),
+    );
+
+    expect(title()).toBe(translate("mail.cancel_scheduled_email"));
+    expect(document.body.textContent).toContain(
+      translate("mail.cancel_scheduled_confirmation"),
+    );
+    expect(dialog_buttons()).toEqual([
+      translate("mail.keep_scheduled"),
+      translate("mail.cancel_email"),
+    ]);
+  });
+
+  it.each([
+    [1, "mail.cancel_scheduled_email", "mail.cancel_scheduled_confirmation"],
+    [3, "mail.cancel_scheduled_emails", "mail.cancel_scheduled_emails_body"],
+  ] as const)(
+    "names the action for %s selected",
+    async (selected_count, title_key, body_key) => {
+      await mount(
+        "en",
+        dialog_props({
+          current_view: "scheduled",
+          selected_count,
+          confirmations: {
+            show_delete: true,
+            show_archive: false,
+            show_spam: false,
+          },
+        }),
+      );
+
+      expect(title()).toBe(translate(title_key));
+      expect(document.body.textContent).toContain(translate(body_key));
+      expect(dialog_buttons()).toEqual([
+        translate("mail.keep_scheduled"),
+        translate("mail.cancel_email"),
+      ]);
+    },
+  );
+});
+
 describe("delete wording follows the message folder", () => {
   it("offers Delete forever for a trashed message outside the Trash view", async () => {
     await mount(

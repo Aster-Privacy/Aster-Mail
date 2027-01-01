@@ -283,7 +283,7 @@ export function crypto_credit_modal({
                       {is_creating ? (
                         <Spinner size="sm" />
                       ) : coin.recommended ? (
-                        <span className="plan_galaxy_badge inline-flex flex-shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+                        <span className="plan_galaxy_badge inline-flex flex-shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide">
                           {t("settings.crypto_native_recommended")}
                         </span>
                       ) : null}
@@ -321,9 +321,9 @@ export function crypto_credit_modal({
             </div>
           )}
         </ModalBody>
-        <ModalFooter className="justify-between">
+        <ModalFooter>
           <button
-            className="text-xs font-medium text-txt-muted underline underline-offset-2 transition-colors hover:text-txt-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
+            className="me-auto text-xs font-medium text-txt-muted underline underline-offset-2 transition-colors hover:text-txt-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
             type="button"
             onClick={() => set_show_energy(true)}
           >

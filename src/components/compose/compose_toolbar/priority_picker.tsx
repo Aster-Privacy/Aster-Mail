@@ -25,6 +25,8 @@ import type { MailPriority } from "@/services/mail_priority";
 import { FlagIcon } from "@heroicons/react/20/solid";
 import { CheckIcon } from "@heroicons/react/16/solid";
 
+import { toolbar_button_class } from "./shared";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,7 +57,7 @@ export function PriorityPicker({ compose }: { compose: ComposeToolbarState }) {
       <DropdownMenuTrigger asChild>
         <button
           aria-label={t("mail.priority")}
-          className={`press_scale w-9 h-9 flex items-center justify-center flex-shrink-0 rounded-full transition-transform duration-150 ${is_set ? "bg-black/10 text-txt-primary dark:bg-white/10 dark:text-white" : "hover:bg-[var(--aster-hover)] text-txt-tertiary hover:text-txt-primary"}`}
+          className={toolbar_button_class(is_set)}
           title={t("mail.priority")}
           type="button"
           onMouseDown={(e) => e.preventDefault()}

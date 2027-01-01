@@ -25,9 +25,14 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 
+import { ContactPgpKeyRow } from "./fields";
 import { ContactDetailPanel } from "./panel";
 
 import * as contacts_api from "@/services/api/contacts";
+import * as keys_api from "@/services/api/keys";
+import { show_toast } from "@/components/toast/simple_toast";
+
+vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
@@ -82,6 +87,8 @@ const person = (id: string, first_name: string) =>
     updated_at: "2026-01-01T00:00:00Z",
   }) as DecryptedContact;
 
+const on_copy = vi.fn();
+
 const show = async (contact: DecryptedContact) => {
   await act(async () => {
     root.render(
@@ -89,7 +96,7 @@ const show = async (contact: DecryptedContact) => {
         <ContactDetailPanel
           is_creating_new={false}
           on_compose_email={noop}
-          on_copy={noop}
+          on_copy={on_copy}
           on_delete_request={noop}
           on_edit={noop}
           on_inline_save={noop}
@@ -178,11 +185,45 @@ describe("contact name in the detail panel", () => {
     expect(document.activeElement).toBe(toggle());
   });
 
-  it("stays plain text when the whole name fits", async () => {
+  it("copies the name on click without a toggle when it fits", async () => {
     await show(person("c1", "Bella"));
 
-    expect(toggle()).toBeNull();
+    expect(toggle()?.hasAttribute("aria-expanded")).toBe(false);
     expect(heading().textContent).toBe("Bella");
+
+    on_copy.mockClear();
+    await act(async () => toggle()!.click());
+    expect(on_copy).toHaveBeenCalledOnce();
+    expect(on_copy.mock.calls[0][0]).toBe("Bella");
+  });
+
+  it("leaves the copied message to the copy handler", async () => {
+    vi.mocked(show_toast).mockClear();
+    await show(person("c1", "Bella"));
+    await act(async () => toggle()!.click());
+
+    vi.spyOn(keys_api, "discover_contact_key").mockResolvedValue({
+      data: { found: true, public_key: "PUBLIC KEY" },
+    } as never);
+    on_copy.mockClear();
+    await act(async () => {
+      root.render(
+        <ContactPgpKeyRow
+          email="person@example.test"
+          on_copy={on_copy}
+          t={((key: string) => key) as never}
+        />,
+      );
+    });
+    const copy_key = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent?.includes("settings.copy_public_key"),
+    );
+
+    await act(async () => copy_key!.click());
+
+    expect(on_copy).toHaveBeenCalledOnce();
+    expect(on_copy.mock.calls[0][0]).toBe("PUBLIC KEY");
+    expect(show_toast).not.toHaveBeenCalled();
   });
 
   it("breaks a long name that has no spaces", async () => {
@@ -197,7 +238,7 @@ describe("contact name in the detail panel", () => {
     await act(async () => toggle()!.click());
 
     await resize_to(400);
-    expect(toggle()).toBeNull();
+    expect(toggle()?.hasAttribute("aria-expanded")).toBe(false);
 
     await resize_to(100);
     expect(toggle()?.getAttribute("aria-expanded")).toBe("false");

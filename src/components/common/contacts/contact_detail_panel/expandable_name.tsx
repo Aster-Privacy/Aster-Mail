@@ -24,9 +24,15 @@ import { cn } from "@/lib/utils";
 
 interface ExpandableNameProps {
   name: string;
+  copy_label?: string;
+  on_copy?: () => void;
 }
 
-export function ExpandableName({ name }: ExpandableNameProps) {
+export function ExpandableName({
+  name,
+  copy_label,
+  on_copy,
+}: ExpandableNameProps) {
   const label_ref = useRef<HTMLSpanElement>(null);
   const [is_clipped, set_is_clipped] = useState(false);
   const [is_expanded, set_is_expanded] = useState(false);
@@ -62,20 +68,24 @@ export function ExpandableName({ name }: ExpandableNameProps) {
         "block",
         is_expanded ? "whitespace-normal [overflow-wrap:anywhere]" : "truncate",
       )}
-      title={name}
+      title={on_copy ? undefined : name}
     >
       {name}
     </span>
   );
 
-  if (!is_clipped) return label;
+  if (!is_clipped && !on_copy) return label;
 
   return (
     <button
-      aria-expanded={is_expanded}
+      aria-expanded={is_clipped ? is_expanded : undefined}
       className="block max-w-full cursor-pointer rounded-[4px] [text-align:inherit] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]"
+      title={on_copy ? copy_label : undefined}
       type="button"
-      onClick={() => set_is_expanded((current) => !current)}
+      onClick={() => {
+        if (is_clipped) set_is_expanded((current) => !current);
+        on_copy?.();
+      }}
     >
       {label}
     </button>

@@ -19,6 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
+import { reset_update_installer } from "./use_update_installer";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
@@ -46,7 +48,7 @@ vi.mock("@tauri-apps/plugin-updater", () => ({
   check: async () => ({
     version: "1.5.0",
     currentVersion: "1.4.63",
-    downloadAndInstall: (on_event?: (event: UpdaterEvent) => void) => {
+    download: (on_event?: (event: UpdaterEvent) => void) => {
       if (fail_download) return Promise.reject(new Error("network"));
       emit = (event) => on_event?.(event);
 
@@ -54,9 +56,12 @@ vi.mock("@tauri-apps/plugin-updater", () => ({
         finish_download = resolve;
       });
     },
-    download: async () => {},
     install: async () => {},
   }),
+}));
+
+vi.mock("@/services/crypto/encrypted_drafts", () => ({
+  draft_manager: { await_all_pending_saves: async () => {} },
 }));
 
 vi.mock("@tauri-apps/plugin-process", () => ({
@@ -146,6 +151,8 @@ describe("UpdateBanner download progress", () => {
   };
 
   beforeEach(() => {
+
+    reset_update_installer();
     vi.useFakeTimers({ shouldAdvanceTime: true });
     emit = null;
     finish_download = null;
@@ -228,9 +235,10 @@ describe("UpdateBanner download progress", () => {
     await act(async () => {
       finish_download!();
     });
-    await act(async () => {});
-
-    expect(relaunch).toHaveBeenCalled();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+      await vi.waitFor(() => expect(relaunch).toHaveBeenCalled());
+    });
   });
 
   it("coalesces bursts of progress events into one update", async () => {

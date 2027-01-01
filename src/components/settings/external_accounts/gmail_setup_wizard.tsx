@@ -20,7 +20,7 @@
 //
 import type { TranslationFn } from "@/components/settings/external_accounts/form_types";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowTopRightOnSquareIcon,
   EyeIcon,
@@ -33,7 +33,14 @@ import {
 } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
-import { Modal, ModalTitle } from "@/components/ui/modal";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { TestResultBanner } from "@/components/settings/external_accounts/test_result_banner";
 import { is_app_password_error } from "@/lib/external_account_errors";
@@ -105,6 +112,15 @@ export function GmailSetupWizard({
   const [step, set_step] = useState(1);
   const [show_password, set_show_password] = useState(false);
 
+  const is_connecting_ref = useRef(false);
+
+  useEffect(() => {
+    if (!is_connecting_ref.current || is_testing || !test_result) return;
+
+    is_connecting_ref.current = false;
+    if (test_result.success) handle_submit();
+  }, [test_result, is_testing, handle_submit]);
+
   const email_is_valid = is_email_shape(form_email.trim());
   const password_is_filled = form_password.trim() !== "";
   const can_advance =
@@ -124,7 +140,8 @@ export function GmailSetupWizard({
 
   const go_forward = () => {
     if (step === TOTAL_STEPS) {
-      handle_submit();
+      is_connecting_ref.current = true;
+      handle_test_connection();
 
       return;
     }
@@ -137,32 +154,30 @@ export function GmailSetupWizard({
       close_on_overlay={false}
       is_open={true}
       on_close={close_form}
-      show_close_button={false}
       size="md"
     >
-      <div className="px-6 pt-6 pb-4 border-b rounded-t-[var(--aster-radius-floating)] bg-modal-bg border-[var(--aster-floating-divider)]">
+      <ModalHeader>
         <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-surf-secondary flex-shrink-0">
-            <img
-              alt=""
-              aria-hidden="true"
-              className="w-6 h-6 object-contain"
-              src="/providers/gmail_logo.svg"
-            />
-          </div>
+          <img
+            alt=""
+            aria-hidden="true"
+            className="h-10 w-10 flex-shrink-0 object-contain"
+            src="/providers/gmail_logo.svg"
+          />
           <div className="min-w-0">
-            <ModalTitle className="text-[15px]">
-              {t("settings.gmail_wizard_title")}
-            </ModalTitle>
-            <p className="text-[12px] mt-0.5 text-txt-muted">
+            <ModalTitle>{t("settings.gmail_wizard_title")}</ModalTitle>
+            <ModalDescription className="aster_modal_description mt-0.5">
               {t("settings.gmail_wizard_progress", {
                 current: step,
                 total: TOTAL_STEPS,
               })}
-            </p>
+            </ModalDescription>
           </div>
         </div>
-        <div aria-hidden="true" className="flex gap-1.5 mt-4">
+      </ModalHeader>
+
+      <ModalBody className="space-y-5">
+        <div aria-hidden="true" className="flex gap-1.5">
           {Array.from({ length: TOTAL_STEPS }, (_, index) => (
             <div
               key={index}
@@ -174,20 +189,18 @@ export function GmailSetupWizard({
             />
           ))}
         </div>
-      </div>
 
-      <div className="px-6 py-6 space-y-4">
         <div className="flex items-start gap-3">
           <StepIcon className="w-5 h-5 mt-0.5 text-txt-muted flex-shrink-0" />
           <div className="min-w-0 space-y-2">
-            <h3 className="text-sm font-semibold text-txt-primary">
+            <h3 className="text-[15px] font-semibold text-txt-primary">
               {step === 1 && t("settings.gmail_wizard_step_1_title")}
               {step === 2 && t("settings.gmail_wizard_step_2_title")}
               {step === 3 && t("settings.gmail_wizard_step_3_title")}
               {step === 4 && t("settings.gmail_wizard_step_4_title")}
               {step === 5 && t("settings.gmail_wizard_step_5_title")}
             </h3>
-            <p className="text-[13px] leading-relaxed text-txt-secondary">
+            <p className="text-[14px] leading-relaxed text-txt-secondary">
               {step === 1 && t("settings.gmail_wizard_step_1_body")}
               {step === 2 && t("settings.gmail_wizard_step_2_body")}
               {step === 3 && t("settings.gmail_wizard_step_3_body")}
@@ -263,6 +276,7 @@ export function GmailSetupWizard({
                 <Input
                   autoComplete="off"
                   className="w-full pe-10"
+                  disabled={is_form_busy}
                   id="gmail-wizard-password"
                   maxLength={256}
                   placeholder="xxxx xxxx xxxx xxxx"
@@ -317,45 +331,25 @@ export function GmailSetupWizard({
               )}
           </div>
         )}
-      </div>
+      </ModalBody>
 
-      <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-edge-primary">
-        <Button
-          disabled={is_form_busy}
-          size="sm"
-          variant="ghost"
-          onClick={go_back}
-        >
+      <ModalFooter>
+        <Button disabled={is_form_busy} variant="outline" onClick={go_back}>
           {step === 1 ? t("common.cancel") : t("common.back")}
         </Button>
 
-        <div className="flex items-center gap-2">
-          {step === TOTAL_STEPS && (
-            <Button
-              className="gap-1.5"
-              disabled={!password_is_filled || is_form_busy}
-              is_loading={is_testing}
-              size="sm"
-              variant="outline"
-              onClick={handle_test_connection}
-            >
-              {t("settings.test_connection")}
-            </Button>
-          )}
-          <Button
-            className="gap-1.5"
-            disabled={!can_advance || is_form_busy}
-            is_loading={is_submitting}
-            size="sm"
-            variant="depth"
-            onClick={go_forward}
-          >
-            {step === TOTAL_STEPS
-              ? t("settings.gmail_wizard_connect")
-              : t("common.next")}
-          </Button>
-        </div>
-      </div>
+        <Button
+          className="gap-1.5"
+          disabled={!can_advance || is_form_busy}
+          is_loading={is_testing || is_submitting}
+          variant="depth"
+          onClick={go_forward}
+        >
+          {step === TOTAL_STEPS
+            ? t("settings.gmail_wizard_connect")
+            : t("common.next")}
+        </Button>
+      </ModalFooter>
     </Modal>
   );
 }

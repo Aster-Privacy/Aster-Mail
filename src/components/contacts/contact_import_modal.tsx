@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { FilePickList } from "@/components/ui/file_pick_list";
 import type { ContactFormData, ContactGroup } from "@/types/contacts";
 import type { CsvFieldTarget } from "@/services/api/contact_sync";
 import type { TranslationKey } from "@/lib/i18n/types";
@@ -32,7 +33,6 @@ import {
 } from "react";
 import {
   XMarkIcon,
-  DocumentArrowUpIcon,
   InformationCircleIcon,
   CheckCircleIcon,
   ArrowPathIcon,
@@ -173,7 +173,6 @@ export function ContactImportModal({
   const [groups, set_groups] = useState<ContactGroup[]>([]);
   const [target_group, set_target_group] = useState<string>("");
   const [error, set_error] = useState<string | null>(null);
-  const [is_drag_active, set_is_drag_active] = useState(false);
   const input_ref = useRef<HTMLInputElement>(null);
   const row_id = useId();
   const [file_name, set_file_name] = useState("");
@@ -249,7 +248,6 @@ export function ContactImportModal({
   const handle_drop = useCallback(
     (e: React.DragEvent<HTMLElement>) => {
       e.preventDefault();
-      set_is_drag_active(false);
 
       const file = e.dataTransfer.files?.[0];
 
@@ -259,16 +257,6 @@ export function ContactImportModal({
     },
     [handle_file],
   );
-
-  const handle_drag_over = useCallback((e: React.DragEvent<HTMLElement>) => {
-    e.preventDefault();
-    set_is_drag_active(true);
-  }, []);
-
-  const handle_drag_leave = useCallback((e: React.DragEvent<HTMLElement>) => {
-    e.preventDefault();
-    set_is_drag_active(false);
-  }, []);
 
   const handle_apply_csv_mapping = useCallback(() => {
     const skipped: number[] = [];
@@ -525,29 +513,17 @@ export function ContactImportModal({
       <ModalBody>
         {step === "select" && (
           <div className="space-y-4">
-            <div
-              className={`flex flex-col items-center gap-3 contact_import_drop px-5 py-7 text-center transition-colors ${is_drag_active ? "ring-2 ring-inset ring-brand" : ""}`}
-              onDragLeave={handle_drag_leave}
-              onDragOver={handle_drag_over}
-              onDrop={handle_drop}
-            >
-              <DocumentArrowUpIcon className="size-8 text-txt-secondary" />
-              <div>
-                <p className="text-sm font-medium text-txt-primary">
-                  {t("settings.drop_files_here")}
-                </p>
-                <p className="mt-0.5 text-xs text-txt-muted">
-                  CSV · vCard (.vcf)
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="depth"
-                onClick={() => input_ref.current?.click()}
-              >
-                {t("settings.alias_import_choose_file")}
-              </Button>
-            </div>
+            <FilePickList
+              rows={[
+                {
+                  id: "file",
+                  label: t("settings.alias_import_choose_file"),
+                  description: "CSV, vCard (.vcf)",
+                  on_press: () => input_ref.current?.click(),
+                },
+              ]}
+              on_drop={handle_drop}
+            />
             <p className="text-[13px] leading-5 text-txt-secondary">
               {t("common.contact_import_hint")}
             </p>
@@ -574,7 +550,7 @@ export function ContactImportModal({
                 ) => {
                   const example =
                     context && csv_mapping[header] === target
-                      ? [context, sample].join(" · ")
+                      ? [context, sample].join(", ")
                       : sample;
 
                   return (
@@ -887,7 +863,7 @@ export function ContactImportModal({
               )}
               <Button
                 disabled={is_importing}
-                variant="ghost"
+                variant="outline"
                 onClick={() => {
                   set_error(null);
                   set_step(

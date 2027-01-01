@@ -147,8 +147,7 @@ export function StatsPanel({
         <div className="flex items-center gap-1.5 text-sm text-txt-muted">
           <PaperAirplaneIcon className="w-4 h-4 shrink-0" />
           <span className="break-all">{last_sender}</span>
-          <span aria-hidden="true">&middot;</span>
-          <span className="whitespace-nowrap">
+          <span className="ms-1.5 whitespace-nowrap">
             {format_relative_time(t, stats.last_sender_at)}
           </span>
         </div>

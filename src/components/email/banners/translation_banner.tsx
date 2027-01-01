@@ -225,14 +225,20 @@ export function TranslationBanner({
       };
     }
 
+    if (shown === "unavailable") {
+      return {
+        kind: "translate",
+        on_click: on_translate,
+        label: t("common.unavailable_try_again"),
+      };
+    }
+
     return null;
   })();
 
   const enter = reduce_motion ? INSTANT : TEXT_ENTER;
   const swap_from =
-    reduce_motion || !has_been_visible
-      ? false
-      : { opacity: SWAP_FROM_OPACITY };
+    reduce_motion || !has_been_visible ? false : { opacity: SWAP_FROM_OPACITY };
   const is_translating = shown === "translating" && !reduce_motion;
 
   return (
@@ -279,7 +285,7 @@ export function TranslationBanner({
               {action && (
                 <button
                   key={action.kind}
-                  className="flex flex-shrink-0 rounded-md px-2 py-1 text-xs font-medium text-[var(--accent-color)] outline-none transition-colors hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--accent-color)_60%,transparent)]"
+                  className="flex flex-shrink-0 rounded-md px-2 py-1 text-xs font-medium text-[var(--accent-text)] outline-none transition-colors hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--accent-color)_60%,transparent)]"
                   type="button"
                   onClick={action.on_click}
                 >

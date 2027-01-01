@@ -49,6 +49,9 @@ vi.mock("@/components/ui/modal", () => ({
   ModalBody: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),
+  ModalFooter: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
 }));
 
 let is_day_disabled: (date: Date) => boolean = () => false;

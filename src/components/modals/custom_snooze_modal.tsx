@@ -20,7 +20,6 @@
 //
 import { useState, useMemo, useCallback } from "react";
 import { addDays, isAfter, isBefore } from "date-fns";
-import { ChevronDownIcon } from "@heroicons/react/16/solid";
 import { Button } from "@aster/ui";
 
 import { is_future_instant } from "@/utils/schedule_targets";
@@ -32,14 +31,9 @@ import {
   ModalHeader,
   ModalTitle,
   ModalBody,
+  ModalFooter,
 } from "@/components/ui/modal";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown_menu";
+import { TimeChoice } from "@/components/ui/time_choice";
 import {
   format_hour_choice,
   zoned_calendar_day,
@@ -136,7 +130,7 @@ export function CustomSnoozeModal({
         <Calendar
           classNames={{
             selected:
-              "rounded-full bg-[var(--accent-color)]! [&>button]:bg-transparent! [&>button]:text-white!",
+              "rounded-full bg-[var(--accent-color)]! [&>button]:bg-transparent! [&>button]:text-[var(--accent-fg)]!",
           }}
           disabled={(date) => {
             const today = zoned_calendar_day(new Date());
@@ -150,10 +144,9 @@ export function CustomSnoozeModal({
           selected={selected_date}
           onSelect={set_selected_date}
         />
-        <div className="my-3 h-px bg-[var(--aster-floating-divider)]" />
         <div
           aria-label={t("common.time_label")}
-          className="flex flex-wrap items-center justify-center gap-3"
+          className="mt-4 flex flex-wrap items-center justify-center gap-3"
           role="group"
         >
           <span className="text-sm font-medium text-txt-secondary">
@@ -182,75 +175,19 @@ export function CustomSnoozeModal({
             {t("mail_rules.snooze_needs_future")}
           </p>
         )}
-        <div className="mx-auto mt-5 grid w-full max-w-[272px] grid-cols-2 gap-3">
-          <Button
-            className="min-w-0"
-            size="lg"
-            variant="outline"
-            onClick={handle_close}
-          >
-            {t("common.cancel")}
-          </Button>
-          <Button
-            className="min-w-0"
-            disabled={!is_valid_custom_time || is_loading}
-            size="lg"
-            variant="depth"
-            onClick={handle_confirm}
-          >
-            {t("mail.snooze")}
-          </Button>
-        </div>
       </ModalBody>
-    </Modal>
-  );
-}
-
-function TimeChoice({
-  format,
-  on_change,
-  options,
-  value,
-}: {
-  format: (value: number) => string;
-  on_change: (value: number) => void;
-  options: readonly number[];
-  value: number;
-}) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          className="min-w-[88px] gap-2 tabular-nums"
-          size="lg"
-          type="button"
-          variant="outline"
-        >
-          {format(value)}
-          <ChevronDownIcon
-            aria-hidden="true"
-            className="h-4 w-4 text-txt-muted"
-          />
+      <ModalFooter className="pt-5">
+        <Button variant="outline" onClick={handle_close}>
+          {t("common.cancel")}
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="center"
-        avoidCollisions={false}
-        className="max-h-[min(14rem,var(--radix-dropdown-menu-content-available-height))] min-w-28 overflow-y-auto tabular-nums"
-        side="top"
-        sideOffset={6}
-      >
-        <DropdownMenuRadioGroup
-          value={String(value)}
-          onValueChange={(next) => on_change(Number(next))}
+        <Button
+          disabled={!is_valid_custom_time || is_loading}
+          variant="depth"
+          onClick={handle_confirm}
         >
-          {options.map((option) => (
-            <DropdownMenuRadioItem key={option} value={String(option)}>
-              {format(option)}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          {t("mail.snooze")}
+        </Button>
+      </ModalFooter>
+    </Modal>
   );
 }

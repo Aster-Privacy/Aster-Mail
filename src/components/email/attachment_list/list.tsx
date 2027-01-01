@@ -239,8 +239,7 @@ function ServerAttachmentList({
   const [load_failed, set_load_failed] = useState(false);
   const [reload_token, set_reload_token] = useState(0);
   const auto_retry_ref = useRef(0);
-  const is_awaiting_list =
-    attachments.length === 0 && (loading || preparing);
+  const is_awaiting_list = attachments.length === 0 && (loading || preparing);
   const show_unknown_loading = use_delayed_flag(
     loading && attachments.length === 0 && hint_attachment_count === 0,
     UNKNOWN_COUNT_LOADING_DELAY_MS,
@@ -796,6 +795,12 @@ function ServerAttachmentList({
     [t],
   );
 
+  const end_downloading = useCallback((att: DecryptedAttachmentInfo) => {
+    const row_key = attachment_row_key(att);
+
+    set_downloading((current) => (current === row_key ? null : current));
+  }, []);
+
   const handle_download = useCallback(
     async (att: DecryptedAttachmentInfo, e?: React.MouseEvent) => {
       if (e) {
@@ -822,7 +827,11 @@ function ServerAttachmentList({
           meta.data_version,
         );
 
-        await download_decrypted_attachment(data, meta.filename, meta.content_type);
+        await download_decrypted_attachment(
+          data,
+          meta.filename,
+          meta.content_type,
+        );
         note_attachment_opened(account_id_ref.current, att.id);
       } catch (error) {
         if (import.meta.env.DEV) console.error(error);
@@ -834,10 +843,10 @@ function ServerAttachmentList({
           att.id,
         );
       } finally {
-        set_downloading(null);
+        end_downloading(att);
       }
     },
-    [show_attachment_error, ensure_attachment_bytes],
+    [show_attachment_error, ensure_attachment_bytes, end_downloading],
   );
 
   const holds_pdf = useCallback(
@@ -876,6 +885,7 @@ function ServerAttachmentList({
       } else if (is_previewable_image(att.content_type)) {
         const slot = attachment_preview_slot(att);
 
+        set_downloading(attachment_row_key(att));
         ensure_attachment_bytes(att)
           .then(async (hydrated) => {
             const meta = await decrypt_attachment_meta(
@@ -922,14 +932,16 @@ function ServerAttachmentList({
               () => handle_click_ref.current?.(att),
               att.id,
             );
-          });
+          })
+          .finally(() => end_downloading(att));
       } else if (is_previewable_pdf(att.content_type, att.filename)) {
         const slot = attachment_preview_slot(att);
 
+        set_downloading(attachment_row_key(att));
         ensure_attachment_bytes(att)
           .then(async (hydrated) => {
             if (!(await holds_pdf(hydrated))) {
-              handle_download(hydrated);
+              await handle_download(hydrated);
 
               return;
             }
@@ -949,7 +961,8 @@ function ServerAttachmentList({
               () => handle_click_ref.current?.(att),
               att.id,
             );
-          });
+          })
+          .finally(() => end_downloading(att));
       } else {
         handle_download(att);
       }
@@ -959,6 +972,7 @@ function ServerAttachmentList({
       ensure_attachment_bytes,
       show_attachment_error,
       holds_pdf,
+      end_downloading,
     ],
   );
 
@@ -1114,9 +1128,8 @@ function ServerAttachmentList({
             : t("mail.attachments")}
           {total_size_bytes > 0 && (
             <>
-              <span className="text-txt-muted/40">·</span>
               <span
-                className="tabular-nums"
+                className="ms-1.5 tabular-nums"
                 data-testid="attachments_total_size"
               >
                 {format_bytes(total_size_bytes)}
@@ -1126,9 +1139,8 @@ function ServerAttachmentList({
           {files_label !== "none" &&
             (files_outside_encrypted || !has_unverified) && (
               <>
-                <span className="text-txt-muted/40">·</span>
                 <span
-                  className="message_attachments_encryption inline-flex"
+                  className="message_attachments_encryption ms-1.5 inline-flex"
                   data-encrypted={shows_end_to_end}
                   data-outside-encrypted={files_outside_encrypted}
                 >

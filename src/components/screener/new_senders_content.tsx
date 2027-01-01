@@ -31,8 +31,6 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
-  ArrowsUpDownIcon,
-  ChevronDownIcon,
   ChevronDoubleDownIcon,
   ChevronDoubleUpIcon,
   MagnifyingGlassIcon,
@@ -51,6 +49,7 @@ import { is_mac_platform } from "@/lib/utils";
 import { use_preferences } from "@/contexts/preferences_context";
 import { BUILTIN_CATEGORIES } from "@/data/category_catalog";
 import { get_default_block_mode } from "@/services/api/blocked_senders";
+import { OptionSelect } from "@/components/ui/option_select";
 import { ListEmptyState } from "@/components/common/list_empty_state";
 import { request_settings_tab } from "@/components/settings/settings_content_helpers";
 import { HeldSenderCard } from "@/components/screener/held_sender_card";
@@ -72,7 +71,7 @@ import {
   waiting_senders,
 } from "@/stores/screener_store";
 
-export const SCREENER_SETTINGS_PATH = "/settings/mail_rules";
+export const SCREENER_SETTINGS_PATH = "/settings/screener";
 
 export function dispatch_app_navigation(path: string): void {
   window.dispatchEvent(new CustomEvent("astermail:navigate", { detail: path }));
@@ -586,28 +585,20 @@ function AccountSenders({
           )}
           {!compact && (
             <>
-              <label className="review_tool relative">
-                <ArrowsUpDownIcon aria-hidden className="size-4" />
-                {order === "oldest"
-                  ? t("mail.sort_oldest")
-                  : order === "newest"
-                    ? t("mail.sort_newest")
-                    : t("mail.sort_sender")}
-                <ChevronDownIcon aria-hidden className="size-4" />
-                <select
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                  aria-label={t("mail.sort_by")}
-                  value={order}
-                  onChange={(event) => {
-                    set_order(event.target.value);
-                    reset_position();
-                  }}
-                >
-                  <option value="oldest">{t("mail.sort_oldest")}</option>
-                  <option value="newest">{t("mail.sort_newest")}</option>
-                  <option value="sender">{t("mail.sort_sender")}</option>
-                </select>
-              </label>
+              <OptionSelect
+                aria-label={t("mail.sort_by")}
+                className="search_filter_select w-auto"
+                options={[
+                  { value: "oldest", label: t("mail.sort_oldest") },
+                  { value: "newest", label: t("mail.sort_newest") },
+                  { value: "sender", label: t("mail.sort_sender") },
+                ]}
+                value={order}
+                on_value_change={(next) => {
+                  set_order(next);
+                  reset_position();
+                }}
+              />
               <button
                 type="button"
                 className="review_tool"

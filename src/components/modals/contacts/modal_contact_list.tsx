@@ -37,7 +37,6 @@ import {
   ArrowDownTrayIcon,
   FunnelIcon,
 } from "@heroicons/react/24/solid";
-import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
   PlusIcon,
   ChevronRightIcon,
@@ -47,6 +46,11 @@ import {
 import { Button } from "@aster/ui";
 import { Checkbox } from "@aster/ui";
 
+import {
+  ModalDescription,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import {
   DropdownMenu,
@@ -59,7 +63,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown_menu";
 import { use_should_reduce_motion } from "@/provider";
-import { format_number } from "@/lib/utils";
 import { SearchField } from "@/components/ui/search_field";
 import { contact_primary_phone } from "@/utils/contact_identity";
 
@@ -89,7 +92,6 @@ interface ModalContactListProps {
   filter_label: string;
   sort_label: string;
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
-  on_close: () => void;
   on_add: () => void;
   on_select_contact: (contact: DecryptedContact) => void;
   on_toggle_select: (id: string) => void;
@@ -124,7 +126,6 @@ export function ModalContactList({
   filter_label,
   sort_label,
   t,
-  on_close,
   on_add,
   on_select_contact,
   on_toggle_select,
@@ -141,50 +142,36 @@ export function ModalContactList({
     <motion.div
       key="list"
       animate={{ opacity: 1, x: 0 }}
-      className="flex flex-col max-h-[75vh]"
+      className="flex min-h-0 flex-1 flex-col"
       exit={{ opacity: 0, x: 10 }}
       initial={reduce_motion ? false : { opacity: 0, x: -10 }}
       transition={{ duration: reduce_motion ? 0 : 0.15 }}
     >
-      <div className="px-5 pt-5 pb-4 border-b border-edge-secondary">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-baseline gap-2.5">
-            <h2 className="text-[17px] font-semibold text-txt-primary">
-              {t("common.contacts")}
-            </h2>
-            {contacts.length > 0 && (
-              <span className="text-[13px] px-2 py-0.5 rounded-full bg-surf-secondary text-txt-muted">
-                {format_number(contacts.length)}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <Button className="h-10" variant="depth" onClick={on_add}>
-              <PlusIcon className="w-4 h-4" />
-              {t("common.add")}
-            </Button>
-            <motion.button
-              className="p-2 rounded-lg text-txt-muted"
-              whileHover={{
-                backgroundColor: "rgba(0,0,0,0.05)",
-              }}
-              onClick={on_close}
-            >
-              <XMarkIcon className="w-5 h-5" />
-            </motion.button>
-          </div>
-        </div>
+      <ModalHeader>
+        <ModalTitle>{t("common.contacts")}</ModalTitle>
+        {contacts.length > 1 && (
+          <ModalDescription>
+            {t("common.contact_count", { count: contacts.length })}
+          </ModalDescription>
+        )}
+      </ModalHeader>
 
+      <div className="flex items-center gap-2 px-6 pb-3">
         <SearchField
           ref={search_input_ref}
           placeholder={t("common.search_contacts")}
           value={search_query}
           on_value_change={set_search_query}
+          wrapper_class_name="min-w-0 flex-1"
         />
+        <Button variant="depth" onClick={on_add}>
+          <PlusIcon className="w-4 h-4" />
+          {t("common.add")}
+        </Button>
       </div>
 
       {contacts.length > 0 && (
-        <div className="flex items-center gap-2 px-5 py-2 border-b border-edge-secondary">
+        <div className="flex items-center gap-2 px-6 py-2">
           {has_selection && (
             <div className="flex-shrink-0">
               <Checkbox
@@ -204,6 +191,7 @@ export function ModalContactList({
               </span>
 
               <Button
+                aria-label={t("common.compose_to_selection")}
                 className="h-7 w-7"
                 size="icon"
                 variant="ghost"
@@ -213,19 +201,25 @@ export function ModalContactList({
               </Button>
 
               <Button
+                aria-label={
+                  selected_all_favorited
+                    ? t("common.remove_from_favorites")
+                    : t("common.add_to_favorites")
+                }
                 className="h-7 w-7"
                 size="icon"
                 variant="ghost"
                 onClick={on_toggle_favorite_selected}
               >
                 {selected_all_favorited ? (
-                  <StarIconSolid className="h-3.5 w-3.5 text-amber-400" />
+                  <StarIconSolid className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                 ) : (
                   <StarIcon className="h-3.5 w-3.5 text-txt-secondary" />
                 )}
               </Button>
 
               <Button
+                aria-label={t("common.copy")}
                 className="h-7 w-7"
                 size="icon"
                 variant="ghost"
@@ -260,6 +254,7 @@ export function ModalContactList({
               </DropdownMenu>
 
               <Button
+                aria-label={t("common.delete_selected_contacts")}
                 className="trash_btn h-7 w-7 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
                 size="icon"
                 variant="ghost"
@@ -321,7 +316,7 @@ export function ModalContactList({
                       }
                       onClick={() => set_filter_by("favorites")}
                     >
-                      <StarIconSolid className="h-3.5 w-3.5 me-2 text-amber-400" />
+                      <StarIconSolid className="h-3.5 w-3.5 me-2 text-amber-600 dark:text-amber-400" />
                       {t("common.favorites")}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
@@ -408,7 +403,12 @@ export function ModalContactList({
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button className="h-7 w-7" size="icon" variant="ghost">
+                    <Button
+                      aria-label={t("common.export")}
+                      className="h-7 w-7"
+                      size="icon"
+                      variant="ghost"
+                    >
                       <ArrowDownTrayIcon className="h-3.5 w-3.5 text-txt-muted" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -474,14 +474,14 @@ export function ModalContactList({
       {error && (
         <motion.div
           animate={{ opacity: 1, y: 0 }}
-          className="mx-5 mt-4"
+          className="mx-6 mt-4"
           initial={reduce_motion ? false : { opacity: 0, y: -10 }}
         >
           <StatusAlert tone="error">{error}</StatusAlert>
         </motion.div>
       )}
 
-      <div className="flex-1 overflow-y-auto min-h-0">
+      <div className="min-h-0 flex-1 overflow-y-auto pb-4">
         {is_loading ? (
           <div className="flex items-center justify-center py-20">
             <motion.div
@@ -510,7 +510,7 @@ export function ModalContactList({
               {t("common.add_contacts_quick_email_hint")}
             </p>
             <Button
-              className="contact_empty_state_action h-10"
+              className="contact_empty_state_action"
               variant="depth"
               onClick={on_add}
             >
@@ -540,7 +540,7 @@ export function ModalContactList({
               return (
                 <div
                   key={contact.id}
-                  className="flex items-center gap-3 px-5 py-2.5 cursor-pointer transition-colors border-b border-edge-secondary"
+                  className="flex items-center gap-3 px-6 py-2.5 cursor-pointer transition-colors"
                   role="button"
                   style={{
                     backgroundColor: is_selected
@@ -598,7 +598,7 @@ export function ModalContactList({
                           t("common.unnamed")}
                       </span>
                       {contact.is_favorite && (
-                        <StarIcon className="w-3.5 h-3.5 fill-amber-400 text-amber-400 flex-shrink-0" />
+                        <StarIcon className="w-3.5 h-3.5 fill-amber-600 text-amber-600 dark:fill-amber-400 dark:text-amber-400 flex-shrink-0" />
                       )}
                     </div>
                     {name && primary_email && (

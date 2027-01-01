@@ -36,9 +36,9 @@ import {
 } from "@/components/ui/modal";
 import { use_i18n } from "@/lib/i18n/context";
 import { open_external } from "@/utils/open_link";
-import { marketing_url } from "@/lib/site_hosts";
+import { sign_up_page_url } from "@/lib/site_hosts";
 
-const PRICING_COMPARISON_URL = marketing_url("/pricing#comparison");
+const PRICING_COMPARISON_URL = sign_up_page_url("/pricing#comparison");
 
 interface plan_features_modal_props {
   is_open: boolean;
@@ -78,10 +78,8 @@ export function PlanFeaturesModal({
       size={use_list && !listed_plan ? "lg" : "2xl"}
       z_index={z_index}
     >
-      <ModalHeader className={use_list && plan_name ? "pt-6 pb-5" : "pb-3"}>
-        <ModalTitle
-          className={use_list && plan_name ? "text-[26px]" : "text-lg"}
-        >
+      <ModalHeader>
+        <ModalTitle>
           {use_list && plan_name ? (
             <AsterPlanTitle className="ps-1.5" name={title} />
           ) : (
@@ -122,10 +120,9 @@ export function PlanFeaturesModal({
         )}
       </ModalBody>
       {use_list && (
-        <ModalFooter className="justify-center !border-t-0 !pt-0">
+        <ModalFooter>
           <Button
             className="gap-2"
-            size="md"
             type="button"
             variant="outline"
             onClick={() => open_external(PRICING_COMPARISON_URL)}

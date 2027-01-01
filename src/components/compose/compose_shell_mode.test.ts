@@ -22,6 +22,7 @@ import { describe, it, expect } from "vitest";
 
 import {
   compose_shell_mode,
+  docked_size_limits,
   shows_expanded_backdrop,
 } from "@/components/compose/compose_shell_mode";
 
@@ -54,5 +55,15 @@ describe("shows_expanded_backdrop", () => {
 
   it("is absent when docked", () => {
     expect(shows_expanded_backdrop(false, false)).toBe(false);
+  });
+});
+
+describe("docked_size_limits", () => {
+  it("keeps the window inside the browser and beside an open panel", () => {
+    expect(docked_size_limits(0)).toEqual({
+      maxWidth: "calc(100vw - 48px)",
+      maxHeight: "calc(100dvh - 16px)",
+    });
+    expect(docked_size_limits(324).maxWidth).toBe("calc(100vw - 372px)");
   });
 });

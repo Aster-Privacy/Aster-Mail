@@ -33,9 +33,10 @@ export function get_provider_icon(
     if (p === "google") {
       return (
         <img
+          draggable={false}
           alt=""
           aria-hidden="true"
-          className="w-5 h-5 object-contain"
+          className="w-6 h-6 object-contain"
           src="/providers/gmail_logo.svg"
         />
       );
@@ -43,9 +44,10 @@ export function get_provider_icon(
     if (p === "microsoft") {
       return (
         <img
+          draggable={false}
           alt=""
           aria-hidden="true"
-          className="w-5 h-5 object-contain"
+          className="w-6 h-6 object-contain"
           src="/providers/outlook_logo.svg"
         />
       );
@@ -53,9 +55,10 @@ export function get_provider_icon(
     if (p === "yahoo") {
       return (
         <img
+          draggable={false}
           alt=""
           aria-hidden="true"
-          className="w-5 h-5 object-contain"
+          className="w-6 h-6 object-contain"
           src="/providers/yahoo_mail_logo.svg"
         />
       );
@@ -66,9 +69,10 @@ export function get_provider_icon(
     if (lower.includes("gmail") || lower.includes("google")) {
       return (
         <img
+          draggable={false}
           alt=""
           aria-hidden="true"
-          className="w-5 h-5 object-contain"
+          className="w-6 h-6 object-contain"
           src="/providers/gmail_logo.svg"
         />
       );
@@ -80,9 +84,10 @@ export function get_provider_icon(
     ) {
       return (
         <img
+          draggable={false}
           alt=""
           aria-hidden="true"
-          className="w-5 h-5 object-contain"
+          className="w-6 h-6 object-contain"
           src="/providers/outlook_logo.svg"
         />
       );
@@ -90,14 +95,15 @@ export function get_provider_icon(
     if (lower.includes("yahoo")) {
       return (
         <img
+          draggable={false}
           alt=""
           aria-hidden="true"
-          className="w-5 h-5 object-contain"
+          className="w-6 h-6 object-contain"
           src="/providers/yahoo_mail_logo.svg"
         />
       );
     }
   }
 
-  return <LinkIcon className="w-5 h-5 text-txt-muted" />;
+  return <LinkIcon className="w-6 h-6 text-txt-muted" />;
 }

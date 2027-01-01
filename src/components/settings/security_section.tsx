@@ -34,12 +34,13 @@ import {
   SettingToggleRow,
 } from "@aster/ui";
 import {
-  ShieldCheckIcon,
-  PhotoIcon,
-  CodeBracketIcon,
-  CpuChipIcon,
   BugAntIcon,
-  ComputerDesktopIcon,
+  CodeBracketIcon,
+  ExclamationTriangleIcon,
+  EyeSlashIcon,
+  LinkIcon,
+  PhotoIcon,
+  ShieldExclamationIcon,
 } from "@heroicons/react/24/solid";
 
 import { TotpDisableModal } from "./totp_disable_modal";
@@ -324,10 +325,7 @@ export function SecuritySection({
         />
       </div>
 
-      <IslandSection
-        icon={<ComputerDesktopIcon />}
-        title={t("auth.link_device_title")}
-      >
+      <IslandSection icon={<LinkIcon />} title={t("auth.link_device_title")}>
         <IslandRow
           description={t("auth.link_device_enter_code")}
           label={t("auth.link_device_title")}
@@ -360,50 +358,10 @@ export function SecuritySection({
         />
       </div>
 
-      <ExternalLinkWarningsGroup
-        external_link_warning_dismissed={
-          security.preferences.external_link_warning_dismissed
-        }
-        on_external_link_toggle={() =>
-          security.update_preference(
-            "external_link_warning_dismissed",
-            !security.preferences.external_link_warning_dismissed,
-            true,
-          )
-        }
-        on_unsubscribe_confirm_toggle={() =>
-          security.update_preference(
-            "unsubscribe_confirm_dismissed",
-            !security.preferences.unsubscribe_confirm_dismissed,
-            true,
-          )
-        }
-        unsubscribe_confirm_dismissed={
-          security.preferences.unsubscribe_confirm_dismissed
-        }
-      />
-
-      <ForwardSecrecyGroup
-        forward_secrecy_enabled={security.preferences.forward_secrecy_enabled}
-        forward_secrecy_working={security.forward_secrecy_working}
-        key_age_hours={security.key_age_hours}
-        key_fingerprint={security.key_fingerprint}
-        key_history_limit={security.preferences.key_history_limit}
-        key_rotation_hours={security.preferences.key_rotation_hours}
-        on_forward_secrecy_toggle={on_forward_secrecy_toggle}
-        on_key_history_change={(limit) =>
-          security.update_preference("key_history_limit", limit, true)
-        }
-        on_key_rotation_change={(hours) =>
-          security.update_preference("key_rotation_hours", hours, true)
-        }
-        on_rotate_keys_now={security.show_manual_rotation_modal}
-      />
-
       <AccountRecoverySection on_changed={recovery.reload} />
 
       <IslandSection
-        icon={<ShieldCheckIcon />}
+        icon={<EyeSlashIcon />}
         id={SETTINGS_ANCHORS.tracking}
         title={t("settings.tracking_protection_title")}
       >
@@ -545,52 +503,6 @@ export function SecuritySection({
           />
         )}
 
-        <SettingToggleRow
-          checked={remote_content.blocks_fonts}
-          description={
-            remote_content_lock_note ??
-            t("settings.block_remote_fonts_description")
-          }
-          disabled={remote_content_locked}
-          info={
-            <InfoPopover
-              description={t("settings.info_block_fonts_description")}
-              title={t("settings.info_block_fonts_title")}
-            />
-          }
-          label={t("settings.block_remote_fonts_label")}
-          on_change={() =>
-            update_preference(
-              "block_remote_fonts",
-              !preferences.block_remote_fonts,
-              true,
-            )
-          }
-        />
-
-        <SettingToggleRow
-          checked={remote_content.blocks_css}
-          description={
-            remote_content_lock_note ??
-            t("settings.block_remote_css_description")
-          }
-          disabled={remote_content_locked}
-          info={
-            <InfoPopover
-              description={t("settings.info_block_css_description")}
-              title={t("settings.info_block_css_title")}
-            />
-          }
-          label={t("settings.block_remote_css_label")}
-          on_change={() =>
-            update_preference(
-              "block_remote_css",
-              !preferences.block_remote_css,
-              true,
-            )
-          }
-        />
-
         <TrustedImageDomainRows />
 
         <SavedImagesRows
@@ -649,20 +561,48 @@ export function SecuritySection({
             )
           }
         />
-      </IslandSection>
 
-      <IslandSection
-        icon={<BugAntIcon />}
-        title={t("settings.error_reports_title")}
-      >
         <SettingToggleRow
-          checked={preferences.send_error_reports}
-          description={t("settings.send_error_reports_description")}
-          label={t("settings.send_error_reports_label")}
+          checked={remote_content.blocks_fonts}
+          description={
+            remote_content_lock_note ??
+            t("settings.block_remote_fonts_description")
+          }
+          disabled={remote_content_locked}
+          info={
+            <InfoPopover
+              description={t("settings.info_block_fonts_description")}
+              title={t("settings.info_block_fonts_title")}
+            />
+          }
+          label={t("settings.block_remote_fonts_label")}
           on_change={() =>
             update_preference(
-              "send_error_reports",
-              !preferences.send_error_reports,
+              "block_remote_fonts",
+              !preferences.block_remote_fonts,
+              true,
+            )
+          }
+        />
+
+        <SettingToggleRow
+          checked={remote_content.blocks_css}
+          description={
+            remote_content_lock_note ??
+            t("settings.block_remote_css_description")
+          }
+          disabled={remote_content_locked}
+          info={
+            <InfoPopover
+              description={t("settings.info_block_css_description")}
+              title={t("settings.info_block_css_title")}
+            />
+          }
+          label={t("settings.block_remote_css_label")}
+          on_change={() =>
+            update_preference(
+              "block_remote_css",
+              !preferences.block_remote_css,
               true,
             )
           }
@@ -670,18 +610,82 @@ export function SecuritySection({
       </IslandSection>
 
       <IslandSection
-        icon={<CpuChipIcon />}
+        icon={<ShieldExclamationIcon />}
         id={SETTINGS_ANCHORS.vanguard}
         title={t("settings.vanguard_title")}
       >
         <VanguardSection />
       </IslandSection>
 
-      <div>
-        <ConnectionSection />
-      </div>
+      <>
+        <ExternalLinkWarningsGroup
+          external_link_warning_dismissed={
+            security.preferences.external_link_warning_dismissed
+          }
+          on_external_link_toggle={() =>
+            security.update_preference(
+              "external_link_warning_dismissed",
+              !security.preferences.external_link_warning_dismissed,
+              true,
+            )
+          }
+          on_unsubscribe_confirm_toggle={() =>
+            security.update_preference(
+              "unsubscribe_confirm_dismissed",
+              !security.preferences.unsubscribe_confirm_dismissed,
+              true,
+            )
+          }
+          unsubscribe_confirm_dismissed={
+            security.preferences.unsubscribe_confirm_dismissed
+          }
+        />
 
-      <IslandSection tone="danger">
+        <ForwardSecrecyGroup
+          forward_secrecy_enabled={security.preferences.forward_secrecy_enabled}
+          forward_secrecy_working={security.forward_secrecy_working}
+          key_age_hours={security.key_age_hours}
+          key_fingerprint={security.key_fingerprint}
+          key_history_limit={security.preferences.key_history_limit}
+          key_rotation_hours={security.preferences.key_rotation_hours}
+          on_forward_secrecy_toggle={on_forward_secrecy_toggle}
+          on_key_history_change={(limit) =>
+            security.update_preference("key_history_limit", limit, true)
+          }
+          on_key_rotation_change={(hours) =>
+            security.update_preference("key_rotation_hours", hours, true)
+          }
+          on_rotate_keys_now={security.show_manual_rotation_modal}
+        />
+
+        <IslandSection
+          icon={<BugAntIcon />}
+          title={t("settings.error_reports_title")}
+        >
+          <SettingToggleRow
+            checked={preferences.send_error_reports}
+            description={t("settings.send_error_reports_description")}
+            label={t("settings.send_error_reports_label")}
+            on_change={() =>
+              update_preference(
+                "send_error_reports",
+                !preferences.send_error_reports,
+                true,
+              )
+            }
+          />
+        </IslandSection>
+
+        <div>
+          <ConnectionSection />
+        </div>
+      </>
+
+      <IslandSection
+        icon={<ExclamationTriangleIcon />}
+        title={t("settings_search.danger_zone")}
+        tone="danger"
+      >
         <IslandRow
           destructive
           description={t("common.erase_all_data")}

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { readable_error } from "@/lib/readable_error";
 import { outgoing_priority, type MailPriority } from "@/services/mail_priority";
 import type { DecryptedContact } from "@/types/contacts";
 import type { SenderOption } from "@/hooks/use_sender_aliases";
@@ -120,6 +121,7 @@ import {
 import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
 import { sanitize_header_value } from "@/services/pgp_protected_mime";
+import { format_datetime_hint } from "@/utils/date_format";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -1235,9 +1237,7 @@ export function use_compose_send({
           key_trusted = await ensure_external_key_trust(all_recipients);
         } catch (error) {
           show_toast(
-            error instanceof Error
-              ? error.message
-              : t("errors.key_trust_check_failed"),
+            readable_error(error, t("errors.key_trust_check_failed")),
             "error",
           );
         }
@@ -1293,9 +1293,7 @@ export function use_compose_send({
           key_trusted = await ensure_external_key_trust(all_recipients);
         } catch (error) {
           show_toast(
-            error instanceof Error
-              ? error.message
-              : t("errors.key_trust_check_failed"),
+            readable_error(error, t("errors.key_trust_check_failed")),
             "error",
           );
         }
@@ -1362,9 +1360,7 @@ export function use_compose_send({
         });
       } else {
         show_toast(
-          error instanceof Error
-            ? error.message
-            : t("common.failed_to_send_email"),
+          readable_error(error, t("common.failed_to_send_email")),
           "error",
         );
       }
@@ -1730,9 +1726,17 @@ export function use_compose_send({
 
       reset_form();
       on_close();
+      show_toast(
+        `${t("mail.scheduled_for")} ${format_datetime_hint(scheduled_time, true)}`,
+        "success",
+      );
 
       if (edit_draft && on_draft_cleared) {
         on_draft_cleared();
+      }
+
+      if (outgoing_priority(priority)) {
+        show_toast(t("common.scheduled_no_priority"), "info");
       }
 
       if (
@@ -1750,9 +1754,7 @@ export function use_compose_send({
       }, EVENT_DISPATCH_DELAY_MS);
     } catch (error) {
       show_toast(
-        error instanceof Error
-          ? error.message
-          : t("common.failed_to_schedule_email"),
+        readable_error(error, t("common.failed_to_schedule_email")),
         "error",
       );
     } finally {
@@ -1787,6 +1789,7 @@ export function use_compose_send({
     expires_at,
     expiry_password,
     is_plain_text,
+    priority,
     opened_owner,
     t,
     find_options_check,

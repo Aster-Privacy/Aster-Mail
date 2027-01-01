@@ -22,10 +22,7 @@ import type { VerifiedDomainAddress } from "@/components/settings/hooks/use_veri
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ClipboardDocumentIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/solid";
+import { ClipboardDocumentIcon } from "@heroicons/react/24/solid";
 import { StatusAlert } from "@/components/ui/status_alert";
 import { Button } from "@/components/ui/button";
 
@@ -79,19 +76,9 @@ function DisclosureCallout() {
   const { t } = use_i18n();
 
   return (
-    <div className="rounded-xl bg-amber-500 p-3.5">
-      <div className="flex items-start gap-2.5">
-        <ExclamationTriangleIcon className="w-5 h-5 flex-shrink-0 text-black mt-0.5" />
-        <div>
-          <p className="text-sm font-semibold text-black">
-            {t("settings.smtp_token_not_e2e_title")}
-          </p>
-          <p className="text-xs text-black/80 leading-relaxed mt-1">
-            {t("settings.smtp_token_not_e2e_body")}
-          </p>
-        </div>
-      </div>
-    </div>
+    <StatusAlert title={t("settings.smtp_token_not_e2e_title")} tone="warning">
+      <p className="mt-0.5">{t("settings.smtp_token_not_e2e_body")}</p>
+    </StatusAlert>
   );
 }
 
@@ -295,7 +282,9 @@ export function SmtpTokenCreateModal({
             {t("settings.smtp_token_address_hint")}
           </p>
         </div>
-        {error && <p className="text-sm text-red-500">{error}</p>}
+        {error && (
+          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+        )}
         <DisclosureCallout />
       </ModalBody>
       <ModalFooter>

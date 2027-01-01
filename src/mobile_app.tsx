@@ -85,6 +85,7 @@ import { LockedDataBanner } from "@/components/common/locked_data_banner";
 import { CheckoutReturnHandler } from "@/components/common/checkout_return_handler";
 import { MobileBillingReturnHandler } from "@/pages/mobile/mobile_billing_return_handler";
 import { MobileDomainOrderReturn } from "@/pages/mobile/mobile_domain_order_return";
+import { MobileRecoveryEmailResult } from "@/pages/mobile/mobile_recovery_email_result";
 import { UnsubscribeConfirmationModal } from "@/components/modals/unsubscribe_confirmation_modal";
 import { QuoteChoiceModal } from "@/components/modals/quote_choice_modal";
 import { BlockSenderDialogHost } from "@/components/modals/block_sender_dialog_host";
@@ -103,6 +104,7 @@ import { lazy_with_retry } from "@/utils/lazy_with_retry";
 import { FullPageLoader } from "@/components/common/full_page_loader";
 import { ignore_error } from "@/lib/ignore_error";
 import { escape_mailto_body } from "@/lib/mailto_link";
+import { set_pending_settings_anchor } from "@/lib/settings_anchor";
 import { read_settings_navigation } from "@/lib/settings_links";
 import { use_upgrade_prompt_events } from "@/stores/upgrade_store";
 import { safe_local_get } from "@/lib/safe_storage";
@@ -178,6 +180,7 @@ const VerifyRecoveryEmailPage = lazy_with_retry(
   () => import("@/pages/verify_recovery_email"),
 );
 const SecureViewPage = lazy_with_retry(() => import("@/pages/secure_view"));
+const GiftsPage = lazy_with_retry(() => import("@/pages/gifts"));
 const GiftRedeemPage = lazy_with_retry(() => import("@/pages/gift_redeem"));
 const InvitePage = lazy_with_retry(() => import("@/pages/invite"));
 const JoinFamilyPage = lazy_with_retry(() => import("@/pages/join_family"));
@@ -249,13 +252,20 @@ function MobileProtectedRoute({
   set_view_cache_owner(is_authenticated ? current_account_id : null);
 
   if (!is_authenticated && !is_completing_registration) {
-    if (returns_after_sign_in) {
-      const next = encodeURIComponent(`${location.pathname}${location.search}`);
+    const path = `${location.pathname}${location.search}`;
+    const next = encodeURIComponent(path);
 
+    if (returns_after_sign_in) {
       return <Navigate replace to={`/sign-in?next=${next}`} />;
     }
 
-    return <Navigate replace state={{ from: location }} to="/welcome" />;
+    return (
+      <Navigate
+        replace
+        state={{ from: location }}
+        to={path === "/" ? "/welcome" : `/welcome?next=${next}`}
+      />
+    );
   }
 
   if (is_authenticated && suspension_state === "suspended") {
@@ -381,25 +391,27 @@ function MobileApp() {
   }, []);
 
   const handle_draft_click = useCallback(
-    (draft: {
-      id: string;
-      version: number;
-      draft_type: string;
-      reply_to_id?: string;
-      forward_from_id?: string;
-      subject: string;
-      draft_subject?: string;
-      full_message: string;
-      to_recipients: string[];
-      cc_recipients: string[];
-      bcc_recipients: string[];
-      from_email?: string;
-      updated_at: string;
-      draft_attachments?: EditDraftData["attachments"];
-      is_plain_text?: boolean;
-      message_expires_at?: string;
-      message_password?: string;
-    } & CarriedDraftFields) => {
+    (
+      draft: {
+        id: string;
+        version: number;
+        draft_type: string;
+        reply_to_id?: string;
+        forward_from_id?: string;
+        subject: string;
+        draft_subject?: string;
+        full_message: string;
+        to_recipients: string[];
+        cc_recipients: string[];
+        bcc_recipients: string[];
+        from_email?: string;
+        updated_at: string;
+        draft_attachments?: EditDraftData["attachments"];
+        is_plain_text?: boolean;
+        message_expires_at?: string;
+        message_password?: string;
+      } & CarriedDraftFields,
+    ) => {
       compose_alias_ref.current = null;
       edit_draft_ref.current = {
         id: draft.id,
@@ -584,9 +596,11 @@ function MobileApp() {
     const handle_navigate_settings = (e: Event) => {
       if (pathname_ref.current.startsWith("/settings")) return;
 
-      const { section } = read_settings_navigation(
+      const { section, anchor } = read_settings_navigation(
         (e as CustomEvent<unknown>).detail,
       );
+
+      if (section && anchor) set_pending_settings_anchor(anchor);
 
       navigate(
         section ? `/settings/${encodeURIComponent(section)}` : "/settings",
@@ -645,8 +659,14 @@ function MobileApp() {
   const is_auth_route = AUTH_PREFIXES.some((p) =>
     location.pathname.startsWith(p),
   );
+  const is_scheduled_message_open =
+    location.pathname === "/scheduled" &&
+    new URLSearchParams(location.search).has("message");
   const show_fab =
-    is_list_page(location.pathname) && !is_auth_route && !is_selection_active;
+    is_list_page(location.pathname) &&
+    !is_auth_route &&
+    !is_selection_active &&
+    !is_scheduled_message_open;
 
   return (
     <AppLock>
@@ -654,6 +674,7 @@ function MobileApp() {
         <MobileBillingReturnHandler />
         <CheckoutReturnHandler />
         <MobileDomainOrderReturn />
+        <MobileRecoveryEmailResult />
         {!is_auth_route && <ConnectionFallbackNotice />}
         {!is_auth_route && <LockedDataBanner />}
         {!is_auth_route && is_authenticated && (
@@ -943,6 +964,14 @@ function MobileApp() {
               <Route
                 element={<VerifyRecoveryEmailPage />}
                 path="/verify-recovery-email"
+              />
+              <Route
+                element={
+                  <MobileProtectedRoute returns_after_sign_in>
+                    <GiftsPage />
+                  </MobileProtectedRoute>
+                }
+                path="/gifts"
               />
               <Route element={<GiftRedeemPage />} path="/gift/:code" />
               <Route element={<SecureViewPage />} path="/view/:token" />

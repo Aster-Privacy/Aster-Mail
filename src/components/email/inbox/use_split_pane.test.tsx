@@ -50,6 +50,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let observer_callback: (() => void) | null = null;
 let container_width = 1600;
 let latest_width = 0;
+let latest_too_narrow = false;
 let root: Root | null = null;
 
 class FakeResizeObserver {
@@ -81,6 +82,7 @@ function Probe({ saved_width }: { saved_width: number }) {
   });
 
   latest_width = pane.pane_width;
+  latest_too_narrow = pane.is_too_narrow;
 
   return (
     <div
@@ -143,6 +145,21 @@ describe("use_split_pane", () => {
     await resize();
 
     expect(latest_width).toBe(256);
+  });
+
+  it("reports when the list and the message no longer fit side by side", async () => {
+    vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+    container_width = 616;
+    mount(0);
+    expect(latest_too_narrow).toBe(false);
+
+    container_width = 615;
+    await resize();
+    expect(latest_too_narrow).toBe(true);
+
+    container_width = 900;
+    await resize();
+    expect(latest_too_narrow).toBe(false);
   });
 
   it("measures once per frame however often the size changes", async () => {

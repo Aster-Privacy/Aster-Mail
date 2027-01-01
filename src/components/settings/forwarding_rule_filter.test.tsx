@@ -50,8 +50,6 @@ vi.mock("@/services/api/client", async (original) => ({
 
 const { AutoForwardSection } =
   await import("@/components/settings/auto_forward_section");
-const { AutoForwardTab } =
-  await import("@/pages/mobile/settings/auto_forward_tab");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -167,172 +165,172 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe.each([
-  ["desktop", <AutoForwardSection key="desktop" />],
-  ["mobile", <AutoForwardTab key="mobile" />],
-])("forwarding filters on %s", (_, view) => {
-  it("saves a filter that does not contain a value", async () => {
-    await show(view, [make_rule()]);
-    client.put.mockResolvedValue({ data: make_rule() });
-    await click("common.edit");
-    await pick("mail_rules.op_contains", "mail_rules.op_does_not_contain");
-    await click("settings.save_rule");
+describe.each([["desktop", <AutoForwardSection key="desktop" />]])(
+  "forwarding filters on %s",
+  (_, view) => {
+    it("saves a filter that does not contain a value", async () => {
+      await show(view, [make_rule()]);
+      client.put.mockResolvedValue({ data: make_rule() });
+      await click("common.edit");
+      await pick("mail_rules.op_contains", "mail_rules.op_does_not_contain");
+      await click("settings.save_rule");
 
-    const body = client.put.mock.calls[0][1];
+      const body = client.put.mock.calls[0][1];
 
-    expect(body.filter).toEqual({
-      match_mode: "any",
-      conditions: [
-        { field: "from", op: "does_not_contain", value: "boss" },
-        SAVED_FILTER.conditions[1],
-      ],
+      expect(body.filter).toEqual({
+        match_mode: "any",
+        conditions: [
+          { field: "from", op: "does_not_contain", value: "boss" },
+          SAVED_FILTER.conditions[1],
+        ],
+      });
+      expect(body).not.toHaveProperty("conditions");
+      expect(body).not.toHaveProperty("forward_all");
     });
-    expect(body).not.toHaveProperty("conditions");
-    expect(body).not.toHaveProperty("forward_all");
-  });
 
-  it("switches between any and all", async () => {
-    await show(view, [make_rule()]);
-    client.put.mockResolvedValue({ data: make_rule() });
-    await click("common.edit");
-    await pick("mail_rules.or_label", "mail_rules.and_label");
-    await click("settings.save_rule");
+    it("switches between any and all", async () => {
+      await show(view, [make_rule()]);
+      client.put.mockResolvedValue({ data: make_rule() });
+      await click("common.edit");
+      await pick("mail_rules.or_label", "mail_rules.and_label");
+      await click("settings.save_rule");
 
-    expect(client.put.mock.calls[0][1].filter).toEqual({
-      ...SAVED_FILTER,
-      match_mode: "all",
+      expect(client.put.mock.calls[0][1].filter).toEqual({
+        ...SAVED_FILTER,
+        match_mode: "all",
+      });
     });
-  });
 
-  it("shows a rule for all mail and leaves its scope out of an unchanged save", async () => {
-    await show(view, [
-      make_rule({ filter: undefined, forward_all: true, conditions: [] }),
-    ]);
-    client.put.mockResolvedValue({ data: make_rule({ forward_all: true }) });
-    expect(container.textContent).toContain("settings.all_emails_filter");
-    await click("common.edit");
-    await click("settings.save_rule");
+    it("shows a rule for all mail and leaves its scope out of an unchanged save", async () => {
+      await show(view, [
+        make_rule({ filter: undefined, forward_all: true, conditions: [] }),
+      ]);
+      client.put.mockResolvedValue({ data: make_rule({ forward_all: true }) });
+      expect(container.textContent).toContain("settings.all_emails_filter");
+      await click("common.edit");
+      await click("settings.save_rule");
 
-    const body = client.put.mock.calls[0][1];
+      const body = client.put.mock.calls[0][1];
 
-    expect(body).not.toHaveProperty("forward_all");
-    expect(body).not.toHaveProperty("filter");
-    expect(body).not.toHaveProperty("conditions");
-  });
+      expect(body).not.toHaveProperty("forward_all");
+      expect(body).not.toHaveProperty("filter");
+      expect(body).not.toHaveProperty("conditions");
+    });
 
-  it("leaves a newer filter as it is", async () => {
-    await show(view, [
-      make_rule({
-        filter: {
-          match_mode: "all",
-          conditions: [{ field: "from", op: "sounds_like", value: "boss" }],
+    it("leaves a newer filter as it is", async () => {
+      await show(view, [
+        make_rule({
+          filter: {
+            match_mode: "all",
+            conditions: [{ field: "from", op: "sounds_like", value: "boss" }],
+          },
+        }),
+      ]);
+      client.put.mockResolvedValue({ data: make_rule() });
+      expect(container.textContent).toContain(
+        "settings.forwarding_conditions_newer",
+      );
+      await click("common.edit");
+      await click("settings.save_rule");
+
+      const body = client.put.mock.calls[0][1];
+
+      expect(body).not.toHaveProperty("filter");
+      expect(body).not.toHaveProperty("forward_all");
+      expect(body).not.toHaveProperty("conditions");
+    });
+
+    it("does not report a filter the server ignored as saved", async () => {
+      await show(view, [make_rule()]);
+      client.put.mockResolvedValue({ data: without_scope(make_rule()) });
+      await click("common.edit");
+      await pick("mail_rules.op_contains", "mail_rules.op_does_not_contain");
+      await click("settings.save_rule");
+
+      expect(show_toast).toHaveBeenCalledWith(
+        "common.something_went_wrong_try_again",
+        "error",
+      );
+      expect(find_button("settings.save_rule")).toBeDefined();
+    });
+
+    it("explains a rejected regular expression", async () => {
+      await show(view, [make_rule()]);
+      client.put.mockResolvedValue({
+        error: "Request failed",
+        body: { error: "regex condition: regex pattern is too complex" },
+      });
+      await click("common.edit");
+      await click("settings.save_rule");
+
+      expect(show_toast).toHaveBeenCalledWith(
+        "mail_rules.regex_too_complex",
+        "error",
+      );
+    });
+
+    it("sends the last position when the switch is tapped twice", async () => {
+      await show(view, [make_rule()]);
+      const first = deferred<unknown>();
+
+      client.patch
+        .mockReturnValueOnce(first.promise)
+        .mockResolvedValueOnce({ data: make_rule({ is_enabled: true }) });
+      await act(async () => rule_switch().click());
+      expect(rule_switch().checked).toBe(false);
+      await act(async () => rule_switch().click());
+      expect(client.patch).toHaveBeenCalledTimes(1);
+      first.resolve({ data: make_rule({ is_enabled: false }) });
+      await settle();
+
+      expect(client.patch).toHaveBeenCalledTimes(2);
+      expect(client.patch.mock.calls[1][1].is_enabled).toBe(true);
+      expect(rule_switch().checked).toBe(true);
+      expect(show_toast).not.toHaveBeenCalled();
+    });
+
+    it("puts the switch back when the change fails", async () => {
+      await show(view, [make_rule()]);
+      client.patch.mockResolvedValue({ error: "nope" });
+      await act(async () => rule_switch().click());
+      await settle();
+
+      expect(rule_switch().checked).toBe(true);
+      expect(show_toast).toHaveBeenCalledWith(
+        "common.failed_to_update_rule",
+        "error",
+      );
+    });
+
+    it("does not send a change while offline", async () => {
+      await show(view, [make_rule()]);
+      vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+      await act(async () => rule_switch().click());
+      await settle();
+
+      expect(client.patch).not.toHaveBeenCalled();
+      expect(rule_switch().checked).toBe(true);
+      expect(show_toast).toHaveBeenCalledWith("guard.error_offline", "error");
+    });
+
+    it("puts the switch back without an error when a change is held", async () => {
+      await show(view, [make_rule({ is_enabled: false })]);
+      client.patch.mockResolvedValue({
+        held: {
+          id: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+          kind: "forwarding_change",
+          apply_after: "2026-07-02T00:00:00Z",
+          skippable: true,
         },
-      }),
-    ]);
-    client.put.mockResolvedValue({ data: make_rule() });
-    expect(container.textContent).toContain(
-      "settings.forwarding_conditions_newer",
-    );
-    await click("common.edit");
-    await click("settings.save_rule");
+      });
+      await act(async () => rule_switch().click());
+      await settle();
 
-    const body = client.put.mock.calls[0][1];
-
-    expect(body).not.toHaveProperty("filter");
-    expect(body).not.toHaveProperty("forward_all");
-    expect(body).not.toHaveProperty("conditions");
-  });
-
-  it("does not report a filter the server ignored as saved", async () => {
-    await show(view, [make_rule()]);
-    client.put.mockResolvedValue({ data: without_scope(make_rule()) });
-    await click("common.edit");
-    await pick("mail_rules.op_contains", "mail_rules.op_does_not_contain");
-    await click("settings.save_rule");
-
-    expect(show_toast).toHaveBeenCalledWith(
-      "common.something_went_wrong_try_again",
-      "error",
-    );
-    expect(find_button("settings.save_rule")).toBeDefined();
-  });
-
-  it("explains a rejected regular expression", async () => {
-    await show(view, [make_rule()]);
-    client.put.mockResolvedValue({
-      error: "Request failed",
-      body: { error: "regex condition: regex pattern is too complex" },
+      expect(rule_switch().checked).toBe(false);
+      expect(show_toast).not.toHaveBeenCalled();
     });
-    await click("common.edit");
-    await click("settings.save_rule");
-
-    expect(show_toast).toHaveBeenCalledWith(
-      "mail_rules.regex_too_complex",
-      "error",
-    );
-  });
-
-  it("sends the last position when the switch is tapped twice", async () => {
-    await show(view, [make_rule()]);
-    const first = deferred<unknown>();
-
-    client.patch
-      .mockReturnValueOnce(first.promise)
-      .mockResolvedValueOnce({ data: make_rule({ is_enabled: true }) });
-    await act(async () => rule_switch().click());
-    expect(rule_switch().checked).toBe(false);
-    await act(async () => rule_switch().click());
-    expect(client.patch).toHaveBeenCalledTimes(1);
-    first.resolve({ data: make_rule({ is_enabled: false }) });
-    await settle();
-
-    expect(client.patch).toHaveBeenCalledTimes(2);
-    expect(client.patch.mock.calls[1][1].is_enabled).toBe(true);
-    expect(rule_switch().checked).toBe(true);
-    expect(show_toast).not.toHaveBeenCalled();
-  });
-
-  it("puts the switch back when the change fails", async () => {
-    await show(view, [make_rule()]);
-    client.patch.mockResolvedValue({ error: "nope" });
-    await act(async () => rule_switch().click());
-    await settle();
-
-    expect(rule_switch().checked).toBe(true);
-    expect(show_toast).toHaveBeenCalledWith(
-      "common.failed_to_update_rule",
-      "error",
-    );
-  });
-
-  it("does not send a change while offline", async () => {
-    await show(view, [make_rule()]);
-    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
-    await act(async () => rule_switch().click());
-    await settle();
-
-    expect(client.patch).not.toHaveBeenCalled();
-    expect(rule_switch().checked).toBe(true);
-    expect(show_toast).toHaveBeenCalledWith("guard.error_offline", "error");
-  });
-
-  it("puts the switch back without an error when a change is held", async () => {
-    await show(view, [make_rule({ is_enabled: false })]);
-    client.patch.mockResolvedValue({
-      held: {
-        id: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-        kind: "forwarding_change",
-        apply_after: "2026-07-02T00:00:00Z",
-        skippable: true,
-      },
-    });
-    await act(async () => rule_switch().click());
-    await settle();
-
-    expect(rule_switch().checked).toBe(false);
-    expect(show_toast).not.toHaveBeenCalled();
-  });
-});
+  },
+);
 
 const UNCONFIRMED = {
   destinations: [
@@ -392,7 +390,6 @@ async function fail_a_switch() {
 describe.each([
   ["desktop", <AutoForwardSection key="desktop" />, resend_code],
   ["desktop", <AutoForwardSection key="desktop" />, fail_a_switch],
-  ["mobile", <AutoForwardTab key="mobile" />, fail_a_switch],
 ])("forwarding list replies on %s", (_, view, request_list) => {
   async function show_list_then(...replies: unknown[]) {
     await show(view, [make_rule(UNCONFIRMED)]);

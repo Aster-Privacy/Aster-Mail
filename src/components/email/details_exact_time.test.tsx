@@ -84,11 +84,9 @@ const SURFACES: Record<string, ReactElement> = {
   "popup header": (
     <PopupEmailHeader
       email={message}
-      is_fullscreen={false}
       is_hint_visible={() => true}
       label_tokens={[]}
       mail_item={message}
-      on_close={() => {}}
       pending_thread_count={2}
       t={t}
       thread_messages={[]}

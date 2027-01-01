@@ -186,8 +186,8 @@ describe("printing from a click", () => {
     expect(document.title).not.toBe("Contacts");
   });
 
-  it("prints recovery codes in the page and removes them afterward", () => {
-    print_recovery_codes("ada@example.com", ["AAAA-BBBB", "CCCC-DDDD"], t);
+  it("prints recovery codes in the page and removes them afterward", async () => {
+    await print_recovery_codes("ada@example.com", ["AAAA-BBBB", "CCCC-DDDD"], t);
 
     expect(print_spy).toHaveBeenCalledTimes(1);
     expect(root_at_print).toContain("AAAA-BBBB");

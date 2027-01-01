@@ -130,10 +130,10 @@ export function TemplatesSection() {
       set_load_failed(true);
     } else if (response.data) {
       set_load_failed(false);
-      set_templates(response.data.templates);
+      set_templates(response.data.templates ?? []);
       set_has_unreadable(
         typeof response.data.total === "number" &&
-          response.data.total > response.data.templates.length,
+          response.data.total > (response.data.templates ?? []).length,
       );
     }
 
@@ -301,6 +301,16 @@ export function TemplatesSection() {
         description={t("settings.email_templates_description")}
         icon={<DocumentDuplicateIcon />}
         title={t("settings.email_templates_title")}
+        trailing={
+          <Button
+            disabled={editor.is_open}
+            variant="depth"
+            onClick={open_create_editor}
+          >
+            <PlusIcon className="w-4 h-4" />
+            {t("settings.add_template")}
+          </Button>
+        }
       >
         {has_unreadable && (
           <p className="text-[12px] text-txt-muted">
@@ -322,24 +332,7 @@ export function TemplatesSection() {
             </div>
           </Island>
         )}
-      </IslandSection>
 
-      <IslandSection
-        bare
-        title={t("settings.your_templates", {
-          count: templates.length,
-        })}
-        trailing={
-          <Button
-            disabled={editor.is_open}
-            variant="depth"
-            onClick={open_create_editor}
-          >
-            <PlusIcon className="w-4 h-4" />
-            {t("settings.add_template")}
-          </Button>
-        }
-      >
         {templates.length === 0 && !editor.is_open && load_failed ? (
           <LoadFailedNotice on_retry={() => void load_templates()} />
         ) : templates.length === 0 && !editor.is_open ? (
@@ -450,7 +443,7 @@ export function TemplatesSection() {
               />
               {name_invalid && (
                 <p
-                  className="text-xs mt-1.5 text-red-500"
+                  className="text-xs mt-1.5 text-red-600 dark:text-red-400"
                   id="template-name-error"
                 >
                   {t("settings.template_name_required")}
@@ -510,7 +503,7 @@ export function TemplatesSection() {
             />
             {content_invalid && (
               <p
-                className="text-xs mt-1.5 text-red-500"
+                className="text-xs mt-1.5 text-red-600 dark:text-red-400"
                 id="template-content-error"
               >
                 {t("settings.template_content_required")}
@@ -524,7 +517,7 @@ export function TemplatesSection() {
         <ModalFooter>
           <Button
             disabled={editor.is_saving}
-            variant="ghost"
+            variant="outline"
             onClick={request_close_editor}
           >
             {t("common.cancel")}

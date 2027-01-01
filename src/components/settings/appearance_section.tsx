@@ -23,7 +23,9 @@ import type { LanguageCode, SettingsTranslations } from "@/lib/i18n/types";
 
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/16/solid";
+import { PiTextAaBold } from "react-icons/pi";
 import {
+  ComputerDesktopIcon,
   LanguageIcon,
   PaintBrushIcon,
   PencilSquareIcon,
@@ -37,8 +39,6 @@ import {
   SettingToggleRow,
 } from "@aster/ui";
 
-import { SettingsSaveIndicatorInline } from "./settings_save_indicator";
-
 import { useTheme } from "@/contexts/theme_context";
 import {
   label_to_language_code,
@@ -51,6 +51,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { use_phone_settings } from "@/components/settings/phone_settings_context";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   get_native_label,
@@ -74,7 +75,7 @@ import {
 import { app_locale } from "@/utils/date_format";
 import { resolve_list_density } from "@/lib/list_density";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
-import { prompt_upgrade } from "@/components/settings/aliases/feature_lock";
+import { LockedFeature } from "@/components/settings/aliases/feature_lock";
 import { can_hide_scrollbars } from "@/lib/scrollbar_preference";
 import {
   FONT_OPTIONS,
@@ -113,6 +114,7 @@ export function AppearanceSection() {
   const { preferences, update_preference, update_preferences } =
     use_preferences();
   const { t, set_language } = use_i18n();
+  const is_phone = use_phone_settings();
   const [show_more_themes, set_show_more_themes] = useState(false);
   const {
     limits,
@@ -124,6 +126,7 @@ export function AppearanceSection() {
     : plan_code
       ? plan_code !== "free"
       : plan_load_failed;
+  const is_custom_theme_locked = !is_paid_plan && Boolean(limits || plan_code);
   const effective_theme_fields = get_effective_theme_fields(preferences);
   const theme_sync_enabled = is_theme_sync_enabled(preferences);
   const reading_pane_hidden = preferences.reading_pane_position === "hidden";
@@ -326,7 +329,6 @@ export function AppearanceSection() {
 
   return (
     <IslandSections>
-      <SettingsSaveIndicatorInline />
       <IslandSection
         bare
         description={t("settings.change_appearance")}
@@ -447,7 +449,7 @@ export function AppearanceSection() {
             </>
           )}
         </div>
-        <div className="flex items-center gap-4 px-1">
+        <div className="flex items-center gap-4 px-1 pb-2 pt-1">
           <button
             className="flex items-center gap-1 text-sm font-medium text-txt-secondary hover:text-txt-primary transition-colors cursor-pointer"
             type="button"
@@ -465,22 +467,6 @@ export function AppearanceSection() {
               </>
             )}
           </button>
-          {show_more_themes && !is_paid_plan && (
-            <button
-              className="flex items-center gap-1 text-sm font-medium text-txt-secondary hover:text-txt-primary transition-colors cursor-pointer"
-              type="button"
-              onClick={() =>
-                prompt_upgrade(
-                  t("settings.feature_requires_upgrade"),
-                  undefined,
-                  "star",
-                )
-              }
-            >
-              {t("common.show_more")}
-              <ChevronDownIcon className="w-4 h-4" />
-            </button>
-          )}
         </div>
         <Island>
           <SettingToggleRow
@@ -489,22 +475,6 @@ export function AppearanceSection() {
             label={t("settings.theme_sync_across_devices")}
             on_change={handle_theme_sync_change}
           />
-          <SettingToggleRow
-            checked={preferences.fill_all_icons === true}
-            description="Use filled icons throughout the interface."
-            label="Fill all icons"
-            on_change={(value) =>
-              update_preference("fill_all_icons", value, true)
-            }
-          />
-          {can_hide_scrollbars() && (
-            <SettingToggleRow
-              checked={preferences.hide_scrollbars === true}
-              description={t("settings.hide_scrollbars_description")}
-              label={t("settings.hide_scrollbars")}
-              on_change={(v) => update_preference("hide_scrollbars", v, true)}
-            />
-          )}
         </Island>
       </IslandSection>
 
@@ -514,92 +484,12 @@ export function AppearanceSection() {
         icon={<SwatchIcon />}
         title={t("settings.custom_theme_title")}
       >
-        <Island>
-          <InterfaceZoomRow />
-
-          <SettingRow
-            description={t("settings.font_choice_description")}
-            label={t("settings.font_choice_title")}
-          >
-            <Select
-              value={preferences.font_choice ?? DEFAULT_FONT_ID}
-              onValueChange={handle_font_change}
-            >
-              <SelectTrigger className="w-[200px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {FONT_OPTIONS.map((font) => (
-                  <SelectItem key={font.id} value={font.id}>
-                    {font.id === "default"
-                      ? t("settings.font_option_default")
-                      : font.id === "system"
-                        ? t("settings.font_option_system")
-                        : font.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </SettingRow>
-
-          <SettingRow
-            description={t("settings.email_font_choice_description")}
-            label={t("settings.email_font_choice_title")}
-          >
-            <Select
-              value={preferences.email_font_choice ?? EMAIL_FONT_MATCH_APP_ID}
-              onValueChange={handle_email_font_change}
-            >
-              <SelectTrigger className="w-[200px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={EMAIL_FONT_MATCH_APP_ID}>
-                  {t("settings.email_font_option_match_app")}
-                </SelectItem>
-                {FONT_OPTIONS.map((font) => (
-                  <SelectItem key={font.id} value={font.id}>
-                    {font.id === "default"
-                      ? t("settings.font_option_default")
-                      : font.id === "system"
-                        ? t("settings.font_option_system")
-                        : font.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </SettingRow>
-
-          <SettingRow
-            description={t("settings.writing_font_description")}
-            label={t("settings.writing_font_title")}
-          >
-            <Select
-              value={preferences.writing_font_choice ?? EMAIL_FONT_MATCH_APP_ID}
-              onValueChange={handle_writing_font_change}
-            >
-              <SelectTrigger className="w-[200px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={EMAIL_FONT_MATCH_APP_ID}>
-                  {t("settings.email_font_option_match_app")}
-                </SelectItem>
-                {FONT_OPTIONS.map((font) => (
-                  <SelectItem key={font.id} value={font.id}>
-                    {font.id === "default"
-                      ? t("settings.font_option_default")
-                      : font.id === "system"
-                        ? t("settings.font_option_system")
-                        : font.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </SettingRow>
-        </Island>
-
-        {is_paid_plan && (
+        <LockedFeature
+          hide_preview
+          feature="star"
+          locked={is_custom_theme_locked}
+          message={t("settings.feature_requires_upgrade")}
+        >
           <Island padding="md">
             <p className="text-sm font-semibold text-txt-primary mb-4">
               {t("settings.custom_theme_colors_title")}
@@ -679,7 +569,156 @@ export function AppearanceSection() {
               })}
             </div>
           </Island>
-        )}
+        </LockedFeature>
+      </IslandSection>
+
+      {!is_phone && (
+        <IslandSection
+          icon={<ComputerDesktopIcon />}
+          title={t("settings_search.display")}
+        >
+          <InterfaceZoomRow />
+          <SettingRow
+            description={t("settings.density_description")}
+            label={t("settings.density")}
+          >
+            <Select
+              value={resolve_list_density(preferences.mail_list_density)}
+              onValueChange={(value) =>
+                update_preference("mail_list_density", value, true)
+              }
+            >
+              <SelectTrigger
+                aria-label={t("settings.density")}
+                className="w-[200px]"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="comfortable">
+                  {t("settings.density_comfortable")}
+                </SelectItem>
+                <SelectItem value="compact">
+                  {t("settings.density_compact")}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </SettingRow>
+          <SettingToggleRow
+            checked={preferences.fill_all_icons === true}
+            description={t("settings.fill_all_icons_description")}
+            label={t("settings.fill_all_icons")}
+            on_change={(checked) =>
+              update_preference("fill_all_icons", checked, true)
+            }
+          />
+          {can_hide_scrollbars() && (
+            <SettingToggleRow
+              checked={preferences.hide_scrollbars === true}
+              description={t("settings.hide_scrollbars_description")}
+              label={t("settings.hide_scrollbars")}
+              on_change={(checked) =>
+                update_preference("hide_scrollbars", checked, true)
+              }
+            />
+          )}
+        </IslandSection>
+      )}
+
+      <IslandSection
+        description={t("settings.fonts_description")}
+        icon={<PiTextAaBold />}
+        title={t("settings.fonts_title")}
+      >
+        <SettingRow
+          description={t("settings.font_choice_description")}
+          label={t("settings.font_choice_title")}
+        >
+          <Select
+            value={preferences.font_choice ?? DEFAULT_FONT_ID}
+            onValueChange={handle_font_change}
+          >
+            <SelectTrigger
+              aria-label={t("settings.font_choice_title")}
+              className="w-[200px]"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {FONT_OPTIONS.map((font) => (
+                <SelectItem key={font.id} value={font.id}>
+                  {font.id === "default"
+                    ? t("settings.font_option_default")
+                    : font.id === "system"
+                      ? t("settings.font_option_system")
+                      : font.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </SettingRow>
+
+        <SettingRow
+          description={t("settings.email_font_choice_description")}
+          label={t("settings.email_font_choice_title")}
+        >
+          <Select
+            value={preferences.email_font_choice ?? EMAIL_FONT_MATCH_APP_ID}
+            onValueChange={handle_email_font_change}
+          >
+            <SelectTrigger
+              aria-label={t("settings.email_font_choice_title")}
+              className="w-[200px]"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={EMAIL_FONT_MATCH_APP_ID}>
+                {t("settings.email_font_option_match_app")}
+              </SelectItem>
+              {FONT_OPTIONS.map((font) => (
+                <SelectItem key={font.id} value={font.id}>
+                  {font.id === "default"
+                    ? t("settings.font_option_default")
+                    : font.id === "system"
+                      ? t("settings.font_option_system")
+                      : font.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </SettingRow>
+
+        <SettingRow
+          description={t("settings.writing_font_description")}
+          label={t("settings.writing_font_title")}
+        >
+          <Select
+            value={preferences.writing_font_choice ?? EMAIL_FONT_MATCH_APP_ID}
+            onValueChange={handle_writing_font_change}
+          >
+            <SelectTrigger
+              aria-label={t("settings.writing_font_title")}
+              className="w-[200px]"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={EMAIL_FONT_MATCH_APP_ID}>
+                {t("settings.email_font_option_match_app")}
+              </SelectItem>
+              {FONT_OPTIONS.map((font) => (
+                <SelectItem key={font.id} value={font.id}>
+                  {font.id === "default"
+                    ? t("settings.font_option_default")
+                    : font.id === "system"
+                      ? t("settings.font_option_system")
+                      : font.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </SettingRow>
       </IslandSection>
 
       <IslandSection
@@ -694,7 +733,10 @@ export function AppearanceSection() {
             value={current_language_code}
             onValueChange={handle_language_change}
           >
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger
+              aria-label={t("settings.language")}
+              className="w-[200px]"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -715,7 +757,10 @@ export function AppearanceSection() {
             value={preferences.time_format}
             onValueChange={handle_time_format_change}
           >
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger
+              aria-label={t("settings.time_format")}
+              className="w-[200px]"
+            >
               <SelectValue>{time_format_display}</SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -737,7 +782,10 @@ export function AppearanceSection() {
             value={preferences.date_format}
             onValueChange={handle_date_format_change}
           >
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger
+              aria-label={t("settings.date_format")}
+              className="w-[200px]"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -756,7 +804,10 @@ export function AppearanceSection() {
             value={week_start_value}
             onValueChange={handle_week_start_change}
           >
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger
+              aria-label={t("settings.week_starts_on")}
+              className="w-[200px]"
+            >
               <SelectValue>
                 {week_start_label(week_start_value, app_locale())}
               </SelectValue>
@@ -783,121 +834,104 @@ export function AppearanceSection() {
         </SettingRow>
       </IslandSection>
 
-      <IslandSection
-        bare
-        description={t("settings.email_view_description")}
-        icon={<ViewColumnsIcon />}
-        title={t("settings.email_view_mode")}
-      >
-        <div className="grid grid-cols-3 gap-2 sm:gap-4">
-          <ViewModeCard
-            is_selected={opens_in_popup}
-            label={t("settings.popup")}
-            mode="popup"
-            on_select={() =>
-              update_preference("email_view_mode", "popup", true)
-            }
-          />
-          <ViewModeCard
-            is_selected={
-              preferences.email_view_mode === "split" && !reading_pane_hidden
-            }
-            label={t("settings.split_view")}
-            mode="split"
-            on_select={select_split_view}
-          />
-          <ViewModeCard
-            is_selected={preferences.email_view_mode === "fullpage"}
-            label={t("settings.full_page")}
-            mode="fullpage"
-            on_select={() =>
-              update_preference("email_view_mode", "fullpage", true)
-            }
-          />
-        </div>
-
-        <Island>
-          <SettingToggleRow
-            checked={preferences.close_popup_on_outside_click === true}
-            description={t("settings.close_popup_on_outside_click_description")}
-            label={t("settings.close_popup_on_outside_click")}
-            on_change={(checked) =>
-              update_preference("close_popup_on_outside_click", checked, true)
-            }
-          />
-          <SettingToggleRow
-            checked={preferences.open_popup_maximized === true}
-            description={t("settings.open_popup_maximized_description")}
-            label={t("settings.open_popup_maximized")}
-            on_change={(checked) =>
-              update_preference("open_popup_maximized", checked, true)
-            }
-          />
-          <SettingRow
-            description={t("settings.density_description")}
-            label={t("settings.density")}
-          >
-            <Select
-              value={resolve_list_density(preferences.mail_list_density)}
-              onValueChange={(value) =>
-                update_preference("mail_list_density", value, true)
+      {!is_phone && (
+        <IslandSection
+          bare
+          description={t("settings.email_view_description")}
+          icon={<ViewColumnsIcon />}
+          title={t("settings.email_view_mode")}
+        >
+          <div className="grid grid-cols-3 gap-2 sm:gap-4">
+            <ViewModeCard
+              is_selected={opens_in_popup}
+              label={t("settings.popup")}
+              mode="popup"
+              on_select={() =>
+                update_preference("email_view_mode", "popup", true)
               }
-            >
-              <SelectTrigger className="w-[200px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="comfortable">
-                  {t("settings.density_comfortable")}
-                </SelectItem>
-                <SelectItem value="compact">
-                  {t("settings.density_compact")}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </SettingRow>
-        </Island>
-      </IslandSection>
+            />
+            <ViewModeCard
+              is_selected={
+                preferences.email_view_mode === "split" && !reading_pane_hidden
+              }
+              label={t("settings.split_view")}
+              mode="split"
+              on_select={select_split_view}
+            />
+            <ViewModeCard
+              is_selected={preferences.email_view_mode === "fullpage"}
+              label={t("settings.full_page")}
+              mode="fullpage"
+              on_select={() =>
+                update_preference("email_view_mode", "fullpage", true)
+              }
+            />
+          </div>
 
-      <IslandSection
-        bare
-        description={t("settings.compose_window_mode_description")}
-        icon={<PencilSquareIcon />}
-        title={t("settings.compose_window_mode")}
-      >
-        <div className="grid grid-cols-3 gap-2 sm:gap-4">
-          <ComposeModeCard
-            is_selected={
-              (preferences.compose_window_mode ?? "default") === "default"
-            }
-            label={t("settings.compose_mode_default")}
-            mode="default"
-            on_select={() =>
-              update_preference("compose_window_mode", "default", true)
-            }
-          />
-          <ComposeModeCard
-            is_selected={
-              (preferences.compose_window_mode ?? "default") === "fullscreen"
-            }
-            label={t("settings.compose_mode_fullscreen")}
-            mode="fullscreen"
-            on_select={() =>
-              update_preference("compose_window_mode", "fullscreen", true)
-            }
-          />
-          <ComposeModeCard
-            is_selected={
-              (preferences.compose_window_mode ?? "default") === "minimized"
-            }
-            label={t("settings.compose_mode_minimized")}
-            mode="minimized"
-            on_select={() =>
-              update_preference("compose_window_mode", "minimized", true)
-            }
-          />
-        </div>
-      </IslandSection>
+          <Island>
+            <SettingToggleRow
+              checked={preferences.close_popup_on_outside_click === true}
+              description={t(
+                "settings.close_popup_on_outside_click_description",
+              )}
+              label={t("settings.close_popup_on_outside_click")}
+              on_change={(checked) =>
+                update_preference("close_popup_on_outside_click", checked, true)
+              }
+            />
+            <SettingToggleRow
+              checked={preferences.open_popup_maximized === true}
+              description={t("settings.open_popup_maximized_description")}
+              label={t("settings.open_popup_maximized")}
+              on_change={(checked) =>
+                update_preference("open_popup_maximized", checked, true)
+              }
+            />
+          </Island>
+        </IslandSection>
+      )}
+
+      {!is_phone && (
+        <IslandSection
+          bare
+          description={t("settings.compose_window_mode_description")}
+          icon={<PencilSquareIcon />}
+          title={t("settings.compose_window_mode")}
+        >
+          <div className="grid grid-cols-3 gap-2 sm:gap-4">
+            <ComposeModeCard
+              is_selected={
+                (preferences.compose_window_mode ?? "default") === "default"
+              }
+              label={t("settings.compose_mode_default")}
+              mode="default"
+              on_select={() =>
+                update_preference("compose_window_mode", "default", true)
+              }
+            />
+            <ComposeModeCard
+              is_selected={
+                (preferences.compose_window_mode ?? "default") === "fullscreen"
+              }
+              label={t("settings.compose_mode_fullscreen")}
+              mode="fullscreen"
+              on_select={() =>
+                update_preference("compose_window_mode", "fullscreen", true)
+              }
+            />
+            <ComposeModeCard
+              is_selected={
+                (preferences.compose_window_mode ?? "default") === "minimized"
+              }
+              label={t("settings.compose_mode_minimized")}
+              mode="minimized"
+              on_select={() =>
+                update_preference("compose_window_mode", "minimized", true)
+              }
+            />
+          </div>
+        </IslandSection>
+      )}
     </IslandSections>
   );
 }

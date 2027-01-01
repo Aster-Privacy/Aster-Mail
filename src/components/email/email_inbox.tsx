@@ -33,6 +33,7 @@ import { use_email_inbox_state } from "./use_email_inbox_state";
 
 import { EmailListHeader } from "@/components/email/email_list_header";
 import { CategoryTabs } from "@/components/email/inbox/category_tabs";
+import { offers_category_move } from "@/components/email/inbox/category_move";
 import { MailFilterChips } from "@/components/email/inbox/mail_filter_chips";
 import { AliasIndexingNotice } from "@/components/email/inbox/alias_indexing_notice";
 import { ListEndStatus } from "@/components/email/inbox/list_end_status";
@@ -186,6 +187,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
     handle_snooze_wrapped,
     handle_category_change_wrapped,
     selection_menu,
+    category_move_offered,
     nav,
     is_split_view,
     is_full_view_mode,
@@ -455,6 +457,10 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
               <EmailList
                 categories_enabled={
                   categories.enabled ||
+                  offers_category_move(
+                    shown_view,
+                    preferences.inbox_categories_enabled,
+                  ) ||
                   (shown_view === "all" &&
                     preferences.inbox_categories_enabled !== false)
                 }
@@ -580,7 +586,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           }
           on_archive={handle_archive_wrapped}
           on_category_change={
-            categories.enabled
+            category_move_offered
               ? (category) => {
                   if (handle_category_change_wrapped(category)) return;
                   void handle_category_drop(
@@ -652,7 +658,9 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           selection_is_read={
             !selection.select_all_mode &&
             selection.selected_count > 0 &&
-            email_state.emails.every((email) => !email.is_selected || email.is_read)
+            email_state.emails.every(
+              (email) => !email.is_selected || email.is_read,
+            )
           }
           selected_count={selection.selected_count}
           selection_scope_title={active_category_title}
@@ -797,43 +805,43 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           {show_full_email_viewer && split_email_id && (
             <div className="absolute inset-0 z-[2] flex flex-col overflow-hidden">
               <FullEmailViewer
-              can_go_next={nav.local_can_go_next}
-              can_go_prev={nav.local_can_go_prev}
-              current_index={
-                nav.message_position.index >= 0
-                  ? nav.message_position.index
-                  : undefined
-              }
-              handles_unlisted_keyboard_actions
-              email_id={split_email_id}
-              folders={viewer_folders}
-              grouped_email_ids={split_email_grouped_ids}
-              label_hints={split_email_label_hints}
-              local_email={split_local_email ?? undefined}
-              on_advance={on_auto_advance}
-              on_back={
-                is_reading_pane_expanded
-                  ? handle_collapse_reading_pane
-                  : on_split_close || (() => {})
-              }
-              on_edit_draft={handle_edit_thread_draft}
-              on_folder_toggle={handle_viewer_folder_toggle}
-              on_move_out_of_bin={handle_viewer_move_out_of_bin}
-              on_forward={on_forward}
-              on_navigate_next={
-                nav.effective_email_id
-                  ? nav.handle_local_navigate_next
-                  : undefined
-              }
-              on_navigate_prev={
-                nav.effective_email_id
-                  ? nav.handle_local_navigate_prev
-                  : undefined
-              }
-              on_reply={on_reply}
-              on_snooze={handle_viewer_snooze}
-              snoozed_until={split_email_snoozed_until}
-              total_count={nav.message_position.total}
+                can_go_next={nav.local_can_go_next}
+                can_go_prev={nav.local_can_go_prev}
+                current_index={
+                  nav.message_position.index >= 0
+                    ? nav.message_position.index
+                    : undefined
+                }
+                handles_unlisted_keyboard_actions
+                email_id={split_email_id}
+                folders={viewer_folders}
+                grouped_email_ids={split_email_grouped_ids}
+                label_hints={split_email_label_hints}
+                local_email={split_local_email ?? undefined}
+                on_advance={on_auto_advance}
+                on_back={
+                  is_reading_pane_expanded
+                    ? handle_collapse_reading_pane
+                    : on_split_close || (() => {})
+                }
+                on_edit_draft={handle_edit_thread_draft}
+                on_folder_toggle={handle_viewer_folder_toggle}
+                on_move_out_of_bin={handle_viewer_move_out_of_bin}
+                on_forward={on_forward}
+                on_navigate_next={
+                  nav.effective_email_id
+                    ? nav.handle_local_navigate_next
+                    : undefined
+                }
+                on_navigate_prev={
+                  nav.effective_email_id
+                    ? nav.handle_local_navigate_prev
+                    : undefined
+                }
+                on_reply={on_reply}
+                on_snooze={handle_viewer_snooze}
+                snoozed_until={split_email_snoozed_until}
+                total_count={nav.message_position.total}
               />
             </div>
           )}
@@ -933,7 +941,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center text-sm text-txt-muted">
-                      Select a message to read
+                      {t("mail.select_message_to_read")}
                     </div>
                   )}
                 </div>

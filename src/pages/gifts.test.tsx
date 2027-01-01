@@ -119,6 +119,15 @@ afterEach(async () => {
 });
 
 describe("GiftsPage", () => {
+  it("turns the back arrow around in right-to-left languages", async () => {
+    await mount();
+
+    expect(
+      container.querySelector('a[href="/"] svg')?.getAttribute("class"),
+    ).toContain("rtl:-scale-x-100");
+  });
+
+
   it("leads with the gift offer and hides an empty history", async () => {
     await mount();
 

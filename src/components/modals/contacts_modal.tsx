@@ -18,9 +18,14 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { UserPlusIcon } from "@heroicons/react/24/solid";
 
 import { ContactForm } from "@/components/contacts";
+import {
+  Modal,
+  ModalDescription,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { use_contacts_modal } from "@/components/modals/hooks/use_contacts_modal";
 import { ModalContactDetail } from "@/components/modals/contacts/modal_contact_detail";
@@ -39,44 +44,21 @@ export function ContactsModal({
 }: ContactsModalProps) {
   const modal = use_contacts_modal({ is_open, on_close, on_compose_to });
 
-  if (!is_open) return null;
-
-  const has_child_dialog =
-    modal.is_form_open || !!modal.contact_to_delete || modal.is_bulk_deleting;
-
-  const dismiss_from_backdrop = () => {
-    if (has_child_dialog) return;
-    on_close();
-  };
-
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6"
-      role="presentation"
-      onClick={dismiss_from_backdrop}
-      onKeyDown={(e) => {
-        if (e["key"] === "Escape") dismiss_from_backdrop();
-      }}
-    >
-      <div aria-hidden="true" className="absolute inset-0 aster_scrim" />
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */}
-      <div
-        aria-label={modal.t("common.contacts")}
-        aria-modal="true"
-        className="relative w-full max-w-[580px] overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
-        role="dialog"
-        onClick={(e) => e.stopPropagation()}
+    <>
+      <Modal
+        close_on_escape={false}
+        is_open={is_open}
+        on_close={on_close}
+        size="xl"
       >
         {!modal.has_keys ? (
-          <div className="flex flex-col items-center justify-center py-20 px-8">
-            <UserPlusIcon className="w-10 h-10 mb-4 text-txt-muted" />
-            <p className="text-[15px] font-medium mb-1 text-txt-primary">
-              {modal.t("common.vault_locked")}
-            </p>
-            <p className="text-[13px] text-txt-muted">
+          <ModalHeader>
+            <ModalTitle>{modal.t("common.vault_locked")}</ModalTitle>
+            <ModalDescription>
               {modal.t("common.unlock_vault_to_view")}
-            </p>
-          </div>
+            </ModalDescription>
+          </ModalHeader>
         ) : (
           <>
             {modal.selected_contact ? (
@@ -84,7 +66,6 @@ export function ContactsModal({
                 copied_field={modal.copied_field}
                 full_name={modal.full_name}
                 on_back={() => modal.set_selected_contact(null)}
-                on_close={on_close}
                 on_compose_email={modal.handle_compose_email}
                 on_copy={modal.handle_copy}
                 on_delete={modal.handle_delete_request}
@@ -103,7 +84,6 @@ export function ContactsModal({
                 has_selection={modal.has_selection}
                 is_loading={modal.is_loading}
                 on_add={modal.handle_add_click}
-                on_close={on_close}
                 on_compose_to_selected={modal.handle_compose_to_selected}
                 on_copy_emails={modal.handle_copy_emails}
                 on_delete_selected={modal.handle_delete_selected}
@@ -129,7 +109,7 @@ export function ContactsModal({
             )}
           </>
         )}
-      </div>
+      </Modal>
 
       <ContactForm
         contact={modal.editing_contact}
@@ -158,7 +138,7 @@ export function ContactsModal({
         cancel_text={modal.t("common.cancel")}
         confirm_text={modal.t("common.delete_selected_contacts")}
         is_open={modal.is_bulk_deleting}
-        message={modal.t("common.delete_contacts_confirm", {
+        message={modal.t("common.delete_contacts_confirmation", {
           count: modal.selected_ids.size,
         })}
         on_cancel={() => modal.set_is_bulk_deleting(false)}
@@ -166,6 +146,6 @@ export function ContactsModal({
         title={modal.t("common.delete_selected_contacts")}
         variant="danger"
       />
-    </div>
+    </>
   );
 }

@@ -162,6 +162,15 @@ export function can_move_to_category(
   return !is_future(item.snoozed_until) && !is_future(meta?.snoozed_until);
 }
 
+export function offers_category_move(
+  view: string | undefined,
+  categories_enabled: boolean | undefined,
+): boolean {
+  if (categories_enabled === false) return false;
+
+  return !view || view === "inbox" || view.startsWith("alias-");
+}
+
 export function mail_item_move_item(
   mail_item: MailItem,
   sender_email?: string,
@@ -234,7 +243,6 @@ function enqueue(run: () => Promise<void>): Promise<void> {
   return move_queue;
 }
 
-
 function is_locked_move(
   item: CategoryMoveItem,
   entry: CategoryIndexEntry | undefined,
@@ -277,8 +285,7 @@ function plan_row_moves(
 
     if (is_locked_move(item, heads.get(item.id), thread)) continue;
     const shown =
-      (thread ? thread_category_of(thread) : null) ??
-      effective_category(item);
+      (thread ? thread_category_of(thread) : null) ?? effective_category(item);
 
     if (shown === category) continue;
 
@@ -589,9 +596,7 @@ export function move_items_to_category(
     if (accepted) return;
     accepted = true;
     void written.then(() => {
-      const kept = moved
-        .filter((row) => !row.undone)
-        .map((row) => row.item);
+      const kept = moved.filter((row) => !row.undone).map((row) => row.item);
       const senders = pending_learned_senders(kept, category);
 
       undo_learned = record_category_move(kept, category);

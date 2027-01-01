@@ -160,8 +160,8 @@ let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 
 function button_with_text(text: string): HTMLButtonElement {
-  const button = Array.from(container!.querySelectorAll("button")).find((b) =>
-    (b.textContent ?? "").includes(text),
+  const button = Array.from(document.body.querySelectorAll("button")).find(
+    (b) => (b.textContent ?? "").includes(text),
   );
 
   if (!button) throw new Error(`button not found: ${text}`);
@@ -215,8 +215,10 @@ function failure_action_toasts() {
 describe("SnoozeSimilarModal results", () => {
   it("drops the old sender when reopened with no messages", async () => {
     await open_modal();
-    expect(container!.textContent).toContain("news@example.com");
-    act(() => root!.render(<SnoozeSimilarModal is_open={false} on_close={() => {}} />));
+    expect(document.body.textContent).toContain("news@example.com");
+    act(() =>
+      root!.render(<SnoozeSimilarModal is_open={false} on_close={() => {}} />),
+    );
     const { scan_received_items } = await import("@/services/bulk_mail_scan");
 
     vi.mocked(scan_received_items).mockResolvedValueOnce({
@@ -226,7 +228,7 @@ describe("SnoozeSimilarModal results", () => {
     });
     act(() => root!.render(<SnoozeSimilarModal is_open on_close={() => {}} />));
     await flush();
-    expect(container!.textContent).not.toContain("news@example.com");
+    expect(document.body.textContent).not.toContain("news@example.com");
   });
 
   beforeEach(() => {
@@ -275,7 +277,7 @@ describe("SnoozeSimilarModal results", () => {
     );
     expect(h.emit_mail_items_removed).not.toHaveBeenCalled();
     expect(h.remove_index_ids).not.toHaveBeenCalled();
-    expect(container!.textContent).not.toContain("common.emails_snoozed");
+    expect(document.body.textContent).not.toContain("common.emails_snoozed");
   });
 
   it("keeps messages that were not snoozed on a partial result", async () => {
@@ -317,7 +319,7 @@ describe("SnoozeSimilarModal results", () => {
     const [options] = h.show_action_toast.mock.calls[0];
 
     expect(options.message).toContain('"time":"Mon, Oct 5, 9:00 AM"');
-    expect(container!.textContent).toContain("Mon, Oct 5, 9:00 AM");
-    expect(container!.textContent).not.toContain("mon, oct 5");
+    expect(document.body.textContent).toContain("Mon, Oct 5, 9:00 AM");
+    expect(document.body.textContent).not.toContain("mon, oct 5");
   });
 });

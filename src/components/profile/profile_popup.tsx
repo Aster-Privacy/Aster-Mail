@@ -18,7 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
   ClipboardDocumentIcon,
   PaperAirplaneIcon,
@@ -30,7 +29,13 @@ import { Button } from "@aster/ui";
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { BadgeChip } from "@/components/ui/badge_chip";
-import { Modal, ModalTitle } from "@/components/ui/modal";
+import {
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { use_i18n } from "@/lib/i18n/context";
 import { get_email_username, get_email_domain } from "@/lib/utils";
 import { ProfileNotesBox } from "@/components/profile/profile_notes_box";
@@ -83,26 +88,11 @@ export function ProfilePopup({
     (peer_profile?.show_badge_profile ?? false) && !!active_badge;
 
   return (
-    <Modal
-      is_open={is_open}
-      on_close={on_close}
-      show_close_button={false}
-      size="sm"
-    >
-      <div className="flex items-center justify-between px-4 py-3 border-b border-edge-secondary">
-        <ModalTitle className="text-[13px] font-medium">
-          {t("common.profile")}
-        </ModalTitle>
-        <button
-          aria-label={t("common.close")}
-          className="p-1.5 rounded-xl transition-colors hover:bg-surf-hover"
-          onClick={on_close}
-        >
-          <XMarkIcon className="w-4 h-4 text-txt-muted" />
-        </button>
-      </div>
-
-      <div className="p-5">
+    <Modal is_open={is_open} on_close={on_close} size="sm">
+      <ModalHeader>
+        <ModalTitle>{t("common.profile")}</ModalTitle>
+      </ModalHeader>
+      <ModalBody>
         <div className="flex flex-col items-center text-center mb-5">
           <ProfileAvatar
             use_domain_logo
@@ -143,16 +133,15 @@ export function ProfilePopup({
         </div>
 
         <ProfileNotesBox email={email} />
-
-        {on_compose && (
-          <div className="mt-4 pt-4 border-t border-edge-secondary">
-            <Button className="w-full" variant="depth" onClick={handle_compose}>
-              <PaperAirplaneIcon className="w-4 h-4" />
-              {t("mail.send_email")}
-            </Button>
-          </div>
-        )}
-      </div>
+      </ModalBody>
+      {on_compose && (
+        <ModalFooter>
+          <Button variant="depth" onClick={handle_compose}>
+            <PaperAirplaneIcon className="w-4 h-4" />
+            {t("mail.send_email")}
+          </Button>
+        </ModalFooter>
+      )}
     </Modal>
   );
 }

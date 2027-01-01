@@ -143,6 +143,7 @@ export function ReplyModal({
           <motion.div
             key="reply-modal"
             animate={{ opacity: 1, y: 0 }}
+            data-toast-clear="card"
             className={`fixed z-50 flex flex-col shadow-[var(--aster-floating-shadow)] bg-[var(--aster-dialog-bg,var(--modal-bg))] ${
               compose_shell_mode(modal.is_minimized, modal.is_expanded) ===
               "minimized"

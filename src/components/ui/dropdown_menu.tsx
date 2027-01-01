@@ -45,6 +45,19 @@ const MENU_MAX_HEIGHT =
 const MENU_MAX_WIDTH =
   "max-w-[min(var(--radix-dropdown-menu-content-available-width,100vw),calc(100vw_-_1rem))]";
 
+const MENU_FRAME = "flex flex-col overflow-hidden select-none";
+
+function MenuScroll({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      className="mx-[calc(var(--aster-floating-pad)*-1)] min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-[var(--aster-floating-pad)]"
+      data-menu-scroll=""
+    >
+      {children}
+    </div>
+  );
+}
+
 export function DropdownMenu({
   open,
   defaultOpen,
@@ -76,19 +89,16 @@ export {
 export const DropdownMenuSubContent = React.forwardRef<
   React.ElementRef<typeof BaseDropdownMenuSubContent>,
   React.ComponentPropsWithoutRef<typeof BaseDropdownMenuSubContent>
->(({ className, collisionPadding = 8, ...props }, ref) => (
+>(({ className, children, collisionPadding = 8, ...props }, ref) => (
   <DropdownMenuPortal>
     <BaseDropdownMenuSubContent
       ref={ref}
-      className={cn(
-        MENU_MAX_HEIGHT,
-        MENU_MAX_WIDTH,
-        "overflow-y-auto overflow-x-hidden select-none",
-        className,
-      )}
+      className={cn(MENU_MAX_HEIGHT, MENU_MAX_WIDTH, className, MENU_FRAME)}
       collisionPadding={collisionPadding}
       {...props}
-    />
+    >
+      <MenuScroll>{children}</MenuScroll>
+    </BaseDropdownMenuSubContent>
   </DropdownMenuPortal>
 ));
 
@@ -97,7 +107,7 @@ DropdownMenuSubContent.displayName = "DropdownMenuSubContent";
 export const DropdownMenuContent = React.forwardRef<
   React.ElementRef<typeof BaseDropdownMenuContent>,
   React.ComponentPropsWithoutRef<typeof BaseDropdownMenuContent>
->(({ className, ...props }, ref) => {
+>(({ className, children, ...props }, ref) => {
   const host_present = use_host_present();
 
   if (!host_present) return null;
@@ -105,9 +115,11 @@ export const DropdownMenuContent = React.forwardRef<
   return (
     <BaseDropdownMenuContent
       ref={ref}
-      className={cn(MENU_MAX_HEIGHT, MENU_MAX_WIDTH, "select-none", className)}
+      className={cn(MENU_MAX_HEIGHT, MENU_MAX_WIDTH, className, MENU_FRAME)}
       {...props}
-    />
+    >
+      <MenuScroll>{children}</MenuScroll>
+    </BaseDropdownMenuContent>
   );
 });
 

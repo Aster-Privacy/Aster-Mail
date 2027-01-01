@@ -256,8 +256,10 @@ export function TagPicker({
       </AnimatePresence>
 
       <CreateTagModal
+        initial_name={search_query.trim()}
         is_open={is_create_open}
         on_close={() => set_is_create_open(false)}
+        on_created={(tag) => on_toggle_tag(tag.tag_token, true)}
       />
     </div>,
     document.body,

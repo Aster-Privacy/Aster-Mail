@@ -124,7 +124,7 @@ export function DnsRecordCard({
           </Tooltip>
         ) : (
           <Tooltip tip={t("common.dns_required_tip")}>
-            <span className="ms-auto inline-flex cursor-default items-center gap-1.5 text-[12px] font-medium text-red-500">
+            <span className="ms-auto inline-flex cursor-default items-center gap-1.5 text-[12px] font-medium text-red-600 dark:text-red-400">
               <ExclamationCircleIcon
                 aria-hidden="true"
                 className="size-3.5 shrink-0"

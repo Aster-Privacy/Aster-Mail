@@ -26,7 +26,7 @@ import {
   CheckCircleIcon,
   ExclamationCircleIcon,
   TrashIcon,
-  FingerPrintIcon,
+  ComputerDesktopIcon,
 } from "@heroicons/react/24/solid";
 import { Button, Badge, Island, IslandRow, IslandSection } from "@aster/ui";
 
@@ -112,6 +112,18 @@ export function SessionSection({
   const visible_sessions = sorted_sessions.slice(0, visible_count);
   const has_more = sorted_sessions.length > visible_count;
 
+  const session_device_label = (session: (typeof sessions)[number]) => {
+    const browser = session.browser?.trim() || t("common.unknown");
+    const os = session.os?.trim();
+
+    return os && !browser.toLowerCase().includes(os.toLowerCase())
+      ? t("settings.browser_on_os", { browser, os })
+      : browser;
+  };
+  const confirm_session = sessions.find(
+    (session) => session.id === show_confirm_single,
+  );
+
   const handle_revoke_single = async (session_id: string) => {
     set_show_confirm_single(null);
     set_revoking_id(session_id);
@@ -131,7 +143,7 @@ export function SessionSection({
     <>
       <IslandSection
         bare
-        icon={<FingerPrintIcon />}
+        icon={<ComputerDesktopIcon />}
         title={t("settings.browsers_and_devices")}
       >
         {sessions_loading ? (
@@ -159,7 +171,9 @@ export function SessionSection({
         ) : (
           <>
             {sessions_error && (
-              <p className="px-1 text-sm text-red-500">{sessions_error}</p>
+              <p className="px-1 text-sm text-red-600 dark:text-red-400">
+                {sessions_error}
+              </p>
             )}
 
             {sessions.length > 0 && (
@@ -167,19 +181,7 @@ export function SessionSection({
                 {visible_sessions.map((session) => {
                   const browser_label =
                     session.browser?.trim() || t("common.unknown");
-                  const os_label = session.os?.trim();
-                  const os_redundant =
-                    !!os_label &&
-                    browser_label
-                      .toLowerCase()
-                      .includes(os_label.toLowerCase());
-                  const device_label =
-                    os_label && !os_redundant
-                      ? t("settings.browser_on_os", {
-                          browser: browser_label,
-                          os: os_label,
-                        })
-                      : browser_label;
+                  const device_label = session_device_label(session);
                   const location_label = [session.city, session.country]
                     .filter((part) => part && part.trim().length > 0)
                     .join(", ");
@@ -201,7 +203,7 @@ export function SessionSection({
                                 )
                               : active.formatted;
                           })()}
-                          {" · "}
+                          {". "}
                           {t("settings.signed_in_date").replace(
                             "{{date}}",
                             format_created_at(session.created_at),
@@ -271,7 +273,7 @@ export function SessionSection({
 
             {sessions.length === 0 && (
               <Island className="text-center" padding="lg">
-                <FingerPrintIcon className="w-8 h-8 text-txt-muted mx-auto mb-2" />
+                <ComputerDesktopIcon className="w-8 h-8 text-txt-muted mx-auto mb-2" />
                 <p className="text-sm text-txt-muted">
                   {t("settings.no_active_sessions")}
                 </p>
@@ -324,7 +326,11 @@ export function SessionSection({
         cancel_text={t("common.cancel")}
         confirm_text={t("settings.sign_out")}
         is_open={show_confirm_single !== null}
-        message={t("settings.sign_out_session_confirm")}
+        message={t("settings.sign_out_device_confirm", {
+          device: confirm_session
+            ? session_device_label(confirm_session)
+            : t("common.unknown"),
+        })}
         on_cancel={() => set_show_confirm_single(null)}
         on_confirm={() => {
           if (show_confirm_single) {

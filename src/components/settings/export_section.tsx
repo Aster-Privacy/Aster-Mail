@@ -50,7 +50,7 @@ export function ExportSection() {
 
   const required_value = (tip: string) => (
     <span
-      className="inline-flex cursor-default items-center gap-1.5 rounded-sm text-[13px] font-medium text-red-500"
+      className="inline-flex cursor-default items-center gap-1.5 rounded-sm text-[13px] font-medium text-red-600 dark:text-red-400"
       tabIndex={0}
       title={tip}
     >
@@ -83,7 +83,7 @@ export function ExportSection() {
       <IslandSection
         divided
         icon={<ArchiveBoxArrowDownIcon />}
-        title={t("settings.export_step_scope_title")}
+        title={t("settings.export_contents_title")}
       >
         <IslandRow
           description={t("settings.export_scope_mail_body")}

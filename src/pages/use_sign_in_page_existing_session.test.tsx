@@ -21,7 +21,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 
 const h = vi.hoisted(() => ({
   is_authenticated: true,
@@ -80,9 +86,11 @@ const { consume_safe_next_path } = await import("./sign_in_helpers");
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 let current_path = "";
+let page: ReturnType<typeof use_sign_in_page> | null = null;
+let go_to: ReturnType<typeof useNavigate> | null = null;
 
 function SignInProbe() {
-  use_sign_in_page();
+  page = use_sign_in_page();
 
   return null;
 }
@@ -91,6 +99,7 @@ function PathProbe() {
   const location = useLocation();
 
   current_path = location.pathname;
+  go_to = useNavigate();
 
   return null;
 }
@@ -189,4 +198,48 @@ describe("sign-in page with a restored session", () => {
 
     expect(current_path).toBe("/link-device");
   });
+
+  async function render_signed_out(search: string) {
+    h.is_authenticated = false;
+    window.history.replaceState({}, "", `/sign-in${search}`);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root!.render(sign_in_tree(search));
+    });
+  }
+
+  it.each([
+    ["session_expired", "common.session_expired_sign_in"],
+    ["inactivity", "common.signed_out_inactivity"],
+    ["device_revoked", "common.device_revoked"],
+  ])("explains a sign-out caused by %s", async (reason, message) => {
+    await render_signed_out(`?reason=${reason}`);
+
+    expect(page?.error).toBe(message);
+  });
+
+  it("explains the sign-out when the reason arrives after the page opened", async () => {
+    await render_signed_out("?next=%2F");
+
+    expect(page?.error).toBe("");
+
+    await act(async () => {
+      go_to!("/sign-in?reason=inactivity");
+    });
+
+    expect(page?.error).toBe("common.signed_out_inactivity");
+  });
+
+  it.each(["astermail.org", "aster.me"])(
+    "shows the ending of the %s address that was signed in",
+    async (domain) => {
+      await render_signed_out(`?u=ken%40${domain}&reason=session_expired`);
+
+      expect(page?.username).toBe("ken");
+      expect(page?.email_domain).toBe(domain);
+    },
+  );
 });

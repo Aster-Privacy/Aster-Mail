@@ -18,12 +18,13 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type {
   SecurityCriterion,
   SecurityCriterionId,
 } from "@/lib/security_criteria";
 import type { SettingsTarget } from "@/lib/settings_links";
+import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import {
@@ -45,7 +46,7 @@ import {
   ShieldExclamationIcon,
 } from "@heroicons/react/24/solid";
 import { ChevronRightIcon, XMarkIcon } from "@heroicons/react/20/solid";
-import { Badge, Button, Tooltip } from "@aster/ui";
+import { Button, Tooltip } from "@aster/ui";
 
 import {
   SECURITY_LOCK_COLOR,
@@ -69,6 +70,7 @@ import {
   get_cached_aliases,
   subscribe_aliases,
 } from "@/hooks/use_sidebar_aliases";
+import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
@@ -84,18 +86,15 @@ interface QuickSecurityPanelProps {
   on_close: () => void;
 }
 
-type PanelIcon = ComponentType<{ className?: string }>;
+type PanelIcon = ComponentType<{
+  className?: string;
+  "aria-hidden"?: boolean | "true" | "false";
+}>;
 
 const ALIAS_PREVIEW_LIMIT = 4;
 const ROW_CLASS =
-  "quick_settings_row flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-start";
-const ROW_TITLE_CLASS = "block text-sm leading-5 font-medium text-txt-primary";
-const ROW_VALUE_CLASS =
-  "flex-shrink-0 text-[13px] text-txt-secondary tabular-nums";
-const CHEVRON_CLASS =
-  "h-4 w-4 flex-shrink-0 text-[var(--icon-muted)] rtl:rotate-180";
-const DONE_ICON_CLASS =
-  "h-[18px] w-[18px] flex-shrink-0 text-[var(--icon-secondary)]";
+  "quick_settings_row flex w-full items-center gap-3 py-2 text-start";
+const ROW_ICON_CLASS = "size-5 flex-shrink-0 text-txt-secondary";
 const TRACK_COLOR = "color-mix(in srgb, var(--text-muted) 26%, transparent)";
 const CRITERION_ICONS: Record<SecurityCriterionId, PanelIcon> = {
   two_factor: ShieldCheckIcon,
@@ -126,11 +125,131 @@ function UsageBar({ count, max }: { count: number; max: number }) {
   );
 }
 
-function SectionHeading({ label }: { label: string }) {
+const ONE_TAP_PREFERENCES: Partial<
+  Record<SecurityCriterionId, "block_tracking_pixels" | "strip_exif_on_compose">
+> = {
+  tracking_pixels: "block_tracking_pixels",
+  strip_exif: "strip_exif_on_compose",
+};
+
+interface PendingCopy {
+  label: TranslationKey;
+  reason?: TranslationKey;
+  action: TranslationKey;
+}
+
+const PENDING_COPY: Record<SecurityCriterionId, PendingCopy> = {
+  two_factor: {
+    label: "settings.two_factor_auth",
+    reason: "settings.two_factor_auth_description",
+    action: "auth.turn_on",
+  },
+  passkey: {
+    label: "settings_search.passkeys",
+    reason: "settings.security_keys_description",
+    action: "common.add",
+  },
+  recovery_codes: {
+    label: "settings.recovery_codes_row",
+    reason: "settings.recovery_codes_row_desc",
+    action: "settings.recovery_codes_generate",
+  },
+  recovery_email: {
+    label: "common.recovery_email_label",
+    reason: "common.recovery_email_description",
+    action: "common.add",
+  },
+  login_alerts: {
+    label: "settings.login_alerts",
+    reason: "settings.login_alerts_description",
+    action: "auth.turn_on",
+  },
+  tracking_pixels: {
+    label: "settings.block_spy_pixels",
+    reason: "settings.block_spy_pixels_description",
+    action: "auth.turn_on",
+  },
+  remote_images: {
+    label: "settings.block_remote_images_label",
+    reason: "settings.block_remote_images_description",
+    action: "auth.turn_on",
+  },
+  strip_exif: {
+    label: "settings.strip_exif_on_compose_label",
+    reason: "settings.strip_exif_on_compose_description",
+    action: "auth.turn_on",
+  },
+  guard_enabled: {
+    label: "guard.criterion_guard",
+    action: "auth.turn_on",
+  },
+};
+
+function PanelSection({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
   return (
-    <h3 className="mx-2 mb-1 mt-3 border-t border-edge-secondary pt-4 text-xs font-semibold text-txt-secondary">
-      {label}
-    </h3>
+    <section className="settings_quick_group">
+      <header className="mb-1 flex min-h-[24px] items-center px-1">
+        <h3 className="flex-1 [overflow-wrap:anywhere] font-medium">{label}</h3>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function PanelRow({
+  icon: Icon,
+  label,
+  reason,
+  action,
+  value,
+  hidden_value,
+  trailing,
+  on_click,
+}: {
+  icon: PanelIcon;
+  label: string;
+  reason?: string;
+  action?: string;
+  value?: ReactNode;
+  hidden_value?: string;
+  trailing?: ReactNode;
+  on_click: () => void;
+}) {
+  return (
+    <button className={ROW_CLASS} type="button" onClick={on_click}>
+      <Icon aria-hidden="true" className={ROW_ICON_CLASS} />
+      <span className="min-w-0 flex-1 [overflow-wrap:anywhere] text-[14px] leading-snug text-txt-primary">
+        {label}
+        {reason && (
+          <span className="mt-0.5 block text-[12.5px] leading-snug text-txt-secondary">
+            {reason}
+          </span>
+        )}
+      </span>
+      {hidden_value && <span className="sr-only">{hidden_value}</span>}
+      {value !== undefined && (
+        <span className="flex-shrink-0 text-[13px] text-txt-secondary tabular-nums">
+          {value}
+        </span>
+      )}
+      {trailing}
+      {action ? (
+        <span className="flex-shrink-0 text-[13px] font-medium text-[var(--accent-text)]">
+          {action}
+        </span>
+      ) : (
+        <ChevronRightIcon
+          aria-hidden="true"
+          className="h-4 w-4 flex-shrink-0 text-[var(--icon-muted)] rtl:rotate-180"
+        />
+      )}
+    </button>
   );
 }
 
@@ -139,7 +258,7 @@ export function QuickSecurityPanel({
   on_close,
 }: QuickSecurityPanelProps) {
   const { t } = use_i18n();
-  const { preferences } = use_preferences();
+  const { preferences, update_preference } = use_preferences();
   const overview = use_security_overview(is_open);
   const recovery = use_recovery_status(is_open);
   const panel_ref = useRef<HTMLElement | null>(null);
@@ -164,6 +283,23 @@ export function QuickSecurityPanel({
     },
     [go_to_settings],
   );
+
+  const turn_on = (criterion: SecurityCriterion) => {
+    const preference = ONE_TAP_PREFERENCES[criterion.id];
+
+    if (!preference) {
+      go_to_criterion(criterion);
+
+      return;
+    }
+    update_preference(preference, true, true);
+    show_toast(
+      t("settings.protection_turned_on", {
+        name: t(PENDING_COPY[criterion.id].label),
+      }),
+      "success",
+    );
+  };
 
   use_escape_layer(is_open, on_close, "quick_security_panel", false);
   use_panel_inset(is_open, panel_ref);
@@ -243,15 +379,14 @@ export function QuickSecurityPanel({
         is_open ? "flex" : "hidden"
       } z-10`}
     >
-      <div className="flex h-12 flex-shrink-0 items-center gap-2 ps-3 pe-2">
-        <AsterSecurityMark className="h-[18px] w-[18px] flex-shrink-0 text-brand-primary" />
-        <h2 className="flex-1 truncate text-[15px] font-medium text-txt-primary">
+      <div className="flex min-h-[56px] flex-shrink-0 items-center gap-3 px-4">
+        <h2 className="flex-1 truncate text-[16px] font-medium text-txt-primary">
           {t("common.security_center")}
         </h2>
-        <Tooltip position="bottom" tip={t("common.close")}>
+        <Tooltip position="left" tip={t("common.close")}>
           <Button
             aria-label={t("common.close")}
-            className="h-8 w-8 flex-shrink-0 text-[var(--icon-muted)]"
+            className="aster_popup_close"
             size="icon"
             variant="ghost"
             onClick={on_close}
@@ -265,321 +400,244 @@ export function QuickSecurityPanel({
           <QuickPanelSkeleton />
         ) : null
       ) : (
-        <div className="aster_scrollbar_thin flex-1 overflow-y-auto overscroll-contain px-3 pb-1">
+        <div className="aster_scrollbar_thin flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+          <div className="px-4 pb-3.5">
+            <Button
+              className="w-full !bg-[var(--settings-surface)] hover:!bg-[var(--settings-hover)]"
+              size="lg"
+              variant="outline"
+              onClick={open_security}
+            >
+              {t("settings.account_security_review_cta")}
+            </Button>
+          </div>
           {overview.has_failed && (
-            <button
-              className="quick_settings_row mb-2 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-start text-[12.5px] text-txt-secondary"
-              type="button"
-              onClick={overview.reload}
-            >
-              <ExclamationTriangleIcon className="h-4 w-4 flex-shrink-0 text-[var(--color-warning)]" />
-              <span className="min-w-0 flex-1">
-                {t("settings.failed_load_security_status")}
-              </span>
-              <ArrowPathIcon className="h-4 w-4 flex-shrink-0" />
-            </button>
-          )}
-          <section className="mx-2 py-3">
-            <div className="flex items-baseline justify-between gap-2">
-              <h3 className="text-sm font-medium text-txt-primary">
-                {t("settings.security_center_protection_score")}
-              </h3>
-              <span className="text-lg font-semibold tabular-nums text-txt-primary">
-                {percent}%
-              </span>
-            </div>
-            <div
-              role="progressbar"
-              aria-label={t("settings.security_center_protection_score")}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={percent}
-              className="my-2 flex gap-1"
-            >
-              {criteria.map((_, i) => (
-                <span
-                  key={i}
-                  className="h-1.5 flex-1 rounded-full"
-                  style={{
-                    backgroundColor:
-                      i < done.length ? status_color : TRACK_COLOR,
-                  }}
-                />
-              ))}
-            </div>
-            <div className="flex flex-wrap justify-between gap-1 text-xs text-txt-secondary">
-              <span>
-                {t("settings.security_center_met_of_total", {
-                  met: done.length,
-                  total: criteria.length,
-                })}
-              </span>
-              <span>{t(`settings.account_protection_${status}`)}</span>
-            </div>
-          </section>
-          {pending.length > 0 ? (
-            <>
-              <SectionHeading
-                label={t("settings.security_center_recommended")}
-              />
-              <ul>
-                {pending.map((item) => {
-                  const Icon = CRITERION_ICONS[item.id];
-
-                  return (
-                    <li key={item.id}>
-                      <button
-                        className={ROW_CLASS}
-                        type="button"
-                        onClick={() => go_to_criterion(item)}
-                      >
-                        <Icon
-                          aria-hidden="true"
-                          className="size-[18px] shrink-0 text-txt-secondary"
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span
-                            className={ROW_TITLE_CLASS}
-                            title={t(item.label_key)}
-                          >
-                            {t(item.label_key)}
-                          </span>
-                        </span>
-                        <span className="sr-only">{criterion_state(item)}</span>
-                        <ChevronRightIcon className={CHEVRON_CLASS} />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
-          ) : (
-            <div className="mt-5 flex items-center gap-3 px-2">
-              <CheckCircleIcon
-                aria-hidden="true"
-                className="h-5 w-5 flex-shrink-0 text-[var(--color-success)]"
-              />
-              <p className="text-[13px] leading-5 text-txt-primary">
-                {t("settings.security_center_all_clear")}
-              </p>
-            </div>
-          )}
-          <SectionHeading label={t("settings.security_center_account")} />
-          <button
-            className={ROW_CLASS}
-            type="button"
-            onClick={() => go_to_settings(SECURITY_CENTER_TARGETS.sessions)}
-          >
-            <ComputerDesktopIcon
-              aria-hidden="true"
-              className={DONE_ICON_CLASS}
-            />
-            <span className="min-w-0 flex-1">
-              <span
-                className={ROW_TITLE_CLASS}
-                title={t("settings_search.active_sessions")}
-              >
-                {t("settings_search.active_sessions")}
-              </span>
-            </span>
-            <span className={ROW_VALUE_CLASS}>{overview.session_count}</span>
-            <ChevronRightIcon className={CHEVRON_CLASS} />
-          </button>
-          <button
-            className={ROW_CLASS}
-            type="button"
-            onClick={() =>
-              go_to_settings(SECURITY_CENTER_TARGETS.trusted_devices)
-            }
-          >
-            <DevicePhoneMobileIcon
-              aria-hidden="true"
-              className={DONE_ICON_CLASS}
-            />
-            <span className="min-w-0 flex-1">
-              <span
-                className={ROW_TITLE_CLASS}
-                title={t("settings.trusted_devices")}
-              >
-                {t("settings.trusted_devices")}
-              </span>
-            </span>
-            <span className={ROW_VALUE_CLASS}>
-              {overview.trusted_device_count}
-            </span>
-            <ChevronRightIcon className={CHEVRON_CLASS} />
-          </button>
-          <button
-            className={ROW_CLASS}
-            type="button"
-            onClick={() => go_to_settings(SECURITY_CENTER_TARGETS.aliases)}
-          >
-            <AtSymbolIcon aria-hidden="true" className={DONE_ICON_CLASS} />
-            <span className="min-w-0 flex-1">
-              <span className={ROW_TITLE_CLASS} title={t("common.aliases")}>
-                {t("common.aliases")}
-              </span>
-            </span>
-            <span className={ROW_VALUE_CLASS}>{alias_value}</span>
-            <ChevronRightIcon className={CHEVRON_CLASS} />
-          </button>
-          {(overview.alias_max > 0 || alias_preview.length > 0) && (
-            <div className="-mt-1 mb-1 ps-[38px] pe-9">
-              {overview.alias_max > 0 && (
-                <UsageBar
-                  count={overview.alias_count}
-                  max={overview.alias_max}
-                />
-              )}
-              {alias_preview.length > 0 && (
-                <ul className={overview.alias_max > 0 ? "mt-2" : ""}>
-                  {alias_preview.map((alias) => (
-                    <li
-                      key={alias.id}
-                      className={`truncate text-[12px] leading-[18px] ${
-                        alias.is_enabled
-                          ? "text-txt-secondary"
-                          : "text-txt-muted"
-                      }`}
-                    >
-                      {alias.full_address}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {alias_overflow > 0 && (
-                <p className="text-[12px] leading-[18px] text-txt-muted">
-                  {t("common.n_more", { count: alias_overflow })}
-                </p>
-              )}
-            </div>
-          )}
-          <button
-            className={ROW_CLASS}
-            type="button"
-            onClick={() => go_to_settings(SECURITY_CENTER_TARGETS.lockdown)}
-          >
-            <ShieldExclamationIcon
-              aria-hidden="true"
-              className={DONE_ICON_CLASS}
-            />
-            <span className="min-w-0 flex-1">
-              <span
-                className={ROW_TITLE_CLASS}
-                title={t("settings.lockdown_title")}
-              >
-                {t("settings.lockdown_title")}
-              </span>
-            </span>
-            <Badge color={overview.lockdown_enabled ? "green" : "gray"}>
-              {state_label(overview.lockdown_enabled)}
-            </Badge>
-          </button>
-          <button
-            className={ROW_CLASS}
-            type="button"
-            onClick={() => go_to_settings(SECURITY_CENTER_TARGETS.vanguard)}
-          >
-            <AsterSecurityMark aria-hidden="true" className={DONE_ICON_CLASS} />
-            <span className="min-w-0 flex-1">
-              <span
-                className={ROW_TITLE_CLASS}
-                title={t("settings.vanguard_title")}
-              >
-                {t("settings.vanguard_title")}
-              </span>
-            </span>
-            <Badge color={overview.vanguard_enabled ? "green" : "gray"}>
-              {state_label(overview.vanguard_enabled)}
-            </Badge>
-          </button>
-          {overview.key_fingerprint && (
-            <>
-              <SectionHeading
-                label={t("settings.security_center_encryption_title")}
-              />
-              <button
-                className={ROW_CLASS}
-                type="button"
-                onClick={() =>
-                  go_to_settings(SECURITY_CENTER_TARGETS.encryption)
-                }
-              >
-                <FingerPrintIcon
-                  aria-hidden="true"
-                  className={DONE_ICON_CLASS}
-                />
-                <span className="min-w-0 flex-1">
-                  <span
-                    className={ROW_TITLE_CLASS}
-                    title={t("settings.security_center_identity_key")}
-                  >
-                    {t("settings.security_center_identity_key")}
+            <div className="settings_quick_group">
+              <div className="settings_quick_controls">
+                <button
+                  className={ROW_CLASS}
+                  type="button"
+                  onClick={overview.reload}
+                >
+                  <ExclamationTriangleIcon
+                    aria-hidden="true"
+                    className="size-5 flex-shrink-0 text-[var(--color-warning)]"
+                  />
+                  <span className="min-w-0 flex-1 text-[14px] leading-snug text-txt-primary">
+                    {t("settings.failed_load_security_status")}
                   </span>
-                </span>
-                <span className="flex-shrink-0 font-mono text-[12px] tracking-wider text-txt-secondary">
-                  {format_key_fingerprint(overview.key_fingerprint)}
-                </span>
-                <ChevronRightIcon className={CHEVRON_CLASS} />
-              </button>
-            </>
+                  <ArrowPathIcon
+                    aria-hidden="true"
+                    className="h-4 w-4 flex-shrink-0 text-[var(--icon-muted)]"
+                  />
+                </button>
+              </div>
+            </div>
+          )}
+          <PanelSection label={t("settings.security_center_protection_score")}>
+            <div className="settings_quick_controls">
+              <div className="quick_security_score">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="min-w-0 text-[14px] text-txt-primary">
+                    {t(`settings.account_protection_${status}`)}
+                  </span>
+                  <span className="text-[16px] font-semibold tabular-nums text-txt-primary">
+                    {percent}%
+                  </span>
+                </div>
+                <div
+                  aria-label={t("settings.security_center_protection_score")}
+                  aria-valuemax={100}
+                  aria-valuemin={0}
+                  aria-valuenow={percent}
+                  className="my-2 flex gap-1"
+                  role="progressbar"
+                >
+                  {criteria.map((item, index) => (
+                    <span
+                      key={item.id}
+                      className="h-1.5 flex-1 rounded-full"
+                      style={{
+                        backgroundColor:
+                          index < done.length ? status_color : TRACK_COLOR,
+                      }}
+                    />
+                  ))}
+                </div>
+                <p className="text-[13px] text-txt-secondary">
+                  {t("settings.security_center_met_of_total", {
+                    met: done.length,
+                    total: criteria.length,
+                  })}
+                </p>
+              </div>
+            </div>
+          </PanelSection>
+          {pending.length > 0 ? (
+            <PanelSection label={t("settings.security_center_recommended")}>
+              <ul className="settings_quick_controls">
+                {pending.map((item) => (
+                  <li key={item.id}>
+                    <PanelRow
+                      hidden_value={criterion_state(item)}
+                      icon={CRITERION_ICONS[item.id]}
+                      action={t(PENDING_COPY[item.id].action)}
+                      label={t(PENDING_COPY[item.id].label)}
+                      reason={
+                        PENDING_COPY[item.id].reason &&
+                        t(PENDING_COPY[item.id].reason as TranslationKey)
+                      }
+                      on_click={() => turn_on(item)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </PanelSection>
+          ) : (
+            <div className="settings_quick_group">
+              <div className="settings_quick_controls">
+                <div className="flex min-h-[46px] items-center gap-3 px-3 py-2">
+                  <CheckCircleIcon
+                    aria-hidden="true"
+                    className="size-5 flex-shrink-0 text-[var(--color-success)]"
+                  />
+                  <p className="text-[14px] leading-snug text-txt-primary">
+                    {t("settings.security_center_all_clear")}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+          <PanelSection label={t("settings.security_center_account")}>
+            <div className="settings_quick_controls">
+              <PanelRow
+                icon={ComputerDesktopIcon}
+                label={t("settings_search.active_sessions")}
+                value={overview.session_count}
+                on_click={() =>
+                  go_to_settings(SECURITY_CENTER_TARGETS.sessions)
+                }
+              />
+              <PanelRow
+                icon={DevicePhoneMobileIcon}
+                label={t("settings.trusted_devices")}
+                value={overview.trusted_device_count || undefined}
+                on_click={() =>
+                  go_to_settings(SECURITY_CENTER_TARGETS.trusted_devices)
+                }
+              />
+              <div className="quick_security_stack">
+                <PanelRow
+                  icon={AtSymbolIcon}
+                  label={t("common.aliases")}
+                  value={alias_value}
+                  on_click={() =>
+                    go_to_settings(SECURITY_CENTER_TARGETS.aliases)
+                  }
+                />
+                {(overview.alias_max > 0 || alias_preview.length > 0) && (
+                  <div className="ps-11 pe-3 pb-3">
+                    {overview.alias_max > 0 && (
+                      <UsageBar
+                        count={overview.alias_count}
+                        max={overview.alias_max}
+                      />
+                    )}
+                    {alias_preview.length > 0 && (
+                      <ul className={overview.alias_max > 0 ? "mt-2" : ""}>
+                        {alias_preview.map((alias) => (
+                          <li
+                            key={alias.id}
+                            className={`truncate text-[12px] leading-[18px] ${
+                              alias.is_enabled
+                                ? "text-txt-secondary"
+                                : "text-txt-muted"
+                            }`}
+                          >
+                            {alias.full_address}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {alias_overflow > 0 && (
+                      <p className="text-[12px] leading-[18px] text-txt-muted">
+                        {t("common.n_more", { count: alias_overflow })}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+              <PanelRow
+                icon={ShieldExclamationIcon}
+                label={t("settings.lockdown_title")}
+                value={state_label(overview.lockdown_enabled)}
+                on_click={() =>
+                  go_to_settings(SECURITY_CENTER_TARGETS.lockdown)
+                }
+              />
+              <PanelRow
+                icon={AsterSecurityMark}
+                label={t("settings.vanguard_title")}
+                value={state_label(overview.vanguard_enabled)}
+                on_click={() =>
+                  go_to_settings(SECURITY_CENTER_TARGETS.vanguard)
+                }
+              />
+            </div>
+          </PanelSection>
+          {overview.key_fingerprint && (
+            <PanelSection
+              label={t("settings.security_center_encryption_title")}
+            >
+              <div className="settings_quick_controls">
+                <PanelRow
+                  icon={FingerPrintIcon}
+                  label={t("settings.security_center_identity_key")}
+                  value={
+                    <span className="font-mono text-[12px] tracking-wider">
+                      {format_key_fingerprint(overview.key_fingerprint)}
+                    </span>
+                  }
+                  on_click={() =>
+                    go_to_settings(SECURITY_CENTER_TARGETS.encryption)
+                  }
+                />
+              </div>
+            </PanelSection>
           )}
           {done.length > 0 && (
-            <>
-              <SectionHeading label={t("settings.security_center_protected")} />
-              <ul>
+            <PanelSection label={t("settings.security_center_protected")}>
+              <ul className="settings_quick_controls">
                 {done.map((item) => {
-                  const Icon = CRITERION_ICONS[item.id];
+                  const is_ending =
+                    item.id === "guard_enabled" &&
+                    overview.guard_state === "held_off";
 
                   return (
                     <li key={item.id}>
-                      <button
-                        className={ROW_CLASS}
-                        type="button"
-                        onClick={() => go_to_criterion(item)}
-                      >
-                        <Icon aria-hidden="true" className={DONE_ICON_CLASS} />
-                        <span className="min-w-0 flex-1">
-                          <span
-                            className={`${ROW_TITLE_CLASS} font-normal`}
-                            title={t(item.label_key)}
-                          >
-                            {t(item.label_key)}
-                          </span>
-                        </span>
-                        {item.id === "guard_enabled" &&
-                        overview.guard_state === "held_off" ? (
-                          <Badge color="amber">{criterion_state(item)}</Badge>
-                        ) : (
-                          <>
-                            <span className="sr-only">
-                              {criterion_state(item)}
-                            </span>
+                      <PanelRow
+                        hidden_value={
+                          is_ending ? undefined : criterion_state(item)
+                        }
+                        icon={CRITERION_ICONS[item.id]}
+                        label={t(item.label_key)}
+                        trailing={
+                          is_ending ? undefined : (
                             <CheckCircleIcon
                               aria-hidden="true"
                               className="h-[18px] w-[18px] flex-shrink-0 text-[var(--color-success)]"
                             />
-                          </>
-                        )}
-                      </button>
+                          )
+                        }
+                        value={is_ending ? criterion_state(item) : undefined}
+                        on_click={() => go_to_criterion(item)}
+                      />
                     </li>
                   );
                 })}
               </ul>
-            </>
+            </PanelSection>
           )}
-        </div>
-      )}
-      {overview.is_loaded && (
-        <div className="flex-shrink-0 px-3 pt-2 pb-3">
-          <Button
-            className="w-full"
-            size="sm"
-            variant="secondary"
-            onClick={open_security}
-          >
-            {t("settings.account_security_review_cta")}
-          </Button>
         </div>
       )}
     </aside>

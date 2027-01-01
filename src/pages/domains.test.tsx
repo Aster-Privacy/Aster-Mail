@@ -76,7 +76,6 @@ vi.mock("@/components/settings/domains_section", () => ({
 }));
 
 vi.mock("@/components/settings/aliases/purchased_domain_panels", () => ({
-  DnsIncluded: () => <div data-testid="included-list" />,
   PurchasedDnsPanel: () => <div data-testid="dns-panel" />,
   PurchasedDomainSettingsPanel: () => <div data-testid="settings-panel" />,
 }));
@@ -349,7 +348,7 @@ describe("aster domains page", () => {
     await act(async () => click("domain-transfer-in"));
     expect(current_path).toBe("/");
     expect(take_pending_compose()).toEqual({
-      to: ["hello@astermail.org"],
+      to: ["hello@aster.me"],
       subject: "settings.domain_transfer_in_subject",
       body: "",
     });
@@ -360,11 +359,6 @@ describe("aster domains page", () => {
 
     expect(
       container.querySelector('[data-testid="domains-list"]'),
-    ).not.toBeNull();
-    expect(
-      container.querySelector(
-        '[data-testid="domains-manage-extras"] [data-testid="included-list"]',
-      ),
     ).not.toBeNull();
     expect(
       container.querySelector(

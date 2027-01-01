@@ -296,7 +296,7 @@ export function SurveyModal({
             {answers[question.key] === "other" &&
               render_other_input(question.key)}
             {show_errors && question_is_incomplete(question) && (
-              <p className="mt-1.5 text-xs text-red-500">
+              <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">
                 {t("survey.required_error")}
               </p>
             )}
@@ -337,7 +337,7 @@ export function SurveyModal({
           {t("common.cancel")}
         </button>
         <button
-          className="aster_btn aster_btn_primary aster_btn_lg"
+          className="aster_btn aster_btn_depth aster_btn_lg"
           disabled={is_submitting}
           type="button"
           onClick={handle_submit}

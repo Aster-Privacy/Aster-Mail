@@ -109,6 +109,8 @@ vi.mock("@/lib/pdf_utils", () => ({
 
 import { PdfPreviewModal } from "./pdf_preview_modal";
 
+import { load_pdf_document } from "@/lib/pdf_utils";
+
 const att = {
   id: "a1",
   mail_item_id: "m1",
@@ -133,7 +135,7 @@ async function flush() {
   }
 }
 
-async function mount() {
+async function mount(on_close: () => void = () => {}) {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -142,7 +144,7 @@ async function mount() {
       createElement(PdfPreviewModal, {
         att,
         filename: "statement.pdf",
-        on_close: () => {},
+        on_close,
         reduce_motion: true,
       }),
     );
@@ -216,6 +218,22 @@ describe("PdfPreviewModal password flow", () => {
     container?.remove();
     root = null;
     container = null;
+  });
+
+  it("shows the name, download and close while the file loads", async () => {
+    const on_close = vi.fn();
+
+    vi.mocked(load_pdf_document).mockImplementationOnce(
+      () => new Promise<never>(() => {}),
+    );
+    await mount(on_close);
+
+    expect(q("pdf-toolbar")!.textContent).toContain("statement.pdf");
+    expect(q("pdf-download")).not.toBeNull();
+    expect(q("pdf-zoom-in")).toBeNull();
+
+    await act(async () => (q("pdf-close") as HTMLButtonElement).click());
+    expect(on_close).toHaveBeenCalledTimes(1);
   });
 
   it("asks for a password instead of failing", async () => {

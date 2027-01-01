@@ -421,7 +421,9 @@ describe("desktop pair gate with a PIN locked device", () => {
 
     expect(toast_mock).toHaveBeenCalledWith(
       "common.session_expired_sign_in",
-      "error",
+      "info",
+      expect.any(Number),
+      expect.objectContaining({ label: "common.get_help" }),
     );
   });
 
@@ -478,7 +480,9 @@ describe("desktop pair gate with a PIN locked device", () => {
     expect(forget_mock).toHaveBeenCalledWith("device_1");
     expect(toast_mock).toHaveBeenCalledWith(
       "common.session_expired_sign_in",
-      "error",
+      "info",
+      expect.any(Number),
+      expect.objectContaining({ label: "common.get_help" }),
     );
     expect(container!.textContent).toContain("pair_screen");
   });

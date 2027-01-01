@@ -26,7 +26,6 @@ import type {
 import {
   BoltIcon,
   BuildingOffice2Icon,
-  CheckCircleIcon,
   MoonIcon,
 } from "@heroicons/react/24/solid";
 
@@ -157,18 +156,9 @@ interface EventKindIconProps {
   className?: string;
 }
 
-export function EventKindIcon({ kind, className }: EventKindIconProps) {
+function EventKindIcon({ kind, className }: EventKindIconProps) {
   const shared = className ?? "h-3 w-3 flex-shrink-0";
 
-  if (kind === "task") {
-    return (
-      <CheckCircleIcon
-        aria-hidden="true"
-        className={shared}
-        strokeWidth={1.75}
-      />
-    );
-  }
   if (kind === "out_of_office") {
     return (
       <MoonIcon aria-hidden="true" className={shared} strokeWidth={1.75} />
@@ -190,4 +180,36 @@ export function EventKindIcon({ kind, className }: EventKindIconProps) {
   }
 
   return null;
+}
+
+export function EventChipIcon({ event }: { event: DecryptedCalendarEvent }) {
+  if (event.event_kind !== "task") {
+    return <EventKindIcon kind={event.event_kind} />;
+  }
+
+  return (
+    <span className="event_chip_check inline-flex h-[1lh] shrink-0 items-center">
+      {event.is_completed ? (
+        <svg
+          aria-hidden="true"
+          className="h-3.5 w-3.5 flex-shrink-0"
+          data-testid="event-done-icon"
+          fill="currentColor"
+          viewBox="1 1 12 12"
+        >
+          <path
+            clipRule="evenodd"
+            d="M4 1h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3Zm5.98 4.28a.75.75 0 0 0-1.06-1.06L6.2 7.44 4.98 6.22a.75.75 0 0 0-1.06 1.06l1.75 1.75c.3.3.77.3 1.06 0l3.75-3.75Z"
+            fillRule="evenodd"
+          />
+        </svg>
+      ) : (
+        <span
+          aria-hidden="true"
+          className="h-3.5 w-3.5 flex-shrink-0 rounded-[4px] border-[1.5px] border-current opacity-80"
+          data-testid="event-task-icon"
+        />
+      )}
+    </span>
+  );
 }

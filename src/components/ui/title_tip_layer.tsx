@@ -21,14 +21,20 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import {
+  enclosing_menu,
+  has_own_popup_open,
+  place_tip,
+  tip_covers_open_surface,
+} from "@/lib/tip_placement";
+
 interface TitleTipState {
   text: string;
   rect: DOMRect;
+  target: Element | null;
 }
 
 const SHOW_DELAY_MS = 450;
-const GAP_PX = 6;
-const EDGE_PADDING_PX = 8;
 const TIP_ID = "aster_title_tip";
 const STASH_ATTR = "data-aster-title";
 
@@ -112,9 +118,9 @@ export function TitleTipLayer() {
     const show = (el: HTMLElement) => {
       const text = el.getAttribute(STASH_ATTR);
 
-      if (!text || !el.isConnected) return;
+      if (!text || !el.isConnected || has_own_popup_open(el)) return;
       el.setAttribute("aria-describedby", TIP_ID);
-      set_tip({ text, rect: el.getBoundingClientRect() });
+      set_tip({ text, rect: el.getBoundingClientRect(), target: el });
     };
 
     const adopt = (el: HTMLElement, immediate: boolean) => {
@@ -199,7 +205,7 @@ export function TitleTipLayer() {
       if (!detail || !detail.text) return;
       timer = window.setTimeout(() => {
         timer = null;
-        set_tip({ text: detail.text, rect: detail.rect });
+        set_tip({ text: detail.text, rect: detail.rect, target: null });
       }, SHOW_DELAY_MS);
     };
 
@@ -238,21 +244,21 @@ export function TitleTipLayer() {
     const node = node_ref.current;
 
     if (!tip || !node) return;
-    const box = node.getBoundingClientRect();
-    const below = tip.rect.bottom + GAP_PX;
-    const above = tip.rect.top - GAP_PX - box.height;
-    const fits_below =
-      below + box.height <= window.innerHeight - EDGE_PADDING_PX;
-    const top = fits_below || above < EDGE_PADDING_PX ? below : above;
-    const centered = tip.rect.left + tip.rect.width / 2 - box.width / 2;
-    const left = Math.max(
-      EDGE_PADDING_PX,
-      Math.min(centered, window.innerWidth - box.width - EDGE_PADDING_PX),
+    const { width, height } = node.getBoundingClientRect();
+    const size = { width, height };
+    const place = place_tip(
+      tip.rect,
+      size,
+      { width: window.innerWidth, height: window.innerHeight },
+      tip.target && enclosing_menu(tip.target),
     );
 
-    node.style.top = `${Math.max(EDGE_PADDING_PX, top)}px`;
-    node.style.left = `${left}px`;
-    node.style.visibility = "visible";
+    node.style.top = `${place.top}px`;
+    node.style.left = `${place.left}px`;
+    node.style.visibility =
+      tip.target && tip_covers_open_surface(tip.target, place, size)
+        ? "hidden"
+        : "visible";
   }, [tip]);
 
   if (!tip || typeof document === "undefined") return null;

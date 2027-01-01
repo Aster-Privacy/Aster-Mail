@@ -138,6 +138,14 @@ vi.mock("@/services/api/auth", () => ({
   get_user_info: vi.fn(async () => ({ data: null })),
 }));
 
+const resend_pending_mock = vi.hoisted(() =>
+  vi.fn(async (_user_hash: string) => ({ data: { success: true } })),
+);
+
+vi.mock("@/services/api/recovery_email", () => ({
+  resend_pending_verification: resend_pending_mock,
+}));
+
 vi.mock("@/services/crypto/prekey_service", () => ({
   check_and_replenish_prekeys: vi.fn(async () => undefined),
 }));
@@ -302,6 +310,31 @@ describe("mobile two-step sign-in after a recovery on another app", () => {
 
     expect(navigate_mock).toHaveBeenCalledWith(next);
     expect(navigate_mock).not.toHaveBeenCalledWith("/");
+  });
+
+  it("sends one new verification email and then waits", async () => {
+    resend_pending_mock.mockClear();
+    await render_page();
+    await act(async () => {
+      page!.set_pending_verification_hash("hash-1");
+    });
+    await act(async () => {
+      await page!.handle_resend_pending();
+    });
+
+    expect(page!.resend_cooldown).toBe(60);
+
+    await act(async () => {
+      await page!.handle_resend_pending();
+    });
+
+    expect(resend_pending_mock.mock.calls).toEqual([["hash-1"]]);
+
+    await act(async () => {
+      page!.reset_resend_cooldown();
+    });
+
+    expect(page!.resend_cooldown).toBe(0);
   });
 
   it("sends a tab that is already signed in to the requested page", async () => {

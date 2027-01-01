@@ -222,8 +222,8 @@ export function MobileContactList({
       <div className="flex gap-2 px-4 pb-2 overflow-x-auto">
         <button
           aria-pressed={filter === "all" && !group_filter}
-          className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
-            filter === "all"
+          className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+            filter === "all" && !group_filter
               ? "bg-[var(--accent-color)] text-[var(--accent-fg)]"
               : "bg-[var(--bg-tertiary)] text-[var(--text-secondary)]"
           }`}
@@ -238,7 +238,7 @@ export function MobileContactList({
         {(favorites_count > 0 || filter === "favorites") && (
           <button
             aria-pressed={filter === "favorites"}
-            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+            className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
               filter === "favorites"
                 ? "bg-[var(--accent-color)] text-[var(--accent-fg)]"
                 : "bg-[var(--bg-tertiary)] text-[var(--text-secondary)]"
@@ -260,6 +260,7 @@ export function MobileContactList({
         {contact_groups.map((group) => (
           <button
             key={group.id}
+            aria-pressed={group_filter === group.id}
             className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
               group_filter === group.id
                 ? "text-[var(--text-primary)]"
@@ -349,7 +350,7 @@ export function MobileContactList({
                   const primary_email = contact.emails[0] ?? "";
                   const subtitle = contact.company
                     ? contact.job_title
-                      ? `${contact.job_title} · ${contact.company}`
+                      ? `${contact.job_title}, ${contact.company}`
                       : contact.company
                     : primary_email;
 
@@ -465,7 +466,7 @@ export function MobileContactList({
                 onClick={on_show_delete_confirm}
               >
                 <TrashIcon className="h-5 w-5 text-red-500" />
-                <span className="text-[11px] font-medium text-red-500">
+                <span className="text-[11px] font-medium text-red-600 dark:text-red-400">
                   {t("common.delete")}
                 </span>
               </button>

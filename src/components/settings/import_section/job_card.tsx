@@ -61,7 +61,9 @@ export function ImportJobCard({
     <Island>
       <IslandRow
         description={
-          <span className={is_failed ? "text-red-500" : undefined}>
+          <span
+            className={is_failed ? "text-red-600 dark:text-red-400" : undefined}
+          >
             {display_status === "completed"
               ? t("settings.imported_skipped", {
                   imported: job.processed_emails.toLocaleString(app_locale()),

@@ -74,7 +74,7 @@ export function DkimShortKeyAction({
   return (
     <>
       <button
-        className="text-[13px] font-medium text-[var(--accent-color)] transition-opacity duration-150 ease-out hover:opacity-80"
+        className="text-[13px] font-medium text-[var(--accent-text)] transition-opacity duration-150 ease-out hover:opacity-80"
         type="button"
         onClick={() => set_confirming(true)}
       >

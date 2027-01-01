@@ -217,9 +217,10 @@ export function MailRulesSection({
     [tags_state.tags],
   );
   const rules_limit = limits?.limits["max_custom_filters"]?.limit ?? -1;
-  const displayed_usage = !loaded && loading
-    ? limits?.limits["max_custom_filters"]?.current
-    : rules.length;
+  const displayed_usage =
+    !loaded && loading
+      ? limits?.limits["max_custom_filters"]?.current
+      : rules.length;
   const at_limit = rules_limit !== -1 && rules.length >= rules_limit;
   const [editor_open, set_editor_open] = React.useState(false);
   const [editing_rule, set_editing_rule] = React.useState<Rule | null>(null);
@@ -629,7 +630,6 @@ export function MailRulesSection({
         <SearchField
           placeholder={t("mail_rules.search_placeholder")}
           value={search_query}
-          wrapper_class_name="max-w-xs"
           on_value_change={set_search_query}
         />
       )}
@@ -957,9 +957,8 @@ function RuleCard({
                   className="basis-full text-[11px] text-txt-tertiary sm:flex-shrink-0 sm:basis-auto"
                   data-testid="rule_meta"
                 >
-                  <span className="hidden sm:inline">{"· "}</span>
                   {!rule.enabled && t("mail_rules.status_off")}
-                  {!rule.enabled && rule.applied_count > 0 && " · "}
+                  {!rule.enabled && rule.applied_count > 0 && ", "}
                   {rule.applied_count > 0 &&
                     t("mail_rules.applied_count", {
                       count: rule.applied_count,

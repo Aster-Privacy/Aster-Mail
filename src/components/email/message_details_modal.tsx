@@ -295,7 +295,7 @@ export function MessageDetailsModal({
           <BodyFormatRow format={insights.body_format} variant="desktop" />
 
           {is_received && (
-            <section className="mt-3 space-y-2.5 border-t border-edge-primary pt-3">
+            <section className="mt-3 space-y-2.5 pt-3">
               <h4 className="text-sm font-medium text-txt-primary">
                 {t("mail.authentication_section")}
               </h4>
@@ -319,7 +319,7 @@ export function MessageDetailsModal({
         </div>
 
         <div
-          className="pt-3 mt-3 border-t border-edge-primary [@media(min-height:800px)]:flex [@media(min-height:800px)]:min-h-0 [@media(min-height:800px)]:flex-1 [@media(min-height:800px)]:flex-col"
+          className="pt-3 mt-3 [@media(min-height:800px)]:flex [@media(min-height:800px)]:min-h-0 [@media(min-height:800px)]:flex-1 [@media(min-height:800px)]:flex-col"
           data-testid="message-headers-section"
         >
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">

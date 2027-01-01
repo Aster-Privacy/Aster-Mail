@@ -878,8 +878,13 @@ function ProfileRecoveryCodes({
     }
   };
 
-  const handle_print = () => {
-    print_recovery_codes(user?.email ?? "", plain_codes, t);
+  const handle_print = async () => {
+    try {
+      await print_recovery_codes(user?.email ?? "", plain_codes, t);
+    } catch (err) {
+      if (import.meta.env.DEV) console.error(err);
+      show_toast(t("common.download_failed"), "error");
+    }
   };
 
   const handle_modal_close = useCallback(() => {
@@ -931,7 +936,7 @@ function ProfileRecoveryCodes({
             </ModalBody>
           )}
           <ModalFooter>
-            <Button variant="ghost" onClick={handle_defer}>
+            <Button variant="outline" onClick={handle_defer}>
               {t("common.not_now")}
             </Button>
             <Button variant="depth" onClick={show_new_codes}>
@@ -1042,7 +1047,9 @@ function ProfileRecoveryCodes({
                 </div>
               )}
               {error && (
-                <p className="text-sm text-center text-red-500">{error}</p>
+                <p className="text-sm text-center text-red-600 dark:text-red-400">
+                  {error}
+                </p>
               )}
             </div>
           </ModalBody>
@@ -1050,7 +1057,7 @@ function ProfileRecoveryCodes({
             {is_required && can_defer && (
               <Button
                 disabled={is_working}
-                variant="ghost"
+                variant="outline"
                 onClick={handle_defer}
               >
                 {t("common.not_now")}

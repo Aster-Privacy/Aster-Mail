@@ -134,7 +134,7 @@ export function KeyRotationPanel({
             <IslandRow
               description={
                 <>
-                  {pgp_key.algorithm.toUpperCase()}-{pgp_key.key_size} &middot;{" "}
+                  {pgp_key.algorithm.toUpperCase()}-{pgp_key.key_size},{" "}
                   {t("settings.created_date", {
                     date: format_date(pgp_key.created_at),
                   })}
@@ -159,7 +159,7 @@ export function KeyRotationPanel({
 
             <IslandDivider />
 
-            <div className="px-4 py-3">
+            <div className="px-[var(--aster-island-row-pad-x)] py-[var(--aster-island-row-pad-y)]">
               <div className="flex items-center gap-1.5 mb-2">
                 <p className="text-xs font-medium text-txt-secondary">
                   {t("settings.key_fingerprint")}
@@ -188,7 +188,7 @@ export function KeyRotationPanel({
 
             <IslandDivider />
 
-            <div className="flex flex-wrap items-center gap-2 px-6 py-4">
+            <div className="flex flex-wrap items-center gap-2 px-[var(--aster-island-row-pad-x)] py-[var(--aster-island-row-pad-y)]">
               <Button
                 size="md"
                 variant="secondary"
@@ -207,7 +207,7 @@ export function KeyRotationPanel({
               </Button>
             </div>
             <IslandDivider />
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-[var(--aster-island-row-pad-x)] py-[var(--aster-island-row-pad-y)]">
               <p className="text-sm leading-relaxed text-txt-secondary">
                 {t("settings.export_private_key_warning")}
               </p>
@@ -375,7 +375,7 @@ export function KeyRotationPanel({
         <ModalFooter>
           <Button
             disabled={is_exporting_private_key}
-            variant="ghost"
+            variant="outline"
             onClick={close_export_prompt}
           >
             {t("common.cancel")}

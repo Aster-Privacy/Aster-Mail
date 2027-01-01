@@ -193,17 +193,17 @@ export function SharedGrantPrompt(): React.ReactElement {
     >
       <AlertDialogContent
         ref={content_ref}
-        className="gap-0 p-0 overflow-hidden max-w-[440px]"
+        className="gap-0 p-0"
         on_overlay_click={() => settle(false)}
       >
         <div className="px-6 pt-6 pb-5">
-          <AlertDialogHeader className="space-y-2">
-            <AlertDialogTitle className="text-base font-semibold">
+          <AlertDialogHeader>
+            <AlertDialogTitle>
               {key_changed
                 ? t("shared_mailboxes.granter_changed_title")
                 : t("shared_mailboxes.granter_prompt_title")}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm leading-normal">
+            <AlertDialogDescription>
               {t(
                 key_changed
                   ? "shared_mailboxes.granter_changed_message"
@@ -233,7 +233,7 @@ export function SharedGrantPrompt(): React.ReactElement {
           />
           {(mailbox.suspicious || granter.suspicious) && (
             <p
-              className="mt-3 text-[13px] leading-normal text-red-500"
+              className="mt-3 text-[13px] leading-normal text-red-600 dark:text-red-400"
               data-testid="shared-grant-address-warning"
             >
               {t("shared_mailboxes.granter_address_warning")}
@@ -244,10 +244,10 @@ export function SharedGrantPrompt(): React.ReactElement {
           </p>
         </div>
 
-        <AlertDialogFooter className="flex-row flex-wrap gap-3 px-6 pb-6 pt-2 sm:justify-end">
+        <AlertDialogFooter className="px-6 pb-6 pt-2">
           <AlertDialogCancel asChild>
             <Button
-              className="mt-0 whitespace-nowrap max-sm:flex-1"
+              className="whitespace-nowrap"
               variant="outline"
               onClick={() => settle(false)}
             >
@@ -255,10 +255,10 @@ export function SharedGrantPrompt(): React.ReactElement {
             </Button>
           </AlertDialogCancel>
           <Button
-            className="whitespace-nowrap max-sm:flex-1"
+            className="whitespace-nowrap"
             data-testid="shared-grant-accept"
             disabled={!armed}
-            variant={key_changed ? "destructive" : "primary"}
+            variant={key_changed ? "destructive" : "depth"}
             onClick={() => settle(true)}
           >
             {key_changed

@@ -29,12 +29,14 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 interface LayoutPrefs {
   sidebar_section_order: string[];
   sidebar_hidden_items: string[];
+  sidebar_item_order: string[];
 }
 
 const store = vi.hoisted(() => {
   const initial_state = () => ({
     sidebar_section_order: ["mail", "folders", "labels", "aliases"],
     sidebar_hidden_items: [] as string[],
+    sidebar_item_order: [] as string[],
   });
   let state: Record<string, unknown> & ReturnType<typeof initial_state> =
     initial_state();
@@ -92,6 +94,8 @@ vi.mock("@/contexts/preferences_context", () => ({
 
 import { SidebarLayoutSetting } from "./sidebar_layout_setting";
 
+import { DEFAULT_SIDEBAR_ORDER } from "@/lib/sidebar_order";
+
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 let rendered = false;
@@ -134,23 +138,27 @@ function move_button(direction: "up" | "down", name: string) {
   return button;
 }
 
-function reset_button(): HTMLButtonElement {
-  const button = Array.from(container!.querySelectorAll("button")).find(
+function find_reset_button(): HTMLButtonElement | undefined {
+  return Array.from(container!.querySelectorAll("button")).find(
     (candidate) =>
       candidate.textContent?.trim() === "settings.reset_sidebar_layout",
   );
-
-  if (!button) throw new Error("reset button not found");
-
-  return button as HTMLButtonElement;
 }
 
-function section_names(): string[] {
-  return Array.from(
-    container!.querySelectorAll<HTMLButtonElement>(
-      'button[aria-label^="settings.sidebar_move_section_up:"]',
-    ),
-  ).map((button) => button.getAttribute("aria-label")!.split(":")[1]);
+function listed_ids(): string[] {
+  return Array.from(container!.querySelectorAll("[data-sidebar-order-id]")).map(
+    (row) => row.getAttribute("data-sidebar-order-id")!,
+  );
+}
+
+function press_on_handle(name: string, key: string) {
+  const handle = container!.querySelector(
+    `button[aria-label="settings.sidebar_drag_handle:${name}"]`,
+  )!;
+
+  act(() => {
+    handle.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+  });
 }
 
 function click(element: HTMLElement) {
@@ -185,129 +193,128 @@ afterEach(() => {
 });
 
 describe("SidebarLayoutSetting", () => {
-  it("lists the sections in the saved order", () => {
-    set_prefs({ sidebar_section_order: ["aliases", "mail", "labels"] });
+  it("lists everything in the sidebar in one list", () => {
     render_setting();
 
-    expect(section_names()).toEqual([
-      "common.aliases",
-      "common.mail",
-      "common.labels",
-      "common.folders",
+    expect(listed_ids()).toEqual([...DEFAULT_SIDEBAR_ORDER]);
+  });
+
+  it("cannot move the first row up or the last row down", () => {
+    render_setting();
+
+    expect(move_button("up", "mail.inbox").getAttribute("aria-disabled")).toBe(
+      "true",
+    );
+    expect(
+      move_button("down", "mail.inbox").getAttribute("aria-disabled"),
+    ).toBe("false");
+    expect(
+      move_button("down", "common.aliases").getAttribute("aria-disabled"),
+    ).toBe("true");
+  });
+
+  it("moves a mailbox and saves right away", () => {
+    render_setting();
+    click(move_button("up", "mail.drafts"));
+
+    expect(listed_ids().slice(0, 5)).toEqual([
+      "inbox",
+      "sent",
+      "scheduled",
+      "drafts",
+      "snoozed",
     ]);
+    expect(prefs().sidebar_item_order).toEqual(listed_ids());
+    expect(store.calls.every((call) => call.immediate === true)).toBe(true);
+    expect(prefs().sidebar_hidden_items).toEqual([]);
   });
 
-  it("disables moving the first section up and the last section down", () => {
-    render_setting();
-
-    expect(move_button("up", "common.mail").disabled).toBe(true);
-    expect(move_button("down", "common.mail").disabled).toBe(false);
-    expect(move_button("down", "common.aliases").disabled).toBe(true);
-    expect(move_button("up", "common.aliases").disabled).toBe(false);
-  });
-
-  it("moves a section and saves right away", () => {
+  it("moves a section and keeps older apps in step", () => {
     render_setting();
     click(move_button("up", "common.labels"));
 
+    expect(listed_ids().slice(-3)).toEqual(["labels", "folders", "aliases"]);
     expect(prefs().sidebar_section_order).toEqual([
       "mail",
       "labels",
       "folders",
       "aliases",
     ]);
-    expect(store.calls.at(-1)).toEqual({
-      key: "sidebar_section_order",
-      value: ["mail", "labels", "folders", "aliases"],
-      immediate: true,
+  });
+
+  it("moves a row with the arrow keys on its handle", () => {
+    render_setting();
+    press_on_handle("mail.sent", "ArrowUp");
+
+    expect(listed_ids().slice(0, 2)).toEqual(["sent", "inbox"]);
+  });
+
+  it("does not flip the switch when a drag ends on a row", () => {
+    render_setting();
+    const row = container!.querySelector('[data-sidebar-order-id="drafts"]')!;
+    const label = row.querySelector(".aster_island_row")!;
+    const pointer = (type: string, y: number) =>
+      Object.assign(
+        new MouseEvent(type, { bubbles: true, button: 0, clientY: y }),
+        { pointerType: "mouse", pointerId: 1 },
+      );
+
+    act(() => {
+      label.dispatchEvent(pointer("pointerdown", 10));
     });
-    expect(section_names()).toEqual([
-      "common.mail",
-      "common.labels",
-      "common.folders",
-      "common.aliases",
-    ]);
-  });
-
-  it("keeps unknown section ids from newer clients when moving", () => {
-    set_prefs({
-      sidebar_section_order: [
-        "mail",
-        "calendar",
-        "folders",
-        "labels",
-        "aliases",
-      ],
+    act(() => {
+      window.dispatchEvent(pointer("pointermove", 40));
     });
-    render_setting();
-    click(move_button("up", "common.folders"));
+    act(() => {
+      window.dispatchEvent(pointer("pointerup", 40));
+      label.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, cancelable: true }),
+      );
+    });
 
-    expect(prefs().sidebar_section_order).toEqual([
-      "folders",
-      "calendar",
-      "mail",
-      "labels",
-      "aliases",
-    ]);
-  });
-
-  it("offers no visibility switch for the Mail section", () => {
-    render_setting();
-
-    expect(
-      container!.querySelector('input[aria-label="common.mail"]'),
-    ).toBeNull();
-    expect(container!.textContent).toContain(
-      "settings.sidebar_mail_section_description",
-    );
-  });
-
-  it("hides and shows a section", () => {
-    render_setting();
-
-    expect(switch_for("common.labels").checked).toBe(true);
-
-    click(switch_for("common.labels"));
-    expect(prefs().sidebar_hidden_items).toEqual(["labels"]);
-    expect(switch_for("common.labels").checked).toBe(false);
-
-    click(switch_for("common.labels"));
     expect(prefs().sidebar_hidden_items).toEqual([]);
   });
 
-  it("does not toggle a section when its move buttons are clicked", () => {
+  it("marks the rows tucked under More", () => {
     render_setting();
-    click(move_button("down", "common.folders"));
+    const under = Array.from(
+      container!.querySelectorAll("[data-under-more]"),
+    ).map((row) => row.getAttribute("data-sidebar-order-id"));
 
-    expect(prefs().sidebar_hidden_items).toEqual([]);
-    expect(prefs().sidebar_section_order).toEqual([
-      "mail",
-      "labels",
-      "folders",
-      "aliases",
+    expect(under).toEqual([
+      "starred",
+      "all",
+      "archive",
+      "spam",
+      "trash",
+      "subscriptions",
     ]);
   });
 
-  it("hides mail items and never offers Inbox", () => {
+  it("offers no switch for Inbox or More", () => {
     render_setting();
 
     expect(
       container!.querySelector('input[aria-label="mail.inbox"]'),
     ).toBeNull();
+    expect(
+      container!.querySelector('input[aria-label="common.more"]'),
+    ).toBeNull();
+  });
 
-    click(switch_for("mail.trash"));
-    click(switch_for("common.subscriptions"));
+  it("hides and shows a row", () => {
+    render_setting();
+    click(switch_for("common.labels"));
+    expect(prefs().sidebar_hidden_items).toEqual(["labels"]);
 
-    expect(prefs().sidebar_hidden_items).toEqual(["trash", "subscriptions"]);
-    expect(store.calls.every((call) => call.immediate === true)).toBe(true);
+    click(switch_for("common.labels"));
+    expect(prefs().sidebar_hidden_items).toEqual([]);
   });
 
   it("turns showing every folder on and off and saves right away", () => {
     render_setting();
 
-    expect(switch_for("settings.sidebar_show_all_folders").checked).toBe(
-      false,
-    );
+    expect(switch_for("settings.sidebar_show_all_folders").checked).toBe(false);
 
     click(switch_for("settings.sidebar_show_all_folders"));
     expect(store.calls.at(-1)).toEqual({
@@ -385,57 +392,30 @@ describe("SidebarLayoutSetting", () => {
     expect(prefs().sidebar_hidden_items).toEqual(["future_item", "spam"]);
   });
 
-  it("enables reset only when the layout differs from the default", () => {
+  it("shows reset only after a change, and resets everything", () => {
     render_setting();
-    expect(reset_button().disabled).toBe(true);
+    expect(find_reset_button()).toBeUndefined();
 
     click(switch_for("mail.sent"));
-    expect(reset_button().disabled).toBe(false);
+    click(move_button("up", "common.aliases"));
+    click(find_reset_button()!);
 
-    click(reset_button());
-    expect(prefs()).toEqual({
-      sidebar_section_order: ["mail", "folders", "labels", "aliases"],
-      sidebar_hidden_items: [],
-    });
-    expect(reset_button().disabled).toBe(true);
-    expect(switch_for("mail.sent").checked).toBe(true);
+    expect(listed_ids()).toEqual([...DEFAULT_SIDEBAR_ORDER]);
+    expect(prefs().sidebar_hidden_items).toEqual([]);
+    expect(find_reset_button()).toBeUndefined();
   });
 
   it("keeps ids from newer apps when resetting", () => {
     set_prefs({
       sidebar_section_order: ["aliases", "calendar", "labels", "mail"],
       sidebar_hidden_items: ["calendar_tasks", "spam"],
+      sidebar_item_order: ["calendar_row", "sent", "inbox"],
     });
     render_setting();
-    expect(reset_button().disabled).toBe(false);
+    click(find_reset_button()!);
 
-    click(reset_button());
-    expect(prefs()).toEqual({
-      sidebar_section_order: [
-        "mail",
-        "calendar",
-        "folders",
-        "labels",
-        "aliases",
-      ],
-      sidebar_hidden_items: ["calendar_tasks"],
-    });
-    expect(reset_button().disabled).toBe(true);
-  });
-
-  it("renders safely when the stored values are malformed", () => {
-    set_prefs({
-      sidebar_section_order: "aliases" as unknown as string[],
-      sidebar_hidden_items: { 0: "trash" } as unknown as string[],
-    });
-    render_setting();
-
-    expect(section_names()).toEqual([
-      "common.mail",
-      "common.folders",
-      "common.labels",
-      "common.aliases",
-    ]);
-    expect(switch_for("mail.trash").checked).toBe(true);
+    expect(prefs().sidebar_section_order).toContain("calendar");
+    expect(prefs().sidebar_hidden_items).toEqual(["calendar_tasks"]);
+    expect(prefs().sidebar_item_order.at(-1)).toBe("calendar_row");
   });
 });

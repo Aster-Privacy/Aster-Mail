@@ -100,14 +100,14 @@ export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
           value.length > 0 && (
             <button
               aria-label={t("common.clear")}
-              className="absolute end-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-surf-hover hover:text-txt-primary"
+              className="search_icon_btn absolute end-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full"
               type="button"
               onClick={() => {
                 on_value_change("");
                 inner_ref.current?.focus();
               }}
             >
-              <XMarkIcon className="h-4 w-4" />
+              <XMarkIcon className="h-5 w-5" />
             </button>
           )
         )}

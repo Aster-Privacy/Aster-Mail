@@ -477,6 +477,9 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   const save_draft_fn_ref = useRef<(text: string) => Promise<void>>(
     async () => {},
   );
+  const has_unsaved_change_ref = useRef<(text: string) => boolean>(
+    () => false,
+  );
   const prev_is_open_ref = useRef(false);
   const files_drop_ref = useRef<((files: File[]) => void) | null>(null);
 
@@ -1666,6 +1669,20 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
   save_draft_fn_ref.current = save_thread_draft;
   reply_message_ref.current = reply_message;
+  has_unsaved_change_ref.current = (text) =>
+    (text !== last_saved_text.current ||
+      is_plain_text_mode !== last_saved_plain.current ||
+      recipients_signature !== last_saved_recipients.current ||
+      attachments_signature !== last_saved_attachments.current ||
+      subject_override !== last_saved_subject.current ||
+      send_options_signature !== last_saved_options.current ||
+      draft_fields_signature !== last_saved_fields.current ||
+      selected_sender?.email !== last_saved_from.current) &&
+    (has_user_content(text) ||
+      attachments_signature !== "" ||
+      subject_override !== null ||
+      last_saved_subject.current !== null) &&
+    !!original_email_id;
 
   useEffect(() => {
     const handle_flush_request = () => {
@@ -1693,38 +1710,13 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       if (!is_sending_ref.current && !has_sent_ref.current) {
         const current_text = reply_message_ref.current;
 
-        if (
-          (current_text !== last_saved_text.current ||
-            is_plain_text_mode !== last_saved_plain.current ||
-            recipients_signature !== last_saved_recipients.current ||
-            attachments_signature !== last_saved_attachments.current ||
-            subject_override !== last_saved_subject.current ||
-            send_options_signature !== last_saved_options.current ||
-            draft_fields_signature !== last_saved_fields.current ||
-            selected_sender?.email !== last_saved_from.current) &&
-          (has_user_content(current_text) ||
-            attachments_signature !== "" ||
-            subject_override !== null ||
-            last_saved_subject.current !== null) &&
-          original_email_id
-        ) {
+        if (has_unsaved_change_ref.current(current_text)) {
           save_draft_fn_ref.current(current_text);
         }
       }
     }
     prev_is_open_ref.current = is_open;
-  }, [
-    is_open,
-    original_email_id,
-    has_user_content,
-    attachments_signature,
-    selected_sender?.email,
-    is_plain_text_mode,
-    recipients_signature,
-    subject_override,
-    send_options_signature,
-    draft_fields_signature,
-  ]);
+  }, [is_open]);
 
   useEffect(() => {
     if (!is_open || !original_email_id) return;
@@ -1780,6 +1772,23 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       if (save_draft_timeout.current) {
         clearTimeout(save_draft_timeout.current);
       }
+      const text = reply_message_ref.current;
+
+      if (
+        !prev_is_open_ref.current ||
+        (!content_initialized_ref.current && !body_edited_ref.current) ||
+        is_sending_ref.current ||
+        has_sent_ref.current ||
+        !has_unsaved_change_ref.current(text)
+      ) {
+        return;
+      }
+      save_draft_fn_ref.current(text).catch((caught) =>
+        ignore_error(
+          "components/modals/hooks/use_reply_modal_state:save_on_unmount",
+          caught,
+        ),
+      );
     };
   }, []);
 

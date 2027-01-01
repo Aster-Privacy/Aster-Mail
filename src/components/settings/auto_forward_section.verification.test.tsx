@@ -70,8 +70,6 @@ vi.mock("@/services/api/auto_forward", () => ({
 }));
 
 const { AutoForwardSection } = await import("./auto_forward_section");
-const { AutoForwardTab } =
-  await import("@/pages/mobile/settings/auto_forward_tab");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -489,73 +487,30 @@ describe("AutoForwardSection rule list", () => {
   });
 });
 
-describe("AutoForwardTab rule list", () => {
-  it("uses the forward icon and the Remove wording", async () => {
-    list_forwarding_rules.mockResolvedValue({ data: [make_rule()] });
-
-    const view = await render(<AutoForwardTab />);
-
-    expect(
-      view.querySelectorAll("[data-testid='forwarding_rule_icon']"),
-    ).toHaveLength(1);
-    expect(
-      view.querySelector("button[aria-label='common.remove']"),
-    ).toBeTruthy();
-    expect(view.querySelector("button[aria-label='common.delete']")).toBeNull();
-  });
-});
-
 describe("forwarding rule layout", () => {
-  async function render_list(kind: "desktop" | "mobile") {
+  async function render_list() {
     list_forwarding_rules.mockResolvedValue({ data: [make_rule()] });
 
-    return render(
-      kind === "desktop" ? <AutoForwardSection /> : <AutoForwardTab />,
-    );
+    return render(<AutoForwardSection />);
   }
 
-  it.each(["desktop", "mobile"] as const)(
-    "puts the state badge before the copy badge on %s",
-    async (kind) => {
-      const view = await render_list(kind);
-      const text = view.textContent ?? "";
-      const state = text.indexOf("settings.forwarding_pending_verification");
-      const copy = text.indexOf("settings.keeps_copy");
+  it("puts the state badge before the copy badge", async () => {
+    const view = await render_list();
+    const text = view.textContent ?? "";
+    const state = text.indexOf("settings.forwarding_pending_verification");
+    const copy = text.indexOf("settings.keeps_copy");
 
-      expect(state).toBeGreaterThan(-1);
-      expect(copy).toBeGreaterThan(state);
-    },
-  );
+    expect(state).toBeGreaterThan(-1);
+    expect(copy).toBeGreaterThan(state);
+  });
 
-  it.each(["desktop", "mobile"] as const)(
-    "isolates the conditions and each address on %s",
-    async (kind) => {
-      const view = await render_list(kind);
-      const addresses = Array.from(view.querySelectorAll("bdi[dir='ltr']")).map(
-        (element) => element.textContent,
-      );
-
-      expect(addresses).toEqual(make_rule().forward_to);
-      expect(view.querySelector("p > bdi:not([dir])")).toBeTruthy();
-    },
-  );
-
-  it("uses the rule card text color for mobile details", async () => {
-    list_forwarding_rules.mockResolvedValue({
-      data: [make_rule({ forwarded_count: 3 })],
-    });
-
-    const view = await render(<AutoForwardTab />);
-    const details = Array.from(view.querySelectorAll("p")).filter(
-      (element) =>
-        element.querySelector("bdi") ||
-        /forwarded_count|awaiting_verification/.test(element.textContent ?? ""),
+  it("isolates the conditions and each address", async () => {
+    const view = await render_list();
+    const addresses = Array.from(view.querySelectorAll("bdi[dir='ltr']")).map(
+      (element) => element.textContent,
     );
 
-    expect(details).toHaveLength(3);
-    for (const element of details) {
-      expect(element.className).toContain("text-txt-secondary");
-      expect(element.className).not.toContain("--mobile-text-muted");
-    }
+    expect(addresses).toEqual(make_rule().forward_to);
+    expect(view.querySelector("p > bdi:not([dir])")).toBeTruthy();
   });
 });

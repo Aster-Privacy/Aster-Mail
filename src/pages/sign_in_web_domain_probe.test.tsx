@@ -257,6 +257,17 @@ describe("SignInPage domain probing in the browser", () => {
     expect(second_press[0]).not.toBe(first_press[0]);
   }, 15000);
 
+  it("lets a one-character address sign in", async () => {
+    page.username = "x@aster.cx";
+    await render_page();
+    await press_sign_in();
+
+    expect(sent_logins().map((login) => login.user_hash)).toEqual([
+      "hash:x@aster.cx",
+    ]);
+    expect(set_error_mock).not.toHaveBeenCalledWith("errors.invalid_username");
+  });
+
   it("sends no group when one address is tried", async () => {
     page.username = "bordeaux@aster.cx";
     await render_page();

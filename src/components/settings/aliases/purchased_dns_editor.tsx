@@ -88,7 +88,7 @@ const GRID =
 const ICON_BUTTON =
   "inline-flex h-8 w-8 items-center justify-center rounded-md text-txt-muted outline-none transition-[background-color,color,transform] duration-150 ease-out hover:bg-[var(--aster-field-hover)] hover:text-txt-primary active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] disabled:opacity-40";
 const TEXT_ACTION =
-  "inline-flex h-8 items-center rounded-md px-2.5 text-[13px] font-medium text-[var(--accent-color)] outline-none transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--aster-field-hover)] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] disabled:pointer-events-none disabled:opacity-40";
+  "inline-flex h-8 items-center rounded-md px-2.5 text-[13px] font-medium text-[var(--accent-text)] outline-none transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--aster-field-hover)] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] disabled:pointer-events-none disabled:opacity-40";
 const ROW_HOVER =
   "hover:bg-[color-mix(in_srgb,var(--text-primary)_3%,transparent)]";
 
@@ -718,7 +718,7 @@ export function PurchasedDnsEditor({
   const field_error = (field: DraftField) =>
     form_error?.field === field ? (
       <p
-        className="mt-1 text-[11px] text-[var(--color-danger)]"
+        className="mt-1 text-[11px] text-red-600 dark:text-red-400"
         id={error_id(field)}
         role="alert"
       >
@@ -985,7 +985,7 @@ export function PurchasedDnsEditor({
               <span
                 className={`shrink-0 text-[11px] tabular-nums ${
                   strip_quotes(draft.value).length > MAX_TXT_LENGTH
-                    ? "text-[var(--color-danger)]"
+                    ? "text-red-600 dark:text-red-400"
                     : "text-txt-muted"
                 }`}
                 data-testid="purchased-dns-txt-count"
@@ -1023,7 +1023,7 @@ export function PurchasedDnsEditor({
 
         {server_error && (
           <p
-            className="text-[12px] text-[var(--color-danger)]"
+            className="text-[12px] text-red-600 dark:text-red-400"
             data-testid="purchased-dns-server-error"
             role="alert"
           >
@@ -1034,7 +1034,7 @@ export function PurchasedDnsEditor({
         <div className="flex flex-wrap items-center justify-between gap-2">
           {editor.mode === "edit" ? (
             <Button
-              className="text-[var(--color-danger)] disabled:opacity-50"
+              className="text-red-600 dark:text-red-400 disabled:opacity-50"
               data-testid="purchased-dns-delete"
               disabled={saving || deleting}
               variant="ghost"
@@ -1149,7 +1149,7 @@ export function PurchasedDnsEditor({
 
         {server_error && !editor && (
           <p
-            className="text-[12px] text-[var(--color-danger)]"
+            className="text-[12px] text-red-600 dark:text-red-400"
             data-testid="purchased-dns-server-error"
             role="alert"
           >

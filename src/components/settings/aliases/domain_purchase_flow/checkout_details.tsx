@@ -21,14 +21,16 @@
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import type { DomainSearchResult } from "@/services/api/domains";
 
+import { useId, useState } from "react";
 import {
   BuildingOffice2Icon as BuildingOffice2IconSolid,
-  CalendarDaysIcon as CalendarDaysIconSolid,
+  CalendarIcon as CalendarIconSolid,
+  ChatBubbleLeftRightIcon as ChatBubbleLeftRightIconSolid,
   GlobeAltIcon as GlobeAltIconSolid,
+  KeyIcon as KeyIconSolid,
   ReceiptRefundIcon as ReceiptRefundIconSolid,
-  LinkIcon as LinkIconSolid,
 } from "@heroicons/react/24/solid";
-import { Island } from "@aster/ui";
+import { Island, IslandRow } from "@aster/ui";
 import {
   ArrowPathIcon,
   BoltIcon,
@@ -231,8 +233,51 @@ export function AfterPaySteps() {
   );
 }
 
-export function DomainFaq() {
+function FaqRow({
+  icon: RowIcon,
+  question,
+  answer,
+}: {
+  icon: SpecIcon;
+  question: string;
+  answer: string;
+}) {
+  const [is_open, set_is_open] = useState(false);
+  const answer_id = useId();
+
+  return (
+    <div className="domain_faq_row" data-testid="domain-faq-item">
+      <IslandRow
+        aria-controls={is_open ? answer_id : undefined}
+        aria-expanded={is_open}
+        icon={<RowIcon />}
+        label={question}
+        on_press={() => set_is_open((open) => !open)}
+        trailing={
+          <ChevronDownIcon
+            aria-hidden="true"
+            className={`h-[18px] w-[18px] text-txt-muted ${is_open ? "rotate-180" : ""}`}
+          />
+        }
+      />
+      {is_open && (
+        <p
+          className="text-pretty pb-[var(--aster-island-row-pad-y,14px)] pe-[var(--aster-island-row-pad-x,16px)] ps-[calc(var(--aster-island-row-pad-x,16px)+36px)] text-[14px] leading-relaxed text-txt-secondary"
+          id={answer_id}
+        >
+          {answer}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function DomainFaq({
+  on_transfer,
+  hide_own_domain = false,
+}: { on_transfer?: () => void; hide_own_domain?: boolean } = {}) {
   const { t } = use_i18n();
+  const transfer_label = t("settings.domain_transfer_in_support");
   const items = [
     {
       icon: BuildingOffice2IconSolid,
@@ -240,7 +285,7 @@ export function DomainFaq() {
       answer: t("settings.domain_purchase_faq_registrar_a"),
     },
     {
-      icon: CalendarDaysIconSolid,
+      icon: CalendarIconSolid,
       question: t("settings.domain_purchase_faq_renew_q"),
       answer: t("settings.domain_purchase_faq_renew_a"),
     },
@@ -254,33 +299,32 @@ export function DomainFaq() {
       question: t("settings.domain_purchase_faq_refund_q"),
       answer: t("settings.domain_purchase_faq_refund_a"),
     },
-    {
-      icon: LinkIconSolid,
-      question: t("settings.domain_purchase_faq_own_q"),
-      answer: t("settings.domain_purchase_faq_own_a"),
-    },
+    ...(hide_own_domain
+      ? []
+      : [
+          {
+            icon: KeyIconSolid,
+            question: t("settings.domain_purchase_faq_own_q"),
+            answer: t("settings.domain_purchase_faq_own_a"),
+          },
+        ]),
   ];
 
   return (
     <Island className="domain_faq_rows" data-testid="domain-faq" padding="none">
       {items.map((item) => (
-        <details key={item.question} className="group domain_faq_row">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-medium text-txt-primary [&::-webkit-details-marker]:hidden">
-            <item.icon
-              aria-hidden="true"
-              className="size-5 shrink-0 text-txt-secondary"
-            />
-            <span className="flex-1">{item.question}</span>
-            <ChevronDownIcon
-              aria-hidden="true"
-              className="h-4 w-4 flex-shrink-0 text-txt-muted group-open:rotate-180"
-            />
-          </summary>
-          <p className="text-pretty ps-14 pe-14 pb-5 text-[14px] leading-relaxed text-txt-secondary">
-            {item.answer}
-          </p>
-        </details>
+        <FaqRow key={item.question} {...item} />
       ))}
+      {on_transfer && (
+        <div className="domain_faq_row">
+          <IslandRow
+            data-testid="domain-transfer-in"
+            icon={<ChatBubbleLeftRightIconSolid />}
+            label={transfer_label}
+            on_press={on_transfer}
+          />
+        </div>
+      )}
     </Island>
   );
 }

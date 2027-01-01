@@ -22,22 +22,24 @@ import { FolderIcon } from "@heroicons/react/24/solid";
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  EyeIcon,
-  EyeSlashIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/solid";
-import { XMarkIcon } from "@heroicons/react/20/solid";
+import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/solid";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SegmentedSwitch } from "@/components/ui/segmented_switch";
+import { StatusAlert } from "@/components/ui/status_alert";
 import { use_protected_folder } from "@/hooks/use_protected_folder";
-import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
 import { UpgradeGate } from "@/components/common/upgrade_gate";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
-import { use_dialog_shell } from "@/lib/use_dialog_shell";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 
 interface FolderPasswordModalProps {
   is_open: boolean;
@@ -194,7 +196,6 @@ export function FolderPasswordModal({
   on_success,
 }: FolderPasswordModalProps) {
   const { t } = use_i18n();
-  const reduce_motion = use_should_reduce_motion();
   const { is_feature_locked } = use_plan_limits();
   const {
     is_loading,
@@ -366,21 +367,16 @@ export function FolderPasswordModal({
 
   const render_setup_content = () => (
     <div className="space-y-4">
-      <div className="flex items-start gap-3 p-3 rounded-lg bg-amber-600">
-        <ExclamationTriangleIcon className="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-50" />
-        <div>
-          <p className="text-[13px] font-medium mb-0.5 text-amber-50">
-            {t("settings.no_password_recovery_title")}
-          </p>
-          <p className="text-[12px] text-amber-100">
-            {t("settings.no_password_recovery_desc")}
-          </p>
-        </div>
-      </div>
+      <StatusAlert
+        title={t("settings.no_password_recovery_title")}
+        tone="warning"
+      >
+        <p>{t("settings.no_password_recovery_desc")}</p>
+      </StatusAlert>
 
       <div>
         <label
-          className="block text-sm font-medium mb-2 text-txt-primary"
+          className="mb-2 block text-[13px] font-medium text-txt-secondary"
           htmlFor="setup-password"
         >
           {t("settings.password")}
@@ -403,7 +399,7 @@ export function FolderPasswordModal({
 
       <div>
         <label
-          className="block text-sm font-medium mb-2 text-txt-primary"
+          className="mb-2 block text-[13px] font-medium text-txt-secondary"
           htmlFor="setup-confirm-password"
         >
           {t("auth.confirm_password")}
@@ -430,7 +426,7 @@ export function FolderPasswordModal({
 
       <div>
         <label
-          className="block text-sm font-medium mb-2 text-txt-primary"
+          className="mb-2 block text-[13px] font-medium text-txt-secondary"
           htmlFor="unlock-password"
         >
           {t("settings.password")}
@@ -454,7 +450,7 @@ export function FolderPasswordModal({
     <div className="space-y-4">
       <div>
         <label
-          className="block text-sm font-medium mb-2 text-txt-primary"
+          className="mb-2 block text-[13px] font-medium text-txt-secondary"
           htmlFor="change-current-password"
         >
           {t("settings.current_password")}
@@ -473,7 +469,7 @@ export function FolderPasswordModal({
 
       <div>
         <label
-          className="block text-sm font-medium mb-2 text-txt-primary"
+          className="mb-2 block text-[13px] font-medium text-txt-secondary"
           htmlFor="change-new-password"
         >
           {t("settings.new_password")}
@@ -492,7 +488,7 @@ export function FolderPasswordModal({
 
       <div>
         <label
-          className="block text-sm font-medium mb-2 text-txt-primary"
+          className="mb-2 block text-[13px] font-medium text-txt-secondary"
           htmlFor="change-confirm-password"
         >
           {t("settings.confirm_new_password")}
@@ -513,21 +509,16 @@ export function FolderPasswordModal({
 
   const render_remove_content = () => (
     <div className="space-y-4">
-      <div className="flex items-start gap-3 p-3 rounded-lg bg-red-600 dark:bg-red-700">
-        <ExclamationTriangleIcon className="w-5 h-5 flex-shrink-0 mt-0.5 text-white" />
-        <div>
-          <p className="text-[13px] font-medium mb-0.5 text-white">
-            {t("settings.remove_protection_warning_title")}
-          </p>
-          <p className="text-[12px] text-red-100">
-            {t("settings.remove_protection_warning_desc")}
-          </p>
-        </div>
-      </div>
+      <StatusAlert
+        title={t("settings.remove_protection_warning_title")}
+        tone="error"
+      >
+        <p>{t("settings.remove_protection_warning_desc")}</p>
+      </StatusAlert>
 
       <div>
         <label
-          className="block text-sm font-medium mb-2 text-txt-primary"
+          className="mb-2 block text-[13px] font-medium text-txt-secondary"
           htmlFor="remove-password"
         >
           {t("settings.enter_password_to_confirm")}
@@ -577,147 +568,82 @@ export function FolderPasswordModal({
     }
   };
 
-  const { dialog_ref, handle_backdrop_pointer_down } =
-    use_dialog_shell<HTMLDivElement>(
-      is_open,
-      handle_close,
-      "folder_password_modal",
-    );
-
   return (
-    <AnimatePresence>
-      {is_open && (
-        <motion.div
-          animate={{ opacity: 1 }}
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4"
-          exit={{ opacity: 0 }}
-          initial={reduce_motion ? false : { opacity: 0 }}
-          transition={{ duration: reduce_motion ? 0 : 0.15 }}
-        >
-          <div
-            className="absolute inset-0"
-            style={{ backgroundColor: "var(--modal-overlay)" }}
-            onPointerDown={handle_backdrop_pointer_down}
-          />
-          <motion.div
-            ref={dialog_ref}
-            animate={{ opacity: 1 }}
-            className="relative w-full max-w-[400px] overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
-            exit={{ opacity: 0 }}
-            initial={reduce_motion ? false : { opacity: 0 }}
-            tabIndex={-1}
-            transition={{ duration: reduce_motion ? 0 : 0.15 }}
+    <Modal is_open={is_open} on_close={handle_close} size="md">
+      <ModalHeader>
+        <ModalTitle>{get_title()}</ModalTitle>
+        <ModalDescription>{folder_name}</ModalDescription>
+      </ModalHeader>
+      <ModalBody>
+        {mode === "settings" && internal_mode !== "unlock" && (
+          <div className="mb-4">
+            <SegmentedSwitch
+              disabled={is_loading}
+              label={t("settings.folder_password")}
+              on_change={(next) =>
+                handle_mode_switch(next === "remove" ? "remove" : "change")
+              }
+              options={[
+                {
+                  value: "change",
+                  label: t("settings.change_folder_password"),
+                },
+                { value: "remove", label: t("settings.remove_protection") },
+              ]}
+              value={internal_mode}
+            />
+          </div>
+        )}
+
+        {internal_mode === "setup" &&
+        is_feature_locked("has_password_protected_folders") ? (
+          <UpgradeGate
+            description={t("settings.folder_lock_locked")}
+            feature_name={t("settings.protect_folder")}
+            icon={FolderIcon}
+            is_locked={true}
+            min_plan="Nova"
           >
-            <div className="px-6 pt-6 pb-4">
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h2 className="text-base font-semibold text-txt-primary">
-                    {get_title()}
-                  </h2>
-                  <p className="text-[13px] text-txt-muted">{folder_name}</p>
-                </div>
-                <button
-                  aria-label={t("common.close")}
-                  className="p-1.5 rounded-xl hover:bg-[var(--aster-hover)] transition-colors text-txt-muted"
-                  onClick={handle_close}
-                >
-                  <XMarkIcon className="w-4 h-4" />
-                </button>
-              </div>
+            <div />
+          </UpgradeGate>
+        ) : (
+          <>
+            {internal_mode === "setup" && render_setup_content()}
+            {internal_mode === "unlock" && render_unlock_content()}
+            {internal_mode === "change" && render_change_content()}
+            {internal_mode === "remove" && render_remove_content()}
+          </>
+        )}
 
-              {mode === "settings" && internal_mode !== "unlock" && (
-                <div className="relative flex p-1 rounded-lg mb-4 bg-surf-tertiary">
-                  <motion.div
-                    className="absolute top-1 bottom-1 rounded-md bg-surf-card"
-                    layoutId="tab-indicator"
-                    style={{
-                      boxShadow: "0 1px 2px rgba(0,0,0,0.1)",
-                      width: "calc(50% - 4px)",
-                      left: internal_mode === "change" ? 4 : "calc(50% + 0px)",
-                    }}
-                    transition={{
-                      type: "tween",
-                      ease: "easeOut",
-                      duration: reduce_motion ? 0 : 0.3,
-                    }}
-                  />
-                  <button
-                    className="relative flex-1 py-2 px-3 text-[13px] font-medium transition-colors z-10"
-                    style={{
-                      color:
-                        internal_mode === "change"
-                          ? "var(--text-primary)"
-                          : "var(--text-muted)",
-                    }}
-                    onClick={() => handle_mode_switch("change")}
-                  >
-                    {t("settings.change_folder_password")}
-                  </button>
-                  <button
-                    className="relative flex-1 py-2 px-3 text-[13px] font-medium transition-colors z-10"
-                    style={{
-                      color:
-                        internal_mode === "remove"
-                          ? "var(--text-primary)"
-                          : "var(--text-muted)",
-                    }}
-                    onClick={() => handle_mode_switch("remove")}
-                  >
-                    {t("settings.remove_protection")}
-                  </button>
-                </div>
-              )}
+        {error && (
+          <p className="text-[13px] text-red-600 dark:text-red-400 mt-4">
+            {error}
+          </p>
+        )}
+      </ModalBody>
 
-              {internal_mode === "setup" &&
-              is_feature_locked("has_password_protected_folders") ? (
-                <UpgradeGate
-                  description={t("settings.folder_lock_locked")}
-                  feature_name={t("settings.protect_folder")}
-                  icon={FolderIcon}
-                  is_locked={true}
-                  min_plan="Nova"
-                >
-                  <div />
-                </UpgradeGate>
-              ) : (
-                <>
-                  {internal_mode === "setup" && render_setup_content()}
-                  {internal_mode === "unlock" && render_unlock_content()}
-                  {internal_mode === "change" && render_change_content()}
-                  {internal_mode === "remove" && render_remove_content()}
-                </>
-              )}
-
-              {error && (
-                <p className="text-[13px] text-red-500 mt-4">{error}</p>
-              )}
-            </div>
-
-            {!(
-              internal_mode === "setup" &&
-              is_feature_locked("has_password_protected_folders")
-            ) && (
-              <div className="flex justify-end gap-3 px-6 pb-6">
-                <Button
-                  disabled={is_loading}
-                  variant="outline"
-                  onClick={handle_close}
-                >
-                  {t("common.cancel")}
-                </Button>
-                <Button
-                  disabled={is_loading}
-                  is_loading={is_loading}
-                  variant={internal_mode === "remove" ? "destructive" : "depth"}
-                  onClick={handle_submit}
-                >
-                  {get_submit_label()}
-                </Button>
-              </div>
-            )}
-          </motion.div>
-        </motion.div>
+      {!(
+        internal_mode === "setup" &&
+        is_feature_locked("has_password_protected_folders")
+      ) && (
+        <ModalFooter>
+          <Button
+            disabled={is_loading}
+            variant="outline"
+            onClick={handle_close}
+          >
+            {t("common.cancel")}
+          </Button>
+          <Button
+            disabled={is_loading}
+            is_loading={is_loading}
+            variant={internal_mode === "remove" ? "destructive" : "depth"}
+            onClick={handle_submit}
+          >
+            {get_submit_label()}
+          </Button>
+        </ModalFooter>
       )}
-    </AnimatePresence>
+    </Modal>
   );
 }

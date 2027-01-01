@@ -77,6 +77,8 @@ vi.mock("@/components/ui/info_popover", () => ({
   ),
 }));
 
+vi.mock("@/provider", () => ({ use_should_reduce_motion: () => true }));
+
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({
     t: (key: string, params?: { count?: number }) =>
@@ -129,11 +131,11 @@ describe("MailKeyUpgradeGate", () => {
   });
 
   function gate(): HTMLElement | null {
-    return container.querySelector("[data-testid=mail-key-upgrade-gate]");
+    return document.body.querySelector("[data-testid=mail-key-upgrade-gate]");
   }
 
   function button(label: string): HTMLButtonElement | undefined {
-    return Array.from(container.querySelectorAll("button")).find(
+    return Array.from(document.body.querySelectorAll("button")).find(
       (candidate) => candidate.textContent === label,
     );
   }
@@ -150,7 +152,9 @@ describe("MailKeyUpgradeGate", () => {
     publish({ phase: "running", processed: 10, rewritten: 1, forced: true });
 
     expect(gate()).not.toBeNull();
-    expect(container.textContent).toContain("common.mail_key_upgrade_running");
+    expect(document.body.textContent).toContain(
+      "common.mail_key_upgrade_running",
+    );
 
     const not_now = button("common.not_now");
 
@@ -164,7 +168,9 @@ describe("MailKeyUpgradeGate", () => {
     act(() => root.render(<MailKeyUpgradeGate />));
     publish({ phase: "failed", processed: 10, rewritten: 1, forced: true });
 
-    expect(container.textContent).toContain("common.mail_key_upgrade_failed");
+    expect(document.body.textContent).toContain(
+      "common.mail_key_upgrade_failed",
+    );
     act(() => button("common.mail_key_upgrade_retry")?.click());
     expect(h.retry).toHaveBeenCalledTimes(1);
     act(() => button("common.not_now")?.click());
@@ -175,7 +181,7 @@ describe("MailKeyUpgradeGate", () => {
     act(() => root.render(<MailKeyUpgradeGate />));
     publish({ phase: "failed", processed: 10, skipped: 2, forced: true });
 
-    expect(container.textContent).toContain(
+    expect(document.body.textContent).toContain(
       "common.mail_key_upgrade_skipped:2",
     );
   });
@@ -184,7 +190,9 @@ describe("MailKeyUpgradeGate", () => {
     act(() => root.render(<MailKeyUpgradeGate />));
     publish({ phase: "failed", processed: 10, forced: true });
 
-    const dialog = container.querySelector("[role=alertdialog]");
+    const dialog = document.body.querySelector(
+      "[data-testid=mail-key-upgrade-gate]",
+    );
 
     act(() => {
       dialog?.dispatchEvent(
@@ -198,7 +206,7 @@ describe("MailKeyUpgradeGate", () => {
     act(() => root.render(<MailKeyUpgradeGate />));
     publish({ phase: "done", processed: 10, unreadable: 3, forced: true });
 
-    expect(container.textContent).toContain(
+    expect(document.body.textContent).toContain(
       "common.mail_key_upgrade_unreadable:3",
     );
     act(() => button("common.close")?.click());
@@ -210,10 +218,12 @@ describe("MailKeyUpgradeGate", () => {
     publish({ phase: "done", processed: 50, unreadable: 38, forced: true });
 
     expect(
-      container.querySelector("[data-testid=mail-key-upgrade-warning-icon]"),
+      document.body.querySelector(
+        "[data-testid=mail-key-upgrade-warning-icon]",
+      ),
     ).not.toBeNull();
     expect(
-      container.querySelector("[style*='--color-success']"),
+      document.body.querySelector("[style*='--color-success']"),
     ).toBeNull();
   });
 
@@ -221,12 +231,14 @@ describe("MailKeyUpgradeGate", () => {
     act(() => root.render(<MailKeyUpgradeGate />));
     publish({ phase: "done", processed: 50, unreadable: 38, forced: true });
 
-    const icon = container.querySelector(
+    const icon = document.body.querySelector(
       "[data-testid=mail-key-upgrade-warning-icon]",
     );
 
     expect(icon?.parentElement?.style.backgroundColor).toBe("");
-    expect(icon?.parentElement?.querySelector("h2")).not.toBeNull();
+    expect(
+      icon?.parentElement?.querySelector(".aster_modal_title"),
+    ).not.toBeNull();
   });
 
   it("explains locked messages and links to the help article", () => {
@@ -234,12 +246,12 @@ describe("MailKeyUpgradeGate", () => {
     publish({ phase: "done", processed: 50, unreadable: 38, forced: true });
 
     expect(
-      container
+      document.body
         .querySelector("[data-testid=info-popover]")
         ?.getAttribute("data-description"),
     ).toBe("common.mail_key_upgrade_unreadable_info");
 
-    const link = container.querySelector("a");
+    const link = document.body.querySelector("a");
 
     expect(link?.textContent).toBe("common.learn_more");
     expect(link?.getAttribute("href")).toContain(
@@ -260,7 +272,9 @@ describe("MailKeyUpgradeGate", () => {
 
     event.preventDefault();
     act(() => {
-      container.querySelector("[role=alertdialog]")?.dispatchEvent(event);
+      document.body
+        .querySelector("[data-testid=mail-key-upgrade-gate]")
+        ?.dispatchEvent(event);
     });
 
     expect(h.dismiss).not.toHaveBeenCalled();
@@ -271,13 +285,13 @@ describe("MailKeyUpgradeGate", () => {
     publish({ phase: "done", processed: 50, unreadable: 38, forced: true });
 
     expect(
-      container.querySelector("[data-testid=recover-data-modal]"),
+      document.body.querySelector("[data-testid=recover-data-modal]"),
     ).toBeNull();
     act(() => button("common.locked_data_banner_action")?.click());
 
     expect(h.dismiss).toHaveBeenCalledTimes(1);
     expect(
-      container
+      document.body
         .querySelector("[data-testid=recover-data-modal]")
         ?.getAttribute("data-account"),
     ).toBe("account-1");

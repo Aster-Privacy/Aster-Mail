@@ -637,7 +637,7 @@ describe("DesktopCalendarPanel", () => {
       container.querySelectorAll<HTMLElement>("[data-event-id]"),
     ).find((element) => element.textContent?.includes("Club match"));
 
-    expect(match?.getAttribute("style")).toContain("#b8237a");
+    expect(match?.getAttribute("style")).toContain("#b94a78");
 
     await step_days(2);
 
@@ -1033,5 +1033,103 @@ describe("DesktopCalendarPanel", () => {
     await click(find_button("common.close"));
 
     expect(on_close).toHaveBeenCalledTimes(1);
+  });
+
+  it("moves to the new day at midnight only when it showed today", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 9, 23, 58));
+      await render();
+
+      const day_label = () =>
+        container.querySelector('[data-testid="desktop_calendar_day_button"]')!
+          .textContent;
+      const line = () =>
+        container.querySelector('[data-testid="desktop_calendar_now_line"]');
+
+      expect(day_label()).toContain("9");
+      await act(async () => {
+        vi.advanceTimersByTime(5 * 60_000);
+      });
+      expect(day_label()).toContain("10");
+      expect(line()).not.toBeNull();
+
+      await act(async () => {
+        container
+          .querySelector<HTMLElement>('[aria-label="calendar.panel_next_day"]')!
+          .click();
+      });
+      expect(day_label()).toContain("11");
+      await act(async () => {
+        vi.setSystemTime(new Date(2026, 11, 12, 0, 1));
+        vi.advanceTimersByTime(60_000);
+      });
+      expect(day_label()).toContain("11");
+      expect(line()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("drops a half-made event when the panel closes", async () => {
+    await render();
+    await click(
+      container.querySelector('[data-testid="desktop_calendar_new_event"]'),
+    );
+    await render(false);
+    await render();
+
+    expect(
+      container.querySelector('[data-testid="desktop_calendar_quick_create"]'),
+    ).toBeNull();
+    expect(
+      container.querySelector('[data-testid="desktop_calendar_draft"]'),
+    ).toBeNull();
+  });
+
+  it("hides declined events when Calendar is set to hide them", async () => {
+    h.agenda.events = [
+      make_event({
+        title: "Declined sync",
+        attendees: [
+          { email: "a@example.org", response: "declined" },
+        ] as never,
+      }),
+    ];
+    await render();
+    expect(text()).toContain("Declined sync");
+
+    h.preferences = { calendar_show_declined_events: false };
+    await render();
+    expect(text()).not.toContain("Declined sync");
+  });
+
+  it("shows the first and last day of an event that spans days", async () => {
+    const start = new Date();
+
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(start);
+
+    end.setDate(end.getDate() + 3);
+    const last = new Date(end.getTime() - 1);
+    const format = new Intl.DateTimeFormat("en", { day: "numeric" });
+
+    h.agenda.events = [
+      make_event({
+        is_all_day: true,
+        starts_at: start.toISOString(),
+        ends_at: end.toISOString(),
+      }),
+    ];
+    await render();
+    await click(all_day()?.querySelector("button"));
+
+    const line = Array.from(container.querySelectorAll("p")).find((element) =>
+      element.textContent?.includes(" - "),
+    )?.textContent;
+    const [first_part, last_part] = (line ?? "").split(" - ");
+
+    expect(first_part).toContain(format.format(start));
+    expect(last_part).toContain(format.format(last));
   });
 });

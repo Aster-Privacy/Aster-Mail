@@ -190,7 +190,7 @@ export function TemplateGalleryModal({
                     </p>
                     {tpl.needs_config && (
                       <span
-                        className={`inline-block mt-2 text-[10.5px] font-medium text-amber-600 dark:text-amber-400 ${TEMPLATE_ICON[tpl.id] ? "ms-6" : ""}`}
+                        className={`inline-block mt-2 text-[11px] font-medium text-amber-600 dark:text-amber-400 ${TEMPLATE_ICON[tpl.id] ? "ms-6" : ""}`}
                       >
                         {t("mail_rules.templates_customize")}
                       </span>
@@ -204,7 +204,7 @@ export function TemplateGalleryModal({
       </ModalBody>
 
       <ModalFooter>
-        <Button variant="ghost" onClick={on_close}>
+        <Button variant="outline" onClick={on_close}>
           {t("mail_rules.cancel")}
         </Button>
       </ModalFooter>

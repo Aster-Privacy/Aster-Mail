@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { FilePickList } from "@/components/ui/file_pick_list";
 import { SectionSpinner } from "@/components/ui/section_spinner";
 import type {
   blocking_device,
@@ -42,7 +43,6 @@ import { MinusCircleIcon } from "@heroicons/react/16/solid";
 import {
   ArrowDownTrayIcon,
   ArrowPathIcon,
-  ArrowUpTrayIcon,
   CheckCircleIcon,
   ClipboardIcon,
   ExclamationCircleIcon,
@@ -265,12 +265,14 @@ function ImportModal({
     set_revocation_pending(false);
   }, [is_open]);
 
-  const handle_file = async (event: ChangeEvent<HTMLInputElement>) => {
+  const handle_file = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
 
     event.target.value = "";
-    if (!file) return;
+    if (file) void read_key_file(file);
+  };
 
+  const read_key_file = async (file: File) => {
     set_prepared(null);
     set_error("");
     set_revocation_pending(false);
@@ -424,20 +426,22 @@ function ImportModal({
                 <p className="block text-xs font-medium mb-1.5 text-txt-secondary">
                   {t("settings.external_key_file_label")}
                 </p>
-                <div className="flex items-center gap-2">
-                  <Button
-                    disabled={busy}
-                    size="md"
-                    variant="secondary"
-                    onClick={() => file_input.current?.click()}
-                  >
-                    <ArrowUpTrayIcon className="w-3.5 h-3.5" />
-                    {t("settings.external_key_choose_file")}
-                  </Button>
-                  <span className="min-w-0 truncate text-[13px] text-txt-muted">
-                    {file_name}
-                  </span>
-                </div>
+                <FilePickList
+                  disabled={busy}
+                  rows={[
+                    {
+                      id: "key",
+                      label: t("settings.external_key_choose_file"),
+                      description: file_name || "ASC, GPG, PGP, KEY",
+                      on_press: () => file_input.current?.click(),
+                    },
+                  ]}
+                  on_drop={(event) => {
+                    const dropped = event.dataTransfer.files?.[0];
+
+                    if (dropped) void read_key_file(dropped);
+                  }}
+                />
                 <input
                   ref={file_input}
                   accept=".asc,.gpg,.pgp,.key,application/pgp-keys"
@@ -555,7 +559,7 @@ function ImportModal({
         </div>
       </ModalBody>
       <ModalFooter>
-        <Button disabled={busy} variant="ghost" onClick={on_close}>
+        <Button disabled={busy} variant="outline" onClick={on_close}>
           {t("common.cancel")}
         </Button>
         {revocation_pending ? (
@@ -805,7 +809,7 @@ export function ExternalKeyPanel() {
 
             <Island>
               <IslandRow
-                description={`${algorithm_label(record.algorithm, record.key_size)} · ${
+                description={`${algorithm_label(record.algorithm, record.key_size)}, ${
                   record.expires_at
                     ? t("settings.external_key_expires_on", {
                         date: format_date(record.expires_at),

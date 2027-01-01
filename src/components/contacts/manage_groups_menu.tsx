@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/dropdown_menu";
 import { ContactGroupModal } from "@/components/contacts/contact_group_modal";
 import { use_contact_groups } from "@/hooks/use_contact_groups";
+import { get_contrast_text } from "@/lib/avatar_color";
 import { use_i18n } from "@/lib/i18n/context";
 
 type MembershipState = "none" | "some" | "all";
@@ -124,14 +125,11 @@ export function ManageGroupsMenu({
                       backgroundColor:
                         state === "none" ? "transparent" : group.color,
                       borderColor: state === "none" ? undefined : group.color,
+                      color: get_contrast_text(group.color),
                     }}
                   >
-                    {state === "all" && (
-                      <CheckIcon className="w-3 h-3 text-white" />
-                    )}
-                    {state === "some" && (
-                      <MinusIcon className="w-3 h-3 text-white" />
-                    )}
+                    {state === "all" && <CheckIcon className="w-3 h-3" />}
+                    {state === "some" && <MinusIcon className="w-3 h-3" />}
                   </span>
                   <span className="flex-1 truncate">{group.name}</span>
                 </DropdownMenuItem>

@@ -18,11 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { claim_unasked_window } from "@/lib/unasked_window";
 import type { ReactNode } from "react";
 
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { XMarkIcon } from "@heroicons/react/24/solid";
 
 import {
   is_announcement_inbox,
@@ -35,7 +35,14 @@ import {
 } from "./use_new_domain_status";
 
 import { Button } from "@/components/ui/button";
-import { Modal, ModalTitle } from "@/components/ui/modal";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences_optional } from "@/contexts/preferences_context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -64,7 +71,7 @@ function PointAction({
 }) {
   return (
     <button
-      className="font-medium text-[var(--accent-color)] hover:underline"
+      className="font-medium text-[var(--accent-text)] hover:underline"
       type="button"
       onClick={on_click}
     >
@@ -127,6 +134,7 @@ export function NewDomainModal() {
       if (!should_announce_new_domain(user_id, status, synced_ref.current)) {
         return;
       }
+      if (!claim_unasked_window("new_domain")) return;
       mark_new_domain_seen(user_id);
       update_preference_ref.current?.(
         "new_domain_announcement_seen",
@@ -168,7 +176,6 @@ export function NewDomainModal() {
       is_open={is_open && !is_blocked && !upgrade_state.is_open}
       on_close={handle_close}
       panel_class_name="special_offer_panel"
-      show_close_button={false}
       size="md"
     >
       <div className="new_domain_hero" dir="ltr" translate="no">
@@ -178,24 +185,12 @@ export function NewDomainModal() {
         </div>
       </div>
 
-      <button
-        aria-label={t("common.close")}
-        className="absolute end-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full text-txt-secondary transition-colors hover:bg-black/5 hover:text-txt-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-color)] dark:hover:bg-white/10"
-        type="button"
-        onClick={handle_close}
-      >
-        <XMarkIcon className="h-4 w-4" />
-      </button>
-
-      <div className="px-6 pt-1">
-        <ModalTitle className="text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-txt-primary">
-          {t("settings.new_domain_title")}
-        </ModalTitle>
-        <p className="mt-2 text-[14px] leading-relaxed text-txt-secondary">
-          {t("settings.new_domain_intro")}
-        </p>
-
-        <div className="mt-5 space-y-4">
+      <ModalHeader className="pt-1">
+        <ModalTitle>{t("settings.new_domain_title")}</ModalTitle>
+        <ModalDescription>{t("settings.new_domain_intro")}</ModalDescription>
+      </ModalHeader>
+      <ModalBody>
+        <div className="space-y-4">
           <Point title={t("settings.new_domain_keep_title")}>
             {t("settings.new_domain_keep_body", { address: email })}
           </Point>
@@ -220,9 +215,6 @@ export function NewDomainModal() {
               {t("settings.new_domain_terms_action")}
             </PointAction>
           </Point>
-        </div>
-
-        <div className="mt-5 border-t border-edge-secondary pt-5">
           <Point title={t("settings.new_domain_support_title")}>
             {t(
               is_free
@@ -232,26 +224,21 @@ export function NewDomainModal() {
             )}
           </Point>
         </div>
-      </div>
+      </ModalBody>
 
-      <div className="sticky bottom-0 bg-[var(--modal-bg)] px-6 pb-6 pt-5">
+      <ModalFooter className="sticky bottom-0 z-10 bg-modal-bg">
+        {is_free && (
+          <Button variant="outline" onClick={handle_close}>
+            {t("common.not_now")}
+          </Button>
+        )}
         <Button
-          className="w-full !h-11 !text-[15px] !font-semibold"
           variant="depth"
           onClick={is_free ? handle_choose_plan : handle_close}
         >
           {is_free ? t("settings.upgrade_view_plans") : t("common.done")}
         </Button>
-        {is_free && (
-          <button
-            className="mt-3.5 w-full text-center text-[12px] text-txt-secondary underline underline-offset-2 transition-colors hover:text-txt-primary"
-            type="button"
-            onClick={handle_close}
-          >
-            {t("common.not_now")}
-          </button>
-        )}
-      </div>
+      </ModalFooter>
     </Modal>
   );
 }

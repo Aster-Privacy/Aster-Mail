@@ -45,8 +45,6 @@ vi.mock("@/services/api/client", async (original) => ({
 
 const { AutoForwardSection } =
   await import("@/components/settings/auto_forward_section");
-const { AutoForwardTab } =
-  await import("@/pages/mobile/settings/auto_forward_tab");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -113,10 +111,7 @@ const replies = [
   ["a blank placeholder condition", { conditions: placeholder }],
 ] as const;
 
-const views = [
-  ["desktop", <AutoForwardSection key="desktop" />],
-  ["mobile", <AutoForwardTab key="mobile" />],
-] as const;
+const views = [["desktop", <AutoForwardSection key="desktop" />]] as const;
 
 describe.each(views)("a rule with a filter on %s", (_view_name, view) => {
   it.each(replies)(

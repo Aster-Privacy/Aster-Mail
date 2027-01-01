@@ -25,6 +25,7 @@ import type { DnsRecord } from "@/services/api/domains";
 
 import { ChevronDownIcon, ClockIcon } from "@/components/icons/theme_icons";
 import { CheckCircleIcon } from "@heroicons/react/20/solid";
+import { Skeleton } from "@aster/ui";
 
 import { DnsRecordRows } from "./dns_record_rows";
 
@@ -48,6 +49,7 @@ interface DnsStepContentProps {
   domain_id?: string | null;
   on_record_replaced?: (record: DnsRecord) => void;
   advancing?: boolean;
+  is_loading?: boolean;
 }
 
 const PROVIDER_INSTRUCTIONS: Record<
@@ -240,6 +242,7 @@ export function DnsStepContent({
   domain_id,
   on_record_replaced,
   advancing = false,
+  is_loading = false,
 }: DnsStepContentProps) {
   const { t } = use_i18n();
 
@@ -267,18 +270,33 @@ export function DnsStepContent({
         </p>
       </div>
 
-      <div className="space-y-6">
-        {records.map((record, index) => (
-          <DnsRecordRows
-            key={`${record.purpose}-${record.record_type}-${index}`}
-            domain={domain_name}
-            domain_id={domain_id ?? undefined}
-            provider={provider}
-            record={record}
-            on_record_replaced={on_record_replaced}
-          />
-        ))}
-      </div>
+      {is_loading ? (
+        <div
+          aria-busy="true"
+          className="space-y-4"
+          data-testid="dns-records-loading"
+        >
+          {["w-24", "w-16"].map((label_width) => (
+            <div key={label_width}>
+              <Skeleton className={`mb-1.5 h-[18px] ${label_width}`} />
+              <Skeleton className="h-12 w-full rounded-xl" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {records.map((record, index) => (
+            <DnsRecordRows
+              key={`${record.purpose}-${record.record_type}-${index}`}
+              domain={domain_name}
+              domain_id={domain_id ?? undefined}
+              provider={provider}
+              record={record}
+              on_record_replaced={on_record_replaced}
+            />
+          ))}
+        </div>
+      )}
 
       <StepResult advancing={advancing} status={status} step_id={step.id} />
 

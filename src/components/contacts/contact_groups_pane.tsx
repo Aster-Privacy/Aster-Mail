@@ -133,7 +133,7 @@ export function ContactGroupsPane({
               </span>
             </span>
           </button>
-          <span className="relative z-[1] flex flex-shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+          <span className="relative z-[1] flex flex-shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
             <Tooltip position="top" tip={t("common.edit")}>
               <button
                 aria-label={t("common.edit")}

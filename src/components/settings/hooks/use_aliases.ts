@@ -96,7 +96,7 @@ const aliases_cache: AliasesCache = {
   domain_addresses: [],
   alias_counts: null,
   domains: [],
-  max_aliases: 3,
+  max_aliases: 5,
   max_domains: 0,
   loaded: false,
   domains_loaded: false,
@@ -114,7 +114,7 @@ export function clear_aliases_cache(): void {
   aliases_cache.domain_addresses = [];
   aliases_cache.alias_counts = null;
   aliases_cache.domains = [];
-  aliases_cache.max_aliases = 3;
+  aliases_cache.max_aliases = 5;
   aliases_cache.max_domains = 0;
   aliases_cache.loaded = false;
   aliases_cache.domains_loaded = false;
@@ -133,6 +133,15 @@ export function get_cached_domain_addresses(): (DecryptedDomainAddress & {
 
 let ensure_loaded_promise: Promise<void> | null = null;
 
+export function known_alias_limit(
+  listed_max: number | undefined,
+  known_max: number,
+): number {
+  return typeof listed_max === "number" && Number.isFinite(listed_max)
+    ? listed_max
+    : known_max;
+}
+
 export async function ensure_aliases_and_domains_loaded(): Promise<void> {
   if (aliases_cache.loaded) return;
   if (ensure_loaded_promise) return ensure_loaded_promise;
@@ -143,7 +152,15 @@ export async function ensure_aliases_and_domains_loaded(): Promise<void> {
   ensure_loaded_promise = (async () => {
     try {
       const domains_promise = list_domains();
-      const { aliases: raw, max_aliases, error } = await list_all_aliases();
+      const {
+        aliases: raw,
+        max_aliases: listed_max,
+        error,
+      } = await list_all_aliases();
+      const max_aliases = known_alias_limit(
+        listed_max,
+        aliases_cache.alias_counts?.max ?? aliases_cache.max_aliases,
+      );
 
       if (token !== aliases_cache_token) return;
 
@@ -171,11 +188,11 @@ export async function ensure_aliases_and_domains_loaded(): Promise<void> {
 
       if (!domains_response.data) return;
 
-      const active = domains_response.data.domains.filter(
+      const active = (domains_response.data.domains ?? []).filter(
         (d) => d.status === "active",
       );
 
-      aliases_cache.domains = domains_response.data.domains;
+      aliases_cache.domains = domains_response.data.domains ?? [];
       aliases_cache.max_domains = domains_response.data.max_domains;
       aliases_cache.domains_loaded = true;
 
@@ -339,7 +356,15 @@ export function use_aliases() {
     }
 
     try {
-      const { aliases: raw, max_aliases, error } = await list_all_aliases();
+      const {
+        aliases: raw,
+        max_aliases: listed_max,
+        error,
+      } = await list_all_aliases();
+      const max_aliases = known_alias_limit(
+        listed_max,
+        aliases_cache.alias_counts?.max ?? aliases_cache.max_aliases,
+      );
 
       if (token !== aliases_cache_token) return;
 
@@ -414,9 +439,9 @@ export function use_aliases() {
 
       if (response.data) {
         set_domains_load_failed(false);
-        set_domains(response.data.domains);
+        set_domains(response.data.domains ?? []);
         set_max_domains(response.data.max_domains);
-        aliases_cache.domains = response.data.domains;
+        aliases_cache.domains = response.data.domains ?? [];
         aliases_cache.max_domains = response.data.max_domains;
         aliases_cache.domains_loaded = true;
       } else {

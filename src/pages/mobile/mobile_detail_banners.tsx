@@ -297,7 +297,7 @@ export function MobileExternalContentBanner({
           )}
           <button
             aria-label={t("common.dismiss")}
-            className="rounded-xl p-1 text-[var(--text-muted)] active:bg-[var(--bg-tertiary)]"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-muted)] active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={() => set_dismissed(true)}
           >

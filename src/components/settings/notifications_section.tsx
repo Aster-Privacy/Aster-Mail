@@ -36,7 +36,6 @@ import {
   Tooltip,
 } from "@aster/ui";
 
-import { SettingsSaveIndicatorInline } from "./settings_save_indicator";
 import { SourceNotifySetting } from "./source_notify_setting";
 import { SettingsSkeleton } from "./settings_skeleton";
 import {
@@ -50,6 +49,8 @@ import {
   DEFAULT_PREFERENCES,
   sanitize_notification_content,
 } from "@/services/api/preferences";
+import { use_phone_settings } from "@/components/settings/phone_settings_context";
+import { use_category_mute } from "@/components/settings/use_category_mute";
 import { use_i18n } from "@/lib/i18n/context";
 import { UpgradeGate } from "@/components/common/upgrade_gate";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -250,7 +251,7 @@ function get_permission_state(): PermissionState {
 const is_tauri = has_tauri_runtime();
 
 function MutedCategoriesSetting() {
-  const { preferences, update_preference } = use_preferences();
+  const { preferences } = use_preferences();
   const { t } = use_i18n();
 
   const enabled_ids = new Set(preferences.enabled_categories ?? []);
@@ -273,13 +274,7 @@ function MutedCategoriesSetting() {
       })),
   ];
 
-  const toggle_muted = (id: string, is_muted: boolean) => {
-    const next = is_muted
-      ? [...muted_ids].filter((value) => value !== id)
-      : [...muted_ids, id];
-
-    update_preference("muted_notification_categories", next, true);
-  };
+  const toggle_muted = use_category_mute();
 
   return (
     <IslandSection
@@ -303,7 +298,7 @@ function MutedCategoriesSetting() {
               checked={is_muted}
               icon={<Icon />}
               label={row.label}
-              on_change={() => toggle_muted(row.id, is_muted)}
+              on_change={() => toggle_muted(row.id, row.label)}
             />
           );
         })
@@ -349,6 +344,7 @@ let cached_tauri_permission: PermissionState | null = null;
 export function NotificationsSection() {
   const { preferences, update_preference } = use_preferences();
   const { t } = use_i18n();
+  const is_phone = use_phone_settings();
   const {
     limits: plan_limits,
     is_loading: plan_is_loading,
@@ -497,12 +493,27 @@ export function NotificationsSection() {
     cached_tauri_permission = permission_state;
   }, [permission_settled, permission_state]);
 
+  useEffect(() => {
+    if (is_tauri) return;
+
+    const refresh_permission = () =>
+      set_permission_state(get_permission_state());
+
+    window.addEventListener("focus", refresh_permission);
+
+    return () => window.removeEventListener("focus", refresh_permission);
+  }, []);
+
   const desktop_enabled =
     preferences.desktop_notifications && permission_state === "granted";
 
+  const push_enabled = desktop_enabled && preferences.push_notifications;
+
   const push_supported = !is_tauri && is_push_supported();
 
-  const subscribe_to_push_with_warning = async (): Promise<void> => {
+  const subscribe_to_push_with_warning = async (
+    push_requested: boolean,
+  ): Promise<void> => {
     const subscribed = await subscribe_to_push();
 
     if (subscribed) {
@@ -511,12 +522,14 @@ export function NotificationsSection() {
       return;
     }
 
+    if (push_requested) update_preference("push_notifications", false, true);
+
     if (is_push_supported()) {
       show_toast(t("settings.push_subscribe_failed"), "warning");
     }
   };
 
-  const handle_desktop_toggle = async () => {
+  const handle_desktop_toggle = async (push_requested = false) => {
     const new_value = !desktop_enabled;
 
     if (new_value) {
@@ -536,7 +549,7 @@ export function NotificationsSection() {
           if (permitted) {
             set_permission_state("granted");
             update_preference("desktop_notifications", true, true);
-            await subscribe_to_push_with_warning();
+            await subscribe_to_push_with_warning(push_requested);
           } else {
             set_permission_state("denied");
             await open_system_notification_settings_os();
@@ -559,7 +572,7 @@ export function NotificationsSection() {
 
       if (current === "denied") {
         set_permission_state("denied");
-        show_toast(t("settings.blocked_by_browser"), "warning");
+        show_toast(t("settings.notifications_denied_help"), "warning", 6000);
 
         return;
       }
@@ -575,16 +588,16 @@ export function NotificationsSection() {
               : "default",
         );
 
-        if (result !== "granted") {
-          show_toast(t("settings.blocked_by_browser"), "warning");
-
-          return;
+        if (result === "denied") {
+          show_toast(t("settings.notifications_denied_help"), "warning", 6000);
         }
+
+        if (result !== "granted") return;
       }
 
       update_preference("desktop_notifications", true, true);
       set_permission_state("granted");
-      await subscribe_to_push_with_warning();
+      await subscribe_to_push_with_warning(push_requested);
 
       return;
     }
@@ -608,6 +621,12 @@ export function NotificationsSection() {
       return;
     }
 
+    if (!desktop_enabled) {
+      await handle_desktop_toggle(true);
+
+      return;
+    }
+
     update_preference("push_notifications", true, true);
 
     const subscribed = await subscribe_to_push();
@@ -625,9 +644,7 @@ export function NotificationsSection() {
       return;
     }
 
-    show_toast(t("settings.test_notification_body"), "info");
-
-    await show_notification(
+    const outcome = await show_notification(
       "new_email",
       {
         title: t("settings.test_notification"),
@@ -642,6 +659,10 @@ export function NotificationsSection() {
         quiet_hours_enabled: false,
       },
     );
+
+    if (outcome === "not_shown") {
+      show_toast(t("settings.test_notification_blocked"), "warning");
+    }
   };
 
   const handle_open_system_notification_settings = async () => {
@@ -679,8 +700,6 @@ export function NotificationsSection() {
 
   return (
     <IslandSections>
-      <SettingsSaveIndicatorInline />
-
       <IslandSection icon={<BellIcon />} title={t("settings.notifications")}>
         <ToggleSetting
           action={
@@ -697,7 +716,7 @@ export function NotificationsSection() {
           }
           description={desktop_description}
           enabled={desktop_enabled}
-          on_toggle={handle_desktop_toggle}
+          on_toggle={() => handle_desktop_toggle()}
           title={t("settings.desktop")}
         />
         <ToggleSetting
@@ -711,43 +730,43 @@ export function NotificationsSection() {
         {push_supported && (
           <ToggleSetting
             description={t("settings.push_notifications_description")}
-            enabled={preferences.push_notifications}
-            on_toggle={() =>
-              handle_push_toggle(!preferences.push_notifications)
-            }
+            enabled={push_enabled}
+            on_toggle={() => handle_push_toggle(!push_enabled)}
             title={t("settings.push")}
           />
         )}
-        <SettingControlRow
-          control={
-            <Select
-              value={center_toast_position(
-                resolve_toast_position(preferences.toast_position),
-              )}
-              onValueChange={(v) =>
-                update_preference(
-                  "toast_position",
-                  v === "top" ? "top" : "bottom",
-                  true,
-                )
-              }
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="bottom">
-                  {t("settings.toast_position_middle")}
-                </SelectItem>
-                <SelectItem value="top">
-                  {t("settings.toast_position_top")}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          }
-          description={t("settings.toast_position_description")}
-          label={t("settings.toast_position")}
-        />
+        {!is_phone && (
+          <SettingControlRow
+            control={
+              <Select
+                value={center_toast_position(
+                  resolve_toast_position(preferences.toast_position),
+                )}
+                onValueChange={(v) =>
+                  update_preference(
+                    "toast_position",
+                    v === "top" ? "top" : "bottom",
+                    true,
+                  )
+                }
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="bottom">
+                    {t("settings.toast_position_middle")}
+                  </SelectItem>
+                  <SelectItem value="top">
+                    {t("settings.toast_position_top")}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            }
+            description={t("settings.toast_position_description")}
+            label={t("settings.toast_position")}
+          />
+        )}
         <SettingControlRow
           control={
             <Select
@@ -818,11 +837,10 @@ export function NotificationsSection() {
               variant="outline"
               onClick={send_test_notification}
             >
-              {t("settings.send_test_notification")}
+              {t("common.test")}
             </Button>
           }
           control_width="auto"
-          description={t("settings.test_notification_body")}
           label={t("settings.send_test_notification")}
         />
       </IslandSection>

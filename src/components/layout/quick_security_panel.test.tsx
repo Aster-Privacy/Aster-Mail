@@ -36,6 +36,7 @@ const codes_status = vi.fn();
 const identity_key_status = vi.fn();
 const guard_status = vi.fn();
 const request_guard_setup = vi.fn();
+const update_preference = vi.fn();
 
 let preferences = {
   block_tracking_pixels: false,
@@ -48,7 +49,7 @@ vi.mock("@/lib/i18n/context", () => ({
 }));
 
 vi.mock("@/contexts/preferences_context", () => ({
-  use_preferences: () => ({ preferences }),
+  use_preferences: () => ({ preferences, update_preference }),
 }));
 
 vi.mock("@/lib/overlay_layer_stack", () => ({
@@ -124,6 +125,8 @@ vi.mock("@/hooks/use_sidebar_aliases", () => ({
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_from_memory: () => ({ id: "vault" }),
+  on_vault_cleared: () => () => {},
+  on_vault_stored: () => () => {},
 }));
 
 declare global {
@@ -228,6 +231,22 @@ describe("quick security panel", () => {
     );
   });
 
+  it("turns on a one-tap protection without leaving the panel", async () => {
+    await render_panel();
+
+    const row = Array.from(container.querySelectorAll("ul button")).find(
+      (button) => button.textContent?.includes("settings.block_spy_pixels"),
+    ) as HTMLButtonElement;
+
+    expect(row.textContent).toContain("auth.turn_on");
+    act(() => row.click());
+    expect(update_preference).toHaveBeenCalledWith(
+      "block_tracking_pixels",
+      true,
+      true,
+    );
+  });
+
   it("moves a met criterion into the protected list", async () => {
     totp_status.mockResolvedValue({ data: { enabled: true } });
     preferences = {
@@ -258,7 +277,7 @@ describe("quick security panel", () => {
       (item) => item.textContent,
     );
 
-    expect(pending.join(" ")).not.toContain("settings.criterion_two_factor");
+    expect(pending.join(" ")).not.toContain("settings.two_factor_auth");
     expect(protected_items.join(" ")).toContain(
       "settings.criterion_two_factor",
     );
@@ -496,9 +515,12 @@ describe("quick security panel", () => {
       "settings.security_center_recommended",
     );
 
-    const retry = container.querySelector<HTMLButtonElement>(
-      ".flex-1.overflow-y-auto > button",
+    const retry = Array.from(container.querySelectorAll("button")).find(
+      (button) =>
+        button.textContent?.includes("settings.failed_load_security_status"),
     );
+
+    expect(retry).toBeDefined();
 
     totp_status.mockResolvedValue({ data: { enabled: true } });
     await act(async () => {

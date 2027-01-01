@@ -177,8 +177,14 @@ export function EncryptionInfoDropdown({
   const description_with_link = (
     <>
       <span>{description}</span>
+      {show_cipher && is_encrypted && (
+        <span className="mt-2 block" data-testid="encryption-ciphers">
+          <span>AES-256-GCM</span>
+          {has_pq_protection && <span>, ML-KEM-768</span>}
+        </span>
+      )}
       <a
-        className="mt-2 block text-[13px] font-medium text-[var(--accent-color)] hover:underline focus-visible:underline"
+        className="mt-2 block text-[13px] font-medium text-[var(--accent-text)] hover:underline focus-visible:underline"
         href={`${ENCRYPTION_ARTICLE_URL}#${article_section}`}
         rel="noopener noreferrer"
         target="_blank"
@@ -211,7 +217,7 @@ export function EncryptionInfoDropdown({
           typeof EncryptionInfoDropdownView
         >["sender_verification"]
       }
-      show_cipher={show_cipher && is_encrypted}
+      show_cipher={false}
       size={size}
       on_open_change={set_is_open}
     />

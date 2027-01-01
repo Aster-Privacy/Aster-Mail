@@ -38,6 +38,7 @@ interface ConfirmModalProps {
   title: string;
   description: React.ReactNode;
   confirm_text: string;
+  cancel_text?: string;
   confirm_variant: "default" | "destructive";
   dont_ask: boolean;
   on_dont_ask_change: (value: boolean) => void;
@@ -52,6 +53,7 @@ export function ConfirmModal({
   title,
   description,
   confirm_text,
+  cancel_text,
   confirm_variant,
   dont_ask,
   on_dont_ask_change,
@@ -66,17 +68,14 @@ export function ConfirmModal({
   return (
     <AlertDialog open={show} onOpenChange={(open) => !open && on_cancel()}>
       <AlertDialogContent
-        className="gap-0 p-0 overflow-hidden max-w-[380px]"
+        className="gap-0 p-0"
         on_overlay_click={on_cancel}
+        onEscapeKeyDown={(e) => e.stopPropagation()}
       >
         <div className="min-w-0 px-6 pt-6 pb-5">
-          <AlertDialogHeader className="space-y-2">
-            <AlertDialogTitle className="text-base font-semibold">
-              {title}
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm leading-normal [overflow-wrap:anywhere]">
-              {description}
-            </AlertDialogDescription>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{title}</AlertDialogTitle>
+            <AlertDialogDescription>{description}</AlertDialogDescription>
           </AlertDialogHeader>
 
           {!hide_dont_ask && (
@@ -98,18 +97,15 @@ export function ConfirmModal({
           )}
         </div>
 
-        <AlertDialogFooter className="flex-row flex-wrap gap-3 px-6 pb-6 pt-2 sm:justify-end">
+        <AlertDialogFooter className="px-6 pb-6 pt-2">
           <AlertDialogCancel asChild>
-            <Button
-              className="mt-0 whitespace-nowrap max-sm:flex-1"
-              variant="outline"
-            >
-              {t("common.cancel")}
+            <Button className="whitespace-nowrap" variant="outline">
+              {cancel_text ?? t("common.cancel")}
             </Button>
           </AlertDialogCancel>
           <AlertDialogAction asChild>
             <Button
-              className="whitespace-nowrap max-sm:flex-1"
+              className="whitespace-nowrap"
               disabled={confirm_disabled}
               variant={is_destructive ? "destructive" : "depth"}
               onClick={on_confirm}
@@ -146,16 +142,13 @@ export function EmptyTrashModal({
 
   return (
     <AlertDialog open={show} onOpenChange={(open) => !open && on_cancel()}>
-      <AlertDialogContent
-        className="gap-0 p-0 overflow-hidden max-w-[380px]"
-        on_overlay_click={on_cancel}
-      >
+      <AlertDialogContent className="gap-0 p-0" on_overlay_click={on_cancel}>
         <div className="min-w-0 px-6 pt-6 pb-5">
-          <AlertDialogHeader className="space-y-2">
-            <AlertDialogTitle className="text-base font-semibold">
+          <AlertDialogHeader>
+            <AlertDialogTitle>
               {t("mail.empty_trash_question")}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm leading-normal [overflow-wrap:anywhere]">
+            <AlertDialogDescription>
               {t("mail.empty_trash_description", { count: trash_count })}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -179,10 +172,10 @@ export function EmptyTrashModal({
           )}
         </div>
 
-        <AlertDialogFooter className="flex-row flex-wrap gap-3 px-6 pb-6 pt-2 sm:justify-end">
+        <AlertDialogFooter className="px-6 pb-6 pt-2">
           <AlertDialogCancel asChild>
             <Button
-              className="mt-0 whitespace-nowrap max-sm:flex-1"
+              className="whitespace-nowrap"
               disabled={is_emptying}
               variant="outline"
             >
@@ -191,7 +184,7 @@ export function EmptyTrashModal({
           </AlertDialogCancel>
           <AlertDialogAction asChild>
             <Button
-              className="whitespace-nowrap max-sm:flex-1"
+              className="whitespace-nowrap"
               disabled={is_emptying}
               is_loading={is_emptying}
               variant="destructive"

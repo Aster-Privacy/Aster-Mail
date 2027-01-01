@@ -20,7 +20,7 @@
 //
 import { LabelMenuIcon } from "@/components/ui/email_tag";
 import { useState, useEffect, useMemo } from "react";
-import { TagIcon, ExclamationTriangleIcon } from "@heroicons/react/24/solid";
+import { TagIcon } from "@heroicons/react/24/solid";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -33,9 +33,9 @@ import {
 } from "@/components/ui/modal";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
-import { TAG_COLOR_PRESETS, type TagIconName } from "@/components/ui/email_tag";
+import { StatusAlert } from "@/components/ui/status_alert";
+import { type TagIconName } from "@/components/ui/email_tag";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
-import { depth_fill_style } from "@/lib/color_wheel";
 import { TagIconPicker } from "@/components/tags/tag_icon_picker";
 import { use_tags } from "@/hooks/use_tags";
 import {
@@ -46,8 +46,6 @@ import {
 } from "@/hooks/tag_tree";
 import { use_i18n } from "@/lib/i18n/context";
 import { is_composing } from "@/utils/ime";
-
-const TAG_PRESET_HEXES = TAG_COLOR_PRESETS.map((preset) => preset.hex);
 
 const MAX_TAG_NAME_LENGTH = 100;
 
@@ -321,7 +319,7 @@ export function TagManagementModal({
               />
 
               {(rename_validation_error || error) && (
-                <p className="text-[13px] text-red-500 mt-3">
+                <p className="text-[13px] text-red-600 dark:text-red-400 mt-3">
                   {rename_validation_error || error}
                 </p>
               )}
@@ -329,7 +327,6 @@ export function TagManagementModal({
 
             <ModalFooter>
               <Button
-                className="flex-1"
                 disabled={is_loading}
                 variant="outline"
                 onClick={on_close}
@@ -337,7 +334,6 @@ export function TagManagementModal({
                 {t("common.cancel")}
               </Button>
               <Button
-                className="flex-1 label_folder_action"
                 disabled={is_loading || !can_rename}
                 variant="depth"
                 onClick={handle_rename}
@@ -372,7 +368,10 @@ export function TagManagementModal({
               />
 
               {error && (
-                <p className="text-[13px] text-red-500 mt-4" role="alert">
+                <p
+                  className="text-[13px] text-red-600 dark:text-red-400 mt-4"
+                  role="alert"
+                >
                   {error}
                 </p>
               )}
@@ -380,7 +379,6 @@ export function TagManagementModal({
 
             <ModalFooter>
               <Button
-                className="flex-1"
                 disabled={is_loading}
                 variant="outline"
                 onClick={on_close}
@@ -388,9 +386,7 @@ export function TagManagementModal({
                 {t("common.cancel")}
               </Button>
               <Button
-                className="flex-1 label_folder_action"
                 disabled={is_loading}
-                style={depth_fill_style(new_color, TAG_PRESET_HEXES)}
                 variant="depth"
                 onClick={handle_recolor}
               >
@@ -420,7 +416,10 @@ export function TagManagementModal({
               />
 
               {error && (
-                <p className="text-[13px] text-red-500 mt-4" role="alert">
+                <p
+                  className="text-[13px] text-red-600 dark:text-red-400 mt-4"
+                  role="alert"
+                >
                   {error}
                 </p>
               )}
@@ -428,7 +427,6 @@ export function TagManagementModal({
 
             <ModalFooter>
               <Button
-                className="flex-1"
                 disabled={is_loading}
                 variant="outline"
                 onClick={on_close}
@@ -436,7 +434,6 @@ export function TagManagementModal({
                 {t("common.cancel")}
               </Button>
               <Button
-                className="flex-1 label_folder_action"
                 disabled={is_loading}
                 variant="depth"
                 onClick={handle_reicon}
@@ -490,7 +487,10 @@ export function TagManagementModal({
               </div>
 
               {(move_validation_error || error) && (
-                <p className="text-[13px] text-red-500 mt-4" role="alert">
+                <p
+                  className="text-[13px] text-red-600 dark:text-red-400 mt-4"
+                  role="alert"
+                >
                   {move_validation_error || error}
                 </p>
               )}
@@ -498,7 +498,6 @@ export function TagManagementModal({
 
             <ModalFooter>
               <Button
-                className="flex-1"
                 disabled={is_loading}
                 variant="outline"
                 onClick={on_close}
@@ -506,7 +505,6 @@ export function TagManagementModal({
                 {t("common.cancel")}
               </Button>
               <Button
-                className="flex-1 label_folder_action"
                 disabled={
                   is_loading ||
                   selected_parent_token === current_parent_token ||
@@ -531,24 +529,18 @@ export function TagManagementModal({
             </ModalHeader>
 
             <ModalBody>
-              <div className="rounded-lg p-4 mb-4 bg-red-600 dark:bg-red-700">
-                <div className="flex items-start gap-3">
-                  <ExclamationTriangleIcon className="w-5 h-5 text-white flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-[13px] font-medium text-white mb-1">
-                      {t("common.action_cannot_be_undone")}
-                    </p>
-                    <p className="text-[12px] text-red-100">
-                      {t("common.label_permanently_deleted_warning")}
-                    </p>
-                    {has_sublabels && (
-                      <p className="text-[12px] text-red-100 mt-1">
-                        {t("common.label_delete_keeps_sublabels")}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
+              <StatusAlert
+                className="mb-4"
+                title={t("common.action_cannot_be_undone")}
+                tone="error"
+              >
+                <p>{t("common.label_permanently_deleted_warning")}</p>
+                {has_sublabels && (
+                  <p className="mt-1">
+                    {t("common.label_delete_keeps_sublabels")}
+                  </p>
+                )}
+              </StatusAlert>
 
               <p className="text-[14px] text-txt-secondary">
                 {t("common.confirm_delete_label")}{" "}
@@ -556,7 +548,10 @@ export function TagManagementModal({
               </p>
 
               {error && (
-                <p className="text-[13px] text-red-500 mt-4" role="alert">
+                <p
+                  className="text-[13px] text-red-600 dark:text-red-400 mt-4"
+                  role="alert"
+                >
                   {error}
                 </p>
               )}
@@ -564,7 +559,6 @@ export function TagManagementModal({
 
             <ModalFooter>
               <Button
-                className="flex-1"
                 disabled={is_loading}
                 variant="outline"
                 onClick={on_close}
@@ -572,7 +566,6 @@ export function TagManagementModal({
                 {t("common.cancel")}
               </Button>
               <Button
-                className="flex-1"
                 disabled={is_loading}
                 is_loading={is_loading}
                 variant="destructive"

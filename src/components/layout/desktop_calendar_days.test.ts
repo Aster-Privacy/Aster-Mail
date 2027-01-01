@@ -254,6 +254,26 @@ describe("desktop calendar colors and links", () => {
     expect(safe_color(null)).toBeNull();
   });
 
+  it("gives special event kinds their own color unless one was chosen", () => {
+    const calendars = new Map([["cal_1", make_calendar({ color: "#ff0000" })]]);
+
+    for (const [event_kind, color] of [
+      ["out_of_office", "#9aa0a6"],
+      ["focus_time", "#14b8a6"],
+      ["working_location", "#22c55e"],
+    ] as const) {
+      expect(resolve_event_color(make_event({ event_kind }), calendars)).toBe(
+        color,
+      );
+      expect(
+        resolve_event_color(
+          make_event({ event_kind, color: "#00ff00" }),
+          calendars,
+        ),
+      ).toBe("#00ff00");
+    }
+  });
+
   it("falls back from event color to calendar color to the accent", () => {
     const calendars = new Map([["cal_1", make_calendar({ color: "#ff0000" })]]);
 

@@ -34,6 +34,7 @@ import { use_platform } from "@/hooks/use_platform";
 import { decrypt_vault } from "@/services/crypto/key_manager";
 import { server_reports_new_recovery } from "@/services/crypto/vault_generation";
 import { get_user_info } from "@/services/api/auth";
+import { resend_pending_verification } from "@/services/api/recovery_email";
 import { check_and_replenish_prekeys } from "@/services/crypto/prekey_service";
 import { type TurnstileWidgetRef } from "@/components/auth/turnstile_widget";
 import { use_should_reduce_motion } from "@/provider";
@@ -47,6 +48,10 @@ import { use_guard_sign_in_gate } from "@/components/guard/guard_sign_in_gate";
 import { show_toast } from "@/components/toast/simple_toast";
 import { emit_auth_ready } from "@/hooks/mail_events";
 import { get_app_query_param } from "@/lib/hard_redirect";
+import {
+  sign_out_reason_key,
+  use_sign_out_reason_change,
+} from "@/hooks/use_sign_out_reason";
 import {
   consume_safe_next_path,
   forget_signed_in_return_path,
@@ -143,12 +148,13 @@ export function use_mobile_sign_in() {
   );
   const [remember_me, set_remember_me] = useState(true);
   const [is_loading, set_is_loading] = useState(false);
-  const [error, set_error] = useState(() =>
-    new URLSearchParams(window.location.search).get("reason") ===
-    "session_expired"
-      ? t("common.session_expired_sign_in")
-      : "",
-  );
+  const [error, set_error] = useState(() => {
+    const reason_key = sign_out_reason_key(get_app_query_param("reason"));
+
+    return reason_key ? t(reason_key) : "";
+  });
+
+  use_sign_out_reason_change(location.search, set_error);
   const [status, set_status] = useState("");
 
   const [captcha_token, set_captcha_token] = useState("");
@@ -366,6 +372,68 @@ export function use_mobile_sign_in() {
     [guard_gate, handle_totp_success],
   );
 
+  const [pending_verification_hash, set_pending_verification_hash] = useState<
+    string | null
+  >(null);
+  const [resend_cooldown, set_resend_cooldown] = useState(0);
+  const [is_resending, set_is_resending] = useState(false);
+  const resend_cooldown_ref = useRef<ReturnType<typeof setInterval> | null>(
+    null,
+  );
+
+  const stop_resend_timer = useCallback(() => {
+    if (resend_cooldown_ref.current) {
+      clearInterval(resend_cooldown_ref.current);
+      resend_cooldown_ref.current = null;
+    }
+  }, []);
+
+  const reset_resend_cooldown = useCallback(() => {
+    stop_resend_timer();
+    set_resend_cooldown(0);
+  }, [stop_resend_timer]);
+
+  useEffect(() => stop_resend_timer, [stop_resend_timer]);
+
+  const start_resend_cooldown = useCallback(() => {
+    stop_resend_timer();
+    set_resend_cooldown(60);
+    resend_cooldown_ref.current = setInterval(() => {
+      set_resend_cooldown((prev) => {
+        if (prev <= 1) {
+          stop_resend_timer();
+
+          return 0;
+        }
+
+        return prev - 1;
+      });
+    }, 1000);
+  }, [stop_resend_timer]);
+
+  const handle_resend_pending = useCallback(async () => {
+    if (!pending_verification_hash || resend_cooldown > 0 || is_resending) {
+      return;
+    }
+    set_is_resending(true);
+    const result = await resend_pending_verification(pending_verification_hash);
+
+    set_is_resending(false);
+    if (!result.data.success) {
+      show_toast(t("common.something_went_wrong_try_again"), "error");
+
+      return;
+    }
+
+    start_resend_cooldown();
+  }, [
+    pending_verification_hash,
+    resend_cooldown,
+    is_resending,
+    start_resend_cooldown,
+    t,
+  ]);
+
   return {
     navigate,
     location,
@@ -416,5 +484,11 @@ export function use_mobile_sign_in() {
     handle_totp_success,
     guard_gate,
     handle_guard_complete,
+    pending_verification_hash,
+    set_pending_verification_hash,
+    resend_cooldown,
+    reset_resend_cooldown,
+    is_resending,
+    handle_resend_pending,
   };
 }

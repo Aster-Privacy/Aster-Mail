@@ -32,6 +32,7 @@ import { Button, Island } from "@aster/ui";
 import { get_provider_icon } from "./provider_icon";
 import { format_relative_time } from "./status";
 
+import { MovingProgressBar } from "@/components/ui/moving_progress_bar";
 import { Spinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -270,7 +271,7 @@ export function ConnectedAccountCard({
           </p>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-txt-muted leading-tight">
             {needs_reauth ? (
-              <span className="flex items-center gap-1 text-amber-500 font-medium">
+              <span className="flex items-center gap-1 text-amber-700 dark:text-[var(--color-warning)] font-medium">
                 <ExclamationTriangleIcon className="w-3 h-3 flex-shrink-0" />
                 {can_reconnect
                   ? t("settings.connected_accounts_reauth_needed")
@@ -279,7 +280,7 @@ export function ConnectedAccountCard({
                     : t("settings.connected_accounts_password_reauth_needed")}
               </span>
             ) : has_error && !sync_active ? (
-              <span className="flex items-center gap-1 text-red-500">
+              <span className="flex items-center gap-1 text-red-600 dark:text-red-400">
                 <ExclamationTriangleIcon className="w-3 h-3 flex-shrink-0" />
                 <span className="truncate max-w-[220px]">
                   {account.last_sync_error
@@ -301,8 +302,7 @@ export function ConnectedAccountCard({
             )}
             {account.email_count > 0 && !sync_active && (
               <>
-                <span aria-hidden="true">·</span>
-                <span>
+                <span className="ms-1.5">
                   {t("settings.connected_accounts_emails", {
                     count: account.email_count,
                   })}
@@ -371,12 +371,7 @@ export function ConnectedAccountCard({
             <Spinner className="text-brand flex-shrink-0" size="sm" />
             {t("settings.import_stage_setting_up_folders")}
           </div>
-          <div className="h-1 w-full rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] overflow-hidden">
-            <div
-              className="h-full rounded-full bg-brand animate-[sync_bar_indeterminate_1.5s_ease-in-out_infinite]"
-              style={{ width: "40%" }}
-            />
-          </div>
+          <MovingProgressBar percent={null} />
         </div>
       )}
       {!is_setting_up_folders && show_progress && (
@@ -388,21 +383,11 @@ export function ConnectedAccountCard({
               </span>
               <span className="truncate text-txt-muted">
                 {t("settings.sync_progress_count", { processed, total })}
-                {progress?.current_folder
-                  ? ` · ${progress.current_folder}`
-                  : ""}
+                {progress?.current_folder ? `, ${progress.current_folder}` : ""}
               </span>
             </span>
           </div>
-          <div className="h-1 w-full rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] overflow-hidden">
-            <div
-              className="h-full rounded-full transition-[width] duration-700 ease-out"
-              style={{
-                width: `${Math.max(4, percent)}%`,
-                background: "var(--color-brand)",
-              }}
-            />
-          </div>
+          <MovingProgressBar percent={Math.max(4, percent)} />
         </div>
       )}
       {!is_setting_up_folders && purging_active && (
@@ -423,22 +408,13 @@ export function ConnectedAccountCard({
               </span>
             )}
           </div>
-          <div className="h-1 w-full rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] overflow-hidden">
-            {progress?.status === "purging" && total > 0 ? (
-              <div
-                className="h-full rounded-full transition-[width] duration-700 ease-out"
-                style={{
-                  width: `${Math.max(4, percent)}%`,
-                  background: "var(--color-brand)",
-                }}
-              />
-            ) : (
-              <div
-                className="h-full rounded-full bg-brand animate-[sync_bar_indeterminate_1.5s_ease-in-out_infinite]"
-                style={{ width: "40%" }}
-              />
-            )}
-          </div>
+          <MovingProgressBar
+            percent={
+              progress?.status === "purging" && total > 0
+                ? Math.max(4, percent)
+                : null
+            }
+          />
         </div>
       )}
       {!is_setting_up_folders &&
@@ -455,18 +431,13 @@ export function ConnectedAccountCard({
                     ? t("settings.sync_progress_preparing")
                     : t("settings.connected_accounts_syncing")}
                 {processed > 0
-                  ? ` · ${t("settings.connected_accounts_emails", {
+                  ? `, ${t("settings.connected_accounts_emails", {
                       count: processed,
                     })}`
                   : ""}
               </span>
             </div>
-            <div className="mt-1.5 h-1 w-full rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-brand animate-[sync_bar_indeterminate_1.5s_ease-in-out_infinite]"
-                style={{ width: "40%" }}
-              />
-            </div>
+            <MovingProgressBar className="mt-1.5" percent={null} />
           </div>
         )}
     </Island>

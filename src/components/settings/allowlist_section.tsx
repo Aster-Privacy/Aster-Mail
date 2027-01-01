@@ -20,12 +20,11 @@
 //
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
-  CheckCircleIcon,
+  UserPlusIcon,
   GlobeAltIcon,
   ExclamationTriangleIcon,
   TrashIcon,
   MagnifyingGlassIcon,
-  ArrowPathIcon,
 } from "@heroicons/react/24/solid";
 import { PlusIcon } from "@heroicons/react/16/solid";
 import { Button } from "@aster/ui";
@@ -328,7 +327,7 @@ export function AllowlistSection() {
       <IslandSection
         bare
         description={t("settings.allowlist_description")}
-        icon={<CheckCircleIcon />}
+        icon={<UserPlusIcon />}
         title={t("settings.allowlist_title")}
         trailing={
           <Button
@@ -344,7 +343,7 @@ export function AllowlistSection() {
           <SearchField
             placeholder={t("common.search_allowlist")}
             value={search_query}
-            wrapper_class_name="max-w-xs flex-1"
+            wrapper_class_name="flex-1"
             on_value_change={set_search_query}
           />
           {selected_ids.size > 0 && (
@@ -363,21 +362,14 @@ export function AllowlistSection() {
         </div>
       </IslandSection>
 
-      <Modal
-        is_open={show_add_form}
-        on_close={close_add_form}
-        show_close_button={false}
-        size="md"
-      >
-        <ModalHeader className="pe-6">
-          <ModalTitle className="text-[15px]">
-            {t("settings.add_to_allowlist")}
-          </ModalTitle>
+      <Modal is_open={show_add_form} on_close={close_add_form} size="md">
+        <ModalHeader>
+          <ModalTitle>{t("settings.add_to_allowlist")}</ModalTitle>
           <ModalDescription>
             {t("settings.allowlist_popup_description")}
           </ModalDescription>
         </ModalHeader>
-        <ModalBody className="px-6">
+        <ModalBody>
           <div className="flex items-center gap-4 mb-4">
             <Radio
               checked={!is_domain}
@@ -417,7 +409,7 @@ export function AllowlistSection() {
           />
         </ModalBody>
         <ModalFooter>
-          <Button variant="ghost" onClick={close_add_form}>
+          <Button variant="outline" onClick={close_add_form}>
             {t("common.cancel")}
           </Button>
           <Button
@@ -435,15 +427,13 @@ export function AllowlistSection() {
         <IslandEmpty
           action={
             <Button
-              className="mt-3 gap-2"
               size="md"
-              variant="ghost"
+              variant="outline"
               onClick={() => {
                 set_is_loading(true);
                 fetch_allowed_senders();
               }}
             >
-              <ArrowPathIcon className="w-4 h-4" />
               {t("common.retry")}
             </Button>
           }
@@ -452,7 +442,7 @@ export function AllowlistSection() {
         />
       ) : allowed_senders.length === 0 ? (
         <IslandEmpty
-          icon={<CheckCircleIcon />}
+          icon={<UserPlusIcon />}
           title={t("settings.no_allowed_senders")}
         />
       ) : filtered_senders.length === 0 ? (

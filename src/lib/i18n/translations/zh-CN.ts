@@ -20,6 +20,9 @@
 //
 export const zh_CN = {
   common: {
+    get_help: "获取帮助",
+    error_page_body: "请重试。如果问题仍然存在，请查看我们的状态页面。",
+    error_page_missing: "找不到页面",
     safety_number_compare: "比对安全码",
     safety_number_section_title: "加密",
     safety_number: "安全码",
@@ -298,7 +301,7 @@ export const zh_CN = {
     app_description_mail: "端到端加密邮件",
     app_you_are_here: "正在使用",
     app_description_calendar: "端到端加密日历",
-    app_description_domains: "Buy and manage your domains",
+    app_description_domains: "购买和管理您的域名",
     aster_account: "我的 Aster 账户",
     signs_in_as: "Aster 地址：{{email}}",
     workspace_title: "{{name}}的工作区 | Aster Mail",
@@ -397,7 +400,7 @@ export const zh_CN = {
     main_navigation: "主导航",
     enable_shortcuts: "启用快捷键",
     shortcuts_disabled_message:
-      "键盘快捷键已关闭。要使用快捷键，请在「设置 > 辅助功能」中开启。",
+      "键盘快捷键已关闭。要使用快捷键，请在「设置 > 外观 > 辅助功能」中开启。",
     navigation: "导航",
     actions: "操作",
     global: "全局",
@@ -598,8 +601,7 @@ export const zh_CN = {
     password_strength_fair: "一般",
     password_strength_strong: "强",
     password_strength_very_secure: "非常安全",
-    password_strength_very_secure_tip:
-      "Your password is long and unique enough to resist guessing.",
+    password_strength_very_secure_tip: "您的密码足够长且足够独特，不易被猜到。",
     selected: "已选中",
     are_you_sure: "确定吗？",
     go_back: "返回",
@@ -760,27 +762,25 @@ export const zh_CN = {
     dns_required: "必填",
     dns_recommended: "建议",
     dns_required_tip:
-      "Your domain needs this record for mail to work. Add it at your DNS provider, then verify.",
+      "您的域名需要此记录才能正常收发邮件。请在您的 DNS 提供商处添加，然后进行验证。",
     dns_recommended_tip:
-      "Optional. This record improves delivery and security, but mail works without it.",
-    dns_check_txt_tip:
-      "Proves you own the domain. Aster looks for this record to confirm it.",
+      "可选。此记录可提升送达率和安全性，但没有它邮件也能正常使用。",
+    dns_check_txt_tip: "证明您拥有该域名。Aster 会查找此记录来确认。",
     dns_check_mx_tip:
-      "Sends incoming mail for your domain to Aster. Without it, you can't receive mail.",
+      "将发往您域名的邮件送到 Aster。没有它，您将无法接收邮件。",
     dns_check_spf_tip:
-      "Lists the servers allowed to send mail for your domain, so it's less likely to land in spam.",
+      "列出允许代表您的域名发送邮件的服务器，降低邮件进入垃圾邮件的可能性。",
     dns_check_dkim_tip:
-      "Adds a signature to your outgoing mail so recipients can tell it wasn't altered.",
-    dns_check_dmarc_tip:
-      "Tells recipients what to do with mail that fails SPF or DKIM checks.",
-    dns_status_verified: "Verified",
-    dns_status_warning: "Not set up yet",
-    dns_status_failed: "Record missing",
-    dns_status_verified_note: "Aster found this record and it is correct.",
+      "为您发出的邮件添加签名，让收件人能够确认邮件未被篡改。",
+    dns_check_dmarc_tip: "告知收件方如何处理未通过 SPF 或 DKIM 检查的邮件。",
+    dns_status_verified: "已验证",
+    dns_status_warning: "尚未设置",
+    dns_status_failed: "缺少记录",
+    dns_status_verified_note: "Aster 已找到此记录，且记录正确。",
     dns_status_warning_note:
-      "Aster hasn't found this record yet. Add it at your DNS provider, then verify.",
+      "Aster 尚未找到此记录。请在您的 DNS 提供商处添加，然后进行验证。",
     dns_status_failed_note:
-      "This record worked before, but Aster can't find it now. Add it again at your DNS provider.",
+      "此记录之前有效，但 Aster 现在找不到它。请在您的 DNS 提供商处重新添加。",
     dns_caveat_mx_replaces_existing:
       "此记录会替换现有的 MX 记录。请删除原邮件服务商的 MX 记录，否则新邮件无法送达 Aster。",
     dns_caveat_spf_single_record_other_senders:
@@ -805,8 +805,7 @@ export const zh_CN = {
     email_sent: "邮件已发送。",
     undo_send_already_sent: "撤销失败。邮件已发送。",
     undo_send_failed: "撤销失败。请重试。",
-    draft_saved_as_copy:
-      "此草稿已在别处更改，因此你的文本已另存为新草稿。",
+    draft_saved_as_copy: "此草稿已在别处更改，因此你的文本已另存为新草稿。",
     draft_held_for_account: "此草稿属于另一个帐户。请切换回该帐户以保存它。",
     undo_send_other_account: "要撤销此邮件，请切换回发送它的帐户。",
     scheduled_edit_other_account: "要编辑这封定时邮件，请切换回安排它的账户。",
@@ -972,9 +971,9 @@ export const zh_CN = {
     attachment_content_mismatch: "此附件与随附的邮件不一致，因此未打开。",
     attach_public_key: "附加公钥",
     no_public_key_for_address: "此地址没有公钥",
-    public_key_not_attached:
-      "此地址无法使用你的公钥，因此未附加",
+    public_key_not_attached: "此地址无法使用你的公钥，因此未附加",
     scheduled_no_public_key: "定时发送的邮件不包含您的公钥",
+    scheduled_no_priority: "定时发送的邮件不包含优先级",
     scheduled_no_attachments:
       "定时邮件暂时无法包含附件。请立即发送，或移除文件后再定时。",
     scheduled_connected_account:
@@ -1077,8 +1076,7 @@ export const zh_CN = {
     failed_to_delete_draft: "请重试。",
     failed_to_update_rule: "此规则未能保存。请重试。之前的版本仍在生效。",
     failed_to_send_verification: "无法发送验证邮件。请稍后重试。",
-    failed_to_load_email:
-      "这封邮件未能加载。",
+    failed_to_load_email: "这封邮件未能加载。",
     failed_to_decrypt_email:
       "无法在这台设备上打开这封邮件。请刷新页面。如果仍然失败，请退出登录后重新登录。",
     failed_to_disable_2fa: "无法关闭双重验证。请重试。您的账户仍受保护。",
@@ -1093,8 +1091,7 @@ export const zh_CN = {
     no_recipients: "无收件人",
     sync_complete: "同步完成",
     sync_timeout: "同步时间比预期更长，可能仍在运行中。",
-    session_expired_login:
-      "您的会话已结束。请重新登录以继续。您的数据和草稿已保存在服务器上。",
+    session_expired_login: "此会话已结束。为了您的安全，请重新登录。",
     session_expired_refresh:
       "您的会话已结束。请刷新页面以重新登录。您的数据是安全的。",
     no_vault_available:
@@ -1148,7 +1145,7 @@ export const zh_CN = {
     rotation_failed:
       "密钥更新未完成。请检查密码后重试。原密钥仍然可用，您的数据是安全的。",
     delete_account_error:
-      "无法删除您的账户。请稍后重试。如果问题仍然存在，请联系 hello@astermail.org。",
+      "无法删除您的账户。请稍后重试。如果问题仍然存在，请联系 hello@aster.me。",
     encryption_vault_not_available:
       "这台设备上的私钥处于锁定状态。要解锁私钥，请重新登录。服务器上的密钥未发生变化。",
     email_data_missing:
@@ -1198,7 +1195,7 @@ export const zh_CN = {
     failed_to_send_external_email:
       "此邮件未能通过您关联的外部账户发送。请重试。您的草稿已保存。",
     external_account_token_missing:
-      "您关联的外部账户需要重新连接后才能用于发送。要重新连接，请前往「设置 > 关联账户」。",
+      "您关联的外部账户需要重新连接后才能用于发送。要重新连接，请前往「设置 > 导入和导出 > 外部账户」。",
     failed_to_send_via_external:
       "无法通过您关联的外部账户发送。请重试。您的草稿已保存。",
     offline_change_failed: "无法保存您在离线时所做的更改。",
@@ -1517,8 +1514,7 @@ export const zh_CN = {
     message_end_to_end_encrypted: "这封邮件已端到端加密。",
     files_end_to_end_encrypted: "这些文件已端到端加密。",
     files_protected_in_transit: "这些文件在传输过程中受到保护和加密。",
-    file_unverified_desc:
-      "Aster 无法确认此文件自导入后未被更改。",
+    file_unverified_desc: "Aster 无法确认此文件自导入后未被更改。",
     files_outside_encrypted_label: "不在加密邮件内",
     files_outside_encrypted: "这些文件不属于加密邮件。请仅在信任发件人时打开。",
     duplicate_send_blocked:
@@ -1736,8 +1732,7 @@ export const zh_CN = {
     cc_bcc_label: "抄送/密送",
     secured_by_aster_mail: "安全保护由",
     press_shortcut_to_send: "按 ⌘+Enter 发送",
-    session_expired_sign_in:
-      "您的会话已结束。请重新登录以继续。您的数据和草稿已保存在服务器上。",
+    session_expired_sign_in: "此会话已结束。为了您的安全，请重新登录。",
     signed_out_inactivity:
       "为保护您的账户，您在一段时间无操作后已退出登录。请重新登录以继续。",
     emails_snoozed: "邮件已延后",
@@ -1832,13 +1827,12 @@ export const zh_CN = {
     decrypt_session_expired_message:
       "无法在这台设备上打开这封邮件。这通常是因为您的会话已结束。服务器上的邮件和密钥都未发生变化。",
     decrypt_try_sign_out:
-      "要重新加载您的密钥，请退出登录后重新登录。如果邮件仍然无法打开，请联系 hello@astermail.org。",
+      "要重新加载您的密钥，请退出登录后重新登录。如果邮件仍然无法打开，请联系 hello@aster.me。",
     lock_folder_description:
       "打开此文件夹需要该密码。文件夹中的邮件与其他邮件采用相同的加密方式。",
     unlock_folder_description:
       "这将移除文件夹密码。其中邮件的加密方式保持不变。",
-    lock_extra_security:
-      "你可以随时移除密码。",
+    lock_extra_security: "你可以随时移除密码。",
     delete_folder_warning:
       "这会删除该文件夹，且无法撤销。其中的邮件会保留在您的账户中，只是不再归在这个文件夹下。",
     unsubscribe_error_manual:
@@ -1859,7 +1853,7 @@ export const zh_CN = {
     delete_contacts_confirm: "要永久删除这些联系人吗？此操作无法撤销。",
     check_out_aster_mail: "试试 Aster Mail，一种更好的邮件管理方式。",
     settings_disabled_suspended:
-      "您的账户暂停期间，设置已关闭。如需申诉或了解更多详情，请联系 hello@astermail.org。",
+      "您的账户暂停期间，设置已关闭。如需申诉或了解更多详情，请联系 hello@aster.me。",
     check_spam_folder_note:
       "没收到邮件？请查看垃圾邮件文件夹。该链接将在 24 小时后过期。",
     add_contacts_quick_email_hint: "添加联系人，方便给经常联系的人发邮件",
@@ -1990,7 +1984,7 @@ export const zh_CN = {
     scheduled_category: "定时发送",
     account_suspended: "您的账户已被暂停。",
     account_limit_reached:
-      "您已达到此网络的账户数量上限。如果这看起来有误，请联系 hello@astermail.org。",
+      "您已达到此网络的账户数量上限。如果这看起来有误，请联系 hello@aster.me。",
     health_check_failed: "诊断未能完成。请重试。",
     print_from: "发件人：",
     print_to: "收件人：",
@@ -2001,7 +1995,7 @@ export const zh_CN = {
     print_email_title: "邮件",
     save_recovery_codes_title: "Aster Mail 恢复代码",
     save_recovery_codes_dialog: "保存恢复代码",
-    recovery_pdf_title: "Aster Mail 恢复代码",
+    recovery_pdf_title: "Aster 恢复代码",
     recovery_pdf_keep_safe: "请安全妥善保管此文件",
     recovery_pdf_account: "账户：",
     recovery_pdf_generated: "生成时间：",
@@ -2015,7 +2009,7 @@ export const zh_CN = {
     recovery_pdf_your_codes: "您的恢复代码",
     recovery_pdf_used: "已使用",
     recovery_pdf_footer: "Aster Mail - 端到端加密邮件",
-    recovery_text_title: "ASTER MAIL 恢复代码",
+    recovery_text_title: "Aster 恢复代码",
     recovery_text_keep_safe: "请安全妥善保管此文件",
     recovery_text_store_secure: "请将此文件保存在安全的地方",
     recovery_text_no_share: "请勿与任何人共享",
@@ -2426,7 +2420,7 @@ export const zh_CN = {
     fam_org_2fa_banner_one: "{{count}} 位成员尚未启用双重验证",
     fam_org_activity_events_one: "{{count}} 个事件",
     fam_org_members_count_one:
-      "已使用 {{max}} 个席位中的 {{used}} 个 · {{count}} 个可用",
+      "已使用 {{max}} 个席位中的 {{used}} 个，{{count}} 个可用",
     fam_org_sec_session_count_one: "{{count}} 个活跃会话",
     fam_org_stat_seats_available_one: "{{count}} 个可用席位",
     family_activity_events_one: "{{count}} 个事件",
@@ -2513,7 +2507,7 @@ export const zh_CN = {
     fam_welcome_step3_point1: "要求所有成员启用两步验证",
     fam_welcome_step3_point2: "为全家统一设置会话超时和设备数量限制",
     fam_welcome_step3_point3: "一目了然地查看活动日志与合规情况",
-    fam_welcome_summary: "{{count}} 位成员 · {{storage}}",
+    fam_welcome_summary: "{{count}} 位成员，{{storage}}",
     fam_welcome_setup: "设置家庭",
     fam_welcome_step_aria: "第 {{number}} 步：{{title}}",
     account_recovery_title: "账户恢复",
@@ -2853,30 +2847,43 @@ export const zh_CN = {
     family_invitation_declined: "已拒绝邀请",
     family_invitation_changed: "此邀请已更改。请查看后重试。",
     family_invitation_retry: "无法连接到 Aster。请检查网络连接，然后重试。",
-    family_invitation_gone: "此邀请已过期、已取消或已被使用。请让套餐所有者发送新的邀请。",
-    family_invitation_full: "此套餐已没有空位。请让 {{ name }} 腾出空位，然后重试。",
-    family_invitation_unavailable: "您目前无法加入此套餐。请向 {{ name }} 了解详情。",
-    family_invitation_other_family: "您已在 {{ name }} 的家庭套餐中。要接受此邀请，请先退出该套餐。",
-    family_invitation_own_family: "您已拥有自己的家庭套餐。要接受此邀请，请先转让或取消您的套餐。",
-    family_invitation_not_eligible: "共享邮箱无法加入家庭套餐。要接受此邀请，请使用您的个人账户。",
+    family_invitation_gone:
+      "此邀请已过期、已取消或已被使用。请让套餐所有者发送新的邀请。",
+    family_invitation_full:
+      "此套餐已没有空位。请让 {{ name }} 腾出空位，然后重试。",
+    family_invitation_unavailable:
+      "您目前无法加入此套餐。请向 {{ name }} 了解详情。",
+    family_invitation_other_family:
+      "您已在 {{ name }} 的家庭套餐中。要接受此邀请，请先退出该套餐。",
+    family_invitation_own_family:
+      "您已拥有自己的家庭套餐。要接受此邀请，请先转让或取消您的套餐。",
+    family_invitation_not_eligible:
+      "共享邮箱无法加入家庭套餐。要接受此邀请，请使用您的个人账户。",
     family_invitation_other_account_title: "此邀请发给了另一个账户",
-    family_invitation_other_account: "您已登录为 {{ email }}。要加入，请切换到受邀账户。",
+    family_invitation_other_account:
+      "您已登录为 {{ email }}。要加入，请切换到受邀账户。",
     family_invitation_switch: "切换到 {{ email }}",
     family_invitation_use_another: "使用其他账户",
     family_invitation_already_member: "您已在此家庭套餐中",
-    family_invitation_signed_out: "要加入，请登录或创建账户。登录后您会立即加入套餐。",
+    family_invitation_signed_out:
+      "要加入，请登录或创建账户。登录后您会立即加入套餐。",
     family_invitation_confirm_title: "加入 {{ plan }} 套餐？",
-    family_invitation_ends_card: "加入后，您的 {{ plan }} 套餐会立即结束，且不再收费。剩余时间不予退款。",
+    family_invitation_ends_card:
+      "加入后，您的 {{ plan }} 套餐会立即结束，且不再收费。剩余时间不予退款。",
     family_invitation_ends_app_store:
       "加入后，您的 {{ plan }} 套餐会立即结束。您的 App Store 订阅不会取消，请在 App Store 中取消订阅，以免继续扣费。",
     family_invitation_ends_google_play:
       "加入后，您的 {{ plan }} 套餐会立即结束。您的 Google Play 订阅不会取消，请在 Google Play 中取消订阅，以免继续扣费。",
     family_invitation_ends_prepaid:
       "加入后，您的 {{ plan }} 套餐会立即结束。剩余的预付时间将失效，且不予退款。",
-    family_invitation_ends_lifetime: "加入后，您的 {{ plan }} 终身套餐会立即结束，且不予退款。",
-    family_invitation_shares_address: "{{ name }} 会看到您的主地址 {{ email }}。",
-    family_invitation_open_link: "此链接只能使用一次。如果您加入，它将用于 {{ email }}。",
-    family_invitation_two_factor: "此家庭要求使用双重身份验证。如果您尚未开启，请在加入后开启。",
+    family_invitation_ends_lifetime:
+      "加入后，您的 {{ plan }} 终身套餐会立即结束，且不予退款。",
+    family_invitation_shares_address:
+      "{{ name }} 会看到您的主地址 {{ email }}。",
+    family_invitation_open_link:
+      "此链接只能使用一次。如果您加入，它将用于 {{ email }}。",
+    family_invitation_two_factor:
+      "此家庭要求使用双重身份验证。如果您尚未开启，请在加入后开启。",
     family_invitation_info_title: "加入意味着什么",
     family_invitation_info_features:
       "您可以在自己的账户中使用套餐功能，费用由套餐所有者支付。",
@@ -3159,6 +3166,10 @@ export const zh_CN = {
       "当发件人与上述网站不符时显示提示。最适合只在少数网站使用的别名。",
     alias_stats_description: "该别名处理过的邮件量。",
     alias_usage_used_of: "已使用 {{ max }} 个别名中的 {{ used }} 个",
+    domain_usage_used_of: "已使用 {{ max }} 个域名中的 {{ used }} 个",
+    directory_usage_used_of: "已使用 {{ max }} 个目录中的 {{ used }} 个",
+    alias_directory_name_label: "目录名称",
+    alias_format_characters: "字母和数字",
     alias_usage_unlock: "获取无限量",
     alias_usage_nudge:
       "付费方案包含无限别名、自定义域名、别名规则和发件人锁定。",
@@ -3409,8 +3420,10 @@ export const zh_CN = {
     encryption_pq_compatibility:
       "对于 Aster 之外的兼容收件人，标准 OpenPGP 仍然可用。后量子保护需要收件人拥有兼容的密钥。",
     export_private_key_confirm: "我了解风险，并会妥善保管我的私钥。",
-    ghost_aliases_send_explanation: "在写邮件中创建临时发件地址，以保护你的主地址隐私。",
-    ghost_aliases_receive_explanation: "可以接收回复并持续对话。如果只需要接收邮件，请改用普通别名。",
+    ghost_aliases_send_explanation:
+      "在写邮件中创建临时发件地址，以保护你的主地址隐私。",
+    ghost_aliases_receive_explanation:
+      "可以接收回复并持续对话。如果只需要接收邮件，请改用普通别名。",
     ghost_aliases_policy_explanation:
       "你需要对自己创建的别名负责。Aster 可能会调查滥用行为，并根据其条款限制账户。",
     sending_blocks_primary_always_enabled: "你的主地址始终可以发送邮件。",
@@ -3954,9 +3967,9 @@ export const zh_CN = {
     fam_org_status_expired: "已到期",
     fam_org_status_cancelled: "已取消",
     fam_org_members_count:
-      "已使用 {{max}} 个席位中的 {{used}} 个 · {{count}} 个可用",
+      "已使用 {{max}} 个席位中的 {{used}} 个，{{count}} 个可用",
     fam_org_members_count_plural:
-      "{{max}} 个名额中已用 {{used}} 个 · 剩余 {{seats}} 个",
+      "{{max}} 个名额中已用 {{used}} 个，剩余 {{seats}} 个",
     fam_seats_breakdown:
       "成员 {{members}} 名、邀请 {{invites}} 个、预留地址 {{reserved}} 个",
     fam_org_setting_up: "正在设置您的家庭套餐...",
@@ -4115,7 +4128,17 @@ export const zh_CN = {
     color_theme_lime: "青柠色",
     color_theme_fuchsia: "紫红色",
     custom_theme_title: "自定义主题",
-    custom_theme_description: "构建您自己的调色板，存储在您的设备上",
+    fonts_title: "字体",
+    fonts_description: "选择您在应用、邮件和撰写时看到的字体",
+    fill_all_icons: "填充所有图标",
+    fill_all_icons_description: "在整个应用中使用填充图标。",
+    senders_title: "发件人",
+    addons_and_payments_title: "附加项与付款",
+    your_referrals_title: "您的推荐",
+    name_and_photo_title: "姓名和照片",
+    reading_messages_title: "阅读邮件",
+    export_contents_title: "包含的内容",
+    custom_theme_description: "构建您自己的调色板",
     custom_theme_colors_title: "主题颜色",
     custom_theme_color_label: "基础颜色",
     language_format_title: "语言与格式",
@@ -4289,8 +4312,7 @@ export const zh_CN = {
       "要发布你的密钥以便他人找到它，请输入你的密码。",
     key_publish_step_up_repair_description:
       "要更新你的帐户身份密钥并完成密钥刷新，请输入你的密码。",
-    protection_change_step_up_description:
-      "要进行此更改，请确认你的密码。",
+    protection_change_step_up_description: "要进行此更改，请确认你的密码。",
     key_publish_step_up_confirm: "发布密钥",
     external_key_error_step_up: "要发布你的密钥，请确认密码后重试。",
     external_key_error_file_too_large:
@@ -4381,6 +4403,37 @@ export const zh_CN = {
     blocked_description: "管理已屏蔽的发件人",
     accessibility: "辅助功能",
     encryption: "加密",
+    privacy_and_security: "隐私和安全",
+    addresses: "别名和域名",
+    reading_page: "阅读",
+    writing_page: "撰写",
+    nav_mail: "邮件",
+    nav_app: "应用",
+    conversations: "会话",
+    message_list: "邮件列表",
+    reactions: "回应",
+    spam_and_blocking: "垃圾邮件与屏蔽",
+    spam_and_trash: "垃圾邮件与已删除邮件",
+    keep_reading_pane_open: "保持阅读窗格打开",
+    keep_reading_pane_open_description: "未选择邮件时仍显示阅读窗格。",
+    organize_mail: "整理邮件",
+    plan_and_storage: "套餐和存储空间",
+    import_and_export: "导入和导出",
+    hint_security: "密码、登录和设备",
+    hint_addresses: "为您的账户添加更多邮箱地址",
+    hint_plan: "升级、账单和存储空间",
+    hint_reading: "收件箱列表、会话和滑动操作",
+    hint_writing: "签名、模板和撤销发送",
+    hint_organize: "规则、转发和假期回复",
+    hint_spam: "垃圾邮件和已屏蔽的发件人",
+    hint_import_and_export: "导入邮件或保存副本",
+    hint_notifications: "提醒和声音",
+    hint_appearance: "主题、语言和文字大小",
+    hint_help: "联系支持和应用信息",
+    more_options: "更多选项",
+    more_options_hint: "很少需要更改的设置",
+    your_devices: "您的设备",
+    plan_tab: "套餐",
     aliases_and_domains: "别名和域名",
     snooze: "暂停提醒",
     mail_management: "邮件管理",
@@ -4503,6 +4556,7 @@ export const zh_CN = {
     signed_in_date: "登录于 {{date}}",
     sign_out: "退出登录",
     sign_out_all_other: "退出所有其他会话",
+    sign_out_device_confirm: "要让 {{device}} 退出登录吗？重新登录需要您的密码。",
     sign_out_session_confirm: "要退出此会话吗？",
     no_active_sessions: "没有找到活跃会话",
     failed_load_sessions: "无法加载会话。请重试。",
@@ -4510,7 +4564,7 @@ export const zh_CN = {
     load_more_sessions: "加载更多 {{count}} 个会话",
     two_fa_enabled: "已启用（剩余{{count}}个备份代码）",
     two_fa_add_security: "使用 2FA 为账户添加额外的安全保护",
-    basics_section_title: "基本设置",
+    basics_section_title: "密码和两步验证",
     two_step_verification: "两步验证",
     two_step_verification_description: "我们建议在密码之外再要求一个验证码。",
     authenticator_app: "2FA 验证器",
@@ -4557,7 +4611,7 @@ export const zh_CN = {
     toast_duration_long: "长（5 秒）",
     toast_duration_longer: "更长（10 秒）",
     toast_duration_longest: "最长（20 秒）",
-    notification_content: "显示内容",
+    notification_content: "通知显示内容",
     notification_content_description: "选择新邮件通知显示的内容",
     notification_content_full: "发件人和主题",
     notification_content_sender: "仅发件人",
@@ -4729,10 +4783,10 @@ export const zh_CN = {
     default_sender_description:
       "新邮件从该地址发出。回复时使用邮件原本寄达的地址。",
     default_sender_no_addresses: "没有其他地址",
-    default_sender_summary: "Used when you start a new message.",
-    default_sender_info_title: "How your sender address is chosen",
+    default_sender_summary: "在您撰写新邮件时使用。",
+    default_sender_info_title: "如何选择您的发件地址",
     default_sender_info_description:
-      "New messages start from the address you pick here. You can still change it in the From field while you write. When you reply, Aster uses the address the message was sent to, so your reply comes from the address the sender wrote to.",
+      "新邮件默认使用您在此处选择的地址。撰写时，您仍可在“发件人”字段中更改。回复时，Aster 会使用原邮件寄达的地址，因此您的回复会从对方写信的那个地址发出。",
     display_address_title: "显示地址",
     display_address_description: "在您的账户上显示别名或域名地址。",
     display_address_info:
@@ -4856,9 +4910,9 @@ export const zh_CN = {
     billing_storage_status_near: "即将用满",
     billing_storage_status_full: "需要处理",
     billing_storage_status_full_tip:
-      "You have reached the limit for your plan. Upgrade to add more.",
+      "您已达到当前方案的上限。要添加更多，请升级。",
     billing_storage_status_near_tip:
-      "You are close to the limit for your plan.",
+      "您即将达到当前方案的上限。",
     billing_upgrade_note: "随时可取消。邮件始终属于你。",
     billing_thanks_title: "感谢你支持 Aster",
     billing_thanks_body: "你的支持帮助一个小团队继续打造 Aster。",
@@ -5005,7 +5059,7 @@ export const zh_CN = {
     support_help_label: "帮助中心",
     support_help_desc: "查找指南和常见问题解答。",
     support_status_label: "服务状态",
-    support_status_desc: "查看 Aster Mail 是否发生故障。",
+    support_status_desc: "查看 Aster 是否发生故障。",
     support_security_label: "报告安全问题",
     sending: "发送中...",
     send_feedback_button: "发送反馈",
@@ -5037,7 +5091,7 @@ export const zh_CN = {
     failed_delete_account:
       "无法删除您的账户。请检查密码后重试。您的账户没有变化。",
     error_deleting_account:
-      "无法删除您的账户。请稍后重试。如果问题仍然存在，请联系 hello@astermail.org。",
+      "无法删除您的账户。请稍后重试。如果问题仍然存在，请联系 hello@aster.me。",
     "connection.title": "连接",
     "connection.description": "选择连接 Aster 服务的方式",
     "connection.title_info":
@@ -5098,10 +5152,10 @@ export const zh_CN = {
     folders_limit: "文件夹",
     onboarding_compose_title: "写下第一封邮件",
     onboarding_compose_description:
-      "在收件箱中按 C 即可开始撰写。Aster 会在邮件离开设备之前在本地完成加密。",
+      "选择“撰写”或按 C 即可写邮件。Aster 会在邮件离开设备之前在本地完成加密。",
     onboarding_search_title: "私密地找到任何邮件",
     onboarding_search_description:
-      "按 / 直接进入搜索。无需离开键盘，即可按发件人、日期或附件缩小范围。",
+      "选择搜索框或按 /。您可以按发件人、日期或附件缩小结果范围。",
     delete_imported_emails_confirm: "删除已导入的邮件？",
     import_delete_warning: "此操作会永久删除本次导入带入的邮件，且无法撤销。",
     all_emails_filter: "所有邮件",
@@ -5143,6 +5197,9 @@ export const zh_CN = {
     enable_undo_send_label: "启用撤销发送",
     cancellation_period_label: "取消期限（秒）",
     delete_your_account: "删除您的账户",
+    delete_account_grace_note:
+      "确认后，您的账户将在 30 天后删除。如需取消，请在此之前重新登录。",
+    import_choose_file_step: "点击上方提供商旁边的“{{button}}”上传文件",
     auto_discover_keys_title: "自动发现收件人密钥",
     encrypt_by_default_title: "默认加密",
     encrypt_by_default_description: "收件人发布已验证的密钥时自动加密",
@@ -5191,13 +5248,12 @@ export const zh_CN = {
     keyserver_status_awaiting: "等待确认",
     keyserver_status_failed: "失败",
     keyserver_tip_published:
-      "Your public key is listed on keyservers. People who look up your address can find it and encrypt mail to you.",
+      "您的公钥已列在密钥服务器上。查找您地址的人可以找到它，并对发给您的邮件进行加密。",
     keyserver_tip_not_published:
-      "Your public key is not listed on any keyserver yet. Nobody can find it by searching, so publish it only if you want people to encrypt mail to you with a key lookup.",
+      "您的公钥尚未列在任何密钥服务器上。没有人能通过搜索找到它，因此仅当您希望他人能查找密钥并加密发给您的邮件时，才需要发布。",
     keyserver_tip_awaiting:
-      "A keyserver sent a confirmation email. Open it and confirm to finish publishing your key.",
-    keyserver_tip_failed:
-      "Publishing your key did not work. Try again in a few minutes.",
+      "密钥服务器已发送确认邮件。请打开邮件并确认，以完成密钥发布。",
+    keyserver_tip_failed: "密钥发布失败。请在几分钟后重试。",
     keyserver_awaiting_hint:
       "密钥已上传。请在收件箱中查找来自 keys.openpgp.org 的确认邮件，并点击链接以完成发布。",
     keyserver_failed_hint: "密钥服务器拒绝了您的密钥。请重新发布。",
@@ -5389,7 +5445,8 @@ export const zh_CN = {
       "您在过去 30 天内更改过地址，因此暂时无法再次更改。",
     address_change_once_unknown: "本次更改后，您可以在 30 天后再次更改。",
     address_change_free_title: "迁移到 aster.me 免费",
-    address_change_free_body: "在任何套餐中，您都可以进行一次。之后的更改遵循您套餐的限制。",
+    address_change_free_body:
+      "在任何套餐中，您都可以进行一次。之后的更改遵循您套餐的限制。",
     address_change_free_info:
       "在任何套餐中，您都可以免费将地址更改为 aster.me 一次。旧地址仍然属于您：它会继续接收邮件，也仍可用于登录。",
     address_change_password_wrong: "密码不正确。",
@@ -5707,7 +5764,8 @@ export const zh_CN = {
     regenerate_codes_warning:
       "生成新的恢复码后，您当前的恢复码会立即失效。请在关闭此窗口前将新的一组保存在安全的地方。请输入",
     end_to_end_encrypted: "端到端加密",
-    all_data_protected: "你存储的邮件使用只有你持有的密钥加密。Aster 可以看到地址和时间等投递信息。",
+    all_data_protected:
+      "你存储的邮件使用只有你持有的密钥加密。Aster 可以看到地址和时间等投递信息。",
     pgp_compatible: "PGP 兼容",
     pgp_compatible_description: "向任何使用 PGP 的人发送加密邮件。",
     emails_decrypted: "已解密邮件",
@@ -5741,87 +5799,87 @@ export const zh_CN = {
       "可以接收邮件。要从此域名发送邮件，请完成设置。",
     used_count: "已使用 {{current}} / {{max}}",
     domains_usage_tip:
-      "You have used {{current}} of {{max}} domains on your plan.",
-    domains_app_what_you_can_do: "What you can do",
-    domains_app_know_heading: "Good to know",
-    domains_app_know_middleman_title: "Aster handles the registrar for you",
+      "您的方案包含 {{max}} 个域名，已使用 {{current}} 个。",
+    domains_app_what_you_can_do: "您可以做什么",
+    domains_app_know_heading: "须知事项",
+    domains_app_know_middleman_title: "Aster 为您处理注册商事务",
     domains_app_know_middleman_desc:
-      "Aster registers and manages your domain through NameSilo, an ICANN-accredited registrar. You work only with Aster, and you never need a separate registrar account.",
-    domains_app_know_privacy_title: "Your details stay private",
+      "Aster 通过 ICANN 认证的注册商 NameSilo 注册和管理您的域名。您只需与 Aster 打交道，无需另外开设注册商账户。",
+    domains_app_know_privacy_title: "您的信息会保密",
     domains_app_know_privacy_desc:
-      "Aster keeps your contact details out of public WHOIS where the registry allows. A few extensions require public data, and Aster cannot hide it there.",
-    domains_app_know_accurate_title: "Registration details must be accurate",
+      "在注册管理机构允许的情况下，Aster 不会让您的联系信息出现在公开的 WHOIS 中。少数域名后缀要求公开信息，Aster 无法隐藏。",
+    domains_app_know_accurate_title: "注册信息必须准确",
     domains_app_know_accurate_desc:
-      "ICANN rules require accurate contact details for every domain. A domain with false details can be suspended.",
-    domains_app_know_transfer_title: "New domains are locked for 60 days",
+      "ICANN 规定，每个域名都必须提供准确的联系信息。使用虚假信息的域名可能会被暂停。",
+    domains_app_know_transfer_title: "新域名会锁定 60 天",
     domains_app_know_transfer_desc:
-      "ICANN rules lock every new registration and transfer for 60 days. You can move the domain to another registrar after that.",
-    domains_app_know_renew_title: "Renewals keep your addresses working",
+      "ICANN 规定，新注册或转移的域名都会锁定 60 天。之后，您可以将域名转移到其他注册商。",
+    domains_app_know_renew_title: "续费可让您的地址持续有效",
     domains_app_know_renew_desc:
-      "You see the renewal price before you pay. If a domain expires, its website and email addresses stop working, so turn on automatic renewal or renew it yourself.",
-    domains_app_know_refund_title: "Registrations are final",
+      "付款前，您会看到续费价格。域名过期后，其网站和邮箱地址将停止工作，因此请开启自动续费或自行续费。",
+    domains_app_know_refund_title: "注册后无法撤销",
     domains_app_know_refund_desc:
-      "Check the name before you pay. If the domain becomes unavailable before Aster registers it, you are refunded automatically.",
+      "付款前请核对域名。如果域名在 Aster 完成注册前变为不可用，您将自动获得退款。",
     domains_app_info_dns:
-      "DNS records are public settings that tell the internet where to deliver your mail and how to check it came from you. MX records receive mail. SPF, DKIM, and DMARC help other servers trust mail from your domain.",
+      "DNS 记录是公开的设置，用于告诉互联网将您的邮件送到哪里，以及如何确认邮件来自您。MX 记录用于接收邮件。SPF、DKIM 和 DMARC 可帮助其他服务器信任来自您域名的邮件。",
     domains_app_info_whois:
-      "WHOIS is a public directory that lists who registered a domain. Aster keeps your details out of it where the registry allows.",
+      "WHOIS 是一个公开目录，列出域名的注册人。在注册管理机构允许的情况下，Aster 不会让您的信息出现在其中。",
     domains_app_info_icann:
-      "ICANN is the nonprofit that sets the rules for domain names. Every registrar must follow them.",
+      "ICANN 是制定域名规则的非营利组织。所有注册商都必须遵守这些规则。",
     domains_app_info_lock:
-      "A registrar lock stops a domain from moving to another registrar. ICANN requires it for the first 60 days after a new registration or transfer.",
-    domains_app_terms: "Terms of service",
+      "注册商锁定可防止域名转移到其他注册商。ICANN 要求在新注册或转移后的前 60 天内启用此锁定。",
+    domains_app_terms: "服务条款",
     domains_app_moved_note:
-      "Your current domains have moved over to Aster Domains automatically. Nothing has changed, and this is a new interface for the same domains.",
-    domain_action_hide_records: "Hide DNS records",
-    domain_action_manage_dns: "Edit DNS records",
-    domain_action_registration: "Renewal and registration",
-    domains_app_process_heading: "How it works",
+      "您现有的域名已自动移至 Aster Domains。域名本身没有任何变化，只是换了新的界面。",
+    domain_action_hide_records: "隐藏 DNS 记录",
+    domain_action_manage_dns: "编辑 DNS 记录",
+    domain_action_registration: "续费与注册",
+    domains_app_process_heading: "使用流程",
     domains_app_step_choose_title: "Choose a domain",
     domains_app_step_choose_desc:
-      "Search for a name, transfer one in, or connect your own.",
-    domains_app_step_register_title: "Pay and register",
+      "搜索域名、转入域名，或连接您自己的域名。",
+    domains_app_step_register_title: "付款并注册",
     domains_app_step_register_desc:
       "Aster registers it for you, with no separate registrar account.",
-    domains_app_step_dns_title: "Set up DNS",
-    domains_app_step_dns_desc: "Aster adds and checks your mail records.",
-    domains_app_step_address_title: "Add addresses",
+    domains_app_step_dns_title: "设置 DNS",
+    domains_app_step_dns_desc: "Aster 会添加并检查您的邮件记录。",
+    domains_app_step_address_title: "添加地址",
     domains_app_step_address_desc:
-      "Create addresses on the domain and use them in Aster Mail.",
+      "在域名上创建地址，并在 Aster Mail 中使用。",
     domains_app_step_renew_title: "Renew",
     domains_app_step_renew_desc:
-      "See the price first, then turn on automatic renewal.",
+      "先查看价格，然后开启自动续费。",
     domains_app_title: "Aster Domains",
     domains_app_intro:
-      "Register domains, manage your DNS, and run everything through Aster as your DNS provider.",
-    domains_app_register_title: "Register new domains",
+      "将 Aster 用作您的 DNS 提供商，在一处注册域名、管理 DNS 并处理所有事务。",
+    domains_app_register_title: "注册新域名",
     domains_app_register_desc:
-      "Search for a domain and buy it. Aster sets up your mail DNS records for you.",
-    domains_app_transfer_title: "Transfer domains in",
+      "搜索并购买域名。Aster 会为您设置邮件所需的 DNS 记录。",
+    domains_app_transfer_title: "转入域名",
     domains_app_transfer_desc:
-      "Move a domain you already own to Aster and manage it in one place.",
-    domains_app_dns_title: "Manage your DNS",
+      "将您已拥有的域名转移到 Aster，在一处集中管理。",
+    domains_app_dns_title: "管理您的 DNS",
     domains_app_dns_desc:
-      "Edit records, check your email setup, and control renewals without leaving Aster.",
-    domains_app_connect_title: "Connect a domain you own",
+      "无需离开 Aster，即可编辑记录、检查邮件设置并管理续费。",
+    domains_app_connect_title: "连接您拥有的域名",
     domains_app_connect_desc:
-      "Keep your registrar and use the domain with Aster Mail addresses.",
+      "保留您现有的注册商，并将域名用于 Aster Mail 地址。",
     domains_app_more_note:
-      "We may add more services to Aster Domains, and some may be free with your Aster account.",
-    domains_app_open: "Open Aster Domains",
-    domains_app_path_heading: "Which one are you?",
-    domains_app_path_own_title: "I already have a domain",
+      "我们可能会为 Aster Domains 添加更多服务，其中一些可能对 Aster 账户免费。",
+    domains_app_open: "打开 Aster Domains",
+    domains_app_path_heading: "您属于哪种情况？",
+    domains_app_path_own_title: "我已有域名",
     domains_app_path_own_desc:
-      "Keep it at your current registrar. Aster shows you the DNS records to add there, then checks them for you.",
-    domains_app_manage_cta: "Manage my domains",
-    domains_app_path_own_cta: "Add my domain",
+      "域名可以保留在当前的注册商处。Aster 会显示需要在那里添加的 DNS 记录，然后为您检查。",
+    domains_app_manage_cta: "管理我的域名",
+    domains_app_path_own_cta: "添加我的域名",
     domains_app_path_buy_title: "I need a domain",
     domains_app_path_buy_desc:
-      "Search for a name and buy it from Aster. We set up all DNS records for you, so there is nothing to copy.",
+      "搜索域名并从 Aster 购买。我们会为您设置所有 DNS 记录，因此您无需复制任何内容。",
     domains_app_path_buy_cta: "Buy a domain",
-    domains_app_learn_more: "Learn more",
+    domains_app_learn_more: "了解详情",
     app_version_tip:
-      "This is your current version number. It tells you which release of {{product}} you are using. Include it when you contact support so we can match your report to the right release, and check Settings to see if an update is available.",
+      "这是您当前的版本号，表示您正在使用的 {{product}} 版本。联系支持团队时请附上此版本号，以便我们将您反馈的问题与正确的版本对应。要查看是否有可用更新，请前往设置。",
     alias_usage_remaining: "您的套餐还剩 {{count}} 个别名",
     alias_usage_remaining_other: "您的套餐还剩 {{count}} 个别名",
     alias_cap_upsell_benefit:
@@ -5954,6 +6012,19 @@ export const zh_CN = {
       "添加您自己的域名以创建地址并从您的域名发送邮件。已验证的域名将显示在别名域名选择器中。",
     domains_page_description:
       "在 Aster Mail 中使用您自己的域名。添加您已拥有的域名，或购买一个新域名，Aster Mail 会为您设置 DNS。已验证的域名将显示在别名域名选择器中。",
+    domains_yours_title: "您的域名",
+    domains_empty_desc:
+      "有了自己的域名，您的邮箱地址可以是 you@example.com 这样的形式。",
+    domains_choice_own_desc:
+      "域名保留在原购买处。Aster 会逐步告诉您需要更改什么。",
+    domains_choice_buy_desc: "搜索名称并在此购买。Aster 会为您完成设置。",
+    domains_add_title: "添加其他域名",
+    domains_status_ready: "可以使用",
+    domains_status_setup: "设置尚未完成",
+    domains_status_checking: "正在检查您的设置",
+    domains_status_attention: "需要处理。缺少部分 DNS 记录。",
+    domains_status_suspended: "已暂停。请联系客服恢复。",
+    domains_load_failed: "您的域名未能加载。它们仍在您的账户中。",
     add_or_buy_domain: "添加或购买域名",
     add_domain_you_own: "添加您已拥有的域名",
     buy_new_domain: "购买新域名",
@@ -6633,6 +6704,8 @@ export const zh_CN = {
     vacation_reply_end_date: "结束日期",
     vacation_reply_external_only: "仅回复外部发件人",
     vacation_reply_enabled: "自动回复已启用",
+    vacation_reply_starts_on: "自动回复将于 {{date}} 开始",
+    vacation_reply_ended_on: "自动回复已于 {{date}} 结束",
     vacation_reply_disabled: "自动回复已暂停",
     vacation_reply_save: "保存",
     vacation_reply_delete: "删除",
@@ -6799,19 +6872,19 @@ export const zh_CN = {
     status_completed: "已完成",
     status_failed: "失败",
     status_active_attention_tip:
-      "Aster can't find some of this domain's DNS records. Check that they're still in place, then verify them again.",
+      "Aster 找不到此域名的部分 DNS 记录。请检查这些记录是否仍然存在，然后重新验证。",
     status_active_tip:
-      "Your domain is set up and ready to send and receive mail.",
+      "您的域名已设置完成，可以收发邮件。",
     status_pending_tip:
-      "Pending because Aster hasn't found your DNS records yet. Add them at your DNS provider, then verify.",
+      "待处理，因为 Aster 尚未找到您的 DNS 记录。请在您的 DNS 提供商处添加，然后进行验证。",
     status_verifying_tip:
-      "Aster is checking your DNS records. This can take a few minutes after you add them.",
+      "Aster 正在检查您的 DNS 记录。添加记录后，可能需要几分钟时间。",
     status_dns_pending_tip:
-      "Pending because some DNS records are missing or haven't spread yet. DNS changes can take up to 48 hours.",
+      "待处理，因为部分 DNS 记录缺失或尚未生效。DNS 更改最多可能需要 48 小时才能生效。",
     status_suspended_tip:
-      "This domain is suspended. Contact support to restore it.",
+      "此域名已被暂停。要恢复域名，请联系支持团队。",
     status_failed_tip:
-      "Aster couldn't verify this domain. Check that your DNS records match, then verify again.",
+      "Aster 无法验证此域名。请检查您的 DNS 记录是否一致，然后重新验证。",
     status_cancelled: "已取消",
     status_interrupted: "已中断",
     import_interrupted_hint:
@@ -6964,6 +7037,8 @@ export const zh_CN = {
     plan_change_confirm_title: "确认套餐变更",
     plan_change_confirm_description:
       "升级到{{plan}}。当前套餐的剩余时间将作为抵扣计入新套餐。",
+    plan_change_confirm_switch_description:
+      "切换到{{plan}}。当前套餐未使用的时间将抵扣新套餐的费用。",
     plan_change_credit: "当前套餐抵扣",
     yearly_switch_description:
       "你的套餐现在改为按年计费。今天你支付年费，并扣除本月未使用部分的抵扣额。",
@@ -7055,7 +7130,7 @@ export const zh_CN = {
     billing_monthly: "月付",
     billing_yearly: "年付",
     subscribe: "订阅",
-    free_plan_includes: "3个别名 · 1个自定义域名",
+    free_plan_includes: "3个别名，1个自定义域名",
     upgrade_for_more: "升级以获取更多存储空间、别名和功能",
     free_upgrade_title: "使用 {{plan}} 获得更多",
     free_upgrade_price_note: "套餐低至每月 {{price}}。",
@@ -7150,7 +7225,7 @@ export const zh_CN = {
     storage_select_option_first: "要购买更多存储空间，请先选择一个选项。",
     storage_promo_cta: "查看扩容",
     storage_used_of_total: "已使用 {{used}}，共 {{total}}",
-    storage_hero_title: "Aster storage",
+    storage_hero_title: "Aster 存储空间",
     inbox_footer_legal: "法律信息",
     inbox_footer_terms: "条款",
     inbox_footer_privacy: "隐私",
@@ -7185,29 +7260,29 @@ export const zh_CN = {
     storage_family_plan_shared: "您的套餐包含 {{size}}，由全家共享。",
     storage_total_capacity: "总容量",
     storage_available: "可用",
-    storage_folders_title: "Largest folders",
+    storage_folders_title: "最大的文件夹",
     storage_folders_desc:
-      "Each block is sized by the space its folder uses. Select a block to see the details.",
-    storage_folders_empty: "No folder is using storage yet.",
-    storage_folder_share: "{{percent}} of used storage",
+      "每个方块的大小代表对应文件夹占用的空间。选择一个方块即可查看详情。",
+    storage_folders_empty: "还没有文件夹占用存储空间。",
+    storage_folder_share: "占已用存储空间的 {{percent}}",
     storage_folder_emails: "{{count}} emails",
     storage_folder_emails_one: "{{count}} email",
     storage_folder_attachments: "{{count}} attachments",
     storage_folder_attachments_one: "{{count}} attachment",
-    storage_folder_average: "{{size}} average per email",
-    storage_other_folders: "Other folders",
+    storage_folder_average: "平均每封邮件 {{size}}",
+    storage_other_folders: "其他文件夹",
     storage_insights_title: "At a glance",
-    storage_insight_reclaimable: "Can be cleared",
-    storage_insight_reclaimable_hint: "Trash and spam",
-    storage_insight_largest: "Largest category",
-    storage_insight_average: "Average item size",
-    storage_insight_items: "Total items",
-    storage_status_healthy: "Plenty of space",
-    storage_status_filling: "Getting full",
-    storage_status_critical: "Almost full",
-    storage_status_full: "Storage full",
+    storage_insight_reclaimable: "可清理",
+    storage_insight_reclaimable_hint: "已删除邮件和垃圾邮件",
+    storage_insight_largest: "最大的类别",
+    storage_insight_average: "项目平均大小",
+    storage_insight_items: "项目总数",
+    storage_status_healthy: "空间充足",
+    storage_status_filling: "空间渐满",
+    storage_status_critical: "即将用满",
+    storage_status_full: "存储空间已满",
     storage_meter_free: "Free",
-    storage_capacity_cell_note: "Each square is 1% of your storage.",
+    storage_capacity_cell_note: "每个方格代表您存储空间的 1%。",
     storage_cleanup_done: "已释放空间",
     storage_cleanup_failed: "无法释放空间，请重试。",
     storage_cleanup_confirm:
@@ -7671,7 +7746,8 @@ export const zh_CN = {
     partner_field_plan: "你打算如何推广 Aster",
     partner_company_placeholder: "示例评测",
     partner_contact_name_placeholder: "李明",
-    partner_plan_placeholder: "我会把 Aster 加入我的私密邮箱指南，并在视频中评测它。",
+    partner_plan_placeholder:
+      "我会把 Aster 加入我的私密邮箱指南，并在视频中评测它。",
     partner_site_type_review_site: "评测或比较网站",
     partner_site_type_blog: "博客或出版物",
     partner_site_type_video: "视频或社交频道",
@@ -7701,7 +7777,7 @@ export const zh_CN = {
     partner_error_plan: "请用至少 20 个字符描述你的计划。",
     partner_error_rate_limited: "你已达到今天的申请次数上限。请明天再试。",
     partner_error_send:
-      "你的申请未发送。请重试，或发送电子邮件至 hello@astermail.org。",
+      "你的申请未发送。请重试，或发送电子邮件至 hello@aster.me。",
     affiliate_status_title: "品牌联盟伙伴状态",
     affiliate_status_description:
       "您已加入 Aster Mail 联盟计划，只要被推荐的订阅者保持订阅状态，您就可对其每一笔付款获得 {{ percent }}% 的佣金。",
@@ -7743,7 +7819,7 @@ export const zh_CN = {
       "付款将进行人工审核，通常在3-5个工作日内处理完成。",
     affiliate_payout_email_subject: "联盟付款申请",
     affiliate_payout_instructions:
-      "在下方申请付款，我们将为您打开一封预填好的邮件发送至 hello@astermail.org。",
+      "在下方申请付款，我们将为您打开一封预填好的邮件发送至 hello@aster.me。",
     affiliate_copy_template: "申请付款",
     affiliate_template_copied: "付款申请已创建",
     affiliate_payout_email_body:
@@ -8135,7 +8211,8 @@ export const zh_CN = {
     purchased_dns_lock_lapsed: "此域名已过期，因此编辑已关闭。续订后即可更改。",
     purchased_dns_lock_suspended: "此域名已被暂停，因此编辑已关闭。",
     purchased_dns_lock_editing_off: "你可以查看这些记录，但目前无法编辑。",
-    purchased_dns_no_zone: "Aster 不管理此域名的 DNS 记录。如需更改，请联系支持团队。",
+    purchased_dns_no_zone:
+      "Aster 不管理此域名的 DNS 记录。如需更改，请联系支持团队。",
     purchased_dns_unlock_title: "确认是你本人",
     purchased_dns_add: "添加记录",
     purchased_dns_add_title: "添加记录",
@@ -8261,7 +8338,7 @@ export const zh_CN = {
     domain_purchase_purchased_label: "已购域名",
     domain_purchase_purchased_empty: "暂无已购域名",
     domain_purchase_renewal_empty_desc:
-      "After you buy a domain, you can turn on automatic renewal here so it never lapses.",
+      "购买域名后，您可以在此开启自动续费，避免域名过期。",
     domain_purchase_purchased_expires: "{{date}} 到期",
     domain_purchase_purchased_in_progress: "正在设置...",
     domain_purchase_purchased_awaiting: "等待付款",
@@ -8597,9 +8674,9 @@ export const zh_CN = {
       "将 Aster 与 Thunderbird、Apple Mail、Outlook 或任何 IMAP/JMAP 客户端配合使用。Aster Bridge 在您的电脑上运行，在本机解密您的邮件，然后将其交给您的邮件客户端。",
     desktop_bridge_set_up: "设置 {{client}}",
     desktop_bridge_install_hint:
-      "必须安装并运行 Aster Bridge。请前往“设置 > Bridge”下载。",
+      "必须安装并运行 Aster Bridge。请前往“设置 > 导入和导出 > Bridge”下载。",
     desktop_bridge_not_opened:
-      "Aster Bridge 未打开。请确认它已安装并正在运行，或前往“设置 > Bridge”下载。",
+      "Aster Bridge 未打开。请确认它已安装并正在运行，或前往“设置 > 导入和导出 > Bridge”下载。",
     desktop_bridge_opening: "正在打开 Aster Bridge...",
     desktop_bridge_upgrade_title: "使用您喜欢的邮件客户端",
     desktop_bridge_upgrade_description:
@@ -8644,9 +8721,12 @@ export const zh_CN = {
     block_remote_fonts_description: "阻止邮件从外部服务器加载字体",
     block_remote_css_label: "屏蔽远程样式表",
     trusted_image_domains_label: "受信任的图片域名",
-    trusted_image_domains_description: "来自这些域名且通过验证的邮件会自动加载图片。",
-    trusted_image_domains_empty: "您尚未信任任何域名。要添加域名，请打开一封隐藏了图片的邮件。",
-    trusted_image_domains_full: "最多可以信任 {{max}} 个域名。要添加其他域名，请先在设置中移除一个。",
+    trusted_image_domains_description:
+      "来自这些域名且通过验证的邮件会自动加载图片。",
+    trusted_image_domains_empty:
+      "您尚未信任任何域名。要添加域名，请打开一封隐藏了图片的邮件。",
+    trusted_image_domains_full:
+      "最多可以信任 {{max}} 个域名。要添加其他域名，请先在设置中移除一个。",
     trusted_image_domains_remove: "移除 {{domain}}",
     block_remote_css_description: "阻止邮件从外部服务器加载样式表",
     strip_exif_on_compose_label: "清除图片元数据",
@@ -8673,6 +8753,7 @@ export const zh_CN = {
     account_security_hide_title: "隐藏安全评分？",
     account_security_hide_message: "安全评分将不再显示在你的安全设置中。",
     protection_breakdown_title: "保护详情",
+    protection_turned_on: "{{name}}已开启。",
     security_center_recommended: "建议的操作",
     security_center_protected: "已保护",
     security_center_all_clear: "所有保护均已开启。",
@@ -8911,7 +8992,7 @@ export const zh_CN = {
     oauth_reason_token_exchange_failed:
       "连接未能完成。请重试。您的其他账户未受影响。",
     oauth_reason_provider_not_configured:
-      "Aster 尚未设置此服务提供商。如需帮助，请联系 hello@astermail.org。",
+      "Aster 尚未设置此服务提供商。如需帮助，请联系 hello@aster.me。",
     oauth_reason_invalid_provider:
       "无法识别此服务提供商。请从列表中选择受支持的服务提供商。",
     oauth_reason_account_creation_failed: "无法完成关联账户的设置。请重试。",
@@ -8919,7 +9000,7 @@ export const zh_CN = {
       "无法从服务提供商处获取您的邮箱地址。请重试。如果仍然失败，请改用手动 IMAP 选项。",
     oauth_reason_session_expired: "登录会话已过期。请重试。",
     oauth_reason_encryption_error:
-      "无法保护此连接。请重试。如果问题仍然存在，请联系 hello@astermail.org。",
+      "无法保护此连接。请重试。如果问题仍然存在，请联系 hello@aster.me。",
     oauth_reason_internal_error: "服务器出现问题。请稍后重试。",
     oauth_reason_unknown: "出现问题。请重试。",
     oauth_reason_wrong_account:
@@ -9020,7 +9101,8 @@ export const zh_CN = {
     signature_copy_name: "{{name}}（副本）",
     signature_stays_in_list: "其签名仍保留在您的列表中。",
     signatures_stay_with_addresses: "签名仍保留在相同的邮箱地址上。",
-    address_change_effect_alias_body_keeps_signatures: "您为该别名设置的规则、转发和反向别名都会被移除。发送到该地址的邮件仍会送达，现在作为您的主要地址。",
+    address_change_effect_alias_body_keeps_signatures:
+      "您为该别名设置的规则、转发和反向别名都会被移除。发送到该地址的邮件仍会送达，现在作为您的主要地址。",
     signature_alias: "别名签名",
     signature_alias_conflict_error:
       "另一个签名已在使用此别名。请选择其他别名。",
@@ -9474,7 +9556,8 @@ export const zh_CN = {
     send_read_receipts_description: "让发件人知道您何时打开了他们的邮件。",
     alias_captcha_required: "要创建别名，请完成人机验证。",
     attach_public_key_title: "每封邮件都附加公钥",
-    attach_public_key_description: "当发件地址有对应密钥时，将您的 PGP 公钥作为 .asc 文件添加。定时发送的邮件不包含公钥。",
+    attach_public_key_description:
+      "当发件地址有对应密钥时，将您的 PGP 公钥作为 .asc 文件添加。定时发送的邮件不包含公钥。",
     obscure_subject_title: "隐藏加密邮件的主题",
     obscure_subject_description:
       "当邮件加密时，用三个点替换可见主题，并把真实主题放在加密部分中",
@@ -9565,7 +9648,7 @@ export const zh_CN = {
     domain_connect_not_found_title: "尚未找到",
     domain_connect_not_found_body:
       "DNS 更改可能需要几分钟才能生效。请稍后再检查。",
-    domain_connect_progress: "{{verified}} of {{total}} records verified.",
+    domain_connect_progress: "已验证 {{verified}} 条记录，共 {{total}} 条。",
     domain_connect_using_domain: "Aster 将使用 {{domain}}",
     domain_connect_howto_signin:
       "登录你管理域名 DNS 的网站，通常就是你购买域名的公司。",
@@ -9693,7 +9776,7 @@ export const zh_CN = {
     fam_kids_create: "保留",
     fam_kids_creating: "正在保留…",
     fam_kids_cancel: "取消",
-    fam_kids_created: "地址已保留 · 链接已复制",
+    fam_kids_created: "地址已保留，链接已复制",
     fam_kids_address_reserved: "地址已保留",
     fam_kids_create_failed: "无法保留该地址。请重试。",
     fam_kids_copy_link: "复制设置链接",
@@ -9783,7 +9866,7 @@ export const zh_CN = {
     fam_org_sec_session_count_other: "{{count}} 个活跃会话",
     fam_org_stat_seats_available_other: "{{count}} 个可用席位",
     fam_org_members_count_other:
-      "已使用 {{max}} 个席位中的 {{used}} 个 · {{count}} 个可用",
+      "已使用 {{max}} 个席位中的 {{used}} 个，{{count}} 个可用",
     account_resume_tooltip: "继续同步",
     category_info_newsletters: "您订阅的更新和邮件列表。",
     category_newsletters: "邮件订阅",
@@ -9819,16 +9902,24 @@ export const zh_CN = {
     protocol_tooltip_pop3:
       "Aster 仅从此账户的收件箱导入新邮件。删除等更改不会在两边之间同步。",
     sidebar_layout: "侧边栏布局",
-    sidebar_layout_description: "选择侧边栏各部分的顺序以及要显示的部分。",
+    other_mail_apps: "Aster Bridge",
+    hint_invite_friends: "分享链接并获得奖励",
+    hint_other_mail_apps:
+      "在 Thunderbird 和 Apple Mail 等应用中使用 Aster Mail",
+    sidebar_layout_description: "将项目拖动到任意顺序。关闭不使用的项目。",
+    sidebar_more_description: "“更多”下的项目会保持隐藏，直到您将其打开。",
+    sidebar_moved: "已将“{{name}}”移到第 {{position}} 位，共 {{total}} 位",
+    sidebar_drag_handle: "拖动以移动“{{name}}”",
+    category_muted_toast: "已将“{{name}}”静音。您不会收到相关通知。",
+    category_unmuted_toast: "已取消“{{name}}”静音。您将重新收到通知。",
     reset_sidebar_layout: "重置布局",
     sidebar_mail_section_description: "收件箱始终显示在侧边栏中。",
-    sidebar_mail_items: "邮件项目",
-    sidebar_mail_items_description: "选择在“邮件”部分中显示哪些邮箱。",
     sidebar_show_all_folders: "显示所有文件夹",
     sidebar_show_all_folders_description:
       "在侧边栏中显示所有文件夹，而不只是前五个。",
     sidebar_spam_unread_count: "在垃圾邮件上显示未读数",
-    sidebar_spam_unread_count_description: "显示垃圾邮件中有多少封未读邮件，以免错过误入其中的正常邮件。",
+    sidebar_spam_unread_count_description:
+      "显示垃圾邮件中有多少封未读邮件，以免错过误入其中的正常邮件。",
     sidebar_label_unread_count: "在标签上显示未读数",
     sidebar_label_unread_count_description: "显示每个标签中有多少个未读会话。",
     sidebar_move_section_up: "上移{{name}}",
@@ -10053,6 +10144,7 @@ export const zh_CN = {
 
     no_subject: "（无主题）",
     no_messages: "暂无消息",
+    select_message_to_read: "选择一条消息阅读",
     unread: "未读",
     mark_as_read: "标记为已读",
     mark_as_unread: "标记为未读",
@@ -10166,12 +10258,14 @@ export const zh_CN = {
     quote_check_recipients: "原文来自加密邮件。发送前请检查收件人。",
     confirm_quote_recipients: "确认收件人",
     quote_choice_title: "要包含原文吗？",
-    quote_choice_body: "这段文字来自加密邮件。如果包含，所有收到此邮件的人都能阅读。",
+    quote_choice_body:
+      "这段文字来自加密邮件。如果包含，所有收到此邮件的人都能阅读。",
     quote_choice_body_with_attachments:
       "这段文字和这些附件来自加密邮件。如果包含，所有收到此邮件的人都能阅读。附件：{{names}}",
     leave_out_quoted_text: "不包含",
     attach_encrypted_title: "要附加此邮件吗？",
-    attach_encrypted_body: "您收到此邮件时它是加密的。附加的副本已解密，因此所有收到它的人都能阅读。",
+    attach_encrypted_body:
+      "您收到此邮件时它是加密的。附加的副本已解密，因此所有收到它的人都能阅读。",
     attach_message_action: "附加",
     show_forwarded: "显示转发内容",
     hide_forwarded: "隐藏转发内容",
@@ -10248,7 +10342,7 @@ export const zh_CN = {
     self_destructs_in: "将在{{time}}后自毁",
     expires_in_time: "{{time}}后过期",
     cancel_scheduled_confirmation:
-      "这会取消这封定时邮件。此操作无法撤销，但您的草稿会保留。",
+      "这会取消这封定时邮件，并删除您写的内容。如需保留为草稿，请打开邮件并选择“编辑”。",
     shipping_label_created: "已创建物流标签",
     shipping_shipped: "已发货",
     shipping_in_transit: "运输中",
@@ -10335,6 +10429,9 @@ export const zh_CN = {
     save_search: "保存此搜索",
     clear_search_data: "清除搜索数据",
     cancel_scheduled_email: "取消定时邮件",
+    cancel_scheduled_emails: "取消定时邮件",
+    cancel_scheduled_emails_body: "这会取消这些定时邮件，并删除您写的内容。",
+    older_emails: "更早的邮件",
     email_content: "邮件内容",
     remove_attachment: "移除附件",
     keep_scheduled: "保持定时",
@@ -10624,8 +10721,10 @@ export const zh_CN = {
     spam_tip_sender: "您已选择将此发件人的邮件移至垃圾邮件。",
     spam_tip_rule: "您的某条规则或地址设置将此邮件移至了垃圾邮件。",
     spam_tip_filter: "垃圾邮件过滤器将此邮件标记为疑似垃圾邮件。",
-    spam_tip_filter_unconfirmed: "垃圾邮件过滤器标记了此邮件，并且它未通过确认发件人身份的检查。",
-    spam_tip_caution: "除非您信任发件人，否则请勿打开链接或附件，也不要透露个人信息。",
+    spam_tip_filter_unconfirmed:
+      "垃圾邮件过滤器标记了此邮件，并且它未通过确认发件人身份的检查。",
+    spam_tip_caution:
+      "除非您信任发件人，否则请勿打开链接或附件，也不要透露个人信息。",
     attachment_chips_more: "+{{count}}更多",
     page_of_total: "第{{current}}页，共{{total}}页",
     page_jump_newest: "最新",
@@ -11097,7 +11196,8 @@ export const zh_CN = {
       "Aster 看不到你的密码，也无法读取你的邮件。如果你忘记密码，需要使用这些代码来恢复账户。",
     password_requirements: "密码要求",
     account_chooser_title: "选择账户",
-    account_chooser_body: "此地址与本设备上已登录的任何账户都不匹配。请选择一个账户以继续。",
+    account_chooser_body:
+      "此地址与本设备上已登录的任何账户都不匹配。请选择一个账户以继续。",
     account_chooser_signed_out_body: "请选择保存在此设备上的账户以继续。",
     account_chooser_empty: "本设备上没有已登录的账户。",
     passkey_verification: "使用 Passkey 验证",
@@ -11199,7 +11299,7 @@ export const zh_CN = {
     setting_up_account: "正在设置您的账户",
     save_recovery_codes: "保存恢复代码",
     store_codes_safely:
-      "请将这些代码保存在安全的地方。如果您忘记密码，它们是恢复账户的唯一方式。",
+      "请将它们保存在安全的地方，例如密码管理器或打印副本。每个代码只能使用一次。",
     download_key: "下载密钥",
     download_as_text: "下载为文本",
     recovery_download_failed: "无法下载文件。请重试。",
@@ -11215,7 +11315,7 @@ export const zh_CN = {
       "点击上方的“下一步”，即表示您已阅读并同意 Aster 的以下文件：",
     create_a_password: "创建密码",
     recommend_strong_password:
-      "请使用至少 12 个字符，包含大写字母、小写字母和数字。",
+      "请使用至少 12 个字符，包含大写字母、小写字母和数字",
     downloading: "正在下载...",
     copy_key: "复制密钥",
     copy_codes: "复制代码",
@@ -11253,7 +11353,7 @@ export const zh_CN = {
     recovery_email_required_gate_title: "需要恢复邮箱",
     recovery_email_required_gate_desc:
       "创建附加账户需要提供恢复邮箱。这有助于保护您的所有账户。",
-    username_min_length: "请使用至少 3 个字符。",
+    username_min_length: "请使用至少 3 个字符",
     username_max_length: "请使用少于 40 个字符。",
     username_alphanumeric:
       "可使用字母、数字和点。点不能位于开头、结尾，也不能连续。",
@@ -11270,6 +11370,11 @@ export const zh_CN = {
     password_error_uppercase: "至少包含一个大写字母。",
     password_error_lowercase: "至少包含一个小写字母。",
     password_error_number: "至少包含一个数字。",
+    password_hint_length: "请使用 12 个或更多字符",
+    password_hint_case: "请同时包含大写和小写字母",
+    password_hint_number: "请至少包含一个数字",
+    password_hint_confirm: "请再次输入以确认",
+    password_hint_good: "密码符合要求",
     password_rule_length: "至少 12 个字符",
     password_rule_case: "包含大写和小写字母",
     password_rule_number: "至少一个数字",
@@ -11350,7 +11455,7 @@ export const zh_CN = {
     recovery_backup_older:
       "此恢复代码打开的备份早于你的帐户密钥。请输入最新一组中的代码。",
     recovery_codes_start_with_aster:
-      "恢复代码的格式为 ASTER-XXXX-XXXX-XXXX-XXXX。旧版代码的格式为 ASTER-XXXX-XXXX-XXXX。请检查代码后重新输入。",
+      "恢复代码的格式为 ASTER-XXXX-XXXX-XXXX-XXXX。请检查代码后重新输入。",
     verifying_recovery_code: "验证恢复代码中...",
     recovery_session_expired:
       "此恢复会话已结束。请重新开始恢复。您的账户未受影响。",
@@ -11422,7 +11527,7 @@ export const zh_CN = {
     recovery_domain_hint: "选择与你的账户匹配的域名。",
     recovery_code_label: "恢复代码",
     recovery_code_hint:
-      "每个代码只能使用一次。代码格式为 ASTER-XXXX-XXXX-XXXX-XXXX。旧版代码的格式为 ASTER-XXXX-XXXX-XXXX。",
+      "每个代码只能使用一次。代码格式为 ASTER-XXXX-XXXX-XXXX-XXXX。",
     change_account: "使用其他地址",
     change_account_desc: "恢复其他 Aster 账户。",
     support_step_title: "联系支持团队",
@@ -11494,7 +11599,7 @@ export const zh_CN = {
     display_name_optional: "显示名称（可选）",
     compare_all_features: "比较所有功能",
     encryption_keys_local:
-      "您的加密密钥存储在本设备上，永远不会发送到我们的服务器。",
+      "您的私钥在存储前会在此设备上用您的密码加密，因此 Aster 无法读取。",
     optional_backup_email_desc:
       "添加来自其他提供商的恢复邮箱。这是可选的，但建议用于账户恢复。",
     verification_email_sent_to_desc:
@@ -11505,21 +11610,121 @@ export const zh_CN = {
     skip_verification: "跳过验证",
     recovery_email_required_notice: "需要备用邮箱以防止垃圾注册。",
     abuse_flagged_message:
-      "我们的安全系统暂时阻止了来自此网络的新注册。如果您认为这是误判，请联系 hello@astermail.org。",
+      "我们的安全系统暂时阻止了来自此网络的新注册。如果您认为这是误判，请联系 hello@aster.me。",
     abuse_blocked_device:
-      "此设备创建的 Aster 账户已达到上限。如果你认为这是误判，请联系 hello@astermail.org 并附上你的参考编号。",
+      "此设备创建的 Aster 账户已达到上限。如果你认为这是误判，请联系 hello@aster.me 并附上你的参考编号。",
     abuse_blocked_network:
-      "我们的安全系统已暂停来自此网络的新注册。请稍后再试，或切换到其他网络，或关闭 VPN。如果您认为这是误判，请联系 hello@astermail.org。",
+      "我们的安全系统已暂停来自此网络的新注册。请稍后再试，或切换到其他网络，或关闭 VPN。如果您认为这是误判，请联系 hello@aster.me。",
     abuse_blocked_proof:
-      "您的浏览器没有完成安全检查。请更新应用或重新加载页面，然后重试。如果问题持续出现，请联系 hello@astermail.org。",
+      "您的浏览器没有完成安全检查。请更新应用或重新加载页面，然后重试。如果问题持续出现，请联系 hello@aster.me。",
     abuse_blocked_risk:
-      "我们的安全系统无法验证此次注册。如需人工审核，请联系 hello@astermail.org 并附上你的参考编号。",
+      "我们的安全系统无法验证此次注册。如需人工审核，请联系 hello@aster.me 并附上你的参考编号。",
     abuse_block_reference: "参考编号：{{reference}}",
     install_limit_title: "此设备已达到账户数量上限",
     install_limit_body:
       "每台设备可创建的免费账户数量有限，此设备已达到上限。如需继续，请登录已有账户，或升级你的某个账户以添加更多账户。",
     install_limit_sign_in: "登录",
     install_limit_upgrade: "升级",
+    setup_address_title: "选择你的地址",
+    setup_address_available: "此地址可用",
+    setup_address_taken: "此地址已被占用",
+    setup_alias_available: "此别名可用",
+    setup_alias_taken: "此别名已被占用",
+    setup_name_label: "显示名称",
+    setup_source_title: "您要导入旧邮件吗？",
+    setup_source_question: "你可以把旧邮件一起带到 Aster。",
+    setup_source_other: "其他",
+    setup_source_new: "我想重新开始",
+    setup_source_old_placeholder: "name@example.com",
+    setup_source_old_address: "你原来的邮箱地址",
+    setup_source_private: "仅在你的设备上检查。",
+    setup_guide_skip: "我知道怎么操作",
+    setup_guide_show: "教我怎么操作",
+    setup_guide_open: "打开 {{provider}}",
+    setup_guide_next: "下一步",
+    setup_guide_step: "第 {{current}} 步，共 {{total}} 步",
+    setup_guide_two_title: "开启两步验证",
+    setup_guide_two_body: "Google 要求先开启此功能，Aster 才能复制您的邮件。如果已开启，请选择“下一步”。",
+    setup_guide_sign_in: "登录 {{provider}}",
+    setup_guide_two_select: "选择“开启两步验证”",
+    setup_guide_two_return: "按照步骤操作，然后返回此处",
+    setup_guide_code_title: "从 {{provider}} 获取代码",
+    setup_guide_code_body: "此代码称为应用专用密码。Aster 无需您的真实密码即可复制邮件。",
+    setup_guide_gmail_create: "输入 Aster 作为应用名称，然后选择“创建”",
+    setup_guide_yahoo_create: "在“外部连接”下，选择“创建应用密码”",
+    setup_guide_yahoo_generate: "输入 Aster，然后选择“生成密码”",
+    setup_guide_icloud_open: "选择“App 专用密码”",
+    setup_guide_icloud_generate: "选择“生成 App 专用密码”，然后输入 Aster",
+    setup_guide_copy: "复制代码",
+    setup_guide_example: "类似于 “{{example}}”",
+    setup_guide_missing: "找不到？您的帐户可能不允许使用应用专用密码。您可以改用邮件文件。",
+    setup_guide_export_title: "从 {{provider}} 下载邮件",
+    setup_guide_export_body: "此步骤需要使用电脑。",
+    setup_guide_proton_get: "下载 Proton Mail 导出工具并打开",
+    setup_guide_proton_run: "登录，输入 B 并按 Enter 键，然后输入 yes 并按 Enter 键",
+    setup_guide_proton_files: "完成后，在那台电脑上的 Aster 中导入 EML 文件",
+    setup_guide_proton_button: "获取导出工具",
+    setup_guide_other_find: "在旧邮箱的设置中，查找“导出”或“下载”",
+    setup_guide_other_format: "如果可以选择格式，请选择 MBOX 或 EML",
+    setup_guide_other_choose: "下载完成后，在此处选择文件",
+    setup_guide_outlook_body: "登录 Microsoft，然后选择“接受”。Aster 会为您复制旧邮件。",
+    setup_bring_title: "转移你的旧邮件",
+    setup_bring_old_provider: "原来的服务商",
+    setup_bring_sign_in: "使用 {{provider}} 登录",
+    setup_bring_sign_in_body: "将你的旧邮件从 {{provider}} 复制到 Aster。",
+    setup_bring_file: "选择邮件文件",
+    setup_bring_file_body: "上传从 {{provider}} 导出的邮件（MBOX 或 EML 文件）。",
+    setup_bring_started: "导入已开始，将在后台运行。",
+    setup_bring_storage: "你有 {{total}} GB 邮件。最新的 10 GB 会先导入。升级后可导入其余 {{rest}} GB。",
+    setup_bring_see_plans: "查看套餐",
+    setup_bring_not_now: "暂不",
+    setup_bring_change: "选择其他服务商",
+    setup_import_progress: "正在导入 {{done}}/{{total}} 封邮件",
+    setup_bring_email: "您的 {{provider}} 地址",
+    setup_bring_password_hint: "您平时使用的密码在这里无效。",
+    setup_bring_connect: "连接 {{provider}}",
+    setup_bring_limit:
+      "您的套餐不支持再连接一个账户。您可以改为选择邮件文件。",
+    setup_bring_sign_in_failed: "无法连接您的账户。请重试。",
+    setup_bring_password_refused:
+      "此密码未被接受。请创建应用专用密码并粘贴到此处。",
+    setup_bring_failed: "无法连接。请检查您的地址和应用专用密码，然后重试。",
+    setup_bring_popup: "浏览器阻止了登录窗口。请允许弹出窗口，然后重试。",
+    setup_import_starting: "正在开始导入",
+    setup_import_done: "导入已完成",
+    setup_mode_title: "您想从 {{provider}} 导入哪些邮件？",
+    setup_mode_all: "全部邮件",
+    setup_mode_all_tip: "旧邮件和新邮件。",
+    setup_mode_new: "仅新邮件",
+    setup_mode_new_tip: "从现在起收到的邮件。",
+    setup_mode_done: "{{provider}} 已连接",
+    setup_import_failed: "导入已停止。请重新连接以重新开始。",
+    setup_mail_title: "设置你的邮箱",
+    setup_stage_keys: "正在创建加密密钥",
+    setup_stage_lock: "正在用您的密码保护密钥",
+    setup_stage_inbox: "正在设置收件箱",
+    setup_mail_subtitle: "以下是推荐设置。你可以随意更改。",
+    setup_mail_images: "阻止远程图片",
+    setup_mail_images_tip: "发件人无法知道你何时打开邮件。",
+    setup_mail_notify: "通知",
+    setup_mail_notify_tip: "新邮件到达时通知你。",
+    setup_mail_conversation: "会话视图",
+    setup_mail_conversation_tip: "回复会与第一封邮件归为一组。",
+    setup_mail_undo: "撤销发送",
+    setup_mail_undo_tip: "发送后仍可纠正错误。",
+    setup_mail_seconds: "{{count}} 秒",
+    setup_mail_signature: "签名",
+    setup_mail_signature_tip: "在你发送的每封邮件末尾添加签名。",
+    setup_mail_two_factor: "两步登录",
+    setup_mail_two_factor_tip: "登录时需要输入验证码。",
+    setup_mail_two_factor_now: "立即设置",
+    setup_alias_title: "你的别名",
+    setup_alias_count: "已使用 {{used}}/{{limit}}",
+    setup_alias_help: "别名是用于商店和网站的独立地址。",
+    setup_alias_own: "自行创建",
+    setup_alias_remove_failed: "无法移除该别名。请稍后在“设置”中移除。",
+    setup_mail_later: "你可以随时在“设置”中更改。",
+    setup_mail_continue: "使用这些设置",
     onboarding_address_label: "你的 Aster 地址",
     onboarding_address_subtitle:
       "选择你的地址。一个 Aster 账户即可使用所有 Aster 服务。",
@@ -11662,7 +11867,7 @@ export const zh_CN = {
     academic_offer_continue: "继续",
     academic_offer_j_step1: "完成账户创建",
     academic_offer_j_step2:
-      "将记者证、编辑部页面或署名文章链接发送至 hello@astermail.org",
+      "将记者证、编辑部页面或署名文章链接发送至 hello@aster.me",
     academic_offer_j_step3: "7折优惠码将显示在设置的账单页面中",
     plan_star_description: "更多存储空间、更多别名，以及最多5个自定义域名。",
     plan_nova_description: "更多存储空间、自定义域名，以及无限别名。",
@@ -11724,8 +11929,10 @@ export const zh_CN = {
     window_prompt_message:
       "此浏览器无法在此页面上使用您的通行密钥。要完成操作，请在 app.astermail.org 的 Aster Mail 窗口中继续。",
     relay_title: "使用通行密钥确认",
-    relay_body: "{{app}} 请求你使用通行密钥或安全密钥进行确认。仅当这是你在 {{app}} 中发起的操作时才继续。",
-    relay_unavailable: "要使用通行密钥，请从 Aster 应用打开此窗口。你可以关闭此窗口。",
+    relay_body:
+      "{{app}} 请求你使用通行密钥或安全密钥进行确认。仅当这是你在 {{app}} 中发起的操作时才继续。",
+    relay_unavailable:
+      "要使用通行密钥，请从 Aster 应用打开此窗口。你可以关闭此窗口。",
     relay_done: "你可以关闭此窗口。",
     passkey_setup_cancelled: "Passkey 设置已取消。",
     security_key_not_found: "认证已取消，或此设备上没有可用的验证器。",
@@ -11778,12 +11985,16 @@ export const zh_CN = {
   },
   errors: {
     sending_limited: "发送受限",
-    sending_limited_body: "我们正在审核一些异常活动，在此期间限制了此账户的发送功能。你仍然可以阅读、搜索和导出所有邮件。",
-    sending_limited_body_verify: "我们正在审核一些异常活动，在此期间限制了此账户的发送功能。你仍然可以阅读、搜索和导出所有邮件。升级到付费套餐即可验证你的账户并恢复发送功能。",
+    sending_limited_body:
+      "我们正在审核一些异常活动，在此期间限制了此账户的发送功能。你仍然可以阅读、搜索和导出所有邮件。",
+    sending_limited_body_verify:
+      "我们正在审核一些异常活动，在此期间限制了此账户的发送功能。你仍然可以阅读、搜索和导出所有邮件。升级到付费套餐即可验证你的账户并恢复发送功能。",
     sending_limited_verify_action: "升级以验证",
     alias_removed_for_safety: "出于安全考虑已移除",
-    alias_removed_for_safety_body: "此别名已被移除，因为它看起来可能被用来冒充他人。",
-    alias_sending_disabled: "已关闭从此别名发送。要从此别名发送，请先开启发送功能。",
+    alias_removed_for_safety_body:
+      "此别名已被移除，因为它看起来可能被用来冒充他人。",
+    alias_sending_disabled:
+      "已关闭从此别名发送。要从此别名发送，请先开启发送功能。",
     auth_salt_collision:
       "由于服务器发送了不安全的值，登录已停止，没有解锁任何内容。请先联系支持团队，然后再重试。",
     legacy_login_salt_new_device:
@@ -11818,8 +12029,7 @@ export const zh_CN = {
       "邮箱或密码错误。请重试，或前往 astermail.org/reset 重置密码。",
     invalid_credentials_new_domain:
       "邮箱或密码错误。如果你尚未切换到 @aster.me，请使用你的 @astermail.org 或 @aster.cx 地址登录。",
-    session_expired:
-      "您的会话已结束。请重新登录以继续。您的数据和草稿已保存在服务器上。",
+    session_expired: "此会话已结束。为了您的安全，请重新登录。",
     try_again: "请重试。",
     sign_in_domain_unsupported:
       "请使用注册时的 astermail.org 或 aster.cx 地址登录。您自有域名的地址指向同一个账户。",
@@ -11853,7 +12063,7 @@ export const zh_CN = {
     wrong_vault_password:
       "该密码未能在此设备上解锁您的密钥。请重试。如果仍然失败，请前往 astermail.org/reset 使用恢复码。您在服务器上的数据没有变化。",
     vault_tampered:
-      "此设备上的加密数据与 Aster 的预期不符，可能存在被篡改的迹象。要查看，请前往“设置”>“安全”。如果警告再次出现，请联系 hello@astermail.org。您在服务器上的数据未发生变化。",
+      "此设备上的加密数据与 Aster 的预期不符，可能存在被篡改的迹象。要查看，请前往“设置”>“隐私和安全”。如果警告再次出现，请联系 hello@aster.me。您在服务器上的数据未发生变化。",
     vault_version_drift:
       "Aster 正在升级您来自旧版本的加密存储。您的数据是安全的，此过程只会进行一次。",
     vault_missing_key:
@@ -11865,7 +12075,7 @@ export const zh_CN = {
     decrypt_wrong_key:
       "此设备没有读取这封邮件所需的正确密钥。请退出并重新登录。您的邮件在服务器上是安全的。",
     decrypt_corrupt_ciphertext:
-      "这封邮件在服务器上，但下载过程中已损坏。请刷新并重试。如果仍然失败，请联系 hello@astermail.org。",
+      "这封邮件在服务器上，但下载过程中已损坏。请刷新并重试。如果仍然失败，请联系 hello@aster.me。",
     decrypt_sender_error:
       "发件人加密这封邮件所用的格式 Aster 无法读取。请让发件人重新发送。您的其他邮件不受影响。",
     metadata_undecryptable_change:
@@ -11881,11 +12091,11 @@ export const zh_CN = {
     tor_plugin_missing:
       "Aster Mail 不支持 Tor。如需使用 Tor，请在 Tor Browser 中打开 Aster Mail。",
     cdn_relay_misconfigured:
-      "此构建版本未配置 CDN 中继。请在“设置”中切换为直连。如需帮助，请联系 hello@astermail.org。",
+      "此构建版本未配置 CDN 中继。请在“设置”中切换为直连。如需帮助，请联系 hello@aster.me。",
     device_repair_required:
       "此设备的密钥缺失。请从桌面应用重新配对此设备。您的账户和数据没有变化。",
     device_challenge_mismatch:
-      "此设备的身份验证不匹配，可能存在被篡改的迹象。请从您的桌面应用重新配对，如果该提示再次出现，请联系 hello@astermail.org。",
+      "此设备的身份验证不匹配，可能存在被篡改的迹象。请从您的桌面应用重新配对，如果该提示再次出现，请联系 hello@aster.me。",
     metadata_migration_stalled:
       "多次尝试后仍无法完成本地存储的升级。请检查网络连接，然后重新打开 Aster。您在服务器上的邮件是安全的。",
     failed_to_queue_email: "无法将此邮件加入发送队列。请重试。您的草稿已保存。",
@@ -11962,8 +12172,7 @@ export const zh_CN = {
       "某位收件人的加密密钥现在提供的保护比以前弱，因此未发送邮件。请对方打开 Aster 或更新应用，然后重试。",
     sent_copy_files_pending:
       "邮件已发送，但附件尚未出现在“已发送”中。请稍后重新打开 Aster Mail 以完成保存。",
-    sent_copy_files_failed:
-      "邮件已发送，但无法将附件保存到“已发送”。",
+    sent_copy_files_failed: "邮件已发送，但无法将附件保存到“已发送”。",
     sent_copy_keys_missing:
       "你的账户没有已发布的加密密钥，因此“已发送”中此邮件的副本可能无法在你的其他设备上打开。",
     recipient_lane_key_refused:
@@ -12004,8 +12213,7 @@ export const zh_CN = {
     incorrect_password: "密码不正确。请重试。您的账户未被锁定。",
     no_keys_available:
       "您的私钥在此设备上已锁定。请输入密码以解锁。服务器上的密钥未发生变化。",
-    session_expired_login:
-      "您的会话已结束。请重新登录以继续。您的数据和草稿已保存在服务器上。",
+    session_expired_login: "此会话已结束。为了您的安全，请重新登录。",
     saved_accounts_unavailable:
       "Aster 暂时无法读取已保存的账户。这些账户仍保存在此设备上。",
     session_identity_mismatch:
@@ -12015,7 +12223,7 @@ export const zh_CN = {
     key_material_unavailable:
       "您的私钥在此设备上已锁定。请输入密码以解锁。服务器上的密钥未发生变化。",
     storage_compromised:
-      "此设备上的加密数据与 Aster 的预期不符，可能存在被篡改的迹象。请退出并重新登录。如果警告再次出现，请立即联系 hello@astermail.org。服务器上的数据未发生变化。",
+      "此设备上的加密数据与 Aster 的预期不符，可能存在被篡改的迹象。请退出并重新登录。如果警告再次出现，请立即联系 hello@aster.me。服务器上的数据未发生变化。",
     registration_failed: "注册未能完成，未创建任何账户。请重新开始并再试一次。",
     registration_cancelled: "注册已取消",
     authentication_failed_webauthn:
@@ -12391,6 +12599,7 @@ export const zh_CN = {
     copy_name: "{{name}}（副本）",
     rule_duplicated: "已复制规则",
     duplicate_failed: "无法复制规则。请重试。",
+    rule_created: "规则已创建",
     rule_deleted: "已删除规则 {{name}}",
     delete_failed: "无法删除规则。请重试。",
     toggle_failed: "无法更新规则。请重试。",
@@ -12499,15 +12708,21 @@ export const zh_CN = {
     script_warning_unreachable: "此部分永远不会运行。",
     script_warning_no_effect: "此部分不起作用。",
     script_notes_title: "关于脚本过滤",
-    script_note_aster: "脚本会过滤来自 Aster 外部的新邮件。来自其他 Aster 地址的邮件不会被过滤。",
-    script_note_spam: "标记为垃圾邮件的邮件会留在垃圾邮件中，即使您的脚本将其归入其他文件夹。",
+    script_note_aster:
+      "脚本会过滤来自 Aster 外部的新邮件。来自其他 Aster 地址的邮件不会被过滤。",
+    script_note_spam:
+      "标记为垃圾邮件的邮件会留在垃圾邮件中，即使您的脚本将其归入其他文件夹。",
     script_note_other_rules: "您的其他邮件规则仍会运行。",
-    script_over_limit: "此脚本需要 {{needed}} 条邮件规则，而您的套餐还剩 {{available}} 条。请缩短脚本或升级套餐。",
-    script_out_of_date: "当前生效的过滤器与此脚本不一致。要更新过滤器，请保存脚本。",
-    script_unreadable: "无法显示您的脚本文本，但其过滤器仍然有效。要替换脚本，请输入新脚本并保存。要移除脚本，请选择“删除”。",
+    script_over_limit:
+      "此脚本需要 {{needed}} 条邮件规则，而您的套餐还剩 {{available}} 条。请缩短脚本或升级套餐。",
+    script_out_of_date:
+      "当前生效的过滤器与此脚本不一致。要更新过滤器，请保存脚本。",
+    script_unreadable:
+      "无法显示您的脚本文本，但其过滤器仍然有效。要替换脚本，请输入新脚本并保存。要移除脚本，请选择“删除”。",
     script_saved: "脚本已保存。",
     script_save_failed: "无法保存脚本。请重试。",
-    script_changed: "此脚本已在其他位置更改。要用您的版本替换该版本，请再次保存。",
+    script_changed:
+      "此脚本已在其他位置更改。要用您的版本替换该版本，请再次保存。",
     script_changed_elsewhere: "此脚本已在其他位置更改。请重试。",
     script_too_many_saves: "您保存的次数过多。请等待一分钟，然后重试。",
     script_folder_failed: "无法创建文件夹“{{name}}”。请重试。",
@@ -12538,7 +12753,8 @@ export const zh_CN = {
     script_problem_number: "数字无效。",
     script_problem_require_first: "请将“require”移到脚本开头。",
     script_problem_extension: "不支持扩展“{{name}}”。",
-    script_problem_not_required: "要使用此功能，请在脚本开头的“require”中添加“{{name}}”。",
+    script_problem_not_required:
+      "要使用此功能，请在脚本开头的“require”中添加“{{name}}”。",
     script_problem_command: "不支持命令“{{name}}”。",
     script_problem_test: "不支持测试“{{name}}”。",
     script_problem_option: "不支持选项“{{name}}”。",
@@ -12549,11 +12765,15 @@ export const zh_CN = {
     script_problem_flag: "不支持标志“{{name}}”。",
     script_problem_wildcards: "模式中的通配符过多。",
     script_problem_folder_missing: "文件夹“{{name}}”不存在。",
-    script_problem_folder_ambiguous: "有多个文件夹与“{{name}}”匹配。请重命名其中一个。",
-    script_problem_folder_label: "“{{name}}”是标签。脚本只能将邮件移动到文件夹。",
+    script_problem_folder_ambiguous:
+      "有多个文件夹与“{{name}}”匹配。请重命名其中一个。",
+    script_problem_folder_label:
+      "“{{name}}”是标签。脚本只能将邮件移动到文件夹。",
     script_problem_folder_closed: "脚本无法将邮件移动到“{{name}}”。",
-    script_problem_two_folders: "同一封邮件可能会进入两个位置。请在第一个位置后添加“stop;”。",
-    script_problem_discards_all: "此脚本会丢弃所有邮件。请在“discard”之前添加条件。",
+    script_problem_two_folders:
+      "同一封邮件可能会进入两个位置。请在第一个位置后添加“stop;”。",
+    script_problem_discards_all:
+      "此脚本会丢弃所有邮件。请在“discard”之前添加条件。",
     script_problem_complex: "脚本过于复杂。请缩短脚本或减少条件。",
     script_problem_rule_count: "脚本中的操作过多。请缩短脚本。",
   },
@@ -12633,8 +12853,7 @@ export const zh_CN = {
       "更新密钥期间成员列表发生了变化。Aster 已刷新列表。请重新更新密钥。",
     grant_revoked_open_mailbox:
       "已移除访问权限。要完成密钥更新，请打开该邮箱。",
-    rotated_open_mailbox:
-      "邮箱密码已更新。要完成密钥更新，请打开该邮箱。",
+    rotated_open_mailbox: "邮箱密码已更新。要完成密钥更新，请打开该邮箱。",
     revoke_rotation_pending:
       "已移除访问权限，但密钥未能更新。要完成操作，请点按“更新密钥”。在此之前，该成员仍保有访问权限。",
     created_grant_pending:
@@ -12891,6 +13110,7 @@ export const zh_CN = {
     invite_card_add: "添加到日历",
     invite_card_cancel: "已取消的日程",
     invite_card_canceled_chip: "已取消",
+    invite_card_mark_canceled: "标记为已取消",
     invite_card_guests: "宾客",
     invite_card_in_calendar: "已在您的日历中",
     invite_card_loading: "正在读取邀请...",
@@ -13129,11 +13349,11 @@ export const zh_CN = {
       "此设备已使用旧密钥关联到你的帐户。要重新关联，请先撤销旧关联。",
     link_device_replace_button: "撤销旧关联并继续",
     link_device_replace_failed:
-      "无法撤销旧关联。请在 设置 > 安全 > 受信任的设备 中撤销，然后重试。",
+      "无法撤销旧关联。请在 设置 > 隐私和安全 > 受信任的设备 中撤销，然后重试。",
     link_device_replace_held:
       "为保护你的帐户，Aster Guard 暂缓了旧关联的移除。暂缓结束后，请重新关联此设备。",
     link_device_not_allowed:
-      "此设备已使用旧密钥关联到你的帐户。请在 设置 > 安全 > 受信任的设备 中撤销，然后重新关联。",
+      "此设备已使用旧密钥关联到你的帐户。请在 设置 > 隐私和安全 > 受信任的设备 中撤销，然后重新关联。",
     mail_app_activates_at:
       "您的账户已批准此设备。它将在 {{date}} 启用并在那时登录。请保持 Aster 处于打开状态。",
     mail_app_activation_title: "正在等待此设备启用",
@@ -13480,6 +13700,8 @@ export const zh_CN = {
       "主题颜色, 配色, 紫色, 绿色, 玫瑰色, 橙色, 青色, 靛蓝, 琥珀色, 蓝色, 粉色, 黑色, oled, 强调色",
     custom_theme_title:
       "自定义主题, 自定义颜色, 调色板, 种子颜色, 高级主题, starplan",
+    fonts_title: "字体, 字型, 排版",
+    fill_all_icons: "填充图标, 图标样式, 实心图标",
     font_choice_title: "字体, 切换字体, 字型, 字体系列, starplan",
     writing_font_title: "撰写字体, 编辑器字体",
     email_font_choice_title: "邮件字体, 等宽字体, 阅读字体, 正文字体, courier",
@@ -13555,7 +13777,6 @@ export const zh_CN = {
     settings_search_connect_apple_mail:
       "连接 Apple Mail, 设置 Apple Mail, Mac 邮件",
     common_push_notifications: "推送通知, 开启通知, 关闭通知, 消息推送",
-    desktop_notifications: "桌面通知, 浏览器通知, 系统提醒",
     ext_v2_notify_sources_title: "通知来源, 外部账户, 已连接账户, 账户通知",
     notification_sound: "通知声音, 新邮件提示音, 音效, 播放声音, 静音",
     iconic_sounds: "标志性音效, 音效, 提示音, 发送音效, 撤销发送, Aster 音效",
@@ -13640,6 +13861,7 @@ export const zh_CN = {
     show_reply_buttons: "回复按钮, 转发按钮, 隐藏回复, 更简洁",
     show_inbox_footer: "页脚, 存储条, 隐藏页脚, 底部栏",
     show_side_panel: "显示侧面板, 联系人栏, 侧面板, 关闭侧面板",
+    reset_sidebar_layout: "重置侧边栏, 默认侧边栏, 恢复侧边栏",
     sidebar_layout:
       "侧边栏布局, 侧边栏排序, 隐藏文件夹, 隐藏标签, 隐藏别名, 隐藏侧边栏项目, 左侧面板",
     default_reply: "默认回复, 全部回复, 回复发件人",
@@ -13717,8 +13939,6 @@ export const zh_CN = {
     common_recovery_email:
       "恢复邮箱地址, 恢复邮箱, 备用邮箱, 重置邮箱, 忘记密码",
     recovery_email_reminder: "恢复邮箱提醒, 恢复提醒, 隐藏提醒, 不再显示",
-    auth_display_name_optional:
-      "显示名称, 姓名, 全名, 你的名字, 发件人名称, 个人资料",
     auth_profile_color: "个人资料颜色, 头像颜色, 首字母颜色",
     alias_delivery_folder: "投递到, 文件夹, 目标位置, 别名邮件路由",
     alias_delivery_label: "标签, 标记, 别名标签",
@@ -13751,6 +13971,9 @@ export const zh_CN = {
     language: "语言, 区域, 翻译, 界面语言, 地区",
     week_starts_on: "每周第一天, 周起始日, 星期一, 星期日, 星期六, 日历",
     auto_forward_title: "自动转发, 转发, 转发邮件, 重定向邮件",
+    message_list: "邮件列表, 收件箱, 列表",
+    keep_reading_pane_open: "保持阅读窗格打开, 始终显示预览",
+    reactions: "回应, 表情, 表情回应",
     reading_and_conversations: "阅读与会话, 阅读, 会话, 线程, 收件箱显示",
     calendar_invitations: "日历, 邀请, 会议, 日程, 自动添加",
     mark_as_read: "标记为已读, 已读状态, 未读, 标为已读, 已读回执, 延迟",
@@ -13785,15 +14008,10 @@ export const zh_CN = {
       "关闭窗口时从程序坞隐藏, 程序坞, 菜单栏, 应用切换器, 隐藏应用",
     download_location:
       "下载, 文件夹, 保存位置, 保存到, 下载路径, 附件, download, folder",
-    sidebar_mail_items:
-      "邮件项目, 侧边栏, 邮箱, 文件夹, 显示文件夹, 隐藏文件夹",
     sidebar_show_all_folders:
       "文件夹, 显示所有文件夹, 更多文件夹, 展开文件夹, 侧边栏",
     sidebar_spam_unread_count: "垃圾邮件, 未读, 数量, 计数, 侧边栏",
     sidebar_label_unread_count: "标签, 未读, 数量, 计数, 侧边栏",
-    quick_preview_text: "预览文本, 预览, 摘要, 邮件预览, 预览行数",
-    signature: "签名, 落款, 页脚",
-    haptic_feedback_title: "触感反馈, 触觉反馈, 振动, 震动, 反馈",
     haptic_feedback_label: "重要操作时振动, 触感反馈, 振动, 震动",
     customize_toolbar: "自定义工具栏, 工具栏, 操作, 按钮, 快捷操作",
     academic_discount_title:
@@ -13812,7 +14030,6 @@ export const zh_CN = {
     fam_org_manage_billing: "管理账单, 家庭账单, 家庭付款, 家庭套餐",
     family_leave: "退出家庭套餐, 离开家庭, 退出家庭组, 移除我",
     fam_org_add_member: "添加成员, 邀请, 家庭成员, 席位",
-    family_members: "成员, 家庭成员, 人员, 席位",
     fam_org_filters_new: "新建过滤器, 家庭过滤器, 组织过滤器",
     fam_org_sec_require_2fa: "强制双重验证, 要求 2FA, 强制两步验证, 家庭安全",
     fam_org_sec_grace: "新成员宽限期, 宽限期, 新成员, 设置时间",
@@ -13837,7 +14054,6 @@ export const zh_CN = {
     compose_default_font_color:
       "默认文字颜色, 字体颜色, 文字颜色, 写信, 默认颜色",
     compose_spellcheck: "拼写, 拼写检查, 红色下划线, 错别字, spelling",
-    reply_defaults_title: "回复, 回复设置, 引用",
     reply_include_quoted: "包含引用文本, 引用, 引用原文, 原始邮件, 回复",
     reply_prefix_subject: "在主题中添加 Re:, Re, 主题前缀, 回复主题",
     default_sender_title: "默认发件人, 发件地址, 发送身份, 别名, 身份",
@@ -13857,8 +14073,6 @@ export const zh_CN = {
     publish_keys_wkd_title:
       "将密钥发布到 WKD, WKD, 网络密钥目录, 发布密钥, 公钥",
     alias_pgp_title: "别名, PGP, 签名, 公钥, 密钥共享",
-    publish_to_keyservers_title:
-      "发布到密钥服务器, 密钥服务器, keys.openpgp.org, 发布密钥",
     keyserver_addresses_title: "要发布的地址, 密钥服务器, 发布地址, 公钥地址",
     key_fingerprint: "验证码, 指纹, 密钥指纹, 密钥 ID",
     external_key_algorithm: "算法, 加密算法, RSA, ECC, curve25519",
@@ -13868,10 +14082,8 @@ export const zh_CN = {
     external_key_your_key: "已导入的密钥, 导入的密钥, PGP 密钥, 自有密钥",
     external_key_publish_label:
       "为外部发件人发布, 发布密钥, 外部发件人, WKD, 公钥",
-    external_key_stop_publishing: "停止发布, 取消发布密钥, 隐藏密钥",
     encryption_keys: "加密密钥, 密钥, PGP 密钥, 密钥对",
     your_encryption_key: "OpenPGP 密钥, PGP 密钥, OpenPGP, 公钥, 指纹",
-    current_key_status: "当前密钥状态, 密钥状态, 密钥时长, 当前密钥",
     export_step_scope_title: "要导出的内容, 导出范围, 选择数据",
     export_scope_settings_title: "设置和规则, 导出设置, 导出规则, 备份设置",
     export_security_section_title: "需要验证, 验证, 确认身份, 导出安全",
@@ -13901,8 +14113,6 @@ export const zh_CN = {
     special_offers: "特别优惠, 优惠, 折扣, 促销, 营销",
     quiet_hours: "免打扰时段, 勿扰模式, 免打扰, 静音, 计划, 静音时段",
     enable_quiet_hours: "启用免打扰时段, 勿扰模式, 免打扰, 静音",
-    channels: "渠道, 通知渠道, 推送, 桌面",
-    sound_new_notifications: "新通知时播放声音, 声音, 提示音, 音效, 通知声音",
     referral_your_discount: "你的折扣, 折扣, 推荐折扣, 优惠",
     affiliate_program: "联盟计划, 推广联盟, 合作伙伴, 佣金, 赚钱",
     referral_claim_title: "你是受邀用户吗, 邀请码, 领取推荐奖励, 兑换码",
@@ -13912,28 +14122,23 @@ export const zh_CN = {
     referral_rewards: "奖励, 奖金, 免费存储空间, 赚取",
     referral_history: "推荐记录, 已邀请的好友, 历史推荐",
     account_recovery_title: "账户恢复, 恢复, 找回账户, 忘记密码, 恢复方式",
-    recovery_codes_show: "显示恢复码, 查看恢复码, 恢复码, 备用码",
     common_recover_data_title: "恢复数据, 找回数据, 锁定的数据, 解锁旧邮件",
     app_lock_pin: "PIN 应用锁, PIN, 应用锁, 锁定应用, PIN 码, 密码锁",
     basics_section_title: "基本设置, 基础, 密码, 账户安全",
     duress_pin: "胁迫 PIN, 紧急 PIN, 假 PIN, 被迫解锁, 胁迫",
     security_keys: "安全密钥, YubiKey, FIDO, webauthn, 通行密钥, 硬件密钥",
     password: "密码, 修改密码, 重置密码, 口令",
-    change_password: "修改密码, 更改密码, 重置密码, 密码, 口令",
     browsers_and_devices: "浏览器和设备, 会话, 设备, 浏览器, 已登录, 退出登录",
     trusted_2fa_title: "受信任的 2FA 设备, 受信任的设备, 记住设备, 跳过 2FA",
     authenticator_app:
       "2FA 身份验证器, 2FA, 双重验证, OTP, TOTP, 身份验证器, 多重验证",
-    two_factor_auth: "双重验证, 两步验证, 2FA, OTP, TOTP, 身份验证器, 多重验证",
     login_alerts_sessions_title: "登录提醒和会话, 登录提醒, 会话, 登录警报",
-    login_alerts: "登录提醒, 新登录, 登录通知",
-    session_security: "会话安全, 会话超时, 会话",
     recent_sign_ins: "最近登录, 登录历史, 登录记录",
     forward_secrecy: "前向保密, 完美前向保密, 棘轮, 密钥轮换, PFS",
-    encryption: "加密, PGP, OpenPGP, 密钥, 端到端加密",
     tracking_protection_title: "防跟踪保护, 跟踪器, 跟踪, 间谍像素, 隐私",
     images_section_title: "图片, 远程图片, 照片, 加载图片",
-    trusted_image_domains_label: "受信任的域名, 始终加载图片, 允许的域名, 图片例外",
+    trusted_image_domains_label:
+      "受信任的域名, 始终加载图片, 允许的域名, 图片例外",
     block_remote_images_label:
       "拦截远程图片, 远程图片, 加载图片, 外部图片, 屏蔽图片",
     html_content_section_title: "HTML 内容, HTML, 富内容, 样式, 字体",
@@ -13959,10 +14164,6 @@ export const zh_CN = {
     build: "构建, 版本, 构建号, 发行版",
     auth_privacy_policy: "隐私政策, 数据政策, 法律",
     auth_terms_of_service: "服务条款, 条款, 用户协议, 法律",
-    mail_view_keyboard_shortcuts:
-      "查看所有键盘快捷键, 键盘快捷键, 热键, 快捷键",
-    trusted_devices_revoke_all:
-      "全部撤销, 撤销所有设备, 移除设备, 取消信任所有设备",
     screener_title: "发件人筛选, 新发件人, 陌生发件人, 首次来信",
     screener_hold: "暂存邮件, 隔离, 批准发件人",
     screener_scope: "别名, 地址, 哪些地址",

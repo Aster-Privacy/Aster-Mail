@@ -17,182 +17,265 @@
 //
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//
-import { useRef, useState } from "react";
-import type { SidebarSectionId } from "@/lib/sidebar_layout";
-
-import { Button, SettingControlRow, SettingToggleRow } from "@aster/ui";
-import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/16/solid";
+import { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
+import {
+  Button,
+  Island,
+  IslandRow,
+  IslandSection,
+  SettingToggleRow,
+} from "@aster/ui";
+import {
+  Bars2Icon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+} from "@heroicons/react/16/solid";
+import { QueueListIcon } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { cn } from "@/lib/utils";
+import { use_drag_to_reorder } from "@/components/settings/behavior_section/use_drag_to_reorder";
 import {
-  SIDEBAR_MAIL_ITEM_LABEL_KEYS,
-  SIDEBAR_SECTION_LABEL_KEYS,
+  SIDEBAR_ITEM_LABEL_KEYS,
   use_sidebar_layout_controls,
 } from "@/components/settings/behavior_section/use_sidebar_layout_controls";
+import {
+  SIDEBAR_MORE_ID,
+  ids_under_more,
+  move_in_sidebar_order,
+  type SidebarOrderId,
+} from "@/lib/sidebar_order";
 
-const MOVE_BUTTON_CLASS =
-  "inline-flex h-7 w-7 items-center justify-center rounded-[var(--aster-radius-control)] text-txt-muted outline-none transition-colors hover:bg-surf-hover hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] disabled:pointer-events-none disabled:opacity-30";
+const ICON_BUTTON_CLASS =
+  "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-txt-muted outline-none transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] aria-disabled:pointer-events-none aria-disabled:opacity-30";
 
-export function SidebarLayoutSetting() {
+function mark_rows_under_more(
+  rows: HTMLElement[],
+  order: readonly SidebarOrderId[],
+) {
+  const held_at = rows.findIndex((row) => row.dataset.dragging);
+  const held = rows[held_at]?.dataset.sidebarOrderId as
+    SidebarOrderId | undefined;
+  const next = held ? move_in_sidebar_order(order, held, held_at) : order;
+  const under_more = ids_under_more(next);
+
+  rows.forEach((row) => {
+    if (under_more.has(row.dataset.sidebarOrderId as SidebarOrderId)) {
+      row.dataset.underMore = "true";
+    } else {
+      delete row.dataset.underMore;
+    }
+  });
+}
+
+function SidebarOrderList() {
   const { t } = use_i18n();
   const layout = use_sidebar_layout_controls();
-  const dragged = useRef<SidebarSectionId | null>(null);
-  const [drop_target, set_drop_target] = useState<SidebarSectionId | null>(
-    null,
-  );
+  const reduce_motion = useReducedMotion();
+  const [draft, set_draft] = useState<SidebarOrderId[] | null>(null);
+  const [announcement, set_announcement] = useState("");
+  const saved_key = layout.order.join();
+  const order = draft ?? layout.order;
+  const under_more = ids_under_more(order);
 
-  const render_move_buttons = (id: SidebarSectionId, name: string) => (
-    <span className="flex items-center gap-0.5">
-      <span
-        aria-hidden="true"
-        draggable
-        className="cursor-grab select-none px-2 text-txt-muted active:cursor-grabbing"
-        onDragStart={(event) => {
-          dragged.current = id;
-          event.dataTransfer.effectAllowed = "move";
-          event.dataTransfer.setData("text/plain", id);
-        }}
-        onDragEnd={() => {
-          dragged.current = null;
-          set_drop_target(null);
-        }}
-      >
-        &#8942;&#8942;
-      </span>
-      <button
-        aria-label={t("settings.sidebar_move_section_up", { name })}
-        className={MOVE_BUTTON_CLASS}
-        disabled={!layout.can_move(id, -1)}
-        type="button"
-        onClick={() => layout.move(id, -1)}
-      >
-        <ChevronUpIcon aria-hidden="true" className="h-4 w-4" />
-      </button>
-      <button
-        aria-label={t("settings.sidebar_move_section_down", { name })}
-        className={MOVE_BUTTON_CLASS}
-        disabled={!layout.can_move(id, 1)}
-        type="button"
-        onClick={() => layout.move(id, 1)}
-      >
-        <ChevronDownIcon aria-hidden="true" className="h-4 w-4" />
-      </button>
-    </span>
-  );
+  useEffect(() => set_draft(null), [saved_key]);
+
+  const announce = (id: SidebarOrderId, next: SidebarOrderId[]) =>
+    set_announcement(
+      t("settings.sidebar_moved", {
+        name: t(SIDEBAR_ITEM_LABEL_KEYS[id]),
+        position: next.indexOf(id) + 1,
+        total: next.length,
+      }),
+    );
+
+  const { list_ref, start_drag, remember_positions } = use_drag_to_reorder({
+    order_key: order.join(),
+    should_animate: !reduce_motion,
+    on_preview: (rows) => mark_rows_under_more(rows, order),
+    on_drop: (from, to) => {
+      const next = move_in_sidebar_order(order, order[from], to);
+
+      set_draft(next);
+      announce(order[from], next);
+      window.setTimeout(() => layout.save_order(next), 0);
+    },
+  });
+
+  const move_by = (id: SidebarOrderId, direction: -1 | 1) => {
+    const next = move_in_sidebar_order(
+      order,
+      id,
+      order.indexOf(id) + direction,
+      direction,
+    );
+
+    if (next.join() === order.join()) return;
+    remember_positions();
+    announce(id, next);
+    layout.save_order(next);
+  };
 
   return (
-    <>
-      <SettingControlRow
-        control={
-          <Button
-            disabled={layout.is_default}
-            size="sm"
-            variant="outline"
-            onClick={layout.reset}
-          >
-            {t("settings.reset_sidebar_layout")}
-          </Button>
-        }
-        control_width="auto"
-        description={t("settings.sidebar_layout_description")}
-        label={t("settings.sidebar_layout")}
-        layout="inline"
-      />
-
-      <>
-        {layout.sections.map((id) => {
-          const name = t(SIDEBAR_SECTION_LABEL_KEYS[id]);
+    <Island>
+      <div ref={list_ref} className="sidebar_order_list">
+        {order.map((id, index) => {
+          const name = t(SIDEBAR_ITEM_LABEL_KEYS[id]);
+          const is_movable_only = id === "inbox" || id === SIDEBAR_MORE_ID;
+          const is_hidden = layout.is_hidden(id);
 
           return (
             <div
               key={id}
-              className="sidebar_layout_drag_row"
-              data-drop-target={
-                drop_target === id && dragged.current !== id
-                  ? "true"
-                  : undefined
-              }
-              onDragOver={(event) => {
-                if (!dragged.current) return;
-                event.preventDefault();
-                event.dataTransfer.dropEffect = "move";
-                set_drop_target(id);
-              }}
-              onDragLeave={(event) => {
+              className="sidebar_order_row group"
+              data-hidden-item={is_hidden || undefined}
+              data-sidebar-order-id={id}
+              data-under-more={under_more.has(id) || undefined}
+              onPointerDown={(event) => {
+                if (event.button !== 0 || event.pointerType !== "mouse") return;
                 if (
-                  !event.currentTarget.contains(
-                    event.relatedTarget as Node | null,
+                  (event.target as HTMLElement).closest(
+                    "button, input, label, [role=switch]",
                   )
                 )
-                  set_drop_target(null);
-              }}
-              onDrop={(event) => {
-                if (!dragged.current) return;
+                  return;
                 event.preventDefault();
-                layout.move_to(dragged.current, id);
-                dragged.current = null;
-                set_drop_target(null);
+                start_drag(index, event.clientY);
               }}
             >
-              {id === "mail" ? (
-                <SettingControlRow
-                  control={render_move_buttons(id, name)}
-                  control_width="auto"
-                  description={t("settings.sidebar_mail_section_description")}
-                  label={name}
-                  layout="inline"
-                />
-              ) : (
-                <SettingToggleRow
-                  checked={!layout.is_hidden(id)}
-                  label={name}
-                  trailing={render_move_buttons(id, name)}
-                  on_change={(checked) => layout.set_hidden(id, !checked)}
-                />
-              )}
+              <button
+                aria-label={t("settings.sidebar_drag_handle", { name })}
+                className={cn(ICON_BUTTON_CLASS, "sidebar_order_handle")}
+                type="button"
+                onKeyDown={(event) => {
+                  const direction =
+                    event.key === "ArrowUp"
+                      ? -1
+                      : event.key === "ArrowDown"
+                        ? 1
+                        : 0;
+
+                  if (!direction) return;
+                  event.preventDefault();
+                  move_by(id, direction);
+                }}
+                onPointerDown={(event) => {
+                  if (event.button !== 0) return;
+                  event.preventDefault();
+                  event.currentTarget.focus();
+                  if (event.currentTarget.hasPointerCapture?.(event.pointerId))
+                    event.currentTarget.releasePointerCapture(event.pointerId);
+                  start_drag(index, event.clientY);
+                }}
+              >
+                <Bars2Icon aria-hidden="true" className="h-4 w-4" />
+              </button>
+              <IslandRow
+                className="min-w-0 flex-1"
+                description={
+                  id === "inbox"
+                    ? t("settings.sidebar_mail_section_description")
+                    : id === SIDEBAR_MORE_ID
+                      ? t("settings.sidebar_more_description")
+                      : undefined
+                }
+                label={name}
+                toggle={
+                  is_movable_only
+                    ? undefined
+                    : {
+                        checked: !is_hidden,
+                        on_change: (checked) => layout.set_hidden(id, !checked),
+                        size: "lg",
+                        aria_label: name,
+                      }
+                }
+                trailing={
+                  <span className="sidebar_order_moves flex items-center">
+                    <button
+                      aria-label={t("settings.sidebar_move_section_up", {
+                        name,
+                      })}
+                      className={ICON_BUTTON_CLASS}
+                      aria-disabled={index === 0}
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        move_by(id, -1);
+                      }}
+                    >
+                      <ChevronUpIcon aria-hidden="true" className="h-4 w-4" />
+                    </button>
+                    <button
+                      aria-label={t("settings.sidebar_move_section_down", {
+                        name,
+                      })}
+                      className={ICON_BUTTON_CLASS}
+                      aria-disabled={index === order.length - 1}
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        move_by(id, 1);
+                      }}
+                    >
+                      <ChevronDownIcon aria-hidden="true" className="h-4 w-4" />
+                    </button>
+                  </span>
+                }
+              />
             </div>
           );
         })}
-      </>
+      </div>
+      <p aria-live="polite" className="sr-only" role="status">
+        {announcement}
+      </p>
+    </Island>
+  );
+}
 
-      <SettingToggleRow
-        checked={layout.show_all_folders}
-        description={t("settings.sidebar_show_all_folders_description")}
-        label={t("settings.sidebar_show_all_folders")}
-        on_change={layout.set_show_all_folders}
-      />
+export function SidebarLayoutSetting() {
+  const { t } = use_i18n();
+  const layout = use_sidebar_layout_controls();
 
-      <SettingToggleRow
-        checked={layout.show_spam_unread}
-        description={t("settings.sidebar_spam_unread_count_description")}
-        label={t("settings.sidebar_spam_unread_count")}
-        on_change={layout.set_show_spam_unread}
-      />
+  return (
+    <IslandSection
+      bare
+      description={t("settings.sidebar_layout_description")}
+      icon={<QueueListIcon />}
+      title={t("settings.sidebar_layout")}
+    >
+      <SidebarOrderList />
 
-      <SettingToggleRow
-        checked={layout.show_label_unread}
-        description={t("settings.sidebar_label_unread_count_description")}
-        label={t("settings.sidebar_label_unread_count")}
-        on_change={layout.set_show_label_unread}
-      />
+      {!layout.is_default && (
+        <div className="flex justify-end">
+          <Button size="sm" variant="outline" onClick={layout.reset}>
+            {t("settings.reset_sidebar_layout")}
+          </Button>
+        </div>
+      )}
 
-      <SettingControlRow
-        description={t("settings.sidebar_mail_items_description")}
-        label={t("settings.sidebar_mail_items")}
-        layout="inline"
-      />
-
-      <>
-        {layout.mail_item_ids.map((id) => (
-          <SettingToggleRow
-            key={id}
-            checked={!layout.is_hidden(id)}
-            label={t(SIDEBAR_MAIL_ITEM_LABEL_KEYS[id])}
-            on_change={(checked) => layout.set_hidden(id, !checked)}
-          />
-        ))}
-      </>
-    </>
+      <Island>
+        <SettingToggleRow
+          checked={layout.show_all_folders}
+          description={t("settings.sidebar_show_all_folders_description")}
+          label={t("settings.sidebar_show_all_folders")}
+          on_change={layout.set_show_all_folders}
+        />
+        <SettingToggleRow
+          checked={layout.show_spam_unread}
+          description={t("settings.sidebar_spam_unread_count_description")}
+          label={t("settings.sidebar_spam_unread_count")}
+          on_change={layout.set_show_spam_unread}
+        />
+        <SettingToggleRow
+          checked={layout.show_label_unread}
+          description={t("settings.sidebar_label_unread_count_description")}
+          label={t("settings.sidebar_label_unread_count")}
+          on_change={layout.set_show_label_unread}
+        />
+      </Island>
+    </IslandSection>
   );
 }

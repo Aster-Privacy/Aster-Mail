@@ -267,7 +267,7 @@ export function Segmented<T extends string>({
             {opt.label}
             {opt.badge && (
               <span
-                className="ms-1.5 inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide"
+                className="ms-1.5 inline-flex items-center rounded-full px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide"
                 style={
                   active
                     ? {

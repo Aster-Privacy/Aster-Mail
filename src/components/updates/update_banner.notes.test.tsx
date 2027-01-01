@@ -19,6 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { reset_update_installer } from "./use_update_installer";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
@@ -43,7 +45,6 @@ vi.mock("@tauri-apps/plugin-updater", () => ({
     version: h.version,
     currentVersion: "1.4.63",
     body: MANIFEST_NOTES,
-    downloadAndInstall: async () => {},
     download: async () => {},
     install: async () => {},
   }),
@@ -93,6 +94,8 @@ describe("update notes", () => {
   };
 
   beforeEach(() => {
+
+    reset_update_installer();
     vi.useFakeTimers({ shouldAdvanceTime: true });
     h.version = "1.5.0";
     h.open_external.mockReset();

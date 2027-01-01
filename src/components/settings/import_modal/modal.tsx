@@ -18,14 +18,18 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useState, useCallback, useRef, useEffect, useId } from "react";
+import {
+  useState,
+  useCallback,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+} from "react";
 import {
   CheckCircleIcon,
-  DocumentArrowUpIcon,
+  FolderOpenIcon,
   InformationCircleIcon,
 } from "@heroicons/react/24/solid";
-import { XMarkIcon } from "@heroicons/react/20/solid";
-import { AnimatePresence, motion } from "framer-motion";
 import { Button, Island, IslandRow, Radio, UpgradeBtn } from "@aster/ui";
 
 import {
@@ -55,11 +59,19 @@ import {
 import { find_import_tag, resolve_import_tags } from "./import_tags";
 import { find_import_folder, resolve_import_folders } from "./import_folders";
 
+import { readable_error } from "@/lib/readable_error";
+import { FilePickList } from "@/components/ui/file_pick_list";
+import { MovingProgressBar } from "@/components/ui/moving_progress_bar";
+import {
+  Modal,
+  ModalBody,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
 import { use_auth } from "@/contexts/auth_context";
 import { use_folders } from "@/hooks/use_folders";
 import { use_tags } from "@/hooks/use_tags";
-import { use_should_reduce_motion } from "@/provider";
 import {
   compute_message_id_hash,
   type ParsedEmail,
@@ -151,8 +163,17 @@ import { import_msgid_hash } from "@/services/import/msgid_hash";
 import { is_account_domain, is_new_domain_live } from "@/lib/mail_domains";
 
 const IMPORT_REPORT_FILE_NAME = "aster-import-report.csv";
+const EXPECTED_SKIP_REASONS = new Set<ImportSkippedEntry["reason"]>([
+  "draft_skipped",
+  "trash_skipped",
+]);
 
-export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
+export function ImportModal({
+  is_open,
+  on_close,
+  on_imported,
+  provider,
+}: ImportModalProps) {
   const { t } = use_i18n();
   const { vault, user } = use_auth();
   const folders = use_folders();
@@ -168,9 +189,6 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
   plan_code_ref.current = plan_code;
 
-  const reduce_motion = use_should_reduce_motion();
-  const dialog_ref = useRef<HTMLDivElement>(null);
-  const title_id = useId();
   // Retain the last selected provider so the content stays stable while the
   // modal plays its exit animation (when `provider` is cleared to null).
   const [active_provider, set_active_provider] = useState<ImportSource>(
@@ -200,6 +218,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
     failure_reasons?: ImportFailureReason[];
     retry_count?: number;
     skipped?: ImportSkippedEntry[];
+    was_cancelled?: boolean;
   } | null>(null);
   const last_import_ref = useRef<{
     collection: ImportCollection;
@@ -222,12 +241,32 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
     new_labels: number;
   } | null>(null);
   const [error, set_error] = useState<string | null>(null);
-  const [is_dragging, set_is_dragging] = useState(false);
   const [is_cancelling, set_is_cancelling] = useState(false);
   const file_input_ref = useRef<HTMLInputElement>(null);
   const folder_input_ref = useRef<HTMLInputElement>(null);
   const cancel_ref = useRef(false);
   const picker_open_ref = useRef(false);
+
+  const was_cancelled = import_result?.was_cancelled ?? false;
+  const nothing_imported =
+    !!import_result &&
+    import_result.imported +
+      import_result.duplicates +
+      (import_result.attachments_filled ?? 0) ===
+      0 &&
+    (import_result.failed + import_result.invalid > 0 ||
+      (import_result.too_large ?? 0) > 0 ||
+      (import_result.skipped ?? []).some(
+        (entry) => !EXPECTED_SKIP_REASONS.has(entry.reason),
+      ));
+
+  const has_imported =
+    step === "complete" &&
+    (import_result?.imported ?? 0) + (import_result?.duplicates ?? 0) > 0;
+
+  useEffect(() => {
+    if (has_imported) on_imported?.();
+  }, [has_imported]);
 
   const reset_state = useCallback(() => {
     set_step("upload");
@@ -235,7 +274,6 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
     set_progress(null);
     set_import_result(null);
     set_error(null);
-    set_is_dragging(false);
     set_is_cancelling(false);
     set_parse_warnings([]);
     set_folder_prep_status(null);
@@ -256,31 +294,9 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
     if (provider) set_active_provider(provider);
   }, [provider]);
 
-  useEffect(() => {
-    if (!is_open) return;
-
-    const on_key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.stopPropagation();
-      handle_close();
-    };
-
-    window.addEventListener("keydown", on_key);
-
-    return () => window.removeEventListener("keydown", on_key);
-  }, [is_open, handle_close]);
-
-  useEffect(() => {
-    if (!is_open) return;
-
-    const previously_focused = document.activeElement as HTMLElement | null;
-    const frame = requestAnimationFrame(() => dialog_ref.current?.focus());
-
-    return () => {
-      cancelAnimationFrame(frame);
-      previously_focused?.focus?.();
-    };
-  }, [is_open]);
+  useLayoutEffect(() => {
+    if (is_open) reset_state();
+  }, [is_open, reset_state]);
 
   const handle_cancel = useCallback(() => {
     cancel_ref.current = true;
@@ -318,6 +334,8 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
       }
 
       set_step("progress");
+      set_progress(null);
+      set_folder_prep_status(null);
       set_is_processing(true);
       set_error(null);
 
@@ -473,6 +491,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
             invalid: 0,
             failed: 0,
             skipped: skipped_report(),
+            was_cancelled: true,
           });
           set_step("complete");
         };
@@ -1138,6 +1157,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
           trash_count,
           trash_mode: chosen_trash_mode,
           skipped: skipped_report(),
+          was_cancelled: final_status === "cancelled",
         });
         set_step("complete");
 
@@ -1166,10 +1186,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
           const mark_failed = () =>
             update_import_job(failed_job_id, {
               status: "failed",
-              error_message:
-                err instanceof Error
-                  ? err.message
-                  : t("settings.import_failed"),
+              error_message: readable_error(err, t("settings.import_failed")),
             });
 
           try {
@@ -1331,11 +1348,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
         await process_emails(collection, effective_source);
       } catch (err) {
-        set_error(
-          err instanceof Error
-            ? err.message
-            : t("settings.failed_to_parse_file"),
-        );
+        set_error(readable_error(err, t("settings.failed_to_parse_file")));
         set_is_processing(false);
       } finally {
         release_unload_guard();
@@ -1409,27 +1422,9 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
     set_step("upload");
   }, []);
 
-  const handle_drag_over = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      if (!is_processing) set_is_dragging(true);
-    },
-    [is_processing],
-  );
-
-  const handle_drag_leave = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    // Only clear the highlight when leaving the drop zone entirely, not when
-    // the cursor moves over a child element (which would otherwise flicker).
-    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-      set_is_dragging(false);
-    }
-  }, []);
-
   const handle_drop = useCallback(
     (e: React.DragEvent) => {
       e.preventDefault();
-      set_is_dragging(false);
       if (is_processing) return;
 
       const data_transfer = e.dataTransfer;
@@ -1552,7 +1547,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
       {should_review_attachments(attachment_messages, plan_code) && (
         <div className="flex flex-col items-start gap-2">
-          <p className="flex items-start gap-2 text-xs leading-relaxed text-amber-500">
+          <p className="flex items-start gap-2 text-xs leading-relaxed text-amber-700 dark:text-[var(--color-warning)]">
             <InformationCircleIcon
               aria-hidden="true"
               className="w-4 h-4 mt-px flex-shrink-0"
@@ -1588,10 +1583,10 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
       )}
 
       <div className="flex justify-end gap-2">
-        <Button size="md" variant="outline" onClick={handle_back_from_review}>
+        <Button variant="outline" onClick={handle_back_from_review}>
           {t("common.back")}
         </Button>
-        <Button size="md" variant="depth" onClick={handle_confirm_review}>
+        <Button variant="depth" onClick={handle_confirm_review}>
           {t("settings.import_review_start")}
         </Button>
       </div>
@@ -1603,87 +1598,48 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
       case "upload":
         return (
           <div className="space-y-4">
-            <div
-              aria-disabled={is_processing}
-              className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors outline-none ${
-                is_processing
-                  ? "cursor-default bg-surf-secondary border-edge-secondary opacity-70"
-                  : is_dragging
-                    ? "cursor-pointer bg-surf-tertiary border-brand"
-                    : "cursor-pointer bg-surf-secondary border-edge-secondary hover:border-brand/60 hover:bg-surf-tertiary/40 focus-visible:border-brand"
-              }`}
-              role="button"
-              tabIndex={is_processing ? -1 : 0}
-              onClick={handle_browse_click}
-              onDragLeave={handle_drag_leave}
-              onDragOver={handle_drag_over}
-              onDrop={handle_drop}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  handle_browse_click();
-                }
-              }}
-            >
-              <input
-                ref={file_input_ref}
-                multiple
-                accept=".mbox,.mbx,.eml,.emlx,.csv,.tsv,.pst,.ost,.txt,.json"
-                className="hidden"
-                type="file"
-                onChange={handle_file_input_change}
-              />
+            <input
+              ref={file_input_ref}
+              multiple
+              accept=".mbox,.mbx,.eml,.emlx,.csv,.tsv,.pst,.ost,.txt,.json"
+              className="hidden"
+              type="file"
+              onChange={handle_file_input_change}
+            />
 
-              <input
-                ref={folder_input_ref}
-                multiple
-                className="hidden"
-                type="file"
-                {...({ webkitdirectory: "", directory: "" } as Record<
-                  string,
-                  string
-                >)}
-                onChange={handle_folder_input_change}
-              />
+            <input
+              ref={folder_input_ref}
+              multiple
+              className="hidden"
+              type="file"
+              {...({ webkitdirectory: "", directory: "" } as Record<
+                string,
+                string
+              >)}
+              onChange={handle_folder_input_change}
+            />
 
-              <DocumentArrowUpIcon className="w-12 h-12 mx-auto mb-3 text-txt-muted" />
-
-              <p className="text-sm mb-2 text-txt-primary">
-                {is_dragging
-                  ? t("settings.drop_files_here")
-                  : t("settings.drag_drop_files")}
-              </p>
-              <p className="text-xs mb-4 text-txt-muted">
-                {t("settings.supported_import_formats")}
-              </p>
-
-              <div className="flex items-center justify-center gap-2">
-                <Button
-                  disabled={is_processing}
-                  size="md"
-                  variant="outline"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handle_browse_click();
-                  }}
-                >
-                  {t("settings.browse_files")}
-                  {is_processing && <ButtonSpinner />}
-                </Button>
-
-                <Button
-                  disabled={is_processing}
-                  size="md"
-                  variant="outline"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handle_browse_folder_click();
-                  }}
-                >
-                  {t("settings.browse_folder")}
-                </Button>
-              </div>
-            </div>
+            <FilePickList
+              disabled={is_processing}
+              rows={[
+                {
+                  id: "files",
+                  label: t("settings.browse_files"),
+                  description: t("settings.supported_import_formats"),
+                  icon: is_processing ? <Spinner size="sm" /> : undefined,
+                  on_press: handle_browse_click,
+                },
+                {
+                  id: "folder",
+                  label: t("settings.browse_folder"),
+                  icon: (
+                    <FolderOpenIcon aria-hidden="true" className="h-5 w-5" />
+                  ),
+                  on_press: handle_browse_folder_click,
+                },
+              ]}
+              on_drop={handle_drop}
+            />
 
             {!is_processing && (
               <p className="flex items-start gap-2 text-xs leading-relaxed text-txt-muted">
@@ -1703,17 +1659,14 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                     total: progress.total,
                   })}
                 </p>
-                <div className="w-full h-1.5 rounded-full overflow-hidden bg-surf-tertiary">
-                  <div
-                    className="h-full rounded-full bg-brand transition-all duration-300"
-                    style={{ width: `${progress.percentage}%` }}
-                  />
-                </div>
+                <MovingProgressBar percent={progress.percentage} />
               </div>
             )}
 
             {error && (
-              <p className="text-sm text-red-500 text-center">{error}</p>
+              <p className="text-sm text-red-600 dark:text-red-400 text-center">
+                {error}
+              </p>
             )}
           </div>
         );
@@ -1749,20 +1702,12 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                     total: progress.total,
                   })}
                 </p>
-                <div className="w-full h-2 rounded-full overflow-hidden bg-surf-tertiary">
-                  <div
-                    className="h-full rounded-full transition-all duration-300 bg-brand"
-                    style={{
-                      width: `${progress.percentage}%`,
-                    }}
-                  />
-                </div>
+                <MovingProgressBar percent={progress.percentage} />
               </>
             )}
             <Button
               className="mt-4"
               disabled={is_cancelling}
-              size="md"
               variant="outline"
               onClick={handle_cancel}
             >
@@ -1781,12 +1726,20 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
       case "complete":
         return (
           <div className="py-8 text-center">
-            <CheckCircleIcon
-              className="w-16 h-16 mx-auto mb-4"
-              style={{ color: "var(--color-success)" }}
-            />
+            {!was_cancelled && !nothing_imported && (
+              <CheckCircleIcon
+                className="w-16 h-16 mx-auto mb-4"
+                style={{ color: "var(--color-success)" }}
+              />
+            )}
             <h3 className="text-lg font-semibold mb-2 text-txt-primary">
-              {t("common.import_complete")}
+              {t(
+                was_cancelled
+                  ? "settings.status_cancelled"
+                  : nothing_imported
+                    ? "settings.status_failed"
+                    : "common.import_complete",
+              )}
             </h3>
             {import_result && (
               <div className="space-y-1">
@@ -1836,7 +1789,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                   </p>
                 )}
                 {(import_result.too_large ?? 0) > 0 && (
-                  <p className="text-xs text-red-500">
+                  <p className="text-xs text-red-600 dark:text-red-400">
                     {t("settings.import_too_large_skipped", {
                       count: import_result.too_large ?? 0,
                       limit: size_limit_mb(MAX_SINGLE_EMAIL_SIZE),
@@ -1844,7 +1797,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                   </p>
                 )}
                 {import_result.failed > 0 && (
-                  <p className="text-xs text-red-500">
+                  <p className="text-xs text-red-600 dark:text-red-400">
                     {t("settings.n_failed_count", {
                       count: import_result.failed,
                     })}
@@ -1867,7 +1820,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                   </button>
                 )}
                 {(import_result.folders_skipped ?? 0) > 0 && (
-                  <p className="text-xs text-amber-500">
+                  <p className="text-xs text-amber-700 dark:text-[var(--color-warning)]">
                     {t("settings.import_folders_skipped", {
                       count: import_result.folders_skipped ?? 0,
                     })}
@@ -1881,19 +1834,19 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                   </p>
                 )}
                 {(import_result.labels_skipped ?? 0) > 0 && (
-                  <p className="text-xs text-amber-500">
+                  <p className="text-xs text-amber-700 dark:text-[var(--color-warning)]">
                     {t("settings.import_labels_skipped", {
                       count: import_result.labels_skipped ?? 0,
                     })}
                   </p>
                 )}
                 {import_result.attachment_daily_limit && (
-                  <p className="text-xs text-amber-500">
+                  <p className="text-xs text-amber-700 dark:text-[var(--color-warning)]">
                     {t("settings.import_attachment_daily_limit")}
                   </p>
                 )}
                 {import_result.attachment_notice === "import_again" && (
-                  <p className="text-xs text-amber-500">
+                  <p className="text-xs text-amber-700 dark:text-[var(--color-warning)]">
                     {t("settings.import_attachments_skipped_retry", {
                       count: import_result.attachments_skipped ?? 0,
                     })}
@@ -1901,7 +1854,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                 )}
                 {import_result.attachment_notice === "upgrade" && (
                   <div className="mt-3 flex flex-col items-center gap-2">
-                    <p className="text-xs text-amber-500">
+                    <p className="text-xs text-amber-700 dark:text-[var(--color-warning)]">
                       {t("settings.import_attachments_skipped_free", {
                         count: import_result.attachments_skipped ?? 0,
                       })}
@@ -1921,7 +1874,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                 )}
                 {import_result.quota_exceeded && (
                   <div className="mt-3 flex flex-col items-center gap-2">
-                    <p className="text-xs text-amber-500">
+                    <p className="text-xs text-amber-700 dark:text-[var(--color-warning)]">
                       {t("settings.storage_quota_reached")}
                     </p>
                     <UpgradeBtn
@@ -1994,62 +1947,18 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
   };
 
   return (
-    <AnimatePresence onExitComplete={reset_state}>
-      {is_open && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center"
-          role="presentation"
-          onClick={(e) => e.target === e.currentTarget && handle_close()}
-        >
-          <motion.div
-            animate={{ opacity: 1 }}
-            aria-hidden="true"
-            className="absolute inset-0"
-            exit={{ opacity: 0 }}
-            initial={reduce_motion ? false : { opacity: 0 }}
-            style={{ backgroundColor: "var(--modal-overlay)" }}
-            transition={{ duration: reduce_motion ? 0 : 0.2 }}
-            onClick={handle_close}
-          />
-          <motion.div
-            ref={dialog_ref}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            aria-labelledby={title_id}
-            aria-modal="true"
-            className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)] outline-none"
-            exit={{ opacity: 0, scale: 0.97, y: 4 }}
-            initial={reduce_motion ? false : { opacity: 0, scale: 0.97, y: 4 }}
-            role="dialog"
-            tabIndex={-1}
-            transition={{
-              duration: reduce_motion ? 0 : 0.2,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-6 pt-5 pb-4">
-              <h2
-                className="text-[16px] font-semibold text-txt-primary"
-                id={title_id}
-              >
-                {t("settings.import_emails_title")}
-              </h2>
-              {step !== "progress" && (
-                <button
-                  aria-label={t("common.close")}
-                  className="p-1 rounded-[var(--aster-radius-control)] transition-colors hover:bg-[var(--aster-island-hover)]"
-                  type="button"
-                  onClick={handle_close}
-                >
-                  <XMarkIcon className="w-5 h-5 text-txt-muted" />
-                </button>
-              )}
-            </div>
-
-            <div className="px-6 pb-6">{render_step_content()}</div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+    <Modal
+      close_on_escape={!is_processing && step !== "review"}
+      close_on_overlay={!is_processing && step !== "review"}
+      is_open={is_open}
+      on_close={handle_close}
+      show_close_button={step !== "progress"}
+      size="md"
+    >
+      <ModalHeader>
+        <ModalTitle>{t("settings.import_emails_title")}</ModalTitle>
+      </ModalHeader>
+      <ModalBody className="pb-6">{render_step_content()}</ModalBody>
+    </Modal>
   );
 }

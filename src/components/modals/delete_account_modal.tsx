@@ -28,6 +28,7 @@ import {
   Modal,
   ModalHeader,
   ModalTitle,
+  ModalDescription,
   ModalBody,
   ModalFooter,
 } from "@/components/ui/modal";
@@ -201,6 +202,9 @@ export function DeleteAccountModal({
     >
       <ModalHeader>
         <ModalTitle>{t("settings.delete_your_account")}</ModalTitle>
+        <ModalDescription>
+          {t("settings.delete_account_grace_note")}
+        </ModalDescription>
       </ModalHeader>
 
       <ModalBody>
@@ -223,7 +227,10 @@ export function DeleteAccountModal({
               size="lg"
               type="password"
               value={password}
-              onChange={(e) => set_password(clamp_password(e.target.value))}
+              onChange={(e) => {
+                set_password(clamp_password(e.target.value));
+                set_error(null);
+              }}
             />
           </div>
 
@@ -244,14 +251,15 @@ export function DeleteAccountModal({
                 placeholder="000000"
                 size="lg"
                 value={totp_code}
-                onChange={(e) =>
+                onChange={(e) => {
                   set_totp_code(
                     e.target.value
                       .toUpperCase()
                       .replace(/[^A-Z0-9-]/g, "")
                       .slice(0, 20),
-                  )
-                }
+                  );
+                  set_error(null);
+                }}
               />
               <p className="text-xs" style={{ color: "var(--text-muted)" }}>
                 {t("settings.disable_2fa_code_hint")}
@@ -297,7 +305,7 @@ export function DeleteAccountModal({
       </ModalBody>
 
       <ModalFooter>
-        <Button disabled={is_deleting} variant="ghost" onClick={handle_close}>
+        <Button disabled={is_deleting} variant="outline" onClick={handle_close}>
           {t("common.cancel")}
         </Button>
         <Button

@@ -25,6 +25,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import {
   ArrowDownTrayIcon,
   ChatBubbleLeftRightIcon,
+  ClockIcon,
+  EnvelopeIcon,
   InformationCircleIcon,
 } from "@heroicons/react/24/solid";
 import {
@@ -58,6 +60,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert_dialog";
+import { use_unsaved_changes_guard } from "@/hooks/use_unsaved_changes_guard";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
@@ -122,6 +125,8 @@ export function ImportSection() {
   const [delete_messages_on_disconnect, set_delete_messages_on_disconnect] =
     useState(false);
   const [purging_tokens, set_purging_tokens] = useState<Set<string>>(new Set());
+
+  use_unsaved_changes_guard(purging_tokens.size > 0);
   const setup_account_tokens_ref = useRef<Set<string>>(new Set());
   const oauth_cancelled_ref = useRef(false);
   const oauth_poll_interval_ref = useRef<number | null>(null);
@@ -724,73 +729,68 @@ export function ImportSection() {
       {(is_loading_accounts || is_loading_jobs) && (
         <PageLoadingNotice test_id="import-loading" />
       )}
+      {accounts_load_failed && !is_loading_accounts && (
+        <LoadFailedNotice
+          on_retry={() => {
+            set_is_loading_accounts(true);
+            load_connected_accounts();
+          }}
+        />
+      )}
+
+      {!is_loading_accounts && connected_accounts.length > 0 && (
+        <IslandSection
+          bare
+          icon={<EnvelopeIcon />}
+          title={t("settings.connected_accounts_title")}
+        >
+          {connected_accounts.map((account) => (
+            <ConnectedAccountCard
+              key={account.id}
+              account={account}
+              is_purging={
+                purging_tokens.has(account.account_token) ||
+                account.last_sync_status === "purging"
+              }
+              is_setting_up_folders={
+                folder_setup_status === "setting_up" &&
+                oauth_setup_token === account.account_token
+              }
+              is_syncing={syncing_accounts.has(account.account_token)}
+              on_cancel_setup={handle_cancel_oauth_setup}
+              on_disconnect={handle_disconnect_click}
+              on_reconnect={(provider) => {
+                if (provider === "google") {
+                  set_gmail_sync_open(true);
+
+                  return;
+                }
+
+                const mapped = provider as ConnectProvider;
+
+                set_oauth_loading(provider);
+                set_connect_provider(mapped);
+              }}
+              on_refresh={load_connected_accounts}
+              on_sync={handle_sync}
+              on_sync_finished={(token) => {
+                set_syncing_accounts((prev) => {
+                  const next = new Set(prev);
+
+                  next.delete(token);
+
+                  return next;
+                });
+              }}
+            />
+          ))}
+        </IslandSection>
+      )}
+
       <IslandSection
-        bare
         description={t("settings.import_emails_description")}
         icon={<ArrowDownTrayIcon />}
         title={t("settings.import_emails_title")}
-      >
-        {accounts_load_failed && !is_loading_accounts && (
-          <LoadFailedNotice
-            on_retry={() => {
-              set_is_loading_accounts(true);
-              load_connected_accounts();
-            }}
-          />
-        )}
-
-        {!is_loading_accounts && connected_accounts.length > 0 && (
-          <IslandSection bare title={t("settings.connected_accounts_title")}>
-            {connected_accounts.map((account) => (
-              <ConnectedAccountCard
-                key={account.id}
-                account={account}
-                is_purging={
-                  purging_tokens.has(account.account_token) ||
-                  account.last_sync_status === "purging"
-                }
-                is_setting_up_folders={
-                  folder_setup_status === "setting_up" &&
-                  oauth_setup_token === account.account_token
-                }
-                is_syncing={syncing_accounts.has(account.account_token)}
-                on_cancel_setup={handle_cancel_oauth_setup}
-                on_disconnect={handle_disconnect_click}
-                on_reconnect={(provider) => {
-                  if (provider === "google") {
-                    set_gmail_sync_open(true);
-
-                    return;
-                  }
-
-                  const mapped = provider as ConnectProvider;
-
-                  set_oauth_loading(provider);
-                  set_connect_provider(mapped);
-                }}
-                on_refresh={load_connected_accounts}
-                on_sync={handle_sync}
-                on_sync_finished={(token) => {
-                  set_syncing_accounts((prev) => {
-                    const next = new Set(prev);
-
-                    next.delete(token);
-
-                    return next;
-                  });
-                }}
-              />
-            ))}
-          </IslandSection>
-        )}
-      </IslandSection>
-
-      <IslandSection
-        title={
-          connected_accounts.length > 0
-            ? t("settings.import_add_another")
-            : t("settings.import_choose_source")
-        }
       >
         {PROVIDERS.map((provider) => {
           const is_oauth = OAUTH_PROVIDERS.has(provider.id);
@@ -830,7 +830,7 @@ export function ImportSection() {
                         }
                       }}
                     >
-                      {t("settings.import_oauth_button")}
+                      {t("settings.connect_sign_in_microsoft")}
                     </Button>
                   )}
                   {provider.id === "gmail" && (
@@ -848,7 +848,7 @@ export function ImportSection() {
                     variant="outline"
                     onClick={() => set_selected_provider(provider.id)}
                   >
-                    {t("settings.import_manual_button")}
+                    {t("auth.setup_bring_file")}
                   </Button>
                 </span>
               }
@@ -862,7 +862,11 @@ export function ImportSection() {
       )}
 
       {!is_loading_jobs && recent_jobs.length > 0 && (
-        <IslandSection bare title={t("settings.recent_imports")}>
+        <IslandSection
+          bare
+          icon={<ClockIcon />}
+          title={t("settings.recent_imports")}
+        >
           {recent_jobs.map((job) => (
             <ImportJobCard
               key={job.id}
@@ -873,10 +877,12 @@ export function ImportSection() {
         </IslandSection>
       )}
 
-      <IslandSection title={t("settings.regroup_conversations_title")}>
+      <IslandSection
+        icon={<ChatBubbleLeftRightIcon />}
+        title={t("settings.regroup_conversations_title")}
+      >
         <IslandRow
           description={t("settings.regroup_conversations_description")}
-          icon={<ChatBubbleLeftRightIcon />}
           label={t("settings.regroup_conversations_label")}
           trailing={
             <Button
@@ -924,7 +930,11 @@ export function ImportSection() {
                 <span className="font-medium text-txt-secondary flex-shrink-0 tabular-nums">
                   {n}.
                 </span>
-                {t(("settings.import_manual_step_" + n) as TranslationKey)}
+                {n === 3
+                  ? t("settings.import_choose_file_step", {
+                      button: t("auth.setup_bring_file"),
+                    })
+                  : t(("settings.import_manual_step_" + n) as TranslationKey)}
               </li>
             ))}
           </ol>
@@ -972,18 +982,18 @@ export function ImportSection() {
         }}
       >
         <AlertDialogContent
-          className="gap-0 p-0 overflow-hidden max-w-[380px]"
+          className="gap-0 p-0"
           on_overlay_click={() => {
             set_disconnect_token(null);
             set_delete_messages_on_disconnect(false);
           }}
         >
           <div className="px-6 pt-6 pb-5">
-            <AlertDialogHeader className="space-y-2">
-              <AlertDialogTitle className="text-base font-semibold">
+            <AlertDialogHeader>
+              <AlertDialogTitle>
                 {t("settings.disconnect_title")}
               </AlertDialogTitle>
-              <AlertDialogDescription className="text-sm leading-normal">
+              <AlertDialogDescription>
                 {t("settings.disconnect_confirm")}
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -1013,18 +1023,12 @@ export function ImportSection() {
               </label>
             </div>
           </div>
-          <AlertDialogFooter className="flex-row gap-3 px-6 pb-6 pt-2 sm:justify-end">
+          <AlertDialogFooter className="px-6 pb-6 pt-2">
             <AlertDialogCancel asChild>
-              <Button className="mt-0 max-sm:flex-1" variant="outline">
-                {t("common.cancel")}
-              </Button>
+              <Button variant="outline">{t("common.cancel")}</Button>
             </AlertDialogCancel>
             <AlertDialogAction asChild>
-              <Button
-                className="max-sm:flex-1"
-                variant="destructive"
-                onClick={handle_disconnect_confirm}
-              >
+              <Button variant="destructive" onClick={handle_disconnect_confirm}>
                 {t("settings.disconnect_button")}
               </Button>
             </AlertDialogAction>

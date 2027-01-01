@@ -35,6 +35,7 @@ import {
 } from "./reply_modal_types";
 import { use_reply_modal_state } from "./use_reply_modal_state";
 
+import { readable_error } from "@/lib/readable_error";
 import { has_invalid_pending_recipient } from "@/components/modals/hooks/use_forward_modal/helpers";
 
 import { prepare_image_attachments } from "@/services/image_size_reduction";
@@ -141,7 +142,11 @@ import { ignore_error } from "@/lib/ignore_error";
 import { outgoing_html_to_plain_text } from "@/lib/outgoing_plain_text";
 import { trim_outgoing_trailing_blanks } from "@/lib/outgoing_trailing_blanks";
 import { read_file_bytes } from "@/lib/read_file_bytes";
-import { app_locale, get_display_time_zone } from "@/utils/date_format";
+import {
+  app_locale,
+  format_datetime_hint,
+  get_display_time_zone,
+} from "@/utils/date_format";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { QUOTE_IMAGE_WAIT_MS, settle_within } from "@/lib/quoted_inline_images";
@@ -1010,10 +1015,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
         is_plain_text_mode,
         selected_sender.display_name,
       ).catch((error: unknown) => ({
-        error:
-          error instanceof Error
-            ? error.message
-            : t("common.failed_to_send_reply"),
+        error: readable_error(error, t("common.failed_to_send_reply")),
       }));
 
       if (ext_result.error) {
@@ -1432,10 +1434,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
         delay_ms,
       ).catch((error: unknown) => ({
         success: false as const,
-        error:
-          error instanceof Error
-            ? error.message
-            : t("common.failed_to_send_reply"),
+        error: readable_error(error, t("common.failed_to_send_reply")),
         queued_id: undefined,
         thread_token: undefined,
         is_server_queued: undefined,
@@ -1767,6 +1766,14 @@ export function use_reply_modal(props: UseReplyModalProps) {
       await discard_sent_draft();
 
       on_close();
+      show_toast(
+        `${t("mail.scheduled_for")} ${format_datetime_hint(scheduled_time, true)}`,
+        "success",
+      );
+
+      if (outgoing_priority(priority)) {
+        show_toast(t("common.scheduled_no_priority"), "info");
+      }
 
       if (
         await resolve_attach_public_key(
@@ -1831,6 +1838,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     flush_typed_text,
     confirm_draft_options,
     current_draft_fields,
+    priority,
   ]);
 
   handle_send_ref.current = handle_send;
@@ -1946,6 +1954,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
   useEffect(() => {
     if (!is_open) {
+      set_priority("normal");
       set_show_from_mismatch(false);
       set_send_after_sender_switch(false);
       set_from_banner_dismissed(false);

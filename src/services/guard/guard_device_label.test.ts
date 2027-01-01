@@ -32,18 +32,18 @@ const ANDROID_CHROME =
 
 describe("guard_device_label", () => {
   it("names the browser and system", () => {
-    expect(guard_device_label(WIN_CHROME, false)).toBe("Chrome · Windows");
-    expect(guard_device_label(MAC_SAFARI, false)).toBe("Safari · macOS");
-    expect(guard_device_label(LINUX_FIREFOX, false)).toBe("Firefox · Linux");
-    expect(guard_device_label(ANDROID_CHROME, false)).toBe("Chrome · Android");
+    expect(guard_device_label(WIN_CHROME, false)).toBe("Chrome, Windows");
+    expect(guard_device_label(MAC_SAFARI, false)).toBe("Safari, macOS");
+    expect(guard_device_label(LINUX_FIREFOX, false)).toBe("Firefox, Linux");
+    expect(guard_device_label(ANDROID_CHROME, false)).toBe("Chrome, Android");
   });
 
   it("names the desktop app with its system", () => {
     expect(guard_device_label(WIN_CHROME, true)).toBe(
-      "Aster Mail desktop · Windows",
+      "Aster Mail desktop, Windows",
     );
     expect(guard_device_label(LINUX_FIREFOX, true)).toBe(
-      "Aster Mail desktop · Linux",
+      "Aster Mail desktop, Linux",
     );
   });
 

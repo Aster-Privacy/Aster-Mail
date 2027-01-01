@@ -20,7 +20,7 @@
 //
 import type { DecryptedCalendarEvent } from "@/types/calendar";
 
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect } from "vitest";
 
 import {
   HOUR_HEIGHT,
@@ -174,5 +174,46 @@ describe("next_draft_start", () => {
 
   it("uses nine in the morning on another day", () => {
     expect(next_draft_start(new Date(at(23, 50)), day, false)).toBe(540);
+  });
+});
+
+describe("layout_day on days when the clocks change", () => {
+  let previous_zone: string | undefined;
+
+  beforeEach(() => {
+    previous_zone = process.env.TZ;
+    process.env.TZ = "America/New_York";
+  });
+
+  afterEach(() => {
+    if (previous_zone === undefined) {
+      delete process.env.TZ;
+    } else {
+      process.env.TZ = previous_zone;
+    }
+  });
+
+  it.each([
+    [2026, 2, 8],
+    [2026, 10, 1],
+  ])("places events at their clock time on %i-%i-%i", (year, month, date) => {
+    const placed = layout_day(
+      [
+        make_event(
+          "lunch",
+          new Date(year, month, date, 12).toISOString(),
+          new Date(year, month, date, 13).toISOString(),
+        ),
+        make_event(
+          "late",
+          new Date(year, month, date, 22).toISOString(),
+          new Date(year, month, date + 1, 2).toISOString(),
+        ),
+      ],
+      new Date(year, month, date),
+    ).timed;
+
+    expect(placed[0]).toMatchObject({ start_minute: 720, end_minute: 780 });
+    expect(placed[1]).toMatchObject({ start_minute: 1320, end_minute: 1440 });
   });
 });

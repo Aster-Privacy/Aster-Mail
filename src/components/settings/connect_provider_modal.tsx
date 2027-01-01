@@ -24,7 +24,14 @@ import { useState, useRef, useEffect } from "react";
 import { ArrowRightIcon, LockClosedIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
-import { Modal, ModalBody } from "@/components/ui/modal";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -86,6 +93,7 @@ const PROVIDER_THEME: Record<ConnectProvider, ProviderTheme> = {
   google: {
     icon: (
       <img
+        draggable={false}
         alt=""
         aria-hidden="true"
         className="w-9 h-9 object-contain"
@@ -98,6 +106,7 @@ const PROVIDER_THEME: Record<ConnectProvider, ProviderTheme> = {
   microsoft: {
     icon: (
       <img
+        draggable={false}
         alt=""
         aria-hidden="true"
         className="w-9 h-9 object-contain"
@@ -110,6 +119,7 @@ const PROVIDER_THEME: Record<ConnectProvider, ProviderTheme> = {
   yahoo: {
     icon: (
       <img
+        draggable={false}
         alt=""
         aria-hidden="true"
         className="w-9 h-9 object-contain"
@@ -121,12 +131,23 @@ const PROVIDER_THEME: Record<ConnectProvider, ProviderTheme> = {
   },
 };
 
-export function ConnectProviderModal({
+const POPUP_FEATURES = "width=600,height=700,scrollbars=yes,resizable=yes";
+
+interface UseConnectProviderOptions extends ConnectProviderModalProps {
+  stay_on_page?: boolean;
+  on_error?: (message: string) => void;
+  on_limit?: () => void;
+}
+
+export function use_connect_provider({
   provider,
   await_setup,
   on_close,
   on_oauth_success,
-}: ConnectProviderModalProps) {
+  stay_on_page = false,
+  on_error = (message) => show_toast(message, "error"),
+  on_limit = () => show_plan_limit_upgrade({ resource: "external accounts" }),
+}: UseConnectProviderOptions) {
   const { t } = use_i18n();
   const [is_loading, set_is_loading] = useState(false);
   // Tears down the OAuth popup listener/timers without touching component state.
@@ -152,12 +173,21 @@ export function ConnectProviderModal({
     }
   }, [provider]);
 
-  if (!provider) return null;
-
-  const theme = PROVIDER_THEME[provider];
   const desktop = is_tauri();
 
   const handle_connect = async () => {
+    if (!provider) return;
+    const early_popup =
+      stay_on_page && !desktop
+        ? window.open("", "aster_oauth", POPUP_FEATURES)
+        : null;
+    let is_popup_used = false;
+
+    if (stay_on_page && !desktop && !early_popup) {
+      on_error(t("auth.setup_bring_popup"));
+
+      return;
+    }
     set_is_loading(true);
     try {
       const tag_token = new Uint8Array(32);
@@ -169,20 +199,16 @@ export function ConnectProviderModal({
       });
 
       if (result.error) {
-        show_toast(
-          t("settings.oauth_import_error", { reason: result.error }),
-          "error",
-        );
+        on_error(t("settings.oauth_import_error", { reason: result.error }));
         set_is_loading(false);
 
         return;
       }
       if (!result.data?.authorize_url) {
-        show_toast(
+        on_error(
           t("settings.oauth_import_error", {
             reason: t("settings.oauth_reason_unknown"),
           }),
-          "error",
         );
         set_is_loading(false);
 
@@ -195,11 +221,10 @@ export function ConnectProviderModal({
       );
 
       if (!parsed) {
-        show_toast(
+        on_error(
           t("settings.oauth_import_error", {
             reason: t("settings.oauth_reason_unknown"),
           }),
-          "error",
         );
         set_is_loading(false);
 
@@ -207,11 +232,10 @@ export function ConnectProviderModal({
       }
 
       if (desktop && !expect_oauth_state(parsed.toString())) {
-        show_toast(
+        on_error(
           t("settings.oauth_import_error", {
             reason: t("settings.oauth_reason_unknown"),
           }),
-          "error",
         );
         set_is_loading(false);
 
@@ -238,18 +262,17 @@ export function ConnectProviderModal({
           }
           if (detail.reason === OAUTH_EXTERNAL_LIMIT_REASON) {
             on_close();
-            show_plan_limit_upgrade({ resource: "external accounts" });
+            on_limit();
 
             return;
           }
-          show_toast(
+          on_error(
             t("settings.oauth_import_error", {
               reason: t(
                 REASON_KEY_MAP[detail.reason ?? ""] ||
                   "settings.oauth_reason_unknown",
               ),
             }),
-            "error",
           );
         };
 
@@ -273,11 +296,10 @@ export function ConnectProviderModal({
         } catch {
           teardown_desktop();
           teardown_ref.current = null;
-          show_toast(
+          on_error(
             t("settings.oauth_import_error", {
               reason: t("settings.oauth_reason_unknown"),
             }),
-            "error",
           );
           set_is_loading(false);
         }
@@ -286,11 +308,14 @@ export function ConnectProviderModal({
       }
 
       // Try to open a popup so the main window state is preserved.
-      const popup = window.open(
-        parsed.toString(),
-        "aster_oauth",
-        "width=600,height=700,scrollbars=yes,resizable=yes",
-      );
+      const popup =
+        early_popup ??
+        window.open(parsed.toString(), "aster_oauth", POPUP_FEATURES);
+
+      if (early_popup) {
+        early_popup.location.href = parsed.toString();
+        is_popup_used = true;
+      }
 
       if (!popup) {
         // Popup blocked - fall back to full-page redirect.
@@ -324,16 +349,15 @@ export function ConnectProviderModal({
           on_close();
         } else if (!success && reason === OAUTH_EXTERNAL_LIMIT_REASON) {
           on_close();
-          show_plan_limit_upgrade({ resource: "external accounts" });
+          on_limit();
         } else if (!success && reason) {
           const i18n_key =
             REASON_KEY_MAP[reason] || "settings.oauth_reason_unknown";
 
-          show_toast(
+          on_error(
             t("settings.oauth_import_error", {
               reason: t(i18n_key),
             }),
-            "error",
           );
         }
       };
@@ -368,74 +392,77 @@ export function ConnectProviderModal({
       // and timers (no state updates on the dead component).
       teardown_ref.current = teardown;
     } catch {
-      show_toast(
+      on_error(
         t("settings.oauth_import_error", {
           reason: t("settings.oauth_reason_unknown"),
         }),
-        "error",
       );
       set_is_loading(false);
+    } finally {
+      if (!is_popup_used) early_popup?.close();
     }
   };
 
+  return { is_loading, desktop, handle_connect };
+}
+
+export function ConnectProviderModal(props: ConnectProviderModalProps) {
+  const { provider, on_close } = props;
+  const { t } = use_i18n();
+  const { is_loading, desktop, handle_connect } = use_connect_provider(props);
+
+  if (!provider) return null;
+
+  const theme = PROVIDER_THEME[provider];
+
   return (
     <Modal is_open={true} on_close={on_close} size="md">
-      <ModalBody className="p-0">
-        <div className="flex flex-col items-center px-8 pt-10 pb-8">
-          <div className="flex items-center justify-center gap-5 mb-8">
-            <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-surf-secondary">
-              {theme.icon}
-            </div>
-            <ArrowRightIcon className="w-5 h-5 text-txt-muted rtl:-scale-x-100" />
-            <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-surf-secondary overflow-hidden">
-              <img
-                alt="Aster"
-                className="w-10 h-10 object-contain"
-                src="/mail_logo.png"
-              />
-            </div>
+      <ModalHeader>
+        <ModalTitle>
+          {t("settings.connect_modal_title", {
+            provider: t(theme.name_key),
+          })}
+        </ModalTitle>
+        <ModalDescription>
+          {t("settings.connect_modal_description", {
+            provider: t(theme.name_key),
+          })}
+        </ModalDescription>
+      </ModalHeader>
+      <ModalBody>
+        <div className="flex items-center justify-center gap-5 py-4">
+          <div className="flex h-16 w-16 items-center justify-center [&>*]:!h-full [&>*]:!w-full [&_img]:!h-full [&_img]:!w-full [&_img]:object-contain">
+            {theme.icon}
           </div>
-
-          <h2 className="text-xl font-semibold text-txt-primary text-center">
-            {t("settings.connect_modal_title", {
-              provider: t(theme.name_key),
-            })}
-          </h2>
-          <p className="mt-2 text-sm text-txt-secondary text-center max-w-sm leading-relaxed">
-            {t("settings.connect_modal_description", {
+          <ArrowRightIcon className="w-5 h-5 text-txt-muted rtl:-scale-x-100" />
+          <img
+            alt="Aster"
+            className="h-16 w-16 object-contain"
+            src="/mail_logo.png"
+          />
+        </div>
+        <div className="mt-2 flex items-start gap-2 text-xs text-txt-muted leading-relaxed">
+          <LockClosedIcon className="w-4 h-4 mt-0.5 flex-shrink-0" />
+          <p>
+            {t("settings.connect_modal_privacy_note", {
               provider: t(theme.name_key),
             })}
           </p>
-
-          <Button
-            className="mt-8 w-full"
-            disabled={is_loading}
-            variant="depth"
-            onClick={handle_connect}
-          >
-            {t(theme.button_key)}
-            {is_loading && <ButtonSpinner className="text-current" />}
-          </Button>
-
-          <Button
-            className="mt-3 w-full"
-            disabled={is_loading && !desktop}
-            variant="outline"
-            onClick={on_close}
-          >
-            {t("common.cancel")}
-          </Button>
-
-          <div className="mt-6 flex items-start gap-2 text-xs text-txt-muted leading-relaxed">
-            <LockClosedIcon className="w-4 h-4 mt-0.5 flex-shrink-0" />
-            <p>
-              {t("settings.connect_modal_privacy_note", {
-                provider: t(theme.name_key),
-              })}
-            </p>
-          </div>
         </div>
       </ModalBody>
+      <ModalFooter>
+        <Button
+          disabled={is_loading && !desktop}
+          variant="outline"
+          onClick={on_close}
+        >
+          {t("common.cancel")}
+        </Button>
+        <Button disabled={is_loading} variant="depth" onClick={handle_connect}>
+          {t(theme.button_key)}
+          {is_loading && <ButtonSpinner className="text-current" />}
+        </Button>
+      </ModalFooter>
     </Modal>
   );
 }

@@ -178,7 +178,10 @@ export function DeleteAccountModal({
 
         <p className="text-sm mb-4 text-txt-secondary">
           {t("settings.type_delete_confirm")}{" "}
-          <strong className="text-red-500">{expected_text}</strong>:
+          <strong className="text-red-600 dark:text-red-400">
+            {expected_text}
+          </strong>
+          :
         </p>
 
         <Input
@@ -231,23 +234,19 @@ export function DeleteAccountModal({
           </Button>
         </div>
 
-        {error && <p className="text-sm text-red-500 mt-4">{error}</p>}
+        {error && (
+          <p className="text-sm text-red-600 dark:text-red-400 mt-4">{error}</p>
+        )}
         {status && !error && (
           <p className="text-sm mt-4 text-txt-tertiary">{status}</p>
         )}
       </ModalBody>
 
       <ModalFooter>
-        <Button
-          className="flex-1"
-          disabled={is_deleting}
-          variant="outline"
-          onClick={handle_close}
-        >
+        <Button disabled={is_deleting} variant="outline" onClick={handle_close}>
           {t("common.cancel")}
         </Button>
         <Button
-          className="flex-1"
           disabled={!is_confirmed || is_deleting}
           is_loading={is_deleting}
           variant="destructive"

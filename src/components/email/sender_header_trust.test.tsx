@@ -107,11 +107,9 @@ const HEADERS = [
     (email: never) => (
       <PopupEmailHeader
         email={email}
-        is_fullscreen={false}
         is_hint_visible={() => false}
         label_tokens={[]}
         mail_item={{ id: "1", item_type: "sent" } as never}
-        on_close={() => {}}
         pending_thread_count={2}
         t={(key) => key}
         thread_messages={[]}
@@ -170,11 +168,9 @@ describe("the popup header of a message shown from its thread", () => {
             e2e_sender_bound: true,
           } as never
         }
-        is_fullscreen={false}
         is_hint_visible={() => false}
         label_tokens={[]}
         mail_item={{ id: "1", item_type: "received" } as never}
-        on_close={() => {}}
         pending_thread_count={2}
         t={(key) => key}
         thread_messages={thread_messages as never}

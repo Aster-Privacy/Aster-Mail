@@ -273,7 +273,7 @@ describe("partner program section", () => {
     expect(button("settings.partner_apply")).toBeUndefined();
     act(() => button("settings.partner_contact").click());
     expect((opened.mock.calls[0][0] as CustomEvent).detail.to).toEqual([
-      "hello@astermail.org",
+      "hello@aster.me",
     ]);
   });
 });

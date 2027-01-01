@@ -271,7 +271,7 @@ export function ViewSourceModal({
           >
             <tbody>
               {lines.map((line, idx) => (
-                <tr key={idx} className="hover:bg-white/[0.03]">
+                <tr key={idx} className="hover:bg-[var(--aster-hover)]">
                   <td
                     className="text-end select-none px-3 text-[12px] leading-relaxed align-top"
                     style={{
@@ -309,7 +309,9 @@ export function ViewSourceModal({
         <Button variant="outline" onClick={() => set_wrap_lines(!wrap_lines)}>
           {wrap_lines ? t("common.unwrap") : t("common.wrap")}
         </Button>
-        <Button onClick={handle_copy}>{t("common.copy_source")}</Button>
+        <Button variant="depth" onClick={handle_copy}>
+          {t("common.copy_source")}
+        </Button>
       </ModalFooter>
     </Modal>
   );

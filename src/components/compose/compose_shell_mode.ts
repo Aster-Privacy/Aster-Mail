@@ -24,6 +24,18 @@ export type ComposeShellMode = "minimized" | "expanded" | "docked";
 export const WINDOW_WIDTH = 700;
 export const WINDOW_WIDTH_MINIMIZED = 320;
 export const WINDOW_HEIGHT_NORMAL = 600;
+export const WINDOW_EDGE_GAP = 48;
+export const DOCKED_MIN_WIDTH = 640;
+
+export function docked_size_limits(panel_inset: number): {
+  maxWidth: string;
+  maxHeight: string;
+} {
+  return {
+    maxWidth: `calc(100vw - ${WINDOW_EDGE_GAP + panel_inset}px)`,
+    maxHeight: "calc(100dvh - 16px)",
+  };
+}
 
 export function compose_shell_mode(
   is_minimized: boolean,

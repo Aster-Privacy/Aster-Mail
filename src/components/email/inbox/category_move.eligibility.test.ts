@@ -23,6 +23,7 @@ import { describe, it, expect } from "vitest";
 import {
   can_move_to_category,
   mail_item_move_item,
+  offers_category_move,
 } from "@/components/email/inbox/category_move";
 
 const future = new Date(Date.now() + 86_400_000).toISOString();
@@ -64,6 +65,21 @@ describe("can_move_to_category", () => {
       false,
     );
     expect(can_move_to_category({ metadata: null })).toBe(true);
+  });
+});
+
+describe("offers_category_move", () => {
+  it("offers the move in the inbox and in every alias view", () => {
+    expect(offers_category_move("inbox", true)).toBe(true);
+    expect(offers_category_move("", undefined)).toBe(true);
+    expect(offers_category_move("alias-shop@aster.me", true)).toBe(true);
+  });
+
+  it("stays away when categories are off or the view has none", () => {
+    expect(offers_category_move("alias-shop@aster.me", false)).toBe(false);
+    expect(offers_category_move("inbox", false)).toBe(false);
+    expect(offers_category_move("sent", true)).toBe(false);
+    expect(offers_category_move("trash", true)).toBe(false);
   });
 });
 

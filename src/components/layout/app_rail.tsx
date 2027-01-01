@@ -20,8 +20,8 @@
 //
 import { memo, useCallback, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { AppRailView } from "@aster/ui";
 
+import { AppRailView } from "@/components/layout/app_rail_view";
 import { AppRailIcon } from "@/components/icons/app_rail_icon";
 import { QuickContactsPanel } from "@/components/layout/quick_contacts_panel";
 import { QuickSecurityPanel } from "@/components/layout/quick_security_panel";

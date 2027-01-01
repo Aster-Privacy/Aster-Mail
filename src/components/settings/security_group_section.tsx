@@ -62,7 +62,7 @@ export function SecurityGroupSection({
           { key: "security" as SecurityTab, label: t("settings.security") },
           {
             key: "trusted_devices" as SecurityTab,
-            label: t("settings.trusted_devices"),
+            label: t("settings.your_devices"),
           },
           { key: "encryption" as SecurityTab, label: t("settings.encryption") },
         ]}

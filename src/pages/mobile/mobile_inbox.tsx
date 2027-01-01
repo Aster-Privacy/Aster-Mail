@@ -45,8 +45,9 @@ import {
   ExclamationTriangleIcon,
 } from "@heroicons/react/24/solid";
 import { XMarkIcon } from "@heroicons/react/20/solid";
+import { Button, Checkbox } from "@aster/ui";
 
-import { ScheduledFailureBanner } from "@/components/scheduled/scheduled_failure_banner";
+import { MobileScheduledViewer } from "@/components/scheduled/mobile_scheduled_viewer";
 import { ReadToggleIcon } from "@/components/email/read_state_icons";
 import {
   archive_keeps_row,
@@ -66,6 +67,7 @@ import { CategoryTabs } from "@/components/email/inbox/category_tabs";
 import {
   can_move_to_category,
   move_items_to_category,
+  offers_category_move,
 } from "@/components/email/inbox/category_move";
 import { use_category_tab_options } from "@/components/email/inbox/category_move_menu";
 import { MobileCategorySheet } from "@/components/mobile/mobile_category_sheet";
@@ -88,6 +90,7 @@ import { use_tags } from "@/hooks/use_tags";
 import { use_folders } from "@/hooks/use_folders";
 import { named_view_empty } from "@/components/email/inbox/named_view_empty";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_first_strip } from "@/hooks/use_first_strip";
 import { use_platform } from "@/hooks/use_platform";
 import { use_preferences } from "@/contexts/preferences_context";
 import { MobileHeader } from "@/components/mobile/mobile_header";
@@ -175,6 +178,8 @@ const VIEW_TITLES: Record<string, string> = {
   trash: "mail.trash",
 };
 
+const PROMPT_STRIPS = ["found_us", "two_factor"] as const;
+
 function MobileInbox({
   on_open_drawer,
   on_draft_click,
@@ -187,7 +192,7 @@ function MobileInbox({
     tag_token?: string;
     alias_address?: string;
   }>();
-  const [search_params] = useSearchParams();
+  const [search_params, set_search_params] = useSearchParams();
   const { t } = use_i18n();
   const { safe_area_insets } = use_platform();
   const { preferences } = use_preferences();
@@ -304,7 +309,7 @@ function MobileInbox({
   const { get_tag_by_token, state: tags_state } = use_tags();
   const { get_folder_by_token, state: folders_state } = use_folders();
   const [selection_mode, set_selection_mode] = useState(false);
-  const [is_found_us_visible, set_is_found_us_visible] = useState(false);
+  const { is_held, reporters } = use_first_strip(PROMPT_STRIPS);
   const { stats: mail_stats } = use_mail_stats();
   const [selected_ids, set_selected_ids] = useState<Set<string>>(new Set());
   const [is_refreshing, set_is_refreshing] = useState(false);
@@ -322,9 +327,27 @@ function MobileInbox({
     useState<InboxEmail | null>(null);
   const [custom_snooze_target, set_custom_snooze_target] =
     useState<InboxEmail | null>(null);
-  const [scheduled_target_id, set_scheduled_target_id] = useState<
-    string | null
-  >(null);
+  const scheduled_target_id = is_scheduled_view
+    ? search_params.get("message")
+    : null;
+  const [scheduled_menu_open, set_scheduled_menu_open] = useState(false);
+  const set_scheduled_target_id = useCallback(
+    (id: string | null) => {
+      set_scheduled_menu_open(false);
+      set_search_params(
+        (current) => {
+          const next = new URLSearchParams(current);
+
+          if (id) next.set("message", id);
+          else next.delete("message");
+
+          return next;
+        },
+        { replace: id === null },
+      );
+    },
+    [set_search_params],
+  );
   const [show_empty_trash_dialog, set_show_empty_trash_dialog] =
     useState(false);
   const {
@@ -339,7 +362,7 @@ function MobileInbox({
     set_selected_ids(new Set());
     set_snooze_email_target(null);
     set_custom_snooze_target(null);
-    set_scheduled_target_id(null);
+    set_scheduled_menu_open(false);
     dismiss_permanent_delete();
   }, [
     current_view,
@@ -685,6 +708,10 @@ function MobileInbox({
     is_drafts_view,
     is_scheduled_view,
   });
+  const toggle_tag_ref = useRef(handle_toolbar_toggle_tag);
+
+  toggle_tag_ref.current = handle_toolbar_toggle_tag;
+
   const tokens_with_status = (status: "all" | "some") =>
     tags_state.tags
       .map((tag) => tag.tag_token)
@@ -791,8 +818,15 @@ function MobileInbox({
           if (!cancelled) failed += 1;
         }
 
-        if (failed > 0) {
-          show_toast(t("common.failed_to_delete_emails"), "error");
+        if (failed === 0) {
+          show_toast(t("common.scheduled_email_cancelled"), "success");
+        } else {
+          show_toast(
+            emails.length > 1
+              ? t("common.scheduled_cancel_partial")
+              : t("common.scheduled_cancel_failed"),
+            "error",
+          );
         }
         exit_selection_mode();
 
@@ -873,6 +907,10 @@ function MobileInbox({
 
   const [category_sheet_open, set_category_sheet_open] = useState(false);
   const category_options = use_category_tab_options();
+  const category_move_offered = offers_category_move(
+    current_view,
+    preferences.inbox_categories_enabled,
+  );
 
   const handle_bulk_category_move = useCallback(
     (category: EmailCategory) => {
@@ -997,9 +1035,12 @@ function MobileInbox({
       if (is_scheduled_view) {
         const cancelled = await cancel_scheduled_email(email.id);
 
-        if (!cancelled) {
-          show_toast(t("common.failed_to_delete_emails"), "error");
-        }
+        show_toast(
+          cancelled
+            ? t("common.scheduled_email_cancelled")
+            : t("common.scheduled_cancel_failed"),
+          cancelled ? "success" : "error",
+        );
 
         return;
       }
@@ -1239,7 +1280,13 @@ function MobileInbox({
     show_toast(t("common.email_sent_successfully"), "success");
     emit_scheduled_changed({ action: "sent", email_id: target_id });
     refresh_scheduled();
-  }, [scheduled_target_id, scheduled_target_readable, refresh_scheduled, t]);
+  }, [
+    scheduled_target_id,
+    set_scheduled_target_id,
+    scheduled_target_readable,
+    refresh_scheduled,
+    t,
+  ]);
 
   const handle_scheduled_cancel = useCallback(async () => {
     if (!scheduled_target_id) return;
@@ -1254,7 +1301,7 @@ function MobileInbox({
       return;
     }
     show_toast(t("common.scheduled_email_cancelled"), "success");
-  }, [scheduled_target_id, cancel_scheduled_email, t]);
+  }, [scheduled_target_id, set_scheduled_target_id, cancel_scheduled_email, t]);
 
   const handle_scheduled_reschedule = useCallback(
     async (date: Date | null) => {
@@ -1273,7 +1320,13 @@ function MobileInbox({
       emit_scheduled_changed({ action: "updated", email_id: target_id });
       refresh_scheduled();
     },
-    [scheduled_target_id, scheduled_target_readable, refresh_scheduled, t],
+    [
+      scheduled_target_id,
+      set_scheduled_target_id,
+      scheduled_target_readable,
+      refresh_scheduled,
+      t,
+    ],
   );
 
   const handle_load_more = useCallback(() => {
@@ -1376,6 +1429,8 @@ function MobileInbox({
   const bulk_star_adds = selected_emails.some((e) => !e.is_starred);
   const bulk_read_marks_read = selected_emails.some((e) => !e.is_read);
 
+  const show_next_category_page = () => set_category_page(category_page + 1);
+
   const scheduled_error_visible =
     is_scheduled_view &&
     Boolean(scheduled_state.error) &&
@@ -1390,6 +1445,7 @@ function MobileInbox({
     >
       {selection_mode ? (
         <header
+          data-toast-clear="bar"
           className="sticky top-0 z-40 flex shrink-0 items-center gap-3 bg-[var(--bg-primary)] px-3"
           style={{
             paddingTop: safe_area_insets.top,
@@ -1407,7 +1463,7 @@ function MobileInbox({
           <span className="min-w-0 flex-1 text-lg font-semibold text-[var(--text-primary)]">
             {t("common.selected_count", { count: selected_ids.size })}
           </span>
-          {categories.enabled && category_options.length > 1 && (
+          {category_move_offered && category_options.length > 1 && (
             <button
               aria-label={t("mail.move_to_category")}
               className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)] disabled:opacity-50"
@@ -1471,15 +1527,11 @@ function MobileInbox({
 
       <div className="flex shrink-0 items-center gap-1 border-b border-edge-primary bg-surf-primary px-2 py-1">
         <label className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--aster-radius-control)] focus-within:ring-2 focus-within:ring-brand">
-          <input
-            ref={(input) => {
-              if (input) input.indeterminate = some_selected && !all_selected;
-            }}
+          <Checkbox
             aria-label={t("common.select_all")}
             checked={all_selected}
-            className="h-5 w-5 cursor-pointer accent-[var(--accent-color,#3b82f6)]"
             disabled={all_visible_emails.length === 0 || bulk_action_busy}
-            type="checkbox"
+            indeterminate={some_selected && !all_selected}
             onChange={() =>
               all_selected ? exit_selection_mode() : handle_select_all()
             }
@@ -1514,7 +1566,7 @@ function MobileInbox({
         <div className="min-w-0 flex-1" />
         <button
           aria-pressed={active_filter === "unread"}
-          className={`h-9 rounded-[var(--aster-radius-control)] border px-2 text-xs font-medium ${active_filter === "unread" ? "border-brand bg-brand/10 text-brand" : "border-edge-primary text-txt-secondary"}`}
+          className={`h-9 rounded-[var(--aster-radius-control)] px-2 text-xs font-medium ${active_filter === "unread" ? "bg-[var(--aster-selected)] text-txt-primary" : "bg-[var(--aster-field-bg)] text-txt-secondary"}`}
           type="button"
           onClick={() =>
             set_active_filter(active_filter === "unread" ? "all" : "unread")
@@ -1526,7 +1578,7 @@ function MobileInbox({
           <DropdownMenuTrigger asChild>
             <button
               aria-label={t("mail.filter")}
-              className={`flex h-9 items-center justify-center gap-1.5 rounded-[var(--aster-radius-control)] border border-edge-primary px-2 text-xs font-medium ${
+              className={`flex h-9 items-center justify-center gap-1.5 rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)] px-2 text-xs font-medium ${
                 active_filter !== "all" ||
                 (alias_address && alias_direction !== "all")
                   ? "text-brand"
@@ -1595,7 +1647,7 @@ function MobileInbox({
                 bulk_action_busy
               }
               type="button"
-              onClick={() => set_category_page(category_page + 1)}
+              onClick={show_next_category_page}
             >
               <ChevronRightIcon className="h-4 w-4 rtl:rotate-180" />
             </button>
@@ -1619,11 +1671,14 @@ function MobileInbox({
         backfill_status === "running" && <AliasIndexingNotice />}
 
       <FoundUsPrompt
-        is_suppressed={selection_mode}
-        on_visibility_change={set_is_found_us_visible}
+        is_suppressed={selection_mode || is_held("found_us")}
+        on_visibility_change={reporters.found_us}
       />
 
-      <TwoFactorBanner is_suppressed={selection_mode || is_found_us_visible} />
+      <TwoFactorBanner
+        is_suppressed={selection_mode || is_held("two_factor")}
+        on_visibility_change={reporters.two_factor}
+      />
 
       {!selection_mode && (
         <StorageBanner
@@ -1724,6 +1779,20 @@ function MobileInbox({
             fill_reset_key={active_filter}
             scroll_key={categories.enabled ? list_scroll_key : undefined}
             filter_active={active_filter !== "all"}
+            footer={
+              categories.enabled && mail_state.has_more ? (
+                <div className="px-4 py-3">
+                  <Button
+                    className="w-full"
+                    disabled={mail_state.is_loading || bulk_action_busy}
+                    variant="secondary"
+                    onClick={show_next_category_page}
+                  >
+                    {t("mail.older_emails")}
+                  </Button>
+                </div>
+              ) : undefined
+            }
             has_initial_load={
               is_drafts_view
                 ? !drafts_state.is_loading
@@ -1811,6 +1880,7 @@ function MobileInbox({
 
       {selection_mode && (
         <div
+          data-toast-clear="bar"
           className="sticky bottom-0 z-40 flex flex-wrap items-center justify-around bg-[var(--bg-primary)]"
           style={{
             paddingBottom: Math.max(safe_area_insets.bottom, 8),
@@ -1902,7 +1972,7 @@ function MobileInbox({
         on_cancel={() => set_show_empty_trash_dialog(false)}
         on_confirm={confirm_empty_trash}
         show={show_empty_trash_dialog}
-        trash_count={active_emails.length}
+        trash_count={Math.max(mail_stats.trash, active_emails.length)}
       />
 
       <MobileBottomSheet
@@ -1977,29 +2047,28 @@ function MobileInbox({
         }}
       />
 
+      {scheduled_target && (
+        <MobileScheduledViewer
+          on_close={() => set_scheduled_target_id(null)}
+          on_menu={() => set_scheduled_menu_open(true)}
+          scheduled={scheduled_target}
+        />
+      )}
+
       <MobileBottomSheet
-        aria_label={t("mail.scheduled_send_failed")}
-        is_open={!!scheduled_target}
-        on_close={() => set_scheduled_target_id(null)}
+        aria_label={t("common.more_actions")}
+        is_open={!!scheduled_target && scheduled_menu_open}
+        on_close={() => set_scheduled_menu_open(false)}
       >
         <div className="px-4 pb-4">
-          <h3 className="mb-1 text-[16px] font-semibold text-[var(--text-primary)]">
-            {scheduled_target?.subject || t("mail.no_subject")}
-          </h3>
-          <p className="mb-3 text-[12px] text-[var(--text-muted)]">
+          <p className="mb-2 px-3 text-[14px] text-[var(--text-muted)]">
             {scheduled_target
-              ? format_datetime_hint(
+              ? `${t("common.send_at_label")} ${format_datetime_hint(
                   new Date(scheduled_target.scheduled_at),
                   true,
-                )
+                )}`
               : ""}
           </p>
-          {scheduled_target && (
-            <ScheduledFailureBanner
-              className="mb-3"
-              scheduled={scheduled_target}
-            />
-          )}
           <div className="space-y-1">
             {scheduled_target_readable && (
               <button
@@ -2067,7 +2136,12 @@ function MobileInbox({
         on_close={() => set_label_sheet_open(false)}
         on_create={() => {
           set_label_sheet_open(false);
-          open_create_tag_modal();
+          open_create_tag_modal(
+            (tag) =>
+              void run_bulk_action(() =>
+                toggle_tag_ref.current(tag.tag_token, false),
+              ),
+          );
         }}
         on_toggle={(tag_token, is_adding) =>
           void run_bulk_action(() =>

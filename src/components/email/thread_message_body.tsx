@@ -160,7 +160,7 @@ export function ThreadMessageBody({
             >
               <tbody>
                 {source_lines.map((line, idx) => (
-                  <tr key={idx} className="hover:bg-white/[0.03]">
+                  <tr key={idx} className="hover:bg-[var(--aster-hover)]">
                     <td
                       className="text-end select-none px-3 text-[12px] leading-relaxed align-top text-txt-muted opacity-50 border-e border-edge-secondary"
                       style={{

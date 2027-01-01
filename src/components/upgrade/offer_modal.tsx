@@ -23,7 +23,6 @@ import type { PendingOffer } from "@/services/api/billing";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
-import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import {
   dismiss_offer,
@@ -34,7 +33,13 @@ import {
 import { OfferLedHero } from "./offer_led_hero";
 
 import { Button } from "@/components/ui/button";
-import { Modal, ModalTitle } from "@/components/ui/modal";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalFooter,
+  ModalTitle,
+} from "@/components/ui/modal";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { get_subscription, format_price } from "@/services/api/billing";
@@ -107,6 +112,9 @@ export function OfferModal() {
     if (!offer || is_blocked) return;
 
     const timer = window.setTimeout(() => {
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) {
+        return;
+      }
       snooze_offer(offer.code);
       set_is_open(true);
     }, REVEAL_DELAY_MS);
@@ -174,27 +182,15 @@ export function OfferModal() {
       is_open={is_open && !is_blocked && !upgrade_state.is_open}
       on_close={handle_close}
       panel_class_name="special_offer_panel"
-      show_close_button={false}
       size="sm"
     >
       <OfferLedHero percent={percent} plan_name={tier.name} />
 
-      <button
-        aria-label={t("common.close")}
-        className="absolute end-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus:outline-none"
-        type="button"
-        onClick={handle_close}
-      >
-        <XMarkIcon className="h-4 w-4" />
-      </button>
-
-      <div className="px-6 pb-6 pt-5">
-        <ModalTitle className="text-[22px] font-semibold leading-[1.2] tracking-[-0.015em] text-txt-primary">
-          {title}
-        </ModalTitle>
-        <p className="mt-2 text-[13px] leading-relaxed text-txt-secondary">
+      <ModalBody className="!flex-none pt-5">
+        <ModalTitle>{title}</ModalTitle>
+        <ModalDescription className="aster_modal_description mt-2">
           {t("settings.offer_modal_subtitle", { plan: tier.name })}
-        </p>
+        </ModalDescription>
         {expiry_text && (
           <p className="mt-2 text-[12px] font-medium text-txt-tertiary">
             {expiry_text}
@@ -236,26 +232,18 @@ export function OfferModal() {
           ))}
         </ul>
 
-        <Button
-          className="mt-5 w-full !h-11 !text-[15px] !font-semibold"
-          variant="depth"
-          onClick={handle_accept}
-        >
-          {t("settings.offer_modal_action")}
-        </Button>
-
         <p className="mt-4 text-center text-[12px] leading-relaxed text-txt-tertiary">
           {t("settings.offer_modal_fine_print", { code: offer.code })}
         </p>
-
-        <button
-          className="mt-3.5 w-full text-center text-[12px] text-txt-secondary underline underline-offset-2 transition-colors hover:text-txt-primary"
-          type="button"
-          onClick={handle_dismiss}
-        >
+      </ModalBody>
+      <ModalFooter className="!flex-col-reverse !items-stretch">
+        <Button variant="outline" onClick={handle_dismiss}>
           {t("settings.offer_modal_dismiss")}
-        </button>
-      </div>
+        </Button>
+        <Button variant="depth" onClick={handle_accept}>
+          {t("settings.offer_modal_action")}
+        </Button>
+      </ModalFooter>
     </Modal>
   );
 }

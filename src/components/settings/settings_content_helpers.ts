@@ -22,19 +22,21 @@ import type * as React from "react";
 import type { TranslationKey } from "@/lib/i18n";
 
 import {
-  BuildingOffice2Icon,
+  UserIcon,
   SwatchIcon,
   ShieldCheckIcon,
   ArrowDownTrayIcon,
   BellIcon,
   SpeakerWaveIcon,
-  PaintBrushIcon,
-  AdjustmentsHorizontalIcon,
+  PencilSquareIcon,
+  BookOpenIcon,
+  Cog6ToothIcon,
+  NoSymbolIcon,
   GlobeAltIcon,
   CreditCardIcon,
   ArrowsRightLeftIcon,
-  BoltIcon,
-  ChatBubbleBottomCenterTextIcon,
+  FolderIcon,
+  LifebuoyIcon,
   CircleStackIcon,
   UserGroupIcon,
 } from "@/components/icons/theme_icons";
@@ -96,6 +98,16 @@ export function request_settings_tab(tab: string) {
   }
 }
 
+export const FIRST_SETTINGS_TAB = "first";
+
+export function show_first_settings_tab() {
+  if (typeof window === "undefined") return;
+
+  window.dispatchEvent(
+    new CustomEvent(SETTINGS_TAB_EVENT, { detail: FIRST_SETTINGS_TAB }),
+  );
+}
+
 export function consume_settings_tab(): string | null {
   const tab = pending_settings_tab;
 
@@ -151,8 +163,8 @@ export interface NavItem {
 }
 
 export interface NavGroup {
-  id: "general" | "security" | "addresses" | "billing" | "mail" | "advanced";
-  label: string;
+  id: "account" | "mail" | "app" | "help";
+  label?: string;
   items: NavItem[];
 }
 
@@ -208,7 +220,7 @@ export function get_nav_items(
     {
       id: "account",
       label: t("settings.account"),
-      icon: BuildingOffice2Icon,
+      icon: UserIcon,
       description:
         "Display name, profile photo, recovery email, and account deletion",
       keywords: [
@@ -366,7 +378,7 @@ export function get_nav_items(
       label: t("settings.billing"),
       icon: CreditCardIcon,
       description:
-        "Subscription plan, payment methods, invoices, family members, and referrals",
+        "Subscription plan, payment methods, invoices, and family members",
       keywords: [
         "plan",
         "subscription",
@@ -459,7 +471,7 @@ export function get_nav_items(
     {
       id: "behavior",
       label: t("settings.reading_and_conversations"),
-      icon: AdjustmentsHorizontalIcon,
+      icon: BookOpenIcon,
       description:
         "Reading pane, message threading, swipe actions, and inbox categories",
       keywords: [
@@ -501,7 +513,7 @@ export function get_nav_items(
     {
       id: "compose",
       label: t("settings.compose"),
-      icon: PaintBrushIcon,
+      icon: PencilSquareIcon,
       description:
         "Default font and color for new messages, signatures, and saved templates",
       keywords: [
@@ -533,7 +545,7 @@ export function get_nav_items(
     {
       id: "mail_rules",
       label: t("mail_rules.title"),
-      icon: BoltIcon,
+      icon: FolderIcon,
       description:
         "Automate your inbox, block or allow senders, forward mail, and set an auto-reply",
       keywords: [
@@ -570,6 +582,37 @@ export function get_nav_items(
   ];
 
   const advanced: NavItem[] = [
+    {
+      id: "sender_filters",
+      label: t("settings.spam_and_blocking"),
+      icon: NoSymbolIcon,
+      description: "Spam filter, trash, blocked senders, and allowed senders",
+      keywords: [
+        "spam",
+        "junk",
+        "trash",
+        "block",
+        "blocked senders",
+        "allowlist",
+        "allowed senders",
+        "screener",
+      ],
+    },
+    {
+      id: "advanced",
+      label: t("settings.advanced"),
+      icon: Cog6ToothIcon,
+      description: "Default email app, startup, downloads, and developer mode",
+      keywords: [
+        "advanced",
+        "default email app",
+        "launch at login",
+        "start minimized",
+        "tray",
+        "downloads",
+        "developer mode",
+      ],
+    },
     ...(!on_onion
       ? [
           {
@@ -631,7 +674,7 @@ export function get_nav_items(
     {
       id: "feedback",
       label: t("common.help"),
-      icon: ChatBubbleBottomCenterTextIcon,
+      icon: LifebuoyIcon,
       description:
         "Report bugs, request features, check for app updates, and open developer tools",
       keywords: [
@@ -660,33 +703,61 @@ export function get_nav_items(
     },
   ];
 
-  const pick = (ids: Section[]): NavItem[] =>
-    ids
-      .map((id) => general.find((item) => item.id === id))
-      .filter((item): item is NavItem => Boolean(item));
+  const items = [...general, ...mail, ...advanced];
+  const keywords_of = (ids: Section[]): string[] =>
+    items.filter((item) => ids.includes(item.id)).flatMap((i) => i.keywords);
+  const page = (
+    id: Section,
+    label: string,
+    merged: Section[] = [],
+  ): NavItem[] =>
+    items
+      .filter((item) => item.id === id)
+      .map((item) => ({
+        ...item,
+        label,
+        keywords: [...item.keywords, ...keywords_of(merged)],
+      }));
 
   return [
     {
-      id: "general",
-      label: t("settings.general"),
-      items: pick(["appearance", "account"]),
+      id: "app",
+      label: t("settings.nav_app"),
+      items: [
+        ...page("appearance", t("settings.appearance")),
+        ...page("notifications", t("settings.notifications"), ["sound"]),
+      ],
     },
     {
-      id: "security",
-      label: t("settings.security"),
-      items: pick(["security"]),
+      id: "account",
+      label: t("settings.account"),
+      items: [
+        ...page("account", t("common.profile")),
+        ...page("security", t("settings.privacy_and_security")),
+        ...page("aliases", t("settings.addresses"), ["domains"]),
+        ...page("billing", t("settings.plan_and_storage"), ["storage"]),
+        ...page("referral", t("settings.invite_friends")),
+      ],
     },
     {
-      id: "addresses",
-      label: t("settings.aliases_and_domains"),
-      items: pick(["aliases", "domains"]),
+      id: "mail",
+      label: t("settings.nav_mail"),
+      items: [
+        ...page("behavior", t("settings.reading_page")),
+        ...page("compose", t("settings.writing_page")),
+        ...page("mail_rules", t("settings.organize_mail")),
+        ...page("sender_filters", t("settings.spam_and_blocking")),
+        ...page("import", t("settings.import_and_export")),
+        ...page("bridge", t("settings.other_mail_apps")),
+      ],
     },
     {
-      id: "billing",
-      label: t("settings.billing"),
-      items: pick(["storage", "billing", "referral"]),
+      id: "help",
+      label: t("common.more"),
+      items: [
+        ...page("advanced", t("settings.advanced")),
+        ...page("feedback", t("common.help")),
+      ],
     },
-    { id: "mail", label: t("common.mail"), items: mail },
-    { id: "advanced", label: t("settings.advanced"), items: advanced },
   ];
 }

@@ -31,7 +31,6 @@ import {
   DocumentTextIcon,
   Square2StackIcon,
   CommandLineIcon,
-  QuestionMarkCircleIcon,
   WifiIcon,
 } from "@heroicons/react/24/solid";
 
@@ -69,13 +68,12 @@ export function AccessibilitySection() {
             : t("settings.font_size_description")
         }
         icon={<AdjustmentsHorizontalIcon />}
-        padding="md"
         title={t("settings.font_size")}
       >
         {!font_size_ready && (
           <div
             aria-busy="true"
-            className="flex items-center gap-4 pt-4"
+            className="settings_preset_row flex items-center gap-4"
             data-testid="font_size_loading"
           >
             <Skeleton className="h-1.5 flex-1 rounded-full" />
@@ -83,7 +81,7 @@ export function AccessibilitySection() {
           </div>
         )}
         {font_size_ready && (
-          <div className="pt-4">
+          <div className="settings_preset_row">
             <FontSizeControl
               value={font_size}
               on_change={(v, immediate) =>
@@ -172,17 +170,11 @@ export function AccessibilitySection() {
             size: "lg",
             aria_label: t("common.enable_shortcuts"),
           }}
-          trailing={
-            <button
-              aria-label={t("mail.view_keyboard_shortcuts")}
-              className="inline-flex size-7 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-[var(--bg-hover)] hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-brand"
-              title={t("mail.view_keyboard_shortcuts")}
-              type="button"
-              onClick={() => set_shortcuts_modal_open(true)}
-            >
-              <QuestionMarkCircleIcon aria-hidden="true" className="size-4" />
-            </button>
-          }
+        />
+        <IslandRow
+          chevron
+          label={t("mail.view_keyboard_shortcuts")}
+          on_press={() => set_shortcuts_modal_open(true)}
         />
       </IslandSection>
 

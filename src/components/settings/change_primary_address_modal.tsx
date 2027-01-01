@@ -42,6 +42,7 @@ import {
 } from "@heroicons/react/24/solid";
 
 import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
+import { StatusAlert } from "@/components/ui/status_alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { OtpInput } from "@/components/ui/otp_input";
@@ -164,15 +165,9 @@ function IntroPoint({
 
 function IntroWarning({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-xl bg-amber-500 p-3.5">
-      <div className="flex items-start gap-2.5">
-        <ExclamationTriangleIcon className="w-5 h-5 flex-shrink-0 text-black mt-0.5" />
-        <div>
-          <p className="text-sm font-semibold text-black">{title}</p>
-          <p className="text-xs text-black/80 leading-relaxed mt-1">{body}</p>
-        </div>
-      </div>
-    </div>
+    <StatusAlert title={title} tone="warning">
+      <p className="mt-0.5">{body}</p>
+    </StatusAlert>
   );
 }
 
@@ -908,7 +903,7 @@ export function ChangePrimaryAddressModal({
   const error_line = error && (
     <p
       role="alert"
-      className="mt-3 inline-flex items-start gap-1.5 text-xs text-red-500"
+      className="mt-3 inline-flex items-start gap-1.5 text-xs text-red-600 dark:text-red-400"
     >
       <XCircleIcon className="w-3.5 h-3.5 mt-0.5 shrink-0" />
       <span className="break-words">{error}</span>
@@ -947,7 +942,7 @@ export function ChangePrimaryAddressModal({
             <IntroPoint
               body={t("settings.address_change_keep_old_body")}
               icon={<InboxArrowDownSolidIcon className="w-5 h-5" />}
-              icon_class="text-accent-primary"
+              icon_class="text-brand"
               title={t("settings.address_change_keep_old_title", {
                 email: current_address,
               })}
@@ -1071,7 +1066,7 @@ export function ChangePrimaryAddressModal({
               </div>
               <div className="flex items-center gap-1.5 mt-1.5 min-h-[16px] text-xs">
                 {local_part && !validation.valid && (
-                  <span className="inline-flex items-center gap-1 text-red-500">
+                  <span className="inline-flex items-center gap-1 text-red-600 dark:text-red-400">
                     <XCircleIcon className="w-3.5 h-3.5 shrink-0" />
                     {validation.error_key
                       ? t(validation.error_key)
@@ -1098,7 +1093,7 @@ export function ChangePrimaryAddressModal({
                   !is_same_as_current &&
                   !checking &&
                   is_available === true && (
-                    <span className="inline-flex items-center gap-1 text-green-500">
+                    <span className="inline-flex items-center gap-1 text-green-700 dark:text-green-400">
                       <CheckCircleIcon className="w-3.5 h-3.5 shrink-0" />
                       {t("settings.address_change_available", {
                         email: new_address,
@@ -1110,7 +1105,7 @@ export function ChangePrimaryAddressModal({
                   !is_same_as_current &&
                   !checking &&
                   is_available === false && (
-                    <span className="inline-flex items-center gap-1 text-red-500">
+                    <span className="inline-flex items-center gap-1 text-red-600 dark:text-red-400">
                       <XCircleIcon className="w-3.5 h-3.5 shrink-0" />
                       {t("settings.address_change_unavailable", {
                         email: new_address,
@@ -1165,8 +1160,8 @@ export function ChangePrimaryAddressModal({
                   {current_address}
                 </p>
               </div>
-              <ArrowRightIcon className="w-4 h-4 shrink-0 text-txt-muted" />
-              <div className="min-w-0 flex-1 rounded-lg border border-accent-primary px-3 py-2">
+              <ArrowRightIcon className="w-4 h-4 shrink-0 text-txt-muted rtl:-scale-x-100" />
+              <div className="min-w-0 flex-1 rounded-lg border border-brand px-3 py-2">
                 <p className="text-[12px] font-medium text-txt-muted">
                   {t("settings.address_change_to")}
                 </p>
@@ -1186,7 +1181,7 @@ export function ChangePrimaryAddressModal({
               />
               <IntroPoint
                 body={null}
-                icon={<ArrowRightIcon className="w-5 h-5" />}
+                icon={<ArrowRightIcon className="w-5 h-5 rtl:-scale-x-100" />}
                 title={t("settings.address_change_effect_sending", {
                   email: new_address,
                 })}

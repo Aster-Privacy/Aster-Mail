@@ -21,7 +21,6 @@
 import type { DecryptedFolder } from "@/hooks/use_folders";
 
 import { useState, useMemo, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { FolderIcon } from "@heroicons/react/24/solid";
 import { ChevronDownIcon } from "@heroicons/react/16/solid";
 
@@ -33,25 +32,27 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown_menu";
 import { Input } from "@/components/ui/input";
-import { TAG_COLOR_PRESETS } from "@/components/ui/email_tag";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
-import { DEFAULT_PICKER_COLOR, depth_fill_style } from "@/lib/color_wheel";
+import { DEFAULT_PICKER_COLOR } from "@/lib/color_wheel";
 import {
   use_folders,
   build_folder_tree,
   flatten_folder_tree,
   has_sibling_named,
 } from "@/hooks/use_folders";
-import { use_should_reduce_motion } from "@/provider";
 import {
   MAX_FOLDER_NAME_LENGTH,
   create_folder_error_message,
 } from "@/lib/folder_error_message";
 import { use_i18n } from "@/lib/i18n/context";
 import { is_composing } from "@/utils/ime";
-import { use_dialog_shell } from "@/lib/use_dialog_shell";
-
-const TAG_PRESET_HEXES = TAG_COLOR_PRESETS.map((preset) => preset.hex);
+import {
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 
 interface CreateFolderModalProps {
   is_open: boolean;
@@ -67,7 +68,6 @@ export function CreateFolderModal({
   on_created,
 }: CreateFolderModalProps) {
   const { t } = use_i18n();
-  const reduce_motion = use_should_reduce_motion();
   const { create_new_folder, state: folders_state } = use_folders();
   const [folder_name, set_folder_name] = useState("");
   const [selected_color, set_selected_color] =
@@ -154,195 +154,152 @@ export function CreateFolderModal({
       )
     : undefined;
 
-  const { dialog_ref, handle_backdrop_pointer_down } =
-    use_dialog_shell<HTMLDivElement>(
-      is_open,
-      handle_close,
-      "create_folder_modal",
-    );
-
   return (
-    <AnimatePresence>
-      {is_open && (
-        <motion.div
-          animate={{ opacity: 1 }}
-          className="fixed inset-0 z-[60] flex items-center justify-center"
-          exit={{ opacity: 0 }}
-          initial={reduce_motion ? false : { opacity: 0 }}
-          transition={{ duration: reduce_motion ? 0 : 0.15 }}
-        >
-          <div
-            className="absolute inset-0"
-            style={{ backgroundColor: "var(--modal-overlay)" }}
-            onPointerDown={handle_backdrop_pointer_down}
-          />
-          <motion.div
-            ref={dialog_ref}
-            animate={{ opacity: 1, scale: 1 }}
-            className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
-            exit={{ opacity: 0, scale: 0.96 }}
-            initial={reduce_motion ? false : { opacity: 0, scale: 0.96 }}
-            tabIndex={-1}
-            transition={{ duration: reduce_motion ? 0 : 0.15 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-6 pt-6 pb-4">
-              <h2 className="mb-5 text-[16px] font-semibold text-txt-primary">
-                {selected_parent_token
-                  ? t("common.create_subfolder")
-                  : t("common.create_folder")}
-              </h2>
+    <Modal is_open={is_open} on_close={handle_close} size="md">
+      <ModalHeader>
+        <ModalTitle>
+          {selected_parent_token
+            ? t("common.create_subfolder")
+            : t("common.create_folder")}
+        </ModalTitle>
+      </ModalHeader>
+      <ModalBody>
+        <div className="space-y-4">
+          <div>
+            <label
+              className="block text-[13px] font-medium mb-2 text-txt-secondary"
+              htmlFor="create-folder-name"
+            >
+              {t("common.folder_name")}
+            </label>
+            <Input
+              // eslint-disable-next-line jsx-a11y/no-autofocus
+              autoFocus
+              className="w-full"
+              id="create-folder-name"
+              placeholder={t("common.enter_folder_name")}
+              status={validation_error || error ? "error" : "default"}
+              type="text"
+              value={folder_name}
+              onChange={(e) => set_folder_name(e.target.value)}
+              onKeyDown={(e) =>
+                e["key"] === "Enter" && !is_composing(e) && handle_create()
+              }
+            />
+          </div>
 
-              <div className="space-y-4">
-                <div>
-                  <label
-                    className="block text-[13px] font-medium mb-2 text-txt-secondary"
-                    htmlFor="create-folder-name"
-                  >
-                    {t("common.folder_name")}
-                  </label>
-                  <Input
-                    // eslint-disable-next-line jsx-a11y/no-autofocus
-                    autoFocus
-                    className="w-full"
-                    id="create-folder-name"
-                    placeholder={t("common.enter_folder_name")}
-                    status={validation_error || error ? "error" : "default"}
-                    type="text"
-                    value={folder_name}
-                    onChange={(e) => set_folder_name(e.target.value)}
-                    onKeyDown={(e) =>
-                      e["key"] === "Enter" &&
-                      !is_composing(e) &&
-                      handle_create()
+          <div>
+            <span className="block text-[13px] font-medium mb-2 text-txt-secondary">
+              {t("common.parent_folder")}
+            </span>
+            <DropdownMenu
+              open={parent_menu_open}
+              onOpenChange={set_parent_menu_open}
+            >
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="aster_input w-full items-center gap-2 px-3 py-2 text-[14px] text-start"
+                  type="button"
+                >
+                  {selected_parent ? (
+                    <FolderIcon
+                      className="w-4 h-4 flex-shrink-0"
+                      style={{
+                        color: selected_parent.color || "#3b82f6",
+                      }}
+                    />
+                  ) : null}
+                  <span className="flex-1 truncate">
+                    {selected_parent
+                      ? selected_parent.name
+                      : t("common.top_level_no_parent")}
+                  </span>
+                  <ChevronDownIcon className="w-4 h-4 flex-shrink-0 text-txt-secondary" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                className="max-h-56 w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto"
+                sideOffset={4}
+              >
+                <DropdownMenuItem
+                  onClick={() => set_selected_parent_token(undefined)}
+                >
+                  <span className="truncate">
+                    {t("common.top_level_no_parent")}
+                  </span>
+                </DropdownMenuItem>
+                {parent_options.map((node) => (
+                  <DropdownMenuItem
+                    key={node.folder.id}
+                    style={{ paddingInlineStart: 8 + node.depth * 14 }}
+                    onClick={() =>
+                      set_selected_parent_token(node.folder.folder_token)
                     }
-                  />
-                </div>
-
-                <div>
-                  <span className="block text-[13px] font-medium mb-2 text-txt-secondary">
-                    {t("common.parent_folder")}
-                  </span>
-                  <DropdownMenu
-                    open={parent_menu_open}
-                    onOpenChange={set_parent_menu_open}
                   >
-                    <DropdownMenuTrigger asChild>
-                      <button
-                        className="aster_input w-full items-center gap-2 px-3 py-2 text-[14px] text-start"
-                        type="button"
-                      >
-                        {selected_parent ? (
-                          <FolderIcon
-                            className="w-4 h-4 flex-shrink-0"
-                            style={{
-                              color: selected_parent.color || "#3b82f6",
-                            }}
-                          />
-                        ) : null}
-                        <span className="flex-1 truncate">
-                          {selected_parent
-                            ? selected_parent.name
-                            : t("common.top_level_no_parent")}
-                        </span>
-                        <ChevronDownIcon className="w-4 h-4 flex-shrink-0 text-txt-muted" />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align="start"
-                      className="max-h-56 w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto"
-                      sideOffset={4}
-                    >
-                      <DropdownMenuItem
-                        onClick={() => set_selected_parent_token(undefined)}
-                      >
-                        <span className="truncate">
-                          {t("common.top_level_no_parent")}
-                        </span>
-                      </DropdownMenuItem>
-                      {parent_options.map((node) => (
-                        <DropdownMenuItem
-                          key={node.folder.id}
-                          style={{ paddingInlineStart: 8 + node.depth * 14 }}
-                          onClick={() =>
-                            set_selected_parent_token(node.folder.folder_token)
-                          }
-                        >
-                          <FolderIcon
-                            className="w-4 h-4 me-2 flex-shrink-0"
-                            style={{ color: node.folder.color || "#3b82f6" }}
-                          />
-                          <span className="truncate">{node.folder.name}</span>
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
+                    <FolderIcon
+                      className="w-4 h-4 me-2 flex-shrink-0"
+                      style={{ color: node.folder.color || "#3b82f6" }}
+                    />
+                    <span className="truncate">{node.folder.name}</span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
 
-                <div>
-                  <span
-                    className="block text-[13px] font-medium mb-2 text-txt-secondary"
-                    id="create-folder-color-label"
-                  >
-                    {t("common.color")}
-                  </span>
-                  <ColorSwatchRow
-                    labelled_by="create-folder-color-label"
-                    max_swatch_size={36}
-                    value={selected_color}
-                    on_change={set_selected_color}
-                  />
-                </div>
+          <div>
+            <span
+              className="block text-[13px] font-medium mb-2 text-txt-secondary"
+              id="create-folder-color-label"
+            >
+              {t("common.color")}
+            </span>
+            <ColorSwatchRow
+              labelled_by="create-folder-color-label"
+              max_swatch_size={36}
+              value={selected_color}
+              on_change={set_selected_color}
+            />
+          </div>
 
-                <div className="flex items-center gap-2.5 pt-2">
-                  {selected_parent && (
-                    <>
-                      <FolderIcon
-                        className="w-4 h-4"
-                        style={{ color: selected_parent.color || "#3b82f6" }}
-                      />
-                      <span className="text-[14px] text-txt-muted">/</span>
-                    </>
-                  )}
-                  <FolderIcon
-                    className="w-4 h-4"
-                    style={{ color: selected_color }}
-                  />
-                  <span className="text-[14px] text-txt-primary">
-                    {folder_name || t("common.folder_preview")}
-                  </span>
-                </div>
+          <div className="flex items-center gap-2.5 pt-2">
+            {selected_parent && (
+              <>
+                <FolderIcon
+                  className="w-4 h-4"
+                  style={{ color: selected_parent.color || "#3b82f6" }}
+                />
+                <span className="text-[14px] text-txt-muted">/</span>
+              </>
+            )}
+            <FolderIcon className="w-4 h-4" style={{ color: selected_color }} />
+            <span className="text-[14px] text-txt-primary">
+              {folder_name || t("common.folder_preview")}
+            </span>
+          </div>
 
-                {(validation_error || error) && (
-                  <p className="text-[13px] text-red-500 mt-2">
-                    {validation_error || error}
-                  </p>
-                )}
-              </div>
-            </div>
+          {(validation_error || error) && (
+            <p className="text-[13px] text-red-600 dark:text-red-400 mt-2">
+              {validation_error || error}
+            </p>
+          )}
+        </div>
+      </ModalBody>
 
-            <div className="flex justify-end gap-3 px-6 pb-6 pt-2">
-              <Button
-                disabled={is_creating}
-                variant="outline"
-                onClick={handle_close}
-              >
-                {t("common.cancel")}
-              </Button>
-              <Button
-                className="label_folder_action"
-                disabled={!trimmed_name || is_creating || !!validation_error}
-                is_loading={is_creating}
-                style={depth_fill_style(selected_color, TAG_PRESET_HEXES)}
-                variant="depth"
-                onClick={handle_create}
-              >
-                {t("common.create_folder")}
-              </Button>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      <ModalFooter>
+        <Button disabled={is_creating} variant="outline" onClick={handle_close}>
+          {t("common.cancel")}
+        </Button>
+        <Button
+          disabled={!trimmed_name || is_creating || !!validation_error}
+          is_loading={is_creating}
+          variant="depth"
+          onClick={handle_create}
+        >
+          {t("common.create_folder")}
+        </Button>
+      </ModalFooter>
+    </Modal>
   );
 }

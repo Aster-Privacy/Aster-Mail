@@ -84,10 +84,10 @@ export const SidebarAccountSwitcher = memo(function SidebarAccountSwitcher({
           />
         </div>
       )}
-      <div className="flex flex-col gap-0.5">
+      <div className="sidebar_footer_rows">
         <button
           aria-label={is_collapsed ? invite_label : undefined}
-          className={`${footer_row_class} text-[14px]`}
+          className={`${footer_row_class} gap-2 text-[14px]`}
           data-rail-tip={is_collapsed ? invite_label : undefined}
           type="button"
           onClick={handle_invite}
@@ -98,13 +98,12 @@ export const SidebarAccountSwitcher = memo(function SidebarAccountSwitcher({
         {on_toggle_collapse && (
           <button
             aria-label={toggle_label}
-            className={`${footer_row_class} text-[14px]`}
-            data-rail-tip={is_collapsed ? toggle_label : undefined}
+            className={`${footer_row_class} sidebar_footer_toggle`}
+            data-rail-tip={toggle_label}
             type="button"
             onClick={on_toggle_collapse}
           >
             <PanelToggleIcon direction={is_collapsed ? "expand" : "collapse"} />
-            <span className="truncate">{toggle_label}</span>
           </button>
         )}
       </div>

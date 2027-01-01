@@ -65,6 +65,7 @@ import {
 } from "./mobile_contact_entry_fields";
 import { keeps_contact_identity } from "@/utils/contact_identity";
 import { sync_legacy_fields } from "@/components/common/hooks/contacts_state_helpers";
+import { SegmentedSwitch } from "@/components/ui/segmented_switch";
 
 export type ContactEntryPatch = Partial<
   Pick<
@@ -230,33 +231,15 @@ export function ContactFormView({
       </div>
 
       <div className="px-4 pb-3">
-        <div className="relative flex rounded-lg bg-[var(--bg-tertiary)] p-1">
-          {create_tabs.map((tab) => (
-            <button
-              key={tab.id}
-              className={`relative z-10 flex-1 rounded-[var(--aster-radius-control)] py-1.5 text-[13px] font-medium transition-colors ${
-                create_tab === tab.id
-                  ? "text-[var(--text-primary)]"
-                  : "text-[var(--text-muted)]"
-              }`}
-              type="button"
-              onClick={() => on_set_tab(tab.id)}
-            >
-              {create_tab === tab.id && (
-                <motion.div
-                  className="absolute inset-0 rounded-md bg-[var(--bg-primary)] shadow-sm"
-                  layoutId="contact-tab-indicator"
-                  transition={
-                    reduce_motion
-                      ? { duration: 0 }
-                      : { type: "tween", duration: 0.2, ease: "easeOut" }
-                  }
-                />
-              )}
-              <span className="relative z-10">{tab.label}</span>
-            </button>
-          ))}
-        </div>
+        <SegmentedSwitch
+          label={t("common.contact_details")}
+          on_change={(value) => on_set_tab(value as CreateTab)}
+          options={create_tabs.map((tab) => ({
+            value: tab.id,
+            label: tab.label,
+          }))}
+          value={create_tab}
+        />
       </div>
 
       <div ref={scroll_ref} className="flex-1 overflow-y-auto px-4 pb-8">

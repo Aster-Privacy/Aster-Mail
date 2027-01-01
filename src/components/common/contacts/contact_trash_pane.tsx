@@ -23,7 +23,6 @@ import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useMemo } from "react";
 import { ArrowUturnLeftIcon, TrashIcon } from "@heroicons/react/24/solid";
-import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Tooltip } from "@aster/ui";
 
 import { contact_trash_days_left } from "@/lib/contact_trash";
@@ -96,7 +95,7 @@ export function ContactTrashPane({
           type="button"
           onClick={on_empty_trash}
         >
-          <XMarkIcon className="h-3.5 w-3.5" />
+          <TrashIcon className="h-3.5 w-3.5" />
           {t("mail.empty_trash")}
         </button>
       </div>
@@ -121,7 +120,7 @@ export function ContactTrashPane({
               <Tooltip tip={t("mail.restore")}>
                 <button
                   aria-label={t("mail.restore")}
-                  className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-txt-muted opacity-0 transition-opacity hover:text-txt-primary focus-visible:opacity-100 group-hover/trash:opacity-100 group-focus-within/trash:opacity-100"
+                  className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-txt-muted opacity-0 transition-opacity hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:opacity-100 group-hover/trash:opacity-100 group-focus-within/trash:opacity-100 [@media(hover:none)]:opacity-100"
                   type="button"
                   onClick={() => on_restore(contact)}
                 >
@@ -131,7 +130,7 @@ export function ContactTrashPane({
               <Tooltip tip={t("mail.delete_permanently")}>
                 <button
                   aria-label={t("mail.delete_permanently")}
-                  className="trash_btn inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-txt-muted opacity-0 transition-opacity hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:opacity-100 group-hover/trash:opacity-100 group-focus-within/trash:opacity-100"
+                  className="trash_btn inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-txt-muted opacity-0 transition-opacity hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:opacity-100 group-hover/trash:opacity-100 group-focus-within/trash:opacity-100 [@media(hover:none)]:opacity-100"
                   type="button"
                   onClick={() => on_delete_forever(contact)}
                 >

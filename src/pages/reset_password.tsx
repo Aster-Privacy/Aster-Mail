@@ -106,6 +106,8 @@ type ResetStep =
   | "guard_held"
   | "invalid";
 
+type PasswordErrorField = "current" | "new" | "confirm";
+
 type SecondFactorMode = "totp" | "backup_code" | "hardware_key";
 
 const TOTP_CODE_LENGTH = 6;
@@ -306,6 +308,9 @@ export default function ResetPasswordPage() {
   const [is_password_visible, set_is_password_visible] = useState(false);
   const [is_confirm_visible, set_is_confirm_visible] = useState(false);
   const [error, set_error] = useState("");
+  const [error_field, set_error_field] = useState<PasswordErrorField | null>(
+    null,
+  );
   const [guard_held_until, set_guard_held_until] = useState<string | null>(
     null,
   );
@@ -502,9 +507,11 @@ export default function ResetPasswordPage() {
     if (step === "processing") return;
 
     set_error("");
+    set_error_field(null);
 
     if (!/^[\x20-\x7E]*$/.test(password)) {
       set_error(t("auth.password_invalid_chars"));
+      set_error_field("new");
 
       return;
     }
@@ -513,12 +520,14 @@ export default function ResetPasswordPage() {
 
     if (!password_validation.valid) {
       set_error(t(PASSWORD_RULE_MESSAGE_KEYS[password_validation.errors[0]]));
+      set_error_field("new");
 
       return;
     }
 
     if (password !== confirm_password) {
       set_error(t("auth.passwords_do_not_match_register"));
+      set_error_field("confirm");
 
       return;
     }
@@ -531,6 +540,7 @@ export default function ResetPasswordPage() {
 
     if (!lost_everything && !current_password) {
       set_error(t("auth.reset_current_password_required"));
+      set_error_field("current");
 
       return;
     }
@@ -561,9 +571,14 @@ export default function ResetPasswordPage() {
             reset_address,
           );
         } catch (caught) {
+          const error_key = reset_vault_proof_error_key(caught);
+
           await timing_safe_delay();
-          set_error(
-            t(reset_vault_proof_error_key(caught) ?? "auth.recovery_failed"),
+          set_error(t(error_key ?? "auth.recovery_failed"));
+          set_error_field(
+            error_key === "settings.current_password_incorrect"
+              ? "current"
+              : null,
           );
           set_step("password");
 
@@ -589,6 +604,7 @@ export default function ResetPasswordPage() {
           if (vault_response.server_code === "CURRENT_PASSWORD_INCORRECT") {
             await timing_safe_delay();
             set_error(t("settings.current_password_incorrect"));
+            set_error_field("current");
             set_step("password");
 
             return;
@@ -611,6 +627,7 @@ export default function ResetPasswordPage() {
           } catch {
             await timing_safe_delay();
             set_error(t("settings.current_password_incorrect"));
+            set_error_field("current");
             set_step("password");
 
             return;
@@ -1099,7 +1116,9 @@ export default function ResetPasswordPage() {
                     }
                     maxLength={128}
                     placeholder={t("auth.reset_current_password")}
-                    status="default"
+                    status={
+                      error && error_field === "current" ? "error" : "default"
+                    }
                     type={is_current_visible ? "text" : "password"}
                     value={current_password}
                     onChange={(e) =>
@@ -1133,7 +1152,7 @@ export default function ResetPasswordPage() {
                   }
                   maxLength={128}
                   placeholder={t("auth.new_password_placeholder")}
-                  status={error ? "error" : "default"}
+                  status={error && error_field === "new" ? "error" : "default"}
                   type={is_password_visible ? "text" : "password"}
                   value={password}
                   onChange={(e) => set_password(clamp_password(e.target.value))}
@@ -1159,7 +1178,9 @@ export default function ResetPasswordPage() {
                 }
                 maxLength={128}
                 placeholder={t("auth.confirm_password_placeholder")}
-                status={error ? "error" : "default"}
+                status={
+                  error && error_field === "confirm" ? "error" : "default"
+                }
                 type={is_confirm_visible ? "text" : "password"}
                 value={confirm_password}
                 onChange={(e) =>
@@ -1350,7 +1371,13 @@ export default function ResetPasswordPage() {
               className="w-full mt-8"
               size="xl"
               variant="depth"
-              onClick={() => navigate("/sign-in")}
+              onClick={() =>
+                navigate(
+                  shown_address
+                    ? `/sign-in?u=${encodeURIComponent(shown_address)}`
+                    : "/sign-in",
+                )
+              }
             >
               {t("auth.sign_in")}
             </Button>
@@ -1421,7 +1448,7 @@ export default function ResetPasswordPage() {
               className="w-full mt-8"
               size="xl"
               variant="depth"
-              onClick={() => navigate("/forgot-password")}
+              onClick={handle_use_recovery_code}
             >
               {t("auth.request_new_reset_link")}
             </Button>

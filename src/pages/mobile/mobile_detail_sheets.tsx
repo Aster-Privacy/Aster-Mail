@@ -141,6 +141,7 @@ export function MobileActionMenuSheet({
   on_toggle_pin,
   on_toggle_read,
   on_snooze,
+  on_unsnooze,
   on_move_to_category,
   on_labels,
   on_archive,
@@ -180,6 +181,7 @@ export function MobileActionMenuSheet({
   on_toggle_pin: () => void;
   on_toggle_read: () => void;
   on_snooze: () => void;
+  on_unsnooze?: () => void;
   on_move_to_category?: () => void;
   on_labels?: () => void;
   on_archive: () => void;
@@ -290,7 +292,7 @@ export function MobileActionMenuSheet({
             onClick={on_toggle_star}
           >
             {is_starred ? (
-              <StarSolidIcon className="h-5 w-5 text-amber-400" />
+              <StarSolidIcon className="h-5 w-5 text-amber-600 dark:text-amber-400" />
             ) : (
               <StarIcon className="h-5 w-5 text-[var(--text-muted)]" />
             )}
@@ -339,6 +341,18 @@ export function MobileActionMenuSheet({
               {t("common.snooze_label")}
             </span>
           </button>
+          {on_unsnooze && (
+            <button
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              type="button"
+              onClick={on_unsnooze}
+            >
+              <InboxIcon className="h-5 w-5 text-[var(--text-muted)]" />
+              <span className="text-[14px] text-[var(--text-primary)]">
+                {t("mail.unsnooze")}
+              </span>
+            </button>
+          )}
           {on_move_to_category && (
             <button
               className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"

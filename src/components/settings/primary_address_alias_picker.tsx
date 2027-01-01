@@ -107,7 +107,7 @@ export function PrimaryAddressAliasPicker({
           >
             {selected ?? t("settings.address_change_alias_placeholder")}
           </span>
-          <ChevronDownIcon className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 group-data-[state=open]:rotate-180" />
+          <ChevronDownIcon className="h-4 w-4 shrink-0 text-txt-secondary transition-transform duration-200 group-data-[state=open]:rotate-180" />
         </button>
       </PopoverTrigger>
       <PopoverContent

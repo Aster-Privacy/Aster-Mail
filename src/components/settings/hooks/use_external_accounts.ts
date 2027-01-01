@@ -27,6 +27,7 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
 import { use_tags } from "@/hooks/use_tags";
 import { use_folders } from "@/hooks/use_folders";
+import { use_unsaved_changes_guard } from "@/hooks/use_unsaved_changes_guard";
 import { mirror_external_account_folders } from "@/services/external_folder_mirror";
 import { apply_oauth_folder_selection } from "@/services/external_account_setup";
 import {
@@ -132,12 +133,17 @@ export function use_external_accounts() {
   const form = use_external_accounts_form(t);
 
   const [accounts, set_accounts] = useState<DecryptedExternalAccount[]>([]);
+  const [add_failure, set_add_failure] = useState<"limit" | "other" | null>(
+    null,
+  );
   const [is_loading, set_is_loading] = useState(true);
   const [purge_target, set_purge_target] =
     useState<DecryptedExternalAccount | null>(null);
   const [is_purging, set_is_purging] = useState(false);
   const [purge_also_delete_messages, set_purge_also_delete_messages] =
     useState(false);
+
+  use_unsaved_changes_guard(is_purging);
   const [show_quota_dialog, set_show_quota_dialog] = useState(false);
   const [quota_sync_message, set_quota_sync_message] = useState("");
 
@@ -260,6 +266,7 @@ export function use_external_accounts() {
     if (!form.validate_form()) return;
 
     form.set_is_submitting(true);
+    set_add_failure(null);
 
     try {
       const credentials = form.build_credentials();
@@ -390,6 +397,11 @@ export function use_external_accounts() {
         } else {
           const limit_error = parse_external_limit_error(result);
 
+          set_add_failure(
+            limit_error || result.server_code === "PLAN_LIMIT_EXCEEDED"
+              ? "limit"
+              : "other",
+          );
           if (limit_error) {
             form.close_form();
             show_plan_limit_upgrade({
@@ -411,6 +423,7 @@ export function use_external_accounts() {
       if (import.meta.env.DEV) console.error(error);
       if (form.is_mounted_ref.current) {
         show_toast(t("settings.unexpected_error"), "error");
+        set_add_failure("other");
       }
     } finally {
       if (form.is_mounted_ref.current) {
@@ -811,6 +824,7 @@ export function use_external_accounts() {
     editing_account: form.editing_account,
     is_oauth_account: form.is_oauth_account,
     is_submitting: form.is_submitting,
+    add_failure,
     is_testing: form.is_testing,
     test_result: form.test_result,
     form_visible: form.form_visible,

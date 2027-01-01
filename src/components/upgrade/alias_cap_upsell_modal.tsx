@@ -181,7 +181,7 @@ export function AliasCapUpsellModal() {
       </ModalBody>
 
       <ModalFooter>
-        <Button variant="ghost" onClick={close_alias_cap_upsell}>
+        <Button variant="outline" onClick={close_alias_cap_upsell}>
           {t("common.not_now")}
         </Button>
         <Button variant="depth" onClick={open_plans}>

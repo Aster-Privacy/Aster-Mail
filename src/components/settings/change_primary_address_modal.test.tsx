@@ -612,6 +612,14 @@ describe("ChangePrimaryAddressModal", () => {
     );
   });
 
+  it("turns the review arrows around in right-to-left languages", async () => {
+    await go_to_review();
+
+    expect(
+      container.querySelectorAll('svg[class*="rtl:-scale-x-100"]'),
+    ).toHaveLength(2);
+  });
+
   it("rejects addresses the server rule would reject, without asking the server", async () => {
     await go_to_pick();
 

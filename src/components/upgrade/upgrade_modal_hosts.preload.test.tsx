@@ -19,6 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { reset_unasked_window } from "@/lib/unasked_window";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
@@ -143,6 +145,7 @@ async function settle() {
 
 describe("upgrade modal preload", () => {
   beforeEach(() => {
+    reset_unasked_window();
     h.idle_callbacks.length = 0;
     vi.stubGlobal("requestIdleCallback", (callback: () => void) => {
       h.idle_callbacks.push(callback);

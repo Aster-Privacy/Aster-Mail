@@ -111,6 +111,7 @@ export function TutorialList({
     >
       <button
         ref={launcher_ref}
+        data-toast-clear="bar"
         aria-controls={is_open ? panel_id : undefined}
         aria-describedby={is_open ? undefined : progress_id}
         aria-expanded={is_open}
@@ -149,6 +150,7 @@ export function TutorialList({
         {is_open && (
           <motion.div
             key="panel"
+            data-toast-clear="card"
             animate={{ opacity: 1, y: 0, scale: 1 }}
             aria-label={labels.heading}
             className="pointer-events-auto max-h-[calc(100dvh-10rem)] w-full origin-bottom-right overflow-y-auto rounded-[var(--aster-radius-floating)] p-1.5 md:w-[300px] rtl:origin-bottom-left"

@@ -28,7 +28,7 @@ import type {
   TagModalData,
 } from "@/components/layout/sidebar/sidebar_tags";
 import type { ReactNode } from "react";
-import type { SidebarSectionId } from "@/lib/sidebar_layout";
+import type { SidebarBlockId, SidebarSegment } from "@/lib/sidebar_order";
 
 import {
   Fragment,
@@ -70,10 +70,7 @@ import { SidebarNavSection } from "@/components/layout/sidebar/sidebar_nav_secti
 import { SidebarFolders } from "@/components/layout/sidebar/sidebar_folders";
 import { SidebarTags } from "@/components/layout/sidebar/sidebar_tags";
 import { SidebarAliases } from "@/components/layout/sidebar/sidebar_aliases";
-import {
-  is_sidebar_item_hidden,
-  resolve_sidebar_section_order,
-} from "@/lib/sidebar_layout";
+import { resolve_sidebar_order, sidebar_segments } from "@/lib/sidebar_order";
 import { SidebarAccountSwitcher } from "@/components/layout/sidebar/sidebar_account_switcher";
 import { RailTipLayer } from "@/components/layout/sidebar/rail_tip_layer";
 import { SidebarFrame } from "@/components/layout/sidebar/sidebar_frame";
@@ -641,6 +638,7 @@ const sidebar_base = ({
     preferences.sidebar_labels_show_all,
     preferences.sidebar_aliases_show_all,
     preferences.sidebar_section_order,
+    preferences.sidebar_item_order,
     preferences.sidebar_hidden_items,
   ]);
 
@@ -838,69 +836,75 @@ const sidebar_base = ({
     Math.max(SIDEBAR_MIN_WIDTH, desired_width),
   );
 
-  const section_order = resolve_sidebar_section_order(
-    preferences.sidebar_section_order,
-  ).filter(
-    (section_id) =>
-      !is_sidebar_item_hidden(preferences.sidebar_hidden_items, section_id),
+  const segments = sidebar_segments(
+    resolve_sidebar_order(
+      preferences.sidebar_item_order,
+      preferences.sidebar_section_order,
+    ),
+    preferences.sidebar_hidden_items,
   );
 
-  const section_nodes: Record<SidebarSectionId, ReactNode> = {
-    mail: (
-      <SidebarNavSection
-        all_mail_ref={all_mail_ref}
-        archive_ref={archive_ref}
-        contacts_ref={contacts_ref}
-        drafts_ref={drafts_ref}
-        effective_selected={effective_selected}
-        handle_nav_click={handle_nav_click}
-        inbox_children_slot={
-          inbox_pinned_folders.length > 0 ? (
-            <SidebarFolders
-              folders_expanded
-              account_id={user?.id ?? ""}
-              effective_selected={effective_selected}
-              folder_refs={folder_refs}
-              folder_unread_counts={folder_unread_counts}
-              all_folders={folders_state.folders}
-              folders={inbox_pinned_folders}
-              handle_folder_lock={handle_folder_lock}
-              handle_folder_modal={handle_folder_modal}
-              handle_nav_click={handle_nav_click}
-              is_collapsed={is_collapsed}
-              is_loading={folders_state.is_loading}
-              navigate={sidebar_navigate}
-              on_drop_emails={on_drop_to_folder}
-              reorder_folders={reorder_folders}
-              set_create_folder_parent_token={set_create_folder_parent_token}
-              set_folders_expanded={set_folders_expanded}
-              set_is_create_folder_open={set_is_create_folder_open}
-              set_password_modal_folder={set_password_modal_folder}
-              set_selected_item={set_selected_item}
-              variant="pinned"
-            />
-          ) : undefined
-        }
-        hidden_items={preferences.sidebar_hidden_items}
-        inbox_ref={inbox_ref}
-        is_first={section_order[0] === "mail"}
-        is_collapsed={is_collapsed}
-        navigate={sidebar_navigate}
-        on_toggle_section={toggle_more_collapsed}
-        scheduled_ref={scheduled_ref}
-        section_collapsed={preferences.sidebar_more_collapsed}
-        sent_ref={sent_ref}
-        set_selected_item={set_selected_item}
-        snoozed_ref={snoozed_ref}
-        spam_ref={spam_ref}
-        spam_unread={spam_unread}
-        starred_ref={starred_ref}
-        stats={stats}
-        stats_loading={!has_initialized}
-        subscriptions_ref={subscriptions_ref}
-        trash_ref={trash_ref}
-      />
-    ),
+  const render_items = (
+    segment: Extract<SidebarSegment, { kind: "items" }>,
+    is_first: boolean,
+  ) => (
+    <SidebarNavSection
+      all_mail_ref={all_mail_ref}
+      archive_ref={archive_ref}
+      contacts_ref={contacts_ref}
+      drafts_ref={drafts_ref}
+      effective_selected={effective_selected}
+      handle_nav_click={handle_nav_click}
+      inbox_children_slot={
+        inbox_pinned_folders.length > 0 ? (
+          <SidebarFolders
+            folders_expanded
+            account_id={user?.id ?? ""}
+            effective_selected={effective_selected}
+            folder_refs={folder_refs}
+            folder_unread_counts={folder_unread_counts}
+            all_folders={folders_state.folders}
+            folders={inbox_pinned_folders}
+            handle_folder_lock={handle_folder_lock}
+            handle_folder_modal={handle_folder_modal}
+            handle_nav_click={handle_nav_click}
+            is_collapsed={is_collapsed}
+            is_loading={folders_state.is_loading}
+            navigate={sidebar_navigate}
+            on_drop_emails={on_drop_to_folder}
+            reorder_folders={reorder_folders}
+            set_create_folder_parent_token={set_create_folder_parent_token}
+            set_folders_expanded={set_folders_expanded}
+            set_is_create_folder_open={set_is_create_folder_open}
+            set_password_modal_folder={set_password_modal_folder}
+            set_selected_item={set_selected_item}
+            variant="pinned"
+          />
+        ) : undefined
+      }
+      inbox_ref={inbox_ref}
+      is_first={is_first}
+      is_collapsed={is_collapsed}
+      item_ids={segment.items}
+      more_ids={segment.more}
+      navigate={sidebar_navigate}
+      on_toggle_section={toggle_more_collapsed}
+      scheduled_ref={scheduled_ref}
+      section_collapsed={preferences.sidebar_more_collapsed}
+      sent_ref={sent_ref}
+      set_selected_item={set_selected_item}
+      snoozed_ref={snoozed_ref}
+      spam_ref={spam_ref}
+      spam_unread={spam_unread}
+      starred_ref={starred_ref}
+      stats={stats}
+      stats_loading={!has_initialized}
+      subscriptions_ref={subscriptions_ref}
+      trash_ref={trash_ref}
+    />
+  );
+
+  const section_nodes: Record<SidebarBlockId, ReactNode> = {
     folders: (
       <SidebarFolders
         account_id={user?.id ?? ""}
@@ -1164,9 +1168,11 @@ const sidebar_base = ({
               is_collapsed={is_collapsed}
               show_indicator={!is_search_active}
             >
-              {section_order.map((section_id) => (
-                <Fragment key={section_id}>
-                  {section_nodes[section_id]}
+              {segments.map((segment, index) => (
+                <Fragment key={segment.id}>
+                  {segment.kind === "items"
+                    ? render_items(segment, index === 0)
+                    : section_nodes[segment.id]}
                 </Fragment>
               ))}
             </SidebarScrollAreaView>

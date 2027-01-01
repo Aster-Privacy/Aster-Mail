@@ -87,21 +87,18 @@ export function QuoteChoiceModal() {
       }}
     >
       <AlertDialogContent
-        className="gap-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-[420px]"
+        className="gap-0 p-0"
         on_overlay_click={() => settle("cancel")}
       >
         <div className="flex min-w-0 max-h-[calc(100dvh-2rem)] flex-col">
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-6 pb-5">
-            <AlertDialogHeader className="space-y-2 text-start">
-              <AlertDialogTitle className="text-[16px] font-semibold">
+            <AlertDialogHeader>
+              <AlertDialogTitle>
                 {is_attachment
                   ? t("mail.attach_encrypted_title")
                   : t("mail.quote_choice_title")}
               </AlertDialogTitle>
-              <AlertDialogDescription
-                className="text-[14px] leading-5 [overflow-wrap:anywhere]"
-                style={{ color: "var(--text-tertiary)" }}
-              >
+              <AlertDialogDescription>
                 {is_attachment
                   ? t("mail.attach_encrypted_body")
                   : has_attachment_names
@@ -113,9 +110,9 @@ export function QuoteChoiceModal() {
             </AlertDialogHeader>
           </div>
 
-          <AlertDialogFooter className="flex-row flex-wrap gap-3 px-6 pb-6 pt-2 sm:justify-end max-sm:pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
+          <AlertDialogFooter className="px-6 pb-6 pt-2 max-sm:pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
             <Button
-              className="mt-0 whitespace-nowrap max-sm:flex-1"
+              className="whitespace-nowrap"
               variant="outline"
               onClick={() => settle("cancel")}
             >
@@ -123,7 +120,7 @@ export function QuoteChoiceModal() {
             </Button>
             {!is_attachment && (
               <Button
-                className="whitespace-nowrap max-sm:flex-1"
+                className="whitespace-nowrap"
                 variant="outline"
                 onClick={() => settle("leave_out")}
               >
@@ -131,7 +128,7 @@ export function QuoteChoiceModal() {
               </Button>
             )}
             <Button
-              className="whitespace-nowrap max-sm:flex-1"
+              className="whitespace-nowrap"
               variant="depth"
               onClick={() => settle("include")}
             >

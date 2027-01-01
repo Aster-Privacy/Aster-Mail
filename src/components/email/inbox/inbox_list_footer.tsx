@@ -203,7 +203,7 @@ export function InboxListFooter({
 
         <nav
           aria-label={t("settings.inbox_footer_legal")}
-          className="flex items-center justify-center gap-2 text-txt-muted @max-[40rem]:order-last @max-[22rem]:hidden"
+          className="flex items-center justify-center gap-4 text-txt-muted @max-[40rem]:order-last @max-[22rem]:hidden"
         >
           <button
             className={quiet_link}
@@ -212,9 +212,6 @@ export function InboxListFooter({
           >
             {t("settings.inbox_footer_terms")}
           </button>
-          <span aria-hidden="true" className="opacity-60">
-            ·
-          </span>
           <button
             className={quiet_link}
             type="button"

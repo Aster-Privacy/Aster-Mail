@@ -53,11 +53,12 @@ import {
 import { use_i18n } from "@/lib/i18n/context";
 import { resolve_label_icon_name } from "@/lib/label_icon";
 import { use_preferences } from "@/contexts/preferences_context";
-import type { SidebarSectionId } from "@/lib/sidebar_layout";
-import {
-  is_sidebar_item_hidden,
-  resolve_sidebar_section_order,
-} from "@/lib/sidebar_layout";
+import type {
+  SidebarBlockId,
+  SidebarMailItemId,
+  SidebarSegment,
+} from "@/lib/sidebar_order";
+import { resolve_sidebar_order, sidebar_segments } from "@/lib/sidebar_order";
 import {
   build_folder_tree,
   build_tree_guides,
@@ -235,9 +236,6 @@ export const DrawerNavContent = memo(function DrawerNavContent({
       path: "/drafts",
       count: stats.drafts,
     },
-  ];
-
-  const more_items: NavItem[] = [
     {
       id: "starred",
       label: t("mail.starred"),
@@ -287,14 +285,15 @@ export const DrawerNavContent = memo(function DrawerNavContent({
     },
   ];
 
-  const hidden_items = preferences.sidebar_hidden_items;
-  const is_visible = (item: NavItem) =>
-    !is_sidebar_item_hidden(hidden_items, item.id);
-  const visible_mail_items = mail_items.filter(is_visible);
-  const visible_more_items = more_items.filter(is_visible);
-  const section_order = resolve_sidebar_section_order(
-    preferences.sidebar_section_order,
-  ).filter((section_id) => !is_sidebar_item_hidden(hidden_items, section_id));
+  const segments = sidebar_segments(
+    resolve_sidebar_order(
+      preferences.sidebar_item_order,
+      preferences.sidebar_section_order,
+    ),
+    preferences.sidebar_hidden_items,
+  );
+  const items_for = (ids: readonly SidebarMailItemId[]) =>
+    ids.flatMap((id) => mail_items.filter((item) => item.id === id));
 
   const render_nav_item = (item: NavItem) => {
     const active = is_active(item.path);
@@ -313,14 +312,25 @@ export const DrawerNavContent = memo(function DrawerNavContent({
     );
   };
 
-  const render_mail_section = (is_first: boolean) => (
+  const render_items = (
+    segment: Extract<SidebarSegment, { kind: "items" }>,
+    is_first: boolean,
+  ) => (
     <>
-      <MobileDrawerSectionHeader is_first={is_first} label={t("common.mail")} />
-      {visible_mail_items.map(render_nav_item)}
-      {visible_more_items.length > 0 && (
+      {segment.items.length > 0 && (
+        <MobileDrawerSectionHeader
+          is_first={is_first}
+          label={t("common.mail")}
+        />
+      )}
+      {items_for(segment.items).map(render_nav_item)}
+      {segment.more.length > 0 && (
         <>
-          <MobileDrawerSectionHeader label={t("common.more")} />
-          {visible_more_items.map(render_nav_item)}
+          <MobileDrawerSectionHeader
+            is_first={is_first && segment.items.length === 0}
+            label={t("common.more")}
+          />
+          {items_for(segment.more).map(render_nav_item)}
         </>
       )}
     </>
@@ -574,10 +584,9 @@ export const DrawerNavContent = memo(function DrawerNavContent({
   );
 
   const section_renderers: Record<
-    SidebarSectionId,
+    SidebarBlockId,
     (is_first: boolean) => ReactNode
   > = {
-    mail: render_mail_section,
     folders: render_folders_section,
     labels: render_labels_section,
     aliases: render_aliases_section,
@@ -596,9 +605,11 @@ export const DrawerNavContent = memo(function DrawerNavContent({
         />
       )}
 
-      {section_order.map((section_id, index) => (
-        <Fragment key={section_id}>
-          {section_renderers[section_id](index === 0)}
+      {segments.map((segment, index) => (
+        <Fragment key={segment.id}>
+          {segment.kind === "items"
+            ? render_items(segment, index === 0)
+            : section_renderers[segment.id](index === 0)}
         </Fragment>
       ))}
     </div>

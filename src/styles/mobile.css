@@ -65,3 +65,25 @@
     );
   }
 }
+
+@media (hover: none) and (pointer: coarse) {
+  input.aster_input,
+  textarea.aster_input,
+  textarea,
+  input[type="search"],
+  .aster_search_inline input,
+  [role="dialog"] .aster_modal_body .aster_input,
+  [data-settings-page] .aster_island input.aster_input_md,
+  input[data-compose-tab],
+  [data-compose-editor] {
+    font-size: max(16px, calc(14px * var(--font-scale, 1)));
+  }
+}
+
+@layer base {
+  @media (hover: none) and (pointer: coarse) {
+    :is(input, textarea):not(.text-lg, .text-xl, .text-2xl, .text-4xl) {
+      font-size: max(16px, calc(14px * var(--font-scale, 1))) !important;
+    }
+  }
+}

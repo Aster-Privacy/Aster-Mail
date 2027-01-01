@@ -98,9 +98,9 @@ export const ChipSegment = React.forwardRef<
             assign_ref(trigger_ref, node);
           }}
           className={cn(
-            "min-h-9 grow basis-[calc(50%-0.25rem)] flex items-center gap-2 px-3 text-start text-[13px] font-medium sm:basis-32",
+            "min-h-10 grow basis-[calc(50%-0.25rem)] flex items-center gap-2 ps-3.5 pe-3 text-start text-sm sm:basis-32",
             shows_full_text ? "min-w-max max-w-full py-1.5" : "min-w-0",
-            "rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)] text-txt-primary transition-colors",
+            "rounded-[var(--aster-radius-field)] bg-[var(--aster-field-bg)] text-txt-primary transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,var(--color-blue-500))]",
             on_click
               ? "cursor-pointer hover:bg-[var(--aster-field-hover)]"
@@ -122,7 +122,7 @@ export const ChipSegment = React.forwardRef<
             {children}
           </span>
           {on_click && (
-            <ChevronDownIcon className="w-3.5 h-3.5 flex-shrink-0 text-txt-muted" />
+            <ChevronDownIcon className="h-4 w-4 flex-shrink-0 text-txt-secondary" />
           )}
         </button>
       );

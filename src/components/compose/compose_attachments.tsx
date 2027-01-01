@@ -35,6 +35,7 @@ import {
 } from "@/lib/compose_image_sources";
 import { defer_compose_images } from "@/lib/compose_deferred_images";
 import { use_compose_image_hydration } from "@/hooks/use_compose_image_hydration";
+import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import { plain_text_to_editor_html } from "@/hooks/editor_utils";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_compose_spellcheck } from "@/hooks/use_compose_spellcheck";
@@ -45,6 +46,7 @@ import { should_place_caret_at_end } from "@/lib/editor_caret_click";
 import { get_max_total_attachments_size } from "@/services/attachment_limits";
 import { ImageResizeOverlay } from "@/components/compose/image_resize_overlay";
 import { InlineImageDropZone } from "@/components/compose/inline_image_drop_zone";
+import { Spinner } from "@/components/ui/spinner";
 import { begin_image_drag, can_inline_type } from "@/lib/compose_image_drag";
 
 function AttachmentRow({
@@ -104,6 +106,18 @@ function AttachmentRow({
   );
 }
 
+function AttachmentLoadingRow({ label }: { label: string }) {
+  return (
+    <div
+      className="flex items-center gap-2 px-2 py-1 text-[11px] text-txt-tertiary"
+      data-testid="attachments_loading"
+    >
+      <Spinner size="xs" />
+      <span>{label}</span>
+    </div>
+  );
+}
+
 function compose_total_bytes(attachments: Attachment[], html?: string): number {
   return (
     attachments.reduce((total, att) => total + (att.size_bytes || 0), 0) +
@@ -111,14 +125,20 @@ function compose_total_bytes(attachments: Attachment[], html?: string): number {
   );
 }
 
-function ComposeTotalSize({ total_bytes }: { total_bytes: number }) {
+function ComposeTotalSize({
+  total_bytes,
+  className = "pe-5",
+}: {
+  total_bytes: number;
+  className?: string;
+}) {
   const { t } = use_i18n();
   const max_bytes = get_max_total_attachments_size();
   const over_limit = max_bytes > 0 && total_bytes > max_bytes;
 
   return (
     <div
-      className="flex items-center justify-between gap-2 px-2 pt-1 text-[11px] text-txt-tertiary"
+      className={`flex min-h-7 items-center justify-between gap-2 ps-2 text-xs leading-none text-txt-tertiary ${className}`}
       data-testid="compose_total_size"
     >
       <span>{t("mail.compose_total_size")}</span>
@@ -159,7 +179,7 @@ export function ComposeTotalSizeRow({
 
   return (
     <div className={className}>
-      <ComposeTotalSize total_bytes={total_bytes} />
+      <ComposeTotalSize className="pe-2" total_bytes={total_bytes} />
     </div>
   );
 }
@@ -169,6 +189,7 @@ export function ComposeAttachments({
   show_add_button = false,
 }: ComposeAttachmentsProps) {
   const { t } = use_i18n();
+  const show_reading_files = use_delayed_flag(compose.is_loading_attachments);
   const total_bytes = useMemo(
     () => compose_total_bytes(compose.attachments, compose.message),
     [compose.attachments, compose.message],
@@ -181,6 +202,7 @@ export function ComposeAttachments({
   if (
     compose.attachments.length === 0 &&
     !compose.is_loading_forward_attachments &&
+    !show_reading_files &&
     total_bytes === 0
   ) {
     return drop_zone;
@@ -188,35 +210,39 @@ export function ComposeAttachments({
 
   return (
     <>
-    {drop_zone}
-    <div
-      ref={compose.attachments_scroll_ref}
-      className="border-t flex-shrink-0 border-[var(--aster-floating-divider)] flex flex-col px-2 py-1.5 max-h-[140px] overflow-y-auto overscroll-contain"
-    >
-      {compose.attachments.map((attachment) => (
-        <AttachmentRow
-          key={attachment.id}
-          attachment={attachment}
-          on_remove={compose.remove_attachment}
-        />
-      ))}
-      {compose.is_loading_forward_attachments && (
-        <div className="px-2 py-1 text-[11px] text-txt-tertiary">
-          {t("mail.attaching_original_files")}
-        </div>
-      )}
-      {show_add_button && (
-        <button
-          className="flex items-center gap-2 px-2 py-1 text-[11px] text-txt-tertiary hover:text-txt-primary rounded-[var(--aster-radius-item)] bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)] transition-colors mt-0.5"
-          type="button"
-          onClick={compose.trigger_file_select}
-        >
-          <PlusIcon aria-hidden="true" className="h-3.5 w-3.5" />
-          <span>{t("mail.add_file")}</span>
-        </button>
-      )}
-      {total_bytes > 0 && <ComposeTotalSize total_bytes={total_bytes} />}
-    </div>
+      {drop_zone}
+      <div
+        ref={compose.attachments_scroll_ref}
+        className="border-t flex-shrink-0 border-[var(--aster-floating-divider)] flex flex-col px-2 py-1.5 max-h-[140px] overflow-y-auto overscroll-contain"
+      >
+        {compose.attachments.map((attachment) => (
+          <AttachmentRow
+            key={attachment.id}
+            attachment={attachment}
+            on_remove={compose.remove_attachment}
+          />
+        ))}
+        {(compose.is_loading_forward_attachments || show_reading_files) && (
+          <AttachmentLoadingRow
+            label={
+              compose.is_loading_forward_attachments
+                ? t("mail.attaching_original_files")
+                : t("common.loading")
+            }
+          />
+        )}
+        {show_add_button && (
+          <button
+            className="flex items-center gap-2 px-2 py-1 text-[11px] text-txt-tertiary hover:text-txt-primary rounded-[var(--aster-radius-item)] bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)] transition-colors mt-0.5"
+            type="button"
+            onClick={compose.trigger_file_select}
+          >
+            <PlusIcon aria-hidden="true" className="h-3.5 w-3.5" />
+            <span>{t("mail.add_file")}</span>
+          </button>
+        )}
+        {total_bytes > 0 && <ComposeTotalSize total_bytes={total_bytes} />}
+      </div>
     </>
   );
 }
@@ -230,6 +256,7 @@ interface AttachmentListSimpleProps {
   message_html?: string;
   listed?: Attachment[];
   add_files: (files: File[]) => Promise<number>;
+  is_loading?: boolean;
 }
 
 export function AttachmentListSimple({
@@ -241,7 +268,10 @@ export function AttachmentListSimple({
   add_label,
   message_html,
   add_files,
+  is_loading = false,
 }: AttachmentListSimpleProps) {
+  const { t } = use_i18n();
+  const show_loading = use_delayed_flag(is_loading);
   const total_bytes = useMemo(
     () => compose_total_bytes(attachments, message_html),
     [attachments, message_html],
@@ -249,32 +279,37 @@ export function AttachmentListSimple({
 
   const drop_zone = <InlineImageDropZone add_files={add_files} />;
 
-  if (attachments.length === 0 && total_bytes === 0) return drop_zone;
+  if (attachments.length === 0 && total_bytes === 0 && !show_loading) {
+    return drop_zone;
+  }
 
   return (
     <>
-    {drop_zone}
-    <div
-      ref={attachments_scroll_ref}
-      className="border-t border-[var(--aster-floating-divider)] flex flex-col px-2 py-1.5 max-h-[140px] overflow-y-auto overscroll-contain"
-    >
-      {listed.map((attachment) => (
-        <AttachmentRow
-          key={attachment.id}
-          attachment={attachment}
-          on_remove={remove_attachment}
-        />
-      ))}
-      <button
-        className="flex items-center gap-2 px-2 py-1 text-[11px] text-txt-tertiary hover:text-txt-primary rounded-[var(--aster-radius-item)] bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)] transition-colors mt-0.5"
-        type="button"
-        onClick={trigger_file_select}
+      {drop_zone}
+      <div
+        ref={attachments_scroll_ref}
+        className="border-t border-[var(--aster-floating-divider)] flex flex-col px-2 py-1.5 max-h-[140px] overflow-y-auto overscroll-contain"
       >
-        <PlusIcon aria-hidden="true" className="h-3.5 w-3.5" />
-        <span>{add_label}</span>
-      </button>
-      {total_bytes > 0 && <ComposeTotalSize total_bytes={total_bytes} />}
-    </div>
+        {listed.map((attachment) => (
+          <AttachmentRow
+            key={attachment.id}
+            attachment={attachment}
+            on_remove={remove_attachment}
+          />
+        ))}
+        {show_loading && (
+          <AttachmentLoadingRow label={t("mail.attaching_original_files")} />
+        )}
+        <button
+          className="flex items-center gap-2 px-2 py-1 text-[11px] text-txt-tertiary hover:text-txt-primary rounded-[var(--aster-radius-item)] bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)] transition-colors mt-0.5"
+          type="button"
+          onClick={trigger_file_select}
+        >
+          <PlusIcon aria-hidden="true" className="h-3.5 w-3.5" />
+          <span>{add_label}</span>
+        </button>
+        {total_bytes > 0 && <ComposeTotalSize total_bytes={total_bytes} />}
+      </div>
     </>
   );
 }
@@ -427,10 +462,13 @@ export function ComposeEditor({ compose, placeholder }: ComposeEditorProps) {
           ref={compose.message_textarea_ref}
           contentEditable
           suppressContentEditableWarning
+          aria-label={resolved_placeholder}
+          aria-multiline="true"
           className="w-full h-full text-sm leading-relaxed border-none outline-none"
           spellCheck={spellcheck}
           data-compose-editor=""
           data-placeholder={resolved_placeholder}
+          role="textbox"
           style={{
             minHeight: "100%",
             whiteSpace: "pre-wrap",
