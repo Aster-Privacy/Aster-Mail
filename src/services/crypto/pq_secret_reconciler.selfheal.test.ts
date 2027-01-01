@@ -28,6 +28,7 @@ vi.mock("@/services/crypto/pq_reconciler_limits", () => ({
 }));
 
 const generate_and_upload_prekeys_mock = vi.fn();
+const server_ids_mock = vi.fn();
 
 vi.mock("@/services/crypto/prekey_service", () => ({
   generate_and_upload_prekeys: (...args: unknown[]) =>
@@ -36,7 +37,7 @@ vi.mock("@/services/crypto/prekey_service", () => ({
 
 vi.mock("@/services/crypto/pq_prekey_store", () => ({
   list_pq_secret_ids: async () => [],
-  fetch_server_pq_key_ids: async () => null,
+  fetch_server_pq_key_ids: () => server_ids_mock(),
   load_pq_secret: async () => null,
 }));
 
@@ -58,6 +59,8 @@ describe("handle_missing_pq_secret concurrency (494-request storm fix)", () => {
   beforeEach(() => {
     store.clear();
     limits_store.clear();
+    server_ids_mock.mockReset();
+    server_ids_mock.mockImplementation(async () => new Set([41, 42]));
     generate_and_upload_prekeys_mock.mockReset();
     generate_and_upload_prekeys_mock.mockImplementation(async () => {
       await new Promise((r) => setTimeout(r, 5));
@@ -102,6 +105,48 @@ describe("handle_missing_pq_secret concurrency (494-request storm fix)", () => {
 
     await handle_missing_pq_secret();
 
+    expect(generate_and_upload_prekeys_mock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing for a key id the server does not list for this account", async () => {
+    await handle_missing_pq_secret(999);
+
+    expect(generate_and_upload_prekeys_mock).not.toHaveBeenCalled();
+    expect(limits_store.size).toBe(0);
+  });
+
+  it("still rotates for a listed key right after an unlisted one", async () => {
+    await handle_missing_pq_secret(999);
+    await handle_missing_pq_secret(41);
+
+    expect(generate_and_upload_prekeys_mock).toHaveBeenCalledTimes(1);
+  });
+
+  it("rotates for a listed key that arrives together with an unlisted one", async () => {
+    await Promise.all([
+      handle_missing_pq_secret(999),
+      handle_missing_pq_secret(41),
+    ]);
+
+    expect(generate_and_upload_prekeys_mock).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries later when the key list cannot be read", async () => {
+    server_ids_mock.mockImplementationOnce(async () => null);
+
+    await handle_missing_pq_secret(41);
+    expect(generate_and_upload_prekeys_mock).not.toHaveBeenCalled();
+
+    await handle_missing_pq_secret(41);
+    expect(generate_and_upload_prekeys_mock).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads the key list once when many failures arrive together", async () => {
+    await Promise.all(
+      Array.from({ length: 50 }, () => handle_missing_pq_secret(42)),
+    );
+
+    expect(server_ids_mock).toHaveBeenCalledTimes(1);
     expect(generate_and_upload_prekeys_mock).toHaveBeenCalledTimes(1);
   });
 });

@@ -45,6 +45,7 @@ const SELF_HEAL_KEYS_MAX = 256;
 const RECONCILE_PROBE_COUNT = 5;
 
 let self_heal_in_progress = false;
+let server_ids_request: Promise<Set<number> | null> | null = null;
 
 function is_dev(): boolean {
   try {
@@ -319,10 +320,21 @@ async function remember_self_heal_key(
   });
 }
 
+async function server_lists_key(key_id: number): Promise<boolean> {
+  server_ids_request ??= fetch_server_pq_key_ids()
+    .catch(() => null)
+    .finally(() => {
+      server_ids_request = null;
+    });
+
+  return (await server_ids_request)?.has(key_id) === true;
+}
+
 export async function handle_missing_pq_secret(key_id?: number): Promise<void> {
   if (!is_enabled()) return;
-  if (self_heal_in_progress) return;
   if (!has_vault_in_memory()) return;
+  if (key_id !== undefined && !(await server_lists_key(key_id))) return;
+  if (self_heal_in_progress) return;
 
   self_heal_in_progress = true;
 

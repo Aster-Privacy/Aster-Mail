@@ -67,6 +67,18 @@ describe("mail row dividers", () => {
     expect(new Set(colors)).toEqual(new Set(["var(--mail_row_divider)"]));
   });
 
+  it("tints dividers with the accent color for selected rows only", () => {
+    const tinted = row_rules().filter((rule) =>
+      /--mail_row_divider:[^;]*--accent-color/.test(rule.body),
+    );
+
+    expect(tinted).not.toHaveLength(0);
+    for (const { selector } of tinted) {
+      expect(selector).toContain(".mail_row_selected");
+      expect(selector).not.toMatch(/:hover|\.bg-surf-hover/);
+    }
+  });
+
   it("keeps row fills from showing through the divider", () => {
     const clipped = row_rules().filter((rule) =>
       rule.body.includes("background-clip: padding-box;"),
