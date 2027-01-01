@@ -11193,6 +11193,7 @@ export interface AuthTranslations {
   link_proof_none: string;
   link_proof_skip_title: string;
   link_proof_skip_description: string;
+  link_proof_opened_hint: string;
   link_proof_skip_confirm: string;
   link_proof_approver_hint: string;
   link_proof_automatic: string;

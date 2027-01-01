@@ -54,6 +54,7 @@ import {
   clear_link_commitment,
   clear_pending_link_code,
   format_fingerprint_input,
+  clear_link_secret,
   link_commitment_fragment,
   normalize_fingerprint,
   read_link_commitment,
@@ -892,6 +893,7 @@ function LinkDeviceFlow({
       }
 
       clear_link_commitment();
+      clear_link_secret();
       clear_pending_link_code();
       set_linked_proof(proof_source);
       set_page_state("success");

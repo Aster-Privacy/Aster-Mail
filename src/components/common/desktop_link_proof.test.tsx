@@ -38,7 +38,10 @@ let container: HTMLDivElement | null = null;
 
 const on_submit = vi.fn();
 
-async function render_proof(is_rejected: boolean): Promise<void> {
+async function render_proof(
+  is_rejected: boolean,
+  is_link_opened = false,
+): Promise<void> {
   if (!root) {
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -47,6 +50,7 @@ async function render_proof(is_rejected: boolean): Promise<void> {
   await act(async () =>
     root!.render(
       <DesktopLinkProof
+        is_link_opened={is_link_opened}
         is_rejected={is_rejected}
         on_skip={() => {}}
         on_start_over={() => {}}
@@ -81,6 +85,20 @@ describe("desktop link proof", () => {
     root = null;
     container = null;
     on_submit.mockReset();
+  });
+
+  it("points to a new code instead of skipping when the link was opened", async () => {
+    await render_proof(false, true);
+
+    expect(find("link_proof_skip")).toBeNull();
+    expect(find("link_proof_opened_hint")?.textContent).toBe(
+      "auth.link_proof_opened_hint",
+    );
+
+    await render_proof(false, false);
+
+    expect(find("link_proof_skip")).not.toBeNull();
+    expect(find("link_proof_opened_hint")).toBeNull();
   });
 
   it("shows the mismatch after a rejected code and hides it on the next edit", async () => {

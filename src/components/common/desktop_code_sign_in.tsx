@@ -43,7 +43,10 @@ import {
   type DeviceLinkCode,
   clear_link_codes,
   forget_link_code,
-  generate_link_secret,
+  mark_link_opened,
+  was_link_opened,
+  create_link_secret,
+  link_secret_for,
   load_link_codes,
   pick_reusable_code,
   remember_link_code,
@@ -221,6 +224,8 @@ export function DesktopCodeSignIn({
   const [activates_at, set_activates_at] = useState<string | null>(null);
   const [link_secret, set_link_secret] = useState<string | null>(null);
   const [proof_rejected, set_proof_rejected] = useState(false);
+  const [link_opened, set_link_opened] = useState(false);
+  const opened_codes_ref = useRef(new Set<string>());
   const submit_proof_ref = useRef<((code: string | null) => void) | null>(null);
   const poll_ref = useRef<ReturnType<typeof setTimeout> | null>(null);
   const countdown_ref = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -286,6 +291,9 @@ export function DesktopCodeSignIn({
             : { kind: "code", link_code: link.code, code: proof_code },
         );
       };
+      set_link_opened(
+        opened_codes_ref.current.has(link.code) || was_link_opened(link.code),
+      );
       set_flow_state("entering_proof");
     };
 
@@ -296,7 +304,9 @@ export function DesktopCodeSignIn({
     ) => {
       stop_polling();
       if (cancelled) return;
-      if (!link.link_secret) {
+      const secret = link_secret_for(link.code);
+
+      if (!secret) {
         ask_for_proof(link, device_id, sealed_envelope);
 
         return;
@@ -304,7 +314,7 @@ export function DesktopCodeSignIn({
       await pair_device(link, device_id, sealed_envelope, {
         kind: "secret",
         link_code: link.code,
-        secret: link.link_secret,
+        secret,
       });
     };
 
@@ -490,9 +500,9 @@ export function DesktopCodeSignIn({
             device_key,
             expires_at: Date.now() + result.expires_in * 1000,
             action_pk: sent_keys.action_pk ?? null,
-            link_secret: generate_link_secret(),
           };
 
+          create_link_secret(issued.code);
           remember_link_code(issued);
           watched = [
             issued,
@@ -514,7 +524,7 @@ export function DesktopCodeSignIn({
           }),
         );
         set_code(active.code);
-        set_link_secret(active.link_secret ?? null);
+        set_link_secret(link_secret_for(active.code));
         set_time_left(
           Math.max(0, Math.round((active.expires_at - Date.now()) / 1000)),
         );
@@ -741,6 +751,7 @@ export function DesktopCodeSignIn({
               {cancel_button}
               <Logo />
               <DesktopLinkProof
+                is_link_opened={link_opened}
                 is_rejected={proof_rejected}
                 on_skip={() => submit_proof_ref.current?.(null)}
                 on_start_over={() => {
@@ -890,7 +901,11 @@ export function DesktopCodeSignIn({
                 <button
                   className="aster_btn aster_btn_depth aster_btn_xl flex-1"
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    if (code && device_fingerprint && link_secret) {
+                      opened_codes_ref.current.add(code);
+                      mark_link_opened(code);
+                    }
                     open_external(
                       device_fingerprint
                         ? link_device_url(
@@ -899,8 +914,8 @@ export function DesktopCodeSignIn({
                             link_secret,
                           )
                         : WEB_LINK_DEVICE_URL,
-                    )
-                  }
+                    );
+                  }}
                 >
                   {t("auth.device_code_open_browser")}
                 </button>

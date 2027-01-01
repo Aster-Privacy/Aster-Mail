@@ -7948,7 +7948,9 @@ export const id: Translations = {
     link_proof_none: "Perangkat saya yang lain tidak menampilkan kode",
     link_proof_skip_title: "Lanjutkan tanpa kode?",
     link_proof_skip_description:
-      "Versi lama Aster Mail tidak menampilkan kode. Tanpa kode, aplikasi ini tidak dapat memastikan bahwa kunci akun Anda berasal dari perangkat Anda yang lain. Jika perangkat Anda yang lain menampilkan kode, kembali dan masukkan kodenya.",
+      "Versi lama Aster Mail tidak menampilkan kode. Tanpa kode, aplikasi ini tidak dapat memastikan bahwa kunci akun Anda berasal dari perangkat Anda yang lain. Jika perangkat Anda yang lain menampilkan kode, kembali dan masukkan kodenya. Jika browser menyatakan bahwa perangkat baru Anda menyelesaikan proses masuk secara otomatis, jangan lanjutkan. Kembali dan pilih Dapatkan kode baru.",
+    link_proof_opened_hint:
+      "Jika perangkat Anda yang lain tidak menampilkan kode, pilih Dapatkan kode baru. Lalu ketik sendiri kode baru di perangkat Anda yang lain, tanpa membuka browser dari aplikasi ini.",
     link_proof_skip_confirm: "Lanjutkan tanpa kode",
     link_proof_approver_hint:
       "Jika perangkat baru Anda meminta kode, masukkan kode ini. Biarkan halaman ini terbuka sampai perangkat baru selesai masuk.",

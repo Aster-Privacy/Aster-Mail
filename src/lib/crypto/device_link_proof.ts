@@ -34,6 +34,7 @@ const PROOF_NONCE_BYTES = 24;
 const PROOF_LABEL = new TextEncoder().encode("astermail-device-link-proof-v1");
 const SALT_TAG = Uint8Array.of(0);
 const NONCE_TAG = Uint8Array.of(1);
+const PAYLOAD_TAG = Uint8Array.of(2);
 const LINK_CODE_PATTERN = /^[A-Z0-9]{8}$/;
 
 export type link_proof_source =
@@ -132,6 +133,7 @@ export function link_proof_nonce(
   key: Uint8Array,
   link_code: string,
   transcript: Uint8Array,
+  shared_secrets: Uint8Array,
   plaintext: Uint8Array,
 ): Uint8Array {
   return hmac(
@@ -142,7 +144,11 @@ export function link_proof_nonce(
       NONCE_TAG,
       encode_link_code(link_code),
       transcript,
-      sha256(plaintext),
+      hmac(
+        sha256,
+        shared_secrets,
+        concatBytes(PROOF_LABEL, PAYLOAD_TAG, plaintext),
+      ),
     ),
   ).slice(0, PROOF_NONCE_BYTES);
 }

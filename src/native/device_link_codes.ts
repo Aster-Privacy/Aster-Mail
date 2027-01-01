@@ -33,11 +33,17 @@ export interface DeviceLinkCode {
   device_key: string;
   expires_at: number;
   action_pk?: string | null;
-  link_secret?: string;
+  link_opened?: boolean;
 }
 
-export function generate_link_secret(): string {
-  return base64url_encode(randomBytes(LINK_SECRET_BYTES));
+const link_secrets = new Map<string, string>();
+
+export function create_link_secret(code: string): void {
+  link_secrets.set(code, base64url_encode(randomBytes(LINK_SECRET_BYTES)));
+}
+
+export function link_secret_for(code: string): string | null {
+  return link_secrets.get(code) ?? null;
 }
 
 function is_link_code(value: unknown): value is DeviceLinkCode {
@@ -51,7 +57,7 @@ function is_link_code(value: unknown): value is DeviceLinkCode {
     (entry.action_pk === undefined ||
       entry.action_pk === null ||
       typeof entry.action_pk === "string") &&
-    (entry.link_secret === undefined || typeof entry.link_secret === "string")
+    (entry.link_opened === undefined || typeof entry.link_opened === "boolean")
   );
 }
 
@@ -107,11 +113,27 @@ export function remember_link_code(
   write_all(newest_first([entry, ...others]).slice(0, MAX_CODES));
 }
 
+export function mark_link_opened(code: string): void {
+  write_all(
+    read_all().map((entry) =>
+      entry.code === code ? { ...entry, link_opened: true } : entry,
+    ),
+  );
+}
+
+export function was_link_opened(code: string): boolean {
+  return read_all().some(
+    (entry) => entry.code === code && entry.link_opened === true,
+  );
+}
+
 export function forget_link_code(code: string): void {
+  link_secrets.delete(code);
   write_all(read_all().filter((entry) => entry.code !== code));
 }
 
 export function clear_link_codes(): void {
+  link_secrets.clear();
   write_all([]);
 }
 

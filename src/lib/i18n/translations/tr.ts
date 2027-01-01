@@ -12941,7 +12941,9 @@ export const tr = {
     link_proof_none: "Diğer cihazımda kod gösterilmedi",
     link_proof_skip_title: "Kod olmadan devam edilsin mi?",
     link_proof_skip_description:
-      "Aster Mail'in eski sürümleri kod göstermez. Kod olmadan bu uygulama, hesap anahtarlarınızın diğer cihazınızdan geldiğini doğrulayamaz. Diğer cihazınızda bir kod gösterildiyse geri dönüp kodu girin.",
+      "Aster Mail'in eski sürümleri kod göstermez. Kod olmadan bu uygulama, hesap anahtarlarınızın diğer cihazınızdan geldiğini doğrulayamaz. Diğer cihazınızda bir kod gösterildiyse geri dönüp kodu girin. Tarayıcınız yeni cihazınızın oturum açmayı kendiliğinden tamamlayacağını belirttiyse devam etmeyin. Geri dönüp Yeni kod al seçeneğini belirleyin.",
+    link_proof_opened_hint:
+      "Diğer cihazınızda kod gösterilmediyse Yeni kod al seçeneğini belirleyin. Ardından tarayıcıyı bu uygulamadan açmadan yeni kodu diğer cihazınıza kendiniz yazın.",
     link_proof_skip_confirm: "Kod olmadan devam et",
     link_proof_approver_hint:
       "Yeni cihazınız kod isterse bu kodu girin. Yeni cihazda oturum açma tamamlanana kadar bu sayfayı açık tutun.",

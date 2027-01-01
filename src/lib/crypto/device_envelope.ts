@@ -152,6 +152,7 @@ export async function seal_vault_key_for_device(
   const eph_sk = randomBytes(32);
   const eph_pk = x25519.getPublicKey(eph_sk);
   const ss_cl = x25519.getSharedSecret(eph_sk, recipient.x25519_pk);
+  const shared_secrets = concat_bytes(ss_pq, ss_cl);
   let shared: Uint8Array | null = null;
 
   try {
@@ -162,6 +163,7 @@ export async function seal_vault_key_for_device(
             proof_key,
             proof.link_code,
             transcript,
+            shared_secrets,
             vault_key_bytes,
           )
         : randomBytes(NONCE_LEN);
@@ -178,6 +180,7 @@ export async function seal_vault_key_for_device(
     eph_sk.fill(0);
     ss_cl.fill(0);
     ss_pq.fill(0);
+    shared_secrets.fill(0);
     proof_key?.fill(0);
     shared?.fill(0);
   }

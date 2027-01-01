@@ -983,6 +983,7 @@ describe("link device approval", () => {
       container.querySelector('[data-testid="link_proof_automatic"]')
         ?.textContent,
     ).toBe("auth.link_proof_automatic");
+    expect(sessionStorage.getItem("aster_link_device_secret")).toBeNull();
   });
 
   it("links the browser extension without a code", async () => {

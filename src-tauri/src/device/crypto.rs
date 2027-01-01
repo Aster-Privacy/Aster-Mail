@@ -1510,7 +1510,12 @@ fn envelope_v2_transcript(id: &DeviceIdentity, eph_pk: &[u8], mlkem_ct: &[u8]) -
     hasher.finalize().into()
 }
 
-fn open_device_envelope(data: &[u8], id: &DeviceIdentity) -> Result<Zeroizing<Vec<u8>>, String> {
+struct OpenedEnvelope {
+    plaintext: Zeroizing<Vec<u8>>,
+    shared_secrets: Zeroizing<[u8; 64]>,
+}
+
+fn open_device_envelope(data: &[u8], id: &DeviceIdentity) -> Result<OpenedEnvelope, String> {
     let body = data
         .strip_prefix(ENVELOPE_V2_MAGIC.as_slice())
         .ok_or_else(|| "unsupported envelope version".to_string())?;
@@ -1557,9 +1562,10 @@ fn open_device_envelope(data: &[u8], id: &DeviceIdentity) -> Result<Zeroizing<Ve
     aad.extend_from_slice(ENVELOPE_V2_MAGIC);
     aad.extend_from_slice(&transcript);
     let opened = cipher.decrypt(xnonce, Payload { msg: ciphertext, aad: &aad });
-    opened
+    let plaintext = opened
         .map(Zeroizing::new)
-        .map_err(|e| format!("decrypt: {:?}", e))
+        .map_err(|e| format!("decrypt: {:?}", e))?;
+    Ok(OpenedEnvelope { plaintext, shared_secrets: ikm })
 }
 
 const LINK_PROOF_LABEL: &[u8] = b"astermail-device-link-proof-v1";
@@ -1610,7 +1616,7 @@ fn link_proof_mac(key: &[u8], parts: &[&[u8]]) -> Option<[u8; 32]> {
 
 fn expected_link_nonce(
     data: &[u8],
-    plaintext: &[u8],
+    opened: &OpenedEnvelope,
     id: &DeviceIdentity,
     proof: &LinkProof,
 ) -> Option<[u8; 32]> {
@@ -1655,23 +1661,26 @@ fn expected_link_nonce(
         }
     }
 
-    let sealed: [u8; 32] = Sha256::digest(plaintext).into();
+    let payload = link_proof_mac(
+        opened.shared_secrets.as_slice(),
+        &[LINK_PROOF_LABEL, &[2u8], &opened.plaintext],
+    )?;
     link_proof_mac(
         key.as_slice(),
-        &[LINK_PROOF_LABEL, &[1u8], link_code.as_bytes(), &transcript, &sealed],
+        &[LINK_PROOF_LABEL, &[1u8], link_code.as_bytes(), &transcript, &payload],
     )
 }
 
 fn check_link_proof(
     data: &[u8],
-    plaintext: &[u8],
+    opened: &OpenedEnvelope,
     id: &DeviceIdentity,
     proof: &LinkProof,
 ) -> Result<(), String> {
     use subtle::ConstantTimeEq;
 
     let nonce_start = ENVELOPE_V2_MAGIC.len() + ENVELOPE_EPH_LEN + ENVELOPE_MLKEM_CT_LEN;
-    let matches = expected_link_nonce(data, plaintext, id, proof)
+    let matches = expected_link_nonce(data, opened, id, proof)
         .zip(data.get(nonce_start..nonce_start + ENVELOPE_NONCE_LEN))
         .is_some_and(|(expected, nonce)| {
             bool::from(expected[..ENVELOPE_NONCE_LEN].ct_eq(nonce))
@@ -1708,6 +1717,24 @@ fn require_primary_webview(window: &tauri::WebviewWindow) -> Result<(), String> 
     Ok(())
 }
 
+fn store_envelope_passphrase(
+    data: &[u8],
+    id: &DeviceIdentity,
+    link_proof: Option<&LinkProof>,
+    path: impl FnOnce() -> Result<std::path::PathBuf, String>,
+    wrap_key: impl FnOnce() -> Result<WrapKey, String>,
+) -> Result<(), String> {
+    let opened = open_device_envelope(data, id)?;
+    if let Some(proof) = link_proof {
+        check_link_proof(data, &opened, id, proof)?;
+    }
+
+    let path = path()?;
+    let wrap_key = wrap_key()?;
+    let blob = aead_seal(&wrap_key, MAGIC_PP, &opened.plaintext)?;
+    atomic_write(&path, &blob)
+}
+
 #[tauri::command]
 pub fn device_unseal_vault_envelope(
     window: tauri::WebviewWindow,
@@ -1719,18 +1746,16 @@ pub fn device_unseal_vault_envelope(
     let target_device = resolve_passphrase_device(device_id)?;
     let data = b64url_decode(&envelope_b64)?;
     let id = get_or_create_device_identity()?;
-    let plaintext = open_device_envelope(&data, &id)?;
-    if let Some(proof) = &link_proof {
-        check_link_proof(&data, &plaintext, &id, proof)?;
-    }
-
-    let path = match target_device {
-        Some(id) => passphrase_file_path_for(id)?,
-        None => passphrase_file_path()?,
-    };
-    let wrap_key = wrap_key_load_or_create()?;
-    let blob = aead_seal(&wrap_key, MAGIC_PP, &plaintext)?;
-    atomic_write(&path, &blob)?;
+    store_envelope_passphrase(
+        &data,
+        &id,
+        link_proof.as_ref(),
+        || match target_device {
+            Some(id) => passphrase_file_path_for(id),
+            None => passphrase_file_path(),
+        },
+        wrap_key_load_or_create,
+    )?;
 
     Ok(())
 }
@@ -2647,7 +2672,7 @@ mod tests {
         let v1 = b64url_decode(&vector["envelope"]).unwrap();
         assert!(open_device_envelope(&v1, &id).is_err());
         let v2 = b64url_decode(&vector["envelope_v2"]).unwrap();
-        let opened = open_device_envelope(&v2, &id).unwrap();
+        let opened = open_device_envelope(&v2, &id).unwrap().plaintext;
         assert_eq!(opened.as_slice(), vector["plaintext"].as_bytes());
     }
 
@@ -2696,7 +2721,8 @@ mod tests {
         proof: &LinkProof,
     ) -> Result<(), String> {
         let data = b64url_decode(&vector[envelope]).unwrap();
-        check_link_proof(&data, vector["plaintext"].as_bytes(), id, proof)
+        let opened = open_device_envelope(&data, &vector_identity(vector, 0x11)).unwrap();
+        check_link_proof(&data, &opened, id, proof)
     }
 
     #[test]
@@ -2707,7 +2733,7 @@ mod tests {
             let envelope = format!("envelope_v2_proof_{kind}");
             let data = b64url_decode(&vector[&envelope]).unwrap();
             let opened = open_device_envelope(&data, &id).unwrap();
-            assert_eq!(opened.as_slice(), vector["plaintext"].as_bytes());
+            assert_eq!(opened.plaintext.as_slice(), vector["plaintext"].as_bytes());
             let proof = link_proof(&vector, kind);
             assert_eq!(check_link_proof(&data, &opened, &id, &proof), Ok(()), "{kind}");
         }
@@ -2755,8 +2781,61 @@ mod tests {
         let other = vector_identity(&vector, 0x12);
         assert!(check_vector_proof(&vector, envelope, &other, &proof).is_err());
         let data = b64url_decode(&vector[envelope]).unwrap();
-        assert!(check_link_proof(&data, b"another passphrase", &id, &proof).is_err());
-        assert!(check_link_proof(&data[..1000], b"", &id, &proof).is_err());
+        let mut opened = open_device_envelope(&data, &id).unwrap();
+        assert!(check_link_proof(&data[..1000], &opened, &id, &proof).is_err());
+        for index in [0, 32] {
+            opened.shared_secrets[index] ^= 1;
+            assert!(check_link_proof(&data, &opened, &id, &proof).is_err());
+            opened.shared_secrets[index] ^= 1;
+        }
+        assert_eq!(check_link_proof(&data, &opened, &id, &proof), Ok(()));
+        opened.plaintext = Zeroizing::new(b"another passphrase".to_vec());
+        assert!(check_link_proof(&data, &opened, &id, &proof).is_err());
+    }
+
+    #[test]
+    fn nothing_is_stored_unless_the_link_proof_matches() {
+        let vector = envelope_vector();
+        let id = vector_identity(&vector, 0x11);
+        let dir = std::env::temp_dir().join(format!("aster_link_proof_{}", Uuid::new_v4().as_simple()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("passphrase");
+        let store = |envelope: &str, proof: Option<&LinkProof>| {
+            store_envelope_passphrase(
+                &b64url_decode(&vector[envelope]).unwrap(),
+                &id,
+                proof,
+                || Ok(path.clone()),
+                || Ok(Zeroizing::new([7u8; 32])),
+            )
+        };
+        let code = link_proof(&vector, "code");
+        let secret = link_proof(&vector, "secret");
+        let wrong = LinkProof::Code {
+            link_code: vector["link_code"].clone(),
+            code: "WWWWWWWWWWWWWWWW".to_string(),
+        };
+        for (envelope, proof) in [
+            ("envelope_v2", &code),
+            ("envelope_v2", &secret),
+            ("envelope_v2_proof_code", &wrong),
+            ("envelope_v2_proof_code", &secret),
+            ("envelope_v2_proof_secret", &code),
+        ] {
+            assert_eq!(store(envelope, Some(proof)), Err(LINK_PROOF_MISMATCH_ERROR.to_string()));
+            assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0, "{envelope}");
+        }
+        for (envelope, proof) in [
+            ("envelope_v2_proof_code", Some(&code)),
+            ("envelope_v2_proof_secret", Some(&secret)),
+            ("envelope_v2", None),
+        ] {
+            assert_eq!(store(envelope, proof), Ok(()));
+            let stored = aead_open(&[7u8; 32], MAGIC_PP, &std::fs::read(&path).unwrap()).unwrap();
+            assert_eq!(stored, vector["plaintext"].as_bytes());
+            std::fs::remove_file(&path).unwrap();
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

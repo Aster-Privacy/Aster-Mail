@@ -178,6 +178,10 @@ function keep_link_secret(fingerprint: string, secret: string | null): void {
   if (!stored_link_secret_for(fingerprint)) safe_session_remove(LINK_SECRET_KEY);
 }
 
+export function clear_link_secret(): void {
+  safe_session_remove(LINK_SECRET_KEY);
+}
+
 export function read_link_secret(
   fingerprint: string | null,
 ): Uint8Array | null {

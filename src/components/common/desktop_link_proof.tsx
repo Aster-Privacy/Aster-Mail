@@ -28,6 +28,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { is_composing } from "@/utils/ime";
 
 interface DesktopLinkProofProps {
+  is_link_opened: boolean;
   is_rejected: boolean;
   on_submit: (code: string) => void;
   on_skip: () => void;
@@ -35,6 +36,7 @@ interface DesktopLinkProofProps {
 }
 
 export function DesktopLinkProof({
+  is_link_opened,
   is_rejected,
   on_submit,
   on_skip,
@@ -53,7 +55,7 @@ export function DesktopLinkProof({
     on_submit(code);
   };
 
-  if (is_skipping && !is_rejected) {
+  if (is_skipping && !is_rejected && !is_link_opened) {
     return (
       <>
         <h1 className="text-xl font-semibold mt-6 text-txt-primary text-center">
@@ -140,7 +142,15 @@ export function DesktopLinkProof({
       >
         {t("auth.device_code_get_new")}
       </button>
-      {!is_rejected && (
+      {is_link_opened && (
+        <p
+          className="mt-4 text-xs leading-relaxed text-center text-txt-tertiary"
+          data-testid="link_proof_opened_hint"
+        >
+          {t("auth.link_proof_opened_hint")}
+        </p>
+      )}
+      {!is_rejected && !is_link_opened && (
         <button
           className="mt-4 px-4 py-2 text-[13px] font-medium text-txt-tertiary transition-colors hover:text-txt-primary"
           data-testid="link_proof_skip"

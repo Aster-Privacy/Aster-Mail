@@ -18,6 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { x25519 } from "@noble/curves/ed25519.js";
+import { concatBytes } from "@noble/hashes/utils.js";
+import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { describe, expect, it } from "vitest";
 
 import vector_text from "./device_envelope_vector.txt?raw";
@@ -69,6 +72,19 @@ function nonce_of(sealed: Uint8Array): Uint8Array {
   return sealed.slice(NONCE_START, NONCE_START + 24);
 }
 
+function shared_secrets_of(sealed: Uint8Array): Uint8Array {
+  return concatBytes(
+    ml_kem768.decapsulate(
+      sealed.slice(36, NONCE_START),
+      base64url_decode(vector.mlkem_decaps),
+    ),
+    x25519.getSharedSecret(
+      base64url_decode(vector.x25519_scalar),
+      sealed.slice(4, 36),
+    ),
+  );
+}
+
 function open(sealed: Uint8Array): Uint8Array {
   return open_vault_key_envelope(
     sealed,
@@ -82,6 +98,7 @@ async function expected_nonce(
   sealed: Uint8Array,
   proof: link_proof,
   keys = recipient,
+  shared_secrets = shared_secrets_of(sealed),
 ): Promise<Uint8Array> {
   return link_proof_nonce(
     await derive_link_proof_key(proof, keys),
@@ -91,6 +108,7 @@ async function expected_nonce(
       sealed.slice(4, 36),
       sealed.slice(36, NONCE_START),
     ),
+    shared_secrets,
     open(sealed),
   );
 }
@@ -139,6 +157,19 @@ describe("link proof", () => {
 
       expect(open(sealed)).toEqual(plaintext);
       expect(nonce_of(sealed)).toEqual(await expected_nonce(sealed, proof));
+    }
+  });
+
+  it("depends on both secrets that only the two devices share", async () => {
+    const sealed = base64url_decode(vector.envelope_v2_proof_code);
+
+    for (const index of [0, 32]) {
+      const shared_secrets = shared_secrets_of(sealed);
+
+      shared_secrets[index] ^= 1;
+      expect(nonce_of(sealed)).not.toEqual(
+        await expected_nonce(sealed, code_proof, recipient, shared_secrets),
+      );
     }
   });
 

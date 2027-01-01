@@ -13267,7 +13267,9 @@ export const pt = {
     link_proof_none: "O meu outro dispositivo não mostrou um código",
     link_proof_skip_title: "Continuar sem um código?",
     link_proof_skip_description:
-      "As versões anteriores do Aster Mail não mostram um código. Sem ele, esta aplicação não consegue confirmar que as chaves da sua conta vieram do seu outro dispositivo. Se o seu outro dispositivo mostrou um código, volte atrás e introduza-o.",
+      "As versões anteriores do Aster Mail não mostram um código. Sem ele, esta aplicação não consegue confirmar que as chaves da sua conta vieram do seu outro dispositivo. Se o seu outro dispositivo mostrou um código, volte atrás e introduza-o. Se o navegador indicou que o seu novo dispositivo termina o início de sessão sozinho, não continue. Volte atrás e selecione Obter novo código.",
+    link_proof_opened_hint:
+      "Se o seu outro dispositivo não mostrou um código, selecione Obter novo código. Depois, escreva o novo código no outro dispositivo, sem abrir o navegador a partir desta aplicação.",
     link_proof_skip_confirm: "Continuar sem um código",
     link_proof_approver_hint:
       "Se o seu novo dispositivo pedir um código, introduza este. Mantenha esta página aberta até o novo dispositivo terminar o início de sessão.",

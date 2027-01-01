@@ -13123,7 +13123,9 @@ export const nl = {
     link_proof_none: "Mijn andere apparaat toonde geen code",
     link_proof_skip_title: "Doorgaan zonder code?",
     link_proof_skip_description:
-      "Oudere versies van Aster Mail tonen geen code. Zonder code kan deze app niet bevestigen dat je accountsleutels van je andere apparaat komen. Als je andere apparaat een code toonde, ga dan terug en voer die in.",
+      "Oudere versies van Aster Mail tonen geen code. Zonder code kan deze app niet bevestigen dat je accountsleutels van je andere apparaat komen. Als je andere apparaat een code toonde, ga dan terug en voer die in. Ga niet door als je browser aangaf dat je nieuwe apparaat het inloggen zelf afrondt. Ga terug en kies Nieuwe code ophalen.",
+    link_proof_opened_hint:
+      "Als je andere apparaat geen code toonde, kies dan Nieuwe code ophalen. Typ de nieuwe code daarna zelf op je andere apparaat, zonder de browser vanuit deze app te openen.",
     link_proof_skip_confirm: "Doorgaan zonder code",
     link_proof_approver_hint:
       "Als je nieuwe apparaat om een code vraagt, voer dan deze in. Houd deze pagina open totdat het nieuwe apparaat klaar is met inloggen.",

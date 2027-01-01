@@ -12305,7 +12305,9 @@ export const en: Translations = {
     link_proof_none: "My other device didn't show a code",
     link_proof_skip_title: "Continue without a code?",
     link_proof_skip_description:
-      "Older versions of Aster Mail don't show a code. Without one, this app can't confirm that your account keys came from your other device. If your other device showed a code, go back and enter it.",
+      "Older versions of Aster Mail don't show a code. Without one, this app can't confirm that your account keys came from your other device. If your other device showed a code, go back and enter it. If your browser said that your new device finishes signing in by itself, don't continue. Go back and select Get new code.",
+    link_proof_opened_hint:
+      "If your other device didn't show a code, select Get new code. Then type the new code on your other device yourself, without opening the browser from this app.",
     link_proof_skip_confirm: "Continue without a code",
     link_proof_approver_hint:
       "If your new device asks for a code, enter this one. Keep this page open until the new device finishes signing in.",

@@ -13315,7 +13315,9 @@ export const de = {
     link_proof_none: "Mein anderes Gerät hat keinen Code angezeigt",
     link_proof_skip_title: "Ohne Code fortfahren?",
     link_proof_skip_description:
-      "Ältere Versionen von Aster Mail zeigen keinen Code an. Ohne Code kann diese App nicht bestätigen, dass Ihre Kontoschlüssel von Ihrem anderen Gerät stammen. Wenn Ihr anderes Gerät einen Code angezeigt hat, gehen Sie zurück und geben Sie ihn ein.",
+      "Ältere Versionen von Aster Mail zeigen keinen Code an. Ohne Code kann diese App nicht bestätigen, dass Ihre Kontoschlüssel von Ihrem anderen Gerät stammen. Wenn Ihr anderes Gerät einen Code angezeigt hat, gehen Sie zurück und geben Sie ihn ein. Wenn Ihr Browser angibt, dass Ihr neues Gerät die Anmeldung selbst abschließt, fahren Sie nicht fort. Gehen Sie zurück und wählen Sie „Neuen Code holen“.",
+    link_proof_opened_hint:
+      "Wenn Ihr anderes Gerät keinen Code angezeigt hat, wählen Sie „Neuen Code holen“. Geben Sie dann den neuen Code auf Ihrem anderen Gerät selbst ein, ohne den Browser aus dieser App zu öffnen.",
     link_proof_skip_confirm: "Ohne Code fortfahren",
     link_proof_approver_hint:
       "Wenn Ihr neues Gerät nach einem Code fragt, geben Sie diesen ein. Lassen Sie diese Seite geöffnet, bis die Anmeldung auf dem neuen Gerät abgeschlossen ist.",

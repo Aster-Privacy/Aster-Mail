@@ -30,6 +30,7 @@ const show_toast_mock = vi.fn();
 const open_external_mock = vi.fn();
 const prepare_pairing_mock = vi.fn();
 const adopt_pairing_mock = vi.fn();
+import { clear_link_codes, link_secret_for } from "@/native/device_link_codes";
 
 vi.mock("@/native/desktop_guard_keys", () => ({
   prepare_pairing_action_pk: (...args: unknown[]) =>
@@ -171,6 +172,23 @@ function press(label: string): Promise<void> {
   return act(async () => target!.click());
 }
 
+function encode(length: number, value: number): string {
+  return btoa(String.fromCharCode(...new Uint8Array(length).fill(value)))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+function use_real_device_keys(): void {
+  invoke_mock.mockResolvedValue({
+    ed25519_pk: encode(32, 1),
+    mlkem_pk: encode(1184, 2),
+    x25519_pk: encode(32, 3),
+    machine_name: "desk",
+    device_id: null,
+  });
+}
+
 async function skip_proof(): Promise<void> {
   await act(async () => find("link_proof_skip")!.click());
   await act(async () => find("link_proof_skip_confirm")!.click());
@@ -207,6 +225,7 @@ const PAIRED = {
 describe("desktop code sign-in", () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    clear_link_codes();
     localStorage.clear();
     invoke_mock.mockReset();
     request_device_code_mock.mockReset();
@@ -320,19 +339,7 @@ describe("desktop code sign-in", () => {
   });
 
   it("shows the verification code of its own keys and sends it with the browser link", async () => {
-    const encode = (length: number, value: number) =>
-      btoa(String.fromCharCode(...new Uint8Array(length).fill(value)))
-        .replace(/\+/g, "-")
-        .replace(/\//g, "_")
-        .replace(/=+$/, "");
-
-    invoke_mock.mockResolvedValue({
-      ed25519_pk: encode(32, 1),
-      mlkem_pk: encode(1184, 2),
-      x25519_pk: encode(32, 3),
-      machine_name: "desk",
-      device_id: null,
-    });
+    use_real_device_keys();
     open_external_mock.mockClear();
 
     await render_sign_in();
@@ -353,10 +360,11 @@ describe("desktop code sign-in", () => {
       open!.click();
     });
 
-    const [{ link_secret }] = JSON.parse(
-      localStorage.getItem("aster_device_link_codes") ?? "[]",
-    );
+    const link_secret = link_secret_for("ABCD-EFGH")!;
 
+    expect(localStorage.getItem("aster_device_link_codes")).not.toContain(
+      link_secret,
+    );
     expect(link_secret).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(open_external_mock).toHaveBeenCalledWith(
       `https://app.astermail.org/link-device#v=9B16AF790A6AE2F255D3&s=${link_secret}`,
@@ -590,19 +598,7 @@ describe("desktop code sign-in", () => {
   });
 
   it("shows a verification code that covers the action key it sent", async () => {
-    const encode = (length: number, value: number) =>
-      btoa(String.fromCharCode(...new Uint8Array(length).fill(value)))
-        .replace(/\+/g, "-")
-        .replace(/\//g, "_")
-        .replace(/=+$/, "");
-
-    invoke_mock.mockResolvedValue({
-      ed25519_pk: encode(32, 1),
-      mlkem_pk: encode(1184, 2),
-      x25519_pk: encode(32, 3),
-      machine_name: "desk",
-      device_id: null,
-    });
+    use_real_device_keys();
     prepare_pairing_mock.mockResolvedValue(encode(33, 4));
 
     await render_sign_in();
@@ -752,7 +748,7 @@ describe("desktop code sign-in", () => {
 
     it("starts over with a new code and a new link secret", async () => {
       await render_sign_in();
-      const first = localStorage.getItem("aster_device_link_codes");
+      const first = link_secret_for("ABCD-EFGH");
 
       await advance(3_000);
       poll_device_code_status_mock.mockResolvedValue({ status: "pending" });
@@ -768,10 +764,53 @@ describe("desktop code sign-in", () => {
       expect(container!.textContent).toContain("auth.device_code_title");
       expect(second).toContain("WXYZ-2345");
       expect(second).not.toContain("ABCD-EFGH");
-      expect(JSON.parse(second!)[0].link_secret).not.toBe(
-        JSON.parse(first!)[0].link_secret,
-      );
+      expect(first).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(link_secret_for("ABCD-EFGH")).toBeNull();
+      expect(link_secret_for("WXYZ-2345")).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(link_secret_for("WXYZ-2345")).not.toBe(first);
       expect(complete_device_pairing_mock).toHaveBeenCalledOnce();
+    });
+
+    it.each([false, true])("asks for a new code instead of skipping after its own link was opened, reloaded %s", async (is_reloaded) => {
+      use_real_device_keys();
+      await render_sign_in();
+      await press("auth.device_code_open_browser");
+      await unmount_sign_in();
+      if (is_reloaded) {
+        const stored = localStorage.getItem("aster_device_link_codes")!;
+
+        clear_link_codes();
+        localStorage.setItem("aster_device_link_codes", stored);
+      }
+      await render_sign_in();
+      await advance(3_000);
+
+      expect(find("link_proof_input")).not.toBeNull();
+      expect(find("link_proof_skip")).toBeNull();
+      expect(find("link_proof_opened_hint")).not.toBeNull();
+
+      poll_device_code_status_mock.mockResolvedValue({ status: "pending" });
+      request_device_code_mock.mockResolvedValue({
+        code: "WXYZ-2345",
+        expires_in: 600,
+      });
+      await press("auth.device_code_get_new");
+      await advance(3_000);
+      poll_device_code_status_mock.mockResolvedValue({
+        status: "confirmed",
+        device_id: "dev-1",
+        sealed_envelope: "env",
+      });
+      await advance(3_000);
+      complete_device_pairing_mock.mockResolvedValue(PAIRED);
+      await skip_proof();
+
+      expect(complete_device_pairing_mock).toHaveBeenLastCalledWith(
+        "dev-1",
+        "env",
+        { kind: "skipped" },
+      );
+      expect(adopt_pairing_mock).toHaveBeenCalledWith(expect.any(String), "u-1", "dev-1");
     });
 
     it("does not submit a partial code", async () => {
