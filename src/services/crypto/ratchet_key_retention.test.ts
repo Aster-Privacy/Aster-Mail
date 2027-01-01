@@ -99,6 +99,66 @@ describe("retain_previous_ratchet_keys", () => {
     );
   });
 
+  it("never drops the only post-quantum secret of an identity it still holds", () => {
+    const padding = "x".repeat(20 * 1024);
+    const history = Array.from({ length: 60 }, (_, i) => ({
+      ...key_set(`v${60 - i}`),
+      ratchet_pq_identity_key: padding + i,
+    }));
+    const only_copy = {
+      ...key_set("v61"),
+      ratchet_pq_identity_key: `${padding}only`,
+    };
+    const result = retain_previous_ratchet_keys(
+      vault_with("v61", [...history, only_copy]),
+    );
+
+    expect(result.at(-1)).toEqual(only_copy);
+    expect(result).toHaveLength(RATCHET_PREVIOUS_KEYS_LIMIT);
+  });
+
+  it("does not count a public key alone as a copy, and keeps a secret without an identity", () => {
+    const padding = "x".repeat(20 * 1024);
+    const history = Array.from({ length: 60 }, (_, i) => ({
+      ...key_set(`v${60 - i}`),
+      ratchet_pq_identity_key: padding + i,
+    }));
+    const public_only = {
+      ...key_set("v61"),
+      ratchet_pq_identity_public: "replaced-public",
+    };
+    const only_copy = {
+      ...public_only,
+      ratchet_signed_prekey_public: "older",
+      ratchet_pq_identity_key: `${padding}only`,
+    };
+    const unnamed = {
+      ...key_set(""),
+      ratchet_identity_public: "",
+      ratchet_pq_identity_key: `${padding}unnamed`,
+    };
+    const result = retain_previous_ratchet_keys(
+      vault_with("v61", [public_only, ...history, only_copy, unnamed]),
+    );
+
+    expect(result).toContainEqual(only_copy);
+    expect(result).toContainEqual(unnamed);
+    expect(result).toHaveLength(RATCHET_PREVIOUS_KEYS_LIMIT);
+  });
+
+  it("drops an old copy of a post-quantum secret that a newer entry holds", () => {
+    const padding = "x".repeat(20 * 1024);
+    const pair = { ratchet_pq_identity_key: padding };
+    const history = Array.from({ length: 60 }, () => ({
+      ...key_set("same"),
+      ...pair,
+    }));
+
+    expect(
+      retain_previous_ratchet_keys(vault_with("now", history)),
+    ).toHaveLength(RATCHET_PREVIOUS_KEYS_LIMIT);
+  });
+
   it("returns existing history unchanged when current ratchet keys are absent", () => {
     const vault: EncryptedVault = {
       identity_key: "ik",

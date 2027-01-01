@@ -602,3 +602,27 @@ describe("sign-in with a vault that has no identity", () => {
     });
   }
 });
+
+describe("a vault that lost the seed of its post-quantum key", () => {
+  beforeEach(reset_server);
+
+  it("keeps the replaced post-quantum secret when the vault has no seed for it", async () => {
+    const vault = {
+      ...(await complete_vault()),
+      ratchet_pq_identity_seed: undefined,
+    };
+
+    await seed_signed_in_vault(vault);
+    expect(await ensure_ratchet_keys()).toBe(true);
+
+    const saved = await server_vault();
+
+    expect(saved.ratchet_identity_public).toBe(vault.ratchet_identity_public);
+    expect(saved.ratchet_pq_identity_key).toBe("added-pq-secret");
+    expect(saved.ratchet_previous_keys).toHaveLength(1);
+    expect(saved.ratchet_previous_keys![0]).toMatchObject({
+      ratchet_identity_public: vault.ratchet_identity_public,
+      ratchet_pq_identity_key: "existing-pq-secret",
+    });
+  });
+});

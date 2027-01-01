@@ -19,7 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import {
-  merge_previous_ratchet_keys,
+  cap_ratchet_history,
+  dedupe_ratchet_keys,
   retain_previous_ratchet_keys,
   type EncryptedVault,
   type RatchetKeySet,
@@ -49,6 +50,7 @@ import {
   publish_owner_is_current,
 } from "@/services/crypto/publish_owner";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
+import { current_ratchet_key_set } from "@/services/crypto/ratchet_key_continuity";
 import {
   history_scan_is_current,
   note_history_scan,
@@ -331,9 +333,10 @@ async function run_ratchet_key_recovery(
     return null;
   }
 
-  const merged = merge_previous_ratchet_keys(
-    recovered,
-    vault.ratchet_previous_keys,
+  const merged = cap_ratchet_history(
+    dedupe_ratchet_keys(recovered, vault.ratchet_previous_keys),
+    null,
+    current_ratchet_key_set(vault),
   );
   const recovered_publics = new Set(
     recovered.map((key_set) => key_set.ratchet_identity_public),

@@ -18,8 +18,14 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { EncryptedVault } from "./key_manager";
+
+import { base64_to_array } from "./base64";
+import {
+  derive_lane_storage_seal_key,
+  lane_storage_pq_secrets,
+} from "./lane_storage_secret";
 import { get_vault_from_memory, on_vault_cleared } from "./memory_key_store";
-import { read_prekey_seal_key } from "./prekey_seal_key";
 import {
   capture_publish_owner,
   publish_owner_is_current,
@@ -42,7 +48,7 @@ import { fetch_refreshed_vault } from "./vault_refresh";
 
 import { api_client } from "@/services/api/client";
 
-export const RECOVERY_LANE_CAPABILITY_VERSION = 2;
+export const RECOVERY_LANE_CAPABILITY_VERSION = 3;
 
 const LANE_KEY_API = "/crypto/v1/ratchet/lane-key";
 const RECIPIENT_CACHE_MS = 10 * 60 * 1000;
@@ -194,46 +200,57 @@ function find_row(
   });
 }
 
-async function open_with_seal_key(
+async function open_with_vault(
   identity_jwk: string,
+  identity_public: string,
   row: OwnLaneKeyRow,
-  seal_key: Uint8Array | null,
+  vault: EncryptedVault | null | undefined,
 ): Promise<LaneKeySecret | null> {
-  try {
-    return await open_lane_key_private(
-      identity_jwk,
-      row.record,
-      row.sealed_private,
-      seal_key,
-    );
-  } finally {
-    seal_key?.fill(0);
+  for (const encoded of lane_storage_pq_secrets(vault, identity_public)) {
+    const pq_secret = base64_to_array(encoded);
+    const seal_key = derive_lane_storage_seal_key(pq_secret, row.record);
+
+    pq_secret.fill(0);
+    if (!seal_key) continue;
+
+    try {
+      const secret = await open_lane_key_private(
+        identity_jwk,
+        row.record,
+        row.sealed_private,
+        seal_key,
+      );
+
+      if (secret) return secret;
+    } finally {
+      seal_key.fill(0);
+    }
   }
+
+  return null;
 }
 
 async function open_own_row(
   identity_jwk: string,
+  identity_public: string,
   row: OwnLaneKeyRow,
 ): Promise<LaneKeySecret | null> {
   if (!is_seal_key_sealed_private(row.sealed_private)) {
-    return open_with_seal_key(identity_jwk, row, null);
+    return open_lane_key_private(identity_jwk, row.record, row.sealed_private);
   }
 
-  const held = await open_with_seal_key(
+  const held = await open_with_vault(
     identity_jwk,
+    identity_public,
     row,
-    read_prekey_seal_key(get_vault_from_memory()),
+    get_vault_from_memory(),
   );
 
   if (held) return held;
 
   const refreshed = await fetch_refreshed_vault().catch(() => null);
 
-  return open_with_seal_key(
-    identity_jwk,
-    row,
-    read_prekey_seal_key(refreshed?.vault),
-  );
+  return open_with_vault(identity_jwk, identity_public, row, refreshed?.vault);
 }
 
 export async function own_lane_key_secret(
@@ -263,7 +280,7 @@ export async function own_lane_key_secret(
 
     if (!row) return null;
 
-    const secret = await open_own_row(identity_jwk, row);
+    const secret = await open_own_row(identity_jwk, identity_public, row);
 
     if (secret) own_secrets.set(cache_key, secret);
 
@@ -283,7 +300,7 @@ async function usable_own_not_after(
 
   if (!key) return 0;
 
-  const secret = await open_own_row(identity_jwk, row);
+  const secret = await open_own_row(identity_jwk, identity_public, row);
 
   if (!secret) return 0;
 
@@ -324,6 +341,7 @@ export async function ensure_lane_key_current(
       built.record,
       built.secret,
     );
+
     if (!(await publish_owner_is_current(owner_user_id))) return false;
 
     const response = await api_client.put<{ success: boolean }>(LANE_KEY_API, {

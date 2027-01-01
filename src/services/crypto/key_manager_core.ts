@@ -74,20 +74,60 @@ export function ratchet_history_bytes(sets: RatchetKeySet[]): number {
   return sets.reduce((total, set) => total + ratchet_key_set_bytes(set), 0);
 }
 
+function held_pq_id(set: RatchetKeySet): string {
+  if (!set.ratchet_pq_identity_key && !set.ratchet_pq_identity_seed) return "";
+
+  return (
+    set.ratchet_pq_identity_public ||
+    set.ratchet_pq_identity_key ||
+    set.ratchet_pq_identity_seed ||
+    ""
+  );
+}
+
+export function is_only_pq_copy(
+  set: RatchetKeySet,
+  others: RatchetKeySet[],
+): boolean {
+  const pq_id = held_pq_id(set);
+
+  if (!pq_id || others.some((other) => held_pq_id(other) === pq_id)) {
+    return false;
+  }
+
+  return (
+    !set.ratchet_identity_public ||
+    others.some(
+      (other) => other.ratchet_identity_public === set.ratchet_identity_public,
+    )
+  );
+}
+
 export function cap_ratchet_history(
   sets: RatchetKeySet[],
   count_limit: number | null = null,
+  current: RatchetKeySet | null = null,
 ): RatchetKeySet[] {
-  const kept = count_limit === null ? [...sets] : sets.slice(0, count_limit);
+  const kept = [...sets];
+  const limit = count_limit ?? sets.length;
   let bytes = ratchet_history_bytes(kept);
 
-  while (
-    kept.length > RATCHET_PREVIOUS_KEYS_LIMIT &&
-    bytes > RATCHET_HISTORY_MAX_BYTES
-  ) {
-    const dropped = kept.pop();
+  for (let index = kept.length - 1; index >= 0; index--) {
+    const over_count = index >= limit;
+    const over_bytes =
+      kept.length > RATCHET_PREVIOUS_KEYS_LIMIT &&
+      bytes > RATCHET_HISTORY_MAX_BYTES;
 
-    if (dropped) bytes -= ratchet_key_set_bytes(dropped);
+    if (!over_count && !over_bytes) break;
+
+    const others = kept.filter((_, other) => other !== index);
+
+    if (is_only_pq_copy(kept[index], current ? [current, ...others] : others)) {
+      continue;
+    }
+
+    bytes -= ratchet_key_set_bytes(kept[index]);
+    kept.splice(index, 1);
   }
 
   return kept;
@@ -294,12 +334,7 @@ export interface PinnedFingerprint {
 
 export type KeyType = "identity" | "signed_prekey" | "one_time_prekey";
 export type KeyOperation =
-  | "decrypt"
-  | "sign"
-  | "verify"
-  | "encrypt"
-  | "load"
-  | "generate";
+  "decrypt" | "sign" | "verify" | "encrypt" | "load" | "generate";
 
 export const KEY_USAGE_LOG: KeyUsageRecord[] = [];
 export const PINNED_FINGERPRINTS: Map<string, PinnedFingerprint> = new Map();

@@ -45,6 +45,7 @@ const POINT_LEN = 65;
 const SIGNATURE_LEN = 64;
 const ENDORSEMENT_LEN = POINT_LEN + SIGNATURE_LEN;
 const KEY_SET_CACHE_LIMIT = 512;
+const IDENTITY_FORM_LIMIT = 4096;
 
 export const MAX_ENTRY_ENDORSEMENTS = 32;
 const MAX_ENTRY_SIGNATURE_LEN =
@@ -67,9 +68,30 @@ export interface AddressEntryVerification {
 }
 
 const key_set_cache = new Map<string, RatchetKeySet | null>();
+const identity_forms = new Map<string, string>();
 
 export function clear_address_key_set_cache(): void {
   key_set_cache.clear();
+  identity_forms.clear();
+}
+
+export function address_form_of_identity(
+  identity_public: string,
+): string | null {
+  return identity_forms.get(identity_public) ?? null;
+}
+
+function remember_identity_form(
+  derived: RatchetKeySet | null,
+  form: string,
+): RatchetKeySet | null {
+  if (!derived) return null;
+
+  if (identity_forms.size >= IDENTITY_FORM_LIMIT) identity_forms.clear();
+
+  identity_forms.set(derived.ratchet_identity_public, form);
+
+  return derived;
 }
 
 const DOT_INSENSITIVE_DOMAINS = new Set([
@@ -163,8 +185,15 @@ function derive_pq_identity(
     source.ratchet_pq_identity_seed,
   );
 
-  if (!account_secret) return null;
+  return account_secret
+    ? derive_address_pq_identity(account_secret, form)
+    : null;
+}
 
+export function derive_address_pq_identity(
+  account_secret: string,
+  form: string,
+): { secret: string; public_key: string } | null {
   let secret_bytes: Uint8Array | null = null;
   let seed: Uint8Array | null = null;
 
@@ -215,7 +244,7 @@ export function derive_address_key_set(
   const cache_key = key_set_cache_key(source, form);
 
   if (key_set_cache.has(cache_key)) {
-    return key_set_cache.get(cache_key) ?? null;
+    return remember_identity_form(key_set_cache.get(cache_key) ?? null, form);
   }
 
   const identity = derive_address_key(source.ratchet_identity_key, form);
@@ -246,7 +275,7 @@ export function derive_address_key_set(
 
   key_set_cache.set(cache_key, derived);
 
-  return derived;
+  return remember_identity_form(derived, form);
 }
 
 export function address_receiver_key_sets(

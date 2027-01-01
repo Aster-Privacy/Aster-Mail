@@ -21,7 +21,10 @@
 import type { EncryptedVault, RatchetKeySet } from "./key_manager_core";
 
 import { array_to_base64 } from "./base64";
-import { RATCHET_PREVIOUS_KEYS_LIMIT } from "./key_manager_core";
+import {
+  RATCHET_PREVIOUS_KEYS_LIMIT,
+  is_only_pq_copy,
+} from "./key_manager_core";
 import {
   get_vault_account_epoch,
   get_vault_owner_id,
@@ -114,18 +117,29 @@ export function apply_signed_prekey_rotation(
 
   const retained = retain_replaced_ratchet_keys(vault, next);
 
-  next.ratchet_previous_keys = retained && keep_every_identity(retained);
+  next.ratchet_previous_keys =
+    retained && keep_every_identity(retained, current_ratchet_key_set(next));
 
   return next;
 }
 
-function keep_every_identity(sets: RatchetKeySet[]): RatchetKeySet[] {
+function keep_every_identity(
+  sets: RatchetKeySet[],
+  current: RatchetKeySet | null,
+): RatchetKeySet[] {
   const kept = sets.slice(0, SIGNED_PREKEY_RETAINED_LIMIT);
   const held = new Set(kept.map((set) => set.ratchet_identity_public));
 
   for (const set of sets.slice(SIGNED_PREKEY_RETAINED_LIMIT)) {
-    if (!set.ratchet_identity_public) continue;
-    if (held.has(set.ratchet_identity_public)) continue;
+    const only_pq_copy = is_only_pq_copy(set, [
+      ...(current ? [current] : []),
+      ...kept,
+    ]);
+
+    if (!only_pq_copy) {
+      if (!set.ratchet_identity_public) continue;
+      if (held.has(set.ratchet_identity_public)) continue;
+    }
 
     held.add(set.ratchet_identity_public);
     kept.push(set);

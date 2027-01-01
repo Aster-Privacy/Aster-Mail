@@ -100,9 +100,7 @@ function pq_pair_id(set: RatchetKeySet): string | null {
 }
 
 function has_prekey(set: RatchetKeySet): boolean {
-  return Boolean(
-    set.ratchet_signed_prekey && set.ratchet_signed_prekey_public,
-  );
+  return Boolean(set.ratchet_signed_prekey && set.ratchet_signed_prekey_public);
 }
 
 function without_redundant_sets(
@@ -181,6 +179,8 @@ export function merge_ratchet_key_history(
 
   return cap_ratchet_history(
     without_redundant_sets(current, [...by_id.values()]),
+    null,
+    current ? with_pq_public(current) : null,
   );
 }
 
