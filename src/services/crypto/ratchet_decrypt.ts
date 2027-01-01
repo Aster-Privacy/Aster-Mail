@@ -1493,6 +1493,15 @@ export function session_already_on_chain(
   );
 }
 
+async function server_session_holds_chain(
+  conversation_id: string,
+  dh_public: string,
+): Promise<boolean> {
+  const server = await load_usable_server_session(conversation_id, null);
+
+  return !!server && session_already_on_chain(server.snapshot, dh_public);
+}
+
 async function decrypt_ratchet_for_recipient(
   our_email: string,
   account_email: string,
@@ -2258,8 +2267,15 @@ async function open_ratchet_for_recipient(
     ratchet.set_reply_binding(reply_candidate);
   }
 
-  bind_session_owner(ratchet, owner);
-  await save_ratchet_state(ratchet, null, owner);
+  const held_on_server =
+    ratchet_origin === "bootstrap" &&
+    !loaded_snapshot &&
+    (await server_session_holds_chain(conversation_id, data.header.dh_public));
+
+  if (!held_on_server) {
+    bind_session_owner(ratchet, owner);
+    await save_ratchet_state(ratchet, null, owner);
+  }
 
   if (ratchet_origin === "bootstrap" && !retired_opening) {
     if (!retired_key) {
@@ -2290,7 +2306,7 @@ async function open_ratchet_for_recipient(
 
   const sync_key_recv = await get_sync_encryption_key();
 
-  if (sync_key_recv) {
+  if (sync_key_recv && !held_on_server) {
     try {
       await sync_ratchet_to_server(ratchet, sync_key_recv);
     } catch (caught) {
