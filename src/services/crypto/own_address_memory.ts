@@ -262,18 +262,24 @@ watch_own_address_changes((change) => {
   else loaded.clear();
 });
 
-export async function remember_created_own_address(
-  address: string,
+export function remember_created_own_address(address: string): Promise<void> {
+  return remember_created_own_addresses([address]);
+}
+
+export async function remember_created_own_addresses(
+  addresses: readonly string[],
 ): Promise<void> {
   const account_id = await active_account_id();
-  const form = own_address_form(address);
+  const forms = [...new Set(addresses.map(own_address_form))].filter(Boolean);
 
-  if (!account_id || !form) return;
+  if (!account_id || forms.length === 0) return;
 
   const stamp = next_own_address_stamp();
 
-  take_own_address_stamp(account_id, form, stamp);
-  unbury_own_address(account_id, form);
+  for (const form of forms) {
+    take_own_address_stamp(account_id, form, stamp);
+    unbury_own_address(account_id, form);
+  }
 
   const kept = (item: string) => !is_buried_own_address(account_id, item);
   const announce = () =>
@@ -281,13 +287,13 @@ export async function remember_created_own_address(
       kind: "create",
       account_id,
       stamp,
-      forms: [form],
+      forms,
     });
 
   announce();
   await Promise.all([
-    record_own_addresses_in_vault(account_id, [form], kept, true),
-    remember_own_addresses(account_id, [form], kept),
+    record_own_addresses_in_vault(account_id, forms, kept, true),
+    remember_own_addresses(account_id, forms, kept),
   ]);
   announce();
 }

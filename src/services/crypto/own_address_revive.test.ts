@@ -39,6 +39,7 @@ const h = vi.hoisted(() => {
     memory: null as Record<string, unknown> | null,
     aliases: [] as ListedAlias[],
     account: 0,
+    vault_writes: 0,
     post_fails: false,
     post_body: null as Record<string, unknown> | null,
     open,
@@ -95,6 +96,7 @@ vi.mock("@/services/crypto/vault_cas_write", async (original) => ({
   ...(await original<object>()),
   write_vault_merged: async ({ next }: { next: Record<string, unknown> }) => {
     h.memory = next;
+    h.vault_writes += 1;
 
     return { status: "written" };
   },
@@ -282,6 +284,7 @@ beforeEach(async () => {
   ];
   h.post_fails = false;
   h.post_body = null;
+  h.vault_writes = 0;
   h.account += 1;
 });
 
@@ -524,6 +527,43 @@ describe("addresses brought back after a delete", () => {
     await settle();
 
     expect(await remembered_now()).toContain("billing@example.com");
+  });
+
+  it("records a full batch of domain addresses with one vault write", async () => {
+    const { bulk_add_domain_addresses } =
+      await import("@/services/api/domains");
+    const items = Array.from({ length: 100 }, (_, i) => ({
+      local_part: `team${i}`,
+    }));
+
+    h.post_body = { created: 100, failed: 0 };
+    await bulk_add_domain_addresses("domain-1", "example.com", items);
+    await settle();
+
+    const expected = items.map((item) => `${item.local_part}@example.com`);
+
+    expect(held_forms()).toEqual(expect.arrayContaining(expected));
+    expect(await remembered_now()).toEqual(expect.arrayContaining(expected));
+    expect(h.vault_writes).toBe(1);
+  });
+
+  it("records a full batch of aliases with one vault write", async () => {
+    const { bulk_create_aliases } = await import("@/services/api/aliases/crud");
+    const addresses = Array.from(
+      { length: 100 },
+      (_, i) => `team${i}@astermail.org`,
+    );
+
+    h.post_body = { created: 100, failed: 0 };
+    await bulk_create_aliases(
+      addresses.map(() => ({})) as never,
+      "token",
+      addresses,
+    );
+    await settle();
+
+    expect(held_forms()).toEqual(expect.arrayContaining(addresses));
+    expect(h.vault_writes).toBe(1);
   });
 });
 

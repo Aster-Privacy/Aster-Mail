@@ -720,14 +720,14 @@ export async function bulk_add_domain_addresses(
     created.data.failed === 0 &&
     created.data.created === items.length
   ) {
-    const { remember_created_own_address } =
+    const { remember_created_own_addresses } =
       await import("@/services/crypto/own_address_memory");
 
-    for (const item of items) {
-      await remember_created_own_address(
-        `${item.local_part.toLowerCase().trim()}@${domain_name}`,
-      ).catch(() => undefined);
-    }
+    await remember_created_own_addresses(
+      items.map(
+        (item) => `${item.local_part.toLowerCase().trim()}@${domain_name}`,
+      ),
+    ).catch(() => undefined);
   }
 
   return created;
