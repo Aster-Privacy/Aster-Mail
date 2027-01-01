@@ -124,7 +124,7 @@ export async function is_saved_owner_address_key(
     const owner = await lookup_owner_key_pin(address);
 
     if (!owner || owner === "unreadable") return false;
-    if (owner.conflict || owner.late) return false;
+    if (owner.conflict || owner.late || owner.held) return false;
 
     const saved = await read_recipient_pins(address);
 

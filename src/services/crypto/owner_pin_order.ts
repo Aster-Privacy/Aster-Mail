@@ -33,6 +33,7 @@ import {
   is_settled,
   load_identity_pin,
   load_owner_pin,
+  settled_value,
   type StoredIdentityPin,
   type StoredOwnerKeyPin,
 } from "./ratchet_pin_records";
@@ -47,6 +48,7 @@ export interface OwnerPinRecord {
   fingerprint: string;
   conflict: boolean;
   late?: true;
+  held?: true;
   retired?: string[];
 }
 
@@ -73,6 +75,46 @@ async function is_owner_verified_by_hand(
     !read.conflict &&
     read.value.contact_fingerprint === owner_fingerprint
   );
+}
+
+export async function is_user_confirmed_owner_pin(
+  slot: ContactSlot,
+): Promise<boolean> {
+  const owner = await load_owner_pin(slot).catch(() => null);
+
+  if (owner?.state !== "found" || owner.conflict) return false;
+
+  return (
+    owner.value.confirmed === true ||
+    is_owner_verified_by_hand(slot, owner.value.fingerprint)
+  );
+}
+
+export async function is_held_back_owner_pin(
+  slot: ContactSlot,
+): Promise<boolean> {
+  const owner = await load_owner_pin(slot).catch(() => null);
+
+  if (owner?.state !== "found" || !owner.value.held_back) return false;
+
+  return !(await is_user_confirmed_owner_pin(slot));
+}
+
+export async function hold_back_earlier_owner_pin_in_lock(
+  slot: ContactSlot,
+  history: ContactRead<string[]>,
+): Promise<void> {
+  if (!is_settled(history) || !settled_value(history)?.length) return;
+
+  const owner = await load_owner_pin(slot);
+
+  if (owner.state !== "found" || owner.conflict) return;
+  if (await is_user_confirmed_owner_pin(slot)) return;
+
+  await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
+    ...owner.value,
+    held_back: true,
+  } satisfies StoredOwnerKeyPin);
 }
 
 export async function is_identity_pin_absent(
@@ -166,9 +208,13 @@ export async function owner_pin_record(
     ...(owner.retired ? { retired: owner.retired } : {}),
   };
 
-  return (await is_late_owner_pin(slot, owner))
-    ? { ...record, late: true }
+  const held = (await is_held_back_owner_pin(slot))
+    ? { ...record, held: true as const }
     : record;
+
+  return (await is_late_owner_pin(slot, owner))
+    ? { ...held, late: true }
+    : held;
 }
 
 export async function contradicts_identity_pin(

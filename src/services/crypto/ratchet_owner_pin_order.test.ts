@@ -128,6 +128,8 @@ import {
   replace_owner_key_pin,
   trust_recipient_keys,
 } from "@/services/crypto/ratchet_identity_pin";
+import { assert_owner_key_confirmed } from "@/services/send_queue_recipients";
+import { attachment_first_contacts } from "@/services/unconfirmed_recipient_keys";
 import {
   describe_recipient_identity_change,
   get_recipient_identity_status,
@@ -144,6 +146,7 @@ import {
   IDENTITY_PIN_PREFIX,
   OWNER_KEY_PIN_PREFIX,
   SAFETY_NUMBER_VERIFIED_PREFIX,
+  SENDER_HISTORY_PREFIX,
   canonical_storage_name,
   reset_storage_name_state,
 } from "@/services/crypto/storage_key_names";
@@ -239,6 +242,7 @@ beforeAll(async () => {
 }, 30000);
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.useRealTimers();
 });
 
@@ -318,6 +322,155 @@ describe("contact whose identity was saved before any owner key", () => {
     expect(
       await is_owner_pin_satisfied(CONTACT, later_keys.identity_public),
     ).toBe(false);
+  });
+});
+
+describe("contact known only from received mail", () => {
+  beforeEach(async () => {
+    await write_contact_entry(
+      SENDER_HISTORY_PREFIX,
+      (await open_pin_contact(CONTACT))!,
+      [first_keys.identity_public],
+    );
+  });
+
+  it("refuses a different identity after mail signed by its owner key", async () => {
+    await settle_mail_signed_by(later_owner);
+    await publish(later_owner, later_keys);
+
+    await expect_refused("one");
+    expect(await lookup_identity_pin_record(CONTACT)).toBeNull();
+  });
+
+  it("refuses a different identity after the safety number view saved the owner key", async () => {
+    await check_owner_key_pin(CONTACT, later_owner.publicKey);
+    await publish(later_owner, later_keys);
+
+    await expect_refused("one");
+  });
+
+  it("asks before a new identity after a first send under an unconfirmed owner key", async () => {
+    await settle_mail_signed_by(later_owner);
+    await publish(later_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+
+    await publish(later_owner, later_keys);
+    await expect_refused("two");
+    expect(await saved_identity()).toBe(
+      await fingerprint_of(first_keys.identity_public),
+    );
+  });
+
+  it("keeps sending and verifying mail for the received identity", async () => {
+    expect(await settle_mail_signed_by(first_owner)).toBe("verified");
+    await publish(first_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+    expect(await send("two")).not.toBeNull();
+    expect(await settle_mail_signed_by(first_owner)).toBe("verified");
+    expect(await get_recipient_identity_status(CONTACT)).toBe("unchanged");
+  });
+
+  it("keeps a second send with attachments open to that contact", async () => {
+    await settle_mail_signed_by(first_owner);
+    await publish(first_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+
+    await expect(
+      attachment_first_contacts([CONTACT], SENDER),
+    ).resolves.toEqual(new Set());
+    await expect(assert_owner_key_confirmed(CONTACT)).resolves.toBeUndefined();
+    expect(await send("two")).not.toBeNull();
+    expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("late");
+  });
+
+  it("does not bind another sender identity to the held owner key", async () => {
+    await settle_mail_signed_by(later_owner);
+    await publish(later_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+    await publish(later_owner, later_keys);
+
+    expect(
+      await is_owner_pin_satisfied(CONTACT, later_keys.identity_public),
+    ).toBe(false);
+  });
+
+  it("follows the changed identity once it is accepted", async () => {
+    await settle_mail_signed_by(later_owner);
+    await publish(later_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+    await publish(later_owner, later_keys);
+    await expect_refused("two");
+    await trust_recipient_identity(
+      CONTACT,
+      (await describe_recipient_identity_change(CONTACT)).keys,
+    );
+
+    expect(await send("two")).not.toBeNull();
+    await publish(later_owner, third_keys);
+    expect(await send("three")).not.toBeNull();
+  });
+
+  it("follows a confirmed owner key after the first send", async () => {
+    await replace_owner_key_pin(CONTACT, first_owner.publicKey);
+    await publish(first_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+
+    await publish(first_owner, later_keys);
+    expect(await send("two")).not.toBeNull();
+  });
+
+  it("follows an endorsed rotation after the first send", async () => {
+    vi.stubEnv("VITE_ADDRESS_IDENTITY_MODE", "1");
+
+    const first = await publish_address_entry(first_owner, first_keys);
+
+    await write_contact_entry(
+      SENDER_HISTORY_PREFIX,
+      (await open_pin_contact(CONTACT))!,
+      [first],
+    );
+    await settle_mail_signed_by(first_owner);
+    expect(await send("one")).not.toBeNull();
+
+    const later = await publish_address_entry(first_owner, later_keys, [
+      first_keys,
+    ]);
+
+    expect(await send("two")).not.toBeNull();
+    expect(await saved_identity()).toBe(await fingerprint_of(later));
+  });
+
+  it("follows an owner key the user confirmed", async () => {
+    await replace_owner_key_pin(CONTACT, later_owner.publicKey);
+    await publish(later_owner, later_keys);
+
+    expect(await send("one")).not.toBeNull();
+  });
+
+  it("follows an owner key the user compared by hand", async () => {
+    await settle_mail_signed_by(later_owner);
+    await write_contact_entry(
+      SAFETY_NUMBER_VERIFIED_PREFIX,
+      (await open_pin_contact(CONTACT))!,
+      {
+        contact_fingerprint: await owner_key_fingerprint(later_owner.publicKey),
+      },
+    );
+    await publish(later_owner, later_keys);
+
+    expect(await send("one")).not.toBeNull();
+  });
+
+  it("sends after the changed identity is accepted", async () => {
+    await settle_mail_signed_by(later_owner);
+    await publish(later_owner, later_keys);
+    await expect_refused("one");
+    await trust_recipient_identity(
+      CONTACT,
+      (await describe_recipient_identity_change(CONTACT)).keys,
+    );
+
+    expect(await send("one")).not.toBeNull();
   });
 });
 
@@ -764,5 +917,14 @@ describe("copies of one owner pin", () => {
     [copy(9), copy(1, false), copy(1, false)],
   ])("keeps the stricter order of %o and %o", (left, right, expected) => {
     expect(merge_owner_pins(left, right)).toEqual(expected);
+  });
+
+  it.each([
+    [copy(1, false), { ...copy(2), held_back: true }],
+    [{ ...copy(2), held_back: true }, copy(1, false)],
+    [copy(1, true), { ...copy(2, false), held_back: true }],
+    [{ ...copy(1), held_back: true }, copy(9)],
+  ])("keeps the held mark of %o and %o", (left, right) => {
+    expect(merge_owner_pins(left, right)).toMatchObject({ held_back: true });
   });
 });

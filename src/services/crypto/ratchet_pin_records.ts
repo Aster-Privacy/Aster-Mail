@@ -37,6 +37,7 @@ export interface StoredOwnerKeyPin {
   hosted?: boolean;
   missing_accepted_at?: number;
   saved_late?: boolean;
+  held_back?: boolean;
   confirmed?: boolean;
   retired?: string[];
 }
@@ -225,6 +226,17 @@ export function merge_owner_pins(
 }
 
 function merge_owner_states(
+  left: StoredOwnerKeyPin,
+  right: StoredOwnerKeyPin,
+): StoredOwnerKeyPin {
+  const merged = merge_owner_order(left, right);
+
+  return left.held_back || right.held_back
+    ? { ...merged, held_back: true }
+    : merged;
+}
+
+function merge_owner_order(
   left: StoredOwnerKeyPin,
   right: StoredOwnerKeyPin,
 ): StoredOwnerKeyPin {
