@@ -2193,6 +2193,8 @@ export const zh_CN = {
     key_trust_unconfirmed_detail: "{{email}} 的当前指纹：{{current}}。",
     key_trust_undated_detail:
       "无法确认 {{email}} 的新密钥的签名日期，但你之前保存的密钥有签名日期。",
+    key_trust_unsigned_detail:
+      "无法使用你为 {{email}} 保存的账户密钥确认这个新密钥。联系人重置账户或更新账户密钥时会出现这种情况，但密钥也可能是由其他人发布的。信任它之前，请通过其他方式联系 {{email}} 并比较密钥。如果你信任它，之前的安全码验证将不再有效。",
     key_trust_unconfirmed_confirm: "信任密钥",
     post_quantum_downgrade_title: "要在缺少预期的后量子密钥的情况下发送吗？",
     post_quantum_downgrade_message:

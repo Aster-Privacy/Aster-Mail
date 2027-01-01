@@ -18,7 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { note_accepted_pin_in_lock } from "./safety_number_record";
+import {
+  note_accepted_pin_in_lock,
+  type AccountSignature,
+} from "./safety_number_record";
 import {
   ACCEPTED_BUNDLE_PREFIX,
   FIRST_CONTACT_PREFIX,
@@ -1158,6 +1161,7 @@ export async function trust_recipient_keys(
   address_rooted: boolean = false,
   confirmed_by_user: boolean = false,
   signed_at: number | null = null,
+  signature: AccountSignature = "known",
 ): Promise<TrustRecipientKeysResult> {
   const slot = await open_pins(pin_id);
 
@@ -1311,8 +1315,13 @@ export async function trust_recipient_keys(
       await confirm_first_contact_in_lock(slot, kem_identity_key);
     }
 
-    if (confirmed_by_user && fingerprint) {
-      await note_accepted_pin_in_lock(slot, fingerprint);
+    if (confirmed_by_user) {
+      await note_accepted_pin_in_lock(
+        slot,
+        fingerprint,
+        owner_fingerprint ?? owner_pin?.fingerprint ?? null,
+        signature,
+      );
     }
 
     if (kem_identity_key) {

@@ -2367,6 +2367,8 @@ export const ko = {
     key_trust_unconfirmed_detail: "{{email}}의 현재 지문: {{current}}.",
     key_trust_undated_detail:
       "{{email}}의 새 키는 서명 날짜를 확인할 수 없지만, 이전에 저장한 키에는 서명 날짜가 있었습니다.",
+    key_trust_unsigned_detail:
+      "{{email}}에 대해 저장한 계정 키로 이 새 키를 확인할 수 없습니다. 연락처가 계정을 재설정하거나 계정 키를 갱신하면 이런 일이 생기지만, 다른 사람이 키를 게시했을 수도 있습니다. 신뢰하기 전에 다른 방법으로 {{email}}에 연락하여 키를 비교하세요. 이 키를 신뢰하면 이전에 한 안전 번호 확인은 더 이상 유효하지 않습니다.",
     key_trust_unconfirmed_confirm: "키 신뢰",
     post_quantum_downgrade_title: "예상된 양자 내성 키 없이 보낼까요?",
     post_quantum_downgrade_message:

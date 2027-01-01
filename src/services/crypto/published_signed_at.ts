@@ -73,6 +73,7 @@ export async function published_signed_at(
 export async function is_offer_undated(
   username: string,
   keys: PublishedKeys,
+  signed_at?: number | null,
 ): Promise<boolean> {
   if (!keys.binding) return false;
 
@@ -88,7 +89,9 @@ export async function is_offer_undated(
 
     return (
       pin.fingerprint !== offered &&
-      (await published_signed_at(username, keys)) === null
+      (signed_at === undefined
+        ? await published_signed_at(username, keys)
+        : signed_at) === null
     );
   } catch {
     return false;

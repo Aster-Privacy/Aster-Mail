@@ -108,6 +108,9 @@ export function key_trust_change_details(
         Boolean(change.prior_fingerprint),
     )
     .flatMap((change) => [
+      ...(change.unsigned
+        ? [t("common.key_trust_unsigned_detail", { email: change.email })]
+        : []),
       change_detail(change, t),
       ...(change.undated
         ? [t("common.key_trust_undated_detail", { email: change.email })]
