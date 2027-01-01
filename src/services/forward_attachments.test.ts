@@ -25,11 +25,21 @@ const {
   decrypt_attachment_meta,
   decrypt_attachment_data,
   open_stored_message,
+  get_mail_item,
+  decrypt_mail_envelope,
 } = vi.hoisted(() => ({
   list_attachments: vi.fn(),
   decrypt_attachment_meta: vi.fn(),
   decrypt_attachment_data: vi.fn(),
   open_stored_message: vi.fn(),
+  get_mail_item: vi.fn(),
+  decrypt_mail_envelope: vi.fn(),
+}));
+
+vi.mock("@/services/api/mail", () => ({ get_mail_item }));
+
+vi.mock("@/components/email/shared/decrypt_envelope", () => ({
+  decrypt_mail_envelope,
 }));
 
 vi.mock("./forward_as_attachment", () => ({ open_stored_message }));
@@ -583,5 +593,78 @@ describe("forwarding a sent message that has a file list", () => {
     expect(carried.map((file) => file.name)).toEqual(["kept.pdf", "other.pdf"]);
     expect(on_dropped).not.toHaveBeenCalled();
     clear_sent_file_lists();
+  });
+
+  describe("before the message was opened in this session", () => {
+    const stored = { encrypted_envelope: "enc", envelope_nonce: "nonce" };
+    const opens_with = (keys: string[] | null) => {
+      get_mail_item.mockResolvedValue({ data: { id: "mail-1", ...stored } });
+      decrypt_mail_envelope.mockImplementation(async () => {
+        if (keys) record(keys);
+        else record_sent_file_list("mail-1", { subject: "hello" });
+
+        return {};
+      });
+    };
+
+    it("leaves out a file that is not on the list", async () => {
+      const on_dropped = vi.fn();
+
+      opens_with(["key-0", "sent-key"]);
+
+      const carried = await load_forward_attachments("mail-1", { on_dropped });
+
+      expect(carried.map((file) => file.name)).toEqual(["kept.pdf"]);
+      expect(on_dropped.mock.calls).toEqual([[1, "changed"]]);
+      expect(decrypt_mail_envelope).toHaveBeenCalledWith(
+        "enc",
+        "nonce",
+        "mail-1",
+      );
+    });
+
+    it.each([
+      ["every file is listed", ["key-0", "key-1"]],
+      ["the message has no list", null],
+    ])("keeps every file when %s", async (_name, keys) => {
+      const on_dropped = vi.fn();
+
+      opens_with(keys);
+
+      const carried = await load_forward_attachments("mail-1", { on_dropped });
+
+      expect(carried).toHaveLength(2);
+      expect(on_dropped).not.toHaveBeenCalled();
+    });
+
+    it("opens the message once", async () => {
+      opens_with(null);
+
+      await load_forward_attachments("mail-1");
+      await load_forward_attachments("mail-1");
+
+      expect(get_mail_item).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ["cannot be fetched", async () => ({ error: "offline" })],
+      [
+        "fails to load",
+        async () => {
+          throw new Error("offline");
+        },
+      ],
+    ])("keeps every file when the message %s", async (_name, respond) => {
+      get_mail_item.mockImplementation(respond);
+
+      expect(await load_forward_attachments("mail-1")).toHaveLength(2);
+    });
+
+    it("keeps every file when the message cannot be decrypted", async () => {
+      get_mail_item.mockResolvedValue({ data: { id: "mail-1", ...stored } });
+      decrypt_mail_envelope.mockResolvedValue(null);
+
+      expect(await load_forward_attachments("mail-1")).toHaveLength(2);
+    });
   });
 });

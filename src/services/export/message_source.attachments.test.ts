@@ -59,6 +59,10 @@ import {
   is_opened_without_attachment_list,
   register_envelope_attachment_keys,
 } from "@/services/crypto/inbound_attachment_keys";
+import {
+  clear_sent_file_lists,
+  record_sent_file_list,
+} from "@/services/crypto/sent_file_list";
 
 import type { ExportError, ExportScope, PipelineMessage } from "./pipeline";
 
@@ -108,6 +112,7 @@ async function collect(
 beforeEach(() => {
   vi.clearAllMocks();
   clear_attachment_keys();
+  clear_sent_file_lists();
   list_mail_items.mockResolvedValue({
     data: {
       items: [mail_item("mail_1")],
@@ -281,6 +286,48 @@ describe("export message source attachment reporting", () => {
     expect(errors).toHaveLength(2);
     expect(errors.every((e) => e.code === "attachment_undecryptable")).toBe(
       true,
+    );
+  });
+
+  it.each([
+    ["leaves out a file that is not on the sent list", ["key-0", "other"], 1],
+    ["keeps every file on the sent list", ["key-0", "key-1"], 2],
+    ["keeps every file when there is no list", null, 2],
+  ])("%s", async (_name, keys, kept) => {
+    decrypt_mail_envelope.mockImplementation(async () => {
+      const envelope = {
+        subject: "hello",
+        sent_at: "2026-01-01T00:00:00.000Z",
+        sent_encryption: { outside: 0, outside_pgp: 0, internal_readable: 0 },
+        ...(keys
+          ? { attachment_manifest: keys.map((key, seq) => ({ seq, key })) }
+          : {}),
+      };
+
+      record_sent_file_list("mail_1", envelope);
+
+      return envelope;
+    });
+    list_attachments.mockResolvedValue({
+      data: { attachments: [attachment(0), attachment(1)] },
+    });
+    decrypt_attachment_meta.mockImplementation(
+      async (_meta: string, _nonce: string, _id: string, seq: number) => ({
+        filename: `file_${seq}.txt`,
+        content_type: "text/plain",
+        session_key: `key-${seq}`,
+      }),
+    );
+    decrypt_attachment_data.mockImplementation(
+      async () => new Uint8Array([1]).buffer,
+    );
+
+    const errors: ExportError[] = [];
+    const messages = await collect((e) => errors.push(e));
+
+    expect(messages[0].attachments).toHaveLength(kept);
+    expect(errors.map((e) => e.code)).toEqual(
+      kept === 2 ? [] : ["attachment_changed"],
     );
   });
 

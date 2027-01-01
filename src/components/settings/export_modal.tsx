@@ -147,6 +147,7 @@ export function ExportModal({ is_open, on_close }: ExportModalProps) {
     summary?.errors.filter(
       (e) =>
         e.code === "attachment_undecryptable" ||
+        e.code === "attachment_changed" ||
         e.code === "attachment_list_failed",
     ).length ?? 0;
   const [destination_label, set_destination_label] = useState<string | null>(

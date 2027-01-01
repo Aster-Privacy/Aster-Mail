@@ -35,7 +35,10 @@ import {
   is_opened_without_attachment_list,
   listed_attachment_rows,
 } from "@/services/crypto/inbound_attachment_keys";
-import { is_off_sent_file_list } from "@/services/crypto/sent_file_list";
+import {
+  is_off_sent_file_list,
+  is_sent_file_list_checked,
+} from "@/services/crypto/sent_file_list";
 import {
   is_unkeyed_nonce,
   read_keyed_row_meta,
@@ -230,6 +233,28 @@ async function open_imported_source(
   }
 }
 
+async function check_sent_file_list(mail_item_id: string): Promise<void> {
+  if (is_sent_file_list_checked(mail_item_id)) return;
+
+  try {
+    const [{ get_mail_item }, { decrypt_mail_envelope }] = await Promise.all([
+      import("@/services/api/mail"),
+      import("@/components/email/shared/decrypt_envelope"),
+    ]);
+    const { data: item } = await get_mail_item(mail_item_id);
+
+    if (!item?.encrypted_envelope) return;
+
+    await decrypt_mail_envelope(
+      item.encrypted_envelope,
+      item.envelope_nonce,
+      mail_item_id,
+    );
+  } catch (caught) {
+    ignore_error("services/forward_attachments:check_sent_file_list", caught);
+  }
+}
+
 export async function load_forward_attachments(
   mail_item_id: string,
   options: LoadForwardAttachmentsOptions = {},
@@ -268,6 +293,10 @@ export async function load_forward_attachments(
 
   if (response.data?.attachments) {
     await open_imported_source(mail_item_id, response.data.attachments);
+
+    if (response.data.attachments.length > 0) {
+      await check_sent_file_list(mail_item_id);
+    }
   }
 
   const items = response.data?.attachments

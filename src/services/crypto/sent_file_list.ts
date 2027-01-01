@@ -28,11 +28,14 @@ const listed_keys = new Map<string, Map<number, string>>();
 
 const row_keys = new Map<string, Map<number, string>>();
 
+const checked_messages = new Set<string>();
+
 let vault_listener_armed = false;
 
 export function clear_sent_file_lists(): void {
   listed_keys.clear();
   row_keys.clear();
+  checked_messages.clear();
 }
 
 function arm_vault_listener(): void {
@@ -78,11 +81,33 @@ function read_list(value: unknown): Map<number, string> | null {
   return keys;
 }
 
+function note_checked(mail_item_id: string): void {
+  arm_vault_listener();
+  checked_messages.delete(mail_item_id);
+  checked_messages.add(mail_item_id);
+
+  while (checked_messages.size > MAX_TRACKED) {
+    const oldest = checked_messages.values().next();
+
+    if (oldest.done) return;
+
+    checked_messages.delete(oldest.value);
+  }
+}
+
+export function is_sent_file_list_checked(mail_item_id: string): boolean {
+  return checked_messages.has(mail_item_id);
+}
+
 export function record_sent_file_list(
   mail_item_id: string | undefined,
   envelope: unknown,
 ): void {
-  if (!mail_item_id || !sent_copy_encryption_scope(envelope)) return;
+  if (!mail_item_id) return;
+
+  note_checked(mail_item_id);
+
+  if (!sent_copy_encryption_scope(envelope)) return;
 
   const keys = read_list(
     (envelope as { attachment_manifest?: unknown }).attachment_manifest,

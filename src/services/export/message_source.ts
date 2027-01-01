@@ -45,6 +45,7 @@ import {
 } from "@/services/crypto/attachment_crypto";
 import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
+import { is_off_sent_file_list } from "@/services/crypto/sent_file_list";
 import { get_decrypted_mime_attachments } from "@/services/decrypted_mime_attachments";
 
 const PAGE_SIZE = 500;
@@ -116,6 +117,16 @@ export async function build_attachments(
         att.mail_item_id,
         att.seq_num,
       );
+
+      if (is_off_sent_file_list(mail_id, att.seq_num, meta.session_key)) {
+        report_error?.({
+          message_id_prefix: await hash_prefix(mail_id),
+          kind: "attachment",
+          code: "attachment_changed",
+        });
+        continue;
+      }
+
       const data_buf = await decrypt_attachment_data(
         att.encrypted_data,
         att.data_nonce,

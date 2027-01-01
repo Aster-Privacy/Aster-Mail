@@ -42,6 +42,7 @@ export function use_mail_drop_attach(): (
         undefined,
         undefined,
         () => show_toast(t("common.forward_attachments_locked"), "warning"),
+        () => show_toast(t("common.forward_attachments_changed"), "warning"),
       ) !== null,
     [t],
   );
@@ -67,6 +68,9 @@ export function use_forward_as_attachment(): (mail_ids: string[]) => Promise<voi
         }
         if (result.skipped_attachments) {
           show_toast(t("common.forward_attachments_locked"), "warning");
+        }
+        if (result.changed_attachments) {
+          show_toast(t("common.forward_attachments_changed"), "warning");
         }
       } catch {
         show_toast(t("mail.forward_as_attachment_failed"), "error");

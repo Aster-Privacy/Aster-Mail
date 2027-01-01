@@ -76,9 +76,14 @@ import {
   build_message_eml_files,
   type ForwardAsAttachmentDetail,
 } from "@/services/forward_as_attachment";
+import {
+  clear_sent_file_lists,
+  record_sent_file_list,
+} from "@/services/crypto/sent_file_list";
 
 const FAILED = "mail.forward_as_attachment_failed";
 const LOCKED = "common.forward_attachments_locked";
+const CHANGED = "common.forward_attachments_changed";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -150,6 +155,7 @@ function drop(id: string, add_files: (files: File[]) => void) {
 beforeEach(() => {
   vi.clearAllMocks();
   end_category_drag();
+  clear_sent_file_lists();
   h.get_mail_item.mockImplementation(async (id: string) => ({
     data: {
       id,
@@ -246,6 +252,62 @@ describe("attaching a message with an attachment that cannot be decrypted", () =
       expect(h.show_toast.mock.calls).toEqual([[LOCKED, "warning"]]),
     );
     expect(add_files).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("attaching a sent message that has a file list", () => {
+  const record = (keys: string[]) =>
+    record_sent_file_list("one", {
+      sent_encryption: { outside: 0, outside_pgp: 0, internal_readable: 0 },
+      attachment_manifest: keys.map((key, seq) => ({ seq, key })),
+    });
+
+  beforeEach(() => {
+    h.decrypt_attachment_meta.mockImplementation(
+      async (_meta: string, _nonce: string, _id: string, seq: number) => ({
+        filename: `file_${seq}.txt`,
+        content_type: "text/plain",
+        session_key: `key-${seq}`,
+      }),
+    );
+  });
+
+  it("leaves out a file that is not on the list", async () => {
+    record(["other", "key-1"]);
+
+    const result = await build_message_eml_files(["one"]);
+    const text = await result.files[0].text();
+
+    expect(result.changed_attachments).toBe(1);
+    expect(result.skipped_attachments).toBe(0);
+    expect(text).not.toContain("file_0.txt");
+    expect(text).toContain("file_1.txt");
+  });
+
+  it("warns when forwarding", async () => {
+    record(["other", "key-1"]);
+
+    expect(await forward(["one"])).toEqual(["one.eml"]);
+    expect(h.show_toast.mock.calls).toEqual([[CHANGED, "warning"]]);
+  });
+
+  it("warns when dropping", async () => {
+    const add_files = vi.fn();
+
+    record(["other", "key-1"]);
+    drop("one", add_files);
+
+    await vi.waitFor(() =>
+      expect(h.show_toast.mock.calls).toEqual([[CHANGED, "warning"]]),
+    );
+    expect(add_files).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows no warning when every file is listed", async () => {
+    record(["key-0", "key-1"]);
+
+    expect(await forward(["one"])).toEqual(["one.eml"]);
+    expect(h.show_toast).not.toHaveBeenCalled();
   });
 });
 
