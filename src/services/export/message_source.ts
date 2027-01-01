@@ -86,10 +86,13 @@ function in_date_range(iso: string, scope: ExportScope): boolean {
   return true;
 }
 
+export type OffListFiles = "include" | "omit";
+
 export async function build_attachments(
   mail_id: string,
   has_attachments?: boolean,
   report_error?: (e: ExportError) => void,
+  off_list_files: OffListFiles = "include",
 ): Promise<ExportAttachment[]> {
   const result: ExportAttachment[] = [];
 
@@ -118,7 +121,13 @@ export async function build_attachments(
         att.seq_num,
       );
 
-      if (is_off_sent_file_list(mail_id, att.seq_num, meta.session_key)) {
+      const off_sent_list = is_off_sent_file_list(
+        mail_id,
+        att.seq_num,
+        meta.session_key,
+      );
+
+      if (off_sent_list && off_list_files === "omit") {
         report_error?.({
           message_id_prefix: await hash_prefix(mail_id),
           kind: "attachment",
@@ -143,6 +152,7 @@ export async function build_attachments(
         size: bytes.length,
         is_inline: meta.is_inline === true || !!meta.content_id,
         content_id: meta.content_id,
+        ...(off_sent_list ? { off_sent_list } : {}),
         open: () => bytes,
       });
     } catch {

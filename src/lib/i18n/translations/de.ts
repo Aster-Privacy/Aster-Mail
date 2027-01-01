@@ -9995,6 +9995,8 @@ export const de = {
       "{{ count }} Nachricht(en) konnten nicht entschlüsselt werden und fehlen in diesem Archiv.",
     export_complete_skipped_attachments:
       "{{ count }} Anhang/Anhänge konnten nicht entschlüsselt werden und fehlen in diesem Archiv.",
+    export_complete_changed_attachments:
+      "{{ count }} Anhänge stimmen nicht mit den Dateien überein, die mit den zugehörigen Nachrichten gesendet wurden. Sie sind trotzdem in diesem Archiv enthalten.",
     export_complete_errors_in_mbox_hint:
       "Ein Fehlerprotokoll wurde am Ende der Postfachdatei angehängt.",
     export_complete_location: "Gespeichert unter: {{ location }}",
@@ -11018,8 +11020,12 @@ export const de = {
       "{{count}} Nachrichten konnten nicht entschlüsselt werden und fehlen in diesem Archiv.",
     export_complete_skipped_attachments_one:
       "{{count}} Anhang konnte nicht entschlüsselt werden und fehlt in diesem Archiv.",
+    export_complete_changed_attachments_one:
+      "{{count}} Anhang stimmt nicht mit den Dateien überein, die mit der zugehörigen Nachricht gesendet wurden. Er ist trotzdem in diesem Archiv enthalten.",
     export_complete_skipped_attachments_other:
       "{{count}} Anhänge konnten nicht entschlüsselt werden und fehlen in diesem Archiv.",
+    export_complete_changed_attachments_other:
+      "{{count}} Anhänge stimmen nicht mit den Dateien überein, die mit den zugehörigen Nachrichten gesendet wurden. Sie sind trotzdem in diesem Archiv enthalten.",
     fam_consent_body_one:
       "Diese Änderung gilt für Ihren gesamten Familientarif. Aster sendet eine Zustimmungsanfrage an {{count}} Mitglied. Die Änderung wird erst wirksam, wenn alle Mitglieder zugestimmt haben.",
     fam_consent_body_other:

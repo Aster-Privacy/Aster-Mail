@@ -190,6 +190,7 @@ export async function load_eml_source(
       else if (code === "attachment_changed") changed_attachments += 1;
       else skipped_attachments += 1;
     },
+    "omit",
   );
 
   if (list_failed) return null;

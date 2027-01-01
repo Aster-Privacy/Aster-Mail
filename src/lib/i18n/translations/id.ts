@@ -6337,6 +6337,8 @@ const settings_id_additional = {
     "{{ count }} pesan tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
   export_complete_skipped_attachments:
     "{{ count }} lampiran tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
+  export_complete_changed_attachments:
+    "{{ count }} lampiran tidak cocok dengan file yang dikirim bersama pesannya, tetapi tetap disertakan dalam arsip ini.",
   export_complete_errors_in_mbox_hint:
     "Log kesalahan ditambahkan di akhir file kotak surat.",
   export_error_write_partial:
@@ -6436,8 +6438,12 @@ const settings_id_additional = {
     "{{count}} pesan tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
   export_complete_skipped_attachments_one:
     "{{count}} lampiran tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
+  export_complete_changed_attachments_one:
+    "{{count}} lampiran tidak cocok dengan file yang dikirim bersama pesannya, tetapi tetap disertakan dalam arsip ini.",
   export_complete_skipped_attachments_other:
     "{{count}} lampiran tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
+  export_complete_changed_attachments_other:
+    "{{count}} lampiran tidak cocok dengan file yang dikirim bersama pesannya, tetapi tetap disertakan dalam arsip ini.",
   fam_consent_body_one:
     "Perubahan ini memengaruhi data semua anggota keluarga. Aster mengirim permintaan persetujuan kepada {{count}} anggota. Perubahan hanya berlaku setelah semua anggota menyetujuinya.",
   fam_consent_body_other:

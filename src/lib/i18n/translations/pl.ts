@@ -10828,6 +10828,8 @@ export const pl = {
       "Nie udało się odszyfrować {{ count }} wiadomości, więc nie ma ich w tym archiwum.",
     export_complete_skipped_attachments:
       "Nie udało się odszyfrować {{ count }} załączników, więc nie ma ich w tym archiwum.",
+    export_complete_changed_attachments:
+      "Liczba załączników, które nie odpowiadają plikom wysłanym z wiadomościami, ale znajdują się w tym archiwum: {{ count }}.",
     export_complete_errors_in_mbox_hint:
       "Dziennik błędów został dołączony na końcu pliku skrzynki pocztowej.",
     export_error_write_partial:
@@ -11226,12 +11228,20 @@ export const pl = {
       "Nie udało się odszyfrować {{count}} wiadomości i pominięto je w tym archiwum.",
     export_complete_skipped_attachments_one:
       "Nie udało się odszyfrować {{count}} załącznika i pominięto go w tym archiwum.",
+    export_complete_changed_attachments_one:
+      "{{count}} załącznik nie odpowiada plikom wysłanym z wiadomością, ale znajduje się w tym archiwum.",
     export_complete_skipped_attachments_few:
       "Nie udało się odszyfrować {{count}} załączników i pominięto je w tym archiwum.",
+    export_complete_changed_attachments_few:
+      "{{count}} załączniki nie odpowiadają plikom wysłanym z wiadomościami, ale znajdują się w tym archiwum.",
     export_complete_skipped_attachments_many:
       "Nie udało się odszyfrować {{count}} załączników i pominięto je w tym archiwum.",
+    export_complete_changed_attachments_many:
+      "{{count}} załączników nie odpowiada plikom wysłanym z wiadomościami, ale znajdują się w tym archiwum.",
     export_complete_skipped_attachments_other:
       "Nie udało się odszyfrować {{count}} załączników i pominięto je w tym archiwum.",
+    export_complete_changed_attachments_other:
+      "{{count}} załącznika nie odpowiada plikom wysłanym z wiadomościami, ale znajdują się w tym archiwum.",
     fam_consent_body_one:
       "Ta zmiana dotyczy całego planu rodzinnego. Aster wyśle prośbę o zgodę do {{count}} członka. Zmiana zacznie obowiązywać dopiero po akceptacji przez wszystkich członków.",
     fam_consent_body_few:

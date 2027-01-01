@@ -10323,6 +10323,8 @@ export const en: Translations = {
       "{{ count }} message(s) couldn't be decrypted and were left out of this archive.",
     export_complete_skipped_attachments:
       "{{ count }} attachment(s) couldn't be decrypted and were left out of this archive.",
+    export_complete_changed_attachments:
+      "{{ count }} attachment(s) don't match the files sent with their messages. They're still included in this archive.",
     export_complete_errors_in_mbox_hint:
       "An error log was appended to the end of the mailbox file.",
     export_error_write_partial:
@@ -10544,8 +10546,12 @@ export const en: Translations = {
       "{{count}} messages couldn't be decrypted and were left out of this archive.",
     export_complete_skipped_attachments_one:
       "{{count}} attachment couldn't be decrypted and was left out of this archive.",
+    export_complete_changed_attachments_one:
+      "{{count}} attachment doesn't match the files sent with its message. It's still included in this archive.",
     export_complete_skipped_attachments_other:
       "{{count}} attachments couldn't be decrypted and were left out of this archive.",
+    export_complete_changed_attachments_other:
+      "{{count}} attachments don't match the files sent with their messages. They're still included in this archive.",
     fam_consent_body_one:
       "This change is for your whole family plan. Aster sends a consent request to {{count}} member. The change takes effect only after all members accept.",
     fam_consent_body_other:

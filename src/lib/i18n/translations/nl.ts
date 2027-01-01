@@ -10037,6 +10037,8 @@ export const nl = {
       "{{ count }} bericht(en) konden niet worden ontsleuteld en ontbreken in dit archief.",
     export_complete_skipped_attachments:
       "{{ count }} bijlage(n) konden niet worden ontsleuteld en ontbreken in dit archief.",
+    export_complete_changed_attachments:
+      "{{ count }} bijlagen komen niet overeen met de bestanden die met de berichten zijn verzonden, maar zijn wel in dit archief opgenomen.",
     export_complete_errors_in_mbox_hint:
       "Sommige berichten konden niet worden geexporteerd",
     export_complete_location: "Opgeslagen op: {{location}}",
@@ -11034,8 +11036,12 @@ export const nl = {
       "{{count}} berichten konden niet worden ontsleuteld en zijn niet in dit archief opgenomen.",
     export_complete_skipped_attachments_one:
       "{{count}} bijlage kon niet worden ontsleuteld en is niet in dit archief opgenomen.",
+    export_complete_changed_attachments_one:
+      "{{count}} bijlage komt niet overeen met de bestanden die met het bericht zijn verzonden, maar is wel in dit archief opgenomen.",
     export_complete_skipped_attachments_other:
       "{{count}} bijlagen konden niet worden ontsleuteld en zijn niet in dit archief opgenomen.",
+    export_complete_changed_attachments_other:
+      "{{count}} bijlagen komen niet overeen met de bestanden die met de berichten zijn verzonden, maar zijn wel in dit archief opgenomen.",
     fam_consent_body_one:
       "Deze wijziging geldt voor je hele gezinsabonnement. Aster stuurt een toestemmingsverzoek naar {{count}} lid. De wijziging gaat pas in nadat alle leden hebben ingestemd.",
     fam_consent_body_other:

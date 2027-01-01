@@ -147,9 +147,9 @@ export function ExportModal({ is_open, on_close }: ExportModalProps) {
     summary?.errors.filter(
       (e) =>
         e.code === "attachment_undecryptable" ||
-        e.code === "attachment_changed" ||
         e.code === "attachment_list_failed",
     ).length ?? 0;
+  const changed_attachment_count = summary?.changed_attachments ?? 0;
   const [destination_label, set_destination_label] = useState<string | null>(
     null,
   );
@@ -937,6 +937,13 @@ export function ExportModal({ is_open, on_close }: ExportModalProps) {
             <p className="text-xs text-red-500">
               {t("settings.export_complete_skipped_attachments", {
                 count: skipped_attachment_count,
+              })}
+            </p>
+          )}
+          {changed_attachment_count > 0 && (
+            <p className="text-xs text-txt-secondary">
+              {t("settings.export_complete_changed_attachments", {
+                count: changed_attachment_count,
               })}
             </p>
           )}

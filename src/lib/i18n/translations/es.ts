@@ -10085,6 +10085,8 @@ export const es = {
       "No se pudieron descifrar {{ count }} mensaje(s), por lo que no se incluyeron en este archivo.",
     export_complete_skipped_attachments:
       "No se pudieron descifrar {{ count }} archivo(s) adjunto(s), por lo que no se incluyeron en este archivo.",
+    export_complete_changed_attachments:
+      "{{ count }} archivos adjuntos no coinciden con los que se enviaron con sus mensajes, pero se incluyen en este archivo.",
     export_complete_errors_in_mbox_hint: "Algunos mensajes fueron omitidos.",
     export_complete_location: "Guardado en: {{location}}",
     export_cancelled_partial_saved:
@@ -11085,8 +11087,12 @@ export const es = {
       "No se pudieron descifrar {{count}} mensajes y quedaron fuera de este archivo.",
     export_complete_skipped_attachments_one:
       "No se pudo descifrar {{count}} archivo adjunto y quedó fuera de este archivo.",
+    export_complete_changed_attachments_one:
+      "{{count}} archivo adjunto no coincide con los que se enviaron con su mensaje, pero se incluye en este archivo.",
     export_complete_skipped_attachments_other:
       "No se pudieron descifrar {{count}} archivos adjuntos y quedaron fuera de este archivo.",
+    export_complete_changed_attachments_other:
+      "{{count}} archivos adjuntos no coinciden con los que se enviaron con sus mensajes, pero se incluyen en este archivo.",
     fam_consent_body_one:
       "Este cambio es para todo tu plan familiar. Aster envía una solicitud de consentimiento a {{count}} miembro. El cambio solo se aplica cuando todos los miembros lo aceptan.",
     fam_consent_body_other:

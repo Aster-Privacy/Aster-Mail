@@ -10161,6 +10161,8 @@ export const ru = {
       "Не удалось расшифровать сообщений: {{ count }}. Они не вошли в этот архив.",
     export_complete_skipped_attachments:
       "Не удалось расшифровать вложений: {{ count }}. Они не вошли в этот архив.",
+    export_complete_changed_attachments:
+      "Вложений, которые не совпадают с файлами, отправленными с письмами: {{ count }}. Они включены в этот архив.",
     export_complete_errors_in_mbox_hint:
       "Журнал ошибок добавлен в конец файла почтового ящика.",
     export_complete_location: "Сохранено: {{ location }}",
@@ -11189,12 +11191,20 @@ export const ru = {
       "Не удалось расшифровать {{count}} сообщения, они не вошли в этот архив.",
     export_complete_skipped_attachments_one:
       "Не удалось расшифровать {{count}} вложение, оно не вошло в этот архив.",
+    export_complete_changed_attachments_one:
+      "{{count}} вложение не совпадает с файлами, отправленными с письмом, но оно включено в этот архив.",
     export_complete_skipped_attachments_few:
       "Не удалось расшифровать {{count}} вложения, они не вошли в этот архив.",
+    export_complete_changed_attachments_few:
+      "{{count}} вложения не совпадают с файлами, отправленными с письмами, но они включены в этот архив.",
     export_complete_skipped_attachments_many:
       "Не удалось расшифровать {{count}} вложений, они не вошли в этот архив.",
+    export_complete_changed_attachments_many:
+      "{{count}} вложений не совпадают с файлами, отправленными с письмами, но они включены в этот архив.",
     export_complete_skipped_attachments_other:
       "Не удалось расшифровать {{count}} вложения, они не вошли в этот архив.",
+    export_complete_changed_attachments_other:
+      "{{count}} вложения не совпадают с файлами, отправленными с письмами, но они включены в этот архив.",
     fam_consent_body_one:
       "Это изменение относится ко всему семейному тарифу. Aster отправит запрос на согласие {{count}} участнику. Изменение вступит в силу только после того, как его примут все участники.",
     fam_consent_body_few:

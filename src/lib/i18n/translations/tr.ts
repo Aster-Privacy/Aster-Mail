@@ -10528,6 +10528,8 @@ export const tr = {
       "{{ count }} ileti şifresi çözülemediği için bu arşive eklenmedi.",
     export_complete_skipped_attachments:
       "{{ count }} ek şifresi çözülemediği için bu arşive eklenmedi.",
+    export_complete_changed_attachments:
+      "{{ count }} ek, iletisiyle birlikte gönderilen dosyalarla eşleşmiyor ancak bu arşive eklendi.",
     export_complete_errors_in_mbox_hint:
       "Posta kutusu dosyasının sonuna bir hata günlüğü eklendi.",
     export_error_write_partial:
@@ -10898,8 +10900,12 @@ export const tr = {
       "{{count}} iletinin şifresi çözülemedi ve bu arşive eklenmedi.",
     export_complete_skipped_attachments_one:
       "{{count}} ekin şifresi çözülemedi ve bu arşive eklenmedi.",
+    export_complete_changed_attachments_one:
+      "{{count}} ek, iletisiyle birlikte gönderilen dosyalarla eşleşmiyor ancak bu arşive eklendi.",
     export_complete_skipped_attachments_other:
       "{{count}} ekin şifresi çözülemedi ve bu arşive eklenmedi.",
+    export_complete_changed_attachments_other:
+      "{{count}} ek, iletisiyle birlikte gönderilen dosyalarla eşleşmiyor ancak bu arşive eklendi.",
     fam_consent_body_one:
       "Bu değişiklik aile planınızın tamamı içindir. Aster, {{count}} üyeye onay isteği gönderir. Değişiklik yalnızca tüm üyeler kabul ettikten sonra geçerli olur.",
     fam_consent_body_other:

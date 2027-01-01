@@ -63,6 +63,7 @@ import {
   clear_sent_file_lists,
   record_sent_file_list,
 } from "@/services/crypto/sent_file_list";
+import { serialize_envelope_to_bytes } from "@/utils/export";
 
 import type { ExportError, ExportScope, PipelineMessage } from "./pipeline";
 
@@ -290,10 +291,10 @@ describe("export message source attachment reporting", () => {
   });
 
   it.each([
-    ["leaves out a file that is not on the sent list", ["key-0", "other"], 1],
-    ["keeps every file on the sent list", ["key-0", "key-1"], 2],
-    ["keeps every file when there is no list", null, 2],
-  ])("%s", async (_name, keys, kept) => {
+    ["marks a file that is not on the sent list", ["key-0", "other"], 1],
+    ["marks no file on the sent list", ["key-0", "key-1"], 0],
+    ["marks no file when there is no list", null, 0],
+  ])("includes every readable file and %s", async (_name, keys, marked) => {
     decrypt_mail_envelope.mockImplementation(async () => {
       const envelope = {
         subject: "hello",
@@ -323,12 +324,33 @@ describe("export message source attachment reporting", () => {
     );
 
     const errors: ExportError[] = [];
-    const messages = await collect((e) => errors.push(e));
-
-    expect(messages[0].attachments).toHaveLength(kept);
-    expect(errors.map((e) => e.code)).toEqual(
-      kept === 2 ? [] : ["attachment_changed"],
+    const [message] = await collect((e) => errors.push(e));
+    const text = new TextDecoder().decode(
+      await serialize_envelope_to_bytes(message.envelope, message.attachments),
     );
+
+    expect(message.attachments.map((file) => file.filename)).toEqual([
+      "file_0.txt",
+      "file_1.txt",
+    ]);
+    expect(text).toContain("file_0.txt");
+    expect(text.split("X-Aster-Sent-File-List: no-match").length - 1).toBe(
+      marked,
+    );
+    expect(errors).toEqual([]);
+
+    for (const format of ["eml_dir", "mbox"] as const) {
+      const summary = await run_export({
+        scope,
+        format,
+        sink: open_zip_blob("export.zip"),
+        source: create_account_message_source(),
+        signal: new AbortController().signal,
+      });
+
+      expect(summary.changed_attachments).toBe(marked);
+      expect(summary.errors).toEqual([]);
+    }
   });
 
   it("reports a failure to list attachments and still yields the message", async () => {

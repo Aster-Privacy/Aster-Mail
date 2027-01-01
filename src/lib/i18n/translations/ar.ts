@@ -10288,6 +10288,8 @@ export const ar = {
       "تعذّر فك تشفير {{ count }} رسالة، ولم تُدرج في هذا الأرشيف.",
     export_complete_skipped_attachments:
       "تعذّر فك تشفير {{ count }} مرفق، ولم تُدرج في هذا الأرشيف.",
+    export_complete_changed_attachments:
+      "{{ count }} مرفق لا تطابق الملفات المرسلة مع رسائلها، لكنها مُدرجة في هذا الأرشيف.",
     export_complete_errors_in_mbox_hint:
       "تم إلحاق سجل الأخطاء بنهاية ملف صندوق البريد.",
     export_error_write_partial:
@@ -10671,14 +10673,24 @@ export const ar = {
       "تعذّر فك تشفير {{count}} رسائل ولم تُدرج في هذا الأرشيف.",
     export_complete_skipped_attachments_one:
       "تعذّر فك تشفير {{count}} مرفق ولم يُدرج في هذا الأرشيف.",
+    export_complete_changed_attachments_one:
+      "{{count}} مرفق لا يطابق الملفات المرسلة مع رسالته، لكنه مُدرج في هذا الأرشيف.",
     export_complete_skipped_attachments_two:
       "تعذّر فك تشفير {{count}} مرفقات ولم تُدرج في هذا الأرشيف.",
+    export_complete_changed_attachments_two:
+      "{{count}} مرفقان لا يطابقان الملفات المرسلة مع رسائلهما، لكنهما مُدرجان في هذا الأرشيف.",
     export_complete_skipped_attachments_few:
       "تعذّر فك تشفير {{count}} مرفقات ولم تُدرج في هذا الأرشيف.",
+    export_complete_changed_attachments_few:
+      "{{count}} مرفقات لا تطابق الملفات المرسلة مع رسائلها، لكنها مُدرجة في هذا الأرشيف.",
     export_complete_skipped_attachments_many:
       "تعذّر فك تشفير {{count}} مرفقات ولم تُدرج في هذا الأرشيف.",
+    export_complete_changed_attachments_many:
+      "{{count}} مرفقًا لا تطابق الملفات المرسلة مع رسائلها، لكنها مُدرجة في هذا الأرشيف.",
     export_complete_skipped_attachments_other:
       "تعذّر فك تشفير {{count}} مرفقات ولم تُدرج في هذا الأرشيف.",
+    export_complete_changed_attachments_other:
+      "{{count}} مرفق لا تطابق الملفات المرسلة مع رسائلها، لكنها مُدرجة في هذا الأرشيف.",
     fam_consent_body_one:
       "هذا التغيير يخص خطة عائلتك بالكامل. يرسل Aster طلب موافقة إلى {{count}} فرد. يسري التغيير فقط بعد موافقة جميع الأفراد.",
     fam_consent_body_two:
