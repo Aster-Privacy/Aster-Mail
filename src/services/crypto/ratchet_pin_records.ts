@@ -229,6 +229,17 @@ function merge_owner_states(
   left: StoredOwnerKeyPin,
   right: StoredOwnerKeyPin,
 ): StoredOwnerKeyPin {
+  const merged = merge_owner_order(left, right);
+
+  return left.held_back || right.held_back
+    ? { ...merged, held_back: true }
+    : merged;
+}
+
+function merge_owner_order(
+  left: StoredOwnerKeyPin,
+  right: StoredOwnerKeyPin,
+): StoredOwnerKeyPin {
   const { saved_late: left_late, ...kept } = left;
 
   if (left_late || right.saved_late) return { ...kept, saved_late: true };

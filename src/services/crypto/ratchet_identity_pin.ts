@@ -83,6 +83,7 @@ import {
 import {
   contradicts_identity_pin,
   hold_back_earlier_owner_pin_in_lock,
+  is_held_back_owner_pin,
   is_identity_pin_absent,
   is_user_confirmed_owner_pin,
   known_owner_pin_status,
@@ -480,14 +481,12 @@ async function pin_identity_in_lock(
     if (refusal) return refusal;
     if (!commit) return "first";
 
-    const pinned_at = Date.now();
-
-    await hold_back_earlier_owner_pin_in_lock(slot, history, pinned_at);
+    await hold_back_earlier_owner_pin_in_lock(slot, history);
 
     const created = await create_contact_entry(IDENTITY_PIN_PREFIX, slot, {
       fingerprint,
       verified,
-      pinned_at,
+      pinned_at: Date.now(),
       pq_seen: advertises_pq,
       ...signed_pq_field(signs_pq),
       x3dh_seen: highest_x3dh_seen(null, advertised_x3dh),
@@ -511,7 +510,9 @@ async function pin_identity_in_lock(
   const rooted = Boolean(existing.address_rooted) || address_rooted;
 
   if (existing.fingerprint !== fingerprint) {
-    if (!verified && !endorsed) return "drift";
+    if (!endorsed && (!verified || (await is_held_back_owner_pin(slot)))) {
+      return "drift";
+    }
 
     const change = await load_identity_change(slot).catch(() => null);
 
@@ -643,18 +644,15 @@ export async function adopt_endorsed_identity_in_lock(
   let read = await load_identity_pin(slot);
 
   if (read.state === "absent") {
-    const pinned_at = Date.now();
-
     await hold_back_earlier_owner_pin_in_lock(
       slot,
       await read_sender_history(slot),
-      pinned_at,
     );
 
     const created = await create_contact_entry(IDENTITY_PIN_PREFIX, slot, {
       fingerprint,
       verified: false,
-      pinned_at,
+      pinned_at: Date.now(),
       pq_seen: false,
       ...rooted_field(true),
     } satisfies StoredIdentityPin);

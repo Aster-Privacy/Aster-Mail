@@ -48,6 +48,7 @@ export interface OwnerPinRecord {
   fingerprint: string;
   conflict: boolean;
   late?: true;
+  held?: true;
   retired?: string[];
 }
 
@@ -89,10 +90,19 @@ export async function is_user_confirmed_owner_pin(
   );
 }
 
+export async function is_held_back_owner_pin(
+  slot: ContactSlot,
+): Promise<boolean> {
+  const owner = await load_owner_pin(slot).catch(() => null);
+
+  if (owner?.state !== "found" || !owner.value.held_back) return false;
+
+  return !(await is_user_confirmed_owner_pin(slot));
+}
+
 export async function hold_back_earlier_owner_pin_in_lock(
   slot: ContactSlot,
   history: ContactRead<string[]>,
-  identity_pinned_at: number,
 ): Promise<void> {
   if (!is_settled(history) || !settled_value(history)?.length) return;
 
@@ -103,8 +113,6 @@ export async function hold_back_earlier_owner_pin_in_lock(
 
   await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
     ...owner.value,
-    pinned_at: Math.min(owner.value.pinned_at, identity_pinned_at - 1),
-    saved_late: true,
     held_back: true,
   } satisfies StoredOwnerKeyPin);
 }
@@ -200,9 +208,13 @@ export async function owner_pin_record(
     ...(owner.retired ? { retired: owner.retired } : {}),
   };
 
-  return (await is_late_owner_pin(slot, owner))
-    ? { ...record, late: true }
+  const held = (await is_held_back_owner_pin(slot))
+    ? { ...record, held: true as const }
     : record;
+
+  return (await is_late_owner_pin(slot, owner))
+    ? { ...held, late: true }
+    : held;
 }
 
 export async function contradicts_identity_pin(
@@ -235,7 +247,7 @@ export async function known_owner_pin_status(
   { identity_key, commit, origin }: OwnerPinUse,
 ): Promise<"first" | "ok" | "unknown"> {
   if (await is_late_owner_pin(slot, owner)) {
-    if (origin === "mail") return owner.held_back ? "ok" : "unknown";
+    if (origin === "mail") return "unknown";
     if (
       identity_key !== undefined &&
       (await contradicts_identity_pin(slot, pin_id, identity_key))

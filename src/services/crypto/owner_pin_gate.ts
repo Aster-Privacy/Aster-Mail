@@ -66,7 +66,7 @@ export async function is_owner_pin_satisfied(
   }
   if (pin === "unreadable" || pin.conflict || !identity_key) return false;
   if (
-    pin.late &&
+    (pin.late || pin.held) &&
     !(await is_locally_known_identity(address, null, identity_key))
   ) {
     return false;
@@ -103,7 +103,7 @@ export async function owner_pin_admits(
   }
   if (pin === "unreadable" || pin.conflict || !identity_key) return false;
   if (
-    pin.late &&
+    (pin.late || pin.held) &&
     !(await is_locally_known_identity(address, slot, identity_key))
   ) {
     return false;
