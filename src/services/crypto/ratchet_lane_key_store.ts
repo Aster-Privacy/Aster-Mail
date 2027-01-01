@@ -239,7 +239,9 @@ async function open_with_vault(
 
   const attempt_id = lane_storage_attempt_id(
     vault,
+    own.identity_jwk,
     own.address_form,
+    row.record,
     row.sealed_private,
   );
 

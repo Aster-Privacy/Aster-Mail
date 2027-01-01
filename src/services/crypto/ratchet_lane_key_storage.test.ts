@@ -473,6 +473,45 @@ describe("own rows sealed with the account post-quantum secret", () => {
     expect(await own_secret(account_case)).not.toBeNull();
   });
 
+  it("opens the row with a good identity key after a damaged one failed", async () => {
+    serve(account_case, vault_of(account_case));
+
+    expect(
+      await own_secret({ ...account_case, identity_jwk: "{}" }),
+    ).toBeNull();
+    expect(await own_secret(account_case)).not.toBeNull();
+  });
+
+  it("opens the row after its record was corrected", async () => {
+    const changed = base64_to_array(account_case.record);
+
+    changed[changed.length - 65] ^= 1;
+    vi.useFakeTimers({
+      now: (account_case.not_after - 10 * 86400) * 1000,
+      toFake: ["Date"],
+    });
+
+    try {
+      serve(
+        { ...account_case, record: array_to_base64(changed) },
+        vault_of(account_case),
+      );
+      expect(await own_secret(account_case)).toBeNull();
+
+      vi.setSystemTime(Date.now() + 2 * 60 * 1000);
+      serve(account_case, vault_of(account_case));
+      await ensure_lane_key_current(
+        account_case.identity_jwk,
+        account_case.identity_public,
+      );
+
+      expect(state.puts).toHaveLength(0);
+      expect(await own_secret(account_case)).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("tries the reloaded vault again after a reload that failed", async () => {
     serve(
       account_case,

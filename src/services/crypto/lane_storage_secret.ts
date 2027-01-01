@@ -46,11 +46,15 @@ function lane_storage_sources(vault: EncryptedVault): PqSource[] {
 
 export function lane_storage_attempt_id(
   vault: EncryptedVault,
+  identity_jwk: string,
   form: string | null,
+  record: string,
   sealed_private: string,
 ): string {
   const material = JSON.stringify([
+    identity_jwk,
     form,
+    record,
     sealed_private,
     lane_storage_sources(vault).map((source) => [
       source.ratchet_pq_identity_key ?? null,
