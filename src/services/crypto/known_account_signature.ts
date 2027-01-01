@@ -27,9 +27,9 @@ import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
 import { owner_key_fingerprint } from "./ratchet_identity_pin";
 
 interface OfferedKeys {
-  entry: DirectoryEntry;
+  entry: DirectoryEntry | null;
   scoped: boolean;
-  account_keys: string[];
+  account_key: string | null;
 }
 
 interface SavedKeys {
@@ -39,7 +39,8 @@ interface SavedKeys {
 
 async function is_signed_by(
   pin_id: string,
-  { entry, scoped }: OfferedKeys,
+  entry: DirectoryEntry,
+  scoped: boolean,
   account_key: string,
 ): Promise<boolean> {
   if (scoped) {
@@ -62,25 +63,22 @@ async function is_signed_by(
 
 export async function lacks_known_account_signature(
   pin_id: string,
-  offered: OfferedKeys,
+  { entry, scoped, account_key }: OfferedKeys,
   saved: SavedKeys,
 ): Promise<boolean> {
-  const [published] = offered.account_keys;
-  const known =
-    saved.owner_fingerprint ??
-    (published ? await owner_key_fingerprint(published) : null);
-
-  if (!known) return false;
-
-  const keeps_identity =
-    saved.identity_fingerprint ===
-    (await compute_hash(base64_to_array(offered.entry.kem_identity_key)));
-
-  for (const account_key of offered.account_keys) {
-    if (!(await is_signed_by(pin_id, offered, account_key))) continue;
-    if (keeps_identity && account_key === published) return false;
-    if ((await owner_key_fingerprint(account_key)) === known) return false;
+  if (!saved.owner_fingerprint) return false;
+  if (
+    account_key &&
+    (await owner_key_fingerprint(account_key)) !== saved.owner_fingerprint
+  ) {
+    return true;
   }
+  if (!entry) return false;
 
-  return true;
+  const offered = await compute_hash(base64_to_array(entry.kem_identity_key));
+
+  return (
+    offered !== saved.identity_fingerprint &&
+    !(account_key && (await is_signed_by(pin_id, entry, scoped, account_key)))
+  );
 }

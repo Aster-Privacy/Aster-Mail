@@ -37,7 +37,6 @@ const h = vi.hoisted(() => ({
   bundle: null as unknown,
   address_bundle: null as unknown,
   owner: "",
-  previous_owners: [] as string[],
   own_public_key: "",
   store: new Map<string, unknown>(),
   offline: false,
@@ -48,7 +47,6 @@ vi.mock("@/services/api/keys", async (import_original) => ({
   get_recipient_public_key: async () => ({
     data: {
       public_key: h.owner,
-      previous_public_keys: h.previous_owners,
       internal: true,
     },
   }),
@@ -275,7 +273,6 @@ beforeEach(() => {
   h.bundle = null;
   h.address_bundle = null;
   h.owner = "";
-  h.previous_owners = [];
   h.own_public_key = own_owner.publicKey;
   h.store.clear();
   reset_storage_name_state();
@@ -782,8 +779,63 @@ describe("accepting a key the known account key did not sign", () => {
     expect(await read_safety_number_state(CONTACT)).toBe("verified");
   });
 
-  it("says nothing when only the account key changed", async () => {
+  it("asks to compare again when only the account key changed", async () => {
+    await verify_contact();
     await publish_address_entry(later_owner, first_keys);
+    await expect_refused("two");
+
+    expect((await accept_offered_key()).unsigned).toBe(true);
+    await expect_comparison_needed("two");
+    sign_in();
+    expect(await read_safety_number_state(CONTACT)).toBe("changed");
+
+    await verify_contact();
+    expect(await send("two")).not.toBeNull();
+  });
+
+  it("asks to compare again when the keys change one after the other", async () => {
+    await verify_contact();
+    await publish_address_entry(later_owner, first_keys);
+    await expect_refused("two");
+    await accept_offered_key();
+
+    await publish_address_entry(later_owner, later_keys);
+    await expect(send("three")).rejects.toThrow();
+    await accept_offered_key();
+    await expect_comparison_needed("three");
+
+    await verify_contact();
+    expect(await send("three")).not.toBeNull();
+  });
+
+  it("asks to compare when a later key follows an account key accepted before the update", async () => {
+    await verify_contact();
+    await trust_recipient_keys(
+      CONTACT,
+      await publish_address_entry(later_owner, first_keys),
+      later_owner.publicKey,
+      null,
+      true,
+      true,
+    );
+    expect(await send("two")).not.toBeNull();
+    expect(await send("three")).not.toBeNull();
+
+    await publish_address_entry(later_owner, later_keys);
+    await expect(send("four")).rejects.toThrow();
+  });
+
+  it("sends after one confirmation when the account key of an unverified contact changed", async () => {
+    await publish_address_entry(later_owner, first_keys);
+    await expect_refused("two");
+
+    expect((await accept_offered_key()).unsigned).toBe(true);
+    expect(await send("two")).not.toBeNull();
+    expect(await send("three")).not.toBeNull();
+  });
+
+  it("says nothing when the same key is published without a signature", async () => {
+    await publish_unsigned_entry(first_keys);
 
     expect(
       (await describe_recipient_identity_change(CONTACT)).unsigned,
@@ -792,13 +844,6 @@ describe("accepting a key the known account key did not sign", () => {
 
   it("says nothing when the known account key signed the new key", async () => {
     await publish_address_entry(first_owner, later_keys);
-
-    expect(
-      (await describe_recipient_identity_change(CONTACT)).unsigned,
-    ).toBeUndefined();
-
-    h.owner = later_owner.publicKey;
-    h.previous_owners = [first_owner.publicKey];
 
     expect(
       (await describe_recipient_identity_change(CONTACT)).unsigned,
@@ -829,6 +874,36 @@ describe("contact that publishes no account signature", () => {
 
     expect(await send("one")).not.toBeNull();
     expect(await send("two")).not.toBeNull();
+  });
+
+  it("says nothing more when no account key is saved", async () => {
+    const identity = await publish_unsigned_entry(first_keys);
+
+    h.owner = first_owner.publicKey;
+    await check_and_pin_identity(CONTACT, identity, false, true, true);
+    expect(
+      (await describe_recipient_identity_change(CONTACT)).unsigned,
+    ).toBeUndefined();
+
+    await publish_unsigned_entry(later_keys);
+    expect(
+      (await describe_recipient_identity_change(CONTACT)).unsigned,
+    ).toBeUndefined();
+  });
+
+  it("says nothing on first contact with an address or an account", async () => {
+    await publish_unsigned_entry(first_keys);
+    h.owner = first_owner.publicKey;
+    expect(
+      (await describe_recipient_identity_change(CONTACT)).unsigned,
+    ).toBeUndefined();
+
+    await publish(first_owner, first_keys);
+    h.address_bundle = null;
+    expect(
+      (await describe_recipient_identity_change(CONTACT)).unsigned,
+    ).toBeUndefined();
+    expect(await send("one")).not.toBeNull();
   });
 });
 

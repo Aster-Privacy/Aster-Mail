@@ -184,7 +184,11 @@ async function saved_verification_standing(
   const accepted_unsigned = record.unsigned_pin_fingerprint === identity;
 
   if (owner !== record.contact_fingerprint) {
-    return accepted_unsigned ? unsigned_send_standing(email, identity) : "open";
+    const settled = owner
+      ? record.signed_pin_fingerprint === identity
+      : !accepted_unsigned;
+
+    return settled ? "open" : unsigned_send_standing(email, identity);
   }
 
   const signature = await settle_pin_signature(

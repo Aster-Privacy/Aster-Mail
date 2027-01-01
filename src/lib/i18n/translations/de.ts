@@ -2296,7 +2296,7 @@ export const de = {
     key_trust_undated_detail:
       "Das Signaturdatum des neuen Schlüssels für {{email}} lässt sich nicht bestätigen, ein zuvor von Ihnen gespeicherter Schlüssel hatte jedoch eines.",
     key_trust_unsigned_detail:
-      "Der bekannte Kontoschlüssel von {{email}} hat diesen Verschlüsselungsschlüssel nicht signiert. Er könnte also von jemand anderem veröffentlicht worden sein. Wenn Sie ihm vertrauen, gilt eine frühere Prüfung der Sicherheitsnummer nicht mehr.",
+      "Der Kontoschlüssel, den Sie für {{email}} gespeichert haben, hat diesen neuen Schlüssel nicht signiert. Das passiert, wenn ein Kontakt das Konto zurücksetzt. Der Schlüssel könnte aber auch von jemand anderem veröffentlicht worden sein. Bevor Sie ihm vertrauen, kontaktieren Sie {{email}} auf einem anderen Weg und vergleichen Sie den Schlüssel. Wenn Sie ihm vertrauen, gilt eine frühere Prüfung der Sicherheitsnummer nicht mehr.",
     key_trust_unconfirmed_confirm: "Schlüssel vertrauen",
     post_quantum_downgrade_title:
       "Ohne die erwarteten post-quantensicheren Schlüssel senden?",

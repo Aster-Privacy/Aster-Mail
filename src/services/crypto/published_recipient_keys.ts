@@ -71,17 +71,15 @@ export async function published_identity(
     : null;
 }
 
-export async function published_owner_keys(
+export async function published_owner_key(
   username: string,
   pin_id: string,
-): Promise<string[]> {
+): Promise<string | null> {
   const owner = await get_recipient_public_key(username, pin_id).catch(
     () => null,
   );
 
   if (owner_lookup_failed(owner)) throw new KeyPinUnavailableError(pin_id);
 
-  const current = owner?.data?.public_key;
-
-  return current ? [current, ...(owner.data?.previous_public_keys ?? [])] : [];
+  return owner?.data?.public_key ?? null;
 }

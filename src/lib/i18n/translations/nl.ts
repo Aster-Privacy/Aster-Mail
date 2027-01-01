@@ -2368,7 +2368,7 @@ export const nl = {
     key_trust_undated_detail:
       "De ondertekeningsdatum van de nieuwe sleutel van {{email}} kan niet worden bevestigd, maar een sleutel die je eerder hebt opgeslagen had er wel een.",
     key_trust_unsigned_detail:
-      "De bekende accountsleutel van {{email}} heeft deze versleutelingssleutel niet ondertekend, dus mogelijk heeft iemand anders de sleutel gepubliceerd. Als je deze sleutel vertrouwt, geldt een eerdere controle van het veiligheidsnummer niet meer.",
+      "De accountsleutel die je voor {{email}} hebt opgeslagen, heeft deze nieuwe sleutel niet ondertekend. Dit gebeurt wanneer een contact het account opnieuw instelt, maar iemand anders kan de sleutel ook hebben gepubliceerd. Neem op een andere manier contact op met {{email}} en vergelijk de sleutel voordat je deze vertrouwt. Als je deze sleutel vertrouwt, geldt een eerdere controle van het veiligheidsnummer niet meer.",
     key_trust_unconfirmed_confirm: "Sleutel vertrouwen",
     post_quantum_downgrade_title:
       "Verzenden zonder de verwachte post-quantumsleutels?",

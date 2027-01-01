@@ -38,10 +38,7 @@ import {
 import { lacks_known_account_signature } from "./known_account_signature";
 import { KeyPinUnavailableError } from "./ratchet_types";
 import { lookup_parts, owner_unconfirmed } from "./recipient_lookup_parts";
-import {
-  published_identity,
-  published_owner_keys,
-} from "./published_recipient_keys";
+import { published_identity, published_owner_key } from "./published_recipient_keys";
 import { is_offer_undated, published_signed_at } from "./published_signed_at";
 import {
   is_offered_key_retired,
@@ -219,20 +216,22 @@ async function fetch_recipient_keys(
   pins: RecipientPinSnapshot,
 ): Promise<RecipientKeySnapshot> {
   const published = await published_identity(username, pin_id);
-  const account_keys = await published_owner_keys(username, pin_id);
-  const unsigned =
-    published !== null &&
-    (await lacks_known_account_signature(
-      pin_id,
-      { entry: published.entry, scoped: published.scoped, account_keys },
-      pins,
-    ));
+  const account_key = await published_owner_key(username, pin_id);
+  const unsigned = await lacks_known_account_signature(
+    pin_id,
+    {
+      entry: published?.entry ?? null,
+      scoped: published?.scoped ?? false,
+      account_key,
+    },
+    pins,
+  );
 
   return {
     pin_id,
     binding: published?.binding ?? null,
     scoped: published?.scoped ?? false,
-    owner_public_key: account_keys[0] ?? null,
+    owner_public_key: account_key,
     ...(unsigned ? { unsigned: true } : {}),
   };
 }

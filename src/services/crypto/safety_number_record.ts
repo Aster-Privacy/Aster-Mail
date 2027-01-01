@@ -70,7 +70,7 @@ export async function note_accepted_pin_in_lock(
   const record = await read_verification(slot);
 
   if (record === "unreadable" || !record) return;
-  if (record.signed_pin_fingerprint === fingerprint) return;
+  if (!unsigned && record.signed_pin_fingerprint === fingerprint) return;
 
   const {
     signed_pin_fingerprint: _signed,
@@ -81,7 +81,7 @@ export async function note_accepted_pin_in_lock(
 
   await write_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot, {
     ...kept,
-    ...(unsigned
+    ...(unsigned || record.unsigned_pin_fingerprint
       ? { unsigned_pin_fingerprint: fingerprint }
       : { accepted_pin_fingerprint: fingerprint }),
   } satisfies StoredVerification);

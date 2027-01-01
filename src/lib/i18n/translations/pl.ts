@@ -2398,7 +2398,7 @@ export const pl = {
     key_trust_undated_detail:
       "Nie można potwierdzić daty podpisania nowego klucza dla {{email}}, ale klucz zapisany przez Ciebie wcześniej miał taką datę.",
     key_trust_unsigned_detail:
-      "Znany klucz konta {{email}} nie podpisał tego klucza szyfrowania, więc mógł go opublikować ktoś inny. Jeśli mu zaufasz, wcześniejsze sprawdzenie numeru bezpieczeństwa przestanie obowiązywać.",
+      "Klucz konta zapisany dla {{email}} nie podpisał tego nowego klucza. Dzieje się tak, gdy kontakt resetuje swoje konto, ale klucz mógł też opublikować ktoś inny. Zanim mu zaufasz, skontaktuj się z {{email}} w inny sposób i porównaj klucz. Jeśli mu zaufasz, wcześniejsze sprawdzenie numeru bezpieczeństwa przestanie obowiązywać.",
     key_trust_unconfirmed_confirm: "Zaufaj kluczowi",
     post_quantum_downgrade_title:
       "Wysłać bez oczekiwanych kluczy postkwantowych?",
