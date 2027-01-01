@@ -950,6 +950,62 @@ describe("the stored copy of a message with files", () => {
     expect(h.prepared_keys).toEqual(manifest!.map((entry) => entry.key));
   });
 
+  describe("sending the same message again", () => {
+    const seed = btoa(String.fromCharCode(...new Uint8Array(32).fill(7)));
+
+    async function listed_keys(
+      sent_file_seed: string | undefined,
+      data: ArrayBuffer = file.data,
+    ): Promise<string[]> {
+      h.build_copies.mockResolvedValue({ "pal@example.com": "armored" });
+      h.send_external.mockResolvedValue({
+        data: { success: true, mail_item_id: "m1" },
+      });
+      h.prepared_keys.length = 0;
+      vi.mocked(create_sent_envelope).mockClear();
+
+      await execute_external_send({
+        to: ["pal@example.com"],
+        subject: "Hello",
+        body: "Body",
+        attachments: [{ ...file, data }, file],
+        sent_file_seed,
+      });
+
+      const keys = vi
+        .mocked(create_sent_envelope)
+        .mock.calls[0]![3]!.map((entry) => entry.key);
+
+      expect(h.prepared_keys).toEqual(keys);
+
+      return keys;
+    }
+
+    it("uses the same file keys", async () => {
+      const first = await listed_keys(seed);
+
+      expect(new Set(first).size).toBe(2);
+      expect(await listed_keys(seed)).toEqual(first);
+    });
+
+    it("uses another key for a file with other contents", async () => {
+      const first = await listed_keys(seed);
+      const second = await listed_keys(seed, new Uint8Array([9]).buffer);
+
+      expect(second[0]).not.toBe(first[0]);
+      expect(second[1]).toBe(first[1]);
+    });
+
+    it.each([undefined, "", "c2hvcnQ=", "not base64!"])(
+      "uses random file keys without a usable seed (%s)",
+      async (unusable) => {
+        expect(await listed_keys(unusable)).not.toEqual(
+          await listed_keys(unusable),
+        );
+      },
+    );
+  });
+
   it("names the files of a direct send", async () => {
     await execute_send({
       id: "local-1",

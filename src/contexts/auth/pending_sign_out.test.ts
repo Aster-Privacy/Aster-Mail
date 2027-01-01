@@ -87,6 +87,11 @@ vi.mock("@/hooks/use_undo_send", () => ({
     calls.push(`held_sends:${id}`);
   },
 }));
+vi.mock("@/native/offline_queue", () => ({
+  forget_sent_file_seeds: async (id: string) => {
+    calls.push(`file_seeds:${id}`);
+  },
+}));
 vi.mock("@/services/crypto/encrypted_drafts", () => ({
   draft_manager: {
     drop_account_holds: (id: string) => calls.push(`held_drafts:${id}`),
@@ -191,7 +196,11 @@ describe("pending sign-out", () => {
 
     expect(await finish_pending_sign_out()).toBe(true);
     expect(calls).toEqual(
-      expect.arrayContaining(["held_drafts:acct-a", "held_sends:acct-a"]),
+      expect.arrayContaining([
+        "held_drafts:acct-a",
+        "held_sends:acct-a",
+        "file_seeds:acct-a",
+      ]),
     );
     expect(calls).not.toContain("held_sends:acct-b");
     expect(calls.indexOf("caches:acct-a")).toBeLessThan(

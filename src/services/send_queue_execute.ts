@@ -822,7 +822,7 @@ export async function execute_external_send(
 
   const sent_copy_plan =
     client_copies && smtp_attachments.length > 0
-      ? await plan_sealed_attachments(smtp_attachments)
+      ? await plan_sealed_attachments(smtp_attachments, email.sent_file_seed)
       : null;
 
   const envelope_data = await create_sent_envelope(
