@@ -12572,6 +12572,25 @@ export const ko = {
     hub_account_password_required: "비밀번호 필요",
     hub_account_link_failed: "이 계정으로 계속하려면 비밀번호를 입력하세요.",
     link_device_success: "기기가 연결되었습니다",
+    link_proof_title: "다른 기기의 코드 입력",
+    link_proof_description:
+      "이 기기를 승인하면 다른 기기에 16자리 코드가 표시됩니다. 계정 키가 그 기기에서 온 것인지 확인하려면 여기에 코드를 입력하세요.",
+    link_proof_label: "확인 코드",
+    link_proof_mismatch:
+      "코드가 일치하지 않습니다. 다른 기기의 코드와 비교한 후 다시 시도하세요. 계속 일치하지 않으면 새 코드 받기를 선택하여 처음부터 다시 시작하세요.",
+    link_proof_none: "다른 기기에 코드가 표시되지 않음",
+    link_proof_skip_title: "코드 없이 계속할까요?",
+    link_proof_skip_description:
+      "이전 버전의 Aster Mail은 코드를 표시하지 않습니다. 코드가 없으면 이 앱은 계정 키가 다른 기기에서 온 것인지 확인할 수 없습니다. 다른 기기에 오류나 코드가 표시되었거나, 새 기기의 로그인이 자동으로 완료된다고 표시되었거나, 다른 기기가 최신 버전의 Aster Mail을 사용 중이라면 계속하지 마세요. 대신 돌아가서 새 코드 받기를 선택하세요.",
+    link_proof_opened_hint:
+      "다른 기기에 코드가 표시되지 않았다면 새 코드 받기를 선택하세요. 그런 다음 이 앱에서 브라우저를 열지 말고 다른 기기에 새 코드를 직접 입력하세요.",
+    link_proof_skip_confirm: "코드 없이 계속",
+    link_proof_approver_hint:
+      "새 기기에서 코드를 요청하면 이 코드를 입력하세요. 코드를 요청하지 않으면 이 코드가 필요하지 않습니다. 새 기기에서 로그인이 완료될 때까지 이 페이지를 열어 두세요.",
+    link_proof_approver_failed:
+      "새 기기에서 코드를 요청하면 그 기기에서 계속하지 마세요. 새 기기에서 새 코드 받기를 선택한 다음 다시 연결하세요.",
+    link_proof_automatic:
+      "새 기기의 로그인은 자동으로 완료됩니다. 새 기기에서 코드를 요청하면 그 기기에서 새 코드 받기를 선택하고 처음부터 다시 시작하세요.",
     link_device_success_description:
       "기기가 연결되었습니다. 이 탭을 닫아도 됩니다.",
     link_device_invalid_code:

@@ -13119,6 +13119,25 @@ export const pt_br = {
     hub_account_link_failed:
       "Para continuar com esta conta, insira a senha dela.",
     link_device_success: "Dispositivo vinculado",
+    link_proof_title: "Digite o código do seu outro dispositivo",
+    link_proof_description:
+      "Depois que você aprova este dispositivo, seu outro dispositivo mostra um código de 16 caracteres. Digite-o aqui para confirmar que as chaves da sua conta vieram desse dispositivo.",
+    link_proof_label: "Código de confirmação",
+    link_proof_mismatch:
+      "O código não corresponde. Compare-o com o do seu outro dispositivo e tente novamente. Se ainda não corresponder, selecione Obter novo código para começar de novo.",
+    link_proof_none: "Meu outro dispositivo não mostrou um código",
+    link_proof_skip_title: "Continuar sem um código?",
+    link_proof_skip_description:
+      "Versões anteriores do Aster Mail não mostram um código. Sem ele, este app não consegue confirmar que as chaves da sua conta vieram do seu outro dispositivo. Não continue se o outro dispositivo mostrou um erro ou um código, informou que o novo dispositivo termina de entrar na conta sozinho ou usa a versão mais recente do Aster Mail. Em vez disso, volte e selecione Obter novo código.",
+    link_proof_opened_hint:
+      "Se seu outro dispositivo não mostrou um código, selecione Obter novo código. Depois, digite você mesmo o novo código no outro dispositivo, sem abrir o navegador por este app.",
+    link_proof_skip_confirm: "Continuar sem um código",
+    link_proof_approver_hint:
+      "Se o novo dispositivo pedir um código, digite este. Se ele não pedir, você não precisa do código. Mantenha esta página aberta até que o novo dispositivo termine de entrar na conta.",
+    link_proof_approver_failed:
+      "Se o novo dispositivo pedir um código, não continue nele. Selecione Obter novo código no novo dispositivo e vincule-o novamente.",
+    link_proof_automatic:
+      "Seu novo dispositivo termina de entrar na conta sozinho. Se ele pedir um código, selecione Obter novo código nesse dispositivo e comece de novo.",
     link_device_success_description:
       "Seu dispositivo agora está vinculado. Você pode fechar esta aba.",
     link_device_title: "Vincular dispositivo",

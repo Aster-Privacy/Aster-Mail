@@ -11189,6 +11189,18 @@ export interface AuthTranslations {
   hub_account_password_required: string;
   hub_account_link_failed: string;
   link_device_success: string;
+  link_proof_title: string;
+  link_proof_description: string;
+  link_proof_label: string;
+  link_proof_mismatch: string;
+  link_proof_none: string;
+  link_proof_skip_title: string;
+  link_proof_skip_description: string;
+  link_proof_opened_hint: string;
+  link_proof_skip_confirm: string;
+  link_proof_approver_hint: string;
+  link_proof_approver_failed: string;
+  link_proof_automatic: string;
   link_device_success_description: string;
   link_device_invalid_code: string;
   link_device_expired_code: string;

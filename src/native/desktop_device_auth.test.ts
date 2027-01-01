@@ -205,7 +205,9 @@ describe("desktop device session lifecycle", () => {
     const listener = () => events.push("success");
 
     window.addEventListener("astermail:device-login-success", listener);
-    const result = await module.complete_device_pairing("device-2", "sealed");
+    const result = await module.complete_device_pairing("device-2", "sealed", {
+      kind: "skipped",
+    });
 
     window.removeEventListener("astermail:device-login-success", listener);
 
@@ -218,6 +220,7 @@ describe("desktop device session lifecycle", () => {
     expect(invoke_mock).toHaveBeenCalledWith("device_unseal_vault_envelope", {
       envelopeB64: "sealed",
       deviceId: "device-2",
+      linkProof: null,
     });
     expect(decrypt_vault_mock).toHaveBeenCalledWith(
       "vault",
@@ -227,6 +230,53 @@ describe("desktop device session lifecycle", () => {
     expect(module.consume_pending_device_login()).toBeNull();
   });
 
+  it.each([
+    { kind: "code", link_code: "ABCD2345", code: "ABCD-EFGH-JKLM-NPQR" },
+    { kind: "secret", link_code: "ABCD2345", secret: "link-secret" },
+  ] as const)("hands the $kind to the key store", async (verification) => {
+    const module = await import("./desktop_device_auth");
+
+    await module.complete_device_pairing("device-2", "sealed", verification);
+
+    expect(invoke_mock).toHaveBeenCalledWith("device_unseal_vault_envelope", {
+      envelopeB64: "sealed",
+      deviceId: "device-2",
+      linkProof: verification,
+    });
+  });
+
+  it("stops before signing in and keeps stored accounts when the code is wrong", async () => {
+    const fallback = invoke_mock.getMockImplementation();
+
+    invoke_mock.mockImplementation(
+      (cmd: string, args?: Record<string, unknown>) =>
+        cmd === "device_unseal_vault_envelope"
+          ? Promise.reject("device_link_proof_mismatch")
+          : fallback?.(cmd, args),
+    );
+    const module = await import("./desktop_device_auth");
+    const paired = vi.fn();
+
+    window.addEventListener("astermail:device-paired", paired);
+    const result = await module.complete_device_pairing("device-2", "sealed", {
+      kind: "code",
+      link_code: "ABCD2345",
+      code: "ABCD-EFGH-JKLM-NPQR",
+    });
+
+    window.removeEventListener("astermail:device-paired", paired);
+
+    expect(result.error).toBe(module.LINK_PROOF_MISMATCH);
+    expect(result.login_response).toBeNull();
+    expect(paired).not.toHaveBeenCalled();
+    expect(post_mock).not.toHaveBeenCalled();
+    expect(invoke_mock).not.toHaveBeenCalledWith(
+      "device_forget_account",
+      expect.anything(),
+    );
+    expect(device_state.device_id).toBe("device-1");
+  });
+
   it("forgets the account when the passphrase does not open the vault", async () => {
     decrypt_vault_mock.mockRejectedValue(new Error("vault_decrypt_failed"));
     const module = await import("./desktop_device_auth");
@@ -234,7 +284,9 @@ describe("desktop device session lifecycle", () => {
 
     vi.mocked(api_client.set_dev_token).mockClear();
 
-    const result = await module.complete_device_pairing("device-2", "sealed");
+    const result = await module.complete_device_pairing("device-2", "sealed", {
+      kind: "skipped",
+    });
 
     expect(result.error).toBe("vault_decrypt_failed");
     expect(result.passphrase).toBeNull();
@@ -257,7 +309,9 @@ describe("desktop device session lifecycle", () => {
     );
     const module = await import("./desktop_device_auth");
 
-    const result = await module.complete_device_pairing("device-2", "sealed");
+    const result = await module.complete_device_pairing("device-2", "sealed", {
+      kind: "skipped",
+    });
 
     expect(result.error).toBe("vault_missing");
     expect(result.passphrase).toBeNull();
@@ -320,7 +374,9 @@ describe("desktop device session lifecycle", () => {
   it("leaves saved devices untouched when the envelope cannot be opened", async () => {
     const module = await import("./desktop_device_auth");
 
-    const result = await module.complete_device_pairing("device-2", "broken");
+    const result = await module.complete_device_pairing("device-2", "broken", {
+      kind: "skipped",
+    });
 
     expect(result.error).toBe("bad envelope");
     expect(device_state.device_id).toBe("device-1");
