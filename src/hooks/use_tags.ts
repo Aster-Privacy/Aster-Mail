@@ -60,6 +60,10 @@ import {
   type TagOrderEntry,
 } from "@/hooks/tag_tree";
 import { request_cache } from "@/services/api/request_cache";
+import {
+  create_shared_decrypt,
+  keep_same_items,
+} from "@/hooks/shared_definitions";
 
 export interface DecryptedTag {
   id: string;
@@ -159,6 +163,16 @@ const cached_tags: {
   has_loaded: false,
 };
 
+const shared_tag_decrypt = create_shared_decrypt<
+  TagDefinition,
+  DecryptedTag | null
+>(
+  (tag, result) =>
+    result !== null &&
+    (!tag.encrypted_color || !tag.color_nonce || result.color !== undefined) &&
+    (!tag.encrypted_icon || !tag.icon_nonce || result.icon !== undefined),
+);
+
 let request_sequence = 0;
 let published_sequence = 0;
 
@@ -167,6 +181,7 @@ export function clear_tags_cache(): void {
   cached_tags.data = [];
   cached_tags.total = 0;
   cached_tags.has_loaded = false;
+  shared_tag_decrypt.clear();
   tag_recovery.in_flight = false;
   tag_recovery.last_ms = -Infinity;
 }
@@ -439,9 +454,15 @@ export function use_tags({
 
           if (response.error || !response.data) return "retry";
 
+          const key_id = await get_secret_cache_id(
+            TAG_KEY_CACHE_LABEL,
+            vault.identity_key,
+          );
           const decrypted_results = await Promise.all(
             response.data.tags.map((tag: TagDefinition) =>
-              decrypt_tag(tag, vault.identity_key),
+              shared_tag_decrypt.run(tag, key_id, () =>
+                decrypt_tag(tag, vault.identity_key),
+              ),
             ),
           );
 
@@ -459,7 +480,7 @@ export function use_tags({
             return "retry";
           }
 
-          const visible_tags = response.data.tags.map(
+          const fetched_tags = response.data.tags.map(
             (tag: TagDefinition, index: number) =>
               decrypted_results[index] ??
               build_undecryptable_tag(tag, t("common.label_unable_to_decrypt")),
@@ -467,16 +488,21 @@ export function use_tags({
 
           if (sequence < published_sequence) return "stale";
           published_sequence = sequence;
+          const visible_tags = keep_same_items(cached_tags.data, fetched_tags);
+          const total = response.data.total;
+
           cached_tags.data = visible_tags;
-          cached_tags.total = response.data.total;
+          cached_tags.total = total;
           cached_tags.has_loaded = true;
 
-          set_state({
-            tags: visible_tags,
-            is_loading: false,
-            error: null,
-            total: response.data.total,
-          });
+          set_state((prev) =>
+            prev.tags === visible_tags &&
+            prev.total === total &&
+            !prev.is_loading &&
+            prev.error === null
+              ? prev
+              : { tags: visible_tags, is_loading: false, error: null, total },
+          );
           notify_tags_loaded();
 
           return "done";
