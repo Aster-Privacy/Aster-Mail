@@ -64,13 +64,27 @@ export async function read_verification(
 
 export async function note_accepted_pin_in_lock(
   slot: ContactSlot,
-  fingerprint: string,
+  fingerprint: string | null,
+  owner_fingerprint: string | null,
   unsigned: boolean,
 ): Promise<void> {
   const record = await read_verification(slot);
 
   if (record === "unreadable" || !record) return;
-  if (!unsigned && record.signed_pin_fingerprint === fingerprint) return;
+
+  const settled = [
+    record.signed_pin_fingerprint,
+    record.accepted_pin_fingerprint,
+  ];
+
+  if (!unsigned && fingerprint && settled.includes(fingerprint)) return;
+
+  const owner_changed =
+    owner_fingerprint !== null &&
+    owner_fingerprint !== record.contact_fingerprint;
+  const accepted = fingerprint ?? (owner_changed ? owner_fingerprint : null);
+
+  if (!accepted) return;
 
   const {
     signed_pin_fingerprint: _signed,
@@ -81,8 +95,8 @@ export async function note_accepted_pin_in_lock(
 
   await write_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot, {
     ...kept,
-    ...(unsigned || record.unsigned_pin_fingerprint
-      ? { unsigned_pin_fingerprint: fingerprint }
-      : { accepted_pin_fingerprint: fingerprint }),
+    ...(unsigned || owner_changed || record.unsigned_pin_fingerprint
+      ? { unsigned_pin_fingerprint: accepted }
+      : { accepted_pin_fingerprint: accepted }),
   } satisfies StoredVerification);
 }

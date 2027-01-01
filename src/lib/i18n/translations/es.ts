@@ -2382,7 +2382,7 @@ export const es = {
     key_trust_undated_detail:
       "No se puede confirmar la fecha de firma de la nueva clave de {{email}}, pero una clave que guardaste antes sí tenía una.",
     key_trust_unsigned_detail:
-      "La clave de cuenta que guardaste de {{email}} no firmó esta clave nueva. Esto ocurre cuando un contacto restablece su cuenta, pero también es posible que otra persona haya publicado la clave. Antes de confiar en ella, contacta con {{email}} por otro medio y compara la clave. Si confías en ella, una comprobación anterior del número de seguridad deja de ser válida.",
+      "La clave de cuenta que guardaste de {{email}} no firmó esta clave nueva. Esto ocurre cuando un contacto restablece su cuenta o renueva las claves de la cuenta, pero también es posible que otra persona haya publicado la clave. Antes de confiar en ella, contacta con {{email}} por otro medio y compara la clave. Si confías en ella, una comprobación anterior del número de seguridad deja de ser válida.",
     key_trust_unconfirmed_confirm: "Confiar en la clave",
     post_quantum_downgrade_title:
       "¿Enviar sin las claves poscuánticas esperadas?",

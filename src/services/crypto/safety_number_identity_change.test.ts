@@ -112,7 +112,11 @@ vi.mock("@/services/api/client", () => ({
   },
 }));
 
-import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
+import {
+  open_contact,
+  reset_contact_entry_state,
+  write_contact_entry,
+} from "@/services/crypto/contact_entries";
 import { address_owner_binding_text } from "@/services/crypto/address_entry_owner_binding";
 import { resolve_recipient_bundle } from "@/services/crypto/address_identity_directory";
 import { sign_address_entry } from "@/services/crypto/address_identity_entry";
@@ -126,6 +130,7 @@ import {
   check_and_pin_identity,
   lookup_identity_pin_record,
   lookup_owner_key_pin,
+  owner_key_fingerprint,
   trust_recipient_keys,
 } from "@/services/crypto/ratchet_identity_pin";
 import {
@@ -151,7 +156,10 @@ import {
 import { encrypted_get } from "@/services/crypto/encrypted_storage";
 import { RatchetLookupUnavailableError } from "@/services/crypto/ratchet_lookup_outcome";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
-import { reset_storage_name_state } from "@/services/crypto/storage_key_names";
+import {
+  SAFETY_NUMBER_VERIFIED_PREFIX,
+  reset_storage_name_state,
+} from "@/services/crypto/storage_key_names";
 
 const SENDER = "sender@astermail.org";
 const CONTACT = "contact@astermail.org";
@@ -823,6 +831,58 @@ describe("accepting a key the known account key did not sign", () => {
 
     await publish_address_entry(later_owner, later_keys);
     await expect(send("four")).rejects.toThrow();
+    await accept_offered_key();
+    await expect_comparison_needed("four");
+
+    await verify_contact();
+    expect(await send("four")).not.toBeNull();
+  });
+
+  it("asks to compare when the account key changed while no encryption key was published", async () => {
+    await verify_contact();
+    h.owner = later_owner.publicKey;
+    h.bundle = null;
+    h.address_bundle = null;
+    expect((await accept_offered_key()).unsigned).toBe(true);
+
+    await publish_address_entry(later_owner, later_keys);
+    await expect(send("two")).rejects.toThrow();
+    await accept_offered_key();
+    await expect_comparison_needed("two");
+  });
+
+  it("keeps sending after a reset that version 1.5.9 accepted, until a key changes again", async () => {
+    const compared = await saved_identity();
+
+    await verify_contact();
+    await trust_recipient_keys(
+      CONTACT,
+      await publish_address_entry(later_owner, later_keys),
+      later_owner.publicKey,
+      null,
+      true,
+    );
+    await write_contact_entry(
+      SAFETY_NUMBER_VERIFIED_PREFIX,
+      (await open_contact(CONTACT))!,
+      {
+        own_fingerprint: await owner_key_fingerprint(own_owner.publicKey),
+        contact_fingerprint: await owner_key_fingerprint(first_owner.publicKey),
+        verified_at: Date.now(),
+        pin_fingerprint: compared,
+      },
+    );
+
+    expect(await send("two")).not.toBeNull();
+    expect(await send("three")).not.toBeNull();
+    sign_in();
+    expect(await read_safety_number_state(CONTACT)).toBe("changed");
+    h.vault = sender_vault;
+
+    await publish_address_entry(later_owner, third_keys);
+    await expect(send("four")).rejects.toThrow();
+    await accept_offered_key();
+    await expect_comparison_needed("four");
   });
 
   it("sends after one confirmation when the account key of an unverified contact changed", async () => {

@@ -1312,8 +1312,13 @@ export async function trust_recipient_keys(
       await confirm_first_contact_in_lock(slot, kem_identity_key);
     }
 
-    if (confirmed_by_user && fingerprint) {
-      await note_accepted_pin_in_lock(slot, fingerprint, unsigned);
+    if (confirmed_by_user) {
+      await note_accepted_pin_in_lock(
+        slot,
+        fingerprint,
+        owner_fingerprint ?? owner_pin?.fingerprint ?? null,
+        unsigned,
+      );
     }
 
     if (kem_identity_key) {
