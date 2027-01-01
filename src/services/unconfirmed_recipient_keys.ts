@@ -82,12 +82,6 @@ async function addresses_in_state(
   return found;
 }
 
-export async function is_first_contact(address: string): Promise<boolean> {
-  return (
-    (await owner_key_state(address.trim().toLowerCase())) === "first_contact"
-  );
-}
-
 export function find_unsaved_contacts(addresses: string[]): Promise<string[]> {
   return addresses_in_state(
     unique_addresses(addresses),

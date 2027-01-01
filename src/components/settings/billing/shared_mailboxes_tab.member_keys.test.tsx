@@ -611,14 +611,32 @@ describe("giving a member access", () => {
     expect(add_shared_mailbox_grant).not.toHaveBeenCalled();
   });
 
-  it("does not ask for a first contact", async () => {
+  it("shows a first contact's key and sends nothing on cancel", async () => {
     const prompt = watch_prompt(false);
 
     await open_mailbox();
     await press_access(ALICE);
-    await settled();
-    expect(prompt).not.toHaveBeenCalled();
-    expect(add_shared_mailbox_grant).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(prompt).toHaveBeenCalledTimes(1), {
+      timeout: 20000,
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    expect(prompt.mock.calls[0]![0].map((change) => change.email)).toEqual([
+      ALICE,
+    ]);
+    expect(add_shared_mailbox_grant).not.toHaveBeenCalled();
+  });
+
+  it("gives a first contact access after the key is accepted", async () => {
+    const prompt = watch_prompt(true);
+
+    await open_mailbox();
+    await press_access(ALICE);
+    await vi.waitFor(
+      () => expect(add_shared_mailbox_grant).toHaveBeenCalledTimes(1),
+      { timeout: 20000 },
+    );
+    expect(prompt).toHaveBeenCalledTimes(1);
   });
 
   it("does not ask for a member whose owner key was saved first", async () => {

@@ -21,27 +21,57 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ saved: false }));
+const h = vi.hoisted(() => ({ saved: false, unsaved: [] as string[] }));
 
 vi.mock("./crypto/shared_mailbox", () => ({
   fetch_member_public_key: vi.fn(async () => "bob-key"),
 }));
-vi.mock("./key_trust_consent", () => ({ confirm_unconfirmed_keys: vi.fn() }));
+vi.mock("./key_trust_consent", () => ({
+  confirm_unconfirmed_keys: vi.fn(async () => "trusted"),
+}));
 vi.mock("./send_queue_recipients", () => ({
   owner_key_pinned_before_send: vi.fn(async () => h.saved),
 }));
 vi.mock("./unconfirmed_recipient_keys", () => ({
-  find_unconfirmed_contacts: vi.fn(),
-  find_unsaved_contacts: vi.fn(),
-  is_first_contact: vi.fn(async () => true),
+  find_unsaved_contacts: vi.fn(async () => h.unsaved),
 }));
 
 const { fetch_member_public_key } = await import("./crypto/shared_mailbox");
-const { fetch_saved_member_key, MemberKeyUnconfirmedError } = await import(
-  "./shared_mailbox_member_keys"
-);
+const { confirm_unconfirmed_keys } = await import("./key_trust_consent");
+const {
+  confirm_member_keys,
+  fetch_confirmed_member_key,
+  MemberKeyUnconfirmedError,
+} = await import("./shared_mailbox_member_keys");
 
-describe("fetch_saved_member_key", () => {
+describe("confirm_member_keys", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    h.unsaved = [];
+  });
+
+  it("asks about a member who was never contacted before", async () => {
+    h.unsaved = ["bob@astermail.org"];
+
+    await expect(confirm_member_keys(["bob@astermail.org"])).resolves.toBe(
+      true,
+    );
+    expect(confirm_unconfirmed_keys).toHaveBeenCalledWith([
+      "bob@astermail.org",
+    ]);
+  });
+
+  it("stops when the member's key is declined", async () => {
+    h.unsaved = ["bob@astermail.org"];
+    vi.mocked(confirm_unconfirmed_keys).mockResolvedValueOnce("declined");
+
+    await expect(confirm_member_keys(["bob@astermail.org"])).resolves.toBe(
+      false,
+    );
+  });
+});
+
+describe("fetch_confirmed_member_key", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -50,7 +80,7 @@ describe("fetch_saved_member_key", () => {
     h.saved = true;
 
     await expect(
-      fetch_saved_member_key("bob", "bob@astermail.org"),
+      fetch_confirmed_member_key("bob", "bob@astermail.org"),
     ).resolves.toBe("bob-key");
   });
 
@@ -58,7 +88,7 @@ describe("fetch_saved_member_key", () => {
     h.saved = false;
 
     await expect(
-      fetch_saved_member_key("bob", "bob@astermail.org"),
+      fetch_confirmed_member_key("bob", "bob@astermail.org"),
     ).rejects.toThrow(MemberKeyUnconfirmedError);
     expect(fetch_member_public_key).not.toHaveBeenCalled();
   });
