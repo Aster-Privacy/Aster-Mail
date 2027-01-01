@@ -2395,7 +2395,7 @@ export const pt = {
     key_trust_undated_detail:
       "Não é possível confirmar a data de assinatura da nova chave de {{email}}, mas uma chave que guardou antes tinha uma.",
     key_trust_unsigned_detail:
-      "A chave da conta que guardou para {{email}} não assinou esta nova chave. Isto acontece quando um contacto repõe a conta ou renova as chaves da conta, mas outra pessoa também pode ter publicado a chave. Antes de confiar nela, contacte {{email}} por outro meio e compare a chave. Se confiar nela, uma verificação anterior do número de segurança deixa de ser válida.",
+      "Não foi possível confirmar esta nova chave com a chave da conta que guardou para {{email}}. Isto acontece quando um contacto repõe a conta ou renova as chaves da conta, mas outra pessoa também pode ter publicado a chave. Antes de confiar nela, contacte {{email}} por outro meio e compare a chave. Se confiar nela, uma verificação anterior do número de segurança deixa de ser válida.",
     key_trust_unconfirmed_confirm: "Confiar na chave",
     post_quantum_downgrade_title:
       "Enviar sem as chaves pós-quânticas esperadas?",

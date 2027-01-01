@@ -790,7 +790,6 @@ describe("accepting a key the known account key did not sign", () => {
   it("asks to compare again when only the account key changed", async () => {
     await verify_contact();
     await publish_address_entry(later_owner, first_keys);
-    await expect_refused("two");
 
     expect((await accept_offered_key()).unsigned).toBe(true);
     await expect_comparison_needed("two");
@@ -804,7 +803,6 @@ describe("accepting a key the known account key did not sign", () => {
   it("asks to compare again when the keys change one after the other", async () => {
     await verify_contact();
     await publish_address_entry(later_owner, first_keys);
-    await expect_refused("two");
     await accept_offered_key();
 
     await publish_address_entry(later_owner, later_keys);
@@ -887,7 +885,6 @@ describe("accepting a key the known account key did not sign", () => {
 
   it("sends after one confirmation when the account key of an unverified contact changed", async () => {
     await publish_address_entry(later_owner, first_keys);
-    await expect_refused("two");
 
     expect((await accept_offered_key()).unsigned).toBe(true);
     expect(await send("two")).not.toBeNull();

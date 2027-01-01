@@ -168,7 +168,7 @@ describe("key_trust_change_details", () => {
     );
 
     expect(shown).toMatch(
-      /^The known account key for bob@astermail\.org didn't sign this encryption key,/,
+      /^This new key couldn't be confirmed with the account key you saved for bob@astermail\.org\./,
     );
     expect(shown).toContain("was AAAA 1111, now BBBB 2222.");
   });

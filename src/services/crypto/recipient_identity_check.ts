@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { AccountSignature } from "./safety_number_record";
+
 import { get_recipient_public_key } from "../api/keys";
 
 import { is_verdict_flagged } from "./crypto_enforcement_policy";
@@ -35,7 +37,7 @@ import {
   type RecipientBundleBinding,
   type RecipientPinSnapshot,
 } from "./ratchet_identity_pin";
-import { lacks_known_account_signature } from "./known_account_signature";
+import { known_account_signature } from "./known_account_signature";
 import { KeyPinUnavailableError } from "./ratchet_types";
 import { lookup_parts, owner_unconfirmed } from "./recipient_lookup_parts";
 import { published_identity, published_owner_key } from "./published_recipient_keys";
@@ -189,6 +191,7 @@ export interface RecipientKeySnapshot {
   binding: RecipientBundleBinding | null;
   scoped: boolean;
   owner_public_key: string | null;
+  signature?: AccountSignature;
   unsigned?: boolean;
   undated?: boolean;
 }
@@ -217,7 +220,7 @@ async function fetch_recipient_keys(
 ): Promise<RecipientKeySnapshot> {
   const published = await published_identity(username, pin_id);
   const account_key = await published_owner_key(username, pin_id);
-  const unsigned = await lacks_known_account_signature(
+  const signature = await known_account_signature(
     pin_id,
     {
       entry: published?.entry ?? null,
@@ -232,7 +235,8 @@ async function fetch_recipient_keys(
     binding: published?.binding ?? null,
     scoped: published?.scoped ?? false,
     owner_public_key: account_key,
-    ...(unsigned ? { unsigned: true } : {}),
+    ...(signature === "known" ? {} : { signature }),
+    ...(signature === "missing" ? { unsigned: true } : {}),
   };
 }
 
@@ -377,6 +381,6 @@ export async function trust_recipient_identity(
     keys.scoped,
     true,
     signed_at,
-    fresh.unsigned === true,
+    fresh.signature,
   );
 }

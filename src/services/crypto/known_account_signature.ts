@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { DirectoryEntry } from "./address_identity_directory";
+import type { AccountSignature } from "./safety_number_record";
 
 import { is_entry_signed_by_owner } from "./address_entry_owner_binding";
 import { verify_address_entry } from "./address_identity_entry";
@@ -61,24 +62,24 @@ async function is_signed_by(
   return verdict === "verified";
 }
 
-export async function lacks_known_account_signature(
+export async function known_account_signature(
   pin_id: string,
   { entry, scoped, account_key }: OfferedKeys,
   saved: SavedKeys,
-): Promise<boolean> {
-  if (!saved.owner_fingerprint) return false;
+): Promise<AccountSignature> {
+  if (!saved.owner_fingerprint) return "known";
   if (
     account_key &&
     (await owner_key_fingerprint(account_key)) !== saved.owner_fingerprint
   ) {
-    return true;
+    return "missing";
   }
-  if (!entry) return false;
+  if (!entry) return "known";
+  if (account_key && (await is_signed_by(pin_id, entry, scoped, account_key))) {
+    return "known";
+  }
 
   const offered = await compute_hash(base64_to_array(entry.kem_identity_key));
 
-  return (
-    offered !== saved.identity_fingerprint &&
-    !(account_key && (await is_signed_by(pin_id, entry, scoped, account_key)))
-  );
+  return offered === saved.identity_fingerprint ? "missing_on_saved" : "missing";
 }

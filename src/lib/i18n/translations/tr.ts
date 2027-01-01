@@ -2338,7 +2338,7 @@ export const tr = {
     key_trust_undated_detail:
       "{{email}} için yeni anahtarın imza tarihi doğrulanamıyor, ancak daha önce kaydettiğiniz bir anahtarın imza tarihi vardı.",
     key_trust_unsigned_detail:
-      "{{email}} için kaydettiğiniz hesap anahtarı bu yeni anahtarı imzalamadı. Bu, bir kişi hesabını sıfırladığında veya hesap anahtarlarını yenilediğinde olur, ancak anahtarı başka biri de yayımlamış olabilir. Anahtara güvenmeden önce {{email}} ile başka bir yoldan iletişime geçin ve anahtarı karşılaştırın. Anahtara güvenirseniz önceki güvenlik numarası kontrolü artık geçerli olmaz.",
+      "Bu yeni anahtar, {{email}} için kaydettiğiniz hesap anahtarıyla doğrulanamadı. Bu, bir kişi hesabını sıfırladığında veya hesap anahtarlarını yenilediğinde olur, ancak anahtarı başka biri de yayımlamış olabilir. Anahtara güvenmeden önce {{email}} ile başka bir yoldan iletişime geçin ve anahtarı karşılaştırın. Anahtara güvenirseniz önceki güvenlik numarası kontrolü artık geçerli olmaz.",
     key_trust_unconfirmed_confirm: "Anahtara güven",
     post_quantum_downgrade_title:
       "Beklenen post-kuantum anahtarları olmadan gönderilsin mi?",

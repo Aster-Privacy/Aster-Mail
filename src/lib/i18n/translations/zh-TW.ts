@@ -2192,7 +2192,7 @@ export const zh_TW = {
     key_trust_undated_detail:
       "無法確認 {{email}} 的新金鑰的簽章日期，但你之前儲存的金鑰有簽章日期。",
     key_trust_unsigned_detail:
-      "你為 {{email}} 儲存的帳戶金鑰未對這個新金鑰簽章。聯絡人重設帳戶或更新帳戶金鑰時會發生這種情況，但金鑰也可能是由其他人發布的。信任它之前，請透過其他方式聯絡 {{email}} 並比較金鑰。如果你信任它，先前的安全碼驗證將不再有效。",
+      "無法使用你為 {{email}} 儲存的帳戶金鑰確認這個新金鑰。聯絡人重設帳戶或更新帳戶金鑰時會發生這種情況，但金鑰也可能是由其他人發布的。信任它之前，請透過其他方式聯絡 {{email}} 並比較金鑰。如果你信任它，先前的安全碼驗證將不再有效。",
     key_trust_unconfirmed_confirm: "信任金鑰",
     post_quantum_downgrade_title: "要在缺少預期的後量子金鑰的情況下傳送嗎？",
     post_quantum_downgrade_message:
