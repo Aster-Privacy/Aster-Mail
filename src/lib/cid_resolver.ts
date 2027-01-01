@@ -44,10 +44,8 @@ import {
 import { ascii_lower, next_char_table, table_lookup } from "@/lib/html_text";
 import { email_timestamp_ms } from "@/utils/email_timestamp";
 import { resolved_image_content_type } from "@/lib/image_content_type";
-import {
-  has_sent_file_list,
-  is_off_sent_file_list,
-} from "@/services/crypto/sent_file_list";
+import { has_sent_file_list } from "@/services/crypto/sent_file_list";
+import { is_sent_file_row } from "@/services/crypto/sent_file_rows";
 
 export interface CidResolutionResult {
   html: string;
@@ -850,11 +848,7 @@ async function plan_related_cid_replacements(
         );
 
         if (!meta.content_id) continue;
-        if (
-          is_off_sent_file_list(related_id, att.seq_num, meta.session_key)
-        ) {
-          continue;
-        }
+        if (!(await is_sent_file_row(related_id, att, meta))) continue;
 
         const key = normalize_cid(meta.content_id);
         const original_cid = missing.get(key);
@@ -1063,18 +1057,20 @@ async function plan_cid_resolution(
           att.meta_nonce,
           att.mail_item_id,
           att.seq_num,
-        ).then((meta) => ({ att, meta })),
+        ).then(async (meta) => ({
+          att,
+          meta,
+          is_listed:
+            resolved_image_content_type(meta) !== null &&
+            (await is_sent_file_row(mail_item_id, att, meta)),
+        })),
       ),
     );
 
     meta_results = settled;
     decrypted_attachments = settled
       .flatMap((r) => (r.status === "fulfilled" ? [r.value] : []))
-      .filter(
-        ({ att, meta }) =>
-          resolved_image_content_type(meta) !== null &&
-          !is_off_sent_file_list(mail_item_id, att.seq_num, meta.session_key),
-      )
+      .filter(({ is_listed }) => is_listed)
       .map(({ att, meta }) => ({
         att,
         meta,

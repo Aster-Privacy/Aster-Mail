@@ -329,6 +329,74 @@ export async function initialize_offline_queue(): Promise<void> {
   }
 }
 
+function with_sent_file_seed(payload: SendEmailPayload): SendEmailPayload {
+  if (payload.sent_file_seed) return payload;
+
+  const seed = crypto.getRandomValues(new Uint8Array(32));
+
+  return { ...payload, sent_file_seed: btoa(String.fromCharCode(...seed)) };
+}
+
+async function resolve_sent_file_seed(
+  action: QueuedAction,
+  owner: string | null,
+): Promise<string | undefined> {
+  const payload = action.payload as SendEmailPayload;
+
+  if (payload.sent_file_seed) return payload.sent_file_seed;
+
+  try {
+    await run_exclusive(async () => {
+      const queue = await read_queue_unlocked(owner);
+      const stored = queue.find((queued) => queued.id === action.id);
+
+      if (!stored) return;
+
+      stored.payload = with_sent_file_seed(stored.payload as SendEmailPayload);
+      action.payload = {
+        ...payload,
+        sent_file_seed: (stored.payload as SendEmailPayload).sent_file_seed,
+      };
+      await write_queue_unlocked(queue, owner);
+    });
+  } catch (caught) {
+    ignore_error("native/offline_queue:resolve_sent_file_seed", caught);
+  }
+
+  return (action.payload as SendEmailPayload).sent_file_seed;
+}
+
+export async function forget_sent_file_seeds(
+  account_id: string,
+): Promise<void> {
+  await run_exclusive(async () => {
+    for (const prefix of [QUEUE_KEY, FAILED_KEY]) {
+      const key = `${prefix}:${account_id}`;
+
+      try {
+        const stored = await read_raw(key);
+        const actions: unknown = stored ? JSON.parse(stored) : null;
+
+        if (!Array.isArray(actions)) continue;
+
+        const seeded = (actions as QueuedAction[]).filter(
+          (action) =>
+            (action.payload as SendEmailPayload | undefined)?.sent_file_seed,
+        );
+
+        if (seeded.length === 0) continue;
+
+        for (const action of seeded) {
+          delete (action.payload as SendEmailPayload).sent_file_seed;
+        }
+        await write_raw(key, JSON.stringify(actions));
+      } catch (caught) {
+        ignore_error("native/offline_queue:forget_sent_file_seeds", caught);
+      }
+    }
+  });
+}
+
 export async function enqueue_action(
   type: QueuedAction["type"],
   payload: unknown,
@@ -337,7 +405,10 @@ export async function enqueue_action(
   const action: QueuedAction = {
     id: stable_id || crypto.randomUUID(),
     type,
-    payload,
+    payload:
+      type === "send_email"
+        ? with_sent_file_seed(payload as SendEmailPayload)
+        : payload,
     created_at: Date.now(),
     retry_count: 0,
   };
@@ -801,11 +872,7 @@ async function process_action(
 ): Promise<void> {
   switch (action.type) {
     case "send_email":
-      await process_send_email(
-        action.payload as SendEmailPayload,
-        action.id,
-        owner,
-      );
+      await process_send_email(action, owner);
       break;
     case "archive":
       await process_archive(action.payload as EmailActionPayload);
@@ -842,6 +909,7 @@ export interface SendEmailPayload {
   pgp_recipients?: string[];
   attachments?: { name: string; data: string; type: string }[];
   attach_public_key?: boolean;
+  sent_file_seed?: string;
 }
 
 interface EmailActionPayload {
@@ -866,10 +934,10 @@ interface MovePayload {
 const GATE_REJECTED_STATUS = 422;
 
 async function process_send_email(
-  payload: SendEmailPayload,
-  client_send_id: string,
+  action: QueuedAction,
   owner: string | null,
 ): Promise<void> {
+  const payload = action.payload as SendEmailPayload;
   const { get_active_translations } = await import("@/lib/i18n/translations");
   const { assert_expiry_not_passed } =
     await import("@/services/send_queue_types");
@@ -931,7 +999,7 @@ async function process_send_email(
     ),
     attachments: attachments.length > 0 ? attachments : undefined,
     attach_public_key: payload.attach_public_key,
-    client_send_id,
+    client_send_id: action.id,
     owner_account_id: owner ?? undefined,
   };
 
@@ -948,7 +1016,7 @@ async function process_send_email(
   }
 
   if (has_external) {
-    await send_external_after_gates(email, recipients, strings, owner);
+    await send_external_after_gates(action, email, recipients, strings, owner);
 
     return;
   }
@@ -1072,6 +1140,7 @@ async function offline_encryption_options(
 }
 
 async function send_external_after_gates(
+  action: QueuedAction,
   email: import("@/services/send_queue_types").EmailParams,
   recipients: string[],
   strings: OfflineGateStrings,
@@ -1085,8 +1154,13 @@ async function send_external_after_gates(
   const { execute_external_send } =
     await import("@/services/send_queue_encryption");
 
+  const sent_file_seed = await resolve_sent_file_seed(action, owner);
+
   await assert_replay_owner(owner);
-  await execute_external_send({ ...email, encryption_options }, true);
+  await execute_external_send(
+    { ...email, encryption_options, sent_file_seed },
+    true,
+  );
 }
 
 export const OFFLINE_MIXED_SEND_DELAY_SECONDS = 1;

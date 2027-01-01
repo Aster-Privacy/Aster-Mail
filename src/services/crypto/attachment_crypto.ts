@@ -190,27 +190,70 @@ async function sha256_hex(data: ArrayBuffer): Promise<string> {
   );
 }
 
+async function derive_sent_file_key(
+  seed: Uint8Array,
+  seq: number,
+  sha256: string,
+): Promise<Uint8Array> {
+  const material = await crypto.subtle.importKey("raw", seed, "HKDF", false, [
+    "deriveBits",
+  ]);
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: "HKDF",
+      hash: "SHA-256",
+      salt: new Uint8Array(32),
+      info: new TextEncoder().encode(
+        `aster-sent-file-v1|att=${seq}|sha256=${sha256}`,
+      ),
+    },
+    material,
+    256,
+  );
+
+  return new Uint8Array(bits);
+}
+
+function read_sent_file_seed(encoded: string | undefined): Uint8Array | null {
+  if (!encoded) return null;
+
+  try {
+    const seed = base64_to_array(encoded);
+
+    return seed.length === 32 ? seed : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function plan_sealed_attachments(
   attachments: Attachment[],
+  sent_file_seed?: string,
 ): Promise<SealedAttachmentPlan> {
+  const seed = read_sent_file_seed(sent_file_seed);
   const session_keys: Uint8Array[] = [];
   const manifest: SealedAttachmentManifestEntry[] = [];
 
   for (const [seq, attachment] of attachments.entries()) {
-    const raw_key = crypto.getRandomValues(new Uint8Array(32));
+    const sha256 = await sha256_hex(attachment.data);
+    const raw_key = seed
+      ? await derive_sent_file_key(seed, seq, sha256)
+      : crypto.getRandomValues(new Uint8Array(32));
 
     session_keys.push(raw_key);
     manifest.push({
       seq,
       key: array_to_base64(raw_key),
       size: attachment.data.byteLength,
-      sha256: await sha256_hex(attachment.data),
+      sha256,
       filename: attachment.name,
       content_type: attachment.mime_type || DEFAULT_ATTACHMENT_CONTENT_TYPE,
       ...(attachment.content_id ? { content_id: attachment.content_id } : {}),
       is_inline: attachment.is_inline === true,
     });
   }
+
+  if (seed) zero_uint8_array(seed);
 
   return { session_keys, manifest };
 }

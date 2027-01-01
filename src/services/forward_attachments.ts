@@ -35,7 +35,7 @@ import {
   is_opened_without_attachment_list,
   listed_attachment_rows,
 } from "@/services/crypto/inbound_attachment_keys";
-import { is_off_sent_file_list } from "@/services/crypto/sent_file_list";
+import { is_sent_file_row } from "@/services/crypto/sent_file_rows";
 import {
   is_unkeyed_nonce,
   read_keyed_row_meta,
@@ -324,7 +324,7 @@ export async function load_forward_attachments(
 
     const { item, meta } = result.value;
 
-    if (is_off_sent_file_list(mail_item_id, item.seq_num, meta.session_key)) {
+    if (!(await is_sent_file_row(mail_item_id, item, meta))) {
       changed += 1;
       if (meta.filename) missing_names.push(meta.filename);
       continue;

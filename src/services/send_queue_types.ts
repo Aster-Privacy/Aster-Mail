@@ -221,6 +221,7 @@ export interface EmailParams {
   pgp_recipients?: string[];
   post_quantum_grant?: PostQuantumGrant;
   client_send_id?: string;
+  sent_file_seed?: string;
   is_plain_text?: boolean;
   priority?: OutgoingPriority;
   attach_public_key?: boolean;

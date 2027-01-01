@@ -573,6 +573,46 @@ describe("forwarding a sent message that has a file list", () => {
     });
   });
 
+  it.each([
+    ["keeps a file with the listed contents under another key", {}, true],
+    ["leaves out other contents", { sha256: "00" }, false],
+    [
+      "leaves out the listed contents under another name",
+      { filename: "x" },
+      false,
+    ],
+    [
+      "leaves out the listed contents with another type",
+      { content_type: "text/html" },
+      false,
+    ],
+  ])("%s", async (_name, change, kept) => {
+    const on_dropped = vi.fn();
+    const digest = await crypto.subtle.digest("SHA-256", new ArrayBuffer(16));
+
+    record_sent_file_list("mail-1", {
+      sent_encryption: { outside: 0, outside_pgp: 0, internal_readable: 0 },
+      attachment_manifest: [
+        { seq: 0, key: "key-0" },
+        {
+          seq: 1,
+          key: "sent-key",
+          sha256: Buffer.from(digest).toString("hex"),
+          filename: "other.pdf",
+          content_type: "application/pdf",
+          ...change,
+        },
+      ],
+    });
+
+    const carried = await load_forward_attachments("mail-1", { on_dropped });
+
+    expect(carried.map((file) => file.name)).toEqual(
+      kept ? ["kept.pdf", "other.pdf"] : ["kept.pdf"],
+    );
+    expect(on_dropped).toHaveBeenCalledTimes(kept ? 0 : 1);
+  });
+
   it("keeps every listed file without a report", async () => {
     const on_dropped = vi.fn();
 
