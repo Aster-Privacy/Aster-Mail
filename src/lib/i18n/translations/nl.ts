@@ -1436,6 +1436,8 @@ export const nl = {
     emoji: "Emoji",
     recipients: "Ontvangers",
     encrypted_attachment: "Versleutelde bijlage",
+    forward_attachments_changed:
+      "Sommige bijlagen komen niet overeen met de bestanden die met het oorspronkelijke bericht zijn verzonden en zijn daarom niet in dit bericht opgenomen.",
     forward_attachments_locked:
       "Bij sommige bijlagen ontbreekt de versleutelingssleutel, daarom zijn ze niet opgenomen in dit bericht.",
     forward_attachments_unavailable:

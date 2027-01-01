@@ -1486,6 +1486,8 @@ export const fr = {
     emoji: "Émoji",
     recipients: "Destinataires",
     encrypted_attachment: "Pièce jointe chiffrée",
+    forward_attachments_changed:
+      "Certaines pièces jointes ne correspondent pas aux fichiers envoyés avec le message d'origine. Elles ne sont donc pas incluses dans ce message.",
     forward_attachments_locked:
       "La clé de chiffrement de certaines pièces jointes est manquante, elles ne sont donc pas incluses dans ce message.",
     forward_attachments_unavailable:

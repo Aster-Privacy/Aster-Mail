@@ -1263,6 +1263,8 @@ export const zh_TW = {
     emoji: "表情",
     recipients: "收件者",
     encrypted_attachment: "加密附件",
+    forward_attachments_changed:
+      "部分附件與隨原郵件傳送的檔案不一致，因此未包含在此郵件中。",
     forward_attachments_locked: "部分附件缺少加密金鑰，因此未包含在此郵件中。",
     forward_attachments_unavailable: "部分附件無法新增到此郵件。",
     image: "圖片",

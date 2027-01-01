@@ -1448,6 +1448,8 @@ export const tr = {
     emoji: "Emoji",
     recipients: "Alıcılar",
     encrypted_attachment: "Şifreli ek",
+    forward_attachments_changed:
+      "Bazı ekler özgün iletiyle gönderilen dosyalarla eşleşmediği için bu iletiye eklenmedi.",
     forward_attachments_locked:
       "Bazı eklerin şifreleme anahtarı bulunmadığı için bu mesaja eklenmedi.",
     forward_attachments_unavailable: "Bazı ekler bu iletiye eklenemedi.",

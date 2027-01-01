@@ -1496,6 +1496,8 @@ export const ja = {
     emoji: "絵文字",
     recipients: "宛先",
     encrypted_attachment: "暗号化された添付ファイル",
+    forward_attachments_changed:
+      "一部の添付ファイルは元のメッセージと一緒に送信されたファイルと一致しないため、このメッセージには含まれていません。",
     forward_attachments_locked:
       "一部の添付ファイルは暗号化キーがないため、このメッセージには含まれていません。",
     forward_attachments_unavailable:

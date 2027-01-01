@@ -1487,6 +1487,8 @@ export const ko = {
     emoji: "이모지",
     recipients: "수신자",
     encrypted_attachment: "암호화된 첨부 파일",
+    forward_attachments_changed:
+      "일부 첨부 파일이 원본 메시지와 함께 보낸 파일과 일치하지 않아 이 메시지에 포함되지 않았습니다.",
     forward_attachments_locked:
       "일부 첨부 파일은 암호화 키가 없어 이 메시지에 포함되지 않습니다.",
     forward_attachments_unavailable:

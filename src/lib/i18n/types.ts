@@ -2704,6 +2704,7 @@ export interface CommonTranslations {
   emoji: string;
   recipients: string;
   encrypted_attachment: string;
+  forward_attachments_changed: string;
   forward_attachments_locked: string;
   forward_attachments_unavailable: string;
   image: string;

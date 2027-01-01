@@ -1403,6 +1403,8 @@ export const ar = {
     emoji: "رمز تعبيري",
     recipients: "المستلمون",
     encrypted_attachment: "مرفق مشفر",
+    forward_attachments_changed:
+      "بعض المرفقات لا تطابق الملفات المرسلة مع الرسالة الأصلية، لذلك لم تُضمَّن في هذه الرسالة.",
     forward_attachments_locked:
       "بعض المرفقات ينقصها مفتاح التشفير الخاص بها، لذلك لم يتم تضمينها في هذه الرسالة.",
     forward_attachments_unavailable:

@@ -31,6 +31,11 @@ vi.mock("@/services/crypto/attachment_crypto", () => ({
 
 import { resolve_cid_references } from "./cid_resolver";
 
+import {
+  clear_sent_file_lists,
+  record_sent_file_list,
+} from "@/services/crypto/sent_file_list";
+
 import { list_attachments } from "@/services/api/attachments";
 import {
   decrypt_attachment_meta,
@@ -82,5 +87,21 @@ describe("resolve_cid_references for images placed between body parts", () => {
     expect(result.html.indexOf("data:image/jpeg")).toBeLessThan(
       result.html.indexOf("Sent from my phone"),
     );
+  });
+
+  it.each([
+    ["does not show an image the sent list does not match", "sent_key", false],
+    ["shows an image the sent list matches", "key", true],
+  ])("%s", async (_name, listed_key, shown) => {
+    record_sent_file_list("mail_1", {
+      sent_encryption: { outside: 0, outside_pgp: 0, internal_readable: 0 },
+      attachment_manifest: [{ seq: 0, key: listed_key }],
+    });
+
+    const result = await resolve_cid_references(SERVER_BODY, "mail_1", "data");
+
+    expect(result.html.includes("data:image/jpeg")).toBe(shown);
+    expect(result.html).not.toContain("cid:");
+    clear_sent_file_lists();
   });
 });

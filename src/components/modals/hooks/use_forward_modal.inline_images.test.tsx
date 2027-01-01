@@ -328,6 +328,10 @@ const { set_draft_options_prompt_handler } =
   await import("@/services/draft_options_consent");
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
+const { clear_sent_file_lists, record_sent_file_list } = await import(
+  "@/services/crypto/sent_file_list"
+);
+
 const pasted_cid = "img_11111111-2222-3333-4444-555555555555@astermail.org";
 const embedded_body = '<p>Hi</p><img src="data:image/png;base64,AAAA">';
 
@@ -414,6 +418,38 @@ describe("forwarding a message with images pasted into the body", () => {
     await open_forward(embedded_body);
 
     expect(latest.attachments.map((a) => a.name)).toEqual(["report.pdf"]);
+  });
+
+  it.each([
+    ["leaves out a file the sent list does not match", "sent_key", []],
+    ["keeps a file the sent list matches", "row_key", ["notes.txt"]],
+  ])("%s", async (_name, listed_key, expected) => {
+    mocks.list_response = {
+      data: {
+        attachments: [
+          {
+            ...stored_row(0, "notes.txt", "text/plain", undefined, [1]),
+            encrypted_meta: JSON.stringify({
+              filename: "notes.txt",
+              content_type: "text/plain",
+              session_key: "row_key",
+            }),
+          },
+        ],
+      },
+    };
+    record_sent_file_list("mail_1", {
+      sent_encryption: { outside: 0, outside_pgp: 0, internal_readable: 0 },
+      attachment_manifest: [{ seq: 0, key: listed_key }],
+    });
+
+    await open_forward(embedded_body);
+
+    expect(latest.attachments.map((a) => a.name)).toEqual(expected);
+    expect(latest.attachment_error).toBe(
+      expected.length ? null : "common.forward_attachments_changed",
+    );
+    clear_sent_file_lists();
   });
 
   it("does not ask the server to copy the originals again", async () => {

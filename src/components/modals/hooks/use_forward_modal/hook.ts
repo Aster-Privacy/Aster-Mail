@@ -148,6 +148,7 @@ import {
 } from "@/services/crypto/attachment_crypto";
 import { prepare_external_account_send } from "@/components/compose/external_account_send_content";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
+import { is_off_sent_file_list } from "@/services/crypto/sent_file_list";
 import {
   get_decrypted_mime_attachments,
   mime_attachment_bytes,
@@ -828,6 +829,7 @@ export function use_forward_modal({
         let dropped = 0;
         let locked = 0;
         let left_out = 0;
+        let changed = 0;
         const added_files = () =>
           attachments_ref.current.filter(
             (attachment) =>
@@ -862,6 +864,20 @@ export function use_forward_modal({
 
               meta = row_meta;
               filename = row_meta.filename;
+
+              if (
+                is_off_sent_file_list(
+                  mail_id,
+                  att.seq_num,
+                  row_meta.session_key,
+                )
+              ) {
+                dropped += 1;
+                changed += 1;
+                if (filename) missing_names.push(filename);
+                continue;
+              }
+
               decrypted_data = await decrypt_attachment_data(
                 att.encrypted_data,
                 att.data_nonce,
@@ -981,9 +997,11 @@ export function use_forward_modal({
           if (dropped > 0) {
             add_missing_files({ names: missing_names, count: dropped });
             set_attachment_error(
-              locked > 0
-                ? t("common.forward_attachments_locked")
-                : t("common.forward_attachments_unavailable"),
+              changed > 0
+                ? t("common.forward_attachments_changed")
+                : locked > 0
+                  ? t("common.forward_attachments_locked")
+                  : t("common.forward_attachments_unavailable"),
             );
           }
 

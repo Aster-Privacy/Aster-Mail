@@ -1264,6 +1264,8 @@ export const zh_CN = {
     emoji: "表情",
     recipients: "收件人",
     encrypted_attachment: "加密附件",
+    forward_attachments_changed:
+      "部分附件与随原邮件发送的文件不一致，因此未包含在此邮件中。",
     forward_attachments_locked: "部分附件缺少加密密钥，因此未包含在此邮件中。",
     forward_attachments_unavailable: "部分附件无法添加到此邮件。",
     image: "图片",

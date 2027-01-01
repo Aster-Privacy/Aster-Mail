@@ -1456,6 +1456,8 @@ export const ru = {
     emoji: "Эмодзи",
     recipients: "Получатели",
     encrypted_attachment: "Зашифрованное вложение",
+    forward_attachments_changed:
+      "Некоторые вложения не совпадают с файлами, отправленными с исходным письмом, поэтому они не включены в это письмо.",
     forward_attachments_locked:
       "У некоторых вложений нет ключа шифрования, поэтому они не включены в это письмо.",
     forward_attachments_unavailable:

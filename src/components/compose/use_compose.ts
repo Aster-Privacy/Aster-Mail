@@ -1378,9 +1378,11 @@ export function use_compose({
             if (inject_token_ref.current !== attachments_token) return;
 
             attachment_hook.set_attachment_error(
-              reason === "unavailable"
-                ? t("common.forward_attachments_unavailable")
-                : t("common.forward_attachments_locked"),
+              reason === "changed"
+                ? t("common.forward_attachments_changed")
+                : reason === "unavailable"
+                  ? t("common.forward_attachments_unavailable")
+                  : t("common.forward_attachments_locked"),
             );
           },
           on_missing: (files) => {
