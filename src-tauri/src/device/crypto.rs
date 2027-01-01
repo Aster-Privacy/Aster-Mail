@@ -2795,18 +2795,21 @@ mod tests {
 
     #[test]
     fn nothing_is_stored_unless_the_link_proof_matches() {
+        use sha2::Digest;
+
         let vector = envelope_vector();
         let id = vector_identity(&vector, 0x11);
         let dir = std::env::temp_dir().join(format!("aster_link_proof_{}", Uuid::new_v4().as_simple()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("passphrase");
+        let wrap_key: [u8; 32] = Sha256::digest(Uuid::new_v4().as_bytes()).into();
         let store = |envelope: &str, proof: Option<&LinkProof>| {
             store_envelope_passphrase(
                 &b64url_decode(&vector[envelope]).unwrap(),
                 &id,
                 proof,
                 || Ok(path.clone()),
-                || Ok(Zeroizing::new([7u8; 32])),
+                || Ok(Zeroizing::new(wrap_key)),
             )
         };
         let code = link_proof(&vector, "code");
@@ -2831,7 +2834,7 @@ mod tests {
             ("envelope_v2", None),
         ] {
             assert_eq!(store(envelope, proof), Ok(()));
-            let stored = aead_open(&[7u8; 32], MAGIC_PP, &std::fs::read(&path).unwrap()).unwrap();
+            let stored = aead_open(&wrap_key, MAGIC_PP, &std::fs::read(&path).unwrap()).unwrap();
             assert_eq!(stored, vector["plaintext"].as_bytes());
             std::fs::remove_file(&path).unwrap();
         }
