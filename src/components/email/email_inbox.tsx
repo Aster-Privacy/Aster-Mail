@@ -340,6 +340,17 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
   const live_row_count = page_rows_pending ? 0 : filtered_emails.length;
   const shown_row_count = held_rows ? held_rows.row_count : live_row_count;
   const held_region_ref = useRef<HTMLDivElement>(null);
+  const [held_cycle, set_held_cycle] = useState({
+    held: rows_held,
+    releases: 0,
+  });
+
+  if (held_cycle.held !== rows_held) {
+    set_held_cycle({
+      held: rows_held,
+      releases: held_cycle.releases + (rows_held ? 0 : 1),
+    });
+  }
 
   useLayoutEffect(() => {
     const region = held_region_ref.current;
@@ -435,7 +446,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
       ) : (
         <div className="relative flex flex-col min-h-full -mt-px border-t border-edge-secondary">
           <div
-            key={rows_held ? "held" : "live"}
+            key={held_cycle.releases}
             ref={held_region_ref}
             className={
               rows_held

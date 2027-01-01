@@ -441,6 +441,29 @@ describe("EmailInbox while a view loads", () => {
     expect(hoisted.row_clicks).toBe(0);
   });
 
+  it("keeps the rendered rows when another view starts loading", () => {
+    hoisted.held_view = "inbox";
+    render_inbox();
+    const rendered = list();
+
+    hoisted.skeleton = true;
+    hoisted.empty = true;
+    hoisted.held = true;
+    render_inbox();
+
+    expect(list()).toBe(rendered);
+    expect(host.querySelector("[data-held-list]")!.hasAttribute("inert")).toBe(
+      true,
+    );
+
+    hoisted.skeleton = false;
+    hoisted.empty = false;
+    hoisted.held = false;
+    render_inbox();
+
+    expect(rendered.isConnected).toBe(false);
+  });
+
   it("returns the rows to normal once the view is ready", () => {
     hoisted.skeleton = true;
     hoisted.empty = true;
