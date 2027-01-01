@@ -104,4 +104,29 @@ describe("resolve_cid_references for images placed between body parts", () => {
     expect(result.html).not.toContain("cid:");
     clear_sent_file_lists();
   });
+
+  it("shows an image with the listed contents under another key", async () => {
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new Uint8Array([255, 216, 255]),
+    );
+
+    record_sent_file_list("mail_1", {
+      sent_encryption: { outside: 0, outside_pgp: 0, internal_readable: 0 },
+      attachment_manifest: [
+        {
+          seq: 0,
+          key: "sent_key",
+          sha256: Buffer.from(digest).toString("hex"),
+          filename: "IMG_0001.jpeg",
+          content_type: "image/jpeg",
+        },
+      ],
+    });
+
+    const result = await resolve_cid_references(SERVER_BODY, "mail_1", "data");
+
+    expect(result.html).toContain("data:image/jpeg");
+    clear_sent_file_lists();
+  });
 });

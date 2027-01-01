@@ -197,6 +197,8 @@ vi.mock("@/services/crypto/encrypted_drafts", () => ({
 }));
 
 import {
+  enqueue_action,
+  forget_sent_file_seeds,
   get_failed_actions,
   get_queue,
   initialize_offline_queue,
@@ -343,6 +345,138 @@ describe("offline queue storage at rest", () => {
     expect(queue).toHaveLength(1);
     expect(localStorage.getItem(SCOPED_KEY_B)).not.toContain("p1");
     expect(unseal(localStorage.getItem(SCOPED_KEY_B))).toHaveLength(1);
+  });
+});
+
+describe("file keys of a queued outside send", () => {
+  const payload = {
+    to: ["friend@example.com"],
+    subject: "Plans",
+    body: "<p>Hello</p>",
+    attachments: [{ name: "a.txt", data: "AAAA", type: "text/plain" }],
+  };
+
+  function sent_seeds(): (string | undefined)[] {
+    return hoisted.execute_external_send.mock.calls.map(
+      ([email]) => (email as { sent_file_seed?: string }).sent_file_seed,
+    );
+  }
+
+  function store_older_send(): void {
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([
+        {
+          id: "older_1",
+          type: "send_email",
+          payload,
+          created_at: Date.now(),
+          retry_count: 0,
+        },
+      ]),
+    );
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    hoisted.account_id.value = "acct_a";
+    hoisted.connected.value = true;
+    hoisted.execute_external_send.mockReset();
+    hoisted.execute_external_send.mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    hoisted.connected.value = true;
+    hoisted.execute_external_send.mockReset();
+    hoisted.execute_external_send.mockResolvedValue(undefined);
+  });
+
+  it("stay the same for each attempt and go away after the send", async () => {
+    store_older_send();
+    hoisted.execute_external_send.mockRejectedValueOnce(new Error("offline"));
+
+    await process_offline_queue();
+    await process_offline_queue();
+
+    const [first, second] = sent_seeds();
+
+    expect(atob(first!)).toHaveLength(32);
+    expect(second).toBe(first);
+    expect(await get_queue()).toHaveLength(0);
+    expect(JSON.stringify(unseal(localStorage.getItem(SCOPED_KEY_A)))).toBe(
+      "[]",
+    );
+  });
+
+  it("are saved before the first attempt", async () => {
+    store_older_send();
+
+    let stored_seed: unknown;
+
+    hoisted.execute_external_send.mockImplementationOnce(async () => {
+      const [action] = unseal(localStorage.getItem(SCOPED_KEY_A)) as {
+        payload: { sent_file_seed?: string };
+      }[];
+
+      stored_seed = action.payload.sent_file_seed;
+    });
+
+    await process_offline_queue();
+
+    expect(stored_seed).toEqual(expect.any(String));
+    expect(stored_seed).toBe(sent_seeds()[0]);
+  });
+
+  it("differ between messages and stay sealed in storage", async () => {
+    hoisted.connected.value = false;
+    await enqueue_action("send_email", payload);
+    await enqueue_action("send_email", payload);
+
+    const seeds = (await get_queue()).map(
+      (action) => (action.payload as { sent_file_seed: string }).sent_file_seed,
+    );
+
+    expect(new Set(seeds).size).toBe(2);
+    for (const seed of seeds) {
+      expect(atob(seed)).toHaveLength(32);
+      expect(localStorage.getItem(SCOPED_KEY_A)).not.toContain(seed);
+    }
+  });
+
+  it("still sends when they cannot be saved", async () => {
+    store_older_send();
+    await get_queue();
+
+    const set_item = vi
+      .spyOn(localStorage, "setItem")
+      .mockImplementationOnce(() => {
+        throw new Error("storage full");
+      });
+
+    await process_offline_queue();
+    set_item.mockRestore();
+
+    expect(hoisted.execute_external_send).toHaveBeenCalledTimes(1);
+    expect(await get_queue()).toHaveLength(0);
+  });
+
+  it("are removed from waiting and failed messages at sign-out", async () => {
+    hoisted.connected.value = false;
+    await enqueue_action("send_email", payload, "waiting_1");
+    localStorage.setItem(
+      "aster_offline_failed_queue:acct_a",
+      localStorage.getItem(SCOPED_KEY_A)!,
+    );
+    localStorage.setItem(SCOPED_KEY_B, localStorage.getItem(SCOPED_KEY_A)!);
+
+    await forget_sent_file_seeds("acct_a");
+
+    for (const actions of [await get_queue(), await get_failed_actions()]) {
+      expect(actions.map((action) => action.payload)).toEqual([payload]);
+    }
+    expect(
+      JSON.stringify(unseal(localStorage.getItem(SCOPED_KEY_B))),
+    ).toContain("sent_file_seed");
   });
 });
 

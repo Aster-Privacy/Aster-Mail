@@ -353,6 +353,61 @@ describe("export message source attachment reporting", () => {
     }
   });
 
+  it.each([
+    ["marks no file of a retried send", new Uint8Array([1]), 0],
+    ["marks a file whose contents differ", new Uint8Array([2]), 1],
+  ])("includes every readable file and %s", async (_name, sent, marked) => {
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", sent));
+    const sha256 = Array.from(digest, (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+
+    decrypt_mail_envelope.mockImplementation(async () => {
+      const envelope = {
+        subject: "hello",
+        sent_at: "2026-01-01T00:00:00.000Z",
+        sent_encryption: { outside: 1, outside_pgp: 1, internal_readable: 0 },
+        attachment_manifest: [
+          {
+            seq: 0,
+            key: "first-attempt-key",
+            sha256,
+            filename: "ok.txt",
+            content_type: "text/plain",
+          },
+        ],
+      };
+
+      record_sent_file_list("mail_1", envelope);
+
+      return envelope;
+    });
+    list_attachments.mockResolvedValue({
+      data: { attachments: [attachment(0)] },
+    });
+    decrypt_attachment_meta.mockImplementation(async () => ({
+      filename: "ok.txt",
+      content_type: "text/plain",
+      session_key: "retry-key",
+    }));
+    decrypt_attachment_data.mockImplementation(
+      async () => new Uint8Array([1]).buffer,
+    );
+
+    const summary = await run_export({
+      scope,
+      format: "eml_dir",
+      sink: open_zip_blob("export.zip"),
+      source: create_account_message_source(),
+      signal: new AbortController().signal,
+    });
+    const [message] = await collect(() => {});
+
+    expect(message.attachments).toHaveLength(1);
+    expect(summary.changed_attachments).toBe(marked);
+    expect(summary.errors).toEqual([]);
+  });
+
   it("reports a failure to list attachments and still yields the message", async () => {
     list_attachments.mockRejectedValue(new Error("network"));
 

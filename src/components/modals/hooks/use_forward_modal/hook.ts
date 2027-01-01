@@ -148,7 +148,7 @@ import {
 } from "@/services/crypto/attachment_crypto";
 import { prepare_external_account_send } from "@/components/compose/external_account_send_content";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
-import { is_off_sent_file_list } from "@/services/crypto/sent_file_list";
+import { is_sent_file_row } from "@/services/crypto/sent_file_rows";
 import {
   get_decrypted_mime_attachments,
   mime_attachment_bytes,
@@ -865,13 +865,7 @@ export function use_forward_modal({
               meta = row_meta;
               filename = row_meta.filename;
 
-              if (
-                is_off_sent_file_list(
-                  mail_id,
-                  att.seq_num,
-                  row_meta.session_key,
-                )
-              ) {
+              if (!(await is_sent_file_row(mail_id, att, row_meta))) {
                 dropped += 1;
                 changed += 1;
                 if (filename) missing_names.push(filename);

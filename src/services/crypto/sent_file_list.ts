@@ -24,7 +24,16 @@ import { sent_copy_encryption_scope } from "@/services/crypto/sent_encryption_ev
 
 const MAX_TRACKED = 10000;
 
-const listed_keys = new Map<string, Map<number, string>>();
+const DEFAULT_CONTENT_TYPE = "application/octet-stream";
+
+interface ListedFile {
+  key: string;
+  sha256?: string;
+  filename?: string;
+  content_type?: string;
+}
+
+const listed_keys = new Map<string, Map<number, ListedFile>>();
 
 const row_keys = new Map<string, Map<number, string>>();
 
@@ -47,10 +56,10 @@ function arm_vault_listener(): void {
   });
 }
 
-function remember(
-  store: Map<string, Map<number, string>>,
+function remember<T>(
+  store: Map<string, Map<number, T>>,
   mail_item_id: string,
-  keys: Map<number, string>,
+  keys: Map<number, T>,
 ): void {
   store.delete(mail_item_id);
   store.set(mail_item_id, keys);
@@ -64,18 +73,27 @@ function remember(
   }
 }
 
-function read_list(value: unknown): Map<number, string> | null {
+function text_or_undefined(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
+function read_list(value: unknown): Map<number, ListedFile> | null {
   if (!Array.isArray(value)) return null;
 
-  const keys = new Map<number, string>();
+  const keys = new Map<number, ListedFile>();
 
   for (const raw of value) {
-    const entry = raw as { seq?: unknown; key?: unknown } | null;
+    const entry = raw as Record<string, unknown> | null;
 
     if (typeof entry?.seq !== "number" || typeof entry.key !== "string") {
       return null;
     }
-    keys.set(entry.seq, entry.key);
+    keys.set(entry.seq, {
+      key: entry.key,
+      sha256: text_or_undefined(entry.sha256)?.toLowerCase(),
+      filename: text_or_undefined(entry.filename),
+      content_type: text_or_undefined(entry.content_type),
+    });
   }
 
   return keys;
@@ -145,7 +163,7 @@ export function are_rows_on_sent_file_list(
   if (!listed || !rows || !seqs.length) return false;
 
   return seqs.every((seq) => {
-    const key = listed.get(seq);
+    const key = listed.get(seq)?.key;
 
     return !!key && rows.get(seq) === key;
   });
@@ -165,6 +183,24 @@ export function is_off_sent_file_list(
 ): boolean {
   return (
     has_sent_file_list(mail_item_id) &&
-    listed_keys.get(mail_item_id)?.get(seq) !== key
+    listed_keys.get(mail_item_id)?.get(seq)?.key !== key
   );
+}
+
+export function sent_file_hash_for(
+  mail_item_id: string,
+  seq: number,
+  file: { filename?: string; content_type?: string },
+): string | null {
+  const listed = listed_keys.get(mail_item_id)?.get(seq);
+
+  if (!listed?.sha256 || listed.filename !== file.filename) return null;
+  if (
+    (listed.content_type || DEFAULT_CONTENT_TYPE) !==
+    (file.content_type || DEFAULT_CONTENT_TYPE)
+  ) {
+    return null;
+  }
+
+  return listed.sha256;
 }

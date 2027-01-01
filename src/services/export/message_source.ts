@@ -45,7 +45,7 @@ import {
 } from "@/services/crypto/attachment_crypto";
 import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
-import { is_off_sent_file_list } from "@/services/crypto/sent_file_list";
+import { is_sent_file_row } from "@/services/crypto/sent_file_rows";
 import { get_decrypted_mime_attachments } from "@/services/decrypted_mime_attachments";
 
 const PAGE_SIZE = 500;
@@ -121,11 +121,7 @@ export async function build_attachments(
         att.seq_num,
       );
 
-      const off_sent_list = is_off_sent_file_list(
-        mail_id,
-        att.seq_num,
-        meta.session_key,
-      );
+      const off_sent_list = !(await is_sent_file_row(mail_id, att, meta));
 
       if (off_sent_list && off_list_files === "omit") {
         report_error?.({
