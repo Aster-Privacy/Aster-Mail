@@ -48,7 +48,7 @@ export function hard_redirect(path: string): void {
   if (uses_hash_router()) {
     const base = window.location.href.split("#")[0];
 
-    window.location.replace(`${base}#${url.pathname}`);
+    window.location.replace(`${base}#${url.pathname}${url.search}`);
     window.location.reload();
 
     return;
