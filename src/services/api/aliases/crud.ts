@@ -50,11 +50,11 @@ export async function get_alias(
   return api_client.get<EmailAlias>(`/addresses/v1/aliases/${alias_id}`);
 }
 
-async function remember_created(address: string): Promise<void> {
-  const { remember_created_own_address } =
+async function remember_created(...addresses: string[]): Promise<void> {
+  const { remember_created_own_addresses } =
     await import("@/services/crypto/own_address_memory");
 
-  await remember_created_own_address(address).catch(() => undefined);
+  await remember_created_own_addresses(addresses).catch(() => undefined);
 }
 
 export async function create_alias(
@@ -294,7 +294,7 @@ export async function bulk_create_aliases(
     created.data.failed === 0 &&
     created.data.created === addresses.length
   ) {
-    for (const address of addresses) await remember_created(address);
+    await remember_created(...addresses);
   }
 
   return created;
