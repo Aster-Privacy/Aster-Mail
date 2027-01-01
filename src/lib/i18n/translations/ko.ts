@@ -2611,6 +2611,8 @@ export const ko = {
     export_complete_errors_one: "메시지 {{count}}개를 내보내지 못했습니다.",
     export_complete_skipped_attachments_one:
       "첨부 파일 {{count}}개를 복호화하지 못해 이 보관 파일에서 제외했습니다.",
+    export_complete_changed_attachments_one:
+      "첨부 파일 {{count}}개가 메시지와 함께 보낸 파일과 일치하지 않지만 이 보관 파일에는 포함되어 있습니다.",
     export_complete_skipped_undecryptable_one:
       "메시지 {{count}}개를 복호화하지 못해 이 보관 파일에서 제외했습니다.",
     external_account_count_one: "외부 계정 {{count}}개",
@@ -10254,6 +10256,8 @@ export const ko = {
       "메시지 {{ count }}개를 복호화하지 못해 이 아카이브에서 제외되었습니다.",
     export_complete_skipped_attachments:
       "첨부 파일 {{ count }}개를 복호화하지 못해 이 아카이브에서 제외되었습니다.",
+    export_complete_changed_attachments:
+      "첨부 파일 {{ count }}개가 메시지와 함께 보낸 파일과 일치하지 않지만 이 보관 파일에는 포함되어 있습니다.",
     export_complete_errors_in_mbox_hint:
       "일부 메시지를 내보내지 못했습니다. 다시 시도하면 됩니다.",
     export_error_write_partial:
@@ -10605,6 +10609,8 @@ export const ko = {
       "메시지 {{count}}개를 복호화하지 못해 이 보관 파일에서 제외했습니다.",
     export_complete_skipped_attachments_other:
       "첨부 파일 {{count}}개를 복호화하지 못해 이 보관 파일에서 제외했습니다.",
+    export_complete_changed_attachments_other:
+      "첨부 파일 {{count}}개가 메시지와 함께 보낸 파일과 일치하지 않지만 이 보관 파일에는 포함되어 있습니다.",
     fam_consent_body_other:
       "이 변경은 가족 요금제 전체에 해당합니다. 구성원 {{count}}명에게 동의 요청이 전송됩니다. 모든 구성원이 수락해야 변경이 적용됩니다.",
     purge_confirm_message_other:

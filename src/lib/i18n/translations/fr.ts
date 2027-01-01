@@ -10149,6 +10149,8 @@ export const fr = {
       "{{ count }} message(s) n'ont pas pu être déchiffrés et ne figurent pas dans cette archive.",
     export_complete_skipped_attachments:
       "{{ count }} pièce(s) jointe(s) n'ont pas pu être déchiffrées et ne figurent pas dans cette archive.",
+    export_complete_changed_attachments:
+      "{{ count }} pièces jointes ne correspondent pas aux fichiers envoyés avec leurs messages. Elles figurent tout de même dans cette archive.",
     export_complete_errors_in_mbox_hint: "Certains messages ont été ignorés.",
     export_complete_location: "Enregistre dans : {{location}}",
     export_cancelled_partial_saved:
@@ -11174,8 +11176,12 @@ export const fr = {
       "{{count}} messages n'ont pas pu être déchiffrés et ont été exclus de cette archive.",
     export_complete_skipped_attachments_one:
       "{{count}} pièce jointe n'a pas pu être déchiffrée et a été exclue de cette archive.",
+    export_complete_changed_attachments_one:
+      "{{count}} pièce jointe ne correspond pas aux fichiers envoyés avec son message. Elle figure tout de même dans cette archive.",
     export_complete_skipped_attachments_other:
       "{{count}} pièces jointes n'ont pas pu être déchiffrées et ont été exclues de cette archive.",
+    export_complete_changed_attachments_other:
+      "{{count}} pièces jointes ne correspondent pas aux fichiers envoyés avec leurs messages. Elles figurent tout de même dans cette archive.",
     fam_consent_body_one:
       "Cette modification concerne l'ensemble de votre forfait familial. Aster envoie une demande de consentement à {{count}} membre. La modification ne prend effet qu'une fois que tous les membres l'ont acceptée.",
     fam_consent_body_other:

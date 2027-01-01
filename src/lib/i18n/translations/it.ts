@@ -10700,6 +10700,8 @@ export const it = {
       "Non è stato possibile decrittare {{ count }} messaggio/i, che non sono inclusi in questo archivio.",
     export_complete_skipped_attachments:
       "Non è stato possibile decrittare {{ count }} allegato/i, che non sono inclusi in questo archivio.",
+    export_complete_changed_attachments:
+      "{{ count }} allegati non corrispondono ai file inviati con i relativi messaggi, ma sono comunque inclusi in questo archivio.",
     export_complete_errors_in_mbox_hint:
       "Un registro degli errori è stato aggiunto alla fine del file mailbox.",
     export_error_write_partial:
@@ -11076,8 +11078,12 @@ export const it = {
       "{{count}} messaggi non sono stati decifrati e sono stati esclusi da questo archivio.",
     export_complete_skipped_attachments_one:
       "{{count}} allegato non è stato decifrato ed è stato escluso da questo archivio.",
+    export_complete_changed_attachments_one:
+      "{{count}} allegato non corrisponde ai file inviati con il relativo messaggio, ma è comunque incluso in questo archivio.",
     export_complete_skipped_attachments_other:
       "{{count}} allegati non sono stati decifrati e sono stati esclusi da questo archivio.",
+    export_complete_changed_attachments_other:
+      "{{count}} allegati non corrispondono ai file inviati con i relativi messaggi, ma sono comunque inclusi in questo archivio.",
     fam_consent_body_one:
       "Questa modifica riguarda l'intero piano famiglia. Aster invia una richiesta di consenso a {{count}} membro. La modifica ha effetto solo dopo che tutti i membri hanno accettato.",
     fam_consent_body_other:

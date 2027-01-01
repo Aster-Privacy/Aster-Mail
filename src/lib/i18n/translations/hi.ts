@@ -10127,6 +10127,8 @@ export const hi = {
       "{{ count }} संदेश डिक्रिप्ट नहीं हो सके और इस आर्काइव में शामिल नहीं हैं।",
     export_complete_skipped_attachments:
       "{{ count }} अटैचमेंट डिक्रिप्ट नहीं हो सके और इस आर्काइव में शामिल नहीं हैं।",
+    export_complete_changed_attachments:
+      "{{ count }} अटैचमेंट अपने संदेशों के साथ भेजी गई फ़ाइलों से मेल नहीं खाते, फिर भी वे इस आर्काइव में शामिल हैं।",
     export_complete_errors_in_mbox_hint:
       "मेलबॉक्स फ़ाइल के अंत में एक त्रुटि लॉग जोड़ दिया गया।",
     export_error_write_partial:
@@ -10366,8 +10368,12 @@ export const hi = {
       "{{count}} संदेश डिक्रिप्ट नहीं हो सके और इस आर्काइव में शामिल नहीं हैं।",
     export_complete_skipped_attachments_one:
       "{{count}} अटैचमेंट डिक्रिप्ट नहीं हो सका और इस आर्काइव में शामिल नहीं है।",
+    export_complete_changed_attachments_one:
+      "{{count}} अटैचमेंट अपने संदेश के साथ भेजी गई फ़ाइलों से मेल नहीं खाता, फिर भी वह इस आर्काइव में शामिल है।",
     export_complete_skipped_attachments_other:
       "{{count}} अटैचमेंट डिक्रिप्ट नहीं हो सके और इस आर्काइव में शामिल नहीं हैं।",
+    export_complete_changed_attachments_other:
+      "{{count}} अटैचमेंट अपने संदेशों के साथ भेजी गई फ़ाइलों से मेल नहीं खाते, फिर भी वे इस आर्काइव में शामिल हैं।",
     fam_consent_body_one:
       "यह बदलाव आपके पूरे फ़ैमिली प्लान के लिए है। Aster {{count}} सदस्य को सहमति का अनुरोध भेजता है। सभी सदस्यों के स्वीकार करने के बाद ही बदलाव लागू होता है।",
     fam_consent_body_other:

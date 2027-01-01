@@ -2414,6 +2414,8 @@ export const zh_TW = {
     export_complete_errors_one: "有 {{count}} 封郵件無法匯出。",
     export_complete_skipped_attachments_one:
       "有 {{count}} 個附件無法解密，未包含在此存檔中。",
+    export_complete_changed_attachments_one:
+      "有 {{count}} 個附件與隨郵件傳送的檔案不一致，但仍包含在此存檔中。",
     export_complete_skipped_undecryptable_one:
       "有 {{count}} 封郵件無法解密，未包含在此存檔中。",
     external_account_count_one: "{{count}} 個外部帳戶",
@@ -8839,6 +8841,8 @@ export const zh_TW = {
       "有 {{ count }} 封郵件無法解密，未包含在此存檔中。",
     export_complete_skipped_attachments:
       "有 {{ count }} 個附件無法解密，未包含在此存檔中。",
+    export_complete_changed_attachments:
+      "有 {{ count }} 個附件與隨郵件傳送的檔案不一致，但仍包含在此存檔中。",
     export_complete_errors_in_mbox_hint: "略過的郵件記錄在匯出旁邊的日誌檔案中",
     export_cancelled_partial_saved:
       "匯出已取消。部分檔案已儲存到 {{ location }}。",
@@ -9785,6 +9789,8 @@ export const zh_TW = {
       "有 {{count}} 封郵件無法解密，未包含在此存檔中。",
     export_complete_skipped_attachments_other:
       "有 {{count}} 個附件無法解密，未包含在此存檔中。",
+    export_complete_changed_attachments_other:
+      "有 {{count}} 個附件與隨郵件傳送的檔案不一致，但仍包含在此存檔中。",
     fam_consent_body_other:
       "此更改針對您的整個家庭方案。Aster 會向 {{count}} 位成員傳送同意請求。所有成員接受後，更改才會生效。",
     purge_confirm_message_other:

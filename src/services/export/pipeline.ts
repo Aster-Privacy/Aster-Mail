@@ -92,6 +92,7 @@ export interface ExportSummary {
   total: number;
   bytes_written: number;
   errors: ExportError[];
+  changed_attachments: number;
   cancelled: boolean;
   duration_ms: number;
 }
@@ -125,6 +126,7 @@ export async function run_export(args: RunExportArgs): Promise<ExportSummary> {
   let processed = 0;
   let seen = 0;
   let bytes_written = 0;
+  let changed_attachments = 0;
   let cancelled = false;
   const limiter = new ExportRateLimiter();
   const allocator = new FilenameAllocator();
@@ -199,6 +201,9 @@ export async function run_export(args: RunExportArgs): Promise<ExportSummary> {
         }
 
         processed++;
+        changed_attachments += msg.attachments.filter(
+          (attachment) => attachment.off_sent_list,
+        ).length;
       } catch (err) {
         const prefix = await hash_prefix(msg.message_id || "");
         const e: ExportError = {
@@ -243,6 +248,7 @@ export async function run_export(args: RunExportArgs): Promise<ExportSummary> {
     total: cancelled ? ctx.total : seen,
     bytes_written,
     errors,
+    changed_attachments,
     cancelled,
     duration_ms: Date.now() - started_at,
   };

@@ -48,6 +48,7 @@ export interface ExportAttachment {
   size?: number;
   is_inline?: boolean;
   content_id?: string;
+  off_sent_list?: boolean;
   open(): AsyncIterable<Uint8Array> | Uint8Array;
 }
 
@@ -220,6 +221,9 @@ async function* emit_attachment_part(
   const cid_header = att.content_id
     ? `Content-ID: <${att.content_id.replace(/[\r\n]/g, "")}>\r\n`
     : "";
+  const list_header = att.off_sent_list
+    ? "X-Aster-Sent-File-List: no-match\r\n"
+    : "";
   const disposition = att.is_inline ? "inline" : "attachment";
 
   yield bytes(
@@ -227,6 +231,7 @@ async function* emit_attachment_part(
       .replace(/[\r\n"\\]/g, "_")
       .slice(0, 200)}"\r\n` +
       cid_header +
+      list_header +
       `Content-Transfer-Encoding: base64\r\n` +
       `Content-Disposition: ${disposition}; ${filename_param(att.filename)}\r\n\r\n`,
   );

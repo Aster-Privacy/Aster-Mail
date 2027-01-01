@@ -45,6 +45,7 @@ import {
 } from "@/services/crypto/attachment_crypto";
 import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
+import { is_sent_file_row } from "@/services/crypto/sent_file_rows";
 import { get_decrypted_mime_attachments } from "@/services/decrypted_mime_attachments";
 
 const PAGE_SIZE = 500;
@@ -85,10 +86,13 @@ function in_date_range(iso: string, scope: ExportScope): boolean {
   return true;
 }
 
+export type OffListFiles = "include" | "omit";
+
 export async function build_attachments(
   mail_id: string,
   has_attachments?: boolean,
   report_error?: (e: ExportError) => void,
+  off_list_files: OffListFiles = "include",
 ): Promise<ExportAttachment[]> {
   const result: ExportAttachment[] = [];
 
@@ -116,6 +120,18 @@ export async function build_attachments(
         att.mail_item_id,
         att.seq_num,
       );
+
+      const off_sent_list = !(await is_sent_file_row(mail_id, att, meta));
+
+      if (off_sent_list && off_list_files === "omit") {
+        report_error?.({
+          message_id_prefix: await hash_prefix(mail_id),
+          kind: "attachment",
+          code: "attachment_changed",
+        });
+        continue;
+      }
+
       const data_buf = await decrypt_attachment_data(
         att.encrypted_data,
         att.data_nonce,
@@ -132,6 +148,7 @@ export async function build_attachments(
         size: bytes.length,
         is_inline: meta.is_inline === true || !!meta.content_id,
         content_id: meta.content_id,
+        ...(off_sent_list ? { off_sent_list } : {}),
         open: () => bytes,
       });
     } catch {

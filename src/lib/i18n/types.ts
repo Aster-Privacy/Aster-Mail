@@ -9683,6 +9683,9 @@ export interface SettingsTranslations {
   export_complete_skipped_attachments: string;
   export_complete_skipped_attachments_other: string;
   export_complete_skipped_attachments_one: string;
+  export_complete_changed_attachments: string;
+  export_complete_changed_attachments_other: string;
+  export_complete_changed_attachments_one: string;
   export_complete_errors_in_mbox_hint: string;
   export_error_write_partial: string;
   export_error_write_fatal: string;

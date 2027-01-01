@@ -10780,6 +10780,8 @@ export const pt = {
       "Não foi possível desencriptar {{ count }} mensagem(ns), que ficaram de fora deste ficheiro.",
     export_complete_skipped_attachments:
       "Não foi possível desencriptar {{ count }} anexo(s), que ficaram de fora deste ficheiro.",
+    export_complete_changed_attachments:
+      "{{ count }} anexos não correspondem aos ficheiros enviados com as mensagens, mas estão incluídos neste ficheiro.",
     export_complete_errors_in_mbox_hint:
       "Um log de erros foi anexado ao final do ficheiro mailbox.",
     export_error_write_partial:
@@ -11159,8 +11161,12 @@ export const pt = {
       "{{count}} mensagens não puderam ser desencriptadas e ficaram de fora deste ficheiro.",
     export_complete_skipped_attachments_one:
       "{{count}} anexo não pôde ser desencriptado e ficou de fora deste ficheiro.",
+    export_complete_changed_attachments_one:
+      "{{count}} anexo não corresponde aos ficheiros enviados com a mensagem, mas está incluído neste ficheiro.",
     export_complete_skipped_attachments_other:
       "{{count}} anexos não puderam ser desencriptados e ficaram de fora deste ficheiro.",
+    export_complete_changed_attachments_other:
+      "{{count}} anexos não correspondem aos ficheiros enviados com as mensagens, mas estão incluídos neste ficheiro.",
     fam_consent_body_one:
       "Esta alteração aplica-se a todo o seu plano familiar. O Aster envia um pedido de consentimento a {{count}} membro. A alteração só entra em vigor depois de todos os membros aceitarem.",
     fam_consent_body_other:

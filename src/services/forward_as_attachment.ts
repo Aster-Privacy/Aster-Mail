@@ -97,6 +97,7 @@ export interface EmlSource {
   envelope: DecryptedEnvelope;
   attachments: ExportAttachment[];
   skipped_attachments: number;
+  changed_attachments: number;
 }
 
 export async function eml_file_from_source(
@@ -179,21 +180,24 @@ export async function load_eml_source(
   const { item, envelope } = opened;
   let list_failed = false;
   let skipped_attachments = 0;
+  let changed_attachments = 0;
   const decrypted_parts = get_decrypted_mime_attachments(item.id);
   const stored = await build_attachments(
     item.id,
     item.has_attachments,
     ({ code }) => {
       if (code === "attachment_list_failed") list_failed = true;
+      else if (code === "attachment_changed") changed_attachments += 1;
       else skipped_attachments += 1;
     },
+    "omit",
   );
 
   if (list_failed) return null;
 
   const attachments = merge_eml_attachments(stored, decrypted_parts);
 
-  return { envelope, attachments, skipped_attachments };
+  return { envelope, attachments, skipped_attachments, changed_attachments };
 }
 
 export interface EmlBuildResult {
@@ -201,6 +205,7 @@ export interface EmlBuildResult {
   subjects: string[];
   failed: number;
   skipped_attachments?: number;
+  changed_attachments?: number;
   needs_confirmation?: boolean;
 }
 
@@ -230,17 +235,26 @@ export async function build_message_eml_files(
   const names = unique_eml_filenames(subjects);
   const files: File[] = [];
   let skipped_attachments = 0;
+  let changed_attachments = 0;
 
   for (let i = 0; i < sources.length; i++) {
     try {
       files.push(await eml_file_from_source(sources[i], names[i]));
       skipped_attachments += sources[i].skipped_attachments;
+      changed_attachments += sources[i].changed_attachments;
     } catch {
       failed += 1;
     }
   }
 
-  return { files, subjects, failed, skipped_attachments, needs_confirmation };
+  return {
+    files,
+    subjects,
+    failed,
+    skipped_attachments,
+    changed_attachments,
+    needs_confirmation,
+  };
 }
 
 export type EmlBuilder = (mail_ids: string[]) => Promise<EmlBuildResult>;
@@ -267,6 +281,7 @@ async function build_confirmed(
     subjects: [],
     failed: 0,
     skipped_attachments: 0,
+    changed_attachments: 0,
   };
 }
 
@@ -277,6 +292,7 @@ export function handle_mail_drop(
   build: EmlBuilder = build_message_eml_files,
   confirm: AttachConfirmation = confirm_attachment,
   on_skipped_attachments?: (skipped: number) => void,
+  on_changed_attachments?: (changed: number) => void,
 ): Promise<void> | null {
   const mail_ids = dropped_mail_ids(data_transfer);
 
@@ -288,6 +304,9 @@ export function handle_mail_drop(
       if (result.failed > 0) on_failed?.(result.failed);
       if (result.skipped_attachments) {
         on_skipped_attachments?.(result.skipped_attachments);
+      }
+      if (result.changed_attachments) {
+        on_changed_attachments?.(result.changed_attachments);
       }
     })
     .catch(() => {

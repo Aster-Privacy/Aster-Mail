@@ -2626,6 +2626,8 @@ export const ja = {
       "{{count}} 件のメッセージをエクスポートできませんでした。",
     export_complete_skipped_attachments_one:
       "{{count}} 件の添付ファイルを復号できなかったため、このアーカイブには含まれていません。",
+    export_complete_changed_attachments_one:
+      "{{count}} 件の添付ファイルがメッセージと一緒に送信されたファイルと一致しませんが、このアーカイブには含まれています。",
     export_complete_skipped_undecryptable_one:
       "{{count}} 件のメッセージを復号できなかったため、このアーカイブには含まれていません。",
     external_account_count_one: "{{count}} 件の外部アカウント",
@@ -10489,6 +10491,8 @@ export const ja = {
       "{{ count }} 件のメッセージを復号できなかったため、このアーカイブには含まれていません。",
     export_complete_skipped_attachments:
       "{{ count }} 件の添付ファイルを復号できなかったため、このアーカイブには含まれていません。",
+    export_complete_changed_attachments:
+      "{{ count }} 件の添付ファイルがメッセージと一緒に送信されたファイルと一致しませんが、このアーカイブには含まれています。",
     export_complete_errors_in_mbox_hint:
       "エラーログがメールボックスファイルの末尾に追記されています。",
     export_error_write_partial:
@@ -10850,6 +10854,8 @@ export const ja = {
       "{{count}} 件のメッセージを復号できなかったため、このアーカイブには含まれていません。",
     export_complete_skipped_attachments_other:
       "{{count}} 件の添付ファイルを復号できなかったため、このアーカイブには含まれていません。",
+    export_complete_changed_attachments_other:
+      "{{count}} 件の添付ファイルがメッセージと一緒に送信されたファイルと一致しませんが、このアーカイブには含まれています。",
     fam_consent_body_other:
       "この変更はファミリープラン全体が対象です。Aster が {{count}} 人のメンバーに同意リクエストを送信します。全員が同意した後に変更が適用されます。",
     purge_confirm_message_other:
