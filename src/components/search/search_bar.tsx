@@ -728,6 +728,14 @@ export function SearchBar({
                   <p className="text-sm text-[var(--text-muted)]">
                     {t("mail.no_results_for", { query: preview_query })}
                   </p>
+                  {search_state.index_pending && (
+                    <p
+                      className="mt-1.5 text-xs text-[var(--text-muted)]"
+                      data-testid="search-preview-index-pending"
+                    >
+                      {t("mail.search_index_partial")}
+                    </p>
+                  )}
                 </div>
               )}
 

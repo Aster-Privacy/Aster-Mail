@@ -22,6 +22,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 
 import {
+  ARRIVALS_WAIT_MS,
   INDEX_TTL_MS,
   INDEX_TTL_MS_LOW_NETWORK,
   MAX_SEARCH_RESULTS,
@@ -32,7 +33,9 @@ import {
   mark_search_index_stale,
   patch_indexed_flags,
   patch_indexed_membership,
+  pending_arrivals_check,
   reset_index_cache,
+  schedule_arrivals_check,
   type IndexedFlagPatch,
 } from "./index_cache";
 import {
@@ -71,6 +74,7 @@ import {
   SearchState,
 } from "./types";
 
+import { settle_within } from "@/services/search/index_total";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { type MailItem } from "@/services/api/mail";
 import { fetch_minimal_emails } from "@/services/fetch_minimal_emails";
@@ -377,8 +381,12 @@ export function use_search() {
       void restore_hidden_results();
     };
 
+    const handle_mail_arrived = () => {
+      mark_search_index_stale();
+      schedule_arrivals_check();
+    };
+
     const stale_events = [
-      MAIL_EVENTS.EMAIL_RECEIVED,
       MAIL_EVENTS.EMAIL_SENT,
       MAIL_EVENTS.MAIL_ITEMS_REMOVED,
       MAIL_EVENTS.MAIL_CHANGED,
@@ -387,6 +395,7 @@ export function use_search() {
     for (const event of stale_events) {
       window.addEventListener(event, handle_mail_changed);
     }
+    window.addEventListener(MAIL_EVENTS.EMAIL_RECEIVED, handle_mail_arrived);
     window.addEventListener(MAIL_EVENTS.MAIL_ITEM_UPDATED, handle_item_updated);
     window.addEventListener(MAIL_EVENTS.MAIL_SOFT_REFRESH, handle_soft_refresh);
 
@@ -394,6 +403,10 @@ export function use_search() {
       for (const event of stale_events) {
         window.removeEventListener(event, handle_mail_changed);
       }
+      window.removeEventListener(
+        MAIL_EVENTS.EMAIL_RECEIVED,
+        handle_mail_arrived,
+      );
       window.removeEventListener(
         MAIL_EVENTS.MAIL_ITEM_UPDATED,
         handle_item_updated,
@@ -503,6 +516,7 @@ export function use_search() {
         const index_pending =
           !index.complete || (search_body && !index.include_body);
         const index_settled = index.built_at !== 0;
+        const arrivals = pending_arrivals_check();
 
         if (controller.signal.aborted) return;
 
@@ -714,8 +728,11 @@ export function use_search() {
           results.length = result_limit_ref.current;
         }
 
+        const awaits_arrivals = !!arrivals && total_results === 0;
+
         if (
           !applied_correction &&
+          !awaits_arrivals &&
           total_results === 0 &&
           terms.length > 0 &&
           index.complete
@@ -752,6 +769,22 @@ export function use_search() {
                 candidates,
               };
 
+        if (awaits_arrivals) {
+          void settle_within(
+            arrivals.then(() => 0),
+            ARRIVALS_WAIT_MS,
+          ).then(() => {
+            if (my_seq !== search_seq_ref.current) return;
+            if (pending_arrivals_check() === arrivals) {
+              set_state((prev) => ({ ...prev, is_searching: false }));
+
+              return;
+            }
+            preserve_limit_ref.current = true;
+            void search_ref.current(query, options, applied_correction);
+          });
+        }
+
         set_state((prev) => {
           if (my_seq !== search_seq_ref.current) return prev;
 
@@ -762,7 +795,7 @@ export function use_search() {
               results: [],
               results_query: applied_correction.original_query,
               correction: null,
-              is_searching: false,
+              is_searching: awaits_arrivals,
               total_results: 0,
               search_time_ms: Date.now() - start,
               has_more: false,
@@ -783,7 +816,7 @@ export function use_search() {
             results: keep_previous ? prev.results : results,
             results_query: query,
             correction: correction_held,
-            is_searching: false,
+            is_searching: awaits_arrivals,
             total_results: keep_previous ? prev.total_results : total_results,
             search_time_ms: Date.now() - start,
             has_more: keep_previous
