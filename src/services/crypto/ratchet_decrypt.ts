@@ -159,7 +159,6 @@ import {
 } from "./ratchet_recipient_data";
 import { record_received_chain } from "./ratchet_received_chains";
 import { attempt_digest } from "./ratchet_skipped_keys";
-import { same_point_x } from "./p256_point_form";
 import {
   FloorUnsettledError,
   is_below_receive_floor,
@@ -173,7 +172,11 @@ import {
   seen_chains,
   shares_session_sender,
 } from "./ratchet_state_merge";
-import { load_usable_server_session } from "./ratchet_server_session";
+import {
+  load_usable_server_session,
+  server_session_holds_chain,
+  session_already_on_chain,
+} from "./ratchet_server_session";
 import { sync_ratchet_to_server } from "./ratchet_sync";
 import { adopt_refreshed_vault, fetch_refreshed_vault } from "./vault_refresh";
 import { recover_ratchet_keys_from_history } from "./vault_key_recovery";
@@ -1481,26 +1484,7 @@ async function bootstrap_may_replace_session(
   return is_owner_pin_satisfied(sender_email, bootstrap_identity_key);
 }
 
-export function session_already_on_chain(
-  snapshot: SerializedState,
-  dh_public: string,
-): boolean {
-  return (
-    same_point_x(snapshot.state.dh_remote_public, dh_public) ||
-    seen_chains(snapshot.state).some((chain) =>
-      same_point_x(chain.dh_public, dh_public),
-    )
-  );
-}
-
-async function server_session_holds_chain(
-  conversation_id: string,
-  dh_public: string,
-): Promise<boolean> {
-  const server = await load_usable_server_session(conversation_id, null);
-
-  return !!server && session_already_on_chain(server.snapshot, dh_public);
-}
+export { session_already_on_chain };
 
 async function decrypt_ratchet_for_recipient(
   our_email: string,
