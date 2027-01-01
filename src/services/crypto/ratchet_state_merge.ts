@@ -39,6 +39,7 @@ import {
 import { is_session_binding } from "./ratchet_state_shape";
 
 const MAX_MERGED_SKIPPED_KEYS = 2000;
+const MAX_CREATED_AT_LEAD_MS = 24 * 60 * 60 * 1000;
 const MAX_RETIRED_SEND_CATCH_UP = 1000;
 
 export function merge_skipped_message_keys(
@@ -249,6 +250,7 @@ function newer_session(a: RatchetState, b: RatchetState): RatchetState | null {
 
   if (first === 0 || second === 0 || first === second) return null;
   if (a.session_binding && a.session_binding === b.session_binding) return null;
+  if (Math.max(first, second) > Date.now() + MAX_CREATED_AT_LEAD_MS) return null;
 
   const newer = first > second ? a : b;
   const older = newer === a ? b : a;

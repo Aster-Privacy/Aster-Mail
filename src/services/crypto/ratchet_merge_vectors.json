@@ -59,6 +59,13 @@
       "expect": { "root_key": "root-old", "epoch": 5 }
     },
     {
+      "name": "creation_time_far_in_the_future_keeps_epoch_order",
+      "remote_versioned": true,
+      "local": { "root_key": "root-ahead", "dh_remote_public": "dh-ahead", "created_at": 9999999999999, "epoch": 1, "updated_at": 10 },
+      "remote": { "root_key": "root-current", "dh_remote_public": "dh-current", "created_at": 50, "epoch": 5, "updated_at": 50 },
+      "expect": { "root_key": "root-current", "epoch": 5 }
+    },
+    {
       "name": "missing_creation_time_keeps_epoch_order",
       "remote_versioned": true,
       "local": { "root_key": "root-local", "created_at": 0, "epoch": 1 },
