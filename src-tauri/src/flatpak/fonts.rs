@@ -48,10 +48,6 @@ pub fn generic_families_conf() -> String {
             "  <match target=\"pattern\">\n    <test qual=\"any\" name=\"family\"><string>{generic}</string></test>\n    <edit name=\"family\" mode=\"append\" binding=\"strong\"><string>{family}</string></edit>\n  </match>\n"
         ));
     }
-    // A host font cache written by an older fontconfig can make the runtime's
-    // fontconfig match WOFF faces as ghost entries for unrelated families.
-    // Rejecting host WOFF fonts keeps WebKit from picking one for its fallback
-    // text and stalling before the first page loads.
     conf.push_str("  <selectfont>\n    <rejectfont>\n");
     for glob in HOST_WOFF_GLOBS {
         conf.push_str(&format!("      <glob>{glob}</glob>\n"));
