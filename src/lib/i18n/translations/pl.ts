@@ -13341,6 +13341,21 @@ export const pl = {
     hub_account_link_failed:
       "Aby kontynuować na tym koncie, wprowadź jego hasło.",
     link_device_success: "Urządzenie połączone",
+    link_proof_title: "Wpisz kod z drugiego urządzenia",
+    link_proof_description:
+      "Po zatwierdzeniu tego urządzenia na drugim urządzeniu pojawi się 16-znakowy kod. Wpisz go tutaj, aby potwierdzić, że klucze konta pochodzą z tamtego urządzenia.",
+    link_proof_label: "Kod potwierdzający",
+    link_proof_mismatch:
+      "Ten kod się nie zgadza. Porównaj go z kodem na drugim urządzeniu i spróbuj ponownie. Jeśli nadal się nie zgadza, wybierz Uzyskaj nowy kod, aby zacząć od nowa.",
+    link_proof_none: "Na drugim urządzeniu nie było kodu",
+    link_proof_skip_title: "Kontynuować bez kodu?",
+    link_proof_skip_description:
+      "Starsze wersje Aster Mail nie pokazują kodu. Bez niego ta aplikacja nie może potwierdzić, że klucze konta pochodzą z Twojego drugiego urządzenia. Jeśli na drugim urządzeniu był kod, wróć i wpisz go.",
+    link_proof_skip_confirm: "Kontynuuj bez kodu",
+    link_proof_approver_hint:
+      "Jeśli nowe urządzenie poprosi o kod, wpisz ten. Nie zamykaj tej strony, dopóki nowe urządzenie nie zakończy logowania.",
+    link_proof_automatic:
+      "Nowe urządzenie samo dokończy logowanie. Jeśli poprosi o kod, wybierz na nim Uzyskaj nowy kod i zacznij od nowa.",
     link_device_success_description:
       "Twoje urządzenie jest teraz połączone. Możesz zamknąć tę kartę.",
     link_device_invalid_code:

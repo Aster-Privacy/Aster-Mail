@@ -84,6 +84,7 @@ vi.mock("@tauri-apps/api/core", () => ({
 }));
 
 vi.mock("@/native/desktop_device_auth", () => ({
+  LINK_PROOF_MISMATCH: "device_link_proof_mismatch",
   request_device_code: (...args: unknown[]) =>
     request_device_code_mock(...args),
   poll_device_code_status: (...args: unknown[]) =>
@@ -157,6 +158,51 @@ async function advance(ms: number) {
     await vi.advanceTimersByTimeAsync(ms);
   });
 }
+
+function find(test_id: string): HTMLElement | null {
+  return container!.querySelector(`[data-testid="${test_id}"]`);
+}
+
+function press(label: string): Promise<void> {
+  const target = Array.from(container!.querySelectorAll("button")).find(
+    (button) => button.textContent === label,
+  );
+
+  return act(async () => target!.click());
+}
+
+async function skip_proof(): Promise<void> {
+  await act(async () => find("link_proof_skip")!.click());
+  await act(async () => find("link_proof_skip_confirm")!.click());
+  await advance(100);
+}
+
+async function type_proof(value: string): Promise<void> {
+  const setter = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    "value",
+  )?.set;
+
+  await act(async () => {
+    setter?.call(find("link_proof_input"), value);
+    find("link_proof_input")!.dispatchEvent(
+      new Event("input", { bubbles: true }),
+    );
+  });
+}
+
+const MISMATCH = {
+  login_response: null,
+  passphrase: null,
+  device_id: "dev-1",
+  error: "device_link_proof_mismatch",
+};
+const PAIRED = {
+  login_response: { user_id: "u-1" },
+  passphrase: "pass",
+  device_id: "dev-1",
+  error: null,
+};
 
 describe("desktop code sign-in", () => {
   beforeEach(() => {
@@ -307,8 +353,16 @@ describe("desktop code sign-in", () => {
       open!.click();
     });
 
+    const [{ link_secret }] = JSON.parse(
+      localStorage.getItem("aster_device_link_codes") ?? "[]",
+    );
+
+    expect(link_secret).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(open_external_mock).toHaveBeenCalledWith(
-      "https://app.astermail.org/link-device#v=9B16AF790A6AE2F255D3",
+      `https://app.astermail.org/link-device#v=9B16AF790A6AE2F255D3&s=${link_secret}`,
+    );
+    expect(JSON.stringify(request_device_code_mock.mock.calls)).not.toContain(
+      link_secret,
     );
 
     const copy_fingerprint = container!.querySelector(
@@ -450,7 +504,11 @@ describe("desktop code sign-in", () => {
 
     expect(request_device_code_mock).toHaveBeenCalledTimes(1);
     expect(poll_device_code_status_mock).toHaveBeenCalledWith("OLDC-ODE1");
-    expect(complete_device_pairing_mock).toHaveBeenCalledWith("dev-1", "env");
+    expect(complete_device_pairing_mock).not.toHaveBeenCalled();
+    await skip_proof();
+    expect(complete_device_pairing_mock).toHaveBeenCalledWith("dev-1", "env", {
+      kind: "skipped",
+    });
     expect(localStorage.getItem("aster_device_link_codes")).toBeNull();
   });
 
@@ -614,7 +672,142 @@ describe("desktop code sign-in", () => {
 
     await advance(600_000);
     expect(calls).toBe(3);
-    expect(complete_device_pairing_mock).toHaveBeenCalledWith("dev-1", "env");
+    expect(complete_device_pairing_mock).toHaveBeenCalledWith("dev-1", "env", {
+      kind: "secret",
+      link_code: "ABCD-EFGH",
+      secret: expect.stringMatching(/^[A-Za-z0-9_-]{43}$/),
+    });
     expect(adopt_pairing_mock).toHaveBeenCalledWith("pk", "u-1", "dev-1");
+  });
+
+  describe("confirmation code", () => {
+    beforeEach(() => {
+      poll_device_code_status_mock.mockResolvedValue({
+        status: "confirmed",
+        device_id: "dev-1",
+        sealed_envelope: "env",
+      });
+      complete_device_pairing_mock.mockImplementation(
+        async (_device: string, _envelope: string, verification) =>
+          verification.kind === "code" &&
+          verification.code === "ABCDEFGHJKLMNPQR"
+            ? PAIRED
+            : MISMATCH,
+      );
+    });
+
+    it("signs in without asking when the link secret matches", async () => {
+      complete_device_pairing_mock.mockResolvedValue(PAIRED);
+      await render_sign_in();
+      await advance(3_000);
+
+      expect(complete_device_pairing_mock).toHaveBeenCalledOnce();
+      expect(complete_device_pairing_mock.mock.calls[0][2].kind).toBe("secret");
+      expect(find("link_proof_input")).toBeNull();
+      expect(adopt_pairing_mock).toHaveBeenCalledWith("pk", "u-1", "dev-1");
+    });
+
+    it("asks for the code when the link secret does not match, then signs in", async () => {
+      await render_sign_in();
+      await advance(3_000);
+
+      expect(find("link_proof_input")).not.toBeNull();
+      expect(find("link_proof_mismatch")).toBeNull();
+      expect(adopt_pairing_mock).not.toHaveBeenCalled();
+
+      await type_proof("abcdefghjklmnpqr");
+      await press("common.continue");
+      await advance(100);
+
+      expect(complete_device_pairing_mock).toHaveBeenLastCalledWith(
+        "dev-1",
+        "env",
+        { kind: "code", link_code: "ABCD-EFGH", code: "ABCDEFGHJKLMNPQR" },
+      );
+      expect(adopt_pairing_mock).toHaveBeenCalledWith("pk", "u-1", "dev-1");
+    });
+
+    it("refuses a wrong code, offers no way around it and allows another try", async () => {
+      await render_sign_in();
+      await advance(3_000);
+      await type_proof("WWWW-WWWW-WWWW-WWWW");
+      await press("common.continue");
+      await advance(100);
+
+      expect(find("link_proof_mismatch")).not.toBeNull();
+      expect(find("link_proof_skip")).toBeNull();
+      expect(adopt_pairing_mock).not.toHaveBeenCalled();
+      expect(
+        complete_device_pairing_mock.mock.calls.some(
+          (call) => call[2].kind === "skipped",
+        ),
+      ).toBe(false);
+
+      await type_proof("ABCD-EFGH-JKLM-NPQR");
+      await press("common.continue");
+      await advance(100);
+
+      expect(adopt_pairing_mock).toHaveBeenCalledWith("pk", "u-1", "dev-1");
+    });
+
+    it("starts over with a new code and a new link secret", async () => {
+      await render_sign_in();
+      const first = localStorage.getItem("aster_device_link_codes");
+
+      await advance(3_000);
+      poll_device_code_status_mock.mockResolvedValue({ status: "pending" });
+      request_device_code_mock.mockResolvedValue({
+        code: "WXYZ-2345",
+        expires_in: 600,
+      });
+      await press("auth.device_code_get_new");
+      await advance(3_000);
+
+      const second = localStorage.getItem("aster_device_link_codes");
+
+      expect(container!.textContent).toContain("auth.device_code_title");
+      expect(second).toContain("WXYZ-2345");
+      expect(second).not.toContain("ABCD-EFGH");
+      expect(JSON.parse(second!)[0].link_secret).not.toBe(
+        JSON.parse(first!)[0].link_secret,
+      );
+      expect(complete_device_pairing_mock).toHaveBeenCalledOnce();
+    });
+
+    it("does not submit a partial code", async () => {
+      await render_sign_in();
+      await advance(3_000);
+      await type_proof("ABCD-EFGH");
+      await press("common.continue");
+      await advance(100);
+
+      expect(complete_device_pairing_mock).toHaveBeenCalledOnce();
+    });
+
+    it("links without a code only after an explicit second choice", async () => {
+      await render_sign_in();
+      await advance(3_000);
+      complete_device_pairing_mock.mockResolvedValue(PAIRED);
+
+      await press("auth.link_proof_none");
+
+      expect(find("link_proof_skip_warning")?.textContent).toBe(
+        "auth.link_proof_skip_description",
+      );
+      expect(complete_device_pairing_mock).toHaveBeenCalledOnce();
+
+      await press("common.go_back");
+
+      expect(find("link_proof_input")).not.toBeNull();
+
+      await skip_proof();
+
+      expect(complete_device_pairing_mock).toHaveBeenLastCalledWith(
+        "dev-1",
+        "env",
+        { kind: "skipped" },
+      );
+      expect(adopt_pairing_mock).toHaveBeenCalledWith("pk", "u-1", "dev-1");
+    });
   });
 });

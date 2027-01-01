@@ -13114,6 +13114,21 @@ export const nl = {
     hub_account_link_failed:
       "Voer het wachtwoord van dit account in om door te gaan.",
     link_device_success: "Apparaat gekoppeld",
+    link_proof_title: "Voer de code van je andere apparaat in",
+    link_proof_description:
+      "Nadat je dit apparaat hebt goedgekeurd, toont je andere apparaat een code van 16 tekens. Voer die hier in om te bevestigen dat je accountsleutels van dat apparaat komen.",
+    link_proof_label: "Bevestigingscode",
+    link_proof_mismatch:
+      "Die code komt niet overeen. Vergelijk de code met je andere apparaat en probeer het opnieuw. Komt de code nog steeds niet overeen, kies dan Nieuwe code ophalen om opnieuw te beginnen.",
+    link_proof_none: "Mijn andere apparaat toonde geen code",
+    link_proof_skip_title: "Doorgaan zonder code?",
+    link_proof_skip_description:
+      "Oudere versies van Aster Mail tonen geen code. Zonder code kan deze app niet bevestigen dat je accountsleutels van je andere apparaat komen. Als je andere apparaat een code toonde, ga dan terug en voer die in.",
+    link_proof_skip_confirm: "Doorgaan zonder code",
+    link_proof_approver_hint:
+      "Als je nieuwe apparaat om een code vraagt, voer dan deze in. Houd deze pagina open totdat het nieuwe apparaat klaar is met inloggen.",
+    link_proof_automatic:
+      "Je nieuwe apparaat rondt het inloggen zelf af. Als het om een code vraagt, kies dan op dat apparaat Nieuwe code ophalen en begin opnieuw.",
     link_device_success_description:
       "Je apparaat is nu gekoppeld. Je kunt dit tabblad sluiten.",
     link_device_invalid_code:

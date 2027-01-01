@@ -13306,6 +13306,21 @@ export const de = {
     hub_account_link_failed:
       "Zum Fortfahren mit diesem Konto das zugehörige Passwort eingeben.",
     link_device_success: "Gerät verknüpft",
+    link_proof_title: "Code von Ihrem anderen Gerät eingeben",
+    link_proof_description:
+      "Nachdem Sie dieses Gerät bestätigt haben, zeigt Ihr anderes Gerät einen Code mit 16 Zeichen an. Geben Sie ihn hier ein, um zu bestätigen, dass Ihre Kontoschlüssel von diesem Gerät stammen.",
+    link_proof_label: "Bestätigungscode",
+    link_proof_mismatch:
+      "Dieser Code stimmt nicht überein. Vergleichen Sie ihn mit Ihrem anderen Gerät und versuchen Sie es erneut. Wenn er weiterhin nicht übereinstimmt, wählen Sie „Neuen Code holen“, um von vorn zu beginnen.",
+    link_proof_none: "Mein anderes Gerät hat keinen Code angezeigt",
+    link_proof_skip_title: "Ohne Code fortfahren?",
+    link_proof_skip_description:
+      "Ältere Versionen von Aster Mail zeigen keinen Code an. Ohne Code kann diese App nicht bestätigen, dass Ihre Kontoschlüssel von Ihrem anderen Gerät stammen. Wenn Ihr anderes Gerät einen Code angezeigt hat, gehen Sie zurück und geben Sie ihn ein.",
+    link_proof_skip_confirm: "Ohne Code fortfahren",
+    link_proof_approver_hint:
+      "Wenn Ihr neues Gerät nach einem Code fragt, geben Sie diesen ein. Lassen Sie diese Seite geöffnet, bis die Anmeldung auf dem neuen Gerät abgeschlossen ist.",
+    link_proof_automatic:
+      "Ihr neues Gerät schließt die Anmeldung selbst ab. Wenn es nach einem Code fragt, wählen Sie dort „Neuen Code holen“ und beginnen Sie von vorn.",
     link_device_success_description:
       "Ihr Gerät ist nun verknüpft. Sie können diesen Tab schließen.",
     link_device_title: "Gerät verknüpfen",

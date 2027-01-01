@@ -7939,6 +7939,21 @@ export const id: Translations = {
     hub_account_link_failed:
       "Untuk melanjutkan dengan akun ini, masukkan kata sandinya.",
     link_device_success: "Perangkat terhubung",
+    link_proof_title: "Masukkan kode dari perangkat Anda yang lain",
+    link_proof_description:
+      "Setelah Anda menyetujui perangkat ini, perangkat Anda yang lain menampilkan kode 16 karakter. Masukkan kode itu di sini untuk memastikan bahwa kunci akun Anda berasal dari perangkat tersebut.",
+    link_proof_label: "Kode konfirmasi",
+    link_proof_mismatch:
+      "Kode tidak cocok. Periksa kode di perangkat Anda yang lain, lalu coba lagi. Jika masih tidak cocok, pilih Dapatkan kode baru untuk mulai dari awal.",
+    link_proof_none: "Perangkat saya yang lain tidak menampilkan kode",
+    link_proof_skip_title: "Lanjutkan tanpa kode?",
+    link_proof_skip_description:
+      "Versi lama Aster Mail tidak menampilkan kode. Tanpa kode, aplikasi ini tidak dapat memastikan bahwa kunci akun Anda berasal dari perangkat Anda yang lain. Jika perangkat Anda yang lain menampilkan kode, kembali dan masukkan kodenya.",
+    link_proof_skip_confirm: "Lanjutkan tanpa kode",
+    link_proof_approver_hint:
+      "Jika perangkat baru Anda meminta kode, masukkan kode ini. Biarkan halaman ini terbuka sampai perangkat baru selesai masuk.",
+    link_proof_automatic:
+      "Perangkat baru Anda menyelesaikan proses masuk secara otomatis. Jika perangkat itu meminta kode, pilih Dapatkan kode baru di sana dan mulai dari awal.",
     link_device_success_description:
       "Perangkat Anda sekarang sudah terhubung. Anda dapat menutup tab ini.",
     link_device_invalid_code:

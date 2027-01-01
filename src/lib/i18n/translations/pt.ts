@@ -13258,6 +13258,21 @@ export const pt = {
     hub_account_link_failed:
       "Para continuar com esta conta, introduza a respetiva palavra-passe.",
     link_device_success: "Dispositivo associado",
+    link_proof_title: "Introduza o código do seu outro dispositivo",
+    link_proof_description:
+      "Depois de aprovar este dispositivo, o seu outro dispositivo mostra um código de 16 caracteres. Introduza-o aqui para confirmar que as chaves da sua conta vieram desse dispositivo.",
+    link_proof_label: "Código de confirmação",
+    link_proof_mismatch:
+      "O código não corresponde. Compare-o com o do seu outro dispositivo e tente novamente. Se continuar a não corresponder, selecione Obter novo código para começar de novo.",
+    link_proof_none: "O meu outro dispositivo não mostrou um código",
+    link_proof_skip_title: "Continuar sem um código?",
+    link_proof_skip_description:
+      "As versões anteriores do Aster Mail não mostram um código. Sem ele, esta aplicação não consegue confirmar que as chaves da sua conta vieram do seu outro dispositivo. Se o seu outro dispositivo mostrou um código, volte atrás e introduza-o.",
+    link_proof_skip_confirm: "Continuar sem um código",
+    link_proof_approver_hint:
+      "Se o seu novo dispositivo pedir um código, introduza este. Mantenha esta página aberta até o novo dispositivo terminar o início de sessão.",
+    link_proof_automatic:
+      "O seu novo dispositivo termina o início de sessão sozinho. Se pedir um código, selecione Obter novo código nesse dispositivo e comece de novo.",
     link_device_success_description:
       "O seu dispositivo já está associado. Pode fechar este separador.",
     link_device_title: "Associar dispositivo",

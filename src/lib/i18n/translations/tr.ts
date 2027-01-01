@@ -12932,6 +12932,21 @@ export const tr = {
     hub_account_password_required: "Şifre gerekli",
     hub_account_link_failed: "Bu hesapla devam etmek için parolasını girin.",
     link_device_success: "Cihaz bağlandı",
+    link_proof_title: "Diğer cihazınızdaki kodu girin",
+    link_proof_description:
+      "Bu cihazı onayladıktan sonra diğer cihazınızda 16 karakterlik bir kod gösterilir. Hesap anahtarlarınızın o cihazdan geldiğini doğrulamak için kodu buraya girin.",
+    link_proof_label: "Onay kodu",
+    link_proof_mismatch:
+      "Kod eşleşmiyor. Diğer cihazınızdaki kodla karşılaştırıp yeniden deneyin. Yine eşleşmezse baştan başlamak için Yeni kod al seçeneğini belirleyin.",
+    link_proof_none: "Diğer cihazımda kod gösterilmedi",
+    link_proof_skip_title: "Kod olmadan devam edilsin mi?",
+    link_proof_skip_description:
+      "Aster Mail'in eski sürümleri kod göstermez. Kod olmadan bu uygulama, hesap anahtarlarınızın diğer cihazınızdan geldiğini doğrulayamaz. Diğer cihazınızda bir kod gösterildiyse geri dönüp kodu girin.",
+    link_proof_skip_confirm: "Kod olmadan devam et",
+    link_proof_approver_hint:
+      "Yeni cihazınız kod isterse bu kodu girin. Yeni cihazda oturum açma tamamlanana kadar bu sayfayı açık tutun.",
+    link_proof_automatic:
+      "Yeni cihazınız oturum açmayı kendiliğinden tamamlar. Kod isterse o cihazda Yeni kod al seçeneğini belirleyip baştan başlayın.",
     link_device_success_description:
       "Cihazınız artık bağlandı. Bu sekmeyi kapatabilirsiniz.",
     link_device_invalid_code:

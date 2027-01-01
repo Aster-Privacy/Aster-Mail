@@ -18,6 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { randomBytes } from "@noble/hashes/utils.js";
+
+import { base64url_encode } from "@/lib/crypto/device_envelope";
+import { LINK_SECRET_BYTES } from "@/lib/crypto/device_link_proof";
+
 const STORAGE_KEY = "aster_device_link_codes";
 const MAX_CODES = 5;
 
@@ -28,6 +33,11 @@ export interface DeviceLinkCode {
   device_key: string;
   expires_at: number;
   action_pk?: string | null;
+  link_secret?: string;
+}
+
+export function generate_link_secret(): string {
+  return base64url_encode(randomBytes(LINK_SECRET_BYTES));
 }
 
 function is_link_code(value: unknown): value is DeviceLinkCode {
@@ -40,7 +50,8 @@ function is_link_code(value: unknown): value is DeviceLinkCode {
     typeof entry.expires_at === "number" &&
     (entry.action_pk === undefined ||
       entry.action_pk === null ||
-      typeof entry.action_pk === "string")
+      typeof entry.action_pk === "string") &&
+    (entry.link_secret === undefined || typeof entry.link_secret === "string")
   );
 }
 

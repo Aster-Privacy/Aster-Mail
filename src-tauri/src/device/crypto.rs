@@ -1562,6 +1562,127 @@ fn open_device_envelope(data: &[u8], id: &DeviceIdentity) -> Result<Zeroizing<Ve
         .map_err(|e| format!("decrypt: {:?}", e))
 }
 
+const LINK_PROOF_LABEL: &[u8] = b"astermail-device-link-proof-v1";
+const LINK_PROOF_KDF_ITERATIONS: u32 = 600_000;
+const LINK_PROOF_SECRET_LEN: usize = 32;
+const LINK_PROOF_CODE_LEN: usize = 16;
+const LINK_PROOF_CODE_ALPHABET: &str = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const LINK_CODE_LEN: usize = 8;
+const LINK_PROOF_MISMATCH_ERROR: &str = "device_link_proof_mismatch";
+
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum LinkProof {
+    Secret { link_code: String, secret: String },
+    Code { link_code: String, code: String },
+}
+
+fn normalized_link_code(raw: &str) -> Option<String> {
+    let code: String = raw
+        .chars()
+        .filter(char::is_ascii_alphanumeric)
+        .collect::<String>()
+        .to_ascii_uppercase();
+    (code.len() == LINK_CODE_LEN).then_some(code)
+}
+
+fn normalized_proof_code(raw: &str) -> Option<Zeroizing<String>> {
+    let code = Zeroizing::new(
+        raw.chars()
+            .filter(|c| !c.is_whitespace() && *c != '-')
+            .collect::<String>()
+            .to_ascii_uppercase(),
+    );
+    let valid = code.len() == LINK_PROOF_CODE_LEN
+        && code.chars().all(|c| LINK_PROOF_CODE_ALPHABET.contains(c));
+    valid.then_some(code)
+}
+
+fn link_proof_mac(key: &[u8], parts: &[&[u8]]) -> Option<[u8; 32]> {
+    use hmac::{Hmac, KeyInit as _, Mac};
+
+    let mut mac = <Hmac<Sha256>>::new_from_slice(key).ok()?;
+    for part in parts {
+        mac.update(part);
+    }
+    Some(mac.finalize().into_bytes().into())
+}
+
+fn expected_link_nonce(
+    data: &[u8],
+    plaintext: &[u8],
+    id: &DeviceIdentity,
+    proof: &LinkProof,
+) -> Option<[u8; 32]> {
+    use sha2::Digest;
+
+    let body = data.strip_prefix(ENVELOPE_V2_MAGIC.as_slice())?;
+    let eph_pk = body.get(..ENVELOPE_EPH_LEN)?;
+    let mlkem_ct = body.get(ENVELOPE_EPH_LEN..ENVELOPE_EPH_LEN + ENVELOPE_MLKEM_CT_LEN)?;
+    let transcript = envelope_v2_transcript(id, eph_pk, mlkem_ct);
+    let link_code = match proof {
+        LinkProof::Secret { link_code, .. } | LinkProof::Code { link_code, .. } => {
+            normalized_link_code(link_code)?
+        }
+    };
+
+    let mut hasher = Sha256::new();
+    hasher.update(LINK_PROOF_LABEL);
+    hasher.update([0u8]);
+    hasher.update(link_code.as_bytes());
+    hasher.update(id.ed25519_signing_key.verifying_key().as_bytes());
+    hasher.update(&id.mlkem_encaps_key_bytes);
+    hasher.update(id.x25519_public_bytes);
+    let salt: [u8; 32] = hasher.finalize().into();
+
+    let mut key = Zeroizing::new([0u8; 32]);
+    match proof {
+        LinkProof::Secret { secret, .. } => {
+            let secret = Zeroizing::new(b64url_decode(secret).ok()?);
+            if secret.len() != LINK_PROOF_SECRET_LEN {
+                return None;
+            }
+            *key = link_proof_mac(&secret, &[&salt])?;
+        }
+        LinkProof::Code { code, .. } => {
+            let code = normalized_proof_code(code)?;
+            pbkdf2::pbkdf2_hmac::<Sha256>(
+                code.as_bytes(),
+                &salt,
+                LINK_PROOF_KDF_ITERATIONS,
+                key.as_mut_slice(),
+            );
+        }
+    }
+
+    let sealed: [u8; 32] = Sha256::digest(plaintext).into();
+    link_proof_mac(
+        key.as_slice(),
+        &[LINK_PROOF_LABEL, &[1u8], link_code.as_bytes(), &transcript, &sealed],
+    )
+}
+
+fn check_link_proof(
+    data: &[u8],
+    plaintext: &[u8],
+    id: &DeviceIdentity,
+    proof: &LinkProof,
+) -> Result<(), String> {
+    use subtle::ConstantTimeEq;
+
+    let nonce_start = ENVELOPE_V2_MAGIC.len() + ENVELOPE_EPH_LEN + ENVELOPE_MLKEM_CT_LEN;
+    let matches = expected_link_nonce(data, plaintext, id, proof)
+        .zip(data.get(nonce_start..nonce_start + ENVELOPE_NONCE_LEN))
+        .is_some_and(|(expected, nonce)| {
+            bool::from(expected[..ENVELOPE_NONCE_LEN].ct_eq(nonce))
+        });
+    if matches {
+        Ok(())
+    } else {
+        Err(LINK_PROOF_MISMATCH_ERROR.to_string())
+    }
+}
+
 fn is_local_app_url(url: &tauri::Url, allow_dev_hosts: bool) -> bool {
     let host = url.host_str().unwrap_or("");
     match url.scheme() {
@@ -1592,12 +1713,16 @@ pub fn device_unseal_vault_envelope(
     window: tauri::WebviewWindow,
     envelope_b64: String,
     device_id: Option<String>,
+    link_proof: Option<LinkProof>,
 ) -> Result<(), String> {
     require_primary_webview(&window)?;
     let target_device = resolve_passphrase_device(device_id)?;
     let data = b64url_decode(&envelope_b64)?;
     let id = get_or_create_device_identity()?;
     let plaintext = open_device_envelope(&data, &id)?;
+    if let Some(proof) = &link_proof {
+        check_link_proof(&data, &plaintext, &id, proof)?;
+    }
 
     let path = match target_device {
         Some(id) => passphrase_file_path_for(id)?,
@@ -2556,6 +2681,97 @@ mod tests {
         }
     }
 
+    fn link_proof(vector: &HashMap<String, String>, kind: &str) -> LinkProof {
+        let link_code = vector["link_code"].clone();
+        match kind {
+            "secret" => LinkProof::Secret { link_code, secret: vector["proof_secret"].clone() },
+            _ => LinkProof::Code { link_code, code: vector["proof_code"].clone() },
+        }
+    }
+
+    fn check_vector_proof(
+        vector: &HashMap<String, String>,
+        envelope: &str,
+        id: &DeviceIdentity,
+        proof: &LinkProof,
+    ) -> Result<(), String> {
+        let data = b64url_decode(&vector[envelope]).unwrap();
+        check_link_proof(&data, vector["plaintext"].as_bytes(), id, proof)
+    }
+
+    #[test]
+    fn link_proof_matches_the_shared_vectors() {
+        let vector = envelope_vector();
+        let id = vector_identity(&vector, 0x11);
+        for kind in ["code", "secret"] {
+            let envelope = format!("envelope_v2_proof_{kind}");
+            let data = b64url_decode(&vector[&envelope]).unwrap();
+            let opened = open_device_envelope(&data, &id).unwrap();
+            assert_eq!(opened.as_slice(), vector["plaintext"].as_bytes());
+            let proof = link_proof(&vector, kind);
+            assert_eq!(check_link_proof(&data, &opened, &id, &proof), Ok(()), "{kind}");
+        }
+    }
+
+    #[test]
+    fn link_proof_refuses_an_envelope_without_one() {
+        let vector = envelope_vector();
+        let id = vector_identity(&vector, 0x11);
+        for kind in ["code", "secret"] {
+            let proof = link_proof(&vector, kind);
+            assert_eq!(
+                check_vector_proof(&vector, "envelope_v2", &id, &proof),
+                Err(LINK_PROOF_MISMATCH_ERROR.to_string())
+            );
+        }
+        let code = link_proof(&vector, "code");
+        assert!(check_vector_proof(&vector, "envelope_v2_proof_secret", &id, &code).is_err());
+        let secret = link_proof(&vector, "secret");
+        assert!(check_vector_proof(&vector, "envelope_v2_proof_code", &id, &secret).is_err());
+    }
+
+    #[test]
+    fn link_proof_is_bound_to_the_code_request_payload_and_device() {
+        let vector = envelope_vector();
+        let id = vector_identity(&vector, 0x11);
+        let envelope = "envelope_v2_proof_code";
+        let code = |link_code: &str, code: &str| LinkProof::Code {
+            link_code: link_code.to_string(),
+            code: code.to_string(),
+        };
+        let accepted = code("abcd-2345", " abcd-efgh-jklm-npqr ");
+        assert_eq!(check_vector_proof(&vector, envelope, &id, &accepted), Ok(()));
+        for proof in [
+            code("ABCD2345", "ABCDEFGHJKLMNPQS"),
+            code("ABCD2346", "ABCDEFGHJKLMNPQR"),
+            code("ABCD2345", "ABCDEFGHJKLMNPQ"),
+            code("ABCD2345", "ABCDEFGHJKLMNPQ0"),
+            code("ABCD2345", ""),
+            code("ABCD", "ABCDEFGHJKLMNPQR"),
+        ] {
+            assert!(check_vector_proof(&vector, envelope, &id, &proof).is_err());
+        }
+        let proof = link_proof(&vector, "code");
+        let other = vector_identity(&vector, 0x12);
+        assert!(check_vector_proof(&vector, envelope, &other, &proof).is_err());
+        let data = b64url_decode(&vector[envelope]).unwrap();
+        assert!(check_link_proof(&data, b"another passphrase", &id, &proof).is_err());
+        assert!(check_link_proof(&data[..1000], b"", &id, &proof).is_err());
+    }
+
+    #[test]
+    fn link_proof_reads_the_page_arguments() {
+        let secret: LinkProof = serde_json::from_str(
+            r#"{"kind":"secret","link_code":"ABCD2345","secret":"AA"}"#,
+        )
+        .unwrap();
+        assert!(matches!(secret, LinkProof::Secret { .. }));
+        let code: LinkProof =
+            serde_json::from_str(r#"{"kind":"code","link_code":"ABCD2345","code":"AA"}"#).unwrap();
+        assert!(matches!(code, LinkProof::Code { .. }));
+        assert!(serde_json::from_str::<LinkProof>(r#"{"kind":"skipped"}"#).is_err());
+    }
+
     #[test]
     fn device_envelope_rejects_short_input() {
         let vector = envelope_vector();
@@ -3483,7 +3699,9 @@ mod wrap_key_handling_tests {
         TypeId::of::<T>()
     }
 
-    fn command_output_type<A, B, C, T: 'static>(_: fn(A, B, C) -> Result<T, String>) -> TypeId {
+    fn command_output_type<A, B, C, D, T: 'static>(
+        _: fn(A, B, C, D) -> Result<T, String>,
+    ) -> TypeId {
         TypeId::of::<T>()
     }
 

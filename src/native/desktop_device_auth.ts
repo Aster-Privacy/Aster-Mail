@@ -474,9 +474,17 @@ export interface DevicePairingResult {
   error: string | null;
 }
 
+export const LINK_PROOF_MISMATCH = "device_link_proof_mismatch";
+
+export type DeviceLinkVerification =
+  | { kind: "secret"; link_code: string; secret: string }
+  | { kind: "code"; link_code: string; code: string }
+  | { kind: "skipped" };
+
 export async function complete_device_pairing(
   device_id: string,
   sealed_envelope: string,
+  verification: DeviceLinkVerification,
 ): Promise<DevicePairingResult> {
   let login_response: Record<string, unknown> | null = null;
   let passphrase: string | null = null;
@@ -487,6 +495,7 @@ export async function complete_device_pairing(
     await invoke<void>("device_unseal_vault_envelope", {
       envelopeB64: sealed_envelope,
       deviceId: device_id,
+      linkProof: verification.kind === "skipped" ? null : verification,
     });
     unsealed = true;
 
@@ -504,6 +513,9 @@ export async function complete_device_pairing(
     login_response = null;
     passphrase = null;
     error = err instanceof Error ? err.message : String(err);
+    if (!unsealed && error === LINK_PROOF_MISMATCH) {
+      return { login_response, passphrase, device_id, error };
+    }
     if (unsealed) {
       await forget_device_account(device_id).catch((caught) =>
         ignore_error(

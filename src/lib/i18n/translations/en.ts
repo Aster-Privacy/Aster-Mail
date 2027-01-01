@@ -12296,6 +12296,21 @@ export const en: Translations = {
     hub_account_link_failed:
       "To continue with this account, enter its password.",
     link_device_success: "Device linked",
+    link_proof_title: "Enter the code from your other device",
+    link_proof_description:
+      "After you approve this device, your other device shows a 16-character code. Enter it here to confirm that your account keys came from that device.",
+    link_proof_label: "Confirmation code",
+    link_proof_mismatch:
+      "That code doesn't match. Check it against your other device and try again. If it still doesn't match, select Get new code to start over.",
+    link_proof_none: "My other device didn't show a code",
+    link_proof_skip_title: "Continue without a code?",
+    link_proof_skip_description:
+      "Older versions of Aster Mail don't show a code. Without one, this app can't confirm that your account keys came from your other device. If your other device showed a code, go back and enter it.",
+    link_proof_skip_confirm: "Continue without a code",
+    link_proof_approver_hint:
+      "If your new device asks for a code, enter this one. Keep this page open until the new device finishes signing in.",
+    link_proof_automatic:
+      "Your new device finishes signing in by itself. If it asks for a code, select Get new code there and start over.",
     link_device_success_description:
       "Your device is now linked. You can close this tab.",
     link_device_invalid_code:

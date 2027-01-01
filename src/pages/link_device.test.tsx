@@ -930,6 +930,79 @@ describe("link device approval", () => {
     expect(container.textContent).toContain("auth.link_device_success");
   });
 
+  it("shows a code that matches the sealed proof when the code was typed", async () => {
+    await render_page();
+    await enter_code();
+
+    expect(container.querySelector('[data-testid="link_proof_code"]')).toBe(
+      null,
+    );
+
+    await enter_fingerprint(FINGERPRINT);
+    await approve();
+
+    const proof = h.seal.mock.calls[0]?.[3];
+    const shown = container.querySelector(
+      '[data-testid="link_proof_code"]',
+    )?.textContent;
+
+    expect(shown).toMatch(/^([A-HJ-NP-Z2-9]{4}-){3}[A-HJ-NP-Z2-9]{4}$/);
+    expect(proof).toEqual({
+      link_code: "ABCD2345",
+      source: { kind: "code", code: shown },
+    });
+    expect(JSON.stringify(h.confirm.mock.calls)).not.toContain(shown);
+    expect(container.textContent).toContain("auth.link_proof_approver_hint");
+    expect(container.textContent).not.toContain(
+      "auth.link_device_success_description",
+    );
+  });
+
+  it("uses the link secret without showing a code when the device opened the page", async () => {
+    const link_secret = "A".repeat(43);
+
+    window.history.replaceState(
+      null,
+      "",
+      `/link-device#v=9B16AF790A6AE2F255D3&s=${link_secret}`,
+    );
+    await render_page();
+    await enter_code();
+    await enter_fingerprint(FINGERPRINT);
+    await approve();
+
+    expect(h.seal.mock.calls[0]?.[3]).toEqual({
+      link_code: "ABCD2345",
+      source: { kind: "secret", secret: new Uint8Array(32) },
+    });
+    expect(JSON.stringify(h.confirm.mock.calls)).not.toContain(link_secret);
+    expect(container.querySelector('[data-testid="link_proof_code"]')).toBe(
+      null,
+    );
+    expect(
+      container.querySelector('[data-testid="link_proof_automatic"]')
+        ?.textContent,
+    ).toBe("auth.link_proof_automatic");
+  });
+
+  it("links the browser extension without a code", async () => {
+    h.verify.mockResolvedValue({
+      data: { ...valid_keys(), device_type: "extension" },
+    });
+    await render_page();
+    await enter_code();
+    await enter_fingerprint(FINGERPRINT);
+    await approve();
+
+    expect(h.seal.mock.calls[0]?.[3]).toBeUndefined();
+    expect(container.querySelector('[data-testid="link_proof_code"]')).toBe(
+      null,
+    );
+    expect(container.textContent).toContain(
+      "auth.link_device_success_description",
+    );
+  });
+
   it.each([
     ["needs_approver", "guard.link_device_needs_approver"],
     ["keys_mismatch", "guard.link_device_keys_changed"],

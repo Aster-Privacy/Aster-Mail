@@ -11606,6 +11606,18 @@ export const zh_CN = {
     hub_account_password_required: "需要密码",
     hub_account_link_failed: "要继续使用此账户，请输入其密码。",
     link_device_success: "设备已关联",
+    link_proof_title: "输入另一台设备上的代码",
+    link_proof_description:
+      "你批准此设备后，另一台设备会显示一个 16 位代码。在此输入该代码，以确认你的账户密钥来自那台设备。",
+    link_proof_label: "确认码",
+    link_proof_mismatch: "代码不匹配。请与另一台设备上的代码核对后重试。如果仍不匹配，请选择“获取新验证码”重新开始。",
+    link_proof_none: "我的另一台设备没有显示代码",
+    link_proof_skip_title: "不使用代码继续？",
+    link_proof_skip_description:
+      "旧版 Aster Mail 不会显示代码。没有代码，此应用无法确认你的账户密钥来自另一台设备。如果另一台设备显示了代码，请返回并输入。",
+    link_proof_skip_confirm: "不使用代码继续",
+    link_proof_approver_hint: "如果新设备要求输入代码，请输入此代码。在新设备完成登录之前，请保持此页面打开。",
+    link_proof_automatic: "新设备会自动完成登录。如果新设备要求输入代码，请在新设备上选择“获取新验证码”并重新开始。",
     link_device_success_description: "你的设备已关联。你可以关闭此标签页。",
     link_device_invalid_code: "关联码为 8 个字符。请检查关联码后重试。",
     link_device_expired_code:

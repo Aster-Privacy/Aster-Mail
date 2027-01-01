@@ -13294,6 +13294,21 @@ export const fr = {
     hub_account_link_failed:
       "Pour continuer avec ce compte, saisissez son mot de passe.",
     link_device_success: "Appareil lié avec succès",
+    link_proof_title: "Saisissez le code de votre autre appareil",
+    link_proof_description:
+      "Après l'approbation de cet appareil, votre autre appareil affiche un code de 16 caractères. Saisissez-le ici pour confirmer que les clés de votre compte proviennent de cet autre appareil.",
+    link_proof_label: "Code de confirmation",
+    link_proof_mismatch:
+      "Ce code ne correspond pas. Comparez-le à celui de votre autre appareil et réessayez. S'il ne correspond toujours pas, sélectionnez Obtenir un nouveau code pour recommencer.",
+    link_proof_none: "Mon autre appareil n'a pas affiché de code",
+    link_proof_skip_title: "Continuer sans code ?",
+    link_proof_skip_description:
+      "Les anciennes versions d'Aster Mail n'affichent pas de code. Sans code, cette application ne peut pas confirmer que les clés de votre compte proviennent de votre autre appareil. Si votre autre appareil a affiché un code, revenez en arrière et saisissez-le.",
+    link_proof_skip_confirm: "Continuer sans code",
+    link_proof_approver_hint:
+      "Si votre nouvel appareil demande un code, saisissez celui-ci. Gardez cette page ouverte jusqu'à ce que le nouvel appareil ait terminé la connexion.",
+    link_proof_automatic:
+      "Votre nouvel appareil termine la connexion automatiquement. S'il demande un code, sélectionnez Obtenir un nouveau code sur cet appareil et recommencez.",
     link_device_success_description:
       "Votre appareil est maintenant associé. Vous pouvez fermer cet onglet.",
     link_device_title: "Lier un appareil",

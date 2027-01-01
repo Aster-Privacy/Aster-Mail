@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { LINK_SECRET_BYTES } from "@/lib/crypto/device_link_proof";
+import { base64url_decode } from "@/lib/crypto/device_envelope";
 import {
   safe_session_get,
   safe_session_remove,
@@ -26,6 +28,9 @@ import {
 
 const COMMITMENT_KEY = "aster_link_device_commitment";
 const COMMITMENT_PARAM = "v";
+const LINK_SECRET_KEY = "aster_link_device_secret";
+const LINK_SECRET_PARAM = "s";
+const LINK_SECRET_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const COMMITMENT_TTL_MS = 30 * 60 * 1000;
 const FINGERPRINT_HEX_LENGTH = 20;
 const FINGERPRINT_PATTERN = /^[0-9A-F]{4}( [0-9A-F]{4}){4}$/;
@@ -33,6 +38,10 @@ const FINGERPRINT_PATTERN = /^[0-9A-F]{4}( [0-9A-F]{4}){4}$/;
 interface stored_commitment {
   fingerprint: string;
   stored_at: number;
+}
+
+interface stored_link_secret extends stored_commitment {
+  secret: string;
 }
 
 function grouped(hex: string): string {
@@ -63,12 +72,24 @@ export function is_device_fingerprint(value: unknown): value is string {
   return typeof value === "string" && FINGERPRINT_PATTERN.test(value);
 }
 
-export function link_device_url(base_url: string, fingerprint: string): string {
+function is_link_secret(value: unknown): value is string {
+  return typeof value === "string" && LINK_SECRET_PATTERN.test(value);
+}
+
+export function link_device_url(
+  base_url: string,
+  fingerprint: string,
+  link_secret?: string | null,
+): string {
   const normalized = normalize_fingerprint(fingerprint);
 
   if (!normalized) throw new Error("fingerprint_required");
 
-  return `${base_url}#${COMMITMENT_PARAM}=${normalized.replace(/ /g, "")}`;
+  const url = `${base_url}#${COMMITMENT_PARAM}=${normalized.replace(/ /g, "")}`;
+
+  return is_link_secret(link_secret)
+    ? `${url}&${LINK_SECRET_PARAM}=${link_secret}`
+    : url;
 }
 
 function is_link_device_page(): boolean {
@@ -94,26 +115,76 @@ export function capture_link_commitment(is_document_load = false): void {
   const hash = window.location.hash;
 
   if (hash.length < 2) {
-    if (is_document_load) safe_session_remove(COMMITMENT_KEY);
+    if (is_document_load) clear_link_commitment();
 
     return;
   }
 
-  const fingerprint = normalize_fingerprint(
-    new URLSearchParams(hash.slice(1)).get(COMMITMENT_PARAM),
-  );
+  const params = new URLSearchParams(hash.slice(1));
+  const fingerprint = normalize_fingerprint(params.get(COMMITMENT_PARAM));
 
   strip_fragment();
 
   if (!fingerprint) {
-    safe_session_remove(COMMITMENT_KEY);
+    clear_link_commitment();
 
     return;
   }
 
+  keep_link_secret(fingerprint, params.get(LINK_SECRET_PARAM));
+
   const value: stored_commitment = { fingerprint, stored_at: Date.now() };
 
   safe_session_set(COMMITMENT_KEY, JSON.stringify(value));
+}
+
+function stored_link_secret_for(fingerprint: string): string | null {
+  const raw = safe_session_get(LINK_SECRET_KEY);
+
+  if (!raw) return null;
+
+  try {
+    const parsed = JSON.parse(raw) as Partial<stored_link_secret> | null;
+    const age = Date.now() - Number(parsed?.stored_at);
+
+    if (
+      parsed &&
+      is_link_secret(parsed.secret) &&
+      parsed.fingerprint === fingerprint &&
+      age >= 0 &&
+      age <= COMMITMENT_TTL_MS
+    ) {
+      return parsed.secret;
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
+function keep_link_secret(fingerprint: string, secret: string | null): void {
+  if (is_link_secret(secret)) {
+    const value: stored_link_secret = {
+      fingerprint,
+      secret,
+      stored_at: Date.now(),
+    };
+
+    safe_session_set(LINK_SECRET_KEY, JSON.stringify(value));
+
+    return;
+  }
+  if (!stored_link_secret_for(fingerprint)) safe_session_remove(LINK_SECRET_KEY);
+}
+
+export function read_link_secret(
+  fingerprint: string | null,
+): Uint8Array | null {
+  const encoded = fingerprint ? stored_link_secret_for(fingerprint) : null;
+  const secret = encoded ? base64url_decode(encoded) : null;
+
+  return secret?.length === LINK_SECRET_BYTES ? secret : null;
 }
 
 export function link_commitment_fragment(): string {
@@ -154,6 +225,7 @@ export function read_link_commitment(): string | null {
 
 export function clear_link_commitment(): void {
   safe_session_remove(COMMITMENT_KEY);
+  safe_session_remove(LINK_SECRET_KEY);
 }
 
 const PENDING_CODE_KEY = "aster_link_device_pending_code";

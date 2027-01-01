@@ -32,7 +32,9 @@ import {
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { open_external } from "@/utils/open_link";
 import {
+  type DeviceLinkVerification,
   type DevicePubkeys,
+  LINK_PROOF_MISMATCH,
   request_device_code,
   poll_device_code_status,
   complete_device_pairing,
@@ -41,6 +43,7 @@ import {
   type DeviceLinkCode,
   clear_link_codes,
   forget_link_code,
+  generate_link_secret,
   load_link_codes,
   pick_reusable_code,
   remember_link_code,
@@ -53,6 +56,7 @@ import { decrypt_vault } from "@/services/crypto/key_manager";
 import { server_reports_new_recovery } from "@/services/crypto/vault_generation";
 import { get_user_info } from "@/services/api/auth";
 import { use_should_reduce_motion } from "@/provider";
+import { DesktopLinkProof } from "@/components/common/desktop_link_proof";
 import { Logo } from "@/components/auth/auth_styles";
 import { Spinner } from "@/components/ui/spinner";
 import { format_guard_time } from "@/components/guard/guard_waiting_screen";
@@ -129,6 +133,7 @@ type FlowState =
   | "requesting_code"
   | "showing_code"
   | "activation_pending"
+  | "entering_proof"
   | "completing"
   | "error"
   | "expired";
@@ -214,6 +219,9 @@ export function DesktopCodeSignIn({
   const [error_detail, set_error_detail] = useState<string | null>(null);
   const [flow_key, set_flow_key] = useState(0);
   const [activates_at, set_activates_at] = useState<string | null>(null);
+  const [link_secret, set_link_secret] = useState<string | null>(null);
+  const [proof_rejected, set_proof_rejected] = useState(false);
+  const submit_proof_ref = useRef<((code: string | null) => void) | null>(null);
   const poll_ref = useRef<ReturnType<typeof setTimeout> | null>(null);
   const countdown_ref = useRef<ReturnType<typeof setInterval> | null>(null);
   const poll_count_ref = useRef(0);
@@ -238,6 +246,8 @@ export function DesktopCodeSignIn({
     active_ref.current = true;
     set_flow_state("requesting_code");
     set_error_detail(null);
+    set_proof_rejected(false);
+    submit_proof_ref.current = null;
     stop_polling();
 
     let cancelled = false;
@@ -259,16 +269,67 @@ export function DesktopCodeSignIn({
       }
     };
 
-    const finish = async (device_id: string, sealed_envelope: string) => {
+    const ask_for_proof = (
+      link: DeviceLinkCode,
+      device_id: string,
+      sealed_envelope: string,
+    ) => {
+      if (cancelled || !active_ref.current) return;
+      submit_proof_ref.current = (proof_code) => {
+        submit_proof_ref.current = null;
+        void pair_device(
+          link,
+          device_id,
+          sealed_envelope,
+          proof_code === null
+            ? { kind: "skipped" }
+            : { kind: "code", link_code: link.code, code: proof_code },
+        );
+      };
+      set_flow_state("entering_proof");
+    };
+
+    const finish = async (
+      link: DeviceLinkCode,
+      device_id: string,
+      sealed_envelope: string,
+    ) => {
       stop_polling();
       if (cancelled) return;
+      if (!link.link_secret) {
+        ask_for_proof(link, device_id, sealed_envelope);
+
+        return;
+      }
+      await pair_device(link, device_id, sealed_envelope, {
+        kind: "secret",
+        link_code: link.code,
+        secret: link.link_secret,
+      });
+    };
+
+    const pair_device = async (
+      link: DeviceLinkCode,
+      device_id: string,
+      sealed_envelope: string,
+      verification: DeviceLinkVerification,
+    ) => {
+      if (cancelled || !active_ref.current) return;
       set_flow_state("completing");
 
       try {
         const result = await complete_device_pairing(
           device_id,
           sealed_envelope,
+          verification,
         );
+
+        if (result.error === LINK_PROOF_MISMATCH) {
+          if (verification.kind === "code") set_proof_rejected(true);
+          ask_for_proof(link, device_id, sealed_envelope);
+
+          return;
+        }
 
         clear_link_codes();
         if (result.error) {
@@ -293,10 +354,9 @@ export function DesktopCodeSignIn({
       }
     };
 
-    const wait_for_activation = (
-      pending_code: string,
-      at: string | null,
-    ) => {
+    const wait_for_activation = (link: DeviceLinkCode, at: string | null) => {
+      const pending_code = link.code;
+
       stop_polling();
       if (cancelled || !active_ref.current) return;
       set_activates_at(at);
@@ -309,7 +369,7 @@ export function DesktopCodeSignIn({
           status = await poll_device_code_status(pending_code);
         } catch (poll_err) {
           if (import.meta.env.DEV) console.error(poll_err);
-          wait_for_activation(pending_code, at);
+          wait_for_activation(link, at);
 
           return;
         }
@@ -319,7 +379,7 @@ export function DesktopCodeSignIn({
           status.device_id &&
           status.sealed_envelope
         ) {
-          await finish(status.device_id, status.sealed_envelope);
+          await finish(link, status.device_id, status.sealed_envelope);
 
           return;
         }
@@ -329,7 +389,7 @@ export function DesktopCodeSignIn({
 
           return;
         }
-        wait_for_activation(pending_code, status.activates_at ?? at);
+        wait_for_activation(link, status.activates_at ?? at);
       }, ACTIVATION_POLL_MS);
     };
 
@@ -369,12 +429,12 @@ export function DesktopCodeSignIn({
             status.device_id &&
             status.sealed_envelope
           ) {
-            await finish(status.device_id, status.sealed_envelope);
+            await finish(entry, status.device_id, status.sealed_envelope);
 
             return;
           }
           if (status.status === "activation_pending") {
-            wait_for_activation(entry.code, status.activates_at ?? null);
+            wait_for_activation(entry, status.activates_at ?? null);
 
             return;
           }
@@ -430,6 +490,7 @@ export function DesktopCodeSignIn({
             device_key,
             expires_at: Date.now() + result.expires_in * 1000,
             action_pk: sent_keys.action_pk ?? null,
+            link_secret: generate_link_secret(),
           };
 
           remember_link_code(issued);
@@ -453,6 +514,7 @@ export function DesktopCodeSignIn({
           }),
         );
         set_code(active.code);
+        set_link_secret(active.link_secret ?? null);
         set_time_left(
           Math.max(0, Math.round((active.expires_at - Date.now()) / 1000)),
         );
@@ -666,6 +728,32 @@ export function DesktopCodeSignIn({
             </motion.div>
           )}
 
+          {flow_state === "entering_proof" && (
+            <motion.div
+              key="entering_proof"
+              animate="animate"
+              className="flex flex-col items-center w-full max-w-sm px-4"
+              exit="exit"
+              initial={reduce_motion ? false : "initial"}
+              transition={page_transition}
+              variants={page_variants}
+            >
+              {cancel_button}
+              <Logo />
+              <DesktopLinkProof
+                is_rejected={proof_rejected}
+                on_skip={() => submit_proof_ref.current?.(null)}
+                on_start_over={() => {
+                  clear_link_codes();
+                  handle_new_code();
+                }}
+                on_submit={(proof_code) =>
+                  submit_proof_ref.current?.(proof_code)
+                }
+              />
+            </motion.div>
+          )}
+
           {flow_state === "expired" && (
             <motion.div
               key="expired"
@@ -808,6 +896,7 @@ export function DesktopCodeSignIn({
                         ? link_device_url(
                             WEB_LINK_DEVICE_URL,
                             device_fingerprint,
+                            link_secret,
                           )
                         : WEB_LINK_DEVICE_URL,
                     )

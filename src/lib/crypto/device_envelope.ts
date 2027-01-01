@@ -25,6 +25,12 @@ import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { randomBytes } from "@noble/hashes/utils.js";
 
+import {
+  type link_proof,
+  derive_link_proof_key,
+  link_proof_nonce,
+} from "./device_link_proof";
+
 export type envelope_version = 2;
 
 export const ENVELOPE_VERSIONS: readonly envelope_version[] = [2];
@@ -78,7 +84,7 @@ export function choose_envelope_version(offered: unknown): envelope_version {
   return 2;
 }
 
-function envelope_v2_transcript(
+export function envelope_v2_transcript(
   recipient: envelope_recipient,
   eph_pk: Uint8Array,
   mlkem_ct: Uint8Array,
@@ -128,6 +134,7 @@ export async function seal_vault_key_for_device(
   vault_key_bytes: Uint8Array,
   recipient: envelope_recipient,
   version: envelope_version,
+  proof?: link_proof,
 ): Promise<Uint8Array> {
   if (version !== 2) {
     throw new Error("unsupported envelope version");
@@ -136,17 +143,28 @@ export async function seal_vault_key_for_device(
     throw new Error("envelope recipient key size");
   }
 
+  const proof_key = proof
+    ? await derive_link_proof_key(proof, recipient)
+    : null;
   const { cipherText: mlkem_ct, sharedSecret: ss_pq } = ml_kem768.encapsulate(
     recipient.mlkem_pk,
   );
   const eph_sk = randomBytes(32);
   const eph_pk = x25519.getPublicKey(eph_sk);
   const ss_cl = x25519.getSharedSecret(eph_sk, recipient.x25519_pk);
-  const nonce = randomBytes(NONCE_LEN);
   let shared: Uint8Array | null = null;
 
   try {
     const transcript = envelope_v2_transcript(recipient, eph_pk, mlkem_ct);
+    const nonce =
+      proof && proof_key
+        ? link_proof_nonce(
+            proof_key,
+            proof.link_code,
+            transcript,
+            vault_key_bytes,
+          )
+        : randomBytes(NONCE_LEN);
 
     shared = envelope_key(ss_pq, ss_cl, nonce, transcript);
     const ct = xchacha20poly1305(
@@ -160,6 +178,7 @@ export async function seal_vault_key_for_device(
     eph_sk.fill(0);
     ss_cl.fill(0);
     ss_pq.fill(0);
+    proof_key?.fill(0);
     shared?.fill(0);
   }
 }

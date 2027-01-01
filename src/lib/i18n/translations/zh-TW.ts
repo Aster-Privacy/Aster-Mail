@@ -11638,6 +11638,18 @@ export const zh_TW = {
     hub_account_password_required: "需要密碼",
     hub_account_link_failed: "要繼續使用此帳戶，請輸入其密碼。",
     link_device_success: "裝置已連結",
+    link_proof_title: "輸入另一部裝置上的代碼",
+    link_proof_description:
+      "你核准此裝置後，另一部裝置會顯示一組 16 個字元的代碼。在此輸入該代碼，以確認你的帳戶金鑰來自那部裝置。",
+    link_proof_label: "確認碼",
+    link_proof_mismatch: "代碼不相符。請與另一部裝置上的代碼核對後重試。如果仍不相符，請選擇「獲取新驗證碼」重新開始。",
+    link_proof_none: "我的另一部裝置沒有顯示代碼",
+    link_proof_skip_title: "不使用代碼繼續？",
+    link_proof_skip_description:
+      "舊版 Aster Mail 不會顯示代碼。沒有代碼，此應用程式無法確認你的帳戶金鑰來自另一部裝置。如果另一部裝置顯示了代碼，請返回並輸入。",
+    link_proof_skip_confirm: "不使用代碼繼續",
+    link_proof_approver_hint: "如果新裝置要求輸入代碼，請輸入此代碼。在新裝置完成登入之前，請保持此頁面開啟。",
+    link_proof_automatic: "新裝置會自動完成登入。如果新裝置要求輸入代碼，請在新裝置上選擇「獲取新驗證碼」並重新開始。",
     link_device_success_description: "你的裝置已連結。你可以關閉此分頁。",
     link_device_invalid_code: "連結碼為 8 個字元。請檢查連結碼後重試。",
     link_device_expired_code:

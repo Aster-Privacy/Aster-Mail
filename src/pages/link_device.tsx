@@ -45,6 +45,11 @@ import {
 } from "@/lib/crypto/device_envelope";
 import { fingerprint_of_encoded_device_keys } from "@/lib/crypto/device_fingerprint";
 import {
+  type link_proof_source,
+  generate_proof_code,
+} from "@/lib/crypto/device_link_proof";
+import { copy_text_or_throw } from "@/utils/copy_text";
+import {
   capture_link_commitment,
   clear_link_commitment,
   clear_pending_link_code,
@@ -52,6 +57,7 @@ import {
   link_commitment_fragment,
   normalize_fingerprint,
   read_link_commitment,
+  read_link_secret,
   remember_pending_link_code,
   take_pending_link_code,
 } from "@/lib/device_link_commitment";
@@ -144,6 +150,14 @@ async function encode_passphrase_secret(): Promise<Uint8Array> {
   throw new Error("vault_locked");
 }
 
+function choose_proof_source(fingerprint: string | null): link_proof_source {
+  const secret = read_link_secret(fingerprint);
+
+  return secret
+    ? { kind: "secret", secret }
+    : { kind: "code", code: generate_proof_code() };
+}
+
 function LinkDeviceShell({
   children,
   heading,
@@ -177,6 +191,41 @@ function LinkDeviceShell({
           {children}
         </div>
       </div>
+    </div>
+  );
+}
+
+function ProofCodeCard({ code }: { code: string }) {
+  const { t } = use_i18n();
+
+  const handle_copy = async () => {
+    try {
+      await copy_text_or_throw(code);
+      show_toast(t("common.copied_to_clipboard"), "success");
+    } catch {
+      show_toast(t("common.failed_to_copy"), "error");
+    }
+  };
+
+  return (
+    <div className="account_menu_card mt-5 w-full rounded-xl px-4 py-4 text-center">
+      <span className="block text-[12px] font-medium text-txt-muted">
+        {t("auth.link_proof_label")}
+      </span>
+      <span
+        className="mt-1.5 block select-text whitespace-nowrap font-mono text-[18px] font-semibold tracking-wide text-txt-primary"
+        data-testid="link_proof_code"
+        dir="ltr"
+      >
+        {code}
+      </span>
+      <button
+        className="account_menu_manage mt-3.5 w-full h-9 rounded-full text-[13px] font-medium transition-colors"
+        type="button"
+        onClick={handle_copy}
+      >
+        {t("common.copy")}
+      </button>
     </div>
   );
 }
@@ -565,6 +614,9 @@ function LinkDeviceFlow({
   });
   const [fingerprint_input, set_fingerprint_input] = useState("");
   const [fingerprint_missing, set_fingerprint_missing] = useState(false);
+  const [linked_proof, set_linked_proof] = useState<link_proof_source | null>(
+    null,
+  );
   const fingerprint_ref = useRef<HTMLInputElement>(null);
   const identity = use_account_identity();
   const device_fingerprint = useMemo(
@@ -753,6 +805,10 @@ function LinkDeviceFlow({
         ? encode_extension_link_keys(get_vault_from_memory())
         : await encode_passphrase_secret();
 
+      const normalized = code_input.replace(/-/g, "");
+      const proof_source = is_extension
+        ? null
+        : choose_proof_source(device_fingerprint);
       let envelope: Uint8Array;
 
       try {
@@ -764,13 +820,15 @@ function LinkDeviceFlow({
             x25519_pk: base64url_decode(device_info.x25519_pk),
           },
           choose_envelope_version(device_info.envelope_versions),
+          proof_source
+            ? { link_code: normalized, source: proof_source }
+            : undefined,
         );
       } finally {
         secret_bytes.fill(0);
       }
 
       const envelope_b64 = base64url_encode(envelope);
-      const normalized = code_input.replace(/-/g, "");
 
       let response =
         guard.kind === "signed"
@@ -835,6 +893,7 @@ function LinkDeviceFlow({
 
       clear_link_commitment();
       clear_pending_link_code();
+      set_linked_proof(proof_source);
       set_page_state("success");
     } catch (err) {
       const offline =
@@ -961,7 +1020,11 @@ function LinkDeviceFlow({
   if (page_state === "success") {
     return (
       <LinkDeviceShell
-        description={t("auth.link_device_success_description")}
+        description={t(
+          linked_proof?.kind === "code"
+            ? "auth.link_proof_approver_hint"
+            : "auth.link_device_success_description",
+        )}
         heading={t("auth.link_device_success")}
       >
         <div className="link_device_success_mark mt-7 flex h-14 w-14 items-center justify-center">
@@ -979,6 +1042,17 @@ function LinkDeviceFlow({
             />
           </svg>
         </div>
+        {linked_proof?.kind === "code" && (
+          <ProofCodeCard code={linked_proof.code} />
+        )}
+        {linked_proof?.kind === "secret" && (
+          <p
+            className="mt-5 text-[13px] leading-relaxed text-center text-txt-tertiary"
+            data-testid="link_proof_automatic"
+          >
+            {t("auth.link_proof_automatic")}
+          </p>
+        )}
         <Button
           className="w-full mt-8"
           size="xl"
