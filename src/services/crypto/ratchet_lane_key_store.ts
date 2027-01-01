@@ -18,8 +18,15 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { EncryptedVault } from "./key_manager";
+
+import { base64_to_array } from "./base64";
+import {
+  derive_lane_storage_seal_key,
+  lane_storage_attempt_id,
+  lane_storage_pq_secrets,
+} from "./lane_storage_secret";
 import { get_vault_from_memory, on_vault_cleared } from "./memory_key_store";
-import { read_prekey_seal_key } from "./prekey_seal_key";
 import {
   capture_publish_owner,
   publish_owner_is_current,
@@ -42,11 +49,12 @@ import { fetch_refreshed_vault } from "./vault_refresh";
 
 import { api_client } from "@/services/api/client";
 
-export const RECOVERY_LANE_CAPABILITY_VERSION = 2;
+export const RECOVERY_LANE_CAPABILITY_VERSION = 3;
 
 const LANE_KEY_API = "/crypto/v1/ratchet/lane-key";
 const RECIPIENT_CACHE_MS = 10 * 60 * 1000;
 const OWN_REFRESH_MS = 60 * 1000;
+const UNOPENED_ROW_LIMIT = 512;
 
 export class LaneKeyLookupUnavailableError extends RatchetLookupUnavailableError {
   constructor() {
@@ -71,11 +79,18 @@ interface OwnLaneKeyRow {
   sealed_private: string;
 }
 
+interface OwnLaneIdentity {
+  identity_jwk: string;
+  identity_public: string;
+  address_form: string | null;
+}
+
 const recipient_cache = new Map<
   string,
   { key: LaneKeyPublic | null; fetched_at: number }
 >();
 const own_secrets = new Map<string, LaneKeySecret>();
+const unopened_rows = new Set<string>();
 const own_rows = new Map<
   string,
   { rows: OwnLaneKeyRow[]; fetched_at: number }
@@ -93,6 +108,7 @@ function wipe_lane_key_cache(): void {
   own_secrets.clear();
   recipient_cache.clear();
   own_rows.clear();
+  unopened_rows.clear();
 }
 
 let vault_listener_armed = false;
@@ -194,52 +210,97 @@ function find_row(
   });
 }
 
-async function open_with_seal_key(
-  identity_jwk: string,
-  row: OwnLaneKeyRow,
-  seal_key: Uint8Array | null,
-): Promise<LaneKeySecret | null> {
+function open_seal_key(encoded: string, record: string): Uint8Array | null {
+  let pq_secret: Uint8Array | null = null;
+
   try {
-    return await open_lane_key_private(
-      identity_jwk,
-      row.record,
-      row.sealed_private,
-      seal_key,
-    );
+    pq_secret = base64_to_array(encoded);
+
+    return derive_lane_storage_seal_key(pq_secret, record);
+  } catch {
+    return null;
   } finally {
-    seal_key?.fill(0);
+    pq_secret?.fill(0);
   }
 }
 
+function remember_unopened(attempt_id: string): void {
+  if (unopened_rows.size >= UNOPENED_ROW_LIMIT) unopened_rows.clear();
+
+  unopened_rows.add(attempt_id);
+}
+
+async function open_with_vault(
+  own: OwnLaneIdentity,
+  row: OwnLaneKeyRow,
+  vault: EncryptedVault | null | undefined,
+): Promise<LaneKeySecret | null> {
+  if (!vault) return null;
+
+  const attempt_id = lane_storage_attempt_id(
+    vault,
+    own.identity_jwk,
+    own.address_form,
+    row.record,
+    row.sealed_private,
+  );
+
+  if (unopened_rows.has(attempt_id)) return null;
+
+  for (const encoded of lane_storage_pq_secrets(
+    vault,
+    own.identity_public,
+    own.address_form,
+  )) {
+    const seal_key = open_seal_key(encoded, row.record);
+
+    if (!seal_key) continue;
+
+    try {
+      const secret = await open_lane_key_private(
+        own.identity_jwk,
+        row.record,
+        row.sealed_private,
+        seal_key,
+      );
+
+      if (secret) return secret;
+    } finally {
+      seal_key.fill(0);
+    }
+  }
+
+  remember_unopened(attempt_id);
+
+  return null;
+}
+
 async function open_own_row(
-  identity_jwk: string,
+  own: OwnLaneIdentity,
   row: OwnLaneKeyRow,
 ): Promise<LaneKeySecret | null> {
   if (!is_seal_key_sealed_private(row.sealed_private)) {
-    return open_with_seal_key(identity_jwk, row, null);
+    return open_lane_key_private(
+      own.identity_jwk,
+      row.record,
+      row.sealed_private,
+    );
   }
 
-  const held = await open_with_seal_key(
-    identity_jwk,
-    row,
-    read_prekey_seal_key(get_vault_from_memory()),
-  );
+  const held = await open_with_vault(own, row, get_vault_from_memory());
 
   if (held) return held;
 
   const refreshed = await fetch_refreshed_vault().catch(() => null);
 
-  return open_with_seal_key(
-    identity_jwk,
-    row,
-    read_prekey_seal_key(refreshed?.vault),
-  );
+  return open_with_vault(own, row, refreshed?.vault);
 }
 
 export async function own_lane_key_secret(
   identity_jwk: string,
   identity_public: string,
   lane_key_id: number,
+  address_form: string | null = null,
 ): Promise<LaneKeySecret | null> {
   const cache_key = `${identity_public}:${lane_key_id}`;
   const cached = own_secrets.get(cache_key);
@@ -263,7 +324,10 @@ export async function own_lane_key_secret(
 
     if (!row) return null;
 
-    const secret = await open_own_row(identity_jwk, row);
+    const secret = await open_own_row(
+      { identity_jwk, identity_public, address_form },
+      row,
+    );
 
     if (secret) own_secrets.set(cache_key, secret);
 
@@ -274,16 +338,15 @@ export async function own_lane_key_secret(
 }
 
 async function usable_own_not_after(
-  identity_jwk: string,
-  identity_public: string,
+  own: OwnLaneIdentity,
   row: OwnLaneKeyRow,
   now: number,
 ): Promise<number> {
-  const key = verify_lane_key_record(row.record, identity_public, now);
+  const key = verify_lane_key_record(row.record, own.identity_public, now);
 
   if (!key) return 0;
 
-  const secret = await open_own_row(identity_jwk, row);
+  const secret = await open_own_row(own, row);
 
   if (!secret) return 0;
 
@@ -296,17 +359,18 @@ async function usable_own_not_after(
 export async function ensure_lane_key_current(
   identity_jwk: string,
   identity_public: string,
+  address_form: string | null = null,
 ): Promise<boolean> {
+  arm_vault_listener();
+
   const owner_user_id = capture_publish_owner();
+  const own = { identity_jwk, identity_public, address_form };
   const now = now_seconds();
   const rows = await load_own_rows(identity_public, true);
   let newest = 0;
 
   for (const row of rows) {
-    newest = Math.max(
-      newest,
-      await usable_own_not_after(identity_jwk, identity_public, row, now),
-    );
+    newest = Math.max(newest, await usable_own_not_after(own, row, now));
   }
 
   if (
@@ -324,6 +388,7 @@ export async function ensure_lane_key_current(
       built.record,
       built.secret,
     );
+
     if (!(await publish_owner_is_current(owner_user_id))) return false;
 
     const response = await api_client.put<{ success: boolean }>(LANE_KEY_API, {

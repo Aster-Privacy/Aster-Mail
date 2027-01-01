@@ -230,6 +230,28 @@ describe("signed prekey replacement", () => {
     );
   });
 
+  it("keeps a replaced post-quantum secret of the same identity", () => {
+    const start = make_vault(0);
+    const replaced = {
+      ratchet_identity_key: start.ratchet_identity_key!,
+      ratchet_identity_public: start.ratchet_identity_public!,
+      ratchet_signed_prekey: "earlier-signed-prekey-private",
+      ratchet_signed_prekey_public: "earlier-signed-prekey-public",
+      ratchet_pq_identity_key: "earlier-pq-secret",
+      ratchet_pq_identity_public: "earlier-pq-public",
+    };
+    let vault: EncryptedVault = { ...start, ratchet_previous_keys: [replaced] };
+
+    for (let index = 1; index <= SIGNED_PREKEY_RETAINED_LIMIT + 8; index++) {
+      vault = apply_signed_prekey_rotation(vault, fresh(index))!;
+    }
+
+    expect(vault.ratchet_previous_keys).toContainEqual(replaced);
+    expect(vault.ratchet_previous_keys).toHaveLength(
+      SIGNED_PREKEY_RETAINED_LIMIT + 1,
+    );
+  });
+
   it("bounds how many replaced keys are kept", () => {
     let vault = make_vault(0);
     const rotations = SIGNED_PREKEY_RETAINED_LIMIT + 8;

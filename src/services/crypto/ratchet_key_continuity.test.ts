@@ -65,6 +65,22 @@ function vault_with(
 }
 
 describe("merge_ratchet_key_history", () => {
+  it("keeps the replaced post-quantum secret of the current identity past the cap", () => {
+    const only_copy = {
+      ...large_key_set("now"),
+      ratchet_pq_identity_public: "pqpub-replaced",
+    };
+    const merged = merge_ratchet_key_history(key_set("now"), [
+      ...Array.from({ length: RATCHET_PREVIOUS_KEYS_LIMIT + 20 }, (_, i) =>
+        large_key_set(`old-${i}`),
+      ),
+      only_copy,
+    ]);
+
+    expect(merged).toHaveLength(RATCHET_PREVIOUS_KEYS_LIMIT);
+    expect(merged.at(-1)).toEqual(only_copy);
+  });
+
   it("drops duplicates and the current set", () => {
     const merged = merge_ratchet_key_history(
       key_set("now"),

@@ -157,6 +157,28 @@ describe("recover_ratchet_keys_from_history", () => {
     expect(publics?.length).toBeGreaterThan(32);
   });
 
+  it("keeps the replaced post-quantum secret of the current identity", async () => {
+    const only_copy = {
+      ...key_set("current"),
+      ratchet_signed_prekey_public: "earlier-spk-pub",
+      ratchet_pq_identity_key: "replaced-pq-secret",
+    };
+
+    memory_vault = vault_with("current", []);
+    memory_vault.ratchet_previous_keys = [
+      ...Array.from({ length: 40 }, (_, i) => ({
+        ...key_set(`large-${i}`),
+        ratchet_identity_key: "x".repeat(20 * 1024),
+      })),
+      only_copy,
+    ];
+
+    const recovered = await recover_ratchet_keys_from_history();
+
+    expect(recovered?.ratchet_previous_keys).toHaveLength(32);
+    expect(recovered?.ratchet_previous_keys).toContainEqual(only_copy);
+  });
+
   it("writes nothing when history holds no unknown identity", async () => {
     archived_vault = vault_with("older", []);
 

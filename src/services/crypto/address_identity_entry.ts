@@ -66,7 +66,11 @@ export interface AddressEntryVerification {
   endorsers: string[];
 }
 
-const key_set_cache = new Map<string, RatchetKeySet | null>();
+export interface AddressKeySet extends RatchetKeySet {
+  address_form: string;
+}
+
+const key_set_cache = new Map<string, AddressKeySet | null>();
 
 export function clear_address_key_set_cache(): void {
   key_set_cache.clear();
@@ -163,8 +167,15 @@ function derive_pq_identity(
     source.ratchet_pq_identity_seed,
   );
 
-  if (!account_secret) return null;
+  return account_secret
+    ? derive_address_pq_identity(account_secret, form)
+    : null;
+}
 
+export function derive_address_pq_identity(
+  account_secret: string,
+  form: string,
+): { secret: string; public_key: string } | null {
   let secret_bytes: Uint8Array | null = null;
   let seed: Uint8Array | null = null;
 
@@ -207,7 +218,7 @@ function key_set_cache_key(source: RatchetKeySet, form: string): string {
 export function derive_address_key_set(
   source: RatchetKeySet,
   address_form: string,
-): RatchetKeySet | null {
+): AddressKeySet | null {
   const form = normalize_identity_address(address_form);
 
   if (!form) return null;
@@ -226,9 +237,10 @@ export function derive_address_key_set(
   );
   const pq_identity = derive_pq_identity(source, form);
 
-  const derived: RatchetKeySet | null =
+  const derived: AddressKeySet | null =
     identity && signed_prekey
       ? {
+          address_form: form,
           ratchet_identity_key: identity.identity_jwk,
           ratchet_identity_public: identity.identity_public,
           ratchet_signed_prekey: signed_prekey.identity_jwk,
@@ -252,7 +264,7 @@ export function derive_address_key_set(
 export function address_receiver_key_sets(
   vault: EncryptedVault,
   address: string,
-): RatchetKeySet[] {
+): AddressKeySet[] {
   const forms = receiver_address_forms(address);
 
   if (forms.length === 0) return [];
@@ -268,7 +280,7 @@ export function address_receiver_key_sets(
         previous.ratchet_signed_prekey_public,
     ),
   ];
-  const sets: RatchetKeySet[] = [];
+  const sets: AddressKeySet[] = [];
 
   for (const source of sources) {
     for (const form of forms) {
