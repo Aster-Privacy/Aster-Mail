@@ -624,6 +624,106 @@ describe("bootstrap message for an established session", () => {
     };
   }
 
+  async function reopen_on_new_device(restarted: boolean) {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault);
+    publish("davidw", sender_vault);
+
+    restore(new Map());
+    const first = await send("first", sender_vault);
+    const sender_store = snapshot();
+
+    restore(new Map());
+    expect(await receive(first, receiver_vault, "m1")).toBe("first");
+    h.vault = receiver_vault;
+    const session = (await load_ratchet_state(
+      await derive_conversation_id(RECIPIENT, SENDER),
+    ))!;
+    const sealed = await session.encrypt("answer");
+
+    await save_ratchet_state(session);
+    const answer = build_ratchet_envelope(
+      receiver_vault.ratchet_identity_public!,
+      { [SENDER]: { ephemeral_key: "", ...sealed } },
+    );
+    const receiver_store = snapshot();
+
+    restore(sender_store);
+    expect(await read_reply(answer, sender_vault, "r1")).toBe("answer");
+    const second = await send_in_session("second", sender_vault);
+
+    restore(receiver_store);
+    expect(await receive(second, receiver_vault, "m2")).toBe("second");
+
+    const conversation_id = await derive_conversation_id(RECIPIENT, SENDER);
+    const current = (await load_ratchet_state(conversation_id))!;
+    const server_copy = await current.serialize();
+
+    receiver_vault.data_kek_random = true;
+    h.vault = receiver_vault;
+    const sync_key = (await get_sync_encryption_key())!;
+
+    reset_ratchet_sync_memory();
+    await sync_ratchet_to_server(
+      DoubleRatchet.deserialize(server_copy),
+      sync_key,
+    );
+    const uploaded = vi.mocked(api_client.post).mock.calls.at(-1)![1] as object;
+
+    restore(new Map());
+    const opening = restarted ? await send("restarted", sender_vault) : first;
+
+    restore(new Map());
+    localStorage.clear();
+    reset_ratchet_sync_memory();
+    forget_held_sync_floors();
+
+    const answer_get = vi.mocked(api_client.get).getMockImplementation()!;
+
+    vi.mocked(api_client.get).mockImplementation((async (
+      ...args: Parameters<typeof answer_get>
+    ) =>
+      args[0].includes("/ratchet/state/")
+        ? { data: { ...uploaded, state_version: 1 } }
+        : answer_get(...args)) as never);
+    vi.mocked(api_client.put).mockClear();
+    vi.mocked(api_client.post).mockClear();
+
+    try {
+      const shown = await receive(
+        opening,
+        receiver_vault,
+        restarted ? "m3" : "m1",
+      );
+      const writes = [
+        ...vi.mocked(api_client.put).mock.calls,
+        ...vi.mocked(api_client.post).mock.calls,
+      ].filter(([url]) => String(url).endsWith("/ratchet/state"));
+
+      return { shown, writes, local: stored_ratchet_states() };
+    } finally {
+      vi.mocked(api_client.get).mockImplementation(answer_get);
+    }
+  }
+
+  it("keeps the server session when a new device reopens its opening message", async () => {
+    const { shown, writes, local } = await reopen_on_new_device(false);
+
+    expect(shown).toBe("first");
+    expect(writes).toHaveLength(0);
+    expect(local).toHaveLength(0);
+  });
+
+  it("saves a new session that the server copy has never received", async () => {
+    const { shown, writes, local } = await reopen_on_new_device(true);
+
+    expect(shown).toBe("restarted");
+    expect(writes.length).toBeGreaterThan(0);
+    expect(local.length).toBeGreaterThan(0);
+  });
+
   it("keeps the established session when an unconfirmed identity bootstraps", async () => {
     const { receiver_vault, sender_vault, sender_store, receiver_store } =
       await establish();

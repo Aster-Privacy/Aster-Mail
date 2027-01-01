@@ -23,9 +23,11 @@ import type { DoubleRatchet, SerializedState } from "./double_ratchet";
 import { get_sync_encryption_key } from "./ratchet_conversation";
 import { snapshot_ratchet_state } from "./ratchet_held_session";
 import {
+  seen_chains,
   server_replacement_supersedes,
   server_session_predates,
 } from "./ratchet_state_merge";
+import { same_point_x } from "./p256_point_form";
 import { load_ratchet_from_server } from "./ratchet_sync";
 
 import { ignore_error } from "@/lib/ignore_error";
@@ -67,4 +69,25 @@ export async function load_usable_server_session(
 
     return null;
   }
+}
+
+export function session_already_on_chain(
+  snapshot: SerializedState,
+  dh_public: string,
+): boolean {
+  return (
+    same_point_x(snapshot.state.dh_remote_public, dh_public) ||
+    seen_chains(snapshot.state).some((chain) =>
+      same_point_x(chain.dh_public, dh_public),
+    )
+  );
+}
+
+export async function server_session_holds_chain(
+  conversation_id: string,
+  dh_public: string,
+): Promise<boolean> {
+  const server = await load_usable_server_session(conversation_id, null);
+
+  return !!server && session_already_on_chain(server.snapshot, dh_public);
 }
