@@ -1293,6 +1293,7 @@ describe("bootstrap message for an established session", () => {
 
       if (!kept_here) forget_archived_sessions();
       server_copy.state.epoch = 7;
+      server_copy.state.updated_at = Date.now();
       await sync_ratchet_to_server(
         DoubleRatchet.deserialize(server_copy),
         sync_key,
@@ -1326,6 +1327,52 @@ describe("bootstrap message for an established session", () => {
       expect(is_unauthenticated_plaintext("late", "m-late")).toBe(!kept_here);
     },
   );
+
+  it("keeps a second session start over a server copy of the first with more steps", async () => {
+    const { receiver_vault, sender_vault, sender_store } = await establish();
+    const conversation_id = await derive_conversation_id(RECIPIENT, SENDER);
+    const receiver_store = snapshot();
+    const first_session = await (await load_ratchet_state(
+      conversation_id,
+    ))!.serialize();
+
+    restore(sender_store);
+    clear_local_ratchet_states();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const second_start = await send("second start", sender_vault);
+
+    restore(receiver_store);
+    h.vault = receiver_vault;
+    first_session.state.epoch = 5;
+    receiver_vault.data_kek_random = true;
+
+    const sync_key = await get_sync_encryption_key();
+    const response = await upload_server_copy(first_session, sync_key!);
+    const answer = vi.mocked(api_client.get).getMockImplementation()!;
+
+    reset_ratchet_sync_memory();
+    vi.mocked(api_client.get).mockImplementation((async (
+      ...args: Parameters<typeof answer>
+    ) =>
+      args[0].includes("/ratchet/state/")
+        ? response
+        : answer(...args)) as never);
+
+    try {
+      expect(await receive(second_start, receiver_vault, "m2")).toBe(
+        "second start",
+      );
+
+      const active = await stored_session();
+
+      expect(active.state.root_key).not.toBe(first_session.state.root_key);
+      expect(
+        (await load_archived_ratchet_states(conversation_id)).length,
+      ).toBeGreaterThan(0);
+    } finally {
+      vi.mocked(api_client.get).mockImplementation(answer);
+    }
+  });
 
   it("never verifies a message of the earlier identity under the new one", async () => {
     const { receiver_vault, next_vault, late } =
@@ -1943,6 +1990,7 @@ describe("bootstrap message for an established session", () => {
 
       expect(before.state.epoch).toBeLessThan(7);
       server_copy.state.epoch = copy_epoch;
+      server_copy.state.updated_at = Date.now();
 
       const sync_key = await derive_ratchet_sync_key(
         new Uint8Array(32).fill(5),
@@ -4034,6 +4082,7 @@ describe("bootstrap message for an established session", () => {
       sender_vault.ratchet_identity_public,
     );
     older.state.epoch = 7;
+    older.state.updated_at = Date.now() + 60_000;
     older.state.weak_bootstrap = false;
 
     const response = await upload_server_copy(older, sync_key!);

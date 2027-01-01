@@ -102,6 +102,13 @@ function with_epoch(state: SerializedState, epoch: number): SerializedState {
   return { ...state, state: { ...state.state, epoch } };
 }
 
+function with_updated_at(
+  state: SerializedState,
+  updated_at: number,
+): SerializedState {
+  return { ...state, state: { ...state.state, updated_at } };
+}
+
 function with_created_at(
   state: SerializedState,
   created_at: number,
@@ -164,8 +171,8 @@ describe("the session a merge leaves behind", () => {
     const local = await receive_out_of_order("identity-b");
 
     await archive_session_left_by_merge(
-      with_epoch(local.state, 1),
-      with_epoch(server.state, 5),
+      with_created_at(with_epoch(local.state, 1), 1_000),
+      with_created_at(with_epoch(server.state, 5), 2_000),
       true,
     );
 
@@ -178,12 +185,30 @@ describe("the session a merge leaves behind", () => {
     const local = await receive_out_of_order("identity-a");
 
     await archive_session_left_by_merge(
-      with_epoch(local.state, 5),
-      with_epoch(server.state, 1),
+      with_created_at(with_epoch(local.state, 5), 1_000),
+      with_created_at(with_epoch(server.state, 1), 1_000),
       true,
     );
 
     expect(await load_archived_ratchet_states(CONVERSATION)).toHaveLength(0);
+  });
+
+  it("opens delayed mail of an older session of the same sender", async () => {
+    const earlier = await receive_out_of_order("identity-a");
+    const restarted = await receive_out_of_order("identity-a");
+    const local = with_created_at(with_epoch(restarted.state, 1), 2_000);
+    const server = with_updated_at(
+      with_created_at(with_epoch(earlier.state, 5), 1_000),
+      1_500,
+    );
+    const archived = await archive_session_left_by_merge(local, server, true);
+    const merged = merge_ratchet_states(local, server, true, archived);
+
+    expect(merged.state.root_key).toBe(local.state.root_key);
+    expect((await open_archived(earlier.delayed))?.plaintext).toBe("delayed");
+    expect(
+      await DoubleRatchet.deserialize(merged).decrypt(restarted.delayed),
+    ).toBe("delayed");
   });
 
   it("does not replace a newer archived copy of the same session", async () => {
@@ -233,8 +258,11 @@ describe("the session a merge leaves behind", () => {
 
     await next.receiver.decrypt(await next.sender.encrypt("restarted"));
 
-    const server = with_epoch(earlier.state, 7);
     const opened = await next.receiver.serialize();
+    const server = with_updated_at(
+      with_epoch(earlier.state, 7),
+      opened.state.created_at + 1,
+    );
     const current = {
       ...opened,
       state: { ...opened.state, received_chains: seen_chains(server.state) },
