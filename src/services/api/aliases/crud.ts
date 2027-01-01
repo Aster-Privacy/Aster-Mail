@@ -300,6 +300,42 @@ export async function bulk_create_aliases(
   return created;
 }
 
+async function bulk_create_item(address: string): Promise<BulkCreateAliasItem> {
+  const at = address.lastIndexOf("@");
+  const local_part = address.slice(0, at).toLowerCase().trim();
+  const domain = address.slice(at + 1);
+  const [alias_hash, routing_hash, legacy_routing_hash, sealed] =
+    await Promise.all([
+      compute_alias_hash(local_part, domain),
+      compute_routing_hash(local_part, domain),
+      compute_legacy_routing_hash(local_part, domain),
+      encrypt_alias_field(local_part),
+    ]);
+
+  return {
+    encrypted_local_part: sealed.encrypted,
+    local_part_nonce: sealed.nonce,
+    alias_address_hash: alias_hash,
+    routing_address_hash: routing_hash,
+    domain,
+    ...claimed_name_field(local_part, domain),
+    ...(legacy_routing_hash
+      ? { legacy_routing_address_hash: legacy_routing_hash }
+      : {}),
+  };
+}
+
+export async function create_aliases(
+  addresses: string[],
+  captcha_token?: string,
+): Promise<ApiResponse<BulkCreateAliasResponse>> {
+  return bulk_create_aliases(
+    await Promise.all(addresses.map(bulk_create_item)),
+    captcha_token,
+    addresses,
+  );
+}
+
 export async function get_alias_preferences(): Promise<
   ApiResponse<AliasPreferences>
 > {

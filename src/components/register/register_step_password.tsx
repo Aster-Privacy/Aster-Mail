@@ -34,8 +34,9 @@ import {
   OnboardingInput,
   StepShell,
 } from "@/components/register/register_shared";
-import { PASSWORD_MIN_LENGTH, clamp_password } from "@/services/sanitize";
-import { marketing_url } from "@/lib/site_hosts";
+import { PasswordHint } from "@/components/register/password_hint";
+import { clamp_password } from "@/services/sanitize";
+import { sign_up_page_url } from "@/lib/site_hosts";
 
 interface RegisterStepPasswordProps {
   reg: UseRegistrationReturn;
@@ -60,59 +61,12 @@ const OnboardingInputWithEndContent = ({
   </div>
 );
 
-const RuleIcon = ({ met }: { met: boolean }) => (
-  <svg
-    aria-hidden="true"
-    className="h-4 w-4"
-    fill="none"
-    stroke="currentColor"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    viewBox="0 0 16 16"
-  >
-    {met ? (
-      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" strokeWidth="2" />
-    ) : (
-      <circle cx="8" cy="8" r="5.25" strokeWidth="1.5" />
-    )}
-  </svg>
-);
-
-interface RuleRowProps {
-  label: string;
-  met: boolean;
-}
-
-const RuleRow = ({ label, met }: RuleRowProps) => (
-  <li className="flex items-center gap-2.5">
-    <span
-      className={`flex-shrink-0 transition-all duration-200 ${
-        met ? "text-[var(--color-success)]" : "text-txt-muted"
-      }`}
-    >
-      <RuleIcon met={met} />
-    </span>
-    <span
-      className={`text-[13px] transition-colors duration-200 ${
-        met ? "text-txt-primary" : "text-txt-tertiary"
-      }`}
-    >
-      {label}
-    </span>
-  </li>
-);
-
-const TERMS_URL = marketing_url("/terms");
-const PRIVACY_URL = marketing_url("/privacy");
+const TERMS_URL = sign_up_page_url("/terms");
+const PRIVACY_URL = sign_up_page_url("/privacy");
 
 export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
   const is_captcha_pending = !!TURNSTILE_SITE_KEY && !reg.captcha_token;
   const password = reg.password;
-  const has_length = password.length >= PASSWORD_MIN_LENGTH;
-  const has_case = /[a-z]/.test(password) && /[A-Z]/.test(password);
-  const has_number = /[0-9]/.test(password);
-  const has_match =
-    reg.confirm_password.length > 0 && reg.confirm_password === password;
   const mismatch_message = reg.t("auth.passwords_do_not_match_register");
   const is_mismatch_error = reg.error === mismatch_message;
   const is_password_error = !!reg.error && !is_mismatch_error;
@@ -144,8 +98,7 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
             ? reg.t("settings.hide_password_toggle")
             : reg.t("settings.show_password_toggle")
         }
-        className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:text-txt-primary focus:outline-none"
-        tabIndex={-1}
+        className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:text-txt-primary"
         type="button"
         onClick={toggle}
       >
@@ -199,6 +152,8 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
               )}
               id="register_password"
               maxLength={128}
+              aria-describedby="register_password_hint"
+              aria-invalid={is_password_error || undefined}
               placeholder={reg.t("auth.enter_password_placeholder")}
               status={is_password_error ? "error" : "default"}
               type={reg.is_password_visible ? "text" : "password"}
@@ -222,6 +177,8 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
               )}
               id="register_confirm_password"
               maxLength={128}
+              aria-describedby="register_password_hint"
+              aria-invalid={is_mismatch_error || undefined}
               placeholder={reg.t("auth.confirm_password_placeholder")}
               status={is_mismatch_error ? "error" : "default"}
               type={reg.is_confirm_password_visible ? "text" : "password"}
@@ -234,21 +191,10 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
           </OnboardingField>
         </div>
 
-        <ul
-          aria-label={reg.t("auth.password_requirements")}
-          className="mt-4 flex flex-col gap-2 rounded-[var(--aster-radius-field,16px)] bg-[var(--aster-field-bg,color-mix(in_srgb,var(--text-primary)_7%,var(--bg-primary)))] px-4 py-3.5"
-        >
-          <RuleRow
-            label={reg.t("auth.password_rule_length")}
-            met={has_length}
-          />
-          <RuleRow label={reg.t("auth.password_rule_case")} met={has_case} />
-          <RuleRow
-            label={reg.t("auth.password_rule_number")}
-            met={has_number}
-          />
-          <RuleRow label={reg.t("auth.passwords_match")} met={has_match} />
-        </ul>
+        <PasswordHint
+          confirm_password={reg.confirm_password}
+          password={password}
+        />
 
         <AnimatePresence initial={false}>
           {reg.error && (
@@ -261,9 +207,7 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
               style={{ color: "var(--color-danger)" }}
               transition={{ duration: 0.15 }}
             >
-              <span className="block pt-2">
-                {reg.error}
-              </span>
+              <span className="block pt-2">{reg.error}</span>
             </motion.p>
           )}
         </AnimatePresence>

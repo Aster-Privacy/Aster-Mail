@@ -23,6 +23,9 @@ export type RegistrationStep =
   | "email"
   | "password"
   | "generating"
+  | "source"
+  | "bring_mail"
+  | "setup_mail"
   | "recovery_key"
   | "recovery_email"
   | "recovery_email_verification"
@@ -48,8 +51,9 @@ export const page_transition = {
 };
 
 export interface AlertProps {
+  id?: string;
   message: string;
-  is_dark: boolean;
+  is_centered?: boolean;
 }
 
 export const TRUSTED_REDIRECT_DOMAINS = [

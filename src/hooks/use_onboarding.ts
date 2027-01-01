@@ -18,7 +18,13 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useState, useEffect, useCallback, useRef } from "react";
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 
 import {
   get_onboarding_state,
@@ -28,6 +34,10 @@ import {
 } from "@/services/api/onboarding";
 import { use_auth } from "@/contexts/auth_context";
 import { ignore_error } from "@/lib/ignore_error";
+import {
+  is_purchase_welcome_open,
+  subscribe_purchase_welcome_open,
+} from "@/lib/checkout_confirmation";
 import {
   clear_first_run_tour,
   is_first_run_tour_pending,
@@ -215,8 +225,14 @@ export function use_onboarding(): UseOnboardingReturn {
     };
   }, []);
 
+  const is_welcome_open = useSyncExternalStore(
+    subscribe_purchase_welcome_open,
+    is_purchase_welcome_open,
+  );
+
   const should_show_onboarding =
     has_initialized &&
+    !is_welcome_open &&
     !is_loading &&
     !is_completed &&
     !is_skipped &&

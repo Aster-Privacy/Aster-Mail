@@ -58,6 +58,7 @@ interface OAuthFolderPickerModalProps {
   account_token: string | null;
   is_submitting?: boolean;
   for_import?: boolean;
+  import_choice?: boolean;
   on_cancel: () => void;
   on_confirm: (result: OAuthFolderPickerResult) => void;
 }
@@ -66,6 +67,7 @@ export function OAuthFolderPickerModal({
   account_token,
   is_submitting = false,
   for_import = false,
+  import_choice,
   on_cancel,
   on_confirm,
 }: OAuthFolderPickerModalProps) {
@@ -73,7 +75,9 @@ export function OAuthFolderPickerModal({
   const [listed, set_listed] = useState<OAuthFolderList | null>(null);
   const [folders, set_folders] = useState<PickerFolder[]>([]);
   const [selected, set_selected] = useState<Set<string>>(new Set());
-  const [import_existing, set_import_existing] = useState(for_import);
+  const [import_existing, set_import_existing] = useState(
+    import_choice ?? for_import,
+  );
   const [is_loading, set_is_loading] = useState(false);
   const [load_failed, set_load_failed] = useState(false);
   const [load_error, set_load_error] = useState<string | undefined>();
@@ -126,7 +130,7 @@ export function OAuthFolderPickerModal({
     set_listed(null);
     set_folders([]);
     set_selected(new Set());
-    set_import_existing(for_import);
+    set_import_existing(import_choice ?? for_import);
     if (!account_token) return;
     let stale = false;
 
@@ -135,7 +139,7 @@ export function OAuthFolderPickerModal({
     return () => {
       stale = true;
     };
-  }, [account_token, for_import, load]);
+  }, [account_token, for_import, import_choice, load]);
 
   const toggle = (name: string, checked: boolean) => {
     set_selected((previous) => {
@@ -262,21 +266,23 @@ export function OAuthFolderPickerModal({
                 ))}
               </div>
             </IslandSection>
-            <IslandSection bare>
-              <Island>
-                <SettingToggleRow
-                  checked={import_existing}
-                  description={
-                    import_existing
-                      ? t("settings.import_existing_mail_on")
-                      : t("settings.import_existing_mail_off")
-                  }
-                  disabled={is_submitting}
-                  label={t("settings.import_existing_mail")}
-                  on_change={set_import_existing}
-                />
-              </Island>
-            </IslandSection>
+            {import_choice === undefined && (
+              <IslandSection bare>
+                <Island>
+                  <SettingToggleRow
+                    checked={import_existing}
+                    description={
+                      import_existing
+                        ? t("settings.import_existing_mail_on")
+                        : t("settings.import_existing_mail_off")
+                    }
+                    disabled={is_submitting}
+                    label={t("settings.import_existing_mail")}
+                    on_change={set_import_existing}
+                  />
+                </Island>
+              </IslandSection>
+            )}
           </IslandSections>
         )}
       </ModalBody>

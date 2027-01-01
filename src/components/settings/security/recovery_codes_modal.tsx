@@ -878,8 +878,13 @@ function ProfileRecoveryCodes({
     }
   };
 
-  const handle_print = () => {
-    print_recovery_codes(user?.email ?? "", plain_codes, t);
+  const handle_print = async () => {
+    try {
+      await print_recovery_codes(user?.email ?? "", plain_codes, t);
+    } catch (err) {
+      if (import.meta.env.DEV) console.error(err);
+      show_toast(t("common.download_failed"), "error");
+    }
   };
 
   const handle_modal_close = useCallback(() => {
