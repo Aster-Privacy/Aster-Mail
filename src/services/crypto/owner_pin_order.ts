@@ -33,6 +33,7 @@ import {
   is_settled,
   load_identity_pin,
   load_owner_pin,
+  settled_value,
   type StoredIdentityPin,
   type StoredOwnerKeyPin,
 } from "./ratchet_pin_records";
@@ -86,6 +87,26 @@ export async function is_user_confirmed_owner_pin(
     owner.value.confirmed === true ||
     is_owner_verified_by_hand(slot, owner.value.fingerprint)
   );
+}
+
+export async function hold_back_earlier_owner_pin_in_lock(
+  slot: ContactSlot,
+  history: ContactRead<string[]>,
+  identity_pinned_at: number,
+): Promise<void> {
+  if (!is_settled(history) || !settled_value(history)?.length) return;
+
+  const owner = await load_owner_pin(slot);
+
+  if (owner.state !== "found" || owner.conflict) return;
+  if (await is_user_confirmed_owner_pin(slot)) return;
+
+  await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
+    ...owner.value,
+    pinned_at: Math.min(owner.value.pinned_at, identity_pinned_at - 1),
+    saved_late: true,
+    held_back: true,
+  } satisfies StoredOwnerKeyPin);
 }
 
 export async function is_identity_pin_absent(
@@ -214,7 +235,7 @@ export async function known_owner_pin_status(
   { identity_key, commit, origin }: OwnerPinUse,
 ): Promise<"first" | "ok" | "unknown"> {
   if (await is_late_owner_pin(slot, owner)) {
-    if (origin === "mail") return "unknown";
+    if (origin === "mail") return owner.held_back ? "ok" : "unknown";
     if (
       identity_key !== undefined &&
       (await contradicts_identity_pin(slot, pin_id, identity_key))

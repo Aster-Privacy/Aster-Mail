@@ -240,6 +240,7 @@ beforeAll(async () => {
 }, 30000);
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.useRealTimers();
 });
 
@@ -346,13 +347,55 @@ describe("contact known only from received mail", () => {
     await expect_refused("one");
   });
 
-  it("sends to the received identity and follows the owner key later", async () => {
+  it("asks before a new identity after a first send under an unconfirmed owner key", async () => {
+    await settle_mail_signed_by(later_owner);
+    await publish(later_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+
+    await publish(later_owner, later_keys);
+    await expect_refused("two");
+    expect(await saved_identity()).toBe(
+      await fingerprint_of(first_keys.identity_public),
+    );
+  });
+
+  it("keeps sending and verifying mail for the received identity", async () => {
     expect(await settle_mail_signed_by(first_owner)).toBe("verified");
+    await publish(first_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+    expect(await send("two")).not.toBeNull();
+    expect(await settle_mail_signed_by(first_owner)).toBe("verified");
+    expect(await get_recipient_identity_status(CONTACT)).toBe("unchanged");
+  });
+
+  it("follows a confirmed owner key after the first send", async () => {
+    await replace_owner_key_pin(CONTACT, first_owner.publicKey);
     await publish(first_owner, first_keys);
     expect(await send("one")).not.toBeNull();
 
     await publish(first_owner, later_keys);
     expect(await send("two")).not.toBeNull();
+  });
+
+  it("follows an endorsed rotation after the first send", async () => {
+    vi.stubEnv("VITE_ADDRESS_IDENTITY_MODE", "1");
+
+    const first = await publish_address_entry(first_owner, first_keys);
+
+    await write_contact_entry(
+      SENDER_HISTORY_PREFIX,
+      (await open_pin_contact(CONTACT))!,
+      [first],
+    );
+    await settle_mail_signed_by(first_owner);
+    expect(await send("one")).not.toBeNull();
+
+    const later = await publish_address_entry(first_owner, later_keys, [
+      first_keys,
+    ]);
+
+    expect(await send("two")).not.toBeNull();
+    expect(await saved_identity()).toBe(await fingerprint_of(later));
   });
 
   it("follows an owner key the user confirmed", async () => {

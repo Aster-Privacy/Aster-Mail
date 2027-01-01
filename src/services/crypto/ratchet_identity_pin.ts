@@ -82,6 +82,7 @@ import {
 } from "./ratchet_pin_records";
 import {
   contradicts_identity_pin,
+  hold_back_earlier_owner_pin_in_lock,
   is_identity_pin_absent,
   is_user_confirmed_owner_pin,
   known_owner_pin_status,
@@ -468,8 +469,9 @@ async function pin_identity_in_lock(
   let read = await load_identity_pin(slot);
 
   if (read.state === "absent") {
+    const history = await read_sender_history(slot);
     const refusal = await unpinned_history_refusal(
-      await read_sender_history(slot),
+      history,
       fingerprint,
       endorsed || (verified && (await is_user_confirmed_owner_pin(slot))),
       endorsers,
@@ -478,10 +480,14 @@ async function pin_identity_in_lock(
     if (refusal) return refusal;
     if (!commit) return "first";
 
+    const pinned_at = Date.now();
+
+    await hold_back_earlier_owner_pin_in_lock(slot, history, pinned_at);
+
     const created = await create_contact_entry(IDENTITY_PIN_PREFIX, slot, {
       fingerprint,
       verified,
-      pinned_at: Date.now(),
+      pinned_at,
       pq_seen: advertises_pq,
       ...signed_pq_field(signs_pq),
       x3dh_seen: highest_x3dh_seen(null, advertised_x3dh),
@@ -637,10 +643,18 @@ export async function adopt_endorsed_identity_in_lock(
   let read = await load_identity_pin(slot);
 
   if (read.state === "absent") {
+    const pinned_at = Date.now();
+
+    await hold_back_earlier_owner_pin_in_lock(
+      slot,
+      await read_sender_history(slot),
+      pinned_at,
+    );
+
     const created = await create_contact_entry(IDENTITY_PIN_PREFIX, slot, {
       fingerprint,
       verified: false,
-      pinned_at: Date.now(),
+      pinned_at,
       pq_seen: false,
       ...rooted_field(true),
     } satisfies StoredIdentityPin);
