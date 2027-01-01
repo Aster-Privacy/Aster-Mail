@@ -35,6 +35,7 @@ import {
   is_opened_without_attachment_list,
   listed_attachment_rows,
 } from "@/services/crypto/inbound_attachment_keys";
+import { is_off_sent_file_list } from "@/services/crypto/sent_file_list";
 import {
   is_unkeyed_nonce,
   read_keyed_row_meta,
@@ -56,7 +57,7 @@ import {
 } from "@/services/decrypted_mime_attachments";
 import { is_opened_pgp_wrapper } from "@/services/original_attachment_names";
 
-export type ForwardDropReason = "undecryptable" | "unavailable";
+export type ForwardDropReason = "undecryptable" | "unavailable" | "changed";
 
 export interface LoadForwardAttachmentsOptions {
   body_html?: string;
@@ -311,6 +312,7 @@ export async function load_forward_attachments(
   let running_total = existing_bytes;
   let dropped = 0;
   let unavailable = 0;
+  let changed = 0;
 
   for (const result of meta_results) {
     if (is_cancelled?.()) return carried;
@@ -321,6 +323,12 @@ export async function load_forward_attachments(
     }
 
     const { item, meta } = result.value;
+
+    if (is_off_sent_file_list(mail_item_id, item.seq_num, meta.session_key)) {
+      changed += 1;
+      if (meta.filename) missing_names.push(meta.filename);
+      continue;
+    }
 
     if (is_inline_source_attachment(meta, inline_cids, inline_filenames)) {
       continue;
@@ -371,8 +379,12 @@ export async function load_forward_attachments(
 
   if (dropped > 0) on_dropped?.(dropped, "undecryptable");
   if (unavailable > 0) on_dropped?.(unavailable, "unavailable");
-  if (dropped + unavailable > 0) {
-    on_missing?.({ names: missing_names, count: dropped + unavailable });
+  if (changed > 0) on_dropped?.(changed, "changed");
+  if (dropped + unavailable + changed > 0) {
+    on_missing?.({
+      names: missing_names,
+      count: dropped + unavailable + changed,
+    });
   }
 
   return carried;

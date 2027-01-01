@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { has_sealed_attachment_manifest } from "@/services/crypto/inbound_attachment_keys";
 import { on_vault_cleared } from "@/services/crypto/memory_key_store";
 import { sent_copy_encryption_scope } from "@/services/crypto/sent_encryption_evidence";
 
@@ -123,4 +124,22 @@ export function are_rows_on_sent_file_list(
 
     return !!key && rows.get(seq) === key;
   });
+}
+
+export function has_sent_file_list(mail_item_id: string): boolean {
+  return (
+    listed_keys.has(mail_item_id) &&
+    !has_sealed_attachment_manifest(mail_item_id)
+  );
+}
+
+export function is_off_sent_file_list(
+  mail_item_id: string,
+  seq: number,
+  key: string,
+): boolean {
+  return (
+    has_sent_file_list(mail_item_id) &&
+    listed_keys.get(mail_item_id)?.get(seq) !== key
+  );
 }

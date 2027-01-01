@@ -1570,6 +1570,8 @@ export const en: Translations = {
     emoji: "Emoji",
     recipients: "Recipients",
     encrypted_attachment: "Encrypted attachment",
+    forward_attachments_changed:
+      "Some attachments don't match the files sent with the original message, so they aren't included in this message.",
     forward_attachments_locked:
       "Some attachments are missing their encryption keys, so they aren't included in this message.",
     forward_attachments_unavailable:

@@ -1316,6 +1316,8 @@ const common_id_additional = {
   emoji: "Emoji",
   recipients: "Penerima",
   encrypted_attachment: "Lampiran terenkripsi",
+  forward_attachments_changed:
+    "Beberapa lampiran tidak cocok dengan file yang dikirim bersama pesan asli, sehingga tidak disertakan dalam pesan ini.",
   forward_attachments_locked:
     "Beberapa lampiran tidak disertakan dalam pesan ini karena kunci enkripsinya tidak tersedia.",
   forward_attachments_unavailable:

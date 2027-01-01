@@ -1320,6 +1320,8 @@ export const de = {
     emoji: "Emoji",
     recipients: "Empfänger",
     encrypted_attachment: "Verschlüsselter Anhang",
+    forward_attachments_changed:
+      "Einige Anhänge stimmen nicht mit den Dateien überein, die mit der ursprünglichen Nachricht gesendet wurden, und sind daher nicht in dieser Nachricht enthalten.",
     forward_attachments_locked:
       "Bei einigen Anhängen fehlt der Verschlüsselungsschlüssel, deshalb sind sie nicht in dieser Nachricht enthalten.",
     forward_attachments_unavailable:

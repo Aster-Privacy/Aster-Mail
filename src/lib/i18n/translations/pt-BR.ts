@@ -1336,6 +1336,8 @@ export const pt_br = {
     emoji: "Emoji",
     recipients: "Destinatários",
     encrypted_attachment: "Anexo criptografado",
+    forward_attachments_changed:
+      "Alguns anexos não correspondem aos arquivos enviados com a mensagem original e, por isso, não foram incluídos nesta mensagem.",
     forward_attachments_locked:
       "Alguns anexos estão sem a chave de criptografia, por isso não foram incluídos nesta mensagem.",
     forward_attachments_unavailable:

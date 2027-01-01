@@ -1476,6 +1476,8 @@ export const pl = {
     emoji: "Emotikony",
     recipients: "Odbiorcy",
     encrypted_attachment: "Zaszyfrowany załącznik",
+    forward_attachments_changed:
+      "Niektóre załączniki nie odpowiadają plikom wysłanym z oryginalną wiadomością, dlatego nie zostały dołączone do tej wiadomości.",
     forward_attachments_locked:
       "Brakuje kluczy szyfrowania niektórych załączników, więc nie zostały dołączone do tej wiadomości.",
     forward_attachments_unavailable:

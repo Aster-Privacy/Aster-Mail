@@ -1533,6 +1533,8 @@ export const hi = {
     emoji: "इमोजी",
     recipients: "प्राप्तकर्ता",
     encrypted_attachment: "एन्क्रिप्टेड अटैचमेंट",
+    forward_attachments_changed:
+      "कुछ अटैचमेंट मूल संदेश के साथ भेजी गई फ़ाइलों से मेल नहीं खाते, इसलिए वे इस संदेश में शामिल नहीं हैं।",
     forward_attachments_locked:
       "कुछ अटैचमेंट की एन्क्रिप्शन कुंजियां मौजूद नहीं हैं, इसलिए वे इस संदेश में शामिल नहीं हैं।",
     forward_attachments_unavailable: "कुछ अटैचमेंट इस संदेश में नहीं जोड़े जा सके।",

@@ -51,6 +51,10 @@ vi.mock("@/services/attachment_limits", () => ({
 }));
 
 import { load_forward_attachments } from "./forward_attachments";
+import {
+  clear_sent_file_lists,
+  record_sent_file_list,
+} from "./crypto/sent_file_list";
 import { clear_quote_basis, record_quote_basis } from "./quote_basis_store";
 
 import {
@@ -526,5 +530,58 @@ describe("load_forward_attachments with images pasted into the body", () => {
     });
 
     expect(carried.map((a) => a.name)).toEqual(["photo.png"]);
+  });
+});
+
+describe("forwarding a sent message that has a file list", () => {
+  const files = [
+    { filename: "kept.pdf", content_type: "application/pdf", bytes: 8 },
+    { filename: "other.pdf", content_type: "application/pdf", bytes: 16 },
+  ];
+  const record = (keys: string[]) =>
+    record_sent_file_list("mail-1", {
+      sent_encryption: { outside: 0, outside_pgp: 0, internal_readable: 0 },
+      attachment_manifest: keys.map((key, seq) => ({ seq, key })),
+    });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clear_sent_file_lists();
+    clear_attachment_keys();
+    stub_source_attachments(files);
+  });
+
+  it.each([
+    ["a file with another key", ["key-0", "sent-key"]],
+    ["a file that is not listed", ["key-0"]],
+  ])("leaves out %s and reports it", async (_name, keys) => {
+    const on_dropped = vi.fn();
+    const on_missing = vi.fn();
+
+    record(keys);
+
+    const carried = await load_forward_attachments("mail-1", {
+      on_dropped,
+      on_missing,
+    });
+
+    expect(carried.map((file) => file.name)).toEqual(["kept.pdf"]);
+    expect(on_dropped).toHaveBeenCalledWith(1, "changed");
+    expect(on_missing).toHaveBeenCalledWith({
+      names: ["other.pdf"],
+      count: 1,
+    });
+  });
+
+  it("keeps every listed file without a report", async () => {
+    const on_dropped = vi.fn();
+
+    record(["key-0", "key-1"]);
+
+    const carried = await load_forward_attachments("mail-1", { on_dropped });
+
+    expect(carried.map((file) => file.name)).toEqual(["kept.pdf", "other.pdf"]);
+    expect(on_dropped).not.toHaveBeenCalled();
+    clear_sent_file_lists();
   });
 });
