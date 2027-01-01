@@ -11196,6 +11196,7 @@ export interface AuthTranslations {
   link_proof_opened_hint: string;
   link_proof_skip_confirm: string;
   link_proof_approver_hint: string;
+  link_proof_approver_failed: string;
   link_proof_automatic: string;
   link_device_success_description: string;
   link_device_invalid_code: string;

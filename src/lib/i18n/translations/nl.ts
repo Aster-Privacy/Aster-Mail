@@ -13123,12 +13123,14 @@ export const nl = {
     link_proof_none: "Mijn andere apparaat toonde geen code",
     link_proof_skip_title: "Doorgaan zonder code?",
     link_proof_skip_description:
-      "Oudere versies van Aster Mail tonen geen code. Zonder code kan deze app niet bevestigen dat je accountsleutels van je andere apparaat komen. Als je andere apparaat een code toonde, ga dan terug en voer die in. Ga niet door als je browser aangaf dat je nieuwe apparaat het inloggen zelf afrondt. Ga terug en kies Nieuwe code ophalen.",
+      "Oudere versies van Aster Mail tonen geen code. Zonder code kan deze app niet bevestigen dat je accountsleutels van je andere apparaat komen. Ga niet door als je andere apparaat een fout of een code toonde, aangaf dat je nieuwe apparaat het inloggen zelf afrondt, of de nieuwste versie van Aster Mail gebruikt. Ga in plaats daarvan terug en kies Nieuwe code ophalen.",
     link_proof_opened_hint:
       "Als je andere apparaat geen code toonde, kies dan Nieuwe code ophalen. Typ de nieuwe code daarna zelf op je andere apparaat, zonder de browser vanuit deze app te openen.",
     link_proof_skip_confirm: "Doorgaan zonder code",
     link_proof_approver_hint:
-      "Als je nieuwe apparaat om een code vraagt, voer dan deze in. Houd deze pagina open totdat het nieuwe apparaat klaar is met inloggen.",
+      "Als je nieuwe apparaat om een code vraagt, voer dan deze in. Als het niet om een code vraagt, heb je deze niet nodig. Houd deze pagina open totdat het nieuwe apparaat klaar is met inloggen.",
+    link_proof_approver_failed:
+      "Als je nieuwe apparaat om een code vraagt, ga daar dan niet door. Kies Nieuwe code ophalen op het nieuwe apparaat en koppel het opnieuw.",
     link_proof_automatic:
       "Je nieuwe apparaat rondt het inloggen zelf af. Als het om een code vraagt, kies dan op dat apparaat Nieuwe code ophalen en begin opnieuw.",
     link_device_success_description:

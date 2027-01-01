@@ -13315,12 +13315,14 @@ export const de = {
     link_proof_none: "Mein anderes Gerät hat keinen Code angezeigt",
     link_proof_skip_title: "Ohne Code fortfahren?",
     link_proof_skip_description:
-      "Ältere Versionen von Aster Mail zeigen keinen Code an. Ohne Code kann diese App nicht bestätigen, dass Ihre Kontoschlüssel von Ihrem anderen Gerät stammen. Wenn Ihr anderes Gerät einen Code angezeigt hat, gehen Sie zurück und geben Sie ihn ein. Wenn Ihr Browser angibt, dass Ihr neues Gerät die Anmeldung selbst abschließt, fahren Sie nicht fort. Gehen Sie zurück und wählen Sie „Neuen Code holen“.",
+      "Ältere Versionen von Aster Mail zeigen keinen Code an. Ohne Code kann diese App nicht bestätigen, dass Ihre Kontoschlüssel von Ihrem anderen Gerät stammen. Fahren Sie nicht fort, wenn Ihr anderes Gerät einen Fehler oder einen Code angezeigt hat, wenn es angegeben hat, dass Ihr neues Gerät die Anmeldung selbst abschließt, oder wenn darauf die neueste Version von Aster Mail läuft. Gehen Sie stattdessen zurück und wählen Sie „Neuen Code holen“.",
     link_proof_opened_hint:
       "Wenn Ihr anderes Gerät keinen Code angezeigt hat, wählen Sie „Neuen Code holen“. Geben Sie dann den neuen Code auf Ihrem anderen Gerät selbst ein, ohne den Browser aus dieser App zu öffnen.",
     link_proof_skip_confirm: "Ohne Code fortfahren",
     link_proof_approver_hint:
-      "Wenn Ihr neues Gerät nach einem Code fragt, geben Sie diesen ein. Lassen Sie diese Seite geöffnet, bis die Anmeldung auf dem neuen Gerät abgeschlossen ist.",
+      "Wenn Ihr neues Gerät nach einem Code fragt, geben Sie diesen ein. Wenn es nicht danach fragt, benötigen Sie den Code nicht. Lassen Sie diese Seite geöffnet, bis die Anmeldung auf dem neuen Gerät abgeschlossen ist.",
+    link_proof_approver_failed:
+      "Wenn Ihr neues Gerät nach einem Code fragt, fahren Sie dort nicht fort. Wählen Sie auf dem neuen Gerät „Neuen Code holen“ und verknüpfen Sie es dann erneut.",
     link_proof_automatic:
       "Ihr neues Gerät schließt die Anmeldung selbst ab. Wenn es nach einem Code fragt, wählen Sie dort „Neuen Code holen“ und beginnen Sie von vorn.",
     link_device_success_description:

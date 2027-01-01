@@ -44,7 +44,9 @@ import {
   clear_link_codes,
   forget_link_code,
   mark_link_opened,
+  mark_proof_rejected,
   was_link_opened,
+  was_proof_rejected,
   create_link_secret,
   link_secret_for,
   load_link_codes,
@@ -226,6 +228,7 @@ export function DesktopCodeSignIn({
   const [proof_rejected, set_proof_rejected] = useState(false);
   const [link_opened, set_link_opened] = useState(false);
   const opened_codes_ref = useRef(new Set<string>());
+  const rejected_codes_ref = useRef(new Set<string>());
   const submit_proof_ref = useRef<((code: string | null) => void) | null>(null);
   const poll_ref = useRef<ReturnType<typeof setTimeout> | null>(null);
   const countdown_ref = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -294,6 +297,10 @@ export function DesktopCodeSignIn({
       set_link_opened(
         opened_codes_ref.current.has(link.code) || was_link_opened(link.code),
       );
+      set_proof_rejected(
+        rejected_codes_ref.current.has(link.code) ||
+          was_proof_rejected(link.code),
+      );
       set_flow_state("entering_proof");
     };
 
@@ -335,7 +342,10 @@ export function DesktopCodeSignIn({
         );
 
         if (result.error === LINK_PROOF_MISMATCH) {
-          if (verification.kind === "code") set_proof_rejected(true);
+          if (verification.kind === "code") {
+            rejected_codes_ref.current.add(link.code);
+            mark_proof_rejected(link.code);
+          }
           ask_for_proof(link, device_id, sealed_envelope);
 
           return;

@@ -13303,12 +13303,14 @@ export const fr = {
     link_proof_none: "Mon autre appareil n'a pas affiché de code",
     link_proof_skip_title: "Continuer sans code ?",
     link_proof_skip_description:
-      "Les anciennes versions d'Aster Mail n'affichent pas de code. Sans code, cette application ne peut pas confirmer que les clés de votre compte proviennent de votre autre appareil. Si votre autre appareil a affiché un code, revenez en arrière et saisissez-le. Si votre navigateur a indiqué que votre nouvel appareil termine la connexion automatiquement, ne continuez pas. Revenez en arrière et sélectionnez Obtenir un nouveau code.",
+      "Les anciennes versions d'Aster Mail n'affichent pas de code. Sans code, cette application ne peut pas confirmer que les clés de votre compte proviennent de votre autre appareil. Ne continuez pas si votre autre appareil a affiché une erreur ou un code, s'il a indiqué que votre nouvel appareil termine la connexion automatiquement ou s'il utilise la dernière version d'Aster Mail. Revenez plutôt en arrière et sélectionnez Obtenir un nouveau code.",
     link_proof_opened_hint:
       "Si votre autre appareil n'a pas affiché de code, sélectionnez Obtenir un nouveau code. Saisissez ensuite vous-même le nouveau code sur votre autre appareil, sans ouvrir le navigateur depuis cette application.",
     link_proof_skip_confirm: "Continuer sans code",
     link_proof_approver_hint:
-      "Si votre nouvel appareil demande un code, saisissez celui-ci. Gardez cette page ouverte jusqu'à ce que le nouvel appareil ait terminé la connexion.",
+      "Si votre nouvel appareil demande un code, saisissez celui-ci. S'il n'en demande pas, vous n'avez pas besoin du code. Gardez cette page ouverte jusqu'à ce que le nouvel appareil ait terminé la connexion.",
+    link_proof_approver_failed:
+      "Si votre nouvel appareil demande un code, ne continuez pas sur celui-ci. Sélectionnez Obtenir un nouveau code sur le nouvel appareil, puis associez-le de nouveau.",
     link_proof_automatic:
       "Votre nouvel appareil termine la connexion automatiquement. S'il demande un code, sélectionnez Obtenir un nouveau code sur cet appareil et recommencez.",
     link_device_success_description:

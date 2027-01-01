@@ -159,6 +159,34 @@ function choose_proof_source(fingerprint: string | null): link_proof_source {
     : { kind: "code", code: generate_proof_code() };
 }
 
+function LinkError({
+  children,
+  className,
+  is_hinted,
+}: {
+  children: ReactNode;
+  className: string;
+  is_hinted: boolean;
+}) {
+  const { t } = use_i18n();
+
+  return (
+    <div className={`${className} text-[13px] leading-relaxed text-center`}>
+      <p className="text-red-500" role="alert">
+        {children}
+      </p>
+      {is_hinted && (
+        <p
+          className="mt-2 text-txt-tertiary"
+          data-testid="link_proof_approver_failed"
+        >
+          {t("auth.link_proof_approver_failed")}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function LinkDeviceShell({
   children,
   heading,
@@ -603,6 +631,7 @@ function LinkDeviceFlow({
   });
   const [device_info, set_device_info] = useState<DeviceInfo | null>(null);
   const [error, set_error] = useState<string | null>(null);
+  const [has_sent_request, set_has_sent_request] = useState(false);
   const [is_verifying, set_is_verifying] = useState(false);
   const [replace_device_id, set_replace_device_id] = useState<string | null>(
     null,
@@ -706,12 +735,14 @@ function LinkDeviceFlow({
     const normalized = code_input.replace(/-/g, "");
 
     if (normalized.length !== 8) {
+      set_has_sent_request(false);
       set_error(t("auth.link_device_invalid_code"));
 
       return;
     }
 
     set_is_verifying(true);
+    set_has_sent_request(true);
     set_error(null);
 
     try {
@@ -773,6 +804,7 @@ function LinkDeviceFlow({
 
     set_page_state("sealing");
     set_error(null);
+    set_has_sent_request(true);
     set_replace_device_id(null);
 
     try {
@@ -807,9 +839,7 @@ function LinkDeviceFlow({
         : await encode_passphrase_secret();
 
       const normalized = code_input.replace(/-/g, "");
-      const proof_source = is_extension
-        ? null
-        : choose_proof_source(device_fingerprint);
+      const proof_source = choose_proof_source(device_fingerprint);
       let envelope: Uint8Array;
 
       try {
@@ -821,9 +851,7 @@ function LinkDeviceFlow({
             x25519_pk: base64url_decode(device_info.x25519_pk),
           },
           choose_envelope_version(device_info.envelope_versions),
-          proof_source
-            ? { link_code: normalized, source: proof_source }
-            : undefined,
+          { link_code: normalized, source: proof_source },
         );
       } finally {
         secret_bytes.fill(0);
@@ -1014,7 +1042,7 @@ function LinkDeviceFlow({
         back_label={t("auth.link_device_cancel")}
         heading={t("auth.link_device_upgrade_title")}
         on_back={handle_restart}
-        subheading={t("auth.link_device_upgrade_description")}
+        subheading={`${t("auth.link_device_upgrade_description")} ${t("auth.link_proof_approver_failed")}`}
       />
     );
   }
@@ -1226,7 +1254,9 @@ function LinkDeviceFlow({
         </Panel>
 
         {error && (
-          <p className="text-[13px] mt-4 text-center text-red-500">{error}</p>
+          <LinkError className="mt-4" is_hinted={has_sent_request}>
+            {error}
+          </LinkError>
         )}
 
         {replace_device_id ? (
@@ -1288,7 +1318,9 @@ function LinkDeviceFlow({
       />
 
       {error && (
-        <p className="text-[13px] mt-3 text-center text-red-500">{error}</p>
+        <LinkError className="mt-3" is_hinted={has_sent_request}>
+          {error}
+        </LinkError>
       )}
 
       <Button

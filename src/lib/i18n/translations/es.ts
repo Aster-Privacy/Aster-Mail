@@ -13169,12 +13169,14 @@ export const es = {
     link_proof_none: "Mi otro dispositivo no mostró ningún código",
     link_proof_skip_title: "¿Continuar sin un código?",
     link_proof_skip_description:
-      "Las versiones anteriores de Aster Mail no muestran un código. Sin él, esta app no puede confirmar que las claves de tu cuenta provienen de tu otro dispositivo. Si tu otro dispositivo mostró un código, vuelve atrás e introdúcelo. Si tu navegador indicó que tu nuevo dispositivo termina de iniciar sesión por sí solo, no continúes. Vuelve atrás y selecciona Obtener nuevo código.",
+      "Las versiones anteriores de Aster Mail no muestran un código. Sin él, esta app no puede confirmar que las claves de tu cuenta provienen de tu otro dispositivo. No continúes si tu otro dispositivo mostró un error o un código, si indicó que tu nuevo dispositivo termina de iniciar sesión por sí solo o si tiene la versión más reciente de Aster Mail. En su lugar, vuelve atrás y selecciona Obtener nuevo código.",
     link_proof_opened_hint:
       "Si tu otro dispositivo no mostró un código, selecciona Obtener nuevo código. Luego escribe tú el código nuevo en tu otro dispositivo, sin abrir el navegador desde esta app.",
     link_proof_skip_confirm: "Continuar sin un código",
     link_proof_approver_hint:
-      "Si tu nuevo dispositivo pide un código, introduce este. Mantén esta página abierta hasta que el nuevo dispositivo termine de iniciar sesión.",
+      "Si tu nuevo dispositivo pide un código, introduce este. Si no lo pide, no necesitas el código. Mantén esta página abierta hasta que el nuevo dispositivo termine de iniciar sesión.",
+    link_proof_approver_failed:
+      "Si tu nuevo dispositivo pide un código, no continúes en él. Selecciona Obtener nuevo código en el nuevo dispositivo y vuelve a vincularlo.",
     link_proof_automatic:
       "Tu nuevo dispositivo termina de iniciar sesión por sí solo. Si pide un código, selecciona Obtener nuevo código en ese dispositivo y empieza de nuevo.",
     link_device_success_description:

@@ -12305,12 +12305,14 @@ export const en: Translations = {
     link_proof_none: "My other device didn't show a code",
     link_proof_skip_title: "Continue without a code?",
     link_proof_skip_description:
-      "Older versions of Aster Mail don't show a code. Without one, this app can't confirm that your account keys came from your other device. If your other device showed a code, go back and enter it. If your browser said that your new device finishes signing in by itself, don't continue. Go back and select Get new code.",
+      "Older versions of Aster Mail don't show a code. Without one, this app can't confirm that your account keys came from your other device. Don't continue if your other device showed an error or a code, said that your new device finishes signing in by itself, or runs the latest version of Aster Mail. Go back and select Get new code instead.",
     link_proof_opened_hint:
       "If your other device didn't show a code, select Get new code. Then type the new code on your other device yourself, without opening the browser from this app.",
     link_proof_skip_confirm: "Continue without a code",
     link_proof_approver_hint:
-      "If your new device asks for a code, enter this one. Keep this page open until the new device finishes signing in.",
+      "If your new device asks for a code, enter this one. If it doesn't ask, you don't need the code. Keep this page open until the new device finishes signing in.",
+    link_proof_approver_failed:
+      "If your new device asks for a code, don't continue on it. Select Get new code on the new device, and then link it again.",
     link_proof_automatic:
       "Your new device finishes signing in by itself. If it asks for a code, select Get new code there and start over.",
     link_device_success_description:

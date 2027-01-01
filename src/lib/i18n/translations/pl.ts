@@ -13350,12 +13350,14 @@ export const pl = {
     link_proof_none: "Na drugim urządzeniu nie było kodu",
     link_proof_skip_title: "Kontynuować bez kodu?",
     link_proof_skip_description:
-      "Starsze wersje Aster Mail nie pokazują kodu. Bez niego ta aplikacja nie może potwierdzić, że klucze konta pochodzą z Twojego drugiego urządzenia. Jeśli na drugim urządzeniu był kod, wróć i wpisz go. Jeśli w przeglądarce pojawiła się informacja, że nowe urządzenie samo dokończy logowanie, nie kontynuuj. Wróć i wybierz Uzyskaj nowy kod.",
+      "Starsze wersje Aster Mail nie pokazują kodu. Bez niego ta aplikacja nie może potwierdzić, że klucze konta pochodzą z Twojego drugiego urządzenia. Nie kontynuuj, jeśli na drugim urządzeniu pojawił się błąd, kod lub informacja, że nowe urządzenie samo dokończy logowanie, albo jeśli działa na nim najnowsza wersja Aster Mail. Zamiast tego wróć i wybierz Uzyskaj nowy kod.",
     link_proof_opened_hint:
       "Jeśli na drugim urządzeniu nie było kodu, wybierz Uzyskaj nowy kod. Następnie samodzielnie wpisz nowy kod na drugim urządzeniu, bez otwierania przeglądarki z tej aplikacji.",
     link_proof_skip_confirm: "Kontynuuj bez kodu",
     link_proof_approver_hint:
-      "Jeśli nowe urządzenie poprosi o kod, wpisz ten. Nie zamykaj tej strony, dopóki nowe urządzenie nie zakończy logowania.",
+      "Jeśli nowe urządzenie poprosi o kod, wpisz ten. Jeśli nie poprosi, kod nie jest potrzebny. Nie zamykaj tej strony, dopóki nowe urządzenie nie zakończy logowania.",
+    link_proof_approver_failed:
+      "Jeśli nowe urządzenie poprosi o kod, nie kontynuuj na nim. Wybierz na nim Uzyskaj nowy kod, a następnie połącz je ponownie.",
     link_proof_automatic:
       "Nowe urządzenie samo dokończy logowanie. Jeśli poprosi o kod, wybierz na nim Uzyskaj nowy kod i zacznij od nowa.",
     link_device_success_description:

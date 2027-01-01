@@ -813,6 +813,42 @@ describe("desktop code sign-in", () => {
       expect(adopt_pairing_mock).toHaveBeenCalledWith(expect.any(String), "u-1", "dev-1");
     });
 
+    it.each([false, true])("keeps refusing to skip after a wrong code, reloaded %s", async (is_reloaded) => {
+      await render_sign_in();
+      await advance(3_000);
+      await type_proof("WWWW-WWWW-WWWW-WWWW");
+      await press("common.continue");
+      await advance(100);
+      await unmount_sign_in();
+      if (is_reloaded) {
+        const stored = localStorage.getItem("aster_device_link_codes")!;
+
+        clear_link_codes();
+        localStorage.setItem("aster_device_link_codes", stored);
+      }
+      await render_sign_in();
+      await advance(3_000);
+
+      expect(find("link_proof_input")).not.toBeNull();
+      expect(find("link_proof_skip")).toBeNull();
+
+      poll_device_code_status_mock.mockResolvedValue({ status: "pending" });
+      request_device_code_mock.mockResolvedValue({
+        code: "WXYZ-2345",
+        expires_in: 600,
+      });
+      await press("auth.device_code_get_new");
+      await advance(3_000);
+      poll_device_code_status_mock.mockResolvedValue({
+        status: "confirmed",
+        device_id: "dev-1",
+        sealed_envelope: "env",
+      });
+      await advance(3_000);
+
+      expect(find("link_proof_skip")).not.toBeNull();
+    });
+
     it("does not submit a partial code", async () => {
       await render_sign_in();
       await advance(3_000);
