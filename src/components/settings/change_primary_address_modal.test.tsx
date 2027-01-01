@@ -209,7 +209,7 @@ const eligibility_fixture: PrimaryAddressEligibility = {
   eligible: true,
   reason: null,
   current_address: "old@astermail.org",
-  next_change_available_at: "2027-01-01T00:00:00Z",
+  next_change_available_at: "2099-01-01T00:00:00Z",
   renames_allowed: 1,
   retained_addresses: [],
 };
