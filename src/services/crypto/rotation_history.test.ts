@@ -28,6 +28,7 @@ import {
   plan_rotation_history,
   ratchet_history_limit,
 } from "./rotation_history";
+import { json_bytes } from "./vault_size_fit";
 
 function key_set(tag: string, pq_size = 0): RatchetKeySet {
   return {
@@ -164,5 +165,16 @@ describe("plan_rotation_history", () => {
     expect(plan.previous_keys[0].startsWith("0-")).toBe(true);
     expect(plan.removed_identity_keys).toBeGreaterThan(0);
     expect(size).toBeLessThanOrEqual(ROTATION_VAULT_MAX_BYTES);
+  });
+
+  it("keeps every identity key while the vault still fits the upload", () => {
+    const vault = {
+      ...vault_with(155, 0, 0, 4 * 1024),
+      delivery_log: Array.from({ length: 1792 }, () => "d".repeat(58)),
+    };
+    const plan = plan_rotation_history(vault, 0);
+
+    expect(json_bytes(plan.previous_keys)).toBeGreaterThan(620 * 1024);
+    expect(plan.removed_identity_keys).toBe(0);
   });
 });

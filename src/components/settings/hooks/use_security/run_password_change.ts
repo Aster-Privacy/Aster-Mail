@@ -31,6 +31,7 @@ import {
 
 import {
   adopt_memory_storage_fields,
+  keep_device_keys,
   load_password_change_vault,
   PASSWORD_CHANGE_VAULT_ERROR_KEYS,
 } from "./password_change_vault";
@@ -101,7 +102,6 @@ import {
   vault_write_iterations,
   write_vault_at_level,
 } from "@/services/crypto/vault_level2";
-import { carry_displaced_ratchet_keys } from "@/services/crypto/ratchet_key_continuity";
 import {
   generate_auth_salt,
   login_safety_error_key,
@@ -279,14 +279,7 @@ export async function run_password_change(
       adopt_memory_storage_fields(vault, memory_vault);
     }
 
-    vault = carry_displaced_ratchet_keys(vault, memory_vault);
-
-    if (
-      memory_vault?.ratchet_regen_v4_done &&
-      memory_vault.ratchet_identity_public === vault.ratchet_identity_public
-    ) {
-      vault.ratchet_regen_v4_done = true;
-    }
+    vault = keep_device_keys(vault, memory_vault);
 
     sent_mail_conversion = await convert_before_password_change({
       identity_key: vault.identity_key,

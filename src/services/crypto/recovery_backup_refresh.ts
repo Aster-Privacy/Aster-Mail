@@ -32,7 +32,6 @@ import {
   get_vault_account_epoch,
   on_vault_cleared,
 } from "./memory_key_store";
-import { carry_displaced_ratchet_keys } from "./ratchet_key_continuity";
 import {
   backup_key_fingerprints_of,
   classify_recovery_backup_coverage,
@@ -56,6 +55,7 @@ import {
   ungenerated_backup_refused,
 } from "./recovery_backup_floor";
 import { is_code_hash_optional } from "./recovery_code_capability";
+import { carry_fitting_ratchet_keys } from "./recovered_key_sets";
 import {
   clear_recovery_key,
   encrypt_vault_backup,
@@ -577,9 +577,9 @@ async function merged_with_server(
     ignore_error("services/crypto/recovery_backup_refresh:refetch", caught);
   }
 
-  const base = latest ? carry_displaced_ratchet_keys(latest, vault) : vault;
+  const base = latest ? carry_fitting_ratchet_keys(latest, vault) : vault;
 
-  return carry_displaced_ratchet_keys(base, get_vault_from_memory());
+  return carry_fitting_ratchet_keys(base, get_vault_from_memory());
 }
 
 function serialized<T>(fn: () => Promise<T>): Promise<T> {

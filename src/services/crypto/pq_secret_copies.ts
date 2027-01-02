@@ -18,14 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
-
-import { array_to_base64, base64_to_array } from "./base64";
-import { derive_pq_identity_from_seed } from "./ratchet_keys";
-
-const SECRET_BYTES = 2400;
-const PUBLIC_OFFSET = 1152;
-const PUBLIC_BYTES = 1184;
+import {
+  derive_pq_identity_from_seed,
+  embedded_pq_public,
+  pq_identity_secret_works,
+} from "./ratchet_keys";
 
 export interface PqHolder {
   ratchet_pq_identity_key?: string;
@@ -40,48 +37,6 @@ function secret_texts(holder: PqHolder): string[] {
     holder.ratchet_pq_identity_key,
     holder.ratchet_pq_identity_seed,
   ].filter((text): text is string => !!text);
-}
-
-function embedded_public(secret: string): string | null {
-  let bytes: Uint8Array | null = null;
-
-  try {
-    bytes = base64_to_array(secret);
-
-    return bytes.length === SECRET_BYTES
-      ? array_to_base64(
-          bytes.slice(PUBLIC_OFFSET, PUBLIC_OFFSET + PUBLIC_BYTES),
-        )
-      : null;
-  } catch {
-    return null;
-  } finally {
-    bytes?.fill(0);
-  }
-}
-
-function opens_its_own_public(secret: string, public_key: string): boolean {
-  const wiped: Uint8Array[] = [];
-
-  try {
-    const bytes = base64_to_array(secret);
-
-    wiped.push(bytes);
-
-    const sealed = ml_kem768.encapsulate(base64_to_array(public_key));
-
-    wiped.push(sealed.sharedSecret);
-
-    const opened = ml_kem768.decapsulate(sealed.cipherText, bytes);
-
-    wiped.push(opened);
-
-    return opened.every((byte, index) => byte === sealed.sharedSecret[index]);
-  } catch {
-    return false;
-  } finally {
-    wiped.forEach((bytes) => bytes.fill(0));
-  }
 }
 
 function remembered<T>(compute: (text: string) => T): (text: string) => T {
@@ -129,13 +84,9 @@ export function pq_texts_are_held(
 }
 
 function pq_secret_reader() {
-  const public_of = remembered(embedded_public);
+  const public_of = remembered(embedded_pq_public);
   const expand = remembered(derive_pq_identity_from_seed);
-  const works = remembered((secret: string) => {
-    const public_key = public_of(secret);
-
-    return !!public_key && opens_its_own_public(secret, public_key);
-  });
+  const works = remembered(pq_identity_secret_works);
 
   const claims = (holder: PqHolder): string[] =>
     [

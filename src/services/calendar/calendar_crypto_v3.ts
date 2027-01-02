@@ -29,7 +29,10 @@ import {
   get_account_data_base_keys,
   get_account_data_write_base_key,
 } from "@/services/crypto/legacy_keks";
-import { resolve_pq_identity_secret } from "@/services/crypto/ratchet_keys";
+import {
+  resolve_pq_identity_secret,
+  split_pq_pair,
+} from "@/services/crypto/ratchet_keys";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
 export const CALENDAR_BLOB_FORMAT_V3 = 3;
@@ -232,6 +235,8 @@ function decode_pq_secret(
   }
 }
 
+type RatchetPqSource = Parameters<typeof split_pq_pair>[0];
+
 export function vault_pq_secrets(vault: EncryptedVault): VaultPqState {
   const fingerprint = vault_pq_fingerprint(vault);
   const cached = vault_pq_cache.get(vault);
@@ -253,21 +258,18 @@ export function vault_pq_secrets(vault: EncryptedVault): VaultPqState {
 
     return bytes;
   };
-  const current = remember(
-    decode_pq_secret(
-      vault.ratchet_pq_identity_key,
-      vault.ratchet_pq_identity_seed,
-    ),
-  );
-
-  for (const previous of vault.ratchet_previous_keys ?? []) {
-    remember(
-      decode_pq_secret(
-        previous.ratchet_pq_identity_key,
-        previous.ratchet_pq_identity_seed,
+  const remember_all = (source: RatchetPqSource) =>
+    split_pq_pair(source).map((pair) =>
+      remember(
+        decode_pq_secret(
+          pair.ratchet_pq_identity_key,
+          pair.ratchet_pq_identity_seed,
+        ),
       ),
     );
-  }
+  const [current] = remember_all(vault);
+
+  (vault.ratchet_previous_keys ?? []).forEach(remember_all);
 
   vault_serial += 1;
 

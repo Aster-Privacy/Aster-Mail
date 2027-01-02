@@ -27,6 +27,7 @@ import {
   type EncryptedVault,
 } from "@/services/crypto/key_manager";
 import { hold_vault_open_floor } from "@/services/crypto/vault_open_floor_check";
+import { carry_fitting_ratchet_keys } from "@/services/crypto/recovered_key_sets";
 import { merge_unswept_server_known_keks } from "@/services/crypto/server_known_keys";
 import {
   accept_recovered_vault,
@@ -221,4 +222,20 @@ export function adopt_memory_storage_fields(
     memory_vault?.set_aside_storage_keks ?? vault.set_aside_storage_keks;
 
   if (unswept.length > 0) vault.unswept_server_known_keks = unswept;
+}
+
+export function keep_device_keys(
+  vault: EncryptedVault,
+  memory_vault: EncryptedVault | null,
+): EncryptedVault {
+  const kept = carry_fitting_ratchet_keys(vault, memory_vault);
+
+  if (
+    memory_vault?.ratchet_regen_v4_done &&
+    memory_vault.ratchet_identity_public === kept.ratchet_identity_public
+  ) {
+    return { ...kept, ratchet_regen_v4_done: true };
+  }
+
+  return kept;
 }

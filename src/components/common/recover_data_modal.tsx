@@ -145,6 +145,13 @@ export function RecoverDataModal({
       return;
     }
 
+    if (result.restored_key_sets > 0 && result.no_room) {
+      show_toast(t("common.recover_data_no_room"), "warning");
+      set_code("");
+
+      return;
+    }
+
     if (result.restored_key_sets > 0 && result.incomplete) {
       show_toast(t("common.recover_data_partial"), "success");
       set_code("");
@@ -192,7 +199,9 @@ export function RecoverDataModal({
           t(
             result.failed
               ? "common.recover_data_failed"
-              : "common.recover_data_password_partial",
+              : result.no_room
+                ? "common.recover_data_no_room"
+                : "common.recover_data_password_partial",
           ),
           "warning",
         );

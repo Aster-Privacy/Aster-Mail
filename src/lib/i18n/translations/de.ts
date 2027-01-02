@@ -1645,6 +1645,8 @@ export const de = {
       "Dieser Code hat keine Daten entsperrt. Geben Sie einen Code ein, den Sie vor der Zurücksetzung gespeichert haben.",
     recover_data_partial:
       "Ein Teil Ihrer früheren E-Mails ist entsperrt. Um den Rest zu entsperren, geben Sie Ihr vorheriges Passwort ein.",
+    recover_data_no_room:
+      "Ein Teil Ihrer älteren Daten ist entsperrt. In Ihrem Konto ist kein Platz für die übrigen älteren Schlüssel. Sie bleiben gespeichert, aber gesperrt.",
     recover_data_password_partial:
       "Ein Teil Ihrer älteren Daten ist entsperrt. Um den Rest zu entsperren, versuchen Sie ein anderes früheres Passwort, einen Wiederherstellungscode oder eine Schlüsseldatei.",
     recover_data_rate_limited:

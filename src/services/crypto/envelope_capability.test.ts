@@ -152,6 +152,27 @@ describe("report_envelope_capability_if_due", () => {
     );
   });
 
+  it("sends nothing while the lane version is unknown after an earlier report", async () => {
+    let version = 3;
+    let is_known = true;
+    const helper = make_deps({
+      recovery_lane_version: async () => version,
+      lane_version_is_known: () => is_known,
+    });
+    const report = () =>
+      report_envelope_capability_if_due(user_id, false, helper.deps);
+
+    await report();
+    version = 2;
+    is_known = false;
+    await report();
+    expect(helper.posts).toHaveLength(1);
+
+    is_known = true;
+    await report();
+    expect(helper.posts).toHaveLength(2);
+  });
+
   it("retries after a failed report", async () => {
     const post = vi.fn(async () => null);
     const { deps } = make_deps({ post });

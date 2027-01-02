@@ -1746,6 +1746,8 @@ export const fr = {
       "Ce code n'a déverrouillé aucune donnée. Saisissez un code que vous avez enregistré avant la réinitialisation.",
     recover_data_partial:
       "Une partie de vos anciens e-mails est déverrouillée. Pour déverrouiller le reste, saisissez votre ancien mot de passe.",
+    recover_data_no_room:
+      "Une partie de vos anciennes données est déverrouillée. Votre compte n'a pas assez de place pour vos autres anciennes clés. Elles restent enregistrées, mais verrouillées.",
     recover_data_password_partial:
       "Une partie de vos anciennes données est déverrouillée. Pour déverrouiller le reste, essayez un autre ancien mot de passe, un code de récupération ou un fichier de clé.",
     recover_data_rate_limited:

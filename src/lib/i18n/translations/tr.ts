@@ -1702,6 +1702,8 @@ export const tr = {
       "Bu kod hiçbir verinin kilidini açmadı. Sıfırlamadan önce kaydettiğiniz bir kod girin.",
     recover_data_partial:
       "Önceki postalarınızın bir kısmının kilidi açıldı. Kalanının kilidini açmak için önceki parolanızı girin.",
+    recover_data_no_room:
+      "Eski verilerinizin bir kısmının kilidi açıldı. Hesabınızda kalan eski anahtarlarınız için yer yok. Bu anahtarlar kayıtlı ancak kilitli kalır.",
     recover_data_password_partial:
       "Eski verilerinizin bir kısmının kilidi açıldı. Kalanının kilidini açmak için önceki başka bir parolayı, bir kurtarma kodunu veya bir anahtar dosyasını deneyin.",
     recover_data_rate_limited:

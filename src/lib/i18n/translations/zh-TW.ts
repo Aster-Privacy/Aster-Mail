@@ -1478,6 +1478,8 @@ export const zh_TW = {
       "該復原碼未解鎖任何資料。請輸入您在重設前儲存的復原碼。",
     recover_data_partial:
       "您之前的部分郵件已解鎖。要解鎖其餘郵件，請輸入先前的密碼。",
+    recover_data_no_room:
+      "你的部分較早資料已解鎖。你的帳號沒有空間容納其餘較早的金鑰，因此這些金鑰會繼續保存，但保持鎖定。",
     recover_data_password_partial:
       "你的部分較早資料已解鎖。要解鎖其餘資料，請嘗試其他以前的密碼、復原碼或金鑰檔案。",
     recover_data_rate_limited: "嘗試次數過多。請等待 30 分鐘後重試。",

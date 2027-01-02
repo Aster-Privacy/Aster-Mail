@@ -37,8 +37,12 @@ import {
   open_lane_key_private,
 } from "./ratchet_lane_key";
 import {
+  begin_address_round,
   ensure_lane_key_current,
+  is_lane_version_known,
+  note_address_rows_tried,
   own_lane_key_secret,
+  readable_lane_version,
 } from "./ratchet_lane_key_store";
 import {
   derive_pq_identity_from_seed,
@@ -72,7 +76,8 @@ const state = vi.hoisted(() => ({
   refreshes: 0,
   refresh_fails: false,
   derivations: 0,
-  cleared: [] as (() => void)[],
+  cleared: [] as ((event?: { same_owner: boolean }) => void)[],
+  version_changes: 0,
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -94,7 +99,14 @@ vi.mock("@/services/api/client", () => ({
 vi.mock("./memory_key_store", async (import_original) => ({
   ...(await import_original<typeof import("./memory_key_store")>()),
   get_vault_from_memory: () => state.held,
-  on_vault_cleared: (listener: () => void) => state.cleared.push(listener),
+  on_vault_cleared: (listener: (event?: { same_owner: boolean }) => void) =>
+    state.cleared.push(listener),
+}));
+
+vi.mock("./lane_version_change", () => ({
+  report_lane_version_change: async () => {
+    state.version_changes += 1;
+  },
 }));
 
 vi.mock("./vault_refresh", () => ({
@@ -557,7 +569,9 @@ describe("own rows sealed with the account post-quantum secret", () => {
     const report = async (vault: EncryptedVault, rows = true) => {
       serve(account_case, vault);
       if (!rows) state.rows = [];
+      state.served = vault;
       state.cleared.forEach((wipe) => wipe());
+      note_address_rows_tried(begin_address_round());
       state.posts = [];
       localStorage.clear();
       await report_envelope_capability_if_due("user-1", true);
@@ -596,5 +610,121 @@ describe("own rows sealed with the account post-quantum secret", () => {
     expect(
       await report({ ...vault, ratchet_pq_identity_seed: undefined }, false),
     ).toEqual([2]);
+  });
+});
+
+describe("a stored row that changes the reported version", () => {
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+  it("asks for one report when a row stops opening and one when it opens again", async () => {
+    const vault = vault_of(account_case);
+
+    note_address_rows_tried(begin_address_round());
+    await settle();
+    state.version_changes = 0;
+    serve(account_case, {
+      ...vault,
+      ratchet_pq_identity_seed: undefined,
+      ratchet_pq_identity_key: undefined,
+    });
+    state.served = state.held;
+    expect(await own_secret(account_case)).toBeNull();
+    await settle();
+    expect(state.version_changes).toBe(1);
+
+    expect(await own_secret(account_case)).toBeNull();
+    await settle();
+    expect(state.version_changes).toBe(1);
+
+    state.held = vault;
+    state.served = vault;
+    await own_secret(account_case);
+    await settle();
+    if (state.version_changes === 1) {
+      vi.useFakeTimers({ now: Date.now() + 86_400_000, toFake: ["Date"] });
+      try {
+        expect(await own_secret(account_case)).not.toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+      await settle();
+    }
+    expect(state.version_changes).toBe(2);
+  });
+
+  it("keeps the earlier version until the address rows were tried", async () => {
+    serve(account_case, vault_of(account_case));
+    const round = begin_address_round();
+
+    expect(await readable_lane_version()).toBe(2);
+    expect(is_lane_version_known()).toBe(false);
+
+    note_address_rows_tried(round - 1);
+    expect(await readable_lane_version()).toBe(2);
+
+    state.version_changes = 0;
+    note_address_rows_tried(round);
+    await settle();
+    expect(state.version_changes).toBe(1);
+    expect(await readable_lane_version()).toBe(3);
+    expect(is_lane_version_known()).toBe(true);
+  });
+
+  it("keeps the version over a vault save and starts again for another identity", async () => {
+    const vault = vault_of(account_case);
+
+    serve(account_case, vault);
+    note_address_rows_tried(begin_address_round());
+    expect(await readable_lane_version()).toBe(3);
+
+    state.cleared.forEach((wipe) => wipe({ same_owner: true }));
+    state.held = { ...vault };
+    expect(await readable_lane_version()).toBe(3);
+    expect(is_lane_version_known()).toBe(true);
+
+    state.held = { ...vault, ratchet_identity_public: "another identity" };
+    state.rows = [];
+    expect(await readable_lane_version()).toBe(2);
+    expect(is_lane_version_known()).toBe(false);
+
+    note_address_rows_tried(begin_address_round());
+    expect(await readable_lane_version()).toBe(3);
+
+    state.cleared.forEach((wipe) => wipe({ same_owner: false }));
+    expect(await readable_lane_version()).toBe(2);
+  });
+
+  it("doesn't count a row as unreadable when the vault can't be reloaded", async () => {
+    const vault = vault_of(account_case);
+
+    serve(account_case, { ...vault, ratchet_previous_keys: [vault as never] });
+    state.held = await with_replaced_pq_pair(vault);
+    state.held.ratchet_previous_keys = [];
+    note_address_rows_tried(begin_address_round());
+    await settle();
+    state.version_changes = 0;
+    state.refresh_fails = true;
+
+    expect(await readable_lane_version()).toBe(2);
+    expect(is_lane_version_known()).toBe(false);
+    await settle();
+    expect(state.version_changes).toBe(0);
+
+    state.refresh_fails = false;
+    state.served = state.held;
+    expect(await readable_lane_version()).toBe(2);
+    expect(is_lane_version_known()).toBe(true);
+    await settle();
+    expect(state.version_changes).toBe(1);
+  });
+
+  it("asks for nothing when every row opens or the account is cleared", async () => {
+    state.version_changes = 0;
+    serve(account_case, vault_of(account_case));
+    expect(await own_secret(account_case)).not.toBeNull();
+    state.cleared.forEach((wipe) => wipe());
+    await settle();
+
+    expect(state.version_changes).toBe(0);
   });
 });

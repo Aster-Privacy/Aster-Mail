@@ -89,10 +89,97 @@ export function resolve_pq_identity_secret(
   secret_base64?: string | null,
   seed_base64?: string | null,
 ): string | null {
-  if (secret_base64) return secret_base64;
-  if (!seed_base64) return null;
+  if (!seed_base64) return secret_base64 || null;
 
-  return derive_pq_identity_from_seed(seed_base64)?.pq_identity_secret ?? null;
+  const derived = derive_pq_identity_from_seed(seed_base64)?.pq_identity_secret;
+
+  if (!secret_base64) return derived ?? null;
+  if (!derived || derived === secret_base64) return secret_base64;
+
+  return pq_identity_secret_works(secret_base64) ? secret_base64 : derived;
+}
+
+export function split_pq_pair<
+  T extends {
+    ratchet_pq_identity_key?: string;
+    ratchet_pq_identity_public?: string;
+    ratchet_pq_identity_seed?: string;
+  },
+>(source: T): T[] {
+  const stored = source.ratchet_pq_identity_key;
+  const seed = source.ratchet_pq_identity_seed;
+  const derived = stored && seed ? derive_pq_identity_from_seed(seed) : null;
+
+  if (
+    !stored ||
+    !derived ||
+    derived.pq_identity_secret === stored ||
+    !pq_identity_secret_works(stored)
+  ) {
+    return [source];
+  }
+
+  return [
+    {
+      ...source,
+      ratchet_pq_identity_public: embedded_pq_public(stored) ?? undefined,
+      ratchet_pq_identity_seed: undefined,
+    },
+    {
+      ...source,
+      ratchet_pq_identity_key: derived.pq_identity_secret,
+      ratchet_pq_identity_public: derived.pq_identity_public,
+    },
+  ];
+}
+
+const PQ_SECRET_BYTES = 2400;
+const PQ_PUBLIC_OFFSET = 1152;
+const PQ_PUBLIC_BYTES = 1184;
+
+export function embedded_pq_public(secret_base64: string): string | null {
+  let bytes: Uint8Array | null = null;
+
+  try {
+    bytes = base64_to_array(secret_base64);
+
+    return bytes.length === PQ_SECRET_BYTES
+      ? array_to_base64(
+          bytes.slice(PQ_PUBLIC_OFFSET, PQ_PUBLIC_OFFSET + PQ_PUBLIC_BYTES),
+        )
+      : null;
+  } catch {
+    return null;
+  } finally {
+    bytes?.fill(0);
+  }
+}
+
+export function pq_identity_secret_works(secret_base64: string): boolean {
+  const public_base64 = embedded_pq_public(secret_base64);
+  const wiped: Uint8Array[] = [];
+
+  if (!public_base64) return false;
+
+  try {
+    const bytes = base64_to_array(secret_base64);
+
+    wiped.push(bytes);
+
+    const sealed = ml_kem768.encapsulate(base64_to_array(public_base64));
+
+    wiped.push(sealed.sharedSecret);
+
+    const opened = ml_kem768.decapsulate(sealed.cipherText, bytes);
+
+    wiped.push(opened);
+
+    return opened.every((byte, index) => byte === sealed.sharedSecret[index]);
+  } catch {
+    return false;
+  } finally {
+    wiped.forEach((bytes) => bytes.fill(0));
+  }
 }
 
 const PQ_SEED_IDENTITY_CACHE_LIMIT = 64;

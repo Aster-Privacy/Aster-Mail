@@ -32,6 +32,7 @@ const server = vi.hoisted(() => ({
     Array<{ record: string; sealed_private: string }>
   >(),
   lane_unavailable: false,
+  lane_refused: false,
 }));
 
 vi.mock("@/services/crypto/publish_owner", () => ({
@@ -65,6 +66,8 @@ vi.mock("@/services/api/client", () => ({
       }
 
       if (url.endsWith("/ratchet/lane-key")) {
+        if (server.lane_refused) return { error: "unavailable" };
+
         server.lane_puts.push(
           body as { record: string; sealed_private: string },
         );
@@ -98,10 +101,12 @@ import {
   publish_address_entries,
 } from "./address_identity_directory";
 import { derive_address_key } from "./address_sender_identity";
+import { were_address_rows_tried } from "./address_lane_keys";
 import {
   open_lane_key_private,
   verify_lane_key_record,
 } from "./ratchet_lane_key";
+import { clear_vault_from_memory } from "./memory_key_store";
 import vectors from "./recovery_lane_keyed_vectors.json";
 
 const ALIASES = [
@@ -153,6 +158,8 @@ describe("address entries and lane keys together", () => {
     server.lane_puts.length = 0;
     server.own_rows.clear();
     server.lane_unavailable = false;
+    server.lane_refused = false;
+    clear_vault_from_memory();
   });
 
   it("publishes a lane key for every form of every alias whose entry goes active", async () => {
@@ -198,7 +205,11 @@ describe("address entries and lane keys together", () => {
   it("publishes no lane key for an alias whose entry is not active", async () => {
     server.active.add(ALIASES[0]);
 
-    await publish_address_entries(vault, [ALIASES[0], INACTIVE_ALIAS]);
+    expect(
+      await publish_address_entries(vault, [ALIASES[0], INACTIVE_ALIAS]),
+    ).toBe(true);
+    expect(were_address_rows_tried(vault, ALIASES[0])).toBe(true);
+    expect(were_address_rows_tried(vault, INACTIVE_ALIAS)).toBe(false);
 
     const account = account_key_set(vault)!;
     const inactive = derive_address_key_set(account, INACTIVE_ALIAS)!;
@@ -213,11 +224,44 @@ describe("address entries and lane keys together", () => {
 
   it("keeps the published entry when a lane key upload fails", async () => {
     server.active.add(ALIASES[2]);
+    server.lane_refused = true;
+
+    expect(await publish_address_entries(vault, [ALIASES[2]])).toBe(true);
+    expect(were_address_rows_tried(vault, ALIASES[2])).toBe(true);
+    await publish_address_entries(vault, [ALIASES[2]]);
+
+    expect(
+      server.bundle_puts.filter((put) => put.address === ALIASES[2]),
+    ).toHaveLength(1);
+    expect(server.lane_puts).toHaveLength(0);
+  });
+
+  it("lists the lane keys again ten minutes after a listing failed", async () => {
+    server.active.add(ALIASES[2]);
     server.lane_unavailable = true;
 
-    await expect(
-      publish_address_entries(vault, [ALIASES[2]]),
-    ).resolves.toBeUndefined();
+    expect(await publish_address_entries(vault, [ALIASES[2]])).toBe(false);
+    server.lane_unavailable = false;
+    expect(await publish_address_entries(vault, [ALIASES[2]])).toBe(false);
+    expect(server.lane_puts).toHaveLength(0);
+
+    vi.useFakeTimers({ now: Date.now() + 11 * 60 * 1000, toFake: ["Date"] });
+    try {
+      expect(await publish_address_entries(vault, [ALIASES[2]])).toBe(true);
+      expect(server.lane_puts).toHaveLength(1);
+      expect(await publish_address_entries(vault, [ALIASES[2]])).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(server.lane_puts).toHaveLength(1);
+  });
+
+  it("keeps the published entry when the lane keys can't be listed", async () => {
+    server.active.add(ALIASES[2]);
+    server.lane_unavailable = true;
+
+    expect(await publish_address_entries(vault, [ALIASES[2]])).toBe(false);
+    expect(were_address_rows_tried(vault, ALIASES[2])).toBe(false);
     await publish_address_entries(vault, [ALIASES[2]]);
 
     expect(

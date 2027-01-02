@@ -101,6 +101,7 @@ vi.mock("@/utils/email_crypto", () => ({
   derive_own_public_key: vi.fn(async () => "OWN_KEY"),
 }));
 
+import { ensure_ratchet_keys } from "./crypto/ensure_ratchet_keys";
 import {
   encrypt_for_recipients,
   resolve_sender_identity,
@@ -121,6 +122,22 @@ describe("classic encryption for another Aster address", () => {
   });
 
   it("adds and signs with the account key for the primary address", async () => {
+    const result = await encrypt_for_recipients(
+      "body",
+      ["peer@astermail.org"],
+      "me@astermail.org",
+      issue_post_quantum_grant(["peer@astermail.org"], {}),
+    );
+
+    expect(result.encrypted_body).toBe("ciphertext");
+    expect(h.encrypt_calls).toEqual([
+      { keys: ["PEER_KEY", "OWN_KEY"], signed: true },
+    ]);
+  });
+
+  it("sends while an account key repair waits for its next try", async () => {
+    vi.mocked(ensure_ratchet_keys).mockResolvedValueOnce(false);
+
     const result = await encrypt_for_recipients(
       "body",
       ["peer@astermail.org"],

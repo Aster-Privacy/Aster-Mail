@@ -24,7 +24,8 @@ import { array_to_base64 } from "@/services/crypto/base64";
 type HistoryScanKind = "ratchet" | "pgp" | "identity_text";
 
 const SCAN_PREFIX = "aster_vault_history_scan_v1:";
-const SCAN_VALID_MS = 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const SCAN_VALID_MS = 7 * DAY_MS;
 
 function scan_key(kind: HistoryScanKind, user_id: string): string {
   return `${SCAN_PREFIX}${kind}:${user_id}`;
@@ -43,6 +44,7 @@ export async function history_scan_is_current(
   kind: HistoryScanKind,
   user_id: string,
   held: readonly string[],
+  unopened_sent_at = 0,
 ): Promise<boolean> {
   const stored = safe_local_get(scan_key(kind, user_id));
 
@@ -50,8 +52,10 @@ export async function history_scan_is_current(
 
   const [scanned_at, digest] = stored.split("|");
   const age_ms = Date.now() - Number(scanned_at);
+  const valid_ms =
+    unopened_sent_at > Number(scanned_at) ? DAY_MS : SCAN_VALID_MS;
 
-  if (!(age_ms >= 0 && age_ms < SCAN_VALID_MS)) return false;
+  if (!(age_ms >= 0 && age_ms < valid_ms)) return false;
 
   return digest === (await held_digest(held));
 }
