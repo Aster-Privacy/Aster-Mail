@@ -46,7 +46,10 @@ import {
   note_server_known_raws,
   strip_server_known_keks,
 } from "../server_known_keys";
-import { is_rolled_back_vault } from "../vault_generation";
+import {
+  is_rolled_back_vault,
+  with_saved_vault_markers,
+} from "../vault_generation";
 import { mark_keks_for_retirement } from "../retired_storage_keks";
 import { carry_missing_storage_keys } from "../storage_key_union";
 import {
@@ -100,7 +103,9 @@ async function decrypt_snapshot(
       passphrase,
     );
 
-    return is_rolled_back_vault(user_id, vault) ? null : vault;
+    return is_rolled_back_vault(user_id, vault)
+      ? null
+      : with_saved_vault_markers(user_id, vault);
   } catch {
     return null;
   }

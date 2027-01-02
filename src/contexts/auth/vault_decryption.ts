@@ -60,6 +60,7 @@ import {
   accept_recovered_vault,
   needs_higher_vault_generation,
   refuse_rolled_back_vault,
+  with_saved_vault_markers,
   server_reports_new_recovery,
 } from "@/services/crypto/vault_generation";
 import { raise_vault_generation } from "@/services/crypto/raise_vault_generation";
@@ -567,7 +568,7 @@ export async function decrypt_vault_with_lock(
       owner_user_id,
       server_recovered_write_count,
     );
-    const vault = await decrypt_vault(
+    const opened = await decrypt_vault(
       encrypted_vault,
       vault_nonce,
       passphrase,
@@ -577,14 +578,17 @@ export async function decrypt_vault_with_lock(
     );
     const recovered = accept_recovered_vault(
       owner_user_id,
-      vault,
+      opened,
       server_recovered_write_count,
     );
 
     hold_vault_open_floor(owner_user_id, {
       recovered: recovered || new_recovery,
     });
-    if (!recovered) refuse_rolled_back_vault(owner_user_id, vault);
+    if (!recovered) refuse_rolled_back_vault(owner_user_id, opened);
+
+    const vault = with_saved_vault_markers(owner_user_id, opened);
+
     reset_rekey_flag();
     prepare_storage_key_gate();
     await store_vault_in_memory(vault, passphrase, owner_user_id);

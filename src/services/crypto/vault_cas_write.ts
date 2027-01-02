@@ -62,6 +62,7 @@ import {
   apply_generation_markers,
   is_rolled_back_vault,
   next_vault_generation,
+  with_saved_vault_markers,
   VAULT_ROLLED_BACK,
 } from "./vault_generation";
 import {
@@ -1023,6 +1024,8 @@ async function write_once(
     if (is_rolled_back_vault(user_id, server)) {
       return { status: "failed", error: VAULT_ROLLED_BACK };
     }
+
+    server = with_saved_vault_markers(user_id, server);
 
     hold_vault_open_floor(user_id);
   }

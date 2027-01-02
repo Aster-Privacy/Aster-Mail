@@ -33,6 +33,7 @@ import {
   accept_recovered_vault,
   server_reports_new_recovery,
   is_rolled_back_vault,
+  with_saved_vault_markers,
 } from "@/services/crypto/vault_generation";
 
 export type PasswordChangeVaultFailure =
@@ -174,7 +175,7 @@ export async function load_password_change_vault(
 
     return {
       kind: "ok",
-      vault,
+      vault: with_saved_vault_markers(user_id, vault),
       server_blob: { encrypted_vault, vault_nonce, vault_sha256 },
     };
   } catch (server_error) {

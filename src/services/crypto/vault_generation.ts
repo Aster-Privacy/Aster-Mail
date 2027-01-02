@@ -30,9 +30,10 @@ import {
 import { KEPT_CONTACT_OWNER_PREFIX } from "./kept_contact_key_owner";
 import {
   type KeyRecordVault,
-  vault_holds_recorded_keys,
+  recorded_vault_markers,
   vault_key_record,
 } from "./vault_key_record";
+import { type VaultMarkers, with_vault_markers } from "./vault_markers";
 
 import { ignore_error } from "@/lib/ignore_error";
 
@@ -220,7 +221,52 @@ function recorded_facts_of(
   user_id: string,
   vault: GenerationVault,
 ): VaultFacts {
-  return { ...facts_of(vault), key_record: vault_key_record(user_id, vault) };
+  const facts = facts_of(vault);
+
+  if (facts.generation >= read_vault_generation_pin(user_id)) {
+    return { ...facts, key_record: vault_key_record(user_id, vault) };
+  }
+
+  const markers = saved_markers(user_id, vault);
+
+  return markers
+    ? {
+        ...facts,
+        key_record: vault_key_record(
+          user_id,
+          with_vault_markers(vault, markers),
+        ),
+      }
+    : facts;
+}
+
+function saved_markers(
+  user_id: string,
+  vault: GenerationVault,
+): VaultMarkers | null {
+  try {
+    return recorded_vault_markers(
+      user_id,
+      vault,
+      localStorage.getItem(key_record_key(user_id)),
+    );
+  } catch {
+    return null;
+  }
+}
+
+export function with_saved_vault_markers<T extends GenerationVault>(
+  user_id: string | null | undefined,
+  vault: T,
+): T {
+  if (!user_id) return vault;
+  if (vault_generation(vault) >= read_vault_generation_pin(user_id)) {
+    return vault;
+  }
+
+  const markers = saved_markers(user_id, vault);
+
+  return markers ? with_vault_markers(vault, markers) : vault;
 }
 
 export function vault_ownership(
@@ -365,15 +411,7 @@ function holds_every_seen_key(
     return false;
   }
 
-  try {
-    return vault_holds_recorded_keys(
-      user_id,
-      vault,
-      localStorage.getItem(key_record_key(user_id)),
-    );
-  } catch {
-    return false;
-  }
+  return saved_markers(user_id, vault) !== null;
 }
 
 function pin_facts(user_id: string, facts: VaultFacts): void {

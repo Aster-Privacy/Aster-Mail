@@ -60,6 +60,7 @@ import {
 import {
   forget_open_generations,
   pin_vault_generation,
+  with_saved_vault_markers,
 } from "./vault_generation";
 import {
   clear_session_secret,
@@ -640,7 +641,9 @@ export async function store_vault_in_memory(
   });
 
   const stripped = strip_server_known_keks(
-    strip_retired_storage_keks(source_vault),
+    strip_retired_storage_keks(
+      with_saved_vault_markers(next_owner_id, source_vault),
+    ),
   );
   const vault = stripped.vault;
 

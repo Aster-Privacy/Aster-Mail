@@ -26,6 +26,11 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { array_to_base64 } from "./base64";
 import { armored_key_fingerprint } from "./pgp_key_fingerprint";
 import { private_key_ids } from "./private_key_copies";
+import {
+  open_vault_markers,
+  seal_vault_markers,
+  type VaultMarkers,
+} from "./vault_markers";
 
 export type KeyRecordVault = Partial<EncryptedVault>;
 
@@ -129,36 +134,53 @@ export function vault_key_record(
 ): string | null {
   const { ids, complete } = collect_key_ids(user_id, vault);
 
-  return complete ? JSON.stringify({ v: KEY_RECORD_VERSION, ids }) : null;
+  if (!complete || !vault.data_kek) return null;
+
+  return JSON.stringify({
+    v: KEY_RECORD_VERSION,
+    ids,
+    markers: seal_vault_markers(user_id, vault.data_kek, vault),
+  });
 }
 
-function recorded_ids(record: string | null): string[] | null {
+interface SavedKeyRecord {
+  ids: string[];
+  markers: unknown;
+}
+
+function parse_key_record(record: string | null): SavedKeyRecord | null {
   if (!record) return null;
 
   try {
-    const parsed = JSON.parse(record) as { v?: unknown; ids?: unknown };
+    const parsed = JSON.parse(record) as {
+      v?: unknown;
+      ids?: unknown;
+      markers?: unknown;
+    };
 
     return parsed?.v === KEY_RECORD_VERSION &&
       Array.isArray(parsed.ids) &&
       parsed.ids.length > 0 &&
       parsed.ids.every((id) => typeof id === "string")
-      ? (parsed.ids as string[])
+      ? { ids: parsed.ids as string[], markers: parsed.markers }
       : null;
   } catch {
     return null;
   }
 }
 
-export function vault_holds_recorded_keys(
+export function recorded_vault_markers(
   user_id: string,
   vault: KeyRecordVault,
   record: string | null,
-): boolean {
-  const recorded = recorded_ids(record);
+): VaultMarkers | null {
+  const saved = parse_key_record(record);
 
-  if (!recorded) return false;
+  if (!saved) return null;
 
   const held = new Set(collect_key_ids(user_id, vault).ids);
 
-  return recorded.every((id) => held.has(id));
+  if (!saved.ids.every((id) => held.has(id))) return null;
+
+  return open_vault_markers(user_id, vault.data_kek, saved.markers);
 }
