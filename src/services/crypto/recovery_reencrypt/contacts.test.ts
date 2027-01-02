@@ -413,17 +413,41 @@ describe("contact files", () => {
     ]);
   });
 
-  it("leaves a full contact as it is", async () => {
+  it("leaves a full contact as it is without opening its files", async () => {
+    const names = Array.from({ length: 20 }, (_, index) => `file ${index}`);
+
     h.attachments = await Promise.all(
-      Array.from({ length: 20 }, (_, index) =>
-        sealed_file(`a${index}`, `file ${index}`),
-      ),
+      names.map((name, index) => sealed_file(`a${index}`, name)),
     );
 
     const before = h.attachments.map((entry) => entry.id);
 
     expect(await re_encrypt_contact_attachments(old_key, new_key)).toBe(false);
     expect(h.attachments.map((entry) => entry.id)).toEqual(before);
-    expect(h.calls.filter((call) => !call.startsWith("get"))).toEqual([]);
+    expect(h.calls).toEqual(["get /contacts/v1/c1/attachments"]);
+    expect(await texts(h.attachments, [old_key])).toEqual([...names].sort());
+  });
+
+  it("finishes a full contact whose file is already stored", async () => {
+    h.attachments = [await sealed_file("a0", "file 0")];
+    h.failure = {
+      method: "delete",
+      status: 503,
+      after: false,
+      match: "/attachments",
+    };
+    await re_encrypt_contact_attachments(old_key, new_key);
+    h.failure = null;
+    expect(h.attachments).toHaveLength(2);
+    while (h.attachments.length < 20) {
+      const index = h.attachments.length;
+
+      h.attachments.push(await sealed_file(`b${index}`, `other ${index}`));
+    }
+
+    await re_encrypt_contact_attachments(old_key, new_key);
+
+    expect(h.attachments).toHaveLength(19);
+    expect(await texts(h.attachments, [new_key])).toHaveLength(19);
   });
 });

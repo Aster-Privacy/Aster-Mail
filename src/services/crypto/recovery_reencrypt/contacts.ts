@@ -110,26 +110,38 @@ async function same_text(
   }
 }
 
-async function find_stored_copy(
-  base: string,
+async function find_same_details(
   listed: SealedMeta[],
   used: Set<string>,
-  moving_id: string,
-  body: Omit<SealedFile, "id">,
+  moving: SealedMeta,
+  meta: [encrypted: string, nonce: string],
   new_aes: CryptoKey,
-): Promise<string | null> {
+): Promise<SealedMeta[]> {
+  const found: SealedMeta[] = [];
+
   for (const other of listed) {
-    if (other.id === moving_id || used.has(other.id)) continue;
-    if (other.size_bytes !== body.size_bytes) continue;
+    if (other.id === moving.id || used.has(other.id)) continue;
+    if (other.size_bytes !== moving.size_bytes) continue;
 
     const same_meta = await same_text(
       new_aes,
       [other.encrypted_meta, other.meta_nonce],
-      [body.encrypted_meta, body.meta_nonce],
+      meta,
     );
 
-    if (!same_meta) continue;
+    if (same_meta) found.push(other);
+  }
 
+  return found;
+}
+
+async function find_stored_copy(
+  base: string,
+  candidates: SealedMeta[],
+  body: Omit<SealedFile, "id">,
+  new_aes: CryptoKey,
+): Promise<string | null> {
+  for (const other of candidates) {
     const resp = await api_client.get<SealedFile>(`${base}/${other.id}`);
 
     if (resp.error || !resp.data) throw new Error("attachment unavailable");
@@ -193,6 +205,26 @@ async function move_contact_attachments(
       );
 
       if (meta.state === "current") continue;
+      if (meta.state === "unreadable") {
+        ok = false;
+        continue;
+      }
+
+      const candidates = await find_same_details(
+        listed,
+        used,
+        item,
+        [meta.encrypted, meta.nonce],
+        new_aes,
+      );
+      const has_room =
+        count < MAX_ATTACHMENTS &&
+        bytes + item.size_bytes <= MAX_ATTACHMENT_BYTES;
+
+      if (!has_room && candidates.length === 0) {
+        ok = false;
+        continue;
+      }
 
       const resp = await api_client.get<SealedFile>(`${base}/${item.id}`);
 
@@ -210,9 +242,7 @@ async function move_contact_attachments(
 
       const copy = await find_stored_copy(
         base,
-        listed,
-        used,
-        item.id,
+        candidates,
         moved.body,
         new_aes,
       );
@@ -220,10 +250,6 @@ async function move_contact_attachments(
       if (copy) {
         used.add(copy);
       } else {
-        const has_room =
-          count < MAX_ATTACHMENTS &&
-          bytes + item.size_bytes <= MAX_ATTACHMENT_BYTES;
-
         if (!has_room) {
           ok = false;
           continue;
