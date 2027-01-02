@@ -24,6 +24,7 @@ import {
   is_owner_pin_only_from_mail,
   note_owner_pin_used_in_lock,
 } from "./owner_pin_order";
+import { is_owner_evidence_readable } from "./owner_key_evidence";
 import { load_owner_pin } from "./ratchet_pin_records";
 import { open_pin_contact, unpinned_history_refusal } from "./saved_pin_lookup";
 
@@ -48,6 +49,18 @@ export async function unpinned_sender_refusal(
   } catch {
     return "unreadable";
   }
+}
+
+export async function is_contact_history_readable(
+  pin_id: string,
+): Promise<boolean> {
+  const slot = await open_pin_contact(pin_id).catch(() => null);
+
+  return (
+    slot !== null &&
+    (await unpinned_sender_refusal(pin_id)) !== "unreadable" &&
+    (await is_owner_evidence_readable(slot))
+  );
 }
 
 export async function is_account_key_only_from_mail(

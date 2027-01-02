@@ -361,6 +361,16 @@ async function has_open_session(
   );
 }
 
+export async function has_session_with(
+  recipient: string,
+  sender_email: string,
+): Promise<boolean> {
+  return has_open_session(
+    await resolve_ratchet_sender(sender_email),
+    recipient,
+  );
+}
+
 export async function check_post_quantum_status(
   recipients: string[],
   sender_email?: string,
@@ -520,9 +530,7 @@ export async function check_post_quantum_coverage(
   return coverage.missing;
 }
 
-export async function resolve_ratchet_sender(
-  sender_email: string,
-): Promise<string> {
+async function resolve_ratchet_sender(sender_email: string): Promise<string> {
   const { get_current_account } = await import("@/services/account_manager");
   const account = await get_current_account().catch(() => null);
   const primary_email = account?.user?.email;

@@ -23,7 +23,10 @@ import {
   extract_username_from_email,
   get_recipient_public_key,
 } from "./api/keys";
-import { is_account_key_unproven } from "./account_key_standing";
+import {
+  is_account_key_disputed,
+  is_account_key_unproven,
+} from "./account_key_standing";
 import type { OwnerPinOrigin } from "./crypto/owner_pin_order";
 import { is_internal_recipient } from "./recipient_classification";
 import {
@@ -42,6 +45,7 @@ import {
 import { RecipientPinUnreadableError } from "./crypto/ratchet_types";
 import {
   is_account_key_only_from_mail,
+  is_contact_history_readable,
   unpinned_sender_refusal,
   type SenderHistoryRefusal,
 } from "./crypto/sender_history_refusal";
@@ -279,11 +283,26 @@ export async function assert_owner_key_confirmed(
   );
 }
 
+async function assert_contact_history_readable(
+  recipient: string,
+): Promise<void> {
+  const pin_id = recipient.trim().toLowerCase();
+
+  const saved = await lookup_owner_key_pin(pin_id);
+
+  if (saved !== null && saved !== "unreadable") return;
+  if (saved === null && (await is_contact_history_readable(pin_id))) return;
+
+  throw create_error(
+    "encryption_failed",
+    get_active_translations().errors.recipient_key_unreadable,
+  );
+}
+
 async function fetch_recipient_public_key(
   recipient: string,
   first_contact: boolean,
   origin: OwnerPinOrigin,
-  body_lists_files: boolean,
 ): Promise<string> {
   const username = await resolve_username_for_key_lookup(recipient);
 
@@ -304,13 +323,7 @@ async function fetch_recipient_public_key(
     throw missing_recipient_key_error(recipient, key_response);
   }
 
-  if (!body_lists_files) {
-    await refuse_known_sender(
-      recipient,
-      await known_sender_refusal(recipient, origin === "reused_session"),
-    );
-  }
-
+  await assert_contact_history_readable(recipient);
   await assert_owner_key_trusted(
     recipient,
     key_response.data.public_key,
@@ -319,6 +332,12 @@ async function fetch_recipient_public_key(
   );
 
   if (!first_contact) await assert_owner_key_confirmed(recipient);
+  if (await is_account_key_disputed(recipient)) {
+    throw create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_key_unconfirmed,
+    );
+  }
 
   return key_response.data.public_key;
 }
@@ -327,7 +346,6 @@ export async function fetch_internal_public_keys(
   recipients: string[],
   first_contacts: ReadonlySet<string> = new Set(),
   origin: OwnerPinOrigin = "later",
-  body_lists_files = false,
 ): Promise<string[]> {
   const internal_recipients = recipients.filter(is_internal_recipient);
   const public_keys: string[] = [];
@@ -338,7 +356,6 @@ export async function fetch_internal_public_keys(
         recipient,
         first_contacts.has(recipient.trim().toLowerCase()),
         origin,
-        body_lists_files,
       ),
     );
   }

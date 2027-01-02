@@ -176,6 +176,41 @@ export async function is_owner_key_proven(
   );
 }
 
+async function known_identities(
+  slot: ContactSlot,
+  history: ContactRead<string[]>,
+): Promise<string[]> {
+  const identity = await load_identity_pin(slot).catch(() => null);
+
+  if (identity?.state === "found") return [identity.value.fingerprint];
+
+  return Promise.all(
+    ((is_settled(history) && settled_value(history)) || []).map(
+      identity_fingerprint,
+    ),
+  );
+}
+
+export async function is_owner_key_disputed(
+  slot: ContactSlot,
+  history: ContactRead<string[]>,
+  owner_fingerprint: string,
+): Promise<boolean> {
+  const proof = await proof_for(
+    slot,
+    await known_identities(slot, history),
+    owner_fingerprint,
+  );
+
+  return proof === "conflict";
+}
+
+export async function is_owner_evidence_readable(
+  slot: ContactSlot,
+): Promise<boolean> {
+  return (await read_evidence(slot).catch(() => null)) !== null;
+}
+
 export async function first_owner_key_proof(
   slot: ContactSlot,
   history: ContactRead<string[]>,
@@ -183,14 +218,9 @@ export async function first_owner_key_proof(
   owner_fingerprint: string,
 ): Promise<OwnerKeyProof> {
   const received = (is_settled(history) && settled_value(history)) || [];
-  const identity = await load_identity_pin(slot).catch(() => null);
-  const pinned =
-    identity?.state === "found" ? identity.value.fingerprint : null;
   const known = identity_key
     ? [await identity_fingerprint(identity_key)]
-    : pinned
-      ? [pinned]
-      : await Promise.all(received.map(identity_fingerprint));
+    : await known_identities(slot, history);
   const proof = await proof_for(slot, known, owner_fingerprint);
 
   if (proof !== "unproven") return proof;

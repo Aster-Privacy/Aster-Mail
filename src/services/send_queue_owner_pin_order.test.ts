@@ -245,6 +245,7 @@ import {
 import { sign_ratchet_prekey_bundle } from "@/services/crypto/key_manager_pgp_signing";
 import { issue_post_quantum_grant } from "@/services/crypto/post_quantum_grant";
 import {
+  adopt_endorsed_identity_in_lock,
   check_and_pin_identity,
   check_owner_key_pin,
   lookup_owner_key_pin,
@@ -272,7 +273,7 @@ import { fetch_member_public_key } from "@/services/crypto/shared_mailbox";
 import { check_sender_key_trust } from "@/services/crypto/sender_verification";
 import {
   OWNER_KEY_PIN_PREFIX,
-  RATCHET_STATE_PREFIX,
+  OWNER_KEY_EVIDENCE_PREFIX,
   SAFETY_NUMBER_VERIFIED_PREFIX,
   SENDER_HISTORY_PREFIX,
   reset_storage_name_state,
@@ -740,18 +741,6 @@ describe("a contact known only from received mail", () => {
     );
     expect(h.sealed_for).toEqual([]);
   });
-
-  it("has no attachment key until the account key is accepted", async () => {
-    await expect(
-      fetch_internal_public_keys([CONTACT], new Set([CONTACT])),
-    ).rejects.toThrow(en.errors.recipient_key_untrusted);
-    expect(await confirm_internal_key_trust([CONTACT], [], SENDER)).toBe(
-      "trusted",
-    );
-    expect(
-      await fetch_internal_public_keys([CONTACT], new Set([CONTACT])),
-    ).toEqual([owner.publicKey]);
-  });
 });
 
 describe("a contact whose account key was saved from received mail", () => {
@@ -785,9 +774,6 @@ describe("a contact whose account key was saved from received mail", () => {
       await expect(send_with_grant()).rejects.toThrow(
         en.errors.recipient_key_untrusted,
       );
-      await expect(
-        fetch_internal_public_keys([CONTACT], new Set([CONTACT])),
-      ).rejects.toThrow(en.errors.recipient_key_untrusted);
       expect(h.sealed_for).toEqual([]);
       expect(await get_recipient_identity_status(CONTACT)).toBe("untrusted");
 
@@ -1319,7 +1305,7 @@ describe("an account key first seen after mail from a known contact", () => {
   });
 });
 
-describe("files for a contact whose account key is unproven", () => {
+describe("files for a contact", () => {
   const FILE = {
     id: "file",
     name: "plan.pdf",
@@ -1329,87 +1315,277 @@ describe("files for a contact whose account key is unproven", () => {
     data: new Uint8Array([1, 2, 3, 4]).buffer,
   } as Attachment;
   const file_key = new Uint8Array(32).fill(9);
+  const key_text = btoa(String.fromCharCode(...file_key));
+  const full_copy = expect.objectContaining({
+    filename: "plan.pdf",
+    session_key: key_text,
+  });
+  const prompt = vi.fn(async () => true);
 
   beforeEach(() => {
     h.own_key = "own public key";
+    prompt.mockClear();
+    prompt.mockImplementation(async () => true);
+    set_key_trust_prompt_handler(prompt);
   });
 
-  const key_text = btoa(String.fromCharCode(...file_key));
+  async function serve(version: number, signer: OwnerKey = owner) {
+    await publish("signed", true, signer);
+    h.bundle = { ...(h.bundle as object), x3dh_max_version: version };
+    clear_ratchet_lookup_misses();
+  }
 
-  function seal_file() {
-    return encrypt_attachments_with_private_bcc(
+  async function send_text(): Promise<void> {
+    await expect(send_with_grant()).resolves.toMatchObject({
+      is_encrypted: true,
+    });
+  }
+
+  async function seal(first_contacts: ReadonlySet<string>) {
+    h.sealed_texts = [];
+
+    const [sealed] = await encrypt_attachments_with_private_bcc(
       [FILE],
       { to: [CONTACT] },
       true,
       false,
       [file_key],
       SENDER,
-      new Set(),
+      first_contacts,
     );
+
+    return sealed;
   }
 
-  async function reach(signer: OwnerKey, version: number): Promise<void> {
-    await publish("signed", true, signer);
-    h.bundle = { ...(h.bundle as object), x3dh_max_version: version };
-    await send_with_grant();
-    h.sealed_for = [];
-    h.sealed_texts = [];
+  async function seal_file() {
+    return seal(await attachment_first_contacts([CONTACT], SENDER));
   }
 
-  function texts_for(key: string): string[] {
+  function copies_for(key: string): unknown[] {
     return h.sealed_texts
       .filter((sealed) => sealed.keys.includes(key))
-      .map((sealed) => sealed.text);
+      .map((sealed) => JSON.parse(sealed.text));
   }
 
-  it("are opened with the key listed in the message", async () => {
-    await receive_ratchet_mail();
-    await reach(other_owner, 3);
-
-    const [sealed] = await seal_file();
-
-    expect(Object.keys(sealed.recipient_metas ?? {})).toEqual([CONTACT]);
-    expect(texts_for(other_owner.publicKey).map((t) => JSON.parse(t))).toEqual([
-      { data_version: 2, filename: "", content_type: "", session_key: "" },
-    ]);
-    expect(h.sealed_texts.some(({ text }) => text.includes(key_text))).toBe(
-      true,
+  async function name_key(key: OwnerKey): Promise<void> {
+    await note_owner_key_evidence(
+      CONTACT,
+      keys.identity_public,
+      await owner_key_fingerprint(key.publicKey),
     );
-    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([]);
-  });
+  }
 
-  it("are still reached when the first reply goes out on their session", async () => {
-    await receive_ratchet_mail();
-    await reach(other_owner, 3);
-    await store_entry("ratchet_identity_pin_", {
-      ...(await read_entry("ratchet_identity_pin_")),
-      x3dh_seen: 1,
+  async function save_identity(): Promise<void> {
+    await check_and_pin_identity(CONTACT, keys.identity_public, false, true);
+  }
+
+  async function send_in_order(order: string) {
+    if (order === "a file with its text") {
+      const first_contacts = await attachment_first_contacts([CONTACT], SENDER);
+
+      await send_text();
+
+      return seal(first_contacts);
+    }
+    if (order === "text whose lookup fails, then a file") {
+      const served = h.bundle;
+
+      h.bundle = null;
+      h.lookup_code = "NETWORK_ERROR";
+      await send_with_grant().catch(() => undefined);
+      h.bundle = served;
+      h.lookup_code = "NOT_FOUND";
+      clear_ratchet_lookup_misses();
+    } else if (order === "text, then a file") {
+      await send_text();
+    }
+
+    return seal_file();
+  }
+
+  const orders = [
+    "a file with its text",
+    "a file on its own",
+    "text, then a file",
+    "text whose lookup fails, then a file",
+  ];
+
+  describe.each([
+    ["who wrote first", true, false],
+    ["known only from a synced conversation", false, true],
+    ["with earlier mail and a synced conversation", true, true],
+    ["who is new", false, false],
+  ])("%s", (_name, has_mail, has_conversation) => {
+    async function arrange(version: number): Promise<void> {
+      if (has_mail) await receive_ratchet_mail();
+      await serve(version);
+      if (has_conversation) {
+        await send_text();
+        for (const name of [...h.store.keys()]) {
+          if (
+            name.includes("_pin_") ||
+            (!has_mail && ["history", "evidence"].some((p) => name.includes(p)))
+          ) {
+            h.store.delete(name);
+          }
+        }
+      }
+      clear_ratchet_lookup_misses();
+      clear_ratchet_verification_status();
+    }
+
+    describe.each([2, 3])("at version %i", (version) => {
+      it.each(orders)("carry a full copy unasked: %s", async (order) => {
+        await arrange(version);
+
+        const sealed = await send_in_order(order);
+
+        expect(sealed).not.toHaveProperty("recipient_metas");
+        expect(copies_for(owner.publicKey)).toEqual([full_copy]);
+
+        await send_text();
+        await seal_file();
+        expect(copies_for(owner.publicKey)).toEqual([full_copy]);
+        expect(prompt).not.toHaveBeenCalled();
+      });
     });
-    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([]);
 
-    const [sealed] = await seal_file();
+    it("aren't sealed while saved history can't be read", async () => {
+      await arrange(3);
+      h.broken = SENDER_HISTORY_PREFIX;
+      expect([...(await attachment_first_contacts([CONTACT], SENDER))]).toEqual(
+        [],
+      );
+      await expect(seal_file()).rejects.toThrow(
+        en.errors.recipient_key_unreadable,
+      );
+      expect(h.sealed_texts).toEqual([]);
+    });
 
-    expect(Object.keys(sealed.recipient_metas ?? {})).toEqual([CONTACT]);
+    it("aren't sealed while saved message proofs can't be read", async () => {
+      await arrange(3);
+      await name_key(owner);
+      h.broken = OWNER_KEY_EVIDENCE_PREFIX;
+      await expect(seal_file()).rejects.toThrow(
+        en.errors.recipient_key_unreadable,
+      );
+      expect(h.sealed_texts).toEqual([]);
+    });
   });
 
-  it("keep the list on a conversation that continues at 3", async () => {
-    await receive_ratchet_mail();
-    await reach(other_owner, 3);
-    await reach(other_owner, 3);
+  describe.each([2, 3])("reached before, at version %i", (version) => {
+    beforeEach(async () => {
+      await save_identity();
+      await serve(version);
+    });
 
-    const [sealed] = await seal_file();
+    it.each([
+      ["nothing else", async () => undefined],
+      ["a text", send_text],
+      [
+        "a failed file",
+        async () => void (await seal(new Set()).catch(() => undefined)),
+      ],
+      [
+        "a failed text",
+        async () => {
+          h.lane_fails = true;
+          await send_with_grant().catch(() => undefined);
+          h.lane_fails = false;
+        },
+      ],
+    ])("wait for one review after %s", async (_name, before) => {
+      await before();
+      await expect(seal_file()).rejects.toThrow(
+        en.errors.recipient_key_unconfirmed,
+      );
+      expect(copies_for(owner.publicKey)).toEqual([]);
+      expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
 
-    expect(Object.keys(sealed.recipient_metas ?? {})).toEqual([CONTACT]);
-    expect(
-      texts_for(other_owner.publicKey).some((text) => text.includes(key_text)),
-    ).toBe(false);
+      const sealed = await seal_file();
+
+      expect(sealed).not.toHaveProperty("recipient_metas");
+      expect(copies_for(owner.publicKey)).toEqual([full_copy]);
+      await send_text();
+      await seal_file();
+      expect(prompt).toHaveBeenCalledTimes(1);
+    });
+
+    it("are refused when another key than the reviewed one is served", async () => {
+      expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
+      await serve(version, other_owner);
+      await expect(seal_file()).rejects.toThrow(
+        en.errors.recipient_key_untrusted,
+      );
+      expect(h.sealed_texts).toEqual([]);
+    });
   });
 
-  it("wait for one review on a conversation that continues below 3", async () => {
+  it("wait for one review when a signed key change arrived first", async () => {
     await receive_ratchet_mail();
-    await reach(other_owner, 2);
-    await reach(other_owner, 3);
+
+    const slot = (await open_pin_contact(CONTACT))!;
+
+    await with_contact_lock(slot, () =>
+      adopt_endorsed_identity_in_lock(slot, keys.identity_public),
+    );
+    await serve(3);
     await expect(seal_file()).rejects.toThrow(
+      en.errors.recipient_key_unconfirmed,
+    );
+    await expect(seal(new Set())).rejects.toThrow(
+      en.errors.recipient_key_unconfirmed,
+    );
+    expect(prompt).not.toHaveBeenCalled();
+    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
+    await seal_file();
+    expect(copies_for(owner.publicKey)).toEqual([full_copy]);
+    expect(prompt).toHaveBeenCalledTimes(1);
+  });
+
+  it("wait for one review when an earlier contact's key is held too", async () => {
+    await receive_ratchet_mail();
+    await save_identity();
+    await serve(3);
+    await send_text();
+    expect(await lookup_owner_key_pin(CONTACT)).toMatchObject({
+      held: true,
+      late: true,
+    });
+    await expect(seal_file()).rejects.toThrow(
+      en.errors.recipient_key_unconfirmed,
+    );
+    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([
+      CONTACT,
+    ]);
+    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
+    await seal_file();
+    await seal_file();
+    expect(prompt).toHaveBeenCalledTimes(1);
+  });
+
+  it("are refused when a message named another key", async () => {
+    await receive_ratchet_mail();
+    await name_key(owner);
+    await serve(3, other_owner);
+    await expect(seal_file()).rejects.toThrow(
+      en.errors.recipient_key_untrusted,
+    );
+    expect(h.sealed_texts).toEqual([]);
+  });
+
+  it("wait for one review once a message names another key", async () => {
+    await receive_ratchet_mail();
+    await serve(3, other_owner);
+    await send_text();
+    await seal_file();
+    expect(copies_for(other_owner.publicKey)).toEqual([full_copy]);
+
+    await name_key(owner);
+    await expect(seal_file()).rejects.toThrow(
+      en.errors.recipient_key_unconfirmed,
+    );
+    await expect(seal(new Set([CONTACT]))).rejects.toThrow(
       en.errors.recipient_key_unconfirmed,
     );
     expect(h.sealed_texts).toEqual([]);
@@ -1417,12 +1593,66 @@ describe("files for a contact whose account key is unproven", () => {
       CONTACT,
     ]);
     expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
-    await reach(other_owner, 3);
+    await seal_file();
+    await seal_file();
+    expect(prompt).toHaveBeenCalledTimes(1);
+  });
 
-    const [sealed] = await seal_file();
+  it("aren't sealed to a held key while message proofs can't be read", async () => {
+    await receive_ratchet_mail();
+    await serve(3, other_owner);
+    await send_text();
+    await name_key(owner);
+    h.broken = OWNER_KEY_EVIDENCE_PREFIX;
+    await expect(seal_file()).rejects.toThrow(
+      en.errors.recipient_key_unreadable,
+    );
+    await expect(seal(new Set([CONTACT]))).rejects.toThrow(
+      en.errors.recipient_key_unreadable,
+    );
+    expect(h.sealed_texts).toEqual([]);
+  });
 
-    expect(sealed).not.toHaveProperty("recipient_metas");
-    expect(texts_for(other_owner.publicKey)[0]).toContain(key_text);
+  it("aren't sealed to a second account key", async () => {
+    await receive_ratchet_mail();
+    await serve(3);
+    await seal_file();
+    await serve(3, other_owner);
+    await check_owner_key_pin(
+      CONTACT,
+      other_owner.publicKey,
+      undefined,
+      true,
+      "mail",
+    );
+    await expect(seal_file()).rejects.toThrow(
+      en.errors.recipient_key_untrusted,
+    );
+    expect(copies_for(other_owner.publicKey)).toEqual([]);
+  });
+
+  it("aren't sealed to a second account key when no keys are published", async () => {
+    h.owner = owner.publicKey;
+
+    const first_contacts = await attachment_first_contacts([CONTACT], SENDER);
+
+    await send_text();
+    await seal(first_contacts);
+    expect(copies_for(owner.publicKey)).toEqual([full_copy]);
+
+    h.owner = other_owner.publicKey;
+    clear_ratchet_lookup_misses();
+    await expect(seal(new Set([CONTACT]))).rejects.toThrow();
+    expect(copies_for(other_owner.publicKey)).toEqual([]);
+  });
+
+  it("need a review before a mailbox is shared with the contact", async () => {
+    await receive_ratchet_mail();
+    await serve(3, other_owner);
+    await send_text();
+    expect(await find_unsaved_contacts([CONTACT])).toEqual([CONTACT]);
+    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
+    expect(await find_unsaved_contacts([CONTACT])).toEqual([]);
   });
 
   it.each([
@@ -1453,7 +1683,7 @@ describe("files for a contact whose account key is unproven", () => {
         return saved;
       }
 
-      async function seal(text: string): Promise<RatchetEnvelope> {
+      async function write(text: string): Promise<RatchetEnvelope> {
         const { encrypted_body } = await encrypt_for_recipients(
           text,
           [CONTACT],
@@ -1484,36 +1714,27 @@ describe("files for a contact whose account key is unproven", () => {
         }
       }
 
-      await receive_ratchet_mail();
-      await publish("signed", true, other_owner);
-      h.bundle = { ...(h.bundle as object), x3dh_max_version: 2 };
-      expect(await open(await seal("first"))).toBe("first");
+      await save_identity();
+      await serve(3);
+      expect(await open(await write("first"))).toBe("first");
 
-      const held = await seal("held");
+      const held = await write("held");
 
       await expect(seal_file()).rejects.toThrow(
         en.errors.recipient_key_unconfirmed,
       );
-
-      const prompt = vi.fn(async () => approve);
-
-      set_key_trust_prompt_handler(prompt);
+      prompt.mockImplementation(async () => approve);
       expect(await confirm_unconfirmed_keys([CONTACT])).toBe(
         approve ? "trusted" : "declined",
       );
       expect(prompt).toHaveBeenCalledTimes(1);
 
-      const next = await seal("next");
+      const next = await write("next");
 
-      if (approve) {
-        await expect(seal_file()).resolves.toHaveLength(1);
-      } else {
-        await expect(seal_file()).rejects.toThrow(
-          en.errors.recipient_key_unconfirmed,
-        );
-      }
+      if (approve) await seal_file();
+      else await expect(seal_file()).rejects.toThrow();
 
-      const later = await seal("later");
+      const later = await write("later");
       const positions = [held, next, later].map((envelope) => {
         const { header } = Object.values(envelope.recipients)[0];
 
@@ -1526,283 +1747,14 @@ describe("files for a contact whose account key is unproven", () => {
     },
   );
 
-  it("stay the same for a proven contact below 3", async () => {
-    await receive_ratchet_mail();
-    await note_owner_key_evidence(
-      CONTACT,
-      keys.identity_public,
-      await owner_key_fingerprint(owner.publicKey),
-    );
-    await reach(owner, 2);
-
-    const [sealed] = await seal_file();
-
-    expect(sealed).not.toHaveProperty("recipient_metas");
-    expect(texts_for(owner.publicKey)[0]).toContain(key_text);
-  });
-
-  it("need a review before a mailbox is shared with the contact", async () => {
-    await receive_ratchet_mail();
-    await reach(other_owner, 3);
-    expect(await find_unsaved_contacts([CONTACT])).toEqual([CONTACT]);
-    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
-    expect(await find_unsaved_contacts([CONTACT])).toEqual([]);
-  });
-
-  it("wait for one review when an app can't read the list", async () => {
-    await receive_ratchet_mail();
-    await reach(other_owner, 2);
-    await expect(seal_file()).rejects.toThrow(
-      en.errors.recipient_key_unconfirmed,
-    );
-    expect(h.sealed_texts).toEqual([]);
-    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([
-      CONTACT,
-    ]);
-    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
-    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([]);
-
-    const [sealed] = await seal_file();
-
-    expect(sealed).not.toHaveProperty("recipient_metas");
-    expect(texts_for(other_owner.publicKey)[0]).toContain(key_text);
-  });
-
-  it.each([
-    ["a new contact", false],
-    ["a contact whose message named the key", true],
-  ])("keep their own sealed key for %s", async (_name, known) => {
-    if (known) {
-      await receive_ratchet_mail();
-      await note_owner_key_evidence(
-        CONTACT,
-        keys.identity_public,
-        await owner_key_fingerprint(owner.publicKey),
-      );
-    }
-    await reach(owner, 3);
-
-    const [sealed] = await seal_file();
-
-    expect(sealed).not.toHaveProperty("recipient_metas");
-    expect(texts_for(owner.publicKey).map((t) => JSON.parse(t))).toEqual([
-      expect.objectContaining({ filename: "plan.pdf", session_key: key_text }),
-    ]);
-  });
-});
-
-describe("files for a contact whose account key was saved by an earlier version", () => {
-  const FILE = {
-    id: "file",
-    name: "plan.pdf",
-    size: "4",
-    size_bytes: 4,
-    mime_type: "application/pdf",
-    data: new Uint8Array([1, 2, 3, 4]).buffer,
-  } as Attachment;
-  const file_key = new Uint8Array(32).fill(9);
-  const key_text = btoa(String.fromCharCode(...file_key));
-  const empty_copy = {
-    data_version: 2,
-    filename: "",
-    content_type: "",
-    session_key: "",
-  };
-  const prompt = vi.fn(async () => true);
-
-  async function change_saved_key(
-    change: (saved: Record<string, unknown>) => void,
-  ): Promise<void> {
-    const saved = { ...(await read_entry(OWNER_KEY_PIN_PREFIX)) };
-
-    change(saved as Record<string, unknown>);
-    await store_entry(OWNER_KEY_PIN_PREFIX, saved);
-  }
-
-  async function save_without_mark(version: number): Promise<void> {
-    await receive_ratchet_mail();
-    await publish("signed", true, owner);
-    h.bundle = { ...(h.bundle as object), x3dh_max_version: version };
-    await send_with_grant();
-    await change_saved_key((saved) => {
-      expect(saved.held_back).toBe(true);
-      delete saved.held_back;
-    });
-    expect(await read_entry(OWNER_KEY_PIN_PREFIX)).not.toHaveProperty(
-      "held_back",
-    );
-    h.sealed_for = [];
-    h.sealed_texts = [];
-  }
-
-  async function name_key(
-    key: OwnerKey,
-    identity = keys.identity_public,
-  ): Promise<void> {
-    await note_owner_key_evidence(
-      CONTACT,
-      identity,
-      await owner_key_fingerprint(key.publicKey),
-    );
-  }
-
-  async function send_file() {
-    await expect(compose_and_send()).resolves.toMatchObject({
-      is_encrypted: true,
-    });
-
-    const [sealed] = await encrypt_attachments_with_private_bcc(
-      [FILE],
-      { to: [CONTACT] },
-      true,
-      false,
-      [file_key],
-      SENDER,
-      await attachment_first_contacts([CONTACT], SENDER),
-    );
-
-    expect(prompt).not.toHaveBeenCalled();
-
-    return sealed;
-  }
-
-  function copies_for(key: string): unknown[] {
-    return h.sealed_texts
-      .filter((sealed) => sealed.keys.includes(key))
-      .map((sealed) => JSON.parse(sealed.text));
-  }
-
-  async function expect_listed_only(): Promise<void> {
-    const sealed = await send_file();
-
-    expect(Object.keys(sealed.recipient_metas ?? {})).toEqual([CONTACT]);
-    expect(copies_for(owner.publicKey)).toEqual([empty_copy]);
-  }
-
-  async function expect_full_copy(): Promise<void> {
-    const sealed = await send_file();
-
-    expect(sealed).not.toHaveProperty("recipient_metas");
-    expect(copies_for(owner.publicKey)).toEqual([
-      expect.objectContaining({ filename: "plan.pdf", session_key: key_text }),
-    ]);
-  }
-
-  beforeEach(() => {
-    h.own_key = "own public key";
-    prompt.mockClear();
-    set_key_trust_prompt_handler(prompt);
-  });
-
-  it("go out unasked and open with the key listed in the message", async () => {
-    await save_without_mark(3);
-    await expect_listed_only();
-  });
-
-  async function send_first_file(text: () => Promise<unknown>) {
-    const first_contacts = await attachment_first_contacts([CONTACT], SENDER);
-
-    expect([...first_contacts]).toEqual([CONTACT]);
-    await expect(text()).resolves.toMatchObject({ is_encrypted: true });
-
-    return encrypt_attachments_with_private_bcc(
-      [FILE],
-      { to: [CONTACT] },
-      true,
-      false,
-      [file_key],
-      SENDER,
-      first_contacts,
-    );
-  }
-
-  it("stop getting their own key once the contact replies", async () => {
-    await publish("signed", true, owner);
-    h.bundle = { ...(h.bundle as object), x3dh_max_version: 3 };
-    await send_first_file(send_with_grant);
-    expect(copies_for(owner.publicKey)).toEqual([
-      expect.objectContaining({ session_key: key_text }),
-    ]);
-
-    await receive_ratchet_mail();
-    h.sealed_texts = [];
-    await expect_listed_only();
-  });
-
-  it("aren't sealed to another key when no keys are published", async () => {
-    h.owner = owner.publicKey;
-    h.bundle = null;
-    await send_first_file(send_with_grant);
-    h.sealed_texts = h.sealed_texts.filter(({ text }) => text !== "body");
-    expect(copies_for(owner.publicKey)).toEqual([
-      expect.objectContaining({ session_key: key_text }),
-    ]);
-
-    h.owner = other_owner.publicKey;
-    clear_ratchet_lookup_misses();
-    await expect(
-      encrypt_attachments_with_private_bcc(
-        [FILE],
-        { to: [CONTACT] },
-        true,
-        false,
-        [file_key],
-        SENDER,
-        new Set([CONTACT]),
-      ),
-    ).rejects.toThrow();
-    expect(copies_for(other_owner.publicKey)).toEqual([]);
-  });
-
-  it("go out unasked with their own key below 3", async () => {
-    await save_without_mark(2);
-    await expect_full_copy();
-  });
-
-  it("get their own key again once a message names the saved key", async () => {
-    await save_without_mark(3);
-    await name_key(owner);
-    await expect_full_copy();
-  });
-
-  it("get their own key again once the user confirms the saved key", async () => {
-    await save_without_mark(3);
-    await change_saved_key((saved) => {
-      saved.confirmed = true;
-    });
-    await expect_full_copy();
-  });
-
-  it.each(["account", "entry lookup that fails"])(
-    "go out unasked on a new device that only has the session, %s",
-    async (source) => {
-      await publish("signed", true, owner);
-      h.bundle = { ...(h.bundle as object), x3dh_max_version: 3 };
-      await send_with_grant();
-      for (const name of [...h.store.keys()]) {
-        if (
-          ["_pin_", "history", "evidence"].some((part) => name.includes(part))
-        ) {
-          h.store.delete(name);
-        }
-      }
-      if (source !== "account") h.bundle = null;
-      h.sealed_for = [];
-      h.sealed_texts = [];
-      clear_ratchet_lookup_misses();
-      await expect_listed_only();
-    },
-  );
-
   describe.each([
     ["with earlier mail", true],
     ["without earlier mail", false],
   ])("on a device that only has the session, %s", (_name, has_mail) => {
-    async function lose_saved_keys(version: number): Promise<void> {
+    it("keep text back when published keys are missing", async () => {
       if (has_mail) await receive_ratchet_mail();
-      await publish("signed", true, owner);
-      h.bundle = { ...(h.bundle as object), x3dh_max_version: version };
-      await send_with_grant();
+      await serve(3);
+      await send_text();
       for (const name of [...h.store.keys()]) {
         if (
           name.includes("_pin_") ||
@@ -1812,32 +1764,12 @@ describe("files for a contact whose account key was saved by an earlier version"
         }
       }
       h.sealed_for = [];
-      h.sealed_texts = [];
       clear_ratchet_lookup_misses();
       clear_ratchet_verification_status();
-    }
+      h.bundle = null;
+      await send_text();
+      expect(h.sealed_for).toEqual([]);
 
-    async function seal(first_contacts: ReadonlySet<string>) {
-      const [sealed] = await encrypt_attachments_with_private_bcc(
-        [FILE],
-        { to: [CONTACT] },
-        true,
-        false,
-        [file_key],
-        SENDER,
-        first_contacts,
-      );
-
-      return sealed;
-    }
-
-    async function send_text(): Promise<void> {
-      await expect(send_with_grant()).resolves.toMatchObject({
-        is_encrypted: true,
-      });
-    }
-
-    async function change_own_keys(): Promise<void> {
       const own = (await generate_ratchet_keys())!;
 
       h.vault = {
@@ -1850,187 +1782,20 @@ describe("files for a contact whose account key was saved by an earlier version"
         ratchet_pq_identity_public: own.pq_identity_public,
         ratchet_pq_identity_seed: own.pq_identity_seed,
       };
-    }
-
-    async function send_in_order(order: string) {
-      if (order === "a file first") {
-        const first_contacts = await attachment_first_contacts(
-          [CONTACT],
-          SENDER,
-        );
-
-        await send_text();
-
-        return seal(first_contacts);
-      }
-      if (order === "text whose lookup fails, then a file") {
-        const served = h.bundle;
-
-        h.bundle = null;
-        h.lookup_code = "NETWORK_ERROR";
-        await send_with_grant().catch(() => undefined);
-        h.bundle = served;
-        h.lookup_code = "NOT_FOUND";
-        clear_ratchet_lookup_misses();
-      } else if (order === "text, then a file") {
-        await send_text();
-      }
-
-      return seal(await attachment_first_contacts([CONTACT], SENDER));
-    }
-
-    const orders = [
-      "a file first",
-      "a file on its own",
-      "text, then a file",
-      "text whose lookup fails, then a file",
-    ];
-
-    it.each(orders)("go out unasked at 3: %s", async (order) => {
-      await lose_saved_keys(3);
-
-      const sealed = await send_in_order(order);
-
-      expect(prompt).not.toHaveBeenCalled();
-      expect(Object.keys(sealed.recipient_metas ?? {})).toEqual([CONTACT]);
-      expect(copies_for(owner.publicKey)).toEqual([empty_copy]);
-
-      h.sealed_texts = [];
-      await send_text();
-      await seal(await attachment_first_contacts([CONTACT], SENDER));
-      expect(copies_for(owner.publicKey)).toEqual([empty_copy]);
-    });
-
-    it("wait for one review while the saved session can't be read", async () => {
-      await lose_saved_keys(3);
-      h.broken = RATCHET_STATE_PREFIX;
-
-      await expect(
-        attachment_first_contacts([CONTACT], SENDER),
-      ).rejects.toThrow(en.errors.recipient_key_unconfirmed);
-      await send_with_grant().catch(() => undefined);
-      await expect(seal(new Set())).rejects.toThrow();
-      expect(h.sealed_for).toEqual([]);
-      expect(copies_for(owner.publicKey)).toEqual([]);
-      expect(await lookup_owner_key_pin(CONTACT)).toBeNull();
-      expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([
-        CONTACT,
-      ]);
-      expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
-      await seal(await attachment_first_contacts([CONTACT], SENDER));
-      expect(copies_for(owner.publicKey)).toEqual([
-        expect.objectContaining({ session_key: key_text }),
-      ]);
-      expect(prompt).toHaveBeenCalledTimes(1);
-    });
-
-    it("go out unasked after the sender's own keys changed", async () => {
-      await lose_saved_keys(3);
-      await change_own_keys();
-
-      const sealed = await send_in_order("text, then a file");
-
-      expect(prompt).not.toHaveBeenCalled();
-      expect(Object.keys(sealed.recipient_metas ?? {})).toEqual([CONTACT]);
-      expect(copies_for(owner.publicKey)).toEqual([empty_copy]);
-    });
-
-    it("go out unasked when the saved session can't be opened", async () => {
-      await lose_saved_keys(3);
-      for (const name of [...h.store.keys()]) {
-        if (name.startsWith(RATCHET_STATE_PREFIX)) h.store.set(name, null);
-      }
-
-      const sealed = await send_in_order("a file first");
-
-      expect(prompt).not.toHaveBeenCalled();
-      expect(Object.keys(sealed.recipient_metas ?? {})).toEqual([CONTACT]);
-      expect(copies_for(owner.publicKey)).toEqual([empty_copy]);
-    });
-
-    it.each(orders)("wait for one review below 3: %s", async (order) => {
-      await lose_saved_keys(2);
-      await expect(send_in_order(order)).rejects.toThrow();
-      expect(copies_for(owner.publicKey)).toEqual([]);
-      expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([
-        CONTACT,
-      ]);
-      expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
-      expect(prompt).toHaveBeenCalledTimes(1);
-
-      await send_text();
-
-      const sealed = await seal(
-        await attachment_first_contacts([CONTACT], SENDER),
-      );
-
-      expect(sealed).not.toHaveProperty("recipient_metas");
-      expect(copies_for(owner.publicKey)).toEqual([
-        expect.objectContaining({ session_key: key_text }),
-      ]);
-      expect(prompt).toHaveBeenCalledTimes(1);
-    });
-
-    it("keep text back when published keys are missing", async () => {
-      await lose_saved_keys(3);
-      h.bundle = null;
-      await send_text();
-      expect(h.sealed_for).toEqual([]);
-
-      await change_own_keys();
       await expect(send_with_grant()).rejects.toThrow(
         en.errors.recipient_key_untrusted,
       );
       expect(h.sealed_for).toEqual([]);
       if (has_mail) return;
 
-      await expect(compose_and_send()).resolves.toMatchObject({
-        is_encrypted: true,
-      });
-      await expect(compose_and_send()).resolves.toMatchObject({
-        is_encrypted: true,
-      });
+      for (let round = 0; round < 2; round += 1) {
+        await expect(compose_and_send()).resolves.toMatchObject({
+          is_encrypted: true,
+        });
+      }
       expect(prompt).toHaveBeenCalledTimes(1);
     });
   });
-
-  it("keep version 3 when the published version is removed", async () => {
-    await save_without_mark(3);
-    forget_sessions();
-    h.bundle = { ...(h.bundle as object), x3dh_max_version: null };
-    await expect_listed_only();
-  });
-
-  it("aren't held when older mail that names a former key is opened", async () => {
-    await save_without_mark(3);
-    await name_key(other_owner);
-    await expect_listed_only();
-    expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("held");
-  });
-
-  it("aren't held below 3 when older mail names a former key", async () => {
-    await save_without_mark(2);
-    await name_key(other_owner);
-    await expect_full_copy();
-    expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("held");
-  });
-
-  it.each([
-    ["a former key", () => other_owner],
-    ["the saved key", () => owner],
-  ])(
-    "aren't affected by another identity that names %s",
-    async (_name, named) => {
-      const other_identity = btoa(
-        String.fromCharCode(4, ...new Uint8Array(64).fill(5)),
-      );
-
-      await save_without_mark(3);
-      await name_key(named(), other_identity);
-      await expect_listed_only();
-      expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("held");
-    },
-  );
 });
 
 describe("a later identity signed by an unproven account key", () => {

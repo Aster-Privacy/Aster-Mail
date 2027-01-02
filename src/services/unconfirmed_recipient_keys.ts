@@ -23,15 +23,15 @@ import {
   identity_pin_presence,
   lookup_owner_key_pin,
 } from "./crypto/ratchet_identity_pin";
+import { is_contact_history_readable } from "./crypto/sender_history_refusal";
 import {
   is_listed_own_address,
   own_address_lists,
   own_address_lists_generation,
 } from "./own_address_lists";
-import { has_session, next_body_lists_files } from "./listed_file_support";
+import { is_account_key_disputed } from "./account_key_standing";
 import { is_internal_recipient } from "./recipient_classification";
 import { learn_own_addresses, own_address_forms } from "./send_private_bcc";
-import { sender_history_before_send } from "./send_queue_recipients";
 import { create_error } from "./send_queue_types";
 
 import { get_active_translations } from "@/lib/i18n/translations";
@@ -39,19 +39,9 @@ import { get_recipient_public_key } from "@/services/api/keys";
 
 type OwnerKeyState = "first_contact" | "unconfirmed" | "other";
 
-async function is_known_contact(
-  address: string,
-  sender_email: string,
-): Promise<boolean> {
-  return (
-    (await sender_history_before_send(address)) !== null ||
-    has_session(address, sender_email)
-  );
-}
-
 async function owner_key_state(
   address: string,
-  sender_email: string | null,
+  shares_mailbox: boolean,
 ): Promise<OwnerKeyState> {
   const saved = await lookup_owner_key_pin(address);
 
@@ -59,9 +49,8 @@ async function owner_key_state(
   if (saved) {
     const unconfirmed =
       saved.late ||
-      (saved.held &&
-        (sender_email === null ||
-          !(await next_body_lists_files(address, sender_email))));
+      (saved.held && shares_mailbox) ||
+      (await is_account_key_disputed(address));
 
     return unconfirmed ? "unconfirmed" : "other";
   }
@@ -70,16 +59,10 @@ async function owner_key_state(
 
   if (identity === "present") return "unconfirmed";
   if (identity !== "absent") return "other";
-  if (
-    sender_email === null ||
-    !(await is_known_contact(address, sender_email))
-  ) {
-    return "first_contact";
-  }
 
-  return (await next_body_lists_files(address, sender_email))
-    ? "other"
-    : "unconfirmed";
+  return (await is_contact_history_readable(address))
+    ? "first_contact"
+    : "other";
 }
 
 function unique_addresses(addresses: string[]): string[] {
@@ -103,15 +86,14 @@ async function without_own_addresses(
 
 async function addresses_in_state(
   addresses: string[],
-  sender_email: string | null,
-  ...wanted: OwnerKeyState[]
+  wanted: OwnerKeyState[],
+  shares_mailbox = false,
 ): Promise<string[]> {
   const found: string[] = [];
 
   for (const address of addresses) {
-    if (wanted.includes(await owner_key_state(address, sender_email))) {
+    if (wanted.includes(await owner_key_state(address, shares_mailbox)))
       found.push(address);
-    }
   }
 
   return found;
@@ -120,9 +102,8 @@ async function addresses_in_state(
 export function find_unsaved_contacts(addresses: string[]): Promise<string[]> {
   return addresses_in_state(
     unique_addresses(addresses),
-    null,
-    "first_contact",
-    "unconfirmed",
+    ["first_contact", "unconfirmed"],
+    true,
   );
 }
 
@@ -162,11 +143,7 @@ export async function find_unconfirmed_contacts(
     unique_addresses(addresses),
     sender_email,
   );
-  const matches = await addresses_in_state(
-    contacts,
-    sender_email,
-    "unconfirmed",
-  );
+  const matches = await addresses_in_state(contacts, ["unconfirmed"]);
 
   if (matches.length === 0) return [];
 
@@ -223,8 +200,7 @@ export async function attachment_first_contacts(
   return new Set(
     await addresses_in_state(
       unique_addresses(addresses.filter(is_internal_recipient)),
-      sender_email,
-      "first_contact",
+      ["first_contact"],
     ),
   );
 }
