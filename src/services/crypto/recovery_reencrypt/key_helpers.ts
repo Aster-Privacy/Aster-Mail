@@ -160,22 +160,35 @@ export async function re_encrypt_collection<T>(
     try {
       const source = item as Record<string, string>;
       const patch: Record<string, string> = {};
-
-      await Promise.all(
+      const states = await Promise.all(
         fields.map(async ([encrypted_field, nonce_field]) => {
-          const result = await re_encrypt_field(
+          if (!source[encrypted_field] || !source[nonce_field]) return "absent";
+
+          const moved = await move_field(
             source[encrypted_field],
             source[nonce_field],
             old_aes,
             new_aes,
           );
 
-          patch[encrypted_field] = result.encrypted;
-          patch[nonce_field] = result.nonce;
+          patch[encrypted_field] =
+            moved.state === "moved" ? moved.encrypted : source[encrypted_field];
+          patch[nonce_field] =
+            moved.state === "moved" ? moved.nonce : source[nonce_field];
+
+          return moved.state;
         }),
       );
 
-      await update(item, patch);
+      if (states.includes("unreadable")) {
+        ok = false;
+        continue;
+      }
+      if (!states.includes("moved")) continue;
+
+      const saved = await update(item, patch);
+
+      if ((saved as { error?: string } | undefined)?.error) ok = false;
     } catch {
       ok = false;
       continue;

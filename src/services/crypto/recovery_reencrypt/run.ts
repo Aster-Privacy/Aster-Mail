@@ -323,7 +323,7 @@ async function run_data_kek_steps(
     }
 
     const old_aes = await import_aes_key(old_raw, ["decrypt"]);
-    const new_aes = await import_aes_key(new_raw, ["encrypt"]);
+    const new_aes = await import_aes_key(new_raw, ["encrypt", "decrypt"]);
 
     const results = [
       await re_encrypt_signatures(old_aes, new_aes),

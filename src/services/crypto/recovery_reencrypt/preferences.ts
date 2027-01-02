@@ -264,7 +264,7 @@ export async function re_encrypt_external_accounts(
         new TextEncoder().encode(combined),
       );
 
-      await api_client.put("/mail/v1/external_accounts/update", {
+      return api_client.put("/mail/v1/external_accounts/update", {
         account_token: account.account_token,
         encrypted_account_data: encrypted,
         account_data_nonce: nonce,
