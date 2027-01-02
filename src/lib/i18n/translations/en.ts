@@ -1505,6 +1505,9 @@ export const en: Translations = {
     key_trust_first_files_title: "Sending files for the first time",
     key_trust_first_files_message:
       "You haven't sent files to {{recipients}} from this device before. To check their encryption key first, compare the fingerprint with them another way. You can also continue without comparing.",
+    key_trust_earlier_contact_title: "Check the key before you send files",
+    key_trust_earlier_contact_message:
+      "To check the encryption key for {{recipients}}, compare the fingerprint with them another way. You can also continue without comparing. Aster Mail asks this once for each contact you had before this update.",
     key_trust_unconfirmed_title: "Encryption key not confirmed",
     key_trust_unconfirmed_message:
       "This device hasn't confirmed the encryption key for {{recipients}}. Before you continue, compare the fingerprint with them another way.",

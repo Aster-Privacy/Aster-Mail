@@ -2335,6 +2335,9 @@ export const tr = {
     key_trust_first_files_title: "İlk kez dosya gönderme",
     key_trust_first_files_message:
       "Bu cihazdan {{recipients}} adresine daha önce dosya göndermediniz. Önce şifreleme anahtarını kontrol etmek için parmak izini bu kişiyle başka bir yoldan karşılaştırın. Karşılaştırmadan da devam edebilirsiniz.",
+    key_trust_earlier_contact_title: "Dosya göndermeden önce anahtarı kontrol edin",
+    key_trust_earlier_contact_message:
+      "{{recipients}} için şifreleme anahtarını kontrol etmek üzere parmak izini bu kişiyle başka bir yoldan karşılaştırın. Karşılaştırmadan da devam edebilirsiniz. Aster Mail bunu, bu güncellemeden önceki her kişi için bir kez sorar.",
     key_trust_unconfirmed_title: "Şifreleme anahtarı onaylanmadı",
     key_trust_unconfirmed_message:
       "Bu cihaz, {{recipients}} için şifreleme anahtarını onaylamadı. Devam etmeden önce parmak izini bu kişiyle başka bir yoldan karşılaştırın.",

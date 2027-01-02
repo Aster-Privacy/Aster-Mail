@@ -50,7 +50,8 @@ export async function is_account_key_unproven(
   return owner !== null && owner !== "unreadable" && owner.held === true;
 }
 
-export type FileKeyReview = "none" | "first_files" | "unconfirmed";
+export type FileKeyReview =
+  "none" | "first_files" | "earlier_contact" | "unconfirmed";
 
 export async function file_key_review(
   recipient: string,
@@ -79,7 +80,9 @@ export async function file_key_review(
 
   if (standing === "conflict") return "unconfirmed";
 
-  return standing === "unproven" && owner.unreviewed ? "first_files" : "none";
+  if (standing !== "unproven" || !owner.unreviewed) return "none";
+
+  return owner.earlier ? "earlier_contact" : "first_files";
 }
 
 export async function is_first_file_to_sender(

@@ -211,6 +211,23 @@ it("names a first file as a first check", async () => {
   expect(text).not.toContain("Encryption key not confirmed");
 });
 
+it("names a key saved before the update as a check", async () => {
+  await ask([
+    key_change("dana@astermail.org", "key-dana", {
+      unconfirmed: true,
+      earlier_contact: true,
+    }),
+  ]);
+
+  const text = document.body.textContent ?? "";
+
+  expect(text).toContain("Check the key before you send files");
+  expect(text).toContain("To check the encryption key for dana@astermail.org");
+  expect(text).not.toContain("changed");
+  expect(text).not.toContain("for the first time");
+  expect(text).not.toContain("Encryption key not confirmed");
+});
+
 it("keeps a confirm prompt open when a send asks about another contact", async () => {
   const confirming = await ask(confirm_prompt());
   const sending = await ask(send_prompt());

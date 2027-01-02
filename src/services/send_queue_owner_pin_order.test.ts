@@ -1410,7 +1410,10 @@ describe("files for a contact", () => {
     "text whose lookup fails, then a file",
   ];
 
-  async function expect_one_review(send: () => Promise<unknown>) {
+  async function expect_one_review(
+    send: () => Promise<unknown>,
+    kind = "first_files",
+  ) {
     await expect(send()).rejects.toThrow(en.errors.recipient_key_unconfirmed);
     expect(copies_for(owner.publicKey)).toEqual([]);
     expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([
@@ -1418,7 +1421,12 @@ describe("files for a contact", () => {
     ]);
     expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
     expect(prompt).toHaveBeenCalledWith([
-      expect.objectContaining({ first_files: true, prior_fingerprint: "" }),
+      expect.objectContaining({ [kind]: true, prior_fingerprint: "" }),
+    ]);
+    expect(prompt).not.toHaveBeenCalledWith([
+      expect.objectContaining({
+        [kind === "first_files" ? "earlier_contact" : "first_files"]: true,
+      }),
     ]);
     for (let sent = 0; sent < 3; sent++) {
       expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([]);
@@ -1476,13 +1484,92 @@ describe("files for a contact", () => {
     expect(prompt).not.toHaveBeenCalled();
   });
 
-  it("ask nothing for a key an earlier release saved", async () => {
-    await receive_ratchet_mail();
-    await serve(3);
-    await store_entry(OWNER_KEY_PIN_PREFIX, {
-      fingerprint: await owner_key_fingerprint(owner.publicKey),
-      pinned_at: Date.now(),
+  describe("with a key an earlier release saved", () => {
+    async function save_earlier_key(): Promise<void> {
+      await store_entry(OWNER_KEY_PIN_PREFIX, {
+        fingerprint: await owner_key_fingerprint(owner.publicKey),
+        pinned_at: Date.now(),
+      });
+    }
+
+    describe.each([
+      ["encrypted mail", receive_ratchet_mail],
+      ["signed mail", open_pgp_mail],
+    ])("and only %s received", (_name, receive) => {
+      it.each(["a file on its own", "text, then a file"])(
+        "ask once: %s",
+        async (order) => {
+          await save_earlier_key();
+          await receive();
+          await serve(3);
+          await expect_one_review(
+            () => send_in_order(order),
+            "earlier_contact",
+          );
+        },
+      );
     });
+
+    it("ask nothing after an earlier send", async () => {
+      await receive_ratchet_mail();
+      await save_identity();
+      await save_earlier_key();
+      await serve(3);
+      await send_text();
+      await seal_file();
+      expect(copies_for(owner.publicKey)).toEqual([full_copy]);
+      expect(prompt).not.toHaveBeenCalled();
+    });
+
+    it("ask nothing after the safety number was compared", async () => {
+      await save_earlier_key();
+      await receive_ratchet_mail();
+      await store_entry(SAFETY_NUMBER_VERIFIED_PREFIX, {
+        contact_fingerprint: await owner_key_fingerprint(owner.publicKey),
+      });
+      await serve(3);
+      await seal_file();
+      expect(copies_for(owner.publicKey)).toEqual([full_copy]);
+      expect(prompt).not.toHaveBeenCalled();
+    });
+
+    it("ask nothing once a message proves it", async () => {
+      await save_earlier_key();
+      await receive_ratchet_mail();
+      await name_key(owner);
+      await serve(3);
+      await send_text();
+      await seal_file();
+      expect(copies_for(owner.publicKey)).toEqual([full_copy]);
+      expect(prompt).not.toHaveBeenCalled();
+    });
+  });
+
+  it("ask once when signed mail was opened first", async () => {
+    await serve(3);
+    await open_pgp_mail();
+    await expect_one_review(() => send_in_order("text, then a file"));
+  });
+
+  it("ask once when the first lookup failed and a reply brought the key", async () => {
+    await serve(3);
+
+    const bundle = h.bundle;
+
+    h.bundle = null;
+    h.lookup_code = "NETWORK_ERROR";
+    await send_with_grant().catch(() => undefined);
+    h.bundle = bundle;
+    h.lookup_code = "NOT_FOUND";
+    clear_ratchet_lookup_misses();
+    await receive_ratchet_mail();
+    await open_pgp_mail();
+    await expect_one_review(seal_file);
+  });
+
+  it("ask nothing for a first contact reached without a session", async () => {
+    h.owner = owner.publicKey;
+    await seal_file();
     await seal_file();
     expect(copies_for(owner.publicKey)).toEqual([full_copy]);
     expect(prompt).not.toHaveBeenCalled();

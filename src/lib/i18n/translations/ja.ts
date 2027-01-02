@@ -2383,6 +2383,9 @@ export const ja = {
     key_trust_first_files_title: "初めてのファイル送信",
     key_trust_first_files_message:
       "このデバイスから {{recipients}} にファイルを送信するのは初めてです。先に暗号化鍵を確認するには、別の方法で相手とフィンガープリントを照合してください。照合せずに続けることもできます。",
+    key_trust_earlier_contact_title: "ファイルを送信する前に鍵を確認",
+    key_trust_earlier_contact_message:
+      "{{recipients}} の暗号化鍵を確認するには、別の方法で相手とフィンガープリントを照合してください。照合せずに続けることもできます。Aster Mail は、この更新より前からの連絡先ごとに 1 回だけ確認します。",
     key_trust_unconfirmed_title: "暗号化鍵が未確認です",
     key_trust_unconfirmed_message:
       "このデバイスでは {{recipients}} の暗号化鍵がまだ確認されていません。続ける前に、別の方法で相手とフィンガープリントを照合してください。",

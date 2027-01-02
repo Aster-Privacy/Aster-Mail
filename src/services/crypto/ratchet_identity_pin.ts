@@ -857,16 +857,15 @@ async function pin_owner_key_in_lock(
   if (proof === "conflict" && origin !== "mail") return "changed";
   if (!commit) return "first";
 
-  const held =
-    proof === "unproven" ||
-    proof === "conflict" ||
-    (proof === "new" && is_session_origin(origin));
+  const undecided = proof === "unproven" || proof === "conflict";
+  const held = undecided || (proof === "new" && is_session_origin(origin));
   let created: boolean;
 
   try {
     created = await create_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
       fingerprint,
       pinned_at: Date.now(),
+      noted: true,
       ...hosted_field(slot),
       saved_late:
         follows_identity && !(identity_key && is_opening_origin(origin)),
@@ -874,9 +873,7 @@ async function pin_owner_key_in_lock(
         ? { from_mail: true as const }
         : {}),
       ...(held ? { held_back: true } : {}),
-      ...(proof === "unproven" || proof === "conflict" || origin === "mail"
-        ? { unreviewed: true as const }
-        : {}),
+      ...(undecided || origin === "mail" ? { unreviewed: true as const } : {}),
     } satisfies StoredOwnerKeyPin);
   } catch {
     throw new KeyPinUnavailableError(pin_id);

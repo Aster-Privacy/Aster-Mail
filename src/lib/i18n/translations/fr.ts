@@ -2393,6 +2393,9 @@ export const fr = {
     key_trust_first_files_title: "Premier envoi de fichiers",
     key_trust_first_files_message:
       "Vous n'avez pas encore envoyé de fichiers à {{recipients}} depuis cet appareil. Pour vérifier d'abord la clé de chiffrement, comparez l'empreinte avec cette personne par un autre moyen. Vous pouvez aussi continuer sans comparer.",
+    key_trust_earlier_contact_title: "Vérifiez la clé avant d'envoyer des fichiers",
+    key_trust_earlier_contact_message:
+      "Pour vérifier la clé de chiffrement de {{recipients}}, comparez l'empreinte avec cette personne par un autre moyen. Vous pouvez aussi continuer sans comparer. Aster Mail pose cette question une seule fois pour chaque contact que vous aviez avant cette mise à jour.",
     key_trust_unconfirmed_title: "Clé de chiffrement non confirmée",
     key_trust_unconfirmed_message:
       "Cet appareil n'a pas confirmé la clé de chiffrement de {{recipients}}. Avant de continuer, comparez l'empreinte avec cette personne par un autre moyen.",

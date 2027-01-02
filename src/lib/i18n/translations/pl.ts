@@ -2395,6 +2395,9 @@ export const pl = {
     key_trust_first_files_title: "Pierwsze wysyłanie plików",
     key_trust_first_files_message:
       "Z tego urządzenia nie wysłano jeszcze plików do {{recipients}}. Aby najpierw sprawdzić klucz szyfrowania, porównaj odcisk klucza z tą osobą w inny sposób. Możesz też kontynuować bez porównywania.",
+    key_trust_earlier_contact_title: "Sprawdź klucz przed wysłaniem plików",
+    key_trust_earlier_contact_message:
+      "Aby sprawdzić klucz szyfrowania dla {{recipients}}, porównaj odcisk klucza z tą osobą w inny sposób. Możesz też kontynuować bez porównywania. Aster Mail pyta o to raz dla każdego kontaktu sprzed tej aktualizacji.",
     key_trust_unconfirmed_title: "Klucz szyfrowania niepotwierdzony",
     key_trust_unconfirmed_message:
       "To urządzenie nie potwierdziło klucza szyfrowania dla {{recipients}}. Zanim przejdziesz dalej, porównaj odcisk klucza z tą osobą w inny sposób.",

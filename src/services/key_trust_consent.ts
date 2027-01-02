@@ -21,6 +21,7 @@
 import {
   file_key_review,
   is_first_file_to_sender,
+  type FileKeyReview,
 } from "./account_key_standing";
 import {
   acknowledge_external_key_fingerprint_change,
@@ -76,6 +77,7 @@ export interface KeyFingerprintChange {
   unverifiable?: boolean;
   account_only?: boolean;
   first_files?: boolean;
+  earlier_contact?: boolean;
   fingerprints?: RecipientKeyFingerprint[];
   keys?: RecipientKeySnapshot;
 }
@@ -625,13 +627,15 @@ export async function confirm_internal_key_trust(
   return refused ? "declined" : "trusted";
 }
 
-async function awaits_first_file_review(email: string): Promise<boolean> {
+async function first_file_review(email: string): Promise<FileKeyReview> {
   const saved = await lookup_owner_key_pin(email);
 
-  if (saved === null) return is_first_file_to_sender(email);
-  if (saved === "unreadable" || saved.late) return false;
+  if (saved === null) {
+    return (await is_first_file_to_sender(email)) ? "first_files" : "none";
+  }
+  if (saved === "unreadable" || saved.late) return "none";
 
-  return (await file_key_review(email)) === "first_files";
+  return file_key_review(email);
 }
 
 async function unconfirmed_key_change(
@@ -643,16 +647,16 @@ async function unconfirmed_key_change(
 
   if (change.prior_fingerprint) return change;
 
-  const first_files =
-    !change.account_only &&
-    !change.unsigned &&
-    !change.undated &&
-    (await awaits_first_file_review(email));
+  const review =
+    change.account_only || change.unsigned || change.undated
+      ? "none"
+      : await first_file_review(email);
 
   return {
     ...change,
     unconfirmed: true,
-    ...(first_files ? { first_files } : {}),
+    ...(review === "first_files" ? { first_files: true } : {}),
+    ...(review === "earlier_contact" ? { earlier_contact: true } : {}),
   };
 }
 

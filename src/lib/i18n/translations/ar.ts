@@ -2276,6 +2276,9 @@ export const ar = {
     key_trust_first_files_title: "إرسال ملفات للمرة الأولى",
     key_trust_first_files_message:
       "لم ترسل ملفات إلى {{recipients}} من هذا الجهاز من قبل. للتحقق من مفتاح التشفير أولاً، قارن البصمة مع هذا الشخص بطريقة أخرى. يمكنك أيضًا المتابعة دون مقارنة.",
+    key_trust_earlier_contact_title: "تحقق من المفتاح قبل إرسال الملفات",
+    key_trust_earlier_contact_message:
+      "للتحقق من مفتاح التشفير الخاص بـ {{recipients}}، قارن البصمة مع هذا الشخص بطريقة أخرى. يمكنك أيضًا المتابعة دون مقارنة. يطلب Aster Mail ذلك مرة واحدة لكل جهة اتصال كانت لديك قبل هذا التحديث.",
     key_trust_unconfirmed_title: "مفتاح التشفير غير مؤكد",
     key_trust_unconfirmed_message:
       "لم يؤكد هذا الجهاز مفتاح التشفير الخاص بـ {{recipients}}. قبل المتابعة، قارن البصمة مع هذا الشخص بطريقة أخرى.",

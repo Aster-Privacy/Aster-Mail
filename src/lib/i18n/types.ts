@@ -1392,6 +1392,8 @@ export interface CommonTranslations {
   key_trust_identity_key_new_detail: string;
   key_trust_first_files_title: string;
   key_trust_first_files_message: string;
+  key_trust_earlier_contact_title: string;
+  key_trust_earlier_contact_message: string;
   key_trust_unconfirmed_title: string;
   key_trust_unconfirmed_message: string;
   key_trust_unconfirmed_detail: string;

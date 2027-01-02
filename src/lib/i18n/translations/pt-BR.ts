@@ -2355,6 +2355,9 @@ export const pt_br = {
     key_trust_first_files_title: "Primeiro envio de arquivos",
     key_trust_first_files_message:
       "Você ainda não enviou arquivos para {{recipients}} deste dispositivo. Para verificar a chave de criptografia antes, compare a impressão digital com essa pessoa por outro meio. Você também pode continuar sem comparar.",
+    key_trust_earlier_contact_title: "Verifique a chave antes de enviar arquivos",
+    key_trust_earlier_contact_message:
+      "Para verificar a chave de criptografia de {{recipients}}, compare a impressão digital com essa pessoa por outro meio. Você também pode continuar sem comparar. O Aster Mail pergunta isso uma vez para cada contato que você tinha antes desta atualização.",
     key_trust_unconfirmed_title: "Chave de criptografia não confirmada",
     key_trust_unconfirmed_message:
       "Este dispositivo não confirmou a chave de criptografia de {{recipients}}. Antes de continuar, compare a impressão digital com essa pessoa por outro meio.",
