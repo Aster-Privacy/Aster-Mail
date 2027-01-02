@@ -55,10 +55,14 @@ export interface QueuedAction {
   last_error_code?: SendErrorCode;
   draft_save_count?: number;
   returned_to_drafts?: boolean;
+  is_failed?: boolean;
 }
 
 const QUEUE_KEY = "aster_offline_queue";
 const FAILED_KEY = "aster_offline_failed_queue";
+const QUEUE_LOCK = "aster_offline_queue";
+const SESSION_SEAL_VERSION = 3;
+const MAX_SESSION_SEALED = 3;
 const MAX_RETRIES = 3;
 const RETRYABLE_CLIENT_STATUSES = new Set([401, 408, 409, 429]);
 
@@ -121,10 +125,21 @@ async function run_exclusive<T>(operation: () => Promise<T>): Promise<T> {
   await previous;
 
   try {
-    return await operation();
+    return await with_tab_lock(operation);
   } finally {
     release!();
   }
+}
+
+async function with_tab_lock<T>(operation: () => Promise<T>): Promise<T> {
+  const locks =
+    !is_native_platform() && typeof navigator !== "undefined"
+      ? navigator.locks
+      : undefined;
+
+  return locks?.request
+    ? await locks.request(QUEUE_LOCK, operation)
+    : operation();
 }
 
 function emit_window_event(name: string): void {
@@ -189,20 +204,186 @@ async function load_device_cipher() {
   return import("@/services/crypto/secure_storage");
 }
 
-function is_sealed(value: string): boolean {
+interface SealedList {
+  v?: number;
+  n: string;
+  c: string;
+  kept?: unknown;
+  gone?: unknown;
+  owner?: unknown;
+}
+
+interface StoredList {
+  entries: QueuedAction[];
+  kept: string[];
+  gone: string[];
+  owner?: string;
+}
+
+function parse_sealed(value: string): SealedList | null {
   try {
     const parsed = JSON.parse(value);
 
-    return (
-      parsed !== null &&
+    return parsed !== null &&
       typeof parsed === "object" &&
       !Array.isArray(parsed) &&
       typeof parsed.n === "string" &&
       typeof parsed.c === "string"
-    );
+      ? parsed
+      : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+function is_sealed(value: string): boolean {
+  return parse_sealed(value) !== null;
+}
+
+function is_session_sealed(value: string): boolean {
+  return parse_sealed(value)?.v === SESSION_SEAL_VERSION;
+}
+
+function texts_of(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((text) => typeof text === "string")
+    : [];
+}
+
+async function open_entries(value: string): Promise<QueuedAction[] | null> {
+  try {
+    const { device_decrypt } = await load_device_cipher();
+    const parsed: unknown = JSON.parse(
+      is_sealed(value) ? await device_decrypt(value) : value,
+    );
+
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function bounded_kept(kept: string[]): string[] {
+  const session_sealed = kept.filter(is_session_sealed);
+  const dropped = new Set(session_sealed.slice(0, -MAX_SESSION_SEALED));
+
+  return kept.filter((value) => !dropped.has(value));
+}
+
+async function write_list(
+  key: string,
+  list: StoredList,
+  is_lasting = false,
+): Promise<void> {
+  const { device_encrypt } = await load_device_cipher();
+  const sealed = await device_encrypt(JSON.stringify(list.entries));
+
+  if (is_lasting && is_session_sealed(sealed)) {
+    throw new Error("No lasting device key is available.");
+  }
+
+  const kept = await Promise.all(
+    bounded_kept(list.kept).map((value) =>
+      is_sealed(value) ? value : device_encrypt(value),
+    ),
+  );
+
+  await write_stored(
+    key,
+    JSON.stringify({
+      ...JSON.parse(sealed),
+      ...(kept.length > 0 ? { kept } : {}),
+      ...(list.gone.length > 0 ? { gone: [...new Set(list.gone)] } : {}),
+      ...(list.owner ? { owner: list.owner } : {}),
+    }),
+  );
+}
+
+async function is_list_saved(key: string, ids: string[]): Promise<boolean> {
+  const stored = await read_stored(key);
+  const entries = stored === null ? null : await open_entries(stored);
+  const saved = new Set(entries?.map((action) => action.id));
+
+  return entries !== null && ids.every((id) => saved.has(id));
+}
+
+async function read_list(key: string): Promise<StoredList> {
+  const stored = await read_stored(key);
+
+  if (stored === null) return { entries: [], kept: [], gone: [] };
+
+  const sealed = parse_sealed(stored);
+
+  if (!sealed) await reseal_plaintext(key, stored);
+
+  const entries = await open_entries(stored);
+  const list: StoredList = {
+    entries: entries ?? [],
+    kept: texts_of(sealed?.kept),
+    gone: texts_of(sealed?.gone),
+    ...(typeof sealed?.owner === "string" ? { owner: sealed.owner } : {}),
+  };
+
+  if (entries === null) {
+    list.kept.push(
+      sealed
+        ? JSON.stringify({ v: sealed.v, n: sealed.n, c: sealed.c })
+        : stored,
+    );
+
+    return list;
+  }
+
+  return list.kept.length > 0 ? restore_kept(key, list) : list;
+}
+
+async function restore_kept(
+  key: string,
+  list: StoredList,
+): Promise<StoredList> {
+  const known = new Set([
+    ...list.gone,
+    ...list.entries.map((action) => action.id),
+  ]);
+  const restored: QueuedAction[] = [];
+  const kept: string[] = [];
+  let is_lasting = false;
+
+  for (const value of list.kept) {
+    const opened = await open_entries(value);
+
+    if (!opened) {
+      kept.push(value);
+      continue;
+    }
+    is_lasting ||= !is_session_sealed(value);
+    for (const action of opened) {
+      if (known.has(action.id)) continue;
+      known.add(action.id);
+      restored.push(action);
+    }
+  }
+
+  if (kept.length === list.kept.length) return list;
+
+  const next = { ...list, entries: [...restored, ...list.entries], kept };
+
+  try {
+    await write_list(key, next, is_lasting);
+
+    if (
+      await is_list_saved(
+        key,
+        next.entries.map((action) => action.id),
+      )
+    ) {
+      return next;
+    }
+  } catch (caught) {
+    ignore_error("native/offline_queue:restore_kept", caught);
+  }
+
+  return list;
 }
 
 async function reseal_plaintext(key: string, plaintext: string): Promise<void> {
@@ -210,6 +391,7 @@ async function reseal_plaintext(key: string, plaintext: string): Promise<void> {
     const { device_encrypt } = await load_device_cipher();
     const sealed = await device_encrypt(plaintext);
 
+    if (is_session_sealed(sealed)) return;
     if ((await read_stored(key)) !== plaintext) return;
 
     await write_stored(key, sealed);
@@ -266,44 +448,69 @@ export async function durable_remove(key: string): Promise<void> {
   await remove_raw(key);
 }
 
+async function claim_legacy_queue(account_id: string): Promise<boolean> {
+  const stored = await read_stored(QUEUE_KEY);
+  const sealed = stored === null ? null : parse_sealed(stored);
+
+  if (!sealed) return false;
+  if (sealed.owner === account_id) return true;
+  if (sealed.owner) return false;
+
+  await write_stored(
+    QUEUE_KEY,
+    JSON.stringify({ ...sealed, owner: account_id }),
+  );
+
+  return true;
+}
+
 async function migrate_legacy_queue(scoped_key: string): Promise<void> {
   if (scoped_key === QUEUE_KEY) return;
 
-  const legacy = await read_raw(QUEUE_KEY);
+  const stored = await read_stored(QUEUE_KEY);
 
-  if (!legacy) return;
+  if (stored === null) return;
 
-  let legacy_entries: QueuedAction[] = [];
+  const account_id = scoped_key.slice(QUEUE_KEY.length + 1);
+  const legacy = await read_list(QUEUE_KEY);
 
-  try {
-    const parsed = JSON.parse(legacy) as QueuedAction[];
+  if (legacy.kept.length > 0) return;
+  if (legacy.owner && legacy.owner !== account_id) return;
 
-    if (Array.isArray(parsed)) legacy_entries = parsed;
-  } catch {
-    await remove_raw(QUEUE_KEY);
+  const ids = legacy.entries.map((action) => action.id);
+  const current = await read_list(scoped_key);
+  const current_ids = new Set(current.entries.map((action) => action.id));
+  const gone = new Set(current.gone);
+  const missing = legacy.entries.filter(
+    (action) => !current_ids.has(action.id) && !gone.has(action.id),
+  );
 
+  if (missing.length > 0) {
+    if (!(await claim_legacy_queue(account_id))) return;
+
+    const next = {
+      ...current,
+      entries: [...current.entries, ...missing],
+      gone: [...current.gone, ...ids],
+    };
+
+    await write_list(scoped_key, next, !is_session_sealed(stored));
+
+    if (
+      !(await is_list_saved(
+        scoped_key,
+        next.entries.map((action) => action.id),
+      ))
+    ) {
+      return;
+    }
+    missing.forEach((action) => current_ids.add(action.id));
+  }
+
+  if (current.kept.length > 0 && !ids.every((id) => current_ids.has(id))) {
     return;
   }
 
-  const stored = await read_raw(scoped_key);
-  let current_entries: QueuedAction[] = [];
-
-  if (stored) {
-    try {
-      const parsed = JSON.parse(stored) as QueuedAction[];
-
-      if (Array.isArray(parsed)) current_entries = parsed;
-    } catch {
-      current_entries = [];
-    }
-  }
-  const existing_ids = new Set(current_entries.map((a) => a.id));
-  const merged = [
-    ...current_entries,
-    ...legacy_entries.filter((a) => !existing_ids.has(a.id)),
-  ];
-
-  await write_raw(scoped_key, JSON.stringify(merged));
   await remove_raw(QUEUE_KEY);
 }
 
@@ -354,8 +561,8 @@ async function resolve_sent_file_seed(
 
   try {
     await run_exclusive(async () => {
-      const queue = await read_queue_unlocked(owner);
-      const stored = queue.find((queued) => queued.id === action.id);
+      const list = await read_queue_unlocked(owner);
+      const stored = list.entries.find((queued) => queued.id === action.id);
 
       if (!stored) return;
 
@@ -364,7 +571,7 @@ async function resolve_sent_file_seed(
         ...payload,
         sent_file_seed: (stored.payload as SendEmailPayload).sent_file_seed,
       };
-      await write_queue_unlocked(queue, owner);
+      await write_queue_unlocked(list, owner);
     });
   } catch (caught) {
     ignore_error("native/offline_queue:resolve_sent_file_seed", caught);
@@ -381,12 +588,8 @@ export async function forget_sent_file_seeds(
       const key = `${prefix}:${account_id}`;
 
       try {
-        const stored = await read_raw(key);
-        const actions: unknown = stored ? JSON.parse(stored) : null;
-
-        if (!Array.isArray(actions)) continue;
-
-        const seeded = (actions as QueuedAction[]).filter(
+        const list = await read_list(key);
+        const seeded = list.entries.filter(
           (action) =>
             (action.payload as SendEmailPayload | undefined)?.sent_file_seed,
         );
@@ -396,7 +599,7 @@ export async function forget_sent_file_seeds(
         for (const action of seeded) {
           delete (action.payload as SendEmailPayload).sent_file_seed;
         }
-        await write_raw(key, JSON.stringify(actions));
+        await write_list(key, list);
       } catch (caught) {
         ignore_error("native/offline_queue:forget_sent_file_seeds", caught);
       }
@@ -421,12 +624,14 @@ export async function enqueue_action(
   };
 
   await run_exclusive(async () => {
-    const queue = await read_queue_unlocked();
+    const list = await read_queue_unlocked();
 
-    if (stable_id && queue.some((queued) => queued.id === stable_id)) return;
+    if (stable_id && list.entries.some((queued) => queued.id === stable_id)) {
+      return;
+    }
 
-    queue.push(action);
-    await write_queue_unlocked(queue);
+    list.entries.push(action);
+    await write_queue_unlocked(list);
   });
 
   const status = await get_network_status();
@@ -438,56 +643,45 @@ export async function enqueue_action(
   return action.id;
 }
 
-async function read_queue_unlocked(
-  owner?: string | null,
-): Promise<QueuedAction[]> {
+async function read_queue_unlocked(owner?: string | null): Promise<StoredList> {
   const key = await resolve_queue_key(owner);
 
-  await migrate_legacy_queue(key);
-
-  const stored = await read_raw(key);
-
-  if (!stored) return [];
-
   try {
-    const parsed = JSON.parse(stored) as QueuedAction[];
-
-    if (Array.isArray(parsed)) return parsed;
-  } catch {
-    await quarantine_unreadable_queue(key, stored);
-
-    return [];
+    await migrate_legacy_queue(key);
+  } catch (caught) {
+    ignore_error("native/offline_queue:migrate_legacy_queue", caught);
   }
 
-  await quarantine_unreadable_queue(key, stored);
+  const list = await read_list(key);
 
-  return [];
-}
+  if (
+    key !== QUEUE_KEY &&
+    list.kept.length === 0 &&
+    (await read_stored(QUEUE_KEY)) === null
+  ) {
+    list.gone = [];
+  }
 
-async function quarantine_unreadable_queue(
-  key: string,
-  raw: string,
-): Promise<void> {
-  await write_raw(`${key}:unreadable`, raw);
-  await remove_raw(key);
+  return list;
 }
 
 async function write_queue_unlocked(
-  queue: QueuedAction[],
+  list: StoredList,
   owner?: string | null,
 ): Promise<void> {
-  const value = JSON.stringify(queue);
-  const key = await resolve_queue_key(owner);
+  await write_list(await resolve_queue_key(owner), list);
+}
 
-  await write_raw(key, value);
+function without_action(list: StoredList, id: string): StoredList {
+  return {
+    ...list,
+    entries: list.entries.filter((action) => action.id !== id),
+    gone: list.kept.length > 0 ? [...list.gone, id] : list.gone,
+  };
 }
 
 export async function get_queue(): Promise<QueuedAction[]> {
-  return run_exclusive(read_queue_unlocked);
-}
-
-async function save_queue(queue: QueuedAction[]): Promise<void> {
-  await run_exclusive(() => write_queue_unlocked(queue));
+  return run_exclusive(async () => (await read_queue_unlocked()).entries);
 }
 
 export async function remove_from_queue(
@@ -495,10 +689,9 @@ export async function remove_from_queue(
   owner?: string | null,
 ): Promise<void> {
   await run_exclusive(async () => {
-    const queue = await read_queue_unlocked(owner);
-    const filtered = queue.filter((action) => action.id !== id);
+    const list = await read_queue_unlocked(owner);
 
-    await write_queue_unlocked(filtered, owner);
+    await write_queue_unlocked(without_action(list, id), owner);
   });
 }
 
@@ -510,25 +703,15 @@ async function resolve_failed_key(owner?: string | null): Promise<string> {
 
 async function read_failed_unlocked(
   owner?: string | null,
-): Promise<QueuedAction[]> {
-  try {
-    const key = await resolve_failed_key(owner);
-    const stored = await read_raw(key);
-    const parsed = stored ? JSON.parse(stored) : [];
-
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+): Promise<StoredList> {
+  return read_list(await resolve_failed_key(owner));
 }
 
 async function write_failed_unlocked(
-  actions: QueuedAction[],
+  list: StoredList,
   owner?: string | null,
 ): Promise<void> {
-  const key = await resolve_failed_key(owner);
-
-  await write_raw(key, JSON.stringify(actions));
+  await write_list(await resolve_failed_key(owner), list);
 }
 
 async function move_action_to_failed(
@@ -536,24 +719,45 @@ async function move_action_to_failed(
   owner: string | null,
 ): Promise<void> {
   await run_exclusive(async () => {
-    const queue = await read_queue_unlocked(owner);
+    const list = await read_queue_unlocked(owner);
+    const index = list.entries.findIndex((queued) => queued.id === action.id);
 
-    await write_queue_unlocked(
-      queue.filter((a) => a.id !== action.id),
-      owner,
-    );
+    if (index !== -1) {
+      list.entries[index] = { ...action, is_failed: true };
+      await write_queue_unlocked(list, owner);
+    }
 
     const failed = await read_failed_unlocked(owner);
 
-    if (!failed.some((a) => a.id === action.id)) {
-      failed.push(action);
+    if (!failed.entries.some((stored) => stored.id === action.id)) {
+      failed.entries.push({ ...action, is_failed: undefined });
+      await write_failed_unlocked(failed, owner);
     }
-    await write_failed_unlocked(failed, owner);
+    if (!(await is_list_saved(await resolve_failed_key(owner), [action.id]))) {
+      throw new Error("The failed message could not be saved.");
+    }
+
+    await write_queue_unlocked(without_action(list, action.id), owner);
   });
 }
 
+async function try_move_to_failed(
+  action: QueuedAction,
+  owner: string | null,
+): Promise<boolean> {
+  try {
+    await move_action_to_failed(action, owner);
+
+    return true;
+  } catch (caught) {
+    ignore_error("native/offline_queue:move_action_to_failed", caught);
+
+    return false;
+  }
+}
+
 export async function get_failed_actions(): Promise<QueuedAction[]> {
-  return run_exclusive(read_failed_unlocked);
+  return run_exclusive(async () => (await read_failed_unlocked()).entries);
 }
 
 const returned_to_drafts = new Map<string, SendErrorCode | undefined>();
@@ -578,12 +782,12 @@ async function update_queued_action(
   owner: string | null,
 ): Promise<void> {
   await run_exclusive(async () => {
-    const queue = await read_queue_unlocked(owner);
-    const index = queue.findIndex((a) => a.id === action.id);
+    const list = await read_queue_unlocked(owner);
+    const index = list.entries.findIndex((a) => a.id === action.id);
 
     if (index !== -1) {
-      queue[index] = action;
-      await write_queue_unlocked(queue, owner);
+      list.entries[index] = action;
+      await write_queue_unlocked(list, owner);
     }
   });
 }
@@ -620,7 +824,8 @@ async function return_send_to_drafts(
 
     const { save_failed_send_as_draft } =
       await import("@/components/compose/compose_failed_send_draft");
-    const { draft_manager } = await import("@/services/crypto/encrypted_drafts");
+    const { draft_manager } =
+      await import("@/services/crypto/encrypted_drafts");
     const { base64_to_array } = await import("@/services/crypto/envelope");
     const { format_bytes } = await import("@/lib/utils");
     const payload = action.payload as SendEmailPayload;
@@ -736,7 +941,9 @@ export async function process_offline_queue(): Promise<void> {
 
     replay_owner = owner;
 
-    const queue = await run_exclusive(() => read_queue_unlocked(owner));
+    const { entries: queue } = await run_exclusive(() =>
+      read_queue_unlocked(owner),
+    );
 
     for (const action of queue) {
       if (!(await replay_owner_is_current(owner))) {
@@ -754,6 +961,14 @@ export async function process_offline_queue(): Promise<void> {
         await remove_from_queue(action.id, owner);
         dropped_count++;
         notify_queue_failure(action, action.last_error, true);
+        continue;
+      }
+
+      if (action.is_failed) {
+        if (await try_move_to_failed(action, owner)) {
+          dropped_count++;
+          notify_queue_failure(action, action.last_error, false);
+        }
         continue;
       }
 
@@ -840,8 +1055,8 @@ export async function process_offline_queue(): Promise<void> {
 
           if (in_drafts) {
             await remove_from_queue(action.id, owner);
-          } else {
-            await move_action_to_failed(action, owner);
+          } else if (!(await try_move_to_failed(action, owner))) {
+            continue;
           }
           dropped_count++;
           notify_queue_failure(
@@ -1055,7 +1270,9 @@ async function assert_still_queued(
   action: QueuedAction,
   owner: string | null,
 ): Promise<void> {
-  const queue = await run_exclusive(() => read_queue_unlocked(owner));
+  const { entries: queue } = await run_exclusive(() =>
+    read_queue_unlocked(owner),
+  );
 
   if (!queue.some((queued) => queued.id === action.id)) {
     throw new ActionNoLongerQueuedError();
@@ -1252,8 +1469,7 @@ async function send_mixed_after_gates(
   if (!result && refused_for_owner) throw new ReplayOwnerChangedError();
 
   if (!result) {
-    const { get_active_translations } =
-      await import("@/lib/i18n/translations");
+    const { get_active_translations } = await import("@/lib/i18n/translations");
 
     throw new OfflineActionError(
       queue_error || get_active_translations().errors.failed_queue_email,
@@ -1456,25 +1672,30 @@ export async function get_pending_count(): Promise<number> {
 }
 
 export async function clear_queue(): Promise<void> {
-  await save_queue([]);
+  await run_exclusive(() =>
+    write_queue_unlocked({ entries: [], kept: [], gone: [] }),
+  );
 }
 
 export async function retry_failed_actions(): Promise<void> {
   await run_exclusive(async () => {
-    const queue = await read_queue_unlocked();
+    const list = await read_queue_unlocked();
     const failed = await read_failed_unlocked();
-    const queued_ids = new Set(queue.map((action) => action.id));
-    const revived = failed.filter((action) => !queued_ids.has(action.id));
-    const updated = [...queue, ...revived].map((action) => ({
+    const queued_ids = new Set(list.entries.map((action) => action.id));
+    const revived = failed.entries.filter(
+      (action) => !queued_ids.has(action.id),
+    );
+    const entries = [...list.entries, ...revived].map((action) => ({
       ...action,
       retry_count: 0,
+      is_failed: undefined,
       draft_save_count: undefined,
       last_error: undefined,
       last_error_code: undefined,
     }));
 
-    await write_queue_unlocked(updated);
-    await write_failed_unlocked([]);
+    await write_queue_unlocked({ ...list, entries });
+    await write_failed_unlocked({ ...failed, entries: [] });
   });
   process_offline_queue();
 }

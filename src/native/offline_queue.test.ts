@@ -68,6 +68,8 @@ const hoisted = vi.hoisted(() => ({
   route_accepted: { value: true },
   can_ask_route: { value: true },
   on_queue_opened: { value: null as (() => void) | null },
+  on_step: { value: null as ((kind: string, text?: string) => void) | null },
+  seal_version: { value: 2 },
   saved_key_address: { value: null as string | null },
   create_context: vi.fn((..._args: unknown[]) => "ctx_1"),
   save_draft: vi.fn(
@@ -131,14 +133,18 @@ vi.mock("@/services/crypto/mail_metadata", () => ({
 }));
 
 vi.mock("@/services/crypto/secure_storage", () => ({
-  device_encrypt: async (data: string) =>
-    JSON.stringify({
-      v: 2,
+  device_encrypt: async (data: string) => {
+    hoisted.on_step.value?.("seal");
+
+    return JSON.stringify({
+      v: hoisted.seal_version.value,
       n: "nonce",
       c: Buffer.from(data, "utf8").toString("base64"),
-    }),
+    });
+  },
   device_decrypt: async (sealed: string) => {
     hoisted.on_queue_opened.value?.();
+    hoisted.on_step.value?.("open", sealed);
 
     return Buffer.from(JSON.parse(sealed).c, "base64").toString("utf8");
   },
@@ -1584,7 +1590,13 @@ describe("offline queue replay gates", () => {
   it.each([
     [
       "never published",
-      { shortfall: { missing: ["friend@astermail.org"], downgraded: [], unverified: [] } },
+      {
+        shortfall: {
+          missing: ["friend@astermail.org"],
+          downgraded: [],
+          unverified: [],
+        },
+      },
       "has not published post-quantum keys yet",
     ],
     [
@@ -2423,7 +2435,10 @@ describe("offline queue expiring outside messages", () => {
     expect(hoisted.save_draft).not.toHaveBeenCalled();
     expect(await get_failed_actions()).toHaveLength(1);
     expect(failures).toEqual([
-      expect.objectContaining({ in_drafts: false, reason: "Recipient refused" }),
+      expect.objectContaining({
+        in_drafts: false,
+        reason: "Recipient refused",
+      }),
     ]);
   });
 
@@ -2632,5 +2647,338 @@ describe("offline queue expiring outside messages", () => {
     expect(hoisted.execute_external_send).toHaveBeenCalledTimes(2);
     expect((await get_queue()).map((action) => action.id)).toEqual(["held_1"]);
     expect(failures).toHaveLength(0);
+  });
+});
+
+describe("offline queue when storage or the device key fails", () => {
+  const FAILED_KEY_A = "aster_offline_failed_queue:acct_a";
+
+  function message(id: string) {
+    return {
+      id,
+      type: "send_email",
+      payload: { to: ["out@example.com"], subject: id, body: "hello" },
+      created_at: Date.now(),
+      retry_count: 0,
+    };
+  }
+
+  function seal(actions: unknown[]): string {
+    return JSON.stringify({
+      v: 2,
+      n: "nonce",
+      c: Buffer.from(JSON.stringify(actions), "utf8").toString("base64"),
+    });
+  }
+
+  function ids_in(key: string): string[] {
+    const stored = localStorage.getItem(key);
+
+    if (!stored) return [];
+
+    const parsed = JSON.parse(stored);
+    const lists = Array.isArray(parsed)
+      ? [parsed]
+      : [stored, ...(parsed.kept ?? [])].map(unseal);
+
+    return (lists.flat() as { id: string }[]).map((action) => action.id);
+  }
+
+  function sent_ids(): string[] {
+    return hoisted.execute_external_send.mock.calls.map(
+      ([email]) => (email as { subject: string }).subject,
+    );
+  }
+
+  const stopped_kinds = new Set<string>();
+
+  function fail_at(
+    step: number,
+    stops: boolean,
+    kinds?: string[],
+  ): () => number {
+    let taken = 0;
+
+    hoisted.on_step.value = (kind) => {
+      if (kinds && !kinds.includes(kind)) return;
+      taken += 1;
+      if (stops ? taken >= step : taken === step) {
+        stopped_kinds.add(kind);
+        throw new Error("stopped");
+      }
+    };
+
+    return () => taken;
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    hoisted.account_id.value = "acct_a";
+    hoisted.live_account_id.value = null;
+    hoisted.connected.value = true;
+    hoisted.seal_version.value = 2;
+    stopped_kinds.clear();
+    hoisted.execute_external_send.mockReset();
+    hoisted.execute_external_send.mockResolvedValue(undefined);
+
+    const storage = localStorage;
+
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => storage.getItem(key),
+      setItem: (key: string, value: string) => {
+        hoisted.on_step.value?.("write");
+        storage.setItem(key, value);
+      },
+      removeItem: (key: string) => {
+        hoisted.on_step.value?.("remove");
+        storage.removeItem(key);
+      },
+      clear: () => storage.clear(),
+    });
+  });
+
+  afterEach(() => {
+    hoisted.on_step.value = null;
+    hoisted.seal_version.value = 2;
+    vi.unstubAllGlobals();
+    hoisted.execute_external_send.mockReset();
+    hoisted.execute_external_send.mockResolvedValue(undefined);
+  });
+
+  describe.each([
+    ["sealed", seal],
+    ["plain", JSON.stringify],
+  ])("an older %s queue", (_name, store) => {
+    it.each([
+      ["stops", true],
+      ["fails once", false],
+    ])(
+      "is moved and sent once when a step %s at any point",
+      async (_kind, stops) => {
+        for (let step = 1; ; step += 1) {
+          localStorage.clear();
+          hoisted.execute_external_send.mockClear();
+          localStorage.setItem(LEGACY_KEY, store([message("a"), message("b")]));
+          localStorage.setItem(SCOPED_KEY_A, seal([message("c")]));
+
+          const taken = fail_at(step, stops);
+
+          await get_queue().catch(() => undefined);
+          hoisted.on_step.value = null;
+
+          expect(
+            new Set([...ids_in(LEGACY_KEY), ...ids_in(SCOPED_KEY_A)]),
+          ).toEqual(new Set(["a", "b", "c"]));
+
+          await process_offline_queue();
+          await process_offline_queue();
+
+          expect(sent_ids().sort()).toEqual(["a", "b", "c"]);
+          expect(localStorage.getItem(LEGACY_KEY)).toBeNull();
+          expect(ids_in(SCOPED_KEY_A)).toEqual([]);
+          if (taken() < step) {
+            expect([...stopped_kinds].sort()).toEqual([
+              "open",
+              "remove",
+              "seal",
+              "write",
+            ]);
+
+            return;
+          }
+        }
+      },
+    );
+  });
+
+  it("removes the older queue only after the new one was read back", async () => {
+    localStorage.setItem(LEGACY_KEY, seal([message("a")]));
+
+    const steps: string[] = [];
+
+    hoisted.on_step.value = (kind) => steps.push(kind);
+    await get_queue();
+
+    const removed = steps.indexOf("remove");
+
+    expect(removed).toBeGreaterThan(0);
+    expect(steps.slice(0, removed).slice(-2)).toEqual(["write", "open"]);
+  });
+
+  it("leaves an older queue alone while it can't be opened", async () => {
+    const stored = seal([message("a")]);
+
+    localStorage.setItem(LEGACY_KEY, stored);
+    fail_at(1, true, ["open"]);
+
+    expect(await get_queue()).toEqual([]);
+    expect(localStorage.getItem(LEGACY_KEY)).toBe(stored);
+  });
+
+  it("gives an older queue to one account only", async () => {
+    localStorage.setItem(LEGACY_KEY, seal([message("a")]));
+    hoisted.on_step.value = (kind) => {
+      if (kind === "remove") throw new Error("stopped");
+    };
+    await get_queue();
+    hoisted.on_step.value = null;
+    expect(localStorage.getItem(LEGACY_KEY)).not.toBeNull();
+
+    hoisted.account_id.value = "acct_b";
+    expect(await get_queue()).toEqual([]);
+
+    hoisted.account_id.value = "acct_a";
+    expect((await get_queue()).map((action) => action.id)).toEqual(["a"]);
+    expect(localStorage.getItem(LEGACY_KEY)).toBeNull();
+  });
+
+  it("sends a moved message once while the older queue can't be opened", async () => {
+    localStorage.setItem(LEGACY_KEY, seal([message("a")]));
+    fail_at(1, false, ["remove"]);
+    await get_queue();
+    expect(ids_in(LEGACY_KEY)).toEqual(["a"]);
+
+    hoisted.on_step.value = (kind, text) => {
+      if (kind === "open" && text?.includes("owner"))
+        throw new Error("stopped");
+    };
+    await process_offline_queue();
+    hoisted.on_step.value = null;
+    await process_offline_queue();
+
+    expect(sent_ids()).toEqual(["a"]);
+    expect(localStorage.getItem(LEGACY_KEY)).toBeNull();
+  });
+
+  it("leaves an older queue in place without a lasting device key", async () => {
+    const stored = seal([message("a")]);
+
+    localStorage.setItem(LEGACY_KEY, stored);
+    hoisted.seal_version.value = 3;
+    await get_queue();
+
+    expect(ids_in(LEGACY_KEY)).toEqual(["a"]);
+    expect(localStorage.getItem(SCOPED_KEY_A)).toBeNull();
+  });
+
+  it("keeps the queue when it can't be opened once", async () => {
+    localStorage.setItem(SCOPED_KEY_A, seal([message("a")]));
+    fail_at(1, false, ["open"]);
+
+    expect(await get_queue()).toEqual([]);
+    hoisted.on_step.value = null;
+    expect((await get_queue()).map((action) => action.id)).toEqual(["a"]);
+  });
+
+  it("keeps both when a message is added meanwhile", async () => {
+    hoisted.connected.value = false;
+    localStorage.setItem(SCOPED_KEY_A, seal([message("a")]));
+    fail_at(1, false, ["open"]);
+    await enqueue_action("send_email", message("b").payload, "b");
+    hoisted.on_step.value = null;
+    hoisted.connected.value = true;
+
+    await process_offline_queue();
+    await process_offline_queue();
+
+    expect(sent_ids()).toEqual(["a", "b"]);
+    expect(ids_in(SCOPED_KEY_A)).toEqual([]);
+  });
+
+  it("sends each message once when opening fails during a replay", async () => {
+    for (let step = 1; ; step += 1) {
+      localStorage.clear();
+      hoisted.execute_external_send.mockClear();
+      localStorage.setItem(SCOPED_KEY_A, seal([message("a"), message("b")]));
+
+      const taken = fail_at(step, false, ["open"]);
+
+      await process_offline_queue();
+      hoisted.on_step.value = null;
+      await process_offline_queue();
+      await process_offline_queue();
+
+      expect(sent_ids().sort()).toEqual(["a", "b"]);
+      expect(ids_in(SCOPED_KEY_A)).toEqual([]);
+      if (taken() < step) return;
+    }
+  });
+
+  it.each([
+    ["stops", true],
+    ["fails once", false],
+  ])(
+    "lists a refused message as failed when a step %s at any point",
+    async (_kind, stops) => {
+      hoisted.execute_external_send.mockRejectedValue(
+        Object.assign(new Error("refused"), { status: 403 }),
+      );
+
+      for (let step = 1; ; step += 1) {
+        localStorage.clear();
+        localStorage.setItem(SCOPED_KEY_A, seal([message("a")]));
+
+        const taken = fail_at(step, stops);
+
+        await process_offline_queue().catch(() => undefined);
+        hoisted.on_step.value = null;
+        expect([...ids_in(SCOPED_KEY_A), ...ids_in(FAILED_KEY_A)]).toContain(
+          "a",
+        );
+
+        await process_offline_queue();
+        expect(ids_in(SCOPED_KEY_A)).toEqual([]);
+        expect(ids_in(FAILED_KEY_A)).toEqual(["a"]);
+        if (taken() < step) return;
+      }
+    },
+  );
+
+  it("never sends a message again once its move to failed began", async () => {
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      seal([{ ...message("a"), is_failed: true }]),
+    );
+
+    await process_offline_queue();
+
+    expect(sent_ids()).toEqual([]);
+    expect(ids_in(FAILED_KEY_A)).toEqual(["a"]);
+
+    await retry_failed_actions();
+    await vi.waitFor(() => expect(sent_ids()).toEqual(["a"]));
+  });
+
+  it("keeps messages added in two tabs at the same time", async () => {
+    let last: Promise<unknown> = Promise.resolve();
+
+    vi.stubGlobal(
+      "navigator",
+      Object.create(navigator, {
+        locks: {
+          value: {
+            request: (_name: string, run: () => Promise<unknown>) => {
+              const next = last.then(run);
+
+              last = next.catch(() => undefined);
+
+              return next;
+            },
+          },
+        },
+      }),
+    );
+    hoisted.connected.value = false;
+
+    vi.resetModules();
+
+    const other_tab = await import("./offline_queue");
+
+    await Promise.all([
+      enqueue_action("send_email", message("a").payload, "a"),
+      other_tab.enqueue_action("send_email", message("b").payload, "b"),
+    ]);
+
+    expect(ids_in(SCOPED_KEY_A).sort()).toEqual(["a", "b"]);
   });
 });

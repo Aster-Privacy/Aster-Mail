@@ -21,6 +21,7 @@
 import type { EncryptedVault } from "../key_manager";
 
 import type { ServerVaultSnapshot } from "../vault_cas_write";
+import type { RequestOwner } from "@/services/api/client/helpers";
 
 import { decrypt_vault } from "../key_manager";
 import { account_write_epoch } from "../account_write_gate";
@@ -29,6 +30,7 @@ import {
   type GatedVaultWrite,
 } from "../gated_vault_write";
 import {
+  get_vault_account_epoch,
   get_vault_from_memory,
   get_vault_owner_id,
   is_vault_owned_by,
@@ -95,6 +97,17 @@ async function current_user_id(): Promise<string | null> {
   const account = await get_current_account();
 
   return account?.user?.id ?? null;
+}
+
+function vault_request_owner(
+  user_id: string,
+  account_epoch: number,
+): RequestOwner {
+  return {
+    user_id,
+    current: () =>
+      is_vault_owned_by(user_id) && get_vault_account_epoch() === account_epoch,
+  };
 }
 
 async function decrypt_snapshot(
@@ -188,6 +201,7 @@ async function rotate_locked(
   loaded_owner_id: string | null,
 ): Promise<StorageVaultOutcome> {
   const since = account_write_epoch();
+  const account_epoch = get_vault_account_epoch();
   const user_id = await current_user_id();
 
   if (!user_id || !is_vault_owned_by(user_id)) {
@@ -195,11 +209,12 @@ async function rotate_locked(
   }
 
   const gate = begin_gated_vault_write(user_id, since);
+  const request_owner = vault_request_owner(user_id, account_epoch);
 
   await note_server_known_storage_keys(passphrase);
 
   for (let attempt = 0; attempt <= MAX_VAULT_CONFLICT_RETRIES; attempt++) {
-    const fetched = await fetch_latest_vault();
+    const fetched = await fetch_latest_vault(request_owner);
 
     if (fetched.kind !== "ok") {
       return { status: "skipped", reason: "vault_unavailable" };
@@ -291,14 +306,16 @@ async function finish_locked(
   loaded_owner_id: string | null,
 ): Promise<StorageRekeyFinish> {
   const since = account_write_epoch();
+  const account_epoch = get_vault_account_epoch();
   const user_id = await current_user_id();
 
   if (!user_id) return "failed";
 
   const gate = begin_gated_vault_write(user_id, since);
+  const request_owner = vault_request_owner(user_id, account_epoch);
 
   for (let attempt = 0; attempt <= MAX_VAULT_CONFLICT_RETRIES; attempt++) {
-    const snapshot = await fetch_server_vault_snapshot();
+    const snapshot = await fetch_server_vault_snapshot(request_owner);
 
     if (!snapshot) return "failed";
 
@@ -349,10 +366,16 @@ export async function server_storage_key_matches(
   passphrase: string,
   expected_data_kek: string,
 ): Promise<boolean> {
-  const snapshot = await fetch_server_vault_snapshot();
+  const account_epoch = get_vault_account_epoch();
   const user_id = await current_user_id();
 
-  if (!snapshot || !user_id) return false;
+  if (!user_id) return false;
+
+  const snapshot = await fetch_server_vault_snapshot(
+    vault_request_owner(user_id, account_epoch),
+  );
+
+  if (!snapshot) return false;
 
   const vault = await decrypt_snapshot(snapshot, passphrase, user_id);
 
