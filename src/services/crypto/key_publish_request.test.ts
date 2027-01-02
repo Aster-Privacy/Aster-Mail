@@ -199,19 +199,24 @@ describe("publish_key_with_request", () => {
   it.each([
     ["the key was replaced", () => (h.identity_key = "newer")],
     ["the saved keys could not be checked", () => (h.freshness = "unverified")],
-  ])("sends no proof when %s while the prompt was open", async (_name, change) => {
-    const unregister = register_key_publish_prompt(async (_purpose, submit) => {
-      expect(h.locked).toBe(false);
-      change();
-      await submit(CREDENTIALS);
-    });
+  ])(
+    "sends no proof when %s while the prompt was open",
+    async (_name, change) => {
+      const unregister = register_key_publish_prompt(
+        async (_purpose, submit) => {
+          expect(h.locked).toBe(false);
+          change();
+          await submit(CREDENTIALS);
+        },
+      );
 
-    server_wants_proof();
+      server_wants_proof();
 
-    expect(await publish_key_with_request(KEY)).toBe(false);
-    expect(h.send).toHaveBeenCalledTimes(1);
-    unregister();
-  });
+      expect(await publish_key_with_request(KEY)).toBe(false);
+      expect(h.send).toHaveBeenCalledTimes(1);
+      unregister();
+    },
+  );
 
   it("does not count a replaced prompt as canceled", async () => {
     const prompt = vi.fn(async () => "replaced" as const);
