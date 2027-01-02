@@ -35,6 +35,7 @@ const KEY_HEADER = "-----BEGIN PGP PRIVATE KEY BLOCK-----\n";
 vi.mock("@/services/crypto/key_manager_pgp", () => ({
   decrypt_vault: (...args: unknown[]) => decrypt_vault(...args),
   derive_public_keys_from_private: () => Promise.resolve([]),
+  clear_unlocked_key_cache: () => undefined,
 }));
 
 vi.mock("@/services/crypto/key_manager", () => ({

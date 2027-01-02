@@ -139,6 +139,7 @@ function switch_back(): void {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
   reset_ratchet_key_recovery_state();
   reset_pgp_key_recovery_state();
   h.on_account_read = null;

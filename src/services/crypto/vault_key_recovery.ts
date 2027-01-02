@@ -21,7 +21,6 @@
 import {
   cap_ratchet_history,
   dedupe_ratchet_keys,
-  retain_previous_ratchet_keys,
   type EncryptedVault,
   type RatchetKeySet,
 } from "@/services/crypto/key_manager_core";
@@ -52,6 +51,7 @@ import {
 } from "@/services/crypto/publish_owner";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 import { current_ratchet_key_set } from "@/services/crypto/ratchet_key_continuity";
+import { pq_copy_check } from "@/services/crypto/pq_secret_copies";
 import {
   history_scan_is_current,
   note_history_scan,
@@ -213,24 +213,119 @@ export async function merge_recovered_keys_into_vault(
   });
 }
 
+const HELD_SETS_LABEL = "key_sets_v2";
+
 let ratchet_recovery_attempted_for: string | null = null;
 
 export function reset_ratchet_key_recovery_state(): void {
   ratchet_recovery_attempted_for = null;
 }
 
-function known_ratchet_identities(vault: EncryptedVault): Set<string> {
-  const known = new Set<string>();
+function held_set_labels(vault: EncryptedVault): string[] {
+  return [
+    HELD_SETS_LABEL,
+    ...[vault, ...(vault.ratchet_previous_keys ?? [])].map((set) =>
+      [
+        set.ratchet_identity_public ?? "",
+        set.ratchet_identity_key ? "1" : "",
+        set.ratchet_signed_prekey_public ?? "",
+        set.ratchet_signed_prekey ? "1" : "",
+        set.ratchet_pq_identity_public ?? "",
+        set.ratchet_pq_identity_key ? "1" : "",
+        set.ratchet_pq_identity_seed ? "1" : "",
+      ].join("|"),
+    ),
+  ];
+}
 
-  if (vault.ratchet_identity_public) known.add(vault.ratchet_identity_public);
+function private_scalar(private_jwk: string): string {
+  try {
+    const { d } = JSON.parse(private_jwk) as { d?: unknown };
 
-  for (const previous of vault.ratchet_previous_keys ?? []) {
-    if (previous.ratchet_identity_public) {
-      known.add(previous.ratchet_identity_public);
+    return typeof d === "string" && d ? d.replace(/=+$/, "") : private_jwk;
+  } catch {
+    return private_jwk;
+  }
+}
+
+function private_key_ids(set: Partial<RatchetKeySet>): string[] {
+  return (["ratchet_identity_key", "ratchet_signed_prekey"] as const).flatMap(
+    (field) => {
+      const text = set[field];
+
+      return text ? [`${field}|${private_scalar(text)}`] : [];
+    },
+  );
+}
+
+function archived_key_sets(source: EncryptedVault): RatchetKeySet[] {
+  return [
+    {
+      ratchet_identity_key: source.ratchet_identity_key ?? "",
+      ratchet_identity_public: source.ratchet_identity_public ?? "",
+      ratchet_signed_prekey: source.ratchet_signed_prekey ?? "",
+      ratchet_signed_prekey_public: source.ratchet_signed_prekey_public ?? "",
+      ratchet_pq_identity_key: source.ratchet_pq_identity_key,
+      ratchet_pq_identity_public: source.ratchet_pq_identity_public,
+      ratchet_pq_identity_seed: source.ratchet_pq_identity_seed,
+    },
+    ...(source.ratchet_previous_keys ?? []),
+  ];
+}
+
+function key_sets_not_held(
+  vault: EncryptedVault,
+  sources: readonly EncryptedVault[],
+): RatchetKeySet[] {
+  const holders: Partial<RatchetKeySet>[] = [
+    vault,
+    ...(vault.ratchet_previous_keys ?? []),
+  ];
+  const held_ids = new Set(holders.flatMap(private_key_ids));
+  const is_held = pq_copy_check();
+  const missing: RatchetKeySet[] = [];
+
+  for (const source of sources) {
+    for (const key_set of archived_key_sets(source)) {
+      const ids = private_key_ids(key_set);
+
+      if (ids.every((id) => held_ids.has(id)) && is_held(key_set, holders)) {
+        continue;
+      }
+
+      ids.forEach((id) => held_ids.add(id));
+      holders.push(key_set);
+      missing.push(key_set);
     }
   }
 
-  return known;
+  return missing;
+}
+
+function with_recovered_key_sets(
+  vault: EncryptedVault,
+  recovered: RatchetKeySet[],
+): EncryptedVault {
+  const merged = {
+    ...vault,
+    ratchet_previous_keys: dedupe_ratchet_keys(
+      recovered,
+      vault.ratchet_previous_keys,
+    ),
+  };
+  const replaced = key_sets_not_held(merged, [
+    vault,
+    { ...vault, ratchet_previous_keys: recovered },
+  ]);
+
+  return {
+    ...vault,
+    ratchet_previous_keys: cap_ratchet_history(
+      [...merged.ratchet_previous_keys, ...replaced],
+      null,
+      current_ratchet_key_set(vault),
+    ),
+  };
 }
 
 interface HistoryVaults {
@@ -299,8 +394,7 @@ async function run_ratchet_key_recovery(
 
   ratchet_recovery_attempted_for = user_id;
 
-  const known = known_ratchet_identities(vault);
-  const held = [...known];
+  const held = held_set_labels(vault);
 
   if (
     !archived &&
@@ -315,16 +409,7 @@ async function run_ratchet_key_recovery(
 
   if (!sources?.length) return null;
 
-  const recovered: RatchetKeySet[] = [];
-
-  for (const source of sources) {
-    for (const key_set of retain_previous_ratchet_keys(source)) {
-      if (known.has(key_set.ratchet_identity_public)) continue;
-
-      known.add(key_set.ratchet_identity_public);
-      recovered.push(key_set);
-    }
-  }
+  const recovered = key_sets_not_held(vault, sources);
 
   if (!recovered.length) {
     if (history?.is_complete) {
@@ -334,27 +419,14 @@ async function run_ratchet_key_recovery(
     return null;
   }
 
-  const merged = cap_ratchet_history(
-    dedupe_ratchet_keys(recovered, vault.ratchet_previous_keys),
-    null,
-    current_ratchet_key_set(vault),
-  );
-  const recovered_publics = new Set(
-    recovered.map((key_set) => key_set.ratchet_identity_public),
-  );
+  const next_vault = with_recovered_key_sets(vault, recovered);
+  const kept_count = next_vault.ratchet_previous_keys?.length ?? 0;
+  const dropped = key_sets_not_held(next_vault, [
+    { ...vault, ratchet_previous_keys: recovered },
+  ]);
 
-  if (
-    !merged.some((key_set) =>
-      recovered_publics.has(key_set.ratchet_identity_public),
-    )
-  ) {
-    return null;
-  }
+  if (dropped.length >= recovered.length) return null;
 
-  const next_vault: EncryptedVault = {
-    ...vault,
-    ratchet_previous_keys: merged,
-  };
   const { encrypted_vault, vault_nonce } = await encrypt_vault(
     next_vault,
     passphrase,
@@ -369,7 +441,7 @@ async function run_ratchet_key_recovery(
 
     if (
       roundtrip.identity_key !== next_vault.identity_key ||
-      (roundtrip.ratchet_previous_keys?.length ?? 0) !== merged.length
+      (roundtrip.ratchet_previous_keys?.length ?? 0) !== kept_count
     ) {
       return null;
     }
@@ -389,7 +461,13 @@ async function run_ratchet_key_recovery(
 
   if (!saved.success) return null;
 
-  return saved.vault ?? next_vault;
+  const written = saved.vault ?? next_vault;
+
+  if (history?.is_complete) {
+    await note_history_scan("ratchet", user_id, held_set_labels(written));
+  }
+
+  return written;
 }
 
 export function recover_ratchet_keys_from_history(): Promise<EncryptedVault | null> {
@@ -905,43 +983,13 @@ export async function open_all_history_entries(
   return { vaults, digests };
 }
 
-function has_ratchet_private_half(key_set: RatchetKeySet): boolean {
-  return (
-    typeof key_set.ratchet_identity_key === "string" &&
-    key_set.ratchet_identity_key.length > 0 &&
-    typeof key_set.ratchet_signed_prekey === "string" &&
-    key_set.ratchet_signed_prekey.length > 0
-  );
-}
-
-function ratchet_identities_with_private_half(
-  vault: EncryptedVault,
-): Set<string> {
-  const known = new Set<string>();
-
-  for (const key_set of retain_previous_ratchet_keys(vault)) {
-    if (key_set.ratchet_identity_public && has_ratchet_private_half(key_set)) {
-      known.add(key_set.ratchet_identity_public);
-    }
-  }
-
-  return known;
-}
-
 export async function history_covered_by(
   vault: EncryptedVault,
   archived: readonly EncryptedVault[],
 ): Promise<boolean> {
   if (!archived.length) return true;
 
-  const known_ratchet = ratchet_identities_with_private_half(vault);
-
-  for (const source of archived) {
-    for (const key_set of retain_previous_ratchet_keys(source)) {
-      if (!has_ratchet_private_half(key_set)) continue;
-      if (!known_ratchet.has(key_set.ratchet_identity_public)) return false;
-    }
-  }
+  if (key_sets_not_held(vault, archived).length) return false;
 
   if (carry_missing_storage_keys(vault, [...archived]) !== vault) return false;
 
