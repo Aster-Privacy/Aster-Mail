@@ -22,6 +22,10 @@ import {
   ACCOUNT_BOUND_START_KEY_PREFIX,
   forget_account_bound_start,
 } from "./handshake_keys/account_bound_start";
+import {
+  forget_recovery_backup_floor,
+  RECOVERY_BACKUP_FLOOR_KEY_PREFIX,
+} from "./recovery_backup_floor";
 import { clear_vault_open_floor, OPEN_FLOOR_KEY_PREFIX } from "./vault_binding";
 import {
   forget_vault_history,
@@ -32,6 +36,7 @@ const CONTACT_HISTORY_PREFIXES: readonly string[] = [
   ...VAULT_HISTORY_KEY_PREFIXES,
   OPEN_FLOOR_KEY_PREFIX,
   ACCOUNT_BOUND_START_KEY_PREFIX,
+  RECOVERY_BACKUP_FLOOR_KEY_PREFIX,
 ];
 
 export function is_contact_history_key(key: string): boolean {
@@ -76,5 +81,6 @@ export function erase_account_contact_history(
 ): void {
   forget_vault_history(user_id);
   forget_account_bound_start(user_id);
+  forget_recovery_backup_floor(user_id);
   if (!options.keep_open_floor) clear_vault_open_floor(user_id);
 }

@@ -12807,6 +12807,12 @@ export const tr = {
     recovery_previous_password_use: "Önceki şifremi gir",
     recovery_previous_password_skipped_warning:
       "Yeni bir şifreleme anahtarı alırsınız ve bundan sonra gelen postaları okuyabilirsiniz. Önceki postalarınız, Verileri kurtar seçeneğini seçip önceki parolanızı girene kadar kilitli kalır.",
+    older_recovery_backup_title: "Bu kurtarma yedeği kullanılsın mı?",
+    older_recovery_backup_message:
+      "Sunucudaki kurtarma yedeği, bu cihazda en son kaydedilenden daha eski olabilir. Bu durum, uygulamanın eski bir sürümünde kurtarma kodları oluşturduysanız veya parolanızı sıfırladıysanız oluşabilir. Devam ederseniz tüm cihazlarınız bu yedekteki anahtarları kullanır ve bazı yeni iletiler açılmayabilir. Bunu yapmadıysanız veya emin değilseniz İptal'i seçin ve destek ekibiyle iletişime geçin.",
+    older_recovery_backup_confirm: "Bu Yedeği Kullan",
+    older_recovery_backup_refused:
+      "Sunucudaki kurtarma yedeği, bu cihazda en son kaydedilenden daha eski. Yardım için destek ekibiyle iletişime geçin.",
     review_keys_left_locked:
       "Hesabınızın yeni bir şifreleme anahtarı var. Önceki postalarınızı okumak için başlıktaki Verileri kurtar seçeneğini seçin ve önceki parolanızı girin.",
     review_codes_left: "{{count}} kurtarma kodu kaldı.",

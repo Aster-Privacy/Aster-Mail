@@ -12441,6 +12441,12 @@ export const ko = {
     recovery_previous_password_use: "이전 비밀번호 입력하기",
     recovery_previous_password_skipped_warning:
       "새 암호화 키가 만들어지므로 지금부터 받는 메일을 읽을 수 있습니다. 이전 메일은 데이터 복구를 선택하고 이전 비밀번호를 입력할 때까지 잠겨 있습니다.",
+    older_recovery_backup_title: "이 복구 백업을 사용할까요?",
+    older_recovery_backup_message:
+      "서버에 있는 복구 백업이 이 기기에서 마지막으로 저장한 백업보다 오래되었을 수 있습니다. 이전 버전의 앱에서 복구 코드를 만들었거나 비밀번호를 재설정한 경우에 이런 일이 생길 수 있습니다. 계속하면 모든 기기에서 이 백업의 키를 사용하며 일부 최신 메시지가 열리지 않을 수 있습니다. 이러한 작업을 하지 않았거나 확실하지 않다면 취소를 선택하고 지원팀에 문의하세요.",
+    older_recovery_backup_confirm: "이 백업 사용",
+    older_recovery_backup_refused:
+      "서버에 있는 복구 백업이 이 기기에서 마지막으로 저장한 백업보다 오래되었습니다. 지원팀에 문의하세요.",
     review_keys_left_locked:
       "계정에 새 암호화 키가 있습니다. 이전 메일을 읽으려면 배너에서 데이터 복구를 선택하고 이전 비밀번호를 입력하세요.",
     review_codes_left: "복구 코드가 {{count}}개 남았습니다.",

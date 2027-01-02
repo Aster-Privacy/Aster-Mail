@@ -11506,6 +11506,10 @@ export interface AuthTranslations {
   recovery_previous_password_forgot: string;
   recovery_previous_password_use: string;
   recovery_previous_password_skipped_warning: string;
+  older_recovery_backup_title: string;
+  older_recovery_backup_message: string;
+  older_recovery_backup_confirm: string;
+  older_recovery_backup_refused: string;
   review_keys_left_locked: string;
   review_codes_left: string;
   review_codes_left_one: string;

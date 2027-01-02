@@ -29,6 +29,16 @@ import {
   logout_all,
 } from "@/services/account_manager";
 import reset_numbers from "@/services/crypto/__fixtures__/reset_number_vectors.json";
+import { erase_account_contact_history } from "@/services/crypto/account_contact_history";
+import {
+  raise_recovery_backup_floor,
+  read_recovery_backup_floor,
+} from "@/services/crypto/recovery_backup_floor";
+import {
+  encrypt_vault_backup,
+  generate_recovery_key,
+  open_recovery_backup,
+} from "@/services/crypto/recovery_key";
 import { reseal_recovery_vault } from "@/services/crypto/recovery_vault_reseal";
 import { wipe_all_storage } from "@/services/crypto/secure_storage";
 import {
@@ -217,6 +227,51 @@ describe("second reset on a device that refuses the served vault", () => {
   );
 
   it(
+    "uses the highest number when two accounts have the address",
+    async () => {
+      await add_account({
+        id: OTHER_ID,
+        email: ADDRESS,
+        username: "person",
+      } as never);
+      await add_account({
+        id: USER_ID,
+        email: ADDRESS,
+        username: "person",
+      } as never);
+      pin_vault_generation(OTHER_ID, vault_at(4));
+
+      for (const backup_user_id of [OTHER_ID, USER_ID, null]) {
+        const vault = await reset_here({ backup_user_id });
+
+        expect(vault.vault_generation).toBe(SAVED_NUMBER + STEP);
+      }
+    },
+    LONG_TEST,
+  );
+
+  it(
+    "takes only the number from an account with other keys",
+    async () => {
+      await logout_all();
+      localStorage.clear();
+      forget_vault_ownership();
+      pin_vault_generation(OTHER_ID, {
+        ...vault_at(40),
+        identity_key: "another identity",
+        data_kek: "another storage key",
+        retired_storage_kek_ids: ["retired elsewhere"],
+      });
+
+      const vault = await reset_here();
+
+      expect(vault.vault_generation).toBe(40 + STEP);
+      expect(vault.retired_storage_kek_ids).toBeUndefined();
+    },
+    LONG_TEST,
+  );
+
+  it(
     "resets without markers this vault can't read",
     async () => {
       pin_vault_generation(USER_ID, {
@@ -232,4 +287,104 @@ describe("second reset on a device that refuses the served vault", () => {
     },
     LONG_TEST,
   );
+});
+
+describe("recovery backup after the server ended the session", () => {
+  const seen = 4;
+
+  async function backup_at(generation: number, key: Uint8Array) {
+    return encrypt_vault_backup(vault_at(SERVED_NUMBER), key, {
+      user_id: USER_ID,
+      generation,
+    });
+  }
+
+  it.each([null, USER_ID])(
+    "refuses a lower number and opens the current one, listed as: %s",
+    async (listed_id) => {
+      const key = generate_recovery_key();
+      const older = await backup_at(seen - 1, key);
+
+      raise_recovery_backup_floor(USER_ID, seen);
+      await signed_out_by_server();
+
+      for (const accepted of [false, true]) {
+        await expect(
+          open_recovery_backup(older, key, listed_id, accepted),
+        ).rejects.toMatchObject({
+          name: "RecoveryBackupOlderError",
+          can_continue: false,
+        });
+      }
+      await expect(
+        open_recovery_backup(await backup_at(seen, key), key, listed_id),
+      ).resolves.toMatchObject({ user_id: USER_ID, generation: seen });
+    },
+    LONG_TEST,
+  );
+
+  it(
+    "asks about an unnumbered backup from an older app",
+    async () => {
+      const key = generate_recovery_key();
+      const unnumbered = await encrypt_vault_backup(
+        vault_at(SAVED_NUMBER),
+        key,
+      );
+
+      raise_recovery_backup_floor(USER_ID, seen);
+
+      await expect(
+        open_recovery_backup(unnumbered, key, USER_ID),
+      ).rejects.toMatchObject({ can_continue: true });
+      await expect(
+        open_recovery_backup(unnumbered, key, USER_ID, true),
+      ).resolves.toMatchObject({ user_id: USER_ID, generation: 0 });
+    },
+    LONG_TEST,
+  );
+
+  it("saves the number from the vault a device signs in with", () => {
+    const signed_in = {
+      ...vault_at(SAVED_NUMBER),
+      recovery_backup_generation: seen,
+    };
+
+    pin_vault_generation(USER_ID, signed_in);
+    expect(read_recovery_backup_floor(USER_ID)).toBe(seen);
+
+    pin_vault_generation(USER_ID, {
+      ...signed_in,
+      vault_generation: SAVED_NUMBER + 1,
+      recovery_backup_generation: seen - 1,
+    });
+    expect(read_recovery_backup_floor(USER_ID)).toBe(seen);
+
+    pin_vault_generation(USER_ID, {
+      ...signed_in,
+      vault_generation: SERVED_NUMBER,
+      recovery_backup_generation: seen + 1,
+    });
+    expect(read_recovery_backup_floor(USER_ID)).toBe(seen);
+
+    pin_vault_generation(OTHER_ID, signed_in);
+    forget_vault_ownership();
+    pin_vault_generation(OTHER_ID, {
+      ...signed_in,
+      identity_key: "another identity",
+      vault_generation: SAVED_NUMBER + 1,
+      recovery_backup_generation: seen + 1,
+    });
+    expect(read_recovery_backup_floor(OTHER_ID)).toBe(seen);
+  });
+
+  it("forgets the backup number when the account is removed", () => {
+    raise_recovery_backup_floor(USER_ID, seen);
+    raise_recovery_backup_floor(OTHER_ID, seen);
+
+    erase_account_contact_history(USER_ID);
+
+    expect(read_recovery_backup_floor(USER_ID)).toBe(0);
+    expect(read_recovery_backup_floor(OTHER_ID)).toBe(seen);
+  });
 });

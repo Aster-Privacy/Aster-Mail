@@ -13441,6 +13441,12 @@ export const pt_br = {
     recovery_previous_password_use: "Digitar minha senha anterior",
     recovery_previous_password_skipped_warning:
       "Você recebe uma nova chave de criptografia e pode ler os e-mails que receber a partir de agora. Seus e-mails anteriores continuam bloqueados até você selecionar Recuperar dados e digitar sua senha anterior.",
+    older_recovery_backup_title: "Usar este backup de recuperação?",
+    older_recovery_backup_message:
+      "O backup de recuperação no servidor pode ser mais antigo do que o último salvo neste dispositivo. Isso pode acontecer se você criou códigos de recuperação ou redefiniu sua senha em uma versão mais antiga do app. Se você continuar, todos os seus dispositivos usarão as chaves deste backup, e talvez algumas mensagens mais recentes não abram. Se você não fez isso ou não tem certeza, selecione Cancelar e fale com o suporte.",
+    older_recovery_backup_confirm: "Usar este backup",
+    older_recovery_backup_refused:
+      "O backup de recuperação no servidor é mais antigo do que o último salvo neste dispositivo. Fale com o suporte para obter ajuda.",
     review_keys_left_locked:
       "Sua conta tem uma nova chave de criptografia. Para ler seus e-mails anteriores, selecione Recuperar dados no banner e digite sua senha anterior.",
     review_codes_left: "Restam {{count}} códigos de recuperação.",

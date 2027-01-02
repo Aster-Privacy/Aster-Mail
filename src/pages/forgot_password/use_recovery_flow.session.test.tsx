@@ -43,6 +43,9 @@ interface CompleteResult {
 const initiate_recovery_mock = vi.fn();
 const complete_recovery_mock = vi.fn<(...args: unknown[]) => Promise<CompleteResult>>();
 const prepare_calls: unknown[][] = [];
+const sealed_bindings: unknown[] = [];
+const ACCOUNT_ID = "11111111-1111-4111-8111-111111111111";
+const OTHER_ACCOUNT_ID = "22222222-2222-4222-8222-222222222222";
 
 function source_vault(): EncryptedVault {
   return {
@@ -100,11 +103,19 @@ vi.mock("@/services/crypto/recovery_key", async () => {
       user_id: "",
       generation: 0,
     }),
-    encrypt_vault_backup: async () => ({
-      encrypted_data: "backup",
-      nonce: "backup-nonce",
-      salt: "backup-salt",
-    }),
+    encrypt_vault_backup: async (
+      _vault: unknown,
+      _key: unknown,
+      binding: unknown,
+    ) => {
+      sealed_bindings.push(binding);
+
+      return {
+        encrypted_data: "backup",
+        nonce: "backup-nonce",
+        salt: "backup-salt",
+      };
+    },
     generate_all_recovery_shares: async () => [],
   };
 });
@@ -194,6 +205,10 @@ vi.mock("@/services/crypto/key_manager_pgp_vault", async () => {
 });
 
 const { use_recovery_flow } = await import("./use_recovery_flow");
+const { raise_recovery_backup_floor, read_recovery_backup_floor } =
+  await import("@/services/crypto/recovery_backup_floor");
+const { forget_vault_ownership, pin_vault_generation } =
+  await import("@/services/crypto/vault_generation");
 
 type Flow = ReturnType<typeof use_recovery_flow>;
 
@@ -294,6 +309,9 @@ describe("account recovery keeps the user's place", () => {
     complete_recovery_mock.mockReset();
     complete_recovery_mock.mockResolvedValue({ data: { success: true } });
     prepare_calls.length = 0;
+    sealed_bindings.length = 0;
+    localStorage.clear();
+    forget_vault_ownership();
   });
 
   afterEach(() => {
@@ -306,6 +324,108 @@ describe("account recovery keeps the user's place", () => {
     container = null;
     latest = null;
   });
+
+  function save_backup_number() {
+    pin_vault_generation(ACCOUNT_ID, {
+      ...source_vault(),
+      vault_generation: 5,
+    });
+    raise_recovery_backup_floor(ACCOUNT_ID, 3);
+  }
+
+  async function accept_backup() {
+    await act(async () => {
+      await flow().handle_accept_older_backup();
+    });
+  }
+
+  it("asks about an unnumbered backup and saves the next one with a number", async () => {
+    save_backup_number();
+    await reach_password_step();
+    await submit_new_password();
+
+    expect(flow().asks_older_backup).toBe(true);
+    expect(flow().step).toBe("password");
+
+    await act(async () => {
+      flow().handle_decline_older_backup();
+    });
+    expect(flow().asks_older_backup).toBe(false);
+    expect(complete_recovery_mock).not.toHaveBeenCalled();
+
+    await submit_new_password();
+    expect(flow().asks_older_backup).toBe(true);
+    await accept_backup();
+
+    expect(flow().step).toBe("new_codes");
+    expect(complete_recovery_mock).toHaveBeenCalledTimes(1);
+    expect(sealed_bindings).toEqual([{ user_id: ACCOUNT_ID, generation: 4 }]);
+    expect(read_recovery_backup_floor(ACCOUNT_ID)).toBe(4);
+  }, 30000);
+
+  it("asks again when the server returns another backup after the answer", async () => {
+    save_backup_number();
+    complete_recovery_mock.mockReset();
+    complete_recovery_mock
+      .mockResolvedValueOnce({ error: "Unauthorized", status: 401 })
+      .mockResolvedValue({ data: { success: true } });
+    await reach_password_step();
+    await submit_new_password();
+
+    initiate_recovery_mock.mockImplementation(async () => {
+      const next = initiate_with();
+
+      return {
+        ...next,
+        data: { ...next.data, encrypted_vault_backup: "another backup" },
+      };
+    });
+    await accept_backup();
+
+    expect(flow().asks_older_backup).toBe(true);
+    expect(flow().step).toBe("password");
+    expect(complete_recovery_mock).toHaveBeenCalledTimes(1);
+
+    await accept_backup();
+    expect(flow().step).toBe("new_codes");
+    expect(complete_recovery_mock).toHaveBeenCalledTimes(2);
+  }, 30000);
+
+  it("finishes without a number when the server can't take the next one", async () => {
+    save_backup_number();
+    complete_recovery_mock.mockReset();
+    complete_recovery_mock
+      .mockResolvedValueOnce({
+        error: "Conflict",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+      })
+      .mockResolvedValue({ data: { success: true } });
+    await reach_password_step();
+    await submit_new_password();
+    await accept_backup();
+
+    expect(flow().step).toBe("new_codes");
+    expect(sealed_bindings).toEqual([
+      { user_id: ACCOUNT_ID, generation: 4 },
+      null,
+    ]);
+  }, 30000);
+
+  it("doesn't ask because of another account on the device", async () => {
+    pin_vault_generation(OTHER_ACCOUNT_ID, {
+      ...source_vault(),
+      identity_key: "another identity",
+      vault_generation: 5,
+    });
+    raise_recovery_backup_floor(OTHER_ACCOUNT_ID, 3);
+
+    await reach_password_step();
+    await submit_new_password();
+
+    expect(flow().asks_older_backup).toBe(false);
+    expect(flow().step).toBe("new_codes");
+  }, 30000);
 
   it("starts a fresh session and finishes when the first one has ended", async () => {
     complete_recovery_mock.mockReset();

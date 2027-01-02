@@ -173,11 +173,13 @@ export async function recovery_account_ids(
   account_address: string | null,
   backup_user_id: string | null,
 ): Promise<string[]> {
-  if (backup_user_id) return [backup_user_id];
-
   const listed = await listed_account_ids(account_address);
+  const known = new Set([
+    ...(backup_user_id ? [backup_user_id] : []),
+    ...listed.matching,
+  ]);
 
-  if (listed.matching.length > 0) return listed.matching;
+  if (known.size > 0) return [...known];
 
   const unlisted = stored_contact_history_owners().filter(
     (id) => !listed.all.includes(id),

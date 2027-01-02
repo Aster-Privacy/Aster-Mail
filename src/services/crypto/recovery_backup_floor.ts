@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-const FLOOR_KEY_PREFIX = "aster_recovery_backup_floor:";
+export const RECOVERY_BACKUP_FLOOR_KEY_PREFIX = "aster_recovery_backup_floor:";
 export const MAX_RECOVERY_BACKUP_GENERATION = Number.MAX_SAFE_INTEGER;
 export const MAX_RECOVERY_BACKUP_GENERATION_STEP = 1024;
 
@@ -50,6 +50,13 @@ export class RecoveryBackupStaleError extends Error {
   }
 }
 
+export class RecoveryBackupOlderError extends RecoveryBackupStaleError {
+  constructor(readonly can_continue: boolean) {
+    super();
+    this.name = "RecoveryBackupOlderError";
+  }
+}
+
 export function ungenerated_backup_refused(): boolean {
   const raw = (import.meta.env as Record<string, unknown>)
     .VITE_REFUSE_UNGENERATED_RECOVERY_BACKUP;
@@ -58,7 +65,7 @@ export function ungenerated_backup_refused(): boolean {
 }
 
 function floor_key(user_id: string): string {
-  return `${FLOOR_KEY_PREFIX}${user_id}`;
+  return `${RECOVERY_BACKUP_FLOOR_KEY_PREFIX}${user_id}`;
 }
 
 export function read_recovery_backup_floor(user_id: string): number {
@@ -83,6 +90,14 @@ export function raise_recovery_backup_floor(
 
   try {
     globalThis.localStorage?.setItem(floor_key(user_id), String(generation));
+  } catch {
+    return;
+  }
+}
+
+export function forget_recovery_backup_floor(user_id: string): void {
+  try {
+    globalThis.localStorage?.removeItem(floor_key(user_id));
   } catch {
     return;
   }

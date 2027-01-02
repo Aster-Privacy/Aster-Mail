@@ -12875,6 +12875,12 @@ export const en: Translations = {
     recovery_previous_password_use: "Enter my previous password",
     recovery_previous_password_skipped_warning:
       "You get a new encryption key, so you can read the mail you receive from now on. Your earlier mail stays locked until you select Recover data and enter your previous password.",
+    older_recovery_backup_title: "Use this recovery backup?",
+    older_recovery_backup_message:
+      "The recovery backup on the server might be older than the last one saved on this device. This can happen if you created recovery codes or reset your password in an older version of the app. If you continue, all your devices use the keys in this backup, and some newer messages might not open. If you didn't do this or aren't sure, select Cancel and contact support.",
+    older_recovery_backup_confirm: "Use This Backup",
+    older_recovery_backup_refused:
+      "The recovery backup on the server is older than the last one saved on this device. Contact support for help.",
     review_keys_left_locked:
       "Your account has a new encryption key. To read your earlier mail, select Recover data in the banner and enter your previous password.",
     review_codes_left: "{{count}} recovery codes left.",

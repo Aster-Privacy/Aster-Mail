@@ -11517,6 +11517,12 @@ export const zh_TW = {
     recovery_previous_password_use: "輸入我之前的密碼",
     recovery_previous_password_skipped_warning:
       "你會取得新的加密金鑰，因此可以閱讀從現在起收到的郵件。先前的郵件會保持鎖定，直到你選取「復原資料」並輸入先前的密碼。",
+    older_recovery_backup_title: "使用此復原備份嗎？",
+    older_recovery_backup_message:
+      "伺服器上的復原備份可能比此裝置上次儲存的備份更舊。如果您在舊版應用程式中建立過復原代碼或重設過密碼，可能會出現這種情況。如果繼續，您的所有裝置都會使用此備份中的金鑰，部分較新的郵件可能無法開啟。如果您沒有進行過這些操作或不確定，請選擇「取消」並聯絡支援團隊。",
+    older_recovery_backup_confirm: "使用此備份",
+    older_recovery_backup_refused:
+      "伺服器上的復原備份比此裝置上次儲存的備份更舊。請聯絡支援團隊以取得協助。",
     review_keys_left_locked:
       "你的帳戶有了新的加密金鑰。若要閱讀先前的郵件，請在橫幅中選取「復原資料」，然後輸入先前的密碼。",
     review_codes_left: "還剩 {{count}} 個復原碼。",

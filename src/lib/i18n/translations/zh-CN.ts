@@ -11485,6 +11485,12 @@ export const zh_CN = {
     recovery_previous_password_use: "输入我之前的密码",
     recovery_previous_password_skipped_warning:
       "你会获得新的加密密钥，因此可以阅读从现在起收到的邮件。之前的邮件会保持锁定，直到你选择“恢复数据”并输入以前的密码。",
+    older_recovery_backup_title: "使用此恢复备份吗？",
+    older_recovery_backup_message:
+      "服务器上的恢复备份可能比此设备上次保存的备份更旧。如果您在旧版应用中创建过恢复代码或重置过密码，可能会出现这种情况。如果继续，您的所有设备都将使用此备份中的密钥，部分较新的邮件可能无法打开。如果您没有进行过这些操作或不确定，请选择“取消”并联系支持团队。",
+    older_recovery_backup_confirm: "使用此备份",
+    older_recovery_backup_refused:
+      "服务器上的恢复备份比此设备上次保存的备份更旧。请联系支持团队获取帮助。",
     review_keys_left_locked:
       "你的账户有了新的加密密钥。要阅读之前的邮件，请在横幅中选择“恢复数据”，然后输入以前的密码。",
     review_codes_left: "还剩 {{count}} 个恢复代码。",

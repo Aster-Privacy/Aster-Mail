@@ -23,6 +23,8 @@ import { AnimatePresence } from "framer-motion";
 import { RecoveryScreens } from "./recovery_screens";
 import { use_recovery_flow } from "./use_recovery_flow";
 
+import { ConfirmationModal } from "@/components/modals/confirmation_modal";
+
 export default function ForgotPasswordPage() {
   const flow = use_recovery_flow();
 
@@ -33,6 +35,16 @@ export default function ForgotPasswordPage() {
           <RecoveryScreens key={flow.step} flow={flow} />
         </AnimatePresence>
       </div>
+      <ConfirmationModal
+        cancel_text={flow.t("common.cancel")}
+        confirm_text={flow.t("auth.older_recovery_backup_confirm")}
+        is_open={flow.asks_older_backup}
+        message={flow.t("auth.older_recovery_backup_message")}
+        on_cancel={flow.handle_decline_older_backup}
+        on_confirm={flow.handle_accept_older_backup}
+        title={flow.t("auth.older_recovery_backup_title")}
+        variant="warning"
+      />
     </div>
   );
 }

@@ -13213,6 +13213,12 @@ export const pl = {
     recovery_previous_password_use: "Wpisz moje poprzednie hasło",
     recovery_previous_password_skipped_warning:
       "Otrzymasz nowy klucz szyfrowania, więc odczytasz pocztę, która przyjdzie od teraz. Wcześniejsza poczta pozostanie zablokowana, dopóki nie wybierzesz opcji Odzyskaj dane i nie wpiszesz poprzedniego hasła.",
+    older_recovery_backup_title: "Użyć tej kopii odzyskiwania?",
+    older_recovery_backup_message:
+      "Kopia odzyskiwania na serwerze może być starsza niż ostatnia zapisana na tym urządzeniu. Może się tak zdarzyć po utworzeniu kodów odzyskiwania lub zresetowaniu hasła w starszej wersji aplikacji. Jeśli przejdziesz dalej, wszystkie Twoje urządzenia będą używać kluczy z tej kopii, a niektóre nowsze wiadomości mogą się nie otworzyć. Jeśli to nie Twoje działanie lub nie masz pewności, wybierz Anuluj i skontaktuj się z pomocą techniczną.",
+    older_recovery_backup_confirm: "Użyj tej kopii",
+    older_recovery_backup_refused:
+      "Kopia odzyskiwania na serwerze jest starsza niż ostatnia zapisana na tym urządzeniu. Aby uzyskać pomoc, skontaktuj się z pomocą techniczną.",
     review_keys_left_locked:
       "Twoje konto ma nowy klucz szyfrowania. Aby odczytać wcześniejszą pocztę, wybierz Odzyskaj dane na banerze i wpisz poprzednie hasło.",
     review_codes_left: "Pozostało kodów odzyskiwania: {{count}}.",

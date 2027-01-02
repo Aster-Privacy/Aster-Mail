@@ -13127,6 +13127,12 @@ export const pt = {
     recovery_previous_password_use: "Introduzir a minha palavra-passe anterior",
     recovery_previous_password_skipped_warning:
       "Recebe uma nova chave de encriptação, por isso pode ler o correio que receber a partir de agora. O correio anterior fica bloqueado até selecionar Recuperar dados e introduzir a palavra-passe anterior.",
+    older_recovery_backup_title: "Utilizar esta cópia de recuperação?",
+    older_recovery_backup_message:
+      "A cópia de recuperação no servidor pode ser mais antiga do que a última guardada neste dispositivo. Isto pode acontecer se criou códigos de recuperação ou repôs a palavra-passe numa versão mais antiga da aplicação. Se continuar, todos os seus dispositivos utilizarão as chaves desta cópia e algumas mensagens mais recentes poderão não abrir. Se não o fez ou não tem a certeza, selecione Cancelar e contacte o suporte.",
+    older_recovery_backup_confirm: "Utilizar esta cópia",
+    older_recovery_backup_refused:
+      "A cópia de recuperação no servidor é mais antiga do que a última guardada neste dispositivo. Contacte o suporte para obter ajuda.",
     review_keys_left_locked:
       "A sua conta tem uma nova chave de encriptação. Para ler o correio anterior, selecione Recuperar dados na faixa e introduza a palavra-passe anterior.",
     review_codes_left: "Restam {{count}} códigos de recuperação.",

@@ -59,9 +59,14 @@ import {
   fit_recovery_backup_binding,
   next_recovery_backup_binding,
   raise_recovery_backup_floor,
+  read_recovery_backup_floor,
+  RecoveryBackupOlderError,
   RecoveryBackupStaleError,
 } from "@/services/crypto/recovery_backup_floor";
-import { stored_user_id_for_email } from "@/services/crypto/recovery_backup_refresh";
+import {
+  RECOVERY_BACKUP_GENERATION_TOO_FAR,
+  stored_user_id_for_email,
+} from "@/services/crypto/recovery_backup_refresh";
 import {
   build_backup_vault,
   read_unlocked_keys,
@@ -69,10 +74,12 @@ import {
   type BackupVault,
 } from "@/services/crypto/backup_unlocked_keys";
 import {
+  recovery_account_ids,
   recovery_needs_previous_password,
   RecoveryPreviousPasswordIncorrect,
   reseal_recovery_vault,
 } from "@/services/crypto/recovery_vault_reseal";
+import { vault_ownership } from "@/services/crypto/vault_generation";
 import {
   ESCROW_FORMAT,
   encode_escrow_seed,
@@ -384,6 +391,10 @@ export function use_recovery_flow() {
     useState(false);
   const [previous_password_skipped, set_previous_password_skipped] =
     useState(false);
+  const [asks_older_backup, set_asks_older_backup] = useState(false);
+  const shown_backup_ref = useRef("");
+  const accepted_backup_ref = useRef("");
+  const keep_unnumbered_ref = useRef(false);
   const [is_password_visible, set_is_password_visible] = useState(false);
   const [is_confirm_visible, set_is_confirm_visible] = useState(false);
   const [error, set_error] = useState("");
@@ -954,6 +965,21 @@ export function use_recovery_flow() {
 
     vault.recovery_codes = new_codes;
 
+    const backup_number = Math.max(
+      backup_generation,
+      read_recovery_backup_floor(backup_user_id),
+    );
+    const new_binding =
+      backup_user_id && backup_number > 0 && !keep_unnumbered_ref.current
+        ? fit_recovery_backup_binding(
+            next_recovery_backup_binding(backup_user_id, backup_number),
+          )
+        : null;
+
+    if (new_binding) {
+      vault.recovery_backup_generation = new_binding.generation;
+    }
+
     set_processing_status(t("auth.encrypting_vault_new_password"));
     const vault_write = await prepare_vault_write(
       vault,
@@ -964,12 +990,6 @@ export function use_recovery_flow() {
 
     set_processing_status(t("auth.creating_new_recovery_backup"));
     const new_recovery_key = generate_recovery_key();
-    const new_binding =
-      backup_user_id && backup_generation > 0
-        ? fit_recovery_backup_binding(
-            next_recovery_backup_binding(backup_user_id, backup_generation),
-          )
-        : null;
     const new_backup = await encrypt_vault_backup(
       await build_backup_vault(vault, password),
       new_recovery_key,
@@ -1046,6 +1066,15 @@ export function use_recovery_flow() {
         throw new RecoveryAlreadyFinished();
       }
 
+      if (
+        complete_response.server_code === RECOVERY_BACKUP_GENERATION_TOO_FAR &&
+        backup_generation === 0 &&
+        !keep_unnumbered_ref.current
+      ) {
+        keep_unnumbered_ref.current = true;
+        throw new RecoverySessionEnded();
+      }
+
       throw new Error(recovery_completion_message(complete_response, t));
     }
 
@@ -1079,6 +1108,19 @@ export function use_recovery_flow() {
     go_to("new_codes");
   };
 
+  const saved_account_of = async (
+    source: EncryptedVault,
+    address: string,
+  ): Promise<string> => {
+    const matching = (await recovery_account_ids(source, address, null)).filter(
+      (id) =>
+        read_recovery_backup_floor(id) > 0 &&
+        vault_ownership(id, source) === "lineage",
+    );
+
+    return matching.length === 1 ? matching[0] : "";
+  };
+
   const attempt_recovery = async (
     session: RecoverySession,
   ): Promise<"done" | "needs_previous"> => {
@@ -1101,8 +1143,22 @@ export function use_recovery_flow() {
         session.vault_backup,
         recovery_key,
         await stored_user_id_for_email(session.email),
+        accepted_backup_ref.current === session.vault_backup.encrypted_data,
       );
       const backup_vault: BackupVault = opened_backup.vault;
+      const backup_user_id =
+        opened_backup.user_id ||
+        (await saved_account_of(
+          strip_backup_fields(backup_vault),
+          session.email,
+        ));
+
+      if (
+        opened_backup.generation < read_recovery_backup_floor(backup_user_id) &&
+        accepted_backup_ref.current !== session.vault_backup.encrypted_data
+      ) {
+        throw new RecoveryBackupOlderError(true);
+      }
 
       clear_recovery_key(recovery_key);
       recovery_key = null;
@@ -1134,7 +1190,7 @@ export function use_recovery_flow() {
           source_vault,
           unlocked_keys,
           asks_previous ? previous_password : null,
-          opened_backup.user_id,
+          backup_user_id,
           opened_backup.generation,
         );
 
@@ -1207,15 +1263,36 @@ export function use_recovery_flow() {
         return;
       }
 
+      if (err instanceof RecoveryBackupOlderError && err.can_continue) {
+        shown_backup_ref.current =
+          session_ref.current?.vault_backup.encrypted_data ?? "";
+        set_asks_older_backup(true);
+        show_step("password");
+
+        return;
+      }
+
       set_error(
         err instanceof RecoveryPreviousPasswordIncorrect
           ? t("auth.recovery_previous_password_incorrect")
-          : err instanceof RecoveryBackupStaleError
-            ? t("auth.recovery_failed")
-            : user_facing_error(err, t("auth.recovery_failed")),
+          : err instanceof RecoveryBackupOlderError
+            ? t("auth.older_recovery_backup_refused")
+            : err instanceof RecoveryBackupStaleError
+              ? t("auth.recovery_failed")
+              : user_facing_error(err, t("auth.recovery_failed")),
       );
       show_step("password");
     }
+  };
+
+  const handle_accept_older_backup = async () => {
+    set_asks_older_backup(false);
+    accepted_backup_ref.current = shown_backup_ref.current;
+    await handle_password_submit();
+  };
+
+  const handle_decline_older_backup = () => {
+    set_asks_older_backup(false);
   };
 
   const handle_skip_previous_password = () => {
@@ -1302,6 +1379,9 @@ export function use_recovery_flow() {
     set_is_previous_visible,
     needs_previous_password,
     previous_password_skipped,
+    asks_older_backup,
+    handle_accept_older_backup,
+    handle_decline_older_backup,
     handle_skip_previous_password,
     handle_use_previous_password,
     is_password_visible,

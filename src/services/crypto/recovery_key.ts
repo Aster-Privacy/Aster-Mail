@@ -25,6 +25,7 @@ import {
   normalize_vault_fields,
 } from "./key_manager";
 import {
+  RecoveryBackupOlderError,
   RecoveryBackupStaleError,
   read_recovery_backup_floor,
   type RecoveryBackupBinding,
@@ -401,6 +402,7 @@ export async function open_recovery_backup(
   backup: VaultBackup,
   recovery_key: Uint8Array,
   expected_user_id: string | null,
+  accept_older = false,
 ): Promise<OpenedVaultBackup> {
   const opened = await read_vault_backup(backup, recovery_key);
 
@@ -414,8 +416,13 @@ export async function open_recovery_backup(
 
   const user_id = opened.user_id || expected_user_id || "";
 
-  if (opened.generation < read_recovery_backup_floor(user_id)) {
-    throw new RecoveryBackupStaleError();
+  const can_continue = opened.generation === 0;
+
+  if (
+    opened.generation < read_recovery_backup_floor(user_id) &&
+    !(accept_older && can_continue)
+  ) {
+    throw new RecoveryBackupOlderError(can_continue);
   }
 
   return { ...opened, user_id };
