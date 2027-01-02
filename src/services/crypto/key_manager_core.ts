@@ -234,9 +234,7 @@ export function stored_ratchet_key_set(
   };
 }
 
-export function retain_previous_ratchet_keys(
-  vault: EncryptedVault,
-): RatchetKeySet[] {
+export function list_ratchet_key_sets(vault: EncryptedVault): RatchetKeySet[] {
   const previous = vault.ratchet_previous_keys
     ? [...vault.ratchet_previous_keys]
     : [];
@@ -244,7 +242,13 @@ export function retain_previous_ratchet_keys(
 
   if (stored) previous.unshift(stored);
 
-  return cap_ratchet_history(previous);
+  return previous;
+}
+
+export function retain_previous_ratchet_keys(
+  vault: EncryptedVault,
+): RatchetKeySet[] {
+  return cap_ratchet_history(list_ratchet_key_sets(vault));
 }
 
 export interface EncryptedVault {

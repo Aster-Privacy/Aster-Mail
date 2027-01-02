@@ -101,7 +101,7 @@ import {
   vault_write_iterations,
   write_vault_at_level,
 } from "@/services/crypto/vault_level2";
-import { carry_displaced_ratchet_keys } from "@/services/crypto/ratchet_key_continuity";
+import { carry_fitting_ratchet_keys } from "@/services/crypto/recovered_key_sets";
 import {
   generate_auth_salt,
   login_safety_error_key,
@@ -279,7 +279,7 @@ export async function run_password_change(
       adopt_memory_storage_fields(vault, memory_vault);
     }
 
-    vault = carry_displaced_ratchet_keys(vault, memory_vault);
+    vault = carry_fitting_ratchet_keys(vault, memory_vault);
 
     if (
       memory_vault?.ratchet_regen_v4_done &&

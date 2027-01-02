@@ -741,6 +741,42 @@ describe("sign-in with a vault that has no identity", () => {
     expect(saved.ratchet_pq_identity_public).toBe("existing-pq-public");
   });
 
+  it("restores the published identity from the end of a long history", async () => {
+    const first = await complete_vault();
+    const long_history = Array.from({ length: 100 }, (_, i) => ({
+      ratchet_identity_key: `archived-${i}-key`.padEnd(5500, "."),
+      ratchet_identity_public: `archived-${i}-public`,
+      ratchet_signed_prekey: `archived-${i}-prekey`,
+      ratchet_signed_prekey_public: `archived-${i}-prekey-public`,
+    }));
+
+    await publish_from_first_client(first);
+    h.history = [
+      await encrypt_vault(
+        {
+          ...without_identity(first),
+          ratchet_previous_keys: [
+            ...long_history,
+            {
+              ratchet_identity_key: first.ratchet_identity_key!,
+              ratchet_identity_public: first.ratchet_identity_public!,
+              ratchet_signed_prekey: first.ratchet_signed_prekey!,
+              ratchet_signed_prekey_public: first.ratchet_signed_prekey_public!,
+            },
+          ],
+        },
+        PASSWORD,
+      ),
+    ];
+    await seed_signed_in_vault(without_identity(first));
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+    expect(h.identity_regenerations).toBe(0);
+    expect((await server_vault()).ratchet_identity_public).toBe(
+      first.ratchet_identity_public,
+    );
+  });
+
   it("keeps a post-quantum secret that has no identity when it creates one", async () => {
     await seed_signed_in_vault({
       ...without_identity(await complete_vault()),

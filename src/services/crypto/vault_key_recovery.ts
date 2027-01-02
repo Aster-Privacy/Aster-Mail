@@ -19,9 +19,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import {
-  dedupe_ratchet_keys,
-  fits_ratchet_history,
-  ratchet_key_set_id,
   type EncryptedVault,
   type RatchetKeySet,
 } from "@/services/crypto/key_manager_core";
@@ -52,7 +49,10 @@ import {
   publish_owner_is_current,
 } from "@/services/crypto/publish_owner";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
-import { pq_copy_check } from "@/services/crypto/pq_secret_copies";
+import {
+  add_while_it_fits,
+  key_sets_not_held,
+} from "@/services/crypto/recovered_key_sets";
 import {
   history_scan_is_current,
   note_history_scan,
@@ -240,108 +240,12 @@ function held_set_labels(vault: EncryptedVault): string[] {
   ];
 }
 
-function private_scalar(private_jwk: string): string {
-  try {
-    const { d } = JSON.parse(private_jwk) as { d?: unknown };
-
-    return typeof d === "string" && d ? d.replace(/=+$/, "") : private_jwk;
-  } catch {
-    return private_jwk;
-  }
-}
-
-function private_key_ids(set: Partial<RatchetKeySet>): string[] {
-  return (["ratchet_identity_key", "ratchet_signed_prekey"] as const).flatMap(
-    (field) => {
-      const text = set[field];
-
-      return text ? [`${field}|${private_scalar(text)}`] : [];
-    },
-  );
-}
-
-function archived_key_sets(source: EncryptedVault): RatchetKeySet[] {
-  return [
-    {
-      ratchet_identity_key: source.ratchet_identity_key ?? "",
-      ratchet_identity_public: source.ratchet_identity_public ?? "",
-      ratchet_signed_prekey: source.ratchet_signed_prekey ?? "",
-      ratchet_signed_prekey_public: source.ratchet_signed_prekey_public ?? "",
-      ratchet_pq_identity_key: source.ratchet_pq_identity_key,
-      ratchet_pq_identity_public: source.ratchet_pq_identity_public,
-      ratchet_pq_identity_seed: source.ratchet_pq_identity_seed,
-    },
-    ...(source.ratchet_previous_keys ?? []),
-  ];
-}
-
-function key_sets_not_held(
-  vault: EncryptedVault,
-  sources: readonly EncryptedVault[],
-): RatchetKeySet[] {
-  const holders: Partial<RatchetKeySet>[] = [
-    vault,
-    ...(vault.ratchet_previous_keys ?? []),
-  ];
-  const held_ids = new Set(holders.flatMap(private_key_ids));
-  const is_held = pq_copy_check();
-  const missing: RatchetKeySet[] = [];
-
-  for (const source of sources) {
-    for (const key_set of archived_key_sets(source)) {
-      const ids = private_key_ids(key_set);
-
-      if (ids.every((id) => held_ids.has(id)) && is_held(key_set, holders)) {
-        continue;
-      }
-
-      ids.forEach((id) => held_ids.add(id));
-      holders.push(key_set);
-      missing.push(key_set);
-    }
-  }
-
-  return missing;
-}
-
-function loses_keys(kept: RatchetKeySet[], sources: RatchetKeySet[]): boolean {
-  const as_vault = (sets: RatchetKeySet[]) =>
-    ({ ratchet_previous_keys: sets }) as EncryptedVault;
-
-  return key_sets_not_held(as_vault(kept), [as_vault(sources)]).length > 0;
-}
-
-function with_recovered_key_set(
-  kept: RatchetKeySet[],
-  recovered: RatchetKeySet,
-): RatchetKeySet[] {
-  const id = ratchet_key_set_id(recovered);
-
-  for (const [index, held] of kept.entries()) {
-    if (id === null || ratchet_key_set_id(held) !== id) continue;
-
-    const filled = dedupe_ratchet_keys([held], [recovered]);
-
-    if (filled.length === 1 && !loses_keys(filled, [held, recovered])) {
-      return kept.map((set, at) => (at === index ? filled[0] : set));
-    }
-  }
-
-  return [...kept, recovered];
-}
-
 function with_recovered_key_sets(
   vault: EncryptedVault,
   recovered: RatchetKeySet[],
 ): EncryptedVault | null {
   const held = vault.ratchet_previous_keys ?? [];
-  let kept = held;
-
-  for (const key_set of recovered) {
-    const next = with_recovered_key_set(kept, key_set);
-
-    if (fits_ratchet_history(next)) kept = next;
-  }
+  const kept = add_while_it_fits(held, recovered);
 
   return kept === held ? null : { ...vault, ratchet_previous_keys: kept };
 }

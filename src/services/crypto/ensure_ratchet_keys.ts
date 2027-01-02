@@ -28,7 +28,7 @@ import {
   type EncryptedVault,
 } from "./key_manager";
 import {
-  retain_previous_ratchet_keys,
+  list_ratchet_key_sets,
   type RatchetKeySet,
 } from "./key_manager_core";
 import {
@@ -527,7 +527,7 @@ async function search_published_key_set(
   if (!archived) return { status: "unavailable" };
 
   const key_set = await find_in(
-    archived.flatMap((source) => retain_previous_ratchet_keys(source)),
+    archived.flatMap((source) => list_ratchet_key_sets(source)),
   );
 
   return key_set ? { status: "found", key_set } : { status: "none" };

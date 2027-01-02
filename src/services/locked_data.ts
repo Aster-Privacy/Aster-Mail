@@ -78,6 +78,7 @@ export interface LockedDataRecovery {
   rate_limited: boolean;
   wrong_password: boolean;
   current_password?: boolean;
+  no_room?: boolean;
 }
 
 export function has_locked_data(status: LockedDataStatus | null): boolean {
@@ -277,6 +278,7 @@ export async function recover_locked_data(
     result.restored_key_sets = restored.restored;
     result.incomplete = restored.incomplete > 0;
     result.wrong_password = restored.wrong_password;
+    if (restored.no_room) result.no_room = true;
   } catch (caught) {
     result.failed = true;
     ignore_error("services/locked_data:restore_key_sets", caught);
@@ -338,6 +340,7 @@ export async function recover_locked_data_with_code(
     result.incomplete =
       restored.incomplete > 0 || read_locked_sent_mail(account_id) > 0;
     result.failed = restored.restored === 0 && restored.incomplete > 0;
+    if (restored.no_room) result.no_room = true;
   } catch (caught) {
     result.failed = true;
     result.rate_limited =
