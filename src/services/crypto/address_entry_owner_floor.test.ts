@@ -56,6 +56,7 @@ vi.mock("./address_entry_owner_binding", () => ({
 }));
 
 vi.mock("./ratchet_identity_pin", () => ({
+  is_return_review_open: async () => false,
   lookup_identity_pin_record: vi.fn(async () => h.pin),
 }));
 
