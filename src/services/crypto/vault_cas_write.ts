@@ -27,6 +27,7 @@ import {
   fits_ratchet_history,
   ratchet_history_bytes,
   stored_ratchet_key_set,
+  type RatchetKeySet,
 } from "./key_manager_core";
 import { is_retired_kek } from "./retired_identity_keks";
 import {
@@ -895,16 +896,49 @@ function loaded_account_changed(
   return owner_id !== user_id && owner_id !== loaded_owner_id;
 }
 
+export const VAULT_MAX_BYTES = 720 * 1024;
+
+function private_key_texts(set: Partial<RatchetKeySet>): string[] {
+  return [
+    set.ratchet_identity_key,
+    set.ratchet_signed_prekey,
+    set.ratchet_pq_identity_key,
+    set.ratchet_pq_identity_seed,
+  ].filter((text): text is string => !!text);
+}
+
+function adds_only_replaced_set(
+  merged: EncryptedVault,
+  server: EncryptedVault,
+): boolean {
+  const on_server = new Set(
+    [server, ...(server.ratchet_previous_keys ?? [])].flatMap(
+      private_key_texts,
+    ),
+  );
+
+  return (merged.ratchet_previous_keys ?? [])
+    .flatMap(private_key_texts)
+    .every((text) => on_server.has(text));
+}
+
 function outgrows_history(
   merged: EncryptedVault,
   server: EncryptedVault,
 ): boolean {
   const sets = merged.ratchet_previous_keys ?? [];
 
-  return (
-    !fits_ratchet_history(sets) &&
-    ratchet_history_bytes(sets) >
+  if (
+    fits_ratchet_history(sets) ||
+    ratchet_history_bytes(sets) <=
       ratchet_history_bytes(server.ratchet_previous_keys ?? [])
+  ) {
+    return false;
+  }
+
+  return (
+    !adds_only_replaced_set(merged, server) ||
+    new TextEncoder().encode(JSON.stringify(merged)).length > VAULT_MAX_BYTES
   );
 }
 

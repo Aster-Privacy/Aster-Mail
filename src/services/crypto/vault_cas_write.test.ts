@@ -131,6 +131,7 @@ import { base64_to_array } from "./base64";
 import { DELIVERY_LOG_VAULT_LIMIT, pack_delivery_entry } from "./delivery_log";
 import { storage_key_id } from "./storage_key_ids";
 import { decrypt_vault, encrypt_vault } from "./key_manager";
+import { apply_signed_prekey_rotation } from "./signed_prekey_rotation";
 import {
   clear_vault_from_memory,
   get_vault_from_memory,
@@ -1305,6 +1306,118 @@ describe("vault writes from two writers", () => {
       full.ratchet_previous_keys,
     );
   });
+
+  it.each([87, 95])(
+    "replaces a signed prekey next to %i stored sets",
+    async (count) => {
+      const held = {
+        ...base_vault(),
+        ...key_set("current"),
+        ratchet_identity_key: "current-key",
+        ratchet_signed_prekey: "current-prekey",
+        ratchet_previous_keys: large_sets("held", count),
+      } as unknown as EncryptedVault;
+      const next = apply_signed_prekey_rotation(held, {
+        signed_prekey_jwk: "renewed-prekey",
+        signed_prekey_public: "renewed-prekey-public",
+      });
+
+      await put_server_vault(held);
+
+      const written = await write_vault_merged({
+        next: next!,
+        base: held,
+        passphrase: PASSWORD,
+        preserve_pq_prekeys: true,
+      });
+
+      expect(written.status).toBe("written");
+
+      const saved =
+        written.status === "written"
+          ? (written.vault.ratchet_previous_keys ?? [])
+          : [];
+
+      expect(saved).toHaveLength(count + 1);
+      expect(saved.map((set) => set.ratchet_signed_prekey)).toContain(
+        "current-prekey",
+      );
+    },
+    LONG_TEST.timeout,
+  );
+
+  it(
+    "goes past the full history only by the set a save replaces",
+    LONG_TEST,
+    async () => {
+      const current = (name: string) => ({
+        ...key_set(name),
+        ratchet_identity_key: `${name}-key`.padEnd(5500, "."),
+        ratchet_signed_prekey: `${name}-prekey`,
+      });
+      const base = {
+        ...base_vault(),
+        ...current("current"),
+        ratchet_previous_keys: large_sets("held", 87),
+      } as unknown as EncryptedVault;
+      const replaced = (...added: unknown[]) =>
+        ({
+          ...base,
+          ...current("renewed"),
+          ratchet_previous_keys: [
+            current("current"),
+            ...added,
+            ...(base.ratchet_previous_keys ?? []),
+          ],
+        }) as unknown as EncryptedVault;
+
+      await put_server_vault(base);
+      server.bodies = [];
+
+      expect(
+        await write_vault_merged({
+          next: replaced(current("unrelated")),
+          base,
+          passphrase: PASSWORD,
+        }),
+      ).toEqual({ status: "failed", error: "key_history_full" });
+      expect(server.bodies).toHaveLength(0);
+
+      const written = await write_vault_merged({
+        next: replaced(),
+        base,
+        passphrase: PASSWORD,
+      });
+
+      expect(written.status).toBe("written");
+      expect(
+        written.status === "written" &&
+          written.vault.ratchet_previous_keys?.length,
+      ).toBe(88);
+
+      const huge = {
+        ...base,
+        ratchet_previous_keys: large_sets("held", 135),
+      } as unknown as EncryptedVault;
+
+      await put_server_vault(huge);
+
+      expect(
+        await write_vault_merged({
+          next: {
+            ...huge,
+            ...current("renewed"),
+            ratchet_previous_keys: [
+              current("current"),
+              ...(huge.ratchet_previous_keys ?? []),
+            ],
+          } as unknown as EncryptedVault,
+          base: huge,
+          passphrase: PASSWORD,
+        }),
+      ).toEqual({ status: "failed", error: "key_history_full" });
+    },
+  );
 
   it(
     "refuses a merge that outgrows the history and still saves the rest",

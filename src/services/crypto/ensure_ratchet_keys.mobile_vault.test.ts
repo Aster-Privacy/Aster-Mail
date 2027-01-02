@@ -36,8 +36,11 @@ const h = vi.hoisted(() => ({
   uploaded: [] as EncryptedVault[],
   upload_works: true,
   reports: 0,
+  reads: 0,
+  account_epoch: 0,
   history: [] as Array<{ encrypted_vault: string; vault_nonce: string }>,
   history_reachable: true,
+  vault_reachable: true,
   published: null as Record<string, string> | null,
   published_reachable: true,
 }));
@@ -48,7 +51,7 @@ vi.mock("@/services/crypto/publish_owner", () => ({
 }));
 
 vi.mock("./memory_key_store", () => ({
-  get_vault_account_epoch: () => 0,
+  get_vault_account_epoch: () => h.account_epoch,
   is_vault_owned_by: () => true,
   get_vault_owner_id: () => null,
   get_vault_from_memory: () => h.state.vault,
@@ -122,6 +125,7 @@ vi.mock("../api/client", () => ({
       return { data: { success: true, identity_verified: false } };
     },
     get: async (url: string) => {
+      h.reads += 1;
       if (url.endsWith("/keys/vault/history")) {
         return h.history_reachable
           ? { data: { entries: h.history } }
@@ -138,6 +142,10 @@ vi.mock("../api/client", () => ({
 
       if (!url.includes("/keys/vault")) {
         return { error: "Resource not found", code: "NOT_FOUND" };
+      }
+
+      if (!h.vault_reachable) {
+        return { error: "Service unavailable", code: "NETWORK_ERROR" };
       }
 
       const last = h.put_calls.length
@@ -302,6 +310,35 @@ describe("first sign-in to a vault created by a mobile app", () => {
   });
 });
 
+async function after_minutes(
+  minutes: number,
+  run: () => Promise<void>,
+): Promise<void> {
+  vi.useFakeTimers({ now: Date.now() + minutes * 60_000, toFake: ["Date"] });
+  try {
+    await run();
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
+function history_of(count: number, total_bytes: number) {
+  return Array.from({ length: count }, (_, i) => {
+    const set = {
+      ratchet_identity_key: "",
+      ratchet_identity_public: `held-${i}-public`,
+      ratchet_signed_prekey: `held-${i}-prekey`,
+      ratchet_signed_prekey_public: `held-${i}-prekey-public`,
+    };
+    const room = Math.floor(total_bytes / count) - JSON.stringify(set).length;
+
+    return {
+      ...set,
+      ratchet_identity_key: `held-${i}-key`.padEnd(room - 1, "."),
+    };
+  });
+}
+
 async function complete_vault(): Promise<EncryptedVault> {
   const identity = await generate_mobile_keypair();
   const signed_prekey = await generate_mobile_keypair();
@@ -322,6 +359,7 @@ function reset_server(): void {
   h.identity_regenerations = 0;
   h.history = [];
   h.history_reachable = true;
+  h.vault_reachable = true;
   h.published = null;
   h.published_reachable = true;
   localStorage.clear();
@@ -445,6 +483,151 @@ describe("sign-in with a key pair whose halves differ", () => {
       "regenerated-identity-public",
     );
   });
+
+  async function damaged_vault(
+    history: ReturnType<typeof history_of>,
+  ): Promise<EncryptedVault> {
+    const vault = await complete_vault();
+    const other = await generate_mobile_keypair();
+
+    return {
+      ...vault,
+      ratchet_identity_key: with_private_part_of(
+        vault.ratchet_identity_key!,
+        other.full_jwk,
+      ),
+      ratchet_previous_keys: history,
+    };
+  }
+
+  const publics = (vault: EncryptedVault) =>
+    (vault.ratchet_previous_keys ?? []).map(
+      (set) => set.ratchet_identity_public,
+    );
+
+  it("keeps every set and the replaced one next to a full history", async () => {
+    const history = history_of(60, 480 * 1024 - 200);
+    const vault = await damaged_vault(history);
+
+    await seed_signed_in_vault(vault);
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+
+    const saved = await server_vault();
+
+    expect(h.put_calls).toHaveLength(1);
+    expect(saved.ratchet_identity_public).toBe("regenerated-identity-public");
+    expect(publics(saved).sort()).toEqual(
+      [
+        vault.ratchet_identity_public,
+        ...history.map((set) => set.ratchet_identity_public),
+      ].sort(),
+    );
+
+    h.published = {
+      kem_identity_key: saved.ratchet_identity_public!,
+      signed_prekey: saved.ratchet_signed_prekey_public!,
+    };
+    await ensure_ratchet_keys();
+    expect(h.put_calls).toHaveLength(1);
+  });
+
+  it.each([
+    ["an identity key", 87],
+    ["an identity key", 95],
+    ["a signed prekey", 87],
+    ["a signed prekey", 95],
+  ])("repairs %s next to %i stored sets", async (damaged, count) => {
+    const history = history_of(count, count * 5600);
+    const with_identity = await damaged_vault(history);
+    const consistent = await complete_vault();
+    const vault =
+      damaged === "an identity key"
+        ? with_identity
+        : {
+            ...consistent,
+            ratchet_signed_prekey: with_private_part_of(
+              consistent.ratchet_signed_prekey!,
+              (await generate_mobile_keypair()).full_jwk,
+            ),
+            ratchet_previous_keys: history,
+          };
+
+    await seed_signed_in_vault(vault);
+    expect(await ensure_ratchet_keys()).toBe(true);
+
+    const saved = await server_vault();
+    const kept = saved.ratchet_previous_keys ?? [];
+
+    expect(kept).toHaveLength(count + 1);
+    expect(kept.map((set) => set.ratchet_signed_prekey)).toContain(
+      vault.ratchet_signed_prekey,
+    );
+    expect(saved.ratchet_signed_prekey_public).toBe(
+      "regenerated-signed-prekey-public",
+    );
+  });
+
+  it("repairs on the next try after the server could not be reached", async () => {
+    await seed_signed_in_vault(await damaged_vault(history_of(3, 9000)));
+    h.vault_reachable = false;
+    expect(await ensure_ratchet_keys()).toBe(false);
+
+    h.vault_reachable = true;
+    expect(await ensure_ratchet_keys()).toBe(true);
+    expect((await server_vault()).ratchet_identity_public).toBe(
+      "regenerated-identity-public",
+    );
+  });
+
+  it("waits ten minutes after a repair that could not be saved", async () => {
+    await seed_signed_in_vault(
+      await damaged_vault(history_of(130, 730 * 1024)),
+    );
+
+    expect(await ensure_ratchet_keys()).toBe(false);
+    expect(h.put_calls).toHaveLength(0);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
+    const reads = h.reads;
+
+    expect(reads).toBeGreaterThan(0);
+    expect(await ensure_ratchet_keys()).toBe(false);
+    await after_minutes(9, async () =>
+      expect(await ensure_ratchet_keys()).toBe(false),
+    );
+    expect(h.reads).toBe(reads);
+
+    await after_minutes(11, () => ensure_ratchet_keys().then(() => {}));
+    expect(h.reads).toBeGreaterThan(reads);
+  });
+
+  it.each(["signing in again", "a changed vault"])(
+    "ends the wait after %s",
+    async (reason) => {
+      await seed_signed_in_vault(
+        await damaged_vault(history_of(130, 730 * 1024)),
+      );
+      expect(await ensure_ratchet_keys()).toBe(false);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
+      const reads = h.reads;
+
+      expect(await ensure_ratchet_keys()).toBe(false);
+      expect(h.reads).toBe(reads);
+
+      if (reason === "signing in again") {
+        h.account_epoch += 1;
+        await ensure_ratchet_keys();
+        expect(h.reads).toBeGreaterThan(reads);
+
+        return;
+      }
+
+      await seed_signed_in_vault(await damaged_vault(history_of(3, 9000)));
+      expect(await ensure_ratchet_keys()).toBe(true);
+    },
+  );
 
   it("replaces only a signed prekey whose private part belongs to another pair", async () => {
     const vault = await complete_vault();
@@ -699,8 +882,11 @@ describe("sign-in with a vault that has no identity", () => {
       expect(h.put_calls).toHaveLength(0);
 
       h[unreachable] = true;
+      expect(await ensure_ratchet_keys()).toBe(false);
 
-      expect(await ensure_ratchet_keys()).toBe(true);
+      await after_minutes(2, async () =>
+        expect(await ensure_ratchet_keys()).toBe(true),
+      );
       expect((await server_vault()).ratchet_identity_public).toBe(
         first.ratchet_identity_public,
       );

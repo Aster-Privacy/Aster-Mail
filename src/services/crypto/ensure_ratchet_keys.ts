@@ -69,7 +69,11 @@ import {
   fetch_history_vaults,
   recover_ratchet_keys_from_history_locked,
 } from "./vault_key_recovery";
-import { open_vault_for_write, write_vault_merged } from "./vault_cas_write";
+import {
+  KEY_HISTORY_FULL,
+  open_vault_for_write,
+  write_vault_merged,
+} from "./vault_cas_write";
 import { published_bundle_needs_resigning } from "./published_signing_key";
 import { is_account_bound_bundle_current } from "./handshake_keys/account_bound_publication";
 import { track_own_report } from "./handshake_keys/own_version_report";
@@ -175,7 +179,18 @@ export async function push_vault_to_server(
     preserve_pq_prekeys: true,
   });
 
-  return result.status === "written" ? result.vault : null;
+  if (result.status === "written") return result.vault;
+
+  const reason = result.status === "failed" ? result.error : undefined;
+  const refused = reason === KEY_HISTORY_FULL || reason === "roundtrip_failed";
+
+  if (!refused) start_repair_wait(expected_user_id, UNREACHABLE_RETRY_MS);
+
+  ignore_error(
+    `services/crypto/ensure_ratchet_keys:push_vault:${refused ? reason : result.status}`,
+  );
+
+  return null;
 }
 
 interface KeyRun {
@@ -189,6 +204,35 @@ let archives_pruned_at = 0;
 const ARCHIVE_PRUNE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 const REPAIR_RETRY_MS = 10 * 60 * 1000;
+
+const UNREACHABLE_RETRY_MS = 60 * 1000;
+
+interface RepairWait {
+  until: number;
+  account_epoch: number;
+  vault_nonce?: string;
+}
+
+const repair_waits = new Map<string, RepairWait>();
+
+function start_repair_wait(user_id: string, wait_ms: number): void {
+  repair_waits.set(user_id, {
+    until: Date.now() + wait_ms,
+    account_epoch: get_vault_account_epoch(),
+    vault_nonce: get_stored_account_vault(user_id)?.vault_nonce,
+  });
+}
+
+function repair_is_waiting(user_id: string): boolean {
+  const wait = repair_waits.get(user_id);
+
+  return (
+    !!wait &&
+    Date.now() < wait.until &&
+    wait.account_epoch === get_vault_account_epoch() &&
+    wait.vault_nonce === get_stored_account_vault(user_id)?.vault_nonce
+  );
+}
 
 async function report_capability(): Promise<void> {
   try {
@@ -577,7 +621,7 @@ interface ServerVaultView {
 export type VaultFreshness =
   | { status: "current"; vault_sha256?: string }
   | { status: "adopted"; vault: EncryptedVault; vault_sha256?: string }
-  | { status: "unverified" };
+  | { status: "unverified"; unreachable?: boolean };
 
 type ServerVaultFetch =
   | {
@@ -668,7 +712,9 @@ export async function sync_vault_with_server(): Promise<VaultFreshness> {
 
   if (server_vault.kind === "missing") return { status: "current" };
 
-  if (server_vault.kind === "error") return { status: "unverified" };
+  if (server_vault.kind === "error") {
+    return { status: "unverified", unreachable: true };
+  }
 
   const stored = get_stored_account_vault(user_id);
 
@@ -955,6 +1001,12 @@ async function run_locked_with_vault(
 
     if (!user_id) return false;
 
+    if (!must_rotate && repair_is_waiting(user_id)) {
+      return false;
+    }
+
+    start_repair_wait(user_id, REPAIR_RETRY_MS);
+
     const passphrase_ok = await passphrase_matches_account(
       user_id,
       passphrase,
@@ -965,9 +1017,15 @@ async function run_locked_with_vault(
 
     const freshness = await sync_vault_with_server();
 
-    if (freshness.status === "unverified") return false;
+    if (freshness.status === "unverified") {
+      if (freshness.unreachable) repair_waits.delete(user_id);
+
+      return false;
+    }
 
     if (freshness.status === "adopted") {
+      repair_waits.delete(user_id);
+
       return allow_adoption
         ? run_locked_with_vault(freshness.vault, false, must_rotate)
         : false;
@@ -995,7 +1053,11 @@ async function run_locked_with_vault(
     if (!must_rotate && !kept_identity) {
       const search = await search_published_key_set(vault, passphrase);
 
-      if (search.status === "unavailable") return false;
+      if (search.status === "unavailable") {
+        start_repair_wait(user_id, UNREACHABLE_RETRY_MS);
+
+        return false;
+      }
 
       if (search.status === "found") {
         kept_set = search.key_set;
@@ -1135,6 +1197,8 @@ async function run_locked_with_vault(
     );
 
     if (!pushed) return false;
+
+    repair_waits.delete(user_id);
 
     if (clear_states) {
       const still_current = (await get_current_account())?.user?.id === user_id;

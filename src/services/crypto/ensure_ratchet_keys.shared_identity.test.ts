@@ -178,7 +178,10 @@ beforeEach(async () => {
   const sealed = await encrypt_vault(h.vault, PASSWORD);
 
   h.server = sealed;
-  localStorage.setItem("astermail_encrypted_vault_user-A", sealed.encrypted_vault);
+  localStorage.setItem(
+    "astermail_encrypted_vault_user-A",
+    sealed.encrypted_vault,
+  );
   localStorage.setItem("astermail_vault_nonce_user-A", sealed.vault_nonce);
 });
 
@@ -204,6 +207,46 @@ describe("rotate_shared_ratchet_identity", () => {
       ratchet_pq_identity_key: "pq-shared",
     });
   });
+
+  it.each([87, 95])(
+    "keeps %i stored sets and the shared one",
+    async (count) => {
+      const held = Array.from({ length: count }, (_, i) => ({
+        ratchet_identity_key: `held-${i}`.padEnd(5500, "."),
+        ratchet_identity_public: `held-${i}-public`,
+        ratchet_signed_prekey: `held-${i}-prekey`,
+        ratchet_signed_prekey_public: `held-${i}-prekey-public`,
+      }));
+
+      h.vault = { ...shared_vault(), ratchet_previous_keys: held };
+      h.server = await encrypt_vault(h.vault, PASSWORD);
+      localStorage.setItem(
+        "astermail_encrypted_vault_user-A",
+        h.server.encrypted_vault,
+      );
+      localStorage.setItem(
+        "astermail_vault_nonce_user-A",
+        h.server.vault_nonce,
+      );
+
+      await expect(rotate_shared_ratchet_identity()).resolves.toBe(true);
+
+      expect(h.written).toHaveLength(1);
+      expect(h.written[0].ratchet_identity_public).toBe("ipub-new");
+      expect(
+        new Set(
+          h.written[0].ratchet_previous_keys?.map(
+            (set) => set.ratchet_identity_public,
+          ),
+        ),
+      ).toEqual(
+        new Set([
+          "ipub-shared",
+          ...held.map((set) => set.ratchet_identity_public),
+        ]),
+      );
+    },
+  );
 
   it("writes and publishes nothing when the account changes mid-rotation", async () => {
     h.switch_account_on_generate = true;
