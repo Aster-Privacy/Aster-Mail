@@ -327,4 +327,45 @@ describe("reseal_recovery_vault", () => {
     },
     LONG_TEST,
   );
+
+  it(
+    "keeps the data key of the backup in the recovered vault",
+    async () => {
+      const { vault, identity } = await make_vault();
+      const { encrypt_vault, decrypt_vault } =
+        await import("./key_manager_pgp_vault");
+      const memory = await import("./memory_key_store");
+      const data_kek = btoa(String.fromCharCode(...new Uint8Array(32).fill(7)));
+      const older = btoa(String.fromCharCode(...new Uint8Array(32).fill(5)));
+
+      vault.data_kek = data_kek;
+      vault.legacy_keks = [{ k: older, added_at: "2026-01-01T00:00:00Z" }];
+
+      const result = await reseal_recovery_vault(
+        vault,
+        new Map([[identity.locked, identity.unlocked]]),
+        NEW_PASSPHRASE,
+        null,
+      );
+      const sealed = await encrypt_vault(result.vault, NEW_PASSPHRASE);
+      const stored = await decrypt_vault(
+        sealed.encrypted_vault,
+        sealed.vault_nonce,
+        NEW_PASSPHRASE,
+      );
+
+      expect(stored.data_kek).toBe(data_kek);
+
+      await memory.store_vault_in_memory(stored, NEW_PASSPHRASE, "user-a");
+
+      const held = (memory.get_vault_from_memory()?.legacy_keks ?? []).map(
+        (entry) => entry.k,
+      );
+
+      expect(held).toContain(data_kek);
+      expect(held).toContain(older);
+      memory.clear_vault_from_memory();
+    },
+    LONG_TEST,
+  );
 });

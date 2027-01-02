@@ -41,6 +41,8 @@ export interface PendingReencryptData {
   old_identity_key: string;
   done_identity_steps?: string[];
   identity_attempts?: number;
+  done_data_steps?: string[];
+  refused_data_steps?: Record<string, number>;
   owner_user_id?: string;
 }
 
