@@ -32,6 +32,7 @@ import {
   get_vault_account_epoch,
   get_vault_from_memory,
   get_vault_owner_id,
+  on_vault_cleared,
 } from "./memory_key_store";
 import {
   open_lane_key_private,
@@ -39,7 +40,11 @@ import {
   type LaneKeySecret,
 } from "./ratchet_lane_key";
 import {
+  classify_recovery_backup_coverage,
   identity_pair_mark,
+  identity_pair_marks,
+  inbound_key_marks,
+  read_recovery_backup_coverage,
   read_recovery_backup_pairs,
 } from "./recovery_backup_coverage";
 import {
@@ -53,6 +58,9 @@ import { with_vault_write_lock } from "./vault_write_lock";
 const CONFIRMED_MS = 60 * 1000;
 const UNCONFIRMED_RETRY_MS = 10 * 60 * 1000;
 const BACKUP_SAVE_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const BACKUP_WAIT_MS = 24 * 60 * 60 * 1000;
+const ERROR_WAIT_MS = 60 * 60 * 1000;
+const WAIT_PREFIX = "aster_lane_storage_wait:";
 const BACKUP_SAVE_PREFIX = "aster_lane_storage_backup_at:";
 
 export interface LaneStorageIdentity {
@@ -63,7 +71,7 @@ export interface LaneStorageIdentity {
 
 export type ConfirmedStorageSecret =
   | { state: "confirmed"; secret: string }
-  | { state: "uncovered"; secret: string }
+  | { state: "uncovered"; secret: string; has_backup: boolean }
   | { state: "unpaired" }
   | { state: "unconfirmed" };
 
@@ -81,17 +89,58 @@ interface CopyCheck {
 
 let last_check: CopyCheck | null = null;
 
+const waits = new Map<string, number>();
+
 export function reset_lane_storage_confirmation(): void {
   last_check = null;
+  waits.clear();
+}
+
+on_vault_cleared(() => {
+  last_check = null;
+});
+
+export function start_storage_wait(
+  user_id: string,
+  wait_ms = ERROR_WAIT_MS,
+): void {
+  const until = Date.now() + wait_ms;
+
+  waits.set(user_id, until);
+
+  try {
+    localStorage.setItem(`${WAIT_PREFIX}${user_id}`, String(until));
+  } catch {
+    return;
+  }
+}
+
+export function is_storage_waiting(user_id: string): boolean {
+  let until = waits.get(user_id) ?? 0;
+
+  try {
+    until = Math.max(
+      until,
+      Number(localStorage.getItem(`${WAIT_PREFIX}${user_id}`)) || 0,
+    );
+  } catch {
+    until = waits.get(user_id) ?? 0;
+  }
+
+  return until > Date.now() && until - Date.now() <= BACKUP_WAIT_MS;
 }
 
 type BackupState =
   | { state: "none" }
-  | { state: "covered"; pairs: string[] }
+  | { state: "covered"; pairs: string[]; is_complete: boolean }
   | { state: "outdated" }
+  | { state: "fixed" }
   | { state: "unknown" };
 
-async function backup_state(user_id: string): Promise<BackupState> {
+async function backup_state(
+  user_id: string,
+  held: EncryptedVault,
+): Promise<BackupState> {
   const [methods, codes] = await Promise.all([
     get_recovery_methods(),
     get_codes_status({ skip_cache: true }),
@@ -100,18 +149,28 @@ async function backup_state(user_id: string): Promise<BackupState> {
   if (methods.error || codes.error || !methods.data || !codes.data) {
     return { state: "unknown" };
   }
-  if (methods.data.has_phrase !== false) return { state: "unknown" };
+  if (methods.data.has_phrase !== false) return { state: "fixed" };
   if (methods.data.has_codes === false && codes.data.total === 0) {
     return { state: "none" };
   }
 
   const recorded = read_recovery_backup_pairs(user_id);
 
-  return recorded &&
-    codes.data.backup_bound !== false &&
-    recorded.generation === codes.data.backup_generation
-    ? { state: "covered", pairs: recorded.pairs }
-    : { state: "outdated" };
+  if (
+    !recorded ||
+    codes.data.backup_bound === false ||
+    recorded.generation !== codes.data.backup_generation
+  ) {
+    return { state: "outdated" };
+  }
+
+  const marks = await identity_pair_marks(held);
+
+  return {
+    state: "covered",
+    pairs: recorded.pairs,
+    is_complete: marks.every((mark) => recorded.pairs.includes(mark)),
+  };
 }
 
 function may_save_backup(user_id: string): boolean {
@@ -139,7 +198,15 @@ function save_current_backup(is_current: () => boolean): Promise<boolean> {
     const passphrase = vault_passphrase();
     const latest = passphrase ? await read_latest_vault(passphrase) : null;
 
-    return passphrase && latest && is_current()
+    if (!passphrase || !latest) return false;
+
+    const user_id = get_vault_owner_id() ?? "";
+    const coverage = classify_recovery_backup_coverage(
+      await inbound_key_marks(latest.vault),
+      read_recovery_backup_coverage(user_id),
+    );
+
+    return is_current() && coverage !== "would_shrink"
       ? refresh_recovery_backup(latest.vault, passphrase)
       : false;
   });
@@ -155,16 +222,23 @@ async function read_server_copies(
 
   if (!held) return null;
 
-  let backup = await backup_state(user_id);
+  let backup = await backup_state(user_id, held);
 
   if (
-    backup.state === "outdated" &&
+    (backup.state === "outdated" ||
+      (backup.state === "covered" && !backup.is_complete)) &&
     is_current() &&
     recovery_codes_of(held).length > 0 &&
     may_save_backup(user_id) &&
     (await save_current_backup(is_current))
   ) {
-    backup = await backup_state(user_id);
+    backup = await backup_state(user_id, held);
+  }
+  if (!is_current()) return null;
+  if (backup.state === "outdated" || backup.state === "fixed") {
+    start_storage_wait(user_id, BACKUP_WAIT_MS);
+  } else if (backup.state === "unknown") {
+    start_storage_wait(user_id);
   }
   const passphrase = vault_passphrase();
 
@@ -200,6 +274,10 @@ function server_copies(): Promise<ServerCopies | null> {
     return last_check.copies;
   }
 
+  const drop_later = (after_ms: number) =>
+    setTimeout(() => {
+      if (last_check === check) last_check = null;
+    }, after_ms);
   const check: CopyCheck = {
     user_id,
     epoch,
@@ -207,11 +285,13 @@ function server_copies(): Promise<ServerCopies | null> {
     copies: read_server_copies(user_id, epoch)
       .catch(() => null)
       .then((copies) => {
-        check.until =
-          Date.now() +
-          (copies && copies.backup_pairs.length > 0
-            ? CONFIRMED_MS
-            : UNCONFIRMED_RETRY_MS);
+        const kept_ms = copies ? CONFIRMED_MS : UNCONFIRMED_RETRY_MS;
+
+        check.until = Date.now() + kept_ms;
+        drop_later(kept_ms);
+        if (!copies && get_vault_owner_id() === user_id) {
+          start_storage_wait(user_id);
+        }
 
         return copies;
       }),
@@ -236,6 +316,7 @@ async function is_in_backup(
 
 export async function confirmed_storage_secret(
   own: LaneStorageIdentity,
+  is_urgent = false,
 ): Promise<ConfirmedStorageSecret> {
   const held = get_vault_from_memory();
   const pairs = held
@@ -243,6 +324,12 @@ export async function confirmed_storage_secret(
     : [];
 
   if (pairs.length === 0) return { state: "unpaired" };
+
+  const user_id = get_vault_owner_id();
+
+  if (!user_id || (!is_urgent && is_storage_waiting(user_id))) {
+    return { state: "unconfirmed" };
+  }
 
   const copies = await server_copies();
 
@@ -262,7 +349,11 @@ export async function confirmed_storage_secret(
 
   return (await is_in_backup(copy, copies.backup_pairs))
     ? { state: "confirmed", secret: copy.secret }
-    : { state: "uncovered", secret: copy.secret };
+    : {
+        state: "uncovered",
+        secret: copy.secret,
+        has_backup: copies.backup_pairs.length > 0,
+      };
 }
 
 function seal_key_of(secret: string, record: string): Uint8Array | null {

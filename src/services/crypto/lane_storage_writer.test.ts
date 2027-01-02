@@ -54,6 +54,7 @@ const s = vi.hoisted(() => ({
   has_phrase: false,
   has_codes: true,
   codes_error: false,
+  fingerprints: [] as string[],
   cleared: [] as ((event?: { same_owner: boolean }) => void)[],
 }));
 
@@ -145,6 +146,10 @@ vi.mock("./recovery_backup_refresh", () => ({
   },
 }));
 
+vi.mock("./vault_key_fingerprints", () => ({
+  collect_vault_key_fingerprints: async () => [...s.fingerprints],
+}));
+
 vi.mock("./lane_version_change", () => ({
   report_lane_version_change: async () => undefined,
 }));
@@ -156,6 +161,7 @@ import {
 } from "./address_identity_entry";
 import { array_to_base64, base64_to_array } from "./base64";
 import {
+  confirmed_storage_secret,
   reset_lane_storage_confirmation,
   seal_with_confirmed_secret,
 } from "./lane_storage_confirmation";
@@ -183,7 +189,10 @@ import {
   readable_lane_version,
 } from "./ratchet_lane_key_store";
 import { generate_ratchet_keys } from "./ratchet_keys";
-import { record_recovery_backup_pairs } from "./recovery_backup_coverage";
+import {
+  record_recovery_backup_pairs,
+  write_recovery_backup_coverage,
+} from "./recovery_backup_coverage";
 
 function identity_of(row: Row): string {
   return parse_lane_key_record(row.record)!.key.identity_public;
@@ -331,6 +340,14 @@ async function move(addresses = [ADDRESS]): Promise<void> {
   await move_older_rows(s.held!, addresses);
 }
 
+function later(ms: number): void {
+  const at = Date.now() + ms;
+
+  vi.spyOn(Date, "now").mockImplementation(() => at);
+}
+
+afterEach(() => vi.restoreAllMocks());
+
 function restart(): void {
   s.cleared.forEach((wipe) => wipe({ same_owner: false }));
   reset_lane_storage_confirmation();
@@ -362,6 +379,7 @@ beforeEach(async () => {
   s.has_phrase = false;
   s.has_codes = true;
   s.codes_error = false;
+  s.fingerprints = [];
   await record_recovery_backup_pairs(USER_ID, 4, s.held);
 });
 
@@ -470,7 +488,13 @@ describe("new lane keys", () => {
     ["a recovery phrase exists", () => (s.has_phrase = true)],
     [
       "the recovery backup lacks the pair",
-      async () => record_recovery_backup_pairs(USER_ID, 4, await new_vault()),
+      async () => {
+        await record_recovery_backup_pairs(USER_ID, 4, await new_vault());
+        localStorage.setItem(
+          `aster_lane_storage_backup_at:${USER_ID}`,
+          String(Date.now()),
+        );
+      },
     ],
     ["the recovery status fails", () => (s.codes_error = true)],
     [
@@ -507,6 +531,40 @@ describe("new lane keys", () => {
     expect(await ensure()).toBe(true);
     expect(s.backup_saves).toBe(1);
     expect(s.puts.map(is_sealed)).toEqual([false]);
+  });
+
+  it("save the backup once when only this pair is missing from it", async () => {
+    await record_recovery_backup_pairs(USER_ID, 4, await new_vault());
+
+    expect(await ensure()).toBe(true);
+    expect(s.backup_saves).toBe(1);
+    expect(s.puts.map(is_sealed)).toEqual([true]);
+  });
+
+  it("never replace a backup that holds more keys", async () => {
+    localStorage.clear();
+    s.fingerprints = ["current"];
+    write_recovery_backup_coverage(USER_ID, ["current", "earlier"]);
+
+    expect(await ensure()).toBe(true);
+    expect(s.backup_saves).toBe(0);
+    expect(s.puts.map(is_sealed)).toEqual([false]);
+  });
+
+  it("read the saved vault again after the vault in memory was cleared", async () => {
+    const own = {
+      identity_jwk: s.held!.ratchet_identity_key!,
+      identity_public: s.held!.ratchet_identity_public!,
+      address_form: null,
+    };
+
+    await confirmed_storage_secret(own);
+    await confirmed_storage_secret(own);
+    expect(s.vault_reads).toBe(1);
+
+    s.cleared.forEach((wipe) => wipe({ same_owner: true }));
+    await confirmed_storage_secret(own);
+    expect(s.vault_reads).toBe(2);
   });
 
   it("need no backup when the account has none", async () => {
@@ -648,7 +706,13 @@ describe("stored rows", () => {
     ["a recovery phrase exists", () => (s.has_phrase = true)],
     [
       "the recovery backup lacks the pair",
-      async () => record_recovery_backup_pairs(USER_ID, 4, await new_vault()),
+      async () => {
+        await record_recovery_backup_pairs(USER_ID, 4, await new_vault());
+        localStorage.setItem(
+          `aster_lane_storage_backup_at:${USER_ID}`,
+          String(Date.now()),
+        );
+      },
     ],
     ["the account changed", () => (s.owner_is_current = false)],
     [
@@ -691,6 +755,39 @@ describe("stored rows", () => {
     expect(s.rows.map(is_sealed)).toEqual([true, true]);
   });
 
+  it("are read once a day while the account can't move them", async () => {
+    const older = () =>
+      s.requests.filter((url) => url.includes("storage=2")).length;
+
+    s.has_phrase = true;
+    s.rows = [
+      await account_row(now() - 30 * DAY),
+      await account_row(now() - DAY),
+    ];
+
+    for (let run = 0; run < 10; run += 1) {
+      await ensure();
+      await move();
+      if (run % 3 === 2) restart();
+      later(61 * 60 * 1000);
+    }
+
+    expect(s.vault_reads).toBe(1);
+    expect(older()).toBeLessThanOrEqual(1);
+    expect(s.rows.map(is_sealed)).toEqual([false, false]);
+  });
+
+  it("don't count as done after the account changed", async () => {
+    s.rows = [await account_row(now() - 30 * DAY)];
+    s.before_replace = () => (s.owner = "another-user");
+    await move();
+
+    expect(s.replaces).toHaveLength(1);
+    expect(
+      localStorage.getItem(`aster_lane_storage_progress:${USER_ID}`),
+    ).toBeNull();
+  });
+
   it("keep what another device stored in between", async () => {
     const row = await account_row(now() - 30 * DAY);
     const other = await seal_with_confirmed_secret(
@@ -730,6 +827,11 @@ describe("stored rows", () => {
     s.replace_error = null;
     reset_lane_storage_rows();
     await move();
+    expect(s.replaces).toHaveLength(1);
+
+    later(61 * 60 * 1000);
+    reset_lane_storage_rows();
+    await move();
 
     expect(s.rows.map(is_sealed)).toEqual([true, true]);
   });
@@ -747,12 +849,8 @@ describe("stored rows", () => {
   it("aren't read again later in the same session either", async () => {
     await move();
     s.requests = [];
-
-    const at = Date.now() + 11 * 60 * 1000;
-
-    vi.spyOn(Date, "now").mockImplementation(() => at);
+    later(11 * 60 * 1000);
     await move();
-    vi.restoreAllMocks();
 
     expect(s.requests).toEqual([]);
   });
@@ -801,16 +899,42 @@ describe("the list of all own rows", () => {
     expect(await report()).toBe(3);
   });
 
+  it("is read again after a restart when a row stopped opening later", async () => {
+    const earlier = await new_vault();
+    const other = await new_vault();
+    const { recovery_codes: _codes, ...key_set } = earlier;
+
+    s.storage_ready = false;
+    s.held = {
+      ...s.held!,
+      ratchet_previous_keys: [key_set],
+    } as EncryptedVault;
+    s.served = structuredClone(s.held);
+    expect(await report()).toBe(3);
+
+    const row = await stored_row(
+      earlier.ratchet_identity_key!,
+      earlier.ratchet_identity_public!,
+      now() - 30 * DAY,
+      other.ratchet_pq_identity_key,
+    );
+
+    s.rows = [row];
+    expect(
+      await own_lane_key_secret(
+        earlier.ratchet_identity_key!,
+        earlier.ratchet_identity_public!,
+        id_of(row),
+      ),
+    ).toBeNull();
+    restart();
+
+    expect(await report()).toBe(2);
+  });
+
   describe("is asked for rarely", () => {
     const lists = () =>
       s.requests.filter((url) => url.includes("/own/all?")).length;
-    const later = (ms: number) => {
-      const at = Date.now() + ms;
-
-      vi.spyOn(Date, "now").mockImplementation(() => at);
-    };
-
-    afterEach(() => vi.restoreAllMocks());
 
     it.each([
       ["isn't ready", () => (s.storage_ready = false)],

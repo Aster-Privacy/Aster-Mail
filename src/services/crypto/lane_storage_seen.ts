@@ -24,6 +24,7 @@ import { array_to_base64, base64_to_array } from "./base64";
 import { get_vault_owner_id } from "./memory_key_store";
 
 const SEEN_PREFIX = "aster_lane_storage_seen:";
+const CHECKED_PREFIX = "aster_lane_storage_checked:";
 const SEEN_LIMIT = 1024;
 
 const seen_identities = new Set<string>();
@@ -79,6 +80,22 @@ export function has_sealed_identity(identity_public: string): boolean {
     seen_identities.has(identity_public) ||
     read_seen(seen_key()).includes(mark_of(identity_public))
   );
+}
+
+export function rows_checked_key(user_id: string): string {
+  return `${CHECKED_PREFIX}${user_id}`;
+}
+
+export function forget_rows_checked(): void {
+  const user_id = get_vault_owner_id();
+
+  if (!user_id) return;
+
+  try {
+    localStorage.removeItem(rows_checked_key(user_id));
+  } catch {
+    return;
+  }
 }
 
 export function forget_sealed_identities(): void {

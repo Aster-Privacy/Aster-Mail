@@ -27,6 +27,7 @@ import {
   lane_storage_pq_secrets,
 } from "./lane_storage_secret";
 import {
+  forget_rows_checked,
   forget_sealed_identities,
   has_sealed_identity,
   note_sealed_identity,
@@ -66,7 +67,7 @@ const RECIPIENT_CACHE_MS = 10 * 60 * 1000;
 const OWN_REFRESH_MS = 60 * 1000;
 const UNOPENED_ROW_LIMIT = 512;
 const SEALED_KEY_MARGIN_SECONDS = 24 * 60 * 60;
-const REFUSED_UPLOAD_WAIT_MS = 60 * 60 * 1000;
+const UPLOAD_WAIT_MS = 60 * 60 * 1000;
 
 export class LaneKeyLookupUnavailableError extends RatchetLookupUnavailableError {
   constructor() {
@@ -106,7 +107,7 @@ const unopened_rows = new Set<string>();
 const unreadable_rows = new Map<string, string>();
 const unanswered_rows = new Map<string, string>();
 const tried_identities = new Set<string>();
-const refused_uploads = new Map<string, number>();
+const upload_waits = new Map<string, { until: number; is_refused: boolean }>();
 let account_identity: string | null = null;
 let is_account_storage_ready = false;
 let address_round = 0;
@@ -149,7 +150,7 @@ function wipe_lane_key_cache(event?: { same_owner: boolean }): void {
 
   account_identity = null;
   is_account_storage_ready = false;
-  refused_uploads.clear();
+  upload_waits.clear();
   forget_sealed_identities();
   forget_row_results();
 }
@@ -432,6 +433,7 @@ async function open_own_row(
     unreadable_rows.delete(row_id);
     unanswered_rows.delete(row_id);
   } else if (signed_lane_key(row.record, own.identity_public)) {
+    forget_rows_checked();
     if (is_answered) {
       unanswered_rows.delete(row_id);
       unreadable_rows.set(row_id, own.identity_public);
@@ -584,16 +586,25 @@ async function choose_storage(
   sealed_time_left: number,
 ): Promise<StorageChoice> {
   const is_seen = has_sealed_identity(own.identity_public);
+  const is_ending = sealed_time_left <= SEALED_KEY_MARGIN_SECONDS;
   const confirmed = await import("./lane_storage_confirmation")
-    .then(({ confirmed_storage_secret }) => confirmed_storage_secret(own))
+    .then(({ confirmed_storage_secret }) =>
+      confirmed_storage_secret(own, is_due && is_seen && is_ending),
+    )
     .catch(() => ({ state: "unconfirmed" as const }));
 
   if (confirmed.state === "confirmed") return { secret: confirmed.secret };
-  if (!is_due) return "wait";
+  if (!is_due) {
+    upload_waits.set(own.identity_public, {
+      until: Date.now() + UPLOAD_WAIT_MS,
+      is_refused: false,
+    });
+
+    return "wait";
+  }
   if (!is_seen) return { secret: null };
 
-  return confirmed.state === "uncovered" &&
-    sealed_time_left <= SEALED_KEY_MARGIN_SECONDS
+  return confirmed.state === "uncovered" && is_ending
     ? { secret: confirmed.secret }
     : "wait";
 }
@@ -655,7 +666,11 @@ export async function ensure_lane_key_current(
   let storage_secret: string | null = null;
 
   if (is_storage_ready || has_sealed_identity(identity_public)) {
-    if (Date.now() < (refused_uploads.get(identity_public) ?? 0)) return false;
+    const wait = upload_waits.get(identity_public);
+
+    if (wait && Date.now() < wait.until && (!is_due || wait.is_refused)) {
+      return false;
+    }
 
     const choice = await choose_storage(own, is_due, newest_sealed - now);
 
@@ -680,10 +695,10 @@ export async function ensure_lane_key_current(
 
     if (storage_secret) {
       if (response.error) {
-        refused_uploads.set(
-          identity_public,
-          Date.now() + REFUSED_UPLOAD_WAIT_MS,
-        );
+        upload_waits.set(identity_public, {
+          until: Date.now() + UPLOAD_WAIT_MS,
+          is_refused: true,
+        });
       } else {
         note_sealed_identity(identity_public);
       }

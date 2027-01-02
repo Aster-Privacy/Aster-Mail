@@ -33,6 +33,7 @@ import {
   get_vault_from_memory,
   get_vault_owner_id,
 } from "./memory_key_store";
+import { rows_checked_key } from "./lane_storage_seen";
 import { publish_owner_is_current } from "./publish_owner";
 import {
   is_seal_key_sealed_private,
@@ -63,7 +64,6 @@ const READY_AGAIN_MS = 60 * 60 * 1000;
 const MOVE_INTERVAL_MS = 10 * 60 * 1000;
 const RESCAN_MS = 7 * 24 * 60 * 60 * 1000;
 const DERIVATIONS_PER_RUN = 300;
-const CHECKED_PREFIX = "aster_lane_storage_checked:";
 const PROGRESS_PREFIX = "aster_lane_storage_progress:";
 
 export type OwnRowsCheck = "checked" | "unavailable" | "failed";
@@ -371,7 +371,7 @@ function checked_id(vault: EncryptedVault, addresses: string[]): string {
 }
 
 function was_checked_today(user_id: string, id: string): boolean {
-  const stored = read_stored(`${CHECKED_PREFIX}${user_id}`);
+  const stored = read_stored(rows_checked_key(user_id));
 
   return (
     stored.id === id &&
@@ -420,7 +420,7 @@ export async function check_own_rows(
     at: Date.now(),
   };
   if (checked.result !== "failed" && noted_row_ids().length === 0) {
-    write_stored(`${CHECKED_PREFIX}${user_id}`, {
+    write_stored(rows_checked_key(user_id), {
       id,
       at: listing.at,
       storage_ready: checked.storage_ready,
@@ -450,11 +450,15 @@ async function replace_row(
   row: OwnLaneKeyRow,
   user_id: string,
 ): Promise<RowOutcome> {
-  const { confirmed_storage_secret, seal_with_confirmed_secret } =
-    await import("./lane_storage_confirmation");
+  const {
+    confirmed_storage_secret,
+    seal_with_confirmed_secret,
+    start_storage_wait,
+  } = await import("./lane_storage_confirmation");
   const confirmed = await confirmed_storage_secret(own);
 
   if (confirmed.state === "unpaired") return "settled";
+  if (confirmed.state === "uncovered" && confirmed.has_backup) return "settled";
   if (confirmed.state !== "confirmed") return "stop";
 
   const lane_secret = await open_lane_key_private(
@@ -497,13 +501,15 @@ async function replace_row(
     })
     .catch(() => null);
 
-  if (!response) return "stop";
-  if (!response.error) return "settled";
-  if (response.status === 404 || response.status === 400) return "settled";
+  if (response && !response.error) return "settled";
+  if (response?.status === 404 || response?.status === 400) return "settled";
+  if (response?.status === 409 && is_changed_answer(response)) {
+    return "settled";
+  }
 
-  return response.status === 409 && is_changed_answer(response)
-    ? "settled"
-    : "stop";
+  start_storage_wait(user_id);
+
+  return "stop";
 }
 
 function is_changed_answer(response: {
@@ -527,12 +533,21 @@ function may_move(row_end: number, newest_sealed: number | undefined): boolean {
   );
 }
 
+function is_listing_current(sealed: SealedListing): boolean {
+  return (
+    get_vault_owner_id() === sealed.user_id &&
+    get_vault_account_epoch() === sealed.epoch
+  );
+}
+
 async function move_page(
   page: RowsPage,
   places: IdentityIndex,
   sealed: SealedListing,
 ): Promise<RowOutcome> {
   for (const row of page.rows) {
+    if (!is_listing_current(sealed)) return "stop";
+
     const vault = get_vault_from_memory();
     const key = parse_lane_key_record(row.record)?.key;
     const own =
@@ -564,6 +579,10 @@ async function move_rows(
   if (is_recent(done_at, RESCAN_MS)) return;
   done_at = 0;
 
+  const { is_storage_waiting } = await import("./lane_storage_confirmation");
+
+  if (is_storage_waiting(user_id)) return;
+
   const places = await index_identities(vault, addresses);
 
   if (!places) return;
@@ -578,6 +597,7 @@ async function move_rows(
     }
     if (!page.storage_ready) return;
     if ((await move_page(page, places, sealed)) === "stop") return;
+    if (!is_listing_current(sealed)) return;
     if (page.next === null) {
       write_progress(user_id, { after: null, done_at: Date.now() });
 

@@ -137,13 +137,9 @@ export async function identity_pair_mark(
   return array_to_base64(new Uint8Array(digest));
 }
 
-export async function record_recovery_backup_pairs(
-  user_id: string,
-  generation: number,
+export async function identity_pair_marks(
   vault: EncryptedVault,
-): Promise<void> {
-  if (!user_id || generation <= 0) return;
-
+): Promise<string[]> {
   const pairs = new Set<string>();
 
   for (const source of [vault, ...(vault.ratchet_previous_keys ?? [])]) {
@@ -156,10 +152,22 @@ export async function record_recovery_backup_pairs(
     );
   }
 
+  return [...pairs];
+}
+
+export async function record_recovery_backup_pairs(
+  user_id: string,
+  generation: number,
+  vault: EncryptedVault,
+): Promise<void> {
+  if (!user_id || generation <= 0) return;
+
+  const pairs = await identity_pair_marks(vault);
+
   try {
     globalThis.localStorage?.setItem(
       `${PAIRS_KEY_PREFIX}${user_id}`,
-      JSON.stringify({ generation, pairs: [...pairs] }),
+      JSON.stringify({ generation, pairs }),
     );
   } catch {
     return;
