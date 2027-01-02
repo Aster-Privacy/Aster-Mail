@@ -237,18 +237,22 @@ interface ServerEcSecret {
   secret_nonce: string;
 }
 
-async function fetch_server_row(
+async function request_server_row(
   key_id: number,
-): Promise<ServerEcSecret | null> {
-  const response = await api_client.get<ServerEcSecret>(
+): Promise<{ row: ServerEcSecret | null; is_answered: boolean }> {
+  const { data, error, code } = await api_client.get<ServerEcSecret>(
     `${EC_PREKEY_SECRET_ROUTE}/${key_id}`,
   );
 
-  if (response.error || !response.data) return null;
+  if (error || !data) return { row: null, is_answered: code === "NOT_FOUND" };
 
-  if (response.data.key_id !== key_id) return null;
+  return { row: data.key_id === key_id ? data : null, is_answered: true };
+}
 
-  return response.data;
+async function fetch_server_row(
+  key_id: number,
+): Promise<ServerEcSecret | null> {
+  return (await request_server_row(key_id)).row;
 }
 
 async function open_server_row(
@@ -301,14 +305,19 @@ async function reseal_legacy_row(
 }
 
 async function fetch_server_secret(key_id: number): Promise<string | null> {
-  if (!has_vault_in_memory()) return null;
+  if (!has_vault_in_memory()) throw new Error("vault unavailable");
 
-  const row = await fetch_server_row(key_id);
+  const { row, is_answered } = await request_server_row(key_id);
 
+  if (!is_answered) throw new Error("one-time secret lookup failed");
   if (!row) return null;
 
   const opened = await open_server_row(key_id, row);
 
+  if (!has_vault_in_memory()) {
+    opened?.scalar.fill(0);
+    throw new Error("vault unavailable");
+  }
   if (!opened) return null;
 
   try {
@@ -448,8 +457,6 @@ export async function load_ec_one_time_secret(
 
     return private_jwk_from_scalar(fetched);
   } catch {
-    mark_missing(rk);
-
     return null;
   }
 }

@@ -79,6 +79,7 @@ vi.mock("@/services/crypto/double_ratchet", () => ({
   },
 }));
 
+import { encrypted_delete } from "@/services/crypto/encrypted_storage";
 import {
   ARCHIVED_RATCHET_STATE_MAX_AGE_MS,
   archive_ratchet_state,
@@ -188,7 +189,30 @@ describe("archived ratchet state expiry", () => {
     vi.setSystemTime(START + 31 * DAY_MS);
 
     expect(await loaded_tags()).toEqual([]);
-    expect(await read_raw()).toBeFalsy();
+    expect(await read_raw()).toEqual([]);
+  });
+
+  it("keeps a state that is archived while an expired one is removed", async () => {
+    await archive_ratchet_state(make_state("a"));
+    vi.setSystemTime(START + 31 * DAY_MS);
+
+    let late: Promise<unknown> | null = null;
+    const archive_late = () =>
+      (late ??= archive_ratchet_state(make_state("b")));
+
+    vi.mocked(encrypted_delete).mockImplementationOnce(async (key) => {
+      await archive_late();
+      h.store.delete(key);
+    });
+
+    await loaded_tags();
+    await archive_late();
+    vi.mocked(encrypted_delete).mockReset();
+    vi.mocked(encrypted_delete).mockImplementation(async (key) => {
+      h.store.delete(key);
+    });
+
+    expect(await loaded_tags()).toEqual(["root-b"]);
   });
 
   it("prunes expired states when a new state is archived", async () => {
@@ -338,7 +362,7 @@ describe("archived ratchet state expiry", () => {
 
     await prune_ratchet_archives();
 
-    expect(await read_raw()).toBeFalsy();
+    expect(await read_raw()).toEqual([]);
   });
 
   it("trims an archive written by an older release to the cap on the sweep", async () => {

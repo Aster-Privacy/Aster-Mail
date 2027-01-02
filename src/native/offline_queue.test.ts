@@ -3010,6 +3010,22 @@ describe("offline queue when storage or the device key fails", () => {
     await vi.waitFor(() => expect(sent_ids()).toEqual(["a"]));
   });
 
+  it("sends a message that is retried during a run", async () => {
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      seal([message("a"), { ...message("b"), is_failed: true }]),
+    );
+    hoisted.execute_external_send.mockImplementationOnce(async () => {
+      await retry_failed_actions();
+    });
+
+    await process_offline_queue();
+
+    expect(ids_in(FAILED_KEY_A)).toEqual([]);
+    expect(sent_ids()).toEqual(["a", "b"]);
+    expect(ids_in(SCOPED_KEY_A)).toEqual([]);
+  });
+
   it("keeps messages added in two tabs at the same time", async () => {
     let last: Promise<unknown> = Promise.resolve();
 
