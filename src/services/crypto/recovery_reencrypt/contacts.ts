@@ -28,6 +28,7 @@ import type {} from "@/services/api/allowed_senders";
 import { list_contacts } from "@/services/api/contacts";
 
 import { array_to_base64, base64_to_array } from "../base64";
+import { open_resealed_or_legacy } from "../reseal_mark";
 
 import { move_field } from "./key_helpers";
 
@@ -91,9 +92,9 @@ async function same_text(
     const [left, right] = await Promise.all(
       [first, second].map(async ([encrypted, nonce]) =>
         new Uint8Array(
-          await crypto.subtle.decrypt(
-            { name: "AES-GCM", iv: base64_to_array(nonce) },
+          await open_resealed_or_legacy(
             key,
+            base64_to_array(nonce),
             base64_to_array(encrypted),
           ),
         ),
@@ -113,11 +114,13 @@ async function find_stored_copy(
   base: string,
   listed: SealedMeta[],
   used: Set<string>,
+  moving_id: string,
   body: Omit<SealedFile, "id">,
   new_aes: CryptoKey,
 ): Promise<string | null> {
   for (const other of listed) {
-    if (used.has(other.id) || other.size_bytes !== body.size_bytes) continue;
+    if (other.id === moving_id || used.has(other.id)) continue;
+    if (other.size_bytes !== body.size_bytes) continue;
 
     const same_meta = await same_text(
       new_aes,
@@ -209,6 +212,7 @@ async function move_contact_attachments(
         base,
         listed,
         used,
+        item.id,
         moved.body,
         new_aes,
       );

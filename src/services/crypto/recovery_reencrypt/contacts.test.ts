@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 interface Stored {
   id: string;
@@ -139,6 +139,7 @@ vi.mock("@/services/api/client", () => {
 });
 
 import { array_to_base64, base64_to_array } from "../base64";
+import { open_resealed_or_legacy, register_reseal_mark } from "../reseal_mark";
 
 import {
   re_encrypt_contact_attachments,
@@ -174,9 +175,9 @@ async function open(
 ): Promise<string | null> {
   try {
     return new TextDecoder().decode(
-      await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: base64_to_array(nonce) },
+      await open_resealed_or_legacy(
         key,
+        base64_to_array(nonce),
         base64_to_array(encrypted),
       ),
     );
@@ -297,7 +298,79 @@ describe.each(FAILURES)("contact files with %s", (_name, status) => {
   });
 });
 
+describe("contact files in the current stored format", () => {
+  beforeEach(async () => {
+    vi.stubEnv("VITE_RESEAL_FIELD_V2", "true");
+    await register_reseal_mark(new_key, new Uint8Array(32).fill(7));
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("has nothing left to do after one run", async () => {
+    await re_encrypt_contact_photos(old_key, new_key);
+    await re_encrypt_contact_attachments(old_key, new_key);
+    await re_encrypt_contact_field_values(old_key, new_key);
+
+    const prefix = new TextDecoder().decode(
+      base64_to_array(h.attachments[0].encrypted_data).slice(0, 8),
+    );
+
+    expect(prefix).toBe("ASTERR02");
+    h.calls.length = 0;
+
+    expect(await re_encrypt_contact_photos(old_key, new_key)).toBe(true);
+    expect(await re_encrypt_contact_attachments(old_key, new_key)).toBe(true);
+    expect(await re_encrypt_contact_field_values(old_key, new_key)).toBe(true);
+    expect(h.calls.every((call) => call.startsWith("get"))).toBe(true);
+  });
+
+  it("keeps one copy when replies are lost again and again", async () => {
+    h.failure = {
+      method: "post",
+      status: undefined,
+      after: true,
+      match: "/attachments",
+    };
+    for (let run = 0; run < 4; run++) {
+      await re_encrypt_contact_attachments(old_key, new_key);
+      expect(h.attachments.length).toBeLessThanOrEqual(4);
+    }
+    h.failure = null;
+
+    expect(await re_encrypt_contact_attachments(old_key, new_key)).toBe(true);
+    expect(await texts(h.attachments, [new_key])).toEqual([
+      "first file",
+      "other file",
+    ]);
+    expect(h.attachments).toHaveLength(2);
+  });
+});
+
 describe("contact files", () => {
+  it("changes nothing when both keys are the same", async () => {
+    const before = [...h.attachments];
+    const photo = h.photo;
+    const field = h.field;
+
+    expect(await re_encrypt_contact_attachments(old_key, old_key)).toBe(true);
+    expect(await re_encrypt_contact_photos(old_key, old_key)).toBe(true);
+    expect(await re_encrypt_contact_field_values(old_key, old_key)).toBe(true);
+    expect(h.attachments).toEqual(before);
+    expect(h.photo).toBe(photo);
+    expect(h.field).toBe(field);
+    expect(h.calls.every((call) => call.startsWith("get"))).toBe(true);
+  });
+
+  it("keeps the only file when it is moved to the same key", async () => {
+    h.attachments = h.attachments.slice(0, 1);
+
+    await re_encrypt_contact_attachments(old_key, old_key);
+
+    expect(await texts(h.attachments, [old_key])).toEqual(["first file"]);
+  });
+
   it("saves the new copy before it removes the old one", async () => {
     await re_encrypt_contact_attachments(old_key, new_key);
 

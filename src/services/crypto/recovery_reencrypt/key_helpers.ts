@@ -28,7 +28,7 @@ import type {} from "@/services/api/blocked_senders";
 import type {} from "@/services/api/allowed_senders";
 import { base64_to_array } from "../base64";
 import { re_encrypt_field_with_candidates } from "../reencrypt_shared";
-import { register_reseal_mark } from "../reseal_mark";
+import { open_resealed_or_legacy, register_reseal_mark } from "../reseal_mark";
 
 export async function import_aes_key(
   raw: Uint8Array,
@@ -96,18 +96,23 @@ export async function move_field(
   new_key: CryptoKey,
 ): Promise<FieldMove> {
   try {
-    const moved = await re_encrypt_field(enc_b64, nonce_b64, old_key, new_key);
+    await open_resealed_or_legacy(
+      new_key,
+      base64_to_array(nonce_b64),
+      base64_to_array(enc_b64),
+    );
 
-    return { state: "moved", ...moved };
+    return { state: "current" };
   } catch {
     try {
-      await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: base64_to_array(nonce_b64) },
+      const moved = await re_encrypt_field(
+        enc_b64,
+        nonce_b64,
+        old_key,
         new_key,
-        base64_to_array(enc_b64),
       );
 
-      return { state: "current" };
+      return { state: "moved", ...moved };
     } catch {
       return { state: "unreadable" };
     }
