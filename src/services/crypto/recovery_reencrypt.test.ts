@@ -227,6 +227,43 @@ describe("re_encrypt_collection", () => {
     expect(ok).toBe(false);
   });
 
+  it.each([503, undefined])(
+    "reports a save that came back with an error, status %s",
+    async (status) => {
+      const old_key = await random_aes_key(["encrypt", "decrypt"]);
+      const new_key = await random_aes_key(["encrypt", "decrypt"]);
+      const name = await seal(old_key, "Work");
+
+      const ok = await re_encrypt_collection(
+        [{ encrypted_name: name.encrypted, name_nonce: name.nonce }],
+        [["encrypted_name", "name_nonce"]],
+        old_key,
+        new_key,
+        async () => ({ error: "unavailable", status }),
+      );
+
+      expect(ok).toBe(false);
+    },
+  );
+
+  it("leaves an item that already opens with the new key", async () => {
+    const old_key = await random_aes_key(["encrypt", "decrypt"]);
+    const new_key = await random_aes_key(["encrypt", "decrypt"]);
+    const name = await seal(new_key, "Work");
+    const update = vi.fn(async () => undefined);
+
+    const ok = await re_encrypt_collection(
+      [{ encrypted_name: name.encrypted, name_nonce: name.nonce }],
+      [["encrypted_name", "name_nonce"]],
+      old_key,
+      new_key,
+      update,
+    );
+
+    expect(ok).toBe(true);
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it("treats an empty collection as success without calling update", async () => {
     const old_key = await random_aes_key(["encrypt", "decrypt"]);
     const new_key = await random_aes_key(["encrypt", "decrypt"]);

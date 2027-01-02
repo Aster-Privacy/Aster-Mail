@@ -201,6 +201,7 @@ describe("pending deletion gate", () => {
     });
 
     expect(logout_mock).toHaveBeenCalledTimes(1);
+    expect(logout_mock).toHaveBeenCalledWith({ keeps_keys: true });
     expect(element.textContent).toBe("");
   });
 

@@ -274,6 +274,7 @@ describe("suspension page", () => {
     });
 
     expect(logout_mock).toHaveBeenCalledTimes(1);
+    expect(logout_mock).toHaveBeenCalledWith({ keeps_keys: true });
     expect(get_suspension_state()).toBe("unknown");
   });
 

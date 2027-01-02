@@ -431,6 +431,23 @@ describe("data steps after a reset", () => {
     expect(await record()).toBeNull();
   });
 
+  it("keeps the entry after every step until the saved keys include the old one", async () => {
+    await run(bare_vault);
+
+    expect(await moved_aliases()).toEqual(["a1", "a2", "a3"]);
+    expect((await record())?.old_data_kek).toBe(OLD_KEK_TEXT);
+
+    h.gets.length = 0;
+    await run(bare_vault, 3);
+
+    expect(h.gets).toEqual([]);
+    expect((await record())?.old_data_kek).toBe(OLD_KEK_TEXT);
+
+    await run(holding_vault);
+
+    expect(await record()).toBeNull();
+  });
+
   it("leaves a name that was changed between two runs", async () => {
     h.refuse_post = () => ({ error: "unavailable", status: 503 });
 

@@ -282,8 +282,7 @@ async function run_recovery_reencryption(
 
   const data = await run_data_kek_steps(pending, account);
   const keeps_data_kek =
-    !data.complete ||
-    (has_stopped_step(data) && !vault_holds_kek(vault, pending.old_data_kek));
+    !data.complete || !vault_holds_kek(vault, pending.old_data_kek);
 
   if (account_changed()) return;
 
@@ -322,12 +321,6 @@ interface DataProgress {
   complete: boolean;
   done_steps: string[];
   refused_steps: Record<string, number>;
-}
-
-function has_stopped_step(data: DataProgress): boolean {
-  return Object.keys(data.refused_steps).some((name) =>
-    is_stopped(name, data.refused_steps),
-  );
 }
 
 function is_stopped(name: string, counts: Record<string, number>): boolean {
@@ -379,7 +372,7 @@ async function run_data_kek_steps(
     const old_bytes = old_raw;
     const new_bytes = new_raw;
     const old_aes = await import_aes_key(old_bytes, ["decrypt"]);
-    const new_aes = await import_aes_key(new_bytes, ["encrypt"]);
+    const new_aes = await import_aes_key(new_bytes, ["encrypt", "decrypt"]);
     const steps: [string, () => Promise<StepResult>][] = [
       ["signatures", async () => from_data(await re_encrypt_signatures(old_aes, new_aes))],
       ["templates", async () => from_data(await re_encrypt_templates(old_aes, new_aes))],

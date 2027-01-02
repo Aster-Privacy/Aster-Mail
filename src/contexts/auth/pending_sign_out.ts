@@ -143,7 +143,10 @@ export async function run_pending_sign_out(
 
   clear_pending_sign_out();
   if (pending.kind === "account") {
-    note_pending_contact_cleanup(pending.account_id, true);
+    note_pending_contact_cleanup(
+      pending.account_id,
+      !pending.keep_contact_keys,
+    );
   }
 
   return false;
