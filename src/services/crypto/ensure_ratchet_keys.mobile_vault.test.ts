@@ -602,20 +602,17 @@ describe("sign-in with a key pair whose halves differ", () => {
 
     expect(await ensure_ratchet_keys()).toBe(false);
     expect(h.put_calls).toHaveLength(0);
-    await new Promise((resolve) => setTimeout(resolve, 300));
-
-    const reads = h.reads;
-
     expect(h.history_reads).toBe(1);
+    expect(h.identity_regenerations).toBe(1);
     expect(await ensure_ratchet_keys()).toBe(false);
     await after_minutes(9, async () =>
       expect(await ensure_ratchet_keys()).toBe(false),
     );
-    expect(h.reads).toBe(reads);
     expect(h.history_reads).toBe(1);
+    expect(h.identity_regenerations).toBe(1);
 
     await after_minutes(11, () => ensure_ratchet_keys().then(() => {}));
-    expect(h.reads).toBeGreaterThan(reads);
+    expect(h.history_reads).toBe(2);
   });
 
   it.each(["signing in again", "a changed vault"])(
