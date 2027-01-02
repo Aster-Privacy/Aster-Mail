@@ -32,6 +32,7 @@ import {
   load_storage_write_key_bytes,
 } from "./storage_write_key";
 import { zero_uint8_array } from "./secure_memory";
+import { load_fallback_storage_keys } from "./stored_data_fallback";
 
 export const SERVER_FLAG_FIELDS = [
   "is_read",
@@ -165,6 +166,12 @@ async function decrypt_with_fallback_keys(
 
     for (const key of fallback_keys) {
       const opened = await decrypt_with_key(blob, key);
+
+      if (opened) return opened;
+    }
+
+    for (const { raw } of await load_fallback_storage_keys()) {
+      const opened = await decrypt_with_key(blob, raw);
 
       if (opened) return opened;
     }

@@ -36,6 +36,7 @@ import {
 } from "./retired_identity_keks";
 import { is_usable_identity_key } from "./identity_key_required";
 import { is_public_mail_kek, server_known_kek_id } from "./server_known_keys";
+import { load_fallback_storage_keys } from "./stored_data_fallback";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 import { ignore_error } from "@/lib/ignore_error";
@@ -811,8 +812,41 @@ export async function decrypt_aes_gcm_with_fallback(
   iv: BufferSource,
   derive?: LegacyKeyDeriver,
 ): Promise<ArrayBuffer> {
-  return (await open_aes_gcm_with_fallback(primary_key, ciphertext, iv, derive))
-    .plaintext;
+  try {
+    return (
+      await open_aes_gcm_with_fallback(primary_key, ciphertext, iv, derive)
+    ).plaintext;
+  } catch (primary_error) {
+    const opened = await open_with_stored_data_fallback(ciphertext, iv);
+
+    if (opened) return opened;
+
+    throw primary_error;
+  }
+}
+
+export async function open_with_stored_data_fallback(
+  ciphertext: BufferSource,
+  iv: BufferSource,
+): Promise<ArrayBuffer | null> {
+  const epoch = fallback_key_set_epoch;
+  const fingerprint = fallback_fingerprint("identity", ciphertext, iv);
+
+  if (is_known_unopenable(fingerprint)) return null;
+
+  const keys = await load_fallback_storage_keys();
+
+  for (const { aes } of keys) {
+    try {
+      return await open_resealed_or_legacy(aes, iv, ciphertext);
+    } catch {
+      continue;
+    }
+  }
+
+  if (keys.length > 0) remember_unopenable(fingerprint, epoch);
+
+  return null;
 }
 
 async function open_with_mail_envelope_hkdf_keys(
@@ -916,7 +950,32 @@ export async function decrypt_account_context_with_fallback(
   on_retired_key?: () => void,
 ): Promise<ArrayBuffer> {
   try {
-    return await decrypt_aes_gcm_with_fallback(primary_key, ciphertext, iv);
+    return await open_account_context_row(
+      context,
+      primary_key,
+      ciphertext,
+      iv,
+      on_retired_key,
+    );
+  } catch (primary_error) {
+    const opened = await open_with_stored_data_fallback(ciphertext, iv);
+
+    if (opened) return opened;
+
+    throw primary_error;
+  }
+}
+
+async function open_account_context_row(
+  context: AccountDataContext,
+  primary_key: CryptoKey | null,
+  ciphertext: BufferSource,
+  iv: BufferSource,
+  on_retired_key?: () => void,
+): Promise<ArrayBuffer> {
+  try {
+    return (await open_aes_gcm_with_fallback(primary_key, ciphertext, iv))
+      .plaintext;
   } catch (primary_error) {
     const retired = retired_context_keys.get(context);
 

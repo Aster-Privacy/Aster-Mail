@@ -32,6 +32,10 @@ import {
   derive_storage_hmac_key,
   import_storage_aes_key,
 } from "../storage_write_key";
+import {
+  fallback_storage_roots,
+  type FallbackVault,
+} from "../stored_data_fallback";
 import { open_resealed_or_legacy, register_reseal_mark, reseal_write, encrypt_resealed_field } from "../reseal_mark";
 
 import { HASH_ALG } from "@/services/crypto/constants";
@@ -73,12 +77,14 @@ export interface ResealKeys {
 export interface ResealKeyOptions {
   extra_old_raws?: Uint8Array[];
   untrusted_old_raws?: Uint8Array[];
+  owner_id?: string;
 }
 
 type StorageKeySource = Pick<
   EncryptedVault,
   "data_kek" | "legacy_keks" | "storage_rekey" | "data_kek_random"
->;
+> &
+  FallbackVault;
 
 function bytes_equal(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) return false;
@@ -236,10 +242,16 @@ export async function build_reseal_keys(
 
   if (!new_raw || new_raw.length !== STORAGE_WRITE_KEY_LENGTH) return null;
 
-  const collected_raws = collect_old_storage_raws(
+  const fallback_roots = fallback_storage_roots(
     vault,
-    options.extra_old_raws,
+    options.owner_id ?? null,
   );
+  const collected_raws = collect_old_storage_raws(vault, [
+    ...(options.extra_old_raws ?? []),
+    ...fallback_roots,
+  ]);
+
+  fallback_roots.forEach((raw) => zero_uint8_array(raw));
   const trusted_raws = collected_raws.filter(
     (raw) => !is_public_constant_kek_raw(raw),
   );

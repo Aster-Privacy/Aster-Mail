@@ -27,9 +27,11 @@ import {
 } from "./reseal_mark";
 import { field_aad } from "./field_format";
 import {
-  decrypt_aes_gcm_with_fallback,
   get_legacy_crypto_keys,
+  open_aes_gcm_with_fallback,
+  open_with_stored_data_fallback,
 } from "./legacy_keks";
+import { load_fallback_storage_keys } from "./stored_data_fallback";
 import {
   get_vault_owner_id,
   get_vault_account_epoch,
@@ -218,21 +220,32 @@ export async function read_account_field(
 
   let failure: unknown;
 
+  function accept_unbound(result: ArrayBuffer): ArrayBuffer {
+    const opened = checked(result);
+
+    if (has_bound_account_field(id, field)) {
+      new Uint8Array(opened).fill(0);
+      throw new Error("Record format changed");
+    }
+    if (has_reseal_prefix(ciphertext)) remember_format(id, field, "framed");
+
+    return opened;
+  }
+
   if (!has_bound_account_field(id, field)) {
     try {
-      const opened = checked(
-        await decrypt_aes_gcm_with_fallback(key, ciphertext, iv),
+      return accept_unbound(
+        (await open_aes_gcm_with_fallback(key, ciphertext, iv)).plaintext,
       );
-
-      if (has_bound_account_field(id, field)) {
-        new Uint8Array(opened).fill(0);
-        throw new Error("Record format changed");
-      }
-      if (has_reseal_prefix(ciphertext)) remember_format(id, field, "framed");
-
-      return opened;
     } catch (error) {
-      if (!current() || !owner || !id) throw error;
+      if (!current()) throw error;
+      if (!owner || !id) {
+        const opened = await open_with_stored_data_fallback(ciphertext, iv);
+
+        if (opened) return accept_unbound(opened);
+
+        throw error;
+      }
 
       failure = error;
     }
@@ -240,24 +253,45 @@ export async function read_account_field(
   if (!owner || !id) throw new Error("Missing account or record");
   const additionalData = account_row_aad(owner, id, field);
 
-  for (const candidate of [key, ...get_legacy_crypto_keys()]) {
-    try {
-      const result = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv, additionalData },
-        candidate,
-        ciphertext,
-      );
+  async function open_bound(
+    candidates: CryptoKey[],
+  ): Promise<ArrayBuffer | null> {
+    for (const candidate of candidates) {
+      try {
+        const result = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv, additionalData },
+          candidate,
+          ciphertext,
+        );
 
-      const opened = checked(result);
+        const opened = checked(result);
 
-      remember_format(id, field, "bound");
+        remember_format(id, field, "bound");
 
-      return opened;
-    } catch (error) {
-      if (!current()) throw error;
-      failure ??= error;
+        return opened;
+      } catch (error) {
+        if (!current()) throw error;
+        failure ??= error;
+      }
     }
+
+    return null;
   }
+
+  const bound = await open_bound([key, ...get_legacy_crypto_keys()]);
+
+  if (bound) return bound;
+
+  if (!has_bound_account_field(id, field)) {
+    const unbound = await open_with_stored_data_fallback(ciphertext, iv);
+
+    if (unbound) return accept_unbound(unbound);
+  }
+
+  const fallback = await load_fallback_storage_keys();
+  const fallback_bound = await open_bound(fallback.map(({ aes }) => aes));
+
+  if (fallback_bound) return fallback_bound;
 
   throw failure;
 }

@@ -30,8 +30,11 @@ vi.mock("./memory_key_store", () => ({
   get_vault_account_epoch: () => state.epoch,
 }));
 vi.mock("./legacy_keks", () => ({
-  decrypt_aes_gcm_with_fallback: (key: CryptoKey, ciphertext: BufferSource, iv: BufferSource) =>
-    crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext),
+  open_aes_gcm_with_fallback: async (key: CryptoKey, ciphertext: BufferSource, iv: BufferSource) => ({
+    plaintext: await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext),
+    fallback_key: null,
+  }),
+  open_with_stored_data_fallback: async () => null,
   get_legacy_crypto_keys: () => [],
 }));
 
