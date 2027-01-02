@@ -12789,9 +12789,9 @@ export const tr = {
     recovery_previous_password_forgot: "Hatırlamıyorum",
     recovery_previous_password_use: "Önceki şifremi gir",
     recovery_previous_password_skipped_warning:
-      "Şifreniz sıfırlanır ve şifreleme anahtarlarınız korunur, ancak önceki şifrenizle kilitli kalır. Bu şifreyi Verileri kurtar başlığından girene kadar e-postalarınız okunamaz.",
+      "Yeni bir şifreleme anahtarı alırsınız ve bundan sonra gelen postaları okuyabilirsiniz. Önceki postalarınız, Verileri kurtar seçeneğini seçip önceki parolanızı girene kadar kilitli kalır.",
     review_keys_left_locked:
-      "Şifreleme anahtarlarınız korundu ancak hâlâ önceki şifrenizle kilitli. E-postalarınızı okumak için başlıkta Verileri kurtar'ı seçip bu şifreyi girin.",
+      "Hesabınızın yeni bir şifreleme anahtarı var. Önceki postalarınızı okumak için başlıktaki Verileri kurtar seçeneğini seçin ve önceki parolanızı girin.",
     review_codes_left: "{{count}} kurtarma kodu kaldı.",
     review_codes_left_one: "{{count}} kurtarma kodu kaldı.",
     review_codes_left_other: "{{count}} kurtarma kodu kaldı.",

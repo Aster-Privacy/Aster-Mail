@@ -13195,9 +13195,9 @@ export const pl = {
     recovery_previous_password_forgot: "Nie pamiętam go",
     recovery_previous_password_use: "Wpisz moje poprzednie hasło",
     recovery_previous_password_skipped_warning:
-      "Hasło zostanie zresetowane, a klucze szyfrowania zachowane, ale pozostaną zablokowane poprzednim hasłem. Poczty nie da się odczytać, dopóki nie wpiszesz tego hasła w banerze Odzyskaj dane.",
+      "Otrzymasz nowy klucz szyfrowania, więc odczytasz pocztę, która przyjdzie od teraz. Wcześniejsza poczta pozostanie zablokowana, dopóki nie wybierzesz opcji Odzyskaj dane i nie wpiszesz poprzedniego hasła.",
     review_keys_left_locked:
-      "Klucze szyfrowania zostały zachowane, ale nadal są zablokowane poprzednim hasłem. Aby odczytać pocztę, wybierz Odzyskaj dane w banerze i wpisz to hasło.",
+      "Twoje konto ma nowy klucz szyfrowania. Aby odczytać wcześniejszą pocztę, wybierz Odzyskaj dane na banerze i wpisz poprzednie hasło.",
     review_codes_left: "Pozostało kodów odzyskiwania: {{count}}.",
     review_codes_left_one: "Pozostał {{count}} kod odzyskiwania.",
     review_codes_left_few: "Pozostały {{count}} kody odzyskiwania.",

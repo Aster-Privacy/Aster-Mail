@@ -12423,9 +12423,9 @@ export const ko = {
     recovery_previous_password_forgot: "기억나지 않음",
     recovery_previous_password_use: "이전 비밀번호 입력하기",
     recovery_previous_password_skipped_warning:
-      "비밀번호는 재설정되고 암호화 키는 유지되지만, 이전 비밀번호로 잠긴 상태로 남습니다. 데이터 복구 배너에서 그 비밀번호를 입력할 때까지 메일을 읽을 수 없습니다.",
+      "새 암호화 키가 만들어지므로 지금부터 받는 메일을 읽을 수 있습니다. 이전 메일은 데이터 복구를 선택하고 이전 비밀번호를 입력할 때까지 잠겨 있습니다.",
     review_keys_left_locked:
-      "암호화 키는 유지되었지만 아직 이전 비밀번호로 잠겨 있습니다. 메일을 읽으려면 배너에서 데이터 복구를 선택하고 그 비밀번호를 입력하세요.",
+      "계정에 새 암호화 키가 있습니다. 이전 메일을 읽으려면 배너에서 데이터 복구를 선택하고 이전 비밀번호를 입력하세요.",
     review_codes_left: "복구 코드가 {{count}}개 남았습니다.",
     review_codes_left_other: "복구 코드가 {{count}}개 남았습니다.",
     import_mail_step_title: "메일을 함께 가져오세요",

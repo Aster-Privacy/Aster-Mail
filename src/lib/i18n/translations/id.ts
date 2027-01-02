@@ -8401,9 +8401,9 @@ export const id: Translations = {
     recovery_previous_password_forgot: "Saya tidak mengingatnya",
     recovery_previous_password_use: "Masukkan kata sandi sebelumnya",
     recovery_previous_password_skipped_warning:
-      "Kata sandi Anda sudah diatur ulang dan kunci enkripsi tetap dipertahankan, tetapi kunci tersebut masih terkunci dengan kata sandi sebelumnya. Email Anda belum dapat dibaca sampai kata sandi itu dimasukkan melalui banner Pulihkan data.",
+      "Anda mendapatkan kunci enkripsi baru, jadi Anda dapat membaca email yang diterima mulai sekarang. Email lama tetap terkunci sampai Anda memilih Pulihkan data dan memasukkan kata sandi sebelumnya.",
     review_keys_left_locked:
-      "Kunci enkripsi Anda dipertahankan, tetapi masih terkunci dengan kata sandi sebelumnya. Untuk membaca email, pilih Pulihkan data pada banner dan masukkan kata sandi tersebut.",
+      "Akun Anda memiliki kunci enkripsi baru. Untuk membaca email lama, pilih Pulihkan data di banner dan masukkan kata sandi sebelumnya.",
     review_codes_left: "Tersisa {{count}} kode pemulihan.",
     review_codes_left_one: "Tersisa {{count}} kode pemulihan.",
     review_codes_left_other: "Tersisa {{count}} kode pemulihan.",

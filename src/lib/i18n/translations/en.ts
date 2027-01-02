@@ -12759,9 +12759,9 @@ export const en: Translations = {
     recovery_previous_password_forgot: "I don't remember it",
     recovery_previous_password_use: "Enter my previous password",
     recovery_previous_password_skipped_warning:
-      "Your password is reset and your encryption keys are kept, but they stay locked with your previous password. Your mail can't be read until you enter that password from the Recover data banner.",
+      "You get a new encryption key, so you can read the mail you receive from now on. Your earlier mail stays locked until you select Recover data and enter your previous password.",
     review_keys_left_locked:
-      "Your encryption keys are kept but still locked with your previous password. To read your mail, select Recover data in the banner and enter that password.",
+      "Your account has a new encryption key. To read your earlier mail, select Recover data in the banner and enter your previous password.",
     review_codes_left: "{{count}} recovery codes left.",
     review_codes_left_one: "{{count}} recovery code left.",
     review_codes_left_other: "{{count}} recovery codes left.",

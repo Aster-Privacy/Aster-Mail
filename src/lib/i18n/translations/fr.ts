@@ -13139,9 +13139,9 @@ export const fr = {
     recovery_previous_password_forgot: "Je ne m'en souviens pas",
     recovery_previous_password_use: "Saisir mon ancien mot de passe",
     recovery_previous_password_skipped_warning:
-      "Votre mot de passe est réinitialisé et vos clés de chiffrement sont conservées, mais elles restent verrouillées par votre ancien mot de passe. Vos e-mails ne seront lisibles qu'après avoir saisi ce mot de passe depuis la bannière Récupérer les données.",
+      "Vous obtenez une nouvelle clé de chiffrement et pouvez donc lire les e-mails que vous recevez à partir de maintenant. Vos anciens e-mails restent verrouillés jusqu'à ce que vous sélectionniez Récupérer les données et saisissiez votre ancien mot de passe.",
     review_keys_left_locked:
-      "Vos clés de chiffrement sont conservées, mais restent verrouillées par votre ancien mot de passe. Pour lire vos e-mails, sélectionnez Récupérer les données dans la bannière et saisissez ce mot de passe.",
+      "Votre compte a une nouvelle clé de chiffrement. Pour lire vos anciens e-mails, sélectionnez Récupérer les données dans la bannière et saisissez votre ancien mot de passe.",
     review_codes_left: "Il reste {{count}} codes de récupération.",
     review_codes_left_one: "Il reste {{count}} code de récupération.",
     review_codes_left_other: "Il reste {{count}} codes de récupération.",
