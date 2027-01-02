@@ -104,8 +104,8 @@ export async function reencrypt_settings_password_change(
     const results = [
       await re_encrypt_signatures(old_aes, new_aes),
       await re_encrypt_templates(old_aes, new_aes),
-      await re_encrypt_blocked_senders(old_aes),
-      await re_encrypt_allowed_senders(old_aes),
+      await re_encrypt_blocked_senders(old_aes, new_aes),
+      await re_encrypt_allowed_senders(old_aes, new_aes),
       await re_encrypt_recent_recipients(old_aes),
       await re_encrypt_tags(old_identity_key, new_identity_key),
       await re_encrypt_folders(old_identity_key, new_identity_key),

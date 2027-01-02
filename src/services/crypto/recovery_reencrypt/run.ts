@@ -336,7 +336,10 @@ function vault_holds_kek(
   return (
     !kek ||
     vault.data_kek === kek ||
-    (vault.legacy_keks ?? []).some((entry) => entry.k === kek)
+    [
+      ...(vault.legacy_keks ?? []),
+      ...(vault.set_aside_storage_keks ?? []),
+    ].some((entry) => entry.k === kek)
   );
 }
 
@@ -376,8 +379,8 @@ async function run_data_kek_steps(
     const steps: [string, () => Promise<StepResult>][] = [
       ["signatures", async () => from_data(await re_encrypt_signatures(old_aes, new_aes))],
       ["templates", async () => from_data(await re_encrypt_templates(old_aes, new_aes))],
-      ["blocked_senders", async () => from_data(await re_encrypt_blocked_senders(old_aes))],
-      ["allowed_senders", async () => from_data(await re_encrypt_allowed_senders(old_aes))],
+      ["blocked_senders", async () => from_data(await re_encrypt_blocked_senders(old_aes, new_aes))],
+      ["allowed_senders", async () => from_data(await re_encrypt_allowed_senders(old_aes, new_aes))],
       ["recent_recipients", async () => from_data(await re_encrypt_recent_recipients(old_aes))],
       ["mail_metadata", async () => from_data(await re_encrypt_mail_metadata(old_bytes, new_bytes))],
       ["profile_notes", async () => from_data(await re_encrypt_profile_notes(old_bytes, new_bytes))],

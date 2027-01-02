@@ -448,6 +448,17 @@ describe("data steps after a reset", () => {
     expect(await record()).toBeNull();
   });
 
+  it("removes the finished entry when the vault set the old key aside", async () => {
+    await run({
+      ...holding_vault,
+      legacy_keks: [],
+      set_aside_storage_keks: holding_vault.legacy_keks,
+    });
+
+    expect(await moved_aliases()).toEqual(["a1", "a2", "a3"]);
+    expect(await record()).toBeNull();
+  });
+
   it("leaves a name that was changed between two runs", async () => {
     h.refuse_post = () => ({ error: "unavailable", status: 503 });
 
