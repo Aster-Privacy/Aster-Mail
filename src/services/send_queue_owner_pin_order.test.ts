@@ -1410,12 +1410,109 @@ describe("files for a contact", () => {
     "text whose lookup fails, then a file",
   ];
 
+  async function expect_one_review(send: () => Promise<unknown>) {
+    await expect(send()).rejects.toThrow(en.errors.recipient_key_unconfirmed);
+    expect(copies_for(owner.publicKey)).toEqual([]);
+    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([
+      CONTACT,
+    ]);
+    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
+    expect(prompt).toHaveBeenCalledWith([
+      expect.objectContaining({ first_files: true, prior_fingerprint: "" }),
+    ]);
+    for (let sent = 0; sent < 3; sent++) {
+      expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([]);
+      await send_text();
+      await seal_file();
+      expect(copies_for(owner.publicKey)).toEqual([full_copy]);
+    }
+    expect(prompt).toHaveBeenCalledTimes(1);
+  }
+
+  it.each(orders)(
+    "ask nothing after a message proved the key: %s",
+    async (order) => {
+      await receive_ratchet_mail();
+      await name_key(owner);
+      await serve(3);
+      await send_in_order(order);
+      expect(copies_for(owner.publicKey)).toEqual([full_copy]);
+      expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([]);
+      expect(prompt).not.toHaveBeenCalled();
+    },
+  );
+
+  it("are held before the first send to someone who wrote first", async () => {
+    await serve(3);
+    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([]);
+    await receive_ratchet_mail();
+    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([
+      CONTACT,
+    ]);
+    await name_key(owner);
+    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([]);
+  });
+
+  it("ask nothing once a later message proves a key saved with text", async () => {
+    await receive_ratchet_mail();
+    await serve(3);
+    await send_text();
+    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([
+      CONTACT,
+    ]);
+    await name_key(owner);
+    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([]);
+    await seal_file();
+    expect(copies_for(owner.publicKey)).toEqual([full_copy]);
+  });
+
+  it("ask nothing when you wrote first", async () => {
+    await serve(3);
+    await send_text();
+    await receive_ratchet_mail();
+    await seal_file();
+    expect(copies_for(owner.publicKey)).toEqual([full_copy]);
+    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([]);
+    expect(prompt).not.toHaveBeenCalled();
+  });
+
+  it("ask nothing for a key an earlier release saved", async () => {
+    await receive_ratchet_mail();
+    await serve(3);
+    await store_entry(OWNER_KEY_PIN_PREFIX, {
+      fingerprint: await owner_key_fingerprint(owner.publicKey),
+      pinned_at: Date.now(),
+    });
+    await seal_file();
+    expect(copies_for(owner.publicKey)).toEqual([full_copy]);
+    expect(prompt).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["who wrote first", receive_ratchet_mail],
+    ["whose identity was saved", save_identity],
+  ])("leave text sealed to keys of a contact %s", async (_name, arrange) => {
+    await arrange();
+    await serve(3);
+    await send_text();
+    forget_sessions();
+    h.bundle = null;
+    clear_ratchet_lookup_misses();
+    prompt.mockImplementation(async () => false);
+    await expect(send_with_grant()).rejects.toThrow();
+    expect(h.sealed_for).toEqual([]);
+    prompt.mockImplementation(async () => true);
+    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
+    await send_text();
+    expect(h.sealed_for).toEqual([[owner.publicKey, h.own_key]]);
+  });
+
   describe.each([
-    ["who wrote first", true, false],
-    ["known only from a synced conversation", false, true],
-    ["with earlier mail and a synced conversation", true, true],
-    ["who is new", false, false],
-  ])("%s", (_name, has_mail, has_conversation) => {
+    ["who wrote first", true, false, true],
+    ["known only from a synced conversation", false, true, false],
+    ["with earlier mail and a synced conversation", true, true, true],
+    ["who is new", false, false, false],
+  ])("%s", (_name, has_mail, has_conversation, is_asked) => {
     async function arrange(version: number): Promise<void> {
       if (has_mail) await receive_ratchet_mail();
       await serve(version);
@@ -1435,8 +1532,14 @@ describe("files for a contact", () => {
     }
 
     describe.each([2, 3])("at version %i", (version) => {
-      it.each(orders)("carry a full copy unasked: %s", async (order) => {
+      it.each(orders)("carry a full copy: %s", async (order) => {
         await arrange(version);
+
+        if (is_asked) {
+          await expect_one_review(() => send_in_order(order));
+
+          return;
+        }
 
         const sealed = await send_in_order(order);
 
@@ -1578,9 +1681,6 @@ describe("files for a contact", () => {
     await receive_ratchet_mail();
     await serve(3, other_owner);
     await send_text();
-    await seal_file();
-    expect(copies_for(other_owner.publicKey)).toEqual([full_copy]);
-
     await name_key(owner);
     await expect(seal_file()).rejects.toThrow(
       en.errors.recipient_key_unconfirmed,
@@ -1616,6 +1716,7 @@ describe("files for a contact", () => {
   it("aren't sealed to a second account key", async () => {
     await receive_ratchet_mail();
     await serve(3);
+    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
     await seal_file();
     await serve(3, other_owner);
     await check_owner_key_pin(

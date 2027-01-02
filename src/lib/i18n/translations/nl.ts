@@ -2362,6 +2362,9 @@ export const nl = {
       "{{email}} accountsleutel: nu {{current}}, niet eerder bevestigd.",
     key_trust_identity_key_new_detail:
       "{{email}} identiteitssleutel: nu {{current}}, niet eerder bevestigd.",
+    key_trust_first_files_title: "Voor het eerst bestanden verzenden",
+    key_trust_first_files_message:
+      "Je hebt vanaf dit apparaat nog geen bestanden naar {{recipients}} verzonden. Als je eerst de versleutelingssleutel wilt controleren, vergelijk je de vingerafdruk op een andere manier met deze persoon. Je kunt ook doorgaan zonder te vergelijken.",
     key_trust_unconfirmed_title: "Versleutelingssleutel niet bevestigd",
     key_trust_unconfirmed_message:
       "Dit apparaat heeft de versleutelingssleutel van {{recipients}} niet bevestigd. Vergelijk de vingerafdruk op een andere manier met deze persoon voordat je doorgaat.",

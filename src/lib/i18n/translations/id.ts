@@ -1247,6 +1247,9 @@ const common_id_additional = {
     "{{email}} kunci akun: sekarang {{current}}, belum pernah dikonfirmasi.",
   key_trust_identity_key_new_detail:
     "{{email}} kunci identitas: sekarang {{current}}, belum pernah dikonfirmasi.",
+  key_trust_first_files_title: "Mengirim file untuk pertama kali",
+  key_trust_first_files_message:
+    "Anda belum pernah mengirim file ke {{recipients}} dari perangkat ini. Untuk memeriksa kunci enkripsinya terlebih dahulu, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain. Anda juga dapat melanjutkan tanpa membandingkannya.",
   key_trust_unconfirmed_title: "Kunci enkripsi belum dikonfirmasi",
   key_trust_unconfirmed_message:
     "Perangkat ini belum mengonfirmasi kunci enkripsi untuk {{recipients}}. Sebelum melanjutkan, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain.",

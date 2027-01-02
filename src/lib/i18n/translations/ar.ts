@@ -2273,6 +2273,9 @@ export const ar = {
       "{{email}} مفتاح الحساب: الآن {{current}}، ولم يُؤكَّد من قبل.",
     key_trust_identity_key_new_detail:
       "{{email}} مفتاح الهوية: الآن {{current}}، ولم يُؤكَّد من قبل.",
+    key_trust_first_files_title: "إرسال ملفات للمرة الأولى",
+    key_trust_first_files_message:
+      "لم ترسل ملفات إلى {{recipients}} من هذا الجهاز من قبل. للتحقق من مفتاح التشفير أولاً، قارن البصمة مع هذا الشخص بطريقة أخرى. يمكنك أيضًا المتابعة دون مقارنة.",
     key_trust_unconfirmed_title: "مفتاح التشفير غير مؤكد",
     key_trust_unconfirmed_message:
       "لم يؤكد هذا الجهاز مفتاح التشفير الخاص بـ {{recipients}}. قبل المتابعة، قارن البصمة مع هذا الشخص بطريقة أخرى.",

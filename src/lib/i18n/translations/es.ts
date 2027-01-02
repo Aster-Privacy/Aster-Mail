@@ -2377,6 +2377,9 @@ export const es = {
       "{{email}} clave de la cuenta: ahora {{current}}, sin confirmar antes.",
     key_trust_identity_key_new_detail:
       "{{email}} clave de identidad: ahora {{current}}, sin confirmar antes.",
+    key_trust_first_files_title: "Primer envío de archivos",
+    key_trust_first_files_message:
+      "Todavía no has enviado archivos a {{recipients}} desde este dispositivo. Para comprobar antes la clave de cifrado, compara la huella con esa persona por otro medio. También puedes continuar sin compararla.",
     key_trust_unconfirmed_title: "Clave de cifrado sin confirmar",
     key_trust_unconfirmed_message:
       "Este dispositivo no ha confirmado la clave de cifrado de {{recipients}}. Antes de continuar, compara la huella con esa persona por otro medio.",

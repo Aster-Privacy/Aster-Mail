@@ -2187,6 +2187,9 @@ export const zh_TW = {
       "{{email}} 帳戶金鑰：現在為 {{current}}，之前未確認。",
     key_trust_identity_key_new_detail:
       "{{email}} 身分金鑰：現在為 {{current}}，之前未確認。",
+    key_trust_first_files_title: "首次傳送檔案",
+    key_trust_first_files_message:
+      "你尚未從此裝置向 {{recipients}} 傳送過檔案。如需先核對加密金鑰，請透過其他方式與對方核對指紋。你也可以不核對，直接繼續。",
     key_trust_unconfirmed_title: "加密金鑰未確認",
     key_trust_unconfirmed_message:
       "此裝置尚未確認 {{recipients}} 的加密金鑰。繼續之前，請透過其他方式與對方核對指紋。",

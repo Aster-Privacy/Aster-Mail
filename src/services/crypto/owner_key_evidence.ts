@@ -191,18 +191,27 @@ async function known_identities(
   );
 }
 
-export async function is_owner_key_disputed(
+export async function owner_key_standing(
   slot: ContactSlot,
   history: ContactRead<string[]>,
   owner_fingerprint: string,
-): Promise<boolean> {
-  const proof = await proof_for(
+): Promise<"matched" | "conflict" | "unproven"> {
+  return proof_for(
     slot,
     await known_identities(slot, history),
     owner_fingerprint,
   );
+}
 
-  return proof === "conflict";
+export async function has_owner_evidence(
+  slot: ContactSlot,
+  history: ContactRead<string[]>,
+): Promise<boolean> {
+  const evidence = await read_evidence(slot);
+
+  return (await known_identities(slot, history)).some(
+    (identity) => evidence?.[identity] !== undefined,
+  );
 }
 
 export async function is_owner_evidence_readable(

@@ -29,7 +29,10 @@ import {
   own_address_lists,
   own_address_lists_generation,
 } from "./own_address_lists";
-import { is_account_key_disputed } from "./account_key_standing";
+import {
+  file_key_review,
+  is_first_file_to_sender,
+} from "./account_key_standing";
 import { is_internal_recipient } from "./recipient_classification";
 import { learn_own_addresses, own_address_forms } from "./send_private_bcc";
 import { create_error } from "./send_queue_types";
@@ -50,7 +53,7 @@ async function owner_key_state(
     const unconfirmed =
       saved.late ||
       (saved.held && shares_mailbox) ||
-      (await is_account_key_disputed(address));
+      (await file_key_review(address)) !== "none";
 
     return unconfirmed ? "unconfirmed" : "other";
   }
@@ -60,9 +63,11 @@ async function owner_key_state(
   if (identity === "present") return "unconfirmed";
   if (identity !== "absent") return "other";
 
-  return (await is_contact_history_readable(address))
-    ? "first_contact"
-    : "other";
+  if (!(await is_contact_history_readable(address))) return "other";
+
+  return (await is_first_file_to_sender(address))
+    ? "unconfirmed"
+    : "first_contact";
 }
 
 function unique_addresses(addresses: string[]): string[] {

@@ -24,7 +24,7 @@ import {
   get_recipient_public_key,
 } from "./api/keys";
 import {
-  is_account_key_disputed,
+  file_key_review,
   is_account_key_unproven,
 } from "./account_key_standing";
 import type { OwnerPinOrigin } from "./crypto/owner_pin_order";
@@ -332,7 +332,7 @@ async function fetch_recipient_public_key(
   );
 
   if (!first_contact) await assert_owner_key_confirmed(recipient);
-  if (await is_account_key_disputed(recipient)) {
+  if ((await file_key_review(recipient)) !== "none") {
     throw create_error(
       "encryption_failed",
       get_active_translations().errors.recipient_key_unconfirmed,

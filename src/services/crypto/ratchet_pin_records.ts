@@ -36,6 +36,7 @@ export interface StoredOwnerKeyPin {
   saved_late?: boolean;
   from_mail?: true;
   held_back?: boolean;
+  unreviewed?: true;
   used?: true;
   account_only?: true;
   confirmed?: boolean;
@@ -242,6 +243,7 @@ function merge_owner_states(
       : ordered;
 
   if (used) delete merged.from_mail;
+  if (left.unreviewed || right.unreviewed) merged.unreviewed = true;
 
   return left.held_back || right.held_back
     ? { ...merged, held_back: true }

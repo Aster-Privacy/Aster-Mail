@@ -2379,6 +2379,9 @@ export const it = {
       "{{email}} chiave dell'account: ora {{current}}, mai confermata prima.",
     key_trust_identity_key_new_detail:
       "{{email}} chiave di identità: ora {{current}}, mai confermata prima.",
+    key_trust_first_files_title: "Primo invio di file",
+    key_trust_first_files_message:
+      "Non hai ancora inviato file a {{recipients}} da questo dispositivo. Per controllare prima la chiave di crittografia, confronta l'impronta con questa persona in un altro modo. Puoi anche continuare senza confrontarla.",
     key_trust_unconfirmed_title: "Chiave di crittografia non confermata",
     key_trust_unconfirmed_message:
       "Questo dispositivo non ha confermato la chiave di crittografia di {{recipients}}. Prima di continuare, confronta l'impronta con questa persona in un altro modo.",

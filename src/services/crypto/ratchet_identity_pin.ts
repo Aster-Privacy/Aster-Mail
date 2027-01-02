@@ -874,6 +874,9 @@ async function pin_owner_key_in_lock(
         ? { from_mail: true as const }
         : {}),
       ...(held ? { held_back: true } : {}),
+      ...(proof === "unproven" || proof === "conflict" || origin === "mail"
+        ? { unreviewed: true as const }
+        : {}),
     } satisfies StoredOwnerKeyPin);
   } catch {
     throw new KeyPinUnavailableError(pin_id);

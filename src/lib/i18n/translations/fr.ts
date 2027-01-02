@@ -2390,6 +2390,9 @@ export const fr = {
       "{{email}} clé du compte : maintenant {{current}}, jamais confirmée.",
     key_trust_identity_key_new_detail:
       "{{email}} clé d'identité : maintenant {{current}}, jamais confirmée.",
+    key_trust_first_files_title: "Premier envoi de fichiers",
+    key_trust_first_files_message:
+      "Vous n'avez pas encore envoyé de fichiers à {{recipients}} depuis cet appareil. Pour vérifier d'abord la clé de chiffrement, comparez l'empreinte avec cette personne par un autre moyen. Vous pouvez aussi continuer sans comparer.",
     key_trust_unconfirmed_title: "Clé de chiffrement non confirmée",
     key_trust_unconfirmed_message:
       "Cet appareil n'a pas confirmé la clé de chiffrement de {{recipients}}. Avant de continuer, comparez l'empreinte avec cette personne par un autre moyen.",

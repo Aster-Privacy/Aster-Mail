@@ -2392,6 +2392,9 @@ export const pl = {
       "{{email}} klucz konta: teraz {{current}}, wcześniej niepotwierdzony.",
     key_trust_identity_key_new_detail:
       "{{email}} klucz tożsamości: teraz {{current}}, wcześniej niepotwierdzony.",
+    key_trust_first_files_title: "Pierwsze wysyłanie plików",
+    key_trust_first_files_message:
+      "Z tego urządzenia nie wysłano jeszcze plików do {{recipients}}. Aby najpierw sprawdzić klucz szyfrowania, porównaj odcisk klucza z tą osobą w inny sposób. Możesz też kontynuować bez porównywania.",
     key_trust_unconfirmed_title: "Klucz szyfrowania niepotwierdzony",
     key_trust_unconfirmed_message:
       "To urządzenie nie potwierdziło klucza szyfrowania dla {{recipients}}. Zanim przejdziesz dalej, porównaj odcisk klucza z tą osobą w inny sposób.",

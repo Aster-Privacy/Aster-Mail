@@ -59,6 +59,7 @@ export interface OwnerPinRecord {
   conflict: boolean;
   late?: true;
   held?: true;
+  unreviewed?: true;
   account_only?: true;
   retired?: string[];
 }
@@ -171,7 +172,11 @@ export async function is_late_owner_pin(
   slot: ContactSlot,
   owner: StoredOwnerKeyPin,
 ): Promise<boolean> {
-  if (typeof owner.saved_late === "boolean") return owner.saved_late;
+  if (typeof owner.saved_late === "boolean") {
+    return (
+      owner.saved_late && !(await is_owner_key_proven(slot, owner.fingerprint))
+    );
+  }
 
   const identity = await load_identity_pin(slot).catch(() => null);
 
@@ -249,6 +254,9 @@ export async function owner_pin_record(
     conflict,
     ...(owner.retired ? { retired: owner.retired } : {}),
     ...(owner.account_only ? { account_only: true as const } : {}),
+    ...(owner.unreviewed && !(await is_user_confirmed_owner_pin(slot))
+      ? { unreviewed: true as const }
+      : {}),
   };
 
   const held = (await is_held_back_owner_pin(slot))

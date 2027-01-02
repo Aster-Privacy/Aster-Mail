@@ -2189,6 +2189,9 @@ export const zh_CN = {
       "{{email}} 账户密钥：现在为 {{current}}，之前未确认。",
     key_trust_identity_key_new_detail:
       "{{email}} 身份密钥：现在为 {{current}}，之前未确认。",
+    key_trust_first_files_title: "首次发送文件",
+    key_trust_first_files_message:
+      "你尚未从此设备向 {{recipients}} 发送过文件。如需先核对加密密钥，请通过其他方式与对方核对指纹。你也可以不核对，直接继续。",
     key_trust_unconfirmed_title: "加密密钥未确认",
     key_trust_unconfirmed_message:
       "此设备尚未确认 {{recipients}} 的加密密钥。继续之前，请通过其他方式与对方核对指纹。",

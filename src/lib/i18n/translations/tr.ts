@@ -2332,6 +2332,9 @@ export const tr = {
       "{{email}} hesap anahtarı: şimdi {{current}}, daha önce onaylanmadı.",
     key_trust_identity_key_new_detail:
       "{{email}} kimlik anahtarı: şimdi {{current}}, daha önce onaylanmadı.",
+    key_trust_first_files_title: "İlk kez dosya gönderme",
+    key_trust_first_files_message:
+      "Bu cihazdan {{recipients}} adresine daha önce dosya göndermediniz. Önce şifreleme anahtarını kontrol etmek için parmak izini bu kişiyle başka bir yoldan karşılaştırın. Karşılaştırmadan da devam edebilirsiniz.",
     key_trust_unconfirmed_title: "Şifreleme anahtarı onaylanmadı",
     key_trust_unconfirmed_message:
       "Bu cihaz, {{recipients}} için şifreleme anahtarını onaylamadı. Devam etmeden önce parmak izini bu kişiyle başka bir yoldan karşılaştırın.",

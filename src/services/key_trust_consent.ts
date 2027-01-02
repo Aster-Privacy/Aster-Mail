@@ -19,6 +19,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import {
+  file_key_review,
+  is_first_file_to_sender,
+} from "./account_key_standing";
+import {
   acknowledge_external_key_fingerprint_change,
   discover_external_keys_batch,
   is_internal_email,
@@ -71,6 +75,7 @@ export interface KeyFingerprintChange {
   unsigned?: boolean;
   unverifiable?: boolean;
   account_only?: boolean;
+  first_files?: boolean;
   fingerprints?: RecipientKeyFingerprint[];
   keys?: RecipientKeySnapshot;
 }
@@ -620,6 +625,15 @@ export async function confirm_internal_key_trust(
   return refused ? "declined" : "trusted";
 }
 
+async function awaits_first_file_review(email: string): Promise<boolean> {
+  const saved = await lookup_owner_key_pin(email);
+
+  if (saved === null) return is_first_file_to_sender(email);
+  if (saved === "unreadable" || saved.late) return false;
+
+  return (await file_key_review(email)) === "first_files";
+}
+
 async function unconfirmed_key_change(
   email: string,
 ): Promise<KeyFingerprintChange> {
@@ -627,7 +641,19 @@ async function unconfirmed_key_change(
 
   if (!change.keys?.owner_public_key) throw new KeyTrustCheckError();
 
-  return change.prior_fingerprint ? change : { ...change, unconfirmed: true };
+  if (change.prior_fingerprint) return change;
+
+  const first_files =
+    !change.account_only &&
+    !change.unsigned &&
+    !change.undated &&
+    (await awaits_first_file_review(email));
+
+  return {
+    ...change,
+    unconfirmed: true,
+    ...(first_files ? { first_files } : {}),
+  };
 }
 
 async function accept_shown_keys(

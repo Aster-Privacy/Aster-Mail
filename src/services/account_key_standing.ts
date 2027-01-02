@@ -20,13 +20,18 @@
 //
 import {
   is_owner_evidence_readable,
-  is_owner_key_disputed,
+  has_owner_evidence,
+  owner_key_standing,
 } from "./crypto/owner_key_evidence";
 import {
+  identity_pin_presence,
   lookup_owner_key_pin,
   read_sender_history,
 } from "./crypto/ratchet_identity_pin";
-import { open_pin_contact } from "./crypto/saved_pin_lookup";
+import {
+  open_pin_contact,
+  unpinned_history_refusal,
+} from "./crypto/saved_pin_lookup";
 import {
   find_account_key_in_use,
   note_account_key_used,
@@ -45,13 +50,17 @@ export async function is_account_key_unproven(
   return owner !== null && owner !== "unreadable" && owner.held === true;
 }
 
-export async function is_account_key_disputed(
+export type FileKeyReview = "none" | "first_files" | "unconfirmed";
+
+export async function file_key_review(
   recipient: string,
-): Promise<boolean> {
+): Promise<FileKeyReview> {
   const pin_id = recipient.trim().toLowerCase();
   const owner = await lookup_owner_key_pin(pin_id);
 
-  if (!owner || owner === "unreadable" || !owner.held) return false;
+  if (owner === "unreadable" || (!owner?.held && !owner?.unreviewed)) {
+    return "none";
+  }
 
   const slot = await open_pin_contact(pin_id);
 
@@ -62,10 +71,33 @@ export async function is_account_key_disputed(
     );
   }
 
-  return is_owner_key_disputed(
+  const standing = await owner_key_standing(
     slot,
     await read_sender_history(slot),
     owner.fingerprint,
+  );
+
+  if (standing === "conflict") return "unconfirmed";
+
+  return standing === "unproven" && owner.unreviewed ? "first_files" : "none";
+}
+
+export async function is_first_file_to_sender(
+  recipient: string,
+): Promise<boolean> {
+  const pin_id = recipient.trim().toLowerCase();
+
+  if ((await identity_pin_presence(pin_id)) !== "absent") return false;
+
+  const slot = await open_pin_contact(pin_id);
+
+  if (!slot) return false;
+
+  const history = await read_sender_history(slot);
+
+  return (
+    (await unpinned_history_refusal(history, "", false, [])) === "drift" &&
+    !(await has_owner_evidence(slot, history))
   );
 }
 

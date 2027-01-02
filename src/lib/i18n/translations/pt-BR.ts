@@ -2352,6 +2352,9 @@ export const pt_br = {
       "{{email}} chave da conta: agora {{current}}, não confirmada antes.",
     key_trust_identity_key_new_detail:
       "{{email}} chave de identidade: agora {{current}}, não confirmada antes.",
+    key_trust_first_files_title: "Primeiro envio de arquivos",
+    key_trust_first_files_message:
+      "Você ainda não enviou arquivos para {{recipients}} deste dispositivo. Para verificar a chave de criptografia antes, compare a impressão digital com essa pessoa por outro meio. Você também pode continuar sem comparar.",
     key_trust_unconfirmed_title: "Chave de criptografia não confirmada",
     key_trust_unconfirmed_message:
       "Este dispositivo não confirmou a chave de criptografia de {{recipients}}. Antes de continuar, compare a impressão digital com essa pessoa por outro meio.",
