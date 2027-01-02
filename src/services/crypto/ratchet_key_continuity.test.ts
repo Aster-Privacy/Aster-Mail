@@ -20,6 +20,7 @@
 //
 import type { EncryptedVault, RatchetKeySet } from "./key_manager_core";
 
+import { p256 } from "@noble/curves/nist.js";
 import { describe, it, expect } from "vitest";
 
 import {
@@ -30,6 +31,7 @@ import {
 } from "./ratchet_key_continuity";
 import {
   RATCHET_PREVIOUS_KEYS_LIMIT,
+  cap_ratchet_history,
   merge_previous_ratchet_keys,
 } from "./key_manager_core";
 
@@ -317,4 +319,134 @@ describe("vault_holds_ratchet_keys", () => {
       false,
     );
   });
+});
+
+describe("key sets whose private keys differ", () => {
+  it.each(["ratchet_identity_key", "ratchet_signed_prekey"] as const)(
+    "keeps both copies when the %s differs",
+    (field) => {
+      const good = key_set("shared");
+      const other = { ...good, [field]: "other" };
+
+      for (const merged of [
+        merge_ratchet_key_history(null, [other], [good]),
+        merge_previous_ratchet_keys([other], [good], [good]),
+      ]) {
+        expect(merged).toHaveLength(2);
+        expect(merged).toEqual(expect.arrayContaining([other, good]));
+      }
+      expect(merge_ratchet_key_history(other, [good])).toEqual([good]);
+    },
+  );
+
+  it("keeps a set without a prekey when its identity key differs", () => {
+    const good = {
+      ...key_set("shared"),
+      ratchet_signed_prekey: "",
+      ratchet_signed_prekey_public: "",
+    };
+    const other = { ...key_set("shared"), ratchet_identity_key: "other" };
+
+    expect(merge_ratchet_key_history(null, [other], [good])).toEqual([
+      other,
+      good,
+    ]);
+  });
+});
+
+describe("two copies of one key set", () => {
+  const real_set = (): RatchetKeySet => {
+    const pair = () => {
+      const secret = crypto.getRandomValues(new Uint8Array(32));
+
+      return {
+        text: JSON.stringify({
+          kty: "EC",
+          crv: "P-256",
+          d: Buffer.from(secret).toString("base64url"),
+        }),
+        public_key: Buffer.from(p256.getPublicKey(secret, false)).toString(
+          "base64",
+        ),
+      };
+    };
+    const identity = pair();
+    const prekey = pair();
+
+    return {
+      ratchet_identity_key: identity.text,
+      ratchet_identity_public: identity.public_key,
+      ratchet_signed_prekey: prekey.text,
+      ratchet_signed_prekey_public: prekey.public_key,
+    };
+  };
+  const fields = ["ratchet_identity_key", "ratchet_signed_prekey"] as const;
+  const damaged = (set: RatchetKeySet, field: (typeof fields)[number]) => ({
+    ...set,
+    [field]: real_set()[field],
+  });
+
+  it.each(fields)(
+    "settles on the same history in either order when the %s differs",
+    (field) => {
+      const good = real_set();
+      const other = damaged(good, field);
+      const merged = merge_ratchet_key_history(null, [other], [good]);
+
+      expect(merged).toEqual([good, other]);
+      expect(merge_ratchet_key_history(null, [good], [other])).toEqual(merged);
+      expect(merge_ratchet_key_history(null, merged, merged)).toEqual(merged);
+      expect(merge_ratchet_key_history(null, [other], merged)).toEqual(merged);
+      expect(merge_ratchet_key_history(null, merged, [good])).toEqual(merged);
+      expect(merge_previous_ratchet_keys(merged, [other], [good])).toEqual(
+        merged,
+      );
+    },
+  );
+
+  it("orders two copies that both fail the same way each time", () => {
+    const good = real_set();
+    const first = damaged(good, "ratchet_identity_key");
+    const second = damaged(good, "ratchet_identity_key");
+
+    expect(merge_ratchet_key_history(null, [first], [second])).toEqual(
+      merge_ratchet_key_history(null, [second], [first]),
+    );
+  });
+
+  it("folds an exact copy and a copy with missing fields into one", () => {
+    const good = real_set();
+    const partial = { ...good, ratchet_signed_prekey: "" };
+
+    expect(merge_ratchet_key_history(null, [good], [{ ...good }])).toEqual([
+      good,
+    ]);
+    expect(merge_ratchet_key_history(null, [good], [partial])).toEqual([good]);
+    expect(merge_ratchet_key_history(null, [partial], [good])).toEqual([good]);
+  });
+
+  it.each(fields)(
+    "trims the copy whose %s doesn't match its public key first",
+    (field) => {
+      const good = real_set();
+      const other = damaged(good, field);
+      const filler = Array.from(
+        { length: RATCHET_PREVIOUS_KEYS_LIMIT - 1 },
+        (_, index) => ({
+          ratchet_identity_key: `ik-${index}`,
+          ratchet_identity_public: `ipub-${index}`,
+          ratchet_signed_prekey: `spk-${index}`,
+          ratchet_signed_prekey_public: `spkpub-${index}`,
+        }),
+      );
+      const kept = cap_ratchet_history(
+        [other, ...filler, good],
+        RATCHET_PREVIOUS_KEYS_LIMIT,
+      );
+
+      expect(kept).toHaveLength(RATCHET_PREVIOUS_KEYS_LIMIT);
+      expect(kept).toContainEqual(good);
+      expect(kept).not.toContainEqual(other);
+    },
+  );
 });

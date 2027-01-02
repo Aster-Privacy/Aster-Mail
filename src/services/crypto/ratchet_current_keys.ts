@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { EncryptedVault, RatchetKeySet } from "./key_manager_core";
+import { private_key_ids } from "./private_key_copies";
 
 import {
   account_key_set,
@@ -27,7 +28,12 @@ import {
 import { split_pq_pair } from "./ratchet_keys";
 
 export function key_set_fingerprint(keys: RatchetKeySet): string {
-  return `${keys.ratchet_identity_public}:${keys.ratchet_signed_prekey_public}:${keys.ratchet_pq_identity_public ?? ""}`;
+  return [
+    keys.ratchet_identity_public,
+    keys.ratchet_signed_prekey_public,
+    keys.ratchet_pq_identity_public ?? "",
+    ...private_key_ids(keys),
+  ].join(":");
 }
 
 function current_key_sets(

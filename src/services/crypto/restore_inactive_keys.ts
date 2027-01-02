@@ -34,13 +34,13 @@ import {
 } from "./key_manager";
 import {
   dedupe_ratchet_keys,
-  list_ratchet_key_sets,
   ratchet_key_set_id,
   retain_previous_ratchet_keys,
   type LegacyDerivedKek,
   type RatchetKeySet,
 } from "./key_manager_core";
-import { restore_key_history } from "./recovered_key_sets";
+import { private_key_ids } from "./private_key_copies";
+import { restorable_key_sets, restore_key_history } from "./recovered_key_sets";
 import { append_keks_to_list, serialize_kek_for_vault } from "./legacy_keks";
 import { base64_to_array } from "./base64";
 import { merge_set_aside_keks } from "./retired_storage_keks";
@@ -339,7 +339,7 @@ async function restore_archived_key_sets(
       }
 
       try {
-        recovered.push(list_ratchet_key_sets(old_vault));
+        recovered.push(restorable_key_sets(old_vault));
         recovered_keks.push(
           ...(await harvest_storage_keys(old_vault, old_password)),
         );
@@ -503,7 +503,7 @@ async function restore_inactive_key_sets_with_code_now(
           unlocked_keys.set(locked, open);
         }
 
-        recovered.push(list_ratchet_key_sets(old_vault));
+        recovered.push(restorable_key_sets(old_vault));
         recovered_keks.push(...harvest_vault_storage_keys(old_vault));
         opened.push(key_set.inactive_vault_id);
         password_bound.push(!carries_master_key(old_vault));
@@ -608,16 +608,15 @@ function holds_ratchet_sets(
   return needed.every((set) => {
     const id = ratchet_key_set_id(set);
 
-    return (
-      id === null ||
-      held.some(
-        (match) =>
-          match.id === id &&
-          Object.entries(set).every(
-            ([field, value]) =>
-              !value || match.set[field as keyof RatchetKeySet] === value,
-          ),
-      )
+    if (id === null) return private_key_ids(set).length === 0;
+
+    return held.some(
+      (match) =>
+        match.id === id &&
+        Object.entries(set).every(
+          ([field, value]) =>
+            !value || match.set[field as keyof RatchetKeySet] === value,
+        ),
     );
   });
 }

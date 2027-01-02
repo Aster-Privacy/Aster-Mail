@@ -26,6 +26,7 @@ import {
   pq_secret_match,
   type PqCopyCheck,
 } from "./pq_secret_copies";
+import { order_private_copies, private_keys_agree } from "./private_key_copies";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
@@ -105,7 +106,7 @@ export function cap_ratchet_history(
   count_limit: number | null = null,
   current: RatchetKeySet | null = null,
 ): RatchetKeySet[] {
-  const kept = [...sets];
+  const kept = [...working_copies_first(sets)];
   const limit = count_limit ?? sets.length;
   const is_held = pq_copy_check();
   let bytes = ratchet_history_bytes(kept);
@@ -167,7 +168,10 @@ export function merge_ratchet_key_sets(
 
   for (const { id, set } of sets) {
     const held_at = places.get(id) ?? [];
-    const place = held_at.find((at) => same_secret(merged[at], set));
+    const place = held_at.find(
+      (at) =>
+        private_keys_agree(merged[at], set) && same_secret(merged[at], set),
+    );
 
     if (place === undefined) {
       places.set(id, [...held_at, merged.push(set) - 1]);
@@ -176,7 +180,28 @@ export function merge_ratchet_key_sets(
     }
   }
 
-  return merged;
+  return working_copies_first(merged);
+}
+
+export function working_copies_first(sets: RatchetKeySet[]): RatchetKeySet[] {
+  const ordered = [...sets];
+  const places = new Map<string, number[]>();
+
+  sets.forEach((set, at) => {
+    const id = ratchet_key_set_id(set);
+
+    if (id !== null) places.set(id, [...(places.get(id) ?? []), at]);
+  });
+
+  for (const held_at of places.values()) {
+    if (held_at.length < 2) continue;
+
+    order_private_copies(held_at.map((at) => sets[at])).forEach((set, index) => {
+      ordered[held_at[index]] = set;
+    });
+  }
+
+  return ordered.every((set, at) => set === sets[at]) ? sets : ordered;
 }
 
 export function ratchet_key_set_id(set: RatchetKeySet): string | null {

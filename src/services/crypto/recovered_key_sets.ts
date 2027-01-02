@@ -23,32 +23,15 @@ import {
   fits_ratchet_history,
   list_ratchet_key_sets,
   ratchet_key_set_id,
+  stored_ratchet_key_set,
+  working_copies_first,
   type EncryptedVault,
   type RatchetKeySet,
 } from "./key_manager_core";
 import { pq_copy_check } from "./pq_secret_copies";
+import { private_key_ids } from "./private_key_copies";
 import { carry_displaced_ratchet_keys } from "./ratchet_key_continuity";
 import { VAULT_MAX_BYTES } from "./vault_cas_write";
-
-function private_scalar(private_jwk: string): string {
-  try {
-    const { d } = JSON.parse(private_jwk) as { d?: unknown };
-
-    return typeof d === "string" && d ? d.replace(/=+$/, "") : private_jwk;
-  } catch {
-    return private_jwk;
-  }
-}
-
-function private_key_ids(set: Partial<RatchetKeySet>): string[] {
-  return (["ratchet_identity_key", "ratchet_signed_prekey"] as const).flatMap(
-    (field) => {
-      const text = set[field];
-
-      return text ? [`${field}|${private_scalar(text)}`] : [];
-    },
-  );
-}
 
 function archived_key_sets(source: EncryptedVault): RatchetKeySet[] {
   return [
@@ -63,6 +46,16 @@ function archived_key_sets(source: EncryptedVault): RatchetKeySet[] {
     },
     ...(source.ratchet_previous_keys ?? []),
   ];
+}
+
+export function restorable_key_sets(source: EncryptedVault): RatchetKeySet[] {
+  const [current] = archived_key_sets(source);
+  const is_listed =
+    stored_ratchet_key_set(source) !== null ||
+    private_key_ids(current).length === 0;
+  const listed = list_ratchet_key_sets(source);
+
+  return is_listed ? listed : [current, ...listed];
 }
 
 export function key_sets_not_held(
@@ -132,7 +125,7 @@ export function add_while_it_fits(
     if (fits_ratchet_history(next)) kept = next;
   }
 
-  return kept;
+  return working_copies_first(kept);
 }
 
 function newest_sets_first(groups: RatchetKeySet[][]): RatchetKeySet[] {
@@ -155,7 +148,12 @@ export function restore_key_history(
   const held = vault.ratchet_previous_keys ?? [];
   const combined = dedupe_ratchet_keys(held, ...groups);
 
-  if (fits_ratchet_history(combined)) return { kept: combined, missing: [] };
+  if (
+    fits_ratchet_history(combined) &&
+    !loses_keys(combined, [...held, ...groups.flat()])
+  ) {
+    return { kept: combined, missing: [] };
+  }
 
   const kept = add_while_it_fits(
     held,

@@ -25,6 +25,7 @@ import {
   stored_ratchet_key_set,
 } from "./key_manager_core";
 import { pq_texts_are_held } from "./pq_secret_copies";
+import { private_keys_are_held } from "./private_key_copies";
 
 export function current_ratchet_key_set(
   vault: EncryptedVault | null | undefined,
@@ -117,6 +118,13 @@ function has_prekey(set: RatchetKeySet): boolean {
   return Boolean(set.ratchet_signed_prekey && set.ratchet_signed_prekey_public);
 }
 
+function secrets_are_held(
+  set: RatchetKeySet,
+  holders: RatchetKeySet[],
+): boolean {
+  return private_keys_are_held(set, holders) && pq_texts_are_held(set, holders);
+}
+
 function without_redundant_sets(
   current: RatchetKeySet | null,
   sets: RatchetKeySet[],
@@ -136,7 +144,7 @@ function without_redundant_sets(
       (other) => other.ratchet_identity_public === set.ratchet_identity_public,
     );
 
-    if (pq_texts_are_held(set, same_identity)) return false;
+    if (secrets_are_held(set, same_identity)) return false;
 
     held.push(set);
 
@@ -182,7 +190,7 @@ export function merge_ratchet_key_history(
 
     const id = key_set_id(set);
 
-    if (current && id === current_id && pq_texts_are_held(set, [current])) {
+    if (current && id === current_id && secrets_are_held(set, [current])) {
       continue;
     }
 

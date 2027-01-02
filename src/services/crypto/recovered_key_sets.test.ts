@@ -22,7 +22,11 @@ import type { EncryptedVault, RatchetKeySet } from "./key_manager_core";
 
 import { describe, expect, it } from "vitest";
 
-import { carry_fitting_ratchet_keys } from "./recovered_key_sets";
+import {
+  add_while_it_fits,
+  carry_fitting_ratchet_keys,
+  restore_key_history,
+} from "./recovered_key_sets";
 import { VAULT_MAX_BYTES } from "./vault_cas_write";
 
 function key_set(name: string): RatchetKeySet {
@@ -97,5 +101,92 @@ describe("carry_fitting_ratchet_keys", () => {
         ),
       ),
     ).toEqual(publics(server));
+  });
+});
+
+describe("add_while_it_fits", () => {
+  it("gives back the same list when nothing is added or moved", () => {
+    const one_copy_each = key_sets("held", 3);
+
+    expect(add_while_it_fits(one_copy_each, [])).toBe(one_copy_each);
+
+    const first = key_set("held-0");
+    const second = { ...first, ratchet_signed_prekey: "other-prekey" };
+    const settled = add_while_it_fits([first, second], []);
+
+    expect(settled).toHaveLength(2);
+    expect(add_while_it_fits(settled, [])).toBe(settled);
+  });
+});
+
+const private_jwk = (d: string) =>
+  JSON.stringify({ kty: "EC", crv: "P-256", d });
+
+describe("restore_key_history", () => {
+  const good_set = (): RatchetKeySet => ({
+    ...key_set("shared"),
+    ratchet_identity_key: private_jwk("good-identity"),
+    ratchet_signed_prekey: private_jwk("good-prekey"),
+  });
+
+  it.each(["ratchet_identity_key", "ratchet_signed_prekey"] as const)(
+    "keeps the restored copy when the held %s differs",
+    (field) => {
+      const held = { ...good_set(), [field]: private_jwk("other") };
+      const restored = restore_key_history(vault_with("current", [held]), [
+        [good_set()],
+      ]);
+
+      expect(restored.missing).toEqual([]);
+      expect(restored.kept).toHaveLength(2);
+      expect(restored.kept).toEqual(
+        expect.arrayContaining([held, good_set()]),
+      );
+    },
+  );
+
+  it.each(["ratchet_identity_key", "ratchet_signed_prekey"] as const)(
+    "reports the restored copy as missing when a long history has no room and the held %s differs",
+    (field) => {
+      const held = [
+        { ...good_set(), [field]: private_jwk("other") },
+        ...key_sets("held", 99),
+      ];
+      const restored = restore_key_history(vault_with("current", held), [
+        [good_set()],
+      ]);
+
+      expect(restored).toEqual({ kept: held, missing: [good_set()] });
+    },
+  );
+
+  it("keeps the restored copy when the current key differs", () => {
+    const vault = {
+      ...vault_with("current", []),
+      ...good_set(),
+      ratchet_identity_key: private_jwk("other"),
+    };
+
+    expect(restore_key_history(vault, [[good_set()]])).toEqual({
+      kept: [good_set()],
+      missing: [],
+    });
+  });
+
+  it("adds no second copy when only the key text differs", () => {
+    const held = good_set();
+    const restored = restore_key_history(vault_with("current", [held]), [
+      [
+        {
+          ...held,
+          ratchet_identity_key: JSON.stringify({
+            d: "good-identity",
+            kty: "EC",
+          }),
+        },
+      ],
+    ]);
+
+    expect(restored).toEqual({ kept: [held], missing: [] });
   });
 });

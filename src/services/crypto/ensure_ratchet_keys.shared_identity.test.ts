@@ -208,6 +208,55 @@ describe("rotate_shared_ratchet_identity", () => {
     });
   });
 
+  it.each([
+    [95, true],
+    [135, false],
+  ])(
+    "with a set only on this device and %i stored sets, rotating gives %s",
+    async (count, fits) => {
+      const key_set = (name: string) => ({
+        ratchet_identity_key: name.padEnd(5500, "."),
+        ratchet_identity_public: `${name}-public`,
+        ratchet_signed_prekey: `${name}-prekey`,
+        ratchet_signed_prekey_public: `${name}-prekey-public`,
+      });
+      const held = Array.from({ length: count }, (_, i) =>
+        key_set(`held-${i}`),
+      );
+      const sets = [...held, key_set("device")];
+
+      h.server = await encrypt_vault(
+        { ...shared_vault(), ratchet_previous_keys: held },
+        PASSWORD,
+      );
+      localStorage.setItem(
+        "astermail_encrypted_vault_user-A",
+        h.server.encrypted_vault,
+      );
+      localStorage.setItem(
+        "astermail_vault_nonce_user-A",
+        h.server.vault_nonce,
+      );
+      h.vault = { ...shared_vault(), ratchet_previous_keys: sets };
+
+      await expect(rotate_shared_ratchet_identity()).resolves.toBe(fits);
+
+      const publics = (h.written[0]?.ratchet_previous_keys ?? []).map(
+        (set) => set.ratchet_identity_public,
+      );
+
+      expect(publics.sort()).toEqual(
+        fits
+          ? [
+              "ipub-shared",
+              ...sets.map((set) => set.ratchet_identity_public),
+            ].sort()
+          : [],
+      );
+    },
+    30_000,
+  );
+
   it.each([87, 95])(
     "keeps %i stored sets and the shared one",
     async (count) => {

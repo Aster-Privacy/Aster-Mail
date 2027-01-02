@@ -308,6 +308,82 @@ describe("restore_inactive_key_sets", () => {
     expect(consume_inactive_key_set).toHaveBeenCalled();
   });
 
+  it.each(["ratchet_identity_key", "ratchet_signed_prekey"] as const)(
+    "saves the archived copy before it removes the archive when the held %s differs",
+    async (field) => {
+      const archived = key_set("shared-public");
+      const held = { ...archived, [field]: "other" };
+
+      get_vault_from_memory.mockReturnValue({
+        ...current_vault(),
+        ratchet_previous_keys: [held],
+      });
+      decrypt_vault.mockResolvedValue({ ...archived });
+      merge_recovered_identity_keys.mockResolvedValue({
+        previous_keys: ["identity", "archived-identity-relocked"],
+        legacy_identity_keys: [],
+        absorbed: [true],
+      });
+
+      const result = await restore_inactive_key_sets("old-password");
+      const saved = encrypt_vault.mock.calls.at(-1)![0] as ReturnType<
+        typeof current_vault
+      >;
+
+      expect(saved.ratchet_previous_keys).toEqual([
+        held,
+        expect.objectContaining(archived),
+      ]);
+      expect(result.incomplete).toBe(0);
+      expect(consume_inactive_key_set).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("keeps the archive when a set in it has a private key and no public key", async () => {
+    get_vault_from_memory.mockReturnValue(current_vault());
+    decrypt_vault.mockResolvedValue({
+      ...key_set("archived-public"),
+      ratchet_previous_keys: [
+        { ...key_set("unnamed"), ratchet_identity_public: "" },
+      ],
+    });
+    merge_recovered_identity_keys.mockResolvedValue({
+      previous_keys: ["identity", "archived-identity-relocked"],
+      legacy_identity_keys: [],
+      absorbed: [true],
+    });
+
+    const result = await restore_inactive_key_sets("old-password");
+
+    expect(result.incomplete).toBe(1);
+    expect(consume_inactive_key_set).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["an identity without its public key", { ratchet_identity_public: "" }, 1],
+    ["only a signed prekey", { ratchet_identity_key: "", ratchet_identity_public: "" }, 1],
+    ["an identity without a signed prekey", { ratchet_signed_prekey: "", ratchet_signed_prekey_public: "" }, 0],
+  ])(
+    "accounts for an archive whose current set has %s",
+    async (_name, missing, incomplete) => {
+      get_vault_from_memory.mockReturnValue(current_vault());
+      decrypt_vault.mockResolvedValue({
+        ...key_set("archived-public"),
+        ...missing,
+      });
+      merge_recovered_identity_keys.mockResolvedValue({
+        previous_keys: ["identity", "archived-identity-relocked"],
+        legacy_identity_keys: [],
+        absorbed: [true],
+      });
+
+      const result = await restore_inactive_key_sets("old-password");
+
+      expect(result.incomplete).toBe(incomplete);
+      expect(consume_inactive_key_set).toHaveBeenCalledTimes(1 - incomplete);
+    },
+  );
+
   describe("with a long key history", () => {
     const HISTORY_LIMIT = 480 * 1024;
     const large_sets = (name: string, count: number) =>

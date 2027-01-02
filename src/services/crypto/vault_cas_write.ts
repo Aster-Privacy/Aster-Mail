@@ -176,6 +176,7 @@ export interface VaultWriteRequest {
   owns_storage_key?: boolean;
   snapshot?: ServerVaultSnapshot;
   max_conflict_retries?: number;
+  required_rotation?: boolean;
   drop_legacy_keks?: string[];
   own_address_changes?: OwnAddressChanges;
 }
@@ -925,6 +926,7 @@ function adds_only_replaced_set(
 function outgrows_history(
   merged: EncryptedVault,
   server: EncryptedVault,
+  required_rotation: boolean,
 ): boolean {
   const sets = merged.ratchet_previous_keys ?? [];
 
@@ -937,7 +939,7 @@ function outgrows_history(
   }
 
   return (
-    !adds_only_replaced_set(merged, server) ||
+    (!required_rotation && !adds_only_replaced_set(merged, server)) ||
     new TextEncoder().encode(JSON.stringify(merged)).length > VAULT_MAX_BYTES
   );
 }
@@ -1016,7 +1018,10 @@ async function write_once(
     ),
   );
 
-  if (server && outgrows_history(merged, server)) {
+  if (
+    server &&
+    outgrows_history(merged, server, request.required_rotation === true)
+  ) {
     return { status: "failed", error: KEY_HISTORY_FULL };
   }
 

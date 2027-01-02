@@ -49,9 +49,9 @@ import { merge_identity_keys_with } from "./identity_key_materials";
 import { decrypt_vault } from "./key_manager";
 import {
   fits_ratchet_history,
-  list_ratchet_key_sets,
   ratchet_history_bytes,
 } from "./key_manager_core";
+import { restorable_key_sets } from "./recovered_key_sets";
 import { lock_unlocked_pgp_key } from "./key_manager_pgp_keygen";
 import { merge_set_aside_keks } from "./retired_storage_keks";
 import { unlock_private_key } from "./key_manager_pgp_unlocked_cache";
@@ -451,7 +451,7 @@ async function build_payload(
     legacy_identity_keys: [...(vault.legacy_identity_keys ?? [])],
     unlocked_keys,
     storage_keys,
-    ratchet_keys: list_ratchet_key_sets(vault),
+    ratchet_keys: restorable_key_sets(vault),
     set_aside_keks: [...(vault.set_aside_storage_keks ?? [])],
     unswept_keks: [...(vault.unswept_server_known_keks ?? [])],
     full_history: true,
