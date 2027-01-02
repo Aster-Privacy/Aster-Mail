@@ -628,6 +628,25 @@ describe("signing out every account", () => {
     );
   });
 
+  it("keeps each account's saved contact keys under its own name when told to erase none", async () => {
+    const { is_account_contact_key_entry } =
+      await import("@/services/crypto/storage_key_names");
+    const options = await wipe_options([]);
+    const saved = `ratchet_identity_pin_${FIRST}_h2_a`;
+
+    for (const key of [saved, `storage_name_key_${FIRST}`]) {
+      expect(options.keep_encrypted_entry?.(key)).toBe(true);
+      expect(is_account_contact_key_entry(key, FIRST)).toBe(true);
+      expect(is_account_contact_key_entry(key, SECOND)).toBe(false);
+    }
+    expect(keeps_history(options, `astermail_vault_lineage_${FIRST}`)).toBe(
+      true,
+    );
+    expect(
+      options.keep_encrypted_entry?.(`ratchet_state_${FIRST}_h2_a`),
+    ).toBe(false);
+  });
+
   it("erases every account's saved contact keys when no account is named", async () => {
     const options = await wipe_options();
 
