@@ -39,7 +39,7 @@ import {
   type LegacyDerivedKek,
   type RatchetKeySet,
 } from "./key_manager_core";
-import { private_key_ids } from "./private_key_copies";
+import { private_key_ids, with_derived_publics } from "./private_key_copies";
 import { restorable_key_sets, restore_key_history } from "./recovered_key_sets";
 import { append_keks_to_list, serialize_kek_for_vault } from "./legacy_keks";
 import { base64_to_array } from "./base64";
@@ -601,11 +601,11 @@ function holds_ratchet_sets(
   needed: RatchetKeySet[],
 ): boolean {
   const held = dedupe_ratchet_keys(
-    stored.ratchet_previous_keys,
-    retain_previous_ratchet_keys(stored),
+    stored.ratchet_previous_keys?.map(with_derived_publics),
+    retain_previous_ratchet_keys(stored).map(with_derived_publics),
   ).map((set) => ({ id: ratchet_key_set_id(set), set }));
 
-  return needed.every((set) => {
+  return needed.map(with_derived_publics).every((set) => {
     const id = ratchet_key_set_id(set);
 
     if (id === null) return private_key_ids(set).length === 0;
