@@ -25,6 +25,7 @@ import type { BlockedSenderResponse } from "@/services/api/blocked_senders";
 import type { AllowedSenderResponse } from "@/services/api/allowed_senders";
 
 import { base64_to_array } from "../base64";
+import { open_resealed_or_legacy } from "../reseal_mark";
 
 import { re_encrypt_collection } from "./key_helpers";
 
@@ -109,9 +110,9 @@ async function open_sender(
   key: CryptoKey,
 ): Promise<SenderText | null> {
   try {
-    const plaintext = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: base64_to_array(row.sender_data_nonce) },
+    const plaintext = await open_resealed_or_legacy(
       key,
+      base64_to_array(row.sender_data_nonce),
       base64_to_array(row.encrypted_sender_data),
     );
     const parsed = JSON.parse(new TextDecoder().decode(plaintext));
@@ -191,10 +192,7 @@ export async function re_encrypt_blocked_senders(
   const rows = resp.data.blocked_senders;
 
   return move_sender_rows(
-    [
-      ...rows.filter(is_blocked),
-      ...rows.filter((row) => !is_blocked(row)),
-    ],
+    [...rows.filter(is_blocked), ...rows.filter((row) => !is_blocked(row))],
     old_aes,
     new_aes,
     generate_blocked_token,

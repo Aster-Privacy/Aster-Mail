@@ -80,9 +80,14 @@ async function attempt<T>(
   return { data: await apply() };
 }
 
-function save_entry(email: string, mode: string, is_domain: boolean) {
+function save_entry(
+  email: string,
+  mode: string,
+  is_domain: boolean,
+  name?: string,
+) {
   return attempt("save", async () => {
-    const { encrypted, nonce } = await seal(h.new_key!, { email });
+    const { encrypted, nonce } = await seal(h.new_key!, { email, name });
     const entry = {
       id: `new-${email}`,
       sender_token: `new:${email}`,
@@ -143,8 +148,8 @@ vi.mock("@/services/api/blocked_senders", async (import_original) => ({
   ...(await import_original<typeof import("@/services/api/blocked_senders")>()),
   generate_sender_token: vi.fn(async (email: string) => `new:${email}`),
   block_sender: vi.fn(
-    async (email: string, _name: string, mode: string, is_domain: boolean) =>
-      save_entry(email, mode, is_domain),
+    async (email: string, name: string, mode: string, is_domain: boolean) =>
+      save_entry(email, mode, is_domain, name),
   ),
   bulk_unblock_senders_by_tokens: vi.fn(remove_entries),
 }));
@@ -152,13 +157,14 @@ vi.mock("@/services/api/blocked_senders", async (import_original) => ({
 vi.mock("@/services/api/allowed_senders", async (import_original) => ({
   ...(await import_original<typeof import("@/services/api/allowed_senders")>()),
   generate_sender_token: vi.fn(async (email: string) => `new:${email}`),
-  allow_sender: vi.fn(async (email: string, _name: string, domain: boolean) =>
-    save_entry(email, "spam", domain),
+  allow_sender: vi.fn(async (email: string, name: string, domain: boolean) =>
+    save_entry(email, "spam", domain, name),
   ),
   bulk_remove_allowed_senders_by_tokens: vi.fn(remove_entries),
 }));
 
 import { base64_to_array } from "../base64";
+import { encrypt_resealed_field, reseal_params } from "../reseal_mark";
 
 import { re_encrypt_contact_sync_sources } from "./contacts";
 import {
@@ -209,6 +215,26 @@ async function old_entry(
     is_domain,
     action: mode === "block" ? "delete" : "spam",
     mode,
+  };
+}
+
+async function rotated_entry(
+  email: string,
+  mode: string,
+  key = h.new_key!,
+): Promise<Entry> {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const sealed = await encrypt_resealed_field(
+    reseal_params(iv),
+    key,
+    new TextEncoder().encode(JSON.stringify({ email })),
+  );
+
+  return {
+    ...(await old_entry(email, mode)),
+    sender_token: `new:${email}`,
+    encrypted_sender_data: to_base64(new Uint8Array(sealed)),
+    sender_data_nonce: to_base64(iv),
   };
 }
 
@@ -297,6 +323,56 @@ describe.each([
     expect(await emails([h.new_key!])).toEqual(everyone);
   });
 
+  it("keeps the name of an entry", async () => {
+    const { encrypted, nonce } = await seal(old_key, {
+      email: "b@shop.example",
+      name: "B",
+    });
+
+    h.entries = [
+      {
+        ...(await old_entry("b@shop.example")),
+        encrypted_sender_data: encrypted,
+        sender_data_nonce: nonce,
+      },
+    ];
+
+    expect(await move(old_key, h.new_key!)).toBe(true);
+    expect(h.entries).toHaveLength(1);
+    expect(
+      JSON.parse(
+        (await opened(
+          h.new_key!,
+          h.entries[0].encrypted_sender_data,
+          h.entries[0].sender_data_nonce,
+        ))!,
+      ),
+    ).toEqual({ email: "b@shop.example", name: "B" });
+  });
+
+  it("recognizes an entry that storage rotation already saved", async () => {
+    const rotated = await rotated_entry("a@shop.example", "spam");
+
+    h.entries = [rotated, await old_entry("a@shop.example", "block")];
+
+    expect(await move(old_key, h.new_key!)).toBe(true);
+    expect(h.entries).toEqual([rotated]);
+    expect(h.calls).toEqual(["remove"]);
+  });
+
+  it("moves an entry that storage rotation saved with the old key", async () => {
+    h.entries = [
+      {
+        ...(await rotated_entry("a@shop.example", "block", old_key)),
+        sender_token: "old:a@shop.example",
+      },
+    ];
+
+    expect(await move(old_key, h.new_key!)).toBe(true);
+    expect(await emails([h.new_key!])).toEqual(["a@shop.example"]);
+    expect(h.entries).toHaveLength(1);
+  });
+
   it("saves and removes nothing on a second run", async () => {
     await move(old_key, h.new_key!);
     h.calls.length = 0;
@@ -320,6 +396,19 @@ describe("moving blocked senders", () => {
       ["new:a@shop.example", "block", false],
       ["new:shop.example", "spam", true],
     ]);
+  });
+
+  it.each([
+    ["delete", "block"],
+    ["spam", "spam"],
+  ])("reads the action %s of an entry without a mode", async (action, mode) => {
+    const entry = await old_entry("a@shop.example");
+
+    delete entry.mode;
+    h.entries = [{ ...entry, action }];
+
+    expect(await re_encrypt_blocked_senders(old_key, h.new_key!)).toBe(true);
+    expect(h.entries.map((row) => row.mode)).toEqual([mode]);
   });
 
   it("keeps a choice that was made after the reset", async () => {
