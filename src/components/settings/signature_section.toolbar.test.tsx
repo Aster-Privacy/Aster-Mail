@@ -288,7 +288,7 @@ async function open_editor() {
 }
 
 describe("SignatureSection toolbar (compose parity)", () => {
-  it("renders the shared compose format bar in a single row", async () => {
+  it("wraps the shared compose format bar so every tool stays visible", async () => {
     await render();
     await open_editor();
 
@@ -299,8 +299,8 @@ describe("SignatureSection toolbar (compose parity)", () => {
     const toolbar = toolbars[0] as HTMLElement;
 
     expect(toolbar.getAttribute("aria-label")).toBe("mail.text_formatting");
-    expect(toolbar.className).toContain("overflow-x-auto");
-    expect(toolbar.className).not.toContain("flex-wrap");
+    expect(toolbar.className).toContain("flex-wrap");
+    expect(toolbar.className).not.toContain("overflow-x-auto");
 
     const titles = [
       "mail.bold",
