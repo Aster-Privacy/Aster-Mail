@@ -106,7 +106,11 @@ async function decrypt_cached_vault(
       current_password,
     );
 
-    return { kind: "ok", vault, server_blob: null };
+    return {
+      kind: "ok",
+      vault: with_saved_vault_markers(user_id, vault),
+      server_blob: null,
+    };
   } catch (error) {
     return { kind: "error", reason: password_failure(error) };
   }

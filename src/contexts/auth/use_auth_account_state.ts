@@ -190,7 +190,10 @@ import {
   sign_out_unfinished,
 } from "@/lib/finish_sign_out_marker";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
-import { VaultRolledBackError } from "@/services/crypto/vault_generation";
+import {
+  VaultRolledBackError,
+  with_saved_vault_markers,
+} from "@/services/crypto/vault_generation";
 
 import { refuse_rolled_back_vault_with_notice } from "./rolled_back_vault_notice";
 
@@ -1267,7 +1270,7 @@ export function use_auth_account_state() {
   const login = useCallback(
     async (
       user: User,
-      vault: EncryptedVault,
+      opened_vault: EncryptedVault,
       passphrase: string,
       encrypted_vault?: string,
       vault_nonce?: string,
@@ -1275,6 +1278,8 @@ export function use_auth_account_state() {
       vault_recovered_write_count?: number,
       same_session: boolean = false,
     ) => {
+      const vault = with_saved_vault_markers(user.id, opened_vault);
+
       const previous_owner_id = get_last_vault_owner_id();
       let end_account_transition = (): void => {};
       const shared_sign_in = take_shared_sign_in(user.id);
@@ -1487,13 +1492,15 @@ export function use_auth_account_state() {
   const add_account = useCallback(
     async (
       user: User,
-      vault: EncryptedVault,
+      opened_vault: EncryptedVault,
       passphrase: string,
       encrypted_vault?: string,
       vault_nonce?: string,
       remember_on_device: boolean = true,
       vault_recovered_write_count?: number,
     ) => {
+      const vault = with_saved_vault_markers(user.id, opened_vault);
+
       end_session_confirmation();
       await finish_contact_cleanup_before_sign_in(user.id);
       refuse_rolled_back_vault_with_notice(
