@@ -468,6 +468,27 @@ describe("storage key gate", () => {
     expect(array_to_base64(writer.bytes!)).toBe(stored.data_kek);
   });
 
+  it("checks the key again at the next sign-in after it was let through", LONG_TEST, async () => {
+    server.legacy = true;
+    await unlock_weak_session();
+    await run_vault_step(PASSWORD);
+    clear_vault_from_memory();
+    server.legacy = false;
+
+    const { release } = hold_vault_step();
+
+    await unlock_weak_session();
+
+    const writer = track_writer();
+
+    await settle();
+    expect(writer.done).toBe(false);
+
+    release();
+    await writer.promise;
+    expect(array_to_base64(writer.bytes!)).not.toBe(password_key_b64);
+  });
+
   it("clears saved chats without waiting for the step", LONG_TEST, async () => {
     const { release } = hold_vault_step();
 
