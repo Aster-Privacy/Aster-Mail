@@ -53,7 +53,10 @@ interface TestKey {
   fingerprint: string;
 }
 
-async function make_key(name: string): Promise<TestKey> {
+async function make_key(
+  name: string,
+  passphrase = OLD_PASSPHRASE,
+): Promise<TestKey> {
   const { privateKey } = await openpgp.generateKey({
     type: "ecc",
     curve: "ed25519Legacy",
@@ -63,7 +66,7 @@ async function make_key(name: string): Promise<TestKey> {
   const read = await openpgp.readPrivateKey({ armoredKey: privateKey });
   const locked = await openpgp.encryptKey({
     privateKey: read,
-    passphrase: OLD_PASSPHRASE,
+    passphrase,
   });
 
   return {
@@ -254,6 +257,31 @@ describe("reseal_recovery_vault", () => {
         prekey.fingerprint,
       );
       expect(result.vault.signed_prekey).toBe("spk-public");
+    },
+    LONG_TEST,
+  );
+
+  it(
+    "opens keys with any accent form of the previous password",
+    async () => {
+      const identity = await make_key("identity", "Pass\u00e9-Earlier-1");
+
+      const result = await reseal_recovery_vault(
+        {
+          identity_key: identity.locked,
+          signed_prekey: "",
+          signed_prekey_private: "",
+          recovery_codes: ["CODE-1"],
+        },
+        new Map(),
+        NEW_PASSPHRASE,
+        "Passe\u0301-Earlier-1",
+      );
+
+      expect(result.identity_locked).toBe(false);
+      expect(await opens_with(result.vault.identity_key, NEW_PASSPHRASE)).toBe(
+        true,
+      );
     },
     LONG_TEST,
   );
