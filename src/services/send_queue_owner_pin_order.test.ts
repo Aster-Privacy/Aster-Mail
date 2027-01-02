@@ -1319,6 +1319,278 @@ describe("an account key first seen after mail from a known contact", () => {
   });
 });
 
+describe("files for a contact whose account key is unproven", () => {
+  const FILE = {
+    id: "file",
+    name: "plan.pdf",
+    size: "4",
+    size_bytes: 4,
+    mime_type: "application/pdf",
+    data: new Uint8Array([1, 2, 3, 4]).buffer,
+  } as Attachment;
+  const file_key = new Uint8Array(32).fill(9);
+
+  beforeEach(() => {
+    h.own_key = "own public key";
+  });
+
+  const key_text = btoa(String.fromCharCode(...file_key));
+
+  function seal_file() {
+    return encrypt_attachments_with_private_bcc(
+      [FILE],
+      { to: [CONTACT] },
+      true,
+      false,
+      [file_key],
+      SENDER,
+      new Set(),
+    );
+  }
+
+  async function reach(signer: OwnerKey, version: number): Promise<void> {
+    await publish("signed", true, signer);
+    h.bundle = { ...(h.bundle as object), x3dh_max_version: version };
+    await send_with_grant();
+    h.sealed_for = [];
+    h.sealed_texts = [];
+  }
+
+  function texts_for(key: string): string[] {
+    return h.sealed_texts
+      .filter((sealed) => sealed.keys.includes(key))
+      .map((sealed) => sealed.text);
+  }
+
+  it("are opened with the key listed in the message", async () => {
+    await receive_ratchet_mail();
+    await reach(other_owner, 3);
+
+    const [sealed] = await seal_file();
+
+    expect(Object.keys(sealed.recipient_metas ?? {})).toEqual([CONTACT]);
+    expect(texts_for(other_owner.publicKey).map((t) => JSON.parse(t))).toEqual([
+      { data_version: 2, filename: "", content_type: "", session_key: "" },
+    ]);
+    expect(h.sealed_texts.some(({ text }) => text.includes(key_text))).toBe(
+      true,
+    );
+    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([]);
+  });
+
+  it("are still reached when the first reply goes out on their session", async () => {
+    await receive_ratchet_mail();
+    await reach(other_owner, 3);
+    await store_entry("ratchet_identity_pin_", {
+      ...(await read_entry("ratchet_identity_pin_")),
+      x3dh_seen: 1,
+    });
+    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([]);
+
+    const [sealed] = await seal_file();
+
+    expect(Object.keys(sealed.recipient_metas ?? {})).toEqual([CONTACT]);
+  });
+
+  it("keep the list on a conversation that continues at 3", async () => {
+    await receive_ratchet_mail();
+    await reach(other_owner, 3);
+    await reach(other_owner, 3);
+
+    const [sealed] = await seal_file();
+
+    expect(Object.keys(sealed.recipient_metas ?? {})).toEqual([CONTACT]);
+    expect(
+      texts_for(other_owner.publicKey).some((text) => text.includes(key_text)),
+    ).toBe(false);
+  });
+
+  it("wait for one review on a conversation that continues below 3", async () => {
+    await receive_ratchet_mail();
+    await reach(other_owner, 2);
+    await reach(other_owner, 3);
+    await expect(seal_file()).rejects.toThrow(
+      en.errors.recipient_key_unconfirmed,
+    );
+    expect(h.sealed_texts).toEqual([]);
+    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([
+      CONTACT,
+    ]);
+    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
+    await reach(other_owner, 3);
+
+    const [sealed] = await seal_file();
+
+    expect(sealed).not.toHaveProperty("recipient_metas");
+    expect(texts_for(other_owner.publicKey)[0]).toContain(key_text);
+  });
+
+  it.each([
+    ["canceled", false],
+    ["approved later", true],
+  ])(
+    "leave the conversation readable when the review is %s",
+    async (_name, approve) => {
+      const inbox = new Map<string, unknown>();
+      const own = {
+        ratchet_identity_key: keys.identity_jwk,
+        ratchet_identity_public: keys.identity_public,
+        ratchet_signed_prekey: keys.signed_prekey_jwk,
+        ratchet_signed_prekey_public: keys.signed_prekey_public,
+        ratchet_pq_identity_key: keys.pq_identity_secret,
+        ratchet_pq_identity_public: keys.pq_identity_public,
+        ratchet_pq_identity_seed: keys.pq_identity_seed,
+      };
+
+      function swap(contents: Map<string, unknown>): Map<string, unknown> {
+        const saved = new Map(h.store);
+
+        h.store.clear();
+        for (const [name, value] of contents) h.store.set(name, value);
+        reset_storage_name_state();
+        reset_contact_entry_state();
+
+        return saved;
+      }
+
+      async function seal(text: string): Promise<RatchetEnvelope> {
+        const { encrypted_body } = await encrypt_for_recipients(
+          text,
+          [CONTACT],
+          SENDER,
+          issue_post_quantum_grant([CONTACT], {}),
+        );
+
+        return JSON.parse(encrypted_body);
+      }
+
+      async function open(envelope: RatchetEnvelope): Promise<string | null> {
+        const sent = swap(inbox);
+
+        h.vault = { identity_key: "", ...own };
+        try {
+          return await decrypt_ratchet_message(
+            CONTACT,
+            SENDER,
+            envelope,
+            h.vault as EncryptedVault,
+          );
+        } finally {
+          const received = swap(sent);
+
+          inbox.clear();
+          for (const [name, value] of received) inbox.set(name, value);
+          h.vault = sender_vault;
+        }
+      }
+
+      await receive_ratchet_mail();
+      await publish("signed", true, other_owner);
+      h.bundle = { ...(h.bundle as object), x3dh_max_version: 2 };
+      expect(await open(await seal("first"))).toBe("first");
+
+      const held = await seal("held");
+
+      await expect(seal_file()).rejects.toThrow(
+        en.errors.recipient_key_unconfirmed,
+      );
+
+      const prompt = vi.fn(async () => approve);
+
+      set_key_trust_prompt_handler(prompt);
+      expect(await confirm_unconfirmed_keys([CONTACT])).toBe(
+        approve ? "trusted" : "declined",
+      );
+      expect(prompt).toHaveBeenCalledTimes(1);
+
+      const next = await seal("next");
+
+      if (approve) {
+        await expect(seal_file()).resolves.toHaveLength(1);
+      } else {
+        await expect(seal_file()).rejects.toThrow(
+          en.errors.recipient_key_unconfirmed,
+        );
+      }
+
+      const later = await seal("later");
+      const positions = [held, next, later].map((envelope) => {
+        const { header } = Object.values(envelope.recipients)[0];
+
+        return `${header.dh_public}:${header.message_number}`;
+      });
+
+      expect(new Set(positions).size).toBe(3);
+      expect(await open(next)).toBe("next");
+      expect(await open(later)).toBe("later");
+    },
+  );
+
+  it("stay the same for a proven contact below 3", async () => {
+    await receive_ratchet_mail();
+    await note_owner_key_evidence(
+      CONTACT,
+      keys.identity_public,
+      await owner_key_fingerprint(owner.publicKey),
+    );
+    await reach(owner, 2);
+
+    const [sealed] = await seal_file();
+
+    expect(sealed).not.toHaveProperty("recipient_metas");
+    expect(texts_for(owner.publicKey)[0]).toContain(key_text);
+  });
+
+  it("need a review before a mailbox is shared with the contact", async () => {
+    await receive_ratchet_mail();
+    await reach(other_owner, 3);
+    expect(await find_unsaved_contacts([CONTACT])).toEqual([CONTACT]);
+    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
+    expect(await find_unsaved_contacts([CONTACT])).toEqual([]);
+  });
+
+  it("wait for one review when an app can't read the list", async () => {
+    await receive_ratchet_mail();
+    await reach(other_owner, 2);
+    await expect(seal_file()).rejects.toThrow(
+      en.errors.recipient_key_unconfirmed,
+    );
+    expect(h.sealed_texts).toEqual([]);
+    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([
+      CONTACT,
+    ]);
+    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
+    expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([]);
+
+    const [sealed] = await seal_file();
+
+    expect(sealed).not.toHaveProperty("recipient_metas");
+    expect(texts_for(other_owner.publicKey)[0]).toContain(key_text);
+  });
+
+  it.each([
+    ["a new contact", false],
+    ["a contact whose message named the key", true],
+  ])("keep their own sealed key for %s", async (_name, known) => {
+    if (known) {
+      await receive_ratchet_mail();
+      await note_owner_key_evidence(
+        CONTACT,
+        keys.identity_public,
+        await owner_key_fingerprint(owner.publicKey),
+      );
+    }
+    await reach(owner, 3);
+
+    const [sealed] = await seal_file();
+
+    expect(sealed).not.toHaveProperty("recipient_metas");
+    expect(texts_for(owner.publicKey).map((t) => JSON.parse(t))).toEqual([
+      expect.objectContaining({ filename: "plan.pdf", session_key: key_text }),
+    ]);
+  });
+});
+
 describe("a later identity signed by an unproven account key", () => {
   let later: Keys;
 

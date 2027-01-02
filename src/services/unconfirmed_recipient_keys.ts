@@ -28,6 +28,7 @@ import {
   own_address_lists,
   own_address_lists_generation,
 } from "./own_address_lists";
+import { next_body_lists_files } from "./listed_file_support";
 import { is_internal_recipient } from "./recipient_classification";
 import { learn_own_addresses, own_address_forms } from "./send_private_bcc";
 import { create_error } from "./send_queue_types";
@@ -37,11 +38,22 @@ import { get_recipient_public_key } from "@/services/api/keys";
 
 type OwnerKeyState = "first_contact" | "unconfirmed" | "other";
 
-async function owner_key_state(address: string): Promise<OwnerKeyState> {
+async function owner_key_state(
+  address: string,
+  sender_email: string | null,
+): Promise<OwnerKeyState> {
   const saved = await lookup_owner_key_pin(address);
 
   if (saved === "unreadable") return "other";
-  if (saved) return saved.late ? "unconfirmed" : "other";
+  if (saved) {
+    const unconfirmed =
+      saved.late ||
+      (saved.held &&
+        (sender_email === null ||
+          !(await next_body_lists_files(address, sender_email))));
+
+    return unconfirmed ? "unconfirmed" : "other";
+  }
 
   const identity = await identity_pin_presence(address);
 
@@ -71,12 +83,15 @@ async function without_own_addresses(
 
 async function addresses_in_state(
   addresses: string[],
+  sender_email: string | null,
   ...wanted: OwnerKeyState[]
 ): Promise<string[]> {
   const found: string[] = [];
 
   for (const address of addresses) {
-    if (wanted.includes(await owner_key_state(address))) found.push(address);
+    if (wanted.includes(await owner_key_state(address, sender_email))) {
+      found.push(address);
+    }
   }
 
   return found;
@@ -85,6 +100,7 @@ async function addresses_in_state(
 export function find_unsaved_contacts(addresses: string[]): Promise<string[]> {
   return addresses_in_state(
     unique_addresses(addresses),
+    null,
     "first_contact",
     "unconfirmed",
   );
@@ -126,7 +142,11 @@ export async function find_unconfirmed_contacts(
     unique_addresses(addresses),
     sender_email,
   );
-  const matches = await addresses_in_state(contacts, "unconfirmed");
+  const matches = await addresses_in_state(
+    contacts,
+    sender_email,
+    "unconfirmed",
+  );
 
   if (matches.length === 0) return [];
 
@@ -183,6 +203,7 @@ export async function attachment_first_contacts(
   return new Set(
     await addresses_in_state(
       unique_addresses(addresses.filter(is_internal_recipient)),
+      sender_email,
       "first_contact",
     ),
   );

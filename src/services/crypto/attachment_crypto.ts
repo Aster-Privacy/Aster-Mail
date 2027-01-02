@@ -299,6 +299,15 @@ async function encrypt_outside_copy(
   }
 }
 
+function empty_recipient_meta(): string {
+  return JSON.stringify({
+    data_version: 2,
+    filename: "",
+    content_type: "",
+    session_key: "",
+  } satisfies AttachmentMeta);
+}
+
 export async function encrypt_attachments_for_send(
   attachments: Attachment[],
   recipient_public_keys?: string[],
@@ -306,7 +315,14 @@ export async function encrypt_attachments_for_send(
   private_recipient_keys: Record<string, string[]> = {},
   sealed_copy_recipients: string[] | null = null,
   session_keys: Uint8Array[] | null = null,
+  listed_only_keys: Record<string, string> = {},
 ): Promise<EncryptedAttachmentForSend[]> {
+  const listed_only = Object.entries(listed_only_keys);
+
+  if (listed_only.length > 0 && !session_keys) {
+    throw new Error("attachment keys are not listed in the message");
+  }
+
   if (session_keys && session_keys.length !== attachments.length) {
     throw new Error("attachment key plan does not match the attachments");
   }
@@ -441,6 +457,14 @@ export async function encrypt_attachments_for_send(
         recipient_metas[recipient] = array_to_base64(
           new TextEncoder().encode(
             await encrypt_message_multi(JSON.stringify(meta), keys),
+          ),
+        );
+      }
+
+      for (const [recipient, key] of listed_only) {
+        recipient_metas[recipient] = array_to_base64(
+          new TextEncoder().encode(
+            await encrypt_message_multi(empty_recipient_meta(), [key]),
           ),
         );
       }

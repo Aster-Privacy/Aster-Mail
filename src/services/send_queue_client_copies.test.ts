@@ -195,7 +195,11 @@ describe("queue_email_to_server outside copies", () => {
     h.build_copies.mockResolvedValue({ "pal@example.com": "armored" });
 
     await queue_email_to_server(
-      { to: ["pal@example.com"], subject: "Visible subject", body: "Private body" },
+      {
+        to: ["pal@example.com"],
+        subject: "Visible subject",
+        body: "Private body",
+      },
       5,
     );
 
@@ -247,6 +251,31 @@ describe("queue_email_to_server outside copies", () => {
 
     expect(h.seal_attachments).toHaveBeenCalledTimes(1);
     expect(h.seal_attachments.mock.calls[0]![3]).toBe(true);
+  });
+
+  it("queues nothing when a file waits for a key review", async () => {
+    h.seal_attachments.mockRejectedValue(new Error("review"));
+
+    await queue_email_to_server(
+      {
+        to: ["friend@astermail.org"],
+        subject: "s",
+        body: "b",
+        attachments: [
+          {
+            id: "a",
+            name: "a.pdf",
+            size: "4",
+            size_bytes: 4,
+            mime_type: "application/pdf",
+            data: new Uint8Array(4).buffer,
+          },
+        ],
+      } as never,
+      5,
+    ).catch(() => undefined);
+    expect(h.seal_attachments).toHaveBeenCalledTimes(1);
+    expect(h.queue_email).not.toHaveBeenCalled();
   });
 
   it("skips copies for internal-only sends", async () => {
@@ -315,6 +344,29 @@ describe("execute_send outside copies", () => {
     expect(h.build_copies.mock.calls[0]![0].outside_recipients).toEqual([
       "pal@example.com",
     ]);
+  });
+
+  it("sends nothing when a file waits for a key review", async () => {
+    h.seal_attachments.mockRejectedValue(new Error("review"));
+
+    await execute_send(
+      queued({
+        to: ["friend@astermail.org"],
+        attachments: [
+          {
+            id: "a",
+            name: "a.pdf",
+            size: "4",
+            size_bytes: 4,
+            mime_type: "application/pdf",
+            data: new Uint8Array(4).buffer,
+          },
+        ],
+      }),
+    ).catch(() => undefined);
+
+    expect(h.seal_attachments).toHaveBeenCalledTimes(1);
+    expect(h.send_simple).not.toHaveBeenCalled();
   });
 
   it("keeps a visible subject on the direct copies when hiding is off", async () => {
@@ -475,20 +527,25 @@ describe("outside sends while Require encryption is unknown", () => {
   it.each([
     ["one outside recipient", ["pal@example.com"]],
     ["mixed recipients", ["friend@astermail.org", "pal@example.com"]],
-  ])("queues nothing for %s and sends after the setting loads", async (_, to) => {
-    const on_error = vi.fn();
-    const email = { to, subject: "Hello", body: "Body" };
+  ])(
+    "queues nothing for %s and sends after the setting loads",
+    async (_, to) => {
+      const on_error = vi.fn();
+      const email = { to, subject: "Hello", body: "Body" };
 
-    expect(await queue_email_to_server(email, 5, { on_error })).toBeNull();
-    expect(h.queue_email).not.toHaveBeenCalled();
-    expect(on_error).toHaveBeenCalledWith(unavailable());
+      expect(await queue_email_to_server(email, 5, { on_error })).toBeNull();
+      expect(h.queue_email).not.toHaveBeenCalled();
+      expect(on_error).toHaveBeenCalledWith(unavailable());
 
-    seed_known_preferences();
+      seed_known_preferences();
 
-    expect(await queue_email_to_server(email, 5, { on_error })).not.toBeNull();
-    expect(h.queue_email).toHaveBeenCalledTimes(1);
-    expect(on_error).toHaveBeenCalledTimes(1);
-  });
+      expect(
+        await queue_email_to_server(email, 5, { on_error }),
+      ).not.toBeNull();
+      expect(h.queue_email).toHaveBeenCalledTimes(1);
+      expect(on_error).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("does not take an unconfirmed off as the answer", async () => {
     const on_error = vi.fn();
@@ -498,7 +555,10 @@ describe("outside sends while Require encryption is unknown", () => {
         to: ["pal@example.com"],
         subject: "Hello",
         body: "Body",
-        encryption_options: { ...REQUIRED_ENCRYPTION, require_encryption: false },
+        encryption_options: {
+          ...REQUIRED_ENCRYPTION,
+          require_encryption: false,
+        },
       },
       5,
       { on_error },
@@ -832,7 +892,11 @@ describe("sent copy encryption evidence", () => {
     h.build_copies.mockResolvedValue({ "pal@example.com": "armored" });
 
     await queue_email_to_server(
-      { to: ["pal@example.com", "friend@astermail.org"], subject: "s", body: "b" },
+      {
+        to: ["pal@example.com", "friend@astermail.org"],
+        subject: "s",
+        body: "b",
+      },
       5,
     );
 
