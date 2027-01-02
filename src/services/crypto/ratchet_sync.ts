@@ -110,12 +110,33 @@ export class RatchetStateMissingError extends RatchetStateUnconfirmedError {
   }
 }
 
+export interface UnusableServerCopy {
+  conversation_id: string;
+  encrypted_state: string;
+  state_nonce: string;
+  version: number;
+  opened: boolean;
+  older: boolean;
+}
+
+export class RatchetStateUnusableCopyError extends RatchetStateUnconfirmedError {
+  readonly copy: UnusableServerCopy;
+
+  constructor(copy: UnusableServerCopy) {
+    super();
+    this.name = "RatchetStateUnusableCopyError";
+    this.copy = copy;
+  }
+}
+
 export class RatchetStateRefusedError extends Error {
+  readonly kind: string;
   readonly own_pending_write: boolean;
 
   constructor(kind: string, own_pending_write: boolean) {
     super(`Synced ratchet state refused: ${kind}`);
     this.name = "RatchetStateRefusedError";
+    this.kind = kind;
     this.own_pending_write = own_pending_write;
   }
 }
@@ -361,12 +382,12 @@ async function absorb_retired_state(
   return "absorbed";
 }
 
-async function open_state_from_server(
+async function open_under_sync_key(
   encrypted_state: string,
   state_nonce: string,
   sync_key: RatchetSyncKey,
   conversation_id: string,
-): Promise<OpenedState> {
+): Promise<OpenedState | null> {
   const bytes = base64_to_array(encrypted_state);
   const nonce = base64_to_array(state_nonce);
   const decoder = new TextDecoder();
@@ -410,17 +431,47 @@ async function open_state_from_server(
 
   const unbound = await try_decrypt(sync_key.compat_key, nonce, bytes);
 
-  if (unbound) {
-    return {
-      plaintext: decoder.decode(unbound),
-      opened_bound: false,
-      header: null,
-    };
-  }
+  return unbound
+    ? {
+        plaintext: decoder.decode(unbound),
+        opened_bound: false,
+        header: null,
+      }
+    : null;
+}
+
+export async function opens_under_sync_key(
+  copy: UnusableServerCopy,
+  sync_key: RatchetSyncKey,
+): Promise<boolean> {
+  return (
+    (await open_under_sync_key(
+      copy.encrypted_state,
+      copy.state_nonce,
+      sync_key,
+      copy.conversation_id,
+    )) !== null
+  );
+}
+
+async function open_state_from_server(
+  encrypted_state: string,
+  state_nonce: string,
+  sync_key: RatchetSyncKey,
+  conversation_id: string,
+): Promise<OpenedState> {
+  const current = await open_under_sync_key(
+    encrypted_state,
+    state_nonce,
+    sync_key,
+    conversation_id,
+  );
+
+  if (current) return current;
 
   const retired = await open_under_retired_key(
-    bytes,
-    nonce,
+    base64_to_array(encrypted_state),
+    base64_to_array(state_nonce),
     sync_key,
     conversation_id,
   );
@@ -1071,6 +1122,16 @@ interface ListedRatchetState {
   state_nonce?: string;
 }
 
+const MISPLACED_COPY_KINDS = ["rolled_back", "wrong_conversation", "unbound"];
+
+function is_misplaced_copy(error: unknown): boolean {
+  return (
+    error instanceof RatchetStateRefusedError &&
+    !error.own_pending_write &&
+    MISPLACED_COPY_KINDS.includes(error.kind)
+  );
+}
+
 export async function load_ratchet_for_merge(
   conversation_id: string,
   encryption_key: RatchetSyncKey,
@@ -1084,12 +1145,31 @@ export async function load_ratchet_for_merge(
 
   if (!record) return null;
 
-  return read_server_state_for_merge(
-    record.encrypted_state,
-    record.state_nonce,
-    encryption_key,
-    conversation_id,
-  );
+  try {
+    return await read_server_state_for_merge(
+      record.encrypted_state,
+      record.state_nonce,
+      encryption_key,
+      conversation_id,
+    );
+  } catch (error) {
+    const opened = is_misplaced_copy(error);
+
+    if (!opened && !(error instanceof RatchetStateUnreadableError)) {
+      throw error;
+    }
+
+    throw new RatchetStateUnusableCopyError({
+      conversation_id,
+      encrypted_state: record.encrypted_state,
+      state_nonce: record.state_nonce,
+      version: record.state_version,
+      opened,
+      older:
+        error instanceof RatchetStateRefusedError &&
+        error.kind === "rolled_back",
+    });
+  }
 }
 
 async function read_send_evidence(
@@ -1116,6 +1196,36 @@ export async function read_send_evidence_floor(
   return Math.max(floor, sealed);
 }
 
+const OLDER_COPY_RETRY_DELAYS_MS = [250, 750];
+
+async function load_settled_ratchet_for_merge(
+  conversation_id: string,
+  encryption_key: RatchetSyncKey,
+): Promise<ServerStateRead | null> {
+  const epoch = sync_epoch();
+
+  for (const delay of OLDER_COPY_RETRY_DELAYS_MS) {
+    try {
+      return await load_ratchet_for_merge(
+        conversation_id,
+        encryption_key,
+        true,
+      );
+    } catch (error) {
+      if (!(error instanceof RatchetStateUnusableCopyError)) throw error;
+      if (!error.copy.older) throw error;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, delay));
+
+    if (!same_account_open(epoch, encryption_key.user_id)) {
+      throw new RatchetStateUnconfirmedError();
+    }
+  }
+
+  return load_ratchet_for_merge(conversation_id, encryption_key, true);
+}
+
 export async function confirm_server_state_for_send(
   conversation_id: string,
   encryption_key: RatchetSyncKey,
@@ -1137,7 +1247,10 @@ export async function confirm_server_state_for_send(
   let read: ServerStateRead | null;
 
   try {
-    read = await load_ratchet_for_merge(conversation_id, encryption_key, true);
+    read = await load_settled_ratchet_for_merge(
+      conversation_id,
+      encryption_key,
+    );
   } catch (error) {
     return settle_confirm_error(error, ratchet, encryption_key);
   }

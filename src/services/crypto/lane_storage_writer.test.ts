@@ -54,6 +54,7 @@ const s = vi.hoisted(() => ({
   has_phrase: false,
   has_codes: true,
   codes_error: false,
+  refuses_backup: false,
   fingerprints: [] as string[],
   cleared: [] as ((event?: { same_owner: boolean }) => void)[],
 }));
@@ -139,6 +140,7 @@ vi.mock("./recovery_backup_refresh", () => ({
   recovery_codes_of: () => ["code"],
   refresh_recovery_backup: async (vault: EncryptedVault) => {
     s.backup_saves += 1;
+    if (s.refuses_backup) return false;
     s.backup_generation += 1;
     await record_recovery_backup_pairs(USER_ID, s.backup_generation, vault);
 
@@ -379,6 +381,7 @@ beforeEach(async () => {
   s.has_phrase = false;
   s.has_codes = true;
   s.codes_error = false;
+  s.refuses_backup = false;
   s.fingerprints = [];
   await record_recovery_backup_pairs(USER_ID, 4, s.held);
 });
@@ -567,6 +570,48 @@ describe("new lane keys", () => {
     expect(s.vault_reads).toBe(2);
   });
 
+  it("drop the saved vault and its timer when the vault is cleared", async () => {
+    const own = {
+      identity_jwk: s.held!.ratchet_identity_key!,
+      identity_public: s.held!.ratchet_identity_public!,
+      address_form: null,
+    };
+
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+
+    try {
+      await confirmed_storage_secret(own);
+      expect(vi.getTimerCount()).toBe(1);
+      s.cleared.forEach((wipe) => wipe({ same_owner: false }));
+      expect(vi.getTimerCount()).toBe(0);
+
+      const reading = confirmed_storage_secret(own);
+
+      s.cleared.forEach((wipe) => wipe({ same_owner: false }));
+      await reading;
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("read the saved vault once a day while the backup lists no pair", async () => {
+    localStorage.setItem(
+      `aster_recovery_backup_pairs:${USER_ID}`,
+      JSON.stringify({ generation: 4, pairs: [] }),
+    );
+    s.refuses_backup = true;
+    s.put_error = { error: "offline" };
+
+    await ensure();
+    expect(s.backup_saves).toBe(1);
+    expect(s.vault_reads).toBe(2);
+
+    later(2 * 60 * 60 * 1000);
+    await ensure();
+    expect(s.vault_reads).toBe(2);
+  });
+
   it("need no backup when the account has none", async () => {
     localStorage.clear();
     s.has_codes = false;
@@ -601,6 +646,26 @@ describe("new lane keys", () => {
 
     expect(await ensure()).toBe(false);
     expect(s.puts).toHaveLength(0);
+  });
+
+  it("read the saved vault rarely while a newer key is still good", async () => {
+    await record_recovery_backup_pairs(USER_ID, 4, await new_vault());
+    s.refuses_backup = true;
+    s.rows = [
+      await account_row(now() - 12 * DAY, s.held!.ratchet_pq_identity_key),
+    ];
+
+    expect(await ensure()).toBe(false);
+
+    const reads = s.vault_reads;
+
+    later(2 * 60 * 60 * 1000);
+    expect(await ensure()).toBe(false);
+    expect(s.vault_reads).toBe(reads);
+
+    later(23 * 60 * 60 * 1000);
+    expect(await ensure()).toBe(true);
+    expect(s.puts.map(is_sealed)).toEqual([true]);
   });
 
   it("still publish near the end when only the backup is behind", async () => {

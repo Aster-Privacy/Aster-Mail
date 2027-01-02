@@ -278,10 +278,6 @@ describe("adopting the synced state before a send", () => {
     });
 
     it.each([
-      [
-        "the copy is missing",
-        { error: "Not found", code: "NOT_FOUND", status: 404 },
-      ],
       ["the server refuses the lookup", { error: "Forbidden", status: 403 }],
       ["the server reports a conflict", { error: "Conflict", status: 409 }],
       ["the server sends an empty body", { data: null }],
@@ -308,14 +304,29 @@ describe("adopting the synced state before a send", () => {
       ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
     });
 
-    it("fails the send when the server replays an older copy", async () => {
+    it("asks for a new session when the copy is missing", async () => {
+      mock_get.mockResolvedValue({
+        error: "Not found",
+        code: "NOT_FOUND",
+        status: 404,
+      });
+
+      const ratchet = local_ratchet();
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, ratchet),
+      ).resolves.toEqual({ damaged_version: null });
+      expect(ratchet.adopt_state).not.toHaveBeenCalled();
+    });
+
+    it("asks for a new session when the server replays an older copy", async () => {
       mock_get.mockResolvedValue(await server_copy(key, conv, 3));
 
       const ratchet = local_ratchet();
 
       await expect(
         send_io.adopt_server_state_before_send(conv, ratchet),
-      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+      ).resolves.toEqual({ damaged_version: 3 });
       expect(ratchet.adopt_state).not.toHaveBeenCalled();
     });
 
@@ -415,18 +426,48 @@ describe("adopting the synced state before a send", () => {
       expect(floors.get(conv)).toBe(6);
     });
 
-    it("leaves the conversation unchanged if the second lookup is older", async () => {
+    it("asks for a new session if the second lookup is older", async () => {
       mock_get
         .mockResolvedValueOnce({ error: "Unavailable", status: 503 })
-        .mockResolvedValueOnce(await server_copy(key, conv, 4));
+        .mockResolvedValue(await server_copy(key, conv, 4));
+      const ratchet = local_ratchet();
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, ratchet),
+      ).resolves.toEqual({ damaged_version: 4 });
+      expect(mock_get).toHaveBeenCalledTimes(4);
+      expect(ratchet.adopt_state).not.toHaveBeenCalled();
+      expect(floors.get(conv)).toBe(5);
+    });
+
+    it("merges the current copy when only the first lookup is older", async () => {
+      mock_get
+        .mockResolvedValueOnce(await server_copy(key, conv, 4))
+        .mockResolvedValue(await server_copy(key, conv, 5));
+      const ratchet = local_ratchet();
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, ratchet),
+      ).resolves.toBeNull();
+      expect(mock_get).toHaveBeenCalledTimes(2);
+      expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+    });
+
+    it("stops asking again when the profile is reopened", async () => {
+      const older = await server_copy(key, conv, 4);
+
+      mock_get.mockResolvedValue(older);
+      setTimeout(() => {
+        profile.epoch += 2;
+      }, 100);
+
       const ratchet = local_ratchet();
 
       await expect(
         send_io.adopt_server_state_before_send(conv, ratchet),
       ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
-      expect(mock_get).toHaveBeenCalledTimes(2);
+      expect(mock_get).toHaveBeenCalledTimes(1);
       expect(ratchet.adopt_state).not.toHaveBeenCalled();
-      expect(floors.get(conv)).toBe(5);
     });
 
     it("stops a pending refresh when the profile is reopened", async () => {
@@ -605,7 +646,7 @@ describe("adopting the synced state before a send", () => {
 
         await expect(
           send_io.adopt_server_state_before_send(conv, local_ratchet()),
-        ).resolves.toBeUndefined();
+        ).resolves.toBeNull();
       },
     );
 
@@ -624,7 +665,7 @@ describe("adopting the synced state before a send", () => {
       if (rejection) {
         await expect(send).rejects.toBeInstanceOf(rejection);
       } else {
-        await expect(send).resolves.toBeUndefined();
+        await expect(send).resolves.toBeNull();
       }
       expect(mock_get).not.toHaveBeenCalled();
     });
@@ -638,18 +679,22 @@ describe("adopting the synced state before a send", () => {
 
       await expect(
         send_io.adopt_server_state_before_send(conv, ratchet),
-      ).resolves.toBeUndefined();
+      ).resolves.toBeNull();
       expect(wait_for_sync_encryption_key).toHaveBeenCalledTimes(1);
       expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
     });
 
-    it("fails the send when an older copy follows this device's failed upload", async () => {
+    it("asks for a new session when an older copy follows this device's failed upload", async () => {
       counters.set(RATCHET_SYNC_SEALED_PREFIX + conv, 6);
       mock_get.mockResolvedValue(await server_copy(key, conv, 4));
 
+      const ratchet = local_ratchet();
+
       await expect(
-        send_io.adopt_server_state_before_send(conv, local_ratchet()),
-      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+        send_io.adopt_server_state_before_send(conv, ratchet),
+      ).resolves.toEqual({ damaged_version: 4 });
+      expect(ratchet.adopt_state).not.toHaveBeenCalled();
+      expect(floors.get(conv)).toBe(5);
     });
   });
 
@@ -665,7 +710,7 @@ describe("adopting the synced state before a send", () => {
 
       await expect(
         send_io.adopt_server_state_before_send(conv, local_ratchet()),
-      ).resolves.toBeUndefined();
+      ).resolves.toBeNull();
     });
 
     it("keeps sending on the local state when the lookup stays unavailable", async () => {
@@ -675,7 +720,7 @@ describe("adopting the synced state before a send", () => {
 
       await expect(
         send_io.adopt_server_state_before_send(conv, ratchet),
-      ).resolves.toBeUndefined();
+      ).resolves.toBeNull();
       expect(mock_get).toHaveBeenCalledTimes(3);
       expect(ratchet.adopt_state).not.toHaveBeenCalled();
     });

@@ -251,10 +251,14 @@ export async function build_reseal_keys(
     ...fallback_roots,
   ]);
 
-  fallback_roots.forEach((raw) => zero_uint8_array(raw));
   const trusted_raws = collected_raws.filter(
     (raw) => !is_public_constant_kek_raw(raw),
   );
+  const copy_raws = trusted_raws.filter(
+    (raw) => !fallback_roots.some((root) => bytes_equal(root, raw)),
+  );
+
+  fallback_roots.forEach((raw) => zero_uint8_array(raw));
   const public_raws = collected_raws.filter((raw) =>
     is_public_constant_kek_raw(raw),
   );
@@ -279,7 +283,7 @@ export async function build_reseal_keys(
     trusted_raws.map((raw) => import_storage_aes_key(raw)),
   );
   const old_escrow = await Promise.all(
-    trusted_raws.map((raw) => derive_escrow_aes_key(raw)),
+    copy_raws.map((raw) => derive_escrow_aes_key(raw)),
   );
   const untrusted_escrow = await Promise.all(
     untrusted_raws.map((raw) => derive_escrow_aes_key(raw)),

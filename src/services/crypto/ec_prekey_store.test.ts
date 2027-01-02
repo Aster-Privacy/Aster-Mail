@@ -628,7 +628,7 @@ describe("one-time prekey secret store", () => {
 
     h.api_delete.mockResolvedValueOnce({ data: { success: true, deleted: true } });
     expect(await drop_server_ec_secret(KEY_ID)).toBe(true);
-    expect(await has_local_ec_one_time_secret(KEY_ID)).toBe(false);
+    expect(await has_local_ec_one_time_secret(KEY_ID)).toBe(true);
     expect(h.api_delete).toHaveBeenLastCalledWith(
       `/crypto/v1/keys/ec-prekeys/${KEY_ID}`,
     );

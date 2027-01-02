@@ -650,10 +650,7 @@ export async function drop_server_pq_secret(
 ): Promise<boolean> {
   if ((await delete_pq_secret_on_server(key_id)) !== "deleted") return false;
 
-  if (current && !current()) return false;
-  await delete_local_pq_secret(key_id, current);
-
-  return true;
+  return !current || current();
 }
 
 const pq_consumed_log = prekey_consumed_log("pq_prekey_consumed_");

@@ -637,25 +637,22 @@ describe("multi-device send collision avoidance", () => {
     expect(third.data.header.message_number).toBe(2);
   });
 
-  it("stops sending when the server hides a copy it confirmed", async () => {
+  it("starts a new session when the server hides a copy it confirmed", async () => {
     const sender_vault = make_vault((await generate_ratchet_keys())!);
     const recipient_vault = make_vault((await generate_ratchet_keys())!);
 
     h.bundle = bundle_for(recipient_vault);
 
-    await send("first", sender_vault);
+    const first = await send("first", sender_vault);
+
     h.serve_state = false;
 
-    h.vault = sender_vault;
-    await expect(
-      encrypt_for_ratchet_recipient(
-        SENDER,
-        RECIPIENT,
-        "recipient",
-        "second",
-        sender_vault,
-      ),
-    ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+    const second = await send("second", sender_vault);
+
+    expect(second.data.ephemeral_key).toBeTruthy();
+    expect(second.data.ephemeral_key).not.toBe(first.data.ephemeral_key);
+    expect(second.data.header.dh_public).not.toBe(first.data.header.dh_public);
+    expect(second.data.header.message_number).toBe(0);
   });
 
   it("stays on the encrypted path when another device left a copy under a retired key", async () => {

@@ -31,6 +31,8 @@ vi.mock("./ratchet_sync", async () => {
   return {
     confirm_server_state_for_send: vi.fn(),
     RatchetStateUnconfirmedError: class extends RatchetLookupUnavailableError {},
+    RatchetStateMissingError: class extends RatchetLookupUnavailableError {},
+    RatchetStateUnusableCopyError: class extends RatchetLookupUnavailableError {},
   };
 });
 
@@ -75,7 +77,7 @@ describe("adopt_server_state_before_send", () => {
 
     await expect(
       adopt_server_state_before_send("conv", fake_ratchet),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 
   it("keeps sending when no synced copy exists", async () => {
@@ -83,7 +85,7 @@ describe("adopt_server_state_before_send", () => {
 
     await expect(
       adopt_server_state_before_send("conv", fake_ratchet),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 
   it("fails the send when the synced copy cannot be merged", async () => {

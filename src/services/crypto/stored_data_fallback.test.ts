@@ -37,12 +37,19 @@ import {
 } from "./mail_metadata_core";
 import {
   build_reseal_keys,
+  derive_escrow_aes_key,
   open_under_old,
+  try_open,
 } from "./storage_rotation/reseal_keys";
-import { verify_with_storage_lookup_keys } from "./storage_write_key";
 import {
+  derive_storage_hmac_key,
+  verify_with_storage_lookup_keys,
+} from "./storage_write_key";
+import {
+  copy_unwiped,
   derive_fallback_storage_root,
   fallback_storage_roots,
+  load_fallback_storage_keys,
 } from "./stored_data_fallback";
 
 import {
@@ -438,5 +445,92 @@ describe("other readers", () => {
     const without_owner = await build_reseal_keys(vault);
 
     expect(await open_under_old(without_owner!, ciphertext, nonce)).toBeNull();
+  });
+
+  it("leave saved message copies out of the storage key change", async () => {
+    const earlier = crypto.getRandomValues(new Uint8Array(32));
+    const nonce = crypto.getRandomValues(new Uint8Array(12));
+    const text = new TextEncoder().encode("copy");
+    const seal = async (raw: Uint8Array) =>
+      new Uint8Array(
+        await crypto.subtle.encrypt(
+          { name: "AES-GCM", iv: nonce },
+          await derive_escrow_aes_key(raw),
+          text,
+        ),
+      );
+    const keys = (await build_reseal_keys(
+      make_vault({
+        ...own_keys,
+        legacy_keks: [earlier, base64_to_array(vector.root)].map((raw) => ({
+          k: array_to_base64(raw),
+        })) as EncryptedVault["legacy_keks"],
+      }),
+      { owner_id: vector.account_id },
+    ))!;
+    const open = async (copy: Uint8Array) =>
+      (
+        await Promise.all(
+          [...keys.old_escrow, ...keys.untrusted_escrow].map((key) =>
+            try_open(key, copy, nonce),
+          ),
+        )
+      ).filter(Boolean).length;
+
+    expect(keys.old_aes).toHaveLength(2);
+    expect(await open(await seal(earlier))).toBe(1);
+    expect(await open(await seal(base64_to_array(vector.root)))).toBe(0);
+  });
+});
+
+describe("held keys", () => {
+  it("are wiped when the vault is cleared", LONG_TEST, async () => {
+    await unlock(own_keys);
+
+    const [{ raw }] = await load_fallback_storage_keys();
+
+    expect(array_to_base64(raw)).toBe(vector.root);
+    clear_vault_from_memory();
+    expect(raw.every((byte) => byte === 0)).toBe(true);
+    expect(copy_unwiped(raw)).toBeNull();
+
+    await unlock(own_keys);
+    await expect_rows_open();
+  });
+
+  it("aren't returned when the vault is cleared meanwhile", async () => {
+    await unlock(own_keys);
+
+    const loading = load_fallback_storage_keys();
+
+    clear_vault_from_memory();
+    expect(await loading).toEqual([]);
+  });
+
+  it("never serve a check after they were wiped", LONG_TEST, async () => {
+    await unlock(own_keys);
+
+    const info = "contacts-integrity-test";
+    const data = new TextEncoder().encode("row");
+    const wiped_key = await derive_storage_hmac_key(new Uint8Array(32), info);
+    const signature = new Uint8Array(
+      await crypto.subtle.sign("HMAC", wiped_key, data),
+    );
+    const keys = await load_fallback_storage_keys();
+
+    keys.forEach(({ raw }) => raw.fill(0));
+    expect(await verify_with_storage_lookup_keys(info, signature, data)).toBe(
+      false,
+    );
+
+    const sealed = await encrypt_metadata(
+      create_default_metadata(),
+      new Uint8Array(32),
+      MAIL_METADATA_CONTEXT,
+    );
+
+    expect(
+      await decrypt_mail_metadata(sealed!.encrypted_data, sealed!.nonce),
+    ).toBeNull();
   });
 });

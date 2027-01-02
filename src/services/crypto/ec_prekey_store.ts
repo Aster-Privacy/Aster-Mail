@@ -512,10 +512,7 @@ export async function drop_server_ec_secret(
     return false;
   }
 
-  if (current && !current()) return false;
-  await delete_local_ec_one_time_secret(key_id, current);
-
-  return true;
+  return !current || current();
 }
 
 export function reset_ec_one_time_missing_cache(): void {
