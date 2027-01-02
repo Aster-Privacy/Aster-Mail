@@ -36,6 +36,7 @@ import {
   type RecipientPinSnapshot,
 } from "./ratchet_identity_pin";
 import { known_account_signature } from "./known_account_signature";
+import { names_other_owner } from "./owner_key_evidence";
 import { KeyPinUnavailableError } from "./ratchet_types";
 import { get_peer_identity_event } from "./ratchet_verification_status";
 import { lookup_parts, owner_unconfirmed } from "./recipient_lookup_parts";
@@ -267,7 +268,10 @@ export async function describe_recipient_identity_change(
 
   if (
     current_owner &&
-    (pins.owner_unreviewed || pins.owner_fingerprint !== current_owner)
+    (pins.owner_unreviewed ||
+      pins.owner_fingerprint !== current_owner ||
+      (current_kem &&
+        (await names_other_owner(pin_id, current_kem, current_owner))))
   ) {
     fingerprints.push({
       kind: "account",

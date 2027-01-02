@@ -1345,7 +1345,7 @@ export async function trust_recipient_keys(
       if (kem_identity_key) {
         await confirm_first_contact_in_lock(slot, kem_identity_key);
       }
-      await settle_named_owner_in_lock(slot, history);
+      await settle_named_owner_in_lock(slot, history, owner_fingerprint);
       await note_accepted_pin_in_lock(
         slot,
         fingerprint,

@@ -50,8 +50,10 @@ vi.mock("./contact_entries", () => ({
     storage_key: {},
   })),
   read_contact_entry: vi.fn(
-    async (_prefix: string, slot: { contact: { id: string } }) => {
-      const value = entries.get(slot.contact.id);
+    async (prefix: string, slot: { contact: { id: string } }) => {
+      const value = prefix.startsWith("safety_number_verified_")
+        ? entries.get(slot.contact.id)
+        : undefined;
 
       if (state.shared_unreadable) {
         return { state: "unreadable", shared: true };

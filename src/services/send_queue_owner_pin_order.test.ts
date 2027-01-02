@@ -223,6 +223,7 @@ import {
 } from "./send_queue_recipients";
 import {
   account_keys_in_use,
+  file_key_review,
   note_account_keys_reached,
 } from "./account_key_standing";
 import { queue_email_to_server } from "./send_queue";
@@ -251,11 +252,14 @@ import {
   lookup_owner_key_pin,
   open_pin_contact,
   owner_key_fingerprint,
+  read_sender_history,
+  trust_recipient_keys,
 } from "@/services/crypto/ratchet_identity_pin";
 import {
   first_owner_key_proof,
   note_owner_key_evidence,
 } from "@/services/crypto/owner_key_evidence";
+import { settle_named_owner_in_lock } from "@/services/crypto/owner_pin_order";
 import { generate_ratchet_keys } from "@/services/crypto/ratchet_manager";
 import { decrypt_ratchet_message } from "@/services/crypto/ratchet_decrypt";
 import { clear_ratchet_lookup_misses } from "@/services/crypto/ratchet_prekey_bundle";
@@ -263,6 +267,7 @@ import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_ver
 import {
   describe_recipient_identity_change,
   get_recipient_identity_status,
+  trust_recipient_identity,
 } from "@/services/crypto/recipient_identity_check";
 import {
   authenticate_sender_identity,
@@ -1831,6 +1836,45 @@ describe("files for a contact", () => {
     await expect_review_for_each_named_key(1);
   });
 
+  it("show the saved account key after Trust key when a message names another", async () => {
+    await receive_ratchet_mail();
+    await serve(3);
+    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
+    expect(
+      (await describe_recipient_identity_change(CONTACT)).fingerprints,
+    ).toEqual([]);
+    await name_fingerprint("ab".repeat(20));
+    expect(
+      (await describe_recipient_identity_change(CONTACT)).fingerprints,
+    ).toEqual([
+      {
+        kind: "account",
+        prior_fingerprint: "",
+        new_fingerprint: await owner_key_fingerprint(owner.publicKey),
+      },
+    ]);
+  });
+
+  it("are still reviewed after only the identity key was accepted", async () => {
+    await receive_ratchet_mail();
+    await serve(3);
+    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
+    await name_fingerprint("ab".repeat(20));
+    expect(
+      await trust_recipient_keys(
+        CONTACT,
+        keys.identity_public,
+        null,
+        null,
+        false,
+        true,
+      ),
+    ).toBe("trusted");
+    await expect(seal_file()).rejects.toThrow(
+      en.errors.recipient_key_unconfirmed,
+    );
+  });
+
   it("aren't sealed to a held key while message proofs can't be read", async () => {
     await receive_ratchet_mail();
     await serve(3, other_owner);
@@ -2088,6 +2132,70 @@ describe("a later identity signed by an unproven account key", () => {
       is_encrypted: true,
     });
     expect(accept).toHaveBeenCalledTimes(1);
+  });
+
+  async function accept_shown_keys(): Promise<(string | undefined)[]> {
+    const change = await describe_recipient_identity_change(CONTACT);
+
+    expect(await trust_recipient_identity(CONTACT, change.keys)).toBe(
+      "trusted",
+    );
+
+    return change.fingerprints.map(({ kind }) => kind);
+  }
+
+  async function name_later_key(): Promise<void> {
+    await note_owner_key_evidence(
+      CONTACT,
+      later.identity_public,
+      "ab".repeat(20),
+    );
+  }
+
+  it("keeps the file review when the account key isn't published", async () => {
+    await publish("signed", true, other_owner);
+    await send_with_grant();
+    await publish_later(other_owner);
+    await name_later_key();
+    h.owner = "";
+    expect(await accept_shown_keys()).toEqual(["identity"]);
+    expect(await file_key_review(CONTACT)).toBe("unconfirmed");
+  });
+
+  it("shows an accepted account key again when a message names another", async () => {
+    await receive_ratchet_mail();
+    await publish("signed", true, other_owner);
+    await send_with_grant();
+    await accept_shown_keys();
+    await publish_later(other_owner);
+    await name_later_key();
+    expect(await accept_shown_keys()).toEqual(["account", "identity"]);
+    expect(await file_key_review(CONTACT)).toBe("none");
+  });
+
+  it("keeps the file review when a different saved key was compared", async () => {
+    await publish("signed", true, other_owner);
+    await send_with_grant();
+    await note_owner_key_evidence(
+      CONTACT,
+      keys.identity_public,
+      "ab".repeat(20),
+    );
+
+    const slot = (await open_pin_contact(CONTACT))!;
+    const settle = async (compared: OwnerKey) =>
+      with_contact_lock(slot, async () =>
+        settle_named_owner_in_lock(
+          slot,
+          await read_sender_history(slot),
+          await owner_key_fingerprint(compared.publicKey),
+        ),
+      );
+
+    await settle(owner);
+    expect(await file_key_review(CONTACT)).toBe("unconfirmed");
+    await settle(other_owner);
+    expect(await file_key_review(CONTACT)).toBe("none");
   });
 
   it("follows a contact whose message named the account key", async () => {

@@ -203,6 +203,19 @@ export async function named_owner_key(
   return newest_named_owner(slot, await known_identities(slot, history));
 }
 
+export async function names_other_owner(
+  pin_id: string,
+  identity: string,
+  owner_fingerprint: string,
+): Promise<boolean> {
+  const slot = await open_contact(pin_id).catch(() => null);
+
+  return (
+    slot !== null &&
+    (await proof_for(slot, [identity], owner_fingerprint)) === "conflict"
+  );
+}
+
 export async function owner_key_standing(
   slot: ContactSlot,
   history: ContactRead<string[]>,

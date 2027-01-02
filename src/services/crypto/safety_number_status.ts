@@ -311,7 +311,11 @@ async function save_verification_in_lock(
       slot,
       compared_fingerprint,
     );
-    await settle_named_owner_in_lock(slot, await read_sender_history(slot));
+    await settle_named_owner_in_lock(
+      slot,
+      await read_sender_history(slot),
+      view.contact_fingerprint,
+    );
   } catch (error) {
     if (previous && previous !== "unreadable") {
       await write_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot, previous);

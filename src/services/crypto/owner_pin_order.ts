@@ -252,10 +252,12 @@ export async function vouch_owner_pin_in_lock(
 export async function settle_named_owner_in_lock(
   slot: ContactSlot,
   history: ContactRead<string[]> | null,
+  accepted: string | null,
 ): Promise<void> {
   const owner = await load_owner_pin(slot);
 
   if (owner.state !== "found" || owner.conflict) return;
+  if (owner.value.fingerprint.toLowerCase() !== accepted?.toLowerCase()) return;
 
   const named = await named_owner_key(slot, history);
 
