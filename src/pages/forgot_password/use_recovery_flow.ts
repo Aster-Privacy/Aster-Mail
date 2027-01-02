@@ -912,6 +912,7 @@ export function use_recovery_flow() {
       previous,
       session.vault_write_count,
       session.email,
+      backup_user_id || null,
     );
     const identity_locked = resealed.identity_locked;
     const replaced = identity_locked

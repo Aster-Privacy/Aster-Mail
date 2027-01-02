@@ -31,9 +31,12 @@ import {
   retained_identity_key_materials,
 } from "./identity_key_materials";
 import { load_openpgp } from "./openpgp_loader";
+import { stored_contact_history_owners } from "./account_contact_history";
 import {
   read_vault_generation_pin,
   recovered_vault_generation,
+  vault_ownership,
+  with_readable_vault_markers,
 } from "./vault_generation";
 
 import { get_all_accounts } from "@/services/account_manager";
@@ -143,25 +146,49 @@ async function reseal_key(
   return reprotect_with_previous(armored, previous_password, new_password);
 }
 
-export async function recovery_device_pin(
+async function listed_account_ids(
   account_address: string | null,
-): Promise<number> {
+): Promise<{ all: string[]; matching: string[] }> {
   const address = account_address?.trim().toLowerCase();
-
-  if (!address) return 0;
 
   try {
     const accounts = await get_all_accounts();
 
-    return Math.max(
-      0,
-      ...accounts
-        .filter((account) => account.user?.email?.toLowerCase() === address)
-        .map((account) => read_vault_generation_pin(account.user.id)),
-    );
+    return {
+      all: accounts.map((account) => account.id),
+      matching: accounts
+        .filter(
+          (account) =>
+            !!address && account.user?.email?.trim().toLowerCase() === address,
+        )
+        .map((account) => account.id),
+    };
   } catch {
-    return 0;
+    return { all: [], matching: [] };
   }
+}
+
+export async function recovery_account_ids(
+  vault: EncryptedVault,
+  account_address: string | null,
+  backup_user_id: string | null,
+): Promise<string[]> {
+  if (backup_user_id) return [backup_user_id];
+
+  const listed = await listed_account_ids(account_address);
+
+  if (listed.matching.length > 0) return listed.matching;
+
+  const unlisted = stored_contact_history_owners().filter(
+    (id) => !listed.all.includes(id),
+  );
+  const same_keys = unlisted.filter(
+    (id) => vault_ownership(id, vault) === "lineage",
+  );
+
+  if (same_keys.length > 0) return same_keys;
+
+  return unlisted.length === 1 ? unlisted : [];
 }
 
 export async function reseal_recovery_vault(
@@ -171,6 +198,7 @@ export async function reseal_recovery_vault(
   previous_password: string | null,
   server_write_count: number | null = null,
   account_address: string | null = null,
+  backup_user_id: string | null = null,
 ): Promise<RecoveryVaultReseal> {
   const locked_identity = await recovery_locked_identity_key(
     source,
@@ -264,11 +292,21 @@ export async function reseal_recovery_vault(
     (await is_locked_pgp_key(vault.identity_key)) &&
     !(await private_key_unlocks(vault.identity_key, new_password));
 
-  vault.vault_generation = recovered_vault_generation(
+  const account_ids = await recovery_account_ids(
+    source,
+    account_address,
+    backup_user_id,
+  );
+  const marked = account_ids.reduce(
+    (current, id) => with_readable_vault_markers(id, current),
+    vault,
+  );
+
+  marked.vault_generation = recovered_vault_generation(
     server_write_count,
-    await recovery_device_pin(account_address),
+    Math.max(0, ...account_ids.map(read_vault_generation_pin)),
     source,
   );
 
-  return { vault, identity_locked };
+  return { vault: marked, identity_locked };
 }
