@@ -169,6 +169,38 @@ function parse_key_record(record: string | null): SavedKeyRecord | null {
   }
 }
 
+function holds_recorded_keys(
+  user_id: string,
+  vault: KeyRecordVault,
+  saved: SavedKeyRecord,
+): boolean {
+  const held = new Set(collect_key_ids(user_id, vault).ids);
+
+  return saved.ids.every((id) => held.has(id));
+}
+
+export function readable_vault_markers(
+  user_id: string,
+  vault: KeyRecordVault,
+  record: string | null,
+): VaultMarkers | null {
+  const saved = parse_key_record(record);
+  const markers = saved
+    ? open_vault_markers(user_id, vault.data_kek, saved.markers)
+    : null;
+
+  if (!saved || !markers) return null;
+  if (holds_recorded_keys(user_id, vault, saved)) return markers;
+
+  const {
+    escrow_format: _escrow_format,
+    prekey_seal_migrated: _prekey_seal_migrated,
+    ...carried
+  } = markers;
+
+  return carried;
+}
+
 export function recorded_vault_markers(
   user_id: string,
   vault: KeyRecordVault,
@@ -178,9 +210,7 @@ export function recorded_vault_markers(
 
   if (!saved) return null;
 
-  const held = new Set(collect_key_ids(user_id, vault).ids);
-
-  if (!saved.ids.every((id) => held.has(id))) return null;
+  if (!holds_recorded_keys(user_id, vault, saved)) return null;
 
   return open_vault_markers(user_id, vault.data_kek, saved.markers);
 }

@@ -43,10 +43,12 @@ vi.mock("@/services/account_manager", () => ({
   ],
 }));
 
+import reset_numbers from "./__fixtures__/reset_number_vectors.json";
 import { reseal_recovery_vault } from "./recovery_vault_reseal";
 import {
   is_rolled_back_vault,
   pin_vault_generation,
+  recovered_vault_generation,
   vault_generation,
 } from "./vault_generation";
 
@@ -54,6 +56,7 @@ const USER_ID = "user-recovered";
 const OLD_PASSPHRASE = "Old-Passw0rd-before-reset";
 const NEW_PASSPHRASE = "New-Passw0rd-after-reset";
 const PINNED = 10;
+const STEP = reset_numbers.step;
 const LONG_TEST = 120000;
 
 async function identity(): Promise<{ locked: string; unlocked: string }> {
@@ -114,7 +117,7 @@ describe("vault recovered from an older backup", () => {
     async () => {
       const vault = await recover_from_backup(PINNED);
 
-      expect(vault_generation(vault)).toBe(PINNED + 1);
+      expect(vault_generation(vault)).toBe(PINNED + STEP);
       expect(is_rolled_back_vault(USER_ID, vault)).toBe(false);
     },
     LONG_TEST,
@@ -125,7 +128,7 @@ describe("vault recovered from an older backup", () => {
     async () => {
       const vault = await recover_from_backup(null);
 
-      expect(vault_generation(vault)).toBe(PINNED - 2);
+      expect(vault_generation(vault)).toBe(PINNED - 3 + STEP);
     },
     LONG_TEST,
   );
@@ -135,7 +138,7 @@ describe("vault recovered from an older backup", () => {
     async () => {
       const vault = await recover_from_backup(2 ** 50);
 
-      expect(vault_generation(vault)).toBe(PINNED - 2);
+      expect(vault_generation(vault)).toBe(PINNED - 3 + STEP);
     },
     LONG_TEST,
   );
@@ -144,7 +147,7 @@ describe("vault recovered from an older backup", () => {
     async () => {
       const vault = await recover_from_backup(PINNED - 5, ACCOUNT_ADDRESS);
 
-      expect(vault_generation(vault)).toBe(PINNED + 1);
+      expect(vault_generation(vault)).toBe(PINNED + STEP);
       expect(is_rolled_back_vault(USER_ID, vault)).toBe(false);
     },
     LONG_TEST,
@@ -155,7 +158,7 @@ describe("vault recovered from an older backup", () => {
     async () => {
       const vault = await recover_from_backup(null, ACCOUNT_ADDRESS);
 
-      expect(vault_generation(vault)).toBe(PINNED + 1);
+      expect(vault_generation(vault)).toBe(PINNED + STEP);
       expect(is_rolled_back_vault(USER_ID, vault)).toBe(false);
     },
     LONG_TEST,
@@ -177,7 +180,7 @@ describe("vault recovered from an older backup", () => {
         ACCOUNT_ADDRESS,
       );
 
-      expect(vault_generation(second)).toBe(PINNED + 4);
+      expect(vault_generation(second)).toBe(PINNED + 2 + 2 * STEP);
       expect(is_rolled_back_vault(USER_ID, second)).toBe(false);
     },
     LONG_TEST,
@@ -196,4 +199,13 @@ describe("vault recovered from an older backup", () => {
     },
     LONG_TEST,
   );
+});
+
+describe("number of a vault written by a reset", () => {
+  it.each(reset_numbers.cases)("$name", ({ backup, saved, expected }) => {
+    expect(
+      recovered_vault_generation(null, saved, vault_at(backup, "identity")),
+    ).toBe(expected);
+    expect(expected).toBeLessThanOrEqual(reset_numbers.largest);
+  });
 });

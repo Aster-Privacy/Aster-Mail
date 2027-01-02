@@ -30,6 +30,7 @@ import {
 import { KEPT_CONTACT_OWNER_PREFIX } from "./kept_contact_key_owner";
 import {
   type KeyRecordVault,
+  readable_vault_markers,
   recorded_vault_markers,
   vault_key_record,
 } from "./vault_key_record";
@@ -51,6 +52,7 @@ type GenerationVault = Pick<
 const LINEAGE_DOMAIN = "aster-vault-lineage-v1:";
 const MAX_LINEAGE_ENTRIES = 64;
 const MAX_SERVER_WRITE_COUNT = 2 ** 40;
+const RESET_GENERATION_STEP = 2 ** 16;
 
 export const TOKEN_FLOOR_KEY_PREFIX = "astermail_account_key_floor:";
 
@@ -267,6 +269,23 @@ export function with_saved_vault_markers<T extends GenerationVault>(
   const markers = saved_markers(user_id, vault);
 
   return markers ? with_vault_markers(vault, markers) : vault;
+}
+
+export function with_readable_vault_markers<T extends GenerationVault>(
+  user_id: string,
+  vault: T,
+): T {
+  try {
+    const markers = readable_vault_markers(
+      user_id,
+      vault,
+      localStorage.getItem(key_record_key(user_id)),
+    );
+
+    return markers ? with_vault_markers(vault, markers) : vault;
+  } catch {
+    return vault;
+  }
 }
 
 export function vault_ownership(
@@ -717,13 +736,14 @@ export function recovered_vault_generation(
   device_pin: unknown,
   ...vaults: GenerationVault[]
 ): number {
-  return (
-    Math.max(
-      trusted_generation_floor(server_write_count),
-      trusted_generation_floor(device_pin),
-      ...vaults.map((vault) => vault_generation(vault)),
-    ) + 1
+  const highest = Math.max(
+    trusted_generation_floor(server_write_count),
+    trusted_generation_floor(device_pin),
+    ...vaults.map((vault) => vault_generation(vault)),
   );
+  const raised = highest + RESET_GENERATION_STEP;
+
+  return raised <= MAX_SERVER_WRITE_COUNT ? raised : highest + 1;
 }
 
 function retire_replaced_lineage(user_id: string, facts: VaultFacts): void {

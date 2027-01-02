@@ -1,0 +1,48 @@
+{
+  "step": 65536,
+  "largest": 1099511627776,
+  "cases": [
+    {
+      "name": "backup number is the highest",
+      "backup": 12,
+      "saved": 9,
+      "expected": 65548
+    },
+    {
+      "name": "saved number is the highest",
+      "backup": 6,
+      "saved": 9,
+      "expected": 65545
+    },
+    {
+      "name": "nothing was saved",
+      "backup": 6,
+      "saved": 0,
+      "expected": 65542
+    },
+    {
+      "name": "backup has no number",
+      "backup": 0,
+      "saved": 9,
+      "expected": 65545
+    },
+    {
+      "name": "no number anywhere",
+      "backup": 0,
+      "saved": 0,
+      "expected": 65536
+    },
+    {
+      "name": "last number with room for the step",
+      "backup": 1099511562240,
+      "saved": 0,
+      "expected": 1099511627776
+    },
+    {
+      "name": "too close to the largest number",
+      "backup": 1099511562241,
+      "saved": 0,
+      "expected": 1099511562242
+    }
+  ]
+}

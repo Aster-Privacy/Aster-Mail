@@ -28,10 +28,7 @@ import {
   get_all_accounts,
   logout_all,
 } from "@/services/account_manager";
-import {
-  raise_recovery_backup_floor,
-  read_recovery_backup_floor,
-} from "@/services/crypto/recovery_backup_floor";
+import reset_numbers from "@/services/crypto/__fixtures__/reset_number_vectors.json";
 import { reseal_recovery_vault } from "@/services/crypto/recovery_vault_reseal";
 import { wipe_all_storage } from "@/services/crypto/secure_storage";
 import {
@@ -40,6 +37,10 @@ import {
   pin_vault_generation,
   read_vault_generation_pin,
 } from "@/services/crypto/vault_generation";
+import {
+  record_has_format,
+  with_format_retired,
+} from "@/services/format_retirement/record";
 
 const USER_ID = "11111111-2222-4333-8444-555555555555";
 const ADDRESS = "person@example.test";
@@ -47,6 +48,9 @@ const PASSPHRASE = "Before-Reset-Passw0rd-7";
 const SAVED_NUMBER = 9;
 const SERVED_NUMBER = 6;
 const WRITE_COUNT = 3;
+const STEP = reset_numbers.step;
+const OTHER_ID = "66666666-7777-4888-8999-aaaaaaaaaaaa";
+const RECORD_KEY = `astermail_vault_key_record_${USER_ID}`;
 const LONG_TEST = 120000;
 
 let unlocked = "";
@@ -66,14 +70,19 @@ function vault_at(vault_generation: number): EncryptedVault {
   } as unknown as EncryptedVault;
 }
 
-async function reset_here(write_count = WRITE_COUNT): Promise<EncryptedVault> {
+async function reset_here({
+  write_count = WRITE_COUNT,
+  backup = vault_at(SERVED_NUMBER),
+  backup_user_id = null as string | null,
+} = {}): Promise<EncryptedVault> {
   const { vault } = await reseal_recovery_vault(
-    vault_at(SERVED_NUMBER),
+    backup,
     new Map([[locked, unlocked]]),
     "After-Reset-Passw0rd-7",
     null,
     write_count,
     ADDRESS,
+    backup_user_id,
   );
 
   return vault;
@@ -107,7 +116,7 @@ beforeEach(async () => {
     username: "person",
   } as never);
   pin_vault_generation(USER_ID, vault_at(SAVED_NUMBER));
-  localStorage.removeItem(`astermail_vault_key_record_${USER_ID}`);
+  localStorage.removeItem(RECORD_KEY);
   forget_vault_ownership();
 }, LONG_TEST);
 
@@ -125,7 +134,7 @@ describe("second reset on a device that refuses the served vault", () => {
 
       const vault = await reset_here();
 
-      expect(vault.vault_generation).toBe(SAVED_NUMBER + 1);
+      expect(vault.vault_generation).toBe(SAVED_NUMBER + STEP);
       expect(is_rolled_back_vault(USER_ID, vault)).toBe(false);
     },
     LONG_TEST,
@@ -140,7 +149,7 @@ describe("second reset on a device that refuses the served vault", () => {
 
       const vault = await reset_here();
 
-      expect(vault.vault_generation).toBe(SAVED_NUMBER + 1);
+      expect(vault.vault_generation).toBe(SAVED_NUMBER + STEP);
       expect(is_rolled_back_vault(USER_ID, vault)).toBe(false);
     },
     LONG_TEST,
@@ -153,8 +162,8 @@ describe("second reset on a device that refuses the served vault", () => {
 
       localStorage.clear();
       forget_vault_ownership();
-      pin_vault_generation(USER_ID, vault_at(SAVED_NUMBER + 5));
-      localStorage.removeItem(`astermail_vault_key_record_${USER_ID}`);
+      pin_vault_generation(USER_ID, vault_at(SAVED_NUMBER + 500));
+      localStorage.removeItem(RECORD_KEY);
       forget_vault_ownership();
 
       expect(is_rolled_back_vault(USER_ID, vault)).toBe(false);
@@ -162,24 +171,64 @@ describe("second reset on a device that refuses the served vault", () => {
     LONG_TEST,
   );
 
-  it(
-    "opens everywhere when the server count is above every number",
-    async () => {
+  it.each([true, false])(
+    "uses this account's number next to another one, named in the backup: %s",
+    async (named) => {
       await signed_out_by_server();
-      const vault = await reset_here(SAVED_NUMBER + 20);
+      pin_vault_generation(OTHER_ID, {
+        ...vault_at(4000),
+        identity_key: "another identity",
+      });
+      forget_vault_ownership();
 
-      expect(is_rolled_back_vault(USER_ID, vault)).toBe(false);
+      const vault = await reset_here({
+        backup_user_id: named ? USER_ID : null,
+      });
+
+      expect(vault.vault_generation).toBe(SAVED_NUMBER + STEP);
     },
     LONG_TEST,
   );
 
   it(
-    "keeps the backup number this device saw after the session ended",
+    "keeps the saved markers in the new vault",
     async () => {
-      raise_recovery_backup_floor(USER_ID, 4);
+      pin_vault_generation(USER_ID, {
+        ...vault_at(SAVED_NUMBER),
+        prekey_seal_key: "newer key",
+        prekey_seal_migrated: true,
+        retired_storage_kek_ids: ["retired"],
+        format_retirements: with_format_retired(
+          vault_at(SAVED_NUMBER),
+          "inbound_plaintext",
+          1,
+          0,
+        ),
+      });
       await signed_out_by_server();
 
-      expect(read_recovery_backup_floor(USER_ID)).toBe(4);
+      const vault = await reset_here();
+
+      expect(vault.retired_storage_kek_ids).toEqual(["retired"]);
+      expect(record_has_format(vault, "inbound_plaintext")).toBe(true);
+      expect(vault.prekey_seal_migrated).toBeUndefined();
+    },
+    LONG_TEST,
+  );
+
+  it(
+    "resets without markers this vault can't read",
+    async () => {
+      pin_vault_generation(USER_ID, {
+        ...vault_at(SAVED_NUMBER),
+        data_kek: "another storage key",
+        retired_storage_kek_ids: ["retired"],
+      });
+
+      const vault = await reset_here();
+
+      expect(vault.vault_generation).toBe(SAVED_NUMBER + STEP);
+      expect(vault.retired_storage_kek_ids).toBeUndefined();
     },
     LONG_TEST,
   );
