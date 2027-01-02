@@ -41,7 +41,14 @@ const server: {
   online: boolean;
   conflicts: number;
   legacy: boolean;
-} = { vault: null, online: true, conflicts: 0, legacy: false };
+  on_read: () => void;
+} = {
+  vault: null,
+  online: true,
+  conflicts: 0,
+  legacy: false,
+  on_read: () => undefined,
+};
 
 async function sha_of(value: string): Promise<string> {
   const digest = await crypto.subtle.digest(
@@ -69,6 +76,7 @@ vi.mock("@/services/api/client", () => ({
   api_client: {
     get: async () => {
       if (!server.online) throw new TypeError("Failed to fetch");
+      server.on_read();
 
       if (server.vault && server.legacy) {
         return {
@@ -122,6 +130,7 @@ import { decrypt_vault, encrypt_vault } from "../key_manager";
 import {
   STORAGE_KDF_VERSION_LEGACY,
   clear_vault_from_memory,
+  has_vault_in_memory,
   derive_encryption_key_from_passphrase,
   store_vault_in_memory,
 } from "../memory_key_store";
@@ -135,6 +144,7 @@ import {
 
 import {
   STORAGE_KEY_PENDING_RETRY_DELAYS_MS,
+  abandon_vault_step,
   hold_vault_step,
   is_storage_key_rotation_pending,
   prepare_storage_key_gate,
@@ -241,6 +251,7 @@ describe("storage key gate", () => {
     server.online = true;
     server.conflicts = 0;
     server.legacy = false;
+    server.on_read = () => undefined;
     account.id = USER_ID;
     clear_vault_from_memory();
   });
@@ -470,6 +481,36 @@ describe("storage key gate", () => {
 
     release();
     expect(finished).toBe("cleared");
+  });
+
+  it("lets saves through and keeps the key unchecked when the step is given up", LONG_TEST, async () => {
+    hold_vault_step();
+    await unlock_weak_session();
+
+    const writer = track_writer();
+
+    await settle();
+    expect(writer.done).toBe(false);
+
+    abandon_vault_step();
+    await writer.promise;
+
+    expect(writer.done).toBe(true);
+    expect(is_first_storage_step_pending()).toBe(true);
+  });
+
+  it("writes nothing when the vault is closed during the step", LONG_TEST, async () => {
+    await unlock_weak_session();
+
+    const before = server.vault;
+
+    server.on_read = () => clear_vault_from_memory();
+
+    const outcome = await run_vault_step(PASSWORD);
+
+    expect(outcome.status).toBe("skipped");
+    expect(server.vault).toBe(before);
+    expect(has_vault_in_memory()).toBe(false);
   });
 
   it("changes nothing while another account is the saved one", LONG_TEST, async () => {

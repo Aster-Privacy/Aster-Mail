@@ -248,6 +248,7 @@ vi.mock("@/services/crypto/memory_key_store", async (original) => {
   };
 });
 vi.mock("@/services/crypto/storage_rotation/background", () => ({
+  abandon_vault_step: () => h.steps.push("abandon"),
   hold_vault_step: () => {
     let held = true;
 
@@ -358,6 +359,23 @@ describe("storage key step at sign-in", () => {
       expect(page.current.state.is_authenticated).toBe(true);
     },
   );
+
+  it("login gives the step up when the account can't be saved", async () => {
+    const page = await open_page();
+
+    h.fail_store = true;
+    await sign_in(page, "login", FIRST);
+
+    expect(h.steps).toEqual([
+      "hold",
+      "prepare",
+      "open_vault",
+      "save_account",
+      "abandon",
+      "release",
+    ]);
+    expect(page.current.state.is_authenticated).toBe(true);
+  });
 
   it("releases the step when the account can't be saved", async () => {
     const page = await open_page();

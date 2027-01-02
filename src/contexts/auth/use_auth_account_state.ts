@@ -1408,7 +1408,8 @@ export function use_auth_account_state() {
           }
         }
 
-        key_step.start();
+        if (persisted) key_step.start();
+        else key_step.abandon();
         check_and_run_recovery_reencryption(vault, passphrase).catch((caught) =>
           ignore_error("contexts/auth/use_auth_account_state:init", caught),
         );

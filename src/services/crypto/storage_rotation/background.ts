@@ -153,6 +153,13 @@ export function hold_vault_step(): () => void {
   };
 }
 
+export function abandon_vault_step(): void {
+  clear_step_timer();
+  step_hold = null;
+  set_storage_key_runner(null);
+  wake_storage_key_waiters();
+}
+
 function kick_vault_step(): void {
   if (step_hold || step_in_flight || step_timer) return;
 

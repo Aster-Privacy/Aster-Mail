@@ -23,6 +23,7 @@ import { ignore_error } from "@/lib/ignore_error";
 import { auto_rekey_if_needed, reset_rekey_flag } from "@/services/crypto/auto_rekey";
 import { has_vault_in_memory_for } from "@/services/crypto/memory_key_store";
 import {
+  abandon_vault_step,
   hold_vault_step,
   prepare_storage_key_gate,
   run_storage_key_maintenance,
@@ -47,6 +48,7 @@ export function start_storage_key_jobs(passphrase: string): void {
 
 export interface SignInKeyStep {
   start: () => void;
+  abandon: () => void;
   release: () => void;
 }
 
@@ -64,6 +66,7 @@ export function prepare_sign_in_key_step(
       release();
       if (has_vault_in_memory_for(user_id)) start_storage_key_jobs(passphrase);
     },
+    abandon: abandon_vault_step,
     release,
   };
 }
