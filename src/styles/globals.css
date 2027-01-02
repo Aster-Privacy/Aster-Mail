@@ -2404,7 +2404,8 @@ button.press_scale:active {
   display: none;
 }
 
-[data-compose-editor] {
+[data-compose-editor],
+.signature_editor {
   font-family: var(--writing-font, inherit);
 }
 
