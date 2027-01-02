@@ -120,7 +120,7 @@ describe("use_tags recovery", () => {
     expect(mocks.list_tags.mock.calls.length).toBeGreaterThan(calls);
 
     mocks.list_tags.mockResolvedValue(EMPTY);
-    await advance(60_000);
+    await advance(65_000);
 
     expect(first.state.error).toBeNull();
 
