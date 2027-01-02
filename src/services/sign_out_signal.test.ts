@@ -225,9 +225,8 @@ describe("watching for a sign-out in another tab", () => {
     await settle();
     await announce_sign_out([ACCOUNT_A]);
     document.dispatchEvent(new Event("visibilitychange"));
-    await settle();
 
-    expect(on_signal).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(on_signal).toHaveBeenCalledTimes(1));
   });
 });
 

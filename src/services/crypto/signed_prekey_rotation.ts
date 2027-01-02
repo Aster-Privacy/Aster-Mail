@@ -25,6 +25,7 @@ import {
   RATCHET_PREVIOUS_KEYS_LIMIT,
   is_only_pq_copy,
 } from "./key_manager_core";
+import { pq_copy_check } from "./pq_secret_copies";
 import {
   get_vault_account_epoch,
   get_vault_owner_id,
@@ -45,7 +46,10 @@ export interface FreshSignedPrekey {
 }
 
 export type SignedPrekeyRotationOutcome =
-  "disabled" | "not_due" | "rotated" | "failed";
+  | "disabled"
+  | "not_due"
+  | "rotated"
+  | "failed";
 
 export interface SignedPrekeyRotationDeps {
   enabled?: boolean;
@@ -128,13 +132,15 @@ function keep_every_identity(
   current: RatchetKeySet | null,
 ): RatchetKeySet[] {
   const kept = sets.slice(0, SIGNED_PREKEY_RETAINED_LIMIT);
+  const is_held = pq_copy_check();
   const held = new Set(kept.map((set) => set.ratchet_identity_public));
 
   for (const set of sets.slice(SIGNED_PREKEY_RETAINED_LIMIT)) {
-    const only_pq_copy = is_only_pq_copy(set, [
-      ...(current ? [current] : []),
-      ...kept,
-    ]);
+    const only_pq_copy = is_only_pq_copy(
+      set,
+      [...(current ? [current] : []), ...kept],
+      is_held,
+    );
 
     if (!only_pq_copy) {
       if (!set.ratchet_identity_public) continue;

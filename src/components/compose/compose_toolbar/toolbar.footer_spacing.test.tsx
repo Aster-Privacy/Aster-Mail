@@ -98,15 +98,29 @@ describe("compose toolbar footer spacing", () => {
     expect(row.className).toContain("pb-2.5");
   });
 
-  it("keeps keyboard outlines inside both scrolling tool rows", async () => {
+  it("wraps the format bar so every tool stays visible", async () => {
     store_format_bar_preference(true);
     await action_row(make_compose());
 
-    const rows = container.querySelectorAll(".overflow-x-auto");
+    const bar = container.querySelector('[role="toolbar"]')!;
 
-    expect(rows).toHaveLength(2);
+    expect(bar.classList).toContain("flex-wrap");
+    expect(bar.classList).not.toContain("overflow-x-auto");
+  });
+
+  it("keeps keyboard outlines inside both tool rows", async () => {
+    store_format_bar_preference(true);
+    await action_row(make_compose());
+
+    const rows = [
+      container.querySelector('[role="toolbar"]')!,
+      container.querySelector('[data-testid="compose_toolbar_tools"]')!,
+    ];
+
     for (const row of rows) {
-      expect(row.classList).toContain("[&_:focus-visible]:[outline-offset:-2px]");
+      expect(row.classList).toContain(
+        "[&_:focus-visible]:[outline-offset:-2px]",
+      );
     }
   });
 
