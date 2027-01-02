@@ -875,9 +875,14 @@ describe("per-address key directory entries", () => {
     expect(later?.owner_public_key).toBeUndefined();
   });
 
-  it.each(["0", "1"])(
-    "keeps a saved entry key for review while the contact waits: mode %s",
-    async (mode) => {
+  it.each([
+    ["0", "signed"],
+    ["1", "signed"],
+    ["0", "unsigned"],
+    ["1", "unsigned"],
+  ])(
+    "keeps a saved entry key for review while the contact waits: mode %s, %s entry",
+    async (mode, kind) => {
       vi.stubEnv("VITE_ADDRESS_IDENTITY_MODE", mode);
 
       try {
@@ -897,6 +902,7 @@ describe("per-address key directory entries", () => {
             returned: true,
           });
         });
+        if (kind === "unsigned") h.entry_signers.clear();
         clear_address_identity_directory_state();
 
         expect((await resolve_help())?.trust).toBe("replaced");
