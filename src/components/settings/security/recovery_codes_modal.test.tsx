@@ -166,6 +166,7 @@ vi.mock("@/contexts/auth/session_passphrase", () => ({
 vi.mock("@/services/crypto/recovery_pdf", () => ({
   generate_recovery_pdf: vi.fn(),
   download_recovery_text: vi.fn(),
+  preload_recovery_logo: vi.fn(),
   print_recovery_codes: vi.fn(),
 }));
 

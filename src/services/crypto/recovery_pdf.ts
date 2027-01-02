@@ -326,16 +326,16 @@ function escape_html(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-export async function print_recovery_codes(
+export function preload_recovery_logo(): void {
+  new Image().src = LOGO_PATH;
+}
+
+export function print_recovery_codes(
   email: string,
   recovery_codes: string[],
   t: Translator,
-): Promise<void> {
+): void {
   const sheet = build_recovery_sheet(t, app_locale());
-  const logo = new Image();
-
-  logo.src = LOGO_PATH;
-  await logo.decode?.().catch(() => undefined);
 
   const root = "#aster-print-root";
   const css = `

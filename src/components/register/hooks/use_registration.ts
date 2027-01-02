@@ -1309,9 +1309,9 @@ export function use_registration(options?: RegistrationClaimOptions) {
     }
   };
 
-  const handle_print_codes = async () => {
+  const handle_print_codes = () => {
     try {
-      await print_recovery_codes(generated_email, recovery_codes, t);
+      print_recovery_codes(generated_email, recovery_codes, t);
       set_has_printed_codes(true);
     } catch {
       show_toast(t("auth.recovery_download_failed"), "error");
