@@ -86,7 +86,8 @@ vi.mock("./key_manager", () => ({
   },
 }));
 
-vi.mock("./memory_key_store", () => ({
+vi.mock("./memory_key_store", async (original) => ({
+  ...(await original<typeof import("./memory_key_store")>()),
   get_vault_from_memory: () => memory_vault,
   get_passphrase_from_memory: () => memory_passphrase,
   get_raw_passphrase_from_memory: () => memory_passphrase,
