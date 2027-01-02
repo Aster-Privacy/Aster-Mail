@@ -340,9 +340,11 @@ export function stop_storage_key_retries(): void {
 }
 
 export function prepare_storage_key_gate(): void {
+  clear_step_timer();
   abandoned_epoch = null;
   rotation_pending = false;
   pending_attempt = 0;
+  step_attempt = 0;
   set_storage_key_runner(kick_vault_step);
   set_first_storage_step_pending(true);
   mark_storage_key_verified(null);

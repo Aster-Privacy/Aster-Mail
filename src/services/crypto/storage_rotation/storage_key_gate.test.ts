@@ -491,7 +491,25 @@ describe("storage key gate", () => {
     expect(array_to_base64(writer.bytes!)).not.toBe(password_key_b64);
   });
 
-  it("opens stored data after an offline unlock while only saves wait", LONG_TEST, async () => {
+  it("starts the check for a save after an unlock that follows an earlier retry", LONG_TEST, async () => {
+    server.legacy = true;
+    await unlock_weak_session();
+    await run_vault_step(PASSWORD);
+    clear_vault_from_memory();
+    server.legacy = false;
+    await unlock_weak_session();
+
+    const writer = track_writer();
+
+    await Promise.race([
+      writer.promise,
+      new Promise((resolve) => setTimeout(resolve, 60000)),
+    ]);
+    expect(writer.done).toBe(true);
+    expect(array_to_base64(writer.bytes!)).not.toBe(password_key_b64);
+  });
+
+  it("opens stored data after an offline unlock while a save waits", LONG_TEST, async () => {
     server.legacy = true;
     await unlock_weak_session();
     await run_vault_step(PASSWORD);
